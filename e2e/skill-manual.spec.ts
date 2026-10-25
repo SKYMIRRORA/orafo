@@ -143,7 +143,7 @@ test('late account A creation cannot enter B or clear either original draft', as
   const f = await fixture(page); f.pause();
   await navigate(page, '#skill/story-short'); await form(page); await idea(page).fill('A原Skill要求');
   await dialog(page).getByRole('button', { name: '创建项目并使用', exact: true }).click(); await expect.poll(() => f.posts.length).toBe(1);
-  const original = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('orafo:skill-manual-project:v1:')));
+  const original = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('orafo:skill-manual-project:v2:')));
   expect(original).toBeTruthy();
   const b = { ...f.session, user: { ...f.session.user, id: 'bb417fb5-0d37-482d-851f-991adbf98511', name: 'B Skill隔离账号' }, workspace: { ...f.session.workspace, id: 'bc5a394e-780c-4c2a-b8c1-c96ddf2b9459', name: 'B独立工作室' }, csrfToken: 'skill-B-fixture-only' };
   f.setSession(b); await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'orafo:session-change:v1', newValue: JSON.stringify({ version: 1, source: 'skill-independent-account-context', nonce: crypto.randomUUID() }) })));
@@ -171,4 +171,78 @@ test('existing-project creation Skill opens its original editor without dispatch
   await page.getByRole('combobox', { name: '技能目标工程', exact: true }).selectOption(f.snapshot.project.id);
   await page.getByRole('button', { name: '在此工程中使用', exact: true }).click();
   await expect(page.locator('.free-workspace:visible')).toBeVisible(); expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+async function originalPending(page: Page) {
+  const f = await fixture(page, true);
+  await navigate(page, '#skill/story-short'); await form(page); await idea(page).fill('ORIGINAL_REALM_PRIVATE_IDEA');
+  await dialog(page).getByRole('button', { name: '创建项目并使用', exact: true }).click();
+  await expect(dialog(page).getByRole('button', { name: '查询原创建并打开', exact: true })).toBeEnabled();
+  const original = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('orafo:skill-manual-project:v2:')));
+  expect(original).toBeTruthy();
+  return { ...f, original: original! };
+}
+function bootstrap(f: Awaited<ReturnType<typeof fixture>>, patch: Record<string, string> = {}) {
+  return { schemaVersion: 1, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', accessEpoch: '1', workspaceId: f.session.workspace.id, actorId: f.session.user.id, serverTime: '2026-10-25T00:00:00Z', ...patch };
+}
+async function blankServerDrafts(page: Page) {
+  await page.route('**/api/v1/cache/drafts?*', async route => {
+    expect(route.request().method()).toBe('GET'); return route.fulfill({ json: { draft: null } });
+  });
+}
+for (const patch of [{ authorityId: 'cf417fb5-0d37-482d-851f-991adbf98511' }, { dataEpoch: '2' }]) test(`verified realm ${JSON.stringify(patch)} isolates old pending text and permits a separate explicit create`, async ({ page }) => {
+  const f = await originalPending(page);
+  await page.route('**/api/v1/cache/bootstrap', async route => { expect(route.request().method()).toBe('GET'); return route.fulfill({ json: bootstrap(f, patch) }); });
+  await blankServerDrafts(page); await page.reload(); await form(page); await expect(idea(page)).toHaveValue('');
+  await idea(page).fill('当前已核服务的新明确要求'); await dialog(page).getByRole('button', { name: '创建项目并使用', exact: true }).click();
+  await expect.poll(() => f.posts.length).toBe(2); await expect(dialog(page).getByRole('button', { name: '查询原创建并打开', exact: true })).toBeEnabled();
+  expect(f.posts[1].operationId).not.toBe(f.posts[0].operationId); expect(f.gets).toEqual([]);
+  expect(await page.evaluate(key => localStorage.getItem(key), f.original[0])).toBe(f.original[1]);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('orafo:skill-manual-project:v2:')).length)).toBe(2);
+  expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('changed access epoch and unscoped legacy record remain explicitly blocked without restoring text', async ({ page }) => {
+  const f = await originalPending(page);
+  await page.route('**/api/v1/cache/bootstrap', async route => route.fulfill({ json: bootstrap(f, { accessEpoch: '2' }) }));
+  await blankServerDrafts(page); await page.reload();
+  await expect(detail(page).getByRole('button', { name: '使用此 Skill', exact: true })).toBeDisabled(); await expect(detail(page).getByRole('status')).toContainText('权限代次');
+  expect(await page.evaluate(key => localStorage.getItem(key), f.original[0])).toBe(f.original[1]); expect(f.posts).toHaveLength(1); expect(f.gets).toEqual([]);
+  await page.evaluate(({ key, raw, legacy }) => { localStorage.removeItem(key); const value = JSON.parse(raw); delete value.namespace; delete value.cacheKey; value.version = 1; localStorage.setItem(legacy, JSON.stringify(value)); }, { key: f.original[0], raw: f.original[1], legacy: `orafo:skill-manual-project:v1:${f.session.workspace.id}:${f.session.user.id}` });
+  const legacyBefore = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('orafo:skill-manual-project:v1:')));
+  await page.reload(); await expect(detail(page).getByRole('button', { name: '使用此 Skill', exact: true })).toBeDisabled(); await expect(detail(page).getByRole('status')).toContainText('人工核对');
+  await detail(page).getByRole('button', { name: '完整指令', exact: true }).click(); await expect(page.getByRole('region', { name: '创作指令', exact: true })).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), legacyBefore![0])).toBe(legacyBefore![1]); expect(f.posts).toHaveLength(1); expect(f.gets).toEqual([]); expect(f.ledger.unhandled).toEqual([]);
+});
+
+test('unknown namespace disables creation and a late old bootstrap cannot replace the newly verified realm', async ({ page }) => {
+  const f = await originalPending(page);
+  let release!: () => void, observed!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; }), started = new Promise<void>(resolve => { observed = resolve; });
+  let bootstraps = 0;
+  await page.route('**/api/v1/cache/bootstrap', async route => {
+    expect(route.request().method()).toBe('GET'); const attempt = ++bootstraps;
+    if (attempt === 1) { observed(); await held; }
+    return route.fulfill({ json: bootstrap(f, attempt === 1 ? {} : { dataEpoch: '2' }) });
+  });
+  await blankServerDrafts(page); await page.reload(); await started;
+  await expect(detail(page).getByRole('button', { name: '使用此 Skill', exact: true })).toBeDisabled(); await expect(detail(page).getByRole('status')).toContainText('尚未核对'); expect(f.posts).toHaveLength(1);
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'orafo:session-change:v1', newValue: JSON.stringify({ version: 1, source: 'same-account-new-service-bootstrap', nonce: crypto.randomUUID() }) })));
+  await expect.poll(() => bootstraps).toBeGreaterThan(1); await form(page); await expect(idea(page)).toHaveValue('');
+  release(); await page.waitForLoadState('networkidle'); await expect(idea(page)).toHaveValue('');
+  await idea(page).fill('新核对服务的明确新创建'); await dialog(page).getByRole('button', { name: '创建项目并使用', exact: true }).click();
+  await expect.poll(() => f.posts.length).toBe(2);
+  const records = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith('orafo:skill-manual-project:v2:')));
+  expect(records.find(([key]) => key === f.original[0])?.[1]).toBe(f.original[1]); expect(records).toHaveLength(2); expect(JSON.parse(records.find(([key]) => key !== f.original[0])![1]).cacheKey).toContain('"2"');
+  expect(f.gets).toEqual([]); expect(f.commands).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('invalid NUL input remains in the form without establishing a pending journal or project', async ({ page }) => {
+  const f = await fixture(page);
+  await navigate(page, '#skill/story-short'); await form(page);
+  const invalid = '原输入\u0000末尾'; await idea(page).fill(invalid); await expect(idea(page)).toHaveValue(invalid);
+  await dialog(page).getByRole('button', { name: '创建项目并使用', exact: true }).click();
+  await expect(idea(page)).toHaveValue(invalid); await expect(dialog(page).getByRole('button', { name: '创建项目并使用', exact: true })).toBeEnabled();
+  expect(f.posts).toEqual([]); expect(f.commands).toEqual([]); expect(f.ledger.writes).toEqual([]);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('orafo:skill-manual-project:')).length)).toBe(0); expect(f.ledger.unhandled).toEqual([]);
 });

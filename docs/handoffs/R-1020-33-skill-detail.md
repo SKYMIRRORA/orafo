@@ -1,5 +1,19 @@
 # R-1020-33 Skill 详情 manual 路径补验
 
+## 已核缓存身份补修（2026-10-25 Asia/Singapore）
+
+根复审指出首批本机journal只绑定workspace/actor，会在同origin、相同账号ID但不同数据服务时恢复旧idea。本批独立 `codex/skill-manual-namespace-20261025` 从 `a535b7cd` 接续；只改R33客户端journal、普通App调用/极窄创建状态提示、关联测试及本交接，未改Go、迁移、六账或生成合同。
+
+现复用 `useCacheScope` 已核bootstrap与既有 `cacheScopeNamespace`（authority/data/workspace/actor）分槽，v2 journal同时封存完整 `cacheScopeKey`（含accessEpoch）。namespace未知时不读旧storage原文、不发POST，页面明确待核并禁用普通Skill创建，公开指南/指令阅读仍可用。App只给当前已核槽恢复idea；完整scope变化会重置详情实例，原await返回前后及每条准备命令均重核live完整key、session代际和原页面。晚bootstrap不能把旧realm记录灌入当前表单，晚POST/GET不能继续准备或清除旧记录。
+
+不同已核authority/data的v2槽互不读取idea、查询或重发原操作，允许在当前服务显式建立独立新op，旧槽原样保留。相同namespace但accessEpoch变化时，原文与op保持隔离并明确待人工核对，不灌旧文、不POST，也未实现跨权限代次的专门GET恢复。旧v1没有服务身份，存在时默认封锁该账号的新创建，原记录原样保留待人工核对，不自动判定“不是当前操作”、迁移、删除或换ID。本批没有把这两项人工边界称为已完成恢复。
+
+创建前按现有输入草稿的Unicode scalar检查方式校验idea、原名称和description：无NUL、无孤立高/低surrogate，idea不超过600 code point；任何非法输入先拒绝，0journal/0POST。存储读取/配额失败不当空成功，原输入保留；正常CRLF/emoji不改写。未增加一般4xx恢复策略。
+
+实质修复前 `.local/skill-manual-namespace/realm-before.log` 留5个失败反例（authority/data/access旧idea外泄、未核scope仍创建、namespace变化晚回执）；`invalid-text-before.log` 留10个失败反例（名称/description/idea各3种非法字符，以及601直接调用者），均非无测试跳过。最终10文件198 PASS，0FAIL/SKIP；整仓Web类型与test模式Vite2722模块通过。新增Zod字符串refine初轮链式min/max类型错误另保 `unit-zod-typing-first.log` / `type-zod-first.log`，修正后才计最终通过。
+
+最终真实普通App静态HTTP13 PASS，0skip/retry/flaky，23.631134秒，runner exit0。保首批三宽正常创建/刷新、原ID lost GET、600与原生粘贴、HomeRef、A→B晚回执、同账号页面退出及已有工程入口；新增两种已核realm分槽新建、access/v1明确人工待核、未知scope与晚旧bootstrap、实际NUL表单保原且0journal/0POST。所有未知API/命令仍abort，无模型/quote/采用或上传写入。完整报告 `.local/skill-manual/results.json` SHA256 `01cac53125bfc2db608b6f23b366691ed07d1fd786984edf603e892c3d2eacde`；命令/类型/构建/前例原件在 `.local/skill-manual-namespace`，正常页面截图与逐项HTTP ledger在 `.local/skill-manual`。本轮未启动PG、API或worker；5296 preview已退出。首批真实PG回执仍沿下节独立原件，不冒称本补修重复跑PG；共享部署、商业质量和视觉认可仍未验。
+
 2026-10-25（Asia/Singapore）。沿总交接第17项补旧 Skill 详情缺验；原第七版视觉仍待用户评阅。本批独立树 `codex/skill-manual-acceptance-20261025`，基线 `d3702072`；原共享目录、六账、生成合同、服务和用户数据均未操作。
 
 ## 现行行为与修复

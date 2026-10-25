@@ -6,6 +6,8 @@ import type { ReactElement, ReactNode } from 'react';
 
 vi.mock("@/components/auth-gate", () => ({ useSession: vi.fn() }));
 vi.mock('@/lib/orafo/cache', () => ({
+ useCacheScope: () => null,
+ cacheScopeKey: () => '',
  CacheScopeProvider: ({children}: {children: ReactNode}) => children,
  useCacheBootstrap: ({workspaceId,userId}: {workspaceId:string;userId:string}) => ({scope:{schemaVersion:1,authorityId:'11111111-1111-4111-8111-111111111111',dataEpoch:'1',workspaceId,actorId:userId,accessEpoch:'1',serverTime:'2026-10-24T00:00:00Z'},loading:false,error:null,refresh:vi.fn(async()=>undefined)}),
 }));

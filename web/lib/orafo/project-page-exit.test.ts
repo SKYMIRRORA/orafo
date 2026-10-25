@@ -27,6 +27,8 @@ vi.mock('@/components/auth-gate', () => ({ useSession: () => ({ session: { role:
 // The page handler harness starts after a verified bootstrap. Network bootstrap
 // and subscription lifecycles are covered by cache/session tests and browser QA.
 vi.mock('@/lib/orafo/cache', () => ({
+ useCacheScope: () => null,
+ cacheScopeKey: () => '',
  CacheScopeProvider: ({children}: {children: ReactNode}) => children,
  useCacheBootstrap: ({workspaceId,userId}: {workspaceId:string;userId:string}) => ({scope:{schemaVersion:1,authorityId:'11111111-1111-4111-8111-111111111111',dataEpoch:'1',workspaceId,actorId:userId,accessEpoch:'1',serverTime:'2026-10-24T00:00:00Z'},loading:false,error:null,refresh:vi.fn(async()=>undefined)}),
 }));
