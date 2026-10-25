@@ -45,7 +45,7 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
   await mkdir(evidence, { recursive: true });
   const snapshot = projectFixture();
   const role = options.role ?? 'owner';
-  const currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
+  let currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
   const remap = new Map([[ids.project, secondProjectId], [ids.branch, secondBranchId]]);
   const second = JSON.parse(JSON.stringify(snapshot).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, value => {
     if (!remap.has(value)) remap.set(value, (0xe0000000 + remap.size).toString(16) + value.slice(8));
@@ -117,6 +117,9 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       '/api/v1/members': { items: [{ id: currentSession.user.id, name: currentSession.user.name, role, revision: 1, disabled: false }] },
       '/api/v1/invitations': { items: [] },
       '/api/v1/workspace/audit': { items: [] },
+      // ActivityNotices also loads the console snapshot. This is one explicit
+      // known GET, not an unhandled-request exception or a live API fallback.
+      '/api/v1/developer/console/observations': { coverage: 'bounded_sample', serverObservedAt: new Date().toISOString(), heartbeatStaleSeconds: 60, runLimit: 100, attemptLimit: 1000, runs: [], workers: [], backupStatus: 'uncollected' },
       [`/api/v1/projects/${ids.project}/creation-process`]: { items: [], watermark: { asOf: '2026-10-24T00:00:00Z', projectRevision: snapshot.project.revision, commandCount: 0, runCount: 0, eventCount: 0, attemptCount: 0, privateScope: 'current-author', complete: true, omissions: [], runSequences: {} } },
       [`/api/v1/projects/${ids.project}/creation-versions`]: { items: [] },
       [`/api/v1/projects/${ids.project}/creation-shares`]: { items: [] },
@@ -132,7 +135,7 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     else if (!options.unavailable) await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible();
   }
   const identity = await page.evaluate(() => (window as Window & { __helpEntryPageIdentity: string }).__helpEntryPageIdentity);
-  return { ledger, snapshot, identity, delayNextSnapshot };
+  return { ledger, snapshot, identity, delayNextSnapshot, session: currentSession, setSession(next: typeof currentSession) { currentSession = next; } };
 }
 
 export async function recordLedger({ page }: { page: Page }, testInfo: TestInfo, suffix = '') {

@@ -47,3 +47,19 @@
 ## 接续与交付
 
 交付SHA随提交消息给出，不为填写自身SHA改写历史。最终独占PG测试schema为0，核完整容器ID后停止，原/共享PG未改。根代理集成时保133顺序，统一生成OpenAPI/CLI/types与六账/OpenWolf。后续实际部署必须先含133；尚未采样/旧程序时不写ready，不拿隔离固定心跳当共享进程证据。备份须另接真实完成且核验过的receipt，权限、数据平面、费用只读和unknown原ID边界继续有效。
+
+## 2026-10-25 普通 App 静态观测补验
+
+本轮从根集成 `88d0cf45` 建独立 `console-observations-ui/orafo`，分支 `codex/console-observations-ui-20261025`。普通完整 App 以 mode=test、禁自动登录、API target=127.0.0.1:1 构建，独立静态预览5296；原用户Chrome、API/worker与5194/5288/5295不动。所有API及健康请求只允许明确GET夹具，未知API仍abort并计入unhandled，所有业务写入都阻止并记账；ActivityNotices新增的观测GET也有明确空样本回应，不全局忽略未处理请求。
+
+真实Edge headless Playwright共5例通过、0重试、exit0：
+
+- `#developer/console`在1280/390/320显示精确9007199254740993积分、超长原operationID、held/unknown与null结算、首次5秒等待/无事件unknown、future/stale心跳和有界样本说明；details展开、全文换行、页面及details无横溢。三图已本轮目视，仍不当用户视觉认可。
+- 成功后刷新遇503，明确GET重试一次后显示不可读，原成功内容消失，不续旧成功；0写入、0未处理、0页面错误。
+- 虚拟时钟推进后旧样本已过期，再刷新完全相同的旧serverObservedAt成功帧，严格750ms断言保持过期，不能等待它“再次过期”来伪称通过。
+- A请求仍在传输时以真实storage会话通知→新账号GET切至B，同一页面文档内按产品实际回首页再打开参数台；B已显示后释放A晚回包，B不串A。
+- A观测已完整收到、另一个原始健康GET尚在等待时切B；B完整读取后释放A聚合流程，旧A不能再发起B的审计读取，也不能把已完成A观测带入B。该反例覆盖HTTP单次代际保护以外的聚合边界，ActivityNotices同样复用受保护loader。
+
+补验发现并最小修复两处：相同旧帧刷新原会重置单调时钟锚，短暂重获fresh；现按当前session代际保留一个server↔performance锚，同帧/倒退帧不续命，换账号重置且映射有界。另原聚合loader可能在A前段完成后续读B；现每次关键await后、后续读取前与最终返回前核原身份/代际，整组拒绝混合读取。未改后端、迁移、费用、worker或生成合同。
+
+证据仅本机 `.local/console-observations-ui/`：`clock-strict-before.log`、`aggregate-before.log`保留修前实际失败；最初`first-ui.log`的cache/bootstrap未配置及账号切换正常回首页误断言保留，修的是明确夹具/测试流程而非放宽业务。`complete-ui.log`最终5例7.7秒；`unit-final.log`原三文件16专项通过，完整tsc与mode=test资源构建通过。最终静态预览由Playwright精确关闭，无5296监听。交付SHA由消息提供，六账/OpenWolf与统一生成合同仍由根代理处理。

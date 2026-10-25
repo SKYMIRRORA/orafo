@@ -1,4 +1,5 @@
 import { api } from './http';
+import { getSessionScope } from './session-scope';
 
 export type AttemptObservation = { operationId: string; step: number; status: string; recordedAt: string; updatedAt: string; feeStatus: string; reservedCredits: string | null; settledCredits: string | null; priceVersion: string | null; sku: string | null };
 export type RunObservation = { runId: string; state: string; createdAt: string; firstRunningAt: string | null; queueWaitMillis: number | null; queueKind: string; attempts: AttemptObservation[] };
@@ -6,13 +7,23 @@ export type WorkerObservation = { instanceId: string; kind: string; queues: stri
 export type ConsoleObservationData = { coverage: 'bounded_sample'; serverObservedAt: string; heartbeatStaleSeconds: number; runLimit: number; attemptLimit: number; runs: RunObservation[]; workers: WorkerObservation[]; backupStatus: string };
 export type ConsoleObservationPacket = { data: ConsoleObservationData; requestedMonotonic: number };
 
+// Preserve one clock mapping per current verified session epoch. A repeated or
+// older successful server frame must not obtain a new heartbeat lifetime just
+// because Refresh fetched it again. Account changes always establish a new map.
+let observationClock: { scope: string; serverMillis: number; requestedMonotonic: number } | null = null;
+
 export async function readConsoleObservations(): Promise<ConsoleObservationPacket | null> {
   const requestedMonotonic = performance.now();
+  const scope = getSessionScope();
+  const scopeKey = `${scope.generation}:${scope.identity ?? ''}`;
   try {
     const data = await api.request<ConsoleObservationData>('GET', '/developer/console/observations');
     if (data.coverage !== 'bounded_sample' || !Number.isFinite(Date.parse(data.serverObservedAt)) || data.heartbeatStaleSeconds !== 60 || !Array.isArray(data.runs) || !Array.isArray(data.workers)) return null;
+    const serverMillis = Date.parse(data.serverObservedAt);
+    if (observationClock?.scope !== scopeKey) observationClock = { scope: scopeKey, serverMillis, requestedMonotonic };
+    const sampleAnchor = observationClock.requestedMonotonic + serverMillis - observationClock.serverMillis;
     // Count transport/query time conservatively rather than extending freshness.
-    return { data, requestedMonotonic };
+    return { data, requestedMonotonic: Math.min(requestedMonotonic, sampleAnchor) };
   } catch { return null; }
 }
 

@@ -2,6 +2,7 @@ import { api, OrafoApiError } from "./http";
 import { readExecutionSummary, readTargetSnapshot, recordedString } from "./generation-source";
 import type { Capability, Usage } from "./runtime";
 import { readConsoleObservations, type ConsoleObservationPacket } from './console-observations';
+import { getSessionScope } from './session-scope';
 
 export const CONSOLE_PROJECT_LIMIT = 24;
 export const CONSOLE_RUN_LIMIT = 200;
@@ -527,6 +528,14 @@ async function readRelease(): Promise<ReleaseRecord | null> {
 }
 
 export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
+  const initial = getSessionScope();
+  const assertOriginalScope = () => {
+    const current = getSessionScope();
+    if (initial.phase !== 'active' || current.phase !== 'active' || current.generation !== initial.generation || current.identity !== initial.identity) {
+      throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '账号或工作室已变化，请在当前身份重新读取观测。' });
+    }
+  };
+  assertOriginalScope();
   const observations = readConsoleObservations();
   const healthLive = readProbe("/health/live", (body) => own(body, "status") === "alive");
   const healthReady = readProbe("/health/ready", (body) => own(body, "status") === "ready" && own(body, "database") === "postgresql");
@@ -540,6 +549,7 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
     () => null,
   );
   const [live, ready, caps, used, heads, release] = await Promise.all([healthLive, healthReady, platform, usage, projects, readRelease()]);
+  assertOriginalScope();
   let runs: ParameterExecution[] = [];
   let runNote: string | null = null;
   let projectNote: string | null = null;
@@ -558,6 +568,7 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
         return { ok: false as const, runs: [] as ParameterExecution[] };
       }
     }));
+    assertOriginalScope();
     if (settled.some((item) => !item.ok)) runNote = "有的项目暂时没有读出运行";
     runs = settled.flatMap((item) => item.runs).sort((a, b) => Date.parse(b.updatedAt || "0") - Date.parse(a.updatedAt || "0"));
     if (runs.length > CONSOLE_RUN_LIMIT) {
@@ -566,14 +577,17 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
     }
   }
   let audits: ConsoleSnapshot["audits"] = "unread";
+  assertOriginalScope();
   try {
     const body = await api.request<{ items?: unknown[] }>("GET", "/workspace/audit");
     audits = (body.items ?? []).flatMap((item) => { const entry = projectAudit(item); return entry ? [entry] : []; });
   } catch (error) {
     audits = error instanceof OrafoApiError && (error.status === 403 || error.code === "forbidden") ? "forbidden" : "unread";
   }
+  const observationPacket = await observations;
+  assertOriginalScope();
   return {
-    observations: await observations,
+    observations: observationPacket,
     healthLive: live,
     healthReady: ready,
     release,
