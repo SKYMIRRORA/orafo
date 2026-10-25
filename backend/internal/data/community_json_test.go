@@ -69,3 +69,51 @@ func TestCommunityPGOriginalReceiptDoesNotRoundLargeRevisionAfterLaterChanges(t 
 	}
 	assertOriginal(found)
 }
+
+func TestCommunityPGFeedKeepsExactPostAndPreferenceRevisions(t *testing.T) {
+	f := recommendationFixture(t)
+	ctx := context.Background()
+	const revision int64 = 9007199254740993
+	if _, err := f.s.Pool.Exec(ctx, `UPDATE community_posts SET revision=$2,published_revision=$2 WHERE id=$1`, f.post, revision); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.s.Pool.Exec(ctx, `UPDATE community_preferences SET personalization_revision=$2 WHERE user_id=$1`, f.p.UserID, revision); err != nil {
+		t.Fatal(err)
+	}
+	second := domain.ID()
+	if _, err := f.s.Pool.Exec(ctx, `INSERT INTO community_posts(id,author_id,revision,published_revision,state,public_state,document,public_document,content_digest,first_published_at)
+ SELECT $2,author_id,revision,published_revision,state,public_state,document,public_document,'second-distinct-content',first_published_at FROM community_posts WHERE id=$1`, f.post, second); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.s.Pool.Exec(ctx, `INSERT INTO community_publication_grants(post_id) VALUES($1)`, second); err != nil {
+		t.Fatal(err)
+	}
+	query := CommunityQuery{Tab: "popular", Scene: "explore", Limit: 1}
+	page, err := f.s.CommunityFeed(ctx, f.p, query)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var frozenPreference, exposedPost int64
+	if err = f.s.Pool.QueryRow(ctx, `SELECT s.personalization_revision,e.post_revision FROM community_feed_sessions s JOIN community_feed_exposures e ON e.session_id=s.id WHERE s.id=$1`, domain.String(page, "sessionId")).Scan(&frozenPreference, &exposedPost); err != nil {
+		t.Fatal(err)
+	}
+	if frozenPreference != revision || exposedPost != revision {
+		t.Fatalf("feed identities rounded: preference=%d post=%d expected=%d", frozenPreference, exposedPost, revision)
+	}
+	query.Cursor = domain.String(page, "nextCursor")
+	if query.Cursor == "" {
+		t.Fatal("fixture must leave a real second page")
+	}
+	if _, err = f.s.Pool.Exec(ctx, `UPDATE community_preferences SET personalization_revision=personalization_revision+1 WHERE user_id=$1`, f.p.UserID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = f.s.CommunityFeed(ctx, f.p, query); err == nil {
+		t.Fatal("a different exact preference revision reused the old feed cursor")
+	}
+	if _, err = f.s.Pool.Exec(ctx, `UPDATE community_preferences SET personalization_revision=$2 WHERE user_id=$1`, f.p.UserID, revision); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = f.s.CommunityFeed(ctx, f.p, query); err != nil {
+		t.Fatal("the exact original preference revision must reopen the original cursor", err)
+	}
+}

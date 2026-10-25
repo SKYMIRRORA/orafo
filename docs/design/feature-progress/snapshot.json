@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-25T10:47:34.007Z",
+  "generatedAt": "2026-10-25T11:05:04.968Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "14ae622a64eae5c9b832180d1e386899a8c1004ef416a38851d7283f6b402d43"
+      "sha256": "2a4e08b2d559f11c24705642599667538752e7c7c36f694e7ad98458e1ab566c"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "94a9a1038acd96459c560701d82b76c841d6386271cc8ec414325ce868d1f7dc"
+      "sha256": "4b61bf76c89b66ea1e9914d29c77dfd77be31d346d07f3e8f3a56c1cb1ed3f20"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "c7ecb31b8bf97388cc31d2e964ebaa3ece8c4f3f44fa993db9470fe8819167d5"
+      "sha256": "0e86eea6d32ae1fb90bebfbb62164284a0c40af2579f2439bc7e7b872914ff5d"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "066c4cd214b6ffd66b25cd23f5560b5b229fa9f775d33749a4b41cc23b6444dd"
+      "sha256": "92182f951d404d58fb2713f685d7dd5d18e230b8d759b920f7ee01a041100e4c"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "8c4a53f740db53e550a8bc1b077d61b6e87cc2006dfcfc727c6dedd6e2e56a7d"
+      "sha256": "260fe5d6d55d28c90593ea3d3d70a731ba0d92649880c6281499823648ebbafe"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "809e86352e38b0753f0a3ba4e31ea036c67ecc00efb0aa526457cd49ce2f6b2d"
+      "sha256": "ada0ddad3afa562fa3d2166160db2a998a9c0610f8e27ef1883f54015301a845"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -1439,9 +1439,12 @@
       "group": "知识库与社区",
       "name": "社区资料与作品",
       "progress": "有边界",
-      "now": "#community 是公开副本。首页「灵感现场」和 #explore 仍是原来的示例墙",
-      "boundary": "隔离账号还没走完发布到推荐",
-      "requirementIds": [],
+      "now": "#community仍是公开副本，首页灵感现场与#explore仍为示例墙；R-1024-03修复原JSON投影/媒体空值和大数字原回执，隔离四账号PG/HTTP发布→审核→互动去重→真实推荐消费→屏蔽/撤回及私有原件隔离已通过，见整链交接",
+      "boundary": "完整真实浏览器和共享主台未据本轮更新；推荐内容质量/权重校准与用户验收仍待，不把示例或HTTP handler当真实运营",
+      "requirementIds": [
+        "R-1024-03",
+        "R-1019-06"
+      ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 148
@@ -3438,7 +3441,7 @@
       "requirement": "社区、评论、点赞、收藏和推荐真正接进项目并验收。首页「灵感现场」和侧栏「灵感广场」保持原来的页面。社区走 #community，不占用原来的通知弹窗",
       "progress": "有边界",
       "review": null,
-      "boundary": "隔离账号还没走完发布到推荐。权重待校准",
+      "boundary": "2026-10-25，R-1024-03接续：社区读取PG JSON字节不再变空对象，原命令数字保精度。真实多账号PG/HTTP发布、审核、互动去重、重新登录回读、实际推荐消费、双向屏蔽、撤回和私有原件隔离已核；根合包再核10顶层无skip/fail，补超2^53的曝光/偏好版本与游标原身份。完整真实浏览器、共享部署、运营及推荐内容质量仍未验，见固定R-1019-06交接。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 145
@@ -6226,7 +6229,24 @@
         "priorityId": "P2",
         "phaseId": "special",
         "reason": "按知识库与社区专项验收，不替代普通成片验收。",
-        "dates": []
+        "dates": [
+          {
+            "id": "R-1024-03",
+            "date": "2026-10-24",
+            "source": {
+              "path": "docs/design/2026-10-需求台账.md",
+              "line": 22
+            }
+          },
+          {
+            "id": "R-1019-06",
+            "date": "2026-10-19",
+            "source": {
+              "path": "docs/design/2026-10-需求台账.md",
+              "line": 145
+            }
+          }
+        ]
       },
       {
         "moduleKey": "d9f79a9dfbb1c154",
@@ -10347,8 +10367,8 @@
         "line": 379,
         "anchor": "2026-10-19 授权在同一套 Go 和 PostgreSQL 里做真实多账号社区。首页「灵感现场」和 `#explore` 保持原来的示例墙。「做同款」仍用示例描述新建项目。社区用 `#community`。原来的通知弹窗不加社区按钮。"
       },
+      "basis": "2026-10-25，R-1024-03接续：社区读取PG JSON字节不再变空对象，原命令数字保精度。真实多账号PG/HTTP发布、审核、互动去重、重新登录回读、实际推荐消费、双向屏蔽、撤回和私有原件隔离已核；根合包再核10顶层无skip/fail，补超2^53的曝光/偏好版本与游标原身份。完整真实浏览器、共享部署、运营及推荐内容质量仍未验，见固定R-1019-06交接。",
       "parentKey": "935af15dfd3d90ab",
-      "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
       "sourceExcerpt": "2026-10-19 授权在同一套 Go 和 PostgreSQL 里做真实多账号社区。首页「灵感现场」和 `#explore` 保持原来的示例墙。「做同款」仍用示例描述新建项目。社区用 `#community`。原来的通知弹窗不加社区按钮。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
@@ -10370,14 +10390,14 @@
       "acceptance": [
         "评论挂具体修订，不混入项目私有审核记录"
       ],
-      "boundary": "支持置顶和关闭的现行记录存在，隔离账号完整评论流程未走完。",
+      "boundary": "隔离PG/HTTP已核评论原版本、本人更正/他人拒绝和撤回失效；置顶/关闭与完整浏览器仍需各自回执，不混入私有项目审核。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 388,
         "anchor": "| `community_comments` | 独立评论，挂在作品的某一修订上。可以回复、置顶、关闭评论 |"
       },
+      "basis": "2026-10-25，R-1024-03接续：社区读取PG JSON字节不再变空对象，原命令数字保精度。真实多账号PG/HTTP发布、审核、互动去重、重新登录回读、实际推荐消费、双向屏蔽、撤回和私有原件隔离已核；根合包再核10顶层无skip/fail，补超2^53的曝光/偏好版本与游标原身份。完整真实浏览器、共享部署、运营及推荐内容质量仍未验，见固定R-1019-06交接。",
       "parentKey": "d9f79a9dfbb1c154",
-      "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
       "sourceExcerpt": "| `community_comments` | 独立评论，挂在作品的某一修订上。可以回复、置顶、关闭评论 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
@@ -10399,7 +10419,7 @@
       "acceptance": [
         "取消后点赞不继续计数"
       ],
-      "boundary": "作者给自己点赞不进人气，专项整链仍待验收。",
+      "boundary": "隔离PG/HTTP已核点赞同ID及新ID同状态去重与推荐信号消费；普通页面/取消交互及运营质量仍另验，不把自动测试当用户认可。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 389,
@@ -10412,8 +10432,8 @@
           "reason": "有效点赞或取消后更新其人气贡献；没有点赞仍可按阅读和内容采用计分。"
         }
       ],
+      "basis": "2026-10-25，R-1024-03接续：社区读取PG JSON字节不再变空对象，原命令数字保精度。真实多账号PG/HTTP发布、审核、互动去重、重新登录回读、实际推荐消费、双向屏蔽、撤回和私有原件隔离已核；根合包再核10顶层无skip/fail，补超2^53的曝光/偏好版本与游标原身份。完整真实浏览器、共享部署、运营及推荐内容质量仍未验，见固定R-1019-06交接。",
       "parentKey": "d9f79a9dfbb1c154",
-      "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
       "sourceExcerpt": "| `community_post_likes` | 点赞。取消后不再算 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
@@ -10464,14 +10484,14 @@
       "acceptance": [
         "关注页签按当前关系提供内容"
       ],
-      "boundary": "隔离账号关注至推荐流程未完整验收。",
+      "boundary": "隔离PG/HTTP已核关注去重、双向屏蔽、解除不复活关注与推荐来源消费；完整关注页浏览器和运营质量仍未据本轮验收。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 391,
         "anchor": "| `community_follows` / `community_blocks` | 关注和屏蔽 |"
       },
+      "basis": "2026-10-25，R-1024-03接续：社区读取PG JSON字节不再变空对象，原命令数字保精度。真实多账号PG/HTTP发布、审核、互动去重、重新登录回读、实际推荐消费、双向屏蔽、撤回和私有原件隔离已核；根合包再核10顶层无skip/fail，补超2^53的曝光/偏好版本与游标原身份。完整真实浏览器、共享部署、运营及推荐内容质量仍未验，见固定R-1019-06交接。",
       "parentKey": "82a3405a9a730dac",
-      "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
       "sourceExcerpt": "| `community_follows` / `community_blocks` | 关注和屏蔽 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
@@ -36852,7 +36872,7 @@
     {
       "title": "历史功能待补需求关联",
       "detail": "仅承认原文明确写出的编号；没有按名字猜关联。",
-      "count": 39,
+      "count": 38,
       "level": "warning"
     },
     {

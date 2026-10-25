@@ -389,7 +389,11 @@ func (s *Store) CommunityFeed(ctx context.Context, p Principal, q CommunityQuery
 		if e != nil {
 			return nil, e
 		}
-		prefRevision = int64(domain.Number(prefs, "personalizationRevision"))
+		var exact bool
+		prefRevision, exact = prefs["personalizationRevision"].(int64)
+		if !exact || prefRevision < 0 {
+			return nil, errors.New("community preference revision is not an exact database integer")
+		}
 		if personalized, ok := prefs["personalized"].(bool); ok {
 			viewer.Personalized = personalized
 		}
@@ -599,9 +603,15 @@ func (s *Store) CommunityFeed(ctx context.Context, p Principal, q CommunityQuery
 	}
 	for _, c := range page.Items {
 		dto := dtos[c.ID]
+		// The DTO was built from the live SQL int64 above. Exposure identity and
+		// cursor fencing must never make a float64 round trip through Number.
+		revision, exact := dto["revision"].(int64)
+		if !exact || revision < 1 {
+			return nil, errors.New("community post revision is not an exact database integer")
+		}
 		token := domain.ID()
 		var actual string
-		e := s.Pool.QueryRow(ctx, `INSERT INTO community_feed_exposures(token,session_id,post_id,post_revision,actor_id,scene)VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(session_id,post_id)DO UPDATE SET token=community_feed_exposures.token RETURNING token`, token, session, c.ID, int64(domain.Number(dto, "revision")), communityUID(p.UserID), q.Scene).Scan(&actual)
+		e := s.Pool.QueryRow(ctx, `INSERT INTO community_feed_exposures(token,session_id,post_id,post_revision,actor_id,scene)VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(session_id,post_id)DO UPDATE SET token=community_feed_exposures.token RETURNING token`, token, session, c.ID, revision, communityUID(p.UserID), q.Scene).Scan(&actual)
 		if e != nil {
 			return nil, e
 		}

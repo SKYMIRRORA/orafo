@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-25 R03复验] PostgreSQL raw JSON字节不能交domain.DecodeRow再marshal，否则变base64空对象；局部UseNumber保原整数，但SQL int64身份也不能再经domain.Number float64回转。推荐曝光/偏好游标直接用确切SQL int64。旧租约测试须读原command_rejected中的原code，新改动必须新commandID。多schema隔离不隔离PG共享锁预算；大拷贝/并行DDL请专用测试集群512 locks，保留旧失败，不动主库。
+
 - [2026-10-25 R03整合] 已发布迁移123商品/124知识/125时间线的原SQL字节不可重排。草稿126、模型127、人物128、工作区129/网页130/协作131只用完整旧文件名和精确LF SQL摘要认领别名，不能按数字前缀。document_catalog须覆盖每张新表；模型系统资料与人物/知识预览运行记录不能进入工程快照/分支复制。新发送停用身份必须匹配实际端点与路由，不能按同名上游取首个能力；unknown/原attempt恢复先于新发送闸门。
 
 - [2026-10-25] R-1024-03：用户要求把总交接32组全部完成并优化，普通开发和必要隔离验证全权推进，不再将仅整理文档的旧授权当停点。原共享dirty/R12既有合并保留；新增真实费用仍先给精确报价，unknown原ID，商业/视觉认可和实体跨机证据不得由代码或夹具代替。当前GitHub日常主仓事实以fresh remote为准。
