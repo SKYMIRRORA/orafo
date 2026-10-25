@@ -15384,6 +15384,460 @@
       "last_seen": "2026-10-25T08:09:31.117Z"
     },
     {
+      "id": "durable-drafts-local-save-validation-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Malformed JSON/readback failure/key-writer mismatch and a 4001-character option could throw or misstate durable save.",
+      "file": "web/lib/orafo/editor-draft.ts",
+      "root_cause": "Stored records and current form input need separate validation; invalid current data must remain in RAM while confirmed prior disk copies survive.",
+      "fix": "Validate scoped writer keys/readback, catch failed reads, keep invalid current input unsaved, block alternative restore while current invalid; unit and actual invalid-option UI checks retained.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-monotonic-order-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Same-millisecond writes or clock rollback could reopen an older draft, including another window observed after construction.",
+      "file": "web/lib/orafo/editor-draft.ts; web/lib/orafo/large-editor-draft.ts",
+      "root_cause": "Timestamp ordering originally depended on wall clock or initial hydration alone.",
+      "fix": "Advance a logical clock beyond every observed valid row, including IDB hydration and queued writes; retain tie/rollback/concurrent observed-writer regressions.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-project-delta-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Whole recovered edit projections could replace unchanged fresh server fields or hide newly added server nodes.",
+      "file": "web/lib/orafo/project-edit-draft.ts; web/lib/orafo/sync.ts",
+      "root_cause": "A full old edit snapshot is not a record of actual user intent.",
+      "fix": "Recover base-to-local deltas onto fresh fields/IDs/elements; preserve independent original base and true intent, identify same-field conflicts and recheck explicit server version before save.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-project-ack-lifetime-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "A stale project journal could survive server ACK, and async failures could act after disposal or recovery selection.",
+      "file": "web/lib/orafo/sync.ts; web/lib/orafo/store.ts",
+      "root_cause": "Journal acknowledgement and async operation identity must be exact, not latest-global.",
+      "fix": "Acknowledge only the confirmed revision, checkpoint current draft before scoped selection, check disposal/operation identity after awaited transport; retain original refusal/CAS tests.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-large-novel-capacity-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Legal novel inputs exceeded small localStorage draft capacity; invalid oversized inputs must not replace the previous confirmed copy.",
+      "file": "web/lib/orafo/large-editor-draft.ts; web/components/canvas/novel-workspace.tsx",
+      "root_cause": "Large prose needs transaction-confirmed IndexedDB storage and original canonical baseline checks.",
+      "fix": "Use scoped IDB copies and commit ACK, preserve RAM on rejection, refuse switching until current input is secured, preflight original source/settings baseline and retain final CAS.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-thread-selection-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Recovered Script input could reopen a new conversation instead of the saved thread with its prior 40 messages.",
+      "file": "web/lib/orafo/use-node-conversation-history.ts",
+      "root_cause": "An async initial refresh captured the old target and later replaced the restored Script thread.",
+      "fix": "Read the latest target when initialization completes and only apply target changes after the active client is initialized; actual Script thread recovery regression retained.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-portal-position-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Recovered Script text was present but the caret remained at end after reload.",
+      "file": "web/lib/orafo/use-draft-position.ts",
+      "root_cause": "Portal content refs attach after the original effect; restoration was attempted without the real field.",
+      "fix": "Observe portal attachment and wait for the matching content field before applying selection/focus; cancel delayed restore after user interaction.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-chat-scroll-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Recovered Script chat restored to the bottom instead of scrollTop 320.",
+      "file": "web/components/canvas/script-editor.tsx; web/lib/orafo/use-draft-position.ts",
+      "root_cause": "Automatic follow-latest and incomplete async scroll targets overrode recovered position.",
+      "fix": "Disable initial follow for recovered text, match actual message-ID scroll basis and wait for all nonzero scroll targets; explicit send/thread actions still follow normally.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-pending-image-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Typing during pending image recovery or replacing an image could lose its reference or show a stale async image.",
+      "file": "web/app/page.tsx; web/components/local-tools.tsx",
+      "root_cause": "Metadata and actual IDB image arrival have different lifetimes; shared epochs mixed cover/reference work.",
+      "fix": "Retain opaque pending references, split cover/reference epochs, ignore superseded async reads; actual delayed-read and missing-image UI regressions retained.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-canonical-source-freeze-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "The first canonical build correctly stopped when help documentation changed during build.",
+      "file": ".local/durable-drafts-20261025/build-current.mjs",
+      "root_cause": "Building from live task source permits source/artefact identity drift under parallel work.",
+      "fix": "Build a byte-hashed private source copy and verify input stability; retain the failed build as historical evidence.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-ui-fixture-reference-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "The tool image UI case used a 2x2 PNG rejected by the existing minimum reference size.",
+      "file": "e2e/durable-drafts.spec.ts",
+      "root_cause": "The fixture did not satisfy the real reference-image contract.",
+      "fix": "Use an actual 64x64 PNG and preserve the original failed attempt; the corrected isolated UI passed.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-react-page-harness-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Three original project-page-exit tests failed after new hooks were introduced.",
+      "file": "web/lib/orafo/project-page-exit.test.ts",
+      "root_cause": "The minimal fake React runtime omitted new hook implementations and its storeRef slot no longer matched.",
+      "fix": "Add deterministic memo/external-store/layout hook stubs and move the existing store injection to index 1; keep original signout/failure/lock assertions unchanged.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-tooling-path-config-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Initial private navigation verification selected the wrong root/config or missed qrcode/build defines; two guessed timeline component paths did not exist.",
+      "file": ".local/durable-drafts-20261025; web/components/timeline",
+      "root_cause": "Verification must use discovered actual paths and locked real dependencies without rewriting shared junctions.",
+      "fix": "Use targeted anatomy/rg discovery, private configs and the existing real dependency cache; do not replace shared node_modules or use stubs.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-quota-proof-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "CDP quota override did not cause an actual IndexedDB rejection.",
+      "file": ".local/durable-drafts-20261025/large-idb-check",
+      "root_cause": "A configured quota override alone is not evidence that a transaction failed.",
+      "fix": "Keep the ineffective attempt, verify an actual transaction abort separately, and label controlled quota unit proof accurately; do not claim browser quota exhaustion.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-browser-kernel-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Initial browser inventory timed out and the CUA kernel reset.",
+      "file": ".local/durable-drafts-20261025",
+      "root_cause": "The computer-use runtime failed before a browser operation completed.",
+      "fix": "Reinitialize through documented getState and retain all user tabs; only read creative DOM fields into private backups.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-edit-tooling-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Two doc edits had CRLF anchor mismatches; two apply_patch attempts did not match full Workbench lines; Python stdout could not print Chinese under cp1252.",
+      "file": "docs/handoffs/R-1025-02-durable-creation-drafts.md; web/components/workbench.tsx",
+      "root_cause": "Exact line/EOL boundaries and Windows stdout encoding were assumed incorrectly.",
+      "fix": "Preserve original EOL, assert unique targeted anchors, use exact byte replacements where needed and ASCII-encoded diagnostic JSON; failed patch attempts made no partial product writes.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-iterative-scope-20261025",
+      "timestamp": "2026-10-25T07:34:01.556854+00:00",
+      "error_message": "Draft/position/Workbench/page implementation required more than two edits to resolve actual asynchronous lifecycle cases.",
+      "file": "web/app/page.tsx; web/components/workbench.tsx; web/lib/orafo/use-draft-position.ts",
+      "root_cause": "Recovery spans scoped state, Portal DOM attachment, pending media, help frames and server baselines.",
+      "fix": "Retain successive failing proofs and fixes; final verification must bind the final frozen compatible source rather than earlier passing subsets.",
+      "tags": [
+        "R-1025-02",
+        "draft-recovery",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:34:01.556854+00:00"
+    },
+    {
+      "id": "durable-drafts-initial-disabled-focus-20261025",
+      "timestamp": "2026-10-25T07:54:26.833266+00:00",
+      "error_message": "Actual text-rework reload recovered value/selection/scroll, then its first async GET disabled the field and Radix moved focus back to the Dialog.",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "Initial position recovery completed before the scheduled first read acquired its busy state.",
+      "fix": "Wait for the scoped initial read action including original-operation recovery to finish, then restore only when enabled; actual r7 focused textarea regression and canonical20 passed.",
+      "tags": [
+        "R-1025-02",
+        "actual-source",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:26.833266+00:00"
+    },
+    {
+      "id": "durable-drafts-runtime-advanced-20261025",
+      "timestamp": "2026-10-25T07:54:26.833266+00:00",
+      "error_message": "Accepted main guard stopped because parallel subscription publication changed actual manifest/source after the original media baseline.",
+      "file": ".local/durable-drafts-20261025/shared.mjs",
+      "root_cause": "A source/Git baseline is not a permanent live runtime identity; pointer still described the original startup while Web advanced.",
+      "fix": "Retain historical inventories, discover latest source provenance and all hashes/processes, bind latest 905/255/3411/21 inventory and original startup identity before planning. No stale candidate was published.",
+      "tags": [
+        "R-1025-02",
+        "actual-source",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:26.833266+00:00"
+    },
+    {
+      "id": "durable-drafts-compatible-content-conflicts-20261025",
+      "timestamp": "2026-10-25T07:54:26.833266+00:00",
+      "error_message": "Three-way compatible source preparation stopped on old runtime help README, NovelWorkspace, Workbench and novel-workflow; three canonical-existing files were absent from actual main.",
+      "file": ".local/durable-drafts-20261025/make-plan.mjs",
+      "root_cause": "Actual main intentionally omits later canonical production/novel features; whole canonical file replacement would silently open unrelated functionality.",
+      "fix": "Use reviewed minimum raw-splice conflict resolutions with three-input/output hashes, explicitly omit absent maintenance files and unavailable text-rework UI; canonical20 and actual-main19 remain separate evidence scopes.",
+      "tags": [
+        "R-1025-02",
+        "actual-source",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:26.833266+00:00"
+    },
+    {
+      "id": "durable-drafts-timeline-owner-scope-20261025",
+      "timestamp": "2026-10-25T07:54:26.833266+00:00",
+      "error_message": "Independent review found that a new branch draft scope could temporarily receive the previous branch timeline view.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "Timeline asynchronous view state lacked its owning account/project/branch scope even though request tokens blocked late responses.",
+      "fix": "Store scope with each view, gate it synchronously, key the child by full scope and clear view/playhead/busy during hydration; restore only through original GET.",
+      "tags": [
+        "R-1025-02",
+        "actual-source",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:26.833266+00:00"
+    },
+    {
+      "id": "durable-drafts-memory-diagnostic-shape-20261025",
+      "timestamp": "2026-10-25T07:54:26.833266+00:00",
+      "error_message": "A private in-memory bundle binding check assumed one output and raised TypeError.",
+      "file": ".local/durable-drafts-20261025/large-draft-review",
+      "root_cause": "The bundler returns an outputs collection; no stored bundle or live source was changed.",
+      "fix": "Flatten actual outputs before selecting the bundled file and verify final source/bundle/proof hashes exactly; final actual IndexedDB4 proof matched.",
+      "tags": [
+        "R-1025-02",
+        "actual-source",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:26.833266+00:00"
+    },
+    {
+      "id": "durable-drafts-novel-initial-read-20261025",
+      "timestamp": "2026-10-25T08:24:33.520944+00:00",
+      "error_message": "Novel initial GET failure left empty editable inputs without the hydration scope, while the stored-draft banner falsely indicated recovery.",
+      "file": "web/components/canvas/novel-workspace.tsx",
+      "root_cause": "Failure cleared loading but never authorized/restored the local form; later input bypassed the persistence effect.",
+      "fix": "Gate the form and recovered banner until scoped GET plus IDB hydration succeeds, keep existing IDB rows unchanged, allow explicit retry with full scope/client guards; actual failing r7 and passing r8 503/retry proofs retained.",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:24:33.520944+00:00"
+    },
+    {
+      "id": "durable-drafts-negative-fixture-race-20261025",
+      "timestamp": "2026-10-25T08:24:33.520944+00:00",
+      "error_message": "The first Novel503 negative fixture hit a parallel assistant GET, not the Novel read.",
+      "file": "e2e/durable-drafts.spec.ts",
+      "root_cause": "Request-order interception cannot identify a caller among concurrent reads.",
+      "fix": "During the explicit failure phase deny every matching project+branch read, lift only before the Novel retry, and retain the misattributed attempt separately; subsequent actual Novel503 reproduced the defect.",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:24:33.520944+00:00"
+    },
+    {
+      "id": "durable-drafts-helper-closure-r1-20261025",
+      "timestamp": "2026-10-25T08:24:33.520944+00:00",
+      "error_message": "Compatible r1 built, but types/helpers/export validation failed on absent unused Drama dependency, missing actual backend fixtures, old portal mock and missing release defines/export test scripts.",
+      "file": ".local/durable-drafts-20261025/candidate",
+      "root_cause": "The deployed frontend source is a narrower snapshot than canonical and does not include all original validation inputs.",
+      "fix": "Preserve failed r1 intact, explicitly omit the unused unavailable Drama codec/test, and prepare isolated pinned validation fixtures/transforms with unchanged original assertions and complete helper coverage; no live update used failed evidence.",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:24:33.520944+00:00"
+    },
+    {
+      "id": "durable-drafts-private-tooling-inputs-20261025",
+      "timestamp": "2026-10-25T08:24:33.520944+00:00",
+      "error_message": "One merge plan call supplied a mistyped resolution SHA; an inspection expected the wrong indentation/path and a runtime capture encountered Python bytecode as source.",
+      "file": ".local/durable-drafts-20261025",
+      "root_cause": "Opaque approved hashes and actual file/line shapes must be read rather than predicted; cache files are not source inputs.",
+      "fix": "The explicit SHA guard stopped without candidate/live writes; use the returned exact SHA and discovered paths, preserve all original source bytes, exclude __pycache__ only from source copying while keeping original full Git status/index evidence.",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:24:33.520944+00:00"
+    },
+    {
+      "id": "durable-drafts-exclusion-order-r2-20261025",
+      "timestamp": "2026-10-25T08:43:08.690Z",
+      "error_message": "Actual r2 makePlan falsely rejected five explicitly approved exclusions when declaration and sorted source enumeration used different orders.",
+      "file": ".local/durable-drafts-20261025/shared.mjs",
+      "root_cause": "Array serialization compared declaration order even though exclusion identity is a path-keyed set; .test.ts and .ts were listed in opposite order.",
+      "fix": "Compare sorted complete path/SHA/mode/rootApproved/reason identities, preserving exact-five and complete-59 partition guards. Retained before-failure proof; 57 regressions and 14 syntax checks passed, then actual makePlan succeeded. A guessed receipt path was also corrected by file discovery without changing evidence.",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:43:08.690Z"
+    },
+    {
+      "id": "durable-drafts-help-resource-selectors-r2-20261025",
+      "error_message": "Original help25 had 23 passes and two obsolete sidebar navigation failures against the actual resource hub; final seal also needed both capture files in verifier-traversed inputs.",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "The deployed resource UI had advanced beyond the older test navigation; extra metadata fields alone are not recursively verified inputs.",
+      "fix": "Use the exact d0988ec2 original test privately with three navigation-step changes and identical 104 assertion nodes/six names. Retain old failure; all25 passed. Preserve initial seal and append only both captures plus binder SHA to traversed inputs, with all other fields deeply equal and independent review.",
+      "timestamp": "2026-10-25T09:08:45.124Z",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:08:45.124Z"
+    },
+    {
+      "id": "durable-drafts-dom-comparison-key-order-20261025",
+      "error_message": "Actual main reload/reopen succeeded, but original-page preservation falsely failed for all three tabs.",
+      "file": ".local/durable-drafts-20261025/live-after-close-reopen-r2.json",
+      "root_cause": "Browser result serialization sorted keys as checked/value while the expected objects were value/checked; JSON string order is not field equality.",
+      "fix": "Keep the failed comparison record. Independently re-read all nine visible fields and compare values/checkboxes directly; all unchanged. Actual reload/reopen content, position and route checks remained true; no product change or data overwrite.",
+      "timestamp": "2026-10-25T09:08:45.124Z",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:08:45.124Z"
+    },
+    {
+      "id": "durable-drafts-doc-receipt-eol-20261025",
+      "error_message": "Final documentation recorder stopped at a multiline ledger header after earlier single-line updates succeeded.",
+      "file": ".local/durable-drafts-20261025/record-main-delivery.mjs",
+      "root_cause": "The exact multiline guard used LF against the CRLF working copy; the first four updates had already completed.",
+      "fix": "Preserve source EOL for both match and replacement, accept an exact already-applied result, and resume the guarded recorder. No product, published artifact or prior evidence changed.",
+      "timestamp": "2026-10-25T09:08:45.124Z",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:08:45.124Z"
+    },
+    {
       "id": "creative-team-knowledge-fixture-inputs-20261025",
       "timestamp": "2026-10-25T06:47:48.167984+00:00",
       "error_message": "New knowledge PG fixtures were rejected by existing closed-input/verification/expiry contracts.",
@@ -15587,6 +16041,22 @@
       "timestamp": "2026-10-25T09:28:19.840Z",
       "occurrences": 1,
       "last_seen": "2026-10-25T09:28:19.840Z"
+    },
+    {
+      "id": "r1025-integration-ledger-id-scope-20261025",
+      "timestamp": "2026-10-25T09:34:55.177Z",
+      "error_message": "Private integration preservation assertion counted R-1025-02 references outside the current requirement row and stopped before writing.",
+      "file": "docs/design/2026-10-需求台账.md;private context integration helper",
+      "root_cause": "The initial helper counted all textual ID occurrences, including the existing change table, instead of requiring one current requirement row.",
+      "fix": "Kept the failed zero-write attempt; restricted the ID assertion to exact requirement-table row starts and proved both source rows/fields preserved before one write. Context nonempty-line counters, module field preservation and exact source anchors passed. No application,live state,index or validation requirement changed.",
+      "tags": [
+        "R-1025-01",
+        "integration",
+        "private-helper",
+        "zero-write-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:34:55.177Z"
     }
   ]
 }

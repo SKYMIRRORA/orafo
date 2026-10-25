@@ -1,20 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PlannedCommand } from "@/lib/orafo/diff";
 import type { FilmTimelineView, TimelineClip, TimelineMaterial, TimelineTrack } from "@/lib/orafo/timeline";
-import { defaultMaterialDurationTick, planClipEdit, planMaterialPlacement, planRippleDelete, timelinePreviewIsCurrent, type TimelineEditPlan, type TimelineEditPreview } from "@/lib/orafo/timeline-edit-plan";
+import { defaultMaterialDurationTick, planClipEdit, planMaterialPlacement, planRippleDelete, timelineEditBasis, timelinePreviewIsCurrent, type TimelineEditPlan, type TimelineEditPreview } from "@/lib/orafo/timeline-edit-plan";
+import { EditorDraftStatus } from "@/components/editor-draft-status";
+import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
+import { parseTimelineToolsDraft, type TimelineToolsDraft } from "@/lib/orafo/timeline-editor-draft";
 
 const tickOf = (seconds: number) => Number.isFinite(seconds) ? Math.round(seconds * 1000) : NaN;
 const seconds = (tick: number) => `${(tick / 1000).toFixed(3)}秒`;
 
-export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit }: { view: FilmTimelineView; clip?: TimelineClip; playheadTick: number; busy: boolean; onEdit: (commands: PlannedCommand[]) => Promise<void> }) {
-  const [selectedTake, setSelectedTake] = useState("");
-  const [trackId, setTrackId] = useState("");
-  const [sourceIn, setSourceIn] = useState(0);
-  const [sourceOut, setSourceOut] = useState(0);
-  const [start, setStart] = useState(0);
-  const [moveTo, setMoveTo] = useState(0);
-  const [slipTo, setSlipTo] = useState(0);
+export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draftScope }: { view: FilmTimelineView; clip?: TimelineClip; playheadTick: number; busy: boolean; onEdit: (commands: PlannedCommand[]) => Promise<void>; draftScope?: readonly string[] }) {
+  const durableScope = [...(draftScope ?? ['preview']), 'timeline-tools'];
+  const localDraft = useEditorDraft(durableScope, parseTimelineToolsDraft);
+  const localKey = JSON.stringify(durableScope);
+  const initial = (): TimelineToolsDraft => ({ selectedTake: '', trackId: '', sourceIn: 0, sourceOut: 0, start: 0, clipId: clip?.id ?? '', moveTo: (clip?.startTick ?? 0) / 1000, slipTo: (clip?.sourceInTick ?? 0) / 1000, basis: timelineEditBasis(view), materialOpen: !view.picture.length && !view.narration.length });
+  const [hydratedScope, setHydratedScope] = useState(localKey);
+  const [form, setForm] = useState<TimelineToolsDraft>(() => draftScope && localDraft.snapshot.value || initial());
+  const { selectedTake, trackId, sourceIn, sourceOut, start, moveTo, slipTo, materialOpen } = form;
   const [proposal, setProposal] = useState<TimelineEditPreview | null>(null);
+  const field = <K extends keyof TimelineToolsDraft>(key: K, value: TimelineToolsDraft[K]) => { setForm(old => ({ ...old, [key]: value })); setProposal(null); };
+  const setTrackId = (value: string) => field('trackId', value);
+  const setSourceIn = (value: number) => field('sourceIn', value);
+  const setSourceOut = (value: number) => field('sourceOut', value);
+  const setStart = (value: number) => field('start', value);
+  const setMoveTo = (value: number) => field('moveTo', value);
+  const setSlipTo = (value: number) => field('slipTo', value);
   const [notice, setNotice] = useState("");
   const [working, setWorking] = useState(false);
   const sending = useRef(false);
@@ -24,18 +34,33 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit }: { 
   const selectedTrack = tracks.find(track => track.id === clip?.trackId);
   const disabled = busy || working;
   const stale = !!proposal && !timelinePreviewIsCurrent(view, proposal);
+  const draftConflict = form.basis !== timelineEditBasis(view);
 
-  useEffect(() => { setMoveTo((clip?.startTick ?? 0) / 1000); setSlipTo((clip?.sourceInTick ?? 0) / 1000); }, [clip]);
+  useLayoutEffect(() => {
+    if (hydratedScope === localKey) return;
+    setForm(draftScope && localDraft.client.getSnapshot().value || initial()); setProposal(null); setHydratedScope(localKey);
+  }, [localKey, hydratedScope, localDraft.client]);
+  useLayoutEffect(() => {
+    if (!draftScope || hydratedScope !== localKey) return;
+    if (JSON.stringify(localDraft.client.getSnapshot().value) !== JSON.stringify(form)) localDraft.client.setValue(form);
+  }, [form, localKey, hydratedScope, localDraft.client]);
+  useEffect(() => {
+    if (!clip || hydratedScope !== localKey || form.clipId === clip.id) return;
+    // Selection changes do not overwrite the previous clip's unfinished fields.
+    if (draftScope && !localDraft.client.checkpoint()) return;
+    setForm(old => ({ ...old, clipId: clip?.id ?? '', moveTo: (clip?.startTick ?? 0) / 1000, slipTo: (clip?.sourceInTick ?? 0) / 1000 })); setProposal(null);
+  }, [clip?.id, form.clipId, hydratedScope, localKey, localDraft.client]);
 
   function choose(takeId: string) {
     const next = materials.find(item => item.takeId === takeId);
     const target = tracks.find(track => next?.mimeType.startsWith("audio/") ? track.kind === "audio" : track.kind === "video");
-    setSelectedTake(takeId); setSourceIn(0); setSourceOut(defaultMaterialDurationTick(next) / 1000); setStart(playheadTick / 1000); setTrackId(target?.id ?? ""); setProposal(null);
+    if (draftScope && !localDraft.client.checkpoint()) return;
+    setForm(old => ({ ...old, selectedTake: takeId, sourceIn: 0, sourceOut: defaultMaterialDurationTick(next) / 1000, start: playheadTick / 1000, trackId: target?.id ?? '', basis: timelineEditBasis(view) })); setProposal(null);
   }
   function prepare(plan: TimelineEditPlan) {
     if (disabled) return;
     if (plan.error) { setNotice(plan.error); setProposal(null); }
-    else { setProposal(plan.preview!); setNotice(""); }
+    else { setForm(old => ({ ...old, basis: timelineEditBasis(view) })); setProposal(plan.preview!); setNotice(""); }
   }
   function place(operation: "insert" | "overwrite") {
     if (!material) return;
@@ -54,15 +79,21 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit }: { 
   }
 
   return <div className="film-edit-tools" aria-label="选段组接与精确编辑">
-    <details className="film-material-picker" open={!view.picture.length && !view.narration.length}>
+    {!!draftScope && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => {
+      const choice = localDraft.client.getSnapshot().alternatives.find(item => item.id === id);
+      if (choice?.value.clipId && choice.value.clipId !== clip?.id) { setNotice('这份选段草稿属于另一个片段，请先在时间线选择原片段，再恢复。'); return; }
+      localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (value) { setForm(value); setProposal(null); }
+    }} />}
+    {draftConflict && <p role="alert">时间线已变化，选段输入仍保留。请重新预览修改范围，再明确确认；旧预览不会恢复。</p>}
+    <details className="film-material-picker" open={materialOpen} onToggle={event => { if (event.currentTarget.open !== form.materialOpen) field('materialOpen', event.currentTarget.open); }}>
       <summary>选段组接</summary>
       <div className="film-edit-fields">
         <label>素材<select aria-label="组接素材" value={selectedTake} disabled={disabled} onChange={event => choose(event.target.value)}><option value="">选择工程中的真实素材</option>{materials.map(item => <option value={item.takeId} key={item.takeId}>{item.title || view.titles[item.entityId] || "素材"} · {item.mimeType.split("/")[0]} · {item.takeId.slice(0, 8)}</option>)}</select></label>
         {material && <>
           <label>轨道<select aria-label="目标轨道" value={trackId} disabled={disabled} onChange={event => setTrackId(event.target.value)}>{tracks.map(track => <option key={track.id} value={track.id}>{track.name || track.kind}{track.locked ? "（已锁定）" : ""}</option>)}</select></label>
-          <label>源入点<input aria-label="素材源入点" type="number" step={0.001} min={0} value={sourceIn} disabled={disabled} onChange={event => setSourceIn(Number(event.target.value))} /></label>
-          <label>{material.mimeType.startsWith("image/") ? "显示时长" : "源出点"}<input aria-label="素材源出点" type="number" step={0.001} min={0} value={sourceOut} disabled={disabled} onChange={event => setSourceOut(Number(event.target.value))} /></label>
-          <label>放到<input aria-label="素材时间线开始" type="number" step={0.001} min={0} value={start} disabled={disabled} onChange={event => setStart(Number(event.target.value))} /></label>
+          <label>源入点<input data-draft-field="timeline-material-in" aria-label="素材源入点" type="number" step={0.001} min={0} value={sourceIn} disabled={disabled} onChange={event => setSourceIn(Number(event.target.value))} /></label>
+          <label>{material.mimeType.startsWith("image/") ? "显示时长" : "源出点"}<input data-draft-field="timeline-material-out" aria-label="素材源出点" type="number" step={0.001} min={0} value={sourceOut} disabled={disabled} onChange={event => setSourceOut(Number(event.target.value))} /></label>
+          <label>放到<input data-draft-field="timeline-material-start" aria-label="素材时间线开始" type="number" step={0.001} min={0} value={start} disabled={disabled} onChange={event => setStart(Number(event.target.value))} /></label>
           <button type="button" disabled={disabled} onClick={() => setStart(playheadTick / 1000)}>放到播放头</button>
           <button type="button" disabled={disabled} onClick={() => place("insert")}>预览插入</button>
           <button type="button" disabled={disabled} onClick={() => place("overwrite")}>预览覆盖</button>
@@ -73,9 +104,9 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit }: { 
     </details>
     {clip && <div className="film-edit-fields" aria-label="片段源区间与精确位置">
       <span className="film-tool-heading">{view.titles[clip.entityId] || "当前片段"} · {selectedTrack?.name || "轨道"}</span>
-      <label>移到<input aria-label="移动到秒数" type="number" min={0} step={0.001} value={moveTo} disabled={disabled || selectedTrack?.locked} onChange={event => setMoveTo(Number(event.target.value))} /></label>
+      <label>移到<input data-draft-field="timeline-move-to" aria-label="移动到秒数" type="number" min={0} step={0.001} value={moveTo} disabled={disabled || selectedTrack?.locked} onChange={event => setMoveTo(Number(event.target.value))} /></label>
       <button type="button" disabled={disabled || selectedTrack?.locked} onClick={() => prepare(planClipEdit(view, clip.id, { operation: "move", startTick: tickOf(moveTo) }))}>预览精确移动</button>
-      {clip.kind === "media" && <><label>源入点<input aria-label="片段源入点" type="number" min={0} step={0.001} value={slipTo} disabled={disabled || selectedTrack?.locked} onChange={event => setSlipTo(Number(event.target.value))} /></label><span className="film-tool-note">当前源出点 {seconds(clip.sourceInTick + clip.durationTick)}</span><button type="button" disabled={disabled || selectedTrack?.locked} onClick={() => prepare(planClipEdit(view, clip.id, { operation: "slip", sourceInTick: tickOf(slipTo) }))}>预览滑移</button></>}
+      {clip.kind === "media" && <><label>源入点<input data-draft-field="timeline-slip-to" aria-label="片段源入点" type="number" min={0} step={0.001} value={slipTo} disabled={disabled || selectedTrack?.locked} onChange={event => setSlipTo(Number(event.target.value))} /></label><span className="film-tool-note">当前源出点 {seconds(clip.sourceInTick + clip.durationTick)}</span><button type="button" disabled={disabled || selectedTrack?.locked} onClick={() => prepare(planClipEdit(view, clip.id, { operation: "slip", sourceInTick: tickOf(slipTo) }))}>预览滑移</button></>}
       <button type="button" disabled={disabled || selectedTrack?.locked} onClick={() => prepare(planRippleDelete(view, { startTick: clip.startTick, endTick: clip.startTick + clip.durationTick, trackIds: [clip.trackId] }))}>波纹删除本轨</button>
       <p className="film-tool-note">只修改当前使用位置。波纹删除仅关闭本轨空隙，字幕和其他轨道需单独调整。当前精剪支持毫秒时间基和原速。</p>
     </div>}
