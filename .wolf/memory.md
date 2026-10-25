@@ -1444,3 +1444,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-25 | R17异步回答明确选更早Codex简洁彩边，根映射1d540回彩边/小标记/浅积分/权益chips精修；905保903及原运行，QA与实际静态发布完成 | 原R17交接/CodexColor provenance | 已发布，真实Chrome待核、视觉待用户 |
 
 | 2026-10-25 | R17用户所选Codex简洁彩边真实Chrome核新资源/5小印记/48×2色签/浅积分/权益chips与原禁购，已看上下实图并回顶；20旧provenance/3411nonWeb/252assets及原5PID/WIP保持 | 原R17交接 | live verified，视觉待用户，Git随后 |
+
+| 16:00 | R-1025-01按“更新”将紧凑创作资源页发布本机；905仅七路径成907保900，候选六组及真实Chrome三类/搜索清除通过，旧资源/metadata/进程/WIP保持 | docs/handoffs/R-1025-01-creation-resources.md | 已本机上线，视觉待用户，Git按正常交付历史 | ~2000 |

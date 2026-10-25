@@ -23,6 +23,10 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-25，R-1025-01本机静态更新完成：用户原话“更新”，15:59:26SGT已从CodexColor905仅七路径overlay成907/保900，未整包canonical或更新远端。候选类型/构建/独立源审和三宽6UI通过；真实主站Chrome2048×983新tab核单入口、20技能/18工具/6连接、搜索导演分镜1条清除回20、首卡134px和error[]，原knowledge页未触。254旧assets/21前端metadata/3411nonWeb/5PID、原46tracked25untracked/index全保，0DB命令/启停/新模型；候选手机不当主站手机实操，主站截图原生目视未导出PNG，视觉待评阅。后续窄更新从resources-publish-20261025/candidate/source907接续，旧freeze/seal不盲用重启，Git交付按实际回读。
+
+- 2026-10-25，R-1025-01本机更新：用户仅说“更新”，承接已展示的紧凑资源页，授权本项前端静态窄发布和实际浏览器验证；不泛指整包canonical部署。沿R17最新CodexColor actual live冻结源窄补R1025，保其他主站成果、旧资源与原WIP；不启停主库/API/worker、不派新模型或放开费用/采用。当前发布核对准备中，真实结果待根回填固定交接，视觉待评阅。
+
 - 2026-10-25，R-1025-01紧凑顶部修订：用户明确否定首版顶部“太杂了、占用空间太多”，按原创作技能页恢复紧凑布局。正文不放大标题/口号/独立大tab行，资源类型用全局顶栏紧凑选择，技能分类和搜索留在顶栏；正文直接用途标签/数量/卡片，工具连接去横幅和重复说明。沿原编号只改呈现，旧链接/使用/权限/pending/unknown与费用采用保持；首版验证按历史保留，本轮验证待补、未部署、视觉待评阅。
 
 - 2026-10-25，R-1021-17明确选Codex简洁彩边完成：用户选的是版本描述，1d54025a是根映射，非改口、不倒写此前80469假设为已选。原24prop/桌面30小徽记、purpose-description和彩边恢复，去刻角/厚框/大印记，精修48×2色签/浅积分块/轻hover无位移；本轮类型/构建/8态/原UI及5图审阅通过，15:38:49.789 SGT真实发布并由独立Chrome核新资源/轻彩边/禁购回顶。905保903、13nav/2help/手机suffix、5PID配置/2041 WIP46+25保持，主组0启停、私有71208@5315精确停，无DB/真单模型，最新源CodexColor candidate/source905，不回旧Identity/Material或盲用旧seal；视觉待评阅，候选shots非live/IAB不称已刷新，Git沿真实历史。
