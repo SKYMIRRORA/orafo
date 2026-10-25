@@ -7,7 +7,7 @@ import { expect, test, type APIRequestContext, type Page } from "@playwright/tes
 // Original creator UI and original authenticated HTTP. The fixture substitutes
 // only the media supplier; generation uses Activities/Sink and export real
 // Temporal production workers. No mocked success, SQL-seeded clips or output.
-const ACCOUNT = { name: "时间线隔离验收", password: "timeline-editing-isolated-password" };
+const ACCOUNT = { name: process.env.ORAFO_TIMELINE_EDITING_E2E_ACCOUNT ?? "时间线隔离验收", password: "timeline-editing-isolated-password" };
 const sha = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 const timeline = (page: Page) => page.getByRole("region", { name: "时间线", exact: true });
 const production = (page: Page) => page.getByRole("dialog", { name: "短剧制作", exact: true });
@@ -44,10 +44,20 @@ async function signIn(page: Page) {
   const auth = page.locator(".auth-card");
   if (await auth.count()) {
     const creating = (await auth.locator("h1").textContent()) === "创建工作室账号";
-    await auth.getByLabel("账户名", { exact: true }).fill(ACCOUNT.name);
+    const freshAccount = process.env.ORAFO_TIMELINE_EDITING_E2E_REGISTER === "1";
+    if (freshAccount && !creating && (await auth.locator("h1").textContent()) !== "注册新账号") {
+      await auth.getByRole("button", { name: "注册新账号", exact: true }).click();
+    }
+    const registering = (await auth.locator("h1").textContent()) === "注册新账号";
+    // Every explicitly fresh case has its own ordinary trial workspace. Never
+    // refill an old ledger or retry the failed Run after a prior round's spend.
+    const name = freshAccount ? `${ACCOUNT.name}-${sha(Buffer.from(test.info().title)).slice(0, 6)}` : ACCOUNT.name;
+    if (registering) await auth.getByLabel("邀请码（选填）", { exact: true }).fill("");
+    await auth.getByLabel("账户名", { exact: true }).fill(name);
     await auth.getByLabel("密码", { exact: true }).fill(ACCOUNT.password);
-    if (creating) await auth.getByLabel("再输一次密码", { exact: true }).fill(ACCOUNT.password);
-    await auth.getByRole("button", { name: creating ? "创建并进入" : "登录", exact: true }).click();
+    if (creating || registering) await auth.getByLabel("再输一次密码", { exact: true }).fill(ACCOUNT.password);
+    await auth.getByRole("button", { name: creating ? "创建并进入" : registering ? "创建账号" : "登录", exact: true }).click();
+    await attach("ordinary-test-account.json", { name, entry: creating ? "setup" : registering ? "register-empty-invitation" : "login" });
   }
   await expect(page.locator(".dashboard, article.free-node").first()).toBeVisible();
   await page.waitForLoadState("networkidle");
@@ -173,14 +183,14 @@ async function openTimeline(page: Page) {
   await expect(timeline(page)).toBeVisible();
   await expect(timeline(page)).toHaveAttribute("aria-busy", "false");
 }
-async function place(page: Page, takeId: string, duration: number, start: number) {
+async function place(page: Page, takeId: string, duration: number, start: number, operation: "insert" | "overwrite" = "insert") {
   const clip = timeline(page), details = clip.locator("details.film-material-picker");
   if ((await details.getAttribute("open")) === null) await details.locator("summary").click();
   await clip.getByRole("combobox", { name: "组接素材", exact: true }).selectOption(takeId);
   await clip.getByLabel("素材源入点", { exact: true }).fill("0");
   await clip.getByLabel("素材源出点", { exact: true }).fill(String(duration));
   await clip.getByLabel("素材时间线开始", { exact: true }).fill(String(start));
-  await clip.getByRole("button", { name: "预览插入", exact: true }).click();
+  await clip.getByRole("button", { name: operation === "overwrite" ? "预览覆盖" : "预览插入", exact: true }).click();
   await clip.getByRole("button", { name: "确认修改", exact: true }).click();
   await expect(clip.getByRole("button", { name: "确认修改", exact: true })).toHaveCount(0);
   await expect(clip).toHaveAttribute("aria-busy", "false");
@@ -278,9 +288,20 @@ test("原图与原视频候选进入同一时间线，精剪仅改U1，真实108
   for (const key of ["trackId", "entityId", "startTick", "durationTick", "volume"]) expect(currentLeft[key]).toEqual(left[key]);
   expect(edited.takes.find((row: any) => row.id === imageB.candidate.id).selected).toBe(false);
   await attach("only-U1-difference.json", { u1Before: left, u1After: currentLeft, u2Before: u2, u2After: edited.clips.find((row: any) => row.id === u2.id), allBefore: beforeReplace.clips, allAfter: edited.clips, candidateSelected: false });
+  // Trim intentionally leaves 2–3s empty while U2 stays at its original 3s.
+  // Final render requires continuous pictures. A separate explicit overwrite
+  // fills this empty range without ripple-moving U2, generating or adopting.
+  await place(page, imageA.candidate.id, 1, 2, "overwrite");
+  const finalTimeline = await snapshot(context.request, project);
+  expect(finalTimeline.clips).toHaveLength(4);
+  expect(plainClips({ clips: finalTimeline.clips.filter((row: any) => edited.clips.some((prior: any) => prior.id === row.id)) })).toEqual(plainClips(edited));
+  const filler = finalTimeline.clips.find((row: any) => !edited.clips.some((prior: any) => prior.id === row.id));
+  expect(filler).toMatchObject({ takeId: imageA.candidate.id, startTick: 2000, durationTick: 1000 });
+  expect(finalTimeline.takes.find((row: any) => row.id === imageA.candidate.id).selected).toBe(false);
+  await attach("explicit-existing-take-gap-fill.json", { filler, u2Before: u2, u2After: finalTimeline.clips.find((row: any) => row.id === u2.id), newSupplierRuns: 0, nodeAdoption: false });
   await screenshot(page, "actual-edited-timeline");
   await page.reload(); await openTimeline(page);
-  expect(plainClips(await snapshot(context.request, project))).toEqual(plainClips(edited));
+  expect(plainClips(await snapshot(context.request, project))).toEqual(plainClips(finalTimeline));
   const exportButton = timeline(page).getByRole("button", { name: "导出", exact: true });
   await exportButton.scrollIntoViewIfNeeded();
   expect(await exportButton.evaluate(element => { const box = element.getBoundingClientRect(), hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); return !!hit && (hit === element || element.contains(hit)); })).toBe(true);
@@ -325,7 +346,7 @@ test("原图与原视频候选进入同一时间线，精剪仅改U1，真实108
   expect(subtitles.toString("utf8")).toBe(""); expect(prepared.plan.captions).toEqual([]);
   await test.info().attach("fixed-zero-cue-subtitles.srt", { body: subtitles, contentType: "application/x-subrip" });
   const after = await snapshot(context.request, project);
-  expect(plainClips(after)).toEqual(plainClips(edited));
+  expect(plainClips(after)).toEqual(plainClips(finalTimeline));
   expect(after.takes.find((row: any) => row.id === video.candidate.id).selected).toBe(false);
   const originalRuns = await runs(context.request, project); expect(originalRuns).toHaveLength(4);
   expect(originalRuns.filter((row: any) => row.modality === "video")).toHaveLength(1);

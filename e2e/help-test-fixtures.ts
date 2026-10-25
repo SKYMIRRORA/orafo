@@ -41,7 +41,7 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string } = {}) {
   await mkdir(evidence, { recursive: true });
   const snapshot = projectFixture();
   const role = options.role ?? 'owner';
@@ -116,9 +116,12 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     ledger.unhandled.push(pathname + url.search);
     return route.abort('blockedbyclient');
   });
-  await page.goto(options.project ? `/#editor/${ids.project}` : '/#home', { waitUntil: 'domcontentloaded' });
-  if (options.project && !options.unavailable) await expect(page.locator('.free-workspace:visible')).toBeVisible();
-  else if (!options.unavailable) await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible();
+  if (options.startPath !== undefined && (!options.startPath.startsWith('/') || new URL(options.startPath, allowedOrigin).origin !== allowedOrigin)) throw new Error('startPath must stay on the isolated test origin.');
+  await page.goto(options.startPath ?? (options.project ? `/#editor/${ids.project}` : '/#home'), { waitUntil: 'domcontentloaded' });
+  if (options.startPath === undefined) {
+    if (options.project && !options.unavailable) await expect(page.locator('.free-workspace:visible')).toBeVisible();
+    else if (!options.unavailable) await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible();
+  }
   const identity = await page.evaluate(() => (window as Window & { __helpEntryPageIdentity: string }).__helpEntryPageIdentity);
   return { ledger, snapshot, identity, delayNextSnapshot };
 }

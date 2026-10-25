@@ -13,6 +13,7 @@ import { snapshotToProject } from "./mapping";
 import { planCommands } from "./diff";
 import { canvasAssistantFingerprint } from "./canvas-assistant";
 import { withWorkspaceSession, workspaceContext } from "./workspace-sessions";
+import { ProjectEditDraftJournal } from "./project-edit-draft";
 
 const calls: { type: string; payload: Record<string, unknown> }[] = [];
 const uploaded = "66666666-6666-4666-8666-6666666666aa";
@@ -69,6 +70,54 @@ function writableRemote() {
 }
 
 describe("createStore", () => {
+  it("exposes only scoped alternate revisions and selects them without a business command", async () => {
+    vi.useFakeTimers();
+    const rows = new Map<string, string>(), storage = { get length() { return rows.size; }, key: (i: number) => [...rows.keys()][i] ?? null,
+      getItem: (key: string) => rows.get(key) ?? null, setItem: (key: string, value: string) => { rows.set(key, value); }, removeItem: (key: string) => { rows.delete(key); } };
+    vi.stubGlobal("localStorage", storage);
+    const base = snapshotToProject(snapshotFixture()).project, scope = { workspaceId: session.workspace.id, userId: session.user.id, projectId: ids.project, branchId: ids.branch };
+    const rename = (name: string) => ({ ...base, characters: base.characters.map(card => card.id === ids.char2 ? { ...card, title: name } : card) });
+    const a = new ProjectEditDraftJournal(scope, storage, "A", () => 10).write(base, "old", rename("本机A"));
+    new ProjectEditDraftJournal(scope, storage, "B", () => 20).write(base, "old", rename("本机B"));
+    const other = new ProjectEditDraftJournal({ ...scope, userId: "other-user" }, storage, "other").write(base, "old", rename("其他用户"));
+    let current: Awaited<ReturnType<typeof loaded>> | undefined;
+    try {
+      current = await loaded({ onRemote: vi.fn() }); expect(current.store.editRecovery(ids.project)?.choices).toHaveLength(2);
+      await expect(current.store.selectRecoveredDraft(ids.project, other.entry!.revision)).rejects.toThrow("不可读取");
+      const selected = await current.store.selectRecoveredDraft(ids.project, a.entry!.revision);
+      expect(selected.characters.find(card => card.id === ids.char2)?.title).toBe("本机A");
+      expect(calls.filter(call => call.type !== "snapshot")).toEqual([]);
+    } finally { current?.store.dispose(); vi.unstubAllGlobals(); vi.useRealTimers(); }
+  });
+  it("exposes a scoped durable recovery with explicit save and read-only server/local views", async () => {
+    vi.useFakeTimers();
+    const rows = new Map<string, string>();
+    vi.stubGlobal("localStorage", { get length() { return rows.size; }, key: (i: number) => [...rows.keys()][i] ?? null,
+      getItem: (key: string) => rows.get(key) ?? null, setItem: (key: string, value: string) => rows.set(key, value), removeItem: (key: string) => rows.delete(key) });
+    const { database, ack } = writableRemote();
+    let first: Awaited<ReturnType<typeof loaded>> | undefined, reopened: Awaited<ReturnType<typeof loaded>> | undefined;
+    try {
+      first = await loaded();
+      first.store.update({ ...first.project, characters: first.project.characters.map(card => card.id === ids.char2 ? { ...card, title: "持久恢复原稿" } : card) }); first.store.dispose();
+      const onRemote = vi.fn(); reopened = await loaded({ onRemote });
+      expect(reopened.project.characters.find(card => card.id === ids.char2)?.title).toBe("持久恢复原稿");
+      expect(reopened.store.editRecovery(ids.project)?.kind).toBe("recovered");
+      await expect(reopened.store.save(ids.project)).rejects.toThrow("明确选择保存恢复稿");
+      await reopened.store.flushAll(); reopened.store.resumeAll(); reopened.store.flushNow();
+      expect(calls).toEqual([]);
+      const server = await reopened.store.viewServerVersion(ids.project);
+      expect(server.characters.find(card => card.id === ids.char2)?.title).not.toBe("持久恢复原稿");
+      expect(reopened.store.viewRecoveredEdits(ids.project).characters.find(card => card.id === ids.char2)?.title).toBe("持久恢复原稿");
+      vi.mocked(sendCommand).mockImplementationOnce(ack);
+      await reopened.store.saveRecoveredEdits(ids.project);
+      expect(reopened.store.editRecovery(ids.project)).toBeNull();
+      expect(database.entities.find(card => card.id === ids.char2)?.title).toBe("持久恢复原稿"); expect(onRemote).toHaveBeenCalled();
+      const { createStore } = await import("./store");
+      const other = createStore({ session: { ...session, user: { ...session.user, id: "another-user" } }, onRemote: vi.fn(), onError: vi.fn() });
+      try { await other.load(ids.project); expect(other.editRecovery(ids.project)).toBeNull(); } finally { other.dispose(); }
+    } finally { first?.store.dispose(); reopened?.store.dispose(); vi.unstubAllGlobals(); vi.useRealTimers(); }
+  });
+
   it("lists only projects with queued, refused or in-flight edits for a lossless logout", async () => {
     const { store, project } = await loaded();
     expect(store.pendingProjectIds()).toEqual([]); expect(calls).toEqual([]);

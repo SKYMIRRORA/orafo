@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-25T07:58:37.296Z; preserved existing records; not a full scan.
-> Files: 984 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-25T09:42:52.463Z; preserved existing records; not a full scan.
+> Files: 998 tracked | Anatomy hits: 0 | Misses: 0
 > R-1024-01 merge delta: four management test paths and the directory configuration entry; remote memory/design entries preserved, not a full scan.
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1584,3 +1584,52 @@
 - `web/lib/orafo/product-visual-state.ts` — Derived product-method stages, server initial-design selection, write gates and exact domain review-ID derivation. (~829 tok)
 - `web/lib/orafo/product-visual.test.ts` — Product-method original intent/receipt, private journal, dependency-model quote and unknown GET-only recovery contract tests. (~3612 tok)
 - `web/lib/orafo/product-visual.ts` — Scoped original product-method HTTP client, durable request journal, strict receipts, fixed quote model and edit-lease helpers. (~5737 tok)
+
+## R-1025-02 durable creation drafts (2026-10-25)
+
+- `docs/handoffs/R-1025-02-durable-creation-drafts.md` — Current task requirement, integration boundaries and actual delivery evidence (~1222 tok)
+- `e2e/durable-drafts.config.ts` — Isolated real-app reload/reopen and draft position acceptance (~446 tok)
+- `e2e/durable-drafts.spec.ts` — Isolated real-app reload/reopen and draft position acceptance (~11742 tok)
+- `web/components/draft-position-boundary.tsx` — Content-matched focus/caret/scroll restoration with Portal readiness (~143 tok)
+- `web/components/editor-draft-status.tsx` — Scoped durable creation form state and explicit recovery presentation (~265 tok)
+- `web/components/project-draft-recovery.tsx` — Scoped durable creation form state and explicit recovery presentation (~1008 tok)
+- `web/lib/orafo/draft-images.ts` — Transaction-confirmed local image bytes with scoped opaque references (~597 tok)
+- `web/lib/orafo/drama-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~328 tok)
+- `web/lib/orafo/drama-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~157 tok)
+- `web/lib/orafo/editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3348 tok)
+- `web/lib/orafo/editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2378 tok)
+- `web/lib/orafo/home-creation-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~763 tok)
+- `web/lib/orafo/home-creation-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~627 tok)
+- `web/lib/orafo/large-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3881 tok)
+- `web/lib/orafo/large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~3598 tok)
+- `web/lib/orafo/novel-page-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1393 tok)
+- `web/lib/orafo/novel-page-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~1809 tok)
+- `web/lib/orafo/project-edit-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~6743 tok)
+- `web/lib/orafo/project-edit-draft.ts` — Scoped original-base/local-intent journal and three-way project edit recovery (~5612 tok)
+- `web/lib/orafo/script-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~550 tok)
+- `web/lib/orafo/script-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~363 tok)
+- `web/lib/orafo/timeline-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1757 tok)
+- `web/lib/orafo/timeline-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2058 tok)
+- `web/lib/orafo/use-draft-position.ts` — Content-matched focus/caret/scroll restoration with Portal readiness (~2040 tok)
+- `web/lib/orafo/use-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~292 tok)
+- `web/lib/orafo/use-large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~428 tok)
+- `web/lib/orafo/workbench-view-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~442 tok)
+
+## R-1023-04 ordinary timeline editing delta — 2026-10-25
+
+> Only these 14 newly added task paths were indexed. Existing remote records, lastScanned and rootHash are preserved; this is not a full repository scan.
+
+- `backend/internal/data/timeline_command_receipt.go` — Seven-kind ordinary timeline receipt allowlist, limited undo family and immutable clip/caption/track mutation-proof validation. (~1190 tok)
+- `backend/internal/data/timeline_command_receipt_test.go` — Pure tests for the exact timeline receipt allowlist, permitted changes and invalid proof rejection. (~431 tok)
+- `backend/internal/data/timeline_command_receipt_pg_test.go` — Real PostgreSQL original receipt, seven editing kinds, undo, deletion, CAS, concurrency, actor, tamper and single-connection receipt-read tests. (~3791 tok)
+- `backend/internal/httpapi/timeline_command_receipt_pg_test.go` — Real HTTP/PostgreSQL lost-ACK original receipt recovery, undo, rejection, same-actor read token, revocation and strict GET contract tests. (~2473 tok)
+- `backend/internal/httpapi/timeline_editing_browser_pg_test.go` — Opt-in isolated PostgreSQL/HTTP/Temporal local-supplier candidate, real film rendering/archive test and browser fixture. (~7300 tok)
+- `backend/migrations/125_timeline_command_receipts.sql` — Forward complete-command and rejected-admission receipt CHECK additions for seven timeline kinds; preserves the full prior 123 whitelist. (~1059 tok)
+- `web/lib/orafo/film-export-entry.ts` — Scoped durable original film-export identity, concurrent pointer guards, pending-edit last gate and private live not-sent proof. (~1230 tok)
+- `web/lib/orafo/film-export-entry.test.ts` — Film-export navigation, competing prepare, pending-before-POST, lost-ACK identity and genuine zero-POST recovery regressions. (~1998 tok)
+- `web/lib/orafo/timeline-command-journal.ts` — Scoped durable original timeline command journal, exact immutable receipt verification, GET-only unknown recovery and explicit undo construction. (~3427 tok)
+- `web/lib/orafo/timeline-command-journal.test.ts` — Timeline semantic request identity, canonical SHA/receipt, storage, unknown recovery, undo and prepared leased-sender contract tests. (~4808 tok)
+- `web/lib/orafo/timeline-recovery-render.test.ts` — Rendered timeline recovery, original undo evidence and pending editing/export boundary regressions. (~1580 tok)
+- `web/components/timeline/timeline-recovery.tsx` — Ordinary timeline operation history with original-ID GET recovery, pending state and explicit guarded undo. (~1450 tok)
+- `e2e/timeline-editing.integration.config.ts` — Isolated ordinary timeline browser acceptance configuration; uses the task-owned real API/renderer environment. (~215 tok)
+- `e2e/timeline-editing.integration.spec.ts` — Real-page image/video candidate handoff, usage-local editing, 1080p film/archive reopening and lost editing ACK original-ID recovery acceptance. (~8768 tok)

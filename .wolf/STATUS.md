@@ -1,5 +1,19 @@
-2026-10-25，R-1023-04时间线/剪辑进度前进：用户明确要求复用原素材/Take/时间线，将制作结果接回真实剪辑与成片，验证后提交推送。当前核原I09同名计划时长与真实FilmTimeline、制作结果交接、clip编辑和固定导出；沿原对象/CAS/人工采用/首帧/费用/unknown门禁，独立实施验收中，共享未部署，详见固定R04交接。
+2026-10-25，R-1023-04时间线/剪辑进度前进：原素材/Take已从真实制作结果接同一FilmTimeline，明确选材/单处裁剪拆分换Take、持久原命令GET恢复及原CAS人工撤销接回固定MP4/SRT与完整ZIP普通回开。镜头计划不当实际剪辑，打开不自动装配，选材不自动采用；原费用/首帧/unknown保持。隔离真实页面2条、所选Go22、合后前端3357项通过/3原条件跳过，未共享部署/未验商业质量，见固定R04交接。
 
+
+2026-10-25，R-1025-01工具/连接紧凑卡片已本机上线：09:26:39.446Z（17:26:39SGT）静态窄发布，actual durable929两overlay仍929/保927，manifest590996fdd335218b0d861c48af44bb7954a69cc98a8bba405e6c221795850d6d，index1d6cc9147dbbe7ca6e72824f978e9e4c9f216ece6e61b569d12fc0afeaad54e8，JS DGXXe9eC/CSS DUIt8nGU，ready200。候选类型27.228秒/Vite6.072秒/7UI全过；根IAB真实工具1154宽18卡/连接1280宽6卡全132px/20圆角、右上详情，四模型配置/两引擎未就绪与error[]及精确新assets已核。09:27:43Z最终audit通过，260Web/257旧assets/23旧frontendmetadata/3411nonWeb/原5PID/46tracked25untracked/index/Git保持，0DB/启停/模型。旧developer页未触，两结果tab保留，主站原生图已目视未导出PNG、手机仅候选不冒主站；远端未改、视觉待评阅。后续live输入本任务.local/resources-cards-publish-20261025/candidate/source929，不回旧durable，Git/投影最后交付根接续，固定R1025交接；旧发布前记录保各时点。
+
+2026-10-25 17:20 SGT，R-1025-02 GitHub主线交付：fresh master cc599208的知识输入/团队知识/migration124与资源/商品功能均已保留，正常合并98ec220b8d0753ebd24b5ceb7f703d68d559923d已普通推送origin/master并ls-remote逐SHA回读一致。合后3304项前端通过/3原条件skip、完整类型/Studio/2652模块构建、14帮助/4导出、最终21UI单次通过，830源和全部产物前后同hash；backend/CLI子树与cc599严格相同。原5173仅本轮929输入草稿窄发布，新增知识/商品源码不借Git部署；商品未提交配置/构图、知识查询仍RAM，确认/批准不自动恢复。原共享master/WIP/服务不动，本次随后仅记录这次已完成交付的纯文档回执，不自指循环。详docs/handoffs/R-1025-02-durable-creation-drafts.md。
+
+2026-10-25 R-1025-02实际主站交付：907→929最小前端已更新5173，main20草稿+25帮助/类型/2875helper+3原skip/4export通过；真实新tab刷新及关页从根地址重开恢复原11字输入/参数/259字结果/光标焦点，原四tab保留且三个主站输入全同。index17d40478、manifestebc32f2d，258Web/3411nonWeb/256旧资源/22旧metadata、5PID/2监听/原46+24源码和索引WIP全保。源码a437d已推回读，独立正常merge5d5a保d098资源/商品功能且3269+3/类型/构建/合后21UI过，待最终纯文档回执普通推master/readback。仍有边界，非跨机、不扩正式保存/批准/unknown；新远端未部署商品表单仍RAM，不能拿本轮代其验收。固定docs/handoffs/R-1025-02-durable-creation-drafts.md，运行冻结目录勿归档。
+
+历史准备时点，2026-10-25 R-1025-02验收中：canonical3181通过/3原skip与r7完整20UI过，现补Novel首GET失败未hydrate却可编辑mustfix（Nav只改该源与私有proposal，Content加21st）。主站并行已再推进creation-resources907，research正r4只读核闭包；未建candidate/未live写。实际main不含Drama/两维护文件，3exact runtimeAbsent排除；3代码冲突只补draft不带Prop/新制作UI，README保原字节插两段。待新版freeze（canonical21/main20）→reviewed rawsplices→兼容全check/UI20+原help25→guarded静态发布→新CUA验证→普通GitHub整合。所有旧证明/用户tab/原脏树保持，详任务交接与.local/durable-drafts-20261025。
+
+历史准备时点，2026-10-25 R-1025-02实施中：用户要求跨刷新/关闭重开恢复创作内容和编辑位置。独立help-apifox树已FF c5a4e889，根共用/首页工具/视图，代理工程journal、三编辑区、帮助/页面验收；原脏树/运行组/数据不动，未验不报通过。见docs/handoffs/R-1025-02-durable-creation-drafts.md。
+
+2026-10-25，R-1025-01工具/连接卡片候选已验、尚未发布：actual live已durable草稿929，根从help-apifox/.local/durable-drafts-20261025/candidate-r2/source仅叠creation-resource-hub.css与creative-tool-directory.tsx embedded JSX两源，929→929/保927，不回907。类型27.228秒/Vite6.072秒均0、201产物，独立源审通过；三宽7UI/30.962秒0skip/retry/error/API写入，5298已退出。1440全部卡132px，390/320全部142px，20圆角/图标84×64或72×54/技能渐变一致，标签状态在卡内、两类交集0、2px焦点/Enter-Esc回焦过。fixture默认4待核对2未就绪/混合2ready3unavailable1unknown只当候选状态；原业务/standalonefooter/handler、skill/portal保留。后续按原“更新”授权窄发布与主站实核待根，不启停服务/主库/派模型，视觉待评阅，证据.local/resources-cards-qa和固定R1025交接。
+
+2026-10-25，R-1025-01工具/连接卡片紧凑统一准备：用户原话“创作工具和插件与连接的卡片也参考创作技能页面，样式统一一下，整体再紧凑些”。在cc599208安全快进后独立codex/resource-card-compact-20261025实施，原脏master不动；计划左图标、紧凑标题描述用途标签、右上详情/状态，沿原技能卡统一排版与密度，只呈现不改业务。当前准备中未验证，后续按前文授权验证后窄更新当前本机静态页；先核actual live、保其他成果和资源，不整包canonical、不启停服务/主库或派新模型。此前907上线及旧测试保历史，视觉待用户评阅，固定交接docs/handoffs/R-1025-01-creation-resources.md。
 
 2026-10-25 R07最终交付：实现及整合b3c087692e1036de8c6d420544a0781825ee3b20已通过独立交付master安全快进推GitHub，远程master/任务分支逐SHA回读一致；本段后的文档回执沿提交历史。保d0988ec2产品/媒体/资源/套餐，知识迁移现124（保远端产品123/SQL原样），真实R4双pin/2wire/撤回/三宽通过。合有效Go925pass/46条件skip（275顶层pass/32顶层skip），仅选定范围，未执行完整go test ./...全仓验收；Web3145pass/3原skip、完整类型/2636构建、734接口/CLI169+4skip均核。自有API/Vite/PG精确全停、schema0；本批知识、项目记忆与新导演采用链未追加共享部署，36岗及现有媒体已发布能力保持。固定交接docs/handoffs/R-1023-07-creative-team-center.md。
 

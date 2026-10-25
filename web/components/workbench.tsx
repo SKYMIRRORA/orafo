@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
 import { Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, Package, PanelsTopLeft, Pause, Play, Scissors, Sparkles, UserRound, Workflow } from 'lucide-react';
 import { FunctionHelp } from '@/components/function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -89,6 +89,9 @@ import { FilmTimeline } from '@/components/timeline/film-timeline';
 import { FilmProduction, type FilmProductionSelection } from '@/components/canvas/film-production';
 import { FilmExportDialog } from '@/components/timeline/film-export-dialog';
 import { useSession } from '@/components/auth-gate';
+import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { useDraftPosition } from '@/lib/orafo/use-draft-position';
+import { parseWorkbenchViewDraft } from '@/lib/orafo/workbench-view-draft';
 import { filmPlanJobs, isActiveFilmPlanJob } from '@/lib/orafo/film-run';
 import { createCanvasLog, runCanvasAction, type CanvasLog, type CanvasStep } from '@/lib/orafo/canvas-log';
 import { audioNote, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-look';
@@ -131,13 +134,15 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const suspendedRef = useRef(suspended); suspendedRef.current = suspended;
  const draft = normalizeProject(project);
  const { session } = useSession();
+ const viewScope=[session.workspace.id,session.user.id,project.id,branchId||'local','workbench-view'];
+ const viewDraft=useEditorDraft(viewScope,parseWorkbenchViewDraft);const initialViewDraft=viewDraft.snapshot.value;
  const [filmProductionOpen, setFilmProductionOpen] = useState(false);
- const [dramaReworkOpen, setDramaReworkOpen] = useState(false);
+ const [dramaReworkOpen, setDramaReworkOpen] = useState(initialViewDraft?.dramaReworkOpen??false);
  const [filmProductionSelection, setFilmProductionSelection] = useState<FilmProductionSelection>();
  const [filmExportOpen, setFilmExportOpen] = useState(false);
- const [selectedIds, setSelectedIds] = useState<string[]>([draft.shots[0]?.id ?? draft.script.id]);
- const [zoom, setZoom] = useState(72);
- const [pan, setPan] = useState<Point>({ x: 80, y: 90 });
+ const [selectedIds, setSelectedIds] = useState<string[]>(()=>{const available=new Set([draft.script,...draft.characters,...draft.scenes,...draft.shots].map(card=>card.id));return initialViewDraft?.scriptOpen?[draft.script.id]:initialViewDraft?.selectedIds.filter(id=>available.has(id))??[draft.shots[0]?.id??draft.script.id]});
+ const [zoom, setZoom] = useState(initialViewDraft?.zoom??72);
+ const [pan, setPan] = useState<Point>(initialViewDraft?.pan??{ x: 80, y: 90 });
  const [tool, setTool] = useState<'select' | 'hand'>('select');
  const [space, setSpace] = useState(false);
  const [positions, setPositions] = useState<Record<string, Point>>({});
@@ -150,7 +155,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   } catch { /* 私密浏览不保留视图 */ }
   return 'dialogue';
  };
- const [workspaceView, setWorkspaceViewState] = useState<WorkspaceView>('dialogue');
+ const [workspaceView, setWorkspaceViewState] = useState<WorkspaceView>(initialViewDraft?.view??'dialogue');
  const [assistantFocus, setAssistantFocus] = useState(0);
  const workspaceViewRef = useRef(workspaceView);
  workspaceViewRef.current = workspaceView;
@@ -183,9 +188,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [assetPreview, setAssetPreview] = useState(false);
  const [narrow, setNarrow] = useState(false);
  const [mobilePane, setMobilePane] = useState<'chat' | 'assets'>('chat');
- const [preparationOpen, setPreparationOpen] = useState(false);
- const [novelOpen, setNovelOpen] = useState(false);
- const [emotionOpen, setEmotionOpen] = useState(false);
+ const [preparationOpen, setPreparationOpen] = useState(initialViewDraft?.preparationOpen??false);
+ const [novelOpen, setNovelOpen] = useState(initialViewDraft?.novelOpen??false);
+ const [emotionOpen, setEmotionOpen] = useState(initialViewDraft?.emotionOpen??false);
  const [emotionOpening, setEmotionOpening] = useState(false);
  const emotionOpeningRef = useRef(false);
  const emotionScopeRef = useRef('');
@@ -248,11 +253,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [textTaskVersion, setTextTaskVersion] = useState(0);
  const [textReview, setTextReview] = useState<{ task: TextTaskRecord; reply: string; eligible: boolean } | null>(null);
  useEffect(() => textTaskHistory.subscribe(() => setTextTaskVersion(value => value + 1)), []);
- const initializedWorkspace = useRef('');
+ const initializedWorkspace = useRef('');const [viewHydrated,setViewHydrated]=useState('');
  useEffect(() => {
-  if (initializedWorkspace.current === project.id) return;
-  initializedWorkspace.current = project.id;
-  const view = storedWorkspaceView(project.id);
+  const identity=JSON.stringify(viewScope);if (initializedWorkspace.current === identity) return;
+  initializedWorkspace.current = identity;
+  const saved=viewDraft.client.getSnapshot().value;
+  timelineRequest.current += 1; timelineRef.current = false;
+  setTimelineView(null); setPlayheadShot(null); setTimelineBusy(false);
+  const view = saved?.view??storedWorkspaceView(project.id);setViewHydrated(identity);
+  if(saved){setZoom(saved.zoom);setPan(saved.pan);const ids=new Set([project.script,...project.characters,...project.scenes,...project.shots].map(card=>card.id));setSelectedIds(saved.scriptOpen?[project.script.id]:saved.selectedIds.filter(id=>ids.has(id)));setScriptOpen(saved.scriptOpen);setNovelOpen(saved.novelOpen);setEmotionOpen(saved.emotionOpen);setPreparationOpen(saved.preparationOpen);setDramaReworkOpen(saved.dramaReworkOpen);setTimelineOpen(saved.timelineOpen);setChatOpen(saved.chatOpen);setChatForm(saved.chatForm)}
+  else {setZoom(72);setPan({x:80,y:90});setSelectedIds([project.shots[0]?.id??project.script.id]);setScriptOpen(false);setNovelOpen(false);setEmotionOpen(false);setPreparationOpen(false);setDramaReworkOpen(false);setTimelineOpen(false);const chat=storedChatLayout(project);setChatOpen(chat.open);setChatForm(chat.form)}
   workspaceViewRef.current = view;
   setWorkspaceViewState(view);
   try { sessionStorage.setItem(`orafo.workspace.view.${project.id}`, view); } catch { /* 当前视图仍可使用 */ }
@@ -262,7 +272,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     if (value && value.length <= 2000) setAssistantForNode(assistantNodeRef.current, value);
    } catch { /* 私密浏览只保留当前页面草稿 */ }
   }
- }, [project.id]);
+ }, [project.id,branchId,viewDraft.client]);
  useEffect(() => {
   const query = window.matchMedia('(max-width: 800px)');
   const apply = () => setNarrow(query.matches);
@@ -277,12 +287,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   return () => clearInterval(timer);
  }, [project.id]);
  const [preview, setPreview] = useState(false);
- const [timelineOpen, setTimelineOpen] = useState(false);
- const [timelineView, setTimelineView] = useState<FilmTimelineView | null>(null);
+ const [timelineOpen, setTimelineOpen] = useState(initialViewDraft?.timelineOpen??false);
+ const timelineScopeKey = JSON.stringify(viewScope);
+ const [ownedTimelineView, setOwnedTimelineView] = useState<{scope:string;view:FilmTimelineView}|null>(null);
+ const timelineView = ownedTimelineView?.scope === timelineScopeKey ? ownedTimelineView.view : null;
+ function setTimelineView(view: FilmTimelineView | null) { setOwnedTimelineView(view ? {scope:timelineScopeKey,view} : null); }
  const [timelineBusy, setTimelineBusy] = useState(false);
  const [playheadShot, setPlayheadShot] = useState<string | null>(null);
  const timelineRef = useRef(false);
  const timelineRequest = useRef(0);
+ const restoredTimelineScope = useRef('');
  const timelineApi = useRef<{ toggle: () => void; seek: (delta: number) => void } | null>(null);
  const closeTimelineRef = useRef<() => void>(() => {});
  const [playing, setPlaying] = useState(false);
@@ -304,7 +318,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [modules, setModules] = useState(false);
  const [showComposer, setShowComposer] = useState(true);
  const [posterEditId, setPosterEditId] = useState<string | null>(null);
- const [scriptOpen, setScriptOpen] = useState(false);
+ const [scriptOpen, setScriptOpen] = useState(initialViewDraft?.scriptOpen??false);
  const scriptOpenRef = useRef(scriptOpen);
  scriptOpenRef.current = scriptOpen;
  const scriptReturn = useRef<{ projectId: string; view: WorkspaceView; selectedIds: string[]; auxiliaryId: string } | null>(null);
@@ -371,6 +385,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const videoWatch = useRef(0);
  useEffect(() => () => { speechWatch.current += 1; videoWatch.current += 1; }, []);
  const workspaceRoot = useRef<HTMLElement>(null);
+ const positionError=useDraftPosition([...viewScope,'editor-position'],workspaceRoot,!suspended&&viewHydrated===JSON.stringify(viewScope));
+ const viewSaveFirst=useRef(true);
+ useLayoutEffect(()=>{if(initializedWorkspace.current!==JSON.stringify(viewScope)||viewHydrated!==JSON.stringify(viewScope))return;if(viewSaveFirst.current){viewSaveFirst.current=false;return}viewDraft.client.setValue({view:workspaceView,zoom,pan,selectedIds,scriptOpen,novelOpen,emotionOpen,preparationOpen,timelineOpen,dramaReworkOpen,chatOpen,chatForm})},[workspaceView,zoom,pan,selectedIds,scriptOpen,novelOpen,emotionOpen,preparationOpen,timelineOpen,dramaReworkOpen,chatOpen,chatForm,viewHydrated,viewDraft.client]);
  const [assistantInsets, setAssistantInsets] = useState({ bottom: 0, right: 0 });
  useEffect(() => {
   const root = workspaceRoot.current;
@@ -2964,7 +2981,15 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (request === timelineRequest.current) setTimelineBusy(false);
   }
  }
- return <main ref={workspaceRoot} data-view={workspaceView} className={`free-workspace workspace-v2${initialView ? ' workspace-start' : ''}${workspaceView === 'workflow' && !narrow ? (chatDocked ? ' chat-dock' : ' chat-float') : ''}${workspaceView === 'dialogue' ? ' workspace-dialogue' : ''}${workspaceView === 'workflow' ? ' workspace-workflow' : ''}${workspaceView === 'workflow' && !chatOpen ? ' chat-collapsed' : ''}${narrow && workspaceView === 'dialogue' ? ` is-mobile-${canvasStart ? 'chat' : mobilePane}` : ''}${workspaceView === 'dialogue' && !canvasStart && !narrow && assetsCollapsed ? ' assets-collapsed' : ''}${assetPreview && workspaceView === 'dialogue' && !canvasStart ? ' asset-preview' : ''}${descriptionActive ? ' workspace-description-active' : ''}${timelineOpen ? ' timeline-open' : ''}${assetDrawer ? ' asset-drawer-open' : ''}`}>
+ useEffect(() => {
+  const scope = JSON.stringify(viewScope);
+  if (viewHydrated !== scope || restoredTimelineScope.current === scope) return;
+  restoredTimelineScope.current = scope;
+  if (viewDraft.client.getSnapshot().value?.timelineOpen && !timelineRef.current) void openTimeline();
+ }, [viewHydrated, viewDraft.client]);
+ useEffect(() => () => { timelineRequest.current += 1; timelineRef.current = false; restoredTimelineScope.current = ''; }, [project.id, branchId]);
+ return <main ref={workspaceRoot} data-draft-scroll="workbench" data-view={workspaceView} className={`free-workspace workspace-v2${initialView ? ' workspace-start' : ''}${workspaceView === 'workflow' && !narrow ? (chatDocked ? ' chat-dock' : ' chat-float') : ''}${workspaceView === 'dialogue' ? ' workspace-dialogue' : ''}${workspaceView === 'workflow' ? ' workspace-workflow' : ''}${workspaceView === 'workflow' && !chatOpen ? ' chat-collapsed' : ''}${narrow && workspaceView === 'dialogue' ? ` is-mobile-${canvasStart ? 'chat' : mobilePane}` : ''}${workspaceView === 'dialogue' && !canvasStart && !narrow && assetsCollapsed ? ' assets-collapsed' : ''}${assetPreview && workspaceView === 'dialogue' && !canvasStart ? ' asset-preview' : ''}${descriptionActive ? ' workspace-description-active' : ''}${timelineOpen ? ' timeline-open' : ''}${assetDrawer ? ' asset-drawer-open' : ''}`}>
+  {(viewDraft.snapshot.error||positionError)&&<p role="alert" style={{position:"absolute",top:8,left:16,zIndex:40}}>{viewDraft.snapshot.error||positionError}</p>}
   <div className="workspace-main">
   <div ref={stage} style={{ visibility: workspaceView === 'workflow' ? 'visible' : 'hidden' }} aria-hidden={workspaceView !== 'workflow'} className={`free-stage ${tool === 'hand' || space ? 'pan-mode' : ''}${linkLine ? ' is-linking' : ''}${gesture === 'pan' ? ' is-panning' : ''}${gesture === 'node' ? ' is-dragging' : ''}${gesture === 'marquee' ? ' is-selecting' : ''}`} onPointerDown={beginPan} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onDoubleClick={onStageDoubleClick} onContextMenu={onStageContextMenu} onDragOver={event => event.preventDefault()} onDrop={dropFiles}>
    <CanvasDotField pan={pan} zoom={zoom} active={workspaceView === 'workflow'} tone={canvasStart && !descriptionActive ? 'start' : 'work'} />
@@ -3103,7 +3128,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     }
    }} onClose={() => setPlaceMenu(null)} />}
   </>}
-  {timelineOpen && <FilmTimeline view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} commandScope={branchId ? { workspaceId: session.workspace.id, actorId: session.user.id, projectId: draft.id, branchId } : undefined} onRecovered={async () => { const request = timelineRequest.current; const next = await onReadFilm?.(); if (request === timelineRequest.current && next) setTimelineView(next); }} onAssemble={onAssembleFilm ? assembleTimeline : undefined} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; const request = timelineRequest.current; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }, () => request === timelineRequest.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current)); }} onEdit={async commands => {
+  {timelineOpen && <FilmTimeline key={timelineScopeKey} draftScope={[session.workspace.id,session.user.id,draft.id,branchId||'local','timeline']} view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} commandScope={branchId ? { workspaceId: session.workspace.id, actorId: session.user.id, projectId: draft.id, branchId } : undefined} onRecovered={async () => { const request = timelineRequest.current; const next = await onReadFilm?.(); if (request === timelineRequest.current && next) setTimelineView(next); }} onAssemble={onAssembleFilm ? assembleTimeline : undefined} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; const request = timelineRequest.current; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }, () => request === timelineRequest.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current)); }} onEdit={async commands => {
    if (!onEditFilm) throw new Error('时间线暂时无法保存，请刷新后再试');
    const request = timelineRequest.current;
    setTimelineBusy(true);
@@ -3328,6 +3353,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   <Dialog open={emotionOpen} onOpenChange={open => { setEmotionOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="emotion-workspace-dialog canvas-surface" showCloseButton={false} onEscapeKeyDown={event => event.preventDefault()} onPointerDownOutside={event => event.preventDefault()} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">创作意图与关键节拍</DialogTitle><DialogDescription className="sr-only">保存情绪意图，引用原文标记关键节拍，安排信息揭示，并对选中节拍做结构审校。</DialogDescription>{emotionOpen && <EmotionWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { const scope = emotionScopeRef.current; const subjectId = projectRef.current.script.id; if (!onSave || !branchId) return false; const saved = await onSave(); return emotionScopeRef.current === scope && saved.id === projectRef.current.id && saved.script.id === subjectId; }} onRefresh={onRefresh} onClose={() => { setEmotionOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <Dialog open={dramaReworkOpen} onOpenChange={open => { setDramaReworkOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="drama-rework-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">文字返工与审校</DialogTitle><DialogDescription className="sr-only">沿原计划和任务核对文字差异、独立复验，并明确采用到当前原稿。</DialogDescription>{dramaReworkOpen && branchId && onSaveCreationBasis && onRefresh && <DramaReworkPanel key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}:${draft.script.id}`} project={draft} branchId={branchId} session={session} onBeforeMutation={onSaveCreationBasis} onRefresh={onRefresh} onClose={() => { setDramaReworkOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <ScriptEditor
+   draftScope={[session.workspace.id,session.user.id,draft.id,branchId||'local',draft.script.id,'script']}
    onHelp={onHelp}
    onDramaRework={branchId && onSaveCreationBasis && onRefresh ? () => { setScriptOpen(false); setDramaReworkOpen(true); } : undefined}
    onCreationSkill={onUseCreationSkill ? id=>{setScriptOpen(false);onUseCreationSkill(id)} : undefined}

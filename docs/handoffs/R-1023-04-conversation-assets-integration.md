@@ -1,8 +1,8 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
-## 时间线与剪辑整合（2026-10-25 Asia/Singapore，实施中）
+## 时间线与剪辑整合（2026-10-25 Asia/Singapore，已完成隔离验收）
 
-用户本轮原话：“继续按方案推进时间线和剪辑整合，复用现有素材、Take和时间线，把制作结果真正接回剪辑与成片流程，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04同目标进度前进并关联R-1021-15，不另造需求编号。本批落原I09/G0名称收敛、R15已有clip编辑及制作结果交接，原G5记录互链仍按原工作卡保留，不因旧STATUS的简称错位改写原计划。任务树从873e90c0安全FF至fresh GitHub d0988ec2，原共享目录/WIP与运行组保持；知识任务124迁移窗口不占用，新DDL如需另核最新编号。
+用户本轮原话：“继续按方案推进时间线和剪辑整合，复用现有素材、Take和时间线，把制作结果真正接回剪辑与成片流程，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04同目标进度前进并关联R-1021-15，不另造需求编号。本批落原I09/G0名称收敛、R15已有clip编辑及制作结果交接，原G5记录互链仍按原工作卡保留，不因旧STATUS的简称错位改写原计划。任务树从873e90c0安全FF至fresh GitHub d0988ec2，原共享目录/WIP与运行组保持；本批125前向扩原完整回执，保知识124及商品123原样；后续正常接入cc599208知识与24319282持久草稿/位置及紧凑资源卡片，保双方实现和原稿。
 
 | 系统关联检查 | 本轮落点 |
 | --- | --- |
@@ -27,7 +27,34 @@
 
 剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。
 
-当前代码与定向隔离HTTP已验，普通页面整链仍在执行；具体最终结果与共享未部署/商业质量边界在本节收口登记，不用上段行为描述冒充实页通过。
+### 时间线最终真实验收与边界
+
+| 验证 | 实际结果 |
+| --- | --- |
+| 合后前端全量 | 216文件，3357 PASS/0 FAIL/3既有条件pending；web-drafts-merged.json SHA256 f6cd6e77698a563f443cf842a4bd1b6106ef203050e38ba67b63f7c09f5e5cd4。不改原视频/未派发/小说授权条件跳过。另Studio脚本通过 |
+| 类型/构建/程序 | 最终完整tsc及Vite1.67秒通过；API/worker实际编译。合入24319282后backend子树与已验3101133b严格相同，不冒称重复跑Go |
+| 合后真实PG/HTTP/Temporal | go-merged-r1.jsonl：22 PASS（7顶层/15子例）/0 FAIL/SKIP；data20.413秒、HTTP11.430秒，其中实际成片/回开顶层4.89秒已经计入22。源码冻结digest 914a7e8814e1cbcdbf06297e506b4eb3c8ae2c33ebcc2f07c42f4282e1e47b86，Linux逐文件SHA一致 |
+| 回执与相邻兼容 | 先前真实PG/HTTP21 PASS/0skip及邻接去重126最终PASS保留，2个opt-in由后续独立真实链补验，不累加成全仓通过。原失败夹具日志保留；完整Go全仓未执行 |
+| 合同/CLI | 实际Go合同、两份TS与CLI生成734操作/673路径/1994schema、0未注册；目录/离线外部安装检查通过，CLI169 PASS/4既有条件SKIP |
+| 最终普通页面Round6 | 2 PASS/0 FAIL/SKIP/RETRY/FLAKY；108.145秒。报告SHA256 62827510ed1dd4d0eaa4cc6c1ba4a21c1e8219c764e423e661a7f70eb2e9e49d。真实1920×1080/4秒H.264/AAC MP4，完整解码和三时点原件像素对照、下载SHA/bytes、固定本版SRT及普通ZIP导入回开均通过 |
+
+页面沿原image-01两候选与原首帧制作/人工采用，再由原MiniMax-H3真实制作视频候选，候选未自动采用。原image/video Take明确选入同一时间线；裁剪、拆分和局部换Take只改U1，另一使用位置、源Asset/Take和节点采用保持。刷新不重建片段；下载沿原RenderPlan→真实Temporal工人→固定Linux FFmpeg发布原Asset。浏览器本例无字幕，因此固定SRT为0条；非空原字幕SRT由上表真实HTTP另验，不用自动转录造字幕。
+
+丢ACK用例由真实原timeline.edit成功后故意中断响应，刷新仅GET同一command完整回执，command POST恰1次，Run/费用/采用不增。明确撤销先遇原client60秒租约保护，证实未发command.undo、原稿不变与not_sent身份；只读等原expiresAt变available后作者再次明确撤销，新undo ID沿原CAS保存、原undoneBy可查，实际时长2000→3000，不自动重试或夺租约。
+
+前五轮原报告保留：Round1旧生成按钮选择器；Round2等候选服务端先落、客户端尚未terminal，原防重派正确拦截，以及pending错误标成整个区域aria-busy；Round3真实浮窗遮住导出、刷新后原租约拒绝立即撤销；Round4累计测试账号积分不足令视频not_dispatched。Round5保留裁剪空档被原render_picture_gap拒绝的真实结果；最终普通页面用原imageA明确预览覆盖2–3秒空档，原U2及其他片段保持。修真实ARIA与共享高度占位，测试等原Run/候选终态和原租约到期；Round6经普通注册给两例各建独立试用工作室，不改旧账本、价格、TTL或重派失败请求。末轮本地供应商4image+1video，商业调用0；合成媒体和技术人工声明不当专业作品质量。累计计数、实际原件SHA及账本另见本机验收摘要。
+
+最终1440/390页面截图已由根目视，导出控件实际elementFromPoint命中，页面无横向溢出；移动条内横向滚动与面板内滚动保持。新持久草稿和视图位置与原命令journal分开，恢复输入不自动执行，旧scope异步不发旧操作。当前迁移125及本批前端未部署共享主台，物理跨机、商业供应商质量、智能模型剪辑提案、帧准确/重采样、跨轨字幕/JL和新渲染协议另列边界。
+
+证据本机保留于.local/integration-verification/timeline-editing、.local/integration-verification/timeline及evidence/renderer-tests-20261018/20261025084621-658bdb40，不随Git。浏览器夹具1643.18秒正常PASS后自行清理schema；自有Vite5280、8880透明代理及manifest所拥PG/runner/Temporal/S3精确停止/移除，共5容器，49256/5280/8880监听均消失，证据/源快照保全，共享服务与目录未动。Git推送回执在本节接续，不能把源码交付当已部署。
+
+最终MP4为39523字节，SHA256 3f06adc7b5b05f84b05456295402cf36fc97b04dc01e233e263017b9c784d3c1。普通工程ZIP为531801字节/12条目，SHA256 fe92ad4a9447840092e6a296ffa2d1619a46aabb4070435dc2d9f4262e34d3e9，含5 Asset/5 Take/4 clip及同SHA成片；回开工程4b0aa6d2-d598-5094-af47-494279b945ac，0复制Run，原件SHA/区间一致，原工程不变。原丢响应command efd83795-86a0-4fda-9b0b-f44f035a2d6a只POST一次；新明确undo63293855-c4f0-4c4f-a78c-c4b93234d8b8。最终轮本地4图/1视频，多轮累计18图/3视频；商业0，恢复期间无新增供应商/费用/采用。
+
+合后HTTP原件为320×180/1秒/4167字节MP4，SHA7b1b1c3bf650fbcedfcfb248af094c92c566cabab0913f14369172b21ff91f35；非空SRT49字节，SHAf46aede0f389aee9a55e54fae8af4242c388c1631d16b4767d57ebbb4aa56532；合后源ZIP139454字节/8条目，SHA8b8b5c0c04e8e7c9acd02b18b2311aed120b06fa0c36181e7a374f8681d86eb5。原5.39秒HTTP与合后4.89秒为两次报告，22节点已含合后顶层，不双算。
+
+最终本机summary timeline-final-evidence-summary.json SHA256 a7891f90acced1042c0622563080b8aaec1957d8bdec3a9c80916f87b50b0187，含最终报告、原失败、源码冻结、媒体摘要、合后HTTP与精确关闭；最终图稿只技术目视，视觉和商业内容质量仍待真实用户评阅。
+
+
 
 ## 原方案G4商品视觉领域方法（2026-10-25 Asia/Singapore，已完成隔离验收）
 

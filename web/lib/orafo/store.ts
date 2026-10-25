@@ -12,6 +12,7 @@ import { ProjectProduction } from "./production";
 import { createProjectRow, duplicateProjectRemote, getSnapshot, listProjectRows, sendCommand, sendLeasedCommand, stillFrameCommands, uploadAsset } from "./projects";
 import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtime";
 import { applyResult, ProjectSync } from "./sync";
+import { ProjectEditDraftJournal } from "./project-edit-draft";
 import { OrafoApiError } from "./http";
 import { withoutImportedLaunchIntent } from "./project-import-safety";
 import { creationSkillFingerprint } from "./creation-skills";
@@ -252,6 +253,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     release(id);
     const sync: ProjectSync = new ProjectSync({
       initial: mapped,
+      editJournal: new ProjectEditDraftJournal({ workspaceId: deps.session.workspace.id, userId: deps.session.user.id, projectId: id, branchId: mapped.index.branchId }),
       transport: async (command, index) => {
         try { return await sendCommand(deps.session, index, command); }
         catch (error) {
@@ -262,15 +264,15 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
         }
       },
       fetchSnapshot: () => getSnapshot(id),
-      onRemote: (project) => deps.onRemote(scopedChats(project)),
+      onRemote: (project) => { if (!disposed && syncs.get(id) === sync) deps.onRemote(scopedChats(project)); },
       onSnapshot: (next) => {
         if (syncs.get(id) === sync) remember(id, next);
       },
-      onError: message => { markSaveFailure(sync); deps.onError(message); },
+      onError: message => { markSaveFailure(sync); if (!disposed && syncs.get(id) === sync) deps.onError(message); },
     });
     syncs.set(id, sync);
     remember(id, snapshot);
-    return scopedChats(mapped.project);
+    return scopedChats(sync.project);
   };
   const syncOf = (id: string) => {
     const sync = syncs.get(id);
@@ -310,6 +312,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
 
   async function save(projectId: string, options?: { retryRefusedEdits?: boolean }): Promise<Project> {
     const sync = syncOf(projectId), failuresBefore = saveFailures.get(sync) ?? 0;
+    if (sync.editRecovery?.kind === "recovered" || sync.editRecovery?.kind === "conflict") throw new Error("请核对本机恢复稿，并明确选择保存恢复稿。");
     try {
       if (options?.retryRefusedEdits) {
         await sync.retryRefusedEdits();
@@ -427,6 +430,11 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     list,
     load,
     openImported,
+    editRecovery(projectId: string) { return syncOf(projectId).editRecovery; },
+    async selectRecoveredDraft(projectId: string, revision: string) { return scopedChats(await syncOf(projectId).selectRecoveredDraft(revision)); },
+    async saveRecoveredEdits(projectId: string, options?: { expectedServerVersion?: string }) { return scopedChats(await syncOf(projectId).saveRecoveredEdits(options)); },
+    async viewServerVersion(projectId: string) { return scopedChats(await syncOf(projectId).viewServerVersion()); },
+    viewRecoveredEdits(projectId: string) { return scopedChats(syncOf(projectId).viewRecoveredEdits()); },
     create,
     importProject,
     update(project: Project) {

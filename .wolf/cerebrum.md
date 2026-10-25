@@ -14,6 +14,12 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-25，R-1025-01卡片本机更新实际完成：17:26:39SGT两源静态窄发布，IAB工具1154宽18卡/连接1280宽6卡全部132px/20圆角及真实4配置2未就绪/error[]已核；手机仍只候选7UI，不冒主站手机，原生实页图目视未导出PNG，视觉待评阅。actual live现在是resources-cards-publish-20261025/candidate/source929，不回旧durable/907；260Web/257旧assets/3411nonWeb/5PID/WIP/index保，0DB/启停/新模型，远端未改。
+
+- 2026-10-25，R-1025-01卡片落实与候选证据：按用户“工具/连接卡片也参考技能且更紧凑”，代理采用原#101010底、#1c2224→#161a1b卡渐变、#a9f3d5薄荷、#a4aaa7正文、#ffffff14细边与原字体；标题15/560、说明12/18、标签10/14，20圆角、桌面132/mobile142、图标84×64/mobile72×54。右上详情沿原按钮内span，不造嵌套button，origin保读屏。候选三宽7UI通过不当用户认可或live；actual来源已durable929，本轮两源叠后929/保927，不能回旧907。
+
+- 2026-10-25，R-1025-01卡片继续：用户明确要求“创作工具和插件与连接的卡片也参考创作技能页面，样式统一一下，整体再紧凑些”。不只统一页面背景和顶栏，工具与连接卡片本身也须参考技能卡的内容编排和密度；左图标/紧凑标题描述标签/右上详情或状态为代理计划，不能当用户逐项指定。原技能卡与资源业务保持，验证后沿前文授权窄更新本机静态页，不整包canonical或启停服务；旧907上线不冒本轮已生效。
+
 - 2026-10-25，R-1025-01本机静态更新实际完成：用户“更新”已于15:59:26SGT落实为CodexColor905+七路径窄补907，保900原件/旧assets254/旧metadata21/3411nonWeb及原5PID/WIP/index；不整包canonical或更新远端、不启停服务/主库。实际Chrome桌面新tab单入口和20技能/18工具/6连接/搜索清除/134px已核，候选6UI三宽不能冒主站手机；原生主站截图已目视但未导出PNG，视觉仍待评阅。后续actual live源为resources-publish-20261025/candidate/source907，旧基线/seal不盲用重启。
 
 - 2026-10-25，R-1025-01用户“更新”：这是承接刚展示的已验紧凑创作资源页的本机静态窄发布授权，不需重复确认。必须从当前R17 CodexColor实际live冻结源窄补，保其他主站成果、旧资源和原WIP；不能用全canonical dist覆盖。授权不扩主库/API/worker启停、新模型/费用/采用，部署与实际浏览器显示按本轮证据分别记录。
@@ -31,6 +37,7 @@ budget_tokens: 2000
 - [2026-10-24 R-1021-09] 用户要求把没做完的任务统一成交接文档。总交接需合并最新主线、独立分支和本机后续回执，分清待集成、开发余项、实测和用户评阅；较新文件仍可能保留旧阶段，不能把根旧树的已修断点重新列成缺功能。入口 docs/handoffs/2026-10-24-unfinished-tasks.md。
 
 - [2026-10-25] R-1021-17用户明确“边框再精致一点，要有王者荣耀那种质感，五档的区别明显些，但整体别太花哨 重新设计”。上一版多圈细线/折角/菱形未获认可；本轮应从实体材质、倒角、暗槽与五档独立轮廓重新做，具体五种金属/嵌件和徽记为代理落实。保Codex清楚白底排版、原5档/价格/权益/权限/逐卡确认，不把局部实现或检查通过当用户视觉认可。
+- [2026-10-25] R-1025-02：用户要求创作草稿持久保存，刷新或关闭重开恢复原内容与编辑位置并保现有数据；按真实账户/工作室/工程/分支隔离，不用旧草稿覆盖新正文，不存批准/自动重派。
 
 - 2026-10-25，R-1024-01：用户明确图像、音频、视频智能体须实际制作且更新主页面，文字方案不能代替文件；沿对应岗位原真实来源、配置启停、独立媒体授权/限额与明确报价确认，原件可预览播放下载，结果仍待人工审阅采用。
 
@@ -464,6 +471,12 @@ budget_tokens: 2000
 - [2026-10-25 R17轻框续做] 特色不能仅靠增加框体厚度和宝石数量；先实图对照，再让每档一个原有主印记、身份归组和价格/积分层级承担辨识，少量15px短刻角承接旧轮廓。本轮从Material905窄补2源保903；最新运行源变为subscription-identity-20261025/candidate-v2/source905及frontendSubscriptionIdentityUpdate（e2616f4e），不得从旧Material回退。验证CLI应先require.resolve实际入口，完整TS依赖目录不保证含Playwright；辅助脚本先语法检查，保初次错误。
 
 - [2026-10-25 R17新运行边界] 主站实际已换agent-media-production/release，新controller74520/API51144/worker80200/Web16908/console16872和905前端源，不能沿旧116/887/PIDs推断。按active-deployment→actual manifest→frontendAgentMediaUpdate与root-ready-final.files逐905hash核，再窄补2材质源保903。最新运行前端源为subscription-material-20261025/candidate-v4/source905、frontendSubscriptionMaterialUpdate；新manifest cfd016d6。原后台/18旧frontend+3backend元数据与启动seal保持历史身份，静态更新后重启必须fresh兼容核对，不盲复用旧cutover。
+- [2026-10-25 R-1025-02] runtimeAbsent是按路径固定的完整身份集合，排序后比较所有字段且保exact分区；不要把声明顺序当身份。已capture脚本/输入不能为适配新入口原地覆盖：固定远端原测试、比对全部断言/名称、分旧/新capture时效并由最终verifier重hash两capture。跨browser序列化会排序对象key，保全应逐字段比值，不用对象JSON字串顺序判断丢稿。
+
+
+- [2026-10-25 R-1025-02兼容] 当前实际main905源并不等于canonical c5：缺文字返工面板和两份帮助维护资料，Novel/Workbench还保旧接线。草稿发布只补实际存在的入口，未部署业务UI不借此补开；canonical20与主站19（再加原帮助25）分开核，sourcefreeze完整登记、runtimeAbsent三路径精确排除。
+
+- [2026-10-25 R-1025-02] 草稿恢复要保独立原基线和真实本地意图，只把差异按字段/ID合到fresh视图；不能将服务器新增内容在下一次输入时误归本机。每窗口副本的逻辑时钟须推进到所有读到的合法记录之后，IDB仅事务完成才报已保存。Portal/异步聊天须等真实字段和消息来源后恢复位置，不能自动跟随覆盖旧滚动。
 
 - [2026-10-24 R17框体发布] 当前fresh live来自frontendResourceTagsUpdate的887源（verified.json.sourceFiles逐项hash已核），不是前轮883。本轮只补纯MembershipFrame定义/调用和会员CSS，保其余885及11旧provenance；最新实际源为subscription-refinement/.local/subscription-frames-20261024/candidate/source，manifestfa7b85dae0c2、238Web/2441nonWeb。后续基于fresh实际manifest最新来源重建，不回用883或旧帮助源。decorative层aria-hidden/pointer-events none且无焦点，原TSX剥新增定义+调用可严格还原（仅规一CRLF），不要为装饰改权限/确认。
 
@@ -902,6 +915,8 @@ budget_tokens: 2000
 
 ## Do-Not-Repeat
 
+- [2026-10-25 R-1025-02] 不拿旧完整草稿盖fresh工程；不将读取/恢复视为批准或自动执行。保存失败或当前输入非法时保RAM和上一确认副本，切其他稿前须先备份ACK。主站前端以当前媒体兼容905输入和18元数据窄叠，不能用canonical整包回退或沿旧manifest重启；旧用户标签保留。
+
 - [2026-10-23] R05：固定包/方法依赖hash看真实发布字节，用精确Git属性保原锚点；CLI/OpenAPI文本元数据仅消除Git CRLF，不混用信任规则。旧clone新增属性可仍保旧字节且status clean，须先拒自有内容并保全刷新，确认index tree不变。archive行为用实际checkout/archive矩阵验证，不凭export文档漏项猜测。
 
 - [2026-10-23] 修改台账必须用小节加表头作唯一锚点并断言出现一次；同名表头在多个小节重复，不能全局首个replace。集中整合先固定快照与三方输入，文本换行统一、JSON按ID合并，生成投影重建；已确认更晚写入必须追加快照并只合增量。
@@ -1290,3 +1305,5 @@ budget_tokens: 2000
 - [2026-10-25 R-1023-04] 用户“继续”沿原系统整合方案接商品视觉领域方法；原模板product-ad与orafo.product-visual固定可执行方法分清，阅读不自动安装/开跑。复用原商品、确认资料、Asset/Take和专用Production/Design/review/package。缺renderer仅阻新制作不阻历史；实际PNG/ZIP和回开须真验，unknown原ID，不能凭旧后端或跨分集G4通过冒充本批完成。
 
 - [2026-10-25 R04商品视觉] 包裹label含textarea默认值/select选项时，Playwright exact getByLabel会混入值；用textbox/combobox可访问名，先实测dialog标题再断言ARIA缺陷。商品方法外包回开要导入其中source.orafo.zip，不能把交付包当源工程；同Asset复用先候选且采用/资料确认独立。当前固定renderer容器digest1dff，CRLF旧副本只按CONTRIBUTING显式路径恢复，禁改发布hash。
+
+- [2026-10-25 R04时间线接线] draft输入/视图恢复、原命令journal与原导出指针是三种身份，不能混用。7类剪辑需原canonical/hash/event/result完整回执；unknown只GET，lease proof不进semantic。最终POST前必须重核scope/pending/activepointer，可证零POST用live私有证明保存not_sent并释放匹配指针；派发后丢ACK永保原ID。pending禁止改/导出但不能把可用GET标为busy。时间线420/480高度要与助手/资产浮窗共享CSS变量，旧264占位会挡真实导出；刷新后旧client租约到期前只能明确拒绝，不能强夺或自动补发。真实页面每轮独立试用账户保正常Meter，累计额度不足要记not_dispatched，不能改价/账本掩盖。

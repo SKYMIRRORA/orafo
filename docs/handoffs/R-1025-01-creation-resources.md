@@ -41,7 +41,7 @@
 | --- | --- | --- |
 | 从统一入口浏览三类资源 | 一个创作资源入口切换创作技能、创作工具、插件与连接，默认技能 | 15:59:26SGT已本机静态上线，真实Chrome桌面核20技能/18工具/6连接；未更新远端，主站手机未实操，视觉待评阅 |
 | 从旧链接继续查看详情 | 旧技能与工具链接接回对应分区、原详情及原返回位置 | 不替换原工具身份、pending、unknown或原技能使用权限；帮助返回与浏览器历史须实核 |
-| 沿技能页风格查看资源 | 深色背景、圆角图文卡、用途标签与薄荷操作统一三分区；分类/搜索留在紧凑顶栏，正文直达用途标签/数量/卡片 | 首版多层顶部未获认可；本轮去大标题/口号/独立大tab和连接横幅，不虚构安装/连通/执行或视觉认可 |
+| 沿技能页风格查看资源 | 工具/连接卡片与技能卡同渐变/20圆角，桌面132px与84×64图标、手机142px与72×54图标，紧凑标题描述标签配右上详情和同行真实状态 | 17:26:39SGT已本机静态上线且IAB桌面工具18/连接6实核，手机仅候选7UI；远端未改，视觉待评阅 |
 
 ## 首版进展与验证（历史）
 
@@ -180,3 +180,59 @@
 
 主线同期推进的实际接续：首轮主线push因GitHub已到873e90c0而被non-fast-forward安全拒绝；根fetch后正常merge，三份上下文冲突保双方全部非空行，974旧bug ID取并集并保同ID两端有效修改，再记本次失败。独立逐blob核web/backend/e2e/packages/scripts/contracts全部3452实际文件与873e90c0一致；资源六组件/CSS仍与已部署紧凑版同，page仅保上游商品视觉接线24增2删。本任务没有新增业务源码变化，不把此次整合当商品视觉业务复验或部署。进度投影在合并后的实际来源上重新生成，原本机资源907发布与用户原WIP继续保持；最终主线SHA按本段所在正常合并提交及远端回读核对。
 合后features:build/check通过115模块/103需求/775操作/318关系；未核定模块26、历史待关联41及未逐项核定细项14按原边界保留。此处数量包含上游商品视觉进度，不升作本任务新增验收。
+
+
+## 2026-10-25 工具与连接卡片统一紧凑修订
+
+用户本轮原话“创作工具和插件与连接的卡片也参考创作技能页面，样式统一一下，整体再紧凑些”。沿R-1025-01同一页面统一与技能风格目标继续细化，不新需求编号、不标需求被改口。此前的顶栏与深色背景统一不能代替卡片本身的编排和密度统一。左图标、紧凑标题描述标签与右上详情/状态是代理落实计划，用户未逐项指定这些位置。
+
+| 项目 | 本轮准备范围 |
+| --- | --- |
+| 分支与基线 | 复用当前attached独立工作树，安全快进cc599208后切codex/resource-card-compact-20261025；原脏master及现行运行保持 |
+| 视觉目标 | 工具与连接卡片参照现有技能卡，左图标、紧凑标题/描述/用途标签配右上详情和同行真实状态；详情为原卡片按钮内span，不造嵌套button；原origin保读屏，skill/portal不改 |
+| 代理落实参数 | 原#101010底、#1c2224→#161a1b渐变、#a9f3d5薄荷、#a4aaa7正文、#ffffff14细边，继承原字体；标题15px/560、说明12px/18px、标签10px/14px；20px圆角，桌面132px/图标84×64，mobile142px/图标72×54；这些参数为代理落实，不当用户逐项指定 |
+| 实际候选基线 | 当前live已由durable草稿更新到929输入；本轮从help-apifox工作树/.local/durable-drafts-20261025/candidate-r2/source叠creation-resource-hub.css与creative-tool-directory.tsx两源，929→929/保927。只允许这两源换行规一化，其余927逐字节保持，不回旧907 |
+| 系统位置与复用 | 沿原创作资源发现层和三分区；不增加工具、连接或技能，不改原权威内容、能力回执及使用链；只改卡片呈现 |
+| 上下游与动作 | 用户从原单入口/旧深链/筛选进入目录，再查看原详情、连接状态或准备材料；布局调整不代替安装、连通、生成或采用 |
+| 保护范围 | 原资源身份、搜索/标签/收藏、详情/返回/帮助、真实状态、工具准备草稿/pending/manual、unknown原ID和权限/费用/采用门禁保持 |
+| 本机更新 | 根按此前用户“更新”的授权，在本轮必要验证后窄更新当前本机静态页；先核actual live输入与后续有效变更，仅补本项，保其他主站成果和旧资源，不整包canonical覆盖、不启停服务/主库或发模型 |
+| 当前进度 | 候选实现、类型/构建、独立源审与三宽7UI已验，17:26:39SGT已本机静态发布且实际IAB工具/连接桌面核对通过；手机仅候选、远端未改，旧907和各版测试保历史，视觉待评阅 |
+
+验收沿同一资源发现流程核对工具/连接卡片内容、密度和与技能卡的一致性，检查桌面/390/320卡片几何、长标题/描述/标签、详情/状态/操作可达及页面无横滚；继续核对筛选、详情回焦、帮助与旧准备入口。候选验证、实际本机静态更新和真实主站浏览器证据分别记录，不把旧907或候选手机图当本轮live已通过。
+
+| 本轮操作 | 当前结果 | 后续补证据 |
+| --- | --- | --- |
+| 卡片统一与密度实现 | 两源候选完成并独立审查，929输入保927 | 仅CSS与directory embedded JSX，原业务JSX/standalonefooter/handler同，skill/portal不改 |
+| 类型/构建及必要相邻回归 | typecheck27.228秒、Vite命令6.072秒均退出0，201产物，输入hash保持 | 不复用旧构建，未重跑无关全量业务 |
+| 候选三宽卡片/筛选/详情/返回/帮助 | 7UI/30.962秒全passed，0skip/retry/error/API写入，5298自有服务已退出 | 1440工具18+连接6全部132px；390/320全部142px；20圆角/图标尺寸/技能渐变精确一致，标签状态在卡内，title-action/tag-status交集0；2px焦点与Enter-Esc回焦通过 |
+| 本机静态窄更新和真实浏览器核对 | 17:26:39SGT静态发布通过，260Web/保257旧assets/3411nonWeb，ready200；IAB工具18/连接6实核 | 两个桌面宽度全部132px/20圆角，新JS/CSS精确；真实四模型配置/两引擎未就绪，error[]，手机仅候选 |
+| features投影与Git交付 | 待根最后串行处理 | 最终源锚/生成检查、提交推送与真实远端回读 |
+
+
+本轮候选证据在.local/resources-cards-qa/qa-summary.json、results/card-geometries及independent-source-review.json。QA默认能力fixture为四项待核对/两项未就绪；另一混合夹具2ready、3unavailable、1unknown及“仅看可用”两项通过，这些值只核对前端真实回执映射，不得写成actual live配置。独立源审allPassed=true、missing/unexpectedChanges为空、原929 live源未改、最新manifest仍同；候选两overlay中CSS exact，目录TSX按明确允许的CRLF/LF规一化相同，927保留输入逐字节一致。根冻结与preflight进行中，尚未据此发布，本机发布/真实浏览器结果待后续实际回执。
+
+本轮preflight首轮被原现场精确守卫拒绝：baseline后外部在原共享.wolf/memory.md追加126bytes，旧96303bytes仍为现96429bytes的精确前缀；其他WIP与actual live manifest ebc32保持。根保留旧baseline及独立append审阅receipt，在未调用--publish、零live写入前重新采集完整baseline，未降低守卫或把外部追加删除。随后发布仍待实际回执；并发GitHub已前进至fa620durable源码，最终正常整合保双方，不把Git源码同步当本轮静态已上线。
+
+
+### 卡片本机静态发布实际回执
+
+2026-10-25T09:26:39.446Z（Asia/Singapore 17:26:39）根唯一执行完成两源前端静态窄发布，deployment-receipt.published/allPassed=true。本段接续此前preflight暂停与待发布记录；远端未改、视觉待用户评阅，未把GitHub同期源码或旧907当本次actual live。
+
+| 项目 | 实际结果 |
+| --- | --- |
+| 真实输入与窄差异 | 以help-apifox/.local/durable-drafts-20261025/candidate-r2/source的latest929输入为基线；本轮creation-resource-hub.css与creative-tool-directory.tsx两overlay，最终929、保原927；skill/portal与原业务/standalonefooter/handler保持 |
+| 静态写入范围 | 只live web-dist新产物/index及prepared-manifest的Web entries/frontendCreationResourceCardsUpdate；201构建产物，新Web260，旧assets257及nonWeb3411保全，不整包canonical覆盖 |
+| 新入口产物 | /assets/index-DGXXe9eC.js、/assets/index-DUIt8nGU.css，入口与HTTP产物逐字节核验，/health/ready=200 |
+| manifest SHA256 | 590996fdd335218b0d861c48af44bb7954a69cc98a8bba405e6c221795850d6d |
+| index SHA256 | 1d6cc9147dbbe7ca6e72824f978e9e4c9f216ece6e61b569d12fc0afeaad54e8 |
+| 真实工具页 | 根IAB新结果tab1，1154px宽，18工具卡全部132px、20px圆角、右上详情已目视，入口assets精确匹配新JS/CSS |
+| 真实连接页 | 根IAB新结果tab3，1280px宽，6连接卡全部132px/20圆角，四模型已配置/两引擎未就绪来自真实服务，error[]；入口assets精确匹配本发布 |
+| 用户现场与图像 | 旧#developer/agents的tab2未触，两个结果tab保留；原生主站截图已显示并目视，没有导出local main PNG，不能把候选截图当主站实拍；390/320仍只有候选几何和操作验收，不称主站手机实操 |
+| 运行保护 | deployment-receipt核原5PID/程序/配置、原46tracked/25untracked/index/Git保持，databaseCommands=0、serviceStartsStops=0，无新模型/费用/采用；保现有durable草稿与其他主站成果 |
+| 后续actual live来源 | 本任务.local/resources-cards-publish-20261025/candidate/source（929输入）及新manifest；后续窄更新从本源接续，不回旧durable source，不盲用旧seal启停服务 |
+| 最终保护audit | 09:27:43.752Z的final-audit.json allPassed；原23份frontendmetadata、3411nonWeb、257旧assets、5PID/程序配置、原46tracked/25untracked/index/Git均保持；本轮无UI失败或重试 |
+| 文档与Git | 需求源记录已按实际结果更新，最后投影、Git审查/提交/推送/远端回读由根串行执行；本记录不提前声称已Git交付 |
+
+候选7UI与主站IAB实核是两组证据。发布receipt在.local/resources-cards-publish-20261025/deployment-receipt.json；候选证据仍按上文保留，原生实页没有本地PNG。主站IAB事实在同目录main-browser-review.json；最终audit已按本轮final-audit.json如上核对，不用旧基线复核替代本轮。两条本轮bug由根登记卡片密度用户反馈及共享memory追加触发preflight守卫，无UI失败或重试。
+
+本轮卡片任务fc168374已实际推送GitHub任务分支；根从fresh fa620714正常整合，保durable草稿与本轮两份呈现源，未据此提前声称master已推送。最终主线交付以本段所在正常合并历史和根实际远端回读为准，本机已验929卡片静态页不再次部署。

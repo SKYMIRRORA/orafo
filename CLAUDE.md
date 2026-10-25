@@ -23,7 +23,13 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
-- 2026-10-25，R-1023-04时间线/剪辑进度前进：用户明确要求复用原素材/Take/时间线，将制作结果接回真实剪辑与成片，验证后提交推送。当前核原I09同名计划时长与真实FilmTimeline、制作结果交接、clip编辑和固定导出；沿原对象/CAS/人工采用/首帧/费用/unknown门禁，独立实施验收中，共享未部署，详见固定R04交接。
+- 2026-10-25，R-1023-04时间线/剪辑进度前进：原素材/Take已从真实制作结果接同一FilmTimeline，明确选材/单处裁剪拆分换Take、持久原命令GET恢复及原CAS人工撤销接回固定MP4/SRT与完整ZIP普通回开。镜头计划不当实际剪辑，打开不自动装配，选材不自动采用；原费用/首帧/unknown保持。隔离真实页面2条、所选Go22、合后前端3357项通过/3原条件跳过，未共享部署/未验商业质量，见固定R04交接。
+
+- 2026-10-25，R-1025-01卡片已本机更新：17:26:39SGT从actual durable929仅两源overlay仍929/保927，类型27.228秒/Vite6.072秒/候选三宽7UI全过；IAB实页工具1154宽18卡/连接1280宽6卡均132px/20圆角、右上详情、真实4模型已配置2引擎未就绪及error[]已核，新JS DGXXe9eC/CSS DUIt8nGU准确。260Web/257旧assets/3411nonWeb/5PID、原46tracked25untracked/index/Git保持，0DB/启停/模型。旧developer页未触，两结果tab保留；手机仅候选、原生实页图目视无本地PNG，视觉待评阅、远端未改。后续live源本任务resources-cards-publish-20261025/candidate/source929，不回旧durable；Git最后交付由根审查回读。
+
+- 2026-10-25，R-1025-01卡片候选已验：工具/连接参照技能卡，1440全部132px、390/320全部142px，20px圆角/84×64或72×54图标块/技能渐变一致，标签和真实状态同行；右上详情是原按钮内span，不增嵌套button，原origin保读屏。actual live已durable929，本轮只CSS+directory embedded JSX两源，929→929/保927，不回907；类型27.228秒/Vite6.072秒、7UI/30.962秒全过、0skip/retry/error/API写入，5298已退出。本轮尚未发布，fixture连接状态不冒live，原业务/standalonefooter/handler、技能/portal保持；后续原授权静态窄更新，不启停服务，视觉待评阅。
+
+- 2026-10-25，R-1025-01卡片继续：用户原话“创作工具和插件与连接的卡片也参考创作技能页面，样式统一一下，整体再紧凑些”。沿同编号只细化工具/连接卡片，计划左图标/紧凑标题描述标签/右上详情或状态，技能卡为参考；不改资源身份/筛选/详情/回执、原准备草稿/pending/manual/unknown及权限费用采用。当前准备中未验证，完成后沿此前授权窄更新本机静态页，先核actual live并保其他成果，不整包canonical、不启停服务/主库或发模型；旧907证据保历史，视觉待评阅。
 
 - 2026-10-25，R-1025-01本机静态更新完成：用户原话“更新”，15:59:26SGT已从CodexColor905仅七路径overlay成907/保900，未整包canonical或更新远端。候选类型/构建/独立源审和三宽6UI通过；真实主站Chrome2048×983新tab核单入口、20技能/18工具/6连接、搜索导演分镜1条清除回20、首卡134px和error[]，原knowledge页未触。254旧assets/21前端metadata/3411nonWeb/5PID、原46tracked25untracked/index全保，0DB命令/启停/新模型；候选手机不当主站手机实操，主站截图原生目视未导出PNG，视觉待评阅。后续窄更新从resources-publish-20261025/candidate/source907接续，旧freeze/seal不盲用重启，Git交付按实际回读。
 
@@ -44,6 +50,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-24，R-1021-09统一交接：用户要求「把没做完的任务写成文档 统一交给我」。现行总入口为 docs/handoffs/2026-10-24-unfinished-tasks.md，分待集成、功能余项、实测和评阅并附接续标准；按最新任务回执关闭旧缺口，不把根旧树当全局、不接管R12合并、不因文档交付扩费用/部署/采用/unknown权限，源码、主台和用户认可分别记录。
 
 - 2026-10-25，R-1021-17材质重设计完成：按用户更精致/王者荣耀质感/五档明显/整体克制要求重设计，具体材质和原创造型为代理落实、旧80469不当认可；本轮905源候选保903仅窄补两视觉源，类型23.255秒/价格2项5.929秒通过，v4纯CSS后TS/测试输入逐字不变，最终Vite4.717秒/201产物、8态及原UI1项20.6秒/suite23.647秒零skip/retry通过。10-25 15:02:49 SGT真实发布251Web/3411nonWeb，248旧assets及18份frontend+3份backend provenance保留，仅新增frontendSubscriptionMaterialUpdate；独立Chrome已刷新读取新ELys98jn/DNpJhUld，实见实体金属切面/五档剪影与厚度差异、白底克制，羽化唯一current且五按钮禁购，用户视觉仍待评阅；13 navigationRequest/2 FunctionHelp与原业务保持，余额<=379仅收文字、按钮钱包保/390大值全/44px点击，最新窄更新源candidate-v4/source905，不回用旧agentMedia905或887；5PID/原2041 WIP46+25/status/index保持，启动seal仅历史不得盲复用，无DB/启停/真单模型，Git按本段提交及正常集成历史回读。
+- 2026-10-25，R-1025-02：创作草稿须跨刷新/关闭重开恢复内容与编辑位置；复用实际账号/工作室/工程/分支隔离，多窗口保副本，恢复不覆盖较新服务端正文、不自动恢复批准/重派。已更新本机5173并实际验证刷新、关闭页面重开后的内容/光标/焦点和本机工具结果；原有页面与数据保留。限同一浏览器、同一站点，正式保存沿原权限/CAS，具体范围和检查见 [固定交接](docs/handoffs/R-1025-02-durable-creation-drafts.md)。
+
 
 - 2026-10-25，R-1024-01关联R-1023-07：本机#developer/agents已接36岗专业文字任务及9岗10通道媒体制作。3个media操作仅为user_confirmed_media授权元数据，不进入模型自主工具；旧定义不自动勾媒体，独立限额、保存/启用与本次精确报价确认分开。新发送在原Meter后核developer、固定配置/源/参考字节；停用阻新派发，unknown只读原ID，有原票据才明确resume取回，不自动补发或采用。主站73任务/94操作、40/44可用，源码42/48；99迁移/12队列不变，未借此上线新制作记忆或导演采用链。51项PG、兼容4项、Web44及真实媒体UI通过；主站202GET/0mutation/0pageerrors，原Run/账本/源历史保持，只有限定日报心跳/租约和空派生cache精确归因。本轮无商业模型制作调用，质量未实测、视觉待评阅。
 

@@ -171,13 +171,13 @@ I编号仅用于本文核查索引，不是新增需求、模块或进度档。�
 
 ### I09 同名“时间线”“漫画”存在语义重复
 
-**2026-10-25实施接续（R-1023-04关联R-1021-15，真实1080p页面待核）。** 本批落实本项入口和原剪辑使用链，不改变原G5记录互链工作卡的范围。时长表已改称“镜头计划”，可跳原实际剪辑；原画布入口、智能剪辑与制作结果继续消费同一FilmTimeline及原clips/tracks/captions，打开不自动装配。制作结果按原Take/Asset/来源Run与真实MIME、时长提供选材，作者明确选择候选用于本usage；不复制媒体、不自动selected、不因节点后来采用而重绑旧片段。原单处换Take的sourceMap/CAS和独立usage保护保持，既有精剪能力不重造为第二套编辑器。本批未处理“漫画”备注到ComicDocument的后续接线。
+**2026-10-25实施接续（R-1023-04关联R-1021-15，真实1080p页面已核）。** 本批落实本项入口和原剪辑使用链，不改变原G5记录互链工作卡的范围。时长表已改称“镜头计划”，可跳原实际剪辑；原画布入口、智能剪辑与制作结果继续消费同一FilmTimeline及原clips/tracks/captions，打开不自动装配。制作结果按原Take/Asset/来源Run与真实MIME、时长提供选材，作者明确选择候选用于本usage；不复制媒体、不自动selected、不因节点后来采用而重绑旧片段。原单处换Take的sourceMap/CAS和独立usage保护保持，既有精剪能力不重造为第二套编辑器。本批未处理“漫画”备注到ComicDocument的后续接线。
 
 普通timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及其command.undo接同作者完整原命令回执。前端在租约发送前持久化原身份与完整semantic请求，读回核对后才发送；临时lease proof另附，不进原请求hash。unknown/丢响应只GET原command，not_found不当未发，不按Snapshot相等猜成功；恢复后不自动继续顺序批次余项。live发送器在最终命令POST前确证失败可单列本机not_sent，保留旧身份后由新明确操作重新准备，不能从重载元数据推断。人工撤销先读完整原回执，scope合并原使用位置及真实changes中新usage/entity，CAS沿原result.revisions和服务端当前守卫；撤销成功保原undoneBy，不拿本地逆快照覆盖后改内容。
 
 下游仍是服务端固定RenderPlan→原Temporal渲染工人→经摘要核对的MP4/本版SRT及源工程ZIP。导出准备的异步窗口和最终派发前重核原scope、待核剪辑及本机导出指针，避免离页继续发送和双窗口覆盖原身份；可证未调用start的失败保not_sent痕迹并允许下一次明确准备，已可能派发的unknown只查询原导出。首帧、采用、费用和现有权限边界不因选材或渲染接线放开。
 
-当前合后新增Go专项22个测试节点通过、零失败/跳过，包含4.89秒的真实HTTP/Temporal顶层：320×180实际MP4、非空SRT及源工程ZIP导入回读已过；不将其另计为第23项。全前端3197项通过、3项原条件跳过，类型和生产构建通过。真实1080p页面Round2仍在验，尚未报告候选→明确选材→单处精剪/撤销→原身份恢复→文件/回开整条普通页面完成。本批为独立环境技术接线，未共享部署、未调用商业模型，不当作品质量或全系统整合完成。原方案与下面历史源码行号保留；最终页面证据和范围由[固定实施交接](../handoffs/R-1023-04-conversation-assets-integration.md#时间线与剪辑整合2026-10-25-asiasingapore实施中)接续。
+当前合后新增Go专项22个测试节点通过、零失败/跳过，包含4.89秒的真实HTTP/Temporal顶层：320×180实际MP4、非空SRT及源工程ZIP导入回读已过；不将其另计为第23项。全前端3357项通过、3项原条件跳过，类型和生产构建通过。最终Round6普通页面2条零失败/跳过/重试通过：原候选→明确选材→单处精剪/原身份恢复/明确撤销→真实1080p MP4、固定本版SRT及完整ZIP普通回开。本批为独立环境技术接线，未共享部署、未调用商业模型，不当作品质量或全系统整合完成。原方案与下面历史源码行号保留；最终页面证据和范围由[固定实施交接](../handoffs/R-1023-04-conversation-assets-integration.md#时间线与剪辑整合2026-10-25-asiasingapore已完成隔离验收)接续。
 
 **现状证据。** `studio-modules.tsx:111–120`的“时间线”改shot.duration，经`diff.ts:113–114`写entity.properties.durationSeconds；真实`FilmTimeline`在`workbench.tsx:2859`使用clip编辑命令，已有trim/split/volume/fade/局部换take。`:3134`确实挂着StudioModules，`:132–136`的“漫画”只是workbook.comic文本。
 
