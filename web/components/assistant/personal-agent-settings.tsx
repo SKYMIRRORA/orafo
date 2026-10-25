@@ -12,6 +12,8 @@ import './personal-agent-settings.css';
 type Profile = { revision: number; name: string; instructions: string };
 type Memory = { id: string; messageId: string; text: string; projectId?: string; revision: number; status: 'active' | 'inactive' | 'deleted'; createdAt: string; updatedAt: string; supersedesId?: string };
 type Mutation = { method: Method; path: string; body: Record<string, unknown> };
+type MemoryEditor = { text: string; scope: 'personal' | 'project'; editing: { id: string; correct: boolean } | null };
+const emptyMemoryEditor = (scope: MemoryEditor['scope'] = 'personal'): MemoryEditor => ({ text: '', scope, editing: null });
 type LegacyTask = { id: string; instruction: string; reply: string; projectTitle?: string };
 export type PersonalAgentSettingsProps = { namespace: string | null; projectId?: string; onOpenWorkspace?: () => void };
 
@@ -22,6 +24,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  const epoch = useRef(0);
  const submittedProfileId = useRef<string | null>(null);
  const submittedMemoryId = useRef<string | null>(null);
+ const submittedMemoryEditors = useRef(new Map<string, MemoryEditor>());
  const [profile, setProfile] = useState<Profile | null>(null);
  const [name, setName] = useState('');
  const [instructions, setInstructions] = useState('');
@@ -33,9 +36,11 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  const [memorySaving, setMemorySaving] = useState(false);
  const [memoryError, setMemoryError] = useState('');
  const [memoryReadError, setMemoryReadError] = useState('');
- const [memoryText, setMemoryText] = useState('');
- const [scope, setScope] = useState<'personal' | 'project'>('personal');
- const [editing, setEditing] = useState<{ id: string; correct: boolean } | null>(null);
+ const [memoryEditor, setMemoryEditor] = useState<MemoryEditor>(emptyMemoryEditor);
+ const { text: memoryText, scope, editing } = memoryEditor;
+ const setMemoryText = (text: string) => setMemoryEditor(current => ({ ...current, text }));
+ const setScope = (scope: MemoryEditor['scope']) => setMemoryEditor(current => ({ ...current, scope }));
+ const setEditing = (editing: MemoryEditor['editing']) => setMemoryEditor(current => ({ ...current, editing }));
  const [forgetting, setForgetting] = useState<string | null>(null);
  const [notice, setNotice] = useState('');
  const [legacy, setLegacy] = useState<LegacyTask[] | null>(null);
@@ -55,8 +60,8 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  };
  useEffect(() => {
   const token = ++epoch.current;
-  submittedProfileId.current = null; submittedMemoryId.current = null;
-  setProfile(null); setName(''); setInstructions(''); setMemories([]); setMemoryText(''); setEditing(null); setScope('personal'); setForgetting(null); setMemoryError(''); setMemoryReadError(''); setNotice(''); setLegacy(null); setLegacyError(''); setProfileSaving(false); setMemorySaving(false);
+  submittedProfileId.current = null; submittedMemoryId.current = null; submittedMemoryEditors.current.clear();
+  setProfile(null); setName(''); setInstructions(''); setMemories([]); setMemoryEditor(emptyMemoryEditor()); setForgetting(null); setMemoryError(''); setMemoryReadError(''); setNotice(''); setLegacy(null); setLegacyError(''); setProfileSaving(false); setMemorySaving(false);
   if (namespace && authoring.scopeKey) { void loadProfile(token, true); void loadMemories(token); }
   else { setProfileLoading(false); setMemoriesLoading(false); }
   return () => { epoch.current++; };
@@ -74,14 +79,26 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
    else setProfileError('保存尚未确认或原操作标识未能保存。请检查原操作提示；没有自动重发。');
   } finally { authoring.refresh(); if (epoch.current === token) setProfileSaving(false); }
  };
- const writeMemory = async (command: Mutation) => {
-  submittedMemoryId.current = String(command.body.messageId);
+ const finishMemoryEditor = (messageId: string) => {
+  const submitted = submittedMemoryEditors.current.get(messageId);
+  submittedMemoryEditors.current.delete(messageId);
+  // List status actions do not own the editor. A form submission (or forgetting
+  // its exact edited target) may consume only the same unchanged editor pointer.
+  if (submitted) setMemoryEditor(current => current === submitted ? emptyMemoryEditor(current.scope) : current);
+ };
+ const writeMemory = async (command: Mutation, editor?: MemoryEditor) => {
+  const messageId = String(command.body.messageId);
+  submittedMemoryId.current = messageId;
+  const forgotEditedTarget = command.method === 'DELETE' && editing && command.path === `/personal-agent/memories/${editing.id}`;
+  const owner = editor ?? (forgotEditedTarget ? memoryEditor : undefined);
+  if (owner) submittedMemoryEditors.current.set(messageId, owner);
   const token = epoch.current; setMemorySaving(true); setMemoryError(''); setNotice('');
   try {
    await authoring.journal.execute<Memory>(command); if (epoch.current !== token) return;
-   setMemoryText(''); setEditing(null); setForgetting(null); setNotice(command.method === 'DELETE' ? '已遗忘。后续请求不再使用这条记忆。' : '个人记忆已更新。'); await loadMemories(token);
+   finishMemoryEditor(messageId); setForgetting(null); setNotice(command.method === 'DELETE' ? '已遗忘。后续请求不再使用这条记忆。' : '个人记忆已更新。'); await loadMemories(token);
   } catch (error) {
    if (epoch.current !== token) return;
+   if (error instanceof PersonalCommandNotSentError || error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.code !== 'auth_scope_changed') submittedMemoryEditors.current.delete(messageId);
    if(error instanceof PersonalCommandNotSentError) setMemoryError(error.message);
    else if (error instanceof OrafoApiError && error.status === 409) { const loaded = await loadMemories(token); if (epoch.current === token) setMemoryError(memoryWriteConflictMessage(error) + (loaded ? ' 已读取当前记录。' : ' 当前记录尚未读出，请重新读取。')); }
    else if (error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && error.status !== 408 && error.code !== 'auth_scope_changed') setMemoryError('这次记忆操作没有完成，请重新读取并检查内容。');
@@ -91,13 +108,13 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  const selected = editing ? memories.find(item => item.id === editing.id) : undefined;
  const submitMemory = () => {
   if (editing && !selected) { setMemoryError('这条记忆已改变或被遗忘，请取消编辑并重新选择。'); return; }
-  if (selected && !editing?.correct) void writeMemory({ method: 'PATCH', path: `/personal-agent/memories/${selected.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: selected.revision, text: memoryText.trim() } });
-  else void writeMemory({ method: 'POST', path: '/personal-agent/memories', body: { id: crypto.randomUUID(), messageId: crypto.randomUUID(), text: memoryText.trim(), ...(selected?.projectId || scope === 'project' && projectId ? { projectId: selected?.projectId ?? projectId } : {}), ...(selected ? { supersedesId: selected.id, supersedesRevision: selected.revision } : {}) } });
+  if (selected && !editing?.correct) void writeMemory({ method: 'PATCH', path: `/personal-agent/memories/${selected.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: selected.revision, text: memoryText.trim() } }, memoryEditor);
+  else void writeMemory({ method: 'POST', path: '/personal-agent/memories', body: { id: crypto.randomUUID(), messageId: crypto.randomUUID(), text: memoryText.trim(), ...(selected?.projectId || scope === 'project' && projectId ? { projectId: selected?.projectId ?? projectId } : {}), ...(selected ? { supersedesId: selected.id, supersedesRevision: selected.revision } : {}) } }, memoryEditor);
  };
  const readLegacy = async () => { if (legacy) return; const token = epoch.current; try { const out = await api.request<{ tasks: LegacyTask[] }>('GET', '/personal-agent'); if (epoch.current === token) setLegacy(out.tasks); } catch { if (epoch.current === token) setLegacyError('旧记录暂时无法读取。'); } };
  const recoverOriginal = async () => {
   const token = epoch.current;
-  try { const receipt=await authoring.recover(); if (epoch.current !== token) return; setMemoryError(''); setProfileError(''); if(receipt.messageId===submittedMemoryId.current) { setMemoryText(''); setEditing(null); setForgetting(null); submittedMemoryId.current=null; } const replaceProfile=receipt.messageId===submittedProfileId.current; if(replaceProfile) submittedProfileId.current=null; setNotice('原操作已确认完成。当前资料另行读取，其他未保存输入保留，未重新发送。'); await Promise.all([loadProfile(token, replaceProfile), loadMemories(token)]); }
+  try { const receipt=await authoring.recover(); if (epoch.current !== token) return; setMemoryError(''); setProfileError(''); finishMemoryEditor(receipt.messageId); if(receipt.messageId===submittedMemoryId.current) { setForgetting(null); submittedMemoryId.current=null; } const replaceProfile=receipt.messageId===submittedProfileId.current; if(replaceProfile) submittedProfileId.current=null; setNotice('原操作已确认完成。当前资料另行读取，其他未保存输入保留，未重新发送。'); await Promise.all([loadProfile(token, replaceProfile), loadMemories(token)]); }
   catch { if (epoch.current === token) setNotice('原操作尚未核对，原编号已保留；稍后仍只查询原操作。'); }
  };
  const refreshMemories = () => { setMemoryError(''); return loadMemories(epoch.current); };

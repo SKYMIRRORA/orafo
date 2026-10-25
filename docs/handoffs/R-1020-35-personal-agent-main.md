@@ -36,3 +36,17 @@
 后端最终独占 PG55440 实测：`go test -work -json -p 1 -parallel 1`，新增 `TestPersonalAgentCommand*` 9 顶层/10 子例，另同源原 HTTP/CAS 与 OpenAPI 两顶层/10 子例，共 11 顶层 + 20 子例 = 31 全 PASS，0 fail/skip，实际 exit0；两批按 package/test 去重为 17 顶层 + 20 子例 = 37 PASS。新 GET 3s 预算，取消/数据库异常按既有 fail 返回5xx，保未知，不当404；60ms会员锁取消后同 MaxConns1 正常再读。原 ACK 丢弃后编辑/遗忘依然只返回原 metadata；同 actor 另 workspace/同 workspace 另 actor 404、匿名401/bearer403、认证前撤权401与已认证后当前权限复核403均实测。14业务表摘要不变，既有 auth_sessions 续期实际发生并单独验证。`.local/personal-memory/go-stage2.json` SHA256 `444e93193971acd3e6744eae561f552880507c1366fc6e1a52566a8d8cadfa4b`；去重摘要 `go-summary.json`。测试完成 docker psql 回读测试 schema0、其他连接0，55440已释放。额外现有纯合同验证 794 registered/794 documented 及个人旧语义合同均 PASS，证据 `.local/personal-command/contracts-pure.log`。
 
 新 GET 源声明由根统一生成合同/CLI；本树不改中央六账或 generated。没有启动持久 API/worker、供应商或用户浏览器，不变 Run/quote/图片 unknown 或付费恢复。此前已经关闭且未留编号的历史请求不能凭空重建；本次只保证新版发送前持久化的原编号恢复。实际模型读取质量、旧收费任务恢复、共享部署与用户内容验收仍未验。
+
+## 第三批：列表动作不消费另一份记忆草稿
+
+独立复核基线为根 `ef93f425`。第二批的跨 profile/memory、不同自然审阅保护仍有遗漏：先在新增记忆框留下另一份未提交草稿，再停用或遗忘列表中的已有记忆，普通成功 ACK 和丢 ACK 后查询原操作都会无条件清掉编辑框。冻结基线普通 App 四个真实红例全部收到空串，保存在 `.local/personal-memory-editor-owner/ui-before.log`、`results-before.json` 与 `results-before/`，不改旧回执或将旧26项通过当成此边界已验。
+
+本批只修 `PersonalAgentSettings`。文字、范围、编辑目标组成一个随编辑变化的 RAM 指针；表单提交按原 messageId 捕获它，只有仍是当前指针才消费输入。列表停用/启用及无关目标遗忘没有编辑器所有权，ACK/原 GET 均保其未提交正文、编辑目标、原选区方向及滚动位置。遗忘的确是当前编辑目标时，按明确目标和同一指针清除正文/编辑状态，不能恢复已遗忘原文或悄悄转新建。已有范围选择保留。捕获只在组件 RAM，不往 minimal journal、草稿服务或其他存储再存正文；关闭与权限/账号切换仍清本组件指针，原操作恢复仍用第二批完整 scope/session/原ID与摘要核验。
+
+实际验证均为普通生产构建 App 加明确 HTTP 夹具，不是共享主台或真实用户数据：
+
+- 自有5307、禁自动登录、API target1、headless Edge；26项原 App 加8项新边界同包34 PASS/0skip/retry/flaky，再补2项原表单 ACK/原 GET 仍能消费自己的输入，去重36项全 PASS。新10项覆盖列表toggle/delete×ACK/原GET、别目标编辑稿、同目标遗忘以及自己的表单提交。新保留用例逐项核 `selectionStart`、`selectionEnd`、`selectionDirection`、`scrollTop`；只有专用 private CRUD/原GET 与输入草稿夹具写，无 Runtime/provider/quote/采用，`unhandled`/`pageErrors`均0。
+- 整仓 TypeScript 与同源 test-mode 普通 Vite 构建 exit0；五个相关纯单元文件58 PASS。未重跑 PostgreSQL，不改后端、鉴权、合同生成、中央六账或原业务表。
+- `.local/personal-memory-editor-owner/ui-all.log` SHA256 `ef44222e0c486f927344129bfcb9716330241c32ad5059ee68dfb37c5c7f54eb`；`ui-submitted.log` SHA256 `f556403482a7afbf4c27de61d3c813eb183c8e1aca2a2900962b815078fa12ca`；四红 `ui-before.log` SHA256 `8658911347c6230844700541ac612a33a8dfe6dd7683a847be7d14678ddd556d`。采样、截图与trace留家，不入库。5307测试服务已随runner停止。
+
+独立源审没有发现其余已列 journal/hook/Intent 围栏的另一确定错误：四个实际 Go typed digest、HTML/分隔符转义、省略字段/安全整数、发送前持久化回读、GET404/503保原ID、本地 `auth_scope_changed` 不按服务端4xx清除，以及完整 scope/session generation 和卸载检查仍在。新 metadata GET 仅 cookie、当前本人/工作室与当前成员权限；这是比旧私有 profile/memory CRUD 更窄的查询能力，旧CRUD本人 bearer 读与 write/read区分未改变，不能据此给 CLI 扩私有 command 可见范围。共享部署、旧 held/unknown 的收费恢复与用户作品质量仍另验。
