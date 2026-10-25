@@ -1432,3 +1432,9 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-25 15:02 SGT | R17新材质框已静态发布，905保903/251Web/3411nonWeb/248旧assets/18前端+3后台provenance与新5进程、原2041 WIP46+25保全；v4八态/原UI20.6秒通过，首轮依赖及1px/旧手机宿主问题证据保留。 | 原R17交接；.local/subscription-material-20261025/deployment-receipt.json | published、真实Chrome待复核 |
 
 | 2026-10-25 | R17真实Chrome刷新核新ELys98jn/DNpJhUld与5独立材质框、20角15gradient引用；current禁购保持。最终只读audit核905源/18metadata/3411nonWeb/248资源与原5PID/2041现场不变，候选图和实际截图分开留证。 | 原R17交接 | live verified、视觉待用户 |
+
+| 2026-10-25 | R17用户要求回之前版上做特色/设计感；从ae4f8d22独立identity分支，按轻框假设继续并询问，旧Material未当认可 | 原R17交接/会员两源 | 实施中、QA及发布待验 |
+
+| 2026-10-25 15:28 SGT | R17单一主印记/四细刻角/裸积分轻框v2已真实发布253Web/3411nonWeb；905保903、8态/原UI通过，19旧provenance与250assets/5PID/共享WIP保持 | 原R17交接/Identity provenance | 已发布，真实Chrome待复核、视觉待用户 |
+
+| 2026-10-25 | R17实际Chrome刷新核新资源、5个48px单一印记/4细刻角/透明积分与原禁购，已看上下实图并回顶；最终audit保持19旧metadata/3411nonWeb/250资源及原5PID/共享WIP | 原R17交接/真实主站 | live verified，视觉待用户，Git随后 |

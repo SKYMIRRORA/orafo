@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-25 R17续做] 用户最新原话“再之前那版上改做的有特色一点 有设计感一点”。不把刚发布的实体厚金属版当认可；根先按80469f67轻边框基础精修，并已异步询问轻框/更早Codex彩边区别。等待合理时段未答后明确按轻框假设继续，非用户已选。强化各档单一主标记、标题/价格/积分与权益层级，保白底克制与原5档业务；具体视觉策略均为代理落实，仍待用户评阅。
+
 - 2026-10-25，R-1025-01：用户要求“工具和插件和创作技能合并成一个页面”，并明确“风格参考创作技能页面”。统一一个入口与三个分区，沿现有技能页深色/胶囊卡/薄荷操作；不能沿用工具页白底商店风。旧深链和原业务守卫保持，页面整合不等于增加生成、费用、采用或开发者权限。
 
 - [2026-10-24 R-1021-09] 用户已明确授权总交接合入master并推GitHub供家里读取，且保现有开发和运行数据。用独立文档树承接本次集成，不在脏主目录或他人R12合并树操作；Git普通merge即使--no-commit也需提交者身份，沿项目既定身份使用命令级user.name/email，不更改全局配置。
@@ -448,6 +450,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-25 R17轻框续做] 特色不能仅靠增加框体厚度和宝石数量；先实图对照，再让每档一个原有主印记、身份归组和价格/积分层级承担辨识，少量15px短刻角承接旧轮廓。本轮从Material905窄补2源保903；最新运行源变为subscription-identity-20261025/candidate-v2/source905及frontendSubscriptionIdentityUpdate（e2616f4e），不得从旧Material回退。验证CLI应先require.resolve实际入口，完整TS依赖目录不保证含Playwright；辅助脚本先语法检查，保初次错误。
 
 - [2026-10-25 R17新运行边界] 主站实际已换agent-media-production/release，新controller74520/API51144/worker80200/Web16908/console16872和905前端源，不能沿旧116/887/PIDs推断。按active-deployment→actual manifest→frontendAgentMediaUpdate与root-ready-final.files逐905hash核，再窄补2材质源保903。最新运行前端源为subscription-material-20261025/candidate-v4/source905、frontendSubscriptionMaterialUpdate；新manifest cfd016d6。原后台/18旧frontend+3backend元数据与启动seal保持历史身份，静态更新后重启必须fresh兼容核对，不盲复用旧cutover。
 

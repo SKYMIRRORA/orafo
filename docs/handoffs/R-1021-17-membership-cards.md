@@ -440,3 +440,42 @@ Git交付采用任务分支加fresh主线正常合并，不强推；集成提交
 任务提交f583299e591ad0794d2d742dbf8ddd5316f3a993已推origin/codex/subscription-material-20261025。随后fresh origin/master5368924062605157a590cfbc3add9d6a144b3db4，在独立codex/subscription-material-main-20261025正常合并，保两侧新增文档及950唯一日志（远端947原对象逐字保持，仅增本轮3条）；四份投影沿合后权威重建，115模块/103需求/772细项/315关系检查通过，D-BILL源锚仍精确360。
 
 合后独立972输入全类型22.218秒、Vite4.561秒通过，无env/服务/部署；独立审阅核两billing与任务规范化一致，最新HEAD其余829份Web/E2E完整逐文件保持，包含新创作资源入口与帮助导航。本次合后编译产物不部署，不据此声称主站已包含未部署的远端新功能。最终集成SHA及GitHub回读沿包含本段的正常合并提交历史核对，原共享2041脏树和实际已发布材质版本保持。
+
+
+## 2026-10-25 回到较早基础做特色设计（轻框假设继续，源码/发布/真实Chrome验证完成）
+
+用户原话「再之前那版上改做的有特色一点 有设计感一点」。同R-1021-17目标继续，不再造ID、不标被改口；前轮材质版真实发布和检查历史保留，不当用户已认可。
+
+### 版本假设与最终v2取舍
+
+版本询问在合理等待超过60秒后未获回复，根已向用户说明“先按金属厚边之前的轻边框版继续”。当前80469f67轻框是代理假设执行，不是用户已选/认可，也不是必须等待澄清才能继续；后续回复按实际原话接续，不虚构早已确认。任务codex/subscription-identity-20261025起始ae4f8d22。
+
+最终v2删除厚金属、顶钻和重复装饰；每卡只保原48px PlanMark+档名/原purpose身份组，description独立，四角15px/1px、inset6、opacity.7单层短刻线。首稿竖线及积分彩底已去除，原五档名称/文案/真价积分/有效容量/权益、角色会员准入和逐卡原确认不变。
+
+### 本轮源码保护与候选QA
+
+真实Material源905只窄补两视觉文件、保903其余输入；严格剥frame/import/identity后TSX与HEAD逐字一致，13 navigationRequest/2 FunctionHelp保持，原手机余额CSS suffix逐字保留。
+
+| 检查 | 实际结果 | 边界 |
+| --- | --- | --- |
+| 类型 | 首次35.897秒通过 | v2仅CSS，其他904输入hash不变，按该范围复用 |
+| 最终构建 | Vite1.795秒，201 artifacts | 最终Identity v2候选 |
+| 8态/原billing UI | 8态errors/writes为空；UI1项20.7秒/suite24.122359秒，0skip/retry | 原订单模拟与权限确认回归，不真买单 |
+| 独立审阅 | 5图通过 | 不当用户视觉认可 |
+| 验证脚本失败 | 初次括号syntax与CLI路径不存在已纠正，旧脚本/工具输出保留 | 纯验证工具错误，不当应用失败 |
+
+### 真实静态发布与运行保护
+
+2026-10-25 15:28:09.540 SGT真实发布253Web/3411nonWeb，保250旧assets及19旧frontend+3backend provenance，仅新增frontendSubscriptionIdentityUpdate。manifest为e2616f4e5cddbcf3097137e1aa6ee308e163df32170c7d6de13d96a135900bf1，index为e219a36656a8aac2fcf85e8d62c3eb07719746d91ca60e801f0eb3128da8ecb7；HTTP JS index-RdhD7Hp2.js/CSS index-CrxhToKD.css exact hash，ready200。最终audit核旧metadata、3411nonWeb、250assets、5原PID/程序配置和共享2041 WIP46+25/index全保。
+
+本机主运行组0启停，无DB命令/真实订单/模型。自有只读预览PID55212/35256、端口5311/5313已按精确命令行核对停止，不能写成整个工作期间从未启动或停止私有预览。
+
+最新后续窄更新源为.local/subscription-identity-20261025/candidate-v2/source（905），沿Identity provenance fresh核对，不回旧Material source覆盖；旧seal仅历史，下次重启仍须fresh兼容核对。
+
+### 真实Chrome与交付边界
+
+独立代理刷新同Chrome tab386372909，实读新RdhD7Hp2.js/CrxhToKD.css并拍实际上下截图目视：5卡、5个48×48原PlanMark、5唯一glyph、5个aria-labelledby均精确原h3；每卡::before 8个gradient构成四角，plan-frame为0、5个plan-credit透明，无顶钻/厚角，底角不压权益。羽化唯一当前，4“暂不可换档”+1“当前”均disabled，确认框0；已回顶部markDeliverable可看。无购买/凭据输入/模型/文件服务写入。
+
+公开API不提供主站本地PNG导出路径，不把候选shots-v2当live实拍，也不称用户IAB自动刷新。当前源码/QA/真实发布/独立Chrome验证完成，整体有边界、视觉待用户评阅；80469f67仍为代理实施假设，不倒写成用户选择。
+
+根随后串行处理.wolf/投影/check/datahome和正常Git；交付提交及远程回读以本段所在提交/正常集成历史为准，不编尚未发生的成功SHA。文档代理本轮完成8文档和D-BILL源锚后停止写入。
