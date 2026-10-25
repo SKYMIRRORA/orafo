@@ -26,6 +26,7 @@ type PersonalConversation struct {
 	UpdatedAt time.Time `json:"updatedAt"`
 }
 type PersonalConversationPage struct {
+	Query             string                 `json:"q"`
 	Conversations     []PersonalConversation `json:"conversations"`
 	NextCursor        string                 `json:"nextCursor,omitempty"`
 	SnapshotExpiresAt time.Time              `json:"snapshotExpiresAt"`

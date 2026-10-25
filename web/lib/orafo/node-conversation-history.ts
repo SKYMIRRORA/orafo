@@ -1,6 +1,7 @@
 import { api, OrafoApiError, type Http } from './http';
 import { onSessionScope } from './session-scope';
 import { writeProtected } from './cache/protected-storage';
+import { normalizeHistorySearch, historySearchURL, verifyHistorySearchEcho } from './history-search';
 import type { RunRow } from './runtime';
 import type { CreativeMode, ScriptTask } from './script-assistant';
 import type { ChatTurn } from '@/lib/studio';
@@ -17,7 +18,7 @@ export type NodeConversationBinding = { threadId: string; baseHead: string };
 export type NodeConversationDetail = { conversation: NodeConversation; turns: NodeConversationTurn[]; olderCursor?: string | null; snapshotExpiresAt?: string };
 type Pending = { threadId: string; runId: string; reads: number };
 type PendingNotice = { threadId: string; id: string; reads: number };
-export type NodeConversationSnapshot = { conversations: NodeConversation[]; detail: NodeConversationDetail | null; targetObjectId: string; loading: boolean; loadingList: boolean; loadingMore: boolean; loadingOlder: boolean; working: boolean; error: string | null; listError: string | null; olderError: string | null; nextCursor: string | null; olderCursor: string | null; listExpired: boolean; olderExpired: boolean; accessRevoked: boolean; pending: { threadId: string; runId: string }[] };
+export type NodeConversationSnapshot = { listOnlyRead: boolean; listQuery: string; resultQuery: string; conversations: NodeConversation[]; detail: NodeConversationDetail | null; targetObjectId: string; loading: boolean; loadingList: boolean; loadingMore: boolean; loadingOlder: boolean; working: boolean; error: string | null; listError: string | null; olderError: string | null; nextCursor: string | null; olderCursor: string | null; listExpired: boolean; olderExpired: boolean; accessRevoked: boolean; pending: { threadId: string; runId: string }[] };
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 const obj = (v: unknown): Record<string, unknown> => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('对话记录暂时无法核对。'); return v as Record<string, unknown>; };
 const uid = (v: unknown): string => { if (typeof v !== 'string' || !UUID.test(v)) throw new Error('对话编号暂时无法核对。'); return v; };
@@ -26,7 +27,7 @@ const cursor = (v: unknown): string | null => { if (v == null) return null; if (
 const compareOrder = (a: string, b: string) => a.length - b.length || (a < b ? -1 : a > b ? 1 : 0);
 const denied = (e: unknown) => e instanceof OrafoApiError && (e.status === 401 || e.status === 403 || e.code === 'AUTH_REVOKED');
 const expired = (e: unknown) => e instanceof OrafoApiError && /NODE_CONVERSATION_CURSOR_(INVALID|EXPIRED)$/.test(e.code);
-function message(e: unknown, fallback: string) { return e instanceof OrafoApiError ? e.code === 'NODE_CONVERSATION_HEAD_CONFLICT' ? '这个对话已在别处更新，请重新读取后核对原输入，再明确发送。' : expired(e) ? '这次历史分页已失效，请重新读取。已保留当前内容。' : fallback : e instanceof Error ? e.message : fallback; }
+function message(e: unknown, fallback: string) { return e instanceof OrafoApiError ? e.code === 'HISTORY_SEARCH_UNAVAILABLE' ? '全文搜索暂不可用，请重试；已保留上次列表和当前对话。' : e.code === 'NODE_CONVERSATION_HEAD_CONFLICT' ? '这个对话已在别处更新，请重新读取后核对原输入，再明确发送。' : expired(e) ? '这次历史分页已失效，请重新读取。已保留当前内容。' : fallback : e instanceof Error ? e.message : fallback; }
 function parseHead(value: unknown, projectId: string, branchId: string): NodeConversation {
   const row = obj(value); uid(row.id); uid(row.targetObjectId);
   if (row.projectId !== projectId || row.branchId !== branchId || typeof row.title !== 'string' || typeof row.targetTitle !== 'string' || typeof row.targetKind !== 'string' || typeof row.sourceAvailable !== 'boolean' || typeof row.readOnly !== 'boolean' || !['complete', 'legacy_partial'].includes(String(row.coverage)) || typeof row.createdAt !== 'string' || typeof row.updatedAt !== 'string') throw new Error('返回的对话不属于当前工程和分支。');
@@ -87,7 +88,9 @@ export function nodeConversationContext(detail: NodeConversationDetail | null): 
 
 /** Durable history lives on the server. Storage contains only scoped thread/Run pointers. */
 export class NodeConversationHistoryClient {
-  private snapshot: NodeConversationSnapshot = { conversations: [], detail: null, targetObjectId: '', loading: false, loadingList: false, loadingMore: false, loadingOlder: false, working: false, error: null, listError: null, olderError: null, nextCursor: null, olderCursor: null, listExpired: false, olderExpired: false, accessRevoked: false, pending: [] };
+  private snapshot: NodeConversationSnapshot = { listOnlyRead: false, listQuery: '', resultQuery: '', conversations: [], detail: null, targetObjectId: '', loading: false, loadingList: false, loadingMore: false, loadingOlder: false, working: false, error: null, listError: null, olderError: null, nextCursor: null, olderCursor: null, listExpired: false, olderExpired: false, accessRevoked: false, pending: [] };
+  private listTarget = '';
+  private listURL(query: string, cursor?: string) { const path = `${ROOT}?projectId=${this.projectId}&branchId=${this.branchId}${this.listTarget ? `&targetObjectId=${this.listTarget}` : ''}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`; return historySearchURL(path, query); }
   private epoch = 0; private view = 0; private read = 0; private list = 0; private older = 0; private disposed = false;
   private readonly listeners = new Set<() => void>(); private readonly pointers = new Map<string, string>(); private readonly pending = new Map<string, Pending>();
   private readonly pendingNotices = new Map<string, PendingNotice>();
@@ -111,7 +114,7 @@ export class NodeConversationHistoryClient {
   activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++;this.view++;this.read++;this.list++;this.older++;this.stop();this.publish({conversations:[],detail:null,accessRevoked:true,error:'登录已变化，请重新读取原对话。',working:false,loading:false,loadingList:false}); }); };
   dispose = () => { this.disposed = true; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
   private parseDetail(body: unknown, id: string) { const value = obj(body), conversation = parseHead(value.conversation, this.projectId, this.branchId); if (conversation.id !== id || !Array.isArray(value.turns)) throw new Error('返回的对话范围不一致。'); const turns = value.turns.map(v => parseTurn(v, id)); turns.forEach(v => checkRunScope(v, conversation)); return { conversation, turns, olderCursor: cursor(value.olderCursor), ...(typeof value.snapshotExpiresAt === 'string' ? { snapshotExpiresAt: value.snapshotExpiresAt } : {}) }; }
-  private mergeHead(head: NodeConversation) { const found = this.snapshot.conversations.some(row => row.id === head.id); return found ? this.snapshot.conversations.map(row => row.id === head.id && compareOrder(head.headOrder, row.headOrder) >= 0 ? head : row) : [head, ...this.snapshot.conversations]; }
+  private mergeHead(head: NodeConversation) { const found = this.snapshot.conversations.some(row => row.id === head.id); return found ? this.snapshot.conversations.map(row => row.id === head.id && compareOrder(head.headOrder, row.headOrder) >= 0 ? head : row) : this.snapshot.listQuery || this.snapshot.resultQuery ? this.snapshot.conversations : [head, ...this.snapshot.conversations]; }
   private accept(next: NodeConversationDetail, mode: 'replace' | 'tail' | 'older', pageIds = next.turns.map(v => v.id), restart = false) {
     const previous = this.snapshot.detail?.conversation.id === next.conversation.id ? this.snapshot.detail : null;
     const reset = mode === 'replace' || restart || mode === 'tail' && !!this.coverage.size && !!pageIds.length && !pageIds.some(id => this.coverage.has(id));
@@ -122,16 +125,19 @@ export class NodeConversationHistoryClient {
     for (const row of next.turns) if (row.kind === 'client_notice') this.pendingNotices.delete(row.id);
     this.publish({ detail: { ...next, conversation, turns }, conversations: this.mergeHead(conversation), ...(reset || mode === 'older' ? { olderCursor: next.olderCursor ?? null } : {}), ...(reset ? { loadingOlder: false, olderError: null, olderExpired: false } : {}) }); this.save();
   }
-  refreshList = async () => {
-    if (this.disposed) return; const epoch = this.epoch, version = ++this.list; this.publish({ loadingList: true, loadingMore: false, listError: null });
-    try { const body = obj(await this.http.request('GET', `${ROOT}?projectId=${this.projectId}&branchId=${this.branchId}`)); if (!this.valid(epoch) || version !== this.list) return; if (!Array.isArray(body.conversations)) throw new Error('对话列表无法核对。'); const heads = body.conversations.map(v => parseHead(v, this.projectId, this.branchId)); this.listCursors.clear(); this.publish({ conversations: heads, nextCursor: cursor(body.nextCursor), listExpired: false, accessRevoked: false }); }
+  refreshList = async (rawQuery = this.snapshot.listQuery, target = this.listTarget) => {
+    if (this.disposed) return;
+    let query: string; try { query = normalizeHistorySearch(rawQuery); uid(this.projectId); uid(this.branchId); if (target) uid(target); } catch (e) { ++this.list; this.publish({ loadingList: false, loadingMore: false, nextCursor: null, listError: message(e, '搜索文字或工程范围尚未确认。') }); return; }
+    const epoch = this.epoch, version = ++this.list; this.listTarget = target; this.listCursors.clear(); this.publish({ listQuery: query, nextCursor: null, loadingList: true, loadingMore: false, listError: null });
+    try { const body = obj(await this.http.request('GET', this.listURL(query))); if (!this.valid(epoch) || version !== this.list) return; verifyHistorySearchEcho(body, query); if (!Array.isArray(body.conversations)) throw new Error('对话列表无法核对。'); const heads = body.conversations.map(v => parseHead(v, this.projectId, this.branchId)); if (target && heads.some(head => head.targetObjectId !== target)) throw new Error('搜索返回了其他节点的对话。'); this.publish({ resultQuery: query, conversations: heads, nextCursor: cursor(body.nextCursor), listExpired: false, accessRevoked: false }); }
     catch (e) { if (this.valid(epoch) && version === this.list && !this.fail(e)) this.publish({ listError: message(e, '对话列表暂未读出，保留已有内容。') }); }
     finally { if (this.valid(epoch) && version === this.list) this.publish({ loadingList: false }); }
   };
+  searchList = (query: string, target = this.listTarget) => { if (!this.disposed) this.publish({ listOnlyRead: true }); return this.refreshList(query, target); };
   loadMore = async () => {
     const next = this.snapshot.nextCursor; if (!next || this.snapshot.loadingMore || this.snapshot.listExpired || this.snapshot.accessRevoked || this.disposed) return;
-    const epoch = this.epoch, version = this.list; this.publish({ loadingMore: true, listError: null });
-    try { const body = obj(await this.http.request('GET', `${ROOT}?projectId=${this.projectId}&branchId=${this.branchId}&cursor=${encodeURIComponent(next)}`)); if (!this.valid(epoch) || version !== this.list) return; if (!Array.isArray(body.conversations)) throw new Error('对话列表无法核对。'); const heads = body.conversations.map(v => parseHead(v, this.projectId, this.branchId)), after = cursor(body.nextCursor); if (after && (after === next || this.listCursors.has(after))) throw new Error('历史分页没有前进，请重新读取列表。'); this.listCursors.add(next); const seen = new Set(this.snapshot.conversations.map(v => v.id)); this.publish({ conversations: [...this.snapshot.conversations, ...heads.filter(v => !seen.has(v.id) && !!seen.add(v.id))], nextCursor: after }); }
+    const epoch = this.epoch, version = this.list, query = this.snapshot.listQuery, target = this.listTarget; this.publish({ loadingMore: true, listError: null });
+    try { const body = obj(await this.http.request('GET', this.listURL(query, next))); if (!this.valid(epoch) || version !== this.list) return; verifyHistorySearchEcho(body, query); if (!Array.isArray(body.conversations)) throw new Error('对话列表无法核对。'); const heads = body.conversations.map(v => parseHead(v, this.projectId, this.branchId)), after = cursor(body.nextCursor); if (target && heads.some(head => head.targetObjectId !== target)) throw new Error('搜索返回了其他节点的对话。'); if (after && (after === next || this.listCursors.has(after))) throw new Error('历史分页没有前进，请重新读取列表。'); this.listCursors.add(next); const seen = new Set(this.snapshot.conversations.map(v => v.id)); this.publish({ conversations: [...this.snapshot.conversations, ...heads.filter(v => !seen.has(v.id) && !!seen.add(v.id))], nextCursor: after }); }
     catch (e) { if (this.valid(epoch) && version === this.list && !this.fail(e)) this.publish({ listError: message(e, '更早对话暂未读出，已保留列表。'), listExpired: expired(e) }); }
     finally { if (this.valid(epoch) && version === this.list) this.publish({ loadingMore: false }); }
   };

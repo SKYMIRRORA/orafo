@@ -39,9 +39,12 @@ func nodePageQuery(r *http.Request, list bool) (Scope, string, string, int, erro
 		return invalid()
 	}
 	for k, v := range q {
-		if len(v) != 1 || (k != "limit" && k != "cursor" && (!list || (k != "projectId" && k != "branchId" && k != "targetObjectId"))) {
+		if len(v) != 1 || (k != "limit" && k != "cursor" && (!list || (k != "projectId" && k != "branchId" && k != "targetObjectId" && k != "q"))) {
 			return invalid()
 		}
+	}
+	if _, err = historySearchQuery(q.Get("q")); err != nil {
+		return scope, "", "", 0, err
 	}
 	n := 50
 	if list {
@@ -120,12 +123,24 @@ func (s *Service) listNodeConversations(w http.ResponseWriter, r *http.Request) 
 		writeError(w, err)
 		return
 	}
-	scope.WorkspaceID, scope.ActorID, err = s.access(r, scope.ProjectID)
+	owner, err := s.nodeOwner(r)
 	if err != nil {
 		writeError(w, err)
 		return
 	}
-	page, err := s.Repo.NodeConversationsPage(r.Context(), scope, target, cursor, limit)
+	scope.WorkspaceID, scope.ActorID = owner.WorkspaceID, owner.ActorID
+	// Return a typed authority failure before a generic project callback can
+	// hide revoked membership behind 400; clients must clear private bodies.
+	if err = nodeReadAuthority(r.Context(), s.Repo.Pool, scope); err != nil {
+		writeError(w, err)
+		return
+	}
+	_, _, err = s.access(r, scope.ProjectID)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	page, err := s.Repo.NodeConversationsPage(r.Context(), scope, target, cursor, limit, r.URL.Query().Get("q"))
 	if err != nil {
 		writeError(w, err)
 		return

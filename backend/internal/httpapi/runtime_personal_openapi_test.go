@@ -54,7 +54,14 @@ func TestRuntimePersonalOpenAPIWireTypesAndScope(t *testing.T) {
 				query[parameter["name"].(string)] = parameter["schema"].(domain.Row)
 			}
 		}
-		if len(query) != 2 || query["limit"]["minimum"] != 1 || query["limit"]["maximum"] != 100 || query["limit"]["default"] != defaultLimit || query["cursor"]["format"] != "uuid" {
+		expectedQueries := 2
+		if path == "/runtime/personal/conversations" {
+			expectedQueries = 3
+			if query["q"]["type"] != "string" || query["q"]["maxLength"] != 200 {
+				t.Fatal("search query is not bounded", query)
+			}
+		}
+		if len(query) != expectedQueries || query["limit"]["minimum"] != 1 || query["limit"]["maximum"] != 100 || query["limit"]["default"] != defaultLimit || query["cursor"]["format"] != "uuid" {
 			t.Fatal("history query parameters must match private bounded server-bookmark pagination", path, query)
 		}
 	}

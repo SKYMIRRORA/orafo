@@ -1,5 +1,39 @@
 # R-1021-16 缓存核心接线与主线整合
 
+## 2026-10-25 会话全文检索：服务器与普通入口
+
+沿总交接第3项继续，基线 `10c9a587`，任务树 `C:/Users/qianye/.codex/worktrees/unfinished-history-search/orafo`、分支 `codex/unfinished-history-search-20261025`。本批完成个人、节点及剧本现有历史的服务器只读文字检索和普通历史列表入口；下面10-24及10-22的原时点记录保留，不回写历史验收。全局六账、生成 OpenAPI/双TS/CLI 合同由集中集成人在最终合包后统一更新。本批本地提交不代表共享主台部署或用户质量认可。
+
+普通用法：打开个人助手或节点/剧本的「历史对话」，输入原话或已保存回复的关键词后按「搜索」/Enter；「清除」返回原列表。只改列表，不自动选择命中、不清空未发送文字、不启动模型。未保存的本机旧话题不伪装成服务器命中；清除后可沿原入口明确保存，再搜索。已入库的 `legacy_partial` 消息仍可检索。详情、原任务轮询、草稿和上下文编译沿原对象；归档、删除、导出、完成轮固定分支、阅读锚点及附件原件同步没有随本批放开。
+
+协议与数据范围：复用两个现有 GET 列表，增加可选 `q`，响应回显规范化 `q`；缺失/空值兼容普通旧列表。Unicode空白trim，最多200个Unicode码点，非法UTF-8、NUL、重复q、超限均明确4xx；`%`、`_`按字面量，以不区分大小写的子串匹配。迁移 `134_history_search.sql` 为原两张快照表加 `search_query`；原随机分页游标同时核作者/工作室/列表类型/工程/分支/目标及q，不能跨条件拼页。非空q每次新建身份快照，避免Run结果更新未提升旧列表版本导致漏读；后续页仍沿原快照和原权限回读。没有新增作品正文、Run或消息权威。
+
+节点只匹配普通标题、独立提交的用户原话、可见notice、已存旧消息及成功Run的JSON `reply` 字符串；原始JSON的隐藏键、工具字段、原prompt/goal和来源文件正文不参与匹配。Run连接同时核原工作室/作者/工程/分支/唯一目标及thread/turn绑定。个人按其现有UI规则匹配用户原话和原Run `result.text`，保本人私有范围和旧兼容绑定。搜索SQL每条语句3秒超时，取消/超时返回503；客户端保留旧列表并明确失败，不能显示成功空结果。此为受限正文扫描，不宣称中文分词、模糊检索或任意规模索引性能已验。
+
+客户端把q和列表迟回序号作为读取身份；非空q缺回显或错回显拒绝，空q才兼容旧API缺省。切搜索先清原列表游标，保原详情/选中指针/草稿；晚到搜索、分页、撤权都沿原epoch屏障。另修节点旧权限错误曾落成400 `RUNTIME_ERROR`的问题：先用原只读权威返回403 `AUTH_REVOKED`，使客户端确实清掉撤权后的服务端正文。界面不设按UTF-16计数的maxlength，201个emoji保持完整原词并显式拒绝，不静默变成有效的200个。
+
+实际发现并修复工作台耦合：普通列表的 `loadingList` 曾让默认legacy话题短暂失选，剧本输入的DOM字段身份退成 `script-instruction-new`，画布草稿scope也可能随之变化。显式列表搜索现在标明 `listOnlyRead`，不改变当前对话或详情加载状态；初次账号/原对话恢复仍保原核验过程。搜索表单在React Portal里同时阻止默认提交和事件冒泡，避免Enter误触父级发送表单。
+
+本轮验证与边界：
+
+| 检查 | 本批实际结果 |
+| --- | --- |
+| PostgreSQL + HTTP handler + 源合同 + 数据分类 | 34顶层/含子例38项，0fail/0skip，harness114.719s、httpapi5.411s、data3.625s；个人/节点字面量、Unicode、可见与隐藏字段、他人Run、旧partial、更新后新搜索、q/target游标不匹配、撤权与零attempt通过 |
+| 超时与连接池 | 两类搜索的快照触发器各真实睡眠4秒，触发3秒statement取消并HTTP503；MaxConns=1下随后SELECT1成功，连接回收可用 |
+| 前端整仓 | 最后源码239文件3806项PASS、2文件共3个原条件跳过，Studio脚本PASS；最终tsc与Vite2720模块构建退出0，API/worker只编译未启动 |
+| 普通App整壳 | 实际App `#editor`→普通剧本，GET夹具种入真实Project envelope默认legacy头和既有new-thread未发指令；搜索pending/空结果/旧迟回/清除/回输入，同DOM、原legacy字段ID、7..19选区、scroll120、原文保持，writes/unhandled/pageError/外链/弹窗全0 |
+| 整壳反向控制 | 临时关闭 `listOnlyRead` 后同测试真实失败：pending期间字段ID变 `script-instruction-new`；完整字节恢复源码后最终整壳复跑PASS。没有把旧记录改成可写或为legacy伪造服务器草稿ID |
+| 真实组件 + 两客户端 | Chrome1280/390/320，实际两个组件和客户端、只读内存HTTP/mock父表单；搜索切换/迟回/503保列表/清除/本机旧项/原选中与输入、200emoji均通过，父提交0、方法仅GET、实际业务API请求0、横溢0 |
+| Unicode原生输入反例 | 三宽均用Playwright `keyboard.insertText`模拟粘贴；临时maxlength400真实将201emoji截成200作反例，移除后201完整保留且没有新请求；个人与节点均核。最终流程不读写系统剪贴板 |
+
+两种浏览器证据范围不同：整壳使用真实普通App的组件树和路由，但API仍为明确GET夹具；三宽组件夹具使用mock父级和内存HTTP。均非共享账号/真实业务HTTP整链，也非部署、付费或视觉认可。真实PG使用本轮专用数据库 `orafo_archive_recovery` 内每测试私有schema，命令串行 `-p 1 -parallel 1`；没有运行API/worker、发真实模型、采用内容或触碰共享数据。
+
+失败原证据留在 `.local/history-search/`：初次node撤权HTTP400导致用例失败，修typed403后通过；全壳初版把story头与默认shot混用、次版试图读取不支持的legacy服务器草稿均失败，夹具按实际原语义修正。组件最早置于 `.local` 时被Vite `fs.deny` 正确403，未放宽；随后只把检查过的非秘密夹具临时复制到web，结束即精确删除。早期剪贴板测试仅在隔离页内存保存并即时恢复原items，没有返回/记录/落盘内容；该机制已停用，最终可复跑源码只用 `keyboard.insertText`，不要复跑旧 `.local/ui-check.mjs`。
+
+可复跑源已入库：`e2e/history-search.spec.ts`、`history-search.config.ts` 是普通App整壳；`e2e/fixtures/history-search/`、`e2e/history-search-components.mjs` 是实际组件/mock父级。复跑先在web目录仅开静态Vite（`ORAFO_DEV_AUTO_LOGIN=false`，`node ../node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5197 --strictPort`），不运行会带API的dev.mjs；根目录设置 `ORAFO_HELP_EVIDENCE` 到本树 `.local/history-search/app` 后运行 `node node_modules/@playwright/test/cli.js test --config e2e/history-search.config.ts`，再运行 `node e2e/history-search-components.mjs`。后者拒绝覆盖已存在临时夹具，finally只删除自己创建的两文件和空目录。`ORAFO_HISTORY_TEST_URL`可改静态回环地址，`ORAFO_TEST_BROWSER`可改本机Chrome可执行文件。PG专项：配置本机专用 `ORAFO_TEST_DATABASE_URL` 后，在backend运行 `go test ./internal/harness ./internal/httpapi ./internal/data -run '^TestHistorySearch|^TestNodeConversation|^TestPersonalHistory|^TestRuntimePersonal|^TestRuntimeNodeConversation|^TestDocumentCatalogCoversMigrations$' -count=1 -p 1 -parallel 1 -timeout 300s`。
+
+收据：`.local/history-search/{backend-final.jsonl,web-final.log,build-complete.log,app-final.log,app-negative.log,app-negative.json,ui-keyboard-final.log,ui-receipt.json,app/history-search-full-app.json}`。构建仍有原有大chunk/动态导入提示；运行产物、测试二进制与截图不入Git。静态Vite与浏览器在交付前只清本轮自有实例；共享PG、其他代理服务和共享主台保持。
+
 ## 2026-10-24 未完成任务集中收口：当前源码整合
 
 用户最新要求「请把所有任务完成 优化到最好 你全权处理」。本节记录本轮集中收口的实际结果；后文保留 R16 原实现、独立验收和 PR 5 的历史，不把旧通过算作本轮新通过。

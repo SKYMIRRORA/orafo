@@ -602,7 +602,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  }, [conversationIdentity]);
  const [legacySelection, setLegacySelection] = useState<string | null>(null);
  const legacyConversations = listConversations(draft);
- const selectedLegacy = legacySelection?.startsWith('legacy:') ? legacyConversations.find(entry => `legacy:${entry.id}` === legacySelection) : !nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && !nodeHistory.snapshot.loadingList ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined;
+ const selectedLegacy = legacySelection?.startsWith('legacy:') ? legacyConversations.find(entry => `legacy:${entry.id}` === legacySelection) : !nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && (!nodeHistory.snapshot.loadingList || nodeHistory.snapshot.listOnlyRead) ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined;
  const serverDetail = nodeHistory.snapshot.detail && (nodeHistory.snapshot.detail.conversation.targetObjectId === selectedNode.id || !findNode(draft, nodeHistory.snapshot.detail.conversation.targetObjectId)) ? nodeHistory.snapshot.detail : null;
  const historyDetached = !!serverDetail && (serverDetail.conversation.targetObjectId !== selectedNode.id || serverDetail.conversation.readOnly || !serverDetail.conversation.sourceAvailable || !findNode(draft, serverDetail.conversation.targetObjectId));
  const conversationTargetId = serverDetail?.conversation.targetObjectId ?? primaryId;
@@ -630,7 +630,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}` }))];
  const nodeHistoryControls = {
   draft: { snapshot: localCanvasDraft.snapshot, server: localCanvasDraft.server, onRestore: localCanvasDraft.client.restore, onConfirmSources: localCanvasDraft.client.confirmSources },
-  loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList,
+  loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList && !nodeHistory.snapshot.listOnlyRead,
   error: nodeHistory.snapshot.error, loadingOlder: nodeHistory.snapshot.loadingOlder, olderError: nodeHistory.snapshot.olderError,
   hasOlder: !!nodeHistory.snapshot.olderCursor && !nodeHistory.snapshot.olderExpired && !selectedLegacy,
   onLoadOlder: () => nodeHistory.client.loadOlder(), onRefresh: () => nodeHistory.snapshot.accessRevoked ? nodeHistory.client.initialize(selectedNode.id) : nodeHistory.client.refresh().catch(() => undefined),
@@ -639,6 +639,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   threadsLoading: nodeHistory.snapshot.loadingList || nodeHistory.snapshot.loadingMore, threadsError: nodeHistory.snapshot.listError,
   hasMoreThreads: !!nodeHistory.snapshot.nextCursor && !nodeHistory.snapshot.listExpired,
   onMoreThreads: () => nodeHistory.client.loadMore(), onRefreshThreads: () => nodeHistory.client.refreshList(),
+  searchQuery: nodeHistory.snapshot.listQuery, resultQuery: nodeHistory.snapshot.resultQuery, onSearchThreads: (query: string) => nodeHistory.client.searchList(query),
+  searchUnavailableReason: !cacheNamespace || !branchId ? '正在核对当前账号、工程和方案，暂不能搜索。' : nodeHistory.snapshot.accessRevoked ? '原历史访问权限已失效，请恢复权限后重新读取列表。' : undefined,
   readOnlyReason: !cacheNamespace ? '正在核对当前存档服务与账号。' : selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : historyDetached ? '原节点已不可用，可阅读原对话。' : localCanvasDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : undefined,
  };
  function conversationContext(current: Project, cardId: string, messages = frozenConversationMessages.current.get(cardId)?.messages ?? (nodeHistory.client.getSnapshot().detail?.conversation.targetObjectId === cardId ? nodeConversationContext(nodeHistory.client.getSnapshot().detail) : undefined)): Project {

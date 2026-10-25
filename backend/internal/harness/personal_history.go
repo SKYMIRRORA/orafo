@@ -18,18 +18,21 @@ type personalHistoryPage struct {
 	ExpiresAt time.Time
 }
 
-func personalHistoryQuery(r *http.Request, defaultLimit int) (string, int, error) {
+func personalHistoryQuery(r *http.Request, defaultLimit int, searchAllowed ...bool) (string, int, error) {
 	invalid := func() (string, int, error) {
-		return "", 0, personalError("PERSONAL_HISTORY_PAGE_INVALID", "历史页只接受一个limit和一个cursor，limit须为1到100的整数")
+		return "", 0, personalError("PERSONAL_HISTORY_PAGE_INVALID", "历史页只接受单一limit/cursor；列表另可提供单一q，limit须为1到100的整数")
 	}
 	values, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
 		return invalid()
 	}
 	for key, value := range values {
-		if (key != "limit" && key != "cursor") || len(value) != 1 {
+		if (key != "limit" && key != "cursor" && !(key == "q" && len(searchAllowed) > 0 && searchAllowed[0])) || len(value) != 1 {
 			return invalid()
 		}
+	}
+	if _, err = historySearchQuery(values.Get("q")); err != nil {
+		return "", 0, err
 	}
 	limit := defaultLimit
 	if raw, exists := values["limit"]; exists {
@@ -52,8 +55,16 @@ func personalHistoryCursorInvalid() error {
 // A bookmark is a random server-generated identity, not a client supplied
 // offset, scope, timestamp or serialized query. The snapshot stores only source
 // identities and revisions; each page hydrates current authorized source data.
-func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, conversation, cursor string, limit int) (personalHistoryPage, error) {
-	page := personalHistoryPage{IDs: []string{}}
+func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, conversation, cursor string, limit int, queries ...string) (page personalHistoryPage, err error) {
+	page = personalHistoryPage{IDs: []string{}}
+	search, err := historySearchQuery(queries...)
+	if err != nil {
+		return page, err
+	}
+	if kind != "conversations" && search != "" {
+		return page, personalHistoryCursorInvalid()
+	}
+	defer func() { err = historySearchFailure(err, search) }()
 	if limit < 1 || limit > 100 {
 		return page, personalError("PERSONAL_HISTORY_PAGE_INVALID", "历史页limit须为1到100的整数")
 	}
@@ -65,6 +76,11 @@ func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, 
 		return page, err
 	}
 	defer tx.Rollback(ctx)
+	if search != "" {
+		if _, err = tx.Exec(ctx, `SET LOCAL statement_timeout='3s'`); err != nil {
+			return page, err
+		}
+	}
 	if err = personalAuthority(ctx, tx, scope, false); err != nil {
 		return page, err
 	}
@@ -80,7 +96,7 @@ func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, 
 		var expired bool
 		err = tx.QueryRow(ctx, `SELECT s.id,c.position,s.head_order,s.expires_at,s.expires_at<=now()
 		 FROM personal_history_cursors c JOIN personal_history_snapshots s ON s.id=c.snapshot_id
-		 WHERE c.token=$1 AND s.workspace_id=$2 AND s.actor_id=$3 AND s.kind=$4 AND s.conversation_id=$5`, cursor, scope.WorkspaceID, scope.ActorID, kind, conversation).Scan(&snapshot, &position, &headOrder, &page.ExpiresAt, &expired)
+		 WHERE c.token=$1 AND s.workspace_id=$2 AND s.actor_id=$3 AND s.kind=$4 AND s.conversation_id=$5 AND s.search_query=$6`, cursor, scope.WorkspaceID, scope.ActorID, kind, conversation, search).Scan(&snapshot, &position, &headOrder, &page.ExpiresAt, &expired)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return page, personalHistoryCursorInvalid()
 		}
@@ -99,7 +115,7 @@ func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, 
 		if _, err = tx.Exec(ctx, `DELETE FROM personal_history_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND expires_at<now()-interval '1 day'`, scope.WorkspaceID, scope.ActorID); err != nil {
 			return page, err
 		}
-		snapshot, page.ExpiresAt, headOrder, err = r.personalHistorySnapshot(ctx, tx, scope, kind, conversation)
+		snapshot, page.ExpiresAt, headOrder, err = r.personalHistorySnapshot(ctx, tx, scope, kind, conversation, search)
 		if err != nil {
 			return page, err
 		}
@@ -155,7 +171,7 @@ func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, 
 	return page, nil
 }
 
-func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, scope Scope, kind, conversation string) (string, time.Time, int64, error) {
+func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, scope Scope, kind, conversation, search string) (string, time.Time, int64, error) {
 	// Polling needs only the owner counter or indexed immutable turn head. It
 	// never rescans/hashes all old turns. Run results are still read fresh.
 	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,837216))`, scope.WorkspaceID+":"+scope.ActorID+":"+kind+":"+conversation); err != nil {
@@ -165,7 +181,7 @@ func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, sco
 	var err error
 	if kind == "turns" {
 		err = tx.QueryRow(ctx, `SELECT history_tail FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&head)
-	} else {
+	} else if search == "" {
 		// Writers bump this row in their conversation transaction; this lock
 		// keeps a newly frozen identity set consistent with its owner version.
 		err = tx.QueryRow(ctx, `SELECT revision FROM personal_history_owner_versions WHERE workspace_id=$1 AND actor_id=$2 FOR SHARE`, scope.WorkspaceID, scope.ActorID).Scan(&version)
@@ -178,7 +194,7 @@ func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, sco
 	}
 	var id string
 	var expires time.Time
-	err = tx.QueryRow(ctx, `SELECT id,expires_at FROM personal_history_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND kind=$3 AND conversation_id=$4 AND owner_version=$5 AND head_order=$6 AND expires_at>now()+interval '1 minute' ORDER BY created_at DESC LIMIT 1`, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head).Scan(&id, &expires)
+	err = tx.QueryRow(ctx, `SELECT id,expires_at FROM personal_history_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND kind=$3 AND conversation_id=$4 AND owner_version=$5 AND head_order=$6 AND search_query=$7 AND $7='' AND expires_at>now()+interval '1 minute' ORDER BY created_at DESC LIMIT 1`, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head, search).Scan(&id, &expires)
 	if err == nil {
 		return id, expires, head, nil
 	}
@@ -186,18 +202,23 @@ func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, sco
 		return "", time.Time{}, 0, err
 	}
 	id = uuid.NewString()
-	if err = tx.QueryRow(ctx, `INSERT INTO personal_history_snapshots(id,workspace_id,actor_id,kind,conversation_id,owner_version,head_order) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING expires_at`, id, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head).Scan(&expires); err != nil {
+	if err = tx.QueryRow(ctx, `INSERT INTO personal_history_snapshots(id,workspace_id,actor_id,kind,conversation_id,owner_version,head_order,search_query) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING expires_at`, id, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head, search).Scan(&expires); err != nil {
 		return "", time.Time{}, 0, err
 	}
 	if kind == "conversations" {
-		_, err = tx.Exec(ctx, `INSERT INTO personal_history_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY updated_at DESC,id)-1,id,revision FROM personal_agent_conversations WHERE workspace_id=$2 AND actor_id=$3`, id, scope.WorkspaceID, scope.ActorID)
+		_, err = tx.Exec(ctx, `INSERT INTO personal_history_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM personal_agent_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND `+personalHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, search)
 	}
 	return id, expires, head, err
 }
 
-func (r *Repository) PersonalConversationsPage(ctx context.Context, scope Scope, cursor string, limit int) (PersonalConversationPage, error) {
+func (r *Repository) PersonalConversationsPage(ctx context.Context, scope Scope, cursor string, limit int, queries ...string) (PersonalConversationPage, error) {
 	out := PersonalConversationPage{Conversations: []PersonalConversation{}}
-	page, err := r.personalHistoryIDs(ctx, scope, "conversations", "", cursor, limit)
+	search, err := historySearchQuery(queries...)
+	if err != nil {
+		return out, err
+	}
+	out.Query = search
+	page, err := r.personalHistoryIDs(ctx, scope, "conversations", "", cursor, limit, search)
 	if err != nil {
 		return out, err
 	}

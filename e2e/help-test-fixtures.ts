@@ -41,9 +41,10 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; savedDraft?: string; snapshot?: Snapshot } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
   await mkdir(evidence, { recursive: true });
   const snapshot = options.snapshot ? structuredClone(options.snapshot) : projectFixture();
+  options.mutateSnapshot?.(snapshot);
   const role = options.role ?? 'owner';
   let currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
   const remap = new Map([[ids.project, secondProjectId], [ids.branch, secondBranchId]]);
@@ -84,7 +85,8 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       if (pathname === '/api/v1/cache/bootstrap') return route.fulfill({ json: scope });
       if (pathname === '/api/v1/cache/drafts') {
         const target = Object.fromEntries(['kind', 'projectId', 'branchId', 'targetObjectId', 'threadId'].flatMap(key => url.searchParams.has(key) ? [[key, url.searchParams.get(key)]] : []));
-        return route.fulfill({ json: { draft: { ...scope, id: 'cf417fb5-0d37-482d-851f-991adbf98511', deviceId: 'af417fb5-0d37-482d-851f-991adbf98511', revision: '1', scope: target, text: options.savedDraft, classification: 'user_input', sourceRefs: [], updatedAt: scope.serverTime } } });
+        const text = typeof options.savedDraft === 'function' ? options.savedDraft(target) : options.savedDraft;
+        return route.fulfill({ json: { draft: { ...scope, id: 'cf417fb5-0d37-482d-851f-991adbf98511', deviceId: 'af417fb5-0d37-482d-851f-991adbf98511', revision: '1', scope: target, text, classification: 'user_input', sourceRefs: [], updatedAt: scope.serverTime } } });
       }
     }
     const project = snapshots.find(value => pathname === `/api/v1/projects/${value.project.id}`);

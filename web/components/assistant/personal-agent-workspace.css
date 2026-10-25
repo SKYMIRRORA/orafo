@@ -44,3 +44,7 @@
   .personal-agent-workspace[data-view=tasks] .paw-task-chat-return{display:inline-flex;flex-shrink:0;min-height:44px;white-space:nowrap;color:var(--paw-mint);font-size:12px}
 }
 .paw-proposal-quote{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin:12px 0;padding:12px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}.paw-proposal-quote>div{min-width:0}.paw-proposal-quote dt{font-size:12px;color:var(--paw-muted);margin-bottom:4px}.paw-proposal-quote dd{margin:0;font-size:13px;overflow-wrap:anywhere}.paw-proposal-quote strong{font-weight:500;color:var(--paw-mint)}.paw-proposal-actions .paw-primary{white-space:normal;min-height:44px;max-width:100%;overflow-wrap:anywhere}
+
+.paw-history-search{display:flex;flex-wrap:wrap;gap:6px}.paw-history-search input{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:8px 10px;background:#252628;border:1px solid #ffffff08;border-radius:9px;color:var(--paw-text);font-size:12px}.paw-history-search button{padding:6px 10px;color:var(--paw-text);font-size:12px;border:1px solid var(--paw-line);border-radius:7px}.paw-history-search button:focus-visible{outline:2px solid #94a99e;outline-offset:2px}
+
+.paw-history .paw-subtle{overflow-wrap:anywhere}@media(max-width:760px){.paw-history-search input{min-height:44px;font-size:16px}}

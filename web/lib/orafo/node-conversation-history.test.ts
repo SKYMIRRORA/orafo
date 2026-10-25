@@ -23,6 +23,48 @@ function server(initial = page([])) {
 }
 afterEach(() => vi.useRealTimers());
 
+describe('server node history search', () => {
+  it('binds query/cursor and rejects late pages while preserving the selected original thread', async () => {
+    const backend = server(page([turn(1)])), fallback = backend.request.getMockImplementation()!, slow = deferred<unknown>(), pointers = storage(), beforeCreate = vi.fn();
+    backend.request.mockImplementation((method, path, body) => {
+      const q = path.includes('?') ? new URL(path, 'http://local').searchParams.get('q') : null;
+      if (q === '旧词') return slow.promise;
+      if (q === '新词') return Promise.resolve({ q, conversations: [head({ id: C2, title: '不在标题中的正文匹配' })], nextCursor: path.includes('cursor=') ? null : 'new-query-cursor' });
+      return fallback(method, path, body);
+    });
+    const client = new NodeConversationHistoryClient(P, B, 'search', backend.http, pointers, 1800, beforeCreate); await client.initialize(O);
+    const selected = client.getSnapshot().detail, retained = [...pointers.data];
+    const old = client.searchList(' 旧词 '); expect(client.getSnapshot()).toMatchObject({ listOnlyRead: true, loadingList: true }); await client.searchList('新词');
+    expect(client.getSnapshot().detail).toBe(selected); expect(client.getSnapshot().conversations.map(row => row.id)).toEqual([C2]);
+    await client.loadMore(); expect(backend.request.mock.calls.at(-1)?.[1]).toContain('cursor=new-query-cursor&q=');
+    slow.resolve({ q: '旧词', conversations: [head()], nextCursor: 'stale' }); await old;
+    expect(client.getSnapshot().resultQuery).toBe('新词'); expect(client.getSnapshot().nextCursor).toBeNull();
+    await client.refresh(); expect(client.getSnapshot().conversations.map(row => row.id)).toEqual([C2]);
+    expect([...pointers.data]).toEqual(retained); expect(beforeCreate).not.toHaveBeenCalled(); expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); client.dispose();
+  });
+
+  it('keeps the old list on unavailable or mismatched search and clears its cursor instead of claiming zero results', async () => {
+    const backend = server(page([turn(1)])), fallback = backend.request.getMockImplementation()!;
+    backend.request.mockImplementation((method, path, body) => {
+      if (path.includes('q=')) return path.includes('wrong') ? Promise.resolve({ q: 'other', conversations: [] }) : path.includes('missing') ? Promise.resolve({ conversations: [] }) : Promise.reject(new OrafoApiError(503, { code: 'HISTORY_SEARCH_UNAVAILABLE', message: '搜索暂不可用' }));
+      return fallback(method, path, body);
+    });
+    const client = new NodeConversationHistoryClient(P, B, 'search', backend.http, storage()); await client.initialize(O); const selected = client.getSnapshot().detail;
+    await client.searchList('slow'); expect(client.getSnapshot()).toMatchObject({ listQuery: 'slow', resultQuery: '', nextCursor: null, conversations: [head()] }); expect(client.getSnapshot().listError).toContain('搜索暂不可用');
+    await client.searchList('wrong'); expect(client.getSnapshot().listError).toContain('搜索范围'); expect(client.getSnapshot().detail).toBe(selected); expect(client.getSnapshot().conversations).toHaveLength(1);
+    await client.searchList('missing'); expect(client.getSnapshot().listError).toContain('搜索范围'); expect(client.getSnapshot().conversations).toHaveLength(1); expect(client.getSnapshot().resultQuery).toBe('');
+    await client.searchList(''); expect(client.getSnapshot().listQuery).toBe(''); expect(client.getSnapshot().listError).toBeNull(); client.dispose();
+  });
+
+  it('clears private projections on search revocation and drops an older successful reply', async () => {
+    const backend = server(page([turn(1)])), fallback = backend.request.getMockImplementation()!, slow = deferred<unknown>();
+    backend.request.mockImplementation((method, path, body) => path.includes('q=slow') ? slow.promise : path.includes('q=revoked') ? Promise.reject(new OrafoApiError(403, { code: 'AUTH_REVOKED', message: '撤权' })) : fallback(method, path, body));
+    const client = new NodeConversationHistoryClient(P, B, 'search', backend.http, storage()); await client.initialize(O);
+    const old = client.searchList('slow'); await client.searchList('revoked'); slow.resolve({ q: 'slow', conversations: [head()] }); await old;
+    expect(client.getSnapshot()).toMatchObject({ accessRevoked: true, conversations: [], detail: null, nextCursor: null }); client.dispose();
+  });
+});
+
 describe('independent node conversation history', () => {
   it.each(['disabled', 'quota'] as const)('blocks thread creation and Run/notice pointers when identity storage is %s', async kind => {
     const backend = server(), blocked = kind === 'disabled' ? null : { ...storage(), setItem: () => { throw new Error('quota'); } };

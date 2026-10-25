@@ -82,7 +82,7 @@ func writeError(w http.ResponseWriter, e error) {
 	if code == "UNAUTHORIZED" {
 		status = 401
 	}
-	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" || code == "MODEL_METADATA_UNAVAILABLE" {
+	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" || code == "MODEL_METADATA_UNAVAILABLE" || code == "HISTORY_SEARCH_UNAVAILABLE" {
 		status = http.StatusServiceUnavailable
 	}
 	if code == "TEXT_REVISION_REVIEW_REQUIRED" || code == "TEXT_REVISION_SELECTION_IMMUTABLE" || code == "TEXT_REVISION_RESULT_UNKNOWN" || code == "TEXT_REVISION_BIND_REQUIRED" || code == "CONTROL_PENDING" {

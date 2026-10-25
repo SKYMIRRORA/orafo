@@ -195,11 +195,13 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  currentPosterDraft.current = posterDraftState.client;
  const storedPosterMessages: Message[] = nodeConversationMessages(posterHistory.snapshot.detail).map(row => ({ role: row.role, text: row.text || (row.status ? '原任务处理中或待核对，可读取原记录。' : ''), ...(row.runId ? { runIds: [row.runId] } : {}) }));
  const shownMessages = context.posterEditor && posterHistory.snapshot.detail ? storedPosterMessages : messages;
- const posterHistoryControls = { loading: posterHistory.snapshot.loading || posterHistory.snapshot.loadingList, error: posterHistory.snapshot.error,
+ const posterHistoryControls = { loading: posterHistory.snapshot.loading || posterHistory.snapshot.loadingList && !posterHistory.snapshot.listOnlyRead, error: posterHistory.snapshot.error,
   loadingOlder: posterHistory.snapshot.loadingOlder, hasOlder: !!posterHistory.snapshot.olderCursor && !posterHistory.snapshot.olderExpired,
   olderError: posterHistory.snapshot.olderError, onLoadOlder: posterHistory.client.loadOlder, onRefresh: () => posterHistory.client.refresh(),
   hasMoreThreads: !!posterHistory.snapshot.nextCursor && !posterHistory.snapshot.listExpired, onMoreThreads: posterHistory.client.loadMore,
-  threadsLoading: posterHistory.snapshot.loadingList || posterHistory.snapshot.loadingMore, threadsError: posterHistory.snapshot.listError, onRefreshThreads: posterHistory.client.refreshList,
+  threadsLoading: posterHistory.snapshot.loadingList || posterHistory.snapshot.loadingMore, threadsError: posterHistory.snapshot.listError, onRefreshThreads: () => posterHistory.client.refreshList(posterHistory.client.getSnapshot().listQuery, posterTargetId),
+  searchQuery: posterHistory.snapshot.listQuery, resultQuery: posterHistory.snapshot.resultQuery, onSearchThreads: (query: string) => posterHistory.client.searchList(query, posterTargetId),
+  searchUnavailableReason: !namespace || !posterBranchId || !posterTargetId ? '请先打开已核对身份的工程节点，再查看对应历史。' : posterHistory.snapshot.accessRevoked ? '原历史权限已失效，请恢复权限后重新读取列表。' : undefined,
   coverage: posterHistory.snapshot.detail?.conversation.coverage, draft: { snapshot: posterDraftState.snapshot, server: posterDraftState.server, onRestore: posterDraftState.client.restore, onConfirmSources: posterDraftState.client.confirmSources } };
  const scope = context.project?.id ?? 'home';
  const storageKey = namespace ? `orafo:xiaopai:${namespace}:${scope}` : '';

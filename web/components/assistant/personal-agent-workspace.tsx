@@ -186,7 +186,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
   const disabled = preparing || controller.working || controller.loading || controller.accessRevoked || active || unknown || controller.pendingRunIds.length > 0 || !!draftStatus?.server && !draftStatus.server.canSubmit;
   const reread = () => { void (controller.accessRevoked ? controller.initialize() : controller.refresh()); };
   const currentTitle = controller.detail?.conversation.title || '新的对话';
-  const histories = controller.conversations.filter(row => !search.trim() || row.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const histories = controller.conversations;
   useLayoutEffect(() => {
     const anchor = olderReadAnchor.current, element = scroll.current;
     if (!anchor || !element) return;
@@ -238,12 +238,13 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
     <div className="paw-body">
       <aside className="paw-history" aria-label="个人对话历史">
         <div className="paw-history-title"><strong>对话历史</strong><button type="button" className="paw-history-back" onClick={() => setHistoryOpen(false)}><ChevronLeft size={15} />返回</button></div>
-        <input type="search" aria-label="筛选已载入的对话标题" placeholder="筛选已载入标题" value={search} onChange={event => setSearch(event.target.value)} />
-        <p className="paw-subtle">仅筛选已载入的对话标题</p>
+        <form className="paw-history-search" onSubmit={event => { event.preventDefault(); event.stopPropagation(); if (!controller.loading && !controller.accessRevoked) void controller.searchConversations(search); }}><input type="search" disabled={controller.loading || controller.accessRevoked} aria-label="搜索个人对话全文" placeholder="搜索原话与已保存回复" value={search} onChange={event => setSearch(event.target.value)} /><button type="submit" disabled={controller.loading || controller.accessRevoked}>搜索</button>{(search || controller.conversationQuery) && <button type="button" disabled={controller.loading || controller.accessRevoked} onClick={() => { setSearch(''); void controller.searchConversations(''); }}>清除</button>}</form>
+        <p className="paw-subtle">{controller.conversationQuery !== controller.conversationResultQuery ? controller.loadingConversations ? '正在核对新的搜索条件，下方暂保留上次列表。' : '本次搜索未完成，下方保留上次列表。' : controller.conversationResultQuery ? `当前全文搜索：${controller.conversationResultQuery} · 仅本人可读历史` : '搜索本人可读历史的原话和已保存回复，最多 200 字。'}</p>
         {controller.conversationsError && <div role="alert" className="paw-error"><p>{controller.conversationsError}</p><button type="button" disabled={controller.loadingConversations} onClick={() => void controller.refreshConversations()}>重新读取对话列表</button></div>}
+        {controller.accessRevoked && <p className="paw-subtle" role="alert">历史权限已失效。返回原对话，恢复登录或权限并重新读取后再搜索。</p>}
         <nav>
           {controller.unresolvedSubmissions.filter(pending => !controller.conversations.some(row => row.id === pending.conversationId)).map(pending => <button key={pending.conversationId} type="button" disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); void controller.openConversation(pending.conversationId); }}><span>待核对的原请求</span><small>接收结果尚未核实</small></button>)}
-          {histories.length ? histories.map(row => <button type="button" key={row.id} className={row.id === controller.currentConversationId ? 'is-current' : ''} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : <p className="paw-subtle">{search ? '已载入的对话中没有匹配标题。' : controller.loading || controller.loadingConversations ? '正在读取…' : '你的对话会保存在这里。'}</p>}
+          {histories.length ? histories.map(row => <button type="button" key={row.id} className={row.id === controller.currentConversationId ? 'is-current' : ''} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : !controller.conversationsError && !controller.accessRevoked && <p className="paw-subtle">{controller.loading || controller.loadingConversations ? '正在读取…' : controller.conversationResultQuery ? '可读历史中没有找到匹配文字。' : '你的对话会保存在这里。'}</p>}
           {controller.nextConversationsCursor && !controller.conversationsCursorExpired && <button type="button" disabled={controller.loadingMoreConversations || controller.loadingConversations} onClick={() => void controller.loadMoreConversations()}><span>{controller.loadingMoreConversations ? '正在读取更多对话…' : '加载更多对话'}</span></button>}
         </nav>
       </aside>
