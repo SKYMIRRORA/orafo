@@ -1,0 +1,142 @@
+import { createElement, forwardRef, type SVGProps, type RefAttributes, type ForwardRefExoticComponent } from 'react';
+import { iconDefinitions, motionDefinitions, type CanvasIconNode, type CanvasIconName } from './canvas-icon-data';
+
+export { iconDefinitions, motionDefinitions } from './canvas-icon-data';
+export type { CanvasIconName, CanvasMotionName } from './canvas-icon-data';
+export type CanvasIconProps = SVGProps<SVGSVGElement> & { size?: string | number; absoluteStrokeWidth?: boolean };
+export type CanvasIconComponent = ForwardRefExoticComponent<Omit<CanvasIconProps, 'ref'> & RefAttributes<SVGSVGElement>>;
+
+function nodesToElements(nodes: readonly CanvasIconNode[]) {
+  return nodes.map(([tag, attributes], key) => {
+    const { 'stroke-dasharray': dash, ...rest } = attributes;
+    return createElement(tag, { ...rest, ...(dash === undefined ? {} : { strokeDasharray: dash }), key });
+  });
+}
+
+function createCanvasIcon(name: CanvasIconName): CanvasIconComponent {
+  const Icon = forwardRef<SVGSVGElement, CanvasIconProps>(({ size = 20, strokeWidth = 1.6, absoluteStrokeWidth, children, ...props }, ref) => {
+    const weight = absoluteStrokeWidth && typeof size === 'number' ? Number(strokeWidth) * 24 / size : strokeWidth;
+    return <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true} focusable="false" data-canvas-icon={name} {...props}>{nodesToElements(iconDefinitions[name].nodes)}{children}</svg>;
+  });
+  Icon.displayName = `Canvas${name}`;
+  return Icon;
+}
+
+export const Image = createCanvasIcon('Image');
+export const ImageIcon = Image;
+export const Video = createCanvasIcon('Video');
+export const SquarePlay = Video;
+export const AudioLines = createCanvasIcon('AudioLines');
+export const Music = createCanvasIcon('Music');
+export const Music2 = Music;
+export const Type = createCanvasIcon('Type');
+export const AlignLeft = createCanvasIcon('AlignLeft');
+export const ScrollText = createCanvasIcon('ScrollText');
+export const FileText = createCanvasIcon('FileText');
+export const BookOpen = createCanvasIcon('BookOpen');
+export const UserRound = createCanvasIcon('UserRound');
+export const Users = createCanvasIcon('Users');
+export const MapPin = createCanvasIcon('MapPin');
+export const Mountain = createCanvasIcon('Mountain');
+export const Box = createCanvasIcon('Box');
+export const Clapperboard = createCanvasIcon('Clapperboard');
+export const Film = createCanvasIcon('Film');
+export const SmartEdit = createCanvasIcon('SmartEdit');
+export const Scissors = createCanvasIcon('Scissors');
+export const Sparkles = createCanvasIcon('Sparkles');
+export const Repaint = createCanvasIcon('Repaint');
+export const Paintbrush = createCanvasIcon('Paintbrush');
+export const Eraser = createCanvasIcon('Eraser');
+export const ImageTransform = createCanvasIcon('ImageTransform');
+export const ImageUpscale = createCanvasIcon('ImageUpscale');
+export const FirstLastFrame = createCanvasIcon('FirstLastFrame');
+export const VideoGenerate = createCanvasIcon('VideoGenerate');
+export const Timeline = createCanvasIcon('Timeline');
+export const InsertSubject = createCanvasIcon('InsertSubject');
+export const ExtractFrame = createCanvasIcon('ExtractFrame');
+export const RemoveCaptions = createCanvasIcon('RemoveCaptions');
+export const AudioSpeed = createCanvasIcon('AudioSpeed');
+export const AudioSplit = createCanvasIcon('AudioSplit');
+export const AudioCut = createCanvasIcon('AudioCut');
+export const AudioSeparate = createCanvasIcon('AudioSeparate');
+export const Camera = createCanvasIcon('Camera');
+export const Lens = createCanvasIcon('Lens');
+export const Aperture = createCanvasIcon('Aperture');
+export const Panorama = createCanvasIcon('Panorama');
+export const Turnaround = createCanvasIcon('Turnaround');
+export const Crosshair = createCanvasIcon('Crosshair');
+export const ScanFace = createCanvasIcon('ScanFace');
+export const Frame = createCanvasIcon('Frame');
+export const Grid3x3 = createCanvasIcon('Grid3x3');
+export const Grid3X3 = Grid3x3;
+export const GridNine = createCanvasIcon('GridNine');
+export const GridTwentyFive = createCanvasIcon('GridTwentyFive');
+export const SwatchBook = createCanvasIcon('SwatchBook');
+export const Layers = createCanvasIcon('Layers');
+export const Arrange = createCanvasIcon('Arrange');
+export const Modules = createCanvasIcon('Modules');
+export const Assets = createCanvasIcon('Assets');
+export const Workflow = createCanvasIcon('Workflow');
+export const Storyboard = createCanvasIcon('Storyboard');
+export const ShotPlan = createCanvasIcon('ShotPlan');
+export const LayoutGrid = createCanvasIcon('LayoutGrid');
+export const PanelsTopLeft = createCanvasIcon('PanelsTopLeft');
+export const SquareStack = createCanvasIcon('SquareStack');
+export const Images = createCanvasIcon('Images');
+export const FolderOpen = createCanvasIcon('FolderOpen');
+export const Reference = createCanvasIcon('Reference');
+export const Link2 = createCanvasIcon('Link2');
+export const ManualPermission = createCanvasIcon('ManualPermission');
+export const Puzzle = createCanvasIcon('Puzzle');
+export const Hand = createCanvasIcon('Hand');
+export const MousePointer2 = createCanvasIcon('MousePointer2');
+export const Mic = createCanvasIcon('Mic');
+export const Captions = createCanvasIcon('Captions');
+export const ImagePlus = createCanvasIcon('ImagePlus');
+export const ImageOff = createCanvasIcon('ImageOff');
+export const AtSign = createCanvasIcon('AtSign');
+export const Zap = createCanvasIcon('Zap');
+export const Play = createCanvasIcon('Play');
+export const Square = createCanvasIcon('Square');
+export const Clock = createCanvasIcon('Clock');
+export const Clock3 = Clock;
+export const ScanLine = createCanvasIcon('ScanLine');
+export const MessageSquare = createCanvasIcon('MessageSquare');
+export const History = createCanvasIcon('History');
+export const Star = createCanvasIcon('Star');
+export const Check = createCanvasIcon('Check');
+export const LoaderCircle = createCanvasIcon('LoaderCircle');
+export const CircleHelp = createCanvasIcon('CircleHelp');
+export const AlertTriangle = createCanvasIcon('AlertTriangle');
+export const Plus = createCanvasIcon('Plus');
+export const Minus = createCanvasIcon('Minus');
+export const X = createCanvasIcon('X');
+export const ChevronDown = createCanvasIcon('ChevronDown');
+export const ChevronUp = createCanvasIcon('ChevronUp');
+export const ChevronRight = createCanvasIcon('ChevronRight');
+export const ArrowUp = createCanvasIcon('ArrowUp');
+export const Send = createCanvasIcon('Send');
+export const Copy = createCanvasIcon('Copy');
+export const Trash2 = createCanvasIcon('Trash2');
+export const Download = createCanvasIcon('Download');
+export const Upload = createCanvasIcon('Upload');
+export const Search = createCanvasIcon('Search');
+export const Maximize2 = createCanvasIcon('Maximize2');
+export const Minimize2 = createCanvasIcon('Minimize2');
+export const MoreHorizontal = createCanvasIcon('MoreHorizontal');
+export const Settings2 = createCanvasIcon('Settings2');
+export const SlidersHorizontal = createCanvasIcon('SlidersHorizontal');
+export const Undo2 = createCanvasIcon('Undo2');
+export const Redo2 = createCanvasIcon('Redo2');
+export const RefreshCw = createCanvasIcon('RefreshCw');
+export const RotateCcw = createCanvasIcon('RotateCcw');
+export const Keyboard = createCanvasIcon('Keyboard');
+
+export const CanvasIcon = forwardRef<SVGSVGElement, CanvasIconProps & { name: CanvasIconName }>(({ name, size = 20, strokeWidth = 1.6, absoluteStrokeWidth, children, ...props }, ref) => <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={absoluteStrokeWidth && typeof size === 'number' ? Number(strokeWidth) * 24 / size : strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true} focusable="false" data-canvas-icon={name} {...props}>{nodesToElements(iconDefinitions[name].nodes)}{children}</svg>);
+CanvasIcon.displayName = 'CanvasIcon';
+
+export const CanvasMotionIcon = forwardRef<SVGSVGElement, CanvasIconProps & { glyph: string }>(({ glyph, size = 24, strokeWidth = 1.6, absoluteStrokeWidth, children, ...props }, ref) => {
+  const definition = motionDefinitions[glyph as keyof typeof motionDefinitions] ?? motionDefinitions.text;
+  return <svg ref={ref} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={absoluteStrokeWidth && typeof size === 'number' ? Number(strokeWidth) * 24 / size : strokeWidth} strokeLinecap="round" strokeLinejoin="round" aria-hidden={props['aria-label'] || props['aria-labelledby'] ? undefined : true} focusable="false" data-canvas-motion={glyph} {...props}>{nodesToElements(definition.nodes)}{children}</svg>;
+});
+CanvasMotionIcon.displayName = 'CanvasMotionIcon';
