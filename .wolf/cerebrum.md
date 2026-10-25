@@ -465,6 +465,9 @@ budget_tokens: 2000
 - [2026-10-25 R17轻框续做] 特色不能仅靠增加框体厚度和宝石数量；先实图对照，再让每档一个原有主印记、身份归组和价格/积分层级承担辨识，少量15px短刻角承接旧轮廓。本轮从Material905窄补2源保903；最新运行源变为subscription-identity-20261025/candidate-v2/source905及frontendSubscriptionIdentityUpdate（e2616f4e），不得从旧Material回退。验证CLI应先require.resolve实际入口，完整TS依赖目录不保证含Playwright；辅助脚本先语法检查，保初次错误。
 
 - [2026-10-25 R17新运行边界] 主站实际已换agent-media-production/release，新controller74520/API51144/worker80200/Web16908/console16872和905前端源，不能沿旧116/887/PIDs推断。按active-deployment→actual manifest→frontendAgentMediaUpdate与root-ready-final.files逐905hash核，再窄补2材质源保903。最新运行前端源为subscription-material-20261025/candidate-v4/source905、frontendSubscriptionMaterialUpdate；新manifest cfd016d6。原后台/18旧frontend+3backend元数据与启动seal保持历史身份，静态更新后重启必须fresh兼容核对，不盲复用旧cutover。
+- [2026-10-25 R-1025-02] runtimeAbsent是按路径固定的完整身份集合，排序后比较所有字段且保exact分区；不要把声明顺序当身份。已capture脚本/输入不能为适配新入口原地覆盖：固定远端原测试、比对全部断言/名称、分旧/新capture时效并由最终verifier重hash两capture。跨browser序列化会排序对象key，保全应逐字段比值，不用对象JSON字串顺序判断丢稿。
+
+
 - [2026-10-25 R-1025-02兼容] 当前实际main905源并不等于canonical c5：缺文字返工面板和两份帮助维护资料，Novel/Workbench还保旧接线。草稿发布只补实际存在的入口，未部署业务UI不借此补开；canonical20与主站19（再加原帮助25）分开核，sourcefreeze完整登记、runtimeAbsent三路径精确排除。
 
 - [2026-10-25 R-1025-02] 草稿恢复要保独立原基线和真实本地意图，只把差异按字段/ID合到fresh视图；不能将服务器新增内容在下一次输入时误归本机。每窗口副本的逻辑时钟须推进到所有读到的合法记录之后，IDB仅事务完成才报已保存。Portal/异步聊天须等真实字段和消息来源后恢复位置，不能自动跟随覆盖旧滚动。

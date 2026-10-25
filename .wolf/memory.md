@@ -1450,3 +1450,4 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-25 | R17用户所选Codex简洁彩边真实Chrome核新资源/5小印记/48×2色签/浅积分/权益chips与原禁购，已看上下实图并回顶；20旧provenance/3411nonWeb/252assets及原5PID/WIP保持 | 原R17交接 | live verified，视觉待用户，Git随后 |
 
 | 16:00 | R-1025-01按“更新”将紧凑创作资源页发布本机；905仅七路径成907保900，候选六组及真实Chrome三类/搜索清除通过，旧资源/metadata/进程/WIP保持 | docs/handoffs/R-1025-01-creation-resources.md | 已本机上线，视觉待用户，Git按正常交付历史 | ~2000 |
+| 17:08 | R-1025-02草稿持久恢复完成本机发布/真实刷新关页回开与原tab数据保全；task a437推回读、合并5d5a检查及21UI过，最终文档/master回执接续 | editor-draft/large/project-sync、创作页面、R02交接 | main20+help25/2875+3、Git3269+3/21UI通过；同浏览器边界 | ~未计数 |

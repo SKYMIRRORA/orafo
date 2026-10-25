@@ -15772,6 +15772,70 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T08:24:33.520944+00:00"
+    },
+    {
+      "id": "durable-drafts-exclusion-order-r2-20261025",
+      "timestamp": "2026-10-25T08:43:08.690Z",
+      "error_message": "Actual r2 makePlan falsely rejected five explicitly approved exclusions when declaration and sorted source enumeration used different orders.",
+      "file": ".local/durable-drafts-20261025/shared.mjs",
+      "root_cause": "Array serialization compared declaration order even though exclusion identity is a path-keyed set; .test.ts and .ts were listed in opposite order.",
+      "fix": "Compare sorted complete path/SHA/mode/rootApproved/reason identities, preserving exact-five and complete-59 partition guards. Retained before-failure proof; 57 regressions and 14 syntax checks passed, then actual makePlan succeeded. A guessed receipt path was also corrected by file discovery without changing evidence.",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:43:08.690Z"
+    },
+    {
+      "id": "durable-drafts-help-resource-selectors-r2-20261025",
+      "error_message": "Original help25 had 23 passes and two obsolete sidebar navigation failures against the actual resource hub; final seal also needed both capture files in verifier-traversed inputs.",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "The deployed resource UI had advanced beyond the older test navigation; extra metadata fields alone are not recursively verified inputs.",
+      "fix": "Use the exact d0988ec2 original test privately with three navigation-step changes and identical 104 assertion nodes/six names. Retain old failure; all25 passed. Preserve initial seal and append only both captures plus binder SHA to traversed inputs, with all other fields deeply equal and independent review.",
+      "timestamp": "2026-10-25T09:08:45.124Z",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:08:45.124Z"
+    },
+    {
+      "id": "durable-drafts-dom-comparison-key-order-20261025",
+      "error_message": "Actual main reload/reopen succeeded, but original-page preservation falsely failed for all three tabs.",
+      "file": ".local/durable-drafts-20261025/live-after-close-reopen-r2.json",
+      "root_cause": "Browser result serialization sorted keys as checked/value while the expected objects were value/checked; JSON string order is not field equality.",
+      "fix": "Keep the failed comparison record. Independently re-read all nine visible fields and compare values/checkboxes directly; all unchanged. Actual reload/reopen content, position and route checks remained true; no product change or data overwrite.",
+      "timestamp": "2026-10-25T09:08:45.124Z",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:08:45.124Z"
+    },
+    {
+      "id": "durable-drafts-doc-receipt-eol-20261025",
+      "error_message": "Final documentation recorder stopped at a multiline ledger header after earlier single-line updates succeeded.",
+      "file": ".local/durable-drafts-20261025/record-main-delivery.mjs",
+      "root_cause": "The exact multiline guard used LF against the CRLF working copy; the first four updates had already completed.",
+      "fix": "Preserve source EOL for both match and replacement, accept an exact already-applied result, and resume the guarded recorder. No product, published artifact or prior evidence changed.",
+      "timestamp": "2026-10-25T09:08:45.124Z",
+      "tags": [
+        "R-1025-02",
+        "verified-failure",
+        "validation-only",
+        "preservation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:08:45.124Z"
     }
   ]
 }
