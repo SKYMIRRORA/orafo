@@ -1658,3 +1658,7 @@
 - `backend/internal/novelimport/docx.go` — 纯正文DOCX限额提取与明确拒绝复杂结构。
 - `backend/internal/harness/image_batch.go` — 普通同卡图片全批准入及原回执，资金仍原worker逐项冻结。
 - `docs/handoffs/R-1024-03-runtime-dependency-status.md` — 依赖失败503保原ID，旧业务分类与真实红绿边界。
+
+- e2e/canvas-header.spec.ts — 三宽双视图原生Tab/真实命中/草稿保留及顶栏轨道回归。
+- e2e/canvas-header.config.ts — 显式冻结包/静态5318，零自动登录与真实API/worker启动。
+- docs/handoffs/R-1024-03-canvas-header-reachability.md — 320裁切及焦点挤出原红例、窄修与3UI实际回执。

@@ -1333,3 +1333,5 @@ budget_tokens: 2000
 - [2026-10-25 R03第三批] Native Web Locks不保证另一个renderer的localStorage缓存刷新；真实双页已出现2POST。新原子槽以IndexedDB事务complete为提交，旧key只读、新projection与null墓碑分开，无安全门0新POST；旧版本并存不保证。已持tx的标准Brief/固定参考必须显式复用该tx，不能借Pool饿死MaxConns1，也不能替换custom授权。依赖断连/超时503保原编号，明确业务拒绝保原码。
 
 - [2026-10-25 Runtime合同] 各模块OpenAPI后注册可替换responses，依赖503须在所有/runtime注册后最终补齐；只copy修改的map层，避免共享map污染非Runtime，既有schema/header/media和业务响应保持。
+
+- [2026-10-25 顶栏可达性] document.scrollWidth等于viewport也可能有被overflow:hidden裁掉的操作。实际320旧顶栏延伸381px，Tab还把项目左移-53px；需逐控件原生焦点/中心命中及父容器边界检查，让操作轨道自己滚动，保持44px和项目位置，不能只以整页无横溢收口。

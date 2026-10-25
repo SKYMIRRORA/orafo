@@ -17357,13 +17357,13 @@
       "error_message": "Read-only probes guessed an absent RuntimeHarnessError schema and 133_runtime_observations filename.",
       "file": "backend/openapi.json;backend/migrations/133_console_observations.sql",
       "root_cause": "Inspection used approximate names before checking actual keys and anatomy result.",
-      "fix": "Use actual RuntimeCoreHarnessError and 133_console_observations names; failed probes had no mutations and were not validation successes.",
+      "fix": "Use actual RuntimeCoreHarnessError and 133_console_observations names; failed probes had no mutations and were not validation successes. Header inspection must use filenames returned by rg -l/--files, not guessed workbench.css/workspace.css. A buglog write run from web cwd failed; repeat only from verified root and check each command exit before the next.",
       "tags": [
         "R-1024-03",
         "tooling"
       ],
-      "occurrences": 2,
-      "last_seen": "2026-10-25T16:03:17.699Z"
+      "occurrences": 6,
+      "last_seen": "2026-10-25T16:17:08.156Z"
     },
     {
       "id": "third-feature-nested-anchor-link-20261025",
@@ -17392,6 +17392,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T16:06:45.199Z"
+    },
+    {
+      "id": "canvas-mobile-action-rail-clipped-20261025",
+      "timestamp": "2026-10-25T16:17:08.156Z",
+      "error_message": "At320 ordinary canvas body had no horizontal overflow, but actions reached381px and export was clipped.",
+      "file": "web/components/canvas/workspace-shell.css;e2e/canvas-header.spec.ts",
+      "root_cause": "The constrained mobile action flex row kept non-shrinking44px controls but overflow stayed visible inside a hidden workspace ancestor.",
+      "fix": "Only the existing mobile action rail scrolls horizontally;44px targets and layout height retained. Frozen original320 reached381px; native Tab moved project to-53px. Same final keyboard/hit-target tests1280/390/320 across both modes pass3 unique cases,36 native Tab transitions, zero fixture writes/errors. Red and final reports preserved.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-21",
+        "responsive"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:18:39.098Z"
     }
   ]
 }

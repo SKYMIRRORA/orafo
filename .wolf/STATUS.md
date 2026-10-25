@@ -1,3 +1,5 @@
+2026-10-25，R03第四批root顶栏修复：第三批旧冻结包320操作延伸381px/Tab把项目左移-53px，整页scrollWidth=320仍漏；现仅原mobile action rail内部横滚，44px/148px布局及原稿保持。正式3UI两视图/42焦点(36原生Tab)PASS5.988108s/exit0/0skipretryflakyerrors，5318停；固定R03-canvas-header-reachability。root待提交该窄修，其他三独立范围继续，主线仍已验dc578852/准确CI40210214555成功，task远端5c4be17b。共享/R12/原费用unknown采用及API8916拒绝不变。
+
 2026-10-25，R03第三批master真实dc578852：独立fresh301c正常no-ff合已验4568，完整tree fd1d28065f969e94adcf803bd56a19523933d48a同输入，atomic推master/集成双回读一致；准确CI40210214555已completed/success（仅features/deploy合同），root已ff。4104Web/159App/205Go与797合同/167Runtime503、CLI分别留证，未共享部署/新费用/采用/unknown重派，原shared/R12不动。第四批：models节点归档136独占55440/5316、relations两跳5315、reconcile provided-index核验回执137自有55442/5317；中央由root统一，32仍未全完。
 
 2026-10-25，R03第三批联合实际：4104Web/3原skip+Studio、标准及test2742、159App/320.600388s/0skipretryflakyerrors/exit0/201包0漂移；Go66top+139sub/0skipfail与3cmd compile0。797合同与全部Runtime503最终补齐后见R03；root依赖mapper已f4e2a780。主线仍301c08f4/上批CI成功，本批task/main实际交付待做。55440由models新归档136独占，relations两跳5315独立，reconcile最后合同delta；原shared/R12/API8916拒绝/费用unknown采用不变，32未全完。
