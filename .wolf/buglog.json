@@ -14952,6 +14952,53 @@
       "timestamp": "2026-10-25T07:02:30.238Z",
       "occurrences": 1,
       "last_seen": "2026-10-25T07:02:30.238Z"
+    },
+    {
+      "id": "r17-material-validation-deps-20261025",
+      "timestamp": "2026-10-25T06:50:17.276Z",
+      "error_message": "First 905-input candidate typecheck failed TS2307 qrcode; replacing the ignored candidate dependency junction was rejected by automatic policy review before execution.",
+      "file": ".local/subscription-material-20261025/candidate; web/components/local-utility-workbench.tsx",
+      "root_cause": "Repeated known dependency-layout issue: actual upstream source/node_modules points to older shared root packages, while its locked qrcode and types are available in the isolated utility worktree. The first candidate inherited the incomplete link.",
+      "fix": "Kept all initial failure evidence and did not retry deletion through another interface. Created an entirely new ignored candidate-v2 with the same 905 source hashes and an existing complete dependency junction, leaving initial/shared packages unchanged. Retesting is recorded in the final handoff; no application dependency/lockfile/source correction was made for this environment failure.",
+      "tags": [
+        "R-1021-17",
+        "validation-environment",
+        "qrcode",
+        "safe-policy-fallback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:50:17.277Z"
+    },
+    {
+      "id": "r17-material-frame-phone-overflow-20261025",
+      "timestamp": "2026-10-25T07:01:24.737Z",
+      "error_message": "Initial strict UI found card scroll248/client247 from the material frame; after correcting it, both 320 page350 and high-balance390 page412 still overflowed in the current upstream header.",
+      "file": "web/components/billing-membership.css",
+      "root_cause": "New negative1px frame inset extended the card box. Separately, the905-input inherited homepage toolbar added Help and Messages to earlier billing controls; removing every new frame still reproduced350px root width at320.",
+      "fix": "Set only frame inset to0. Kept all toolbar controls and44px billing targets; tightened home/billing-host padding and gaps at<=479, hid only balance text below380 (wallet remains full), and used zero gaps below360. Browser probes320/360/379/380/390/480 pass with2400000 credits,380/390 retain full digits. Final v4 eight scenarios,15 unique gradient references and unchanged strict original billing UI20.6s/suite23.6s pass. Kept failed candidates/screenshots and did not weaken layout assertions. CSS was edited over two times during this verified repair.",
+      "tags": [
+        "R-1021-17",
+        "material-frame",
+        "responsive",
+        "measured-overflow"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:01:24.738Z"
+    },
+    {
+      "id": "r17-material-readonly-audit-key-20261025",
+      "timestamp": "2026-10-25T07:06:07.571Z",
+      "error_message": "First copied final audit reported Older metadata not preserved although publication guard had passed.",
+      "file": ".local/subscription-material-20261025/final-audit.mjs",
+      "root_cause": "Read-only audit template still excluded the previous Frame provenance instead of this turn new Material provenance; it wrongly deleted an existing metadata object before comparison.",
+      "fix": "Changed only the expected new provenance key to frontendSubscriptionMaterialUpdate, retaining comparison of every old root field including Frame. No application/live data was changed; final guard rerun recorded separately.",
+      "tags": [
+        "R-1021-17",
+        "audit-harness",
+        "read-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:06:07.571Z"
     }
   ]
 }
