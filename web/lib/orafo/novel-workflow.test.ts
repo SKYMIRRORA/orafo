@@ -90,6 +90,34 @@ async function reviewed(source: NovelSource) { await analyzeNovelBook(scope, sou
 async function outlined(source: NovelSource) { await reviewed(source); await outlineNovelBook(scope, source, settings, () => {}, signal()); }
 
 describe("novel workflow uses confirmed persistence and current source versions", () => {
+  it("keeps a reopened settings draft on its originally read revision", async () => {
+    await prepare(); const baseline = (await loadNovelWorkspace(scope)).editBaseline!;
+    await saveNovelSettings(scope, { ...settings, audience: "另一窗口的新受众" });
+    const before = writes;
+    await expect(saveNovelSettings(scope, { ...settings, audience: "重新打开的旧草稿" }, { revision: baseline.settingsRevision })).rejects.toThrow(/原版本|更新/);
+    expect(writes).toBe(before); expect((await loadNovelWorkspace(scope)).settings.audience).toBe("另一窗口的新受众"); expect(run).not.toHaveBeenCalled();
+  });
+  it("rejects an old original-source baseline before writing any blob parts", async () => {
+    const source = await prepare(), baseline = (await loadNovelWorkspace(scope)).editBaseline!;
+    await updateNovelSource(scope, await reviseNovelChapters(source, [{ type: "rename", chapterId: source.chapters[0].id, title: "其他窗口的新章名" }]));
+    const before = writes;
+    await expect(importNovelSource(scope, source, { revision: baseline.sourceRevision })).rejects.toThrow(/原版本|更新/);
+    expect(writes).toBe(before); expect((await loadNovelWorkspace(scope)).source?.chapters[0].title).toBe("其他窗口的新章名"); expect(run).not.toHaveBeenCalled();
+  });
+  it("does not advance the source CAS baseline while immutable parts are being saved", async () => {
+    const source = await prepare(), baseline = (await loadNovelWorkspace(scope)).editBaseline!;
+    const originalSave = save.getMockImplementation()!, originalManifest = structuredClone(get("source")!);
+    let raced = false;
+    save.mockImplementation(async (...args) => {
+      const result = await originalSave(...args);
+      if (!raced && args[1] === "blob-part") { raced = true; saved.set("source|active", { ...structuredClone(originalManifest), revision: originalManifest.revision + 1 }); }
+      return result;
+    });
+    const next = await parseNovelSource("第一章 新\n不同原著字句。\n第二章 续\n新的结尾。");
+    await expect(importNovelSource(scope, next, { revision: baseline.sourceRevision })).rejects.toThrow(/原版本|更新/);
+    expect(raced).toBe(true); expect(get("source")?.value).toEqual(originalManifest.value); expect(get("source")?.revision).toBe(originalManifest.revision + 1);
+    expect((await loadNovelWorkspace(scope)).source?.normalizedHash).toBe(source.normalizedHash); expect(run).not.toHaveBeenCalled();
+  });
   it("reloads the whole source and completes all target bodies separately from the outline", async () => {
     const source = await prepare();
     expect((await loadNovelWorkspace(scope)).source?.rawText).toBe(source.rawText);

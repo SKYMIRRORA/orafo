@@ -1526,3 +1526,33 @@
 - `backend/internal/data/agent_media_runtime_pg_test.go`, `backend/internal/harness/agent_media_pg_test.go` — 真实PG/Store Meter、三媒体原件/引用和冻结输入/停用/未知专项。
 - `backend/internal/httpapi/agent_media_openapi.go`, `agent_media_openapi_test.go`, `agent_media_browser_pg_test.go` — 5公开媒体接口与opt-in隔离真实HTTP/媒体UI验收。
 - `web/components/developer-agent-media.tsx`, `developer-agent-media.css`, `web/lib/orafo/developer-agent-media.ts`, `developer-agent-media.test.ts` — 同岗准备/精确报价/制作/原文件播放下载和原ID journal。
+
+## R-1025-02 durable creation drafts (2026-10-25)
+
+- `docs/handoffs/R-1025-02-durable-creation-drafts.md` — Current task requirement, integration boundaries and actual delivery evidence (~1222 tok)
+- `e2e/durable-drafts.config.ts` — Isolated real-app reload/reopen and draft position acceptance (~446 tok)
+- `e2e/durable-drafts.spec.ts` — Isolated real-app reload/reopen and draft position acceptance (~11742 tok)
+- `web/components/draft-position-boundary.tsx` — Content-matched focus/caret/scroll restoration with Portal readiness (~143 tok)
+- `web/components/editor-draft-status.tsx` — Scoped durable creation form state and explicit recovery presentation (~265 tok)
+- `web/components/project-draft-recovery.tsx` — Scoped durable creation form state and explicit recovery presentation (~1008 tok)
+- `web/lib/orafo/draft-images.ts` — Transaction-confirmed local image bytes with scoped opaque references (~597 tok)
+- `web/lib/orafo/drama-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~328 tok)
+- `web/lib/orafo/drama-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~157 tok)
+- `web/lib/orafo/editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3348 tok)
+- `web/lib/orafo/editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2378 tok)
+- `web/lib/orafo/home-creation-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~763 tok)
+- `web/lib/orafo/home-creation-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~627 tok)
+- `web/lib/orafo/large-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3881 tok)
+- `web/lib/orafo/large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~3598 tok)
+- `web/lib/orafo/novel-page-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1393 tok)
+- `web/lib/orafo/novel-page-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~1809 tok)
+- `web/lib/orafo/project-edit-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~6743 tok)
+- `web/lib/orafo/project-edit-draft.ts` — Scoped original-base/local-intent journal and three-way project edit recovery (~5612 tok)
+- `web/lib/orafo/script-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~550 tok)
+- `web/lib/orafo/script-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~363 tok)
+- `web/lib/orafo/timeline-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1757 tok)
+- `web/lib/orafo/timeline-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2058 tok)
+- `web/lib/orafo/use-draft-position.ts` — Content-matched focus/caret/scroll restoration with Portal readiness (~2040 tok)
+- `web/lib/orafo/use-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~292 tok)
+- `web/lib/orafo/use-large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~428 tok)
+- `web/lib/orafo/workbench-view-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~442 tok)

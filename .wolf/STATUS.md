@@ -1,3 +1,7 @@
+2026-10-25 R-1025-02验收中：canonical3181通过/3原skip与r7完整20UI过，现补Novel首GET失败未hydrate却可编辑mustfix（Nav只改该源与私有proposal，Content加21st）。主站并行已再推进creation-resources907，research正r4只读核闭包；未建candidate/未live写。实际main不含Drama/两维护文件，3exact runtimeAbsent排除；3代码冲突只补draft不带Prop/新制作UI，README保原字节插两段。待新版freeze（canonical21/main20）→reviewed rawsplices→兼容全check/UI20+原help25→guarded静态发布→新CUA验证→普通GitHub整合。所有旧证明/用户tab/原脏树保持，详任务交接与.local/durable-drafts-20261025。
+
+2026-10-25 R-1025-02实施中：用户要求跨刷新/关闭重开恢复创作内容和编辑位置。独立help-apifox树已FF c5a4e889，根共用/首页工具/视图，代理工程journal、三编辑区、帮助/页面验收；原脏树/运行组/数据不动，未验不报通过。见docs/handoffs/R-1025-02-durable-creation-drafts.md。
+
 2026-10-25媒体Git实际交付：任务57f66ae3cd2a94326b1eb2af97f3ef352f753bb7已推origin/codex/agent-media-production-20261025；fresh origin/master53460967后从独立codex/integrate-agent-media-production-20261025正常merge为6107e1f1c01284621d443882227b3e41316936fb并普通推送GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新业务差异，不重复部署/PG/模型测试。数据留家、差异和940唯一buglog检查通过；自有验证服务/PG/schema清理完成，主组74520及原脏master保留。此后仅本文档回执和进度投影提交，不二次部署。
 
 2026-10-25 06:01Z，R-1024-01同岗媒体实际制作已更新本机#developer/agents。9岗10通道接image-01图像、Qwen准确正文配音、MiniMax视频；沿原修订/CAS明确媒体授权和独立限额→校验/试装配/启用→固定来源和精确报价→明确确认→原Run/Meter→真实Asset/Take预览播放下载。旧定义不自动开媒体，停用阻新发送，unknown原ID/有票据才GET找回，结果不自动采用。 controller74520、manifest1d19464aff2e72d47054b93a5be0bfd786beacd845e1038b464582b806062fd7，实际202GET/0mutation/0pageerror及313表精确归因、99迁移/12队列/原任务账目保持。运行依赖.local/agent-media-production及旧env/parser勿归档。商业供应商质量未收费验收；Git与PG清理回执随后追加。原脏master保持。

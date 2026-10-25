@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import { captionEditCommand } from "@/lib/orafo/caption";
 import type { PlannedCommand } from "@/lib/orafo/diff";
 import { filmCheckNotice, filmExportAction, filmExportProblems, type FilmExportProblem } from "@/lib/orafo/film-export";
@@ -19,9 +19,12 @@ import { replaceOffers, replaceTakeCommand, type ReplaceCandidate } from "@/lib/
 import { formatDuration } from "@/lib/studio";
 import { TimelineEditTools } from "./timeline-edit-tools";
 import { FunctionHelp } from "@/components/function-help";
+import { EditorDraftStatus } from "@/components/editor-draft-status";
+import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
+import { useDraftPosition } from "@/lib/orafo/use-draft-position";
+import { emptyTimelineForm, parseTimelineFormDraft, timelineFieldsFor, timelineFieldsMatch, timelineFormConflict, timelineSelectionBaseline, type TimelineFormDraft, type TimelineSelection } from "@/lib/orafo/timeline-editor-draft";
 import "./film-timeline.css";
 
-type Selection = { kind: "picture" | "narration" | "caption"; id: string };
 type TimelineApi = { toggle: () => void; seek: (delta: number) => void };
 
 function SyncedMedia({ clip, source, tick, playing, muted, onBlocked }: { clip: TimelineClip; source: { url: string; mimeType: string }; tick: number; playing: boolean; muted?: boolean; onBlocked: () => void }) {
@@ -70,30 +73,39 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
 
 type ExportShot = { id: string; duration: number; kind?: string; notes?: string; title?: string; image?: string; takeId?: string };
 
-export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean }) {
-  const [tick, setTick] = useState(0);
+export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, draftScope }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; draftScope?: readonly string[] }) {
+  const durableScope = [...(draftScope ?? ['preview']), 'timeline-form'];
+  const localDraft = useEditorDraft(durableScope, parseTimelineFormDraft);
+  const localKey = JSON.stringify(durableScope);
+  const [hydratedScope, setHydratedScope] = useState(localKey);
+  const [form, setForm] = useState<TimelineFormDraft>(() => draftScope && !readOnly && localDraft.snapshot.value || emptyTimelineForm());
+  const { tick, selected, showPicture, startSeconds, endSeconds, volume, fadeIn, fadeOut, captionText } = form;
+  const setTick = (value: number | ((value: number) => number)) => setForm(old => ({ ...old, tick: typeof value === 'function' ? value(old.tick) : value }));
+  const setShowPicture = (value: boolean | ((value: boolean) => boolean)) => setForm(old => ({ ...old, showPicture: typeof value === 'function' ? value(old.showPicture) : value }));
+  const setStartSeconds = (value: number) => setForm(old => ({ ...old, startSeconds: value }));
+  const setEndSeconds = (value: number) => setForm(old => ({ ...old, endSeconds: value }));
+  const setVolume = (value: number) => setForm(old => ({ ...old, volume: value }));
+  const setFadeIn = (value: number) => setForm(old => ({ ...old, fadeIn: value }));
+  const setFadeOut = (value: number) => setForm(old => ({ ...old, fadeOut: value }));
+  const setCaptionText = (value: string) => setForm(old => ({ ...old, captionText: value }));
+  const root = useRef<HTMLElement>(null);
+  const positionError = useDraftPosition(durableScope, root, !!draftScope && !readOnly && !!view && !busy && hydratedScope === localKey);
   const [playing, setPlaying] = useState(false);
-  const [selected, setSelected] = useState<Selection | null>(null);
   const [problems, setProblems] = useState<FilmExportProblem[]>([]);
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
-  const [showPicture, setShowPicture] = useState(true);
-  const [startSeconds, setStartSeconds] = useState(0);
-  const [endSeconds, setEndSeconds] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [fadeIn, setFadeIn] = useState(0);
-  const [fadeOut, setFadeOut] = useState(0);
-  const [captionText, setCaptionText] = useState("");
   const durationRef = useRef(1000);
   const shotRef = useRef<string | null>(null);
   const onShotRef = useRef(onShot);
   onShotRef.current = onShot;
   const duration = view?.durationTick ?? 1000;
   durationRef.current = duration;
-  const picture = selected?.kind === "picture" ? view?.picture.find((clip) => clip.id === selected.id) : undefined;
-  const narration = selected?.kind === "narration" ? view?.narration.find((clip) => clip.id === selected.id) : undefined;
-  const caption = selected?.kind === "caption" ? view?.captions.find((item) => item.id === selected.id) : undefined;
+  // Commands use the read baseline, never a later revision attached to old input.
+  const picture = selected?.kind === "picture" ? form.baseline?.clip ?? undefined : undefined;
+  const narration = selected?.kind === "narration" ? form.baseline?.clip ?? undefined : undefined;
+  const caption = selected?.kind === "caption" ? form.baseline?.caption ?? undefined : undefined;
   const clip = picture ?? narration;
+  const draftConflict = !!selected && (!view || timelineFormConflict(form, view));
   const selectedTrackLocked = !!view?.tracks?.find(track => track.id === clip?.trackId)?.locked;
   const mediaPicture = picture?.kind === "media" ? picture : undefined;
   const offers = mediaPicture ? replaceOffers(mediaPicture, candidates) : [];
@@ -136,28 +148,33 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
     onShotRef.current(shot);
   }, [tick, view]);
 
+  useLayoutEffect(() => {
+    if (hydratedScope === localKey) return;
+    setForm(draftScope && !readOnly && localDraft.client.getSnapshot().value || emptyTimelineForm());
+    setPlaying(false); setHydratedScope(localKey);
+  }, [localKey, hydratedScope, localDraft.client, readOnly]);
+  useLayoutEffect(() => {
+    if (!draftScope || readOnly || hydratedScope !== localKey) return;
+    if (JSON.stringify(localDraft.client.getSnapshot().value) !== JSON.stringify(form)) localDraft.client.setValue(form);
+  }, [localKey, hydratedScope, form, localDraft.client, readOnly]);
   useEffect(() => {
-    if (!view || !selected) return;
-    const pool = selected.kind === "caption" ? view.captions : selected.kind === "narration" ? view.narration : view.picture;
-    if (!pool.some((item) => item.id === selected.id)) setSelected(null);
-  }, [view, selected]);
+    if (!view || !selected || !draftConflict || hydratedScope !== localKey) return;
+    const current = timelineSelectionBaseline(view, selected);
+    // Unedited fields follow fresh reads; a successful save may also match them.
+    if (current && (timelineFieldsMatch(form, form.baseline) || timelineFieldsMatch(form, current))) setForm(old => ({ ...old, baseline: current, ...timelineFieldsFor(current) }));
+  }, [view, form, draftConflict, hydratedScope, localKey]);
 
-  const editedSelection = useRef<{ clip: typeof clip; caption: typeof caption } | null>(null);
-  useEffect(() => {
-    if (editedSelection.current?.clip === clip && editedSelection.current?.caption === caption) return;
-    editedSelection.current = { clip, caption };
-    if (clip) {
-      setStartSeconds(clip.startTick / 1000);
-      setEndSeconds((clip.startTick + clip.durationTick) / 1000);
-      setVolume(clip.volume);
-      setFadeIn((clip.audioFades?.fadeInTick ?? 0) / 1000);
-      setFadeOut((clip.audioFades?.fadeOutTick ?? 0) / 1000);
-    } else if (caption) {
-      setStartSeconds(caption.startTick / 1000);
-      setEndSeconds(caption.endTick / 1000);
-      setCaptionText(caption.text);
-    }
-  }, [clip, caption]);
+  function selectItem(next: TimelineSelection) {
+    if (!view || selected?.id === next.id && selected.kind === next.kind) return;
+    if (draftScope && !timelineFieldsMatch(form, form.baseline) && !localDraft.client.checkpoint()) return;
+    const baseline = timelineSelectionBaseline(view, next);
+    if (baseline) setForm(old => ({ ...old, selected: next, baseline, ...timelineFieldsFor(baseline) }));
+  }
+  function readCurrentSelection() {
+    if (!view || !selected || draftScope && !localDraft.client.checkpoint()) return;
+    const baseline = timelineSelectionBaseline(view, selected);
+    setForm(old => baseline ? { ...old, baseline, ...timelineFieldsFor(baseline) } : { ...emptyTimelineForm(), tick: old.tick, showPicture: old.showPicture });
+  }
 
   function seek(event: ReactMouseEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -166,7 +183,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   }
 
   async function run(commands: PlannedCommand[] | null) {
-    if (!commands?.length || busy || readOnly) return;
+    if (!view || !commands?.length || busy || readOnly || draftConflict) return;
     try {
       await onEdit(commands);
       setNotice("");
@@ -236,19 +253,22 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   const lane = (kind: "picture" | "narration") => (kind === "picture" ? view?.picture ?? [] : view?.narration ?? []);
 
   return (
-    <section className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={busy}>
+    <section ref={root} className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={busy}>
       <div className="film-timeline-bar">
         <button type="button" aria-label={playing ? "暂停" : "播放"} disabled={!view || busy} onClick={() => setPlaying((value) => !value)}>{playing ? "暂停" : "播放"}</button>
         <span>{clock(tick)} / {clock(duration)}</span>
         <strong>{readOnly ? "历史时间线 · 只读" : "时间线"}</strong>
         <FunctionHelp topic="timeline" compact />
-        <label className="film-time-input">播放头<input aria-label="播放头秒数" type="number" min={0} max={duration / 1000} step={0.001} value={Number((tick / 1000).toFixed(3))} onChange={event => setTick(Math.max(0, Math.min(duration, Math.round(Number(event.target.value) * 1000) || 0)))} /></label>
+        <label className="film-time-input">播放头<input data-draft-field="timeline-playhead" aria-label="播放头秒数" type="number" min={0} max={duration / 1000} step={0.001} value={Number((tick / 1000).toFixed(3))} onChange={event => setTick(Math.max(0, Math.min(duration, Math.round(Number(event.target.value) * 1000) || 0)))} /></label>
         {!readOnly && onAssemble && <button type="button" disabled={busy} onClick={() => { void onAssemble().catch(() => setNotice("分镜没有补齐，请核对保存状态后再操作。")); }}>按分镜补齐</button>}
         <button type="button" aria-pressed={showPicture} onClick={() => setShowPicture(value => !value)}>预览画面</button>
         <button type="button" className="film-check" disabled={!view || busy} onClick={inspectFilm}>校验</button>
         {!readOnly && onExport && <button type="button" className="film-export" disabled={!view || busy || exporting} onClick={() => { void exportFilm(); }}>导出</button>}
         <button type="button" className="film-close" onClick={onClose}>关闭</button>
       </div>
+      {!!draftScope && !readOnly && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => { localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (value) { setForm(value); setPlaying(false); } }} />}
+      {positionError && <p role="alert">{positionError}</p>}
+      {draftConflict && !readOnly && <div role="alert">时间线尚未完成读取，或所选字幕、片段和轨道已变化。本机输入仍保留，暂不能按旧版本提交。<button type="button" disabled={busy || !view} onClick={readCurrentSelection}>保留副本并读取当前版本</button></div>}
       {showPicture && pictureSource && activePicture && <div className="film-playback" aria-label="时间线实际媒体预览">
         {pictureSource.mimeType.startsWith("image/") ? <img src={pictureSource.url} alt="时间线采用画面" /> : <SyncedMedia key={activePicture.id + activePicture.takeId} clip={activePicture} source={pictureSource} tick={tick} playing={playing} muted={view?.tracks?.find(track => track.id === activePicture.trackId)?.muted} onBlocked={onPlaybackBlocked} />}
         {currentCaption && <p>{currentCaption.text}</p>}
@@ -268,7 +288,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
           })}
         </div>
       ) : null}
-      <div className="film-timeline-content">
+      <div className="film-timeline-content" data-draft-scroll="timeline-content">
       {!view ? <p className="film-wait">时间线暂未读出</p> : (
         <div className="film-lanes">
           {(view.tracks ?? []).filter(track => track.kind === "video" || track.kind === "audio").map(track => {
@@ -285,7 +305,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
                     selected={selected?.kind === kind && selected.id === item.id}
                     duration={duration}
                     className={kind === "narration" ? "is-narration" : ""}
-                    onSelect={() => setSelected({ kind, id: item.id })}
+                    onSelect={() => selectItem({ kind, id: item.id })}
                   />
                 ))}
                 <i className="film-playhead" style={{ left: `${ratio * 100}%` }} />
@@ -303,7 +323,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
                   selected={selected?.kind === "caption" && selected.id === item.id}
                   duration={duration}
                   className="is-caption"
-                  onSelect={() => setSelected({ kind: "caption", id: item.id })}
+                  onSelect={() => selectItem({ kind: "caption", id: item.id })}
                 />
               ))}
               <i className="film-playhead" style={{ left: `${ratio * 100}%` }} />
@@ -314,11 +334,11 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
       {!readOnly && <fieldset className="film-timeline-tools" disabled={busy || selectedTrackLocked}>
         {clip && (
           <>
-            <label>开始<input aria-label="开始" type="number" min={0} step={0.001} value={startSeconds} disabled={busy} onChange={(event) => setStartSeconds(Number(event.target.value))} /></label>
-            <label>结束<input aria-label="结束" type="number" min={0} step={0.001} value={endSeconds} disabled={busy} onChange={(event) => setEndSeconds(Number(event.target.value))} /></label>
-            <button type="button" disabled={busy || !trimCommand(clip, Math.round(startSeconds * 1000), Math.round(endSeconds * 1000))} onClick={() => { const command = trimCommand(clip, Math.round(startSeconds * 1000), Math.round(endSeconds * 1000)); if (command) void run([command]); }}>裁剪</button>
-            <button type="button" disabled={busy || !splitCommand(clip, Math.round(tick))} onClick={() => { const command = splitCommand(clip, Math.round(tick)); if (command) void run([command]); }}>拆分</button>
-            <button type="button" disabled={busy || !deleteClipCommand(clip)} onClick={() => { const command = deleteClipCommand(clip); if (command) void run([command]); }}>删除</button>
+            <label>开始<input data-draft-field="timeline-clip-start" aria-label="开始" type="number" min={0} step={0.001} value={startSeconds} disabled={busy} onChange={(event) => setStartSeconds(Number(event.target.value))} /></label>
+            <label>结束<input data-draft-field="timeline-clip-end" aria-label="结束" type="number" min={0} step={0.001} value={endSeconds} disabled={busy} onChange={(event) => setEndSeconds(Number(event.target.value))} /></label>
+            <button type="button" disabled={busy || draftConflict || !trimCommand(clip, Math.round(startSeconds * 1000), Math.round(endSeconds * 1000))} onClick={() => { const command = trimCommand(clip, Math.round(startSeconds * 1000), Math.round(endSeconds * 1000)); if (command) void run([command]); }}>裁剪</button>
+            <button type="button" disabled={busy || draftConflict || !splitCommand(clip, Math.round(tick))} onClick={() => { const command = splitCommand(clip, Math.round(tick)); if (command) void run([command]); }}>拆分</button>
+            <button type="button" disabled={busy || draftConflict || !deleteClipCommand(clip)} onClick={() => { const command = deleteClipCommand(clip); if (command) void run([command]); }}>删除</button>
             {mediaPicture && adoptedPictureTake && adoptedPictureTake !== mediaPicture.takeId && <p className="film-replacement-note">本片段仍使用旧版本。选择下方已采用版本，只替换当前片段，其余使用位置保持。</p>}
             {mediaPicture && offers.map((candidate) => {
               if (!view || !mediaPicture) return null;
@@ -327,15 +347,15 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
               const name = `${candidate.takeId === adoptedPictureTake ? '节点已采用 · ' : ''}${candidate.mimeType.startsWith('video/') ? '视频' : '图片'} ${candidate.takeId.slice(0, 8)}`;
               return <span className="film-replacement" key={candidate.takeId} data-replacement-take={candidate.takeId}>
                 {source && (candidate.mimeType.startsWith('video/') ? <video src={source.url} controls playsInline preload="metadata" aria-label={`预览${name}`} /> : <img src={source.url} alt={name} />)}
-                <button type="button" aria-label="换成这条候选" title={`仅替换当前片段为${name}`} disabled={busy || !command} onClick={() => { if (command) void run([command]); }}>换成这条候选<small>{name}</small></button>
+                <button type="button" aria-label="换成这条候选" title={`仅替换当前片段为${name}`} disabled={busy || draftConflict || !command} onClick={() => { if (command) void run([command]); }}>换成这条候选<small>{name}</small></button>
               </span>;
             })}
-            <label>音量<input aria-label="音量" type="range" min={0} max={4} step={0.1} value={volume} disabled={busy} onChange={(event) => setVolume(Number(event.target.value))} onPointerUp={(event) => commitVolume(Number(event.currentTarget.value))} onKeyUp={(event) => commitVolume(Number(event.currentTarget.value))} /></label>
+            <label>音量<input data-draft-field="timeline-volume" aria-label="音量" type="range" min={0} max={4} step={0.1} value={volume} disabled={busy} onChange={(event) => setVolume(Number(event.target.value))} onPointerUp={(event) => commitVolume(Number(event.currentTarget.value))} onKeyUp={(event) => commitVolume(Number(event.currentTarget.value))} /></label>
             {narration?.kind === "media" && (
               <>
-                <label>淡入<input aria-label="淡入" type="number" min={0} step={0.001} value={fadeIn} disabled={busy} onChange={(event) => setFadeIn(Number(event.target.value))} /></label>
-                <label>淡出<input aria-label="淡出" type="number" min={0} step={0.001} value={fadeOut} disabled={busy} onChange={(event) => setFadeOut(Number(event.target.value))} /></label>
-                <button type="button" disabled={busy} onClick={() => {
+                <label>淡入<input data-draft-field="timeline-fade-in" aria-label="淡入" type="number" min={0} step={0.001} value={fadeIn} disabled={busy} onChange={(event) => setFadeIn(Number(event.target.value))} /></label>
+                <label>淡出<input data-draft-field="timeline-fade-out" aria-label="淡出" type="number" min={0} step={0.001} value={fadeOut} disabled={busy} onChange={(event) => setFadeOut(Number(event.target.value))} /></label>
+                <button type="button" disabled={busy || draftConflict} onClick={() => {
                   const fadeInTick = Math.round(fadeIn * 1000);
                   const fadeOutTick = Math.round(fadeOut * 1000);
                   if ((narration.audioFades?.fadeInTick ?? 0) === fadeInTick && (narration.audioFades?.fadeOutTick ?? 0) === fadeOutTick) return;
@@ -348,10 +368,10 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
         )}
         {caption && (
           <>
-            <label className="film-caption-text">字幕<textarea aria-label="字幕文字" value={captionText} disabled={busy} onChange={event => setCaptionText(event.target.value)} /></label>
-            <label>开始<input aria-label="字幕开始" type="number" min={0} step={0.001} value={startSeconds} disabled={busy} onChange={(event) => setStartSeconds(Number(event.target.value))} /></label>
-            <label>结束<input aria-label="字幕结束" type="number" min={0} step={0.001} value={endSeconds} disabled={busy} onChange={(event) => setEndSeconds(Number(event.target.value))} /></label>
-            <button type="button" disabled={busy} onClick={() => {
+            <label className="film-caption-text">字幕<textarea data-draft-field="timeline-caption-text" aria-label="字幕文字" value={captionText} disabled={busy} onChange={event => setCaptionText(event.target.value)} /></label>
+            <label>开始<input data-draft-field="timeline-caption-start" aria-label="字幕开始" type="number" min={0} step={0.001} value={startSeconds} disabled={busy} onChange={(event) => setStartSeconds(Number(event.target.value))} /></label>
+            <label>结束<input data-draft-field="timeline-caption-end" aria-label="字幕结束" type="number" min={0} step={0.001} value={endSeconds} disabled={busy} onChange={(event) => setEndSeconds(Number(event.target.value))} /></label>
+            <button type="button" disabled={busy || draftConflict} onClick={() => {
               const command = captionEditCommand({
                 caption: { id: caption.id, revision: caption.revision, startTick: caption.startTick, endTick: caption.endTick, text: caption.text },
                 text: captionText,
@@ -360,11 +380,11 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
               });
               if (command) void run([command]);
             }}>保存字幕</button>
-            <button type="button" disabled={busy} onClick={() => { void run([{ type: "caption.delete", payload: { id: caption.id }, entityIds: [], expected: { [caption.id]: caption.revision }, refetchAfter: true }]); }}>删除字幕</button>
+            <button type="button" disabled={busy || draftConflict} onClick={() => { void run([{ type: "caption.delete", payload: { id: caption.id }, entityIds: [], expected: { [caption.id]: caption.revision }, refetchAfter: true }]); }}>删除字幕</button>
           </>
         )}
       </fieldset>}
-      {!readOnly && view && <TimelineEditTools view={view} busy={busy} onEdit={onEdit} clip={clip} playheadTick={Math.round(tick)} />}
+      {!readOnly && view && <TimelineEditTools view={view} busy={busy} onEdit={onEdit} clip={selected?.kind === 'caption' ? undefined : [...view.picture, ...view.narration].find(item => item.id === selected?.id)} playheadTick={Math.round(tick)} draftScope={draftScope} />}
       {readOnly && <p className="film-tool-note">历史时间线只读。回看不会装配、采用或重新生成。</p>}
       </div>
     </section>
