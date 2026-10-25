@@ -6335,27 +6335,27 @@
         "当前订阅、所有者身份及可读取的生效容量"
       ],
       "outputs": [
-        "原五档套餐卡与推荐状态，已实现递进框体层次/角饰及同主题权益徽章，不改变原业务",
+        "保原五档和推荐状态的实体金属切面/五独立剪影与厚度轮廓重设计，已通过本轮候选与真实Chrome核对",
         "包含所选档名、周期、积分和真实应付金额的原订单确认",
-        "本轮887兼容候选8态实图、16:16:41主站资源发布及独立代理Chrome真实5173刷新验证；无可导出本地主站实拍路径，候选shots不冒充实拍"
+        "905候选v4多状态实图及15:02:49真实静态发布/Chrome刷新验证，无导出主站本地PNG路径，候选shots-v4不冒实拍"
       ],
       "preconditions": [
         "原会员信息读取成功",
         "所有者且无有效会员才可准备新订阅订单"
       ],
       "acceptance": [
-        "保Codex白底、原五档名称/文案/主题色及五列/二列/单列，优化框体层次/角饰/同主题权益徽章；这些是代理落实，非用户指定图样，参考仅三圆框、未实见矩形四角，不暗示新权益，充值/管理原base，视觉待用户评阅",
+        "保原五档名称/文案/真实价格权益/权限和响应式骨架，边框更精致且有王者荣耀式质感、档差明显而整体不花哨；具体材质与原创建模形为代理落实，视觉待用户评阅，不凭装饰新增权益",
         "套餐价格和积分使用原数据，生效空间使用storageBytesEffective，容量未读取时不补造权益",
         "每卡选择只进入确认，切周期或改档清旧确认，明确最后确认才创建订单",
         "当前订阅和非所有者限制保持，每31天发放、年付12期372天及无自动续费保持",
         "收银台未配置仍只保存待支付订单，不发放积分"
       ],
-      "boundary": "有边界；本轮两视觉源框体结构实现完成，887候选保885、类型34.700秒/价格2项3.515秒/Vite1.971秒及8态/原billing UI1项21.8秒/suite24.514秒通过，16:16:41 SGT真实发布238Web/2441nonWeb、旧235assets/11旧provenance和四进程/原2041现场保持。独立代理Chrome已刷新核真实5173新资源、5框/20角/5中轴及羽化唯一当前/5按钮disabled/确认框0；根CUA仍失败，不称用户IAB已刷新，无可导出本地主站实拍路径，候选shots不冒充实拍；用户视觉待评阅，原五档/真价/有效容量/权限/确认保持，无DB/启停/真单/模型，交付提交及远程回读以本段所在提交/正常集成历史为准。",
-      "basis": "R-1021-17沿用户王者荣耀边框参考及既有边框/权益/主页面更新授权实现结构层次，圆框到矩形四角为代理适配；纯MembershipFrame定义与调用可移除还原旧TSX并保13处navigationRequest，会员CSS递进装饰不改业务。fresh resource-tags source887窄补后本轮类型/价格/构建/8态/原UI和HTTP发布通过，最新后续源subscription-frames candidate/source887；独立代理Chrome tab386372909实际刷新读取DLUYT7Sv/6tHzK9HB并目视新框/角饰及当前禁购，无购买/输入/模型；根CUA仍失败且无可导出本地主站实拍路径，实际边界续原交接。",
+      "boundary": "有边界；10-25材质/轮廓重设计源码和候选QA完成，905保903，类型23.255秒/价格2项5.929秒（v4纯CSS、TS测试输入逐字不变）、Vite4.717秒/201产物、8态及原UI1项20.6秒/suite23.647秒通过；15:02:49 SGT发布251Web/3411nonWeb、保248assets及18frontend+3backend provenance，独立Chrome核新JS/CSS/5框20角5独立嵌饰/15有效渐变与唯一羽化禁购，视觉待用户评阅。原五档/价格权益/容量/权限确认及5PID/程序配置/2041 WIP46+25保持，无DB/启停/真单模型；<=379余额仅收文字、按钮钱包保，390高值和44px点击全。最新窄更新源candidate-v4/source905，旧启动seal不盲复用，不称用户IAB刷新、候选图不冒实拍，Git按本段提交/正常历史回读。",
+      "basis": "R-1021-17同目标进度前进，用户10-25要求更精致、王者荣耀质感、五档差异明显而克制。本轮两视觉源实体材质/轮廓设计为代理落实，旧80469未当认可；原13 navigationRequest/2 FunctionHelp及业务保持。首轮缺qrcode/依赖junction自动拒绝未执行和原905宿主窄屏失败均保留修复证据，最终v4候选/实际静态发布/独立Chrome均已核；当前agent-media-production动态905源和5进程基底、后续candidate-v4/source及旧seal边界见原R17交接。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 348,
-        "anchor": "R-1021-17 套餐页按用户“你看看王者荣耀的边框”同目标细化，历史三圆框已代理适配为五档亮暗线/内沿/四角折阶/中轴菱嵌递进与同主题权益徽章；原图未实见矩形四角，图样为代理落实、非用户指定或视觉认可，旧“不加宝石翅膀”非永久禁止。新源码仅billing-center.tsx纯MembershipFrame定义/调用及会员CSS两视觉源，移除新增两段可normLF严格还原旧TSX，原13处navigationRequest和业务逻辑保持；本轮887输入候选保885仅窄补两源，类型34.700秒/原价格2项3.515秒/Vite1.971秒退出0，201产物，8态零errors/writes、原billing UI1项21.8秒/suite24.514秒且0skip/0retry通过。运行基线为最新resource-tags manifest0225e990/source887、236Web/2441nonWeb，16:16:41 SGT已真实发布本机主站资源，新238Web/2441nonWeb，旧235assets与11份provenance全保，仅新增frontendSubscriptionFrameUpdate；独立代理Chrome已刷新核实真实5173新框结构/五色与当前禁购，根CUA仍失败、不称用户IAB已刷新；无可导出本地主站实拍路径，候选图仍只作候选；HTTP入口、index-DLUYT7Sv.js/index-6tHzK9HB.css hash及ready200，四原PID/程序配置与原2041 WIP46+24/status/index保持，最新后续运行源为.local/subscription-frames-20261024/candidate/source（887）。原五档名称/文案/真实价目积分、plans/capacities、storageBytesEffective和会员/owner限制及明确确认才建单不变，无DB/服务启停/真实交易模型，整体有边界、用户视觉待评阅，交付提交及远程回读以本段所在提交/正常集成历史为准。"
+        "line": 360,
+        "anchor": "R-1021-17 套餐页按2026-10-25用户“边框再精致一点，要有王者荣耀那种质感，五档的区别明显些，但整体别太花哨 重新设计”完成本轮实体金属切面/五独立剪影及轮廓厚度重设计，白底克制，具体材质/原创造型为代理落实，旧80469不当认可，同目标进度前进不新ID不轻率标改口。本轮905源候选保903仅窄补两视觉源，类型23.255秒/价格2项5.929秒通过，v4纯CSS后TS/测试输入逐字不变，最终Vite4.717秒/201产物、8态及原UI1项20.6秒/suite23.647秒零skip/retry通过；原TSX仅MembershipFrame整段/useId import/tier prop呈现变化可严格剥回旧TSX，13 navigationRequest和2 FunctionHelp保持，布局仅修新frame inset为0及继承宿主窄屏间距，<=379余额收文字但按钮/钱包保，390高值完整、四billing按钮44×44。10-25 15:02:49 SGT真实发布251Web/3411nonWeb，248旧assets及18份frontend+3份backend provenance保留，仅新增frontendSubscriptionMaterialUpdate；独立Chrome已刷新读取新ELys98jn/DNpJhUld，实见实体金属切面/五档剪影与厚度差异、白底克制，羽化唯一current且五按钮禁购，用户视觉仍待评阅。最新实际agent-media-production动态运行组为5PID16872/16908/51144/74520/80200，原2041 WIP46+25/status/index及程序配置保持；HTTP新JS index-ELys98jn.js/CSS index-DNpJhUld.css exact hash、ready200。独立Chrome tab386372909核5框/20角/5独立嵌饰、15 gradient IDs唯一且引用全有效、真实顶部/底角已目视并回顶留可看，羽化唯一当前、4暂不可换档+1当前均disabled、确认0，无凭据/交易/模型/服务文件变更；无可导出本地主站PNG路径，候选shots-v4不冒实拍，不声称用户IAB自动刷新。最新后续前端窄更新源为.local/subscription-material-20261025/candidate-v4/source（905），不得回用旧agentMedia905或887；本轮未改launcher/guard/active/running或重启，旧cutover启动seal只为历史，后续重启须fresh兼容核对。原五档/价目权益/积分/有效容量/角色与会员门禁/明确确认才建单保持，无DB命令/启停/真单模型，整体有边界，交付提交及远程回读按本段提交/正常集成历史为准。"
       },
       "relations": []
     },

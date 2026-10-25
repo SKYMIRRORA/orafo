@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronDown, Database, FolderOpen, KeyRound, Layers3, RefreshCw, Users, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 import { FunctionHelp } from './function-help';
@@ -35,23 +35,33 @@ const planCopy: Record<string, { title: string; description: string }> = {
  yuhua: { title: '放开创作的尺度', description: '为高频创作准备，支持更多任务与更完整的团队。' },
 };
 
-function MembershipFrame() {
+function MembershipFrame({tier}:{tier:string}) {
+ const id=useId().replaceAll(':',''),metal=`${id}-metal`,bevel=`${id}-bevel`,inset=`${id}-inset`;
+ const shapes:Record<string,{corner:string;bevel:string;recess:string;inset?:string;crest:string;crestBevel:string;core:string;detail:string}>={
+  chenghuai:{corner:'M2 28V11l9-9h17l-5 5H13l-6 6v10Z',bevel:'M3 12l9-9h13l-3 2h-9l-8 8v9l-2 3Z',recess:'M7 13l6-6h10l-3 2h-6l-5 5v6l-2 3Z',crest:'M24 24c7-10 45-10 52 0-7 10-45 10-52 0Z',crestBevel:'M27 24c10-7 36-7 46 0-14-4-32-4-46 0Z',core:'M35 24c7-4 23-4 30 0-7 4-23 4-30 0Z',detail:'M38 25h24'},
+  yishi:{corner:'M2 34V14L14 2h22l-8 7H16l-7 7v12Z',bevel:'M3 15 15 3h18l-6 3H15L6 15v12l-3 5Z',recess:'M9 17 17 9h11l-6 5h-5l-3 3v5l-5 6Z',inset:'m12 14 5-5 5 5-5 5Z',crest:'m18 24 15-14h34l15 14-15 13H33Z',crestBevel:'m21 24 13-12h32l12 12-16-7H38Z',core:'m50 8 12 16-12 16-12-16Z',detail:'m50 13 7 11-7 10M29 25l9 6m24 0 9-6'},
+  yufeng:{corner:'M2 40V13L13 2h28l-10 9H18l-7 7v13Z',bevel:'M3 14 14 3h24l-8 4H17L7 17v13l-4 7Z',recess:'M11 18 18 11h13l-8 6h-4l-2 2v4l-6 8Z',inset:'m10 17 7-7 7 7-7 8Z',crest:'m7 25 17-14 13 7L50 6l13 12 13-7 17 14-20 12H27Z',crestBevel:'m11 24 14-10 13 7 12-11 12 11 13-7 14 10-18-4-9 7H38l-9-7Z',core:'m50 11 10 13-10 13-10-13Z',detail:'m16 25 13 7h10m22 0h10l13-7M50 16v16'},
+  lingxu:{corner:'M2 44V16L16 2h28l-8 7H20L9 20v16Z',bevel:'M3 17 17 3h23l-5 3H19L6 19v16l-3 6Z',recess:'M9 28V19L19 9h17l-9 7h-7l-4 4v7l-7 9Z',inset:'m11 18 7-7 7 7-7 10Z',crest:'m12 29 11-19h16l11 10 11-10h16l11 19-18 10H30Z',crestBevel:'m16 28 9-15h12l13 12 13-12h12l9 15-17-9-17 13-17-13Z',core:'m50 7 14 17-14 17-14-17Z',detail:'m50 12 9 12-9 11-9-11ZM25 17v9l10 6m30 0 10-6v-9'},
+  yuhua:{corner:'M2 46V17L17 2h29l-9 8H22L10 22v15Z',bevel:'M3 18 18 3h25l-7 4H20L7 20v16l-4 7Z',recess:'M10 32V21L21 10h16l-10 8h-5l-4 4v5l-8 10Z',inset:'M3 17V3h14L10 10ZM10 17l7-7 6 6-7 8Z',crest:'m3 28 14-16 13 10L40 4l10 14L60 4l10 18 13-10 14 16-22 13H25Z',crestBevel:'m8 27 10-11 14 11 9-17 9 15 9-15 9 17 14-11 11 11-20-3-10 10H37l-10-10Z',core:'m50 17 10 11-10 12-10-12Z',detail:'m13 28 14 8h10m26 0h10l14-8M41 28l9-7 9 7-9 8Z'},
+ };
+ const shape=shapes[tier]??shapes.chenghuai;
  return <div className="plan-frame" aria-hidden="true">
-  {(['nw','ne','se','sw'] as const).map(corner=><svg key={corner} className={`plan-frame-corner is-${corner}`} viewBox="0 0 44 44" fill="none" focusable="false">
-   <path className="frame-corner-edge" d="M3 38V16L16 3h22"/>
-   <path className="frame-corner-light" d="M5 36V17L17 5h19"/>
-   <path className="frame-corner-inlay" d="M10 30V20L20 10h10"/>
-   <path className="frame-corner-step" d="m3 28 8-8v-9h9l8-8"/>
-   <path className="frame-corner-wing" d="M3 17V5h12l-7 7v13Z"/>
-   <path className="frame-corner-tip" d="M3 10V3h7Z"/>
+  <svg className="plan-frame-paints" width="0" height="0" focusable="false"><defs>
+   <linearGradient id={metal} x1="0%" y1="0%" x2="90%" y2="100%"><stop stopColor="var(--frame-light)"/><stop offset=".24" stopColor="var(--frame-face)"/><stop offset=".48" stopColor="var(--frame-shadow)"/><stop offset=".65" stopColor="var(--frame-light)"/><stop offset="1" stopColor="var(--frame-face)"/></linearGradient>
+   <linearGradient id={bevel} x1="0%" y1="0%" x2="100%" y2="100%"><stop stopColor="#fff"/><stop offset=".38" stopColor="var(--frame-light)"/><stop offset="1" stopColor="var(--frame-face)"/></linearGradient>
+   <linearGradient id={inset} x1="0%" y1="0%" x2="70%" y2="100%"><stop stopColor="var(--frame-inset-light)"/><stop offset=".4" stopColor="var(--frame-inset)"/><stop offset="1" stopColor="var(--frame-inset-dark)"/></linearGradient>
+  </defs></svg>
+  {(['nw','ne','se','sw'] as const).map(corner=><svg key={corner} className={`plan-frame-corner is-${corner}`} viewBox="0 0 48 48" fill="none" focusable="false">
+   <path className="frame-cast" d={shape.corner} fill={`url(#${metal})`}/>
+   <path d={shape.bevel} fill={`url(#${bevel})`}/>
+   <path className="frame-recess" d={shape.recess}/>
+   {shape.inset&&<path className="frame-inset" d={shape.inset} fill={`url(#${inset})`}/>}
   </svg>)}
-  <svg className="plan-frame-crest" viewBox="0 0 80 40" fill="none" focusable="false">
-   <path className="frame-crest-seat" d="m22 20 10-9h16l10 9-10 9H32Z"/>
-   <path className="frame-crest-wings" d="M5 20h14l10 10h22l10-10h14M17 24h7m32 0h7"/>
-   <path className="frame-crest-spires" d="m11 20 3-12 13 10M69 20 66 8 53 18"/>
-   <path className="frame-crest-inlay" d="m23 13 5-5h24l5 5M30 33h20"/>
-   <path className="frame-crest-core" d="m40 5 10 14-10 12-10-12Z"/>
-   <path className="frame-crest-facet" d="m40 9 6 10-6 7-6-7Z"/>
+  <svg className="plan-frame-crest" viewBox="0 0 100 48" fill="none" focusable="false">
+   <path className="frame-cast" d={shape.crest} fill={`url(#${metal})`}/>
+   <path d={shape.crestBevel} fill={`url(#${bevel})`}/>
+   <path className="frame-inset" d={shape.core} fill={`url(#${inset})`}/>
+   <path className="frame-engraving" d={shape.detail}/>
   </svg>
  </div>;
 }
@@ -61,7 +71,7 @@ function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onCh
  const copy=planCopy[plan.id]??{title:'为创作留出空间',description:'按需要选择适合自己的创作方案。'};
  const unavailable=busy||!owner||!!subscribed;
  return <article className={`membership-plan tier-${plan.id}${active?' is-current':''}`} aria-labelledby={`plan-${plan.id}`} data-tier={plan.id} data-cycle={cycle} data-recommended={recommended} data-selected={selected}>
-  <MembershipFrame/>
+  <MembershipFrame tier={plan.id}/>
   <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge">推荐</span>}</div>
   <div className="plan-intro"><p className="plan-purpose">{copy.title}</p><p className="plan-description">{copy.description}</p></div>
   <div className="plan-pricing"><div className="billing-price"><span>¥</span>{money(amount)}<small>{cycle==='month'?'/31 天':'/年付'}</small></div><small className="tier-equiv">{cycle==='year'?`折合 ¥${money(plan.yearFen/12)} / 31 天`:'单次购买，到期手动续费'}</small></div>

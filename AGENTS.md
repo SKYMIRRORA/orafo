@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-25，R-1021-17材质重设计完成：按用户更精致/王者荣耀质感/五档明显/整体克制要求重设计，具体材质和原创造型为代理落实、旧80469不当认可；本轮905源候选保903仅窄补两视觉源，类型23.255秒/价格2项5.929秒通过，v4纯CSS后TS/测试输入逐字不变，最终Vite4.717秒/201产物、8态及原UI1项20.6秒/suite23.647秒零skip/retry通过。10-25 15:02:49 SGT真实发布251Web/3411nonWeb，248旧assets及18份frontend+3份backend provenance保留，仅新增frontendSubscriptionMaterialUpdate；独立Chrome已刷新读取新ELys98jn/DNpJhUld，实见实体金属切面/五档剪影与厚度差异、白底克制，羽化唯一current且五按钮禁购，用户视觉仍待评阅；13 navigationRequest/2 FunctionHelp与原业务保持，余额<=379仅收文字、按钮钱包保/390大值全/44px点击，最新窄更新源candidate-v4/source905，不回用旧agentMedia905或887；5PID/原2041 WIP46+25/status/index保持，启动seal仅历史不得盲复用，无DB/启停/真单模型，Git按本段提交及正常集成历史回读。
+
 - 2026-10-25，R-1024-01关联R-1023-07：本机#developer/agents已接36岗专业文字任务及9岗10通道媒体制作。3个media操作仅为user_confirmed_media授权元数据，不进入模型自主工具；旧定义不自动勾媒体，独立限额、保存/启用与本次精确报价确认分开。新发送在原Meter后核developer、固定配置/源/参考字节；停用阻新派发，unknown只读原ID，有原票据才明确resume取回，不自动补发或采用。主站73任务/94操作、40/44可用，源码42/48；99迁移/12队列不变，未借此上线新制作记忆或导演采用链。51项PG、兼容4项、Web44及真实媒体UI通过；主站202GET/0mutation/0pageerrors，原Run/账本/源历史保持，只有限定日报心跳/租约和空派生cache精确归因。本轮无商业模型制作调用，质量未实测、视觉待评阅。
 
 - 2026-10-24，R-1024-01/R-1023-07管理已上本机主站：#developer/agents按职责选同ID进入配置；保存/CAS、校验、试装配与明确启停分开，停止保active_revision并阻新准备及Meter后发送，不退回legacy、不取消旧Run或重派unknown。仅旧二岗四任务可执行，36目录其余草案禁启用；旧97+117+120为精确非连续迁移，不当118/119/121/122及新制作记忆链已部署。真实主站三宽读取已核、无模型调用；源码/Runtime与用户当前tab显示分列。

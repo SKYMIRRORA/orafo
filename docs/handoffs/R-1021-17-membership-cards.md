@@ -395,3 +395,46 @@ candidate仍为883项，881项原输入保持，仅billing TSX的import/benefits
 整合943个固定源码输入的全类型27.448秒、Vite2.429秒通过；此为Git整合编译，不再次替换主站，实际运行仍是887输入两源窄补。最终HTTP/manifest/全部资源、11旧provenance、235旧assets/2441nonWeb、原四PID/程序配置与2041现场46+24源/索引状态再次独立核同。原billing UI生成的截图仅移入本机忽略目录qa/original-ui-evidence保留，自有预览60984已精确停止。
 
 Git交付采用任务分支加fresh主线正常合并，不强推；集成提交为本段所在提交，最终远程SHA以Git正常历史和ls-remote回读为准。未重新部署整合树或触发交易/模型调用。
+
+
+## 2026-10-25 五档材质与轮廓重设计（源码、发布与真实Chrome验证完成）
+
+用户原话「边框再精致一点，要有王者荣耀那种质感，五档的区别明显些，但整体别太花哨 重新设计」。沿R-1021-17同目标真实重设计，不新编号、不轻率标改口；旧80469版不当认可。本轮实体金属切面、五独立剪影和厚度轮廓已形成档差，白底整体克制；具体材质/原创造型和建模细节为代理落实，最终视觉仍待用户评阅。
+
+### 源码、协作与fresh运行基底
+
+任务codex/subscription-material-20261025从fresh origin/master c5a4e889开始；随后fresh远程到086e2413，新增仅文档/交接，web等业务源无差异，根做正常集成而不覆盖双方记录。study_a只认领两视觉源，根负责QA/实际窄发布/正常Git，review只读，文档代理仅原8文档；已按anatomy局部读fresh CONTRIBUTING的轮流/并行/交付规则，不动他人编号或进度。
+
+原TSX仅旧MembershipFrame整段、useId import及tier prop呈现变化可严格剥回旧TSX，13处navigationRequest及2处FunctionHelp保留，原五档名称/文案/真实价目积分/权益、plans/capacities、storageBytesEffective、会员/owner门禁及最终明确确认才建单不变。
+
+实际运行release已是agent-media-production，动态读取activeFile核当前905源/249Web/3411nonWeb、新5PID16872/16908/51144/74520/80200，不能套旧116/887或旧4进程。最终candidate-v4/source仍905输入，仅两视觉源窄补、保903项其余源。原主目录HEAD2041/WIP46 tracked+25 untracked源/status/index保持。
+
+### 本轮失败、修复与最终候选验证
+
+首轮使用upstream root依赖缺qrcode导致类型失败；替换junction动作被自动policy拒绝、未执行，旧candidate与证据保留。另建完整依赖candidate-v2，不删除共享deps；v2类型23.255秒及价格2项5.929秒通过。随后仅CSS修1px与继承宿主条，TS和测试输入逐字保持，类型/helper回执在该范围内复用；v4最终Vite4.717秒，201产物。
+
+初次UI发现新frame inset -1使卡内247/248差异，已修为0；另核原905 help/message宿主顶栏在320页宽350、390高余额页宽412，移除全部新框仍350，归因为继承宿主。只在is-home/billing宿主窄屏收间距/padding：<=479收紧、<=379仅藏余额数字而按钮/钱包保持、<=359 gap0。320/360/379/380/390/480六宽probe全fit，380/390的2400000余额数字完整，四billing按钮均44×44。
+
+| 本轮检查 | 最终结果 | 边界 |
+| --- | --- | --- |
+| 类型/原价格 | v2类型23.255秒、2项价格5.929秒通过 | v4仅CSS变化，TS/测试输入逐字不变，不扩大复用范围 |
+| 最终构建 | v4 Vite4.717秒，201产物 | 对应实际905源最终候选 |
+| 8态QA | current/keyboard/320/1180/short等全过，无errors/writes | 15 gradient IDs唯一，全部引用有效；非真实购买 |
+| 原billing UI | 1项20.6秒/suite23.647秒，0skip/0retry通过 | 原模拟订单与权限确认回归，不真实建单 |
+| 实图审阅 | 根实看4图，review独立5图无blocking，材质/五独立剪影/厚度清晰且白底克制 | 代理审阅不当用户已认可 |
+
+### 真实静态发布与保护回读
+
+2026-10-25 15:02:49 SGT实际静态Web发布成功：905保903，新251Web/3411nonWeb，248旧assets、18份旧frontend及3份backend provenance全保，仅新增frontendSubscriptionMaterialUpdate。JS index-ELys98jn.js及CSS index-DNpJhUld.css的HTTP exact hash对应产物，ready200；index短hash为0bf0abee，manifest完整SHA256为cfd016d6cf196467e9bd1b9570d269bd87012cc3939636b43c67416aec42747c。
+
+原5PID/程序/配置及原2041 WIP46+25/status/index保持，0DB命令、服务启停、真实订单或模型。本轮未改launcher/guard/active/running、未重启；sealed旧cutover启动计划仅是原启用时点历史，未来若需重启必须fresh兼容核对，不能盲用旧manifest seal。
+
+最新实际frontend源是本任务.local/subscription-material-20261025/candidate-v4/source（905）；后续窄更新须以fresh active/manifest核对它，不回用旧agentMedia905或887覆盖新材质。
+
+### 真实Chrome页面与交付边界
+
+独立代理已刷新5173的Chrome tab386372909，实际读取新JS ELys98jn及CSS DNpJhUld精确匹配。5框/20角/5独立嵌饰、15 gradient IDs唯一且所有引用有效；真实顶部和滚底截图实见实体金属切面、五档差异和白底克制，回顶部markDeliverable可看。羽化唯一current，4个“暂不可换档”加1个“当前”均disabled，确认0；无凭据/交易/模型/服务文件变更。
+
+公开API不提供可导出主站本地PNG路径；候选shots-v4仍只是验证数据，不冒主站实拍，也不声称用户IAB自动刷新。当前源码/QA/真实发布和Chrome验证完成，整体仍有边界、用户视觉待评阅，旧80469及旧检查保其历史范围。
+
+根随后串行处理.wolf、投影/check、datahome和正常Git集成；交付提交及远程回读以本段所在提交/正常集成历史为准，不编尚未发生的成功SHA。文档子任务完成本轮8文档和D-BILL源锚后停止写入。
