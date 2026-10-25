@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FunctionHelp } from './function-help';
 import { ArrowLeft, ArrowRight, Check, ImagePlus, LoaderCircle, X } from 'lucide-react';
 import { CreativeToolDirectory, type ToolDirectoryNavigationRequest } from './creative-tool-directory';
@@ -14,19 +14,22 @@ import { shownError } from '@/lib/orafo/shown-error';
 import type { NewProjectInput } from '@/lib/orafo/store';
 import type { Project } from '@/lib/studio';
 import './local-tools.css';
+import { getCreativeTool, getCreativeVideoCapabilities, type CreativeVideoCapabilities } from '@/lib/orafo/creative-tools';
 
 type LocalDirectoryEntry = LocalTool | LocalUtility;
 const DIRECTORY_TOOLS: readonly LocalDirectoryEntry[] = [...LOCAL_TOOLS, ...LOCAL_UTILITIES];
+function isDedicated(tool: LocalDirectoryEntry) { return !!getCreativeTool(tool.id) || tool.id === 'characters' || tool.id === 'ugc-lipsync'; }
 function isUtility(tool: LocalDirectoryEntry): tool is LocalUtility { return 'mode' in tool && tool.mode === 'utility'; }
-function readTool() { const id = window.location.hash.slice(1).split('/')[1] || ''; return getLocalTool(id) ?? getLocalUtility(id); }
+function readTool() { const id = window.location.hash.slice(1).split('?')[0].split('/')[1] || ''; return getLocalTool(id) ?? getLocalUtility(id); }
 
-export default function LocalTools({ onCreate, onProjects, navigationRequest }: { onCreate: (input: NewProjectInput, isCurrent: () => boolean) => Promise<Project | undefined>; onProjects: () => void; navigationRequest?: ToolDirectoryNavigationRequest }) {
+export default function LocalTools({ onCreate, onProjects, navigationRequest, renderCreativeTool }: { onCreate: (input: NewProjectInput, isCurrent: () => boolean) => Promise<Project | undefined>; onProjects: () => void; navigationRequest?: ToolDirectoryNavigationRequest; renderCreativeTool?: (id: string) => ReactNode }) {
   const { session } = useSession();
   const [selected, setSelected] = useState<LocalDirectoryEntry | undefined>(readTool);
   const [preparationTool, setPreparationTool] = useState<LocalTool | undefined>(() => { const tool = readTool(); return tool && !isUtility(tool) ? tool : undefined; });
   const [utilityTool, setUtilityTool] = useState<LocalUtility | undefined>(() => { const tool = readTool(); return tool && isUtility(tool) ? tool : undefined; });
   const lastHandledId = useRef('');
   const [capabilities, setCapabilities] = useState<Capability[]>();
+  const [videoCapabilities, setVideoCapabilities] = useState<CreativeVideoCapabilities>();
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
   const namespace = `${session.workspace.id}:${session.user.id}`;
@@ -45,15 +48,17 @@ export default function LocalTools({ onCreate, onProjects, navigationRequest }: 
   }, [navigationRequest?.id]);
   useEffect(() => {
     let active = true;
-    setCapabilities(undefined); setError('');
+    setCapabilities(undefined); setVideoCapabilities(undefined); setError('');
+    void getCreativeVideoCapabilities().then(value => { if (active) setVideoCapabilities(value); }).catch(() => { /* No receipt remains unknown. */ });
     void getCapabilities().then(value => { if (active) setCapabilities(value); }).catch(cause => { if (active) setError(shownError(cause, '本机服务能力暂时无法读取')); });
     return () => { active = false; };
   }, [namespace, refresh]);
-  const choose = (tool?: LocalDirectoryEntry) => { if (tool?.disabledReason) return; history.pushState(null, '', tool ? `#tools/${tool.id}` : '#tools'); setSelected(tool); if (tool) { if (isUtility(tool)) setUtilityTool(tool); else setPreparationTool(tool); } };
+  const choose = (tool?: LocalDirectoryEntry) => { if (tool?.disabledReason) return; history.pushState(null, '', tool ? `#tools/${tool.id}` : '#tools'); window.dispatchEvent(new HashChangeEvent('hashchange')); setSelected(tool); if (tool) { if (isUtility(tool)) setUtilityTool(tool); else setPreparationTool(tool); } };
   return <div className="creative-tools-page ctd-host local-tools">
-    <div hidden={!!selected}><CreativeToolDirectory tools={DIRECTORY_TOOLS} active={!selected} connectionTools={LOCAL_CONNECTION_TOOLS} connectionCategory="服务与引擎" connectionIntro="查看本机模型配置与视频引擎的接入情况。" connectionNote="模型配置由本机服务返回；第三方插件安装暂未开放。" engines={connectionReceipts(capabilities)} engineError={error} onRefresh={() => setRefresh(value => value + 1)} onOpen={choose} navigationRequest={navigationRequest} /></div>
+    <div hidden={!!selected}><CreativeToolDirectory tools={DIRECTORY_TOOLS} active={!selected} connectionTools={LOCAL_CONNECTION_TOOLS} connectionCategory="服务与引擎" connectionIntro="查看本机模型配置与视频引擎的接入情况。" connectionNote="模型配置由本机服务返回；第三方插件安装暂未开放。" engines={connectionReceipts(capabilities, videoCapabilities?.items)} engineError={error} onRefresh={() => setRefresh(value => value + 1)} onOpen={choose} navigationRequest={navigationRequest} /></div>
     {utilityTool && <div hidden={!selected || !isUtility(selected)}><button type="button" className="lt-back" onClick={() => choose()}><ArrowLeft size={15} />全部工具</button><div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="local-utility" /></div><header className="lt-heading"><span>本机工具 · {utilityTool.englishName}</span><h1>{utilityTool.name}</h1><p>{utilityTool.summary}</p></header><LocalUtilityWorkbench key={`${namespace}:${utilityTool.id}`} tool={utilityTool} /></div>}
-    {preparationTool && <div hidden={!selected || isUtility(selected)}><button type="button" className="lt-back" onClick={() => choose()}><ArrowLeft size={15} />全部工具</button><div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="tool-preparation" /></div><header className="lt-heading"><span>{preparationTool.englishName}</span><h1>{preparationTool.name}</h1><p>{preparationTool.summary}</p></header><div className="lt-layout"><ToolPreparation key={`${namespace}:${preparationTool.id}`} tool={preparationTool} namespace={namespace} writable={session.role === 'owner' || session.role === 'editor'} onCreate={onCreate} onProjects={onProjects} /><aside className="lt-aside"><h2>接下来怎么做</h2><ol>{preparationTool.steps.map((step, index) => <li key={`${index}:${step}`}><span>{index + 1}</span>{step}</li>)}</ol><div className="lt-result"><Check size={16} /><div><strong>本次准备</strong><p>{preparationTool.result}</p></div></div><p className="lt-side-note">这里先保存材料并打开画布。生成、报价和采用在后续制作时逐项确认。</p></aside></div></div>}
+    {selected && isDedicated(selected) && renderCreativeTool?.(selected.id)}
+    {preparationTool && !(selected && isDedicated(selected) && renderCreativeTool) && <div hidden={!selected || isUtility(selected)}><button type="button" className="lt-back" onClick={() => choose()}><ArrowLeft size={15} />全部工具</button><div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="tool-preparation" /></div><header className="lt-heading"><span>{preparationTool.englishName}</span><h1>{preparationTool.name}</h1><p>{preparationTool.summary}</p></header><div className="lt-layout"><ToolPreparation key={`${namespace}:${preparationTool.id}`} tool={preparationTool} namespace={namespace} writable={session.role === 'owner' || session.role === 'editor'} onCreate={onCreate} onProjects={onProjects} /><aside className="lt-aside"><h2>接下来怎么做</h2><ol>{preparationTool.steps.map((step, index) => <li key={`${index}:${step}`}><span>{index + 1}</span>{step}</li>)}</ol><div className="lt-result"><Check size={16} /><div><strong>本次准备</strong><p>{preparationTool.result}</p></div></div><p className="lt-side-note">这里先保存材料并打开画布。生成、报价和采用在后续制作时逐项确认。</p></aside></div></div>}
   </div>;
 }
 

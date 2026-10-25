@@ -807,6 +807,8 @@ func (x *commandTx) apply() error {
 		return x.revokeDeliveryUseDecision()
 	}
 	switch x.c.Type {
+	case domain.CreativeToolPrepare:
+		return x.prepareCreativeTool()
 	case domain.InterviewProgramCommandV1:
 		return x.applyInterviewProgram()
 	case domain.ComicCommand:
@@ -1375,6 +1377,9 @@ func (x *commandTx) importAsset() error {
 	}
 	asset := domain.DecodeRow(r["asset"])
 	take := domain.DecodeRow(r["take"])
+	if e = x.guardUgcLipsyncPublication(take); e != nil {
+		return e
+	}
 	if e = x.guardImportBatch(asset); e != nil {
 		return e
 	}

@@ -1,0 +1,24 @@
+.asset-reuse-dialog{max-width:540px!important;color:#ededeb;font-size:16px;line-height:1.75}
+.asset-reuse-dialog button,.asset-reuse-dialog select{font:inherit;min-height:44px}
+.asset-reuse-dialog button:focus-visible,.asset-reuse-dialog select:focus-visible{outline:2px solid #ededeb;outline-offset:3px}
+.asset-reuse-dialog button:disabled{opacity:.45;cursor:default}
+.asset-reuse-source{padding:16px 0;border-top:1px solid #ffffff12;border-bottom:1px solid #ffffff12}
+.asset-reuse-source strong{display:block;font-weight:400;overflow-wrap:anywhere}
+.asset-reuse-source>span{font-size:13px;color:#aaa9a4;overflow-wrap:anywhere}
+.asset-reuse-target{display:grid;gap:9px;font-size:13px}
+.asset-reuse-target select{background:#242423;border:1px solid #ffffff24;border-radius:8px;color:#ededeb;padding:8px 12px;min-width:0;width:100%}
+.asset-reuse-note,.asset-reuse-pending{font-size:13px;color:#aaa9a4;line-height:1.8;margin:0}
+.asset-reuse-pending{font-size:12px;overflow-wrap:anywhere}
+.asset-reuse-error{font-size:13px;color:#e1b8aa;line-height:1.8;overflow-wrap:anywhere;margin:0}
+.asset-reuse-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:10px}
+.asset-reuse-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px;background:transparent;color:#d5d8cf;border:1px solid #ffffff20;padding:9px 13px;border-radius:8px;cursor:pointer}
+.asset-reuse-actions button.primary-button{background:#aaf5d9;color:#17231d;border-color:#aaf5d9}
+.asset-reuse-success{display:flex;gap:12px;color:#aaf5d9;align-items:flex-start}
+.asset-reuse-success>svg{flex:none;margin-top:4px}
+.asset-reuse-success strong{font-size:16px;font-weight:400}
+.asset-reuse-success p{font-size:13px;margin:5px 0;color:#c4cec1}
+.asset-reuse-success small{font-size:12px;overflow-wrap:anywhere;color:#aaa9a4}
+.asset-reuse-spin{animation:asset-reuse-spin 1s linear infinite}
+@keyframes asset-reuse-spin{to{transform:rotate(360deg)}}
+@media(max-width:540px){.asset-reuse-dialog{max-height:calc(100dvh - 32px);overflow-y:auto}.asset-reuse-actions{justify-content:stretch}.asset-reuse-actions button{flex:1 1 120px}}
+@media(prefers-reduced-motion:reduce){.asset-reuse-spin{animation:none}}

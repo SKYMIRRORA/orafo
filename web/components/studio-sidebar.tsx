@@ -15,7 +15,7 @@ const NAV = [
  { id: 'explore', name: '灵感广场', icon: Compass },
 ] as const;
 
-type StudioView = 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages';
+type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages';
 
 function readSidebarPreference() {
  if (typeof document === 'undefined') return true;

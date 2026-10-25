@@ -117,6 +117,7 @@ func CommandPayloadSchemas() map[string]domain.Row {
 	for kind, schema := range brandCommandPayloadSchemas() {
 		m[kind] = schema
 	}
+	registerCreativeToolsPayloadSchema(m)
 	registerTextRevisionPayloads(m)
 	registerProjectRecipePayloads(m)
 	registerPaperExistingPayloads(m)
@@ -246,6 +247,12 @@ func OpenAPI() domain.Row {
 	registerPlatformMessagesOpenAPI(paths, schemas)
 	registerSupportFeedbackOpenAPI(paths, schemas)
 	registerStorageSpaceOpenAPI(paths, schemas)
+	registerUserProfileOpenAPI(paths, schemas)
+	registerAssetTrashOpenAPI(paths, schemas)
+	registerAssetReuseOpenAPI(paths, schemas)
+	registerCreativeToolsOpenAPI(paths, schemas)
+	registerCharacterIdentityOpenAPI(paths, schemas)
+	registerUgcLipsyncOpenAPI(paths, schemas)
 	registerCouncilOpenAPI(paths, schemas)
 	registerCommunityOpenAPI(paths, schemas)
 	token := obj(domain.Row{"id": id, "name": str, "scope": domain.Row{"type": "string", "enum": []string{"read", "write"}}, "expiresAt": stamp, "revokedAt": nullable(stamp)}, "id", "name", "scope", "expiresAt", "revokedAt")

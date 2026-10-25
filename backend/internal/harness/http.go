@@ -925,6 +925,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 			return
 		}
 	}
+	if e = s.freezeCharacterIdentity(r.Context(), &run); e != nil {
+		writeError(w, e)
+		return
+	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
 		if run.AgentMedia != nil && s.recoverAgentMediaAdmission(w, r, run) {
 			return

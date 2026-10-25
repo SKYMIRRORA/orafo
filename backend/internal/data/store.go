@@ -505,6 +505,9 @@ func (s *Store) CreateProjectOperation(ctx context.Context, p Principal, name, k
 	if e != nil {
 		return domain.Project{}, e
 	}
+	if e = recordCreativeToolCreationIntent(ctx, tx, p, operationID, id, branch); e != nil {
+		return domain.Project{}, e
+	}
 	if e = tx.Commit(ctx); e != nil {
 		return domain.Project{}, e
 	}

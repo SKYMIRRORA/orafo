@@ -198,6 +198,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.SeriesSound = saved.SeriesSound
 	r.ProductVisualBackground = saved.ProductVisualBackground
 	r.CharacterMethodMedia = saved.CharacterMethodMedia
+	r.CharacterIdentity = saved.CharacterIdentity
 	r.SessionID = saved.SessionID
 	r.Scope = saved.Scope
 	r.Goal = saved.Goal

@@ -730,6 +730,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 		}
 	}
+	if e = a.prepareCharacterIdentity(ctx, run, &req); e != nil {
+		return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+	}
 	if e = a.Gateway.Validate(req); e != nil {
 		out.Outcome = "requires_input"
 		out.Reason = e.Error()
