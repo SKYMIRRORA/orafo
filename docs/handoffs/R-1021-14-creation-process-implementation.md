@@ -1,5 +1,26 @@
 # R14 / R15 真实流程实施交接
 
+## 2026-10-25：FFmpeg 9.0.2 文件参数窄兼容
+
+接总交接第 11 项，从 `09432317` 建独立 `unfinished-ffmpeg902/orafo`、`codex/ffmpeg902-file-filters-20261025`。仅修 7 个生产渲染入口的滤镜文件参数选择及 4 个直调/参数捕获测试，新增共用能力选择与真实回归；以下旧记录保原时点。没有修改滤镜图、时基、映射、编码参数、计划身份或冻结协议，未启动 API/业务 worker、派收费、恢复 unknown 或使用用户原件。
+
+真实红例是既有 `TestRealFFmpegRespectsIndependentUsageReferences` 的自制 PNG→短 MP4：指定 9.0.2 下报 `Unrecognized option 'filter_complex_script'` / `Option not found`，0.06 秒失败，原日志 `.local/r15-ffmpeg902/red-existing-render-r2.log` 保留。旧 10-21 记录已指出该问题；本轮没有找到其旧失败日志文件，未把新复现冒称旧原件。
+
+官方 [弃用提交](https://ffmpeg.org/pipermail/ffmpeg-cvslog/2024-January/140522.html) 明确新文件形式为 `-/filter_complex`。但不能全局替换：`deploy/sandbox/Dockerfile` 的 Ubuntu 22.04 apt 线路仍对应 [Jammy 4.4](https://packages.ubuntu.com/jammy/ffmpeg)，`deploy/ugc-lipsync/Dockerfile` 的 bookworm 线路对应 [Debian 5.1](https://packages.debian.org/bookworm/ffmpeg)，不能仅据曾验 7.1/8.1 推断最低部署版本。
+
+共用选择器先读取本地工具 full-help：仍广告旧文件选项时沿原参数；没有旧选项时，再以无业务输入、单帧 null 输出的有界探针确认新文件形式。成功能力按工具路径/文件大小/修改时间缓存；同工具并发只探测一次，工具身份变化重查，失败/取消不缓存，也不会在真实媒体渲染失败后换参数重渲染。始终传文件路径，不把大图拼入 argv；完整媒体源和计划仍走原验证。
+
+实际工具与结果：
+
+- Windows 固定 `C:/Users/qianye/.workbuddy/binaries/ffmpeg/ffmpeg-9.0.2-essentials_build/bin`，ffmpeg/ffprobe 均实读 `9.0.2-essentials_build-www.gyan.dev`。最终 **10 顶层 / 含子例 23 项通过，0 失败/跳过**：原独立 usage、样式字幕与预览/冻结快照、13 音频混合/静音/增益/源窗口/尾部子例、V3/V4/V5 真实图像/声音、能力缓存反例，以及新短 WAV 交付。
+- 新长图含 1000 个命名 null 节点、40,029 字节，路径含中文与空格；真实 argv 选择 `-/filter_complex`，文件前后 SHA 不变，输出可解码 2 帧/3840 PCM 样本。WAV 直接调用既有 `RenderAudioDeliveryV1`，1001ms 为 48048 样本，双声道 PCM 与自制原件逐样本核对、延迟/填充均 0、原件字节保持。此为库函数合成测试，不当听感、普通 Runtime 或成片验收。
+- 已存在的固定 image `8c2454b59ca9` 实读 FFmpeg 7.1.5，使用 `--network none --read-only`、只读测试二进制及自有 `/tmp`，入口仅为测试程序；同图/能力/WAV **4 项通过**，实际 argv 保留 `-filter_complex_script`。Linux 原逐输入解码线程参数捕获另 **1 项通过**；首轮 tmpfs 不可执行造成 shell helper permission denied，原失败保留，随后仅给自有测试 tmpfs 明确 exec 后通过。
+- 现存 sandbox 扩展 image `eaa7babbed3a` 未安装 ffmpeg，不能按 tag 宣称版本或通过。本轮没有实测 4.4/5.1 或另找 8.1.2 二进制，不改 Dockerfile/镜像；旧环境仅在实际广告原选项时保持原传输，不宣称所有旧版本的全部滤镜都可用。不同 FFmpeg 构建的原执行 profile 与输出摘要仍独立，不能把文件形式等价写成跨版本输出字节相同。
+
+证据、版本、完整 argv、滤镜文件 SHA、PCM/帧数及日志摘要均留本树 `.local/r15-ffmpeg902/`。Native Windows/交叉 Linux 媒体测试包均编译通过；没有补跑固定 Graphic Canvas 外部闭包，不能把通用文件加载证明冒充 V6 全链验收。帧准确/重采样、跨轨字幕/JL、新冻结协议、共享部署、用户作品/听感/品质与实体跨机仍按原关口分别处理。最终正常提交 SHA 随 Git 回执给集成人，不自指写入本提交。
+
+---
+
 2026-10-21，America/Los_Angeles。后续实施记录；[研究交接](R-1021-14-creation-process.md)保留原时点。
 
 用户授权：“按这个方案开始实现，创作过程记录、保存分享和剪辑都要接到真实流程里，和其他工具协调好，验证通过后提交推送。”沿R14/R15进度前进，不另编号或标改口。

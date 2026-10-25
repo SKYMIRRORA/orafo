@@ -34,7 +34,7 @@ func TestPictureMotionV5BoundsEveryActualInputDecoder(t *testing.T) {
 	}
 	capture, wrapper := filepath.Join(root, "actual-render-argv.txt"), filepath.Join(root, "ffmpeg-capture.sh")
 	quote := func(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\"'\"'") + "'" }
-	script := fmt.Sprintf("#!/bin/sh\nfor arg do\n if [ \"$arg\" = '-filter_complex_script' ]; then\n  printf '%%s\\n' \"$@\" > %s\n fi\ndone\nexec %s \"$@\"\n", quote(capture), quote(real))
+	script := fmt.Sprintf("#!/bin/sh\nfor arg do\n if [ \"$arg\" = '-/filter_complex' ] || [ \"$arg\" = '-filter_complex_script' ]; then\n  printf '%%s\\n' \"$@\" > %s\n fi\ndone\nexec %s \"$@\"\n", quote(capture), quote(real))
 	if err = os.WriteFile(wrapper, []byte(script), 0700); err != nil {
 		t.Fatal(err)
 	}
