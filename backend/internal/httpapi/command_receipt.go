@@ -11,6 +11,7 @@ import (
 
 func (s *Server) registerCommandReceipts(router chi.Router) {
 	s.registerProductCreateReceipts(router)
+	s.registerProductVisualSourceReceipts(router)
 	router.Get("/projects/{projectID}/commands/{commandID}/receipt", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
 		q, err := renderQuery(r, false)

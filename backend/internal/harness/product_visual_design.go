@@ -2,13 +2,14 @@ package harness
 
 import (
 	"context"
+	"github.com/jackc/pgx/v5"
 	"orafo/internal/data"
 	"orafo/internal/domain"
 )
 
 // Called only after Data locks and validates the actual parent, source and
 // selected candidate. File verification is repeated here; no rendering occurs.
-func (s *ProductVisualLocal) verifyMethodDesign(ctx context.Context, r data.ProductVisualMethodRecordV1, size, design string, properties domain.ProductVisualDesignPropertiesV1, productLayer, backgroundLayer string) error {
+func (s *ProductVisualLocal) verifyMethodDesign(ctx context.Context, tx pgx.Tx, r data.ProductVisualMethodRecordV1, size, design string, properties domain.ProductVisualDesignPropertiesV1, productLayer, backgroundLayer string) error {
 	profile, e := s.ready(ctx)
 	if e != nil {
 		return e
@@ -19,7 +20,7 @@ func (s *ProductVisualLocal) verifyMethodDesign(ctx context.Context, r data.Prod
 	p := data.Principal{WorkspaceID: r.Source.Scope.WorkspaceID, UserID: r.Source.Scope.ActorID}
 	pin := r.SelectedBackground
 	var mime string
-	if e = s.Repo.Pool.QueryRow(ctx, `SELECT mime_type FROM assets WHERE id=$1 AND workspace_id=$2 AND project_id=$3`, pin.AssetID, p.WorkspaceID, r.Source.Scope.ProjectID).Scan(&mime); e != nil {
+	if e = tx.QueryRow(ctx, `SELECT mime_type FROM assets WHERE id=$1 AND workspace_id=$2 AND project_id=$3`, pin.AssetID, p.WorkspaceID, r.Source.Scope.ProjectID).Scan(&mime); e != nil {
 		return e
 	}
 	proof, e := s.Assets.VerifyProductVisualAsset(ctx, p, domain.ProductVisualAssetV1{AssetID: pin.AssetID, SHA256: pin.SHA256, Bytes: pin.Bytes, MIMEType: mime, Width: pin.Width, Height: pin.Height})
