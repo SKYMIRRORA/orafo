@@ -204,3 +204,5 @@ canonical最终51项真实PG、兼容候选三媒体4项均0失败/跳过；Web4
 2026-10-25本轮自有清理收口：8898/5300及自有Edge均正常关闭，所有自有production/http/test namespace清零；PG55643精确核full容器ID/name/codex.task/loopback端口/命名卷并检查8个DB后仅停本容器，state exited/exit0、55643 listener0，原卷/备份/证据保留。主PG55432/Temporal7240及新主组74520保持；实际回执见本机.local/agent-media-runtime/validation/postgres-cleanup-receipt.json。
 
 2026-10-25源码提交前核对：媒体51项canonical PG/兼容4项、Web44/类型/构建、真实隔离文件/页面与主站202GET/0mutation通过；CLI726目录check/169PASS4条件skip、进度115模块/102需求/769细项/315关系build/check均通过。940条buglog ID唯一。自有验证服务/PG/schema已清，保卷与证据；原脏master和新主组74520保持。随后仅Git交付与文档回执，不重启或重复制作。
+
+2026-10-25媒体Git实际交付：任务57f66ae3cd2a94326b1eb2af97f3ef352f753bb7已推origin/codex/agent-media-production-20261025；fresh origin/master53460967后从独立codex/integrate-agent-media-production-20261025正常merge为6107e1f1c01284621d443882227b3e41316936fb并普通推送GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新业务差异，不重复部署/PG/模型测试。数据留家、差异和940唯一buglog检查通过；自有验证服务/PG/schema清理完成，主组74520及原脏master保留。此后仅本文档回执和进度投影提交，不二次部署。

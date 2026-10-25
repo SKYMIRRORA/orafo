@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25T06:12:08.996Z",
+  "generatedAt": "2026-10-25T06:15:01.061Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -200,7 +200,7 @@
     {
       "path": "docs/handoffs/R-1024-01-resource-tags.md",
       "label": "操作细项引用依据",
-      "sha256": "af68ba253a5b0c2c707e4e1e3159186f6568bbfebb8fec1051e4e6d32dbad626"
+      "sha256": "751d8da896f5e4850ee2079b259e5cf87787a2a39489b9abbcf1b79b0945f54c"
     },
     {
       "path": "docs/design/2026-10-25-professional-agent-runtime.md",
