@@ -355,6 +355,7 @@ export function relatedSkills(skill: Skill, list: Skill[], limit = 4) {
  return [...same, ...rest].slice(0, limit);
 }
 export function composeSkillPrompt(skill: Skill, idea = '') {
+ if(Array.from(idea).length>600)throw new Error('创作要求超过 600 字，请精简后再使用');
  const text = idea.trim();
  const document = compileSkillDocument(skill);
  const prompt = text ? `${document}\n\n创作需求：${text}` : document;

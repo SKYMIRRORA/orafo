@@ -395,25 +395,30 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     return out.filter((project): project is Project => project !== null);
   }
 
-  async function build(seed: Project, kind: string, shape: (template: ReturnType<typeof snapshotToProject>) => Project) {
-    const row = await createProjectRow({ name: seed.title, kind, description: seed.prompt });
+  async function build(seed: Project, kind: string, shape: (template: ReturnType<typeof snapshotToProject>) => Project, operationId?: string, isCurrent?: () => boolean) {
+    const assertCurrent = () => { if (isCurrent && !isCurrent()) throw new Error('已离开原 Skill，创建标识已保留，没有继续准备。'); };
+    assertCurrent();
+    const row = await createProjectRow({ name: seed.title, kind, description: seed.prompt }, operationId ? { operationId, actorId: deps.session.user.id, workspaceId: deps.session.workspace.id } : undefined);
+    assertCurrent();
     const template = snapshotToProject(await getSnapshot(row.id));
+    assertCurrent();
     const desired = shape(template);
     try {
       for (const command of planCommands(template.project, desired, template.index)) {
+        assertCurrent();
         applyResult(template.index, command, await sendCommand(deps.session, template.index, command));
       }
     } catch (error) {
       const index = template.index;
-      await sendCommand(deps.session, index, { type: "project.archive", payload: { archived: true }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false }).catch(() => undefined);
+      if (!isCurrent || isCurrent()) await sendCommand(deps.session, index, { type: "project.archive", payload: { archived: true }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false }).catch(() => undefined);
       throw error;
     }
     return load(row.id);
   }
 
-  function create(input: NewProjectInput): Promise<Project> {
+  function create(input: NewProjectInput, operationId?: string, isCurrent?: () => boolean): Promise<Project> {
     const seed = seedWithUuids(createProject(input));
-    return build(seed, input.blank ? "blank" : GO_KIND[input.kind], (template) => desiredFrom(template.project, template.index, seed, input));
+    return build(seed, input.blank ? "blank" : GO_KIND[input.kind], (template) => desiredFrom(template.project, template.index, seed, input), operationId, isCurrent);
   }
 
   function importProject(project: Project): Promise<Project> {

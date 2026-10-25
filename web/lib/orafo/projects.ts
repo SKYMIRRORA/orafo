@@ -169,8 +169,8 @@ export function getSnapshot(id: string) {
   return api.request<Snapshot>("GET", `/projects/${encodeURIComponent(id)}`);
 }
 
-export function createProjectRow(input: { name: string; kind: string; description: string }) {
-  return api.request<ProjectRow>("POST", "/projects", input, { "Idempotency-Key": crypto.randomUUID() });
+export function createProjectRow(input: { name: string; kind: string; description: string }, operation?: { operationId: string; actorId: string; workspaceId: string }) {
+  return api.request<ProjectRow>("POST", "/projects", operation ? { ...input, actorId: operation.actorId, workspaceId: operation.workspaceId } : input, { "Idempotency-Key": operation?.operationId ?? crypto.randomUUID() });
 }
 
 function commandBody(identity: { workspaceId: string; actorId: string }, index: Pick<SyncIndex, "projectId" | "branchId">, command: PlannedCommand, commandId: string, correlationId: string) {

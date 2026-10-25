@@ -22,6 +22,8 @@ type SkillDetailProps = {
  onStar: () => void;
  onOpen: (skill: Skill) => void;
  onUse: (skill?: Skill, idea?: string) => void | Promise<unknown>;
+ initialIdea?: string;
+ pendingCreation?: () => boolean;
 };
 
 function inline(text: string) {
@@ -66,7 +68,7 @@ export function SkillMarkdown({ text }: { text: string }) {
 
 export default function SkillDetail(props: SkillDetailProps) {
  const [view, setView] = useState<'guide' | 'document' | 'standard'>('guide');
- const [idea, setIdea] = useState('');
+ const [idea, setIdea] = useState(props.initialIdea ?? '');
  const [using, setUsing] = useState(false);
  const [useOpen, setUseOpen] = useState(false);
  const ideaInput = useRef<HTMLTextAreaElement>(null);
@@ -75,14 +77,16 @@ export default function SkillDetail(props: SkillDetailProps) {
  const productMethod = props.skill.id === 'product-ad';
  const guide = getSkillGuide(props.skill);
  const document = compileSkillDocument(props.skill);
+ const recovering = props.pendingCreation?.() === true;
  async function copy(text: string, notice: string) {
   try { await navigator.clipboard.writeText(text); toast.success(notice); }
   catch { toast.error('复制失败，可以切换到原文手动复制'); }
  }
  async function use() {
   if (using) return;
+  if (Array.from(idea).length > 600) { toast.error('创作要求超过 600 字，请精简后再使用；原输入已保留'); return; }
   setUsing(true);
-  try { const created = await props.onUse(props.skill, idea.trim()); if (created !== false) setUseOpen(false); }
+  try { const created = await props.onUse(props.skill, idea); if (created !== false) setUseOpen(false); }
   finally { setUsing(false); }
  }
  function share() {
@@ -135,10 +139,12 @@ export default function SkillDetail(props: SkillDetailProps) {
    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,paddingRight:32}}><DialogTitle className="skill-use-title">用于你的创作</DialogTitle><FunctionHelp topic="skill-detail" /></div>
    <DialogDescription className="skill-use-description">{props.skill.name}</DialogDescription>
    <div className="skill-use-form">
-   <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{idea.length} / 600</span></div>
-   <textarea ref={ideaInput} id="skill-idea" value={idea} maxLength={600} rows={4} onChange={event => setIdea(event.target.value)} placeholder="你想做什么？写下题材、范围或需要保留的内容。" />
+   <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{Array.from(idea).length} / 600</span></div>
+   <textarea ref={ideaInput} id="skill-idea" value={idea} aria-invalid={Array.from(idea).length > 600} rows={4} onChange={event => setIdea(event.target.value)} placeholder="你想做什么？写下题材、范围或需要保留的内容。" />
+   {Array.from(idea).length > 600 && <p role="alert">创作要求超过 600 字，原输入已保留；请精简后再创建。</p>}
    <details className="skill-preparation"><summary>需要准备哪些材料<ChevronDown size={15} /></summary><dl className="skill-inputs">{guide.inputs.map(input => <div key={input.name}><dt>{input.name}<small>{input.required ? '必需' : '可选'}</small></dt><dd>{input.help}</dd></div>)}</dl></details>
-   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在打开…' : integrated || productMethod ? '选择工程并使用' : '创建项目并使用'}</button>
+   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在打开…' : integrated || productMethod ? '选择工程并使用' : recovering ? '查询原创建并打开' : '创建项目并使用'}</button>
+   {recovering && <p className="skill-action-note">已保留原创建。再次操作会核对并打开原工程，不会重复创建。</p>}
    <p className="skill-action-note">{productMethod ? '选择已有工程，打开商品视觉包。核对原方法版本、商品原图与已确认资料；安装、背景生成、人工检查和打包分别明确操作。' : integrated ? '先选择工程，再明确生成待审文字方案。审阅后采用并保存；图片和视频仍通过原制作入口生成。' : skillUseNotice}</p>
    </div>
   </DialogContent>
