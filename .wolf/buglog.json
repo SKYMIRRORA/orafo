@@ -16403,6 +16403,126 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T09:49:27.538Z"
+    },
+    {
+      "id": "unfinished-model-workspace-table-planes-20261025",
+      "file": "backend/internal/data/document_catalog.go",
+      "error_message": "TestDocumentCatalogCoversMigrations rejected eleven unclassified integrated tables.",
+      "root_cause": "Late persona/asset/runtime/model migrations arrived after the explicit data-plane registry baseline.",
+      "fix": "Classify model metadata as system, persona identities and knowledge previews as runtime; retain R12 asset runtime and account mappings. Registry and new snapshot/branch-copy exclusion tests pass; no default catch-all or test weakening.",
+      "timestamp": "2026-10-25T10:38:22.078Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:38:22.078Z"
+    },
+    {
+      "id": "unfinished-relations-escape-after-locate-20261025",
+      "file": "web/components/canvas/node-relations.tsx",
+      "error_message": "After locating a relation endpoint the original canvas window shortcut consumed Escape before the relationship viewer closed.",
+      "root_cause": "Non-modal viewer listened in the bubble phase after the canvas handler; hidden dialogs also looked modal.",
+      "fix": "Capture Escape for the active relationship viewer while yielding to genuinely visible modal dialogs. Final four actual App GET-only fixture cases pass at 1280/390/320 and late403, preserving draft DOM and bytes.",
+      "timestamp": "2026-10-25T10:38:22.078Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:38:22.078Z"
+    },
+    {
+      "id": "unfinished-r12-source-registration-20261025",
+      "file": "backend/internal/harness/http.go;backend/internal/harness/activities.go",
+      "error_message": "Three-way R12 source reconciliation exposed duplicate CreativeTools/VideoEnhancements registrations and stale migration expectations.",
+      "root_cause": "Equivalent late tool wiring and schema additions existed on both independent task and fresh mainline.",
+      "fix": "Deduplicate hooks/schema maps semantically, retain current persona/media/knowledge/durable-draft logic and exact129-131 migration aliases. R12 focused PG/script/frontend/build receipts retained; original merge tree untouched.",
+      "timestamp": "2026-10-25T10:38:22.078Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:38:22.078Z"
+    },
+    {
+      "id": "unfinished-image-route-admission-alias-20261025",
+      "file": "backend/internal/gateway/model_metadata.go",
+      "error_message": "Disabled named qwen-image-3.0 was admitted as same-upstream image.edit; custom fallback edit disable also did not fence dispatch.",
+      "root_cause": "Admission inferred endpoint from the first matching upstream capability and collapsed all fallback edits into image.generate.",
+      "fix": "Map exact implemented named routes to their precise capability; for fallback edit check its own image.edit row and preserve shared image.generate disable. Before-fix failures and final21 top-level gateway cases retained; unknown receipt recovery unchanged.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-private-cache-directive-test-20261025",
+      "file": "backend/internal/httpapi/asset_search_test.go",
+      "error_message": "Asset-use authority test rejected legal Cache-Control: private, no-store on global401.",
+      "root_cause": "Shared safety helper compared the whole header string to no-store rather than checking an exact cache directive.",
+      "fix": "Require an exact case-insensitive no-store token across Cache-Control values. Missing token still fails; server security headers unchanged. Original failure retained, focused PG rerun recorded separately.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-help-fixture-profile-read-20261025",
+      "file": "e2e/help-test-fixtures.ts",
+      "error_message": "Integrated node relationship browser checks recorded unhandled GET /api/v1/auth/profile.",
+      "root_cause": "Late account profile source integration added an authorized read not represented by the old strict GET-only helper fixture.",
+      "fix": "Add exact current actor profile response with stable revision, retain startPath and savedDraft options and strict unhandled/write assertions. Root production-preview four cases pass; no product API behavior changed.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-archive-contract-path-parameters-20261025",
+      "file": "backend/internal/httpapi/archive_publication_openapi_test.go",
+      "error_message": "New recovery contract test mistook global path-level parameters for an extra HTTP mutation method.",
+      "root_cause": "The test required a path-item object to have only one property despite valid shared parameter injection.",
+      "fix": "Accept the get and parameters path-item keys only, reject all advertised mutation methods, and retain required original operationId checks. Focused contract test then passes.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-parallel-ui-process-ownership-20261025",
+      "file": ".local/root-readonly-audit.playwright.config.ts",
+      "error_message": "A previous UI owner stopped a newer root Vite5194 process sharing the same command, interrupting four browser cases.",
+      "root_cause": "PID command/port match alone could not distinguish test invocation ownership during parallel handoff.",
+      "fix": "Retain failed logs, let root exclusively own5194, and rerun against the inspected production static preview with private API GET fixtures; all four pass. No user browser or shared service was touched.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
     }
   ]
 }

@@ -298,6 +298,7 @@ func OpenAPI() domain.Row {
 	importProject["responses"].(domain.Row)["201"] = response(ref("ProjectImportResult"))
 	importProject["parameters"] = []domain.Row{{"name": "Idempotency-Key", "in": "header", "schema": str}}
 	paths["/projects/import"] = domain.Row{"post": importProject}
+	registerArchivePublicationOpenAPI(paths, schemas)
 	paths["/projects/{projectID}"] = domain.Row{"get": operation("Read consistent project snapshot", nil, ref("Snapshot"))}
 	paths["/projects/{projectID}/import-source"] = domain.Row{"get": operation("Read source snapshot and historical evidence of an imported project", nil, anyObj)}
 	paths["/projects/{projectID}/commands"] = domain.Row{"post": operation("Execute one atomic, scoped, version-checked domain command", ref("Command"), ref("CommandResult"))}
