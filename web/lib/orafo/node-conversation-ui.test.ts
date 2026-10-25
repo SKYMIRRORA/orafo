@@ -31,7 +31,7 @@ import { disabledInputDraftSnapshot } from './cache/input-draft';
 const noOp = () => undefined;
 const project = snapshotToProject(snapshotFixture()).project;
 const workspaceProps: WorkspaceAssistantProps = {
- projectId: project.id, title: '原节点', kind: 'shot', prompt: '', image: '', mode: 'general', instruction: '保留的未发草稿',
+ projectId: project.id, targetId: project.shots[0].id, title: '原节点', kind: 'shot', prompt: '', image: '', mode: 'general', instruction: '保留的未发草稿',
  messages: [{ id: 'stable-user', role: 'user', text: '原问题' }, { id: 'stable-notice', role: 'agent', text: '先补齐资料', source: 'client_notice' }],
  conversations: [], activeConversationId: 'original-thread', scriptId: project.script.id, blockedConversationCards: [], onConversation: async () => true,
  busy: false, issues: [], onMode: noOp, onInstruction: noOp, onSend: noOp, onCancel: noOp, onApply: noOp, onDiscard: noOp,

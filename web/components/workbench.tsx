@@ -601,7 +601,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setCanvasAgentDetails({}); setCanvasToolProgress({}); setCanvasActionReceipts({}); setTextReview(null);
  }, [conversationIdentity]);
  const [legacySelection, setLegacySelection] = useState<string | null>(null);
- const legacyConversations = listConversations(draft);
+ const legacyConversations = useMemo(() => listConversations(draft), [draft]);
  const selectedLegacy = legacySelection?.startsWith('legacy:') ? legacyConversations.find(entry => `legacy:${entry.id}` === legacySelection) : !nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && (!nodeHistory.snapshot.loadingList || nodeHistory.snapshot.listOnlyRead) ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined;
  const serverDetail = nodeHistory.snapshot.detail && (nodeHistory.snapshot.detail.conversation.targetObjectId === selectedNode.id || !findNode(draft, nodeHistory.snapshot.detail.conversation.targetObjectId)) ? nodeHistory.snapshot.detail : null;
  const historyDetached = !!serverDetail && (serverDetail.conversation.targetObjectId !== selectedNode.id || serverDetail.conversation.readOnly || !serverDetail.conversation.sourceAvailable || !findNode(draft, serverDetail.conversation.targetObjectId));
@@ -626,7 +626,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  useEffect(() => { const value = localCanvasDraft.snapshot.text; assistantDrafts.current[conversationTargetId] = value; if (assistantNodeRef.current === conversationTargetId) { assistantRef.current = value; setAssistantState(value); } }, [localCanvasDraft.client, localCanvasDraft.snapshot.text, conversationTargetId]);
  useEffect(() => { setScriptInstructionState(localScriptDraft.snapshot.text); }, [localScriptDraft.client, localScriptDraft.snapshot.text]);
  const hasCurrentConversationCache = !!serverDetail && cachedConversationThreads.current.get(selectedNode.id) === serverDetail.conversation.id;
- const historyMessages = selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail);
+ const historyMessages = useMemo(() => selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail), [selectedLegacy, serverDetail]);
  const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}` }))];
  const nodeHistoryControls = {
   draft: { snapshot: localCanvasDraft.snapshot, server: localCanvasDraft.server, onRestore: localCanvasDraft.client.restore, onConfirmSources: localCanvasDraft.client.confirmSources },
@@ -3210,8 +3210,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    onCreationSkill={onUseCreationSkill}
    onStartScript={startScript}
    projectTitle={draft.title}
-   projectId={draft.id} branchId={branchId}
+   projectId={draft.id} branchId={branchId} targetId={conversationTargetId}
    documents={[{ id: draft.script.id, title: draft.script.title || '剧本文稿', onOpen: openScript }]}
+   documentsVersion={draft.script.prompt}
    mentions={canvasStart ? [] : graph.map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: node.kind }))}
    references={selectedLinks}
    onMention={locateMention}

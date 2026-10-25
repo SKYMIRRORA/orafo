@@ -36,7 +36,10 @@ export type WorkspaceAssistantProps = {
  projectTitle?: string;
  projectId: string;
  branchId?: string;
+ targetId: string;
  documents?: { id: string; title: string; onOpen: () => void }[];
+ /** Exact source revision/content; callbacks stay live and are not scroll input. */
+ documentsVersion?: string | number;
  mentions?: { id: string; title: string; kind: NodeKind }[];
  references?: { id: string; title: string; kind: NodeKind }[];
  onMention?: (id: string) => void;
@@ -221,12 +224,13 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   olderAnchor.current = null;
  }, [props.messages, props.activeConversationId]);
 
+ const documentTitles = JSON.stringify((props.documents ?? []).map(({ id, title }) => [id, title]));
  useEffect(() => {
   const element = log.current;
   if (element && !props.messages.length && !props.busy && !props.proposal && !props.error) element.scrollTop = 0;
   else if (element && stick.current) element.scrollTop = element.scrollHeight;
   syncScroll();
- }, [props.messages, props.busy, props.proposal, props.error, props.documents, props.initial]);
+ }, [props.messages, props.busy, props.proposal, props.error, documentTitles, props.documentsVersion, props.initial, props.projectId, props.branchId, props.targetId, props.scriptId, props.activeConversationId]);
 
  useEffect(() => {
   const element = box.current;
