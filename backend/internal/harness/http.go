@@ -214,6 +214,7 @@ func (s *Service) Handler() http.Handler {
 	s.storyOutlineRoutes(router)
 	s.filmRoutes(router)
 	s.runAdmissionRoutes(router)
+	s.imageBatchRoutes(router)
 	s.memoryRoutes(router)
 	s.contextRoutes(router)
 	s.referenceRoutes(router)
@@ -840,6 +841,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		return
 	}
 	if old, e := s.Repo.Get(r.Context(), run.ID); e == nil {
+		if old.ImageBatch != nil {
+			writeError(w, &RuntimeError{"IDEMPOTENCY_CONFLICT", "原批次子任务只能从原批次回执恢复"})
+			return
+		}
 		if !sameNodeConversationRequest(old, run) {
 			writeError(w, nodeError("IDEMPOTENCY_CONFLICT", "原请求已属于不同对话或原文"))
 			return

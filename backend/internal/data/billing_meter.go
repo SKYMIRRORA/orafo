@@ -37,7 +37,7 @@ func (s *Store) AdmitProvider(ctx context.Context, workspace, action, slot strin
 	if !ok {
 		return domain.E("invalid_argument", "这次调用没有可限制的工作区")
 	}
-	if _, err = tx.Exec(ctx, `DELETE FROM billing_inflight WHERE workspace_id=$1 AND started_at < now() - interval '20 minutes'`, workspace); err != nil {
+	if _, err = tx.Exec(ctx, `DELETE FROM billing_inflight b WHERE workspace_id=$1 AND started_at < now() - interval '20 minutes' AND NOT EXISTS(SELECT 1 FROM runtime_image_batch_items i WHERE i.operation_id=b.slot)`, workspace); err != nil {
 		return err
 	}
 	var n int
