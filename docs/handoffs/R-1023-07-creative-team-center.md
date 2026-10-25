@@ -220,3 +220,5 @@ knowledge刷新V3→主站只一行的5个时间路径前进，身份/工作室/
 专用PG容器orafo-r07-deploy-20261025（精确ID cc0fe340fe05f2aec09d9d6e843bb8be261b4462e5651859927332df93d501e9）已校验image/任务label/55634/唯一volume，三专库非系统/非public测试schema各0后准确停止；保volume及全备份证据。第一次stop成功，但Docker --time弃用提示混入stdout使收据断言失败，后续只inspect实际stopped并写恢复收据，未重启/二次停容器。private-env-cleanup.json实际核主站5进程/两端口、主PG和Temporal仍运行，原共享HEAD/index/72源码和旧冻结release全部保持；本任务API8886/Vite5287和浏览器私有上下文均已清，不停共享新主站。
 
 独立审读将本次R3“撤回/遗忘”收窄为真实“撤回知识、保留已确认制作记忆”；项目记忆遗忘此前专项证据保持，不能归给本次不含forget的22.165秒用例。当前发布完成，原商业质量/私有知识/向量与媒体联动边界不变。Git交付和远程回读沿后续真实提交历史。
+
+2026-10-25，R07部署记录与帮助修正62782d3d已提交；正常保双方合入fresh GitHub54a52319得ade0917a3f493ca0141d26d7f026220e40b8260a，冲突仅集中记录/buglog/生成投影。日志按ID保双方得1083唯一项，四投影117模块/107需求/790细项/333关系重新生成并检查。相对已验上游只18个文档/帮助/进度路径变化，没有业务源码差异；主线新增时间线/legacy-topic等未借Git合并再次部署。独立delivery-master先快进origin/master再快进任务分支后普通push，git ls-remote实际回读master与任务分支均ade0917a3f493ca0141d26d7f026220e40b8260a；主站保持当前f9发布。原共享checkout未执行Git写入，暂存数据检查通过。此后仅文档回执提交沿真实历史，不递归改写自身SHA。
