@@ -1,5 +1,7 @@
 import { api, OrafoApiError, type Http } from './http';
-import { onSessionScope } from './session-scope';
+import { getSessionScope, onSessionScope } from './session-scope';
+import { cacheScopeKey, cacheScopeNamespace, parseCacheScope, type CacheScope } from './cache/scope';
+import { downloadNodeTranscript, readNodeTranscript, serializeNodeTranscript, type NodeTranscriptFormat } from './node-conversation-export';
 import { writeProtected } from './cache/protected-storage';
 import { normalizeHistorySearch, historySearchURL, verifyHistorySearchEcho } from './history-search';
 import type { RunRow } from './runtime';
@@ -97,13 +99,36 @@ export class NodeConversationHistoryClient {
   private readonly coverage = new Set<string>(); private readonly cursors = new Set<string>(); private readonly listCursors = new Set<string>();
   private readonly key: string; private timer: ReturnType<typeof setTimeout> | null = null;
   private stopSession: (() => void) | null = null;
-  constructor(readonly projectId: string, readonly branchId: string, namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly storage: StorageLike | null = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })(), private readonly pollMs = 1800, private readonly beforeCreate?: (threadId: string, targetObjectId: string) => void) {
+  private exporting = false;
+  constructor(readonly projectId: string, readonly branchId: string, private readonly namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly storage: StorageLike | null = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })(), private readonly pollMs = 1800, private readonly beforeCreate?: (threadId: string, targetObjectId: string) => void, private readonly getExportScope?: () => CacheScope | null) {
     this.key = `orafo:node-conversations:v1:${namespace}:${projectId}:${branchId}`;
     try { const raw = JSON.parse(storage?.getItem(this.key) || 'null'); for (const [target, thread] of Object.entries(raw?.selected ?? {})) if (UUID.test(target) && typeof thread === 'string' && UUID.test(thread)) this.pointers.set(target, thread); for (const row of Array.isArray(raw?.pending) ? raw.pending : []) if (UUID.test(row?.threadId) && UUID.test(row?.runId)) this.pending.set(row.runId, { threadId: row.threadId, runId: row.runId, reads: 0 }); } catch { /* Optional pointer storage. */ }
     try { const raw = JSON.parse(storage?.getItem(this.key) || 'null'); for (const row of Array.isArray(raw?.pendingNotices) ? raw.pendingNotices : []) if (UUID.test(row?.threadId) && UUID.test(row?.id)) this.pendingNotices.set(row.id, { threadId: row.threadId, id: row.id, reads: 0 }); } catch { /* Optional pointer storage. */ }
     this.snapshot.pending = [...this.pending.values()];
   }
   getSnapshot = () => this.snapshot;
+  exportTranscript = async (format: NodeTranscriptFormat, isCurrent: () => boolean = () => true, consume = downloadNodeTranscript): Promise<void> => {
+    if (this.exporting) throw new Error('上一份导出仍在读取，请稍后再试。');
+    if (this.disposed || this.snapshot.accessRevoked || this.snapshot.loading || !this.snapshot.detail) throw new Error('请先读取当前已保存的对话，再明确导出。');
+    const session = getSessionScope(), raw = this.getExportScope?.();
+    if (session.phase !== 'active' || !raw || session.identity !== `${raw.workspaceId}:${raw.actorId}`) throw new Error('当前账号与存档服务尚未核对，没有导出文件。');
+    const scope = parseCacheScope(raw,{workspaceId:raw.workspaceId,userId:raw.actorId});
+    if (cacheScopeNamespace(scope) !== this.namespace) throw new Error('原对话不属于当前存档服务，没有导出文件。');
+    const key=cacheScopeKey(scope), epoch=this.epoch, view=this.view, head=this.snapshot.detail.conversation;
+    const current = () => {
+      const now=this.getExportScope?.(), active=getSessionScope();
+      if (!isCurrent() || !this.valid(epoch,view) || this.snapshot.accessRevoked || this.snapshot.detail?.conversation.id !== head.id || !now || cacheScopeKey(now)!==key || active.phase!=='active' || active.identity!==session.identity || active.generation!==session.generation) throw new Error('账号、权限或当前对话已变化，没有生成导出文件。');
+    };
+    current(); this.exporting=true;
+    try {
+      const result=await readNodeTranscript({scope,head,pendingRunIds:[...this.pending.values()].filter(p=>p.threadId===head.id).map(p=>p.runId),assertCurrent:current,
+        readPage:async cursor=>this.parseDetail(await this.http.request('GET',`${ROOT}/${head.id}?limit=100${cursor?`&cursor=${encodeURIComponent(cursor)}`:''}`),head.id),
+        messagesOf:turn=>nodeConversationMessages({conversation:head,turns:[turn]}),
+      });
+      current(); const file=serializeNodeTranscript(result,format); current(); consume(file);
+    } catch(error) { if(this.valid(epoch,view))this.fail(error,true); throw error; }
+    finally { this.exporting=false; }
+  };
   isActiveThread = (threadId: string, targetObjectId: string) => !this.disposed && !this.snapshot.accessRevoked && this.snapshot.detail?.conversation.id === threadId && this.snapshot.detail.conversation.targetObjectId === targetObjectId;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private publish(patch: Partial<NodeConversationSnapshot>) { if (this.disposed) return; this.snapshot = { ...this.snapshot, ...patch }; this.listeners.forEach(fn => fn()); }

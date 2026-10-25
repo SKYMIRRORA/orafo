@@ -17213,6 +17213,36 @@
         "R-1020-33",
         "actual-red-control"
       ]
+    },
+    {
+      "id": "node-transcript-fixture-apierror-20261025",
+      "timestamp": "2026-10-25T14:34:09.686Z",
+      "error_message": "Typecheck found three OrafoApiError test calls with three arguments after unit tests passed.",
+      "file": "e2e/node-conversation-export.spec.ts;web/lib/orafo/node-conversation-export.test.ts;.local/node-export-ui.config.ts",
+      "root_cause": "The new test guessed the error constructor instead of its actual status/body contract.",
+      "fix": "Use the real two-argument structured body;62 relevant units and full typecheck exit0, preserve failed type log.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-16",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T14:34:09.686Z"
+    },
+    {
+      "id": "node-transcript-reporter-overwrite-20261025",
+      "timestamp": "2026-10-25T14:34:09.686Z",
+      "error_message": "A single-case Playwright recheck reused the fixed JSON report path and overwrote the first six-case report.",
+      "file": "e2e/node-conversation-export.spec.ts;web/lib/orafo/node-conversation-export.test.ts;.local/node-export-ui.config.ts",
+      "root_cause": "Changing outputDir does not change the configured JSON reporter filename.",
+      "fix": "Keep original six-case textual log, actual terminal0 and screenshots; copy the single report separately, record loss honestly, and use a fresh final combined report directory. The strengthened late-response barrier case passes without claiming7 unique tests.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-16",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T14:34:09.686Z"
     }
   ]
 }

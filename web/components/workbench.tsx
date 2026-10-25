@@ -75,7 +75,7 @@ import { nodeConversationContext, nodeConversationMessages, type NodeConversatio
 import { ReadOnlyNodeConversation } from '@/components/canvas/conversation-history';
 import { useNodeConversationHistory } from '@/lib/orafo/use-node-conversation-history';
 import { useSyncedConversationDraft as useLocalConversationDraft } from '@/lib/orafo/cache/use-synced-conversation-draft';
-import { cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
+import { cacheScopeKey, cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import type { LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
 import { completedNodeTurnContext, nodeConversationProject, originalNodeRunContext, scriptConversationFingerprint as scriptContextFingerprint } from '@/lib/orafo/node-conversation-context';
@@ -583,7 +583,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const nodeHistory = useNodeConversationHistory(cacheNamespace, draft.id, branchId ?? '', selectedNode.id, (threadId, targetId) => {
   const scopes = [assistantDraftStores.current.get(targetId), targetId === draft.script.id ? scriptDraftStore.current : null];
   for (const store of scopes) if (store?.scope.threadId === 'new' && store.scope.namespace === cacheNamespace && store.scope.projectId === draft.id && store.scope.branchId === (branchId ?? '') && store.scope.targetId === targetId) store.copyToThread(threadId);
- });
+ }, verifiedCacheScope);
  const frozenConversationMessages = useRef(new Map<string, { threadId: string; messages: { role: 'user' | 'agent'; text: string }[] }>());
  const cachedConversationThreads = useRef(new Map<string, string>());
  const conversationIdentity = `${cacheNamespace ?? 'unverified'}:${sessionGeneration}:${draft.id}:${branchId ?? ''}`;
@@ -637,6 +637,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   onLoadOlder: () => nodeHistory.client.loadOlder(), onRefresh: () => nodeHistory.snapshot.accessRevoked ? nodeHistory.client.initialize(selectedNode.id) : nodeHistory.client.refresh().catch(() => undefined),
   legacyAvailable: !!selectedLegacy, onImportLegacy: () => importLegacyConversation(), importing: nodeHistory.snapshot.working,
   coverage: selectedLegacy ? 'legacy_partial' as const : serverDetail?.conversation.coverage,
+  onExport: selectedLegacy || !verifiedCacheScope || !serverDetail || nodeHistory.snapshot.accessRevoked ? undefined : (format: 'json' | 'markdown', isCurrent: () => boolean) => nodeHistory.client.exportTranscript(format,isCurrent),
+  exportKey: verifiedCacheScope && serverDetail ? `${cacheScopeKey(verifiedCacheScope)}:${serverDetail.conversation.id}` : undefined,
   threadsLoading: nodeHistory.snapshot.loadingList || nodeHistory.snapshot.loadingMore, threadsError: nodeHistory.snapshot.listError,
   hasMoreThreads: !!nodeHistory.snapshot.nextCursor && !nodeHistory.snapshot.listExpired,
   onMoreThreads: () => nodeHistory.client.loadMore(), onRefreshThreads: () => nodeHistory.client.refreshList(),
