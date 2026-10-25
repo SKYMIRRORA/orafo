@@ -177,8 +177,12 @@ R4 fixture已正常stop/PASS，API8886无驻留，测试schema实查0；自有Vi
 
 最后正常保双方合入d0988ec2产品创建/文字修改/原回执/资源导航成果，未改其已提交123_product_detail_receipts.sql。知识迁移仅从未发布的123改名124_knowledge_model_input.sql，正文归一LF核同原6973aae7；当日旧“123”描述均为准备历史，现行以124为准。原仓004/005/006/095等合法相同数字前缀历史不动，只核新123/124唯一；旧迁移不重排。本轮协调聊天已只读确认123已交付、未占124。
 
-124完整迁移后Product/TakeReuse/CommandReceipt/EntityDetails与Knowledge/AgentMedia相关data/harness/httpapi范围回归全过。与前段有效结果去重为275顶层通过/925含子例通过，32顶层/46含子例条件skip，零未解决失败；skip为7显式browser fixture及旧产品固定Linux渲染器专项，Windows缺该渲染器不作已通过。本批knowledge显式fixture已另真实R4通过。先前有效源用量/来源/计费反例仍保，最终集合记录wave4-go-final-summary.json，后者不混入旧data spy失败。
+124完整迁移后Product/TakeReuse/CommandReceipt/EntityDetails与Knowledge/AgentMedia相关data/harness/httpapi范围回归全过。与前段有效结果去重为275顶层通过/925含子例通过，32顶层/46含子例条件skip，零未解决失败；skip为7显式browser fixture及旧产品固定Linux渲染器专项，Windows缺该渲染器不作已通过。本批knowledge显式fixture已另真实R4通过。先前有效源用量/来源/计费反例仍保，最终集合记录wave4-go-final-summary.json，后者不混入旧data spy失败。此为选定范围的有效结果集合，未执行完整go test ./...全仓验收。
 
 最后前端205文件3145通过/3原条件skip，完整类型、2636模块11.27秒构建。7份R4对话核心/spec与实测逐hash同，产品/资源新壳保上游实现并作本轮完整前端回归；不声称新整壳重跑R4。末次清单wave4-last-d098-freeze.json SHA c43fc42d2b0694d7d9965c798001e902e01cb4ed8592b399e97328ef40339087。最终两TS同236378a6d8efab7e9584bd116d1fb184715bd34b02c8e05ae9a29922e2eacf21，公共knowledgePolicy范围已核，API/worker构建通过，734操作/673路径/1994schema与实际路由登记一致；CLI169通过/4条件skip，目录check和775细项投影通过。
 
 自有后续PG75060已按完整data目录/真实进程匹配精确停止，schema实查0；5287/8886/55633均无listener，wave4-cleanup-final.json留证。数据/媒体/二进制/证据全部留忽略目录，不提交。根没有触共享主站、原master/WIP或其他聊天运行服务；本批知识/制作记忆/导演采用链未追加共享部署，现有36岗与媒体/产品新入口原出处保留。最终Git普通commit/push及远程实际SHA随后回读。
+
+### 第四批 GitHub 实际交付回执
+
+2026-10-25 16:51 SGT：实现6973aae7及正常保双方合并a975ecac、3feeaf1e、最终b3c087692e1036de8c6d420544a0781825ee3b20均已普通推送任务分支。独立delivery-master原3d3c78f2/clean/master核对后，先安全快进origin/master的d0988ec2，再安全快进origin/codex/creative-team-design到b3c08769并普通推送master；git ls-remote实际回读两远端分支均为b3c087692e1036de8c6d420544a0781825ee3b20。未强推或改原共享checkout，数据检查、差异检查、CLI目录及775细项投影检查通过。此处仅追加交付回执并校准README部署措辞和Go验收范围；后续文档回执提交沿真实Git历史，不把回执号写入自身提交。

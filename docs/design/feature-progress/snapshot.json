@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25T08:39:18.777Z",
+  "generatedAt": "2026-10-25T08:53:57.193Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "d66ed4d6b520bfe7f3440e024c82e5047a8dd98a4a9175c1176cb51b3bf38aaa"
+      "sha256": "f4e3642f3f034fca63949ec489b7c10252da9d76973c8f01a7b79f2315241c08"
     },
     {
       "path": "CLAUDE.md",
