@@ -2,8 +2,9 @@ import { verifyPreparedFilmExport, type PreparedFilmExport } from "./film-export
 import { TimelineCommandJournal } from "./timeline-command-journal";
 
 export type FilmExportScope = { workspaceId: string; actorId: string; projectId: string; branchId: string };
-type Storage = Pick<globalThis.Storage, "getItem" | "setItem">;
+type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
 const journalError = () => new Error("本机原导出身份无法完整保存或读取，请保留记录并核对原导出；没有发送新导出。");
+const notDispatchedEvidence = Symbol("live film export has not called its POST");
 export const filmExportStorageKey = (scope: FilmExportScope) => `orafo:film-export:v1:${scope.workspaceId}:${scope.actorId}:${scope.projectId}:${scope.branchId}`;
 
 /** The existing v1 value remains an identity hint, never an executable retry queue. */
@@ -35,6 +36,23 @@ export class FilmExportJournal {
   requireOriginal(value: PreparedFilmExport) {
     if (JSON.stringify(this.read()) !== JSON.stringify(value)) throw new Error("原导出身份已在另一窗口改变，停止后续发送。");
   }
+  recordNotDispatched(value: PreparedFilmExport, original: PreparedFilmExport | null, evidence: unknown) {
+    if (evidence !== notDispatchedEvidence) throw journalError();
+    this.check(value);
+    if (!this.storage) throw journalError();
+    // Only the live caller invokes this before calling its final POST. A
+    // persisted prepared value or a later 404 never establishes non-dispatch.
+    const key = filmExportStorageKey(this.scope), proofKey = `${key}:not_sent:${value.request.id}`;
+    const proof = JSON.stringify({ schemaVersion: 1, state: "not_sent", scope: this.scope, prepared: value });
+    this.storage.setItem(proofKey, proof);
+    if (this.storage.getItem(proofKey) !== proof) throw journalError();
+    if (JSON.stringify(this.read()) === JSON.stringify(value)) {
+      if (original) this.storage.setItem(key, JSON.stringify(original));
+      else this.storage.removeItem(key);
+      if (JSON.stringify(this.read()) !== JSON.stringify(original)) throw journalError();
+    }
+    return this.read();
+  }
 }
 
 export function requireSettledTimelineForExport(scope: FilmExportScope, journal = new TimelineCommandJournal(scope)) {
@@ -52,17 +70,28 @@ export async function startJournaledFilmExport<T>(input: {
   onPrepared: (value: PreparedFilmExport) => void;
   start: (value: PreparedFilmExport) => Promise<T>;
   beforePost?: () => void;
+  onNotDispatched?: (currentOriginal: PreparedFilmExport | null) => void;
 }) {
   requireCurrentFilmExport(input.isCurrent);
   const original = input.journal.read();
   const prepared = await input.prepare();
   requireCurrentFilmExport(input.isCurrent);
   input.journal.write(prepared, original);
-  input.onPrepared(prepared);
-  requireCurrentFilmExport(input.isCurrent);
-  input.beforePost?.();
-  input.journal.requireOriginal(prepared);
-  const result = await input.start(prepared);
-  requireCurrentFilmExport(input.isCurrent);
-  return result;
+  let dispatched = false;
+  try {
+    input.onPrepared(prepared);
+    requireCurrentFilmExport(input.isCurrent);
+    input.beforePost?.();
+    input.journal.requireOriginal(prepared);
+    dispatched = true;
+    const result = await input.start(prepared);
+    requireCurrentFilmExport(input.isCurrent);
+    return result;
+  } catch (error) {
+    if (!dispatched) {
+      const currentOriginal = input.journal.recordNotDispatched(prepared, original, notDispatchedEvidence);
+      input.onNotDispatched?.(currentOriginal);
+    }
+    throw error;
+  }
 }

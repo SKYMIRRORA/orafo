@@ -72,7 +72,7 @@ export function FilmExportDialog({ project, branchId, onSave, onClose, isCurrent
         if (snapshot.project.id !== project.id || snapshot.project.branchId !== branchId) throw new Error("方案已变化，请重新打开导出。");
         setCaptionCount(snapshot.captions?.length ?? 0);
         return prepareFilmExport({ projectId: saved.id, branchId, ...dimensions(saved.ratio), clips: snapshot.clips ?? [], revisions: { projectRevision: snapshot.project.revision }, coverage: film600Coverage(saved) });
-      }, onPrepared: next => { setReceipt(null); setPrepared(next); }, beforePost: () => requireSettledTimelineForExport(scope), start: startFilmExport });
+      }, onPrepared: next => { setReceipt(null); setPrepared(next); }, onNotDispatched: original => { if (current()) { setPrepared(original); setReceipt(null); } }, beforePost: () => requireSettledTimelineForExport(scope), start: startFilmExport });
       setReceipt(result);
     });
   }
