@@ -81,3 +81,7 @@
 ## 主线集成接续
 
 任务d467dbf0已实际推GitHub任务分支。提交前fetch发现主线已从c5a4e889推进至086e2413，仅新增未完成任务总交接和记录/投影，无业务源变动。根在本工作树切独立集成分支，从该fresh主线正常merge；文档相邻新增均保留，buglog按ID取并集并核对同ID内容，投影从合后正文重建。原主目录及他人任务保留；已验前端源码逐路径与任务提交严格比较，未改变，不重复模型或部署。主线实际merge SHA见本文件所在提交，最终push/回读由工具实际结果及用户回执确认。
+
+## Git实际交付回执
+
+2026-10-25（Asia/Singapore）：任务d467dbf0abb236cdf928250cb6e7f93270fe28ee已推任务分支；从086e2413正常merge为7ab5cb2a04df84734ab0e5eb00bcaacbf61e3b94并已普通推GitHub master。git ls-remote逐SHA回读两分支一致，集成树clean且与origin/master一致；Web/e2e源码与已验任务逐路径diff为空。947条bug ID唯一，双方文档新增保留，features与数据留家检查通过。本文后续仅记录这份实际回执并刷新投影，不新增业务源码、不二次部署；本回执提交的SHA以正常Git历史为准。

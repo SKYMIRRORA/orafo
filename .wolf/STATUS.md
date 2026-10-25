@@ -1,3 +1,5 @@
+2026-10-25，R-1025-01已交付GitHub：任务d467dbf0、正常merge7ab5cb2a04df84734ab0e5eb00bcaacbf61e3b94已分别推任务分支/master并ls-remote逐SHA回读一致；集成树clean，原共享master/WIP与运行组保持。前端3022通过/3原skip、类型构建、最终5UI和25帮助回归通过，三宽截图已目视。统一创作资源页仍未部署，视觉待用户评阅。固定交接docs/handoffs/R-1025-01-creation-resources.md；随后仅文档回执与投影，不重复部署或模型测试。
+
 2026-10-25，R-1025-01创作资源合页实施：用户两条原话为“工具和插件和创作技能合并成一个页面”“风格参考创作技能页面”。在GitHub最新c5a4e889独立树codex/unified-creation-resources-20261025合并一个侧栏“创作资源”、默认技能/工具/插件与连接三分区，沿现有技能深色胶囊卡和薄荷操作；原共享master2041f1a5及其WIP保持。旧链接/准备pending/权限/费用/采用/unknown保持。最终类型/构建通过，前端3022项通过、3项原条件跳过；隔离三宽三分区及旧链接/返回/保稿5组通过，既有帮助25组通过，均0重试/0新写入/0页面错误；源码已收口，未部署、视觉待评阅，不能把当前5173当本轮新页。集中记录与六项关联见docs/handoffs/R-1025-01-creation-resources.md；验证已在固定交接留证，Git交付按随后正常历史及远端回读。
 
 2026-10-24（America/Los_Angeles），R-1021-09总交接主线发布：用户明确要求合入master并推GitHub供家里直接读取，且不动现有开发和运行数据。独立codex/integrate-unfinished-handoff-20261024从fresh c5a4e889正常无冲突合入原4878d91b/4994da69，增加固定master总交接链接和家里七节指令的必读路径；16文件均文档/生成投影，业务源无差异。features生成/检查、23本地链接、986进度不变及bug ID唯一已核，原目录81项与R12树281项差异的原件SHA、两树HEAD/index/状态及R12 MERGE_HEAD均与本轮开始严格一致。仅Git文档发布，不起停服务或访问运行数据；最终提交与远端master回读从本轮Git历史核对。家里入口docs/handoffs/2026-10-24-unfinished-tasks.md，读取后沿各原任务交接续做，新机实操未据此通过。
