@@ -8,7 +8,7 @@ import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import './creative-team-center.css';
 
 export type TeamConfigurationNavigation = { id: string; personaId: string };
-type Props = { onOpenProject: (id: string) => void; selectionRequest?: TeamConfigurationNavigation; embedded?: boolean };
+type Props = { onOpenProject: (id: string) => void; selectionRequest?: TeamConfigurationNavigation; embedded?: boolean; onRunPersona?: (personaId: string) => void };
 type Selection = { kind: TeamDocumentKind; key: string };
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 const short = (value?: string) => value ? `${value.slice(0, 10)}…` : '未记录';
@@ -24,7 +24,7 @@ export default function CreativeTeamCenter(props: Props) {
   return <TeamWorkspace key={`${session.workspace.id}:${session.user.id}`} {...props} identity={current.current} current={() => current.current} recheck={refreshDeveloperAccess} />;
 }
 
-function TeamWorkspace({ identity, current, recheck, onOpenProject, selectionRequest, embedded = false }: Props & { identity: TeamIdentity; current: () => TeamIdentity | null; recheck: () => Promise<boolean> }) {
+function TeamWorkspace({ identity, current, recheck, onOpenProject, selectionRequest, embedded = false, onRunPersona }: Props & { identity: TeamIdentity; current: () => TeamIdentity | null; recheck: () => Promise<boolean> }) {
   const alive = useRef(true), selectionEpoch = useRef(0), busyRef = useRef(false);
   const [denied, setDenied] = useState(false);
   const deniedRef = useRef(false);
@@ -148,6 +148,7 @@ function TeamWorkspace({ identity, current, recheck, onOpenProject, selectionReq
         <main className="ct-editor" aria-label="专业配置编辑区">
           {selection && <><header className="ct-editor-head"><div><p>{selection.kind === 'definition' ? '岗位定义' : '团队配方'}</p><h2>{selection.kind === 'definition' ? `${persona?.name ?? ''} ${persona?.title ?? selection.key}` : catalog.recipeTemplates.find(row => row.workType === selection.key)?.displayName ?? selection.key}</h2></div><span className="ct-mono">{selection.key}</span></header>
             <dl className="ct-capabilities"><div><dt>可配置</dt><dd>专业草案</dd></div><div><dt>实际可执行</dt><dd>{selection.kind === 'definition' ? persona?.available ? '已接原任务合同' : '适配器尚未接入' : '以试装配回执为准'}</dd></div><div><dt>实测质量</dt><dd>到运行页核对证据</dd></div><div><dt>当前生效</dt><dd>{view ? view.enabled && view.activeRef ? `配置 v${view.activeRef.revision}` : view.activeRef ? '已停止新派发' : selection.kind === 'definition' && persona?.available ? '内置原定义' : '尚无生效配置' : '正在读取'}</dd></div></dl>
+            {selection.kind === 'definition' && onRunPersona && <div className="ct-save-actions"><button type="button" disabled={!!busy || !persona?.available} onClick={() => onRunPersona(selection.key)}>运行此岗位</button><span className="ct-muted">运行会另选工程、准备并确认；不包含这里未保存的草案。</span></div>}
             {!persona?.available && selection.kind === 'definition' && <p className="ct-note">{persona?.availabilityReason || '此专业可以编辑草案，当前不能通过配置获得执行能力。'}</p>}
             {draft && <p className="ct-note">本机草稿基于配置 v{draft.baseRevision}。{view && draft.baseRevision !== view.headRevision ? '服务端已有新修订；保留原CAS草稿，保存会核对冲突。' : '切换页面后可从原账号继续。'}</p>}
             {!persisted && <p className="ct-error" role="alert">当前修改只在本页，未能可靠保存。请复制草稿，恢复存储后再保存修订。</p>}

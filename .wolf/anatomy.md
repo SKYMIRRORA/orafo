@@ -1508,3 +1508,11 @@
 - `08-源码差距与职责边界.md` — 08 源码差距、唯一权威与接入职责 (~3356 tok)
 - `09-计划编译与增量返工开发规格.md` — 09 计划编译、范围保护与增量返工 (~2714 tok)
 - `10-五场景交付与实施决策.md` — 10 五场景交付合同与实施决策 (~5024 tok)
+
+- `backend/internal/drama/professional_catalog.go`, `professional_catalog.json`, `professional.schema.json` — 36独立专业文字任务、唯一结果类型、严格schema与读取/提交操作注册。
+- `backend/internal/drama/testdata/professional_payloads.json` — 逐岗手写有效结果，用于严格合同及真实运行验证。
+- `backend/internal/harness/drama_agents_professional.go`, `drama_professional_http.go` — 实体原JSON固定源、原读取/提案/final证据、统一结算控制投影和developer发送/HTTP闸。
+- `backend/internal/data/professional_runtime_pg_test.go`, `backend/internal/harness/drama_professional_runtime_pg_test.go`, `drama_professional_metadata_pg_test.go` — 全岗显式启用、真实Run/原artifact、Meter/unknown和数值元数据专项。
+- `web/components/developer-agent-runner.tsx`, `developer-agent-runner.css`, `web/lib/orafo/developer-agent-runner.ts` — 同岗运行/固定来源与配置、明确确认、原ID journal/完整产物；操作journal不存来源正文。
+- `backend/internal/httpapi/drama_professional_browser_pg_test.go` — opt-in隔离真实PG/HTTP/loopback长驻UI验收。
+- `docs/design/2026-10-25-professional-agent-runtime.md` — 36任务映射/系统接线/当前执行边界。

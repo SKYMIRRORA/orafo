@@ -39,6 +39,7 @@ type Service struct {
 	dramaDirectorCandidateReader DramaDirectorCandidateReader
 	dramaDirectorAdopter         DramaDirectorAdopter
 	dramaDirectorAdoptionReader  DramaDirectorAdoptionReader
+	dramaDeveloperAuthorize      func(*http.Request) error
 }
 
 func NewService(pool *pgxpool.Pool, temporal client.Client, g *gateway.Gateway) *Service {
@@ -48,7 +49,10 @@ func (s *Service) SetAuthorize(f func(*http.Request) (workspaceID, actorID strin
 	s.authorize = f
 }
 func (s *Service) SetProjectAccess(f ProjectAccess) { s.projectAccess = f }
-func (s *Service) SetAssetLoader(f AssetLoader)     { s.loadAsset = f }
+func (s *Service) SetDramaDeveloperAuthorize(f func(*http.Request) error) {
+	s.dramaDeveloperAuthorize = f
+}
+func (s *Service) SetAssetLoader(f AssetLoader) { s.loadAsset = f }
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)

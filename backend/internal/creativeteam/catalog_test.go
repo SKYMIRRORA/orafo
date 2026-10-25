@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"orafo/internal/drama"
 )
 
 func catalogDefinition(t *testing.T, id string) Definition {
@@ -47,7 +49,8 @@ func TestCatalogKeepsProfessionalSourceAndActualRuntimeAvailability(t *testing.T
 		}
 		if p.Available {
 			available++
-			if !availableRoles[p.PersonaID] || p.PersonaID != "episode_writer" && p.PersonaID != "script_reviewer" && p.PersonaID != "director" {
+			professional, registered := drama.ProfessionalTaskForRole(p.PersonaID)
+			if !availableRoles[p.PersonaID] || !registered || professional.RoleID != p.PersonaID {
 				t.Fatal("invented capability", p)
 			}
 		}
@@ -59,7 +62,7 @@ func TestCatalogKeepsProfessionalSourceAndActualRuntimeAvailability(t *testing.T
 			t.Fatalf("default %s: %v", p.PersonaID, err)
 		}
 	}
-	if registered != 14 || available != len(availableRoles) {
+	if registered != 36 || available != 36 || available != len(availableRoles) {
 		t.Fatalf("runtime identity changed %d/%d", registered, available)
 	}
 	for _, p := range c.SpecialtyProfiles {
@@ -105,8 +108,11 @@ func TestDefinitionValidationCannotExpandAuthority(t *testing.T) {
 	}
 	d := catalogDefinition(t, "knowledge_editor")
 	r := ValidateDefinition(d)
-	if !r.Valid || r.Executable {
-		t.Fatalf("unregistered persona must remain useful draft: %+v", r)
+	if !r.Valid || !r.Executable || CheckTask(d, "professional.knowledge_editor") != nil {
+		t.Fatalf("registered knowledge text task must be executable: %+v", r)
+	}
+	if CheckTask(d, "shot.plan") == nil || CheckTask(d, "professional.producer") == nil {
+		t.Fatal("professional role borrowed another role's task")
 	}
 	minimum := catalogDefinition(t, "episode_writer")
 	minimum.Limits["deadlineMs"] = 1000
@@ -172,8 +178,15 @@ func TestRecipeFrozenRefsIndependentReviewAndUnavailableModalities(t *testing.T)
 	}
 	for _, r = range c.RecipeTemplates[1:] {
 		report := ValidateRecipe(r)
-		if !report.Valid || report.Executable {
-			t.Fatalf("unavailable recipe cannot stage: %s %+v", r.WorkType, report)
+		if !report.Valid || !report.Executable {
+			t.Fatalf("professional text recipe cannot stage: %s %+v", r.WorkType, report)
+		}
+		for _, slot := range r.Slots {
+			for _, taskType := range slot.TaskTypes {
+				if _, err := drama.Task(taskType); err != nil {
+					t.Fatalf("recipe advertises unavailable task %s: %v", taskType, err)
+				}
+			}
 		}
 	}
 }

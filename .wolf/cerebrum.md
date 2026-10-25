@@ -1253,3 +1253,5 @@ budget_tokens: 2000
 
 - [2026-10-24 R01管理上线] 活主站不能整包覆盖canonical较新导演/道具链；按实际冻结后端移植首批控制面，旧97+117+120明确非连续集合，本机兼容集不含远端第三批122制作记忆链。full-file核验耗时与DB/Temporal新鲜窗口分开，初始receipt仍60s；最终持有精确Web句柄，Node hrtime与Windows Stopwatch同单调时钟域实测后把截止约束核到Kill前，不靠放大超时。
 - [2026-10-24 R01真实读取归因] client全部GET不等于全库零写：原会话期限续期、3秒日报心跳/过期租约claim、既有personal conversations GET的15min派生cache生成与过期>1day空cache清理均须精确归因，源历史/Run/费用保持。后台榜单30min失败尝试只动水位时，优先该轮后fresh全表备份而不是新增整表豁免。CUA kernel故障/open queued可与独立主站真实headless读页截图并列，不能冒称当前用户tab已开。
+
+2026-10-25 R-1024-01：professional.<personaId>是显式启用固定定义的独立文字任务，不能回退legacy或借short_drama；原角色共用不能当同任务合同，legacy finding仅script.audit/recheck。专业source保PG原JSON数字为完整字符串，prepare/send/settle/resume/accept使用同一投影；提交前真实read证据与所有嵌套sourceRef核对，final必须等于本代已提交payload。Meter之后发送仍核developer；unknown只回原attempt。主站兼容40任务，canonical42，媒体/实见/采用不扩大。

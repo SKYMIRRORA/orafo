@@ -30,6 +30,7 @@ type Activities struct {
 	Meter                      ProviderMeter
 	DevImageCap                int
 	Authorize                  ProjectAccess
+	DramaDeveloperAuthorize    ProjectAccess
 	Sink                       ArtifactSink
 	LoadAsset                  AssetLoader
 	SeriesLocal                *SeriesLocal
@@ -850,6 +851,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		// without holding database locks across provider I/O or replacing it.
 		if e = a.guard(ctx, run); e == nil {
 			e = a.Repo.checkDramaRun(ctx, run)
+		}
+		if e == nil {
+			e = a.guardProfessionalProvider(ctx, run)
 		}
 		if e == nil {
 			e = a.Repo.CheckDramaMemoryAttempt(ctx, run, op)

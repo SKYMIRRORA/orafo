@@ -22,6 +22,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -68,6 +69,14 @@ func main() {
 	}
 	act := &harness.Activities{Repo: harness.NewRepository(store.Pool), Gateway: gw, Meter: store, SpoolRoot: filepath.Join(root, "runtime-spool"), DevImageCap: imageCap}
 	act.CouncilExternalRead = council.NewExternalObserver().ReadTool
+	act.DramaDeveloperAuthorize = func(_ context.Context, _, actor, _ string) error {
+		for _, id := range strings.FieldsFunc(os.Getenv("ORAFO_DEVELOPER_USER_IDS"), func(r rune) bool { return r == ',' || r == ' ' || r == '\n' || r == '\r' || r == '\t' }) {
+			if domain.ValidID(actor) && strings.ToLower(strings.TrimSpace(id)) == actor {
+				return nil
+			}
+		}
+		return &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "专业岗位派发需要当前开发者授权"}
+	}
 	act.SandboxClient = harness.SandboxClientFromEnv()
 	act.SandboxLoadAsset = harness.SandboxAssetLoader(store, assetStore)
 	act.SandboxProfileDigest = os.Getenv("ORAFO_SANDBOX_PROFILE_DIGEST")

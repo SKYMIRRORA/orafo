@@ -29,6 +29,8 @@ type DramaPreparePolicy struct {
 	MemberName       string                       `json:"memberName,omitempty"`
 	Limits           map[string]int               `json:"limits"`
 	MemoryPolicy     creativeteam.RetrievalPolicy `json:"memoryPolicy"`
+	Model            string                       `json:"model,omitempty"`
+	ConfigurationID  string                       `json:"configurationId,omitempty"`
 }
 
 // The private snapshot retains CreativeTeam for admission/compilation. HTTP
@@ -89,11 +91,11 @@ func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, ta
 		}
 		return DramaPreparePolicy{}, err
 	}
-	_, resources, err := dramaSourceResourcesTx(ctx, tx, scope, target, revision)
+	_, resources, err := dramaTaskSourceResourcesTx(ctx, tx, scope, target, revision, taskType)
 	if err != nil {
 		return DramaPreparePolicy{}, err
 	}
-	if task.RoleID == "director" {
+	if task.RoleID == "director" && !isProfessionalTask(taskType) {
 		if err = validateDramaDirectorSourceTx(ctx, tx, scope, target, resources); err != nil {
 			return DramaPreparePolicy{}, err
 		}
@@ -168,6 +170,10 @@ func (s *Service) dramaPreparePolicyHTTP(w http.ResponseWriter, r *http.Request)
 		writeDramaError(w, invocationError("DRAMA_SCOPE_INVALID", "请选择明确工程、分支和目标"))
 		return
 	}
+	if err = s.authorizeProfessionalHTTP(r, q.Get("taskType")); err != nil {
+		writeDramaError(w, err)
+		return
+	}
 	scope, err := s.dramaHTTPScope(r, q.Get("projectId"), q.Get("branchId"))
 	if err != nil {
 		writeDramaError(w, err)
@@ -177,6 +183,14 @@ func (s *Service) dramaPreparePolicyHTTP(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		writeDramaError(w, err)
 		return
+	}
+	if isProfessionalTask(q.Get("taskType")) && s.Gateway != nil {
+		capability, configuration, e := s.Gateway.MethodConfiguration("text.generate")
+		if e != nil {
+			writeDramaError(w, e)
+			return
+		}
+		out.Model, out.ConfigurationID = capability.Model, configuration
 	}
 	writeJSON(w, http.StatusOK, out)
 }

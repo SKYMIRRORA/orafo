@@ -81,7 +81,13 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 	}
 	result, err := a.Repo.ExecuteDramaTool(ctx, run, step, call.ID, operation, args, func(tx pgx.Tx, current DramaTaskBinding) (json.RawMessage, error) {
 		var result json.RawMessage
-		if operation == "drama.script.revision.read" {
+		if operation == "drama.professional.input.read" {
+			var err error
+			result, err = dramaProfessionalRead(current, args, call.ID)
+			if err != nil {
+				return nil, err
+			}
+		} else if operation == "drama.script.revision.read" {
 			var request dramaReadArgs
 			if err := json.Unmarshal(args, &request); err != nil {
 				return nil, err
@@ -117,7 +123,9 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 			if err != nil {
 				return nil, err
 			}
-			if current.RoleID == "director" {
+			if isProfessionalTask(current.TaskType) {
+				err = validateProfessionalEvidence(current, request.Payload, receipts)
+			} else if current.RoleID == "director" {
 				err = validateDramaDirectorEvidenceTx(ctx, tx, current, operation, request.Payload, receipts)
 			} else {
 				err = validateDramaEvidence(current, request.Payload, receipts)
@@ -256,6 +264,12 @@ func (r *Repository) ValidateDramaResultEvidence(ctx context.Context, run Run, p
 	receipts, err := r.DramaReadReceiptsTx(ctx, tx, binding)
 	if err != nil {
 		return err
+	}
+	if isProfessionalTask(binding.TaskType) {
+		if err = validateProfessionalEvidence(binding, payload, receipts); err != nil {
+			return err
+		}
+		return validateProfessionalFinalTx(ctx, tx, binding, payload)
 	}
 	if binding.RoleID == "director" {
 		return validateDramaDirectorEvidenceTx(ctx, tx, binding, "drama.role.result", payload, receipts)

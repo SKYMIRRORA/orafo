@@ -255,7 +255,10 @@ func TestCreativeTeamPGActionIdempotencyAndIndependentActivationCAS(t *testing.T
 
 func TestCreativeTeamPGUnavailableDraftCannotStageOrActivate(t *testing.T) {
 	s, p, _ := fixture(t)
-	d := creativeTeamTestDefinition(t, "colorist")
+	d := creativeTeamTestDefinition(t, "art")
+	// Professional text planning is available for every persona; the original
+	// media operation still cannot be enabled by storing a definition.
+	d.OperationIDs = []string{"drama.art.propose_design"}
 	saved := creativeTeamTestSave(t, s, p, d, 0)
 	creativeTeamTestAction(t, s, p, saved.Ref, "validate", 0)
 	stage := creativeTeamTestAction(t, s, p, saved.Ref, "stage", 0)

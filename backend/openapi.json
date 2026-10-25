@@ -69516,6 +69516,10 @@
             "format": "uuid",
             "type": "string"
           },
+          "configurationId": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
           "definitionRef": {
             "additionalProperties": false,
             "properties": {
@@ -69656,6 +69660,9 @@
             ],
             "type": "object"
           },
+          "model": {
+            "type": "string"
+          },
           "policyDigest": {
             "pattern": "^[a-f0-9]{64}$",
             "type": "string"
@@ -69696,9 +69703,42 @@
           },
           "roleId": {
             "enum": [
+              "accessibility_editor",
+              "animation_designer",
+              "art",
+              "asset_coordinator",
+              "audience_researcher",
+              "colorist",
+              "comic_layout",
+              "commerce_director",
+              "compositor",
+              "continuity",
               "director",
+              "edit_delivery",
               "episode_writer",
-              "script_reviewer"
+              "final_qc",
+              "graphic_designer",
+              "head_writer",
+              "image_prompt_compiler",
+              "knowledge_editor",
+              "localization_editor",
+              "music_supervisor",
+              "performance_director",
+              "producer",
+              "prop_designer",
+              "prose_editor",
+              "release",
+              "research_rights",
+              "scene_designer",
+              "script_reviewer",
+              "shot_execution",
+              "sound",
+              "source_analyst",
+              "spatial_previs",
+              "storyboard_artist",
+              "topic_planner",
+              "video_prompt_compiler",
+              "voice_director"
             ],
             "type": "string"
           },
@@ -69714,6 +69754,42 @@
             "enum": [
               "episode.draft",
               "episode.revise",
+              "professional.accessibility_editor",
+              "professional.animation_designer",
+              "professional.art",
+              "professional.asset_coordinator",
+              "professional.audience_researcher",
+              "professional.colorist",
+              "professional.comic_layout",
+              "professional.commerce_director",
+              "professional.compositor",
+              "professional.continuity",
+              "professional.director",
+              "professional.edit_delivery",
+              "professional.episode_writer",
+              "professional.final_qc",
+              "professional.graphic_designer",
+              "professional.head_writer",
+              "professional.image_prompt_compiler",
+              "professional.knowledge_editor",
+              "professional.localization_editor",
+              "professional.music_supervisor",
+              "professional.performance_director",
+              "professional.producer",
+              "professional.prop_designer",
+              "professional.prose_editor",
+              "professional.release",
+              "professional.research_rights",
+              "professional.scene_designer",
+              "professional.script_reviewer",
+              "professional.shot_execution",
+              "professional.sound",
+              "professional.source_analyst",
+              "professional.spatial_previs",
+              "professional.storyboard_artist",
+              "professional.topic_planner",
+              "professional.video_prompt_compiler",
+              "professional.voice_director",
               "script.audit",
               "script.recheck",
               "shot.plan",
@@ -71084,7 +71160,7 @@
             }
           }
         ],
-        "description": "Only the six implemented text task types. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version.",
+        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; they cannot use candidate/rework shortcuts, generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version.",
         "properties": {
           "branchId": {
             "anyOf": [
@@ -71450,6 +71526,42 @@
             "enum": [
               "episode.draft",
               "episode.revise",
+              "professional.accessibility_editor",
+              "professional.animation_designer",
+              "professional.art",
+              "professional.asset_coordinator",
+              "professional.audience_researcher",
+              "professional.colorist",
+              "professional.comic_layout",
+              "professional.commerce_director",
+              "professional.compositor",
+              "professional.continuity",
+              "professional.director",
+              "professional.edit_delivery",
+              "professional.episode_writer",
+              "professional.final_qc",
+              "professional.graphic_designer",
+              "professional.head_writer",
+              "professional.image_prompt_compiler",
+              "professional.knowledge_editor",
+              "professional.localization_editor",
+              "professional.music_supervisor",
+              "professional.performance_director",
+              "professional.producer",
+              "professional.prop_designer",
+              "professional.prose_editor",
+              "professional.release",
+              "professional.research_rights",
+              "professional.scene_designer",
+              "professional.script_reviewer",
+              "professional.shot_execution",
+              "professional.sound",
+              "professional.source_analyst",
+              "professional.spatial_previs",
+              "professional.storyboard_artist",
+              "professional.topic_planner",
+              "professional.video_prompt_compiler",
+              "professional.voice_director",
               "script.audit",
               "script.recheck",
               "shot.plan",
@@ -269826,6 +269938,12 @@
           "available": {
             "type": "boolean"
           },
+          "displayName": {
+            "type": "string"
+          },
+          "executionKind": {
+            "type": "string"
+          },
           "operationIds": {
             "anyOf": [
               {
@@ -269842,11 +269960,37 @@
           "outputType": {
             "type": "string"
           },
+          "requiredInputs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reviewerRoleId": {
             "type": "string"
           },
           "roleId": {
             "type": "string"
+          },
+          "targetKinds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "taskType": {
             "type": "string"
@@ -272131,6 +272275,9 @@
           "branchId": {
             "type": "string"
           },
+          "configurationId": {
+            "type": "string"
+          },
           "definitionRef": {
             "anyOf": [
               {
@@ -272163,6 +272310,9 @@
           },
           "memoryPolicy": {
             "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"
+          },
+          "model": {
+            "type": "string"
           },
           "policyDigest": {
             "type": "string"
@@ -362654,6 +362804,42 @@
               "enum": [
                 "episode.draft",
                 "episode.revise",
+                "professional.accessibility_editor",
+                "professional.animation_designer",
+                "professional.art",
+                "professional.asset_coordinator",
+                "professional.audience_researcher",
+                "professional.colorist",
+                "professional.comic_layout",
+                "professional.commerce_director",
+                "professional.compositor",
+                "professional.continuity",
+                "professional.director",
+                "professional.edit_delivery",
+                "professional.episode_writer",
+                "professional.final_qc",
+                "professional.graphic_designer",
+                "professional.head_writer",
+                "professional.image_prompt_compiler",
+                "professional.knowledge_editor",
+                "professional.localization_editor",
+                "professional.music_supervisor",
+                "professional.performance_director",
+                "professional.producer",
+                "professional.prop_designer",
+                "professional.prose_editor",
+                "professional.release",
+                "professional.research_rights",
+                "professional.scene_designer",
+                "professional.script_reviewer",
+                "professional.shot_execution",
+                "professional.sound",
+                "professional.source_analyst",
+                "professional.spatial_previs",
+                "professional.storyboard_artist",
+                "professional.topic_planner",
+                "professional.video_prompt_compiler",
+                "professional.voice_director",
                 "script.audit",
                 "script.recheck",
                 "shot.plan",

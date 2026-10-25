@@ -108,7 +108,7 @@ func (r *Repository) dramaCandidateReviewsTx(ctx context.Context, tx pgx.Tx, p P
 			return nil, nil, err
 		}
 		var b DramaTaskBinding
-		if json.Unmarshal(raw, &b) != nil || b.RoleID != "script_reviewer" {
+		if json.Unmarshal(raw, &b) != nil || b.RoleID != "script_reviewer" || (b.TaskType != "script.audit" && b.TaskType != "script.recheck") {
 			continue
 		}
 		var report struct {
@@ -238,6 +238,10 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 		var method, planID string
 		err = s.Repo.Pool.QueryRow(r.Context(), `SELECT c.method,c.receipt,c.plan_id FROM drama_agent_commands c JOIN production_plans p ON p.id=c.plan_id WHERE c.command_id=$1 AND c.actor_id=$2 AND p.workspace_id=$3 AND p.project_id=$4 AND p.branch_id=$5`, chi.URLParam(r, "commandID"), scope.ActorID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&method, &receipt, &planID)
 		if err != nil {
+			writeDramaError(w, err)
+			return
+		}
+		if err = s.authorizeProfessionalPlanHTTP(r, planID); err != nil {
 			writeDramaError(w, err)
 			return
 		}
