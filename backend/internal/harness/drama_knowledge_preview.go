@@ -19,6 +19,31 @@ import (
 const dramaKnowledgeMaxEntries = 3
 const dramaKnowledgeMaxCharacters = 12000
 
+func dramaKnowledgeTaskAllowed(taskType string) bool {
+	switch taskType {
+	case "episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise":
+		return true
+	default:
+		return false
+	}
+}
+
+func checkDramaKnowledgeTask(taskType string) error {
+	if !dramaKnowledgeTaskAllowed(taskType) {
+		return invocationError("DRAMA_KNOWLEDGE_TASK_UNSUPPORTED", "本批知识选用只支持原编剧、审校与导演六种任务；专业文字任务保持原能力")
+	}
+	return nil
+}
+
+// Policy exposure must agree with the direct-selection API. This does not
+// change a stored definition or reject an inherited producer provenance pin.
+func DramaKnowledgePolicyForTask(taskType string, policy creativeteam.RetrievalPolicy) creativeteam.RetrievalPolicy {
+	if !dramaKnowledgeTaskAllowed(taskType) {
+		return creativeteam.RetrievalPolicy{Mode: "disabled"}
+	}
+	return policy
+}
+
 func knowledgeInvalid(message string) error {
 	return invocationError("DRAMA_KNOWLEDGE_INVALID", message)
 }
@@ -99,6 +124,11 @@ func knowledgeRecordSelection(v dramaKnowledgeRecord, inherited bool) DramaKnowl
 }
 
 func validateDramaKnowledgeRecord(scope Scope, target, taskType, goal string, s *DramaKnowledgeSelection, v dramaKnowledgeRecord, e, c int, direct bool) error {
+	if direct {
+		if err := checkDramaKnowledgeTask(taskType); err != nil {
+			return err
+		}
+	}
 	if v.Invalidated || v.PayloadDeleted {
 		return knowledgeUnavailable("原知识预览已失效或删除；不会换原ID重取新正文")
 	}
@@ -119,6 +149,9 @@ func validateDramaKnowledgeRecord(scope Scope, target, taskType, goal string, s 
 
 func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, target, taskType, query string) (DramaKnowledgeSourcePage, error) {
 	out := DramaKnowledgeSourcePage{ProjectID: scope.ProjectID, BranchID: scope.BranchID, TargetObjectID: target, TaskType: taskType, Sources: []data.KnowledgeSource{}}
+	if err := checkDramaKnowledgeTask(taskType); err != nil {
+		return out, err
+	}
 	tx, err := r.Pool.Begin(ctx)
 	if err != nil {
 		return out, err
@@ -150,6 +183,9 @@ func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, tar
 
 func (r *Repository) DramaKnowledgePreview(ctx context.Context, scope Scope, in DramaKnowledgePreviewRequest) (DramaKnowledgePreview, error) {
 	out := DramaKnowledgePreview{}
+	if err := checkDramaKnowledgeTask(in.TaskType); err != nil {
+		return out, err
+	}
 	in.Goal = strings.TrimSpace(in.Goal)
 	if !domain.ValidID(in.ID) || in.ProjectID != scope.ProjectID || in.BranchID != scope.BranchID || in.Goal == "" || !utf8.ValidString(in.Goal) || utf8.RuneCountInString(in.Goal) > 8000 || len(in.Entries) < 1 || len(in.Entries) > dramaKnowledgeMaxEntries {
 		return out, knowledgeInvalid("知识预览须保留原ID、范围、完整要求和1至3条固定来源")
@@ -249,6 +285,9 @@ func dramaKnowledgePreviewTx(ctx context.Context, tx pgx.Tx, scope Scope, target
 
 func (r *Repository) DramaKnowledgePreviewRecord(ctx context.Context, scope Scope, target, taskType, id, queryDigest string) (DramaKnowledgePreview, error) {
 	var out DramaKnowledgePreview
+	if err := checkDramaKnowledgeTask(taskType); err != nil {
+		return out, err
+	}
 	if !domain.ValidSHA256(queryDigest) {
 		return out, knowledgeInvalid("原知识预览恢复须保留完整要求摘要")
 	}

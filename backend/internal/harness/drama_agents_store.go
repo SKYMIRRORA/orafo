@@ -309,6 +309,21 @@ func (r *Repository) SaveDramaFinalResult(ctx context.Context, run Run, step int
 	if !exists {
 		return "", dramaStoreError("DRAMA_MODEL_RECEIPT_MISSING", "最终回复缺少真实模型步")
 	}
+	if isProfessionalTask(b.TaskType) {
+		var final drama.RoleResult
+		if e = drama.StrictDecode(raw, &final); e != nil {
+			return "", e
+		}
+		if final.InputDigest != b.InputDigest || final.TaskType != b.TaskType {
+			return "", invocationError("DRAMA_INPUT_DIGEST_MISMATCH", "最终结果不属于本任务")
+		}
+		if e = drama.ValidatePayload(b.TaskType, raw); e != nil {
+			return "", e
+		}
+		if e = validateProfessionalFinalTx(ctx, tx, b, final.Payload); e != nil {
+			return "", e
+		}
+	}
 	id, e := r.SaveDramaProposalTx(ctx, tx, b, "final-result", "drama.role.result", raw)
 	if e != nil {
 		return "", e

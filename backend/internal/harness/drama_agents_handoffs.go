@@ -223,7 +223,11 @@ func dramaResourcePurpose(b DramaTaskBinding, artifactID, digest string) (string
 }
 
 func (r *Repository) DramaReadReceiptsTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding) ([]json.RawMessage, error) {
-	rows, e := tx.Query(ctx, `SELECT result FROM drama_agent_tool_calls WHERE task_id=$1 AND generation=$2 AND operation_id='drama.script.revision.read' AND status='succeeded' ORDER BY created_at,call_id`, b.TaskID, b.Generation)
+	operation := "drama.script.revision.read"
+	if isProfessionalTask(b.TaskType) {
+		operation = "drama.professional.input.read"
+	}
+	rows, e := tx.Query(ctx, `SELECT result FROM drama_agent_tool_calls WHERE task_id=$1 AND generation=$2 AND operation_id=$3 AND status='succeeded' ORDER BY created_at,call_id`, b.TaskID, b.Generation, operation)
 	if e != nil {
 		return nil, e
 	}

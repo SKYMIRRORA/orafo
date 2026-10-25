@@ -13662,8 +13662,719 @@
       "last_seen": "2026-10-24T13:56:35.033Z"
     },
     {
+      "id": "agent-management-snapshot-hold-status-20261024",
+      "timestamp": "2026-10-24T09:31:01.420Z",
+      "error_message": "Private read-only baseline summary queried billing_holds.state, but the real column is status.",
+      "file": ".local/agent-management-live/database-snapshot.mjs",
+      "root_cause": "The helper assumed the runtime state field name also applied to billing holds; its PostgreSQL error stopped before backup or any write.",
+      "fix": "Use the existing billing_holds.status column, retain the first failure, rerun the repeatable-read hash baseline and full backup. No data mutation occurred.",
+      "tags": [
+        "R-1024-01",
+        "local-tooling",
+        "backup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:31:01.420Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-runner-esm",
+      "timestamp": "2026-10-24T09:38:28.423Z",
+      "error_message": "ReferenceError: require is not defined in ES module scope",
+      "file": ".local/agent-management-live/validation/run-tests.mjs",
+      "root_cause": "The local validation runner had a .mjs extension but used CommonJS require, so it exited before starting any product test.",
+      "fix": "Retained the original runner and failure record, then used native ES module imports before starting the real isolated regression.",
+      "tags": [
+        "validation-harness",
+        "node",
+        "esm",
+        "agent-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:38:28.423Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-postgres-wal-panic",
+      "timestamp": "2026-10-24T09:34:57.275Z",
+      "error_message": "PANIC: could not write to file pg_wal/xlogtemp.146: Interrupted system call; unexpected EOF and SQLSTATE 57P03 during isolated tests",
+      "file": ".local/agent-management-live/validation/pgdata",
+      "root_cause": "The isolated PostgreSQL 18.6 server aborted while writing WAL on its Windows host bind mount; recovery then rejected connections. The observed failure is an environment/storage interruption, not ten independent product assertion failures.",
+      "fix": "Preserved all first-run events, server logs, state and mount identity. Stopped only the owned old container after all owners stopped using it; retained that container and bind data. Created a fresh PostgreSQL 18.6 cluster in a Linux Docker named volume on 55643 with default fsync settings and reran the entire four-package scope; final results are recorded separately in validation/v2.",
+      "tags": [
+        "postgres",
+        "wal",
+        "docker",
+        "windows-bind",
+        "isolated-validation",
+        "agent-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:34:57.275Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-schema-lock-cleanup",
+      "timestamp": "2026-10-24T09:39:20.778Z",
+      "error_message": "ERROR: out of shared memory; HINT: increase max_locks_per_transaction; DROP SCHEMA CASCADE failed for two isolated test schemas",
+      "file": ".local/agent-management-live/validation/v2",
+      "root_cause": "Concurrent large isolated schema migration/drop and rehearsal restore exceeded PostgreSQL default shared lock capacity. Go test cleanup helpers ignore DROP errors, so product assertions passed but two schemas remained. This is an isolated validation environment/cleanup failure, not a product lifecycle assertion failure.",
+      "fix": "Preserved v2 test events and server logs, coordinated all consumers to stop DDL/API, set max_locks_per_transaction=512 only on the owned 55643 PostgreSQL and restarted the same named-volume container. Checked fsync=on and all databases preserved, dumped and serially removed only the two owned validation schemas, then started the same full four-package scope with -p 1. Final result is recorded separately in v3-lock512-serial.",
+      "tags": [
+        "postgres",
+        "max-locks",
+        "schema-cleanup",
+        "validation-harness",
+        "isolated-validation",
+        "agent-management"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-24T09:39:20.778Z"
+    },
+    {
+      "id": "agent-management-validation-20261024-final-check-shell-quoting",
+      "timestamp": "2026-10-24T09:51:06.186Z",
+      "error_message": "PowerShell ParserError: Missing file specification after redirection operator",
+      "file": ".local/agent-management-live/validation/final-check-v3.mjs",
+      "root_cause": "An inline node -e final-check wrapper embedded SQL in double quotes with POSIX-style escaping; PowerShell parsed the SQL comparison operator before Node ran. The four-package regression had already completed successfully; this failed wrapper did not execute a database command.",
+      "fix": "Saved the final-check code as an ignored ES module and executed the file directly. Final validation then confirmed 43 PASS, zero FAIL or SKIP, zero remaining schemas, and zero new PostgreSQL environment errors.",
+      "tags": [
+        "powershell",
+        "quoting",
+        "validation-harness",
+        "agent-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T09:51:06.186Z"
+    },
+    {
+      "id": "agent-management-20261024-shadow-unref",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Unref shadow API exited after owning tool helper returned",
+      "file": ".local/agent-management-live/start-shadow-api.mjs",
+      "root_cause": "The tool process lifecycle ended the unowned detached helper before HTTP smoke.",
+      "fix": "Used a persistent owned execution session, recorded PID/executable, and ran the complete smoke against the isolated restored database.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-pack-support-files",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Release pack rejected three extra candidate source support files",
+      "file": ".local/agent-management-live/pack-release.mjs",
+      "root_cause": "Candidate parity tests needed two catalog documentation inputs and one test-only HTTP file beyond the initially sealed 2363 production files.",
+      "fix": "Preserved the rejection; explicitly reviewed exactly those three files and their hashes, verified the original2363 unchanged, then included all2366 in the complete final manifest.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-council-heartbeat",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Read-only cutover preflight rejected council_reports full-row digest drift",
+      "file": ".local/agent-management-live/ops/preflight.mjs",
+      "root_cause": "An existing running report checkpoints every3seconds without prose/Run changes, refreshing exactly revision/updated time/lease fields.",
+      "fix": "Kept the failed preflight and main running. Independently compared all2542 leaf fields and retained all2537 unchanged fields, then prepared a fixed-report, phase-bound five-field heartbeat guard with separately checked lease transfer; other original tables and all business fields remain exact.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-ui-search-role",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Playwright could not locate search input as textbox",
+      "file": "e2e/agent-management.spec.ts",
+      "root_cause": "The product input is type=search and exposes searchbox semantics.",
+      "fix": "Changed the isolated test to the correct searchbox role; complete real API lifecycle and responsive UI passed, product semantics unchanged.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-candidate-test-helper",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "undefined testUUID in compatible test source",
+      "file": ".local/agent-management-live/backend-candidate/source/backend/internal/dramaagents",
+      "root_cause": "First-wave test sources referenced a helper absent from the older frozen runtime baseline.",
+      "fix": "Added a test-only local UUID helper and reran all compatible package checks; production entrypoints and original role catalog were preserved.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-private-config-output",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "A whole private isolated database config was accidentally returned by a read helper",
+      "file": ".local/agent-management-live/rehearsal-db-v2.json",
+      "root_cause": "Read-only inspection used Get-Content on an ignored secret-bearing helper file.",
+      "fix": "Subsequent code reads the config privately and returns only nonsecret evidence fields; no configuration values were written to tracked docs or sent to a service. Do not print complete local credential files.",
+      "tags": [
+        "R-1024-01",
+        "secret-hygiene",
+        "private-helper"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-buglog-root-shape",
+      "timestamp": "2026-10-24T10:15:47.958Z",
+      "error_message": "Private bug recorder expected entries but authority uses bugs",
+      "file": ".local/agent-management-live/record-bugs.cjs",
+      "root_cause": "The helper assumed an unverified JSON root shape and failed before writing.",
+      "fix": "Read the authority schema, selected bugs, and merged only missing IDs.",
+      "tags": [
+        "R-1024-01",
+        "validation-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T10:15:47.958Z"
+    },
+    {
+      "id": "agent-management-20261024-json-aggregate-lines",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "Heartbeat sampler failed to parse composite json_agg multiline output",
+      "file": ".local/agent-management-live/ops-v2/council-heartbeat.mjs",
+      "root_cause": "PostgreSQL json_agg of composite rows inserted line breaks inside the JSON value, while the local psql sampler selected one JSON object per line.",
+      "fix": "Retained the failed read-only sample, cast only the outer result to jsonb for a single line, then tested pure guards and real read-only sampling.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-process-time-precision",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "Held process StartTime differed from CIM CreationDate by sub-microsecond ticks",
+      "file": ".local/agent-management-live/ops-v2/stop-old.mjs",
+      "root_cause": "Windows Process exposes100ns ticks while CIM creation time was truncated to microseconds; byte equality would safely reject the correct old Web.",
+      "fix": "Compared the held handle time at CIM precision while still holding the original process handle and checking exact CIM path/command/parent/listener identity. Preserved the superseded plan and recaptured in a new version.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-docker-read-timeout",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "spawnSync docker ETIMEDOUT during read-only cutover heartbeat capture",
+      "file": ".local/agent-management-live/ops-v3/capture-plan.mjs",
+      "root_cause": "The Docker exec read did not return before its timeout; the tool wait also spanned a long pause. No service stop or SQL write had been issued.",
+      "fix": "Kept the failure, rechecked original116 API and Docker health, took a new full backup in a new directory, and reran the preflight without changing any timeout or integrity check.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-readonly-proof-review",
+      "timestamp": "2026-10-24T14:32:22.811Z",
+      "error_message": "Independent review found premature UI success, omitted new tables and numeric-PID stop race in private helpers",
+      "file": ".local/agent-management-live/main-readonly-ui.mjs; main-readonly-data-proof.mjs; ops-v2/stop-old.mjs",
+      "root_cause": "Early proof waited only visible controls and catalog; before/after snapshots covered only308 old tables. Initial stop followed long DB checks with a bare numeric PID.",
+      "fix": "Before any execution, required successful same-role documents response and enabled editor, protected all5 added tables too, and held/revalidated the original process handle immediately before the precise stop.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "cutover-guard"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:32:22.811Z"
+    },
+    {
+      "id": "agent-management-20261024-lease-anchor-expired",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Pre-cutover original report lease legitimately rotated after a long pause",
+      "file": ".local/agent-management-live/ops-v3/capture-plan.mjs",
+      "root_cause": "The original API reclaimed its expired report lease before cutover; a five-field baseline intentionally pinned the old token and safely rejected.",
+      "fix": "Verified only the sixth lease_token path changed, all2536 other leaves and original5process identities matched, proved old lease expiry, then versioned a fixed exact new five-field anchor without allowing arbitrary preStop token changes.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-knowledge-periodic-refresh",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Stop precheck rejected knowledge_meme_refresh scheduler timestamp drift",
+      "file": ".local/agent-management-live/ops-v4/stop-old.mjs",
+      "root_cause": "The original30min public feed refresh failed and updated five schedule timestamps; all27 other leaves and117knowledge rows remained identical.",
+      "fix": "Preserved the rejected no-stop attempt, sampled next_due26min away, and took a full fresh backup after that round. Kept full-table strict comparison; abandoned the unneeded knowledge whitelist draft.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-observation-budget",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Preflight expired during exact checks before any stop",
+      "file": ".local/agent-management-live/ops-v6/stop-old.mjs",
+      "root_cause": "The local script included lengthy full frozen-file rehashing in the same60s deadline as recent DB/Temporal observations.",
+      "fix": "Kept initial receipt freshness and all full hashes; started a separate60s monotonic deadline for DB/Temporal, checked it immediately before final identity capture and at held-handle Kill with same Windows monotonic clock domain. No timeout or data check was removed.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-start-file-policy",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Windows PowerShell blocked launching a local ps1 file under execution policy",
+      "file": ".local/agent-management-live/start-new-v7.ps1",
+      "root_cause": "The shell permits interactive authorized commands but local script-file execution is disabled. The old group had already stopped; no new controller was spawned by this rejected file invocation.",
+      "fix": "Executed the same reviewed Start-Process -WindowStyle Hidden commands through the existing tool shell, preserving all launcher/stopped guards. Did not change execution policy or load a bypass flag.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-get-cache-side-effects",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Post-UI strict data proof found personal_history_snapshots18→15 despite zero client mutations",
+      "file": ".local/agent-management-live/main-readonly-data-proof.mjs",
+      "root_cause": "The byte-identical old GET implementation garbage-collects expired owned empty snapshots and creates a15min derived personal history snapshot. Client GET-only does not imply zero database writes.",
+      "fix": "Reconstructed exact preUI18-row digest, proved14row hashes retained,4approved-owner expired empty caches deleted and1empty same-owner cache added within UI window. Fixed this exact attribution in proof, kept all source history/Run/fee/new management tables strict; no broad exclusion.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-runtime-observer-receipt",
+      "timestamp": "2026-10-24T15:22:37.957Z",
+      "error_message": "Raw running process identity comparison included an exited CIM observer",
+      "file": ".local/agent-management-live/ops-v7/guard.mjs",
+      "root_cause": "runtimeSnapshot(controllerPid) was called by that controller, so its own child PowerShell query appeared in the launch-time process list.",
+      "fix": "Preserved raw deep-equal failure and immutable running receipt; only excluded the one exact transient observer identity in derived final proof, then5resident processes and2listeners matched. Future samplers should exclude their own observer PID.",
+      "tags": [
+        "R-1024-01",
+        "live-management",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:22:37.957Z"
+    },
+    {
+      "id": "agent-management-20261024-generated-index-transient-open",
+      "timestamp": "2026-10-24T15:25:19.672Z",
+      "error_message": "features:build transient UNKNOWN open on generated feature-progress/index.html",
+      "file": "docs/design/feature-progress/index.html",
+      "root_cause": "The Windows write failed during a projection regeneration while a concurrent diff was reading generated outputs; the precise OS sharing cause was not established.",
+      "fix": "Stopped concurrent reading of changing outputs and reran build then check sequentially. Both passed without changing or bypassing generation rules.",
+      "tags": [
+        "R-1024-01",
+        "windows",
+        "projection",
+        "private-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:25:19.672Z"
+    },
+    {
+      "id": "agent-management-20261024-integration-helper-parent",
+      "timestamp": "2026-10-24T15:33:27.347Z",
+      "error_message": "Private integration helper could not be saved because its parent directory did not exist",
+      "file": ".local/agent-management-live/integration/placeholder.txt",
+      "root_cause": "The helper was first directed into the same not-yet-created directory it was intended to initialize; no merge authority was written.",
+      "fix": "Saved the helper in the existing task directory; it then created its evidence directory before reading/writing three-way JSON variants. Merged every ID with exact base-aware preservation.",
+      "tags": [
+        "R-1024-01",
+        "private-harness",
+        "merge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:33:27.347Z"
+    },
+    {
+      "id": "agent-management-20261024-git-quoted-path-proof",
+      "timestamp": "2026-10-24T15:39:30.172Z",
+      "error_message": "Private blob-preservation helper interpreted Git quoted Unicode path output as a literal filename",
+      "file": ".local/agent-management-live/preserve-merged-paths.cjs",
+      "root_cause": "The helper parsed line-oriented git diff --name-only output without disabling Git quoting, so Chinese paths arrived as quoted octal escape strings.",
+      "fix": "Used NUL-delimited raw UTF8 path output with -z and direct execFile argument arrays. Rechecked all84 remote-only paths and8 task-only source paths against their exact Git blobs; all preserved.",
+      "tags": [
+        "R-1024-01",
+        "git",
+        "private-harness",
+        "windows"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:39:30.172Z"
+    },
+    {
+      "id": "professional-runtime-wire-fixture-url-20261025",
+      "timestamp": "2026-10-25T00:24:00+08:00",
+      "error_message": "36 new loopback Run subtests received PROVIDER_HTTP_400; the local fixture observed POST / instead of /v1/chat/completions.",
+      "file": "backend/internal/harness/drama_professional_runtime_pg_test.go",
+      "root_cause": "The test configured provider.URL while its handler explicitly required the completions path.",
+      "fix": "Set the local channel endpoint to provider.URL + /v1/chat/completions. Preserve the first 37-failure trace; a producer smoke test then completed real read, submit, final and artifact.",
+      "tags": [
+        "test-fixture",
+        "professional-runtime",
+        "loopback"
+      ],
+      "occurrences": 36,
+      "last_seen": "2026-10-25T00:22:30+08:00"
+    },
+    {
+      "id": "professional-runtime-filtered-count-20261025",
+      "timestamp": "2026-10-25T00:24:00+08:00",
+      "error_message": "Producer smoke subtest passed, but its parent expected 108 wire calls while -run selected only one role (3 calls).",
+      "file": "backend/internal/harness/drama_professional_runtime_pg_test.go",
+      "root_cause": "The aggregate assertion assumed an unfiltered 36-role run, preventing targeted diagnosis.",
+      "fix": "Count selected executed subtests and require exactly three wire calls per selected role; fixture coverage independently remains exactly 36. Preserve the smoke trace with the passing producer and failing aggregate.",
+      "tags": [
+        "test-fixture",
+        "professional-runtime",
+        "targeted-tests"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T00:23:59+08:00"
+    },
+    {
+      "id": "professional-validation-shell-workdir-20261025",
+      "timestamp": "2026-10-25T10:21:00+08:00",
+      "error_message": "Several read/gofmt commands prefixed backend/ while executing from the backend directory; PowerShell rg also rejected wildcard path arguments.",
+      "file": ".local/professional-runtime/validation",
+      "root_cause": "The validation shell mixed repository-root relative paths with a backend working directory, and passed unexpanded Windows wildcards as file paths.",
+      "fix": "Use the repository root consistently, go -C backend for package commands, and rg directory -g pattern for file filtering. These shell failures changed no production data or source; the intended gofmt and package compilation subsequently passed.",
+      "tags": [
+        "validation-runner",
+        "windows",
+        "workdir"
+      ],
+      "occurrences": 5,
+      "last_seen": "2026-10-25T00:25:49+08:00"
+    },
+    {
+      "id": "professional-meter-preflight-false-positive-20261025",
+      "timestamp": "2026-10-25T10:25:00+08:00",
+      "error_message": "Post-Meter tests accepted failed/not_dispatched with zero wire calls while an unpriced fixture model could fail before the Meter callback.",
+      "file": "backend/internal/harness/drama_professional_runtime_pg_test.go",
+      "root_cause": "Assertions did not prove ReserveProvider had run, and accepted an unrelated price_unavailable rejection as evidence of the intended later authorization or disable gate.",
+      "fix": "Use the registered MiniMax-M3 name with the same local httptest endpoint; assert the callback actually ran, the reservation was released and ended, developer revocation changed the synthetic authorization, and the exact authority/definition-stop failure code. Preserve the earlier logs and do not count them as post-Meter coverage; rerun the strengthened cases.",
+      "tags": [
+        "test-quality",
+        "professional-runtime",
+        "meter",
+        "false-positive"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-25T10:20:23+08:00"
+    },
+    {
+      "id": "professional-reviewer-legacy-findings-20261025",
+      "timestamp": "2026-10-25T00:44:21+08:00",
+      "error_message": "professional.script_reviewer completed real read, submit and final, then ProductionFinish rejected its typed findings with DRAMA_FINDING_INVALID.",
+      "file": "backend/internal/harness/drama_agents_rework.go",
+      "root_cause": "RecordDramaFindingsTx selected the legacy finding materializer by roleId alone, even though the new professional task has an independent output schema.",
+      "fix": "Root restricted legacy finding materialization and related candidate entry points to script.audit/script.recheck. The new professional report remains a typed unapplied report.",
+      "tags": [
+        "professional-runtime",
+        "settlement",
+        "task-discriminator"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T00:39:58+08:00"
+    },
+    {
+      "id": "professional-metadata-settlement-projection-20261025",
+      "timestamp": "2026-10-25T10:18:05+08:00",
+      "error_message": "Professional tasks complete all three real model attempts but ProductionFinish marks unchanged sources blocked with SOURCE_REVISION_CONFLICT after raw JSON metadata preservation was introduced.",
+      "file": "backend/internal/harness/production_activities.go",
+      "root_cause": "Professional admission froze metadata as exact JSON strings while the final sameProductionSource comparison still used generic freezeProduction structured properties. The projections differed for an unchanged object.",
+      "fix": "Preparation, provider sends, settlement and explicit resume/accept now use the same real professional source projection. Canonical36 and compatible36 all delivered, with original artifact identity/pause/resume/accept and metadata-change refusals verified.",
+      "tags": [
+        "professional-runtime",
+        "metadata",
+        "frozen-source",
+        "settlement"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:18:05+08:00"
+    },
+    {
+      "id": "professional-jcs-source-numbers-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Audit found legal decimal/large JSON metadata could yield an empty bounded-JCS digest or lose numeric precision.",
+      "file": "backend/internal/harness/drama_agents_professional.go",
+      "root_cause": "The fixed-input digest intentionally accepts safe integers, while registered entity/script metadata may contain other exact JSON numbers.",
+      "fix": "Preserve PostgreSQL original JSON bytes in typed JSON-text source fields and the same frozen projection, explicitly handle digest failure; real PG 0.125/1.2300/9007199254740993 and source-change gates passed.",
+      "tags": [
+        "R-1024-01",
+        "professional-runtime"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-nested-source-references-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Top-level evidence validation did not bind nested sourceRefId/sourceRefIds domain fields.",
+      "file": "backend/internal/harness/drama_agents_professional.go",
+      "root_cause": "Typed schemas constrain syntax but do not establish that a referenced source was actually read.",
+      "fix": "Recursively bind named source-reference fields to the admitted read registry; keep ordinary proposed creative identifiers separate. Six real negative cases include nested forged refs and all36 valid results passed.",
+      "tags": [
+        "R-1024-01",
+        "professional-runtime"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-worker-developer-send-gate-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Audit found developer HTTP authorization was not rechecked at the worker provider send after Meter waiting.",
+      "file": "backend/internal/harness/activities.go; backend/cmd/worker/main.go",
+      "root_cause": "Existing worker authorizer checked project membership; an owner can retain membership after developer access is removed.",
+      "fix": "Added professional-only developer callback at final new-send gate, require callback, pass only the same approved allowlist to worker. Real priced loopback Meter tests verify revoked developer while membership remains valid, hold release/end and zero provider dispatch; original unknown recovery remains unchanged.",
+      "tags": [
+        "R-1024-01",
+        "professional-runtime"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-operation-journal-source-body-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "New client initially retained full prepared resources/frozen source in its local operation receipt journal.",
+      "file": "web/lib/orafo/developer-agent-runner.ts",
+      "root_cause": "The generic accepted receipt path stored a whole response rather than bounded identity metadata.",
+      "fix": "Project source bodies out of current and old journal receipts, preserve original command/request identity and scoped draft, GET original prepare for recovery; regression and real browser checks passed.",
+      "tags": [
+        "R-1024-01",
+        "professional-runtime"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-meter-test-price-preflight-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Earlier Meter-negative fixtures used unpriced model names, allowing failures before the intended Meter callback.",
+      "file": "backend/internal/harness/drama_professional_runtime_pg_test.go; drama_professional_metadata_pg_test.go",
+      "root_cause": "Failure/zero-wire assertions alone did not prove that the specific final gate ran.",
+      "fix": "Retracted those preliminary gate claims, retain full logs, use the existing priced MiniMax-M3 name with strictly local httptest endpoint, and require callback/released/ended/exact refusal code. Compatible22 focused cases and canonical11 gates/metadata all passed.",
+      "tags": [
+        "R-1024-01",
+        "test-fixture",
+        "validation-quality"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-compat-client-module-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Actual902-input frontend candidate typecheck and Vite failed resolving ./drama-production.",
+      "file": "web/lib/orafo/developer-agent-runner.ts",
+      "root_cause": "The canonical client imported default bounds from a newer creator module absent from the actual main frozen source.",
+      "fix": "Use identical self-contained professional defaults intersected with authoritative policy. Preserve896 live inputs, rebuild/typecheck actual902 candidate, then verify final real browser and main UI.",
+      "tags": [
+        "R-1024-01",
+        "professional-runtime"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-http-privacy-nil-store-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Extended own-run access unit fixture panicked on nil pgx Pool.",
+      "file": "backend/internal/harness/drama_agents_http.go",
+      "root_cause": "The new authoritative task classification query assumed a configured repository, unlike the old no-database pure fixture.",
+      "fix": "Fail closed with DRAMA_CAPABILITY_UNAVAILABLE for missing storage and require that rejection in unit test; authenticated PG access and new developer checks passed.",
+      "tags": [
+        "R-1024-01",
+        "professional-runtime"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-ui-fixture-required-fields-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Opt-in browser fixture first used an invalid entity payload property and later omitted required nullable replacesProposalId in submit.",
+      "file": "backend/internal/httpapi/drama_professional_browser_pg_test.go",
+      "root_cause": "The handwritten fixture did not match real entity/closed professional operation contracts.",
+      "fix": "Retain both failures, remove only invalid test property, send required replacesProposalId:null, require real read/submit/final and exact delivered artifact; final7 browser groups passed.",
+      "tags": [
+        "R-1024-01",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-ui-hash-reload-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Unknown-recovery browser script used same hash goto and timed out trying to find directory controls.",
+      "file": ".local/professional-agent-ui/qa",
+      "root_cause": "Hash navigation did not create a fresh page after the real committed response had been intentionally lost.",
+      "fix": "Use explicit reload, retain original unknown ID and only GET its command, require no second admit POST; final7 groups passed.",
+      "tags": [
+        "R-1024-01",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-main-total-available-test-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "First actual main UI test expected40 total tasks while server correctly returned73 discoverable tasks.",
+      "file": ".local/professional-runtime/main-readonly-ui.mjs",
+      "root_cause": "The private test conflated executable availability with discovery catalog size.",
+      "fix": "Preserve first failure and screenshots, require exactly73 total/40 available=old4+professional36 and91 total/41 available operations, then a single successful186GET/0mutation/three-width rerun.",
+      "tags": [
+        "R-1024-01",
+        "private-ops",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-council-new-day-baseline-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Initial read-only heartbeat reanchor rejected a fifth report with row-count error.",
+      "file": ".local/professional-runtime/ops-v1/council-heartbeat.mjs",
+      "root_cause": "The original background report chain produced a new completed daily report before cutover.",
+      "fix": "Independently attribute14Run/21attempt/21usage/21hold and preserve all older rows; freeze new completed report whole, protect old4 projections, require exactly5 reports. Update inherited4-row fixture, 7 positive/negative guards passed.",
+      "tags": [
+        "R-1024-01",
+        "private-ops"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-fresh-backup-refresh-window-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Existing knowledge refresh advanced its scheduler metadata after the first fresh backup.",
+      "file": ".local/professional-runtime/ops-v1",
+      "root_cause": "The original30-minute timer crossed the initial observation window.",
+      "fix": "No stop occurred under old plan. Preserve ops-v1, take new full backup after refresh and capture a new immutable ops-v2 plan; no knowledge-table exemption or timer change.",
+      "tags": [
+        "R-1024-01",
+        "private-ops"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-start-command-wait-timeout-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Synchronous PowerShell start command wait timed out after its unique controller-start receipt had been written.",
+      "file": ".local/professional-runtime/cutover-pipeline.cjs",
+      "root_cause": "The wrapper wait did not complete within30 seconds while the detached launcher was already performing its guarded startup.",
+      "fix": "Do not rerun startup. Verify exact32804 controller creation/launcher/manifest, unique child program hashes, successful running receipt/12 queues/2listeners/HTTP readiness; all checks passed.",
+      "tags": [
+        "R-1024-01",
+        "private-ops"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-cache-cleanup-window-proof-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "Initial after-UI cache proof required every deleted cache to have been eligible before the first snapshot.",
+      "file": ".local/professional-runtime/main-data-proof.mjs",
+      "root_cause": "One original empty cache crossed its24-hour cleanup threshold between the first failed read-only UI attempt and the final successful one.",
+      "fix": "Preserve raw failure snapshots; bind exact2 removed owner rows,14 retained hashes and1 empty15-minute addition. Check eligibility before successful UI start, old/new personal_history source hash equality, and311 other tables unchanged; independent proof passed.",
+      "tags": [
+        "R-1024-01",
+        "private-ops"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-cli-temporary-exe-cleanup-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "First CLI catalog generation failed with go unlinkat cli-routes.exe Access is denied.",
+      "file": "scripts/update-cli-catalog.mjs",
+      "root_cause": "Windows denied cleanup of the temporary Go executable; no source or service mutation was involved.",
+      "fix": "Keep failure, rerun same generation after the temporary process released; actual route coverage721/721 and generated catalog verified.",
+      "tags": [
+        "R-1024-01",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-private-helper-js-syntax-20261025",
+      "timestamp": "2026-10-25T03:13:03.079Z",
+      "error_message": "A diagnostic node-e had an extra parenthesis; a later CommonJS record helper redeclared module.",
+      "file": ".local/professional-runtime",
+      "root_cause": "Private orchestration helper syntax errors were caught before evaluation.",
+      "fix": "Use saved helper files and a task-specific moduleRow variable; both failures performed no intended writes. Final record helper and bounded cache proof passed.",
+      "tags": [
+        "R-1024-01",
+        "private-ops"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:13:03.079Z"
+    },
+    {
+      "id": "professional-cli-local-dependency-20261025",
+      "timestamp": "2026-10-25T03:19:10.351Z",
+      "error_message": "Final CLI tests could not import the already-declared ajv-formats dependency in the isolated checkout.",
+      "file": "packages/cli/package.json",
+      "root_cause": "Root node_modules is an existing shared junction; this worktree had no CLI-local ajv-formats installation.",
+      "fix": "Installed the exact declared AJV packages with scripts disabled under ignored task-local storage and linked only this worktree CLI node_modules. No package source/lock or shared root dependencies changed. Full rerun: 169 pass, 0 fail, 4 documented platform/live skips.",
+      "tags": [
+        "R-1024-01",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T03:19:10.351Z"
+    },
+    {
       "id": "creative-team-knowledge-fixture-inputs-20261025",
-      "timestamp": "2026-10-25T06:00:00+08:00",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
       "error_message": "New knowledge PG fixtures were rejected by existing closed-input/verification/expiry contracts.",
       "file": "backend/internal/data/knowledge_model_input_pg_test.go; backend/internal/harness/drama_knowledge_test.go",
       "root_cause": "Fixtures reused response-only checkedAt, nil arrays, omitted pitfalls, or set permission expiry milliseconds after source expiry. One Meter test assumed released instead of original settled 0/0.",
@@ -13674,11 +14385,11 @@
         "fixture"
       ],
       "occurrences": 5,
-      "last_seen": "2026-10-25T06:00:00+08:00"
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
     },
     {
       "id": "creative-team-knowledge-contract-route-fixture-20261025",
-      "timestamp": "2026-10-25T06:00:00+08:00",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
       "error_message": "Actual authenticated drama routes=27, isolated documented routes=23.",
       "file": "backend/internal/httpapi/drama_production_openapi_test.go",
       "root_cause": "The old isolated route fixture registered the original family but omitted the newly registered four-route knowledge family. Real OpenAPI registration already included it.",
@@ -13689,11 +14400,11 @@
         "test"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-25T06:00:00+08:00"
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
     },
     {
       "id": "creative-team-knowledge-mixed-purge-flags-20261025",
-      "timestamp": "2026-10-25T06:00:00+08:00",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
       "error_message": "A second context purge dropped the first context deletion flag in Run and frozen metadata.",
       "file": "backend/internal/dramacontext/purge.go",
       "root_cause": "The extracted one-kind metadata replacement did not preserve pre-existing flags; string renaming could not safely represent both contexts.",
@@ -13705,11 +14416,11 @@
         "purge"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-25T06:00:00+08:00"
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
     },
     {
       "id": "creative-team-knowledge-pg-port-20261025",
-      "timestamp": "2026-10-25T06:00:00+08:00",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
       "error_message": "Own PG start initially used its default 5432 instead of task port 55633.",
       "file": ".local/creative-team-verification/pgdata",
       "root_cause": "pg_ctl start does not reuse the previously supplied -o port option unless explicitly supplied again.",
@@ -13719,11 +14430,11 @@
         "test-environment"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-25T06:00:00+08:00"
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
     },
     {
       "id": "creative-team-knowledge-browser-r1-locator-20261025",
-      "timestamp": "2026-10-25T06:00:00+08:00",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
       "error_message": "Strict getByLabel knowledge permission locator matched the region and two form controls.",
       "file": "e2e/drama-knowledge.spec.ts",
       "root_cause": "Partial accessible-label matching was ambiguous after the real candidate import. No Run or supplier send occurred.",
@@ -13734,7 +14445,88 @@
         "browser"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-25T06:00:00+08:00"
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-sibling-key-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Real UI2 contained seven duplicate project memory panels after knowledge/help updates.",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "The memory and knowledge siblings shared the identical React key for the same scoped access epoch. Reconciliation reused the wrong sibling identity and retained duplicate DOM.",
+      "fix": "Prefix the exact scoped keys with memory: and knowledge:, preserving scope/access reset and independent selection. Fresh real R4 confirmed one instance, four help round trips, independent selections and no duplicate-key console messages.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "memory",
+        "react",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-usage-operation-id-20261025",
+      "timestamp": "2026-10-25T07:24:26.898202+00:00",
+      "error_message": "Real UI3 completed both supplier steps and candidate, but the knowledge usage client rejected its original receipt.",
+      "file": "web/lib/orafo/drama-project-knowledge.ts",
+      "root_cause": "The client wrongly required a UUID operationId. The original Runtime issues runID-step-0001 identities; plan/task/run IDs remain UUIDs.",
+      "fix": "Validate the bounded original operation ID against the exact runId and step, retain all scope/ref checks, and test altered-run/step rejection. Fresh complete R4 passed with two original supplier steps and exact original use metadata.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "usage",
+        "contract",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-review-expiry-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "A review using its own knowledge remained displayed eligible after its permission naturally expired.",
+      "file": "backend/internal/harness/drama_agents_candidates_http.go",
+      "root_cause": "Candidate projection checked only writer provenance; the independent reviewer may select an additional source.",
+      "fix": "Check each otherwise eligible review against its own original refs; real 8-second expiry PG confirms only that review blocks while writer/history remain unchanged.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "expiry",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-public-policy-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "Merged strict public prepare-policy schema omitted knowledgePolicy, and older policy snapshots would acquire an empty retrieval mode.",
+      "file": "backend/internal/httpapi/creative_team_prepare_policy_openapi.go; backend/internal/harness/drama_prepare_policy.go",
+      "root_cause": "The upstream public schema is manual; a new non-pointer field marshaled zero mode into old immutable snapshots.",
+      "fix": "Register the exact optional bounded public policy; custom marshaling preserves absent old fields and current policy values. Strict public-schema and historical-receipt tests verify both.",
+      "tags": [
+        "creative-team",
+        "openapi",
+        "compatibility"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-adoption-lock-spy-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "Two existing adoption lock-order spy cases failed with unexpected adoption scan.",
+      "file": "backend/internal/data/drama_script_adoption_test.go",
+      "root_cause": "The spy omitted the newly required first membership SHARE read, leaving the next six-column row at a one-column scan.",
+      "fix": "Model and assert all eight exact lock/replay steps, exhaust rows and retain strict no-write/no-precommit guards; targeted pure rerun passed, full data rerun recorded separately.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "test",
+        "locks"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
     }
   ]
 }

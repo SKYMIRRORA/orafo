@@ -3,6 +3,7 @@
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
 > Task delta indexed: 2026-10-24T13:58:30.039318+00:00; preserved existing records; not a full scan.
 > Files: 959 tracked | Anatomy hits: 0 | Misses: 0
+> R-1024-01 merge delta: four management test paths and the directory configuration entry; remote memory/design entries preserved, not a full scan.
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -1475,16 +1476,20 @@
 - `web/components/canvas/drama-project-memory.tsx` — Author project-note management, preview confirmation, original retrieval and actual usage inside the existing text production dialog.
 - `e2e/drama-memory.spec.ts` — Real author create/confirm/whole-preview/prepare/admit/use/forget and original-ID recovery; viewport evidence.
 
-- ackend/internal/harness/drama_memory_scope_race_test.go — Controlled actual-PG lock waits proving project-wide invalidation blocks admission and bound contexts.
-- ackend/internal/harness/drama_memory_lineage_race_test.go — Real producer tools/artifact and zero-direct inherited preparation race; no replacement prepare or Run.
+- `backend/internal/harness/drama_memory_scope_race_test.go` — Controlled actual-PG lock waits proving project-wide invalidation blocks admission and bound contexts.
+- `backend/internal/harness/drama_memory_lineage_race_test.go` — Real producer tools/artifact and zero-direct inherited preparation race; no replacement prepare or Run.
 
 - `docs/help/topics.json` — Fixed function-to-article/real-heading map, no executable URL or dynamic project data (~1500 tok)
 - `web/components/function-help.tsx` / `.css` — Unified help control/provider and frame-owned local-operation lifetime (~1100 tok)
 - `web/lib/orafo/help-context.ts` / `help-context.test.ts` — Typed direct-open requests, route mapping and all real target validation (~1000 tok)
 - `e2e/help-context-navigation.spec.ts` / `help-test-fixtures.ts` — Actual app direct chapters, origin draft/DOM/caret, utility and developer access/no-write validation (~6000 tok)
 
-- `web/components/developer-agent-directory.tsx`, `.css` — 开发者只读系统智能体目录；用途交集、岗位规则、窄屏定位。
+- `web/components/developer-agent-directory.tsx`, `.css` — 开发者系统智能体目录与同岗位真实配置管理入口；用途交集、规则、窄屏定位、草稿保留。
 - `web/lib/orafo/developer-agent-catalog.ts`, `.test.ts` — 36权威岗位/3专项静态定义及LF源版本；防漂移与搜索标签检查。
+
+- `backend/internal/httpapi/creative_team_management_pg_test.go` — real Cookie developer management lifecycle/CAS/ordinary denial/unavailable activation tests (~3000 tok)
+- `backend/internal/httpapi/agent_management_browser_pg_test.go` — opt-in isolated real-server browser fixture, no provider/runtime execution (~1900 tok)
+- `e2e/agent-management.spec.ts`, `e2e/agent-management.config.ts` — actual PG/HTTP UI lifecycle, fixed-role navigation, responsive layout and revoked grant draft protection (~3200 tok)
 
 ## docs/design/2026-10-21-通用创作平台/
 
@@ -1503,3 +1508,31 @@
 - `08-源码差距与职责边界.md` — 08 源码差距、唯一权威与接入职责 (~3356 tok)
 - `09-计划编译与增量返工开发规格.md` — 09 计划编译、范围保护与增量返工 (~2714 tok)
 - `10-五场景交付与实施决策.md` — 10 五场景交付合同与实施决策 (~5024 tok)
+
+- `backend/internal/drama/professional_catalog.go`, `professional_catalog.json`, `professional.schema.json` — 36独立专业文字任务、唯一结果类型、严格schema与读取/提交操作注册。
+- `backend/internal/drama/testdata/professional_payloads.json` — 逐岗手写有效结果，用于严格合同及真实运行验证。
+- `backend/internal/harness/drama_agents_professional.go`, `drama_professional_http.go` — 实体原JSON固定源、原读取/提案/final证据、统一结算控制投影和developer发送/HTTP闸。
+- `backend/internal/data/professional_runtime_pg_test.go`, `backend/internal/harness/drama_professional_runtime_pg_test.go`, `drama_professional_metadata_pg_test.go` — 全岗显式启用、真实Run/原artifact、Meter/unknown和数值元数据专项。
+- `web/components/developer-agent-runner.tsx`, `developer-agent-runner.css`, `web/lib/orafo/developer-agent-runner.ts` — 同岗运行/固定来源与配置、明确确认、原ID journal/完整产物；操作journal不存来源正文。
+- `backend/internal/httpapi/drama_professional_browser_pg_test.go` — opt-in隔离真实PG/HTTP/loopback长驻UI验收。
+- `docs/design/2026-10-25-professional-agent-runtime.md` — 36任务映射/系统接线/当前执行边界。
+
+## R07 workspace knowledge integration (2026-10-25)
+- `backend/internal/data/knowledge_model_input.go` — Original knowledge model-input grant/withdraw CAS and metadata-only command recovery.
+- `backend/internal/data/knowledge_reference.go` — Exact source/permission digest references, scope locks, bounded current original reads.
+- `backend/internal/dramacontext/purge.go` — Pure transactional direct/inherited context erasure preserving original IDs, accounting and canonical receipts.
+- `backend/internal/harness/drama_knowledge_types.go` — Typed fixed knowledge previews, selections and actual per-attempt use metadata.
+- `backend/internal/harness/drama_knowledge_preview.go` — Original metadata-only previews, scope/goal/caps binding and six-task capability gate.
+- `backend/internal/harness/drama_knowledge.go` — Original fixed reference compilation, no reinjection on inheritance, final dispatch gate.
+- `backend/internal/harness/drama_knowledge_lineage.go` — Original producer provenance inherited by artifact/finding/rework paths.
+- `backend/internal/harness/drama_knowledge_http.go` — Authenticated original source/preview/recovery/usage routes without model calls.
+- `backend/internal/harness/production_drama_context_lock.go` — Central knowledge-before-plan lock ordering without denying metadata settlement.
+- `backend/internal/harness/production_knowledge_projection.go` — Read-only current knowledge expiry blocking for original candidate/reviewer projection.
+- `backend/internal/httpapi/drama_knowledge_openapi.go` — Closed typed contracts for the four knowledge runtime routes.
+- `backend/internal/httpapi/knowledge_model_input.go` — Explicit original-card permission maintenance and original command recovery HTTP.
+- `backend/internal/httpapi/knowledge_model_input_openapi.go` — Permission request/receipt schemas and routes.
+- `backend/internal/httpapi/drama_knowledge_browser_pg_test.go` — Opt-in real ordinary-author source curation, double-context Runtime browser fixture.
+- `backend/migrations/123_knowledge_model_input.sql` — Permission-command and frozen-preview metadata stores; no knowledge body copy.
+- `web/lib/orafo/drama-project-knowledge.ts` — Scoped fixed-preview journal and exact original run/step use recovery.
+- `web/components/canvas/drama-project-knowledge.tsx` — Independent full knowledge selection and original usage/history UI.
+- `e2e/drama-knowledge.spec.ts` — Real source/permission/recovery, independent memory, actual double-pin input and withdrawal end-to-end regression.

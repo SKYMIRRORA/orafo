@@ -77,6 +77,20 @@ describe('fixed knowledge references and original preview recovery', () => {
     const result = await h.client().originalPreview(metadata, { ...preview.selection, inherited: true }); expect(result.selection.inherited).toBe(false); expect(h.client().operations()).toEqual([]); expect(h.requests.at(-1)?.method).toBe('GET');
     await expect(h.client().originalPreview({ ...metadata, targetObjectId: id(88) }, preview.selection)).rejects.toThrow('工程');
   });
+  it('reads the original Runtime run-step operation identities for both actually dispatched steps', async () => {
+    const h = harness(), planId = id(30), taskId = id(31), runId = id(32);
+    const raw = { planId, taskId, runId, generation: 1, knowledgeSelections: [], knowledgeInvalidated: false, knowledgePayloadDeleted: false, previews: [], usages: [1, 2].map(step => ({ operationId: `${runId}-step-${String(step).padStart(4, '0')}`, step, attemptStatus: 'succeeded', usageCertainty: 'reported', selections: [], knowledgeIds: [] })) };
+    h.request.mockResolvedValueOnce(raw);
+    expect((await h.client().usage(planId, taskId, 1, runId)).usages).toEqual(raw.usages);
+    expect(h.request).toHaveBeenCalledWith('GET', expect.stringContaining(`/plans/${planId}/tasks/${taskId}/generations/1/knowledge-usage?`));
+  });
+  it.each(['foreign-run', 'different-step', 'zero-step', 'over-limit', 'uuid-only', 'unpadded'] as const)('rejects knowledge usage with %s operation identity instead of borrowing another dispatch', async fault => {
+    const h = harness(), planId = id(30), taskId = id(31), runId = id(32);
+    const operationId = fault === 'foreign-run' ? `${id(99)}-step-0001` : fault === 'different-step' ? `${runId}-step-0002` : fault === 'uuid-only' ? id(33) : fault === 'unpadded' ? `${runId}-step-1` : `${runId}-step-${fault === 'zero-step' ? '0000' : '0065'}`;
+    h.request.mockResolvedValueOnce({ planId, taskId, runId, generation: 1, knowledgeSelections: [], knowledgeInvalidated: false, knowledgePayloadDeleted: false, previews: [], usages: [{ operationId, step: fault === 'zero-step' ? 0 : fault === 'over-limit' ? 65 : 1, attemptStatus: 'succeeded', usageCertainty: 'reported', selections: [], knowledgeIds: [] }] });
+    await expect(h.client().usage(planId, taskId, 1, runId)).rejects.toThrow();
+    expect(h.request).toHaveBeenCalledTimes(1);
+  });
   it('does not silently trim a duplicated source or a group larger than three', async () => {
     const h = harness(); await expect(h.client().preview('episode.draft', '原要求', [ref, ref])).rejects.toThrow('回执');
     await expect(h.client().preview('episode.draft', '原要求', [ref, ref, ref, ref])).rejects.toThrow('回执'); expect(h.request).not.toHaveBeenCalled();

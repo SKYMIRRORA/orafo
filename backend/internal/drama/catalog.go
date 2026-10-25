@@ -163,6 +163,9 @@ func load() error {
 		}
 		state.taskSchemas[taskType] = inlined.(map[string]any)
 	}
+	if err := registerProfessionalTasks(compiler, &roles, &tasks, &ops); err != nil {
+		return err
+	}
 	var routes []struct {
 		Code       string `json:"code"`
 		FromRoleID string `json:"fromRoleId"`
@@ -182,6 +185,16 @@ func load() error {
 	h := sha256.New()
 	for _, name := range []string{"common.schema.json", "roles.schema.json", "roles.json", "tasks.json", "operations.json", "rework.json"} {
 		raw, _ := contractFS.ReadFile("contracts/" + name)
+		h.Write([]byte(name))
+		h.Write([]byte{0})
+		h.Write(raw)
+		h.Write([]byte{0})
+	}
+	for _, name := range []string{"professional_catalog.json", "professional.schema.json"} {
+		raw, err := professionalFS.ReadFile(name)
+		if err != nil {
+			return err
+		}
 		h.Write([]byte(name))
 		h.Write([]byte{0})
 		h.Write(raw)
@@ -225,6 +238,8 @@ func Task(taskType string) (TaskDefinition, error) {
 	}
 	task.OperationIDs = append([]string{}, task.OperationIDs...)
 	task.ValidatorIDs = append([]string{}, task.ValidatorIDs...)
+	task.TargetKinds = append([]string{}, task.TargetKinds...)
+	task.RequiredInputs = append([]string{}, task.RequiredInputs...)
 	return task, nil
 }
 func OperationsForTask(taskType string) ([]OperationDefinition, error) {
@@ -236,7 +251,13 @@ func OperationsForTask(taskType string) ([]OperationDefinition, error) {
 	for _, id := range task.OperationIDs {
 		op, ok := state.ops[id]
 		if !ok || !op.Available {
+			if task.ExecutionKind == ProfessionalTextExecution {
+				return nil, invalid("DRAMA_TOOL_UNAVAILABLE", "required professional operation is not executable")
+			}
 			continue
+		}
+		if task.ExecutionKind == ProfessionalTextExecution && !AllowsOperation(taskType, id) {
+			return nil, invalid("DRAMA_TOOL_UNAVAILABLE", "required professional operation does not allow this role")
 		}
 		op.InputSchema, err = SchemaForOperation(id, "input")
 		if err != nil {

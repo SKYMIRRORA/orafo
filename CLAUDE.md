@@ -23,6 +23,10 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-24，R-1024-01/R-1023-07管理已上本机主站：#developer/agents按职责选同ID进入配置；保存/CAS、校验、试装配与明确启停分开，停止保active_revision并阻新准备及Meter后发送，不退回legacy、不取消旧Run或重派unknown。仅旧二岗四任务可执行，36目录其余草案禁启用；旧97+117+120为精确非连续迁移，不当118/119/121/122及新制作记忆链已部署。真实主站三宽读取已核、无模型调用；源码/Runtime与用户当前tab显示分列。
+
+- 2026-10-24，R-1024-01/R-1023-07管理上线继续：用户明确要求配置修改与启停真实接上并更新主页面，已授权必要的本机兼容API/worker及新增管理表升级；沿R07原不可变修订/CAS/原ID回执、校验/零模型试装配/明确启用和停止新派发，不另建静态开关。先备份及隔离预演，保旧任务/unknown/账本/会话和现行前端，不能据配置扩大实际适配器或模型费用授权。
+
 - 2026-10-24，R-1021-13继续细化：用户明确选方案设计；固定3d3c源码复核后补08权威差距、09编译/增量返工、10五场景交付决策及官方资料复核，仍只定规则、待评阅。旧prop/团队/导演文字岗/Comic静态导出与Graphic如实复用，不当通用媒体已开；原Run/Meter、费用/采用/首帧/unknown/交付门禁保持，不动共享目录WIP/服务/数据。交接docs/handoffs/R-1021-13-general-creation.md。
 
 - 2026-10-24，R-1021-09：用户要求将完整七节接手指令更新入仓并推GitHub，家里电脑以后直接读 docs/handoffs/home-development-prompt.md 最新版本；保本地修改和数据，不影响部署。先核现场及当次GitHub基线，脏树/分叉保原目录并隔离续接、按路径审阅整合WIP；已授权任务才开发，验证后显式暂存并实际提交推送、回读SHA。固定入口不当新机已执行、源码推送不当部署或数据迁移。
@@ -319,3 +323,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 
 - 2026-10-25，R-1023-07第四批：原工作室知识卡正文唯一；verified不授model_input，旧许可unknown。只按原版本/许可refs明确选入现三岗，实际发送与继承分列；撤回/改版按workspace全消费者清派生，保canonical/费用/unknown原ID。123只元数据，知识锁在Run前、等待后重核；本批未验不升档，不开外网抓取/新岗位/媒体或共享部署。
+- 2026-10-25，R-1024-01继续：全36岗位真实配置/启停/专业任务运行实施中；须实际源读取和结果，不以available或草案当执行。新增岗显式启用，原Run/费用/采用/unknown及主站保护保持。
+
+- 2026-10-25，R-1024-01收口：本机36岗独立专业文字任务及配置/明确启停/真实运行已上主页面，主站原4+36=40可用任务/41工具，源码原6+36=42/45。专业文字不冒充媒体/实见/采用；新岗须显式启用，固定source/原JSON数值/本代read→submit→相同final，HTTP及Meter后新发送核developer。旧unknown/Run/费用与99迁移保持；原日报21用量和主站GET派生cache另归因，运行worktree/.local/professional-runtime及旧env/parser不能归档。
+
+- 2026-10-25，R-1023-07第四批：原知识卡显式model_input许可/固定preview/原任务实际读取/跨工程撤回按同源接线。保主线53460967的36岗专业文字Runtime和真实开发者管理；知识本批限原六任务，professional公开disabled。旧policy缺字段保持省略，不注当前配置；记忆与知识兄弟key分别加kind，同scope帮助不换epoch；operationId按原run-step核。R4完整双组/两wire/9POST+1PATCH/三宽已过，最终总回归/Git见固定交接，本批不追加共享部署或费用/采用权限。

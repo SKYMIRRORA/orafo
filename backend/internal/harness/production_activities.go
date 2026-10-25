@@ -445,7 +445,9 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 		}
 	}
 	var fresh ProductionFrozen
-	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+	if specialized, handled, err := professionalTaskFrozenTx(ctx, tx, p, t); handled {
+		fresh, e = specialized, err
+	} else if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
 		fresh, e = freezeProduction(ctx, tx, p.Scope, t.Spec)
 	} else {
 		fresh, e = a.Repo.freezeProduction(ctx, tx, p.Scope, t.Spec)

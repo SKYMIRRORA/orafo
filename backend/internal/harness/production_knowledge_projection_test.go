@@ -51,3 +51,22 @@ func TestKnowledgeAbsentKeepsLegacyCompiledPayloadAndHash(t *testing.T) {
 		t.Fatal("unused knowledge changed original compilation", err)
 	}
 }
+
+func TestHistoricalPreparePolicyDoesNotInventRetrievalMode(t *testing.T) {
+	var old DramaPreparePolicy
+	if err := json.Unmarshal([]byte(`{"projectId":"original","policyDigest":"original-digest","memoryPolicy":{"mode":"disabled"}}`), &old); err != nil {
+		t.Fatal(err)
+	}
+	raw := marshal(old)
+	if strings.Contains(string(raw), "knowledgePolicy") || !strings.Contains(string(raw), `"memoryPolicy":{"mode":"disabled"}`) {
+		t.Fatal(string(raw))
+	}
+	old.MemoryPolicy = creativeteam.RetrievalPolicy{}
+	if strings.Contains(string(marshal(old)), "memoryPolicy") {
+		t.Fatal("pre-retrieval original receipt gained a mode")
+	}
+	old.KnowledgePolicy = creativeteam.RetrievalPolicy{Mode: "confirmed_workspace", MaxEntries: 3, MaxCharacters: 12000}
+	if !strings.Contains(string(marshal(old)), `"knowledgePolicy":{"mode":"confirmed_workspace","maxEntries":3,"maxCharacters":12000}`) {
+		t.Fatal("current policy disappeared")
+	}
+}

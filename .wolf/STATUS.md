@@ -1,4 +1,15 @@
+2026-10-25 R07知识第四批R4实页/683Go/3039Web已验，自有API/Vite已停、schema0；业务6973aae7+534专业36岗合并在收口。fresh origin100f603d又增媒体/资源/套餐，继续保双方合并再验，不回退他人成果或共享主站。当前知识限原六任务，原ID/费用/采用与两类清理边界保持；详固定R07交接。
+
 2026-10-25 R07第四批实施中：89f49163安全FF后接原知识卡model_input许可/固定preview/真实三岗使用及workspace跨工程撤回。A引用与preview，B原对象许可/123/共享纯DB清理，C原页与策略，根Runtime/合同/验收/Git。旧默认disabled、原记忆/费用/采用/unknown及共享服务保持；尚未验收，固定R07交接。
+2026-10-25 Git实际交付：任务7aacf3d11d3152e02ffcf1d4e3faf3f69e604a32已推origin/codex/all-agents-runtime-20261024；fresh origin/master仍e9dcc2e2682598ed202024515681363bf9c27181，独立codex/integrate-professional-runtime-20261025正常merge为1be091fe943b85511987a248cb55285a64e78265并推GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新增业务差异，不重复部署或重跑PG。完整类型、CLI169通过/4条件跳过、721目录check、进度build/check、暂存差异检查与data:home:check均通过；911日志ID唯一。原脏master与本机运行冻结目录保持，凭据/数据库/证据/二进制不入Git。此后仅普通文档回执提交及进度投影再生，不二次部署。
+
+2026-10-25 R-1024-01全岗位真实运行已更新本机主站：#developer/agents→同岗配置管理/运行岗位，36岗严格专业文字任务沿原Production/Run/Meter。主站40任务/41工具（73/91发现目录），canonical42/45；媒体制作/实见/自动采用、121/122/新记忆导演链未借此上线。实际controller32804，release在catalog-tags-20261024工作树.local/professional-runtime/release，ops-v2；manifest62d8d122fee6f35a24ea28e949f720b4062f0e7b3a41b03e65c03fa04a569a13。PG/36链/真实Meter/元数据/页面7组与main186GET/三宽9帧通过；311表全hash原样，5报告限定心跳和16→15空派生cache归因，127Run/162attempt/151usage/held3/8workflow保持。原日报新增14Run/21usage在cutover前独立归因，不称全期间零调用。代码任务7aacf3d1与正常merge1be091fe已推GitHub且回读一致，详见固定R01交接；运行依赖不得归档。
+
+2026-10-24 R01源码GitHub回执：ec57f1a55a11bc31bd00844cf3541e90c8051ab5已推master并回读一致；task394aa391保持。合后类型/101专项/2616构建/HTTP测试编译、投影与数据留家通过；实际主站仍a020兼容release，不随Git merge换组。此段为后续文档回执，运行依赖与范围见下。
+
+2026-10-24 R-1024-01真实管理已上本机主站（14:59:13Z）：#developer/agents→管理此岗位，原修订/CAS/校验/零模型试装配/明确启停可用，保存不启用，停止阻新派发且保旧ID。现行兼容只2岗4任务，36目录/8配方其他可存草案不可越适配器启用；117+120精确增量，118/119/121/122及新制作记忆链未部署，本次兼容管理上线不代表远端R07第三批随之部署。主站真实三宽读取/隔离完整生命周期和PG/HTTP通过，原Run113/attempt141/held3/usage130/8workflow保持；会话续期、固定日报心跳/到期claim、4旧过期空cache清理+1空cache新增单独归因，源历史不动，无新模型调用。实际main截图见本任务.local/agent-management-live/main-ui；CUA故障/open queued，不报当前用户tab已显示。运行源码在catalog-tags-20261024工作树.local/agent-management-live/release及两个candidate，勿归档/清理该工作树或旧116 env/parser目录；中央active指针和Git最终回执见固定R01交接。
+
+以下并行源码/设计记录保留其各自交付时点；本次R01主站兼容集不含远端R07第三批制作记忆、122迁移及后续memory chain。
 
 2026-10-24 R-1021-13设计继续：用户明确选择继续细化方案。固定3d3c源码核查后新增08权威差距、09编译与增量返工、10五场景交付/实施决策和官方资料复核；校准prop/三文字岗/团队/Comic静态/Graphic，17原操作细项同步，24模块/73操作/41任务/12包不变。53命令464设计用例、29正文136链接/156表/124围栏及115模块768细项投影通过；新增仍只定规则、待评阅，无业务实施/主库/服务/模型调用。R09同树ecc389d7纯文档提交保留，原共享384 dirty/WIP及foreign evidence不动；本轮Git实际交付按随后历史回读。详见docs/handoffs/R-1021-13-general-creation.md。
 

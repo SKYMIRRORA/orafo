@@ -150,3 +150,19 @@ Git正常merge/任务分支及master推送、远端SHA回读接续于下条实�
 2026-10-25，R-1023-07第四批接续：用户“继续”沿原创作团队实施前进，无新编号或改口。从GitHub89f49163独立树接原knowledge_memes知识卡到现三岗六任务；仅已核验/未过期/显式model_input许可的原卡片可被作者明选固定引用。默认disabled，许可不由verified推导。原库保存唯一正文，123只存原许可命令与固定preview元数据；实际任务读取、跨岗继承、跨工程撤回及原ID恢复在本批验收。整体原有有边界保持，本批实施中尚未验收；共享服务和费用/采用/unknown边界不扩大。
 
 根负责共享Runtime/策略/合同/文档/真实隔离验收与Git；A负责原知识引用校验/preview/实际使用，B负责原对象用途许可/123/同事务跨工程清理与共享纯数据库清理包，C负责原知识维护/普通选择/开发者策略/帮助保稿。123经当前全部工作树文件名与远端最后122核对认领。PG只用本树自有55633并串行分配，未验不报通过。
+
+## 第四批实际知识链收口与主线整合（2026-10-25）
+
+用户继续同一R07；业务提交6973aae7，正常保双方合53460967的36岗专业文字Runtime与真实管理。随后fresh GitHub又推进100f603d（媒体接入/资源导航/套餐），将继续正常保双方整合，不覆盖他人功能或共享主站。此前“三岗”只指本批知识六任务入口，不回退现有36岗执行。
+
+已实接原卡双CAS明确model_input许可/原命令metadata journal、最多3条12000字符的完整preview、原prepare/admit只引用、实际Runtime正文输入、跨岗继承不重注、本代usage/原ID恢复，以及workspace跨工程修改/归档/撤许可清理。晚返原用量与unknown原attempt保留，不重派；已采用canonical和原采用/费用收据不清。professional36的直接知识选用本批明确拒绝且公开disabled；旧policy缺检索字段按原快照省略，不塞空mode或当前配置。
+
+R4完整普通owner非developer实页22.942887秒（单例21.932秒），0fail/skip/retry/error，4帮助往返、9POST+1PATCH、精确双原pin/两次真实loopback输入、原候选与usage/preview、撤回独立清知识且memory仍confirmed、1440/390/320均通过。报告SHA7ee0055d82efd1a74e255262b7cdcf96905fb9207a26c61966d0a00ccc1e8c9a；本机manifest frontend-final-r4.json SHA1772545bad7394b4d5c03d2f991c0011a05c0cad01f79f83e7740523d16e901c。根另实看1440/320图；视觉待用户评阅。证据均在忽略目录.local/creative-team-verification/knowledge-browser，不提交cookie/私有正文。
+
+首组合后完整6包范围回归去重195顶层/683含子例通过，6个opt-in browser夹具普通命令跳过，本批knowledge fixture已另以R4真跑。数据层初轮仅旧spy两个子例缺新增membership读取，修为精确8步/耗尽行/无写入/不提前提交断言后同范围完整data114.849秒通过；其余包不变且原全过。pure三包完整也通过。原memory两类清理顺序、跨工程direct/inherited、Meter等待撤回零wire、unknown原ID、在途stop/length晚返7/3实际结算、自然expiry各review及撤权Finish旧能力均真实PG验证。旧失败原文件保留，最终有效集合见wave4-go-final-summary.json。
+
+最终前端199文件3039通过/3原条件skip、完整tsc、2622模块17.52秒构建，19源与R4逐hash同；更新公开policy schema后两TS同CF63C5369752A29D1ED0D814F8FB851613663F5E0D960406FA475D84F9F010EB并再过完整类型。API/worker构建通过，接口727操作/666路径/1969schema/实际路由全登记；CLI169通过/4平台或live条件skip，目录再生/check通过。后续fresh100f603d合并将补新回归，不能将本段旧计数冒作后续最终树。
+
+R1仅许可locator歧义；R2实际同scope兄弟key冲突造成7副本，分memory:/knowledge:修复且R4每help断言各1+无React重复key警告；R3客户端误把原runID-step-0001当UUID，改为有界字符串且精确run/step核验，6篡改反例拒绝。R3诊断期间夹具20分钟自动退出不当业务执行失败或补派授权。旧/新metadata纯projection、公开policy手写schema和历史无字段兼容亦补严，原报告均保。
+
+R4 fixture已正常stop/PASS，API8886无驻留，测试schema实查0；自有Vite5287已精确结束。自有PG55633仍暂留供fresh合并定向回归，最终精确清理另记。共享主站/原master与其服务未操作。本批新增123仅metadata两表，未向共享库迁移，主站媒体等独立已发布功能保原出处；新知识/制作记忆专项不当全模块已部署或商业模型质量通过。

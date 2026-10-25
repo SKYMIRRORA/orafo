@@ -1,0 +1,1189 @@
+{
+  "producer": {
+    "kind": "professional_production_scope",
+    "summary": "基于固定输入的制作范围与依赖规划，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "scope": {
+      "objective": "完成一场钥匙交接戏的文字方案",
+      "deliverables": [
+        "场次目标与独立检查清单"
+      ],
+      "excludedWork": [
+        "付费媒体制作"
+      ]
+    },
+    "workPlan": [
+      {
+        "task": "核对交接因果",
+        "dependsOn": [
+          "固定剧本文字"
+        ],
+        "acceptance": "保留钥匙来处与人物动机"
+      }
+    ],
+    "stopConditions": [
+      "缺固定输入时停止并列明缺口"
+    ]
+  },
+  "topic_planner": {
+    "kind": "professional_topic_brief",
+    "summary": "基于固定输入的题材方向与受众假设分析，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "directions": [
+      {
+        "premise": "雨夜交钥匙触发信任抉择",
+        "centralConflict": "保守秘密与拯救朋友相冲突",
+        "audiencePromise": "见证人物承担选择代价"
+      }
+    ],
+    "audienceHypotheses": [
+      {
+        "hypothesis": "悬疑受众可能关注钥匙用途",
+        "verificationNeeded": "需独立样本验证"
+      }
+    ],
+    "repetitionRisks": [
+      "避免仅靠隐藏信息拖延冲突"
+    ]
+  },
+  "source_analyst": {
+    "kind": "professional_source_analysis",
+    "summary": "基于固定输入的原著证据与改编空间分析，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "sourceClaims": [
+      {
+        "claim": "已提供文字包含钥匙交接",
+        "sourceRefId": "professional-source",
+        "assessment": "supported"
+      }
+    ],
+    "adaptationOptions": [
+      {
+        "option": "以交接行为呈现信任变化",
+        "preservedElements": [
+          "钥匙的交接方向"
+        ],
+        "tradeoff": "会压缩原文内心独白"
+      }
+    ],
+    "coverageGaps": [
+      "未提供原作全文"
+    ]
+  },
+  "head_writer": {
+    "kind": "professional_story_structure",
+    "summary": "基于固定输入的叙事结构与人物弧线规划，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "premise": "一把钥匙使两位朋友面对信任选择",
+    "characterArcs": [
+      {
+        "character": "林",
+        "desire": "保护朋友",
+        "change": "从隐瞒转向承担后果"
+      }
+    ],
+    "sequenceBeats": [
+      {
+        "beat": "林交出钥匙",
+        "causalLink": "周承诺保存秘密",
+        "payoff": "后续以归还钥匙兑现承诺"
+      }
+    ]
+  },
+  "episode_writer": {
+    "kind": "professional_episode_writing_plan",
+    "summary": "基于固定输入的分集场次与对白写作方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "episodeObjective": "通过钥匙交接推进信任关系",
+    "sceneBeats": [
+      {
+        "scene": "雨夜门廊",
+        "goal": "完成秘密交接",
+        "turn": "周询问钥匙来历"
+      }
+    ],
+    "dialogueNotes": [
+      {
+        "speaker": "林",
+        "intent": "请求信任",
+        "suggestedLine": "先替我收好，明早我会解释。"
+      }
+    ]
+  },
+  "script_reviewer": {
+    "kind": "professional_script_review",
+    "summary": "基于固定输入的剧本文字审阅与复验建议，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "reviewCriteria": [
+      "人物动机与交接因果有来源"
+    ],
+    "findings": [
+      {
+        "sourceRefId": "professional-source",
+        "location": "交接段",
+        "severity": "warning",
+        "issue": "钥匙的重要性尚未交代",
+        "suggestedRevision": "补足人物为何承担风险的线索"
+      }
+    ],
+    "recheckPlan": [
+      "独立核对新增线索与原文是否相容"
+    ]
+  },
+  "director": {
+    "kind": "professional_directorial_plan",
+    "summary": "基于固定输入的导演意图与调度文字方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "sceneIntents": [
+      {
+        "scene": "雨夜门廊",
+        "intent": "用交接动作表现信任与迟疑"
+      }
+    ],
+    "blockingPlan": [
+      {
+        "subject": "林",
+        "action": "停在门槛外递出钥匙",
+        "spatialAssumption": "门廊容纳两人对话，待场景资料确认"
+      }
+    ],
+    "coveragePlan": [
+      {
+        "shotPurpose": "呈现犹豫与回应",
+        "composition": "双人中景保留交接手部",
+        "continuityConcern": "保持交接方向一致"
+      }
+    ]
+  },
+  "storyboard_artist": {
+    "kind": "professional_storyboard_plan",
+    "summary": "基于固定输入的分镜画格与转场文字方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "panels": [
+      {
+        "panelId": "panel-1",
+        "composition": "门廊双人中景",
+        "action": "林把钥匙递向周"
+      }
+    ],
+    "readingOrder": [
+      "panel-1"
+    ],
+    "transitions": []
+  },
+  "performance_director": {
+    "kind": "professional_performance_plan",
+    "summary": "基于固定输入的人物表演节拍指导，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "performanceBeats": [
+      {
+        "character": "林",
+        "beat": "递出钥匙前停顿",
+        "subtext": "期待被信任又害怕追问"
+      }
+    ],
+    "actionChoices": [
+      {
+        "character": "林",
+        "choice": "先看钥匙再看对方",
+        "reason": "以小动作显示承担风险"
+      }
+    ],
+    "intensityVariants": [
+      {
+        "variant": "克制",
+        "direction": "缩短停顿，压低语尾而不增加哭腔"
+      }
+    ]
+  },
+  "art": {
+    "kind": "professional_art_direction",
+    "summary": "基于固定输入的视觉风格与人物设计说明，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "visualRules": [
+      {
+        "aspect": "人物识别",
+        "direction": "以轮廓和衣着层次区分两人"
+      }
+    ],
+    "characterSpecs": [
+      {
+        "character": "林",
+        "appearance": "深色雨衣，具体款式待固定设定确认",
+        "expressionRange": "紧张与克制"
+      }
+    ],
+    "protectedTraits": [
+      "保持已确认的人物识别特征"
+    ]
+  },
+  "scene_designer": {
+    "kind": "professional_scene_design",
+    "summary": "基于固定输入的场景空间与机位需求说明，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "spatialZones": [
+      {
+        "zone": "门廊",
+        "function": "承载交接与对话",
+        "spatialAssumption": "门与台阶位置尚待确认"
+      }
+    ],
+    "entrances": [
+      {
+        "name": "正门",
+        "connects": "室内与门廊",
+        "continuityNote": "保持进出方向"
+      }
+    ],
+    "cameraRequirements": [
+      "交接手部不能被门柱遮挡"
+    ]
+  },
+  "prop_designer": {
+    "kind": "professional_prop_design",
+    "summary": "基于固定输入的道具功能与状态设计说明，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "propSpecs": [
+      {
+        "prop": "钥匙",
+        "function": "交接关系与后续情节线索",
+        "materialAssumption": "金属材质为设计假设，待原文确认"
+      }
+    ],
+    "stateTransitions": [
+      {
+        "prop": "钥匙",
+        "fromState": "由林持有",
+        "toState": "交给周保管",
+        "trigger": "请求保守秘密"
+      }
+    ],
+    "handlingNotes": [
+      {
+        "prop": "钥匙",
+        "interaction": "掌心递出并完整交接",
+        "safetyQuestion": "拍摄样品边缘是否安全需实物检查"
+      }
+    ]
+  },
+  "image_prompt_compiler": {
+    "kind": "professional_image_prompt",
+    "summary": "基于固定输入的图像提示词与约束编译，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "prompt": "雨夜门廊，两人克制对话，手中钥匙清晰可辨；保持已确认人物特征。",
+    "negativeConstraints": [
+      "避免增加第三人物"
+    ],
+    "constraintMap": [
+      {
+        "sourceRefId": "professional-source",
+        "requirement": "钥匙交接",
+        "promptClause": "手中钥匙清晰可辨"
+      }
+    ],
+    "unsupportedControls": [
+      "未获得供应商与参考图控制能力，不能承诺精确姿态"
+    ]
+  },
+  "video_prompt_compiler": {
+    "kind": "professional_video_prompt",
+    "summary": "基于固定输入的视频提示词与时序编译，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "timelineEvents": [
+      {
+        "order": 1,
+        "event": "林递出钥匙，周接过",
+        "durationIntent": "交接节奏待实际时基确认"
+      }
+    ],
+    "cameraMotion": [
+      {
+        "phase": "交接",
+        "motion": "稳定双人中景，缓慢接近为待审意图"
+      }
+    ],
+    "syncRequirements": [
+      "对白口型仅列制作要求，尚未实际核对"
+    ],
+    "unsupportedControls": [
+      "未配置视频生成或观察适配器"
+    ]
+  },
+  "continuity": {
+    "kind": "professional_continuity_review",
+    "summary": "基于固定输入的文字连续性核对与影响分析，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "continuityChecks": [
+      {
+        "subject": "钥匙",
+        "expectedState": "交接后由周持有",
+        "sourceRefIds": [
+          "professional-source"
+        ]
+      }
+    ],
+    "conflicts": [],
+    "impactTargets": [
+      {
+        "target": "后续涉及钥匙的段落",
+        "recheck": "持有人与交接方向应一致"
+      }
+    ]
+  },
+  "shot_execution": {
+    "kind": "professional_shot_request_review",
+    "summary": "基于固定输入的镜头请求与回执恢复检查方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "requestChecks": [
+      {
+        "field": "固定文字来源",
+        "status": "present",
+        "note": "已提供可读的任务文字"
+      }
+    ],
+    "capabilityGaps": [
+      "尚未提供视频供应商能力与有效报价"
+    ],
+    "recoveryPlan": [
+      {
+        "originalIdentity": "保留原Run与attempt身份",
+        "readOnlyCheck": "先读取原回执，不重发unknown请求",
+        "stopCondition": "原身份不能确认时停止"
+      }
+    ]
+  },
+  "sound": {
+    "kind": "professional_sound_plan",
+    "summary": "基于固定输入的声音分轨与混音意图方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "dialogueCues": [
+      {
+        "cue": "门廊对白",
+        "intelligibilityGoal": "对白清晰，雨声不遮蔽语尾"
+      }
+    ],
+    "stemPlan": [
+      {
+        "stem": "环境雨声",
+        "sourceRequirement": "需要获得有效许可的音频素材",
+        "routing": "环境分轨独立控制"
+      }
+    ],
+    "mixIntent": [
+      {
+        "moment": "钥匙交接",
+        "foreground": "对白与手部轻响",
+        "dynamicIntent": "短暂降低雨声为文字意图，需实听验证"
+      }
+    ]
+  },
+  "voice_director": {
+    "kind": "professional_voice_direction",
+    "summary": "基于固定输入的配音发音与表演指导，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "pronunciationNotes": [
+      {
+        "term": "保管",
+        "pronunciation": "按普通话自然重音"
+      }
+    ],
+    "performanceCues": [
+      {
+        "speaker": "林",
+        "line": "先替我收好。",
+        "direction": "克制，语尾保留犹豫"
+      }
+    ],
+    "voiceIdentityConstraints": [
+      "仅使用有授权的声音身份，未生成任何语音"
+    ]
+  },
+  "music_supervisor": {
+    "kind": "professional_music_plan",
+    "summary": "基于固定输入的音乐配器与版权需求方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "cuePlan": [
+      {
+        "moment": "钥匙交接",
+        "musicalIntent": "轻微不安，避免替对白解释情绪",
+        "entryExit": "交接前淡入，回应后退出为待审方案"
+      }
+    ],
+    "selectionCriteria": [
+      "保留对白清晰度"
+    ],
+    "rightsQuestions": [
+      "候选曲目及许可证明尚未提供"
+    ]
+  },
+  "edit_delivery": {
+    "kind": "professional_edit_plan",
+    "summary": "基于固定输入的剪辑结构与符合需求方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "editDecisions": [
+      {
+        "sequence": "门廊交接",
+        "decision": "先建立人物空间，再看交接动作",
+        "rationale": "让交接因果可读"
+      }
+    ],
+    "sourceUsage": [
+      {
+        "sourceRefId": "professional-source",
+        "intendedUse": "作为交接事件和对白顺序依据"
+      }
+    ],
+    "transitionChecks": [
+      {
+        "join": "交接前后",
+        "check": "核对动作衔接及钥匙持有人，尚未实看素材"
+      }
+    ]
+  },
+  "final_qc": {
+    "kind": "professional_quality_review",
+    "summary": "基于固定输入的独立质量检查计划与证据缺口，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "reviewCriteria": [
+      {
+        "criterion": "交接连续性",
+        "requiredEvidence": "实际画面、固定来源与时间范围"
+      }
+    ],
+    "evidenceAssessment": [
+      {
+        "sourceRefId": "professional-source",
+        "supports": "交接事件的文字依据",
+        "unverified": "未提供实际音视频，不能通过成片质检"
+      }
+    ],
+    "inspectionPlan": [
+      {
+        "check": "交接方向与手部遮挡",
+        "method": "获得授权素材后逐镜核对",
+        "acceptanceCondition": "方向一致且动作完整可见"
+      }
+    ]
+  },
+  "release": {
+    "kind": "professional_release_package",
+    "summary": "基于固定输入的发行元数据与渠道检查方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "metadataDrafts": [
+      {
+        "field": "简介",
+        "text": "一把钥匙带来的信任抉择。"
+      }
+    ],
+    "channelChecks": [
+      {
+        "channel": "待定渠道",
+        "requirement": "确认时长、字幕和封面规格",
+        "verificationNeeded": "需取得渠道的现行发布要求"
+      }
+    ],
+    "rightsGaps": [
+      "素材与音乐许可未提供，不得发布"
+    ]
+  },
+  "research_rights": {
+    "kind": "professional_research_rights_review",
+    "summary": "基于固定输入的事实证据与权益缺口审阅，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "evidenceClaims": [
+      {
+        "claim": "材料描述钥匙交接",
+        "sourceRefId": "professional-source",
+        "assessment": "supported"
+      }
+    ],
+    "sourceCoverage": [
+      {
+        "sourceRefId": "professional-source",
+        "scope": "当前固定文字",
+        "missingEvidence": "没有原作权属和完整许可证明"
+      }
+    ],
+    "permissionQuestions": [
+      "需确认改编及传播许可范围"
+    ]
+  },
+  "prose_editor": {
+    "kind": "professional_prose_edit",
+    "summary": "基于固定输入的小说叙述与文句编辑建议，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "editorialFindings": [
+      {
+        "sourceRefId": "professional-source",
+        "location": "交接段",
+        "issue": "可进一步明确观察视角"
+      }
+    ],
+    "proposedEdits": [
+      {
+        "location": "交接动作句",
+        "originalText": "林把钥匙交给周。",
+        "suggestedText": "林把钥匙放进周的掌心，迟疑着松了手。",
+        "reason": "以动作承载迟疑，具体改写待用户审阅"
+      }
+    ],
+    "voiceRules": [
+      "保持当前叙述视角，不添加未经确认的背景事实"
+    ]
+  },
+  "comic_layout": {
+    "kind": "professional_comic_layout",
+    "summary": "基于固定输入的漫画分格与气泡文字方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "pagePanels": [
+      {
+        "page": 1,
+        "panelId": "panel-1",
+        "visualIntent": "中景交代门廊与交接关系"
+      }
+    ],
+    "balloonPlan": [
+      {
+        "panelId": "panel-1",
+        "speaker": "林",
+        "text": "先替我收好。"
+      }
+    ],
+    "readingOrder": [
+      "panel-1"
+    ]
+  },
+  "commerce_director": {
+    "kind": "professional_commerce_brief",
+    "summary": "基于固定输入的商品事实与广告创意方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "productFacts": [
+      {
+        "fact": "仅使用固定资料明确给出的商品特征",
+        "sourceRefId": "professional-source"
+      }
+    ],
+    "protectedFields": [
+      "品牌、规格与功效声明须按权威商品资料填写"
+    ],
+    "creativeDirections": [
+      {
+        "concept": "以实际使用场景说明产品用途",
+        "claimBoundary": "未提供商品事实时不虚构卖点",
+        "callToAction": "了解已核实的产品信息"
+      }
+    ]
+  },
+  "knowledge_editor": {
+    "kind": "professional_knowledge_review",
+    "summary": "基于固定输入的知识表达与适用范围编审，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "statements": [
+      {
+        "statement": "固定文字描述了一次钥匙交接",
+        "sourceRefId": "professional-source",
+        "category": "fact"
+      }
+    ],
+    "applicability": [
+      {
+        "condition": "仅适用于当前固定片段",
+        "limitation": "不能据片段推断全文"
+      }
+    ],
+    "revisionRecommendations": [
+      {
+        "location": "交接说明",
+        "revision": "保留来源范围标记",
+        "reason": "避免将局部资料冒充完整证据"
+      }
+    ]
+  },
+  "asset_coordinator": {
+    "kind": "professional_asset_coordination",
+    "summary": "基于固定输入的资产绑定与覆盖缺口整理，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "bindings": [
+      {
+        "assetReference": "待提供的钥匙设定引用",
+        "target": "交接场次",
+        "versionRequirement": "制作前绑定固定版本与摘要"
+      }
+    ],
+    "coverageGaps": [
+      {
+        "target": "交接场次",
+        "missingAsset": "实际钥匙素材与许可"
+      }
+    ],
+    "handoffChecklist": [
+      {
+        "item": "固定版本和真实文件",
+        "verificationNeeded": "查验hash、引用和许可，当前只整理需求"
+      }
+    ]
+  },
+  "spatial_previs": {
+    "kind": "professional_spatial_previs",
+    "summary": "基于固定输入的空间走位与预演文字规划，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "coordinateAssumptions": [
+      {
+        "reference": "门廊",
+        "assumption": "未提供真实坐标，所有位置均为文字假设"
+      }
+    ],
+    "blockingPaths": [
+      {
+        "subject": "林",
+        "start": "门槛外",
+        "end": "交接位置",
+        "spatialConstraint": "不遮挡钥匙交接"
+      }
+    ],
+    "cameraPlan": [
+      {
+        "camera": "交接主机位",
+        "positionIntent": "朝向两人的双人中景",
+        "visibilityRequirement": "两人及交接手部可见"
+      }
+    ]
+  },
+  "graphic_designer": {
+    "kind": "professional_graphic_layout",
+    "summary": "基于固定输入的品牌图层与文字排版说明，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "layerPlan": [
+      {
+        "layer": "标题层",
+        "content": "信任的钥匙",
+        "zOrder": 1
+      }
+    ],
+    "textPlacements": [
+      {
+        "text": "信任的钥匙",
+        "hierarchy": "主标题",
+        "placement": "位于明确留白区，具体尺寸待版面确认"
+      }
+    ],
+    "fontChecks": [
+      {
+        "fontRequirement": "中文字形完整且易读",
+        "licenseQuestion": "发布前核对实际字体与授权"
+      }
+    ]
+  },
+  "animation_designer": {
+    "kind": "professional_animation_plan",
+    "summary": "基于固定输入的动画关键姿态与节奏方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "motionTracks": [
+      {
+        "subject": "钥匙",
+        "motionIntent": "随递交动作移动"
+      }
+    ],
+    "keyPoses": [
+      {
+        "subject": "林",
+        "phase": "交接前",
+        "pose": "持钥匙靠近胸前，为文字姿态方案"
+      }
+    ],
+    "timingConstraints": [
+      {
+        "phase": "交接",
+        "timingIntent": "以对白自然停顿安排动作",
+        "dependency": "实际表演与时基确认后再定帧"
+      }
+    ]
+  },
+  "compositor": {
+    "kind": "professional_composite_plan",
+    "summary": "基于固定输入的合成层级与保护区域方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "layerGraph": [
+      {
+        "layer": "人物前景",
+        "dependsOn": [
+          "背景层"
+        ],
+        "blendIntent": "保持清晰人物轮廓，为待制方案"
+      }
+    ],
+    "transformPlan": [
+      {
+        "layer": "人物前景",
+        "transform": "根据交接构图确定相对位置",
+        "coordinateAssumption": "未取得实际画幅与像素坐标"
+      }
+    ],
+    "protectedRegions": [
+      {
+        "region": "人物面部与交接手部",
+        "preservationRule": "不得遮挡或更改已确认识别特征"
+      }
+    ]
+  },
+  "colorist": {
+    "kind": "professional_color_plan",
+    "summary": "基于固定输入的色彩意图与匹配检查方案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "colorIntent": [
+      {
+        "sequence": "雨夜门廊",
+        "paletteIntent": "冷环境与温暖室内对比，为待审意图",
+        "emotionalPurpose": "衬托人物间的信任张力"
+      }
+    ],
+    "pipelineQuestions": [
+      {
+        "stage": "输入素材",
+        "requiredMetadata": "实际色彩空间、传递函数与拍摄条件"
+      }
+    ],
+    "matchingPlan": [
+      {
+        "shotGroup": "同一交接场次",
+        "matchingCriterion": "人物肤色与环境关系连续",
+        "verificationNeeded": "需真实帧、元数据及受控显示条件"
+      }
+    ]
+  },
+  "localization_editor": {
+    "kind": "professional_localization",
+    "summary": "基于固定输入的多语文字翻译与术语审校，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "translations": [
+      {
+        "sourceRefId": "professional-source",
+        "sourceText": "先替我收好。",
+        "targetLanguage": "en",
+        "translatedText": "Keep this safe for me."
+      }
+    ],
+    "terminology": [
+      {
+        "sourceTerm": "钥匙",
+        "targetTerm": "key",
+        "usageNote": "指情节中的实体钥匙"
+      }
+    ],
+    "culturalNotes": [
+      {
+        "location": "交接对白",
+        "note": "保留请求信任的语气，未添加来源之外的承诺"
+      }
+    ]
+  },
+  "accessibility_editor": {
+    "kind": "professional_accessibility",
+    "summary": "基于固定输入的字幕文本与口述描述草案，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "captionDrafts": [
+      {
+        "sourceRefId": "professional-source",
+        "speaker": "林",
+        "text": "先替我收好。"
+      }
+    ],
+    "descriptionDrafts": [
+      {
+        "segment": "交接动作",
+        "description": "林把钥匙交给周。",
+        "sourceBasis": "仅依据提供的文字说明，未实看画面"
+      }
+    ],
+    "coverageGaps": [
+      "实际画面、音频及字幕时码尚未提供"
+    ]
+  },
+  "audience_researcher": {
+    "kind": "professional_audience_research",
+    "summary": "基于固定输入的受众假设与验证设计，待人工复核。",
+    "evidence": {
+      "sourceRefIds": [
+        "professional-source"
+      ],
+      "readReceiptIds": [
+        "fixture-read"
+      ]
+    },
+    "limitations": [
+      "仅核对已冻结的文字与JSON；未观察或生成任何媒体。"
+    ],
+    "hypotheses": [
+      {
+        "hypothesis": "观众可能关注钥匙用途与人物信任",
+        "sourceRefId": "professional-source",
+        "alternativeExplanation": "关注也可能来自悬疑信息缺口"
+      }
+    ],
+    "metrics": [
+      {
+        "metric": "对人物选择的理解",
+        "measurementPlan": "以独立受众访谈核对理解而非只看热度"
+      }
+    ],
+    "samplingLimits": [
+      "尚无真实受众样本，不推断传播效果"
+    ],
+    "comparisonPlan": [
+      {
+        "comparison": "明确与保留钥匙用途线索的两种文本",
+        "controlRequirement": "保持其余情节与样本招募条件一致"
+      }
+    ]
+  }
+}

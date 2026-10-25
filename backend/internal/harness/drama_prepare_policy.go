@@ -2,6 +2,7 @@ package harness
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/url"
 
@@ -30,6 +31,27 @@ type DramaPreparePolicy struct {
 	Limits           map[string]int               `json:"limits"`
 	MemoryPolicy     creativeteam.RetrievalPolicy `json:"memoryPolicy"`
 	KnowledgePolicy  creativeteam.RetrievalPolicy `json:"knowledgePolicy"`
+	Model            string                       `json:"model,omitempty"`
+	ConfigurationID  string                       `json:"configurationId,omitempty"`
+}
+
+// Historical prepared policies predate one or both retrieval controls. Keep
+// those fields absent instead of inventing an invalid empty mode or resolving
+// a current developer definition into an original immutable receipt.
+func (p DramaPreparePolicy) MarshalJSON() ([]byte, error) {
+	type policy DramaPreparePolicy
+	out := struct {
+		policy
+		MemoryPolicy    *creativeteam.RetrievalPolicy `json:"memoryPolicy,omitempty"`
+		KnowledgePolicy *creativeteam.RetrievalPolicy `json:"knowledgePolicy,omitempty"`
+	}{policy: policy(p)}
+	if p.MemoryPolicy.Mode != "" {
+		out.MemoryPolicy = &p.MemoryPolicy
+	}
+	if p.KnowledgePolicy.Mode != "" {
+		out.KnowledgePolicy = &p.KnowledgePolicy
+	}
+	return json.Marshal(out)
 }
 
 // The private snapshot retains CreativeTeam for admission/compilation. HTTP
@@ -96,11 +118,11 @@ func resolveDramaPreparePolicyTx(ctx context.Context, tx pgx.Tx, scope Scope, ta
 		}
 		return DramaPreparePolicy{}, err
 	}
-	_, resources, err := dramaSourceResourcesTx(ctx, tx, scope, target, revision)
+	_, resources, err := dramaTaskSourceResourcesTx(ctx, tx, scope, target, revision, taskType)
 	if err != nil {
 		return DramaPreparePolicy{}, err
 	}
-	if task.RoleID == "director" {
+	if task.RoleID == "director" && !isProfessionalTask(taskType) {
 		if err = validateDramaDirectorSourceTx(ctx, tx, scope, target, resources); err != nil {
 			return DramaPreparePolicy{}, err
 		}
@@ -148,7 +170,7 @@ func assembleDramaPreparePolicy(scope Scope, target string, task drama.TaskDefin
 		out.RecipeRef = team.RecipeRef
 		out.MemberName = team.MemberName
 		out.MemoryPolicy = team.Definition.MemoryPolicy
-		out.KnowledgePolicy = team.Definition.KnowledgePolicy
+		out.KnowledgePolicy = DramaKnowledgePolicyForTask(task.TaskType, team.Definition.KnowledgePolicy)
 	}
 	if out.Limits["deadlineMs"] < 1000 {
 		return DramaPreparePolicy{}, invocationError("DRAMA_TEAM_LIMIT", "专业期限小于原预算可表达的最少一秒，当前任务不可准备")
@@ -177,6 +199,10 @@ func (s *Service) dramaPreparePolicyHTTP(w http.ResponseWriter, r *http.Request)
 		writeDramaError(w, invocationError("DRAMA_SCOPE_INVALID", "请选择明确工程、分支和目标"))
 		return
 	}
+	if err = s.authorizeProfessionalHTTP(r, q.Get("taskType")); err != nil {
+		writeDramaError(w, err)
+		return
+	}
 	scope, err := s.dramaHTTPScope(r, q.Get("projectId"), q.Get("branchId"))
 	if err != nil {
 		writeDramaError(w, err)
@@ -186,6 +212,14 @@ func (s *Service) dramaPreparePolicyHTTP(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		writeDramaError(w, err)
 		return
+	}
+	if isProfessionalTask(q.Get("taskType")) && s.Gateway != nil {
+		capability, configuration, e := s.Gateway.MethodConfiguration("text.generate")
+		if e != nil {
+			writeDramaError(w, e)
+			return
+		}
+		out.Model, out.ConfigurationID = capability.Model, configuration
 	}
 	writeJSON(w, http.StatusOK, out)
 }

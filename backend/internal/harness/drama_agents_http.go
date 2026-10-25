@@ -100,6 +100,15 @@ func (s *Service) dramaHTTPPlan(r *http.Request) (ProductionPlan, Scope, error) 
 	if err := dramaPlanOwner(p, scope); err != nil {
 		return p, scope, pgx.ErrNoRows
 	}
+	for _, task := range p.Tasks {
+		var taskType string
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT task_type FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, task.ID, task.Generation).Scan(&taskType); err != nil {
+			return p, scope, err
+		}
+		if err = s.authorizeProfessionalHTTP(r, taskType); err != nil {
+			return p, scope, err
+		}
+	}
 	return p, scope, nil
 }
 
@@ -138,6 +147,10 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 				writeDramaError(w, err)
 				return
 			}
+			if err := s.authorizeProfessionalHTTP(r, input.TaskType); err != nil {
+				writeDramaError(w, err)
+				return
+			}
 			scope, err := s.dramaHTTPScope(r, input.ProjectID, input.BranchID)
 			if err != nil {
 				writeDramaError(w, err)
@@ -171,6 +184,10 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 				writeDramaError(w, err)
 				return
 			}
+			if err = s.authorizeProfessionalPrepareHTTP(r, scope, input.PrepareCommandID); err != nil {
+				writeDramaError(w, err)
+				return
+			}
 			receipt, err := s.Repo.AdmitDrama(r.Context(), scope, input.DramaAdmitRequest, configuration)
 			if err != nil {
 				writeDramaError(w, err)
@@ -192,6 +209,10 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			}
 			var original DramaPrepared
 			if err = json.Unmarshal(raw, &original); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			if err = s.authorizeProfessionalHTTP(r, original.Request.TaskType); err != nil {
 				writeDramaError(w, err)
 				return
 			}
@@ -296,6 +317,9 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 // plan association from authoritative Production rows instead of trusting a
 // model-visible marker or exposing the parent's private goal to teammates.
 func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
+	if s.Repo == nil || s.Repo.Pool == nil {
+		return invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "运行权限存储暂不可用")
+	}
 	private := isDramaAgentRun(run)
 	if !private {
 		if err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p WHERE p.run_id=$1 AND p.spec->'domainProfile'->>'kind'='drama-agents-v1')`, run.ID).Scan(&private); err != nil {
@@ -311,6 +335,19 @@ func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
 	}
 	if workspace != run.Scope.WorkspaceID || actor != run.Scope.ActorID {
 		return pgx.ErrNoRows
+	}
+	var professional bool
+	if run.ProductionTaskID != "" {
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM drama_agent_task_bindings b WHERE b.task_id=$1 AND b.generation=$2 AND b.task_type LIKE 'professional.%')`, run.ProductionTaskID, run.ProductionGeneration).Scan(&professional); err != nil {
+			return err
+		}
+	} else {
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p JOIN production_tasks t ON t.plan_id=p.id JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE p.run_id=$1 AND b.task_type LIKE 'professional.%')`, run.ID).Scan(&professional); err != nil {
+			return err
+		}
+	}
+	if professional {
+		return s.requireProfessionalDeveloperHTTP(r)
 	}
 	return nil
 }

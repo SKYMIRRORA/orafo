@@ -40744,7 +40744,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgePreview"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -40753,7 +40753,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -40762,7 +40762,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -40771,7 +40771,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -40780,7 +40780,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -40789,7 +40789,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -40798,7 +40798,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -40852,7 +40852,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgePreview"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -40861,7 +40861,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -40870,7 +40870,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -40879,7 +40879,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -40888,7 +40888,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -40897,7 +40897,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -40906,7 +40906,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -40960,7 +40960,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgeSourcePage"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -40969,7 +40969,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -40978,7 +40978,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -40987,7 +40987,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -40996,7 +40996,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -41005,7 +41005,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -41014,7 +41014,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43074,7 +43074,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgeUsage"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -43083,7 +43083,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -43092,7 +43092,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -43101,7 +43101,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -43110,7 +43110,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -43119,7 +43119,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -43128,7 +43128,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43264,7 +43264,7 @@ export interface paths {
                     projectId: string;
                     branchId: string;
                     targetObjectId: string;
-                    taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                    taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
                 };
                 header?: never;
                 path?: never;
@@ -71802,7 +71802,7 @@ export interface components {
             /** @constant */
             schemaVersion: 1;
         };
-        /** @description Current eligible workspace curated sources under the current project/branch/target and enabled professional definition. At most 500 results with explicit truncated, not all historical knowledge. No automatic selection, URL fetch or Run. */
+        /** @description Current eligible workspace curated sources under the current project/branch/target and enabled definition, limited to episode.draft/revise, script.audit/recheck and shot.plan/revise. professional.* tasks do not gain this selection API from an enabled policy. At most 500 results with explicit truncated, not all historical knowledge. No automatic selection, URL fetch or Run. */
         DramaKnowledgeSourcePage: {
             /** Format: uuid */
             branchId: string;
@@ -71940,6 +71940,7 @@ export interface components {
             available: true;
             /** Format: uuid */
             branchId: string;
+            configurationId?: string;
             definitionRef?: {
                 digest: string;
                 id: string;
@@ -71949,6 +71950,12 @@ export interface components {
             };
             /** @enum {string} */
             definitionSource: "legacy_builtin" | "creative_team";
+            knowledgePolicy?: {
+                maxCharacters?: number;
+                maxEntries?: number;
+                /** @enum {string} */
+                mode: "disabled" | "confirmed_workspace";
+            };
             limits: {
                 deadlineMs: number;
                 inputTokenLimit: number;
@@ -71969,6 +71976,7 @@ export interface components {
                 /** @enum {string} */
                 mode: "disabled" | "confirmed_project";
             };
+            model?: string;
             policyDigest: string;
             /** Format: uuid */
             projectId: string;
@@ -71980,13 +71988,13 @@ export interface components {
                 revision: number;
             };
             /** @enum {string} */
-            roleId: "director" | "episode_writer" | "script_reviewer";
+            roleId: "accessibility_editor" | "animation_designer" | "art" | "asset_coordinator" | "audience_researcher" | "colorist" | "comic_layout" | "commerce_director" | "compositor" | "continuity" | "director" | "edit_delivery" | "episode_writer" | "final_qc" | "graphic_designer" | "head_writer" | "image_prompt_compiler" | "knowledge_editor" | "localization_editor" | "music_supervisor" | "performance_director" | "producer" | "prop_designer" | "prose_editor" | "release" | "research_rights" | "scene_designer" | "script_reviewer" | "shot_execution" | "sound" | "source_analyst" | "spatial_previs" | "storyboard_artist" | "topic_planner" | "video_prompt_compiler" | "voice_director";
             /** @constant */
             roleRevision: 1;
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
         };
         DramaProductionAdmissionReceipt: {
             commandId: string;
@@ -72285,7 +72293,7 @@ export interface components {
             state: string;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionTask"][] | null;
         };
-        /** @description Only the six implemented text task types. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
+        /** @description The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; they cannot use candidate/rework shortcuts, generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
         DramaProductionPrepareRequest: {
             branchId?: (string | "") | null;
             budget: {
@@ -72339,7 +72347,7 @@ export interface components {
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
         } & (unknown & unknown & unknown & unknown);
         DramaProductionPrepared: {
             approvalRequired: string;
@@ -121786,10 +121794,14 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_drama_TaskDefinition: {
             availabilityReason: string;
             available: boolean;
+            displayName?: string;
+            executionKind?: string;
             operationIds: string[] | null;
             outputType: string;
+            requiredInputs?: string[] | null;
             reviewerRoleId: string;
             roleId: string;
+            targetKinds?: string[] | null;
             taskType: string;
             validatorIds: string[] | null;
         };
@@ -122364,6 +122376,7 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_harness_DramaPreparePolicy: {
             available: boolean;
             branchId: string;
+            configurationId?: string;
             definitionRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
             definitionSource: string;
             knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
@@ -122372,6 +122385,7 @@ export interface components {
             } | null;
             memberName?: string;
             memoryPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
+            model?: string;
             policyDigest: string;
             projectId: string;
             recipeRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;

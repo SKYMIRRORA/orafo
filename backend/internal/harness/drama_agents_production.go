@@ -131,7 +131,7 @@ func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run
 	if e != nil {
 		return e
 	}
-	fresh, resources, e := dramaSourceResourcesTx(ctx, tx, run.Scope, task.Spec.TargetObjectID, task.Frozen.ObjectRevision)
+	fresh, resources, e := dramaTaskSourceResourcesTx(ctx, tx, run.Scope, task.Spec.TargetObjectID, task.Frozen.ObjectRevision, b.TaskType)
 	if e != nil {
 		return e
 	}

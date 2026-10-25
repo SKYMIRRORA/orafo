@@ -110,6 +110,10 @@ type RoleResult struct {
 }
 type TaskDefinition struct {
 	TaskType           string   `json:"taskType"`
+	DisplayName        string   `json:"displayName,omitempty"`
+	ExecutionKind      string   `json:"executionKind,omitempty"`
+	TargetKinds        []string `json:"targetKinds,omitempty"`
+	RequiredInputs     []string `json:"requiredInputs,omitempty"`
 	RoleID             string   `json:"roleId"`
 	OutputType         string   `json:"outputType"`
 	ReviewerRoleID     string   `json:"reviewerRoleId"`

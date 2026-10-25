@@ -79,6 +79,9 @@ func validateDramaPrepare(in DramaPrepareRequest) (drama.TaskDefinition, error) 
 	if e != nil {
 		return task, e
 	}
+	if isProfessionalTask(in.TaskType) && (in.CandidateArtifactID != "" || len(in.RecheckFindingIDs) > 0 || in.ReplaceTaskID != "" || in.ReworkReceiptID != "") {
+		return task, invocationError("DRAMA_TASK_INPUT_UNSUPPORTED", "专业任务请固定实际对象输入；跨任务交接和返工需原专用合同")
+	}
 	if in.ExpectedPolicyDigest != "" && !domain.ValidSHA256(in.ExpectedPolicyDigest) {
 		return task, invocationError("DRAMA_POLICY_INVALID", "准备策略摘要无效")
 	}
@@ -264,11 +267,11 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 			return out, invocationError("DRAMA_PLAN_CONFLICT", "计划已有新修订或已结束")
 		}
 	}
-	out.Frozen, out.Resources, e = dramaSourceResourcesTx(ctx, tx, scope, in.TargetObjectID, in.ExpectedObjectRevision)
+	out.Frozen, out.Resources, e = dramaTaskSourceResourcesTx(ctx, tx, scope, in.TargetObjectID, in.ExpectedObjectRevision, in.TaskType)
 	if e != nil {
 		return out, e
 	}
-	if task.RoleID == "director" {
+	if task.RoleID == "director" && !isProfessionalTask(in.TaskType) {
 		if e = validateDramaDirectorSourceTx(ctx, tx, scope, in.TargetObjectID, out.Resources); e != nil {
 			return out, e
 		}
@@ -343,7 +346,7 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 			out.Resources = append(out.Resources, DramaFrozenResource{InputRefID: "finding-" + id, Kind: "drama_finding", ID: id, Revision: 1, Digest: dramaHash(json.RawMessage(finding)), Data: finding})
 		}
 	}
-	if task.RoleID == "director" {
+	if task.RoleID == "director" && !isProfessionalTask(in.TaskType) {
 		out.Resources = append(out.Resources, dramaDirectorCapabilityResource())
 	}
 	operations, e := drama.OperationsForTask(in.TaskType)
@@ -596,11 +599,11 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 	} else if e = data.CheckCreativeTeamRuntimeEnabledTx(ctx, tx, scope.WorkspaceID, prepared.RoleID, creativeteam.RuntimeBinding{Legacy: true}); e != nil {
 		return out, e
 	}
-	fresh, resources, e := dramaSourceResourcesTx(ctx, tx, scope, request.TargetObjectID, request.ExpectedObjectRevision)
+	fresh, resources, e := dramaTaskSourceResourcesTx(ctx, tx, scope, request.TargetObjectID, request.ExpectedObjectRevision, request.TaskType)
 	if e != nil {
 		return out, e
 	}
-	if prepared.RoleID == "director" {
+	if prepared.RoleID == "director" && !isProfessionalTask(request.TaskType) {
 		if e = validateDramaDirectorSourceTx(ctx, tx, scope, request.TargetObjectID, resources); e != nil {
 			return out, e
 		}

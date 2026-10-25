@@ -18,6 +18,9 @@ func PrepareDramaKnowledgeSelectionTx(ctx context.Context, tx pgx.Tx, scope Scop
 	if pin == nil {
 		return nil, nil
 	}
+	if err := checkDramaKnowledgeTask(taskType); err != nil {
+		return nil, err
+	}
 	e, c, err := dramaKnowledgeCaps(team)
 	if err != nil {
 		return nil, err
@@ -52,6 +55,9 @@ func loadDramaKnowledgeTextsTx(ctx context.Context, tx pgx.Tx, scope Scope, targ
 	for _, s := range selections {
 		e, c := dramaKnowledgeMaxEntries, dramaKnowledgeMaxCharacters
 		if !s.Inherited {
+			if err := checkDramaKnowledgeTask(taskType); err != nil {
+				return nil, err
+			}
 			var err error
 			e, c, err = dramaKnowledgeCaps(team)
 			if err != nil {

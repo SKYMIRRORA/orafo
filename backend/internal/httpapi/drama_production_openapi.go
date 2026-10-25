@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"sort"
 	"strings"
 
 	"orafo/internal/data"
@@ -36,11 +37,18 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"maxSchemaRepairRounds": zero, "maxSemanticReworkRounds": nullable(rwfInt(0, 4)),
 	}, "inputTokenLimit", "outputTokenLimit", "maxModelSteps", "maxToolCalls", "maxContextBytes", "maxContextItems", "maxObservationFrames", "maxAudioSeconds", "deadlineMs", "maxSchemaRepairRounds", "maxSemanticReworkRounds")
 	limits["description"] = "All eleven keys are explicit. maxModelSteps/outputTokenLimit/deadlineMs must equal budget.maxSteps/maxOutputTokens/maxDurationSeconds*1000; the server checks those cross-field equalities. Null is decoded as zero only for the zero-valued observation/audio/schema-repair limits and maxSemanticReworkRounds. No observation, audio or schema-repair allowance."
+	taskTypes := []string{}
+	for _, task := range drama.Catalog().Tasks {
+		if task.Available {
+			taskTypes = append(taskTypes, task.TaskType)
+		}
+	}
+	sort.Strings(taskTypes)
 	schemas[prefix+"PrepareRequest"] = obj(domain.Row{
 		"projectId": id, "branchId": bodyOptionalID, "commandId": id,
 		"planId": bodyOptionalID, "expectedPlanRevision": optionalRevision,
 		"targetObjectId": id, "expectedObjectRevision": revision,
-		"taskType": rwfEnum("episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"),
+		"taskType": rwfEnum(taskTypes...),
 		"goal":     rwfNonblank(8000), "candidateArtifactId": bodyOptionalID, "replaceTaskId": bodyOptionalID,
 		"expectedPolicyDigest": nullable(domain.Row{"anyOf": []domain.Row{hash, {"type": "string", "const": ""}}}),
 		"memoryRetrieval":      nullable(obj(domain.Row{"id": id, "digest": hash}, "id", "digest")),
@@ -50,7 +58,7 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"budget": budget, "limits": limits,
 	}, "projectId", "commandId", "targetObjectId", "expectedObjectRevision", "taskType", "goal", "budget", "limits")
 	prepareSchema := schemas[prefix+"PrepareRequest"].(domain.Row)
-	prepareSchema["description"] = "Only the six implemented text task types. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version."
+	prepareSchema["description"] = "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; they cannot use candidate/rework shortcuts, generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version."
 	prepareSchema["allOf"] = []domain.Row{{
 		"if":   domain.Row{"required": []string{"planId"}, "properties": domain.Row{"planId": domain.Row{"type": "string", "minLength": 1}}},
 		"then": domain.Row{"required": []string{"expectedPlanRevision"}, "properties": domain.Row{"expectedPlanRevision": revision}},
