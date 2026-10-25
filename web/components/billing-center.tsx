@@ -40,8 +40,8 @@ function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onCh
  const copy=planCopy[plan.id]??{title:'为创作留出空间',description:'按需要选择适合自己的创作方案。'};
  const unavailable=busy||!owner||!!subscribed;
  return <article className={`membership-plan tier-${plan.id}${active?' is-current':''}`} aria-labelledby={`plan-${plan.id}`} data-tier={plan.id} data-cycle={cycle} data-recommended={recommended} data-selected={selected}>
-  <div className="plan-heading"><PlanMark id={plan.id} size={48}/><div className="plan-identity"><div className="plan-title"><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge">推荐</span>}</div><p className="plan-purpose">{copy.title}</p></div></div>
-  <div className="plan-intro"><p className="plan-description">{copy.description}</p></div>
+  <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge">推荐</span>}</div>
+  <div className="plan-intro"><p className="plan-purpose">{copy.title}</p><p className="plan-description">{copy.description}</p></div>
   <div className="plan-pricing"><div className="billing-price"><span>¥</span>{money(amount)}<small>{cycle==='month'?'/31 天':'/年付'}</small></div><small className="tier-equiv">{cycle==='year'?`折合 ¥${money(plan.yearFen/12)} / 31 天`:'单次购买，到期手动续费'}</small></div>
   <button className="billing-buy plan-cta" disabled={unavailable} aria-pressed={selected} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{selected&&<Check size={15}/>}选择{plan.name}</>}</button>
   <div className="plan-allowance">

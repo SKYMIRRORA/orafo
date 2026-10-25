@@ -15031,6 +15031,22 @@
       ],
       "occurrences": 3,
       "last_seen": "2026-10-25T07:33:12.383Z"
+    },
+    {
+      "id": "r17-codex-color-base-clarification-20261025",
+      "timestamp": "2026-10-25T07:39:29.625Z",
+      "error_message": "用户补答版本问题选择“更早的 Codex 简洁彩边版”，此前80469轻框只是根未收到答复时的假设，不能继续作为用户基版。",
+      "file": "web/components/billing-center.tsx; web/components/billing-membership.css",
+      "root_cause": "“之前那版”有多个历史视觉，异步问题答复晚于前轮执行；须以新到明确选择校准，并保先前实施历史，不能倒写早已获选或当用户改口。",
+      "fix": "根映射历史1d54025a，仅回会员彩边CSS与小徽记/标题定位编排，保最新业务和手机宿主修复；用色签、积分数字与hover轻精修。类型/构建/8态/原UI与独立实图/真实静态发布通过，最终视觉仍待用户评阅。",
+      "tags": [
+        "R-1021-17",
+        "version-clarification",
+        "Codex-simple-color",
+        "preserved-history"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:39:29.625Z"
     }
   ]
 }
