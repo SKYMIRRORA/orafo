@@ -1319,3 +1319,5 @@ budget_tokens: 2000
 - [2026-10-25 R04商品视觉] 包裹label含textarea默认值/select选项时，Playwright exact getByLabel会混入值；用textbox/combobox可访问名，先实测dialog标题再断言ARIA缺陷。商品方法外包回开要导入其中source.orafo.zip，不能把交付包当源工程；同Asset复用先候选且采用/资料确认独立。当前固定renderer容器digest1dff，CRLF旧副本只按CONTRIBUTING显式路径恢复，禁改发布hash。
 
 - [2026-10-25 R04时间线接线] draft输入/视图恢复、原命令journal与原导出指针是三种身份，不能混用。7类剪辑需原canonical/hash/event/result完整回执；unknown只GET，lease proof不进semantic。最终POST前必须重核scope/pending/activepointer，可证零POST用live私有证明保存not_sent并释放匹配指针；派发后丢ACK永保原ID。pending禁止改/导出但不能把可用GET标为busy。时间线420/480高度要与助手/资产浮窗共享CSS变量，旧264占位会挡真实导出；刷新后旧client租约到期前只能明确拒绝，不能强夺或自动补发。真实页面每轮独立试用账户保正常Meter，累计额度不足要记not_dispatched，不能改价/账本掩盖。
+
+- [2026-10-25 R03第二批] localStorage确切回读仍不能跨标签页原子查空/写入或比较删除；prepare与clear必须用同一短native Web Lock，HTTP在锁外，等待后重核原scope/session/存活，缺安全门则新写0且原GET可保指针。社区mutation/profile是user-global，realm隔离用已核authority/data/actor而不是workspace；旧actor-only未知队列不认领。原数据库Run未匹配仅表示此库无证据，不能据此退held或重派。FFmpeg新旧文件选项先核实际工具，能力探测缓存不能持全局锁等待进程或串死取消者。

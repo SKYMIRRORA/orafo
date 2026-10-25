@@ -85,3 +85,11 @@
 ## 本次文档工作
 
 子代理只在原task树维护本轮21项文档/OpenWolf和features投影，业务源码、固定runtime229及服务不改；不新增模型、DB写入、测试或Git提交。root负责最终串行实页与费用回执、显式stage/commit/push。features生成检查与文档差异检查按本轮实际结果收口。
+
+## 2026-10-25 原529与账本只读复核
+
+R-1024-03根按原来源给定后缀/工作室定位，未另建任务。通过现存`orafo-v1-postgres-1`的`orafo/public`、强制`PGOPTIONS default_transaction_read_only=on`与显式`BEGIN READ ONLY`查询；helper调用3次actual exit0，只取已知Run/operation、错误code、固定结果键存在与原账本关联，不读prompt/render/request/供应商正文或凭据。没有启动API/worker、供应商查询/POST、迁移、结算、释放、取消、reconcile或refund。
+
+2026-10-25T13:07:40.754841Z，同工作室`48dfc4bb-9125-4c8f-be80-465fff13ea9d`、原报告`3b34c930-a5dc-4cb2-b278-cc74d2ff8e77`仍为4Run（3succeeded/1waiting_external）、6attempt（5succeeded/1unknown）、6hold（5settled/1held）、5provider_usage。已结算45，另预留32，不能合称最终费用77。原Run `1af9ef37-6a30-531b-8ef5-26d9cad0d68f` / operation同ID`-step-0001`仍waiting_external/unknown_outcome、`PROVIDER_HTTP_529`；结果没有text/providerJobID/providerRequestID键。原hold `5a2b988f-3c93-46b5-9f13-eae8dc4bb3b3`仍held、reserved32、settledNULL，该Run关联usage0。无reported用量不等于可确认供应商未计费，不能自动退款或重派。
+
+完整SQL/只读原件仅根独立树`.local/original-known-holds-models-20261025.sql/.log`（日志SHA256 `9a435cb3e672c45450bbc29cac853f62cfea4a01a2ebb781e5aeeb18566496ee`）及`.local/original-r06-report-known-metadata-20261025.sql/.log`（`35f8fb1e8779d6c2d313dccd5548535ebc0949d49ae797125d529dfc2b86b3ab`）。只记录原冻结现状，不证明真实自主改码/检查已发生或unknown已解决；仍无text job GET可凭原票据回取的实现证据。

@@ -139,3 +139,19 @@ Go精确选择84唯一顶层/7包，完整134为34顶层+4子、manual为3顶层
 [GitHub实际CI](https://github.com/SKYMIRRORA/orafo/actions/runs/40192947786)在准确head`54a52319`上为push/completed/success，实际run`40192947786`，2026-10-25T12:25:06Z经当前Git仓同账号只读API核验。该workflow运行features:check和本机部署合同检查；不能称它跑过整仓Web/Go/真实部署，也没有据此验证分支保护。首次匿名API403后使用现有Git认证只读查询成功，未输出/落盘凭据。此前树hash检查因PowerShell未给HEAD^{tree}加引号而报revision错误，保终端输出，随后按原SHA加引号重核两个tree完全相同才推送。
 
 当前新范围仍实施中：第22项Council完整行动处理历史/跨日报原行动只读回看；第11项已真实复现FFmpeg9.0.2移除旧filter_complex_script参数，按旧容器与新版本能力预选单次渲染参数，不改图/时基/冻结协议；第5项个人记忆提示/免费生命周期及原CRUD持久恢复。源交付不等于主服务已更新，最新8790/health/live只读仍ECONNREFUSED；独立API8916原自动审批拒绝仍不绕过。
+
+### 2026-10-25 第二批逐项补缺进行中
+
+主线实际交付仍54a52319；任务源继续新增0a57e111/993e1356（FFmpeg9文件参数与独立取消等待）、3a2277c4（个人记忆业务/CAS提示和读写状态分离首批）、03632ac7/e8123ea1（Council原完整历史/跨日报回看、focus纯人工RAM及多实例版本指针）、b0d8e8e6/859d11f3（社区公共入口当前账号绑定、写前原ID确切落会话存储）。这些各自专项与固定交接分别留证，最终同包仍在做；未重复先报全绿。
+
+FFmpeg固定9.0.2实际23与Linux7.1.5实际5项通过，图/时基/映射/冻结和Docker版本不改；再窄修同工具inflight共享探测、等待ctx独立取消/不同工具不串，5case×20=100次通过，无新增实际媒体渲染。个人首批7Go顶层/17含子、28单元与7普通App过，源码原CRUD仅内存pending的lostACK/关闭刷新新红例后，正在接metadata-only原command GET和不含正文的已核scope journal。身份/请求摘要/原messageID在前后闸核，未知不重POST，遗忘后原查询不泄文本。
+
+Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实例RAM后新增7草稿/相关74单元及类型构建过，根会重验原9App，不拿普通Dialog/纯RAM当关浏览器后持久化。原DeveloperCenter fresh权限清空和卸载保持；显式原GET才恢复人工字段，旧版本禁存，多实例旧取消/ACK不能删新稿。
+
+社区当前28单元与7App过（三宽/外部账号A→B→A/迟回/匿名/503/Quota0POST）；原4+8红与首UI选择器失败全部保留。数据realm恢复仍单独实施：reuse signed bootstrap证明authority/data/actor，不把user-global mutation按workspace拆；旧actor-only journal保原不自动认领，新realm只显式使用本槽，未知proof不读旧body/不发写。匿名权限口径纠正：真实后端拒匿名非GET，客户端旧events调用不能证明匿名事件成功；下一delta将前端同步收窄为匿名公开GET，绝不放宽后端。最终元数据GET会沿原authenticate的session touch续期，所谓只读指不改个人/Run/费用/command业务表，不伪称任何表0写。
+
+新阶段中央进度/生成合同/同包验收和正常主线合入待合后三项完成再固化；所有证据/临时构建/合成媒体留本机.local，未收费、采用、重发unknown、清用户原件或启动API/业务worker。
+
+### 2026-10-25 原商业unknown实际只读核对
+
+原R06已在真实原容器orafo/public按精确工作室/报告/operation重新核到4Run/6attempt/6hold/5usage，原529仍unknown，settled45另held32、原ID/hold保持；无providerJobID/requestID/text可据以回取，未作provider调用/结算/退费或重派。原R10导演C exactRun在这份库匹配0，不能当原held94已退/可重发；此机也未找到原10-23/24运行目录或原任务worktree。正确旧数据来源已异步询问用户，等路径/数据库名/电脑信息，不覆盖当前库或凭空补账。两个固定原任务交接已追加时间、限定scope、SQL只读与日志SHA，原始SQL/结果留本机。

@@ -232,3 +232,11 @@ thinking-source-receipt精确记录activities c22f6636→c5ed220f，仅新增6�
 
 
 本轮实际Git回执：验收记录提交495c4682a86d42dfb290351870f4d754d811fce5已普通推送origin/codex/creation-skill-integration-20261023；已创建并附着PR #4 https://github.com/SKYMIRRORA/orafo/pull/4，基线4e532f057cf3ffcf13fbcdc20fc42b3a0eabbfab。仅16份本任务记录/投影，产品源码无差异，全部秘密/备份/模型证据/截图留本机.local。features build/check为113模块/100需求/751细项/305关系，git diff与data:home暂存检查通过；正常合入与最终远端以PR #4实际状态及Git回读为准。
+
+## 2026-10-25 原导演C数据来源补核
+
+R-1024-03根按本文完整已知Run `81677c43-80c9-4890-bdf5-b476d2cb24e5`只读核当前本机`orafo-v1-postgres-1` / `orafo/public`。2026-10-25T13:08:20Z，该库runtime_runs/attempts、已知Run-step原operation对应hold、精确Run关联provider_usage均匹配0；仅说明这份数据库未匹配，绝不能据此推定原C不存在、hold94已释放/已退费、可免费重派或可改旧状态。此前本文已证原C unknown/held94的历史保持。
+
+读取用强制默认只读+显式BEGIN READ ONLY，helper actual exit0，无API/worker/provider/POST/迁移/账本修改，未扫描其他私有Run。原件`.local/original-r10-known-run-associations-20261025.sql/.log`仅留根独立树，日志SHA256 `4ebe4de42582014a70e126f2388fe24112213ad755b23764e969a8c6a5bf14e5`。当前PG的非模板库名称也只见orafo、三份10-21消息候选/恢复库、postgres及Temporal库；本文所指原目录10-23/24的live运行证据目录在此机未找到，当前Git worktree清单也未注册原creation-skill-integration树，没有为补核搬动或重建数据。
+
+根已通过文本问题向用户询问原数据库/备份的本机路径、数据库名或所在电脑，等正确数据来源后再查原ID。原子metadata新GET与普通Skill补验不代表恢复了原C或核清94；不复用R06另一个32积分事实代替本项。
