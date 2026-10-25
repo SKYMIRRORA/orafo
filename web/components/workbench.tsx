@@ -600,9 +600,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   initializedConversation.current = conversationIdentity;
   setCanvasAgentDetails({}); setCanvasToolProgress({}); setCanvasActionReceipts({}); setTextReview(null);
  }, [conversationIdentity]);
- const [legacySelection, setLegacySelection] = useState<string | null>(null);
+ const [legacySelection, setLegacySelection] = useState<{ projectId: string; branchId: string; targetId: string; entryId: string } | null>(null);
  const legacyConversations = useMemo(() => listConversations(draft), [draft]);
- const selectedLegacy = legacySelection?.startsWith('legacy:') ? legacyConversations.find(entry => `legacy:${entry.id}` === legacySelection) : !nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && (!nodeHistory.snapshot.loadingList || nodeHistory.snapshot.listOnlyRead) ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined;
+ const explicitLegacy = legacySelection?.projectId === draft.id && legacySelection.branchId === (branchId ?? '') && legacySelection.targetId === selectedNode.id ? legacyConversations.find(entry => entry.cardId === legacySelection.targetId && `legacy:${entry.id}` === legacySelection.entryId) : undefined;
+ const selectedLegacy = explicitLegacy ?? (!nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && (!nodeHistory.snapshot.loadingList || nodeHistory.snapshot.listOnlyRead) ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined);
  const serverDetail = nodeHistory.snapshot.detail && (nodeHistory.snapshot.detail.conversation.targetObjectId === selectedNode.id || !findNode(draft, nodeHistory.snapshot.detail.conversation.targetObjectId)) ? nodeHistory.snapshot.detail : null;
  const historyDetached = !!serverDetail && (serverDetail.conversation.targetObjectId !== selectedNode.id || serverDetail.conversation.readOnly || !serverDetail.conversation.sourceAvailable || !findNode(draft, serverDetail.conversation.targetObjectId));
  const conversationTargetId = serverDetail?.conversation.targetObjectId ?? primaryId;
@@ -1362,7 +1363,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const current = projectRef.current;
   const entry = conversationEntries.find(item => item.id === entryId);
   if (!entry || conversationBlocked(entry.cardId)) return false;
-  if (entryId.startsWith('legacy:')) setLegacySelection(entryId);
+  if (entryId.startsWith('legacy:')) setLegacySelection({ projectId: current.id, branchId: branchId ?? '', targetId: entry.cardId, entryId });
   else { if (!await nodeHistory.client.open(entryId, entry.cardId)) return false; setLegacySelection(null); }
   setJob(entry.cardId);
   if (entry.cardId === current.script.id) setScriptError('');

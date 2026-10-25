@@ -106,3 +106,13 @@ Edge headless `156.0.4314.42`，Node `v22.22.2`，Windows `10.0.26300`，i9-1490
 正式本机原件 `.local/canvas-stress-scroll-final-before/`、`scroll-final-after/`；`.local/canvas-stress-scroll-final-comparison.json` 记录原 JSON/完整生产构建 SHA、采样脚本 SHA、实际选择序列与冻结 web LF 摘要。反向复验在 `.local/canvas-stress-scroll-320-reverse-before/`、`reverse-after/`；CPU 旁观 `.local/canvas-stress-scroll-320-cpu.jsonl` 仅记录只读进程时间差，不能追认上一轮慢尾原因。保全部旧结果，不用复验覆盖或混合样本。
 
 本轮不当 C08、实体媒体/长时资源、共享主台、GPU/物理手机、用户视觉或作品质量验收。未派模型、未采用/重新派发 unknown、未动原数据库或主台起停；运行证据、截图、CPU profile 与构建产物仅留本机，不提交。接续必须保留当前源、严格脚本与全部旧回执，再以同口径决定窄改，不能改采样阈值或减少实际渲染达标。
+
+## 合后复核：显式旧话题的节点绑定
+
+根 `4ea13855` 合后只读复核确认：historyMessages 的完整不可变输入和 search 的 `listOnlyRead` 可以共存，默认旧话题不会在列表读取时暂时切成 new 草稿；5 文件 96 窄单元通过。但发现更早已有的显式 legacySelection 仅保存条目字符串，没有检查当前节点。按根授权从 `3d4f9c7c6262f07c4a097550e4871bc20a3f9e31` 建独立 `unfinished-legacy-selection/orafo`，仅 Workbench、窄 UI 回归和本手册增补，不改中央账/生成合同，也不再采性能。
+
+真实普通 App 红例：甲乙丙为合法快照中的正常分离卡片，历史菜单明确打开甲旧话题，再原生点击乙标题，乙真实选中后甲消息仍在（`Expected 0 / Received 1`，`.local/legacy-selection-red-r2.log`）。原首轮夹具卡片遮挡及后来输入焦点阻止 Ctrl+F 的测试寻址失败分别保留，不当产品红例；没有 force-click。
+
+源修只给显式旧选择绑定 project/branch/target/entry，只有完整匹配当前节点才使用；不匹配时回当前节点原有默认旧话题或服务端详情逻辑。未清掉已删除目标的服务端 detail，保留 detached 只读回执。三组真实 App 绿例全部通过：原生甲→乙显示乙旧消息/话题；再甲→丙读取丙独立 new 未发送草稿且可编辑；同目标全文搜索 pending/空/迟回/清除保原 input DOM/7..19 选区与草稿；已删除节点的原服务端历史仍显示原正文、无编辑器或发送动作。0 API 写入/未处理/pageerror；96 窄单元、整仓类型和生产构建通过。
+
+复跑先构建生产包，再设置 `ORAFO_CANVAS_STRESS_DIST`、证据目录 `ORAFO_CANVAS_STRESS_EVIDENCE` 与已分配的静态端口 `ORAFO_CANVAS_STRESS_PORT`，执行 `npm.cmd exec -- playwright test --config e2e/legacy-selection.config.ts`。本轮后续独占 5197，未碰根 5295/5296；首轮原自有 5295 随测试结束自动退出，根新 PID 未停止。全部证据/构建留 `.local/`，没有 API/worker、付费或主台启停。
