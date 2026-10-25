@@ -29,6 +29,7 @@ type Repository struct {
 	ProductVisualAssetVerifier data.ProductVisualAssetVerifier
 	Pool                       *pgxpool.Pool
 	LoadBrief                  BriefLoader
+	LoadBriefTx                BriefTxLoader
 	LoadTextRevisionSources    TextRevisionSourceLoader
 	PreviewTextRevision        TextRevisionPreviewer
 	ReadTextRevisionReceipt    TextRevisionReceiptReader
@@ -676,6 +677,14 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	if e = lockCreativeAttempt(ctx, tx, run); e != nil {
 		return false, e
 	}
+	if run.Brief != nil && r.LoadBriefTx != nil {
+		// Existing receipts are recovered by Activities before PrepareAttempt.
+		// Every caller reaching this write path locks project/member before Run,
+		// including a concurrent same-operation PrepareAttempt race.
+		if e = data.CheckProjectTx(ctx, tx, data.Principal{WorkspaceID: run.Scope.WorkspaceID, UserID: run.Scope.ActorID}, run.Scope.ProjectID); e != nil {
+			return false, e
+		}
+	}
 	// Match memory mutation lock order before locking the Run; forgetting also
 	// purges Run payloads in the same transaction.
 	if run.ContextPolicy != nil || a.Render.MemoryRetrieval != nil || len(a.Render.MemoryHistoryRetrievals) > 0 {
@@ -931,10 +940,10 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 		if e = tx.QueryRow(ctx, `SELECT id FROM projects WHERE id::text=$1 AND workspace_id::text=$2 FOR SHARE`, current.Scope.ProjectID, current.Scope.WorkspaceID).Scan(&projectID); e != nil {
 			return false, e
 		}
-		if current.ImageBatch != nil {
+		if current.ImageBatch != nil && r.LoadBriefTx == nil {
 			e = checkImageBatchBriefTx(ctx, tx, current)
 		} else {
-			e = r.checkBrief(ctx, current)
+			e = r.checkBriefTx(ctx, tx, current)
 		}
 		if e != nil {
 			return false, e

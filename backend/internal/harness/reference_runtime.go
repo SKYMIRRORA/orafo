@@ -109,7 +109,7 @@ func (r *Repository) lockReferenceAdmission(ctx context.Context, tx pgx.Tx, run 
 	if e := tx.QueryRow(ctx, `SELECT role FROM memberships WHERE workspace_id::text=$1 AND user_id::text=$2 AND disabled_at IS NULL FOR SHARE`, run.Scope.WorkspaceID, run.Scope.ActorID).Scan(&role); e != nil || role != "owner" && role != "editor" {
 		return &RuntimeError{"AUTH_REVOKED", "当前成员权限不允许新的参考制作"}
 	}
-	if e := r.checkBrief(ctx, run); e != nil {
+	if e := r.checkBriefTx(ctx, tx, run); e != nil {
 		return e
 	}
 	return r.checkPinnedReferences(ctx, run)

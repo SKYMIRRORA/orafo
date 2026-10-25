@@ -241,7 +241,7 @@ func (r *Repository) SavePromptPreview(ctx context.Context, p PromptPreview) (Pr
 		if p.Brief != nil {
 			run.ExpectedBriefDigest = ReferenceBriefDigest(*p.Brief)
 		}
-		if e = r.checkBrief(ctx, run); e != nil {
+		if e = r.checkBriefTx(ctx, tx, run); e != nil {
 			return p, e
 		}
 		if len(p.References) > 0 {
@@ -370,7 +370,7 @@ func (r *Repository) ExecutePromptCommand(ctx context.Context, scope Scope, c Pr
 			if preview.Brief != nil {
 				run.ExpectedBriefDigest = ReferenceBriefDigest(*preview.Brief)
 			}
-			if e = r.checkBrief(ctx, run); e != nil {
+			if e = r.checkBriefTx(ctx, tx, run); e != nil {
 				return out, e
 			}
 			if len(preview.References) > 0 {
