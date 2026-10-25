@@ -5,6 +5,7 @@ import { getSessionScope, sessionScopeMatches } from './session-scope';
 import type { NewProjectInput } from './store';
 import type { Session } from './types';
 import { cacheScopeKey, cacheScopeNamespace, parseCacheScope, type CacheScope } from './cache/scope';
+import { withBrowserSlotLock, BrowserSlotLockUnavailable } from './browser-slot-lock';
 
 // Match the existing input-draft scalar check; JSON must not silently replace
 // an isolated UTF-16 surrogate before the immutable request is established.
@@ -71,6 +72,7 @@ export async function createManualSkillProject(session: Session, skillId: string
   getCacheScope: () => CacheScope | null;
   storage?: Storage;
   http?: Pick<typeof api, 'request'>;
+  onRetained?: (message:string) => void;
 }): Promise<Project> {
   validateOriginalInput(idea, input);
   const storage = deps.storage ?? localStorage, http = deps.http ?? api;
@@ -81,14 +83,26 @@ export async function createManualSkillProject(session: Session, skillId: string
   const request: Journal['request'] = { name: input.title.trim(), kind: input.kind === 'image' ? 'visual' : input.kind === 'audio' ? 'audio' : 'narrative', description: input.prompt.trim() };
   requestSchema.parse(request);
   const preparation = { style: input.style, ratio: input.ratio, remake: !!input.remake };
-  const previous = read(session, deps.cacheScope, storage);
-  if (previous && (previous.skillId !== skillId || previous.idea !== idea || JSON.stringify(previous.request) !== JSON.stringify(request) || JSON.stringify(previous.preparation) !== JSON.stringify(preparation))) throw new Error('原创建绑定另一份 Skill 或要求，请先核对原操作；未创建新工程。');
-  const journal: Journal = previous ?? { version: 2, ...originalNamespace, operationId: crypto.randomUUID(), actorId: session.user.id, workspaceId: session.workspace.id, skillId, idea, request, preparation };
-  if (!previous) {
-    const raw = JSON.stringify(journal);
-    try { storage.setItem(key(originalNamespace.namespace), raw); if (storage.getItem(key(originalNamespace.namespace)) !== raw) throw pending(); }
-    catch { throw new Error('无法保存原创建标识，没有发送创建请求；请保留当前要求。'); }
+  const originalKey=key(originalNamespace.namespace);
+  const checkPrevious=(previous:Journal|null)=>{
+    if(previous&&(previous.skillId!==skillId||previous.idea!==idea||JSON.stringify(previous.request)!==JSON.stringify(request)||JSON.stringify(previous.preparation)!==JSON.stringify(preparation)))throw new Error('原创建绑定另一份 Skill 或要求，请先核对原操作；未创建新工程。');
+    return previous;
+  };
+  let prepared:{previous:Journal|null;journal:Journal};
+  try{
+    prepared=await withBrowserSlotLock(originalKey,current,()=>{
+      const previous=checkPrevious(read(session,deps.cacheScope,storage));
+      const journal:Journal=previous??{version:2,...originalNamespace,operationId:crypto.randomUUID(),actorId:session.user.id,workspaceId:session.workspace.id,skillId,idea,request,preparation};
+      if(!previous){const raw=JSON.stringify(journal);try{storage.setItem(originalKey,raw);if(storage.getItem(originalKey)!==raw)throw pending();}catch{throw new Error('无法保存原创建标识，没有发送创建请求；请保留当前要求。');}}
+      return{previous,journal};
+    });
+  }catch(cause){
+    current();if(!(cause instanceof BrowserSlotLockUnavailable))throw cause;
+    // No gate can authorize a new writer. A pre-existing exact request may
+    // still be queried without changing its original local pointer.
+    const previous=checkPrevious(read(session,deps.cacheScope,storage));if(!previous)throw cause;prepared={previous,journal:previous};
   }
+  const{previous,journal}=prepared;
   const original = async () => {
     current();
     const receipt = receiptSchema.parse(await http.request('GET', `/project-creation-requests/${journal.operationId}`));
@@ -112,7 +126,15 @@ export async function createManualSkillProject(session: Session, skillId: string
     }
   } catch (error) { current(); if (error instanceof Error && /不符/.test(error.message)) throw error; throw pending(); }
   current();
-  if (storage.getItem(key(originalNamespace.namespace)) !== JSON.stringify(journal)) throw pending();
-  storage.removeItem(key(originalNamespace.namespace));
+  try{
+    await withBrowserSlotLock(originalKey,current,()=>{
+      if(storage.getItem(originalKey)!==JSON.stringify(journal))throw pending();
+      storage.removeItem(originalKey);if(storage.getItem(originalKey)!==null)throw pending();
+    });
+  }catch(cause){
+    current();if(!(cause instanceof BrowserSlotLockUnavailable))throw cause;
+    deps.onRetained?.('原工程已查询确认，本浏览器暂不能安全清除本机创建标识；原编号继续保留，没有重新创建。');
+  }
+  current();
   return project;
 }

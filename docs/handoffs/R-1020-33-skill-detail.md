@@ -41,3 +41,15 @@ PG回执 `.local/skill-manual/http-pg-ready.jsonl` SHA256 `c3cfcea08e2ad543b31f0
 自有55442精确容器 `a02019694a57` 的测试 schema 最终0且已停止；独立5296 preview已退出，无监听。无迁移、报价批准、真实收费、模型/媒体质量、自动采用或共享部署。三项已接Runtime的真实质量沿R-1023-10原回执，本批仅验证已有工程入口不自动派发，不替它们复验商业模型。
 
 复验：从本提交 `npm run typecheck`；`npm exec -w orafo-web -- vitest run lib/orafo/skill-content.test.ts lib/orafo/projects-manual-key.test.ts lib/orafo/skill-manual-project.test.ts lib/orafo/store.test.ts lib/orafo/markdown.test.ts lib/orafo/markdown-integration.test.ts`；以独立测试PG的 `ORAFO_TEST_DATABASE_URL` 运行 `go test -work -p 1 -parallel 1 ./internal/httpapi -run '^(TestSkillManualHTTP|TestProjectCreationHTTP)' -count=1 -json`。页面先以test模式、禁自动登录、API target `http://127.0.0.1:1` 构建到 `.local/skill-manual/dist`，再运行 `npm exec -- playwright test -c e2e/skill-manual.config.ts`；5296须先空闲。根负责整合六账、统一合同、提交推送与后续共享部署证据。
+
+## 2026-10-25 手动创建跨标签页原编号闸门
+
+基线 `e0302553`，独立树 `skill-manual-cross-tab/orafo`。原 read/set/readback 与 compare/remove 均非跨 tab 原子操作；SkillDetail 的 using 仅本组件状态，App/store 的 guards 仅检查会话，后端幂等按原 operationId，两个不同编号不会合为一次创建。真实同 BrowserContext 双页在 `createManualSkillProject` 的两个实际空槽读取后由 runner 同源 XHR 屏障逐一放行：旧源实际两次不同 Idempotency-Key 的 project POST，单槽只余 B。旧 baseline 为保留函数栈断点使用 test-mode 未 minify 构建，未改业务源码；修复后按标准 Vite 构建。红例 `.local/skill-manual-cross-tab/two-tabs-before.log` / `two-tabs-before.json`（后者 SHA256 `89e77c8a34a31d85f16d5cf5dad54138907e8638d57fd155cc0955356cbec025`）保留。
+
+仅 R33 与 R35 共用小 `browser-slot-lock.ts`，只接受这两个原 slot 前缀，不改其他 journals。重读 legacy/v2 pending、核原 Skill/idea/request/preparation、空槽生成原 ID 与持久回读在短 native exclusive 锁内；后续项目 POST、原 receipt GET、项目 load 均锁外，清原指针用同锁并比较完整原 journal。等待前封存的完整 namespace/access key、session generation 与原页面绑定在 callback 中再核，不能改绑新 scope。已有 pending 只查询原 ID，404/超时不重建。缺安全门时没有新 POST；原 pending 仍可 GET/load 已核原工程，本机指针无法安全清除就保留，通过唯一新增本地通知说明后打开原工程，不把本机清理失败当未创建。600 Unicode、NUL/孤立 surrogate、旧v1阻断、authority/data/access、HomeDraft/本机参考图和 manual 停点保持。
+
+本轮实际验收：R33 原13 App + 新5 App + R35 原5 cross-tab App 共23 PASS，40.4s、0 skip/retry/flaky、实际 exit0。新例涵盖原双页竞争修后唯一 POST/B只GET原op、缺门0新POST、缺门查询并打开原工程且保指针、另页持 native 锁时关闭 prepare/clear 排队页仍0晚发/保原。38 R33 + 40 R35 + 37 cache 共115 单元 PASS，整仓类型和标准 test-mode Vite exit0。首单元3个旧夹具未等真实异步调用即 finish 及首 UI 22pass/1夹具锁定错阶段均保；只修等待真实调用、先 hold原GET 再持锁并确认实际clear排队，没有放松业务断言。旧13 HTTP夹具逻辑抽到 `skill-manual-fixture.ts` 复用，未增加允许的业务路径。
+
+UI `.local/skill-manual-cross-tab/ui-final.log` SHA256 `f51fc3cc7c2ccf2052b718e1c6bdeb9c755627b092f91bd3d1da1f3e39338c0d`；单元 `unit-final.log` SHA256 `5c72ff6291c037ecd7836d816b08299cb8d03c6fff8cf9548b9eb751c0a371de`；修后双页 `browser-evidence/0-two-tabs.json` SHA256 `342bce3a05b85f1346e3017a436ba1c84ce19df270acadf5869530696dd14672`。本机 headless msedge `156.0.4314.42`，当前安全 origin 实见原锁 held/另一页 pending。依据 [W3C Web Locks API](https://w3c.github.io/web-locks/#api) 的同 storage bucket/context 协作与 SecureContext 条件；只保证采用本版本协议的 contexts，未刷新旧包不取锁、后端未观测 hotSwitch 均不能由纯前端证明原子，不强制重载或改旧 Run。
+
+本轮0DB/0Go改动/0新合同/0模型/0费用/0持久服务，自有5308 runner已退出；未访问用户 Chrome 或已有剪贴板内容。原13复制例仍只在独立临时context点击写入本次已知文本后回读，未加新权限。后端与794合同继续由根统一冻结；最终合包/quiet性能窗口/全体Settings验收由根另记，不以本23项替代。

@@ -47,6 +47,8 @@
 
 当前 40 journal 单元（单元即时锁 fake 只用于 scope/异常，不能替代双页证明）、五文件 105 单元、整仓类型与普通 App test-mode Vite 均 exit0。新五项真实 App 专项已通过：原双页竞争、无门0新POST、无门原GET保标识，以及另一个真实页持锁时 prepare/clear 排队中关闭仍0晚发/保原。最终原26项+新5项同包31 UI 全 PASS，1.3m，0 skip/retry/flaky，实际 exit0；首轮30pass/1夹具错误已保，原因是未等 B 的异步 HTTP 实际到达就读取 commands[1]，只补实际请求计数等待，没有放松断言。最终 `.local/personal-command-cross-tab/ui-closure.log` SHA256 `d5730dd8b3d2126cf3d8f03b1dbf546dc65149f28b3c0b79d5586885008f253a`；native双页原件 `browser-evidence/0-two-tabs.json` SHA256 `b75cf177509351fadfe0d089ab1b80d80353bb5292a0e8d563f74c5e90659f63`。本轮0DB/0模型/0费用/0持久服务；仅静态自有5308，普通主台和用户 Chrome 未动。
 
+R33 最后相邻收口已将同一短锁实现抽到 `browser-slot-lock.ts`，只接受 R35/R33 两种原 slot 前缀；本 journal 仅委托该 helper，schema/原 ID/typed digest/unknown 与 retained 行为不变。基线 `e0302553` 本轮 R35 40 单元及原5 native双页/unsupported/queued-close App 全过，并与 R33 原13+新5组成23 App 同包通过；完整回执与协作锁/未刷新旧包限制见 `R-1020-33-skill-detail.md` 10-25跨标签页段。不将此替代根整合后全部 Settings 编辑器所有权/读写生命周期验收。
+
 新 GET 源声明由根统一生成合同/CLI；本树不改中央六账或 generated。没有启动持久 API/worker、供应商或用户浏览器，不变 Run/quote/图片 unknown 或付费恢复。此前已经关闭且未留编号的历史请求不能凭空重建；本次只保证新版发送前持久化的原编号恢复。实际模型读取质量、旧收费任务恢复、共享部署与用户内容验收仍未验。
 
 ## 第三批：列表动作不消费另一份记忆草稿

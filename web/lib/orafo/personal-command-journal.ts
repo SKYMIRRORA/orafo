@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { api, OrafoApiError, type Method } from './http';
 import { cacheScopeKey, cacheScopeNamespace, parseCacheScope, type CacheScope } from './cache/scope';
 import { getSessionScope } from './session-scope';
+import { requireBrowserSlotLock, withBrowserSlotLock, BrowserSlotLockUnavailable as PersonalCommandGateUnavailable } from './browser-slot-lock';
 
 export type PersonalCommand = { method: Method; path: string; body: Record<string, unknown> };
 const uuid = z.string().uuid(), revision = z.number().int().min(0).max(9007199254740990);
@@ -20,7 +21,6 @@ export const personalCommandStorageKey = (scope: CacheScope) => `orafo:personal-
 export const PERSONAL_COMMAND_NOTICE = 'orafo:personal-command-changed:v1';
 export const PERSONAL_COMMAND_RETAINED_MESSAGE = '原操作已查询确认完成，但当前浏览器无法安全协调恢复标识，原编号继续保留；不会发送新操作。';
 export class PersonalCommandNotSentError extends Error {}
-class PersonalCommandGateUnavailable extends Error { constructor() { super('当前浏览器无法安全协调多个标签页，没有发送请求；已保存的原操作仍可查询。'); } }
 const pendingError = () => new Error('原个人资料操作尚未核对，请查询原操作；不会重新发送或换编号。');
 const scopeError = () => new Error('当前账号或存档服务尚未核对，原操作保持隔离，没有发送或清除。');
 const persistenceError = () => new Error('无法持久保存原操作标识，没有发送请求；请保留当前输入。');
@@ -63,24 +63,8 @@ export class PersonalCommandJournal {
   }
   private binding() { const scope = this.scope(); return { scope, key: cacheScopeKey(scope), generation: getSessionScope().generation }; }
   private current(binding: ReturnType<PersonalCommandJournal['binding']>) { if (cacheScopeKey(this.scope()) !== binding.key || getSessionScope().generation !== binding.generation) throw scopeError(); }
-  private lockManager(): LockManager {
-    try { if (!globalThis.isSecureContext || typeof navigator === 'undefined' || typeof navigator.locks?.request !== 'function') throw new PersonalCommandGateUnavailable(); return navigator.locks; }
-    catch { throw new PersonalCommandGateUnavailable(); }
-  }
-  private async locked<T>(binding: ReturnType<PersonalCommandJournal['binding']>, action: () => T): Promise<T> {
-    const locks = this.lockManager();
-    const name = personalCommandStorageKey(binding.scope);
-    let entered = false;
-    try {
-      return await locks.request(name, {mode:'exclusive'}, lock => {
-        entered = true;
-        if (!lock || lock.name !== name || lock.mode !== 'exclusive') throw new PersonalCommandGateUnavailable();
-        // Awaiting the browser's cross-context lock never rebinds an old
-        // command to a newer session, service or access generation.
-        this.current(binding);
-        return action();
-      });
-    } catch(cause) { if (!entered) throw new PersonalCommandGateUnavailable(); throw cause; }
+  private locked<T>(binding: ReturnType<PersonalCommandJournal['binding']>, action: () => T): Promise<T> {
+    return withBrowserSlotLock(personalCommandStorageKey(binding.scope),()=>this.current(binding),action);
   }
   private notify() { if (this.deps.notify) this.deps.notify(); else if (typeof window !== 'undefined') window.dispatchEvent(new Event(PERSONAL_COMMAND_NOTICE)); }
   read(): PersonalCommandEntry | null {
@@ -104,7 +88,7 @@ export class PersonalCommandJournal {
   }
   private async prepare(command: PersonalCommand) {
     const binding = this.binding();
-    this.lockManager(); // In insecure contexts crypto.subtle may also be absent.
+    requireBrowserSlotLock(); // In insecure contexts crypto.subtle may also be absent.
     const typed = await personalCommandDigest(command); this.current(binding);
     return this.locked(binding, () => {
       if (this.read()) throw pendingError();
