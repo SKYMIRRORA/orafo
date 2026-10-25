@@ -1,0 +1,89 @@
+package data
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+)
+
+type migrationAlias struct {
+	canonical string
+	legacy    string
+	checksum  string
+}
+
+// These exact SQL files were published on the R16 task branch before mainline
+// assigned its canonical migration names. Numbers alone are never aliases.
+// Keep the old ledger entries as evidence; never re-run or rewrite their SQL.
+var knownMigrationAliases = []migrationAlias{
+	{"114_personal_history.sql", "095_personal_history.sql", "5096e11bdd29082319f42b08d58bdac2a9103d1cc237d10787ae63508c6e38f4"},
+	{"115_node_conversations.sql", "096_node_conversations.sql", "6da13c05490bc884eaad0053d653050c0ec0aa8268e99fc214ea05deb6148ff9"},
+	{"123_cache_drafts.sql", "114_cache_drafts.sql", "98ff085d8cc59d0197f68b730b2cda333b44b76867fd0e88defbbbc06e405b3d"},
+}
+
+func (s *Store) reconcileKnownMigrationAliases(ctx context.Context, files []string) error {
+	paths := make(map[string]string, len(files))
+	for _, path := range files {
+		paths[filepath.Base(path)] = path
+	}
+	tx, err := s.Pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(84722341)`); err != nil {
+		return err
+	}
+	// Validate every alias before writing any alias row or applying new SQL.
+	// A damaged legacy checksum must not leave a partially advanced ledger.
+	type pendingAlias struct {
+		alias     migrationAlias
+		appliedAt time.Time
+	}
+	var pending []pendingAlias
+	for _, alias := range knownMigrationAliases {
+		path, relevant := paths[alias.canonical]
+		if !relevant {
+			continue
+		}
+		var legacyChecksum *string
+		var appliedAt time.Time
+		err = tx.QueryRow(ctx, `SELECT checksum,applied_at FROM schema_migrations WHERE version=$1`, alias.legacy).Scan(&legacyChecksum, &appliedAt)
+		if errors.Is(err, pgx.ErrNoRows) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		body, readErr := os.ReadFile(path)
+		if readErr != nil {
+			return readErr
+		}
+		if legacyChecksum == nil || *legacyChecksum != alias.checksum || migrationChecksum(body) != alias.checksum {
+			return fmt.Errorf("迁移别名 %s -> %s 缺少准确的已发布SQL校验，已停止全部新迁移", alias.legacy, alias.canonical)
+		}
+		var canonicalChecksum *string
+		err = tx.QueryRow(ctx, `SELECT checksum FROM schema_migrations WHERE version=$1`, alias.canonical).Scan(&canonicalChecksum)
+		if err == nil {
+			if canonicalChecksum == nil || *canonicalChecksum != alias.checksum {
+				return fmt.Errorf("迁移别名 %s 的现行校验不一致，已停止全部新迁移", alias.canonical)
+			}
+			continue
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		pending = append(pending, pendingAlias{alias, appliedAt})
+	}
+	for _, item := range pending {
+		if _, err = tx.Exec(ctx, `INSERT INTO schema_migrations(version,checksum,applied_at) VALUES($1,$2,$3)`, item.alias.canonical, item.alias.checksum, item.appliedAt); err != nil {
+			return err
+		}
+	}
+	return tx.Commit(ctx)
+}

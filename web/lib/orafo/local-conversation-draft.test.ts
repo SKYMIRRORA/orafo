@@ -12,6 +12,23 @@ class MemoryStorage {
 const scope: ConversationDraftScope = { namespace: 'workspace:author', projectId: 'project', branchId: 'branch', targetId: 'target', threadId: 'thread', surface: 'canvas' };
 
 describe('device-local conversation draft preservation', () => {
+  it('keeps the local version as a separate copy when a server draft is restored and requires source review', () => {
+    const storage=new MemoryStorage(), draft=new LocalConversationDraftStore(scope,storage,'current');
+    draft.setText('本机尚未发送的原稿');expect(draft.importRemote('服务器上的另一稿')).toBe(true);
+    expect(draft.getSnapshot().text).toBe('服务器上的另一稿');expect(draft.getSnapshot().alternatives.map(row=>row.text)).toContain('本机尚未发送的原稿');
+    expect(draft.getSnapshot().sourceChanged).toBe(true);expect(()=>draft.captureSubmission('服务器上的另一稿')).toThrow('引用已变化');
+    draft.confirmSources();expect(draft.getSnapshot().sourceChanged).toBe(false);expect(()=>draft.captureSubmission('服务器上的另一稿')).not.toThrow();
+  });
+  it('does not replace current input if a remote copy cannot be retained locally',()=>{
+    const storage=new MemoryStorage(),draft=new LocalConversationDraftStore(scope,storage,'current');draft.setText('仍需保留的输入');storage.fail=true;
+    expect(draft.importRemote('远端文字')).toBe(false);expect(draft.getSnapshot().text).toBe('仍需保留的输入');
+  });
+  it('returns a copy of the preserved manifest and never blesses a same-text remote import with the current sources',()=>{
+    const manifest:ConversationDraftManifest={kind:'node',targetId:'node',targetAvailable:true,references:[],attachments:[]};
+    const draft=new LocalConversationDraftStore(scope,new MemoryStorage(),'current',Date.now,manifest);draft.setText('相同文字');
+    const saved=draft.getManifest()!;saved.targetAvailable=false;expect(draft.getManifest()?.targetAvailable).toBe(true);
+    draft.importRemote('相同文字');expect(draft.getManifest()).toBeUndefined();expect(draft.getSnapshot().sourceChanged).toBe(true);
+  });
   it('survives closing and reopening with full Unicode text and no message truncation', () => {
     const storage = new MemoryStorage(), draft = new LocalConversationDraftStore(scope, storage, 'page-one');
     const text = '🎬完整未发草稿\n'.repeat(800); draft.setText(text);

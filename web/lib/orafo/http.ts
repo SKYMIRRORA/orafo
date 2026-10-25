@@ -1,4 +1,5 @@
 import type { ApiErrorBody } from "./types";
+import { getSessionScope, suspendSessionScope } from './session-scope';
 
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -52,8 +53,20 @@ function errorBody(value: unknown, status: number): ApiErrorBody {
 
 const TRANSIENT = [0, 502, 503, 504];
 
-export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; onUnauthorized?: () => void; recoverUnauthorized?: () => Promise<boolean>; retryDelayMs?: number } = {}): Http {
+export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; onUnauthorized?: () => void; recoverUnauthorized?: () => Promise<boolean>; retryDelayMs?: number; guardSessionScope?: boolean } = {}): Http {
   const base = options.base ?? "/api/v1";
+  const guard = (path: string) => {
+    const initial = getSessionScope();
+    const publicAuth=path.startsWith('/auth/')||path==='/invitations/accept'||path.startsWith('/invitations/inspect?');
+    const parts=initial.identity?.split(':');
+    const principalHeaders:Record<string,string>=options.guardSessionScope&&!publicAuth&&initial.phase==='active'&&parts?.length===2?{'X-ORAFO-Workspace-ID':parts[0],'X-ORAFO-Actor-ID':parts[1]}:{};
+    const assertCurrent = () => {
+      if (!options.guardSessionScope || publicAuth) return;
+      const latest = getSessionScope();
+      if (latest.generation !== initial.generation || latest.phase === 'suspended' || latest.phase === 'anonymous') throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '账号或工作室已变化，请在原账号核对原请求。' });
+    };
+    return {assertCurrent,principalHeaders};
+  };
   let csrf: string | null = null;
   const http: Http = {
     setCsrf(token) {
@@ -61,8 +74,9 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
     },
     // Reads are retried once on a transient gateway failure; writes never are, because they may already have taken effect.
     async requestBlob(method: Method, path: string, body?: unknown) {
+      const {assertCurrent,principalHeaders} = guard(path); assertCurrent();
       const doFetch = options.fetchImpl ?? fetch;
-      const headers: Record<string, string> = { Accept: "image/png, application/zip" };
+      const headers: Record<string, string> = { Accept: "image/png, application/zip",...principalHeaders };
       const init: RequestInit = { method, headers, credentials: "same-origin" };
       if (method !== "GET") {
         if (csrf) headers["X-CSRF-Token"] = csrf;
@@ -71,28 +85,30 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
           init.body = JSON.stringify(body);
         }
       }
-      const response = await fetchAuthenticated(path, doFetch, init);
+      const response = await fetchAuthenticated(path, doFetch, init, assertCurrent);
       if (!response.ok) {
         if (response.status === 401) options.onUnauthorized?.();
         const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
         const data: unknown = isJson ? await response.json().catch(() => undefined) : undefined;
         throw new OrafoApiError(response.status, data === undefined && isJson ? unreadable : errorBody(data, response.status));
       }
-      return response.blob();
+      const blob = await response.blob(); assertCurrent(); return blob;
     },
     async request<T>(method: Method, path: string, body?: unknown, headers: Record<string, string> = {}, extra: { keepalive?: boolean } = {}) {
+      const {assertCurrent,principalHeaders} = guard(path); assertCurrent();
       try {
-        return await send<T>(method, path, body, headers, extra);
+        return await send<T>(method, path, body, {...headers,...principalHeaders}, extra, assertCurrent);
       } catch (error) {
         if (method !== "GET" || !(error instanceof OrafoApiError) || !TRANSIENT.includes(error.status)) throw error;
         await new Promise((resolve) => setTimeout(resolve, options.retryDelayMs ?? 300));
-        return send<T>(method, path, body, headers, extra);
+        assertCurrent(); return send<T>(method, path, body, {...headers,...principalHeaders}, extra, assertCurrent);
       }
     },
   };
   return http;
 
-  async function send<T>(method: Method, path: string, body: unknown, headers: Record<string, string>, extra: { keepalive?: boolean }): Promise<T> {
+  async function send<T>(method: Method, path: string, body: unknown, headers: Record<string, string>, extra: { keepalive?: boolean }, assertCurrent: () => void): Promise<T> {
+    assertCurrent();
     const doFetch = options.fetchImpl ?? fetch;
     const init: RequestInit = { method, headers: { Accept: "application/json", ...headers }, credentials: "same-origin" };
     const h = init.headers as Record<string, string>;
@@ -107,10 +123,11 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
         init.body = body as BodyInit;
       }
     }
-    const response = await fetchAuthenticated(path, doFetch, init);
+    const response = await fetchAuthenticated(path, doFetch, init, assertCurrent);
     if (response.status === 204) return undefined as T;
     const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
     const data: unknown = isJson ? await response.json().catch(() => undefined) : undefined;
+    assertCurrent();
     if (!response.ok) {
       if (response.status === 401) options.onUnauthorized?.();
       throw new OrafoApiError(response.status, data === undefined && isJson ? unreadable : errorBody(data, response.status));
@@ -119,18 +136,23 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
     return data as T;
   }
 
-  async function fetchAuthenticated(path: string, doFetch: typeof fetch, init: RequestInit): Promise<Response> {
+  async function fetchAuthenticated(path: string, doFetch: typeof fetch, init: RequestInit, assertCurrent: () => void): Promise<Response> {
     try {
+      assertCurrent();
       let response = await doFetch(`${base}${path}`, init);
+      assertCurrent();
       // A 401 comes from authentication before any business action. Recover only
       // that refusal, once; never replay a write after an ambiguous network error.
       const csrfExpired = response.status === 403 && await response.clone().json().then(body => body?.code === 'csrf_failed').catch(() => false);
       if ((response.status === 401 || csrfExpired) && !path.startsWith('/auth/') && options.recoverUnauthorized && await options.recoverUnauthorized().catch(() => false)) {
+        assertCurrent();
         if (init.method !== 'GET' && csrf) (init.headers as Record<string, string>)['X-CSRF-Token'] = csrf;
         response = await doFetch(`${base}${path}`, init);
+        assertCurrent();
       }
       return response;
-    } catch {
+    } catch (error) {
+      if (error instanceof OrafoApiError) throw error;
       throw new OrafoApiError(0, errorBody(null, 0));
     }
   }
@@ -146,4 +168,4 @@ export function onUnauthorized(listener: () => void) {
 
 let unauthorizedRecovery: (() => Promise<boolean>) | null = null;
 export function setUnauthorizedRecovery(recover: (() => Promise<boolean>) | null) { unauthorizedRecovery = recover; }
-export const api = createHttp({ recoverUnauthorized: () => unauthorizedRecovery?.() ?? Promise.resolve(false), onUnauthorized: () => unauthorizedListeners.forEach((listener) => listener()) });
+export const api = createHttp({ guardSessionScope: true, recoverUnauthorized: () => unauthorizedRecovery?.() ?? Promise.resolve(false), onUnauthorized: () => { suspendSessionScope(); unauthorizedListeners.forEach((listener) => listener()); } });

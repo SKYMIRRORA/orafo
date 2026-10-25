@@ -1,4 +1,6 @@
 import { api, OrafoApiError, type Http } from './http';
+import { onSessionScope } from './session-scope';
+import { writeProtected } from './cache/protected-storage';
 import type { RunRow } from './runtime';
 import type { CreativeMode, ScriptTask } from './script-assistant';
 import type { ChatTurn } from '@/lib/studio';
@@ -91,6 +93,7 @@ export class NodeConversationHistoryClient {
   private readonly pendingNotices = new Map<string, PendingNotice>();
   private readonly coverage = new Set<string>(); private readonly cursors = new Set<string>(); private readonly listCursors = new Set<string>();
   private readonly key: string; private timer: ReturnType<typeof setTimeout> | null = null;
+  private stopSession: (() => void) | null = null;
   constructor(readonly projectId: string, readonly branchId: string, namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly storage: StorageLike | null = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })(), private readonly pollMs = 1800, private readonly beforeCreate?: (threadId: string, targetObjectId: string) => void) {
     this.key = `orafo:node-conversations:v1:${namespace}:${projectId}:${branchId}`;
     try { const raw = JSON.parse(storage?.getItem(this.key) || 'null'); for (const [target, thread] of Object.entries(raw?.selected ?? {})) if (UUID.test(target) && typeof thread === 'string' && UUID.test(thread)) this.pointers.set(target, thread); for (const row of Array.isArray(raw?.pending) ? raw.pending : []) if (UUID.test(row?.threadId) && UUID.test(row?.runId)) this.pending.set(row.runId, { threadId: row.threadId, runId: row.runId, reads: 0 }); } catch { /* Optional pointer storage. */ }
@@ -101,12 +104,12 @@ export class NodeConversationHistoryClient {
   isActiveThread = (threadId: string, targetObjectId: string) => !this.disposed && !this.snapshot.accessRevoked && this.snapshot.detail?.conversation.id === threadId && this.snapshot.detail.conversation.targetObjectId === targetObjectId;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private publish(patch: Partial<NodeConversationSnapshot>) { if (this.disposed) return; this.snapshot = { ...this.snapshot, ...patch }; this.listeners.forEach(fn => fn()); }
-  private save(required = false) { this.publish({ pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })) }); try { if (!this.storage) throw new Error('unavailable'); this.storage.setItem(this.key, JSON.stringify({ selected: Object.fromEntries(this.pointers), pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })), pendingNotices: [...this.pendingNotices.values()].map(({ threadId, id }) => ({ threadId, id })) })); } catch { if (required) { const error = '原请求编号尚未保存到本机，没有提交请求；请保留草稿并恢复浏览器存储。'; this.publish({ error }); throw new Error(error); } } }
+  private save(required = false) { this.publish({ pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })) }); try { writeProtected(this.storage, this.key, JSON.stringify({ selected: Object.fromEntries(this.pointers), pending: [...this.pending.values()].map(({ threadId, runId }) => ({ threadId, runId })), pendingNotices: [...this.pendingNotices.values()].map(({ threadId, id }) => ({ threadId, id })) })); } catch { if (required) { const error = '原请求编号尚未保存到本机，没有提交请求；请保留草稿并恢复浏览器存储。'; this.publish({ error }); throw new Error(error); } } }
   private valid(epoch: number, view?: number, read?: number) { return !this.disposed && epoch === this.epoch && (view === undefined || view === this.view) && (read === undefined || read === this.read); }
   private stop() { if (this.timer) clearTimeout(this.timer); this.timer = null; }
   private fail(error: unknown, threadUnavailable = false) { if (!denied(error) && !(threadUnavailable && error instanceof OrafoApiError && error.status === 404)) return false; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.coverage.clear(); this.cursors.clear(); this.listCursors.clear(); this.publish({ conversations: [], detail: null, nextCursor: null, olderCursor: null, loading: false, loadingList: false, loadingMore: false, loadingOlder: false, working: false, accessRevoked: true, listError: null, olderError: null, error: '原对话不可访问，请恢复权限后重新读取。本机草稿和原任务编号已保留。' }); return true; }
-  activate = () => { this.disposed = false; };
-  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.listeners.clear(); };
+  activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++;this.view++;this.read++;this.list++;this.older++;this.stop();this.publish({conversations:[],detail:null,accessRevoked:true,error:'登录已变化，请重新读取原对话。',working:false,loading:false,loadingList:false}); }); };
+  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.read++; this.list++; this.older++; this.stop(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
   private parseDetail(body: unknown, id: string) { const value = obj(body), conversation = parseHead(value.conversation, this.projectId, this.branchId); if (conversation.id !== id || !Array.isArray(value.turns)) throw new Error('返回的对话范围不一致。'); const turns = value.turns.map(v => parseTurn(v, id)); turns.forEach(v => checkRunScope(v, conversation)); return { conversation, turns, olderCursor: cursor(value.olderCursor), ...(typeof value.snapshotExpiresAt === 'string' ? { snapshotExpiresAt: value.snapshotExpiresAt } : {}) }; }
   private mergeHead(head: NodeConversation) { const found = this.snapshot.conversations.some(row => row.id === head.id); return found ? this.snapshot.conversations.map(row => row.id === head.id && compareOrder(head.headOrder, row.headOrder) >= 0 ? head : row) : [head, ...this.snapshot.conversations]; }
   private accept(next: NodeConversationDetail, mode: 'replace' | 'tail' | 'older', pageIds = next.turns.map(v => v.id), restart = false) {

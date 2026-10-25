@@ -10,6 +10,7 @@ import type { Session } from "@/lib/orafo/types";
 import "./auth-gate.css";
 import { captureSessionFocus, restoreSessionFocus } from "@/lib/orafo/auth-focus";
 import { createDeveloperSessionRefresh, expiredDeveloperSession, readDeveloperSession } from "@/lib/orafo/developer-session";
+import { activateSessionScope, clearSessionScope, getSessionScope, notifySessionChange, onExternalSessionChange, sessionIdentity } from '@/lib/orafo/session-scope';
 
 type SessionContextValue = { session: Session; signOut: () => Promise<void>; refreshDeveloperAccess: () => Promise<boolean> };
 type Phase =
@@ -273,6 +274,7 @@ export function SessionReauthentication({ onDone }: { onDone: (session: Session)
 export function AuthGate({ children }: { children: ReactNode }) {
   const [phase, setPhaseState] = useState<Phase>({ kind: "loading" });
   const phaseRef = useRef({ phase, epoch: 0 });
+  const externalSessionRead=useRef(0);
   // Update the epoch immediately, before React renders another account or phase.
   // Late permission responses must not touch that newer account's state.
   const setPhase = useCallback((update: Phase | ((current: Phase) => Phase)) => {
@@ -300,14 +302,17 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   const resolve = useCallback(async () => {
     setPhase({ kind: "loading" });
+    const epoch=phaseRef.current.epoch;
     try {
       const session = await currentSession();
+      if(phaseRef.current.epoch!==epoch)return;
       if (session) {
         setPhase({ kind: "ready", session });
         return;
       }
       if (devSessionAccess.enabled) {
         const restored = await devSessionAccess.restore();
+        if(phaseRef.current.epoch!==epoch)return;
         if (restored) {
           setPhase({ kind: 'ready', session: restored });
           return;
@@ -315,8 +320,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
         // 自动登录只对本机回环可用；从其他机器访问时落到手动登录/初始化。
       }
       const status = await authStatus();
+      if(phaseRef.current.epoch!==epoch)return;
       setPhase({ kind: status.needsSetup ? "setup" : "login" });
     } catch (failure) {
+      if(phaseRef.current.epoch!==epoch)return;
       setPhase({ kind: "offline", message: failure instanceof Error ? failure.message : "无法连接本机服务" });
     }
   }, []);
@@ -326,7 +333,17 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, [resolve]);
 
   useEffect(() => onUnauthorized(() => setPhase((current) => (current.kind === "ready" ? { kind: "expired", session: current.session } : current))), []);
-  useEffect(() => onDevSession(session => setPhase({ kind: 'ready', session })), []);
+  useEffect(() => onDevSession(session => { activateSessionScope(session); notifySessionChange(); setPhase({ kind: 'ready', session }); }), []);
+  useEffect(()=>onExternalSessionChange(()=>{
+    const read=++externalSessionRead.current;
+    setPhase(current=>current.kind==='ready'?{kind:'expired',session:current.session}:current);
+    const epoch=phaseRef.current.epoch;
+    void currentSession().then(session=>{
+      if(read!==externalSessionRead.current||phaseRef.current.epoch!==epoch)return;
+      if(session)setPhase({kind:'ready',session});
+      else {clearSessionScope();setPhase({kind:'login'});}
+    }).catch(()=>{/* Keep the old view suspended until the account can be verified. */});
+  }),[setPhase]);
   useEffect(() => {
     const refresh = () => { if (phaseRef.current.phase.kind === 'ready') void refreshDeveloperAccess().catch(() => undefined); };
     const visible = () => { if (document.visibilityState === 'visible') refresh(); };
@@ -337,13 +354,13 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await logout().catch(() => undefined);
-    setPhase({ kind: "login" });
+    if(getSessionScope().phase==='anonymous')setPhase({ kind: "login" });
   }, []);
 
   if (phase.kind === "ready" || phase.kind === "expired") {
     return (
-      <SessionContext.Provider value={{ session: phase.kind === 'expired' ? expiredDeveloperSession(phase.session) : phase.session, signOut, refreshDeveloperAccess }}>
-        {children}
+      <SessionContext.Provider key={sessionIdentity(phase.session)} value={{ session: phase.kind === 'expired' ? expiredDeveloperSession(phase.session) : phase.session, signOut, refreshDeveloperAccess }}>
+        <div style={{display:phase.kind==='expired'?'none':'contents'}} aria-hidden={phase.kind==='expired'?true:undefined}>{children}</div>
         {phase.kind === 'expired' && devSessionAccess.enabled && <div role="status" className="auth-dev-recovery" style={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100, background: '#20352b', color: '#dcf5e8', border: '1px solid #a9f3d533', borderRadius: 8, padding: '12px 16px', fontSize: 12 }}><span>开发账户暂时未连接，当前修改会保留。</span><button type="button" style={{ marginLeft: 12, color: '#a9f3d5' }} onClick={() => { void devSessionAccess.restore(); }}>恢复连接</button></div>}
         {phase.kind === "expired" && !devSessionAccess.enabled && (
           <SessionReauthentication onDone={(session) => setPhase({ kind: "ready", session })} />

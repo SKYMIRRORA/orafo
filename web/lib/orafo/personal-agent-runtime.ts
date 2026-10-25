@@ -1,5 +1,7 @@
 import { api, OrafoApiError, type Http } from './http';
 import type { GenerationQuote } from './generation-quote';
+import { onSessionScope } from './session-scope';
+import { writeProtected } from './cache/protected-storage';
 
 export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string };
 export type PersonalRun = {
@@ -203,6 +205,7 @@ export class PersonalAgentRuntimeClient {
   private readonly readOlderCursors = new Set<string>();
   private readonly coveredTurnIds = new Set<string>();
   private disposed = false;
+  private stopSession: (() => void) | null = null;
   private mutation = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private polling = false;
@@ -234,7 +237,7 @@ export class PersonalAgentRuntimeClient {
     this.listeners.forEach(listener => listener());
   }
   private savePointer(required = false) {
-    try { if (!this.storage) throw new Error('unavailable'); this.storage.setItem(this.key, JSON.stringify({ conversationId: this.snapshot.currentConversationId, pendingSubmissions: [...this.pendingSubmissions.values()], pendingControls: [...this.pendingControls.values()].map(({ reads: _reads, ...pointer }) => pointer) })); }
+    try { writeProtected(this.storage, this.key, JSON.stringify({ conversationId: this.snapshot.currentConversationId, pendingSubmissions: [...this.pendingSubmissions.values()], pendingControls: [...this.pendingControls.values()].map(({ reads: _reads, ...pointer }) => pointer) })); }
     catch { if (required) throw new PersonalRuntimeError('原请求编号尚未保存到本机，没有提交请求；请保留草稿并恢复浏览器存储。'); }
   }
   private current(epoch: number) { if (this.disposed || epoch !== this.epoch) throw new PersonalRuntimeError(changedAccount); }
@@ -247,8 +250,8 @@ export class PersonalAgentRuntimeClient {
     return true;
   }
   private nextId() { return this.options.id?.() ?? crypto.randomUUID(); }
-  activate = () => { this.disposed = false; };
-  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.listeners.clear(); };
+  activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.stopTimer(); this.accessDenied = true; this.publish({conversations:[],detail:null,events:{},accessRevoked:true,error:revokedAccess,working:false,loading:false,refreshing:false}); }); };
+  dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
   setPolling = (enabled: boolean) => { this.pollEnabled = enabled; if (!enabled) this.stopTimer(); else this.schedule(); };
   private stopTimer() { if (this.timer !== null) { (this.options.unschedule ?? clearTimeout)(this.timer); this.timer = null; } }
   private schedule() {

@@ -9,13 +9,14 @@ import { filmImageSourceFresh } from "./film-production";
 import { planCommands, type PlannedCommand } from "./diff";
 import { assetUrl, snapshotToProject, TAG } from "./mapping";
 import { ProjectProduction } from "./production";
-import { createProjectRow, duplicateProjectRemote, getSnapshot, listProjectRows, sendCommand, sendLeasedCommand, stillFrameCommands, uploadAsset } from "./projects";
+import { createProjectRow as remoteCreateProjectRow, duplicateProjectRemote as remoteDuplicateProject, getSnapshot as remoteSnapshot, listProjectRows as remoteListProjects, sendCommand as remoteCommand, sendLeasedCommand as remoteLeasedCommand, stillFrameCommands, uploadAsset as remoteUpload } from "./projects";
 import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtime";
 import { applyResult, ProjectSync } from "./sync";
 import { OrafoApiError } from "./http";
 import { withoutImportedLaunchIntent } from "./project-import-safety";
 import { creationSkillFingerprint } from "./creation-skills";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
+import { getSessionScope, onSessionScope, sessionIdentity, sessionScopeMatches } from './session-scope';
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
 
@@ -223,16 +224,26 @@ function timelineInput(snapshot: Snapshot) {
   };
 }
 
-export function createStore(deps: { session: Session; onRemote: (project: Project) => void; onError: (message: string) => void; onSnapshot?: (projectId: string, snapshot: Snapshot) => void }) {
+export function createStore(deps: { session: Session; namespace?: string; onRemote: (project: Project) => void; onError: (message: string) => void; onSnapshot?: (projectId: string, snapshot: Snapshot) => void }) {
   let disposed = false;
   const scopeKey = `${deps.session.workspace.id}:${deps.session.user.id}`;
-  const scopedChats = (project: Project) => withChats(project, scopeKey);
+  const scopedChats = (project: Project) => withChats(project, deps.namespace ?? scopeKey);
+  const assertCurrent = () => { if (disposed || !sessionScopeMatches(deps.session)) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '页面已切换，账号或工作室已变化，请在原账号核对未保存内容。' }); };
+  const guarded = <T extends unknown[], R>(operation: (...args: T) => Promise<R>) => async (...args: T): Promise<R> => { assertCurrent(); const generation = getSessionScope().generation; const result = await operation(...args); assertCurrent(); if (generation !== getSessionScope().generation) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '登录已变化，请重新读取原工程。' }); return result; };
+  const getSnapshot = guarded((...args: Parameters<typeof remoteSnapshot>) => remoteSnapshot(...args));
+  const listProjectRows = guarded((...args: Parameters<typeof remoteListProjects>) => remoteListProjects(...args));
+  const createProjectRow = guarded((...args: Parameters<typeof remoteCreateProjectRow>) => remoteCreateProjectRow(...args));
+  const duplicateProjectRemote = guarded((...args: Parameters<typeof remoteDuplicateProject>) => remoteDuplicateProject(...args));
+  const sendCommand = guarded((...args: Parameters<typeof remoteCommand>) => remoteCommand(...args));
+  const sendLeasedCommand = guarded((...args: Parameters<typeof remoteLeasedCommand>) => remoteLeasedCommand(...args));
+  const uploadAsset = guarded((...args: Parameters<typeof remoteUpload>) => remoteUpload(...args));
   const syncs = new Map<string, ProjectSync>();
   const snapshots = new Map<string, Snapshot>();
   const productions = new Map<string, ProjectProduction>();
   const saveFailures = new WeakMap<ProjectSync, number>();
   const markSaveFailure = (sync: ProjectSync) => saveFailures.set(sync, (saveFailures.get(sync) ?? 0) + 1);
   const remember = (id: string, snapshot: Snapshot) => {
+    assertCurrent();
     snapshots.set(id, snapshot);
     productions.get(id)?.setSnapshot(snapshot);
     deps.onSnapshot?.(id, snapshot);
@@ -243,7 +254,15 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     productions.get(id)?.dispose();
     productions.delete(id);
   };
+  const stopScope = onSessionScope(next => {
+    if (next.identity !== sessionIdentity(deps.session)) {
+      disposed = true;
+      for (const id of [...syncs.keys()]) release(id);
+      snapshots.clear(); stopScope();
+    } else for (const sync of syncs.values()) sync.suspend();
+  });
   const track = (snapshot: Snapshot) => {
+    assertCurrent();
     const mapped = snapshotToProject(snapshot);
     const id = mapped.project.id;
     release(id);
@@ -259,17 +278,18 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
         }
       },
       fetchSnapshot: () => getSnapshot(id),
-      onRemote: (project) => deps.onRemote(scopedChats(project)),
+      onRemote: (project) => { if (!disposed && sessionScopeMatches(deps.session)) deps.onRemote(scopedChats(project)); },
       onSnapshot: (next) => {
         if (syncs.get(id) === sync) remember(id, next);
       },
-      onError: message => { markSaveFailure(sync); deps.onError(message); },
+      onError: message => { markSaveFailure(sync); if (!disposed && sessionScopeMatches(deps.session)) deps.onError(message); },
     });
     syncs.set(id, sync);
     remember(id, snapshot);
     return scopedChats(mapped.project);
   };
   const syncOf = (id: string) => {
+    assertCurrent();
     const sync = syncs.get(id);
     if (!sync) throw new Error("项目还没有载入");
     return sync;
@@ -423,6 +443,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     create,
     importProject,
     update(project: Project) {
+      assertCurrent();
       saveChats(project, scopeKey);
       syncs.get(project.id)?.update(normalizeProject(project));
     },
@@ -667,16 +688,20 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       return [...syncs].filter(([, sync]) => sync.hasPendingEdits).map(([id]) => id);
     },
     async flushAll() {
+      assertCurrent();
       await Promise.all([...syncs.values()].map((sync) => sync.flush()));
     },
     flushNow() {
+      if (disposed || !sessionScopeMatches(deps.session)) return;
       for (const sync of syncs.values()) sync.flushNow();
     },
     resumeAll() {
-      for (const sync of syncs.values()) sync.resume();
+      if (disposed || !sessionScopeMatches(deps.session)) return;
+      for (const sync of syncs.values()) void sync.revalidate().catch(() => undefined);
     },
     dispose() {
       disposed = true;
+      stopScope();
       for (const id of [...syncs.keys()]) release(id);
     },
   };

@@ -1,5 +1,6 @@
 import type { PlannedCommand } from "./diff";
-import { api } from "./http";
+import { api, OrafoApiError } from "./http";
+import { getSessionScope, sessionIdentity } from './session-scope';
 import type { SyncIndex } from "./mapping";
 import type { AssetRow, CommandResult, ProjectRow, Session, Snapshot, TakeRow } from "./types";
 
@@ -142,14 +143,21 @@ export function stillFrameCommands(input: StillFrameInput): PlannedCommand[] | n
 }
 
 type ProjectPage = { projects: ProjectRow[]; nextCursor?: string; hasMore?: boolean };
+function operationScope(session?: Session) {
+  const original=getSessionScope();
+  const assertCurrent=()=>{const current=getSessionScope();if(current.generation!==original.generation||['suspended','anonymous'].includes(current.phase)||session&&current.phase==='active'&&current.identity!==sessionIdentity(session))throw new OrafoApiError(401,{code:'auth_scope_changed',message:'账号或工作室已变化，原操作没有继续发送。'});};
+  assertCurrent();return{assertCurrent,namespace:`${original.identity ?? 'unknown'}:${original.generation}`};
+}
 
 export async function listProjectRows(status: "active" | "archived"): Promise<ProjectRow[]> {
+  const {assertCurrent}=operationScope();
   const rows: ProjectRow[] = [];
   let cursor = "";
   for (let page = 0; page < 40; page += 1) {
     const query = new URLSearchParams({ status, sort: "updated", limit: "50" });
     if (cursor) query.set("cursor", cursor);
     const body = await api.request<ProjectPage>("GET", `/projects/page?${query}`);
+    assertCurrent();
     rows.push(...(body.projects ?? []));
     if (!body.hasMore || !body.nextCursor) break;
     cursor = body.nextCursor;
@@ -188,8 +196,9 @@ function collaborationSecret() {
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function presenceClient(index: SyncIndex) {
-  const key = `${index.projectId}:${index.branchId}`;
+async function presenceClient(index: SyncIndex, assertCurrent: () => void, namespace: string) {
+  assertCurrent();
+  const key = `${namespace}:${index.projectId}:${index.branchId}`;
   const client = presenceClients.get(key) ?? { clientId: crypto.randomUUID(), clientToken: collaborationSecret(), leaseToken: collaborationSecret(), sequence: 0 };
   client.sequence += 1;
   presenceClients.set(key, client);
@@ -199,11 +208,13 @@ async function presenceClient(index: SyncIndex) {
     sequence: client.sequence,
     state: { surface: "canvas", activity: "viewing", selection: [] },
   });
+  assertCurrent();
   return client;
 }
 
 // keepalive lets a command that is already on its way finish even if the page is reloaded or closed.
 export function sendCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
+  operationScope(session).assertCurrent();
   return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, commandBody(session, index, command, crypto.randomUUID(), crypto.randomUUID()), {}, { keepalive: true });
 }
 
@@ -211,15 +222,19 @@ type LeaseProof = { resourceKind: string; resourceId: string; clientId: string; 
 
 // Timeline writes are refused until this window holds the edit lease the server asks for.
 export async function sendLeasedCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
+  const {assertCurrent,namespace}=operationScope(session);
   const body = commandBody(session, index, command, crypto.randomUUID(), crypto.randomUUID());
   const requirements = await api.request<{ required?: { resourceKind: string; resourceId: string }[] }>("POST", `/projects/${index.projectId}/commands/lease-requirements`, body);
+  assertCurrent();
   const required = requirements.required ?? [];
   const editLeases: LeaseProof[] = [];
   if (required.length) {
-    const client = await presenceClient(index);
+    const client = await presenceClient(index,assertCurrent,namespace);
+    assertCurrent();
     for (const resource of required) {
       const path = `/projects/${index.projectId}/edit-leases/${encodeURIComponent(resource.resourceKind)}/${encodeURIComponent(resource.resourceId)}`;
       const lease = await api.request<{ generation: number }>("GET", path);
+      assertCurrent();
       const receipt = await api.request<{ proof?: LeaseProof }>("POST", path, {
         operationId: crypto.randomUUID(),
         action: "acquire",
@@ -228,11 +243,14 @@ export async function sendLeasedCommand(session: Session, index: SyncIndex, comm
         token: client.leaseToken,
         expectedGeneration: lease.generation,
       });
+      assertCurrent();
       if (!receipt.proof) throw new Error("lease");
       editLeases.push(receipt.proof);
     }
   }
-  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, { ...body, ...(editLeases.length ? { editLeases } : {}) }, {}, { keepalive: true });
+  assertCurrent();
+  const result=await api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, { ...body, ...(editLeases.length ? { editLeases } : {}) }, {}, { keepalive: true });
+  assertCurrent();return result;
 }
 
 export function uploadAsset(projectId: string, input: { branchId: string; entityId?: string; file: Blob; name: string; purpose?: "mask"; sourceAssetId?: string }) {
@@ -247,12 +265,14 @@ export function uploadAsset(projectId: string, input: { branchId: string; entity
 }
 
 export async function duplicateProjectRemote(id: string, name: string): Promise<{ id: string; idMap: Record<string, string> }> {
-  const response = await fetch(`/api/v1/projects/${encodeURIComponent(id)}/export?format=zip`, { credentials: "same-origin" });
-  if (!response.ok) throw new Error(`导出项目失败（${response.status}）`);
+  const {assertCurrent}=operationScope();
+  const archive = await api.requestBlob('GET',`/projects/${encodeURIComponent(id)}/export?format=zip`);
+  assertCurrent();
   const form = new FormData();
-  form.append("file", await response.blob(), "project.zip");
+  form.append("file", archive, "project.zip");
   form.append("name", name);
   const result = await api.request<{ project?: { id?: string }; projectId?: string; id?: string; idMap?: Record<string, string> }>("POST", "/projects/import", form);
+  assertCurrent();
   const created = result.project?.id ?? result.projectId ?? result.id;
   if (!created) throw new Error("复制完成但没有拿到新项目编号");
   return { id: created, idMap: result.idMap ?? {} };

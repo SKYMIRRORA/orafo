@@ -30,6 +30,7 @@ import { CreationSkillPanel, CreationSkillApplyError } from '@/components/canvas
 import { creationSkillName, isCreationSkillId, type CreationSkillId, type CreationSkillProposal } from '@/lib/orafo/creation-skills';
 import { readStructuredScriptState } from '@/lib/orafo/structured-script-save';
 import { useSession } from '@/components/auth-gate';
+import { CacheScopeProvider, useCacheBootstrap } from '@/lib/orafo/cache';
 import { prepareReferenceImage, REFERENCE_REJECT_MESSAGE } from '@/lib/orafo/images';
 import { createStore, type NewProjectInput, type ProjectStore } from '@/lib/orafo/store';
 import { ModelStatus } from '@/components/model-status';
@@ -598,4 +599,4 @@ function HomeContent(){
  return <FunctionHelpProvider onOpen={openFeatureHelp}>{frames.map(frame=><FunctionHelpOwner key={frame.id} signal={helpOwnerLifetime(frame)} isSuspended={isFrameSuspended(frame)}><Activity mode={frame.data.view==='developer'||frame.id===frameId&&!helpOpen?'visible':'hidden'}><div data-help-frame={frame.id} inert={frame.id!==frameId||helpOpen} style={{display:frame.data.view==='developer'&&(frame.id!==frameId||helpOpen)?'none':'contents'}}><WorkspacePortalScope>{renderWorkspace(frame)}</WorkspacePortalScope></div></Activity></FunctionHelpOwner>)}{journey?.active==='target'&&!helpOpen&&<HelpJourneyControls frameId={frameId} onHelp={openHelp} onReturn={returnToCreation}/>}<HelpCenter request={helpRequest} open={helpOpen} onOpenChange={changeHelpOpen} onNavigate={navigateFromHelp} context={view==='explore'&&filter==='mine'?'assets':view} fallbackFocusSelector='[aria-label="打开个人中心"]'/></FunctionHelpProvider>;
 }
 
-export default function Home(){const {session}=useSession();return <XiaopaiProvider key={`${session.workspace.id}:${session.user.id}`}><HomeContent/></XiaopaiProvider>;}
+export default function Home(){const {session}=useSession();const cache=useCacheBootstrap({workspaceId:session.workspace.id,userId:session.user.id});return <CacheScopeProvider value={cache.scope}><XiaopaiProvider key={`${session.workspace.id}:${session.user.id}`}><HomeContent/>{cache.error&&<div role="status" className="auth-dev-recovery"><span>{cache.error}</span><button type="button" onClick={()=>void cache.refresh()}>重新核对存档服务</button></div>}</XiaopaiProvider></CacheScopeProvider>;}

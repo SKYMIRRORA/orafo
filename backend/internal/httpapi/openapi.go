@@ -397,6 +397,8 @@ func OpenAPI() domain.Row {
 	registerDramaProductionOpenAPI(paths, schemas)
 	registerSupplementalAPIOpenAPI(paths, schemas)
 	registerRuntimePersonalOpenAPI(paths, schemas)
+	registerRuntimeNodeConversationOpenAPI(paths, schemas)
+	registerCacheDraftsOpenAPI(paths, schemas)
 	registerRuntimeSandboxOpenAPI(paths, schemas)
 	registerRuntimeRequestDefaultsOpenAPI(schemas)
 	registerNovelEpisodePropsOpenAPI(paths, schemas)

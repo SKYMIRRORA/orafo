@@ -15,8 +15,9 @@ import { requestXiaopaiReply } from '@/lib/orafo/xiaopai-planner';
 import { noteHook } from '@/lib/orafo/agent-hooks';
 import { api } from '@/lib/orafo/http';
 import { usePersonalAgentRuntime } from '@/lib/orafo/use-personal-agent-runtime';
-import { useLocalConversationDraft } from '@/lib/orafo/use-local-conversation-draft';
-import type { LocalConversationDraftStore, LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
+import { useSyncedConversationDraft as useLocalConversationDraft } from '@/lib/orafo/cache/use-synced-conversation-draft';
+import { cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
+import type { LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
 import type { ConversationDraftManifest } from '@/lib/orafo/conversation-draft-source';
 import { useNodeConversationHistory } from '@/lib/orafo/use-node-conversation-history';
 import { nodeConversationContext, nodeConversationMessages } from '@/lib/orafo/node-conversation-history';
@@ -118,8 +119,9 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  const [host, setHost] = useState<Binding<XiaopaiHost> | null>(null);
  const [workspace, setWorkspace] = useState<Binding<XiaopaiWorkspace> | null>(null);
  const [posterEditor, setPosterEditor] = useState<Binding<XiaopaiPosterEditor | null> | null>(null);
- const namespace = host?.current.namespace ?? null;
- const currentPersonalDraft = useRef<LocalConversationDraftStore | null>(null);
+ const verifiedCacheScope = useCacheScope();
+ const namespace = verifiedCacheScope ? cacheScopeNamespace(verifiedCacheScope) : null;
+ const currentPersonalDraft = useRef<ReturnType<typeof useLocalConversationDraft>['client'] | null>(null);
  const personalRuntime = usePersonalAgentRuntime(namespace, threadId => {
   const store = currentPersonalDraft.current;
   if (store?.scope.namespace === namespace && store.scope.threadId === 'new') store.copyToThread(threadId);
@@ -128,6 +130,12 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  const [inspectionRequest, setInspectionRequest] = useState(0);
  const [personalSettings, setPersonalSettings] = useState(false);
  const personalDraftState = useLocalConversationDraft({ namespace: namespace ?? 'signed-out', threadId: personalRuntime.currentConversationId ?? 'new', surface: 'personal' });
+ const confirmedPersonalThread = personalRuntime.detail?.conversation.id;
+ useEffect(() => {
+  // A protected new-thread pointer is published before its POST commits. A draft
+  // GET may have seen 404; the original creation receipt authorizes a fresh read.
+  if (namespace && confirmedPersonalThread === personalRuntime.currentConversationId) void personalDraftState.server.refresh();
+ }, [namespace, confirmedPersonalThread]);
  const personalDraft = personalDraftState.snapshot.text;
  const setPersonalDraft = personalDraftState.client.setText;
  currentPersonalDraft.current = personalDraftState.client;
@@ -174,8 +182,8 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  const context = getContext();
  const posterTargetId = context.posterEditor?.cardId ?? context.selectedId ?? '';
  const posterBranchId = context.posterEditor ? workspace?.current.branchId ?? '' : '';
- const currentPosterDraft = useRef<LocalConversationDraftStore | null>(null);
- const posterHistory = useNodeConversationHistory(namespace ?? 'signed-out', context.project?.id ?? '', posterBranchId, posterTargetId, (threadId, targetId) => {
+ const currentPosterDraft = useRef<ReturnType<typeof useLocalConversationDraft>['client'] | null>(null);
+ const posterHistory = useNodeConversationHistory(namespace, context.project?.id ?? '', posterBranchId, posterTargetId, (threadId, targetId) => {
   const store = currentPosterDraft.current;
   if (store?.scope.threadId === 'new' && store.scope.namespace === namespace && store.scope.projectId === context.project?.id && store.scope.branchId === posterBranchId && store.scope.targetId === targetId) store.copyToThread(threadId);
  });
@@ -189,9 +197,9 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
   olderError: posterHistory.snapshot.olderError, onLoadOlder: posterHistory.client.loadOlder, onRefresh: () => posterHistory.client.refresh(),
   hasMoreThreads: !!posterHistory.snapshot.nextCursor && !posterHistory.snapshot.listExpired, onMoreThreads: posterHistory.client.loadMore,
   threadsLoading: posterHistory.snapshot.loadingList || posterHistory.snapshot.loadingMore, threadsError: posterHistory.snapshot.listError, onRefreshThreads: posterHistory.client.refreshList,
-  coverage: posterHistory.snapshot.detail?.conversation.coverage, draft: { snapshot: posterDraftState.snapshot, onRestore: posterDraftState.client.restore, onConfirmSources: posterDraftState.client.confirmSources } };
+  coverage: posterHistory.snapshot.detail?.conversation.coverage, draft: { snapshot: posterDraftState.snapshot, server: posterDraftState.server, onRestore: posterDraftState.client.restore, onConfirmSources: posterDraftState.client.confirmSources } };
  const scope = context.project?.id ?? 'home';
- const storageKey = host ? `orafo:xiaopai:${host.current.namespace}:${scope}` : '';
+ const storageKey = namespace ? `orafo:xiaopai:${namespace}:${scope}` : '';
  const storageRef = useRef(storageKey);
  const append = (role: Message['role'], text: string, runIds?:string[]) => {
   const next = [...currentMessages.current, { role, text, ...(runIds?.length?{runIds}: {}) }];
@@ -341,6 +349,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
  };
  const canDictate = !!host?.current.capabilities?.some(item => item.id === 'audio.dictate' && item.available);
  const send = async (text = input) => {
+  if(!namespace || !posterDraftState.server.canSubmit)return;
   const instruction = text.trim(); if (!instruction) return;
   if (/^(停|停止|停止后续步骤)$/.test(instruction)) { stop(); return; }
   if (busy || lock.current || controller.current) return;
@@ -443,7 +452,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
    {draftPreview && <div className="xiaopai-proposal"><strong>保留你的未发送草稿</strong><span>原草稿</span><div className="xiaopai-before">{draftPreview.before}</div><span>建议草稿</span><div className="xiaopai-after">{draftPreview.text}</div><div className="xiaopai-proposal-buttons">{['替换草稿', '追加草稿'].map((label, index) => <button type="button" key={label} onClick={() => { const h = host?.current; if (!h || h.homeDraft !== draftPreview.before) { setStatus('草稿已改变，请重新准备。'); setDraftPreview(null); return; } const next=index?`${draftPreview.before}\n${draftPreview.text}`:draftPreview.text;if(next.length>4000){setStatus('首页草稿最多 4000 字，请先缩短再填写。');return;}h.navigate('home'); h.prepareDraft(next); setDraftPreview(null); setStatus('草稿已准备，尚未开始创作。'); }}>{label}</button>)}<button type="button" onClick={() => setDraftPreview(null)}>保留原文</button></div></div>}
   </div>
   {status && <p className="xiaopai-status" role={state === 'attention' ? 'alert' : 'status'}>{state === 'done' && <Check size={13} />}{status}</p>}
-  <form className="xiaopai-compose" onSubmit={event => { event.preventDefault(); void send(); }}><textarea ref={inputBox} data-voice-ignore aria-label="给小拍的请求" placeholder={context.posterEditor ? '这页想怎么改？告诉我吧…' : context.project ? '下一步想做什么？和我说说…' : '试试「打开项目」或「打开技能」…'} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div><small><span className="xiaopai-compose-dot" />{context.posterEditor ? '审阅后，再放入草稿' : context.project ? '操作前，先核对范围' : '快捷指令，随时叫我'}</small><span className="xiaopai-compose-actions"><ComposerMic available={canDictate} disabled={busy} onText={spoken} />{busy ? <button type="button" aria-label="停止后续步骤" onClick={stop}><Square size={14} /></button> : <button type="submit" aria-label="发送给小拍" disabled={!input.trim()}><ArrowUp size={18} /></button>}</span></div></form>
+  <form className="xiaopai-compose" onSubmit={event => { event.preventDefault(); void send(); }}><textarea ref={inputBox} disabled={!posterDraftState.server.canEdit} data-voice-ignore aria-label="给小拍的请求" placeholder={context.posterEditor ? '这页想怎么改？告诉我吧…' : context.project ? '下一步想做什么？和我说说…' : '试试「打开项目」或「打开技能」…'} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div><small><span className="xiaopai-compose-dot" />{context.posterEditor ? '审阅后，再放入草稿' : context.project ? '操作前，先核对范围' : '快捷指令，随时叫我'}</small><span className="xiaopai-compose-actions"><ComposerMic available={canDictate} disabled={busy || !posterDraftState.server.canEdit} onText={spoken} />{busy ? <button type="button" aria-label="停止后续步骤" onClick={stop}><Square size={14} /></button> : <button type="submit" aria-label="发送给小拍" disabled={!input.trim() || !posterDraftState.server.canSubmit}><ArrowUp size={18} /></button>}</span></div></form>
  </section>;
  const w = host?.current.page === 'editor' ? workspace?.current : undefined;
  const personalScope: PersonalRuntimeScope | undefined = w ? { projectId: w.project.id, branchId: w.branchId, ...(/^[0-9a-f-]{36}$/i.test(w.selectedId) ? { targetObjectId: w.selectedId } : {}) } : undefined;
@@ -458,7 +467,7 @@ export function XiaopaiProvider({ children }: { children: ReactNode }) {
   setMemoryReview({ text, projectId: scope?.projectId }); setPersonalSettings(false); setPersonalOpen(true);
   return true;
  };
- const workspaceView = (compact: boolean) => <PersonalAgentWorkspace controller={personalRuntime} namespace={namespace} inspectionRequest={inspectionRequest} name={personalName} projects={host?.current.projects ?? []} context={personalScope} compact={compact} beforeSend={beforePersonalSend} onMemoryIntent={reviewMemory} onOpenProject={openPersonalProject} onSettings={() => { setPersonalSettings(true); setPersonalOpen(true); }} onClose={compact ? () => setExpanded(false) : () => setPersonalOpen(false)} draft={personalDraft} onDraftChange={setPersonalDraft} draftStatus={{ snapshot: personalDraftState.snapshot, onRestore: personalDraftState.client.restore }} onDraftSubmit={preparePersonalDraft} onExpand={() => openPersonal()} />;
+ const workspaceView = (compact: boolean) => <PersonalAgentWorkspace controller={personalRuntime} namespace={namespace} inspectionRequest={inspectionRequest} name={personalName} projects={host?.current.projects ?? []} context={personalScope} compact={compact} beforeSend={beforePersonalSend} onMemoryIntent={reviewMemory} onOpenProject={openPersonalProject} onSettings={() => { setPersonalSettings(true); setPersonalOpen(true); }} onClose={compact ? () => setExpanded(false) : () => setPersonalOpen(false)} draft={personalDraft} onDraftChange={setPersonalDraft} draftStatus={{ snapshot: personalDraftState.snapshot, server: personalDraftState.server, onRestore: personalDraftState.client.restore }} onDraftSubmit={preparePersonalDraft} onExpand={() => openPersonal()} />;
  const panel = context.posterEditor ? localPanel : <section className="xiaopai-panel personal-agent-compact" aria-label="小拍页面助手">{workspaceView(true)}</section>;
  const activity=w?.summary;
  const serverWorking = personalRuntime.working || Boolean(personalRuntime.detail?.turns.some(personalTurnActive));

@@ -21,6 +21,12 @@ vi.mock('react', async importOriginal => ({
  useCallback: (callback: unknown) => callback,
 }));
 vi.mock('@/components/auth-gate', () => ({ useSession: () => ({ session: { role: 'owner', developer: false, workspace: { id: 'workspace', name: '工作室' }, user: { id: 'user', name: '创作者' }, csrfToken: 'retained' }, signOut: page.signOut }) }));
+// The page handler harness starts after a verified bootstrap. Network bootstrap
+// and subscription lifecycles are covered by cache/session tests and browser QA.
+vi.mock('@/lib/orafo/cache', () => ({
+ CacheScopeProvider: ({children}: {children: ReactNode}) => children,
+ useCacheBootstrap: ({workspaceId,userId}: {workspaceId:string;userId:string}) => ({scope:{schemaVersion:1,authorityId:'11111111-1111-4111-8111-111111111111',dataEpoch:'1',workspaceId,actorId:userId,accessEpoch:'1',serverTime:'2026-10-24T00:00:00Z'},loading:false,error:null,refresh:vi.fn(async()=>undefined)}),
+}));
 vi.mock('@/components/assistant/xiaopai', () => ({ XiaopaiProvider: () => null, XiaopaiPersonalSettings: () => null, useXiaopaiHost: () => ({ trigger: null }) }));
 vi.mock('@/components/platform-messages', () => ({ default: () => null, useMessageUnread: () => 0 }));
 vi.mock('@/components/billing-center', () => ({ default: () => null }));
@@ -28,8 +34,10 @@ vi.mock('sonner', () => ({ toast: { error: page.error, success: vi.fn() }, Toast
 
 function renderPage(): ReactNode {
  page.stateIndex = 0; page.refIndex = 0;
- const provider = Home() as ReactElement<{ children: ReactElement }>;
- return (provider.props.children.type as () => ReactNode)();
+ const bootstrap = Home() as ReactElement<{ children: ReactElement<{children: ReactNode}> }>;
+ const children=bootstrap.props.children.props.children;
+ const content=(Array.isArray(children)?children:[children]).find(isValidElement) as ReactElement;
+ return (content.type as () => ReactNode)();
 }
 function find(node: ReactNode, matches: (element: ReactElement<Record<string, unknown>>) => boolean): ReactElement<Record<string, unknown>> | undefined {
  if (Array.isArray(node)) return node.map(child => find(child, matches)).find(Boolean);
