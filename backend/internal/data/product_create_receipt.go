@@ -25,7 +25,7 @@ func productCreateReceiptEntity(c domain.Command) string {
 
 func completeReceiptKind(c domain.Command, productEntity string) bool {
 	if productEntity != "" {
-		return productCreateReceiptEntity(c) == productEntity
+		return productReceiptEntity(c) == productEntity
 	}
 	return isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "take.reuse" || isNovelEpisodeCommand(c.Type) || c.Type == "command.undo"
 }
@@ -36,7 +36,11 @@ func (s *Store) ProductCreateCommandReceipt(ctx context.Context, p Principal, pr
 	if !domain.ValidProjectRecipeID(entity) {
 		return domain.CommandReceiptV1{}, domain.E("invalid_argument", "需要规范的原商品身份")
 	}
-	return s.commandReceipt(ctx, p, project, branch, id, entity)
+	out, err := s.commandReceipt(ctx, p, project, branch, id, entity)
+	if err == nil && out.Request != nil && productCreateReceiptEntity(*out.Request) != entity {
+		return domain.CommandReceiptV1{}, domain.E("idempotency_conflict", "原命令不属于商品创建入口")
+	}
+	return out, err
 }
 
 func validProductCreateResult(c domain.Command, result domain.Result, entity string) bool {

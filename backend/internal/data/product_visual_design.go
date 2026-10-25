@@ -12,7 +12,7 @@ import (
 
 // The server renderer owner checks its exact supported layer/asset/font subset.
 // This callback performs no render or write. Browsers cannot provide callbacks.
-type ProductVisualDesignVerifier func(context.Context, ProductVisualMethodRecordV1, string, string, domain.ProductVisualDesignPropertiesV1, string, string) error
+type ProductVisualDesignVerifier func(context.Context, pgx.Tx, ProductVisualMethodRecordV1, string, string, domain.ProductVisualDesignPropertiesV1, string, string) error
 
 func productVisualDesignInvalid(message string) error {
 	return domain.E("product_visual_design_invalid", message)
@@ -116,7 +116,7 @@ func compileProductVisualDesign(ctx context.Context, tx pgx.Tx, p Principal, pro
 		c.ExpectedRevisions[designID] = r.ExpectedDesignRevision
 	}
 	if r.Properties != nil {
-		if e = designVerify(ctx, record, r.OutputSize, designID, *r.Properties, productLayer, backgroundLayer); e != nil {
+		if e = designVerify(ctx, tx, record, r.OutputSize, designID, *r.Properties, productLayer, backgroundLayer); e != nil {
 			return out, e
 		}
 	}

@@ -72,6 +72,7 @@ export default function SkillDetail(props: SkillDetailProps) {
  const ideaInput = useRef<HTMLTextAreaElement>(null);
  const category = skillFilters.find(item => item.id === props.skill.category)?.name;
  const integrated = isCreationSkillId(props.skill.id);
+ const productMethod = props.skill.id === 'product-ad';
  const guide = getSkillGuide(props.skill);
  const document = compileSkillDocument(props.skill);
  async function copy(text: string, notice: string) {
@@ -137,8 +138,8 @@ export default function SkillDetail(props: SkillDetailProps) {
    <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{idea.length} / 600</span></div>
    <textarea ref={ideaInput} id="skill-idea" value={idea} maxLength={600} rows={4} onChange={event => setIdea(event.target.value)} placeholder="你想做什么？写下题材、范围或需要保留的内容。" />
    <details className="skill-preparation"><summary>需要准备哪些材料<ChevronDown size={15} /></summary><dl className="skill-inputs">{guide.inputs.map(input => <div key={input.name}><dt>{input.name}<small>{input.required ? '必需' : '可选'}</small></dt><dd>{input.help}</dd></div>)}</dl></details>
-   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在打开…' : integrated ? '选择工程并使用' : '创建项目并使用'}</button>
-   <p className="skill-action-note">{integrated ? '先选择工程，再明确生成待审文字方案。审阅后采用并保存；图片和视频仍通过原制作入口生成。' : skillUseNotice}</p>
+   <button type="button" className="primary-button skill-use" disabled={using} onClick={() => { void use(); }}>{using ? '正在打开…' : integrated || productMethod ? '选择工程并使用' : '创建项目并使用'}</button>
+   <p className="skill-action-note">{productMethod ? '选择已有工程，打开商品视觉包。核对原方法版本、商品原图与已确认资料；安装、背景生成、人工检查和打包分别明确操作。' : integrated ? '先选择工程，再明确生成待审文字方案。审阅后采用并保存；图片和视频仍通过原制作入口生成。' : skillUseNotice}</p>
    </div>
   </DialogContent>
  </Dialog>;
