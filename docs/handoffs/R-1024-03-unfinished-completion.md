@@ -1,6 +1,6 @@
 # R-1024-03 未完成任务全量接续
 
-2026-10-25现行接续：独立集成版已正常汇合GitHub e586c6a9、服务器草稿/资产/人物/图标、正式进度、节点关系/模型/归档132、R12缺件及最后派发门、四类未提交表单恢复和社区整链；133真实有界观测、134可见正文搜索、Skill原创建恢复与已核namespace、画布索引/助手滚动窄修已入候选。新增126–134仅候选，发布123–125原字节保持，原共享dirty/R12合并未接管。根3844前端/3原skip和793API/CLI目录已核；最终同包UI/Go聚焦检查进行中，账号切换render的新反例正合修。320性能慢尾、原付费/unknown、共享部署、商业品质与用户视觉仍未通过；不以本批代码称32组全完。以下历史阶段按其时点保留，末节为当前回执。
+2026-10-25现行接续：独立整合版已正常汇合GitHub e586c6a9及各独立成果，新增126–134，发布123–125原字节保持。搜索134、观测133、原Skill创建/namespace、画布索引/助手滚动及账号/旧话题目标绑定已入根；最终根3844Web/3原skip、类型/标准生产与test两构建、30普通App静态HTTP和3助手组件分别通过；受影响84Go顶层/157含子例最终全PASS，原ASR缺FFmpeg设置失败保留，三二进制仅编译未run。原共享dirty/R12合并未接管。320性能慢尾未稳定达标；Council处理历史/跨日报回看继续实施，个人记忆与FFmpeg兼容余项正在核。付费、unknown、共享部署、作品/视觉与实体跨机仍分验，不称32组全完。以下历史按时点保留，末节是当前回执。
 
 2026-10-24，America/Los_Angeles。用户原话：`/C:/Users/qianye/.codex/worktrees/unfinished-tasks-handoff/orafo/docs/handoffs/2026-10-24-unfinished-tasks.md 请把所有任务完成 优化到最好 你全权处理`。
 
@@ -119,3 +119,15 @@
 14个确切source anchor已按改变后的真实来源逐项重核；先前投影因D-BASE-026原文变更被拒，保失败日志，修权威catalog后才重生四投影。当前117模块/107需求/790细项/333关系；38历史模块关联、26未核五档、14未核细项继续明示，未批量填档。
 
 根55440独占PG聚焦134完整历史组、Skill原16、registry/alias、归档132、模型最后闸、协作与观测；普通App最终同包、账号切换与显式legacy跨节点的新反例正在收尾，最终实际exit/测试数另记。运行素材/日志/截图/CPU与产物只留各独立树.local；没有新收费、采用、unknown重派或原件清理。
+
+### 2026-10-25 根同包回执与下一批实施
+
+根源09432317含865bcc4b惰性账号边界/单工程Fragment，以及09432317显式旧话题project/branch/target/entry绑定。后者实际红例为native选择乙节点后甲旧消息仍在；修后甲→乙/丙的消息与未发草稿正确，deleted-target服务端原历史仍只读。两项均保真实红例、原重复key警告与晚回栈，没有削弱Store权限或用临时空数组隐藏。
+
+同包本树实际命令：`npm run test -w orafo-web` 243文件3844通过，原2文件/3条件跳过，Studio通过；`npm run typecheck` exit0，标准`npm run build`与test模式Vite均2725模块且exit0，旧大包/动态静态重复导入提示保留。静态构建在`.local/closure-app/dist`，专用`.local/root-closure-ui.config.ts`跑30普通App场景：canvas2、console5、search1、legacy2、relations4、project身份3、manualSkill13，actual exit0、30actual passed、0skip/retry/flaky/errors，56.398秒。报告`.local/root-closure-ui/results.json` SHA256 `65768eed2cf2cbdf914d6e24f72ca3c8c8c3155238e6a23d2168cea1f9b42f7c`；逐HTTP/截图/trace在同目录。Skill场景只允许其明确建工程/准备命令，其他只读场景拒写；不能把静态夹具称实际共享API。助手真实组件另3PASS/22.7秒，覆盖完整消息/文档/scope变化、原锚点/选区与当前回调；首次因另一个代理自有5295短暂占用而0项未运行，保日志，核空闲后才跑，未停止未知进程。
+
+Go精确选择84唯一顶层/7包，完整134为34顶层+4子、manual为3顶层+13子，其余registry/精确alias/归档132/模型最后闸/协作/观测/发布Skill原字节。首批83顶层+73子PASS，但ASR准备真实WAV时找不到FFmpeg，整体actual exit1；只给该1例补本机FFmpeg9.0.2 PATH重验，1顶层PASS、actual exit0。最终按Package+Test去重84顶层+73子=157PASS，0未解决fail/0skip，不把首轮exit改成0。`.local/root-closure-go.summary.json` SHA256 `0a4079553b8fa8af41b3d5ef15869e5f9ffa2e19391e8bdfff27151b0d716e09`；原始与规范UTF8派生日志均保。后端2420个Go/迁移/固定源清单前后0漂移，closure SHA256 `5d322f4fafc3178792030522b4aee759947e39fa126a21c7bb65f79396062c93`。API/worker/webreadd compile各exit0且未run；55440清到专用schema0/其他连接0后交Council专项独占，未更改原用户库或共享55439。原allinternal宽跑53200/终止仍非全backend绿。
+
+最新合同793操作/725路径/2096schema、0遗漏/补丁路由；CLI169PASS/4原skip，离仓离线安装包0generationRequests通过。features四投影117模块/107需求/790细项/333关系与check通过，历史38关联/26未核五档/14未核细项仍明示；GitHub同用的deploy-contract脚本本机exit0。原发版123商品/124知识/125时间线对fresh origin/master无差异；本批未新增运行证据/媒体/二进制进Git。
+
+任务分支已推e3bf9c9d并远端回读，随后根新修/回执由后续提交交付；准备在独立`unfinished-main-delivery/orafo`、分支`codex/integrate-unfinished-completion-20261025`从fresh master正常merge已审任务分支再普通推master，不直接把任务HEAD推master，不动原共享树或R12合并。实际main交付SHA/远端CI另记，不预写成功。下一批Council原行动完整历史/原日报只读回看实施中（复用已存事件，不触发模型），个人记忆与FFmpeg兼容分别源核；所有素材/付费/主台/用户评阅条件继续保留。

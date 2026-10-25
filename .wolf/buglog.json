@@ -16648,7 +16648,7 @@
       "id": "unfinished-history-revoked-list-code-20261025",
       "timestamp": "2026-10-25T12:11:33.357Z",
       "error_message": "Revoked history list returned400 RUNTIME_ERROR and did not clear client private history.",
-      "file": "backend/internal/httpapi/node_conversations.go",
+      "file": "backend/internal/harness/node_conversation_http.go",
       "root_cause": "General project access mapping ran before explicit history read authority.",
       "fix": "Run nodeReadAuthority first and preserve AUTH_REVOKED403 before list/search; actual PostgreSQL/HTTP and full App account/late reads retain current boundaries.",
       "tags": [
@@ -16663,7 +16663,7 @@
       "id": "unfinished-history-portal-submit-20261025",
       "timestamp": "2026-10-25T12:11:33.357Z",
       "error_message": "Submitting search in a Portal could bubble into a parent creation form.",
-      "file": "web/components/canvas/workspace-assistant.tsx",
+      "file": "web/components/canvas/conversation-history.tsx",
       "root_cause": "React event propagation follows the component tree through Portals.",
       "fix": "Stop propagation on explicit history search submit, keep Enter/IME behavior, assert zero model or business writes.",
       "tags": [
@@ -16693,7 +16693,7 @@
       "id": "unfinished-history-unicode-truncation-20261025",
       "timestamp": "2026-10-25T12:11:33.357Z",
       "error_message": "HTML maxlength truncated a200-scalar query by UTF16 units before validation.",
-      "file": "web/components/assistant/history-search.tsx",
+      "file": "web/components/canvas/conversation-history.tsx;web/lib/orafo/history-search.ts",
       "root_cause": "DOM length differs from the Unicode scalar contract used by the server.",
       "fix": "Remove DOM truncation and validate200Unicode scalars, invalid UTF16/NUL and201 overflow without modifying input; literal %/_ matching remains server-side.",
       "tags": [
@@ -16793,6 +16793,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T12:12:37.481Z"
+    },
+    {
+      "id": "unfinished-project-react-identity-and-session-render-20261025",
+      "timestamp": "2026-10-25T12:18:34.531Z",
+      "error_message": "Ordinary App emitted duplicate project keys and account switching could throw from the old Store during render.",
+      "file": "web/app/page.tsx;web/components/workspace-session-boundary.tsx",
+      "root_cause": "Two editor siblings both used active.id; AuthGate retained a suspended old subtree while renderWorkspace eagerly called old Store.editRecovery before the new account bootstrap.",
+      "fix": "Key the editor Fragment once by project and keep child types stable; evaluate renderWorkspace lazily only under the currently active session identity. Retain Store.assertCurrent. Four ordinary App cases include repeated/out-of-order project reads, two unsent drafts, A→B→A, late old response and zero errors/writes.",
+      "tags": [
+        "R-1024-03",
+        "account-isolation",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:18:34.531Z"
+    },
+    {
+      "id": "unfinished-explicit-legacy-target-binding-20261025",
+      "error_message": "Selecting a different real canvas node retained the explicitly selected previous node legacy messages.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "Explicit legacySelection stored only an entry ID and was not bound to its project/branch/target.",
+      "fix": "Bind explicit selection to project/branch/target/entry and verify entry.cardId; mismatches use current default legacy/server projection. Actual native click red/green plus deleted-target server read-only and same-target search preserve original draft and scope.",
+      "timestamp": "2026-10-25T12:22:49.925Z",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:22:49.925Z"
+    },
+    {
+      "id": "unfinished-closure-asr-ffmpeg-path-20261025",
+      "error_message": "One of84 focused Go tests failed preparing a WAV because ffmpeg was absent from the command PATH.",
+      "file": ".local/root-closure-go.jsonl",
+      "root_cause": "The final Go verification environment supplied Go but omitted the already installed FFmpeg9.0.2 binary path.",
+      "fix": "Retain the original overall exit1 and83+73PASS; rerun only the ASR test with the known task-local FFmpeg path, actual exit0. Final exact Package+Test coverage84+73PASS, no source guard or test expectation changed.",
+      "timestamp": "2026-10-25T12:22:49.925Z",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:22:49.925Z"
     }
   ]
 }
