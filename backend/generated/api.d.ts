@@ -49480,7 +49480,7 @@ export interface paths {
         };
         /**
          * Page this author's node conversations in the exact project and branch
-         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. A private 15-minute frozen list prevents new replies or renames from moving identities between pages. No-cursor reads may reuse the unchanged owner/scope version. Repeated or unknown parameters fail. A title filter in the client is not full-text search.
+         * @description Current original author, workspace and project/branch read authority are rechecked, including after hydration. Node deletion keeps authorized history readable but does not grant a new target or execution. Cookie writes require CSRF; authoring still uses original role/project/branch/target gates. A visible old quote, proposal or receipt is never a fresh approval. Optional q is trimmed valid Unicode (max 200 code points, no NUL), literal case-insensitive substring search of visible titles, submitted instructions, notices, legacy message text and succeeded JSON.reply only; never raw prompts or hidden JSON fields. Percent and underscore are literal. Empty q retains ordinary pagination. Every cursor binds q and the complete original scope. Nonempty no-cursor searches freeze a new matching identity set so saved reply changes are visible; subsequent pages preserve that set. Every page rechecks current access. Duplicate/unknown parameters fail. The normalized q is echoed; timeout is an explicit 503, not zero results.
          */
         get: {
             parameters: {
@@ -49490,6 +49490,7 @@ export interface paths {
                     targetObjectId?: string;
                     limit?: number;
                     cursor?: string;
+                    q?: string;
                 };
                 header?: never;
                 path?: never;
@@ -49549,6 +49550,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description HISTORY_SEARCH_UNAVAILABLE; preserve the prior list, selected conversation, draft and original operation identities. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"];
                     };
                 };
             };
@@ -50083,7 +50093,7 @@ export interface paths {
         };
         /**
          * Page all own private conversations in frozen history order
-         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity.
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity. Optional q is trimmed Unicode, max 200 code points, no NUL, and matches literal case-insensitive visible title/user text/stored reply substrings. Percent/underscore are literal. Only original-author workspace records and the same private Run bindings may contribute text; prompt/goal/source files are excluded. q is echoed and bound to every cursor. Nonempty no-cursor searches create a new frozen match set; empty q keeps the prior list behavior. A timeout returns 503, preserving previous results and current input.
          */
         get: {
             parameters: {
@@ -50091,6 +50101,7 @@ export interface paths {
                     limit?: number;
                     /** @description Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot. */
                     cursor?: string;
+                    q?: string;
                 };
                 header?: never;
                 path?: never;
@@ -50145,6 +50156,15 @@ export interface paths {
                 };
                 /** @description IDEMPOTENCY_CONFLICT, PERSONAL_CONVERSATION_BUSY, PERSONAL_PROPOSAL_CONFLICT, PERSONAL_TARGET_CONFLICT or CAPABILITY_UNAVAILABLE; re-read original identity, do not resubmit a replacement */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description HISTORY_SEARCH_UNAVAILABLE; retain prior list/current conversation/drafts and retry without replacing an original Run. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -112458,6 +112478,7 @@ export interface components {
             conversations: components["schemas"]["RuntimeNodeConversation"][];
             /** Format: uuid */
             nextCursor?: string;
+            q: string;
             /** Format: date-time */
             snapshotExpiresAt: string;
         };
@@ -112544,6 +112565,7 @@ export interface components {
             conversations: components["schemas"]["RuntimePersonalConversation"][];
             /** Format: uuid */
             nextCursor?: string;
+            q: string;
             /** Format: date-time */
             snapshotExpiresAt: string;
             unavailableCount?: number;

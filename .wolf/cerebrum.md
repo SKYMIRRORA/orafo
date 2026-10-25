@@ -474,6 +474,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-25 R03边界复核] 只读历史列表搜索不能清默认legacy选择或改未发草稿thread；Portal表单会向React父级冒泡，明确stopPropagation。HTML maxlength按UTF16截断，200/600限制须核Unicode标量并拒NUL/孤立代理字。manual Skill原操作journal复用已核cacheScopeNamespace分槽并封完整cacheScopeKey，未知realm不读旧原文，旧v1/权限变化不能判定不存在后新建。性能采样须逐次证明可信事件命中真实普通标题与全部实体/路径；保留慢尾，第二RAF上界不等于FPS。
+
 - [2026-10-25] R-1025-03：现有review.openRound冻结整分支，ProjectLifecycle/currentReview与交付取原分支审核。新增局部事项审核先做purpose/scope及全链消费过滤，否则第三镜/研究报告审核会误改整项目阶段。Production.AssigneeID是human_owned接管，日常分工不得复用；新增组织责任只引用原任务，不复制执行状态。
 
 - [2026-10-25 R17彩边接续] 异步版本答复到达后按明确选择接续，旧假设只保历史。最新实际前端源为subscription-codex-color-20261025/candidate/source905及frontendSubscriptionCodexColorUpdate，沿fresh manifest窄更新，不从旧Identity/Material覆盖；此轮保903源、20旧frontend+3backend provenance、原5PID与共享WIP。

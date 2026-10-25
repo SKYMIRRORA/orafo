@@ -16613,6 +16613,186 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T11:04:13.518Z"
+    },
+    {
+      "id": "unfinished-console-old-frame-freshness-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Repeated or older server observations renewed a worker freshness window.",
+      "file": "web/lib/orafo/console-observations.ts",
+      "root_cause": "Local receipt time was treated as a new observation each reload.",
+      "fix": "Use one bounded session/identity anchor with monotonic elapsed time; repeated/backward frames do not renew freshness. Future/stale remain unknown; five ordinary App GET cases include lifecycle and scope fences.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-console-aggregate-late-account-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "An account change during aggregate reads could commit old developer observations.",
+      "file": "web/lib/orafo/platform-console.ts",
+      "root_cause": "Only individual request ownership was fenced, while the aggregate loader continued later reads.",
+      "fix": "Fence the whole loader before/after each major await and final projection with current session generation/identity; ordinary nondeveloper fixture observations return403.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-revoked-list-code-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Revoked history list returned400 RUNTIME_ERROR and did not clear client private history.",
+      "file": "backend/internal/httpapi/node_conversations.go",
+      "root_cause": "General project access mapping ran before explicit history read authority.",
+      "fix": "Run nodeReadAuthority first and preserve AUTH_REVOKED403 before list/search; actual PostgreSQL/HTTP and full App account/late reads retain current boundaries.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-portal-submit-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Submitting search in a Portal could bubble into a parent creation form.",
+      "file": "web/components/canvas/workspace-assistant.tsx",
+      "root_cause": "React event propagation follows the component tree through Portals.",
+      "fix": "Stop propagation on explicit history search submit, keep Enter/IME behavior, assert zero model or business writes.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-legacy-draft-scope-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Search list loading temporarily removed default legacy selection and rebound the unsent input to a new thread.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "The legacy fallback considered every loadingList state to be conversation navigation.",
+      "fix": "Use the read-only list marker for search/clear/page operations, retain current detail and default legacy identity; actual App red control switched scope, repaired App preserves DOM/thread/text/selection/scroll and zero writes.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-unicode-truncation-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "HTML maxlength truncated a200-scalar query by UTF16 units before validation.",
+      "file": "web/components/assistant/history-search.tsx",
+      "root_cause": "DOM length differs from the Unicode scalar contract used by the server.",
+      "fix": "Remove DOM truncation and validate200Unicode scalars, invalid UTF16/NUL and201 overflow without modifying input; literal %/_ matching remains server-side.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-canvas-render-layout-hotspots-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Unrelated canvas motion rebuilt structural lookups and repeatedly resized input or measured conversation logs.",
+      "file": "web/components/workbench.tsx;web/components/canvas/canvas-composer.tsx;workspace-assistant.tsx",
+      "root_cause": "Repeated linear scans, unstable ref callbacks and reconstructed effect inputs forced layout work.",
+      "fix": "Memo immutable structural indexes/full message projection, use stable textarea ref/width observer and actual visible message/document/scope revisions. Verify current callbacks, same-ID text/status, prepended anchors and drafts; 320 slow-tail evidence remains open.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-canvas-stress-target-fixture-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Early selection samples could hit shortcut buttons and a story fixture fell back to script.",
+      "file": "e2e/canvas-structure-stress.spec.ts",
+      "root_cause": "The synthetic entity type was not ordinary canvas text and fixed hit coordinates did not prove intended target.",
+      "fix": "Use actual ordinary text+story marker with scripts empty; assert all200entityIDs/500uniqueSVGpaths and trusted composedPath exactly on ordinary headings for every sample. Retain exploratory old runs and all slow tails, never discard bad samples to claim p95.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-manual-skill-original-operation-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Lost creation ACK or a late page response could cause repeated manual Skill creation or preparation.",
+      "file": "web/lib/orafo/skill-manual-project.ts;web/lib/orafo/store.ts",
+      "root_cause": "Manual create had no durable original-operation identity and preparation did not recheck page/session after awaits.",
+      "fix": "Persist verified request/op beforePOST; pending uses originalGET/load only,404/timeout retains it. Check current page/session/cache identity after each await and preparation command, preserve HomeDraft and reference; original PG/HTTP shows zeroRun/attempt/hold/provider/adopt.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-manual-skill-realm-and-scalars-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Same actor/workspace under another service could recover old idea; NUL/isolated surrogates could create a permanently unqueryable journal.",
+      "file": "web/lib/orafo/skill-manual-project.ts;web/app/page.tsx",
+      "root_cause": "The first journal key omitted verified authority/data/access binding and relied on character count alone.",
+      "fix": "Reuse cacheScopeNamespace for separate keys and seal full cacheScopeKey; unknownscope performs no storage read/POST, access/v1 remains manual pending, realm late results cannot act. Reject NUL/unpaired surrogates and601 before journal/POST; normal CRLF/emoji preserved. Thirteen ordinary App cases and198unit pass.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-g4-deletion-fixture-table-names-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Initial deletion proof queried nonexistent runs/attempts tables (42P01).",
+      "file": "backend/internal/data/novel_episode_deletion_test.go",
+      "root_cause": "A new fault-injection fixture used generic names instead of existing runtime tables.",
+      "fix": "Use runtime_runs/runtime_attempts and realFK deletion ordering. Six actual parent prop/Take/source/canon/review/handoffnote deletion cases preserve old immutable receipts and deny fresh adoption/reuse.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-feature-source-anchor-closure-20261025",
+      "timestamp": "2026-10-25T12:12:37.481Z",
+      "error_message": "features:build refused D-BASE-026 after authority source rows changed.",
+      "file": "docs/design/feature-details-foundation.json;feature-details-production.json;feature-details-future.json",
+      "root_cause": "A closure draft edited generated 功能细项.md instead of authoritative catalogs and left exact source anchors pointing to older rows.",
+      "fix": "Discard only the inspected self-owned generated draft, update four exact catalog objects, re-read/revalidate changed row/paragraph anchors uniquely, then regenerate all four projections. Preserve historical progress; do not bypass validation.",
+      "tags": [
+        "R-1024-03",
+        "projection",
+        "actual-failure"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:12:37.481Z"
     }
   ]
 }
