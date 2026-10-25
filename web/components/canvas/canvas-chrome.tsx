@@ -87,7 +87,22 @@ export function CanvasHelpMenu({ onTutorial, onShortcuts, onActivity }: { onTuto
 
 export function CanvasTopActions({ progress, onPreview, onExport }: { progress?: ReactNode; onPreview: () => void; onExport: () => void }) {
  return (
-  <div className="canvas-top-actions">
+  <div className="canvas-top-actions" onFocusCapture={event => {
+   const rail = event.currentTarget, target = event.target;
+   if (!(target instanceof HTMLElement)) return;
+   const reveal = () => {
+    if (!rail.isConnected || !target.isConnected || document.activeElement !== target || !rail.contains(target) || rail.scrollWidth <= rail.clientWidth) return;
+    const frame = rail.getBoundingClientRect(), control = target.getBoundingClientRect();
+    if (!frame.width || !control.width) return;
+    const left = frame.left + rail.clientLeft, right = left + rail.clientWidth;
+    if (control.left < left) rail.scrollLeft += control.left - left - 4;
+    else if (control.right > right) rail.scrollLeft += control.right - right + 4;
+   };
+   reveal();
+   // Native focus scrolling may finish after focusin. Keep its target fully
+   // inside this rail without scrolling the surrounding project or page.
+   queueMicrotask(reveal);
+  }}>
    {progress}
    <Tooltip delayDuration={180}><TooltipTrigger asChild><button className="canvas-preview" onClick={onPreview}><Play size={14} />预览</button></TooltipTrigger><TooltipContent>预览分镜</TooltipContent></Tooltip>
    <Tooltip delayDuration={180}><TooltipTrigger asChild><button className="canvas-export" aria-label="导出" onClick={onExport}><Download size={15} /><span>导出</span></button></TooltipTrigger><TooltipContent>导出项目备份</TooltipContent></Tooltip>

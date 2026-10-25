@@ -23,12 +23,23 @@ for(const width of [1280,390,320])test(`canvas actions remain reachable by keybo
   for(let n=0;n<visible.length;n++){
    const control=visible[n];
    await expect(control).toBeFocused();
+   await expect.poll(async()=>{
+    const b=await control.boundingBox(),rail=await actions.boundingBox();
+    return!!b&&!!rail&&b.x>=rail.x-.5&&b.x+b.width<=rail.x+rail.width+.5;
+   }).toBe(true);
    const box=await control.boundingBox();expect(box).not.toBeNull();
    expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width);
    const hit=await control.evaluate(element=>{const r=element.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return!!hit&&element.contains(hit);});
    expect(hit).toBe(true);
    if(width<=390){expect(box!.width).toBeGreaterThanOrEqual(44);expect(box!.height).toBeGreaterThanOrEqual(44);}
-   focusRecords.push({label:await control.getAttribute('aria-label'),box});
+   const focus=await control.evaluate(element=>{const style=getComputedStyle(element);return{visible:element.matches(':focus-visible'),width:parseFloat(style.outlineWidth)||0,offset:parseFloat(style.outlineOffset)||0};});
+   if(width<=390&&focus.visible){
+    const rail=await actions.boundingBox();expect(rail).not.toBeNull();
+    const outside=Math.max(0,focus.width+focus.offset);
+    expect(box!.y-outside).toBeGreaterThanOrEqual(rail!.y-.5);
+    expect(box!.y+box!.height+outside).toBeLessThanOrEqual(rail!.y+rail!.height+.5);
+   }
+   focusRecords.push({label:await control.getAttribute('aria-label'),box,focus});
    if(n+1<visible.length)await page.keyboard.press('Tab');
   }
   const geometry=await header.evaluate(element=>{

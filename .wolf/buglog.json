@@ -17397,16 +17397,16 @@
       "id": "canvas-mobile-action-rail-clipped-20261025",
       "timestamp": "2026-10-25T16:17:08.156Z",
       "error_message": "At320 ordinary canvas body had no horizontal overflow, but actions reached381px and export was clipped.",
-      "file": "web/components/canvas/workspace-shell.css;e2e/canvas-header.spec.ts",
-      "root_cause": "The constrained mobile action flex row kept non-shrinking44px controls but overflow stayed visible inside a hidden workspace ancestor.",
-      "fix": "Only the existing mobile action rail scrolls horizontally;44px targets and layout height retained. Frozen original320 reached381px; native Tab moved project to-53px. Same final keyboard/hit-target tests1280/390/320 across both modes pass3 unique cases,36 native Tab transitions, zero fixture writes/errors. Red and final reports preserved.",
+      "file": "web/components/canvas/workspace-shell.css;web/components/canvas/canvas-chrome.tsx;e2e/canvas-header.spec.ts",
+      "root_cause": "The constrained mobile action flex row kept non-shrinking44px controls but overflow stayed visible inside a hidden workspace ancestor. First rail-only fix also clipped outer focus rings and native focus left part of a44px button outside the rail; viewport/center-only checks missed this.",
+      "fix": "Mobile rail scrolls independently with inset focus ring; connected current active target is synchronously/microtask-revealed inside only its rail. CSS-only margin/padding actual320 failure is retained. Tight final3UI/6.834565s across two modes verify full rail-relative target and outline geometry,36 native Tab transitions,0 writes/errors; old limited green and both new reds preserved.",
       "tags": [
         "R-1024-03",
         "R-1021-21",
         "responsive"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T16:18:39.098Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-25T16:26:11.062Z"
     }
   ]
 }
