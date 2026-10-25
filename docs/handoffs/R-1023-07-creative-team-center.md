@@ -172,3 +172,13 @@ R4 fixture已正常stop/PASS，API8886无驻留，测试schema实查0；自有Vi
 普通保双方合入100f603d，知识/媒体策略client同时保留。新增媒体Run无顶层检索选择，按原drama binding和精确Run清理不误清；媒体独立双末门与专业/记忆/知识三末门均保留。新增AgentMedia/Media、原知识/结算/采用与相关合同PG全过；合有效集合225顶层/781含子例通过、7个opt-in夹具skip分列（知识已另R4真跑）。最终200文件3057Web通过/3原skip、类型、2627模块12.32秒构建；R4的7个对话核心和spec逐hash未变，完整新资源壳仅作本轮类型/构建/单测，未冒称新整壳重跑R4。接口再生732操作/671路径/1990schema及CLI169通过/4原skip/check，API/worker构建通过。最终frontend manifest和source hash留wave4-merged100f-final-freeze.json。
 
 自有R4 API/Vite/PG已精确结束，三个端口无listener、测试schema0（wave4-cleanup.json），共享服务不动。交付前fresh主线推进d0988ec2，又含123_product_detail_receipts.sql；我方知识123从未部署或推送，因此将保已提交产品123、知识迁为124并补验。已按用户原明确授权向“强化功能设计的系统集成”聊天发消息协调编号/窗口；不会重写远端123或借此修改共享运行库。
+
+### 最终保d0988ec2产品接线与124迁移
+
+最后正常保双方合入d0988ec2产品创建/文字修改/原回执/资源导航成果，未改其已提交123_product_detail_receipts.sql。知识迁移仅从未发布的123改名124_knowledge_model_input.sql，正文归一LF核同原6973aae7；当日旧“123”描述均为准备历史，现行以124为准。原仓004/005/006/095等合法相同数字前缀历史不动，只核新123/124唯一；旧迁移不重排。本轮协调聊天已只读确认123已交付、未占124。
+
+124完整迁移后Product/TakeReuse/CommandReceipt/EntityDetails与Knowledge/AgentMedia相关data/harness/httpapi范围回归全过。与前段有效结果去重为275顶层通过/925含子例通过，32顶层/46含子例条件skip，零未解决失败；skip为7显式browser fixture及旧产品固定Linux渲染器专项，Windows缺该渲染器不作已通过。本批knowledge显式fixture已另真实R4通过。先前有效源用量/来源/计费反例仍保，最终集合记录wave4-go-final-summary.json，后者不混入旧data spy失败。
+
+最后前端205文件3145通过/3原条件skip，完整类型、2636模块11.27秒构建。7份R4对话核心/spec与实测逐hash同，产品/资源新壳保上游实现并作本轮完整前端回归；不声称新整壳重跑R4。末次清单wave4-last-d098-freeze.json SHA c43fc42d2b0694d7d9965c798001e902e01cb4ed8592b399e97328ef40339087。最终两TS同236378a6d8efab7e9584bd116d1fb184715bd34b02c8e05ae9a29922e2eacf21，公共knowledgePolicy范围已核，API/worker构建通过，734操作/673路径/1994schema与实际路由登记一致；CLI169通过/4条件skip，目录check和775细项投影通过。
+
+自有后续PG75060已按完整data目录/真实进程匹配精确停止，schema实查0；5287/8886/55633均无listener，wave4-cleanup-final.json留证。数据/媒体/二进制/证据全部留忽略目录，不提交。根没有触共享主站、原master/WIP或其他聊天运行服务；本批知识/制作记忆/导演采用链未追加共享部署，现有36岗与媒体/产品新入口原出处保留。最终Git普通commit/push及远程实际SHA随后回读。

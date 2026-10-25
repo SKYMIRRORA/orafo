@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-24T13:58:30.039318+00:00; preserved existing records; not a full scan.
-> Files: 959 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-25T07:58:37.296Z; preserved existing records; not a full scan.
+> Files: 984 tracked | Anatomy hits: 0 | Misses: 0
 > R-1024-01 merge delta: four management test paths and the directory configuration entry; remote memory/design entries preserved, not a full scan.
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1533,7 +1533,7 @@
 - `backend/internal/httpapi/knowledge_model_input.go` — Explicit original-card permission maintenance and original command recovery HTTP.
 - `backend/internal/httpapi/knowledge_model_input_openapi.go` — Permission request/receipt schemas and routes.
 - `backend/internal/httpapi/drama_knowledge_browser_pg_test.go` — Opt-in real ordinary-author source curation, double-context Runtime browser fixture.
-- `backend/migrations/123_knowledge_model_input.sql` — Permission-command and frozen-preview metadata stores; no knowledge body copy.
+- `backend/migrations/124_knowledge_model_input.sql` — Permission-command and frozen-preview metadata stores; no knowledge body copy.
 - `web/lib/orafo/drama-project-knowledge.ts` — Scoped fixed-preview journal and exact original run/step use recovery.
 - `web/components/canvas/drama-project-knowledge.tsx` — Independent full knowledge selection and original usage/history UI.
 - `e2e/drama-knowledge.spec.ts` — Real source/permission/recovery, independent memory, actual double-pin input and withdrawal end-to-end regression.
@@ -1554,3 +1554,33 @@
 - `web/components/creation-resource-hub.css` — 沿技能页深色卡片与响应式资源主题
 
 - `docs/handoffs/R-1025-01-creation-resources.md` — R-1025-01创作资源合页接线、验证与交付
+
+## R-1023-04 G4 商品视觉领域方法接线（2026-10-25，任务增量）
+
+> Checkpoint 80d953d3 added paths only; metadata from the current worktree, not a full scan.
+
+- `backend/internal/harness/product_visual_method_authoring.go` — Fixed renderer readiness, required review checks and frozen-plan initial design templates; no dispatch authority. (~2148 tok)
+- `backend/internal/harness/product_visual_method_authoring_test.go` — Renderer privacy and stable design templates tests; preserves saved designs and rejects unverifiable layout seeds. (~1384 tok)
+- `backend/internal/httpapi/product_visual_authoring_contract_pg_test.go` — Real PG HTTP source/readiness and original design/review projection contracts, including transaction-bound Asset MIME reads. (~2166 tok)
+- `backend/internal/httpapi/product_visual_browser_pg_test.go` — Opt-in isolated PG/HTTP/Activities browser fixture with real fixed rendering and loopback background supplier; no Temporal claim. (~3224 tok)
+- `backend/internal/httpapi/product_visual_method_readiness.go` — Branch-scoped renderer readiness GET and logical source-preview read; execution gates remain separate. (~327 tok)
+- `backend/internal/httpapi/product_visual_method_readiness_test.go` — Public readiness/source-preview contract tests separating observations from execution permission. (~406 tok)
+- `backend/internal/httpapi/product_visual_source_receipt.go` — Native product creation and detail-command complete original receipt GET routes and OpenAPI schemas. (~607 tok)
+- `backend/internal/httpapi/product_visual_source_receipt_pg_test.go` — Real PG HTTP original product-source receipt, actor/token/revocation and unknown strict-read regressions. (~2750 tok)
+- `backend/migrations/123_product_detail_receipts.sql` — Forward narrow complete-request receipt whitelist for native product creation and detail save/confirm; retains prior command kinds. (~941 tok)
+- `e2e/product-visual.integration.config.ts` — Dedicated Edge product-visual integration config with per-run preserved evidence, isolated port 5278 and zero retries. (~233 tok)
+- `e2e/product-visual.integration.spec.ts` — Ordinary creator product-source reuse, explicit facts/method installation, backgrounds, three PNG sizes, manual review/ZIP and original-ID recovery browser scenarios. (~8878 tok)
+- `web/components/product-visual-source-panel.tsx` — Native product originals, same-project same-Asset candidate reuse, separate adoption/fact save-confirm and scoped original receipt recovery UI. (~4158 tok)
+- `web/components/product-visual-workspace.tsx` — Original product-visual method workspace from install/source/plan previews through explicit background, design, render, manual review and package actions. (~8097 tok)
+- `web/components/product-visual.css` — Scoped bounded product-method dialog, source/candidate/layer/review layouts and responsive scroll styling. (~1381 tok)
+- `web/lib/orafo/product-visual-intent.test.ts` — Deferred real intent-continuation regressions preventing writes or refresh after leaving the original scope. (~344 tok)
+- `web/lib/orafo/product-visual-intent.ts` — Shared mutation preparation continuation with current-scope checks before and after asynchronous work. (~110 tok)
+- `web/lib/orafo/product-visual-library.test.ts` — Same-project original selection, foreign/stale source rejection, same-Asset candidate and deferred continuation regressions. (~1105 tok)
+- `web/lib/orafo/product-visual-library.ts` — Read-only same-project PNG/JPEG Take choices and explicit reuse-only continuation; adoption stays a separate action. (~740 tok)
+- `web/lib/orafo/product-visual-source-recovery.test.ts` — Original product operation recovery preserves drafts and rejects stale selection continuations. (~632 tok)
+- `web/lib/orafo/product-visual-source-recovery.ts` — Draft-preserving original receipt recovery and exact product selection under scope/epoch guards. (~143 tok)
+- `web/lib/orafo/product-visual-source.test.ts` — Native product/source command and upload/reuse journals, strict receipts, CAS, storage-failure and original-ID recovery regressions. (~5543 tok)
+- `web/lib/orafo/product-visual-source.ts` — Native product/source snapshot, create/upload/reuse/adopt/detail save-confirm client with scoped durable original command recovery. (~4977 tok)
+- `web/lib/orafo/product-visual-state.ts` — Derived product-method stages, server initial-design selection, write gates and exact domain review-ID derivation. (~829 tok)
+- `web/lib/orafo/product-visual.test.ts` — Product-method original intent/receipt, private journal, dependency-model quote and unknown GET-only recovery contract tests. (~3612 tok)
+- `web/lib/orafo/product-visual.ts` — Scoped original product-method HTTP client, durable request journal, strict receipts, fixed quote model and edit-lease helpers. (~5737 tok)

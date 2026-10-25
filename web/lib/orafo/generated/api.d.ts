@@ -23452,6 +23452,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectID}/product-visual-methods/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** Read fixed local renderer readiness with current viewer access; no install, profile creation, render or provider request; readiness does not grant execution */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current projection or immutable original operation receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductVisualReadinessV1"];
+                    };
+                };
+                /** @description Invalid strict request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Requested scope or method is not visible */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Conflict; retain original request and receipt */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Temporary dependency failure; outcome remains unknown, query original ID */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectID}/product-visual-methods/source-preview": {
         parameters: {
             query?: never;
@@ -23463,7 +23540,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Read actual product originals and explicitly confirmed facts; no provider request */
+        /** Logical read for current project viewers: verify actual originals and confirmed facts without requiring a renderer or sending a provider request */
         post: {
             parameters: {
                 query?: never;
@@ -23574,6 +23651,65 @@ export interface paths {
                     content?: never;
                 };
                 /** @description Temporary or unverifiable original receipt; retain original identity */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/products/{entityID}/detail-commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                commandID: string;
+            };
+            cookie?: never;
+        };
+        /** Read the same actor's complete original product entityDetails.save/confirm; no execution, legacy backfill or inference from current facts */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    commandID: string;
+                    entityID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original canonical request, result and event proof; absence remains unknown */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CommandReceiptV1"];
+                    };
+                };
+                /** @description Identity belongs to another actor, product, scope or operation */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unverifiable receipt; retain original ID */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -87205,6 +87341,54 @@ export interface components {
             outputSize: string;
             reason: string;
         };
+        ProductVisualDesignTemplateV1: {
+            backgroundLayerId: string;
+            code: string;
+            designId: string;
+            existingDesign?: {
+                entityId: string;
+                /** Format: int64 */
+                revision: number;
+            } | null;
+            initialProperties?: {
+                background: string;
+                elements: {
+                    assetId?: string;
+                    brandRef?: {
+                        assetId: string;
+                        kitId: string;
+                        revisionHash: string;
+                        revisionId: string;
+                        sha256: string;
+                        sourceAssetId: string;
+                        variantId: string;
+                    } | null;
+                    color?: string;
+                    fontFamily?: string;
+                    fontSize?: number;
+                    /** Format: int64 */
+                    fontWeight?: number;
+                    height: number;
+                    id: string;
+                    letterSpacing?: number;
+                    lineHeight?: number;
+                    opacity: number;
+                    rotation: number;
+                    text?: string;
+                    type: string;
+                    width: number;
+                    x: number;
+                    y: number;
+                }[] | null;
+                /** Format: int64 */
+                height: number;
+                /** Format: int64 */
+                width: number;
+            } | null;
+            message: string;
+            outputSize: string;
+            productLayerId: string;
+        };
         ProductVisualHistoryV1: {
             items: {
                 control: string;
@@ -89284,6 +89468,54 @@ export interface components {
                 message: string;
                 state: string;
             };
+            designTemplates: {
+                backgroundLayerId: string;
+                code: string;
+                designId: string;
+                existingDesign?: {
+                    entityId: string;
+                    /** Format: int64 */
+                    revision: number;
+                } | null;
+                initialProperties?: {
+                    background: string;
+                    elements: {
+                        assetId?: string;
+                        brandRef?: {
+                            assetId: string;
+                            kitId: string;
+                            revisionHash: string;
+                            revisionId: string;
+                            sha256: string;
+                            sourceAssetId: string;
+                            variantId: string;
+                        } | null;
+                        color?: string;
+                        fontFamily?: string;
+                        fontSize?: number;
+                        /** Format: int64 */
+                        fontWeight?: number;
+                        height: number;
+                        id: string;
+                        letterSpacing?: number;
+                        lineHeight?: number;
+                        opacity: number;
+                        rotation: number;
+                        text?: string;
+                        type: string;
+                        width: number;
+                        x: number;
+                        y: number;
+                    }[] | null;
+                    /** Format: int64 */
+                    height: number;
+                    /** Format: int64 */
+                    width: number;
+                } | null;
+                message: string;
+                outputSize: string;
+                productLayerId: string;
+            }[] | null;
             designs: {
                 background: {
                     assetId: string;
@@ -89880,6 +90112,17 @@ export interface components {
                     };
                 };
             };
+            renderer: {
+                code: string;
+                configured: boolean;
+                fonts: {
+                    id: string;
+                    sha256: string;
+                }[] | null;
+                message: string;
+                profileDigest?: string;
+                ready: boolean;
+            };
             renders: {
                 currentDesign: boolean;
                 output: {
@@ -89993,6 +90236,14 @@ export interface components {
                 }[] | null;
                 state: string;
                 taskState: string;
+            }[] | null;
+            requiredChecks: {
+                basis: string;
+                factKey?: string;
+                group: string;
+                key: string;
+                knowledge?: string;
+                label: string;
             }[] | null;
             /** Format: int64 */
             schemaVersion: number;
@@ -90790,6 +91041,44 @@ export interface components {
             /** Format: int64 */
             schemaVersion: number;
             sourceDigest: string;
+        };
+        ProductVisualReadinessV1: {
+            branchId: string;
+            canEdit: boolean;
+            kind: string;
+            projectId: string;
+            renderer: {
+                code: string;
+                configured: boolean;
+                fonts: {
+                    id: string;
+                    sha256: string;
+                }[] | null;
+                message: string;
+                profileDigest?: string;
+                ready: boolean;
+            };
+            /** Format: int64 */
+            schemaVersion: number;
+        };
+        ProductVisualRendererReadinessV1: {
+            code: string;
+            configured: boolean;
+            fonts: {
+                id: string;
+                sha256: string;
+            }[] | null;
+            message: string;
+            profileDigest?: string;
+            ready: boolean;
+        };
+        ProductVisualRequiredCheckV1: {
+            basis: string;
+            factKey?: string;
+            group: string;
+            key: string;
+            knowledge?: string;
+            label: string;
         };
         ProductVisualReviewReceiptV1: {
             canonicalRequest: string;

@@ -14,6 +14,9 @@ func completeCommandCovered(ctx context.Context, q querier, c domain.Command) (b
 	if isReferenceReceiptCommand(c.Type) || c.Type == domain.GraphicClipApplyCommandV1 || c.Type == domain.LongVideoCommand || c.Type == domain.ComicCommand || c.Type == domain.InterviewProgramCommandV1 || c.Type == "take.select" || c.Type == "take.clear" || c.Type == "take.reuse" || isNovelEpisodeCommand(c.Type) {
 		return true, nil
 	}
+	if c.Type == "entityDetails.save" || c.Type == "entityDetails.confirm" {
+		return productDetailReceiptEligible(ctx, q, c)
+	}
 	if c.Type != "command.undo" {
 		return false, nil
 	}
@@ -92,7 +95,7 @@ func completeCommandRejectedFor(r TextRevisionRejectedReceipt, productEntity str
 	return out, nil
 }
 func completeCommandRejectionError(r TextRevisionRejectedReceipt) error {
-	out, e := completeCommandRejectedFor(r, productCreateReceiptEntity(r.Request))
+	out, e := completeCommandRejectedFor(r, productReceiptEntity(r.Request))
 	if e != nil {
 		return e
 	}
@@ -135,7 +138,13 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 		covered, err := completeCommandCovered(ctx, tx, c)
 		covered = covered || propReceipt && propReceiptEntity(c) != ""
 		if productEntity != "" {
-			covered = productCreateReceiptEntity(c) == productEntity
+			if canonical != nil {
+				var original domain.Command
+				if json.Unmarshal([]byte(*canonical), &original) == nil {
+					c = original
+				}
+			}
+			covered = productReceiptEntity(c) == productEntity
 		}
 		if err != nil {
 			return out, err
@@ -159,20 +168,27 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 			if json.Unmarshal(result, &value) != nil || json.Unmarshal(changes, &cc) != nil || value.CommandID != id || value.BranchID != branch || value.EventID < 1 || value.ProjectRevision < 1 || value.BranchHeadRevision < 1 || value.Replayed || len(value.Changes) == 0 || !sameFilmChanges(value.Changes, cc) || value.Revisions[branch] != value.BranchHeadRevision {
 				return out, completeCommandUnavailable()
 			}
-			if productEntity != "" && !validProductCreateResult(c, value, productEntity) {
+			if productEntity != "" && !validProductScopedReceiptResult(c, value, productEntity) {
 				return out, completeCommandUnavailable()
 			}
 			if propReceipt && !validPropReceiptResult(c, value) {
 				return out, completeCommandUnavailable()
 			}
 			seen := map[string]bool{}
-			for _, change := range value.Changes {
+			lastChange := map[string]int{}
+			for i, change := range value.Changes {
+				lastChange[change.ResourceType+":"+change.ResourceID] = i
+			}
+			previous := map[string]domain.Row{}
+			for i, change := range value.Changes {
 				key := change.ResourceType + ":" + change.ResourceID
-				if seen[key] || change.ResourceID == "" || change.ResourceType == "" || change.Before == nil && change.After == nil {
+				repeatedDetail := seen[key] && productEntity != "" && c.Type == "entityDetails.save" && change.ResourceType == "entityDetailDocument" && sameTextRevisionJSON(marshalJSON(previous[key]), marshalJSON(change.Before))
+				if seen[key] && !repeatedDetail || change.ResourceID == "" || change.ResourceType == "" || change.Before == nil && change.After == nil {
 					return out, completeCommandUnavailable()
 				}
 				seen[key] = true
-				if change.After != nil && value.Revisions[change.ResourceID] != int64(domain.Number(change.After, "revision")) {
+				previous[key] = change.After
+				if i == lastChange[key] && change.After != nil && value.Revisions[change.ResourceID] != int64(domain.Number(change.After, "revision")) {
 					return out, completeCommandUnavailable()
 				}
 			}
@@ -250,7 +266,7 @@ func (s *Store) commandReceipt(ctx context.Context, p Principal, project, branch
 			covered, er := completeCommandCovered(ctx, tx, c)
 			covered = covered || rejected.PropReceipt && propReceiptEntity(c) != ""
 			if productEntity != "" {
-				covered = productCreateReceiptEntity(c) == productEntity
+				covered = productReceiptEntity(c) == productEntity
 			}
 			if er != nil {
 				return out, er

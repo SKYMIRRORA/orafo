@@ -1,6 +1,6 @@
 # R-1025-01 创作资源统一页面
 
-## 任务与分工
+## 首版任务与分工（历史）
 
 | 字段 | 本轮记录 |
 | --- | --- |
@@ -39,7 +39,7 @@
 
 | 操作 | 输入与输出 | 当前边界 |
 | --- | --- | --- |
-| 从统一入口浏览三类资源 | 一个创作资源入口切换创作技能、创作工具、插件与连接，默认技能 | 复用原资源目录和使用链；本轮未部署，视觉待评阅 |
+| 从统一入口浏览三类资源 | 一个创作资源入口切换创作技能、创作工具、插件与连接，默认技能 | 15:59:26SGT已本机静态上线，真实Chrome桌面核20技能/18工具/6连接；未更新远端，主站手机未实操，视觉待评阅 |
 | 从旧链接继续查看详情 | 旧技能与工具链接接回对应分区、原详情及原返回位置 | 不替换原工具身份、pending、unknown或原技能使用权限；帮助返回与浏览器历史须实核 |
 | 沿技能页风格查看资源 | 深色背景、圆角图文卡、用途标签与薄荷操作统一三分区；分类/搜索留在紧凑顶栏，正文直达用途标签/数量/卡片 | 首版多层顶部未获认可；本轮去大标题/口号/独立大tab和连接横幅，不虚构安装/连通/执行或视觉认可 |
 
@@ -124,3 +124,59 @@
 紧凑版任务4d317be4已实际推origin/codex/compact-creation-resources-20261025。提交前主线从ae4f8d22推进到c62444a5，同期会员页视觉由原任务交付；根从fresh主线正常合并，保两任务正文/日志并按bug ID取并集，合后重建投影。资源页5项源文件及e2e与已验任务逐路径严格相同；新上游仅会员卡呈现及记录，无资源页业务改动。合后再构建并跑6组资源/几何，25帮助记录仍单列，不新调模型或部署。最终主线push/回读以随后实际Git回执和本文件所在正常历史核对。
 组合冻结版本已实际复验：最终类型与构建通过，6/6资源及几何回归18.880秒全过，0skip/0retry/0errors/0API写入；三宽首卡与账户动作间距保持，5298/5299自有监听已退出，证据在.local/resources-ui-compact/integrated-six.log及更新9图。
 紧凑版Git实际交付：任务4d317be4已推任务分支；从c62444a5正常merge为7a01502c164b9d74faf94454aecf9017d0d49469并普通推GitHub master，git ls-remote精确回读一致，集成树clean。原脏master与现行运行保持，本页未部署；随后仅此实际交付回执与进度投影提交，不重复部署或测试。
+
+
+## 2026-10-25 用户要求更新本机主站
+
+用户本轮原话只有“更新”。在刚展示已验紧凑资源页的上下文中，代理落实为把R-1025-01紧凑前端更新到当前本机主站并做实际浏览器核对。沿原编号记进度前进，不把代理落实范围写成用户逐项原话，不扩成整包canonical发布。上文“未授权主站发布”及“未部署”均为各首版/源码交付历史时点，由本节的新授权接续。
+
+| 字段 | 本轮准备范围与边界 |
+| --- | --- |
+| Git基线与分支 | 本工作树安全快进origin/master100f603d后切codex/publish-creation-resources-20261025；原共享master及WIP保持 |
+| 实际live前端基线 | R17 CodexColor已在15:38本机发布，真实冻结输入为subscription-refinement工作树/.local/subscription-codex-color-20261025/candidate/source905；本轮从它窄补R1025，不拿更旧资源页候选或整包canonical dist覆盖 |
+| 本轮改动 | 仅刚验的创作资源统一页、紧凑顶栏及必要宿主/侧栏/目录样式；具体源路径和hash差异由根逐项冻结核对 |
+| 保留范围 | R17最新订阅外观、其他当前主站成果、旧静态资源及provenance、原运行程序/进程/配置、用户原页面、原WIP和数据 |
+| 操作授权 | 前端静态窄发布、HTTP资源回读和实际浏览器验证；发布不等于用户视觉认可 |
+| 不扩范围 | 不操作主库、数据库迁移或API/worker启停；不新建工程/Run、不派新模型、不批准费用/采用或unknown重派，不开放插件安装 |
+
+系统关联沿同一发现与使用流程。本轮补的是已验资源前端进入当前本机主站并可被用户实际浏览的最后一段；上游以实际live冻结输入为准，下游为现有主站的创作者资源页。验收从实际主站单入口进入三分区和旧深链、查看紧凑布局与真实连接回执，验证保原订阅和其它现行功能；不重演业务写入或收费制作。
+
+| 本轮实际操作 | 当前结果 | 根需补的证据 |
+| --- | --- | --- |
+| live冻结输入、窄差异和兼容构建 | 准备中 | 实际source/源hash、有限修改列表、类型/构建及必要回归 |
+| 静态资源发布及HTTP回读 | 待执行 | 时间、实际manifest/index/产物标识、保留旧资源和provenance、请求回读 |
+| 实际主站浏览器验证 | 待执行 | 单入口/三个分区/紧凑顶栏、旧链接/详情返回、三宽和原订阅结果；如截图不可导出须如实区分 |
+| 运行与原WIP保护 | 待本轮核对 | 原程序/进程/配置、非Web清单/数据边界和原目录身份保持，不把历史PID当当前实证 |
+| 本轮源码文档Git交付 | 待根完成 | features生成检查、数据留家/暂存范围、实际提交推送与远端SHA回读 |
+
+当前阶段为发布准备，不能提前报告已更新或用户当前tab已刷新。根完成真实发布和浏览器核对后在此回填；现行运行来源和旧部署记录不得因新Git提交被自动替换。视觉仍待用户评阅。
+
+
+## 本机静态发布实际完工回执
+
+2026-10-25，按用户原话“更新”完成本项前端静态窄发布。唯一发布执行时间07:59:26.066Z，即Asia/Singapore 15:59:26。此回执接续上节准备记录，前期“准备中”“未部署”不再作为当前状态；需求进度有边界，视觉待用户评阅，远端未更新。
+
+| 项目 | 本轮实际结果与证据 |
+| --- | --- |
+| 实际输入与修改范围 | 从R17 CodexColor实际live冻结905输入出发，仅七路径overlay，最终907输入，原900逐字节保持；五个既有路径替换、两个新hub路径新增。独立源审allPassed，missing/unexpectedChanges均空；不整包canonical覆盖 |
+| 七个路径 | web/app/page.tsx、web/components/studio-sidebar.tsx、skill-library.tsx、creative-tool-directory.tsx、local-tools.tsx、creation-resource-hub.tsx及creation-resource-hub.css |
+| 本轮候选验证 | 907输入真实类型19.166秒与Vite命令4.407秒退出0，输入hash保持，201构建产物；同bundle三宽6UI，20.379秒，6expected/0skip/0unexpected/0flaky；独立源审15个关键源码保持live，包括最新订阅两源、开发者/媒体、auth、help、runtime存储和本机工具。未复跑旧3022全量，不冒充本轮 |
+| 实际发布结果 | deployment-receipt.published/allPassed=true；新Web清单257，原旧assets254保全，3411nonWeb保全；仅静态新产物/index及prepared-manifest的Web entries/frontendCreationResourcesUpdate变化 |
+| 新入口产物 | /assets/index-B3qY_6RS.js 与 /assets/index-Miyhtomt.css；HTTP入口和产物字节核对一致，/health/ready=200 |
+| manifest SHA256 | bb1593987f60fa3f276920cde706cddfbc17145cbe86a816f884967e10bd440b |
+| index SHA256 | 70b53684e13058306099b0f08d6efbd442358c56997deb39081f516c5cbd6e0e |
+| 实际主站浏览器 | 根在新Chrome tab386372946、localhost:5173/#skills、2048×983实核新资源单入口/20技能/首卡134px；切tools=18工具，切connections=6项，真实服务为四模型已配置/两引擎未就绪；回技能搜索“导演分镜”得1条，清除回20；tab error日志空[]。原用户knowledge页未触，新tab保留作为结果 |
+| 主站实拍与边界 | getScreenshot原生显示并已目视，未导出主站PNG；候选三宽九图不当main实拍或主站手机实操。发布不当用户视觉认可，主站手机尚未实操 |
+| 最终保护核对 | final-audit于08:00:48.667Z allPassed：原21前端metadata、3份后台metadata、3411nonWeb、254旧assets、原5PID/程序/配置，以及原46tracked/25untracked/index/Git身份全保，HTTPentry/assets同本发布；databaseCommands=0，serviceStartsStops=0，无新模型调用 |
+| 实际运行来源 | 后续前端窄更新以本任务.local/resources-publish-20261025/candidate/source（907输入）及新manifest为live依据，不回退旧source905、不盲复用旧seal作重启方案 |
+| 需求投影 | 本轮最终features:build与features:check均通过，115模块/103现行需求/772操作/315关系；41历史模块待关联、27待核定五档和14未逐项核定细项仍按原范围保留，检查不当全部业务验收 |
+| Git交付 | 本节为实际本机发布结果；源文档/进度投影提交推送及GitHub回读由根最后审查执行，未据此声称已经推送 |
+
+证据文件均留本任务本机.local，不进Git。发布证据为resources-publish-20261025/deployment-receipt.json、final-audit.json、candidate/check-results.json、candidate/preparation-receipt.json及candidate/verified-candidate.json；候选独立源审为resources-ui-publish/independent-source-review.json，6UI结果为candidate-evidence/results.json；真实主站浏览器事实为resources-publish-20261025/main-browser-review.json。只把本段必要摘要和hash入仓，不收运行数据、图片、产物或私有配置。
+
+首轮bootstrap按旧发布模板的description做精确替换，因现有模板描述已变而报Missing publish template marker；它只在本任务.local准备模板，尚未调用live发布、无live写入。根核对当时模板原文后修正精确标记，继续原窄补/候选校验；失败保留并登记bug，未通过宽松替换、跳校验或整包覆盖掩盖问题。
+
+本轮Git收口：记录任务8a4f99e740e5b625c730032165103ebae8fe28fa已推GitHub任务分支并精确回读。根从fresh origin/master100f603d建立codex/integrate-resource-publish-20261025，以正常merge64e9bf28合入且整树与任务相同；合后Windows检出换行使字节级进度预览校验拒绝，按已知r17-integration-projection-crlf-20261024在实际集成树再生四份投影并重新核验，不改应用源码或再次发布。最终主线交付与回读以本段所在后续正常提交历史核对；原共享master及本机已验运行保持。
+
+主线同期推进的实际接续：首轮主线push因GitHub已到873e90c0而被non-fast-forward安全拒绝；根fetch后正常merge，三份上下文冲突保双方全部非空行，974旧bug ID取并集并保同ID两端有效修改，再记本次失败。独立逐blob核web/backend/e2e/packages/scripts/contracts全部3452实际文件与873e90c0一致；资源六组件/CSS仍与已部署紧凑版同，page仅保上游商品视觉接线24增2删。本任务没有新增业务源码变化，不把此次整合当商品视觉业务复验或部署。进度投影在合并后的实际来源上重新生成，原本机资源907发布与用户原WIP继续保持；最终主线SHA按本段所在正常合并提交及远端回读核对。
+合后features:build/check通过115模块/103需求/775操作/318关系；未核定模块26、历史待关联41及未逐项核定细项14按原边界保留。此处数量包含上游商品视觉进度，不升作本任务新增验收。
