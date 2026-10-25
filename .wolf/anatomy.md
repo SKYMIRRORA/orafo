@@ -1526,3 +1526,9 @@
 - `backend/internal/data/agent_media_runtime_pg_test.go`, `backend/internal/harness/agent_media_pg_test.go` — 真实PG/Store Meter、三媒体原件/引用和冻结输入/停用/未知专项。
 - `backend/internal/httpapi/agent_media_openapi.go`, `agent_media_openapi_test.go`, `agent_media_browser_pg_test.go` — 5公开媒体接口与opt-in隔离真实HTTP/媒体UI验收。
 - `web/components/developer-agent-media.tsx`, `developer-agent-media.css`, `web/lib/orafo/developer-agent-media.ts`, `developer-agent-media.test.ts` — 同岗准备/精确报价/制作/原文件播放下载和原ID journal。
+
+- `web/components/creation-resource-hub.tsx` — 统一技能/工具/连接页面与页内筛选
+
+- `web/components/creation-resource-hub.css` — 沿技能页深色卡片与响应式资源主题
+
+- `docs/handoffs/R-1025-01-creation-resources.md` — R-1025-01创作资源合页接线、验证与交付
