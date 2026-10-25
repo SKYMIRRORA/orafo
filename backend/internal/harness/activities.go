@@ -908,6 +908,14 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	if e = a.checkModelAdmission(ctx, req); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 	}
+	if isCollaborationRun(run) {
+		// Meter may wait while the owner pauses/cancels or withdraws a source.
+		// Recheck the frozen collaboration at the last local send gate; no SQL
+		// transaction is held across billing or provider I/O.
+		if e = a.guardCollaborationProvider(ctx, run, attempt); e != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
+	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
 	callCtx, endRunWait := imageRunContext(callCtx, run)

@@ -215,3 +215,17 @@ HTTP旧377联合覆盖310pass/3Canvas fail/64skip仍绑定旧3378/efcdd源与新
 最终默认前端覆盖补核（16:34 UTC）：原3351少8并非测试删除，Vite test.include当时只有lib；旧3359曾用独立dual-glob配置。现最窄将components/**/*.test.tsx正式纳入默认配置，默认完整3359pass/3原条件skip/0fail，逐测试名多重集合与旧3359清单完全相等；210passFiles/2skip，最终tsc与Vite2656通过且201产物SHA全同前次。最新881输入a05e5404…、Vite raw2d9dc7ae…/GitLF9ecf685c…前后零漂移，host/fs规则保持；旧3351及漏测归因保留，最新回执frontend-final-e9dcc-default-coverage-v2-20261024/completion-receipt.json SHA db746c6e…。本轮root Node192与HOST55仍是各自精确受影响回归，不因加入默认组件改变根Node业务范围。
 
 固定Canvas精确依赖恢复窗口（16:35 UTC）：主代理已另行核到官方精确Node、Playwright1.63/Chromium1243及Debian归档的可取得来源，并授权部署代理仅在新clean4a804派生候选恢复闭包；原镜像缺失事实保留，新候选不冒原imageID。须先逐项核原124profile、287browser、44linked及offline smoke全一致再审核补跑剩7；不改固定profile/hash/pin、不动主服务。目前恢复准备中，7个旧fail/条件skip仍按各原receipt保留，未获得新运行结果前不标通过。
+
+## 2026-10-25 R12 协作文字任务的最后派发闸门
+
+独立 `unfinished-collab-send-fence/orafo` 树从根已合包 `f5ebc31b`（含 R12 `1d012888` 与 ZIP 132）接续。发现 `CheckProductionAdmission` 只在 PrepareAttempt 前执行；随后 Meter 预留可能等待，父任务/原 Run 在此期间暂停、取消、撤权或来源变化后，原路径仍可能调用 Gateway。`providerContext` 的按秒 cancel 观察不能代替首派前的 pause/source 闸门。
+
+新检查仅放在已 owned 的新 attempt、Meter/模型准入之后、Generate 之前；原成功/失败/response_received、原供应商票据和 unknown 回执路径不挪动。先重核冻结配置、价目、checkpoint 和历史，并只比较原 render hash，不替换原 prompt/model/request；随后短 SQL 事务按 parent→Run 顺序读取当前 control、完整 Scope/协作代次/冻结输入，并复用原任务、依赖、素材代次与当前项目权限检查。checkpoint 外部核对可能等待，因此最终来源/control 事务放在它之后，Provider I/O 之前即释放全部 SQL 锁。不宣称数据库与外部请求为原子事务，也不把迟到的未知回执改成“未派发”。
+
+拒绝沿既有 `finishProviderResponse` 保存同原 operation 的 `not_dispatched` 失败回执，释放 Meter 原预留并结束并发槽；协作的原 attempt/调用准入记录仍保留，不新建代次或自动重试。故障注入都在本机假 Meter 的 ReserveProvider 回调中执行真实 PG 写入及原 pause/cancel 接口，供应商仅本机 httptest 文本协议：正常冻结请求恰好 1 次；pause/cancel/仅 child control/source 更改/原件撤回标记/撤权/task generation/绑定或配置更改必须为 0 次。原件撤回只改原 source generation/tombstone，不物理删除；首轮夹具误删有 FK 保护的 assets 被 PostgreSQL 拒绝，该失败日志保留，未放松 FK 或源检查。原 unknown 在来源变化或 pause 后不得新增 Meter/HTTP、释放或重写原 Request/Render/Certainty。
+
+当前实现只改 activities、新 guard、新专项和本交接，不改六账、Wolf、合同、共享服务或付费权限。固定合包已实际通过完整 `TestDocumentCatalogCoversMigrations` 和 132 非快照/非分支复制专项；API/worker 编译通过。最终协作专项数量和实际 Git 回执随后追加，本机日志位于 `.local/collaboration-send-gate/`；旧媒体、Manus 比较、共享部署和商业质量仍保各自原门槛。
+
+实际冻结复验：完整 `TestCollaboration` **14 顶层、含子例 41 项通过，0 失败、0 跳过，80.998 秒**。含原三岗独立循环、返工/取消/预算、工具原 ID 丢回执恢复，以及新增 Meter 等待后 10 场景和 unknown 两场景；正常恰好一次本机请求，其余新反例全部 `not_dispatched`、Meter released/End。仅撤掉最后 tx 门的负控中 pause/cancel/source-changed 三例均实际多出 1 次本机模型请求且假 Meter 已 settled，直到发布才被拒，按预期三子例全失败；这证明原缺口在发送前，不能只靠发布端拦截。负控后源码原字节恢复，guard SHA256 `605f9642f46a6863c53bd1755a69d09bee076264cf951643f7ceca0b3c9ac64e`；正例 `final.jsonl`、预期负例 `negative-control.jsonl` 与恢复版回执分别保留，不混称全绿。提交 SHA 以随后的 Git 回读为准；所有运行证据只留本机。
+
+恢复版同三子例已明确重跑 PASS/0fail/0skip，12.913 秒（`restored-control.jsonl`），每例重新守住零本机 provider、原 `not_dispatched`、Meter released/End；恢复前后 raw SHA 完全相同。最后限定 diff 检查与暂存 `data:home:check` 均退出 0。
