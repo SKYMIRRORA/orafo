@@ -15107,6 +15107,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T07:39:29.625Z"
+    },
+    {
+      "id": "r1025-publish-bootstrap-template-description-20261025",
+      "timestamp": "2026-10-25T08:00:48.667Z",
+      "error_message": "First private publish bootstrap failed on an exact old description marker: Missing publish template marker. Publication had not run and no live writes occurred.",
+      "file": ".local/resources-publish-20261025/bootstrap.mjs",
+      "root_cause": "The reused CodexColor publish template description had changed, while bootstrap expected an older exact description. Its fail-closed replacement correctly stopped preparation before any live publication.",
+      "fix": "Inspect the current template text, correct the exact description marker, preserve the failure, then rerun private preparation and the same seven-path/source-count/hash checks. Candidate checks, six UI tests, static publication and final preservation audit passed; no broad replacement, weakened validation, backend restart or database command.",
+      "tags": [
+        "R-1025-01",
+        "private-tooling",
+        "publish-template",
+        "fail-closed",
+        "no-live-write-on-failure"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:00:48.667Z"
     }
   ]
 }
