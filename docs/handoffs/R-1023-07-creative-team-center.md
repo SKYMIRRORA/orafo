@@ -186,3 +186,39 @@ R4 fixture已正常stop/PASS，API8886无驻留，测试schema实查0；自有Vi
 ### 第四批 GitHub 实际交付回执
 
 2026-10-25 16:51 SGT：实现6973aae7及正常保双方合并a975ecac、3feeaf1e、最终b3c087692e1036de8c6d420544a0781825ee3b20均已普通推送任务分支。独立delivery-master原3d3c78f2/clean/master核对后，先安全快进origin/master的d0988ec2，再安全快进origin/codex/creative-team-design到b3c08769并普通推送master；git ls-remote实际回读两远端分支均为b3c087692e1036de8c6d420544a0781825ee3b20。未强推或改原共享checkout，数据检查、差异检查、CLI目录及775细项投影检查通过。此处仅追加交付回执并校准README部署措辞和Go验收范围；后续文档回执提交沿真实Git历史，不把回执号写入自身提交。
+
+### 本机共享主站部署授权与准备
+
+2026-10-25，R-1023-07部署接续：用户明确要求“部署完”，授权本机共享主站兼容发布及必要串行启停/前向迁移。根为唯一共享运行操作者；先保护当前媒体36岗、持久草稿及最新资源卡片，完整备份并隔离还原预演，现行六项迁移118/119/121/122/123/124按原字节补齐；不新增收费调用、不自动采用或重派unknown。当前准备中，实际部署与验收随后回填固定交接。
+
+当前实际运行74520/媒体兼容版+最新durable929及资源卡片两源。根先保留原313表、2 waiting_external、3 held和8 Temporal身份；完整6.16MB备份在忽略目录，专用durable PG55634恢复逐表原摘要同。根管理新ops/备份/唯一主组切换，A只做guard纯验证，B兼容后端/专用演练，C保最新前端/实页回归；共享原Git/源码WIP保留。部署前不会把源码候选、测试通过或旧running当本次已生效。
+
+## 本机共享主站实际发布与验收（2026-10-25）
+
+用户明确“部署完”，本轮已完成本机兼容发布。入口为 http://localhost:5173/#developer/agents ，服务端显式授权开发者进入岗位管理，按保存新修订→校验→零模型试装配→明确启用/停止操作；运行、评价和版本比较仍沿原任务。原六项剧本文字任务可在原文字返工中逐组确认项目制作记忆与工作室知识，默认关闭，普通作者不能进入开发者控制。36岗位专业文字任务及9岗10通道媒体授权、持久草稿、资源卡片、套餐和帮助原已上线内容均保留；媒体制作仍须原独立授权、精确报价和明确确认。
+
+发布以真实运行冻结源为底保私有扩展，未整包替换为canonical Git树。最终后端2499文件，原2405均在，三份私有兼容文件逐字节相同；源码digest 41b9bf680b5fa0af9aefaddfed3c8fdc3b1c68592af564dc8e58c74bb730b878，API/worker报告r07-compatible-41b9bf680b5f、Dirty=true、Tagged=false。API SHA a788f4285e18bbe83d5c1bedda2b305e29fac219dc858d7159ebab2ba728e0f1，worker SHA 6c16f654b7a0d786217d720eb5dd7e023b6ff36783ff3558545f22685b4d076e。实际733操作/672路径保原694；canonical另有一条非本批novel-props GET未发布，不称完整最新Git树均部署。
+
+六项前向迁移118_take_reuse_receipts、119_novel_episode_prop_sources、121_drama_director_adoptions、122_drama_memory_commands、123_product_detail_receipts、124_knowledge_model_input沿原SQL执行；99→105精确闭包，原313→319表，只新增六预期表。118新增prop_receipt引起旧行JSON结构变化，仅减该新增key做旧行摘要投影并单独核原行全部false。V1/V2完整备份恢复预演和最终V3切换护栏均核；旧ops-v1因周期knowledge_meme_refresh漂移严格拒绝，未停任何服务，重新固定V3/ops-v2后才通过。11:35:52Z准确停旧74520所拥有5进程，11:37:29Z新组63228完成启动并通过原313表、六新增空表、费用/身份及8 Temporal无pending核对。API47780/worker33248/Web53432正常运行，主PG55432与Temporal7240未重启；中央active/background指针已写实际新release。原共享checkout的HEAD/index/72保护源码保持，不接管其WIP。
+
+最新前端943输入保原durable929及资源卡片，先发布manifest f0f82980122a2308f9feeec1faf833f4d4579398ae45815eca83ac1ef4e357e2；随后仅校正account-and-billing.md一段过时帮助，其余942输入相同，保262旧静态文件。当前manifest f9b399ef7c7438a195ee169de07e16f78348981763049f5dc23ddd4db191b9ba，index 7e5faa9a12124267ec7111f90e87ecdf0624f7272abd83911933569413aa50f9，实际JS index-C2B9azfV.js/CSS index-CDHSCuCy.css均200。当前可继续冻结的源在本任务.local/creative-team-deploy-20261025/frontend-help-fix/source；release、环境和原parser依赖勿归档。旧启动manifest与ops-v2计划是历史证据，静态窄更新后不可将旧seal当当前重启方案。
+
+兼容后端定向有效集合188顶层中182通过/6原opt-in条件跳过，含子例639通过/6跳过，选定集合无未执行或未解决失败；不是全仓go test ./...。首轮发现旧基线遗漏的validator、finding replay/admission/rework、末次权限与404映射已补回，活动goal的creation-skill分支恢复互斥以保drama工具。原12分钟包超时发生在累计预算末尾，拆出原ReferenceFence组和goal隔离35项133.635秒通过，另10项权限/物化/失效回归通过；未加业务超时掩盖。候选158前端专项、类型和2636模块构建通过。最终同后端/943前端源严格R3完整真实PG/HTTP/浏览器22.165秒通过，双pin、四次帮助往返、原Run两次实际loopback输入、9POST+1PATCH/丢ACK仅GET、撤回知识、保留已确认制作记忆及三宽均核；这里loopback不当商业供应商质量。
+
+实际主站验证覆盖36岗位、42文字任务、3项独立媒体授权操作、记忆/知识策略、运行评价/版本比较、知识与帮助及1440/390/320。普通owner接口403且隐藏管理。主站原两case4.692秒、稳定知识1case3.046秒、帮助校正1case2.684秒通过，最终已记录278GET/零业务POST/零派发/零页面错误。CUA原kernel assets失败，使用私有Playwright上下文并已退出，不声称用户原生浏览器已刷新，也未查询无scope的私有历史trace。主站没有为验证发起收费模型或测试配置写入；完整写入和实际模型输入由上述隔离实证承担。
+
+查看的既有GET副作用单列归因：291原session身份及其他payload保持，仅1次既有30天续期；25原billing_grants逐hash不变，只新增普通账号既有规则当天daily25（无新付费或trial）；17原history快照逐hash不变，只新增3个已逐ID/hash/上下文窗口核对的空conversations/version0/head0/900秒cache。第三条由11:58稳定知识GET创建，12:11帮助GET复用，校验器原先严格拒绝后单独审入固定ID/hash，不泛许未来变化。billing无created_at且commit timestamp关闭，按机制与前后状态归因，不编精确GET因果时间。council/knowledge周期元数据另留精确证明；原runtime running0、attempt162、held3、providerUsage151和8原workflow/run身份保持，无重复派发或新增费用批准。完整源历史和知识正文保持，不能把正常元数据写入说成全库零写。
+
+可复核证据均留本任务忽略目录.local/creative-team-deploy-20261025：backend/audit/B-final-verification-summary.json、backend/source-manifest.json（SHA0e6d4e5b559bcea4043c5e48e2a83eb3795fc7f035d2522d6ea01d4e25843923）、frontend/final-candidate.json（SHA802bc3c02db44885069aa2898ad6be696454a8370a20cbe5f6b5b6eb06b9ea64）、main-ui/final-main-summary.json（SHA63d3da3af731594bb6ef099977cc610115807edaf307744d8c4842d1f83d91e1）、help-publication/receipt.json、main-auth-after-proof.json、main-final-data-observation.json及backend/audit/live-read-effects-v3。最终strict checker证明SHA1ccbe211fa8456546b8020d9eda1496c4d0ba59a69e4cdb7a2a6118f16a3fd4e，第三快照追加证明SHAd9a322e22406f45a6eb1c796c065c613701fa1e099203aa6ecf11585c5e0da4c。备份/密钥/会话/截图/二进制不进Git。私有PG清理及Git实际回读另追加，主站保持运行。
+
+本轮仍有边界：本机部署不当外网生产部署；商业供应商作品质量/主观视觉待评阅，岗位私人知识/向量全文检索、永久知识历史正文、自动质量灰度及知识到媒体联动未借本轮开放。专业36项直接知识选用仍disabled；只有原六任务适配器可承接明选知识。原unknown身份、收费确认、采用和真实文件门禁保持。后续从原方案未完模块继续，不能重复执行本次已完成切换。
+
+### 发布后最终归因与自有环境清理
+
+knowledge刷新V3→主站只一行的5个时间路径前进，身份/工作室/启用/两来源URL及30分钟配置/错误/成功水位均原样，前后租约均空；原117知识卡、127Run、162attempt、151usage、140hold的全行摘要均与V3相同。结论证据backend/audit/knowledge-refresh-v3/conclusion.json SHA5cd8a1d0a249f21ca8520a2658cd797da46ef3e3d1826c546552337887e6a711。只按两快照与代码证明既有周期元数据相容，不编中间租约UUID或精确触发器因果。
+
+专用PG容器orafo-r07-deploy-20261025（精确ID cc0fe340fe05f2aec09d9d6e843bb8be261b4462e5651859927332df93d501e9）已校验image/任务label/55634/唯一volume，三专库非系统/非public测试schema各0后准确停止；保volume及全备份证据。第一次stop成功，但Docker --time弃用提示混入stdout使收据断言失败，后续只inspect实际stopped并写恢复收据，未重启/二次停容器。private-env-cleanup.json实际核主站5进程/两端口、主PG和Temporal仍运行，原共享HEAD/index/72源码和旧冻结release全部保持；本任务API8886/Vite5287和浏览器私有上下文均已清，不停共享新主站。
+
+独立审读将本次R3“撤回/遗忘”收窄为真实“撤回知识、保留已确认制作记忆”；项目记忆遗忘此前专项证据保持，不能归给本次不含forget的22.165秒用例。当前发布完成，原商业质量/私有知识/向量与媒体联动边界不变。Git交付和远程回读沿后续真实提交历史。
+
+2026-10-25，R07部署记录与帮助修正62782d3d已提交；正常保双方合入fresh GitHub54a52319得ade0917a3f493ca0141d26d7f026220e40b8260a，冲突仅集中记录/buglog/生成投影。日志按ID保双方得1083唯一项，四投影117模块/107需求/790细项/333关系重新生成并检查。相对已验上游只18个文档/帮助/进度路径变化，没有业务源码差异；主线新增时间线/legacy-topic等未借Git合并再次部署。独立delivery-master先快进origin/master再快进任务分支后普通push，git ls-remote实际回读master与任务分支均ade0917a3f493ca0141d26d7f026220e40b8260a；主站保持当前f9发布。原共享checkout未执行Git写入，暂存数据检查通过。此后仅文档回执提交沿真实历史，不递归改写自身SHA。

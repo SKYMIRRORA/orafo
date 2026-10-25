@@ -1318,6 +1318,12 @@ budget_tokens: 2000
 
 - [2026-10-25 R04商品视觉] 包裹label含textarea默认值/select选项时，Playwright exact getByLabel会混入值；用textbox/combobox可访问名，先实测dialog标题再断言ARIA缺陷。商品方法外包回开要导入其中source.orafo.zip，不能把交付包当源工程；同Asset复用先候选且采用/资料确认独立。当前固定renderer容器digest1dff，CRLF旧副本只按CONTRIBUTING显式路径恢复，禁改发布hash。
 
+- [2026-10-25 R07部署] 用户明确“部署完”已授权本机兼容启停/前向迁移，不重复询问。以fresh实际manifest（durable929之后资源卡片）为底，保live私有runtime，不能整替canonical。118新增prop_receipt使旧表JSON摘要变形，迁移后仅投影减该新key并另核全部旧行false；不忽略其他payload/费用/身份。旧council running记录可已跨过lease，先用原到新过期claim严格连续性核，再将fresh token固定为本次preStop锚，不能沿几小时前token启动。
+
+- [2026-10-25 R07发布实证] 原live兼容源必须与现行canonical逐实际门逐文件审阅，补丁集合可能漏旧基线前置逻辑。313表切换护栏全严格通过后，主站GET仍会续期/发既定daily/建立15分钟空历史快照，周期knowledge刷新/日报元数据也会变化；按固定行身份/摘要及受限业务投影归因，不写全库零写、不泛许新行。静态帮助更新将manifest从f0改f9，中央指针和当前source943同步；旧ops-v2及启动seal只保历史，后续启动必须按最新发布重新冻结计划。
+
+- [2026-10-25 R07清理] Docker新CLI --time弃用提示会出现在stop标准输出，准确stop已执行后不能因stdout断言失败重复启动/停止。直接inspect原ID/label/实际stopped与保留volume，补恢复收据；新调用用--timeout。用例只做知识撤回且保留记忆时，不把旧PG或R5记忆遗忘挂到该浏览器单例。
+
 - [2026-10-25 R04时间线接线] draft输入/视图恢复、原命令journal与原导出指针是三种身份，不能混用。7类剪辑需原canonical/hash/event/result完整回执；unknown只GET，lease proof不进semantic。最终POST前必须重核scope/pending/activepointer，可证零POST用live私有证明保存not_sent并释放匹配指针；派发后丢ACK永保原ID。pending禁止改/导出但不能把可用GET标为busy。时间线420/480高度要与助手/资产浮窗共享CSS变量，旧264占位会挡真实导出；刷新后旧client租约到期前只能明确拒绝，不能强夺或自动补发。真实页面每轮独立试用账户保正常Meter，累计额度不足要记not_dispatched，不能改价/账本掩盖。
 
 - [2026-10-25 R03第二批] localStorage确切回读仍不能跨标签页原子查空/写入或比较删除；prepare与clear必须用同一短native Web Lock，HTTP在锁外，等待后重核原scope/session/存活，缺安全门则新写0且原GET可保指针。社区mutation/profile是user-global，realm隔离用已核authority/data/actor而不是workspace；旧actor-only未知队列不认领。原数据库Run未匹配仅表示此库无证据，不能据此退held或重派。FFmpeg新旧文件选项先核实际工具，能力探测缓存不能持全局锁等待进程或串死取消者。
