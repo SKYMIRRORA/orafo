@@ -1,5 +1,36 @@
 # R-1021-06 产品团队开发执行交接
 
+## 2026-10-25 PDT：总交接第22项只读历史与未发送输入收口
+
+来源为用户对总交接的「所有任务完成、优化到最好、全权处理」及「继续」，本段只记录本批Council零费用闭环，不冒充总交接全部完成。独立树 `C:/Users/qianye/.codex/worktrees/unfinished-council-history/orafo`，分支 `codex/unfinished-council-history-20261025`，冻结基线 `e3bf9c9d`。全局六账、Wolf与生成合同由根集成人统一，本树不改。以下新增进度不改写下文历史时点。
+
+### 已实现与使用
+
+- 普通App `#developer/council` 的当前行动、跨日报接续快照及综合修订前 `repairReviews[].previousActions` 均可展开完整已存 `history[]`，按原数组顺序展示 `from/to/verification/actorId/changedAt`；相同时间不合并、不截条数。缺失历史明确「未记录」，不根据当前状态补造事件。后端已有字段、原GET和OpenAPI schema足够，本批不加迁移、不改后端产品接口。
+- 接续行动明确标为「当时接续的历史快照」，不会被当作原行动当前状态。明确点击「读取原日报中的这项行动」或「读取这项历史行动的原记录」才GET原日报，按原report/action编号查当前行动或原修订前记录；找不到明确缺失，不替换成另一行动。独立只读对话框展示原日报摘要与该行动完整记录，返回保留当前所选报告、未发送输入、原DOM及选区；关闭、后发先回、账号/完整cache scope变化及401/403均阻止旧正文迟回覆盖。只读框没有提交决定、修订、Run或模型入口。
+- 实测发现原DeveloperCenter窗口focus重新核权会 `setCheck(null)` 卸载Council，旧编辑框未发送输入丢失。本批保留该fresh权限闸与卸载；仅将人工真正改过的说明/拟选状态、原report/action ID及CAS修订号置于**本页面RAM**。不缓存服务器报告正文、初始决定说明、旧审批或执行授权；完整已核 `authorityId/dataEpoch/workspaceId/actorId/accessEpoch` 与当前会话代数隔离读写。重新核权只显示原ID/版本元数据，用户明确点「核对原记录并恢复输入」，再经原GET与原action核对后恢复人工字段。旧CAS基线保持，服务器已变化则保存禁用，不能覆盖新决定。旧A回调不能写B或删新输入。明确取消才清该草稿，正常卸载不清；刷新/关闭页面会丢失RAM，不称持久或跨设备草稿。
+- 普通30秒后台GET更新不会再自动关闭当前编辑框；版本/操作变化时保留输入、展示核对提示并禁用保存。既有人工保存仍走原CAS接口，本轮验收没有发送PATCH/POST、修改状态/审批、派模型、重新派发unknown、启动API/worker或产生费用。
+
+### 实际验证与边界
+
+| 检查 | 本批实际结果 |
+| --- | --- |
+| 真实PG + httptest | 新 `TestCouncilActionHistoryOriginalGETPreservesCompleteEventsAndAuthority` 1顶层PASS、无skip，3.62s（包9.104s）。专用schema与真实SQL种入70条同时间/CRLF/Unicode事件，反复原GET后逐条一致，缺失历史未补造；原document字节投影及Run/attempt/outbox/commands计数不变。MaxConns=1可完成，no-store、匿名401、他工作室404、owner撤权403、旧Principal重新核会员均实测。只是测试数据，非用户真实历史或模型质量。 |
+| 前端相关专项 | 6文件72项PASS，包括完整历史、修订前历史只读、原ID/乱序/关闭/撤权、纯人工字段与完整scope隔离、旧ACK不删新输入；全量tsc及标准生产构建PASS，2728模块，保留既有大chunk警告。末次专项曾从仓库根误启动导致alias解析失败，随后从web正确目录重跑72项PASS；失败日志保留。 |
+| 普通App静态GET | 可复跑 `e2e/council-history.spec.ts` +专用config，最终9项PASS（21.7s），实际App整壳 `#developer/council`，严格GET fixture；1280×900、390×844、320×650核70条末尾、历史窗口/三按钮几何与返回原DOM/7..19选区。Playwright clock明确推进真实30秒轮询；另有真实focus事件核权卸载/明确恢复及旧CAS禁存、账号切换、authority/access变化、历史和草稿恢复GET晚回。全部写请求/未处理路由/pageerror/外部导航/弹窗0；正例consoleerror0，故意403仅保留一条Chrome原生403资源日志，不吞错。此为普通App GET夹具，不是共享业务HTTP部署或真实模型验收。 |
+| 失败反例 | 初轮focus导致旧编辑DOM卸载并超时的红例保留；随后临时仅移除人工输入RAM记录回调再跑focus，恢复入口缺失而明确FAIL，最后原源码逐字恢复并全9项PASS。定时器用例未被用作替代focus通过。320px最初三按钮挤出屏幕已以footer换行/历史按钮独占一行修复，末次实际截图与几何通过。 |
+
+原始本机证据位于本树 `.local/council-history/`：`pg-initial.jsonl`、`web-delivery-correct.log`、`build-delivery-scope.log`、`browser-delivery-scope.log`、`browser-initial.log`、`focus-negative.log`；最终浏览器JSON/原记录及编辑框截图在 `browser-delivery/`。这些运行产物不入Git，复跑源在上述e2e及相关Go/Vitest文件。浏览器正例并未读取剪贴板，也未启动持久API服务。
+
+PG只在根与models明确出借的55440独占时段使用，完成后已核非系统schema0/其他连接0并明确交还；当前使用权不属于本树，复跑前须重新协调或自备专用测试库，不能直接抢共享库。静态Vite只用本树5198，交付前停止并核无监听。主分支整合、全局投影与共享部署由根集成人完成；本批不宣称共享部署、真实用户视觉认可、真实讨论质量、自动外部监测或总交接其它未实施能力已完成。
+
+### 复跑入口
+
+1. 先按根CONTRIBUTING/OpenWolf接手并确认测试库独占。使用现有Go工具链，在backend设置 `ORAFO_TEST_DATABASE_URL` 为专用库连接串，运行 `go test ./internal/httpapi -run '^TestCouncilActionHistoryOriginalGETPreservesCompleteEventsAndAuthority$' -count=1 -p=1 -parallel=1 -timeout=90s -json`；未配库会skip，不能据此写通过。
+2. 在web运行 `node ../node_modules/vitest/vitest.mjs run lib/orafo/council.test.ts lib/orafo/council-render.test.ts lib/orafo/council-observation.test.ts lib/orafo/council-generated.test.ts lib/orafo/council-action-history.test.ts lib/orafo/council-action-draft.test.ts`，再 `npm run build`。
+3. 单独终端在web以 `ORAFO_DEV_AUTO_LOGIN=false`、`ORAFO_API_TARGET=http://127.0.0.1:1` 启动Vite `--host 127.0.0.1 --port 5198 --strictPort`（仅静态App）。仓库根设置 `ORAFO_HISTORY_TEST_URL=http://127.0.0.1:5198`、`ORAFO_HELP_EVIDENCE=.local/council-history/browser-delivery` 及本机Chrome可执行路径 `ORAFO_TEST_BROWSER`，运行 `node node_modules/@playwright/test/cli.js test --config e2e/council-history.config.ts`。所有业务API由严格GET fixture拦截，未知路由继续失败；完成后停止自己的静态进程。
+
+
 ## 2026-10-21 PDT 后续实际状态与兼容候选
 
 下文45路径/667合同仅为首轮准备时点。R06最终运行源码229、91迁移和主台保存/刷新回读随后已核；其一次获批试跑在529处保原unknown与held，最终文档提交c4d0e0e912941c35b7eeece46d0eb5398a2b94f5留有完整回执。本轮不把该21项文档或799启动适配未经合并地当本分支源码。此后OS于2026-10-21 20:52:57 PDT重启，旧五PID不在，旧状态不是正常stop回执；R12现唯一恢复操作人，先审新维护合同恢复原229/91迁移与现行UI，不复用零unknown旧计划、不等新功能或未知最终结算。
