@@ -1432,3 +1432,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-25 15:02 SGT | R17新材质框已静态发布，905保903/251Web/3411nonWeb/248旧assets/18前端+3后台provenance与新5进程、原2041 WIP46+25保全；v4八态/原UI20.6秒通过，首轮依赖及1px/旧手机宿主问题证据保留。 | 原R17交接；.local/subscription-material-20261025/deployment-receipt.json | published、真实Chrome待复核 |
 
 | 2026-10-25 | R17真实Chrome刷新核新ELys98jn/DNpJhUld与5独立材质框、20角15gradient引用；current禁购保持。最终只读audit核905源/18metadata/3411nonWeb/248资源与原5PID/2041现场不变，候选图和实际截图分开留证。 | 原R17交接 | live verified、视觉待用户 |
+
+| 15:33 SGT | R-1025-01按用户反馈恢复技能紧凑顶栏，首卡368→134；修搜索语义/手机互盖 | Hub/page/目录、固定交接 | type/build、6UI及25帮助通过；未部署、视觉待评阅 | ~context |

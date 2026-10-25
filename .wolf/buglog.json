@@ -14999,6 +14999,66 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T07:06:07.571Z"
+    },
+    {
+      "id": "creation-resource-caret-test-selector-20261025",
+      "error_message": "附加几何用例首轮误把新增的隐藏类型图标当caret，rect为0而命中header。",
+      "file": ".local/resources-ui-compact/overlap.spec.ts",
+      "root_cause": "测试用label.querySelector(svg)假定caret是唯一svg，新增装饰图后假定失效。",
+      "fix": "测量末尾caret并断言select/账户无交叠、消息中心hit和鼠标点击原生选项；最终6组通过，不为测试选择器改产品。",
+      "tags": [
+        "R-1025-01",
+        "testing",
+        "hit-testing"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
+    },
+    {
+      "id": "creation-resource-top-chrome-feedback-20261025",
+      "error_message": "用户否定首版顶部太杂、占空间，要求参考之前创作技能页。",
+      "file": "web/components/creation-resource-hub.tsx; creation-resource-hub.css; web/app/page.tsx",
+      "root_cause": "首版在全局顶栏外又堆正文标题、说明、大tab和分类搜索，未落实既有分类和搜索留在顶栏偏好。",
+      "fix": "移除正文标题/口号/独立tabs和连接banner，资源类型收顶栏紧凑选择，技能分类搜索恢复顶栏；首卡由368px提前到134px。",
+      "tags": [
+        "R-1025-01",
+        "user-correction",
+        "layout"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
+    },
+    {
+      "id": "creation-resource-compact-search-semantics-20261025",
+      "error_message": "紧凑版首轮技能搜索测试按searchbox定位超时，实际顶栏字段为textbox。",
+      "file": "web/app/page.tsx",
+      "root_cause": "复用原SearchInput后没有type，恢复布局时丢失合页首版搜索框的搜索语义。",
+      "fix": "只为skills设置type=search，其他页面保持原类型；搜索/筛选/返回及手机输入通过。",
+      "tags": [
+        "R-1025-01",
+        "accessibility",
+        "testing"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
+    },
+    {
+      "id": "creation-resource-mobile-control-overlap-20261025",
+      "error_message": "手机资源selector虽然在viewport内，仍与账户动作交叠：320为74px，390约4.45px。",
+      "file": "web/components/creation-resource-hub.tsx; creation-resource-hub.css",
+      "root_cause": "固定113px的selector不服从网格剩余宽度；只检查页面无横滚和控件在视口内不能发现控件互盖。",
+      "fix": "selector flex:1/min-width:0且select width100%；<=360选中视觉为类型图标+caret，完整原生选项保留。补测两宽三类型交集0、caret与右侧实际命中select，账户动作保留。",
+      "tags": [
+        "R-1025-01",
+        "responsive",
+        "hit-testing"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
     }
   ]
 }
