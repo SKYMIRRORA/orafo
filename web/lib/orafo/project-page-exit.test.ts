@@ -2,8 +2,11 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '@/app/page';
 import BillingCenter from '@/components/billing-center';
+import { WorkspaceSessionBoundary } from '@/components/workspace-session-boundary';
 import type { PersonalCenterActions } from '@/components/personal-center';
 import type { ProjectStore } from './store';
+import { activateSessionScope } from './session-scope';
+import type { Session } from './types';
 
 const page = vi.hoisted(() => ({ states: [] as unknown[], refs: [] as { current: unknown }[], stateIndex: 0, refIndex: 0, store: null as unknown, signOut: vi.fn(async () => undefined), error: vi.fn() }));
 
@@ -50,7 +53,11 @@ function renderPage(): ReactNode {
 function find(node: ReactNode, matches: (element: ReactElement<Record<string, unknown>>) => boolean): ReactElement<Record<string, unknown>> | undefined {
  if (Array.isArray(node)) return node.map(child => find(child, matches)).find(Boolean);
  if (!isValidElement<Record<string, unknown>>(node)) return;
- return matches(node) ? node : find(node.props.children as ReactNode, matches);
+ if (matches(node)) return node;
+ // Execute the actual authority boundary, as React does, after the harness has
+ // established its verified session. A render callback is deliberately lazy.
+ if (node.type === WorkspaceSessionBoundary) return find(WorkspaceSessionBoundary(node.props as Parameters<typeof WorkspaceSessionBoundary>[0]), matches);
+ return find(node.props.children as ReactNode, matches);
 }
 function text(node: ReactNode): string { return Array.isArray(node) ? node.map(text).join('') : isValidElement<{ children?: ReactNode }>(node) ? text(node.props.children) : typeof node === 'string' ? node : ''; }
 function actions() {
@@ -60,7 +67,10 @@ function actions() {
  const accountTree = renderPage(), modalExit = find(accountTree, element => element.type === 'button' && text(element.props.children as ReactNode) === '退出登录')!;
  return { profileExit: profile.onSignOut, modalExit: modalExit.props.onClick as () => void };
 }
-beforeEach(() => { page.states = []; page.refs = []; page.signOut.mockClear(); page.error.mockClear(); });
+beforeEach(() => {
+ activateSessionScope({ workspace: { id: 'workspace' }, user: { id: 'user' }, csrfToken: 'retained' } as Session);
+ page.states = []; page.refs = []; page.signOut.mockClear(); page.error.mockClear();
+});
 
 describe('actual page sign-out entry wiring', () => {
  it.each(['profile', 'settings'] as const)('keeps the account open when saving fails through the %s exit', async entry => {

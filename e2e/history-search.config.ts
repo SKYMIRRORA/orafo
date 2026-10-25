@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 // Start only Vite beforehand; this suite never starts an API, worker or model.
 // All application API requests are intercepted by help-test-fixtures.
 export default defineConfig({
- testDir: '.', testMatch: 'history-search.spec.ts', workers: 1, timeout: 60_000,
+ testDir: '.', testMatch: ['history-search.spec.ts', 'project-identity.spec.ts'], workers: 1, timeout: 60_000,
  outputDir: '../.local/history-search/playwright-results',
  reporter: [['list']],
  use: {

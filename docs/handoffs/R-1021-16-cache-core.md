@@ -1,5 +1,19 @@
 # R-1021-16 缓存核心接线与主线整合
 
+## 2026-10-25 普通工程渲染身份与切账号续验
+
+从集中集成人冻结 `4e1ae407` 另建 `codex/unfinished-project-key-20261025`，树 `C:/Users/qianye/.codex/worktrees/unfinished-project-key/orafo`。只接上一批实见的重复key警告及同链账号隔离反例，原134/Go/Store权限源码不改。集中账本与生成物仍由根统一，下面原10条警告的历史收据保留。
+
+只读定位：同一个普通App GET夹具中，`/projects/page`真实响应仅一个工程ID，重复GET也各返回该原ID；开发React fiber明确显示同一Fragment的两个兄弟是 `ProjectDraftRecovery` 和 `Workbench`，两者都用了 `key={active.id}`。不是夹具伪造重复工程，也不是Store list合并重复。新基线独立诊断8条相同警告与原搜索夹具10条均保留。本批把整个工程编辑分组改为 `<Fragment key={active.id}>`，内部两个固定类型子组件不再重复声明同一key；不拼index、不隐藏重复数据，不改工程顺序。刷新保原工作台实例，切工程时整个分组按原工程ID重置。
+
+账号迟回反例进一步发现实际崩溃：AuthGate核验跨标签账号通知时保留旧树，旧 `HomeContent→renderWorkspace→Store.editRecovery→syncOf→assertCurrent` 在suspended阶段仍构建工作台，抛「页面已切换，账号或工作室已变化，请在原账号核对未保存内容」，导致B bootstrap无法完成。已保原JS栈和红例。新增 `WorkspaceSessionBoundary` 直接订阅原session-scope，只有active且身份等于本工作区时才惰性执行整帧 `renderWorkspace`；暂停/换账号先停止该帧投影，不能先求值再包边界。Store的 `assertCurrent`、操作代次、旧请求拒绝和费用/原Run闸门全部保留，没有吞异常或激活旧账号。
+
+最终4条实际普通App整壳GET夹具均通过：原legacy搜索/未发指令同DOM与选区；单工程响应与React sibling身份复核；普通菜单开/关导入触发的两次真实列表刷新逆序返回，原输入DOM/7..19选区/scroll120/字段/文字不变，两工程顺序不变且切换各回原稿；A列表悬挂→B同文档核验bootstrap→B同工程独立稿→A迟回不改B→返回A原稿恢复。所有case的写请求、unhandled、pageError、consoleError、外链、弹窗均0。两次同工程并行浏览器GET单独核返回ID，不把它当Store写入证明；乱序刷新实际走普通菜单和原Store list。未选文件、未提交导入或发模型。
+
+最后本树前端243文件3825项通过、2文件共3原条件跳过，Studio通过；tsc与Vite2725模块构建退出0，仍保原chunk提示。第一次整仓有3个旧退出入口handler测试失败：它只递归React children，未执行新增惰性边界，因此找不到Billing入口；现测试先建立其声称已有的verified session，再执行真实边界读取render回调，原保存失败/并发锁断言不削弱。账号测试最早先等待editor中不存在的设置按钮，随后改核真实B bootstrap才完整取得上述页面崩溃；另曾有响应监听在测试结束后读已撤销A响应报错，改为只等待其所需的初始响应，没有忽略API未处理项。
+
+可复跑源 `e2e/project-identity.spec.ts` 已接 `e2e/history-search.config.ts`，同前节仅启动静态Vite的步骤可跑4条整壳；新文件含只读React诊断和真实菜单/账号回归，没有产品测试后门。`.local/project-key/{baseline/project-identity-diagnostic.json,account-error/project-identity-account-error-stack.txt,account-error.log,fixed-initial.log,account-second.log,account-gate.log,browser-final.log,web-final.log,web-complete.log,build-final.log,final/}`留本机，保每次失败。浏览器均关闭，本批静态5197交付前停止并核无监听；共享API/worker/数据库/模型/真实账号未动。只读复核根 `4ea13855` 的Workbench合包保留 `listOnlyRead` 与完整legacy/messages memo，无需改其源码；最终合包与主台部署仍以根回执为准。
+
 ## 2026-10-25 会话全文检索：服务器与普通入口
 
 沿总交接第3项继续，基线 `10c9a587`，任务树 `C:/Users/qianye/.codex/worktrees/unfinished-history-search/orafo`、分支 `codex/unfinished-history-search-20261025`。本批完成个人、节点及剧本现有历史的服务器只读文字检索和普通历史列表入口；下面10-24及10-22的原时点记录保留，不回写历史验收。全局六账、生成 OpenAPI/双TS/CLI 合同由集中集成人在最终合包后统一更新。本批本地提交不代表共享主台部署或用户质量认可。
