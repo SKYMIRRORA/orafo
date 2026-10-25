@@ -3,6 +3,7 @@ import { api, OrafoApiError, type Method } from './http';
 import { cacheScopeKey, cacheScopeNamespace, parseCacheScope, type CacheScope } from './cache/scope';
 import { getSessionScope } from './session-scope';
 import { requireBrowserSlotLock, withBrowserSlotLock, BrowserSlotLockUnavailable as PersonalCommandGateUnavailable } from './browser-slot-lock';
+import { browserOperationSlots, BrowserOperationSlotUnavailable, type BrowserOperationSlots } from './browser-operation-slots';
 
 export type PersonalCommand = { method: Method; path: string; body: Record<string, unknown> };
 const uuid = z.string().uuid(), revision = z.number().int().min(0).max(9007199254740990);
@@ -54,8 +55,9 @@ export async function personalCommandDigest(command: PersonalCommand) {
 }
 
 export class PersonalCommandJournal {
-  constructor(private readonly deps: { getScope: () => CacheScope | null; storage?: Storage; http?: Pick<typeof api, 'request'>; notify?: () => void }) {}
+  constructor(private readonly deps: { getScope: () => CacheScope | null; storage?: Storage; slots?: BrowserOperationSlots; http?: Pick<typeof api, 'request'>; notify?: () => void }) {}
   private storage() { return this.deps.storage ?? localStorage; }
+  private slots() { return this.deps.slots ?? browserOperationSlots; }
   private scope() {
     const scope = this.deps.getScope(), session = getSessionScope();
     if (!scope || session.phase !== 'active' || session.identity !== `${scope.workspaceId}:${scope.actorId}`) throw scopeError();
@@ -63,13 +65,11 @@ export class PersonalCommandJournal {
   }
   private binding() { const scope = this.scope(); return { scope, key: cacheScopeKey(scope), generation: getSessionScope().generation }; }
   private current(binding: ReturnType<PersonalCommandJournal['binding']>) { if (cacheScopeKey(this.scope()) !== binding.key || getSessionScope().generation !== binding.generation) throw scopeError(); }
-  private locked<T>(binding: ReturnType<PersonalCommandJournal['binding']>, action: () => T): Promise<T> {
+  private locked<T>(binding: ReturnType<PersonalCommandJournal['binding']>, action: () => T | Promise<T>): Promise<T> {
     return withBrowserSlotLock(personalCommandStorageKey(binding.scope),()=>this.current(binding),action);
   }
   private notify() { if (this.deps.notify) this.deps.notify(); else if (typeof window !== 'undefined') window.dispatchEvent(new Event(PERSONAL_COMMAND_NOTICE)); }
-  read(): PersonalCommandEntry | null {
-    const scope = this.scope(); let raw: string | null;
-    try { raw = this.storage().getItem(personalCommandStorageKey(scope)); } catch { throw persistenceError(); }
+  private parse(raw: string | null, scope: CacheScope): PersonalCommandEntry | null {
     if (raw === null) return null;
     let entry: PersonalCommandEntry;
     try { entry = entrySchema.parse(JSON.parse(raw)); } catch { throw pendingError(); }
@@ -77,24 +77,59 @@ export class PersonalCommandJournal {
     if (entry.cacheKey !== cacheScopeKey(scope)) throw new Error('原个人资料操作的权限代次已变化，记录保留待人工核对；没有恢复正文或发送。');
     return entry;
   }
+  private legacy(scope: CacheScope) { try { return this.storage().getItem(personalCommandStorageKey(scope)); } catch { throw persistenceError(); } }
+  private project(scope: CacheScope, raw: string | null) {
+    // Never overwrite/delete an observed legacy unknown. Projection is optional;
+    // IDB commit already owns the pointer even when localStorage is unavailable.
+    try { this.storage().setItem(personalCommandStorageKey(scope)+':idb-projection:v1', JSON.stringify({version:1,raw})); } catch { /* optional projection */ }
+    this.notify();
+  }
+  private fallback(scope: CacheScope) {
+    let projection: string | null;
+    try { projection = this.storage().getItem(personalCommandStorageKey(scope)+':idb-projection:v1'); } catch { throw persistenceError(); }
+    if (projection !== null) {
+      let p: {version:1;raw:string|null};
+      try { p=z.object({version:z.literal(1),raw:z.string().nullable()}).strict().parse(JSON.parse(projection)); } catch { throw pendingError(); }
+      const legacy=this.legacy(scope);
+      if(legacy!==null&&legacy!==p.raw)throw new Error('旧个人操作记录与当前本机投影不一致，两个原标识均已保留待核对；不会发送或清除。');
+      if (p.raw === null) throw new BrowserOperationSlotUnavailable();
+      return this.parse(p.raw,scope);
+    }
+    const entry=this.parse(this.legacy(scope),scope); if (!entry) throw new BrowserOperationSlotUnavailable(); return entry;
+  }
+  async read(): Promise<PersonalCommandEntry | null> {
+    const binding=this.binding();
+    try {
+      const snapshot=await this.slots().read(personalCommandStorageKey(binding.scope),()=>this.current(binding));
+      this.current(binding);
+      return this.parse(snapshot.initialized?snapshot.raw:this.legacy(binding.scope),binding.scope);
+    } catch(cause) { this.current(binding); if(cause instanceof BrowserOperationSlotUnavailable) return this.fallback(binding.scope); throw cause; }
+  }
   private async clear(entry: PersonalCommandEntry, binding: ReturnType<PersonalCommandJournal['binding']>) {
-    return this.locked(binding, () => {
-      const storage = this.storage(), key = personalCommandStorageKey(binding.scope), raw = JSON.stringify(entry);
-      // Same namespace lock as prepare: compare/remove is atomic with new
-      // writers and other clearers in cooperating browser contexts.
-      if (storage.getItem(key) !== raw) throw pendingError();
-      storage.removeItem(key); if (storage.getItem(key) !== null) throw pendingError(); this.notify();
+    return this.locked(binding, async () => {
+      const key=personalCommandStorageKey(binding.scope),raw=JSON.stringify(entry),current=()=>this.current(binding);
+      const snapshot=await this.slots().read(key,current);
+      if (snapshot.initialized ? snapshot.raw!==raw : this.legacy(binding.scope)!==raw) throw pendingError();
+      if(!await this.slots().compareAndSet(key,snapshot,null,current))throw pendingError();
+      this.project(binding.scope,null);
     });
   }
   private async prepare(command: PersonalCommand) {
     const binding = this.binding();
     requireBrowserSlotLock(); // In insecure contexts crypto.subtle may also be absent.
     const typed = await personalCommandDigest(command); this.current(binding);
-    return this.locked(binding, () => {
-      if (this.read()) throw pendingError();
+    return this.locked(binding, async () => {
+      const key=personalCommandStorageKey(binding.scope),current=()=>this.current(binding);
+      const snapshot=await this.slots().read(key,current);
+      const legacy=snapshot.initialized?null:this.legacy(binding.scope);
+      if(this.parse(snapshot.initialized?snapshot.raw:legacy,binding.scope)) {
+        if(!snapshot.initialized){if(!await this.slots().compareAndSet(key,snapshot,legacy,current))throw pendingError();this.project(binding.scope,legacy);}
+        throw pendingError();
+      }
       const entry: PersonalCommandEntry = { version: 1, namespace: cacheScopeNamespace(binding.scope), cacheKey: binding.key, workspaceId: binding.scope.workspaceId, actorId: binding.scope.actorId, messageId: typed.messageId, kind: typed.kind, ...(typed.targetId ? { targetId: typed.targetId } : {}), requestDigest: typed.requestDigest };
-      const storage = this.storage(), key = personalCommandStorageKey(binding.scope), raw = JSON.stringify(entry);
-      try { storage.setItem(key, raw); if (storage.getItem(key) !== raw) throw persistenceError(); } catch { throw persistenceError(); }
+      const raw=JSON.stringify(entry);
+      if(!await this.slots().compareAndSet(key,snapshot,raw,current))throw pendingError();
+      this.project(binding.scope,raw); this.current(binding);
       return {binding,typed,entry};
     });
   }
@@ -118,13 +153,13 @@ export class PersonalCommandJournal {
     }
   }
   async recover() {
-    const binding = this.binding(), entry = this.read(); if (!entry) throw pendingError();
+    const binding = this.binding(), entry = await this.read(); this.current(binding); if (!entry) throw pendingError();
     const receipt = receiptSchema.parse(await (this.deps.http ?? api).request('GET', `/personal-agent/commands/${entry.messageId}`));
     this.current(binding);
     if (receipt.workspaceId !== entry.workspaceId || receipt.actorId !== entry.actorId || receipt.messageId !== entry.messageId || receipt.kind !== entry.kind || receipt.targetId !== entry.targetId || receipt.requestDigest !== entry.requestDigest) throw new Error('原操作回执与保存的请求摘要不符，原编号已保留。');
     let localPendingRetained = false;
     try { await this.clear(entry, binding); }
-    catch(cause) { this.current(binding); if (cause instanceof PersonalCommandGateUnavailable) localPendingRetained = true; else throw cause; }
+    catch(cause) { this.current(binding); if (cause instanceof PersonalCommandGateUnavailable || cause instanceof BrowserOperationSlotUnavailable) localPendingRetained = true; else throw cause; }
     this.current(binding); return {...receipt,localPendingRetained};
   }
 }

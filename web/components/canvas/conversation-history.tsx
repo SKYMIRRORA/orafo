@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
@@ -17,12 +17,33 @@ export type NodeConversationHistoryControls = {
  onMoreThreads?: HistoryCallback; onRefreshThreads?: HistoryCallback; readOnlyReason?: string | null;
  searchQuery?: string; resultQuery?: string; onSearchThreads?: (query: string) => void | Promise<void>;
  searchUnavailableReason?: string | null;
+ exportKey?: string;
+ exportActive?: boolean; exportHostKey?: string;
+ onExport?: (format: 'json' | 'markdown', isCurrent: () => boolean, signal: AbortSignal) => Promise<void>;
 };
 
 export function ConversationRecordControls({ history, onLoadOlder }: { history?: NodeConversationHistoryControls; onLoadOlder?: HistoryCallback }) {
+ const exportRoot=useRef<HTMLDivElement>(null),exportVersion=useRef(0),exportKey=useRef(history?.exportKey);
+ const exportController=useRef<AbortController|null>(null);
+ const active=history?.exportActive!==false,hostKey=history?.exportHostKey??'current-host';
+ const owner=useRef({active,hostKey,epoch:0});
+ if(owner.current.active!==active||owner.current.hostKey!==hostKey)owner.current={active,hostKey,epoch:owner.current.epoch+1};
+ const [exporting,setExporting]=useState<'json'|'markdown'|null>(null),[exportError,setExportError]=useState(''),[exportNotice,setExportNotice]=useState('');
+ exportKey.current=history?.exportKey;
+ useLayoutEffect(()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;setExporting(null);setExportError('');setExportNotice('');},[history?.exportKey,active,hostKey]);
+ useEffect(()=>()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;},[]);
  if (!history) return null;
+ const exportMessages=async(format:'json'|'markdown')=>{
+  if(!history.onExport||!history.exportKey||exporting||!active)return;
+  const version=++exportVersion.current,key=history.exportKey,epoch=owner.current.epoch,controller=new AbortController();exportController.current=controller;
+  const current=()=>!controller.signal.aborted&&owner.current.active&&owner.current.epoch===epoch&&version===exportVersion.current&&key===exportKey.current&&exportRoot.current?.isConnected===true;
+  setExporting(format);setExportError('');setExportNotice('');
+  try{await history.onExport(format,current,controller.signal);if(current())setExportNotice('文件已准备，请查看浏览器下载；未发送草稿和媒体原件未包含。');}
+  catch{if(current())setExportError('本次导出未完成，没有生成完整文件。当前对话和草稿保留，请重新核对后再试。');}
+  finally{if(current())setExporting(null);if(exportController.current===controller)exportController.current=null;}
+ };
  const refresh = () => { void Promise.resolve(history.onRefresh?.()).catch(() => undefined); };
- return <div className="node-conversation-record-controls">
+ return <div ref={exportRoot} className="node-conversation-record-controls">
   {history.draft && <ConversationDraftStatus {...history.draft} />}
   {history.loading && <p role="status"><LoaderCircle size={13} className="animate-spin" />正在读取原对话…</p>}
   {history.coverage === 'legacy_partial' && <p className="node-conversation-coverage">旧版记录可能不完整，早期缺失内容无法还原。作者未知的记录已单独标明。</p>}
@@ -32,7 +53,10 @@ export function ConversationRecordControls({ history, onLoadOlder }: { history?:
    {history.hasOlder && <button type="button" disabled={history.loading || history.loadingOlder} onClick={() => { void Promise.resolve((onLoadOlder ?? history.onLoadOlder)?.()).catch(() => undefined); }}>{history.loadingOlder ? '正在读取更早记录…' : '查看更早记录'}</button>}
    {history.onRefresh && <button type="button" disabled={history.loading || history.importing} onClick={refresh}>重新读取</button>}
    {history.legacyAvailable && history.onImportLegacy && <button type="button" disabled={history.importing || history.loading} onClick={() => { void Promise.resolve(history.onImportLegacy?.()).catch(() => undefined); }}>{history.importing ? '正在保存旧版记录…' : '保存并读取旧版记录'}</button>}
+   {history.onExport&&<><button type="button" disabled={!history.exportKey||history.loading||history.importing||!!exporting} onClick={()=>{void exportMessages('json');}}>{exporting==='json'?'正在核对导出…':'导出消息 JSON'}</button><button type="button" disabled={!history.exportKey||history.loading||history.importing||!!exporting} onClick={()=>{void exportMessages('markdown');}}>{exporting==='markdown'?'正在核对导出…':'导出消息 Markdown'}</button></>}
   </div>
+  {history.onExport&&<p className="node-conversation-export-scope">仅当前话题已保存的消息，文件内含覆盖说明与原任务编号；不含未发草稿、媒体原件及隐藏工具正文。</p>}
+  {exportError&&<p role="alert">{exportError}</p>}{exportNotice&&<p role="status">{exportNotice}</p>}
   {history.olderError && <p role="alert">{history.olderError}</p>}
  </div>;
 }

@@ -1462,3 +1462,9 @@ description: chronological action log per session, consolidated weekly
 | 17:49 | R04原Take→实际剪辑→持久原命令恢复/明确撤销→真实Temporal1080p MP4/固定SRT/普通ZIP回开；保知识124与新持久草稿 | timeline/store/125/固定R04交接 | 隔离UI2、Go22、合后Web3357通过，未共享部署 | ~1200 |
 
 | 2026-10-25 SGT | R-1025-03深入核查人际/智能体协作，补16册统一设计、8细项/20反例和集中记录；三路独审修局部审核污染、原actor、委托末门等 | docs/design/2026-10-23-创作团队系统/16-人与智能体项目协作.md | 只定规则；投影/链接检查通过，无业务或部署；Git见固定交接 | ~12000 |
+
+| 14:13 UTC | R03第二批正常合master301c08f4/准确CI成功，3942Web+101普通App+24三宽ABBA分别实证；第三批独立推进整批图片准入与DOCX纯正文 | R03执行/性能交接；原shared与R12保持 | 代码/部署/质量分列，32未冒称全完 | ~1800 |
+
+| 09:00 | R03第三批：DOCX/保存消息导出/同卡批次/IDB/Tx，4104Web、159App与205Go分别通过；Runtime503合同补齐，主线交付另记 | docs/handoffs/R-1024-03-unfinished-completion.md | isolated evidence, no shared deployment | ~1k |
+
+| 02:02 | R-1025-03实际接多人事项/固定审核与单人多任务，整合dc578852、136升级、IDB恢复、帮助和三宽真实UI；184Go/4131Web/CLI169验证后Git交付 | docs/handoffs/R-1025-03-project-collaboration.md | 有边界，原数据/执行保持，未共享部署或商业模型 | ~6000 |

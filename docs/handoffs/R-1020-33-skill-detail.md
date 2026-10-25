@@ -53,3 +53,17 @@ PG回执 `.local/skill-manual/http-pg-ready.jsonl` SHA256 `c3cfcea08e2ad543b31f0
 UI `.local/skill-manual-cross-tab/ui-final.log` SHA256 `f51fc3cc7c2ccf2052b718e1c6bdeb9c755627b092f91bd3d1da1f3e39338c0d`；单元 `unit-final.log` SHA256 `5c72ff6291c037ecd7836d816b08299cb8d03c6fff8cf9548b9eb751c0a371de`；修后双页 `browser-evidence/0-two-tabs.json` SHA256 `342bce3a05b85f1346e3017a436ba1c84ce19df270acadf5869530696dd14672`。本机 headless msedge `156.0.4314.42`，当前安全 origin 实见原锁 held/另一页 pending。依据 [W3C Web Locks API](https://w3c.github.io/web-locks/#api) 的同 storage bucket/context 协作与 SecureContext 条件；只保证采用本版本协议的 contexts，未刷新旧包不取锁、后端未观测 hotSwitch 均不能由纯前端证明原子，不强制重载或改旧 Run。
 
 本轮0DB/0Go改动/0新合同/0模型/0费用/0持久服务，自有5308 runner已退出；未访问用户 Chrome 或已有剪贴板内容。原13复制例仍只在独立临时context点击写入本次已知文本后回读，未加新权限。后端与794合同继续由根统一冻结；最终合包/quiet性能窗口/全体Settings验收由根另记，不以本23项替代。
+
+## 2026-10-25 手动创建 IndexedDB 原子槽增量
+
+承接本文件旧 native 锁段，现已真实证明同名 WebLock 串行后，另一 renderer 的 localStorage 仍可能是旧空视图。旧 `9a373b64` 冻结包在完整 native 锁保留、B旧视图/自己写入可回读的真实双页里发出两个不同 project Idempotency-Key，单槽被B覆盖；红例及原始旧回执保 `.local/operation-slots/red-native-*` 和 `browser-evidence/red-native-skill.json`，实际 exit1。故旧短锁验收不能继续当跨renderer原子权威结论。
+
+本增量从 `9a373b64` 独立树实施。仅 R33/R35 和并行批量消费者共用 `01e6a354` 的 `browser-operation-slots.ts` 原始事务机制；手动 Skill 仍独立 schema/原请求与原 project-creation receipt。新 IDB 单槽同步 get/CAS/put/读回后等待完整 commit，清指针写永久 null tombstone。prepare/clear 的 native 短锁包含这些事务，不跨 project POST、receipt GET、load 或 crypto。等待前的原 cache namespace/full access key、session generation、页面与原 store 在所有 await/事务回调前后重核；不把当前新绑定偷换给旧调用。原 GET404/超时/错回执均保原 ID，不换号或重 POST，不继续规划/Run/模型。
+
+旧 `orafo:skill-manual-project:v2:<namespace>` 只读 legacy 来源，原串永保不覆盖/删除。新投影独立 `旧key:idb-projection:v1`，非权威；IDB缺行才在原 scope、Skill/idea/request/preparation 严格绑定下迁移原 ID。初始化 null 不再读旧 LS 复活；IDB不可用/abort/quota/缺 native 安全门时零新创建，已有完整原ID仍可只GET并打开已核原工程，清除不安全时保指针并显示原有保留提示。投影与旧串矛盾则保两者、明确待核，0 GET/0 POST。缺身份的旧v1仍阻断、原文不自动灌入；access变更仍人工边界，不假空新建。原600 Unicode、NUL/孤立surrogate、CRLF/emoji、manual零Run停点、HomeDraft与首页未上传参考材料均保持。额外空字符串损坏旧记录也按待核，不能判空覆盖。
+
+页面状态改用异步已核读取 hook；初次当前scope读取完成才装载对应 SkillDetail，旧账号/服务代次/卸载后的结果不回填当前详情。隐私模式 localStorage getter 拒绝转 blocked，未知namespace在触及存储前拒绝。没有新恢复端点、迁移、模型、Go改动或新浏览器权限。
+
+实际同源验证见 [R35本增量](R-1020-35-personal-agent-main.md#2026-10-25-indexeddb-原子权威增量取代-native-锁加-localstorage-的安全结论)：5文件122纯单元、类型与Vite2738模块构建 exit0；普通App 73项含本原13全部、双页 native 排队、强制陈旧视图、两类真实IDB拒绝/abort/quota、原GET退化保留、legacy/tombstone与冲突旧ID保护。实际新双页只有一次 project POST，B只GET原 operationId；0 Runtime/provider/quote/Take采用。夹具明确记录所有允许写入，unhandled/pageErrors为0；最终冻结同包与摘要追加在下方。自有5313随runner退出，无持久API/worker/PG。只保证采用新IDB协议的contexts，旧包未刷新与首次不可见旧LS unknown不保证协调去重，但已观测原串不破坏；不为此扩大服务端/强制刷新或旧Run权限。视觉与真实作品质量仍待用户，本轮静态夹具不当共享部署。
+
+最终冻结 `frozen-dist` 全73普通App实际 exit0、146.790秒、73 unique/0skip/retry/flaky；`frozen-results.json` SHA256 `fb8b8ee36996c6d50f9d77f18ed1fa46ec17b7e83c713f39dc652545eca35915`。5文件122单元/整仓类型/标准2738模块构建均exit0，精确日志摘要见R35本增量末段与 `.local/operation-slots/sealed-summary.json`。旧红两次projectPOST和最终新唯一POST/B原GET的原始trace与JSON均保，不删旧失败；5313与本轮临时浏览器已退出。本轮只修两日志与共享事务门，未扩其他journal、Go、合同或服务。

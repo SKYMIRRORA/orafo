@@ -7223,7 +7223,7 @@
     ],
     "evidence": {
       "sourceVerified": true,
-      "uiExecuted": false,
+      "uiExecuted": true,
       "sharedDeploymentVerified": false,
       "helpContextAndNavigation": {
         "files": 5,
@@ -7236,25 +7236,37 @@
         "catalogCheckPassed": true,
         "articles": 14
       },
-      "limitations": "本增量未运行普通页面帮助往返、共享主站、模型、采用或业务写；根代理后续实页证据另记。"
+      "limitations": "帮助对应标题、返回后同一协作DOM/意见/选择已实际验证；原工作室共享主站未部署，商业模型和用户创作质量未验。",
+      "actualUI": {
+        "cases": 2,
+        "failed": 0,
+        "retries": 0,
+        "skipped": 0,
+        "widths": [
+          1440,
+          390,
+          320
+        ],
+        "source": "本轮隔离HTTP/PG真实主应用，browser-r11"
+      }
     },
     "sources": [
       {
         "path": "web/components/project-collaboration.tsx",
         "line": 104,
-        "sha256": "f0ed9213fff1ad075503479a1cf521c8360c0f4521beaeb3d27cc83b6a6b830a",
+        "sha256": "a069460860873c7a87640fceabd96733a88d5558a09f66523b94a079a904d13f",
         "anchor": "<FunctionHelp topic=\"project-collaboration\" compact />"
       },
       {
         "path": "web/components/project-collaboration.tsx",
         "line": 101,
-        "sha256": "f0ed9213fff1ad075503479a1cf521c8360c0f4521beaeb3d27cc83b6a6b830a",
+        "sha256": "a069460860873c7a87640fceabd96733a88d5558a09f66523b94a079a904d13f",
         "anchor": "const taskChoices = plans.flatMap"
       },
       {
         "path": "web/lib/orafo/project-collaboration.ts",
-        "line": 90,
-        "sha256": "a38eba4f19d9e57deb3956edb62707468596323039349f5f376737d69eb14d2d",
+        "line": 91,
+        "sha256": "8c99d1e954e4e1bb3cf34d56de449612b3405c6e193ba7ed05488ebbf17838a1",
         "anchor": "export class TeamCommandJournal"
       },
       {

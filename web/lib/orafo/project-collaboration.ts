@@ -1,7 +1,8 @@
 import { api, OrafoApiError, type Http } from './http';
 import { cacheScopeKey, cacheScopeNamespace, type CacheScope } from './cache/scope';
 import { getSessionScope } from './session-scope';
-import { requireBrowserSlotLock } from './browser-slot-lock';
+import { BrowserSlotLockUnavailable, requireBrowserSlotLock } from './browser-slot-lock';
+import { browserOperationSlots, BrowserOperationSlotUnavailable, type BrowserOperationSlots } from './browser-operation-slots';
 import type { Snapshot } from './types';
 
 export type TeamRef = { kind: 'entity' | 'scriptDocument' | 'take' | 'asset' | 'clip'; id: string; revision: number; sha256?: string };
@@ -88,7 +89,7 @@ export const teamJournalKey = (scope: CacheScope, project: TeamScope) => `orafo:
 export const TEAM_COMMAND_NOTICE = 'orafo:project-team-command';
 
 export class TeamCommandJournal {
-  constructor(private readonly deps: { getScope: () => CacheScope | null; project: TeamScope; storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>; http?: Pick<Http, 'request'>; notify?: () => void }) {}
+  constructor(private readonly deps: { getScope: () => CacheScope | null; project: TeamScope; storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>; slots?: BrowserOperationSlots; http?: Pick<Http, 'request'>; notify?: () => void }) {}
   private bind() {
     checkScope(this.deps.project); const scope = this.deps.getScope(), current = getSessionScope();
     if (!scope || current.phase !== 'active' || current.identity !== `${scope.workspaceId}:${scope.actorId}`) throw changed();
@@ -96,9 +97,10 @@ export class TeamCommandJournal {
   }
   private current(binding: ReturnType<TeamCommandJournal['bind']>) { const now = this.bind(); if (now.key !== binding.key || now.cacheKey !== binding.cacheKey || now.generation !== binding.generation) throw changed(); }
   private storage() { return this.deps.storage ?? localStorage; }
+  private slots() { return this.deps.slots ?? browserOperationSlots; }
   private notify() { this.deps.notify?.(); if (!this.deps.notify && typeof window !== 'undefined') window.dispatchEvent(new Event(TEAM_COMMAND_NOTICE)); }
-  read(): TeamPending | null {
-    const b = this.bind(); let raw: string | null; try { raw = this.storage().getItem(b.key); } catch { throw persisted(); }
+  private legacy(b: ReturnType<TeamCommandJournal['bind']>) { try { return this.storage().getItem(b.key); } catch { throw persisted(); } }
+  private parse(raw: string | null, b: ReturnType<TeamCommandJournal['bind']>): TeamPending | null {
     if (raw === null) return null;
     let v: unknown; try { v = JSON.parse(raw); } catch { throw invalid(); }
     // A membership revision cannot grant replay rights. It may, however, read
@@ -106,31 +108,74 @@ export class TeamCommandJournal {
     if (!object(v) || v.version !== 1 || v.namespace !== cacheScopeNamespace(b.scope) || typeof v.cacheKey !== 'string' || v.projectId !== this.deps.project.projectId || v.branchId !== this.deps.project.branchId || v.workspaceId !== b.scope.workspaceId || v.actorId !== b.scope.actorId || typeof v.commandId !== 'string' || !UUID.test(v.commandId) || !ACTIONS.has(v.action as TeamAction) || typeof v.requestHash !== 'string' || !HASH.test(v.requestHash) || !Number.isSafeInteger(v.expectedRevision)) throw invalid();
     return v as TeamPending;
   }
-  private locked<T>(b: ReturnType<TeamCommandJournal['bind']>, action: () => Promise<T> | T) {
-    return requireBrowserSlotLock().request(b.key, { mode: 'exclusive' }, lock => { if (!lock) throw persisted(); this.current(b); return action(); });
+  private project(b: ReturnType<TeamCommandJournal['bind']>, raw: string | null) {
+    // The committed IDB slot owns the pointer. Preserve an old unknown verbatim;
+    // this optional projection only supports GET recovery if IDB later fails.
+    try { this.storage().setItem(b.key + ':idb-projection:v1', JSON.stringify({ version: 1, raw })); } catch { /* optional projection */ }
+    this.notify();
   }
-  private clear(entry: TeamPending, b: ReturnType<TeamCommandJournal['bind']>) {
-    this.current(b); const storage = this.storage(); if (storage.getItem(b.key) !== JSON.stringify(entry)) throw invalid();
-    storage.removeItem(b.key); if (storage.getItem(b.key) !== null) throw persisted(); this.notify();
+  private fallback(b: ReturnType<TeamCommandJournal['bind']>) {
+    let projection: string | null;
+    try { projection = this.storage().getItem(b.key + ':idb-projection:v1'); } catch { throw persisted(); }
+    if (projection !== null) {
+      let value: unknown; try { value = JSON.parse(projection); } catch { throw invalid(); }
+      if (!object(value) || value.version !== 1 || Object.keys(value).length !== 2 || value.raw !== null && typeof value.raw !== 'string') throw invalid();
+      const legacy = this.legacy(b);
+      if (legacy !== null && legacy !== value.raw) throw new Error('旧协作操作与当前本机投影不一致，两个原编号均保留待核对；没有发送或清除。');
+      if (value.raw === null) throw new BrowserOperationSlotUnavailable();
+      return this.parse(value.raw, b);
+    }
+    const entry = this.parse(this.legacy(b), b); if (!entry) throw new BrowserOperationSlotUnavailable(); return entry;
+  }
+  async read(): Promise<TeamPending | null> {
+    const b = this.bind();
+    try {
+      const snapshot = await this.slots().read(b.key, () => this.current(b)); this.current(b);
+      return this.parse(snapshot.initialized ? snapshot.raw : this.legacy(b), b);
+    } catch (cause) { this.current(b); if (cause instanceof BrowserOperationSlotUnavailable) return this.fallback(b); throw cause; }
+  }
+  private locked<T>(b: ReturnType<TeamCommandJournal['bind']>, action: () => Promise<T> | T) {
+    let entered = false;
+    return requireBrowserSlotLock().request(b.key, { mode: 'exclusive' }, lock => { entered = true; if (!lock || lock.name !== b.key || lock.mode !== 'exclusive') throw new BrowserSlotLockUnavailable(); this.current(b); return action(); }).catch(cause => { if (!entered) throw new BrowserSlotLockUnavailable(); throw cause; });
+  }
+  private async clear(entry: TeamPending, b: ReturnType<TeamCommandJournal['bind']>) {
+    return this.locked(b, async () => {
+      const raw = JSON.stringify(entry), current = () => this.current(b), snapshot = await this.slots().read(b.key, current);
+      if (snapshot.initialized ? snapshot.raw !== raw : this.legacy(b) !== raw) throw invalid();
+      if (!await this.slots().compareAndSet(b.key, snapshot, null, current)) throw invalid();
+      this.project(b, null);
+    });
   }
   private verify(value: unknown, entry: TeamPending): TeamReceipt {
     if (!object(value) || value.commandId !== entry.commandId || value.projectId !== entry.projectId || value.branchId !== entry.branchId || value.workspaceId !== entry.workspaceId || value.actorId !== entry.actorId || value.action !== entry.action || value.requestHash !== entry.requestHash || value.expectedRevision !== entry.expectedRevision || !validTeamItem(value.item) || entry.itemId && value.item.id !== entry.itemId) throw invalid();
     return value as TeamReceipt;
   }
-  async execute(command: TeamCommand): Promise<TeamReceipt> {
+  private async prepare(command: TeamCommand) {
     requireBrowserSlotLock();
     const b = this.bind(), typed = await teamCommandHash(command); this.current(b);
     if (typed.command.branchId !== this.deps.project.branchId) throw changed();
     return this.locked(b, async () => {
-      if (this.read()) throw new Error('请先读取上一次操作的原回执，原输入已保留。');
+      const current = () => this.current(b), snapshot = await this.slots().read(b.key, current), legacy = snapshot.initialized ? null : this.legacy(b);
+      if (this.parse(snapshot.initialized ? snapshot.raw : legacy, b)) {
+        if (!snapshot.initialized) { if (!await this.slots().compareAndSet(b.key, snapshot, legacy, current)) throw invalid(); this.project(b, legacy); }
+        throw new Error('请先读取上一次操作的原回执，原输入已保留。');
+      }
       const entry: TeamPending = { version: 1, namespace: cacheScopeNamespace(b.scope), cacheKey: b.cacheKey, workspaceId: b.scope.workspaceId, actorId: b.scope.actorId, ...this.deps.project, commandId: command.commandId, action: command.action, ...(command.itemId ? { itemId: command.itemId } : {}), expectedRevision: command.expectedRevision, requestHash: typed.requestHash };
-      const raw = JSON.stringify(entry); try { this.storage().setItem(b.key, raw); if (this.storage().getItem(b.key) !== raw) throw persisted(); } catch { throw persisted(); } this.notify();
-      try { this.current(b); const receipt = this.verify(await (this.deps.http ?? api).request('POST', `/projects/${entry.projectId}/team/commands`, typed.command, undefined, { keepalive: true }), entry); this.current(b); this.clear(entry, b); return receipt; }
-      catch (error) { this.current(b); if (error instanceof OrafoApiError && [400, 403, 409].includes(error.status) && error.code !== 'auth_scope_changed' && this.storage().getItem(b.key) === raw) this.clear(entry, b); throw error; }
+      if (!await this.slots().compareAndSet(b.key, snapshot, JSON.stringify(entry), current)) throw invalid();
+      this.project(b, JSON.stringify(entry)); this.current(b); return { b, typed, entry };
     });
   }
-  async recover(): Promise<TeamReceipt> {
-    const b = this.bind(); return this.locked(b, async () => { const entry = this.read(); if (!entry) throw new Error('没有待核的原操作。'); const receipt = this.verify(await (this.deps.http ?? api).request('GET', `/projects/${entry.projectId}/team/commands/${entry.commandId}?${new URLSearchParams({ branchId: entry.branchId })}`), entry); this.current(b); this.clear(entry, b); return receipt; });
+  async execute(command: TeamCommand): Promise<TeamReceipt> {
+    const { b, typed, entry } = await this.prepare(command);
+    try { this.current(b); const receipt = this.verify(await (this.deps.http ?? api).request('POST', `/projects/${entry.projectId}/team/commands`, typed.command, undefined, { keepalive: true }), entry); this.current(b); await this.clear(entry, b); return receipt; }
+    catch (error) { this.current(b); if (error instanceof OrafoApiError && [400, 403, 409].includes(error.status) && error.code !== 'auth_scope_changed') await this.clear(entry, b); throw error; }
+  }
+  async recover(): Promise<TeamReceipt & { localPendingRetained: boolean }> {
+    const b = this.bind(), entry = await this.read(); this.current(b); if (!entry) throw new Error('没有待核的原操作。');
+    const receipt = this.verify(await (this.deps.http ?? api).request('GET', `/projects/${entry.projectId}/team/commands/${entry.commandId}?${new URLSearchParams({ branchId: entry.branchId })}`), entry); this.current(b);
+    let localPendingRetained = false;
+    try { await this.clear(entry, b); } catch (cause) { this.current(b); if (cause instanceof BrowserSlotLockUnavailable || cause instanceof BrowserOperationSlotUnavailable) localPendingRetained = true; else throw cause; }
+    this.current(b); return { ...receipt, localPendingRetained };
   }
 }
 

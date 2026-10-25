@@ -142,7 +142,7 @@ test('changed access epoch and unscoped legacy record remain explicitly blocked 
   await blankServerDrafts(page); await page.reload();
   await expect(detail(page).getByRole('button', { name: '使用此 Skill', exact: true })).toBeDisabled(); await expect(detail(page).getByRole('status')).toContainText('权限代次');
   expect(await page.evaluate(key => localStorage.getItem(key), f.original[0])).toBe(f.original[1]); expect(f.posts).toHaveLength(1); expect(f.gets).toEqual([]);
-  await page.evaluate(({ key, raw, legacy }) => { localStorage.removeItem(key); const value = JSON.parse(raw); delete value.namespace; delete value.cacheKey; value.version = 1; localStorage.setItem(legacy, JSON.stringify(value)); }, { key: f.original[0], raw: f.original[1], legacy: `orafo:skill-manual-project:v1:${f.session.workspace.id}:${f.session.user.id}` });
+  await page.evaluate(({ key, raw, legacy }) => { localStorage.removeItem(key); const decoded = JSON.parse(raw); const value = decoded.raw ? JSON.parse(decoded.raw) : decoded; delete value.namespace; delete value.cacheKey; value.version = 1; localStorage.setItem(legacy, JSON.stringify(value)); }, { key: f.original[0], raw: f.original[1], legacy: `orafo:skill-manual-project:v1:${f.session.workspace.id}:${f.session.user.id}` });
   const legacyBefore = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('orafo:skill-manual-project:v1:')));
   await page.reload(); await expect(detail(page).getByRole('button', { name: '使用此 Skill', exact: true })).toBeDisabled(); await expect(detail(page).getByRole('status')).toContainText('人工核对');
   await detail(page).getByRole('button', { name: '完整指令', exact: true }).click(); await expect(page.getByRole('region', { name: '创作指令', exact: true })).toBeVisible();
@@ -167,7 +167,7 @@ test('unknown namespace disables creation and a late old bootstrap cannot replac
   await idea(page).fill('新核对服务的明确新创建'); await dialog(page).getByRole('button', { name: '创建项目并使用', exact: true }).click();
   await expect.poll(() => f.posts.length).toBe(2);
   const records = await page.evaluate(() => Object.entries(localStorage).filter(([key]) => key.startsWith('orafo:skill-manual-project:v2:')));
-  expect(records.find(([key]) => key === f.original[0])?.[1]).toBe(f.original[1]); expect(records).toHaveLength(2); expect(JSON.parse(records.find(([key]) => key !== f.original[0])![1]).cacheKey).toContain('"2"');
+  expect(records.find(([key]) => key === f.original[0])?.[1]).toBe(f.original[1]); expect(records).toHaveLength(2); expect(JSON.parse(JSON.parse(records.find(([key]) => key !== f.original[0])![1]).raw).cacheKey).toContain('"2"');
   expect(f.gets).toEqual([]); expect(f.commands).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
 });
 

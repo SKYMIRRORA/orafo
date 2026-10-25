@@ -35,6 +35,7 @@ type contextKey string
 const sessionKey contextKey = "orafo.session"
 
 type Server struct {
+	novelPreviewGate            novelPreviewGate
 	LongVideoMethods            *harness.LongVideoLocal
 	ComicRenderer               *comicRuntime
 	ProductVisualMethods        *harness.ProductVisualLocal
@@ -153,6 +154,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 				respond(w, 200, ss)
 			})
 			s.registerPersonalAgent(r)
+			s.registerNovelSourcePreview(r)
 			s.registerVideoEnhancements(r)
 			s.registerUgcLipsync(r)
 			s.registerKnowledgeMemes(r)

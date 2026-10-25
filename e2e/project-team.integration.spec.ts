@@ -74,8 +74,23 @@ test('three real members assign, recover original ACK, submit and review a fixed
     await form.getByRole('group', { name: /本次目标/ }).locator('label').filter({ hasText: target.title }).getByRole('checkbox').check();
     await form.getByRole('button', { name: '分派工作', exact: true }).click();
     await expect(dialog(owner).getByText('上一次操作待核对', { exact: true })).toBeVisible(); await expect.poll(() => dropped).toBe(true);
-    const pending = await owner.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('orafo:project-team-command:v1:')).map(key => localStorage.getItem(key)));
-    expect(pending).toHaveLength(1); expect(pending[0]).not.toContain('事项目标');
+    const durable = await owner.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => { const request = indexedDB.open('orafo:browser-operation-slots:v1', 1); request.onerror = () => reject(request.error); request.onsuccess = () => resolve(request.result); });
+      try {
+        return await new Promise<{ key: string; raw: string }[]>((resolve, reject) => {
+          const tx = db.transaction('slots', 'readonly'), store = tx.objectStore('slots'), rows: { key: string; raw: string }[] = [], request = store.openCursor();
+          request.onsuccess = () => { const cursor = request.result; if (!cursor) return; if (String(cursor.key).startsWith('orafo:project-team-command:v1:') && typeof cursor.value?.raw === 'string') rows.push({ key: String(cursor.key), raw: cursor.value.raw }); cursor.continue(); };
+          tx.oncomplete = () => resolve(rows); tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
+        });
+      } finally { db.close(); }
+    });
+    expect(durable).toHaveLength(1); expect(durable[0].raw).not.toContain('事项目标'); expect(durable[0].raw).not.toContain(title);
+    // A stale renderer's empty projection cannot make the durable unknown disappear.
+    await owner.evaluate(key => localStorage.setItem(key + ':idb-projection:v1', JSON.stringify({ version: 1, raw: null })), durable[0].key);
+    const secondOwner = await contexts[0].newPage(); await open(secondOwner);
+    await expect(dialog(secondOwner).getByText('上一次操作待核对', { exact: true })).toBeVisible();
+    await expect(dialog(secondOwner).locator('.pc-recovery code')).toHaveText(JSON.parse(durable[0].raw).commandId);
+    await secondOwner.close();
     await owner.reload({ waitUntil: 'domcontentloaded' }); await owner.getByRole('button', { name: '项目协作', exact: true }).click();
     await expect(dialog(owner).getByRole('textbox', { name: '事项标题', exact: true })).toHaveValue(title);
     await dialog(owner).getByRole('button', { name: '读取原回执', exact: true }).click();
@@ -83,6 +98,15 @@ test('three real members assign, recover original ACK, submit and review a fixed
     expect(writes.filter(row => row.role === 'owner' && row.action === 'create')).toHaveLength(1);
     await selectItem(owner, title);
     await dialog(owner).getByRole('textbox', { name: '事项说明与审核意见', exact: true }).fill('其他成员更新前填写的旧安排，焦点刷新须保留原基线。');
+    const originalNote = await dialog(owner).getByRole('textbox', { name: '事项说明与审核意见', exact: true }).elementHandle(); expect(originalNote).toBeTruthy();
+    await dialog(owner).getByRole('button', { name: '查看项目协作帮助', exact: true }).click();
+    const help = owner.getByRole('dialog', { name: '帮助中心', exact: true }); await expect(help).toBeVisible();
+    await expect(help.getByRole('main', { name: '帮助正文', exact: true }).getByRole('heading', { name: '项目协作与智能体分工', exact: true })).toBeInViewport();
+    await help.getByRole('button', { name: '关闭帮助', exact: true }).click();
+    await expect(dialog(owner).getByRole('article', { name: '事项详情', exact: true }).getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(dialog(owner).getByRole('tab', { name: /全部分工/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(dialog(owner).getByRole('textbox', { name: '事项说明与审核意见', exact: true })).toHaveValue('其他成员更新前填写的旧安排，焦点刷新须保留原基线。');
+    expect(await originalNote!.evaluate(node => node.isConnected && node === document.querySelector('.project-collaboration textarea[aria-label="事项说明与审核意见"]'))).toBe(true);
     await fresh(editor); await selectItem(editor, title); await dialog(editor).getByRole('button', { name: '接收工作', exact: true }).click();
     await expect(dialog(editor).getByText('已接收工作，没有启动模型。', { exact: true })).toBeVisible();
     await fresh(owner); await expect(dialog(owner).locator('.pc-stale')).toBeVisible();
@@ -120,7 +144,7 @@ test('three real members assign, recover original ACK, submit and review a fixed
     await expect(draftBox).toBeVisible(); const text = '弹窗关闭后保留的原创作想法，尚未发送。'; await draftBox.fill(text); await owner.getByRole('button', { name: '项目协作', exact: true }).click(); await dialog(owner).getByRole('button', { name: 'Close', exact: true }).click(); await expect(draftBox).toHaveValue(text);
     expect(writes.filter(row => row.path.startsWith('/api/v1/runtime/') && row.path !== '/api/v1/runtime/')).toEqual([]);
     expect(errors).toEqual([]);
-    await writeFile(path.join(evidence, 'project-team-ui-verification.json'), JSON.stringify({ title, widths, teamWrites: writes.filter(row => row.path.endsWith('/team/commands')), otherWrites: writes.filter(row => !row.path.endsWith('/team/commands')), pageErrors: errors, beforeRuns, afterRuns: await runIds(owner), phaseBefore: beforeOverview.phase, phaseAfter: afterOverview.phase, lostCreateAckRecoveredByOriginalGet: true, staleDraftBlockedAfterOtherMemberAction: true, reviewerReadSameVersionManuscript: true }, null, 2));
+    await writeFile(path.join(evidence, 'project-team-ui-verification.json'), JSON.stringify({ title, widths, teamWrites: writes.filter(row => row.path.endsWith('/team/commands')), otherWrites: writes.filter(row => !row.path.endsWith('/team/commands')), pageErrors: errors, beforeRuns, afterRuns: await runIds(owner), phaseBefore: beforeOverview.phase, phaseAfter: afterOverview.phase, lostCreateAckRecoveredByOriginalGet: true, durableUnknownSurvivedStaleRendererProjection: true, exactHelpHeadingAndOriginalDomDraftRestored: true, staleDraftBlockedAfterOtherMemberAction: true, reviewerReadSameVersionManuscript: true }, null, 2));
   } finally { for (const context of contexts) await context.close(); }
 });
 

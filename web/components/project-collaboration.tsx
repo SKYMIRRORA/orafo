@@ -56,11 +56,11 @@ function CollaborationScope({ verified, userId, role, ...props }: ProjectCollabo
   const draft = useExecutionFormDraft(namespace, scope, ['project-team'], 'assignment', parseTeamFormDraft, emptyTeamFormDraft);
   const form = draft.value;
   const [team, setTeam] = useState<TeamSnapshot>(), [snapshot, setSnapshot] = useState<Snapshot>(), [tab, setTab] = useState<TeamTab>('mine'), [busy, setBusy] = useState(false), [loaded, setLoaded] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [pending, setPending] = useState<TeamPending | null>(null), [plans, setPlans] = useState<TeamExecutionPlan[]>([]), [executionError, setExecutionError] = useState(''), [selectedExecution, setSelectedExecution] = useState('');
-  const alive = useRef(true), busyRef = useRef(false), readEpoch = useRef(0), executionEpoch = useRef(0), epoch = getSessionScope().generation;
+  const alive = useRef(true), busyRef = useRef(false), readEpoch = useRef(0), executionEpoch = useRef(0), pendingEpoch = useRef(0), epoch = getSessionScope().generation;
   const current = useCallback(() => alive.current && getSessionScope().generation === epoch && getSessionScope().phase === 'active', [epoch]);
-  useEffect(() => { alive.current = true; verifiedRef.current = verified; return () => { alive.current = false; verifiedRef.current = null; readEpoch.current++; }; }, []);
-  const syncPending = useCallback(() => { if (!current()) return; try { setPending(journal.read()); } catch (cause) { setError(problem(cause)); } }, [journal, current]);
-  useEffect(() => { syncPending(); const changed = () => syncPending(); window.addEventListener('storage', changed); window.addEventListener(TEAM_COMMAND_NOTICE, changed); return () => { window.removeEventListener('storage', changed); window.removeEventListener(TEAM_COMMAND_NOTICE, changed); }; }, [syncPending]);
+  useEffect(() => { alive.current = true; verifiedRef.current = verified; return () => { alive.current = false; verifiedRef.current = null; readEpoch.current++; pendingEpoch.current++; }; }, []);
+  const syncPending = useCallback(async () => { if (!current()) return; const reading = ++pendingEpoch.current; try { const entry = await journal.read(); if (current() && reading === pendingEpoch.current) setPending(entry); } catch (cause) { if (current() && reading === pendingEpoch.current) setError(problem(cause)); } }, [journal, current]);
+  useEffect(() => { void syncPending(); const changed = () => { void syncPending(); }; window.addEventListener('storage', changed); window.addEventListener(TEAM_COMMAND_NOTICE, changed); return () => { window.removeEventListener('storage', changed); window.removeEventListener(TEAM_COMMAND_NOTICE, changed); }; }, [syncPending]);
   const refresh = useCallback(async () => {
     const reading = ++readEpoch.current;
     try {
@@ -80,7 +80,7 @@ function CollaborationScope({ verified, userId, role, ...props }: ProjectCollabo
   const perform = async (action: () => Promise<void>) => {
     if (busyRef.current || !current()) return; busyRef.current = true; setBusy(true); setError(''); setNotice('');
     try { await action(); } catch (cause) { if (current()) setError(problem(cause)); }
-    finally { busyRef.current = false; if (current()) { setBusy(false); syncPending(); } }
+    finally { busyRef.current = false; if (current()) { setBusy(false); void syncPending(); } }
   };
   const command = async (body: Omit<TeamCommand, 'commandId' | 'branchId'>, success: string) => {
     const receipt = await journal.execute({ commandId: crypto.randomUUID(), branchId: scope.branchId, ...body });
@@ -105,7 +105,7 @@ function CollaborationScope({ verified, userId, role, ...props }: ProjectCollabo
     <p className="pc-boundary">工作室成员共同查看正式工程。自己的草稿、对话和私人制作记忆保持原范围。</p>
     <div className="pc-toolbar"><div className="pc-tabs" role="tablist" aria-label="协作视图">{([['mine', '待我处理', mine.length], ['all', '全部分工', team?.items.length ?? 0], ['agents', '智能体协助', undefined]] as const).map(([key, label, count]) => <button type="button" key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}{count !== undefined && <span>{count}</span>}</button>)}</div>{canEdit && <button className="pc-primary" type="button" disabled={disabled} onClick={() => { draft.set('creating', !form.creating); setTab('all'); }}><Plus size={14} />安排工作</button>}</div>
     {error && <p className="pc-error" role="alert">{error}</p>}{notice && <p className="pc-notice" role="status">{notice}</p>}
-    {pending && <div className="pc-recovery" role="status"><div><strong>上一次操作待核对</strong><p>原输入保留，只读取原回执。</p><code>{pending.commandId}</code></div><button type="button" disabled={busy} onClick={() => void perform(async () => { const receipt = await journal.recover(); if (!current()) return; draft.set('selectedId', receipt.item.id); draft.set('selectedRevision', receipt.item.revision); draft.set('selectedRoundId', receipt.item.submission?.roundId || ''); await refresh(); setNotice('已读取原操作回执，没有重新提交。'); })}>读取原回执</button></div>}
+    {pending && <div className="pc-recovery" role="status"><div><strong>上一次操作待核对</strong><p>原输入保留，只读取原回执。</p><code>{pending.commandId}</code></div><button type="button" disabled={busy} onClick={() => void perform(async () => { const receipt = await journal.recover(); if (!current()) return; draft.set('selectedId', receipt.item.id); draft.set('selectedRevision', receipt.item.revision); draft.set('selectedRoundId', receipt.item.submission?.roundId || ''); await refresh(); setNotice(receipt.localPendingRetained ? '已读取原操作回执；本机记录仍待核对，恢复后请再次读取，勿重复提交。' : '已读取原操作回执，没有重新提交。'); })}>读取原回执</button></div>}
     {!loaded && !error && <div className="pc-empty"><LoaderCircle className="pc-spin" size={20} /><p>正在读取项目事项</p></div>}
     {form.creating && canEdit && tab !== 'agents' && <form className="pc-create" aria-label="安排工作" onSubmit={event => { event.preventDefault(); void perform(async () => { await command({ action: 'create', expectedRevision: 0, title: form.title.trim(), goal: form.goal.trim(), assigneeId: form.assigneeId || userId, reviewerIds: form.reviewerIds.length ? form.reviewerIds : [userId], targets: resolveRefs(form.targetKeys), protected: resolveRefs(form.protectedKeys), dueDate: form.dueDate, dependsOn: form.dependsOn, completion: form.completion }, '工作已分派，接收后由负责人决定怎样制作。'); if (current()) draft.set('creating', false); }); }}>
       <div className="pc-section-heading"><h3>安排一件工作</h3><button type="button" onClick={() => draft.set('creating', false)}>收起</button></div>
