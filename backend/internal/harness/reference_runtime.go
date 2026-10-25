@@ -79,6 +79,14 @@ func referenceConsumed(run Run, row domain.Row) bool {
 	return false
 }
 func (r *Repository) checkPinnedReferences(ctx context.Context, run Run) error {
+	return r.checkPinnedReferencesUsing(ctx, run, r.PinReferenceInputs)
+}
+func (r *Repository) checkPinnedReferencesTx(ctx context.Context, tx pgx.Tx, run Run) error {
+	return r.checkPinnedReferencesUsing(ctx, run, func(c context.Context, s Scope, choices []ReferenceInputSelection, modality, model string) ([]FrozenReferenceInput, error) {
+		return r.pinReferenceInputsTx(c, tx, s, choices, modality, model)
+	})
+}
+func (r *Repository) checkPinnedReferencesUsing(ctx context.Context, run Run, pin func(context.Context, Scope, []ReferenceInputSelection, string, string) ([]FrozenReferenceInput, error)) error {
 	if run.CharacterMethodMedia != nil {
 		return r.checkCharacterMethodMedia(ctx, run)
 	}
@@ -91,7 +99,7 @@ func (r *Repository) checkPinnedReferences(ctx context.Context, run Run) error {
 	if len(run.ReferenceInputs) == 0 {
 		return nil
 	}
-	current, e := r.PinReferenceInputs(ctx, run.Scope, referenceSelections(run.ReferenceInputs), run.Modality, run.ReferenceModel)
+	current, e := pin(ctx, run.Scope, referenceSelections(run.ReferenceInputs), run.Modality, run.ReferenceModel)
 	if e != nil {
 		return e
 	}
@@ -112,7 +120,7 @@ func (r *Repository) lockReferenceAdmission(ctx context.Context, tx pgx.Tx, run 
 	if e := r.checkBriefTx(ctx, tx, run); e != nil {
 		return e
 	}
-	return r.checkPinnedReferences(ctx, run)
+	return r.checkPinnedReferencesTx(ctx, tx, run)
 }
 func (s *Service) freezeReferenceRun(ctx context.Context, run *Run, in CreateRunRequest) error {
 	if len(in.ReferenceInputs) == 0 {

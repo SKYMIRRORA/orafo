@@ -245,7 +245,7 @@ func (r *Repository) SavePromptPreview(ctx context.Context, p PromptPreview) (Pr
 			return p, e
 		}
 		if len(p.References) > 0 {
-			if e = r.checkPinnedReferences(ctx, run); e != nil {
+			if e = r.checkPinnedReferencesTx(ctx, tx, run); e != nil {
 				return p, e
 			}
 		}
@@ -374,7 +374,7 @@ func (r *Repository) ExecutePromptCommand(ctx context.Context, scope Scope, c Pr
 				return out, e
 			}
 			if len(preview.References) > 0 {
-				if e = r.checkPinnedReferences(ctx, run); e != nil {
+				if e = r.checkPinnedReferencesTx(ctx, tx, run); e != nil {
 					return out, e
 				}
 			}
