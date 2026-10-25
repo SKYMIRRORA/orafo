@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-25T07:37:44.983Z",
+  "generatedAt": "2026-10-25T07:38:11.948Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -215,7 +215,7 @@
     {
       "path": "docs/handoffs/R-1025-01-creation-resources.md",
       "label": "操作细项引用依据",
-      "sha256": "4f7047ea2f4391237f93381122474cafc4bcac9cddb6e22fa1bd8d38a000a96e"
+      "sha256": "8101f83482e08529ffee2d2d21b4122d784b137432e3d0f899a0cdbc8f690244"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
