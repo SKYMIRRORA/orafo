@@ -412,6 +412,7 @@ func OpenAPI() domain.Row {
 	registerRuntimeRequestDefaultsOpenAPI(schemas)
 	registerNovelEpisodePropsOpenAPI(paths, schemas)
 	registerCreativeTeamOpenAPI(paths, schemas)
+	registerModelMetadataOpenAPI(paths, schemas)
 	registerAgentMediaOpenAPI(paths, schemas)
 	registerFeatureProgressOpenAPI(paths, schemas)
 	completeOpenAPIPathParameters(paths)

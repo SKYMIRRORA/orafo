@@ -36,6 +36,14 @@ describe("model catalog", () => {
     expect(sections.some(section => section.models.some(model => model.missing))).toBe(false);
   });
 
+  it('does not recreate disabled, unavailable or removed models through capability fallbacks', () => {
+    const unavailable = [{ ...fallbackCatalog().find(item => item.id === 'image-01')!, ready: false }];
+    expect(applyCatalog(unavailable, [{ id: 'image.generate', model: 'image-01', available: true }])[0].ready).toBe(false);
+    expect(applyCatalog([], [{ id: 'image.generate', model: 'image-01', available: true }])).toEqual([]);
+    const audio = fallbackCatalog().filter(item => item.modality === 'audio' && item.id !== 'seed-audio-1.0');
+    expect(audioCardModels(audio).some(item => item.id === 'seed-audio-1.0')).toBe(false);
+  });
+
   it("picks a ready model ahead of the first recorded name", () => {
     const models = fallbackCatalog().map(item => item.id === "image-01" ? { ...item, ready: true, capability: "image.generate" } : item);
     expect(pickModel(models, "image")?.id).toBe("image-01");

@@ -77,6 +77,12 @@ func testRepository(t *testing.T) *Repository {
 	if _, e = pool.Exec(ctx, `CREATE TABLE memberships(workspace_id text,user_id text,role text,disabled_at timestamptz);INSERT INTO memberships(workspace_id,user_id,role) VALUES('workspace-test','actor-test','owner')`); e != nil {
 		t.Fatal(e)
 	}
+	// Runtime-only tests read the new global admission projection, with no
+	// overrides. Full metadata writes, receipts and membership use the actual
+	// 127 migration through productionFixture/data/httpapi PostgreSQL tests.
+	if _, e = pool.Exec(ctx, `CREATE TABLE model_metadata(id text PRIMARY KEY,revision bigint NOT NULL,document jsonb NOT NULL)`); e != nil {
+		t.Fatal(e)
+	}
 	// These legacy runtime-only fixtures intentionally have no UUID business
 	// graph. Model the sole read used by the global Run-ID admission fence here;
 	// proposal tests use productionFixture and the complete production migrations,

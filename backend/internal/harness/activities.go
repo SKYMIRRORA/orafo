@@ -738,6 +738,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		out.Reason = e.Error()
 		return out, nil
 	}
+	if e = a.checkModelAdmission(ctx, req); e != nil {
+		out.Outcome = "requires_input"
+		out.Reason = e.Error()
+		return out, nil
+	}
 	attempt := Attempt{OperationID: op, RunID: run.ID, Step: in.Step, Status: "dispatching", Request: req, Render: render}
 	attempt.MethodConfigurationID = invocationConfiguration
 	if isDramaAgentRun(run) {
@@ -877,6 +882,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 	}
 	if e = a.guardAgentMediaProvider(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if e = a.checkModelAdmission(ctx, req); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)

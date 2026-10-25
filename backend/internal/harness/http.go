@@ -13,6 +13,7 @@ import (
 	"go.temporal.io/sdk/client"
 	"io"
 	"net/http"
+	"orafo/internal/data"
 	"orafo/internal/gateway"
 	"orafo/internal/sandbox"
 	"strconv"
@@ -79,7 +80,7 @@ func writeError(w http.ResponseWriter, e error) {
 	if code == "UNAUTHORIZED" {
 		status = 401
 	}
-	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" {
+	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" || code == "MODEL_METADATA_UNAVAILABLE" {
 		status = http.StatusServiceUnavailable
 	}
 	if code == "TEXT_REVISION_REVIEW_REQUIRED" || code == "TEXT_REVISION_SELECTION_IMMUTABLE" || code == "TEXT_REVISION_RESULT_UNKNOWN" || code == "TEXT_REVISION_BIND_REQUIRED" || code == "CONTROL_PENDING" {
@@ -234,7 +235,13 @@ func (s *Service) Handler() http.Handler {
 			cancel()
 			available = e == nil
 		}
-		writeJSON(w, 200, map[string]any{"capabilities": s.Gateway.Capabilities(), "models": s.Gateway.ModelCatalog(), "modelDesk": s.Gateway.ModelDesk(), "durableExecutionAvailable": available, "executionEngine": "temporal", "credentialsExposed": false})
+		rows, err := (&data.Store{Pool: s.Repo.Pool}).ModelMetadata(r.Context())
+		if err != nil {
+			writeError(w, &RuntimeError{Code: "MODEL_METADATA_UNAVAILABLE", Message: "模型资料暂时无法读取，请稍后重试"})
+			return
+		}
+		g := s.Gateway.WithModelMetadata(rows)
+		writeJSON(w, 200, map[string]any{"capabilities": g.Capabilities(), "models": g.ModelCatalog(), "modelDesk": g.ModelDesk(), "durableExecutionAvailable": available, "executionEngine": "temporal", "credentialsExposed": false})
 	})
 	router.Get("/tools", func(w http.ResponseWriter, r *http.Request) {
 		if _, _, e := s.identity(r); e != nil {

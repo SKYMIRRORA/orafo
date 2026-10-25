@@ -3,6 +3,7 @@ export const DEVELOPER_TOOLS = [
   { id: 'council', name: '智囊团' },
   { id: 'agents', name: '智能体' },
   { id: 'creative-team', name: '创作团队' },
+  { id: 'models', name: '模型管理' },
   { id: 'console', name: '参数台' },
 ] as const;
 
