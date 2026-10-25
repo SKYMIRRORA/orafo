@@ -197,3 +197,11 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 原共享HEAD384f300d/81tracked dirty和R12 HEADe9dcc2e/MERGE384f300d本轮只读核对保持。原8916独立API启动被自动审批拒绝（blocked by policy，工具未提供更细原因），没有换端口或shell绕过；本轮无共享API/worker启停、收费模型、采用、unknown重派、退款/补结算或物理清原件。旧R07历史部署回执保原时点。复杂文档/EPUB/PDF/OCR、个人与附件完整导出、多卡跨媒体、真实长书/动态口型/商业作品、支付/跨机、正确旧库及用户评阅仍按原关口；不宣称32组全完成。
 
 下一段免费开发接原设计的已读快照显式两跳关系、节点/剧本话题归档/恢复；保原默认一跳、消息/Run/unknown身份及草稿，不自动删除、采用、改稿或扩大生成。实际主线正常合入、双远端回读与准确CI另记，不能提前报推送/部署成功。
+
+### 2026-10-25 第三批主线dc578852实际交付
+
+已审任务4568d702c8e46e548310647eb88c92e007e5978b先普通推任务分支并回读；独立unfinished-main-delivery集成树从fresh301c08f4正常merge --no-ff得到dc578852ffec256617bc1a3e73fc28cbfe376ffe。完整Git tree与已验任务输入同为fd1d28065f969e94adcf803bd56a19523933d48a，逐字树对比一致；干净集成树features/deploy contracts/release:check实际exit0，release0.4.0/clean true，无正式标签。
+
+普通atomic push master和集成分支成功，两ref实际ls-remote回读均为dc578852ffec256617bc1a3e73fc28cbfe376ffe，根任务树随后仅fast-forward。准确head的[Feature progress integrity run40210214555](https://github.com/SKYMIRRORA/orafo/actions/runs/40210214555)于2026-10-25T16:09:43.936Z经现有Git账号只读API核为completed/success；只执行features与deploy合同，不代表全业务CI、共享部署或分支保护。第一次in_progress原始观察保留，不提前改记成功。
+
+本批完整4104Web/159普通App/205Go与最终合同10top+12sub、797操作/167Runtime503、CLI和冻结包证据见上一节，各自范围及原skip保留。未启共享API/worker、付费、采用、重派unknown、清用户原件或接管原Git合并。下一段节点关系显式两跳、话题归档136及provided-index素材字节核验回执137在独立树继续；当前不称其已完成，不把部分批次交付当全部32组完成。
