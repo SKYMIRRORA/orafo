@@ -479,3 +479,38 @@ Git交付采用任务分支加fresh主线正常合并，不强推；集成提交
 公开API不提供主站本地PNG导出路径，不把候选shots-v2当live实拍，也不称用户IAB自动刷新。当前源码/QA/真实发布/独立Chrome验证完成，整体有边界、视觉待用户评阅；80469f67仍为代理实施假设，不倒写成用户选择。
 
 任务7d99a8ad已实际推origin/codex/subscription-identity-20261025；fresh origin/master仍ae4f8d22，从独立codex/subscription-identity-main-20261025正常无冲突合并。重建投影前，git write-tree与已验任务树严格一致，无新业务差异；不重复部署或扩大测试。合后四投影重建/检查通过115模块/103需求/772细项/315关系，D-BILL源锚仍360，952日志保原950对象。最终集成SHA及GitHub回读沿包含本段的正常合并历史核对；原共享目录与实际Identity运行源保持。
+
+
+## 2026-10-25 用户澄清选Codex简洁彩边（源码、发布与真实Chrome验证完成）
+
+用户对版本询问明确选「更早的 Codex 简洁彩边版」。这澄清此前根的80469f67轻框假设，不是用户改口、不造ID；此前未回复时段确为代理假设，不倒写成当时用户已选或认可。Material与Identity两次真实发布和检查历史保持。
+
+本轮codex/subscription-codex-color-20261025从c62444a5接续。根将1d54025a彩边CSS及小徽记/标题+定位原编排映射为实现底版；用户选的是版本描述，不是提交号。最终原24 prop/桌面30px PlanMark与原purpose/description编排恢复，去全部刻角、厚框和大印记identity；上沿48×2色签、积分块padding12/22px数值、hover细色边与极轻柔影且无位移是代理小精修。
+
+### 本轮源码与QA
+
+最新真实Identity905源仅窄补两视觉文件、保903其余输入，剥呈现后TSX与HEAD逐字同，13nav/2help和手机宿主CSS suffix逐字保持。原五档名称/文案/真实价目积分/有效容量/权益、会员与owner门禁及逐卡原确认不变。
+
+| 检查 | 实际结果 | 边界 |
+| --- | --- | --- |
+| 类型/构建 | 类型18.797秒、Vite2.254秒、201产物 | 本轮最终候选，不套旧版数字 |
+| 8态/原billing UI | 8态errors/writes为空；UI1项21.0秒/suite24.571394秒、0skip/retry | 原订单模拟与权限回归，不真实交易 |
+| 独立实图审阅 | 5图无阻断 | 代理审阅非用户视觉认可 |
+
+### 真实静态发布与审计
+
+2026-10-25 15:38:49.789 SGT真实发布255Web/3411nonWeb，保252旧assets、20份旧frontend+3backend provenance，仅增frontendSubscriptionCodexColorUpdate。manifest为0bbd2925ce44811f61cba9d2d9197a7e71b31e4a8afb3a877cf67f1eee0f1cd4，index为c950d49a55ebe3c8e15bc18dd0d5063ca3130ef7a52089f53a8c349f28c4564a。HTTP index-BcHkQm6-.js / index-DsjTeA3_.css exact hash，ready200。
+
+最终audit核原5PID16872/16908/51144/74520/80200、程序配置及共享2041 WIP46+25/status/index保持。主运行组0启停、0DB命令/真单模型；自有只读预览71208@5315已精确核命令停止，不把私有预览生命周期写成全程无启停。
+
+后续最新前端源为.local/subscription-codex-color-20261025/candidate/source（905），沿CodexColor provenance fresh核对，不回旧Identity/Material源覆盖；旧seal仅历史，后续重启仍需fresh兼容核对。
+
+### 真实Chrome与用户评阅
+
+独立Chrome tab386372909已刷新读同新资源；5卡/5个桌面30×30小PlanMark/5唯一glyph，ARIA精确原h3。顶部48×2色签无背景图，plan-frame和plan-identity均0；5积分块为非透明浅底，实见单细彩边/原purpose-description/浅积分和彩权益，无刻角/顶钻/厚角，上下截图目视圆角完整。羽化唯一current，4暂不可换档+1当前均disabled，确认0，已回顶markDeliverable。无购买/凭据输入/模型/文件服务写入。
+
+公开API无主站PNG导出路径，不称用户IAB自动刷新，不把候选shots当live实拍。当前源码/QA/发布和独立真实Chrome验证完成，整体有边界、用户视觉待评阅；先前代理假设及两次真实发布历史不覆盖。
+
+任务a98eb6b25a5aaf57224c2f2914f12f0034c28ebb已实际推origin/codex/subscription-codex-color-20261025。fresh origin/master8e778c4ea2c8a3ed6413f84f96ccea7f0b7a655c后，在独立codex/subscription-codex-color-main-20261025正常合并，保两侧文档和957日志（远端956原对象不改，只增本任务1条）。合后972输入完整类型31.233秒、Vite5.196秒通过；独立只读逐文件核两billing与任务规范化一致，其他829份Web/E2E全等最新HEAD，无缺失/差异/冲突，紧凑资源导航保留。合后编译产物不部署，不据Git集成声称主站已包含远端导航新页。
+
+四投影按合后权威重建，115模块/103需求/772细项/315关系通过，D-BILL源锚仍360；最终正常合并SHA及GitHub回读沿包含本段的历史核对，原共享2041脏树和实际CodexColor运行源保持。
