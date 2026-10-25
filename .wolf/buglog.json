@@ -15554,6 +15554,39 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T08:39:18.520284+00:00"
+    },
+    {
+      "id": "r1025-tool-connection-card-density-20261025",
+      "error_message": "用户要求创作工具和插件与连接的卡片也参考创作技能页面，样式统一并整体再紧凑。",
+      "file": "web/components/creation-resource-hub.css;web/components/creative-tool-directory.tsx",
+      "root_cause": "First unified hub matched the dark palette but retained a flat14px-radius directory card,154px minimum and separate tags/status/footer rows, rather than the existing skill capsule rhythm.",
+      "fix": "Only embedded directory card presentation now uses the skill gradient/20px radius/132px desktop142px phone,84x64 or72x54 artwork and a top-right detail span. Tags and unchanged receipt status share a compact row; original card handler/standalone footer/skill/portal remain.929-source candidate preserves927 inputs;7 UI tests and real IAB desktop verify the result. Visual approval remains with the user.",
+      "tags": [
+        "R-1025-01",
+        "frontend",
+        "card-density",
+        "skill-reference"
+      ],
+      "timestamp": "2026-10-25T09:28:19.840Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:28:19.840Z"
+    },
+    {
+      "id": "r1025-card-publish-shared-memory-append-20261025",
+      "error_message": "Original WIP changed .wolf/memory.md during first card publication preflight; no --publish had been invoked.",
+      "file": ".local/resources-cards-publish-20261025/publish.mjs",
+      "root_cause": "Another tool appended126bytes to original shared memory after the first complete baseline. The strict WIP hash guard correctly stopped publication.",
+      "fix": "Preserved rejected baseline and audited exact old96303-byte prefix/new96429bytes with only one appended suffix and unchanged live manifest; captured a fresh complete baseline/backup without weakening guards. The sole --publish then succeeded, preserving the new note,46 tracked WIP/25 untracked sources,index,5 process identities,23 older frontend metadata,3411nonWeb and257 old assets. No live writes on the rejection,service restart or DB command.",
+      "tags": [
+        "R-1025-01",
+        "publish",
+        "concurrent-note",
+        "strict-guard",
+        "no-live-write-on-failure"
+      ],
+      "timestamp": "2026-10-25T09:28:19.840Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:28:19.840Z"
     }
   ]
 }

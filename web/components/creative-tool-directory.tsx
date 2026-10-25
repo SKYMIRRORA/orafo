@@ -189,8 +189,16 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
               {isEngine && <span className="ctd-connection-type">{isModelConnection(tool) ? '模型' : '引擎'}</span>}
               <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><h3>{isEngine ? engineName(tool) : tool.name}</h3><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
               <p>{profile?.description || tool.summary}</p>
-              <div className="ctd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div>
-              {isEngine ? <><div className="ctd-card-footer"><span className="ctd-connection-origin">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></div></> : <div className="ctd-card-footer"><div className="ctd-card-tags"><span className="ctd-tag">{groupName(tool.group)}</span><span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '待接入' : tool.group === 'video' ? state.label : '内置'}</span></div><span>查看详情<ChevronRight size={13} aria-hidden="true" /></span></div>}
+              {embedded ? <>
+                <span className="crh-card-action" aria-hidden="true">详情</span>
+                <div className="crh-card-meta">
+                  <div className="ctd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div>
+                  {isEngine ? <><span className="sr-only">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></> : <span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '待接入' : tool.group === 'video' ? state.label : '内置'}</span>}
+                </div>
+              </> : <>
+                <div className="ctd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div>
+                {isEngine ? <><div className="ctd-card-footer"><span className="ctd-connection-origin">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></div></> : <div className="ctd-card-footer"><div className="ctd-card-tags"><span className="ctd-tag">{groupName(tool.group)}</span><span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '待接入' : tool.group === 'video' ? state.label : '内置'}</span></div><span>查看详情<ChevronRight size={13} aria-hidden="true" /></span></div>}
+              </>}
             </button>;
           })}
         </div>

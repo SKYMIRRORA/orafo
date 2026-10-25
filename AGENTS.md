@@ -23,6 +23,12 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-25，R-1025-01卡片已本机更新：17:26:39SGT从actual durable929仅两源overlay仍929/保927，类型27.228秒/Vite6.072秒/候选三宽7UI全过；IAB实页工具1154宽18卡/连接1280宽6卡均132px/20圆角、右上详情、真实4模型已配置2引擎未就绪及error[]已核，新JS DGXXe9eC/CSS DUIt8nGU准确。260Web/257旧assets/3411nonWeb/5PID、原46tracked25untracked/index/Git保持，0DB/启停/模型。旧developer页未触，两结果tab保留；手机仅候选、原生实页图目视无本地PNG，视觉待评阅、远端未改。后续live源本任务resources-cards-publish-20261025/candidate/source929，不回旧durable；Git最后交付由根审查回读。
+
+- 2026-10-25，R-1025-01卡片候选已验：工具/连接参照技能卡，1440全部132px、390/320全部142px，20px圆角/84×64或72×54图标块/技能渐变一致，标签和真实状态同行；右上详情是原按钮内span，不增嵌套button，原origin保读屏。actual live已durable929，本轮只CSS+directory embedded JSX两源，929→929/保927，不回907；类型27.228秒/Vite6.072秒、7UI/30.962秒全过、0skip/retry/error/API写入，5298已退出。本轮尚未发布，fixture连接状态不冒live，原业务/standalonefooter/handler、技能/portal保持；后续原授权静态窄更新，不启停服务，视觉待评阅。
+
+- 2026-10-25，R-1025-01卡片继续：用户原话“创作工具和插件与连接的卡片也参考创作技能页面，样式统一一下，整体再紧凑些”。沿同编号只细化工具/连接卡片，计划左图标/紧凑标题描述标签/右上详情或状态，技能卡为参考；不改资源身份/筛选/详情/回执、原准备草稿/pending/manual/unknown及权限费用采用。当前准备中未验证，完成后沿此前授权窄更新本机静态页，先核actual live并保其他成果，不整包canonical、不启停服务/主库或发模型；旧907证据保历史，视觉待评阅。
+
 - 2026-10-25，R-1025-01本机静态更新完成：用户原话“更新”，15:59:26SGT已从CodexColor905仅七路径overlay成907/保900，未整包canonical或更新远端。候选类型/构建/独立源审和三宽6UI通过；真实主站Chrome2048×983新tab核单入口、20技能/18工具/6连接、搜索导演分镜1条清除回20、首卡134px和error[]，原knowledge页未触。254旧assets/21前端metadata/3411nonWeb/5PID、原46tracked25untracked/index全保，0DB命令/启停/新模型；候选手机不当主站手机实操，主站截图原生目视未导出PNG，视觉待评阅。后续窄更新从resources-publish-20261025/candidate/source907接续，旧freeze/seal不盲用重启，Git交付按实际回读。
 
 - 2026-10-25，R-1023-04进度前进：原方案G4商品视觉已从创作资源/已有图像工程接通同Asset未采用候选、单独采用与原资料确认、明确安装启用、两背景比较/目标返工、三尺寸实际PNG、逐张人工审阅、真实包下载及内层源工程ZIP普通回开。原ID丢响应仅GET恢复；隔离页面2条、前端3110项和所选Go最终去重118项通过。共享未部署、商业供应商质量与其他领域方法未验，原费用/采用/unknown门禁保持；证据与交付见固定R04交接。

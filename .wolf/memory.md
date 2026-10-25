@@ -1452,3 +1452,5 @@ description: chronological action log per session, consolidated weekly
 | 16:00 | R-1025-01按“更新”将紧凑创作资源页发布本机；905仅七路径成907保900，候选六组及真实Chrome三类/搜索清除通过，旧资源/metadata/进程/WIP保持 | docs/handoffs/R-1025-01-creation-resources.md | 已本机上线，视觉待用户，Git按正常交付历史 | ~2000 |
 
 | 16:39–16:51 | R07 knowledge fixed original source permission/preview/runtime/usage/withdrawal; preserve professional/media/product/resource updates | data,harness,httpapi,web,124 migration | R4 actual pass; selected Go925/Web3145; implementation b3c087692e1036de8c6d420544a0781825ee3b20 on GitHub task/master both read back; this wave not shared-deployed | ~28000 |
+
+| 17:27 | R-1025-01工具与连接卡片沿技能132/142胶囊统一，929仅叠2保927，7UI及真实IAB已验并更新本机；守卫保126bytes外部追加、旧资源/进程/WIP保持 | 原R1025交接 | 已本机上线，视觉待用户；Git按随后正常历史 | ~2000 |
