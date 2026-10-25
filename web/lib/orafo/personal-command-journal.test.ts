@@ -1,3 +1,5 @@
+import { operationSlotFake } from './browser-operation-slots.test-support';
+import { BrowserOperationSlotUnavailable } from './browser-operation-slots';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PersonalCommandJournal, personalCommandDigest, personalCommandStorageKey, typedPersonalCommand, type PersonalCommand } from './personal-command-journal';
 import { activateSessionScope, clearSessionScope } from './session-scope';
@@ -11,13 +13,12 @@ const id = 'd7e98e16-c5db-49a9-8657-8c9d7cc3a536', messageId = 'aa4ecd40-d6fa-46
 const command = (): PersonalCommand => ({ method: 'POST', path: '/personal-agent/memories', body: { id, messageId, text: '只保存在私有资源的记忆原文🎬' } });
 function harness() {
   let scope: CacheScope | null = verified;
-  const values = new Map<string, string>();
-  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); }, removeItem: (key: string) => { values.delete(key); } } as Storage;
+  const {values,legacyValues,storage,slots,initialized}=operationSlotFake();
   const request = vi.fn(async () => { throw new Error('lost ACK'); });
-  const deps = { getScope: () => scope, storage, http: { request: request as never }, notify: () => {} };
+  const deps = { slots, getScope: () => scope, storage, http: { request: request as never }, notify: () => {} };
   const journal = new PersonalCommandJournal(deps);
   const receipt = () => ({ schemaVersion: 1, ...Object.fromEntries(Object.entries(JSON.parse(values.get(personalCommandStorageKey(scope!))!)).filter(([key]) => !['version','namespace','cacheKey'].includes(key))), appliedAt: '2026-10-25T00:00:00Z' });
-  return { values, storage, request, deps, journal, receipt, setScope(next: CacheScope | null) { scope = next; } };
+  return { values, legacyValues, slots, initialized, storage, request, deps, journal, receipt, setScope(next: CacheScope | null) { scope = next; } };
 }
 // This immediate unit fake is only for deterministic scope/error cases. The
 // actual cross-context exclusion proof is the two-page native browser test.
@@ -25,10 +26,10 @@ beforeEach(() => { clearSessionScope(); activateSessionScope(session); vi.stubGl
 afterEach(()=>vi.unstubAllGlobals());
 
 it('persists only immutable metadata before POST, then refresh recovers by GET original ID', async () => {
-  const h = harness(); h.request.mockImplementationOnce(async () => { expect(h.journal.read()?.messageId).toBe(messageId); throw new Error('lost'); });
+  const h = harness(); h.request.mockImplementationOnce(async () => { expect((await h.journal.read())?.messageId).toBe(messageId); throw new Error('lost'); });
   await expect(h.journal.execute(command())).rejects.toThrow('lost');
   const raw = [...h.values.values()][0]; expect(raw).not.toContain('记忆原文'); expect(raw).not.toContain('text'); expect(raw).not.toContain('body');
-  const reopened = new PersonalCommandJournal(h.deps); expect(reopened.read()?.messageId).toBe(messageId);
+  const reopened = new PersonalCommandJournal(h.deps); expect((await reopened.read())?.messageId).toBe(messageId);
   const response = h.receipt(); h.request.mockResolvedValueOnce(response as never); await reopened.recover();
   expect(h.request.mock.calls.map(call => (call as unknown[])[0])).toEqual(['POST','GET']);
   expect((h.request.mock.calls[1] as unknown[])[1]).toBe(`/personal-agent/commands/${messageId}`); expect(h.values.size).toBe(0);
@@ -46,7 +47,7 @@ for (const status of [400, 401, 404, 409]) it(`definite POST ${status} clears on
 
 it('local auth_scope_changed 401 is unknown rather than a server refusal, even before a published session change',async()=>{
   const h=harness(); h.request.mockRejectedValueOnce(new OrafoApiError(401,{code:'auth_scope_changed',message:'local guard'}));
-  await expect(h.journal.execute(command())).rejects.toThrow('local guard'); expect(h.journal.read()?.messageId).toBe(messageId);
+  await expect(h.journal.execute(command())).rejects.toThrow('local guard'); expect((await h.journal.read())?.messageId).toBe(messageId);
   const original=[...h.values.values()][0]; h.request.mockRejectedValueOnce(new OrafoApiError(401,{code:'auth_scope_changed',message:'local GET guard'}));
   await expect(h.journal.recover()).rejects.toThrow('local GET guard'); expect([...h.values.values()][0]).toBe(original);
 });
@@ -65,25 +66,25 @@ it('server500 remains unknown and forged digest/kind/target/actor receipts never
   const h = harness(); h.request.mockRejectedValueOnce(new OrafoApiError(500,{ code:'internal',message:'unknown commit' })); await expect(h.journal.execute(command())).rejects.toThrow();
   const original = h.receipt();
   for (const patch of [{ requestDigest: '0'.repeat(64) }, { kind:'memory.delete' }, { targetId: messageId }, { actorId: id }, { workspaceId: id }, { messageId: id }, { text:'forgotten secret' }]) {
-    h.request.mockResolvedValueOnce({ ...original,...patch } as never); await expect(h.journal.recover()).rejects.toThrow(); expect(h.journal.read()?.messageId).toBe(messageId);
+    h.request.mockResolvedValueOnce({ ...original,...patch } as never); await expect(h.journal.recover()).rejects.toThrow(); expect((await h.journal.read())?.messageId).toBe(messageId);
   }
 });
 
 it('quota and failed readback prevent POST before any authoring', async () => {
   for (const mode of ['quota','readback']) {
-    const h = harness(); if (mode==='quota') h.storage.setItem = () => { throw new Error('quota'); }; else h.storage.setItem = () => {};
+    const h = harness(); h.slots.compareAndSet=async()=>{throw new BrowserOperationSlotUnavailable();};
     await expect(h.journal.execute(command())).rejects.toThrow('没有发送'); expect(h.request).not.toHaveBeenCalled();
   }
 });
 
 it('unknown namespace cannot read old identifiers or POST, verified different realm is independent', async () => {
   const h = harness(); await expect(h.journal.execute(command())).rejects.toThrow(); const a = [...h.values.values()][0];
-  h.setScope(null); expect(() => h.journal.read()).toThrow('尚未核对'); await expect(h.journal.execute(command())).rejects.toThrow(); expect(h.request).toHaveBeenCalledTimes(1);
+  h.setScope(null); await expect(h.journal.read()).rejects.toThrow('尚未核对'); await expect(h.journal.execute(command())).rejects.toThrow(); expect(h.request).toHaveBeenCalledTimes(1);
   for (const patch of [{ authorityId:id },{ dataEpoch:'2' }]) {
-    h.setScope({ ...verified,...patch }); expect(h.journal.read()).toBeNull(); await expect(h.journal.execute(command())).rejects.toThrow('lost');
+    h.setScope({ ...verified,...patch }); expect(await h.journal.read()).toBeNull(); await expect(h.journal.execute(command())).rejects.toThrow('lost');
   }
   expect(h.values.get(personalCommandStorageKey(verified))).toBe(a);
-  h.setScope({ ...verified,accessEpoch:'2' }); expect(() => h.journal.read()).toThrow('权限代次'); await expect(h.journal.recover()).rejects.toThrow('权限代次');
+  h.setScope({ ...verified,accessEpoch:'2' }); await expect(h.journal.read()).rejects.toThrow('权限代次'); await expect(h.journal.recover()).rejects.toThrow('权限代次');
 });
 
 it('late POST and GET after account or authority/access change preserve original record and never clear B', async () => {
@@ -109,7 +110,7 @@ it('a late original receipt cannot clear a newer pointer under the same namespac
 
 it('a successful status with an unbound resource remains pending until original metadata can be proved',async()=>{
   const h=harness(); h.request.mockResolvedValueOnce({id:messageId,revision:1,text:'different record',status:'active'} as never);
-  await expect(h.journal.execute(command())).rejects.toThrow('未绑定原记录'); expect(h.journal.read()?.messageId).toBe(messageId);
+  await expect(h.journal.execute(command())).rejects.toThrow('未绑定原记录'); expect((await h.journal.read())?.messageId).toBe(messageId);
   h.request.mockResolvedValueOnce(h.receipt() as never); await h.journal.recover(); expect(h.values.size).toBe(0);
 });
 
@@ -173,12 +174,40 @@ it('clear waiting for native lock cannot remove original pointer after session r
 });
 it('clear performs its exact-pointer comparison only after acquiring the same namespace lock',async()=>{
   const h=harness();await expect(h.journal.execute(command())).rejects.toThrow();const receipt=h.receipt();h.request.mockResolvedValueOnce(receipt as never);
-  const gate=waitForLock(),work=h.journal.recover();await vi.waitFor(()=>expect(gate.request).toHaveBeenCalledTimes(1));h.values.set(personalCommandStorageKey(verified),'new pointer');gate.grant();
-  await expect(work).rejects.toThrow('原个人资料操作');expect(h.values.get(personalCommandStorageKey(verified))).toBe('new pointer');expect(gate.request.mock.calls[0][0]).toBe(personalCommandStorageKey(verified));
+  const gate=waitForLock(),work=h.journal.recover();await vi.waitFor(()=>expect(gate.request).toHaveBeenCalledTimes(1));const slot=personalCommandStorageKey(verified),newRaw=JSON.stringify({...JSON.parse(h.values.get(slot)!),messageId:id});h.values.set(slot,newRaw);gate.grant();
+  await expect(work).rejects.toThrow('原个人资料操作');expect(h.values.get(slot)).toBe(newRaw);expect(gate.request.mock.calls[0][0]).toBe(slot);
 });
 it('native lock is released before POST and GET; only prepare and pointer cleanup hold it',async()=>{
   let held=0;const names:string[]=[];
   vi.stubGlobal('navigator',{locks:{request:async(name:string,options:LockOptions,action:(lock:Lock)=>unknown)=>{held++;names.push(name);try{return await action({name,mode:options.mode??'exclusive'} as Lock);}finally{held--;}}}});
-  const h=harness();h.request.mockImplementationOnce(async()=>{expect(held).toBe(0);expect(h.journal.read()?.messageId).toBe(messageId);throw new Error('lost');});await expect(h.journal.execute(command())).rejects.toThrow('lost');
+  const h=harness();h.request.mockImplementationOnce(async()=>{expect(held).toBe(0);expect((await h.journal.read())?.messageId).toBe(messageId);throw new Error('lost');});await expect(h.journal.execute(command())).rejects.toThrow('lost');
   const receipt=h.receipt();h.request.mockImplementationOnce(async()=>{expect(held).toBe(0);return receipt as never;});await h.journal.recover();expect(held).toBe(0);expect(names).toEqual([personalCommandStorageKey(verified),personalCommandStorageKey(verified)]);
+});
+
+it('imports only a verified legacy original, retains its LS bytes, and tombstone prevents stale resurrection',async()=>{
+  const h=harness();await expect(h.journal.execute(command())).rejects.toThrow();const slot=personalCommandStorageKey(verified),raw=h.values.get(slot)!,receipt=h.receipt();
+  h.values.clear();h.initialized?.clear();
+  h.legacyValues.set(slot,raw);
+  h.request.mockResolvedValueOnce(receipt as never);await h.journal.recover();
+  expect(h.legacyValues.get(slot)).toBe(raw);expect(await h.journal.read()).toBeNull();
+  await expect(h.journal.execute({...command(),body:{...command().body,messageId:id,id:messageId}})).rejects.toThrow('lost');
+  expect(h.legacyValues.get(slot)).toBe(raw);expect((await h.journal.read())?.messageId).toBe(id);
+});
+it('IDB refusal before commit sends zero POST while optional projection quota does not erase committed authority',async()=>{
+  const failed=harness();failed.slots.read=async()=>{throw new BrowserOperationSlotUnavailable();};await expect(failed.journal.execute(command())).rejects.toThrow('没有发送');expect(failed.request).not.toHaveBeenCalled();
+  const h=harness();h.storage.setItem=()=>{throw new Error('projection quota');};await expect(h.journal.execute(command())).rejects.toThrow('lost');expect((await h.journal.read())?.messageId).toBe(messageId);
+});
+it('unavailable IDB permits only original metadata GET from projection and cannot clear or replace it',async()=>{
+  const h=harness();await expect(h.journal.execute(command())).rejects.toThrow();const receipt=h.receipt(),raw=[...h.values.values()][0];
+  h.slots.read=async()=>{throw new BrowserOperationSlotUnavailable();};h.request.mockResolvedValueOnce(receipt as never);
+  expect((await h.journal.recover()).localPendingRetained).toBe(true);expect([...h.values.values()][0]).toBe(raw);
+  await expect(h.journal.execute(command())).rejects.toThrow('没有发送');expect(h.request).toHaveBeenCalledTimes(2);
+});
+it('late IDB read cannot reveal old metadata or dispatch after full scope changes',async()=>{
+  const h=harness(),read=h.slots.read;let release!:()=>void,started=false;const gate=new Promise<void>(resolve=>{release=resolve;});h.slots.read=async(...args)=>{started=true;await gate;return read(...args);};
+  const work=h.journal.execute(command());await vi.waitFor(()=>expect(started).toBe(true));h.setScope({...verified,accessEpoch:'2'});release();await expect(work).rejects.toThrow('尚未核对');expect(h.values.size).toBe(0);expect(h.request).not.toHaveBeenCalled();
+});
+it('unavailable IDB never chooses between contradictory legacy and projection originals',async()=>{
+  const h=harness();await expect(h.journal.execute(command())).rejects.toThrow();const slot=personalCommandStorageKey(verified),raw=h.values.get(slot)!,different=JSON.stringify({...JSON.parse(raw),messageId:id});h.legacyValues.set(slot,different);const before=[...h.legacyValues];
+  h.slots.read=async()=>{throw new BrowserOperationSlotUnavailable();};await expect(h.journal.recover()).rejects.toThrow('不一致');await expect(h.journal.execute(command())).rejects.toThrow('没有发送');expect(h.request).toHaveBeenCalledTimes(1);expect([...h.legacyValues]).toEqual(before);
 });
