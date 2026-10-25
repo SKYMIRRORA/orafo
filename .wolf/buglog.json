@@ -15384,6 +15384,343 @@
       "last_seen": "2026-10-25T08:09:31.117Z"
     },
     {
+      "id": "timeline-editing-powershell-inline-js-20261025",
+      "timestamp": "2026-10-25T08:49:18.645Z",
+      "error_message": "根用node -e跨PowerShell传带JSX引号的替换字符串，SyntaxError未执行写入；几次rg通配路径也未按shell展开。",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "跨shell字符串引号/路径glob语义不一致；并有一次查询尚未落盘的代理组件路径。",
+      "fix": "所有复杂替换写忽略目录mjs再node执行，rg按目录配-g筛选；先查已落盘路径，不改产品逻辑来迎合工具错误。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:49:18.645Z"
+    },
+    {
+      "id": "creative-team-knowledge-fixture-inputs-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "New knowledge PG fixtures were rejected by existing closed-input/verification/expiry contracts.",
+      "file": "backend/internal/data/knowledge_model_input_pg_test.go; backend/internal/harness/drama_knowledge_test.go",
+      "root_cause": "Fixtures reused response-only checkedAt, nil arrays, omitted pitfalls, or set permission expiry milliseconds after source expiry. One Meter test assumed released instead of original settled 0/0.",
+      "fix": "Corrected only test inputs/expectations; existing validators and billing states remain unchanged. Final targeted PG reruns passed.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "fixture"
+      ],
+      "occurrences": 5,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-contract-route-fixture-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Actual authenticated drama routes=27, isolated documented routes=23.",
+      "file": "backend/internal/httpapi/drama_production_openapi_test.go",
+      "root_cause": "The old isolated route fixture registered the original family but omitted the newly registered four-route knowledge family. Real OpenAPI registration already included it.",
+      "fix": "Register the same knowledge family in the route-parity test without reducing exact equality; r2 passed.",
+      "tags": [
+        "creative-team",
+        "openapi",
+        "test"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-mixed-purge-flags-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "A second context purge dropped the first context deletion flag in Run and frozen metadata.",
+      "file": "backend/internal/dramacontext/purge.go",
+      "root_cause": "The extracted one-kind metadata replacement did not preserve pre-existing flags; string renaming could not safely represent both contexts.",
+      "fix": "Keep both existing typed flags and set the current kind explicitly; pure and both-order PG tests now pass.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "memory",
+        "purge"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-pg-port-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Own PG start initially used its default 5432 instead of task port 55633.",
+      "file": ".local/creative-team-verification/pgdata",
+      "root_cause": "pg_ctl start does not reuse the previously supplied -o port option unless explicitly supplied again.",
+      "fix": "Verified exact own process/data path, stopped only that process and restarted with -o -p 55633; shared services unchanged.",
+      "tags": [
+        "creative-team",
+        "test-environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-browser-r1-locator-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Strict getByLabel knowledge permission locator matched the region and two form controls.",
+      "file": "e2e/drama-knowledge.spec.ts",
+      "root_cause": "Partial accessible-label matching was ambiguous after the real candidate import. No Run or supplier send occurred.",
+      "fix": "Use the exact region role/name; retain the full first failure report and rerun with a fresh isolated fixture.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:47:48.167984+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-sibling-key-20261025",
+      "timestamp": "2026-10-25T06:47:48.167984+00:00",
+      "error_message": "Real UI2 contained seven duplicate project memory panels after knowledge/help updates.",
+      "file": "web/components/canvas/drama-rework-panel.tsx",
+      "root_cause": "The memory and knowledge siblings shared the identical React key for the same scoped access epoch. Reconciliation reused the wrong sibling identity and retained duplicate DOM.",
+      "fix": "Prefix the exact scoped keys with memory: and knowledge:, preserving scope/access reset and independent selection. Fresh real R4 confirmed one instance, four help round trips, independent selections and no duplicate-key console messages.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "memory",
+        "react",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-usage-operation-id-20261025",
+      "timestamp": "2026-10-25T07:24:26.898202+00:00",
+      "error_message": "Real UI3 completed both supplier steps and candidate, but the knowledge usage client rejected its original receipt.",
+      "file": "web/lib/orafo/drama-project-knowledge.ts",
+      "root_cause": "The client wrongly required a UUID operationId. The original Runtime issues runID-step-0001 identities; plan/task/run IDs remain UUIDs.",
+      "fix": "Validate the bounded original operation ID against the exact runId and step, retain all scope/ref checks, and test altered-run/step rejection. Fresh complete R4 passed with two original supplier steps and exact original use metadata.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "usage",
+        "contract",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-review-expiry-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "A review using its own knowledge remained displayed eligible after its permission naturally expired.",
+      "file": "backend/internal/harness/drama_agents_candidates_http.go",
+      "root_cause": "Candidate projection checked only writer provenance; the independent reviewer may select an additional source.",
+      "fix": "Check each otherwise eligible review against its own original refs; real 8-second expiry PG confirms only that review blocks while writer/history remain unchanged.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "expiry",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-public-policy-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "Merged strict public prepare-policy schema omitted knowledgePolicy, and older policy snapshots would acquire an empty retrieval mode.",
+      "file": "backend/internal/httpapi/creative_team_prepare_policy_openapi.go; backend/internal/harness/drama_prepare_policy.go",
+      "root_cause": "The upstream public schema is manual; a new non-pointer field marshaled zero mode into old immutable snapshots.",
+      "fix": "Register the exact optional bounded public policy; custom marshaling preserves absent old fields and current policy values. Strict public-schema and historical-receipt tests verify both.",
+      "tags": [
+        "creative-team",
+        "openapi",
+        "compatibility"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-adoption-lock-spy-20261025",
+      "timestamp": "2026-10-25T07:54:16.037773+00:00",
+      "error_message": "Two existing adoption lock-order spy cases failed with unexpected adoption scan.",
+      "file": "backend/internal/data/drama_script_adoption_test.go",
+      "root_cause": "The spy omitted the newly required first membership SHARE read, leaving the next six-column row at a one-column scan.",
+      "fix": "Model and assert all eight exact lock/replay steps, exhaust rows and retain strict no-write/no-precommit guards; targeted pure rerun passed, full data rerun recorded separately.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "test",
+        "locks"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:54:16.037773+00:00"
+    },
+    {
+      "id": "creative-team-knowledge-migration-collision-20261025",
+      "timestamp": "2026-10-25T08:39:18.520284+00:00",
+      "error_message": "Fresh main delivered product migration123 while the unpublished knowledge branch also used123; an auxiliary audit incorrectly assumed all historic numeric prefixes unique.",
+      "file": "backend/migrations/124_knowledge_model_input.sql",
+      "root_cause": "Parallel tasks advanced after the initial reservation check; historic migration IDs use full filenames and include established same-number prefixes.",
+      "fix": "Coordinate with the original integration chat, preserve published product123, rename unpublished knowledge to124 with exact SQL content, verify new123/124 and rerun full migration/targeted PG; never reorder historic migrations.",
+      "tags": [
+        "creative-team",
+        "knowledge",
+        "integration",
+        "migration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:39:18.520284+00:00"
+    },
+    {
+      "id": "timeline-editing-full-command-receipts-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "普通时间线七类命令已有真实编辑执行，但缺少可持久核验完整原请求、成功或明确拒绝的通用回执，丢响应后不能只靠原ID证明结果。",
+      "file": "backend/internal/data/command_receipt.go; backend/internal/data/timeline_command_receipt.go; backend/internal/data/text_revision_admission.go; backend/migrations/125_timeline_command_receipts.sql",
+      "root_cause": "完整回执覆盖名单及各准入重复检查未纳入普通剪辑命令；当前快照相等不能证明某个原命令成功，也不能替代原canonical request、event、result和changes。",
+      "fix": "向现有原命令回执窄接timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及限定目标的command.undo；125前向迁移保留123完整名单，124知识迁移不改该CHECK。按原canonical hash/event/result/changes核验，同actor和当前权限读取；永久拒绝按既有规则完整保存，unknown只GET原ID。原专用fades回执保持。真实PG/HTTP最终专项21项PASS、0FAIL、0SKIP；CommandReceipt GET单连接专项不代表全系统单连接已验。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "command-receipt",
+        "migration",
+        "real-pg"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-pg-cas-held-lease-fixture-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "TestTimelineCommandReceiptPGRejectionConcurrencyActorAndSingleConnection首轮未取得预期完整revision_conflict拒绝回执，兼容组重复暴露同一夹具失败。",
+      "file": "backend/internal/data/timeline_command_receipt_pg_test.go",
+      "root_cause": "夹具先把expected改旧再调用executeWithEditLeases，原lease-requirements预检正确提前拒绝，尚未进入应被验证的Store.Execute原命令CAS受理链。",
+      "fix": "复用已经实际取得的lease，再直接以旧CAS调用Store.Execute，验证真实原命令拒绝回执；不放松租约或CAS生产门禁。保留initial和compatibility-initial中的同一失败，最终receipt专项21项PASS、0FAIL、0SKIP，不把重复编译版本失败算成两项业务缺陷。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "test-fixture",
+        "lease",
+        "real-pg"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-audio-prepared-mock-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "前端全量首轮film-audio-use.test.ts两例原期望caption而得到caption-failed；该轮3158PASS、2FAIL、3条件pending。",
+      "file": "web/lib/orafo/film-audio-use.test.ts",
+      "root_cause": "旧音频用例mock仍按旧直接发送协议，未具备新prepared transport所需的合法UUID、持久storage与完整原命令ACK，因而在字幕命令journal校验处失败。",
+      "fix": "只更新测试夹具为prepared transport、合法UUID、可回读storage及完整ACK，不修改生产音频采用或字幕对齐语义。保留首轮两项失败；web-all-r2记录3160PASS、0FAIL、3条件pending，pending不算通过。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "audio",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-export-await-original-pointer-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "只读对抗发现导出await准备期间可新增timeline pending，另一窗口的晚到prepare可覆盖已受理的active原ID；首次末门修复又可能在零POST时留下永远查不到的活动导出ID。",
+      "file": "web/lib/orafo/film-export-entry.ts; web/components/timeline/film-export-dialog.tsx; web/lib/orafo/film-export-entry.test.ts",
+      "root_cause": "导出只在入口读pending和active pointer，await onSave、快照、prepare后未在POST紧前复核；预先持久化prepared身份后，真正未派发与已调用POST但丢ACK未分开。",
+      "fix": "onSave和快照后重核pending，helper在POST紧前运行beforePost及requireOriginal；write(value,expectedOriginal)只在prepare前观察的原值仍相同时写入，不能覆盖另一窗口。仅模块私有Symbol证明live input.start尚未调用时记录独立not_sent，并只在当前key精确等于本prepared时恢复previous/null；调用start前即置dispatched=true，其后丢ACK或离页保原unknown身份。Dialog回读currentOriginal。真实interleave、pending、not_sent可明确新ID、伪flag不可清除等33项专项通过，保留各轮日志。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "export",
+        "concurrency",
+        "unknown-recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-browser-generation-waits-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "真实页面Round1两例等旧的“生成”按钮超时，0次供应商调用；Round2首例等第二个候选超时。",
+      "file": "e2e/timeline-editing.integration.spec.ts",
+      "root_cause": "Round1选择器未匹配现有图片入口；Round2只等API中出现候选便立即再次点击，原Run尚未在客户端进入terminal，现有pending门禁正确阻止第二次派发。",
+      "fix": "测试使用实际入口，并在继续第二次明确生成前等待原Run客户端terminal及对应候选badge，仍沿原Run和候选ID核验；不绕过制作pending门禁、不将零provider定位失败写成模型失败。保留Round1/2首验日志与后续各轮证据，不把夹具等待修正单独当成商业视频质量验收。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "browser",
+        "test-fixture",
+        "original-run"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-pending-aria-busy-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "真实页面Round2恢复用例断言时间线pending时aria-busy应为false失败，DOM仍报告true；原GET恢复按钮当时本可点击，并非恢复死锁。",
+      "file": "web/components/timeline/film-timeline.tsx; e2e/timeline-editing.integration.spec.ts",
+      "root_cause": "aria-busy使用包含持久unknown pending的总busy状态，把需要用户GET原回执的状态错误声明为整个区域仍在加载。",
+      "fix": "该属性改用incomingBusy表达真正进入中的忙碌状态，原pending编辑/导出门禁与可点击GET保持；保留先失败再回归记录。后续页面轮次的其他超时另按实际证据处理，不能把属性修复冒称所有页面用例已通过。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "accessibility",
+        "browser"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-linux-fresh-cwd-copy-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "fresh Linux Go runner指向尚未复制到容器的新cwd而报ENOENT，该次没有执行测试。",
+      "file": ".local/integration-verification/timeline-editing/linux-freeze-r1.log",
+      "root_cause": "创建主机冻结快照不等于容器已有同名源码目录；旧挂载位置不能替代新fresh cwd的实际文件。",
+      "fix": "用原生docker cp复制本轮冻结源码到指定fresh目录，逐文件比SHA256后再用该cwd执行Go；保留ENOENT首轮并按实际测试报告计数，不将失败启动算测试PASS，不以旧快照代替最终源码。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "local-tooling",
+        "linux",
+        "source-digest"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-cli-catalog-uu-import-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "合并中CLI目录模块仍为UU时直接运行生成器，先import该冲突模块而失败，尚未完成全量再生。",
+      "file": "scripts/update-cli-catalog.mjs; packages/cli",
+      "root_cause": "生成器启动依赖当前目录模块；未解决的冲突文本不能作为可执行输入，直接生成无法跳过该import阶段。",
+      "fix": "先以HEAD合法blob作本次生成的启动种子，再沿合并后完整服务端路由和合同重新生成及检查，保留双方功能和734项完整目录；种子不是最终ours覆盖，不删除远端新增项来凑通过。保留首轮冲突导入错误。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "merge",
+        "generation",
+        "cli"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
+      "id": "timeline-editing-typescript-test-fixtures-20261025",
+      "timestamp": "2026-10-25T09:38:37.344Z",
+      "error_message": "前端类型检查迭代先报timeline-command-journal测试UUID类型不匹配，后报film-export-entry测试TS2502自引用typeof及PlannedCommand缺refetchAfter。",
+      "file": "web/lib/orafo/timeline-command-journal.test.ts; web/lib/orafo/film-export-entry.test.ts",
+      "root_cause": "新测试夹具把普通string当UUID模板类型，回调参数用自身typeof作注解，且构造PlannedCommand遗漏必需字段；Vitest断言通过不等于tsc通过。",
+      "fix": "仅将夹具改为合法UUID类型、明确独立类型及完整refetchAfter等原合同字段，保留typecheck-r1/r3等各轮失败，逐轮重新检查类型及专项；不把修测试类型冒称生产导出或音频逻辑修复，也不因33项测试通过忽略tsc。",
+      "tags": [
+        "R-1023-04",
+        "timeline",
+        "typescript",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:38:37.344Z"
+    },
+    {
       "id": "durable-drafts-local-save-validation-20261025",
       "timestamp": "2026-10-25T07:34:01.556854+00:00",
       "error_message": "Malformed JSON/readback failure/key-writer mismatch and a 4001-character option could throw or misstate durable save.",
@@ -15838,178 +16175,6 @@
       "last_seen": "2026-10-25T09:08:45.124Z"
     },
     {
-      "id": "creative-team-knowledge-fixture-inputs-20261025",
-      "timestamp": "2026-10-25T06:47:48.167984+00:00",
-      "error_message": "New knowledge PG fixtures were rejected by existing closed-input/verification/expiry contracts.",
-      "file": "backend/internal/data/knowledge_model_input_pg_test.go; backend/internal/harness/drama_knowledge_test.go",
-      "root_cause": "Fixtures reused response-only checkedAt, nil arrays, omitted pitfalls, or set permission expiry milliseconds after source expiry. One Meter test assumed released instead of original settled 0/0.",
-      "fix": "Corrected only test inputs/expectations; existing validators and billing states remain unchanged. Final targeted PG reruns passed.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "fixture"
-      ],
-      "occurrences": 5,
-      "last_seen": "2026-10-25T06:47:48.167984+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-contract-route-fixture-20261025",
-      "timestamp": "2026-10-25T06:47:48.167984+00:00",
-      "error_message": "Actual authenticated drama routes=27, isolated documented routes=23.",
-      "file": "backend/internal/httpapi/drama_production_openapi_test.go",
-      "root_cause": "The old isolated route fixture registered the original family but omitted the newly registered four-route knowledge family. Real OpenAPI registration already included it.",
-      "fix": "Register the same knowledge family in the route-parity test without reducing exact equality; r2 passed.",
-      "tags": [
-        "creative-team",
-        "openapi",
-        "test"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T06:47:48.167984+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-mixed-purge-flags-20261025",
-      "timestamp": "2026-10-25T06:47:48.167984+00:00",
-      "error_message": "A second context purge dropped the first context deletion flag in Run and frozen metadata.",
-      "file": "backend/internal/dramacontext/purge.go",
-      "root_cause": "The extracted one-kind metadata replacement did not preserve pre-existing flags; string renaming could not safely represent both contexts.",
-      "fix": "Keep both existing typed flags and set the current kind explicitly; pure and both-order PG tests now pass.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "memory",
-        "purge"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T06:47:48.167984+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-pg-port-20261025",
-      "timestamp": "2026-10-25T06:47:48.167984+00:00",
-      "error_message": "Own PG start initially used its default 5432 instead of task port 55633.",
-      "file": ".local/creative-team-verification/pgdata",
-      "root_cause": "pg_ctl start does not reuse the previously supplied -o port option unless explicitly supplied again.",
-      "fix": "Verified exact own process/data path, stopped only that process and restarted with -o -p 55633; shared services unchanged.",
-      "tags": [
-        "creative-team",
-        "test-environment"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T06:47:48.167984+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-browser-r1-locator-20261025",
-      "timestamp": "2026-10-25T06:47:48.167984+00:00",
-      "error_message": "Strict getByLabel knowledge permission locator matched the region and two form controls.",
-      "file": "e2e/drama-knowledge.spec.ts",
-      "root_cause": "Partial accessible-label matching was ambiguous after the real candidate import. No Run or supplier send occurred.",
-      "fix": "Use the exact region role/name; retain the full first failure report and rerun with a fresh isolated fixture.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "browser"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T06:47:48.167984+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-sibling-key-20261025",
-      "timestamp": "2026-10-25T06:47:48.167984+00:00",
-      "error_message": "Real UI2 contained seven duplicate project memory panels after knowledge/help updates.",
-      "file": "web/components/canvas/drama-rework-panel.tsx",
-      "root_cause": "The memory and knowledge siblings shared the identical React key for the same scoped access epoch. Reconciliation reused the wrong sibling identity and retained duplicate DOM.",
-      "fix": "Prefix the exact scoped keys with memory: and knowledge:, preserving scope/access reset and independent selection. Fresh real R4 confirmed one instance, four help round trips, independent selections and no duplicate-key console messages.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "memory",
-        "react",
-        "browser"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T07:54:16.037773+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-usage-operation-id-20261025",
-      "timestamp": "2026-10-25T07:24:26.898202+00:00",
-      "error_message": "Real UI3 completed both supplier steps and candidate, but the knowledge usage client rejected its original receipt.",
-      "file": "web/lib/orafo/drama-project-knowledge.ts",
-      "root_cause": "The client wrongly required a UUID operationId. The original Runtime issues runID-step-0001 identities; plan/task/run IDs remain UUIDs.",
-      "fix": "Validate the bounded original operation ID against the exact runId and step, retain all scope/ref checks, and test altered-run/step rejection. Fresh complete R4 passed with two original supplier steps and exact original use metadata.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "usage",
-        "contract",
-        "browser"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T07:54:16.037773+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-review-expiry-20261025",
-      "timestamp": "2026-10-25T07:54:16.037773+00:00",
-      "error_message": "A review using its own knowledge remained displayed eligible after its permission naturally expired.",
-      "file": "backend/internal/harness/drama_agents_candidates_http.go",
-      "root_cause": "Candidate projection checked only writer provenance; the independent reviewer may select an additional source.",
-      "fix": "Check each otherwise eligible review against its own original refs; real 8-second expiry PG confirms only that review blocks while writer/history remain unchanged.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "expiry",
-        "projection"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T07:54:16.037773+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-public-policy-20261025",
-      "timestamp": "2026-10-25T07:54:16.037773+00:00",
-      "error_message": "Merged strict public prepare-policy schema omitted knowledgePolicy, and older policy snapshots would acquire an empty retrieval mode.",
-      "file": "backend/internal/httpapi/creative_team_prepare_policy_openapi.go; backend/internal/harness/drama_prepare_policy.go",
-      "root_cause": "The upstream public schema is manual; a new non-pointer field marshaled zero mode into old immutable snapshots.",
-      "fix": "Register the exact optional bounded public policy; custom marshaling preserves absent old fields and current policy values. Strict public-schema and historical-receipt tests verify both.",
-      "tags": [
-        "creative-team",
-        "openapi",
-        "compatibility"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T07:54:16.037773+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-adoption-lock-spy-20261025",
-      "timestamp": "2026-10-25T07:54:16.037773+00:00",
-      "error_message": "Two existing adoption lock-order spy cases failed with unexpected adoption scan.",
-      "file": "backend/internal/data/drama_script_adoption_test.go",
-      "root_cause": "The spy omitted the newly required first membership SHARE read, leaving the next six-column row at a one-column scan.",
-      "fix": "Model and assert all eight exact lock/replay steps, exhaust rows and retain strict no-write/no-precommit guards; targeted pure rerun passed, full data rerun recorded separately.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "test",
-        "locks"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T07:54:16.037773+00:00"
-    },
-    {
-      "id": "creative-team-knowledge-migration-collision-20261025",
-      "timestamp": "2026-10-25T08:39:18.520284+00:00",
-      "error_message": "Fresh main delivered product migration123 while the unpublished knowledge branch also used123; an auxiliary audit incorrectly assumed all historic numeric prefixes unique.",
-      "file": "backend/migrations/124_knowledge_model_input.sql",
-      "root_cause": "Parallel tasks advanced after the initial reservation check; historic migration IDs use full filenames and include established same-number prefixes.",
-      "fix": "Coordinate with the original integration chat, preserve published product123, rename unpublished knowledge to124 with exact SQL content, verify new123/124 and rerun full migration/targeted PG; never reorder historic migrations.",
-      "tags": [
-        "creative-team",
-        "knowledge",
-        "integration",
-        "migration"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T08:39:18.520284+00:00"
-    },
-    {
       "id": "r1025-tool-connection-card-density-20261025",
       "error_message": "用户要求创作工具和插件与连接的卡片也参考创作技能页面，样式统一并整体再紧凑。",
       "file": "web/components/creation-resource-hub.css;web/components/creative-tool-directory.tsx",
@@ -16057,6 +16222,66 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T09:34:55.177Z"
+    },
+    {
+      "id": "timeline-editing-floating-controls-overlap-20261025",
+      "timestamp": "2026-10-25T09:49:27.538Z",
+      "error_message": "Round3 real export click intercepted by assistant textarea",
+      "file": "web/components/canvas/workspace-shell.css",
+      "root_cause": "Timeline grew to420/480px while canvas/chat/drawer still used248/264px offsets; mobile specific rules also overrode new height.",
+      "fix": "Use existing --film-panel-height for all timeline siblings; exclude timeline from old mobile drawer rules. Real elementFromPoint and1440/390 screenshots verified.",
+      "tags": [
+        "timeline",
+        "integration",
+        "R-1023-04"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:49:27.538Z"
+    },
+    {
+      "id": "timeline-editing-refresh-lease-undo-fixture-20261025",
+      "timestamp": "2026-10-25T09:49:27.538Z",
+      "error_message": "Round3 undo did not POST because old client lease remained held",
+      "file": "e2e/timeline-editing.integration.spec.ts",
+      "root_cause": "Reload intentionally creates a new client while original60second lease remains authoritative; test assumed undo immediately dispatches.",
+      "fix": "Keep409/not_sent guard, prove no undo command/generation/cost change; read original lease untilavailable and issue a second explicit undo with new ID. No TTL or ownership change.",
+      "tags": [
+        "timeline",
+        "integration",
+        "R-1023-04"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:49:27.538Z"
+    },
+    {
+      "id": "timeline-editing-repeated-account-credits-20261025",
+      "timestamp": "2026-10-25T09:49:27.538Z",
+      "error_message": "Round4 video credits_insufficient with not_dispatched",
+      "file": "e2e/timeline-editing.integration.spec.ts",
+      "root_cause": "Repeated real loopback generations consumed normal trial balance in the shared isolated test account.",
+      "fix": "Preserve failure/old ledger and use ordinary blank-invitation registration for a separate trial workspace per final test; keep exact quotes/confirmations/Meter and commercial0.",
+      "tags": [
+        "timeline",
+        "integration",
+        "R-1023-04"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:49:27.538Z"
+    },
+    {
+      "id": "timeline-editing-render-picture-gap-fixture-20261025",
+      "timestamp": "2026-10-25T09:49:27.538Z",
+      "error_message": "Round5 final render-plan rejected render_picture_gap",
+      "file": "e2e/timeline-editing.integration.spec.ts",
+      "root_cause": "Trimming U1 while preserving U2 at3s deliberately left2–3s empty; final renderer correctly refuses an incomplete picture lane.",
+      "fix": "Keep the gate and failure; after proving only-U1 replacement, explicitly preview/confirm original image coverage at2–3s in normal UI, preserve U2 and all old clips, then freeze final edited snapshot before export.",
+      "tags": [
+        "timeline",
+        "integration",
+        "R-1023-04"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T09:49:27.538Z"
     }
   ]
 }

@@ -13887,7 +13887,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Read a supported complete original command receipt, including take.reuse, novel.episode.link, novel.episode.prop.reuse and server-verified native prop create/update; scoped actor and canonical request must match. Historical result survives later editing or deletion. No execution, current-entity guessing, legacy backfill or automatic resubmission */
+        /** Read a supported complete original command receipt, including take.reuse, novel.episode.link, novel.episode.prop.reuse and server-verified native prop create/update. Timeline families timeline.edit, clip.upsert, clip.replaceTake, clip.audio.fades.set, caption.upsert, caption.delete, track.update and their command.undo require the original actor and current project visibility, including same-actor read tokens. The complete canonical request, event and historical result are verified after later editing or projection deletion. not_found and legacy_unverifiable never prove failure or permit automatic resubmission. GET does not execute or guess success from the current snapshot */
         get: {
             parameters: {
                 query: {

@@ -1,3 +1,8 @@
+2026-10-25，R-1023-04时间线/剪辑进度前进：原素材/Take已从真实制作结果接同一FilmTimeline，明确选材/单处裁剪拆分换Take、持久原命令GET恢复及原CAS人工撤销接回固定MP4/SRT与完整ZIP普通回开。镜头计划不当实际剪辑，打开不自动装配，选材不自动采用；原费用/首帧/unknown保持。隔离真实页面2条、所选Go22、合后前端3357项通过/3原条件跳过，未共享部署/未验商业质量，见固定R04交接。
+
+R04时间线Git收口：任务f700e0485d27406ab674a8548ecf9b15adf824e3已推GitHub并回读；独立交付树从fresh24319282正常no-ff合入，完整tree严格相同后仅补交付回执/投影。最终主线SHA及推送回读沿本段正常合并历史核对；125/本批前端未共享部署，自有测试服务已精确全停，证据留家。下一步按原方案余项/共享兼容部署单独接续，不把原G5记录互链冒称本批完成。
+
+
 2026-10-25，R-1025-01工具/连接紧凑卡片已本机上线：09:26:39.446Z（17:26:39SGT）静态窄发布，actual durable929两overlay仍929/保927，manifest590996fdd335218b0d861c48af44bb7954a69cc98a8bba405e6c221795850d6d，index1d6cc9147dbbe7ca6e72824f978e9e4c9f216ece6e61b569d12fc0afeaad54e8，JS DGXXe9eC/CSS DUIt8nGU，ready200。候选类型27.228秒/Vite6.072秒/7UI全过；根IAB真实工具1154宽18卡/连接1280宽6卡全132px/20圆角、右上详情，四模型配置/两引擎未就绪与error[]及精确新assets已核。09:27:43Z最终audit通过，260Web/257旧assets/23旧frontendmetadata/3411nonWeb/原5PID/46tracked25untracked/index/Git保持，0DB/启停/模型。旧developer页未触，两结果tab保留，主站原生图已目视未导出PNG、手机仅候选不冒主站；远端未改、视觉待评阅。后续live输入本任务.local/resources-cards-publish-20261025/candidate/source929，不回旧durable，Git/投影最后交付根接续，固定R1025交接；旧发布前记录保各时点。
 
 2026-10-25 17:20 SGT，R-1025-02 GitHub主线交付：fresh master cc599208的知识输入/团队知识/migration124与资源/商品功能均已保留，正常合并98ec220b8d0753ebd24b5ceb7f703d68d559923d已普通推送origin/master并ls-remote逐SHA回读一致。合后3304项前端通过/3原条件skip、完整类型/Studio/2652模块构建、14帮助/4导出、最终21UI单次通过，830源和全部产物前后同hash；backend/CLI子树与cc599严格相同。原5173仅本轮929输入草稿窄发布，新增知识/商品源码不借Git部署；商品未提交配置/构图、知识查询仍RAM，确认/批准不自动恢复。原共享master/WIP/服务不动，本次随后仅记录这次已完成交付的纯文档回执，不自指循环。详docs/handoffs/R-1025-02-durable-creation-drafts.md。

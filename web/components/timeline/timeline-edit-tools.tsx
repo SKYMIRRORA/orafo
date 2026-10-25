@@ -29,8 +29,10 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
   const [working, setWorking] = useState(false);
   const sending = useRef(false);
   const tracks = (view.tracks ?? []).filter(track => track.kind === "video" || track.kind === "audio");
-  const materials: TimelineMaterial[] = view.materials?.length ? view.materials : view.media.map(item => ({ entityId: item.shotId, takeId: item.takeId, mimeType: item.mimeType, durationMs: item.durationMs }));
+  const materials: TimelineMaterial[] = view.materials?.length ? view.materials : view.media.map(item => ({ entityId: item.shotId, takeId: item.takeId, mimeType: item.mimeType, durationMs: item.durationMs, selected: true }));
   const material = materials.find(item => item.takeId === selectedTake);
+  const materialSource = material ? view.sources?.[material.takeId] : undefined;
+  const materialUsages = material ? [...view.picture, ...view.narration].filter(item => item.takeId === material.takeId) : [];
   const selectedTrack = tracks.find(track => track.id === clip?.trackId);
   const disabled = busy || working;
   const stale = !!proposal && !timelinePreviewIsCurrent(view, proposal);
@@ -88,8 +90,11 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
     <details className="film-material-picker" open={materialOpen} onToggle={event => { if (event.currentTarget.open !== form.materialOpen) field('materialOpen', event.currentTarget.open); }}>
       <summary>选段组接</summary>
       <div className="film-edit-fields">
-        <label>素材<select aria-label="组接素材" value={selectedTake} disabled={disabled} onChange={event => choose(event.target.value)}><option value="">选择工程中的真实素材</option>{materials.map(item => <option value={item.takeId} key={item.takeId}>{item.title || view.titles[item.entityId] || "素材"} · {item.mimeType.split("/")[0]} · {item.takeId.slice(0, 8)}</option>)}</select></label>
+        <label>素材<select aria-label="组接素材" value={selectedTake} disabled={disabled} onChange={event => choose(event.target.value)}><option value="">选择工程中的真实素材</option>{materials.map(item => <option value={item.takeId} key={item.takeId}>{item.title || view.titles[item.entityId] || "素材"} · {item.mimeType.split("/")[0]} · {item.selected === true ? "节点已采用" : "节点未采用"} · {item.takeId.slice(0, 8)}</option>)}</select></label>
+        {selectedTake && !material && <p role="status">原选择已不可用。没有借用其他素材，请刷新后明确重新选择。</p>}
         {material && <>
+          <p className="film-tool-note">原 Take：<code>{material.takeId}</code>{material.assetId && <> · 原 Asset：<code>{material.assetId}</code></>}{material.sourceRunId && <> · 来源 Run：<code>{material.sourceRunId}</code></>}。当前用于 {materialUsages.length} 处片段。{material.selected === true ? "节点已采用；本次仍仅编辑列出的使用位置。" : "节点未采用；确认组接仅使用这份原件，不改变节点采用，也不替换其他片段。"}</p>
+          {materialSource && (material.mimeType.startsWith("image/") ? <img src={materialSource.url} alt="组接素材实际预览" style={{ maxWidth: 240, maxHeight: 135, objectFit: "contain" }} /> : material.mimeType.startsWith("video/") ? <video src={materialSource.url} controls playsInline preload="metadata" aria-label="组接素材实际预览" style={{ maxWidth: 240, maxHeight: 135 }} /> : <audio src={materialSource.url} controls preload="metadata" aria-label="组接素材实际预览" />)}
           <label>轨道<select aria-label="目标轨道" value={trackId} disabled={disabled} onChange={event => setTrackId(event.target.value)}>{tracks.map(track => <option key={track.id} value={track.id}>{track.name || track.kind}{track.locked ? "（已锁定）" : ""}</option>)}</select></label>
           <label>源入点<input data-draft-field="timeline-material-in" aria-label="素材源入点" type="number" step={0.001} min={0} value={sourceIn} disabled={disabled} onChange={event => setSourceIn(Number(event.target.value))} /></label>
           <label>{material.mimeType.startsWith("image/") ? "显示时长" : "源出点"}<input data-draft-field="timeline-material-out" aria-label="素材源出点" type="number" step={0.001} min={0} value={sourceOut} disabled={disabled} onChange={event => setSourceOut(Number(event.target.value))} /></label>

@@ -18,6 +18,8 @@ import {
 import { replaceOffers, replaceTakeCommand, type ReplaceCandidate } from "@/lib/orafo/replace-take";
 import { formatDuration } from "@/lib/studio";
 import { TimelineEditTools } from "./timeline-edit-tools";
+import { TimelineRecovery } from "./timeline-recovery";
+import type { TimelineCommandScope } from "@/lib/orafo/timeline-command-journal";
 import { FunctionHelp } from "@/components/function-help";
 import { EditorDraftStatus } from "@/components/editor-draft-status";
 import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
@@ -73,7 +75,9 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
 
 type ExportShot = { id: string; duration: number; kind?: string; notes?: string; title?: string; image?: string; takeId?: string };
 
-export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, draftScope }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; draftScope?: readonly string[] }) {
+export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered, draftScope }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[] }) {
+  const [pendingCommands, setPendingCommands] = useState(0);
+  const busy = incomingBusy || pendingCommands > 0;
   const durableScope = [...(draftScope ?? ['preview']), 'timeline-form'];
   const localDraft = useEditorDraft(durableScope, parseTimelineFormDraft);
   const localKey = JSON.stringify(durableScope);
@@ -253,7 +257,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
   const lane = (kind: "picture" | "narration") => (kind === "picture" ? view?.picture ?? [] : view?.narration ?? []);
 
   return (
-    <section ref={root} className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={busy}>
+    <section ref={root} className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={incomingBusy}>
       <div className="film-timeline-bar">
         <button type="button" aria-label={playing ? "暂停" : "播放"} disabled={!view || busy} onClick={() => setPlaying((value) => !value)}>{playing ? "暂停" : "播放"}</button>
         <span>{clock(tick)} / {clock(duration)}</span>
@@ -385,6 +389,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy, apiRef, 
         )}
       </fieldset>}
       {!readOnly && view && <TimelineEditTools view={view} busy={busy} onEdit={onEdit} clip={selected?.kind === 'caption' ? undefined : [...view.picture, ...view.narration].find(item => item.id === selected?.id)} playheadTick={Math.round(tick)} draftScope={draftScope} />}
+      {!readOnly && commandScope && <TimelineRecovery scope={commandScope} busy={incomingBusy} onRecovered={onRecovered} onPendingChange={setPendingCommands} onUndo={command => onEdit([command])} />}
       {readOnly && <p className="film-tool-note">历史时间线只读。回看不会装配、采用或重新生成。</p>}
       </div>
     </section>

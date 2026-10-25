@@ -165,16 +165,16 @@ export function createProjectRow(input: { name: string; kind: string; descriptio
   return api.request<ProjectRow>("POST", "/projects", input, { "Idempotency-Key": crypto.randomUUID() });
 }
 
-function commandBody(session: Session, index: SyncIndex, command: PlannedCommand, commandId: string, correlationId: string) {
+function commandBody(identity: { workspaceId: string; actorId: string }, index: Pick<SyncIndex, "projectId" | "branchId">, command: PlannedCommand, commandId: string, correlationId: string) {
   return {
     schemaVersion: 1,
     commandId,
     correlationId,
     type: command.type,
-    workspaceId: session.workspace.id,
+    workspaceId: identity.workspaceId,
     projectId: index.projectId,
     branchId: index.branchId,
-    actor: { kind: "user" as const, id: session.user.id },
+    actor: { kind: "user" as const, id: identity.actorId },
     scope: { entityIds: command.entityIds, ...(command.usageIds?.length ? { usageIds: command.usageIds } : {}) },
     expectedRevisions: command.expected,
     payload: command.payload,
@@ -188,7 +188,7 @@ function collaborationSecret() {
   return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-async function presenceClient(index: SyncIndex) {
+async function presenceClient(index: Pick<SyncIndex, "projectId" | "branchId">) {
   const key = `${index.projectId}:${index.branchId}`;
   const client = presenceClients.get(key) ?? { clientId: crypto.randomUUID(), clientToken: collaborationSecret(), leaseToken: collaborationSecret(), sequence: 0 };
   client.sequence += 1;
@@ -204,22 +204,41 @@ async function presenceClient(index: SyncIndex) {
 
 // keepalive lets a command that is already on its way finish even if the page is reloaded or closed.
 export function sendCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
-  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, commandBody(session, index, command, crypto.randomUUID(), crypto.randomUUID()), {}, { keepalive: true });
+  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, commandBody({ workspaceId: session.workspace.id, actorId: session.user.id }, index, command, crypto.randomUUID(), crypto.randomUUID()), {}, { keepalive: true });
 }
 
 type LeaseProof = { resourceKind: string; resourceId: string; clientId: string; token: string; generation: number };
 
-// Timeline writes are refused until this window holds the edit lease the server asks for.
-export async function sendLeasedCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
-  const body = commandBody(session, index, command, crypto.randomUUID(), crypto.randomUUID());
+export type PreparedLeasedCommand = ReturnType<typeof commandBody>;
+export type PreparedLeasedCommandGuards = { isCurrent?: () => boolean; beforePost?: () => void };
+const locallyNotDispatched = new WeakSet<Error>();
+const notDispatchedCauses = new WeakMap<Error, unknown>();
+/** Only the live sender can attest this; serialized flags and HTTP errors cannot. */
+export function isPreparedCommandNotDispatched(error: unknown): boolean { return error instanceof Error && locallyNotDispatched.has(error); }
+
+/** Freeze the semantic command before acquiring any ephemeral edit lease. */
+export function prepareLeasedCommand(identity: { workspaceId: string; actorId: string }, index: Pick<SyncIndex, "projectId" | "branchId">, command: PlannedCommand, ids: { commandId: string; correlationId: string } = { commandId: crypto.randomUUID(), correlationId: crypto.randomUUID() }): PreparedLeasedCommand {
+  return JSON.parse(JSON.stringify(commandBody(identity, index, command, ids.commandId, ids.correlationId))) as PreparedLeasedCommand;
+}
+
+// Lease proofs are transport-only; the caller journals the unmodified body.
+export async function sendPreparedLeasedCommand(body: PreparedLeasedCommand, guards: PreparedLeasedCommandGuards = {}) {
+  let dispatched = false;
+  try {
+  const check = () => { if (guards.isCurrent && !guards.isCurrent()) throw new Error("已离开原剪辑，没有继续发送。"); };
+  const index = { projectId: body.projectId, branchId: body.branchId };
+  check();
   const requirements = await api.request<{ required?: { resourceKind: string; resourceId: string }[] }>("POST", `/projects/${index.projectId}/commands/lease-requirements`, body);
+  check();
   const required = requirements.required ?? [];
   const editLeases: LeaseProof[] = [];
   if (required.length) {
     const client = await presenceClient(index);
+    check();
     for (const resource of required) {
       const path = `/projects/${index.projectId}/edit-leases/${encodeURIComponent(resource.resourceKind)}/${encodeURIComponent(resource.resourceId)}`;
       const lease = await api.request<{ generation: number }>("GET", path);
+      check();
       const receipt = await api.request<{ proof?: LeaseProof }>("POST", path, {
         operationId: crypto.randomUUID(),
         action: "acquire",
@@ -228,11 +247,24 @@ export async function sendLeasedCommand(session: Session, index: SyncIndex, comm
         token: client.leaseToken,
         expectedGeneration: lease.generation,
       });
+      check();
       if (!receipt.proof) throw new Error("lease");
       editLeases.push(receipt.proof);
     }
   }
-  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, { ...body, ...(editLeases.length ? { editLeases } : {}) }, {}, { keepalive: true });
+  check(); guards.beforePost?.(); check();
+  dispatched = true;
+  return await api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, { ...body, ...(editLeases.length ? { editLeases } : {}) }, {}, { keepalive: true });
+  } catch (error) {
+    if (!dispatched) { const local = new Error(error instanceof Error ? error.message : "原剪辑尚未派发。"); locallyNotDispatched.add(local); notDispatchedCauses.set(local, error); throw local; }
+    throw error;
+  }
+}
+
+// Existing callers keep the same fresh-identity and lease behavior.
+export async function sendLeasedCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
+  try { return await sendPreparedLeasedCommand(prepareLeasedCommand({ workspaceId: session.workspace.id, actorId: session.user.id }, index, command)); }
+  catch (error) { if (error instanceof Error && notDispatchedCauses.has(error)) throw notDispatchedCauses.get(error); throw error; }
 }
 
 export function uploadAsset(projectId: string, input: { branchId: string; entityId?: string; file: Blob; name: string; purpose?: "mask"; sourceAssetId?: string }) {

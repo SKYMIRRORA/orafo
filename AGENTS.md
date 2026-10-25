@@ -23,6 +23,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-25，R-1023-04时间线/剪辑进度前进：原素材/Take已从真实制作结果接同一FilmTimeline，明确选材/单处裁剪拆分换Take、持久原命令GET恢复及原CAS人工撤销接回固定MP4/SRT与完整ZIP普通回开。镜头计划不当实际剪辑，打开不自动装配，选材不自动采用；原费用/首帧/unknown保持。隔离真实页面2条、所选Go22、合后前端3357项通过/3原条件跳过，未共享部署/未验商业质量，见固定R04交接。
+
 - 2026-10-25，R-1025-01卡片已本机更新：17:26:39SGT从actual durable929仅两源overlay仍929/保927，类型27.228秒/Vite6.072秒/候选三宽7UI全过；IAB实页工具1154宽18卡/连接1280宽6卡均132px/20圆角、右上详情、真实4模型已配置2引擎未就绪及error[]已核，新JS DGXXe9eC/CSS DUIt8nGU准确。260Web/257旧assets/3411nonWeb/5PID、原46tracked25untracked/index/Git保持，0DB/启停/模型。旧developer页未触，两结果tab保留；手机仅候选、原生实页图目视无本地PNG，视觉待评阅、远端未改。后续live源本任务resources-cards-publish-20261025/candidate/source929，不回旧durable；Git最后交付由根审查回读。
 
 - 2026-10-25，R-1025-01卡片候选已验：工具/连接参照技能卡，1440全部132px、390/320全部142px，20px圆角/84×64或72×54图标块/技能渐变一致，标签和真实状态同行；右上详情是原按钮内span，不增嵌套button，原origin保读屏。actual live已durable929，本轮只CSS+directory embedded JSX两源，929→929/保927，不回907；类型27.228秒/Vite6.072秒、7UI/30.962秒全过、0skip/retry/error/API写入，5298已退出。本轮尚未发布，fixture连接状态不冒live，原业务/standalonefooter/handler、技能/portal保持；后续原授权静态窄更新，不启停服务，视觉待评阅。

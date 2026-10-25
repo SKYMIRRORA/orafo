@@ -179,6 +179,18 @@ R-1021-07/R-1023-04 G3a当前有边界：[第一批实施与接续](2026-10-21-d
 
 ### 5.3 从镜头到文件
 
+**2026-10-25，R-1023-04关联R-1021-15：原时间线与剪辑接线，验收中。** 本批按原I09收敛入口和语义，复用已有剪辑器，不把旧trim/split/insert/overwrite/slip/volume/fade能力重新记作从零实现。“制作”里的时长表改称“镜头计划”，明确只改预计时长，可进入原实际剪辑；画布剪辑入口与原FilmTimeline读取同一组clips/tracks/captions。打开、查看、导航与刷新不自动装配片段或写剪辑。
+
+制作结果沿同工程原Asset、Take、来源Run及真实文件进入选材。作者可明确把未拒绝的候选Take用于某个usage，不复制原件，也不自动写take.select或改变节点当前采用。已存在的片段仍固定自己的takeId；后来的节点采用或新候选不能覆盖它。局部换Take继续走原clip.replaceTake/sourceMap与CAS，只改选中的使用位置；单处编辑及明确人工撤销沿原命令核对真实变化和当前守卫，不用本地快照反演或覆盖后来的修改。原模型报价、人工采用、视频首帧和权限门禁保持。
+
+本次为七类普通剪辑命令保留同作者完整原请求与回执：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update，以及这些目标的command.undo。原commandId、scope、payload与预期修订在发送前可靠写入本机并读回核对；临时lease proof不进入semantic请求或其hash。丢响应或结果未知只GET原完整回执，not_found仍待核对，不换ID重POST，也不自动续发顺序批次剩余项。只有live发送器可证明最终命令尚未POST的失败才单列本机not_sent，保留原身份痕迹，下一次明确操作另建身份；刷新后的prepared记录或GET缺失不能作此证明。恢复历史可查询原修改，再由作者明确“撤销这次剪辑”；原undoneBy可回读，已撤销不再次提供同一撤销动作。
+
+成片继续使用服务端固定RenderPlan、原导出身份及原Temporal渲染工人，提供经字节/SHA核对的MP4、本版固定SRT与独立当前字幕下载；源工程ZIP沿原导出/导入回开合同，不恢复原Run或费用批准。导出先保存当前创作基线，准备、等待与最终POST前均核原scope、待核剪辑和本机原导出指针；两窗口不能用晚到的准备覆盖另一原身份。确证尚未调用start的本机未派发导出可保留not_sent痕迹后重新明确准备；start一旦可能被调用，丢ACK或GET未找到仍保unknown，只查原导出。
+
+当前证据限于隔离验收：合后新增Go专项22个测试节点通过、零失败/跳过，其中真实HTTP/Temporal顶层TestTimelineEditingHTTPActualCandidateRenderAndArchivePG为4.89秒，实际生成320×180 MP4、非空SRT并导出/导入源工程ZIP；该顶层已计入22，不重复累加。合后全前端3357项通过、3项原条件跳过，类型与生产构建通过。最终Round6普通页面2条零失败/跳过/重试通过，原候选到明确选材、单处精剪、原命令GET恢复/原CAS明确撤销、真实1080p成片与完整ZIP普通回开已验。证据在本任务本机`.local/integration-verification/timeline-editing/`，集中范围与后续结果见[固定R04交接](../handoffs/R-1023-04-conversation-assets-integration.md#时间线与剪辑整合2026-10-25-asiasingapore已完成隔离验收)。本批未共享部署、未调用商业模型，不借技术夹具证明作品视听质量；主台仍沿其既有部署和验收边界。
+
+下表及5.4保留原验收时点的停点和专项记录；本轮实施与待验状态以上述日期段接续，不倒改旧结果。
+
 | 步骤 | 普通入口 | 证据和停点 |
 | --- | --- | --- |
 | 文本计划 | 能写下可改的剧本和空分镜 | 一镜失败不影响别的镜 |

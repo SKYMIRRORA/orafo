@@ -210,7 +210,7 @@ describe("createStore", () => {
     } finally { store.dispose(); }
   });
 
-  it("passes only adopted media and the stored source time bases to editing", async () => {
+  it("offers original candidate Takes without adopting them and preserves stored usage time bases", async () => {
     const source = snapshotFixture();
     source.tracks = [{ id: "picture", kind: "video", revision: 3 }];
     source.clips = [{ id: ids.clip, entityId: ids.shot1, trackId: "picture", kind: "media", revision: 2, startTick: 0, durationTick: 1000, sourceInTick: 50, timebase: 1000, sourceTimebase: 48000, takeId: ids.take }];
@@ -220,8 +220,12 @@ describe("createStore", () => {
       const view = await store.readFilm(ids.project);
       if (!view) throw new Error("Expected a stored timeline view");
       expect(view.picture[0]).toMatchObject({ timebase: 1000, sourceTimebase: 48000 });
-      const permitted = source.takes.filter(t => t.selected && t.status !== "rejected").map(t => t.id);
+      const permitted = source.takes.filter(t => t.status !== "rejected" && source.entities.some(entity => entity.id === t.entityId)).map(t => t.id);
       expect(view.materials?.every(material => permitted.includes(material.takeId))).toBe(true);
+      for (const material of view.materials ?? []) {
+        const take = source.takes.find(take => take.id === material.takeId)!;
+        expect(material).toMatchObject({ assetId: take.assetId, selected: take.selected });
+      }
       expect(calls.map(call => call.type)).toEqual(["snapshot"]);
     } finally { store.dispose(); }
   });
