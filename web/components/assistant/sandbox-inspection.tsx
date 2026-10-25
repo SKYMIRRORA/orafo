@@ -9,11 +9,11 @@ import './sandbox-inspection.css';
 import { PythonExecution } from './python-execution';
 import { ExecutionWorkbench } from './execution-workbench';
 
-type Props = { namespace: string | null; scope?: PersonalRuntimeScope; projectTitle?: string; open: boolean; onToggle: () => void; beforePrepare?: (scope?: PersonalRuntimeScope) => Promise<void> };
+type Props = { namespace: string | null; scope?: PersonalRuntimeScope; draftScope?: readonly string[]; projectTitle?: string; open: boolean; onToggle: () => void; beforePrepare?: (scope?: PersonalRuntimeScope) => Promise<void> };
 const time = (value: string) => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 const refused = (error: unknown) => error instanceof OrafoApiError && error.status >= 400 && error.status < 500;
 
-export function SandboxInspection({ namespace, scope, projectTitle, open, onToggle, beforePrepare }: Props) {
+export function SandboxInspection({ namespace, scope, projectTitle, open, onToggle, beforePrepare, draftScope }: Props) {
   const [resolved, setResolved] = useState<InspectionScope | null>(null);
   const [assets, setAssets] = useState<AssetRow[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -200,7 +200,7 @@ export function SandboxInspection({ namespace, scope, projectTitle, open, onTogg
         </article>;
       })}{!runs.length && !loading && <p className="si-muted">完成的检查会保存在这里，刷新后可以继续查看。</p>}{runs.length > shown && <button type="button" className="si-more" onClick={() => setShown(value => value + 10)}>读取更早的检查</button>}</div>
     </>}
-    <PythonExecution key={`${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
-    <ExecutionWorkbench key={`extended:${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
+    <PythonExecution draftScope={draftScope} key={`${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
+    <ExecutionWorkbench draftScope={draftScope} key={`extended:${namespace}:${resolved?.projectId}:${resolved?.branchId}`} namespace={namespace} scope={resolved ?? undefined} assets={assets} beforePrepare={() => beforePrepare?.(scope) ?? Promise.resolve()} />
   </section>;
 }

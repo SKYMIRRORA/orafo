@@ -1,3 +1,6 @@
+import { useExecutionFormDraft } from '@/lib/orafo/use-execution-form-draft';
+import { parsePythonFormDraft } from '@/lib/orafo/execution-form-draft';
+import { EditorDraftStatus } from '@/components/editor-draft-status';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Code2, Download, LoaderCircle, Pause, Play, RefreshCw, Square } from 'lucide-react';
 import { OrafoApiError } from '@/lib/orafo/http';
@@ -7,7 +10,7 @@ import type { AssetRow } from '@/lib/orafo/types';
 import { assertPythonRequest, getPythonDetail, latchPythonDetail, listPythonRuns, observePythonDetails, PYTHON_OUTPUTS, PYTHON_SAMPLE, pythonCodeBytes, pythonEnvironmentPending, pythonJournal, pythonPayloadDenied, pythonResultsReadable, pythonRunActive, pythonSHA256, pythonStatus, readPythonControl, readPythonResults, recoverPythonRequest, submitPythonControl, submitPythonExecution, type PythonControl, type PythonDetail, type PythonJournalData, type PythonOutput, type PythonResult, type PythonRun } from '@/lib/orafo/python-execution';
 import './python-execution.css';
 
-type Props = { namespace: string | null; scope?: InspectionScope; assets: AssetRow[]; beforePrepare?: () => Promise<void> };
+type Props = { namespace: string | null; scope?: InspectionScope; draftScope?: readonly string[]; assets: AssetRow[]; beforePrepare?: () => Promise<void> };
 const emptyJournal = (): PythonJournalData => ({ requests: [], controls: [] });
 const outputName = (slot: string) => ({ 'result-json': 'JSON 文件', 'result-text': '文字文件', 'result-image': 'PNG 图片', report: '执行报告' })[slot] ?? '结果';
 const time = (value: string) => new Date(value).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -42,8 +45,11 @@ export function PythonExecutionResult({ result }: { result: PythonResult }) {
   </div>;
 }
 
-export function PythonExecution({ namespace, scope, assets, beforePrepare }: Props) {
-  const [open, setOpen] = useState(false), [code, setCode] = useState(PYTHON_SAMPLE), [selected, setSelected] = useState<string[]>([]), [outputs, setOutputs] = useState<PythonOutput[]>([PYTHON_OUTPUTS[0]]), [reviewed, setReviewed] = useState(false);
+export function PythonExecution({ namespace, scope, assets, beforePrepare, draftScope }: Props) {
+  const form = useExecutionFormDraft(namespace, scope, draftScope, 'python', parsePythonFormDraft, () => ({open:false,code:PYTHON_SAMPLE,assetIds:[],outputs:[PYTHON_OUTPUTS[0]]}));
+  const {open,code,assetIds:selected,outputs}=form.value;
+  const setOpen=(v:boolean|((old:boolean)=>boolean))=>form.set('open',v), setCode=(v:string)=>form.set('code',v), setSelected=(v:string[]|((old:string[])=>string[]))=>form.set('assetIds',v), setOutputs=(v:PythonOutput[]|((old:PythonOutput[])=>PythonOutput[]))=>form.set('outputs',v);
+  const [reviewed,setReviewed]=useState(false);
   const [codeHash, setCodeHash] = useState(''), [runs, setRuns] = useState<PythonRun[]>([]), [details, setDetails] = useState<Record<string, PythonDetail>>({}), [results, setResults] = useState<Record<string, PythonResult>>({}), [saved, setSaved] = useState<PythonJournalData>(emptyJournal);
   const [loading, setLoading] = useState(false), [working, setWorking] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [expanded, setExpanded] = useState<string | null>(null), [reading, setReading] = useState<string | null>(null), [shown, setShown] = useState(5);
   const mounted = useRef(true), busy = useRef(false), refreshVersion = useRef(0), selection = useRef<string | null>(null), readVersions = useRef(new Map<string, number>()), revoked = useRef(new Set<string>());
@@ -139,13 +145,14 @@ export function PythonExecution({ namespace, scope, assets, beforePrepare }: Pro
     finally { if (isCurrent()) setReading(current => current === run.id ? null : current); }
   };
   const bytes = pythonCodeBytes(code), disabled = working || !!saved.pending;
-  return <div className="python-execution" aria-label="离线 Python 执行">
+  return <div ref={element=>{form.root.current=element;}} className="python-execution" aria-label="离线 Python 执行">
+    {form.enabled && <EditorDraftStatus snapshot={form.snapshot} onRestore={id => { form.restore(id); setReviewed(false); }} />}{form.positionError && <p role="alert">{form.positionError}</p>}
     <div className="pe-heading"><div><Code2 size={16} /><strong>离线 Python</strong></div><div><button type="button" aria-label="读取原脚本任务" disabled={!scope || loading} onClick={() => void refresh()}><RefreshCw size={14} className={loading ? 'si-spin' : ''} /></button><button type="button" aria-expanded={open} onClick={() => setOpen(value => !value)}>{open ? '收起代码' : '编写脚本'}{open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</button></div></div>
     <p className="pe-muted">审阅自己的代码后执行。无网络，不调用收费模型，结果不会自动成为作品。已提交的脚本需在对应任务中单独停止。</p>
     {!scope ? <p className="pe-muted">先选择当前项目，再选择脚本可以读取的素材。</p> : <>
       {open && <div className="pe-editor">
         <fieldset disabled={disabled}><legend>选择脚本输入</legend><p className="pe-muted">只读取所选的 1–16 项项目素材，每项最多 64 MiB，合计最多 256 MiB；不能访问其它项目或本机文件。</p><div className="pe-assets">{assets.map(asset => <label key={asset.id}><input type="checkbox" checked={selected.includes(asset.id)} disabled={!selected.includes(asset.id) && selected.length >= 16} onChange={event => { setReviewed(false); setSelected(current => event.target.checked ? [...current, asset.id] : current.filter(id => id !== asset.id)); }} /><span>{asset.name || '未命名素材'}</span></label>)}</div>{!assets.length && <p className="pe-muted">当前项目没有可作为输入的媒体文件。</p>}</fieldset>
-        <label className="pe-code-label">本次执行的 Python 代码<textarea aria-label="本次执行的 Python 代码" value={code} disabled={disabled} spellCheck={false} onChange={event => { setCode(event.target.value); setReviewed(false); }} /></label>
+        <label className="pe-code-label">本次执行的 Python 代码<textarea data-draft-field="python-code" aria-label="本次执行的 Python 代码" value={code} disabled={disabled} spellCheck={false} onChange={event => { setCode(event.target.value); setReviewed(false); }} /></label>
         <div className="pe-code-meta"><span>{bytes} / 32768 字节</span><span>已选 {selected.length} / 16 项输入</span></div>
         <details className="pe-environment"><summary>输入、输出与运行范围</summary><p>Python 3.13，可用 json、hashlib、csv、wave、struct、zlib 等标准库。无 GUI、tkinter、第三方包、在线安装或网络。输入清单为 /input/manifest.json；files 内的 path 指向只读素材文件。所选素材只有被代码读取才会处理。</p><p>工作目录 /work 临时可写。仅写入下方声明的 /output/result.json、result.txt 或 result.png；每项须有内容且最多 1 MiB，PNG 最多 4194304 像素。不要写入额外文件。</p><p>内存上限 1 GiB，无交换分区；最多 2 个 CPU、64 个进程；运行上限 120 秒，CPU 时间 60 秒。标准输出与错误输出分别保留前 16 KiB 原始日志，截断量记录在执行报告。</p></details>
         <fieldset disabled={disabled}><legend>声明要保存的结果</legend><div className="pe-output-options">{PYTHON_OUTPUTS.map(output => <label key={output.slot}><input type="checkbox" checked={outputs.some(value => value.slot === output.slot)} onChange={event => { setReviewed(false); setOutputs(current => event.target.checked ? PYTHON_OUTPUTS.filter(option => option.slot === output.slot || current.some(value => value.slot === option.slot)).map(option => ({ ...option })) : current.filter(value => value.slot !== output.slot)); }} />{outputName(output.slot)}</label>)}</div></fieldset>
