@@ -72,3 +72,14 @@
 }
 
 .workspace-history-scope{overflow-wrap:anywhere}
+.workspace-history-archive-filters{display:flex;gap:8px;margin-bottom:10px}
+.workspace-history-archive-filters>button,.workspace-history-archive-action,.node-conversation-archive-status button{min-height:36px;padding:7px 10px;border:1px solid var(--canvas-line-strong,#ffffff29);border-radius:7px;color:var(--canvas-text,#e5e5e5);background:transparent;font:inherit;font-size:13px;cursor:pointer}
+.workspace-history-archive-filters>button[aria-selected=true]{background:#ffffff12}
+.workspace-history-list>div[role=listitem]{display:flex;align-items:stretch;gap:6px;min-width:0}
+.workspace-history-list>div[role=listitem]>.workspace-history-item{flex:1;width:auto;min-width:0}
+.workspace-history-archive-action{flex:none;align-self:center}
+.node-conversation-archive-status{min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.7}
+.node-conversation-archive-status section{margin:8px 0;padding:8px;border:1px solid var(--canvas-line,#ffffff14);border-radius:7px}
+.node-conversation-archive-status p{margin:5px 0;white-space:pre-wrap}
+.node-conversation-archive-status button:disabled,.workspace-history-archive-action:disabled,.workspace-history-archive-filters>button:disabled{opacity:.45;cursor:default}
+@media(max-width:480px){.workspace-history-archive-filters>button,.workspace-history-archive-action,.node-conversation-archive-status button{min-height:44px}.workspace-history-archive-filters>button{flex:1}}

@@ -51,20 +51,22 @@ type NodeConversationBinding struct {
 }
 
 type NodeConversation struct {
-	ID              string    `json:"id"`
-	WorkspaceID     string    `json:"workspaceId"`
-	ProjectID       string    `json:"projectId"`
-	BranchID        string    `json:"branchId"`
-	TargetObjectID  string    `json:"targetObjectId"`
-	TargetTitle     string    `json:"targetTitle"`
-	TargetKind      string    `json:"targetKind"`
-	Title           string    `json:"title"`
-	HeadOrder       string    `json:"headOrder"`
-	SourceAvailable bool      `json:"sourceAvailable"`
-	ReadOnly        bool      `json:"readOnly"`
-	Coverage        string    `json:"coverage"`
-	CreatedAt       time.Time `json:"createdAt"`
-	UpdatedAt       time.Time `json:"updatedAt"`
+	ID               string    `json:"id"`
+	WorkspaceID      string    `json:"workspaceId"`
+	ProjectID        string    `json:"projectId"`
+	BranchID         string    `json:"branchId"`
+	TargetObjectID   string    `json:"targetObjectId"`
+	TargetTitle      string    `json:"targetTitle"`
+	TargetKind       string    `json:"targetKind"`
+	Title            string    `json:"title"`
+	HeadOrder        string    `json:"headOrder"`
+	Archived         bool      `json:"archived"`
+	MetadataRevision string    `json:"metadataRevision"`
+	SourceAvailable  bool      `json:"sourceAvailable"`
+	ReadOnly         bool      `json:"readOnly"`
+	Coverage         string    `json:"coverage"`
+	CreatedAt        time.Time `json:"createdAt"`
+	UpdatedAt        time.Time `json:"updatedAt"`
 }
 
 type NodeConversationNotice struct {
@@ -97,6 +99,7 @@ type NodeConversationTurn struct {
 }
 type NodeConversationPage struct {
 	Query             string             `json:"q"`
+	Archived          bool               `json:"archived"`
 	Conversations     []NodeConversation `json:"conversations"`
 	NextCursor        string             `json:"nextCursor,omitempty"`
 	SnapshotExpiresAt time.Time          `json:"snapshotExpiresAt"`

@@ -16,7 +16,7 @@ func nodeCursorInvalid() error {
 // Lists freeze identities; turns freeze only an immutable per-thread head.
 // Ordinary paging does not copy or scan old turn bodies. Explicit search scans
 // this owner's visible projection under a bounded statement timeout.
-func (r *Repository) nodeHistoryIDs(ctx context.Context, scope Scope, kind, thread, target, cursor string, limit int, queries ...string) (page personalHistoryPage, err error) {
+func (r *Repository) nodeHistoryIDs(ctx context.Context, scope Scope, kind, thread, target, cursor string, limit int, archived bool, queries ...string) (page personalHistoryPage, err error) {
 	page = personalHistoryPage{IDs: []string{}}
 	search, err := historySearchQuery(queries...)
 	if err != nil {
@@ -58,7 +58,7 @@ func (r *Repository) nodeHistoryIDs(ctx context.Context, scope Scope, kind, thre
 	var position, head int64
 	if cursor != "" {
 		var expired bool
-		err = tx.QueryRow(ctx, `SELECT s.id::text,c.position,s.head_order,s.expires_at,s.expires_at<=now() FROM node_conversation_cursors c JOIN node_conversation_snapshots s ON s.id=c.snapshot_id WHERE c.token=$1 AND s.workspace_id=$2 AND s.actor_id=$3 AND s.project_id=$4 AND s.branch_id=$5 AND s.kind=$6 AND s.conversation_id=$7 AND s.target_id=$8 AND s.search_query=$9`, cursor, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, kind, thread, target, search).Scan(&snapshot, &position, &head, &page.ExpiresAt, &expired)
+		err = tx.QueryRow(ctx, `SELECT s.id::text,c.position,s.head_order,s.expires_at,s.expires_at<=now() FROM node_conversation_cursors c JOIN node_conversation_snapshots s ON s.id=c.snapshot_id WHERE c.token=$1 AND s.workspace_id=$2 AND s.actor_id=$3 AND s.project_id=$4 AND s.branch_id=$5 AND s.kind=$6 AND s.conversation_id=$7 AND s.target_id=$8 AND s.search_query=$9 AND s.archive_filter=$10`, cursor, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, kind, thread, target, search, archived).Scan(&snapshot, &position, &head, &page.ExpiresAt, &expired)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return page, nodeCursorInvalid()
 		}
@@ -75,7 +75,7 @@ func (r *Repository) nodeHistoryIDs(ctx context.Context, scope Scope, kind, thre
 		if _, err = tx.Exec(ctx, `DELETE FROM node_conversation_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND expires_at<now()-interval '1 day'`, scope.WorkspaceID, scope.ActorID); err != nil {
 			return page, err
 		}
-		snapshot, page.ExpiresAt, head, err = r.nodeHistorySnapshot(ctx, tx, scope, kind, thread, target, search)
+		snapshot, page.ExpiresAt, head, err = r.nodeHistorySnapshot(ctx, tx, scope, kind, thread, target, search, archived)
 		if err != nil {
 			return page, err
 		}
@@ -127,7 +127,7 @@ func (r *Repository) nodeHistoryIDs(ctx context.Context, scope Scope, kind, thre
 	}
 	return page, nil
 }
-func (r *Repository) nodeHistorySnapshot(ctx context.Context, tx pgx.Tx, scope Scope, kind, thread, target, search string) (string, time.Time, int64, error) {
+func (r *Repository) nodeHistorySnapshot(ctx context.Context, tx pgx.Tx, scope Scope, kind, thread, target, search string, archived bool) (string, time.Time, int64, error) {
 	var version, head int64
 	var err error
 	if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,9617))`, scope.WorkspaceID+":"+scope.ActorID+":"+scope.ProjectID+":"+scope.BranchID+":"+kind+":"+thread+":"+target); err != nil {
@@ -146,7 +146,7 @@ func (r *Repository) nodeHistorySnapshot(ctx context.Context, tx pgx.Tx, scope S
 	}
 	var id string
 	var expires time.Time
-	err = tx.QueryRow(ctx, `SELECT id::text,expires_at FROM node_conversation_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND project_id=$3 AND branch_id=$4 AND kind=$5 AND conversation_id=$6 AND target_id=$7 AND owner_version=$8 AND head_order=$9 AND search_query=$10 AND $10='' AND expires_at>now()+interval '1 minute' ORDER BY created_at DESC LIMIT 1`, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, kind, thread, target, version, head, search).Scan(&id, &expires)
+	err = tx.QueryRow(ctx, `SELECT id::text,expires_at FROM node_conversation_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND project_id=$3 AND branch_id=$4 AND kind=$5 AND conversation_id=$6 AND target_id=$7 AND owner_version=$8 AND head_order=$9 AND search_query=$10 AND archive_filter=$11 AND $10='' AND expires_at>now()+interval '1 minute' ORDER BY created_at DESC LIMIT 1`, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, kind, thread, target, version, head, search, archived).Scan(&id, &expires)
 	if err == nil {
 		return id, expires, head, nil
 	}
@@ -154,24 +154,27 @@ func (r *Repository) nodeHistorySnapshot(ctx context.Context, tx pgx.Tx, scope S
 		return "", time.Time{}, 0, err
 	}
 	id = uuid.NewString()
-	err = tx.QueryRow(ctx, `INSERT INTO node_conversation_snapshots(id,workspace_id,actor_id,project_id,branch_id,kind,conversation_id,target_id,owner_version,head_order,search_query) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING expires_at`, id, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, kind, thread, target, version, head, search).Scan(&expires)
+	err = tx.QueryRow(ctx, `INSERT INTO node_conversation_snapshots(id,workspace_id,actor_id,project_id,branch_id,kind,conversation_id,target_id,owner_version,head_order,search_query,archive_filter) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING expires_at`, id, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, kind, thread, target, version, head, search, archived).Scan(&expires)
 	if err != nil {
 		return "", expires, head, err
 	}
 	if kind == "list" {
-		_, err = tx.Exec(ctx, `INSERT INTO node_conversation_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM node_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND c.project_id=$4 AND c.branch_id=$5 AND ($6='' OR c.target_object_id::text=$6) AND `+nodeHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, target, search)
+		_, err = tx.Exec(ctx, `INSERT INTO node_conversation_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM node_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND c.project_id=$4 AND c.branch_id=$5 AND ($6='' OR c.target_object_id::text=$6) AND c.archived=$8 AND `+nodeHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, target, search, archived)
 	}
 	return id, expires, head, err
 }
 
 func (r *Repository) NodeConversationsPage(ctx context.Context, scope Scope, target, cursor string, limit int, queries ...string) (NodeConversationPage, error) {
-	out := NodeConversationPage{Conversations: []NodeConversation{}}
+	return r.NodeConversationsArchivePage(ctx, scope, target, cursor, limit, false, queries...)
+}
+func (r *Repository) NodeConversationsArchivePage(ctx context.Context, scope Scope, target, cursor string, limit int, archived bool, queries ...string) (NodeConversationPage, error) {
+	out := NodeConversationPage{Conversations: []NodeConversation{}, Archived: archived}
 	search, err := historySearchQuery(queries...)
 	if err != nil {
 		return out, err
 	}
 	out.Query = search
-	page, err := r.nodeHistoryIDs(ctx, scope, "list", "", target, cursor, limit, search)
+	page, err := r.nodeHistoryIDs(ctx, scope, "list", "", target, cursor, limit, archived, search)
 	if err != nil {
 		return out, err
 	}
@@ -190,7 +193,7 @@ func (r *Repository) NodeConversationsPage(ctx context.Context, scope Scope, tar
 }
 func (r *Repository) NodeConversationDetail(ctx context.Context, scope Scope, thread, cursor string, limit int) (NodeConversationDetail, error) {
 	out := NodeConversationDetail{Turns: []NodeConversationTurn{}}
-	page, err := r.nodeHistoryIDs(ctx, scope, "turns", thread, "", cursor, limit)
+	page, err := r.nodeHistoryIDs(ctx, scope, "turns", thread, "", cursor, limit, false)
 	if err != nil {
 		return out, err
 	}

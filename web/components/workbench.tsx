@@ -642,6 +642,14 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const historyMessages = useMemo(() => selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail), [selectedLegacy, serverDetail]);
  const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}` }))];
  const nodeHistoryControls = {
+  archiveSupported:nodeHistory.snapshot.archiveSupported,archivedList:nodeHistory.snapshot.archivedList,resultArchivedList:nodeHistory.snapshot.resultArchivedList,
+  onArchiveFilter:(archived:boolean)=>nodeHistory.client.setArchiveFilter(archived),
+  threadArchiveStates:Object.fromEntries(nodeHistory.snapshot.conversations.filter(head=>typeof head.archived==='boolean'&&!!head.metadataRevision).map(head=>[head.id,{archived:!!head.archived,canChange:!!cacheNamespace&&!nodeHistory.snapshot.accessRevoked}])),
+  archiveSelection:!selectedLegacy&&serverDetail&&typeof serverDetail.conversation.archived==='boolean'&&serverDetail.conversation.metadataRevision?{threadId:serverDetail.conversation.id,archived:serverDetail.conversation.archived,canChange:!!cacheNamespace&&!nodeHistory.snapshot.accessRevoked}:undefined,
+  archivePending:nodeHistory.snapshot.archivePending?{threadId:nodeHistory.snapshot.archivePending.threadId,operationId:nodeHistory.snapshot.archivePending.request.operationId,archived:nodeHistory.snapshot.archivePending.request.archived}:null,
+  archiveBusy:nodeHistory.snapshot.archiveBusy,archiveError:nodeHistory.snapshot.archiveError,archiveNotice:nodeHistory.snapshot.archiveNotice,
+  onSetThreadArchived:(threadId:string,archived:boolean,isCurrent:()=>boolean)=>nodeHistory.client.setThreadArchived(threadId,archived,()=>isCurrent()&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)),
+  onRecoverArchive:(isCurrent:()=>boolean)=>nodeHistory.client.recoverArchive(()=>isCurrent()&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)),
   draft: { snapshot: localCanvasDraft.snapshot, server: localCanvasDraft.server, onRestore: localCanvasDraft.client.restore, onConfirmSources: localCanvasDraft.client.confirmSources },
   loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList && !nodeHistory.snapshot.listOnlyRead,
   error: nodeHistory.snapshot.error, loadingOlder: nodeHistory.snapshot.loadingOlder, olderError: nodeHistory.snapshot.olderError,
@@ -656,7 +664,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   onMoreThreads: () => nodeHistory.client.loadMore(), onRefreshThreads: () => nodeHistory.client.refreshList(),
   searchQuery: nodeHistory.snapshot.listQuery, resultQuery: nodeHistory.snapshot.resultQuery, onSearchThreads: (query: string) => nodeHistory.client.searchList(query),
   searchUnavailableReason: !cacheNamespace || !branchId ? '正在核对当前账号、工程和方案，暂不能搜索。' : nodeHistory.snapshot.accessRevoked ? '原历史访问权限已失效，请恢复权限后重新读取列表。' : undefined,
-  readOnlyReason: !cacheNamespace ? '正在核对当前存档服务与账号。' : selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : historyDetached ? '原节点已不可用，可阅读原对话。' : localCanvasDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : undefined,
+  readOnlyReason: !cacheNamespace ? '正在核对当前存档服务与账号。' : selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : serverDetail?.conversation.archived ? '话题已归档，只读查看原记录；明确恢复后才可继续发送。' : historyDetached ? '原节点已不可用，可阅读原对话。' : localCanvasDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : undefined,
  };
  function conversationContext(current: Project, cardId: string, messages = frozenConversationMessages.current.get(cardId)?.messages ?? (nodeHistory.client.getSnapshot().detail?.conversation.targetObjectId === cardId ? nodeConversationContext(nodeHistory.client.getSnapshot().detail) : undefined)): Project {
   if (!messages) return workspaceContext(current, cardId);
