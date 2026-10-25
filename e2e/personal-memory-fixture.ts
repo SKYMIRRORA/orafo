@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from '@playwright/test';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { prepare } from './help-test-fixtures';
 
 export type MemoryRow = { id: string; messageId: string; text: string; revision: number; status: 'active' | 'inactive' | 'deleted'; createdAt: string; updatedAt: string; supersedesId?: string; projectId?: string };
@@ -9,21 +9,32 @@ export async function memoryFixture(page: Page, seeded = false) {
   const now = '2026-10-25T00:00:00Z', byActor = new Map<string, MemoryRow[]>(), profiles = new Map<string, { revision: number; name: string; instructions: string }>();
   const original = { id: randomUUID(), messageId: randomUUID(), text: '最初偏好自然光', revision: 2, status: 'inactive' as const, createdAt: now, updatedAt: now };
   const corrected = { id: randomUUID(), messageId: randomUUID(), text: '当前偏好侧光', revision: 1, status: 'active' as const, createdAt: now, updatedAt: now, supersedesId: original.id };
-  byActor.set(f.session.user.id, seeded ? [original, corrected] : []);
+  let realm = 'original';
+  const actorKey = (actor:string) => `${realm}:${actor}`;
+  byActor.set(actorKey(f.session.user.id), seeded ? [original, corrected] : []);
   const commands: Command[] = [], receipts = new Map<string, { command: Command; target: string; profile: boolean }>();
   const drafts = new Map<string, unknown>();
-  let readFailure = 0, rejectCAS = false;
+  let readFailure = 0, rejectCAS = false, loseWrite = false, receiptStatus = 200;
   type Gate = { started: Promise<void>; received: () => void; waiting: Promise<void>; release: () => void };
   const gate = (): Gate => { let received!: () => void, release!: () => void; return { started: new Promise(resolve => { received = resolve; }), get received() { return received; }, waiting: new Promise(resolve => { release = resolve; }), get release() { return release; } }; };
-  let nextRead: Gate | undefined, nextWrite: Gate | undefined;
-  const rows = (actor: string) => { if (!byActor.has(actor)) byActor.set(actor, []); return byActor.get(actor)!; };
-  const profile = (actor: string) => { if (!profiles.has(actor)) profiles.set(actor, { revision: 0, name: '小拍', instructions: '' }); return profiles.get(actor)!; };
+  let nextRead: Gate | undefined, nextWrite: Gate | undefined, nextReceipt: Gate | undefined;
+  const rows = (actor: string) => { const key=actorKey(actor); if (!byActor.has(key)) byActor.set(key, []); return byActor.get(key)!; };
+  const profile = (actor: string) => { const key=actorKey(actor); if (!profiles.has(key)) profiles.set(key, { revision: 0, name: '小拍', instructions: '' }); return profiles.get(key)!; };
   const identity = (route: Route) => { const actor = route.request().headers()['x-orafo-actor-id']; expect(actor).toBeTruthy(); return actor; };
   const refusal = (route: Route, currentRevision?: number) => route.fulfill({ status: 409, json: { code: 'revision_conflict', message: currentRevision === undefined ? '同一更正链中已有启用的记忆，请先核对并停用当前值' : '个人资料已更新，请重新读取后核对', ...(currentRevision === undefined ? {} : { currentRevision }) } });
   await page.route('**/api/v1/personal-agent/**', async route => {
     const req = route.request(), actor = identity(route), path = new URL(req.url()).pathname, method = req.method();
     if (method === 'GET') {
       f.ledger.reads.push(path);
+      if (path.includes('/commands/')) {
+        const messageId = path.split('/').at(-1)!, stored = receipts.get(`${actorKey(actor)}:${messageId}`), held = nextReceipt; nextReceipt = undefined;
+        const status = stored ? receiptStatus : 404;
+        const canonical = stored ? JSON.stringify(stored.command.body).replace(/[<>&\u2028\u2029]/gu, value => `\\u${value.charCodeAt(0).toString(16).padStart(4,'0')}`) : '';
+        const kind = stored?.profile ? 'profile' : stored?.command.method === 'POST' ? 'memory.create' : stored?.command.method === 'DELETE' ? 'memory.delete' : 'memory.patch';
+        const response = stored && status === 200 ? { schemaVersion:1, workspaceId:f.session.workspace.id, actorId:actor, messageId, kind, ...(stored.profile ? {} : {targetId:stored.target}), requestDigest:createHash('sha256').update(canonical).digest('hex'), appliedAt:now } : {code:'unavailable',message:'Original receipt unavailable'};
+        if(held) { held.received(); await held.waiting; }
+        return route.fulfill({ status, json:response });
+      }
       if (path.endsWith('/profile')) return route.fulfill({ json: profile(actor) });
       if (path.endsWith('/memories')) {
         const response = structuredClone(rows(actor).filter(value => value.status !== 'deleted')), held = nextRead; nextRead = undefined;
@@ -39,7 +50,7 @@ export async function memoryFixture(page: Page, seeded = false) {
     const body = req.postDataJSON(), command = { actor, method, path, body };
     commands.push(command);
     expect(typeof body.messageId).toBe('string');
-    const receiptKey = `${actor}:${body.messageId}`, previous = receipts.get(receiptKey);
+    const receiptKey = `${actorKey(actor)}:${body.messageId}`, previous = receipts.get(receiptKey);
     let result: unknown;
     if (previous) {
       expect(command).toEqual(previous.command); result = previous.profile ? profile(actor) : rows(actor).find(value => value.id === previous.target);
@@ -64,18 +75,19 @@ export async function memoryFixture(page: Page, seeded = false) {
     }
     const held = nextWrite; nextWrite = undefined;
     if (held) { held.received(); await held.waiting; }
+    if (loseWrite) { loseWrite = false; return route.abort('failed'); }
     return route.fulfill({ status: method === 'POST' ? 201 : 200, json: result });
   });
   await page.route('**/api/v1/cache/drafts?*', async route => {
     expect(route.request().method()).toBe('GET'); const actor = identity(route), url = new URL(route.request().url()), scope = Object.fromEntries(url.searchParams);
-    return route.fulfill({ json: { draft: drafts.get(`${actor}:${JSON.stringify(scope)}`) ?? null } });
+    return route.fulfill({ json: { draft: drafts.get(`${actorKey(actor)}:${JSON.stringify(scope)}`) ?? null } });
   });
   await page.route('**/api/v1/cache/drafts', async route => {
     if (route.request().method() !== 'PUT') return route.fallback();
     const actor = identity(route), body = route.request().postDataJSON(); expect(body.scope.kind).toBe('personal'); expect(body.classification).toBe('user_input');
     f.ledger.writes.push('PUT /api/v1/cache/drafts');
     const draft = { id: randomUUID(), authorityId: body.authorityId, dataEpoch: body.dataEpoch, workspaceId: route.request().headers()['x-orafo-workspace-id'], actorId: actor, revision: String(Number(body.expectedRevision) + 1), scope: body.scope, text: body.text, classification: body.classification, sourceRefs: body.sourceRefs, deviceId: body.deviceId, updatedAt: now };
-    drafts.set(`${actor}:${JSON.stringify(body.scope)}`, draft); return route.fulfill({ json: { draft } });
+    drafts.set(`${actorKey(actor)}:${JSON.stringify(body.scope)}`, draft); return route.fulfill({ json: { draft } });
   });
-  return { ...f, commands, receipts, original, corrected, rows, profile, failReads(status = 0) { readFailure = status; }, failNextCAS() { rejectCAS = true; }, holdRead() { nextRead = gate(); return nextRead; }, holdWrite() { nextWrite = gate(); return nextWrite; } };
+  return { ...f, commands, receipts, original, corrected, rows, profile, setRealm(value:string) { realm=value; }, failReads(status = 0) { readFailure = status; }, failNextCAS() { rejectCAS = true; }, loseNextWrite() { loseWrite = true; }, receiptStatus(status:number) { receiptStatus=status; }, holdReceipt() { nextReceipt=gate(); return nextReceipt; }, holdRead() { nextRead = gate(); return nextRead; }, holdWrite() { nextWrite = gate(); return nextWrite; } };
 }

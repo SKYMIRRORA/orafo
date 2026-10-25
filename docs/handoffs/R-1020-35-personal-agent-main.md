@@ -19,6 +19,20 @@
 
 没有启动 API/worker、供应商或用户浏览器，没有改现有迁移/模型价目/Run/unknown。关闭检索的实际编译使用本地 fake Gateway 专项；不声称模型实际读取或内容质量已获用户认可。
 
-## 第二批：原编号持久恢复（待本批另交）
+## 第二批：原编号持久恢复
 
-原 UI 仅组件内保 pending；关闭/刷新丢失原 CRUD messageID 的反例与修复仍待第二批。方案限定 private CRUD/profile，复用已核 cache namespace 和完整 access key，POST 前成功存最小元数据（无记忆/偏好正文）。原操作恢复只 GET 原编号；404/503 保 ID，不换号重派；遗忘后回执不返回旧或当前正文。新 GET 源合同由根代理统一生成，未因此放开运行任务恢复或付费。
+原普通 App 红例已确认：服务端夹具已落一条记忆但 ACK 丢失，刷新后原 messageID 和查询入口丢失（`.local/personal-memory/lost-ack-before.log`、`results-lost-ack-before`）。新版 journal 在发送前成功写入并回读最小元数据：原 messageID、kind、目标 ID、请求摘要、已核服务 namespace 和完整 access key；没有记忆、偏好或请求正文副本。原 084 表只存 digest/指针，继续复用，不加迁移。
+
+新只读 `GET /personal-agent/commands/{messageId}` 源合同字段为 `schemaVersion:1, workspaceId, actorId, messageId, kind, targetId?, requestDigest, appliedAt`；四种 kind 为 profile / memory.create / memory.patch / memory.delete，profile 不返回 targetId。只允许当前 cookie 会话，按当前成员权限及原 actor/workspace 查询，`private, no-store`；不返回旧或当前正文。资料与记忆当前值通过原 GET 另行读取。原 authenticate 的 TouchSession 续期仍允许；“只读/0写”只指个人操作、资料、记忆、命令、Run 与费用业务表，不声称全数据库零写。
+
+- 关闭/重开/刷新默认只查询原 messageID；GET404/503、不符摘要/身份或未知响应均保 ID，不推断未发，不换号或自动重 POST。已核不同 authority/data 分槽可独立显式新建；未知 realm 不读旧 journal 或发送；相同 namespace 的 access 变化保记录待人工核对，不假空重建。
+- 每个 await 前后检查完整 cache key 和会话 generation；关闭组件后失活，A→B、同账号新 CSRF、A→B→A 迟回均不得清旧指针或 B 指针。清除按原 journal 完整值 CAS，业务/CAS 明确拒绝只清本次指针；本地 `auth_scope_changed`401 属未知，不当服务端已证实拒绝。500/408 也保未知。
+- Go 原算法仍为 `Hash(json.Marshal(typed payload))`。前端严格按四种结构的字段次序、omitempty、安全整数、Go TrimSpace 和 HTML/U+2028/U+2029 转义生成摘要；四个独立实际 Go 黄金向量与 TS 对齐（CRLF/emoji/HTML、nil 省略、大整数）。不使用任意对象 JSON.stringify 作跨端绑定。
+- 查询原操作成功不等于当前资料已读成功。只在本组件保存的原 messageID 匹配时清自己的原输入；另一个自然审阅/设置栏的未保存内容保留。原冻结包三个真实 App 红例及修复回执在 `draft-binding-before.log` / `results-draft-binding-before`。
+- 顺带收口读取真红：503 旧列表此前仍显示“可检索”，初始503误报空，原冻结包两例失败保 `read-state-before.log` / `results-read-state-before`。现在显示上次读到、当前待核；初始失败不能判断空，审阅入口读失败禁保存，显式读回成功后才能保存。
+
+前端最终同源验证：5 文件 91 单元 PASS（含本地401、原 op/摘要/目标/账号绑定、quota/readback-beforePOST、失活与 namespace 切换），整仓 TypeScript 与普通 App test-mode Vite exit0；26 普通 App UI 全 PASS，1.1m、0 skip/retry/flaky。覆盖 1280/390/320 自然生命周期和 lost ACK 原号恢复、四种 CRUD/profile、404/503 关闭刷新、quota0POST、未知 bootstrap、authority/data/access、A→B 原 POST/GET 迟回及查询旧 op 保其他草稿。`.local/personal-memory/ui-stage2-closure.log` SHA256 `9ad4b49a848661f272b304d11e865f97dfc20021646a55ba47c2d14c3e5e740a`；单元日志 SHA256 `7725cb8429b5f96580eaf76658671d9523243e229ecfd58cb46f246e9035c61e`。中间夹具失败（关闭后入口动画、可变 fixture 文本被删成空、账号切换须重开设置）和此前23项通过均保，不覆盖旧失败。
+
+后端最终独占 PG55440 实测：`go test -work -json -p 1 -parallel 1`，新增 `TestPersonalAgentCommand*` 9 顶层/10 子例，另同源原 HTTP/CAS 与 OpenAPI 两顶层/10 子例，共 11 顶层 + 20 子例 = 31 全 PASS，0 fail/skip，实际 exit0；两批按 package/test 去重为 17 顶层 + 20 子例 = 37 PASS。新 GET 3s 预算，取消/数据库异常按既有 fail 返回5xx，保未知，不当404；60ms会员锁取消后同 MaxConns1 正常再读。原 ACK 丢弃后编辑/遗忘依然只返回原 metadata；同 actor 另 workspace/同 workspace 另 actor 404、匿名401/bearer403、认证前撤权401与已认证后当前权限复核403均实测。14业务表摘要不变，既有 auth_sessions 续期实际发生并单独验证。`.local/personal-memory/go-stage2.json` SHA256 `444e93193971acd3e6744eae561f552880507c1366fc6e1a52566a8d8cadfa4b`；去重摘要 `go-summary.json`。测试完成 docker psql 回读测试 schema0、其他连接0，55440已释放。额外现有纯合同验证 794 registered/794 documented 及个人旧语义合同均 PASS，证据 `.local/personal-command/contracts-pure.log`。
+
+新 GET 源声明由根统一生成合同/CLI；本树不改中央六账或 generated。没有启动持久 API/worker、供应商或用户浏览器，不变 Run/quote/图片 unknown 或付费恢复。此前已经关闭且未留编号的历史请求不能凭空重建；本次只保证新版发送前持久化的原编号恢复。实际模型读取质量、旧收费任务恢复、共享部署与用户内容验收仍未验。
