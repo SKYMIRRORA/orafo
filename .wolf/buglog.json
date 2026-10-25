@@ -15224,6 +15224,129 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T07:59:28.154Z"
+    },
+    {
+      "id": "r17-light-identity-design-refinement-20261025",
+      "timestamp": "2026-10-25T07:29:25.833Z",
+      "error_message": "用户要求“再之前那版上改做的有特色一点 有设计感一点”；上一轮实体厚金属版不能据发布与QA当视觉定稿。",
+      "file": "web/components/billing-center.tsx; web/components/billing-membership.css",
+      "root_cause": "前轮视觉分量主要由厚框与顶饰承担，卡内身份和信息表达未同步形成特色。本轮按明确说明的轻框假设继续，用户未选具体基版。",
+      "fix": "原五档单一PlanMark放大并与档名/定位归组；降低边框分量、裸积分与权益层次重排。首稿单竖线经实图评判偏普通，再收为四处15px短刻角，保留两稿证据。最终类型/构建/8态/原UI与真实静态发布已核，用户视觉仍待评阅；业务与权限未变。",
+      "tags": [
+        "R-1021-17",
+        "visual-refinement",
+        "user-feedback",
+        "light-frame"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:29:25.833Z"
+    },
+    {
+      "id": "r17-identity-validation-helper-launch-20261025",
+      "timestamp": "2026-10-25T07:29:25.833Z",
+      "error_message": "只读辅助审计脚本初次 SyntaxError: Unexpected token )；首次原UI命令指定完整TS依赖目录下不存在的@playwright/test/cli.js而MODULE_NOT_FOUND，测试尚未启动；一次工具编排引用也被JS解析拒绝。 文档辅助脚本一次重复声明pos在编译阶段被拒绝，零文件写入。 合后STATUS辅助追加首轮按LF查段落，检出CRLF后Missing status boundary正确拒绝零写入。",
+      "file": ".local/subscription-identity-20261025/audit-presentation.mjs; private QA command",
+      "root_cause": "手写map表达式多余括号和嵌套字符串引用不当；未经解析就假设用于TS的完整依赖目录也含Playwright CLI。均为研发验证入口错误，非应用检查失败。",
+      "fix": "保留initial-syntax辅助脚本，纠正括号后严格业务剥离审计通过；以require.resolve读取实际现有Playwright入口再执行原UI，初稿及最终v2均0失败/跳过/重试通过。未改测试断言、应用依赖/lock或共享配置。 文档代理已纠正重复声明，全部断言后一次写入成功；该失败亦保留且不当应用失败。 仅将辅助段落边界识别改为同时接受CRLF/LF，重新追加真实任务提交回执；不改业务或降低检查。",
+      "tags": [
+        "R-1021-17",
+        "audit-harness",
+        "validation-entrypoint",
+        "retained-initial-failure"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-25T07:33:12.383Z"
+    },
+    {
+      "id": "creation-resource-caret-test-selector-20261025",
+      "error_message": "附加几何用例首轮误把新增的隐藏类型图标当caret，rect为0而命中header。",
+      "file": ".local/resources-ui-compact/overlap.spec.ts",
+      "root_cause": "测试用label.querySelector(svg)假定caret是唯一svg，新增装饰图后假定失效。",
+      "fix": "测量末尾caret并断言select/账户无交叠、消息中心hit和鼠标点击原生选项；最终6组通过，不为测试选择器改产品。",
+      "tags": [
+        "R-1025-01",
+        "testing",
+        "hit-testing"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
+    },
+    {
+      "id": "creation-resource-top-chrome-feedback-20261025",
+      "error_message": "用户否定首版顶部太杂、占空间，要求参考之前创作技能页。",
+      "file": "web/components/creation-resource-hub.tsx; creation-resource-hub.css; web/app/page.tsx",
+      "root_cause": "首版在全局顶栏外又堆正文标题、说明、大tab和分类搜索，未落实既有分类和搜索留在顶栏偏好。",
+      "fix": "移除正文标题/口号/独立tabs和连接banner，资源类型收顶栏紧凑选择，技能分类搜索恢复顶栏；首卡由368px提前到134px。",
+      "tags": [
+        "R-1025-01",
+        "user-correction",
+        "layout"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
+    },
+    {
+      "id": "creation-resource-compact-search-semantics-20261025",
+      "error_message": "紧凑版首轮技能搜索测试按searchbox定位超时，实际顶栏字段为textbox。",
+      "file": "web/app/page.tsx",
+      "root_cause": "复用原SearchInput后没有type，恢复布局时丢失合页首版搜索框的搜索语义。",
+      "fix": "只为skills设置type=search，其他页面保持原类型；搜索/筛选/返回及手机输入通过。",
+      "tags": [
+        "R-1025-01",
+        "accessibility",
+        "testing"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
+    },
+    {
+      "id": "creation-resource-mobile-control-overlap-20261025",
+      "error_message": "手机资源selector虽然在viewport内，仍与账户动作交叠：320为74px，390约4.45px。",
+      "file": "web/components/creation-resource-hub.tsx; creation-resource-hub.css",
+      "root_cause": "固定113px的selector不服从网格剩余宽度；只检查页面无横滚和控件在视口内不能发现控件互盖。",
+      "fix": "selector flex:1/min-width:0且select width100%；<=360选中视觉为类型图标+caret，完整原生选项保留。补测两宽三类型交集0、caret与右侧实际命中select，账户动作保留。",
+      "tags": [
+        "R-1025-01",
+        "responsive",
+        "hit-testing"
+      ],
+      "timestamp": "2026-10-25T07:33:39.717Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:33:39.717Z"
+    },
+    {
+      "id": "r17-codex-color-base-clarification-20261025",
+      "timestamp": "2026-10-25T07:39:29.625Z",
+      "error_message": "用户补答版本问题选择“更早的 Codex 简洁彩边版”，此前80469轻框只是根未收到答复时的假设，不能继续作为用户基版。",
+      "file": "web/components/billing-center.tsx; web/components/billing-membership.css",
+      "root_cause": "“之前那版”有多个历史视觉，异步问题答复晚于前轮执行；须以新到明确选择校准，并保先前实施历史，不能倒写早已获选或当用户改口。",
+      "fix": "根映射历史1d54025a，仅回会员彩边CSS与小徽记/标题定位编排，保最新业务和手机宿主修复；用色签、积分数字与hover轻精修。类型/构建/8态/原UI与独立实图/真实静态发布通过，最终视觉仍待用户评阅。",
+      "tags": [
+        "R-1021-17",
+        "version-clarification",
+        "Codex-simple-color",
+        "preserved-history"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:39:29.625Z"
+    },
+    {
+      "id": "product-visual-projection-conflicted-seed-20261025",
+      "timestamp": "2026-10-25T08:03:37.411Z",
+      "error_message": "最后主线merge中先运行feature build因旧snapshot仍含冲突标记导致JSON parse失败。",
+      "file": "scripts/feature-progress.mjs",
+      "root_cause": "生成器读取现有snapshot，不能直接在其UU文本上再生。",
+      "fix": "仅四份派生文件以已提交HEAD作合法seed，保已语义合并全部权威输入，再build/check通过775细项318关系；未丢双方设计。",
+      "tags": [
+        "R-1023-04",
+        "merge",
+        "generated-projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:03:37.411Z"
     }
   ]
 }

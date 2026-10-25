@@ -1436,3 +1436,15 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-25 | R17真实Chrome刷新核新ELys98jn/DNpJhUld与5独立材质框、20角15gradient引用；current禁购保持。最终只读audit核905源/18metadata/3411nonWeb/248资源与原5PID/2041现场不变，候选图和实际截图分开留证。 | 原R17交接 | live verified、视觉待用户 |
 
 | 16:05 | R-1023-04原方案G4商品视觉普通整链完成：同Asset/原资料→两背景目标返工→三PNG人审/ZIP回开，原ID恢复；隔离页面2/前端3110/所选Go最终118通过，精确停止自有环境 | 固定R04交接、product-visual及123 | 有边界，待Git回读，未共享部署/商业质量 | ~1600 |
+
+| 2026-10-25 | R17用户要求回之前版上做特色/设计感；从ae4f8d22独立identity分支，按轻框假设继续并询问，旧Material未当认可 | 原R17交接/会员两源 | 实施中、QA及发布待验 |
+
+| 2026-10-25 15:28 SGT | R17单一主印记/四细刻角/裸积分轻框v2已真实发布253Web/3411nonWeb；905保903、8态/原UI通过，19旧provenance与250assets/5PID/共享WIP保持 | 原R17交接/Identity provenance | 已发布，真实Chrome待复核、视觉待用户 |
+
+| 2026-10-25 | R17实际Chrome刷新核新资源、5个48px单一印记/4细刻角/透明积分与原禁购，已看上下实图并回顶；最终audit保持19旧metadata/3411nonWeb/250资源及原5PID/共享WIP | 原R17交接/真实主站 | live verified，视觉待用户，Git随后 |
+
+| 15:33 SGT | R-1025-01按用户反馈恢复技能紧凑顶栏，首卡368→134；修搜索语义/手机互盖 | Hub/page/目录、固定交接 | type/build、6UI及25帮助通过；未部署、视觉待评阅 | ~context |
+
+| 2026-10-25 | R17异步回答明确选更早Codex简洁彩边，根映射1d540回彩边/小标记/浅积分/权益chips精修；905保903及原运行，QA与实际静态发布完成 | 原R17交接/CodexColor provenance | 已发布，真实Chrome待核、视觉待用户 |
+
+| 2026-10-25 | R17用户所选Codex简洁彩边真实Chrome核新资源/5小印记/48×2色签/浅积分/权益chips与原禁购，已看上下实图并回顶；20旧provenance/3411nonWeb/252assets及原5PID/WIP保持 | 原R17交接 | live verified，视觉待用户，Git随后 |

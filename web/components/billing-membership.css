@@ -178,33 +178,30 @@
 }
 
 .billing-dialog[data-billing-tab=membership] .membership-plan {
-  --plan-accent: #496b70;
-  --plan-ink: #3c5b60;
-  --plan-edge: #819c9e;
-  --plan-tint: #e9f0f0;
-  --plan-wash: #f5f8f8;
-  --plan-rule: #d8e3e3;
-  --frame-light: #f4faf9;
-  --frame-face: #b8cbcd;
-  --frame-shadow: #597477;
-  --frame-inset-light: #edf6f4;
-  --frame-inset: #abc8c7;
-  --frame-inset-dark: #6a9495;
-  --frame-rail: 2px;
-  --frame-corner-size: 29px;
-  --frame-crest-size: 44px;
-  --frame-radius: 16px;
+  --plan-accent: #5c6b70;
+  --plan-ink: #3f4e52;
+  --plan-edge: #9ba7aa;
+  --plan-tint: #edf1f2;
+  --plan-wash: #f7f9f9;
+  --plan-rule: #e0e6e7;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 0;
   min-width: 0;
   padding: 24px;
-  border: 1.5px solid transparent;
-  border-radius: var(--frame-radius);
+  border: 1.5px solid var(--plan-edge);
+  border-radius: 16px;
   background: #fff;
-  box-shadow: 0 2px 4px #17232909;
-  isolation: isolate;
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=chenghuai] {
+  --plan-accent: #496b70;
+  --plan-ink: #3c5b60;
+  --plan-edge: #819c9e;
+  --plan-tint: #e9f0f0;
+  --plan-wash: #f5f8f8;
+  --plan-rule: #d8e3e3;
 }
 
 .billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yishi] {
@@ -214,16 +211,6 @@
   --plan-tint: #e9f0f9;
   --plan-wash: #f4f7fb;
   --plan-rule: #d7e3f1;
-  --frame-light: #f1f8ff;
-  --frame-face: #a9c2df;
-  --frame-shadow: #526f96;
-  --frame-inset-light: #e5f5ff;
-  --frame-inset: #8bb7de;
-  --frame-inset-dark: #49759f;
-  --frame-rail: 2.5px;
-  --frame-corner-size: 39px;
-  --frame-crest-size: 60px;
-  --frame-radius: 10px;
 }
 
 .billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yufeng] {
@@ -233,15 +220,6 @@
   --plan-tint: #e2f1e9;
   --plan-wash: #f2f8f5;
   --plan-rule: #cfe3d8;
-  --frame-light: #f1fff7;
-  --frame-face: #a0cbb5;
-  --frame-shadow: #426f5b;
-  --frame-inset-light: #d5f5e7;
-  --frame-inset: #68ad8e;
-  --frame-inset-dark: #2d7157;
-  --frame-rail: 3px;
-  --frame-corner-size: 48px;
-  --frame-crest-size: 78px;
 }
 
 .billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=lingxu] {
@@ -251,16 +229,6 @@
   --plan-tint: #eee7f5;
   --plan-wash: #f7f4fa;
   --plan-rule: #e1d7ed;
-  --frame-light: #fcf7ff;
-  --frame-face: #c5b6d8;
-  --frame-shadow: #79628f;
-  --frame-inset-light: #f0e5ff;
-  --frame-inset: #ae88cf;
-  --frame-inset-dark: #70508c;
-  --frame-rail: 3.5px;
-  --frame-corner-size: 53px;
-  --frame-crest-size: 90px;
-  --frame-radius: 12px;
 }
 
 .billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yuhua] {
@@ -270,133 +238,42 @@
   --plan-tint: #f5ecd9;
   --plan-wash: #fbf8f0;
   --plan-rule: #e9ddc4;
-  --frame-light: #fff6dc;
-  --frame-face: #d8bd86;
-  --frame-shadow: #916d36;
-  --frame-inset-light: #fff8dc;
-  --frame-inset: #e6c47d;
-  --frame-inset-dark: #a97935;
-  --frame-rail: 4.5px;
-  --frame-corner-size: 59px;
-  --frame-crest-size: 104px;
 }
 
-.billing-dialog[data-billing-tab=membership] .membership-plan > :not(.plan-frame) {
-  position: relative;
-  z-index: 1;
-}
-
-/* A filled metal rail and cast corner pieces share one quiet light direction. */
-.billing-dialog[data-billing-tab=membership] .plan-frame {
+.billing-dialog[data-billing-tab=membership] .membership-plan::before {
   position: absolute;
-  z-index: 0;
-  inset: 0;
-  border-radius: inherit;
+  top: -1.5px;
+  left: 24px;
+  width: 48px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--plan-accent);
+  content: '';
   pointer-events: none;
-  user-select: none;
 }
 
-.billing-dialog[data-billing-tab=membership] .plan-frame::before {
-  position: absolute;
-  inset: 0;
-  border: var(--frame-rail) solid transparent;
-  border-radius: inherit;
-  background: linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(135deg, var(--frame-shadow), var(--frame-face) 12%, var(--frame-light) 22%, var(--frame-face) 34%, var(--frame-shadow) 55%, var(--frame-face) 76%, var(--frame-light) 86%, var(--frame-shadow)) border-box;
-  content: '';
+.billing-dialog[data-billing-tab=membership] .membership-plan[data-recommended=true] {
+  border-color: var(--plan-accent);
 }
 
-.billing-dialog[data-billing-tab=membership] .plan-frame::after {
-  position: absolute;
-  inset: var(--frame-rail);
-  border: .7px solid;
-  border-color: var(--frame-shadow) #fff #fff var(--frame-shadow);
-  border-radius: max(2px, calc(var(--frame-radius) - var(--frame-rail)));
-  opacity: .45;
-  content: '';
-}
-
-.billing-dialog[data-billing-tab=membership] .plan-frame-paints {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-}
-
-.billing-dialog[data-billing-tab=membership] .plan-frame-corner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--frame-corner-size);
-  height: var(--frame-corner-size);
-  overflow: visible;
-}
-
-.billing-dialog[data-billing-tab=membership] .plan-frame-corner.is-ne {
-  right: 0;
-  left: auto;
-  transform: rotate(90deg);
-}
-
-.billing-dialog[data-billing-tab=membership] .plan-frame-corner.is-se {
-  top: auto;
-  right: 0;
-  bottom: 0;
-  left: auto;
-  transform: rotate(180deg);
-}
-
-.billing-dialog[data-billing-tab=membership] .plan-frame-corner.is-sw {
-  top: auto;
-  bottom: 0;
-  transform: rotate(270deg);
-}
-
-.billing-dialog[data-billing-tab=membership] .frame-cast {
-  stroke: var(--frame-shadow);
-  stroke-width: .65;
-  stroke-linejoin: miter;
-  filter: drop-shadow(0 .7px .35px #17232924);
-}
-
-.billing-dialog[data-billing-tab=membership] .frame-recess {
-  fill: var(--frame-shadow);
-  opacity: .85;
-}
-
-.billing-dialog[data-billing-tab=membership] .frame-inset {
-  stroke: var(--frame-shadow);
-  stroke-width: .65;
-  stroke-linejoin: miter;
-}
-
-.billing-dialog[data-billing-tab=membership] .frame-engraving {
-  stroke: var(--frame-light);
-  stroke-width: .9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.billing-dialog[data-billing-tab=membership] .plan-frame-crest {
-  position: absolute;
-  top: -16px;
-  left: 50%;
-  width: var(--frame-crest-size);
-  height: 42px;
-  max-width: 56%;
-  overflow: visible;
-  transform: translateX(-50%);
-}
-
-.billing-dialog[data-billing-tab=membership] .membership-plan[data-recommended=true],
-.billing-dialog[data-billing-tab=membership] .membership-plan.is-current,
-.billing-dialog[data-billing-tab=membership] .membership-plan:focus-within {
+.billing-dialog[data-billing-tab=membership] .membership-plan.is-current {
   border-color: var(--plan-accent);
 }
 
 .billing-dialog[data-billing-tab=membership] .membership-plan[data-selected=true] {
   border-color: var(--plan-accent);
-  box-shadow: 0 0 0 1px var(--plan-accent), 0 4px 12px #17232912;
+  box-shadow: inset 0 0 0 1px var(--plan-accent);
+}
+
+.billing-dialog[data-billing-tab=membership] .membership-plan:focus-within {
+  border-color: var(--plan-accent);
+}
+
+@media (hover: hover) {
+  .billing-dialog[data-billing-tab=membership] .membership-plan:hover {
+    border-color: var(--plan-accent);
+    box-shadow: 0 4px 14px #17171708;
+  }
 }
 
 .billing-dialog[data-billing-tab=membership] .plan-heading {
@@ -553,7 +430,7 @@
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  padding: 10px 11px;
+  padding: 12px;
   border: 1px solid var(--plan-rule);
   border-radius: 10px;
   background: var(--plan-wash);
@@ -573,7 +450,7 @@
 }
 
 .billing-dialog[data-billing-tab=membership] .plan-credit strong {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -.025em;
@@ -922,7 +799,7 @@
   .billing-dialog[data-billing-tab=membership] .membership-heading p { margin-top: 11px; font-size: 14px; line-height: 1.7; }
   .billing-dialog[data-billing-tab=membership] .billing-cycle button { min-height: 44px; padding: 0 23px; }
   .billing-dialog[data-billing-tab=membership] .membership-plans { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 24px; border-radius: var(--frame-radius); }
+  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 24px; border-radius: 16px; }
   .billing-dialog[data-billing-tab=membership] .plan-heading { min-height: 34px; }
   .billing-dialog[data-billing-tab=membership] .plan-heading h3 { font-size: 26px; line-height: 34px; }
   .billing-dialog[data-billing-tab=membership] .plan-heading > .plan-mark { width: 32px; height: 32px; }
@@ -964,7 +841,16 @@
   .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price { font-size: 38px; }
 }
 
-/* Keep the billing entry and the newer help/message controls inside the phone header. */
+@media (min-width: 1180px) and (max-height: 800px) {
+  .billing-dialog[data-billing-tab=membership] .membership-heading { gap: 18px; padding: 26px 0 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .billing-dialog[data-billing-tab=membership] .billing-comparison > summary svg,
+  .billing-dialog[data-billing-tab=membership] .billing-faq summary svg { transition: none; }
+}
+
+/* Preserve the current home toolbar at narrow widths. */
 @media (max-width: 479px) {
   .is-home .topbar:has(.billing-entry) { padding-inline: 4px; gap: 2px; }
   .is-home .top-actions:has(.billing-entry),

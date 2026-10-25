@@ -165,7 +165,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
       <button type="button" aria-pressed={pane === 'connections'} onClick={() => switchPane('connections')}><Plug size={16} aria-hidden="true" />插件与连接<span>{connections.length}</span></button>
     </div>
     </>}
-    {pane === 'connections' && <section className="ctd-market-intro" aria-label="连接目录介绍"><div><h2>创作所需的模型与引擎</h2><p>{connectionIntro}</p></div>{searchControl}</section>}
+    {!embedded && pane === 'connections' && <section className="ctd-market-intro" aria-label="连接目录介绍"><div><h2>创作所需的模型与引擎</h2><p>{connectionIntro}</p></div>{searchControl}</section>}
     <div className="ctd-layout">
       <section className="ctd-results" aria-labelledby="ctd-results-title">
         <div className="ctd-toolbar">
@@ -175,10 +175,10 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
               return count > 0 && <button type="button" key={id} aria-pressed={connectionCategoryId === id} onClick={() => setConnectionCategoryId(id)}><Icon size={15} aria-hidden="true" /><span>{name}</span><small>{count}</small></button>;
             })}
           </nav>
-          {pane === 'tools' ? searchControl : <div className="ctd-connection-bar"><label><input type="checkbox" checked={readyOnly} onChange={event => setReadyOnly(event.target.checked)} />仅看可用</label>{onRefresh && <button type="button" onClick={onRefresh}><RefreshCw size={14} aria-hidden="true" />刷新状态</button>}</div>}
+          {embedded && <select className="ctd-category-select" aria-label={pane === 'tools' ? '工具分类' : '连接分类'} value={pane === 'tools' ? category : connectionCategoryId} onChange={event => pane === 'tools' ? setCategory(event.target.value) : setConnectionCategoryId(event.target.value)}>{(pane === 'tools' ? categories : connectionCategories).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
+          {pane === 'tools' || embedded ? searchControl : <div className="ctd-connection-bar"><label><input type="checkbox" checked={readyOnly} onChange={event => setReadyOnly(event.target.checked)} />仅看可用</label>{onRefresh && <button type="button" onClick={onRefresh}><RefreshCw size={14} aria-hidden="true" />刷新状态</button>}</div>}
         </div>
-        <div className="ctd-tag-filter"><ResourceTagFilter options={tagOptions} selected={selectedTag} onSelect={setSelectedTag} label={pane === 'tools' ? '工具用途标签' : '连接用途标签'} /></div>
-        <div className="ctd-results-heading"><h2 id="ctd-results-title">{pane === 'connections' ? connectionCategories.find(item => item.id === connectionCategoryId)?.name || connectionCategory : groupName(category) === '创作工具' ? '全部工具' : groupName(category)}</h2><span role="status" aria-live="polite">{matching.length} {pane === 'connections' ? '项连接' : '个工具'}</span></div>
+        <div className={embedded ? 'crh-meta' : ''}><div className="ctd-tag-filter"><ResourceTagFilter options={tagOptions} selected={selectedTag} onSelect={setSelectedTag} label={pane === 'tools' ? '工具用途标签' : '连接用途标签'} /></div><div className="ctd-results-heading"><h2 id="ctd-results-title" className={embedded ? 'sr-only' : ''}>{pane === 'connections' ? connectionCategories.find(item => item.id === connectionCategoryId)?.name || connectionCategory : groupName(category) === '创作工具' ? '全部工具' : groupName(category)}</h2><span role="status" aria-live="polite">{matching.length} {pane === 'connections' ? '项连接' : '个工具'}</span></div>{embedded && pane === 'connections' && <div className="ctd-connection-bar"><label><input type="checkbox" checked={readyOnly} onChange={event => setReadyOnly(event.target.checked)} />仅看可用</label>{onRefresh && <button type="button" aria-label="刷新连接状态" onClick={onRefresh}><RefreshCw size={14} aria-hidden="true" /><span>刷新状态</span></button>}</div>}{embedded && <FunctionHelp topic={pane} compact />}</div>
         {engineError && pane === 'connections' && <p className="ctd-fetch-error" role="alert">暂时无法读取连接状态。{onRefresh && <button type="button" onClick={onRefresh}>重新读取</button>}</p>}
         <div className="ctd-grid">
           {matching.map(tool => {

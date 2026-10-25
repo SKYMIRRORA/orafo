@@ -26,8 +26,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
  const visible = filterSkills(props.skills, props.filter, props.query, props.starred, tag);
  return <div className="skill-library">
   {!props.embedded && <div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="skills" /></div>}
-  <ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="技能用途标签" />
-  <p className="skill-results-count" role="status" aria-live="polite">{visible.length} 个技能{tag && ` · ${tag}`}</p>
+  <div className={props.embedded ? "crh-meta skill-library-controls" : "skill-library-controls"}><ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="技能用途标签" /><p className="skill-results-count" role="status" aria-live="polite">{visible.length} 个技能{tag && ` · ${tag}`}</p>{props.embedded && <FunctionHelp topic="skills" compact />}</div>
   {visible.length ? <div className="skill-capsules">
    {visible.map(skill => {
     const saved = props.starred.includes(skill.id);

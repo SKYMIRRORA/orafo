@@ -168,7 +168,7 @@ test('Workbench script, novel, timeline, records and progress help land on their
 test('tool material and plugin help preserve the current material, tag, search and detail instead of opening a previous document', async ({ page }) => {
   const prepared = await prepare(page);
   await page.getByRole('button', { name: '创作资源', exact: true }).click();
-  await page.getByRole('navigation', { name: '创作资源类型', exact: true }).getByRole('button', { name: /创作工具/ }).click();
+  await page.getByRole('combobox', { name: '创作资源类型', exact: true }).selectOption('tools');
   await page.getByRole('button', { name: '查看剧本转动画详情', exact: true }).click();
   const detail = page.locator('[role="dialog"]:visible').filter({ has: page.locator('[data-help-topic="tool-detail"]') });
   const visited = [await openTopic(page, 'tool-detail', detail)];
@@ -186,7 +186,7 @@ test('tool material and plugin help preserve the current material, tag, search a
   await expectDraft(title, titleDraft, false); await expectDraft(material, materialDraft, false);
   await expect(ratio).toHaveValue('9:16');
   await page.getByRole('button', { name: '全部工具', exact: true }).click();
-  await page.getByRole('navigation', { name: '创作资源类型', exact: true }).getByRole('button', { name: /插件与连接/ }).click();
+  await page.getByRole('combobox', { name: '创作资源类型', exact: true }).selectOption('connections');
   const query = page.getByRole('searchbox', { name: '搜索插件与连接', exact: true });
   const queryDraft = await capture(query, '文字');
   const tags = page.getByRole('combobox', { name: '连接用途标签', exact: true });
@@ -208,7 +208,7 @@ test('tool material and plugin help preserve the current material, tag, search a
 test('local utility help preserves the original input and completed worker result without an API write', async ({ page }) => {
   const prepared = await prepare(page);
   await page.getByRole('button', { name: '创作资源', exact: true }).click();
-  await page.getByRole('navigation', { name: '创作资源类型', exact: true }).getByRole('button', { name: /创作工具/ }).click();
+  await page.getByRole('combobox', { name: '创作资源类型', exact: true }).selectOption('tools');
   await page.getByRole('button', { name: '查看正则提取详情', exact: true }).click();
   const detail = page.locator('[role="dialog"]:visible').filter({ has: page.getByRole('heading', { name: '正则提取', exact: true }) });
   await detail.getByRole('button', { name: '打开工具', exact: true }).click();
