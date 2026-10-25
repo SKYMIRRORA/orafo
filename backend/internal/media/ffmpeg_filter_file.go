@@ -22,30 +22,64 @@ type filterFileTool struct {
 // not cache a fallback and never cause an actual media render to be retried.
 type filterFileCapabilityCache struct {
 	sync.Mutex
-	options map[filterFileTool]string
+	options  map[filterFileTool]string
+	inflight map[filterFileTool]*filterFileProbe
+}
+
+type filterFileProbe struct {
+	done   chan struct{}
+	option string
+	err    error
 }
 
 func (c *filterFileCapabilityCache) option(ctx context.Context, tool filterFileTool, probe func(context.Context, string) (string, error)) (string, error) {
 	c.Lock()
-	defer c.Unlock()
 	if err := ctx.Err(); err != nil {
+		c.Unlock()
 		return "", err
 	}
 	if option := c.options[tool]; option != "" {
+		c.Unlock()
 		return option, nil
 	}
+	if pending := c.inflight[tool]; pending != nil {
+		c.Unlock()
+		// A waiter's context never cancels the probe owner's work.
+		select {
+		case <-ctx.Done():
+			return "", ctx.Err()
+		case <-pending.done:
+			if err := ctx.Err(); err != nil {
+				return "", err
+			}
+			return pending.option, pending.err
+		}
+	}
+	if c.inflight == nil {
+		c.inflight = make(map[filterFileTool]*filterFileProbe)
+	}
+	pending := &filterFileProbe{done: make(chan struct{})}
+	c.inflight[tool] = pending
+	c.Unlock()
+
 	option, err := probe(ctx, tool.path)
-	if err != nil {
-		return "", err
+	if err == nil {
+		err = ctx.Err()
 	}
-	if err := ctx.Err(); err != nil {
-		return "", err
+	c.Lock()
+	if err == nil {
+		if c.options == nil {
+			c.options = make(map[filterFileTool]string)
+		}
+		c.options[tool] = option
+	} else {
+		option = ""
 	}
-	if c.options == nil {
-		c.options = make(map[filterFileTool]string)
-	}
-	c.options[tool] = option
-	return option, nil
+	pending.option, pending.err = option, err
+	delete(c.inflight, tool)
+	close(pending.done)
+	c.Unlock()
+	return option, err
 }
 
 var filterFileCapabilities filterFileCapabilityCache

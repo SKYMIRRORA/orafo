@@ -144,6 +144,151 @@ func TestFilterFileCapabilityFailureOrCancellationNeverCachesFallback(t *testing
 	}
 }
 
+func TestFilterFileCapabilityCancelledWaiterDoesNotStopInflightProbe(t *testing.T) {
+	var cache filterFileCapabilityCache
+	tool := filterFileTool{"ffmpeg", 10, 20}
+	started, release := make(chan struct{}), make(chan struct{})
+	defer func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+	}()
+	var calls atomic.Int32
+	probe := func(ctx context.Context, _ string) (string, error) {
+		if calls.Add(1) == 1 {
+			close(started)
+		}
+		<-release
+		return "-/filter_complex", ctx.Err()
+	}
+	leader := make(chan error, 1)
+	go func() { _, err := cache.option(context.Background(), tool, probe); leader <- err }()
+	<-started
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
+	defer cancel()
+	waiter := make(chan error, 1)
+	go func() { _, err := cache.option(ctx, tool, probe); waiter <- err }()
+	select {
+	case err := <-waiter:
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Error("waiter ignored its own cancellation", err)
+		}
+	case <-time.After(time.Second):
+		t.Error("cancelled waiter remained blocked behind another caller's probe")
+	}
+	select {
+	case err := <-leader:
+		t.Fatal("waiter cancellation stopped inflight leader", err)
+	default:
+	}
+	close(release)
+	if err := <-leader; err != nil {
+		t.Fatal("inflight success changed", err)
+	}
+	if _, err := cache.option(context.Background(), tool, probe); err != nil || calls.Load() != 1 {
+		t.Fatal("waiter started an extra probe or invalidated success", err, calls.Load())
+	}
+}
+
+func TestFilterFileCapabilityDifferentToolsProbeIndependently(t *testing.T) {
+	var cache filterFileCapabilityCache
+	started, release := make(chan struct{}), make(chan struct{})
+	defer func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+	}()
+	first := make(chan error, 1)
+	go func() {
+		_, err := cache.option(context.Background(), filterFileTool{"first", 1, 1}, func(context.Context, string) (string, error) {
+			close(started)
+			<-release
+			return "-filter_complex_script", nil
+		})
+		first <- err
+	}()
+	<-started
+	second := make(chan error, 1)
+	go func() {
+		_, err := cache.option(context.Background(), filterFileTool{"second", 1, 1}, func(context.Context, string) (string, error) { return "-/filter_complex", nil })
+		second <- err
+	}()
+	select {
+	case err := <-second:
+		if err != nil {
+			t.Error(err)
+		}
+	case <-time.After(time.Second):
+		t.Error("another tool was serialized behind an unrelated probe")
+	}
+	close(release)
+	if err := <-first; err != nil {
+		t.Fatal(err)
+	}
+}
+
+type filterFileObservedContext struct {
+	context.Context
+	entered chan struct{}
+	once    sync.Once
+}
+
+func (c *filterFileObservedContext) Done() <-chan struct{} {
+	c.once.Do(func() { close(c.entered) })
+	return c.Context.Done()
+}
+
+func TestFilterFileCapabilitySharesInflightFailureWithoutCachingOrRetrying(t *testing.T) {
+	var cache filterFileCapabilityCache
+	tool := filterFileTool{"ffmpeg", 10, 20}
+	started, release := make(chan struct{}), make(chan struct{})
+	defer func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+	}()
+	failed := errors.New("capability probe failed")
+	var calls atomic.Int32
+	probe := func(context.Context, string) (string, error) {
+		if calls.Add(1) == 1 {
+			close(started)
+		}
+		<-release
+		return "", failed
+	}
+	leader := make(chan error, 1)
+	go func() { _, err := cache.option(context.Background(), tool, probe); leader <- err }()
+	<-started
+	ctx := &filterFileObservedContext{Context: context.Background(), entered: make(chan struct{})}
+	waiter := make(chan error, 1)
+	go func() { _, err := cache.option(ctx, tool, probe); waiter <- err }()
+	select {
+	case <-ctx.entered:
+	case <-time.After(time.Second):
+		t.Fatal("waiter never entered cancellable inflight wait")
+	}
+	close(release)
+	if err := <-leader; !errors.Is(err, failed) {
+		t.Fatal(err)
+	}
+	if err := <-waiter; !errors.Is(err, failed) {
+		t.Fatal("waiter retried or hid the failure", err)
+	}
+	if calls.Load() != 1 {
+		t.Fatal("inflight failure caused an implicit probe retry", calls.Load())
+	}
+	option, err := cache.option(context.Background(), tool, func(context.Context, string) (string, error) { calls.Add(1); return "-/filter_complex", nil })
+	if err != nil || option != "-/filter_complex" || calls.Load() != 2 {
+		t.Fatal("failed capability was cached", option, err, calls.Load())
+	}
+}
+
 // The existing long-running Linux delivery acceptance suite remains gated.
 // This short library-level synthetic check exercises the file-option transport
 // on the current native tool without claiming worker or listening acceptance.
