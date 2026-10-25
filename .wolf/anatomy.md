@@ -1516,3 +1516,13 @@
 - `web/components/developer-agent-runner.tsx`, `developer-agent-runner.css`, `web/lib/orafo/developer-agent-runner.ts` — 同岗运行/固定来源与配置、明确确认、原ID journal/完整产物；操作journal不存来源正文。
 - `backend/internal/httpapi/drama_professional_browser_pg_test.go` — opt-in隔离真实PG/HTTP/loopback长驻UI验收。
 - `docs/design/2026-10-25-professional-agent-runtime.md` — 36任务映射/系统接线/当前执行边界。
+
+## R-1024-01 同岗媒体制作增量（2026-10-25，窄路径索引）
+
+- `backend/internal/drama/media_catalog.go`, `backend/internal/creativeteam/media.go` — 三个显式媒体授权元数据、9岗10通道、独立限额与旧配置兼容。
+- `backend/internal/gateway/agent_media.go` — 实际适配器/参数/账户配置指纹，未接通道不公布ready。
+- `backend/internal/data/agent_media_runtime.go` — 原准备表媒体kind、固定请求/源/定义/报价回读，无新迁移。
+- `backend/internal/harness/agent_media_types.go`, `agent_media_repository.go`, `agent_media_execution.go`, `agent_media_http.go` — 同岗媒体固定绑定、原Run/Meter末门、明确准入与原件GET/unknown恢复。
+- `backend/internal/data/agent_media_runtime_pg_test.go`, `backend/internal/harness/agent_media_pg_test.go` — 真实PG/Store Meter、三媒体原件/引用和冻结输入/停用/未知专项。
+- `backend/internal/httpapi/agent_media_openapi.go`, `agent_media_openapi_test.go`, `agent_media_browser_pg_test.go` — 5公开媒体接口与opt-in隔离真实HTTP/媒体UI验收。
+- `web/components/developer-agent-media.tsx`, `developer-agent-media.css`, `web/lib/orafo/developer-agent-media.ts`, `developer-agent-media.test.ts` — 同岗准备/精确报价/制作/原文件播放下载和原ID journal。

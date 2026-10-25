@@ -133,6 +133,11 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if e != nil {
 		return run, e
 	}
+	if run.AgentMedia != nil {
+		if e = s.agentMediaRunAccess(r, run); e != nil {
+			return Run{}, e
+		}
+	}
 	if e = s.dramaRunAccess(r, run); e != nil {
 		return Run{}, e
 	}
@@ -209,6 +214,7 @@ func (s *Service) Handler() http.Handler {
 	s.speechRoutes(router)
 	s.productionRoutes(router)
 	s.dramaAgentRoutes(router)
+	s.agentMediaRoutes(router)
 	s.creativeDecisionRoutes(router)
 	s.skillInvocationRoutes(router)
 	s.authoringRoutes(router)
@@ -279,6 +285,9 @@ func (s *Service) Handler() http.Handler {
 			return
 		}
 		visible := func(run Run) bool {
+			if run.AgentMedia != nil && s.agentMediaRunAccess(r, run) != nil {
+				return false
+			}
 			if s.dramaRunAccess(r, run) != nil {
 				return false
 			}
@@ -541,6 +550,7 @@ func (s *Service) Handler() http.Handler {
 }
 
 type CreateRunRequest struct {
+	AgentMedia             *AgentMediaBindingV1       `json:"-"`
 	NodeConversation       *NodeConversationSelection `json:"nodeConversation,omitempty"`
 	CanvasAgent            *CanvasAgentBindingV1      `json:"-"`
 	CanvasGeneration       *CanvasGenerationBindingV1 `json:"-"`
@@ -703,6 +713,9 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		targetSnapshot = &TargetSnapshot{SchemaVersion: 1, EntityID: in.TargetObjectID, Revision: targetRevision}
 	}
 	allowedTools := []string{"memory.search", "skill.load"}
+	if in.AgentMedia != nil {
+		allowedTools = nil
+	}
 	if strings.Contains(in.Goal, "[[xiaopai-assistant:v1]]") {
 		allowedTools = []string{}
 	}
@@ -750,6 +763,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		}
 	}
 	run := Run{ID: in.ID, SessionID: in.SessionID, Scope: Scope{WorkspaceID: workspace, ProjectID: in.ProjectID, BranchID: in.BranchID, ActorID: actor, ObjectIDs: objects, AllowedTools: allowedTools, AllowGeneration: in.Mode == "delegate"}, Goal: in.Goal, Modality: in.Modality, Mode: in.Mode, Budget: in.Budget, State: Queued, Revision: 1, PlanRevision: 1, Prompt: in.Prompt, SkillRef: in.SkillRef, Size: in.Size}
+	run.AgentMedia = in.AgentMedia
 	run.ContextPolicy = in.ContextPolicy
 	run.TargetSnapshot = targetSnapshot
 	run.CanvasGeneration = in.CanvasGeneration
@@ -912,6 +926,21 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		}
 	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
+		if run.AgentMedia != nil && s.recoverAgentMediaAdmission(w, r, run) {
+			return
+		}
+		if run.AgentMedia != nil {
+			if original, lookupErr := s.Repo.Get(r.Context(), run.ID); lookupErr == nil {
+				if original.AgentMedia == nil || original.AgentMedia.InputDigest != run.AgentMedia.InputDigest || original.Scope.WorkspaceID != run.Scope.WorkspaceID || original.Scope.ActorID != run.Scope.ActorID || original.Scope.ProjectID != run.Scope.ProjectID || original.Scope.BranchID != run.Scope.BranchID {
+					writeAgentMediaError(w, agentMediaError("IDEMPOTENCY_CONFLICT", "原运行身份已被其他固定请求使用，不能替换"))
+				} else {
+					writeAgentMediaOutcomeUnknown(w)
+				}
+			} else {
+				writeAgentMediaAdmissionLookupError(w, e, lookupErr)
+			}
+			return
+		}
 		// A concurrent identical request can commit while this admission waits
 		// on its thread. Recover that exact original receipt without retrying or
 		// accepting another Run. The stored private scope/digest must still match.
@@ -934,7 +963,15 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	}
 	saved, e := s.Repo.Get(r.Context(), run.ID)
 	if e != nil {
+		if run.AgentMedia != nil {
+			writeAgentMediaOutcomeUnknown(w)
+			return
+		}
 		writeError(w, e)
+		return
+	}
+	if run.AgentMedia != nil {
+		writeJSON(w, 202, map[string]any{"run": saved})
 		return
 	}
 	writeJSON(w, 202, saved)
