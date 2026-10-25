@@ -32,7 +32,7 @@
 
 可复跑源已入库：`e2e/history-search.spec.ts`、`history-search.config.ts` 是普通App整壳；`e2e/fixtures/history-search/`、`e2e/history-search-components.mjs` 是实际组件/mock父级。复跑先在web目录仅开静态Vite（`ORAFO_DEV_AUTO_LOGIN=false`，`node ../node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5197 --strictPort`），不运行会带API的dev.mjs；根目录设置 `ORAFO_HELP_EVIDENCE` 到本树 `.local/history-search/app` 后运行 `node node_modules/@playwright/test/cli.js test --config e2e/history-search.config.ts`，再运行 `node e2e/history-search-components.mjs`。后者拒绝覆盖已存在临时夹具，finally只删除自己创建的两文件和空目录。`ORAFO_HISTORY_TEST_URL`可改静态回环地址，`ORAFO_TEST_BROWSER`可改本机Chrome可执行文件。PG专项：配置本机专用 `ORAFO_TEST_DATABASE_URL` 后，在backend运行 `go test ./internal/harness ./internal/httpapi ./internal/data -run '^TestHistorySearch|^TestNodeConversation|^TestPersonalHistory|^TestRuntimePersonal|^TestRuntimeNodeConversation|^TestDocumentCatalogCoversMigrations$' -count=1 -p 1 -parallel 1 -timeout 300s`。
 
-收据：`.local/history-search/{backend-final.jsonl,web-final.log,build-complete.log,app-final.log,app-negative.log,app-negative.json,ui-keyboard-final.log,ui-receipt.json,app/history-search-full-app.json}`。构建仍有原有大chunk/动态导入提示；运行产物、测试二进制与截图不入Git。静态Vite与浏览器在交付前只清本轮自有实例；共享PG、其他代理服务和共享主台保持。
+收据：`.local/history-search/{backend-final.jsonl,web-final.log,build-complete.log,app-final.log,app-negative.log,app-negative.json,ui-keyboard-final.log,ui-receipt.json,app/history-search-full-app.json}`。构建仍有原有大chunk/动态导入提示；普通App开发控制台另实见相同projectID的React重复key警告，已把console error单独记入整壳JSON，不混作pageError，也未声称控制台零警告；该警告与本批搜索列表身份不同，未扩改Store或工程列表。运行产物、测试二进制与截图不入Git。静态Vite与浏览器在交付前只清本轮自有实例；共享PG、其他代理服务和共享主台保持。
 
 ## 2026-10-24 未完成任务集中收口：当前源码整合
 

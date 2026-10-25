@@ -18,6 +18,8 @@ async function state(field: Locator) {
 }
 
 test('ordinary editor history search preserves the default legacy conversation and unsent draft', async ({ page }) => {
+ const consoleErrors: string[] = [];
+ page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
  const prepared = await prepare(page, {
   project: true,
   mutateSnapshot(snapshot) {
@@ -104,6 +106,6 @@ test('ordinary editor history search preserves the default legacy conversation a
   scope: 'Actual ordinary App #editor shell with intercepted GET fixtures; no live business HTTP or provider.',
   identity: prepared.identity, url: page.url(), target, thread: `legacy:${topic}`, draftThread: 'new (existing ordinary script instruction)', before,
   phases: ['slow pending', 'empty search', 'old response ignored', 'clear restores legacy row', 'original input refocused'],
-  fieldChanges: [], sameDOM: true, ...prepared.ledger,
+  fieldChanges: [], sameDOM: true, consoleErrors, ...prepared.ledger,
  }, null, 2));
 });
