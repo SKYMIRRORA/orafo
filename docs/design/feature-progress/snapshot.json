@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-25T12:18:46.318Z",
+  "generatedAt": "2026-10-25T12:28:56.711Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "e5849497a61e7ba7bfe6dea8d97e9454e277ae8fc3ca18dc711be79a3ae82c13"
+      "sha256": "74c9d81e8b71fca01f9c4342749159e72241f64b22ce808197ee2a2f6613ab5a"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "617a7f648f7bd64cee26f675cc6b630fa908366382c4d4a377d0362467e28686"
+      "sha256": "4a4aedf8a7bc34af1ad07a1d41a1880065f319521d9292a5fa29435accded282"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "025afa43a50dfbf4fa9517f51b0b68b38e06d95948ccf165c5142d23f0270ae7"
+      "sha256": "3ad42cc15c114b7a0b1c804debe9e569e47c3b21439e554b578134eef6fa9da9"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "035149c478d052ab5f657fe989dd99c203bf1cef0b19f1a281b0781b1de1bbe4"
+      "sha256": "14ac157a75816dbc095ec1cb820dcc474d1f24453e1150320620e5a46398f1ef"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "45690e636804632ee6aaa44f133d532820d95e25251df30d22a276e0869abbf7"
+      "sha256": "95e85a8ff30bb1cca2358bed2ec2dfee1b29ed7ea7a068d1f3ebd8b488a7ae87"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -1658,7 +1658,7 @@
       "name": "需求同步与监督 R-1020-13",
       "progress": "有边界",
       "now": "R-1024-03将features:check接GitHub PR/master CI与release校验；源文本统一UTF-8/LF摘要，跨Windows/Linux检查一致。原同次需求登记、系统关联和四份权威账保持",
-      "boundary": "本地验证与GitHub实际CI执行/分支保护分开，机械检查不代替对话和业务核对；旧细项不批量升档",
+      "boundary": "本批主线54a52319上的GitHub实际CI实际completed/success，仅执行features:check与deploy-contracts；分支保护未验，机械检查不代替对话和业务核对，旧细项不批量升档",
       "requirementIds": [
         "R-1020-13",
         "R-1024-03"
@@ -2495,7 +2495,7 @@
       "requirement": "现有工程脑图不够细化，继续拆到具体用户操作，逐项写清目的、输入、结果、前置、完成标准与当前缺口，并可追到细项依赖",
       "progress": "有边界",
       "review": null,
-      "boundary": "延续R-1020-20，已补操作细项，当前394项覆盖97模块，含111条细项依赖。18项未逐项核定，不继承父状态；规划、代码与普通入口验收分开。脑图可展开、按细项状态筛选及追查上下游，R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联、实际远端CI与用户视觉仍待核",
+      "boundary": "延续R-1020-20，已补操作细项，当前394项覆盖97模块，含111条细项依赖。18项未逐项核定，不继承父状态；规划、代码与普通入口验收分开。脑图可展开、按细项状态筛选及追查上下游，R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联与用户视觉仍待核；54a52319的GitHub实际CI已实际通过features/deploy合同，分支保护未验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 47
@@ -2573,7 +2573,7 @@
       "requirement": "设计集中查看全工程功能点和完成进度的模块，直观看见当前能做什么、还停着什么、最近变更和记录缺口",
       "progress": "有边界",
       "review": null,
-      "boundary": "已提供模块设计和真实文档的交互预览。R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联、实际远端CI与用户视觉仍待核，视觉待评阅；文档预览不等于业务模块已上线",
+      "boundary": "已提供模块设计和真实文档的交互预览。R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联与用户视觉仍待核；54a52319的GitHub实际CI已实际通过features/deploy合同，分支保护未验，视觉待评阅；文档预览不等于业务模块已上线",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 53
@@ -2586,7 +2586,7 @@
       "requirement": "每次对话提出新增、修改功能或需求，都在同次工作更新功能文档，监督漏记、改口和进度变化，延续 R-1020-01",
       "progress": "有边界",
       "review": null,
-      "boundary": "更新纪律已补入规范，提供 features:build / features:check 检查源文档同步与过期投影；历史关联仍待补。R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联、实际远端CI与用户视觉仍待核，机械检查不能识别没有登记的聊天原话",
+      "boundary": "更新纪律已补入规范，提供 features:build / features:check 检查源文档同步与过期投影；历史关联仍待补。R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联与用户视觉仍待核；54a52319的GitHub实际CI已实际通过features/deploy合同，分支保护未验，机械检查不能识别没有登记的聊天原话",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 54
@@ -2599,7 +2599,7 @@
       "requirement": "功能与进度按时间、重要程度、大模块与小模块、依赖关系，用脑图清楚呈现，能展开追到具体功能及原文",
       "progress": "有边界",
       "review": null,
-      "boundary": "在原总览增加默认工程脑图、阶段与需求日期、建议优先级及有向依赖；完整脑图文档同源生成。优先级和阶段归属是建议，R1–R6/M0–M4顺序沿用已定规格，不虚构日期；R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联、实际远端CI与用户视觉仍待核",
+      "boundary": "在原总览增加默认工程脑图、阶段与需求日期、建议优先级及有向依赖；完整脑图文档同源生成。优先级和阶段归属是建议，R1–R6/M0–M4顺序沿用已定规格，不虚构日期；R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联与用户视觉仍待核；54a52319的GitHub实际CI已实际通过features/deploy合同，分支保护未验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 55

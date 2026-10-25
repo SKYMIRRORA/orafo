@@ -131,3 +131,11 @@ Go精确选择84唯一顶层/7包，完整134为34顶层+4子、manual为3顶层
 最新合同793操作/725路径/2096schema、0遗漏/补丁路由；CLI169PASS/4原skip，离仓离线安装包0generationRequests通过。features四投影117模块/107需求/790细项/333关系与check通过，历史38关联/26未核五档/14未核细项仍明示；GitHub同用的deploy-contract脚本本机exit0。原发版123商品/124知识/125时间线对fresh origin/master无差异；本批未新增运行证据/媒体/二进制进Git。
 
 任务分支已推e3bf9c9d并远端回读，随后根新修/回执由后续提交交付；准备在独立`unfinished-main-delivery/orafo`、分支`codex/integrate-unfinished-completion-20261025`从fresh master正常merge已审任务分支再普通推master，不直接把任务HEAD推master，不动原共享树或R12合并。实际main交付SHA/远端CI另记，不预写成功。下一批Council原行动完整历史/原日报只读回看实施中（复用已存事件，不触发模型），个人记忆与FFmpeg兼容分别源核；所有素材/付费/主台/用户评阅条件继续保留。
+
+### 2026-10-25 GitHub主线实际交付
+
+在独立`unfinished-main-delivery/orafo`、分支`codex/integrate-unfinished-completion-20261025`从fresh`e586c6a9`正常`merge --no-ff`已审任务`a7fe4a02`，生成`54a523198336b8d95bbcbd8626d4d95caf65beb5`。主线合并与任务输入的完整Git tree均为`13b05cdda9d061df7a0369045a132591a85ae429`，diff为空；该独立合入树features:check与deploy-contracts实过，原工作树/用户数据/R12既有合并均未操作。正常推集成分支及master并双远端回读同`54a52319`，没有直接把任务HEAD推master，也无force/rebase/改旧历史。根任务树随后仅fast-forward到此master。
+
+[GitHub实际CI](https://github.com/SKYMIRRORA/orafo/actions/runs/40192947786)在准确head`54a52319`上为push/completed/success，实际run`40192947786`，2026-10-25T12:25:06Z经当前Git仓同账号只读API核验。该workflow运行features:check和本机部署合同检查；不能称它跑过整仓Web/Go/真实部署，也没有据此验证分支保护。首次匿名API403后使用现有Git认证只读查询成功，未输出/落盘凭据。此前树hash检查因PowerShell未给HEAD^{tree}加引号而报revision错误，保终端输出，随后按原SHA加引号重核两个tree完全相同才推送。
+
+当前新范围仍实施中：第22项Council完整行动处理历史/跨日报原行动只读回看；第11项已真实复现FFmpeg9.0.2移除旧filter_complex_script参数，按旧容器与新版本能力预选单次渲染参数，不改图/时基/冻结协议；第5项个人记忆提示/免费生命周期及原CRUD持久恢复。源交付不等于主服务已更新，最新8790/health/live只读仍ECONNREFUSED；独立API8916原自动审批拒绝仍不绕过。
