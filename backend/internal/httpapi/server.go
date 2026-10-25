@@ -202,6 +202,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			r.Post("/projects", s.createProject)
 			r.Get("/project-creation-requests/{operationID}", s.projectCreationReceipt)
 			r.Post("/projects/import", s.importProject)
+			r.Get("/projects/import-operations/{operationID}", s.archiveImportOperation)
 			r.Get("/projects/{projectID}", s.project)
 			r.Get("/projects/{projectID}/import-source", s.importSource)
 			r.Post("/mcp", s.mcp)
@@ -485,6 +486,8 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	case "rate_limited":
 		status = 429
 	case "research_source_unverified", "character_method_unavailable", "method_configuration_unavailable", "asset_reference_scan_unavailable", "project_list_unavailable", "delivery_use_unavailable", "asset_use_unavailable", "usage_impact_unavailable", "search_source_unavailable", "capability_unavailable", "dependency_unavailable", "media_probe_failed", "storage_unavailable", "storage_credentials", "storage_config":
+		status = 503
+	case "archive_import_unconfirmed":
 		status = 503
 	case "internal_error", "creation_receipt_invalid":
 		status = 500

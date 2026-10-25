@@ -18,6 +18,8 @@ const (
 // they belong to. Prefixed families are classified by automaticPlane.
 var explicitPlanes = map[string]string{
 	"access_tokens":                    planeAccount,
+	"archive_import_operations":        planeRuntime,
+	"archive_import_objects":           planeRuntime,
 	"asset_metadata":                   planeDocument,
 	"asset_reuse_receipts":             planeRuntime,
 	"asset_trash":                      planeRuntime,

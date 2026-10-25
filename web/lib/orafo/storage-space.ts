@@ -5,8 +5,9 @@ import { cancelLibraryUpload, readLibraryUpload, type LibraryUpload, type Librar
 export type StorageFile = { id: string; name: string; mimeType: string; size: number; createdAt: string; projectId: string; projectName: string; projectStatus: string };
 export type StorageFiles = {
   items: StorageFile[]; nextCursor?: string;
+  archiveImports?: { operationId: string; name: string; state: string; reservedBytes: number; updatedAt: string }[];
   scope: { workspaceId: string; includesArchived: boolean };
-  summary: { usedBytes: number; reservedBytes: number; limitBytes: number; fileCount: number; asOf: string };
+  summary: { usedBytes: number; reservedBytes: number; archiveReservedBytes?: number; limitBytes: number; fileCount: number; asOf: string };
   filtered: { count: number; bytes: number };
 };
 export type StorageFileFilter = { media: string; query: string; order: "size" | "newest" | "name" };
