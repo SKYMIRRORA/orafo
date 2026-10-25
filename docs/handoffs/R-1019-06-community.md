@@ -52,3 +52,15 @@
 ## 根集成追加：精确推荐版本
 
 根将69b00f2a正常合入03c6561e。复审又在实际PG复现社区feed将9007199254740993的偏好版本和曝光作品版本变成9007199254740992；根因两处经domain.Number(float64)中转。现从SQL构造的int64直接写原快照和曝光，类型不精确则拒绝，不修改通用domain helper。新PG反例同时核原版本、偏好改变使旧cursor失效、恢复确切原版本可继续原cursor。根最终data/httpapi十顶层PASS、0skip/fail、exit0；原失败日志community-revisions-before.log保留，最终community-root-final.jsonl在本机.local，非共享部署或浏览器证据。
+
+## 2026-10-25 公共路由的当前账号绑定
+
+根在已交付54a52319后继续实查公共CommunityEntry。普通工作台的AuthGate绑定并未自动覆盖该独立公共入口：CommunityEntry原先只在挂载时读会话，未订阅跨标签账号通知；community客户端原先仅设CSRF，不封原session generation/预期本人header。新4个实际客户端红例全部失败，见`.local/community-account-red.log`：A读取迟回、同用户换工作室后旧client、suspended期间新读写、匿名private me读取。它们为本机真实client/受控HTTP红例，不冒称已发生生产泄漏。
+
+已对默认community HTTP启当前session guard并封原identity/generation，在请求前后重核；本人请求发送预期actor/workspace，旧client不能按新账号代发。匿名公开GET/原匿名事件仍可用，本人me与修改不由匿名client放行。CommunityEntry直接订阅session与external notice，待核先卸旧私有树，fresh当前账号后重新挂载；迟到A响应不能进入B，A→B→A保持各次真实本人回读。读取失败保持待核/显式重新读取，不把503当退出或继续展示旧本人资料。没有自动登录开发账号、自动重放写入或改后端社区的user-global资料/回执归属。
+
+19项community相关单元通过；整仓类型及当前App静态构建通过。`e2e/community-account.spec.ts`实际普通App共6项、0skip/retry/flaky、actual exit0（约6秒）：1280/390/320本人资料/预期身份headers/无横溢，A私有GET悬挂→外部账号通知→B会话刻意延迟时旧私有DOM消失→B回读→A迟回不覆盖→返回A回读；匿名公开阅读/本人页登录门；503待核后明确重读恢复。未知API/业务写入均abort，实际writes/unhandled/pageerror=0；匿名401与受控503为刻意响应，未称浏览器网络错误数为0。报告`.local/community-account/r3/results.json` SHA256 `6fa490b7ff6511f7514179b295e63cbfb76022ad2d7e6c21f576f11c17e19625`，trace/HTTP ledger在同目录。
+
+首UI轮4失败/1通过也保留：3例用了不匹配的getByLabel简介精确DOM标签，实际读屏树名称仍正确，已用真实textbox角色名；1例猜错空态文字，改等待真正feed GET与旧表单退出。没有为此修改产品数据或放宽超时，原`.local/community-account/results`及首日志保留。一次旧client单元的HTTP两参数断言因显式undefined第三参失败，修调用保持原形后才记最终19通过。
+
+此批补当前账号读取闭环，不当真实共享API运营/推荐作品质量/真实发布新回归；原多账号PG/HTTP发布到推荐等证据仍为前节独立原件。community原未决mutation sessionStorage仍按全局user组织，数据realm/epoch恢复未在本小批另作改造或验收，不能用本次账号guard推定其已按R33同口径证明；原ID、明确原回执与人工重试规则保持。根负责最终合包、中央进度、合同及主线交付。

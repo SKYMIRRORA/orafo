@@ -16838,6 +16838,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T12:22:49.925Z"
+    },
+    {
+      "id": "unfinished-community-public-account-scope-20261025",
+      "file": "web/components/community-entry.tsx;web/lib/orafo/community/client.ts",
+      "error_message": "Four client red cases accepted stale private responses, sent retained-client requests after scope changes, or allowed anonymous me reads.",
+      "root_cause": "The independent public community entry did not consume external account notices; its local HTTP only set CSRF without binding the original identity/generation or expected-principal headers.",
+      "fix": "Bind authenticated HTTP and client before/after requests, keep anonymous public reads while denying private me access, subscribe public entry to account scope/notices and hide old private DOM until fresh verification;19unit and6ordinaryApp controlled HTTP cases pass with zero writes/unhandled/page errors.",
+      "timestamp": "2026-10-25T12:44:48.962Z",
+      "tags": [
+        "R-1024-03",
+        "community",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:44:48.962Z"
+    },
+    {
+      "id": "unfinished-community-account-fixture-selectors-20261025",
+      "file": "e2e/community-account.spec.ts",
+      "error_message": "The first community App suite had4 selector failures and1pass, before the intended late-response assertion.",
+      "root_cause": "Three exact getByLabel matches differed from the actual textbox accessible name; the feed empty-state text was guessed instead of observing its actual read.",
+      "fix": "Use the actual textbox role/name and wait for the real feed GET plus old form disappearance. Preserve original traces/logs, keep all timeouts and strict unknown-request assertions, final6cases pass.",
+      "timestamp": "2026-10-25T12:44:48.962Z",
+      "tags": [
+        "R-1024-03",
+        "community",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:44:48.962Z"
     }
   ]
 }

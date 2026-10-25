@@ -1,5 +1,6 @@
 import { createHttp, OrafoApiError, type Http, type Method } from '../http';
 import type { Session } from '../types';
+import { getSessionScope, sessionIdentity } from '../session-scope';
 import type { CommunityBookmark, CommunityComment, CommunityFeedback, CommunityFeedQuery, CommunityFolder, CommunityMutation, CommunityNotification, CommunityPage, CommunityPost, CommunityPreferences, CommunityProfile, CommunitySource } from './types';
 
 export const communityPath = '/community';
@@ -12,15 +13,26 @@ const enc = encodeURIComponent;
 export function createCommunityClient(session?: Session | null, transport?: Http) {
   // Do not replay a community write through the global automatic auth recovery.
   // A new account receives a new client and its own CSRF identity.
-  const http = transport ?? createHttp();
+  const http = transport ?? createHttp({ guardSessionScope: !!session });
   http.setCsrf(session?.csrfToken ?? null);
-  const read = <T,>(path: string) => http.request<T>('GET', communityPath + path);
+  const scope = getSessionScope(), identity = session ? sessionIdentity(session) : null;
+  const assertCurrent = () => {
+    const current = getSessionScope();
+    if (current.generation !== scope.generation || current.phase === 'suspended' || identity && (current.phase !== 'active' || current.identity !== identity)) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '账号或工作室已变化，请回原账号核对原操作。' });
+  };
+  const request = async <T,>(method: Method, path: string, body?: unknown): Promise<T> => {
+    assertCurrent();
+    if (!session && (/^\/me(?:\/|$)/.test(path) || method !== 'GET' && !(method === 'POST' && path === '/events'))) throw new OrafoApiError(401, { code: 'login_required', message: '请登录后读取或修改本人内容。' });
+    const result = await (body === undefined ? http.request<T>(method, communityPath + path) : http.request<T>(method, communityPath + path, body));
+    assertCurrent(); return result;
+  };
+  const read = <T,>(path: string) => request<T>('GET', path);
   const tokenKey = `orafo:community:discovery:v1:${session?.user.id ?? 'anonymous'}`;
   const tokens = new Map<string, { token: string; at: number }>();
   try { const saved = JSON.parse(sessionStorage.getItem(tokenKey) || '{}') as Record<string, { token: string; at: number }>; Object.entries(saved).forEach(([id, item]) => { if (typeof item?.token === 'string' && item.at > Date.now() - 86_400_000) tokens.set(id, item); }); } catch {}
   const remember = (posts: CommunityPost[]) => { posts.forEach(post => { if (post.exposureToken) tokens.set(post.id, { token: post.exposureToken, at: Date.now() }); }); while (tokens.size > 400) tokens.delete(tokens.keys().next().value!); try { sessionStorage.setItem(tokenKey, JSON.stringify(Object.fromEntries(tokens))); } catch {} };
   return {
-    request: <T,>(method: Method, path: string, body?: unknown) => http.request<T>(method, communityPath + path, body),
+    request,
     feed: async (query: CommunityFeedQuery = {}) => { const result = await read<CommunityPage<CommunityPost>>('/feed' + queryString(query)); remember(result.items); return result; },
     post: async (id: string) => { const result = await read<CommunityPost>(`/posts/${enc(id)}`); const token = tokens.get(id); return token && token.at > Date.now() - 86_400_000 ? { ...result, exposureToken: token.token } : result; },
     comments: (id: string, rootId?: string, cursor?: string) => read<CommunityPage<CommunityComment>>(`/posts/${enc(id)}/comments${queryString({ rootId, cursor })}`),

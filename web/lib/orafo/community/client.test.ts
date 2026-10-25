@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { OrafoApiError, type Http } from '../http';
 import { CommunityMutationQueue, communityError, createCommunityClient, queryString, type CommunityClient } from './client';
 import type { CommunityMutation } from './types';
+import { activateSessionScope } from '../session-scope';
 
 const storage = () => { const data = new Map<string, string>(); return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); }, removeItem: (key: string) => { data.delete(key); } }; };
 function fixture() {
@@ -17,7 +18,9 @@ describe('community client identity and receipt recovery', () => {
   });
   it('uses an account-specific CSRF client and the community API prefix', async () => {
     const transport = { setCsrf: vi.fn(), request: vi.fn(async () => ({ items: [] })) } as unknown as Http;
-    const client = createCommunityClient({ user: { id: 'a', name: 'A', role: 'owner' }, workspace: { id: 'w', name: 'W', role: 'owner' }, role: 'owner', csrfToken: 'account-a' }, transport);
+    const session = { user: { id: 'a', name: 'A', role: 'owner' as const }, workspace: { id: 'w', name: 'W', role: 'owner' as const }, role: 'owner' as const, csrfToken: 'account-a' };
+    activateSessionScope(session);
+    const client = createCommunityClient(session, transport);
     await client.profile('name/with space');
     expect(transport.setCsrf).toHaveBeenCalledWith('account-a');
     expect(transport.request).toHaveBeenCalledWith('GET', '/community/profiles/name%2Fwith%20space');
