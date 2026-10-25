@@ -1438,3 +1438,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-25 15:28 SGT | R17单一主印记/四细刻角/裸积分轻框v2已真实发布253Web/3411nonWeb；905保903、8态/原UI通过，19旧provenance与250assets/5PID/共享WIP保持 | 原R17交接/Identity provenance | 已发布，真实Chrome待复核、视觉待用户 |
 
 | 2026-10-25 | R17实际Chrome刷新核新资源、5个48px单一印记/4细刻角/透明积分与原禁购，已看上下实图并回顶；最终audit保持19旧metadata/3411nonWeb/250资源及原5PID/共享WIP | 原R17交接/真实主站 | live verified，视觉待用户，Git随后 |
+
+| 15:33 SGT | R-1025-01按用户反馈恢复技能紧凑顶栏，首卡368→134；修搜索语义/手机互盖 | Hub/page/目录、固定交接 | type/build、6UI及25帮助通过；未部署、视觉待评阅 | ~context |
