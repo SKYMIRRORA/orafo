@@ -90,27 +90,28 @@ describe("ProjectProduction", () => {
     expect(h.api.createImageRun).not.toHaveBeenCalled(); h.production.dispose();
   });
 
-  it("makes sure the card exists, then submits one run per image and shows them queued at once", async () => {
+  it("keeps the single-image path: ensures the card, submits one run and shows it queued", async () => {
     const h = harness();
-    const generating = h.production.generate({ cardId: ids.shot1, ...request, count: 2 });
-    expect(h.production.card(ids.shot1)).toMatchObject({ status: "queued", active: 2 });
+    const generating = h.production.generate({ cardId: ids.shot1, ...request, count: 1 });
+    expect(h.production.card(ids.shot1)).toMatchObject({ status: "queued", active: 1 });
     await generating;
     expect(h.ensure).toHaveBeenCalledTimes(1);
     expect(h.ensure).toHaveBeenCalledWith(ids.shot1);
     expect(h.ensure.mock.invocationCallOrder[0]).toBeLessThan(h.api.createImageRun.mock.invocationCallOrder[0]);
-    const [first, second] = h.created();
-    expect(h.created()).toHaveLength(2);
+    const [first] = h.created();
+    expect(h.created()).toHaveLength(1);
     const same = { projectId: ids.project, branchId: ids.branch, targetObjectId: ids.shot1, ...request };
     expect(first).toEqual({ id: expect.stringMatching(UUID), ...same });
-    expect(second).toEqual({ id: expect.stringMatching(UUID), ...same });
-    expect(first.id).not.toBe(second.id);
-    expect(h.production.card(ids.shot1)).toMatchObject({ status: "queued", active: 2, failures: [] });
+    expect(h.production.card(ids.shot1)).toMatchObject({ status: "queued", active: 1, failures: [] });
     expect(h.production.card(ids.shot2)).toMatchObject({ status: null, active: 0 });
   });
 
   it("polls while runs are unfinished, refreshes once for each finished run and stops when all are done", async () => {
     const h = harness();
-    await h.production.generate({ cardId: ids.shot1, ...request, count: 2 });
+    // Two separately confirmed single-image actions exercise the unchanged
+    // polling lifecycle. Multi-image admission has dedicated batch tests.
+    await h.production.generate({ cardId: ids.shot1, ...request, count: 1 });
+    await h.production.generate({ cardId: ids.shot1, ...request, count: 1 });
     const [first, second] = h.created().map((sent) => sent.id);
     expect(h.api.listRuns).not.toHaveBeenCalled();
     h.set(first, { state: "running" });
@@ -161,7 +162,8 @@ describe("ProjectProduction", () => {
   it("shows a failure next to its sibling's candidate, and a retry replaces the failure for good", async () => {
     const storage = memory();
     const h = harness({ storage });
-    await h.production.generate({ cardId: ids.shot1, ...request, count: 2 });
+    await h.production.generate({ cardId: ids.shot1, ...request, count: 1 });
+    await h.production.generate({ cardId: ids.shot1, ...request, count: 1 });
     const [failed, done] = h.created().map((sent) => sent.id);
     h.set(failed, { state: "failed", reason: "PROVIDER_RESPONSE_INVALID: http://10.0.0.1:8799 said no" });
     h.set(done, { state: "succeeded", result: { artifactRefs: [`take:${ids.takeNew}`] } });

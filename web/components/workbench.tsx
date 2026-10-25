@@ -76,6 +76,8 @@ import { ReadOnlyNodeConversation } from '@/components/canvas/conversation-histo
 import { useNodeConversationHistory } from '@/lib/orafo/use-node-conversation-history';
 import { useSyncedConversationDraft as useLocalConversationDraft } from '@/lib/orafo/cache/use-synced-conversation-draft';
 import { cacheScopeKey, cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
+import { sameImageBatchQuote } from '@/lib/orafo/runtime-image-batch';
+import { ImageBatchRecovery } from './canvas/image-batch-recovery';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import type { LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
 import { completedNodeTurnContext, nodeConversationProject, originalNodeRunContext, scriptConversationFingerprint as scriptContextFingerprint } from '@/lib/orafo/node-conversation-context';
@@ -578,6 +580,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const nodeStudio = nodeStudioKind({ kind: selectedMeta.kind, poster: selectedShot?.kind === 'poster', title: selectedMeta.title });
  const selectedSession = workspaceSession(draft, selectedNode.id);
  const verifiedCacheScope = useCacheScope();
+ const batchScopeRef = useRef(verifiedCacheScope); batchScopeRef.current = verifiedCacheScope;
+ const batchViewAlive = useRef(true);
+ useLayoutEffect(() => { batchViewAlive.current = true; return () => { batchViewAlive.current = false; }; }, []);
+ const batchScopeKey = verifiedCacheScope ? cacheScopeKey(verifiedCacheScope) : null;
+ useLayoutEffect(() => {
+  const close = () => production?.setImageBatchScope(null);
+  if (lifetimeSignal?.aborted) close(); else production?.setImageBatchScope(verifiedCacheScope);
+  lifetimeSignal?.addEventListener('abort', close, { once: true });
+  return () => { lifetimeSignal?.removeEventListener('abort', close); close(); };
+ }, [production, batchScopeKey, lifetimeSignal]);
  const cacheNamespace = verifiedCacheScope ? cacheScopeNamespace(verifiedCacheScope) : null;
  const sessionGeneration = getSessionScope().generation;
  const nodeHistory = useNodeConversationHistory(cacheNamespace, draft.id, branchId ?? '', selectedNode.id, (threadId, targetId) => {
@@ -2052,7 +2064,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (ids.some(id => projectRef.current.shots.some(item => item.id === id && item.kind !== 'poster'))) return undefined;
   return capability;
  }
- async function runImages(ids: string[], n: number, useReferences = true, imageCapabilityId?: ImageCapabilityId, imageProvider?: ImageProviderId, confirmedReferences?: ProjectReference[], confirmedBasis?: Record<string, string>, confirmedPlans?: Record<string, ImageReferencePlan>) {
+ async function runImages(ids: string[], n: number, useReferences = true, imageCapabilityId?: ImageCapabilityId, imageProvider?: ImageProviderId, confirmedReferences?: ProjectReference[], confirmedBasis?: Record<string, string>, confirmedPlans?: Record<string, ImageReferencePlan>, approvedQuote?: GenerationQuote) {
   if (!mediaPlanReady()) return;
   if (hasFilmContinuity(projectRef.current)) {
    const first = ids[0]; if (!first) return;
@@ -2066,6 +2078,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const currentProduction = productionRef.current;
   if (!currentProduction) return;
   const current = projectRef.current;
+  const generation = getSessionScope().generation, cacheKey = batchScopeRef.current ? cacheScopeKey(batchScopeRef.current) : null;
+  const isSameView = () => batchViewAlive.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && productionRef.current === currentProduction && projectRef.current.id === current.id && generation === getSessionScope().generation && cacheKey === (batchScopeRef.current ? cacheScopeKey(batchScopeRef.current) : null);
+  const isCurrent = () => isSameView() && projectRef.current === current;
   const referenceSnapshot = useReferences ? structuredClone(confirmedReferences ?? currentProduction.references()) : [];
   const sourceVersion = currentProduction.version;
   let referencePlans: Record<string, ImageReferencePlan>;
@@ -2083,6 +2098,23 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    traceCanvas('node.generate', ids[0], step => step.refuse({ code: 'LOCAL', shown }));
    return;
   }
+  const batchQuotes: Record<string, GenerationQuote> = {};
+  if (n > 1) {
+   if (!Number.isSafeInteger(n) || n > 4) { toast.info('普通单卡整批准入只支持2至4张；本次没有提交，不能改为逐项发送。'); return; }
+   const cards = ids.flatMap(id => { const node = findNode(current, id); return node && node.kind !== 'script' ? [{ ...node, id }] : []; });
+   const visibleQuote = directQuoteCache.current?.key === directQuoteKey && !imageQuoteLoading && !imageQuoteError && JSON.stringify(directImageCards.map(card => card.id)) === JSON.stringify(ids) && count === n ? imageQuote : null;
+   const expected = approvedQuote ?? visibleQuote;
+   try {
+    const fresh = await quoteGeneration(imageReferencePlanQuoteItems({ ratio: current.ratio, count: n, plans: referencePlans, cards, ...(imageProvider ? { model: imageProvider } : {}) }));
+    if (!isCurrent()) return;
+    if (currentProduction.version !== sourceVersion) throw new Error('工程或参考已改变，请重新核对完整报价；本次没有发送。');
+    if (!expected || !sameImageBatchQuote(expected, fresh)) {
+     const pending = pendingImageGeneration(ids, n, useReferences, imageCapabilityId, imageProvider); pendingRef.current = pending; setPendingGenerate(pending); setPendingQuote(fresh); toast.info('请核对本次全部图片的完整报价后确认。'); return;
+    }
+    if (fresh.lines.length !== cards.length) throw new Error('各卡完整报价尚未核对，没有提交请求。');
+    cards.forEach((card, i) => { const line = fresh.lines[i]; batchQuotes[card.id] = { version: fresh.version, credits: line.credits, estimate: fresh.estimate, lines: [line] }; });
+   } catch (cause) { if (isCurrent()) toast.info(quoteError(cause)); return; }
+  }
   for (const id of ids) {
    const node = findNode(current, id);
    if (!node || node.kind === 'script') continue;
@@ -2091,13 +2123,14 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (!goal) { toast.info('先写画面描述'); traceCanvas('node.generate', id, step => step.refuse({ code: 'LOCAL', shown: '先写画面描述' })); continue; }
    const plan = referencePlans[id];
    const sentReferences = plan.assetIds;
-   void currentProduction.generate({ cardId: id, goal, size: imageSize(current.ratio, node.kind), referenceAssetIds: sentReferences, referenceSnapshot: plan.sourceSnapshot, count: n, ...(imageProvider ? { imageProvider } : capability ? { imageCapabilityId: capability } : {}) }).then(() => {
-    toast.success(sentReferences.length ? `已开始用参考图生成 ${n} 张` : `已开始生成 ${n} 张`);
+   void currentProduction.generate({ cardId: id, goal, size: imageSize(current.ratio, node.kind), referenceAssetIds: sentReferences, referenceSnapshot: plan.sourceSnapshot, count: n, ...(batchQuotes[id] ? { generationQuote: batchQuotes[id] } : {}), ...(imageProvider ? { imageProvider } : capability ? { imageCapabilityId: capability } : {}) }).then(() => {
+    if (!isSameView()) return;
+    toast.success(n > 1 ? `已整批接单 ${n} 张，请跟踪原任务；结果仍待审阅。` : sentReferences.length ? `已开始用参考图生成 ${n} 张` : `已开始生成 ${n} 张`);
    }, error => {
-    toast.info(error instanceof Error && error.message ? error.message : '这次没有提交出图');
+    if (isSameView()) toast.info(error instanceof Error && error.message ? error.message : '这次没有提交出图');
    });
    traceCanvas('node.generate', id, step => {
-    step.accept({ count: n, references: sentReferences.length });
+    step.decide({ count: n, references: sentReferences.length });
     step.command({ command: 'runtime.run', fields: { route: imageProvider ?? capability ?? (sentReferences.length ? 'image.multireference' : 'image.generate') } });
    });
   }
@@ -2235,12 +2268,12 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    const currentPlans = imageReferencePlans(pending.ids, pending.useReferences !== false);
    for (const id of pending.ids) assertSameImageReferencePlan(pending.referencePlans[id], currentPlans[id]);
    const fresh = await quoteGeneration(imageReferencePlanQuoteItems({ ratio: projectRef.current.ratio, count: pending.count, plans: pending.referencePlans, cards, ...(pending.imageProvider ? { model: pending.imageProvider } : {}) }));
-   if (!sameGenerationQuote(pendingQuote, fresh)) { setPendingQuote(fresh); toast.info('价目已更新，请再看一次积分后确认'); return; }
+   if (!(pending.count > 1 ? sameImageBatchQuote(pendingQuote, fresh) : sameGenerationQuote(pendingQuote, fresh))) { setPendingQuote(fresh); toast.info('价目已更新，请再看一次积分后确认'); return; }
   } catch (error) { setPendingQuoteError(quoteError(error)); return; }
   confirming.current = true;
   pendingRef.current = null;
   setPendingGenerate(null);
-  await runImages(pending.ids, pending.count, pending.useReferences !== false, pending.imageCapabilityId, pending.imageProvider, pending.referenceSnapshot, pending.referenceBasis, pending.referencePlans);
+  await runImages(pending.ids, pending.count, pending.useReferences !== false, pending.imageCapabilityId, pending.imageProvider, pending.referenceSnapshot, pending.referenceBasis, pending.referencePlans, pendingQuote);
  }
  function generate(id: string) {
   const node = findNode(projectRef.current, id);
@@ -2898,7 +2931,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    }
    if(blockedRef.current||!productionRef.current)throw new Error('unavailable');
    const goal=imagePrompt(current,proposal.cardId);if(!goal)throw new Error('empty');
-   if(proposal.count>4) {
+   if(proposal.count>1) {
     const pending=pendingImageGeneration([proposal.cardId],proposal.count);
     xiaopaiGenerateBasis.current=JSON.stringify({count:pending.count,source:xiaopaiSource(proposal.cardId)});
     setScriptOpen(false);pendingRef.current=pending;setPendingGenerate(pending);return {message:'已打开原有数量确认，确认后才开始制作。'};
@@ -2993,6 +3026,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  useEffect(() => () => { timelineRequest.current += 1; timelineRef.current = false; restoredTimelineScope.current = ''; }, [project.id, branchId]);
  return <main ref={workspaceRoot} data-draft-scroll="workbench" data-view={workspaceView} className={`free-workspace workspace-v2${initialView ? ' workspace-start' : ''}${workspaceView === 'workflow' && !narrow ? (chatDocked ? ' chat-dock' : ' chat-float') : ''}${workspaceView === 'dialogue' ? ' workspace-dialogue' : ''}${workspaceView === 'workflow' ? ' workspace-workflow' : ''}${workspaceView === 'workflow' && !chatOpen ? ' chat-collapsed' : ''}${narrow && workspaceView === 'dialogue' ? ` is-mobile-${canvasStart ? 'chat' : mobilePane}` : ''}${workspaceView === 'dialogue' && !canvasStart && !narrow && assetsCollapsed ? ' assets-collapsed' : ''}${assetPreview && workspaceView === 'dialogue' && !canvasStart ? ' asset-preview' : ''}${descriptionActive ? ' workspace-description-active' : ''}${timelineOpen ? ' timeline-open' : ''}${assetDrawer ? ' asset-drawer-open' : ''}`}>
   {(viewDraft.snapshot.error||positionError)&&<p role="alert" style={{position:"absolute",top:8,left:16,zIndex:40}}>{viewDraft.snapshot.error||positionError}</p>}
+  <ImageBatchRecovery key={`${draft.id}:${branchId ?? ''}:${batchScopeKey ?? 'unverified'}`} production={production} />
   <div className="workspace-main">
   <div ref={stage} style={{ visibility: workspaceView === 'workflow' ? 'visible' : 'hidden' }} aria-hidden={workspaceView !== 'workflow'} className={`free-stage ${tool === 'hand' || space ? 'pan-mode' : ''}${linkLine ? ' is-linking' : ''}${gesture === 'pan' ? ' is-panning' : ''}${gesture === 'node' ? ' is-dragging' : ''}${gesture === 'marquee' ? ' is-selecting' : ''}`} onPointerDown={beginPan} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onDoubleClick={onStageDoubleClick} onContextMenu={onStageContextMenu} onDragOver={event => event.preventDefault()} onDrop={dropFiles}>
    <CanvasDotField pan={pan} zoom={zoom} active={workspaceView === 'workflow'} tone={canvasStart && !descriptionActive ? 'start' : 'work'} />
