@@ -11955,8 +11955,9 @@
         "windows",
         "expected-guard"
       ],
-      "occurrences": 2,
-      "last_seen": "2026-10-24T08:21:55.822Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-25T08:06:23Z",
+      "recurrence_r1025": "After the clean normal 64e9bf28 integration checkout, Windows materialized generated files and source inputs as CRLF. The integrated tree still exactly matched tested task 8a4f99e7, but features:check correctly stopped on byte-level staleness. Regenerated projections from the actual integration checkout and features:check passed115modules/103requirements/772details/315relations. Only generation time/source hashes changed in the snapshot; all authority projections remain identical. No application source or live deployment changes."
     },
     {
       "id": "g3b-independent-evidence-overlap-and-tool-compiler-root-20261024",

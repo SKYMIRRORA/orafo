@@ -175,3 +175,5 @@
 证据文件均留本任务本机.local，不进Git。发布证据为resources-publish-20261025/deployment-receipt.json、final-audit.json、candidate/check-results.json、candidate/preparation-receipt.json及candidate/verified-candidate.json；候选独立源审为resources-ui-publish/independent-source-review.json，6UI结果为candidate-evidence/results.json；真实主站浏览器事实为resources-publish-20261025/main-browser-review.json。只把本段必要摘要和hash入仓，不收运行数据、图片、产物或私有配置。
 
 首轮bootstrap按旧发布模板的description做精确替换，因现有模板描述已变而报Missing publish template marker；它只在本任务.local准备模板，尚未调用live发布、无live写入。根核对当时模板原文后修正精确标记，继续原窄补/候选校验；失败保留并登记bug，未通过宽松替换、跳校验或整包覆盖掩盖问题。
+
+本轮Git收口：记录任务8a4f99e740e5b625c730032165103ebae8fe28fa已推GitHub任务分支并精确回读。根从fresh origin/master100f603d建立codex/integrate-resource-publish-20261025，以正常merge64e9bf28合入且整树与任务相同；合后Windows检出换行使字节级进度预览校验拒绝，按已知r17-integration-projection-crlf-20261024在实际集成树再生四份投影并重新核验，不改应用源码或再次发布。最终主线交付与回读以本段所在后续正常提交历史核对；原共享master及本机已验运行保持。
