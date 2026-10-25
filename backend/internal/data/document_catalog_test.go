@@ -160,6 +160,7 @@ func TestPrivateDraftAndConversationTablesStayOutsideProjectDocuments(t *testing
 func TestOperatorModelsAndWorkspaceReferenceRecordsAreNotProjectDocuments(t *testing.T) {
 	for table, expected := range map[string]string{
 		"model_metadata": planeSystem, "model_metadata_commands": planeSystem,
+		"console_worker_heartbeats": planeSystem,
 		"character_identities": planeRuntime, "character_identity_versions": planeRuntime,
 		"character_identity_bindings": planeRuntime, "character_identity_save_requests": planeRuntime,
 		"drama_knowledge_previews": planeRuntime,

@@ -249,65 +249,75 @@ func main() {
 	transcriptionWorker := worker.New(tc, transcription.TaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 20 * time.Second})
 	transcription.UseMeter(store)
 	transcription.Register(transcriptionWorker, store, assetStore, gw)
+	queues := []string{workflows.TaskQueue, harness.CreationSkillTaskQueue, harness.SandboxTaskQueue, workflows.SandboxExecuteQueue, media.TaskQueue, media.PlanTaskQueue, media.PlanTaskQueueV3, media.PlanTaskQueueV4, media.PlanTaskQueueV5, media.PlanTaskQueueV6, media.AudioDeliveryTaskQueueV1, transcription.TaskQueue}
+	if webReadControl != nil {
+		queues = append(queues, harness.WebReadTaskQueue, harness.WebReadExecuteQueue)
+	}
+	observation := newWorkerObservation(store, queues)
+	// Registered before the Stop defers: stopped is observed only after every
+	// successfully started worker has returned from Stop.
+	defer observation.record("stopped")
 	if e = w.Start(); e != nil {
-		log.Fatal("worker startup failed")
+		observation.startupFailed("worker startup failed")
 	}
 	defer w.Stop()
 	if e = creationSkillWorker.Start(); e != nil {
-		log.Fatal("creation skill worker startup failed")
+		observation.startupFailed("creation skill worker startup failed")
 	}
 	defer creationSkillWorker.Stop()
 	if e = sandboxControl.Start(); e != nil {
-		log.Fatal("sandbox control worker startup failed")
+		observation.startupFailed("sandbox control worker startup failed")
 	}
 	defer sandboxControl.Stop()
 	if e = sandboxExecute.Start(); e != nil {
-		log.Fatal("sandbox execution worker startup failed")
+		observation.startupFailed("sandbox execution worker startup failed")
 	}
 	defer sandboxExecute.Stop()
 	if webReadControl != nil {
 		if e = webReadControl.Start(); e != nil {
-			log.Fatal("public web reader control worker startup failed")
+			observation.startupFailed("public web reader control worker startup failed")
 		}
 		defer webReadControl.Stop()
 		if e = webReadExecute.Start(); e != nil {
-			log.Fatal("public web reader execution worker startup failed")
+			observation.startupFailed("public web reader execution worker startup failed")
 		}
 		defer webReadExecute.Stop()
 		go webReadRuntime.StopRecoveryLoop(ctx)
 	}
 	if e = mediaWorker.Start(); e != nil {
-		log.Fatal("media worker startup failed")
+		observation.startupFailed("media worker startup failed")
 	}
 	defer mediaWorker.Stop()
 	if e = planWorker.Start(); e != nil {
-		log.Fatal("v2 media plan worker startup failed")
+		observation.startupFailed("v2 media plan worker startup failed")
 	}
 	defer planWorker.Stop()
 	if e = planWorkerV3.Start(); e != nil {
-		log.Fatal("v3 media plan worker startup failed")
+		observation.startupFailed("v3 media plan worker startup failed")
 	}
 	defer planWorkerV3.Stop()
 	if e = planWorkerV4.Start(); e != nil {
-		log.Fatal("v4 media plan worker startup failed")
+		observation.startupFailed("v4 media plan worker startup failed")
 	}
 	defer planWorkerV4.Stop()
 	if e = planWorkerV5.Start(); e != nil {
-		log.Fatal("v5 media plan worker startup failed")
+		observation.startupFailed("v5 media plan worker startup failed")
 	}
 	defer planWorkerV5.Stop()
 	if e = planWorkerV6.Start(); e != nil {
-		log.Fatal("v6 media plan worker startup failed")
+		observation.startupFailed("v6 media plan worker startup failed")
 	}
 	defer planWorkerV6.Stop()
 	if e = audioDeliveryWorker.Start(); e != nil {
-		log.Fatal("audio delivery worker startup failed")
+		observation.startupFailed("audio delivery worker startup failed")
 	}
 	defer audioDeliveryWorker.Stop()
 	if e = transcriptionWorker.Start(); e != nil {
-		log.Fatal("transcription worker startup failed")
+		observation.startupFailed("transcription worker startup failed")
 	}
 	defer transcriptionWorker.Stop()
+	finishObservation := observation.ready(ctx)
+	defer finishObservation()
 	dispatcher := harness.NewService(store.Pool, tc, gw)
 	go dispatcher.DispatchLoop(ctx)
 	go dispatcher.ProductionDispatchLoop(ctx)

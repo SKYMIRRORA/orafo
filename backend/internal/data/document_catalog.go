@@ -65,6 +65,7 @@ var explicitPlanes = map[string]string{
 	"memberships":                      planeAccount,
 	"model_metadata":                   planeSystem,
 	"model_metadata_commands":          planeSystem,
+	"console_worker_heartbeats":         planeSystem,
 	"platform_message_reads":           planeAccount,
 	"platform_message_requests":        planeAccount,
 	"platform_messages":                planeAccount,

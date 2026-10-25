@@ -222,6 +222,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerCommandReceipts(r)
 			s.registerNovelEpisodeProps(r)
 			s.registerModelMetadata(r)
+			s.registerConsoleObservations(r)
 			r.Route("/developer/creative-team", func(r chi.Router) {
 				s.registerCreativeTeamAdministration(r)
 				s.registerCreativeTeamInsights(r)

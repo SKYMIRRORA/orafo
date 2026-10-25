@@ -1,6 +1,7 @@
 import { api, OrafoApiError } from "./http";
 import { readExecutionSummary, readTargetSnapshot, recordedString } from "./generation-source";
 import type { Capability, Usage } from "./runtime";
+import { readConsoleObservations, type ConsoleObservationPacket } from './console-observations';
 
 export const CONSOLE_PROJECT_LIMIT = 24;
 export const CONSOLE_RUN_LIMIT = 200;
@@ -121,6 +122,7 @@ export type ReleaseRecord = {
 };
 
 export type ConsoleSnapshot = {
+  observations?: ConsoleObservationPacket | null;
   healthLive: Probe;
   healthReady: Probe;
   release: ReleaseRecord | null;
@@ -484,7 +486,7 @@ export function releaseLines(api: ReleaseRecord | null, web: { release: string; 
 }
 
 export function admissionCopy(input: { healthReady: Probe; apiReached: boolean; durableExecution: boolean | null }): { title: string; detail: string } {
-  if (input.healthReady === "ready" && input.durableExecution === true) return { title: "可以接新的制作", detail: "数据库和对象存储已应答，持久执行已就绪。" };
+  if (input.healthReady === "ready" && input.durableExecution === true) return { title: "可以接新的制作", detail: "数据库、对象存储和持久执行接口已应答。是否有工作进程新采样另看下方；受理不代表已经开始执行。" };
   if (input.healthReady === "ready" && input.durableExecution === false) return { title: "对象存储已应答，持久执行没有就绪", detail: "新的长任务可能接不上。先恢复执行服务，再提交制作。" };
   if (input.healthReady === "ready") return { title: "数据库和对象存储已应答", detail: "持久执行状态未提供。" };
   if (input.healthReady === "down") return { title: "数据库或对象存储没有就绪", detail: "先不要提交新的制作。确认本机依赖在运行后刷新。" };
@@ -525,6 +527,7 @@ async function readRelease(): Promise<ReleaseRecord | null> {
 }
 
 export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
+  const observations = readConsoleObservations();
   const healthLive = readProbe("/health/live", (body) => own(body, "status") === "alive");
   const healthReady = readProbe("/health/ready", (body) => own(body, "status") === "ready" && own(body, "database") === "postgresql");
   const platform = api.request<{ capabilities?: Capability[]; durableExecutionAvailable?: unknown }>("GET", "/runtime/capabilities").then(
@@ -570,6 +573,7 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
     audits = error instanceof OrafoApiError && (error.status === 403 || error.code === "forbidden") ? "forbidden" : "unread";
   }
   return {
+    observations: await observations,
     healthLive: live,
     healthReady: ready,
     release,

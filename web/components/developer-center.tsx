@@ -70,6 +70,6 @@ export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
     {tool === 'agents' && <DeveloperAgentDirectory key={`${session.workspace.id}:${session.user.id}`} onOpenProject={onOpenProject}/>}
     {tool === 'creative-team' && <CreativeTeamCenter onOpenProject={onOpenProject}/>}
     {tool === 'models' && <ModelManagement key={`${session.workspace.id}:${session.user.id}`}/>}
-    {tool === 'console' && <PlatformConsole onOpenProject={onOpenProject}/>}
+    {tool === 'console' && <PlatformConsole key={`${session.workspace.id}:${session.user.id}`} onOpenProject={onOpenProject}/>}
   </div>;
 }
