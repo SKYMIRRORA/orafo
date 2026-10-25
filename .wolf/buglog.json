@@ -14880,6 +14880,171 @@
       "last_seen": "2026-10-25T06:44:50Z"
     },
     {
+      "id": "product-visual-linux-test-image-missing-20261025",
+      "timestamp": "2026-10-25T06:51:01.668Z",
+      "error_message": "隔离renderer-test-env up前置失败：本机缺golang:1.26，尚未创建可运行整链环境。",
+      "file": "scripts/renderer-test-env.mjs",
+      "root_cause": "本机已缓存受信renderer镜像但未缓存脚本明确要求的Go编译镜像；不能据旧回执假定完整环境。",
+      "fix": "保留首轮manifest/失败，按脚本固定tag取得编译镜像后fresh准备独立环境；不改生产profile或共享服务。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "test-environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:51:01.668Z"
+    },
+    {
+      "id": "product-visual-detail-complete-receipt-whitelist-20261025",
+      "timestamp": "2026-10-25T07:05:08.643Z",
+      "error_message": "真实PG首次商品资料save失败：commands_complete_request CHECK拒entityDetails.save；此前实现只补完整回执代码，未接DB白名单。",
+      "file": "backend/internal/data/command_receipt.go",
+      "root_cause": "完整原请求受数据库命令种类白名单保护。商品资料save/confirm不在旧119白名单；不能只增加应用coverage而遗漏持久化约束。",
+      "fix": "新增前向123窄白名单，要求单一规范商品scope、固定请求/操作/原payload一致，应用层再验证native product/doc；不改历史迁移或放开其他entityDetails。保留失败JSON，fresh真实PG复验。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "receipt",
+        "postgresql"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:05:08.643Z"
+    },
+    {
+      "id": "product-visual-local-dependency-install-version-20261025",
+      "timestamp": "2026-10-25T07:06:34.186Z",
+      "error_message": "本轮补本机依赖时误把@types/qrcode的1.5.6版本用于qrcode运行包，npm ETARGET，工作树原node_modules junction被npm移除但原共享target保留。",
+      "file": "web/package.json",
+      "root_cause": "根代理版本指定失误；实际锁文件qrcode1.5.4/@types1.5.6正确，非仓库依赖错误。",
+      "fix": "不改package/lock，按锁文件npm ci在本轮独立工作树重建依赖；保留npm错误日志，原共享node_modules不动。",
+      "tags": [
+        "R-1023-04",
+        "local-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:06:34.186Z"
+    },
+    {
+      "id": "product-visual-detail-deletion-fixture-fk-20261025",
+      "timestamp": "2026-10-25T07:07:41.156Z",
+      "error_message": "资料原回执PG r2首save/confirm/改稿均通过，故障夹具直接DELETE document遇versions FK正确拒绝；第二拒绝/CAS专项通过。",
+      "file": "backend/internal/data/product_detail_receipt_test.go",
+      "root_cause": "测试没有按真实资料图的版本/确认外键顺序删除投影，非回执业务失败。",
+      "fix": "仅本轮临时schema中先清doc版本指针，再删decision/version/doc；保留真实FK，不改生产约束，fresh重跑原证明恢复。",
+      "tags": [
+        "R-1023-04",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:07:41.157Z"
+    },
+    {
+      "id": "product-visual-old-worktree-release-crlf-20261025",
+      "timestamp": "2026-10-25T07:13:52.353Z",
+      "error_message": "Linux真实authoring PG初轮story method manifest differs panic；同新环境从旧物理CRLF源码生成Canvas profile为1ece，原受信renderer profile为1dff。",
+      "file": "backend/skills/.gitattributes",
+      "root_cause": "此已有Windows工作树拉入.gitattributes后物理字节未重写，Git状态clean不表示固定发布原件正确；不是允许改发布pin。",
+      "fix": "依CONTRIBUTING逐路径验证无源码/私有差异，16明确目录/文件原件Native Move保全到.local/fixed-release-refresh-20261025-151220，再restore/renormalize；git write-tree前后严格相同、原发布byte test PASS。保旧manifest/失败，停止仅本轮4容器后fresh创建新环境。",
+      "tags": [
+        "R-1023-04",
+        "test-environment",
+        "fixed-package",
+        "line-endings"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:52.353Z"
+    },
+    {
+      "id": "product-visual-fe-contract-20261025",
+      "timestamp": "2026-10-25T07:29:40.000Z",
+      "error_message": "首版薄适配类型未完全匹配真实联合DTO及Page/Project合同。",
+      "file": "web/lib/orafo/product-visual-state.ts",
+      "root_cause": "新前端未按真实专用接口收窄设计/背景/包和Page字段。",
+      "fix": "改用原server templates/requiredChecks、按configurationId唯一匹配原dependencyLock模型、包用原id。完整类型及初轮148专项通过；未放宽后端。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:29:40.000Z"
+    },
+    {
+      "id": "product-visual-human-review-id-20261025",
+      "timestamp": "2026-10-25T07:29:40.000Z",
+      "error_message": "人工review初稿使用randomUUID，未遵循原消息派生身份。",
+      "file": "web/components/product-visual-workspace.tsx",
+      "root_cause": "漏复用ProductVisualDerivedID(action.messageId,review,output)的UUIDv5规则。",
+      "fix": "原UUIDv5派生和独立固定向量测试，不改服务端身份校验；由真实页面继续验证。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:29:40.000Z"
+    },
+    {
+      "id": "product-visual-fe-receipt-fixture-20261025",
+      "timestamp": "2026-10-25T07:29:40.000Z",
+      "error_message": "前端专项扩回归初轮147/148，fake漏真实install receipt.revision；另一次patch误含双web路径未生效。",
+      "file": "web/lib/orafo/product-visual.test.ts",
+      "root_cause": "完整原回执验证加强后本机fake未同步字段；工具cwd路径错误。",
+      "fix": "仅修本机fake与明确路径，保frontend-final-round1.json，9文件148及全类型通过。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:29:40.000Z"
+    },
+    {
+      "id": "product-visual-source-post-journal-quota-20261025",
+      "timestamp": "2026-10-25T07:29:40.000Z",
+      "error_message": "原command/上传已实际提交后journal落盘失败，旧文案仍说没有发送。",
+      "file": "web/lib/orafo/product-visual-source.ts",
+      "root_cause": "来源client未区分首次保存失败与真实请求发送后的本地保存失败。",
+      "fix": "首次持久化失败0POST；一旦提交后失败统一待核，保原pending且恢复只GET。四命令/上传quota反例与51项source/media通过。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:29:40.000Z"
+    },
+    {
+      "id": "product-visual-source-recover-selection-20261025",
+      "timestamp": "2026-10-25T07:29:40.000Z",
+      "error_message": "刷新后GET原来源回执成功，但selected为空导致未回到原商品。",
+      "file": "web/components/product-visual-source-panel.tsx",
+      "root_cause": "恢复原命令未接回原商品选择与当前scope/草稿状态。",
+      "fix": "恢复沿op.productId选中并读原商品，保另一商品RAM稿、原CAS和离页epoch守卫；4 deferred专项通过。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:29:40.000Z"
+    },
+    {
+      "id": "product-visual-neighbor-stale-reference-assertion-20261025",
+      "timestamp": "2026-10-25T07:29:40.000Z",
+      "error_message": "core-r2中旧TestEntityDetailsBriefFactsAndReplacementCannotBypassLocks期望直接constraint_violation，实际原完整拒绝回执外包command_rejected。",
+      "file": "backend/internal/data/entity_details_test.go",
+      "root_cause": "HEAD已为reference.update记录完整拒绝；旧断言未按既有回执核内层，非本轮reference业务回归。",
+      "fix": "只修该断言，严格原ID/完整请求/hash/内层constraint_violation及拒前后Snapshot全相等；保原86PASS/1FAIL/1opt-in SKIP，数据包将fresh复验。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:29:40.000Z"
+    },
+    {
       "id": "creation-resources-sidebar-type-20261025",
       "error_message": "合并侧栏入口后，类型检查发现NAV循环还比较已移除的skills字面量。",
       "file": "web/components/studio-sidebar.tsx",
@@ -15002,6 +15167,66 @@
       "last_seen": "2026-10-25T07:06:07.571Z"
     },
     {
+      "id": "product-visual-browser-project-kind-fixture-20261025",
+      "timestamp": "2026-10-25T07:41:48.153Z",
+      "error_message": "真实页面第一轮2条在工程kind断言失败：原图片模式实际对应native visual，非image。",
+      "file": "e2e/product-visual.integration.spec.ts",
+      "root_cause": "测试误把前端mode与后端Project.kind混用。",
+      "fix": "只修native visual断言，保round1报告/screens/trace，未改生产类型；round2已走通原件和资料。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:41:48.153Z"
+    },
+    {
+      "id": "product-visual-test-health-route-20261025",
+      "timestamp": "2026-10-25T07:41:48.153Z",
+      "error_message": "根预检请求/health得到404，正式live端点为/health/live，首轮浏览器未启动。",
+      "file": "e2e/product-visual.integration.config.ts",
+      "root_cause": "根用旧健康路径预检，raw TCP代理/API本来正常。",
+      "fix": "按已注册/health/live核200；不降健康检查或改服务路由。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:41:48.153Z"
+    },
+    {
+      "id": "product-visual-exact-label-selectors-20261025",
+      "timestamp": "2026-10-25T07:59:28.154Z",
+      "error_message": "round2/3真实页面label exact选择textarea/select超时，最初误疑dialog标题。",
+      "file": "e2e/product-visual.integration.spec.ts",
+      "root_cause": "包裹LABEL的textContent包含默认textarea值或select选项，exact label不是字段名；只读四阶段命名dialog始终正确。",
+      "fix": "只将textarea/select改为textbox/combobox语义查询，保完整服务端和文件断言，明确选accepted；round4两条0skip/retry通过，原失败证据保留。未改产品ARIA/CSS。",
+      "tags": [
+        "R-1023-04",
+        "product-visual",
+        "test-selector"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-25T07:59:28.154Z"
+    },
+    {
+      "id": "product-visual-local-script-dollar-replacement-20261025",
+      "timestamp": "2026-10-25T07:59:28.154Z",
+      "error_message": "生成123草案时JS字符串replace把SQL dollar-quote视为替换标记，检查时发现重复后缀。",
+      "file": "backend/migrations/123_product_detail_receipts.sql",
+      "root_cause": "String.replace replacement字符串中的dollar特殊语义，草案尚未执行。",
+      "fix": "改callback返回原字节，核严格白名单及SQL后才在独立PG执行；最终53项数据通过，无坏DDL部署。",
+      "tags": [
+        "R-1023-04",
+        "tooling",
+        "migration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:59:28.154Z"
+    },
+    {
       "id": "r17-light-identity-design-refinement-20261025",
       "timestamp": "2026-10-25T07:29:25.833Z",
       "error_message": "用户要求“再之前那版上改做的有特色一点 有设计感一点”；上一轮实体厚金属版不能据发布与QA当视觉定稿。",
@@ -15110,6 +15335,21 @@
       "last_seen": "2026-10-25T07:39:29.625Z"
     },
     {
+      "id": "product-visual-projection-conflicted-seed-20261025",
+      "timestamp": "2026-10-25T08:03:37.411Z",
+      "error_message": "最后主线merge中先运行feature build因旧snapshot仍含冲突标记导致JSON parse失败。",
+      "file": "scripts/feature-progress.mjs",
+      "root_cause": "生成器读取现有snapshot，不能直接在其UU文本上再生。",
+      "fix": "仅四份派生文件以已提交HEAD作合法seed，保已语义合并全部权威输入，再build/check通过775细项318关系；未丢双方设计。",
+      "tags": [
+        "R-1023-04",
+        "merge",
+        "generated-projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:03:37.411Z"
+    },
+    {
       "id": "r1025-publish-bootstrap-template-description-20261025",
       "timestamp": "2026-10-25T08:00:48.667Z",
       "error_message": "First private publish bootstrap failed on an exact old description marker: Missing publish template marker. Publication had not run and no live writes occurred.",
@@ -15125,6 +15365,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T08:00:48.667Z"
+    },
+    {
+      "id": "r1025-main-advanced-during-publication-record-20261025",
+      "timestamp": "2026-10-25T08:09:31.117Z",
+      "error_message": "git push origin HEAD:master rejected non-fast-forward because concurrent product visual delivery advanced master to873e90c0. Normal merge exposed append-only context and generated-preview conflicts.",
+      "file": "Git integration and shared context/progress records",
+      "root_cause": "The verified publication record was based on100f603d while another task published new canonical product source before this push. No force push or live publication retry occurred.",
+      "fix": "Fetched fresh873e90c0 and normally merged. Preserved both context blocks, unioned974 existing bug IDs and kept same-ID changes by three-way comparison, then regenerated derived previews. Independent review proved all3452 web/backend/e2e/packages/scripts/contracts files equal873e90c0; six resource components equal deployed compact source and page has only incoming product wiring. This is documentation integration and does not deploy incoming product functionality.",
+      "tags": [
+        "R-1025-01",
+        "git",
+        "concurrent-main",
+        "preserve-both",
+        "no-force-push"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T08:09:31.117Z"
     }
   ]
 }

@@ -112,10 +112,8 @@ func (v *ProductVisualPackageHTTPV1) UnmarshalJSON(raw []byte) error {
 }
 func (s *Server) registerProductVisualMethods(r chi.Router) {
 	base := "/projects/{projectID}/product-visual-methods"
-	r.Post(base+"/source-preview", productVisualPost(s, func(r *http.Request, in domain.ProductVisualSourceSelectionV1, local *harness.ProductVisualLocal) (any, error) {
-		p, _ := Principal(r)
-		return s.Store.PreviewProductVisualSource(r.Context(), p, chi.URLParam(r, "projectID"), in, s.Assets.VerifyProductVisualAsset)
-	}))
+	r.Get(base+"/readiness", s.productVisualReadiness)
+	r.Post(base+"/source-preview", s.productVisualSourcePreview)
 	r.Post(base+"/preview", productVisualPost(s, func(r *http.Request, in harness.ProductVisualInvocationRequestV1, local *harness.ProductVisualLocal) (any, error) {
 		return local.PreviewProductVisualInvocation(r.Context(), characterScope(r, in.BranchID), in, s.DomainMethods.Gateway)
 	}))
@@ -147,6 +145,8 @@ func (s *Server) registerProductVisualMethods(r chi.Router) {
 			return
 		}
 		v, e := local.ProductVisualMethodView(r.Context(), characterScope(r, r.URL.Query().Get("branchId")), chi.URLParam(r, "invocationID"))
+		p, _ := Principal(r)
+		v.CanAct = v.CanAct && data.CanEdit(p)
 		s.productVisualReply(w, r, v, e)
 	})
 	r.Get(inv+"/package-files/{packageID}", s.productVisualPackageDownload)
