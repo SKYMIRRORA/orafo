@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useSession } from './auth-gate';
+import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { useDraftPosition } from '@/lib/orafo/use-draft-position';
+import { draftObject, draftString } from '@/lib/orafo/editor-draft';
+import { EditorDraftStatus } from './editor-draft-status';
 import { Check, Copy, Download, LoaderCircle, Play, RotateCcw } from 'lucide-react';
 import { FunctionHelp, useHelpPreservedOperation } from './function-help';
 import QRCode from 'qrcode';
@@ -9,15 +14,32 @@ import { runLocalUtility, type LocalUtilityResult } from '@/lib/orafo/local-util
 import './local-utility-workbench.css';
 
 export function LocalUtilityWorkbench({ tool }: { tool: LocalUtility }) {
+  const { session } = useSession();
+  type UtilityDraft = { input: string; options: Record<string, string>; result?: LocalUtilityResult; qrPreview: string };
+  const scope = [session.workspace.id, session.user.id, 'utility', tool.id];
+  const persistent = useEditorDraft<UtilityDraft>(scope, value => {
+    if (!draftObject(value) || !draftString(value.input) || !draftObject(value.options) || !draftString(value.qrPreview, 100_000) || value.qrPreview && !/^data:image\/png;base64,[a-z\d+/=]+$/i.test(value.qrPreview)) return null;
+    const options: Record<string, string> = {};
+    for (const field of tool.fields) { const option = value.options[field.name]; if (!draftString(option, 4000)) return null; options[field.name] = option; }
+    const row = value.result;
+    if (row !== undefined && (!draftObject(row) || !draftString(row.text, 2_000_000) || typeof row.mime !== 'string' || !['application/json;charset=utf-8', 'text/plain;charset=utf-8', 'image/svg+xml;charset=utf-8', 'image/png'].includes(row.mime) || !['json', 'txt', 'svg', 'png'].includes(String(row.extension)) || row.previewSvg !== undefined && !draftString(row.previewSvg, 2_000_000))) return null;
+    return { input: value.input, options, result: row as LocalUtilityResult | undefined, qrPreview: value.qrPreview };
+  });
+  const initial = persistent.snapshot.value;
   const defaults = () => Object.fromEntries(tool.fields.map(field => [field.name, field.defaultValue]));
-  const [input, setInput] = useState('');
-  const [options, setOptions] = useState<Record<string, string>>(defaults);
-  const [result, setResult] = useState<LocalUtilityResult>();
+  const [input, setInput] = useState(initial?.input ?? '');
+  const [options, setOptions] = useState<Record<string, string>>(() => initial?.options ?? defaults());
+  const [result, setResult] = useState<LocalUtilityResult | undefined>(initial?.result);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState('');
-  const [qrPreview, setQrPreview] = useState('');
+  const [qrPreview, setQrPreview] = useState(initial?.qrPreview ?? '');
+  const root = useRef<HTMLElement>(null);
+  const positionError = useDraftPosition(scope, root);
+  const firstSave = useRef(true);
+  useLayoutEffect(() => { if (firstSave.current) { firstSave.current = false; return; } persistent.client.setValue({ input, options, result, qrPreview }); }, [input, options, result, qrPreview, persistent.client]);
+  const restoreDraft = (id: string) => { persistent.client.restore(id); const value = persistent.client.getSnapshot().value; if (value) { invalidate(); setInput(value.input); setOptions(value.options); setResult(value.result); setQrPreview(value.qrPreview); } };
   const worker = useRef<Worker | null>(null);
   const generation = useRef(0);
   const alive = useRef(true);
@@ -71,22 +93,24 @@ export function LocalUtilityWorkbench({ tool }: { tool: LocalUtility }) {
     setTimeout(() => URL.revokeObjectURL(objectURL), 1000);
     setNotice('已准备下载文件。');
   }
-  return <section className="lu-workbench" aria-label={`${tool.name}处理面板`}>
+  return <section ref={root} data-draft-scroll="utility-panel" className="lu-workbench" aria-label={`${tool.name}处理面板`}>
+    <EditorDraftStatus snapshot={persistent.snapshot} onRestore={restoreDraft} />
+    {positionError && <p role="alert">{positionError}</p>}
     <div className="lu-workspace">
       <form className="lu-input-panel" onSubmit={event => { event.preventDefault(); void execute(); }}>
         <div className="lu-panel-head"><h2>输入材料</h2><div><FunctionHelp topic="local-utility" compact /><button type="button" disabled={busy} onClick={() => { invalidate(); setInput(tool.exampleInput); setOptions({ ...defaults(), ...tool.exampleOptions }); }}><RotateCcw size={13} />填入示例</button></div></div>
         <label className="lu-input-label" htmlFor="utility-input">{tool.inputLabel}</label>
-        <textarea id="utility-input" spellCheck={false} value={input} maxLength={200000} onChange={event => { invalidate(); setInput(event.target.value); }} placeholder={tool.exampleInput} rows={11} />
-        {tool.fields.length > 0 && <div className="lu-options">{tool.fields.map(field => <label key={field.name}>{field.label}{field.type === 'select' ? <select value={options[field.name] ?? ''} onChange={event => { invalidate(); setOptions(previous => ({ ...previous, [field.name]: event.target.value })); }}>{field.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : <input type={field.type === 'number' ? 'number' : 'text'} min={field.min} max={field.max} placeholder={field.placeholder} value={options[field.name] ?? ''} onChange={event => { invalidate(); setOptions(previous => ({ ...previous, [field.name]: event.target.value })); }} />}</label>)}</div>}
+        <textarea id="utility-input" data-draft-field="utility-input" spellCheck={false} value={input} maxLength={200000} onChange={event => { invalidate(); setInput(event.target.value); }} placeholder={tool.exampleInput} rows={11} />
+        {tool.fields.length > 0 && <div className="lu-options">{tool.fields.map(field => <label key={field.name}>{field.label}{field.type === 'select' ? <select data-draft-field={`option-${field.name}`} value={options[field.name] ?? ''} onChange={event => { invalidate(); setOptions(previous => ({ ...previous, [field.name]: event.target.value })); }}>{field.options?.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select> : <input data-draft-field={`option-${field.name}`} type={field.type === 'number' ? 'number' : 'text'} min={field.min} max={field.max} placeholder={field.placeholder} value={options[field.name] ?? ''} onChange={event => { invalidate(); setOptions(previous => ({ ...previous, [field.name]: event.target.value })); }} />}</label>)}</div>}
         <div className="lu-submit"><span>内容仅在本页处理</span><button type="submit" disabled={busy || !input.trim()}>{busy ? <LoaderCircle size={15} className="lu-spin" /> : <Play size={14} />}{busy ? '处理中' : '开始处理'}</button></div>
         {error && <p className="lu-error" role="alert">{error}</p>}
       </form>
       <section className="lu-output-panel" aria-label="处理结果">
         <div className="lu-panel-head"><h2>处理结果</h2><div><button type="button" disabled={!result} onClick={() => void copyResult()}>{copied ? <Check size={13} /> : <Copy size={13} />}复制{qrPreview ? '内容' : '结果'}</button><button type="button" disabled={!result} onClick={downloadResult}><Download size={13} />下载{qrPreview ? ' PNG' : result?.extension === 'svg' ? ' SVG' : ''}</button></div></div>
-        {!result ? <div className="lu-empty"><Play size={22} strokeWidth={1.4} /><p>填入材料，查看处理结果</p><span>可先填入示例试用</span></div> : <>{(qrPreview || result.previewSvg) && <div className={`lu-preview${qrPreview ? ' is-qr' : ''}`}><img src={qrPreview || `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.previewSvg!)}`} alt={qrPreview ? '生成的二维码' : '生成的柱状图'} /></div>}<label className="lu-output-label" htmlFor="utility-output">{qrPreview ? '二维码内容' : result.previewSvg ? 'SVG 文件内容' : '结果文本'}</label><textarea id="utility-output" aria-label="结果文本" value={result.text} readOnly spellCheck={false} rows={result.previewSvg || qrPreview ? 5 : 15} /></>}
+        {!result ? <div className="lu-empty"><Play size={22} strokeWidth={1.4} /><p>填入材料，查看处理结果</p><span>可先填入示例试用</span></div> : <>{(qrPreview || result.previewSvg) && <div className={`lu-preview${qrPreview ? ' is-qr' : ''}`}><img src={qrPreview || `data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.previewSvg!)}`} alt={qrPreview ? '生成的二维码' : '生成的柱状图'} /></div>}<label className="lu-output-label" htmlFor="utility-output">{qrPreview ? '二维码内容' : result.previewSvg ? 'SVG 文件内容' : '结果文本'}</label><textarea data-draft-field="utility-output" id="utility-output" aria-label="结果文本" value={result.text} readOnly spellCheck={false} rows={result.previewSvg || qrPreview ? 5 : 15} /></>}
         <p className="lu-notice" role="status" aria-live="polite">{notice || (result ? '结果已生成，可复制或下载。' : '处理结果会显示在这里。')}</p>
       </section>
     </div>
-    <section className="lu-instructions"><h2>使用说明</h2><ul>{tool.boundaries.map((boundary, index) => <li key={index}>{boundary}</li>)}</ul><p>输入与结果保留在当前页面，刷新或关闭页面前请复制或下载。</p></section>
+    <section className="lu-instructions"><h2>使用说明</h2><ul>{tool.boundaries.map((boundary, index) => <li key={index}>{boundary}</li>)}</ul><p>输入、参数和已完成结果自动保存到本机；同一浏览器、同一站点重新打开可继续。若提示保存失败，请先复制或下载内容。</p></section>
   </section>;
 }

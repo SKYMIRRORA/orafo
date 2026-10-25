@@ -14,6 +14,9 @@ import (
 )
 
 func lockProduction(ctx context.Context, tx pgx.Tx, id string) (ProductionPlan, error) {
+	if e := lockDramaKnowledgePlanTx(ctx, tx, id); e != nil {
+		return ProductionPlan{}, e
+	}
 	if _, e := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "production:"+id); e != nil {
 		return ProductionPlan{}, e
 	}

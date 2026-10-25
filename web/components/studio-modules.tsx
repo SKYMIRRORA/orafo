@@ -4,10 +4,14 @@ import { useState } from "react";
 import type { PosterLayout, Project } from "@/lib/studio";
 import { addSticker, applyTypeface, STUDIO_FONTS, STUDIO_STICKERS, typefaceId, type StudioFontId } from "@/lib/orafo/studio-packs";
 
-const tabs = ["图文", "表情包", "字体", "素材", "时间线", "短片", "漫画", "方法"] as const;
+const tabs = ["图文", "表情包", "字体", "素材", "镜头计划", "短片", "漫画", "方法"] as const;
 type Tab = (typeof tabs)[number];
 
-export function StudioModules({ project, assets, onChange }: { project: Project; assets: { id: string; name: string; image: string }[]; onChange: (project: Project) => void }) {
+export function ShotPlanPanel({ project, onChange, onOpenTimeline }: { project: Project; onChange: (project: Project) => void; onOpenTimeline?: () => void }) {
+  return <><p>这里修改镜头预计时长；已保存的片段入点、时长和位置在实际剪辑中单独编辑。</p>{onOpenTimeline && <button type="button" className="pack-apply" onClick={onOpenTimeline}>打开实际剪辑</button>}<ul className="module-list">{project.shots.map(shot => <li key={shot.id}><span>{shot.title}</span><input aria-label={`${shot.title}时长`} type="number" min={1} value={shot.duration} onChange={event => { const duration = Math.max(1, Number(event.target.value) || 1); onChange({ ...project, shots: project.shots.map(item => item.id === shot.id ? { ...item, duration } : item) }); }} /></li>)}</ul></>;
+}
+
+export function StudioModules({ project, assets, onChange, onOpenTimeline }: { project: Project; assets: { id: string; name: string; image: string }[]; onChange: (project: Project) => void; onOpenTimeline?: () => void }) {
   const [tab, setTab] = useState<Tab>("图文");
   const [picked, setPicked] = useState("");
   const [note, setNote] = useState("");
@@ -110,18 +114,8 @@ export function StudioModules({ project, assets, onChange }: { project: Project;
           {assets.length ? assets.map((asset) => <li key={asset.id}><img src={asset.image} alt="" /><span>{asset.name}</span></li>) : <li>还没有素材</li>}
         </ul>
       )}
-      {tab === "时间线" && (
-        <ul className="module-list">
-          {project.shots.map((shot) => (
-            <li key={shot.id}>
-              <span>{shot.title}</span>
-              <input aria-label={`${shot.title}时长`} type="number" min={1} value={shot.duration} onChange={(event) => {
-                const duration = Math.max(1, Number(event.target.value) || 1);
-                write({ ...project, shots: project.shots.map((item) => item.id === shot.id ? { ...item, duration } : item) });
-              }} />
-            </li>
-          ))}
-        </ul>
+      {tab === "镜头计划" && (
+        <ShotPlanPanel project={project} onChange={write} onOpenTimeline={onOpenTimeline} />
       )}
       {tab === "短片" && (
         <label className="settings-block">

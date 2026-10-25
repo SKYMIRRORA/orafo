@@ -4,9 +4,11 @@ import { OrafoApiError } from "./http";
 import { ids, snapshotFixture } from "./fixtures";
 import type { Snapshot } from "./types";
 import { projectMemoryGoalKey } from "./drama-project-memory";
+import { projectKnowledgeGoalKey } from "./drama-project-knowledge";
 
 const id = (n: number) => `91000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const sha = (letter: string) => letter.repeat(64);
+const knowledgeRef = { knowledgeId: id(90), revision: 3, documentDigest: sha('a'), permissionRevision: 2, permissionDigest: sha('b') };
 const scope: DramaScope = { workspaceId: id(1), userId: id(2), projectId: ids.project, branchId: ids.branch, targetId: ids.story };
 function data() {
   const basis = snapshotFixture();
@@ -50,7 +52,7 @@ function harness() {
       if (unknown === "before") throw new OrafoApiError(0, { code: "network", message: "原请求未知" });
       let result: unknown;
       if (path.endsWith("/plans/prepare")) {
-        result = { commandId: body.commandId, inputDigest: sha("a"), configurationId: "text-config", roleId: currentPolicy(String(body.taskType)).roleId, request: { ...body }, preparationPolicy: currentPolicy(String(body.taskType)), resources: [], frozen: { objectId: ids.story, objectRevision: body.expectedObjectRevision }, inputVector: {}, approvalRequired: "text", ...(body.memoryRetrieval ? { memorySelections: [{ schemaVersion: 1, pin: body.memoryRetrieval, scopeDigest: sha("e"), entries: [], inherited: false }] } : {}) };
+        result = { commandId: body.commandId, inputDigest: sha("a"), configurationId: "text-config", roleId: currentPolicy(String(body.taskType)).roleId, request: { ...body }, preparationPolicy: currentPolicy(String(body.taskType)), resources: [], frozen: { objectId: ids.story, objectRevision: body.expectedObjectRevision }, inputVector: {}, approvalRequired: "text", ...(body.memoryRetrieval ? { memorySelections: [{ schemaVersion: 1, pin: body.memoryRetrieval, scopeDigest: sha("e"), entries: [], inherited: false }] } : {}), ...(body.knowledgePreview ? { knowledgeSelections: [{ schemaVersion: 1, pin: body.knowledgePreview, entries: [knowledgeRef], inherited: false }] } : {}) };
         prepares.set(String(body.commandId), result as DramaPrepared);
       } else if (path.endsWith("/plans")) {
         const prepare = prepares.get(String(body.prepareCommandId))!;
@@ -422,5 +424,45 @@ describe("original drama Production client", () => {
     expect(dramaScope({ workspace: { id: scope.workspaceId }, user: { id: scope.userId } } as never, ids.project, ids.branch, ids.story)).toEqual(scope);
     const h = harness(); h.basis.scripts = [];
     expect(dramaAdoptionProblem(scope, h.basis, h.read.candidate, h.read.reviews[0])).toContain("原文稿已换版");
+  });
+});
+
+
+describe('explicit original workspace knowledge pin preparation', () => {
+  const selected = () => ({ key: projectKnowledgeGoalKey('episode.revise', '原要求'), selection: { schemaVersion: 1 as const, pin: { id: id(91), digest: sha('c') }, entries: [knowledgeRef], inherited: false } });
+  it('freezes only the confirmed original pin after a fresh policy read and verifies returned selection identity', async () => {
+    const h = harness(), client = h.client(); h.policy.knowledgePolicy = { mode: 'confirmed_workspace', maxEntries: 3, maxCharacters: 12000 };
+    const prepared = await client.prepare({ taskType: 'episode.revise', goal: '原要求', basis: h.basis, knowledge: selected() });
+    const post = h.calls.find(row => row.method === 'POST')!;
+    expect(post.body?.knowledgePreview).toEqual(selected().selection.pin); expect(post.body).not.toHaveProperty('knowledgeSelections');
+    expect(prepared.knowledgeSelections?.[0].entries).toEqual([knowledgeRef]);
+    const recovered = await client.recover(client.operations()[0]); expect(recovered.prepared?.knowledgeSelections?.[0].pin).toEqual(selected().selection.pin);
+  });
+  it.each(['disabled', 'changed-goal', 'inherited', 'over-cap'] as const)('blocks %s direct selection before any prepare POST', async mode => {
+    const h = harness(), knowledge = selected(); h.policy.knowledgePolicy = { mode: mode === 'disabled' ? 'disabled' : 'confirmed_workspace', maxEntries: 1 };
+    if (mode === 'changed-goal') knowledge.key = projectKnowledgeGoalKey('episode.revise', '另一要求');
+    if (mode === 'inherited') knowledge.selection.inherited = true;
+    if (mode === 'over-cap') knowledge.selection.entries.push({ ...knowledgeRef, knowledgeId: id(92) });
+    await expect(h.client().prepare({ taskType: 'episode.revise', goal: '原要求', basis: h.basis, knowledge })).rejects.toMatchObject({ code: 'stale' });
+    expect(h.calls.filter(row => row.method === 'POST')).toEqual([]);
+  });
+  it('does not dispatch an invalidated prepared knowledge pin or accept a substituted recovered pin', async () => {
+    const h = harness(), client = h.client(); h.policy.knowledgePolicy = { mode: 'confirmed_workspace' };
+    const prepared = await client.prepare({ taskType: 'episode.revise', goal: '原要求', basis: h.basis, knowledge: selected() });
+    await expect(client.admit({ ...prepared, knowledgeInvalidated: true })).rejects.toMatchObject({ code: 'stale' });
+    h.prepares.get(prepared.commandId)!.knowledgeSelections![0].pin.digest = sha('f'); await expect(client.recover(client.operations()[0])).rejects.toMatchObject({ code: 'pending' });
+    expect(h.calls.filter(row => row.method === 'POST')).toHaveLength(1);
+  });
+  it('reads a knowledge-only purged original candidate without fabricating memory deletion', async () => {
+    const h = harness(); h.plan.tasks![0].spec.roleId = 'episode_writer'; h.artifact.report = { knowledgePayloadDeleted: true };
+    h.request.mockResolvedValueOnce({ candidate: { artifactId: h.artifact.id, taskId: h.artifact.taskId, generation: h.artifact.generation, runId: h.artifact.runId, sourceEntityId: scope.targetId, knowledgePayloadDeleted: true, knowledgeInvalidated: true } });
+    const metadata = await h.client().readPurgedCandidate(h.plan, h.artifact);
+    expect(metadata.knowledgePayloadDeleted).toBe(true); expect(metadata.memoryPayloadDeleted).toBeUndefined(); expect(metadata.artifactId).toBe(h.artifact.id);
+    expect(h.calls.filter(row => row.method === 'POST')).toEqual([]);
+  });
+  it('blocks a time-expired original knowledge source before preparing or adopting again', async () => {
+    const h = harness(); h.read.candidate.knowledgeSourceUnavailable = true;
+    expect(dramaAdoptionProblem(scope, h.basis, h.read.candidate, h.read.reviews[0])).toContain('当前不可用');
+    await expect(h.client().prepare({ taskType: 'script.recheck', goal: '复验原候选', basis: h.basis, plan: h.plan, candidate: h.read.candidate })).rejects.toMatchObject({ code: 'stale' }); expect(h.request).not.toHaveBeenCalled();
   });
 });

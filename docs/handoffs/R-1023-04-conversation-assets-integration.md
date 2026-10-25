@@ -1,5 +1,120 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
+## 时间线与剪辑整合（2026-10-25 Asia/Singapore，已完成隔离验收）
+
+用户本轮原话：“继续按方案推进时间线和剪辑整合，复用现有素材、Take和时间线，把制作结果真正接回剪辑与成片流程，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04同目标进度前进并关联R-1021-15，不另造需求编号。本批落原I09/G0名称收敛、R15已有clip编辑及制作结果交接，原G5记录互链仍按原工作卡保留，不因旧STATUS的简称错位改写原计划。任务树从873e90c0安全FF至fresh GitHub d0988ec2，原共享目录/WIP与运行组保持；本批125前向扩原完整回执，保知识124及商品123原样；后续正常接入cc599208知识与24319282持久草稿/位置及紧凑资源卡片，保双方实现和原稿。
+
+| 系统关联检查 | 本轮落点 |
+| --- | --- |
+| 用处 | 作者制作得到的真实媒体能在同工程原时间线选材、编辑并生成可播放下载的成片；避免只看候选卡而无法继续制作。 |
+| 位置与复用 | 原ProjectProduction/Asset/Take、FilmTimeline与timeline.edit/clip命令、固定RenderPlan/原导出回执；不重造剪辑器、素材副本或成片执行引擎。 |
+| 上游 | 当前工程/分支的原Take、实际原件SHA/MIME/时长、当前审阅/采用状态与原Run来源；计划时长和实际源片段区间分开。 |
+| 下游 | 原clips/tracks/captions及明确本使用位置的编辑结果，供原固定导出编译、MP4/字幕下载与源工程回开消费；不把进入剪辑当全局自动采用。 |
+| 接入 | 先核现有制作入口和素材选择/局部换Take的断点，整合到原只读时间线入口、明确编辑/CAS与原身份恢复。打开/导航不写剪辑或自动装配，旧异步回执不得切回旧scope。 |
+| 验收 | 独立PG/真实HTTP/原媒体字节与FFmpeg导出，普通页面从制作结果到明确选材/编辑/保存/刷新/实际MP4，再核原素材/Take与另一使用位置保持；陈旧/权限/原ID未知恢复及完整ZIP按实际覆盖留证。收费模型质量、共享部署、高级跨轨联动/帧准确另列边界。 |
+
+根负责需求/交接、公共store/page接线、合同/生成、独立环境/验收与Git；后端代理核原数据/渲染/门禁，前端代理核原编辑器/入口，验证代理核真实fixture与媒体链。当前只读核查确认原编辑器已有trim/split/slip/volume/fade/insert/overwrite/局部换Take，原导出也存在；不得把这些已有功能重新宣称本轮从零实现。具体认领与验证在本节接续。
+
+### 时间线接线的权威对象与普通入口
+
+剪辑入口：普通工程顶栏“剪辑时间线”、制作模块“镜头计划→打开实际剪辑”、节点“编辑时间线”和原智能剪辑都打开同一FilmTimeline，只读取原clips/tracks/captions；重复打开保持面板，不反向关闭或自动装配。镜头计划仅改shot.duration，不伪装实际裁边；明确组接才执行原命令，作者已删除的使用位置不因查看而复活。
+
+剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。
+
+剪辑原命令恢复：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及这些操作的command.undo沿原命令系统。完整semantic请求含commandID/correlationID/actor/scope/CAS，先逐操作持久保存并读回再派发，租约证明不入semantic/hash。明确ACK核原identity/result；丢响应、404或legacy只能GET原完整canonical/hash/event/result回执，pending阻后续写入。仅live发送器可证最终command POST未调用时记本机not_sent，不靠flag或重开猜。组装仍是顺序批次，已提交前缀不假称整批原子，未知不自动续发余项。125仅前向扩严格完整回执，保123商品资料与124知识独立规则。
+
+剪辑明确撤销：本机已核历史按账号/工作室/工程/分支隔离并分页，待核对身份保留。作者对已保存的原剪辑明确“撤销这次剪辑”，先GET原完整证明与undoneBy，再依原changes资源、scope和原结果修订构造原command.undo新ID，仍走租约/原CAS及持久journal；成功后只读回当前时间线和原证明。陈旧或已撤拒绝重复撤销，不从浏览器快照反演，也不承诺Redo或全部画布手势。
+
+剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。
+
+### 时间线最终真实验收与边界
+
+| 验证 | 实际结果 |
+| --- | --- |
+| 合后前端全量 | 216文件，3357 PASS/0 FAIL/3既有条件pending；web-drafts-merged.json SHA256 f6cd6e77698a563f443cf842a4bd1b6106ef203050e38ba67b63f7c09f5e5cd4。不改原视频/未派发/小说授权条件跳过。另Studio脚本通过 |
+| 类型/构建/程序 | 最终完整tsc及Vite1.67秒通过；API/worker实际编译。合入24319282后backend子树与已验3101133b严格相同，不冒称重复跑Go |
+| 合后真实PG/HTTP/Temporal | go-merged-r1.jsonl：22 PASS（7顶层/15子例）/0 FAIL/SKIP；data20.413秒、HTTP11.430秒，其中实际成片/回开顶层4.89秒已经计入22。源码冻结digest 914a7e8814e1cbcdbf06297e506b4eb3c8ae2c33ebcc2f07c42f4282e1e47b86，Linux逐文件SHA一致 |
+| 回执与相邻兼容 | 先前真实PG/HTTP21 PASS/0skip及邻接去重126最终PASS保留，2个opt-in由后续独立真实链补验，不累加成全仓通过。原失败夹具日志保留；完整Go全仓未执行 |
+| 合同/CLI | 实际Go合同、两份TS与CLI生成734操作/673路径/1994schema、0未注册；目录/离线外部安装检查通过，CLI169 PASS/4既有条件SKIP |
+| 最终普通页面Round6 | 2 PASS/0 FAIL/SKIP/RETRY/FLAKY；108.145秒。报告SHA256 62827510ed1dd4d0eaa4cc6c1ba4a21c1e8219c764e423e661a7f70eb2e9e49d。真实1920×1080/4秒H.264/AAC MP4，完整解码和三时点原件像素对照、下载SHA/bytes、固定本版SRT及普通ZIP导入回开均通过 |
+
+页面沿原image-01两候选与原首帧制作/人工采用，再由原MiniMax-H3真实制作视频候选，候选未自动采用。原image/video Take明确选入同一时间线；裁剪、拆分和局部换Take只改U1，另一使用位置、源Asset/Take和节点采用保持。刷新不重建片段；下载沿原RenderPlan→真实Temporal工人→固定Linux FFmpeg发布原Asset。浏览器本例无字幕，因此固定SRT为0条；非空原字幕SRT由上表真实HTTP另验，不用自动转录造字幕。
+
+丢ACK用例由真实原timeline.edit成功后故意中断响应，刷新仅GET同一command完整回执，command POST恰1次，Run/费用/采用不增。明确撤销先遇原client60秒租约保护，证实未发command.undo、原稿不变与not_sent身份；只读等原expiresAt变available后作者再次明确撤销，新undo ID沿原CAS保存、原undoneBy可查，实际时长2000→3000，不自动重试或夺租约。
+
+前五轮原报告保留：Round1旧生成按钮选择器；Round2等候选服务端先落、客户端尚未terminal，原防重派正确拦截，以及pending错误标成整个区域aria-busy；Round3真实浮窗遮住导出、刷新后原租约拒绝立即撤销；Round4累计测试账号积分不足令视频not_dispatched。Round5保留裁剪空档被原render_picture_gap拒绝的真实结果；最终普通页面用原imageA明确预览覆盖2–3秒空档，原U2及其他片段保持。修真实ARIA与共享高度占位，测试等原Run/候选终态和原租约到期；Round6经普通注册给两例各建独立试用工作室，不改旧账本、价格、TTL或重派失败请求。末轮本地供应商4image+1video，商业调用0；合成媒体和技术人工声明不当专业作品质量。累计计数、实际原件SHA及账本另见本机验收摘要。
+
+最终1440/390页面截图已由根目视，导出控件实际elementFromPoint命中，页面无横向溢出；移动条内横向滚动与面板内滚动保持。新持久草稿和视图位置与原命令journal分开，恢复输入不自动执行，旧scope异步不发旧操作。当前迁移125及本批前端未部署共享主台，物理跨机、商业供应商质量、智能模型剪辑提案、帧准确/重采样、跨轨字幕/JL和新渲染协议另列边界。
+
+证据本机保留于.local/integration-verification/timeline-editing、.local/integration-verification/timeline及evidence/renderer-tests-20261018/20261025084621-658bdb40，不随Git。浏览器夹具1643.18秒正常PASS后自行清理schema；自有Vite5280、8880透明代理及manifest所拥PG/runner/Temporal/S3精确停止/移除，共5容器，49256/5280/8880监听均消失，证据/源快照保全，共享服务与目录未动。Git推送回执在本节接续，不能把源码交付当已部署。
+
+最终MP4为39523字节，SHA256 3f06adc7b5b05f84b05456295402cf36fc97b04dc01e233e263017b9c784d3c1。普通工程ZIP为531801字节/12条目，SHA256 fe92ad4a9447840092e6a296ffa2d1619a46aabb4070435dc2d9f4262e34d3e9，含5 Asset/5 Take/4 clip及同SHA成片；回开工程4b0aa6d2-d598-5094-af47-494279b945ac，0复制Run，原件SHA/区间一致，原工程不变。原丢响应command efd83795-86a0-4fda-9b0b-f44f035a2d6a只POST一次；新明确undo63293855-c4f0-4c4f-a78c-c4b93234d8b8。最终轮本地4图/1视频，多轮累计18图/3视频；商业0，恢复期间无新增供应商/费用/采用。
+
+合后HTTP原件为320×180/1秒/4167字节MP4，SHA7b1b1c3bf650fbcedfcfb248af094c92c566cabab0913f14369172b21ff91f35；非空SRT49字节，SHAf46aede0f389aee9a55e54fae8af4242c388c1631d16b4767d57ebbb4aa56532；合后源ZIP139454字节/8条目，SHA8b8b5c0c04e8e7c9acd02b18b2311aed120b06fa0c36181e7a374f8681d86eb5。原5.39秒HTTP与合后4.89秒为两次报告，22节点已含合后顶层，不双算。
+
+最终本机summary timeline-final-evidence-summary.json SHA256 a7891f90acced1042c0622563080b8aaec1957d8bdec3a9c80916f87b50b0187，含最终报告、原失败、源码冻结、媒体摘要、合后HTTP与精确关闭；最终图稿只技术目视，视觉和商业内容质量仍待真实用户评阅。
+
+
+
+Git交付：本批实现a2753134、导出派发保护c8c5145f、知识正常合并3101133b，最终持久草稿兼容及真实验收f700e0485d27406ab674a8548ecf9b15adf824e3已普通推GitHub任务分支，并ls-remote逐SHA回读一致。复用已附干净交付树，在fresh24319282上新建codex/integrate-timeline-editing-20261025，正常no-ff合任务，合后完整tree与已验任务严格相同；随后仅补本段回执、STATUS与来源行号/进度投影，业务源码不变，不冒称重复跑PG/页面。最终主线提交及GitHub回读沿本段所在正常合并历史核对。原共享目录/WIP、主台数据库和运行组保持，源码交付不当共享部署。
+
+## 原方案G4商品视觉领域方法（2026-10-25 Asia/Singapore，已完成隔离验收）
+
+用户本轮“继续”，沿系统整合原目标推进，不另造需求编号。本节G4是原核查方案的领域方法切片；下节同名G4为已经交付的跨分集道具续接，不能混算验收。干净任务树从86ca7248安全快进GitHub主线086e2413；复用codex/conversation-assets-integration，原共享目录、现行运行组及其他任务成果保持。
+
+| 系统关联检查 | 本轮落点 |
+| --- | --- |
+| 用处 | 创作者已有商品原图与资料，却无法从普通技能入口使用已存在的商品视觉方法；本轮补从同一商品制作背景比较、三尺寸和交付的完整路径，减少手抄事实、重复上传和找不到原任务。 |
+| 位置与能力 | 原技能目录及图像创作工作区的专用商品流程；沿orafo.product-visual@1.0.0及现有方法安装/冻结、商品资料、Asset/Take、Design、Production、Run/Meter和固定Canvas，不新建执行引擎或商品事实库。模板product-ad与可执行方法明确映射，打开不安装或开跑。 |
+| 上游 | 原工程/分支下native product、原上传Take/Asset与实际SHA、原entity-details明确确认的identity版本；安装/依赖锁与能力预览来自原接口。renderer缺失只说明当前不可制作，历史仍可回读。 |
+| 下游 | 背景候选供作者比较/明确选择；按尺寸保存原design并实际渲染，逐张人工审阅后下载真实PNG和原工程ZIP，回开验证原素材/可编辑图层。只返工目标，其他已确认输出不被替换。 |
+| 接入 | 新薄client/独立工作区挂原技能及已有工程入口；补readiness和必要只读派生投影，写入仍原专用接口/CAS/当前权限。每个原请求先持久化并核对身份，unknown只GET原ID；不借普通image Runtime绕过领域准入、费用或人工采用。 |
+| 验收 | 使用独立PG、受信固定Linux renderer和回环图片供应商，从普通页面走商品资料/安装预览、两背景/三尺寸、目标返工、人工审阅、实际PNG/ZIP下载和回开；同时验证刷新原ID、过时源、权限与未配置renderer。收费供应商质量及共享部署单列未验。 |
+
+分工：根负责原需求/交接、隔离环境、真实e2e、公共合同生成与Git；A负责新HTTP/PG页面fixture和后端整链；B负责readiness/来源只读语义、authoring派生及相邻真实阻断；C负责Web client/journal、工作区、原入口与纯测试。共同基线086e2413；生成类型、集中台账和Git由根串行。进度有边界，本批独立真实验收已完成，具体证据见本节收口；不借旧后端路由或跨分集G4代验。
+
+商品视觉来源：创作资源里的“商品展示”先选已有工程，或从图像工程顶栏打开“商品视觉包”。在原生商品上传原图，或明确从本项目原件关联同一Asset为未采用候选，再单独人工采用；保存原entity-details与明确确认分开，未知/明确无不被补写成事实。原件与资料save/confirm的完整回执按原ID恢复，不借当前对象相等猜成功。
+
+商品视觉方法：前端模板product-ad与orafo.product-visual@1.0.0明确分开，目录、版本与依赖预览为读取，安装/启用必须分别明确确认。readiness只报告原固定画板可用性，不授模型、费用或采用。当前两背景、三尺寸和最多0至4张额外背景返工，逐张背景先按原固定模型真实报价再明确确认，保存计划不生成。
+
+商品视觉构图与背景：同一商品事实和原图进入原专用Production；两背景可比较，否决后只返工指定方向，选择背景后分别保存原design的三尺寸图层。初始层ID、几何与字体来自服务端派生，不在前端另编译；每次本尺寸PNG沿原render受理，其他输出与原商品不被替换。
+
+商品视觉人工审阅：检查项由原服务端按固定事实、文案和保护项给出；用户逐张对照原图与实际PNG，明确每项结论、可见性和依据，再保存原review。作者事实不能靠图像证明，未知保持未知；审阅通过不等于跨流程Take自动采用。
+
+商品视觉工程交付：逐尺寸人审后，沿原package登记实际PNG与固定源工程ZIP；外层视觉包包含source.orafo.zip，回开使用普通完整工程导入入口导入内层源工程。回开保原素材字节与可编辑图层，不恢复原Run、方法批准或自动开跑；原生JSON导出不当新增JSON导入。
+
+
+### 商品视觉最终验收与交付边界
+
+真实入口使用原生product和原entity-details，未复制第二事实库；新增123迁移只扩原save/confirm完整回执白名单，事务中核真实商品、当前归属和同作者。create与detail回执互斥，后续修改或投影删除仍查原证明。first-save仅允许受核对的document插入→版本→document更新链；其他重复变化仍拒绝。原take.reuse仅放宽既有目标为prop或product，原权限/分支/CAS/来源/SHA和人工采用保持。readiness不授费用，未配renderer仍可查历史。authoring层ID、几何、字体和人审项由原服务端派生。
+
+| 实际验证 | 结果与适用范围 |
+| --- | --- |
+| 合并后前端全量 | web-all-merged.json：204文件，3110 PASS、0 FAIL、3既有条件pending；SHA256 f8d245e5b0e29caec86ea47f13e276e4ebfafab539e92c7da80bd48a574bd253。三项为保留视频/首帧、精确未派发失败、原小说metadata/canonical分集授权夹具，不改成零跳过 |
+| 类型与生产构建 | 合并后全类型通过，Vite实际完成1分37秒，build-merged.log；后续仅测试选择器与交接/投影，无产品源变化。API和worker实际编译 |
+| 真实Linux PG/HTTP/Canvas | product-visual-core-r2.go-test.jsonl原86 PASS/1旧断言FAIL/1opt-in SKIP；data-final原53 PASS/0 FAIL/0 SKIP。按package+Test取最终结果去重118 PASS/0最终FAIL，保留opt-in跳过；是所选正则范围，非Go全仓通过。HTTP29含原Temporal完整链/丢sink后worker恢复，harness36和最终data53；原始失败报告留存 |
+| 旧断言与兼容 | 原reference.update已包装command_rejected；仅修旧测试严格核内部constraint_violation、完整同ID/request/hash及Snapshot不变，生产reference行为未改。商品复用、来源回执、后改/物理删除、当前权限和伪造证明均已验证 |
+| 合同/CLI | 实际Go OpenAPI、两份TS和CLI生成核728操作/667路径/1973schema、0未注册；目录/离线包check通过。CLI169 PASS、4既有条件SKIP，不称零跳过 |
+| 最终真实页面round4 | 2 PASS、0 FAIL/SKIP/RETRY/FLAKY，errors为空，117.784798秒；完整链100.537秒、丢响应恢复15.998秒。报告SHA256 ad919f61a27b0ef61b5675f68a28a316f08bf6c8d57077f42d57601449e80bdb |
+
+页面完整链实际从A原图/确认资料，到B关联同Asset候选（Asset数1→1、先未采用），再单独采用/确认；A资料与原采用保持。原方法明确安装/启用、原计划两背景、否决浅色后仅浅色generation2，深色不变；三个原Design分别保存并由受信固定Canvas渲染。每张10项人工声明全部accepted，零未知/失败。实际下载1080×1080、1080×1350、1920×1080 PNG；单下载、外包、内层ZIP中字节一致，所有CRC、manifest尺寸/size/SHA核对通过。普通完整工程导入内层source.orafo.zip并真实打开新工程，原件和文字图层可编辑，无Run/方法记录；原工程保留。
+
+原ID恢复用例先把真实admission成功响应故意丢弃，刷新后仅GET同一operation；POST恰1次，供应商0次，canonical摘要重算一致，积分2875→2875、原Run/采用未变。完整链第四轮3次loopback背景（wire-4/5/6），夹具累计6次另含第三轮3次；商业调用0，不能把合成背景或测试人工声明当商业质量。浏览器夹具使用原Activities而非Temporal，Temporal覆盖来自上表另一个真实HTTP测试。
+
+实际PNG SHA256：square149ea0158669167f0904e493a9dba736818df394588a31fcdc1d71676bb1ffb7；portrait0fcdcc98abfa0dff6db04e6f374c5bbab1d496ca805a10565e1cb26fcbdb7e37；landscape73f56086c644680a5d9e01b5cb9a53b16abadfac982582837188019832af77a6。外包49e356499a3caa0b5fe6854e0f0fd5f8f20ecaee90ae3402b30c6e919f20ab3d；内层2575d8f0707b05b0c00e5339b53e7e98df71c30980a74823c1015611a34fa83a。原工程933feacc-3700-5959-9a6e-7b58d33067b4，回开94eddb9d-7481-5490-98b7-acc563fbf151，原恢复操作869cb8ea-3b60-4444-8b76-c5a333c5502c。
+
+固定renderer digest为1dff2502592694e44cb55b00792515686942403363f2684a54a2fa685f14fd02。旧工作树受.gitattributes升级遗留CRLF影响，严格按CONTRIBUTING显式路径备份/restore/renormalize，前后write-tree相同且固定包字节测试通过；未重算发布hash或降校验。最初方法包失败、旧数据白名单失败和物理删除夹具FK失败均保原报告，新增123及夹具顺序修复后实际复验。
+
+浏览器前三轮失败全部保留：round1误把前端image模式当原Project.kind（实际visual）；round2/3对含textarea默认值/select选项的包裹label使用exact定位而超时，只改测试为textbox/combobox语义查询。曾怀疑dialog标题但只读实测四阶段均有唯一H2及可访问名称，未改产品ARIA或CSS。最终第四轮无重试通过。桌面1440与390截图已目视核对，无横向溢出，产品视觉仍待用户评阅。
+
+证据本机保留于.local/integration-verification/product-visual及evidence/renderer-tests-20261018/20261025071356-82e2167e，不随Git。夹具收到stop后1330.71秒正常PASS并自行清理schema；精确停本轮Vite5278、透明TCP代理8878及manifest拥有的PG/runner/Temporal/S3四容器，数据/源码/证据保全，共享服务与原工作区未动。
+
+边界：普通切片仅完整矩形原图contain、固定两背景/三尺寸和0至4次额外背景返工；自动抠图/verified-alpha、品牌母版、任意字体及其他领域方法未开放。整体有边界，未共享部署、未商业供应商质量验收。仅将MIME核验改为复用原Tx，原Asset verifier/部分读取仍可能借Pool，未证明MaxConns=1整链。后续按原方案G5既有时间线/剪辑接线，不把本批通过等同全系统整合完毕。
+
+Git：实现检查点80d953d3，第一次正常合并资源中心和套餐更新71c9e95b，真实验收记录59fef3c8；最终接入100f603d紧凑资源导航与套餐彩边为9340897dab28414eb7d5a8192389b5834bdd848f。任务分支codex/conversation-assets-integration已普通推GitHub并ls-remote逐SHA回读一致。根在独立codex/integrate-product-visual-20261025集成树从fresh100f603d正常no-ff合入该任务，未发生冲突，合后与已验任务完整tree的git diff严格为空；随后仅补本交付回执和进度投影，不重跑或冒称重跑PG/页面。最终主线SHA及推送回读以本段所在正常合并历史核对；原共享目录/运行组未动，源码交付不当已部署。
+
+最终主线再合并：正常接入origin/master100f603d的紧凑资源顶栏与套餐彩边，page三方逐行证明双方修改完整保留（远端7增6删、本地商品完整链无损）。合后实际tsc+Vite2633模块/5.41秒通过，web-delivery.json九文件157 PASS/0 FAIL/0 pending；这是后续布局整合回归，不倒称round4在晚一版顶栏重跑。后端与已验商品源保持不变。集中投影775细项/318关系核过。原972条buglog按ID与base语义三方合并，双方日志保留。
+
 ## G4跨制作子工程道具与素材引用（2026-10-24 Asia/Singapore，已完成隔离验收）
 
 用户原话：“继续推进跨制作子工程的道具和素材引用整合，沿用原著来源、原素材和现有引用关系，把道具真正接到分集镜头与创作流程里，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04/R-1020-09/R-1020-10同目标进度前进，接续G3b明确未完成的父子工程链，不造新需求编号。
@@ -14,7 +129,7 @@
 
 ### G4权威合同与实际使用
 
-本交接G4指G3b跨子工程续接；原核查方案的G4领域方法切片仍单独待做，不据相同阶段简称提前升档。
+本交接下节G4指G3b跨子工程续接；原核查方案G4商品视觉已在顶部2026-10-25节单独验收，两者证据独立，不据相同简称混算。
 
 - 119仅新增服务端父子来源桥和原件引用证明，复用已有prop、Asset、Take和reference_bindings。原著完整handoff、原project.create与script.initialize成功回执/事件共同证明原子工程身份；description、同名、复制的JSON和客户端provenance均不授予权限。只接原著直接建立的原分集分支，导入/分叉不继承此证明。
 - 原著点“建立本集制作并关联原著”，沿原创建/初始化及同一文稿建立来源链接；旧子工程点明确关联才写链接，普通打开只读取。已编辑或结构化的子稿继续是原ScriptDocument，父入口以制作稿只读查看，既有生产元数据不扁平覆盖。交接成功但父索引未保存时，先核原初始化证明，再补原documentRef，不重建子工程。

@@ -11,6 +11,18 @@ import (
 	"orafo/internal/domain"
 )
 
+func primaryMigrationAliases() []migrationAlias {
+	seen := map[string]bool{}
+	var result []migrationAlias
+	for _, alias := range knownMigrationAliases {
+		if !seen[alias.canonical] {
+			seen[alias.canonical] = true
+			result = append(result, alias)
+		}
+	}
+	return result
+}
+
 func TestKnownMigrationAliasesMatchPublishedSQL(t *testing.T) {
 	for _, alias := range knownMigrationAliases {
 		body, err := os.ReadFile(filepath.Join("..", "..", "migrations", alias.canonical))
@@ -27,7 +39,7 @@ func TestKnownMigrationAliasesPGPreserveLegacyData(t *testing.T) {
 	s, p, project := fixture(t)
 	ctx := context.Background()
 	var freshCanonical, freshLegacy int
-	if err := s.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM schema_migrations WHERE version IN ('114_personal_history.sql','115_node_conversations.sql','123_cache_drafts.sql')),(SELECT count(*) FROM schema_migrations WHERE version IN ('095_personal_history.sql','096_node_conversations.sql','114_cache_drafts.sql'))`).Scan(&freshCanonical, &freshLegacy); err != nil || freshCanonical != 3 || freshLegacy != 0 {
+	if err := s.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM schema_migrations WHERE version IN ('114_personal_history.sql','115_node_conversations.sql','126_cache_drafts.sql','128_character_identities.sql')),(SELECT count(*) FROM schema_migrations WHERE version IN ('095_personal_history.sql','096_node_conversations.sql','114_cache_drafts.sql','123_cache_drafts.sql','124_character_identities.sql'))`).Scan(&freshCanonical, &freshLegacy); err != nil || freshCanonical != 4 || freshLegacy != 0 {
 		t.Fatal("fresh migration did not use only canonical names", freshCanonical, freshLegacy, err)
 	}
 	boot, err := s.CacheBootstrap(ctx, p)
@@ -46,7 +58,7 @@ func TestKnownMigrationAliasesPGPreserveLegacyData(t *testing.T) {
 	if _, err = s.Pool.Exec(ctx, `INSERT INTO node_conversations(id,workspace_id,actor_id,project_id,branch_id,target_object_id,target_title,target_kind) VALUES($1,$2,$3,$4,$5,$6,'legacy node','note')`, node, p.WorkspaceID, p.UserID, project.ID, project.BranchID, target); err != nil {
 		t.Fatal(err)
 	}
-	for _, alias := range knownMigrationAliases {
+	for _, alias := range primaryMigrationAliases() {
 		if _, err = s.Pool.Exec(ctx, `UPDATE schema_migrations SET version=$1 WHERE version=$2`, alias.legacy, alias.canonical); err != nil {
 			t.Fatal(err)
 		}
@@ -60,7 +72,7 @@ func TestKnownMigrationAliasesPGPreserveLegacyData(t *testing.T) {
 			t.Fatal("legacy upgrade or idempotent second migration failed", err)
 		}
 	}
-	for _, alias := range knownMigrationAliases {
+	for _, alias := range primaryMigrationAliases() {
 		var oldTime, newTime time.Time
 		var oldHash, newHash string
 		if err = s.Pool.QueryRow(ctx, `SELECT old.applied_at,current.applied_at,old.checksum,current.checksum FROM schema_migrations old JOIN schema_migrations current ON current.version=$2 WHERE old.version=$1`, alias.legacy, alias.canonical).Scan(&oldTime, &newTime, &oldHash, &newHash); err != nil || !oldTime.Equal(newTime) || oldHash != alias.checksum || newHash != alias.checksum {
@@ -94,12 +106,12 @@ func TestKnownMigrationAliasesPGRejectUnprovenLedgerBeforeAnyNewSQL(t *testing.T
 			s := testStore(t)
 			ctx := context.Background()
 			dir := t.TempDir()
-			for _, alias := range knownMigrationAliases {
+			for _, alias := range primaryMigrationAliases() {
 				body, err := os.ReadFile(filepath.Join("..", "..", "migrations", alias.canonical))
 				if err != nil {
 					t.Fatal(err)
 				}
-				if mode == "changed_sql" && alias.canonical == "123_cache_drafts.sql" {
+				if mode == "changed_sql" && alias.canonical == "126_cache_drafts.sql" {
 					body = append(body, []byte("\n-- unrecognized edited SQL\n")...)
 				}
 				if err = os.WriteFile(filepath.Join(dir, alias.canonical), body, 0o644); err != nil {
@@ -115,13 +127,13 @@ func TestKnownMigrationAliasesPGRejectUnprovenLedgerBeforeAnyNewSQL(t *testing.T
 			var mutation string
 			switch mode {
 			case "legacy_null":
-				mutation = `UPDATE schema_migrations SET checksum=NULL WHERE version='114_cache_drafts.sql'`
+				mutation = `UPDATE schema_migrations SET checksum=NULL WHERE version='123_cache_drafts.sql'`
 			case "legacy_wrong":
-				mutation = `UPDATE schema_migrations SET checksum='wrong' WHERE version='114_cache_drafts.sql'`
+				mutation = `UPDATE schema_migrations SET checksum='wrong' WHERE version='123_cache_drafts.sql'`
 			case "canonical_null":
-				mutation = `INSERT INTO schema_migrations(version,checksum) VALUES('123_cache_drafts.sql',NULL)`
+				mutation = `INSERT INTO schema_migrations(version,checksum) VALUES('126_cache_drafts.sql',NULL)`
 			case "canonical_wrong":
-				mutation = `INSERT INTO schema_migrations(version,checksum) VALUES('123_cache_drafts.sql','wrong')`
+				mutation = `INSERT INTO schema_migrations(version,checksum) VALUES('126_cache_drafts.sql','wrong')`
 			}
 			if mutation != "" {
 				if _, err := s.Pool.Exec(ctx, mutation); err != nil {
@@ -137,5 +149,50 @@ func TestKnownMigrationAliasesPGRejectUnprovenLedgerBeforeAnyNewSQL(t *testing.T
 				t.Fatal("preflight rejection advanced schema or another alias", probeCreated, canonicalRows, err)
 			}
 		})
+	}
+}
+
+func TestKnownMigrationAliasesPGReconcileBothCacheNamesWithoutRepeatingSQL(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	boot, err := s.CacheBootstrap(ctx, p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := draftInput(boot, DraftScope{Kind: "personal"}, "two legacy names keep this exact draft\n  😀")
+	saved, err := s.SaveUserDraft(ctx, p, in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Pool.Exec(ctx, `UPDATE schema_migrations SET version='123_cache_drafts.sql' WHERE version='126_cache_drafts.sql'; INSERT INTO schema_migrations(version,checksum,applied_at) SELECT '114_cache_drafts.sql',checksum,applied_at FROM schema_migrations WHERE version='123_cache_drafts.sql'`); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err = s.Migrate(ctx, filepath.Join("..", "..", "migrations")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var count, distinctHashes, distinctTimes int
+	if err = s.Pool.QueryRow(ctx, `SELECT count(*),count(DISTINCT checksum),count(DISTINCT applied_at) FROM schema_migrations WHERE version IN ('114_cache_drafts.sql','123_cache_drafts.sql','126_cache_drafts.sql')`).Scan(&count, &distinctHashes, &distinctTimes); err != nil || count != 3 || distinctHashes != 1 || distinctTimes != 1 {
+		t.Fatal(count, distinctHashes, distinctTimes, err)
+	}
+	after, err := s.UserDraft(ctx, p, boot.AuthorityID, boot.DataEpoch, in.Scope)
+	if err != nil || !reflect.DeepEqual(saved, after) {
+		t.Fatal("two exact legacy names changed the original draft", after, saved, err)
+	}
+}
+
+func TestKnownMigrationAliasesPGRejectConflictingSecondCacheAlias(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	if _, err := s.Pool.Exec(ctx, `UPDATE schema_migrations SET version='123_cache_drafts.sql' WHERE version='126_cache_drafts.sql'; INSERT INTO schema_migrations(version,checksum) VALUES('114_cache_drafts.sql','different-sql')`); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Migrate(ctx, filepath.Join("..", "..", "migrations")); err == nil {
+		t.Fatal("a second legacy name with unproven SQL was accepted")
+	}
+	var canonical bool
+	if err := s.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version='126_cache_drafts.sql')`).Scan(&canonical); err != nil || canonical {
+		t.Fatal("failed preflight advanced canonical ledger", canonical, err)
 	}
 }

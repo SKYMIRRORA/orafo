@@ -16,8 +16,11 @@ vi.mock('react', async importOriginal => ({
   if (!Object.hasOwn(page.states, index)) page.states[index] = typeof initial === 'function' ? initial() : initial;
   return [page.states[index], (next: unknown) => { page.states[index] = typeof next === 'function' ? next(page.states[index]) : next; }];
  },
- useRef: (initial: unknown) => { const index = page.refIndex++; return page.refs[index] ??= { current: index === 0 ? page.store : initial }; },
+ useRef: (initial: unknown) => { const index = page.refIndex++; return page.refs[index] ??= { current: initial }; },
  useEffect: () => undefined,
+ useLayoutEffect: () => undefined,
+ useMemo: (factory: () => unknown) => factory(),
+ useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) => getSnapshot(),
  useCallback: (callback: unknown) => callback,
 }));
 vi.mock('@/components/auth-gate', () => ({ useSession: () => ({ session: { role: 'owner', developer: false, workspace: { id: 'workspace', name: '工作室' }, user: { id: 'user', name: '创作者' }, csrfToken: 'retained' }, signOut: page.signOut }) }));
@@ -37,7 +40,10 @@ function renderPage(): ReactNode {
  const bootstrap = Home() as ReactElement<{ children: ReactElement<{children: ReactNode}> }>;
  const children=bootstrap.props.children.props.children;
  const content=(Array.isArray(children)?children:[children]).find(isValidElement) as ReactElement;
- return (content.type as () => ReactNode)();
+ const tree = (content.type as () => ReactNode)();
+ expect(page.refs[0].current).not.toBe(page.store);
+ expect(page.refs[1]).toBeDefined(); page.refs[1].current = page.store;
+ return tree;
 }
 function find(node: ReactNode, matches: (element: ReactElement<Record<string, unknown>>) => boolean): ReactElement<Record<string, unknown>> | undefined {
  if (Array.isArray(node)) return node.map(child => find(child, matches)).find(Boolean);

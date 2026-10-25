@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-24T13:58:30.039318+00:00; preserved existing records; not a full scan.
-> Files: 959 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-25T09:42:52.463Z; preserved existing records; not a full scan.
+> Files: 998 tracked | Anatomy hits: 0 | Misses: 0
 > R-1024-01 merge delta: four management test paths and the directory configuration entry; remote memory/design entries preserved, not a full scan.
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -1308,7 +1308,7 @@
 - `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
 - `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。
 
-- `web/components/billing-membership.css` — 会员五卡独立视觉规范，Codex白底/五色原创分层框体与角饰、价→选择→额度、响应式/状态与全宽表/双列FAQ。
+- `web/components/billing-membership.css` — Codex会员五卡白底/简洁彩边与短色签、小标记、浅积分块及彩色权益图标、响应式/状态/比较FAQ；保首页账单宿主窄屏间距与余额数字适配。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
 
 ## R-1023-04 G3a 文字返工接线（2026-10-23任务增量）
@@ -1502,7 +1502,8 @@
 ## docs/design/2026-10-21-通用创作平台/spec/
 
 - `00-索引与合同约定.md` — 开发规格：范围、合同及阅读顺序 (~1099 tok)
-- `04-操作与页面状态.md` — 页面、按钮与状态开发规格 (~2214 tok)
+- `04-操作与页面状态.md` — 页面、按钮与状态开发规格
+ (~2214 tok)
 - `06-实现落点与迁移顺序.md` — 06 实现落点、数据迁移与可合入工作包 (~7077 tok)
 - `07-实施任务与验收追踪.md` — 07 实施任务与验收追踪 (~9156 tok)
 - `08-源码差距与职责边界.md` — 08 源码差距、唯一权威与接入职责 (~3356 tok)
@@ -1517,6 +1518,25 @@
 - `backend/internal/httpapi/drama_professional_browser_pg_test.go` — opt-in隔离真实PG/HTTP/loopback长驻UI验收。
 - `docs/design/2026-10-25-professional-agent-runtime.md` — 36任务映射/系统接线/当前执行边界。
 
+## R07 workspace knowledge integration (2026-10-25)
+- `backend/internal/data/knowledge_model_input.go` — Original knowledge model-input grant/withdraw CAS and metadata-only command recovery.
+- `backend/internal/data/knowledge_reference.go` — Exact source/permission digest references, scope locks, bounded current original reads.
+- `backend/internal/dramacontext/purge.go` — Pure transactional direct/inherited context erasure preserving original IDs, accounting and canonical receipts.
+- `backend/internal/harness/drama_knowledge_types.go` — Typed fixed knowledge previews, selections and actual per-attempt use metadata.
+- `backend/internal/harness/drama_knowledge_preview.go` — Original metadata-only previews, scope/goal/caps binding and six-task capability gate.
+- `backend/internal/harness/drama_knowledge.go` — Original fixed reference compilation, no reinjection on inheritance, final dispatch gate.
+- `backend/internal/harness/drama_knowledge_lineage.go` — Original producer provenance inherited by artifact/finding/rework paths.
+- `backend/internal/harness/drama_knowledge_http.go` — Authenticated original source/preview/recovery/usage routes without model calls.
+- `backend/internal/harness/production_drama_context_lock.go` — Central knowledge-before-plan lock ordering without denying metadata settlement.
+- `backend/internal/harness/production_knowledge_projection.go` — Read-only current knowledge expiry blocking for original candidate/reviewer projection.
+- `backend/internal/httpapi/drama_knowledge_openapi.go` — Closed typed contracts for the four knowledge runtime routes.
+- `backend/internal/httpapi/knowledge_model_input.go` — Explicit original-card permission maintenance and original command recovery HTTP.
+- `backend/internal/httpapi/knowledge_model_input_openapi.go` — Permission request/receipt schemas and routes.
+- `backend/internal/httpapi/drama_knowledge_browser_pg_test.go` — Opt-in real ordinary-author source curation, double-context Runtime browser fixture.
+- `backend/migrations/124_knowledge_model_input.sql` — Permission-command and frozen-preview metadata stores; no knowledge body copy.
+- `web/lib/orafo/drama-project-knowledge.ts` — Scoped fixed-preview journal and exact original run/step use recovery.
+- `web/components/canvas/drama-project-knowledge.tsx` — Independent full knowledge selection and original usage/history UI.
+- `e2e/drama-knowledge.spec.ts` — Real source/permission/recovery, independent memory, actual double-pin input and withdrawal end-to-end regression.
 ## R-1024-01 同岗媒体制作增量（2026-10-25，窄路径索引）
 
 - `backend/internal/drama/media_catalog.go`, `backend/internal/creativeteam/media.go` — 三个显式媒体授权元数据、9岗10通道、独立限额与旧配置兼容。
@@ -1527,3 +1547,89 @@
 - `backend/internal/httpapi/agent_media_openapi.go`, `agent_media_openapi_test.go`, `agent_media_browser_pg_test.go` — 5公开媒体接口与opt-in隔离真实HTTP/媒体UI验收。
 - `web/components/developer-agent-media.tsx`, `developer-agent-media.css`, `web/lib/orafo/developer-agent-media.ts`, `developer-agent-media.test.ts` — 同岗准备/精确报价/制作/原文件播放下载和原ID journal。
 - `docs/handoffs/2026-10-24-unfinished-tasks.md` — 32组未完任务统一交接，区分待集成/功能/实测/评阅，含下一步、完成标准及已关闭旧缺口。
+
+
+- `web/components/creation-resource-hub.tsx` — 统一技能/工具/连接页面与页内筛选
+
+- `web/components/creation-resource-hub.css` — 沿技能页深色卡片与响应式资源主题
+
+- `docs/handoffs/R-1025-01-creation-resources.md` — R-1025-01创作资源合页接线、验证与交付
+
+## R-1023-04 G4 商品视觉领域方法接线（2026-10-25，任务增量）
+
+> Checkpoint 80d953d3 added paths only; metadata from the current worktree, not a full scan.
+
+- `backend/internal/harness/product_visual_method_authoring.go` — Fixed renderer readiness, required review checks and frozen-plan initial design templates; no dispatch authority. (~2148 tok)
+- `backend/internal/harness/product_visual_method_authoring_test.go` — Renderer privacy and stable design templates tests; preserves saved designs and rejects unverifiable layout seeds. (~1384 tok)
+- `backend/internal/httpapi/product_visual_authoring_contract_pg_test.go` — Real PG HTTP source/readiness and original design/review projection contracts, including transaction-bound Asset MIME reads. (~2166 tok)
+- `backend/internal/httpapi/product_visual_browser_pg_test.go` — Opt-in isolated PG/HTTP/Activities browser fixture with real fixed rendering and loopback background supplier; no Temporal claim. (~3224 tok)
+- `backend/internal/httpapi/product_visual_method_readiness.go` — Branch-scoped renderer readiness GET and logical source-preview read; execution gates remain separate. (~327 tok)
+- `backend/internal/httpapi/product_visual_method_readiness_test.go` — Public readiness/source-preview contract tests separating observations from execution permission. (~406 tok)
+- `backend/internal/httpapi/product_visual_source_receipt.go` — Native product creation and detail-command complete original receipt GET routes and OpenAPI schemas. (~607 tok)
+- `backend/internal/httpapi/product_visual_source_receipt_pg_test.go` — Real PG HTTP original product-source receipt, actor/token/revocation and unknown strict-read regressions. (~2750 tok)
+- `backend/migrations/123_product_detail_receipts.sql` — Forward narrow complete-request receipt whitelist for native product creation and detail save/confirm; retains prior command kinds. (~941 tok)
+- `e2e/product-visual.integration.config.ts` — Dedicated Edge product-visual integration config with per-run preserved evidence, isolated port 5278 and zero retries. (~233 tok)
+- `e2e/product-visual.integration.spec.ts` — Ordinary creator product-source reuse, explicit facts/method installation, backgrounds, three PNG sizes, manual review/ZIP and original-ID recovery browser scenarios. (~8878 tok)
+- `web/components/product-visual-source-panel.tsx` — Native product originals, same-project same-Asset candidate reuse, separate adoption/fact save-confirm and scoped original receipt recovery UI. (~4158 tok)
+- `web/components/product-visual-workspace.tsx` — Original product-visual method workspace from install/source/plan previews through explicit background, design, render, manual review and package actions. (~8097 tok)
+- `web/components/product-visual.css` — Scoped bounded product-method dialog, source/candidate/layer/review layouts and responsive scroll styling. (~1381 tok)
+- `web/lib/orafo/product-visual-intent.test.ts` — Deferred real intent-continuation regressions preventing writes or refresh after leaving the original scope. (~344 tok)
+- `web/lib/orafo/product-visual-intent.ts` — Shared mutation preparation continuation with current-scope checks before and after asynchronous work. (~110 tok)
+- `web/lib/orafo/product-visual-library.test.ts` — Same-project original selection, foreign/stale source rejection, same-Asset candidate and deferred continuation regressions. (~1105 tok)
+- `web/lib/orafo/product-visual-library.ts` — Read-only same-project PNG/JPEG Take choices and explicit reuse-only continuation; adoption stays a separate action. (~740 tok)
+- `web/lib/orafo/product-visual-source-recovery.test.ts` — Original product operation recovery preserves drafts and rejects stale selection continuations. (~632 tok)
+- `web/lib/orafo/product-visual-source-recovery.ts` — Draft-preserving original receipt recovery and exact product selection under scope/epoch guards. (~143 tok)
+- `web/lib/orafo/product-visual-source.test.ts` — Native product/source command and upload/reuse journals, strict receipts, CAS, storage-failure and original-ID recovery regressions. (~5543 tok)
+- `web/lib/orafo/product-visual-source.ts` — Native product/source snapshot, create/upload/reuse/adopt/detail save-confirm client with scoped durable original command recovery. (~4977 tok)
+- `web/lib/orafo/product-visual-state.ts` — Derived product-method stages, server initial-design selection, write gates and exact domain review-ID derivation. (~829 tok)
+- `web/lib/orafo/product-visual.test.ts` — Product-method original intent/receipt, private journal, dependency-model quote and unknown GET-only recovery contract tests. (~3612 tok)
+- `web/lib/orafo/product-visual.ts` — Scoped original product-method HTTP client, durable request journal, strict receipts, fixed quote model and edit-lease helpers. (~5737 tok)
+
+## R-1025-02 durable creation drafts (2026-10-25)
+
+- `docs/handoffs/R-1025-02-durable-creation-drafts.md` — Current task requirement, integration boundaries and actual delivery evidence (~1222 tok)
+- `e2e/durable-drafts.config.ts` — Isolated real-app reload/reopen and draft position acceptance (~446 tok)
+- `e2e/durable-drafts.spec.ts` — Isolated real-app reload/reopen and draft position acceptance (~11742 tok)
+- `web/components/draft-position-boundary.tsx` — Content-matched focus/caret/scroll restoration with Portal readiness (~143 tok)
+- `web/components/editor-draft-status.tsx` — Scoped durable creation form state and explicit recovery presentation (~265 tok)
+- `web/components/project-draft-recovery.tsx` — Scoped durable creation form state and explicit recovery presentation (~1008 tok)
+- `web/lib/orafo/draft-images.ts` — Transaction-confirmed local image bytes with scoped opaque references (~597 tok)
+- `web/lib/orafo/drama-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~328 tok)
+- `web/lib/orafo/drama-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~157 tok)
+- `web/lib/orafo/editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3348 tok)
+- `web/lib/orafo/editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2378 tok)
+- `web/lib/orafo/home-creation-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~763 tok)
+- `web/lib/orafo/home-creation-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~627 tok)
+- `web/lib/orafo/large-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3881 tok)
+- `web/lib/orafo/large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~3598 tok)
+- `web/lib/orafo/novel-page-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1393 tok)
+- `web/lib/orafo/novel-page-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~1809 tok)
+- `web/lib/orafo/project-edit-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~6743 tok)
+- `web/lib/orafo/project-edit-draft.ts` — Scoped original-base/local-intent journal and three-way project edit recovery (~5612 tok)
+- `web/lib/orafo/script-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~550 tok)
+- `web/lib/orafo/script-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~363 tok)
+- `web/lib/orafo/timeline-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1757 tok)
+- `web/lib/orafo/timeline-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2058 tok)
+- `web/lib/orafo/use-draft-position.ts` — Content-matched focus/caret/scroll restoration with Portal readiness (~2040 tok)
+- `web/lib/orafo/use-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~292 tok)
+- `web/lib/orafo/use-large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~428 tok)
+- `web/lib/orafo/workbench-view-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~442 tok)
+
+## R-1023-04 ordinary timeline editing delta — 2026-10-25
+
+> Only these 14 newly added task paths were indexed. Existing remote records, lastScanned and rootHash are preserved; this is not a full repository scan.
+
+- `backend/internal/data/timeline_command_receipt.go` — Seven-kind ordinary timeline receipt allowlist, limited undo family and immutable clip/caption/track mutation-proof validation. (~1190 tok)
+- `backend/internal/data/timeline_command_receipt_test.go` — Pure tests for the exact timeline receipt allowlist, permitted changes and invalid proof rejection. (~431 tok)
+- `backend/internal/data/timeline_command_receipt_pg_test.go` — Real PostgreSQL original receipt, seven editing kinds, undo, deletion, CAS, concurrency, actor, tamper and single-connection receipt-read tests. (~3791 tok)
+- `backend/internal/httpapi/timeline_command_receipt_pg_test.go` — Real HTTP/PostgreSQL lost-ACK original receipt recovery, undo, rejection, same-actor read token, revocation and strict GET contract tests. (~2473 tok)
+- `backend/internal/httpapi/timeline_editing_browser_pg_test.go` — Opt-in isolated PostgreSQL/HTTP/Temporal local-supplier candidate, real film rendering/archive test and browser fixture. (~7300 tok)
+- `backend/migrations/125_timeline_command_receipts.sql` — Forward complete-command and rejected-admission receipt CHECK additions for seven timeline kinds; preserves the full prior 123 whitelist. (~1059 tok)
+- `web/lib/orafo/film-export-entry.ts` — Scoped durable original film-export identity, concurrent pointer guards, pending-edit last gate and private live not-sent proof. (~1230 tok)
+- `web/lib/orafo/film-export-entry.test.ts` — Film-export navigation, competing prepare, pending-before-POST, lost-ACK identity and genuine zero-POST recovery regressions. (~1998 tok)
+- `web/lib/orafo/timeline-command-journal.ts` — Scoped durable original timeline command journal, exact immutable receipt verification, GET-only unknown recovery and explicit undo construction. (~3427 tok)
+- `web/lib/orafo/timeline-command-journal.test.ts` — Timeline semantic request identity, canonical SHA/receipt, storage, unknown recovery, undo and prepared leased-sender contract tests. (~4808 tok)
+- `web/lib/orafo/timeline-recovery-render.test.ts` — Rendered timeline recovery, original undo evidence and pending editing/export boundary regressions. (~1580 tok)
+- `web/components/timeline/timeline-recovery.tsx` — Ordinary timeline operation history with original-ID GET recovery, pending state and explicit guarded undo. (~1450 tok)
+- `e2e/timeline-editing.integration.config.ts` — Isolated ordinary timeline browser acceptance configuration; uses the task-owned real API/renderer environment. (~215 tok)
+- `e2e/timeline-editing.integration.spec.ts` — Real-page image/video candidate handoff, usage-local editing, 1080p film/archive reopening and lost editing ACK original-ID recovery acceptance. (~8768 tok)

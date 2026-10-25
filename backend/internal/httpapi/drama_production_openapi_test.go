@@ -60,6 +60,9 @@ func dramaProductionJSON(t *testing.T, value any) any {
 
 func TestDramaProductionOpenAPIRoutesMatchAuthenticatedHandlers(t *testing.T) {
 	paths, _ := dramaProductionOpenAPIFixture()
+	// The source/preview/usage family is registered beside the original drama
+	// contract in the real API and shares the same authenticated route prefix.
+	registerDramaKnowledgeOpenAPI(paths, domain.Row{})
 	service := harness.NewService(nil, nil, nil)
 	actual := map[string]bool{}
 	if err := chi.Walk(service.Handler().(chi.Routes), func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {

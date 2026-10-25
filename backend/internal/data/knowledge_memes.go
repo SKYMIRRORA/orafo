@@ -11,6 +11,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"orafo/internal/domain"
+	"orafo/internal/dramacontext"
 )
 
 const KnowledgeRefreshMinutes = 30
@@ -38,10 +39,11 @@ type KnowledgeMemeInput struct {
 
 type KnowledgeMeme struct {
 	KnowledgeMemeInput
-	Status         string `json:"status"`
-	VerifiedAt     string `json:"verifiedAt,omitempty"`
-	LastObservedAt string `json:"lastObservedAt,omitempty"`
-	Revision       int64  `json:"revision"`
+	Status               string                         `json:"status"`
+	VerifiedAt           string                         `json:"verifiedAt,omitempty"`
+	LastObservedAt       string                         `json:"lastObservedAt,omitempty"`
+	Revision             int64                          `json:"revision"`
+	ModelInputPermission *KnowledgeModelInputPermission `json:"modelInputPermission,omitempty"`
 }
 
 type MemeFeedStatus struct {
@@ -214,7 +216,7 @@ func (s *Store) ImportKnowledgeMeme(ctx context.Context, p Principal, in Knowled
 	if e = knowledgeAccess(ctx, tx, p, true); e != nil {
 		return KnowledgeMeme{}, e
 	}
-	_, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,87711))`, p.WorkspaceID)
+	e = LockKnowledgeWorkspaceTx(ctx, tx, p.WorkspaceID)
 	if e != nil {
 		return KnowledgeMeme{}, e
 	}
@@ -266,6 +268,9 @@ func (s *Store) PatchKnowledgeMeme(ctx context.Context, p Principal, id string, 
 	if e = knowledgeAccess(ctx, tx, p, true); e != nil {
 		return KnowledgeMeme{}, e
 	}
+	if e = LockKnowledgeWorkspaceTx(ctx, tx, p.WorkspaceID); e != nil {
+		return KnowledgeMeme{}, e
+	}
 	out, _, e := readKnowledgeMeme(ctx, tx, p.WorkspaceID, id, true)
 	if e != nil {
 		return out, e
@@ -301,8 +306,12 @@ func (s *Store) PatchKnowledgeMeme(ctx context.Context, p Principal, id string, 
 	}
 	out.Status = status
 	out.Revision++
+	clearKnowledgePermission(&out)
 	raw, _ := json.Marshal(out)
 	_, e = tx.Exec(ctx, `UPDATE knowledge_memes SET document=$3,updated_at=now() WHERE workspace_id=$1 AND id=$2`, p.WorkspaceID, id, raw)
+	if e == nil {
+		e = dramacontext.InvalidateKnowledgeTx(ctx, tx, p.WorkspaceID, id, true)
+	}
 	if e == nil {
 		e = tx.Commit(ctx)
 	}
@@ -399,6 +408,9 @@ func (s *Store) SetMemeAutomation(ctx context.Context, p Principal, enabled bool
 	if e = knowledgeAccess(ctx, tx, p, true); e != nil {
 		return e
 	}
+	if e = LockKnowledgeWorkspaceTx(ctx, tx, p.WorkspaceID); e != nil {
+		return e
+	}
 	_, e = tx.Exec(ctx, `INSERT INTO knowledge_meme_refresh(workspace_id,actor_id,enabled) VALUES($1,$2,$3) ON CONFLICT(workspace_id) DO UPDATE SET enabled=$3,actor_id=$2,next_refresh_at=CASE WHEN knowledge_meme_refresh.enabled THEN knowledge_meme_refresh.next_refresh_at ELSE now() END,updated_at=now()`, p.WorkspaceID, p.UserID, enabled)
 	if e == nil {
 		e = tx.Commit(ctx)
@@ -415,6 +427,9 @@ func (s *Store) BeginMemeRefresh(ctx context.Context, p Principal) (string, bool
 	}
 	defer tx.Rollback(ctx)
 	if e = knowledgeAccess(ctx, tx, p, true); e != nil {
+		return "", false, e
+	}
+	if e = LockKnowledgeWorkspaceTx(ctx, tx, p.WorkspaceID); e != nil {
 		return "", false, e
 	}
 	_, e = tx.Exec(ctx, `INSERT INTO knowledge_meme_refresh(workspace_id,actor_id) VALUES($1,$2) ON CONFLICT DO NOTHING`, p.WorkspaceID, p.UserID)
@@ -459,6 +474,9 @@ func (s *Store) FinishMemeRefresh(ctx context.Context, p Principal, lease string
 	if e = knowledgeAccess(ctx, tx, p, true); e != nil {
 		return e
 	}
+	if e = LockKnowledgeWorkspaceTx(ctx, tx, p.WorkspaceID); e != nil {
+		return e
+	}
 	var raw []byte
 	var current string
 	e = tx.QueryRow(ctx, `SELECT state,COALESCE(lease_id::text,'') FROM knowledge_meme_refresh WHERE workspace_id=$1 FOR UPDATE`, p.WorkspaceID).Scan(&raw, &current)
@@ -483,10 +501,17 @@ func (s *Store) FinishMemeRefresh(ctx context.Context, p Principal, lease string
 		origin := "feed:" + Hash(in.Sources[0].URL+"\n"+in.Title)
 		// A real repeat observation refreshes only an unverified lead. It never
 		// extends a human review, replaces authored mechanisms, or unarchives it.
-		_, e = tx.Exec(ctx, `INSERT INTO knowledge_memes(workspace_id,id,author_id,origin_key,request_digest,document) VALUES($1,$2,$3,$4,$5,$6)
-		ON CONFLICT(workspace_id,origin_key) DO UPDATE SET document=jsonb_set(jsonb_set(jsonb_set(knowledge_memes.document,'{lastObservedAt}',EXCLUDED.document->'observedAt'),'{expiresAt}',EXCLUDED.document->'expiresAt'),'{revision}',to_jsonb((knowledge_memes.document->>'revision')::bigint+1)),updated_at=now()
-		WHERE knowledge_memes.document->>'status'='candidate'`, p.WorkspaceID, in.ID, p.UserID, origin, Hash(string(raw)), raw)
+		var changedID string
+		e = tx.QueryRow(ctx, `INSERT INTO knowledge_memes(workspace_id,id,author_id,origin_key,request_digest,document) VALUES($1,$2,$3,$4,$5,$6)
+		ON CONFLICT(workspace_id,origin_key) DO UPDATE SET document=(knowledge_memes.document-'modelInputPermission') || jsonb_build_object('lastObservedAt',EXCLUDED.document->'observedAt','expiresAt',EXCLUDED.document->'expiresAt','revision',(knowledge_memes.document->>'revision')::bigint+1) || CASE WHEN knowledge_memes.document ? 'modelInputPermission' THEN jsonb_build_object('modelInputPermission',jsonb_build_object('status','unknown','revision',COALESCE((knowledge_memes.document#>>'{modelInputPermission,revision}')::bigint,0)+1)) ELSE '{}'::jsonb END,updated_at=now()
+		WHERE knowledge_memes.document->>'status'='candidate' RETURNING id`, p.WorkspaceID, in.ID, p.UserID, origin, Hash(string(raw)), raw).Scan(&changedID)
+		if errors.Is(e, pgx.ErrNoRows) {
+			continue
+		}
 		if e != nil {
+			return e
+		}
+		if e = dramacontext.InvalidateKnowledgeTx(ctx, tx, p.WorkspaceID, changedID, true); e != nil {
 			return e
 		}
 	}

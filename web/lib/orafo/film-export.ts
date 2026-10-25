@@ -121,7 +121,7 @@ export function filmRenderSchema(clips: readonly FilmExportFeatures[] = []): Fil
   return clips.some(clip => clip.visual != null) ? 3 : 2;
 }
 
-function verifyPrepared(value: PreparedFilmExport) {
+export function verifyPreparedFilmExport(value: PreparedFilmExport) {
   const { request: r, plan: p } = value;
   if (!r || !p) exportError("render_plan_unsupported", "服务端没有返回完整成片计划");
   [value.projectId, value.actorId, value.workspaceId, r.id, r.branchId].forEach(requireExportId);
@@ -167,7 +167,7 @@ export async function prepareFilmExport(input: {
     request: { id, schemaVersion, branchId: input.branchId, expectedPlanDigest: response.plan?.planDigest, mode: "final", width, height }, plan: response.plan,
     ...(input.coverage ? { coverage: structuredClone(input.coverage) } : {}),
   };
-  verifyPrepared(prepared);
+  verifyPreparedFilmExport(prepared);
   if (input.expectedDurationTick != null && prepared.plan.output.programDurationTick !== input.expectedDurationTick) exportError("render_duration_mismatch", "时间线时长与本次交付计划不同，请先修复剪辑");
   return prepared;
 }
@@ -185,7 +185,7 @@ function verifyReceipt(prepared: PreparedFilmExport, receipt: FilmExportReceipt)
 }
 
 export async function startFilmExport(prepared: PreparedFilmExport, http: Http = api): Promise<FilmExportReceipt> {
-  verifyPrepared(prepared);
+  verifyPreparedFilmExport(prepared);
   const receipt = await http.request<FilmExportReceipt>("POST", `/projects/${prepared.projectId}/render`, prepared.request);
   // The acceptance response is an identity receipt, not a completed file. Read
   // the original status even if the server reports an already finished replay.
@@ -194,12 +194,12 @@ export async function startFilmExport(prepared: PreparedFilmExport, http: Http =
 }
 
 export async function getFilmExportStatus(prepared: PreparedFilmExport, http: Http = api): Promise<FilmExportReceipt> {
-  verifyPrepared(prepared);
+  verifyPreparedFilmExport(prepared);
   return verifyReceipt(prepared, await http.request<FilmExportReceipt>("GET", `/projects/${prepared.projectId}/render/${prepared.request.id}`));
 }
 
 export async function cancelFilmExport(prepared: PreparedFilmExport, http: Http = api): Promise<FilmExportReceipt> {
-  verifyPrepared(prepared);
+  verifyPreparedFilmExport(prepared);
   const route = prepared.request.schemaVersion === 5 ? "render" : "render-legacy";
   const receipt = await http.request<FilmExportReceipt>("POST", `/projects/${prepared.projectId}/${route}/${prepared.request.id}/cancel`, {
     actorId: prepared.actorId, workspaceId: prepared.workspaceId, branchId: prepared.request.branchId, expectedPlanDigest: prepared.request.expectedPlanDigest,
@@ -220,8 +220,9 @@ export async function readFilmExportFile(prepared: PreparedFilmExport, http: Htt
   return blob;
 }
 
-export async function downloadFilmExport(prepared: PreparedFilmExport, filename = "成片.mp4", http: Http = api) {
+export async function downloadFilmExport(prepared: PreparedFilmExport, filename = "成片.mp4", http: Http = api, isCurrent: () => boolean = () => true) {
   const blob = await readFilmExportFile(prepared, http);
+  if (!isCurrent()) throw new Error("页面已切换，未下载旧工程成片。");
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url; link.download = filename; link.click();
@@ -239,8 +240,9 @@ export async function readFixedFilmSubtitles(prepared: PreparedFilmExport, http:
   return blob;
 }
 
-export async function downloadFixedFilmSubtitles(prepared: PreparedFilmExport, filename = "本版字幕.srt", http: Http = api) {
+export async function downloadFixedFilmSubtitles(prepared: PreparedFilmExport, filename = "本版字幕.srt", http: Http = api, isCurrent: () => boolean = () => true) {
   const blob = await readFixedFilmSubtitles(prepared, http);
+  if (!isCurrent()) throw new Error("页面已切换，未下载旧工程字幕。");
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url; link.download = filename; link.click();
@@ -258,15 +260,18 @@ export function srtCueCount(body: string) {
   return body.split(/\r?\n/).filter((line) => CUE_TIME.test(line)).length;
 }
 
-export async function downloadFilmSubtitles(input: { projectId: string; branchId: string; captionCount: number }) {
+export async function downloadFilmSubtitles(input: { projectId: string; branchId: string; captionCount: number }, isCurrent: () => boolean = () => true) {
+  if (!isCurrent()) return false;
   const request = filmSubtitleExportRequest(input.projectId, input.branchId);
   const created = await api.request<{ url?: string }>(request.method, request.path, request.body);
+  if (!isCurrent()) return false;
   const url = created.url ?? "";
   const marker = `/api/v1/projects/${input.projectId}/export?`;
   if (!url.startsWith(marker)) return false;
   if (new URLSearchParams(url.slice(url.indexOf("?") + 1)).get("format") !== "srt") return false;
   const blob = await api.requestBlob("GET", url.slice("/api/v1".length));
   const text = await blob.text();
+  if (!isCurrent()) return false;
   if (srtCueCount(text) !== input.captionCount) return false;
   const objectUrl = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
   const link = document.createElement("a");

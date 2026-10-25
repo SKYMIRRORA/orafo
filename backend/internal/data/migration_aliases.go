@@ -21,9 +21,11 @@ type migrationAlias struct {
 // assigned its canonical migration names. Numbers alone are never aliases.
 // Keep the old ledger entries as evidence; never re-run or rewrite their SQL.
 var knownMigrationAliases = []migrationAlias{
+	{"126_cache_drafts.sql", "123_cache_drafts.sql", "98ff085d8cc59d0197f68b730b2cda333b44b76867fd0e88defbbbc06e405b3d"},
+	{"128_character_identities.sql", "124_character_identities.sql", "2463e323aea576366b11191997e2e9f2b79b46f7cdebc564ed12528fb8bd44ae"},
 	{"114_personal_history.sql", "095_personal_history.sql", "5096e11bdd29082319f42b08d58bdac2a9103d1cc237d10787ae63508c6e38f4"},
 	{"115_node_conversations.sql", "096_node_conversations.sql", "6da13c05490bc884eaad0053d653050c0ec0aa8268e99fc214ea05deb6148ff9"},
-	{"123_cache_drafts.sql", "114_cache_drafts.sql", "98ff085d8cc59d0197f68b730b2cda333b44b76867fd0e88defbbbc06e405b3d"},
+	{"126_cache_drafts.sql", "114_cache_drafts.sql", "98ff085d8cc59d0197f68b730b2cda333b44b76867fd0e88defbbbc06e405b3d"},
 }
 
 func (s *Store) reconcileKnownMigrationAliases(ctx context.Context, files []string) error {
@@ -46,6 +48,7 @@ func (s *Store) reconcileKnownMigrationAliases(ctx context.Context, files []stri
 		appliedAt time.Time
 	}
 	var pending []pendingAlias
+	pendingIndex := map[string]int{}
 	for _, alias := range knownMigrationAliases {
 		path, relevant := paths[alias.canonical]
 		if !relevant {
@@ -78,6 +81,15 @@ func (s *Store) reconcileKnownMigrationAliases(ctx context.Context, files []stri
 		if !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
+		if index, alreadyPending := pendingIndex[alias.canonical]; alreadyPending {
+			// Several exactly verified historical names may describe the same SQL.
+			// Keep every original row; the canonical timestamp records the first application.
+			if appliedAt.Before(pending[index].appliedAt) {
+				pending[index].appliedAt = appliedAt
+			}
+			continue
+		}
+		pendingIndex[alias.canonical] = len(pending)
 		pending = append(pending, pendingAlias{alias, appliedAt})
 	}
 	for _, item := range pending {

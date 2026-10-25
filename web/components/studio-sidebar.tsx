@@ -11,7 +11,6 @@ const SIDEBAR_COOKIE = 'sidebar_state';
 const NAV = [
  { id: 'home', name: '首页', icon: LayoutDashboard },
  { id: 'projects', name: '项目', icon: FolderOpen },
- { id: 'skills', name: '创作技能', icon: Sparkles },
  { id: 'explore', name: '灵感广场', icon: Compass },
 ] as const;
 
@@ -139,7 +138,7 @@ function StudioSidebarBody(props: {
       <RailButton
        key={item.id}
        label={item.name}
-       active={props.view === item.id || (item.id === 'skills' && props.view === 'skill')}
+       active={props.view === item.id}
        onClick={() => props.onNavigate(item.id)}
        tip={tip}
       >
@@ -151,8 +150,7 @@ function StudioSidebarBody(props: {
      {wide && <span className="side-section-label">创作</span>}
      <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip}><Layers size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip}><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
-     <RailButton label="工具与插件" active={props.view === 'tools'} onClick={() => props.onNavigate('tools')} tip={tip}><Wrench size={glyph}/>{wide && <span>工具与插件</span>}</RailButton>
-     <RailButton label="创作技能" active={props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip}><Sparkles size={glyph}/>{wide && <span>创作技能</span>}</RailButton>
+     <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip}><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}
      <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip}><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
      <RailButton label="灵感广场" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip}><Compass size={glyph}/>{wide && <span>灵感广场</span>}</RailButton>
