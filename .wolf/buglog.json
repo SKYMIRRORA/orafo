@@ -14845,6 +14845,28 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T06:08:50.949Z"
+    },
+    {
+      "id": "unfinished-handoff-doc-scope-20261024",
+      "timestamp": "2026-10-25T06:39:58Z",
+      "error_message": "统一交接草稿经多轮事实校准；套餐段原写真实建单待验，可能误读为既有建单尚未实现。",
+      "file": "docs/handoffs/2026-10-24-unfinished-tasks.md",
+      "root_cause": "原目录落后主线且旧交接保留历史阶段，汇总时容易把未验完整支付与已有待支付建单混为一项。",
+      "fix": "按冻结GitHub c5a4e889及独立成果校准32组，明确现有建单/待支付已在，真实支付入账、退款和适配器另列；补会话后续与知识作品已完成/原unknown边界。独立校阅通过，生成校验与18个本地链接通过。",
+      "tags": ["R-1021-09", "documentation", "handoff", "scope"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:39:58Z"
+    },
+    {
+      "id": "unfinished-handoff-merge-identity-20261024",
+      "timestamp": "2026-10-25T06:44:50Z",
+      "error_message": "Committer identity unknown; git merge --no-ff --no-commit在实际合并前拒绝。",
+      "file": "docs/handoffs/2026-10-24-unfinished-tasks.md",
+      "root_cause": "独立文档树没有持久Git身份；--no-commit的合并仍预检提交者身份，本轮首次merge未携带项目既定命令级身份。",
+      "fix": "先确认无MERGE_HEAD且工作树清洁，再使用命令级skymirrora/hrqqianye@163.com重新正常merge，成功且无冲突；不改全局或仓库配置、不覆盖已有开发树。",
+      "tags": ["R-1021-09", "git", "identity", "handoff"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T06:44:50Z"
     }
   ]
 }

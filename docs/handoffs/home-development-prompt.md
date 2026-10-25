@@ -4,6 +4,8 @@ R-1021-09 / R-1023-02，更新于 2026-10-24（America/Los_Angeles）。这是�
 
 下面整段可以直接复制。新克隆无需新增 Gitee 远程；原副本保留已有 Gitee 远程、旧引用和任务上游，不删除历史。仓库中的执行回执仅说明对应机器和时点的结果，不代表家里电脑已完成配置或验证。
 
+未完成工作统一从 [GitHub 主线总交接](https://github.com/SKYMIRRORA/orafo/blob/master/docs/handoffs/2026-10-24-unfinished-tasks.md) 读取。先确认本文与总交接来自当次最新 master，再按认领事项读取固定任务交接；总交接合入源码不等于功能部署或运行数据迁移。
+
 ```text
 请在这台电脑实际接手 ORAFO 项目，完成切换 GitHub、取得最新代码、读取交接、继续开发、验证、提交和推送，不要只给操作建议。
 
@@ -68,6 +70,7 @@ git merge --ff-only origin/master
 - README.md
 - .wolf/OPENWOLF.md、.wolf/STATUS.md
 - docs/handoffs/home-development-prompt.md
+- docs/handoffs/2026-10-24-unfinished-tasks.md
 - docs/handoffs/R-1021-09-development-collaboration.md
 - docs/handoffs/R-1021-09-conversation-context.md
 - docs/handoffs/R-1023-03-local-consolidation.md
