@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { prepare, recordLedger } from './help-test-fixtures';
-import type { ConsoleObservationData } from '../web/lib/orafo/console-observations';
+import type { AssetVerificationObservation, ConsoleObservationData } from '../web/lib/orafo/console-observations';
 
 const consolePage = (page: Page) => page.locator('.platform-console');
 const observations = (page: Page) => page.getByRole('region', { name: '持久运行观测', exact: true });
@@ -41,6 +41,45 @@ async function fixture(page: Page) {
 }
 
 test.afterEach(recordLedger);
+
+function assetReceipt(workspaceId: string, state: AssetVerificationObservation['state'] = 'verified', id = 'aa417fb5-0d37-482d-851f-991adbf98511'): AssetVerificationObservation {
+  return { receiptId: id, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', workspaceId, kind: 'provided_index_local_bytes', coverage: 'provided_index', state, recordCount: 2, objectCount: 1, totalBytes: '25', startedAt: '2026-10-25T11:00:00Z', finishedAt: state === 'pending' ? null : '2026-10-25T11:00:01Z', errorCode: state === 'failed' ? 'HASH_MISMATCH' : null };
+}
+
+test('ordinary App renders only scoped provided-index evidence at three widths and keeps full backup unknown', async ({ page }, info) => {
+  const f = await fixture(page);
+  f.setReply(route => route.fulfill({ json: { ...data(), assetVerifications: [assetReceipt(f.session.workspace.id), assetReceipt(f.session.workspace.id, 'pending', 'bb417fb5-0d37-482d-851f-991adbf98511'), { ...assetReceipt(f.session.workspace.id, 'failed', 'cc417fb5-0d37-482d-851f-991adbf98511'), path: 'PRIVATE_LOCAL_PATH', name: 'PRIVATE_FILENAME' }] } }));
+  await f.open();
+  await expect(observations(page)).toContainText('已核验所提供清单的本地素材字节');
+  await expect(observations(page)).toContainText('原核验未结束，结果未知');
+  await expect(observations(page)).toContainText('字节摘要不符');
+  await expect(observations(page)).toContainText('不证明全库、全资产覆盖或可恢复');
+  await expect(observations(page)).toContainText('备份时点未知');
+  await expect(observations(page)).not.toContainText('PRIVATE_');
+  await expect(observations(page).getByRole('button', { name: /备份|恢复|核验/ })).toHaveCount(0);
+  for (const width of [1280, 390, 320]) { await page.setViewportSize({ width, height: 720 }); await observations(page).getByRole('heading', { name: '素材清单核验', exact: true }).scrollIntoViewIfNeeded(); await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true); await page.screenshot({ path: info.outputPath(`asset-verification-${width}.png`) }); }
+  f.setReply(route => route.fulfill({ json: { ...data(), assetVerifications: [{ ...assetReceipt(f.session.workspace.id), dataEpoch: '2' }] } }));
+  await consolePage(page).getByRole('button', { name: '刷新', exact: true }).click();
+  await expect(consolePage(page)).toContainText('观测尚不可读');
+  await expect(consolePage(page)).not.toContainText('aa417fb5-0d37-482d-851f-991adbf98511');
+  expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.writes).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('late A receipt never becomes B evidence after an ordinary App account switch', async ({ page }) => {
+  const f = await fixture(page); let started!: () => void, release!: () => void;
+  const received = new Promise<void>(resolve => { started = resolve; }); const held = new Promise<void>(resolve => { release = resolve; }); let delayed = false;
+  const b = { ...f.session, user: { ...f.session.user, id: 'db417fb5-0d37-482d-851f-991adbf98511' }, workspace: { ...f.session.workspace, id: 'dc5a394e-780c-4c2a-b8c1-c96ddf2b9459', name: 'B回执工作室' }, csrfToken: 'B-receipt-fixture-only' };
+  f.setReply(async route => {
+    if (route.request().headers()['x-orafo-actor-id'] === f.session.user.id && !delayed) { delayed = true; started(); await held; await route.fulfill({ json: { ...data('A-LATE'), assetVerifications: [assetReceipt(f.session.workspace.id)] } }); return; }
+    await route.fulfill({ json: { ...data('B'), assetVerifications: [assetReceipt(b.workspace.id, 'verified', 'dd417fb5-0d37-482d-851f-991adbf98511')] } });
+  });
+  await f.open(); await received; f.setSession(b);
+  await page.evaluate(() => window.dispatchEvent(new StorageEvent('storage', { key: 'orafo:session-change:v1', newValue: JSON.stringify({ version: 1, source: 'receipt-other-tab', nonce: crypto.randomUUID() }) })));
+  await expect(page.getByRole('button', { name: '设置', exact: true })).toContainText('B回执工作室'); await f.open();
+  await expect(observations(page)).toContainText('dd417fb5-0d37-482d-851f-991adbf98511'); release(); await page.waitForLoadState('networkidle');
+  await expect(observations(page)).not.toContainText('aa417fb5-0d37-482d-851f-991adbf98511'); await expect(observations(page)).not.toContainText('A-LATE');
+  expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.writes).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
 
 test('ordinary developer console shows original observations across 1280 390 and 320 without overflow', async ({ page }, info) => {
   const f = await fixture(page); await f.open();

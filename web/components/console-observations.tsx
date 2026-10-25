@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { feeObservationText, queueObservationText, workerObservationText, type ConsoleObservationPacket } from '@/lib/orafo/console-observations';
+import { assetVerificationText, feeObservationText, queueObservationText, workerObservationText, type ConsoleObservationPacket } from '@/lib/orafo/console-observations';
 
 export function ConsoleObservations({ packet }: { packet: ConsoleObservationPacket | null }) {
   const [now, setNow] = useState(() => performance.now());
@@ -14,5 +14,7 @@ export function ConsoleObservations({ packet }: { packet: ConsoleObservationPack
     <h3>首次队列等待与原费用</h3><p>等待仅计算接受运行到首次 running 状态事件，属于工作流等待，不是供应商响应耗时。费用是原账本分录，不能据此认定供应商最终账单。未知结果继续查询原ID。</p>
     {data.runs.length === 0 ? <p>本次范围未读到运行；不代表全部工作室或全部历史。</p> : data.runs.map(run => <details key={run.runId}><summary><code>{run.runId}</code> · {run.state} · {queueObservationText(run)}</summary>{run.attempts.length === 0 ? <p>未读到原尝试或费用分录，费用未知。</p> : <ul>{run.attempts.map(attempt => <li key={attempt.operationId}><code>{attempt.operationId}</code><p>第{attempt.step}步 · {attempt.status} · 尝试记录 {attempt.recordedAt}</p><p>{feeObservationText(attempt)}</p><p>原价目 {attempt.priceVersion ?? '未记录'} · 原SKU {attempt.sku ?? '未记录'}</p></li>)}</ul>}</details>)}
     <h3>备份</h3><p>未接入已完成且核验过的备份回执，备份时点未知。此页不以目录修改时间认定有效备份，也不发起恢复。</p>
+    <h4>素材清单核验</h4><p>最近最多10份当前数据身份及工作室的核验回执，仅证明所提供清单的本地字节，不证明全库、全资产覆盖或可恢复。此页只读，不启动备份或核验。</p>
+    {!data.assetVerifications?.length ? <p>尚无素材清单核验回执。</p> : <ul>{data.assetVerifications.map(receipt => <li key={receipt.receiptId}><strong>{assetVerificationText(receipt)}</strong><p>原核验 <code>{receipt.receiptId}</code> · {receipt.recordCount} 条记录 / {receipt.objectCount} 个对象 / {receipt.totalBytes} 字节</p><p>记录时刻 <time>{receipt.startedAt}</time> · 核验终态时刻 <time>{receipt.finishedAt ?? '尚未记录'}</time></p></li>)}</ul>}
   </section>;
 }

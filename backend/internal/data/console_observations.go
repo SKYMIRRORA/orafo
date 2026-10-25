@@ -52,6 +52,7 @@ type ConsoleObservations struct {
 	Runs                  []ConsoleRunObservation    `json:"runs"`
 	Workers               []ConsoleWorkerObservation `json:"workers"`
 	BackupStatus          string                     `json:"backupStatus"`
+	AssetVerifications    []AssetVerificationReceipt `json:"assetVerifications"`
 }
 
 // Internal process collection only: never exposed as a browser mutation.
@@ -175,6 +176,10 @@ func (s *Store) ConsoleObservations(ctx context.Context, p Principal) (ConsoleOb
 	}
 	err = rows.Err()
 	rows.Close()
+	if err != nil {
+		return out, err
+	}
+	out.AssetVerifications, err = readConsoleAssetVerifications(ctx, tx, p.WorkspaceID)
 	if err != nil {
 		return out, err
 	}
