@@ -46,6 +46,7 @@ type Definition struct {
 	ProfessionalPrompt string           `json:"professionalPrompt"`
 	OperationIDs       []string         `json:"operationIds"`
 	Limits             map[string]int64 `json:"limits"`
+	MediaLimits        *MediaLimits     `json:"mediaLimits,omitempty"`
 	ModelPolicy        ModelPolicy      `json:"modelPolicy"`
 	ContextPolicy      ContextPolicy    `json:"contextPolicy"`
 	KnowledgePolicy    RetrievalPolicy  `json:"knowledgePolicy"`

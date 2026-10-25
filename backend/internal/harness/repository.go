@@ -80,6 +80,9 @@ func (r *Repository) Create(ctx context.Context, run Run) error {
 // an approved-without-child gap nor a separate scheduler can arise.
 func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error {
 	var e error
+	if e = r.lockAgentMediaAdmission(ctx, tx, run); e != nil {
+		return e
+	}
 	if e = lockCanvasAgentAdmission(ctx, tx, run); e != nil {
 		return e
 	}
@@ -179,6 +182,7 @@ func scanRun(row rowScanner) (Run, error) {
 	if e = json.Unmarshal(data, &saved); e != nil {
 		return r, e
 	}
+	r.AgentMedia = saved.AgentMedia
 	r.ContextPolicy = saved.ContextPolicy
 	r.CouncilReportID = saved.CouncilReportID
 	r.CouncilTools = saved.CouncilTools
@@ -384,7 +388,7 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	if (in.Kind == "steer" || in.Kind == "material") && strings.TrimSpace(in.Text) == "" {
 		return in, &RuntimeError{"INPUT_REQUIRED", "Input text is required"}
 	}
-	if (run.ProtectedImageAdmissionVersion != 0 || run.FilmSelection != nil || run.Modality == "speech" || run.Modality == "video" || run.SpeechAssembly != nil || len(run.ReferenceInputs) > 0) && (in.Kind == "steer" || in.Kind == "material") {
+	if (run.AgentMedia != nil || run.ProtectedImageAdmissionVersion != 0 || run.FilmSelection != nil || run.Modality == "speech" || run.Modality == "video" || run.SpeechAssembly != nil || len(run.ReferenceInputs) > 0) && (in.Kind == "steer" || in.Kind == "material") {
 		return in, &RuntimeError{"MEDIA_INPUT_IMMUTABLE", "引用制作、语音和视频按冻结输入与参数执行；修改内容请明确创建新制作，原票据只用于取回原结果"}
 	}
 	if in.Kind == "resume" || in.Kind == "material" || in.Kind == "steer" {
@@ -506,6 +510,8 @@ func applyRuntimeInputsTx(ctx context.Context, tx pgx.Tx, id string) (Run, error
 			receipt, reason = "rejected", "CANVAS_AGENT_INPUT_IMMUTABLE: 原画布任务输入已经固定"
 		} else if run.SandboxInspection != nil && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "SANDBOX_INPUT_IMMUTABLE: 检查来源已固定，请明确新建检查"
+		} else if run.AgentMedia != nil && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "MEDIA_INPUT_IMMUTABLE: 原岗位媒体制作输入已经固定"
 		} else if run.ProtectedImageAdmissionVersion != 0 && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "MEDIA_INPUT_IMMUTABLE: 原局部修图请求已经固定"
 		} else if run.StoryOutlineSelection != nil && (in.Kind == "resume" || in.Kind == "material" || in.Kind == "steer") && (in.Kind != "resume" || storyOutlineReviewFence(ctx, tx, run) != nil) {
@@ -649,6 +655,12 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 
 	current, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, run.ID))
 	if e != nil {
+		return false, e
+	}
+	if !reflect.DeepEqual(current.AgentMedia, run.AgentMedia) {
+		return false, agentMediaError("BINDING_CONFLICT", "原岗位媒体绑定不能被替换")
+	}
+	if e = r.lockAgentMediaAttempt(ctx, tx, current, a); e != nil {
 		return false, e
 	}
 	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || current.ReferenceFence != nil && (!reflect.DeepEqual(current.Scope, run.Scope) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs)) {

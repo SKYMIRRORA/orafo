@@ -56,12 +56,18 @@ func (a *Activities) finishMeter(ctx context.Context, run Run, req gateway.Reque
 		}
 	} else {
 		outcome = "settled"
-		quote, quoteErr := QuoteProvider(a.Gateway, req)
-		actual = quote.Credits
-		if quoteErr == nil && req.Modality == "text" && result.UsageCertainty == "reported" {
-			again, againErr := pricelist.QuoteCall(pricelist.Call{Modality: "text", Model: quote.Model, InputTokens: result.InputTokens, OutputTokens: result.OutputTokens})
-			if againErr == nil && again.Credits < actual {
-				actual = again.Credits
+		if run.AgentMedia != nil {
+			// Retrieval settles the originally approved media price even when
+			// a later deployment changes provider configuration or the price list.
+			actual = run.AgentMedia.Quote.Credits
+		} else {
+			quote, quoteErr := QuoteProvider(a.Gateway, req)
+			actual = quote.Credits
+			if quoteErr == nil && req.Modality == "text" && result.UsageCertainty == "reported" {
+				again, againErr := pricelist.QuoteCall(pricelist.Call{Modality: "text", Model: quote.Model, InputTokens: result.InputTokens, OutputTokens: result.OutputTokens})
+				if againErr == nil && again.Credits < actual {
+					actual = again.Credits
+				}
 			}
 		}
 	}

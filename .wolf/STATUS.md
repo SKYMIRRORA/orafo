@@ -1,3 +1,7 @@
+2026-10-25 06:01Z，R-1024-01同岗媒体实际制作已更新本机#developer/agents。9岗10通道接image-01图像、Qwen准确正文配音、MiniMax视频；沿原修订/CAS明确媒体授权和独立限额→校验/试装配/启用→固定来源和精确报价→明确确认→原Run/Meter→真实Asset/Take预览播放下载。旧定义不自动开媒体，停用阻新发送，unknown原ID/有票据才GET找回，结果不自动采用。 controller74520、manifest1d19464aff2e72d47054b93a5be0bfd786beacd845e1038b464582b806062fd7，实际202GET/0mutation/0pageerror及313表精确归因、99迁移/12队列/原任务账目保持。运行依赖.local/agent-media-production及旧env/parser勿归档。商业供应商质量未收费验收；Git与PG清理回执随后追加。原脏master保持。
+
+2026-10-25 媒体制作新接续：R-1024-01进度前进，关联R-1023-07/R-1021-07：用户要求“把图像、音频、视频智能体的实际制作也接上，不要只输出文字方案，做好后更新到主页面给我看”。在已交付36岗文字运行上继续接真实媒体制作、原件/Take回看与原ID恢复；沿已有MiniMax/千问等供应商配置、精确报价与明确费用确认，停用阻新派发，unknown不补发，结果不自动采用。当前开始实施，媒体新增链路/真实文件/页面与兼容发布待验，不把旧文字验收当媒体通过。 基线53460967，独立codex/agent-media-production-20261025；原master脏树与现行冻结运行目录保持，完成前不报告媒体上线。
+
 2026-10-25 Git实际交付：任务7aacf3d11d3152e02ffcf1d4e3faf3f69e604a32已推origin/codex/all-agents-runtime-20261024；fresh origin/master仍e9dcc2e2682598ed202024515681363bf9c27181，独立codex/integrate-professional-runtime-20261025正常merge为1be091fe943b85511987a248cb55285a64e78265并推GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新增业务差异，不重复部署或重跑PG。完整类型、CLI169通过/4条件跳过、721目录check、进度build/check、暂存差异检查与data:home:check均通过；911日志ID唯一。原脏master与本机运行冻结目录保持，凭据/数据库/证据/二进制不入Git。此后仅普通文档回执提交及进度投影再生，不二次部署。
 
 2026-10-25 R-1024-01全岗位真实运行已更新本机主站：#developer/agents→同岗配置管理/运行岗位，36岗严格专业文字任务沿原Production/Run/Meter。主站40任务/41工具（73/91发现目录），canonical42/45；媒体制作/实见/自动采用、121/122/新记忆导演链未借此上线。实际controller32804，release在catalog-tags-20261024工作树.local/professional-runtime/release，ops-v2；manifest62d8d122fee6f35a24ea28e949f720b4062f0e7b3a41b03e65c03fa04a569a13。PG/36链/真实Meter/元数据/页面7组与main186GET/三宽9帧通过；311表全hash原样，5报告限定心跳和16→15空派生cache归因，127Run/162attempt/151usage/held3/8workflow保持。原日报新增14Run/21usage在cutover前独立归因，不称全期间零调用。代码任务7aacf3d1与正常merge1be091fe已推GitHub且回读一致，详见固定R01交接；运行依赖不得归档。
@@ -723,3 +727,7 @@ R-1023-03原目录额外复查：36c34de3交付回执后，cli:catalog:check的G
 2026-10-24 R04 Git投送回执：d76415c9已正常atomic推GitHub master/任务分支并逐一回读，清洁；复核df1bffb0真实主线父为5cc28173（含f0与R17），保R17套餐源码，最终全类型/构建/G4页面用的正是该组合。随后仅更正交接父节点并收据提交，无业务变更/服务重开，最终SHA沿Git回读。
 
 R11源码61724b71已正常合GitHub 0ab4f3208cb8：76远程独有路径全保，套餐组合与R7一致，小说双守卫合并后61helper/3React及完整188文件2810+3原skip/类型/2566构建通过。113模块/757细项投影已再生，双方766原日志全保。主站仍R7静态源875输入、后台不升级119；最终普通push/readback随后写R11交接。
+
+2026-10-25本轮自有清理收口：8898/5300及自有Edge均正常关闭，所有自有production/http/test namespace清零；PG55643精确核full容器ID/name/codex.task/loopback端口/命名卷并检查8个DB后仅停本容器，state exited/exit0、55643 listener0，原卷/备份/证据保留。主PG55432/Temporal7240及新主组74520保持；实际回执见本机.local/agent-media-runtime/validation/postgres-cleanup-receipt.json。
+
+2026-10-25源码提交前核对：媒体51项canonical PG/兼容4项、Web44/类型/构建、真实隔离文件/页面与主站202GET/0mutation通过；CLI726目录check/169PASS4条件skip、进度115模块/102需求/769细项/315关系build/check均通过。940条buglog ID唯一。自有验证服务/PG/schema已清，保卷与证据；原脏master和新主组74520保持。随后仅Git交付与文档回执，不重启或重复制作。
