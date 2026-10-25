@@ -155,3 +155,102 @@ func TestModelMetadataSameUpstreamAcrossAdaptersHasIndependentIdentity(t *testin
 		}
 	}
 }
+
+func TestModelMetadataNamedImageIdentityCannotBeShadowedBySameNameEdit(t *testing.T) {
+	g := &Gateway{Image: Channel{Endpoint: "https://provider.test/v1/images/generations", Model: "qwen-image-3.0", APIKey: "general"}, QwenImage: Channel{Endpoint: "https://qwen.test", Model: "qwen-image-3.0", APIKey: "named"}}
+	request := Request{Modality: "image", ImageProvider: "qwen-image-3.0"}
+	row, _ := OfficialModelMetadata("qwen-image-3.0")
+	row.Status = 0
+	managed := g.WithModelMetadata([]ModelMetadata{row})
+	if err := managed.CheckModelAdmission(request); err == nil {
+		t.Fatal("disabled named provider was admitted through the same-name edit capability")
+	}
+	endpoint, model := managed.requestModelIdentity(request)
+	if endpoint != "image.qwen" || model != "qwen-image-3.0" {
+		t.Fatalf("named provider resolved to a same-name neighbor: %s %s", endpoint, model)
+	}
+	for _, other := range []Request{{Modality: "image"}, {Modality: "image", ImageEdit: &ImageEditInput{}}} {
+		if err := managed.CheckModelAdmission(other); err != nil {
+			t.Fatal("stopping the named route blocked the independent general/edit route", err)
+		}
+	}
+}
+
+func TestModelMetadataEveryNamedImageRouteUsesItsOwnCapability(t *testing.T) {
+	for _, sample := range []struct{ id, capability string }{
+		{"image-01-live", "image.live"},
+		{"qwen-image-3.0-pro", "image.qwen-pro"},
+		{"qwen-image-3.0", "image.qwen"},
+		{"qwen-image-2.1", "image.local"},
+	} {
+		t.Run(sample.id, func(t *testing.T) {
+			g := &Gateway{Image: Channel{Endpoint: "https://provider.test/v1/images/generations", Model: sample.id, APIKey: "general"}, ImageProtocol: "minimax", QwenImage: Channel{Endpoint: "https://qwen.test", Model: "qwen-image-3.0", APIKey: "named"}, LocalImage: Channel{Endpoint: "https://local.test", Model: "qwen-image-2.1", APIKey: "local"}}
+			if _, ok := g.OpenImageProvider(sample.id); !ok {
+				t.Fatal("test did not configure the implemented route", sample.id)
+			}
+			row, ok := OfficialModelMetadata(sample.id)
+			if !ok {
+				t.Fatal("route has no fixed metadata", sample.id)
+			}
+			row.Status = 0
+			managed := g.WithModelMetadata([]ModelMetadata{row})
+			request := Request{Modality: "image", ImageProvider: sample.id}
+			endpoint, model := managed.requestModelIdentity(request)
+			if endpoint != sample.capability || model != sample.id || managed.CheckModelAdmission(request) == nil {
+				t.Fatal("named route used another same-name channel", endpoint, model)
+			}
+			if err := managed.CheckModelAdmission(Request{Modality: "image"}); err != nil {
+				t.Fatal("named-route status leaked to the independent general route", err)
+			}
+		})
+	}
+}
+
+func TestModelMetadataSeedreamEditAndReferenceResolveTheirImplementedCapability(t *testing.T) {
+	g := &Gateway{Image: Channel{Endpoint: "https://general.test/v1/images/generations", Model: SeedreamEditModel, APIKey: "general"}, ImageEditEndpoint: "https://seedream.test", ImageEditProtocol: SeedreamEditProtocol, ImageEditModel: SeedreamEditModel, ImageEditAPIKey: "dedicated"}
+	row, _ := OfficialModelMetadata("seedream-5.0-pro")
+	row.Status = 0
+	managed := g.WithModelMetadata([]ModelMetadata{row})
+	for _, sample := range []struct {
+		name, endpoint string
+		request        Request
+	}{
+		{"edit", "image.edit", Request{Modality: "image", ImageEdit: &ImageEditInput{}}},
+		{"reference", "image.multireference", Request{Modality: "image", ImageReferencePlan: &ImageReferenceProviderPlanV1{}}},
+	} {
+		t.Run(sample.name, func(t *testing.T) {
+			endpoint, model := managed.requestModelIdentity(sample.request)
+			if endpoint != sample.endpoint || model != SeedreamEditModel {
+				t.Fatal("dedicated request used another capability identity", endpoint, model)
+			}
+			if err := managed.CheckModelAdmission(sample.request); err == nil {
+				t.Fatal("stopped dedicated Seedream request admitted")
+			}
+		})
+	}
+	if err := managed.CheckModelAdmission(Request{Modality: "image"}); err != nil {
+		t.Fatal("stopping dedicated Seedream blocked an independent same-name general route", err)
+	}
+}
+
+func TestModelMetadataCustomFallbackEditStopChecksTheRegisteredEditIdentity(t *testing.T) {
+	g := &Gateway{Image: Channel{Endpoint: "https://provider.test/v1/images/generations", Model: "studio-image", APIKey: "shared"}}
+	var row ModelMetadata
+	for _, missing := range g.MissingModelMetadata() {
+		if missing.Endpoint == "image.edit" {
+			row = missing
+		}
+	}
+	if row.ID == "" || g.ValidateModelMetadata(row) != nil {
+		t.Fatal("fixture did not register the real fallback edit adapter", row)
+	}
+	row.Status = 0
+	managed := g.WithModelMetadata([]ModelMetadata{row})
+	request := Request{Modality: "image", ImageEdit: &ImageEditInput{}}
+	if err := managed.CheckModelAdmission(request); err == nil {
+		t.Fatal("stopped custom edit was admitted through its same-name general channel")
+	}
+	if err := managed.CheckModelAdmission(Request{Modality: "image"}); err != nil {
+		t.Fatal("edit-only status blocked an independent ordinary generation", err)
+	}
+}

@@ -53,3 +53,13 @@
 根代理接收本任务提交后，在最新主线统一生成 OpenAPI/CLI/types、同步全局六账和 OpenWolf，并检查相邻迁移顺序。部署必须包含 127，缺表会使新供应商发送安全拒绝；不能只替换后端二进制而跳迁移。
 
 本轮未启动此前自动审批拒绝的 API8916 或等效服务；未重启共享 API/worker、未真实模型付费、未采用/发布/清理原数据。真实共享页面、最终部署和用户视觉评阅由总任务后续据实验收。交付 SHA 随子任务提交消息提供，不为把自身 SHA 写入本页改写历史。
+
+## 2026-10-25 路由身份复审修复
+
+根代理在集成模型 `53d462d6` 与 R12 `1d012888` 后授权独立复审；本窄修复基于 `e97c6c68`，分支 `codex/model-admission-route-fix-20261025`。只改模型身份解析、其专项与本页，不编辑集成树、六账或生成合同。
+
+先补反例并真实得到失败：同名 `qwen-image-3.0` 同时配置普通 Image 和专用 Qwen，普通 `image.edit` 能力排在专用能力之前，原守卫按模型名取首项，停用 `image.qwen` 仍返回准入成功。另一例独立登记的 custom `image.edit` 停用被 fallback 编辑的 `image.generate` 身份绕过。失败证据分别为本机 `.local/model-route-review/before-dispatch.log`、`before-fallback-edit.log`，不入 Git。
+
+修复后四条现有 named image 路由按实际 route.ID 绑定固定 capability；fallback 编辑先核精确 `image.edit`，同时保留原共享 Image 通道停用检查，因此原 `image-01` 停用仍阻断其 fallback 编辑；只停编辑不误停普通生成。Seedream 专用编辑和多参考分别核 `image.edit`、`image.multireference`，继续由同一官方模型聚合启停。未改任何真实路由、价目、凭据、原 Run 或 unknown 恢复顺序。
+
+`go test -work -json -p 1 -count 1 ./internal/gateway -run 'TestModelMetadata|TestModelCatalog|TestModelDesk|Test.*ImageProvider|Test.*Seedream'` 最终 exit 0，21 顶层例、含子例 56 条 pass、无 skip/fail；证据 `after-final.jsonl`。包括四条 named route 各自停用与同名普通生成保持、custom fallback edit 停用、Seedream 两路径及原模型目录/诊断回归。测试仅本机假供应商/纯准入，不收费、不启动 API/worker。

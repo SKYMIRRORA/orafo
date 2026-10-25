@@ -149,7 +149,15 @@ func (g *Gateway) MissingModelMetadata() []ModelMetadata {
 // recovery and again after Meter admission. Retrieval/settlement never calls it.
 func (g *Gateway) CheckModelAdmission(req Request) error {
 	endpoint, model := g.requestModelIdentity(req)
-	return g.CheckNamedModelAdmission(endpoint, model)
+	if err := g.CheckNamedModelAdmission(endpoint, model); err != nil {
+		return err
+	}
+	if req.Modality == "image" && req.ImageEdit != nil && !g.dedicatedImageEdit() {
+		// The fallback editor uses the original Image channel. Its exact edit
+		// registration and the existing shared-channel stop both apply.
+		return g.CheckNamedModelAdmission("image.generate", model)
+	}
+	return nil
 }
 
 // Exact capability/model identity is supplied by an implemented adapter, never
@@ -189,18 +197,25 @@ func (g *Gateway) requestModelIdentity(r Request) (string, string) {
 		}
 		return "audio.tts", g.Speech.Model
 	case "image":
-		if r.ImageEdit != nil && !g.dedicatedImageEdit() {
-			return "image.generate", g.imageEditChannel().Model
+		if r.ImageEdit != nil {
+			return "image.edit", g.imageEditChannel().Model
 		}
-		if r.ImageEdit != nil || r.ImageReferencePlan != nil {
-			return "image.edit", g.ImageEditModel
+		if r.ImageReferencePlan != nil {
+			return SeedreamReferenceCapability, g.ImageEditModel
 		}
 		if r.ImageProvider != "" {
 			if route, ok := g.OpenImageProvider(r.ImageProvider); ok {
-				for _, cap := range g.Capabilities() {
-					if cap.Modality == "image" && cap.Model == route.Model && cap.ID != "image.generate" {
-						return cap.ID, route.Model
-					}
+				// Match the implemented route, never the first capability with a
+				// coincidentally equal upstream name on a different channel.
+				switch route.ID {
+				case "image-01-live":
+					return "image.live", route.Model
+				case "qwen-image-3.0-pro":
+					return "image.qwen-pro", route.Model
+				case "qwen-image-3.0":
+					return "image.qwen", route.Model
+				case "qwen-image-2.1":
+					return "image.local", route.Model
 				}
 			}
 		}
