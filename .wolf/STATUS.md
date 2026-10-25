@@ -1,6 +1,8 @@
-2026-10-25 R-1025-02验收中：canonical3181通过/3原skip与r7完整20UI过，现补Novel首GET失败未hydrate却可编辑mustfix（Nav只改该源与私有proposal，Content加21st）。主站并行已再推进creation-resources907，research正r4只读核闭包；未建candidate/未live写。实际main不含Drama/两维护文件，3exact runtimeAbsent排除；3代码冲突只补draft不带Prop/新制作UI，README保原字节插两段。待新版freeze（canonical21/main20）→reviewed rawsplices→兼容全check/UI20+原help25→guarded静态发布→新CUA验证→普通GitHub整合。所有旧证明/用户tab/原脏树保持，详任务交接与.local/durable-drafts-20261025。
+2026-10-25 R-1025-02实际主站交付：907→929最小前端已更新5173，main20草稿+25帮助/类型/2875helper+3原skip/4export通过；真实新tab刷新及关页从根地址重开恢复原11字输入/参数/259字结果/光标焦点，原四tab保留且三个主站输入全同。index17d40478、manifestebc32f2d，258Web/3411nonWeb/256旧资源/22旧metadata、5PID/2监听/原46+24源码和索引WIP全保。源码a437d已推回读，独立正常merge5d5a保d098资源/商品功能且3269+3/类型/构建/合后21UI过，待最终纯文档回执普通推master/readback。仍有边界，非跨机、不扩正式保存/批准/unknown；新远端未部署商品表单仍RAM，不能拿本轮代其验收。固定docs/handoffs/R-1025-02-durable-creation-drafts.md，运行冻结目录勿归档。
 
-2026-10-25 R-1025-02实施中：用户要求跨刷新/关闭重开恢复创作内容和编辑位置。独立help-apifox树已FF c5a4e889，根共用/首页工具/视图，代理工程journal、三编辑区、帮助/页面验收；原脏树/运行组/数据不动，未验不报通过。见docs/handoffs/R-1025-02-durable-creation-drafts.md。
+历史准备时点，2026-10-25 R-1025-02验收中：canonical3181通过/3原skip与r7完整20UI过，现补Novel首GET失败未hydrate却可编辑mustfix（Nav只改该源与私有proposal，Content加21st）。主站并行已再推进creation-resources907，research正r4只读核闭包；未建candidate/未live写。实际main不含Drama/两维护文件，3exact runtimeAbsent排除；3代码冲突只补draft不带Prop/新制作UI，README保原字节插两段。待新版freeze（canonical21/main20）→reviewed rawsplices→兼容全check/UI20+原help25→guarded静态发布→新CUA验证→普通GitHub整合。所有旧证明/用户tab/原脏树保持，详任务交接与.local/durable-drafts-20261025。
+
+历史准备时点，2026-10-25 R-1025-02实施中：用户要求跨刷新/关闭重开恢复创作内容和编辑位置。独立help-apifox树已FF c5a4e889，根共用/首页工具/视图，代理工程journal、三编辑区、帮助/页面验收；原脏树/运行组/数据不动，未验不报通过。见docs/handoffs/R-1025-02-durable-creation-drafts.md。
 
 2026-10-25媒体Git实际交付：任务57f66ae3cd2a94326b1eb2af97f3ef352f753bb7已推origin/codex/agent-media-production-20261025；fresh origin/master53460967后从独立codex/integrate-agent-media-production-20261025正常merge为6107e1f1c01284621d443882227b3e41316936fb并普通推送GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新业务差异，不重复部署/PG/模型测试。数据留家、差异和940唯一buglog检查通过；自有验证服务/PG/schema清理完成，主组74520及原脏master保留。此后仅本文档回执和进度投影提交，不二次部署。
 
