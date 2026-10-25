@@ -67,6 +67,11 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	svc.SandboxClient = harness.SandboxClientFromEnv()
 	svc.PythonSandboxClient = harness.PythonSandboxClientFromEnv()
 	svc.PythonSandboxProfileDigest = os.Getenv("ORAFO_PYTHON_SANDBOX_PROFILE_DIGEST")
+	svc.WebReadRuntime, err = harness.NewWebReadRuntimeFromEnv(svc.Repo)
+	if err != nil {
+		return err
+	}
+	svc.CollaborationTools = harness.NewExecutionCollaborationTools(svc.Repo, svc.WebReadRuntime, svc.PythonSandboxProfileDigest)
 	imageCap, err := harness.ParseDevImageCap(os.Getenv("ORAFO_DEV_CAP_IMAGES"))
 	if err != nil {
 		return err

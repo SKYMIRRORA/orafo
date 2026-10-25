@@ -77,9 +77,10 @@ func registerRuntimeSandboxOpenAPI(paths, schemas domain.Row) {
 	schemas["RuntimeSandboxPythonOutputSpec"] = outputSpec
 	schemas["RuntimeSandboxPythonRequest"] = obj(domain.Row{
 		"id": UUIDSchema(), "sessionId": UUIDSchema(), "projectId": UUIDSchema(), "branchId": UUIDSchema(),
-		"assetIds": domain.Row{"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": UUIDSchema()},
-		"code":     domain.Row{"type": "string", "minLength": 1, "maxLength": 32768, "description": "Explicit user-submitted UTF-8 Python source, at most 32768 encoded bytes, not a shell command or model-generated permission. Source code is kept in the server admission record; only its SHA256 appears on the public Run."},
-		"outputs":  domain.Row{"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": ref("RuntimeSandboxPythonOutputSpec"), "description": "Unique fixed slots in this exact order. JSON/plain text/PNG are validated independently and each must contain 1..1048576 bytes. No arbitrary paths, executable files or automatic adoption."},
+		"assetIds":  domain.Row{"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": UUIDSchema()},
+		"code":      domain.Row{"type": "string", "minLength": 1, "maxLength": 32768, "description": "Explicit user-submitted UTF-8 Python source, at most 32768 encoded bytes, not a shell command or model-generated permission. Source code is kept in the server admission record; only its SHA256 appears on the public Run."},
+		"outputs":   domain.Row{"type": "array", "minItems": 1, "maxItems": 3, "uniqueItems": true, "items": ref("RuntimeSandboxPythonOutputSpec"), "description": "Unique fixed slots in this exact order. JSON/plain text/PNG are validated independently and each must contain 1..1048576 bytes. No arbitrary paths, executable files or automatic adoption."},
+		"workspace": obj(domain.Row{"id": UUIDSchema(), "checkpointId": StringSchema(), "expectedRevision": domain.Row{"type": "integer", "minimum": 1}, "leaseEpoch": domain.Row{"type": "integer", "minimum": 1}, "ownerId": UUIDSchema()}, "id", "checkpointId", "expectedRevision", "leaseEpoch", "ownerId"),
 	}, "id", "sessionId", "projectId", "branchId", "assetIds", "code", "outputs")
 	python := operation("Admit one explicit frozen offline Python program under its original Run identity", "RuntimeSandboxCreated")
 	python["description"] = "Authenticated explicit code admission using a separately configured python-offline-v1 data plane. No network, provider credentials, shell or dynamic packages. Program, media source generations, outputs and profile digest are frozen before the existing Run/outbox is committed. Does not grant any natural-language model an automatic code tool. Unknown outcomes only query the original operation; no fallback to the media profile or host execution. Report and declared outputs are private no-store Run resources and create no Take or adoption. Cookie writes require X-CSRF-Token."
@@ -99,4 +100,5 @@ func registerRuntimeSandboxOpenAPI(paths, schemas domain.Row) {
 		"text/plain":       domain.Row{"schema": domain.Row{"type": "string"}},
 	}}
 	paths["/runtime/runs/{runID}/sandbox/resources/{slot}"] = domain.Row{"get": resource}
+	registerExecutionWorkbenchOpenAPI(paths, schemas)
 }

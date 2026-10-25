@@ -154,7 +154,7 @@ func (s *Store) communityInteraction(ctx context.Context, tx pgx.Tx, p Principal
 			if e != nil {
 				return nil, domain.E("not_found", "评论不存在")
 			}
-			comment = domain.DecodeRow(raw)
+			comment = communityDecodeJSON(raw)
 			postID = domain.String(comment, "post_id")
 			if domain.String(comment, "author_id") != p.UserID {
 				return nil, domain.E("forbidden", "只能编辑自己的评论")
@@ -341,7 +341,7 @@ func (s *Store) communityInteraction(ctx context.Context, tx pgx.Tx, p Principal
 		if e = communityCAS(revision, in.ExpectedRevision); e != nil {
 			return nil, e
 		}
-		doc := domain.DecodeRow(raw)
+		doc := communityDecodeJSON(raw)
 		if op == "preferences" {
 			if in.Personalized != nil {
 				doc["personalized"] = *in.Personalized

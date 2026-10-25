@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Aperture, AudioLines, BookOpen, Box, Check, ChevronDown, ChevronUp, Clapperboard, Clock, Crosshair, Grid3x3, Image as ImageIcon, Layers, LayoutGrid, Link2, MapPin, Mic, Plus, RotateCcw, ScanFace, Search, Sparkles, Star, SwatchBook, UserRound, Users, X, type LucideIcon } from "lucide-react";
+import { Aperture, Panorama, Turnaround, AudioLines, Box, Camera, CanvasMotionIcon, Check, ChevronDown, ChevronUp, Clapperboard, Clock, Crosshair, GridNine, GridTwentyFive, Image as ImageIcon, Layers, LayoutGrid, Lens, Link2, MapPin, Mic, Plus, Reference, RotateCcw, ScanFace, Search, ShotPlan, Sparkles, Star, Storyboard, SwatchBook, UserRound, Users, X, type CanvasIconComponent } from "./canvas-icons";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -54,25 +54,16 @@ function RatioMark({ ratio, compact }: { ratio: string; compact?: boolean }) {
 }
 
 function RecipeGlyph() {
-  return <svg className="node-look-recipe-glyph" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.2" /><rect className="is-accent" x="9" y="1" width="6" height="6" rx="1.2" /><rect x="1" y="9" width="6" height="6" rx="1.2" /><rect x="9" y="9" width="6" height="6" rx="1.2" /></svg>;
+  return <LayoutGrid className="node-look-recipe-glyph" size={16} />;
 }
 
 function CameraArt({ kind }: { kind: "body" | "lens" | "iris" }) {
-  return <svg className="node-look-camera-art" viewBox="0 0 88 56" aria-hidden="true">
-    {kind === "body" && <><rect x="10" y="16" width="68" height="30" rx="5" /><path d="M22 16v-5h16v5" /><circle cx="44" cy="31" r="9" /><circle cx="44" cy="31" r="3.5" /></>}
-    {kind === "lens" && <><rect x="28" y="8" width="32" height="40" rx="10" /><circle cx="44" cy="28" r="9" /><circle cx="44" cy="28" r="3.5" /></>}
-    {kind === "iris" && <><circle cx="44" cy="28" r="16" /><circle cx="44" cy="28" r="8" /><circle cx="44" cy="28" r="3" /></>}
-  </svg>;
+  const Icon = kind === "body" ? Camera : kind === "lens" ? Lens : Aperture;
+  return <Icon className="node-look-camera-art" size={48} />;
 }
 
 function MotionGlyph({ glyph }: { glyph: string }) {
-  const path = glyph === "dolly-in" || glyph === "zoom-in" ? "M34 32h24M50 24l8 8-8 8" : glyph === "dolly-out" || glyph === "zoom-out" ? "M62 32H38M46 24l-8 8 8 8" : glyph === "tilt-up" || glyph === "crane-up" ? "M48 46V18M40 26l8-8 8 8" : glyph === "tilt-down" || glyph === "crane-down" ? "M48 18v28M40 38l8 8 8-8" : glyph === "pan-left" || glyph === "truck-left" ? "M62 32H34M42 24l-8 8 8 8" : glyph === "pan-right" || glyph === "truck-right" ? "M34 32h28M54 24l8 8-8 8" : glyph === "orbit" ? "M28 40c6-18 34-18 40 0M68 40c-6 12-34 12-40 0" : glyph === "follow" ? "M36 40c8-16 24-16 28 0M54 26a4 4 0 1 1-8 0 4 4 0 0 1 8 0" : "";
-  return <svg className="node-look-glyph" viewBox="0 0 96 64" aria-hidden="true">
-    <rect x="28" y="16" width="40" height="32" rx="4" />
-    {glyph === "still" && <path d="M44 24v16M52 24v16" />}
-    {glyph === "text" && <path d="M36 28h24M36 36h16" />}
-    {path && <path d={path} />}
-  </svg>;
+  return <CanvasMotionIcon glyph={glyph} className="node-look-glyph" size={48} />;
 }
 
 export function ModelMenu({ models, selectedId, onSelect, mark, quiet }: { models: CatalogModel[]; selectedId?: string; onSelect: (id: string) => void; mark?: "wave"; quiet?: boolean }) {
@@ -159,20 +150,20 @@ export function LookSettings(props: { studio: LookStudio; ratio?: string; onRati
   </Popover>;
 }
 
-const RECIPE_ICONS: Record<string, LucideIcon> = {
-  schedule: BookOpen,
-  board: BookOpen,
-  grid25: Grid3x3,
+const RECIPE_ICONS: Record<string, CanvasIconComponent> = {
+  schedule: ShotPlan,
+  board: Storyboard,
+  grid25: GridTwentyFive,
   grid4: LayoutGrid,
   after3: Clock,
   before5: RotateCcw,
   portrait: UserRound,
   grade: ImageIcon,
-  pano: Aperture,
-  nine: Grid3x3,
+  pano: Panorama,
+  nine: GridNine,
   face3: ScanFace,
   char: UserRound,
-  turn: Users,
+  turn: Turnaround,
   scene: MapPin,
   product: Box,
 };
@@ -205,7 +196,7 @@ export function RecipeButton({ value, limit, onChange, onRatio, onCount }: { val
             if (!group) return null;
             return <section key={name}><h3>{name}</h3>{group.items.map(item => {
               const Icon = RECIPE_ICONS[item.id] ?? Sparkles;
-              return <button type="button" role="menuitem" key={item.id} onClick={() => use(item)}><i aria-hidden="true"><Icon size={18} strokeWidth={1.6} /></i>{item.label}</button>;
+              return <button type="button" role="menuitem" key={item.id} onClick={() => use(item)}><i aria-hidden="true"><Icon size={18} /></i>{item.label}</button>;
             })}</section>;
           })}
         </div>)}
@@ -244,7 +235,7 @@ export function CameraButton({ value, limit, onChange }: { value: string; limit:
   };
   const choose = (next: CameraPick) => { setPick(next); if (on) commit(true, next); };
   return <Popover open={open} onOpenChange={setOpen}>
-    <PopoverTrigger type="button" className="node-look-icon is-round" aria-label="摄像机" title="把摄像机选择写入描述" data-on={on}><Aperture size={15} /></PopoverTrigger>
+    <PopoverTrigger type="button" className="node-look-icon is-round" aria-label="摄像机" title="把摄像机选择写入描述" data-on={on}><Camera size={15} /></PopoverTrigger>
     <PopoverContent className="node-look-popover node-look-camera-menu canvas-surface" side="top" align="end" sideOffset={10} onKeyDown={stopCanvas}>
       <header className="node-look-camera-head"><strong>摄像机</strong><button type="button" aria-label="关闭摄像机" onClick={() => setOpen(false)}><X size={16} /></button></header>
       <div className="node-look-camera-grid">
@@ -353,7 +344,7 @@ export function MovementPicker({ movement, onMovement }: { movement: string; onM
       </div> : <div className="node-look-library node-look-motions">
         {(tab === "starred" ? starred : catalog).length === 0 && <p className="node-look-empty">{tab === "starred" ? "还没有收藏的运镜" : "没有匹配的运镜"}</p>}
         {(tab === "starred" ? starred : catalog).map(item => <div className="node-look-tile" data-selected={item.label === movement} key={item.id}>
-          <button type="button" aria-pressed={item.label === movement} onClick={() => choose(item.label)}><span className="node-look-tile-art"><MotionGlyph glyph={item.glyph} /></span>{item.label}</button>
+          <button type="button" aria-pressed={item.label === movement} onClick={() => choose(item.label)}><span className="node-look-tile-art"><MotionGlyph glyph={item.label === "盘旋抬升" ? "orbit-up" : item.label === "盘旋下降" ? "orbit-down" : item.glyph} /></span>{item.label}</button>
           <button type="button" className="node-look-star" aria-pressed={stars.includes(item.label)} aria-label={stars.includes(item.label) ? `取消收藏${item.label}` : `收藏${item.label}`} onClick={() => writeStars(toggleName(stars, item.label))}><Star size={14} /></button>
         </div>)}
       </div>}
@@ -373,7 +364,7 @@ export function LookTries({ onUpload, onRepaint, repaintBlocked, style, onStyle,
 
 export function LookAdvanced({ linked, on, onToggle }: { linked: boolean; on: boolean; onToggle: (on: boolean) => void }) {
   const title = linked ? "打开后，发送时把已连接的角色、场景和画面写进描述。" : "先把角色或场景连到这张卡，发送时才能带上引用。";
-  return <button type="button" className="node-look-icon" aria-pressed={on} data-on={on} disabled={!linked && !on} aria-label="智能引用" title={title} onClick={() => onToggle(!on)}><Sparkles size={15} /></button>;
+  return <button type="button" className="node-look-icon" aria-pressed={on} data-on={on} disabled={!linked && !on} aria-label="智能引用" title={title} onClick={() => onToggle(!on)}><Reference size={15} /></button>;
 }
 
 export function CiteButton({ onClick }: { onClick: () => void }) {

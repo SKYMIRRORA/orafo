@@ -36,7 +36,10 @@ export type WorkspaceAssistantProps = {
  projectTitle?: string;
  projectId: string;
  branchId?: string;
+ targetId: string;
  documents?: { id: string; title: string; onOpen: () => void }[];
+ /** Exact source revision/content; callbacks stay live and are not scroll input. */
+ documentsVersion?: string | number;
  mentions?: { id: string; title: string; kind: NodeKind }[];
  references?: { id: string; title: string; kind: NodeKind }[];
  onMention?: (id: string) => void;
@@ -165,7 +168,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const currentMode = MODES.find(item => item.key === props.mode) ?? MODES[0];
  const modeDescription = props.mode === 'screenwriter' && props.task === 'adaptation' ? '把已有故事改编成可拍的剧本，人物和结局先保住' : props.mode === 'screenwriter' && props.task === 'original' ? '从一句话写成原创剧本，先写背景、人物和大纲' : currentMode.description;
  const totalTasks = props.summary.running + props.summary.failed + props.summary.waiting;
- const historyBlocked = !!(props.history?.loading || props.history?.importing || props.history?.readOnlyReason);
+ const historyBlocked = !!(props.history?.loading || props.history?.importing || props.history?.readOnlyReason) || !!props.history?.draft?.server && !props.history.draft.server.canSubmit;
  const ready = !!props.instruction.trim() && !props.busy && !historyBlocked;
  const cited = citedMentions(props.instruction, props.mentions ?? []);
  const references = props.references ?? [];
@@ -221,12 +224,13 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   olderAnchor.current = null;
  }, [props.messages, props.activeConversationId]);
 
+ const documentTitles = JSON.stringify((props.documents ?? []).map(({ id, title }) => [id, title]));
  useEffect(() => {
   const element = log.current;
   if (element && !props.messages.length && !props.busy && !props.proposal && !props.error) element.scrollTop = 0;
   else if (element && stick.current) element.scrollTop = element.scrollHeight;
   syncScroll();
- }, [props.messages, props.busy, props.proposal, props.error, props.documents, props.initial]);
+ }, [props.messages, props.busy, props.proposal, props.error, documentTitles, props.documentsVersion, props.initial, props.projectId, props.branchId, props.targetId, props.scriptId, props.activeConversationId]);
 
  useEffect(() => {
   const element = box.current;
@@ -382,7 +386,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
     {mentions.length === 0 ? <p>没有名称相符的节点</p> : mentions.map((item, index) => <button type="button" role="option" aria-selected={index === Math.min(mentionIndex, mentions.length - 1)} key={item.id} onMouseDown={event => event.preventDefault()} onClick={() => pickMention(item)}><small>{nodeLabels[item.kind]}</small><span>{item.title || '未命名'}</span></button>)}
    </div>}
    <div className="workspace-compose-surface">
-    <textarea data-draft-field={`assistant-input-${props.activeConversationId||props.scriptId}`} ref={box} data-voice-ignore aria-label="给创作助手的要求" aria-expanded={mentionOpen} aria-controls="workspace-mentions" placeholder={props.initial ? '开始你的创作，或者 @ 引用工作流 / 节点 / 资源' : props.mode === 'general' ? '说一句话：短剧、广告、图片、视频或电影' : '开始你的创作，或者 @ 引用工作流 / 节点 / 资源'} maxLength={2000} value={props.instruction} onChange={event => { props.onInstruction(event.target.value); watchMention(event.target.value, event.target.selectionStart ?? event.target.value.length); }} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }} onKeyDown={event => {
+    <textarea data-draft-field={`assistant-input-${props.activeConversationId||props.scriptId}`} ref={box} disabled={props.history?.draft?.server?.canEdit === false} data-voice-ignore aria-label="给创作助手的要求" aria-expanded={mentionOpen} aria-controls="workspace-mentions" placeholder={props.initial ? '开始你的创作，或者 @ 引用工作流 / 节点 / 资源' : props.mode === 'general' ? '说一句话：短剧、广告、图片、视频或电影' : '开始你的创作，或者 @ 引用工作流 / 节点 / 资源'} maxLength={2000} value={props.instruction} onChange={event => { props.onInstruction(event.target.value); watchMention(event.target.value, event.target.selectionStart ?? event.target.value.length); }} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }} onKeyDown={event => {
      if (mentionOpen && mentions.length > 0 && !event.nativeEvent.isComposing && !composing.current) {
       const index = Math.min(mentionIndex, mentions.length - 1);
       if (event.key === 'ArrowDown') { event.preventDefault(); setMentionIndex((index + 1) % mentions.length); return; }
@@ -408,7 +412,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
      </DropdownMenu>
      <CreationModeMenu menuClassName="canvas-menu" mode={props.mode} task={props.task} disabled={props.busy} onChange={props.onMode} />
      <ComposerPicks models={models} disabled={props.busy} instruction={props.instruction} onInstruction={props.onInstruction} skillOpen={skillOpen} onSkillOpen={setSkillOpen} onLibrary={props.onSkills} onCreationSkill={props.onCreationSkill} onUsed={() => box.current?.focus()} />
-     <ComposerMic available={!!props.canDictate} disabled={props.busy} onText={spoken} />
+     <ComposerMic available={!!props.canDictate} disabled={props.busy || props.history?.draft?.server?.canEdit === false} onText={spoken} />
      <button type="button" className="workspace-compose-icon" aria-label="引用节点" title="引用节点" onClick={openMentions}><Box size={15} /></button>
      <button type="button" className="workspace-compose-icon" aria-label="查看制作进度" title="制作进度" onClick={props.onProgress}><Clock3 size={15} /></button>
      <span className="workspace-compose-count">{props.instruction.length > 1600 ? `${props.instruction.length}/2000` : ''}</span>

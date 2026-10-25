@@ -38,11 +38,12 @@ type Manifest struct {
 	Files         []InputFile `json:"files"`
 }
 type Request struct {
-	OperationID string             `json:"operationId"`
-	Manifest    Manifest           `json:"manifest"`
-	Profile     string             `json:"profile,omitempty"`
-	Program     *PythonProgram     `json:"program,omitempty"`
-	Outputs     []PythonOutputSpec `json:"outputs,omitempty"`
+	OperationID  string              `json:"operationId"`
+	Manifest     Manifest            `json:"manifest"`
+	Profile      string              `json:"profile,omitempty"`
+	Program      *PythonProgram      `json:"program,omitempty"`
+	Outputs      []PythonOutputSpec  `json:"outputs,omitempty"`
+	ContextFiles []PythonContextFile `json:"contextFiles,omitempty"`
 }
 type Operation struct {
 	OperationID        string          `json:"operationId"`

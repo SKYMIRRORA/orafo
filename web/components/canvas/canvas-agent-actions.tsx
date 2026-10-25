@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, FileText, ImageIcon } from "lucide-react";
+import { Check, ChevronDown, FileText, ImageIcon } from "./canvas-icons";
 import { generationQuoteLabel } from "@/lib/orafo/generation-quote";
 import type { CanvasAgentAction, CanvasImageGenerationAction, CanvasMediaObservation, CanvasObjectTextAction } from "@/lib/orafo/canvas-agent-actions";
 import "./canvas-agent-actions.css";

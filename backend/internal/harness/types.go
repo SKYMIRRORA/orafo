@@ -95,6 +95,7 @@ func (b Budget) Validate() error {
 }
 
 type Run struct {
+	CharacterIdentity              *domain.CharacterIdentityBinding      `json:"characterIdentity,omitempty"`
 	AgentMedia                     *AgentMediaBindingV1                  `json:"agentMedia,omitempty"`
 	CouncilReportID                string                                `json:"councilReportId,omitempty"`
 	CouncilTools                   *CouncilToolsBindingV2                `json:"councilTools,omitempty"`
@@ -107,6 +108,7 @@ type Run struct {
 	CanvasMediaObservations        []CanvasMediaObservationV1            `json:"canvasMediaObservations,omitempty"`
 	CanvasGeneration               *CanvasGenerationBindingV1            `json:"canvasGeneration,omitempty"`
 	SandboxInspection              *SandboxBinding                       `json:"sandboxInspection,omitempty"`
+	WebRead                        *WebReadBindingV1                     `json:"webRead,omitempty"`
 	PersonalAgent                  *PersonalAgentBindingV1               `json:"personalAgent,omitempty"`
 	PersonalImageProposalID        string                                `json:"personalImageProposalId,omitempty"`
 	InterviewMethodProgram         *InterviewMethodSelectionV1           `json:"interviewMethodProgram,omitempty"`

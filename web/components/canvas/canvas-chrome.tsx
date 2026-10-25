@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AudioLines, BookOpen, ChevronDown, ChevronRight, CircleHelp, Clapperboard, Copy, Download, Film, FolderOpen, Hand, History, Image as ImageIcon, Keyboard, Layers, Maximize2, Minus, MoreHorizontal, MousePointer2, Play, Plus, Redo2, Scissors, ScrollText, Search, Settings2, Sparkles, SquarePlay, Trash2, Type, Undo2, Upload, X } from 'lucide-react';
+import { Arrange, Assets, Modules, SmartEdit, AudioLines, BookOpen, ChevronDown, ChevronRight, CircleHelp, Clapperboard, Copy, Download, Film, FolderOpen, Hand, History, Image as ImageIcon, Keyboard, Layers, Maximize2, Minus, MoreHorizontal, MousePointer2, Play, Plus, Redo2, Scissors, ScrollText, Search, Settings2, Sparkles, SquarePlay, Trash2, Type, Undo2, Upload, X } from './canvas-icons';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Kbd } from '@/components/ui/kbd';
@@ -44,8 +44,8 @@ export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, on
     <DropdownMenuTrigger className="canvas-more" aria-label="项目更多操作"><MoreHorizontal size={16} /></DropdownMenuTrigger>
     <DropdownMenuContent align="start" className="canvas-menu canvas-chrome-menu">
      <DropdownMenuItem onSelect={onSettings}><Settings2 />设置</DropdownMenuItem>
-     <DropdownMenuItem onSelect={onModules}><Layers />制作</DropdownMenuItem>
-     <DropdownMenuItem onSelect={onArrange}><Layers />整理</DropdownMenuItem>
+     <DropdownMenuItem onSelect={onModules}><Modules />制作</DropdownMenuItem>
+     <DropdownMenuItem onSelect={onArrange}><Arrange />整理</DropdownMenuItem>
      <DropdownMenuItem onSelect={onGenerateEmpty}><Sparkles />生成空画面</DropdownMenuItem>
      <DropdownMenuItem onSelect={onHelp}><Keyboard />快捷键<Kbd>?</Kbd></DropdownMenuItem>
      <DropdownMenuItem aria-label="查看创作帮助" onSelect={openTutorial}><BookOpen />使用教程</DropdownMenuItem>
@@ -120,7 +120,7 @@ export function CanvasAddMenu({ onPick, onClose }: { onPick: (action: CanvasAddA
    {item('text', '文本', Type)}
    {item('image', '图片', ImageIcon)}
    {item('video', '视频', SquarePlay)}
-   {item('edit', '智能剪辑', Scissors, 'beta')}
+   {item('edit', '智能剪辑', SmartEdit, 'beta')}
    {item('director', '导演台', Clapperboard, 'new')}
    {item('frames', '逐帧拉片', Film, 'sd')}
    {item('audio', '音频', AudioLines)}
@@ -133,7 +133,7 @@ export function CanvasAddMenu({ onPick, onClose }: { onPick: (action: CanvasAddA
    {(show('素材库') || libraryOpen) && <button type="button" role="menuitem" aria-expanded={libraryOpen} onClick={() => setSection(value => value === 'library' ? null : 'library')}><FolderOpen size={18} strokeWidth={1.6} /><span>素材库</span><ChevronRight className="canvas-add-chevron" size={16} /></button>}
    {libraryOpen && <div className="canvas-add-sub">
     {item('library', '打开素材库', FolderOpen)}
-    {item('assets', '画布资产', Layers)}
+    {item('assets', '画布资产', Assets)}
    </div>}
    {(show('上传') || show('从生成历史选择') || !q) && <p>添加资源</p>}
    {item('upload', '上传', Upload)}

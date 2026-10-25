@@ -53,3 +53,4 @@
   .platform-ledger button{grid-template-columns:1fr}
   .platform-ledger em,.platform-ledger span{grid-column:1}
 }
+.platform-observations{grid-column:1/-1;min-width:0;padding:20px;border-top:1px solid #ffffff18;overflow-wrap:anywhere}.platform-observations h3{margin:24px 0 8px;font-size:15px}.platform-observations ul{list-style:none;padding:0;margin:12px 0}.platform-observations li{padding:12px 0;border-bottom:1px solid #ffffff12}.platform-observations details{border-bottom:1px solid #ffffff18;padding:12px 0}.platform-observations summary{cursor:pointer;min-height:44px;line-height:1.8}.platform-observations code{font-size:12px;overflow-wrap:anywhere}.platform-observations summary:focus-visible{outline:2px solid #a7e8d7;outline-offset:3px}

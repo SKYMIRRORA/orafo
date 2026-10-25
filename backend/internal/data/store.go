@@ -49,6 +49,9 @@ func (s *Store) Migrate(ctx context.Context, dir string) error {
 		return e
 	}
 	sort.Strings(files)
+	if e = s.reconcileKnownMigrationAliases(ctx, files); e != nil {
+		return e
+	}
 	for _, f := range files {
 		if e = s.applyMigrationFile(ctx, f); e != nil {
 			return e
@@ -500,6 +503,9 @@ func (s *Store) CreateProjectOperation(ctx context.Context, p Principal, name, k
 	}
 	original, e := originalCreatedProject(projectRow)
 	if e != nil {
+		return domain.Project{}, e
+	}
+	if e = recordCreativeToolCreationIntent(ctx, tx, p, operationID, id, branch); e != nil {
 		return domain.Project{}, e
 	}
 	if e = tx.Commit(ctx); e != nil {

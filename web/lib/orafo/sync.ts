@@ -484,8 +484,28 @@ export class ProjectSync {
     // Session refresh only recovers authentication. A refused edit needs an
     // explicit save retry, not an unrelated session change.
     if (this.blocked === "refused") return;
+    if (this.disposed) return;
     this.blocked = null;
+    this.needsReload = true;
     void this.flush();
+  }
+
+  suspend() {
+    this.blocked = 'auth';
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+
+  async revalidate() {
+    if (this.disposed) return;
+    // The owning Store has already verified its session. A recovered local
+    // edit remains held for explicit comparison/save, without a background GET.
+    if (this.recoveryHold) {
+      if (this.blocked === 'auth') this.blocked = null;
+      return;
+    }
+    await this.turn(() => this.reload(!this.pending));
+    if (!this.disposed && this.blocked === 'auth') this.blocked = null;
   }
 
   async retryRefusedEdits() {
@@ -559,11 +579,17 @@ export class ProjectSync {
   }
 
   private async send(command: PlannedCommand) {
-    const post = async (planned: PlannedCommand) => {
+    const assertWritable = () => {
       if (this.disposed) throw new Error("账号或工程范围已离开，未继续提交编辑。");
+      if (this.blocked === 'auth') throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '请重新核对当前账号和工程。' });
+    };
+    const post = async (planned: PlannedCommand) => {
+      assertWritable();
       const { index } = this.state;
       const ready = resolveExpected(index, planned);
-      applyResult(index, ready, await this.deps.transport(ready, index));
+      const result = await this.deps.transport(ready, index);
+      assertWritable();
+      applyResult(index, ready, result);
     };
     try {
       await post(command);
@@ -631,6 +657,7 @@ export class ProjectSync {
   }
 
   private async recover(error: unknown, target: Project) {
+    if (this.disposed) return;
     if (error instanceof OrafoApiError && error.status === 401) {
       this.blocked = "auth";
       this.pending ??= target;
@@ -661,7 +688,9 @@ export class ProjectSync {
   }
 
   private async reload(announce: boolean) {
+    if (this.disposed) return;
     const snapshot = await this.deps.fetchSnapshot();
+    if (this.disposed) return;
     this.state = snapshotToProject(snapshot);
     // Preserve typing that arrived during the GET, including a local-storage failure.
     this.rebuildRecovery();

@@ -14,6 +14,12 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-25 R03复验] PostgreSQL raw JSON字节不能交domain.DecodeRow再marshal，否则变base64空对象；局部UseNumber保原整数，但SQL int64身份也不能再经domain.Number float64回转。推荐曝光/偏好游标直接用确切SQL int64。旧租约测试须读原command_rejected中的原code，新改动必须新commandID。多schema隔离不隔离PG共享锁预算；大拷贝/并行DDL请专用测试集群512 locks，保留旧失败，不动主库。
+
+- [2026-10-25 R03整合] 已发布迁移123商品/124知识/125时间线的原SQL字节不可重排。草稿126、模型127、人物128、工作区129/网页130/协作131只用完整旧文件名和精确LF SQL摘要认领别名，不能按数字前缀。document_catalog须覆盖每张新表；模型系统资料与人物/知识预览运行记录不能进入工程快照/分支复制。新发送停用身份必须匹配实际端点与路由，不能按同名上游取首个能力；unknown/原attempt恢复先于新发送闸门。
+
+- [2026-10-25] R-1024-03：用户要求把总交接32组全部完成并优化，普通开发和必要隔离验证全权推进，不再将仅整理文档的旧授权当停点。原共享dirty/R12既有合并保留；新增真实费用仍先给精确报价，unknown原ID，商业/视觉认可和实体跨机证据不得由代码或夹具代替。当前GitHub日常主仓事实以fresh remote为准。
+
 - 2026-10-25，R-1025-03：多人共同创作/项目管理与一个人带多个智能体一起设计，兼容多人各带智能体。复用原项目安排、正式对象、Production/Run和账本；责任分派不改人接管/旧actor，跨人候选不删原作者校验，局部review须用途/范围隔离，不污染项目阶段/交付；新增只定规则，无模型或部署。
 
 - 2026-10-25，R-1025-01卡片本机更新实际完成：17:26:39SGT两源静态窄发布，IAB工具1154宽18卡/连接1280宽6卡全部132px/20圆角及真实4配置2未就绪/error[]已核；手机仍只候选7UI，不冒主站手机，原生实页图目视未导出PNG，视觉待评阅。actual live现在是resources-cards-publish-20261025/candidate/source929，不回旧durable/907；260Web/257旧assets/3411nonWeb/5PID/WIP/index保，0DB/启停/新模型，远端未改。
@@ -467,6 +473,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-25 R03边界复核] 只读历史列表搜索不能清默认legacy选择或改未发草稿thread；Portal表单会向React父级冒泡，明确stopPropagation。HTML maxlength按UTF16截断，200/600限制须核Unicode标量并拒NUL/孤立代理字。manual Skill原操作journal复用已核cacheScopeNamespace分槽并封完整cacheScopeKey，未知realm不读旧原文，旧v1/权限变化不能判定不存在后新建。性能采样须逐次证明可信事件命中真实普通标题与全部实体/路径；保留慢尾，第二RAF上界不等于FPS。
 
 - [2026-10-25] R-1025-03：现有review.openRound冻结整分支，ProjectLifecycle/currentReview与交付取原分支审核。新增局部事项审核先做purpose/scope及全链消费过滤，否则第三镜/研究报告审核会误改整项目阶段。Production.AssigneeID是human_owned接管，日常分工不得复用；新增组织责任只引用原任务，不复制执行状态。
 

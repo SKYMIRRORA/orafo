@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RunRow } from "./runtime";
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 
 vi.mock("./runtime", () => ({ listRuns: vi.fn() }));
 
@@ -53,6 +55,21 @@ describe("director settings and notifications", () => {
     vi.stubGlobal("AudioContext", undefined);
   });
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+
+  it('does not query browser permission for an inactive watcher, and rereads real changes when enabled', async () => {
+    const settings = await moduleWithPrefs(preferences(false));
+    const api = browserNotifications('granted').api;
+    let actual: NotificationPermission = 'granted';
+    const permission = vi.fn(() => actual);
+    Object.defineProperty(api, 'permission', { configurable: true, get: permission });
+    const { useDirectorNotifications } = await import('./use-director-notifications');
+    function Watcher({enabled}:{enabled:boolean}) { useDirectorNotifications({projectId:'project',branchId:'branch',projectTitle:'title',enabled}); return null; }
+    renderToString(createElement(Watcher,{enabled:false}));renderToString(createElement(Watcher,{enabled:true}));
+    expect(permission).not.toHaveBeenCalled();
+    settings.saveDirectorSettings(preferences(true));renderToString(createElement(Watcher,{enabled:true}));expect(permission).toHaveReturnedWith('granted');
+    actual='denied';renderToString(createElement(Watcher,{enabled:true}));expect(permission).toHaveLastReturnedWith('denied');
+    permission.mockClear();renderToString(createElement(Watcher,{enabled:false}));expect(permission).not.toHaveBeenCalled();
+  });
 
   it("defaults safely without Notification, storage, permissions or audio side effects", async () => {
     vi.stubGlobal("localStorage", undefined);

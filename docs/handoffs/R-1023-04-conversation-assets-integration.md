@@ -1,5 +1,15 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
+## G4 父来源物理删除补验（2026-10-25 Asia/Singapore）
+
+沿总交接第8项追加免费故障注入，独立树 `codex/parent-source-deletion-20261025` 从 `88d0cf45` 建立。新增 `backend/internal/data/novel_episode_deletion_test.go`，复用原真实分集创建、文稿初始化、服务端关联及道具候选命令。仅写 `testStore` 当次新建的专用 schema，使用自有 PostgreSQL 55442；无 API/worker/供应商或 Runtime 派发，未碰共享数据库、用户原件或生产删除策略。未发现生产绕过，因此本批只补测试与本交接。
+
+三类缺口覆盖6个真实删除场景：父 Take、父 prop，以及 source/canon/canon-review/handoff 四种来源便笺。直接删父 prop 先真实收到 `board_items_entity_id_fkey` 的23503；仅移除本测试道具的 board item 后，仍收到 `takes_entity_id_fkey` 的23503。保留两道外键，再顺序删除本夹具父 Take 与父 prop 才得到物理缺源；不是单独保留 Take 而删 prop，也未删外键或改为级联。便笺同样先移除本测试的 board item，再物理删除原便笺；跨工程来源记录保持原样。
+
+每个场景先建立已人工采用的本地道具与已确认固定镜头引用、另一未采用候选，并在删除前冻结新复用/新采用请求。删除后真实 `VerifyPropAssetOrigin` 拒绝，普通 Snapshot 的两条来源标为 stale，来源发现不再返回已删 prop/Take，便笺缺失显示不新鲜；`ResolveBriefInputs` 将旧固定引用标为 missing/blocking，旧 source_snapshot 和服务端 source_digest 不能继续授予当前使用。新 reuse/take.select 拒绝且原ID回执可读；5类原成功命令的完整 accepted 回执规范摘要不变并可重放，原明确采用仍作为历史保留，未采用候选不被采用，固定引用与两条原授权记录未改写，未生成新候选、Run或attempt。
+
+最终 `go test -work -p 1 -parallel 1 ./internal/data -run '^(TestNovelEpisode|TestPropCanonSources)' -count=1 -json`：10顶层、26子例，共36个PASS，0FAIL/0SKIP，包耗时52.562秒；覆盖本批1顶层/6子例及原分集来源、回执、权限、CAS、ZIP便携/分支和canon来源回归。原始报告保留在 `.local/parent-source-deletion/physical-and-regression-final.jsonl`，SHA256 `782b40e115870f95f4180d93a2207120d4056f942b11c7793064b101fe58945b`。首轮6子例已通过实质守卫与回执检查，但末尾零运行检查使用旧表名 runs/attempts 导致42P01；原失败报告 `physical-first.jsonl` 保留，修夹具为 runtime_runs/runtime_attempts 后才计算最终通过。测试 schema 最终0，自有55442精确容器a02019694a57已正常停止，未改共享PG。没有据此重标旧49份报告，也不把免费数据层补验当商业质量、共享部署或用户验收。
+
 ## 时间线与剪辑整合（2026-10-25 Asia/Singapore，已完成隔离验收）
 
 用户本轮原话：“继续按方案推进时间线和剪辑整合，复用现有素材、Take和时间线，把制作结果真正接回剪辑与成片流程，接通真实流程并认真验证，完成后提交推送，不要只停在页面、接口和文档上。”沿R-1023-04同目标进度前进并关联R-1021-15，不另造需求编号。本批落原I09/G0名称收敛、R15已有clip编辑及制作结果交接，原G5记录互链仍按原工作卡保留，不因旧STATUS的简称错位改写原计划。任务树从873e90c0安全FF至fresh GitHub d0988ec2，原共享目录/WIP与运行组保持；本批125前向扩原完整回执，保知识124及商品123原样；后续正常接入cc599208知识与24319282持久草稿/位置及紧凑资源卡片，保双方实现和原稿。

@@ -20,6 +20,7 @@ type SandboxPythonRequest struct {
 	AssetIDs  []string                   `json:"assetIds"`
 	Code      string                     `json:"code"`
 	Outputs   []sandbox.PythonOutputSpec `json:"outputs"`
+	Workspace *SandboxWorkspaceBinding   `json:"workspace,omitempty"`
 }
 
 // Public metadata deliberately omits source code. The exact program remains
@@ -29,6 +30,7 @@ type SandboxPythonBinding struct {
 	ProfileDigest string                     `json:"profileDigest"`
 	CodeSHA256    string                     `json:"codeSHA256"`
 	Outputs       []sandbox.PythonOutputSpec `json:"outputs"`
+	Workspace     *SandboxWorkspaceBinding   `json:"workspace,omitempty"`
 }
 
 func validSandboxPythonRequest(in SandboxPythonRequest) error {
@@ -40,6 +42,9 @@ func validSandboxPythonRequest(in SandboxPythonRequest) error {
 		return sandboxError("SANDBOX_PYTHON_INPUT_INVALID", "请显式提交不超过32 KiB的Python代码和1到3个固定输出槽")
 	}
 	seen := map[string]bool{}
+	if !validWorkspaceBinding(in.Workspace, in.ID) {
+		return sandboxError("WORKSPACE_INPUT_INVALID", "工作区必须固定原Run拥有者、租约及版本")
+	}
 	for _, output := range in.Outputs {
 		if _, ok := sandbox.PythonOutputFilename(output); !ok || seen[output.Slot] {
 			return sandboxError("SANDBOX_PYTHON_INPUT_INVALID", "输出槽、类型无效或重复")
@@ -51,6 +56,9 @@ func validSandboxPythonRequest(in SandboxPythonRequest) error {
 
 func validSandboxPythonBinding(b *SandboxBinding) bool {
 	if b == nil || b.Purpose != SandboxPythonPurpose || b.SchemaVersion != 1 || b.Python == nil || b.Python.Profile != sandbox.PythonProfile || !domain.ValidSHA256(b.Python.ProfileDigest) || !domain.ValidSHA256(b.Python.CodeSHA256) || len(b.Python.Outputs) < 1 || len(b.Python.Outputs) > 3 {
+		return false
+	}
+	if b.Python.Workspace != nil && (!validWorkspaceBinding(b.Python.Workspace, b.Python.Workspace.OwnerID) || !domain.ValidSHA256(b.Python.Workspace.ProfileDigest) || b.Python.Workspace.ProfileDigest != b.Python.ProfileDigest || (b.Python.Workspace.CheckpointID != "" && !domain.ValidSHA256(b.Python.Workspace.CheckpointSHA256))) {
 		return false
 	}
 	seen := map[string]bool{}

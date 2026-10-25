@@ -7,7 +7,7 @@ import DeveloperCenter, { DeveloperTools } from '@/components/developer-center';
 
 const { identity, tools } = vi.hoisted(() => ({
   identity: { session: { developer: false as unknown, role: 'owner', workspace: { id: 'workspace' }, user: { id: 'user' } } },
-  tools: { transfers: vi.fn(() => 'transfer-content'), council: vi.fn(() => 'council-content'), agents: vi.fn(() => 'agent-directory-content'), 'creative-team': vi.fn(() => 'creative-team-content'), console: vi.fn(() => 'console-content') },
+  tools: { transfers: vi.fn(() => 'transfer-content'), council: vi.fn(() => 'council-content'), agents: vi.fn(() => 'agent-directory-content'), 'creative-team': vi.fn(() => 'creative-team-content'), models: vi.fn(() => 'model-management-content'), console: vi.fn(() => 'console-content') },
 }));
 vi.mock('@/components/auth-gate', () => ({ useSession: () => identity }));
 vi.mock('@/components/transfer-center', () => ({ default: tools.transfers }));
@@ -15,6 +15,7 @@ vi.mock('@/components/council', () => ({ default: tools.council }));
 vi.mock('@/components/platform-console', () => ({ default: tools.console }));
 vi.mock('@/components/creative-team-center', () => ({ default: tools['creative-team'] }));
 vi.mock('@/components/developer-agent-directory', () => ({ default: tools.agents }));
+vi.mock('@/components/model-management', () => ({ default: tools.models }));
 
 afterEach(() => { identity.session.developer = false; vi.clearAllMocks(); });
 
@@ -28,7 +29,7 @@ describe('developer center access and navigation', () => {
   });
 
   it('guards every legacy bookmark and center tab with the same server grant', () => {
-    for (const tool of ['transfers', 'council', 'agents', 'creative-team', 'console'] as const) {
+    for (const tool of ['transfers', 'council', 'agents', 'creative-team', 'models', 'console'] as const) {
       for (const path of [`#${tool}`, developerHash(tool)]) {
         expect(resolveDeveloperRoute(path, false)).toEqual({ tool: null, hash: '#home' });
         expect(resolveDeveloperRoute(path, true)).toEqual({ tool, hash: developerHash(tool) });

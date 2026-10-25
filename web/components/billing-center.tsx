@@ -56,7 +56,7 @@ export default function BillingCenter({owner,profile,navigationRequest}:{owner:b
  const [account,setAccount]=useState<BillingAccount|null>(null),[error,setError]=useState(false),[tab,setTab]=useState<Tab>('membership'),[open,setOpen]=useState(false),[cycle,setCycle]=useState<'month'|'year'>('month'),[custom,setCustom]=useState(100000),[busy,setBusy]=useState(false),[selection,setSelection]=useState<Selection|null>(null);
  const lock=useRef(false),requestKey=useRef(''),confirmRef=useRef<HTMLDivElement>(null);
  const lastHandledId=useRef('');
- const refresh=async()=>{try{setAccount(await getBilling());setError(false)}catch{setError(true)}};
+ const refresh=async()=>{try{setAccount(await getBilling());setError(false);window.dispatchEvent(new Event('orafo:billing-updated'))}catch{setError(true)}};
  useEffect(()=>{void refresh();const focus=()=>void refresh();const openMembership=()=>{setTab('membership');setOpen(true);void refresh()};window.addEventListener('focus',focus);window.addEventListener('orafo:open-membership',openMembership);return()=>{window.removeEventListener('focus',focus);window.removeEventListener('orafo:open-membership',openMembership)}},[]);
  useEffect(()=>{if(selection)confirmRef.current?.focus()},[selection]);
  useEffect(()=>{

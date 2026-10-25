@@ -1,6 +1,7 @@
 import type { NewProjectInput } from "./store";
 import type { Capability } from "./runtime";
 import type { DirectoryEngine, DirectoryTool } from "./tool-directory";
+import type { CreativeVideoCapability } from "./creative-tools";
 
 export type LocalTool = DirectoryTool & {
   kind: "agent" | "image" | "video" | "audio";
@@ -11,6 +12,7 @@ export type LocalTool = DirectoryTool & {
   promptHint: string;
   connectionName?: string;
   connectionKind?: string;
+  requiresDedicatedFlow?: boolean;
 };
 
 const manualBoundaries = [
@@ -20,8 +22,8 @@ const manualBoundaries = [
 const storySteps = ["填写原始创作要求", "创建制作工程", "在画布整理剧本、人物与分镜", "确认模型与报价后继续制作"] as const;
 const imageSteps = ["填写人物与画面要求", "创建图像工程", "确认模型与报价", "生成后人工核对与采用"] as const;
 const engineReasons = {
-  "video-smoothing": "当前本机服务没有接入视频补帧专用接口，暂不能处理视频。",
-  "video-upscaler": "当前本机服务没有接入视频超分专用接口，暂不能处理视频。",
+  "video-smoothing": "处理需要当前服务确认 RIFE 专用引擎就绪，并核对真实视频原件。",
+  "video-upscaler": "处理需要当前服务确认 Real-ESRGAN 专用引擎就绪，并核对真实视频原件。",
 } as const;
 
 export const LOCAL_TOOLS: readonly LocalTool[] = [
@@ -33,10 +35,10 @@ export const LOCAL_TOOLS: readonly LocalTool[] = [
   { id: "ai-ads", name: "AI 广告", englishName: "AI Ads", group: "marketing", tags: ["广告营销", "分镜", "视频创作"], summary: "从产品事实、受众和卖点开始，准备广告方案与镜头要求。", result: "广告视频制作工程", kind: "agent", style: "商业广告", ratio: "9:16", promptHint: "写下产品或服务、已有依据的卖点、受众，以及期待的行动。", steps: storySteps, boundaries: ["产品外观、卖点和文案需人工核对，生成画面不当作产品实拍。", ...manualBoundaries] },
   { id: "ai-film-maker", name: "AI 电影短片", englishName: "AI Film Maker", group: "marketing", tags: ["故事短片", "剧本", "视频创作"], summary: "把故事、表演意图和镜头语言组织成短片制作要求。", result: "电影短片制作工程", kind: "agent", style: "电影写实", ratio: "16:9", promptHint: "描述故事、人物、情绪与关键镜头，以及希望保留的内容。", steps: storySteps, boundaries: ["创建短片工程不代表成片、连续性或影片质量已验收。", ...manualBoundaries] },
   { id: "ai-influencer", name: "虚拟网红", englishName: "AI Influencer", group: "marketing", tags: ["人物", "社媒内容", "视频创作"], summary: "整理原创虚拟人物、内容定位和首条作品的制作要求。", result: "带人物与内容定位要求的制作工程", kind: "agent", style: "电影写实", ratio: "9:16", promptHint: "描述原创人物、观众、内容定位，以及首条作品想表达的内容。", steps: storySteps, boundaries: ["人物与声音的使用权需确认，不自动运营账号、发布作品或建立长期人物版本库。", ...manualBoundaries] },
-  { id: "video-smoothing", name: "视频补帧", englishName: "AI Video Smoothing", group: "video", tags: ["视频处理", "补帧"], summary: "通过专用 AI 引擎提高真实视频的帧率。", result: "保留来源的新视频文件", kind: "video", style: "电影写实", ratio: "16:9", promptHint: "选择视频原件并核对目标帧率。", disabledReason: engineReasons["video-smoothing"], connectionKind: "本地引擎", connectionName: "视频补帧引擎", steps: ["选择视频原件", "核对帧率与专用引擎", "明确开始处理", "核对新文件"], boundaries: [engineReasons["video-smoothing"], "普通视频生成能力不代表已经具备补帧能力。"] },
-  { id: "video-upscaler", name: "视频超分", englishName: "Video Upscaler", group: "video", tags: ["视频处理", "超分"], summary: "通过专用 AI 引擎放大并重建真实视频画面。", result: "保留来源的新视频文件", kind: "video", style: "电影写实", ratio: "16:9", promptHint: "选择视频原件并核对放大倍率。", disabledReason: engineReasons["video-upscaler"], connectionKind: "本地引擎", connectionName: "视频超分引擎", steps: ["选择视频原件", "核对倍率与专用引擎", "明确开始处理", "检查细节与新文件"], boundaries: [engineReasons["video-upscaler"], "普通缩放或视频生成不冒充 AI 超分。"] },
-  { id: "characters", name: "长期人物", englishName: "Character Library", group: "animation", tags: ["人物", "素材管理"], summary: "保存核对过的人物基准版本，为不同作品固定使用的版本。", result: "可复用的人物基准版本与工程绑定", kind: "image", style: "电影写实", ratio: "1:1", promptHint: "选择人物基准与识别点。", disabledReason: "当前本机尚未接入长期人物版本库与工程绑定入口。", steps: ["选择基准原图与人物识别点", "人工核对并保存版本", "为工程人物固定版本", "生成后逐张核对与采用"], boundaries: ["普通人物图像工程不等于长期人物版本库。"] },
-  { id: "ugc-lipsync", name: "UGC 口型同步", englishName: "UGC Lip Sync", group: "marketing", tags: ["口型同步", "视频处理", "配音"], summary: "使用同一工程的真实视频与声音，处理人物对嘴并检查候选。", result: "供核对口型的候选视频", kind: "video", style: "电影写实", ratio: "9:16", promptHint: "选择同一工程的原视频和原音频。", disabledReason: "当前本机尚未接入口型同步专用接口，视频生成不能代替对嘴处理。", steps: ["选择同工程原视频与音频", "检查双来源与处理范围", "明确开始并保留原任务", "核对新候选后再采用"], boundaries: ["普通视频生成与配音能力不能证明口型同步已接通。"] },
+  { id: "video-smoothing", requiresDedicatedFlow: true, name: "视频补帧", englishName: "AI Video Smoothing", group: "video", tags: ["视频处理", "补帧"], summary: "通过专用 AI 引擎提高真实视频的帧率。", result: "保留来源的新视频文件", kind: "video", style: "电影写实", ratio: "16:9", promptHint: "选择视频原件并核对目标帧率。", connectionKind: "本地引擎", connectionName: "视频补帧引擎", steps: ["选择视频原件", "核对帧率与专用引擎", "明确开始处理", "核对新文件"], boundaries: [engineReasons["video-smoothing"], "普通视频生成能力不代表已经具备补帧能力。"] },
+  { id: "video-upscaler", requiresDedicatedFlow: true, name: "视频超分", englishName: "Video Upscaler", group: "video", tags: ["视频处理", "超分"], summary: "通过专用 AI 引擎放大并重建真实视频画面。", result: "保留来源的新视频文件", kind: "video", style: "电影写实", ratio: "16:9", promptHint: "选择视频原件并核对放大倍率。", connectionKind: "本地引擎", connectionName: "视频超分引擎", steps: ["选择视频原件", "核对倍率与专用引擎", "明确开始处理", "检查细节与新文件"], boundaries: [engineReasons["video-upscaler"], "普通缩放或视频生成不冒充 AI 超分。"] },
+  { id: "characters", requiresDedicatedFlow: true, name: "长期人物", englishName: "Character Library", group: "animation", tags: ["人物", "素材管理"], summary: "保存核对过的人物基准版本，为不同作品固定使用的版本。", result: "可复用的人物基准版本与工程绑定", kind: "image", style: "电影写实", ratio: "1:1", promptHint: "选择人物基准与识别点。", steps: ["选择基准原图与人物识别点", "人工核对并保存版本", "为工程人物固定版本", "生成后逐张核对与采用"], boundaries: ["普通人物图像工程不等于长期人物版本库。"] },
+  { id: "ugc-lipsync", requiresDedicatedFlow: true, name: "UGC 口型同步", englishName: "UGC Lip Sync", group: "marketing", tags: ["口型同步", "视频处理", "配音"], summary: "使用同一工程的真实视频与声音，处理人物对嘴并检查候选。", result: "供核对口型的候选视频", kind: "video", style: "电影写实", ratio: "9:16", promptHint: "选择同一工程的原视频和原音频。", steps: ["选择同工程原视频与音频", "检查双来源与处理范围", "明确开始并保留原任务", "核对新候选后再采用"], boundaries: ["普通视频生成与配音能力不能证明口型同步已接通。"] },
 ];
 
 const serviceDefinitions = [
@@ -70,6 +72,7 @@ export function localToolRatios(tool: Pick<LocalTool, "kind">): readonly string[
 
 export function localToolInput(tool: LocalTool, input: { title: string; prompt: string; ratio?: string; style?: string; cover?: string }): NewProjectInput {
   if (tool.disabledReason) throw new Error(tool.disabledReason);
+  if (tool.requiresDedicatedFlow) throw new Error("请打开此工具的专用表单，核对原件、参数与原任务。");
   if (!input.title.trim() || input.title.trim().length > 60) throw new Error("作品名称须为 1 至 60 个字符。");
   if (!input.prompt.trim()) throw new Error("请先填写创作要求。");
   if (input.prompt.length > 4000) throw new Error("创作要求最多 4000 个字符，请精简后再创建。");
@@ -84,7 +87,7 @@ export function localToolInput(tool: LocalTool, input: { title: string; prompt: 
 }
 
 /** Capability receipts describe configuration only. They never execute a model or install a plugin. */
-export function connectionReceipts(capabilities?: readonly Capability[]): readonly DirectoryEngine[] {
+export function connectionReceipts(capabilities?: readonly Capability[], videoCapabilities?: readonly CreativeVideoCapability[]): readonly DirectoryEngine[] {
   const receipts: DirectoryEngine[] = [];
   for (const service of serviceDefinitions) {
     const capability = capabilities?.find(item => item.id === service.capability);
@@ -92,7 +95,8 @@ export function connectionReceipts(capabilities?: readonly Capability[]): readon
     receipts.push({ id: service.id, available: capability.available, engine: capability.model || "当前服务", reason: capability.available ? "本机服务已配置此模型能力，供应商连通性仍待实际执行核对。" : "本机服务未将此模型能力配置为可用。", ...(capability.available ? { readyLabel: "已配置", description: "本机服务已配置此模型能力；实际生成仍需确认模型和报价，供应商连通性以执行结果为准。" } : {}) });
   }
   for (const tool of LOCAL_TOOLS.filter(item => item.connectionKind === "本地引擎")) {
-    receipts.push({ id: tool.id, available: false, engine: "", reason: tool.disabledReason! });
+    const capability = videoCapabilities?.find(item => item.id === tool.id);
+    if (capability) receipts.push(capability);
   }
   return receipts;
 }

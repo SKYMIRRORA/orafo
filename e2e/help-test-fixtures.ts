@@ -41,11 +41,12 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
   await mkdir(evidence, { recursive: true });
-  const snapshot = projectFixture();
+  const snapshot = options.snapshot ? structuredClone(options.snapshot) : projectFixture();
+  options.mutateSnapshot?.(snapshot);
   const role = options.role ?? 'owner';
-  const currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
+  let currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
   const remap = new Map([[ids.project, secondProjectId], [ids.branch, secondBranchId]]);
   const second = JSON.parse(JSON.stringify(snapshot).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, value => {
     if (!remap.has(value)) remap.set(value, (0xe0000000 + remap.size).toString(16) + value.slice(8));
@@ -79,6 +80,15 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     const request = route.request(), url = new URL(request.url()), pathname = url.pathname;
     if (request.method() !== 'GET') { ledger.writes.push(`${request.method()} ${pathname}`); return route.abort('blockedbyclient'); }
     ledger.reads.push(pathname + url.search);
+    if (options.savedDraft !== undefined && pathname.startsWith('/api/v1/cache/')) {
+      const scope = { schemaVersion: 1, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', accessEpoch: '1', workspaceId: currentSession.workspace.id, actorId: currentSession.user.id, serverTime: '2026-10-25T00:00:00Z' };
+      if (pathname === '/api/v1/cache/bootstrap') return route.fulfill({ json: scope });
+      if (pathname === '/api/v1/cache/drafts') {
+        const target = Object.fromEntries(['kind', 'projectId', 'branchId', 'targetObjectId', 'threadId'].flatMap(key => url.searchParams.has(key) ? [[key, url.searchParams.get(key)]] : []));
+        const text = typeof options.savedDraft === 'function' ? options.savedDraft(target) : options.savedDraft;
+        return route.fulfill({ json: { draft: { ...scope, id: 'cf417fb5-0d37-482d-851f-991adbf98511', deviceId: 'af417fb5-0d37-482d-851f-991adbf98511', revision: '1', scope: target, text, classification: 'user_input', sourceRefs: [], updatedAt: scope.serverTime } } });
+      }
+    }
     const project = snapshots.find(value => pathname === `/api/v1/projects/${value.project.id}`);
     if (project) {
       if (options.unavailable && project === snapshot) return route.fulfill({ status: options.unavailable, json: { code: options.unavailable === 403 ? 'forbidden' : 'not_found', message: '隔离夹具：工程不可读取' } });
@@ -91,8 +101,12 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       if (!snapshots.some(value => url.searchParams.get('projectId') === value.project.id && url.searchParams.get('branchId') === value.project.branchId)) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
       return route.fulfill({ json: { runs: [] } });
     }
+    if (pathname === '/api/v1/developer/console/observations' && !currentSession.developer) {
+      return route.fulfill({ status: 403, json: { code: 'forbidden', message: '隔离夹具：当前浏览器身份没有开发者观测权限' } });
+    }
     const bodies: Record<string, unknown> = {
       '/api/v1/auth/status': { needsSetup: false }, '/api/v1/auth/session': currentSession,
+      '/api/v1/auth/profile': { userId: currentSession.user.id, loginName: currentSession.user.name, displayName: currentSession.user.name, revision: 0, updatedAt: null },
       '/api/v1/projects/page': { projects: (options.project || options.listedProject) && !options.unavailable ? snapshots.map(value => value.project) : [], hasMore: false },
       '/api/v1/runtime/capabilities': { capabilities: [] },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
@@ -108,6 +122,9 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       '/api/v1/members': { items: [{ id: currentSession.user.id, name: currentSession.user.name, role, revision: 1, disabled: false }] },
       '/api/v1/invitations': { items: [] },
       '/api/v1/workspace/audit': { items: [] },
+      // ActivityNotices also loads the console snapshot. This is one explicit
+      // known GET, not an unhandled-request exception or a live API fallback.
+      '/api/v1/developer/console/observations': { coverage: 'bounded_sample', serverObservedAt: new Date().toISOString(), heartbeatStaleSeconds: 60, runLimit: 100, attemptLimit: 1000, runs: [], workers: [], backupStatus: 'uncollected' },
       [`/api/v1/projects/${ids.project}/creation-process`]: { items: [], watermark: { asOf: '2026-10-24T00:00:00Z', projectRevision: snapshot.project.revision, commandCount: 0, runCount: 0, eventCount: 0, attemptCount: 0, privateScope: 'current-author', complete: true, omissions: [], runSequences: {} } },
       [`/api/v1/projects/${ids.project}/creation-versions`]: { items: [] },
       [`/api/v1/projects/${ids.project}/creation-shares`]: { items: [] },
@@ -123,7 +140,7 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     else if (!options.unavailable) await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible();
   }
   const identity = await page.evaluate(() => (window as Window & { __helpEntryPageIdentity: string }).__helpEntryPageIdentity);
-  return { ledger, snapshot, identity, delayNextSnapshot };
+  return { ledger, snapshot, identity, delayNextSnapshot, session: currentSession, setSession(next: typeof currentSession) { currentSession = next; } };
 }
 
 export async function recordLedger({ page }: { page: Page }, testInfo: TestInfo, suffix = '') {

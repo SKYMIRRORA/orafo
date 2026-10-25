@@ -38,7 +38,7 @@ func registerRuntimePersonalOpenAPI(paths, schemas domain.Row) {
 		"childRun":      ref("RuntimeRunRead"), "artifactRefs": arr(StringSchema()), "createdAt": stamp,
 	}, "targetTitle", "id", "revision", "runId", "kind", "projectId", "branchId", "targetObjectId", "targetRevision", "prompt", "size", "state", "childRunId", "deliveryState", "artifactRefs", "createdAt")
 	schemas["RuntimePersonalTurn"] = obj(domain.Row{"id": id(), "text": StringSchema(), "run": ref("RuntimeRunRead"), "createdAt": stamp, "historyOrder": domain.Row{"type": "string", "pattern": "^[1-9][0-9]*$", "readOnly": true, "description": "Immutable server-assigned order within this private conversation, encoded as a decimal string to preserve values beyond JavaScript safe integers. Never a global activity counter or client input."}, "proposals": arr(ref("RuntimePersonalProposal"))}, "id", "text", "run", "createdAt", "proposals")
-	schemas["RuntimePersonalConversationList"] = obj(domain.Row{"conversations": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalConversation")}, "nextCursor": id(), "snapshotExpiresAt": stamp, "unavailableCount": domain.Row{"type": "integer", "minimum": 0}}, "conversations", "snapshotExpiresAt")
+	schemas["RuntimePersonalConversationList"] = obj(domain.Row{"q": domain.Row{"type": "string", "maxLength": 200}, "conversations": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalConversation")}, "nextCursor": id(), "snapshotExpiresAt": stamp, "unavailableCount": domain.Row{"type": "integer", "minimum": 0}}, "q", "conversations", "snapshotExpiresAt")
 	schemas["RuntimePersonalConversationResult"] = obj(domain.Row{"conversation": ref("RuntimePersonalConversation")}, "conversation")
 	schemas["RuntimePersonalConversationDetail"] = obj(domain.Row{"conversation": ref("RuntimePersonalConversation"), "turns": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalTurn")}, "olderCursor": id(), "snapshotExpiresAt": stamp, "unavailableCount": domain.Row{"type": "integer", "minimum": 0}}, "conversation", "turns", "snapshotExpiresAt")
 	schemas["RuntimePersonalTurnResult"] = obj(domain.Row{"turn": ref("RuntimePersonalTurn")}, "turn")
@@ -80,8 +80,12 @@ func registerRuntimePersonalOpenAPI(paths, schemas domain.Row) {
 		op["responses"].(domain.Row)["400"] = domain.Row{"description": "PERSONAL_HISTORY_PAGE_INVALID, PERSONAL_HISTORY_CURSOR_INVALID or PERSONAL_HISTORY_CURSOR_EXPIRED; preserve loaded history and restart reading without a cursor.", "content": content("RuntimePersonalError")}
 		return op
 	}
+	list := historyRead("Page all own private conversations in frozen history order", "RuntimePersonalConversationList", 30)
+	list["parameters"] = append(list["parameters"].([]domain.Row), domain.Row{"in": "query", "name": "q", "schema": domain.Row{"type": "string", "maxLength": 200}})
+	list["description"] = list["description"].(string) + " Optional q is trimmed Unicode, max 200 code points, no NUL, and matches literal case-insensitive visible title/user text/stored reply substrings. Percent/underscore are literal. Only original-author workspace records and the same private Run bindings may contribute text; prompt/goal/source files are excluded. q is echoed and bound to every cursor. Nonempty no-cursor searches create a new frozen match set; empty q keeps the prior list behavior. A timeout returns 503, preserving previous results and current input."
+	list["responses"].(domain.Row)["503"] = domain.Row{"description": "HISTORY_SEARCH_UNAVAILABLE; retain prior list/current conversation/drafts and retry without replacing an original Run.", "content": content("RuntimePersonalError")}
 	paths["/runtime/personal/conversations"] = domain.Row{
-		"get":  historyRead("Page all own private conversations in frozen history order", "RuntimePersonalConversationList", 30),
+		"get":  list,
 		"post": create,
 	}
 	paths["/runtime/personal/conversations/{conversationID}"] = domain.Row{"get": historyRead("Page original private turns with current Run and image proposal projections", "RuntimePersonalConversationDetail", 50, "conversationID")}

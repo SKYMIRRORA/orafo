@@ -5,6 +5,9 @@ import path from 'node:path'
 import { isHomeOnlyReference } from './lib/feature-reference-policy.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+// Source identity survives Git's Windows CRLF checkout conversion. Content and
+// JSON string values remain exact; only file line endings are normalized.
+const readText = async filename => (await readFile(filename, 'utf8')).replace(/\r\n/g, '\n')
 const output = path.join(root, 'docs/design/feature-progress')
 const generatedFiles = ['index.html', 'snapshot.json', '工程脑图.md', '功能细项.md']
 const templatePath = 'scripts/templates/feature-progress.html'
@@ -164,7 +167,7 @@ async function buildDetails(contents, modules) {
       const absolute = path.resolve(root, item.source.path)
       if (path.relative(root, absolute).startsWith('..') || path.isAbsolute(path.relative(root, absolute))) throw new Error(`细项来源超出工程目录：${item.id}`)
       if (!sourceCache.has(item.source.path)) {
-        const content = await readFile(absolute, 'utf8')
+        const content = await readText(absolute)
         sourceCache.set(item.source.path, content)
         extraSources.push({ path: item.source.path, label: '操作细项引用依据', sha256: digest(content) })
       }
@@ -287,7 +290,7 @@ function detailsMarkdown(data) {
 async function main() {
   const check = process.argv.includes('--check')
   if (process.argv.slice(2).some(arg => arg !== '--check')) throw new Error('用法：node scripts/feature-progress.mjs [--check]')
-  const contents = new Map(await Promise.all(sourceSpecs.map(async ([sourcePath]) => [sourcePath, await readFile(path.join(root, sourcePath), 'utf8')])))
+  const contents = new Map(await Promise.all(sourceSpecs.map(async ([sourcePath]) => [sourcePath, await readText(path.join(root, sourcePath))])))
   const sources = sourceSpecs.map(([sourcePath, label]) => ({ path: sourcePath, label, sha256: digest(contents.get(sourcePath)) }))
   const ledgerPath = sourceSpecs[0][0], modulePath = sourceSpecs[1][0]
   const ledger = readLedger(contents.get(ledgerPath), ledgerPath)
@@ -337,7 +340,7 @@ async function main() {
   for (const reference of [roadmap.source, ...roadmap.dependencies.map(edge => edge.source)]) {
     const absolute = path.resolve(root, reference.path)
     if (path.relative(root, absolute).startsWith('..') || path.isAbsolute(path.relative(root, absolute))) throw new Error('脑图来源超出工程目录。')
-    const content = contents.get(reference.path) ?? await readFile(absolute, 'utf8')
+    const content = contents.get(reference.path) ?? await readText(absolute)
     if (!Number.isInteger(reference.line) || reference.line < 1 || reference.line > content.split(/\r?\n/).length) throw new Error(`脑图来源行号失效：${reference.path}:${reference.line}`)
   }
   const missing = modules.filter(item => item.kind === 'module' && !item.requirementIds.length)
@@ -352,10 +355,10 @@ async function main() {
     { title: '操作细项尚未逐项核定进度', detail: '这里只列细项自己没有确定五档的记录，不从父模块推断。完成标准也不代表已经通过。', count: detailStats.unrated, level: 'warning' },
   ]
   let previous
-  try { previous = JSON.parse(await readFile(path.join(output, 'snapshot.json'), 'utf8')) } catch (error) { if (error.code !== 'ENOENT') throw error }
-  const template = await readFile(path.join(root, templatePath), 'utf8')
+  try { previous = JSON.parse(await readText(path.join(output, 'snapshot.json'))) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  const template = await readText(path.join(root, templatePath))
   const templateSha256 = digest(template)
-  const version = (await readFile(path.join(root, 'VERSION'), 'utf8')).trim()
+  const version = (await readText(path.join(root, 'VERSION'))).trim()
   const data = { generatedAt: previous?.generatedAt || new Date().toISOString(), version, sources, templateSha256, modules, ...ledger, roadmap, details, detailDependencies, detailStats, homeOnlyReferences: [...homeOnlyReferences].sort(), checks }
   const serialized = () => JSON.stringify(data, null, 2) + '\n'
   if (!check && previous && JSON.stringify({ ...previous, generatedAt: '' }) !== JSON.stringify({ ...data, generatedAt: '' })) data.generatedAt = new Date().toISOString()
@@ -368,10 +371,10 @@ async function main() {
   const markdown = roadmapMarkdown(data)
   const detailDocument = detailsMarkdown(data)
   if (check) {
-    const actualHtml = await readFile(path.join(output, 'index.html'), 'utf8')
-    const actualMarkdown = await readFile(path.join(output, '工程脑图.md'), 'utf8')
-    const actualDetails = await readFile(path.join(output, '功能细项.md'), 'utf8')
-    if (!previous || json !== await readFile(path.join(output, 'snapshot.json'), 'utf8') || html !== actualHtml || markdown !== actualMarkdown || detailDocument !== actualDetails) throw new Error('功能预览已过期，请运行 npm run features:build 后再检查。')
+    const actualHtml = await readText(path.join(output, 'index.html'))
+    const actualMarkdown = await readText(path.join(output, '工程脑图.md'))
+    const actualDetails = await readText(path.join(output, '功能细项.md'))
+    if (!previous || json !== await readText(path.join(output, 'snapshot.json')) || html !== actualHtml || markdown !== actualMarkdown || detailDocument !== actualDetails) throw new Error('功能预览已过期，请运行 npm run features:build 后再检查。')
   } else {
     await mkdir(output, { recursive: true })
     await writeFile(path.join(output, 'snapshot.json'), json, 'utf8')

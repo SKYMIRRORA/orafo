@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Check, Hand, Puzzle, RefreshCw } from "lucide-react";
+import { Check, Hand, Puzzle, ManualPermission, RefreshCw } from "./canvas-icons";
 import { toast } from 'sonner';
 import { ModelMark } from "@/components/canvas/model-mark";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -136,7 +136,7 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
       </PopoverContent>
     </Popover>
     <Popover open={permissionOpen} onOpenChange={open => { if (disabled) return; setPermissionOpen(open); if (open) { onSkillOpen(false); setModelOpen(false); } }}>
-      <PopoverTrigger type="button" className="workspace-compose-icon" aria-label="生成权限，当前为手动生成" title="生成权限：手动生成" disabled={disabled}><RefreshCw size={15} /></PopoverTrigger>
+      <PopoverTrigger type="button" className="workspace-compose-icon" aria-label="生成权限，当前为手动生成" title="生成权限：手动生成" disabled={disabled}><ManualPermission size={15} /></PopoverTrigger>
       <PopoverContent className="composer-pick composer-pick-permission" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
         <div className="composer-pick-body" role="radiogroup" aria-label="生成权限">
           <button type="button" role="radio" aria-checked="true" className="composer-permission-option" onClick={() => setPermissionOpen(false)}>

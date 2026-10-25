@@ -107,6 +107,32 @@ func (s *Store) StorageFiles(ctx context.Context, p Principal, input StorageFile
 	if e = tx.QueryRow(ctx, `SELECT COALESCE(sum(size),0),count(*),now(),COALESCE((SELECT sum(size) FROM upload_sessions WHERE workspace_id=$1 AND state IN ('uploading','checking') AND expires_at>now()),0) FROM assets WHERE workspace_id=$1`, p.WorkspaceID).Scan(&used, &count, &at, &reserved); e != nil {
 		return nil, e
 	}
+	archiveReserved, e := archiveReservedTx(ctx, tx, p.WorkspaceID)
+	if e != nil {
+		return nil, e
+	}
+	reserved += archiveReserved
+	// Author-only operation identifiers; other members see the aggregate hold.
+	pending := []domain.Row{}
+	pendingRows, e := tx.Query(ctx, `SELECT operation_key,name,state,reserved_bytes,updated_at FROM archive_import_operations WHERE workspace_id=$1 AND actor_id=$2 AND state<>'committed' ORDER BY updated_at DESC LIMIT 50`, p.WorkspaceID, p.UserID)
+	if e != nil {
+		return nil, e
+	}
+	for pendingRows.Next() {
+		var operation, name, state string
+		var size int64
+		var updated time.Time
+		if e = pendingRows.Scan(&operation, &name, &state, &size, &updated); e != nil {
+			pendingRows.Close()
+			return nil, e
+		}
+		pending = append(pending, domain.Row{"operationId": operation, "name": name, "state": state, "reservedBytes": size, "updatedAt": updated})
+	}
+	e = pendingRows.Err()
+	pendingRows.Close()
+	if e != nil {
+		return nil, e
+	}
 	// Use literal substring search so percent/underscore in a filename are not
 	// accidentally interpreted as SQL wildcard syntax.
 	base := ` FROM assets a JOIN projects p ON p.id=a.project_id AND p.workspace_id=a.workspace_id WHERE a.workspace_id=$1 AND ($2='all' OR CASE WHEN a.mime_type LIKE 'image/%' THEN 'image' WHEN a.mime_type LIKE 'video/%' THEN 'video' WHEN a.mime_type LIKE 'audio/%' THEN 'audio' WHEN a.mime_type LIKE 'text/%' THEN 'text' ELSE 'other' END=$2) AND ($3='' OR strpos(lower(a.name),lower($3))>0)`
@@ -165,5 +191,5 @@ func (s *Store) StorageFiles(ctx context.Context, p Principal, input StorageFile
 	if e = tx.Commit(ctx); e != nil {
 		return nil, e
 	}
-	return domain.Row{"items": items, "nextCursor": next, "scope": domain.Row{"workspaceId": p.WorkspaceID, "includesArchived": true, "kind": "registered_originals"}, "summary": domain.Row{"usedBytes": used, "reservedBytes": reserved, "limitBytes": capacity.StorageBytesEffective, "fileCount": count, "asOf": at}, "filtered": domain.Row{"count": filteredCount, "bytes": filteredBytes}, "coverage": domain.Row{"complete": next == "", "pageSnapshotOnly": true}}, nil
+	return domain.Row{"items": items, "nextCursor": next, "archiveImports": pending, "archiveImportsCoverage": "current_author_latest_50", "scope": domain.Row{"workspaceId": p.WorkspaceID, "includesArchived": true, "kind": "registered_originals"}, "summary": domain.Row{"usedBytes": used, "reservedBytes": reserved, "archiveReservedBytes": archiveReserved, "limitBytes": capacity.StorageBytesEffective, "fileCount": count, "asOf": at}, "filtered": domain.Row{"count": filteredCount, "bytes": filteredBytes}, "coverage": domain.Row{"complete": next == "", "pageSnapshotOnly": true}}, nil
 }

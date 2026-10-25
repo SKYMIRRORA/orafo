@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Clapperboard, FileText, Image as ImageIcon, MapPin, Music2, Play, Search, Trash2, UserRound } from "lucide-react";
+import { AlertTriangle, AudioLines, Video, ScrollText, Storyboard, FileText, Image as ImageIcon, MapPin, Play, Search, Trash2, UserRound } from "./canvas-icons";
 import type { Project } from "@/lib/studio";
 import { collectGraph, displayTitle } from "@/lib/studio";
 import { hiddenBlankShot, scriptCardVisible } from "@/lib/orafo/canvas-start";
@@ -17,8 +17,8 @@ type AssetFilter = "all" | WorkspaceAsset["media"];
 
 const boardNames: Record<BoardKind, string> = { script: "剧本", character: "角色", scene: "场景", shot: "分镜", poster: "图文" };
 const mediaNames: Record<WorkspaceAsset["media"], string> = { image: "图片", video: "视频", audio: "音频", text: "文本" };
-const boardIcons = { script: FileText, character: UserRound, scene: MapPin, shot: Clapperboard, poster: ImageIcon };
-const mediaIcons = { image: ImageIcon, video: Clapperboard, audio: Music2, text: FileText };
+const boardIcons = { script: ScrollText, character: UserRound, scene: MapPin, shot: Storyboard, poster: ImageIcon };
+const mediaIcons = { image: ImageIcon, video: Video, audio: AudioLines, text: FileText };
 
 function Thumb({ url, media, icon: Icon }: { url?: string; media?: WorkspaceAsset["media"]; icon: typeof FileText }) {
   const [failed, setFailed] = useState(false);

@@ -190,15 +190,15 @@ func (a *Activities) Execute(ctx context.Context, id string) error {
 	if e = a.Gateway.ValidateTranscription(input); e != nil {
 		return a.setFailure(ctx, id, "failed", "CAPABILITY_UNAVAILABLE", e.Error())
 	}
+	if e = a.checkModelAdmission(ctx); e != nil {
+		return a.setFailure(ctx, id, "failed", "MODEL_NOT_ADMITTED", e.Error())
+	}
 	var quoted pricelist.Quote
 	if a.Meter != nil {
 		if err := a.Meter.AdmitProvider(ctx, j.WorkspaceID, "transcription", j.ID); err != nil {
 			return a.setFailure(ctx, id, "failed", "RATE_LIMITED", err.Error())
 		}
-		model := ""
-		if real, ok := a.Gateway.(*gateway.Gateway); ok {
-			model = real.ASR.Model
-		}
+		_, model := a.transcriptionModelIdentity()
 		var err error
 		quoted, err = pricelist.QuoteCall(pricelist.Call{Modality: "asr", Model: model})
 		if err != nil {
@@ -209,6 +209,10 @@ func (a *Activities) Execute(ctx context.Context, id string) error {
 			_ = a.Meter.EndProvider(ctx, j.WorkspaceID, "transcription", j.ID)
 			return a.setFailure(ctx, id, "failed", "CREDITS_INSUFFICIENT", err.Error())
 		}
+	}
+	if e = a.checkModelAdmission(ctx); e != nil {
+		a.releaseTranscription(ctx, j)
+		return a.setFailure(ctx, id, "failed", "MODEL_NOT_ADMITTED", e.Error())
 	}
 	// The claim and source recheck happen while holding the project and membership
 	// locks. A restart after this commit is uncertain even if no POST was sent.
@@ -232,7 +236,11 @@ func (a *Activities) Execute(ctx context.Context, id string) error {
 		a.releaseTranscription(ctx, j)
 		return a.setFailure(ctx, id, "failed", "SOURCE_CHANGED", e.Error())
 	}
-	receipt, callErr := a.Gateway.Transcribe(ctx, input)
+	var receipt gateway.Transcript
+	callErr := a.checkModelAdmission(ctx)
+	if callErr == nil {
+		receipt, callErr = a.Gateway.Transcribe(ctx, input)
+	}
 	if a.Meter != nil && quoted.Credits > 0 {
 		outcome := "settled"
 		if callErr != nil {

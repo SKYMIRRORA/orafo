@@ -13,6 +13,7 @@ type Props = { open: boolean; onOpenChange: (open: boolean) => void; scopeKey: s
 type ContentProps = {
   state: ArchiveImportEntryState; file: { name: string; size: number } | null; name: string; busy: string; error: string;
   onFile: (file?: File) => void; onName: (name: string) => void; onSubmit: () => void; onRead: () => void; onOpen: () => void; onClose: () => void;
+  onInspect?: () => void;
 };
 const fileSize = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.ceil(bytes / 1024)} KB`;
 
@@ -62,20 +63,28 @@ function ArchiveImportScope({ open, onOpenChange, scopeKey, onImported }: Props)
     catch { if (alive.current && epoch.current === turn) setError('工程已导入，但暂时无法打开。可以再次打开，工程不会重新导入。'); }
     finally { if (lock.current === owner) { lock.current = null; if (alive.current) setBusy(''); } }
   };
+  const inspect = async () => {
+    if (lock.current || !state.pending) return;
+    const owner = Symbol('read'), turn = epoch.current; lock.current = owner; setBusy('read'); setError('');
+    const current = () => alive.current && epoch.current === turn;
+    try { await entry.current!.inspect(current, setState); if (current() && entry.current!.state.receipt) setFile(null); }
+    catch (error) { if (current()) setError(shownError(error, '原导入状态暂时无法读取，请保留原 ID；没有重新提交。')); }
+    finally { if (lock.current === owner) { lock.current = null; if (alive.current) setBusy(''); } }
+  };
   const close = () => { if (!lock.current) onOpenChange(false); };
 
   return <Dialog open={open} onOpenChange={next => { if (!next) close(); }}><DialogContent className="project-archive-import canvas-surface" showCloseButton={!busy} onEscapeKeyDown={event => { if (lock.current) event.preventDefault(); }} onPointerDownOutside={event => { if (lock.current) event.preventDefault(); }}>
     <DialogHeader><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,paddingRight:32}}><DialogTitle>导入完整工程</DialogTitle><FunctionHelp topic="import-archive" /></div><DialogDescription>把保存的稿件、画布和原素材带回工作室，继续创作。</DialogDescription></DialogHeader>
-    <ProjectArchiveImportContent state={state} file={file} name={name} busy={busy} error={error} onFile={selectFile} onName={value => { if (!lock.current && !state.pending) setName(value); }} onSubmit={() => void submit()} onRead={restore} onOpen={() => void openProject()} onClose={close} />
+    <ProjectArchiveImportContent state={state} file={file} name={name} busy={busy} error={error} onFile={selectFile} onName={value => { if (!lock.current && !state.pending) setName(value); }} onSubmit={() => void submit()} onRead={restore} onInspect={() => void inspect()} onOpen={() => void openProject()} onClose={close} />
   </DialogContent></Dialog>;
 }
 
 /** The dialog's actual content is also rendered without a portal in its SSR checks. */
-export function ProjectArchiveImportContent({ state, file, name, busy, error, onFile, onName, onSubmit, onRead, onOpen, onClose }: ContentProps) {
+export function ProjectArchiveImportContent({ state, file, name, busy, error, onFile, onName, onSubmit, onRead, onInspect, onOpen, onClose }: ContentProps) {
   return <form className="project-archive-import-form" onSubmit={event => { event.preventDefault(); if (!busy && !state.receipt) onSubmit(); }}>
     {state.receipt ? <div className="project-archive-import-result" role="status"><Check size={24} /><div><h3>工程已导入</h3><p>稿件与素材已保存到新工程。打开后可继续编辑。</p><p className="project-archive-import-note">没有启动生成任务或重新采用素材。</p></div></div> : <>
       <p className="project-archive-import-note">请选择「下载完整工程」得到的 ZIP，最大 1 GB。只读分享包不能作为可编辑工程回开；JSON 项目请使用原来的导入入口。</p>
-      {state.pending && <div className="project-archive-import-pending" role="status"><strong>原导入结果待核对</strong><p>请重新选择原文件，点击「核对原导入」。名称和导入身份保持不变，服务器还会核对实际文件内容。</p><span>{state.pending.fileName} · {fileSize(state.pending.fileSize)}</span></div>}
+      {state.pending && <div className="project-archive-import-pending" role="status"><strong>原导入结果待核对</strong><p>先查询原操作；已导入的工程可以直接打开。若尚未完成，重新选择原 ZIP 后可明确继续同一次导入。</p><span>{state.pending.fileName} · {fileSize(state.pending.fileSize)}</span><p style={{overflowWrap:'anywhere'}}>原操作：{state.pending.operationId}</p>{onInspect && <button type="button" disabled={!!busy} onClick={onInspect}>{busy === 'read' ? '正在查询…' : '查询原操作'}</button>}{state.operation && <p>{state.operation.state === 'not_published' ? '已确认尚未进入素材发布，本次预留已释放。' : `原导入尚未完成，保留 ${fileSize(state.operation.reservedBytes)} 素材预留；不会自动删除原件或重建工程。`}</p>}</div>}
       <fieldset disabled={!!busy || !state.ready}>
         <label className="project-archive-import-file"><Upload size={17} /><span>{state.pending ? '重新选择原 ZIP' : '选择 ZIP 文件'}</span><input type="file" accept="application/zip,application/x-zip-compressed,.zip" aria-label={state.pending ? '重新选择原 ZIP' : '选择完整工程 ZIP'} onChange={event => { onFile(event.target.files?.[0]); event.target.value = ''; }} /></label>
         {file && <div className="project-archive-import-selected"><FileArchive size={20} /><div><strong>{file.name}</strong><small>{fileSize(file.size)}</small></div></div>}

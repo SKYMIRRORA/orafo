@@ -538,14 +538,22 @@ func TestCollaborationRoleScopeExpiryReservationAndLeaseCAS(t *testing.T) {
 	track := domain.String(snap.Tracks[0], "id")
 	stale := envelope(p, snap.Project, "track.update", domain.Row{"id": track, "muted": true}, nil, map[string]int64{track: 0})
 	stale.EditLeases = []domain.EditLeaseProof{recovered}
-	if _, e = s.Execute(ctx, p, stale); errorCode(e) != "revision_conflict" {
-		t.Fatal("lease bypassed revision CAS", e)
+	_, e = s.Execute(ctx, p, stale)
+	refused := timelineRejection(t, e, "revision_conflict")
+	if refused.Identity.CommandID != stale.CommandID {
+		t.Fatal("lease/CAS refusal lost the original command identity")
 	}
 	if _, e = s.Pool.Exec(ctx, `UPDATE collaboration_clients SET expires_at=clock_timestamp()-interval '1 second' WHERE id=$1`, a.id); e != nil {
 		t.Fatal(e)
 	}
-	stale.ExpectedRevisions[track] = 1
-	if _, e = s.Execute(ctx, p, stale); errorCode(e) != "lease_lost" {
+	// A durable refusal remains the same original receipt after lease expiry.
+	// Testing a new edit must use a new immutable command identity.
+	_, e = s.Execute(ctx, p, stale)
+	timelineRejection(t, e, "revision_conflict")
+	fresh := stale
+	fresh.CommandID, fresh.CorrelationID = domain.ID(), domain.ID()
+	fresh.ExpectedRevisions = map[string]int64{track: 1}
+	if _, e = s.Execute(ctx, p, fresh); errorCode(e) != "lease_lost" {
 		t.Fatal("offline window kept writing", e)
 	}
 }

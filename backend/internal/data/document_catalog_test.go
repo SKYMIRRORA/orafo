@@ -136,6 +136,51 @@ func TestNodeConversationHistoryStaysPrivateOutsideProjectCopies(t *testing.T) {
 	}
 }
 
+func TestPrivateDraftAndConversationTablesStayOutsideProjectDocuments(t *testing.T) {
+	for _, name := range []string{"user_drafts", "user_draft_requests", "node_conversations", "node_conversation_turns", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors", "node_conversation_scope_versions"} {
+		if plane, ok := tablePlane(name); !ok || plane != planePersonal {
+			t.Fatalf("private conversation table %s classified as %q", name, plane)
+		}
+		for _, spec := range snapshotDocumentTables {
+			if spec.Name == name {
+				t.Fatalf("private table %s entered project snapshot", name)
+			}
+		}
+		for _, table := range branchResourceTables {
+			if table == name {
+				t.Fatalf("private table %s entered branch copy", name)
+			}
+		}
+	}
+	if plane, ok := tablePlane("cache_authority"); !ok || plane != planeSystem {
+		t.Fatalf("cache authority classified as %q", plane)
+	}
+}
+
+func TestOperatorModelsAndWorkspaceReferenceRecordsAreNotProjectDocuments(t *testing.T) {
+	for table, expected := range map[string]string{
+		"model_metadata": planeSystem, "model_metadata_commands": planeSystem,
+		"console_worker_heartbeats": planeSystem,
+		"character_identities": planeRuntime, "character_identity_versions": planeRuntime,
+		"character_identity_bindings": planeRuntime, "character_identity_save_requests": planeRuntime,
+		"drama_knowledge_previews": planeRuntime,
+	} {
+		if plane, ok := tablePlane(table); !ok || plane != expected {
+			t.Fatalf("%s has unsafe plane %q", table, plane)
+		}
+		for _, entry := range snapshotDocumentTables {
+			if entry.Name == table {
+				t.Fatalf("%s entered project snapshot", table)
+			}
+		}
+		for _, copied := range branchResourceTables {
+			if copied == table {
+				t.Fatalf("%s entered branch copy", table)
+			}
+		}
+	}
+}
+
 func TestMigrationLedgerPostgres(t *testing.T) {
 	url := os.Getenv("ORAFO_LEDGER_DATABASE_URL")
 	if url == "" {

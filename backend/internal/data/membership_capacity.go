@@ -162,6 +162,11 @@ func capacityUsageTx(ctx context.Context, tx pgx.Tx, workspace string) (Capacity
 	if err = tx.QueryRow(ctx, `SELECT COALESCE((SELECT sum(size) FROM assets WHERE workspace_id=$1),0), COALESCE((SELECT sum(size) FROM upload_sessions WHERE workspace_id=$1 AND state IN ('uploading','checking') AND expires_at>now()),0)`, workspace).Scan(&usage.StorageUsedBytes, &usage.StorageReservedBytes); err != nil {
 		return CapacityUsage{}, err
 	}
+	archiveReserved, err := archiveReservedTx(ctx, tx, workspace)
+	if err != nil {
+		return CapacityUsage{}, err
+	}
+	usage.StorageReservedBytes += archiveReserved
 	if err = tx.QueryRow(ctx, `SELECT count(*) FROM sandbox_inspections i JOIN runtime_runs r ON r.id=i.run_id WHERE r.workspace_id::text=$1 AND i.state IN ('prepared','committed','running','unknown')`, workspace).Scan(&usage.InspectInFlight); err != nil {
 		return CapacityUsage{}, err
 	}
@@ -281,7 +286,7 @@ func AdmitInspection(ctx context.Context, tx pgx.Tx, workspace string) error {
 		return domain.E("membership_capacity", "这一档不能新建素材检查")
 	}
 	var n int
-	if err = tx.QueryRow(ctx, `SELECT count(*) FROM sandbox_inspections i JOIN runtime_runs r ON r.id=i.run_id WHERE r.workspace_id::text=$1 AND i.state IN ('prepared','committed','running','unknown')`, workspace).Scan(&n); err != nil {
+	if err = tx.QueryRow(ctx, `SELECT (SELECT count(*) FROM sandbox_inspections i JOIN runtime_runs r ON r.id=i.run_id WHERE r.workspace_id::text=$1 AND i.state IN ('prepared','committed','running','unknown')) + (SELECT count(*) FROM sandbox_web_reads w JOIN runtime_runs r ON r.id=w.run_id WHERE r.workspace_id::text=$1 AND (w.state IN ('queued','prepared','committed','running','unknown','stopping') OR w.dispatch_count>0 AND NOT w.termination_proven))`, workspace).Scan(&n); err != nil {
 		return err
 	}
 	if n >= cap.InspectConcurrent {

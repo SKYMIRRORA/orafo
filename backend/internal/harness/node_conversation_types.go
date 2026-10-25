@@ -96,6 +96,7 @@ type NodeConversationTurn struct {
 	Legacy            *NodeConversationLegacy `json:"legacy,omitempty"`
 }
 type NodeConversationPage struct {
+	Query             string             `json:"q"`
 	Conversations     []NodeConversation `json:"conversations"`
 	NextCursor        string             `json:"nextCursor,omitempty"`
 	SnapshotExpiresAt time.Time          `json:"snapshotExpiresAt"`

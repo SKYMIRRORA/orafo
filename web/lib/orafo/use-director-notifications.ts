@@ -69,7 +69,9 @@ export function startDirectorRunWatcher(context: Omit<DirectorNotificationContex
 
 export function useDirectorNotifications(context: DirectorNotificationContext): void {
   const prefs = useSyncExternalStore(subscribeDirectorSettings, readDirectorSettings, readDirectorSettings);
-  const permission = getDirectorNotificationPermission();
+  // Notification.permission can synchronously query the browser process. An
+  // inactive watcher needs no permission observation; null grants no authority.
+  const permission = context.enabled && prefs.browserNotifications ? getDirectorNotificationPermission() : null;
   useEffect(() => {
     if (!context.enabled || !prefs.browserNotifications || permission !== "granted") return;
     return startDirectorRunWatcher(context);

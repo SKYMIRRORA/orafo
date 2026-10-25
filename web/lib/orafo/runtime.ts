@@ -167,6 +167,7 @@ export function imageCandidateReadiness(project: Project, cardId: string, source
 }
 
 const FAILURES: [string[], string][] = [
+  [["CHARACTER_IDENTITY_INVALID"], "此人物已固定基准版本，请到创作工具的长期人物中核对版本、原图和本次要求，再确认报价生成；原任务没有重新派发。"],
   [["PROVIDER_NOT_CONFIGURED"], "出图模型还没有配置。在 backend/.env.local 填好后重新运行 npm run dev。"],
   [["DEV_CAP_REACHED"], "已达到开发期图片上限，请核对已用额度与授权后再继续。"],
   [["CONTROL_UNSUPPORTED", "IMAGE_REFERENCE_SIZE_UNSUPPORTED", "IMAGE_REFERENCE_ORIENTATION_UNSUPPORTED"], "这个画幅暂不支持出图，换一个画幅再试。"],

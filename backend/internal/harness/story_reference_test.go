@@ -110,7 +110,13 @@ func storyReferenceBind(t *testing.T, f *promptFixture, target, kind string, raw
 	ctx := context.Background()
 	entity, binding := domain.ID(), domain.ID()
 	command := func(kind string, payload any, revs map[string]int64) {
-		c := domain.Command{SchemaVersion: 1, CommandID: domain.ID(), CorrelationID: domain.ID(), WorkspaceID: f.p.WorkspaceID, ProjectID: f.project.ID, BranchID: f.project.BranchID, Actor: domain.Actor{Kind: "user", ID: f.p.UserID}, Scope: domain.Scope{EntityIDs: []string{entity, target}}, Type: kind, Payload: marshal(payload), ExpectedRevisions: revs}
+		entityIDs := []string{entity, target}
+		if kind == "entity.create" {
+			// Creating this new source does not read the existing shot. The prop
+			// receipt guard requires revisions for every existing scoped object.
+			entityIDs = []string{entity}
+		}
+		c := domain.Command{SchemaVersion: 1, CommandID: domain.ID(), CorrelationID: domain.ID(), WorkspaceID: f.p.WorkspaceID, ProjectID: f.project.ID, BranchID: f.project.BranchID, Actor: domain.Actor{Kind: "user", ID: f.p.UserID}, Scope: domain.Scope{EntityIDs: entityIDs}, Type: kind, Payload: marshal(payload), ExpectedRevisions: revs}
 		if _, e := f.s.Execute(ctx, f.p, c); e != nil {
 			t.Fatal(kind, e)
 		}
@@ -125,6 +131,24 @@ func storyReferenceBind(t *testing.T, f *promptFixture, target, kind string, raw
 	var rev int64
 	if e = f.s.Pool.QueryRow(ctx, `SELECT revision FROM creative_entities WHERE id=$1`, entity).Scan(&rev); e != nil {
 		t.Fatal(e)
+	}
+	if kind == "prop" {
+		// The shot prop contract requires an explicit accepted take before a
+		// fixed binding is frozen. Generation itself must not select this source.
+		take := strings.TrimPrefix(ref, "take:")
+		var takeRevision int64
+		if e = f.s.Pool.QueryRow(ctx, `SELECT revision FROM takes WHERE id=$1`, take).Scan(&takeRevision); e != nil {
+			t.Fatal(e)
+		}
+		selectCommand := domain.Command{SchemaVersion: 1, CommandID: domain.ID(), CorrelationID: domain.ID(), WorkspaceID: f.p.WorkspaceID, ProjectID: f.project.ID, BranchID: f.project.BranchID, Actor: domain.Actor{Kind: "user", ID: f.p.UserID}, Scope: domain.Scope{EntityIDs: []string{entity}}, Type: "take.select", Payload: marshal(domain.Row{"id": take}), ExpectedRevisions: map[string]int64{entity: rev, take: takeRevision}}
+		if _, e = f.s.Execute(ctx, f.p, selectCommand); e != nil {
+			t.Fatal(e)
+		}
+		var selected bool
+		var status string
+		if e = f.s.Pool.QueryRow(ctx, `SELECT e.revision,t.selected,t.status FROM creative_entities e JOIN takes t ON t.entity_id=e.id WHERE e.id=$1 AND t.id=$2`, entity, take).Scan(&rev, &selected, &status); e != nil || !selected || status != "accepted" {
+			t.Fatal("explicit source adoption did not apply", selected, status, e)
+		}
 	}
 	spec := domain.ReferenceSpec{SourceEntityID: entity, TargetEntityID: target, Name: "明确固定 " + kind, Role: map[string]string{"character": "identity", "location": "scene", "prop": "object"}[kind], VersionPolicy: "fixed", SourceRevision: rev, TakeID: strings.TrimPrefix(ref, "take:"), Polarity: "include", Origin: "manual", Status: "confirmed", Range: domain.ReferenceRange{Kind: "whole"}}
 	command("reference.bind", domain.Row{"id": binding, "spec": spec}, map[string]int64{entity: rev})

@@ -9,7 +9,7 @@ import { filmImageSourceFresh } from "./film-production";
 import { planCommands, type PlannedCommand } from "./diff";
 import { assetUrl, snapshotToProject, TAG } from "./mapping";
 import { ProjectProduction } from "./production";
-import { createProjectRow, duplicateProjectRemote, getSnapshot, listProjectRows, sendCommand, sendLeasedCommand, stillFrameCommands, uploadAsset } from "./projects";
+import { createProjectRow as remoteCreateProjectRow, duplicateProjectRemote as remoteDuplicateProject, getSnapshot as remoteSnapshot, listProjectRows as remoteListProjects, sendCommand as remoteCommand, sendLeasedCommand as remoteLeasedCommand, stillFrameCommands, uploadAsset as remoteUpload } from "./projects";
 import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtime";
 import { applyResult, ProjectSync } from "./sync";
 import { ProjectEditDraftJournal } from "./project-edit-draft";
@@ -17,6 +17,7 @@ import { OrafoApiError } from "./http";
 import { withoutImportedLaunchIntent } from "./project-import-safety";
 import { creationSkillFingerprint } from "./creation-skills";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
+import { getSessionScope, onSessionScope, sessionIdentity, sessionScopeMatches } from './session-scope';
 import { TimelineCommandJournal } from "./timeline-command-journal";
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
@@ -226,10 +227,19 @@ function timelineInput(snapshot: Snapshot) {
   };
 }
 
-export function createStore(deps: { session: Session; onRemote: (project: Project) => void; onError: (message: string) => void; onSnapshot?: (projectId: string, snapshot: Snapshot) => void }) {
+export function createStore(deps: { session: Session; namespace?: string; onRemote: (project: Project) => void; onError: (message: string) => void; onSnapshot?: (projectId: string, snapshot: Snapshot) => void }) {
   let disposed = false;
   const scopeKey = `${deps.session.workspace.id}:${deps.session.user.id}`;
-  const scopedChats = (project: Project) => withChats(project, scopeKey);
+  const scopedChats = (project: Project) => withChats(project, deps.namespace ?? scopeKey);
+  const assertCurrent = () => { if (disposed || !sessionScopeMatches(deps.session)) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '页面已切换，账号或工作室已变化，请在原账号核对未保存内容。' }); };
+  const guarded = <T extends unknown[], R>(operation: (...args: T) => Promise<R>) => async (...args: T): Promise<R> => { assertCurrent(); const generation = getSessionScope().generation; const result = await operation(...args); assertCurrent(); if (generation !== getSessionScope().generation) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '登录已变化，请重新读取原工程。' }); return result; };
+  const getSnapshot = guarded((...args: Parameters<typeof remoteSnapshot>) => remoteSnapshot(...args));
+  const listProjectRows = guarded((...args: Parameters<typeof remoteListProjects>) => remoteListProjects(...args));
+  const createProjectRow = guarded((...args: Parameters<typeof remoteCreateProjectRow>) => remoteCreateProjectRow(...args));
+  const duplicateProjectRemote = guarded((...args: Parameters<typeof remoteDuplicateProject>) => remoteDuplicateProject(...args));
+  const sendCommand = guarded((...args: Parameters<typeof remoteCommand>) => remoteCommand(...args));
+  const sendLeasedCommand = guarded((...args: Parameters<typeof remoteLeasedCommand>) => remoteLeasedCommand(...args));
+  const uploadAsset = guarded((...args: Parameters<typeof remoteUpload>) => remoteUpload(...args));
   const syncs = new Map<string, ProjectSync>();
   const snapshots = new Map<string, Snapshot>();
   const productions = new Map<string, ProjectProduction>();
@@ -237,6 +247,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
   const saveFailures = new WeakMap<ProjectSync, number>();
   const markSaveFailure = (sync: ProjectSync) => saveFailures.set(sync, (saveFailures.get(sync) ?? 0) + 1);
   const remember = (id: string, snapshot: Snapshot) => {
+    assertCurrent();
     snapshots.set(id, snapshot);
     productions.get(id)?.setSnapshot(snapshot);
     deps.onSnapshot?.(id, snapshot);
@@ -247,7 +258,15 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     productions.get(id)?.dispose();
     productions.delete(id);
   };
+  const stopScope = onSessionScope(next => {
+    if (next.identity !== sessionIdentity(deps.session)) {
+      disposed = true;
+      for (const id of [...syncs.keys()]) release(id);
+      snapshots.clear(); stopScope();
+    } else for (const sync of syncs.values()) sync.suspend();
+  });
   const track = (snapshot: Snapshot) => {
+    assertCurrent();
     const mapped = snapshotToProject(snapshot);
     const id = mapped.project.id;
     release(id);
@@ -264,17 +283,18 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
         }
       },
       fetchSnapshot: () => getSnapshot(id),
-      onRemote: (project) => { if (!disposed && syncs.get(id) === sync) deps.onRemote(scopedChats(project)); },
+      onRemote: (project) => { if (!disposed && syncs.get(id) === sync && sessionScopeMatches(deps.session)) deps.onRemote(scopedChats(project)); },
       onSnapshot: (next) => {
         if (syncs.get(id) === sync) remember(id, next);
       },
-      onError: message => { markSaveFailure(sync); if (!disposed && syncs.get(id) === sync) deps.onError(message); },
+      onError: message => { markSaveFailure(sync); if (!disposed && sessionScopeMatches(deps.session)) deps.onError(message); },
     });
     syncs.set(id, sync);
     remember(id, snapshot);
     return scopedChats(sync.project);
   };
   const syncOf = (id: string) => {
+    assertCurrent();
     const sync = syncs.get(id);
     if (!sync) throw new Error("项目还没有载入");
     return sync;
@@ -375,25 +395,30 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     return out.filter((project): project is Project => project !== null);
   }
 
-  async function build(seed: Project, kind: string, shape: (template: ReturnType<typeof snapshotToProject>) => Project) {
-    const row = await createProjectRow({ name: seed.title, kind, description: seed.prompt });
+  async function build(seed: Project, kind: string, shape: (template: ReturnType<typeof snapshotToProject>) => Project, operationId?: string, isCurrent?: () => boolean) {
+    const assertCurrent = () => { if (isCurrent && !isCurrent()) throw new Error('已离开原 Skill，创建标识已保留，没有继续准备。'); };
+    assertCurrent();
+    const row = await createProjectRow({ name: seed.title, kind, description: seed.prompt }, operationId ? { operationId, actorId: deps.session.user.id, workspaceId: deps.session.workspace.id } : undefined);
+    assertCurrent();
     const template = snapshotToProject(await getSnapshot(row.id));
+    assertCurrent();
     const desired = shape(template);
     try {
       for (const command of planCommands(template.project, desired, template.index)) {
+        assertCurrent();
         applyResult(template.index, command, await sendCommand(deps.session, template.index, command));
       }
     } catch (error) {
       const index = template.index;
-      await sendCommand(deps.session, index, { type: "project.archive", payload: { archived: true }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false }).catch(() => undefined);
+      if (!isCurrent || isCurrent()) await sendCommand(deps.session, index, { type: "project.archive", payload: { archived: true }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false }).catch(() => undefined);
       throw error;
     }
     return load(row.id);
   }
 
-  function create(input: NewProjectInput): Promise<Project> {
+  function create(input: NewProjectInput, operationId?: string, isCurrent?: () => boolean): Promise<Project> {
     const seed = seedWithUuids(createProject(input));
-    return build(seed, input.blank ? "blank" : GO_KIND[input.kind], (template) => desiredFrom(template.project, template.index, seed, input));
+    return build(seed, input.blank ? "blank" : GO_KIND[input.kind], (template) => desiredFrom(template.project, template.index, seed, input), operationId, isCurrent);
   }
 
   function importProject(project: Project): Promise<Project> {
@@ -438,6 +463,7 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
     create,
     importProject,
     update(project: Project) {
+      assertCurrent();
       saveChats(project, scopeKey);
       syncs.get(project.id)?.update(normalizeProject(project));
     },
@@ -685,16 +711,20 @@ export function createStore(deps: { session: Session; onRemote: (project: Projec
       return [...syncs].filter(([, sync]) => sync.hasPendingEdits).map(([id]) => id);
     },
     async flushAll() {
+      assertCurrent();
       await Promise.all([...syncs.values()].map((sync) => sync.flush()));
     },
     flushNow() {
+      if (disposed || !sessionScopeMatches(deps.session)) return;
       for (const sync of syncs.values()) sync.flushNow();
     },
     resumeAll() {
-      for (const sync of syncs.values()) sync.resume();
+      if (disposed || !sessionScopeMatches(deps.session)) return;
+      for (const sync of syncs.values()) void sync.revalidate().catch(() => undefined);
     },
     dispose() {
       disposed = true;
+      stopScope();
       for (const id of [...syncs.keys()]) release(id);
     },
   };

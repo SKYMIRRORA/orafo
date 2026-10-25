@@ -2,8 +2,11 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '@/app/page';
 import BillingCenter from '@/components/billing-center';
+import { WorkspaceSessionBoundary } from '@/components/workspace-session-boundary';
 import type { PersonalCenterActions } from '@/components/personal-center';
 import type { ProjectStore } from './store';
+import { activateSessionScope } from './session-scope';
+import type { Session } from './types';
 
 const page = vi.hoisted(() => ({ states: [] as unknown[], refs: [] as { current: unknown }[], stateIndex: 0, refIndex: 0, store: null as unknown, signOut: vi.fn(async () => undefined), error: vi.fn() }));
 
@@ -24,6 +27,14 @@ vi.mock('react', async importOriginal => ({
  useCallback: (callback: unknown) => callback,
 }));
 vi.mock('@/components/auth-gate', () => ({ useSession: () => ({ session: { role: 'owner', developer: false, workspace: { id: 'workspace', name: '工作室' }, user: { id: 'user', name: '创作者' }, csrfToken: 'retained' }, signOut: page.signOut }) }));
+// The page handler harness starts after a verified bootstrap. Network bootstrap
+// and subscription lifecycles are covered by cache/session tests and browser QA.
+vi.mock('@/lib/orafo/cache', () => ({
+ useCacheScope: () => null,
+ cacheScopeKey: () => '',
+ CacheScopeProvider: ({children}: {children: ReactNode}) => children,
+ useCacheBootstrap: ({workspaceId,userId}: {workspaceId:string;userId:string}) => ({scope:{schemaVersion:1,authorityId:'11111111-1111-4111-8111-111111111111',dataEpoch:'1',workspaceId,actorId:userId,accessEpoch:'1',serverTime:'2026-10-24T00:00:00Z'},loading:false,error:null,refresh:vi.fn(async()=>undefined)}),
+}));
 vi.mock('@/components/assistant/xiaopai', () => ({ XiaopaiProvider: () => null, XiaopaiPersonalSettings: () => null, useXiaopaiHost: () => ({ trigger: null }) }));
 vi.mock('@/components/platform-messages', () => ({ default: () => null, useMessageUnread: () => 0 }));
 vi.mock('@/components/billing-center', () => ({ default: () => null }));
@@ -31,19 +42,22 @@ vi.mock('sonner', () => ({ toast: { error: page.error, success: vi.fn() }, Toast
 
 function renderPage(): ReactNode {
  page.stateIndex = 0; page.refIndex = 0;
- const provider = Home() as ReactElement<{ children: ReactElement }>;
- const tree = (provider.props.children.type as () => ReactNode)();
- // HomeContent first captures the optional home draft, then owns the project
- // store ref. Seed only that loaded-store fixture; never replace draft state.
+ const bootstrap = Home() as ReactElement<{ children: ReactElement<{children: ReactNode}> }>;
+ const children=bootstrap.props.children.props.children;
+ const content=(Array.isArray(children)?children:[children]).find(isValidElement) as ReactElement;
+ const tree = (content.type as () => ReactNode)();
  expect(page.refs[0].current).not.toBe(page.store);
- expect(page.refs[1]).toBeDefined();
- page.refs[1].current = page.store;
+ expect(page.refs[1]).toBeDefined(); page.refs[1].current = page.store;
  return tree;
 }
 function find(node: ReactNode, matches: (element: ReactElement<Record<string, unknown>>) => boolean): ReactElement<Record<string, unknown>> | undefined {
  if (Array.isArray(node)) return node.map(child => find(child, matches)).find(Boolean);
  if (!isValidElement<Record<string, unknown>>(node)) return;
- return matches(node) ? node : find(node.props.children as ReactNode, matches);
+ if (matches(node)) return node;
+ // Execute the actual authority boundary, as React does, after the harness has
+ // established its verified session. A render callback is deliberately lazy.
+ if (node.type === WorkspaceSessionBoundary) return find(WorkspaceSessionBoundary(node.props as Parameters<typeof WorkspaceSessionBoundary>[0]), matches);
+ return find(node.props.children as ReactNode, matches);
 }
 function text(node: ReactNode): string { return Array.isArray(node) ? node.map(text).join('') : isValidElement<{ children?: ReactNode }>(node) ? text(node.props.children) : typeof node === 'string' ? node : ''; }
 function actions() {
@@ -53,7 +67,10 @@ function actions() {
  const accountTree = renderPage(), modalExit = find(accountTree, element => element.type === 'button' && text(element.props.children as ReactNode) === '退出登录')!;
  return { profileExit: profile.onSignOut, modalExit: modalExit.props.onClick as () => void };
 }
-beforeEach(() => { page.states = []; page.refs = []; page.signOut.mockClear(); page.error.mockClear(); });
+beforeEach(() => {
+ activateSessionScope({ workspace: { id: 'workspace' }, user: { id: 'user' }, csrfToken: 'retained' } as Session);
+ page.states = []; page.refs = []; page.signOut.mockClear(); page.error.mockClear();
+});
 
 describe('actual page sign-out entry wiring', () => {
  it.each(['profile', 'settings'] as const)('keeps the account open when saving fails through the %s exit', async entry => {

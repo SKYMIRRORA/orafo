@@ -107,7 +107,9 @@ const WIRED: Record<string, { capability: string; models: string[] }[]> = {
 
 export function applyCatalog(remote: CatalogModel[] | undefined | null, capabilities?: { id?: string; model?: string; available?: boolean }[]): CatalogModel[] {
   const list = (remote ?? []).filter(item => item?.id && (item.modality === "image" || item.modality === "video" || item.modality === "audio"));
-  const base = (list.length ? list : fallbackCatalog()).map(item => ({ ...item, summary: item.summary ?? "", wait: item.wait ?? "", ready: !!item.ready, recordedOn: item.recordedOn || MODEL_CATALOG_RECORDED_ON }));
+  const authoritative = Array.isArray(remote) && (remote.length === 0 || remote.some(item => typeof item?.ready === 'boolean'));
+  const base = (authoritative ? list : list.length ? list : fallbackCatalog()).map(item => ({ ...item, summary: item.summary ?? "", wait: item.wait ?? "", ready: !!item.ready, recordedOn: item.recordedOn || MODEL_CATALOG_RECORDED_ON }));
+  if (authoritative) return base;
   if (base.some(item => item.ready) || !capabilities?.length) return base;
   const next = base.map(item => {
     for (const check of WIRED[item.id] ?? []) {
@@ -139,10 +141,9 @@ const AUDIO_CARD_SUMMARY: Record<string, string> = {
 
 /** The six names on an audio card. Wired speech stays on the shot line, not in this menu. */
 export function audioCardModels(models: CatalogModel[]) {
-  const fallback = new Map(fallbackCatalog().filter(item => item.modality === "audio").map(item => [item.id, item]));
   const live = new Map(models.filter(item => item.modality === "audio").map(item => [item.id, item]));
   return AUDIO_CARD_IDS.flatMap(id => {
-    const item = live.get(id) ?? fallback.get(id);
+    const item = live.get(id);
     if (!item) return [];
     const summary = AUDIO_CARD_SUMMARY[id] ?? item.summary;
     return [summary === item.summary ? item : { ...item, summary }];
@@ -187,7 +188,10 @@ export type ModelDesk = {
   missing: string[];
 };
 
-export type ManagedModel = CatalogModel & {
+export type ManagedModel = Omit<CatalogModel, 'modality'> & {
+  modality: MediaKind | 'text' | 'dictation' | 'transcription';
+  revision?: number;
+  patterns?: string[];
   vendor: string;
   tags: string;
   nameRule: number;
@@ -211,15 +215,27 @@ export function useModelCatalog() {
   const [models, setModels] = useState<CatalogModel[]>([]);
   useEffect(() => {
     let alive = true;
-    void loadModelCatalog().then(list => { if (alive) setModels(list); });
-    return () => { alive = false; };
+    let turn = 0;
+    const refresh = () => { const ticket = ++turn; void loadModelCatalog().then(list => { if (alive && ticket === turn) setModels(list); }); };
+    refresh();
+    window.addEventListener('orafo:model-catalog-change', refresh);
+    window.addEventListener('focus', refresh);
+    return () => { alive = false; window.removeEventListener('orafo:model-catalog-change', refresh); window.removeEventListener('focus', refresh); };
   }, []);
   return models;
 }
 
 let capabilitiesRequest: Promise<{ models?: CatalogModel[]; capabilities?: { id?: string; model?: string; available?: boolean }[]; modelDesk?: ModelDesk }> | null = null;
+let capabilitiesAt = 0;
+
+export function invalidateModelCatalog() {
+  capabilitiesRequest = null;
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('orafo:model-catalog-change'));
+}
 
 export function loadCapabilitiesPayload() {
+  if (Date.now() - capabilitiesAt > 5000) capabilitiesRequest = null;
+  if (!capabilitiesRequest) capabilitiesAt = Date.now();
   capabilitiesRequest ??= api.request<{ models?: CatalogModel[]; capabilities?: { id?: string; model?: string; available?: boolean }[]; modelDesk?: ModelDesk }>("GET", "/runtime/capabilities").then(body => body ?? {}, () => ({}));
   return capabilitiesRequest;
 }
@@ -232,8 +248,12 @@ export function useModelDesk() {
   const [desk, setDesk] = useState<ModelDesk | null>(null);
   useEffect(() => {
     let alive = true;
-    void loadCapabilitiesPayload().then(body => { if (alive) setDesk(body.modelDesk ?? null); });
-    return () => { alive = false; };
+    let turn = 0;
+    const refresh = () => { const ticket = ++turn; void loadCapabilitiesPayload().then(body => { if (alive && ticket === turn) setDesk(body.modelDesk ?? null); }); };
+    refresh();
+    window.addEventListener('orafo:model-catalog-change', refresh);
+    window.addEventListener('focus', refresh);
+    return () => { alive = false; window.removeEventListener('orafo:model-catalog-change', refresh); window.removeEventListener('focus', refresh); };
   }, []);
   return desk;
 }

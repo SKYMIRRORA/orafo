@@ -1633,3 +1633,16 @@
 - `web/components/timeline/timeline-recovery.tsx` — Ordinary timeline operation history with original-ID GET recovery, pending state and explicit guarded undo. (~1450 tok)
 - `e2e/timeline-editing.integration.config.ts` — Isolated ordinary timeline browser acceptance configuration; uses the task-owned real API/renderer environment. (~215 tok)
 - `e2e/timeline-editing.integration.spec.ts` — Real-page image/video candidate handoff, usage-local editing, 1080p film/archive reopening and lost editing ACK original-ID recovery acceptance. (~8768 tok)
+
+- `web/lib/orafo/skill-manual-project.ts` — Verified cache namespace and full permission-scoped original manual Skill creation journal; no redispatch on missing receipts.
+- `web/components/workspace-session-boundary.tsx` — Lazily evaluates workspace render only for its active session identity; preserves Store permission guards.
+- `web/lib/orafo/history-search.ts` — Unicode-scalar literal history query normalization shared by private list clients.
+- `backend/internal/harness/history_search.go` — Bounded original-author visible history search, query-bound snapshots and exact read authority.
+- `backend/migrations/134_history_search.sql` — Forward query binding for stable private personal/node history snapshots; old empty queries remain valid.
+- `backend/internal/httpapi/console_observations.go` — Developer cookie-only bounded original-operation, queue and worker observation reads without prompt or secrets.
+- `backend/migrations/133_console_observations.sql` — System-plane worker lifecycle heartbeat observations excluded from project copies.
+- `web/lib/orafo/console-observations.ts` — Current-session monotonic observation freshness; repeated or old frames cannot renew heartbeats.
+- `e2e/project-identity.spec.ts` — Ordinary App duplicate sibling identity, out-of-order project list and A/B late-response draft-isolation regression.
+- `e2e/legacy-selection.spec.ts` — Real native canvas selection isolates explicit legacy topics and preserves detached server read-only history.
+- `e2e/skill-manual.spec.ts` — Ordinary App manual creation, original-ID recovery,600Unicode, realm/access boundaries and zero model dispatch.
+- `e2e/assistant-scroll.spec.ts` — Actual assistant semantic scroll/document callbacks, prepend anchor and editor caret regressions.

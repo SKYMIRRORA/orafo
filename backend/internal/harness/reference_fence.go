@@ -165,6 +165,14 @@ func (r *Repository) checkReferenceFenceDispatch(ctx context.Context, run Run) e
 		return err
 	}
 	defer tx.Rollback(ctx)
+	// Private Story dispatch owns its Production parent before project/member
+	// locks, as at admission. Recheck its complete original source (including
+	// character/location references) before the local prop-only verifier.
+	if storyReferenceEnabled(run) {
+		if err = lockProductionDomainAttempt(ctx, tx, run); err != nil {
+			return err
+		}
+	}
 	// Keep the same project/member/source -> Run lock order as admission.
 	if err = lockReferenceFence(ctx, tx, run); err != nil {
 		return err
@@ -177,6 +185,11 @@ func (r *Repository) checkReferenceFenceDispatch(ctx context.Context, run Run) e
 			return err
 		}
 	}
+	if storyReferenceEnabled(run) {
+		if _, err = shotPropReferencesTx(ctx, tx, run); err != nil {
+			return err
+		}
+	}
 	if err = checkFilmPropDispatchTx(ctx, tx, run); err != nil {
 		return err
 	}
@@ -186,6 +199,9 @@ func (r *Repository) checkReferenceFenceDispatch(ctx context.Context, run Run) e
 	}
 	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs) || !reflect.DeepEqual(current.FilmContinuity, run.FilmContinuity) || !reflect.DeepEqual(current.Scope, run.Scope) || current.Modality != run.Modality {
 		return referenceFenceError()
+	}
+	if storyReferenceEnabled(run) && (!reflect.DeepEqual(current.StoryMethodMedia, run.StoryMethodMedia) || !reflect.DeepEqual(current.ProductionDomain, run.ProductionDomain)) {
+		return invocationError("STORY_METHOD_UNVERIFIABLE", "原媒体的完整固定身份不一致")
 	}
 	if current.Control != "" || current.State != Running {
 		return &RuntimeError{"CONTROL_PENDING", "原运行已停止新派发，保留原任务与参考快照"}

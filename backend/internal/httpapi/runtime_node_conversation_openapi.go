@@ -49,7 +49,7 @@ func registerRuntimeNodeConversationOpenAPI(paths, schemas domain.Row) {
 	tp["run"], tp["notice"], tp["legacy"] = nullable(ref("RuntimeRunRead")), nullable(ref("RuntimeNodeConversationNotice")), nullable(ref("RuntimeNodeConversationLegacy"))
 	schemas["RuntimeNodeConversationTurn"] = turn
 	pageArray := func(name string) domain.Row { return domain.Row{"type": "array", "maxItems": 100, "items": ref(name)} }
-	schemas["RuntimeNodeConversationPage"] = obj(domain.Row{"conversations": pageArray("RuntimeNodeConversation"), "nextCursor": id(), "snapshotExpiresAt": stamp}, "conversations", "snapshotExpiresAt")
+	schemas["RuntimeNodeConversationPage"] = obj(domain.Row{"q": domain.Row{"type": "string", "maxLength": 200}, "conversations": pageArray("RuntimeNodeConversation"), "nextCursor": id(), "snapshotExpiresAt": stamp}, "q", "conversations", "snapshotExpiresAt")
 	schemas["RuntimeNodeConversationDetail"] = obj(domain.Row{"conversation": ref("RuntimeNodeConversation"), "turns": pageArray("RuntimeNodeConversationTurn"), "olderCursor": id(), "snapshotExpiresAt": stamp}, "conversation", "turns", "snapshotExpiresAt")
 	schemas["RuntimeNodeConversationResult"] = obj(domain.Row{"conversation": ref("RuntimeNodeConversation"), "turn": ref("RuntimeNodeConversationTurn"), "alreadyImported": boolSchema()}, "conversation")
 	schemas["RuntimeNodeConversationTurnResult"] = obj(domain.Row{"turn": ref("RuntimeNodeConversationTurn")}, "turn")
@@ -104,7 +104,9 @@ func registerRuntimeNodeConversationOpenAPI(paths, schemas domain.Row) {
 	}
 	list := op("Page this author's node conversations in the exact project and branch", "RuntimeNodeConversationPage", "", "200")
 	list["parameters"] = append([]domain.Row{param("projectId", "query", true, id()), param("branchId", "query", true, id()), param("targetObjectId", "query", false, id())}, pageParams(30)...)
-	list["description"] = list["description"].(string) + " A private 15-minute frozen list prevents new replies or renames from moving identities between pages. No-cursor reads may reuse the unchanged owner/scope version. Repeated or unknown parameters fail. A title filter in the client is not full-text search."
+	list["parameters"] = append(list["parameters"].([]domain.Row), param("q", "query", false, domain.Row{"type": "string", "maxLength": 200}))
+	list["description"] = list["description"].(string) + " Optional q is trimmed valid Unicode (max 200 code points, no NUL), literal case-insensitive substring search of visible titles, submitted instructions, notices, legacy message text and succeeded JSON.reply only; never raw prompts or hidden JSON fields. Percent and underscore are literal. Empty q retains ordinary pagination. Every cursor binds q and the complete original scope. Nonempty no-cursor searches freeze a new matching identity set so saved reply changes are visible; subsequent pages preserve that set. Every page rechecks current access. Duplicate/unknown parameters fail. The normalized q is echoed; timeout is an explicit 503, not zero results."
+	list["responses"].(domain.Row)["503"] = domain.Row{"description": "HISTORY_SEARCH_UNAVAILABLE; preserve the prior list, selected conversation, draft and original operation identities.", "content": content("RuntimeCoreHarnessError")}
 	create := op("Explicitly create a private node topic without starting a Run", "RuntimeNodeConversationResult", "RuntimeNodeConversationCreate", "201")
 	create["description"] = create["description"].(string) + " Same explicit identity and scope returns the original metadata with 201; it does not start an execution."
 	paths["/runtime/node-conversations"] = domain.Row{"get": list, "post": create}

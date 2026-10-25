@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { canvasRenderIndex, canvasEdgePartition, removableCanvasCount } from '@/lib/orafo/canvas-render-index';
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
 import { Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, Package, PanelsTopLeft, Pause, Play, Scissors, Sparkles, UserRound, Workflow } from 'lucide-react';
 import { FunctionHelp } from '@/components/function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -17,6 +19,7 @@ import DirectorConsole from '@/components/director/director-console';
 import { CanvasTutorialDialog, type CanvasTutorialAction } from '@/components/canvas/canvas-tutorial';
 import { ProgressDrawer, ProgressPill } from '@/components/canvas/canvas-progress';
 import { CanvasNode, type NodeTry } from '@/components/canvas/canvas-node';
+import { NodeRelationsButton, NodeRelationsPanel } from '@/components/canvas/node-relations';
 import { PosterEditor } from '@/components/canvas/poster-editor';
 import { PosterRepaint } from '@/components/canvas/poster-repaint';
 import { ScriptEditor } from '@/components/canvas/script-editor';
@@ -71,8 +74,10 @@ import { currentConversationId, listConversations } from '@/lib/orafo/conversati
 import { nodeConversationContext, nodeConversationMessages, type NodeConversationBinding } from '@/lib/orafo/node-conversation-history';
 import { ReadOnlyNodeConversation } from '@/components/canvas/conversation-history';
 import { useNodeConversationHistory } from '@/lib/orafo/use-node-conversation-history';
-import { useLocalConversationDraft } from '@/lib/orafo/use-local-conversation-draft';
-import type { LocalConversationDraftStore, LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
+import { useSyncedConversationDraft as useLocalConversationDraft } from '@/lib/orafo/cache/use-synced-conversation-draft';
+import { cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
+import { getSessionScope } from '@/lib/orafo/session-scope';
+import type { LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
 import { completedNodeTurnContext, nodeConversationProject, originalNodeRunContext, scriptConversationFingerprint as scriptContextFingerprint } from '@/lib/orafo/node-conversation-context';
 import { StudioModules } from '@/components/studio-modules';
 import { type AiAction, type AiJob } from '@/lib/ai-contract';
@@ -92,6 +97,7 @@ import { useSession } from '@/components/auth-gate';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
 import { useDraftPosition } from '@/lib/orafo/use-draft-position';
 import { parseWorkbenchViewDraft } from '@/lib/orafo/workbench-view-draft';
+import { legacyCanvasStartInput } from '@/lib/orafo/canvas-start-draft';
 import { filmPlanJobs, isActiveFilmPlanJob } from '@/lib/orafo/film-run';
 import { createCanvasLog, runCanvasAction, type CanvasLog, type CanvasStep } from '@/lib/orafo/canvas-log';
 import { audioNote, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-look';
@@ -229,21 +235,19 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
 	const [canvasActionBusy, setCanvasActionBusy] = useState(false);
 	const canvasActionLock = useRef(false);
  const [locatedId, setLocatedId] = useState('');
+ const [relationEntityId, setRelationEntityId] = useState<string | null>(null);
+ const [relationNeighbors, setRelationNeighbors] = useState<string[]>([]);
+ useEffect(() => { setRelationEntityId(null); setRelationNeighbors([]); }, [project.id, branchId, workspaceView]);
  const locateTimer = useRef(0);
  const assistantDrafts = useRef<Record<string, string>>({});
- const assistantDraftStores = useRef(new Map<string, LocalConversationDraftStore>());
- const scriptDraftStore = useRef<LocalConversationDraftStore | null>(null);
+ const assistantDraftStores = useRef(new Map<string, ReturnType<typeof useLocalConversationDraft>['client']>());
+ const restoredLegacyCanvasInputs = useRef(new Set<string>());
+ const scriptDraftStore = useRef<ReturnType<typeof useLocalConversationDraft>['client'] | null>(null);
  const draftThreadSelections = useRef(new Map<string, string>());
  const assistantNodeRef = useRef(draft.shots[0]?.id ?? draft.script.id);
  function setAssistantForNode(id: string, value: string) {
   assistantDraftStores.current.get(id)?.setText(value);
   assistantDrafts.current[id] = value;
-  if (isCanvasStart(projectRef.current)) {
-   try {
-    const key = `orafo.canvas.startDraft.${session.workspace.id}:${session.user.id}:${projectRef.current.id}:${branchId ?? ''}`;
-    if (value) sessionStorage.setItem(key, value); else sessionStorage.removeItem(key);
-   } catch { /* 输入仍留在当前画布中 */ }
-  }
   if (assistantNodeRef.current !== id) return;
   assistantRef.current = value;
   setAssistantState(value);
@@ -266,12 +270,6 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   workspaceViewRef.current = view;
   setWorkspaceViewState(view);
   try { sessionStorage.setItem(`orafo.workspace.view.${project.id}`, view); } catch { /* 当前视图仍可使用 */ }
-  if (isCanvasStart(project)) {
-   try {
-    const value = sessionStorage.getItem(`orafo.canvas.startDraft.${session.workspace.id}:${session.user.id}:${project.id}:${branchId ?? ''}`);
-    if (value && value.length <= 2000) setAssistantForNode(assistantNodeRef.current, value);
-   } catch { /* 私密浏览只保留当前页面草稿 */ }
-  }
  }, [project.id,branchId,viewDraft.client]);
  useEffect(() => {
   const query = window.matchMedia('(max-width: 800px)');
@@ -518,14 +516,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  blockedRef.current = generateBlocked;
  const previewRef = useRef(preview);
  previewRef.current = preview;
- const graph = collectGraph(draft).map(node => ({ ...node, position: positions[node.id] ?? node.position }));
- const shown = graph.filter(node => {
+ const graph = useMemo(() => collectGraph(draft).map(node => ({ ...node, position: positions[node.id] ?? node.position })), [draft, positions]);
+ const renderIndex = useMemo(() => canvasRenderIndex(draft, graph), [draft, graph]);
+ const shown = useMemo(() => graph.filter(node => {
   if (node.kind === 'script') return scriptCardVisible(draft) && nodeOnCanvas(draft, node.id);
   const shot = draft.shots.find(item => item.id === node.id);
   if (shot && hiddenBlankShot(draft, shot)) return false;
   return nodeOnCanvas(draft, node.id);
- });
- const liveIds = selectedIds.filter(id => shown.some(node => node.id === id));
+ }), [graph, draft]);
+ const shownById = useMemo(() => new Map(shown.map(node => [node.id, node])), [shown]);
+ const liveIds = useMemo(() => selectedIds.filter(id => shownById.has(id)), [selectedIds, shownById]);
  const directImageCards = liveIds.flatMap(id => {
   const node = findNode(draft, id);
   if (!node || node.kind === 'script' || skipsPicture(id)) return [];
@@ -577,48 +577,61 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const nodeLinks = [{ id: draft.script.id, title: displayTitle(draft.script.title) || '剧本', kind: 'script' as const, image: '', text: draft.script.prompt }, ...selectedLinks, ...materialLinks.filter(link => link.id !== draft.script.id && !selectedLinks.some(item => item.id === link.id))];
  const nodeStudio = nodeStudioKind({ kind: selectedMeta.kind, poster: selectedShot?.kind === 'poster', title: selectedMeta.title });
  const selectedSession = workspaceSession(draft, selectedNode.id);
- const nodeHistory = useNodeConversationHistory(`${session.workspace.id}:${session.user.id}`, draft.id, branchId ?? '', selectedNode.id, (threadId, targetId) => {
+ const verifiedCacheScope = useCacheScope();
+ const cacheNamespace = verifiedCacheScope ? cacheScopeNamespace(verifiedCacheScope) : null;
+ const sessionGeneration = getSessionScope().generation;
+ const nodeHistory = useNodeConversationHistory(cacheNamespace, draft.id, branchId ?? '', selectedNode.id, (threadId, targetId) => {
   const scopes = [assistantDraftStores.current.get(targetId), targetId === draft.script.id ? scriptDraftStore.current : null];
-  for (const store of scopes) if (store?.scope.threadId === 'new' && store.scope.namespace === `${session.workspace.id}:${session.user.id}` && store.scope.projectId === draft.id && store.scope.branchId === (branchId ?? '') && store.scope.targetId === targetId) store.copyToThread(threadId);
+  for (const store of scopes) if (store?.scope.threadId === 'new' && store.scope.namespace === cacheNamespace && store.scope.projectId === draft.id && store.scope.branchId === (branchId ?? '') && store.scope.targetId === targetId) store.copyToThread(threadId);
  });
  const frozenConversationMessages = useRef(new Map<string, { threadId: string; messages: { role: 'user' | 'agent'; text: string }[] }>());
  const cachedConversationThreads = useRef(new Map<string, string>());
- const conversationIdentity = `${session.workspace.id}:${session.user.id}:${draft.id}:${branchId ?? ''}`;
+ const conversationIdentity = `${cacheNamespace ?? 'unverified'}:${sessionGeneration}:${draft.id}:${branchId ?? ''}`;
  const conversationIdentityRef = useRef(conversationIdentity);
  if (conversationIdentityRef.current !== conversationIdentity) {
   conversationIdentityRef.current = conversationIdentity;
   frozenConversationMessages.current.clear(); cachedConversationThreads.current.clear();
   assistantDraftStores.current.clear(); draftThreadSelections.current.clear(); assistantDrafts.current = {};
  }
- const conversationScopeCurrent = () => conversationIdentityRef.current === conversationIdentity;
+ const conversationScopeCurrent = () => !!cacheNamespace && conversationIdentityRef.current === conversationIdentity && getSessionScope().generation === sessionGeneration && getSessionScope().phase === 'active';
  const initializedConversation = useRef('');
  useEffect(() => {
   if (initializedConversation.current === conversationIdentity) return;
   initializedConversation.current = conversationIdentity;
   setCanvasAgentDetails({}); setCanvasToolProgress({}); setCanvasActionReceipts({}); setTextReview(null);
  }, [conversationIdentity]);
- const [legacySelection, setLegacySelection] = useState<string | null>(null);
- const legacyConversations = listConversations(draft);
- const selectedLegacy = legacySelection?.startsWith('legacy:') ? legacyConversations.find(entry => `legacy:${entry.id}` === legacySelection) : !nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && !nodeHistory.snapshot.loadingList ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined;
+ const [legacySelection, setLegacySelection] = useState<{ projectId: string; branchId: string; targetId: string; entryId: string } | null>(null);
+ const legacyConversations = useMemo(() => listConversations(draft), [draft]);
+ const explicitLegacy = legacySelection?.projectId === draft.id && legacySelection.branchId === (branchId ?? '') && legacySelection.targetId === selectedNode.id ? legacyConversations.find(entry => entry.cardId === legacySelection.targetId && `legacy:${entry.id}` === legacySelection.entryId) : undefined;
+ const selectedLegacy = explicitLegacy ?? (!nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && (!nodeHistory.snapshot.loadingList || nodeHistory.snapshot.listOnlyRead) ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined);
  const serverDetail = nodeHistory.snapshot.detail && (nodeHistory.snapshot.detail.conversation.targetObjectId === selectedNode.id || !findNode(draft, nodeHistory.snapshot.detail.conversation.targetObjectId)) ? nodeHistory.snapshot.detail : null;
  const historyDetached = !!serverDetail && (serverDetail.conversation.targetObjectId !== selectedNode.id || serverDetail.conversation.readOnly || !serverDetail.conversation.sourceAvailable || !findNode(draft, serverDetail.conversation.targetObjectId));
  const conversationTargetId = serverDetail?.conversation.targetObjectId ?? primaryId;
  const conversationTitle = serverDetail?.conversation.targetTitle ?? selectedMeta.title;
  const conversationKind = serverDetail?.conversation.targetKind === 'actor' ? 'character' : serverDetail?.conversation.targetKind === 'script' || serverDetail?.conversation.targetKind === 'character' || serverDetail?.conversation.targetKind === 'scene' || serverDetail?.conversation.targetKind === 'shot' ? serverDetail.conversation.targetKind : selectedMeta.kind;
  if (serverDetail) draftThreadSelections.current.set(serverDetail.conversation.targetObjectId, serverDetail.conversation.id);
- const localCanvasDraft = useLocalConversationDraft({ namespace: `${session.workspace.id}:${session.user.id}`, projectId: draft.id, branchId: branchId ?? '', targetId: conversationTargetId, threadId: selectedLegacy ? `legacy:${selectedLegacy.id}` : draftThreadSelections.current.get(conversationTargetId) ?? 'new', surface: 'canvas' }, production?.conversationReferenceManifest(conversationTargetId) ?? { kind: 'node', targetId: conversationTargetId, targetAvailable: false, references: [], attachments: [] });
- const localScriptDraft = useLocalConversationDraft({ namespace: `${session.workspace.id}:${session.user.id}`, projectId: draft.id, branchId: branchId ?? '', targetId: draft.script.id, threadId: draftThreadSelections.current.get(draft.script.id) ?? 'new', surface: 'script' }, production?.conversationReferenceManifest(draft.script.id) ?? { kind: 'node', targetId: draft.script.id, targetAvailable: false, references: [], attachments: [] });
+ const localCanvasDraft = useLocalConversationDraft({ namespace: cacheNamespace ?? 'unverified', projectId: draft.id, branchId: branchId ?? '', targetId: conversationTargetId, threadId: selectedLegacy ? `legacy:${selectedLegacy.id}` : draftThreadSelections.current.get(conversationTargetId) ?? 'new', surface: 'canvas' }, production?.conversationReferenceManifest(conversationTargetId) ?? { kind: 'node', targetId: conversationTargetId, targetAvailable: false, references: [], attachments: [] });
+ const localScriptDraft = useLocalConversationDraft({ namespace: cacheNamespace ?? 'unverified', projectId: draft.id, branchId: branchId ?? '', targetId: draft.script.id, threadId: draftThreadSelections.current.get(draft.script.id) ?? 'new', surface: 'canvas' }, production?.conversationReferenceManifest(draft.script.id) ?? { kind: 'node', targetId: draft.script.id, targetAvailable: false, references: [], attachments: [] });
  assistantNodeRef.current = conversationTargetId;
  assistantDraftStores.current.set(conversationTargetId, localCanvasDraft.client); scriptDraftStore.current = localScriptDraft.client;
+ useEffect(() => {
+  if (!conversationScopeCurrent() || !canvasStart || !localCanvasDraft.server.canSubmit) return;
+  const key = `orafo.canvas.startDraft.${session.workspace.id}:${session.user.id}:${draft.id}:${branchId ?? ''}`;
+  if (restoredLegacyCanvasInputs.current.has(key)) return;
+  try {
+   const value = legacyCanvasStartInput({ legacyValue: sessionStorage.getItem(key), ready: localCanvasDraft.server.canSubmit, canvasStart, newThread: !nodeHistory.snapshot.detail && !draftThreadSelections.current.get(conversationTargetId), localText: localCanvasDraft.snapshot.text, serverText: localCanvasDraft.server.draft?.text, serverRevision: localCanvasDraft.server.revision, serverHasDraft: localCanvasDraft.server.draft !== null, dirty: localCanvasDraft.server.dirty });
+   if (value !== null) { restoredLegacyCanvasInputs.current.add(key); localCanvasDraft.client.setText(value); }
+  } catch { /* The verified local/server draft remains available. */ }
+ }, [canvasStart, conversationIdentity, localCanvasDraft.client, localCanvasDraft.server.canSubmit, localCanvasDraft.snapshot.text, localCanvasDraft.server.draft?.text, localCanvasDraft.server.revision, localCanvasDraft.server.dirty, nodeHistory.snapshot.detail, conversationTargetId, branchId, session.workspace.id, session.user.id, draft.id]);
  assistantRef.current = localCanvasDraft.snapshot.text;
  useEffect(() => { const value = localCanvasDraft.snapshot.text; assistantDrafts.current[conversationTargetId] = value; if (assistantNodeRef.current === conversationTargetId) { assistantRef.current = value; setAssistantState(value); } }, [localCanvasDraft.client, localCanvasDraft.snapshot.text, conversationTargetId]);
  useEffect(() => { setScriptInstructionState(localScriptDraft.snapshot.text); }, [localScriptDraft.client, localScriptDraft.snapshot.text]);
  const hasCurrentConversationCache = !!serverDetail && cachedConversationThreads.current.get(selectedNode.id) === serverDetail.conversation.id;
- const historyMessages = selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail);
+ const historyMessages = useMemo(() => selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail), [selectedLegacy, serverDetail]);
  const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}` }))];
  const nodeHistoryControls = {
-  draft: { snapshot: localCanvasDraft.snapshot, onRestore: localCanvasDraft.client.restore, onConfirmSources: localCanvasDraft.client.confirmSources },
-  loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList,
+  draft: { snapshot: localCanvasDraft.snapshot, server: localCanvasDraft.server, onRestore: localCanvasDraft.client.restore, onConfirmSources: localCanvasDraft.client.confirmSources },
+  loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList && !nodeHistory.snapshot.listOnlyRead,
   error: nodeHistory.snapshot.error, loadingOlder: nodeHistory.snapshot.loadingOlder, olderError: nodeHistory.snapshot.olderError,
   hasOlder: !!nodeHistory.snapshot.olderCursor && !nodeHistory.snapshot.olderExpired && !selectedLegacy,
   onLoadOlder: () => nodeHistory.client.loadOlder(), onRefresh: () => nodeHistory.snapshot.accessRevoked ? nodeHistory.client.initialize(selectedNode.id) : nodeHistory.client.refresh().catch(() => undefined),
@@ -627,7 +640,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   threadsLoading: nodeHistory.snapshot.loadingList || nodeHistory.snapshot.loadingMore, threadsError: nodeHistory.snapshot.listError,
   hasMoreThreads: !!nodeHistory.snapshot.nextCursor && !nodeHistory.snapshot.listExpired,
   onMoreThreads: () => nodeHistory.client.loadMore(), onRefreshThreads: () => nodeHistory.client.refreshList(),
-  readOnlyReason: selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : historyDetached ? '原节点已不可用，可阅读原对话。' : localCanvasDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : undefined,
+  searchQuery: nodeHistory.snapshot.listQuery, resultQuery: nodeHistory.snapshot.resultQuery, onSearchThreads: (query: string) => nodeHistory.client.searchList(query),
+  searchUnavailableReason: !cacheNamespace || !branchId ? '正在核对当前账号、工程和方案，暂不能搜索。' : nodeHistory.snapshot.accessRevoked ? '原历史访问权限已失效，请恢复权限后重新读取列表。' : undefined,
+  readOnlyReason: !cacheNamespace ? '正在核对当前存档服务与账号。' : selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : historyDetached ? '原节点已不可用，可阅读原对话。' : localCanvasDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : undefined,
  };
  function conversationContext(current: Project, cardId: string, messages = frozenConversationMessages.current.get(cardId)?.messages ?? (nodeHistory.client.getSnapshot().detail?.conversation.targetObjectId === cardId ? nodeConversationContext(nodeHistory.client.getSnapshot().detail) : undefined)): Project {
   if (!messages) return workspaceContext(current, cardId);
@@ -666,10 +681,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const repaintCard = repaintId ? draft.shots.find(item => item.id === repaintId && item.kind === 'poster') : undefined;
  const selectedIsPoster = !!shot && shot.kind === 'poster' && shot.id === selectedNode.id;
  const total = draft.shots.reduce((sum, item) => sum + item.duration, 0);
- const visibleEdge = (edge: { from: string; to: string }) => shown.some(node => node.id === edge.from) && shown.some(node => node.id === edge.to);
- const boardEdges = graphEdges(draft).filter(visibleEdge);
- const edges = liveIds.length ? boardEdges.filter(edge => liveIds.includes(edge.from) || liveIds.includes(edge.to)) : [];
- const restingEdges = boardEdges.filter(edge => !edges.some(active => active.from === edge.from && active.to === edge.to));
+ const boardEdges = useMemo(() => graphEdges(draft), [draft]);
+ const { edges, restingEdges } = useMemo(() => canvasEdgePartition(boardEdges, shown, liveIds), [boardEdges, shown, liveIds]);
 
  function locate(node: GraphNode) { return positions[node.id] ?? node.position; }
  function currentGraph() {
@@ -700,9 +713,6 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  function publish(next: Project) {
   if (next.script.scriptStudio?.canvasStarted === false && !isCanvasStart(next)) {
    next = { ...next, script: { ...next.script, scriptStudio: { ...next.script.scriptStudio, canvasStarted: true } } };
-  }
-  if (projectRef.current.script.scriptStudio?.canvasStarted === false && next.script.scriptStudio?.canvasStarted === true) {
-   try { sessionStorage.removeItem(`orafo.canvas.startDraft.${next.id}`); } catch { /* 不影响正文保存 */ }
   }
   projectRef.current = next;
   for (const task of [...tasks.current.pending.values()]) {
@@ -827,13 +837,6 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const current = normalizeProject(project);
   if (!navigationOnly && (!current.script.position || current.characters.some(card => !card.position) || current.scenes.some(card => !card.position) || current.shots.some(item => !item.position))) publish(fillMissingPositions(current));
   fitCanvas();
-  try {
-   const saved = JSON.parse(sessionStorage.getItem('orafo.ai.pending') || 'null');
-   if (!navigationOnly && saved?.projectId === projectRef.current.id && typeof saved.nodeId === 'string' && findNode(projectRef.current, saved.nodeId) && typeof saved.instruction === 'string') {
-    setAssistantForNode(saved.nodeId, saved.instruction.slice(0, 2000)); setSelectedIds([saved.nodeId]); setComposeTab('agent');
-    sessionStorage.removeItem('orafo.ai.pending');
-   }
-  } catch { /* A blocked session store must not prevent canvas use. */ }
  }, []);
  useEffect(() => { const registry = tasks.current; return () => { if (!(isSuspended?.() ?? suspendedRef.current)) registry.clear(); }; }, []);
  useEffect(() => {
@@ -1360,7 +1363,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const current = projectRef.current;
   const entry = conversationEntries.find(item => item.id === entryId);
   if (!entry || conversationBlocked(entry.cardId)) return false;
-  if (entryId.startsWith('legacy:')) setLegacySelection(entryId);
+  if (entryId.startsWith('legacy:')) setLegacySelection({ projectId: current.id, branchId: branchId ?? '', targetId: entry.cardId, entryId });
   else { if (!await nodeHistory.client.open(entryId, entry.cardId)) return false; setLegacySelection(null); }
   setJob(entry.cardId);
   if (entry.cardId === current.script.id) setScriptError('');
@@ -2459,7 +2462,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   void productionRef.current?.cancel(cardId).catch(() => { toast.error('取消没有发出，可以再试一次'); });
  }
  function cardTakeId(id: string) {
-  return [draft.script, ...draft.characters, ...draft.scenes, ...draft.shots].find(card => card.id === id)?.takeId ?? '';
+  return renderIndex.cards.get(id)?.takeId ?? '';
  }
  function dropFiles(event: React.DragEvent<HTMLDivElement>) {
   event.preventDefault();
@@ -2601,10 +2604,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   return list;
  }
  function linkedCards(node: GraphNode) {
-  if (node.kind !== 'shot') return [];
-  const item = draft.shots.find(shotItem => shotItem.id === node.id);
-  if (!item) return [];
-  return [...draft.characters.filter(card => item.characters?.includes(card.id)), ...draft.scenes.filter(card => item.scenes?.includes(card.id))];
+  return node.kind === 'shot' ? renderIndex.linked.get(node.id) ?? [] : [];
  }
  function openPlaceMenu(clientX: number, clientY: number, from?: { id: string; side: 'left' | 'right' }) {
   const bounds = stage.current?.getBoundingClientRect();
@@ -2996,15 +2996,15 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    <div className="canvas-world" aria-hidden={canvasStart || undefined} style={{ visibility: canvasStart ? 'hidden' : undefined, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100})` }}>
     <svg className="graph-edges" aria-hidden="true">
      {restingEdges.map(edge => {
-      const from = shown.find(node => node.id === edge.from);
-      const to = shown.find(node => node.id === edge.to);
+      const from = shownById.get(edge.from);
+      const to = shownById.get(edge.to);
       if (!from || !to) return null;
       const anchors = facingAnchors(from, to);
       return <path key={`rest-${edge.from}-${edge.to}`} className="is-resting" d={edgePath(anchors.start, anchors.end)} />;
      })}
      {edges.map(edge => {
-      const from = shown.find(node => node.id === edge.from);
-      const to = shown.find(node => node.id === edge.to);
+      const from = shownById.get(edge.from);
+      const to = shownById.get(edge.to);
       if (!from || !to) return null;
       const anchors = facingAnchors(from, to);
       return <path key={`${edge.from}-${edge.to}`} d={edgePath(anchors.start, anchors.end)} />;
@@ -3016,9 +3016,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      ? <div key={`x-${guide.at}`} className="canvas-align-x" style={{ left: guide.at, top: guide.from, height: Math.max(1, guide.to - guide.from) }} />
      : <div key={`y-${guide.at}`} className="canvas-align-y" style={{ top: guide.at, left: guide.from, width: Math.max(1, guide.to - guide.from) }} />)}
     {shown.map(node => {
-     const item = draft.shots.find(shotItem => shotItem.id === node.id);
+     const item = renderIndex.shots.get(node.id);
      const actionIds = idsFor(node.id);
-     const batchCount = canvasNodeIds(draft, actionIds).length;
+     const batchCount = removableCanvasCount(renderIndex.removable, actionIds);
      return <CanvasNode
       key={node.id}
       node={node}
@@ -3060,6 +3060,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       onStillFrame={() => { void placeStill(node.id); }}
       onAgent={() => { setSelectedIds([node.id]); setAuxiliarySelectedId(''); setComposeTab('agent'); setDescriptionActive(false); setChatOpen(true); setAssistantFocus(value => value + 1); setShowComposer(true); setComposerFocus(value => value + 1); }}
       onPrompt={() => openDescription(node.id)}
+      onRelations={() => setRelationEntityId(node.id)}
+      relationRelated={relationNeighbors.includes(node.id)}
       onReference={() => { assetTarget.current = node.id; setSelectedIds([node.id]); setChooseAsset(true); }}
       onDuplicate={() => duplicateNode(node.id)}
       onCopyNodes={() => copySelection(actionIds)}
@@ -3071,7 +3073,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       wires={(draft.script.scriptStudio?.sequence ?? []).flatMap(link => {
        const other = link.from === node.id ? link.to : link.to === node.id ? link.from : '';
        if (!other) return [];
-       return [{ id: other, title: displayTitle(graph.find(item => item.id === other)?.title ?? '') || '节点' }];
+       return [{ id: other, title: displayTitle(renderIndex.graph.get(other)?.title ?? '') || '节点' }];
       })}
       onUnwire={otherId => { const next = unlinkSequence(projectRef.current, node.id, otherId); if (next !== projectRef.current) { commit(next); toast.success('已断开连线'); } }}
       onTry={intent => tryNode(node.id, intent)}
@@ -3184,6 +3186,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   />
   <CanvasTopActions progress={<>{onReadFilm && <button type="button" className="personal-agent-canvas-entry" aria-label="剪辑时间线" title="剪辑时间线 · 原制作素材、片段与成片" onClick={() => { void openTimeline(); }}><Scissors size={17} /></button>}{draft.kind === 'image' && onProductVisual && <button type="button" className="personal-agent-canvas-entry" aria-label="商品视觉包" title="商品视觉包 · 原图、背景比较、逐张检查与工程包" onClick={onProductVisual}><Package size={17} /></button>}<FunctionHelp topic={workspaceView === 'assets' ? 'project-assets' : workspaceView === 'anchors' ? 'references' : workspaceView === 'activity' ? 'creation-records' : workspaceView === 'dialogue' ? 'storyboard' : 'canvas'} compact className="personal-agent-canvas-entry" onOpen={onHelp} />{onUseCreationSkill&&<Select value="" onValueChange={id=>{if(isCreationSkillId(id))onUseCreationSkill(id)}}><SelectTrigger aria-label="运行创作技能" className="secondary-button" style={{width:'auto',fontSize:12}}><SelectValue placeholder="创作技能"/></SelectTrigger><SelectContent className="canvas-menu">{creationSkillIds.map(id=><SelectItem key={id} value={id}>{creationSkillName(id)}</SelectItem>)}</SelectContent></Select>}{(draft.kind === 'agent' || draft.kind === 'video') && <button type="button" className="personal-agent-canvas-entry" aria-label="制作短剧" title="制作短剧 · 首帧、视频、配音与交付" onClick={() => { setFilmProductionSelection(undefined); setFilmProductionOpen(true); }}><Clapperboard size={17} /></button>}<button type="button" className="personal-agent-canvas-entry" aria-label="打开个人智能体工作区" title="小拍 · 当前项目与选中对象" onClick={() => xiaopai.openPersonal()}><Sparkles size={17} /></button><ProgressPill summary={summary} onOpen={() => setProgressOpen(true)} /></>} onPreview={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } setPreview(true); setPlaying(false); setElapsed(0); }} onExport={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } exportProject(); }} />
   </div>
+  {!suspended && !navigationOnly && (workspaceView === 'workflow' || workspaceView === 'dialogue') && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !assetDrawer && !descriptionActive && <NodeRelationsButton title={selectedMeta.title} onClick={() => { if (!isSuspended?.()) setRelationEntityId(selectedNode.id); }} />}
+  {!suspended && !navigationOnly && relationEntityId && <NodeRelationsPanel key={`${draft.id}:${branchId ?? ''}:${relationEntityId}`} projectId={draft.id} branchId={branchId ?? ''} entityId={relationEntityId} locatableIds={shown.map(node => node.id)} onLocate={locateMention} onRelatedIds={setRelationNeighbors} isSuspended={() => isSuspended?.() ?? suspendedRef.current} onClose={() => { setRelationEntityId(null); setRelationNeighbors([]); }} />}
   {audioRefFor && <AudioReferenceBanner onAssets={() => setAssetDrawer(true)} onBack={() => { const id = audioRefFor; setAudioRefFor(null); setAssetDrawer(false); focusNode(id); }} onClose={() => { setAudioRefFor(null); setAssetDrawer(false); }} />}
   {filmProductionOpen && branchId && onSave && onRefresh && onAdoptSpeech && <FilmProduction initialSelection={filmProductionSelection} project={draft} branchId={branchId} capabilities={capabilities ?? []} production={production} onClose={() => setFilmProductionOpen(false)} onRecoverFilmPlan={onRecoverFilmPlan} onRetryFilmPlan={onRetryFilmPlan} onContinueFilmPlan={onContinueFilmPlan} onRepairFilmPlan={onRepairFilmPlan} onRebuildFilmPlan={onRebuildFilmPlan} onReviewFilmImage={onReviewFilmImage} onSave={onSave} onRefresh={onRefresh} onAdopt={adoptCandidate} onAdoptSpeech={onAdoptSpeech} onProgress={() => { setFilmProductionOpen(false); setProgressOpen(true); }} onTimeline={() => { setFilmProductionOpen(false); void openTimeline(); }} onFocus={id => { setFilmProductionOpen(false); focusNode(id); }} />}
   {filmExportOpen && branchId && onSave && <FilmExportDialog key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}`} project={draft} branchId={branchId} onSave={onSave} isCurrent={() => !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && projectRef.current.id === project.id} onClose={() => setFilmExportOpen(false)} />}
@@ -3207,8 +3211,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    onCreationSkill={onUseCreationSkill}
    onStartScript={startScript}
    projectTitle={draft.title}
-   projectId={draft.id} branchId={branchId}
+   projectId={draft.id} branchId={branchId} targetId={conversationTargetId}
    documents={[{ id: draft.script.id, title: draft.script.title || '剧本文稿', onOpen: openScript }]}
+   documentsVersion={draft.script.prompt}
    mentions={canvasStart ? [] : graph.map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: node.kind }))}
    references={selectedLinks}
    onMention={locateMention}
@@ -3291,8 +3296,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      onRetry={() => { const job = jobsRef.current[selectedNode.id]; if (job) void runAi(selectedNode.id, job.instruction, job.action); }}
      onSignIn={() => {
       const job = jobsRef.current[selectedNode.id];
-      try { if (job) sessionStorage.setItem('orafo.ai.pending', JSON.stringify({ projectId: projectRef.current.id, nodeId: selectedNode.id, instruction: job.instruction })); }
-      catch { toast.error('无法保存待发送内容，请复制后再登录'); return; }
+      if (job) setAssistantForNode(selectedNode.id, job.instruction);
+      const originalDraft = assistantDraftStores.current.get(selectedNode.id);
+      originalDraft?.flush();
+      if (!originalDraft?.getSnapshot().saved) { toast.error('无法保存待发送内容，请保留当前页面'); return; }
       const returnTo = `${location.pathname}${location.search}${location.hash}`;
       location.assign(`/signin-with-chatgpt?return_to=${encodeURIComponent(returnTo)}`);
      }}
@@ -3397,7 +3404,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    instruction={localScriptDraft.snapshot.text}
    onInstruction={setScriptInstruction}
    messages={historyMessages}
-   history={{ ...nodeHistoryControls, readOnlyReason: localScriptDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : nodeHistoryControls.readOnlyReason, draft: { snapshot: localScriptDraft.snapshot, onRestore: localScriptDraft.client.restore, onConfirmSources: localScriptDraft.client.confirmSources } }} onReadRun={readConversationRun}
+   history={{ ...nodeHistoryControls, readOnlyReason: localScriptDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : nodeHistoryControls.readOnlyReason, draft: { snapshot: localScriptDraft.snapshot, server: localScriptDraft.server, onRestore: localScriptDraft.client.restore, onConfirmSources: localScriptDraft.client.confirmSources } }} onReadRun={readConversationRun}
    conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} blockedConversationCards={blockedConversationCards} onConversation={openConversation} onReset={newConversation}
    busy={scriptBusy || textRecords.some(task => task.cardId === draft.script.id && isTextTaskActive(task))}
    error={scriptError}

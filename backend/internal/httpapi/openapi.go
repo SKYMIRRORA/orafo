@@ -117,6 +117,7 @@ func CommandPayloadSchemas() map[string]domain.Row {
 	for kind, schema := range brandCommandPayloadSchemas() {
 		m[kind] = schema
 	}
+	registerCreativeToolsPayloadSchema(m)
 	registerTextRevisionPayloads(m)
 	registerProjectRecipePayloads(m)
 	registerPaperExistingPayloads(m)
@@ -247,6 +248,12 @@ func OpenAPI() domain.Row {
 	registerPlatformMessagesOpenAPI(paths, schemas)
 	registerSupportFeedbackOpenAPI(paths, schemas)
 	registerStorageSpaceOpenAPI(paths, schemas)
+	registerUserProfileOpenAPI(paths, schemas)
+	registerAssetTrashOpenAPI(paths, schemas)
+	registerAssetReuseOpenAPI(paths, schemas)
+	registerCreativeToolsOpenAPI(paths, schemas)
+	registerCharacterIdentityOpenAPI(paths, schemas)
+	registerUgcLipsyncOpenAPI(paths, schemas)
 	registerCouncilOpenAPI(paths, schemas)
 	registerCommunityOpenAPI(paths, schemas)
 	token := obj(domain.Row{"id": id, "name": str, "scope": domain.Row{"type": "string", "enum": []string{"read", "write"}}, "expiresAt": stamp, "revokedAt": nullable(stamp)}, "id", "name", "scope", "expiresAt", "revokedAt")
@@ -291,6 +298,7 @@ func OpenAPI() domain.Row {
 	importProject["responses"].(domain.Row)["201"] = response(ref("ProjectImportResult"))
 	importProject["parameters"] = []domain.Row{{"name": "Idempotency-Key", "in": "header", "schema": str}}
 	paths["/projects/import"] = domain.Row{"post": importProject}
+	registerArchivePublicationOpenAPI(paths, schemas)
 	paths["/projects/{projectID}"] = domain.Row{"get": operation("Read consistent project snapshot", nil, ref("Snapshot"))}
 	paths["/projects/{projectID}/import-source"] = domain.Row{"get": operation("Read source snapshot and historical evidence of an imported project", nil, anyObj)}
 	paths["/projects/{projectID}/commands"] = domain.Row{"post": operation("Execute one atomic, scoped, version-checked domain command", ref("Command"), ref("CommandResult"))}
@@ -399,11 +407,16 @@ func OpenAPI() domain.Row {
 	registerDramaKnowledgeOpenAPI(paths, schemas)
 	registerSupplementalAPIOpenAPI(paths, schemas)
 	registerRuntimePersonalOpenAPI(paths, schemas)
+	registerRuntimeNodeConversationOpenAPI(paths, schemas)
+	registerCacheDraftsOpenAPI(paths, schemas)
 	registerRuntimeSandboxOpenAPI(paths, schemas)
 	registerRuntimeRequestDefaultsOpenAPI(schemas)
 	registerNovelEpisodePropsOpenAPI(paths, schemas)
 	registerCreativeTeamOpenAPI(paths, schemas)
+	registerModelMetadataOpenAPI(paths, schemas)
+	registerConsoleObservationsOpenAPI(paths, schemas)
 	registerAgentMediaOpenAPI(paths, schemas)
+	registerFeatureProgressOpenAPI(paths, schemas)
 	completeOpenAPIPathParameters(paths)
 	return domain.Row{"openapi": "3.1.0", "info": domain.Row{"title": "ORAFO Command API", "version": "0.1.0", "description": "Implemented creative API contract. Cookie writes require X-CSRF-Token. API tokens are hashed, expiring, and scoped to read or write. Runtime/media have additional module contracts."}, "servers": []domain.Row{{"url": "/api/v1"}}, "security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}}, "paths": paths, "components": domain.Row{"securitySchemes": domain.Row{"sessionCookie": domain.Row{"type": "apiKey", "in": "cookie", "name": "orafo_session"}, "bearerAuth": domain.Row{"type": "http", "scheme": "bearer"}}, "schemas": schemas}}
 }

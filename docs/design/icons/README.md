@@ -6,6 +6,10 @@
 
 Lucide 一类图标库不收在这里。开源控件图标的对照样本在 [`docs/design/refs/2026-10-20-ai-control-icons/`](../refs/2026-10-20-ai-control-icons/index.html)。整张小拍提案板仍在 [`docs/design/assets/2026-10-15-xiaopai-redesign.svg`](../assets/2026-10-15-xiaopai-redesign.svg)，这一目录里是从那张板拆出的单个形象。
 
+## 2026-10-21
+
+R-1024-04（原图标分支历史别名 R-1021-12）：自绘画布图标与摄影运动同源原件，打开[本轮预览](2026-10-21/index.html)检索并对比16/20/24px、深浅底和薄荷按钮底。标准见[画布图标设计](../2026-10-21-canvas-icon-standard.md)。路径唯一源在 `web/components/canvas/canvas-icon-data.ts`；运行 `node scripts/canvas-icons.mjs` 生成，本轮文件不要手改，`--check`检查一致。旧日期原件元数据保留历史编号，现行进度仅记 R-1024-04。已接代表画布组件，仍待用户视觉评阅。
+
 ## 2026-10-19
 
 ### 会员线稿

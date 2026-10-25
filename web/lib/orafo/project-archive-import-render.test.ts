@@ -20,6 +20,12 @@ describe('complete archive dialog content', () => {
     for (const text of ['确认导入', '新名称', '放弃原导入', '重新创建']) expect(html).not.toContain(text);
     expect(input.onSubmit).not.toHaveBeenCalled();
   });
+  it('offers a read-only original-operation query without selecting bytes and reports the hold', () => {
+    const input = props(), onInspect = vi.fn();
+    const html = renderToStaticMarkup(createElement(ProjectArchiveImportContent, { ...input, onInspect, state: { ...empty, pending: { operationId: 'original-op', fileName: '原工程.zip', fileSize: 2000, name: '原名称' }, operation: { operationId: 'original-op', name: '原名称', state: 'awaiting_reconciliation', reservedBytes: 2000, projectId: null, branchId: null } } }));
+    for (const text of ['查询原操作', 'original-op', '素材预留', '不会自动删除原件']) expect(html).toContain(text);
+    expect(html).toMatch(/type="button"[^>]*>查询原操作<\/button>/); expect(onInspect).not.toHaveBeenCalled(); expect(input.onSubmit).not.toHaveBeenCalled();
+  });
   it('shows only opening actions after success, including when pending cleanup or opening failed', () => {
     const input = props(), html = renderToStaticMarkup(createElement(ProjectArchiveImportContent, { ...input, error: '暂时无法打开', state: { ...empty, cleanupWarning: true, receipt: { projectId: 'created', branchId: 'branch', replayed: false } } }));
     for (const text of ['工程已导入', '打开工程', '完成', '暂时无法打开', '核对记录暂未清理']) expect(html).toContain(text);

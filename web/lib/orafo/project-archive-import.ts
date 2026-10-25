@@ -3,6 +3,7 @@ import { api, OrafoApiError } from './http';
 export const MAX_PROJECT_ARCHIVE_BYTES = 1024 * 1024 * 1024;
 export type ArchiveImportIntent = { operationId: string; fileName: string; fileSize: number; name: string };
 export type ArchiveImportReceipt = { projectId: string; branchId: string; replayed: boolean };
+export type ArchiveImportOperation = { operationId: string; name: string; state: 'reserved' | 'publishing' | 'awaiting_reconciliation' | 'not_published' | 'committed'; reservedBytes: number; projectId: string | null; branchId: string | null };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
 const validName = (name: unknown): name is string => typeof name === 'string' && !!name.trim() && [...name].length <= 80 && name === name.trim();
@@ -58,4 +59,11 @@ export async function importProjectArchive(file: File, intent: ArchiveImportInte
   const result: unknown = await api.request('POST', '/projects/import', body, { 'Idempotency-Key': intent.operationId });
   if (!record(result) || !record(result.project) || typeof result.project.id !== 'string' || !uuid.test(result.project.id) || typeof result.project.branchId !== 'string' || !uuid.test(result.project.branchId) || typeof result.replayed !== 'boolean') throw new Error('导入回执暂时无法识别，请继续核对同一次导入。');
   return { projectId: result.project.id, branchId: result.project.branchId, replayed: result.replayed };
+}
+
+/** GET only: a missing receipt never authorizes a new operation or another POST. */
+export async function readArchiveImportOperation(intent: ArchiveImportIntent): Promise<ArchiveImportOperation> {
+  const result: unknown = await api.request('GET', `/projects/import-operations/${encodeURIComponent(intent.operationId)}`);
+  if (!record(result) || result.operationId !== intent.operationId || result.name !== intent.name || !['reserved', 'publishing', 'awaiting_reconciliation', 'not_published', 'committed'].includes(String(result.state)) || !Number.isSafeInteger(result.reservedBytes) || Number(result.reservedBytes) < 0 || (result.state === 'committed' && (typeof result.projectId !== 'string' || !uuid.test(result.projectId) || typeof result.branchId !== 'string' || !uuid.test(result.branchId)))) throw new Error('原导入身份或回执无法核对，请保留原记录。');
+  return result as ArchiveImportOperation;
 }

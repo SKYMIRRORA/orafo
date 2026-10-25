@@ -28,7 +28,10 @@ func (s *Server) projectSession(ss data.Session, bearer bool) data.Session {
 }
 
 func developerOnlyPath(path string) bool {
-	return path == "/api/v1/council" || strings.HasPrefix(path, "/api/v1/council/") || path == "/api/v1/developer/creative-team" || strings.HasPrefix(path, "/api/v1/developer/creative-team/")
+	if path == "/api/v1/developer/console/observations" {
+		return true
+	}
+	return path == "/api/v1/council" || strings.HasPrefix(path, "/api/v1/council/") || path == "/api/v1/developer/creative-team" || strings.HasPrefix(path, "/api/v1/developer/creative-team/") || path == "/api/v1/developer/models" || strings.HasPrefix(path, "/api/v1/developer/models/")
 }
 
 // This runs after authenticate has projected the current server-side allowlist.

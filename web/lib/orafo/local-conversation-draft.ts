@@ -44,6 +44,22 @@ export class LocalConversationDraftStore {
     this.snapshot = { text: selected?.text ?? '', saved: !!storage && !this.readFailed, error: storage && !this.readFailed ? null : '草稿目前只在页面内，本机保存尚未核实。', alternatives: this.choices(available, selected?.text ?? ''), ...this.sourceState(selected?.text ?? '') };
   }
   getSnapshot = () => this.snapshot;
+  getManifest = (): ConversationDraftManifest | undefined => this.recordManifest ? structuredClone(this.recordManifest) : undefined;
+  /** A server copy has no local attachment authority until its sources are checked. */
+  importRemote = (text: string, manifest?: ConversationDraftManifest): boolean => {
+    if (this.snapshot.text && this.snapshot.text !== text) {
+      const backup: DraftRecord = { version: 1, scope: this.scopeKey, deviceId: this.deviceId, writerId: token(), revision: token(), text: this.snapshot.text, updatedAt: this.now(), consumed: [], ...(this.recordManifest ? { manifest: structuredClone(this.recordManifest) } : {}) };
+      try { if (!this.storage) throw new Error('unavailable'); const key = this.prefix + backup.writerId, value = JSON.stringify(backup); this.storage.setItem(key, value); if(this.storage.getItem(key)!==value)throw new Error('readback'); }
+      catch { this.publish({saved:false,error:'当前草稿未能另存，暂不替换服务器草稿。'}); return false; }
+    }
+    const consumed = new Set(this.consumed);
+    if (this.adopted && this.adopted.writerId !== this.writerId) consumed.add(identity(this.adopted));
+    const row: DraftRecord = { version: 1, scope: this.scopeKey, deviceId: this.deviceId, writerId: this.writerId, revision: token(), text, updatedAt: this.now(), consumed: [...consumed], ...(manifest ? {manifest:structuredClone(manifest)} : {}) };
+    try { if (!this.storage) throw new Error('unavailable'); const value=JSON.stringify(row); this.storage.setItem(this.key,value); if(this.storage.getItem(this.key)!==value)throw new Error('readback'); }
+    catch { this.publish({saved:false,error:'服务器草稿未能保存到本机，当前输入仍保留。'}); return false; }
+    this.consumed=consumed; this.lastRecord=row; this.adopted=row; this.source=undefined; this.recordManifest=manifest?structuredClone(manifest):undefined; this.writePending=false;
+    this.publish({text,saved:true,error:null,...this.sourceState(text)}); this.refreshAlternatives(); return true;
+  };
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => this.listeners.delete(fn); };
   private publish(patch: Partial<LocalDraftSnapshot>) { this.snapshot = { ...this.snapshot, ...patch }; this.listeners.forEach(fn => fn()); }
   private sourceState(text: string) { return { sourceChanged: !!text && JSON.stringify(this.recordManifest) !== JSON.stringify(this.currentManifest), textOnly: this.currentManifest.kind === 'text-only' }; }

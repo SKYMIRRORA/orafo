@@ -474,6 +474,14 @@ func admitArchiveStorage(ctx context.Context, tx pgx.Tx, workspace string, asset
 		return err
 	}
 	limit := capacity.StorageBytesEffective
+	archiveReserved, err := archiveReservedTx(ctx, tx, workspace)
+	if err != nil {
+		return err
+	}
+	if archiveReserved > limit || reserved > limit-archiveReserved {
+		return quotaExceeded()
+	}
+	reserved += archiveReserved
 	if used > limit || reserved > limit-used || incoming > limit-used-reserved {
 		return quotaExceeded()
 	}
@@ -521,7 +529,7 @@ func (s *Store) ImportProjectWithMediaPublisher(ctx context.Context, p Principal
 	id, branch, board, timeline := plan.IDs[v.Project.ID], plan.IDs[v.Project.BranchID], plan.IDs[v.Project.BoardID], plan.IDs[v.Project.TimelineID]
 	requestBytes, _ := json.Marshal(domain.Row{"archiveSha256": archiveHash, "name": name})
 	fingerprint := Hash(string(requestBytes))
-	tx, e := s.Pool.Begin(ctx)
+	tx, e := s.beginArchive(ctx)
 	if e != nil {
 		return out, e
 	}
@@ -543,6 +551,9 @@ func (s *Store) ImportProjectWithMediaPublisher(ctx context.Context, p Principal
 			return out, domain.E("idempotency_conflict", "导入幂等键已用于其他项目包或名称")
 		}
 		tx.Rollback(ctx)
+		if a := publicationFrom(ctx); a != nil {
+			a.release()
+		}
 		snap, err := s.Snapshot(ctx, p, id)
 		out.Project = snap.Project
 		out.Replayed = true
@@ -833,8 +844,23 @@ func (s *Store) ImportProjectWithMediaPublisher(ctx context.Context, p Principal
 			return out, e
 		}
 	}
-	if e = tx.Commit(ctx); e != nil {
+	if a := publicationFrom(ctx); a != nil {
+		if _, e = tx.Exec(ctx, `UPDATE archive_import_operations SET state='committed',reserved_bytes=0,last_error='',updated_at=now() WHERE id=$1`, a.id); e != nil {
+			return out, e
+		}
+		if a.commit != nil {
+			e = a.commit(ctx, tx)
+		} else {
+			e = tx.Commit(ctx)
+		}
+	} else {
+		e = tx.Commit(ctx)
+	}
+	if e != nil {
 		return out, e
+	}
+	if a := publicationFrom(ctx); a != nil {
+		a.release()
 	}
 	snap, e := s.Snapshot(ctx, p, id)
 	out.Project = snap.Project

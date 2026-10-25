@@ -31,6 +31,21 @@ type PythonOutput struct {
 	Data      []byte `json:"data"`
 	SHA256    string `json:"sha256"`
 }
+
+// Checkpoint files are immutable data inputs, never programs or credentials.
+// They are independently validated and mounted under the read-only input tree.
+type PythonContextFile struct {
+	Slot      string `json:"slot"`
+	MediaType string `json:"mediaType"`
+	Data      []byte `json:"data"`
+	SHA256    string `json:"sha256"`
+}
+type PythonContextReport struct {
+	Slot      string `json:"slot"`
+	MediaType string `json:"mediaType"`
+	Bytes     int    `json:"bytes"`
+	SHA256    string `json:"sha256"`
+}
 type PythonInputReport struct {
 	AssetID   string `json:"assetId"`
 	SHA256    string `json:"sha256"`
@@ -44,16 +59,17 @@ type PythonOutputReport struct {
 	SHA256    string `json:"sha256"`
 }
 type PythonReport struct {
-	SchemaVersion      int                  `json:"schemaVersion"`
-	Profile            string               `json:"profile"`
-	CodeSHA256         string               `json:"codeSHA256"`
-	Inputs             []PythonInputReport  `json:"inputs"`
-	ExitCode           int                  `json:"exitCode"`
-	Stdout             string               `json:"stdout"`
-	Stderr             string               `json:"stderr"`
-	StdoutDroppedBytes int64                `json:"stdoutDroppedBytes"`
-	StderrDroppedBytes int64                `json:"stderrDroppedBytes"`
-	Outputs            []PythonOutputReport `json:"outputs"`
+	SchemaVersion      int                   `json:"schemaVersion"`
+	Profile            string                `json:"profile"`
+	CodeSHA256         string                `json:"codeSHA256"`
+	Inputs             []PythonInputReport   `json:"inputs"`
+	ExitCode           int                   `json:"exitCode"`
+	Stdout             string                `json:"stdout"`
+	Stderr             string                `json:"stderr"`
+	StdoutDroppedBytes int64                 `json:"stdoutDroppedBytes"`
+	StderrDroppedBytes int64                 `json:"stderrDroppedBytes"`
+	Outputs            []PythonOutputReport  `json:"outputs"`
+	ContextInputs      []PythonContextReport `json:"contextInputs,omitempty"`
 }
 
 func RequestProfile(r Request) string {
@@ -75,7 +91,7 @@ func PythonOutputFilename(s PythonOutputSpec) (string, bool) {
 }
 func validateProfileRequest(r Request) error {
 	if RequestProfile(r) == Profile {
-		if r.Program != nil || len(r.Outputs) != 0 {
+		if r.Program != nil || len(r.Outputs) != 0 || len(r.ContextFiles) != 0 {
 			return failure("input_invalid")
 		}
 		return nil
@@ -93,7 +109,23 @@ func validateProfileRequest(r Request) error {
 		}
 		seen[s.Slot] = true
 	}
+	if len(r.ContextFiles) > 3 {
+		return failure("input_invalid")
+	}
+	seen = map[string]bool{}
+	for _, f := range r.ContextFiles {
+		if seen[f.Slot] || f.SHA256 != Sum(f.Data) || ValidatePythonFile(PythonOutputSpec{Slot: f.Slot, MediaType: f.MediaType}, f.Data) != nil {
+			return failure("input_invalid")
+		}
+		seen[f.Slot] = true
+	}
 	return nil
+}
+func ValidatePythonFile(spec PythonOutputSpec, data []byte) error {
+	if _, ok := PythonOutputFilename(spec); !ok {
+		return failure("output_invalid")
+	}
+	return validatePythonData(spec, data)
 }
 func validatePythonData(spec PythonOutputSpec, data []byte) error {
 	if len(data) == 0 || len(data) > MaxPythonFileBytes {
@@ -143,6 +175,15 @@ func ValidatePythonOutputs(r Request, raw []byte, outputs []PythonOutput) (Pytho
 	for i, f := range r.Manifest.Files {
 		v := value.Inputs[i]
 		if v.AssetID != f.AssetID || v.SHA256 != f.SHA256 || v.MediaType != f.MediaType || v.Bytes != len(f.Data) {
+			return value, failure("output_invalid")
+		}
+	}
+	if len(value.ContextInputs) != len(r.ContextFiles) {
+		return value, failure("output_invalid")
+	}
+	for i, f := range r.ContextFiles {
+		v := value.ContextInputs[i]
+		if v.Slot != f.Slot || v.MediaType != f.MediaType || v.Bytes != len(f.Data) || v.SHA256 != f.SHA256 {
 			return value, failure("output_invalid")
 		}
 	}

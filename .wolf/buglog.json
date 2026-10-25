@@ -2,6 +2,127 @@
   "version": 1,
   "bugs": [
     {
+      "id": "unfinished-main-reconcile-auth-and-recovered-edit-20261025",
+      "timestamp": "2026-10-25T10:16:00.576Z",
+      "error_message": "Merge-focused regressions found a background snapshot GET during held local recovery, and disposal reported as a generic auth failure.",
+      "file": "web/lib/orafo/sync.ts",
+      "root_cause": "The auth refresh path was combined with the new explicit local-recovery hold without preserving its no-background-read guard; disposed and suspended scopes shared one error branch.",
+      "fix": "Keep recovered edits held without a background GET while allowing the owning verified Store to clear auth suspension; preserve the precise disposed-scope failure. Prepared timeline sends also bind original account epoch/identity before every lease/write and after responses; posted results remain uncertain after identity changes.",
+      "tags": [
+        "R-1024-03",
+        "merge",
+        "draft-recovery",
+        "session-scope"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-25T10:16:00.576Z"
+    },
+    {
+      "id": "unfinished-progress-source-focus-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Closing a dynamically opened source Dialog left activeElement on BODY instead of the source button.",
+      "file": "web/components/feature-progress.tsx",
+      "root_cause": "Programmatic open had no DialogTrigger or explicit opener focus restoration.",
+      "fix": "Retain the connected source button ref and restore it in Radix onCloseAutoFocus. The final root-component refresh timed out in CUA, so post-fix browser validation remains pending.",
+      "tags": [
+        "R-1024-03",
+        "accessibility",
+        "focus"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-progress-optional-relations-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Full feature progress snapshot crashed the page on detail.relations.length; 272 existing details omit relations.",
+      "file": "web/lib/orafo/feature-progress.ts",
+      "root_cause": "The client treated an optional empty relation list in old generated records as always present.",
+      "fix": "Normalize absent relation lists to empty arrays at the authenticated projection boundary. Keep all existing progress and references unchanged; verify the complete snapshot in a real browser fixture.",
+      "tags": [
+        "R-1024-03",
+        "feature-progress",
+        "compatibility"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-progress-source-binding-search-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "A rebuilt source index could bind different prose to an old path; operation IDs were absent from module search.",
+      "file": "backend/internal/httpapi/feature_progress.go",
+      "root_cause": "The source reader trusted index without caller path/digest, and search indexed only parent module fields.",
+      "fix": "Require path and UTF-8/LF digest with the source index, reject mismatches, verify the response binding again in the client, and include operation fields in parent search with automatic expansion. VERSION changes also invalidate freshness.",
+      "tags": [
+        "R-1024-03",
+        "source-binding",
+        "search"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-progress-git-line-endings-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Windows core.autocrlf made generated feature source identities differ from Linux CI checkouts.",
+      "file": "scripts/feature-progress.mjs",
+      "root_cause": "The document generator hashed and compared raw checkout line endings.",
+      "fix": "Read textual sources and generated projections as UTF-8 with only CRLF-to-LF normalization; mirror the same source digest rule in the private API. Preserve content, JSON values, anchors and progress decisions.",
+      "tags": [
+        "R-1024-03",
+        "CI",
+        "CRLF"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-server-draft-unverified-edit-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Input remained editable during the first server draft read or after authority revocation although the bridge ignored changes.",
+      "file": "web/lib/orafo/cache/conversation-draft-sync.ts",
+      "root_cause": "The UI did not expose the draft bridge's verified edit authority.",
+      "fix": "Use explicit canEdit for text and voice controls while retaining editable local copies during conflicts. Integrated in c5bfe679/8a6fd79d; front-end and PG recovery evidence remains distinct from unrun full-page API validation.",
+      "tags": [
+        "R-1021-16",
+        "R-1024-03",
+        "drafts"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-windows-go-exe-cleanup-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Go tests reported PASS but exit 1 because Windows still held temporary httpapi.test.exe or data.test.exe during cleanup.",
+      "file": "backend/internal/httpapi/feature_progress_test.go",
+      "root_cause": "Host executable lifetime or scanning prevented unlinking Go's temporary test binary after the cases completed.",
+      "fix": "Keep original case and process results separate. Run explicitly retained test binaries or go test -work in owned local paths; never call exit 1 an all-green command.",
+      "tags": [
+        "R-1024-03",
+        "Windows",
+        "verification"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-canvas-icons-crlf-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "All 122 canonical SVG checks falsely differed after Windows Git CRLF conversion.",
+      "file": "scripts/canvas-icons.mjs",
+      "root_cause": "The same-source validator compared checkout line endings as geometry.",
+      "fix": "Normalize only CRLF for comparison. Actual altered-stroke negative control remains rejected; original metadata and current R-1024-04 history mapping are retained.",
+      "tags": [
+        "R-1024-04",
+        "icons",
+        "CRLF"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
       "id": "resource-tags-offline-qa-harness-20261024",
       "timestamp": "2026-10-24T07:12:08.346Z",
       "error_message": "Initial offline UI verification stalled in Vite dependency scanning; subsequent exact implicit-label and detail-copy expectations did not match the real controls/content.",
@@ -16282,6 +16403,441 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-25T09:49:27.538Z"
+    },
+    {
+      "id": "unfinished-model-workspace-table-planes-20261025",
+      "file": "backend/internal/data/document_catalog.go",
+      "error_message": "TestDocumentCatalogCoversMigrations rejected eleven unclassified integrated tables.",
+      "root_cause": "Late persona/asset/runtime/model migrations arrived after the explicit data-plane registry baseline.",
+      "fix": "Classify model metadata as system, persona identities and knowledge previews as runtime; retain R12 asset runtime and account mappings. Registry and new snapshot/branch-copy exclusion tests pass; no default catch-all or test weakening.",
+      "timestamp": "2026-10-25T10:38:22.078Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:38:22.078Z"
+    },
+    {
+      "id": "unfinished-relations-escape-after-locate-20261025",
+      "file": "web/components/canvas/node-relations.tsx",
+      "error_message": "After locating a relation endpoint the original canvas window shortcut consumed Escape before the relationship viewer closed.",
+      "root_cause": "Non-modal viewer listened in the bubble phase after the canvas handler; hidden dialogs also looked modal.",
+      "fix": "Capture Escape for the active relationship viewer while yielding to genuinely visible modal dialogs. Final four actual App GET-only fixture cases pass at 1280/390/320 and late403, preserving draft DOM and bytes.",
+      "timestamp": "2026-10-25T10:38:22.078Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:38:22.078Z"
+    },
+    {
+      "id": "unfinished-r12-source-registration-20261025",
+      "file": "backend/internal/harness/http.go;backend/internal/harness/activities.go",
+      "error_message": "Three-way R12 source reconciliation exposed duplicate CreativeTools/VideoEnhancements registrations and stale migration expectations.",
+      "root_cause": "Equivalent late tool wiring and schema additions existed on both independent task and fresh mainline.",
+      "fix": "Deduplicate hooks/schema maps semantically, retain current persona/media/knowledge/durable-draft logic and exact129-131 migration aliases. R12 focused PG/script/frontend/build receipts retained; original merge tree untouched.",
+      "timestamp": "2026-10-25T10:38:22.078Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:38:22.078Z"
+    },
+    {
+      "id": "unfinished-image-route-admission-alias-20261025",
+      "file": "backend/internal/gateway/model_metadata.go",
+      "error_message": "Disabled named qwen-image-3.0 was admitted as same-upstream image.edit; custom fallback edit disable also did not fence dispatch.",
+      "root_cause": "Admission inferred endpoint from the first matching upstream capability and collapsed all fallback edits into image.generate.",
+      "fix": "Map exact implemented named routes to their precise capability; for fallback edit check its own image.edit row and preserve shared image.generate disable. Before-fix failures and final21 top-level gateway cases retained; unknown receipt recovery unchanged.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-private-cache-directive-test-20261025",
+      "file": "backend/internal/httpapi/asset_search_test.go",
+      "error_message": "Asset-use authority test rejected legal Cache-Control: private, no-store on global401.",
+      "root_cause": "Shared safety helper compared the whole header string to no-store rather than checking an exact cache directive.",
+      "fix": "Require an exact case-insensitive no-store token across Cache-Control values. Missing token still fails; server security headers unchanged. Original failure retained, focused PG rerun recorded separately.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-help-fixture-profile-read-20261025",
+      "file": "e2e/help-test-fixtures.ts",
+      "error_message": "Integrated node relationship browser checks recorded unhandled GET /api/v1/auth/profile.",
+      "root_cause": "Late account profile source integration added an authorized read not represented by the old strict GET-only helper fixture.",
+      "fix": "Add exact current actor profile response with stable revision, retain startPath and savedDraft options and strict unhandled/write assertions. Root production-preview four cases pass; no product API behavior changed.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-archive-contract-path-parameters-20261025",
+      "file": "backend/internal/httpapi/archive_publication_openapi_test.go",
+      "error_message": "New recovery contract test mistook global path-level parameters for an extra HTTP mutation method.",
+      "root_cause": "The test required a path-item object to have only one property despite valid shared parameter injection.",
+      "fix": "Accept the get and parameters path-item keys only, reject all advertised mutation methods, and retain required original operationId checks. Focused contract test then passes.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-parallel-ui-process-ownership-20261025",
+      "file": ".local/root-readonly-audit.playwright.config.ts",
+      "error_message": "A previous UI owner stopped a newer root Vite5194 process sharing the same command, interrupting four browser cases.",
+      "root_cause": "PID command/port match alone could not distinguish test invocation ownership during parallel handoff.",
+      "fix": "Retain failed logs, let root exclusively own5194, and rerun against the inspected production static preview with private API GET fixtures; all four pass. No user browser or shared service was touched.",
+      "timestamp": "2026-10-25T10:46:17.540Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T10:46:17.540Z"
+    },
+    {
+      "id": "unfinished-community-json-bytes-20261025",
+      "file": "backend/internal/data/community_core.go;community_read.go;community_media.go",
+      "error_message": "Real submitted and moderated community documents lost title/body/author and approved media returned404.",
+      "root_cause": "Thirteen PostgreSQL JSON byte projections were passed through domain.DecodeRow, which marshals []byte as base64 instead of parsing the JSON object.",
+      "fix": "Use a scoped raw JSON UseNumber decoder at12 reads and typed source identity at the private-original publication gate. Actual multi-account PG/HTTP chain, media and privacy tests pass without changing global domain semantics.",
+      "timestamp": "2026-10-25T11:04:13.518Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T11:04:13.518Z"
+    },
+    {
+      "id": "unfinished-community-feed-integer-identity-20261025",
+      "file": "backend/internal/data/community_read.go",
+      "error_message": "A real feed stored preference and exposure revision9007199254740993 as9007199254740992.",
+      "root_cause": "Two identity fields converted SQL int64 through domain.Number(float64) before cursor/exposure persistence.",
+      "fix": "Keep exact SQL int64 values and fail closed on an unexpected type; add real PG original-version and changed/restored preference-cursor tests. Before-fix failure retained; final community10 top-level cases pass.",
+      "timestamp": "2026-10-25T11:04:13.518Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T11:04:13.518Z"
+    },
+    {
+      "id": "unfinished-collaboration-meter-send-window-20261025",
+      "file": "backend/internal/harness/activities.go;collaboration_send_gate.go",
+      "error_message": "Pausing/cancelling or withdrawing sources during Meter reservation could still send a new collaboration provider request.",
+      "root_cause": "Admission checked collaboration before PrepareAttempt but lacked a final original-binding/control/source gate after the potentially waiting Meter call.",
+      "fix": "New owned attempts recheck current configuration, same render and short parent/task/Run/source authority transaction immediately before send. Original receipt/unknown paths stay earlier. Negative control actually sent once; repaired pause/cancel/source cases send0 and release/End, root14 top-level/41 child cases pass.",
+      "timestamp": "2026-10-25T11:04:13.518Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T11:04:13.518Z"
+    },
+    {
+      "id": "unfinished-execution-form-unmount-loss-20261025",
+      "file": "web/components/assistant/python-execution.tsx;execution-workbench.tsx;workspace-execution.tsx;collaboration-execution.tsx",
+      "error_message": "Closing tasks and reopening reset unsubmitted Python, public URL and collaboration code/goal to defaults.",
+      "root_cause": "Four late execution forms used component useState only; immutable operation journals begin after POST intent and cannot represent unsent content.",
+      "fix": "Reuse verified account/service/project/branch/personal-thread-scoped editor drafts and position recovery, whitelist form content, preserve explicit clears and storage failures, never restore approval/quote/prepared execution. Seven real component browser cases pass with no writes or page errors.",
+      "timestamp": "2026-10-25T11:04:13.518Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T11:04:13.518Z"
+    },
+    {
+      "id": "unfinished-pg-validation-lock-capacity-20261025",
+      "file": ".local/root-backend-final.jsonl",
+      "error_message": "Broad serial Go validation hit PostgreSQL SQLSTATE53200 out of shared memory while other branches used the same test cluster.",
+      "root_cause": "Isolated schemas still share PostgreSQL lock capacity; the prior cluster had max_locks_per_transaction64 and large graph-copy transactions collided with concurrent DDL.",
+      "fix": "Preserve491 partial PASS,19 condition skips and both actual failures; stop only verified owned Go/test PIDs. Run affected chains in a new dedicated55440 test container with512 locks without restarting or changing original/shared PostgreSQL. Both originally failed archive/copy cases pass there; no full-suite pass claimed.",
+      "timestamp": "2026-10-25T11:04:13.518Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T11:04:13.518Z"
+    },
+    {
+      "id": "unfinished-collaboration-rejection-fixture-20261025",
+      "file": "backend/internal/data/collaboration_test.go",
+      "error_message": "Lease/CAS test expected revision_conflict but current timeline returned the durable command_rejected receipt.",
+      "root_cause": "The old test predated immutable complete command receipts and mutated ExpectedRevisions under the already rejected original commandID.",
+      "fix": "Require the exact original rejection code/hash/identity, verify replay after expiry still returns it, and use a distinct fresh commandID for the expired-lease refusal. All six data collaboration cases pass; no production guard changed.",
+      "timestamp": "2026-10-25T11:04:13.518Z",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "original-identities"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T11:04:13.518Z"
+    },
+    {
+      "id": "unfinished-console-old-frame-freshness-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Repeated or older server observations renewed a worker freshness window.",
+      "file": "web/lib/orafo/console-observations.ts",
+      "root_cause": "Local receipt time was treated as a new observation each reload.",
+      "fix": "Use one bounded session/identity anchor with monotonic elapsed time; repeated/backward frames do not renew freshness. Future/stale remain unknown; five ordinary App GET cases include lifecycle and scope fences.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-console-aggregate-late-account-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "An account change during aggregate reads could commit old developer observations.",
+      "file": "web/lib/orafo/platform-console.ts",
+      "root_cause": "Only individual request ownership was fenced, while the aggregate loader continued later reads.",
+      "fix": "Fence the whole loader before/after each major await and final projection with current session generation/identity; ordinary nondeveloper fixture observations return403.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-revoked-list-code-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Revoked history list returned400 RUNTIME_ERROR and did not clear client private history.",
+      "file": "backend/internal/harness/node_conversation_http.go",
+      "root_cause": "General project access mapping ran before explicit history read authority.",
+      "fix": "Run nodeReadAuthority first and preserve AUTH_REVOKED403 before list/search; actual PostgreSQL/HTTP and full App account/late reads retain current boundaries.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-portal-submit-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Submitting search in a Portal could bubble into a parent creation form.",
+      "file": "web/components/canvas/conversation-history.tsx",
+      "root_cause": "React event propagation follows the component tree through Portals.",
+      "fix": "Stop propagation on explicit history search submit, keep Enter/IME behavior, assert zero model or business writes.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-legacy-draft-scope-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Search list loading temporarily removed default legacy selection and rebound the unsent input to a new thread.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "The legacy fallback considered every loadingList state to be conversation navigation.",
+      "fix": "Use the read-only list marker for search/clear/page operations, retain current detail and default legacy identity; actual App red control switched scope, repaired App preserves DOM/thread/text/selection/scroll and zero writes.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-history-unicode-truncation-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "HTML maxlength truncated a200-scalar query by UTF16 units before validation.",
+      "file": "web/components/canvas/conversation-history.tsx;web/lib/orafo/history-search.ts",
+      "root_cause": "DOM length differs from the Unicode scalar contract used by the server.",
+      "fix": "Remove DOM truncation and validate200Unicode scalars, invalid UTF16/NUL and201 overflow without modifying input; literal %/_ matching remains server-side.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-canvas-render-layout-hotspots-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Unrelated canvas motion rebuilt structural lookups and repeatedly resized input or measured conversation logs.",
+      "file": "web/components/workbench.tsx;web/components/canvas/canvas-composer.tsx;workspace-assistant.tsx",
+      "root_cause": "Repeated linear scans, unstable ref callbacks and reconstructed effect inputs forced layout work.",
+      "fix": "Memo immutable structural indexes/full message projection, use stable textarea ref/width observer and actual visible message/document/scope revisions. Verify current callbacks, same-ID text/status, prepended anchors and drafts; 320 slow-tail evidence remains open.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-canvas-stress-target-fixture-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Early selection samples could hit shortcut buttons and a story fixture fell back to script.",
+      "file": "e2e/canvas-structure-stress.spec.ts",
+      "root_cause": "The synthetic entity type was not ordinary canvas text and fixed hit coordinates did not prove intended target.",
+      "fix": "Use actual ordinary text+story marker with scripts empty; assert all200entityIDs/500uniqueSVGpaths and trusted composedPath exactly on ordinary headings for every sample. Retain exploratory old runs and all slow tails, never discard bad samples to claim p95.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-manual-skill-original-operation-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Lost creation ACK or a late page response could cause repeated manual Skill creation or preparation.",
+      "file": "web/lib/orafo/skill-manual-project.ts;web/lib/orafo/store.ts",
+      "root_cause": "Manual create had no durable original-operation identity and preparation did not recheck page/session after awaits.",
+      "fix": "Persist verified request/op beforePOST; pending uses originalGET/load only,404/timeout retains it. Check current page/session/cache identity after each await and preparation command, preserve HomeDraft and reference; original PG/HTTP shows zeroRun/attempt/hold/provider/adopt.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-manual-skill-realm-and-scalars-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Same actor/workspace under another service could recover old idea; NUL/isolated surrogates could create a permanently unqueryable journal.",
+      "file": "web/lib/orafo/skill-manual-project.ts;web/app/page.tsx",
+      "root_cause": "The first journal key omitted verified authority/data/access binding and relied on character count alone.",
+      "fix": "Reuse cacheScopeNamespace for separate keys and seal full cacheScopeKey; unknownscope performs no storage read/POST, access/v1 remains manual pending, realm late results cannot act. Reject NUL/unpaired surrogates and601 before journal/POST; normal CRLF/emoji preserved. Thirteen ordinary App cases and198unit pass.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-g4-deletion-fixture-table-names-20261025",
+      "timestamp": "2026-10-25T12:11:33.357Z",
+      "error_message": "Initial deletion proof queried nonexistent runs/attempts tables (42P01).",
+      "file": "backend/internal/data/novel_episode_deletion_test.go",
+      "root_cause": "A new fault-injection fixture used generic names instead of existing runtime tables.",
+      "fix": "Use runtime_runs/runtime_attempts and realFK deletion ordering. Six actual parent prop/Take/source/canon/review/handoffnote deletion cases preserve old immutable receipts and deny fresh adoption/reuse.",
+      "tags": [
+        "R-1024-03",
+        "integration",
+        "scope-and-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:11:33.357Z"
+    },
+    {
+      "id": "unfinished-feature-source-anchor-closure-20261025",
+      "timestamp": "2026-10-25T12:12:37.481Z",
+      "error_message": "features:build refused D-BASE-026 after authority source rows changed.",
+      "file": "docs/design/feature-details-foundation.json;feature-details-production.json;feature-details-future.json",
+      "root_cause": "A closure draft edited generated 功能细项.md instead of authoritative catalogs and left exact source anchors pointing to older rows.",
+      "fix": "Discard only the inspected self-owned generated draft, update four exact catalog objects, re-read/revalidate changed row/paragraph anchors uniquely, then regenerate all four projections. Preserve historical progress; do not bypass validation.",
+      "tags": [
+        "R-1024-03",
+        "projection",
+        "actual-failure"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:12:37.481Z"
+    },
+    {
+      "id": "unfinished-project-react-identity-and-session-render-20261025",
+      "timestamp": "2026-10-25T12:18:34.531Z",
+      "error_message": "Ordinary App emitted duplicate project keys and account switching could throw from the old Store during render.",
+      "file": "web/app/page.tsx;web/components/workspace-session-boundary.tsx",
+      "root_cause": "Two editor siblings both used active.id; AuthGate retained a suspended old subtree while renderWorkspace eagerly called old Store.editRecovery before the new account bootstrap.",
+      "fix": "Key the editor Fragment once by project and keep child types stable; evaluate renderWorkspace lazily only under the currently active session identity. Retain Store.assertCurrent. Four ordinary App cases include repeated/out-of-order project reads, two unsent drafts, A→B→A, late old response and zero errors/writes.",
+      "tags": [
+        "R-1024-03",
+        "account-isolation",
+        "actual-red-control"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:18:34.531Z"
+    },
+    {
+      "id": "unfinished-explicit-legacy-target-binding-20261025",
+      "error_message": "Selecting a different real canvas node retained the explicitly selected previous node legacy messages.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "Explicit legacySelection stored only an entry ID and was not bound to its project/branch/target.",
+      "fix": "Bind explicit selection to project/branch/target/entry and verify entry.cardId; mismatches use current default legacy/server projection. Actual native click red/green plus deleted-target server read-only and same-target search preserve original draft and scope.",
+      "timestamp": "2026-10-25T12:22:49.925Z",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:22:49.925Z"
+    },
+    {
+      "id": "unfinished-closure-asr-ffmpeg-path-20261025",
+      "error_message": "One of84 focused Go tests failed preparing a WAV because ffmpeg was absent from the command PATH.",
+      "file": ".local/root-closure-go.jsonl",
+      "root_cause": "The final Go verification environment supplied Go but omitted the already installed FFmpeg9.0.2 binary path.",
+      "fix": "Retain the original overall exit1 and83+73PASS; rerun only the ASR test with the known task-local FFmpeg path, actual exit0. Final exact Package+Test coverage84+73PASS, no source guard or test expectation changed.",
+      "timestamp": "2026-10-25T12:22:49.925Z",
+      "tags": [
+        "R-1024-03",
+        "actual-red-control",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T12:22:49.925Z"
     }
   ]
 }

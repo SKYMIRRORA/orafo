@@ -1,0 +1,936 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "384f300dd7c32ea09f0e4b4ce9301e146d8e797d",
+  "sourceHadUncommittedChanges": true,
+  "targetBase": "086e24131a129fca9ca2e1b11499e99c15ef1730",
+  "scope": [
+    "R-1021-18",
+    "R-1021-22"
+  ],
+  "migrationMap": {
+    "110_user_profiles.sql": "unchanged vacant number",
+    "111_asset_trash.sql": "unchanged vacant number",
+    "112_asset_reuse.sql": "unchanged vacant number",
+    "123_character_identities.sql": "124_character_identities.sql; 123 reserved for cache drafts"
+  },
+  "entries": [
+    {
+      "path": "backend/internal/data/commands.go",
+      "sourcePath": "backend/internal/data/commands.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "06b4338cfc403400c8f377d3f9054255e0f5e30686211fa71a165249b49d9852",
+      "integratedLfSha256": "56ec901b461e7e5d9a0b818dd6e1e15f8c6c557a2a8c86fd68735d0fe4385144"
+    },
+    {
+      "path": "backend/internal/data/store.go",
+      "sourcePath": "backend/internal/data/store.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "b983363d468fd7abff3e6117945a11191f7176cd33e8df7e22fdc1f43f1d5ac3",
+      "integratedLfSha256": "939d7357f2e4f6254a2869af6d545f0020bc170daa9cfeb4611aea9c233e87d2"
+    },
+    {
+      "path": "backend/internal/harness/activities.go",
+      "sourcePath": "backend/internal/harness/activities.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "54c1a1e9afd4dcce9de96c7a0c59601531e02c5b636eb5b06ccce89a4fed3d31",
+      "integratedLfSha256": "8229a756ff93e6ffe8d2d4eaf61c0badb9e1af0859e55857f8f21f4681a82ed2"
+    },
+    {
+      "path": "backend/internal/harness/http.go",
+      "sourcePath": "backend/internal/harness/http.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "8e488d57eb416d936d29e2a7ca25c2324ac52ad1048d737a2487767c21b0d01e",
+      "integratedLfSha256": "eff941066dfb5fb25419746949487cba754926d758139932f14393cb7ccafd38"
+    },
+    {
+      "path": "backend/internal/harness/reference_assets.go",
+      "sourcePath": "backend/internal/harness/reference_assets.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "d630edb37c41d18444c511a75a205b9d295fe9d0653c3d0283d3bd8313fbf7eb",
+      "integratedLfSha256": "563e2819b09b6a51871a604fe6b0ff38d020920bd305047f74b48ddeee5c855c"
+    },
+    {
+      "path": "backend/internal/harness/repository.go",
+      "sourcePath": "backend/internal/harness/repository.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "74b051988f644ecb39a74aa52ead5a9911bbf87424154311874ed9a921efbe86",
+      "integratedLfSha256": "43f74450874dbf23d597c177d10a1076c7abbfb1f3dfa6b24dc6a469283bcf23"
+    },
+    {
+      "path": "backend/internal/harness/target_snapshot.go",
+      "sourcePath": "backend/internal/harness/target_snapshot.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "c83523bd9c250a98af871c1df01a274da93a7cbf738c04d1118fd2936f840872",
+      "integratedLfSha256": "b88dde44738c87983ff06a2200651d990b627ebb2a31013302930db883cd9f72"
+    },
+    {
+      "path": "backend/internal/harness/types.go",
+      "sourcePath": "backend/internal/harness/types.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "2d6856cf0304312d9ac0e42e9406aae469a1cbdb889496b734ee06d2df870654",
+      "integratedLfSha256": "af7970be237a748944be71d5a7d14e6de732f50b74bdc60d4fb5c22fb90aa5fd"
+    },
+    {
+      "path": "backend/internal/httpapi/openapi.go",
+      "sourcePath": "backend/internal/httpapi/openapi.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "ee1ddb9db169d4e3bb54cf5a7c2fb618fef864d8483c77c2bfe601dd691dee10",
+      "integratedLfSha256": "06e321ce085349f43bce430927542004e6852afa8a1f0b43e9e4d7039a2250eb"
+    },
+    {
+      "path": "backend/internal/httpapi/server.go",
+      "sourcePath": "backend/internal/httpapi/server.go",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "6008f2f46b1cb563f44981370bf0847eb909c56c30ae609399c62d7c326b42f0",
+      "integratedLfSha256": "ab03e965886b5e753fcecc13f7f35bb26a7efc38d471c6b3c44eacf337198277"
+    },
+    {
+      "path": "web/app/page.tsx",
+      "sourcePath": "web/app/page.tsx",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "84cb57e5d51630b75efb597712f2b0b995552063344c659f4b18a6e11bdc431b",
+      "integratedLfSha256": "266f9def72ea7605bdc379ac9029d75ffa2ee6f8e60083975dde2e6b2b0c8fca"
+    },
+    {
+      "path": "web/components/billing-center.tsx",
+      "sourcePath": "web/components/billing-center.tsx",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "6935b401c2c781fe43f2dfc24e4e34ddf4786e3f59d3128ee974f055a2ed83a4",
+      "integratedLfSha256": "5a1db7940caad811bedffd47db5654b9a7ced77b31558637d2bc96a2b767f590"
+    },
+    {
+      "path": "web/components/local-tools.tsx",
+      "sourcePath": null,
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": null,
+      "integratedLfSha256": "787dadb69def658d59bcf4c74847df486371d722ad16f64c4131a6eb700e99c5"
+    },
+    {
+      "path": "web/components/personal-center.css",
+      "sourcePath": "web/components/personal-center.css",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "f580d914e714dc3fb6df5ed1545f9d9e6b4741a7dd63f809843f9336ed0f8257",
+      "integratedLfSha256": "f580d914e714dc3fb6df5ed1545f9d9e6b4741a7dd63f809843f9336ed0f8257"
+    },
+    {
+      "path": "web/components/personal-center.tsx",
+      "sourcePath": "web/components/personal-center.tsx",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "2111f6e7893e2de1a72edc8cd3a35feb976afcb23a7f51d9b69d601c53aae82e",
+      "integratedLfSha256": "cd237edb7ede8f892e4d7afaf6060bb3b5881063588fab97589e2661d3b3daa7"
+    },
+    {
+      "path": "web/components/studio-sidebar.tsx",
+      "sourcePath": "web/components/studio-sidebar.tsx",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "4ba949f81eea2b4684915d868ff86a76e26d176fa4ae26a64d62c5a557cc8fbc",
+      "integratedLfSha256": "e05d658751682215873fcbf1982e468b03ee0a004f627664f757e38e14d428af"
+    },
+    {
+      "path": "web/lib/orafo/local-tool-catalog.test.ts",
+      "sourcePath": null,
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": null,
+      "integratedLfSha256": "aa367ba7d3665a9c8486c40d71b67f06d1523e3305c292cc6950d18f163ad14a"
+    },
+    {
+      "path": "web/lib/orafo/local-tool-catalog.ts",
+      "sourcePath": null,
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": null,
+      "integratedLfSha256": "c1c1500df828527705c793bc02b8d56153fc362134c3e9b9ed0ce98b9c71ec58"
+    },
+    {
+      "path": "web/lib/orafo/runtime.ts",
+      "sourcePath": "web/lib/orafo/runtime.ts",
+      "ownership": "mainline-semantics-preserved-and-extended",
+      "sourceLfSha256": "837d237d635a9a81b484e259d1d5ef460cf8dbe85838b59feb684c82e61bf7ae",
+      "integratedLfSha256": "51f88b77d37dde78fca886c2897e9b93adc3bcbd2486938663595cfc6563469b"
+    },
+    {
+      "path": "backend/internal/data/asset_reuse.go",
+      "sourcePath": "backend/internal/data/asset_reuse.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "09175aa728808c399fd3f565627d3d73a6fcb23b643e5ade3aaa8e1fa9d3ea8c",
+      "integratedLfSha256": "09175aa728808c399fd3f565627d3d73a6fcb23b643e5ade3aaa8e1fa9d3ea8c"
+    },
+    {
+      "path": "backend/internal/data/asset_reuse_test.go",
+      "sourcePath": "backend/internal/data/asset_reuse_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "577d91f90451025df5411fce71811872ba09d70d1a92c075e21f2fb46d4ddc7d",
+      "integratedLfSha256": "577d91f90451025df5411fce71811872ba09d70d1a92c075e21f2fb46d4ddc7d"
+    },
+    {
+      "path": "backend/internal/data/asset_trash.go",
+      "sourcePath": "backend/internal/data/asset_trash.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "b928cd1847ef70b7e77a55a4e2b5bc0daf0a2e7c644930e89ec21a8448d87960",
+      "integratedLfSha256": "b928cd1847ef70b7e77a55a4e2b5bc0daf0a2e7c644930e89ec21a8448d87960"
+    },
+    {
+      "path": "backend/internal/data/character_identity.go",
+      "sourcePath": "backend/internal/data/character_identity.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "b284834f93e1334e754cb692341131ccd3f6f6d6a1d39f7ec3238ed522bd1365",
+      "integratedLfSha256": "b284834f93e1334e754cb692341131ccd3f6f6d6a1d39f7ec3238ed522bd1365"
+    },
+    {
+      "path": "backend/internal/data/creative_tools.go",
+      "sourcePath": "backend/internal/data/creative_tools.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "3b77befbd92f569b71b9dbaf050c1038f234b370c97d4c3e6f1d41ba0fb7121e",
+      "integratedLfSha256": "3b77befbd92f569b71b9dbaf050c1038f234b370c97d4c3e6f1d41ba0fb7121e"
+    },
+    {
+      "path": "backend/internal/data/creative_tools_test.go",
+      "sourcePath": "backend/internal/data/creative_tools_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a12f849df2cf40eb4ebad2fa89340b837221ec415ca124cb676bd8ecaf0caf7e",
+      "integratedLfSha256": "a12f849df2cf40eb4ebad2fa89340b837221ec415ca124cb676bd8ecaf0caf7e"
+    },
+    {
+      "path": "backend/internal/data/ugc_lipsync_publication.go",
+      "sourcePath": "backend/internal/data/ugc_lipsync_publication.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "53173e552ed24c4f1c9a274bbda382b2b8b53eb7ad24d1ac6d9bed1946032e48",
+      "integratedLfSha256": "53173e552ed24c4f1c9a274bbda382b2b8b53eb7ad24d1ac6d9bed1946032e48"
+    },
+    {
+      "path": "backend/internal/data/user_profile.go",
+      "sourcePath": "backend/internal/data/user_profile.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "5157cffbfbe9364ae819a730e9b1869332a81bb8419eb57d10f2d873c48c7f6a",
+      "integratedLfSha256": "5157cffbfbe9364ae819a730e9b1869332a81bb8419eb57d10f2d873c48c7f6a"
+    },
+    {
+      "path": "backend/internal/data/user_profile_test.go",
+      "sourcePath": "backend/internal/data/user_profile_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "b287b04048aa798ea343c8440ce60eb780f5f2e6d83e5adf90c4def635c26009",
+      "integratedLfSha256": "b287b04048aa798ea343c8440ce60eb780f5f2e6d83e5adf90c4def635c26009"
+    },
+    {
+      "path": "backend/internal/data/video_enhancement.go",
+      "sourcePath": "backend/internal/data/video_enhancement.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "60ab632ad297bf95cdc99611f03f81f4ba0a5bf2e4b621428dbc311b5f66a661",
+      "integratedLfSha256": "60ab632ad297bf95cdc99611f03f81f4ba0a5bf2e4b621428dbc311b5f66a661"
+    },
+    {
+      "path": "backend/internal/domain/character_identity.go",
+      "sourcePath": "backend/internal/domain/character_identity.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a2f681e37466f1885c58c2955647adaad25a5a13ad8d742de3084bc9015512d8",
+      "integratedLfSha256": "a2f681e37466f1885c58c2955647adaad25a5a13ad8d742de3084bc9015512d8"
+    },
+    {
+      "path": "backend/internal/domain/character_identity_test.go",
+      "sourcePath": "backend/internal/domain/character_identity_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a5c3b4c6bbb4a2deb8ea157a34ae982c4bcf19ec24838b80785dbfdf5f5c43af",
+      "integratedLfSha256": "a5c3b4c6bbb4a2deb8ea157a34ae982c4bcf19ec24838b80785dbfdf5f5c43af"
+    },
+    {
+      "path": "backend/internal/domain/creative_tools.go",
+      "sourcePath": "backend/internal/domain/creative_tools.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "ec7898d7b9e15259f004d550cb1e8a3b273700c6a6292d711741805bdac22d56",
+      "integratedLfSha256": "ec7898d7b9e15259f004d550cb1e8a3b273700c6a6292d711741805bdac22d56"
+    },
+    {
+      "path": "backend/internal/domain/creative_tools_test.go",
+      "sourcePath": "backend/internal/domain/creative_tools_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "91355e66181fbc05ebc318e2ffd34a69ac6b9cc31d8925b0906fe1ef82c43607",
+      "integratedLfSha256": "91355e66181fbc05ebc318e2ffd34a69ac6b9cc31d8925b0906fe1ef82c43607"
+    },
+    {
+      "path": "backend/internal/harness/character_identity.go",
+      "sourcePath": "backend/internal/harness/character_identity.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "83fcf7e0f388474a19c29ec54680f0e6fecd9113835d54d9427aa4bde7c7ee83",
+      "integratedLfSha256": "83fcf7e0f388474a19c29ec54680f0e6fecd9113835d54d9427aa4bde7c7ee83"
+    },
+    {
+      "path": "backend/internal/harness/character_identity_test.go",
+      "sourcePath": "backend/internal/harness/character_identity_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "85ccdcfd7ab08c98aa423b2c49d73305c15095c3c759bcde02f59629a687a7e7",
+      "integratedLfSha256": "85ccdcfd7ab08c98aa423b2c49d73305c15095c3c759bcde02f59629a687a7e7"
+    },
+    {
+      "path": "backend/internal/harness/creative_tools_runtime_test.go",
+      "sourcePath": "backend/internal/harness/creative_tools_runtime_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "2f31789a2cdf45a1cebf29a124b51e377a706bed28fd3168a4d7a40f8ea3040e",
+      "integratedLfSha256": "2f31789a2cdf45a1cebf29a124b51e377a706bed28fd3168a4d7a40f8ea3040e"
+    },
+    {
+      "path": "backend/internal/harness/creative_tools_source_guard.go",
+      "sourcePath": "backend/internal/harness/creative_tools_source_guard.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "1e5e47a0543931004c5b21ec10398417db73a5c5b3b113d9baeadbb0db9bbf8f",
+      "integratedLfSha256": "1e5e47a0543931004c5b21ec10398417db73a5c5b3b113d9baeadbb0db9bbf8f"
+    },
+    {
+      "path": "backend/internal/httpapi/asset_reuse.go",
+      "sourcePath": "backend/internal/httpapi/asset_reuse.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "4a5da57d8e0357f294ec4289b6933ca53840697c30fc41946273b78849028bec",
+      "integratedLfSha256": "4a5da57d8e0357f294ec4289b6933ca53840697c30fc41946273b78849028bec"
+    },
+    {
+      "path": "backend/internal/httpapi/asset_reuse_test.go",
+      "sourcePath": "backend/internal/httpapi/asset_reuse_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "148cd80f2bbdf5240c2e25535147e4b05c9720e233d3b4185506643992cbd862",
+      "integratedLfSha256": "148cd80f2bbdf5240c2e25535147e4b05c9720e233d3b4185506643992cbd862"
+    },
+    {
+      "path": "backend/internal/httpapi/asset_trash.go",
+      "sourcePath": "backend/internal/httpapi/asset_trash.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "ef5a6ea48ec9436a165bb20c63caf8b824412c6fe17d3e03f8c297aeeedec96f",
+      "integratedLfSha256": "ef5a6ea48ec9436a165bb20c63caf8b824412c6fe17d3e03f8c297aeeedec96f"
+    },
+    {
+      "path": "backend/internal/httpapi/asset_trash_test.go",
+      "sourcePath": "backend/internal/httpapi/asset_trash_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "efc68b319bedc274393cc78eabddc5852a664ed72ea6687c4a5dc2eb033ca93a",
+      "integratedLfSha256": "efc68b319bedc274393cc78eabddc5852a664ed72ea6687c4a5dc2eb033ca93a"
+    },
+    {
+      "path": "backend/internal/httpapi/character_identity.go",
+      "sourcePath": "backend/internal/httpapi/character_identity.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "946741dd32ce76623c90c8a10b7fcb1cf22bd8a693370ca5533249a9fd792e58",
+      "integratedLfSha256": "946741dd32ce76623c90c8a10b7fcb1cf22bd8a693370ca5533249a9fd792e58"
+    },
+    {
+      "path": "backend/internal/httpapi/character_identity_openapi.go",
+      "sourcePath": "backend/internal/httpapi/character_identity_openapi.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c64db1b52c9c3cbe03a9eaa8775c41844f2ee24afcec0712ab15fed143e72baf",
+      "integratedLfSha256": "c64db1b52c9c3cbe03a9eaa8775c41844f2ee24afcec0712ab15fed143e72baf"
+    },
+    {
+      "path": "backend/internal/httpapi/character_identity_test.go",
+      "sourcePath": "backend/internal/httpapi/character_identity_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "4b1f94414b555f0951398c9cc53723dc5954bfa9abb5f4d92242e1dc23f182a7",
+      "integratedLfSha256": "4b1f94414b555f0951398c9cc53723dc5954bfa9abb5f4d92242e1dc23f182a7"
+    },
+    {
+      "path": "backend/internal/httpapi/creative_tools.go",
+      "sourcePath": "backend/internal/httpapi/creative_tools.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "0e5501b9353f442ae839531cb2e2a892520ff4d053f46ffd76db76af53ac3dbd",
+      "integratedLfSha256": "0e5501b9353f442ae839531cb2e2a892520ff4d053f46ffd76db76af53ac3dbd"
+    },
+    {
+      "path": "backend/internal/httpapi/creative_tools_openapi.go",
+      "sourcePath": "backend/internal/httpapi/creative_tools_openapi.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "5ac5181facc91c91f1999184fedc6260ac15e55803691100cafd270c55169ae7",
+      "integratedLfSha256": "5ac5181facc91c91f1999184fedc6260ac15e55803691100cafd270c55169ae7"
+    },
+    {
+      "path": "backend/internal/httpapi/creative_tools_test.go",
+      "sourcePath": "backend/internal/httpapi/creative_tools_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "02ffdbb30e861d3f4a702711ac74eac02445c0103a3a2091dd8cb381b822390f",
+      "integratedLfSha256": "02ffdbb30e861d3f4a702711ac74eac02445c0103a3a2091dd8cb381b822390f"
+    },
+    {
+      "path": "backend/internal/httpapi/ugc_lipsync.go",
+      "sourcePath": "backend/internal/httpapi/ugc_lipsync.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "2e2146bd6b6db5ce7a281440ab0aeeb21ee2127fb552a574bd5a5b186a89c9a8",
+      "integratedLfSha256": "2e2146bd6b6db5ce7a281440ab0aeeb21ee2127fb552a574bd5a5b186a89c9a8"
+    },
+    {
+      "path": "backend/internal/httpapi/ugc_lipsync_openapi.go",
+      "sourcePath": "backend/internal/httpapi/ugc_lipsync_openapi.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "79b8e5739039f456e896c44773d357d418e15fdc38fa63c8fa0643d5c0ff6a8e",
+      "integratedLfSha256": "79b8e5739039f456e896c44773d357d418e15fdc38fa63c8fa0643d5c0ff6a8e"
+    },
+    {
+      "path": "backend/internal/httpapi/ugc_lipsync_openapi_test.go",
+      "sourcePath": "backend/internal/httpapi/ugc_lipsync_openapi_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "7dddcd43536fca27b2cb39593e9ebbf31e09d28cdc51629572a4fce4cf07af26",
+      "integratedLfSha256": "7dddcd43536fca27b2cb39593e9ebbf31e09d28cdc51629572a4fce4cf07af26"
+    },
+    {
+      "path": "backend/internal/httpapi/ugc_lipsync_test.go",
+      "sourcePath": "backend/internal/httpapi/ugc_lipsync_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a1f395f2125680393c25ee95d620c2c2fdd5ee50cd1d79a706f1faaceb1d8870",
+      "integratedLfSha256": "a1f395f2125680393c25ee95d620c2c2fdd5ee50cd1d79a706f1faaceb1d8870"
+    },
+    {
+      "path": "backend/internal/httpapi/user_profile.go",
+      "sourcePath": "backend/internal/httpapi/user_profile.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "76a04cc695679349237418d67ae40c09a75cbca0ff7e43034f74fe074cc22321",
+      "integratedLfSha256": "76a04cc695679349237418d67ae40c09a75cbca0ff7e43034f74fe074cc22321"
+    },
+    {
+      "path": "backend/internal/httpapi/user_profile_test.go",
+      "sourcePath": "backend/internal/httpapi/user_profile_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "6fff36f6e32dc20e0fe950bf63964bbafee90d766f90aeb8317a748cca591cb5",
+      "integratedLfSha256": "6fff36f6e32dc20e0fe950bf63964bbafee90d766f90aeb8317a748cca591cb5"
+    },
+    {
+      "path": "backend/internal/httpapi/video_enhancement.go",
+      "sourcePath": "backend/internal/httpapi/video_enhancement.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "337760c4765479068f1c4aac6c0884908f61ae434178493bb89386843e82507e",
+      "integratedLfSha256": "337760c4765479068f1c4aac6c0884908f61ae434178493bb89386843e82507e"
+    },
+    {
+      "path": "backend/internal/httpapi/video_enhancement_test.go",
+      "sourcePath": "backend/internal/httpapi/video_enhancement_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "9dfc2f33120d476e1c4de106d50bca2b90f9a440f5f986417cd49062c1971b1f",
+      "integratedLfSha256": "9dfc2f33120d476e1c4de106d50bca2b90f9a440f5f986417cd49062c1971b1f"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_audio_test.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_audio_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "d895aac8bae96b85480c3894e0632d2b49c7ef54cd41fe3c50614dbf610237f1",
+      "integratedLfSha256": "d895aac8bae96b85480c3894e0632d2b49c7ef54cd41fe3c50614dbf610237f1"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_config.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_config.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "268c1c5155d93b95923c59517b3b38723f1b055521cbe4b282851df2dbe0edd8",
+      "integratedLfSha256": "268c1c5155d93b95923c59517b3b38723f1b055521cbe4b282851df2dbe0edd8"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_process_linux.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_process_linux.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a3134db0b63c2d7c58c39f314364d8a7fdc5c75228d51568c6722d29e630c8a5",
+      "integratedLfSha256": "a3134db0b63c2d7c58c39f314364d8a7fdc5c75228d51568c6722d29e630c8a5"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_process_other.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_process_other.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "3f9beaa5aebee93207c6bca9bd6ea6b666d1784f8ca4dc41c3dd99c4b7e4b923",
+      "integratedLfSha256": "3f9beaa5aebee93207c6bca9bd6ea6b666d1784f8ca4dc41c3dd99c4b7e4b923"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_recovery.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_recovery.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "ad6953604b272cc78b72528f96035d0077ccfe583f9df07f6b403e9872b2fb29",
+      "integratedLfSha256": "ad6953604b272cc78b72528f96035d0077ccfe583f9df07f6b403e9872b2fb29"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_render.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_render.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a964af3e58b67b90759cb1351cd48ab51b3aa8d254c82e9e201f65d5304cbec7",
+      "integratedLfSha256": "a964af3e58b67b90759cb1351cd48ab51b3aa8d254c82e9e201f65d5304cbec7"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_service.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_service.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "56cd0607568d8e071bdfdaec0ff2b661271e5c1286941567f6594c09ee96dd8f",
+      "integratedLfSha256": "56cd0607568d8e071bdfdaec0ff2b661271e5c1286941567f6594c09ee96dd8f"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_source.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_source.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "4385c0f41bec238ce4898d67131a8a9bdd2b84ab440332880faabf51892330a0",
+      "integratedLfSha256": "4385c0f41bec238ce4898d67131a8a9bdd2b84ab440332880faabf51892330a0"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_test.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "43439bd065f1196368e03d6a61a24ee06b38d89d0e26ed5062b5764e110ca68d",
+      "integratedLfSha256": "43439bd065f1196368e03d6a61a24ee06b38d89d0e26ed5062b5764e110ca68d"
+    },
+    {
+      "path": "backend/internal/media/ugc_lipsync_types.go",
+      "sourcePath": "backend/internal/media/ugc_lipsync_types.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "023a42cd338e75a344c9765bdc0ca12cbdc8e44636e2b3d5c24f1c4e789c62c1",
+      "integratedLfSha256": "023a42cd338e75a344c9765bdc0ca12cbdc8e44636e2b3d5c24f1c4e789c62c1"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_config.go",
+      "sourcePath": "backend/internal/media/video_enhancement_config.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "326e7fec24b5df08556ff1400df96e1d7e9b9d9e20cf8e478f0d294948592b39",
+      "integratedLfSha256": "326e7fec24b5df08556ff1400df96e1d7e9b9d9e20cf8e478f0d294948592b39"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_live_test.go",
+      "sourcePath": "backend/internal/media/video_enhancement_live_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "2c393b8cbd90034d0951396589da5359e4549a4e4b997560798246aed53209c7",
+      "integratedLfSha256": "2c393b8cbd90034d0951396589da5359e4549a4e4b997560798246aed53209c7"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_process_linux.go",
+      "sourcePath": "backend/internal/media/video_enhancement_process_linux.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "53857447777fdf4e65e3bb2f2d23fb0b33672acd9be38d9656e71c0de8eac154",
+      "integratedLfSha256": "53857447777fdf4e65e3bb2f2d23fb0b33672acd9be38d9656e71c0de8eac154"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_process_other.go",
+      "sourcePath": "backend/internal/media/video_enhancement_process_other.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "d3c40196d3f8fa26f9bdbd4e86d4e4dac703c3a1958b0c6044d4a80cf417a5cd",
+      "integratedLfSha256": "d3c40196d3f8fa26f9bdbd4e86d4e4dac703c3a1958b0c6044d4a80cf417a5cd"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_ready.go",
+      "sourcePath": "backend/internal/media/video_enhancement_ready.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "9ac3775a9b6e9dae207c5c63c25792fb28a6b3539c54cee8866844ae36dc3064",
+      "integratedLfSha256": "9ac3775a9b6e9dae207c5c63c25792fb28a6b3539c54cee8866844ae36dc3064"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_recovery.go",
+      "sourcePath": "backend/internal/media/video_enhancement_recovery.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "dd3d5be16f0fff5d856b6603039a6022263df690f81785a855d37e067ce4f72c",
+      "integratedLfSha256": "dd3d5be16f0fff5d856b6603039a6022263df690f81785a855d37e067ce4f72c"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_render.go",
+      "sourcePath": "backend/internal/media/video_enhancement_render.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "9cca68716ef1d9e24268ac376c20d9659b2370e38e7a71cecc20449ea0f38f03",
+      "integratedLfSha256": "9cca68716ef1d9e24268ac376c20d9659b2370e38e7a71cecc20449ea0f38f03"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_service.go",
+      "sourcePath": "backend/internal/media/video_enhancement_service.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "cff94d4cfe374cbbd4be71040855f39e83405dea77c330eee1a103b47ce23b65",
+      "integratedLfSha256": "cff94d4cfe374cbbd4be71040855f39e83405dea77c330eee1a103b47ce23b65"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_test.go",
+      "sourcePath": "backend/internal/media/video_enhancement_test.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "6c123eafc9b6ff12912f40096a6de27089299b3d94ba6533dfdfc58ecf66aa6e",
+      "integratedLfSha256": "6c123eafc9b6ff12912f40096a6de27089299b3d94ba6533dfdfc58ecf66aa6e"
+    },
+    {
+      "path": "backend/internal/media/video_enhancement_types.go",
+      "sourcePath": "backend/internal/media/video_enhancement_types.go",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "6d1bc386df9bb1dc199ff686a90e5c2df30b1d01a12674db7dd9f33911504a02",
+      "integratedLfSha256": "6d1bc386df9bb1dc199ff686a90e5c2df30b1d01a12674db7dd9f33911504a02"
+    },
+    {
+      "path": "backend/migrations/110_user_profiles.sql",
+      "sourcePath": "backend/migrations/110_user_profiles.sql",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "ad50f671e229492078633853e6d09918a296a14898a124e8854b33fa6931192b",
+      "integratedLfSha256": "ad50f671e229492078633853e6d09918a296a14898a124e8854b33fa6931192b"
+    },
+    {
+      "path": "backend/migrations/111_asset_trash.sql",
+      "sourcePath": "backend/migrations/111_asset_trash.sql",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c14b06544b514cdcbc7e6586a286c4ecfa21fdef461e73bc9f405d76a89b5188",
+      "integratedLfSha256": "c14b06544b514cdcbc7e6586a286c4ecfa21fdef461e73bc9f405d76a89b5188"
+    },
+    {
+      "path": "backend/migrations/112_asset_reuse.sql",
+      "sourcePath": "backend/migrations/112_asset_reuse.sql",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "61fb5a0837ae61a9bea17bb0e4496618a3994b03a95e8ac7bc00787ca8bae757",
+      "integratedLfSha256": "61fb5a0837ae61a9bea17bb0e4496618a3994b03a95e8ac7bc00787ca8bae757"
+    },
+    {
+      "path": "backend/migrations/124_character_identities.sql",
+      "sourcePath": "backend/migrations/123_character_identities.sql",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "2463e323aea576366b11191997e2e9f2b79b46f7cdebc564ed12528fb8bd44ae",
+      "integratedLfSha256": "2463e323aea576366b11191997e2e9f2b79b46f7cdebc564ed12528fb8bd44ae"
+    },
+    {
+      "path": "deploy/ugc-lipsync/Dockerfile",
+      "sourcePath": "deploy/ugc-lipsync/Dockerfile",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c6f2bb66bf6145c3f02ead626888233e726ba0f94b5b8160d9e1922d54a6a7f9",
+      "integratedLfSha256": "c6f2bb66bf6145c3f02ead626888233e726ba0f94b5b8160d9e1922d54a6a7f9"
+    },
+    {
+      "path": "deploy/ugc-lipsync/MuseTalk-LICENSE",
+      "sourcePath": "deploy/ugc-lipsync/MuseTalk-LICENSE",
+      "ownership": "late-source-adapted",
+      "sourceLfSha256": "992ec5fd1dd4964cfa003665196cd0c0c10a7a5aa10109991e964eebd2c7f116",
+      "integratedLfSha256": "7de20a48441df2446be18a3b723fec673cc938659448537c8d3de28aadecc446"
+    },
+    {
+      "path": "deploy/ugc-lipsync/README.md",
+      "sourcePath": "deploy/ugc-lipsync/README.md",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a1420ed7383e66b1c0b37d613c6509808086ea1861e5f29e0ad87ffdf3c1ca09",
+      "integratedLfSha256": "a1420ed7383e66b1c0b37d613c6509808086ea1861e5f29e0ad87ffdf3c1ca09"
+    },
+    {
+      "path": "deploy/ugc-lipsync/musetalk_cpu.py",
+      "sourcePath": "deploy/ugc-lipsync/musetalk_cpu.py",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "5f3dd7da708bbb016a843083bbca76ef7e7ec2acf3e864583ec9b1d1556da1f8",
+      "integratedLfSha256": "5f3dd7da708bbb016a843083bbca76ef7e7ec2acf3e864583ec9b1d1556da1f8"
+    },
+    {
+      "path": "deploy/ugc-lipsync/runtime_manifest.py",
+      "sourcePath": "deploy/ugc-lipsync/runtime_manifest.py",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "8e650da01184d0e0519eb997619f314b1a5bb80a0cdc90a6a54373bd5996ac27",
+      "integratedLfSha256": "8e650da01184d0e0519eb997619f314b1a5bb80a0cdc90a6a54373bd5996ac27"
+    },
+    {
+      "path": "deploy/video-enhancement/README.md",
+      "sourcePath": "deploy/video-enhancement/README.md",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "0f3f4885ec5cdd8f8b183166fa2461d8ad9730f4d5396db33d08608bbb671a2a",
+      "integratedLfSha256": "0f3f4885ec5cdd8f8b183166fa2461d8ad9730f4d5396db33d08608bbb671a2a"
+    },
+    {
+      "path": "docs/design/2026-10-21-assets-account-storage-study.md",
+      "sourcePath": "docs/design/2026-10-21-assets-account-storage-study.md",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "cc96bc5496db00ead390d20b5e934c521862b889989354548df0d8c34e154fc2",
+      "integratedLfSha256": "cc96bc5496db00ead390d20b5e934c521862b889989354548df0d8c34e154fc2"
+    },
+    {
+      "path": "docs/design/2026-10-21-creative-tools.md",
+      "sourcePath": "docs/design/2026-10-21-creative-tools.md",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c099ab047082047ea544be0704c1c5fd826705a5044b3ba6a8bfdc6f101b2d14",
+      "integratedLfSha256": "c099ab047082047ea544be0704c1c5fd826705a5044b3ba6a8bfdc6f101b2d14"
+    },
+    {
+      "path": "docs/design/2026-10-22-ugc-character-identity.md",
+      "sourcePath": "docs/design/2026-10-22-ugc-character-identity.md",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "750100a3dcf220d887c7abffa2934f36b27cae4a70b7e8393843d04fc137761e",
+      "integratedLfSha256": "750100a3dcf220d887c7abffa2934f36b27cae4a70b7e8393843d04fc137761e"
+    },
+    {
+      "path": "web/components/account-center.css",
+      "sourcePath": "web/components/account-center.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "01e5aa01c50539ab6e4eda2b41eab059bf36d843f160c846a21e644e3b75a76d",
+      "integratedLfSha256": "01e5aa01c50539ab6e4eda2b41eab059bf36d843f160c846a21e644e3b75a76d"
+    },
+    {
+      "path": "web/components/account-center.tsx",
+      "sourcePath": "web/components/account-center.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "7d0c8747c3f83652ea0314023c677cdd8ffb43284393388373c7f291bf0c1334",
+      "integratedLfSha256": "7d0c8747c3f83652ea0314023c677cdd8ffb43284393388373c7f291bf0c1334"
+    },
+    {
+      "path": "web/components/asset-library.css",
+      "sourcePath": "web/components/asset-library.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "40f229ea6537db6dfea7c6fe9b7948c3e0e227f120cbef5e806563699b0dbf4d",
+      "integratedLfSha256": "40f229ea6537db6dfea7c6fe9b7948c3e0e227f120cbef5e806563699b0dbf4d"
+    },
+    {
+      "path": "web/components/asset-library.tsx",
+      "sourcePath": "web/components/asset-library.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c893542ce459b5bc626510875fcefbaec4f7e27eff2efe312251431ca6d70b27",
+      "integratedLfSha256": "c893542ce459b5bc626510875fcefbaec4f7e27eff2efe312251431ca6d70b27"
+    },
+    {
+      "path": "web/components/asset-management.css",
+      "sourcePath": "web/components/asset-management.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "531253efabaa645b58fd00b71b2acdcde67ab855fa58eab1d19452ab28f38b42",
+      "integratedLfSha256": "531253efabaa645b58fd00b71b2acdcde67ab855fa58eab1d19452ab28f38b42"
+    },
+    {
+      "path": "web/components/asset-management.tsx",
+      "sourcePath": "web/components/asset-management.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "87d1708b4c8ad229adf2283db7b322fe4a3d3e0cf8a52eefe453887731899804",
+      "integratedLfSha256": "87d1708b4c8ad229adf2283db7b322fe4a3d3e0cf8a52eefe453887731899804"
+    },
+    {
+      "path": "web/components/asset-reuse.css",
+      "sourcePath": "web/components/asset-reuse.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "24c38f81d4dcd0cd0ac8612f5ecfc1a807693a22506eb8bec8630f32d5fed247",
+      "integratedLfSha256": "24c38f81d4dcd0cd0ac8612f5ecfc1a807693a22506eb8bec8630f32d5fed247"
+    },
+    {
+      "path": "web/components/asset-reuse.tsx",
+      "sourcePath": "web/components/asset-reuse.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "1cfc981c847d6e5eda2887d5904a41fb3db5330cad7fa071d1486b8b330bf2c5",
+      "integratedLfSha256": "1cfc981c847d6e5eda2887d5904a41fb3db5330cad7fa071d1486b8b330bf2c5"
+    },
+    {
+      "path": "web/components/asset-trash.css",
+      "sourcePath": "web/components/asset-trash.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "6e0d4b47782a50a774417cddf53f6c7df29e09f57ec9ad6f48687ff66a9f707e",
+      "integratedLfSha256": "6e0d4b47782a50a774417cddf53f6c7df29e09f57ec9ad6f48687ff66a9f707e"
+    },
+    {
+      "path": "web/components/asset-trash.tsx",
+      "sourcePath": "web/components/asset-trash.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "f9e2e9ea40853e49e299618ac814401680215d7c05334a662711e9fc932b6614",
+      "integratedLfSha256": "f9e2e9ea40853e49e299618ac814401680215d7c05334a662711e9fc932b6614"
+    },
+    {
+      "path": "web/components/character-identity-generation.tsx",
+      "sourcePath": "web/components/character-identity-generation.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a716c0ce2b0755ef80c789963ee6c4bb61edb0dc3e01f6b638f5d670a4d93f4e",
+      "integratedLfSha256": "a716c0ce2b0755ef80c789963ee6c4bb61edb0dc3e01f6b638f5d670a4d93f4e"
+    },
+    {
+      "path": "web/components/character-identity-panel.css",
+      "sourcePath": "web/components/character-identity-panel.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "cfb18fe08dfb2f24940b402f55a5e9ee391a187bfbad558dbcd718b55f727c8f",
+      "integratedLfSha256": "cfb18fe08dfb2f24940b402f55a5e9ee391a187bfbad558dbcd718b55f727c8f"
+    },
+    {
+      "path": "web/components/character-identity-panel.tsx",
+      "sourcePath": "web/components/character-identity-panel.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "f167aa309829bec63b792be856142e0d6b79d81084716f1a64065c0bc0e247f0",
+      "integratedLfSha256": "f167aa309829bec63b792be856142e0d6b79d81084716f1a64065c0bc0e247f0"
+    },
+    {
+      "path": "web/components/creative-media-source.tsx",
+      "sourcePath": "web/components/creative-media-source.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "4435f1464c7d60b3cf5e9971692e50b8b96f1544591b2bb738a59c5cc3eee66d",
+      "integratedLfSha256": "4435f1464c7d60b3cf5e9971692e50b8b96f1544591b2bb738a59c5cc3eee66d"
+    },
+    {
+      "path": "web/components/creative-tool-image.tsx",
+      "sourcePath": "web/components/creative-tool-image.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "96a03298f5d0b55bbfe9fc67455a636fced537c08048d361f4ee2aeeb4569b6a",
+      "integratedLfSha256": "96a03298f5d0b55bbfe9fc67455a636fced537c08048d361f4ee2aeeb4569b6a"
+    },
+    {
+      "path": "web/components/creative-tools.css",
+      "sourcePath": "web/components/creative-tools.css",
+      "ownership": "late-source-adapted",
+      "sourceLfSha256": "23d1fbcc339adcaa516722d6b5ac0f72924c09793cc582ab1d20f352d2c4cdca",
+      "integratedLfSha256": "cdcb0de8a94ada16cf1bfc7b531fd6025d3e405c5de25df456a8a3db307e1d31"
+    },
+    {
+      "path": "web/components/creative-tools.tsx",
+      "sourcePath": "web/components/creative-tools.tsx",
+      "ownership": "late-source-adapted",
+      "sourceLfSha256": "b1da8cfa42f3bcb1d2e6100475736c8a9bd2bbb2765e5de4b75050848fd77d0d",
+      "integratedLfSha256": "6f89178e4082eff099aca07da426d73223ec91f8a17a0ffe4d87c943fafbbb83"
+    },
+    {
+      "path": "web/components/creative-video-form.tsx",
+      "sourcePath": "web/components/creative-video-form.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "8ddf663e94bb5a6b27a648d7175992cf9b44f6224167e242cc3cb1da6cd02044",
+      "integratedLfSha256": "8ddf663e94bb5a6b27a648d7175992cf9b44f6224167e242cc3cb1da6cd02044"
+    },
+    {
+      "path": "web/components/storage-space.css",
+      "sourcePath": "web/components/storage-space.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "912dacf5eae165e4c6c01bfa52f719d9ca63707f5aa33ede41826b1c6edc0516",
+      "integratedLfSha256": "912dacf5eae165e4c6c01bfa52f719d9ca63707f5aa33ede41826b1c6edc0516"
+    },
+    {
+      "path": "web/components/storage-space.tsx",
+      "sourcePath": "web/components/storage-space.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "cc162260ad88ff752c50b1d1cf68e963582daa75551a80ad172a654c384a4955",
+      "integratedLfSha256": "cc162260ad88ff752c50b1d1cf68e963582daa75551a80ad172a654c384a4955"
+    },
+    {
+      "path": "web/components/ugc-lipsync-form.css",
+      "sourcePath": "web/components/ugc-lipsync-form.css",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "15ad4274662de1dd9fcedbcfb21f88f18f48f37581f0a0c84006c2f92d2d74f8",
+      "integratedLfSha256": "15ad4274662de1dd9fcedbcfb21f88f18f48f37581f0a0c84006c2f92d2d74f8"
+    },
+    {
+      "path": "web/components/ugc-lipsync-form.tsx",
+      "sourcePath": "web/components/ugc-lipsync-form.tsx",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c77e2bc764b4c4c2fb20342ef7572c9ec1e1631114d8fa76b31e577739949b2c",
+      "integratedLfSha256": "c77e2bc764b4c4c2fb20342ef7572c9ec1e1631114d8fa76b31e577739949b2c"
+    },
+    {
+      "path": "web/lib/orafo/asset-catalog.test.ts",
+      "sourcePath": "web/lib/orafo/asset-catalog.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "63794089c109419f662ce74ab5ebdd4f0bec5ad28ee2e56ee99275de2308d106",
+      "integratedLfSha256": "63794089c109419f662ce74ab5ebdd4f0bec5ad28ee2e56ee99275de2308d106"
+    },
+    {
+      "path": "web/lib/orafo/asset-catalog.ts",
+      "sourcePath": "web/lib/orafo/asset-catalog.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "dcec24821ef9ddac3884caad77d81c849eba12258252a81eadce524fb330dd37",
+      "integratedLfSha256": "dcec24821ef9ddac3884caad77d81c849eba12258252a81eadce524fb330dd37"
+    },
+    {
+      "path": "web/lib/orafo/asset-management.test.ts",
+      "sourcePath": "web/lib/orafo/asset-management.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "1af3841218c83587c93f6c388be716c8114e3daa18cd8a5ce4ad42788f38cc8d",
+      "integratedLfSha256": "1af3841218c83587c93f6c388be716c8114e3daa18cd8a5ce4ad42788f38cc8d"
+    },
+    {
+      "path": "web/lib/orafo/asset-management.ts",
+      "sourcePath": "web/lib/orafo/asset-management.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "d0acefd04946a34e60790e27a9ebd68f6c4ef438368996d948e8df7efa4c0d58",
+      "integratedLfSha256": "d0acefd04946a34e60790e27a9ebd68f6c4ef438368996d948e8df7efa4c0d58"
+    },
+    {
+      "path": "web/lib/orafo/asset-original-preview.test.ts",
+      "sourcePath": "web/lib/orafo/asset-original-preview.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c2b35029750f678c8a06a260f8b27d84d2579706e1c6f2720e6e2e5f17802782",
+      "integratedLfSha256": "c2b35029750f678c8a06a260f8b27d84d2579706e1c6f2720e6e2e5f17802782"
+    },
+    {
+      "path": "web/lib/orafo/asset-reuse.test.ts",
+      "sourcePath": "web/lib/orafo/asset-reuse.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "31e33e7e6294a53965302106b88dfaae53ba8bb872eeb2521ff9bccee0983c50",
+      "integratedLfSha256": "31e33e7e6294a53965302106b88dfaae53ba8bb872eeb2521ff9bccee0983c50"
+    },
+    {
+      "path": "web/lib/orafo/asset-reuse.ts",
+      "sourcePath": "web/lib/orafo/asset-reuse.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "e381de558cf4b9893be1cd4a35a190bca4a035678ff10f0c9c548875bab3898e",
+      "integratedLfSha256": "e381de558cf4b9893be1cd4a35a190bca4a035678ff10f0c9c548875bab3898e"
+    },
+    {
+      "path": "web/lib/orafo/asset-trash.test.ts",
+      "sourcePath": "web/lib/orafo/asset-trash.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "28b078e9d6d0f38570e636840fc48385623defab789a147ed5bb31ed3c92e0ef",
+      "integratedLfSha256": "28b078e9d6d0f38570e636840fc48385623defab789a147ed5bb31ed3c92e0ef"
+    },
+    {
+      "path": "web/lib/orafo/asset-trash.ts",
+      "sourcePath": "web/lib/orafo/asset-trash.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "52c9e7cc8871d4d9d0dfe84ed04eed215d3dc7a885436692f622f4739e3dbd61",
+      "integratedLfSha256": "52c9e7cc8871d4d9d0dfe84ed04eed215d3dc7a885436692f622f4739e3dbd61"
+    },
+    {
+      "path": "web/lib/orafo/character-identity.test.ts",
+      "sourcePath": "web/lib/orafo/character-identity.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "a99ab7e93be2b2a8bc972c7a758ffe03b23feab2e40255f10c777dc2469adb2f",
+      "integratedLfSha256": "a99ab7e93be2b2a8bc972c7a758ffe03b23feab2e40255f10c777dc2469adb2f"
+    },
+    {
+      "path": "web/lib/orafo/character-identity.ts",
+      "sourcePath": "web/lib/orafo/character-identity.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "ba75d09dc451d78e3215b77efbef2dde39908c038e756a82431e533adfb6ad04",
+      "integratedLfSha256": "ba75d09dc451d78e3215b77efbef2dde39908c038e756a82431e533adfb6ad04"
+    },
+    {
+      "path": "web/lib/orafo/creative-tool-generation.test.ts",
+      "sourcePath": "web/lib/orafo/creative-tool-generation.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "91b86f9be2a7f4b80044a58bdfc38df6e340ad8e125f0208012982cfc22da2b8",
+      "integratedLfSha256": "91b86f9be2a7f4b80044a58bdfc38df6e340ad8e125f0208012982cfc22da2b8"
+    },
+    {
+      "path": "web/lib/orafo/creative-tool-generation.ts",
+      "sourcePath": "web/lib/orafo/creative-tool-generation.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "ff2004c4aad1e29b91e0e4570692231c0179a799316f645e290c3f3ee0ab6228",
+      "integratedLfSha256": "ff2004c4aad1e29b91e0e4570692231c0179a799316f645e290c3f3ee0ab6228"
+    },
+    {
+      "path": "web/lib/orafo/creative-tools.test.ts",
+      "sourcePath": "web/lib/orafo/creative-tools.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "5182135b75b3d42910aeb9f1dab1355e6261e6b5d7fec6641974f4d6136d4adf",
+      "integratedLfSha256": "5182135b75b3d42910aeb9f1dab1355e6261e6b5d7fec6641974f4d6136d4adf"
+    },
+    {
+      "path": "web/lib/orafo/creative-tools.ts",
+      "sourcePath": "web/lib/orafo/creative-tools.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "e37a48cd61c9daa52887e34f50a418ab127a17ae2825fe7bb1364c74bb6969d6",
+      "integratedLfSha256": "e37a48cd61c9daa52887e34f50a418ab127a17ae2825fe7bb1364c74bb6969d6"
+    },
+    {
+      "path": "web/lib/orafo/storage-space.test.ts",
+      "sourcePath": "web/lib/orafo/storage-space.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "78053e7aa1d1f22f00e82653d88dbc8ed3fc0c33b49cb86ce37719f41972838d",
+      "integratedLfSha256": "78053e7aa1d1f22f00e82653d88dbc8ed3fc0c33b49cb86ce37719f41972838d"
+    },
+    {
+      "path": "web/lib/orafo/storage-space.ts",
+      "sourcePath": "web/lib/orafo/storage-space.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "62486b36ce9d7b1f6e4af0d01a9db411d2763c29439dd6e6663dd8889203cff3",
+      "integratedLfSha256": "62486b36ce9d7b1f6e4af0d01a9db411d2763c29439dd6e6663dd8889203cff3"
+    },
+    {
+      "path": "web/lib/orafo/ugc-lipsync.test.ts",
+      "sourcePath": "web/lib/orafo/ugc-lipsync.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "c107a958c7d2fc09b1322c497e9dce9f80ac0b73a8d58d01cde2ddc6abc9061f",
+      "integratedLfSha256": "c107a958c7d2fc09b1322c497e9dce9f80ac0b73a8d58d01cde2ddc6abc9061f"
+    },
+    {
+      "path": "web/lib/orafo/ugc-lipsync.ts",
+      "sourcePath": "web/lib/orafo/ugc-lipsync.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "1c5afd27a7cd9ee83a967cda1525d84bca9e43187ec090b946dc609dcdd64f7f",
+      "integratedLfSha256": "1c5afd27a7cd9ee83a967cda1525d84bca9e43187ec090b946dc609dcdd64f7f"
+    },
+    {
+      "path": "web/lib/orafo/user-profile.test.ts",
+      "sourcePath": "web/lib/orafo/user-profile.test.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "214a194ce2e7b975a54a522a1e75061a45a2924bcb644df260fa914c27307c7f",
+      "integratedLfSha256": "214a194ce2e7b975a54a522a1e75061a45a2924bcb644df260fa914c27307c7f"
+    },
+    {
+      "path": "web/lib/orafo/user-profile.ts",
+      "sourcePath": "web/lib/orafo/user-profile.ts",
+      "ownership": "late-source-added",
+      "sourceLfSha256": "b3ffc174f403c60c9a12f3abe9369bf84a25976de9d7009a6284c1b41c201405",
+      "integratedLfSha256": "b3ffc174f403c60c9a12f3abe9369bf84a25976de9d7009a6284c1b41c201405"
+    }
+  ],
+  "hashPolicy": "SHA-256 of UTF-8 text after CRLF to LF normalization; source hashes describe the preserved shared worktree snapshot"
+}

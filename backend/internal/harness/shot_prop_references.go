@@ -59,6 +59,15 @@ func validateShotReferenceTarget(target *ShotReferenceTargetFence) error {
 // The caller already owns the project aggregate lock. Invalid proposed/current
 // image bindings are deliberately not filtered out before validation.
 func shotPropReferencesTx(ctx context.Context, tx pgx.Tx, run Run) ([]shotPropReference, error) {
+	// A private Story run already froze every reference fact. Validate that original
+	// proof before deriving a local prop-only view; never rewrite its Run or digest.
+	if run.ReferenceFence == nil && storyReferenceEnabled(run) && run.StoryMethodMedia.Source.Target.Type == "shot" {
+		fence, err := storyPropReferenceFence(run)
+		if err != nil {
+			return nil, err
+		}
+		run.ReferenceFence = fence
+	}
 	var confirmation *ShotReferenceTargetFence
 	if run.ReferenceFence != nil {
 		confirmation = run.ReferenceFence.Target
@@ -451,4 +460,30 @@ func checkFilmPropDispatchTx(ctx context.Context, tx pgx.Tx, run Run) error {
 		return referenceFenceError()
 	}
 	return nil
+}
+
+// This compatibility view uses only the already frozen private Story proof. The
+// ordinary Run path still requires the user's explicit ReferenceFence. Current
+// PG rows may verify the view but must never fill a missing frozen identity.
+func storyPropReferenceFence(run Run) (*ReferenceFence, error) {
+	if err := validateStoryMethodMediaRun(run); err != nil {
+		return nil, err
+	}
+	source := run.StoryMethodMedia.Source
+	fence := &ReferenceFence{References: []ProjectReferenceFence{}, Target: &ShotReferenceTargetFence{EntityID: source.Target.ID, EntityRevision: source.Target.Revision, PropBindings: []ShotPropBindingFence{}}}
+	assets := []string{}
+	for _, ref := range source.ReferenceSet.Images {
+		image := ref.Image
+		if image.SourceEntityType != "prop" {
+			continue
+		}
+		fence.Target.PropBindings = append(fence.Target.PropBindings, ShotPropBindingFence{BindingID: image.BindingID, BindingRevision: image.BindingRevision})
+		fence.References = append(fence.References, ProjectReferenceFence{EntityID: image.SourceEntityID, TakeID: image.TakeID, AssetID: image.AssetID, SourceVersion: ReferenceSourceVersion{EntityRevision: image.SourceEntityRevision, TakeRevision: image.TakeRevision, SHA256: image.SHA256, BindingID: image.BindingID, BindingRevision: image.BindingRevision}})
+		assets = append(assets, image.AssetID)
+	}
+	// These asset IDs are validation inputs, never assigned back to the Run.
+	if err := validateReferenceFence(CreateRunRequest{Modality: run.Modality, ReferenceAssetIDs: assets, ReferenceFence: fence}); err != nil {
+		return nil, err
+	}
+	return fence, nil
 }

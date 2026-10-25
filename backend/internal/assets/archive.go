@@ -47,8 +47,34 @@ func (a *StagedArchive) Discard() error {
 	return err
 }
 
-// Publish is called only after the importer admits the complete SQL graph and
-// its workspace quota. It is idempotent for this stage, and keeps old CAS bytes.
+// Inspect is read-only. A missing local cache does not disprove a remote write.
+func (a *StagedArchive) Inspect(ctx context.Context) (bool, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	path, err := a.service.Path(a.key)
+	if err != nil {
+		return false, err
+	}
+	sum, size, err := objectstore.HashFileContext(ctx, path)
+	local := err == nil
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return false, err
+	}
+	if local && (sum != a.hash || size != a.size) {
+		return false, domain.E("checksum_mismatch", "已有缓存损坏，保留故障现场")
+	}
+	remote, err := a.service.remote()
+	if err != nil {
+		return false, err
+	}
+	if remote != nil {
+		return remote.InspectImmutable(ctx, objectstore.Key(a.workspaceID, a.key), a.hash, a.size)
+	}
+	return local, nil
+}
+
+// ZIP import calls Publish only after durable intent and workspace quota
+// admission. It is idempotent for this stage, and keeps old CAS bytes.
 func (a *StagedArchive) Publish(ctx context.Context) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
