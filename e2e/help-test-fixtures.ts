@@ -41,7 +41,7 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; savedDraft?: string } = {}) {
   await mkdir(evidence, { recursive: true });
   const snapshot = projectFixture();
   const role = options.role ?? 'owner';
@@ -79,6 +79,14 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     const request = route.request(), url = new URL(request.url()), pathname = url.pathname;
     if (request.method() !== 'GET') { ledger.writes.push(`${request.method()} ${pathname}`); return route.abort('blockedbyclient'); }
     ledger.reads.push(pathname + url.search);
+    if (options.savedDraft !== undefined && pathname.startsWith('/api/v1/cache/')) {
+      const scope = { schemaVersion: 1, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', accessEpoch: '1', workspaceId: currentSession.workspace.id, actorId: currentSession.user.id, serverTime: '2026-10-25T00:00:00Z' };
+      if (pathname === '/api/v1/cache/bootstrap') return route.fulfill({ json: scope });
+      if (pathname === '/api/v1/cache/drafts') {
+        const target = Object.fromEntries(['kind', 'projectId', 'branchId', 'targetObjectId', 'threadId'].flatMap(key => url.searchParams.has(key) ? [[key, url.searchParams.get(key)]] : []));
+        return route.fulfill({ json: { draft: { ...scope, id: 'cf417fb5-0d37-482d-851f-991adbf98511', deviceId: 'af417fb5-0d37-482d-851f-991adbf98511', revision: '1', scope: target, text: options.savedDraft, classification: 'user_input', sourceRefs: [], updatedAt: scope.serverTime } } });
+      }
+    }
     const project = snapshots.find(value => pathname === `/api/v1/projects/${value.project.id}`);
     if (project) {
       if (options.unavailable && project === snapshot) return route.fulfill({ status: options.unavailable, json: { code: options.unavailable === 403 ? 'forbidden' : 'not_found', message: '隔离夹具：工程不可读取' } });

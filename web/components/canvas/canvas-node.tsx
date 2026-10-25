@@ -38,6 +38,8 @@ type CanvasNodeProps = {
  onGenerate: () => void;
  onAgent: () => void;
  onPrompt: () => void;
+ onRelations?: () => void;
+ relationRelated?: boolean;
  onReference: () => void;
  onDuplicate: () => void;
  onCopyNodes: () => void;
@@ -193,6 +195,7 @@ export function CanvasNode(props: CanvasNodeProps) {
      ref={root}
      className={`free-node graph-node graph-${node.kind}${active ? ' free-node-selected' : ''}${props.located ? ' is-located' : ''}${props.picked ? ' is-picked' : ''}${props.dropTarget ? ' is-drop' : ''}${props.reject ? ' is-reject' : ''}${props.dragging ? ' is-dragging' : ''}${props.timelineActive ? ' is-timeline' : ''}`}
      data-node={node.id}
+     data-relation-related={props.relationRelated || undefined}
      tabIndex={0}
      role="button"
      aria-selected={active}
@@ -285,6 +288,7 @@ export function CanvasNode(props: CanvasNodeProps) {
     </ContextMenuSub>}
     {!plainText && <ContextMenuItem onSelect={props.onAgent}><MessageSquare />Agent</ContextMenuItem>}
     {!plainText && <ContextMenuItem onSelect={props.onPrompt}><SlidersHorizontal />Prompt</ContextMenuItem>}
+    {props.onRelations && <ContextMenuItem onSelect={props.onRelations}><Reference />查看关系</ContextMenuItem>}
     {node.kind !== 'script' && !plainText && !audioCard && <ContextMenuItem onSelect={props.onReference}><Upload />上传画面</ContextMenuItem>}
     <ContextMenuSeparator />
     <ContextMenuItem onSelect={props.onCopyPrompt}><Copy />{plainText ? '复制文字' : '复制提示词'}</ContextMenuItem>

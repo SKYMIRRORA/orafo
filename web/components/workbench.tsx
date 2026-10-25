@@ -17,6 +17,7 @@ import DirectorConsole from '@/components/director/director-console';
 import { CanvasTutorialDialog, type CanvasTutorialAction } from '@/components/canvas/canvas-tutorial';
 import { ProgressDrawer, ProgressPill } from '@/components/canvas/canvas-progress';
 import { CanvasNode, type NodeTry } from '@/components/canvas/canvas-node';
+import { NodeRelationsButton, NodeRelationsPanel } from '@/components/canvas/node-relations';
 import { PosterEditor } from '@/components/canvas/poster-editor';
 import { PosterRepaint } from '@/components/canvas/poster-repaint';
 import { ScriptEditor } from '@/components/canvas/script-editor';
@@ -232,6 +233,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
 	const [canvasActionBusy, setCanvasActionBusy] = useState(false);
 	const canvasActionLock = useRef(false);
  const [locatedId, setLocatedId] = useState('');
+ const [relationEntityId, setRelationEntityId] = useState<string | null>(null);
+ const [relationNeighbors, setRelationNeighbors] = useState<string[]>([]);
+ useEffect(() => { setRelationEntityId(null); setRelationNeighbors([]); }, [project.id, branchId, workspaceView]);
  const locateTimer = useRef(0);
  const assistantDrafts = useRef<Record<string, string>>({});
  const assistantDraftStores = useRef(new Map<string, ReturnType<typeof useLocalConversationDraft>['client']>());
@@ -3054,6 +3058,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       onStillFrame={() => { void placeStill(node.id); }}
       onAgent={() => { setSelectedIds([node.id]); setAuxiliarySelectedId(''); setComposeTab('agent'); setDescriptionActive(false); setChatOpen(true); setAssistantFocus(value => value + 1); setShowComposer(true); setComposerFocus(value => value + 1); }}
       onPrompt={() => openDescription(node.id)}
+      onRelations={() => setRelationEntityId(node.id)}
+      relationRelated={relationNeighbors.includes(node.id)}
       onReference={() => { assetTarget.current = node.id; setSelectedIds([node.id]); setChooseAsset(true); }}
       onDuplicate={() => duplicateNode(node.id)}
       onCopyNodes={() => copySelection(actionIds)}
@@ -3178,6 +3184,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   />
   <CanvasTopActions progress={<>{onReadFilm && <button type="button" className="personal-agent-canvas-entry" aria-label="剪辑时间线" title="剪辑时间线 · 原制作素材、片段与成片" onClick={() => { void openTimeline(); }}><Scissors size={17} /></button>}{draft.kind === 'image' && onProductVisual && <button type="button" className="personal-agent-canvas-entry" aria-label="商品视觉包" title="商品视觉包 · 原图、背景比较、逐张检查与工程包" onClick={onProductVisual}><Package size={17} /></button>}<FunctionHelp topic={workspaceView === 'assets' ? 'project-assets' : workspaceView === 'anchors' ? 'references' : workspaceView === 'activity' ? 'creation-records' : workspaceView === 'dialogue' ? 'storyboard' : 'canvas'} compact className="personal-agent-canvas-entry" onOpen={onHelp} />{onUseCreationSkill&&<Select value="" onValueChange={id=>{if(isCreationSkillId(id))onUseCreationSkill(id)}}><SelectTrigger aria-label="运行创作技能" className="secondary-button" style={{width:'auto',fontSize:12}}><SelectValue placeholder="创作技能"/></SelectTrigger><SelectContent className="canvas-menu">{creationSkillIds.map(id=><SelectItem key={id} value={id}>{creationSkillName(id)}</SelectItem>)}</SelectContent></Select>}{(draft.kind === 'agent' || draft.kind === 'video') && <button type="button" className="personal-agent-canvas-entry" aria-label="制作短剧" title="制作短剧 · 首帧、视频、配音与交付" onClick={() => { setFilmProductionSelection(undefined); setFilmProductionOpen(true); }}><Clapperboard size={17} /></button>}<button type="button" className="personal-agent-canvas-entry" aria-label="打开个人智能体工作区" title="小拍 · 当前项目与选中对象" onClick={() => xiaopai.openPersonal()}><Sparkles size={17} /></button><ProgressPill summary={summary} onOpen={() => setProgressOpen(true)} /></>} onPreview={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } setPreview(true); setPlaying(false); setElapsed(0); }} onExport={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } exportProject(); }} />
   </div>
+  {!suspended && !navigationOnly && (workspaceView === 'workflow' || workspaceView === 'dialogue') && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !assetDrawer && !descriptionActive && <NodeRelationsButton title={selectedMeta.title} onClick={() => { if (!isSuspended?.()) setRelationEntityId(selectedNode.id); }} />}
+  {!suspended && !navigationOnly && relationEntityId && <NodeRelationsPanel key={`${draft.id}:${branchId ?? ''}:${relationEntityId}`} projectId={draft.id} branchId={branchId ?? ''} entityId={relationEntityId} locatableIds={shown.map(node => node.id)} onLocate={locateMention} onRelatedIds={setRelationNeighbors} isSuspended={() => isSuspended?.() ?? suspendedRef.current} onClose={() => { setRelationEntityId(null); setRelationNeighbors([]); }} />}
   {audioRefFor && <AudioReferenceBanner onAssets={() => setAssetDrawer(true)} onBack={() => { const id = audioRefFor; setAudioRefFor(null); setAssetDrawer(false); focusNode(id); }} onClose={() => { setAudioRefFor(null); setAssetDrawer(false); }} />}
   {filmProductionOpen && branchId && onSave && onRefresh && onAdoptSpeech && <FilmProduction initialSelection={filmProductionSelection} project={draft} branchId={branchId} capabilities={capabilities ?? []} production={production} onClose={() => setFilmProductionOpen(false)} onRecoverFilmPlan={onRecoverFilmPlan} onRetryFilmPlan={onRetryFilmPlan} onContinueFilmPlan={onContinueFilmPlan} onRepairFilmPlan={onRepairFilmPlan} onRebuildFilmPlan={onRebuildFilmPlan} onReviewFilmImage={onReviewFilmImage} onSave={onSave} onRefresh={onRefresh} onAdopt={adoptCandidate} onAdoptSpeech={onAdoptSpeech} onProgress={() => { setFilmProductionOpen(false); setProgressOpen(true); }} onTimeline={() => { setFilmProductionOpen(false); void openTimeline(); }} onFocus={id => { setFilmProductionOpen(false); focusNode(id); }} />}
   {filmExportOpen && branchId && onSave && <FilmExportDialog key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}`} project={draft} branchId={branchId} onSave={onSave} isCurrent={() => !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && projectRef.current.id === project.id} onClose={() => setFilmExportOpen(false)} />}
