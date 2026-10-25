@@ -140,6 +140,7 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 		s.dramaDirectorRoutes(r)
 		s.dramaMemoryRoutes(r)
 		s.dramaMemoryCommandRoutes(r)
+		s.dramaKnowledgeRoutes(r)
 		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaPrepareHTTP
 			if err := decodeDramaHTTP(w, r, &input); err != nil {

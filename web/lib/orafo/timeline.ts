@@ -9,7 +9,7 @@ export type TimelineTrack = { id: string; kind?: string; name?: string; order?: 
 export type TimelineCaption = { id: string; startTick: number; endTick: number; text: string; revision: number };
 export type TimelineSpeech = { shotId: string; takeId: string; durationMs: number };
 export type TimelineMedia = { shotId: string; takeId: string; mimeType: string; durationMs?: number };
-export type TimelineMaterial = { takeId: string; entityId: string; mimeType: string; durationMs?: number; title?: string };
+export type TimelineMaterial = { takeId: string; entityId: string; mimeType: string; durationMs?: number; title?: string; assetId?: string; selected?: boolean; sourceRunId?: string };
 export type TimelineSource = { url: string; mimeType: string; durationMs?: number };
 
 export type TimelineClip = {

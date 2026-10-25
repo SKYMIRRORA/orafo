@@ -6,9 +6,20 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/domain"
 )
 
 type dramaMemoryGuardBinding struct {
+	KnowledgeInvalidated    bool `json:"knowledgeInvalidated"`
+	KnowledgePayloadDeleted bool `json:"knowledgePayloadDeleted"`
+	KnowledgeSelections     []struct {
+		SchemaVersion int `json:"schemaVersion"`
+		Pin           struct {
+			ID     string `json:"id"`
+			Digest string `json:"digest"`
+		} `json:"pin"`
+		Entries []KnowledgeReference `json:"entries"`
+	} `json:"knowledgeSelections"`
 	MemoryInvalidated    bool `json:"memoryInvalidated"`
 	MemoryPayloadDeleted bool `json:"memoryPayloadDeleted"`
 	MemorySelections     []struct {
@@ -34,6 +45,9 @@ func validateDramaMemoryGuardTx(ctx context.Context, tx pgx.Tx, p Principal, pro
 	var b dramaMemoryGuardBinding
 	if json.Unmarshal(raw, &b) != nil {
 		return dramaAdoptionError("drama_memory_invalid", "原制作记忆绑定无法核对")
+	}
+	if err := validateDramaKnowledgeGuardTx(ctx, tx, p, project, branch, target, b); err != nil {
+		return err
 	}
 	if b.MemoryPayloadDeleted {
 		return dramaAdoptionError("drama_memory_payload_deleted", "制作记忆已遗忘，仅可查看原记录元信息")
@@ -125,10 +139,11 @@ func validateDramaMemoryGuardTx(ctx context.Context, tx pgx.Tx, p Principal, pro
 }
 func dramaMemoryReportDeleted(raw json.RawMessage) bool {
 	var v struct {
-		MemoryPayloadDeleted bool `json:"memoryPayloadDeleted"`
-		PayloadDeleted       bool `json:"payloadDeleted"`
+		MemoryPayloadDeleted    bool `json:"memoryPayloadDeleted"`
+		KnowledgePayloadDeleted bool `json:"knowledgePayloadDeleted"`
+		PayloadDeleted          bool `json:"payloadDeleted"`
 	}
-	return json.Unmarshal(raw, &v) == nil && (v.MemoryPayloadDeleted || v.PayloadDeleted)
+	return json.Unmarshal(raw, &v) == nil && (v.MemoryPayloadDeleted || v.KnowledgePayloadDeleted || v.PayloadDeleted)
 }
 func dramaMemoryReceiptDeletedTx(ctx context.Context, tx pgx.Tx, plan, artifact string) (bool, error) {
 	var raw json.RawMessage
@@ -140,7 +155,7 @@ func dramaMemoryReceiptDeletedTx(ctx context.Context, tx pgx.Tx, plan, artifact 
 	if json.Unmarshal(raw, &b) != nil {
 		return false, dramaAdoptionError("drama_memory_invalid", "原绑定无法读取")
 	}
-	return b.MemoryPayloadDeleted, nil
+	return b.MemoryPayloadDeleted || b.KnowledgePayloadDeleted, nil
 }
 func validateDramaAdoptionMemoryTx(ctx context.Context, tx pgx.Tx, p Principal, project, branch, target, task string, generation int) error {
 	var raw json.RawMessage
@@ -148,4 +163,39 @@ func validateDramaAdoptionMemoryTx(ctx context.Context, tx pgx.Tx, p Principal, 
 		return e
 	}
 	return validateDramaMemoryGuardTx(ctx, tx, p, project, branch, target, raw)
+}
+
+// Current knowledge eligibility is also used by the read-only adoptability view.
+func validateDramaKnowledgeGuardTx(ctx context.Context, tx pgx.Tx, p Principal, project, branch, target string, b dramaMemoryGuardBinding) error {
+	if b.KnowledgePayloadDeleted {
+		return dramaAdoptionError("drama_knowledge_payload_deleted", "知识输入已撤回或改版，仅可查看原记录元信息")
+	}
+	if b.KnowledgeInvalidated {
+		return dramaAdoptionError("drama_knowledge_invalidated", "固定知识或许可已变化，须重新明确选用")
+	}
+	for _, selected := range b.KnowledgeSelections {
+		if selected.SchemaVersion != 1 || !domain.ValidID(selected.Pin.ID) || !domain.ValidSHA256(selected.Pin.Digest) {
+			return dramaAdoptionError("drama_knowledge_invalid", "原知识预览pin身份不完整")
+		}
+		var refs json.RawMessage
+		var digest string
+		var invalidated, deleted bool
+		var maxEntries, maxCharacters int
+		if e := tx.QueryRow(ctx, `SELECT refs,preview_digest,invalidated,payload_deleted,max_entries,max_characters FROM drama_knowledge_previews WHERE command_id=$1 AND workspace_id=$2 AND actor_id=$3 AND project_id=$4 AND branch_id=$5 AND target_object_id=$6 FOR SHARE`, selected.Pin.ID, p.WorkspaceID, p.UserID, project, branch, target).Scan(&refs, &digest, &invalidated, &deleted, &maxEntries, &maxCharacters); e != nil {
+			return e
+		}
+		var original []KnowledgeReference
+		if json.Unmarshal(refs, &original) != nil || invalidated || deleted || digest != selected.Pin.Digest || len(original) != len(selected.Entries) {
+			return dramaAdoptionError("drama_knowledge_invalidated", "原知识预览失效或不属于当前采用范围")
+		}
+		for i := range original {
+			if original[i] != selected.Entries[i] {
+				return dramaAdoptionError("drama_knowledge_invalid", "知识选择不是原预览的完整固定组")
+			}
+		}
+		if _, e := ReadKnowledgeReferencesTx(ctx, tx, p, original, maxEntries, maxCharacters); e != nil {
+			return e
+		}
+	}
+	return nil
 }

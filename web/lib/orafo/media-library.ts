@@ -120,7 +120,7 @@ export async function finishLibraryUpload(id: string, transport: Transport = api
 }
 
 export async function uploadLibraryFile(input: {
-  file: File; projectId: string; branchId: string; session: Session; resume?: LibraryUpload; signal?: AbortSignal;
+  file: File; projectId: string; branchId: string; session: Session; entityId?: string; resume?: LibraryUpload; signal?: AbortSignal;
   onProgress?: (progress: LibraryUploadProgress) => void; transport?: Transport;
 }): Promise<LibraryUpload> {
   const { file, projectId, branchId, signal, onProgress } = input;
@@ -135,12 +135,12 @@ export async function uploadLibraryFile(input: {
   let current: LibraryUpload;
   if (input.resume) {
     current = await readLibraryUpload(input.resume.id, transport);
-    if (current.projectId !== projectId || current.branchId !== branchId || current.sha256 !== sha256 || current.size !== file.size || current.name !== file.name || current.kind !== media.kind) throw new Error("文件与这项上传的原件不一致，请重新选择同一个文件");
+    if (current.projectId !== projectId || current.branchId !== branchId || input.entityId !== undefined && current.entityId !== input.entityId || current.sha256 !== sha256 || current.size !== file.size || current.name !== file.name || current.kind !== media.kind) throw new Error("文件与这项上传的原件不一致，请重新选择同一个文件");
   } else {
     const id = crypto.randomUUID();
-    let entityId: string | undefined;
+    let entityId = input.entityId;
     // Plain imported text is a reference document, not a replacement story script.
-    if (media.kind === "text") {
+    if (media.kind === "text" && !entityId) {
       const snapshot = await loadLibrarySnapshot(projectId);
       if (snapshot.project.branchId !== branchId) throw new Error("当前方案已变化，请刷新后重新上传");
       entityId = crypto.randomUUID();

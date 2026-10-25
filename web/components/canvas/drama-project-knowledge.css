@@ -1,0 +1,33 @@
+.drama-project-knowledge { border-top:1px solid var(--line,#303434); margin:22px 0; padding:15px 0; min-width:0; overflow-wrap:anywhere; }
+.drama-project-knowledge summary,.drama-knowledge-trace summary { padding:10px 0; cursor:pointer; font-size:13px; }
+.drama-project-knowledge fieldset { min-width:0; padding:0; border:0; margin:12px 0; }
+.drama-knowledge-search { display:flex; flex-direction:column; gap:8px; font-size:13px; margin:12px 0; }
+.drama-knowledge-search input { min-width:0; width:100%; padding:10px 11px; font:inherit; color:inherit; background:var(--surface,#181c1c); border:1px solid var(--line,#343a3a); border-radius:6px; }
+.drama-knowledge-options { margin:16px 0; padding:0; list-style:none; }
+.drama-knowledge-options>li { padding:15px 0; border-top:1px solid var(--line,#303434); }
+.drama-knowledge-options>li>label,.drama-knowledge-confirm { display:flex; align-items:flex-start; gap:10px; line-height:1.8; }
+.drama-knowledge-options strong,.drama-knowledge-source h4,.drama-knowledge-usage h4 { font-size:16px; font-weight:500; }
+.drama-project-knowledge small,.drama-knowledge-trace small { display:block; color:var(--muted-foreground,#9babab); font-size:12px; line-height:1.8; }
+.drama-knowledge-source { padding:12px 0; min-width:0; overflow-wrap:anywhere; }
+.drama-knowledge-source p,.drama-knowledge-source dd { white-space:pre-wrap; line-height:1.85; font-size:16px; }
+.drama-knowledge-source dl { margin:16px 0; }.drama-knowledge-source dt { margin-top:16px; font-size:13px; color:var(--muted-foreground,#9babab); }.drama-knowledge-source dd { margin:6px 0; }
+.drama-knowledge-source ul,.drama-knowledge-usage ul,.drama-knowledge-usage ol { padding-left:20px; }.drama-knowledge-source a { color:var(--accent,#b3eed6); text-decoration:underline; text-underline-offset:3px; }
+.drama-knowledge-batch { margin:20px 0; padding:12px 0; border-block:1px solid var(--line,#303434); }
+.drama-knowledge-raw { margin:12px 0; padding:12px 0; font:inherit; font-size:13px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
+.drama-knowledge-confirm { font-size:13px; margin:16px 0; }.drama-knowledge-confirm input { flex:none; }
+.drama-knowledge-trace { min-width:0; overflow-wrap:anywhere; margin:10px 0; }.drama-knowledge-usage { padding:15px 0; }.drama-knowledge-usage li { margin:12px 0; line-height:1.8; }
+.drama-project-knowledge [role=alert],.drama-knowledge-trace [role=alert] { color:#f0b2a9; line-height:1.8; }
+.drama-project-knowledge [aria-label="已选固定知识引用"] li,.drama-project-knowledge>details li { padding:10px 0; line-height:1.8; overflow-wrap:anywhere; }
+.drama-project-knowledge [aria-label="已选固定知识引用"] button,.drama-project-knowledge>details button { margin:8px 0; display:flex; }
+.knowledge-model-input { min-width:0; margin-top:24px; padding-top:20px; border-top:1px solid var(--line,#343a3a); overflow-wrap:anywhere; }
+.knowledge-model-input h3 { margin:0 0 12px; font-size:16px; font-weight:500; }
+.knowledge-model-input p,.knowledge-model-input li { font-size:13px; line-height:1.8; }
+.knowledge-model-input summary { padding:12px 0; font-size:13px; cursor:pointer; }
+.knowledge-model-input fieldset { display:flex; flex-direction:column; gap:16px; margin:14px 0; padding:0; border:0; }
+.knowledge-model-input .knowledge-idea-label { display:flex; flex-direction:column; gap:8px; min-width:0; font-size:13px; }
+.knowledge-model-input textarea,.knowledge-model-input input[type=datetime-local] { min-width:0; max-width:100%; width:100%; min-height:44px; padding:10px 11px; color:inherit; background:var(--bg,#181c1c); border:1px solid var(--line,#343a3a); border-radius:6px; font:inherit; font-size:16px; }
+.knowledge-model-input button { min-height:44px; border:1px solid var(--line,#343a3a); border-radius:6px; padding:9px 12px; color:inherit; background:transparent; font:inherit; font-size:13px; }
+.knowledge-model-input button:disabled { opacity:.45; cursor:default; }
+.knowledge-model-input button:focus-visible,.knowledge-model-input input:focus-visible,.knowledge-model-input textarea:focus-visible,.knowledge-model-input summary:focus-visible { outline:2px solid #f1f5f3; outline-offset:3px; }
+.knowledge-model-input [role=alert] { color:#f0b2a9; }
+@media(max-width:740px) { .drama-knowledge-source { width:100%; }.drama-project-knowledge fieldset>button { min-height:44px; }.drama-knowledge-source dd ul { padding-left:18px; } }

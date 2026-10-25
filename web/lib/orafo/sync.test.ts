@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Project, Shot } from "@/lib/studio";
 import { planCommands, type PlannedCommand } from "./diff";
-import { ids, snapshotFixture } from "./fixtures";
+import { boardId, ids, snapshotFixture } from "./fixtures";
 import { OrafoApiError } from "./http";
 import { snapshotToProject, type SyncIndex } from "./mapping";
 import { applyResult, ProjectSync } from "./sync";
 import { creationSkillFingerprint } from "./creation-skills";
 import type { CommandResult, Snapshot } from "./types";
+import { ProjectEditDraftJournal } from "./project-edit-draft";
 
 type Sent = { command: PlannedCommand; expected: Record<string, number> };
 
@@ -41,6 +42,316 @@ const rename = (project: Project, title: string): Project => ({ ...project, char
 const adopt = (project: Project, edit: Partial<Shot> = {}): Project => ({ ...project, shots: project.shots.map((s) => (s.id === ids.shot1 ? { ...s, takeId: ids.takeNew, ...edit } : s)) });
 const conflict = () => new OrafoApiError(409, { code: "revision_conflict", message: "作品已被修改" });
 const bare = (): Snapshot => ({ ...snapshotFixture(), entities: [], boardItems: [], relations: [], takes: [], clips: [] });
+
+class EditDraftStorage {
+  rows = new Map<string, string>();
+  failWrites = false;
+  get length() { return this.rows.size; }
+  key(index: number) { return [...this.rows.keys()][index] ?? null; }
+  getItem(key: string) { return this.rows.get(key) ?? null; }
+  setItem(key: string, value: string) { if (this.failWrites) throw new Error("QuotaExceededError"); this.rows.set(key, value); }
+  removeItem(key: string) { this.rows.delete(key); }
+}
+const editScope = { workspaceId: "workspace", userId: "user", projectId: ids.project, branchId: ids.branch };
+function durableHarness(storage: EditDraftStorage, database: Snapshot, writer: string, send?: (command: PlannedCommand) => Promise<void>) {
+  const errors: string[] = [], remote: Project[] = [];
+  const transport = vi.fn(async (command: PlannedCommand): Promise<CommandResult> => {
+    await send?.(command);
+    const id = String(command.payload.id ?? "");
+    const entity = database.entities.find(item => item.id === id);
+    if (entity) {
+      if (typeof command.payload.title === "string") entity.title = command.payload.title;
+      if (typeof command.payload.content === "string") entity.content = command.payload.content;
+      if (command.payload.properties) entity.properties = command.payload.properties as Record<string, unknown>;
+      entity.revision += 1;
+    }
+    database.project.revision += 1;
+    return { commandId: crypto.randomUUID(), projectRevision: database.project.revision, revisions: entity ? { [entity.id]: entity.revision } : {} };
+  });
+  const journal = new ProjectEditDraftJournal(editScope, storage, writer);
+  const sync = new ProjectSync({ initial: snapshotToProject(structuredClone(database)), editJournal: journal, transport,
+    fetchSnapshot: async () => structuredClone(database), onRemote: project => remote.push(project), onError: message => errors.push(message), debounceMs: 500 });
+  return { sync, journal, transport, errors, remote };
+}
+
+describe("durable project edit recovery", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  it("journals before debounce and reopens content under a non-dispatching recovery hold", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture();
+    const first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "刷新前最后输入🙂"));
+    expect(first.journal.read().entry?.draft.characters.find(card => card.id === ids.char2)?.title).toBe("刷新前最后输入🙂");
+    expect(first.transport).not.toHaveBeenCalled(); first.sync.dispose();
+    const reopened = durableHarness(storage, database, "new");
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("刷新前最后输入🙂");
+    expect(reopened.sync.editRecovery?.kind).toBe("recovered");
+    reopened.sync.resume(); reopened.sync.flushNow(); await reopened.sync.flush(); await vi.advanceTimersByTimeAsync(30000);
+    expect(reopened.transport).not.toHaveBeenCalled(); expect(reopened.sync.hasPendingEdits).toBe(true); reopened.sync.dispose();
+  });
+  it("retains closing edits without treating fire-and-forget flush as an acknowledgement", () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old", () => new Promise(() => undefined));
+    first.sync.update(rename(first.sync.project, "关页原稿")); first.sync.flushNow();
+    expect(first.transport).toHaveBeenCalled(); expect(first.journal.read().entry).not.toBeNull(); first.sync.dispose();
+    const reopened = durableHarness(storage, database, "new"); expect(reopened.sync.editRecovery?.kind).toBe("recovered"); reopened.sync.dispose();
+  });
+  it("keeps the latest draft through the in-flight window and clears only after real matching readback", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(); let release!: () => void;
+    const first = durableHarness(storage, database, "old", () => new Promise(resolve => { release = resolve; }));
+    first.sync.update(rename(first.sync.project, "提交中的原稿")); const saving = first.sync.flush();
+    expect(first.journal.read().entry).not.toBeNull();
+    first.sync.update(rename(first.sync.project, "提交时继续写的新稿"));
+    const reopened = durableHarness(storage, database, "new");
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("提交时继续写的新稿"); reopened.sync.dispose();
+    // The first POST can finish, but the next queued edit is still unconfirmed.
+    first.sync.dispose(); release(); await saving;
+    expect(first.journal.read().entry?.draft.characters.find(card => card.id === ids.char2)?.title).toBe("提交时继续写的新稿");
+    const confirmed = durableHarness(new EditDraftStorage(), snapshotFixture(), "ordinary");
+    confirmed.sync.update(rename(confirmed.sync.project, "已真实回读")); await confirmed.sync.flush();
+    expect(confirmed.journal.read().entry).toBeNull(); confirmed.sync.dispose();
+  });
+  it("keeps both versions on a changed canonical revision and never auto-merges or sends", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "本机冲突稿")); first.sync.dispose();
+    const entity = database.entities.find(card => card.id === ids.char2)!; entity.title = "另一端新稿"; entity.revision++; database.project.revision++;
+    const reopened = durableHarness(storage, database, "new");
+    expect(reopened.sync.editRecovery?.kind).toBe("conflict"); await expect(reopened.sync.saveRecoveredEdits()).rejects.toThrow("服务端版本已变化");
+    expect(reopened.transport).not.toHaveBeenCalled(); await reopened.sync.viewServerVersion();
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("另一端新稿");
+    reopened.sync.viewRecoveredEdits(); expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("本机冲突稿");
+    expect(reopened.journal.read().entry).not.toBeNull(); reopened.sync.dispose();
+  });
+  it("saves a recovered edit only by explicit action against the unchanged fresh basis", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "明确保存的恢复稿")); first.sync.dispose();
+    const reopened = durableHarness(storage, database, "new"); await reopened.sync.saveRecoveredEdits();
+    expect(reopened.transport).toHaveBeenCalled(); expect(reopened.sync.editRecovery).toBeNull(); expect(reopened.journal.read().entry).toBeNull(); reopened.sync.dispose();
+  });
+  it("keeps refused recovery held without retrying and preserves the local bytes", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "拒绝后仍在")); first.sync.dispose();
+    const reopened = durableHarness(storage, database, "new", async () => { throw new OrafoApiError(403, { code: "forbidden", message: "无权限" }); });
+    await expect(reopened.sync.saveRecoveredEdits()).rejects.toThrow("本机内容已保留"); const count = reopened.transport.mock.calls.length;
+    reopened.sync.resume(); await vi.advanceTimersByTimeAsync(30000); expect(reopened.transport).toHaveBeenCalledTimes(count);
+    expect(reopened.journal.read().entry?.draft.characters.find(card => card.id === ids.char2)?.title).toBe("拒绝后仍在"); reopened.sync.dispose();
+  });
+  it("requires a current second-stage server token and rejects stale confirmation without dispatch", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "本机保留")); first.sync.dispose();
+    database.project.revision++;
+    const reopened = durableHarness(storage, database, "new"), token = reopened.sync.editRecovery!.serverVersion;
+    database.project.revision++;
+    await expect(reopened.sync.saveRecoveredEdits({ expectedServerVersion: token })).rejects.toThrow("版本又有变化");
+    expect(reopened.transport).not.toHaveBeenCalled();
+    await reopened.sync.saveRecoveredEdits({ expectedServerVersion: reopened.sync.editRecovery!.serverVersion });
+    expect(reopened.sync.editRecovery).toBeNull(); expect(database.entities.find(card => card.id === ids.char2)?.title).toBe("本机保留"); reopened.sync.dispose();
+  });
+  it("preserves typing during explicit recovery save as a separately held revision", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "本次确认稿")); first.sync.dispose();
+    let release!: () => void, wait = true;
+    const reopened = durableHarness(storage, database, "new", () => wait ? new Promise(resolve => { release = resolve; wait = false; }) : Promise.resolve());
+    const saving = reopened.sync.saveRecoveredEdits(); await vi.waitFor(() => expect(reopened.transport).toHaveBeenCalled());
+    reopened.sync.update(rename(reopened.sync.project, "保存期间继续输入的新稿")); release(); await saving;
+    expect(database.entities.find(card => card.id === ids.char2)?.title).toBe("本次确认稿");
+    expect(reopened.sync.editRecovery?.kind).toBe("recovered");
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("保存期间继续输入的新稿");
+    expect(reopened.journal.read().entry?.draft.characters.find(card => card.id === ids.char2)?.title).toBe("保存期间继续输入的新稿");
+    await reopened.sync.saveRecoveredEdits(); expect(reopened.sync.editRecovery).toBeNull(); reopened.sync.dispose();
+  });
+  it("keeps quota-failed newer RAM text through fresh reads and explicit save instead of saving an older slot", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "已在磁盘的旧稿")); first.sync.dispose();
+    const reopened = durableHarness(storage, database, "new"); storage.failWrites = true;
+    reopened.sync.update(rename(reopened.sync.project, "配额不足时的新稿")); await reopened.sync.refresh();
+    expect(reopened.sync.editRecovery?.savedLocally).toBe(false);
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("配额不足时的新稿");
+    expect(reopened.journal.read().entry?.draft.characters.find(card => card.id === ids.char2)?.title).toBe("已在磁盘的旧稿");
+    await reopened.sync.saveRecoveredEdits();
+    expect(database.entities.find(card => card.id === ids.char2)?.title).toBe("配额不足时的新稿"); expect(reopened.sync.editRecovery).toBeNull(); reopened.sync.dispose();
+  });
+  it("does not let flush, background auth, entity creation or proposal adoption release recovery", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "只能明确保存")); first.sync.dispose();
+    const reopened = durableHarness(storage, database, "new");
+    await expect(reopened.sync.ensureEntity(ids.char2)).rejects.toThrow("恢复稿");
+    await expect(reopened.sync.adoptCreationSkill(reopened.sync.project, "source", () => "source")).rejects.toThrow("恢复稿");
+    reopened.sync.resume(); await reopened.sync.retryRefusedEdits(); reopened.sync.flushNow(); await reopened.sync.flush();
+    expect(reopened.transport).not.toHaveBeenCalled(); expect(reopened.journal.read().entry).not.toBeNull(); reopened.sync.dispose();
+  });
+  it("does not overwrite another window's alternate draft when confirming the selected one", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), left = durableHarness(storage, database, "left");
+    left.sync.update(rename(left.sync.project, "另一窗口版本")); left.sync.dispose(); await vi.advanceTimersByTimeAsync(1);
+    const right = durableHarness(storage, database, "right"); right.sync.update(rename(right.sync.project, "本窗口版本")); right.sync.dispose();
+    const reopened = durableHarness(storage, database, "last"); expect(reopened.sync.editRecovery?.alternatives).toBeGreaterThan(0);
+    await reopened.sync.saveRecoveredEdits();
+    expect(reopened.journal.read().entry?.draft.characters.find(card => card.id === ids.char2)?.title).toBe("另一窗口版本"); reopened.sync.dispose();
+  });
+  it("stops subsequent recovery commands after the owning scope is disposed", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update({ ...rename(first.sync.project, "人物编辑"), title: "工程编辑" }); first.sync.dispose();
+    let release!: () => void;
+    const reopened = durableHarness(storage, database, "new", () => new Promise(resolve => { release = resolve; }));
+    const saving = reopened.sync.saveRecoveredEdits(); await vi.waitFor(() => expect(reopened.transport).toHaveBeenCalledTimes(1));
+    reopened.sync.dispose(); release(); await expect(saving).rejects.toThrow("范围已离开");
+    expect(reopened.transport).toHaveBeenCalledTimes(1); expect(reopened.journal.read().entry).not.toBeNull();
+  });
+  it("clears an obsolete quota-era slot after the newest ordinary edit is confirmed on the server", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), current = durableHarness(storage, database, "ordinary");
+    current.sync.update(rename(current.sync.project, "旧A副本")); storage.failWrites = true;
+    current.sync.update(rename(current.sync.project, "已服务端保存的新B")); await current.sync.flush();
+    expect(database.entities.find(card => card.id === ids.char2)?.title).toBe("已服务端保存的新B");
+    expect(current.journal.read().entry).toBeNull(); current.sync.dispose();
+    const reopened = durableHarness(storage, database, "new"); expect(reopened.sync.editRecovery).toBeNull();
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("已服务端保存的新B"); reopened.sync.dispose();
+  });
+  it("stops subsequent ordinary commands after scope disposal and retains the recovery slot", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(); let release!: () => void;
+    const current = durableHarness(storage, database, "ordinary", () => new Promise(resolve => { release = resolve; }));
+    current.sync.update({ ...rename(current.sync.project, "人物新编辑"), title: "工程新编辑" });
+    const saving = current.sync.flush(); await vi.waitFor(() => expect(current.transport).toHaveBeenCalledTimes(1));
+    current.sync.dispose(); release(); await saving;
+    expect(current.transport).toHaveBeenCalledTimes(1); expect(current.journal.read().entry).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(30000); expect(current.transport).toHaveBeenCalledTimes(1);
+  });
+  it("serializes an explicit recovery click without admitting a second save attempt", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "原确认稿")); first.sync.dispose(); let release!: () => void;
+    const reopened = durableHarness(storage, database, "new", () => new Promise(resolve => { release = resolve; }));
+    const saving = reopened.sync.saveRecoveredEdits(); await vi.waitFor(() => expect(reopened.transport).toHaveBeenCalledTimes(1));
+    await expect(reopened.sync.saveRecoveredEdits()).rejects.toThrow("正在核对保存"); release(); await saving;
+    expect(reopened.transport).toHaveBeenCalledTimes(1); reopened.sync.dispose();
+  });
+  it("reports damaged durable records without hiding or deleting their original bytes", () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "原本有效的草稿")); first.sync.dispose();
+    const key = [...storage.rows.keys()][0]; storage.rows.set(key, "{damaged-original");
+    const reopened = durableHarness(storage, database, "new");
+    expect(reopened.sync.editRecovery?.kind).toBe("storage-error"); expect(reopened.sync.editRecovery?.savedLocally).toBe(false);
+    expect(storage.rows.get(key)).toBe("{damaged-original"); expect(reopened.transport).not.toHaveBeenCalled(); reopened.sync.dispose();
+  });
+  it("recovers only the actual local delta and preserves fresh unrelated fields, added nodes and take selection", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "只改这个角色名")); first.sync.dispose();
+    const newCharacter = "44444444-4444-4444-8444-444444444450", newShot = "44444444-4444-4444-8444-444444444451";
+    database.project.name = "服务端新工程名"; database.project.revision++; database.brief!.style = "服务端新风格"; database.brief!.revision++;
+    database.entities.find(entity => entity.id === ids.char1)!.content = "服务端新角色说明";
+    database.entities.push({ id: newCharacter, type: "character", title: "远端新角色", content: "新角色说明", properties: {}, revision: 1 }, { id: newShot, type: "shot", title: "远端新镜头", content: "新镜头说明", properties: { shotNumber: 4 }, revision: 1 });
+    database.boardItems.push(...[newCharacter, newShot].map(entityId => ({ id: boardId(entityId), entityId, x: 200, y: 300, revision: 1 })));
+    for (const take of database.takes) if (take.entityId === ids.shot1) take.selected = take.id === ids.takeNew;
+    const reopened = durableHarness(storage, database, "new");
+    expect(reopened.sync.project).toMatchObject({ title: "服务端新工程名", style: "服务端新风格" });
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char1)?.prompt).toBe("服务端新角色说明");
+    expect(reopened.sync.project.characters.find(card => card.id === newCharacter)?.title).toBe("远端新角色");
+    expect(reopened.sync.project.shots.find(card => card.id === newShot)?.title).toBe("远端新镜头");
+    expect(reopened.sync.project.shots.find(card => card.id === ids.shot1)?.takeId).toBe(ids.takeNew);
+    await expect(reopened.sync.saveRecoveredEdits()).rejects.toThrow("服务端版本已变化"); expect(reopened.transport).not.toHaveBeenCalled();
+    await reopened.sync.saveRecoveredEdits({ expectedServerVersion: reopened.sync.editRecovery!.serverVersion });
+    expect(reopened.transport.mock.calls.map(([command]) => ({ type: command.type, id: command.payload.id }))).toEqual([{ type: "entity.update", id: ids.char2 }]);
+    expect(database.project.name).toBe("服务端新工程名"); expect(database.entities.some(entity => entity.id === newShot)).toBe(true); reopened.sync.dispose();
+  });
+  it("does not turn fresh server data into user intent when typing after recovery or a later read", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update(rename(first.sync.project, "最初本机编辑")); first.sync.dispose();
+    database.project.name = "服务端名称一"; database.project.revision++;
+    const reopened = durableHarness(storage, database, "new");
+    reopened.sync.update(rename(reopened.sync.project, "后来继续输入"));
+    database.project.name = "服务端名称二"; database.project.revision++;
+    database.entities.find(entity => entity.id === ids.char1)!.content = "后来远端角色说明";
+    await reopened.sync.refresh();
+    expect(reopened.sync.project.title).toBe("服务端名称二");
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char1)?.prompt).toBe("后来远端角色说明");
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("后来继续输入");
+    expect(reopened.transport).not.toHaveBeenCalled();
+    await reopened.sync.saveRecoveredEdits({ expectedServerVersion: reopened.sync.editRecovery!.serverVersion });
+    expect(database.project.name).toBe("服务端名称二"); expect(reopened.sync.editRecovery).toBeNull(); reopened.sync.dispose();
+  });
+  it("retains the fresh script slot identity when only the old manuscript text was edited locally", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old");
+    first.sync.update({ ...first.sync.project, script: { ...first.sync.project.script, prompt: "原稿中未确认的本机文字" } }); first.sync.dispose();
+    const old = database.entities.find(entity => entity.id === ids.story)!, replacement = "44444444-4444-4444-8444-444444444452";
+    database.entities = database.entities.filter(entity => entity.id !== ids.story); database.entities.push({ ...old, id: replacement, title: "服务端新正文节点", content: "新节点服务端正文", revision: 1 });
+    database.boardItems = database.boardItems.filter(item => item.entityId !== ids.story); database.boardItems.push({ id: boardId(replacement), entityId: replacement, x: 0, y: 0, revision: 1 }); database.project.revision++;
+    const reopened = durableHarness(storage, database, "new");
+    expect(reopened.sync.project.script).toMatchObject({ id: replacement, title: "服务端新正文节点", prompt: "原稿中未确认的本机文字" });
+    expect(reopened.sync.editRecovery?.conflicts).toContain("script.$identity"); expect(reopened.transport).not.toHaveBeenCalled();
+    await reopened.sync.saveRecoveredEdits({ expectedServerVersion: reopened.sync.editRecovery!.serverVersion });
+    expect(reopened.transport.mock.calls.map(([command]) => ({ type: command.type, id: command.payload.id }))).toEqual([{ type: "entity.update", id: replacement }]);
+    expect(database.entities.some(entity => entity.id === ids.story)).toBe(false); reopened.sync.dispose();
+  });
+  it("keeps a fresh node's untouched fields when the user edits that newly observed node", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old"); first.sync.update(rename(first.sync.project, "原本本机角色改名")); first.sync.dispose();
+    const added = "44444444-4444-4444-8444-444444444453";
+    database.entities.push({ id: added, type: "character", title: "远端新增角色名", content: "远端初版描述", properties: {}, revision: 1 }); database.boardItems.push({ id: boardId(added), entityId: added, x: 200, y: 300, revision: 1 }); database.project.revision++;
+    const reopened = durableHarness(storage, database, "new"); reopened.sync.update({ ...reopened.sync.project, characters: reopened.sync.project.characters.map(card => card.id === added ? { ...card, prompt: "本机只编辑新增角色描述" } : card) });
+    database.entities.find(entity => entity.id === added)!.title = "远端后来的角色名称"; database.project.revision++;
+    await reopened.sync.refresh(); reopened.sync.flushNow(); reopened.sync.dispose();
+    const again = durableHarness(storage, database, "again");
+    expect(again.sync.project.characters.find(card => card.id === added)).toMatchObject({ title: "远端后来的角色名称", prompt: "本机只编辑新增角色描述" });
+    expect(again.transport).not.toHaveBeenCalled(); await again.sync.saveRecoveredEdits({ expectedServerVersion: again.sync.editRecovery!.serverVersion });
+    expect(database.entities.find(entity => entity.id === added)?.title).toBe("远端后来的角色名称"); again.sync.dispose();
+  });
+  it("preserves unrelated server changes and later local input across an explicit recovery ACK", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old"); first.sync.update(rename(first.sync.project, "本次明确提交")); first.sync.dispose();
+    let release!: () => void, wait = true;
+    const reopened = durableHarness(storage, database, "new", () => wait ? new Promise(resolve => { release = resolve; wait = false; }) : Promise.resolve());
+    const saving = reopened.sync.saveRecoveredEdits(); await vi.waitFor(() => expect(reopened.transport).toHaveBeenCalled());
+    reopened.sync.update(rename(reopened.sync.project, "回执期间后来的输入")); database.project.name = "提交期间远端新名称"; database.project.revision++;
+    release(); await saving;
+    expect(reopened.sync.project.title).toBe("提交期间远端新名称"); expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("回执期间后来的输入");
+    await reopened.sync.saveRecoveredEdits(); expect(database.project.name).toBe("提交期间远端新名称"); expect(reopened.sync.editRecovery).toBeNull(); reopened.sync.dispose();
+  });
+  it("journals the true ordinary author delta across a first ACK, fresh GET and refused later batch", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(); let release!: () => void, sends = 0;
+    const current = durableHarness(storage, database, "ordinary", () => ++sends === 1 ? new Promise(resolve => { release = resolve; }) : Promise.reject(new OrafoApiError(403, { code: "forbidden", message: "later batch refused" })));
+    current.sync.update(rename(current.sync.project, "第一批正文编辑")); const saving = current.sync.flush(); await vi.waitFor(() => expect(current.transport).toHaveBeenCalledTimes(1));
+    current.sync.update(rename(current.sync.project, "第一批期间继续输入")); database.project.name = "第一次GET远端名称B"; database.project.revision++;
+    const added = "44444444-4444-4444-8444-444444444454"; database.entities.push({ id: added, type: "character", title: "服务端新增B", content: "服务端描述B", properties: {}, revision: 1 }); database.boardItems.push({ id: boardId(added), entityId: added, x: 100, y: 200, revision: 1 });
+    release(); await saving; expect(current.transport).toHaveBeenCalledTimes(2);
+    const durable = current.journal.read().entry!; expect(durable.base.title).toBe(durable.draft.title); expect(durable.base.characters.find(card => card.id === added)).toEqual(durable.draft.characters.find(card => card.id === added));
+    current.sync.flushNow(); current.sync.dispose(); database.project.name = "重开前远端名称C"; database.project.revision++; database.entities.find(entity => entity.id === added)!.title = "服务端新增C";
+    const reopened = durableHarness(storage, database, "reopened");
+    expect(reopened.sync.project.title).toBe("重开前远端名称C"); expect(reopened.sync.project.characters.find(card => card.id === added)?.title).toBe("服务端新增C");
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("第一批期间继续输入"); expect(reopened.transport).not.toHaveBeenCalled(); reopened.sync.dispose();
+  });
+  it("selects a scoped alternate only after the current RAM draft is backed up durably", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), base = snapshotToProject(database).project;
+    const left = new ProjectEditDraftJournal(editScope, storage, "left", () => 10), right = new ProjectEditDraftJournal(editScope, storage, "right", () => 20);
+    const a = left.write(base, JSON.stringify({ old: true }), rename(base, "版本A")); right.write(base, JSON.stringify({ old: true }), rename(base, "版本B"));
+    const reopened = durableHarness(storage, database, "new");
+    expect(reopened.sync.editRecovery?.choices.map(choice => choice.revision)).toContain(a.entry!.revision);
+    reopened.sync.update(rename(reopened.sync.project, "切换前的最新RAM")); storage.failWrites = true;
+    await expect(reopened.sync.selectRecoveredDraft(a.entry!.revision)).rejects.toThrow();
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("切换前的最新RAM");
+    storage.failWrites = false; await reopened.sync.selectRecoveredDraft(a.entry!.revision);
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("版本A");
+    expect(reopened.journal.read().choices.some(entry => entry.draft.characters.find(card => card.id === ids.char2)?.title === "切换前的最新RAM")).toBe(true);
+    reopened.sync.update(rename(reopened.sync.project, "选择A后继续写"));
+    expect(reopened.journal.read().choices.some(entry => entry.draft.characters.find(card => card.id === ids.char2)?.title === "切换前的最新RAM")).toBe(true);
+    expect(reopened.transport).not.toHaveBeenCalled(); reopened.sync.dispose();
+    const reopenedAgain = durableHarness(storage, database, "again"); expect(reopenedAgain.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("选择A后继续写"); reopenedAgain.sync.dispose();
+  });
+  it("keeps the current draft when the backup commits but the selected active slot fails", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), base = snapshotToProject(database).project;
+    const left = new ProjectEditDraftJournal(editScope, storage, "left", () => 10), right = new ProjectEditDraftJournal(editScope, storage, "right", () => 20);
+    const a = left.write(base, "old", rename(base, "A")); right.write(base, "old", rename(base, "B"));
+    const reopened = durableHarness(storage, database, "new"), current = reopened.sync.project;
+    const originalSet = storage.setItem.bind(storage); let writes = 0;
+    storage.setItem = (key, value) => { if (++writes === 2) throw new Error("QuotaExceededError"); originalSet(key, value); };
+    await expect(reopened.sync.selectRecoveredDraft(a.entry!.revision)).rejects.toThrow();
+    expect(reopened.sync.project).toEqual(current); expect(reopened.sync.editRecovery?.savedLocally).toBe(false);
+    expect(reopened.journal.read().choices.some(entry => entry.draft.characters.find(card => card.id === ids.char2)?.title === "B")).toBe(true);
+    expect(reopened.transport).not.toHaveBeenCalled(); reopened.sync.dispose();
+  });
+  it("refuses another scope's revision or a missing choice without dispatch or replacing RAM", async () => {
+    const storage = new EditDraftStorage(), database = snapshotFixture(), first = durableHarness(storage, database, "old"); first.sync.update(rename(first.sync.project, "当前稿")); first.sync.dispose();
+    const other = new ProjectEditDraftJournal({ ...editScope, userId: "other-user" }, storage, "other"); const base = snapshotToProject(database).project, entry = other.write(base, "other", rename(base, "他人本机稿")).entry!;
+    const reopened = durableHarness(storage, database, "new");
+    await expect(reopened.sync.selectRecoveredDraft(entry.revision)).rejects.toThrow("不可读取");
+    await expect(reopened.sync.selectRecoveredDraft("missing-revision")).rejects.toThrow("不可读取");
+    expect(reopened.sync.project.characters.find(card => card.id === ids.char2)?.title).toBe("当前稿"); expect(reopened.transport).not.toHaveBeenCalled(); reopened.sync.dispose();
+  });
+});
 
 describe("ProjectSync", () => {
   beforeEach(() => vi.useFakeTimers());

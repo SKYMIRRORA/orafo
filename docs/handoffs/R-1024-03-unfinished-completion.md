@@ -72,6 +72,18 @@
 
 ### 执行通道故障下的精确断点
 
+### 2026-10-25 主线汇合接续（冻结 81ca3a0a）
+
+在独立`codex/unfinished-main-reconcile-20261025`正常继续`5a131f08`与fresh主线`81ca3a0a`的既有合并，未重新merge、reset或触原共享/R12树。保主线商品工作流、知识输入、时间线命令回执、紧凑创作资源页和持久编辑/位置，并保本候选的私有服务器草稿、资产/人物口型、正式进度页、图标与账号epoch保护。六处正文由root逐块保双方；代码冲突逐块合并，生成投影仅从合后权威源重新生成。
+
+迁移现行映射：已发布`123_product_detail_receipts.sql`、`124_knowledge_model_input.sql`、`125_timeline_command_receipts.sql`的stage-0 Git blob分别为`55b6ac319caa5db7fb81bfbc4920db11854261e5`、`051b805aef8286c2cbd89463704bbf6109483a43`、`8743e114547f7ef05bee4a77b03e7f32a0d4a365`，逐个与冻结MERGE_HEAD严格相同。未主线的cache改`126_cache_drafts.sql`、人物改`128_character_identities.sql`，127留模型资料任务。精确SQL校验识别旧`114_cache_drafts`/`123_cache_drafts`和`124_character_identities`的原ledger；同一canonical的两个准确旧名只补一行新名，原行/时间/正文/回执均保留，第二旧名校验错误则整批预检拒绝。旧隔离文档的123/124事实保历史，不倒写。
+
+合并专项发现并修复：auth重新核对不能对待人工确认的恢复稿发后台GET；已dispose范围与认证暂挂分开报错，后续恢复命令均停止。新的prepared timeline sender保原commandId/语义journal，同时在租约与最终写入前后核原账号epoch/identity；派发后切账号不能被标成「未派发」。旧CanvasStart输入仅在当前已验证、原新对话、local与server都空、revision0/无服务端记录/无脏写时经原draft bridge接回，已清空或保存过的空稿不会复活旧key；不覆盖已有输入，也不删除旧key。
+
+真实合后后端：迁移alias5顶层/10含子PASS，data/httpapi/harness35顶层/70含子PASS，各命令exit0且0skip/0fail，含完整126/128迁移链、草稿CAS/私有恢复、身份/来源/人物/工具/资产与FFmpeg发布栅栏。证据在本树`.local/reconcile-summary.json`及两个原始JSONL/stderr；不是商业神经引擎质量或共享部署。初轮8文件204前端有2失败，原断言保留并修实际交互；随后206项关键回归全过。最终整仓测试、类型/构建与提交在本节后续Git回执核对，不将旧3623项混成本轮新增13项的最终运行。
+
+#### 以下为上轮执行阻断时的历史断点
+
 第28项另有未验证WIP：服务器草稿代理在其`unfinished-server-drafts/orafo`独立树从`8a6fd79d`切出`codex/node-relations-20261025`，报告已用apply_patch写`web/lib/orafo/node-relations.ts`及`web/components/canvas/node-relations.tsx/.css`。普通画布挂载曾因`workspace-main`实际带inert属性而锚点失败，是否已全部落盘/挂载、类型/测试/提交必须在执行恢复后实查；尚未合入根集成树，不记第28项已完成。只读语义为当前有权限project/branch快照的一跳结构/绑定/原候选来源/当前采用/时间线clip，引用计划绝不当实际供应商消费。
 
 - 根已提交历史停在`a85cbda8`，其后兼容/焦点/记录修复尚未最终提交或推GitHub。不能把本机分支当远端已可拉取。
@@ -79,3 +91,5 @@
 - 根已运行的完整前端日志目标`.local/integrated-vitest.log`，串行Go JSON/错误目标`.local/integrated-backend.jsonl`与`.local/integrated-backend.stderr`；原会话分别42437/13862。命令启动已返回session，但最终结果没有读回；Ctrl-C字节已发送，未获得进程终止证明，不能称已停。合同生成的调用也未读回，不假定成功。
 - 最小PowerShell、cmd echo、各代理普通读取均挂起，后续write_stdin也出现挂起；已停止新增执行请求，不再靠重复启动堆积进程。先恢复执行通道并查询现有会话/日志/进程，再决定是否需要重新运行；不默认重跑整套或改变生产运行。
 - 恢复后依次核实际diff/合同产物、执行结果和新关系分支，再重建OpenAPI/types/CLI、features投影、最小受影响类型/回归，显式暂存本任务路径提交推GitHub并回读。实际服务发布和其余32组功能/作品/跨机验收仍须继续，绝不把本批集成当全部完成。
+
+本次冻结合并最终验证：233个测试文件通过、2个原文件条件跳过；3636项前端通过、3项原条件跳过，5.40秒，实际exit0。完整TypeScript通过，Vite2703模块/4.08秒通过，原大包/动态静态同源导入告警保留；Studio脚本通过。迁移匹配纯专项另exit0；PG两组共40顶层/80含子PASS、0skip/0fail，各exit0。features生成/check为116模块/106需求/782细项/321关系，历史39关联/26五档/14细项缺口不填假状态。最终源未再改，证据留本树.local；没有启动API/worker、实际模型/收费、采用或共享部署。root另有FeatureProgress契约修复2c2bcea9及节点关系/模型127后续批次，需在根最终合并后统一重建合同与其受影响验证，本次不冒充其已纳入。

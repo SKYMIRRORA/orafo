@@ -3,16 +3,17 @@ import type { components } from "./generated/api";
 import { api, OrafoApiError, type Http } from "./http";
 import type { CommandResult, Session, Snapshot } from "./types";
 import { projectMemoryGoalKey, projectMemoryPinSchema, projectMemoryPolicySchema, projectMemorySelectionSchema, type ProjectMemorySelection } from "./drama-project-memory";
+import { projectKnowledgeGoalKey, projectKnowledgePinSchema, projectKnowledgePolicySchema, projectKnowledgeSelectionSchema, type ProjectKnowledgeSelection } from "./drama-project-knowledge";
 
 export type DramaPlan = components["schemas"]["DramaProductionPlan"];
 export type DramaTask = NonNullable<DramaPlan["tasks"]>[number];
 export type DramaArtifact = NonNullable<DramaPlan["artifacts"]>[number];
-export type DramaPrepared = Omit<components["schemas"]["DramaProductionPrepared"], "request" | "preparationPolicy" | "memorySelections" | "memoryInvalidated" | "memoryPayloadDeleted"> & { request: components["schemas"]["DramaProductionPrepared"]["request"] & { expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string } }; preparationPolicy?: DramaPreparePolicy; memorySelections?: ProjectMemorySelection[]; memoryInvalidated?: boolean; memoryPayloadDeleted?: boolean };
+export type DramaPrepared = Omit<components["schemas"]["DramaProductionPrepared"], "request" | "preparationPolicy" | "memorySelections" | "memoryInvalidated" | "memoryPayloadDeleted" | "knowledgeSelections" | "knowledgeInvalidated" | "knowledgePayloadDeleted"> & { request: components["schemas"]["DramaProductionPrepared"]["request"] & { expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string } }; preparationPolicy?: DramaPreparePolicy; memorySelections?: ProjectMemorySelection[]; memoryInvalidated?: boolean; memoryPayloadDeleted?: boolean; knowledgeSelections?: ProjectKnowledgeSelection[]; knowledgeInvalidated?: boolean; knowledgePayloadDeleted?: boolean };
 export type DramaAdmission = components["schemas"]["DramaProductionAdmissionReceipt"];
 export type DramaTaskType = "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
 export type DramaScope = { workspaceId: string; userId: string; projectId: string; branchId: string; targetId: string };
-type PrepareRequest = Omit<components["schemas"]["DramaProductionPrepareRequest"], "taskType"> & { taskType: DramaTaskType; recheckFindingIds?: string[]; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string } };
-export type DramaPrepareInput = { taskType: DramaTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection } };
+type PrepareRequest = Omit<components["schemas"]["DramaProductionPrepareRequest"], "taskType"> & { taskType: DramaTaskType; recheckFindingIds?: string[]; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string } };
+export type DramaPrepareInput = { taskType: DramaTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection }; knowledge?: { key: string; selection: ProjectKnowledgeSelection } };
 export type DramaFinding = { id: string; taskId: string; generation: number; artifactId: string; finding: Record<string, unknown>; resolved: boolean; targetTaskId?: string; targetGeneration?: number; targetInputDigest?: string };
 export type DramaRework = components["schemas"]["DramaProductionReworkReceipt"];
 export type DramaHandoff = components["schemas"]["DramaProductionHandoffReceipt"];
@@ -26,6 +27,8 @@ const candidateSchema = z.object({
   baseSource: z.object({ kind: z.string(), id: z.string(), revision: z.number().int().positive(), digest }),
   baseDocumentDigest: z.string().optional(), contentDigest: digest,
   memoryInvalidated: z.boolean().optional(), memoryPayloadDeleted: z.boolean().optional(),
+  knowledgeInvalidated: z.boolean().optional(), knowledgePayloadDeleted: z.boolean().optional(),
+  knowledgeSourceUnavailable: z.boolean().optional(),
   baseView: z.object({ blocks: z.array(block) }).passthrough(),
   view: z.object({ scriptRefId: z.string(), scriptRevision: z.number().int().positive(), documentDigest: digest, blocks: z.array(block) }).passthrough(),
   mode: z.enum(["create", "patch"]).optional(), patches: z.array(z.record(z.string(), z.unknown())),
@@ -46,6 +49,7 @@ const shotCandidateSchema = z.object({
   shots: z.array(z.object({ shotId: z.string().min(1), proposalId: uuid, title: z.string(), description: z.string(), durationSeconds: z.number().positive() })).min(1).max(200),
   adoptable: z.boolean(), blockers: z.array(z.string()), adoption: z.object({ commandId: uuid, result: commandResultSchema }).nullable(),
   memoryInvalidated: z.boolean().optional(), memoryPayloadDeleted: z.boolean().optional(),
+  knowledgeInvalidated: z.boolean().optional(), knowledgePayloadDeleted: z.boolean().optional(),
 }).passthrough();
 export type DramaShotCandidate = z.infer<typeof shotCandidateSchema>;
 
@@ -59,7 +63,7 @@ const journalSchema = z.object({ version: z.literal(1), scope: z.string(), opera
 function bodyFreeDramaOperation(operation: DramaOperation): DramaOperation {
   if (!["adopt", "shot_adopt"].includes(operation.kind) || !operation.receipt) return operation;
   const receipt = operation.receipt;
-  return { ...operation, receipt: Object.fromEntries(["commandId", "projectRevision", "revisions", "replayed", "memoryPayloadDeleted"].filter(key => key in receipt).map(key => [key, receipt[key]])) };
+  return { ...operation, receipt: Object.fromEntries(["commandId", "projectRevision", "revisions", "replayed", "memoryPayloadDeleted", "knowledgePayloadDeleted"].filter(key => key in receipt).map(key => [key, receipt[key]])) };
 }
 export const dramaBudget = { maxSteps: 3, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 4096, maxDurationSeconds: 900 } as const;
 export const dramaLimits = { inputTokenLimit: 200000, outputTokenLimit: dramaBudget.maxOutputTokens, maxModelSteps: dramaBudget.maxSteps, maxToolCalls: 8, maxContextBytes: 1000000, maxContextItems: 16, maxObservationFrames: 0, maxAudioSeconds: 0, deadlineMs: dramaBudget.maxDurationSeconds * 1000, maxSchemaRepairRounds: 0, maxSemanticReworkRounds: 1 } as const;
@@ -67,7 +71,7 @@ export const dramaDirectorBudget = { ...dramaBudget, maxSteps: 6 } as const;
 export const dramaTaskBudget = (type: string) => type.startsWith("shot.") ? dramaDirectorBudget : dramaBudget;
 const preparePolicyLimitsSchema = z.object({ inputTokenLimit: z.number().int().nonnegative(), outputTokenLimit: z.number().int().nonnegative(), maxModelSteps: z.number().int().nonnegative(), maxToolCalls: z.number().int().nonnegative(), maxContextBytes: z.number().int().nonnegative(), maxContextItems: z.number().int().nonnegative(), maxObservationFrames: z.literal(0), maxAudioSeconds: z.literal(0), deadlineMs: z.number().int().nonnegative(), maxSchemaRepairRounds: z.literal(0), maxSemanticReworkRounds: z.number().int().nonnegative() }).strict();
 const definitionRefSchema = z.object({ kind: z.string(), id: z.string().min(1), revision: z.number().int().positive(), digest });
-const preparePolicySchema = z.object({ projectId: uuid, branchId: uuid, targetObjectId: uuid, taskType: z.enum(["episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"]), roleId: z.string().min(1), roleRevision: z.number().int().positive(), available: z.boolean(), availabilityReason: z.string().optional(), policyDigest: digest, definitionSource: z.enum(["legacy_builtin", "creative_team"]), definitionRef: definitionRefSchema.optional(), recipeRef: definitionRefSchema.optional(), memberName: z.string().optional(), limits: preparePolicyLimitsSchema, memoryPolicy: projectMemoryPolicySchema.optional() }).strict();
+const preparePolicySchema = z.object({ projectId: uuid, branchId: uuid, targetObjectId: uuid, taskType: z.enum(["episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"]), roleId: z.string().min(1), roleRevision: z.number().int().positive(), available: z.boolean(), availabilityReason: z.string().optional(), policyDigest: digest, definitionSource: z.enum(["legacy_builtin", "creative_team"]), definitionRef: definitionRefSchema.optional(), recipeRef: definitionRefSchema.optional(), memberName: z.string().optional(), limits: preparePolicyLimitsSchema, memoryPolicy: projectMemoryPolicySchema.optional(), knowledgePolicy: projectKnowledgePolicySchema.optional() }).strict();
 export type DramaPreparePolicy = z.infer<typeof preparePolicySchema>;
 export function dramaExecutionForPolicy(policy: DramaPreparePolicy) {
   const cap = preparePolicyLimitsSchema.safeParse(policy.limits);
@@ -88,9 +92,9 @@ export { denied as dramaAccessDenied };
 export class DramaProductionError extends Error {
   constructor(readonly code: "scope" | "journal" | "pending" | "stale" | "review" | "invalid" | "rejected", message: string) { super(message); this.name = "DramaProductionError"; }
 }
-export type DramaPurgedCandidate = { planId: string; artifactId: string; taskId: string; generation: number; runId: string; sourceEntityId: string; memoryPayloadDeleted: true; memoryInvalidated: true; adoptionCommandId?: string };
+export type DramaPurgedCandidate = { planId: string; artifactId: string; taskId: string; generation: number; runId: string; sourceEntityId: string; memoryPayloadDeleted?: boolean; memoryInvalidated?: boolean; knowledgePayloadDeleted?: boolean; knowledgeInvalidated?: boolean; adoptionCommandId?: string };
 export class DramaPayloadDeletedError extends Error {
-  constructor(readonly metadata: DramaPurgedCandidate) { super("原候选的制作记忆正文已遗忘，仅保留历史身份；不能重建正文或重新采用。"); this.name = "DramaPayloadDeletedError"; }
+  constructor(readonly metadata: DramaPurgedCandidate) { super(metadata.knowledgePayloadDeleted && !metadata.memoryPayloadDeleted ? "原候选的知识参考派生正文已清除，仅保留历史身份；不能重建正文或重新采用。" : "原候选的制作记忆正文已遗忘，仅保留历史身份；不能重建正文或重新采用。"); this.name = "DramaPayloadDeletedError"; }
 }
 const mismatch = () => new DramaProductionError("scope", "原计划、任务或候选身份无法核对，当前文稿没有改动。");
 const invalid = () => new DramaProductionError("invalid", "原服务回执不完整，请核对原任务；当前文稿没有改动。");
@@ -101,7 +105,7 @@ function definitelyRejected(error: unknown) { return error instanceof OrafoApiEr
 export function dramaTaskLabel(type: string) { return ({ "episode.draft": "草拟全文", "episode.revise": "局部返工", "script.audit": "剧本审校", "script.recheck": "独立复验", "shot.plan": "导演分镜规划", "shot.revise": "导演分镜修订" } as Record<string, string>)[type] ?? type; }
 export function dramaArtifactType(artifact: DramaArtifact): string { return typeof artifact.report?.taskType === "string" ? artifact.report.taskType : ""; }
 export function dramaPurgedCandidateRoute(scope: DramaScope, plan: DramaPlan, artifact: DramaArtifact): "candidates" | "shot-candidates" | null {
-  if (artifact.kind !== "drama.role.result" || artifact.report?.memoryPayloadDeleted !== true || !plan.artifacts?.some(value => value.id === artifact.id && value.taskId === artifact.taskId && value.generation === artifact.generation && value.runId === artifact.runId)) return null;
+  if (artifact.kind !== "drama.role.result" || artifact.report?.memoryPayloadDeleted !== true && artifact.report?.knowledgePayloadDeleted !== true || !plan.artifacts?.some(value => value.id === artifact.id && value.taskId === artifact.taskId && value.generation === artifact.generation && value.runId === artifact.runId)) return null;
   const original = plan.tasks?.find(task => task.id === artifact.taskId && task.spec.targetObjectId === scope.targetId);
   return original?.spec.roleId === "episode_writer" ? "candidates" : original?.spec.roleId === "director" ? "shot-candidates" : null;
 }
@@ -110,7 +114,7 @@ export function dramaArtifactCurrent(plan: DramaPlan, artifact: DramaArtifact): 
   return !!task && task.generation === artifact.generation && task.runId === artifact.runId && artifact.contractPassed && ["delivered", "accepted"].includes(artifact.disposition);
 }
 export function dramaAdoptionProblem(scope: DramaScope, basis: Snapshot, candidate: DramaCandidate, review?: DramaReview): string | null {
-  if (candidate.memoryInvalidated || candidate.memoryPayloadDeleted) return "这份候选的制作记忆已失效或被遗忘，不能继续采用；历史身份保留。";
+  if (candidate.memoryInvalidated || candidate.memoryPayloadDeleted || candidate.knowledgeInvalidated || candidate.knowledgePayloadDeleted || candidate.knowledgeSourceUnavailable) return "这份候选的制作记忆或知识参考已失效或当前不可用，不能继续采用；历史身份保留。";
   if (basis.project.id !== scope.projectId || basis.project.branchId !== scope.branchId) return "工程或分支已切换，请重新打开原计划。";
   if (!review?.eligible || review.candidateArtifactId !== candidate.artifactId) return "请先完成这份候选的独立复验，处理所有阻断问题。";
   if (candidate.mode === "create") return "全文草拟候选仅供审校；请先沿原问题返工形成可核对的差异候选。";
@@ -121,7 +125,7 @@ export function dramaAdoptionProblem(scope: DramaScope, basis: Snapshot, candida
   return null;
 }
 export function dramaShotAdoptionProblem(scope: DramaScope, basis: Snapshot, candidate: DramaShotCandidate, requirementId: string): string | null {
-  if (candidate.memoryInvalidated || candidate.memoryPayloadDeleted) return "这份分镜的制作记忆已失效或被遗忘，不能继续采用；历史身份保留。";
+  if (candidate.memoryInvalidated || candidate.memoryPayloadDeleted || candidate.knowledgeInvalidated || candidate.knowledgePayloadDeleted) return "这份分镜的制作记忆或知识参考已失效，不能继续采用；历史身份保留。";
   if (basis.project.id !== scope.projectId || basis.project.branchId !== scope.branchId || candidate.sourceEntityId !== scope.targetId) return "工程、分支或原稿已切换，请重新打开原候选。";
   if (!candidate.adoptable || candidate.blockers.length) return candidate.blockers.join("；") || "这份规划暂不可采用，请核对来源与前置。";
   const entity = basis.entities.find(value => value.id === scope.targetId);
@@ -260,9 +264,10 @@ export class DramaProductionClient {
     throw invalid();
   }
   private checkPurgedCandidate(raw: unknown, plan: DramaPlan, artifact: DramaArtifact) {
-    if (!record(raw) || !record(raw.candidate) || raw.candidate.memoryPayloadDeleted !== true) return;
-    const parsed = z.object({ artifactId: uuid, taskId: uuid, generation: z.number().int().positive(), runId: uuid, sourceEntityId: uuid, memoryPayloadDeleted: z.literal(true), memoryInvalidated: z.literal(true), planId: uuid.optional() }).safeParse(raw.candidate);
+    if (!record(raw) || !record(raw.candidate) || raw.candidate.memoryPayloadDeleted !== true && raw.candidate.knowledgePayloadDeleted !== true) return;
+    const parsed = z.object({ artifactId: uuid, taskId: uuid, generation: z.number().int().positive(), runId: uuid, sourceEntityId: uuid, memoryPayloadDeleted: z.boolean().optional(), memoryInvalidated: z.boolean().optional(), knowledgePayloadDeleted: z.boolean().optional(), knowledgeInvalidated: z.boolean().optional(), planId: uuid.optional() }).safeParse(raw.candidate);
     if (!parsed.success) throw invalid(); const value = parsed.data;
+    if (value.memoryPayloadDeleted && !value.memoryInvalidated || value.knowledgePayloadDeleted && !value.knowledgeInvalidated) throw invalid();
     if (value.artifactId !== artifact.id || value.taskId !== artifact.taskId || value.generation !== artifact.generation || value.runId !== artifact.runId || value.sourceEntityId !== this.scope.targetId || value.planId && value.planId !== plan.id) throw mismatch();
     const adoption = record(raw.candidate.adoption) ? raw.candidate.adoption : record(raw.adoption) ? raw.adoption : null;
     if (adoption && (!uuid.safeParse(adoption.commandId).success || !record(adoption.result) || adoption.result.commandId !== adoption.commandId)) throw mismatch();
@@ -296,12 +301,14 @@ export class DramaProductionClient {
       if (input.basis.project.id !== this.scope.projectId || input.basis.project.branchId !== this.scope.branchId || !entity || !input.goal.trim() || input.goal.length > 4000) throw mismatch();
       if (input.plan) this.checkPlan(input.plan);
       if (input.candidate && !input.plan?.artifacts?.some(artifact => artifact.id === input.candidate!.artifactId && dramaArtifactCurrent(input.plan!, artifact))) throw mismatch();
-      if (input.candidate?.memoryInvalidated || input.candidate?.memoryPayloadDeleted) throw new DramaProductionError("stale", "原候选的制作记忆已失效或被遗忘，不能继续派发；请保留原身份。");
+      if (input.candidate?.memoryInvalidated || input.candidate?.memoryPayloadDeleted || input.candidate?.knowledgeInvalidated || input.candidate?.knowledgePayloadDeleted || input.candidate?.knowledgeSourceUnavailable) throw new DramaProductionError("stale", "原候选的制作记忆或知识参考已失效或当前不可用，不能继续派发；请保留原身份。");
       if (input.rework && (!input.plan?.tasks?.some(task => task.id === input.rework!.task.id && task.generation === input.rework!.receipt.generation) || input.rework.receipt.targetTaskId !== input.rework.task.id || input.rework.receipt.targetTaskType !== input.taskType)) throw mismatch();
       const policy = await this.preparePolicy(input.taskType), execution = dramaExecutionForPolicy(policy);
       if (input.memory && (input.memory.key !== projectMemoryGoalKey(input.taskType, input.goal) || !projectMemorySelectionSchema.safeParse(input.memory.selection).success || policy.memoryPolicy?.mode !== "confirmed_project")) throw new DramaProductionError("stale", "整组制作记忆尚未按当前要求确认，或岗位策略已变化；请重新检索，没有提交准备请求。");
+      if (input.knowledge && (input.knowledge.key !== projectKnowledgeGoalKey(input.taskType, input.goal) || !projectKnowledgeSelectionSchema.safeParse(input.knowledge.selection).success || input.knowledge.selection.inherited || !input.knowledge.selection.entries.length || input.knowledge.selection.entries.length > (policy.knowledgePolicy?.maxEntries ?? 3) || policy.knowledgePolicy?.mode !== "confirmed_workspace")) throw new DramaProductionError("stale", "知识参考尚未按当前要求明确确认，或岗位策略已变化；请重新核对原知识组，没有提交准备请求。");
       const request: PrepareRequest = { commandId: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, expectedObjectRevision: entity.revision, taskType: input.taskType, goal: input.goal.trim(), budget: execution.budget, limits: execution.limits, expectedPolicyDigest: policy.policyDigest, ...(input.plan ? { planId: input.plan.id, expectedPlanRevision: input.plan.revision } : {}), ...(input.candidate ? { candidateArtifactId: input.candidate.artifactId } : {}), ...(input.recheckFindingIds?.length ? { recheckFindingIds: [...input.recheckFindingIds] } : {}), ...(input.rework ? { replaceTaskId: input.rework.task.id, expectedTaskRevision: input.rework.task.revision, reworkReceiptId: input.rework.receipt.id } : {}) };
       if (input.memory) request.memoryRetrieval = { ...input.memory.selection.pin };
+      if (input.knowledge) request.knowledgePreview = { ...input.knowledge.selection.pin };
       const operation = this.begin("prepare", request, input.plan ? { planId: input.plan.id } : {});
       return this.mutation(operation, `${base}/plans/prepare`, raw => this.checkPrepared(raw, operation));
     });
@@ -316,6 +323,13 @@ export class DramaProductionClient {
     const memorySelections = raw.memorySelections === undefined ? undefined : z.array(projectMemorySelectionSchema).nullable().transform(value => value ?? []).safeParse(raw.memorySelections);
     if (request.memoryRetrieval && !projectMemoryPinSchema.safeParse(request.memoryRetrieval).success || memorySelections && !memorySelections.success || raw.memoryInvalidated !== undefined && typeof raw.memoryInvalidated !== "boolean" || raw.memoryPayloadDeleted !== undefined && typeof raw.memoryPayloadDeleted !== "boolean") throw invalid();
     if (record(request.memoryRetrieval) && (!memorySelections?.success || !memorySelections.data.some(value => value.pin.id === (request.memoryRetrieval as Record<string, unknown>).id && value.pin.digest === (request.memoryRetrieval as Record<string, unknown>).digest))) throw mismatch();
+    const originalKnowledge = operation.request.knowledgePreview;
+    if (request.knowledgePreview || originalKnowledge) {
+      if (!projectKnowledgePinSchema.safeParse(request.knowledgePreview).success || !projectKnowledgePinSchema.safeParse(originalKnowledge).success || (request.knowledgePreview as { id: string; digest: string }).id !== (originalKnowledge as { id: string; digest: string }).id || (request.knowledgePreview as { id: string; digest: string }).digest !== (originalKnowledge as { id: string; digest: string }).digest) throw mismatch();
+    }
+    const knowledgeSelections = raw.knowledgeSelections === undefined ? undefined : z.array(projectKnowledgeSelectionSchema).nullable().transform(value => value ?? []).safeParse(raw.knowledgeSelections);
+    if (knowledgeSelections && !knowledgeSelections.success || raw.knowledgeInvalidated !== undefined && typeof raw.knowledgeInvalidated !== 'boolean' || raw.knowledgePayloadDeleted !== undefined && typeof raw.knowledgePayloadDeleted !== 'boolean') throw invalid();
+    if (record(request.knowledgePreview) && (!knowledgeSelections?.success || !knowledgeSelections.data.some(value => !value.inherited && value.pin.id === (request.knowledgePreview as Record<string, unknown>).id && value.pin.digest === (request.knowledgePreview as Record<string, unknown>).digest))) throw mismatch();
     if (record(operation.request.limits) && (!record(request.limits) || Object.entries(operation.request.limits).some(([key, value]) => (request.limits as Record<string, unknown>)[key] !== value))) throw invalid();
     if (operation.request.expectedPolicyDigest !== undefined) {
       const policy = this.checkPreparePolicy(raw.preparationPolicy, operation.request.taskType as DramaTaskType);
@@ -323,11 +337,11 @@ export class DramaProductionClient {
       const execution = dramaExecutionForPolicy(policy);
       if (Object.entries(execution.limits).some(([key, value]) => !record(raw.request) || !record(raw.request.limits) || raw.request.limits[key] !== value) || Object.entries(execution.budget).some(([key, value]) => !record(raw.request) || !record(raw.request.budget) || raw.request.budget[key] !== value)) throw invalid();
     }
-    return { ...raw, ...(memorySelections?.success ? { memorySelections: memorySelections.data } : {}) } as unknown as DramaPrepared;
+    return { ...raw, ...(memorySelections?.success ? { memorySelections: memorySelections.data } : {}), ...(knowledgeSelections?.success ? { knowledgeSelections: knowledgeSelections.data } : {}) } as unknown as DramaPrepared;
   }
   async admit(prepared: DramaPrepared): Promise<DramaAdmission> {
     return this.exclusive(async () => {
-      if (prepared.memoryInvalidated || prepared.memoryPayloadDeleted) throw new DramaProductionError("stale", "原准备的制作记忆已失效或被遗忘，不能继续执行；原身份保留。");
+      if (prepared.memoryInvalidated || prepared.memoryPayloadDeleted || prepared.knowledgeInvalidated || prepared.knowledgePayloadDeleted) throw new DramaProductionError("stale", "原准备的制作记忆或知识参考已失效，不能继续执行；原身份保留。");
       const original = this.operations().find(value => value.id === prepared.commandId && value.kind === "prepare" && value.state === "accepted");
       if (!original) throw mismatch();
       if (this.operations().some(value => value.kind === "admit" && value.request.prepareCommandId === prepared.commandId && value.state !== "rejected")) throw pendingError();

@@ -52,6 +52,7 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"goal":     rwfNonblank(8000), "candidateArtifactId": bodyOptionalID, "replaceTaskId": bodyOptionalID,
 		"expectedPolicyDigest": nullable(domain.Row{"anyOf": []domain.Row{hash, {"type": "string", "const": ""}}}),
 		"memoryRetrieval":      nullable(obj(domain.Row{"id": id, "digest": hash}, "id", "digest")),
+		"knowledgePreview":     nullable(obj(domain.Row{"id": id, "digest": hash}, "id", "digest")),
 		"recheckFindingIds":    nullable(domain.Row{"type": "array", "items": id, "maxItems": 16, "uniqueItems": true}),
 		"expectedTaskRevision": optionalRevision, "reworkReceiptId": bodyOptionalID,
 		"budget": budget, "limits": limits,
@@ -122,9 +123,18 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"artifactId": id, "taskId": id, "generation": revision, "runId": id, "candidateArtifactId": id,
 		"eligible": boolSchema(), "reason": StringSchema(), "report": domain.Row{"type": "object", "additionalProperties": true},
 	}, "artifactId", "taskId", "generation", "runId", "candidateArtifactId", "eligible", "reason", "report")
+	for _, key := range []string{"memoryInvalidated", "memoryPayloadDeleted", "knowledgeInvalidated", "knowledgePayloadDeleted"} {
+		schemas[prefix+"MaterializedCandidate"].(domain.Row)["properties"].(domain.Row)[key] = boolSchema()
+	}
+	schemas[prefix+"MaterializedCandidate"].(domain.Row)["properties"].(domain.Row)["knowledgeSourceUnavailable"] = boolSchema()
+	for _, key := range []string{"memoryPayloadDeleted", "knowledgePayloadDeleted"} {
+		schemas[prefix+"AdoptionResult"].(domain.Row)["properties"].(domain.Row)[key] = boolSchema()
+	}
+	schemas[prefix+"CandidateMetadata"] = obj(domain.Row{"artifactId": id, "taskId": id, "generation": revision, "runId": id, "sourceEntityId": id, "memoryInvalidated": boolSchema(), "memoryPayloadDeleted": boolSchema(), "knowledgeInvalidated": boolSchema(), "knowledgePayloadDeleted": boolSchema()}, "artifactId", "taskId", "generation", "runId", "sourceEntityId", "memoryInvalidated", "memoryPayloadDeleted", "knowledgeInvalidated", "knowledgePayloadDeleted")
 	schemas[prefix+"CandidateResponse"] = obj(domain.Row{
-		"candidate": ref(prefix + "MaterializedCandidate"), "reviews": arr(ref(prefix + "CandidateReview")), "findingIds": arr(id),
-		"adoption": nullable(ref(prefix + "CandidateAdoption")),
+		"candidate": domain.Row{"anyOf": []domain.Row{ref(prefix + "MaterializedCandidate"), ref(prefix + "CandidateMetadata")}}, "reviews": arr(ref(prefix + "CandidateReview")), "findingIds": arr(id),
+		"adoption":             nullable(ref(prefix + "CandidateAdoption")),
+		"memoryPayloadDeleted": boolSchema(), "knowledgePayloadDeleted": boolSchema(),
 	}, "candidate", "reviews", "findingIds")
 	schemas[prefix+"DirectorCandidateResponse"] = obj(domain.Row{"candidate": ref(prefix + "DirectorCandidate")}, "candidate")
 	schemas[prefix+"DirectorAdoptRequest"] = obj(domain.Row{

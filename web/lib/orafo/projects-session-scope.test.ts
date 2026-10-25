@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api } from './http';
 import { activateSessionScope, clearSessionScope } from './session-scope';
-import { duplicateProjectRemote, sendLeasedCommand } from './projects';
+import { duplicateProjectRemote, prepareLeasedCommand, sendLeasedCommand, sendPreparedLeasedCommand, isPreparedCommandNotDispatched } from './projects';
 import { snapshotToProject } from './mapping';
 import { snapshotFixture } from './fixtures';
 import type { Session } from './types';
@@ -10,6 +10,19 @@ const account=(id:string):Session=>({role:'owner',user:{id,name:id,role:'owner'}
 function deferred<T>(){let resolve!:(v:T)=>void;const promise=new Promise<T>(r=>{resolve=r;});return{promise,resolve};}
 afterEach(()=>{clearSessionScope();vi.restoreAllMocks();});
 describe('multi-step project operations hold the original session',()=>{
+  it('refuses a prepared command belonging to another authenticated account before any request',async()=>{
+    activateSessionScope(account('B'));const request=vi.spyOn(api,'request');
+    const body=prepareLeasedCommand({workspaceId:'workspace',actorId:'A'},snapshotToProject(snapshotFixture()).index,{type:'project.rename',payload:{name:'private change'},entityIds:[],expected:{},refetchAfter:false});
+    const failure=await sendPreparedLeasedCommand(body).catch(error=>error);
+    expect(isPreparedCommandNotDispatched(failure)).toBe(true);expect(request).not.toHaveBeenCalled();
+  });
+  it('keeps a posted command uncertain after account change rather than attesting it was not sent',async()=>{
+    activateSessionScope(account('A'));const final=deferred<unknown>();let entered!:()=>void;const posted=new Promise<void>(resolve=>{entered=resolve;});
+    const request=vi.spyOn(api,'request').mockImplementation((async(_method:string,path:string)=>{if(path.endsWith('/lease-requirements'))return{required:[]};entered();return final.promise;}) as never);
+    const body=prepareLeasedCommand({workspaceId:'workspace',actorId:'A'},snapshotToProject(snapshotFixture()).index,{type:'project.rename',payload:{name:'private change'},entityIds:[],expected:{},refetchAfter:false});
+    const work=sendPreparedLeasedCommand(body).catch(error=>error);await posted;activateSessionScope(account('B'));final.resolve({commandId:body.commandId,revisions:{}});
+    const failure=await work;expect(failure).toMatchObject({code:'auth_scope_changed'});expect(isPreparedCommandNotDispatched(failure)).toBe(false);expect(request).toHaveBeenCalledTimes(2);
+  });
   it('never imports an archive exported under another account when the blob response arrives late',async()=>{
     activateSessionScope(account('A'));const exported=deferred<Blob>();vi.spyOn(api,'requestBlob').mockReturnValueOnce(exported.promise);const request=vi.spyOn(api,'request');
     const copying=duplicateProjectRemote('original-project','copy'), rejected=expect(copying).rejects.toMatchObject({code:'auth_scope_changed'});

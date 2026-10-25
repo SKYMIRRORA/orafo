@@ -49,6 +49,7 @@ func (s *Server) registerProductCreateReceipts(router chi.Router) {
 }
 
 func registerProductCreateReceiptOpenAPI(paths, schemas domain.Row) {
+	registerProductVisualSourceReceiptOpenAPI(paths, schemas)
 	schemas["ProductCreateReceiptV1"] = ref("CommandReceiptV1")
 	paths["/projects/{projectID}/products/{entityID}/create-commands/{commandID}"] = domain.Row{"get": domain.Row{
 		"summary":    "Read original same-actor explicit product entity.create; no execution or legacy backfill; absence remains unknown",

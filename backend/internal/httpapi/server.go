@@ -156,6 +156,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerVideoEnhancements(r)
 			s.registerUgcLipsync(r)
 			s.registerKnowledgeMemes(r)
+			s.registerKnowledgeModelInput(r)
 			s.registerPlatformMessages(r)
 			s.registerSupportFeedback(r)
 			s.registerCacheDrafts(r)
