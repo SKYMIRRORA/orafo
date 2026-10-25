@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"github.com/jackc/pgx/v5"
 	"go.temporal.io/sdk/client"
 	"io"
 	"net/http"
@@ -128,6 +129,9 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	})
 	svc.SetBriefLoader(func(c context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
 		return store.ResolveBriefInputs(c, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
+	})
+	svc.SetBriefLoaderTx(func(c context.Context, tx pgx.Tx, scope harness.Scope) (domain.BriefInputSnapshot, error) {
+		return data.ResolveBriefInputsAuthorizedTx(c, tx, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
 	})
 	svc.SetAuthorize(func(r *http.Request) (string, string, error) {
 		p, ok := httpapi.Principal(r)

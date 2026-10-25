@@ -95,6 +95,7 @@ func (b Budget) Validate() error {
 }
 
 type Run struct {
+	ImageBatch                     *ImageBatchBinding                    `json:"imageBatch,omitempty"`
 	CharacterIdentity              *domain.CharacterIdentityBinding      `json:"characterIdentity,omitempty"`
 	AgentMedia                     *AgentMediaBindingV1                  `json:"agentMedia,omitempty"`
 	CouncilReportID                string                                `json:"councilReportId,omitempty"`

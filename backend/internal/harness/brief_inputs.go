@@ -3,14 +3,19 @@ package harness
 import (
 	"context"
 	"encoding/json"
+	"github.com/jackc/pgx/v5"
 	"orafo/internal/domain"
 	"reflect"
 	"strings"
 )
 
 type BriefLoader func(context.Context, Scope) (domain.BriefInputSnapshot, error)
+type BriefTxLoader func(context.Context, pgx.Tx, Scope) (domain.BriefInputSnapshot, error)
 
-func (s *Service) SetBriefLoader(load BriefLoader) { s.Repo.LoadBrief = load }
+func (r *Repository) SetBriefLoader(load BriefLoader)     { r.LoadBrief = load; r.LoadBriefTx = nil }
+func (r *Repository) SetBriefLoaderTx(load BriefTxLoader) { r.LoadBriefTx = load }
+func (s *Service) SetBriefLoader(load BriefLoader)        { s.Repo.SetBriefLoader(load) }
+func (s *Service) SetBriefLoaderTx(load BriefTxLoader)    { s.Repo.SetBriefLoaderTx(load) }
 func (r *Repository) freezeBrief(ctx context.Context, scope Scope) (*domain.BriefInputSnapshot, error) {
 	if r.LoadBrief == nil {
 		return nil, nil
@@ -91,6 +96,18 @@ func referenceSelected(run Run, id string) bool {
 }
 
 func (r *Repository) checkBrief(ctx context.Context, run Run) error {
+	return checkBriefWithLoader(ctx, run, r.LoadBrief)
+}
+func (r *Repository) checkBriefTx(ctx context.Context, tx pgx.Tx, run Run) error {
+	loadTx := r.LoadBriefTx
+	if loadTx == nil {
+		return r.checkBrief(ctx, run)
+	}
+	return checkBriefWithLoader(ctx, run, func(c context.Context, scope Scope) (domain.BriefInputSnapshot, error) {
+		return loadTx(c, tx, scope)
+	})
+}
+func checkBriefWithLoader(ctx context.Context, run Run, load BriefLoader) error {
 	if run.Brief == nil {
 		return nil
 	}
@@ -116,10 +133,10 @@ func (r *Repository) checkBrief(ctx context.Context, run Run) error {
 			return &RuntimeError{"CONTROL_UNSUPPORTED", "当前制作方式无法消费参考控制，未降级为文字说明；bindingId=" + domain.String(reference, "bindingId")}
 		}
 	}
-	if r.LoadBrief == nil {
+	if load == nil {
 		return &RuntimeError{"BRIEF_LOADER_UNAVAILABLE", "当前执行器无法核对已冻结的需求版本"}
 	}
-	current, e := r.LoadBrief(ctx, run.Scope)
+	current, e := load(ctx, run.Scope)
 	if e != nil {
 		return e
 	}

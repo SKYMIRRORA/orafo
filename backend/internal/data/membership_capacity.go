@@ -170,7 +170,7 @@ func capacityUsageTx(ctx context.Context, tx pgx.Tx, workspace string) (Capacity
 	if err = tx.QueryRow(ctx, `SELECT count(*) FROM sandbox_inspections i JOIN runtime_runs r ON r.id=i.run_id WHERE r.workspace_id::text=$1 AND i.state IN ('prepared','committed','running','unknown')`, workspace).Scan(&usage.InspectInFlight); err != nil {
 		return CapacityUsage{}, err
 	}
-	if err = tx.QueryRow(ctx, `SELECT COALESCE(array_agg(slot ORDER BY slot),ARRAY[]::text[]) FROM billing_inflight WHERE workspace_id=$1 AND action='generation' AND started_at >= now() - interval '20 minutes'`, workspace).Scan(&usage.GenerationInFlightSlots); err != nil {
+	if err = tx.QueryRow(ctx, `SELECT COALESCE(array_agg(slot ORDER BY slot),ARRAY[]::text[]) FROM billing_inflight b WHERE workspace_id=$1 AND action='generation' AND (started_at >= now() - interval '20 minutes' OR EXISTS(SELECT 1 FROM runtime_image_batch_items i WHERE i.operation_id=b.slot))`, workspace).Scan(&usage.GenerationInFlightSlots); err != nil {
 		return CapacityUsage{}, err
 	}
 	usage.GenerationInFlight = len(usage.GenerationInFlightSlots)

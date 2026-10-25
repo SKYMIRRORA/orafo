@@ -16993,12 +16993,12 @@
     {
       "id": "unfinished-wave2-inspection-tools-20261025",
       "timestamp": "2026-10-25T13:46:42.224Z",
-      "last_seen": "2026-10-25T13:46:42.224Z",
-      "occurrences": 4,
-      "error_message": "Windows rg failed on literal path wildcards; a local evidence script stopped on a guarded unexpected buglog key.",
+      "last_seen": "2026-10-25T14:13:44.274Z",
+      "occurrences": 5,
+      "error_message": "Windows rg failed on literal path wildcards; a local evidence script stopped on a guarded unexpected buglog key. A checks-only functions orchestration failed parsing quoted object shorthand before any tool dispatch.",
       "file": ".local/record-wave2-lessons.mjs; Windows read-only inspection commands",
       "root_cause": "External rg does not receive PowerShell path expansion; buglog uses bugs instead of an inferred entries field.",
-      "fix": "Use a directory and -g filename patterns, inspect the actual JSON top-level key before updating. The guard prevented any write; corrected script completed deduplicated entries. Keep output bounded.",
+      "fix": "Use a directory and -g filename patterns, inspect the actual JSON top-level key before updating. The guard prevented any write; corrected script completed deduplicated entries. Keep output bounded. Correct JavaScript shorthand; all three intended clean-integration checks then actually exited0. No mutation occurred in the rejected script.",
       "tags": [
         "R-1024-03",
         "tooling"
@@ -17213,6 +17213,185 @@
         "R-1020-33",
         "actual-red-control"
       ]
+    },
+    {
+      "id": "node-transcript-fixture-apierror-20261025",
+      "timestamp": "2026-10-25T14:34:09.686Z",
+      "error_message": "Typecheck found three OrafoApiError test calls with three arguments after unit tests passed.",
+      "file": "e2e/node-conversation-export.spec.ts;web/lib/orafo/node-conversation-export.test.ts;.local/node-export-ui.config.ts",
+      "root_cause": "The new test guessed the error constructor instead of its actual status/body contract.",
+      "fix": "Use the real two-argument structured body;62 relevant units and full typecheck exit0, preserve failed type log.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-16",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T14:34:09.686Z"
+    },
+    {
+      "id": "node-transcript-reporter-overwrite-20261025",
+      "timestamp": "2026-10-25T14:34:09.686Z",
+      "error_message": "A single-case Playwright recheck reused the fixed JSON report path and overwrote the first six-case report.",
+      "file": "e2e/node-conversation-export.spec.ts;web/lib/orafo/node-conversation-export.test.ts;.local/node-export-ui.config.ts",
+      "root_cause": "Changing outputDir does not change the configured JSON reporter filename.",
+      "fix": "Keep original six-case textual log, actual terminal0 and screenshots; copy the single report separately, record loss honestly, and use a fresh final combined report directory. The strengthened late-response barrier case passes without claiming7 unique tests.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-16",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T14:34:09.686Z"
+    },
+    {
+      "id": "operation-slots-renderer-cache-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Native locks with localStorage admitted two POSTs in real separate renderers.",
+      "file": "web/lib/orafo/browser-operation-slots.ts",
+      "root_cause": "Cross-renderer localStorage cache was stale after a correctly serialized native lock.",
+      "fix": "Commit-authoritative IndexedDB CAS, read-only old keys, separate projection and permanent null tombstones; no safe gate means no new POST.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "image-batch-ensure-pending-and-legacy-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Failed ensure left an unsubmitted pending batch; changing image count bypassed an old single unknown.",
+      "file": "web/lib/orafo/production.ts",
+      "root_cause": "Claim preceded prerequisite ensure; old single guard followed the new multi-image branch.",
+      "fix": "Ensure before atomic claim with fresh scope checks, and block old in-memory/legacy metadata before both paths and after ensure. No legacy migration or new legacy GET.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "reference-brief-pool-self-borrow-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Real MaxConns1 ordinary admission exceeded the original eight-second budget.",
+      "file": "backend/internal/harness/brief_inputs.go;backend/internal/harness/reference_inputs.go",
+      "root_cause": "Already-held transactions called pooled Brief and pinned-reference readers.",
+      "fix": "Explicit standard Tx hook and common query resolver reuse caller transactions; exact custom fallback, authorization and frozen source contracts retained.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "runtime-dependency-client-rejection-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Untyped dependency or closed connection failures returned400.",
+      "file": "backend/internal/harness/http.go",
+      "root_cause": "Default mapping did not distinguish dependency uncertainty from business input refusal; first fix also missed pgconn.ErrConnClosed.",
+      "fix": "Sanitized503 RUNTIME_UNAVAILABLE for dependency families including direct/wrapped closed connection; 2top+14sub finalPASS, old business mappings preserved.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "node-transcript-hidden-gap-deadline-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Hidden host could download late, missing message orders could appear complete, and stalled awaits exceeded30s.",
+      "file": "web/lib/orafo/node-conversation-export.ts",
+      "root_cause": "Connected DOM alone was not visible lifetime; no continuous-order proof or real wall timer.",
+      "fix": "Explicit host epoch/abort, BigInt adjacency proof and deadline race; real red fixtures and final8App retained.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "third-authority-crlf-insertion-20261025",
+      "timestamp": "2026-10-25T15:54:40.739Z",
+      "error_message": "Authority writer stopped at missing exact anchor.",
+      "file": ".local/record-third-authority.mjs;web/vite.config.ts",
+      "root_cause": "The first insertion searched LF paragraphs before normalizing CRLF and misplaced its own paragraph.",
+      "fix": "Only ten previously-clean own-edited authority paths restored from current HEAD, normalize input LF before guarded insertion, rerun exact-anchor assertions successfully.",
+      "tags": [
+        "R-1024-03",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:54:40.739Z"
+    },
+    {
+      "id": "third-test-dist-env-20261025",
+      "timestamp": "2026-10-25T15:54:40.739Z",
+      "error_message": "Expected test bundle directory did not exist after a successful Vite build.",
+      "file": ".local/record-third-authority.mjs;web/vite.config.ts",
+      "root_cause": "ORAFO_E2E_DIST_DIR configures test helper file routing, not Vite outputDir.",
+      "fix": "Preserve actual web/dist test package into new frozen local directory with manifest, and use explicit Vite --outDir for production; no test claimed for missing directory.",
+      "tags": [
+        "R-1024-03",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:54:40.739Z"
+    },
+    {
+      "id": "third-conversation-doc-scope-20261025",
+      "timestamp": "2026-10-25T15:59:07.315Z",
+      "error_message": "Nested conversation README used a one-level handoff link, and export acceptance still implied future deletion revocation.",
+      "file": "docs/design/2026-10-21-conversation-cache/README.md;docs/design/feature-details-foundation.json",
+      "root_cause": "Shared paragraph assumed docs/design depth and kept broader old planned acceptance.",
+      "fix": "Use ../../handoffs and narrow acceptance to current page/scope/host checks, explicitly preserve future deletion boundary.",
+      "tags": [
+        "R-1024-03",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:59:07.315Z"
+    },
+    {
+      "id": "third-readonly-inspection-assumptions-20261025",
+      "timestamp": "2026-10-25T16:03:17.699Z",
+      "error_message": "Read-only probes guessed an absent RuntimeHarnessError schema and 133_runtime_observations filename.",
+      "file": "backend/openapi.json;backend/migrations/133_console_observations.sql",
+      "root_cause": "Inspection used approximate names before checking actual keys and anatomy result.",
+      "fix": "Use actual RuntimeCoreHarnessError and 133_console_observations names; failed probes had no mutations and were not validation successes.",
+      "tags": [
+        "R-1024-03",
+        "tooling"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-25T16:03:17.699Z"
+    },
+    {
+      "id": "third-feature-nested-anchor-link-20261025",
+      "timestamp": "2026-10-25T16:06:10.180Z",
+      "error_message": "features:build rejected a correct nested README link duplicated in the JSON source anchor.",
+      "file": "docs/design/feature-details-foundation.json;docs/design/2026-10-21-conversation-cache/README.md",
+      "root_cause": "The generator scans relative Markdown links in all design sources including the JSON catalog, so embedded nested source links were resolved from the catalog directory.",
+      "fix": "Keep the exact source prose anchor without a URL and retain the actual relative evidence link in its own source Markdown paragraph; refresh exact lines and rerun the unchanged strict gate.",
+      "tags": [
+        "R-1024-03",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:06:10.180Z"
+    },
+    {
+      "id": "runtime-dependency-contract-composition-20261025",
+      "timestamp": "2026-10-25T16:06:45.199Z",
+      "error_message": "98 Runtime methods omitted503; first finalizer changed non-Runtime contracts through a shared map.",
+      "file": "backend/internal/httpapi/runtime_dependency_openapi.go",
+      "root_cause": "Independent registrars replace earlier responses, and map reuse made in-place annotation escape its Runtime scope.",
+      "fix": "Finalize after all registrars, copy only modified map layers, retain existing success/error/schema/media, append uncertainty once; actual red cases and root final10top+12sub pure tests kept.",
+      "tags": [
+        "R-1024-03",
+        "openapi"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:06:45.199Z"
     }
   ]
 }

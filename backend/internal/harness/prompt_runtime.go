@@ -117,7 +117,7 @@ func (r *Repository) lockFrozenPrompt(ctx context.Context, tx pgx.Tx, run Run, a
 	if pin.Render.PayloadDeleted {
 		return &RuntimeError{"SOURCE_DELETED", "编译材料已删除，不能重建或再次派发旧内容"}
 	}
-	if e = r.checkBrief(ctx, run); e != nil {
+	if e = r.checkBriefTx(ctx, tx, run); e != nil {
 		return e
 	}
 	if admission && pin.Selection.Policy == "default" {

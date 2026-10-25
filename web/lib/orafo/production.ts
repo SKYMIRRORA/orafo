@@ -12,6 +12,11 @@ import { conversationReferenceManifest, type ConversationDraftManifest } from '.
 import { recipeReferenceIds } from './node-look';
 import type { ImageReferencePlan } from './image-reference-plan';
 import { shotPropReferences } from './shot-prop-references';
+import { cacheScopeKey, type CacheScope } from './cache/scope';
+import { getSessionScope } from './session-scope';
+import { ImageBatchJournal, IMAGE_BATCH_NOTICE, type ImageBatchExport, type ImageBatchAtomicSlot } from './image-batch-journal';
+import { createImageBatch, getImageBatch, type ImageBatchRequest, type ImageBatchReceipt } from './runtime-image-batch';
+import type { GenerationQuote } from './generation-quote';
 
 export type SpeechOffer = { takeId: string; selected: boolean; adopt: boolean; url?: string; durationMs?: number };
 export type SpeechCaptionView = { text: string; startTick: number; endTick: number };
@@ -19,9 +24,10 @@ export type CardStatus = "queued" | "running" | "unknown" | "failed" | "new" | n
 export type ProductionFailure = { runId: string; message: string; source?: FailureSource };
 export type CardView = { status: CardStatus; active: number; failures: ProductionFailure[]; unknown: ProductionFailure[]; candidates: Candidate[]; unseen: number; cancelledRunIds: string[] };
 export type ProductionSummary = { running: number; failed: number; waiting: number; items: { cardId: string; kind: "running" | "failed" | "waiting"; runIds: string[]; count: number; message?: string; failures?: ProductionFailure[]; continuesOriginal?: boolean }[] };
-export type ProductionDeps = { projectId: string; branchId: string; api: Pick<typeof import("./runtime"), "createImageRun" | "listRuns" | "cancelRun" | "resumeRun"> & Partial<Pick<typeof import("./runtime"), "getRun">>; refresh: () => Promise<void>; ensure: (cardId: string) => Promise<void>; journalOwner?: ImageJournalOwner; storage?: Pick<Storage, "getItem" | "setItem">; pollMs?: number; slowPollMs?: number };
+type ImageBatchRecoveryRow = { cardId: string; batchId: string; message?: string; dismissible?: boolean; archiveCount?: number };
+export type ProductionDeps = { projectId: string; branchId: string; api: Pick<typeof import("./runtime"), "createImageRun" | "listRuns" | "cancelRun" | "resumeRun"> & Partial<Pick<typeof import("./runtime"), "getRun">> & Partial<{ createImageBatch: typeof createImageBatch; getImageBatch: typeof getImageBatch }>; refresh: () => Promise<void>; ensure: (cardId: string) => Promise<void>; journalOwner?: ImageJournalOwner; storage?: Pick<Storage, "getItem" | "setItem">; batchAtomicSlot?: ImageBatchAtomicSlot; pollMs?: number; slowPollMs?: number };
 
-export type ImageRequest = { goal: string; size: string; referenceAssetIds: string[]; referenceSnapshot?: readonly ProjectReference[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest };
+export type ImageRequest = { goal: string; size: string; referenceAssetIds: string[]; referenceSnapshot?: readonly ProjectReference[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest; generationQuote?: GenerationQuote };
 
 const IMAGE_PROVIDER_REFS: Record<ImageProviderId, { min: number; max: number }> = {
   "image-01-live": { min: 1, max: 1 },
@@ -81,6 +87,18 @@ export class ProjectProduction {
   private stale = false;
   private disposed = false;
   private changes = 0;
+  private batchScope: CacheScope | null = null;
+  private batchEpoch = 0;
+  private batchReadEpoch = 0;
+  private batchJournals = new Map<string, ImageBatchJournal>();
+  private batchPending = new Map<string, { batchId: string; message?: string; confirmed?: 'accepted' | 'rejected' }>();
+  private batchErrors = new Map<string, string>();
+  private batchNotices = new Map<string, { batchId: string; message: string }>();
+  private batchTrackingCounts = new Map<string, number>();
+  private batchArchiveRequested = new Set<string>();
+  private batchChildren = new Set<string>();
+  private pendingBatchChildren = new Set<string>();
+  private readonly batchChanged = () => { this.restoreImageBatches(); };
 
   constructor(private readonly deps: ProductionDeps) {
     const dismissed = this.stored("dismissed");
@@ -92,6 +110,7 @@ export class ProjectProduction {
       // network before the previous tab disappeared, so only read its identity.
       if (!TERMINAL_STATES.includes(row.state)) { this.runs.set(row.id, { ...row, state: UNKNOWN, reason: "PROVIDER_OUTCOME_UNKNOWN: original image request requires inspection" }); this.unlisted.add(row.id); }
     }
+    if (typeof window !== 'undefined') { window.addEventListener(IMAGE_BATCH_NOTICE, this.batchChanged); window.addEventListener('storage', this.batchChanged); }
   }
 
   get version() {
@@ -128,6 +147,7 @@ export class ProjectProduction {
     this.refs = snapshotReferences(snapshot);
     this.takes = new Set(snapshot.takes.map((take) => take.id));
     this.timelineTakes = replaceCandidates(snapshot);
+    this.restoreImageBatches();
     this.emit();
   }
 
@@ -167,11 +187,105 @@ export class ProjectProduction {
   }
 
   pendingImageRuns(): RunRow[] {
-    return [...this.runs.values()].filter(run => requiresImageRequestRecovery(run) && this.unlisted.has(run.id)).map(run => structuredClone(run));
+    return [...this.runs.values()].filter(run => !this.batchChildren.has(run.id) && requiresImageRequestRecovery(run) && this.unlisted.has(run.id)).map(run => structuredClone(run));
   }
+
+  setImageBatchScope(scope: CacheScope | null) {
+    if (scope && (scope.actorId !== this.deps.journalOwner?.userId || scope.workspaceId !== this.deps.journalOwner?.workspaceId)) scope = null;
+    if ((scope ? cacheScopeKey(scope) : null) === (this.batchScope ? cacheScopeKey(this.batchScope) : null)) return;
+    this.batchScope = scope ? structuredClone(scope) : null; this.batchEpoch++;
+    for (const id of this.batchChildren) { this.runs.delete(id); this.unlisted.delete(id); }
+    this.batchChildren.clear(); this.pendingBatchChildren.clear(); this.batchPending.clear(); this.batchErrors.clear(); this.batchNotices.clear(); this.batchTrackingCounts.clear(); this.batchArchiveRequested.clear(); this.batchJournals.clear();
+    this.restoreImageBatches(); this.emit();
+  }
+  imageBatchRecoveries(): ImageBatchRecoveryRow[] {
+    const rows: ImageBatchRecoveryRow[] = [...this.batchPending].map(([cardId, item]) => ({ cardId, ...item })).concat([...this.batchErrors].filter(([id]) => !this.batchPending.has(id)).map(([cardId, message]) => ({ cardId, batchId: '', message })), [...this.batchNotices].filter(([id]) => !this.batchPending.has(id) && !this.batchErrors.has(id)).map(([cardId, notice]) => ({ cardId, ...notice, dismissible: true })));
+    for (const [cardId, count] of this.batchTrackingCounts) if (count > 0 && (count >= 200 || this.batchArchiveRequested.has(cardId)) && !this.batchErrors.has(cardId)) {
+      const row = rows.find(row => row.cardId === cardId);
+      if (row) row.archiveCount = count;
+      else rows.push({ cardId, batchId: '', message: `本卡已保留${count}批记录。请先下载原记录，再清理已核终态的本机跟踪；运行中、未知和读取失败的批次会保留。`, archiveCount: count });
+    }
+    return rows;
+  }
+  dismissImageBatchNotice(cardId: string) { this.batchNotices.delete(cardId); this.emit(); }
+  exportImageBatchTracking(cardId: string) { return this.batchJournal(cardId).exportTracking(); }
+  retireImageBatchTracking(cardId: string, exported: ImageBatchExport) {
+    return this.batchJournal(cardId).retireTracking(exported, async receipt => {
+      if (!this.deps.api.getRun) return false;
+      try {
+        for (const item of receipt.request.items) {
+          const run = await this.deps.api.getRun(item.id);
+          const expected = { ...run, id: item.id, goal: item.goal, size: item.size, imageCapabilityId: item.imageCapabilityId, imageProvider: item.imageProvider, scope: { projectId: item.projectId, branchId: item.branchId, objectIds: [item.targetObjectId] }, referenceAssetIds: item.referenceAssetIds ?? [], referenceFence: item.referenceFence };
+          if (!['succeeded', 'failed', 'cancelled'].includes(run.state) || /PROVIDER_OUTCOME_UNKNOWN|unknown_outcome/i.test(run.reason ?? '') || !this.sameImageRequest(expected, run)) return false;
+        }
+        return true;
+      } catch { return false; }
+    }).then(result => { this.batchArchiveRequested.delete(cardId); return result; });
+  }
+  private batchJournal(cardId: string) {
+    let journal = this.batchJournals.get(cardId);
+    if (!journal) { journal = new ImageBatchJournal({ projectId: this.deps.projectId, branchId: this.deps.branchId, targetObjectId: cardId, getScope: () => this.disposed ? null : this.batchScope, storage: this.deps.storage, atomicSlot: this.deps.batchAtomicSlot, create: request => { if (!this.deps.api.createImageBatch) throw new Error('整批准入服务尚未接入，没有发送请求。'); return this.deps.api.createImageBatch(request); }, read: (id, project, branch) => { if (!this.deps.api.getImageBatch) throw new Error('原批次查询尚未接入，原编号保留。'); return this.deps.api.getImageBatch(id, project, branch); } }); this.batchJournals.set(cardId, journal); }
+    return journal;
+  }
+  private batchRows(request: ImageBatchRequest, pending: boolean) {
+    const at = new Date().toISOString();
+    for (const item of request.items) {
+      this.batchChildren.add(item.id); if (pending) this.pendingBatchChildren.add(item.id); else this.pendingBatchChildren.delete(item.id);
+      if (!this.runs.has(item.id)) { this.runs.set(item.id, { id: item.id, modality: 'image', state: UNKNOWN, reason: pending ? '原图片批次尚未核对，只查询原批次。' : '原图片批次已接受，正在读取原子任务。', planRevision: 0, goal: item.goal, size: item.size, scope: { projectId: item.projectId, branchId: item.branchId, objectIds: [item.targetObjectId] }, referenceAssetIds: item.referenceAssetIds ?? [], ...(item.referenceFence ? { referenceFence: item.referenceFence } : {}), ...(item.imageCapabilityId ? { imageCapabilityId: item.imageCapabilityId } : {}), ...(item.imageProvider ? { imageProvider: item.imageProvider } : {}), result: null, createdAt: at, updatedAt: at }); this.unlisted.add(item.id); }
+    }
+  }
+  private restoreImageBatches() {
+    if (!this.batchScope || this.disposed) return;
+    const epoch = this.batchEpoch, readEpoch = ++this.batchReadEpoch, generation = getSessionScope().generation;
+    const isCurrent = () => !this.disposed && epoch === this.batchEpoch && readEpoch === this.batchReadEpoch && generation === getSessionScope().generation;
+    for (const cardId of this.cards) {
+      const journal = this.batchJournal(cardId);
+      void journal.snapshot().then(async slot => {
+        if (!isCurrent()) return;
+        this.batchErrors.delete(cardId); this.batchTrackingCounts.set(cardId, slot.tracked.length);
+        if (slot.pending) {
+          const previous = this.batchPending.get(cardId), retained = previous?.batchId === slot.pending.request.batchId ? previous : { batchId: slot.pending.request.batchId };
+          this.batchPending.set(cardId, retained);
+          if (retained.confirmed !== 'rejected') this.batchRows(slot.pending.request, retained.confirmed !== 'accepted');
+        }
+        else {
+          const previous = this.batchPending.get(cardId);
+          if (previous && !slot.tracked.some(row => row.batchId === previous.batchId)) this.batchErrors.set(cardId, '原批次持久标识已丢失，保留当前原编号；没有新建请求。');
+          else this.batchPending.delete(cardId);
+        }
+        if (slot.tracked.length) {
+          const receipts = await journal.verifiedTracked();
+          if (!isCurrent()) return;
+          for (const receipt of receipts) {
+            if (receipt.state === 'accepted') this.batchRows(receipt.request, false);
+            else for (const item of receipt.request.items) if (this.pendingBatchChildren.has(item.id)) { this.runs.delete(item.id); this.unlisted.delete(item.id); this.pendingBatchChildren.delete(item.id); }
+          }
+        }
+        this.emit(); this.schedule();
+      }).catch(cause => { if (isCurrent()) { this.batchErrors.set(cardId, cause instanceof Error ? cause.message : '原批次无法核对，没有发送请求。'); this.emit(); } });
+    }
+  }
+  private async finishBatch(cardId: string, result: { receipt: ImageBatchReceipt; localPendingRetained: boolean }) {
+    const { receipt, localPendingRetained } = result;
+    if (localPendingRetained) this.batchArchiveRequested.add(cardId);
+    if (receipt.state === 'rejected') {
+      for (const item of receipt.request.items) { this.runs.delete(item.id); this.unlisted.delete(item.id); this.pendingBatchChildren.delete(item.id); }
+      if (!localPendingRetained) this.batchPending.delete(cardId);
+      const message = `本批未提交任何图片任务：${receipt.message || receipt.code}。原输入保留。`;
+      if (localPendingRetained) this.batchPending.set(cardId, { batchId: receipt.batchId, message, confirmed: 'rejected' });
+      this.batchNotices.set(cardId, { batchId: receipt.batchId, message });
+      this.emit(); throw new Error(message);
+    }
+    this.batchRows(receipt.request, false);
+    if (localPendingRetained) this.batchPending.set(cardId, { batchId: receipt.batchId, message: '整批已接受；本机原标识仍保留，只查询，不再提交。', confirmed: 'accepted' }); else this.batchPending.delete(cardId);
+    this.emit(); await this.poll();
+    return receipt.children.map(child => this.runs.get(child.runId) ?? null);
+  }
+  async recoverImageBatch(cardId: string) { return this.finishBatch(cardId, await this.batchJournal(cardId).recover()); }
 
   async generate(input: ImageRequest & { cardId: string; count: number }) {
     if (this.disposed || input.count < 1) return [];
+    if (!Number.isSafeInteger(input.count) || input.count > 4) throw new Error('普通单卡整批准入只支持2至4张；本次没有提交，不能改为逐项发送。');
     const referenceAssetIds = this.shotReferenceIds(input.cardId, input.referenceAssetIds);
     if (input.imageProvider) {
       const limit = imageProviderRefs(input.imageProvider);
@@ -216,11 +330,13 @@ export class ProjectProduction {
     const run = this.runs.get(runId);
     const cardId = run?.scope.objectIds?.[0];
     if (this.disposed || !run || !cardId || !PROBLEMS.includes(run.state)) return;
+    if (this.pendingBatchChildren.has(runId)) { await this.recoverImageBatch(cardId); return; }
     if (run.state === "interrupted") {
       await this.deps.api.resumeRun(run);
       await this.poll();
       return;
     }
+    if (this.batchChildren.has(runId) && run.state === UNKNOWN) { await this.poll(); return; }
     // Frozen image requests retain their original identity across every retry.
     if (run.state === UNKNOWN && requiresImageRequestRecovery(run)) { await this.poll(); return; }
     if (run.state === UNKNOWN) await this.deps.api.cancelRun(run);
@@ -240,6 +356,7 @@ export class ProjectProduction {
 
   async cancel(cardId: string) {
     if (this.disposed) return;
+    if (this.batchPending.has(cardId)) throw new Error('请先查询原图片批次，未按未知结果发送子任务取消。');
     const open = this.runsOf(cardId).filter((run) => !TERMINAL_STATES.includes(run.state) && run.state !== "cancel_requested");
     const results = await Promise.allSettled(
       open.map(async (run) => {
@@ -303,9 +420,26 @@ export class ProjectProduction {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.listeners.clear();
+    this.batchScope = null; this.batchEpoch++;
+    if (typeof window !== 'undefined') { window.removeEventListener(IMAGE_BATCH_NOTICE, this.batchChanged); window.removeEventListener('storage', this.batchChanged); }
   }
 
   private async launch(cardId: string, request: ImageRequest, count: number): Promise<(RunRow | null)[]> {
+    if (count > 1) this.assertNoPendingSingleImage(cardId);
+    if (this.batchScope) {
+      const slot = await this.batchJournal(cardId).admissionSnapshot();
+      if (slot.pending) { this.batchPending.set(cardId, { batchId: slot.pending.request.batchId }); this.batchRows(slot.pending.request, true); this.emit(); throw new Error('本卡有原图片批次待核对，没有新建请求。'); }
+    }
+    if (this.batchPending.has(cardId) || this.batchErrors.has(cardId)) throw new Error('本卡有原图片批次待核对，没有新建请求。');
+    if (count > 1) {
+      if (request.imageEdit || !request.generationQuote) throw new Error('整批完整报价尚未核对，没有发送请求。');
+      const { projectId, branchId } = this.deps;
+      const batch: ImageBatchRequest = { schemaVersion: 1, batchId: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, items: Array.from({ length: count }, () => buildImageGenerationRequest({ id: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, ...request })), expectedQuote: structuredClone(request.generationQuote) };
+      const epoch = this.batchEpoch, generation = getSessionScope().generation;
+      this.batchNotices.delete(cardId);
+      try { return await this.finishBatch(cardId, await this.batchJournal(cardId).execute(batch, async () => { this.assertNoPendingSingleImage(cardId); await this.deps.ensure(cardId); this.assertNoPendingSingleImage(cardId); })); }
+      catch (cause) { if (!this.disposed && epoch === this.batchEpoch && generation === getSessionScope().generation) { this.batchArchiveRequested.add(cardId); this.restoreImageBatches(); } throw cause; }
+    }
     // A reload may not have its snapshot yet. Changing route or losing the
     // target projection cannot bypass an already retained frozen request.
     if ([...this.runs.values()].some(run => requiresImageRequestRecovery(run) && run.scope.objectIds?.includes(cardId) && !TERMINAL_STATES.includes(run.state))) throw new Error("本节点有原图片任务待核对，没有新建生成请求。");
@@ -322,6 +456,15 @@ export class ProjectProduction {
       return Promise.all(created);
     }
     return Promise.all(this.prepareLaunch(cardId, request, count));
+  }
+
+  private assertNoPendingSingleImage(cardId: string) {
+    const pending = (run: RunRow) => !this.batchChildren.has(run.id) && requiresImageRequestRecovery(run) && run.scope.objectIds?.includes(cardId) && !TERMINAL_STATES.includes(run.state);
+    if ([...this.runs.values()].some(pending)) throw new Error('本节点有原图片任务待核对，没有新建生成请求。');
+    // This legacy key has no authority/data/access epoch. Its retained IDs can
+    // block a new batch; they never authorize migration, dispatch or a read in
+    // the current realm. Re-read metadata for a pointer saved after startup.
+    if (this.deps.journalOwner && (this.deps.storage || typeof localStorage !== 'undefined') && this.readRequestJournal().some(pending)) throw new Error('本节点有原图片任务待核对，没有新建生成请求。');
   }
 
   private prepareLaunch(cardId: string, request: ImageRequest, count: number, retained?: ImageRequestRecord[]) {
@@ -393,8 +536,11 @@ export class ProjectProduction {
 
   private async readRuns() {
     this.stale = false;
+    const epoch = this.batchEpoch, generation = getSessionScope().generation;
+    const isCurrent = () => !this.disposed && epoch === this.batchEpoch && generation === getSessionScope().generation;
     try {
       const rows = (await this.deps.api.listRuns(this.deps.projectId, this.deps.branchId)).filter((run) => run.modality === "image" && !!run.scope?.objectIds?.[0]);
+      if (!isCurrent()) return;
       for (const local of this.pendingImageRuns()) {
         if (rows.some(row => row.id === local.id) || !this.deps.api.getRun) continue;
         try {
@@ -402,7 +548,12 @@ export class ProjectProduction {
           if (this.sameImageRequest(local, original)) rows.push(original);
         } catch { /* A 404 while the original POST settles is not permission to resend. */ }
       }
-      if (this.disposed) return;
+      for (const id of this.batchChildren) {
+        if (this.pendingBatchChildren.has(id) || rows.some(row => row.id === id) || !this.deps.api.getRun) continue;
+        const local = this.runs.get(id); if (!local) continue;
+        try { const original = await this.deps.api.getRun(id); if (this.sameImageRequest(local, original)) rows.push(original); } catch { /* Accepted children are only queried by their original IDs. */ }
+      }
+      if (!isCurrent()) return;
       // A finished run's image reaches the candidates only through a refreshed snapshot; one refresh covers every run that
       // finished since the last read, and a run whose image is already in the snapshot needs none.
       const finished = rows.filter((run) => TERMINAL_STATES.includes(run.state) && !this.refreshed.has(run.id) && (run.result?.artifactRefs ?? []).some((ref) => ref.startsWith("take:") && !this.takes.has(ref.slice(5))));
@@ -413,18 +564,20 @@ export class ProjectProduction {
           this.stale = true;
         });
       }
-      if (!this.disposed) await this.ingest(rows);
+      if (isCurrent()) await this.ingest(rows, isCurrent);
     } catch {
-      this.stale = true;
+      if (isCurrent()) this.stale = true;
     }
   }
 
-  private async ingest(rows: RunRow[]) {
+  private async ingest(rows: RunRow[], isCurrent: () => boolean) {
     for (const row of rows) {
+      if (!isCurrent()) return;
       const local = this.runs.get(row.id);
       if (local && requiresImageRequestRecovery(local) && !this.sameImageRequest(local, row)) throw new Error("原图片请求内容不匹配，没有采用或重新生成。");
-      if (requiresImageRequestRecovery(row)) await this.updateRequestJournal(row);
+      if (!this.batchChildren.has(row.id) && requiresImageRequestRecovery(row)) await this.updateRequestJournal(row);
     }
+    if (!isCurrent()) return;
     const next = new Map(rows.map((run) => {
       const imageEdit = imageEditOf(run) ?? imageEditOf(this.runs.get(run.id) ?? {});
       return [run.id, imageEdit ? { ...run, imageEdit } : run] as [string, RunRow];

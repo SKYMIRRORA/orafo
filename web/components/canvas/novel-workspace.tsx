@@ -16,7 +16,10 @@ import { type AnchorContext, type WorkspaceAnchor } from "@/lib/orafo/workspace-
 import type { NovelScope } from "@/lib/orafo/novel-store";
 import { DEFAULT_NOVEL_SETTINGS, mergeNovelCanonEntities, type NovelCanon, type NovelEntity, type NovelSettings } from "@/lib/orafo/novel-adaptation";
 import { analyzeNovelBook, cancelNovelJob, importNovelSource, loadNovelWorkspace, novelBookChunks, outlineNovelBook, resumeNovelJob, reviewNovelCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes, type NovelEditBaseline, type NovelEpisodeView, type NovelWorkspaceState } from "@/lib/orafo/novel-workflow";
-import { decodeNovelUtf8, novelSourceQuote, parseNovelSource, reviseNovelChapters, NOVEL_SOURCE_MAX_BYTES, type NovelSource } from "@/lib/orafo/novel-source";
+import { novelSourceQuote, parseNovelSource, reviseNovelChapters, type NovelSource } from "@/lib/orafo/novel-source";
+import { importNovelFile } from '@/lib/orafo/novel-file-import';
+import { useCacheScope } from '@/lib/orafo/cache/use-input-draft';
+import { cacheScopeKey } from '@/lib/orafo/cache/scope';
 import "./novel-workspace.css";
 
 type Stage = "source" | "canon" | "settings" | "episodes" | "handoff";
@@ -35,6 +38,8 @@ const emptyState = (): NovelWorkspaceState => ({ source: null, settings: { ...DE
 
 export function NovelWorkspace(props: NovelWorkspaceProps) {
   const { session } = useSession();
+  const verified = useCacheScope(), importRealm = verified ? cacheScopeKey(verified) : '';
+  const liveImportRealm = useRef(importRealm); liveImportRealm.current = importRealm;
   const scope = useMemo<NovelScope>(() => ({ projectId: props.project.id, branchId: props.branchId, scriptId: props.project.script.id }), [props.project.id, props.branchId, props.project.script.id]);
   const [state, setState] = useState<NovelWorkspaceState>(emptyState);
   const [stage, setStage] = useState<Stage>("source");
@@ -155,7 +160,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
     const signal = owner ? AbortSignal.any([controller.signal, owner]) : controller.signal;
     void work(signal).catch(caught => {
       if (!mounted.current || current !== live.current.scope || currentOwner !== live.current.ownerScope) return;
-      if (caught instanceof Error && caught.name === "AbortError") setNotice("已停止等待。已受理的文字任务保留，可查询原任务。");
+      if (caught instanceof Error && caught.name === "AbortError") setNotice(/文件|Word/.test(label) ? "文件读取已取消，旧预览和未保存内容保持不变。" : "已停止等待。已受理的文字任务保留，可查询原任务。");
       else setError(message(caught));
     }).finally(() => {
       const ownsAction = action.current === controller;
@@ -187,10 +192,14 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       setCanonDraft(next); setCanonDirty(true); setReviewed(false); setError(""); setNotice("同名资料已在草稿中合并，原文依据保留。请保存资料修改后重新核对。");
     } catch (caught) { setError(message(caught)); }
   }
-  const importFile = (file: File) => perform("正在读取本地文件", async () => {
-    if (file.size > NOVEL_SOURCE_MAX_BYTES) throw new Error("小说文件超过 8 MiB，请拆分来源；没有读取或截断正文。");
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const next = await parseNovelSource(decodeNovelUtf8(bytes, { fileName: file.name }), { fileName: file.name }); setPreview(next); setInputTitle(file.name.replace(/\.[^.]+$/, "")); setInputText(""); setShowPaste(false); setChapterIndex(0); setNotice("已在本机识别章节。核对后点击保存原著，才写入当前工程。");
+  const importFile = (file: File) => perform(/\.docx$/i.test(file.name) ? "正在由当前 ORAFO 服务解析 Word" : "正在读取本地文件", async signal => {
+    const current = live.current.scope, owner = live.current.ownerScope, realm = liveImportRealm.current;
+    if (/\.docx$/i.test(file.name) && !realm) throw new Error('尚未核对当前数据服务，没有发送 Word 文件；旧预览保持不变。');
+    const isCurrent = () => mounted.current && current === live.current.scope && owner === live.current.ownerScope && realm === liveImportRealm.current;
+    const next = await importNovelFile(file, current, { signal, isCurrent });
+    if (!isCurrent() || signal.aborted) return;
+    setPreview(next); setInputTitle(file.name.replace(/\.[^.]+$/, "")); setInputText(""); setShowPaste(false); setChapterIndex(0);
+    setNotice(next.importOrigin ? "Word 提取文本已放入预览。请核对章节后再保存；原文件不会入库，也未启动分析。" : "已在本机识别章节。核对后点击保存原著，才写入当前工程。");
   });
   const saveSource = () => { if (preview) perform("正在保存原著", async () => {
     await beforeMutation(); await importNovelSource(scope, preview, { revision: editBaseline.sourceRevision }); await refresh(true, true); setNotice("原著与章节已保存。接下来可以分析全书资料。");
@@ -284,14 +293,15 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       {busy && <div className="novel-actions" role="status"><LoaderCircle className="novel-spinner" size={16} /><span>{progress || busy}</span><button type="button" onClick={() => action.current?.abort()}><Square size={12} />停止等待</button></div>}
       {loading ? <div className="novel-empty"><LoaderCircle className="novel-spinner" size={24} /><p>正在读取当前工程保存的原著、资料与分集。</p></div> : <>
       {stage === "source" && <>
-        <SectionHeading title="先把原著完整留下" description="导入本地 UTF-8 文本，预览章节。人物资料和改编稿会使用这份原著作为依据。" />
-        {!source && <div className="novel-empty"><BookOpen size={32} /><h3>从一本小说开始</h3><p>支持 TXT、Markdown、Fountain。PDF、Word、EPUB 请先转为 UTF-8 文本。识别章节在本机完成，保存和文字分析分别操作。</p></div>}
-        <div className="novel-actions"><button type="button" disabled={!!busy} onClick={() => fileInput.current?.click()}><Upload size={15} />选择原著文件</button><button type="button" disabled={!!busy} onClick={() => setShowPaste(value => !value)}>粘贴原著</button><input ref={fileInput} className="novel-file-input" type="file" accept=".txt,.md,.markdown,.fountain,text/plain,text/markdown" aria-label="选择小说原著" onChange={event => { const file = event.target.files?.[0]; if (file) importFile(file); event.target.value = ""; }} />{source && <span>{preview ? "本机预览，尚未保存" : "当前工程中的原著"}</span>}</div>
+        <SectionHeading title="先把原著完整留下" description="导入 UTF-8 文本或 Word 纯段落，预览章节。人物资料和改编稿会使用这份提取原文作为依据。" />
+        {!source && <div className="novel-empty"><BookOpen size={32} /><h3>从一本小说开始</h3><p>支持 TXT、Markdown、Fountain 与 DOCX 主正文纯段落，文件不超过 8 MiB、正文不超过 100 万个 Unicode 字符。表格、修订、文本框、脚注等复杂 Word 内容及 PDF、EPUB、DOC、DOCM 请先转为纯文本。</p></div>}
+        <p className="novel-muted">选择 DOCX 会把文件发送到当前 ORAFO 服务解析，不调用模型。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。文本文件和章节识别在本机处理，预览、保存与分析分别操作。</p>
+        <div className="novel-actions"><button type="button" disabled={!!busy} onClick={() => fileInput.current?.click()}><Upload size={15} />选择原著文件</button><button type="button" disabled={!!busy} onClick={() => setShowPaste(value => !value)}>粘贴原著</button><input ref={fileInput} className="novel-file-input" type="file" accept=".txt,.md,.markdown,.fountain,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="选择小说原著" onChange={event => { const file = event.target.files?.[0]; if (file) importFile(file); event.target.value = ""; }} />{source && <span>{preview ? "本机预览，尚未保存" : "当前工程中的原著"}</span>}</div>
         {(!source || showPaste) && <div style={{ marginTop: 24 }}><label className="novel-field">小说名称<input data-draft-field="novel-input-title" value={inputTitle} maxLength={200} onChange={event => setInputTitle(event.target.value)} placeholder="填写原著名称" /></label><label className="novel-field">粘贴原著全文<textarea data-draft-field="novel-input-text" className="novel-source-input" value={inputText} onChange={event => setInputText(event.target.value)} placeholder="按原文粘贴，章节标题会参与识别。" /></label><button type="button" className="novel-primary" disabled={!!busy || !inputText.trim() || !inputTitle.trim()} onClick={() => perform("正在识别章节", async () => { setPreview(await parseNovelSource(inputText, { fileName: `${inputTitle.trim()}.txt` })); setChapterIndex(0); setNotice("章节已在本机识别，请先核对再保存原著。"); })}>预览章节</button></div>}
         {source && <>
-          <div className="novel-source-meta"><span>{source.fileName}</span><span>{chapterCount(source)} 章</span>{source.chapters.some(item => item.kind === "frontmatter") && <span>{source.chapters.filter(item => item.kind === "frontmatter").length} 段书名或前言</span>}{source.chapters.some(item => item.kind === "volume") && <span>{source.chapters.filter(item => item.kind === "volume").length} 卷</span>}<span>{source.scalarLength.toLocaleString()} 字符</span><span>{chunks.length} 个分析块</span></div>
+          <div className="novel-source-meta"><span>{source.importOrigin?.originalName ?? source.fileName}</span>{source.importOrigin && <span>Word 提取文本</span>}<span>{chapterCount(source)} 章</span>{source.chapters.some(item => item.kind === "frontmatter") && <span>{source.chapters.filter(item => item.kind === "frontmatter").length} 段书名或前言</span>}{source.chapters.some(item => item.kind === "volume") && <span>{source.chapters.filter(item => item.kind === "volume").length} 卷</span>}<span>{source.scalarLength.toLocaleString()} 字符</span><span>{chunks.length} 个分析块</span></div>
           {source.issues.length > 0 && <div className="novel-alert">{source.issues.map((item, index) => <p key={`${item.code}-${index}`}>{item.message}</p>)}</div>}
-          <details className="novel-evidence"><summary>原文件与处理范围</summary><p className="novel-muted">原文件 {source.rawByteLength.toLocaleString()} 字节；全文 {source.scalarLength.toLocaleString()} 个 Unicode 字符。只统一换行并移除文件开头的编码标记，原始内容另行保留。以下章节阅读使用统一后的全文，所有章界覆盖全文。</p><p className="novel-muted" style={{ overflowWrap: "anywhere" }}>原文件 SHA-256：{source.rawHash}<br />处理全文 SHA-256：{source.normalizedHash}</p></details>
+          <details className="novel-evidence"><summary>原文件与处理范围</summary>{source.importOrigin ? <><p className="novel-muted">Word 文件 {source.importOrigin.originalByteLength.toLocaleString()} 字节；仅提取主正文纯段落，以两个换行连接，保留段内文字、空白、制表符与显式换行。字体、样式和链接目标不导入。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。</p><p className="novel-muted" style={{ overflowWrap: 'anywhere' }}>Word 二进制 SHA-256：{source.importOrigin.binarySHA256}<br />转换：{source.importOrigin.extractorVersion} · {source.importOrigin.part}<br />{source.importOrigin.paragraphs.length} 个原段落，出处按提取原文 Unicode 字符计数。</p></> : null}<p className="novel-muted">{source.importOrigin ? '提取原文' : '原文件'} {source.rawByteLength.toLocaleString()} 字节；全文 {source.scalarLength.toLocaleString()} 个 Unicode 字符。只统一换行并移除文本开头的编码标记，原始文本另行保留。以下章节阅读使用统一后的全文，所有章界覆盖全文。</p><p className="novel-muted" style={{ overflowWrap: "anywhere" }}>{source.importOrigin ? '提取原文' : '原文件'} SHA-256：{source.rawHash}<br />处理全文 SHA-256：{source.normalizedHash}</p></details>
           {preview && <div className="novel-actions"><button type="button" className="novel-primary" disabled={!!busy} onClick={saveSource}><Check size={15} />{state.source ? "保存为当前原著版本" : "保存原著与章节"}</button><button type="button" disabled={!!busy} onClick={() => { setPreview(null); setInputText(""); }}>取消预览</button></div>}
           <div className="novel-split"><div className="novel-chapters" aria-label="原著章节目录">{source.chapters.map((item, index) => <button type="button" key={item.id} className={chapter?.id === item.id ? "is-active" : ""} onClick={() => setChapterIndex(index)}><span>{item.title}</span><small>{item.kind === "frontmatter" ? "书名/前言 · " : item.kind === "volume" ? "卷名 · " : ""}{(item.end - item.start).toLocaleString()} 字</small></button>)}</div>{chapter && <article className="novel-chapter-reader"><h3>{chapter.title}</h3><p className="novel-inline-count">原文区间 {chapter.start}–{chapter.end} · {preview ? "预览" : "已保存"}</p><pre data-draft-scroll={`novel-source-${chapter.id}`} className="novel-original is-scroll">{chapterText}</pre><div className="novel-chapter-tools"><label className="novel-field">章节名<input data-draft-field={`novel-chapter-title-${chapter.id}`} value={chapterTitle} maxLength={200} onChange={event => setChapterTitle(event.target.value)} /></label><button type="button" disabled={!!busy || !chapterTitle.trim() || chapterTitle === chapter.title} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "rename", chapterId: chapter.id, title: chapterTitle.trim() }]))}>保存章名</button><button type="button" disabled={!!busy || chapterIndex >= source.chapters.length - 1} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "merge", chapterIds: [chapter.id, value.chapters[chapterIndex + 1].id] }]))}>与下一章合并</button><label className="novel-field">按本章第几个字符拆开<input data-draft-field={`novel-chapter-split-${chapter.id}`} type="number" min={1} max={chapter.end - chapter.start - 1} value={splitPosition} onChange={event => setSplitPosition(event.target.value)} /></label><button type="button" disabled={!!busy || !splitPosition || Number(splitPosition) <= 0 || Number(splitPosition) >= chapter.end - chapter.start} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "split", chapterId: chapter.id, at: chapter.start + Number(splitPosition) }]))}>拆成两章</button></div></article>}</div>
           {!preview && <div className="novel-actions"><button type="button" className="novel-primary" disabled={!!busy} onClick={() => setStage("canon")}>核对完成，整理全书资料<ChevronRight size={15} /></button></div>}

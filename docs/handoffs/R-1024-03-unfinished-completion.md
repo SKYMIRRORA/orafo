@@ -171,3 +171,29 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 ### 2026-10-25 冻结性能最终对照
 
 两组固定ABBA，冻结d278aa14，8suite/24三宽轮真实PASS/exit0，0skip/retry/flaky/补样；200实体+500实际SVG路径、2688可信输入/2304计量、1344原选择命中，写/错误全0。B四轮选择p95：1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms；逐轮DOM与第二RAF两表、8终态及完整111文件manifest在[固定性能交接](R-1024-03-canvas-structure-performance.md)。603包文件/931raw源/40旧320原件均无漂移，202.4ms旧慢尾不删除/不归因，本轮不当C08/真实手机或长媒体验收。root记录前重核完整summary SHA`e0b89f96a9f2ddaa741052f0d37df84aae260aa7fdbf6885f9fc8a50109b4a60`等7清单全部一致，5197已停止。第二次main普通交付/准确CI另记。
+
+### 2026-10-25 第二批主线301c08f4真实交付
+
+已先将任务源/文档7e8cab16fa814ea293684a2d1b206142498b65d5推GitHub并ls-remote回读。独立`unfinished-main-delivery/orafo`保持原集成分支，fresh master1a43b18f安全快进后，普通`merge --no-ff`已审任务分支，得到301c08f42a7913707a6ffcf124a537bd71a16124；合后完整tree与任务输入完全同为ed7898615bb2d5e4e06e31b7c212ad4be07a4c71。该干净集成树features/deploy contracts/release:check均actual exit0，release identity0.4.0且clean true，没有创建正式标签。
+
+普通atomic push集成分支和master两ref成功，两次ls-remote均精确301c08f42a7913707a6ffcf124a537bd71a16124；root随后ff该master。准确head的[Feature progress integrity run40201092699](https://github.com/SKYMIRRORA/orafo/actions/runs/40201092699)于14:13:05Z实际completed/success，只包含features与deploy-contract检查，不冒充全部本地测试/真实媒体/共享部署/branch protection。
+
+原共享再次只读核HEAD384f300dd7c32ea09f0e4b4ce9301e146d8e797d、81tracked dirty保持，原R12树HEADe9dcc2e2682598ed202024515681363bf9c27181/MERGE_HEAD384f300d保持；未reset/clean/stage/merge接管。原8916独立API启动自动审批拒绝仍不绕过，本批未共享启停、付费、采用、unknown重派、退款或补结算。新R07已上线历史回执完整保留，与本轮8790只读连接拒绝事实按时点分列。
+
+继续第三批：backend135普通单卡2..4图的整批权限/容量/窗口准入、原batch回执与未知不重发；frontend写前持久全批原ID/原体/报价、当前verified cache scope与双页锁，accepted逐原Run跟踪、不许自动采用。原资金hold时点不前移，不承诺整批外部成功或总余额原子冻结。DOCX只做主正文确定性提取/预览/明确保存原NovelSource文本与原文件指纹，不存原DOCX字节、不做PDF/EPUB/OCR/复杂版式，更不代长书模型质量。三独立d278源树进行中，root统一合同/六账/集成；原材料/实际支付/商业质量/实体跨机与人工视觉关口继续。
+
+### 2026-10-25 第三批联合验收与剩余边界
+
+本批源码含DOCX纯正文导入、当前已保存节点/剧本话题JSON/Markdown导出、135普通同卡2..4图整批准入/全批报价/原ID恢复、共享IndexedDB事务槽及R35/R33接入、标准Brief和固定参考Tx读取，以及依赖故障503保原编号。逐项真实红绿和未覆盖范围分别见[DOCX](R-1020-08-novel-docx-import.md)、[导出](R-1021-16-node-transcript-export.md)、[批次后端](R-1018-08-image-batch-admission.md)、[批次前端](R-1018-08-image-batch-ui.md)、[Brief Tx](R-1024-03-brief-tx-loader.md)、[固定参考](R-1024-03-pin-reference-tx.md)和[依赖错误](R-1024-03-runtime-dependency-status.md)。旧native锁加LS的跨renderer安全主张由实际2POST红例纠正；新提交权威是IDB事务complete，旧key只读、新projection与null墓碑分开，不保证未刷新旧版本全局协调。
+
+根最终完整Web254文件4104PASS，原2文件/3条件跳过与Studio PASS分别保留。标准含tsc及test模式构建均2742模块/exit0；初次把ORAFO_E2E_DIST_DIR误当Vite输出变量，实际只写web/dist，未伪称不存在的目录已验；随后将真实test包保存为独立冻结目录，生产包另以显式outDir保存。旧chunk大小及混合导入提示保留。
+
+同一冻结201文件test包、静态5314、worker1/retries0，18文件159普通App实际全PASS，320.600388秒、终端exit0，0skip/retry/flaky/runner errors；包前后0漂移且5314已随runner停止。页面包在1ec9264a及根mapper待提交时冻结；后补仅OpenAPI响应声明/生成类型与文档，未改页面运行源码，接口纯专项及类型另外复核。报告.local/root-final-app-5314/results.json SHA256 6fd89f5243f56b4cb43ef944e42c80e9a64d443bbf5b44f9ee08c136b6ef132f；包manifest SHA256 90ad149d0e1142c9ee0921b7bee2c269c73da344a8b3a6e07197d2e7b577cd09。涵盖上批101、新IDB14、DOCX8、导出8与最后批次28；分别是HTTP夹具中的普通App行为，不冒充共享API、真实模型或用户视觉认可。
+
+根独占PG55440真实四包66唯一顶层+139子例=205PASS，0skip/fail，实际exit0：novelimport1.320s、harness271.354s、data14.659s、httpapi10.493s；api/worker/creation-skill-worker仅compile通过，未run。原宽allinternal的条件skip/53200/手动终止依然不报全backend绿。结束后专用schema0/其他连接0，再将55440独占交下一段节点话题归档，不触55432原用户库或55439共享测试库。
+
+最终合同797操作/729路径/2106schema，注册零遗漏/补丁，167个Runtime操作均声明503；此前98条漏声明由统一finalizer补齐，原success/业务响应/模块503内容保持。根在最终生成后另跑纯合同10顶层+12子例PASS/0skipfail、5.090s，包含新全Runtime503、共享map不误改非Runtime、原响应/幂等/八HTTPverb及生成确定性；与前述205有旧例重叠，不相加冒充唯一总数。最终生成类型后整仓tsc再过。双TS raw SHA256 e0413e7aea9c6e5845eac79a74144a516c5d2841f2796aeeef037a7da9bafff3。CLI169PASS/4原条件skip、目录check和离仓离线安装包通过，0generationRequests。进度117模块/107现行需求/790细项/333关系；38历史关联/26模块五档/14细项待核不填假状态。
+
+原共享HEAD384f300d/81tracked dirty和R12 HEADe9dcc2e/MERGE384f300d本轮只读核对保持。原8916独立API启动被自动审批拒绝（blocked by policy，工具未提供更细原因），没有换端口或shell绕过；本轮无共享API/worker启停、收费模型、采用、unknown重派、退款/补结算或物理清原件。旧R07历史部署回执保原时点。复杂文档/EPUB/PDF/OCR、个人与附件完整导出、多卡跨媒体、真实长书/动态口型/商业作品、支付/跨机、正确旧库及用户评阅仍按原关口；不宣称32组全完成。
+
+下一段免费开发接原设计的已读快照显式两跳关系、节点/剧本话题归档/恢复；保原默认一跳、消息/Run/unknown身份及草稿，不自动删除、采用、改稿或扩大生成。实际主线正常合入、双远端回读与准确CI另记，不能提前报推送/部署成功。

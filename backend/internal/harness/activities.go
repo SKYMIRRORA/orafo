@@ -916,6 +916,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
 	}
+	if e = a.guardImageBatchProvider(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
 	callCtx, endRunWait := imageRunContext(callCtx, run)

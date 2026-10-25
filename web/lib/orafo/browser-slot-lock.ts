@@ -7,7 +7,7 @@ export function requireBrowserSlotLock(): LockManager {
   try{if(!globalThis.isSecureContext||typeof navigator==='undefined'||typeof navigator.locks?.request!=='function')throw new BrowserSlotLockUnavailable();return navigator.locks;}
   catch{throw new BrowserSlotLockUnavailable();}
 }
-export async function withBrowserSlotLock<T>(name:string,assertCurrent:()=>void,action:()=>T):Promise<T>{
+export async function withBrowserSlotLock<T>(name:string,assertCurrent:()=>void,action:()=>T|Promise<T>):Promise<T>{
   if(!name.startsWith('orafo:personal-command:v1:')&&!name.startsWith('orafo:skill-manual-project:v2:'))throw new Error('原操作存储位置无法核对，没有发送请求。');
   const locks=requireBrowserSlotLock();let entered=false;
   try{return await locks.request(name,{mode:'exclusive'},lock=>{
