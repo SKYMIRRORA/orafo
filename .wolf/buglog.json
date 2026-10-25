@@ -2,6 +2,83 @@
   "version": 1,
   "bugs": [
     {
+      "id": "unfinished-progress-source-focus-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Closing a dynamically opened source Dialog left activeElement on BODY instead of the source button.",
+      "file": "web/components/feature-progress.tsx",
+      "root_cause": "Programmatic open had no DialogTrigger or explicit opener focus restoration.",
+      "fix": "Retain the connected source button ref and restore it in Radix onCloseAutoFocus. The final root-component refresh timed out in CUA, so post-fix browser validation remains pending.",
+      "tags": ["R-1024-03", "accessibility", "focus"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-progress-optional-relations-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Full feature progress snapshot crashed the page on detail.relations.length; 272 existing details omit relations.",
+      "file": "web/lib/orafo/feature-progress.ts",
+      "root_cause": "The client treated an optional empty relation list in old generated records as always present.",
+      "fix": "Normalize absent relation lists to empty arrays at the authenticated projection boundary. Keep all existing progress and references unchanged; verify the complete snapshot in a real browser fixture.",
+      "tags": ["R-1024-03", "feature-progress", "compatibility"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-progress-source-binding-search-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "A rebuilt source index could bind different prose to an old path; operation IDs were absent from module search.",
+      "file": "backend/internal/httpapi/feature_progress.go",
+      "root_cause": "The source reader trusted index without caller path/digest, and search indexed only parent module fields.",
+      "fix": "Require path and UTF-8/LF digest with the source index, reject mismatches, verify the response binding again in the client, and include operation fields in parent search with automatic expansion. VERSION changes also invalidate freshness.",
+      "tags": ["R-1024-03", "source-binding", "search"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-progress-git-line-endings-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Windows core.autocrlf made generated feature source identities differ from Linux CI checkouts.",
+      "file": "scripts/feature-progress.mjs",
+      "root_cause": "The document generator hashed and compared raw checkout line endings.",
+      "fix": "Read textual sources and generated projections as UTF-8 with only CRLF-to-LF normalization; mirror the same source digest rule in the private API. Preserve content, JSON values, anchors and progress decisions.",
+      "tags": ["R-1024-03", "CI", "CRLF"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-server-draft-unverified-edit-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Input remained editable during the first server draft read or after authority revocation although the bridge ignored changes.",
+      "file": "web/lib/orafo/cache/conversation-draft-sync.ts",
+      "root_cause": "The UI did not expose the draft bridge's verified edit authority.",
+      "fix": "Use explicit canEdit for text and voice controls while retaining editable local copies during conflicts. Integrated in c5bfe679/8a6fd79d; front-end and PG recovery evidence remains distinct from unrun full-page API validation.",
+      "tags": ["R-1021-16", "R-1024-03", "drafts"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-windows-go-exe-cleanup-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "Go tests reported PASS but exit 1 because Windows still held temporary httpapi.test.exe or data.test.exe during cleanup.",
+      "file": "backend/internal/httpapi/feature_progress_test.go",
+      "root_cause": "Host executable lifetime or scanning prevented unlinking Go's temporary test binary after the cases completed.",
+      "fix": "Keep original case and process results separate. Run explicitly retained test binaries or go test -work in owned local paths; never call exit 1 an all-green command.",
+      "tags": ["R-1024-03", "Windows", "verification"],
+      "occurrences": 3,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
+      "id": "unfinished-canvas-icons-crlf-20261025",
+      "timestamp": "2026-10-25T07:13:09Z",
+      "error_message": "All 122 canonical SVG checks falsely differed after Windows Git CRLF conversion.",
+      "file": "scripts/canvas-icons.mjs",
+      "root_cause": "The same-source validator compared checkout line endings as geometry.",
+      "fix": "Normalize only CRLF for comparison. Actual altered-stroke negative control remains rejected; original metadata and current R-1024-04 history mapping are retained.",
+      "tags": ["R-1024-04", "icons", "CRLF"],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T07:13:09Z"
+    },
+    {
       "id": "resource-tags-offline-qa-harness-20261024",
       "timestamp": "2026-10-24T07:12:08.346Z",
       "error_message": "Initial offline UI verification stalled in Vite dependency scanning; subsequent exact implicit-label and detail-copy expectations did not match the real controls/content.",

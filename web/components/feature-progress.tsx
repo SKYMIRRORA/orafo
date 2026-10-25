@@ -21,6 +21,7 @@ function FeatureProgressContent() {
   const [group, setGroup] = useState('');
   const [source, setSource] = useState<{ path: string; line: number; text?: string; failed?: boolean } | null>(null);
   const sourceEpoch = useRef(0);
+  const sourceOpener = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     let current = true;
     setData(null); setFailed(false);
@@ -43,7 +44,7 @@ function FeatureProgressContent() {
     try { const value = await getFeatureSource(index, expected.path, expected.sha256); if (value.path !== expected.path || value.sha256 !== expected.sha256) throw new Error('Source identity changed'); if (epoch === sourceEpoch.current) setSource({ ...target, text: value.text }); }
     catch { if (epoch === sourceEpoch.current) setSource({ ...target, failed: true }); }
   };
-  const origin = (value: ProgressSource) => <button type="button" className="feature-source" onClick={() => void openSource(value)}><FileText size={14}/>阅读来源 · 第 {value.line} 行</button>;
+  const origin = (value: ProgressSource) => <button type="button" className="feature-source" onClick={event => { sourceOpener.current = event.currentTarget; void openSource(value); }}><FileText size={14}/>阅读来源 · 第 {value.line} 行</button>;
   return <section className="feature-progress" aria-label="功能与进度">
     <header className="feature-heading"><div><h1>功能与进度</h1><p>查找功能、当前边界和需求变化。</p></div><button type="button" className="secondary-button" onClick={() => { sourceEpoch.current++; setSource(null); setAttempt(value => value + 1); }}><RefreshCw size={15}/>刷新资料</button></header>
     {!data ? <div className="feature-status" role="status">{failed ? <>进度资料暂时无法读取，可以刷新重试。</> : '正在读取进度资料…'}</div> : <>
@@ -56,6 +57,6 @@ function FeatureProgressContent() {
       {tab === 'changes' && <div className="feature-records">{[...snapshot!.advances.map((item, index) => ({ key: `a${index}`, date: item.date, title: `进度前进 · ${item.ids}`, body: item.change, boundary: item.boundary, source: item.source })), ...snapshot!.changes.map((item, index) => ({ key: `c${index}`, date: item.date, title: `改口 · ${item.oldIds} → ${item.newIds}`, body: `${item.oldDecision}；现在：${item.newDecision}`, boundary: '', source: item.source }))].filter(matches).sort((a, b) => b.date.localeCompare(a.date)).map(item => <article key={item.key}><p className="feature-meta">{item.date}</p><h2>{item.title}</h2><p>{item.body}</p>{item.boundary && <p><strong>还停着：</strong>{item.boundary}</p>}{origin(item.source)}</article>)}</div>}
       {tab === 'checks' && <div className="feature-records">{snapshot!.checks.filter(matches).map(item => <article key={item.title}><h2>{item.title}{item.count > 0 ? `（${item.count}）` : ''}</h2><p>{item.detail}</p></article>)}</div>}
     </>}
-    <Dialog open={source !== null} onOpenChange={open => { if (!open) { sourceEpoch.current++; setSource(null); } }}><DialogContent className="feature-source-dialog"><DialogTitle>来源原文</DialogTitle><DialogDescription>{source?.path} · 第 {source?.line} 行</DialogDescription>{source?.failed ? <p role="status">这份来源暂时无法阅读，资料可能已经更新。关闭后刷新重试。</p> : source?.text === undefined ? <p role="status">正在读取来源…</p> : <pre tabIndex={0}>{source.text.split('\n').map((line, index) => <span key={index} className={index + 1 === source.line ? 'is-source-line' : undefined}>{index + 1}　{line}</span>)}</pre>}</DialogContent></Dialog>
+    <Dialog open={source !== null} onOpenChange={open => { if (!open) { sourceEpoch.current++; setSource(null); } }}><DialogContent className="feature-source-dialog" onCloseAutoFocus={event => { event.preventDefault(); if (sourceOpener.current?.isConnected) sourceOpener.current.focus(); }}><DialogTitle>来源原文</DialogTitle><DialogDescription>{source?.path} · 第 {source?.line} 行</DialogDescription>{source?.failed ? <p role="status">这份来源暂时无法阅读，资料可能已经更新。关闭后刷新重试。</p> : source?.text === undefined ? <p role="status">正在读取来源…</p> : <pre tabIndex={0}>{source.text.split('\n').map((line, index) => <span key={index} className={index + 1 === source.line ? 'is-source-line' : undefined}>{index + 1}　{line}</span>)}</pre>}</DialogContent></Dialog>
   </section>;
 }

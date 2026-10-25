@@ -58,4 +58,24 @@
 
 ## 验证与交付
 
+2026-10-25当前汇合：图标`cb34df51`→`0531e9b8`、正式功能进度`698b09b9`、服务器草稿`c5bfe679`→`8a6fd79d`、资产/工具/人物口型`1333313d`→`b449de4d`，其Windows退出状态说明`1a935505`→`a85cbda8`。R18/R22与功能进度的View/侧栏类型、壳样式、owner入口和账号/空间导航冲突已逐块保留两边语义；草稿主线语义保持。合后整仓类型和2669模块Vite构建通过；大包及原novel动态/静态重复导入告警保留。新关系查看仍在独立树实施。
+
+独立成果证据：草稿最终前端3101通过/3条件跳过，类型/2632构建、固定exe的data8+5子/HTTP9+13子/Harness24+2子全PASS且退出0；图标79专项/122同源/真实独立组件三宽通过；R18/R22前端213专项/类型/2654构建通过，Go JSON 48顶层/66含子PASS、0FAIL、6明确条件skip，但Go清理临时exe失败导致命令exit1，保留而不声称全命令绿色。
+
+功能进度专项已用真实完整快照复核：来源path+sha与index同时绑定，前端再核返回身份；搜索包含操作ID/内容并展开，源/模板/发行VERSION变化显式过期，Node/Go统一UTF-8/LF摘要。真实页面fixture发现272旧细项没有relations字段导致白屏，已在API读取边界补空数组兼容，不改变实际关系和五档；Dialog焦点与最终根组件三宽继续核。四视图和原文阅读仍仅独立真实组件fixture，不冒充真实主台登录/HTTP整页验收。
+
+根整体前端Vitest、串行Go `-work -p1 -parallel1`及合同生成已发起；此刻所有代理的exec_command包括最小echo都挂起，已有会话读取仍响应但暂无新输出。完成前不报告最终全绿、合同全部生成或GitHub已推送。测试/日志/二进制仅在本树`.local`，新PG容器`orafo-unfinished-validation-pg`绑定127.0.0.1:55439，原工作室数据不用于写入测试。已执行的Docker Desktop启动恢复其原自动重启PG/Temporal，不据此声称旧API/worker已启动。
+
+自动审批明确拒绝：草稿代理启动独立测试API8916的命令返回仅`blocked by policy`，未给更具体理由。命令未执行；没有换壳、root重试或用其他服务绕过。真实PG/HTTP测试handler及静态组件继续验证，实际API整页与共享部署留未验。
+
 当前在实施与汇合。最终执行版本、测试数量、实际发布地址、提交与GitHub回读在本节追加；未运行的检查不预写通过。原本机运行资料与原件不进Git。
+
+### 执行通道故障下的精确断点
+
+第28项另有未验证WIP：服务器草稿代理在其`unfinished-server-drafts/orafo`独立树从`8a6fd79d`切出`codex/node-relations-20261025`，报告已用apply_patch写`web/lib/orafo/node-relations.ts`及`web/components/canvas/node-relations.tsx/.css`。普通画布挂载曾因`workspace-main`实际带inert属性而锚点失败，是否已全部落盘/挂载、类型/测试/提交必须在执行恢复后实查；尚未合入根集成树，不记第28项已完成。只读语义为当前有权限project/branch快照的一跳结构/绑定/原候选来源/当前采用/时间线clip，引用计划绝不当实际供应商消费。
+
+- 根已提交历史停在`a85cbda8`，其后兼容/焦点/记录修复尚未最终提交或推GitHub。不能把本机分支当远端已可拉取。
+- 根组件已补旧快照空relations规范化、来源按钮ref与Radix `onCloseAutoFocus`显式回焦。浏览器fixture在临时空数组兼容阶段核过1280/390/320无横溢、D-MDV-001/边界/空态/清空、四视图及真实来源原文；撤掉fixture兼容并刷新最终根源码时，CUA reload34秒超时，重建kernel后getTab又300秒超时，最终修复后实际页面未验。截图原件在图标隔离树`.local/feature-review/04-mobile390-boundary.png`、`05-mobile320-search.png`、`06-mobile320-source.png`，仅代表上述fixture阶段；根已目视第06张确认320来源Dialog内滚/目标行。不可当真实登录主台验收。
+- 根已运行的完整前端日志目标`.local/integrated-vitest.log`，串行Go JSON/错误目标`.local/integrated-backend.jsonl`与`.local/integrated-backend.stderr`；原会话分别42437/13862。命令启动已返回session，但最终结果没有读回；Ctrl-C字节已发送，未获得进程终止证明，不能称已停。合同生成的调用也未读回，不假定成功。
+- 最小PowerShell、cmd echo、各代理普通读取均挂起，后续write_stdin也出现挂起；已停止新增执行请求，不再靠重复启动堆积进程。先恢复执行通道并查询现有会话/日志/进程，再决定是否需要重新运行；不默认重跑整套或改变生产运行。
+- 恢复后依次核实际diff/合同产物、执行结果和新关系分支，再重建OpenAPI/types/CLI、features投影、最小受影响类型/回归，显式暂存本任务路径提交推GitHub并回读。实际服务发布和其余32组功能/作品/跨机验收仍须继续，绝不把本批集成当全部完成。

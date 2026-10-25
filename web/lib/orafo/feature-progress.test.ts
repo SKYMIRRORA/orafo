@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { filterProgressModules, readableFeatureSource, type ProgressModule, type ProgressDetail } from './feature-progress';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { api } from './http';
+import { filterProgressModules, getFeatureProgress, readableFeatureSource, type ProgressModule, type ProgressDetail } from './feature-progress';
+
+afterEach(() => vi.restoreAllMocks());
 
 describe('feature progress document projection', () => {
   const modules: ProgressModule[] = [
@@ -22,5 +25,15 @@ describe('feature progress document projection', () => {
     expect(filterProgressModules(modules, 'D-TEST-001', '', '', [detail]).map(item => item.key)).toEqual(['a']);
     expect(filterProgressModules(modules, '精确保留', '', '', [detail]).map(item => item.key)).toEqual(['a']);
     expect(filterProgressModules(modules, 'D-TEST-001', '能走', '', [detail])).toEqual([]);
+  });
+  it('reads legacy details without a relations field and retains actual references', async () => {
+    const relations = [{ targetId: 'D-TEST-002', type: 'required', reason: '真实来源' }];
+    const original = { status: 'current', snapshot: { details: [{ id: 'legacy', progress: null }, { id: 'linked', progress: '有边界', relations }] } };
+    vi.spyOn(api, 'request').mockResolvedValueOnce(original);
+    const result = await getFeatureProgress();
+    expect(result.snapshot.details[0].relations).toEqual([]);
+    expect(result.snapshot.details[0].progress).toBeNull();
+    expect(result.snapshot.details[1].relations).toEqual(relations);
+    expect(original.snapshot.details[0]).not.toHaveProperty('relations');
   });
 });

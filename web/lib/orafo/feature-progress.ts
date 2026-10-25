@@ -12,7 +12,12 @@ export type FeatureProgress = {
   status: 'current' | 'stale'; changedSources: string[];
   snapshot: { generatedAt: string; version: string; modules: ProgressModule[]; requirements: ProgressRequirement[]; advances: ProgressAdvance[]; changes: ProgressChange[]; details: ProgressDetail[]; checks: { title: string; detail: string; count: number; level: string }[]; sources: { path: string; label: string; sha256: string }[] };
 };
-export const getFeatureProgress = () => api.request<FeatureProgress>('GET', '/feature-progress');
+export async function getFeatureProgress(): Promise<FeatureProgress> {
+  const value = await api.request<FeatureProgress>('GET', '/feature-progress');
+  // Older generated records omit an empty relations field. Normalize only
+  // absence; this never invents a reference or changes a progress decision.
+  return { ...value, snapshot: { ...value.snapshot, details: value.snapshot.details.map(detail => ({ ...detail, relations: detail.relations ?? [] })) } };
+}
 export const getFeatureSource = (index: number, path: string, sha256: string) => api.request<{ path: string; sha256: string; text: string }>('GET', `/feature-progress/source?${new URLSearchParams({ index: String(index), path, sha256 })}`);
 
 export function filterProgressModules(modules: ProgressModule[], query: string, level: string, group: string, details: ProgressDetail[] = []) {
