@@ -1,6 +1,7 @@
 package data
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -51,6 +52,16 @@ type CommunityRequest struct {
 }
 
 func communityJSON(v any) []byte { b, _ := json.Marshal(v); return b }
+
+// PostgreSQL JSON scans return raw bytes. DecodeRow's ordinary JSON round trip
+// would encode []byte as base64, discarding every document and receipt field.
+func communityDecodeJSON(raw []byte) domain.Row {
+	out := domain.Row{}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber() // Original bigint revisions and source identities stay exact.
+	_ = decoder.Decode(&out)
+	return out
+}
 func communityUID(s string) any {
 	if s == "" {
 		return nil
@@ -111,7 +122,7 @@ func communityProfile(ctx context.Context, q querier, user string) (domain.Row, 
 	if e != nil {
 		return nil, e
 	}
-	out := domain.DecodeRow(raw)
+	out := communityDecodeJSON(raw)
 	pop, e := communityAuthorPopularity(ctx, q, user)
 	if e != nil {
 		return nil, e
@@ -144,8 +155,8 @@ func communityLoadPost(ctx context.Context, q querier, id, lock string) (communi
 	if e != nil {
 		return v, e
 	}
-	v.Document = domain.DecodeRow(doc)
-	v.PublicDocument = domain.DecodeRow(pub)
+	v.Document = communityDecodeJSON(doc)
+	v.PublicDocument = communityDecodeJSON(pub)
 	if published != nil {
 		v.PublishedAt = *published
 	}
@@ -231,7 +242,7 @@ func communityPostDTO(ctx context.Context, q querier, p Principal, v communityPo
 		if e != nil {
 			return nil, e
 		}
-		m := domain.DecodeRow(b)
+		m := communityDecodeJSON(b)
 		m["url"] = "/api/v1/community/posts/" + v.ID + "/media/" + id
 		if manage {
 			m["url"] = "/api/v1/community/me/media/" + id
@@ -328,7 +339,7 @@ func (s *Store) CommunityMutation(ctx context.Context, p Principal, op, target s
 		if previous != digest {
 			return nil, domain.E("idempotency_conflict", "同一动作编号已用于不同内容")
 		}
-		return domain.DecodeRow(raw), nil
+		return communityDecodeJSON(raw), nil
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
 		return nil, e
@@ -355,7 +366,7 @@ func (s *Store) CommunityReceipt(ctx context.Context, p Principal, id string) (d
 	if errors.Is(e, pgx.ErrNoRows) {
 		return nil, domain.E("not_found", "原动作尚未提交")
 	}
-	return domain.DecodeRow(b), e
+	return communityDecodeJSON(b), e
 }
 
 func (s *Store) communityApply(ctx context.Context, tx pgx.Tx, p Principal, op, target string, in CommunityRequest, moderator bool) (domain.Row, error) {
@@ -567,9 +578,16 @@ func (s *Store) communityGrant(ctx context.Context, tx pgx.Tx, p Principal, v co
 		if e != nil {
 			return e
 		}
-		ar := domain.DecodeRow(raw)
+		var sourceIdentity struct {
+			ProjectID string `json:"project_id"`
+			SHA256    string `json:"sha256"`
+			Size      int64  `json:"size"`
+		}
+		if e = json.Unmarshal(raw, &sourceIdentity); e != nil {
+			return e
+		}
 		pr := Principal{UserID: grantActor, WorkspaceID: workspace, Role: "owner"}
-		records, e := LoadAssetUseRecords(ctx, tx, pr, domain.String(ar, "project_id"), []domain.AssetUseIdentity{{AssetID: source, SHA256: domain.String(ar, "sha256"), Size: int64(domain.Number(ar, "size"))}}, false)
+		records, e := LoadAssetUseRecords(ctx, tx, pr, sourceIdentity.ProjectID, []domain.AssetUseIdentity{{AssetID: source, SHA256: sourceIdentity.SHA256, Size: sourceIdentity.Size}}, false)
 		if e != nil {
 			return e
 		}

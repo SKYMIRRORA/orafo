@@ -115,7 +115,7 @@ func (s *Store) CommunityList(ctx context.Context, p Principal, kind, target str
 		var raw []byte
 		var r, pr int64
 		e = s.Pool.QueryRow(ctx, `SELECT document,revision,personalization_revision FROM community_preferences WHERE user_id=$1`, p.UserID).Scan(&raw, &r, &pr)
-		out := domain.DecodeRow(raw)
+		out := communityDecodeJSON(raw)
 		out["revision"] = r
 		out["personalizationRevision"] = pr
 		return out, e
