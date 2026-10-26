@@ -8,6 +8,8 @@
 
 2026-10-25，R03第三批master真实dc578852：独立fresh301c正常no-ff合已验4568，完整tree fd1d28065f969e94adcf803bd56a19523933d48a同输入，atomic推master/集成双回读一致；准确CI40210214555已completed/success（仅features/deploy合同），root已ff。4104Web/159App/205Go与797合同/167Runtime503、CLI分别留证，未共享部署/新费用/采用/unknown重派，原shared/R12不动。第四批：models节点归档136独占55440/5316、relations两跳5315、reconcile provided-index核验回执137自有55442/5317；中央由root统一，32仍未全完。
 
+2026-10-26，R-1025-03多人/一人多智能体实施收口：主线dc578852保留并接136组织迁移，原审核用途隔离/任务安全绑定/IDB原编号恢复/帮助往返与1440/390/320真实页面通过。184受影响Go、32邻近PG、4131Web+3原skip、2745标准构建、三cmd实际build、CLI169+4原skip及801合同均已核。未共享部署/未商业模型调用；原2041目录WIP与数据保持。实现dc365fc8已普通atomic推GitHub master与任务分支并双回读；自有55743/8894/5296全部正常停止。最终回执/剩余ACL等见docs/handoffs/R-1025-03-project-collaboration.md。
+
 2026-10-25，R03第三批联合实际：4104Web/3原skip+Studio、标准及test2742、159App/320.600388s/0skipretryflakyerrors/exit0/201包0漂移；Go66top+139sub/0skipfail与3cmd compile0。797合同与全部Runtime503最终补齐后见R03；root依赖mapper已f4e2a780。主线仍301c08f4/上批CI成功，本批task/main实际交付待做。55440由models新归档136独占，relations两跳5315独立，reconcile最后合同delta；原shared/R12/API8916拒绝/费用unknown采用不变，32未全完。
 
 2026-10-25，R03第三批最终合包中：root1ec9264a已合DOCX、当前保存消息导出及隐藏宿主/缺序/硬超时修复、135同卡2..4图整批准入与普通UI、标准Brief/固定参考Tx复用、H0 IndexedDB及R35/R33适配、旧单图unknown封新批最后修复0c419。native+LS真实双renderer旧反例可2POST，原安全主张由IDB提交权威/旧key只读/独立新projection与tombstone替代，不能复用旧pass宣称安全。root依赖错误503最终2top+14sub/exit0，未提交http.go+测试与固定交接。55440已释放归root、DOCX55441保留已stop；全部agent静态端口已停。开始统一合同、六账与最终Web/普通App/受影响PG，不预写成功；task远端ccc3293c/main301c08f4/准确CI成功仍为上批事实。原共享384/81dirty、R12 e9/MERGE384、API8916审批拒绝与费用/unknown/采用边界保持，32未全完。

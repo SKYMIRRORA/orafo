@@ -74,6 +74,9 @@ func (x *commandTx) reviewDecision() error {
 	if e != nil {
 		return e
 	}
+	if domain.String(round, "purpose") == "assignment" && !x.teamReviewWrite {
+		return domain.E("team_review_required", "局部事项审核请从原事项提交进入，核对当前分配和固定成果")
+	}
 	decision := domain.String(r, "decision")
 	if decision != "approved" && decision != "changes_requested" {
 		return domain.E("invalid_argument", "审核决定需为 approved 或 changes_requested")

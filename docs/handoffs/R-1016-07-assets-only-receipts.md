@@ -15,7 +15,7 @@
 调用前持久保存原receipt UUID及原authority/dataEpoch/workspace。source proof来自已核对的原数据服务bootstrap或运维原记录，不能拿新环境身份认领旧unknown。示意：
 
 ```powershell
-# DATABASE_URL通过已有受保护配置提供，不打印其值。137须先由获准部署流程安装。
+# DATABASE_URL通过已有受保护配置提供，不打印其值。现行138须先由获准部署流程安装。
 backup-assets --mode=verify --receipt-action=record --receipt-id=<原UUID> --authority-id=<原authority> --data-epoch=<原代际> --workspace-id=<单一工作室> --index=<原清单JSON> --root=<原对象目录>
 backup-assets --mode=verify --receipt-action=query --receipt-id=<同UUID> --authority-id=<同authority> --data-epoch=<同代际> --workspace-id=<同工作室>
 backup-assets --mode=verify --receipt-action=resume --receipt-id=<同UUID> --authority-id=<同authority> --data-epoch=<同代际> --workspace-id=<同工作室> --index=<原字节清单> --root=<原目录>
@@ -31,7 +31,7 @@ backup-assets --mode=verify --receipt-action=resume --receipt-id=<同UUID> --aut
 
 ## 持久化、并发和页面
 
-`137_asset_verification_receipts.sql` 新增 `console_asset_verification_receipts`，explicit system平面；原 `133_console_observations.sql` 不改。新表不进入项目快照、ZIP或branch copy。字段只有原ID/source proof/不可逆摘要、受限计数、pending/verified/failed、服务器记录/终态时刻及固定失败码，没有路径、名称、原清单或内容。
+现行 `138_asset_verification_receipts.sql` 新增 `console_asset_verification_receipts`，explicit system平面；原 `133_console_observations.sql` 不改。合入已发布136协作迁移后，归档候选136顺延137，本候选137顺延138；原完整文件名加准确LF校验的别名保留原ledger，不能按数字认领。下文独立137验收保留当时版本事实。新表不进入项目快照、ZIP或branch copy。字段只有原ID/source proof/不可逆摘要、受限计数、pending/verified/failed、服务器记录/终态时刻及固定失败码，没有路径、名称、原清单或内容。
 
 原ID的session advisory锁串行化record/resume。取得连接后所有DB操作均复用该acquired conn，只有前后短事务，不在文件阶段持SQL事务。前后均fresh核authority/dataEpoch、workspace及资产登记；最终核对的原资产行share锁保持到提交。MaxConns=1不自借Pool。连接/解锁结果未知时丢弃物理连接，不能让未释放session锁回到池里。没有按年龄认领或自动重验的租约。
 

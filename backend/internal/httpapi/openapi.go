@@ -340,6 +340,7 @@ func OpenAPI() domain.Row {
 	paths["/mcp"] = domain.Row{"post": operation("MCP 2025-11-25 stateless JSON-RPC tools endpoint", obj(domain.Row{"jsonrpc": domain.Row{"type": "string", "const": "2.0"}, "id": domain.Row{"oneOf": []domain.Row{str, integer}}, "method": str, "params": anyObj}, "jsonrpc", "method"), anyObj)}
 	registerDeliveryOpenAPI(paths, schemas)
 	registerLifecycleOpenAPI(paths, schemas)
+	registerProjectTeamOpenAPI(paths, schemas)
 	registerBriefOpenAPI(paths, schemas)
 	registerEntityDetailsOpenAPI(paths, schemas)
 	registerCharacterMethodSourcesOpenAPI(paths, schemas)

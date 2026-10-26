@@ -41806,6 +41806,318 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectID}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** Read project team responsibilities, fixed submissions and safe execution metadata; workspace sharing is explicit, private conversations are excluded */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamSnapshot"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/team/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create, receive, reassign, submit, review or bind an original task with current permissions, CAS and durable command identity; dispatches no model and adopts no candidate */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProjectTeamCommand"];
+                };
+            };
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamReceipt"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/team/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                commandID: string;
+            };
+            cookie?: never;
+        };
+        /** Recover the exact original actor-scoped team command receipt; a missing receipt remains unknown and does not write */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamReceipt"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/team/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** List only the current author's original Production plan/task/generation metadata for an explicit binding; no prompts, private artifacts or provider tickets */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamExecutionList"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectID}/text-revisions/commands/{commandID}": {
         parameters: {
             query?: never;
@@ -98940,6 +99252,59 @@ export interface components {
             /** Format: int64 */
             width: number;
         };
+        ProjectTeamCommand: {
+            /** @enum {string} */
+            action: "create" | "accept" | "decline" | "reassign" | "submit" | "decide" | "cancel" | "bindExecution";
+            assigneeId?: string;
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            commandId: string;
+            /** @enum {string} */
+            completion?: "reviewed" | "used";
+            /** @enum {string} */
+            decision?: "approved" | "changes_requested";
+            dependsOn?: string[] | null;
+            dueDate?: string;
+            execution?: components["schemas"]["RuntimeCoreWriteDomainTeamExecutionRef"] | null;
+            expectedRevision: number;
+            goal?: string;
+            /** Format: uuid */
+            itemId?: string;
+            note?: string;
+            protected?: components["schemas"]["RuntimeCoreWriteDomainTeamRef"][] | null;
+            reviewerIds?: string[] | null;
+            submission?: components["schemas"]["RuntimeCoreWriteDomainTeamSubmissionInput"] | null;
+            targets?: components["schemas"]["RuntimeCoreWriteDomainTeamRef"][] | null;
+            title?: string;
+        };
+        ProjectTeamExecutionList: {
+            coverage: components["schemas"]["RuntimeCoreReadDomainTeamCoverage"];
+            plans: components["schemas"]["RuntimeCoreReadHarnessProjectCollaborationPlanMeta"][] | null;
+        };
+        ProjectTeamReceipt: {
+            action: string;
+            actorId: string;
+            branchId: string;
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+            /** Format: int64 */
+            expectedRevision: number;
+            item: components["schemas"]["RuntimeCoreReadDomainTeamItem"];
+            projectId: string;
+            replayed: boolean;
+            requestHash: string;
+            workspaceId: string;
+        };
+        ProjectTeamSnapshot: {
+            branchId: string;
+            coverage: components["schemas"]["RuntimeCoreReadDomainTeamCoverage"];
+            items: components["schemas"]["RuntimeCoreReadDomainTeamItem"][] | null;
+            members: components["schemas"]["RuntimeCoreReadDomainTeamMember"][] | null;
+            projectId: string;
+            sharingBoundary: string;
+        };
         PropAssetOriginV1: {
             assetId: string;
             basisRevisions: {
@@ -112314,6 +112679,77 @@ export interface components {
             requiresReview: boolean;
             title: string;
         };
+        RuntimeCoreReadDomainTeamCoverage: {
+            /** Format: int64 */
+            limit: number;
+            /** Format: int64 */
+            returned: number;
+            truncated: boolean;
+        };
+        RuntimeCoreReadDomainTeamDecision: {
+            decision: string;
+            reviewerId: string;
+        };
+        RuntimeCoreReadDomainTeamExecutionSummary: {
+            actorId: string;
+            available: boolean;
+            /** Format: int64 */
+            generation: number;
+            name: string;
+            planId: string;
+            profile: string;
+            role: string;
+            runId?: string;
+            state: string;
+            taskId: string;
+        };
+        RuntimeCoreReadDomainTeamItem: {
+            acceptance: string;
+            assigneeId: string;
+            blockedReason?: string;
+            cancelled: boolean;
+            completion: string;
+            createdBy: string;
+            /** Format: int64 */
+            cycle: number;
+            dependsOn: string[] | null;
+            dueDate: string;
+            executions: components["schemas"]["RuntimeCoreReadDomainTeamExecutionSummary"][] | null;
+            goal: string;
+            id: string;
+            protected: components["schemas"]["RuntimeCoreReadDomainTeamRef"][] | null;
+            reviewerIds: string[] | null;
+            /** Format: int64 */
+            revision: number;
+            state: string;
+            submission?: components["schemas"]["RuntimeCoreReadDomainTeamSubmission"] | null;
+            targets: components["schemas"]["RuntimeCoreReadDomainTeamRef"][] | null;
+            title: string;
+        };
+        RuntimeCoreReadDomainTeamMember: {
+            id: string;
+            name: string;
+            role: string;
+        };
+        RuntimeCoreReadDomainTeamRef: {
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+            sha256?: string;
+        };
+        RuntimeCoreReadDomainTeamSubmission: {
+            current: boolean;
+            decisions: components["schemas"]["RuntimeCoreReadDomainTeamDecision"][] | null;
+            id: string;
+            note: string;
+            refs: components["schemas"]["RuntimeCoreReadDomainTeamRef"][] | null;
+            reviewStatus: string;
+            roundId: string;
+            submittedBy: string;
+            usageIds: string[] | null;
+            used: boolean;
+        };
         RuntimeCoreReadDomainVoiceVersion: {
             id: string;
             language: string;
@@ -113011,6 +113447,22 @@ export interface components {
             sourceAssetId?: string;
             targetObjectId: string;
         };
+        RuntimeCoreReadHarnessProjectCollaborationPlanMeta: {
+            actorId: string;
+            planId: string;
+            profile: string;
+            state: string;
+            tasks: components["schemas"]["RuntimeCoreReadHarnessProjectCollaborationTaskMeta"][] | null;
+        };
+        RuntimeCoreReadHarnessProjectCollaborationTaskMeta: {
+            /** Format: int64 */
+            generation: number;
+            name: string;
+            role: string;
+            runId: string;
+            state: string;
+            taskId: string;
+        };
         RuntimeCoreReadHarnessPromptDefinition: {
             bindings: {
                 [key: string]: components["schemas"]["RuntimeCoreReadHarnessBinding"];
@@ -113527,6 +113979,23 @@ export interface components {
             output?: string;
             requiresReview?: boolean;
             title?: string;
+        };
+        RuntimeCoreWriteDomainTeamExecutionRef: {
+            /** Format: int64 */
+            generation?: number;
+            planId?: string;
+            taskId?: string;
+        };
+        RuntimeCoreWriteDomainTeamRef: {
+            id?: string;
+            kind?: string;
+            /** Format: int64 */
+            revision?: number;
+            sha256?: string;
+        };
+        RuntimeCoreWriteDomainTeamSubmissionInput: {
+            note?: string;
+            refs?: components["schemas"]["RuntimeCoreWriteDomainTeamRef"][] | null;
         };
         RuntimeCoreWriteHarnessBinding: {
             locked?: boolean;

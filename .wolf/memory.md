@@ -1470,3 +1470,7 @@ description: chronological action log per session, consolidated weekly
 | 16:09Z | R03第三批dc578852正常合入master、双远端回读、CI40210214555成功；第四批三独立范围继续 | docs/handoffs/R-1024-03-unfinished-completion.md | code delivered, no shared deployment | ~500 |
 
 | 17:55 | R03第四批合前4174Web/192App/142Go PASS及Win1权限skip；新主线发布136需保原字节后顺延候选再验 | docs/handoffs/R-1024-03-unfinished-completion.md | pre-merge evidence, not final deployment | ~1k |
+
+| 02:02 | R-1025-03实际接多人事项/固定审核与单人多任务，整合dc578852、136升级、IDB恢复、帮助和三宽真实UI；184Go/4131Web/CLI169验证后Git交付 | docs/handoffs/R-1025-03-project-collaboration.md | 有边界，原数据/执行保持，未共享部署或商业模型 | ~6000 |
+
+| 02:06 | R-1025-03实现dc365fc8普通atomic推GitHub master与任务分支，完整SHA双回读一致；自有PG/API/Vite均正常停 | docs/handoffs/R-1025-03-project-collaboration.md | 已交付，主站未更新；原2041/46tracked保持 | ~300 |

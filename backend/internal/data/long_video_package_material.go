@@ -111,7 +111,7 @@ func LongVideoPackageMaterialTx(ctx context.Context, tx pgx.Tx, p Principal, pro
 			return out, domain.E("long_video_package_unverifiable", "原固定交付清单无法完整核对")
 		}
 		var approved bool
-		if err = tx.QueryRow(ctx, `SELECT status='approved' FROM review_rounds WHERE id=$1 AND project_id=$2 AND branch_id=$3`, domain.String(delivery, "round_id"), project, sel.VariantBranchID).Scan(&approved); err != nil {
+		if err = tx.QueryRow(ctx, `SELECT status='approved' AND purpose='project' FROM review_rounds WHERE id=$1 AND project_id=$2 AND branch_id=$3`, domain.String(delivery, "round_id"), project, sel.VariantBranchID).Scan(&approved); err != nil {
 			return out, err
 		}
 		if !approved {
