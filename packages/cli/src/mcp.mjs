@@ -5,8 +5,9 @@ import { listOperations, findOperation, collectOperationSchemas, schemaRegistry,
 import { CLI_VERSION } from './version.mjs';
 import { prepareOperationRequest } from './contracts.mjs';
 import { validateJSONValue } from './input.mjs';
-import { booleanOptions, commandDefinitions, validateCommand } from './commands.mjs';
+import { validateCommand } from './commands.mjs';
 import { createWorkflowClient, executeCreativeWorkflow } from './workflow-client.mjs';
+import { creativeCommandDefinitions as workflowDefinitions, workflowIdentity, workflowOptionType, discoverWorkflows } from './workflow-registry.mjs';
 
 const PROTOCOLS = ['2025-11-25', '2025-06-18'];
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
@@ -16,7 +17,9 @@ const pathSchema = { type: 'string', minLength: 1, description: 'API-relative pa
 const querySchema = { type: 'object', additionalProperties: { anyOf: [{ type: ['string', 'number', 'boolean', 'null'] }, { type: 'array', items: { type: ['string', 'number', 'boolean', 'null'] } }] } };
 const headersSchema = { type: 'object', additionalProperties: { type: 'string' }, description: 'Operation headers; platform authentication and transport headers remain managed by the client.' };
 const outputSchema = { type: 'string', minLength: 1, description: 'New local destination on the MCP server machine. Parent must exist; existing files and links are never overwritten. Binary bytes are streamed to this file, not returned over JSON-RPC.' };
+const eventStreamSchema = object({ maxEvents: { type: 'integer', minimum: 1, maximum: 1000, default: 100 }, durationMs: { type: 'integer', minimum: 1, maximum: 60000, default: 1000 } });
 const transferSchema = {
+  eventStream: eventStreamSchema,
   form: { type: 'array', maxItems: 128, items: { type: 'string', pattern: '^[^=]+=.*$' }, description: 'Multipart text fields as name=value. Choose body, multipart form/files, or bodyFile.' },
   files: { type: 'array', maxItems: 128, items: { type: 'string', pattern: '^[^=]+=.+$' }, description: 'Multipart regular files as field=@local-path on the MCP server machine. Same syntax as CLI --file.' },
   bodyFile: { type: 'string', minLength: 1, description: 'Regular local file for exact binary request bytes, such as an upload chunk. This reads a file on the MCP server machine; do not use it for a JSON body.' },
@@ -25,12 +28,7 @@ const transferSchema = {
   dryRun: { type: 'boolean', description: 'Validate and preview without HTTP dispatch or output-file creation. Local input files are inspected.' },
 };
 const transferKeys = Object.keys(transferSchema);
-const workflowFamilies = new Set(['projects', 'entities', 'runtime', 'generate', 'candidates', 'commands']);
-const jsonWorkflowOptions = new Set(['data', 'properties', 'payload', 'scope', 'expected-revisions', 'budget', 'reference-inputs', 'reference-asset-ids', 'image-edit']);
-const arrayWorkflowOptions = new Set(['reference-inputs', 'reference-asset-ids']);
-const numericWorkflowOptions = new Set(['x', 'y', 'after', 'limit', 'expected-plan-revision', 'duration', 'duration-seconds', 'max-steps', 'max-images', 'max-audio', 'max-videos', 'max-output-tokens', 'max-duration-seconds', 'wait-timeout', 'poll-interval']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const workflowDefinitions = () => commandDefinitions.filter(item => workflowFamilies.has(item.command.split(' ')[0]) && item.mutation !== 'dynamic');
 const workflowInput = writing => object({
   command: { type: 'string', enum: workflowDefinitions().filter(item => (item.mutation === true) === writing).map(item => item.command), description: 'An exact command name from orafo_workflows for this read/write tool, without shell syntax or flags.' },
   arguments: { type: 'array', maxItems: 64, items: { type: 'string' }, description: 'Positional values only, such as the original Run ID. No command line or shell is executed.' },
@@ -53,7 +51,7 @@ export const mcpTools = [
   {
     name: 'orafo_read',
     description: 'Read ORAFO JSON with GET without writing local files. Uses the configured platform account and server access checks. For binary downloads use orafo_call with output; that tool declares local file writes.',
-    inputSchema: object({ path: pathSchema, query: querySchema, headers: headersSchema, dryRun: transferSchema.dryRun }, ['path']),
+    inputSchema: object({ path: pathSchema, query: querySchema, headers: headersSchema, dryRun: transferSchema.dryRun, eventStream: eventStreamSchema }, ['path']),
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
   {
@@ -112,29 +110,6 @@ function publicError(error) {
   return redact(Object.fromEntries(Object.entries({ code: error.code, message: error.message, exitCode: error.exitCode, status: error.status, requestId: error.requestId, currentRevision: error.currentRevision, details: error.details, outcome: error.outcome }).filter(([, value]) => value !== undefined)));
 }
 
-function workflowIdentity(command) {
-  if (command === 'projects create') return [{ name: 'operationId', sources: ['options.operation-id'] }];
-  if (command.startsWith('generate ') && command !== 'generate prepare' || command === 'runtime run') return [{ name: 'runId', sources: ['options.run-id', 'options.id', 'options.data.id'] }];
-  if (['runtime input', 'runtime cancel'].includes(command)) return [{ name: 'messageId', sources: ['options.message-id', 'options.data.messageId'] }];
-  if (['entities create', 'entities update', 'candidates select', 'candidates clear', 'commands send'].includes(command)) {
-    const envelope = command === 'commands send';
-    return [
-      { name: 'commandId', sources: ['options.command-id', ...(envelope ? ['options.data.commandId'] : [])] },
-      { name: 'correlationId', sources: ['options.correlation-id', ...(envelope ? ['options.data.correlationId'] : [])] },
-      ...(command === 'entities create' ? [{ name: 'entityId', sources: ['options.entity', 'options.entity-id', 'options.target', 'options.target-object-id', 'options.id', 'options.data.id'] }] : []),
-    ];
-  }
-  return [];
-}
-
-function workflowOptionType(name) {
-  return jsonWorkflowOptions.has(name) ? arrayWorkflowOptions.has(name) ? 'array' : 'object' : booleanOptions.has(name) ? 'boolean' : numericWorkflowOptions.has(name) ? 'number' : 'string';
-}
-
-function workflowDefinition(item) {
-  return { command: item.command, tool: item.mutation === true ? 'orafo_workflow_write' : 'orafo_workflow_read', mutation: item.mutation === true, positional: item.positional, options: item.options.map(name => ({ name, type: workflowOptionType(name) })), requiredIdentity: item.mutation === true ? workflowIdentity(item.command) : [] };
-}
-
 function pageArguments(args) {
   const { search, limit = 50, offset = 0 } = args;
   if (search !== undefined && typeof search !== 'string' || !Number.isSafeInteger(limit) || limit < 1 || limit > 200 || !Number.isSafeInteger(offset) || offset < 0) throw new CliError('invalid_argument', 'Use an optional search string, integer limit between 1 and 200 and non-negative integer offset.');
@@ -158,17 +133,24 @@ function validateWorkflow(args, writing) {
   const command = [...definition.command.split(' '), ...positional];
   validateCommand(command, options);
   if (writing) for (const identity of workflowIdentity(definition.command)) {
-    // Resolve options.data.id without accepting files, stdin or generated UUIDs.
-    const resolved = identity.sources.map(source => source.split('.').slice(1).reduce((value, key) => value?.[key], options)).filter(value => value !== undefined);
-    if (!resolved.length || resolved.some(value => typeof value !== 'string' || !uuid.test(value)) || resolved.some(value => value !== resolved[0])) throw new CliError('stable_identity_required', `Supply one consistent explicit UUID for ${identity.name} before any workflow HTTP request.`, { exitCode: 2, details: { identity: identity.name, sources: identity.sources } });
+    // Resolve declared original IDs, including every batch child. No UUID is
+    // generated here, and positional targets use the same rule as options.
+    const root = { options, arguments: positional };
+    const resolved = identity.sources.flatMap(source => source.split('.').reduce((values, part) => values.flatMap(value => {
+      const multiple = part.endsWith('[]');
+      const field = multiple ? part.slice(0, -2) : part;
+      const found = value?.[field];
+      return multiple ? Array.isArray(found) ? found : [] : found === undefined ? [] : [found];
+    }), [root]));
+    if (!resolved.length || resolved.some(value => typeof value !== 'string' || !uuid.test(value)) || !identity.many && resolved.some(value => value !== resolved[0])) throw new CliError('stable_identity_required', `Supply consistent explicit UUIDs for ${identity.name} before any workflow HTTP request.`, { exitCode: 2, details: { identity: identity.name, sources: identity.sources } });
   }
   return { command, options };
 }
 
-async function callWorkflow(client, args, signal, writing) {
+async function callWorkflow(client, args, signal, writing, intentDirectory) {
   const { command, options } = validateWorkflow(args, writing);
   try {
-    const result = await executeCreativeWorkflow(command, { client: createWorkflowClient(client, { dryRun: options['dry-run'] ?? false, signal }), options, signal, readJSON: async value => { validateJSONValue(value); return value; } });
+    const result = await executeCreativeWorkflow(command, { client: createWorkflowClient(client, { dryRun: options['dry-run'] ?? false, signal }), options, signal, intentDirectory, readJSON: async value => { validateJSONValue(value); return value; } });
     if (!result.handled) throw new CliError('invalid_argument', 'The creative workflow is not implemented.');
     return publicResult(client, result.data, '', args);
   } catch (error) {
@@ -199,6 +181,7 @@ function publicResult(client, value, path, args = {}) {
 }
 
 async function requestOptions(args, signal) {
+  if (args.eventStream !== undefined && (!record(args.eventStream) || Object.keys(args.eventStream).some(key => !['maxEvents', 'durationMs'].includes(key)) || Object.entries(args.eventStream).some(([key, value]) => !Number.isSafeInteger(value) || value < 1 || value > (key === 'maxEvents' ? 1000 : 60000)))) throw new CliError('invalid_argument', 'eventStream accepts bounded integer maxEvents and durationMs only.');
   if (args.query !== undefined && (!record(args.query) || Object.values(args.query).some(value => (Array.isArray(value) ? value : [value]).some(item => item !== null && !['string', 'number', 'boolean'].includes(typeof item))))) throw new CliError('invalid_argument', 'Query values must be scalar JSON values or arrays of scalar values.');
   if (args.headers !== undefined && (!record(args.headers) || Object.values(args.headers).some(value => typeof value !== 'string'))) throw new CliError('invalid_argument', 'Headers must contain string values.');
   if (args.headers && new Set(Object.keys(args.headers).map(name => name.toLowerCase())).size !== Object.keys(args.headers).length) throw new CliError('invalid_argument', 'Each header may be supplied only once, regardless of case.');
@@ -215,10 +198,10 @@ async function requestOptions(args, signal) {
       rawBody = await openAsBlob(args.bodyFile);
     } catch { throw new CliError('invalid_body', 'bodyFile must name a readable regular local file.'); }
   }
-  return { body: args.body, query: args.query, headers: args.headers, output: args.output, dryRun: args.dryRun ?? false, rawBody, contentType: args.contentType, form: multipart ? await createMultipart(args.form, args.files) : undefined, signal };
+  return { body: args.body, query: args.query, headers: args.headers, output: args.output, dryRun: args.dryRun ?? false, eventStream: args.eventStream, rawBody, contentType: args.contentType, form: multipart ? await createMultipart(args.form, args.files) : undefined, signal };
 }
 
-async function callTool(client, name, args, signal) {
+async function callTool(client, name, args, signal, intentDirectory) {
   validateJSONValue(args);
   switch (name) {
     case 'orafo_operations': {
@@ -258,19 +241,18 @@ async function callTool(client, name, args, signal) {
       validateArgs(args, ['search', 'mode', 'limit', 'offset']);
       const { search, limit, offset } = pageArguments(args);
       if (args.mode !== undefined && !['read', 'write'].includes(args.mode)) throw new CliError('invalid_argument', 'Workflow mode must be read or write.');
-      const words = (search ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-      const matches = workflowDefinitions().filter(item => (!args.mode || (item.mutation === true ? 'write' : 'read') === args.mode) && words.every(word => item.command.toLowerCase().includes(word)));
-      const commands = matches.slice(offset, offset + limit).map(workflowDefinition);
+      const matches = discoverWorkflows({ search, mode: args.mode });
+      const commands = matches.slice(offset, offset + limit);
       const nextOffset = offset + commands.length < matches.length ? offset + commands.length : null;
       return toolResult({ commands, total: matches.length, limit, offset, nextOffset, availability: 'offline-command-catalog-only', rules: ['Read tools never dispatch a creative write; generation preparation can compute an existing quote preview.', 'Generation creates candidates; adoption is a separate authorized write.', 'Keep original caller IDs and the original request after unknown outcomes; no automatic retry.'] });
     }
     case 'orafo_workflow_read':
     case 'orafo_workflow_write':
-      return toolResult(await callWorkflow(client, args, signal, name === 'orafo_workflow_write'));
+      return toolResult(await callWorkflow(client, args, signal, name === 'orafo_workflow_write', intentDirectory));
     case 'orafo_read':
     case 'orafo_request': {
       const reading = name === 'orafo_read';
-      validateArgs(args, reading ? ['path', 'query', 'headers', 'dryRun'] : ['method', 'path', 'body', 'query', 'headers', ...transferKeys]);
+      validateArgs(args, reading ? ['path', 'query', 'headers', 'dryRun', 'eventStream'] : ['method', 'path', 'body', 'query', 'headers', ...transferKeys]);
       const method = reading ? 'GET' : args.method;
       if (!METHODS.includes(method) || typeof args.path !== 'string' || !args.path.length) throw new CliError('invalid_argument', 'A supported uppercase HTTP method and API path are required.');
       return toolResult(publicResult(client, await client.request(method, args.path, await requestOptions(args, signal)), args.path, args));
@@ -322,7 +304,7 @@ async function* frames(input, maximum) {
 
 // Keep HTTP calls independent so ping/cancellation remain responsive. Reject
 // excess calls before sending HTTP instead of retaining a queue of paid writes.
-export async function serveMcp({ client, input = process.stdin, output = process.stdout, maxConcurrent = 8, maxMessageBytes = 1_048_576 } = {}) {
+export async function serveMcp({ client, input = process.stdin, output = process.stdout, maxConcurrent = 8, maxMessageBytes = 1_048_576, intentDirectory } = {}) {
   if (!client || typeof client.request !== 'function') throw new CliError('client_required', 'An ORAFO API client is required.');
   if (!Number.isSafeInteger(maxConcurrent) || maxConcurrent < 1 || maxConcurrent > 128 || !Number.isSafeInteger(maxMessageBytes) || maxMessageBytes < 256 || maxMessageBytes > 16_777_216) throw new CliError('invalid_argument', 'Invalid MCP concurrency or message byte limit.');
   let phase = 'new';
@@ -388,7 +370,7 @@ export async function serveMcp({ client, input = process.stdin, output = process
             pending.set(request.id, task);
             task.promise = (async () => {
               const reply = { jsonrpc: '2.0', id: request.id };
-              try { reply.result = await callTool(client, params.name, params.arguments ?? {}, task.controller.signal); }
+              try { reply.result = await callTool(client, params.name, params.arguments ?? {}, task.controller.signal, intentDirectory); }
               catch (error) {
                 if (error instanceof RpcError) reply.error = { code: error.code, message: error.message };
                 else reply.result = toolResult(publicResult(client, publicError(error), '', params.arguments ?? {}), true);

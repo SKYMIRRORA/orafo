@@ -1780,3 +1780,12 @@
 - `docs/design/2026-10-22-cache-architecture/validate.mjs` — Structure-only cache contract checks, no runtime acceptance.
 - `deploy/frontend-overlays/.gitattributes` — Preserve exact old/current fixed overlay receipt bytes on Windows checkout.
 - `e2e/reading-hosts.spec.ts` — 720px Skill header, sticky message anchors and complete same-source clipboard regression.
+
+## R-1018-14 late complete CLI workflows integrated with R07
+
+- `packages/cli/src/intent-store.mjs` / `intent-workflows.mjs` — Private durable original-request intent, unique Run index, single dispatch and read-only uncertain recovery.
+- `packages/cli/src/media-workflows.mjs` — Original batch quote and professional prepare/admit wrappers without automatic adoption.
+- `packages/cli/src/delivery-workflows.mjs` — Scoped chunk upload recovery and immutable asset/frozen export byte verification.
+- `packages/cli/src/event-workflows.mjs` — Bounded original-cursor project/collaboration event windows.
+- `packages/cli/src/workflow-registry.mjs` — Shared exact CLI/MCP workflow families, option typing and stable caller identity.
+- `packages/cli/test/intent-*.test.mjs`, `advanced-mcp-workflows.test.mjs`, `delivery-workflows.test.mjs`, `event-*.test.mjs`, `media-workflows.test.mjs`, `workflow-registry.test.mjs` — Process death/concurrency, original identity, admission, bytes, bounded SSE and public stdio regressions.

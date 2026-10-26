@@ -464,9 +464,9 @@ R6 规格里的导演台还要求场景版本、第二个机位只让相关控�
 
 ### CLI 和参数台
 
-2026-10-26，R-1018-14：外部AI先查live能力和既有领域入口；stdio新增工作流离线发现、按tag检索及引用/按名schema读取，保留原五个通用API工具和文件传输。CLI与stdio共用命令定义、契约adapter和scope检查，HTTP MCP和小拍仍按各自服务端协议；803操作目录不代表每项真实业务已执行。
+2026-10-26，R-1018-14：CLI/SDK/stdio同源工作流表与契约adapter，workflows list/show/coverage和原五个API工具保持全操作/文件传输；两条持续SSE有明确条数/时间/字节上限、精确原游标及覆盖说明。项目事件是durable序列，协作snapshot不冒历史；目录不替代live权限/能力。HTTP MCP和小拍保各自服务端准入。
 
-2026-10-26，R-1018-14：生成准备返回可保存的原request/runId、固定project/branch、真实能力与媒体报价预览；不创建Run、不占费用、不采用，文字报价未支持不表示免费，dry-run未取价须明示。普通Run无expectedQuote绑定，本机持久意图未接。执行回执缺/错id或scope归原ID待核，不报成功；等待只GET且取消不写cancel。任务列表保nextCursor，显式all按100页/10000条/16MiB上限读取，坏scope/重复/循环拒绝。生成先候选、采用另执行，既有片段保自己的Take。
+2026-10-26，R-1018-14：生成准备保原request/runId和媒体预览，普通Run预览不锁价批准。本机tasks绑定fresh服务/账号/工作室/scope与请求摘要，落盘dispatch_claimed后最多一次POST，进程崩溃/unknown只GET原Run；不恢复批准。图片批次同卡2–4图沿完整ExpectedQuote/子Run，专业媒体沿原prepare/admit。上传核原ID/文件/分片SHA，Asset与版本2–6固定导出核原回执及实际文件SHA，字幕仅2–5。dry-run零生成/上传/本机输出；缺错身份不报成功、停等不取消Run、生成与采用分开。
 
 [本轮设计](2026-10-26-cli-mcp-workflows.md)和[固定交接](../handoffs/R-1018-14-cli-mcp.md)记录实际验证与未接部分；历史统计和验收仅代表其原时点。
 

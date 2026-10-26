@@ -240,7 +240,30 @@ console.log({ capabilities, operationId: operation.operationId });
 
 SDK 支持 body/query/headers/FormData/rawBody/contentType/output/dryRun/signal，以及可配置的请求、响应和下载上限。Cookie 会话需显式 `readSession()` 后传入 `createClient({session})`。展示响应可调用 `client.sanitizeResult(value, path)`，它隐藏账户凭据并保留明确租约路径中的 proof.token。包的 workspace 名为 `@orafo/cli`，另有 `@orafo/cli/catalog`、`@orafo/cli/workflows`、`@orafo/cli/contracts`、`@orafo/cli/commands` 和 `@orafo/cli/mcp` 导出。
 
-当前产品边界仍适用。首帧视频需要已有、核实且固定的 referenceInputs，普通视频不能单独发送 adaptive。图文导出需要真实可用的 renderer，缺少 renderer-profile.json 时保留失败。普通剪辑已有受限固定RenderPlan与真实MP4专项，但这不代表任意CLI调用都能直接交付。只能沿当前API合同、原计划和原导出回执恢复，不自行拼接计划或把接口存在当成所有场景已接通。浏览器小拍继续通过现有 runtime 调用图片生成，尚未全面改为 CLI/MCP 客户端；自有服务端代理可接入这些入口。
+当前产品边界仍适用。首帧视频需要已有、核实且固定的 referenceInputs，普通视频不能单独发送 adaptive。图文导出需要真实可用的 renderer，缺少 renderer-profile.json 时保留失败。时间线的固定 render plan 与 MP4 交付沿平台原接口，不能自行拼接计划。浏览器小拍继续原专用提案与准入；外部 AI 工具可使用这些 CLI、SDK 和 stdio MCP 入口。
 
 将 [agent-instructions.md](./agent-instructions.md) 加入 AI 工具的项目说明，可统一发现、范围、恢复和采用约定。
+
+### 完整任务与交付
+
+`workflows list --all` 和 MCP `orafo_workflows` 来自同一命令表，提供参数类型、稳定身份和副作用。`workflows show "tasks submit"` 查看一条任务，`workflows coverage` 核对全部原 HTTP 操作与 CLI/MCP 的映射。目录反映合同；当前权限、模型配置和版本仍按实际服务回执核验。SDK 的 `executeCreativeWorkflow(args, {client, options})` 可直接接 JSON 对象，无需自定义 parser。
+
+本机持久任务使用 `tasks prepare/submit/inspect/recover/list`。先把 `generate prepare` 返回的 `request` 交给 `tasks prepare --intent-id UUID --data JSON`，保存原 Run 身份与请求摘要；用户明确决定提交后，再用 `tasks submit INTENT_UUID --expected-request-digest SHA256`。`tasks recover INTENT_UUID [--wait]` 只查原 Run，不重新 POST；服务器没找到原 Run 也不会自动重发。首次发送前先落盘发送标记，多进程只允许一个进程发送；崩溃后标记仍在时只读恢复。
+
+意图默认存入当前系统用户的 `~/.orafo/intents`，绑定服务地址、fresh 账号/工作室和原 project/branch。CLI 可使用全局 `--intent-dir` 或 `ORAFO_INTENT_DIR`；MCP 只接受启动进程固定的目录，工具调用不能更换目录。文件包含私人创作正文，应保留在私有本机目录；不保存凭据、不恢复费用批准，也不替代服务端 Run 权威。
+
+| 工作流 | 实际用途与恢复 |
+| --- | --- |
+| `image-batches prepare/submit/get` | 同卡 2–4 张普通图片，全批原 child Run UUID、完整 ExpectedQuote 与请求摘要；只明确提交一次，失联查原 batch ID。accepted 表示已准入，不能据此宣布供应商已发送或成片完成。 |
+| `developer-media policy/prepare/get/admit/run` | 沿真实开发者 Cookie、角色配置与独立限额；prepare 记录准备而不建 Run，get 返回可用于明确 admit 的原计划，admit 绑定原 input/quote digest。owner 或 write key 不能替代开发者身份。 |
+| `uploads upload/resume` | 显式 upload UUID、project/branch、`--source-file`、kind 与 content-type；8MiB 分片逐片 SHA，核原上传已确认进度。丢响应先 get 原 ID，再以同一未修改文件明确 resume。 |
+| `uploads list/get/cancel` | 读取原进度或明确取消；list 是服务端最近 200 项，不自称完整历史，已知原 ID 可直接 get。上传完成只得到原 Asset/Take 候选，不自动采用。 |
+| `assets download` | 固定项目/分支内的原 Asset 下载到 `--output NEW_FILE`，核完整字节长度与 SHA；已有文件不覆盖。 |
+| `exports plan/create/get/cancel/download/subtitles` | 显式版本 2–6、原 export UUID、review 后的 planDigest，沿原时间线/权限/renderer。download 只取原成功产物并核 SHA；字幕仅 2–5，版本 6 不回退到当前分支字幕。 |
+| `exports project` | 下载当前一致快照的 zip/json/srt/vtt；与固定历史 render 回执分开。 |
+| `events read` | 有界读取项目持久 change 或分支协作 snapshot，返回游标/覆盖窗口，不后台运行或自动重连。 |
+
+上述命令可用 `--help` 查看精确字段。计划 JSON 指返回值的 `data`，不能将 CLI 的整个 `{ok,data}` 外壳作为下一次请求。MCP 工作流直接传结构化 JSON；所有本机文件读取或写入使用 `orafo_workflow_write`，输出路径位于 MCP 服务器机器。pure image-batches prepare 属于读工具；会写服务端准备记录的 developer-media prepare 属于写工具。
+
+持续 SSE 接口需指定有限窗口：原始 API 使用 `--event-limit 100 --event-duration-ms 1000`，MCP 使用 `eventStream: {maxEvents:100,durationMs:1000}`。事件不进入本机输出文件；外部取消仍报告取消。项目流的 cursor 是完整十进制 int64 字符串；协作 snapshot 没有持久事件 ID，不将其作为历史续读。`--dry-run` 保留零生成、零上传、零本机输出写入。
 

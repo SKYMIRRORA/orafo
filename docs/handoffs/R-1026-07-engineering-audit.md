@@ -60,7 +60,7 @@ G5原结果溯源已正常合入2c3d9965（其审查merge35ff9a6c）：23真实P
 
 | 验证 | 本轮实测结果 | 保留的边界 |
 | --- | --- | --- |
-| 合后完整npm test | 127 Node、246 CLI、4477 Web通过，Studio通过 | CLI4/Web3原条件skip分别保留 |
+| 合后完整npm test | 最终合包127 Node、368 CLI、4477 Web通过，Studio通过；首批246 CLI留历史 | CLI4/Web3原条件skip分别保留 |
 | 发布和live-source | 30/30通过；独立复审再核7条checker反例/正控 | 仅临时dist/mock API，无共享publish/apply |
 | 类型/生产构建 | 最终npm run build含整仓类型与Vite通过 | 既有chunk体积与无效dynamic import提示保留，不称性能验收 |
 | 后端 | 全包build通过；最后领域+网络六包1150PASS/0FAIL | 13原外部条件skip；Go构建与后续仅两网段源修改的联验分时点保留 |
@@ -82,3 +82,11 @@ Git交付SHA及远端CI回执采用后续实际回读补记，不为了把提交
 本轮保留原隔离根检查，只将check-product-sources两处与sync测试期望改用realpathSync.native。32个既有测试在正常路径全过，再以真实8.3短名作为TMP/TEMP复跑同32项0fail/0skip；根目录仍通过、真实web子目录仍拒绝。旧Windows失败不改写为成功，最终合包后新精确CI另核。
 
 同次最后fetch的CLI分支又前进7cce739e，含590731fd/356e0850的真实持久意图、媒体/文件交付与有界事件流，不当仅文档回执略过；独立新树从47575正常接续审查，最终合入与验证按下一段实际回执记录，原已交付基线保留。
+
+## 晚到CLI真实业务追加收口
+
+7daf7f8d为从已交付47575正常合7cce的独立审查，随后本工程树正常保留合入。新增私有intent-store/intent-workflows、media-workflows、delivery-workflows、event-workflows和统一registry；MCP/SDK同源分派，原持久marker先于POST、unknown查原Run且不换ID重派，媒体仍沿原报价/明确准入，分块上传/下载校验SHA与原导出，SSE有字节/条数/时限和取消水位。SDK原布尔元数据保持精确兼容。
+
+独立只读复审未发现新确定缺陷；Go只改上传brand-svg与SSE游标/header等既有路由合同和两测试，不新增执行服务。最终冻结60输入后完整CLI372项中368PASS/4原skip、整仓类型、Go全包build、3纯合同、22文件仓库外离线包、805真实目录与进度检查通过。首轮错误并行目录重生导致5失败原样保留，最终同套冻结复验通过，未改断言。无数据库、服务、生成/收费或共享部署操作。root合包最终npm与新精确CI另记，不用首批47575的失败Windows回执冒充新版本成功。
+
+root最终正常合包后已再跑完整npm：127 Node/368 CLI/4477 Web全部通过，4CLI/3Web原条件skip保持，Studio通过；类型+生产构建、805/737/2150实际目录、22文件仓库外安装与npm audit0再次通过。此次仅CLI/Go合同和Windows路径检查变化，既有7UI/12执行交互的未变输入不重复冒充新案例；原证据与未验关口继续分列。

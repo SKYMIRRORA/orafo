@@ -186,3 +186,5 @@ The original patch is not considered fully absent merely because `git cherry` sh
 ## 最后新到的创作团队恢复引用
 
 最后fetch新增`origin/codex/creative-team-recovery-20261026=dcb50eb1`。其双亲d4a9175e和211864ad均已是708c78e1祖先；23个专业生产路径15个逐blob相同，余8为主线后续R02/Zod4/当前页变化。旧merge不是新功能，整合它会回退任务计划与新专业返工，故保留该历史ref，仅补原恢复回执及4条原bug记录。337/110等属于原恢复任务作者环境，工程审查不据此声称自己核过共享数据库或主站当前停止。
+
+最后CLI远端7cce739e还含590731fd/356e0850真实新增代码，独立7daf7f8d已正常合入：私有持久意图、媒体/文件交付及有界SSE，368CLI通过/4原skip。并非只收最后文档；原47575交付及其Windows路径失败留历史，新native路径修复与新精确CI分列。

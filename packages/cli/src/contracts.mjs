@@ -104,9 +104,15 @@ export function requiresFileOutput(operation) {
   return contentTypes.length > 0 && contentTypes.every(type => !type.includes('json'));
 }
 
-export function validateOperationRequest(operation, { pathParameters, query, headers, body, form, rawBody, contentType, output, dryRun } = {}) {
+export function validateOperationRequest(operation, { pathParameters, query, headers, body, form, rawBody, contentType, output, dryRun, eventStream } = {}) {
   if (operation.schemaStatus === 'undocumented') throw new CliError('schema_unavailable', 'This operation has no complete request contract. Inspect its source and use api request explicitly.', { exitCode: 2, details: { operationId: operation.operationId, sourceFile: operation.sourceFile } });
   validateParameters(operation, { pathParameters, query, headers });
+  const eventResponse = Object.entries(operation.responses ?? {}).some(([status, response]) => /^2\d\d$/.test(status) && Object.hasOwn(response.content ?? {}, 'text/event-stream'));
+  if (eventStream !== undefined) {
+    if (operation.method !== 'GET' || !eventResponse) invalid('eventStream requires a GET operation with a declared text/event-stream response.');
+    if (output !== undefined) invalid('Bounded event reads return structured events; do not supply output.');
+    validateSchema({ type: 'object', properties: { maxEvents: { type: 'integer', minimum: 1, maximum: 1000 }, durationMs: { type: 'integer', minimum: 1, maximum: 60000 } }, additionalProperties: false }, eventStream, 'eventStream');
+  }
   if (form !== undefined && !(form instanceof FormData)) invalid('Multipart fields must be a FormData object.');
   const bodies = [body !== undefined, form !== undefined, rawBody !== undefined].filter(Boolean).length;
   if (bodies > 1) invalid('Choose JSON, multipart fields, or raw bytes.');
@@ -143,7 +149,7 @@ export function validateOperationRequest(operation, { pathParameters, query, hea
     }
     validateSchema(media.schema, value, 'request body', binary);
   }
-  if (!output && !dryRun && requiresFileOutput(operation)) throw new CliError('output_required', 'This operation returns a file. Specify --output before dispatch.', { exitCode: 2 });
+  if (!output && !dryRun && !eventStream && requiresFileOutput(operation)) throw new CliError('output_required', 'This operation returns a file. Specify --output before dispatch.', { exitCode: 2 });
   return operation;
 }
 

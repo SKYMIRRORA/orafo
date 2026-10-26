@@ -68,7 +68,7 @@ R-1023-04 G3a已有边界：在剧本编辑器点「文字返工」，沿原计�
 
 ## 当前边界
 
-R-1026-07 已完成本轮分支审查和源码整合：逐项核初始134引用并保fresh主线，接CLI/MCP、原结果溯源、专业知识/记忆，补UUID/缓存文档遗漏；修出站地址、异步旧响应与发布入口校验，新增双平台源码CI。合后4477 Web、1150领域/网络、246 CLI及本轮页面/隔离链验证分别留证，依赖扫描0项，原条件skip与共享部署/品质边界保留。操作与版本范围见[工程审查交接](docs/handoffs/R-1026-07-engineering-audit.md)和[逐分支处理清单](docs/handoffs/2026-10-26-branch-review.md)。
+R-1026-07 已完成本轮分支审查和源码整合：逐项核初始134引用并保fresh主线，接CLI/MCP及其晚到持久任务/媒体文件/有界事件流、原结果溯源、专业知识/记忆，补UUID/缓存文档遗漏；修出站地址、异步旧响应、发布入口与Windows真实路径校验，新增双平台源码CI。4477 Web、1150领域/网络、368 CLI及本轮页面/隔离链验证分别留证，依赖扫描0项，原条件skip与共享部署/品质边界保留。操作与版本范围见[工程审查交接](docs/handoffs/R-1026-07-engineering-audit.md)和[逐分支处理清单](docs/handoffs/2026-10-26-branch-review.md)。
 
 
 R-1026-05/R-1026-06：个人菜单、工作室设置/动态、消息/帮助、首页/空画布和五档订阅已兼容更新本机 `http://localhost:5173`。开发聊天共用 `frontend:live` 的基线校验、备份、锁和实际版本回读；页面发现新版只提示，保存后再明确刷新。1440/390/320实际页面已核，视觉待评阅；新后端能力仍单独兼容，见[统一交接](docs/handoffs/R-1026-05-ui-and-main-delivery.md)。
@@ -337,7 +337,7 @@ npm run e2e
 
 ## CLI 与 AI 工具调用
 
-[R-1018-14](docs/design/2026-10-需求台账.md)：本轮按完整任务补CLI/stdio共同工作流。先用 `generate prepare image --project ID --prompt TEXT` 取得原请求与报价预览，保存 `data.request` 后明确 `runtime run --data @request.json`；`runtime list --all` 可继续分页核对原任务。MCP从 `orafo_workflows` 发现读写命令，写入口必须提供稳定身份，生成与采用分开。预览不批准、不锁价，缺/错Run回执不报完成；本机持久意图与更多领域编排仍未接。普通后端已具费用准入/预留，不能把预算当已确认价格；本轮不部署共享服务或验真实付费质量。详见[系统设计](docs/design/2026-10-26-cli-mcp-workflows.md)。
+[R-1018-14](docs/design/2026-10-需求台账.md)：CLI/SDK/stdio从同一命令表覆盖平台API与完整任务。`workflows list --all`发现命令；`generate prepare`核原请求与报价预览，`tasks prepare/submit/recover`保存私有原意图、明确单次提交及跨进程只读恢复；图片批次/专业岗沿原核价准入，上传/Asset/固定render沿原ID取回并核SHA，持续事件用有限SSE窗口。普通Run报价不锁价批准、unknown不换ID重发、生成与采用分开；最终回归与安装/整链证据见[固定交接](docs/handoffs/R-1018-14-cli-mcp.md)，系统位置和步骤见[设计](docs/design/2026-10-26-cli-mcp-workflows.md)。本机适配实现不当共享部署或真实付费作品品质验收。
 
 `packages/cli` 的发行号与仓库根 `VERSION` 相同，当前基线是 0.4.0，尚未打标签。它提供本机 CLI、Node.js 客户端和 MCP stdio 服务。Claude、Codex 或其他具有命令执行/MCP 能力的 AI 可以通过同一套 Go 接口查询项目、创建内容、启动生成、等待结果和采用候选。完整用法与接入说明见 [CLI 文档](packages/cli/README.md)，给 AI 的操作约定见 [Agent 调用说明](packages/cli/agent-instructions.md)，2026-10-18 的契约补齐记录见 [CLI 完整覆盖记录](docs/design/2026-10-18-cli-complete.md)。
 
