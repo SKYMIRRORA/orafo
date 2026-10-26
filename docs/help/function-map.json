@@ -7191,5 +7191,90 @@
         ]
       }
     ]
+  },
+  "projectCollaborationCoverage": {
+    "requirement": "R-1025-03",
+    "relatedRequirements": [
+      "R-1023-11"
+    ],
+    "date": "2026-10-26",
+    "articleIds": [
+      "canvas"
+    ],
+    "topic": "project-collaboration",
+    "heading": "项目协作与智能体分工",
+    "sourceBasis": {
+      "kind": "本轮项目协作候选源码与帮助增量核对",
+      "scope": "只登记本轮入口、说明及检查；不改写旧131项或本机草稿验收，不代表主站已经部署。"
+    },
+    "entry": "当前工程顶部项目协作内的紧凑帮助按钮",
+    "capabilities": [
+      "多人分派、接收、正式成果固定提交与指定人审核",
+      "单人沿原文字返工或研究员/分析员/审阅者三岗流程执行",
+      "关联本人原计划和精确任务代次，只显示安全执行摘要",
+      "待核操作沿原编号读取回执，帮助往返不重发"
+    ],
+    "boundaries": [
+      "当前工作室共享不等于项目成员ACL或私人运行详情共享。",
+      "分派、接收、关联与打开帮助不启动模型；实际模型执行仍须原报价和明确确认。",
+      "没有任意团队自动连续制作的通用开关，智能体成功不等于事项完成或结果已采用。",
+      "新版重新审核；取消事项不自动取消原执行或退款，未知结果不另建任务替代。",
+      "完整工程导入不激活原团队指派、在途执行或批准。"
+    ],
+    "evidence": {
+      "sourceVerified": true,
+      "uiExecuted": true,
+      "sharedDeploymentVerified": false,
+      "helpContextAndNavigation": {
+        "files": 5,
+        "testsPassed": 98,
+        "failed": 0
+      },
+      "helpExport": {
+        "testsPassed": 4,
+        "failed": 0,
+        "catalogCheckPassed": true,
+        "articles": 14
+      },
+      "limitations": "帮助对应标题、返回后同一协作DOM/意见/选择已实际验证；原工作室共享主站未部署，商业模型和用户创作质量未验。",
+      "actualUI": {
+        "cases": 2,
+        "failed": 0,
+        "retries": 0,
+        "skipped": 0,
+        "widths": [
+          1440,
+          390,
+          320
+        ],
+        "source": "本轮隔离HTTP/PG真实主应用，browser-r11"
+      }
+    },
+    "sources": [
+      {
+        "path": "web/components/project-collaboration.tsx",
+        "line": 104,
+        "sha256": "a069460860873c7a87640fceabd96733a88d5558a09f66523b94a079a904d13f",
+        "anchor": "<FunctionHelp topic=\"project-collaboration\" compact />"
+      },
+      {
+        "path": "web/components/project-collaboration.tsx",
+        "line": 101,
+        "sha256": "a069460860873c7a87640fceabd96733a88d5558a09f66523b94a079a904d13f",
+        "anchor": "const taskChoices = plans.flatMap"
+      },
+      {
+        "path": "web/lib/orafo/project-collaboration.ts",
+        "line": 91,
+        "sha256": "8c99d1e954e4e1bb3cf34d56de449612b3405c6e193ba7ed05488ebbf17838a1",
+        "anchor": "export class TeamCommandJournal"
+      },
+      {
+        "path": "web/components/function-help.tsx",
+        "line": 33,
+        "sha256": "ceceeaf6f164845f4fbcf0023640d3be67939175455bae5e5dbb6b30977fd190",
+        "anchor": "export function FunctionHelp({ topic"
+      }
+    ]
   }
 }

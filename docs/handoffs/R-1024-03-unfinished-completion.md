@@ -1,5 +1,7 @@
 # R-1024-03 未完成任务全量接续
 
+2026-10-25现行：前三批已交付master dc578852；第四批在本独立树正常合入fresh8500ebee的协作实现为95b3a7a4，已发布136原SQL保留，候选归档/素材核验顺延137/138并精确兼容旧名。合后完整4201Web、同包195普通App、119顶层/129子例Go分别已验，实际Git主线交付另记。EPUB e2ffb25b独立31App/184Go已过且保存归属反例已修，待下一批接本主线；PDF、真实材料/付费/共享部署/实体跨机/用户品质仍守各自关口。以下各历史时点原样保留。
+
 2026-10-25现行接续：第一批已普通合入GitHub master54a52319并准确CI成功；当前已正常保新R07部署文档1a43b18f，第二批冻结业务源d278aa14。个人记忆免费生命周期/无正文原command恢复/无关稿保护及R35/R33双标签页短锁、Council完整人工历史/原日报和fresh核权后纯人工RAM/多实例版本围栏、社区已核realm的user-global原操作队列、FFmpeg9文件选项与取消等待已接。根最终3942Web/3原skip与Studio、标准生产(含tsc)/test构建已过；同包101普通App/零跳过重试与严格两组ABBA24三宽轮均已实过，完整逐轮及哈希见末节。三后端程序仅编译，本批无新收费/采用/unknown重派/共享启停。原库529仍settled45另held32，导演原94在此库未匹配不当已退；材料、商业品质、视觉与实体跨机保持未验，32组没有冒称全完。
 
 2026-10-24，America/Los_Angeles。用户原话：`/C:/Users/qianye/.codex/worktrees/unfinished-tasks-handoff/orafo/docs/handoffs/2026-10-24-unfinished-tasks.md 请把所有任务完成 优化到最好 你全权处理`。
@@ -27,7 +29,7 @@
 | --- | --- |
 | 1 源码与运行版本 | 已正常汇合81ca/e586主线、草稿/图标/R18R22/R12缺件、关系/模型/归档；原共享与R12合并保持，运行部署另核 |
 | 2 沙箱/浏览/三岗 | 129–131缺件及计费等待后的pause/cancel/来源终闸已接，原unknown回复保持；原7Canvas/真实12次3504积分/W6/跨机仍各保未验 |
-| 3 服务器草稿 | 原系列与持久编辑/四执行表单草稿已合；134原作者/权限可见正文搜索、固定q游标与列表不切草稿已接，原同包账号边界追加核对；归档/删除/导出/固定分支仍未接 |
+| 3 服务器草稿 | 原系列与持久编辑/四执行表单草稿、原作者正文搜索已合；当前保存节点/剧本话题JSON/Markdown导出及私有归档恢复已接，保原Run/草稿/unknown和原operation回执。个人归档/删除/固定分支/阅读位置仍未接 |
 | 4 十项工具/人物/口型 | 逐路径汇合缺失实现，主线工具目录保留，迁移124；真实页面/引擎/动态材料质量分验 |
 | 5 个人智能体 | 自然记住/更正/停用/遗忘及关闭不读首批免费PG/HTTP/App已补，原command仅元数据GET与无正文journal/输入owner/跨页短锁已接；主台、原报价/旧付费任务及模型实际使用记忆仍另验 |
 | 6 产品团队529 | 原真实库READ ONLY再核4Run/6attempt/6hold/5usage，45已结另32held，529原Run仍unknown、无job/requestID/text；不退款/补结算/重派，不另起商业试跑或虚构自主改码质量 |
@@ -36,7 +38,7 @@
 | 9 全岗位媒体 | 主线现有9岗10通道保留；真实商业制作/完整跨岗/专业品质未代验 |
 | 10 过程/ZIP | 原操作发布日志/完整预留/失败可追查与同ID恢复已接，SQL图与receipt/journal同事务；SQL/S3仍独立效果，不确定不自动过期或删原件；删除水位/outbox衔接/公开方法复制/跨机仍待 |
 | 11 剪辑声音导出 | 真实FFmpeg9.0.2/7.1.5文件滤镜兼容已补，独立探测/缓存及取消等待已验；不改图/时基/冻结或失败后重渲染。帧准确、跨轨字幕/JL、新冻结协议/普通Runtime与主台专业听感仍按原专项接续 |
-| 12 小说连续剧 | 长书材料及PDF/Word/EPUB、连续剧质量尚未验 |
+| 12 小说连续剧 | 纯正文DOCX已第三批；严格无CSS文字EPUB e2ffb25b独立31App/184Go已验，输入归属/取消与逐新写围栏已修，待下一批合本主线。PDF/OCR及真实授权长书/多集品质仍待，夹具不代书稿 |
 | 13 连续性与交付 | 原S1/S2/unknown及费用原票据核对；真实30秒/600秒品质不以夹具代验 |
 | 14 资产低权限 | R18晚到代码集成；有效viewer/bearer与500MiB/503主台补验仍单列 |
 | 15 消息/Markdown | 保现行真实消息成果；原5173会话、当前窄屏、原生复制与并发专项待核 |
@@ -44,7 +46,7 @@
 | 17 Skill | 普通manual原操作journal/GET恢复、600Unicode、HomeDraft、已核服务/数据/账号与权限封存及真实双标签页短claim/clear已接；缺native门不新POST但保原GET，旧v1/access变更待人工；通用Invocation/作者未接，导演历史held94在此库无匹配而非退款 |
 | 18 社区 | 多账号真实PG/HTTP发布→审核→互动去重→推荐消费→屏蔽/撤回/原件隔离已核；候选普通App已补账号/晚回、写前确切存储、verified authority/data/actor user-global队列与legacy保原。sessionStorage只本浏览器会话，不当跨端/关闭后永久保存；共享部署/内容质量仍待 |
 | 19 会员支付 | 未配置收银台不当真实支付；需实际交易渠道与范围，批量准入另补 |
-| 20 模型/参数/CLI | 模型资料/精确新派发停用已核；CLI794注册操作/726路径/2097schema及169PASS/4原skip、离仓离线包通过；133首派等待/原费用/worker生命周期有界接线已核。备份未采集，最终同包/共享部署另核 |
+| 20 模型/参数/CLI | 模型资料/精确新派发停用与133队列/费用/worker已核；本组合CLI803操作/735路径/2126schema、169PASS/4旧skip及离仓离线包通过。138仅所给素材清单字节核验原回执/最多10份安全只读摘要，完整backupStatus仍uncollected，不当全库备份或恢复证明 |
 | 21 正式进度/监督 | 实施owner私有API、`#features`四视图/来源追查/摘要过期、CI和release校验 |
 | 22 知识/热梗/Council | Council完整已存人工处理历史、carryover/修订历史快照与显式原日报只读GET已接；fresh核权后纯人工RAM与多实例owned-version保护已补，模型工具仍旧摘要、不扩自动回访。知识逐条来源/过期/真实读取和原未知账目仍各自核验 |
 | 23 帮助联系传输 | 保现有帮助往返；真实联系渠道/Apifox项目信息仍缺，真实上传下载与视觉待验 |
@@ -52,7 +54,7 @@
 | 25 图标 | 122图标与真实组件三方合入；现行R-1024-04映射旧R12，视觉待用户 |
 | 26 品牌 | 当前命名与图标仍候选；定名、商标/字体/小尺寸和正式替换不可伪造认可 |
 | 27 通用创作/电影 | 仍需具体纵向实施；复用现有权威对象，不因研究全文默认已支持 |
-| 28 节点关系 | 普通画布显式一跳/原依据/分页/定位已接，原授权GET复用，三宽和迟回403四UI通过；完整路径/影响/跨工程仍规则，计划/输入/采用/入片分开 |
+| 28 节点关系 | 默认一跳保持，明确切已读授权快照内两跳，最多100可读对象/200记录、50条继续；列中间实体和两段原方向证据，零额外GET。更长路径/服务端图游标/影响/跨工程仍规则；查看不写稿、布局、采用或Run |
 | 29 Dify插件 | 本机六工具保持；外部候选需真实配置，自动流转仍未实现 |
 | 30 跨电脑与数据 | 此机可验代码/隔离恢复；另一实体电脑、账号和数据实际放置需其现场 |
 | 31 专业能力 | 按原目录逐条垂直接线，不能凭库或路由存在写已交付 |
@@ -171,3 +173,63 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 ### 2026-10-25 冻结性能最终对照
 
 两组固定ABBA，冻结d278aa14，8suite/24三宽轮真实PASS/exit0，0skip/retry/flaky/补样；200实体+500实际SVG路径、2688可信输入/2304计量、1344原选择命中，写/错误全0。B四轮选择p95：1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms；逐轮DOM与第二RAF两表、8终态及完整111文件manifest在[固定性能交接](R-1024-03-canvas-structure-performance.md)。603包文件/931raw源/40旧320原件均无漂移，202.4ms旧慢尾不删除/不归因，本轮不当C08/真实手机或长媒体验收。root记录前重核完整summary SHA`e0b89f96a9f2ddaa741052f0d37df84aae260aa7fdbf6885f9fc8a50109b4a60`等7清单全部一致，5197已停止。第二次main普通交付/准确CI另记。
+
+### 2026-10-25 第二批主线301c08f4真实交付
+
+已先将任务源/文档7e8cab16fa814ea293684a2d1b206142498b65d5推GitHub并ls-remote回读。独立`unfinished-main-delivery/orafo`保持原集成分支，fresh master1a43b18f安全快进后，普通`merge --no-ff`已审任务分支，得到301c08f42a7913707a6ffcf124a537bd71a16124；合后完整tree与任务输入完全同为ed7898615bb2d5e4e06e31b7c212ad4be07a4c71。该干净集成树features/deploy contracts/release:check均actual exit0，release identity0.4.0且clean true，没有创建正式标签。
+
+普通atomic push集成分支和master两ref成功，两次ls-remote均精确301c08f42a7913707a6ffcf124a537bd71a16124；root随后ff该master。准确head的[Feature progress integrity run40201092699](https://github.com/SKYMIRRORA/orafo/actions/runs/40201092699)于14:13:05Z实际completed/success，只包含features与deploy-contract检查，不冒充全部本地测试/真实媒体/共享部署/branch protection。
+
+原共享再次只读核HEAD384f300dd7c32ea09f0e4b4ce9301e146d8e797d、81tracked dirty保持，原R12树HEADe9dcc2e2682598ed202024515681363bf9c27181/MERGE_HEAD384f300d保持；未reset/clean/stage/merge接管。原8916独立API启动自动审批拒绝仍不绕过，本批未共享启停、付费、采用、unknown重派、退款或补结算。新R07已上线历史回执完整保留，与本轮8790只读连接拒绝事实按时点分列。
+
+继续第三批：backend135普通单卡2..4图的整批权限/容量/窗口准入、原batch回执与未知不重发；frontend写前持久全批原ID/原体/报价、当前verified cache scope与双页锁，accepted逐原Run跟踪、不许自动采用。原资金hold时点不前移，不承诺整批外部成功或总余额原子冻结。DOCX只做主正文确定性提取/预览/明确保存原NovelSource文本与原文件指纹，不存原DOCX字节、不做PDF/EPUB/OCR/复杂版式，更不代长书模型质量。三独立d278源树进行中，root统一合同/六账/集成；原材料/实际支付/商业质量/实体跨机与人工视觉关口继续。
+
+### 2026-10-25 第三批联合验收与剩余边界
+
+本批源码含DOCX纯正文导入、当前已保存节点/剧本话题JSON/Markdown导出、135普通同卡2..4图整批准入/全批报价/原ID恢复、共享IndexedDB事务槽及R35/R33接入、标准Brief和固定参考Tx读取，以及依赖故障503保原编号。逐项真实红绿和未覆盖范围分别见[DOCX](R-1020-08-novel-docx-import.md)、[导出](R-1021-16-node-transcript-export.md)、[批次后端](R-1018-08-image-batch-admission.md)、[批次前端](R-1018-08-image-batch-ui.md)、[Brief Tx](R-1024-03-brief-tx-loader.md)、[固定参考](R-1024-03-pin-reference-tx.md)和[依赖错误](R-1024-03-runtime-dependency-status.md)。旧native锁加LS的跨renderer安全主张由实际2POST红例纠正；新提交权威是IDB事务complete，旧key只读、新projection与null墓碑分开，不保证未刷新旧版本全局协调。
+
+根最终完整Web254文件4104PASS，原2文件/3条件跳过与Studio PASS分别保留。标准含tsc及test模式构建均2742模块/exit0；初次把ORAFO_E2E_DIST_DIR误当Vite输出变量，实际只写web/dist，未伪称不存在的目录已验；随后将真实test包保存为独立冻结目录，生产包另以显式outDir保存。旧chunk大小及混合导入提示保留。
+
+同一冻结201文件test包、静态5314、worker1/retries0，18文件159普通App实际全PASS，320.600388秒、终端exit0，0skip/retry/flaky/runner errors；包前后0漂移且5314已随runner停止。页面包在1ec9264a及根mapper待提交时冻结；后补仅OpenAPI响应声明/生成类型与文档，未改页面运行源码，接口纯专项及类型另外复核。报告.local/root-final-app-5314/results.json SHA256 6fd89f5243f56b4cb43ef944e42c80e9a64d443bbf5b44f9ee08c136b6ef132f；包manifest SHA256 90ad149d0e1142c9ee0921b7bee2c269c73da344a8b3a6e07197d2e7b577cd09。涵盖上批101、新IDB14、DOCX8、导出8与最后批次28；分别是HTTP夹具中的普通App行为，不冒充共享API、真实模型或用户视觉认可。
+
+根独占PG55440真实四包66唯一顶层+139子例=205PASS，0skip/fail，实际exit0：novelimport1.320s、harness271.354s、data14.659s、httpapi10.493s；api/worker/creation-skill-worker仅compile通过，未run。原宽allinternal的条件skip/53200/手动终止依然不报全backend绿。结束后专用schema0/其他连接0，再将55440独占交下一段节点话题归档，不触55432原用户库或55439共享测试库。
+
+最终合同797操作/729路径/2106schema，注册零遗漏/补丁，167个Runtime操作均声明503；此前98条漏声明由统一finalizer补齐，原success/业务响应/模块503内容保持。根在最终生成后另跑纯合同10顶层+12子例PASS/0skipfail、5.090s，包含新全Runtime503、共享map不误改非Runtime、原响应/幂等/八HTTPverb及生成确定性；与前述205有旧例重叠，不相加冒充唯一总数。最终生成类型后整仓tsc再过。双TS raw SHA256 e0413e7aea9c6e5845eac79a74144a516c5d2841f2796aeeef037a7da9bafff3。CLI169PASS/4原条件skip、目录check和离仓离线安装包通过，0generationRequests。进度117模块/107现行需求/790细项/333关系；38历史关联/26模块五档/14细项待核不填假状态。
+
+原共享HEAD384f300d/81tracked dirty和R12 HEADe9dcc2e/MERGE384f300d本轮只读核对保持。原8916独立API启动被自动审批拒绝（blocked by policy，工具未提供更细原因），没有换端口或shell绕过；本轮无共享API/worker启停、收费模型、采用、unknown重派、退款/补结算或物理清原件。旧R07历史部署回执保原时点。复杂文档/EPUB/PDF/OCR、个人与附件完整导出、多卡跨媒体、真实长书/动态口型/商业作品、支付/跨机、正确旧库及用户评阅仍按原关口；不宣称32组全完成。
+
+下一段免费开发接原设计的已读快照显式两跳关系、节点/剧本话题归档/恢复；保原默认一跳、消息/Run/unknown身份及草稿，不自动删除、采用、改稿或扩大生成。实际主线正常合入、双远端回读与准确CI另记，不能提前报推送/部署成功。
+
+### 2026-10-25 第三批主线dc578852实际交付
+
+已审任务4568d702c8e46e548310647eb88c92e007e5978b先普通推任务分支并回读；独立unfinished-main-delivery集成树从fresh301c08f4正常merge --no-ff得到dc578852ffec256617bc1a3e73fc28cbfe376ffe。完整Git tree与已验任务输入同为fd1d28065f969e94adcf803bd56a19523933d48a，逐字树对比一致；干净集成树features/deploy contracts/release:check实际exit0，release0.4.0/clean true，无正式标签。
+
+普通atomic push master和集成分支成功，两ref实际ls-remote回读均为dc578852ffec256617bc1a3e73fc28cbfe376ffe，根任务树随后仅fast-forward。准确head的[Feature progress integrity run40210214555](https://github.com/SKYMIRRORA/orafo/actions/runs/40210214555)于2026-10-25T16:09:43.936Z经现有Git账号只读API核为completed/success；只执行features与deploy合同，不代表全业务CI、共享部署或分支保护。第一次in_progress原始观察保留，不提前改记成功。
+
+本批完整4104Web/159普通App/205Go与最终合同10top+12sub、797操作/167Runtime503、CLI和冻结包证据见上一节，各自范围及原skip保留。未启共享API/worker、付费、采用、重派unknown、清用户原件或接管原Git合并。下一段节点关系显式两跳、话题归档136及provided-index素材字节核验回执137在独立树继续；当前不称其已完成，不把部分批次交付当全部32组完成。
+
+### 2026-10-25 第四批合并8500ebee前的冻结验收
+
+本批原冻结源c435bb26包括两跳9a444fb6、顶栏完整焦点90c72486、归档1c443fa5/真实API d7e2a490/精确六键c435bb26，以及provided-index核验180cbd57。归档原136与核验原137只在本候选；fresh GitHub master已新增8500ebee的协作代码及发布136_project_collaboration.sql，接下来须保该发布原字节，顺延本批未发布迁移并严格别名兼容。以下是**合入新主线之前**的实际终态，不能冒称8500已包含或新最终组合已通过。
+
+根完整Web258文件4174PASS，原2文件/3条件skip及Studio PASS；标准含tsc/生产与test两构建2746模块各exit0。201文件同一test包、5314静态helper、worker1/retries0跑192普通App actual全PASS，363.222853秒、exit0、0skip/retry/flaky/errors。报告.local/wave4-core-ui/results.json SHA256 63a91162f509066346792ec192877ae5b843ab19a04c4dea128aeb4848c6eb58，包manifest SHA256 db34fd42028c2e796e0bfd507a9a28e3c473f7bcd90bb558b5adb03f25466947，3300手写运行源与201包前后0漂移；预期重生的双TS两文件不计入手写源seal。旧159与新192不是同一个包，不相加成唯一总数。DOCX测试仅同步既有auth响应B精确oracle，避免拿在途旧A响应误判，保EPUB支线原红。
+
+根六包Go60顶层+82子例=142PASS，actual exit0，唯一Windows file-symlink子例因OS权限skip保留；Linux同源verifier4顶层+24子例由137原冻结版本另实测通过，不冒称本轮Windows跳过已解除或root重跑Linux。api/worker/creation-skill-worker/backup-assets仅compile0，contracts无test文件不混进功能skip。专用55440结束后schema0/other连接0，原55432/共享55439未动。旧allinternal宽跑失败/终止仍不报全backend绿。
+
+合前合同799操作/731路径/2110schema、169Runtime均503，0补丁/漏登记；双TS raw SHA256 eb04336329eb989460e18c17654586973d2c4dfe1629ad070c34ef91188de035。CLI169PASS/4旧条件skip、目录check和离仓离线package actual0/0generationRequests；旧797包/回执已按识别结果留本机副本。features117模块/107需求/792细项/334边，38历史关联/26模块/14细项待核仍明示，未批量填档。
+
+源码/真实PG与httptest/静态普通App/共享部署和用户质量分别留证。归档SQL中的模拟unknown保原Run MD5、无attempt/hold/provider_usage，不当真实旧供应商或held实验；真实cookie viewer路由与大小写alias红绿已修，未改全局StrictFilmJSON或旧provider收口。素材核验只证明所给清单读取字节，backupStatus仍uncollected，根路径锚定不当全目录快照。EPUB及共用小说原著保存的异步输入/取消/账号围栏仍独立修复，本次不冒称覆盖其后续新红例。原shared/R12、8916原自动审批拒绝、费用/采用/unknown原ID保持。
+
+### 2026-10-25 第四批合8500ebee后最终组合
+
+冻结运行源为95b3a7a4，保已审归档/两跳/顶栏/核验及新上游多人协作。Workbench双向独立只读比较保双方archive/export/scope/epoch和Team入口/Dialog/失效；表分类显式合三项team和system核验，个人话题仍不进入项目副本。生成合同只从合后源重生，无手拼目录。
+
+真实迁移红：旧136Archive+137Asset均已安装，仅改名会重复ADD archived失败42701；完整旧名+冻结LF校验兼容后，13top/17sub的30唯一专项PASS/0skip，原ledger/时间、模拟unknown和metadata/原receipt保持。发布136Project Git blob 59c1233463513c1b93b04da157fdc30168f1b3b8严格同8500；137归档LF f46e024a17b13728a244e12feaf1884c0dc3758b30505c6d6ca9ba137d041355、138核验LF ba662e0c06da6826aa00cc08e1127df01f9931dad0bc00dfc72c41876cb1fc2e，SQL原字节仅改名，数字本身不认别名。
+
+完整Web259文件4201PASS/原2文件3条件skip与Studio；标准含tsc和test构建均2747模块/exit0。同一201文件test包，worker1/retries0实际195普通App通过，379.581656秒、0skip/retry/flaky/errors；增加的3项只测静态真实壳的协作入口/三宽Dialog/焦点与未发稿，不冒充新真实多人账户HTTP链。原上游两真实HTTP页面是其独立原证据，root未重启常驻API。报告SHA256 3cdb1578086e1f7d6fda6e11bd8fb915e5a948e3141ed0de719197ab99bef684；3942源码/合同/测试与201包分别0漂移，manifest摘要ce835838967d8f6a4c605aafe66456de3f633b196ff0ea42f9a61272188bb7e2/5f758c1f7e06c4e0088a73a8a59e79003a580ab80e03eaa61bcf71014f2f32ba。
+
+额外复用同三条协作壳场景，仅以reduced-motion关闭既有入场动画取稳定截图，3PASS/0skipretryflakyerrors，报告SHA256 ce8eabcd184c780a5d295b16470ae96fa6c59e4c533ab3af051beac2c64cd538；320原生图已目视，文字/焦点无后景穿透。首次普通截图处入场fade中，不当稳定视觉结论；未为此改生产CSS或测试源码，不把重叠3例加进195唯一数。
+
+根七包精确119top+129sub=248唯一PASS、actual exit0，唯一Windows file-symlink权限skip保留；含此前core、新迁移/协作和32邻近/4domain lifecycle，未跑BrowserFixture/独立DROP ledger/allinternal。Go+SQL独立seal和55440结束0schema/0other连接由执行代理另留证。四命令仅compile通过，contracts无test文件，不把编译称功能验收。Linux旧同源verifier4top24sub仍另证，不改写成此轮Windows0skip。
+
+803操作/735路径/2126schema，0补丁/未登记；169Runtime均503，双TS raw SHA256 ff678c36d982429f8a8377593252fd7a78625e45d81d6be089a4d265ac587901。CLI169PASS/4旧skip、catalog check和离仓离线包actual0，0generationRequests；原799回执/包已在.local保留。原共享HEAD384f300d/81tracked及R12 e9dcc2e2/MERGE384f300d只读复核保持，8916原审批拒绝不绕过，未收费/采用/重派unknown/清原件。真实部署、用户质量和32组完整完工仍不冒称。

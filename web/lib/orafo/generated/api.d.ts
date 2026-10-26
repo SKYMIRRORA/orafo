@@ -6227,7 +6227,7 @@ export interface paths {
         };
         /**
          * Read bounded original Run queue, attempt ledger and worker observations
-         * @description Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. Backup remains uncollected until a completed, verified backup receipt is integrated. This GET does not reserve, settle, retry, dispatch or restore anything.
+         * @description Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. At most 10 original asset verification receipts match the current authority/data epoch and workspace; they cover only provided-index local bytes, not all assets, database backup completeness or restorability. Paths, names, object keys and credentials are absent. Pending requires an explicit operator resume of the original receipt; this GET never resumes it. Full backupStatus remains uncollected. This GET does not reserve, settle, retry, dispatch, verify, back up or restore anything.
          */
         get: {
             parameters: {
@@ -6245,6 +6245,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            assetVerifications: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt"][] | null;
                             /** Format: int64 */
                             attemptLimit: number;
                             backupStatus: string;
@@ -22511,6 +22512,138 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/novel-source-preview": {
+        parameters: {
+            query: {
+                branchId: string;
+                scriptId: string;
+            };
+            header: {
+                "X-CSRF-Token": string;
+            };
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview deterministic DOCX main-story paragraphs without persistence or model calls
+         * @description Cookie/CSRF only. Current writable project, branch and script/text entity are checked before and after parsing and the original session is rechecked. One multipart file up to 8 MiB plus 64 KiB framing; 3 second cancellation budget, two concurrent parses per process, one per actor/workspace per 2 seconds. ZIP expanded total 32 MiB, member 16 MiB, 256 entries. Reject tables, revisions, text boxes, notes, fields and unsupported visible structures; no silent text loss. Only extracted text plus binary/text SHA256 and scalar provenance may later be explicitly saved in the original NovelSource manifest. Original Word bytes are not stored. No Asset, command, Run, charge, automatic save or analysis; normal authentication session renewal remains possible.
+         */
+        post: {
+            parameters: {
+                query: {
+                    branchId: string;
+                    scriptId: string;
+                };
+                header: {
+                    "X-CSRF-Token": string;
+                };
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Stateless extracted text and origin, private no-store */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NovelSourcePreviewV1"];
+                    };
+                };
+                /** @description Unsupported or malformed DOCX/ZIP/XML/scope/multipart or structural limit */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current cookie required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description CSRF, bearer or current edit permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current project/branch/script unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Input byte limit */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Bounded per-process parse throttle */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Cancelled or timed out; original draft unchanged */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Structured failure; no partial preview */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -41673,6 +41806,318 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectID}/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** Read project team responsibilities, fixed submissions and safe execution metadata; workspace sharing is explicit, private conversations are excluded */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamSnapshot"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/team/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create, receive, reassign, submit, review or bind an original task with current permissions, CAS and durable command identity; dispatches no model and adopts no candidate */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProjectTeamCommand"];
+                };
+            };
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamReceipt"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/team/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+                commandID: string;
+            };
+            cookie?: never;
+        };
+        /** Recover the exact original actor-scoped team command receipt; a missing receipt remains unknown and does not write */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamReceipt"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/team/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectID: string;
+            };
+            cookie?: never;
+        };
+        /** List only the current author's original Production plan/task/generation metadata for an explicit binding; no prompts, private artifacts or provider tickets */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Scoped actual state or immutable original receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTeamExecutionList"];
+                    };
+                };
+                /** @description Invalid input or unsupported action */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Session required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current member or operation permission denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Object or original receipt not confirmed; never resubmit automatically */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current object, assignment or command identity conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectID}/text-revisions/commands/{commandID}": {
         parameters: {
             query?: never;
@@ -42784,7 +43229,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeRun"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -42822,6 +43267,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -42880,7 +43334,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeRun"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -42918,6 +43372,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -42993,6 +43456,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -43089,7 +43561,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43197,7 +43669,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43302,7 +43774,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43406,7 +43878,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43516,7 +43988,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43621,7 +44093,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43725,7 +44197,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43833,7 +44305,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -43951,7 +44423,7 @@ export interface paths {
                         "application/json": components["schemas"]["AgentMediaError"];
                     };
                 };
-                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44055,7 +44527,7 @@ export interface paths {
                         "application/json": components["schemas"]["AgentMediaError"];
                     };
                 };
-                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44172,7 +44644,7 @@ export interface paths {
                         "application/json": components["schemas"]["AgentMediaError"];
                     };
                 };
-                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44277,7 +44749,7 @@ export interface paths {
                         "application/json": components["schemas"]["AgentMediaError"];
                     };
                 };
-                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44384,7 +44856,7 @@ export interface paths {
                         "application/json": components["schemas"]["AgentMediaError"];
                     };
                 };
-                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. */
+                /** @description Storage or commit receipt is uncertain. Preserve the original preparation and Run IDs; only GET their original records. Do not submit a replacement or infer that creation was rejected. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44495,6 +44967,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -44602,6 +45083,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -44701,7 +45191,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44809,7 +45299,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44917,7 +45407,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -45023,6 +45513,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -45142,6 +45641,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -45237,6 +45745,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -45348,6 +45865,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -45445,6 +45971,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -45563,6 +46098,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -45699,6 +46243,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -45799,6 +46352,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -45904,6 +46466,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -46026,6 +46597,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -46130,6 +46710,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -46232,6 +46821,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -46359,6 +46957,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -46478,6 +47085,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -46602,6 +47218,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -46703,6 +47328,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -46827,6 +47461,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -46931,6 +47574,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -47031,7 +47683,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -47140,6 +47792,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -47236,6 +47897,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -47345,6 +48015,15 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -47431,6 +48110,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -47535,6 +48223,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -47619,6 +48316,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -47733,6 +48439,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -47817,6 +48532,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -47921,6 +48645,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -48015,6 +48748,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -48118,6 +48860,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -48202,6 +48953,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -48291,6 +49051,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -48385,8 +49154,51 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/image-batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admit ordinary same-card image capacity as a whole */
+        post: operations["createRuntimeImageBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/image-batches/{batchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the original immutable image batch admission */
+        get: operations["getRuntimeImageBatch"];
         put?: never;
         post?: never;
         delete?: never;
@@ -48426,7 +49238,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -48464,6 +49276,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -48507,7 +49328,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreReadHarnessMemoryEntry"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -48545,6 +49366,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -48610,7 +49440,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -48648,6 +49478,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -48725,12 +49564,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary read unavailable; preserve original identity */
+                /** @description Temporary read unavailable; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -48777,7 +49618,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -48815,6 +49656,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -48892,12 +49742,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary read unavailable; preserve original identity */
+                /** @description Temporary read unavailable; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -48966,12 +49818,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary read unavailable; preserve original identity */
+                /** @description Temporary read unavailable; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -49043,12 +49897,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary read unavailable; preserve original identity */
+                /** @description Temporary read unavailable; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -49114,6 +49970,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -49177,6 +50042,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -49237,6 +50111,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -49301,6 +50184,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -49361,6 +50253,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -49425,6 +50326,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -49486,6 +50396,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -49550,6 +50469,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -49580,6 +50508,7 @@ export interface paths {
                     limit?: number;
                     cursor?: string;
                     q?: string;
+                    archived?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -49641,7 +50570,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
                     };
                 };
-                /** @description HISTORY_SEARCH_UNAVAILABLE; preserve the prior list, selected conversation, draft and original operation identities. */
+                /** @description HISTORY_SEARCH_UNAVAILABLE; preserve the prior list, selected conversation, draft and original operation identities. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -49722,6 +50651,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -49812,6 +50750,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -49897,6 +50844,210 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}/archive-operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly archive or restore this author's private node topic metadata
+         * @description Cookie-only and CSRF-protected. Current original author/workspace/project/branch read authority is locked on the caller transaction; a deleted target or read-only project still permits private organization. No message, Run, unknown ID, source object or draft is deleted or resubmitted. Metadata CAS is independent of turn/head CAS; applied and CAS-refused original operations are durable. Identical operation ID/body returns its historical receipt before current CAS; changed body conflicts. Archive prevents new sends until explicit restore, but accepted Run replay and completion remain valid. Query the original operation after an uncertain response; never infer absence from GET404 or change ID.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    threadID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RuntimeNodeConversationArchiveRequest"];
+                };
+            };
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationArchiveReceipt"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE; the original operation remains uncertain. Query its original identity; never resubmit or replace it. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}/archive-operations/{operationID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Query only the original archive operation metadata without changing topic state
+         * @description Cookie-only current author/workspace and fresh project/branch read permission; private,no-store. Returns the exact original scope, metadata request, digest and applied/conflict observation, never titles, messages, prompts or drafts. Current metadata must be read separately. No operation or business state is written; original auth-session renewal remains allowed.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    threadID: string;
+                    operationID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationArchiveReceipt"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE; retain the original operation identity. This response is not proof that the operation was absent or unapplied. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"];
                     };
                 };
             };
@@ -49991,6 +51142,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -50074,6 +51234,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -50161,6 +51330,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -50252,7 +51430,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimePersonalError"];
                     };
                 };
-                /** @description HISTORY_SEARCH_UNAVAILABLE; retain prior list/current conversation/drafts and retry without replacing an original Run. */
+                /** @description HISTORY_SEARCH_UNAVAILABLE; retain prior list/current conversation/drafts and retry without replacing an original Run. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -50350,6 +51528,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimePersonalError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -50436,6 +51623,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -50538,6 +51734,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimePersonalError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -50634,6 +51839,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -50733,6 +51947,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimePersonalError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -50816,6 +52039,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -50903,6 +52135,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimePersonalError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -50993,6 +52234,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -51102,6 +52352,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -51184,6 +52443,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -51291,6 +52559,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -51373,6 +52650,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -51473,7 +52759,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessFilmError"];
                     };
                 };
-                /** @description Ordinary error, never inferred as durable rejection or permission to resend */
+                /** @description Ordinary error, never inferred as durable rejection or permission to resend RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -51533,12 +52819,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary or incomplete receipt; preserve original identity */
+                /** @description Temporary or incomplete receipt; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -51612,12 +52900,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Receipt temporarily unavailable; retain original identity */
+                /** @description Receipt temporarily unavailable; retain original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -51691,12 +52981,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Receipt temporarily unavailable; retain original identity */
+                /** @description Receipt temporarily unavailable; retain original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -51776,12 +53068,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Receipt temporarily unavailable; retain original identity */
+                /** @description Receipt temporarily unavailable; retain original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -51855,12 +53149,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Receipt temporarily unavailable; retain original identity */
+                /** @description Receipt temporarily unavailable; retain original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -51967,7 +53263,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessStoryOutlineError"];
                     };
                 };
-                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission */
+                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -52083,7 +53379,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessStoryOutlineError"];
                     };
                 };
-                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission */
+                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -52171,12 +53467,14 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Temporary failure, preserve original identity */
+                /** @description Temporary failure, preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -52238,12 +53536,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary failure, preserve original identity */
+                /** @description Temporary failure, preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -52308,12 +53608,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary failure, preserve original identity */
+                /** @description Temporary failure, preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -52378,12 +53680,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary failure, preserve original identity */
+                /** @description Temporary failure, preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -52447,12 +53751,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary failure, preserve original identity */
+                /** @description Temporary failure, preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -52554,7 +53860,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessFilmError"];
                     };
                 };
-                /** @description Ordinary error, never inferred as durable rejection or permission to resend */
+                /** @description Ordinary error, never inferred as durable rejection or permission to resend RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -52635,12 +53941,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Receipt temporarily unavailable; retain original identity */
+                /** @description Receipt temporarily unavailable; retain original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -52718,12 +54026,14 @@ export interface paths {
                         } | Record<string, never>;
                     };
                 };
-                /** @description Receipt temporarily unavailable; retain original identity */
+                /** @description Receipt temporarily unavailable; retain original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -52832,7 +54142,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessStoryOutlineError"];
                     };
                 };
-                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission */
+                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -52935,7 +54245,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessTextError"];
                     };
                 };
-                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. */
+                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -53044,7 +54354,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessTextError"];
                     };
                 };
-                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. */
+                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -53137,6 +54447,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -53248,6 +54567,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -53332,6 +54660,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -53441,6 +54778,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -53525,6 +54871,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -53638,6 +54993,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeWorkflowError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -53679,7 +55043,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -53717,6 +55081,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -53766,7 +55139,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreReadHarnessPromptDefinition"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -53804,6 +55177,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -53862,7 +55244,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -53907,7 +55289,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
-                /** @description Memory retrieval or storage temporarily unavailable; retain original retrieval identity. */
+                /** @description Memory retrieval or storage temporarily unavailable; retain original retrieval identity. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -54014,7 +55396,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -54052,6 +55434,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -54111,7 +55502,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -54149,6 +55540,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -54242,7 +55642,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -54280,6 +55680,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -54363,6 +55772,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -54410,12 +55828,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary or unknown admission; preserve original identity */
+                /** @description Temporary or unknown admission; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -54483,6 +55903,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -54525,7 +55954,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -54563,6 +55992,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -54640,12 +56078,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary storage failure; preserve original identity */
+                /** @description Temporary storage failure; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -54719,12 +56159,14 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Temporary storage failure; preserve original identity */
+                /** @description Temporary storage failure; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -54800,6 +56242,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -54868,6 +56319,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -54904,7 +56364,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreReadHarnessInput"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -54942,6 +56402,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -55033,6 +56502,15 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -55120,6 +56598,15 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
                     };
                 };
             };
@@ -55225,7 +56712,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessStoryOutlineError"];
                     };
                 };
-                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission */
+                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -55339,7 +56826,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessStoryOutlineError"];
                     };
                 };
-                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission */
+                /** @description Keep original identity; only an exact typed durable admission resolves unknown submission RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -55442,7 +56929,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessTextError"];
                     };
                 };
-                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. */
+                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -55547,7 +57034,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessTextError"];
                     };
                 };
-                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. */
+                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -55657,7 +57144,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessTextError"];
                     };
                 };
-                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. */
+                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -55767,7 +57254,7 @@ export interface paths {
                         "application/json": components["schemas"]["HarnessTextError"];
                     };
                 };
-                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. */
+                /** @description Unconfirmed or rejected operation; preserve original identity. Never infer a business result from this error. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -55872,7 +57359,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -55980,7 +57467,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56091,7 +57578,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description SANDBOX_UNAVAILABLE; no host-process or runc fallback */
+                /** @description SANDBOX_UNAVAILABLE; no host-process or runc fallback RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56188,7 +57675,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Independent Python client or profile digest unavailable; no execution or fallback */
+                /** @description Independent Python client or profile digest unavailable; no execution or fallback RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56297,7 +57784,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56402,7 +57889,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56496,7 +57983,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56600,7 +58087,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56706,7 +58193,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56802,7 +58289,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -56907,7 +58394,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -57016,7 +58503,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -57123,7 +58610,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -57235,7 +58722,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -57345,7 +58832,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeSandboxError"];
                     };
                 };
-                /** @description Rejected or original outcome requires reconciliation; preserve original identity */
+                /** @description Rejected or original outcome requires reconciliation; preserve original identity RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -57393,7 +58880,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -57431,6 +58918,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -57474,7 +58970,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreReadHarnessSkill"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -57512,6 +59008,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -57586,6 +59091,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -57677,6 +59191,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         delete?: never;
@@ -57726,7 +59249,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeCoreReadHarnessMethodValidation"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -57764,6 +59287,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -57837,6 +59369,15 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
             };
         };
         put?: never;
@@ -57892,7 +59433,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -57930,6 +59471,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -58020,7 +59570,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -58058,6 +59608,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -58116,7 +59675,7 @@ export interface paths {
                         "application/json": components["schemas"]["RuntimeRunRead"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -58154,6 +59713,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -58203,7 +59771,7 @@ export interface paths {
                         "application/json": components["schemas"]["CommandResult"];
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -58241,6 +59809,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -58286,7 +59863,7 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Malformed JSON, unsupported control, invalid source, unavailable configuration or database error. Runtime handlers preserve their typed error code. */
+                /** @description Malformed JSON, unsupported control, invalid source or unavailable configuration. Runtime handlers preserve their typed error code. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -58324,6 +59901,15 @@ export interface paths {
                 };
                 /** @description Revision, original identity, source or capability conflict. Preserve the original identity; do not blindly resend. */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -58396,6 +59982,15 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
                 };
             };
         };
@@ -81326,6 +82921,96 @@ export interface components {
             revision: number;
             target: components["schemas"]["SpeechRevisionTarget"];
         };
+        /** @description Only ordinary same-card 2–4 image calls with complete original child IDs; items differ only by id/sessionId. Singles and specialized profiles keep their original routes. Closed JSON preserves field presence/null semantics in the digest (null item fields are rejected); no arbitrary prompt/map, private binding or parent Run. Digest is SHA-256 of recursively UTF-16-key-sorted JSON with ordered arrays, JSON.stringify strings (literal HTML/U+2028/U+2029) and safe integers only. Duplicate keys and trailing values are invalid. The full expected quote including ordered lines must match actual frozen route and request. */
+        ImageBatchCreateRequest: {
+            /** Format: uuid */
+            batchId: string;
+            /** Format: uuid */
+            branchId: string;
+            expectedQuote: components["schemas"]["ImageBatchQuote"];
+            items: components["schemas"]["ImageBatchItemRequest"][];
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            /** Format: uuid */
+            targetObjectId: string;
+        };
+        ImageBatchItemRequest: {
+            /** Format: uuid */
+            branchId: string;
+            budget: {
+                /** @constant */
+                maxAudio?: 0;
+                maxDurationSeconds?: number;
+                /** @constant */
+                maxImages: 1;
+                maxOutputTokens?: number;
+                /** @constant */
+                maxSteps: 1;
+                /** @constant */
+                maxVideos?: 0;
+            };
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            goal: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            imageCapabilityId?: "image.generate" | "image.multireference";
+            imageProvider?: string;
+            /** @constant */
+            modality: "image";
+            /** @constant */
+            mode: "delegate";
+            /** Format: uuid */
+            projectId: string;
+            referenceAssetIds?: string[];
+            referenceFence?: {
+                references: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProjectReferenceFence"][] | null;
+                target?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ShotReferenceTargetFence"] | null;
+            };
+            sessionId?: string | "";
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            size: string;
+            /** Format: uuid */
+            targetObjectId: string;
+        };
+        ImageBatchQuote: {
+            credits: number;
+            estimate: boolean;
+            lines: {
+                calls: number;
+                credits: number;
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                model: string;
+                perCall: number;
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                sku: string;
+            }[];
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            version: string;
+        };
+        /** @description Immutable original admission receipt. accepted atomically reserves N capacity slots and window hits with N original Runs/events/start-outbox, without early credit holds; it does not promise total balance or all provider calls succeed. rejected is a durable capacity/window refusal with zero child Runs/slots/hits. Original exact replay precedes current tier/price; any changed original request/child/order conflicts. Unknown/404/503 never authorizes replacement or POST retry; query original batch only. Existing attempts/unknown recovery precede new-send checks. Accepted slots survive downgrade and unknown outcomes; new sends still recheck current access, control, source, route and original price. No-store responses, current original author/workspace/project/branch authority. */
+        ImageBatchReceipt: {
+            /** Format: uuid */
+            batchId: string;
+            children: {
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                operationId: string;
+                ordinal: number;
+                /** Format: uuid */
+                runId: string;
+            }[];
+            code?: string;
+            message?: string;
+            quote: components["schemas"]["ImageBatchQuote"];
+            request: components["schemas"]["ImageBatchCreateRequest"];
+            requestDigest: string;
+            /** @constant */
+            schemaVersion: 1;
+            /** @enum {string} */
+            state: "accepted" | "rejected";
+        };
         ImageEditProviderPlanV1: {
             /** @constant */
             adapter: "seedream-5-pro-json-v1";
@@ -90296,6 +91981,30 @@ export interface components {
             /** Format: int64 */
             revision: number;
         };
+        NovelDocxImportOriginV1: {
+            binarySHA256: string;
+            /** @constant */
+            extractorVersion: "docx-main-text-v1";
+            /** @constant */
+            format: "docx_main_text";
+            originalByteLength: number;
+            /** @description Leaf DOCX filename; no paths or control characters */
+            originalName: string;
+            /** @constant */
+            originalStored: false;
+            /** @description Zero-based Unicode scalar ranges in extracted raw text. Main-story paragraphs joined by exactly two LF characters; includes empty paragraphs. */
+            paragraphs: components["schemas"]["NovelDocxParagraphOriginV1"][];
+            /** @constant */
+            part: "word/document.xml";
+            /** @constant */
+            schemaVersion: 1;
+            textSHA256: string;
+        };
+        NovelDocxParagraphOriginV1: {
+            end: number;
+            ordinal: number;
+            start: number;
+        };
         NovelEpisodePropsV1: {
             links: {
                 [key: string]: unknown;
@@ -90317,6 +92026,21 @@ export interface components {
                     [key: string]: unknown;
                 }[];
             }[];
+        };
+        NovelSourcePreviewScopeV1: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            scriptId: string;
+        };
+        NovelSourcePreviewV1: {
+            origin: components["schemas"]["NovelDocxImportOriginV1"];
+            /** @constant */
+            schemaVersion: 1;
+            scope: components["schemas"]["NovelSourcePreviewScopeV1"];
+            text: string;
         };
         OpenAPIDocument: {
             components: {
@@ -97528,6 +99252,59 @@ export interface components {
             /** Format: int64 */
             width: number;
         };
+        ProjectTeamCommand: {
+            /** @enum {string} */
+            action: "create" | "accept" | "decline" | "reassign" | "submit" | "decide" | "cancel" | "bindExecution";
+            assigneeId?: string;
+            /** Format: uuid */
+            branchId: string;
+            /** Format: uuid */
+            commandId: string;
+            /** @enum {string} */
+            completion?: "reviewed" | "used";
+            /** @enum {string} */
+            decision?: "approved" | "changes_requested";
+            dependsOn?: string[] | null;
+            dueDate?: string;
+            execution?: components["schemas"]["RuntimeCoreWriteDomainTeamExecutionRef"] | null;
+            expectedRevision: number;
+            goal?: string;
+            /** Format: uuid */
+            itemId?: string;
+            note?: string;
+            protected?: components["schemas"]["RuntimeCoreWriteDomainTeamRef"][] | null;
+            reviewerIds?: string[] | null;
+            submission?: components["schemas"]["RuntimeCoreWriteDomainTeamSubmissionInput"] | null;
+            targets?: components["schemas"]["RuntimeCoreWriteDomainTeamRef"][] | null;
+            title?: string;
+        };
+        ProjectTeamExecutionList: {
+            coverage: components["schemas"]["RuntimeCoreReadDomainTeamCoverage"];
+            plans: components["schemas"]["RuntimeCoreReadHarnessProjectCollaborationPlanMeta"][] | null;
+        };
+        ProjectTeamReceipt: {
+            action: string;
+            actorId: string;
+            branchId: string;
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+            /** Format: int64 */
+            expectedRevision: number;
+            item: components["schemas"]["RuntimeCoreReadDomainTeamItem"];
+            projectId: string;
+            replayed: boolean;
+            requestHash: string;
+            workspaceId: string;
+        };
+        ProjectTeamSnapshot: {
+            branchId: string;
+            coverage: components["schemas"]["RuntimeCoreReadDomainTeamCoverage"];
+            items: components["schemas"]["RuntimeCoreReadDomainTeamItem"][] | null;
+            members: components["schemas"]["RuntimeCoreReadDomainTeamMember"][] | null;
+            projectId: string;
+            sharingBoundary: string;
+        };
         PropAssetOriginV1: {
             assetId: string;
             basisRevisions: {
@@ -101104,6 +102881,16 @@ export interface components {
                 } | null;
                 goal: string;
                 id: string;
+                imageBatch?: {
+                    batchId: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    ordinal: number;
+                    quote: Record<string, never>;
+                    requestDigest: string;
+                    routeConfigurationId: string;
+                    routeModel: string;
+                } | null;
                 imageCapabilityConfigurationId?: string;
                 imageCapabilityId?: string;
                 imageCapabilityModel?: string;
@@ -110892,6 +112679,77 @@ export interface components {
             requiresReview: boolean;
             title: string;
         };
+        RuntimeCoreReadDomainTeamCoverage: {
+            /** Format: int64 */
+            limit: number;
+            /** Format: int64 */
+            returned: number;
+            truncated: boolean;
+        };
+        RuntimeCoreReadDomainTeamDecision: {
+            decision: string;
+            reviewerId: string;
+        };
+        RuntimeCoreReadDomainTeamExecutionSummary: {
+            actorId: string;
+            available: boolean;
+            /** Format: int64 */
+            generation: number;
+            name: string;
+            planId: string;
+            profile: string;
+            role: string;
+            runId?: string;
+            state: string;
+            taskId: string;
+        };
+        RuntimeCoreReadDomainTeamItem: {
+            acceptance: string;
+            assigneeId: string;
+            blockedReason?: string;
+            cancelled: boolean;
+            completion: string;
+            createdBy: string;
+            /** Format: int64 */
+            cycle: number;
+            dependsOn: string[] | null;
+            dueDate: string;
+            executions: components["schemas"]["RuntimeCoreReadDomainTeamExecutionSummary"][] | null;
+            goal: string;
+            id: string;
+            protected: components["schemas"]["RuntimeCoreReadDomainTeamRef"][] | null;
+            reviewerIds: string[] | null;
+            /** Format: int64 */
+            revision: number;
+            state: string;
+            submission?: components["schemas"]["RuntimeCoreReadDomainTeamSubmission"] | null;
+            targets: components["schemas"]["RuntimeCoreReadDomainTeamRef"][] | null;
+            title: string;
+        };
+        RuntimeCoreReadDomainTeamMember: {
+            id: string;
+            name: string;
+            role: string;
+        };
+        RuntimeCoreReadDomainTeamRef: {
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+            sha256?: string;
+        };
+        RuntimeCoreReadDomainTeamSubmission: {
+            current: boolean;
+            decisions: components["schemas"]["RuntimeCoreReadDomainTeamDecision"][] | null;
+            id: string;
+            note: string;
+            refs: components["schemas"]["RuntimeCoreReadDomainTeamRef"][] | null;
+            reviewStatus: string;
+            roundId: string;
+            submittedBy: string;
+            usageIds: string[] | null;
+            used: boolean;
+        };
         RuntimeCoreReadDomainVoiceVersion: {
             id: string;
             language: string;
@@ -111589,6 +113447,22 @@ export interface components {
             sourceAssetId?: string;
             targetObjectId: string;
         };
+        RuntimeCoreReadHarnessProjectCollaborationPlanMeta: {
+            actorId: string;
+            planId: string;
+            profile: string;
+            state: string;
+            tasks: components["schemas"]["RuntimeCoreReadHarnessProjectCollaborationTaskMeta"][] | null;
+        };
+        RuntimeCoreReadHarnessProjectCollaborationTaskMeta: {
+            /** Format: int64 */
+            generation: number;
+            name: string;
+            role: string;
+            runId: string;
+            state: string;
+            taskId: string;
+        };
         RuntimeCoreReadHarnessPromptDefinition: {
             bindings: {
                 [key: string]: components["schemas"]["RuntimeCoreReadHarnessBinding"];
@@ -112106,6 +113980,23 @@ export interface components {
             requiresReview?: boolean;
             title?: string;
         };
+        RuntimeCoreWriteDomainTeamExecutionRef: {
+            /** Format: int64 */
+            generation?: number;
+            planId?: string;
+            taskId?: string;
+        };
+        RuntimeCoreWriteDomainTeamRef: {
+            id?: string;
+            kind?: string;
+            /** Format: int64 */
+            revision?: number;
+            sha256?: string;
+        };
+        RuntimeCoreWriteDomainTeamSubmissionInput: {
+            note?: string;
+            refs?: components["schemas"]["RuntimeCoreWriteDomainTeamRef"][] | null;
+        };
         RuntimeCoreWriteHarnessBinding: {
             locked?: boolean;
             /** Format: int64 */
@@ -112511,6 +114402,7 @@ export interface components {
             vendors: components["schemas"]["RuntimeCatalogVendor"][];
         };
         RuntimeNodeConversation: {
+            archived: boolean;
             /** Format: uuid */
             branchId: string;
             /** @enum {string} */
@@ -112521,6 +114413,8 @@ export interface components {
             readonly headOrder: string;
             /** Format: uuid */
             id: string;
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            metadataRevision: string;
             /** Format: uuid */
             projectId: string;
             readOnly: boolean;
@@ -112534,6 +114428,38 @@ export interface components {
             updatedAt: string;
             /** Format: uuid */
             workspaceId: string;
+        };
+        RuntimeNodeConversationArchiveReceipt: {
+            /** Format: uuid */
+            actorId: string;
+            archived: boolean;
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            metadataRevision: string;
+            /** Format: date-time */
+            recordedAt: string;
+            request: components["schemas"]["RuntimeNodeConversationArchiveRequest"];
+            requestDigest: string;
+            /** @constant */
+            schemaVersion: 1;
+            /** @enum {string} */
+            state: "applied" | "conflict";
+            /** Format: uuid */
+            threadId: string;
+            /** Format: uuid */
+            workspaceId: string;
+        };
+        RuntimeNodeConversationArchiveRequest: {
+            archived: boolean;
+            /** Format: uuid */
+            branchId: string;
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            expectedMetadataRevision: string;
+            /** Format: uuid */
+            operationId: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            targetObjectId: string;
         };
         RuntimeNodeConversationCreate: {
             /** Format: uuid */
@@ -112581,6 +114507,7 @@ export interface components {
             text: string;
         };
         RuntimeNodeConversationPage: {
+            archived: boolean;
             conversations: components["schemas"]["RuntimeNodeConversation"][];
             /** Format: uuid */
             nextCursor?: string;
@@ -114545,6 +116472,16 @@ export interface components {
             } | null;
             goal: string;
             id: string;
+            imageBatch?: {
+                batchId: string;
+                operationId: string;
+                /** Format: int64 */
+                ordinal: number;
+                quote: Record<string, never>;
+                requestDigest: string;
+                routeConfigurationId: string;
+                routeModel: string;
+            } | null;
             readonly imageCapabilityConfigurationId?: string;
             imageCapabilityId?: string;
             readonly imageCapabilityModel?: string;
@@ -120606,6 +122543,16 @@ export interface components {
             } | null;
             goal: string;
             id: string;
+            imageBatch?: {
+                batchId: string;
+                operationId: string;
+                /** Format: int64 */
+                ordinal: number;
+                quote: Record<string, never>;
+                requestDigest: string;
+                routeConfigurationId: string;
+                routeModel: string;
+            } | null;
             readonly imageCapabilityConfigurationId?: string;
             imageCapabilityId?: string;
             readonly imageCapabilityModel?: string;
@@ -125523,6 +127470,7 @@ export interface components {
                     frozenPrompt?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenPrompt"] | null;
                     goal: string;
                     id: string;
+                    imageBatch?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageBatchBinding"] | null;
                     imageCapabilityConfigurationId?: string;
                     imageCapabilityId?: string;
                     imageCapabilityModel?: string;
@@ -126455,6 +128403,30 @@ export interface components {
             issues: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Issue"][] | null;
             valid: boolean;
         };
+        RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt: {
+            authorityId: string;
+            coverage: string;
+            dataEpoch: string;
+            errorCode: string | null;
+            finishedAt: string | null;
+            kind: string;
+            /** Format: int64 */
+            objectCount: number;
+            receiptId: string;
+            /** Format: int64 */
+            recordCount: number;
+            /** Format: date-time */
+            startedAt: string;
+            state: string;
+            totalBytes: string;
+            workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AssetVerificationScope: {
+            authorityId: string;
+            dataEpoch: string;
+            receiptId: string;
+            workspaceId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_data_CharacterMethodMediaSourceV1: {
             digest: string;
             direction?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodDirectionV1"] | null;
@@ -126493,6 +128465,7 @@ export interface components {
             updatedAt: string;
         };
         RuntimeWorkflowSource_orafo_internal_data_ConsoleObservations: {
+            assetVerifications: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt"][] | null;
             /** Format: int64 */
             attemptLimit: number;
             backupStatus: string;
@@ -130041,6 +132014,7 @@ export interface components {
                 frozenPrompt?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenPrompt"] | null;
                 goal: string;
                 id: string;
+                imageBatch?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageBatchBinding"] | null;
                 imageCapabilityConfigurationId?: string;
                 imageCapabilityId?: string;
                 imageCapabilityModel?: string;
@@ -130150,6 +132124,7 @@ export interface components {
                     frozenPrompt?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenPrompt"] | null;
                     goal: string;
                     id: string;
+                    imageBatch?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageBatchBinding"] | null;
                     imageCapabilityConfigurationId?: string;
                     imageCapabilityId?: string;
                     imageCapabilityModel?: string;
@@ -130325,6 +132300,16 @@ export interface components {
             text: string;
             voice: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_VoiceVersion"];
             voiceVersionId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ImageBatchBinding: {
+            batchId: string;
+            operationId: string;
+            /** Format: int64 */
+            ordinal: number;
+            quote: components["schemas"]["RuntimeWorkflowSource_orafo_internal_pricelist_Quote"];
+            requestDigest: string;
+            routeConfigurationId: string;
+            routeModel: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_ImageEditRequest: {
             maskAssetId: string;
@@ -131160,6 +133145,7 @@ export interface components {
             frozenPrompt?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_FrozenPrompt"] | null;
             goal: string;
             id: string;
+            imageBatch?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ImageBatchBinding"] | null;
             imageCapabilityConfigurationId?: string;
             imageCapabilityId?: string;
             imageCapabilityModel?: string;
@@ -141478,6 +143464,143 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    createRuntimeImageBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImageBatchCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Complete immutable original receipt (inspect accepted/rejected state) */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageBatchReceipt"];
+                };
+            };
+            /** @description Invalid/unsupported batch; zero children */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current write/read authority revoked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original not observed here; outcome remains unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original identity/payload/source/quote conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original admission/query unavailable or commit acknowledgement unknown; retain original IDs RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeCoreError"];
+                };
+            };
+        };
+    };
+    getRuntimeImageBatch: {
+        parameters: {
+            query: {
+                projectId: string;
+                branchId: string;
+            };
+            header?: never;
+            path: {
+                batchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Complete immutable original receipt (inspect accepted/rejected state) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImageBatchReceipt"];
+                };
+            };
+            /** @description Invalid/unsupported batch; zero children */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current write/read authority revoked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original not observed here; outcome remains unknown */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original identity/payload/source/quote conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original admission/query unavailable or commit acknowledgement unknown; retain original IDs RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeCoreError"];
+                };
             };
         };
     };

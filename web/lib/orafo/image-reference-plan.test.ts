@@ -37,7 +37,7 @@ describe("one actual reference plan for quote, confirmation and dispatch", () =>
     expect(api.createImageRun).toHaveBeenCalledTimes(1);
   });
 
-  it("quotes and dispatches both own A and global G for a five-image poster recipe", async () => {
+  it("keeps the five-image reference quote but refuses unsupported single-card admission without child fallback", async () => {
     const snapshot = withPoster(snapshotFixture());
     const prompt = writeRecipe("夜里。", PROMPT_RECIPES.find(row => row.id === "after3")!, 400).text;
     const { producer, api } = harness(snapshot);
@@ -50,8 +50,11 @@ describe("one actual reference plan for quote, confirmation and dispatch", () =>
     const perCard = imageReferencePlanQuoteItems({ ratio: "1:1", count: 2, cards: [{ id: posterIds.id, kind: "shot" }, { id: ids.char1, kind: "character" }], plans: { [posterIds.id]: pendingPlan, [ids.char1]: another } });
     expect(perCard.map(row => row.referenceImages)).toEqual([2, 1]);
     assertSameImageReferencePlan(pendingPlan, producer.planImageReferences(posterIds.id, prompt, true));
-    await producer.generate({ cardId: posterIds.id, goal: "测试", size: "1024x1024", count: 5, referenceAssetIds: pendingPlan.assetIds, referenceSnapshot: pendingPlan.sourceSnapshot });
-    expect(api.createImageRun).toHaveBeenCalledTimes(quote.reduce((sum, row) => sum + row.calls, 0));
+    await expect(producer.generate({ cardId: posterIds.id, goal: "测试", size: "1024x1024", count: 5, referenceAssetIds: pendingPlan.assetIds, referenceSnapshot: pendingPlan.sourceSnapshot })).rejects.toThrow("只支持2至4张");
+    expect(api.createImageRun).not.toHaveBeenCalled();
+    // Single-image routing still freezes both own A and global G.
+    await producer.generate({ cardId: posterIds.id, goal: "测试", size: "1024x1024", count: 1, referenceAssetIds: pendingPlan.assetIds, referenceSnapshot: pendingPlan.sourceSnapshot });
+    expect(api.createImageRun).toHaveBeenCalledTimes(1);
     for (const [sent] of api.createImageRun.mock.calls) {
       expect(sent.referenceAssetIds).toEqual([posterIds.asset, ids.assetRef]);
       expect(sent.referenceFence?.references.map(row => row.assetId)).toEqual(pendingPlan.assetIds);

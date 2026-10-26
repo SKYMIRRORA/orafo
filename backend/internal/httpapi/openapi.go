@@ -243,6 +243,7 @@ func OpenAPI() domain.Row {
 	paths["/auth/register"] = domain.Row{"post": registerAccount}
 	paths["/auth/session"] = domain.Row{"get": operation("Read authenticated session", nil, ref("Session"))}
 	registerPersonalAgentOpenAPI(paths, schemas)
+	registerNovelSourcePreviewOpenAPI(paths, schemas)
 	registerKnowledgeMemesOpenAPI(paths, schemas)
 	registerKnowledgeModelInputOpenAPI(paths, schemas)
 	registerPlatformMessagesOpenAPI(paths, schemas)
@@ -339,6 +340,7 @@ func OpenAPI() domain.Row {
 	paths["/mcp"] = domain.Row{"post": operation("MCP 2025-11-25 stateless JSON-RPC tools endpoint", obj(domain.Row{"jsonrpc": domain.Row{"type": "string", "const": "2.0"}, "id": domain.Row{"oneOf": []domain.Row{str, integer}}, "method": str, "params": anyObj}, "jsonrpc", "method"), anyObj)}
 	registerDeliveryOpenAPI(paths, schemas)
 	registerLifecycleOpenAPI(paths, schemas)
+	registerProjectTeamOpenAPI(paths, schemas)
 	registerBriefOpenAPI(paths, schemas)
 	registerEntityDetailsOpenAPI(paths, schemas)
 	registerCharacterMethodSourcesOpenAPI(paths, schemas)
@@ -416,7 +418,9 @@ func OpenAPI() domain.Row {
 	registerModelMetadataOpenAPI(paths, schemas)
 	registerConsoleObservationsOpenAPI(paths, schemas)
 	registerAgentMediaOpenAPI(paths, schemas)
+	registerImageBatchOpenAPI(paths, schemas)
 	registerFeatureProgressOpenAPI(paths, schemas)
+	completeRuntimeDependencyErrorResponses(paths)
 	completeOpenAPIPathParameters(paths)
 	return domain.Row{"openapi": "3.1.0", "info": domain.Row{"title": "ORAFO Command API", "version": "0.1.0", "description": "Implemented creative API contract. Cookie writes require X-CSRF-Token. API tokens are hashed, expiring, and scoped to read or write. Runtime/media have additional module contracts."}, "servers": []domain.Row{{"url": "/api/v1"}}, "security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}}, "paths": paths, "components": domain.Row{"securitySchemes": domain.Row{"sessionCookie": domain.Row{"type": "apiKey", "in": "cookie", "name": "orafo_session"}, "bearerAuth": domain.Row{"type": "http", "scheme": "bearer"}}, "schemas": schemas}}
 }

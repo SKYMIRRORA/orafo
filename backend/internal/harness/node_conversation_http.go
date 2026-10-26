@@ -20,6 +20,8 @@ func (s *Service) nodeConversationRoutes(r chi.Router) {
 	r.Get("/node-conversations/{threadID}/turns/by-run/{runID}", s.getNodeConversationRun)
 	r.Get("/node-conversations/{threadID}/turns/{turnID}", s.getNodeConversationTurn)
 	r.Post("/node-conversations/{threadID}/notices", s.createNodeConversationNotice)
+	r.Post("/node-conversations/{threadID}/archive-operations", s.archiveNodeConversation)
+	r.Get("/node-conversations/{threadID}/archive-operations/{operationID}", s.getNodeConversationArchiveOperation)
 }
 func nodeDecode(w http.ResponseWriter, r *http.Request, v any, required []string) error {
 	w.Header().Set("Cache-Control", "private, no-store")
@@ -39,9 +41,12 @@ func nodePageQuery(r *http.Request, list bool) (Scope, string, string, int, erro
 		return invalid()
 	}
 	for k, v := range q {
-		if len(v) != 1 || (k != "limit" && k != "cursor" && (!list || (k != "projectId" && k != "branchId" && k != "targetObjectId" && k != "q"))) {
+		if len(v) != 1 || (k != "limit" && k != "cursor" && (!list || (k != "projectId" && k != "branchId" && k != "targetObjectId" && k != "q" && k != "archived"))) {
 			return invalid()
 		}
+	}
+	if v, ok := q["archived"]; ok && (v[0] != "true" && v[0] != "false") {
+		return invalid()
 	}
 	if _, err = historySearchQuery(q.Get("q")); err != nil {
 		return scope, "", "", 0, err
@@ -140,7 +145,7 @@ func (s *Service) listNodeConversations(w http.ResponseWriter, r *http.Request) 
 		writeError(w, err)
 		return
 	}
-	page, err := s.Repo.NodeConversationsPage(r.Context(), scope, target, cursor, limit, r.URL.Query().Get("q"))
+	page, err := s.Repo.NodeConversationsArchivePage(r.Context(), scope, target, cursor, limit, r.URL.Query().Get("archived") == "true", r.URL.Query().Get("q"))
 	if err != nil {
 		writeError(w, err)
 		return

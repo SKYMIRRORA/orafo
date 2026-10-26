@@ -1653,3 +1653,28 @@
 - `backend/internal/media/ffmpeg_filter_file.go` — Actual FFmpeg file-option capability, per-file-identity inflight cache and independently cancellable waiters.
 - `e2e/skill-manual-cross-tab.spec.ts` — Real two-tab manual creation, held prepare/clear locks and unsupported browser gate regression.
 - `e2e/personal-command-cross-tab.spec.ts` — Real two-tab private command slot race, unsupported gate and close-while-waiting regression.
+- `web/lib/orafo/browser-operation-slots.ts` — 提交后生效的IndexedDB事务槽，严格CAS/超时/墓碑，无HTTP。
+- `web/lib/orafo/node-conversation-export.ts` — 当前保存话题连续分页导出与可见生命周期/硬时限。
+- `backend/internal/novelimport/docx.go` — 纯正文DOCX限额提取与明确拒绝复杂结构。
+- `backend/internal/harness/image_batch.go` — 普通同卡图片全批准入及原回执，资金仍原worker逐项冻结。
+- `docs/handoffs/R-1024-03-runtime-dependency-status.md` — 依赖失败503保原ID，旧业务分类与真实红绿边界。
+
+- e2e/canvas-header.spec.ts — 三宽双视图原生Tab/真实命中/草稿保留及顶栏轨道回归。
+- e2e/canvas-header.config.ts — 显式冻结包/静态5318，零自动登录与真实API/worker启动。
+- docs/handoffs/R-1024-03-canvas-header-reachability.md — 320裁切及焦点挤出原红例、窄修与3UI实际回执。
+
+## R-1025-03 人与智能体项目协作（2026-10-26）
+
+- `backend/internal/domain/project_collaboration.go` — Typed organization commands, fixed references, safe execution bindings and receipts (~1200 tok)
+- `backend/internal/data/project_collaboration.go` — Transactional team responsibility, submission, scoped review, source/CAS and derived usage (~8000 tok)
+- `backend/internal/data/project_collaboration_test.go` / `project_collaboration_upgrade_test.go` / `project_team_archive_test.go` — Real PG team boundaries,135→136 preservation and nonactivating archive import (~6500 tok)
+- `backend/migrations/136_project_collaboration.sql` — Additive team metadata and original review purpose/scope (~700 tok)
+- `backend/internal/harness/project_collaboration.go` / `project_collaboration_test.go` — Original author/target checked task summaries without dispatch (~2500 tok)
+- `backend/internal/httpapi/project_team.go` / `project_team_openapi.go` — Authenticated strict team HTTP routes and generated contract schemas (~1800 tok)
+- `backend/internal/httpapi/project_team_test.go` / `project_team_openapi_test.go` / `project_team_browser_test.go` — HTTP roles/receipts/contracts and opt-in owned real browser fixture (~3300 tok)
+- `web/components/project-collaboration.tsx` / `project-collaboration.css` — Original canvas project collaboration and one-person multi-agent entry (~6000 tok)
+- `web/lib/orafo/project-collaboration.ts` / `project-collaboration.test.ts` — Typed references, pinned form/CAS and committed IDB original-operation journal (~4200 tok)
+- `e2e/project-team.integration.spec.ts` — Real three-account and true solo team flow, original ACK recovery, help return and three-width evidence (~3000 tok)
+
+- `backend/internal/data/migration_candidate_aliases_test.go` — 旧归档/核验候选完整名与校验的真实升级、原行/unknown保留及拒绝预检。
+- `e2e/project-team-shell.spec.ts` — 三宽静态真实App协作入口/Dialog焦点与原助手输入保持，无API写入。

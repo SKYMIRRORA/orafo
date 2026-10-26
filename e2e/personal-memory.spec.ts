@@ -1,5 +1,6 @@
 ﻿import { expect, test, type Page } from '@playwright/test';
 import { recordLedger } from './help-test-fixtures';
+import { failOperationSlots,readOperationSlots } from './browser-operation-slots-fixture';
 import { memoryFixture } from './personal-memory-fixture';
 const settings = (page: Page) => page.getByLabel('个人智能体设置', { exact: true });
 const personal = (page: Page) => page.getByRole('dialog', { name: '个人智能体', exact: true });
@@ -109,7 +110,7 @@ for (const kind of ['read', 'write'] as const) test(`account B rejects account A
 });
 
 async function journalRecords(page: Page) {
-  return page.evaluate(() => Object.fromEntries(Object.entries(localStorage).filter(([key]) => key.startsWith('orafo:personal-command:v1:'))));
+  return readOperationSlots(page,'orafo:personal-command:v1:');
 }
 async function switchAccount(page: Page, f: Awaited<ReturnType<typeof memoryFixture>>) {
   const b = { ...f.session, user: { ...f.session.user, id:'c1111111-1111-4111-8111-111111111111', name:'私有账号B' } }; f.setSession(b);
@@ -157,9 +158,9 @@ test('natural review lost ACK closes and restores original command in settings w
 
 test('journal quota failure occurs before POST and preserves original input',async({page})=>{
   const f=await memoryFixture(page); await openSettings(page);
-  await page.evaluate(()=>{ const set=Storage.prototype.setItem; Storage.prototype.setItem=function(key,value){if(key.startsWith('orafo:personal-command:v1:'))throw new DOMException('quota','QuotaExceededError');return set.call(this,key,value);}; });
+  await failOperationSlots(page,'quota');
   const input=settings(page).getByRole('textbox',{name:'新增个人记忆',exact:true}); await input.fill('空间不足时保原输入'); await settings(page).getByRole('button',{name:'记住',exact:true}).click();
-  await expect(settings(page).getByRole('alert')).toContainText('没有发送请求'); await expect(input).toHaveValue('空间不足时保原输入'); expect(f.commands).toEqual([]); expect(await journalRecords(page)).toEqual({});
+  await expect(settings(page).getByRole('alert')).toContainText('没有发送新请求'); await expect(input).toHaveValue('空间不足时保原输入'); expect(f.commands).toEqual([]); expect(await journalRecords(page)).toEqual({});
   expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
 });
 

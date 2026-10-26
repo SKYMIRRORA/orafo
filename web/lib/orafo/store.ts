@@ -11,6 +11,7 @@ import { assetUrl, snapshotToProject, TAG } from "./mapping";
 import { ProjectProduction } from "./production";
 import { createProjectRow as remoteCreateProjectRow, duplicateProjectRemote as remoteDuplicateProject, getSnapshot as remoteSnapshot, listProjectRows as remoteListProjects, sendCommand as remoteCommand, sendLeasedCommand as remoteLeasedCommand, stillFrameCommands, uploadAsset as remoteUpload } from "./projects";
 import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtime";
+import { createImageBatch, getImageBatch } from './runtime-image-batch';
 import { applyResult, ProjectSync } from "./sync";
 import { ProjectEditDraftJournal } from "./project-edit-draft";
 import { OrafoApiError } from "./http";
@@ -519,7 +520,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     production(projectId: string) {
       let production = productions.get(projectId);
       if (!production) {
-        production = new ProjectProduction({ projectId, branchId: syncOf(projectId).index.branchId, journalOwner: { userId: deps.session.user.id, workspaceId: deps.session.workspace.id }, api: { createImageRun, getRun, listRuns, cancelRun, resumeRun }, refresh: () => refresh(projectId), ensure: (cardId) => ensureCard(projectId, cardId) });
+        production = new ProjectProduction({ projectId, branchId: syncOf(projectId).index.branchId, journalOwner: { userId: deps.session.user.id, workspaceId: deps.session.workspace.id }, api: { createImageRun, createImageBatch, getImageBatch, getRun, listRuns, cancelRun, resumeRun }, refresh: () => refresh(projectId), ensure: (cardId) => ensureCard(projectId, cardId) });
         const latest = snapshots.get(projectId);
         if (latest) production.setSnapshot(latest);
         productions.set(projectId, production);

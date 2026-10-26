@@ -29,6 +29,7 @@ func registerRuntimeNodeConversationOpenAPI(paths, schemas domain.Row) {
 		cp[key] = id()
 	}
 	cp["headOrder"], cp["coverage"] = decimal(false), enum("complete", "legacy_partial")
+	cp["metadataRevision"] = decimal(true)
 	cp["headOrder"].(domain.Row)["readOnly"] = true
 	schemas["RuntimeNodeConversation"] = conversation
 	schemas["RuntimeNodeConversationNotice"] = obj(domain.Row{"kind": enum("score", "general_prerequisite", "episode_prerequisite"), "text": StringSchema(), "issues": arr(StringSchema())}, "kind", "text", "issues")
@@ -49,7 +50,7 @@ func registerRuntimeNodeConversationOpenAPI(paths, schemas domain.Row) {
 	tp["run"], tp["notice"], tp["legacy"] = nullable(ref("RuntimeRunRead")), nullable(ref("RuntimeNodeConversationNotice")), nullable(ref("RuntimeNodeConversationLegacy"))
 	schemas["RuntimeNodeConversationTurn"] = turn
 	pageArray := func(name string) domain.Row { return domain.Row{"type": "array", "maxItems": 100, "items": ref(name)} }
-	schemas["RuntimeNodeConversationPage"] = obj(domain.Row{"q": domain.Row{"type": "string", "maxLength": 200}, "conversations": pageArray("RuntimeNodeConversation"), "nextCursor": id(), "snapshotExpiresAt": stamp}, "q", "conversations", "snapshotExpiresAt")
+	schemas["RuntimeNodeConversationPage"] = obj(domain.Row{"q": domain.Row{"type": "string", "maxLength": 200}, "archived": domain.Row{"type": "boolean"}, "conversations": pageArray("RuntimeNodeConversation"), "nextCursor": id(), "snapshotExpiresAt": stamp}, "q", "archived", "conversations", "snapshotExpiresAt")
 	schemas["RuntimeNodeConversationDetail"] = obj(domain.Row{"conversation": ref("RuntimeNodeConversation"), "turns": pageArray("RuntimeNodeConversationTurn"), "olderCursor": id(), "snapshotExpiresAt": stamp}, "conversation", "turns", "snapshotExpiresAt")
 	schemas["RuntimeNodeConversationResult"] = obj(domain.Row{"conversation": ref("RuntimeNodeConversation"), "turn": ref("RuntimeNodeConversationTurn"), "alreadyImported": boolSchema()}, "conversation")
 	schemas["RuntimeNodeConversationTurnResult"] = obj(domain.Row{"turn": ref("RuntimeNodeConversationTurn")}, "turn")
@@ -105,6 +106,7 @@ func registerRuntimeNodeConversationOpenAPI(paths, schemas domain.Row) {
 	list := op("Page this author's node conversations in the exact project and branch", "RuntimeNodeConversationPage", "", "200")
 	list["parameters"] = append([]domain.Row{param("projectId", "query", true, id()), param("branchId", "query", true, id()), param("targetObjectId", "query", false, id())}, pageParams(30)...)
 	list["parameters"] = append(list["parameters"].([]domain.Row), param("q", "query", false, domain.Row{"type": "string", "maxLength": 200}))
+	list["parameters"] = append(list["parameters"].([]domain.Row), param("archived", "query", false, domain.Row{"type": "boolean", "default": false, "description": "Explicit active/archived private list; every cursor binds this filter. Old snapshot identities remain fixed when a topic moves; refresh selects the current membership."}))
 	list["description"] = list["description"].(string) + " Optional q is trimmed valid Unicode (max 200 code points, no NUL), literal case-insensitive substring search of visible titles, submitted instructions, notices, legacy message text and succeeded JSON.reply only; never raw prompts or hidden JSON fields. Percent and underscore are literal. Empty q retains ordinary pagination. Every cursor binds q and the complete original scope. Nonempty no-cursor searches freeze a new matching identity set so saved reply changes are visible; subsequent pages preserve that set. Every page rechecks current access. Duplicate/unknown parameters fail. The normalized q is echoed; timeout is an explicit 503, not zero results."
 	list["responses"].(domain.Row)["503"] = domain.Row{"description": "HISTORY_SEARCH_UNAVAILABLE; preserve the prior list, selected conversation, draft and original operation identities.", "content": content("RuntimeCoreHarnessError")}
 	create := op("Explicitly create a private node topic without starting a Run", "RuntimeNodeConversationResult", "RuntimeNodeConversationCreate", "201")
@@ -127,4 +129,19 @@ func registerRuntimeNodeConversationOpenAPI(paths, schemas domain.Row) {
 	importLegacy := op("Explicitly preserve one real server-side legacy topic and its known coverage gap", "RuntimeNodeConversationResult", "RuntimeNodeConversationImport", "201")
 	importLegacy["description"] = importLegacy["description"].(string) + " Reads the exact authorized story entity and revision server-side. Clients cannot upload old messages, claim an author or infer a Run from matching text. Repeated source/topic imports return the same private thread. Already discarded legacy text cannot be reconstructed."
 	paths["/runtime/node-conversations/import-legacy"] = domain.Row{"post": importLegacy}
+	request := obj(domain.Row{"operationId": id(), "projectId": id(), "branchId": id(), "targetObjectId": id(), "expectedMetadataRevision": decimal(true), "archived": domain.Row{"type": "boolean"}}, "operationId", "projectId", "branchId", "targetObjectId", "expectedMetadataRevision", "archived")
+	schemas["RuntimeNodeConversationArchiveRequest"] = request
+	schemas["RuntimeNodeConversationArchiveReceipt"] = obj(domain.Row{"schemaVersion": domain.Row{"type": "integer", "const": 1}, "workspaceId": id(), "actorId": id(), "threadId": id(), "request": ref("RuntimeNodeConversationArchiveRequest"), "requestDigest": domain.Row{"type": "string", "pattern": "^[0-9a-f]{64}$"}, "state": enum("applied", "conflict"), "metadataRevision": decimal(true), "archived": domain.Row{"type": "boolean"}, "recordedAt": stamp}, "schemaVersion", "workspaceId", "actorId", "threadId", "request", "requestDigest", "state", "metadataRevision", "archived", "recordedAt")
+	archive := op("Explicitly archive or restore this author's private node topic metadata", "RuntimeNodeConversationArchiveReceipt", "RuntimeNodeConversationArchiveRequest", "200")
+	archive["security"] = []domain.Row{{"sessionCookie": []string{}}}
+	archive["responses"].(domain.Row)["503"] = domain.Row{"description": "RUNTIME_UNAVAILABLE; the original operation remains uncertain. Query its original identity; never resubmit or replace it.", "content": content("RuntimeCoreHarnessError")}
+	archive["parameters"] = []domain.Row{param("threadID", "path", true, id())}
+	archive["description"] = "Cookie-only and CSRF-protected. Current original author/workspace/project/branch read authority is locked on the caller transaction; a deleted target or read-only project still permits private organization. No message, Run, unknown ID, source object or draft is deleted or resubmitted. Metadata CAS is independent of turn/head CAS; applied and CAS-refused original operations are durable. Identical operation ID/body returns its historical receipt before current CAS; changed body conflicts. Archive prevents new sends until explicit restore, but accepted Run replay and completion remain valid. Query the original operation after an uncertain response; never infer absence from GET404 or change ID."
+	paths["/runtime/node-conversations/{threadID}/archive-operations"] = domain.Row{"post": archive}
+	readArchive := op("Query only the original archive operation metadata without changing topic state", "RuntimeNodeConversationArchiveReceipt", "", "200")
+	readArchive["security"] = []domain.Row{{"sessionCookie": []string{}}}
+	readArchive["responses"].(domain.Row)["503"] = domain.Row{"description": "RUNTIME_UNAVAILABLE; retain the original operation identity. This response is not proof that the operation was absent or unapplied.", "content": content("RuntimeCoreHarnessError")}
+	readArchive["parameters"] = []domain.Row{param("threadID", "path", true, id()), param("operationID", "path", true, id())}
+	readArchive["description"] = "Cookie-only current author/workspace and fresh project/branch read permission; private,no-store. Returns the exact original scope, metadata request, digest and applied/conflict observation, never titles, messages, prompts or drafts. Current metadata must be read separately. No operation or business state is written; original auth-session renewal remains allowed."
+	paths["/runtime/node-conversations/{threadID}/archive-operations/{operationID}"] = domain.Row{"get": readArchive}
 }

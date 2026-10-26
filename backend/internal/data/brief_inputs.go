@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/jackc/pgx/v5"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -485,6 +486,12 @@ func (s *Store) ResolveBriefInputs(ctx context.Context, p Principal, projectID, 
 		return domain.BriefInputSnapshot{}, e
 	}
 	defer tx.Rollback(ctx)
+	return ResolveBriefInputsTx(ctx, tx, projectID, branchID, targetEntityIDs)
+}
+
+// ResolveBriefInputsTx uses only the caller's transaction/connection. The caller
+// must hold current project/author/source authority for its own write boundary.
+func ResolveBriefInputsTx(ctx context.Context, tx pgx.Tx, projectID, branchID string, targetEntityIDs []string) (domain.BriefInputSnapshot, error) {
 	snap, e := snapshot(ctx, tx, projectID, branchID)
 	if e != nil {
 		return domain.BriefInputSnapshot{}, e

@@ -51,6 +51,7 @@
 .node-conversation-record-controls > p > svg { flex: none; margin-top: 4px; }
 .node-conversation-record-controls > p[role=alert] { color: #d9c4a4; }
 .node-conversation-record-controls .node-conversation-coverage { font-size: 12px; line-height: 1.7; }
+.node-conversation-record-controls .node-conversation-export-scope { font-size: 12px; line-height: 1.7; }
 .node-conversation-record-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .node-conversation-record-actions:empty { display: none; }
 .node-conversation-message-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 8px; color: var(--canvas-muted, #a0a0a0); font-size: 12px; font-weight: 400; line-height: 18px; }
@@ -63,6 +64,7 @@
 .node-conversation-readonly article { margin-block: 18px; }
 .node-conversation-readonly article > p, .node-conversation-readonly pre { margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; line-height: 1.8; }
 @media (max-width: 480px) {
+ .node-conversation-record-actions > button { min-height: 44px; }
  .workspace-history h2 { margin-bottom: 14px; }
  .workspace-history-search input { font-size: 16px; }
  .workspace-history-item { gap: 10px; }
@@ -70,3 +72,14 @@
 }
 
 .workspace-history-scope{overflow-wrap:anywhere}
+.workspace-history-archive-filters{display:flex;gap:8px;margin-bottom:10px}
+.workspace-history-archive-filters>button,.workspace-history-archive-action,.node-conversation-archive-status button{min-height:36px;padding:7px 10px;border:1px solid var(--canvas-line-strong,#ffffff29);border-radius:7px;color:var(--canvas-text,#e5e5e5);background:transparent;font:inherit;font-size:13px;cursor:pointer}
+.workspace-history-archive-filters>button[aria-selected=true]{background:#ffffff12}
+.workspace-history-list>div[role=listitem]{display:flex;align-items:stretch;gap:6px;min-width:0}
+.workspace-history-list>div[role=listitem]>.workspace-history-item{flex:1;width:auto;min-width:0}
+.workspace-history-archive-action{flex:none;align-self:center}
+.node-conversation-archive-status{min-width:0;overflow-wrap:anywhere;font-size:12px;line-height:1.7}
+.node-conversation-archive-status section{margin:8px 0;padding:8px;border:1px solid var(--canvas-line,#ffffff14);border-radius:7px}
+.node-conversation-archive-status p{margin:5px 0;white-space:pre-wrap}
+.node-conversation-archive-status button:disabled,.workspace-history-archive-action:disabled,.workspace-history-archive-filters>button:disabled{opacity:.45;cursor:default}
+@media(max-width:480px){.workspace-history-archive-filters>button,.workspace-history-archive-action,.node-conversation-archive-status button{min-height:44px}.workspace-history-archive-filters>button{flex:1}}

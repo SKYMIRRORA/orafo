@@ -1462,3 +1462,21 @@ description: chronological action log per session, consolidated weekly
 | 17:49 | R04原Take→实际剪辑→持久原命令恢复/明确撤销→真实Temporal1080p MP4/固定SRT/普通ZIP回开；保知识124与新持久草稿 | timeline/store/125/固定R04交接 | 隔离UI2、Go22、合后Web3357通过，未共享部署 | ~1200 |
 
 | 2026-10-25 SGT | R-1025-03深入核查人际/智能体协作，补16册统一设计、8细项/20反例和集中记录；三路独审修局部审核污染、原actor、委托末门等 | docs/design/2026-10-23-创作团队系统/16-人与智能体项目协作.md | 只定规则；投影/链接检查通过，无业务或部署；Git见固定交接 | ~12000 |
+
+| 14:13 UTC | R03第二批正常合master301c08f4/准确CI成功，3942Web+101普通App+24三宽ABBA分别实证；第三批独立推进整批图片准入与DOCX纯正文 | R03执行/性能交接；原shared与R12保持 | 代码/部署/质量分列，32未冒称全完 | ~1800 |
+
+| 09:00 | R03第三批：DOCX/保存消息导出/同卡批次/IDB/Tx，4104Web、159App与205Go分别通过；Runtime503合同补齐，主线交付另记 | docs/handoffs/R-1024-03-unfinished-completion.md | isolated evidence, no shared deployment | ~1k |
+
+| 16:09Z | R03第三批dc578852正常合入master、双远端回读、CI40210214555成功；第四批三独立范围继续 | docs/handoffs/R-1024-03-unfinished-completion.md | code delivered, no shared deployment | ~500 |
+
+| 17:55 | R03第四批合前4174Web/192App/142Go PASS及Win1权限skip；新主线发布136需保原字节后顺延候选再验 | docs/handoffs/R-1024-03-unfinished-completion.md | pre-merge evidence, not final deployment | ~1k |
+
+| 02:02 | R-1025-03实际接多人事项/固定审核与单人多任务，整合dc578852、136升级、IDB恢复、帮助和三宽真实UI；184Go/4131Web/CLI169验证后Git交付 | docs/handoffs/R-1025-03-project-collaboration.md | 有边界，原数据/执行保持，未共享部署或商业模型 | ~6000 |
+
+| 02:06 | R-1025-03实现dc365fc8普通atomic推GitHub master与任务分支，完整SHA双回读一致；自有PG/API/Vite均正常停 | docs/handoffs/R-1025-03-project-collaboration.md | 已交付，主站未更新；原2041/46tracked保持 | ~300 |
+
+| 01:17Z | R03第四批合8500后4201Web/195App/248Go PASS与Windows1权限skip，137/138精确旧名兼容；先实际交付再接EPUB | docs/handoffs/R-1024-03-unfinished-completion.md | isolated verified, delivery pending | ~1k |
+
+| 11:30 | R-1025-03兼容R2主站上线，三计划六本地岗位和三UI/319表旧行/39文件实核，工具未配503保原ID，owned辅助全停 | 固定R03交接、README、六账、helper窄修 | live且有边界，提交回执续填 | ~部署专项 |
+
+| 11:38 | R-1025-03主站真实部署与20路径窄修/验收以f5da0ec4双ref普通atomic推送并完整回读，末次主站200/head136 | 固定R03交接/STATUS | 本轮完成；纯回执沿历史 | ~部署收口 |

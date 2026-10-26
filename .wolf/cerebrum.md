@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
+
 - [2026-10-25 R03复验] PostgreSQL raw JSON字节不能交domain.DecodeRow再marshal，否则变base64空对象；局部UseNumber保原整数，但SQL int64身份也不能再经domain.Number float64回转。推荐曝光/偏好游标直接用确切SQL int64。旧租约测试须读原command_rejected中的原code，新改动必须新commandID。多schema隔离不隔离PG共享锁预算；大拷贝/并行DDL请专用测试集群512 locks，保留旧失败，不动主库。
 
 - [2026-10-25 R03整合] 已发布迁移123商品/124知识/125时间线的原SQL字节不可重排。草稿126、模型127、人物128、工作区129/网页130/协作131只用完整旧文件名和精确LF SQL摘要认领别名，不能按数字前缀。document_catalog须覆盖每张新表；模型系统资料与人物/知识预览运行记录不能进入工程快照/分支复制。新发送停用身份必须匹配实际端点与路由，不能按同名上游取首个能力；unknown/原attempt恢复先于新发送闸门。
@@ -473,6 +475,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-26] R-1025-03：表单CAS固定原事项/审核轮及版本化来源，focus刷新不升级旧填写。原执行新绑定锁真实身份与目标，已发布摘要只读投影不FOR SHARE；DAG同事务memo与预算防指数查询，提交逐个目标校覆盖，不能any匹配就完成。
 
 - [2026-10-25 R03边界复核] 只读历史列表搜索不能清默认legacy选择或改未发草稿thread；Portal表单会向React父级冒泡，明确stopPropagation。HTML maxlength按UTF16截断，200/600限制须核Unicode标量并拒NUL/孤立代理字。manual Skill原操作journal复用已核cacheScopeNamespace分槽并封完整cacheScopeKey，未知realm不读旧原文，旧v1/权限变化不能判定不存在后新建。性能采样须逐次证明可信事件命中真实普通标题与全部实体/路径；保留慢尾，第二RAF上界不等于FPS。
 
@@ -1328,6 +1332,25 @@ budget_tokens: 2000
 
 - [2026-10-25 R03第二批] localStorage确切回读仍不能跨标签页原子查空/写入或比较删除；prepare与clear必须用同一短native Web Lock，HTTP在锁外，等待后重核原scope/session/存活，缺安全门则新写0且原GET可保指针。社区mutation/profile是user-global，realm隔离用已核authority/data/actor而不是workspace；旧actor-only未知队列不认领。原数据库Run未匹配仅表示此库无证据，不能据此退held或重派。FFmpeg新旧文件选项先核实际工具，能力探测缓存不能持全局锁等待进程或串死取消者。
 
-2026-10-26 R07第五批实证：专业文字任务知识/记忆授权须查精确36岗注册表，来源/预览/原ID读取均独立fresh developer；handoff只开放同作者同plan同target的episode_writer→script_reviewer。原plan有coordination/delegated waiting_input零attempt parent，不能把它算第三模型调用；实际两task各3attempt/6wire。候选源与原实体分别真实read receipt，签收不等于读取或采用。混合知识/记忆清除的七类派生metadata必须同时保两类typed删除标记，不能再用字符串替换整个SQL键名。冻结输入按明确manifest，不递归node_modules junction或Vitest缓存；证据工具root与shellcwd分开。
+- [2026-10-25 R16导出] 节点历史headOrder是实时头，older cursor冻结的是消息成员/顺序；不能把晚于首轮最后实际turn的头当throughSeq，也不能把分多页读取的Run状态当同事务内容快照。十进制顺序不经JS float；关闭/换scope等待读页后不下载，旧body只做白名单消息导出，不copy原Run隐藏字段。Playwright单例--output不改JSON reporter固定路径，复跑要换report目录。
 
-2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
+- [2026-10-25 R03第三批] Native Web Locks不保证另一个renderer的localStorage缓存刷新；真实双页已出现2POST。新原子槽以IndexedDB事务complete为提交，旧key只读、新projection与null墓碑分开，无安全门0新POST；旧版本并存不保证。已持tx的标准Brief/固定参考必须显式复用该tx，不能借Pool饿死MaxConns1，也不能替换custom授权。依赖断连/超时503保原编号，明确业务拒绝保原码。
+
+- [2026-10-25 Runtime合同] 各模块OpenAPI后注册可替换responses，依赖503须在所有/runtime注册后最终补齐；只copy修改的map层，避免共享map污染非Runtime，既有schema/header/media和业务响应保持。
+
+- [2026-10-25 顶栏可达性] document.scrollWidth等于viewport也可能有被overflow:hidden裁掉的操作。实际320旧顶栏延伸381px，Tab还把项目左移-53px；需逐控件原生焦点/中心命中及父容器边界检查，让操作轨道自己滚动，保持44px和项目位置，不能只以整页无横溢收口。
+
+- [2026-10-25 archive闭合] StrictFilmJSON最终encoding/json仍大小写不敏感；新archive ingress需先精确六键/token/nonnull再typed解码。不能全局收紧：旧receipt/spool/provider也会读同helper。私有viewer例外须经真实生产chi/cookie/CSRF/Repo链验，不能只Repo fixture证明。
+
+- [2026-10-26] R-1025-03整合：localStorage即使有Web Lock也可能跨renderer陈旧，原请求槽复用browserOperationSlots的严格IDB CAS提交后才POST；null墓碑不复活旧unknown，IDB失败仅原GET保留待核。并行PG fixture迁移会耗锁，最终-p1串行；本次新迁移136须真实135基线升级。
+
+- [2026-10-25 迁移并线] schema_migrations按完整basename作TEXT主键；136Project/旧136Archive不是同一身份。只给未发布候选改名并按原完整名+LF hash补canonical；先全部校验后事务补账，保旧行/最早时间，不能按数字前缀重写已发布SQL。
+
+- 2026-10-26，R-1025-03部署接续：用户明确要求将这版部署到主站，保原功能和数据并验多人协作与单人多智能体。沿fresh实际R07兼容冻结源窄补协作及其真实身份/研究执行依赖，不拿canonical整包覆盖私有扩展。根唯一启停/DB/部署写操作者；先完整备份和隔离恢复预演，精确保原审核、Run/费用/unknown/会话/媒体。当前准备中，尚未切换；必要126/129/130/131/136闭包单独验证，商业费用授权不因部署扩大。
+
+2026-10-26，R-1025-03部署经验：实际PG18主库全DDL须与恢复库独立比对；custom dump恢复可能为community_follows四个NOT NULL约束自动加1后缀。只在锁定owned恢复库核四定义/目标名后精确更名，使全DDL等于main；不能降掉约束名检查或改main。后台knowledge定时刷新会前进5条时间路径，静止切换前需新完整备份，旧plan/失败证据全留。
+
+2026-10-26，R-1025-03主站验收：用户要求实际部署与保数据，应沿真实冻结版最小闭包、root串行启停/主库写，先备份/真实恢复+DDL等同再开worker/Web。零费用也能用原text.prepare+asset.inspect做真实Production双岗；不把本地确定性执行冒模型生成质量。研究prepare缺工具503是准入前明确拒绝，不留unknown；原只读billing/quote价表预览不当真实建单/费用。主站有边界，规则/完整证据沿固定交接。
+
+2026-10-26 R-1023-07恢复接续：多个本机工作树被清理，原ignored发布源、二进制和验收日志已无法从旧路径回读；d4a9175e完整实现已普通推送任务分支并回读，源码在Git未丢失。新独立工作树为原仓.local/creative-team-recovery-20261026/source，正常合211864保多人协作，不改原2041/WIP。三私有兼容Go已从原工具回执逐字恢复并命中原SHA；旧2558/975全闭包仍不能据此冒称恢复。主站目前停止、两中央指针是历史身份，禁止盲启旧seal。当前337表/110ledger/150Run/183attempt/172usage/3held已重新全备份并在独立库337完整摘要与110ledger逐行恢复核同，0主库写入。新源与兼容包须重新构建和实测；原R3通过为历史事实，物理证据缺失已单列，不能当新包通过。
+恢复依赖不得复用缺包的旧shared junction冒新锁文件已安装；先保全旧junction本体，再在新独立树npm ci，避免改原shared依赖。当前.git新树与原共同metadata隔离工作索引，已保旧unmerged index，不prune丢失原tree。

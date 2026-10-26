@@ -181,7 +181,7 @@ func lifecycleContext(ctx context.Context, q querier, p Principal, project domai
 	if err != nil {
 		return nil, err
 	}
-	reviews, err := rows(ctx, q, `SELECT to_jsonb(r) FROM review_rounds r WHERE project_id=$1 AND branch_id=$2 ORDER BY reviewed_revision DESC,created_at DESC,id DESC LIMIT 100`, projectID, branchID)
+	reviews, err := rows(ctx, q, `SELECT to_jsonb(r) FROM review_rounds r WHERE project_id=$1 AND branch_id=$2 AND purpose='project' ORDER BY reviewed_revision DESC,created_at DESC,id DESC LIMIT 100`, projectID, branchID)
 	if err != nil {
 		return nil, err
 	}

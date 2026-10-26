@@ -425,8 +425,9 @@ body:has(.workspace-dialogue) [data-sonner-toaster][data-y-position="bottom"] { 
  .workspace-v2 .workspace-header > .canvas-project-bar { grid-area: project; width: 100% !important; max-width: none !important; min-height: 46px; height: 46px !important; padding: 0 4px !important; }
  .workspace-v2 .workspace-header > .canvas-project-bar input { width: 100% !important; min-width: 0; max-width: none !important; font-size: 16px; }
  .workspace-v2 .workspace-header .canvas-project-bar > :is(.canvas-home-button, .canvas-more) { min-width: 44px !important; min-height: 44px !important; height: 44px !important; }
- .workspace-v2 .workspace-header > .canvas-top-actions { grid-area: actions; display: flex; justify-self: end; flex-wrap: nowrap; gap: 4px; width: fit-content; max-width: 100%; height: 44px !important; }
- .workspace-v2 .workspace-header > .canvas-top-actions > button { flex-shrink: 0; min-width: 44px; min-height: 44px; height: 44px !important; }
+ .workspace-v2 .workspace-header > .canvas-top-actions { grid-area: actions; display: flex; justify-self: end; flex-wrap: nowrap; gap: 4px; width: fit-content; max-width: 100%; height: 44px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; scroll-padding-inline: 4px; }
+ .workspace-v2 .workspace-header > .canvas-top-actions > button { flex-shrink: 0; min-width: 44px; min-height: 44px; height: 44px !important; scroll-margin-inline: 4px; }
+ .workspace-v2 .workspace-header > .canvas-top-actions :focus-visible { outline-offset: -3px; }
  .workspace-v2 .workspace-header > .workspace-navigation { grid-area: modes; width: 100%; min-height: 46px; height: 46px !important; }
  .workspace-v2 .workspace-header > .workspace-navigation .workspace-view-switch > button { min-height: 44px; height: 44px; }
  .workspace-v2:not(.workspace-dialogue) .workspace-main { top: 148px !important; }

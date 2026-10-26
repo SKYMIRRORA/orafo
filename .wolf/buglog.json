@@ -16993,12 +16993,12 @@
     {
       "id": "unfinished-wave2-inspection-tools-20261025",
       "timestamp": "2026-10-25T13:46:42.224Z",
-      "last_seen": "2026-10-25T13:46:42.224Z",
-      "occurrences": 4,
-      "error_message": "Windows rg failed on literal path wildcards; a local evidence script stopped on a guarded unexpected buglog key.",
+      "last_seen": "2026-10-25T14:13:44.274Z",
+      "occurrences": 5,
+      "error_message": "Windows rg failed on literal path wildcards; a local evidence script stopped on a guarded unexpected buglog key. A checks-only functions orchestration failed parsing quoted object shorthand before any tool dispatch.",
       "file": ".local/record-wave2-lessons.mjs; Windows read-only inspection commands",
       "root_cause": "External rg does not receive PowerShell path expansion; buglog uses bugs instead of an inferred entries field.",
-      "fix": "Use a directory and -g filename patterns, inspect the actual JSON top-level key before updating. The guard prevented any write; corrected script completed deduplicated entries. Keep output bounded.",
+      "fix": "Use a directory and -g filename patterns, inspect the actual JSON top-level key before updating. The guard prevented any write; corrected script completed deduplicated entries. Keep output bounded. Correct JavaScript shorthand; all three intended clean-integration checks then actually exited0. No mutation occurred in the rejected script.",
       "tags": [
         "R-1024-03",
         "tooling"
@@ -17353,6 +17353,725 @@
         "R-1023-07",
         "shared-deployment",
         "identity-guard"
+      ]
+    },
+    {
+      "id": "node-transcript-fixture-apierror-20261025",
+      "timestamp": "2026-10-25T14:34:09.686Z",
+      "error_message": "Typecheck found three OrafoApiError test calls with three arguments after unit tests passed.",
+      "file": "e2e/node-conversation-export.spec.ts;web/lib/orafo/node-conversation-export.test.ts;.local/node-export-ui.config.ts",
+      "root_cause": "The new test guessed the error constructor instead of its actual status/body contract.",
+      "fix": "Use the real two-argument structured body;62 relevant units and full typecheck exit0, preserve failed type log.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-16",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T14:34:09.686Z"
+    },
+    {
+      "id": "node-transcript-reporter-overwrite-20261025",
+      "timestamp": "2026-10-25T14:34:09.686Z",
+      "error_message": "A single-case Playwright recheck reused the fixed JSON report path and overwrote the first six-case report.",
+      "file": "e2e/node-conversation-export.spec.ts;web/lib/orafo/node-conversation-export.test.ts;.local/node-export-ui.config.ts",
+      "root_cause": "Changing outputDir does not change the configured JSON reporter filename.",
+      "fix": "Keep original six-case textual log, actual terminal0 and screenshots; copy the single report separately, record loss honestly, and use a fresh final combined report directory. The strengthened late-response barrier case passes without claiming7 unique tests.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-16",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T14:34:09.686Z"
+    },
+    {
+      "id": "operation-slots-renderer-cache-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Native locks with localStorage admitted two POSTs in real separate renderers.",
+      "file": "web/lib/orafo/browser-operation-slots.ts",
+      "root_cause": "Cross-renderer localStorage cache was stale after a correctly serialized native lock.",
+      "fix": "Commit-authoritative IndexedDB CAS, read-only old keys, separate projection and permanent null tombstones; no safe gate means no new POST.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "image-batch-ensure-pending-and-legacy-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Failed ensure left an unsubmitted pending batch; changing image count bypassed an old single unknown.",
+      "file": "web/lib/orafo/production.ts",
+      "root_cause": "Claim preceded prerequisite ensure; old single guard followed the new multi-image branch.",
+      "fix": "Ensure before atomic claim with fresh scope checks, and block old in-memory/legacy metadata before both paths and after ensure. No legacy migration or new legacy GET.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "reference-brief-pool-self-borrow-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Real MaxConns1 ordinary admission exceeded the original eight-second budget.",
+      "file": "backend/internal/harness/brief_inputs.go;backend/internal/harness/reference_inputs.go",
+      "root_cause": "Already-held transactions called pooled Brief and pinned-reference readers.",
+      "fix": "Explicit standard Tx hook and common query resolver reuse caller transactions; exact custom fallback, authorization and frozen source contracts retained.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "runtime-dependency-client-rejection-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Untyped dependency or closed connection failures returned400.",
+      "file": "backend/internal/harness/http.go",
+      "root_cause": "Default mapping did not distinguish dependency uncertainty from business input refusal; first fix also missed pgconn.ErrConnClosed.",
+      "fix": "Sanitized503 RUNTIME_UNAVAILABLE for dependency families including direct/wrapped closed connection; 2top+14sub finalPASS, old business mappings preserved.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "node-transcript-hidden-gap-deadline-20261025",
+      "timestamp": "2026-10-25T15:53:03.691Z",
+      "error_message": "Hidden host could download late, missing message orders could appear complete, and stalled awaits exceeded30s.",
+      "file": "web/lib/orafo/node-conversation-export.ts",
+      "root_cause": "Connected DOM alone was not visible lifetime; no continuous-order proof or real wall timer.",
+      "fix": "Explicit host epoch/abort, BigInt adjacency proof and deadline race; real red fixtures and final8App retained.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:53:03.691Z"
+    },
+    {
+      "id": "third-authority-crlf-insertion-20261025",
+      "timestamp": "2026-10-25T15:54:40.739Z",
+      "error_message": "Authority writer stopped at missing exact anchor.",
+      "file": ".local/record-third-authority.mjs;web/vite.config.ts",
+      "root_cause": "The first insertion searched LF paragraphs before normalizing CRLF and misplaced its own paragraph.",
+      "fix": "Only ten previously-clean own-edited authority paths restored from current HEAD, normalize input LF before guarded insertion, rerun exact-anchor assertions successfully.",
+      "tags": [
+        "R-1024-03",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:54:40.739Z"
+    },
+    {
+      "id": "third-test-dist-env-20261025",
+      "timestamp": "2026-10-25T15:54:40.739Z",
+      "error_message": "Expected test bundle directory did not exist after a successful Vite build.",
+      "file": ".local/record-third-authority.mjs;web/vite.config.ts",
+      "root_cause": "ORAFO_E2E_DIST_DIR configures test helper file routing, not Vite outputDir.",
+      "fix": "Preserve actual web/dist test package into new frozen local directory with manifest, and use explicit Vite --outDir for production; no test claimed for missing directory.",
+      "tags": [
+        "R-1024-03",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:54:40.739Z"
+    },
+    {
+      "id": "third-conversation-doc-scope-20261025",
+      "timestamp": "2026-10-25T15:59:07.315Z",
+      "error_message": "Nested conversation README used a one-level handoff link, and export acceptance still implied future deletion revocation.",
+      "file": "docs/design/2026-10-21-conversation-cache/README.md;docs/design/feature-details-foundation.json",
+      "root_cause": "Shared paragraph assumed docs/design depth and kept broader old planned acceptance.",
+      "fix": "Use ../../handoffs and narrow acceptance to current page/scope/host checks, explicitly preserve future deletion boundary.",
+      "tags": [
+        "R-1024-03",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T15:59:07.315Z"
+    },
+    {
+      "id": "third-readonly-inspection-assumptions-20261025",
+      "timestamp": "2026-10-25T16:03:17.699Z",
+      "error_message": "Read-only probes guessed an absent RuntimeHarnessError schema and 133_runtime_observations filename.",
+      "file": "backend/openapi.json;backend/migrations/133_console_observations.sql",
+      "root_cause": "Inspection used approximate names before checking actual keys and anatomy result.",
+      "fix": "Use actual RuntimeCoreHarnessError and 133_console_observations names; failed probes had no mutations and were not validation successes. Header inspection must use filenames returned by rg -l/--files, not guessed workbench.css/workspace.css. A buglog write run from web cwd failed; repeat only from verified root and check each command exit before the next.",
+      "tags": [
+        "R-1024-03",
+        "tooling"
+      ],
+      "occurrences": 6,
+      "last_seen": "2026-10-25T16:17:08.156Z"
+    },
+    {
+      "id": "third-feature-nested-anchor-link-20261025",
+      "timestamp": "2026-10-25T16:06:10.180Z",
+      "error_message": "features:build rejected a correct nested README link duplicated in the JSON source anchor.",
+      "file": "docs/design/feature-details-foundation.json;docs/design/2026-10-21-conversation-cache/README.md",
+      "root_cause": "The generator scans relative Markdown links in all design sources including the JSON catalog, so embedded nested source links were resolved from the catalog directory.",
+      "fix": "Keep the exact source prose anchor without a URL and retain the actual relative evidence link in its own source Markdown paragraph; refresh exact lines and rerun the unchanged strict gate.",
+      "tags": [
+        "R-1024-03",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:06:10.180Z"
+    },
+    {
+      "id": "runtime-dependency-contract-composition-20261025",
+      "timestamp": "2026-10-25T16:06:45.199Z",
+      "error_message": "98 Runtime methods omitted503; first finalizer changed non-Runtime contracts through a shared map.",
+      "file": "backend/internal/httpapi/runtime_dependency_openapi.go",
+      "root_cause": "Independent registrars replace earlier responses, and map reuse made in-place annotation escape its Runtime scope.",
+      "fix": "Finalize after all registrars, copy only modified map layers, retain existing success/error/schema/media, append uncertainty once; actual red cases and root final10top+12sub pure tests kept.",
+      "tags": [
+        "R-1024-03",
+        "openapi"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:06:45.199Z"
+    },
+    {
+      "id": "canvas-mobile-action-rail-clipped-20261025",
+      "timestamp": "2026-10-25T16:17:08.156Z",
+      "error_message": "At320 ordinary canvas body had no horizontal overflow, but actions reached381px and export was clipped.",
+      "file": "web/components/canvas/workspace-shell.css;web/components/canvas/canvas-chrome.tsx;e2e/canvas-header.spec.ts",
+      "root_cause": "The constrained mobile action flex row kept non-shrinking44px controls but overflow stayed visible inside a hidden workspace ancestor. First rail-only fix also clipped outer focus rings and native focus left part of a44px button outside the rail; viewport/center-only checks missed this.",
+      "fix": "Mobile rail scrolls independently with inset focus ring; connected current active target is synchronously/microtask-revealed inside only its rail. CSS-only margin/padding actual320 failure is retained. Tight final3UI/6.834565s across two modes verify full rail-relative target and outline geometry,36 native Tab transitions,0 writes/errors; old limited green and both new reds preserved.",
+      "tags": [
+        "R-1024-03",
+        "R-1021-21",
+        "responsive"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-25T16:26:11.062Z"
+    },
+    {
+      "id": "node-archive-production-read-authority-20261025",
+      "timestamp": "2026-10-26T00:33:07.805Z",
+      "error_message": "Repo allowed private organization by read-capable authors, but real API rejected viewer/reviewer POST before that gate.",
+      "file": "backend/cmd/api/runtime.go;backend/cmd/api/runtime_archive_test.go",
+      "root_cause": "Repository fixtures bypassed the production global method-role authorizer.",
+      "fix": "Production and real httptest share configureHarnessAccess; only exact matched private archive cookie POST enters original Repo author/read locks, all other writes and CSRF/token gates remain. True403 red and final2top11sub/0provider kept.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T00:33:07.805Z"
+    },
+    {
+      "id": "wave4-authority-exact-row-anchor-20261025",
+      "timestamp": "2026-10-26T00:33:07.805Z",
+      "error_message": "Draft authority writer stopped at D-PROD-097 old whole-row anchor after updating the reviewed controls row.",
+      "file": ".local/record-wave4-ui-authority.mjs;docs/design/feature-details-production.json",
+      "root_cause": "The exact source excerpt changed as intended, but the draft only refreshed line numbers.",
+      "fix": "Eight previously-clean own draft paths restored from current HEAD; keep guard failure. Final writer must map reviewed old row to new row explicitly, preserve unrelated anchors and synchronize all catalogs only after final code.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T00:33:07.805Z"
+    },
+    {
+      "id": "project-team-original-schemas-and-toolchain-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "Initial integration compiled before the Service forwarding method or internal target field had landed; no-install OpenAPI tool lookup found no workspace installation.",
+      "file": "backend/internal/httpapi/project_team.go",
+      "root_cause": "Parallel sources briefly exposed incomplete shared signatures, and generation assumed a locally installed OpenAPI CLI.",
+      "fix": "Stabilize the shared DTO and Service/Repository adapter before final verification. Generate using a private pinned OpenAPI CLI and private missing dependencies; never run install/ci through a junction into another working tree.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-strictmode-and-test-fixture-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "StrictMode cleanup left verifiedRef null; browser setup used multi-step budgets for a version-1 single-step specialist and initially mounted no runtime read routes.",
+      "file": "backend/internal/httpapi/project_team_browser_test.go",
+      "root_cause": "The mount effect did not restore its scope ref after development effect replay; the opt-in fixture did not match existing specialist/runtime contracts.",
+      "fix": "Restore the verified scope on setup, use the existing one-step deterministic task contract, mount credential-free Runtime reads, and use separate fresh schemas and output directories. Lost-ack assertions poll the actual transport boundary, preserving all first failure evidence.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-stale-forms-and-preview-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "Automatic focus refresh could move old reassignment or review input onto a new item revision; the first UI draft offered approval without opening the referenced result.",
+      "file": "web/components/project-collaboration.tsx",
+      "root_cause": "The form selected a fresh item revision at send time while retaining prior text and object keys; submission rows initially only named their references.",
+      "fix": "Pin form item/submission versions and versioned references; require explicit recheck after changes. Add typed same-version text/media previews before review and keep unavailable/stale source states explicit.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-targets-and-dag-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "A shared dependency DAG could repeat recursive projections, and a multi-target submission could pass after only one target was covered.",
+      "file": "backend/internal/data/project_collaboration.go",
+      "root_cause": "A path-local cycle check did not bound repeated shared ancestors; global any-target matching did not prove each requested deliverable was present.",
+      "fix": "Memoize projections in the same transaction with query/depth/time budgets, check each target and use-source watermark, and match bound original tasks to the actual assignment target. Real PostgreSQL tests cover shared ancestors, missing targets, source changes and reassignment.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-readonly-resolver-20261026",
+      "timestamp": "2026-10-25T16:31:28.302Z",
+      "error_message": "Published execution projection attempted FOR SHARE inside the team read-only snapshot transaction.",
+      "file": "backend/internal/harness/project_collaboration.go",
+      "root_cause": "A resolver used the same lock path for a new author-only binding and for already published metadata reads.",
+      "fix": "New bindings retain transaction locks; published reads use current scoped authorization without row locks, allow safe read credentials and return unavailable metadata on archive or producer revocation.",
+      "tags": [
+        "R-1025-03",
+        "project-collaboration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:31:28.302Z"
+    },
+    {
+      "id": "project-team-parallel-migration-locks-20261026",
+      "timestamp": "2026-10-25T16:42:38.840Z",
+      "error_message": "ERROR out of shared memory SQLSTATE 53200 during parallel HTTP fixture migrations",
+      "file": "backend/internal/httpapi/project_team_test.go",
+      "root_cause": "Independent PG default lock table exhausted by concurrent package and browser schema initialization. Data assertions passed; two HTTP fixtures did not initialize.",
+      "fix": "Stop owned browser fixture normally and rerun real PG packages with -p 1. Preserve first failed JSONL; do not loosen business or migration checks.",
+      "tags": [
+        "verification",
+        "postgres",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:42:38.840Z"
+    },
+    {
+      "id": "project-team-cli-private-dependencies-20261026",
+      "timestamp": "2026-10-25T16:42:38.840Z",
+      "error_message": "ERR_MODULE_NOT_FOUND ajv-formats",
+      "file": "packages/cli/src/contracts.mjs",
+      "root_cause": "Existing workspace dependency junction lacks CLI dependency used by current source.",
+      "fix": "Install manifest-pinned ajv and ajv-formats only in ignored private dependency directory and point this task CLI resolver there; rerun full CLI suite.",
+      "tags": [
+        "verification",
+        "dependencies"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:42:38.840Z"
+    },
+    {
+      "id": "project-team-upstream-migration-and-slots-20261026",
+      "timestamp": "2026-10-25T16:42:38.840Z",
+      "error_message": "Upstream migration 135 collision and stale localStorage command slot compatibility",
+      "file": "backend/migrations/136_project_collaboration.sql",
+      "root_cause": "Upstream advanced during implementation, adding image-batch migration 135 and committed IndexedDB operation slots.",
+      "fix": "Rename unpublished team migration to 136; require actual upstream135 in upgrade test. Reuse shared committed slots in new team journal, keeping original IDs, tombstones and GET-only recovery. Verify after merge.",
+      "tags": [
+        "integration",
+        "migration",
+        "journal"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T16:42:38.840Z"
+    },
+    {
+      "id": "project-team-merge-helper-20261026",
+      "timestamp": "2026-10-25T18:02:12.364Z",
+      "error_message": "ENOBUFS reading large buglog; generator imported conflicted catalog; staged merge no longer exposes stage3",
+      "file": "docs/handoffs/R-1025-03-project-collaboration.md",
+      "root_cause": "The bookkeeping helper used default1MiB child output, then generation attempted to import a conflict marker before regenerating. A later inline PowerShell/JavaScript helper edit also had nested-quote parsing ambiguity.",
+      "fix": "Use32MiB for known buglog and MERGE_HEAD source after staging; preserve updated original IDs from upstream; choose upstream generated catalog only as clean bootstrap and regenerate all outputs. Keep nontrivial bookkeeping edits in an ignored .mjs file written with apply_patch, then run node; do not interpolate JSON text as shell escaping.",
+      "tags": [
+        "R-1025-03",
+        "verification",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T18:02:12.364Z"
+    },
+    {
+      "id": "project-team-help-activity-replay-20261026",
+      "timestamp": "2026-10-25T18:02:12.364Z",
+      "error_message": "Closing help hid the original project collaboration details",
+      "file": "docs/handoffs/R-1025-03-project-collaboration.md",
+      "root_cause": "The new project/branch effect closed the dialog on every setup; React Activity resumes effects even with the same project identity.",
+      "fix": "Keep a previous identity ref and close only on an actual scope change. Guard Radix close during help suspension; verify same DOM, selected item and original opinion survive real help return.",
+      "tags": [
+        "R-1025-03",
+        "verification",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T18:02:12.364Z"
+    },
+    {
+      "id": "project-team-final-fixture-timeout-20261026",
+      "timestamp": "2026-10-25T18:02:12.364Z",
+      "error_message": "Opt-in browser fixture exceeded Go default test process timeout; no actual UI executed",
+      "file": "backend/internal/httpapi/project_team_browser_test.go",
+      "root_cause": "The long-lived opt-in fixture used default10m process budget while the machine timer advanced over an hour.",
+      "fix": "Preserve failed r9, confirm8894 stopped, createfresh r10 with explicit45m process limit, run actual2UI cases, then stop via own sentinel.",
+      "tags": [
+        "R-1025-03",
+        "verification",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T18:02:12.364Z"
+    },
+    {
+      "id": "project-team-cli-private-hook-uri-20261026",
+      "timestamp": "2026-10-25T18:02:12.364Z",
+      "error_message": "Private CLI dependency import with a Windows drive path did not bootstrap Node",
+      "file": "docs/handoffs/R-1025-03-project-collaboration.md",
+      "root_cause": "Node ESM import hooks need file URL for an absolute Windows path. Junction replacement was rejected by automatic policy, with no filesystem mutation.",
+      "fix": "Keep original dependency junction untouched; use ignored Node registerHooks resolver and file:/// URL to resolve manifest-pinned private ajv/ajv-formats for tests. Complete169PASS+4originalskip without modifying shared packages.",
+      "tags": [
+        "R-1025-03",
+        "verification",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-25T18:02:12.364Z"
+    },
+    {
+      "id": "wave4-ledger-two-conflicts-20261025",
+      "timestamp": "2026-10-26T01:05:52.507Z",
+      "error_message": "Merge resolver handled the first requirement-row block but expected all ledger conflicts to have the same shape.",
+      "file": ".local/resolve-wave4-upstream.mjs",
+      "root_cause": "The ledger also had an independent progress-advance block; the draft stopped after resolving other own conflict files.",
+      "fix": "Preserve incoming R25 row and current R03 row; concatenate both independent progress records. Resolved files are skipped on this one-time resume; generated artifacts rebuilt from combined sources.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T01:05:52.507Z"
+    },
+    {
+      "id": "wave4-native-rg-inspection-20261025",
+      "timestamp": "2026-10-26T01:17:28.948Z",
+      "error_message": "Inspection repeated nonexistent guessed log paths, Windows wildcard native paths and a PowerShell-only ErrorAction flag passed to rg.",
+      "file": ".local inspection commands",
+      "root_cause": "Native tools do not expand those Windows paths or accept PowerShell cmdlet flags; broad conflict matching also printed generated single-line snapshots.",
+      "fix": "Discover exact paths with rg --files before reading; use directory -g filters, bounded conflict summaries, explicit native exit codes, and local script files for complex code. Failed read-only inspection was not verification.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-26T01:17:28.948Z"
+    },
+    {
+      "id": "wave4-final-handoff-row-guard-20261025",
+      "timestamp": "2026-10-26T01:17:28.953Z",
+      "error_message": "Final record draft expected a longer server-draft table label than the actual row.",
+      "file": ".local/record-wave4-merged-final.mjs",
+      "root_cause": "The label was recalled from the original handoff heading instead of the actual execution table.",
+      "fix": "Pre-write exact-row guard stopped without authority writes; read the four real rows and corrected only the server-draft label before retry.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T01:17:28.953Z"
+    },
+    {
+      "id": "team-deploy-empty-schema-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "pg_restore: schema public already exists",
+      "file": ".local/project-team-deploy-20261026/create-ui-db.mjs",
+      "root_cause": "New private createdb already contains empty public schema; schema-only restore with --exit-on-error stopped before business data.",
+      "fix": "Preserved failure; checked owned container/full ID and zero public tables, dropped only that empty private schema, restored schema plus migration/cache seed rows, rotated cache authority. No main write.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-release-manifest-shape-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Preparation assembled frontend R1 fallback instead of explicit R2 publication path",
+      "file": ".local/project-team-deploy-20261026/assemble-release.mjs",
+      "root_cause": "Assembler assumed publication.webDist while actual manifest uses publication.path; artifact manifest also wraps files array.",
+      "fix": "Preserved unpublished release-v1; release-v2 requires explicit absolute publication.path and validates every publication file plus index SHA before copy, and selects artifacts.files. Actual live still original during correction.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-vitest-cwd-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Cannot find package @/components/assistant/execution-workbench",
+      "file": "web/lib/orafo/execution-workbench.test.ts",
+      "root_cause": "Root npx invocation had no web Vitest alias/config and also discovered ignored candidate sources.",
+      "fix": "Reran from actual web workspace: 49 tests pass. Final candidate full Web 3243 pass/3 original skip separately retained.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-explicit-research-rejection-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "COLLABORATION_TOOL_UNAVAILABLE HTTP 503 left a permanent unknown preparation",
+      "file": "web/lib/orafo/execution-workbench.ts",
+      "root_cause": "Exact pre-admission tool-unavailable code was absent from definite rejection list.",
+      "fix": "Added only this exact code; regression proves pending cleared, while unrelated 503 keeps original ID and forbids second POST. No tool configuration or spending authority inferred.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-drama-permission-text-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "DRAMA_CAPABILITY_UNAVAILABLE message was question marks",
+      "file": "backend/internal/harness/drama_agents_http.go",
+      "root_cause": "Existing canonical permission-storage error text was corrupted.",
+      "fix": "Restored Chinese message 运行权限存储暂不可用 without changing access logic; R2 dependency/privacy/developer tests pass.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-upgrade135-na-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "TestProjectTeamUpgradeFrom135 requires deliberately absent 135 migration",
+      "file": ".local/project-team-deploy-20261026/backend/verification-report.json",
+      "root_cause": "Copied canonical test assumes full 135 predecessor; real live compatibility deployment has 105 rows and narrowly needs five additions.",
+      "fix": "Preserved failure as not applicable; did not add unrelated 135. Exact restored live dump 105→110 separately verified all 319 old table projections and original schema. 142 unique backend test tops pass.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-candidate-harness-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Candidate mock lacked original helper provider and inherited canonical-only session fixture hooks",
+      "file": ".local/project-team-deploy-20261026/frontend/verification-report.json",
+      "root_cause": "Compatibility source deliberately preserves original R07 app and lacks unrelated canonical synchronization.",
+      "fix": "Preserved initial failures; adjusted only new test harness/provider mocks to actual source, retained original assertions. Final 3243 pass/3 original conditions, tsc and standard build pass.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-readonly-inspection-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Guessed config path missing and regex ??? repetition error",
+      "file": ".local/project-team-deploy-20261026 inspection",
+      "root_cause": "Inspection guessed a source package location and used regex instead of fixed text.",
+      "fix": "Used rg --files discovery and exact bounded source reads; no mutation or verification claim from failed reads.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-log-schema-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Buglog writer assumed entries key instead of existing bugs array",
+      "file": ".local/project-team-deploy-20261026/record-deploy-bugs.mjs",
+      "root_cause": "Local logging helper guessed JSON top-level shape.",
+      "fix": "Stopped before writes, read actual key, then append only missing IDs to existing bugs array.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-preflight-refresh-20261026",
+      "timestamp": "2026-10-26T02:56:53.000Z",
+      "error_message": "Original DB table changed: knowledge_meme_refresh",
+      "file": ".local/project-team-deploy-20261026/ops/preflight.mjs",
+      "root_cause": "The original live background refresh advanced after the hour-old V1 dump; strict preflight correctly rejected before stop.",
+      "fix": "Preserved original plan and failure, captured new full baseline-fresh-v3, prepared a separate ops-v2 and full new private restore/upgrade proof. No general heartbeat exclusion or pre-stop database mutation.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:56:53.000Z"
+    },
+    {
+      "id": "team-deploy-snapshot-output-20261026",
+      "timestamp": "2026-10-26T02:56:53.000Z",
+      "error_message": "ENOENT baseline-fresh-v3/database-before.json",
+      "file": ".local/project-team-deploy-20261026 backup invocation",
+      "root_cause": "Existing R07 snapshot script requires the output directory to exist.",
+      "fix": "Failed before backup file writes or lifecycle changes; created the exact private output directory and reran successfully.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:56:53.000Z"
+    },
+    {
+      "id": "team-deploy-private-ui-spec-20261026",
+      "timestamp": "2026-10-26T02:56:53.000Z",
+      "error_message": "Solo private UI ReferenceError and recursively discovered archived test",
+      "file": ".local/project-team-deploy-20261026/candidate-ui",
+      "root_cause": "Ignored test generator replaced a solo page variable twice; archived .spec files were included by broad discovery.",
+      "fix": "Preserved both failed traces/screenshots, fixed ignored spec/config only, then ran exactly two current cases: both passed in 22.4s with no skip/retry. Frozen application source stayed unchanged.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:56:53.000Z"
+    },
+    {
+      "id": "team-deploy-pg18-constraint-restore-names-20261026",
+      "timestamp": "2026-10-26T03:13:06.085Z",
+      "error_message": "Exact DDL metadata changed: restored community_follows NOT NULL constraints gained four _not_null1 names",
+      "file": ".local/project-team-deploy-20261026/ops-v3/restore-constraint-names.mjs",
+      "root_cause": "PG18 restored custom dump kept all columns/definitions/indexes but rebuilt four NOT NULL constraint names with suffix1. Initial private-only schema fingerprint was not equal to actual main fingerprint; strict preflight rejected before lifecycle changes.",
+      "fix": "Kept both rejected immutable plans. Fresh V5 owned restore verifies full Docker ID/database, exact four source names and absent targets, contype n/validated/definition, then atomically renames only those four private constraints. Full restored DDL now exactly equals main e0fcfeb9..., upgraded DDL 434bb6d8...; no main rename and no relaxed schema comparison. Independent peer and 16 pure checks passed.",
+      "tags": [
+        "R-1025-03",
+        "deployment",
+        "PG18"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:13:06.085Z"
+    },
+    {
+      "id": "team-deploy-main-ui-readonly-quote-20261026",
+      "timestamp": "2026-10-26T03:33:51.568Z",
+      "error_message": "Supplemental UI guard blocked original POST /billing/quote",
+      "file": ".local/project-team-deploy-20261026",
+      "root_cause": "Test guard treated the original local price preview as a write although server code uses only configuration/price tables.",
+      "fix": "Kept initial failure, allowed only that exact original preview endpoint while still blocking admit/other Runtime writes, then all three real main cases passed; source unchanged.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "team-deploy-private-script-policy-20261026",
+      "timestamp": "2026-10-26T03:33:51.568Z",
+      "error_message": "Windows PowerShell file execution was disabled for private cleanup",
+      "file": ".local/project-team-deploy-20261026",
+      "root_cause": "Windows PowerShell process execution policy refused the local reviewed helper file before any action.",
+      "fix": "Used only process-scoped execution for the reviewed script, no global policy change; held identity/creation/native handles stopped only owned8898/5298.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "team-deploy-results-archive-inspection-20261026",
+      "timestamp": "2026-10-26T03:33:51.568Z",
+      "error_message": "Inspection tried to read results.json while the UI agent archived the prior run",
+      "file": ".local/project-team-deploy-20261026",
+      "root_cause": "Read-only status query raced the explicit evidence preservation before rerun.",
+      "fix": "Waited for the agent final record; final3expected/0unexpected evidence used, no success inferred from missing transient output.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "r07-recovery-deleted-worktree",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Task and R25 worktrees disappeared while app artifacts still marked active; old source/log/build paths cannot be read.",
+      "file": "private deployment inputs and evidence",
+      "root_cause": "Concurrent local cleanup was human-confirmed in another authorized chat; exact deleting tool is not attributed.",
+      "fix": "Preserve common Git metadata and d4 commit, normal restore in original repository .local, exact three private sources from rollout with SHA proof, fresh337/110 backup/restore; rebuild and retest before deployment.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-dependency-snapshot",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Recovered source typecheck lacked qrcode and CLI lacked ajv-formats; Vitest was4230passed/3skip.",
+      "file": "node_modules",
+      "root_cause": "Shared dependency junction belonged to an older lockfile.",
+      "fix": "Preserve exact junction itself inside owned recovery and install current lockfile in new local node_modules with npm ci --ignore-scripts; rerun failed build/CLI only.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-tool-validation-root",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Initial resumed Vitest used nonexistent web/vitest.config.ts and first CLI route generation hit cold compile timeout.",
+      "file": "validation commands",
+      "root_cause": "Guessed configuration name and concurrent cold Go compile after host service restart.",
+      "fix": "Use actual web working directory and vite.config.ts; warm route compile then regenerate exact803 routes, do not increase120s guard. Original failures are not product tests.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-exit-observability",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Main group disappeared after tool service reinstall; running receipts and central pointers stayed stale.",
+      "file": "private main launcher",
+      "root_cause": "Last known live03:53Z precedes CodexSandboxService restart04:01Z, correlation not proof of killing process; old launcher did not persist child exits.",
+      "fix": "Require current four PID/port absence, current110 database backups and restore proof; explicit cold-start plan with durable exit/error/signal audit, no fake stop receipt or detached survival claim.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
       ]
     }
   ]

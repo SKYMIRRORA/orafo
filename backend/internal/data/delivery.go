@@ -503,7 +503,7 @@ func (s *Store) DeliveryContext(ctx context.Context, p Principal, project, branc
 	if e != nil {
 		return nil, e
 	}
-	revisions, e := rows(ctx, tx, `SELECT to_jsonb(d)||jsonb_build_object('reviewStatus',r.status,'roundRevision',r.revision,'package',CASE WHEN p.id IS NULL THEN NULL ELSE to_jsonb(p)-'manifest_json' END) FROM delivery_revisions d JOIN review_rounds r ON r.id=d.round_id LEFT JOIN delivery_packages p ON p.delivery_revision_id=d.id WHERE d.project_id=$1 AND d.branch_id=$2 ORDER BY d.ordinal DESC`, project, branch)
+	revisions, e := rows(ctx, tx, `SELECT to_jsonb(d)||jsonb_build_object('reviewStatus',r.status,'roundRevision',r.revision,'package',CASE WHEN p.id IS NULL THEN NULL ELSE to_jsonb(p)-'manifest_json' END) FROM delivery_revisions d JOIN review_rounds r ON r.id=d.round_id AND r.purpose='project' LEFT JOIN delivery_packages p ON p.delivery_revision_id=d.id WHERE d.project_id=$1 AND d.branch_id=$2 ORDER BY d.ordinal DESC`, project, branch)
 	if e != nil {
 		return nil, e
 	}
@@ -814,7 +814,7 @@ func (x *commandTx) sealDelivery() error {
 		return e
 	}
 	target := domain.DecodeRow(domain.DecodeRow(round["snapshot"])["deliveryTarget"])
-	if domain.String(target, "id") != domain.String(d, "id") || domain.String(round, "status") != "approved" {
+	if domain.String(round, "purpose") != "project" || domain.String(target, "id") != domain.String(d, "id") || domain.String(round, "status") != "approved" {
 		return domain.E("delivery_review_required", "必须由指定审核人批准本固定版本的全部文件")
 	}
 	var exists bool
@@ -923,6 +923,9 @@ func (s *Store) FixedDelivery(ctx context.Context, p Principal, project, branch,
 	rr, e := one(ctx, tx, "review_rounds", domain.String(d, "round_id"), project, false)
 	if e != nil {
 		return nil, e
+	}
+	if domain.String(rr, "purpose") != "project" {
+		return nil, domain.E("delivery_review_required", "交付只接受原项目正式审核")
 	}
 	decisions, e := rows(ctx, tx, `SELECT to_jsonb(d)||jsonb_build_object('reviewerName',u.name) FROM review_decisions d JOIN users u ON u.id=d.reviewer_id WHERE round_id=$1 ORDER BY d.created_at`, rr["id"])
 	if e != nil {

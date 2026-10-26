@@ -14,18 +14,20 @@ export function usePersonalCommandJournal(namespace: string | null) {
   const [state, setState] = useState<{ key: string | null; entry: PersonalCommandEntry | null; error: string }>({ key: null, entry: null, error: '' });
   const [busy, setBusy] = useState(false);
   const [retained, setRetained] = useState<{key:string;messageId:string} | null>(null);
+  const readEpoch=useRef(0);
   const refresh = useCallback(() => {
     if (!alive.current) return;
     if ((ref.current ? cacheScopeKey(ref.current) : null) !== scopeKey) return;
     if (!scopeKey) { setState({ key: null, entry: null, error: '当前存档服务尚未核对，没有发送个人资料操作。' }); return; }
-    try { setState({ key: scopeKey, entry: journal.read(), error: '' }); }
-    catch (cause) { setState({ key: scopeKey, entry: null, error: cause instanceof Error ? cause.message : '原个人资料操作尚未核对，记录已保留。' }); }
+    const epoch=++readEpoch.current,generation=getSessionScope().generation;
+    const current=()=>alive.current&&readEpoch.current===epoch&&getSessionScope().generation===generation&&(ref.current?cacheScopeKey(ref.current):null)===scopeKey;
+    void journal.read().then(entry=>{if(current())setState({key:scopeKey,entry,error:''});},cause=>{if(current())setState({key:scopeKey,entry:null,error:cause instanceof Error?cause.message:'原个人资料操作尚未核对，记录已保留。'});});
   }, [scopeKey, journal]);
   useEffect(() => {
     setBusy(false); setRetained(null); refresh(); const changed = () => refresh();
     window.addEventListener(PERSONAL_COMMAND_NOTICE, changed);
     window.addEventListener('storage', changed);
-    return () => { window.removeEventListener(PERSONAL_COMMAND_NOTICE, changed); window.removeEventListener('storage', changed); };
+    return () => { ++readEpoch.current; window.removeEventListener(PERSONAL_COMMAND_NOTICE, changed); window.removeEventListener('storage', changed); };
   }, [refresh]);
   const ready = state.key === scopeKey && !!scopeKey;
   const entry = ready ? state.entry : null;
