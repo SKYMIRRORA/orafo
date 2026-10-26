@@ -1345,3 +1345,9 @@ budget_tokens: 2000
 - [2026-10-26] R-1025-03整合：localStorage即使有Web Lock也可能跨renderer陈旧，原请求槽复用browserOperationSlots的严格IDB CAS提交后才POST；null墓碑不复活旧unknown，IDB失败仅原GET保留待核。并行PG fixture迁移会耗锁，最终-p1串行；本次新迁移136须真实135基线升级。
 
 - [2026-10-25 迁移并线] schema_migrations按完整basename作TEXT主键；136Project/旧136Archive不是同一身份。只给未发布候选改名并按原完整名+LF hash补canonical；先全部校验后事务补账，保旧行/最早时间，不能按数字前缀重写已发布SQL。
+
+- 2026-10-26，R-1025-03部署接续：用户明确要求将这版部署到主站，保原功能和数据并验多人协作与单人多智能体。沿fresh实际R07兼容冻结源窄补协作及其真实身份/研究执行依赖，不拿canonical整包覆盖私有扩展。根唯一启停/DB/部署写操作者；先完整备份和隔离恢复预演，精确保原审核、Run/费用/unknown/会话/媒体。当前准备中，尚未切换；必要126/129/130/131/136闭包单独验证，商业费用授权不因部署扩大。
+
+2026-10-26，R-1025-03部署经验：实际PG18主库全DDL须与恢复库独立比对；custom dump恢复可能为community_follows四个NOT NULL约束自动加1后缀。只在锁定owned恢复库核四定义/目标名后精确更名，使全DDL等于main；不能降掉约束名检查或改main。后台knowledge定时刷新会前进5条时间路径，静止切换前需新完整备份，旧plan/失败证据全留。
+
+2026-10-26，R-1025-03主站验收：用户要求实际部署与保数据，应沿真实冻结版最小闭包、root串行启停/主库写，先备份/真实恢复+DDL等同再开worker/Web。零费用也能用原text.prepare+asset.inspect做真实Production双岗；不把本地确定性执行冒模型生成质量。研究prepare缺工具503是准入前明确拒绝，不留unknown；原只读billing/quote价表预览不当真实建单/费用。主站有边界，规则/完整证据沿固定交接。

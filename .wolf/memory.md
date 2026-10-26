@@ -1476,3 +1476,5 @@ description: chronological action log per session, consolidated weekly
 | 02:06 | R-1025-03实现dc365fc8普通atomic推GitHub master与任务分支，完整SHA双回读一致；自有PG/API/Vite均正常停 | docs/handoffs/R-1025-03-project-collaboration.md | 已交付，主站未更新；原2041/46tracked保持 | ~300 |
 
 | 01:17Z | R03第四批合8500后4201Web/195App/248Go PASS与Windows1权限skip，137/138精确旧名兼容；先实际交付再接EPUB | docs/handoffs/R-1024-03-unfinished-completion.md | isolated verified, delivery pending | ~1k |
+
+| 11:30 | R-1025-03兼容R2主站上线，三计划六本地岗位和三UI/319表旧行/39文件实核，工具未配503保原ID，owned辅助全停 | 固定R03交接、README、六账、helper窄修 | live且有边界，提交回执续填 | ~部署专项 |
