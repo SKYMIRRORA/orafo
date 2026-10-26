@@ -7,12 +7,12 @@ import postcss from 'postcss'
 // This trusted operator script parses changed source in the current isolated
 // checkout. Its imports come from the operator script's own installed modules.
 // It never imports, evaluates, installs, or executes the source being checked.
-const root = realpathSync(process.cwd())
+const root = realpathSync.native(process.cwd())
 const git = (...args) => execFileSync('git', ['-C', root, ...args], {
   encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, timeout: 20_000,
   stdio: ['ignore', 'pipe', 'pipe'],
 })
-const trackedRoot = realpathSync(git('rev-parse', '--show-toplevel').trim())
+const trackedRoot = realpathSync.native(git('rev-parse', '--show-toplevel').trim())
 if (trackedRoot.toLowerCase() !== root.toLowerCase()) throw new Error('source syntax checks must run at the isolated repository root')
 const changed = git('diff', '--name-only', '-z', '--no-ext-diff', '--no-textconv', '--diff-filter=ACMRT', 'HEAD', '--').split('\0').filter(Boolean)
 const scope = /^(web|packages|scripts|docs)\//

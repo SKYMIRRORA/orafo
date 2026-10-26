@@ -92,5 +92,11 @@ Node 代理可导入 packages/cli/src/client.mjs 的 createClient，调用 clien
 
 任务历史不能只看第一屏：runtime list默认保nextCursor，显式all在同一project/branch按100页/10000条/16MiB上限读取。超限、错scope、重复Run或循环游标拒绝，不据此断言原任务不存在。Run成功回执必须含原id及已指定scope；缺失或错身份按原ID核对，不能合成成功。MCP恢复用orafo_workflow_read的command=runtime wait、arguments=[原runId]、options.project/branch=原范围；工作流JSON参数直接给值，不给@file/-，文件传输仍用原call/request。取消等待不取消平台Run。
 
-stdio与HTTP /mcp、个人助手、小拍和专业岗是不同接入，保留各自授权/报价/来源/原ID协议。专业岗需要真实developer会话，owner或write Access key不能替代。跨进程本机意图库尚未接入，保存返回request不能省略；本批设计与未接部分见docs/design/2026-10-26-cli-mcp-workflows.md。
+stdio与HTTP /mcp、个人助手、小拍和专业岗保留各自授权/报价/来源/原ID协议。专业岗需要真实developer会话，owner或write Access key不能替代。
+
+完整任务先用workflows list/show发现共享命令。跨进程恢复用tasks prepare保存完整原request、稳定intent/Run UUID与摘要，明确submit前核expected-request-digest。首次发送标记持久化后永不自动重POST；崩溃、unknown或GET not_found都只查原Run。账号、工作室、origin或scope变化不能读取旧意图，不恢复批准。目录由进程启动配置，MCP工具不能覆盖intent-dir。
+
+同卡普通2–4图用image-batches prepare/submit/get，沿完整ExpectedQuote与原child IDs；accepted只代表准入。专业岗用developer-media policy/prepare/get/admit/run，get返回原可admit计划，不切generic Run绕门。上传用uploads upload/resume --source-file，保原upload UUID和原文件SHA，丢响应先get再明确resume；完成仍是未采用候选。下载/导出显式新output，核原Asset长度与SHA；exports plan/create/get沿原版本2–6和planDigest，字幕仅2–5。exports project取当前一致快照。所有本机写入与文件读入口归MCP workflow_write。
+
+SSE使用events read的有限条数和时间窗；项目cursor保int64字符串，协作snapshot不冒历史游标。原api call/request可给event-limit/event-duration-ms；MCP read/call/request可给eventStream对象。原事件窗口结束不代表完整历史，取消不重连、不取消平台Run。本批设计与验证见docs/design/2026-10-26-cli-mcp-workflows.md。
 

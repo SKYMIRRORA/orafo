@@ -36,7 +36,7 @@ function cli(repo, ...args) {
 test('clean aligned master is read-only, reports absolute cwd and exits zero', t => {
   const { repo, base } = fixture(t), before = git(repo, 'status', '--porcelain');
   const result = cli(repo), report = JSON.parse(result.stdout);
-  assert.equal(result.status, 0, result.stderr); assert.equal(report.repository, realpathSync(repo));
+  assert.equal(result.status, 0, result.stderr); assert.equal(realpathSync.native(report.repository), realpathSync.native(repo));
   assert.equal(report.head.commit, base); assert.equal(report.origin.valid, true); assert.equal(report.safeFastForward, false);
   assert.deepEqual(report.head.originMaster, { ref: 'origin/master', ahead: 0, behind: 0 });
   assert.deepEqual(report.fetch, { requested: false, performed: false });

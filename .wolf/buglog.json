@@ -20363,6 +20363,202 @@
         "R-1023-07",
         "recovery"
       ]
+    },
+    {
+      "id": "audit-windows-short-root-ci-20261026",
+      "timestamp": "2026-10-26T10:51:55.473Z",
+      "error_message": "Source quality Windows failed two checks because8.3 and long names of the same physical root compared unequal.",
+      "file": "scripts/check-product-sources.mjs; scripts/git-sync-status.test.mjs",
+      "root_cause": "Node non-native realpath retained RUNNER~1 while Git expanded runneradmin; the strict repository-root guard and fixture assertion compared different spellings.",
+      "fix": "Canonicalize both roots and the assertion with realpathSync.native. Preserve isolated-root refusal;32 existing cases pass on normal paths and the same32 on actual8.3 TMP/TEMP, with genuine subdirectory still rejected. Old CI failure retained; new exact run required.",
+      "tags": [
+        "R-1026-07",
+        "windows",
+        "ci",
+        "paths"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:51:55.473Z"
+    },
+    {
+      "id": "cli-linux-runtime-preflight-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Cached Linux Node test image had no Git; initial environment check failed before tests.",
+      "file": "isolated Linux CLI verification environment",
+      "root_cause": "Complete CLI version tests require an actual Git runtime.",
+      "fix": "Retain environment failure; prepare Git from signed official distro repositories in an owned derived image, preserve network-none/nonroot/read-only execution and exact owner cleanup. Actual Docker cp to read-only root refused even tmpfs; stdin tar into private tmpfs preserved all isolation. Final Linux369/0fail/3appropriate skips; container and owned Git image removed, original base retained.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-live-entitlement-fixture-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Real isolated CLI live failed issuing a read key: HTTP400 membership_capacity; MCP live passed.",
+      "file": "packages/cli/test/live.test.mjs; isolated live test fixture",
+      "root_cause": "Fresh setup account had no subscription and correctly had zero token seats; old live fixture assumed read/write token entitlement.",
+      "fix": "Preserve the real rejection and original test assertions; seed only the owned test database with the existing yufeng capacity fixture before rerunning both live suites. Final same-source2/2 real CLI/MCP live passed with zero skips; both issued test keys revoked, all owned resources removed.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-legacy-boolean-export-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Final CLI regression: 367 pass, 1 fail, 4 platform/live skips; workflowBooleanOptions returned four names instead of two.",
+      "file": "packages/cli/src/workflows.mjs",
+      "root_cause": "A metadata cleanup changed an existing SDK export while the new registry already supplied complete types.",
+      "fix": "Restore exact legacy wait/replace-selected export; new registry retains complete flags. Final Windows368/Linux369 plus2live collectively exercise all372 distinct cases with zero failures.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-advanced-test-oracles-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Initial advanced tests expected invalid_output/schema_validation_failed and used a wrong test token environment key.",
+      "file": "packages/cli/test/delivery-workflows.test.mjs; packages/cli/test/advanced-mcp-workflows.test.mjs",
+      "root_cause": "New fixture assumptions differed from actual EEXIST, contract_violation and ORAFO_API_TOKEN conventions.",
+      "fix": "Keep first logs; align exact existing error codes and actual test auth env; retain no-HTTP/no-duplicate-post/actual file assertions.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-upload-brand-kind-contract-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Actual upload service supports brand-svg but bundled UploadInput rejected it.",
+      "file": "backend/internal/httpapi/uploads_openapi.go",
+      "root_cause": "The structural kind enum lagged uploads.Limits.",
+      "fix": "Add only actual brand-svg enum to input/session, generate official types/catalog and compare both enums with real limits.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-bounded-sse-contract-parser-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Two continuous SSE operations waited until timeout; typed calls required output; CR chunk boundary and abort race tests failed.",
+      "file": "packages/cli/src/client.mjs; packages/cli/src/contracts.mjs; backend/internal/httpapi/openapi.go",
+      "root_cause": "Continuous SSE was treated as an EOF-delimited file and the durable cursor selectors were undocumented.",
+      "fix": "Explicit bounded GET SSE with exact IDs, safe JSON/UTF8/CRLF, active reader close and no reconnect; declare original selectors and exempt file output only for declared SSE+eventStream; four real MCP entrypoints pass.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-upload-public-entry-contract-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Real CLI uploads rejected content-type without body-file; recovery details were absent from public JSON.",
+      "file": "packages/cli/src/commands.mjs; packages/cli/src/delivery-workflows.mjs",
+      "root_cause": "Global API upload guard also applied to the new source-file workflow; public error serializers omit top-level recovery.",
+      "fix": "Only uploads upload/resume exempt the body-file rule; recovery remains inside details; public lost-part/complete output and exact same-ID recovery pass.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-media-public-entry-json-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "CLI image-batch preparation passed an internal object to the CLI string reader; professional acknowledgement accepted missing state/target.",
+      "file": "packages/cli/src/media-workflows.mjs",
+      "root_cause": "Direct module fixture did not exercise the public CLI reader and full acknowledgement shape.",
+      "fix": "Explicit typed internal reader; recognized states and original target; true runCli and stdio fault regression.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-intent-private-acl-and-dispatch-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Native Windows ACL helper could not load security cmdlets; review also found missing unique Run index and unbounded stale reaper wait.",
+      "file": "packages/cli/src/intent-store.mjs",
+      "root_cause": "Cmdlet module unavailable; independent intent files alone did not serialize one original Run.",
+      "fix": "Use native IO ACL APIs, private atomic files, unique Run binding, durable marker before POST, bounded lock recovery, exact target/no-target ACK; real ACL/process/kill tests pass.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-late-virtual-json-base-20261026",
+      "error_message": "Criss-cross merge stage-1 buglog JSON contained nested temporary merge conflict markers.",
+      "file": ".wolf/buglog.json; docs/design/feature-details-foundation.json",
+      "root_cause": "Both fb3c3b0c and 3ce5ce62 were actual common ancestors; the recursive virtual merge base was not a valid JSON authority.",
+      "fix": "Preserve both real-side persistent ID sets, retain root same-ID corrections, and use incoming capability changes only for CLI D-BASE-112/113/114. No arbitrary three-dot baseline or full old-file replacement.",
+      "timestamp": "2026-10-26T10:53:11.948Z",
+      "tags": [
+        "R-1026-07",
+        "cli",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:53:11.948Z"
+    },
+    {
+      "id": "cli-late-catalog-test-order-20261026",
+      "error_message": "First late CLI suite had 5 failures because it started before merged catalog regeneration completed.",
+      "file": "packages/cli/src/catalog.mjs; .local/late-cli/cli-merged.log",
+      "root_cause": "Catalog generation and its dependent CLI tests were incorrectly launched concurrently during integration verification.",
+      "fix": "Preserve initial 363pass/5fail/4skip log; finish real-Go catalog regeneration/check, freeze 60 inputs, and rerun the unchanged full suite:368pass/0fail/4 original skips, zero input drift. No assertion or product contract weakened.",
+      "timestamp": "2026-10-26T10:53:11.948Z",
+      "tags": [
+        "R-1026-07",
+        "cli",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:53:11.948Z"
     }
   ]
 }
