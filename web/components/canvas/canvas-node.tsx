@@ -55,6 +55,7 @@ type CanvasNodeProps = {
  onUnwire?: (otherId: string) => void;
  onTry?: (intent: NodeTry) => void;
  view?: CardView;
+ onOpenRun?: (runId: string, takeId?: string) => void;
  takeId?: string;
  isOld?: (candidate: Candidate) => boolean;
  onAdopt?: (candidate: Candidate) => void;
@@ -300,7 +301,7 @@ export function CanvasNode(props: CanvasNodeProps) {
     <ContextMenuItem variant="destructive" disabled={!props.canDelete} onSelect={props.onDelete}><Trash2 />{props.deleteLabel}<ContextMenuShortcut>⌫</ContextMenuShortcut></ContextMenuItem>
    </ContextMenuContent>
   </ContextMenu>
-  {preview && <CandidatePreview candidate={preview} adopted={adopted(preview)} old={props.isOld?.(preview) ?? false} cancelled={!!preview.runId && (props.view?.cancelledRunIds.includes(preview.runId) ?? false)} onAdopt={() => props.onAdopt?.(preview)} onOpenChange={open => { if (!open) setPreviewId(null); }} />}
+  {preview && <CandidatePreview candidate={preview} adopted={adopted(preview)} old={props.isOld?.(preview) ?? false} cancelled={!!preview.runId && (props.view?.cancelledRunIds.includes(preview.runId) ?? false)} onAdopt={() => props.onAdopt?.(preview)} onOpenRun={props.onOpenRun ? (id, takeId) => { setPreviewId(null); props.onOpenRun?.(id, takeId); } : undefined} onOpenChange={open => { if (!open) setPreviewId(null); }} />}
   </>
  );
 }

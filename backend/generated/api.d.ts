@@ -57412,6 +57412,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/runs/{runID}/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read verified original Run navigation and current output usage
+         * @description Read-only, private/no-store. Requires the original Run's existing specialized read authority AND its exact current actor/workspace/project/branch. Only projectId and branchId are accepted, once each; no body. Does not expose conversation text, prompts, execution requests or media URLs. Original attempt references and registration command/event proofs must agree before returning current Take/Asset links. Adoption requires an original complete take.select proof; selected is independently the current fact. Deleted/archived sources have no navigation pointers. Unknown outcomes retain their original IDs and this GET never dispatches, adopts or publishes. Clip ticks preserve their actual timebase/rate; no replacement sourceMap is invented.
+         */
+        get: operations["getRuntimeRunTrace"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/runs/{runID}/web-read": {
         parameters: {
             query?: never;
@@ -113810,6 +113830,86 @@ export interface components {
             /** Format: int64 */
             expectedRevision: number;
         };
+        RuntimeCoreReadHarnessRunTraceCommand: {
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+        };
+        RuntimeCoreReadHarnessRunTraceConversation: {
+            threadId: string;
+            turnId: string;
+        };
+        RuntimeCoreReadHarnessRunTraceIdentity: {
+            actorId: string;
+            branchId: string;
+            projectId: string;
+            runId: string;
+            workspaceId: string;
+        };
+        RuntimeCoreReadHarnessRunTraceOutput: {
+            adoption?: components["schemas"]["RuntimeCoreReadHarnessRunTraceCommand"] | null;
+            assetId: string;
+            entityId: string;
+            registration: components["schemas"]["RuntimeCoreReadHarnessRunTraceCommand"];
+            selected: boolean;
+            sha256: string;
+            status: string;
+            takeId: string;
+            /** Format: int64 */
+            takeRevision: number;
+            usages: components["schemas"]["RuntimeCoreReadHarnessRunTraceUsage"][] | null;
+        };
+        RuntimeCoreReadHarnessRunTraceProduction: {
+            /** Format: int64 */
+            generation?: number;
+            planId: string;
+            runId: string;
+            taskId?: string;
+        };
+        RuntimeCoreReadHarnessRunTraceRate: {
+            /** Format: int64 */
+            denominator: number;
+            /** Format: int64 */
+            numerator: number;
+        };
+        RuntimeCoreReadHarnessRunTraceRun: {
+            /** Format: date-time */
+            createdAt: string;
+            modality: string;
+            /** Format: int64 */
+            revision: number;
+            state: string;
+        };
+        RuntimeCoreReadHarnessRunTraceSource: {
+            available: boolean;
+            readOnly: boolean;
+            targets: components["schemas"]["RuntimeCoreReadHarnessRunTraceTarget"][] | null;
+        };
+        RuntimeCoreReadHarnessRunTraceTarget: {
+            entityId: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeCoreReadHarnessRunTraceUsage: {
+            /** Format: int64 */
+            durationTick: number;
+            kind: string;
+            playbackRate: components["schemas"]["RuntimeCoreReadHarnessRunTraceRate"];
+            /** Format: int64 */
+            revision: number;
+            /** Format: int64 */
+            sourceInTick: number;
+            /** Format: int64 */
+            sourceTimebase: number;
+            /** Format: int64 */
+            startTick: number;
+            takeId: string;
+            targetEntityId: string;
+            /** Format: int64 */
+            timebase: number;
+            trackId: string;
+            usageId: string;
+        };
         RuntimeCoreReadHarnessSandboxResource: {
             mediaType: string;
             sha256: string;
@@ -127320,6 +127420,17 @@ export interface components {
                 schemaVersion: number;
                 urls: string[];
             } | null;
+        };
+        RuntimeRunTraceV1: {
+            identity: components["schemas"]["RuntimeCoreReadHarnessRunTraceIdentity"];
+            nodeConversation?: components["schemas"]["RuntimeCoreReadHarnessRunTraceConversation"] | null;
+            omissions: string[] | null;
+            outputs: components["schemas"]["RuntimeCoreReadHarnessRunTraceOutput"][] | null;
+            production?: components["schemas"]["RuntimeCoreReadHarnessRunTraceProduction"] | null;
+            run: components["schemas"]["RuntimeCoreReadHarnessRunTraceRun"];
+            /** Format: int64 */
+            schemaVersion: number;
+            source: components["schemas"]["RuntimeCoreReadHarnessRunTraceSource"];
         };
         RuntimeSandboxCreated: {
             inspection: components["schemas"]["RuntimeSandboxInspection"];
@@ -143896,6 +144007,76 @@ export interface operations {
                 content?: never;
             };
             /** @description Original admission/query unavailable or commit acknowledgement unknown; retain original IDs RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeCoreError"];
+                };
+            };
+        };
+    };
+    getRuntimeRunTrace: {
+        parameters: {
+            query: {
+                projectId: string;
+                branchId: string;
+            };
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verified metadata and explicit omissions, never private bodies */
+            200: {
+                headers: {
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeRunTraceV1"];
+                };
+            };
+            /** @description Invalid or extra query/body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current identity required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current authority revoked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original Run unavailable, foreign actor or scope mismatch */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current trace proof unavailable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
             503: {
                 headers: {
                     [name: string]: unknown;

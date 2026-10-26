@@ -1510,3 +1510,5 @@ description: chronological action log per session, consolidated weekly
 | 09:27 | R03本轮源96123正常合freshffb为fcae9069，主线/集成双ref与准确CI40299414720成功，本机开发树已FF | docs/handoffs/R-1024-03-doc-review-completion.md | 原shared/index/R12保持，第二机业务接收和共享部署未冒验 | ~1500 |
 
 | 17:46 | R-1026-02实际合入并推GitHub master，双ref精确回读7e9b9d72；原task及最新main为祖先 | d0c70152、7e9b9d72、原R02交接 | 普通atomic推送成功，原目录WIP保留、无部署；本行仅交付回执 | ~120 |
+
+| 17:12 SGT | R04/G5清理事故外部保全后恢复并正常合主线，原Run证明到精确usage真实2UI通过；22Go+HTTP1/4325Web，旧unknown及失败保留，自有服务已停；Git待实际交付 | run_trace / RunTraceDialog / Workbench / R04交接 | 有边界，未共享部署 | ~40000 |

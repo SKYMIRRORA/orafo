@@ -1,8 +1,8 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-25T09:42:52.463Z; preserved existing records; not a full scan.
-> Files: 998 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-26T09:16:46.299Z; bounded code/document deltas only; existing records preserved; not a full scan.
+> Files: 1023 tracked | Anatomy hits: 0 | Misses: 0
 > R-1024-01 merge delta: four management test paths and the directory configuration entry; remote memory/design entries preserved, not a full scan.
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
@@ -12,13 +12,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~10502 tok)
+- `AGENTS.md` — OpenWolf (~13395 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~10550 tok)
+- `CLAUDE.md` — OpenWolf (~13418 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~9014 tok)
+- `README.md` — Project documentation (~11296 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -894,7 +894,7 @@
 
 ## backend/
 
-- `openapi.json` (~3517972 tok)
+- `openapi.json` — Generated implemented API contract, including original Run trace discovery; regenerate from server schemas rather than hand-editing. (~3424316 tok)
 
 ## backend/cmd/api/
 
@@ -953,7 +953,7 @@
 - `council_tools.go` — Struct: CouncilToolsBindingV2 (~3372 tok)
 - `repository.go` — Interface: rowScanner (~11694 tok)
 - `activities.go` — Struct: Activities (~11194 tok)
-- `http.go` — HTTP handlers: writeJSON, writeError, decodeJSON (~8725 tok)
+- `http.go` — Existing Runtime HTTP authorities and routes, including the narrow private original Run trace GET mount. (~10687 tok)
 - `method_execution_diff.go` — methodExecutionDifferences (~1215 tok)
 - `sandbox_activities.go` — Struct: sandboxTechnicalReport (~3830 tok)
 - `sandbox_http.go` — HTTP handlers: writeSandboxArtifactError (~1085 tok)
@@ -981,7 +981,7 @@
 - `drama_production_openapi.go` — registerDramaProductionOpenAPI (~3752 tok)
 - `drama_production_openapi_test.go` — dramaProductionOpenAPIFixture (~5001 tok)
 - `emotion_design_test.go` — emotionHTTPSnapshot (~3814 tok)
-- `openapi.go` — StringSchema (~9024 tok)
+- `openapi.go` — Central implemented API schema/route registry including the metadata-only original Run trace contract. (~9909 tok)
 - `archive_media_publication_test.go` — archivePhysicalFiles (~1773 tok)
 - `archive_storage_quota_test.go` — archiveHTTPQuotaFixture (~1928 tok)
 - `archive_unreviewed_import_test.go` — TestCreationVersionUnreviewedArchiveRoundTripKeepsReviewGate (~3208 tok)
@@ -1007,27 +1007,27 @@
 
 ## docs/design/
 
-- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~13517 tok)
-- `2026-10-20-module-progress.md` — 各模块进度 (~6210 tok)
+- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~17208 tok)
+- `2026-10-20-module-progress.md` — 各模块进度 (~8631 tok)
 - `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~994 tok)
 - `2026-10-21-产品团队.md` — 产品团队 (~1660 tok)
-- `2026-10-需求台账.md` — 2026-10 需求台账 (~18035 tok)
-- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47680 tok)
+- `2026-10-需求台账.md` — 2026-10 需求台账 (~23715 tok)
+- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~68138 tok)
 - `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施
  (~2019 tok)
  (~2019 tok)
  (~2019 tok)
 - `2026-10-21-emotion-creation-wave1.md` — 情绪创作第一批实施 (~1108 tok)
-- `feature-details-production.json` — Task source or contract for integrated creation workflow (~88373 tok)
+- `feature-details-production.json` — Task source or contract for integrated creation workflow (~92369 tok)
 - `feature-progress-plan.json` — Task source or contract for integrated creation workflow (~5962 tok)
 
 
 ## docs/design/feature-progress/
 
-- `index.html` — 功能与进度 · ORAFO (~226288 tok)
-- `snapshot.json` (~272103 tok)
-- `功能细项.md` — ORAFO 功能操作细项 (~82414 tok)
-- `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
+- `index.html` — 功能与进度 · ORAFO (~266553 tok)
+- `snapshot.json` (~322776 tok)
+- `功能细项.md` — ORAFO 功能操作细项 (~113925 tok)
+- `工程脑图.md` — ORAFO 工程脑图 (~17280 tok)
 
 ## docs/handoffs/
 - `R-1023-11-help-apifox.md` — Help center integration, evidence, and unpublished Apifox handoff (~2000 tok)
@@ -1064,7 +1064,7 @@
 
 - `council-observation.tsx` — SourceLink (~2119 tok)
 - `council.tsx` — panes (~12349 tok)
-- `workbench.tsx` — Task source or contract for integrated creation workflow (~53208 tok)
+- `workbench.tsx` — Existing creation workbench with scoped original Run/Take trace entry points and fresh session/focus guarded entity and usage navigation. (~65667 tok)
 - `project-archive-import.css` — Task source or contract for integrated creation workflow (~1260 tok)
 - `project-archive-import.tsx` — Task source or contract for integrated creation workflow (~1976 tok)
 - `council.css` — Styles: 122 rules (~5331 tok)
@@ -1179,15 +1179,15 @@
 - `script-editor.css` — Task source or contract for integrated creation workflow (~6515 tok)
 - `script-editor.tsx` — Task source or contract for integrated creation workflow (~6556 tok)
 - `workspace-activity.css` — Task source or contract for integrated creation workflow (~4898 tok)
-- `workspace-activity.tsx` — Task source or contract for integrated creation workflow (~7395 tok)
+- `workspace-activity.tsx` — Project creation process/version/share view with original Run trace links; frozen history stays read-only and current navigation is independently verified. (~7695 tok)
 - `workspace-shell.css` — Task source or contract for integrated creation workflow (~12421 tok)
 - `canvas-chrome.tsx` — Task source or contract for integrated creation workflow (~3700 tok)
 
 ## web/components/timeline/
 
 - `film-timeline.css` — Task source or contract for integrated creation workflow (~2186 tok)
-- `film-timeline.tsx` — Task source or contract for integrated creation workflow (~5445 tok)
-- `timeline-edit-tools.tsx` — Task source or contract for integrated creation workflow (~2121 tok)
+- `film-timeline.tsx` — Existing real editing timeline with exact current usage location from fresh Run proof; locating stays separate from node adoption and editing. (~7683 tok)
+- `timeline-edit-tools.tsx` — Existing precision timeline tools with original usage/input binding, quota-safe checkpointing and fresh explicit reread guards. (~3637 tok)
 
 ## backend/internal/assets/
 
@@ -1708,3 +1708,38 @@
 - `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
 - `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
 - `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.
+
+## R-1023-04 G5 original-record links delta — 2026-10-26
+
+> Bounded merged-source delta only: 19 new paths and 5 changed existing paths. Peer entries, lastScanned and rootHash remain; this is not a repository-wide scan.
+
+- `backend/internal/data/run_trace_proof.go` — Read-only original asset.import mutation/event and complete take.select canonical proof reader; never a new execution receipt or admission. (~1047 tok)
+- `backend/internal/harness/run_trace.go` — Current-author Run trace resolver with actual-attempt/Sink proof, current Take/clip usage, original node/Production pointers, total row budget and fresh reply fences. (~4341 tok)
+- `backend/internal/harness/run_trace_http.go` — Strict private GET of one original Run trace, exact project/branch/author identity and post-read original authority/header checks. (~548 tok)
+- `backend/internal/harness/run_trace_types.go` — Body-free typed Run trace metadata, proven registration/adoption pointers and actual clip tick/timebase/rate fields. (~760 tok)
+- `backend/internal/harness/run_trace_test.go` — Strict scope/body-free projection, actual output identity and shared 5000-row trace budget boundary tests. (~731 tok)
+- `backend/internal/harness/run_trace_pg_test.go` — Real PostgreSQL registration/private-author proof, tamper and source/node/Production/Take/clip reply-fence negatives plus one-connection trace checks. (~2975 tok)
+- `backend/internal/httpapi/run_trace_openapi.go` — Public contract for the private read-only Run trace GET; no conversation, prompt, execution request or media URL projection. (~614 tok)
+- `backend/internal/httpapi/run_trace_openapi_test.go` — Exact Run trace JSON/OpenAPI fields, GET-only route and absence of private or invented fields. (~242 tok)
+- `backend/internal/httpapi/creation_trace_browser_pg_test.go` — Isolated actual Runtime/Activities/Meter/Sink image candidate, explicit adoption/current usage, read-only trace and browser fixture acceptance. (~4483 tok)
+- `e2e/creation-trace.integration.config.ts` — Task-owned isolated browser acceptance configuration for original Run, candidate and current timeline trace navigation. (~208 tok)
+- `e2e/creation-trace.integration.spec.ts` — Real-page original Run/Take/current usage navigation; two original GET response losses expose a genuine read error before explicit same-ID recovery, with no creative redispatch. (~4181 tok)
+- `web/lib/orafo/run-trace.ts` — Strict scoped metadata-only Run trace GET client, safe int64 event IDs, expected Take proofs and fresh original usage/entity navigation. (~1984 tok)
+- `web/lib/orafo/run-trace.test.ts` — Exact identity/proof, safe event sequence, unavailable source, fresh usage and no-dispatch unknown navigation regressions. (~3375 tok)
+- `web/lib/orafo/run-trace-render.test.ts` — Read-only trace presentation tests keeping registration, historical adoption, current selection and real usage distinct. (~1025 tok)
+- `web/components/run-trace-dialog.tsx` — Private metadata-only original Run trace dialog with explicit fresh navigation and no generation, adoption or replay controls. (~2386 tok)
+- `web/components/run-trace-dialog.css` — Scoped readable layout for original Run trace metadata, current use and unavailable-source presentation. (~826 tok)
+- `web/lib/orafo/run-trace-context.ts` — Synchronous session and captured scope/focus generation guards for late original Run navigation, including dialog-clear continuations. (~336 tok)
+- `web/lib/orafo/run-trace-context.test.ts` — Session, route, dialog-clear and competing focus continuation regressions for original Run navigation. (~1381 tok)
+- `web/lib/orafo/timeline-tools-binding.test.ts` — Real draft quota/checkpoint failures retain A, refuse stale B previews/confirmation and require explicit successful reread before rebinding. (~1948 tok)
+
+## R-1023-04 G5 bounded 32-file completion — 2026-10-26
+
+> Completion of the same task-source delta only; six previously unindexed source paths and changed generated contract, timeline and final acceptance-spec entries. No repository-wide scan.
+
+- `web/components/canvas/candidate-preview.tsx` — Existing candidate media preview with original Take trace entry; viewing provenance never adopts or redispatches a result. (~631 tok)
+- `web/components/canvas/canvas-node.tsx` — Existing canvas node rendering and action plumbing, including scoped original candidate/Run trace navigation. (~4891 tok)
+- `web/components/canvas/generation-history.css` — Existing generation-history presentation with scoped original-source trace controls. (~3773 tok)
+- `web/components/canvas/generation-history.tsx` — Existing generation history with original Run/Take source entry points, preserving private scope and current selection boundaries. (~2902 tok)
+- `web/lib/orafo/timeline-location.ts` — Exact read-only current clip locator requiring the original usage ID, Take and revision; never substitutes a same-entity clip. (~311 tok)
+- `web/lib/orafo/timeline-location.test.ts` — Exact usage/Take/revision location and changed or removed clip rejection regressions. (~585 tok)

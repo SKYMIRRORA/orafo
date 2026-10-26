@@ -245,6 +245,7 @@ func (s *Service) Handler() http.Handler {
 	s.personalRoutes(router)
 	s.canvasAgentRoutes(router)
 	s.nodeConversationRoutes(router)
+	s.runTraceRoutes(router)
 	s.sandboxRoutes(router)
 	s.executionWorkspaceRoutes(router)
 	s.webReadRoutes(router)
