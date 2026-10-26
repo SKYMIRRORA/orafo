@@ -3473,11 +3473,11 @@
       "acceptance": [
         "目录覆盖已注册/api/v1并能翻页发现"
       ],
-      "boundary": "643操作不等于每条真实写入已验收，更不等于画布助手可直接调用。",
+      "boundary": "离线目录和轻量发现不证明账号、供应商或全部业务已可执行；HTTP MCP/stdio/小拍分别核。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 467,
-        "anchor": "2026-10-20 已按当前路由重新生成离线目录，652 个操作、597 条路径、1774 个 schema，补项和未注册都是 0。平台消息占其中 8 个操作。社区写入只接受登录 Cookie，同一请求带着 Access key 时客户端不会再附 Cookie。目录覆盖不等于每一条业务都做过真实写入。首帧、画板配置、MP4 和积分边界仍按上面各节。浏览器小拍不通过 CLI 执行。说明在 [CLI 文档](../../packages/cli/README.md)。"
+        "line": 463,
+        "anchor": "2026-10-26，R-1018-14：外部AI先查live能力和既有领域入口；stdio新增工作流离线发现、按tag检索及引用/按名schema读取，保留原五个通用API工具和文件传输。CLI与stdio共用命令定义、契约adapter和scope检查，HTTP MCP和小拍仍按各自服务端协议；803操作目录不代表每项真实业务已执行。"
       }
     },
     {
@@ -3496,13 +3496,13 @@
         "身份与目标范围满足服务端权限"
       ],
       "acceptance": [
-        "CLI自己不打供应商，结果先成候选，采用另执行"
+        "准备不提交Run或采用，实际提交/等待严格固定原ID与scope，任务分页不把首100条当完整历史，调用平台而非另打供应商"
       ],
-      "boundary": "首帧、画板配置、MP4和积分门禁全部保留。",
+      "boundary": "本轮适配层及故障测试不当共享部署或收费内容验收；报价预览不锁价/批准，本机持久意图未接，未知沿原ID，候选采用分开。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 465,
-        "anchor": "`packages/cli` 的包版本收进发行基线 `0.4.0`，与仓库根 `VERSION` 相同。0.3.0 仍是 10 月 18 日那份契约的名字。CLI、Node 客户端和 MCP 的五个工具覆盖已注册的 `/api/v1`。生成、等待、采用可以调用。CLI 自己不打供应商。生成先成为候选。dry-run 不派发。未知写入保留原编号。JSON 落盘会脱敏，下载的文件保留原字节。"
+        "anchor": "2026-10-26，R-1018-14：生成准备返回可保存的原request/runId、固定project/branch、真实能力与媒体报价预览；不创建Run、不占费用、不采用，文字报价未支持不表示免费，dry-run未取价须明示。普通Run无expectedQuote绑定，本机持久意图未接。执行回执缺/错id或scope归原ID待核，不报成功；等待只GET且取消不写cancel。任务列表保nextCursor，显式all按100页/10000条/16MiB上限读取，坏scope/重复/循环拒绝。生成先候选、采用另执行，既有片段保自己的Take。"
       }
     },
     {
@@ -3521,13 +3521,13 @@
         "调用模式和原身份明确"
       ],
       "acceptance": [
-        "dry-run不派发，未知写入不换编号重试"
+        "dry-run不派发，未取报价明确，错身份回执不报成功，未知写入不换ID重试，取消等待不取消平台Run"
       ],
-      "boundary": "JSON输出脱敏不改下载文件原始字节。",
+      "boundary": "本轮适配层及故障测试不当共享部署或收费内容验收；报价预览不锁价/批准，本机持久意图未接，未知沿原ID，候选采用分开。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 465,
-        "anchor": "`packages/cli` 的包版本收进发行基线 `0.4.0`，与仓库根 `VERSION` 相同。0.3.0 仍是 10 月 18 日那份契约的名字。CLI、Node 客户端和 MCP 的五个工具覆盖已注册的 `/api/v1`。生成、等待、采用可以调用。CLI 自己不打供应商。生成先成为候选。dry-run 不派发。未知写入保留原编号。JSON 落盘会脱敏，下载的文件保留原字节。"
+        "anchor": "2026-10-26，R-1018-14：生成准备返回可保存的原request/runId、固定project/branch、真实能力与媒体报价预览；不创建Run、不占费用、不采用，文字报价未支持不表示免费，dry-run未取价须明示。普通Run无expectedQuote绑定，本机持久意图未接。执行回执缺/错id或scope归原ID待核，不报成功；等待只GET且取消不写cancel。任务列表保nextCursor，显式all按100页/10000条/16MiB上限读取，坏scope/重复/循环拒绝。生成先候选、采用另执行，既有片段保自己的Take。"
       }
     },
     {

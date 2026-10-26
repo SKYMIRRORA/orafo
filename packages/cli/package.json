@@ -10,6 +10,8 @@
     ".": "./src/client.mjs",
     "./catalog": "./src/catalog.mjs",
     "./workflows": "./src/workflows.mjs",
+    "./workflow-client": "./src/workflow-client.mjs",
+    "./generation-prepare": "./src/generation-prepare.mjs",
     "./contracts": "./src/contracts.mjs",
     "./commands": "./src/commands.mjs",
     "./mcp": "./src/mcp.mjs"

@@ -30,6 +30,10 @@
 
 R-1026-03（2026-10-26 Asia/Singapore；任务分支原临时R-1026-01）：智能体架构咨询，已核对OpenAI/Anthropic公开一手资料，解释Prompt、Function Calling、ReAct、Context Engineering、harness及复杂任务闭环；仅咨询研究、只定规则，不新增业务实施或改变原模块档位/门禁。研究摘要与来源见docs/handoffs/R-1026-03-agent-architecture.md。记录在基于GitHub origin/master 65efd8a2的独立codex/agent-architecture-20261026工作树，原2041f1a5目录已有源码/文档修改保持，未纳入。Git交付按本任务后续实际回读。
 
+**R-1018-14 CLI/MCP任务流重设与首批实现完成（2026-10-26，独立任务分支；交付推送见固定交接）。** 从211864ad审查当前真实Run/QuotePreview/Meter、图片批次/专业岗及HTTP/stdio/小拍边界，接共享workflow adapter、generate prepare、9stdio工具、strict原Run回执、100页/10000条/16MiB历史及不可降级SDK dryRun/取消。正式quote schema对齐动态模型/30秒/14分辨率/2000结构，default600/无价拒保持，单image.reference不误算Seedream多参考。
+
+首批7ae4541e后normal merge6e1770fd保EPUB/恢复/CAS及双方记录，生成物重生。最终CLI250中246PASS/4原条件skip，Go纯quote3PASS/0skip，catalog/offline外部安装/features/home-data/diff均0，42代码输入SHA稳定；803/735/2129、0supplement/未注册。原schema/pinned-route/SDK复用/cache失败留本机，不claim完整Web/Go、实体宿主/真实付费或共享部署；本机持久意图/高级编排未接，报价preview-only不锁价批准。原2041脏目录及服务未动。设计docs/design/2026-10-26-cli-mcp-workflows.md，固定交接docs/handoffs/R-1018-14-cli-mcp.md。
+
 2026-10-26，R03第五批合最新211864后0a75ae83最终复核：4250Web/3原skip+Studio、标准/test2747、32App52.630435s/0skipretryflakyerrors，192Go/0skip、2490Go与3953源/201包0漂移、55440初末0/0；CLI803/2129/169Runtime503、169pass4skip离线包actual0。准备normal main交付，原211协作部署是另一任务独立回执，本机8790健康只读仍拒绝连接，未启服务或绕8916。下一并4a883情绪+8c PDF资格probe，音量范围差异另接。原费用/采用/unknown/shared/R12保持。
 
 2026-10-26接续：第五批已验输入b1a560e3普通推task后，fresh master新增211864ad（协作主台回执及两源窄修）。现仅本独立树normal merge保双方记录：Go只把权限存储不可用的问号文案修成中文，前端只把明确未准入的COLLABORATION_TOOL_UNAVAILABLE归入确定拒绝，其余503仍unknown；不改原Run/费/来源。合同/双TS/CLI及进度已从合后源重生，接下来对新组合复核，不拿b1的4248/32/191当已含该新main。原shared/R12不动，部署来自对方既有回执，不冒称本代理部署。

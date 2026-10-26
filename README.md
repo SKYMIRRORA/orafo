@@ -325,6 +325,8 @@ npm run e2e
 
 ## CLI 与 AI 工具调用
 
+[R-1018-14](docs/design/2026-10-需求台账.md)：本轮按完整任务补CLI/stdio共同工作流。先用 `generate prepare image --project ID --prompt TEXT` 取得原请求与报价预览，保存 `data.request` 后明确 `runtime run --data @request.json`；`runtime list --all` 可继续分页核对原任务。MCP从 `orafo_workflows` 发现读写命令，写入口必须提供稳定身份，生成与采用分开。预览不批准、不锁价，缺/错Run回执不报完成；本机持久意图与更多领域编排仍未接。普通后端已具费用准入/预留，不能把预算当已确认价格；本轮不部署共享服务或验真实付费质量。详见[系统设计](docs/design/2026-10-26-cli-mcp-workflows.md)。
+
 `packages/cli` 的发行号与仓库根 `VERSION` 相同，当前基线是 0.4.0，尚未打标签。它提供本机 CLI、Node.js 客户端和 MCP stdio 服务。Claude、Codex 或其他具有命令执行/MCP 能力的 AI 可以通过同一套 Go 接口查询项目、创建内容、启动生成、等待结果和采用候选。完整用法与接入说明见 [CLI 文档](packages/cli/README.md)，给 AI 的操作约定见 [Agent 调用说明](packages/cli/agent-instructions.md)，2026-10-18 的契约补齐记录见 [CLI 完整覆盖记录](docs/design/2026-10-18-cli-complete.md)。
 
 ```sh

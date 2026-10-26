@@ -152,7 +152,7 @@ test('live test-profile MCP stdio: validated discovery, new project, text/image 
     secretValues = ['orafo-test-pass', savedSession.cookie, savedSession.csrfToken, ...String(savedSession.cookie ?? '').split(';').map(item => item.trim().split('=').slice(1).join('='))].filter(value => value?.length > 8);
     mcp = await startMcp();
     const tools = await mcp.request('tools/list', {});
-    assert.deepEqual(tools.result.tools.map(item => item.name).sort(), ['orafo_call', 'orafo_operation_schema', 'orafo_operations', 'orafo_read', 'orafo_request']);
+    assert.deepEqual(tools.result.tools.map(item => item.name).sort(), ['orafo_call', 'orafo_operation_schema', 'orafo_operations', 'orafo_read', 'orafo_request', 'orafo_schema', 'orafo_workflow_read', 'orafo_workflow_write', 'orafo_workflows']);
     const capabilities = await call('get.runtime.capabilities');
     assert.equal(capabilities.capabilities.find(item => item.id === 'text.generate')?.model, 'MiniMax-M3', 'Generation must use the priced synthetic model in the isolated test profile');
     assert.equal(capabilities.capabilities.find(item => item.id === 'image.generate')?.available, true);

@@ -72,10 +72,10 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 		"modality": domain.Row{"type": "string", "enum": []string{"image", "video", "speech"}},
 		"calls":    domain.Row{"type": "integer", "minimum": 1, "maximum": 8},
 		"size":     StringSchema(), "referenceImages": domain.Row{"type": "integer", "minimum": 0, "maximum": 3},
-		"edit": boolSchema(), "durationSeconds": domain.Row{"type": "integer", "minimum": 1, "maximum": 15},
-		"resolution": domain.Row{"type": "string", "enum": []string{"768P", "2K"}},
-		"characters": domain.Row{"type": "integer", "minimum": 1, "maximum": 600}, "firstFrame": boolSchema(),
-		"model": domain.Row{"type": "string", "enum": []string{"image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1"}, "description": "Optional image model. Omission quotes the configured image.generate or edit channel."},
+		"edit": boolSchema(), "durationSeconds": domain.Row{"type": "integer", "minimum": 1, "maximum": 30},
+		"resolution": domain.Row{"type": "string", "enum": []string{"480p", "480P", "540p", "540P", "720p", "720P", "768p", "768P", "1080p", "1080P", "2k", "2K", "4k", "4K"}, "description": "QuotePreview accepts these case variants; the selected configured model must still have a published price and support the requested controls."},
+		"characters": domain.Row{"type": "integer", "minimum": 1, "maximum": 2000, "description": "Structural maximum is 2000 for catalog audio selectors. Default speech remains limited to 600 characters; the handler rejects longer default speech. Passing this schema never supplies a price for an unpriced model."}, "firstFrame": boolSchema(),
+		"model": domain.Row{"type": "string", "description": "Optional configured model or supported image-provider route selector, interpreted by QuotePreview for the selected modality. Supports the configured image.generate model, the configured Seedream reference model, named image-provider routes, speech and video models. Omission uses the configured modality channel (or edit channel). Availability, configuration, valid controls and published pricing remain server checks; an arbitrary string does not make a model callable or priced."},
 	}, "modality", "calls")
 	schemas["BillingQuoteLine"] = obj(domain.Row{
 		"sku": StringSchema(), "model": StringSchema(), "calls": domain.Row{"type": "integer", "minimum": 1},
