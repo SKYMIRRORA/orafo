@@ -19424,6 +19424,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "bug-20261026-skill-install-progress-anchor",
+      "timestamp": "2026-10-26T08:35:33.012542+00:00",
+      "error_message": "features:build: R-1026-05 未关联到模块进度；随后 D-BASE-144 来源原文已改变或定位不唯一",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "开发工具安装仅文末补注不被模块解析器识别；加入既有仓库同步模块后，两个既有操作仍引用旧整行锚点。",
+      "fix": "将安装编号关联既有模块，人工核对该行原有Git行为未变并更新关联细项原文锚点，然后重新生成检查；不新增产品模块。",
+      "tags": [
+        "documentation",
+        "feature-progress",
+        "skill-install"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:35:33.012542+00:00"
     }
   ]
 }

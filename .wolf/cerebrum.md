@@ -28,6 +28,8 @@ budget_tokens: 2000
 
 - [2026-10-26 R-1018-14] 用户要求深入当前工程重做不全面的CLI/MCP设计，沿真实任务与领域准入，不以接口数证明可用。普通Run QuotePreview不原子锁价；单固定image.reference与Seedream多参考不同路由。预包装SDK须flatten原client并单调合并dryRun/取消，不能靠WeakSet跳过每次调用设置；真实默认模型须通过正式quote契约，不只在宽松fixture通过。原ID/权限/费用/采用/首帧与独立验收边界保持。
 
+- 2026-10-26，R-1026-05：用户指定安装 elayadesign/ai-design-skills，并给 qianye@10.88.0.6 同装。两机按同一上游版本安装两个实际技能到各自 Codex 用户目录并验原字节；个人技能不默认随项目 Git 同步，不把安装当具体设计质量或产品技能已上线。
+
 - 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
 
 - [2026-10-25 R03复验] PostgreSQL raw JSON字节不能交domain.DecodeRow再marshal，否则变base64空对象；局部UseNumber保原整数，但SQL int64身份也不能再经domain.Number float64回转。推荐曝光/偏好游标直接用确切SQL int64。旧租约测试须读原command_rejected中的原code，新改动必须新commandID。多schema隔离不隔离PG共享锁预算；大拷贝/并行DDL请专用测试集群512 locks，保留旧失败，不动主库。
