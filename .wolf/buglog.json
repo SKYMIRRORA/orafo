@@ -17651,6 +17651,61 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T01:17:28.953Z"
+    },
+    {
+      "id": "novel-confirmed-source-projection-recovery-20261025",
+      "timestamp": "2026-10-26T06:53:30.956Z",
+      "error_message": "Stopping after accepted source note skipped hide; same-value put returned before completing it.",
+      "file": "web/lib/orafo/novel-store.ts;web/lib/orafo/novel-workflow.ts;backend/internal/data/commands.go",
+      "root_cause": "Two-stage note/projection persistence was not resumed on exact same-value explicit source save.",
+      "fix": "Fresh guarded projection-only recovery; preserve original note, add optional bound-entity CAS with true PG and same-ID receipts.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:53:30.956Z"
+    },
+    {
+      "id": "novel-source-real-board-fixture-20261025",
+      "timestamp": "2026-10-26T06:53:30.956Z",
+      "error_message": "Old App fixtures created notes without board items; 2/4 command expectations and an early 4-of-7 assertion hid cleanup.",
+      "file": "e2e/novel-docx-fixture.ts;e2e/novel-epub-fixture.ts;e2e/novel-epub.spec.ts",
+      "root_cause": "The mock did not reflect actual entity.create placement; assertions could pass mid-operation.",
+      "fix": "Use real note+board/delete behavior; await completed notice and verify full4/7 sequence, records, placements, B draft and afterEach ledger. Old failures retained.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:53:30.956Z"
+    },
+    {
+      "id": "board-cas-existing-receipt-oracle-20261025",
+      "timestamp": "2026-10-26T06:53:30.956Z",
+      "error_message": "First green test expected raw revision_conflict but actual board command retained its existing complete rejection wrapper.",
+      "file": "backend/internal/data/board_item_entity_cas_test.go",
+      "root_cause": "Read generic apply before recognizing isReferenceReceiptCommand and permanentCompleteCommandError.",
+      "fix": "Keep production receipt protocol; test command_rejected and exact original CommandReceipt code/replay. Red/false-green/final logs retained.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:53:30.956Z"
+    },
+    {
+      "id": "wave5-authority-draft-syntax-20261025",
+      "timestamp": "2026-10-26T06:55:50.008Z",
+      "error_message": "A local authority writer ended a template string with the wrong quote.",
+      "file": ".local/record-wave5-final-authority.mjs",
+      "root_cause": "Long generated prose used inconsistent closing delimiters.",
+      "fix": "Parse failed before any authority write; corrected one delimiter and ran node --check before the gated writer. Final feature projections passed.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:55:50.009Z"
     }
   ]
 }

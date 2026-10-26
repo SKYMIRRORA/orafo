@@ -122732,6 +122732,182 @@
         ],
         "type": "object"
       },
+      "NovelEpubImportOriginV1": {
+        "additionalProperties": false,
+        "properties": {
+          "binarySHA256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "excludedNavigation": {
+            "description": "The non-spine navigation document is explicitly excluded, as are OPF metadata; not a whole-container or visual rendering claim",
+            "items": {
+              "description": "Canonical UTF-8 path inside this EPUB; no absolute, dot, escaped, query, fragment or ambiguous case aliases",
+              "maxLength": 512,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 1,
+            "minItems": 1,
+            "type": "array"
+          },
+          "extractorVersion": {
+            "const": "epub-spine-text-v1",
+            "type": "string"
+          },
+          "format": {
+            "const": "epub_spine_text",
+            "type": "string"
+          },
+          "originalByteLength": {
+            "maximum": 8388608,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "originalName": {
+            "description": "Leaf EPUB filename, no paths or controls",
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "originalStored": {
+            "const": false,
+            "type": "boolean"
+          },
+          "paragraphs": {
+            "description": "Complete raw extracted text in Unicode scalar ranges; adjacent paragraphs joined by two LF",
+            "items": {
+              "$ref": "#/components/schemas/NovelEpubParagraphOriginV1"
+            },
+            "maxItems": 100000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "part": {
+            "description": "Canonical UTF-8 path inside this EPUB; no absolute, dot, escaped, query, fragment or ambiguous case aliases",
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "spine": {
+            "description": "Every OPF spine item in its exact declared order, including linear=no; all paragraphs covered exactly once",
+            "items": {
+              "$ref": "#/components/schemas/NovelEpubSpineOriginV1"
+            },
+            "maxItems": 128,
+            "minItems": 1,
+            "type": "array"
+          },
+          "textSHA256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "format",
+          "originalName",
+          "originalByteLength",
+          "binarySHA256",
+          "textSHA256",
+          "extractorVersion",
+          "part",
+          "paragraphs",
+          "spine",
+          "excludedNavigation",
+          "originalStored"
+        ],
+        "type": "object"
+      },
+      "NovelEpubParagraphOriginV1": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "ordinal": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "start": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ordinal",
+          "start",
+          "end"
+        ],
+        "type": "object"
+      },
+      "NovelEpubSpineOriginV1": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "firstParagraph": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "idref": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "lastParagraph": {
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "linear": {
+            "type": "boolean"
+          },
+          "ordinal": {
+            "maximum": 128,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "part": {
+            "description": "Canonical UTF-8 path inside this EPUB; no absolute, dot, escaped, query, fragment or ambiguous case aliases",
+            "maxLength": 512,
+            "minLength": 1,
+            "type": "string"
+          },
+          "start": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ordinal",
+          "idref",
+          "part",
+          "linear",
+          "start",
+          "end",
+          "firstParagraph",
+          "lastParagraph"
+        ],
+        "type": "object"
+      },
       "NovelSourcePreviewScopeV1": {
         "additionalProperties": false,
         "properties": {
@@ -122759,7 +122935,14 @@
         "additionalProperties": false,
         "properties": {
           "origin": {
-            "$ref": "#/components/schemas/NovelDocxImportOriginV1"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NovelDocxImportOriginV1"
+              },
+              {
+                "$ref": "#/components/schemas/NovelEpubImportOriginV1"
+              }
+            ]
           },
           "schemaVersion": {
             "const": 1,
@@ -358502,7 +358685,7 @@
         }
       ],
       "post": {
-        "description": "Cookie/CSRF only. Current writable project, branch and script/text entity are checked before and after parsing and the original session is rechecked. One multipart file up to 8 MiB plus 64 KiB framing; 3 second cancellation budget, two concurrent parses per process, one per actor/workspace per 2 seconds. ZIP expanded total 32 MiB, member 16 MiB, 256 entries. Reject tables, revisions, text boxes, notes, fields and unsupported visible structures; no silent text loss. Only extracted text plus binary/text SHA256 and scalar provenance may later be explicitly saved in the original NovelSource manifest. Original Word bytes are not stored. No Asset, command, Run, charge, automatic save or analysis; normal authentication session renewal remains possible.",
+        "description": "Cookie/CSRF only. Current writable project, branch and script/text entity are checked before and after parsing and the original session is rechecked. One multipart file up to 8 MiB plus 64 KiB framing; 3 second cancellation budget, two concurrent parses per process, one per actor/workspace per 2 seconds. ZIP expanded total 32 MiB, member 16 MiB, 256 entries. DOCX keeps its independent main-story paragraph profile and ten-field origin: reject tables, revisions, text boxes, notes, fields and unsupported visible structures. EPUB 3 accepts only strict UTF-8 XHTML with no CSS dependency: exact first stored mimetype, one OCF rootfile, OPF manifest and complete spine in declared order including linear=no, at most 128 spine items and one million Unicode scalars. Explicitly excludes its non-spine navigation document and package metadata. Reject encrypted/DRM books, multiple renditions, external/ambiguous package URIs, unspined extra body documents, CSS, scripts, media, tables, automatic lists or unsupported structures; no partial preview, HTML execution or remote requests. Only extracted text plus binary/text SHA256 and closed scalar provenance may later be explicitly saved in the original NovelSource manifest. Original DOCX/EPUB bytes are not stored. No Asset, command, Run, charge, automatic save or analysis; normal authentication session renewal remains possible.",
         "requestBody": {
           "content": {
             "multipart/form-data": {
@@ -358543,7 +358726,7 @@
                 }
               }
             },
-            "description": "Unsupported or malformed DOCX/ZIP/XML/scope/multipart or structural limit"
+            "description": "Unsupported or malformed DOCX/EPUB/ZIP/XML/scope/multipart or structural limit"
           },
           "401": {
             "content": {
@@ -358621,7 +358804,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Preview deterministic DOCX main-story paragraphs without persistence or model calls"
+        "summary": "Preview deterministic DOCX main-story paragraphs or no-CSS EPUB spine text without persistence or model calls"
       }
     },
     "/projects/{projectID}/overview": {

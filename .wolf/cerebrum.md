@@ -1345,3 +1345,6 @@ budget_tokens: 2000
 - [2026-10-26] R-1025-03整合：localStorage即使有Web Lock也可能跨renderer陈旧，原请求槽复用browserOperationSlots的严格IDB CAS提交后才POST；null墓碑不复活旧unknown，IDB失败仅原GET保留待核。并行PG fixture迁移会耗锁，最终-p1串行；本次新迁移136须真实135基线升级。
 
 - [2026-10-25 迁移并线] schema_migrations按完整basename作TEXT主键；136Project/旧136Archive不是同一身份。只给未发布候选改名并按原完整名+LF hash补canonical；先全部校验后事务补账，保旧行/最早时间，不能按数字前缀重写已发布SQL。
+
+- [2026-10-25 source恢复] ExpectedRevisions不是全局自动CAS，只有实际x.load(expected=true)的对象才核水位；board整理需可选实际entity+board双水位，原project锁与success/rejected replay先行。board.item.delete早已有complete rejection，错误包装是command_rejected+原receipt.code，不应改成raw错误或新协议。
+- [2026-10-25 页面终态] mock entity.create必须含真实board projection；数量断言不能命中中间态即通过，需操作结束+全序列+afterEach ledger。Playwright stats.expected非总测试数，有失败时应sum expected/unexpected/flaky/skipped并逐case核。

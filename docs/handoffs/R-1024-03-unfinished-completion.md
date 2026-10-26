@@ -38,7 +38,7 @@
 | 9 全岗位媒体 | 主线现有9岗10通道保留；真实商业制作/完整跨岗/专业品质未代验 |
 | 10 过程/ZIP | 原操作发布日志/完整预留/失败可追查与同ID恢复已接，SQL图与receipt/journal同事务；SQL/S3仍独立效果，不确定不自动过期或删原件；删除水位/outbox衔接/公开方法复制/跨机仍待 |
 | 11 剪辑声音导出 | 真实FFmpeg9.0.2/7.1.5文件滤镜兼容已补，独立探测/缓存及取消等待已验；不改图/时基/冻结或失败后重渲染。帧准确、跨轨字幕/JL、新冻结协议/普通Runtime与主台专业听感仍按原专项接续 |
-| 12 小说连续剧 | 纯正文DOCX已第三批；严格无CSS文字EPUB e2ffb25b独立31App/184Go已验，输入归属/取消与逐新写围栏已修，待下一批合本主线。PDF/OCR及真实授权长书/多集品质仍待，夹具不代书稿 |
+| 12 小说连续剧 | 纯正文DOCX已第三批；严格无CSS文字EPUB3与保存保稿/停止/账号围栏已接本候选，明确同值重存保原记录并完成投影整理。最终4248Web/32App/191Go已验，主线交付另记。PDF/OCR及真实授权长书/多集品质仍待，隔离PDF probe不当普通导入 |
 | 13 连续性与交付 | 原S1/S2/unknown及费用原票据核对；真实30秒/600秒品质不以夹具代验 |
 | 14 资产低权限 | R18晚到代码集成；有效viewer/bearer与500MiB/503主台补验仍单列 |
 | 15 消息/Markdown | 保现行真实消息成果；原5173会话、当前窄屏、原生复制与并发专项待核 |
@@ -241,3 +241,15 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 准确[Feature progress integrity run40253583089](https://github.com/SKYMIRRORA/orafo/actions/runs/40253583089)于2026-10-26T01:19:21.047Z只读核completed/success，首次in_progress未冒成功；只运行features/deploy合同，不称全业务CI或共享部署。4201Web/195App/248Go、Windows1权限skip、CLI803与169Runtime503及源/包0漂移的分版本实际证据见上一节。
 
 原共享384f/81tracked与R12 e9dcc2e2/MERGE384f保持，8916原审批拒绝未绕过，无新收费/采用/unknown重派/物理清理。接下来按独立e2ffb25b接严格文字EPUB和source输入归属/逐新写围栏，重生同源合同后复验；PDF仅隔离技术验证，未开普通导入，不冒32组全完。
+
+### 2026-10-25 第五批EPUB与明确重存最终组合
+
+用户同日追加“继续全面优化”，沿原R03进度前进。EPUB原e2ffb25b已cherry为45d0f7ef；最终还包含显式同值source重存的projection-only恢复及10行可选绑定entity CAS，源码提交SHA在Git回执另记，不能把45d旧31App/185Go当最终新源。预览/保存/模型三步保持，当前最后只读独审无阻断；Go四EPUB生产源未扩新格式，DOCX原十字段独立，新EPUB十二字段与全部spine/paragraph scalar范围。
+
+最终完整Web260文件4248PASS/原2文件3条件skip+Studio；标准含tsc与test构建均2747/exit0。同一201文件包完整32普通App actual PASS，52.159745秒/0skipretryflakyerrors，逐case只有1个passed result；报告SHA256 3d5c5fb964075d4ec323ef586cb5d12731c8dd030039ccfa7f47ecfbc6ad66ed。3953运行源/合同/测试和201包前后0漂移，摘要6026c23b41002a4a3bcbd87a604bc6d14787e77410fac5c2d135c06dc2e1e779/4e928c0b16dab73536dc9eb180ae22d3c1c350e0ceb937751ffa9be1c117e0c8。尾修前32首跑是31绿+1oracle失败，Playwright stats.expected为expected结果数而非总数；preview-save旧2实际4，saved-chapter旧passed曾命中中间4而终ledger实际7。只解冻1spec，明确等操作完成、核4/7全序列/note及投影/B稿/afterEach ledger，再用**同一未重建包**完整32复验；不是补样抹旧失败。
+
+后端最终29top+162sub=191唯一PASS/0skipfail，包含小说/DOCX/EPUB/parser/真实PG与HTTP/oneOf、可选entity CAS真PG及原命令幂等/并发undo/完整回执。API仅compile0，contracts无tests单列；2490 Go/SQL/mod/sum（Git枚举含新未暂存test及历史tracked隐藏QA，仅hash不执行）前后0漂移，55440初末0schema/otherconn。新CAS旧代码真实红为stale entity但item当前仍delete成功；新增校验后沿原complete receipt返回command_rejected/revision_conflict，原拒绝和已成功receipt在底层后来变版后均保持，不新造拒绝协议。初次green测试误期待raw revision_conflict的oracle失败保留，生产逻辑未为迎合测试改错。
+
+投影恢复真实store/API+workflow红显示原part ACK后停止、同值put早返回留下boardItem；普通画板不渲染内部note，但Activity可能出现无效定位。修复仅用户明确guarded source save的同值支路，fresh核原ID/body/revision后整理投影，原note不update、不换ID，取消/切B/未知回执不续manifest；旧canon/episode同值caller保持。首次写后hide与恢复均送entity/item双水位，后端在原project锁/当前权限/原回执之后才按可选绑定entity检查，旧item-only兼容。普通DOCX/EPUB夹具补真note+board/delete，正常保存4命令、已存章界更新累计7，旧有限31/185/4235证据原样保。
+
+合同803操作/735路径/2129schema、0补丁/漏登记，169Runtime均503，双TS raw dae601c0d1ef2d2820ed1c73d13b7dc3cb5cd551f578d277e47790da3914e6e0。CLI169PASS/4旧skip和离仓离线包actual0/0generationRequests；最终与该次32个CLI/合同文件逐SHA一致，未无意义重跑或重复加数。XML/ZIP与真实权限是技术证据，普通App走允许的HTTP fixture；没有绕过8916原审批拒绝启动常驻API/worker。未共享部署、用户书稿/模型品质/实际多集制作/跨机仍待，原费用采用unknown和shared/R12保持。

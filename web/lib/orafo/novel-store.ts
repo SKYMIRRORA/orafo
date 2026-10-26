@@ -76,6 +76,47 @@ async function send(scope: NovelScope, session: Session, type: string, payload: 
   await api.request("POST", `/projects/${scope.projectId}/commands`, body);
 }
 
+// Only an explicit guarded source save calls this recovery path. A confirmed
+// note is never rewritten merely to finish its separately accepted projection.
+export async function confirmNovelRecordProjection<T>(scope: NovelScope, expected: NovelRecord<T>, assertCurrent: NovelWriteGuard): Promise<NovelRecord<T>> {
+  assertCurrent(); assertNovelScope(scope); identity(expected.kind, expected.key);
+  if (!Number.isSafeInteger(expected.revision) || expected.revision < 1 || expected.id !== await novelRecordId(scope, expected.kind, expected.key)) throw new NovelStoreError("原小说记录的身份或版本无法核对。", "identity_conflict");
+  assertCurrent();
+  const content = serialize(scope, expected.kind, expected.key, expected.value), session = await account();
+  assertCurrent(session);
+  const verify = async (snapshot: Snapshot) => {
+    const entity = snapshot.entities.find(row => row.id === expected.id), actual = entity ? await decode<T>(entity, scope) : null;
+    assertCurrent(session);
+    if (!actual || actual.id !== expected.id || actual.revision !== expected.revision || entity?.content !== content) throw new NovelStoreError("原小说记录已变化，没有继续清理画布或保存后续内容。", "revision_conflict");
+    return actual;
+  };
+  let snapshot = await novelSnapshot(scope);
+  assertCurrent(session);
+  let actual = await verify(snapshot);
+  const placements = snapshot.boardItems.filter(item => item.entityId === expected.id);
+  if (!placements.length) return actual;
+  for (const [index, item] of placements.entries()) {
+    if (index > 0) {
+      snapshot = await novelSnapshot(scope);
+      assertCurrent(session); await verify(snapshot);
+    }
+    const current = snapshot.boardItems.find(row => row.id === item.id);
+    if (!current) continue;
+    if (current.entityId !== expected.id || current.revision !== item.revision) throw new NovelStoreError("原小说记录的画布位置已变化，请重新读取核对。", "revision_conflict");
+    try {
+      await send(scope, session, "board.item.delete", { id: item.id }, expected.id, { [expected.id]: expected.revision, [item.id]: item.revision }, undefined, assertCurrent);
+    } catch (error) {
+      if (error instanceof OrafoApiError && (error.status === 0 || error.status >= 500)) throw new NovelStoreError("原记录已保留，画布隐藏回执暂未确认；请明确重新保存后核对原记录。", "save_unknown");
+      throw error;
+    }
+    assertCurrent(session);
+  }
+  snapshot = await novelSnapshot(scope);
+  assertCurrent(session); actual = await verify(snapshot);
+  if (snapshot.boardItems.some(item => item.entityId === expected.id)) throw new NovelStoreError("原记录已保留，画布隐藏尚未确认，请重新读取。", "save_unconfirmed");
+  return actual;
+}
+
 // Original sources and plans are ordinary versioned project notes. A failed
 // acknowledgement never grants a caller permission to dispatch a model request.
 export async function saveNovelRecord<T>(scope: NovelScope, kind: string, key: string, value: T, expectedRevision: number | null, assertCurrent?: NovelWriteGuard): Promise<NovelRecord<T>> {
@@ -108,7 +149,7 @@ export async function saveNovelRecord<T>(scope: NovelScope, kind: string, key: s
   // Hiding a note only removes its board projection. Its source bytes and
   // revision remain in the project snapshot and editable archive.
   for (const item of snap.boardItems.filter((entry) => entry.entityId === id)) {
-    await send(scope, session, "board.item.delete", { id: item.id }, id, { [item.id]: item.revision }, undefined, assertCurrent);
+    await send(scope, session, "board.item.delete", { id: item.id }, id, { ...(assertCurrent ? { [id]: written.revision } : {}), [item.id]: item.revision }, undefined, assertCurrent);
     assertCurrent?.(session);
   }
   const checked = await novelSnapshot(scope);

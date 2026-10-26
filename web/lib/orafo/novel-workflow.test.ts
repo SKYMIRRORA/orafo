@@ -3,13 +3,13 @@ import { parseNovelSource, reviseNovelChapters, type NovelSource } from "./novel
 import { preparationHash } from "./script-source";
 import type { NovelImportOrigin } from './novel-import-origin';
 import { DEFAULT_NOVEL_SETTINGS } from "./novel-adaptation";
-import { loadNovelRecords, saveNovelRecord, type NovelRecord, type NovelScope } from "./novel-store";
+import { confirmNovelRecordProjection, loadNovelRecords, saveNovelRecord, type NovelRecord, type NovelScope } from "./novel-store";
 import { loadNovelJobs, runNovelText, type NovelTextInput } from "./novel-runtime";
 import { ensureNovelEpisodeProject } from "./novel-episode-handoff";
 import { readNovelEpisodeDocument, resolveNovelEpisodeDocument, writeNovelEpisodeDocument, type EpisodeDocRef } from "./novel-episode-document";
 import { analyzeNovelBook, handoffNovelEpisode, importNovelSource, loadNovelWorkspace, outlineNovelBook, reviewCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes } from "./novel-workflow";
 
-vi.mock("./novel-store", async (original) => ({ ...await original<typeof import("./novel-store")>(), loadNovelRecords: vi.fn(), saveNovelRecord: vi.fn() }));
+vi.mock("./novel-store", async (original) => ({ ...await original<typeof import("./novel-store")>(), loadNovelRecords: vi.fn(), saveNovelRecord: vi.fn(), confirmNovelRecordProjection: vi.fn() }));
 vi.mock("./novel-runtime", () => ({ loadNovelJobs: vi.fn(), runNovelText: vi.fn(), resumeNovelText: vi.fn(), cancelNovelText: vi.fn() }));
 vi.mock("./novel-episode-handoff", () => ({ ensureNovelEpisodeProject: vi.fn() }));
 vi.mock("./novel-episode-document", () => ({ readNovelEpisodeDocument: vi.fn(), resolveNovelEpisodeDocument: vi.fn(), writeNovelEpisodeDocument: vi.fn() }));
@@ -21,6 +21,7 @@ const signal = () => new AbortController().signal;
 const saved = new Map<string, NovelRecord>();
 const documents = new Map<string, { body: string; ref: EpisodeDocRef; readOnly?: true }>();
 const load = vi.mocked(loadNovelRecords), save = vi.mocked(saveNovelRecord), run = vi.mocked(runNovelText);
+const confirmProjection = vi.mocked(confirmNovelRecordProjection);
 const readDocument = vi.mocked(readNovelEpisodeDocument), writeDocument = vi.mocked(writeNovelEpisodeDocument);
 let writes: number, failWrite: number, duringRun: ((input: NovelTextInput) => Promise<void>) | undefined;
 const get = (kind: string, key = "active") => saved.get(`${kind}|${key}`);
@@ -36,6 +37,7 @@ beforeEach(() => {
   saved.clear(); documents.clear(); writes = 0; failWrite = -1; duringRun = undefined;
   vi.clearAllMocks();
   load.mockImplementation(async () => structuredClone([...saved.values()]));
+  confirmProjection.mockImplementation(async (_scope, record, guard) => { guard(); return structuredClone(record) as never; });
   save.mockImplementation(async (_scope, kind, key, value, expectedRevision) => {
     writes++;
     if (writes === failWrite) throw new Error("Injected persistence failure");
@@ -154,6 +156,24 @@ it('source save guard stops preparation after the raw-text hash without writing 
 });
 
 describe("novel workflow uses confirmed persistence and current source versions", () => {
+  it('only the explicit guarded same-value source save opts into projection confirmation', async () => {
+    const source = await prepare(), revision = get('source')!.revision, before = writes;
+    await importNovelSource(scope, source, { revision }, () => {});
+    expect(confirmProjection.mock.calls.map(([, record]) => record.kind)).toEqual(['blob-part', 'source']);
+    expect(writes).toBe(before);
+    confirmProjection.mockClear();
+    await importNovelSource(scope, source, { revision });
+    expect(confirmProjection).not.toHaveBeenCalled(); expect(writes).toBe(before);
+  });
+  it('an unknown equal-part cleanup cannot continue to the active source manifest', async () => {
+    const source = await parseNovelSource('第一章 原A\n原回执之后显式重存。'), original = save.getMockImplementation()!;
+    save.mockImplementation(async (...args) => { const result = await original(...args); if (args[1] === 'blob-part') throw new DOMException('stopped after original part ACK', 'AbortError'); return result; });
+    await expect(importNovelSource(scope, source, { revision: null }, () => {})).rejects.toMatchObject({ name: 'AbortError' });
+    expect(get('source')).toBeUndefined(); const before = writes;
+    save.mockImplementation(original); confirmProjection.mockRejectedValueOnce(new Error('cleanup ACK unknown'));
+    await expect(importNovelSource(scope, source, { revision: null }, () => {})).rejects.toThrow('cleanup ACK unknown');
+    expect(writes).toBe(before); expect(get('source')).toBeUndefined(); expect(run).not.toHaveBeenCalled();
+  });
   it("keeps a reopened settings draft on its originally read revision", async () => {
     await prepare(); const baseline = (await loadNovelWorkspace(scope)).editBaseline!;
     await saveNovelSettings(scope, { ...settings, audience: "另一窗口的新受众" });

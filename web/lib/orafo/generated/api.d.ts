@@ -22535,8 +22535,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Preview deterministic DOCX main-story paragraphs without persistence or model calls
-         * @description Cookie/CSRF only. Current writable project, branch and script/text entity are checked before and after parsing and the original session is rechecked. One multipart file up to 8 MiB plus 64 KiB framing; 3 second cancellation budget, two concurrent parses per process, one per actor/workspace per 2 seconds. ZIP expanded total 32 MiB, member 16 MiB, 256 entries. Reject tables, revisions, text boxes, notes, fields and unsupported visible structures; no silent text loss. Only extracted text plus binary/text SHA256 and scalar provenance may later be explicitly saved in the original NovelSource manifest. Original Word bytes are not stored. No Asset, command, Run, charge, automatic save or analysis; normal authentication session renewal remains possible.
+         * Preview deterministic DOCX main-story paragraphs or no-CSS EPUB spine text without persistence or model calls
+         * @description Cookie/CSRF only. Current writable project, branch and script/text entity are checked before and after parsing and the original session is rechecked. One multipart file up to 8 MiB plus 64 KiB framing; 3 second cancellation budget, two concurrent parses per process, one per actor/workspace per 2 seconds. ZIP expanded total 32 MiB, member 16 MiB, 256 entries. DOCX keeps its independent main-story paragraph profile and ten-field origin: reject tables, revisions, text boxes, notes, fields and unsupported visible structures. EPUB 3 accepts only strict UTF-8 XHTML with no CSS dependency: exact first stored mimetype, one OCF rootfile, OPF manifest and complete spine in declared order including linear=no, at most 128 spine items and one million Unicode scalars. Explicitly excludes its non-spine navigation document and package metadata. Reject encrypted/DRM books, multiple renditions, external/ambiguous package URIs, unspined extra body documents, CSS, scripts, media, tables, automatic lists or unsupported structures; no partial preview, HTML execution or remote requests. Only extracted text plus binary/text SHA256 and closed scalar provenance may later be explicitly saved in the original NovelSource manifest. Original DOCX/EPUB bytes are not stored. No Asset, command, Run, charge, automatic save or analysis; normal authentication session renewal remains possible.
          */
         post: {
             parameters: {
@@ -22570,7 +22570,7 @@ export interface paths {
                         "application/json": components["schemas"]["NovelSourcePreviewV1"];
                     };
                 };
-                /** @description Unsupported or malformed DOCX/ZIP/XML/scope/multipart or structural limit */
+                /** @description Unsupported or malformed DOCX/EPUB/ZIP/XML/scope/multipart or structural limit */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -92027,6 +92027,45 @@ export interface components {
                 }[];
             }[];
         };
+        NovelEpubImportOriginV1: {
+            binarySHA256: string;
+            /** @description The non-spine navigation document is explicitly excluded, as are OPF metadata; not a whole-container or visual rendering claim */
+            excludedNavigation: string[];
+            /** @constant */
+            extractorVersion: "epub-spine-text-v1";
+            /** @constant */
+            format: "epub_spine_text";
+            originalByteLength: number;
+            /** @description Leaf EPUB filename, no paths or controls */
+            originalName: string;
+            /** @constant */
+            originalStored: false;
+            /** @description Complete raw extracted text in Unicode scalar ranges; adjacent paragraphs joined by two LF */
+            paragraphs: components["schemas"]["NovelEpubParagraphOriginV1"][];
+            /** @description Canonical UTF-8 path inside this EPUB; no absolute, dot, escaped, query, fragment or ambiguous case aliases */
+            part: string;
+            /** @constant */
+            schemaVersion: 1;
+            /** @description Every OPF spine item in its exact declared order, including linear=no; all paragraphs covered exactly once */
+            spine: components["schemas"]["NovelEpubSpineOriginV1"][];
+            textSHA256: string;
+        };
+        NovelEpubParagraphOriginV1: {
+            end: number;
+            ordinal: number;
+            start: number;
+        };
+        NovelEpubSpineOriginV1: {
+            end: number;
+            firstParagraph: number;
+            idref: string;
+            lastParagraph: number;
+            linear: boolean;
+            ordinal: number;
+            /** @description Canonical UTF-8 path inside this EPUB; no absolute, dot, escaped, query, fragment or ambiguous case aliases */
+            part: string;
+            start: number;
+        };
         NovelSourcePreviewScopeV1: {
             /** Format: uuid */
             branchId: string;
@@ -92036,7 +92075,7 @@ export interface components {
             scriptId: string;
         };
         NovelSourcePreviewV1: {
-            origin: components["schemas"]["NovelDocxImportOriginV1"];
+            origin: components["schemas"]["NovelDocxImportOriginV1"] | components["schemas"]["NovelEpubImportOriginV1"];
             /** @constant */
             schemaVersion: 1;
             scope: components["schemas"]["NovelSourcePreviewScopeV1"];

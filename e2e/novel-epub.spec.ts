@@ -4,7 +4,10 @@ import { evidence, recordLedger } from './help-test-fixtures';
 import { epubBinary, epubText, novelEPUBFixture } from './novel-epub-fixture';
 import { docxBinary } from './novel-docx-fixture';
 
-test.afterEach(recordLedger);
+const finalWriteChecks = new WeakMap<Page, () => void>();
+test.afterEach(async ({ page }, testInfo) => {
+  try { finalWriteChecks.get(page)?.(); } finally { await recordLedger({ page }, testInfo); }
+});
 const novel = (page: Page) => page.getByRole('dialog', { name: '小说改编工作区', exact: true });
 const upload = (page: Page, name = '雨夜.epub') => novel(page).getByLabel('选择小说原著', { exact: true }).setInputFiles({ name, mimeType: 'application/epub+zip', buffer: epubBinary });
 async function holdSourceHash(page: Page) {
@@ -26,7 +29,7 @@ async function holdSourceHash(page: Page) {
 }
 function clean(f: Awaited<ReturnType<typeof novelEPUBFixture>>) {
   expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]); expect(f.ledger.externalNavigation).toEqual([]); expect(f.ledger.popups).toBe(0);
-  expect(f.ledger.writes.every(write => write === 'POST /novel-source-preview' || write === 'POST /commands entity.create' || write === 'POST /commands entity.update')).toBe(true);
+  expect(f.ledger.writes.every(write => write === 'POST /novel-source-preview' || write === 'POST /commands entity.create' || write === 'POST /commands entity.update' || write === 'POST /commands board.item.delete')).toBe(true);
 }
 
 for (const width of [1280, 390, 320]) test(`EPUB complete spine preview, explicit save and origin reload at ${width}`, async ({ page }) => {
@@ -40,9 +43,11 @@ for (const width of [1280, 390, 320]) test(`EPUB complete spine preview, explici
   await expect(n).toContainText('不是通用 EPUB 阅读器'); await expect(n.getByText(/EPUB 二进制 SHA-256/)).toContainText(f.previews[0].hash);
   await n.locator('.novel-chapters button').filter({ hasText: '第二章 来信' }).click(); await expect(n.locator('.novel-original')).toContainText('她收起信件。');
   await n.getByRole('button', { name: '保存原著与章节', exact: true }).click(); await expect(n.getByText('当前工程中的原著', { exact: true })).toBeVisible();
-  expect(f.commands).toEqual(['entity.create', 'entity.create']);
+  expect(f.commands).toEqual(['entity.create', 'board.item.delete', 'entity.create', 'board.item.delete']);
   const notes = f.snapshot.entities.filter(entity => entity.type === 'note' && entity.properties?.tags?.includes('orafo:novel:v1')).map(entity => JSON.parse(entity.content ?? ''));
   expect(notes).toHaveLength(2); const source = JSON.parse(notes.find(note => note.kind === 'blob-part').value.text);
+  const noteRows = f.snapshot.entities.filter(entity => entity.properties?.tags?.includes('orafo:novel:v1'));
+  expect(noteRows.every(note => note.revision === 1)).toBe(true); expect(f.snapshot.boardItems.filter(item => noteRows.some(note => note.id === item.entityId))).toEqual([]);
   expect(source.rawText).toBe(epubText); expect(source.importOrigin.format).toBe('epub_spine_text'); expect(source.importOrigin.originalStored).toBe(false);
   expect(source.importOrigin.spine).toHaveLength(2); expect(source.importOrigin.spine[1].linear).toBe(false); expect(source.importOrigin.binarySHA256).toBe(f.previews[0].hash); expect(source.rawHash).toBe(source.importOrigin.textSHA256);
   expect(JSON.stringify(notes)).not.toMatch(/base64|storageKey|rawXML|application\/epub\+zip/);
@@ -173,7 +178,7 @@ test('a source save ACK updates saved A but retains the later unsaved pasted B',
   await title.fill('另份手稿A'); await input.fill('原材料A'); const handle = await input.elementHandle();
   const received = f.pauseCommandACK(); await n.getByRole('button', { name: '保存原著与章节', exact: true }).click(); await received;
   await title.fill('后来还没保存的B'); await input.fill('保存A时继续输入的材料B🎬'); await input.evaluate(element => (element as HTMLTextAreaElement).setSelectionRange(2, 8)); f.releaseCommandACK();
-  await expect.poll(() => f.commands.length).toBe(2); await page.waitForLoadState('networkidle');
+  await expect.poll(() => f.commands.length).toBe(4); await page.waitForLoadState('networkidle');
   await expect(title).toHaveValue('后来还没保存的B'); await expect(input).toHaveValue('保存A时继续输入的材料B🎬');
   await expect(n.getByRole('status').filter({ hasText: '原著与章节已保存' })).toBeVisible();
   expect(await handle!.evaluate(element => element.isConnected && (element as HTMLTextAreaElement).selectionStart === 2 && (element as HTMLTextAreaElement).selectionEnd === 8)).toBe(true);
@@ -181,7 +186,7 @@ test('a source save ACK updates saved A but retains the later unsaved pasted B',
   const saved = JSON.parse(notes.find(note => note.kind === 'blob-part').value.text); expect(saved.rawText).toBe(epubText); expect(saved.rawText).not.toContain('材料B');
   await expect(n.locator('.editor-draft-status [role="status"]').first()).toContainText(/草稿已保存在本机|已恢复本机草稿/);
   await page.reload({ waitUntil: 'domcontentloaded' }); await expect(input).toHaveValue('保存A时继续输入的材料B🎬');
-  expect(f.commands).toEqual(['entity.create', 'entity.create']); clean(f);
+  expect(f.commands).toEqual(['entity.create', 'board.item.delete', 'entity.create', 'board.item.delete']); clean(f);
 });
 
 test('stopping source save during preparation hash emits no new command', async ({ page }) => {
@@ -226,6 +231,27 @@ for (const outcome of ['stop', 'account-B']) test(`an accepted original source w
   clean(f);
 });
 
+test('explicit same-value save after an accepted source stop cleans the original projection without rewriting its note', async ({ page }) => {
+  const f = await novelEPUBFixture(page); await f.open(); const n = novel(page); await upload(page);
+  await expect(n.locator('.novel-source-meta')).toContainText('雨夜.epub');
+  const accepted = f.pauseCommandACK(); await n.getByRole('button', { name: '保存原著与章节', exact: true }).click(); await accepted;
+  const originalCommand = structuredClone(f.commandRequests[0]);
+  const originalPart = structuredClone(f.snapshot.entities.find(entity => entity.properties?.tags?.includes('orafo:novel:v1'))!);
+  expect(JSON.parse(originalPart.content ?? '').kind).toBe('blob-part');
+  expect(f.snapshot.boardItems.some(item => item.entityId === originalPart.id)).toBe(true);
+  await n.getByRole('button', { name: '停止等待', exact: true }).click(); f.releaseCommandACK();
+  await expect(n.getByRole('status').filter({ hasText: '没有回滚原写入' })).toBeVisible();
+  expect(f.commandRequests).toEqual([originalCommand]); expect(f.commands).toEqual(['entity.create']);
+  const save = n.getByRole('button', { name: '保存原著与章节', exact: true }); await expect(save).toBeEnabled(); await save.click();
+  await expect(n.getByText('当前工程中的原著', { exact: true })).toBeVisible();
+  expect(f.snapshot.entities.find(entity => entity.id === originalPart.id)).toEqual(originalPart);
+  const notes = f.snapshot.entities.filter(entity => entity.properties?.tags?.includes('orafo:novel:v1'));
+  expect(notes).toHaveLength(2); expect(notes.every(note => note.revision === 1)).toBe(true);
+  expect(f.snapshot.boardItems.filter(item => notes.some(note => note.id === item.entityId))).toEqual([]);
+  expect(f.commands).toEqual(['entity.create', 'board.item.delete', 'entity.create', 'board.item.delete']);
+  expect(f.commandRequests.filter(command => command.commandId === originalCommand.commandId)).toEqual([originalCommand]); clean(f);
+});
+
 test('a local pasted preview hash cannot replace newer text typed during preparation', async ({ page }) => {
   const f = await novelEPUBFixture(page); await f.open(); const n = novel(page);
   const title = n.getByPlaceholder('填写原著名称', { exact: true }), input = n.getByPlaceholder('按原文粘贴，章节标题会参与识别。', { exact: true });
@@ -242,18 +268,38 @@ for (const operation of ['preview-save', 'saved-chapter']) test(`saving A preser
   if (operation === 'saved-chapter') {
     await n.getByRole('button', { name: '保存原著与章节', exact: true }).click(); await expect(n.getByText('当前工程中的原著', { exact: true })).toBeVisible();
   }
+  const previousNotes = structuredClone(f.snapshot.entities.filter(entity => entity.properties?.tags?.includes('orafo:novel:v1')));
   await n.getByRole('button', { name: '粘贴原著', exact: true }).click();
   const title = n.getByPlaceholder('填写原著名称', { exact: true }), input = n.getByPlaceholder('按原文粘贴，章节标题会参与识别。', { exact: true });
   await title.fill('保存A之前已经另写的B'); await input.fill('B是单独未预览的原著手稿🎬，不能归属旧预览或已存章节。');
   const handle = await input.elementHandle(); await input.evaluate(element => (element as HTMLTextAreaElement).setSelectionRange(2, 8));
   if (operation === 'preview-save') await n.getByRole('button', { name: '保存原著与章节', exact: true }).click();
   else { await n.getByLabel('章节名', { exact: true }).fill('原著A修改后的章名'); await n.getByRole('button', { name: '保存章名', exact: true }).click(); }
-  await expect.poll(() => f.commands.length).toBe(operation === 'preview-save' ? 2 : 4); await page.waitForLoadState('networkidle');
+  const expectedCommands = operation === 'preview-save'
+    ? ['entity.create', 'board.item.delete', 'entity.create', 'board.item.delete']
+    : ['entity.create', 'board.item.delete', 'entity.create', 'board.item.delete', 'entity.create', 'board.item.delete', 'entity.update'];
+  const expectedWrites = ['POST /novel-source-preview', ...expectedCommands.map(command => `POST /commands ${command}`)];
+  finalWriteChecks.set(page, () => { expect(f.commands).toEqual(expectedCommands); expect(f.ledger.writes).toEqual(expectedWrites); });
+  await expect(n.getByRole('status').filter({ hasText: operation === 'preview-save' ? '原著与章节已保存' : '章界已更新，原著字句保留。相关分析按新版本核对。' })).toBeVisible();
+  await expect(n.getByRole('button', { name: '停止等待', exact: true })).toHaveCount(0);
+  await page.waitForLoadState('networkidle');
+  expect(f.commands).toEqual(expectedCommands);
+  const savedNotes = structuredClone(f.snapshot.entities.filter(entity => entity.properties?.tags?.includes('orafo:novel:v1')));
+  expect(savedNotes).toHaveLength(operation === 'preview-save' ? 2 : 3);
+  expect(f.snapshot.boardItems.filter(item => savedNotes.some(note => note.id === item.entityId))).toEqual([]);
+  if (operation === 'preview-save') expect(savedNotes.every(note => note.revision === 1)).toBe(true);
+  else {
+    const originalPart = previousNotes.find(note => JSON.parse(note.content ?? '').kind === 'blob-part')!;
+    const originalManifest = previousNotes.find(note => JSON.parse(note.content ?? '').kind === 'source')!;
+    expect(savedNotes.find(note => note.id === originalPart.id)).toEqual(originalPart);
+    expect(savedNotes.find(note => note.id === originalManifest.id)?.revision).toBe(originalManifest.revision + 1);
+  }
   await expect(title).toHaveValue('保存A之前已经另写的B'); await expect(input).toHaveValue('B是单独未预览的原著手稿🎬，不能归属旧预览或已存章节。');
   expect(await handle!.evaluate(element => element.isConnected && (element as HTMLTextAreaElement).selectionStart === 2 && (element as HTMLTextAreaElement).selectionEnd === 8)).toBe(true);
   if (operation === 'saved-chapter') await expect(n.locator('.novel-chapters button').first()).toContainText('原著A修改后的章名');
   await expect(n.locator('.editor-draft-status [role="status"]').first()).toContainText(/草稿已保存在本机|已恢复本机草稿/);
   await page.reload({ waitUntil: 'domcontentloaded' }); await expect(title).toHaveValue('保存A之前已经另写的B'); await expect(input).toHaveValue('B是单独未预览的原著手稿🎬，不能归属旧预览或已存章节。');
+  expect(f.snapshot.entities.filter(entity => entity.properties?.tags?.includes('orafo:novel:v1'))).toEqual(savedNotes); expect(f.commands).toEqual(expectedCommands);
   expect(f.previews).toHaveLength(1); clean(f);
 });
 
@@ -265,5 +311,5 @@ test('a pasted preview keeps its own input binding through chapter edits and cle
   await expect(n.locator('.novel-chapters button').first()).toContainText('A核对后的第一章'); expect(f.commands).toEqual([]);
   await n.getByRole('button', { name: '保存原著与章节', exact: true }).click(); await expect(n.getByText('当前工程中的原著', { exact: true })).toBeVisible();
   await n.getByRole('button', { name: '粘贴原著', exact: true }).click(); await expect(n.getByPlaceholder('填写原著名称', { exact: true })).toHaveValue(''); await expect(n.getByPlaceholder('按原文粘贴，章节标题会参与识别。', { exact: true })).toHaveValue('');
-  expect(f.commands).toEqual(['entity.create', 'entity.create']); expect(f.previews).toEqual([]); clean(f);
+  expect(f.commands).toEqual(['entity.create', 'board.item.delete', 'entity.create', 'board.item.delete']); expect(f.previews).toEqual([]); clean(f);
 });

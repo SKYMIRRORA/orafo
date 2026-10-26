@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import { novelDocxFixture } from './novel-docx-fixture';
@@ -44,6 +44,7 @@ export async function novelEPUBFixture(page: Page) {
     f.commands.push(body.type); f.ledger.writes.push(`POST /commands ${body.type}`);
     const payload = body.payload;
     f.snapshot.entities.push({ id: payload.id, type: 'note', title: payload.title, content: payload.content, properties: payload.properties, revision: 1 });
+    f.snapshot.boardItems.push({ id: randomUUID(), entityId: payload.id, x: payload.x, y: payload.y, revision: 1 });
     commandArrived?.(); await new Promise<void>(resolve => { commandRelease = resolve; });
     await route.fulfill({ json: { commandId: body.commandId, status: 'applied', revisions: { [payload.id]: 1 } } }).catch(() => {});
   });

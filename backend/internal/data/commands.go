@@ -1110,6 +1110,16 @@ func (x *commandTx) apply() error {
 		if e = x.scoped(domain.String(b, "entity_id")); e != nil {
 			return e
 		}
+		if kind == "boardItem" {
+			entityID := domain.String(b, "entity_id")
+			if _, hasEntityRevision := x.c.ExpectedRevisions[entityID]; hasEntityRevision {
+				// Source-record recovery may pin both the placement and its body.
+				// The original project lock and receipt replay already precede this.
+				if _, e = x.load("entity", entityID, true); e != nil {
+					return e
+				}
+			}
+		}
 		if kind == "clip" {
 			if e = x.assertTrackUnlocked(domain.String(b, "track_id")); e != nil {
 				return e

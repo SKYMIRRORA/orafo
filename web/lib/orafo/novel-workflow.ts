@@ -1,7 +1,7 @@
 import { preparationHash } from "./script-source";
 import { validateNovelImportOrigin } from './novel-import-origin';
 import { buildNovelChunks, parseNovelSource, verifyNovelCoverage, type NovelSource } from "./novel-source";
-import { loadNovelRecords, saveNovelRecord, type NovelScope, type NovelRecord, type NovelWriteGuard } from "./novel-store";
+import { confirmNovelRecordProjection, loadNovelRecords, saveNovelRecord, type NovelScope, type NovelRecord, type NovelWriteGuard } from "./novel-store";
 import { runNovelText, resumeNovelText, cancelNovelText, loadNovelJobs, type NovelTextJob } from "./novel-runtime";
 import { ensureNovelEpisodeProject } from "./novel-episode-handoff";
 import { writeNovelEpisodeDocument, readNovelEpisodeDocument, resolveNovelEpisodeDocument } from "./novel-episode-document";
@@ -26,7 +26,7 @@ async function put<T>(scope: NovelScope, kind: string, key: string, value: T, ex
   const records = await loadNovelRecords(scope), old = read<T>(records, kind, key);
   assertCurrent?.();
   if (expected && (old?.revision ?? null) !== expected.revision) throw new Error("小说记录已由其他操作更新，本机填写和原版本已保留，请重新读取后核对。");
-  if (old && JSON.stringify(old.value) === JSON.stringify(value)) return old;
+  if (old && JSON.stringify(old.value) === JSON.stringify(value)) return assertCurrent ? confirmNovelRecordProjection(scope, old, assertCurrent) : old;
   return saveNovelRecord(scope, kind, key, value, old?.revision ?? null, assertCurrent);
 }
 type BlobManifest = { version: 1; digest: string; parts: { key: string; digest: string }[] };

@@ -59,3 +59,7 @@ HTTP沿旧cookie/CSRF only、private/no-store、当前会员/可编辑工程、�
 提交前须核source/包0漂移、`git diff --check`、`npm run data:home:check`，显式路径暂存正常提交，SHA由提交回执给root，不在自身提交中回填。中央/主线提交与共享部署由root统一；本分支没有推送master或启停原API/worker。
 
 **PDF、OCR、EPUB2/复杂EPUB、用户真实长书材料与商业改编质量仍待**；本轮不冒完整书籍视觉等价、任意出版商格式兼容、跨端原件备份或32组全完成。原已受理写/unknown/费用身份与采用关口保持。
+
+## root合新主线后的最终恢复补验
+
+本段晚于作者e2ff独立31App/184Go，原记录保留。root原45d首组合4235Web/31App/185Go是前阶段；复审新增明确重存投影恢复与真实可选entity CAS后，最终完整4248Web、32普通App（52.159745s）、191Go/0skip分别通过。普通页面fixture已补真实note建立/board删除，4/7完整命令终态、原part不重写/active manifest同ID合理升版及独立B保留均核；首次32报告31绿1旧oracle失败和saved-chapter早命中缺口保留。来源十/十二字段及Go parser不变，server实体水位沿原锁/complete receipt，仅新请求明确带时生效；旧回执/旧item-only保持。源码/合同/测试3953和包201前后0漂移，实际提交/主线另见R03执行交接。PDF、真实书稿/品质与共享部署仍未过关。
