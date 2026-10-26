@@ -112,3 +112,11 @@ npm run sync:check -- --worktrees
 - 本树真实sync:fetch仅取GitHub引用，正确返回2（待发布/WIP，safeFastForward=false）；真实sync:check -- --worktrees也返回2，并识别原R12 merge/328tracked，不接管。日志.local/sync-fetch.log、sync-worktrees.log、sync-unit-final.log。
 - features:build与features:check通过：117模块/范围、107需求、792细项、334关系；38历史关联/26五档/14细项未核仍保留。
 - 无后端/API/迁移变化，不新增模型/支付/采用或部署动作；另一台实体电脑及主台真实片听感未验。Git发布在完成后追加。
+
+### GitHub实际交付回执
+
+本轮功能任务提交`2aa2ecbd62b19063c2b53bbbb93ebcd3b4d89870`，已推对应任务分支。fresh主线`6e1770fd`在独立`sync-main-delivery-20261026/orafo`正常no-ff合入为`028a5bc804b17c7d01f59a15b1e90225da87af55`；完整Git tree均为`46877f5b7c26f8376fcc40c3482c80dc7cde8ddb`，与上述实际整合验收输入一致。
+
+master和`codex/integrate-sync-completion-20261026`已正常atomic推送并双ref回读同`028a5bc8`；准确[CI40292467267](https://github.com/SKYMIRRORA/orafo/actions/runs/40292467267)已completed/success，仅检查features/deploy合同，不冒充远端全量业务测试。合并时features:check/data:home:check/暂存差异检查全部通过，证据/媒体/依赖/运行数据未进入提交。
+
+交付后复核原目录HEAD仍`384f300d`、81tracked改动且无MERGE；R12仍`e9dcc2e2`、328tracked及原MERGE`384f300d`。没有改原工作目录源码、接管合并、起停主服务或迁移数据。此后若有纯交付回执提交，以Git历史实际SHA为准，不改写已推送历史；另一实体电脑取得该主线后仍须当地核对。

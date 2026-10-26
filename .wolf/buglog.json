@@ -18029,6 +18029,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "sync-receipt-exact-anchor-20261026",
+      "timestamp": "2026-10-26T08:30:21.240Z",
+      "error_message": "Receipt patch rejected because an assumed08:18 memory row did not exist",
+      "file": ".wolf/memory.md",
+      "root_cause": "Timestamp was guessed instead of reading the exact existing record.",
+      "fix": "Confirmed no partial patch writes; read actual08:24 row and applied unique exact anchors. Prior pushed commits unchanged.",
+      "tags": [
+        "R-1021-09",
+        "handoff"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:30:21.240Z"
     }
   ]
 }
