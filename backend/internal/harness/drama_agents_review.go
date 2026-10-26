@@ -118,7 +118,12 @@ func (r *Repository) validateDramaResolutionTx(ctx context.Context, tx pgx.Tx, b
 	if err != nil {
 		return err
 	}
-	if err = validateDramaEvidence(b, report.Payload, receipts); err != nil {
+	if isProfessionalTask(b.TaskType) {
+		err = validateProfessionalEvidence(b, report.Payload, receipts)
+	} else {
+		err = validateDramaEvidence(b, report.Payload, receipts)
+	}
+	if err != nil {
 		return err
 	}
 	var proposal []byte

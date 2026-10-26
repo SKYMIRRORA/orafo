@@ -82,7 +82,7 @@ data/Harness 使用 root 新建验证容器的独立数据库 `orafo_drafts_comp
 
 ## 范围与环境
 
-[实施说明](../design/2026-10-22-cache-architecture/implementation-core.md)。草稿首批是个人与节点/剧本的未发送输入，每thread一份；不冒称原权威文稿、情绪/消息等所有表单已跨端。全局通知、全文搜索、离线私有正文及删除/GC仍按后续分批。
+[现行会话设计入口](../design/2026-10-21-conversation-cache/README.md)（原implementation-core说明未在仓库，实施回执见本文件）。草稿首批是个人与节点/剧本的未发送输入，每thread一份；不冒称原权威文稿、情绪/消息等所有表单已跨端。全局通知、全文搜索、离线私有正文及删除/GC仍按后续分批。
 
 本批专有network orafo-cache-core、PG orafo-cache-core-pg（tmpfs、56516）、Go/API容器 orafo-cache-core-go（8916）、拟Web5396；不加载主env或真实模型钥匙。容器/网络实际ID由.local验收记录核清，清理只针对本批创建对象。旧5173/8790与其他任务端口不动。
 

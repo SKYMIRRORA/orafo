@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"orafo/internal/assets"
 	"orafo/internal/data"
 	"orafo/internal/domain"
 )
@@ -326,9 +327,8 @@ func (s *Server) communityUpload(w http.ResponseWriter, r *http.Request) {
 		}
 		ctx, cancel := context.WithTimeout(r.Context(), time.Minute)
 		defer cancel()
-		cmd := exec.CommandContext(ctx, "ffmpeg", "-nostdin", "-v", "error", "-i", input, "-map", "0:v:0", "-map", "0:a:0?", "-map_metadata", "-1", "-map_chapters", "-1", "-c", "copy", "-movflags", "+faststart", output)
-		if err = cmd.Run(); err != nil {
-			fail(w, r, domain.E("dependency_unavailable", "视频安全转存暂不可用，请稍后重试"))
+		if err = remuxCommunityVideo(ctx, input, output); err != nil {
+			fail(w, r, domain.E("dependency_unavailable", "视频安全转存未完成，请核对完整本地 MP4 与运行依赖；不支持播放清单或外部资源"))
 			return
 		}
 		prepared, err = os.ReadFile(output)
@@ -336,8 +336,7 @@ func (s *Server) communityUpload(w http.ResponseWriter, r *http.Request) {
 			fail(w, r, err)
 			return
 		}
-		probe := exec.CommandContext(ctx, "ffprobe", "-v", "quiet", "-print_format", "json", "-show_format", "-show_streams", output)
-		b, err := probe.Output()
+		b, err := assets.ReadLocalMediaProbe(ctx, output, true)
 		if err != nil {
 			fail(w, r, domain.E("dependency_unavailable", "视频信息核验暂不可用"))
 			return
@@ -377,4 +376,18 @@ func (s *Server) communityUpload(w http.ResponseWriter, r *http.Request) {
 		out["media"] = m
 	}
 	respond(w, 200, out)
+}
+
+func remuxCommunityVideo(ctx context.Context, input, output string) error {
+	args, err := assets.LocalMediaInputArgs(input, true)
+	if err != nil {
+		return err
+	}
+	bin := os.Getenv("FFMPEG_PATH")
+	if bin == "" {
+		bin = "ffmpeg"
+	}
+	args = append([]string{"-nostdin", "-v", "error"}, args...)
+	args = append(args, "-map", "0:v:0", "-map", "0:a:0?", "-map_metadata", "-1", "-map_chapters", "-1", "-c", "copy", "-movflags", "+faststart", output)
+	return exec.CommandContext(ctx, bin, args...).Run()
 }

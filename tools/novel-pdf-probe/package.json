@@ -1,0 +1,12 @@
+{
+    "version":  "0.0.1",
+    "name":  "orafo-novel-pdf-probe",
+    "type":  "module",
+    "engines":  {
+                    "node":  "\u003e=22.13.0"
+                },
+    "dependencies":  {
+                         "pdfjs-dist":  "6.4.299"
+                     },
+    "private":  true
+}

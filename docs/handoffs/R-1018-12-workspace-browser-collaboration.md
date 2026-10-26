@@ -229,3 +229,7 @@ HTTP旧377联合覆盖310pass/3Canvas fail/64skip仍绑定旧3378/efcdd源与新
 实际冻结复验：完整 `TestCollaboration` **14 顶层、含子例 41 项通过，0 失败、0 跳过，80.998 秒**。含原三岗独立循环、返工/取消/预算、工具原 ID 丢回执恢复，以及新增 Meter 等待后 10 场景和 unknown 两场景；正常恰好一次本机请求，其余新反例全部 `not_dispatched`、Meter released/End。仅撤掉最后 tx 门的负控中 pause/cancel/source-changed 三例均实际多出 1 次本机模型请求且假 Meter 已 settled，直到发布才被拒，按预期三子例全失败；这证明原缺口在发送前，不能只靠发布端拦截。负控后源码原字节恢复，guard SHA256 `605f9642f46a6863c53bd1755a69d09bee076264cf951643f7ceca0b3c9ac64e`；正例 `final.jsonl`、预期负例 `negative-control.jsonl` 与恢复版回执分别保留，不混称全绿。提交 SHA 以随后的 Git 回读为准；所有运行证据只留本机。
 
 恢复版同三子例已明确重跑 PASS/0fail/0skip，12.913 秒（`restored-control.jsonl`），每例重新守住零本机 provider、原 `not_dispatched`、Meter released/End；恢复前后 raw SHA 完全相同。最后限定 diff 检查与暂存 `data:home:check` 均退出 0。
+
+## 2026-10-26 canonical WebMCP manual遗漏补回
+
+原10-24真实兼容运行源曾修manual并验零Run；最新canonical81ee1f20却漏了该参数，不能拿原部署回执证明主线已有。此轮在原call显式manual，保其他创建/Skill/自动按钮。旧冻结包普通App注册callback真实多1个POST /runtime/runs，所有网络由隔离fixture阻断，零真实模型调用；新包四种创建+非法参数5/5通过，只允许原工程建图命令、无Runtime/报价/采用请求。浏览器注册桥为测试注入document.modelContext，不当原生WebMCP浏览器发现已验。证据.local/webmcp-create/before-fix-runtime、final，原稿与原unknown不动。

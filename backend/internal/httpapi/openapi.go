@@ -403,6 +403,7 @@ func OpenAPI() domain.Row {
 	registerLongVideoMethodOpenAPI(paths, schemas)
 	registerRuntimeCoreOpenAPI(paths, schemas)
 	registerRuntimeNodeConversationOpenAPI(paths, schemas)
+	registerRunTraceOpenAPI(paths, schemas)
 	registerRuntimeReferenceFenceOpenAPI(paths, schemas)
 	registerRuntimeWorkflowOpenAPI(paths, schemas)
 	registerDramaProductionOpenAPI(paths, schemas)

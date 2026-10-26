@@ -33,6 +33,8 @@
 
 # ORAFO 功能与进度
 
+2026-10-26，R-1023-04 G5私有记录互链，有边界：原候选/生成历史/当前过程/原会话打开同一原Run去向，沿原作者及workspace/project/branch权限读取。实际attempt、确定性Sink登记command/event/changes与当前原Take/Asset/SHA交叉证明来源；可写provenance不授关联，原take.select完整采用回执与当前selected/status分开。定位时fresh GET原去向及原FilmTimeline，精确核usage/take/revision后只选中与移动播放头，不写save/assemble/edit；局部保稿失败保旧片段绑定并阻断旧输入作用于新片段。恢复树类型、Go专项22项、真实HTTP1项及普通页面2条已验；原thread/Production仅已核ID，固定版本不冒充当前位置，公开来源水位/outbox撤回仍待接，未共享部署。[实施与证据](../handoffs/R-1023-04-conversation-assets-integration.md)。
+
 2026-10-24，R-1024-01关联R-1023-07管理接入，已在本机启用、仍有边界。开发者在“开发者中心→智能体”（#developer/agents）从36岗位标签目录选“管理此岗位”，控制台先核服务端目录并固定同一personaId，再读取当前工作室的草案头、生效指针与版本；不存在的岗位拒绝，不代选另一岗。配置正文仍存creative_team_documents/revisions，草稿headRevision与生效activationRevision分别CAS，维护发送前按原actor/workspace可靠保存commandID与意图，回执沿creative_team_commands。保存、校验、零模型试装配和明确启用分别留证；保存不自动启用，未接执行岗只可存草案、不能启用。切回职责目录保管理实例与草稿，撤权后隐藏管理并保原稿，不追加写入；unknown只查原ID。隔离真实PG/HTTP/浏览器已过7维护命令、2定义/2修订且Run/attempt前后均0。随后本机主站1440/390/320只读UI6.2秒、136GET、0客户端mutation/0pageerrors通过，1440与320实际截图已目视；原308表加5新增表共313表按保护投影核对，原Run113/attempt141/held3/providerUsage130/8workflow不变，无新模型调用。仅原session续期、固定日报心跳/到期租约转交，以及既有GET个人历史派生cache的4条过期空行清理与1条空快照新增单列归因，源history未变。CUA仍因kernel故障不可用、open_in_codex请求queued，用户当前标签页显示未确认，视觉待用户评阅。本次本机兼容仅保原编剧、独立审校两执行岗及四任务，停止只阻新派发，不取消旧任务、不重派unknown、不批准收费；canonical三岗/导演新增及采用链仍按各自研发证据记录，不借本轮上线。详见[原实施方案](2026-10-23-创作团队系统/15-开发者团队中心实施.md)。
 
 2026-10-24，R-1023-07实际实施：开发者中心“创作团队”已接岗位与配方不可变修订、双CAS/原命令回执、零模型预览/校验/试装配、明确启停/退役及旧版本回滚。新任务真实冻结配置并消费专业提示词；原作者按原task/generation追踪读取、工具、候选、交接、问题、预算token和原Meter积分，人工评价和版本比较可继续形成新修订。权威配置为creative_team_documents/revisions，启用指针与草稿头分开；commands记录准入后的原维护回执，evaluations只记录原作者人工判断。原Production/Run、上下文、产物、finding和Meter仍为生产事实。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。零模型试装配不当语义质量；维护失败保稿，400/403/409未准入可无command行，GET原ID未找到仍未知，不自动重新POST。配置停用在计费等待后的最后发送检查生效，已派发结果沿原请求留存/核账。详情[15册](2026-10-23-创作团队系统/15-开发者团队中心实施.md)。
@@ -460,9 +462,9 @@ R6 规格里的导演台还要求场景版本、第二个机位只让相关控�
 
 ### CLI 和参数台
 
-2026-10-26，R-1018-14：外部AI先查live能力和既有领域入口；stdio新增工作流离线发现、按tag检索及引用/按名schema读取，保留原五个通用API工具和文件传输。CLI与stdio共用命令定义、契约adapter和scope检查，HTTP MCP和小拍仍按各自服务端协议；803操作目录不代表每项真实业务已执行。
+2026-10-26，R-1018-14：CLI/SDK/stdio同源工作流表与契约adapter，workflows list/show/coverage和原五个API工具保持全操作/文件传输；两条持续SSE有明确条数/时间/字节上限、精确原游标及覆盖说明。项目事件是durable序列，协作snapshot不冒历史；目录不替代live权限/能力。HTTP MCP和小拍保各自服务端准入。
 
-2026-10-26，R-1018-14：生成准备返回可保存的原request/runId、固定project/branch、真实能力与媒体报价预览；不创建Run、不占费用、不采用，文字报价未支持不表示免费，dry-run未取价须明示。普通Run无expectedQuote绑定，本机持久意图未接。执行回执缺/错id或scope归原ID待核，不报成功；等待只GET且取消不写cancel。任务列表保nextCursor，显式all按100页/10000条/16MiB上限读取，坏scope/重复/循环拒绝。生成先候选、采用另执行，既有片段保自己的Take。
+2026-10-26，R-1018-14：生成准备保原request/runId和媒体预览，普通Run预览不锁价批准。本机tasks绑定fresh服务/账号/工作室/scope与请求摘要，落盘dispatch_claimed后最多一次POST，进程崩溃/unknown只GET原Run；不恢复批准。图片批次同卡2–4图沿完整ExpectedQuote/子Run，专业媒体沿原prepare/admit。上传核原ID/文件/分片SHA，Asset与版本2–6固定导出核原回执及实际文件SHA，字幕仅2–5。dry-run零生成/上传/本机输出；缺错身份不报成功、停等不取消Run、生成与采用分开。
 
 [本轮设计](2026-10-26-cli-mcp-workflows.md)和[固定交接](../handoffs/R-1018-14-cli-mcp.md)记录实际验证与未接部分；历史统计和验收仅代表其原时点。
 

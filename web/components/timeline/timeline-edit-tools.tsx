@@ -18,7 +18,7 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
   const [form, setForm] = useState<TimelineToolsDraft>(() => draftScope && localDraft.snapshot.value || initial());
   const { selectedTake, trackId, sourceIn, sourceOut, start, moveTo, slipTo, materialOpen } = form;
   const [proposal, setProposal] = useState<TimelineEditPreview | null>(null);
-  const field = <K extends keyof TimelineToolsDraft>(key: K, value: TimelineToolsDraft[K]) => { setForm(old => ({ ...old, [key]: value })); setProposal(null); };
+  const field = <K extends keyof TimelineToolsDraft>(key: K, value: TimelineToolsDraft[K]) => { if (busy || working || !requireBoundInput()) return; setForm(old => ({ ...old, [key]: value })); setProposal(null); };
   const setTrackId = (value: string) => field('trackId', value);
   const setSourceIn = (value: number) => field('sourceIn', value);
   const setSourceOut = (value: number) => field('sourceOut', value);
@@ -34,9 +34,24 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
   const materialSource = material ? view.sources?.[material.takeId] : undefined;
   const materialUsages = material ? [...view.picture, ...view.narration].filter(item => item.takeId === material.takeId) : [];
   const selectedTrack = tracks.find(track => track.id === clip?.trackId);
-  const disabled = busy || working;
+  const inputMismatch = hydratedScope !== localKey || form.clipId !== (clip?.id ?? '');
+  const binding = useRef({ key: localKey, inputClipId: form.clipId, clipId: clip?.id ?? '' });
+  binding.current = { key: localKey, inputClipId: form.clipId, clipId: clip?.id ?? '' };
+  const disabled = busy || working || inputMismatch;
   const stale = !!proposal && !timelinePreviewIsCurrent(view, proposal);
   const draftConflict = form.basis !== timelineEditBasis(view);
+
+  function requireBoundInput() {
+    if (!inputMismatch && binding.current.key === localKey && binding.current.inputClipId === form.clipId && binding.current.clipId === (clip?.id ?? '')) return true;
+    setNotice('原输入仍属于先前片段，尚未用于当前选择。请先保留副本并读取当前片段。');
+    return false;
+  }
+  function readCurrentClip() {
+    if (busy || working || hydratedScope !== localKey || binding.current.key !== localKey || binding.current.clipId !== (clip?.id ?? '')) return;
+    if (draftScope && !localDraft.client.checkpoint()) { setNotice('原输入未能另存，先前片段草稿保持。恢复本机存储或复制输入后再核对。'); return; }
+    setForm(old => ({ ...old, clipId: clip?.id ?? '', moveTo: (clip?.startTick ?? 0) / 1000, slipTo: (clip?.sourceInTick ?? 0) / 1000, basis: timelineEditBasis(view) }));
+    setProposal(null); setNotice('已保留先前输入副本，并读取当前片段；请重新预览。');
+  }
 
   useLayoutEffect(() => {
     if (hydratedScope === localKey) return;
@@ -54,22 +69,23 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
   }, [clip?.id, form.clipId, hydratedScope, localKey, localDraft.client]);
 
   function choose(takeId: string) {
+    if (busy || working || !requireBoundInput()) return;
     const next = materials.find(item => item.takeId === takeId);
     const target = tracks.find(track => next?.mimeType.startsWith("audio/") ? track.kind === "audio" : track.kind === "video");
     if (draftScope && !localDraft.client.checkpoint()) return;
     setForm(old => ({ ...old, selectedTake: takeId, sourceIn: 0, sourceOut: defaultMaterialDurationTick(next) / 1000, start: playheadTick / 1000, trackId: target?.id ?? '', basis: timelineEditBasis(view) })); setProposal(null);
   }
   function prepare(plan: TimelineEditPlan) {
-    if (disabled) return;
+    if (busy || working || !requireBoundInput()) return;
     if (plan.error) { setNotice(plan.error); setProposal(null); }
     else { setForm(old => ({ ...old, basis: timelineEditBasis(view) })); setProposal(plan.preview!); setNotice(""); }
   }
   function place(operation: "insert" | "overwrite") {
-    if (!material) return;
+    if (!material || busy || working || !requireBoundInput()) return;
     prepare(planMaterialPlacement(view, { operation, material, usageId: crypto.randomUUID(), trackId, startTick: tickOf(start), sourceInTick: tickOf(sourceIn), sourceOutTick: tickOf(sourceOut) }));
   }
   async function send(commands: PlannedCommand[]) {
-    if (disabled || sending.current) return;
+    if (busy || working || sending.current || !requireBoundInput()) return;
     sending.current = true; setWorking(true); setNotice("");
     try { await onEdit(commands); setProposal(null); setNotice("修改已提交，请以保存状态和回读结果为准。"); }
     catch { setNotice("修改没有完成，请刷新核对原记录后再操作；当前输入已保留。"); }
@@ -86,6 +102,7 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
       if (choice?.value.clipId && choice.value.clipId !== clip?.id) { setNotice('这份选段草稿属于另一个片段，请先在时间线选择原片段，再恢复。'); return; }
       localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (value) { setForm(value); setProposal(null); }
     }} />}
+    {inputMismatch && <div role="alert"><p>选段输入仍属于先前片段，当前选择没有使用这份输入。原草稿保留，预览和修改暂不可用。</p><button type="button" disabled={busy || working || hydratedScope !== localKey} onClick={readCurrentClip}>保留副本并读取当前片段</button></div>}
     {draftConflict && <p role="alert">时间线已变化，选段输入仍保留。请重新预览修改范围，再明确确认；旧预览不会恢复。</p>}
     <details className="film-material-picker" open={materialOpen} onToggle={event => { if (event.currentTarget.open !== form.materialOpen) field('materialOpen', event.currentTarget.open); }}>
       <summary>选段组接</summary>
@@ -117,6 +134,6 @@ export function TimelineEditTools({ view, clip, playheadTick, busy, onEdit, draf
     </div>}
     <div className="film-track-settings" aria-label="轨道设置">{tracks.map(track => <span key={track.id}><span>{track.name || track.kind}</span><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.locked} onClick={() => trackSwitch(track, "locked")}>{track.locked ? "解锁" : "锁定"}</button><button type="button" disabled={disabled || !Number.isSafeInteger(track.revision)} aria-pressed={!!track.muted} onClick={() => trackSwitch(track, "muted")}>{track.muted ? "取消静音" : "静音"}</button></span>)}</div>
     {notice && <p className="film-export-status" role="status">{notice}</p>}
-    {proposal && <div className="film-edit-preview" aria-label="修改范围预览"><div><strong>{proposal.title}</strong><button type="button" disabled={working} onClick={() => setProposal(null)}>取消预览</button></div><ul>{proposal.changes.map(change => <li key={change.id}><span>{change.label}</span><span>{change.action}</span></li>)}</ul><p>{proposal.note}</p>{stale && <p role="alert">时间线已变化，此预览已过期，请重新选择操作。</p>}<button type="button" className="film-apply" disabled={disabled || stale} onClick={() => { if (!timelinePreviewIsCurrent(view, proposal)) { setNotice("时间线已变化，请重新预览修改范围。"); return; } void send([proposal.command]); }}>确认修改</button></div>}
+    {proposal && <div className="film-edit-preview" aria-label="修改范围预览"><div><strong>{proposal.title}</strong><button type="button" disabled={working} onClick={() => setProposal(null)}>取消预览</button></div><ul>{proposal.changes.map(change => <li key={change.id}><span>{change.label}</span><span>{change.action}</span></li>)}</ul><p>{proposal.note}</p>{stale && <p role="alert">时间线已变化，此预览已过期，请重新选择操作。</p>}<button type="button" className="film-apply" disabled={disabled || stale} onClick={() => { if (!requireBoundInput()) return; if (!timelinePreviewIsCurrent(view, proposal)) { setNotice("时间线已变化，请重新预览修改范围。"); return; } void send([proposal.command]); }}>确认修改</button></div>}
   </div>;
 }

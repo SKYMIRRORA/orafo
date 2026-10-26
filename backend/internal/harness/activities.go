@@ -232,7 +232,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if old.Status == "failed" {
 			return attemptStep(old), nil
 		}
-		if isCollaborationRun(run) && old.Status == "response_received" {
+		if (isCollaborationRun(run) || agentDurableLoop(run)) && old.Status == "response_received" {
 			// The original model reply is durable even if the worker's local
 			// spool disappeared. Resume only finalizes its original tool intents.
 			return a.finalize(ctx, run, old)
@@ -728,6 +728,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if isCollaborationRun(run) {
 			req.Tools = collaborationSchemas(run.Scope)
 		}
+		req.Tools = agentToolsForStep(run, in.Step, req.Tools)
 	}
 	if run.Modality == "image" && !run.Scope.AllowGeneration {
 		out.Outcome = "blocked"
@@ -919,6 +920,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	if e = a.guardImageBatchProvider(ctx, run, req); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 	}
+	if e = a.Repo.checkPersonalDispatch(ctx, run, attempt); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
 	callCtx, endRunWait := imageRunContext(callCtx, run)
@@ -955,6 +959,30 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 	}
 	if e = a.recordReportedTextUsage(ctx, current, attempt); e != nil {
 		return StepResult{}, e
+	}
+	// Spool recovery bypasses compilation and dispatch. Keep the received reply
+	// and usage, but never interpret an unsupported policy as legacy execution.
+	if current.PersonalAgent != nil {
+		if e = validatePersonalLoopPolicy(current); e != nil {
+			return StepResult{Outcome: "requires_input", Reason: e.Error(), Step: attempt.Step}, nil
+		}
+	}
+	if current.CanvasAgent != nil {
+		if e = validateCanvasAgentRun(current); e != nil {
+			return StepResult{Outcome: "requires_input", Reason: e.Error(), Step: attempt.Step}, nil
+		}
+	}
+	if rejectAgentDirectArtifacts(current, &attempt) {
+		if e := a.Repo.Settle(ctx, attempt); e != nil {
+			return StepResult{}, e
+		}
+		return attemptStep(attempt), nil
+	}
+	if agentDurableLoop(current) {
+		attempt, e = a.Repo.persistAgentReply(ctx, current, attempt)
+		if e != nil {
+			return StepResult{}, e
+		}
 	}
 	if current.ResearchMethodModel != nil {
 		ending, err := a.Repo.researchMethodIsEnding(ctx, current)
@@ -1015,6 +1043,12 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 		}
 		return attemptStep(attempt), nil
 	}
+	if rejectAgentToolCallShape(current, &attempt) || rejectAgentFinalTools(current, &attempt) {
+		if e := a.Repo.Settle(ctx, attempt); e != nil {
+			return StepResult{}, e
+		}
+		return attemptStep(attempt), nil
+	}
 	if current.CanvasAgent != nil {
 		var problem error
 		if len(attempt.Result.Artifacts) > 0 || len(attempt.Result.ArtifactRefs) > 0 {
@@ -1047,7 +1081,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 		for _, call := range attempt.Result.ToolCalls {
 			var message gateway.Message
 			var e error
-			if current.CouncilReportID != "" {
+			if agentDurableLoop(current) {
+				message, e = a.executeDurableAgentTool(ctx, current, attempt, call)
+			} else if current.CouncilReportID != "" {
 				message, e = a.executeCouncilReadTool(ctx, current, attempt.Step, call)
 			} else if current.PersonalAgent != nil {
 				message, e = a.executePersonalTool(ctx, current, call)
@@ -1060,6 +1096,12 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			} else {
 				message, e = a.Repo.ExecuteReadTool(ctx, current, call)
 			}
+			if e != nil && agentDurableLoop(current) {
+				// The durable handler already persists known tool denials. A
+				// remaining error is an interrupted read/receipt write, not proof
+				// of denial: retain response_received for original-call recovery.
+				return StepResult{}, e
+			}
 			if e != nil {
 				reason := e.Error()
 				if current.CanvasAgent != nil {
@@ -1070,7 +1112,11 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 				}
 				message = gateway.Message{Role: "tool", ToolCallID: call.ID, Content: string(marshal(map[string]any{"outcome": "denied", "reason": reason}))}
 			}
-			attempt.Result.ToolMessages = append(attempt.Result.ToolMessages, message)
+			if agentDurableLoop(current) {
+				attempt.Result.ToolMessages = upsertAgentToolMessage(attempt.Result.ToolMessages, message)
+			} else {
+				attempt.Result.ToolMessages = append(attempt.Result.ToolMessages, message)
+			}
 		}
 		outputs := attempt.Result.Artifacts
 		if attempt.Result.Text != "" && len(attempt.Result.ToolCalls) == 0 && keepTextDraft(current) {

@@ -46001,6 +46001,147 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/drama-agents/v1/plan-proposals/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate a finite drama task proposal without dispatch
+         * @description Strict 256 KiB body. Resolves current production authority, exact source version, actual registered task capabilities and active fixed definition caps. Six ordinary text tasks may be described; only direct episode draft/revise and a script audit of one verified upstream candidate are currently selectable. Dedicated rework/recheck/director inputs and Developer professional tasks retain their original entry points. An explicit selected ready step may be sent as planSelection to the existing prepare endpoint with identical task/goal/target/plan and policy digest. Preparation and admission both revalidate the report before writing; this report never approves the entire graph or any model request. Already admitted original command receipts remain recoverable. No automatic scheduling or adoption.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    /**
+                     * @example {
+                     *       "branchId": "10000000-0000-4000-8000-000000000002",
+                     *       "expectedObjectRevision": 1,
+                     *       "goal": "Draft and independently review one episode",
+                     *       "projectId": "10000000-0000-4000-8000-000000000001",
+                     *       "schemaVersion": 1,
+                     *       "steps": [
+                     *         {
+                     *           "dependsOn": [],
+                     *           "goal": "Create an unapplied episode candidate",
+                     *           "localId": "draft",
+                     *           "taskType": "episode.draft"
+                     *         },
+                     *         {
+                     *           "dependsOn": [
+                     *             "draft"
+                     *           ],
+                     *           "goal": "Review the actual upstream candidate",
+                     *           "localId": "review",
+                     *           "taskType": "script.audit"
+                     *         }
+                     *       ],
+                     *       "targetObjectId": "10000000-0000-4000-8000-000000000003"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["DramaTaskPlanProposal"];
+                };
+            };
+            responses: {
+                /** @description Current scoped validation report. No preparation, Run, command, event, outbox, quote or model request is created. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaTaskPlanReport"];
+                    };
+                };
+                /** @description Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities. */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities. */
+                424: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/drama-agents/v1/plans": {
         parameters: {
             query?: never;
@@ -57274,6 +57415,26 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/runs/{runID}/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read verified original Run navigation and current output usage
+         * @description Read-only, private/no-store. Requires the original Run's existing specialized read authority AND its exact current actor/workspace/project/branch. Only projectId and branchId are accepted, once each; no body. Does not expose conversation text, prompts, execution requests or media URLs. Original attempt references and registration command/event proofs must agree before returning current Take/Asset links. Adoption requires an original complete take.select proof; selected is independently the current fact. Deleted/archived sources have no navigation pointers. Unknown outcomes retain their original IDs and this GET never dispatches, adopts or publishes. Clip ticks preserve their actual timebase/rate; no replacement sourceMap is invented.
+         */
+        get: operations["getRuntimeRunTrace"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -79944,7 +80105,7 @@ export interface components {
             state: string;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionTask"][] | null;
         };
-        /** @description The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; they cannot use candidate/rework shortcuts, generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
+        /** @description The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; only professional.script_reviewer candidateReview v1 and professional.episode_writer receipt-scoped local rework have explicit text candidate adapters. Other professional tasks cannot use candidate/rework shortcuts. No professional task may generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
         DramaProductionPrepareRequest: {
             branchId?: (string | "") | null;
             budget: {
@@ -79990,6 +80151,7 @@ export interface components {
                 id: string;
             } | null;
             planId?: (string | "") | null;
+            planSelection?: components["schemas"]["DramaTaskPlanSelection"] | null;
             /** Format: uuid */
             projectId: string;
             recheckFindingIds?: string[] | null;
@@ -80048,6 +80210,78 @@ export interface components {
             reason: string;
             /** Format: uuid */
             targetTaskId: string;
+        };
+        DramaTaskPlanOutputRef: {
+            /** Format: uuid */
+            artifactId: string;
+            generation: number;
+            /** Format: uuid */
+            taskId: string;
+        };
+        /** @description Read-only finite proposal. Local IDs are unique; dependencies name existing distinct steps and form a DAG. Nonempty planId requires a positive expectedPlanRevision. Output references require that same original author-private drama plan, original plan intent/local step, current task generation, original succeeded Run and real contract-passed artifact. Future or unrelated digests cannot satisfy dependencies. No command ID, budget, approval or model settings are accepted. */
+        DramaTaskPlanProposal: {
+            /** Format: uuid */
+            branchId: string;
+            expectedObjectRevision: number;
+            expectedPlanRevision?: number | null;
+            /** @description Nonblank valid UTF-8 without NUL; the server enforces at most 8000 UTF-8 bytes, not 8000 characters. */
+            goal: string;
+            planId?: (string | "") | null;
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            steps: components["schemas"]["DramaTaskPlanStep"][];
+            /** Format: uuid */
+            targetObjectId: string;
+        };
+        DramaTaskPlanReport: {
+            /** Format: uuid */
+            branchId: string;
+            configurationId: string;
+            intentDigest: string;
+            /** @constant */
+            maxConcurrent: 1;
+            /** @constant */
+            maxTasks: 16;
+            objectRevision: number;
+            /** Format: uuid */
+            projectId: string;
+            proposalDigest: string;
+            /** @constant */
+            schemaVersion: 1;
+            steps: components["schemas"]["DramaTaskPlanStepReport"][];
+            /** Format: uuid */
+            targetObjectId: string;
+            validationDigest: string;
+        };
+        DramaTaskPlanSelection: {
+            proposal: components["schemas"]["DramaTaskPlanProposal"];
+            selectedLocalId: string;
+            validationDigest: string;
+        };
+        DramaTaskPlanStep: {
+            dependsOn: string[];
+            /** @description Nonblank valid UTF-8 without NUL; the server enforces at most 8000 UTF-8 bytes, not 8000 characters. */
+            goal: string;
+            localId: string;
+            outputRef?: components["schemas"]["DramaTaskPlanOutputRef"] | null;
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            taskType: string;
+        };
+        DramaTaskPlanStepReport: {
+            /** Format: uuid */
+            candidateArtifactId?: string;
+            dependsOn: string[];
+            issues: {
+                code: string;
+                message: string;
+            }[];
+            localId: string;
+            policy?: components["schemas"]["DramaPreparePolicy"];
+            /** @enum {string} */
+            status: "ready" | "waiting_dependency" | "needs_input" | "completed" | "unavailable";
+            taskType: string;
         };
         EditLease: {
             /** Format: uuid */
@@ -101374,6 +101608,8 @@ export interface components {
                     written: boolean;
                 }[] | null;
                 canvasAgent?: {
+                    /** Format: int64 */
+                    loopPolicyVersion?: number;
                     mode: string;
                     /** Format: int64 */
                     schemaVersion: number;
@@ -105035,6 +105271,8 @@ export interface components {
                 personalAgent?: {
                     branchId?: string;
                     conversationId: string;
+                    /** Format: int64 */
+                    loopPolicyVersion?: number;
                     /** Format: int64 */
                     memoryEpoch: number;
                     memoryRevisions: {
@@ -113602,6 +113840,86 @@ export interface components {
             /** Format: int64 */
             expectedRevision: number;
         };
+        RuntimeCoreReadHarnessRunTraceCommand: {
+            commandId: string;
+            /** Format: int64 */
+            eventId: number;
+        };
+        RuntimeCoreReadHarnessRunTraceConversation: {
+            threadId: string;
+            turnId: string;
+        };
+        RuntimeCoreReadHarnessRunTraceIdentity: {
+            actorId: string;
+            branchId: string;
+            projectId: string;
+            runId: string;
+            workspaceId: string;
+        };
+        RuntimeCoreReadHarnessRunTraceOutput: {
+            adoption?: components["schemas"]["RuntimeCoreReadHarnessRunTraceCommand"] | null;
+            assetId: string;
+            entityId: string;
+            registration: components["schemas"]["RuntimeCoreReadHarnessRunTraceCommand"];
+            selected: boolean;
+            sha256: string;
+            status: string;
+            takeId: string;
+            /** Format: int64 */
+            takeRevision: number;
+            usages: components["schemas"]["RuntimeCoreReadHarnessRunTraceUsage"][] | null;
+        };
+        RuntimeCoreReadHarnessRunTraceProduction: {
+            /** Format: int64 */
+            generation?: number;
+            planId: string;
+            runId: string;
+            taskId?: string;
+        };
+        RuntimeCoreReadHarnessRunTraceRate: {
+            /** Format: int64 */
+            denominator: number;
+            /** Format: int64 */
+            numerator: number;
+        };
+        RuntimeCoreReadHarnessRunTraceRun: {
+            /** Format: date-time */
+            createdAt: string;
+            modality: string;
+            /** Format: int64 */
+            revision: number;
+            state: string;
+        };
+        RuntimeCoreReadHarnessRunTraceSource: {
+            available: boolean;
+            readOnly: boolean;
+            targets: components["schemas"]["RuntimeCoreReadHarnessRunTraceTarget"][] | null;
+        };
+        RuntimeCoreReadHarnessRunTraceTarget: {
+            entityId: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeCoreReadHarnessRunTraceUsage: {
+            /** Format: int64 */
+            durationTick: number;
+            kind: string;
+            playbackRate: components["schemas"]["RuntimeCoreReadHarnessRunTraceRate"];
+            /** Format: int64 */
+            revision: number;
+            /** Format: int64 */
+            sourceInTick: number;
+            /** Format: int64 */
+            sourceTimebase: number;
+            /** Format: int64 */
+            startTick: number;
+            takeId: string;
+            targetEntityId: string;
+            /** Format: int64 */
+            timebase: number;
+            trackId: string;
+            usageId: string;
+        };
         RuntimeCoreReadHarnessSandboxResource: {
             mediaType: string;
             sha256: string;
@@ -114966,6 +115284,8 @@ export interface components {
                 written: boolean;
             }[];
             canvasAgent?: {
+                /** Format: int64 */
+                loopPolicyVersion?: number;
                 mode: string;
                 /** Format: int64 */
                 schemaVersion: number;
@@ -118630,6 +118950,8 @@ export interface components {
                 branchId?: string;
                 conversationId: string;
                 /** Format: int64 */
+                loopPolicyVersion?: number;
+                /** Format: int64 */
                 memoryEpoch: number;
                 memoryRevisions: {
                     [key: string]: number;
@@ -121464,6 +121786,8 @@ export interface components {
                 written: boolean;
             }[];
             canvasAgent?: {
+                /** Format: int64 */
+                loopPolicyVersion?: number;
                 mode: string;
                 /** Format: int64 */
                 schemaVersion: number;
@@ -124704,6 +125028,8 @@ export interface components {
                 branchId?: string;
                 conversationId: string;
                 /** Format: int64 */
+                loopPolicyVersion?: number;
+                /** Format: int64 */
                 memoryEpoch: number;
                 memoryRevisions: {
                     [key: string]: number;
@@ -127104,6 +127430,17 @@ export interface components {
                 schemaVersion: number;
                 urls: string[];
             } | null;
+        };
+        RuntimeRunTraceV1: {
+            identity: components["schemas"]["RuntimeCoreReadHarnessRunTraceIdentity"];
+            nodeConversation?: components["schemas"]["RuntimeCoreReadHarnessRunTraceConversation"] | null;
+            omissions: string[] | null;
+            outputs: components["schemas"]["RuntimeCoreReadHarnessRunTraceOutput"][] | null;
+            production?: components["schemas"]["RuntimeCoreReadHarnessRunTraceProduction"] | null;
+            run: components["schemas"]["RuntimeCoreReadHarnessRunTraceRun"];
+            /** Format: int64 */
+            schemaVersion: number;
+            source: components["schemas"]["RuntimeCoreReadHarnessRunTraceSource"];
         };
         RuntimeSandboxCreated: {
             inspection: components["schemas"]["RuntimeSandboxInspection"];
@@ -131505,6 +131842,8 @@ export interface components {
             written: boolean;
         };
         RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1: {
+            /** Format: int64 */
+            loopPolicyVersion?: number;
             mode: string;
             /** Format: int64 */
             schemaVersion: number;
@@ -131900,6 +132239,7 @@ export interface components {
             } | null;
             memoryRetrieval?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MemoryRetrievalPinV1"] | null;
             planId?: string;
+            planSelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanSelection"] | null;
             recheckFindingIds?: string[] | null;
             replaceTaskId?: string;
             reworkReceiptId?: string;
@@ -131951,6 +132291,38 @@ export interface components {
             expectedContentRevision: number;
             newBlocks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock"][] | null;
             op: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanOutputRef: {
+            artifactId: string;
+            /** Format: int64 */
+            generation: number;
+            taskId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanProposal: {
+            branchId: string;
+            /** Format: int64 */
+            expectedObjectRevision: number;
+            /** Format: int64 */
+            expectedPlanRevision?: number;
+            goal: string;
+            planId?: string;
+            projectId: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            steps: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanStep"][] | null;
+            targetObjectId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanSelection: {
+            proposal: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanProposal"];
+            selectedLocalId: string;
+            validationDigest: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanStep: {
+            dependsOn: string[] | null;
+            goal: string;
+            localId: string;
+            outputRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanOutputRef"] | null;
+            taskType: string;
         };
         RuntimeWorkflowSource_orafo_internal_harness_ExperimentCase: {
             bindings: {
@@ -132707,6 +133079,8 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1: {
             branchId?: string;
             conversationId: string;
+            /** Format: int64 */
+            loopPolicyVersion?: number;
             /** Format: int64 */
             memoryEpoch: number;
             memoryRevisions: {
@@ -143643,6 +144017,76 @@ export interface operations {
                 content?: never;
             };
             /** @description Original admission/query unavailable or commit acknowledgement unknown; retain original IDs RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeCoreError"];
+                };
+            };
+        };
+    };
+    getRuntimeRunTrace: {
+        parameters: {
+            query: {
+                projectId: string;
+                branchId: string;
+            };
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verified metadata and explicit omissions, never private bodies */
+            200: {
+                headers: {
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeRunTraceV1"];
+                };
+            };
+            /** @description Invalid or extra query/body */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current identity required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current authority revoked */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original Run unavailable, foreign actor or scope mismatch */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current trace proof unavailable */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
             503: {
                 headers: {
                     [name: string]: unknown;

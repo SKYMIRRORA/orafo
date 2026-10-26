@@ -50,6 +50,9 @@ func canvasToolDefinitions() []ToolDefinition {
 		v := page(map[string]any{field: id()}, field)
 		v["properties"].(map[string]any)["limit"] = map[string]any{"type": "integer", "minimum": 1, "maximum": 4000}
 		v["properties"].(map[string]any)["offset"] = integer(10000000)
+		if field == "objectId" {
+			v["properties"].(map[string]any)["expectedRevision"] = map[string]any{"type": "integer", "minimum": 1}
+		}
 		return v
 	}
 	def := func(name, description string, schema map[string]any) ToolDefinition {
@@ -285,8 +288,16 @@ func canvasTextPage(text string, offset, limit int) map[string]any {
 	if end > len(runes) {
 		end = len(runes)
 	}
-	v := map[string]any{"text": string(runes[start:end]), "offset": offset, "limit": limit, "totalCharacters": len(runes), "truncated": end < len(runes), "unit": "unicode_characters"}
-	if end < len(runes) {
+	return canvasObservedTextPage(string(runes[start:end]), offset, limit, len(runes))
+}
+
+// Coverage describes this page only. Reaching the last page does not prove
+// that the caller read its prefix, even when truncated is false.
+func canvasObservedTextPage(text string, offset, limit, total int) map[string]any {
+	start := min(offset, total)
+	end := min(start+utf8.RuneCountInString(text), total)
+	v := map[string]any{"text": text, "offset": offset, "limit": limit, "totalCharacters": total, "truncated": end < total, "unit": "unicode_characters", "readRange": map[string]any{"start": start, "end": end}, "complete": offset == 0 && end == total, "omittedBeforeCharacters": start, "omittedAfterCharacters": total - end}
+	if end < total {
 		v["nextOffset"] = end
 	}
 	return v
@@ -298,14 +309,15 @@ func canvasTextBounds(offset, limit int) bool {
 
 func (r *Repository) canvasObjectRead(ctx context.Context, scope Scope, raw string) (map[string]any, error) {
 	var in struct {
-		ObjectID string `json:"objectId"`
-		Offset   int    `json:"offset"`
-		Limit    int    `json:"limit"`
+		ObjectID         string `json:"objectId"`
+		Offset           int    `json:"offset"`
+		Limit            int    `json:"limit"`
+		ExpectedRevision *int64 `json:"expectedRevision"`
 	}
 	if e := canvasDecodeArgs(raw, &in, "objectId", "offset", "limit"); e != nil {
 		return nil, e
 	}
-	if !personalID(in.ObjectID) || !canvasTextBounds(in.Offset, in.Limit) {
+	if !personalID(in.ObjectID) || !canvasTextBounds(in.Offset, in.Limit) || in.ExpectedRevision != nil && *in.ExpectedRevision < 1 {
 		return nil, canvasSchemaError()
 	}
 	var title, kind, text, contentFormat string
@@ -318,11 +330,15 @@ func (r *Repository) canvasObjectRead(ctx context.Context, scope Scope, raw stri
 	if e != nil {
 		return nil, e
 	}
-	page := map[string]any{"text": text, "offset": in.Offset, "limit": in.Limit, "totalCharacters": total, "truncated": in.Offset+utf8.RuneCountInString(text) < total, "unit": "unicode_characters"}
-	if in.Offset+utf8.RuneCountInString(text) < total {
-		page["nextOffset"] = in.Offset + utf8.RuneCountInString(text)
+	if in.ExpectedRevision != nil && *in.ExpectedRevision != revision {
+		return nil, &RuntimeError{"SOURCE_REVISION_CONFLICT", "对象已换版，请从新版本首段重新读取；未把不同版本拼成全文"}
 	}
-	return map[string]any{"objectId": in.ObjectID, "title": title, "titleTruncated": titleTruncated, "kind": kind, "revision": revision, "content": page, "contentFormat": contentFormat, "coverage": []string{"saved_entity_visible_text"}, "notRead": []string{"embedded_chat_history", "studio_ui_metadata", "structured_script_documents", "structured_speech_documents", "arbitrary_properties", "media_pixels"}}, nil
+	page := canvasObservedTextPage(text, in.Offset, in.Limit, total)
+	notRead := []string{"embedded_chat_history", "studio_ui_metadata", "structured_script_documents", "structured_speech_documents", "arbitrary_properties", "media_pixels"}
+	if page["complete"] != true {
+		notRead = append(notRead, "visible_text_outside_returned_range")
+	}
+	return map[string]any{"objectId": in.ObjectID, "title": title, "titleTruncated": titleTruncated, "kind": kind, "revision": revision, "content": page, "contentFormat": contentFormat, "coverage": []string{"saved_entity_visible_text"}, "notRead": notRead}, nil
 }
 
 func (r *Repository) canvasList(ctx context.Context, scope Scope, name string, in canvasListArgs) (map[string]any, error) {

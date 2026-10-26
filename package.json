@@ -18,7 +18,7 @@
     "migrate:samples": "node scripts/migrate-8089-samples.mjs",
     "dev:web": "npm run dev -w orafo-web",
     "build": "npm run build -w orafo-web",
-    "test": "node --test scripts/lib/env-file.test.mjs scripts/lib/png.test.mjs scripts/lib/dev-session.test.mjs scripts/mock-providers.test.mjs scripts/renderer-test-env.test.mjs scripts/check-deploy.test.mjs scripts/check-release.test.mjs scripts/seal-film-recovery.test.mjs scripts/capture-film-receipts.test.mjs scripts/creation-storage-guard.test.mjs scripts/home-data.test.mjs && npm run test:cli && npm run test -w orafo-web",
+    "test": "node --test scripts/git-sync-status.test.mjs scripts/lib/env-file.test.mjs scripts/lib/png.test.mjs scripts/lib/dev-session.test.mjs scripts/mock-providers.test.mjs scripts/renderer-test-env.test.mjs scripts/check-deploy.test.mjs scripts/check-release.test.mjs scripts/seal-film-recovery.test.mjs scripts/capture-film-receipts.test.mjs scripts/creation-storage-guard.test.mjs scripts/home-data.test.mjs && npm run test:cli && npm run test -w orafo-web",
     "data:home:check": "node scripts/home-data.mjs check",
     "data:home:place": "node scripts/home-data.mjs place",
     "data:home:install-hook": "node scripts/home-data.mjs install-hook",
@@ -35,7 +35,9 @@
     "cli:catalog": "node scripts/update-cli-catalog.mjs",
     "cli:catalog:check": "node scripts/update-cli-catalog.mjs --check",
     "cli:package:check": "node scripts/check-cli-package.mjs",
-    "e2e": "playwright test -c e2e/playwright.config.ts"
+    "e2e": "playwright test -c e2e/playwright.config.ts",
+    "sync:check": "node scripts/git-sync-status.mjs",
+    "sync:fetch": "node scripts/git-sync-status.mjs --fetch"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0"

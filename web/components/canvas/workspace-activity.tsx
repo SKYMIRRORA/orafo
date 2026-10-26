@@ -21,7 +21,7 @@ import {
 import type { Snapshot } from '@/lib/orafo/types';
 import './workspace-activity.css';
 
-type Props = { projectId: string; branchId: string; onFocus: (id: string) => void; onSave?: (options?: CreationVersionSaveOptions) => Promise<Snapshot>; saveBlockedReason?: string; onOpenProject?: (id: string) => void };
+type Props = { projectId: string; branchId: string; onFocus: (id: string) => void; onSave?: (options?: CreationVersionSaveOptions) => Promise<Snapshot>; saveBlockedReason?: string; onOpenProject?: (id: string) => void; onOpenRun?: (runId: string) => void | Promise<void> };
 type Media = { id: string; name: string; mimeType: string; projectId?: string };
 const format = (value: string) => Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '时间未记录';
 const states: Record<string, string> = { ...activityState, recorded: '已记录', pausing: '正在暂停', cancel_requested: '正在取消', prepared: '待发布', published: '已发布', revoked: '已撤回', expired: '已到期', completed: '已完成', started: '已开始', accepted: '已接收', dispatched: '已派发', unknown: '结果待核对' };
@@ -37,9 +37,9 @@ const downloadBlob = (blob: Blob, name: string) => {
 // Scope changes discard dialogs and every pending asynchronous continuation.
 export function WorkspaceActivity(props: Props) { return <ActivityScope key={`${props.projectId}:${props.branchId}`} {...props} />; }
 
-export function CreationProcessList({ items, objects = [], assets = [], onFocus, onPreview }: {
+export function CreationProcessList({ items, objects = [], assets = [], onFocus, onPreview, onOpenRun }: {
   items: ProcessStep[]; objects?: { id: string; title: string; located?: boolean }[]; assets?: Media[];
-  onFocus?: (id: string) => void; onPreview?: (asset: Media) => void;
+  onFocus?: (id: string) => void; onPreview?: (asset: Media) => void; onOpenRun?: (runId: string) => void | Promise<void>;
 }) {
   const names = new Map(objects.map(object => [object.id, object])), media = new Map(assets.map(asset => [asset.id, asset]));
   return <div className="workspace-activity-list">{items.map(entry => <article className={`workspace-activity-item is-${entry.kind}`} key={entry.id}>
@@ -49,6 +49,7 @@ export function CreationProcessList({ items, objects = [], assets = [], onFocus,
         {entry.detail && <p className="workspace-activity-detail">{entry.detail}</p>}<div className="workspace-activity-targets">{entry.objectIds.map(id => { const object = names.get(id); return onFocus && object?.located ? <button key={id} type="button" onClick={() => onFocus(id)}><Focus size={12} />{object.title}</button> : <span key={id}>{object?.title || `原对象 ${id.slice(0, 8)}`}</span>; })}</div>
         <div className="workspace-activity-artifacts">{entry.artifactIds.map(id => { const asset = media.get(id); return asset && onPreview ? <button key={id} type="button" onClick={() => onPreview(asset)}>{asset.mimeType.startsWith('image/') ? <ImageIcon size={20} /> : asset.mimeType.startsWith('video/') ? <Video size={20} /> : <Music2 size={20} />}<span>{asset.name || '原结果素材'}</span></button> : <span key={id}>结果素材 {id.slice(0, 8)}</span>; })}</div>
         <p className="workspace-activity-source">原回执 {entry.sourceId}{entry.runId ? ` · 原任务 ${entry.runId}` : ''}</p>
+        {entry.runId && onOpenRun && <button type="button" data-trace-run={entry.runId} onClick={() => { void Promise.resolve(onOpenRun(entry.runId!)).catch(() => undefined); }}>查看原任务去向</button>}
       </div></details></article>)}</div>;
 }
 
@@ -61,7 +62,7 @@ export function CreationSharePreview({ share }: { share: CreationShare }) {
   </div>;
 }
 
-function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason, onOpenProject }: Props) {
+function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason, onOpenProject, onOpenRun }: Props) {
   const [tab, setTab] = useState<'process' | 'versions' | 'shares'>('process');
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null), [page, setPage] = useState<ProcessPage | null>(null);
   const [versions, setVersions] = useState<CreationVersion[]>([]), [shares, setShares] = useState<CreationShare[]>([]);
@@ -153,7 +154,7 @@ function ActivityScope({ projectId, branchId, onFocus, onSave, saveBlockedReason
     {tab === 'process' && <><p className="workspace-activity-coverage">当前作者可见的原始回执，按服务端顺序逐页读取。展开只用于回看，不执行工具。</p>
       {coverage && <div className="creation-process-coverage"><span>项目版本 {coverage.projectRevision}</span><span>{coverage.commandCount} 次修改</span><span>{coverage.runCount} 个任务</span><span>{coverage.eventCount} 条步骤</span><span>{coverage.attemptCount} 次调用</span><small>读取截至 {format(coverage.asOf)}</small></div>}
       {coverage && (!coverage.complete || coverage.omissions.length > 0) && <div className="workspace-activity-omissions"><strong>当前记录范围</strong><ul>{coverage.omissions.map((item, index) => <li key={index}>{item}</li>)}</ul>{!coverage.complete && <p>记录覆盖尚不完整，不能据此认定全部步骤均已记录。</p>}</div>}
-      {page?.items.length ? <CreationProcessList items={page.items} objects={objects} assets={assets} onFocus={onFocus} onPreview={setPreview} /> : <Empty busy={loading} title="这里还没有创作步骤" body="保存编辑、上传素材或进行创作后，可在这里找到真实记录。" />}
+      {page?.items.length ? <CreationProcessList items={page.items} objects={objects} assets={assets} onFocus={onFocus} onPreview={setPreview} onOpenRun={onOpenRun} /> : <Empty busy={loading} title="这里还没有创作步骤" body="保存编辑、上传素材或进行创作后，可在这里找到真实记录。" />}
       {page?.nextCursor && <button className="creation-process-more" type="button" disabled={moreBusy || loading} onClick={() => void more()}>{moreBusy && <LoaderCircle size={16} className="is-spinning" />}读取更多步骤</button>}{page && <p className="workspace-activity-note">已读取 {page.items.length} 条{page.nextCursor ? '，仍有更多记录' : '，已读到本次范围末尾'}。</p>}</>}
     {tab === 'versions' && <div className="creation-version-section"><div className="creation-version-save"><div><h2>留下一个创作版本</h2><p>先保存并核对当前项目，再冻结过程、对象和结果。不会触发生成。</p></div><label>版本名称<input value={name} maxLength={80} readOnly={!!pendingSave} onChange={event => setName(event.target.value)} placeholder="例如：第一版粗剪" /></label><button className="is-primary" type="button" disabled={!!action || !onSave || !!saveBlockedReason || !pendingSave && !name.trim()} onClick={() => void save()}>{action === 'save' ? <LoaderCircle size={16} className="is-spinning" /> : <Save size={16} />}{pendingSave ? '核对原保存' : retryRefusedEdits ? '重新保存当前版本' : '保存当前版本'}</button>{saveBlockedReason && <p className="workspace-activity-note">{saveBlockedReason}</p>}{pendingSave && <p className="workspace-activity-note">原保存结果待核对，继续使用同一次保存身份。</p>}{!pendingSave && retryRefusedEdits && <p className="workspace-activity-note">上次保存前检查未通过。修正后可重新保存，仍会核对权限与项目版本。</p>}</div>
       <div className="creation-version-list-heading"><h2>已保存版本</h2><button type="button" disabled={selected.length !== 2 || !!action} onClick={() => void compare()}>比较所选 {selected.length}/2</button></div>
