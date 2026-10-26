@@ -77,7 +77,8 @@ func TestEveryProfessionalPayloadHasDistinctRequiredTypedFields(t *testing.T) {
 			}
 			assertProfessionalResult(t, d, payload, true)
 			properties := d.PayloadSchema["properties"].(map[string]any)
-			for name := range properties {
+			for _, required := range d.PayloadSchema["required"].([]any) {
+				name := required.(string)
 				bad := cloneMap(payload)
 				delete(bad, name)
 				assertProfessionalResult(t, d, bad, false)

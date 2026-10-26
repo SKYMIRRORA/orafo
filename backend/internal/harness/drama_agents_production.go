@@ -142,6 +142,11 @@ func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run
 		return invocationError("DRAMA_SOURCE_CONFLICT", "固定正文或结构化剧本已换版")
 	}
 	for _, res := range b.Resources {
+		if res.Kind == "professional_previous" {
+			if err := professionalPreviousSourceTx(ctx, tx, run.ProductionDomain.InvocationID, b, res); err != nil {
+				return err
+			}
+		}
 		if res.Kind == "drama_finding" {
 			var raw []byte
 			var resolved bool

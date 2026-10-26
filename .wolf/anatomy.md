@@ -1687,3 +1687,15 @@
 - `scripts/git-sync-status.test.mjs` — Real temporary Git regressions for sync safety, divergence, merge/marker state and credential redaction.
 - `docs/handoffs/2026-10-26-sync-and-remaining-work.md` — Current32-group task audit, sync commands, protected active work and exact completion conditions.
 - `web/lib/orafo/timeline-audio-preview.ts` — Scoped0–4 same-origin preview gain and Activity/StrictMode media lifecycle.
+
+## R-1026-02 第二批新增文件（无hooks，手工增量）
+
+- `backend/internal/harness/drama_task_plan.go` — 有限DAG、当前策略、真实原产物证明及prepare/admit同Tx复核。
+- `backend/internal/harness/drama_task_plan_http.go` — 已鉴权只读校验POST，严格256KiB。
+- `backend/internal/harness/drama_task_plan_test.go` / `drama_task_plan_pg_test.go` — 图/边界与真实PG、原HTTP准备回执、未知/来源/原身份验证。
+- `backend/internal/harness/drama_professional_review.go` — opt-in专业文字candidateReview、JSON Pointer、局部返工和完整closure派生。
+- `backend/internal/harness/drama_professional_review_test.go` / `drama_professional_review_pg_test.go` — 新专业协议与原Run/Task代次/回执闭环。
+- `backend/internal/httpapi/drama_task_plan_openapi.go` / `drama_task_plan_openapi_test.go` — 只读proposal公开合同与原prepare接线。
+- `web/lib/orafo/drama-task-plan.ts` / `drama-task-plan.test.ts` — typed有限计划/作用域与草稿、API校验和显式选择。
+- `web/components/canvas/drama-task-plan.tsx` — 原文字任务内计划保稿/依赖/报告与明确选择，不自动执行。
+- `e2e/agent-task-plan.spec.ts` / `agent-task-plan.config.ts` — 自有5311真App+mockAPI三宽与原prepare恢复。

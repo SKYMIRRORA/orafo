@@ -255,6 +255,28 @@ func (a *Activities) finishProviderResponse(ctx context.Context, run Run, attemp
 		}
 		return attemptStep(attempt), nil
 	}
+	// New assistant policies store text replies in the original PostgreSQL
+	// attempt before tools. A missing worker-local spool is then recoverable
+	// without another model request. Binary results retain their original path.
+	if agentDurableLoop(run) && len(result.Artifacts) == 0 {
+		attempt.Result = result
+		var e error
+		attempt, e = a.Repo.persistAgentReply(ctx, run, attempt)
+		if e != nil {
+			var rejected *RuntimeError
+			if !errors.As(e, &rejected) {
+				// A temporary database fault must not discard a complete reply.
+				// Keep the original local recovery path as a fallback; an explicit
+				// purge/plan rejection must never restore the payload to disk.
+				if spoolError := a.saveSpool(attempt.OperationID, result); spoolError != nil {
+					return StepResult{}, fmt.Errorf("provider output received; original database and local receipts unavailable, do not regenerate: %w", errors.Join(e, spoolError))
+				}
+				return StepResult{}, fmt.Errorf("provider output received; original local receipt retained pending database recovery, do not regenerate: %w", e)
+			}
+			return StepResult{}, fmt.Errorf("provider output received; original reply could not be retained, do not regenerate: %w", e)
+		}
+		return a.finalize(ctx, run, attempt)
+	}
 	if e := a.saveSpool(attempt.OperationID, result); e != nil {
 		return StepResult{}, fmt.Errorf("provider output received; durable spool unavailable, do not regenerate: %w", e)
 	}
