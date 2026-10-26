@@ -1488,3 +1488,5 @@ description: chronological action log per session, consolidated weekly
 | 07:16Z | R03合211864后4250Web/32App/192Go及803合同CLI已核，准备main交付 | docs/handoffs/R-1024-03-unfinished-completion.md | verified latest source, not local deployment | ~600 |
 
 | 08:24 | R09/R03核最新主线与56本机工作树，修0–4预览及隐藏卸载，新增只读同步检查与32组现况 | scripts/git-sync-status.mjs; docs/handoffs/2026-10-26-sync-and-remaining-work.md | 正常合主线028a5bc8/准确CI40292467267成功，原shared/R12保持；第二实体电脑/其余业务条件未冒验 | ~8000 |
+
+| 17:12 SGT | R04/G5清理事故外部保全后恢复并正常合主线，原Run证明到精确usage真实2UI通过；22Go+HTTP1/4325Web，旧unknown及失败保留，自有服务已停；Git待实际交付 | run_trace / RunTraceDialog / Workbench / R04交接 | 有边界，未共享部署 | ~40000 |

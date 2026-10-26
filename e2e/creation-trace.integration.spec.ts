@@ -164,19 +164,21 @@ test("真实候选、采用和两处剪辑沿同一原任务互链，定位只�
 
 test("来源读取丢响应后只GET原任务，刷新从历史回读同原ID且不采用或重派", async ({ page, context }) => {
   const source = await actualCandidate(page, context.request), before = await snapshot(context.request, source.project), beforeRuns = await runs(context.request, source.project), beforeBilling = await get(context.request, "/billing");
-  const preview = await openCandidate(page, source), reads: string[] = []; let lost = false;
+  const preview = await openCandidate(page, source), reads: string[] = [], losses: { runId: string; url: string }[] = []; let loseInitialReads = true;
   page.on("request", request => { if (request.method() === "GET" && new URL(request.url()).pathname === tracePath(source)) reads.push(request.url()); });
   const writes = watchCreativeWrites(page);
   await page.route(`**${tracePath(source)}?*`, async route => {
-    if (route.request().method() !== "GET" || lost) return route.continue();
-    const original = await route.fetch(); expect(original.ok(), await original.text()).toBe(true); expect((await original.json()).identity.runId).toBe(source.runId); lost = true; await route.abort("connectionfailed");
+    if (route.request().method() !== "GET" || !loseInitialReads) return route.continue();
+    const original = await route.fetch(); expect(original.ok(), await original.text()).toBe(true); expect((await original.json()).identity.runId).toBe(source.runId);
+    losses.push({ runId: source.runId, url: route.request().url() }); await route.abort("connectionfailed");
   });
   await sourceButton(preview, source).click(); await expect(tracing(page).getByRole("alert")).toBeVisible();
-  await expect(tracing(page).locator("[data-trace-take]")).toHaveCount(0); expect(reads).toHaveLength(1);
+  await expect(tracing(page).locator("[data-trace-take]")).toHaveCount(0); expect(reads).toHaveLength(2); expect(losses).toHaveLength(2);
+  loseInitialReads = false;
   const recovered = await readByClick(page, source, tracing(page).getByRole("button", { name: "重新读取原任务去向", exact: true }));
-  expect(reads).toHaveLength(2); expect(recovered.outputs[0]).toMatchObject({ takeId: source.take.id, assetId: source.asset.id, selected: false, usages: [] });
+  expect(reads).toHaveLength(3); expect(recovered.outputs[0]).toMatchObject({ takeId: source.take.id, assetId: source.asset.id, selected: false, usages: [] });
   await closeTrace(page); await page.reload(); await expect(node(page, source.entityId)).toBeVisible(); await expect(tracing(page)).toHaveCount(0);
-  const refreshed = await fromHistory(page, source); expect(refreshed.identity).toEqual(recovered.identity); expect(refreshed.outputs).toEqual(recovered.outputs); expect(reads).toHaveLength(3);
+  const refreshed = await fromHistory(page, source); expect(refreshed.identity).toEqual(recovered.identity); expect(refreshed.outputs).toEqual(recovered.outputs); expect(reads).toHaveLength(4);
   expect(await snapshot(context.request, source.project)).toEqual(before); expect(await runs(context.request, source.project)).toEqual(beforeRuns); expect(await get(context.request, "/billing")).toEqual(beforeBilling); expect(writes.posts).toEqual([]); writes.stop();
-  await attach("original-trace-GET-only-recovery.json", { projectId: source.project.id, branchId: source.project.branchId, runId: source.runId, lostOriginalRead: lost, reads, recovered, refreshed, creativePOSTs: writes.posts, newRuns: 0, newBilling: 0, automaticAdoption: false });
+  await attach("original-trace-GET-only-recovery.json", { projectId: source.project.id, branchId: source.project.branchId, runId: source.runId, lostOriginalRead: losses.length > 0, losses, reads, recovered, refreshed, creativePOSTs: writes.posts, newRuns: 0, newBilling: 0, automaticAdoption: false });
 });

@@ -1,6 +1,6 @@
 # ORAFO 未完成任务总交接
 
-2026-10-26，R-1023-04 G5/I03进度前进：私有原Run去向已从原候选/生成历史/当前过程/已核会话接入，实际登记原件、原采用与当前选用及精确usage分别核对，fresh读取原时间线后定位。恢复树专项检查已过、普通页面重验中；完整thread/Production导航、公开分享sourceEpoch/outbox撤回、共享部署及商业质量仍分别待接或待验，不把本批私有读链记为G5全部完成。[现行交接](R-1023-04-conversation-assets-integration.md)。
+2026-10-26，R-1023-04 G5/I03进度前进：私有原Run去向已从原候选/生成历史/当前过程/已核会话接入，实际登记原件、原采用与当前选用及精确usage分别核对，fresh读取原时间线后定位。恢复树Go专项22项、真实HTTP1项及普通页面2条已通过；完整thread/Production导航、公开分享sourceEpoch/outbox撤回、共享部署及商业质量仍分别待接或待验，不把本批私有读链记为G5全部完成。[现行交接](R-1023-04-conversation-assets-integration.md)。
 
 2026-10-26现行核对：[双机同步与32组剩余执行清单](2026-10-26-sync-and-remaining-work.md)区分已入主线、原活跃尾修、当前部署与真实未完。下方旧时点保留历史；DOCX/EPUB、多图准入、#features/CI及多项修复已有新证，不再从旧列表重复开发。
 
