@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { novelDocxOriginSchema, validateNovelImportOrigin } from './novel-import-origin';
+import { novelImportOriginSchema, validateNovelImportOrigin } from './novel-import-origin';
 import type { NovelCanon, NovelSettings } from './novel-adaptation';
 import type { NovelSource } from './novel-source';
 import type { NovelEditBaseline, NovelEpisodeView, NovelWorkspaceState } from './novel-workflow';
@@ -16,7 +16,7 @@ const text = (max = 10000) => z.string().max(max), integer = z.number().int().no
 const settings = z.object({ direction: z.enum(['condense', 'expand', 'conflict', 'hook']), episodeCount: z.number().finite(), secondsPerEpisode: z.union([z.literal(30), z.literal(60), z.literal(90)]), audience: text(), genre: text(), era: text(), style: text(), structure: text(), preserve: text() });
 const range = z.object({ start: integer, end: integer });
 const source = z.object({ schemaVersion: z.literal(1), id: text(200), fileName: text(2000), revision: integer, chapterRevision: integer, offsetUnit: z.literal('unicode_scalar'), rawText: text(8 * 1024 * 1024), rawHash: text(64), rawByteLength: integer, rawScalarLength: integer, normalizedText: text(8 * 1024 * 1024), normalizedHash: text(64), scalarLength: integer, normalizedByteLength: integer,
-  importOrigin: novelDocxOriginSchema.optional(),
+  importOrigin: novelImportOriginSchema.optional(),
   normalization: z.object({ version: z.literal(1), rules: z.array(text(1000)).max(100), spans: z.array(range.extend({ rawStart: integer, rawEnd: integer, kind: z.enum(['identity', 'crlf', 'cr', 'bom']) })).max(2000000) }),
   chapters: z.array(range.extend({ id: text(200), title: text(), kind: z.enum(['volume', 'chapter', 'heading', 'frontmatter', 'untitled', 'manual']), level: integer, parentId: text(200).optional(), headingEnd: integer.optional(), number: integer.optional() })).max(200000),
   paragraphs: z.array(range.extend({ id: text(200), chapterId: text(200) })).max(2000000), needsManualChaptering: z.boolean(), issues: z.array(z.object({ code: z.enum(['duplicate-title', 'numbering-gap', 'manual-chapters-needed']), message: text(), chapterIds: z.array(text(200)) })).max(200000),
