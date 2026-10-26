@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { CliError } from './client.mjs';
-import { booleanOptions } from './commands.mjs';
 import { creativeCommandDefinitions } from './workflow-registry.mjs';
 
 export const workflowOptions = [...new Set(creativeCommandDefinitions().flatMap(item => item.options))];
-export const workflowBooleanOptions = workflowOptions.filter(name => booleanOptions.has(name));
+// Preserve the original SDK export. Complete per-command flag types are
+// discovered through commands/registry, which also include all and dry-run.
+export const workflowBooleanOptions = ['wait', 'replace-selected'];
 export const workflowHelp = `Creative workflows:
   projects list | create --name NAME [--kind narrative] | get PROJECT_ID
   entities list|get|create|update --project ID [--entity ID] [--type shot] [--title TEXT]

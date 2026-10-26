@@ -55,3 +55,19 @@
 2026-10-26（Asia/Singapore）：首批实现7ae4541e与合最新主线的实现提交4ead2930b6091bb205f883bb3dcf1b5dee455304已实际推送origin的codex/cli-mcp-redesign-20261026，git ls-remote回读同SHA。该提交含主线6e1770fd并保留双方功能；本次仅推任务分支，未推master、未部署共享主站。后续这条文字回执的提交号按git log读取，不改写已推历史。
 
 原目录2041f1a5及其WIP/本机媒体、依赖、证据未纳入此推送；本任务树tracked/暂存清洁，仅evidence本机产物未跟踪，按数据留家规范不入库。接手工具先读本固定交接、现行R-1018-14与本任务分支，实体Claude/Codex宿主、真实付费、客户端持久意图及高级编排边界不由Git推送解除。
+
+## 10-26继续完成全部工作流余项
+
+用户明确要求「你都搞完好吧 不搞完不许结束」，沿同目标继续。前文“持久意图/高级编排未接”均为首批历史；现已实现私有tasks、图片批次、专业媒体、上传与实际交付、固定render及持续事件读取，不作为未完成设计交回用户。完整命令/输入和副作用见 packages/cli/README.md 与同日系统设计。
+
+新增实现以590731fd checkpoint；普通merge51f20b1e为143b8ceb，保留主线智能体/文档/媒体修复与双方记录。OpenAPI/双TS/catalog/进度从合后真实源重生：805操作/737路径/2150schema、0supplement/未注册。CLI/SDK/stdio共同命令57条，原九工具兼容；HTTP MCP/小拍沿各自原授权协议。
+
+持久意图使用fresh账号/服务/工作室/scope、私有ACL、唯一Run索引、原request SHA与发送前durable marker；进程强杀后只GET原Run，不重置unknown或恢复批准。图片批次同卡2–4图核完整ExpectedQuote；专业prepare记录准备不建Run，原get可接明确admit。上传只resume原文件/原ID的未确认片，下载核真实文件SHA；固定导出版本2–6，字幕2–5，项目导出为当前一致快照。SSE按条数/时间/字节有界、原int64游标不经浮点，协作snapshot不冒历史。
+
+已完成的专项分别为媒体25、真实stdio高级整链11、交付28、SSE27、本机意图与入口26，新增均0skip；数字属于各自用例集合，最终整套不相加冒充更多覆盖。新Go上传kind与SSE合同纯测通过；第一次独占PG后端HTTP49/harness88共137个含子项通过、0skip，容器已按owner删除，日志 `.local/cli-mcp-redesign/domain-go-1793008402550`。合main后会从新源再跑，不能用前轮数字代替。
+
+最终合包第一轮 `.local/cli-mcp-redesign/verification-1793010367663`：372 CLI中367pass/1fail/4原条件skip；其余catalog/offline包/features/home-data/diff均退出0，代码摘要稳定。唯一失败为本轮扩大原workflowBooleanOptions导出破坏旧2项精确兼容，已恢复原export，新registry仍完整；原36工作流复验全绿，继续整套。
+
+同源owned API/worker首轮两live：MCP通过、CLI在签发read token失败（HTTP400），未改断言。真实独占PG/API复现为新账号没有订阅，membership_capacity「这一档不能签发密钥」，不是权限校验可放宽；原始日志与诊断保留，所有自有PID/容器已清理。下一轮仅在owned测试DB以真实capacity测试fixture建立yufeng测试订阅，先保未订阅拒绝负例，再按原201/403/撤销等断言跑两整链；不做真实支付，不改共享账号。
+
+Linux预检首轮因cached Node镜像没有Git而未进入测试，已清理owned容器并补独占派生测试镜像的真实Git运行依赖，最终测试仍network none/read-only root/tmpfs/nonroot且不挂载host目录；环境准备不计产品通过。最终Windows/Linux/两live与合main Go结果、源码SHA和资源清理将在下节补回。

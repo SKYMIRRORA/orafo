@@ -2,6 +2,54 @@
   "version": 1,
   "bugs": [
     {
+      "id": "cli-linux-runtime-preflight-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Cached Linux Node test image had no Git; initial environment check failed before tests.",
+      "file": "isolated Linux CLI verification environment",
+      "root_cause": "Complete CLI version tests require an actual Git runtime.",
+      "fix": "Retain environment failure; prepare Git from signed official distro repositories in an owned derived image, preserve network-none/nonroot/read-only execution and exact owner cleanup.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-live-entitlement-fixture-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Real isolated CLI live failed issuing a read key: HTTP400 membership_capacity; MCP live passed.",
+      "file": "packages/cli/test/live.test.mjs; isolated live test fixture",
+      "root_cause": "Fresh setup account had no subscription and correctly had zero token seats; old live fixture assumed read/write token entitlement.",
+      "fix": "Preserve the real rejection and original test assertions; seed only the owned test database with the existing yufeng capacity fixture before rerunning both live suites.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-legacy-boolean-export-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Final CLI regression: 367 pass, 1 fail, 4 platform/live skips; workflowBooleanOptions returned four names instead of two.",
+      "file": "packages/cli/src/workflows.mjs",
+      "root_cause": "A metadata cleanup changed an existing SDK export while the new registry already supplied complete types.",
+      "fix": "Restore the exact original wait/replace-selected export; keep the complete new command registry; 36 original workflow tests pass, full regression must rerun.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
       "id": "cli-advanced-test-oracles-20261026",
       "timestamp": "2026-10-26T10:24:58.958Z",
       "error_message": "Initial advanced tests expected invalid_output/schema_validation_failed and used a wrong test token environment key.",
