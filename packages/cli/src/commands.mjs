@@ -36,7 +36,7 @@ command('entities get', [...project, ...branch, ...entity], 0, 1);
 command('entities create', [...project, ...branch, ...entity, 'id', 'type', 'title', 'content', 'properties', 'data', 'x', 'y', 'command-id', 'correlation-id', 'dry-run'], 0, 0, { mutation: true });
 command('entities update', [...project, ...branch, ...entity, 'title', 'content', 'properties', 'data', 'command-id', 'correlation-id', 'dry-run'], 0, 1, { mutation: true });
 for (const action of ['capabilities', 'tools', 'skills', 'usage']) command(`runtime ${action}`, ['skills', 'usage'].includes(action) ? [...project] : []);
-command('runtime list', [...project, ...branch]);
+command('runtime list', [...project, ...branch, 'limit', 'cursor', 'all']);
 command('runtime run', [...generation, ...reference, 'modality', 'size', 'ratio', 'resolution', 'duration', 'duration-seconds', 'voice', 'language', 'reference-asset-ids', 'image-edit'], 0, 1, { mutation: true });
 for (const action of ['get', 'events', 'inputs', 'attempts']) command(`runtime ${action}`, [...run, ...project, ...branch, ...(action === 'events' ? ['after'] : [])], 0, 1);
 command('runtime wait', [...run, ...project, ...branch, 'wait-timeout', 'poll-interval'], 0, 1);
@@ -48,6 +48,7 @@ for (const kind of ['text', 'image', 'video', 'speech']) {
     : kind === 'speech' ? ['voice', 'language'] : [];
   command(`generate ${kind}`, [...generation, ...controls], 0, Infinity, { mutation: true });
 }
+command('generate prepare', [...generation.filter(name => !wait.includes(name)), ...reference, 'modality', 'size', 'ratio', 'resolution', 'duration', 'duration-seconds', 'voice', 'language', 'reference-asset-ids', 'image-edit'], 0, 1, { mutation: false });
 command('candidates list', [...project, ...branch, ...entity, 'status']);
 command('candidates select', [...project, ...branch, ...entity, 'take', 'take-id', 'replace-selected', 'command-id', 'correlation-id', 'dry-run'], 0, 1, { mutation: true });
 command('candidates clear', [...project, ...branch, ...entity, 'command-id', 'correlation-id', 'dry-run'], 0, 1, { mutation: true });
@@ -91,7 +92,8 @@ export function validateCommand(args, options) {
   if (options.data !== undefined && (options.form || options.file) || options['body-file'] !== undefined && (options.form || options.file)) invalid('Choose JSON --data, multipart --form/--file, or --body-file.');
   if (options['content-type'] !== undefined && options['body-file'] === undefined) invalid('--content-type requires --body-file; JSON and multipart manage their content type.');
   if (options['dry-run'] && options.wait) invalid('--dry-run cannot be combined with --wait.');
-  if (options.all && (options.limit !== undefined || options.offset !== undefined)) invalid('--all cannot be combined with --limit or --offset.');
+  if (key !== 'runtime list' && options.all && (options.limit !== undefined || options.offset !== undefined)) invalid('--all cannot be combined with --limit or --offset.');
+  if (key === 'generate prepare' && positional.length && !['text', 'image', 'video', 'speech', 'audio', 'tts'].includes(positional[0])) invalid('Generation preparation accepts one modality, not positional prompt text. Use --prompt or --data.');
   if ((options['wait-timeout'] !== undefined || options['poll-interval'] !== undefined) && !options.wait && key !== 'runtime wait') invalid('Wait controls require --wait or runtime wait.');
   if (options['image-edit'] !== undefined && budgets.some(name => options[name] !== undefined)) invalid('Image edit uses a fixed backend recipe; do not supply budget overrides.');
   if (key === 'auth login' && options.data !== undefined && (options['name-env'] !== undefined || options['password-env'] !== undefined)) invalid('Choose credentials JSON or credential environment names.');
@@ -111,11 +113,11 @@ export function validateCommand(args, options) {
     else if (key.startsWith('entities ')) dataAllowed = ['data', ...project, ...branch, ...entity, 'id', 'command-id', 'correlation-id', 'dry-run'];
     if (dataAllowed) {
       for (const name of Object.keys(options)) if (!globalOptions.includes(name) && !dataAllowed.includes(name)) invalid(`--${name} cannot override --data for ${key}; put the complete field in the JSON body.`);
-      if (positional.length && (key === 'runtime run' || key.startsWith('generate ') || key === 'projects create')) invalid('Positional content cannot be combined with --data.');
+      if (positional.length && (key === 'runtime run' || key.startsWith('generate ') && key !== 'generate prepare' || key === 'projects create')) invalid('Positional content cannot be combined with --data.');
     }
   }
   if (key === 'projects create' && positional.length && options.name !== undefined) invalid('Provide the project name once, positionally or with --name.');
-  if ((key.startsWith('generate ') || key === 'runtime run') && positional.length && ['goal', 'prompt', 'text'].some(name => options[name] !== undefined)) invalid('Provide generation content once, positionally or using its text option.');
+  if ((key.startsWith('generate ') && key !== 'generate prepare' || key === 'runtime run') && positional.length && ['goal', 'prompt', 'text'].some(name => options[name] !== undefined)) invalid('Provide generation content once, positionally or using its text option.');
   if ((key === 'projects get' || key === 'projects receipt' || key.startsWith('runtime ')) && positional.length) {
     const identities = key === 'projects get' ? project : key === 'projects receipt' ? ['operation-id'] : key === 'runtime run' ? [] : run;
     if (identities.some(name => options[name] !== undefined)) invalid('Provide the target identity once, positionally or as an option.');
@@ -131,7 +133,11 @@ export function validateCommand(args, options) {
 export function commandHelp(args) {
   args = canonicalArguments(args);
   const exact = definitions.find(item => item.command === args.join(' '));
-  if (exact) return { ...exact, globalOptions, booleanOptions: [...booleanOptions].filter(name => exact.options.includes(name) || globalOptions.includes(name)), repeatableOptions: [...repeatableOptions].filter(name => exact.options.includes(name)) };
+  const target = exact ?? definitions.find(item => {
+    const parts = item.command.split(' '), positionalCount = args.length - parts.length;
+    return positionalCount > 0 && parts.every((part, index) => part === args[index]) && (item.positional.maximum === null || positionalCount <= item.positional.maximum);
+  });
+  if (target) return { ...target, globalOptions, booleanOptions: [...booleanOptions].filter(name => target.options.includes(name) || globalOptions.includes(name)), repeatableOptions: [...repeatableOptions].filter(name => target.options.includes(name)) };
   const prefix = args.join(' ');
   const matches = definitions.filter(item => !prefix || item.command.startsWith(`${prefix} `));
   if (!matches.length) throw new CliError('unknown_command', 'No help exists for this command.', { exitCode: 2 });

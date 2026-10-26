@@ -2,9 +2,10 @@ import { openAsBlob } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createClient, CliError, createMultipart, splitPair, readSession, saveSession, removeSession, defaultSessionPath, redact, sanitize } from './client.mjs';
 import { catalogInfo, findOperation, listOperations, schemaRegistry } from './catalog.mjs';
-import { handleWorkflow, workflowHelp } from './workflows.mjs';
+import { workflowHelp } from './workflows.mjs';
+import { createWorkflowClient, executeCreativeWorkflow } from './workflow-client.mjs';
 import { booleanOptions, repeatableOptions, knownOptions, validateCommand, commandHelp } from './commands.mjs';
-import { prepareOperationRequest, matchOperation, validateOperationRequest } from './contracts.mjs';
+import { prepareOperationRequest } from './contracts.mjs';
 import { createJSONReader, MAX_JSON_BYTES } from './input.mjs';
 import { CLI_VERSION } from './version.mjs';
 import { observeWorkspace } from './identity.mjs';
@@ -189,16 +190,8 @@ export async function execute(args, options, { input = process.stdin, output = p
     if (client.sanitizeResult) setResultPolicy(value => client.sanitizeResult(value, path));
     return client.request(method, path, request);
   }
-  const workflowClient = { ...client, request: (method, path, request = {}) => {
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) {
-      const matched = matchOperation(method, path);
-      if (!matched) throw new CliError('operation_not_found', 'The workflow write has no matching platform contract.', { exitCode: 2 });
-      request = { ...request, dryRun: Boolean(options['dry-run']) };
-      validateOperationRequest(matched.operation, { ...request, pathParameters: matched.pathParameters });
-    }
-    return client.request(method, path, request);
-  } };
-  const result = await handleWorkflow(args, { client: workflowClient, options, readJSON });
+  const workflowClient = createWorkflowClient(client, { dryRun: Boolean(options['dry-run']) });
+  const result = await executeCreativeWorkflow(args, { client: workflowClient, options, readJSON });
   if (result.handled) return result.data;
   throw new CliError('unknown_command', 'Unknown command. Run orafo --help.', { exitCode: 2 });
 }
