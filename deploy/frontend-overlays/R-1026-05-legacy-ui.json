@@ -1,7 +1,7 @@
 {
   "requirementIds": [
-    "R-1026-03",
-    "R-1026-04"
+    "R-1026-05",
+    "R-1026-06"
   ],
   "baseCommit": "2041f1a5f3b4",
   "baseIncludesWorkingChanges": true,

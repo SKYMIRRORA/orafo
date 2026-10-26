@@ -25,6 +25,7 @@ type DramaTaskBinding struct {
 	TaskType                string                       `json:"taskType"`
 	InputDigest             string                       `json:"inputDigest"`
 	ConfigurationID         string                       `json:"configurationId"`
+	PlanOrigin              *DramaTaskPlanOrigin         `json:"planOrigin,omitempty"`
 	TaskRevision            int64                        `json:"taskRevision"`
 	PlanRevision            int64                        `json:"planRevision"`
 	Manifest                json.RawMessage              `json:"manifest"`

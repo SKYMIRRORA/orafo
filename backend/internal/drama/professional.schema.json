@@ -559,6 +559,19 @@
               },
               "suggestedRevision": {
                 "$ref": "#/$defs/Text"
+              },
+              "findingId": {
+                "$ref": "#/$defs/ID"
+              },
+              "code": {
+                "const": "PROFESSIONAL_EPISODE_REVISION"
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "recheckRule": {
+                "$ref": "#/$defs/Text"
               }
             },
             "required": [
@@ -577,6 +590,9 @@
           "items": {
             "$ref": "#/$defs/Text"
           }
+        },
+        "candidateReview": {
+          "$ref": "#/$defs/ProfessionalCandidateReviewV1"
         }
       },
       "required": [
@@ -587,7 +603,65 @@
         "reviewCriteria",
         "findings",
         "recheckPlan"
+      ],
+      "allOf": [
+        {
+          "if": { "required": ["candidateReview"] },
+          "then": {
+            "properties": {
+              "findings": {
+                "maxItems": 16,
+                "items": {
+                  "properties": { "sourceRefId": { "const": "candidate-source" } },
+                  "required": ["findingId", "code", "path", "recheckRule"]
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "findings": {
+                "items": {
+                  "not": {
+                    "anyOf": [
+                      { "required": ["findingId"] },
+                      { "required": ["code"] },
+                      { "required": ["path"] },
+                      { "required": ["recheckRule"] }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
       ]
+    },
+    "ProfessionalCandidateReviewV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "reviewerTaskType": { "const": "professional.script_reviewer" },
+        "subjectTaskType": { "const": "professional.episode_writer" },
+        "reviewedRefId": { "const": "candidate-source" },
+        "resolutions": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "findingId": { "$ref": "#/$defs/ID" },
+              "path": { "type": "string", "maxLength": 400 },
+              "outcome": { "enum": ["supported", "needs_revision", "unverified"] },
+              "evidence": { "$ref": "#/$defs/Text" }
+            },
+            "required": ["findingId", "path", "outcome", "evidence"]
+          }
+        }
+      },
+      "required": ["schemaVersion", "reviewerTaskType", "subjectTaskType", "reviewedRefId", "resolutions"]
     },
     "director_payload": {
       "type": "object",

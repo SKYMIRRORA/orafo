@@ -74634,7 +74634,8 @@
                 },
                 "taskType": {
                   "enum": [
-                    "script.recheck"
+                    "script.recheck",
+                    "professional.script_reviewer"
                   ],
                   "type": "string"
                 }
@@ -74646,7 +74647,7 @@
             }
           }
         ],
-        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; they cannot use candidate/rework shortcuts, generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version.",
+        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; only professional.script_reviewer candidateReview v1 and professional.episode_writer receipt-scoped local rework have explicit text candidate adapters. Other professional tasks cannot use candidate/rework shortcuts. No professional task may generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version.",
         "properties": {
           "branchId": {
             "anyOf": [
@@ -74965,6 +74966,16 @@
                     "type": "string"
                   }
                 ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planSelection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DramaTaskPlanSelection"
               },
               {
                 "type": "null"
@@ -75334,6 +75345,324 @@
           "inputDigest",
           "findingIds",
           "reason"
+        ],
+        "type": "object"
+      },
+      "DramaTaskPlanOutputRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "generation": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "taskId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId",
+          "generation",
+          "artifactId"
+        ],
+        "type": "object"
+      },
+      "DramaTaskPlanProposal": {
+        "additionalProperties": false,
+        "description": "Read-only finite proposal. Local IDs are unique; dependencies name existing distinct steps and form a DAG. Nonempty planId requires a positive expectedPlanRevision. Output references require that same original author-private drama plan, original plan intent/local step, current task generation, original succeeded Run and real contract-passed artifact. Future or unrelated digests cannot satisfy dependencies. No command ID, budget, approval or model settings are accepted.",
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expectedObjectRevision": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "expectedPlanRevision": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal": {
+            "description": "Nonblank valid UTF-8 without NUL; the server enforces at most 8000 UTF-8 bytes, not 8000 characters.",
+            "maxLength": 8000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "planId": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "const": "",
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/DramaTaskPlanStep"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "expectedObjectRevision",
+          "goal",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "DramaTaskPlanReport": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "configurationId": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "intentDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "maxConcurrent": {
+            "const": 1,
+            "type": "integer"
+          },
+          "maxTasks": {
+            "const": 16,
+            "type": "integer"
+          },
+          "objectRevision": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "proposalDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/DramaTaskPlanStepReport"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "validationDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "objectRevision",
+          "proposalDigest",
+          "intentDigest",
+          "validationDigest",
+          "configurationId",
+          "maxConcurrent",
+          "maxTasks",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "DramaTaskPlanSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/DramaTaskPlanProposal"
+          },
+          "selectedLocalId": {
+            "maxLength": 32,
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "validationDigest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal",
+          "selectedLocalId",
+          "validationDigest"
+        ],
+        "type": "object"
+      },
+      "DramaTaskPlanStep": {
+        "additionalProperties": false,
+        "properties": {
+          "dependsOn": {
+            "items": {
+              "maxLength": 32,
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "goal": {
+            "description": "Nonblank valid UTF-8 without NUL; the server enforces at most 8000 UTF-8 bytes, not 8000 characters.",
+            "maxLength": 8000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "localId": {
+            "maxLength": 32,
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "outputRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DramaTaskPlanOutputRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taskType": {
+            "description": "The handler also enforces the bound in UTF-8 bytes.",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "\\S",
+            "type": "string"
+          }
+        },
+        "required": [
+          "localId",
+          "taskType",
+          "goal",
+          "dependsOn"
+        ],
+        "type": "object"
+      },
+      "DramaTaskPlanStepReport": {
+        "additionalProperties": false,
+        "properties": {
+          "candidateArtifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "dependsOn": {
+            "items": {
+              "maxLength": 32,
+              "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "issues": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "localId": {
+            "maxLength": 32,
+            "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+            "type": "string"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/DramaPreparePolicy"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "waiting_dependency",
+              "needs_input",
+              "completed",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "taskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "localId",
+          "taskType",
+          "dependsOn",
+          "status",
+          "issues"
         ],
         "type": "object"
       },
@@ -161268,6 +161597,10 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "loopPolicyVersion": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
                       "mode": {
                         "type": "string"
                       },
@@ -177365,6 +177698,10 @@
                       },
                       "conversationId": {
                         "type": "string"
+                      },
+                      "loopPolicyVersion": {
+                        "format": "int64",
+                        "type": "integer"
                       },
                       "memoryEpoch": {
                         "format": "int64",
@@ -217737,6 +218074,10 @@
               {
                 "additionalProperties": false,
                 "properties": {
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
                   "mode": {
                     "type": "string"
                   },
@@ -231833,6 +232174,10 @@
                   "conversationId": {
                     "type": "string"
                   },
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
                   "memoryEpoch": {
                     "format": "int64",
                     "type": "integer"
@@ -242790,6 +243135,10 @@
               {
                 "additionalProperties": false,
                 "properties": {
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
                   "mode": {
                     "type": "string"
                   },
@@ -255217,6 +255566,10 @@
                   },
                   "conversationId": {
                     "type": "string"
+                  },
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
                   },
                   "memoryEpoch": {
                     "format": "int64",
@@ -283732,6 +284085,10 @@
       "RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1": {
         "additionalProperties": false,
         "properties": {
+          "loopPolicyVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
           "mode": {
             "type": "string"
           },
@@ -285408,6 +285765,16 @@
           "planId": {
             "type": "string"
           },
+          "planSelection": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanSelection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "recheckFindingIds": {
             "anyOf": [
               {
@@ -285694,6 +286061,146 @@
           "blockId",
           "expectedContentRevision",
           "newBlocks"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanOutputRef": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId",
+          "generation",
+          "artifactId"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanProposal": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "expectedObjectRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "expectedPlanRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "planId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "steps": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanStep"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetObjectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "branchId",
+          "schemaVersion",
+          "targetObjectId",
+          "expectedObjectRevision",
+          "goal",
+          "steps"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanProposal"
+          },
+          "selectedLocalId": {
+            "type": "string"
+          },
+          "validationDigest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal",
+          "selectedLocalId",
+          "validationDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanStep": {
+        "additionalProperties": false,
+        "properties": {
+          "dependsOn": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goal": {
+            "type": "string"
+          },
+          "localId": {
+            "type": "string"
+          },
+          "outputRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanOutputRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "taskType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "localId",
+          "taskType",
+          "goal",
+          "dependsOn"
         ],
         "type": "object"
       },
@@ -289504,6 +290011,10 @@
           },
           "conversationId": {
             "type": "string"
+          },
+          "loopPolicyVersion": {
+            "format": "int64",
+            "type": "integer"
           },
           "memoryEpoch": {
             "format": "int64",
@@ -380089,6 +380600,147 @@
         "summary": "Recover the original retrieval with exact scope and query digest"
       },
       "parameters": []
+    },
+    "/runtime/drama-agents/v1/plan-proposals/validate": {
+      "post": {
+        "description": "Strict 256 KiB body. Resolves current production authority, exact source version, actual registered task capabilities and active fixed definition caps. Six ordinary text tasks may be described; only direct episode draft/revise and a script audit of one verified upstream candidate are currently selectable. Dedicated rework/recheck/director inputs and Developer professional tasks retain their original entry points. An explicit selected ready step may be sent as planSelection to the existing prepare endpoint with identical task/goal/target/plan and policy digest. Preparation and admission both revalidate the report before writing; this report never approves the entire graph or any model request. Already admitted original command receipts remain recoverable. No automatic scheduling or adoption.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "branchId": "10000000-0000-4000-8000-000000000002",
+                "expectedObjectRevision": 1,
+                "goal": "Draft and independently review one episode",
+                "projectId": "10000000-0000-4000-8000-000000000001",
+                "schemaVersion": 1,
+                "steps": [
+                  {
+                    "dependsOn": [],
+                    "goal": "Create an unapplied episode candidate",
+                    "localId": "draft",
+                    "taskType": "episode.draft"
+                  },
+                  {
+                    "dependsOn": [
+                      "draft"
+                    ],
+                    "goal": "Review the actual upstream candidate",
+                    "localId": "review",
+                    "taskType": "script.audit"
+                  }
+                ],
+                "targetObjectId": "10000000-0000-4000-8000-000000000003"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/DramaTaskPlanProposal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaTaskPlanReport"
+                }
+              }
+            },
+            "description": "Current scoped validation report. No preparation, Run, command, event, outbox, quote or model request is created."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities."
+          },
+          "424": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DramaProductionError"
+                }
+              }
+            },
+            "description": "Invalid, changed or unavailable scope/source/plan/configuration. Preserve drafts and original operation identities."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Validate a finite drama task proposal without dispatch",
+        "x-orafo-request-body-max-bytes": 262144
+      }
     },
     "/runtime/drama-agents/v1/plans": {
       "post": {

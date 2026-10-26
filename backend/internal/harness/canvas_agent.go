@@ -19,9 +19,10 @@ import (
 // This binding is created by the dedicated server admission, never decoded
 // from a generic Run request or inferred from user-authored prompt markers.
 type CanvasAgentBindingV1 struct {
-	SchemaVersion int    `json:"schemaVersion"`
-	Mode          string `json:"mode"`
-	Task          string `json:"task,omitempty"`
+	LoopPolicyVersion int    `json:"loopPolicyVersion,omitempty"`
+	SchemaVersion     int    `json:"schemaVersion"`
+	Mode              string `json:"mode"`
+	Task              string `json:"task,omitempty"`
 }
 
 type CanvasConversationTurnV1 struct {
@@ -139,7 +140,7 @@ func canvasAgentSchemas(scope Scope) []any {
 
 func validateCanvasAgentRun(run Run) error {
 	b := run.CanvasAgent
-	if b == nil || (b.SchemaVersion != 1 && b.SchemaVersion != 2) || !validCanvasMode(b.Mode, b.Task) || run.Modality != "text" || run.Mode != "discuss" || run.Budget != canvasAgentBudget() || run.Scope.AllowGeneration || len(run.Scope.ObjectIDs) != 1 || !personalID(run.Scope.WorkspaceID) || !personalID(run.Scope.ProjectID) || !personalID(run.Scope.BranchID) || !personalID(run.Scope.ActorID) || !personalID(run.Scope.ObjectIDs[0]) || run.TargetSnapshot == nil || run.TargetSnapshot.EntityID != run.Scope.ObjectIDs[0] || run.TargetSnapshot.Revision < 1 || !reflect.DeepEqual(run.Scope.AllowedTools, canvasToolNamesForVersion(b.SchemaVersion)) {
+	if b == nil || (b.SchemaVersion != 1 && b.SchemaVersion != 2) || b.LoopPolicyVersion < 0 || b.LoopPolicyVersion > agentLoopPolicyVersion || !validCanvasMode(b.Mode, b.Task) || run.Modality != "text" || run.Mode != "discuss" || run.Budget != canvasAgentBudget() || run.Scope.AllowGeneration || len(run.Scope.ObjectIDs) != 1 || !personalID(run.Scope.WorkspaceID) || !personalID(run.Scope.ProjectID) || !personalID(run.Scope.BranchID) || !personalID(run.Scope.ActorID) || !personalID(run.Scope.ObjectIDs[0]) || run.TargetSnapshot == nil || run.TargetSnapshot.EntityID != run.Scope.ObjectIDs[0] || run.TargetSnapshot.Revision < 1 || !reflect.DeepEqual(run.Scope.AllowedTools, canvasToolNamesForVersion(b.SchemaVersion)) {
 		return &RuntimeError{"CANVAS_AGENT_SCOPE_CONFLICT", "画布助手必须沿原项目、方案、目标和工具范围执行"}
 	}
 	if run.PersonalAgent != nil || run.ContextPolicy != nil || run.FrozenPrompt != nil || run.Method != nil || run.Experiment != nil || run.SkillRef != "" || run.ProductionTaskID != "" || run.ProductionDomain != nil || run.FilmSelection != nil || run.FilmContinuity != nil || run.StoryOutlineSelection != nil || run.TextRevisionSelection != nil || run.ImageEdit != nil || run.Text != nil || run.Speech != nil || run.Video != nil || run.SpeechSegment != nil || run.SpeechAssembly != nil || len(run.ReferenceInputs) != 0 || len(run.ReferenceAssetIDs) != 0 || run.ImageCapabilityID != "" || run.ImageProvider != "" || run.ProtectedImageAdmissionVersion != 0 {
@@ -173,7 +174,7 @@ func (s *Service) createCanvasAgentRun(w http.ResponseWriter, r *http.Request) {
 	} else {
 		selection = &NodeConversationSelection{ThreadID: in.ID, BaseHead: "0", Instruction: in.Instruction, CreativeMode: in.Mode, Task: in.Task, automatic: true}
 	}
-	s.createRunRequest(w, r, CreateRunRequest{ID: in.ID, SessionID: in.ID, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID, Goal: strings.TrimSpace(in.Instruction), Modality: "text", Mode: "discuss", Budget: canvasAgentBudget(), CanvasAgent: &CanvasAgentBindingV1{SchemaVersion: 2, Mode: in.Mode, Task: in.Task}, NodeConversation: selection})
+	s.createRunRequest(w, r, CreateRunRequest{ID: in.ID, SessionID: in.ID, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID, Goal: strings.TrimSpace(in.Instruction), Modality: "text", Mode: "discuss", Budget: canvasAgentBudget(), CanvasAgent: &CanvasAgentBindingV1{SchemaVersion: 2, LoopPolicyVersion: agentLoopPolicyVersion, Mode: in.Mode, Task: in.Task}, NodeConversation: selection})
 }
 
 func (r *Repository) compileCanvasAgent(ctx context.Context, run Run) (PromptRender, error) {
@@ -333,7 +334,7 @@ func validateCanvasAgentAttempt(current, supplied Run, a Attempt) error {
 	if current.CanvasAgent.SchemaVersion == 2 {
 		compiler = "orafo-canvas-agent-v2"
 	}
-	if !reflect.DeepEqual(current.Scope, supplied.Scope) || current.SessionID != supplied.SessionID || current.Goal != supplied.Goal || current.Budget != supplied.Budget || !reflect.DeepEqual(current.TargetSnapshot, supplied.TargetSnapshot) || a.RunID != current.ID || a.Step < 1 || a.Step > current.Budget.MaxSteps || a.Request.Modality != "text" || a.Request.Count != 1 || a.Request.MaxOutputTokens != current.Budget.MaxOutputTokens || !reflect.DeepEqual(a.Request.Tools, canvasAgentSchemas(current.Scope)) || a.Render.Compiler != compiler || string(marshal(a.Request.Messages)) != string(marshal(a.Render.Messages)) {
+	if !reflect.DeepEqual(current.Scope, supplied.Scope) || current.SessionID != supplied.SessionID || current.Goal != supplied.Goal || current.Budget != supplied.Budget || !reflect.DeepEqual(current.TargetSnapshot, supplied.TargetSnapshot) || a.RunID != current.ID || a.Step < 1 || a.Step > current.Budget.MaxSteps || a.Request.Modality != "text" || a.Request.Count != 1 || a.Request.MaxOutputTokens != current.Budget.MaxOutputTokens || !reflect.DeepEqual(a.Request.Tools, agentToolsForStep(current, a.Step, canvasAgentSchemas(current.Scope))) || a.Render.Compiler != compiler || string(marshal(a.Request.Messages)) != string(marshal(a.Render.Messages)) {
 		return &RuntimeError{"CANVAS_AGENT_SCOPE_CONFLICT", "当前执行必须沿原画布目标、预算和只读工具集合"}
 	}
 	if !reflect.DeepEqual(current.CanvasConversation, supplied.CanvasConversation) {

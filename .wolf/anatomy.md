@@ -1682,3 +1682,29 @@
 - `backend/internal/data/board_item_entity_cas_test.go` — board删除可选真实entity水位、原拒绝/成功receipt重放和旧item-only兼容的真实PG。
 - `web/lib/orafo/novel-store.ts` — source显式同值恢复仅核并整理projection，已确认note正文/ID/revision不重写。
 - `docs/handoffs/R-1020-08-novel-epub-import.md` — 严格文字EPUB、异步保稿、显式停止/重存与分阶段真实证据。
+
+- `scripts/git-sync-status.mjs` — GitHub-only fetch and read-only repository/worktree synchronization report with WIP, operations and bounded safe-forward advice.
+- `scripts/git-sync-status.test.mjs` — Real temporary Git regressions for sync safety, divergence, merge/marker state and credential redaction.
+- `docs/handoffs/2026-10-26-sync-and-remaining-work.md` — Current32-group task audit, sync commands, protected active work and exact completion conditions.
+- `web/lib/orafo/timeline-audio-preview.ts` — Scoped0–4 same-origin preview gain and Activity/StrictMode media lifecycle.
+
+## R-1026-02 第二批新增文件（无hooks，手工增量）
+
+- `backend/internal/harness/drama_task_plan.go` — 有限DAG、当前策略、真实原产物证明及prepare/admit同Tx复核。
+- `backend/internal/harness/drama_task_plan_http.go` — 已鉴权只读校验POST，严格256KiB。
+- `backend/internal/harness/drama_task_plan_test.go` / `drama_task_plan_pg_test.go` — 图/边界与真实PG、原HTTP准备回执、未知/来源/原身份验证。
+- `backend/internal/harness/drama_professional_review.go` — opt-in专业文字candidateReview、JSON Pointer、局部返工和完整closure派生。
+- `backend/internal/harness/drama_professional_review_test.go` / `drama_professional_review_pg_test.go` — 新专业协议与原Run/Task代次/回执闭环。
+- `backend/internal/httpapi/drama_task_plan_openapi.go` / `drama_task_plan_openapi_test.go` — 只读proposal公开合同与原prepare接线。
+- `web/lib/orafo/drama-task-plan.ts` / `drama-task-plan.test.ts` — typed有限计划/作用域与草稿、API校验和显式选择。
+- `web/components/canvas/drama-task-plan.tsx` — 原文字任务内计划保稿/依赖/报告与明确选择，不自动执行。
+- `e2e/agent-task-plan.spec.ts` / `agent-task-plan.config.ts` — 自有5311真App+mockAPI三宽与原prepare恢复。
+
+- `docs/handoffs/2026-10-26-document-review.md` — Full project text-document coverage inventory, topic audit and source defects with explicit review scope.
+- `docs/handoffs/R-1024-03-doc-review-completion.md` — Current GitHub-source reconciliation, actual fixes and exact integration/testing boundaries.
+- `docs/handoffs/R-1024-03-media-probe-policy.md` — Three local media command input-policy fixes, official references and21 real format/network regressions.
+- `docs/handoffs/R-1020-39-optical-11-history.md` — Preserved older optical11 image/prompt, separate from current Elvo and fold-gap candidate.
+- `e2e/webmcp-create.spec.ts` — Ordinary App registered create-only tool regression with no Runtime dispatch.
+- `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
+- `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
+- `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.
