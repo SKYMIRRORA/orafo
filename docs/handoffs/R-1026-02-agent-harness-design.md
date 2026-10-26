@@ -165,3 +165,9 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 2026-10-26 R-1026-02实际主线交付：产品与验证合并d0c70152d7a9472ef1e259d9236ea8ea603b8012，再保最新df4bf8d7三份交接记录为7e9b9d72458f65ea3636eabd599eb565d58b9aa3。已普通atomic推送GitHub master和codex/integrate-agent-harness-20261026，两个ls-remote均精确回读7e9b9d72；task fe2528d1和最新main df4bf8d7均为交付祖先。原目录未提交修改保留；未部署或增加商业调用。
 
 本段为上述已交付合并的回执记录；此后仅文档回执提交另随master普通推进，最终分支头以远端回读为准。未将上游fcae的CI回执套作本批CI，也未把本地专项冒充共享部署。
+
+## 2026-10-26 跨机同步后的真实正文边界核对
+
+本轮合成已保两批harness及R07专业上下文/来源撤回/窄handoff，后到CLI/G5/UI分别沿原模块整合，完整来源见[R09总汇](R-1021-09-requirements-from-other-computer.md)。本轮进一步核professional_catalog.json:35–40与professional.schema.json:421/426/445/470：专业episode_writer输出professional_episode_writing_plan，sceneBeats/dialogueNotes是写作建议，不是权威剧本。原drama_script_adoption.go:469–538严格要求native episode.revise和独立script.recheck、完整patch/无unresolved，再构造原script.save/CAS。
+
+后续普通闭环应显式将审过的专业方案交原生修稿落实，再原复验/人工采用；不能把专业JSON Pointer当canonical块ID、直接放开采用或另存权威稿。普通UI/方案消费可读工具与回执/恰当handoff purpose/沿原来源继承和最终准入仍待按实际合同接线，不把本轮后端独审/返工测试当该整链已通。无新增模型或费用批准。

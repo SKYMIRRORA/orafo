@@ -12681,7 +12681,7 @@
         "保持各profile现行成功条件；专业审核绑定原artifact/generation/digest，目录ReviewerRoleID不当审核已执行。",
         "新稿冲突保两边和CAS，语义返工走原新代次，finding全覆盖复验；未受影响工序和原采用权限保持。"
       ],
-      "boundary": "原文字审核/返工继续；独审角色元数据不当实际独立检查或全媒体已观察，不用单一完成状态覆盖各原对象。",
+      "boundary": "原文字审核/返工继续；独审角色元数据不当实际独立检查或全媒体已观察，不用单一完成状态覆盖各原对象。 专业episode_writer是writing plan，不是canonical稿；原生episode.revise→script.recheck→原CAS采用桥与普通UI仍待，JSON Pointer不作正文块身份。",
       "relations": [
         {
           "targetId": "D-HARN-005",

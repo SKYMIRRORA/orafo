@@ -2,6 +2,133 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r07-main-harness-review-contract-fixtures-20261026",
+      "timestamp": "2026-10-26T10:43:07.239Z",
+      "error_message": "Old R07 handoff fixtures and two main pure fixtures were incompatible with typed-source validation and candidateReview v1.",
+      "file": "backend/internal/harness/professional_handoff_test.go",
+      "root_cause": "The two branches independently evolved source UUID/schema validation and professional recheck/rework; old tests still used candidate-1/minimal payload or asserted recheck unsupported.",
+      "fix": "Retain all main protocol and safety checks, use legal UUID/full writer RoleResult, add explicit candidateReview v1 in deterministic receivers and retain recheck as a positive contract. 65 focused cases and final 403-case related run passed; raw failures retained.",
+      "tags": [
+        "r07",
+        "integration",
+        "fixture",
+        "professional-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:43:07.239Z"
+    },
+    {
+      "id": "r07-main-harness-memory-lock-order-20261026",
+      "timestamp": "2026-10-26T10:43:07.239Z",
+      "error_message": "Professional handoff/settlement/control could wait for memory after taking task rows, opposite to memory-forget derivative erasure.",
+      "file": "backend/internal/harness/production_drama_context_lock.go",
+      "root_cause": "The common drama plan gate locked knowledge but not memory; new strict candidate validation acquired memory after plan/task locks.",
+      "fix": "Read project_id and acquire knowledge then memory before production advisory/task/Run locks. Controlled real PG old-helper red proved bypass; new lock and 8 adjacent suites plus legacy lineage passed without authorization changes.",
+      "tags": [
+        "r07",
+        "pg",
+        "concurrency",
+        "lock-order",
+        "memory",
+        "handoff"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:43:07.239Z"
+    },
+    {
+      "id": "markdown-host-e2e-default-bundle-20261026",
+      "timestamp": "2026-10-26T10:33:23.675Z",
+      "error_message": "The new host test config default still pointed to the intermediate a98-only package after the final CTA refinement.",
+      "file": "e2e/markdown-host-integration.config.ts",
+      "root_cause": "Explicit final-bundle environment overrides made the eight final checks valid but masked the stale no-override test default.",
+      "fix": "Point the default at cta-final-dist, use a new app evidence directory, clear both overrides and rerun all eight; verify 972 web inputs, two test inputs and 201 package files have no drift.",
+      "tags": [
+        "testing",
+        "bundle-identity",
+        "R-1020-38"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:33:23.675Z"
+    },
+    {
+      "id": "markdown-host-current-budget-oracle-20261026",
+      "timestamp": "2026-10-26T10:30:27.027Z",
+      "error_message": "A new host regression incorrectly required a maxlength=600 attribute on the current Skill textarea.",
+      "file": "e2e/markdown-host-integration.spec.ts",
+      "root_cause": "The historical QA contract was mistaken for current implementation; current input deliberately preserves over-limit text and rejects submission rather than truncating it. The test was iterated to use the current displayed /600 and aria-invalid contract and actual text geometry.",
+      "fix": "Change only the test oracle, preserve the first five failures, rerun the old package to isolate two real CSS failures, then separately record the CTA clipping red and final green.",
+      "tags": [
+        "testing",
+        "oracle",
+        "R-1020-38",
+        "preserve-input"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:30:27.027Z"
+    },
+    {
+      "id": "skill-primary-label-min-content-wrap-20261026",
+      "timestamp": "2026-10-26T10:30:27.027Z",
+      "error_message": "At 320px the ordinary Skill use button text starts 13.046875px outside its button even though the page has no horizontal overflow.",
+      "file": "web/components/skill-detail.css;e2e/markdown-host-integration.spec.ts",
+      "root_cause": "The current help/utility group has intrinsic width while the primary flex item has no minimum width and the header cannot wrap; page scrollWidth does not reveal text clipping within its button.",
+      "fix": "Within the existing 767px header rule allow natural flex wrapping and retain the existing 148px primary width as min-width; verify actual text Range inside the button and rerun all eight ordinary App cases.",
+      "tags": [
+        "R-1020-38",
+        "skill",
+        "responsive",
+        "primary-action",
+        "real-ui"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:30:27.027Z"
+    },
+    {
+      "id": "bug-20261026-frontend-default-identity-cache-mutation",
+      "error_message": "默认identityCacheMs1000内换API身份后POST实际201，预期503/0forward。",
+      "file": "scripts/lib/frontend-delivery.mjs",
+      "root_cause": "写请求复用只读缓存或旧在途检查，旧负例传cache0遮住生产默认路径。",
+      "fix": "非GET/HEAD各自fresh health/version检查，失败前置拒绝不转发/不自动重放；实际3新HTTP绿/全28通过，原requestID/body及unknown只GET恢复保持。检查与写不是跨进程原子事务，仍靠后端原command/CAS。",
+      "timestamp": "2026-10-26T10:40:48.305Z",
+      "tags": [
+        "R-1021-09",
+        "integration",
+        "source-provenance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:40:48.305Z"
+    },
+    {
+      "id": "late-ui-requirement-same-goal-04-reconciliation-20261026",
+      "error_message": "fresh6137后到UI集成与本轮都给同一个技能安装统一R26-04，正常merge机械保双行，投影拒绝重复。",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "并行同目标编号校正未形成文本冲突；相邻仓库同步/Markdown两行又被视为一个冲突块，首个只处理一行的助手明确拒绝。",
+      "fix": "按目标/原话/SHA合成单一04保双方来源，完整接05页面/06交付，不改口或覆盖；逐行保两模块实际新进展，JSON按ID/字段三方保全后重绑原文/重生。120/115/839/369投影通过，所有拒绝保日志。",
+      "timestamp": "2026-10-26T10:40:48.305Z",
+      "tags": [
+        "R-1021-09",
+        "integration",
+        "source-provenance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:40:48.305Z"
+    },
+    {
+      "id": "combined-cli-generated-bootstrap-conflict-20261026",
+      "error_message": "CLI合包生成器先导入含merge标记的旧catalog，生成被阻，随后的CLI加载12file失败。",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "目录生成器依赖当前catalog导出；未先给有效已核基底，且shell依赖命令没有在首失败后停止。",
+      "fix": "仅恢复本任务catalog的有效HEAD基底，按真实Go→双types→CLI顺序重生；显式argv/顺序状态检查、日志留本机，root最终246PASS/4原skip/0fail及805/737/2150目录检查通过。后续源变化再生，不手改生成物。",
+      "timestamp": "2026-10-26T10:40:48.305Z",
+      "tags": [
+        "R-1021-09",
+        "integration",
+        "source-provenance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:40:48.305Z"
+    },
+    {
       "id": "cache-architecture-snapshot-current-catalog-progress-drift-20261026",
       "timestamp": "2026-10-26T10:16:53.251Z",
       "error_message": "导回缓存架构后校验拒绝缺失D-CCH-019；来源645目录D-CCH-021/024已前进有边界但原合同仍只定规则；导入助手另误读顶层relations。",
@@ -19714,6 +19841,275 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T10:24:58.474Z"
+    },
+    {
+      "id": "cli-run-identity-pagination-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "wait accepted succeeded with no Run id, and task history silently stopped after the first100 rows.",
+      "file": "packages/cli/src/workflows.mjs; packages/cli/test/workflows-recovery.test.mjs",
+      "root_cause": "Receipt identity was optional and the convenience list ignored backend nextCursor.",
+      "fix": "Require actual original id/state/scope including data-based submission and no-wait acknowledgements; malformed accepted writes become unknown exit3 with original recovery, no repost. Default page preserves nextCursor; all-pages pins one branch, rejects duplicates/cycles/foreign scope and caps100pages/10000items/16MiB. Waiting cancellation stops only GET/delay.54 owned tests pass; a new fixture initially expected undefined instead of the existing query{} and was corrected. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-sdk-wrapped-dry-run-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "A prewrapped ordinary SDK client ignored per-call dryRun true and could submit a real Run; preview-only clients also polluted pure-read options.",
+      "file": "packages/cli/src/workflow-client.mjs; packages/cli/test/workflow-client.test.mjs; packages/cli/src/commands.mjs",
+      "root_cause": "WeakSet reuse skipped per-call configuration; nested request wrappers overwrote stronger restrictions.",
+      "fix": "WeakMap preserves raw client/effective settings, flattens wrappers, only strengthens dryRun and combines parent/child signals. Apply effective preview option only to supported commands, then revalidate wait incompatibility. Seven tests cover nested/reused clients, no fetch under preview, inherited cancellation, readonly reuse and exact contract failures. The first new test guessed schema_validation_failed instead of real contract_violation; correct exact code retained. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "billing-quote-contract-and-reference-route-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "Actual default image/speech/video model requests failed obsolete BillingQuoteItem enum; pinned image-01 was incorrectly quoted with referenceImages1.",
+      "file": "backend/internal/httpapi/supplemental_api_openapi.go; packages/cli/src/generation-prepare.mjs; packages/cli/test/generation-prepare.test.mjs",
+      "root_cause": "OpenAPI still described four image providers/15sec/two resolutions/600chars after Go gained dynamic models/30sec/full resolutions/catalog audio. Client conflated one gateway.Reference with Seedream ImageReferences.",
+      "fix": "Align only the formal schema with existing QuotePreview; preserve default speech600 and unpriced model rejection. Pinned image.reference retains actual image-01 without referenceImages; only referenceAssetIds are counted. Fresh reference scope/model/digest remains checked. Three real pure-Go quote/schema tests, twoCLI contract checks and36 contract-enforced HTTP prepare checks pass. Keep old default-model/schema and route reds; correct fake video model/resolution/config fixtures against source rather than relaxing oracle. Regenerate OpenAPI/TS/catalog. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-mcp-integration-contracts-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "stdio MCP lacked shared creative workflows and workflow errors could echo account secrets by value; package smoke still required exactly five tools.",
+      "file": "packages/cli/src/mcp.mjs; scripts/check-cli-package.mjs; packages/cli/README.md; packages/cli/agent-instructions.md",
+      "root_cause": "Generic API coverage was mistaken for complete task flows and historical descriptions/fixture assumptions diverged from current platform contracts.",
+      "fix": "Keep original five API tools and transport; add workflow discovery/read/write and one-schema access, require explicit mutation identities, reuse shared contract adapter, sanitize original Run errors by actual credential values, addtag/compact views. Correct stale fee/export docs and package smoke to verify nine exact tools and new SDK exports.38 MCP unit checks pass. Target fixture initially omitted actual scope.objectIds; model fixture used invalid published enum, fixed to truthful wire. Existing catalog fingerprint drift regenerated, never accepted stale.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-install-and-offline-package-cache-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "Fresh full npm ci failed ECONNRESET/Windows cleanup EPERM; offline CLI/package install failed ENOTCACHED metadata or fast-uri3.1.9 tar.",
+      "file": "scripts/check-cli-package.mjs; .local/cli-mcp-redesign/",
+      "root_cause": "Fresh machine cache contained neither all tarballs nor package metadata; locked workspace install and standalone semver install resolve different cache requirements.",
+      "fix": "Install only required CLI workspace with bounded online retry and unchanged package-lock. Warm registry metadata/tarballs explicitly; preserve offline external-install check and original failure logs. Final actual packaged CLI installs outside repo offline, imports all new modules and nine exact tools,0 generation requests. FullWeb install was not completed and is not claimed.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "r07-wave5-derivative-erasure-flags",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Completed context erasure dropped the other context-kind deletion flag in proposal/toolresult/artifact/finding/handoff derivatives.",
+      "file": "backend/internal/dramacontext/purge.go",
+      "root_cause": "One-kind jsonb_build_object replaced metadata after the first erasure; shared SQL string replacement could rename both flags into a duplicate key.",
+      "fix": "Use seven identity-only derivative projections that preserve both typed flags and strip body; execute directly without global key rewriting. Actual PG covers all seven columns and both orders, completed Run replay preserves tombstones.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-journal-json-key-order",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Strict reviewSource journal storage rejected an equivalent Zod parsed object.",
+      "file": "web/lib/orafo/developer-agent-runner.ts",
+      "root_cause": "JSON.stringify treated object key insertion order as identity.",
+      "fix": "Compare recursively canonical object keys while preserving array order; keep mismatched scope/source rejection.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-scope-persona-uuid",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Professional context scope was rejected after adding personaId.",
+      "file": "web/components/developer-agent-runner.tsx",
+      "root_cause": "Existing DramaScope UUID validation traversed all object values; persona is not a sixth scope UUID.",
+      "fix": "Pass exact original five UUID fields and bind persona separately. Actual dual context browser path passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-fixture-run-count",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Actual browser expected 2 runtime Runs but read 3.",
+      "file": "e2e/professional-context.spec.ts",
+      "root_cause": "Test omitted the original plan coordination parent Run; only the two text task Runs execute providers.",
+      "fix": "Keep failed R2 and assert exact three IDs, coordination/delegated/waiting_input with zero attempts, two succeeded text Runs with three attempts each and six total wires. Fresh R3 passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-handoff-budget-test",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Test expected released runtime budget, got settled.",
+      "file": "backend/internal/harness/professional_handoff_runtime_pg_test.go",
+      "root_cause": "Runtime token budget settlement and Meter hold release use distinct state machines.",
+      "fix": "Assert settled zero dispatched tokens and separately released original Meter hold; final 113 cases passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-completed-proposal-test",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Completed test expected one proposal, actual two.",
+      "file": "backend/internal/harness/professional_context_completed_pg_test.go",
+      "root_cause": "Original submit and final each retain a separate proposal row.",
+      "fix": "Assert both original identities, both tombstones and no resurrection; final both erase orders passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-validation-launch-paths",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Initial Vitest ran with wrong root, candidate typecheck could not resolve qrcode, pre-ready browser could not find fixture.json, and first idle fixture expired.",
+      "file": "web/vitest.config.ts",
+      "root_cause": "Wrong validation working directory, omitted original dependency junction and starting fixture before candidate preparation completed.",
+      "fix": "Use explicit web config and fileURL anchored private helpers; preserve generated cache before restoring exact original dependency junction; start fresh fixture only with built API/web, wait ready then run immediately. R3 passed; original failures retained.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-frozen-input-caches",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Physical source inventory included Vitest generated caches and root report was written under web/.local.",
+      "file": "web/.local",
+      "root_cause": "Tool roots differ from shell cwd; caches are not frozen business inputs.",
+      "fix": "Enumerate exact 948 inputs, preserve/ignore only explicit generated cache files; keep evidence under task .local and never stage reports.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-ops-fresh-heartbeat",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Cutover preparation correctly rejected current council report row count.",
+      "file": "ops-v1/council-heartbeat.mjs (private)",
+      "root_cause": "Previous deployment hardcoded five reports; current live database has a sixth report and a later lease token.",
+      "fix": "Retain rejection evidence, audit new exact report against fresh full backup and original stable rows before any fixed-baseline update; no cutover while guard rejects.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-external-main-takeover",
+      "timestamp": "2026-10-26T03:33:58.968819+00:00",
+      "last_seen": "2026-10-26T03:33:58.968819+00:00",
+      "occurrences": 1,
+      "error_message": "Fresh shared cutover capture rejected 0 original processes instead of expected5.",
+      "file": "private ops-v2/capture-plan.mjs",
+      "root_cause": "Another authorized project-team deployment replaced the shared main group during preparation; old central pointer was momentarily stale.",
+      "fix": "Keep the rejection and frozen candidate. Do not kill other groups, restart old seals or downgrade database migrations. Request human authorization to coordinate that specific chat, and rebase publication on new actual live source.",
+      "tags": [
+        "R-1023-07",
+        "shared-deployment",
+        "identity-guard"
+      ]
+    },
+    {
+      "id": "markdown-message-sticky-anchor-20261023",
+      "error_message": "消息长文页内跳转后的标题上半部被52px sticky阅读工具栏遮挡。",
+      "file": "web/components/platform-messages.css",
+      "root_cause": "共用Markdown标题scroll-margin32px未计入宿主的52px工具栏；桌面真实组件实测目标top32.125而工具栏bottom52.4。",
+      "fix": "仅消息正文[id]设scroll-margin-block-start68px，同时覆盖标题与脚注；复验desktop目标68.125、工具栏bottom45.2，320/390末尾及脚注往返保持hash和焦点。",
+      "tags": [
+        "markdown",
+        "message",
+        "scroll-margin",
+        "sticky",
+        "typography"
+      ],
+      "timestamp": "2026-10-23T07:29:06.611Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:29:06.611Z"
+    },
+    {
+      "id": "skill-header-tablet-breakpoint-20261023",
+      "error_message": "720px Skill页头文字居中偏移，和操作行、正文左轨不一致。",
+      "file": "web/components/skill-detail.css",
+      "root_cause": "旧全局壳在767px变column，局部样式align-items:center仍生效，局部display:block到700px才切换，产生701–767px断档。",
+      "fix": "仅将页头block/标题44px留轨/操作上距/使用按钮伸缩四组规则对齐767px；正文、样稿、back top与整体padding仍700px。720px复验copy和actions同x56、返回与标题同y144.8，320/390无整页横溢。 本轮登录127.0.0.1:5173真实冻结前端再见旧问题：720px文案x141.6、actions x40；已核源码候选修复仍在3264d336，但当前index-CECug3zb.css未包含，未变更该冻结部署。",
+      "tags": [
+        "skill",
+        "responsive",
+        "breakpoint",
+        "typography"
+      ],
+      "timestamp": "2026-10-23T07:29:06.611Z",
+      "occurrences": 2,
+      "last_seen": "2026-10-23T08:38:54.405Z"
+    },
+    {
+      "id": "markdown-host-fixture-callback-type-20261023",
+      "timestamp": "2026-10-23T07:31:51.695Z",
+      "error_message": "本地临时验收入口的onUse拒绝回调返回boolean，首次类型检查不符合SkillDetail的void或Promise回调合同。",
+      "file": ".local/md-host-acceptance-20261023/inputs/md-host-acceptance.tsx",
+      "root_cause": "仅临时harness为阻止创建返回同步false，未匹配产品回调的异步拒绝约定。",
+      "fix": "临时回调改为async返回false；后续全类型与MPA/正式构建通过。产品回调与创建逻辑未改，临时输入只留.local，不入库。",
+      "tags": [
+        "fixture",
+        "typescript",
+        "callback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:31:51.695Z"
     }
   ]
 }
