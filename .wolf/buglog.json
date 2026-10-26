@@ -17931,6 +17931,104 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "timeline-preview-gain-0-4-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Clip volume allowed 0–4 but native preview clamped at1",
+      "file": "web/components/film-timeline.tsx",
+      "root_cause": "Native HTMLMediaElement volume has a0–1 limit.",
+      "fix": "Integrated reviewed same-origin GainNode preview; external/unsupported sources explicitly retain native limitation.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "timeline-activity-hidden-unmount-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Hidden Activity directly unmounted leaves AudioContext suspended rather than closed",
+      "file": "web/lib/orafo/timeline-audio-preview.ts",
+      "root_cause": "Effects had already cleaned up while retained DOM remained connected; later hidden removal had no second cleanup.",
+      "fix": "Observe DOM removal only during retired hidden generation; rebind and close disconnect the observer. Actual red retained,106 units/16 production UI/2 StrictMode UI pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "timeline-late-play-source-oracle-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Integrated UI first pass15/16: expected total source count2, actual3",
+      "file": "e2e/timeline-audio.spec.ts",
+      "root_cause": "Old oracle incorrectly fixed lifetime source count although React can mount new media DOM. A transient shell text replacement also produced syntax error before any test run.",
+      "fix": "Preserved failure; assert each DOM owns at most one source, exactly one live graph, retired graph disconnected and old context closed. Final16/16 and Strict2/2 pass; used apply_patch for correction.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "sync-marker-fixture-cleanup-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Git sync test9PASS/1FAIL EISDIR while removing empty rebase marker",
+      "file": "scripts/git-sync-status.test.mjs",
+      "root_cause": "Fixture cleanup used a file-only removal for an empty marker directory.",
+      "fix": "Use rmdirSync for the owned empty fixture directory, preserve first failure and rerun expanded suite.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "sync-refmap-and-url-redaction-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Review found custom fetch refspec could relabel master and URL userinfo tails could leak",
+      "file": "scripts/git-sync-status.mjs",
+      "root_cause": "Implicit remote.origin.fetch was trusted; initial redaction stopped at first at-sign and limited scp redaction to GitHub.",
+      "fix": "Use fixed remote-tracking-only FETCH_ARGS with empty refmap and disable prune/tags/submodules; fully redact userinfo and non-git scp users, cover exact regressions.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "collaboration-stale-current-header-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Handoff header says shared main is not updated while final section records completed R2 deployment",
+      "file": "docs/handoffs/R-1025-03-project-collaboration.md",
+      "root_cause": "Historical isolation summary remained framed as present state after later deployment receipt.",
+      "fix": "Point header to the10-26 actual deployment section; keep old evidence and distinguish current machine availability.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "powershell-node-e-quote-probe-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Read-only Node -e health probe failed SyntaxError due to PowerShell argument quotes",
+      "file": "local read-only health probe",
+      "root_cause": "Windows shell stripped nested quotes in inline JavaScript.",
+      "fix": "Used native PowerShell Invoke-WebRequest with bounded timeout;5173/8790 both unreachable. No service action or success inferred.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
     }
   ]
 }

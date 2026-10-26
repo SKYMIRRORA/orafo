@@ -1,5 +1,7 @@
 # 给家里电脑开发工具的接手指令
 
+2026-10-26现行核对：[双机同步与32组剩余执行清单](2026-10-26-sync-and-remaining-work.md)区分已入主线、原活跃尾修、当前部署与真实未完。下方旧时点保留历史；DOCX/EPUB、多图准入、#features/CI及多项修复已有新证，不再从旧列表重复开发。
+
 R-1021-09 / R-1023-02，更新于 2026-10-24（America/Los_Angeles）。这是家里电脑开发工具的长期最新接手入口。以后先从 [GitHub 主分支读取本文件](https://github.com/SKYMIRRORA/orafo/blob/master/docs/handoffs/home-development-prompt.md)，再按下列指令检查现场、`git fetch origin`，以当时的 `origin/master` 和最新交接为基线，不把旧聊天或历史交付 SHA 当成永久最新版本。
 
 下面整段可以直接复制。新克隆无需新增 Gitee 远程；原副本保留已有 Gitee 远程、旧引用和任务上游，不删除历史。仓库中的执行回执仅说明对应机器和时点的结果，不代表家里电脑已完成配置或验证。
