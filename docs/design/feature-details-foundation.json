@@ -179,7 +179,7 @@
       "boundary": "不包含新建第二个工作室或公网账户服务。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 564,
+        "line": 566,
         "anchor": "| C-01 账号 | R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。不完整的邀请码要先清空。R-1022-01 登录记住 30 天，会话在 PostgreSQL，重启服务不要求重新登录。首次设置、登录、退出后该次会话失效。开发档另有自动登录，生产和测试构建没有 |"
       },
       "relations": [
@@ -211,7 +211,7 @@
       "boundary": "本轮未重新逐项运行账号验收，依据现行账号记录。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 564,
+        "line": 566,
         "anchor": "| C-01 账号 | R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。不完整的邀请码要先清空。R-1022-01 登录记住 30 天，会话在 PostgreSQL，重启服务不要求重新登录。首次设置、登录、退出后该次会话失效。开发档另有自动登录，生产和测试构建没有 |"
       },
       "relations": [
@@ -243,7 +243,7 @@
       "boundary": "不等于撤销全部设备或全部访问密钥。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 564,
+        "line": 566,
         "anchor": "| C-01 账号 | R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。不完整的邀请码要先清空。R-1022-01 登录记住 30 天，会话在 PostgreSQL，重启服务不要求重新登录。首次设置、登录、退出后该次会话失效。开发档另有自动登录，生产和测试构建没有 |"
       }
     },
@@ -2411,7 +2411,7 @@
       "boundary": "片场不是项目场景文档，不自动生成图片。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 459,
+        "line": 461,
         "anchor": "`#director` 是浏览器里的摆位，不是成片编辑器，也不是项目里的场景文档。左边清单，中间导演视角和机位视角，右边属性和轨迹。素模、几何体、群众和机位可以移动、旋转、缩放，可以摆姿势、打组、画轨迹。截图是素模站位参考，可以下载。从画布打开时，还可以放进当前项目参考。它不自动出图。"
       }
     },
@@ -2436,7 +2436,7 @@
       "boundary": "这不是模型已接受的姿态或视频控制端口。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 459,
+        "line": 461,
         "anchor": "`#director` 是浏览器里的摆位，不是成片编辑器，也不是项目里的场景文档。左边清单，中间导演视角和机位视角，右边属性和轨迹。素模、几何体、群众和机位可以移动、旋转、缩放，可以摆姿势、打组、画轨迹。截图是素模站位参考，可以下载。从画布打开时，还可以放进当前项目参考。它不自动出图。"
       }
     },
@@ -2461,7 +2461,7 @@
       "boundary": "截图为素模站位参考，不是已生成成片。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 459,
+        "line": 461,
         "anchor": "`#director` 是浏览器里的摆位，不是成片编辑器，也不是项目里的场景文档。左边清单，中间导演视角和机位视角，右边属性和轨迹。素模、几何体、群众和机位可以移动、旋转、缩放，可以摆姿势、打组、画轨迹。截图是素模站位参考，可以下载。从画布打开时，还可以放进当前项目参考。它不自动出图。"
       }
     },
@@ -2486,7 +2486,7 @@
       "boundary": "当前上传和全景背景未接，片场不进入项目快照。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 463,
+        "line": 465,
         "anchor": "R6 规格里的导演台还要求场景版本、第二个机位只让相关控制材料过期、深度和预演来自同一版本。现在这个片场没有这些。"
       }
     },
@@ -2576,7 +2576,7 @@
       "boundary": "选梗不自动出图，项目建好不等于剧本与文件完成。R-1020-07本轮已留下真实固定MP4/SRT并通过技术与抽样视觉，主观听感未验；独立新S6授权不释放原未知冻结，专项不开放普通成片按钮。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 445,
+        "line": 447,
         "anchor": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重新读取，拒绝已过期或归档的材料；标题与候选状态不能冒充已核验的情节机制 |"
       }
     },
@@ -3222,7 +3222,7 @@
       "boundary": "所有权移交与外部审阅链接不做。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 170,
+        "line": 172,
         "anchor": "| 成员邀请与密钥 | 能走 | 按档位邀请和签发密钥 | 所有权移交、外部审阅链接不做 |"
       }
     },
@@ -3297,7 +3297,7 @@
       "boundary": "本候选有界读取首派发队列等待、原操作费用整数文本、worker心跳；3秒预算、单调新鲜度、账号迟回和503保旧状态，备份仍未采集。本批未共享部署、不因查看深度授予身份或展示正文/密钥，不代表业务健康或最终发票。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 483,
+        "line": 485,
         "anchor": "R-1023-09：参数台收进 `#developer/console`，开发者从侧栏「开发者中心」进入；旧 `#console` 对开发者规范跳转，非开发者回首页且不挂载工具。页面仍只读运行、用量、能力和健康检查。运维页读 `GET /health/version` 的发行号、提交、启动时 dirty、迁移头和价目；探针在 `/health` 下，不进 CLI 目录。管理员/开发人员仍只是已获准开发者的本机查看深度，不授予身份。正文、台词和密钥不展开，unknown 只查原任务。R-1024-03候选已接首派发队列等待、原操作费用整数文本和worker生命周期心跳，developer+cookie、当前workspace/actor及有界读取，失败/过期/unknown明确保留；备份时间点仍未采集。隔离PG/HTTP与普通App静态GET分别验证，本批未共享部署；观测不展示正文/密钥，也不代表业务健康或最终发票。项目、Runtime、上传和健康共用 API 保留原查询鉴权，不因移入口改成开发者专属。完整可见范围见[功能可见范围](2026-10-22-功能可见范围.md)。"
       },
       "basis": "R-1024-03观测133真实PG/HTTP6专项与普通App5组静态GET已核；本批未共享部署。"
@@ -3324,7 +3324,7 @@
       "boundary": "旧进程要重启才有新探针和启动身份。已按用户改口部署本机localhost:5173，精确授予「ORAFO 本地工作室」开发者资格；真实普通owner的入口、七条旧/直达链接与council专用API拒绝已核。10.88.0.6未改动；本机本轮关闭后台自动任务、不启worker、不加载模型凭据，未当成业务制作或模型质量验收。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 483,
+        "line": 485,
         "anchor": "R-1023-09：参数台收进 `#developer/console`，开发者从侧栏「开发者中心」进入；旧 `#console` 对开发者规范跳转，非开发者回首页且不挂载工具。页面仍只读运行、用量、能力和健康检查。运维页读 `GET /health/version` 的发行号、提交、启动时 dirty、迁移头和价目；探针在 `/health` 下，不进 CLI 目录。管理员/开发人员仍只是已获准开发者的本机查看深度，不授予身份。正文、台词和密钥不展开，unknown 只查原任务。R-1024-03候选已接首派发队列等待、原操作费用整数文本和worker生命周期心跳，developer+cookie、当前workspace/actor及有界读取，失败/过期/unknown明确保留；备份时间点仍未采集。隔离PG/HTTP与普通App静态GET分别验证，本批未共享部署；观测不展示正文/密钥，也不代表业务健康或最终发票。项目、Runtime、上传和健康共用 API 保留原查询鉴权，不因移入口改成开发者专属。完整可见范围见[功能可见范围](2026-10-22-功能可见范围.md)。"
       }
     },
@@ -3350,7 +3350,7 @@
       "boundary": "查看深度不是开发者权限，不授权读取隐藏工程文档。已按用户改口部署本机localhost:5173，精确授予「ORAFO 本地工作室」开发者资格；真实普通owner的入口、七条旧/直达链接与council专用API拒绝已核。10.88.0.6未改动；本机本轮关闭后台自动任务、不启worker、不加载模型凭据，未当成业务制作或模型质量验收。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 483,
+        "line": 485,
         "anchor": "R-1023-09：参数台收进 `#developer/console`，开发者从侧栏「开发者中心」进入；旧 `#console` 对开发者规范跳转，非开发者回首页且不挂载工具。页面仍只读运行、用量、能力和健康检查。运维页读 `GET /health/version` 的发行号、提交、启动时 dirty、迁移头和价目；探针在 `/health` 下，不进 CLI 目录。管理员/开发人员仍只是已获准开发者的本机查看深度，不授予身份。正文、台词和密钥不展开，unknown 只查原任务。R-1024-03候选已接首派发队列等待、原操作费用整数文本和worker生命周期心跳，developer+cookie、当前workspace/actor及有界读取，失败/过期/unknown明确保留；备份时间点仍未采集。隔离PG/HTTP与普通App静态GET分别验证，本批未共享部署；观测不展示正文/密钥，也不代表业务健康或最终发票。项目、Runtime、上传和健康共用 API 保留原查询鉴权，不因移入口改成开发者专属。完整可见范围见[功能可见范围](2026-10-22-功能可见范围.md)。"
       }
     },
@@ -3376,7 +3376,7 @@
       "boundary": "不能从这一页发起备份恢复或推断单次真实费用。已按用户改口部署本机localhost:5173，精确授予「ORAFO 本地工作室」开发者资格；真实普通owner的入口、七条旧/直达链接与council专用API拒绝已核。10.88.0.6未改动；本机本轮关闭后台自动任务、不启worker、不加载模型凭据，未当成业务制作或模型质量验收。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 483,
+        "line": 485,
         "anchor": "R-1023-09：参数台收进 `#developer/console`，开发者从侧栏「开发者中心」进入；旧 `#console` 对开发者规范跳转，非开发者回首页且不挂载工具。页面仍只读运行、用量、能力和健康检查。运维页读 `GET /health/version` 的发行号、提交、启动时 dirty、迁移头和价目；探针在 `/health` 下，不进 CLI 目录。管理员/开发人员仍只是已获准开发者的本机查看深度，不授予身份。正文、台词和密钥不展开，unknown 只查原任务。R-1024-03候选已接首派发队列等待、原操作费用整数文本和worker生命周期心跳，developer+cookie、当前workspace/actor及有界读取，失败/过期/unknown明确保留；备份时间点仍未采集。隔离PG/HTTP与普通App静态GET分别验证，本批未共享部署；观测不展示正文/密钥，也不代表业务健康或最终发票。项目、Runtime、上传和健康共用 API 保留原查询鉴权，不因移入口改成开发者专属。完整可见范围见[功能可见范围](2026-10-22-功能可见范围.md)。"
       }
     },
@@ -3401,7 +3401,7 @@
       "boundary": "普通成片未交付不写成可直接购买的成片能力。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 485,
+        "line": 487,
         "anchor": "获客页是 `/lp/story30`。只渲染允许宣传的句子。作品槽仍是结构示意。没有开通按钮。价目在单独的视图里。"
       }
     },
@@ -3426,7 +3426,7 @@
       "boundary": "该记录只覆盖列出的宽度，不代表所有媒体素材已验收。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 172,
+        "line": 174,
         "anchor": "| 获客 | 有边界 | `/lp/story30` 按场景渲染允许宣传的句子。320、390、1440 无横向滚动 | 作品槽还不是本账号已采用的画面。小红书扩批未做 |"
       }
     },
@@ -3451,7 +3451,7 @@
       "boundary": "当前作品槽仍是结构示意；替换流程未逐项核对，小红书扩批未做。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 589,
+        "line": 591,
         "anchor": "6. 获客作品槽改用本账号已采用的画面。没有画面就保持结构示意，并写明还没有可放入的画面。"
       }
     },
@@ -3476,7 +3476,7 @@
       "boundary": "全量合同/有限流适配不等于当前账号全部live业务已执行；HTTP MCP、stdio和小拍沿原授权。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 467,
+        "line": 469,
         "anchor": "2026-10-26，R-1018-14：CLI/SDK/stdio同源工作流表与契约adapter，workflows list/show/coverage和原五个API工具保持全操作/文件传输；两条持续SSE有明确条数/时间/字节上限、精确原游标及覆盖说明。项目事件是durable序列，协作snapshot不冒历史；目录不替代live权限/能力。HTTP MCP和小拍保各自服务端准入。"
       }
     },
@@ -3501,7 +3501,7 @@
       "boundary": "普通Run预览不锁价或批准；本机意图只保请求与原ID，不替代服务端Run、物理断电证明或费用授权；付费质量/共享部署另验。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 469,
+        "line": 471,
         "anchor": "2026-10-26，R-1018-14：生成准备保原request/runId和媒体预览，普通Run预览不锁价批准。本机tasks绑定fresh服务/账号/工作室/scope与请求摘要，落盘dispatch_claimed后最多一次POST，进程崩溃/unknown只GET原Run；不恢复批准。图片批次同卡2–4图沿完整ExpectedQuote/子Run，专业媒体沿原prepare/admit。上传核原ID/文件/分片SHA，Asset与版本2–6固定导出核原回执及实际文件SHA，字幕仅2–5。dry-run零生成/上传/本机输出；缺错身份不报成功、停等不取消Run、生成与采用分开。"
       }
     },
@@ -3526,7 +3526,7 @@
       "boundary": "普通Run预览不锁价或批准；本机意图只保请求与原ID，不替代服务端Run、物理断电证明或费用授权；付费质量/共享部署另验。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 469,
+        "line": 471,
         "anchor": "2026-10-26，R-1018-14：生成准备保原request/runId和媒体预览，普通Run预览不锁价批准。本机tasks绑定fresh服务/账号/工作室/scope与请求摘要，落盘dispatch_claimed后最多一次POST，进程崩溃/unknown只GET原Run；不恢复批准。图片批次同卡2–4图沿完整ExpectedQuote/子Run，专业媒体沿原prepare/admit。上传核原ID/文件/分片SHA，Asset与版本2–6固定导出核原回执及实际文件SHA，字幕仅2–5。dry-run零生成/上传/本机输出；缺错身份不报成功、停等不取消Run、生成与采用分开。"
       }
     },
@@ -3551,7 +3551,7 @@
       "boundary": "当前没有可验证的WebMCP浏览器，未逐项核对。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 487,
+        "line": 489,
         "anchor": "`POST /mcp` 也挂在项目接口上。支持 WebMCP 的浏览器还有 `list_local_projects` 和 `create_local_project`。当前没有可验证的 WebMCP 浏览器，不把这条写成已经验过。"
       }
     },
@@ -3576,7 +3576,7 @@
       "boundary": "归档文件不自动更新页面引用。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 174,
+        "line": 176,
         "anchor": "| 图标 | 能走 | 新稿放进新的日期目录，不覆盖旧文件 | 改 SVG 不自动改界面。R-1020-34 四套已整套下载，未接入界面 |"
       }
     },
@@ -3626,7 +3626,7 @@
       "boundary": "改SVG不会自动改旧引用，未逐项核对全部界面。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 174,
+        "line": 176,
         "anchor": "| 图标 | 能走 | 新稿放进新的日期目录，不覆盖旧文件 | 改 SVG 不自动改界面。R-1020-34 四套已整套下载，未接入界面 |"
       }
     },

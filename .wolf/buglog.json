@@ -20559,6 +20559,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T10:53:11.948Z"
+    },
+    {
+      "id": "who-leaves-first-premature-laptop-reveal-20261026",
+      "timestamp": "2026-10-26T10:40:20.125Z",
+      "error_message": "R-1020-07创作复看发现第4、5镜提前露出合盖电脑，尾镜揭示被削弱；文件技术通过不代表笑点成立。",
+      "file": "docs/handoffs/R-1020-07-film-review.md",
+      "root_cause": "此前抽样偏重造型、起身顺序和媒体技术，没有把每镜可见信息与先藏后揭的完整节拍逐项对照。",
+      "fix": "已在主工作台分别完整播放原片和零新增模型费用的节奏字幕修改稿，明确保留缺陷；免费裁切试样伤及熊面部、起身可读性或仍露电脑，未应用。第4、5镜换构图的两首帧加两视频合5680积分尚待用户批准；创作及听感验收未通过。",
+      "tags": [
+        "R-1020-07",
+        "creative-qa",
+        "premature-reveal",
+        "pending-media-repair",
+        "audio-perception-unavailable"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:40:20.125Z"
     }
   ]
 }
