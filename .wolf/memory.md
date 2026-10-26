@@ -1486,3 +1486,5 @@ description: chronological action log per session, consolidated weekly
 | 11:38 | R-1025-03主站真实部署与20路径窄修/验收以f5da0ec4双ref普通atomic推送并完整回读，末次主站200/head136 | 固定R03交接/STATUS | 本轮完成；纯回执沿历史 | ~部署收口 |
 
 | 07:16Z | R03合211864后4250Web/32App/192Go及803合同CLI已核，准备main交付 | docs/handoffs/R-1024-03-unfinished-completion.md | verified latest source, not local deployment | ~600 |
+
+| 08:24 | R09/R03核最新主线与56本机工作树，修0–4预览及隐藏卸载，新增只读同步检查与32组现况 | scripts/git-sync-status.mjs; docs/handoffs/2026-10-26-sync-and-remaining-work.md | 合后验证/远端回执见固定清单，原shared/R12保持 | ~8000 |

@@ -37,6 +37,14 @@ test('actual low amplitude timeline gain 1 2 4 preserves the declared multiplier
 });
 async function play(page:Page){await page.getByRole('button',{name:'播放',exact:true}).click();await expect.poll(()=>page.locator('audio,video').first().evaluate(element=>(element as HTMLMediaElement).paused)).toBe(false);}
 async function graph(page:Page){return page.evaluate(()=>{const p=(window as any).__timelineAudioProof;return{contexts:p.contexts.length,sources:p.sources.length,states:p.contexts.map((c:AudioContext)=>c.state),paused:[...document.querySelectorAll('audio,video')].map(m=>(m as HTMLMediaElement).paused),sameElementSources:p.sources.map((s:any)=>p.sources.filter((t:any)=>t.media===s.media).length),liveSources:p.sources.filter((s:any)=>s.media.isConnected).length,retiredSourcesDisconnected:p.sources.filter((s:any)=>!s.media.isConnected).every((s:any)=>p.disconnected.has(s.node))};});}
+test('removal while Activity is hidden closes its retained audio context',async({page})=>{
+  await page.goto('/');await play(page);await rms(page);
+  await page.getByRole('button',{name:'Toggle Activity',exact:true}).click();
+  await expect.poll(()=>graph(page)).toMatchObject({contexts:1,states:['suspended'],paused:[true]});
+  await page.getByRole('button',{name:'Toggle mount',exact:true}).click();
+  await expect(page.locator('audio')).toHaveCount(0);
+  await expect.poll(()=>graph(page)).toMatchObject({contexts:1,states:['closed'],liveSources:0,retiredSourcesDisconnected:true});
+});
 test('actual mute fade seek and two simultaneous tracks share the graph',async({page})=>{
   await page.goto('/');await play(page);const base=await rms(page);
   await page.getByRole('button',{name:'Toggle mute',exact:true}).click();expect((await rms(page)).rms).toBeLessThan(.00001);
@@ -53,7 +61,9 @@ test('StrictMode Activity same DOM retains one source and actual removal closes 
 });
 for(const reject of [false,true])test(`late old play ${reject?'rejection':'resolution'} cannot affect the replacement scope`,async({page})=>{
   await page.addInitScript(({reject})=>{const native=HTMLMediaElement.prototype.play;let held=false;Object.assign(window,{releaseOldPlay:()=>{}});HTMLMediaElement.prototype.play=function(){const result=native.call(this);if(!held){held=true;return new Promise<void>((resolve,rejected)=>{(window as any).releaseOldPlay=async()=>{await result;reject?rejected(new Error('old fixture response')):resolve();};});}return result;};},{reject});
-  await page.goto('/');await play(page);await page.getByRole('button',{name:'Switch scope',exact:true}).click();await expect(page.getByTestId('fixture-scope')).toHaveText('B');await play(page);await page.evaluate(()=>(window as any).releaseOldPlay());await expect(page.getByRole('button',{name:'暂停',exact:true})).toBeVisible();expect(await page.locator('audio').evaluate((media:HTMLAudioElement)=>media.paused)).toBe(false);expect((await rms(page)).rms).toBeGreaterThan(.001);expect(await graph(page)).toMatchObject({contexts:2,sources:2,states:['closed','running']});
+  await page.goto('/');await play(page);await page.getByRole('button',{name:'Switch scope',exact:true}).click();await expect(page.getByTestId('fixture-scope')).toHaveText('B');await play(page);await page.evaluate(()=>(window as any).releaseOldPlay());await expect(page.getByRole('button',{name:'暂停',exact:true})).toBeVisible();expect(await page.locator('audio').evaluate((media:HTMLAudioElement)=>media.paused)).toBe(false);expect((await rms(page)).rms).toBeGreaterThan(.001);
+  const currentGraph=await graph(page);await mkdir(evidence,{recursive:true});await writeFile(`${evidence}/late-play-${reject?'reject':'resolve'}-graph.json`,JSON.stringify(currentGraph,null,2));
+  expect(currentGraph).toMatchObject({contexts:2,states:['closed','running'],liveSources:1,retiredSourcesDisconnected:true});expect(currentGraph.sources).toBeGreaterThanOrEqual(2);expect(currentGraph.sameElementSources.every((count:number)=>count===1)).toBe(true);
 });
 test('URL replacement never reuses a source node and pause does not restart it',async({page})=>{
   await page.goto('/');await play(page);await rms(page);await page.getByRole('button',{name:'Switch source URL',exact:true}).click();await expect.poll(()=>graph(page)).toMatchObject({contexts:1,sources:2,sameElementSources:[1,1]});expect((await rms(page)).rms).toBeGreaterThan(.001);await page.getByRole('button',{name:'暂停',exact:true}).click();await expect.poll(()=>graph(page)).toMatchObject({states:['suspended'],paused:[true]});

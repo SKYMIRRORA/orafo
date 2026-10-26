@@ -77,3 +77,9 @@ node node_modules/@playwright/test/cli.js test -c e2e/timeline-audio.config.ts
 [HTML media规范](https://html.spec.whatwg.org/dev/media.html)规定原生 volume 的0–1范围；[Web Audio 1.0](https://www.w3.org/TR/webaudio-1.0/)说明媒体元素路由、GainNode 和跨域源的静音安全限制。[React Activity文档](https://react.dev/reference/react/Activity)说明隐藏会清理 effects 但保留 DOM/state；本批没有只凭当前文档推断安装版本，另用实际19.2.6开发包 replay/Activity 实验验证。
 
 只显式提交三生产路径、音频单元、静态夹具/spec/config 和本交接。root 统一 cherry-pick/整合/中央台账与主线推送，本分支无上游、不单独推共享分支。5324/5325均已结束；不留下常驻服务。未宣称整项第11组、主台部署、真实原片音量与同步、商业成片听感、智能剪辑/帧准确/重采样或新导出协议完成；这些仍按原交接分别验收。
+
+## 2026-10-26 合后复核与隐藏卸载补修
+
+本轮独立sync-completion树审阅集成363b9078后，补真实Activity隐藏→直接卸载反例：audio DOM已移除而context仍suspended，首红保留。退休阶段观察DOM移除，重bind立即取消观察，真正移除关闭context并释放observer。旧late-play固定总source2断言出现15/16红，改核每DOM一次、当前live1、退休source断开及context代次；旧失败未抹。
+
+最终10文件106单元、整仓tsc及标准Vite2748模块退出0；生产组件16/16 UI（16773.816ms），开发真实StrictMode/隐藏卸载2/2（4070.362ms）。新实测幅度1:2.00057:3.99927。结果分别.local/timeline-audio/integrated-final-app/results.json（SHA812d6541b88f369c015b33e023f297592e63d1202c421a4c54008c43d6dc80fa）、integrated-strict/results.json（SHA6bf82fc9803720255d4fc010aac0fbe8a2a60d1b66674e07b29a6903d04d3b9f）；原hidden-red/integrated-app与全部波形保留本机。外域仍明确原生0–1；未共享部署、未证明设备/原片听感或专业全视听一致。

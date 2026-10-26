@@ -47,11 +47,13 @@ export class TimelineAudioPreview {
   private entries=new Map<HTMLMediaElement,Entry>();
   private nodes=new WeakMap<HTMLMediaElement,Nodes>();
   private rejected=new WeakSet<HTMLMediaElement>();
+  private removalObserver?:MutationObserver;
   constructor(private options:{origin:string;isCurrent?:()=>boolean;createContext?:()=>AudioContext}){}
 
   isCurrent(){return this.active&&!this.closed&&!!this.root?.isConnected&&(this.options.isCurrent?.()??true);}
 
   bind(root:HTMLElement,signal?:AbortSignal,onAbort?:()=>void):()=>void {
+    this.removalObserver?.disconnect();this.removalObserver=undefined;
     this.root=root;this.active=true;const generation=++this.generation;
     const abort=()=>{if(this.generation!==generation)return;this.active=false;this.pause();onAbort?.();};
     signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();
@@ -63,7 +65,18 @@ export class TimelineAudioPreview {
       if(this.masterConnected){this.master?.disconnect();this.masterConnected=false;}
       // Actual DOM removal is the close boundary. A replay/show that acquires a
       // newer generation wins before this microtask and retains its context.
-      queueMicrotask(()=>{if(!this.active&&this.generation===retired&&!root.isConnected)this.close();});
+      queueMicrotask(()=>{
+        if(this.active||this.generation!==retired)return;
+        if(!root.isConnected){this.close();return;}
+        // Hidden Activity effects are already cleaned up. Its later removal
+        // will not run this cleanup again, so observe only the retired DOM.
+        const Observer=root.ownerDocument?.defaultView?.MutationObserver;
+        if(this.context&&Observer){
+          this.removalObserver?.disconnect();
+          this.removalObserver=new Observer(()=>{if(!this.active&&this.generation===retired&&!root.isConnected)this.close();});
+          this.removalObserver.observe(root.ownerDocument.documentElement,{childList:true,subtree:true});
+        }
+      });
     };
   }
 
@@ -170,6 +183,7 @@ export class TimelineAudioPreview {
   }
   private close(){
     if(this.closed)return;this.closed=true;this.pause();
+    this.removalObserver?.disconnect();this.removalObserver=undefined;
     for(const entry of this.entries.values()){entry.alive=false;this.disconnect(entry.media);}
     this.entries.clear();this.master?.disconnect();this.masterConnected=false;
     if(this.context&&this.context.state!=='closed')void this.context.close().catch(()=>{});

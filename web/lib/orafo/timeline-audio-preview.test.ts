@@ -32,6 +32,17 @@ describe('timeline preview source and effective gain',()=>{
   });
 });
 describe('timeline audio lifetime and async ownership',()=>{
+  it('closes a hidden context on later DOM removal and retires the observer on show',async()=>{
+    const s=setup();let removed!:()=>void;
+    const disconnect=vi.fn(),observe=vi.fn();
+    const Observer=class{constructor(callback:()=>void){removed=callback;}disconnect=disconnect;observe=observe;};
+    Object.assign(s.root,{ownerDocument:{defaultView:{MutationObserver:Observer},documentElement:{}}});
+    let cleanup=s.bind();const media=s.media();s.mixer.register(media as unknown as HTMLMediaElement,url,s.callbacks());await s.mixer.start();
+    cleanup();await flush();expect(observe).toHaveBeenCalledTimes(1);expect(s.context.close).not.toHaveBeenCalled();
+    cleanup=s.bind();expect(disconnect).toHaveBeenCalledTimes(1);removed();expect(s.context.close).not.toHaveBeenCalled();
+    cleanup();await flush();expect(observe).toHaveBeenCalledTimes(2);s.root.isConnected=false;removed();
+    expect(s.context.close).toHaveBeenCalledTimes(1);expect(disconnect).toHaveBeenCalledTimes(2);
+  });
   it('shares one context, keeps one source per retained element through replay/hide, closes only removal',async()=>{
     const s=setup(),a=s.media(),b=s.media();let cleanup=s.bind();let lease=s.mixer.register(a as unknown as HTMLMediaElement,url,s.callbacks());const second=s.mixer.register(b as unknown as HTMLMediaElement,url,s.callbacks());
     await s.mixer.start();lease.sync(frame);second.sync(frame);expect(s.factory).toHaveBeenCalledTimes(1);expect(s.context.createMediaElementSource).toHaveBeenCalledTimes(2);expect(a.volume).toBe(1);
