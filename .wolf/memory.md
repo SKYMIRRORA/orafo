@@ -1541,3 +1541,5 @@ description: chronological action log per session, consolidated weekly
 | 18:48 | R07主台原片/节奏字幕修改稿各完整播放并逐秒看图，六usage时间已保存、新固定MP4/SRT交付；S4/S5提前露电脑与裁切失败留证 | docs/handoffs/R-1020-07-film-review.md；evidence/knowledge-main-review-20261026 | 创作/听感未过；新5680待答，27原Run及旧held340保持；文档隔离同步 | ~11000 |
 
 | 2026-10-26 final | R07 Windows新文件ACL产品修复后20项CI已过；余两正向夹具显式复制Access和Owner并OS回读 | packages/cli/test/intent-store.test.mjs; engineering audit handoff | 物理红绿及2PASS0SKIP；产品源码不变，新完整CI按精确提交回读；保shared/R12 | ~6000 |
+
+| 2026-10-26T11:49:58.523Z | R09完整接回GitHub已推需求与代码，64refs/235交接，普通推master/任务分支并双回读b790e94d；全组合与最后CLI/锁fixture分层通过 | docs/handoffs/R-1021-09-requirements-from-other-computer.md | Git已交付，原shared/R12与部署/费用/用户品质边界保持 | 未统计 |

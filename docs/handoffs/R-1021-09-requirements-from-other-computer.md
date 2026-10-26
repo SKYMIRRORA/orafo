@@ -307,3 +307,11 @@ root9f327e8f已正常保6137双方源码/记录并合并同目标04，避免重�
 64引用/235版本的机器覆盖固定在2026-10-26T11:29:30.159Z、主线ab3；随后另正常接d7856424（原生Windows owned-lock夹具显式持久Owner+DACL并重读系统权限），无新用户目标。相对b71只有intent-store.test一个测试文件及记录/投影变化，CLI产品代码、前端、Go、脚本、依赖逐字不变。完整368CLI/4原skip仍对应相同最终产品代码；新增夹具仅精确复验两个真实owned-process锁/并发恢复场景，2PASS/0FAIL/0SKIP、16.503s，未冒称又重跑全CLI。原生ACL从磁盘读出的descriptor没有modified sections，现导入明确Access|Owner到新FileSecurity后持久，再读target确属当前用户/受保护DACL；产品权限检查未放松，未自动重派/重连。
 
 GitHub推送前保留明确路径暂存、features/帮助/目录/数据与差异检查，并核原shared/R12；实际提交、远端回读和CI以随后Git交付回执为准。当前测试、原来源回执、用户评阅和共享部署继续分开。
+
+## 实际GitHub交付回读
+
+2026-10-26T11:49:58.523Z，root已执行普通atomic push（未force）：GitHub master及codex/requirements-reconcile-20261026两条refs均精确回读`b790e94d4f870eab2f0b4e22151fe961d5801621`。该交付含已核64引用/235版本、后到完整CLI/工程/UI/R07/G5/film记录及本轮真实修复；[交付提交](https://github.com/SKYMIRRORA/orafo/commit/b790e94d4f870eab2f0b4e22151fe961d5801621)可追全部父线。当前这次补记仅记录已发生的Git回执，不改业务/测试/依赖，最新提交身份从Git历史读取，不自引用未生成SHA。
+
+首次准确CI为Feature progress integrity [40317734774](https://github.com/SKYMIRRORA/orafo/actions/runs/40317734774)及Source quality [40317734788](https://github.com/SKYMIRRORA/orafo/actions/runs/40317734788)，触发时仍queued/pending，未称通过；后续回执提交按同代码运行新CI，实际结果以对应Actions及最终工具回读为准。源码Linux/Windows检查与本机/PG/页面实测各有边界，任何CI也不是共享部署/商业品质验收。
+
+交付后再核：原共享HEAD384f300d、81tracked与index SHA256 32b56122c2e5a933637442b76bcc6d3fd891cf51f5169ae18a681dd17820c377保持；R12 HEADe9dcc2e2、328tracked、MERGE_HEAD384f300d保持。另一实体电脑是否已fetch/读取由该端回执，不把本机push当双机运行同步或未提交聊天/媒体/数据库迁移。
