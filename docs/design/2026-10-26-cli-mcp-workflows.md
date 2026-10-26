@@ -124,3 +124,9 @@ Claude、Codex 或自有代理拿到几百条 API，不等于知道该选哪条�
 验收数字按同一用例身份计数。测试 fixture、真实后端+本地供应商、真实付费供应商、普通页面及共享部署分别记录；不以总接口数或测试总数证明全部业务可用。
 
 本轮执行、失败记录、提交与推送见 [固定交接](../handoffs/R-1018-14-cli-mcp.md)。
+
+## 10. 本轮落地与验收结果
+
+已实现共同workflow-client adapter、generate prepare、MCP工作流发现/读写与轻量schema、strict Run回执、有界历史分页、取消等待及SDK复用约束。修复正式报价规范和单Reference计费路线，重生OpenAPI/双TS/catalog。普通Run仍没有预览价批准绑定，客户端本机持久意图库未接；部分音频菜单别名/无价模型明确拒绝，不伪造可执行报价。
+
+已正常合入本任务树的主线6e1770fd，保留EPUB/恢复/CAS。最终CLI250项中246通过、4原条件跳过，Go纯quote/schema3项通过、0跳过；目录/外部offline安装/需求投影/数据留家/空白检查全过，42代码输入整轮摘要稳定。测试包括真实Node SDK/stdio与loopback HTTP和无供应商的Go报价，未验证实体Claude/Codex宿主、真实收费内容或共享部署；没有把本轮未跑的完整Web/Go仓记作通过。具体命令和原失败/复验见固定交接。

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_NOVEL_SETTINGS, type NovelCanon } from './novel-adaptation';
 import { novelPageDraft, parseNovelPageDraft, restoreNovelPageDraft, type NovelPageDraft } from './novel-page-draft';
 import type { NovelEpisodeView, NovelWorkspaceState } from './novel-workflow';
+import { parseNovelSource } from './novel-source';
 
 const settings = { ...DEFAULT_NOVEL_SETTINGS };
 const canon: NovelCanon = { sourceHash: 'a'.repeat(64), chapterRevision: 1, summary: '原梗概', entities: [], events: [], questions: [], coveredChunkIds: [], basisHash: 'b'.repeat(64) };
@@ -50,5 +51,15 @@ describe('durable novel forms retain editing data and original save basis', () =
   it('keeps a valid long imported file basename without silently truncating it to the typing limit', () => {
     const value = draft(); value.inputTitle = '原著'.repeat(120);
     expect(parseNovelPageDraft(value)?.inputTitle).toBe(value.inputTitle);
+  });
+  it('roundtrips the full EPUB preview and rejects a truncated spine without hydrating execution state', async () => {
+    const preview = await parseNovelSource('第一章 雨🎬\n\n原书正文。', { fileName: '原书.txt' });
+    const value = draft();
+    value.preview = { ...preview, importOrigin: { schemaVersion: 1, format: 'epub_spine_text', originalName: '原书.epub', originalByteLength: 1000, binarySHA256: 'f'.repeat(64), textSHA256: preview.rawHash, extractorVersion: 'epub-spine-text-v1', part: 'EPUB/book.opf', originalStored: false, excludedNavigation: ['EPUB/nav.xhtml'], paragraphs: [{ ordinal: 1, start: 0, end: preview.rawScalarLength }], spine: [{ ordinal: 1, idref: 'chapter', part: 'EPUB/chapter.xhtml', linear: true, start: 0, end: preview.rawScalarLength, firstParagraph: 1, lastParagraph: 1 }] } };
+    const restored = parseNovelPageDraft({ ...value, jobs: [{ runId: 'must-not-resume' }], reviewed: true });
+    expect(restored).toEqual(value); expect(restoreNovelPageDraft(restored!, fresh()).preview).toEqual(value.preview);
+    const corrupt = structuredClone(value);
+    if (corrupt.preview!.importOrigin!.format === 'epub_spine_text') corrupt.preview!.importOrigin!.spine[0].end--;
+    expect(parseNovelPageDraft(corrupt)).toBeNull();
   });
 });

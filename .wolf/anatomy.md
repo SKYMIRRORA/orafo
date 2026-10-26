@@ -1678,3 +1678,7 @@
 
 - `backend/internal/data/migration_candidate_aliases_test.go` — 旧归档/核验候选完整名与校验的真实升级、原行/unknown保留及拒绝预检。
 - `e2e/project-team-shell.spec.ts` — 三宽静态真实App协作入口/Dialog焦点与原助手输入保持，无API写入。
+
+- `backend/internal/data/board_item_entity_cas_test.go` — board删除可选真实entity水位、原拒绝/成功receipt重放和旧item-only兼容的真实PG。
+- `web/lib/orafo/novel-store.ts` — source显式同值恢复仅核并整理projection，已确认note正文/ID/revision不重写。
+- `docs/handoffs/R-1020-08-novel-epub-import.md` — 严格文字EPUB、异步保稿、显式停止/重存与分阶段真实证据。

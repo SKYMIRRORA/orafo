@@ -32,7 +32,7 @@
 
 ## 提交与交付
 
-源码/设计/规则/生成进度仅纳入本任务明确路径；evidence、node_modules、私有配置和媒体留本机。提交、推送与远端回读待根验证后记录，当前尚未完成。
+源码/设计/规则/生成进度仅纳入本任务明确路径；evidence、node_modules、私有配置和媒体留本机。首批实现提交 `7ae4541e`；合并最新主线后的源码/规范及验证已完成，任务分支推送回读另见末尾交付回执。主分支与共享部署没有由本任务切换。
 
 ## 本轮实际失败与复验
 
@@ -41,3 +41,11 @@
 离线包检查先因npm metadata/fast-uri3.1.9 tar缺缓存失败；明确从npm registry补缓存后保留offline检查，最后全六项通过。原日志分别保留 `.local/cli-mcp-redesign/verification-1793001926639`、`verification-1793002327531`，最终全绿及源摘要在 `verification-1793002553952`。本机产物和日志不随Git同步，结论保存在本交接。
 
 原目录未覆盖，主线期间另外推进6提交（含EPUB/恢复功能），后续按正常merge保留并重新生成/验证；不能把初轮冻结树结果写成后来整仓已验。未跑完整Web/Go仓回归、实体Claude/Codex宿主或真实收费供应商，未共享部署；本批CLI/MCP适配层与纯报价测试不升级这些边界。
+
+## 合最新主线的最终复验
+
+2026-10-26，普通merge保留主线 `6e1770fd` 的EPUB/原恢复/entity CAS全部源码及双方规则记录；foundation操作目录只覆盖本任务D-BASE-112/113/114，保其他上游条目。生成投影和catalog从合后权威源重生，不用整文件ours/theirs冒验收。最终803操作/735路径/**2129schema**、0补项/未注册；双TS也从同一OpenAPI重生。
+
+最终六命令全退出0：test:cli为250项（246PASS/0FAIL/4原条件skip）、catalog-check、仓库外offline package、features-check、home-data-check、diff-check。42代码/测试/生成输入在整轮前后SHA一致，摘要`696453f325216734eda3f8e1b9d7de7d550563a2af6d6f552854228c6771247b`；原始日志在本机`.local/cli-mcp-redesign/verification-1793003488071`。合后Go三项纯报价/规范也3PASS/0skip，日志`.local/cli-mcp-redesign/go-quote-merged.jsonl`。未重跑上游全部Web/Go业务，不将原项目部署回执归因本任务；原2041脏目录、进程、账本/未知与所有媒体原件保持。
+
+音频菜单ID与上游模型名并非总相同，本准备器只在可唯一等价映射并有价时提供预览，不宣称全部音频菜单已可报价。本机持久意图库、高级领域编排和实体宿主/真实付费质量仍在原边界。
