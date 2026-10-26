@@ -2,6 +2,22 @@
   "version": 1,
   "bugs": [
     {
+      "id": "audit-windows-short-root-ci-20261026",
+      "timestamp": "2026-10-26T10:51:55.473Z",
+      "error_message": "Source quality Windows failed two checks because8.3 and long names of the same physical root compared unequal.",
+      "file": "scripts/check-product-sources.mjs; scripts/git-sync-status.test.mjs",
+      "root_cause": "Node non-native realpath retained RUNNER~1 while Git expanded runneradmin; the strict repository-root guard and fixture assertion compared different spellings.",
+      "fix": "Canonicalize both roots and the assertion with realpathSync.native. Preserve isolated-root refusal;32 existing cases pass on normal paths and the same32 on actual8.3 TMP/TEMP, with genuine subdirectory still rejected. Old CI failure retained; new exact run required.",
+      "tags": [
+        "R-1026-07",
+        "windows",
+        "ci",
+        "paths"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:51:55.473Z"
+    },
+    {
       "id": "audit-recursive-merge-base-20261026",
       "timestamp": "2026-10-26T10:23:42.492Z",
       "error_message": "Recursive merge produced a virtual JSON base containing Temporary merge branch markers.",
