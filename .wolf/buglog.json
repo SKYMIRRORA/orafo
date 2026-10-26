@@ -18684,15 +18684,15 @@
       "error_message": "Delivery merge helper hit spawnSync git ENOBUFS reading the existing large buglog; first resolved STATUS remained staged and no business source was changed.",
       "file": ".wolf/buglog.json; external resolve-delivery-merge.mjs helper",
       "root_cause": "Node execFileSync default output buffer is smaller than the existing buglog; a broad exception printed excess diagnostic text.",
-      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero.",
+      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero. Later Git staging from backend cwd failed pathspec; split root Git and backend build operations, explicitly checked stage result, and committed complete generated inputs asfb3c3b0c. No business source was lost. Final source-anchor rebind once failed fs.open UNKNOWN(-4094) on feature-details-production.json. Git/worktree and valid438-item JSON remained present; C volume Healthy with309GB free. Same unmodified rebind retry succeeded and831 feature check passed; underlying transient cause unconfirmed, not attributed to cleanup.",
       "tags": [
         "R-1023-04",
         "delivery",
         "tooling",
         "ENOBUFS"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-26T09:25:30.378Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-26T10:21:01.314Z"
     },
     {
       "id": "execution-acceptance-locator-and-index-whitespace-20261022",
@@ -19470,6 +19470,22 @@
       "last_seen": "2026-10-26T09:24:54.389Z"
     },
     {
+      "id": "r04-g5-51f-image-batch-resource-timeout-20261026",
+      "timestamp": "2026-10-26T10:15:58.905Z",
+      "error_message": "Full merged Web run: unchanged 200 confirmed batch rejection fixture timed out at original5000ms while other compilation was active;4437PASS/1FAIL/3originalSKIP.",
+      "file": "web/lib/orafo/image-batch.test.ts:296",
+      "root_cause": "No related source diff from fca to51f; Map/WebCrypto200-record validation is load-sensitive. Concurrency is a supported explanation, not a proven sole cause.",
+      "fix": "Keep first failure. With original source/assertions/timeout, isolated file84PASS and target1055.77ms; whole suite maxWorkers2 then4438PASS/3originalSKIP with no concurrent own compilation. Do not inflate timeout or replace error evidence.",
+      "tags": [
+        "R-1023-04",
+        "test",
+        "resource",
+        "WebCrypto"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:15:58.905Z"
+    },
+    {
       "id": "bug-20261026-skill-install-progress-anchor",
       "timestamp": "2026-10-26T08:35:33.012542+00:00",
       "error_message": "features:build: R-1026-01 未关联到模块进度；随后 D-BASE-144 来源原文已改变或定位不唯一",
@@ -19589,6 +19605,37 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T10:05:15.609395+00:00"
+    },
+    {
+      "id": "R1026-billing-temporary-budget-20261026",
+      "timestamp": "2026-10-26T10:24:58.474Z",
+      "error_message": "Temporary QA configuration exhausted its 90000ms aggregate billing test budget during the mobile matrix.",
+      "file": "e2e/billing.spec.ts and local QA configuration",
+      "root_cause": "The temporary QA configuration used 90 seconds, below the repository Playwright configuration of 120 seconds. The full multi-viewport test reached mobile capture without an assertion failure before the aggregate timeout.",
+      "fix": "Kept the first failed screenshots and report. Repeated the unchanged billing test with the original repository 120-second budget and separate output directory: PASS in 58.3 seconds, no skipped checks or retries. The other three UI cases passed in the original run.",
+      "tags": [
+        "R-1026-05",
+        "R-1026-06",
+        "browser",
+        "test-budget"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.474Z"
+    },
+    {
+      "id": "R1026-merge-helper-large-buglog-20261026",
+      "timestamp": "2026-10-26T10:24:58.474Z",
+      "error_message": "Local merge helper git show hit spawnSync ENOBUFS; dependent features generation then encountered unresolved JSON.",
+      "file": "local delivery merge helper and .wolf/buglog.json",
+      "root_cause": "The shared bug log exceeded Node child_process default 1 MiB output limit. The shell command did not immediately stop after the helper failed.",
+      "fix": "Set a bounded 16 MiB buffer, retained both three-way inputs and all bug IDs, made the already-resolved status step resumable, and gated every dependent command on success. Regenerated 831 feature details and passed features:check.",
+      "tags": [
+        "R-1026-06",
+        "merge",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.474Z"
     }
   ]
 }

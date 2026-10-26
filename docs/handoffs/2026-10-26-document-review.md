@@ -1,6 +1,6 @@
 # 2026-10-26 项目文档覆盖审计与接续清单
 
-2026-10-26，R-1023-04 G5接续：私有原Run去向到原件/采用/精确usage已在合最新fcae9069包完成隔离验收，4339Web、素材74/trace22/HTTP1与最终2页面通过；完整thread/Production和公开来源撤回、共享部署仍待接或待验。现行证据见[固定R04交接](R-1023-04-conversation-assets-integration.md)，下方原盘点及hash按当时冻结保留。
+2026-10-26，R-1023-04 G5接续：私有原Run去向到原件/采用/精确usage已在合fcae9069/51f20b1e后的包完成隔离验收，4438Web、素材74/trace22/HTTP1与最终2页面通过；完整thread/Production和公开来源撤回、共享部署仍待接或待验。现行证据见[固定R04交接](R-1023-04-conversation-assets-integration.md)，下方原盘点及hash按当时冻结保留。
 
 
 2026-10-26本轮现行结论：已按下列发现完成manual WebMCP、devhost、情绪ABA、智能剪辑底部和三处媒体探针窄修，并修Claude旧Gitee规则、CLI/帮助/进度旧说明；恢复遗漏的两需求、两模块、31操作与31bug历史。最终4274Web/3原skip、同包33App、21实际媒体项、CLI169/4原skip与合同/构建检查通过。全项目覆盖现为1223互异文本路径（1222字节扫描、anatomy只定向），方法与批次详见正文；源码/文档提交和实际运行、实体双机、付费/作品评阅仍分列。先读[本轮执行收口](R-1024-03-doc-review-completion.md)，下方发现表保其审计时点，不再将已修条目重复开发。
