@@ -4,16 +4,17 @@ import { api, OrafoApiError, type Http } from "./http";
 import type { CommandResult, Session, Snapshot } from "./types";
 import { projectMemoryGoalKey, projectMemoryPinSchema, projectMemoryPolicySchema, projectMemorySelectionSchema, type ProjectMemorySelection } from "./drama-project-memory";
 import { projectKnowledgeGoalKey, projectKnowledgePinSchema, projectKnowledgePolicySchema, projectKnowledgeSelectionSchema, type ProjectKnowledgeSelection } from "./drama-project-knowledge";
+import type { DramaPlanSelection } from "./drama-task-plan";
 
 export type DramaPlan = components["schemas"]["DramaProductionPlan"];
 export type DramaTask = NonNullable<DramaPlan["tasks"]>[number];
 export type DramaArtifact = NonNullable<DramaPlan["artifacts"]>[number];
-export type DramaPrepared = Omit<components["schemas"]["DramaProductionPrepared"], "request" | "preparationPolicy" | "memorySelections" | "memoryInvalidated" | "memoryPayloadDeleted" | "knowledgeSelections" | "knowledgeInvalidated" | "knowledgePayloadDeleted"> & { request: components["schemas"]["DramaProductionPrepared"]["request"] & { expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string } }; preparationPolicy?: DramaPreparePolicy; memorySelections?: ProjectMemorySelection[]; memoryInvalidated?: boolean; memoryPayloadDeleted?: boolean; knowledgeSelections?: ProjectKnowledgeSelection[]; knowledgeInvalidated?: boolean; knowledgePayloadDeleted?: boolean };
+export type DramaPrepared = Omit<components["schemas"]["DramaProductionPrepared"], "request" | "preparationPolicy" | "memorySelections" | "memoryInvalidated" | "memoryPayloadDeleted" | "knowledgeSelections" | "knowledgeInvalidated" | "knowledgePayloadDeleted"> & { request: components["schemas"]["DramaProductionPrepared"]["request"] & { expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string }; planSelection?: DramaPlanSelection }; preparationPolicy?: DramaPreparePolicy; memorySelections?: ProjectMemorySelection[]; memoryInvalidated?: boolean; memoryPayloadDeleted?: boolean; knowledgeSelections?: ProjectKnowledgeSelection[]; knowledgeInvalidated?: boolean; knowledgePayloadDeleted?: boolean };
 export type DramaAdmission = components["schemas"]["DramaProductionAdmissionReceipt"];
 export type DramaTaskType = "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
 export type DramaScope = { workspaceId: string; userId: string; projectId: string; branchId: string; targetId: string };
-type PrepareRequest = Omit<components["schemas"]["DramaProductionPrepareRequest"], "taskType"> & { taskType: DramaTaskType; recheckFindingIds?: string[]; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string } };
-export type DramaPrepareInput = { taskType: DramaTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection }; knowledge?: { key: string; selection: ProjectKnowledgeSelection } };
+type PrepareRequest = Omit<components["schemas"]["DramaProductionPrepareRequest"], "taskType"> & { taskType: DramaTaskType; recheckFindingIds?: string[]; expectedPolicyDigest?: string; memoryRetrieval?: { id: string; digest: string }; knowledgePreview?: { id: string; digest: string }; planSelection?: DramaPlanSelection };
+export type DramaPrepareInput = { taskType: DramaTaskType; goal: string; basis: Snapshot; plan?: DramaPlan; candidate?: DramaCandidate; recheckFindingIds?: string[]; rework?: { task: DramaTask; receipt: DramaRework }; memory?: { key: string; selection: ProjectMemorySelection }; knowledge?: { key: string; selection: ProjectKnowledgeSelection }; planSelection?: DramaPlanSelection };
 export type DramaFinding = { id: string; taskId: string; generation: number; artifactId: string; finding: Record<string, unknown>; resolved: boolean; targetTaskId?: string; targetGeneration?: number; targetInputDigest?: string };
 export type DramaRework = components["schemas"]["DramaProductionReworkReceipt"];
 export type DramaHandoff = components["schemas"]["DramaProductionHandoffReceipt"];
@@ -71,8 +72,16 @@ export const dramaDirectorBudget = { ...dramaBudget, maxSteps: 6 } as const;
 export const dramaTaskBudget = (type: string) => type.startsWith("shot.") ? dramaDirectorBudget : dramaBudget;
 const preparePolicyLimitsSchema = z.object({ inputTokenLimit: z.number().int().nonnegative(), outputTokenLimit: z.number().int().nonnegative(), maxModelSteps: z.number().int().nonnegative(), maxToolCalls: z.number().int().nonnegative(), maxContextBytes: z.number().int().nonnegative(), maxContextItems: z.number().int().nonnegative(), maxObservationFrames: z.literal(0), maxAudioSeconds: z.literal(0), deadlineMs: z.number().int().nonnegative(), maxSchemaRepairRounds: z.literal(0), maxSemanticReworkRounds: z.number().int().nonnegative() }).strict();
 const definitionRefSchema = z.object({ kind: z.string(), id: z.string().min(1), revision: z.number().int().positive(), digest });
-const preparePolicySchema = z.object({ projectId: uuid, branchId: uuid, targetObjectId: uuid, taskType: z.enum(["episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"]), roleId: z.string().min(1), roleRevision: z.number().int().positive(), available: z.boolean(), availabilityReason: z.string().optional(), policyDigest: digest, definitionSource: z.enum(["legacy_builtin", "creative_team"]), definitionRef: definitionRefSchema.optional(), recipeRef: definitionRefSchema.optional(), memberName: z.string().optional(), limits: preparePolicyLimitsSchema, memoryPolicy: projectMemoryPolicySchema.optional(), knowledgePolicy: projectKnowledgePolicySchema.optional() }).strict();
+const preparePolicySchema = z.object({ projectId: uuid, branchId: uuid, targetObjectId: uuid, taskType: z.enum(["episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"]), roleId: z.string().min(1), roleRevision: z.number().int().positive(), available: z.boolean(), availabilityReason: z.string().optional(), policyDigest: digest, definitionSource: z.enum(["legacy_builtin", "creative_team"]), definitionRef: definitionRefSchema.optional(), recipeRef: definitionRefSchema.optional(), memberName: z.string().optional(), model: z.string().optional(), configurationId: z.string().optional(), limits: preparePolicyLimitsSchema, memoryPolicy: projectMemoryPolicySchema.optional(), knowledgePolicy: projectKnowledgePolicySchema.optional() }).strict();
 export type DramaPreparePolicy = z.infer<typeof preparePolicySchema>;
+export function parseDramaPreparePolicy(value: unknown): DramaPreparePolicy { return preparePolicySchema.parse(value); }
+
+function orderedPlanValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(orderedPlanValue);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => [key, orderedPlanValue(item)]));
+  return value;
+}
+function samePlanSelection(a: unknown, b: unknown) { return JSON.stringify(orderedPlanValue(a)) === JSON.stringify(orderedPlanValue(b)); }
 export function dramaExecutionForPolicy(policy: DramaPreparePolicy) {
   const cap = preparePolicyLimitsSchema.safeParse(policy.limits);
   if (!cap.success || !policy.available) throw new DramaProductionError("rejected", policy.availabilityReason || "当前岗位配置不可执行，请联系维护者核对原配置；没有提交任务。");
@@ -298,8 +307,12 @@ export class DramaProductionClient {
     return this.exclusive(async () => {
       if (this.operations().some(value => value.state === "pending")) throw pendingError();
       const entity = input.basis.entities.find(entity => entity.id === this.scope.targetId);
-      if (input.basis.project.id !== this.scope.projectId || input.basis.project.branchId !== this.scope.branchId || !entity || !input.goal.trim() || input.goal.length > 4000) throw mismatch();
+      if (input.basis.project.id !== this.scope.projectId || input.basis.project.branchId !== this.scope.branchId || !entity || !input.goal.trim() || (input.planSelection ? new TextEncoder().encode(input.goal).byteLength > 8000 : input.goal.length > 4000)) throw mismatch();
       if (input.plan) this.checkPlan(input.plan);
+      if (input.planSelection) {
+        const selection = input.planSelection, proposal = selection.proposal, selected = proposal.steps.find(step => step.localId === selection.selectedLocalId);
+        if (!digest.safeParse(selection.validationDigest).success || !selected || selected.taskType !== input.taskType || selected.goal !== input.goal.trim() || proposal.projectId !== this.scope.projectId || proposal.branchId !== this.scope.branchId || proposal.targetObjectId !== this.scope.targetId || proposal.expectedObjectRevision !== entity.revision || (proposal.planId || undefined) !== input.plan?.id || proposal.expectedPlanRevision !== input.plan?.revision) throw new DramaProductionError("stale", "选中工序与本次目标、原计划或要求不同，请重新核对计划；没有准备任务。");
+      }
       if (input.candidate && !input.plan?.artifacts?.some(artifact => artifact.id === input.candidate!.artifactId && dramaArtifactCurrent(input.plan!, artifact))) throw mismatch();
       if (input.candidate?.memoryInvalidated || input.candidate?.memoryPayloadDeleted || input.candidate?.knowledgeInvalidated || input.candidate?.knowledgePayloadDeleted || input.candidate?.knowledgeSourceUnavailable) throw new DramaProductionError("stale", "原候选的制作记忆或知识参考已失效或当前不可用，不能继续派发；请保留原身份。");
       if (input.rework && (!input.plan?.tasks?.some(task => task.id === input.rework!.task.id && task.generation === input.rework!.receipt.generation) || input.rework.receipt.targetTaskId !== input.rework.task.id || input.rework.receipt.targetTaskType !== input.taskType)) throw mismatch();
@@ -309,6 +322,7 @@ export class DramaProductionClient {
       const request: PrepareRequest = { commandId: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, expectedObjectRevision: entity.revision, taskType: input.taskType, goal: input.goal.trim(), budget: execution.budget, limits: execution.limits, expectedPolicyDigest: policy.policyDigest, ...(input.plan ? { planId: input.plan.id, expectedPlanRevision: input.plan.revision } : {}), ...(input.candidate ? { candidateArtifactId: input.candidate.artifactId } : {}), ...(input.recheckFindingIds?.length ? { recheckFindingIds: [...input.recheckFindingIds] } : {}), ...(input.rework ? { replaceTaskId: input.rework.task.id, expectedTaskRevision: input.rework.task.revision, reworkReceiptId: input.rework.receipt.id } : {}) };
       if (input.memory) request.memoryRetrieval = { ...input.memory.selection.pin };
       if (input.knowledge) request.knowledgePreview = { ...input.knowledge.selection.pin };
+      if (input.planSelection) request.planSelection = structuredClone(input.planSelection);
       const operation = this.begin("prepare", request, input.plan ? { planId: input.plan.id } : {});
       return this.mutation(operation, `${base}/plans/prepare`, raw => this.checkPrepared(raw, operation));
     });
@@ -316,6 +330,7 @@ export class DramaProductionClient {
   private checkPrepared(raw: unknown, operation: DramaOperation): DramaPrepared {
     if (!record(raw) || raw.commandId !== operation.id || !digest.safeParse(raw.inputDigest).success || !record(raw.request) || raw.request.targetObjectId !== this.scope.targetId || raw.request.commandId !== operation.id || raw.request.expectedObjectRevision !== operation.request.expectedObjectRevision || raw.request.taskType !== operation.request.taskType || raw.request.goal !== operation.request.goal || raw.request.planId !== operation.request.planId && !!(raw.request.planId || operation.request.planId) || !record(raw.request.budget) || !record(operation.request.budget) || ["maxSteps", "maxOutputTokens", "maxDurationSeconds"].some(key => (raw.request as Record<string, Record<string, unknown>>).budget[key] !== (operation.request.budget as Record<string, unknown>)[key]) || !record(raw.frozen) || raw.frozen.objectId !== this.scope.targetId || raw.frozen.objectRevision !== operation.request.expectedObjectRevision || !Array.isArray(raw.resources)) throw invalid();
     const request = raw.request;
+    if (!samePlanSelection(request.planSelection, operation.request.planSelection)) throw mismatch();
     const originalMemory = operation.request.memoryRetrieval;
     if (request.memoryRetrieval || originalMemory) {
       if (!projectMemoryPinSchema.safeParse(request.memoryRetrieval).success || !projectMemoryPinSchema.safeParse(originalMemory).success || (request.memoryRetrieval as { id: string; digest: string }).id !== (originalMemory as { id: string; digest: string }).id || (request.memoryRetrieval as { id: string; digest: string }).digest !== (originalMemory as { id: string; digest: string }).digest) throw mismatch();

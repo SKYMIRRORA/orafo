@@ -22,6 +22,10 @@ budget_tokens: 2000
 
 - [2026-10-26] R09/R03用户要求及时同步两台开发、合并更新，详细排查并完成未完与缺陷；先核最新主线和原活跃任务，不拿旧运行目录重做。及时正常交付，不覆盖WIP/原合并；另一实体电脑、部署、费用和用户评阅分别留证。
 
+- 2026-10-26，R-1026-02：用户要求认真设计本工程智能体优化；先核最新源码和后续实施记录，保已有知识/记忆/媒体/人评，按完整读取、任务完成证据、原ID恢复、独审交接与固定回归补闭环，不把概念讲解或岗位数当实际能力。只设计时不擅自启动模型、业务迁移或部署。
+
+- 2026-10-26，R-1026-03：解释智能体演进要具体到模型决策、工具循环、上下文、持久状态和验证恢复；区分公开架构与工程建议，ReAct不混同React，咨询不擅自转成产品实施。
+
 - 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
 
 - [2026-10-25 R03复验] PostgreSQL raw JSON字节不能交domain.DecodeRow再marshal，否则变base64空对象；局部UseNumber保原整数，但SQL int64身份也不能再经domain.Number float64回转。推荐曝光/偏好游标直接用确切SQL int64。旧租约测试须读原command_rejected中的原code，新改动必须新commandID。多schema隔离不隔离PG共享锁预算；大拷贝/并行DDL请专用测试集群512 locks，保留旧失败，不动主库。
@@ -483,6 +487,8 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- 2026-10-26 R-1026-02静态审计：创作团队旧入口摘要落后于15册后续与主线，不能沿“三岗/知识记忆未接”重复建能力；知识预览的六任务硬限制与制作记忆的task定义/MemoryPolicy分开核。专业审核目录声明不等于真实finding链，独立媒体Run不等于专业模型子工具。先创建新增交接目标再运行features生成，避免已知ENOENT顺序错误。
 
 - [2026-10-26] CodeGraph 1.6.2：排除配置须为根 codegraph.json，可用 Git info/exclude 本地忽略，放在 .codegraph 内不生效；保留配置以供后续 MCP 同步。init --yes 不设 CODEGRAPH_NO_WATCH，否则会自动安装 Git 同步 hooks；CLI init 可仅设 CODEGRAPH_NO_DAEMON=1/TELEMETRY=0。未忽略的本仓 WIP 会入图，独立仓库/数据产物需显式排除，并用实际 DB files 表验证零命中。
 
@@ -1374,6 +1380,14 @@ budget_tokens: 2000
 
 - [2026-10-25 迁移并线] schema_migrations按完整basename作TEXT主键；136Project/旧136Archive不是同一身份。只给未发布候选改名并按原完整名+LF hash补canonical；先全部校验后事务补账，保旧行/最早时间，不能按数字前缀重写已发布SQL。
 
+- [2026-10-26] R-1026-02：个人/画布新循环仅binding策略1启用预算内收尾和原attempt逐工具恢复，旧0保请求策略但不豁免当前来源撤回；未知策略必须连spool收尾也拒绝。gateway.Result.Artifacts为json:-，文本助手先拒绝直接媒体再持久化JSON。只有typed domain/runtime拒绝可存known-denied，普通SQL/transport错误保response_received；productionAuthority不得吞数据库异常。个人安全概览只读script envelope.text，Unicode末页不等于已读全文；history_order固定前缀优于时间戳。cacheScopeNamespace不含accessEpoch，导航须另核权限代次。
+
+- [2026-10-26] R-1026-02真实PG/App揭示：读取entryId不是领域UUID，provider call_id与read-40hex回执要按原councilCallID合同分别保留，不能静默筛空；固定候选须用真实trace逐项对导出。人工浏览器fixture20m等待须显式匹配Go超时，第一次10m失败保留，新fixture严格新身份重验及wire4正常收尾才算闭环。
+
+- [2026-10-26] R-1026-02：历史答案会转带旧对象内容，不能只继承memory/report。原attempt的真实读取与继承SourceMap须随答案传到下一次最后门，空依赖要有checked摘要；缺证明则只withhold助手答案、保用户原话。当前Run已保存的纯文本答案也须带checked证明，才能只读重编译。不要用render={}夹具替代真实冻结Hash/Sources。工具更新可能清空functions.store，所有写命令固定绝对workdir。
+
+- [2026-10-26] R-1026-02：标准库源码存在但测试构建缺go/ast/parser产物时，先保原错误，用任务私有GOCACHE/GOTMPDIR重建，不清共享缓存或跳vet。Docker反复中断可复用已存PG二进制启动全新私有dataDir/端口，并分开记录17.11与18.6证据；停止前核PID/port/dataDir，immediate仅用于本次可丢弃测试cluster。
+
 - [2026-10-25 source恢复] ExpectedRevisions不是全局自动CAS，只有实际x.load(expected=true)的对象才核水位；board整理需可选实际entity+board双水位，原project锁与success/rejected replay先行。board.item.delete早已有complete rejection，错误包装是command_rejected+原receipt.code，不应改成raw错误或新协议。
 - [2026-10-25 页面终态] mock entity.create必须含真实board projection；数量断言不能命中中间态即通过，需操作结束+全序列+afterEach ledger。Playwright stats.expected非总测试数，有失败时应sum expected/unexpected/flaky/skipped并逐case核。
 
@@ -1385,4 +1399,10 @@ budget_tokens: 2000
 
 - [2026-10-26] 同步检查不能仅信origin URL：fetch须固定远端跟踪refspec并清refmap，防自定义映射将其他分支当master；错误远程输出也须完整脱敏含多个@的userinfo和任意scp host。Activity隐藏会先清effects，隐藏后移除DOM可能不再cleanup，资源释放需覆盖该真实生命周期。
 
+- [2026-10-26 R-1026-02] 有限计划报告不等于任务状态或批准。依赖完成须原intent/localId/Task/当前generation/Run和真实artifact；原prepare唯一binding已防重复newPlan，新增诊断在prepare-use advisory后返回原ID。同连接Tx检查不能再取pool；source/output摘要为空须fail-closed。新计划自身edit/basis effect只有已选计划时才能通知父级失效，不能清普通旧prepare的GET恢复确认。专业局部payload差异用UseNumber精确JSON bytes，不能比较两个无效空hash；JSON Pointer只定位本代payload，不当canonical块身份。
+
+- [2026-10-26 R-1026-02第二批] 已完成上游候选先核原binding/源/Task代次/Run/产物，不用producer当前定义重解释历史；停writer只禁止新写作，reviewer现行有效仍可审原结果。只读大POST不需要业务commandId，但仍严格身份/CSRF/256KiB；OpenAPI共用写入测试须显式验证此例拒绝commandId，不能给所有POST假造原操作身份。Windows PostgreSQL pidfile与pg_ctl输出用正斜杠，路径比较应Normalize，不因CommandLine字符串未匹配盲停。
+
 - [2026-10-26] 先同步GitHub后做全项目文档复核，必须包括docs外deploy/CLI/tools与自动加载规则；只扫docs会漏掉Claude全仓Gitee旧规则。原WIP语义核对揭示manual/host与中央需求/细项丢失，不能凭Git祖先判断已全合。草稿回归要等精确本人scope/原revision ACK后再观察时间线动作，不靠短于debounce的零写窗口；最大单次FFmpeg分配不是总RSS或沙箱。
+
+- [2026-10-26 R-1026-02集成] 并行编号碰撞保已入主线身份，未合咨询R01只校正R03并留旧路径说明，不标用户改口。文档/细项/buglog须按base/ours/main语义保全，生成投影用有效父版种子重生。音频source累计列表含安全退休DOM，活图证明应核connected/live数、每DOM唯一及退休全断开；测试在播放RAF控制的输入上fill可能没实际seek，须先暂停、核真实seek ready/currentTime再用原阈值采样，不靠加超时掩盖。

@@ -204,11 +204,15 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			var b DramaTaskBinding
 			var report struct {
 				Payload struct {
-					ReviewedRefID string `json:"reviewedRefId"`
+					ReviewedRefID   string                       `json:"reviewedRefId"`
+					CandidateReview *professionalCandidateReview `json:"candidateReview"`
 				} `json:"payload"`
 			}
 			_ = json.Unmarshal(binding, &b)
 			_ = json.Unmarshal(reportRaw, &report)
+			if b.TaskType == professionalReviewerTask && report.Payload.CandidateReview != nil {
+				report.Payload.ReviewedRefID = report.Payload.CandidateReview.ReviewedRefID
+			}
 			targetRef := ""
 			for _, res := range b.Resources {
 				if res.InputRefID == report.Payload.ReviewedRefID && (res.Kind == "candidate_script" || res.Kind == "production_artifact") {

@@ -17,8 +17,11 @@ import (
 func productionAuthority(ctx context.Context, q branchQuery, scope Scope, actor string, write bool) error {
 	var role string
 	e := q.QueryRow(ctx, `SELECT m.role FROM memberships m JOIN projects p ON p.workspace_id=m.workspace_id WHERE m.workspace_id::text=$1 AND m.user_id::text=$2 AND p.id::text=$3 AND m.disabled_at IS NULL AND p.status<>'archived'`, scope.WorkspaceID, actor, scope.ProjectID).Scan(&role)
-	if e != nil || (write && role != "owner" && role != "editor") {
+	if errors.Is(e, pgx.ErrNoRows) || (e == nil && write && role != "owner" && role != "editor") {
 		return &RuntimeError{"AUTH_REVOKED", "需要当前项目中有效的制作权限；已登记产物继续保留"}
+	}
+	if e != nil {
+		return e
 	}
 	return validateBranch(ctx, q, Scope{WorkspaceID: scope.WorkspaceID, ProjectID: scope.ProjectID, BranchID: scope.BranchID}, false)
 }
