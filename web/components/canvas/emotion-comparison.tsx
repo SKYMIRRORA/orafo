@@ -36,7 +36,7 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
   const [context,setContext] = useState<EmotionContext|null>(null), [error,setError] = useState(''), [notice,setNotice] = useState('');
   const [beatId,setBeatId] = useState(''), [findingId,setFindingId] = useState(''), [busy,setBusy] = useState(false);
   const [result,setResult] = useState<{ key: string; diff: EmotionTextChange[] }|null>(null), [selection,setSelection] = useState({ start:0,end:0 });
-  const mounted = useRef(true), request = useRef(0), binding = useRef({ realmKey,generation }); binding.current = { realmKey,generation };
+  const mounted = useRef(true), request = useRef(0), inputVersion = useRef(0), binding = useRef({ realmKey,generation }); binding.current = { realmKey,generation };
   const current = () => mounted.current && isCurrent() && binding.current.realmKey === realmKey && binding.current.generation === generation && getSessionScope().generation === generation && getSessionScope().phase === 'active';
   async function fresh() {
     const identity = { userId:realm.actorId,workspaceId:realm.workspaceId };
@@ -54,24 +54,24 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
     void fresh().then(value => { if (!alive || !current()) return; setContext(value); setBeatId(value.record?.design.beats[0]?.id ?? ''); }).catch(e => { if (alive && current()) setError(String(e.message ?? e)); });
     return () => { alive = false; mounted.current = false; request.current++; };
   }, []);
-  function update(value: EmotionComparisonDraft) { local.client.setValue(value); setResult(null); setNotice(''); }
+  function update(value: EmotionComparisonDraft) { inputVersion.current++; local.client.setValue(value); setResult(null); setNotice(''); }
   async function start() {
-    if (busy || !beatId) return; const token = ++request.current, inputKey = JSON.stringify(local.client.getSnapshot().value); setBusy(true); setError('');
+    if (busy || !beatId) return; const token = ++request.current, version = inputVersion.current, inputKey = JSON.stringify(local.client.getSnapshot().value); setBusy(true); setError('');
+    const unchanged = () => current() && token === request.current && inputVersion.current === version && JSON.stringify(local.client.getSnapshot().value) === inputKey;
     try {
-      const value = await fresh(); if (!current() || token !== request.current) return;
-      if (JSON.stringify(local.client.getSnapshot().value) !== inputKey) { setNotice('读取期间候选已修改，没有替换当前输入。'); return; }
+      const value = await fresh(); if (!unchanged()) return;
       const base = emotionComparisonBase(value,beatId,findingId || undefined);
       if (draft && !local.client.checkpoint()) throw new Error('当前候选尚未另存，请先复制或保留页面，再更换原文。');
-      local.client.setValue({ base,candidate:base.anchor.quote,protected:[] }); setContext(value); setResult(null); setSelection({start:0,end:0});
+      inputVersion.current++; local.client.setValue({ base,candidate:base.anchor.quote,protected:[] }); setContext(value); setResult(null); setSelection({start:0,end:0});
       setNotice('已读取原文。请手动修改候选；比较不会改写剧本。');
-    } catch(e) { if (current() && token === request.current) setError((e as Error).message); }
+    } catch(e) { if (unchanged()) setError((e as Error).message); }
     finally { if (current() && token === request.current) setBusy(false); }
   }
   async function check(action: 'compare'|'copy'|'locate') {
     const captured = local.client.getSnapshot().value;
     if (!captured || busy) return;
-    const key = JSON.stringify(captured), token = ++request.current; setBusy(true); setError(''); setNotice('');
-    const unchanged = () => current() && token === request.current && JSON.stringify(local.client.getSnapshot().value) === key;
+    const key = JSON.stringify(captured), token = ++request.current, version = inputVersion.current; setBusy(true); setError(''); setNotice('');
+    const unchanged = () => current() && token === request.current && inputVersion.current === version && JSON.stringify(local.client.getSnapshot().value) === key;
     try {
       const value = await fresh(); if (!unchanged()) return;
       assertComparisonCurrent(captured.base,value);
@@ -115,10 +115,10 @@ function ComparisonEditor({ scope, realm, isCurrent, onLocate, onReturn }: Props
     <h3>比较文字修改</h3><p className="emotion-help">手动改稿，逐字核对差异。候选只存本浏览器，不会改写原文、生成内容或采用。</p>
     {error && <p role="alert" className="emotion-error">{error}</p>}{notice && <p role="status">{notice}</p>}
     {!context ? <p>正在核对当前原稿和读取权限。无法读取时不会显示本机候选。</p> : <>
-      <div className="emotion-comparison-target"><label>比较的节拍<select aria-label="比较的节拍" value={beatId} onChange={e => {setBeatId(e.target.value);setFindingId('');}}>{!beats.length && <option value="">请先保存原文节拍</option>}{beats.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
-        <label>关联的结构问题<select aria-label="关联的结构问题" value={findingId} onChange={e => setFindingId(e.target.value)}><option value="">由作者自行修改</option>{findings.map(f => <option key={f.id} value={f.id}>{f.message}</option>)}</select></label>
+      <div className="emotion-comparison-target"><label>比较的节拍<select aria-label="比较的节拍" value={beatId} onChange={e => {inputVersion.current++;setResult(null);setBeatId(e.target.value);setFindingId('');}}>{!beats.length && <option value="">请先保存原文节拍</option>}{beats.map(b => <option key={b.id} value={b.id}>{b.title}</option>)}</select></label>
+        <label>关联的结构问题<select aria-label="关联的结构问题" value={findingId} onChange={e => {inputVersion.current++;setResult(null);setFindingId(e.target.value);}}><option value="">由作者自行修改</option>{findings.map(f => <option key={f.id} value={f.id}>{f.message}</option>)}</select></label>
         <button type="button" disabled={busy || !beatId} onClick={() => void start()}>{draft ? '保留候选并另开比较' : '读取比较原文'}</button></div>
-      <EditorDraftStatus snapshot={local.snapshot} onRestore={id => { local.client.restore(id); setResult(null); setSelection({start:0,end:0}); setNotice('已恢复本机候选，比较前仍会核对当前原文。'); }} />
+      <EditorDraftStatus snapshot={local.snapshot} onRestore={id => { inputVersion.current++; local.client.restore(id); setResult(null); setSelection({start:0,end:0}); setNotice('已恢复本机候选，比较前仍会核对当前原文。'); }} />
       {draft && <>
         <p className="emotion-help">原设计版本 {draft.base.recordRevision}，{draft.base.anchor.blockId ? `原文块 ${draft.base.anchor.blockId}` : '普通文稿'}。{draft.base.source.kind === 'script' && context.blocks.length > 1 ? '多块文稿仅按此稳定块只读比较，请勿把片段粘贴成整篇。' : '复制后返回剧本，手动定位原选段并处理；不会自动回填或保存。'}</p>
         <p className="emotion-help">重新输入候选时，浏览器可能把原有 CR/LF 换行转为 LF，跨行保护也计入此差异。行末标记显示实际换行；复制粘贴后仍请核对，不能视为任意混合换行的无损编辑。</p>

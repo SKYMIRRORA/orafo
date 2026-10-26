@@ -47,3 +47,42 @@
 最终raw/canonical-LF源清单在 `.local/emotion-comparison/final-manifest.json`：四源SHA256 `969a160ce9d3832dcd5a02a1a35d8cf3a836d33a49fbb3509f9052f617d0c37e`；三测试SHA256 `3496ecb8e93864b345aadf76e6e8982f407032610bd31dc38a9de8071f3593ed`；201包SHA256 `45f3b844dc121cadf54c64b2d1c0d30f52af809f2c62f5a1f63f86bda40aaf17`；清单SHA256 `eeb52eeedc656a3b649dc4694dc900153788b1aa3e9eec847acbd306959006f4`。最终App报告SHA256 `6430ed35425b448e00cbb8d9149357f9b11ac7db188de8e3d70dc7ec25e9bd74`，`final-results-summary.json`含20个ledger摘要及0bad。提交前已核源/测试/包0漂移，5323无监听、无本树测试/编译进程。
 
 只显式暂存四源、三测试、本固定交接，运行`git diff --check`与`npm run data:home:check`后正常提交；SHA由实际回执给root，不回填自身提交。root负责与新master集中整合、复验、中央进度和GitHub主线交付；本分支未共享部署/推master。D-EMO-005本人工比较切片可按实际边界前进，余下情绪功能、专业语义/媒体/观众品质继续另记，不把本批当总32组全完成。
+
+## 2026-10-26 最新主线集成与输入 ABA 收口
+
+本段为当前验收，前文65项/20App与合成StorageEvent属于原候选的历史证据。root从fresh `81ee1f20` 在独立 `C:/Users/qianye/.codex/worktrees/sync-main-delivery-20261026/orafo`、`codex/doc-review-completion-20261026` 接入 `85669ea5` 为 `99ca04b6`。本次只读原 `unfinished-completion/orafo` 两项WIP，保存精确patch后在本独立树应用；没有修改原树、其HEAD/index或运行数据。CodeGraph目录未发现，按OpenWolf索引与buglog核查后继续。
+
+旧实现只比较草稿JSON，同值A→B→A使旧比较、复制或“另开比较”误以为输入未变。已保留原WIP的单调 `inputVersion`：候选、保护文字/范围、目标节拍/问题、显式恢复和另开基线均使代次前进；比较/复制/定位/另开同时检查原owner、session generation、request、输入代次及完整草稿。另补原WIP仍缺的start成功与拒绝晚回统一围栏，旧错误也不写入当前输入状态。没有改变原稿、note、source基线、候选namespace、费用或采用规则，没有新增样式。
+
+| 验证 | 当前实际结果 |
+| --- | --- |
+| 原候选真实输入ABA | `.local/emotion-comparison/aba-red`：3/3真实失败；compare/copy复活旧diff，start将手输A覆盖成原文，原件保留 |
+| 原WIP的另开拒绝ABA | `start-error-red`：1真实失败；旧403晚回写入新输入alert，补start完整输入围栏后关闭 |
+| 当前纯测试 | 真实文件清单的4文件65 PASS/0skip，actual exit0；不计不存在的选择器 |
+| 当前类型与标准构建 | `tsc --noEmit` exit0；标准production build **2751模块**/201包文件exit0，原动态导入与大包告警保留 |
+| 当前普通完整App | `integrated-final2-app/results.json`：**25/25 PASS，61.251488秒，0skip/retry/flaky/unexpected**；25主页面ledger均0业务HTTP写/未处理请求/页错/外跳/popup；服务日志0代理错误 |
+| 冻结回读 | 7受检源码/锁文件、3情绪测试与201包原字节清单；生产输入与包均0漂移；第二窗口ledger另核0写/未处理/页错/外跳/popup |
+
+25个唯一用例为原20个加比较、复制、另开、定位四个输入ABA与一个另开拒绝ABA；原账号用例改为两个真实窗口。原权限用例内补来源对象撤回后拒复制、保候选和自有剪贴板，再恢复自有夹具核403撤权，没有从真实数据库删除原稿。复制ABA同时覆盖fresh GET等待时尚未发起复制和已经交给原生剪贴板后的延迟回执：前者不写剪贴板，后者不显示当前已复制或复活diff。已发出的系统复制不能由后续编辑撤回，不声称取消了该已发生的原生效果。
+
+当前账号ABA由第二真实页面的 `localStorage.setItem` 发出原通知key，第一页实际收到两次 `isTrusted=true` 的浏览器storage事件，分别等待fixture `/auth/session` 的精确B/A body与界面切换，最后释放旧A的原GET，原A候选保留且旧结果不复活。`native-account-notices.json`保留两次通知和通知页ledger。当前spec无`dispatchEvent`、`new StorageEvent`或`setSelectionRange`；证明的是原生跨窗口通知和客户端身份围栏，身份响应仍为隔离HTTP夹具，不冒真实账号登录/共享服务验收。
+
+首轮完整 `integrated-final-app` 同样25PASS，但旧双窗口用例关闭通知页时留下1条目标为固定拒绝地址 `127.0.0.1:1` 的GET代理错误，原日志保留；仅补两个第二页收尾的networkidle等待，并在相同未变生产包上完整复跑为上述final2。最初错误使用Vite `--root` 选项被CLI拒绝，随后改在web工作目录使用下列实际命令；该失败没有生成包或操作服务。
+
+```powershell
+# 本独立树的 web 目录；明确关闭自动登录，标准production构建。
+$env:ORAFO_DEV_AUTO_LOGIN = 'false'
+node ../node_modules/typescript/bin/tsc --noEmit
+node ../node_modules/vite/bin/vite.js build --outDir C:/Users/qianye/.codex/worktrees/sync-main-delivery-20261026/orafo/.local/emotion-comparison/dist
+
+# 回到本独立树根目录；5323/API target 127.0.0.1:1，不连共享API。
+$env:ORAFO_EMOTION_DIST = Join-Path (Get-Location) '.local/emotion-comparison/dist'
+$env:ORAFO_EMOTION_EVIDENCE = Join-Path (Get-Location) '.local/emotion-comparison/replay-app'
+node node_modules/@playwright/test/cli.js test -c e2e/emotion-comparison.config.ts
+```
+
+依赖只用junction复用原 `unfinished-completion/orafo` 的node_modules与web/node_modules，包锁SHA256相同 `aff135a062995a238750e8768f0a838738cd21043156abc29e7c9491afa232b1`，React19.2.6；没有安装/改写依赖。此冻结包包括root另行封好的page.tsx manual参数和Vite显式host窄补；其WebMCP专项另记，不算情绪25项的一部分。后续其他功能新包的验收须按新包分别记录，不能把这里的旧包SHA当新组合。
+
+本机原件为`integrated-typecheck.log`、`integrated-build.log`、`integrated-final2-app.log`、同名报告目录与`integrated-final2-manifest.json`。报告SHA256 `3a8e4932f8af87d5fa3f77285d08214198ee3cab5af4c73a54670f982a1773d3`；清单SHA256 `746ea9e4c51a7ce0a43058845aad47e6faf572fc3ce2e5b7675aaf0f151c9f34`。当前component raw SHA256 `c653c721fe0bd8e099e30afacbf86e0db4df1ebfe3413efb6326147dacf889ae`，spec raw SHA256 `d7611296a9167cd29b995dbb2bb50c8fd69bc0d18f6ea3e9b440a92b73225ecd`。5323已无监听，阶段红/绿和旧manifest均保留，不提交证据或bundle。root统一buglog、中央记录与提交推送；本段完成的是有边界的人工文字比较和ABA修复，不宣称共享部署、真实工作室书稿/商业情绪效果或用户视觉认可。
+
+当前人工文字比较入口读取固定原文版本，明确输入候选和保护原句后显示差异；A→B→A、账号与来源变化使旧比较/复制/定位/另开及拒绝晚回失效。比较不保存原稿、不调用模型、不自动采用；65单元与25普通App为本轮隔离证据，媒体区域、自动返工、观众反馈、共享部署及作品品质仍未验。

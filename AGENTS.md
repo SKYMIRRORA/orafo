@@ -1,3 +1,9 @@
+<!-- CODEGRAPH_START -->
+## CodeGraph
+
+When `.codegraph/` exists at the repository root, use `codegraph_explore` (if available) or `codegraph explore "<symbols or question>"` before grep/find or reading code to locate or understand it. Ask for a file or symbol to obtain current line-numbered source and call paths. If `.codegraph/` is absent, skip CodeGraph entirely; do not create an index without the user's decision.
+<!-- CODEGRAPH_END -->
+
 <!-- openwolf:begin -->
 # OpenWolf
 
@@ -22,6 +28,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 进度档只有：能走、有边界、库里有、只定规则、不做。专项验收不升成普通按钮已放开。库里已有而页面没开的接口写「库里有」。
 
 ### 清单
+
+- 2026-10-26，R-1021-09 / R-1024-03继续：用户明确先同步GitHub、认真核全部文档、梳理更新并完成未完。已取81ee1f20在独立最新树接续；[文档全面复核](docs/handoffs/2026-10-26-document-review.md)覆盖1223份文本清单并区分机器扫描/人工主题深读。恢复遗漏的R-1021-18个人中心存储、R-1021-22十工具原需求/模块和操作登记，保原环境证据；补WebMCP仅建工程manual、开发host、情绪ABA及智能剪辑底部入口。原shared/R12、unknown和费用/采用保持，PDF仍技术probe，另一实体电脑、全量共享部署及用户品质不冒验。
 
 - 2026-10-26，R-1021-09 / R-1024-03：按用户要求及时同步、合并并详细排查未完成与缺陷。独立最新主线新增sync:check/sync:fetch检查，32组按现况梳理，审阅集成0–4音量并修隐藏后卸载资源泄漏；原活跃情绪ABA尾修不接管，PDF探针不当普通入口。保护原shared/R12、数据、原费用/采用/unknown；实体第二电脑、真实主台和作品品质分别验收，详见[现行清单](docs/handoffs/2026-10-26-sync-and-remaining-work.md)。
 

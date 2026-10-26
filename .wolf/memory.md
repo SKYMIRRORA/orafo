@@ -1488,3 +1488,5 @@ description: chronological action log per session, consolidated weekly
 | 07:16Z | R03合211864后4250Web/32App/192Go及803合同CLI已核，准备main交付 | docs/handoffs/R-1024-03-unfinished-completion.md | verified latest source, not local deployment | ~600 |
 
 | 08:24 | R09/R03核最新主线与56本机工作树，修0–4预览及隐藏卸载，新增只读同步检查与32组现况 | scripts/git-sync-status.mjs; docs/handoffs/2026-10-26-sync-and-remaining-work.md | 正常合主线028a5bc8/准确CI40292467267成功，原shared/R12保持；第二实体电脑/其余业务条件未冒验 | ~8000 |
+
+| 09:16 | R09/R03先取GitHub后核1223文档路径，恢复遗漏登记并完成manual/host/情绪ABA/剪辑/媒体窄修与工具规则校准 | docs/handoffs/R-1024-03-doc-review-completion.md | 4274Web/33App/21媒体/CLI169+4skip/进度检查通过，主线回执见固定交接，原shared/R12不动 | ~18000 |

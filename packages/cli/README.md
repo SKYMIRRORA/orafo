@@ -1,4 +1,4 @@
-ORAFO CLI 的发行号在 `src/version.mjs`，与仓库根 `VERSION` 相同，当前基线是 0.4.0，尚未打标签。它提供命令行、Node.js 客户端和 stdio MCP 三个入口，供 Claude、Codex、自有代理及其他 AI 工具调用同一个 ORAFO 平台。项目、素材、生成、编辑和采用经过平台认证、权限与版本校验。请求预算、模型可用性和实际费用要分别核实；当前生成积分扣除尚未接通。2026-10-18 的契约补齐记录仍叫 [CLI 0.3.0](../../docs/design/2026-10-18-cli-complete.md)，那份文件名不随这次发行号改。
+ORAFO CLI 的发行号在 `src/version.mjs`，与仓库根 `VERSION` 相同，当前基线是 0.4.0，尚未打标签。它提供命令行、Node.js 客户端和 stdio MCP 三个入口，供 Claude、Codex、自有代理及其他 AI 工具调用同一个 ORAFO 平台。项目、素材、生成、编辑和采用经过平台认证、权限与版本校验。请求预算、模型可用性和实际费用要分别核实。CLI不自行扣费；真实请求可能按后端原报价、批准和Meter规则预留/结算，不能将budget、调用数或tokens当作货币硬保证。2026-10-18 的契约补齐记录仍叫 [CLI 0.3.0](../../docs/design/2026-10-18-cli-complete.md)，那份文件名不随这次发行号改。
 
 需要 Node.js 22.13.0 或更新版本，以及可访问的 ORAFO Go 后端。包随本仓库提供，尚未发布到 npm。以下命令从仓库根目录执行，ID 和文件路径均替换为实际值。
 
@@ -200,7 +200,7 @@ console.log({ capabilities, operationId: operation.operationId });
 
 SDK 支持 body/query/headers/FormData/rawBody/contentType/output/dryRun/signal，以及可配置的请求、响应和下载上限。Cookie 会话需显式 `readSession()` 后传入 `createClient({session})`。展示响应可调用 `client.sanitizeResult(value, path)`，它隐藏账户凭据并保留明确租约路径中的 proof.token。包的 workspace 名为 `@orafo/cli`，另有 `@orafo/cli/catalog`、`@orafo/cli/workflows`、`@orafo/cli/contracts`、`@orafo/cli/commands` 和 `@orafo/cli/mcp` 导出。
 
-当前产品边界仍适用。首帧视频需要已有、核实且固定的 referenceInputs，普通视频不能单独发送 adaptive。图文导出需要真实可用的 renderer，缺少 renderer-profile.json 时保留失败。当前时间线没有可直接提交的完整 MP4 render plan，不自行拼接计划。浏览器小拍继续通过现有 runtime 调用图片生成，尚未全面改为 CLI/MCP 客户端；自有服务端代理可接入这些入口。
+当前产品边界仍适用。首帧视频需要已有、核实且固定的 referenceInputs，普通视频不能单独发送 adaptive。图文导出需要真实可用的 renderer，缺少 renderer-profile.json 时保留失败。普通剪辑已有受限固定RenderPlan与真实MP4专项，但这不代表任意CLI调用都能直接交付。只能沿当前API合同、原计划和原导出回执恢复，不自行拼接计划或把接口存在当成所有场景已接通。浏览器小拍继续通过现有 runtime 调用图片生成，尚未全面改为 CLI/MCP 客户端；自有服务端代理可接入这些入口。
 
 将 [agent-instructions.md](./agent-instructions.md) 加入 AI 工具的项目说明，可统一发现、范围、恢复和采用约定。
 

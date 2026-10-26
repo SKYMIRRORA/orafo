@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { mkdir,writeFile } from 'node:fs/promises';
 import { expect,test,type Page } from '@playwright/test';
 import { prepare,recordLedger,ids,evidence } from './help-test-fixtures';
 import { snapshotFixture } from '../web/lib/orafo/fixtures';
@@ -8,6 +9,44 @@ const raw='邮票🎬\r\n留给你。\r尾声。';
 const region=(p:Page)=>p.getByRole('region',{name:'人工局部改稿比较',exact:true});
 const form=(p:Page)=>p.getByRole('region',{name:'情绪创作工作区',exact:true});
 const ledgers=new WeakMap<Page,Awaited<ReturnType<typeof prepare>>['ledger']>();
+
+for(const action of ['compare','copy','start','locate'] as const)test(`编辑ABA后旧${action}结果不认领新输入`,async({page,context})=>{
+  const f=await fixture(page);await context.grantPermissions(['clipboard-read','clipboard-write']);await open(page);await start(page);
+  const r=region(page),input=r.getByLabel('手输待审候选',{exact:true});await input.fill('候选A');
+  if(action==='copy'){
+    await r.getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(r.getByRole('region',{name:'逐字修改差异'})).toBeVisible();await expect(r).toHaveAttribute('aria-busy','false');
+    await page.evaluate(()=>navigator.clipboard.writeText('本用例自有剪贴板原值'));
+  }
+  const gate=f.delayNextSnapshot();
+  await r.getByRole('button',{name:action==='compare'?'比较当前修改':action==='copy'?'复制待审候选':action==='start'?'保留候选并另开比较':'定位引用原文',exact:true}).click();await gate.started;
+  await input.fill('中途输入B');await input.fill('候选A');gate.release();await gate.completed;
+  await expect(r).toHaveAttribute('aria-busy','false');await expect(input).toHaveValue('候选A');
+  await expect(r.getByRole('region',{name:'逐字修改差异'})).toHaveCount(0);
+  if(action==='copy'){
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('本用例自有剪贴板原值');
+    await r.getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(r.getByRole('region',{name:'逐字修改差异'})).toBeVisible();await expect(r).toHaveAttribute('aria-busy','false');
+    await page.evaluate(()=>{const native=navigator.clipboard.writeText.bind(navigator.clipboard);Object.assign(window,{__emotionCopyIssued:false});navigator.clipboard.writeText=text=>{const pending=native(text);Object.assign(window,{__emotionCopyIssued:true});return new Promise<void>((resolve,reject)=>{Object.assign(window,{__emotionReleaseCopy:()=>pending.then(resolve,reject)});});};});
+    await r.getByRole('button',{name:'复制待审候选',exact:true}).click();await expect.poll(()=>page.evaluate(()=>(window as unknown as {__emotionCopyIssued:boolean}).__emotionCopyIssued)).toBe(true);
+    await input.fill('复制回执等待中的B');await input.fill('候选A');await page.evaluate(()=>(window as unknown as {__emotionReleaseCopy:()=>Promise<void>}).__emotionReleaseCopy());
+    await expect(r).toHaveAttribute('aria-busy','false');await expect(input).toHaveValue('候选A');await expect(r.getByRole('region',{name:'逐字修改差异'})).toHaveCount(0);await expect(r.getByRole('status').filter({hasText:'候选已复制'})).toHaveCount(0);
+    expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('候选A');
+  }
+  if(action==='locate')await expect(input).toBeFocused();
+});
+test('编辑ABA后旧另开比较的拒绝不覆盖当前输入状态',async({page})=>{
+  const f=await fixture(page);await open(page);await start(page);const r=region(page),input=r.getByLabel('手输待审候选',{exact:true});await input.fill('候选A');
+  let begin!:()=>void,release!:()=>void,finished!:()=>void,used=false;
+  const started=new Promise<void>(resolve=>{begin=resolve;}),released=new Promise<void>(resolve=>{release=resolve;}),completed=new Promise<void>(resolve=>{finished=resolve;});
+  await page.route(`**/api/v1/projects/${ids.project}*`,async route=>{
+    const url=new URL(route.request().url());if(used||url.pathname!==`/api/v1/projects/${ids.project}`||route.request().method()!=='GET')return route.fallback();
+    used=true;f.ledger.reads.push(url.pathname+url.search);begin();await released;
+    try{await route.fulfill({status:403,json:{code:'forbidden',message:'旧另开比较的迟到拒绝'}});}finally{finished();}
+  });
+  await r.getByRole('button',{name:'保留候选并另开比较',exact:true}).click();await started;
+  await input.fill('中途输入B');await input.fill('候选A');release();await completed;
+  await expect(r).toHaveAttribute('aria-busy','false');await expect(input).toHaveValue('候选A');
+  await expect(r.getByRole('alert')).toHaveCount(0);await expect(r.getByRole('region',{name:'逐字修改差异'})).toHaveCount(0);
+});
 async function fixture(page:Page,kind:'entity'|'raw'|'multi'='entity',sourceText=raw) {
   const snapshot=snapshotFixture(); snapshot.assets=[];snapshot.takes=[];snapshot.clips=[];snapshot.scripts=[];
   const story=snapshot.entities.find(x=>x.id===ids.story)!; story.content=JSON.stringify({format:'orafo-script-v1',text:sourceText,messages:[]});
@@ -83,8 +122,11 @@ test('真实Ctrl+A的emoji和混合换行全选映回raw scalar保护引用',asy
   await r.getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(r.getByRole('list',{name:'受保护原文'})).toContainText('保护段已改动');
   await r.getByRole('button',{name:'复制待审候选',exact:true}).click();await expect(r.getByRole('alert')).toContainText('受保护');await expect(r.getByRole('alert')).toContainText('换行差异');await expect(r.getByRole('region',{name:'逐字修改差异'})).toContainText('␍␊');
 });
-test('重新核对权限失败不给复制回执，刷新不显示旧本机候选',async({page,context})=>{
-  const f=await fixture(page);await context.grantPermissions(['clipboard-write']);await open(page);await start(page);await region(page).getByLabel('手输待审候选',{exact:true}).fill('读取撤权前的本机候选');await region(page).getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(region(page).getByRole('region',{name:'逐字修改差异'})).toBeVisible();f.revokeRead();
+test('来源撤回或权限失败不给复制回执，刷新不显示旧本机候选',async({page,context})=>{
+  const f=await fixture(page);await context.grantPermissions(['clipboard-read','clipboard-write']);await open(page);await start(page);await region(page).getByLabel('手输待审候选',{exact:true}).fill('读取撤权前的本机候选');await region(page).getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(region(page).getByRole('region',{name:'逐字修改差异'})).toBeVisible();
+  await page.evaluate(()=>navigator.clipboard.writeText('来源撤回用例自有原值'));const originalEntities=f.snapshot.entities;f.snapshot.entities=f.snapshot.entities.filter(entity=>entity.id!==ids.story);
+  await region(page).getByRole('button',{name:'复制待审候选',exact:true}).click();await expect(region(page).getByRole('alert')).toContainText('当前作品对象已变化');await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveValue('读取撤权前的本机候选');expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe('来源撤回用例自有原值');
+  f.snapshot.entities=originalEntities;await region(page).getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(region(page).getByRole('region',{name:'逐字修改差异'})).toBeVisible();f.revokeRead();
   await region(page).getByRole('button',{name:'复制待审候选',exact:true}).click();await expect(region(page).getByRole('alert')).toContainText('fixture revoked read');await expect(region(page).getByRole('status').filter({hasText:'候选已复制'})).toHaveCount(0);await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveValue('读取撤权前的本机候选');
   await form(page).getByRole('button',{name:'收起文字修改比较',exact:true}).click();await form(page).getByRole('button',{name:'比较文字修改',exact:true}).click();await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveCount(0);
 });
@@ -129,17 +171,22 @@ test('两个真实窗口的候选分别保留，恢复不写原note或正文',as
   await region(page).getByLabel('手输待审候选',{exact:true}).fill('原窗口A待审稿');await region(other).getByLabel('手输待审候选',{exact:true}).fill('另一窗口B待审稿');
   await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveValue('原窗口A待审稿');await page.reload();await open(page);await expect(region(page)).toContainText('份窗口草稿');
   await region(page).getByText(/另有.*份窗口草稿/).click();await region(page).getByRole('button',{name:'恢复这份草稿',exact:true}).first().click();await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveValue('原窗口A待审稿');
-  const l=ledgers.get(other)!;expect(l.writes).toEqual([]);expect(l.unhandled).toEqual([]);expect(l.pageErrors).toEqual([]);await other.close();
+  await other.waitForLoadState('networkidle');const l=ledgers.get(other)!;expect(l.writes).toEqual([]);expect(l.unhandled).toEqual([]);expect(l.pageErrors).toEqual([]);await other.close();
 });
-test('A到B再回A的迟到比较不串账号，原A候选刷新恢复',async({page})=>{
+test('第二真实窗口原生通知A到B再回A，迟到比较不串账号且原A候选恢复',async({page,context})=>{
   const f=await fixture(page);await open(page);await start(page);await region(page).getByLabel('手输待审候选',{exact:true}).fill('A私有未保存候选');
+  const other=await context.newPage(),notifier=await fixture(other);
+  await page.evaluate(()=>{const notices:unknown[]=[];Object.assign(window,{__emotionStorageNotices:notices});window.addEventListener('storage',event=>{if(event.key==='orafo:session-change:v1')notices.push({trusted:event.isTrusted,key:event.key,value:JSON.parse(event.newValue!)});});});
   const gate=f.delayNextSnapshot();await region(page).getByRole('button',{name:'比较当前修改',exact:true}).click();await gate.started;
   const original=f.session,b={...original,user:{...original.user,id:'db417fb5-0d37-482d-851f-991adbf98511',name:'B比较账号'},csrfToken:'comparison-B'};
   let nextSession=page.waitForResponse(async response=>response.url().endsWith('/auth/session') && (await response.json()).user?.id===b.user.id);
-  f.setSession(b);await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'orafo:session-change:v1',newValue:JSON.stringify({version:1,source:'comparison-other-account',nonce:crypto.randomUUID()})})));await nextSession;await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  f.setSession(b);notifier.setSession(b);await other.evaluate(()=>localStorage.setItem('orafo:session-change:v1',JSON.stringify({version:1,source:'comparison-other-account-window',nonce:crypto.randomUUID()})));await nextSession;await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   await open(page);await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveCount(0);await start(page);await region(page).getByLabel('手输待审候选',{exact:true}).fill('B自己的候选');
   nextSession=page.waitForResponse(async response=>response.url().endsWith('/auth/session') && (await response.json()).user?.id===original.user.id);
-  f.setSession({...original,csrfToken:'comparison-A-new-CSRF'});await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'orafo:session-change:v1',newValue:JSON.stringify({version:1,source:'comparison-return-A',nonce:crypto.randomUUID()})})));await nextSession;await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  const returning={...original,csrfToken:'comparison-A-new-CSRF'};f.setSession(returning);notifier.setSession(returning);await other.evaluate(()=>localStorage.setItem('orafo:session-change:v1',JSON.stringify({version:1,source:'comparison-return-A-window',nonce:crypto.randomUUID()})));await nextSession;await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   await open(page);await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveValue('A私有未保存候选');
   gate.release();await gate.completed;await page.waitForLoadState('networkidle');await expect(region(page).getByRole('region',{name:'逐字修改差异'})).toHaveCount(0);await expect(region(page).getByLabel('手输待审候选',{exact:true})).toHaveValue('A私有未保存候选');
+  const notices=await page.evaluate(()=>(window as unknown as {__emotionStorageNotices:{trusted:boolean}[]}).__emotionStorageNotices);expect(notices).toHaveLength(2);expect(notices.every(notice=>notice.trusted)).toBe(true);
+  await other.waitForLoadState('networkidle');expect(notifier.ledger.writes).toEqual([]);expect(notifier.ledger.unhandled).toEqual([]);expect(notifier.ledger.pageErrors).toEqual([]);expect(notifier.ledger.popups).toBe(0);expect(notifier.ledger.externalNavigation).toEqual([]);
+  await mkdir(evidence,{recursive:true});await writeFile(`${evidence}/native-account-notices.json`,JSON.stringify({notices,notifier: notifier.ledger},null,2));await other.close();
 });
