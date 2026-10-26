@@ -9620,27 +9620,30 @@
     {
       "id": "D-CPROC-002",
       "parentName": "创作过程保存分享 R-1021-14",
-      "title": "展开步骤核对输入工具与产物",
+      "title": "展开原步骤并核对当前任务去向",
       "progress": "有边界",
-      "basis": "真实步骤展开工具操作、原ID与产物定位；原始工具参数/聊天/提示词不进新投影。",
-      "intent": "分清计划、实际读取、实际送出与真实结果",
+      "basis": "原过程步骤继续展示允许字段与原ID；本批当前作者过程行接共享只读原任务去向，沿原50项分页与coverage，不另建历史档案。",
+      "intent": "把当前步骤的原任务交给已证产物和实际使用位置消费，而非只列一个编号",
       "inputs": [
-        "步骤、原Run/operation/call/command引用"
+        "当前工程/分支的原ProcessStep、runId/operation/command引用与coverage"
       ],
       "outputs": [
-        "输入摘要、原回执引用、候选与人工决定"
+        "允许的操作/状态摘要、原回执编号及可明确打开的私有原任务去向"
       ],
       "preconditions": [
-        "来源版本和权限有效"
+        "当前作者对原过程与私有Run可读，workspace/actor/project/branch/run身份可核",
+        "从原会话打开时继续核thread/turn及父子工具原回执，不以本机文字任务缓存作权威"
       ],
       "acceptance": [
-        "无原回执不得从聊天补造动作，不展示隐藏思维"
+        "展开步骤与查看任务仅查询，不执行生成、确认、采用或组接",
+        "没有原证明不从聊天、同名、时间接近或可写provenance补造产物关联",
+        "固定版本步骤仍按当时记录只读展示，不把本次当前采用或当前usage补进历史"
       ],
-      "boundary": "只展示允许字段、原ID及产物定位，不提供聊天、Prompt、原始工具参数/结果，也不以摘要证明完整送模上下文。兼容后端随e247部署，本操作主台专项未复验。",
+      "boundary": "只展示允许字段、原ID与当前可核导航，不含聊天正文、Prompt、隐藏思维或原执行请求，也不据摘要宣称完整送模上下文。2026-10-26本批普通页面仍待最终验收，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/implementation.md",
-        "line": 51,
-        "anchor": "历史回看目前展示固定对象、素材和步骤，不能假称逐事件重建了历史画布。过程只存允许字段，不存聊天/工具原文；固定工程快照剥离legacy聊天、历史评审/检查点及一次执行标记。R16来源删除水位、outbox防复活及跨模块派生撤回合同尚未接；当前项目权限、媒体来源代次和素材使用记录撤权已有检查。外部已下载包不可召回。"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 24,
+        "anchor": "G5当前过程入口：原候选预览、生成历史的独立“查看原任务去向”按钮、当前创作过程行和原会话“查看原任务”复用同一私有面板；原thread/turn及父子工具回执校验保持。过程沿原50项分页和coverage，不另建档案；固定版本历史不冒充当前采用或当前clip位置，原会话/Production完整导航及公开分享来源水位/outbox仍未由本批完成。"
       },
       "relations": []
     },
@@ -9739,27 +9742,31 @@
     {
       "id": "D-CPROC-006",
       "parentName": "创作过程保存分享 R-1021-14",
-      "title": "只读逐步回放与定位结果",
+      "title": "只读查看原步骤并定位已核当前结果",
       "progress": "有边界",
-      "basis": "固定对象/素材/步骤只读及定位；尚未逐事件重建历史画布。",
-      "intent": "在原记录上解释制作过程",
+      "basis": "保留固定对象/素材/步骤的只读回看；本批仅当前过程入口可转原任务去向并明确定位当前节点或精确usage，未实现逐事件重建历史画布。",
+      "intent": "从真实记录找到当前结果，同时保留历史时点与当前状态的区别",
       "inputs": [
-        "版本、步骤、基准快照和解释器版本"
+        "原分支/固定版本的步骤和对象引用",
+        "当前过程明确选择的原Run及本次服务端可核关联"
       ],
       "outputs": [
-        "只读观察时点及获准媒体"
+        "只读步骤与素材信息，或已核当前来源/片段位置的导航"
       ],
       "preconditions": [
-        "事件载荷/模式能兼容解释"
+        "当前原业务与私有Run读取权限有效",
+        "当前导航先fresh核原任务证明；固定版本历史不作为当前采用/usage导航授权"
       ],
       "acceptance": [
-        "生成/confirm/adopt/装配/时间线写均0，无法解释显示缺口"
+        "固定历史不逐事件重建或写回当前画布，不用当前对象补齐当时事实",
+        "定位精确当前usage前核原Take与revision，不借同Take另一处代替",
+        "回看和定位不调用save/assemble/edit，不启动生成、确认或采用；无法核实明确显示缺口"
       ],
-      "boundary": "现为固定对象、素材、步骤的只读查看与定位，尚未逐事件重建历史画布；回看不触发装配、确认、采用或生成。兼容后端随e247部署，本操作主台专项未复验。",
+      "boundary": "这是原记录与已核当前结果的只读查看/导航，不是逐事件回放解释器或历史画布重建。2026-10-26本批普通页面仍待最终验收，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
       "source": {
-        "path": "docs/design/2026-10-21-creation-process/implementation.md",
-        "line": 51,
-        "anchor": "历史回看目前展示固定对象、素材和步骤，不能假称逐事件重建了历史画布。过程只存允许字段，不存聊天/工具原文；固定工程快照剥离legacy聊天、历史评审/检查点及一次执行标记。R16来源删除水位、outbox防复活及跨模块派生撤回合同尚未接；当前项目权限、媒体来源代次和素材使用记录撤权已有检查。外部已下载包不可召回。"
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 24,
+        "anchor": "G5当前过程入口：原候选预览、生成历史的独立“查看原任务去向”按钮、当前创作过程行和原会话“查看原任务”复用同一私有面板；原thread/turn及父子工具回执校验保持。过程沿原50项分页和coverage，不另建档案；固定版本历史不冒充当前采用或当前clip位置，原会话/Production完整导航及公开分享来源水位/outbox仍未由本批完成。"
       },
       "relations": []
     },
@@ -9885,6 +9892,74 @@
         "path": "docs/design/2026-10-21-creation-process/implementation.md",
         "line": 53,
         "anchor": "公开方法复制、智能剪辑模型提案、J/L切、跨轨联动、帧准确/重采样与新的固定导出协议仍按设计待接。现有普通影片导出/首帧/采用/费用/unknown门禁不因本批技术验收放开。跨电脑回开尚未实测；现有ZIP和本机新身份工程回开已有实际证据。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CPROC-011",
+      "parentName": "创作过程保存分享 R-1021-14",
+      "title": "沿原任务核对已证产物与采用事实",
+      "progress": "有边界",
+      "basis": "共享私有trace GET严格核五项identity并限当前原作者；实际attempt产物索引与原Sink登记mutation/event/changes交叉核实，当前采用和可核采用回执分列。",
+      "intent": "把一条原任务连接到真实Take/Asset，而不从缓存或说明文字推断成功",
+      "inputs": [
+        "workspaceId、actorId、projectId、branchId和原runId",
+        "原attempt产物引用、登记命令/event证明及当前Take/Asset事实"
+      ],
+      "outputs": [
+        "已证原Take/Asset及SHA、当前selected/status、登记证明指针",
+        "可核原take.select采用命令指针、当前媒体usage及缺口说明"
+      ],
+      "preconditions": [
+        "原作者身份与精确scope匹配，当前专用Run/来源读取权限有效",
+        "产物必须有原Run/attempt与登记证明，不把可写provenance当来源权威"
+      ],
+      "acceptance": [
+        "原Run成功但产物缺proof时显示空集与省略原因，不按名称、邻近时间或同节点猜结果",
+        "当前selected/status独立呈现；历史采用回执不等于当前仍采用，也不等于已经入片",
+        "登记commandId/event序号仅为原asset.import mutation/event证明，不作为完整请求恢复或重派入口；采用指针须由服务端核原完整take.select回执",
+        "读取和刷新只GET同原Run；401/403/404或scope变化清旧关联并拒迟到结果，不自动派发或换ID",
+        "原source不可用时不残留目标、会话、Production或产物导航；不复制正文、Prompt、执行请求或媒体URL"
+      ],
+      "boundary": "本项为私有已证关系读取，不授予采用、下载、执行或旧命令控制权，不把登记摘要冒充完整通用回执。2026-10-26本批普通页面仍待最终验收，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "source": {
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 20,
+        "anchor": "G5原任务去向：私有GET以原workspace/actor/project/branch/run五项身份固定范围，沿原专用Run可读权限且限原作者；实际attempt产物索引、确定性Sink登记命令与原event/changes交叉核实当前原Take/Asset及SHA，不凭可写provenance、同名或时间接近造关联。当前selected/status与可核take.select原完整回执分别呈现；当前媒体clip使用沿原tick/timebase/rate和修订读取，不造sourceMap。原会话与Production只给已核ID元数据，不复制正文、Prompt或执行请求，不授采用/下载/执行。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-CPROC-012",
+      "parentName": "创作过程保存分享 R-1021-14",
+      "title": "从原产物精确定位当前clip使用位置",
+      "progress": "有边界",
+      "basis": "导航点击先重新GET原trace并核fresh source/usage/take/revision，再GET原FilmTimeline精确选中和移动播放头；输入clip绑定与时间线CAS分别守住。",
+      "intent": "找到这个结果实际用于哪一处剪辑，并保住其他使用位置和未提交输入",
+      "inputs": [
+        "原Run五项scope及已证usageId/takeId/revision",
+        "fresh服务端来源证明与当前FilmTimeline"
+      ],
+      "outputs": [
+        "精确原usage的当前选中状态和播放头位置，或拒绝定位的明确说明"
+      ],
+      "preconditions": [
+        "来源fresh可读且目标usage/take/revision仍在已证输出中",
+        "当前时间线存在唯一同ID/Take/修订的media usage，时间基可由现编辑器解释",
+        "旧编辑输入另存成功后才可绑定当前片段；另存失败保旧输入且事件handler禁写"
+      ],
+      "acceptance": [
+        "同Take的两个usage只定位指定一处；删除、替换或修订变化均拒绝，不回退到另一处",
+        "点击前fresh GET若403/404或来源不可用，清旧关联；换scope/离页后的迟到GET不能拉回旧面板",
+        "定位只读取，不调用save/assemble/edit，不复制原件、不自动take.select或插入片段",
+        "quota/checkpoint失败保旧A输入，字段/预览/确认处理函数均阻止旧值作用于B；明确保副本并重读后才可继续",
+        "当前采用状态与usage使用独立；候选未被节点采用不据此自动修改既有使用位置"
+      ],
+      "boundary": "仅导航当前可读、现有毫秒编辑器可解释的media usage，无法解释或身份不符时拒绝；不定位已删位置、不重建历史时轴。2026-10-26本批普通页面仍待最终验收，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "source": {
+        "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+        "line": 22,
+        "anchor": "G5片段定位：点击后先重新GET原任务去向，源不可读立即清旧关联，原usage/take/revision须仍在当前证明；再GET原FilmTimeline，按精确使用位置与当前修订定位、选中并移动播放头。另一处同Take不能代替已删或已改位置。定位不调用save/assemble/edit；旧局部输入必须先保本机副本，quota或checkpoint失败时保旧片段绑定，字段、预览与确认的handler均阻断旧输入作用于新片段，明确保留副本并重新读取后再继续。"
       },
       "relations": []
     },
