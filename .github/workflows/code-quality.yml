@@ -25,11 +25,12 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm run install:ci
-      - name: Check types, source regressions and production build
-        run: |
-          npm run typecheck
-          npm test
-          npm run build
+      - name: Check types
+        run: npm run typecheck
+      - name: Run source regressions
+        run: npm test
+      - name: Build production web app
+        run: npm run build
       - name: Audit locked dependencies
         run: npm audit --audit-level=high --ignore-scripts
   backend:

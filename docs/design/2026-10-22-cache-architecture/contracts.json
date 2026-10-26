@@ -1,0 +1,1519 @@
+{
+  "schemaVersion": 1,
+  "kind": "orafo.cache.architecture.design",
+  "requirementId": "R-1021-16",
+  "designDate": "2026-10-22",
+  "timezone": "America/Los_Angeles",
+  "progress": "只定规则",
+  "sourceBaselines": {
+    "main": "9e1ea7f9",
+    "historyCandidate": "c5272e63",
+    "runtimeVerified": false
+  },
+  "decisions": {
+    "domainAuthority": "existing_services_and_postgresql",
+    "redisRequired": false,
+    "separateBFFRequired": false,
+    "genericMutationEndpoint": false,
+    "offlinePrivateReadingDefault": false,
+    "replayOnReconnect": false,
+    "feedSequence": "per_authorized_audience_and_generation",
+    "headCursor": "opaque_vector_of_authorized_streams",
+    "rawRunReadPersistence": "deny"
+  },
+  "invariants": [
+    {
+      "id": "no_cross_scope_publish"
+    },
+    {
+      "id": "no_replay_on_restore"
+    },
+    {
+      "id": "no_eviction_of_unresolved_journal"
+    },
+    {
+      "id": "no_dirty_overwrite"
+    },
+    {
+      "id": "no_mutation_on_history_read"
+    },
+    {
+      "id": "no_raw_run_persistence"
+    },
+    {
+      "id": "audience_continuity_only"
+    },
+    {
+      "id": "no_authorization_from_cache"
+    },
+    {
+      "id": "no_resurrection_after_delete"
+    }
+  ],
+  "policies": [
+    {
+      "id": "live_sensitive",
+      "http": "private,no-store",
+      "persistence": "deny",
+      "evictable": true,
+      "offline": false,
+      "rawExecutionPayloadAllowed": false
+    },
+    {
+      "id": "validated_read_dto",
+      "http": "private,no-cache",
+      "persistence": "online_gated",
+      "evictable": true,
+      "offline": false,
+      "requiresServerWhitelistDTO": true,
+      "rawExecutionPayloadAllowed": false
+    },
+    {
+      "id": "media_preview",
+      "http": "private,no-cache",
+      "persistence": "online_gated",
+      "evictable": true,
+      "offline": false,
+      "requiresCurrentSourceAuthority": true,
+      "rawExecutionPayloadAllowed": false
+    },
+    {
+      "id": "protected_draft",
+      "http": "private,no-store",
+      "persistence": "protected",
+      "evictable": false,
+      "offline": "input_only",
+      "requiresProvenance": true,
+      "encryptedAtRestGuaranteed": false,
+      "autoReplay": false
+    },
+    {
+      "id": "protected_journal",
+      "http": "private,no-store",
+      "persistence": "protected",
+      "evictable": false,
+      "offline": false,
+      "retainsUncertain": true,
+      "encryptedAtRestGuaranteed": false,
+      "autoReplay": false
+    },
+    {
+      "id": "public_static",
+      "http": "public,immutable",
+      "persistence": "rebuildable",
+      "evictable": true,
+      "offline": true,
+      "privateDataAllowed": false
+    }
+  ],
+  "adapters": [
+    {
+      "id": "auth",
+      "registrationStatus": "只定规则",
+      "policyId": "live_sensitive",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "session",
+        "membershipRevision"
+      ],
+      "tags": [
+        "auth",
+        "scope"
+      ],
+      "stages": [
+        "C1",
+        "C2"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "project",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "projectRevision",
+        "branchHead",
+        "dirtyBaseline"
+      ],
+      "tags": [
+        "project",
+        "branch",
+        "entity"
+      ],
+      "stages": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "personal_history",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "conversationHead",
+        "turnOrder",
+        "cursorSnapshot"
+      ],
+      "tags": [
+        "personalThread",
+        "run"
+      ],
+      "stages": [
+        "C0",
+        "C2",
+        "C5"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "node_history",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "threadHead",
+        "turnOrder",
+        "cursorSnapshot"
+      ],
+      "tags": [
+        "nodeThread",
+        "target",
+        "run"
+      ],
+      "stages": [
+        "C0",
+        "C2",
+        "C5"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "runtime",
+      "registrationStatus": "只定规则",
+      "policyId": "live_sensitive",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "runRevision",
+        "eventSeq",
+        "inputMessageId"
+      ],
+      "tags": [
+        "run",
+        "input",
+        "attempt",
+        "proposal"
+      ],
+      "stages": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "manuscript_novel_emotion",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "documentRevision",
+        "sourceHash",
+        "outlineHash",
+        "emotionRevision"
+      ],
+      "tags": [
+        "document",
+        "source",
+        "emotion"
+      ],
+      "stages": [
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "production",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "planRevision",
+        "taskGeneration",
+        "artifactRevision"
+      ],
+      "tags": [
+        "plan",
+        "task",
+        "artifact",
+        "run"
+      ],
+      "stages": [
+        "C2",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "sandbox_workspace",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "leaseGeneration",
+        "checkpointRevision",
+        "sourceEpoch"
+      ],
+      "tags": [
+        "workspace",
+        "checkpoint",
+        "run"
+      ],
+      "stages": [
+        "C2",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "asset_preview",
+      "registrationStatus": "只定规则",
+      "policyId": "media_preview",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "assetSHA",
+        "useRevision",
+        "sourceEpoch"
+      ],
+      "tags": [
+        "asset",
+        "take",
+        "reference",
+        "export"
+      ],
+      "stages": [
+        "C2",
+        "C4",
+        "C6"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "upload",
+      "registrationStatus": "只定规则",
+      "policyId": "live_sensitive",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "uploadId",
+        "confirmedParts",
+        "assetRegistration"
+      ],
+      "tags": [
+        "upload",
+        "asset",
+        "storage"
+      ],
+      "stages": [
+        "C1",
+        "C2",
+        "C6"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "reconcile_original",
+      "implementedRegistration": false
+    },
+    {
+      "id": "delivery",
+      "registrationStatus": "只定规则",
+      "policyId": "live_sensitive",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "prepareIdentity",
+        "manifestDigest",
+        "sourceRevisions"
+      ],
+      "tags": [
+        "delivery",
+        "export",
+        "asset"
+      ],
+      "stages": [
+        "C1",
+        "C2",
+        "C6"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "storage",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "pageAsOf",
+        "usage",
+        "reserved",
+        "pageCoverage"
+      ],
+      "tags": [
+        "storage",
+        "upload",
+        "asset"
+      ],
+      "stages": [
+        "C2",
+        "C4",
+        "C6"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "billing",
+      "registrationStatus": "只定规则",
+      "policyId": "live_sensitive",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "priceVersion",
+        "holdRevision",
+        "orderRequestKey",
+        "asOf"
+      ],
+      "tags": [
+        "billing",
+        "quote",
+        "order",
+        "hold"
+      ],
+      "stages": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "memory",
+      "registrationStatus": "只定规则",
+      "policyId": "live_sensitive",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "memoryRevision",
+        "memoryEpoch",
+        "sourceEpoch"
+      ],
+      "tags": [
+        "memory",
+        "context",
+        "source"
+      ],
+      "stages": [
+        "C2",
+        "C4",
+        "C7"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "skill_knowledge",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "skillDigest",
+        "verifiedRevision",
+        "expiresAt"
+      ],
+      "tags": [
+        "skill",
+        "knowledge",
+        "context"
+      ],
+      "stages": [
+        "C2",
+        "C4",
+        "C7"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "platform_messages",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "messageRevision",
+        "readRevision",
+        "nextTransitionAt"
+      ],
+      "tags": [
+        "message",
+        "unread",
+        "schedule"
+      ],
+      "stages": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "council",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "reportRevision",
+        "configRevision",
+        "sourceObservedAt"
+      ],
+      "tags": [
+        "report",
+        "config",
+        "observation"
+      ],
+      "stages": [
+        "C2",
+        "C4"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "creation_process",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "versionDigest",
+        "coverage",
+        "sourceEpoch",
+        "importOperationId"
+      ],
+      "tags": [
+        "version",
+        "share",
+        "import",
+        "source"
+      ],
+      "stages": [
+        "C1",
+        "C2",
+        "C4",
+        "C7"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "support",
+      "registrationStatus": "只定规则",
+      "policyId": "validated_read_dto",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "requestId",
+        "receiptRevision"
+      ],
+      "tags": [
+        "feedback",
+        "receipt"
+      ],
+      "stages": [
+        "C1",
+        "C2"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    },
+    {
+      "id": "public_help",
+      "registrationStatus": "只定规则",
+      "policyId": "public_static",
+      "requiredScope": [
+        "authorityId",
+        "dataEpoch",
+        "workspaceId",
+        "actorId"
+      ],
+      "versionFields": [
+        "contentDigest",
+        "buildVersion"
+      ],
+      "tags": [
+        "help",
+        "static"
+      ],
+      "stages": [
+        "C2",
+        "C8"
+      ],
+      "mutationOwner": "original_domain_client",
+      "recoveryPolicyId": "protected_journal",
+      "readEffects": "none",
+      "implementedRegistration": false
+    }
+  ],
+  "stages": [
+    {
+      "id": "C0",
+      "dependsOn": [],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C1",
+      "dependsOn": [],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C2",
+      "dependsOn": [
+        "C0",
+        "C1"
+      ],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C3",
+      "dependsOn": [
+        "C2"
+      ],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C4",
+      "dependsOn": [
+        "C2"
+      ],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C5",
+      "dependsOn": [
+        "C0",
+        "C2",
+        "C4"
+      ],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C6",
+      "dependsOn": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C7",
+      "dependsOn": [
+        "C4",
+        "C5",
+        "C6"
+      ],
+      "status": "只定规则",
+      "runtimeVerified": false
+    },
+    {
+      "id": "C8",
+      "dependsOn": [
+        "C3",
+        "C5",
+        "C6",
+        "C7"
+      ],
+      "status": "只定规则",
+      "runtimeVerified": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "CA-01",
+      "scenario": "A会话过期，同页登录B；旧GET/hash/Blob后完成",
+      "expected": "B首帧无A私有内容；旧回调无publish/POST/flush，旧稿/票据隔离",
+      "adapterIds": [
+        "auth",
+        "project"
+      ],
+      "stageIds": [
+        "C1"
+      ],
+      "invariantIds": [
+        "no_cross_scope_publish",
+        "no_replay_on_restore"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-01 | A会话过期，同页登录B；旧GET/hash/Blob后完成 | B首帧无A私有内容；旧回调无publish/POST/flush，旧稿/票据隔离 |"
+      }
+    },
+    {
+      "id": "CA-02",
+      "scenario": "同UUID资源在另一API数据服务，或库从旧备份恢复",
+      "expected": "authority/dataEpoch不匹配即隔离；不读旧正文、不送旧稿、不换号补任务",
+      "adapterIds": [
+        "auth",
+        "runtime"
+      ],
+      "stageIds": [
+        "C1",
+        "C2",
+        "C7"
+      ],
+      "invariantIds": [
+        "no_cross_scope_publish",
+        "no_replay_on_restore"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-02 | 同UUID资源在另一API数据服务，或库从旧备份恢复 | authority/dataEpoch不匹配即隔离；不读旧正文、不送旧稿、不换号补任务 |"
+      }
+    },
+    {
+      "id": "CA-03",
+      "scenario": "同工程两branch、同节点两thread切换",
+      "expected": "草稿/游标/恢复ID/近期context各归原scope，打开无新执行",
+      "adapterIds": [
+        "project",
+        "personal_history",
+        "node_history"
+      ],
+      "stageIds": [
+        "C2",
+        "C3"
+      ],
+      "invariantIds": [
+        "no_cross_scope_publish",
+        "no_replay_on_restore"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-03 | 同工程两branch、同节点两thread切换 | 草稿/游标/恢复ID/近期context各归原scope，打开无新执行 |"
+      }
+    },
+    {
+      "id": "CA-04",
+      "scenario": "cache fresh GET到达时用户又编辑正文",
+      "expected": "confirmed base可前进；dirty不丢；真实save/rebase/GET与CAS仍生效",
+      "adapterIds": [
+        "project"
+      ],
+      "stageIds": [
+        "C2",
+        "C3"
+      ],
+      "invariantIds": [
+        "no_dirty_overwrite"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-04 | cache fresh GET到达时用户又编辑正文 | confirmed base可前进；dirty不丢；真实save/rebase/GET与CAS仍生效 |"
+      }
+    },
+    {
+      "id": "CA-05",
+      "scenario": "工程undo/恢复旧版本包含旧nodeSessions",
+      "expected": "独立日志不回滚、不重放Run、不复活删除记录，作品恢复单独记新版本",
+      "adapterIds": [
+        "project",
+        "node_history"
+      ],
+      "stageIds": [
+        "C0",
+        "C2"
+      ],
+      "invariantIds": [
+        "no_dirty_overwrite",
+        "no_resurrection_after_delete"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-05 | 工程undo/恢复旧版本包含旧nodeSessions | 独立日志不回滚、不重放Run、不复活删除记录，作品恢复单独记新版本 |"
+      }
+    },
+    {
+      "id": "CA-06",
+      "scenario": "复制工程/节点与完整ZIP导入",
+      "expected": "新作品ID/引用映射；无原私有thread/Run/批准/unknown队列继承；不覆盖当前dirty",
+      "adapterIds": [
+        "project",
+        "creation_process"
+      ],
+      "stageIds": [
+        "C0",
+        "C2",
+        "C6"
+      ],
+      "invariantIds": [
+        "no_replay_on_restore",
+        "no_dirty_overwrite"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-06 | 复制工程/节点与完整ZIP导入 | 新作品ID/引用映射；无原私有thread/Run/批准/unknown队列继承；不覆盖当前dirty |"
+      }
+    },
+    {
+      "id": "CA-07",
+      "scenario": "Run/沙箱/image/订单/本人反馈请求已受理但响应丢失，刷新又清缓存",
+      "expected": "原typed身份保留、精确核对；无新dispatch/attempt/hold/order/反馈/adopt，不读404就换ID，received不冒充人工处理",
+      "adapterIds": [
+        "runtime",
+        "sandbox_workspace",
+        "billing",
+        "creation_process",
+        "support"
+      ],
+      "stageIds": [
+        "C1",
+        "C2"
+      ],
+      "invariantIds": [
+        "no_eviction_of_unresolved_journal",
+        "no_replay_on_restore"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-07 | Run/沙箱/image/订单/本人反馈请求已受理但响应丢失，刷新又清缓存 | 原typed身份保留、精确核对；无新dispatch/attempt/hold/order/反馈/adopt，不读404就换ID，received不冒充人工处理 |"
+      }
+    },
+    {
+      "id": "CA-08",
+      "scenario": "原unknown查询再遇401/403/409/损坏响应",
+      "expected": "先封受限信息，保最小原身份；不认定未受理、不自动重发",
+      "adapterIds": [
+        "runtime",
+        "platform_messages"
+      ],
+      "stageIds": [
+        "C1",
+        "C2"
+      ],
+      "invariantIds": [
+        "no_replay_on_restore",
+        "no_cross_scope_publish"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-08 | 原unknown查询再遇401/403/409/损坏响应 | 先封受限信息，保最小原身份；不认定未受理、不自动重发 |"
+      }
+    },
+    {
+      "id": "CA-09",
+      "scenario": "本地规则notice确定拒绝与网络未知分两组",
+      "expected": "确定未受理清本次pending保输入；网络/5xx保原ID只核对，恢复原规则来源",
+      "adapterIds": [
+        "node_history"
+      ],
+      "stageIds": [
+        "C0",
+        "C2"
+      ],
+      "invariantIds": [
+        "no_replay_on_restore"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-09 | 本地规则notice确定拒绝与网络未知分两组 | 确定未受理清本次pending保输入；网络/5xx保原ID只核对，恢复原规则来源 |"
+      }
+    },
+    {
+      "id": "CA-10",
+      "scenario": "模型reply有空白/长Unicode，own turn刷新后恢复旧Run",
+      "expected": "原immutable prefix与canonical原文指纹一致；后续轮不污染旧依据，真实正文变动仍拒过期采用",
+      "adapterIds": [
+        "node_history",
+        "runtime"
+      ],
+      "stageIds": [
+        "C0",
+        "C2",
+        "C7"
+      ],
+      "invariantIds": [
+        "no_dirty_overwrite"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-10 | 模型reply有空白/长Unicode，own turn刷新后恢复旧Run | 原immutable prefix与canonical原文指纹一致；后续轮不污染旧依据，真实正文变动仍拒过期采用 |"
+      }
+    },
+    {
+      "id": "CA-11",
+      "scenario": "看历史/恢复read-state内含“知道了/批准/采用”",
+      "expected": "message.read/发布、Council行动、Production接受、正文采用与费用批准均无新增",
+      "adapterIds": [
+        "platform_messages",
+        "council",
+        "production",
+        "billing"
+      ],
+      "stageIds": [
+        "C2",
+        "C3"
+      ],
+      "invariantIds": [
+        "no_mutation_on_history_read"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-11 | 看历史/恢复read-state内含“知道了/批准/采用” | message.read/发布、Council行动、Production接受、正文采用与费用批准均无新增 |"
+      }
+    },
+    {
+      "id": "CA-12",
+      "scenario": "双标签/双设备改同一聊天稿、正文稿或情绪表单",
+      "expected": "基线CAS、两份冲突可见、原文不丢；页面/网络恢复不自动提交冲突",
+      "adapterIds": [
+        "project",
+        "manuscript_novel_emotion"
+      ],
+      "stageIds": [
+        "C3"
+      ],
+      "invariantIds": [
+        "no_dirty_overwrite"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-12 | 双标签/双设备改同一聊天稿、正文稿或情绪表单 | 基线CAS、两份冲突可见、原文不丢；页面/网络恢复不自动提交冲突 |"
+      }
+    },
+    {
+      "id": "CA-13",
+      "scenario": "draft保存ACK丢失而远端已存，随后另端更新",
+      "expected": "先核原修订；确认保存与新冲突区分，不能覆盖新稿或误清dirty",
+      "adapterIds": [
+        "project",
+        "manuscript_novel_emotion"
+      ],
+      "stageIds": [
+        "C3"
+      ],
+      "invariantIds": [
+        "no_dirty_overwrite"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-13 | draft保存ACK丢失而远端已存，随后另端更新 | 先核原修订；确认保存与新冲突区分，不能覆盖新稿或误清dirty |"
+      }
+    },
+    {
+      "id": "CA-14",
+      "scenario": "IDB/关键journal配额耗尽、只读模式或浏览器驱逐",
+      "expected": "可重建副本降级；未存稿明确提示，恢复身份不可用时挡新不可逆提交；不声称数据仍完整",
+      "adapterIds": [
+        "runtime",
+        "project"
+      ],
+      "stageIds": [
+        "C1",
+        "C8"
+      ],
+      "invariantIds": [
+        "no_eviction_of_unresolved_journal",
+        "no_replay_on_restore"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-14 | IDB/关键journal配额耗尽、只读模式或浏览器驱逐 | 可重建副本降级；未存稿明确提示，恢复身份不可用时挡新不可逆提交；不声称数据仍完整 |"
+      }
+    },
+    {
+      "id": "CA-15",
+      "scenario": "IDB升级被旧页连接阻塞，中途关闭，再旧版本启动",
+      "expected": "blocked/versionchange可恢复，旧库不先删；旧端不写坏新schema、不回退旧无scope逻辑",
+      "adapterIds": [
+        "project",
+        "runtime"
+      ],
+      "stageIds": [
+        "C1",
+        "C8"
+      ],
+      "invariantIds": [
+        "no_eviction_of_unresolved_journal",
+        "no_dirty_overwrite"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-15 | IDB升级被旧页连接阻塞，中途关闭，再旧版本启动 | blocked/versionchange可恢复，旧库不先删；旧端不写坏新schema、不回退旧无scope逻辑 |"
+      }
+    },
+    {
+      "id": "CA-16",
+      "scenario": "清缓存后，旧fetch/预览decode/索引回填迟到",
+      "expected": "旧generation不能重建刚清副本，草稿/journal/原件不被连带删",
+      "adapterIds": [
+        "project",
+        "asset_preview"
+      ],
+      "stageIds": [
+        "C2",
+        "C8"
+      ],
+      "invariantIds": [
+        "no_cross_scope_publish",
+        "no_eviction_of_unresolved_journal"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-16 | 清缓存后，旧fetch/预览decode/索引回填迟到 | 旧generation不能重建刚清副本，草稿/journal/原件不被连带删 |"
+      }
+    },
+    {
+      "id": "CA-17",
+      "scenario": "feed小号源事务迟提交，大号先完成；重复/乱序发布；A私有事件与B交错",
+      "expected": "未发布源不被skip；单audience流连续，B不见A的事件ID/空洞/计数，权限变化reset新generation；源revision不降级",
+      "adapterIds": [
+        "auth",
+        "project",
+        "node_history"
+      ],
+      "stageIds": [
+        "C4"
+      ],
+      "invariantIds": [
+        "audience_continuity_only",
+        "no_cross_scope_publish"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-17 | feed小号源事务迟提交，大号先完成；重复/乱序发布；A私有事件与B交错 | 未发布源不被skip；单audience流连续，B不见A的事件ID/空洞/计数，权限变化reset新generation；源revision不降级 |"
+      }
+    },
+    {
+      "id": "CA-18",
+      "scenario": "feed掉线、保留到期、scope epoch改变",
+      "expected": "reset范围明确，先重验再读；不盲接最新cursor或显示受限旧片段",
+      "adapterIds": [
+        "auth",
+        "project"
+      ],
+      "stageIds": [
+        "C4"
+      ],
+      "invariantIds": [
+        "audience_continuity_only",
+        "no_authorization_from_cache"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-18 | feed掉线、保留到期、scope epoch改变 | reset范围明确，先重验再读；不盲接最新cursor或显示受限旧片段 |"
+      }
+    },
+    {
+      "id": "CA-19",
+      "scenario": "搜索分页期间新消息/改名/删除/撤权/索引补齐",
+      "expected": "冻结集合稳定；片段逐条校权，restricted无私有内容，coverage/过期状态真实",
+      "adapterIds": [
+        "personal_history",
+        "node_history"
+      ],
+      "stageIds": [
+        "C5"
+      ],
+      "invariantIds": [
+        "no_cross_scope_publish",
+        "no_authorization_from_cache"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-19 | 搜索分页期间新消息/改名/删除/撤权/索引补齐 | 冻结集合稳定；片段逐条校权，restricted无私有内容，coverage/过期状态真实 |"
+      }
+    },
+    {
+      "id": "CA-20",
+      "scenario": "中文单字/长句/中英混排/换行/Unicode规范化命中",
+      "expected": "命中与原文偏移可核，导航聚焦原item；不把已载标题筛选称全文搜索",
+      "adapterIds": [
+        "personal_history",
+        "node_history"
+      ],
+      "stageIds": [
+        "C5"
+      ],
+      "invariantIds": [
+        "no_mutation_on_history_read"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-20 | 中文单字/长句/中英混排/换行/Unicode规范化命中 | 命中与原文偏移可核，导航聚焦原item；不把已载标题筛选称全文搜索 |"
+      }
+    },
+    {
+      "id": "CA-21",
+      "scenario": "私有素材旧HTTP仍fresh，换账号/撤权；同SHA另一素材",
+      "expected": "新受控loader/版本化URL不复用旧fresh响应，实际请求/304/Range按当前权威拒；旧已发fresh/已下载副本另核残余期限与不能即时召回，清DOM/Blob，不因hash绕权",
+      "adapterIds": [
+        "asset_preview",
+        "auth"
+      ],
+      "stageIds": [
+        "C6"
+      ],
+      "invariantIds": [
+        "no_authorization_from_cache",
+        "no_cross_scope_publish"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-21 | 私有素材旧HTTP仍fresh，换账号/撤权；同SHA另一素材 | 新受控loader/版本化URL不复用旧fresh响应，实际请求/304/Range按当前权威拒；旧已发fresh/已下载副本另核残余期限与不能即时召回，清DOM/Blob，不因hash绕权 |"
+      }
+    },
+    {
+      "id": "CA-22",
+      "scenario": "上传part/complete失ACK、重选错文件、再清缩略缓存",
+      "expected": "查原upload/已确认parts，错SHA拒；无新session/重复Asset，reserved/原件正确",
+      "adapterIds": [
+        "upload",
+        "asset_preview",
+        "storage"
+      ],
+      "stageIds": [
+        "C6"
+      ],
+      "invariantIds": [
+        "no_replay_on_restore",
+        "no_eviction_of_unresolved_journal"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-22 | 上传part/complete失ACK、重选错文件、再清缩略缓存 | 查原upload/已确认parts，错SHA拒；无新session/重复Asset，reserved/原件正确 |"
+      }
+    },
+    {
+      "id": "CA-23",
+      "scenario": "ZIP Publish完成后Commit未知，GC与核对并发",
+      "expected": "按原operation/引用核，未知对象不盲删；原导入只收口一次，不再上传/注册",
+      "adapterIds": [
+        "creation_process",
+        "asset_preview"
+      ],
+      "stageIds": [
+        "C6"
+      ],
+      "invariantIds": [
+        "no_replay_on_restore",
+        "no_eviction_of_unresolved_journal"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-23 | ZIP Publish完成后Commit未知，GC与核对并发 | 按原operation/引用核，未知对象不盲删；原导入只收口一次，不再上传/注册 |"
+      }
+    },
+    {
+      "id": "CA-24",
+      "scenario": "到点消息接替、知识过期、公开帮助改版、套餐/quote周期跨界",
+      "expected": "无前端写操作也失效/重验；公开帮助离线不含私有反馈，历史浏览不自动已读、续费或生成",
+      "adapterIds": [
+        "platform_messages",
+        "skill_knowledge",
+        "public_help",
+        "billing"
+      ],
+      "stageIds": [
+        "C4"
+      ],
+      "invariantIds": [
+        "no_authorization_from_cache",
+        "no_mutation_on_history_read"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-24 | 到点消息接替、知识过期、公开帮助改版、套餐/quote周期跨界 | 无前端写操作也失效/重验；公开帮助离线不含私有反馈，历史浏览不自动已读、续费或生成 |"
+      }
+    },
+    {
+      "id": "CA-25",
+      "scenario": "memory遗忘/素材撤回与摘要/worker/导出构建并发",
+      "expected": "原purge和来源epoch生效；新context不引用失效源，旧派生不能发布；原账本/已采用按明示规则保留",
+      "adapterIds": [
+        "memory",
+        "asset_preview",
+        "delivery"
+      ],
+      "stageIds": [
+        "C7"
+      ],
+      "invariantIds": [
+        "no_resurrection_after_delete",
+        "no_raw_run_persistence"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-25 | memory遗忘/素材撤回与摘要/worker/导出构建并发 | 原purge和来源epoch生效；新context不引用失效源，旧派生不能发布；原账本/已采用按明示规则保留 |"
+      }
+    },
+    {
+      "id": "CA-26",
+      "scenario": "删除对话后收到旧outbox、流终结或分享/导出完成",
+      "expected": "同锁/墓碑拒旧epoch，清理watermark可核，原Run不重派，已下载副本不承诺召回",
+      "adapterIds": [
+        "node_history",
+        "creation_process"
+      ],
+      "stageIds": [
+        "C7"
+      ],
+      "invariantIds": [
+        "no_resurrection_after_delete",
+        "no_replay_on_restore"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-26 | 删除对话后收到旧outbox、流终结或分享/导出完成 | 同锁/墓碑拒旧epoch，清理watermark可核，原Run不重派，已下载副本不承诺召回 |"
+      }
+    },
+    {
+      "id": "CA-27",
+      "scenario": "来源节点删掉/工程归档后读本人旧话题",
+      "expected": "有权时仍可只读且原来源标签正确；禁发送/Enter/采用，不暗换当前节点",
+      "adapterIds": [
+        "node_history",
+        "project"
+      ],
+      "stageIds": [
+        "C2",
+        "C5"
+      ],
+      "invariantIds": [
+        "no_mutation_on_history_read",
+        "no_authorization_from_cache"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-27 | 来源节点删掉/工程归档后读本人旧话题 | 有权时仍可只读且原来源标签正确；禁发送/Enter/采用，不暗换当前节点 |"
+      }
+    },
+    {
+      "id": "CA-28",
+      "scenario": "字号/设备变化后定位更早页，源锚点受限或缺失",
+      "expected": "item锚点优先、原阅读位置稳定；缺失明确最近可见处，不改lastTurnAt或message.read",
+      "adapterIds": [
+        "personal_history",
+        "node_history",
+        "platform_messages"
+      ],
+      "stageIds": [
+        "C3",
+        "C5"
+      ],
+      "invariantIds": [
+        "no_mutation_on_history_read"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-28 | 字号/设备变化后定位更早页，源锚点受限或缺失 | item锚点优先、原阅读位置稳定；缺失明确最近可见处，不改lastTurnAt或message.read |"
+      }
+    },
+    {
+      "id": "CA-29",
+      "scenario": "恢复删除前数据库，当前访问/删除日志缺洞",
+      "expected": "restricted，不开放正文/搜索/context/导出；最新连续水位到齐才推进代际",
+      "adapterIds": [
+        "auth",
+        "memory",
+        "node_history"
+      ],
+      "stageIds": [
+        "C7"
+      ],
+      "invariantIds": [
+        "no_resurrection_after_delete",
+        "no_authorization_from_cache"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-29 | 恢复删除前数据库，当前访问/删除日志缺洞 | restricted，不开放正文/搜索/context/导出；最新连续水位到齐才推进代际 |"
+      }
+    },
+    {
+      "id": "CA-30",
+      "scenario": "新库、已有库、旧客户端、新客户端、软件回滚",
+      "expected": "完整迁移文件/校验/功能合同逐项核对，无已应用脚本改写，兼容错误保稿/原ID",
+      "adapterIds": [
+        "project",
+        "runtime",
+        "creation_process"
+      ],
+      "stageIds": [
+        "C0",
+        "C8"
+      ],
+      "invariantIds": [
+        "no_replay_on_restore",
+        "no_dirty_overwrite"
+      ],
+      "status": "not_run",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/04-delivery.md",
+        "anchor": "| CA-30 | 新库、已有库、旧客户端、新客户端、软件回滚 | 完整迁移文件/校验/功能合同逐项核对，无已应用脚本改写，兼容错误保稿/原ID |"
+      }
+    }
+  ],
+  "operations": [
+    {
+      "id": "D-CCH-019",
+      "title": "查看本设备缓存用量",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 查看本设备缓存用量 | 本人进入设置的“本设备”，读取实际可统计的副本、草稿、恢复票据 | 分类显示可释放容量、未同步数、待核对数与统计时间；服务端素材占用/上传预留另列直达 | 浏览器估算不可用就标未知，不冒充全工作室实际用量 |"
+      }
+    },
+    {
+      "id": "D-CCH-020",
+      "title": "回到跨模块原工作位置",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 回到跨模块原工作位置 | 从最近工作或历史选带种类的 ResumeRef；先核原对象权限 | 回到原工程/方案/节点/文稿/任务及可见锚点；只读打开且保留当前未保存内容 | 来源缺失只读或显示受限，不自动建工程、替换目标或执行 |"
+      }
+    },
+    {
+      "id": "D-CCH-021",
+      "title": "切换身份后安全恢复",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 切换身份后安全恢复 | workspace/user/会话或服务连接变化，含同页重新登录 | 先封旧投影、停止旧轮询和写回，再装新scope；未发送稿仍归原身份 | 旧账号异步结果、旧pending和URL不能落入新账号 |"
+      }
+    },
+    {
+      "id": "D-CCH-022",
+      "title": "恢复工程未发送稿并处理冲突",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 恢复工程未发送稿并处理冲突 | 当前作者、工程/方案/对象及原编辑基线；服务器当前修订可读 | 与聊天草稿分开保存，远端变更保留本地与远端两份，选择合并才沿原CAS提交 | 不用最后时间覆盖整篇，不把已存本机称已存服务器 |"
+      }
+    },
+    {
+      "id": "D-CCH-023",
+      "title": "核对未决操作后清理空间",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 核对未决操作后清理空间 | 清理前列出 unknown Run/ZIP/上传/消息/批准等原票据 | 普通清理只移除可重建副本；未决票据保留并能进入原模块只读核对 | 不释放上传预留、不取消任务、不换requestId、不重发费用确认 |"
+      }
+    },
+    {
+      "id": "D-CCH-024",
+      "title": "更换数据服务后隔离旧缓存",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 更换数据服务后隔离旧缓存 | bootstrap 返回 authorityId/dataEpoch；同UUID的另一服务或恢复库 | 新旧命名空间隔离；旧草稿/票据进入隔离待核，不自动送入新库 | 无法确定权威或恢复水位时不开私有缓存读取、上下文或提交 |"
+      }
+    },
+    {
+      "id": "D-CCH-025",
+      "title": "恢复损坏或升级阻塞的缓存",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 恢复损坏或升级阻塞的缓存 | 检测schema不兼容、校验失败、存储不足或多页升级阻塞 | 读副本可重建；草稿可保留/导出；恢复票据失败明确拦截新不可逆提交 | 不能静默删稿或把丢失票据当未受理；旧页不能写坏新schema |"
+      }
+    },
+    {
+      "id": "D-CCH-026",
+      "title": "撤权或事件断档后重新核对",
+      "progress": "只定规则",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "anchor": "| 撤权或事件断档后重新核对 | 当前视图收到权限变化、reset或过期水位 | 封受限投影，按原权威只读重拉；有权且版本连续才恢复 | 不根据缓存角色恢复写权限，不显示过期搜索片段，不盲续增量 |"
+      }
+    }
+  ]
+}

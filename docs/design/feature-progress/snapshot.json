@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26T10:04:38.742Z",
+  "generatedAt": "2026-10-26T10:09:08.716Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "f00a888a37b898154ce8e54f508e51f3247cfb750b2afc7998812da2cf351d36"
+      "sha256": "8c4ec6eb2423765f6a6a8b820fe1ee57fa8a48691121949aa8bdab71fe5e2b8a"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -255,7 +255,12 @@
     {
       "path": "docs/handoffs/R-1026-04-engineering-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "0bcce990ba1204806bcd2bf87a3cd1437c569e53ac0edf8a830400fe61a86d7d"
+      "sha256": "6adf190dfb8b8467d87c3642151c5c680ce5875b6f92aeb19d1d5920739fb84f"
+    },
+    {
+      "path": "docs/design/2026-10-22-cache-architecture/README.md",
+      "label": "操作细项引用依据",
+      "sha256": "a05a4ef50bee302f81a5ac9ffcf3d6b689b638271413c85341806f56ec39db2b"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
@@ -17695,6 +17700,294 @@
       "relations": [],
       "parentKey": "cf2e101943a22748",
       "sourceExcerpt": "1. 每个local/remote分支的祖先关系、独有提交、等价实现和工作树WIP；真正缺失的已完成成果再审查合入，已整合成果保历史引用。",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-019",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "查看本设备缓存用量",
+      "progress": "只定规则",
+      "intent": "区分本机可释放空间、未同步稿、未决恢复与服务器占用",
+      "inputs": [
+        "当前用户scope与可统计的设备读库"
+      ],
+      "outputs": [
+        "分类容量/数量、估算时间与服务端空间入口"
+      ],
+      "preconditions": [
+        "本机存储估算可用，未知范围如实标注"
+      ],
+      "acceptance": [
+        "分类显示可释放容量、未同步数、待核对数与统计时间；服务端素材占用/上传预留另列直达"
+      ],
+      "boundary": "估算不当实际配额，不触发删除或释放预留；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 79,
+        "anchor": "| 查看本设备缓存用量 | 本人进入设置的“本设备”，读取实际可统计的副本、草稿、恢复票据 | 分类显示可释放容量、未同步数、待核对数与统计时间；服务端素材占用/上传预留另列直达 | 浏览器估算不可用就标未知，不冒充全工作室实际用量 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-023",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 查看本设备缓存用量 | 本人进入设置的“本设备”，读取实际可统计的副本、草稿、恢复票据 | 分类显示可释放容量、未同步数、待核对数与统计时间；服务端素材占用/上传预留另列直达 | 浏览器估算不可用就标未知，不冒充全工作室实际用量 |",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-020",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "回到跨模块原工作位置",
+      "progress": "只定规则",
+      "intent": "在原工程/方案/文稿/话题/任务找到上次位置",
+      "inputs": [
+        "带模块种类的ResumeRef和当前权限"
+      ],
+      "outputs": [
+        "只读原位置与可见锚点、当前未保存稿保留"
+      ],
+      "preconditions": [
+        "原权威可读，authority/dataEpoch一致"
+      ],
+      "acceptance": [
+        "回到原工程/方案/节点/文稿/任务及可见锚点；只读打开且保留当前未保存内容"
+      ],
+      "boundary": "不隐式建工程、执行或暗换目标；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 80,
+        "anchor": "| 回到跨模块原工作位置 | 从最近工作或历史选带种类的 ResumeRef；先核原对象权限 | 回到原工程/方案/节点/文稿/任务及可见锚点；只读打开且保留当前未保存内容 | 来源缺失只读或显示受限，不自动建工程、替换目标或执行 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-003",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 回到跨模块原工作位置 | 从最近工作或历史选带种类的 ResumeRef；先核原对象权限 | 回到原工程/方案/节点/文稿/任务及可见锚点；只读打开且保留当前未保存内容 | 来源缺失只读或显示受限，不自动建工程、替换目标或执行 |",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-021",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "切换身份后安全恢复",
+      "progress": "只定规则",
+      "intent": "同页重认证或换工作室时避免旧用户数据与请求进入新用户",
+      "inputs": [
+        "当前身份/权限变化与scope generation"
+      ],
+      "outputs": [
+        "先封旧投影/停止旧客户端，再创建新scope"
+      ],
+      "preconditions": [
+        "服务端当前bootstrap身份已核"
+      ],
+      "acceptance": [
+        "先封旧投影、停止旧轮询和写回，再装新scope；未发送稿仍归原身份"
+      ],
+      "boundary": "旧dirty/journal隔离，不自动flush或回填；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 81,
+        "anchor": "| 切换身份后安全恢复 | workspace/user/会话或服务连接变化，含同页重新登录 | 先封旧投影、停止旧轮询和写回，再装新scope；未发送稿仍归原身份 | 旧账号异步结果、旧pending和URL不能落入新账号 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-020",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 切换身份后安全恢复 | workspace/user/会话或服务连接变化，含同页重新登录 | 先封旧投影、停止旧轮询和写回，再装新scope；未发送稿仍归原身份 | 旧账号异步结果、旧pending和URL不能落入新账号 |",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-022",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "恢复工程未发送稿并处理冲突",
+      "progress": "只定规则",
+      "intent": "将工程编辑稿与聊天草稿分别保留并处理多端冲突",
+      "inputs": [
+        "原稿/结构化编辑、baseRevision、sourceRefs和当前远端稿"
+      ],
+      "outputs": [
+        "保留本地/远端两份与明确CAS合并入口"
+      ],
+      "preconditions": [
+        "原作者及来源权限可核，草稿分类已知或按最高限制隔离"
+      ],
+      "acceptance": [
+        "与聊天草稿分开保存，远端变更保留本地与远端两份，选择合并才沿原CAS提交"
+      ],
+      "boundary": "本机保存不是作品保存，混合/未知受限材料不越权导出；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 82,
+        "anchor": "| 恢复工程未发送稿并处理冲突 | 当前作者、工程/方案/对象及原编辑基线；服务器当前修订可读 | 与聊天草稿分开保存，远端变更保留本地与远端两份，选择合并才沿原CAS提交 | 不用最后时间覆盖整篇，不把已存本机称已存服务器 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-020",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 恢复工程未发送稿并处理冲突 | 当前作者、工程/方案/对象及原编辑基线；服务器当前修订可读 | 与聊天草稿分开保存，远端变更保留本地与远端两份，选择合并才沿原CAS提交 | 不用最后时间覆盖整篇，不把已存本机称已存服务器 |",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-023",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "核对未决操作后清理空间",
+      "progress": "只定规则",
+      "intent": "释放可重建副本时保住原业务受理身份",
+      "inputs": [
+        "原typed Run/upload/import/message/order等恢复票据"
+      ],
+      "outputs": [
+        "原模块只读核对入口与可清副本清单"
+      ],
+      "preconditions": [
+        "不确定操作及受保护草稿已分类"
+      ],
+      "acceptance": [
+        "普通清理只移除可重建副本；未决票据保留并能进入原模块只读核对"
+      ],
+      "boundary": "不清unknown、不换ID、不重发、不取消/释放预留；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 83,
+        "anchor": "| 核对未决操作后清理空间 | 清理前列出 unknown Run/ZIP/上传/消息/批准等原票据 | 普通清理只移除可重建副本；未决票据保留并能进入原模块只读核对 | 不释放上传预留、不取消任务、不换requestId、不重发费用确认 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-010",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 核对未决操作后清理空间 | 清理前列出 unknown Run/ZIP/上传/消息/批准等原票据 | 普通清理只移除可重建副本；未决票据保留并能进入原模块只读核对 | 不释放上传预留、不取消任务、不换requestId、不重发费用确认 |",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-024",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "更换数据服务后隔离旧缓存",
+      "progress": "只定规则",
+      "intent": "避免另一套服务或恢复库相同UUID误用旧稿/票据",
+      "inputs": [
+        "已核authorityId/dataEpoch、当前bootstrap与旧scope"
+      ],
+      "outputs": [
+        "新旧scope隔离，旧数据受限待核"
+      ],
+      "preconditions": [
+        "数据服务身份可信，恢复删除/权限水位连续"
+      ],
+      "acceptance": [
+        "新旧命名空间隔离；旧草稿/票据进入隔离待核，不自动送入新库"
+      ],
+      "boundary": "不能从旧备份推断没有后续删除或原操作未受理；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 84,
+        "anchor": "| 更换数据服务后隔离旧缓存 | bootstrap 返回 authorityId/dataEpoch；同UUID的另一服务或恢复库 | 新旧命名空间隔离；旧草稿/票据进入隔离待核，不自动送入新库 | 无法确定权威或恢复水位时不开私有缓存读取、上下文或提交 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-021",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 更换数据服务后隔离旧缓存 | bootstrap 返回 authorityId/dataEpoch；同UUID的另一服务或恢复库 | 新旧命名空间隔离；旧草稿/票据进入隔离待核，不自动送入新库 | 无法确定权威或恢复水位时不开私有缓存读取、上下文或提交 |",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-025",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "恢复损坏或升级阻塞的缓存",
+      "progress": "只定规则",
+      "intent": "存储不足、schema升级或损坏时保稿并明确降级",
+      "inputs": [
+        "本机schema/hash/写入错误、旧页连接与受影响槽位"
+      ],
+      "outputs": [
+        "副本重建、保稿/原ID核对与blocked提示"
+      ],
+      "preconditions": [
+        "能区分可重建读副本和受保护数据"
+      ],
+      "acceptance": [
+        "读副本可重建；草稿可保留/导出；恢复票据失败明确拦截新不可逆提交"
+      ],
+      "boundary": "不先删旧库或伪报耐久；关键journal损坏优先封受影响槽位；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 85,
+        "anchor": "| 恢复损坏或升级阻塞的缓存 | 检测schema不兼容、校验失败、存储不足或多页升级阻塞 | 读副本可重建；草稿可保留/导出；恢复票据失败明确拦截新不可逆提交 | 不能静默删稿或把丢失票据当未受理；旧页不能写坏新schema |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-023",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 恢复损坏或升级阻塞的缓存 | 检测schema不兼容、校验失败、存储不足或多页升级阻塞 | 读副本可重建；草稿可保留/导出；恢复票据失败明确拦截新不可逆提交 | 不能静默删稿或把丢失票据当未受理；旧页不能写坏新schema |",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-CCH-026",
+      "parentName": "会话存档与接续 R-1021-16",
+      "title": "撤权或事件断档后重新核对",
+      "progress": "只定规则",
+      "intent": "通知失联、权限变化和游标过期时恢复可信读取",
+      "inputs": [
+        "授权audience的opaque cursor向量、epoch/coverage/reset"
+      ],
+      "outputs": [
+        "封受限投影、原权威只读重拉后恢复"
+      ],
+      "preconditions": [
+        "按同一获准流核连续，当前权限有效"
+      ],
+      "acceptance": [
+        "封受限投影，按原权威只读重拉；有权且版本连续才恢复"
+      ],
+      "boundary": "不泄私人事件ID/计数/空洞，不以缓存恢复权限；本轮仅设计/源码核查与结构校验，未接业务、运行迁移、模型或部署。",
+      "basis": "2026-10-22用户要求重设计缓存架构及工程模块配合集成；双源码证据和30个未运行反例见架构包，结构通过不等于业务验收。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 86,
+        "anchor": "| 撤权或事件断档后重新核对 | 当前视图收到权限变化、reset或过期水位 | 封受限投影，按原权威只读重拉；有权且版本连续才恢复 | 不根据缓存角色恢复写权限，不显示过期搜索片段，不盲续增量 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-CCH-020",
+          "type": "sequence",
+          "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。"
+        }
+      ],
+      "parentKey": "f6e723350ccd5e7e",
+      "sourceExcerpt": "| 撤权或事件断档后重新核对 | 当前视图收到权限变化、reset或过期水位 | 封受限投影，按原权威只读重拉；有权且版本连续才恢复 | 不根据缓存角色恢复写权限，不显示过期搜索片段，不盲续增量 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -36669,6 +36962,94 @@
       }
     },
     {
+      "fromId": "D-CCH-019",
+      "toId": "D-CCH-023",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 79,
+        "anchor": "| 查看本设备缓存用量 | 本人进入设置的“本设备”，读取实际可统计的副本、草稿、恢复票据 | 分类显示可释放容量、未同步数、待核对数与统计时间；服务端素材占用/上传预留另列直达 | 浏览器估算不可用就标未知，不冒充全工作室实际用量 |"
+      }
+    },
+    {
+      "fromId": "D-CCH-020",
+      "toId": "D-CCH-003",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 80,
+        "anchor": "| 回到跨模块原工作位置 | 从最近工作或历史选带种类的 ResumeRef；先核原对象权限 | 回到原工程/方案/节点/文稿/任务及可见锚点；只读打开且保留当前未保存内容 | 来源缺失只读或显示受限，不自动建工程、替换目标或执行 |"
+      }
+    },
+    {
+      "fromId": "D-CCH-021",
+      "toId": "D-CCH-020",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 81,
+        "anchor": "| 切换身份后安全恢复 | workspace/user/会话或服务连接变化，含同页重新登录 | 先封旧投影、停止旧轮询和写回，再装新scope；未发送稿仍归原身份 | 旧账号异步结果、旧pending和URL不能落入新账号 |"
+      }
+    },
+    {
+      "fromId": "D-CCH-022",
+      "toId": "D-CCH-020",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 82,
+        "anchor": "| 恢复工程未发送稿并处理冲突 | 当前作者、工程/方案/对象及原编辑基线；服务器当前修订可读 | 与聊天草稿分开保存，远端变更保留本地与远端两份，选择合并才沿原CAS提交 | 不用最后时间覆盖整篇，不把已存本机称已存服务器 |"
+      }
+    },
+    {
+      "fromId": "D-CCH-023",
+      "toId": "D-CCH-010",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 83,
+        "anchor": "| 核对未决操作后清理空间 | 清理前列出 unknown Run/ZIP/上传/消息/批准等原票据 | 普通清理只移除可重建副本；未决票据保留并能进入原模块只读核对 | 不释放上传预留、不取消任务、不换requestId、不重发费用确认 |"
+      }
+    },
+    {
+      "fromId": "D-CCH-024",
+      "toId": "D-CCH-021",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 84,
+        "anchor": "| 更换数据服务后隔离旧缓存 | bootstrap 返回 authorityId/dataEpoch；同UUID的另一服务或恢复库 | 新旧命名空间隔离；旧草稿/票据进入隔离待核，不自动送入新库 | 无法确定权威或恢复水位时不开私有缓存读取、上下文或提交 |"
+      }
+    },
+    {
+      "fromId": "D-CCH-025",
+      "toId": "D-CCH-023",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 85,
+        "anchor": "| 恢复损坏或升级阻塞的缓存 | 检测schema不兼容、校验失败、存储不足或多页升级阻塞 | 读副本可重建；草稿可保留/导出；恢复票据失败明确拦截新不可逆提交 | 不能静默删稿或把丢失票据当未受理；旧页不能写坏新schema |"
+      }
+    },
+    {
+      "fromId": "D-CCH-026",
+      "toId": "D-CCH-020",
+      "type": "sequence",
+      "reason": "先完成该隔离/核对/保护步骤，再安全读取原位置或执行原清理入口；这是设计依赖，不是新增执行授权。",
+      "source": {
+        "path": "docs/design/2026-10-22-cache-architecture/README.md",
+        "line": 86,
+        "anchor": "| 撤权或事件断档后重新核对 | 当前视图收到权限变化、reset或过期水位 | 封受限投影，按原权威只读重拉；有权且版本连续才恢复 | 不根据缓存角色恢复写权限，不显示过期搜索片段，不盲续增量 |"
+      }
+    },
+    {
       "fromId": "D-CREUI-024",
       "toId": "D-CREUI-057",
       "type": "sequence",
@@ -38991,7 +39372,7 @@
     }
   ],
   "detailStats": {
-    "total": 830,
+    "total": 838,
     "moduleCount": 121,
     "coveredModules": 121,
     "unrated": 14
