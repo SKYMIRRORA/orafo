@@ -20009,6 +20009,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T10:24:58.474Z"
+    },
+    {
+      "id": "markdown-host-css-omitted-integration-20261026",
+      "error_message": "Two scoped Markdown host fixes remained only on historical 3264d336: message anchors under a sticky toolbar and a Skill header at 720px.",
+      "file": "web/components/platform-messages.css;web/components/skill-detail.css;e2e/reading-hosts.spec.ts",
+      "root_cause": "The historical source branch had not contributed these two CSS hunks to current main.",
+      "fix": "Apply only message-body id scroll-margin 68px and the 767px Skill header split, keeping the 700px body layout unchanged. Validate real App heading-link geometry and the 720px header under GET-only fixtures; final browser outcome is recorded in the task handoff.",
+      "tags": [
+        "engineering-audit",
+        "markdown-host",
+        "responsive"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "frontend-overlay-autocrlf-identity-20261026",
+      "error_message": "Windows checkout changed immutable overlay patch bytes despite an unchanged Git blob, invalidating the recorded patchSHA256.",
+      "file": "deploy/frontend-overlays/.gitattributes",
+      "root_cause": "Unspecified text attributes allowed core.autocrlf to convert the fixed LF patch and JSON receipts to CRLF.",
+      "fix": "Preserve both original c0fc72d4 artifact blobs unchanged, set -text only for these two fixed deployment receipts, and prove an actual core.autocrlf=true checkout still matches both original blobs and the manifest cde3d31936162c25d7d945bb765f8945d8d114f56fc07022f0e6e026fa20b5ce. No deployment source or receipt IDs were rewritten.",
+      "tags": [
+        "engineering-audit",
+        "immutable-artifacts",
+        "windows"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "frontend-index-browser-attribute-scope-20261026",
+      "error_message": "Built frontend validation accepted unquoted external script URLs, duplicate src disagreement and an external base tag.",
+      "file": "scripts/lib/frontend-delivery.mjs;scripts/frontend-delivery.test.mjs",
+      "root_cause": "A quoted-value regex skipped browser-valid unquoted references and chose a later duplicate while ignoring the document base.",
+      "fix": "Strictly scan complete script/link attributes, accept ordinary quoted and unquoted local inventory references, reject duplicate or ambiguous encoded URLs and base tags. Three real temporary-dist reproductions were red before the fix; all 30 delivery/live-source cases pass after it. Real canonical 201-file bundle also prepares as unpublished in an isolated mock-API store.",
+      "tags": [
+        "engineering-audit",
+        "frontend-delivery",
+        "asset-origin"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
     }
   ]
 }

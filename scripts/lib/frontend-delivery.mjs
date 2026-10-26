@@ -172,14 +172,62 @@ async function scanDist(dist, withBytes = false) {
 
 function inventory(files) { return files.map(({ path: name, size, sha256: digest }) => ({ path: name, size, sha256: digest })); }
 
+// Built indexes use ordinary HTML attributes. Parse their complete start tags
+// rather than letting a quoted-value regex skip browser-valid unquoted URLs or
+// choose a different duplicate attribute from the browser's first occurrence.
+function indexAssetReferences(html) {
+  const references = [], whitespace = character => character !== undefined && /[\t\n\f\r ]/.test(character);
+  if (html.includes('\0')) fail('INVALID_DIST', 'Index contains an ambiguous HTML character');
+  for (const tag of html.matchAll(/<(script|link|base)(?=[\t\n\f\r />])/gi)) {
+    if (tag[1].toLowerCase() === 'base') fail('INVALID_DIST', 'Index cannot replace the bundled document base');
+    let position = tag.index + tag[0].length, closed = false, count = 0;
+    const seen = new Set();
+    while (position < html.length) {
+      while (whitespace(html[position])) position++;
+      if (html[position] === '>') { closed = true; break; }
+      if (html[position] === '/' && html[position + 1] === '>') { closed = true; break; }
+      if (++count > 128 || !/[A-Za-z_:]/.test(html[position] ?? '')) fail('INVALID_DIST', 'Invalid index asset attribute');
+      const start = position++;
+      while (/[A-Za-z0-9_.:-]/.test(html[position] ?? '')) position++;
+      const attribute = html.slice(start, position).toLowerCase();
+      while (whitespace(html[position])) position++;
+      let value;
+      if (html[position] === '=') {
+        position++; while (whitespace(html[position])) position++;
+        const quote = html[position];
+        if (quote === '"' || quote === "'") {
+          const end = html.indexOf(quote, ++position);
+          if (end < 0) fail('INVALID_DIST', 'Unclosed index asset attribute');
+          value = html.slice(position, end); position = end + 1;
+          if (!whitespace(html[position]) && html[position] !== '>' && html[position] !== '/') fail('INVALID_DIST', 'Ambiguous index asset attributes');
+        } else {
+          const start = position;
+          while (position < html.length && !whitespace(html[position]) && html[position] !== '>') {
+            if (/["'`=<>]/.test(html[position])) fail('INVALID_DIST', 'Invalid unquoted index asset attribute');
+            position++;
+          }
+          value = html.slice(start, position);
+          if (!value) fail('INVALID_DIST', 'Missing index asset attribute value');
+        }
+      }
+      if (attribute === 'src' || attribute === 'href' || attribute === 'xlink:href') {
+        if (seen.has(attribute) || !value || value.includes('&')) fail('INVALID_DIST', 'Duplicate, missing or encoded index asset reference');
+        seen.add(attribute); references.push(value);
+      }
+    }
+    if (!closed) fail('INVALID_DIST', 'Unclosed index asset tag');
+  }
+  return references;
+}
+
 function checkIndex(bytes, files) {
   if (bytes.length > 2 * 1024 * 1024) fail('INVALID_DIST', 'index.html is too large');
   let html;
   try { html = new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch { fail('INVALID_DIST', 'index.html is not valid UTF-8'); }
   const available = new Set(files.map(file => file.path));
-  for (const match of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
+  for (const reference of indexAssetReferences(html)) {
     let url;
-    try { url = new URL(match[1], 'http://delivery.invalid/'); } catch { fail('INVALID_DIST', 'Invalid index asset reference'); }
+    try { url = new URL(reference, 'http://delivery.invalid/'); } catch { fail('INVALID_DIST', 'Invalid index asset reference'); }
     if (url.origin !== 'http://delivery.invalid') fail('INVALID_DIST', 'Index scripts and styles must use bundled same-origin assets');
     let name;
     try { name = decodeURIComponent(url.pathname).slice(1); } catch { fail('INVALID_DIST', 'Invalid index asset encoding'); }

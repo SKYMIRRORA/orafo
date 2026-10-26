@@ -29,6 +29,10 @@ jobs:
         run: npm run typecheck
       - name: Run source regressions
         run: npm test
+      - name: Check frontend release preparation
+        run: npm run test:frontend:delivery
+      - name: Check guarded live-source updates
+        run: npm run test:frontend:live
       - name: Build production web app
         run: npm run build
       - name: Audit locked dependencies
