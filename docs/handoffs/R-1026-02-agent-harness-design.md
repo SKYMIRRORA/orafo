@@ -132,4 +132,5 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 剩余工作是普通专业UI与canonical产物适配、其他专业/媒体实际观察、通用调度和团队Experiment适配，以及有明确本轮模型/价目批准后的真实品质评测。共享部署与主线集成按当前协作/部署规范单列处理，不能把本批提交或模拟质量当已上线。
 
 收口投影：17册补两条实际接线后，六条细项source.line按真实anchor更新。一次features:build在Windows打开snapshot.json时报UNKNOWN，随后check正确报过期；原失败保留，下一次同源生成与check均通过，未降检查或删除源数据。
-`n2026-10-26 Git交付回读：源码 ae3ae01bb7030559d9e213efcdbee509405a21ed 已推 origin/codex/agent-harness-design-20261026，ls-remote 精确一致；正常merge 9f8f4265 同批随推，工作树干净。未合并master或部署。
+
+2026-10-26 Git交付回读：源码 ae3ae01bb7030559d9e213efcdbee509405a21ed 已推 origin/codex/agent-harness-design-20261026，ls-remote 精确一致；正常merge 9f8f4265 同批随推，工作树干净。未合并master或部署。
