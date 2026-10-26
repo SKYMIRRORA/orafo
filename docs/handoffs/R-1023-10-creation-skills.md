@@ -240,3 +240,7 @@ R-1024-03根按本文完整已知Run `81677c43-80c9-4890-bdf5-b476d2cb24e5`只�
 读取用强制默认只读+显式BEGIN READ ONLY，helper actual exit0，无API/worker/provider/POST/迁移/账本修改，未扫描其他私有Run。原件`.local/original-r10-known-run-associations-20261025.sql/.log`仅留根独立树，日志SHA256 `4ebe4de42582014a70e126f2388fe24112213ad755b23764e969a8c6a5bf14e5`。当前PG的非模板库名称也只见orafo、三份10-21消息候选/恢复库、postgres及Temporal库；本文所指原目录10-23/24的live运行证据目录在此机未找到，当前Git worktree清单也未注册原creation-skill-integration树，没有为补核搬动或重建数据。
 
 根已通过文本问题向用户询问原数据库/备份的本机路径、数据库名或所在电脑，等正确数据来源后再查原ID。原子metadata新GET与普通Skill补验不代表恢复了原C或核清94；不复用R06另一个32积分事实代替本项。
+
+## 2026-10-26 补同步原94积分跟进记录
+
+固定来源baa932fcc1c302fa40b65b4545a9008c3240994c同路径238–334行，用户查询原状态、批准官方客服发送并持续跟进、要求可信单次回执到后按原身份结算或释放并通知，始终禁止重新生成或重试；原话及来源完整归属见[跨机总汇](R-1021-09-requirements-from-other-computer.md)。来源截至10-26 10:35 SGT，客服“目前暂不支持查看单次明细”属于官方回复，非用户改口或免收费凭据。原Run81677c43-80c9-4890-bdf5-b476d2cb24e5、operation同ID-step-0001、hold ce48e99c-aaef-4e63-b0a4-2db557c10be0仍unknown/waiting_external、pending_reconciliation、held94/settled null；无可信单次用量/费用/退款或工单编号，所以没有结算/释放。来源自动跟进minimax仅历史，继续前先查原实例/既有结果，不重复创建或反复问已确认不支持的功能。本轮未连接其库/供应商、外发客服、改automation或账本，当前状态仍需原身份查询，不以另四次已结95或E5结算10推定这笔。

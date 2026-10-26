@@ -2,6 +2,84 @@
   "version": 1,
   "bugs": [
     {
+      "id": "cache-architecture-snapshot-current-catalog-progress-drift-20261026",
+      "timestamp": "2026-10-26T10:16:53.251Z",
+      "error_message": "导回缓存架构后校验拒绝缺失D-CCH-019；来源645目录D-CCH-021/024已前进有边界但原合同仍只定规则；导入助手另误读顶层relations。",
+      "file": "docs/design/2026-10-22-cache-architecture/validate.mjs",
+      "root_cause": "设计快照与后续有限缓存核心进度混作同一权威，8操作曾未同步；关系实际属于item而非目录根。",
+      "fix": "保原8项/8关系及其中2项有限有边界、6项只定规则；合同30场景仍NOT-RUN。结构校验分开设计快照与当前合法目录档，仍严查标题/原文锚点/30场景覆盖/私有缓存不重放；真实20/6/9/30/9结构检查与120/113/837/369投影通过，不声称全平台缓存已实现。",
+      "tags": [
+        "R-1021-16",
+        "R-1021-09",
+        "documentation",
+        "snapshot-drift"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-26T10:16:53.251Z"
+    },
+    {
+      "id": "requirements-deep-import-missing-current-handoff-20261026",
+      "error_message": "深扫导入脚本在R38固定交接不存在时中止，投影随后拒绝缺本地链接。",
+      "file": "docs/handoffs/R-1020-38-markdown-viewer.md",
+      "root_cause": "误把来源分支已有固定交接当作接收主线已存在，部分集中行更新后脚本才访问此路径。",
+      "fix": "核冻结a98原件后新增完整交接并加来源说明，补齐已审语义的五行锚点，重新生成检查；不伪造本轮QA或部署。",
+      "timestamp": "2026-10-26T10:12:09.297Z",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "requirements-sync"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:12:09.297Z"
+    },
+    {
+      "id": "uuid-app-test-fixture-native-api-before-entry-20261026",
+      "error_message": "新增UUID兼容App专项首次5PASS/1FAIL：pageErrors含crypto.randomUUID is not a function；默认5324端口同时已占用。",
+      "file": "e2e/help-test-fixtures.ts",
+      "root_cause": "共用夹具在产品entry前的init script生成测试页面身份，先于兼容安装调用被移除API；不是App创建动作失败。",
+      "fix": "测试页身份改为Node随机UUID作为init参数，保原页面身份和全部错误断言；使用自有5346，不停占用者。原失败报告保留，最终同包6App全通过。",
+      "timestamp": "2026-10-26T10:12:09.297Z",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "requirements-sync"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:12:09.297Z"
+    },
+    {
+      "id": "browser-randomuuid-source-patch-omitted-from-main-20261026",
+      "error_message": "内网HTTP缺少native crypto.randomUUID时工程/画布创建会失败，已推a174补丁未到51主线。",
+      "file": "web/app/main.tsx",
+      "root_cause": "同号canvas-open临时交接未被台账编号扫描识别，三文件永久兼容修复留在历史分支。",
+      "fix": "从固定a174接回首个入口副作用导入及getRandomValues UUIDv4实现/6专项；新增真实App缺nativeUUID创建工程验收，原5项manual WebMCP同时通过。失败关闭且保原ID语义，未部署真实LAN。",
+      "timestamp": "2026-10-26T10:12:09.297Z",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "requirements-sync"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:12:09.297Z"
+    },
+    {
+      "id": "requirements-sync-semantic-collision-and-crlf-entry-20261026",
+      "timestamp": "2026-10-26T10:04:22.484Z",
+      "error_message": "GitHub requirements with the same ID had different goals; unchanged IDs also concealed later user instructions. First projection build then rejected R-1026-04 missing from README.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "ID-only ledger comparison missed source identity and later handoff context. An LF-only heading replacement did not insert entries into existing CRLF README/agent instructions.",
+      "fix": "Read all 58 fetched branch ledgers and scan 202 distinct handoff blobs, review quote attribution and source SHA, preserve old IDs as aliases and canonical 01/03/04 separately. Bind rows to the current source anchors and insert checked entry headings independent of newline style. Regenerated progress and required entry coverage both pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "requirements",
+        "provenance",
+        "windows-crlf"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:04:22.484Z"
+    },
+    {
       "id": "integration-audio-cumulative-source-and-seek-oracle-20261026",
       "timestamp": "2026-10-26T09:41:33.163Z",
       "error_message": "Merge audio browser verification initially counted retired DOM source history as live tracks; a later fade check filled a RAF-controlled seek input without reaching the requested time.",
