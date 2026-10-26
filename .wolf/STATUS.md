@@ -65,6 +65,9 @@ R-1026-03（2026-10-26 Asia/Singapore；任务分支原临时R-1026-01）：智�
 2026-10-25，R03第三批最终合包中：root1ec9264a已合DOCX、当前保存消息导出及隐藏宿主/缺序/硬超时修复、135同卡2..4图整批准入与普通UI、标准Brief/固定参考Tx复用、H0 IndexedDB及R35/R33适配、旧单图unknown封新批最后修复0c419。native+LS真实双renderer旧反例可2POST，原安全主张由IDB提交权威/旧key只读/独立新projection与tombstone替代，不能复用旧pass宣称安全。root依赖错误503最终2top+14sub/exit0，未提交http.go+测试与固定交接。55440已释放归root、DOCX55441保留已stop；全部agent静态端口已停。开始统一合同、六账与最终Web/普通App/受影响PG，不预写成功；task远端ccc3293c/main301c08f4/准确CI成功仍为上批事实。原共享384/81dirty、R12 e9/MERGE384、API8916审批拒绝与费用/unknown/采用边界保持，32未全完。
 
 2026-10-25，R03第二批主线301c08f4真实交付：独立集成树fresh1a43普通merge已验7e8，完整tree同ed789861；atomic推master/集成双回读301c08f42a7913707a6ffcf124a537bd71a16124，准确CI40201092699 completed/success（仅features/deploy合同）。root已ff；原共享384/81dirty和R12 e9/MERGE384只读保持。3942Web/101App/24三宽ABBA及794合同/CLI回执见R03，未共享启停/新收费/采用/重派。第三批正式：reconcile backend135 image-batch+PG55440独占，relations frontend batch client/journal/production/workbench，models DOCX端到端纯段落导入无PG占用；各独立d278树。root集中合同/六账/复验，别到这里报32全完成。
+2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
+
+2026-10-26，R-1023-07第五批接续：用户“继续搞完”，同目标进度前进。补36个已注册专业文字岗位明确选用工作室知识/项目记忆，并接同作者同计划同目标的professional.episode_writer→professional.script_reviewer固定候选交接与实际双源读取；沿原preview/prepare/Run/Meter/交接/CAS/原ID恢复，不新增正文或任务账。媒体知识输入、跨人项目协作和自动收费/采用不从本批开放。当前实施中尚未验收，已部署f9主站保持；测试仅本任务55634新空库自有schema，Git按正常合并交付。
 
 2026-10-25，R03性能最终：d278冻结两ABBA/24viewport实际全PASS，B三宽选择p95范围79.2–80.2/76.2–77.8/76.5–79.0ms，0补样/写/错误；603包文件/931源/40旧320原件0漂移，旧202.4不销案，未C08。所有采样/5197已停止。root待本批第二主线正常交付/CI；第三批已在d278独立树并行开始backend135整批准入（reconcile独占55440）与DOCX纯段落导入（models不占PG），relations接单卡多图前端持久原batch+两页恢复，root统一合同/六账/集成，不并改代理源码。原共享/R12/API8916拒绝/费用unknown/采用保持。
 
@@ -894,3 +897,5 @@ R11源码61724b71已正常合GitHub 0ab4f3208cb8：76远程独有路径全保，
 2026-10-26本轮sync-completion合后：4260Web/3原skip+Studio、106相关单元、16生产UI+2StrictMode、tsc/Vite2748及14真实Git同步专项全部通过；features117/107/792/334通过。实际fetch/worktrees正确exit2保WIP/R12合并，原5173/8790未启动。主线正常集成与回读见本轮固定清单末节，不把另一台/原片听感/情绪ABA未收口冒验。
 
 2026-10-26 Git交付回读：源码 ae3ae01bb7030559d9e213efcdbee509405a21ed 已推 origin/codex/agent-harness-design-20261026，ls-remote 精确一致；正常merge 9f8f4265 同批随推，工作树干净。未合并master或部署。
+
+2026-10-26 R04专业context合并切片：从51f20b1e独立正常合d4a9175e，保R02版本化独审/原finding局部返工/完整复验与previous读取；专业36岗知识记忆明选和双typed墓碑接原Runtime。选定harness194实PG/纯例0fail/skip、补门另存，89Web/类型/全Go build及804合同通过；尚未本次页面/共享部署或商业调用。交接R07的R04段，最终总集成根负责。

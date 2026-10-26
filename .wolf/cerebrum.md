@@ -1388,3 +1388,8 @@ budget_tokens: 2000
 - [2026-10-26] 先同步GitHub后做全项目文档复核，必须包括docs外deploy/CLI/tools与自动加载规则；只扫docs会漏掉Claude全仓Gitee旧规则。原WIP语义核对揭示manual/host与中央需求/细项丢失，不能凭Git祖先判断已全合。草稿回归要等精确本人scope/原revision ACK后再观察时间线动作，不靠短于debounce的零写窗口；最大单次FFmpeg分配不是总RSS或沙箱。
 
 - [2026-10-26 R-1026-02集成] 并行编号碰撞保已入主线身份，未合咨询R01只校正R03并留旧路径说明，不标用户改口。文档/细项/buglog须按base/ours/main语义保全，生成投影用有效父版种子重生。音频source累计列表含安全退休DOM，活图证明应核connected/live数、每DOM唯一及退休全断开；测试在播放RAF控制的输入上fill可能没实际seek，须先暂停、核真实seek ready/currentTime再用原阈值采样，不靠加超时掩盖。
+2026-10-26 R07第五批实证：专业文字任务知识/记忆授权须查精确36岗注册表，来源/预览/原ID读取均独立fresh developer；handoff只开放同作者同plan同target的episode_writer→script_reviewer。原plan有coordination/delegated waiting_input零attempt parent，不能把它算第三模型调用；实际两task各3attempt/6wire。候选源与原实体分别真实read receipt，签收不等于读取或采用。混合知识/记忆清除的七类派生metadata必须同时保两类typed删除标记，不能再用字符串替换整个SQL键名。冻结输入按明确manifest，不递归node_modules junction或Vitest缓存；证据工具root与shellcwd分开。
+
+2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
+
+- [2026-10-26 R04专业合并] 第五批专业context旧分支只实现写作→审稿，主线R02另有原finding/返工/完整复验。不能用旧professionalReadSources排除professional-previous/rework_plan/finding或按producer.Resources==1拒绝返工成果；统一沿原professionalReadableResource和原收据限制读取范围，保原版本化candidateReview。

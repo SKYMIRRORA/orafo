@@ -7,10 +7,114 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/domain"
 	"orafo/internal/drama"
 )
 
 func isProfessionalTask(taskType string) bool { _, ok := drama.ProfessionalTask(taskType); return ok }
+
+const professionalHandoffProducer = "professional.episode_writer"
+const professionalHandoffRecipient = "professional.script_reviewer"
+
+// The artifact is the original immutable reference. Its task, generation and
+// Run remain in the existing Production ledger, not a parallel handoff ledger.
+func professionalCandidateResourceTx(ctx context.Context, tx pgx.Tx, scope Scope, planID, target, artifactID string) (DramaFrozenResource, error) {
+	// Project-wide invalidation must win even when the retrieval itself only
+	// covered another target. Read original producer flags after this lock.
+	if err := lockMemoryProjectTx(ctx, tx, scope.WorkspaceID, scope.ProjectID); err != nil {
+		return DramaFrozenResource{}, err
+	}
+	var taskID, runID string
+	var generation int
+	var raw, bindingRaw, specRaw, frozenRaw []byte
+	err := tx.QueryRow(ctx, `SELECT a.task_id,a.generation,a.run_id,a.report,b.binding,g.spec,g.frozen
+		FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id
+		JOIN production_plans p ON p.id=t.plan_id
+		JOIN production_task_runs g ON g.task_id=t.id AND g.generation=a.generation AND g.run_id=a.run_id
+		JOIN drama_agent_task_bindings b ON b.task_id=t.id AND b.generation=a.generation
+		JOIN runtime_runs r ON r.id=a.run_id
+		WHERE a.id=$1 AND p.id=$2 AND p.workspace_id=$3 AND p.project_id=$4 AND p.branch_id=$5 AND p.actor_id=$6
+		AND a.generation=t.generation AND a.run_id=t.run_id AND a.kind='drama.role.result'
+		AND a.contract_passed AND a.disposition IN('delivered','accepted')
+		AND t.state IN('delivered','accepted') AND t.control='' AND r.state='succeeded'
+		AND r.workspace_id=p.workspace_id AND r.project_id=p.project_id AND r.actor_id=p.actor_id
+		AND b.task_type=$7`, artifactID, planID, scope.WorkspaceID, scope.ProjectID, scope.BranchID, scope.ActorID, professionalHandoffProducer).Scan(&taskID, &generation, &runID, &raw, &bindingRaw, &specRaw, &frozenRaw)
+	if err != nil {
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return DramaFrozenResource{}, err
+		}
+		return DramaFrozenResource{}, invocationError("DRAMA_CANDIDATE_UNAVAILABLE", "需要同一作者、计划、目标的当前专业分集编剧真实候选")
+	}
+	var producer DramaTaskBinding
+	var spec ProductionTaskSpec
+	var frozen ProductionFrozen
+	var report drama.RoleResult
+	if json.Unmarshal(bindingRaw, &producer) != nil || json.Unmarshal(specRaw, &spec) != nil || json.Unmarshal(frozenRaw, &frozen) != nil ||
+		producer.TaskID != taskID || producer.Generation != generation || producer.TaskType != professionalHandoffProducer || producer.RoleID != "episode_writer" ||
+		producer.CreativeTeam == nil || producer.CreativeTeam.Legacy || spec.TargetObjectID != target ||
+		drama.StrictDecode(raw, &report) != nil || report.TaskType != producer.TaskType || report.InputDigest != producer.InputDigest || drama.ValidatePayload(producer.TaskType, raw) != nil {
+		return DramaFrozenResource{}, invocationError("DRAMA_HANDOFF_CONTRACT_FAILED", "原候选的专业类型、目标、代次或完整产物合同不符")
+	}
+	fresh, sources, err := dramaTaskSourceResourcesTx(ctx, tx, scope, target, frozen.ObjectRevision, producer.TaskType)
+	if err != nil {
+		return DramaFrozenResource{}, err
+	}
+	if !sameProductionSource(fresh, frozen) || len(sources) != 1 || !dramaFindResource(producer, sources[0].Kind, sources[0].ID, sources[0].Digest) {
+		return DramaFrozenResource{}, invocationError("DRAMA_SOURCE_CONFLICT", "原编剧依据的正文或保护项已换版；原候选只保历史")
+	}
+	if producer.MemoryInvalidated || producer.MemoryPayloadDeleted || producer.KnowledgeInvalidated || producer.KnowledgePayloadDeleted {
+		return DramaFrozenResource{}, invocationError("DRAMA_CANDIDATE_STALE", "原候选使用的记忆或知识已失效；不能签发新的审阅输入")
+	}
+	if pending, err := invocationUnresolved(ctx, tx, runID); err != nil {
+		return DramaFrozenResource{}, err
+	} else if pending {
+		return DramaFrozenResource{}, invocationError("DRAMA_ORIGINAL_UNRESOLVED", "原编剧请求未核明，仅可恢复原身份")
+	}
+	var finalExists bool
+	if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM drama_agent_proposals WHERE task_id=$1 AND generation=$2 AND operation_id='drama.role.result' AND input_digest=$3 AND payload=$4::jsonb)`, taskID, generation, producer.InputDigest, raw).Scan(&finalExists); err != nil {
+		return DramaFrozenResource{}, err
+	}
+	if !finalExists {
+		return DramaFrozenResource{}, invocationError("DRAMA_HANDOFF_CONTRACT_FAILED", "原候选缺少同一运行的完整最终产物回执")
+	}
+	if err = validateProfessionalFinalTx(ctx, tx, producer, report.Payload); err != nil {
+		return DramaFrozenResource{}, err
+	}
+	return DramaFrozenResource{InputRefID: "candidate-source", Kind: "production_artifact", ID: artifactID, Revision: int64(generation), Digest: dramaHash(json.RawMessage(raw)), Data: raw}, nil
+}
+
+// The registered review pair and the original receipt-scoped rework adapter
+// share the same validated source index. Findings and rework receipts retain
+// their existing metadata tools; they are not additional read authorities.
+func professionalReadSources(binding DramaTaskBinding) (map[string]DramaFrozenResource, error) {
+	refs := map[string]DramaFrozenResource{}
+	for _, source := range binding.Resources {
+		if !professionalReadableResource(binding, source) {
+			if source.Kind == "drama_finding" || source.Kind == "rework_plan" {
+				continue
+			}
+			return nil, invocationError("DRAMA_RESOURCE_DENIED", "专业任务包含未支持的交接来源")
+		}
+		if _, exists := refs[source.InputRefID]; exists || !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
+			return nil, invocationError("DRAMA_RESOURCE_INVALID", "固定来源重复或完整摘要不符")
+		}
+		if source.InputRefID == "professional-source" && source.Kind != "entity" {
+			return nil, invocationError("DRAMA_RESOURCE_INVALID", "专业原始资料必须是实际对象")
+		}
+		if source.InputRefID == "candidate-source" || source.InputRefID == "professional-previous" {
+			var report drama.RoleResult
+			if !domain.ValidID(source.ID) || source.Revision < 1 ||
+				drama.StrictDecode(source.Data, &report) != nil || report.TaskType != professionalHandoffProducer || !domain.ValidSHA256(report.InputDigest) || drama.ValidatePayload(report.TaskType, source.Data) != nil {
+				return nil, invocationError("DRAMA_HANDOFF_CONTRACT_FAILED", "专业交接仅支持分集编剧完整候选交给剧本审校")
+			}
+		}
+		refs[source.InputRefID] = source
+	}
+	if _, ok := refs["professional-source"]; !ok {
+		return nil, invocationError("DRAMA_RESOURCE_INVALID", "缺少专业原始资料")
+	}
+	return refs, nil
+}
 
 // Settlement and explicit Production controls must compare the same registered
 // source projection used at preparation and every provider send gate.
@@ -19,12 +123,29 @@ func professionalTaskFrozenTx(ctx context.Context, tx pgx.Tx, plan ProductionPla
 		return ProductionFrozen{}, false, nil
 	}
 	var taskType string
-	err := tx.QueryRow(ctx, `SELECT task_type FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, task.ID, task.Generation).Scan(&taskType)
+	var raw []byte
+	err := tx.QueryRow(ctx, `SELECT task_type,binding FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, task.ID, task.Generation).Scan(&taskType, &raw)
 	if err != nil {
 		return ProductionFrozen{}, true, err
 	}
 	if !isProfessionalTask(taskType) {
 		return ProductionFrozen{}, false, nil
+	}
+	var binding DramaTaskBinding
+	if err := json.Unmarshal(raw, &binding); err != nil {
+		return ProductionFrozen{}, true, err
+	}
+	for _, resource := range binding.Resources {
+		if resource.Kind != "production_artifact" {
+			continue
+		}
+		purpose, err := dramaResourcePurpose(binding, resource.ID, resource.Digest)
+		if err != nil {
+			return ProductionFrozen{}, true, err
+		}
+		if err = validateProfessionalHandoffTx(ctx, tx, plan.Scope, plan.ID, task.Spec.TargetObjectID, binding, resource.ID, purpose); err != nil {
+			return ProductionFrozen{}, true, err
+		}
 	}
 	frozen, _, err := dramaTaskSourceResourcesTx(ctx, tx, plan.Scope, task.Spec.TargetObjectID, task.Frozen.ObjectRevision, taskType)
 	return frozen, true, err
@@ -130,13 +251,11 @@ func dramaProfessionalRead(binding DramaTaskBinding, args json.RawMessage, callI
 	if !isProfessionalTask(binding.TaskType) || binding.CreativeTeam == nil || binding.CreativeTeam.Legacy {
 		return nil, invocationError("DRAMA_TEAM_REQUIRED", "专业任务必须使用明确启用的固定岗位配置")
 	}
-	for _, source := range binding.Resources {
-		if source.InputRefID != in.InputRefID || !professionalReadableResource(binding, source) {
-			continue
-		}
-		if !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
-			return nil, invocationError("DRAMA_RESOURCE_INVALID", "固定来源摘要不符")
-		}
+	refs, err := professionalReadSources(binding)
+	if err != nil {
+		return nil, err
+	}
+	if source, ok := refs[in.InputRefID]; ok {
 		out := professionalRead{InputRefID: source.InputRefID, SourceDigest: source.Digest, Data: source.Data}
 		out.Coverage.ReadReceiptID = callID
 		out.Coverage.Complete = true
@@ -160,25 +279,27 @@ func validateProfessionalEvidence(binding DramaTaskBinding, payload json.RawMess
 	}
 	refs := map[string]string{}
 	reads := map[string]string{}
-	for _, source := range binding.Resources {
-		if professionalReadableResource(binding, source) {
-			refs[source.InputRefID] = source.Digest
-		}
+	sources, err := professionalReadSources(binding)
+	if err != nil {
+		return err
+	}
+	for id, source := range sources {
+		refs[id] = source.Digest
 	}
 	for _, raw := range receipts {
 		var read professionalRead
-		if json.Unmarshal(raw, &read) != nil || !read.Coverage.Complete || refs[read.InputRefID] != read.SourceDigest || read.Coverage.ReadReceiptID == "" {
+		if json.Unmarshal(raw, &read) != nil || !read.Coverage.Complete || refs[read.InputRefID] == "" || refs[read.InputRefID] != read.SourceDigest || read.Coverage.ReadReceiptID == "" || reads[read.Coverage.ReadReceiptID] != "" || dramaHash(read.Data) != read.SourceDigest {
 			return invocationError("DRAMA_READ_RECEIPT_INVALID", "专业读取回执与本代固定来源不符")
 		}
 		reads[read.Coverage.ReadReceiptID] = read.InputRefID
 	}
-	if len(refs) == 0 || len(in.Evidence.SourceRefIDs) != len(refs) || len(in.Evidence.ReadReceiptIDs) == 0 {
+	if len(refs) == 0 || len(in.Evidence.SourceRefIDs) != len(refs) || len(in.Evidence.ReadReceiptIDs) < len(refs) {
 		return invocationError("DRAMA_READ_REQUIRED", "结果必须引用实际读取的固定来源和原回执")
 	}
 	seen := map[string]bool{}
 	for _, id := range in.Evidence.SourceRefIDs {
-		if refs[id] == "" || seen[id] {
-			return invocationError("DRAMA_READ_REQUIRED", "结果须逐项引用本次全部固定专业来源")
+		if seen[id] || refs[id] == "" {
+			return invocationError("DRAMA_READ_REQUIRED", "结果须逐项引用本代全部固定来源，不能重复或借用其他来源")
 		}
 		seen[id] = true
 	}
