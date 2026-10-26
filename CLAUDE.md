@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-26，R-1026-01进度前进：用户在安装完成后明确“建立索引”，沿原编号为两机 ORAFO 的三个实际工作目录建本地代码图。仅写被忽略的 .codegraph/、根 codegraph.json 与本地 Git 排除，显式排除独立仓库/数据/产物且 includeIgnored 为空；保原 WIP/index/hooks/服务和遥测关闭。三目录建图及真实 CLI 查询均通过，本机当前图的 MCP 查询也通过；远端 MCP 补验因后续 SSH 中断未运行，不倒写安装阶段为已索引，原费用/采用/unknown 门禁保持，详见原固定交接。
+
 - 2026-10-26，R-1021-09文档同步继续：需求、决定、实现与验收状态变化时同次更新原文档，长任务在可交接节点先记；结束前核对台账/入口/投影，验证后显式提交推GitHub并回读交付SHA。接收端实际拉取另记，失败保留停点，不冒称双机已同步；细则统一读CONTRIBUTING，不新造需求号。
 
 - 2026-10-26，R-1026-01：按用户要求在本机和 `qianye@10.88.0.6` 安装 CodeGraph。上游实际为 CLI 与 Codex MCP，固定正式版 1.6.2、先备份两端配置并关闭可选遥测；仅接 Codex 全局配置，不覆盖其他工具、不自动索引 ORAFO 或改共享服务。安装和 MCP 验证分别留证，详见 docs/handoffs/R-1026-01-codegraph-install.md。

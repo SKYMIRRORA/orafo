@@ -1490,3 +1490,4 @@ description: chronological action log per session, consolidated weekly
 | 08:24 | R09/R03核最新主线与56本机工作树，修0–4预览及隐藏卸载，新增只读同步检查与32组现况 | scripts/git-sync-status.mjs; docs/handoffs/2026-10-26-sync-and-remaining-work.md | 正常合主线028a5bc8/准确CI40292467267成功，原shared/R12保持；第二实体电脑/其余业务条件未冒验 | ~8000 |
 
 | 16:46 SGT | R09文档及时更新规则与台账/工具入口/交接/投影同批同步；精确修来源锚点 | CONTRIBUTING.md; docs/handoffs/R-1021-09-development-collaboration.md | features生成/检查、138链接、data-home通过；原脏目录保留，Git回读按实际交付，第二电脑接收另验 | ~1800 |
+| 17:13 SGT | R-1026-01：按用户“建立索引”完成本机原目录/当前工作树和远端ORAFO代码图，三处CLI源码查询及本机MCP查询通过；原WIP保持、数据产物排除，远端额外MCP因SSH中断未运行 | CodeGraph本机索引/原固定交接及需求记录 | 文档检查与正常Git交付见本轮回读 | ~8000 |

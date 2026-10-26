@@ -18104,6 +18104,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T08:48:27.372Z"
+    },
+    {
+      "id": "codegraph-index-windows-probe-wrapping-20261026",
+      "timestamp": "2026-10-26T17:13:32.125816+08:00",
+      "error_message": "Index-verification helper interruptions on Windows: long SSH EncodedCommand exceeded cmd length, Git newline warnings were treated as terminating PowerShell stderr, and a local Unicode summary used cp1252",
+      "file": "temporary CodeGraph index verification helpers",
+      "root_cause": "The wrappers used shell defaults unsuitable for long commands, native Git warnings and UTF-8 Chinese output; the actual CodeGraph indexing operations had not failed.",
+      "fix": "Sent the remote helper as a temporary script instead of a long command, checked native exit codes with command-scoped newline handling, and ran the local Python summary with -X utf8. Index/status/CLI source checks and original Git-state comparisons subsequently passed. Optional remote MCP recheck remained unrun after external SSH resets.",
+      "tags": [
+        "R-1026-01",
+        "windows",
+        "verification",
+        "encoding"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T17:13:32.125816+08:00"
     }
   ]
 }
