@@ -1708,3 +1708,9 @@
 - `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
 - `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
 - `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.
+
+- `backend/internal/netpolicy/public.go` — Shared conservative public-origin address policy for four outbound clients.
+- `backend/internal/netpolicy/public_test.go` — Reserved/mapped/translation address and boundary regression matrix.
+- `.github/workflows/code-quality.yml` — Linux/Windows Node/Web/CLI plus Go compilation/network source checks.
+- `docs/design/2026-10-26-engineering-quality.md` — Branch ownership, network policy, asynchronous authority and validation contract.
+- `docs/handoffs/R-1026-04-engineering-audit.md` — Current scoped branch/security/interaction audit and delivery evidence.

@@ -41,5 +41,8 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0"
+  },
+  "overrides": {
+    "zod": "4.6.7"
   }
 }

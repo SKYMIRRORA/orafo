@@ -2,6 +2,66 @@
   "version": 1,
   "bugs": [
     {
+      "id": "audit-validation-environment-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Audit helper failed on native-pipe encoding, invalid detail ID, native module lock and stale projection.",
+      "file": ".local/engineering-audit",
+      "root_cause": "Windows PowerShell native pipe used legacy encoding; existing detail IDs have a fixed format; a loaded native module cannot be unlinked; document mutations invalidate projections.",
+      "fix": "Execute UTF8 files, use D-ENG-001, stop only owned fixture before reinstall, and regenerate features after authoritative edits. Preserve failed outputs and rerun exact checks.",
+      "tags": [
+        "R-1026-04",
+        "verification",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-locked-advisories-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Locked dependencies match six current npm advisory groups.",
+      "file": "package-lock.json",
+      "root_cause": "Vite, Zod and transitive dependencies remained on vulnerable published versions; an optional Zod3 peer survived ordinary update.",
+      "fix": "Upgrade to Vite8.3.5/Zod4.6.7, migrate record/base-schema APIs and constrain optional peer; regenerate lock and install. npm audit reports zero;4373 Web tests and build pass.",
+      "tags": [
+        "R-1026-04",
+        "dependencies",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-git-full-ref-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "A tag or local branch named origin/master changes synchronization decisions.",
+      "file": "scripts/git-sync-status.mjs",
+      "root_cause": "Short ref resolution is ambiguous, including upstream resolution.",
+      "fix": "Read exact upstream via for-each-ref and compare full remote refs;17 real-Git regressions pass.",
+      "tags": [
+        "R-1026-04",
+        "git",
+        "references"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-public-address-policy-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Media download allowed special-use network addresses accepted by IsGlobalUnicast.",
+      "file": "backend/internal/netpolicy/public.go",
+      "root_cause": "Four outbound clients maintained different public-IP policies; global unicast is broader than public origin eligibility.",
+      "fix": "Share conservative netpolicy, preserve original explicit TUN exception and prove mapped/NAT64/reserved DNS and redirect rejection; five packages pass391 cases with13 original conditional skips.",
+      "tags": [
+        "R-1026-04",
+        "security",
+        "network"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
       "id": "integration-audio-cumulative-source-and-seek-oracle-20261026",
       "timestamp": "2026-10-26T09:41:33.163Z",
       "error_message": "Merge audio browser verification initially counted retired DOM source history as live tracks; a later fade check filled a RAF-controlled seek input without reaching the requested time.",
