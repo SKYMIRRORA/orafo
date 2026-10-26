@@ -62,7 +62,7 @@ func TestRuntimeNodeConversationOpenAPIWireAndReadOnlyHistory(t *testing.T) {
 			}
 		}
 	}
-	if operations != 7 {
+	if operations != 9 {
 		t.Fatal("node history router operation count drift", operations)
 	}
 }

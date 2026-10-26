@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -14,6 +15,8 @@ import (
 	"time"
 
 	"github.com/minio/minio-go/v7"
+	"orafo/internal/assetverify"
+	"orafo/internal/data"
 	"orafo/internal/objectstore"
 )
 
@@ -36,11 +39,72 @@ func main() {
 	index := flag.String("index", "", "committed asset index JSON")
 	root := flag.String("root", "", "S3 snapshot object directory")
 	bucket := flag.String("bucket", "", "new orafo-restore-* bucket, upload only")
+	receiptAction := flag.String("receipt-action", "", "explicit record, query, or resume; verify mode only")
+	receiptID := flag.String("receipt-id", "", "original caller-persisted verification UUID")
+	workspace := flag.String("workspace-id", "", "exact single workspace for a provided-index receipt")
+	authority := flag.String("authority-id", "", "original database cache authority UUID")
+	epoch := flag.String("data-epoch", "", "original database data epoch")
 	flag.Parse()
+	if *receiptAction != "" {
+		scope := data.AssetVerificationScope{ReceiptID: *receiptID, WorkspaceID: *workspace, AuthorityID: *authority, DataEpoch: *epoch}
+		if *mode != "verify" || *bucket != "" {
+			fmt.Fprintln(os.Stderr, "Receipt operations accept verify mode only; no upload, download or restore.")
+			os.Exit(1)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 6*time.Hour)
+		defer cancel()
+		url := os.Getenv("DATABASE_URL")
+		if url == "" {
+			fmt.Fprintln(os.Stderr, "DATABASE_URL is required for explicit receipt operations.")
+			os.Exit(2)
+		}
+		store, err := data.Open(ctx, url)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Receipt service unavailable; preserve the original ID and query its record.")
+			os.Exit(2)
+		}
+		defer store.Pool.Close()
+		out, err := runReceipt(ctx, store, *receiptAction, scope, *index, *root)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Verification receipt unresolved or refused; preserve the original ID and proof, and query the original record. No automatic retry.")
+			os.Exit(2)
+		}
+		_ = json.NewEncoder(os.Stdout).Encode(out)
+		if out.State != "verified" {
+			os.Exit(1)
+		}
+		return
+	}
+	if *receiptID != "" || *workspace != "" || *authority != "" || *epoch != "" {
+		fmt.Fprintln(os.Stderr, "Receipt identity requires an explicit receipt-action.")
+		os.Exit(1)
+	}
 	if err := run(*mode, *index, *root, *bucket); err != nil {
 		fmt.Fprintln(os.Stderr, "Asset snapshot failed:", err)
 		os.Exit(1)
 	}
+}
+
+func runReceipt(ctx context.Context, store *data.Store, action string, scope data.AssetVerificationScope, index, root string) (data.AssetVerificationReceipt, error) {
+	if action == "query" {
+		if index != "" || root != "" {
+			return data.AssetVerificationReceipt{}, fmt.Errorf("query never reads local files")
+		}
+		return store.AssetVerificationReceipt(ctx, scope)
+	}
+	if action != "record" && action != "resume" {
+		return data.AssetVerificationReceipt{}, fmt.Errorf("unsupported receipt action")
+	}
+	f, err := os.Open(index)
+	if err != nil {
+		return data.AssetVerificationReceipt{}, fmt.Errorf("index unavailable")
+	}
+	defer f.Close()
+	raw, err := io.ReadAll(io.LimitReader(f, assetverify.MaxIndexBytes+1))
+	if err != nil {
+		return data.AssetVerificationReceipt{}, fmt.Errorf("index unavailable")
+	}
+	return store.VerifyAssetIndex(ctx, data.AssetVerificationInput{AssetVerificationScope: scope, Index: raw, Root: root}, action == "resume")
 }
 
 func run(mode, index, root, bucket string) error {

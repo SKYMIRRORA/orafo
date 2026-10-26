@@ -29,6 +29,8 @@ var knownMigrationAliases = []migrationAlias{
 	{"114_personal_history.sql", "095_personal_history.sql", "5096e11bdd29082319f42b08d58bdac2a9103d1cc237d10787ae63508c6e38f4"},
 	{"115_node_conversations.sql", "096_node_conversations.sql", "6da13c05490bc884eaad0053d653050c0ec0aa8268e99fc214ea05deb6148ff9"},
 	{"126_cache_drafts.sql", "114_cache_drafts.sql", "98ff085d8cc59d0197f68b730b2cda333b44b76867fd0e88defbbbc06e405b3d"},
+	{"137_node_conversation_archive.sql", "136_node_conversation_archive.sql", "f46e024a17b13728a244e12feaf1884c0dc3758b30505c6d6ca9ba137d041355"},
+	{"138_asset_verification_receipts.sql", "137_asset_verification_receipts.sql", "ba662e0c06da6826aa00cc08e1127df01f9931dad0bc00dfc72c41876cb1fc2e"},
 }
 
 func (s *Store) reconcileKnownMigrationAliases(ctx context.Context, files []string) error {

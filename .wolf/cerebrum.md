@@ -1338,4 +1338,10 @@ budget_tokens: 2000
 
 - [2026-10-25 Runtime合同] 各模块OpenAPI后注册可替换responses，依赖503须在所有/runtime注册后最终补齐；只copy修改的map层，避免共享map污染非Runtime，既有schema/header/media和业务响应保持。
 
+- [2026-10-25 顶栏可达性] document.scrollWidth等于viewport也可能有被overflow:hidden裁掉的操作。实际320旧顶栏延伸381px，Tab还把项目左移-53px；需逐控件原生焦点/中心命中及父容器边界检查，让操作轨道自己滚动，保持44px和项目位置，不能只以整页无横溢收口。
+
+- [2026-10-25 archive闭合] StrictFilmJSON最终encoding/json仍大小写不敏感；新archive ingress需先精确六键/token/nonnull再typed解码。不能全局收紧：旧receipt/spool/provider也会读同helper。私有viewer例外须经真实生产chi/cookie/CSRF/Repo链验，不能只Repo fixture证明。
+
 - [2026-10-26] R-1025-03整合：localStorage即使有Web Lock也可能跨renderer陈旧，原请求槽复用browserOperationSlots的严格IDB CAS提交后才POST；null墓碑不复活旧unknown，IDB失败仅原GET保留待核。并行PG fixture迁移会耗锁，最终-p1串行；本次新迁移136须真实135基线升级。
+
+- [2026-10-25 迁移并线] schema_migrations按完整basename作TEXT主键；136Project/旧136Archive不是同一身份。只给未发布候选改名并按原完整名+LF hash补canonical；先全部校验后事务补账，保旧行/最早时间，不能按数字前缀重写已发布SQL。

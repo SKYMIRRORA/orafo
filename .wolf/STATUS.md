@@ -1,3 +1,15 @@
+2026-10-25，R03第四批95b3合8500后：4201Web/3旧skip+Studio，标准/test2747，201同包195App/0skipretryflakyerrors，七包119top/129sub PASS和Windows1权限skip，四cmd仅compile0，803合同/169Runtime503/双TS及CLI169pass4skip离线包通过；3942源合同测试/201包0漂移。发布136原SQL保，候选137/138严格旧名别名有真实红绿。下一步先正常交付本批再接EPUB e2ffb25b（其独立31App/184Go已验），PDF审可复用依赖；原shared384f/81与R12既有合并、8916审批拒绝、费用采用unknown保持。
+
+2026-10-25，R03第四批合前终态：c435bb26源4174Web/3旧skip+Studio、标准/type及test2746、同包192App363.222853s/0skipretryflakyerrors、Go60top82sub PASS+Win1权限skip、4cmd编译0与CLI799/169pass4oldskip，3300运行源/201包0漂移。fresh origin/master8500ebee已发布136_project_collaboration.sql；先提交本冻结检查点，再仅本独立树普通merge，保发布136原字节并将候选archive136/receipt137顺延严格别名后重验。原shared/R12不得动，EPUB还在独立修输入/写链guard，不合未封源。
+
+2026-10-25，R03当前断点：root/远端task90c72486，master dc578852/CI40210214555成功。第四批UI源90c已4119Web/3旧skip+Studio、标准/type/test2743、同包16App27.3s/0skipretryflakyerrors过（.local/wave4-ui-ready）；旧header有限green及clip两轮red全保，final本rail focus校正peer无blocker。中央4u草稿因D-PROD-097 exact anchor失败，8个仅本轮draft权威文件已从HEAD恢复，未保半份中央修改；不要重跑record-wave4-ui-authority.mjs，后续需受检row old→new映射。准备把即将封好的归档136/清单核验137一起整合再统一合同/六账。models archive已36top+4sub/123unit、19新App各过，final28中，55440已释放；reconcile137已14top+30sub/Win1真实file-symlink skip、Linux4top+24sub通过，7App过/55442自有PG已stop，等SHA；relations开始纯文字EPUB独立dc树/55441/5319，无迁移/付费。原共享/R12/API8916拒绝/unknown费用采用不变。
+
+2026-10-25，R03顶栏最终复审修正：旧初修3PASS只验viewport/中心，peer发现焦点环被裁和preview超rail6px；新390/320红保留。仅CSS margin/padding仍320红，最终inset outline+CanvasTopActions当前connected active child的rail局部focus校正，3UI6.834565s/0skipretryflakyerrors及整仓type/test2743过，报告cdbc881b，旧原件全保。root当前9a444fb6已合两跳2428；header最终delta待提交，archive136/backup137三树继续，不碰原shared/R12/费用unknown采用。
+
+2026-10-25，R03第四批root顶栏修复：第三批旧冻结包320操作延伸381px/Tab把项目左移-53px，整页scrollWidth=320仍漏；现仅原mobile action rail内部横滚，44px/148px布局及原稿保持。正式3UI两视图/42焦点(36原生Tab)PASS5.988108s/exit0/0skipretryflakyerrors，5318停；固定R03-canvas-header-reachability。root待提交该窄修，其他三独立范围继续，主线仍已验dc578852/准确CI40210214555成功，task远端5c4be17b。共享/R12/原费用unknown采用及API8916拒绝不变。
+
+2026-10-25，R03第三批master真实dc578852：独立fresh301c正常no-ff合已验4568，完整tree fd1d28065f969e94adcf803bd56a19523933d48a同输入，atomic推master/集成双回读一致；准确CI40210214555已completed/success（仅features/deploy合同），root已ff。4104Web/159App/205Go与797合同/167Runtime503、CLI分别留证，未共享部署/新费用/采用/unknown重派，原shared/R12不动。第四批：models节点归档136独占55440/5316、relations两跳5315、reconcile provided-index核验回执137自有55442/5317；中央由root统一，32仍未全完。
+
 2026-10-26，R-1025-03多人/一人多智能体实施收口：主线dc578852保留并接136组织迁移，原审核用途隔离/任务安全绑定/IDB原编号恢复/帮助往返与1440/390/320真实页面通过。184受影响Go、32邻近PG、4131Web+3原skip、2745标准构建、三cmd实际build、CLI169+4原skip及801合同均已核。未共享部署/未商业模型调用；原2041目录WIP与数据保持。实现dc365fc8已普通atomic推GitHub master与任务分支并双回读；自有55743/8894/5296全部正常停止。最终回执/剩余ACL等见docs/handoffs/R-1025-03-project-collaboration.md。
 
 2026-10-25，R03第三批联合实际：4104Web/3原skip+Studio、标准及test2742、159App/320.600388s/0skipretryflakyerrors/exit0/201包0漂移；Go66top+139sub/0skipfail与3cmd compile0。797合同与全部Runtime503最终补齐后见R03；root依赖mapper已f4e2a780。主线仍301c08f4/上批CI成功，本批task/main实际交付待做。55440由models新归档136独占，relations两跳5315独立，reconcile最后合同delta；原shared/R12/API8916拒绝/费用unknown采用不变，32未全完。

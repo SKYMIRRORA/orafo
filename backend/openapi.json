@@ -215389,6 +215389,9 @@
       "RuntimeNodeConversation": {
         "additionalProperties": false,
         "properties": {
+          "archived": {
+            "type": "boolean"
+          },
           "branchId": {
             "format": "uuid",
             "not": {
@@ -215420,6 +215423,11 @@
               "const": "00000000-0000-0000-0000-000000000000"
             },
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "metadataRevision": {
+            "description": "Canonical decimal string; compare without JavaScript Number conversion.",
+            "pattern": "^[1-9][0-9]*$",
             "type": "string"
           },
           "projectId": {
@@ -215476,11 +215484,139 @@
           "targetKind",
           "title",
           "headOrder",
+          "archived",
+          "metadataRevision",
           "sourceAvailable",
           "readOnly",
           "coverage",
           "createdAt",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationArchiveReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "actorId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "metadataRevision": {
+            "description": "Canonical decimal string; compare without JavaScript Number conversion.",
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "recordedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/RuntimeNodeConversationArchiveRequest"
+          },
+          "requestDigest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "applied",
+              "conflict"
+            ],
+            "type": "string"
+          },
+          "threadId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "workspaceId",
+          "actorId",
+          "threadId",
+          "request",
+          "requestDigest",
+          "state",
+          "metadataRevision",
+          "archived",
+          "recordedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeNodeConversationArchiveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "archived": {
+            "type": "boolean"
+          },
+          "branchId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "expectedMetadataRevision": {
+            "description": "Canonical decimal string; compare without JavaScript Number conversion.",
+            "pattern": "^[1-9][0-9]*$",
+            "type": "string"
+          },
+          "operationId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "targetObjectId": {
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "projectId",
+          "branchId",
+          "targetObjectId",
+          "expectedMetadataRevision",
+          "archived"
         ],
         "type": "object"
       },
@@ -215687,6 +215823,9 @@
       "RuntimeNodeConversationPage": {
         "additionalProperties": false,
         "properties": {
+          "archived": {
+            "type": "boolean"
+          },
           "conversations": {
             "items": {
               "$ref": "#/components/schemas/RuntimeNodeConversation"
@@ -215713,6 +215852,7 @@
         },
         "required": [
           "q",
+          "archived",
           "conversations",
           "snapshotExpiresAt"
         ],
@@ -270114,6 +270254,108 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "authorityId": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "dataEpoch": {
+            "type": "string"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "objectCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "receiptId": {
+            "type": "string"
+          },
+          "recordCount": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "startedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "totalBytes": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptId",
+          "authorityId",
+          "dataEpoch",
+          "workspaceId",
+          "kind",
+          "coverage",
+          "state",
+          "recordCount",
+          "objectCount",
+          "totalBytes",
+          "startedAt",
+          "finishedAt",
+          "errorCode"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_AssetVerificationScope": {
+        "additionalProperties": false,
+        "properties": {
+          "authorityId": {
+            "type": "string"
+          },
+          "dataEpoch": {
+            "type": "string"
+          },
+          "receiptId": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiptId",
+          "authorityId",
+          "dataEpoch",
+          "workspaceId"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_data_CharacterMethodMediaSourceV1": {
         "additionalProperties": false,
         "properties": {
@@ -270295,6 +270537,19 @@
       "RuntimeWorkflowSource_orafo_internal_data_ConsoleObservations": {
         "additionalProperties": false,
         "properties": {
+          "assetVerifications": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "attemptLimit": {
             "format": "int64",
             "type": "integer"
@@ -270352,7 +270607,8 @@
           "attemptLimit",
           "runs",
           "workers",
-          "backupStatus"
+          "backupStatus",
+          "assetVerifications"
         ],
         "type": "object"
       },
@@ -340861,7 +341117,7 @@
     },
     "/developer/console/observations": {
       "get": {
-        "description": "Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. Backup remains uncollected until a completed, verified backup receipt is integrated. This GET does not reserve, settle, retry, dispatch or restore anything.",
+        "description": "Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. At most 10 original asset verification receipts match the current authority/data epoch and workspace; they cover only provided-index local bytes, not all assets, database backup completeness or restorability. Paths, names, object keys and credentials are absent. Pending requires an explicit operator resume of the original receipt; this GET never resumes it. Full backupStatus remains uncollected. This GET does not reserve, settle, retry, dispatch, verify, back up or restore anything.",
         "responses": {
           "200": {
             "content": {
@@ -340869,6 +341125,19 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "assetVerifications": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "attemptLimit": {
                       "format": "int64",
                       "type": "integer"
@@ -340926,7 +341195,8 @@
                     "attemptLimit",
                     "runs",
                     "workers",
-                    "backupStatus"
+                    "backupStatus",
+                    "assetVerifications"
                   ],
                   "type": "object"
                 }
@@ -384650,6 +384920,16 @@
               "maxLength": 200,
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Explicit active/archived private list; every cursor binds this filter. Old snapshot identities remain fixed when a topic moves; refresh selects the current membership.",
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -385188,6 +385468,297 @@
           }
         ],
         "summary": "Page full accepted node turns and current original Run receipts"
+      },
+      "parameters": []
+    },
+    "/runtime/node-conversations/{threadID}/archive-operations": {
+      "parameters": [],
+      "post": {
+        "description": "Cookie-only and CSRF-protected. Current original author/workspace/project/branch read authority is locked on the caller transaction; a deleted target or read-only project still permits private organization. No message, Run, unknown ID, source object or draft is deleted or resubmitted. Metadata CAS is independent of turn/head CAS; applied and CAS-refused original operations are durable. Identical operation ID/body returns its historical receipt before current CAS; changed body conflicts. Archive prevents new sends until explicit restore, but accepted Run replay and completion remain valid. Query the original operation after an uncertain response; never infer absence from GET404 or change ID.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuntimeNodeConversationArchiveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationArchiveReceipt"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                }
+              }
+            },
+            "description": "RUNTIME_UNAVAILABLE; the original operation remains uncertain. Query its original identity; never resubmit or replace it. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Explicitly archive or restore this author's private node topic metadata"
+      }
+    },
+    "/runtime/node-conversations/{threadID}/archive-operations/{operationID}": {
+      "get": {
+        "description": "Cookie-only current author/workspace and fresh project/branch read permission; private,no-store. Returns the exact original scope, metadata request, digest and applied/conflict observation, never titles, messages, prompts or drafts. Current metadata must be read separately. No operation or business state is written; original auth-session renewal remains allowed.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "threadID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              },
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeNodeConversationArchiveReceipt"
+                }
+              }
+            },
+            "description": "Original private transcript projection; no execution is started by history reads."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current verified identity required."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Current authority revoked; discard private projections and pending reads."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Original visible scope or private record not found. Absence does not prove a Run was never accepted."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Head, source revision or idempotency conflict; preserve the original request identity."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreHarnessError"
+                }
+              }
+            },
+            "description": "RUNTIME_UNAVAILABLE; retain the original operation identity. This response is not proof that the operation was absent or unapplied. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Query only the original archive operation metadata without changing topic state"
       },
       "parameters": []
     },

@@ -6227,7 +6227,7 @@ export interface paths {
         };
         /**
          * Read bounded original Run queue, attempt ledger and worker observations
-         * @description Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. Backup remains uncollected until a completed, verified backup receipt is integrated. This GET does not reserve, settle, retry, dispatch or restore anything.
+         * @description Current allowlisted developer browser session only; bearer and ordinary owner/editor do not grant access. Current actor and workspace membership are rechecked. A three-second Store deadline bounds lock waits and all observation queries; source failure returns 503, never an empty success. At most 100 own Runs and 1000 original attempts; no request/render/content/provider ticket or credentials. Queue wait is the first running state event, never provider latency; missing events remain unknown. Credits are exact integer strings from original billing holds, not final supplier invoices. Worker freshness is compared with serverObservedAt and the declared stale threshold; stale is not death. At most 10 original asset verification receipts match the current authority/data epoch and workspace; they cover only provided-index local bytes, not all assets, database backup completeness or restorability. Paths, names, object keys and credentials are absent. Pending requires an explicit operator resume of the original receipt; this GET never resumes it. Full backupStatus remains uncollected. This GET does not reserve, settle, retry, dispatch, verify, back up or restore anything.
          */
         get: {
             parameters: {
@@ -6245,6 +6245,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
+                            assetVerifications: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt"][] | null;
                             /** Format: int64 */
                             attemptLimit: number;
                             backupStatus: string;
@@ -50507,6 +50508,7 @@ export interface paths {
                     limit?: number;
                     cursor?: string;
                     q?: string;
+                    archived?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -50851,6 +50853,201 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}/archive-operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Explicitly archive or restore this author's private node topic metadata
+         * @description Cookie-only and CSRF-protected. Current original author/workspace/project/branch read authority is locked on the caller transaction; a deleted target or read-only project still permits private organization. No message, Run, unknown ID, source object or draft is deleted or resubmitted. Metadata CAS is independent of turn/head CAS; applied and CAS-refused original operations are durable. Identical operation ID/body returns its historical receipt before current CAS; changed body conflicts. Archive prevents new sends until explicit restore, but accepted Run replay and completion remain valid. Query the original operation after an uncertain response; never infer absence from GET404 or change ID.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    threadID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RuntimeNodeConversationArchiveRequest"];
+                };
+            };
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationArchiveReceipt"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE; the original operation remains uncertain. Query its original identity; never resubmit or replace it. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/node-conversations/{threadID}/archive-operations/{operationID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Query only the original archive operation metadata without changing topic state
+         * @description Cookie-only current author/workspace and fresh project/branch read permission; private,no-store. Returns the exact original scope, metadata request, digest and applied/conflict observation, never titles, messages, prompts or drafts. Current metadata must be read separately. No operation or business state is written; original auth-session renewal remains allowed.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    threadID: string;
+                    operationID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original private transcript projection; no execution is started by history reads. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeNodeConversationArchiveReceipt"];
+                    };
+                };
+                /** @description Strict JSON, scope, query, cursor or input validation failed; preserve already loaded history. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current verified identity required. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current authority revoked; discard private projections and pending reads. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Original visible scope or private record not found. Absence does not prove a Run was never accepted. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description Head, source revision or idempotency conflict; preserve the original request identity. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"] | components["schemas"]["Error"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE; retain the original operation identity. This response is not proof that the operation was absent or unapplied. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreHarnessError"];
                     };
                 };
             };
@@ -114205,6 +114402,7 @@ export interface components {
             vendors: components["schemas"]["RuntimeCatalogVendor"][];
         };
         RuntimeNodeConversation: {
+            archived: boolean;
             /** Format: uuid */
             branchId: string;
             /** @enum {string} */
@@ -114215,6 +114413,8 @@ export interface components {
             readonly headOrder: string;
             /** Format: uuid */
             id: string;
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            metadataRevision: string;
             /** Format: uuid */
             projectId: string;
             readOnly: boolean;
@@ -114228,6 +114428,38 @@ export interface components {
             updatedAt: string;
             /** Format: uuid */
             workspaceId: string;
+        };
+        RuntimeNodeConversationArchiveReceipt: {
+            /** Format: uuid */
+            actorId: string;
+            archived: boolean;
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            metadataRevision: string;
+            /** Format: date-time */
+            recordedAt: string;
+            request: components["schemas"]["RuntimeNodeConversationArchiveRequest"];
+            requestDigest: string;
+            /** @constant */
+            schemaVersion: 1;
+            /** @enum {string} */
+            state: "applied" | "conflict";
+            /** Format: uuid */
+            threadId: string;
+            /** Format: uuid */
+            workspaceId: string;
+        };
+        RuntimeNodeConversationArchiveRequest: {
+            archived: boolean;
+            /** Format: uuid */
+            branchId: string;
+            /** @description Canonical decimal string; compare without JavaScript Number conversion. */
+            expectedMetadataRevision: string;
+            /** Format: uuid */
+            operationId: string;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: uuid */
+            targetObjectId: string;
         };
         RuntimeNodeConversationCreate: {
             /** Format: uuid */
@@ -114275,6 +114507,7 @@ export interface components {
             text: string;
         };
         RuntimeNodeConversationPage: {
+            archived: boolean;
             conversations: components["schemas"]["RuntimeNodeConversation"][];
             /** Format: uuid */
             nextCursor?: string;
@@ -128170,6 +128403,30 @@ export interface components {
             issues: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Issue"][] | null;
             valid: boolean;
         };
+        RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt: {
+            authorityId: string;
+            coverage: string;
+            dataEpoch: string;
+            errorCode: string | null;
+            finishedAt: string | null;
+            kind: string;
+            /** Format: int64 */
+            objectCount: number;
+            receiptId: string;
+            /** Format: int64 */
+            recordCount: number;
+            /** Format: date-time */
+            startedAt: string;
+            state: string;
+            totalBytes: string;
+            workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AssetVerificationScope: {
+            authorityId: string;
+            dataEpoch: string;
+            receiptId: string;
+            workspaceId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_data_CharacterMethodMediaSourceV1: {
             digest: string;
             direction?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_CharacterMethodDirectionV1"] | null;
@@ -128208,6 +128465,7 @@ export interface components {
             updatedAt: string;
         };
         RuntimeWorkflowSource_orafo_internal_data_ConsoleObservations: {
+            assetVerifications: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt"][] | null;
             /** Format: int64 */
             attemptLimit: number;
             backupStatus: string;
