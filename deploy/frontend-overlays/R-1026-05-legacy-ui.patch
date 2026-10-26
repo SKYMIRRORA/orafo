@@ -1,0 +1,1826 @@
+diff --git a/web/app/page.tsx b/web/app/page.tsx
+--- a/web/app/page.tsx
++++ b/web/app/page.tsx
+@@ -23 +22,0 @@
+-import { ModelStatus } from '@/components/model-status';
+@@ -46,0 +46,3 @@
++import { WorkspaceOverview, WorkspaceUsage } from '@/components/workspace-overview';
++import { LegacyHelpCenter } from '@/components/legacy-help-center';
++import { FrontendUpdateNotice } from '@/components/frontend-update-notice';
+@@ -368,2 +370,2 @@
+- <Dialog open={!!info} onOpenChange={v=>{if(!v){setInfo(null);setSettingsPane('studio')}}}><DialogContent className={info==='account'?`account-settings${settingsPane==='hooks'?' is-hooks':settingsPane==='personal'?' is-personal':''}`:'info-dialog'}>{info==='account'?<>
+- <DialogHeader className="settings-head"><DialogTitle className="settings-title">{session.workspace.name}</DialogTitle><DialogDescription className="sr-only">工作室、模型、个人智能体和 Hooks。</DialogDescription></DialogHeader>
++ <Dialog open={!!info} onOpenChange={v=>{if(!v){setInfo(null);setSettingsPane('studio')}}}><DialogContent className={info==='account'?`account-settings workspace-settings${settingsPane==='hooks'?' is-hooks':settingsPane==='personal'?' is-personal':''}`:info==='guide'?'info-dialog legacy-help-dialog':info==='notifications'?'info-dialog activity-dialog':'info-dialog'}>{info==='account'?<>
++ <DialogHeader className="settings-head"><DialogTitle className="settings-title">{session.workspace.name}</DialogTitle><DialogDescription className="settings-intro">查看工作室资源，管理自己的创作偏好。</DialogDescription></DialogHeader>
+@@ -372,4 +374 @@
+- <div className="settings-identity"><span className="settings-seal">{session.user.name.slice(0,1)}</span><div><strong>{session.user.name}</strong><small>本机账户</small></div></div>
+- {accountModel==='error'?<p className="model-status-miss">用量暂时取不到，可以再打开一次</p>:accountModel?<ModelStatus capabilities={accountModel.capabilities} usage={accountModel.usage}/>:null}
+- <dl className="settings-rows"><div><dt>项目</dt><dd>{projects.length}</dd></div><div><dt>素材</dt><dd>{assets.length}</dd></div><div><dt>Hooks</dt><dd><button type="button" className="settings-hook-link" onClick={()=>setSettingsPane('hooks')}>{hookEnablementLabel()}</button></dd></div><div><dt>外观</dt><dd>炭黑 · 薄荷绿</dd></div></dl>
+- <p className="settings-note">项目和文稿在这台机器的工作室里。画布里改过的会留下，没改过的跟着原文更新。</p></>}
++ <WorkspaceOverview userName={session.user.name} workspaceName={session.workspace.name} owner={session.role==='owner'} projectCount={projects.length} hooksLabel={hookEnablementLabel()} onAssets={()=>{setInfo(null);openAssets()}} onHooks={()=>setSettingsPane('hooks')}><WorkspaceUsage initial={accountModel}/></WorkspaceOverview></>}
+@@ -377 +376 @@
+-</>:<><DialogHeader><div className="dialog-symbol">{info==='guide'?<BookOpen/>:info==='pro'?<Zap/>:<Bell/>}</div><DialogTitle>{info==='guide'?'从灵感，到你的第一个镜头':info==='pro'?'给创作，更多可能':'创作动态'}</DialogTitle><DialogDescription>{info==='guide'?'ORAFO 创作入门':info==='pro'?'Pro 方案预览':'所有创作进度，都在这里'}</DialogDescription></DialogHeader>{info==='guide'?<div className="guide-steps">{[['写一句','在首页写下画面或故事，也可以拉片。'],['点开一张图','画布上点谁，就改谁。'],['再说具体一点','用 Agent 改，或自己改 Prompt。']].map(([title,body],i)=><div key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></div>)}<p className="form-note">快捷操作：Ctrl / ⌘ + Enter 开始创作；空格拖动画布。出图、配音和视频会交给已经接上的模型。</p></div>:info==='pro'?<div className="info-content"><h3>订阅在个人中心</h3><p>右上角头像里可以看会员、积分和订单。</p></div>:<div className="info-content notification-content"><ActivityNotices onOpen={id=>{setInfo(null);const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found);else{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}} onCreate={()=>{setInfo(null);startNew('agent')}} /></div>}</>}</DialogContent></Dialog>
++</>:<><DialogHeader><div className="dialog-symbol">{info==='guide'?<BookOpen/>:info==='pro'?<Zap/>:<Bell/>}</div><DialogTitle>{info==='guide'?'帮助中心':info==='pro'?'给创作，更多可能':'创作动态'}</DialogTitle><DialogDescription>{info==='guide'?'查看使用方法，找到继续创作的下一步':info==='pro'?'Pro 方案预览':'最近的制作任务与待处理事项'}</DialogDescription></DialogHeader>{info==='guide'?<LegacyHelpCenter/>:info==='pro'?<div className="info-content"><h3>订阅在个人中心</h3><p>右上角头像里可以看会员、积分和订单。</p></div>:<div className="info-content notification-content"><ActivityNotices onOpen={id=>{setInfo(null);const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found);else{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new PopStateEvent('popstate'))}}} onCreate={()=>{setInfo(null);startNew('agent')}} /></div>}</>}</DialogContent></Dialog>
+@@ -381 +380 @@
+-export default function Home(){return <XiaopaiProvider><HomeContent/></XiaopaiProvider>;}
++export default function Home(){return <XiaopaiProvider><HomeContent/><FrontendUpdateNotice/></XiaopaiProvider>;}
+diff --git a/web/components/activity-notices.css b/web/components/activity-notices.css
+--- /dev/null
++++ b/web/components/activity-notices.css
+@@ -0,0 +1,38 @@
++.activity-notices{width:100%;color:var(--text,#ededeb);font:inherit;font-size:14px;line-height:20px;text-align:left}
++.activity-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;color:#8f9b94;font-size:12px;line-height:16px}
++.activity-notices button{font:inherit;cursor:pointer}
++.activity-toolbar>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 12px;border:1px solid #ffffff14;border-radius:8px;color:#bdcec3;background:#ffffff04;white-space:nowrap}
++.activity-notices button:disabled{opacity:.5;cursor:wait}
++.activity-notices button:focus-visible{outline:2px solid #aaf5d9;outline-offset:3px}
++.activity-feedback{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;padding:16px;border:1px solid #dfbe8033;border-radius:12px;background:#dfbe8006;color:#d3ba8f}
++.activity-feedback>svg{flex:none}
++.activity-feedback>div,.activity-feedback>p{flex:1;min-width:120px}
++.activity-feedback strong{display:block;font-size:14px;line-height:20px;font-weight:500}
++.activity-feedback p{margin:4px 0 0;font-size:12px;line-height:20px;text-wrap:pretty}
++.activity-feedback>p{margin:0}
++.activity-feedback>button{min-height:36px;padding:8px 0;font-size:12px;line-height:16px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
++.activity-feedback.is-note{gap:8px;padding:12px;color:#a6b5ac;background:#ffffff03;border-color:#ffffff12}
++.activity-loading,.activity-list{display:grid;gap:12px;margin:0}
++.activity-skeleton{display:flex;align-items:center;gap:16px;padding:24px;border:1px solid #ffffff0d;border-radius:12px;background:#181818}
++.activity-skeleton>i{width:40px;height:40px;flex:none;border-radius:12px;background:#ffffff07}
++.activity-skeleton>div{display:grid;flex:1;gap:12px}
++.activity-skeleton span{display:block;width:64%;height:12px;border-radius:4px;background:#ffffff07}
++.activity-skeleton span+span{width:88%;height:8px}
++.activity-empty{display:flex;flex-direction:column;align-items:center;padding:32px 16px;text-align:center}
++.activity-empty-icon{display:grid;place-items:center;width:64px;height:64px;margin-bottom:16px;border:1px solid #aaf5d91a;border-radius:16px;background:#aaf5d908;color:#b3d1bf}
++.activity-empty h3{margin:0 0 8px;font-size:18px;line-height:28px;font-weight:500;text-align:center}
++.activity-empty p{max-width:320px;margin:0;color:#8f9b94;font-size:14px;line-height:24px;text-wrap:pretty}
++.activity-empty>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:24px;padding:8px 16px;border:1px solid #aaf5d926;border-radius:8px;background:#aaf5d910;color:#c1e6d1}
++.activity-list>button{display:flex;align-items:flex-start;gap:16px;min-width:0;padding:16px;border:1px solid #ffffff12;border-radius:12px;background:#181818;text-align:left}
++.activity-list>button:hover{border-color:#ffffff20;background:#272727}
++.activity-run-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid #ffffff0d;border-radius:12px;color:#aebcb3;background:#ffffff04}
++.activity-run-copy{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
++.activity-run-copy>strong{font-size:14px;line-height:20px;font-weight:500;overflow-wrap:anywhere}
++.activity-run-state{color:#aab8b0;font-size:12px;line-height:20px;overflow-wrap:anywhere}
++.activity-run-state[data-outcome=succeeded],.activity-run-icon[data-outcome=succeeded]{color:#a9d8bc}
++.activity-run-state[data-outcome=unknown],.activity-run-icon[data-outcome=unknown]{color:#d7bc89}
++.activity-run-state[data-outcome=failed],.activity-run-icon[data-outcome=failed]{color:#d99e99}
++.activity-run-copy>small{color:#84948a;font-size:12px;line-height:20px;overflow-wrap:anywhere}
++.activity-run-meta{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;max-width:104px;color:#7f9185;font-size:12px;line-height:16px;text-align:right}
++.activity-run-meta>svg{flex:none}
++@media(max-width:600px){.activity-toolbar{gap:8px}.activity-toolbar>button{min-height:44px;padding:8px}.activity-list>button{gap:12px;padding:12px}.activity-run-icon{width:32px;height:32px;border-radius:8px}.activity-run-meta{max-width:64px;font-size:12px;line-height:16px}.activity-feedback{gap:8px;padding:12px}.activity-feedback>button{min-height:44px}.activity-empty{padding:24px 8px}}
+diff --git a/web/components/activity-notices.tsx b/web/components/activity-notices.tsx
+--- a/web/components/activity-notices.tsx
++++ b/web/components/activity-notices.tsx
+@@ -2,2 +2,5 @@
+-import { activityNotices, formatConsoleTime, loadPlatformConsole, type ActivityNotice } from "@/lib/orafo/platform-console";
+-import "./account-access.css";
++import { Activity, ArrowUpRight, CircleAlert, Plus, RefreshCw } from "lucide-react";
++import { activityNotices, formatConsoleTime, loadPlatformConsole, type ActivityNotice, type ConsoleOutcome } from "@/lib/orafo/platform-console";
++import "./activity-notices.css";
++
++type Notice = ActivityNotice & { outcome?: ConsoleOutcome };
+@@ -6 +9 @@
+-  const [items, setItems] = useState<ActivityNotice[] | null>(null);
++  const [items, setItems] = useState<Notice[] | null>(null);
+@@ -8,0 +12,2 @@
++  const [loading, setLoading] = useState(true);
++  const [version, setVersion] = useState(0);
+@@ -11,0 +17,2 @@
++    setLoading(true);
++    setError(false);
+@@ -14 +21,2 @@
+-      setItems(activityNotices(snapshot.runs));
++      const outcomes = new Map(snapshot.runs.map(run => [run.id, run.outcome]));
++      setItems(activityNotices(snapshot.runs).map(item => ({ ...item, outcome: outcomes.get(item.id) })));
+@@ -16 +24 @@
+-    }).catch(() => { if (!cancel) setError(true); });
++    }).catch(() => { if (!cancel) setError(true); }).finally(() => { if (!cancel) setLoading(false); });
+@@ -18 +26 @@
+-  }, []);
++  }, [version]);
+@@ -20,4 +28,9 @@
+-  if (error) return <div className="activity-notices"><h3>创作动态没有读出来</h3><p>可以关掉再打开一次。</p></div>;
+-  if (!items) return <div className="activity-notices"><h3>正在读取创作动态</h3></div>;
+-  if (!items.length) return <div className="activity-notices"><h3>最近没有制作记录</h3><p>开始一次创作后，进行中和刚完成的记录会出现在这里。</p>{note && <p>{note}</p>}<button type="button" className="secondary-button" onClick={props.onCreate}>新建创作</button></div>;
+-  return <div className="activity-notices">{note && <p>{note}</p>}<div className="activity-list">{items.map((item) => <button type="button" key={item.id} onClick={() => props.onOpen(item.projectId)}><strong>{item.projectName}</strong><small>{item.headline} · {formatConsoleTime(item.at)}</small><small>{item.detail}</small></button>)}</div></div>;
++  const refresh = () => setVersion(value => value + 1);
++  return <div className="activity-notices" aria-busy={loading}>
++    <div className="activity-toolbar"><span>{items?.length ? `最近 ${items.length} 条制作动态` : "当前工作室的近期制作"}</span><button type="button" disabled={loading} onClick={refresh}><RefreshCw size={14}/>{loading ? "读取中" : "刷新动态"}</button></div>
++    {error && <div className="activity-feedback" role="alert"><CircleAlert size={18}/><div><strong>创作动态暂时无法读取</strong><p>请检查连接后重试。</p></div><button type="button" disabled={loading} onClick={refresh}>重新读取</button></div>}
++    {!error && note && <div className="activity-feedback is-note" role="status"><CircleAlert size={16}/><p>{note}</p><button type="button" disabled={loading} onClick={refresh}>重新读取</button></div>}
++    {loading && items === null && <div className="activity-loading" role="status"><span className="sr-only">正在读取创作动态</span>{[0, 1, 2].map(index => <div className="activity-skeleton" key={index} aria-hidden="true"><i/><div><span/><span/></div></div>)}</div>}
++    {!loading && !error && items?.length === 0 && <div className="activity-empty"><span className="activity-empty-icon"><Activity size={24}/></span><h3>{note ? "暂未读到制作记录" : "还没有制作动态"}</h3><p>{note ? "可以重新读取，或回到项目查看已有记录。" : "开始一次创作后，在这里回看近期进展，并继续处理对应项目。"}</p><button type="button" onClick={props.onCreate}><Plus size={16}/>新建创作</button></div>}
++    {!!items?.length && <div className="activity-list">{items.map(item => <button type="button" key={item.id} onClick={() => props.onOpen(item.projectId)} aria-label={`打开项目：${item.projectName}`}><span className="activity-run-icon" data-outcome={item.outcome}><Activity size={18}/></span><span className="activity-run-copy"><strong>{item.projectName}</strong><span className="activity-run-state" data-outcome={item.outcome}>{item.headline}</span><small>{item.detail}</small></span><span className="activity-run-meta"><time dateTime={item.at}>{formatConsoleTime(item.at)}</time><ArrowUpRight size={16}/></span></button>)}</div>}
++  </div>;
+diff --git a/web/components/billing-center.tsx b/web/components/billing-center.tsx
+--- a/web/components/billing-center.tsx
++++ b/web/components/billing-center.tsx
+@@ -2 +2 @@
+-import { ArrowRight, Check, ChevronDown, Database, FolderOpen, KeyRound, Layers3, RefreshCw, Sparkles, Users, Zap } from 'lucide-react';
++import { ArrowRight, Check, ChevronDown, Database, FolderOpen, KeyRound, Layers3, RefreshCw, Users, Zap } from 'lucide-react';
+@@ -8,0 +9 @@
++import './billing-membership.css';
+@@ -40 +41 @@
+-  <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge"><Sparkles size={11}/>推荐</span>}</div>
++  <div className="plan-heading"><PlanMark id={plan.id} size={24}/><h3 id={`plan-${plan.id}`}>{plan.name}</h3>{active?<span className="plan-badge plan-status">当前方案</span>:recommended&&<span className="plan-badge">推荐</span>}</div>
+@@ -42 +42,0 @@
+-  <button className="billing-buy plan-cta" disabled={unavailable} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{recommended&&<Sparkles size={15}/>}选择{plan.name}</>}</button>
+@@ -43,0 +44 @@
++  <button className="billing-buy plan-cta" disabled={unavailable} aria-pressed={selected} onClick={()=>onChoose(plan)}>{subscribed?(active?'当前方案':'暂不可换档'):!owner?'由所有者购买':<>{selected&&<Check size={15}/>}选择{plan.name}</>}</button>
+@@ -47 +48 @@
+-   {capacity&&<ul className="plan-benefits"><li><Zap/><span>同时生成 {capacity.generationConcurrent} 项</span></li><li><Database/><span>{formatStorage(capacity.storageBytesEffective)} 工作室空间</span></li><li><Users/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li><FolderOpen/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li><KeyRound/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
++   {capacity&&<ul className="plan-benefits"><li><Zap/><span>同时生成 <strong>{capacity.generationConcurrent}</strong> 项</span></li><li><Database/><span><strong>{formatStorage(capacity.storageBytesEffective)}</strong> 工作室空间</span></li><li><Users/><span>{capacity.members===1?'个人工作室':`${capacity.members} 人工作室，含所有者`}</span></li><li data-available={capacity.editors>0}><FolderOpen/><span>{capacity.editors===0?'不能邀请编辑':`最多 ${capacity.editors} 名编辑`}</span></li><li data-available={capacity.tokens>0}><KeyRound/><span>{capacity.tokens===0?'不能签发密钥':`${capacity.tokenWrite?'可写':'只读'}密钥 ${capacity.tokens} 把`}</span></li></ul>}
+@@ -68 +69 @@
+-  <DialogContent className="billing-dialog">
++  <DialogContent className="billing-dialog" data-billing-tab={tab}>
+@@ -78 +79 @@
+-    {!account&&!error?<p className="billing-loading">正在读取会员与积分…</p>:account&&<>
++    {!account&&!error?<div className="billing-loading-state" role="status" aria-live="polite"><p className="billing-loading">正在读取会员与积分…</p><div className="billing-loading-cards" aria-hidden="true">{[0,1,2,3,4].map(item=><div className="billing-loading-card" key={item}><span/><span/><span/><span/></div>)}</div></div>:account&&<>
+diff --git a/web/components/billing-membership.css b/web/components/billing-membership.css
+--- /dev/null
++++ b/web/components/billing-membership.css
+@@ -0,0 +1,1021 @@
++/* Codex-inspired membership view. Other billing tabs retain their original dark theme. */
++.billing-dialog[data-billing-tab=membership][data-slot=dialog-content] {
++  border-color: #e5e5e5 !important;
++  background: #fff !important;
++  color: #171717;
++  color-scheme: light;
++  box-shadow: 0 24px 80px #00000024 !important;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-topbar {
++  border-bottom-color: #e5e5e5;
++  background: #fff;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-brand,
++.billing-dialog[data-billing-tab=membership] .billing-brand strong,
++.billing-dialog[data-billing-tab=membership] .billing-brand > svg {
++  color: #171717;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-brand strong {
++  font-weight: 500;
++  letter-spacing: 0;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-tabs button {
++  border-radius: 999px;
++  color: #636363;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-tabs button:hover {
++  background: #f7f7f7;
++  color: #171717;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-tabs button[aria-pressed=true] {
++  background: #f2f2f2;
++  color: #171717;
++  font-weight: 500;
++}
++
++.billing-dialog[data-billing-tab=membership] > [data-slot=dialog-close] {
++  color: #636363;
++}
++
++.billing-dialog[data-billing-tab=membership] > [data-slot=dialog-close]:hover {
++  background: #f2f2f2;
++  color: #171717;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-scroll {
++  background: #fff;
++  scrollbar-color: #c7c7c7 transparent;
++}
++
++.billing-dialog[data-billing-tab=membership] :is(button, a, input, summary, [tabindex]):focus-visible {
++  outline: 2px solid #171717;
++  outline-offset: 3px;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-status,
++.billing-dialog[data-billing-tab=membership] .billing-loading,
++.billing-dialog[data-billing-tab=membership] .billing-account-note {
++  color: #636363;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-status button {
++  color: #171717;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-account-note {
++  margin-top: 30px;
++  font-size: 11px;
++  line-height: 1.8;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-confirm {
++  border-top-color: #e5e5e5;
++  background: #fff;
++  box-shadow: 0 -6px 24px #00000008;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-confirm strong {
++  color: #171717;
++  font-weight: 500;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-confirm p,
++.billing-dialog[data-billing-tab=membership] .billing-confirm small {
++  color: #636363;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-confirm > button {
++  color: #171717;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-confirm > .billing-buy {
++  border-color: #171717;
++  border-radius: 999px;
++  background: #171717;
++  color: #fff;
++  font-weight: 500;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-confirm > .billing-buy:hover:not(:disabled) {
++  border-color: #333;
++  background: #333;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-confirm > .billing-buy:disabled {
++  border-color: #e5e5e5;
++  background: #f2f2f2;
++  color: #7a7a7a;
++  opacity: 1;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-heading {
++  flex-direction: column;
++  align-items: center;
++  justify-content: flex-start;
++  gap: 22px;
++  padding: 36px 0 32px;
++  text-align: center;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-heading h2 {
++  color: #171717;
++  font-size: 36px;
++  font-weight: 500;
++  line-height: 1.2;
++  letter-spacing: -.035em;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-heading p {
++  margin-top: 10px;
++  color: #636363;
++  font-size: 14px;
++  line-height: 1.65;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-cycle {
++  display: inline-flex;
++  flex-shrink: 0;
++  gap: 3px;
++  padding: 4px;
++  border: 1px solid #ededed;
++  border-radius: 999px;
++  background: #f2f2f2;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-cycle button {
++  gap: 7px;
++  min-height: 40px;
++  padding: 0 22px;
++  border-radius: 999px;
++  color: #636363;
++  font-size: 13px;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-cycle button[aria-pressed=true] {
++  background: #fff;
++  color: #171717;
++  font-weight: 500;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-cycle em {
++  color: inherit;
++  font-size: 10px;
++  font-style: normal;
++  opacity: .8;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plans {
++  display: grid;
++  grid-template-columns: repeat(5, minmax(0, 1fr));
++  align-items: stretch;
++  gap: 14px;
++  min-width: 0;
++  padding: 0;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan {
++  --plan-accent: #5c6b70;
++  --plan-ink: #3f4e52;
++  --plan-edge: #9ba7aa;
++  --plan-tint: #edf1f2;
++  --plan-wash: #f7f9f9;
++  --plan-rule: #e0e6e7;
++  position: relative;
++  display: flex;
++  flex-direction: column;
++  gap: 0;
++  min-width: 0;
++  padding: 24px;
++  border: 1.5px solid var(--plan-edge);
++  border-radius: 16px;
++  background: #fff;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=chenghuai] {
++  --plan-accent: #496b70;
++  --plan-ink: #3c5b60;
++  --plan-edge: #819c9e;
++  --plan-tint: #e9f0f0;
++  --plan-wash: #f5f8f8;
++  --plan-rule: #d8e3e3;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yishi] {
++  --plan-accent: #466b99;
++  --plan-ink: #375a84;
++  --plan-edge: #8aa8d0;
++  --plan-tint: #e9f0f9;
++  --plan-wash: #f4f7fb;
++  --plan-rule: #d7e3f1;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yufeng] {
++  --plan-accent: #33725c;
++  --plan-ink: #245d4c;
++  --plan-edge: #74a891;
++  --plan-tint: #e2f1e9;
++  --plan-wash: #f2f8f5;
++  --plan-rule: #cfe3d8;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=lingxu] {
++  --plan-accent: #735597;
++  --plan-ink: #5d437e;
++  --plan-edge: #aa93c4;
++  --plan-tint: #eee7f5;
++  --plan-wash: #f7f4fa;
++  --plan-rule: #e1d7ed;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan[data-tier=yuhua] {
++  --plan-accent: #85612d;
++  --plan-ink: #755725;
++  --plan-edge: #bda06b;
++  --plan-tint: #f5ecd9;
++  --plan-wash: #fbf8f0;
++  --plan-rule: #e9ddc4;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan::before {
++  position: absolute;
++  top: -1.5px;
++  left: 24px;
++  width: 48px;
++  height: 2px;
++  border-radius: 0 0 2px 2px;
++  background: var(--plan-accent);
++  content: '';
++  pointer-events: none;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan[data-recommended=true] {
++  border-color: var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan.is-current {
++  border-color: var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan[data-selected=true] {
++  border-color: var(--plan-accent);
++  box-shadow: inset 0 0 0 1px var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan:focus-within {
++  border-color: var(--plan-accent);
++}
++
++@media (hover: hover) {
++  .billing-dialog[data-billing-tab=membership] .membership-plan:hover {
++    border-color: var(--plan-accent);
++    box-shadow: 0 4px 14px #17171708;
++  }
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-heading {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  min-height: 32px;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-heading > .plan-mark {
++  box-sizing: border-box;
++  flex-shrink: 0;
++  width: 30px;
++  height: 30px;
++  padding: 4px;
++  border: 1px solid var(--plan-rule);
++  border-radius: 9px;
++  background: var(--plan-wash);
++  color: var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-heading h3 {
++  color: var(--plan-ink);
++  font-size: 25px;
++  font-weight: 500;
++  line-height: 32px;
++  letter-spacing: -.025em;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-badge {
++  display: inline-flex;
++  align-items: center;
++  margin-left: auto;
++  padding: 4px 7px;
++  border: 1px solid var(--plan-rule);
++  border-radius: 999px;
++  background: var(--plan-tint);
++  color: var(--plan-ink);
++  font-size: 10px;
++  line-height: 1.3;
++  white-space: nowrap;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-status {
++  border-color: var(--plan-edge);
++  background: var(--plan-tint);
++  color: var(--plan-ink);
++  font-weight: 500;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-intro {
++  min-height: 72px;
++  margin: 16px 0 20px;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-purpose {
++  color: #171717;
++  font-size: 14px;
++  font-weight: 500;
++  line-height: 1.5;
++  letter-spacing: 0;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-description {
++  margin-top: 7px;
++  color: #636363;
++  font-size: 13px;
++  line-height: 20px;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-pricing {
++  min-height: 72px;
++  margin: 0;
++  text-align: left;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price {
++  justify-content: flex-start;
++  gap: 1px;
++  color: #171717;
++  font-size: 40px;
++  font-weight: 400;
++  line-height: 42px;
++  letter-spacing: -.05em;
++  font-variant-numeric: lining-nums tabular-nums;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span {
++  margin-right: 2px;
++  color: #171717;
++  font-size: 14px;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small {
++  margin-left: 4px;
++  color: #636363;
++  font-size: 11px;
++  letter-spacing: 0;
++}
++
++.billing-dialog[data-billing-tab=membership] .tier-equiv {
++  display: block;
++  min-height: 19px;
++  margin-top: 7px;
++  color: #636363;
++  font-size: 11px;
++  line-height: 1.7;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta {
++  min-height: 44px;
++  margin: 16px 0 0;
++  padding: 10px 12px;
++  border: 1px solid #171717;
++  border-radius: 999px;
++  background: #171717;
++  color: #fff;
++  font-size: 13px;
++  font-weight: 500;
++  line-height: 22px;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta:hover:not(:disabled) {
++  border-color: #333;
++  background: #333;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta[aria-pressed=true]:not(:disabled) {
++  border-color: #171717;
++  background: #171717;
++  color: #fff;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta:disabled {
++  border-color: #e5e5e5;
++  background: #f2f2f2;
++  color: #7a7a7a;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-plan.is-current .plan-cta:disabled {
++  border-color: var(--plan-rule);
++  background: var(--plan-wash);
++  color: var(--plan-ink);
++  opacity: 1;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-allowance {
++  margin-top: 20px;
++  padding-top: 0;
++  border-top: 0;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-credit {
++  display: flex;
++  align-items: flex-start;
++  gap: 9px;
++  padding: 12px;
++  border: 1px solid var(--plan-rule);
++  border-radius: 10px;
++  background: var(--plan-wash);
++  color: var(--plan-ink);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-credit > svg {
++  box-sizing: border-box;
++  flex-shrink: 0;
++  width: 24px;
++  height: 24px;
++  margin-top: 2px;
++  padding: 5px;
++  border-radius: 7px;
++  background: var(--plan-tint);
++  color: var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-credit strong {
++  font-size: 22px;
++  font-weight: 500;
++  line-height: 1.3;
++  letter-spacing: -.025em;
++  font-variant-numeric: tabular-nums;
++  white-space: nowrap;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-credit small {
++  margin-left: 1px;
++  font-size: 12px;
++  font-weight: 400;
++  letter-spacing: 0;
++  color: var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-credit span {
++  display: block;
++  margin-top: 2px;
++  color: #636363;
++  font-size: 11px;
++  line-height: 1.6;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-includes {
++  display: grid;
++  gap: 7px;
++  margin-top: 14px;
++  color: #454545;
++  font-size: 13px;
++  line-height: 1.5;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-includes > div,
++.billing-dialog[data-billing-tab=membership] .plan-benefits li {
++  display: flex;
++  align-items: flex-start;
++  gap: 9px;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-includes svg,
++.billing-dialog[data-billing-tab=membership] .plan-benefits svg {
++  box-sizing: border-box;
++  flex-shrink: 0;
++  width: 22px;
++  height: 22px;
++  margin-top: 0;
++  padding: 3px;
++  border: 1px solid transparent;
++  border-radius: 6px;
++  background: var(--plan-tint);
++  color: var(--plan-accent);
++  stroke-width: 1.6;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-image span {
++  color: var(--plan-ink);
++  font-weight: 500;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-video svg {
++  border-color: var(--plan-rule);
++  background: #fff;
++  color: var(--plan-ink);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-benefits {
++  display: grid;
++  gap: 8px;
++  margin: 16px 0 0;
++  padding: 16px 0 0;
++  border-top: 1px solid var(--plan-rule);
++  list-style: none;
++  color: #454545;
++  font-size: 13px;
++  line-height: 1.65;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-benefits strong {
++  color: var(--plan-accent);
++  font-weight: 600;
++  font-variant-numeric: tabular-nums;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(2) > svg,
++.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(4) > svg {
++  border-color: var(--plan-rule);
++  background: var(--plan-wash);
++  color: var(--plan-ink);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(3) > svg {
++  border-color: var(--plan-edge);
++  background: #fff;
++  color: var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-benefits li:nth-child(5) > svg {
++  border-color: var(--plan-rule);
++  color: var(--plan-ink);
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-benefits li[data-available=false] {
++  color: #737373;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-benefits li[data-available=false] > svg {
++  border-color: #e5e5e5;
++  background: #f7f7f7;
++  color: #8a8a8a;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-footer {
++  display: flex;
++  align-items: flex-start;
++  gap: 6px;
++  margin-top: auto;
++  padding-top: 20px;
++  color: #636363;
++  font-size: 11px;
++  line-height: 1.8;
++}
++
++.billing-dialog[data-billing-tab=membership] .plan-footer svg {
++  flex-shrink: 0;
++  margin-top: 3px;
++  color: var(--plan-accent);
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-policy {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 8px 0;
++  margin-top: 30px;
++  padding-top: 20px;
++  border-top: 1px solid #e5e5e5;
++  color: #636363;
++  font-size: 12px;
++  line-height: 1.8;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-policy > span + span::before {
++  content: '·';
++  margin: 0 16px;
++  color: #aaa;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-policy b {
++  color: #171717;
++  font-weight: 500;
++}
++
++/* Shared by top-up: keep its original dark-tab base values unchanged. */
++.billing-dialog .membership-estimate {
++  margin: 12px 0 0;
++  color: #808080;
++  font-size: 11px;
++  line-height: 1.8;
++  text-align: left;
++}
++
++.billing-dialog[data-billing-tab=membership] .membership-estimate {
++  margin-top: 10px;
++  color: #636363;
++  font-size: 11px;
++  line-height: 1.8;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison {
++  max-width: none;
++  margin: 0;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison > summary {
++  display: flex;
++  justify-content: flex-start;
++  align-items: center;
++  gap: 8px;
++  min-height: 52px;
++  padding: 16px 0;
++  color: #171717;
++  font-size: 13px;
++  list-style: none;
++  cursor: pointer;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison > summary::-webkit-details-marker {
++  display: none;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison > summary svg {
++  transition: transform .18s;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison[open] > summary svg {
++  transform: rotate(180deg);
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-table-scroll {
++  overflow: auto;
++  border: 1px solid #e5e5e5;
++  border-radius: 12px;
++  scrollbar-width: thin;
++  scrollbar-color: #c7c7c7 transparent;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison table {
++  width: 100%;
++  border-collapse: collapse;
++  font-size: 12px;
++  white-space: nowrap;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison th,
++.billing-dialog[data-billing-tab=membership] .billing-comparison td {
++  padding: 15px 12px;
++  text-align: center;
++  font-weight: 400;
++  font-variant-numeric: tabular-nums;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison th:first-child {
++  padding-left: 18px;
++  color: #636363;
++  font-size: 12px;
++  text-align: left;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison thead {
++  background: #f7f7f7;
++  color: #171717;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison tbody tr {
++  border-top: 1px solid #e5e5e5;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison td {
++  color: #454545;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison td small {
++  margin-left: 3px;
++  color: #636363;
++  font-size: 11px;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison .comparison-featured {
++  color: #171717;
++  font-weight: 500;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-comparison > p {
++  margin-top: 11px;
++  color: #636363;
++  font-size: 11px;
++  line-height: 1.8;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq {
++  display: grid;
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  column-gap: 38px;
++  max-width: none;
++  margin-top: 36px;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq .billing-section-heading {
++  grid-column: 1 / -1;
++  margin-bottom: 8px;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq .billing-section-heading h3 {
++  color: #171717;
++  font-size: 20px;
++  font-weight: 500;
++  letter-spacing: -.02em;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq details {
++  min-width: 0;
++  border-bottom: 1px solid #e5e5e5;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq summary {
++  display: flex;
++  align-items: center;
++  gap: 14px;
++  min-height: 56px;
++  padding: 12px 0;
++  color: #171717;
++  font-size: 14px;
++  list-style: none;
++  cursor: pointer;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq summary::-webkit-details-marker {
++  display: none;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq summary svg {
++  flex-shrink: 0;
++  margin-left: auto;
++  color: #636363;
++  transition: transform .15s ease;
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq details[open] summary svg {
++  transform: rotate(180deg);
++}
++
++.billing-dialog[data-billing-tab=membership] .billing-faq details p {
++  max-width: 760px;
++  padding: 0 28px 18px 0;
++  color: #636363;
++  font-size: 13px;
++  line-height: 1.8;
++}
++
++@media (min-width: 1180px) and (max-width: 1379px) {
++  .billing-dialog[data-billing-tab=membership] .membership-plans { gap: 12px; }
++  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 24px 18px; }
++  .billing-dialog[data-billing-tab=membership] .plan-heading { gap: 7px; }
++  .billing-dialog[data-billing-tab=membership] .plan-heading > .plan-mark { width: 28px; height: 28px; }
++  .billing-dialog[data-billing-tab=membership] .plan-heading h3 { font-size: 22px; }
++  .billing-dialog[data-billing-tab=membership] .plan-badge { padding: 4px 5px; font-size: 9px; }
++  .billing-dialog[data-billing-tab=membership] .plan-intro { min-height: 88px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price { font-size: 32px; line-height: 38px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span { font-size: 13px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small { margin-left: 3px; font-size: 10px; }
++}
++
++@media (min-width: 700px) and (max-width: 1179px) {
++  .billing-dialog[data-billing-tab=membership] .membership-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
++  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 26px; }
++  .billing-dialog[data-billing-tab=membership] .plan-intro { min-height: 72px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span { font-size: 15px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small,
++  .billing-dialog[data-billing-tab=membership] .tier-equiv { font-size: 12px; }
++}
++
++@media (max-width: 699px) {
++  .billing-dialog[data-billing-tab=membership] .membership-heading { flex-wrap: wrap; gap: 20px; padding: 30px 0 28px; }
++  .billing-dialog[data-billing-tab=membership] .membership-heading > div:first-child { width: 100%; }
++  .billing-dialog[data-billing-tab=membership] .membership-heading h2 { font-size: 28px; line-height: 1.25; }
++  .billing-dialog[data-billing-tab=membership] .membership-heading p { margin-top: 11px; font-size: 14px; line-height: 1.7; }
++  .billing-dialog[data-billing-tab=membership] .billing-cycle button { min-height: 44px; padding: 0 23px; }
++  .billing-dialog[data-billing-tab=membership] .membership-plans { grid-template-columns: minmax(0, 1fr); gap: 16px; }
++  .billing-dialog[data-billing-tab=membership] .membership-plan { padding: 24px; border-radius: 16px; }
++  .billing-dialog[data-billing-tab=membership] .plan-heading { min-height: 34px; }
++  .billing-dialog[data-billing-tab=membership] .plan-heading h3 { font-size: 26px; line-height: 34px; }
++  .billing-dialog[data-billing-tab=membership] .plan-heading > .plan-mark { width: 32px; height: 32px; }
++  .billing-dialog[data-billing-tab=membership] .plan-badge { padding: 4px 8px; font-size: 10px; }
++  .billing-dialog[data-billing-tab=membership] .plan-intro { min-height: 0; margin: 16px 0 20px; }
++  .billing-dialog[data-billing-tab=membership] .plan-purpose { font-size: 14px; }
++  .billing-dialog[data-billing-tab=membership] .plan-description { margin-top: 8px; font-size: 14px; line-height: 22px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing { min-height: 74px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span { font-size: 15px; }
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small,
++  .billing-dialog[data-billing-tab=membership] .tier-equiv { font-size: 12px; }
++  .billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta { min-height: 46px; margin-top: 18px; font-size: 14px; }
++  .billing-dialog[data-billing-tab=membership] .plan-allowance { margin-top: 20px; padding-top: 0; }
++  .billing-dialog[data-billing-tab=membership] .plan-credit strong { font-size: 22px; }
++  .billing-dialog[data-billing-tab=membership] .plan-credit small { font-size: 13px; }
++  .billing-dialog[data-billing-tab=membership] .plan-credit span { font-size: 12px; }
++  .billing-dialog[data-billing-tab=membership] .plan-includes { gap: 9px; margin-top: 17px; font-size: 14px; line-height: 1.65; }
++  .billing-dialog[data-billing-tab=membership] .plan-benefits { gap: 10px; margin-top: 18px; padding-top: 18px; font-size: 14px; line-height: 1.65; }
++  .billing-dialog[data-billing-tab=membership] .plan-includes svg,
++  .billing-dialog[data-billing-tab=membership] .plan-benefits svg { width: 24px; height: 24px; padding: 4px; }
++  .billing-dialog[data-billing-tab=membership] .plan-footer { font-size: 12px; }
++  .billing-dialog[data-billing-tab=membership] .billing-policy { align-items: flex-start; flex-direction: column; gap: 6px; margin-top: 28px; }
++  .billing-dialog[data-billing-tab=membership] .billing-policy > span + span::before { content: none; }
++  .billing-dialog[data-billing-tab=membership] .billing-comparison > summary { min-height: 48px; }
++  .billing-dialog[data-billing-tab=membership] .billing-comparison th,
++  .billing-dialog[data-billing-tab=membership] .billing-comparison td { padding: 13px 14px; }
++  .billing-dialog[data-billing-tab=membership] .billing-comparison th:first-child { font-size: 11px; }
++  .billing-dialog[data-billing-tab=membership] .billing-faq { grid-template-columns: minmax(0, 1fr); column-gap: 0; margin-top: 30px; }
++  .billing-dialog[data-billing-tab=membership] .billing-faq summary { min-height: 52px; }
++  .billing-dialog[data-billing-tab=membership] .billing-faq details p { font-size: 14px; }
++}
++
++@media (max-width: 640px) {
++  .billing-dialog .membership-estimate { margin-top: 14px; font-size: 10px; line-height: 1.9; }
++  .billing-dialog[data-billing-tab=membership] .membership-estimate { margin-top: 10px; font-size: 11px; line-height: 1.8; }
++}
++
++@media (max-width: 359px) {
++  .billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price { font-size: 38px; }
++}
++
++@media (min-width: 1180px) and (max-height: 800px) {
++  .billing-dialog[data-billing-tab=membership] .membership-heading { gap: 18px; padding: 26px 0 24px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .billing-dialog[data-billing-tab=membership] .billing-comparison > summary svg,
++  .billing-dialog[data-billing-tab=membership] .billing-faq summary svg { transition: none; }
++}
++
++/* Readable choices and complete loading states, retaining the five tier frames. */
++.billing-dialog[data-billing-tab=membership] .membership-heading {
++  align-items: center;
++  gap: 24px;
++  padding-block: 32px;
++}
++.billing-dialog[data-billing-tab=membership] .membership-heading h2 {
++  font-size: 30px;
++  line-height: 36px;
++  text-wrap: balance;
++}
++.billing-dialog[data-billing-tab=membership] .membership-heading p {
++  max-width: 680px;
++  margin-top: 12px;
++  font-size: 14px;
++  line-height: 20px;
++  text-wrap: pretty;
++}
++.billing-dialog[data-billing-tab=membership] .billing-cycle button {
++  min-height: 44px;
++  padding-inline: 24px;
++  font-size: 14px;
++  line-height: 20px;
++}
++.billing-dialog[data-billing-tab=membership] .plan-heading {
++  gap: 8px;
++  min-height: 32px;
++}
++.billing-dialog[data-billing-tab=membership] .plan-heading h3 {
++  font-size: 24px;
++  line-height: 32px;
++}
++.billing-dialog[data-billing-tab=membership] .plan-intro {
++  min-height: 96px;
++  margin-block: 16px 24px;
++}
++.billing-dialog[data-billing-tab=membership] .plan-purpose,
++.billing-dialog[data-billing-tab=membership] .plan-description {
++  font-size: 14px;
++  line-height: 20px;
++  text-wrap: pretty;
++}
++.billing-dialog[data-billing-tab=membership] .plan-description { margin-top: 8px; }
++.billing-dialog[data-billing-tab=membership] .plan-pricing {
++  min-height: 80px;
++  font-variant-numeric: tabular-nums;
++}
++.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price {
++  align-items: baseline;
++  font-size: 36px;
++  line-height: 40px;
++  letter-spacing: -.02em;
++  white-space: nowrap;
++}
++.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price > span,
++.billing-dialog[data-billing-tab=membership] .plan-pricing .billing-price small {
++  font-size: 12px;
++  line-height: 16px;
++}
++.billing-dialog[data-billing-tab=membership] .tier-equiv {
++  display: block;
++  margin-top: 8px;
++  font-size: 12px;
++  line-height: 16px;
++}
++.billing-dialog[data-billing-tab=membership] .plan-includes,
++.billing-dialog[data-billing-tab=membership] .plan-benefits {
++  gap: 12px;
++  font-size: 14px;
++  line-height: 20px;
++}
++.billing-dialog[data-billing-tab=membership] .membership-plan .plan-cta {
++  min-height: 44px;
++  font-size: 14px;
++  line-height: 20px;
++}
++.billing-dialog[data-billing-tab=membership] :is(.billing-policy, .membership-estimate, .plan-footer, .billing-account-note) {
++  font-size: 12px;
++  line-height: 20px;
++  text-wrap: pretty;
++}
++.billing-dialog .billing-loading-state { padding: 24px 0; }
++.billing-dialog .billing-loading-state .billing-loading {
++  margin: 0 0 24px;
++  padding: 0;
++  font-size: 14px;
++  line-height: 20px;
++}
++.billing-dialog .billing-loading-cards {
++  display: grid;
++  grid-template-columns: repeat(5, minmax(0, 1fr));
++  gap: 16px;
++}
++.billing-dialog .billing-loading-card {
++  display: grid;
++  align-content: start;
++  gap: 24px;
++  min-width: 0;
++  min-height: 320px;
++  padding: 24px;
++  border: 1px solid #ffffff1a;
++  border-radius: 16px;
++  background: #1f1f1f;
++}
++.billing-dialog .billing-loading-card > span {
++  display: block;
++  height: 16px;
++  border-radius: 8px;
++  background: #ffffff0d;
++}
++.billing-dialog .billing-loading-card > span:first-child { width: 64%; height: 32px; }
++.billing-dialog .billing-loading-card > span:nth-child(3) { height: 48px; }
++.billing-dialog[data-billing-tab=membership] .billing-loading-card { border-color: #e5e5e5; background: #fafafa; }
++.billing-dialog[data-billing-tab=membership] .billing-loading-card > span { background: #ededed; }
++.billing-dialog[data-billing-tab=membership] .billing-status {
++  display: flex;
++  align-items: center;
++  flex-wrap: wrap;
++  gap: 12px;
++  padding: 16px;
++  border: 1px solid #e5e5e5;
++  border-radius: 16px;
++  background: #fafafa;
++  font-size: 14px;
++  line-height: 20px;
++}
++.billing-dialog[data-billing-tab=membership] .billing-status button {
++  min-height: 44px;
++  padding: 8px 12px;
++  border-radius: 8px;
++}
++@media (max-width: 1179px) {
++  .billing-dialog .billing-loading-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++}
++@media (max-width: 699px) {
++  .billing-dialog[data-billing-tab=membership] .membership-heading { align-items: flex-start; gap: 24px; padding-block: 24px; }
++  .billing-dialog[data-billing-tab=membership] .membership-heading h2 { font-size: 24px; line-height: 32px; }
++  .billing-dialog[data-billing-tab=membership] .plan-intro { min-height: 0; margin-block: 16px 24px; }
++  .billing-dialog .billing-loading-cards { grid-template-columns: minmax(0, 1fr); }
++  .billing-dialog .billing-loading-card { min-height: 240px; }
++}
++
++/* Preserve the current home toolbar at narrow widths. */
++@media (max-width: 479px) {
++  .is-home .topbar:has(.billing-entry) { padding-inline: 4px; gap: 2px; }
++  .is-home .top-actions:has(.billing-entry),
++  .is-home .top-actions .billing-entry { gap: 2px; }
++}
++
++@media (max-width: 379px) {
++  .is-home .topbar .billing-entry .entry-balance-value { display: none; }
++}
++
++@media (max-width: 359px) {
++  .is-home .topbar:has(.billing-entry),
++  .is-home .top-actions:has(.billing-entry),
++  .is-home .top-actions .billing-entry { gap: 0; }
++}
++
++@media (min-width: 1180px) and (max-height: 800px) {
++  .billing-dialog[data-billing-tab=membership] .membership-heading { gap: 18px; padding: 26px 0 24px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .billing-dialog[data-billing-tab=membership] .billing-comparison > summary svg,
++  .billing-dialog[data-billing-tab=membership] .billing-faq summary svg { transition: none; }
++}
+diff --git a/web/components/canvas/canvas-start.css b/web/components/canvas/canvas-start.css
+--- a/web/components/canvas/canvas-start.css
++++ b/web/components/canvas/canvas-start.css
+@@ -184,0 +185,79 @@
++
++/* A clear starting point inside the existing canvas, with the same five actions. */
++.canvas-start.canvas-start-polish .canvas-start-hint {
++ position: static;
++ justify-content: center;
++ margin: 0 0 24px;
++ gap: 12px;
++ color: #a3a3a3;
++ font-size: 14px;
++ line-height: 20px;
++ transform: none;
++}
++.canvas-start.canvas-start-polish .canvas-start-pointer {
++ width: 24px;
++ height: 24px;
++ color: #d4d4d4;
++}
++.canvas-start.canvas-start-polish .canvas-start-entries {
++ grid-template-columns: repeat(5, minmax(0, 1fr));
++ gap: 12px;
++}
++.canvas-start.canvas-start-polish .canvas-start-entries > button {
++ display: flex;
++ flex-direction: column;
++ justify-content: flex-start;
++ align-items: flex-start;
++ gap: 16px;
++ width: 100%;
++ height: auto;
++ min-height: 128px;
++ padding: 16px;
++ border: 1px solid #ffffff1a;
++ border-radius: 16px;
++ background: #1f1f1f;
++ color: #ededed;
++ text-align: left;
++ white-space: normal;
++ transition: background-color 300ms cubic-bezier(.22,1,.36,1), border-color 300ms cubic-bezier(.22,1,.36,1);
++}
++.canvas-start.canvas-start-polish .canvas-start-icon {
++ width: 32px;
++ height: 32px;
++ border: 1px solid #ffffff12;
++ border-radius: 8px;
++ background: #272727;
++}
++.canvas-start.canvas-start-polish .canvas-start-label {
++ display: grid;
++ gap: 4px;
++ min-width: 0;
++ font-size: 14px;
++ line-height: 20px;
++}
++.canvas-start.canvas-start-polish .canvas-start-label small {
++ color: #a3a3a3;
++ font-size: 12px;
++ line-height: 16px;
++}
++.canvas-start.canvas-start-polish .canvas-start-entries > button:hover {
++ border-color: #ffffff38;
++ background: #272727;
++}
++.canvas-start.canvas-start-polish .canvas-start-entries > button:focus-visible {
++ outline: 2px solid var(--canvas-accent, #a8e8d6);
++ outline-offset: 4px;
++}
++.canvas-start.canvas-start-polish .canvas-start-entries > button:last-child {
++ grid-column: auto;
++ justify-self: stretch;
++ width: 100%;
++}
++@container (max-width: 640px) {
++ .canvas-start.canvas-start-polish .canvas-start-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++ .canvas-start.canvas-start-polish .canvas-start-entries > button { min-height: 96px; gap: 12px; }
++ .canvas-start.canvas-start-polish .canvas-start-entries > button:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 72px; }
++}
++@media (prefers-reduced-motion: reduce) {
++ .canvas-start.canvas-start-polish .canvas-start-entries > button { transition: none; }
++}
+diff --git a/web/components/canvas/canvas-start.tsx b/web/components/canvas/canvas-start.tsx
+--- a/web/components/canvas/canvas-start.tsx
++++ b/web/components/canvas/canvas-start.tsx
+@@ -16,5 +16,5 @@
+-  { label: '图片生成', Icon: Image, onClick: onImage },
+-  { label: '视频生成', Icon: Video, onClick: onVideo },
+-  { label: '音频生成', Icon: AudioLines, onClick: onAudio },
+-  { label: '剧本生成', Icon: ScrollText, onClick: onScript },
+-  { label: '智能剪辑', Icon: Sparkles, onClick: onEdit },
++  { label: '图片生成', detail: '描述画面与参考', Icon: Image, onClick: onImage },
++  { label: '视频生成', detail: '规划视频片段', Icon: Video, onClick: onVideo },
++  { label: '音频生成', detail: '准备声音内容', Icon: AudioLines, onClick: onAudio },
++  { label: '剧本生成', detail: '整理故事与分镜', Icon: ScrollText, onClick: onScript },
++  { label: '智能剪辑', detail: '组接已有素材', Icon: Sparkles, onClick: onEdit },
+@@ -23 +23 @@
+- return <section className="canvas-start" aria-label="开始画布创作">
++ return <section className="canvas-start canvas-start-polish" aria-label="开始画布创作">
+@@ -26 +26 @@
+-   {entries.map(({ label, Icon, onClick }) => <button key={label} type="button" onClick={onClick}>
++   {entries.map(({ label, detail, Icon, onClick }, index) => <button key={label} type="button" aria-label={label} aria-describedby={`canvas-start-detail-${index}`} onClick={onClick}>
+@@ -28 +28 @@
+-    <span>{label}</span>
++    <span className="canvas-start-label">{label}<small id={`canvas-start-detail-${index}`}>{detail}</small></span>
+diff --git a/web/components/frontend-update-notice.css b/web/components/frontend-update-notice.css
+--- /dev/null
++++ b/web/components/frontend-update-notice.css
+@@ -0,0 +1,3 @@
++.frontend-update-notice{position:fixed;z-index:100;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:12px 16px;border:1px solid #313131;border-radius:16px;background:#1f1f1f;color:#f4f4f5;box-shadow:0 8px 32px #0004;text-align:left}
++.frontend-update-notice>svg{color:#b2e7d3;flex-shrink:0}.frontend-update-notice>div{display:grid;gap:4px;min-width:0}.frontend-update-notice strong{font-size:14px;line-height:20px;font-weight:600}.frontend-update-notice span{font-size:12px;line-height:16px;color:#a1a1aa}.frontend-update-notice button{min-height:44px;flex-shrink:0;padding:8px 12px;border:0;border-radius:8px;background:#b2e7d3;color:#15241e;font:inherit;font-size:14px;line-height:20px;cursor:pointer}.frontend-update-notice .frontend-update-dismiss{width:44px;padding:0;background:transparent;color:#a1a1aa;display:grid;place-items:center}.frontend-update-notice button:focus-visible{outline:2px solid #b2e7d3;outline-offset:4px}
++@media(max-width:479px){.frontend-update-notice{bottom:12px;gap:8px;padding:12px;flex-wrap:wrap}.frontend-update-notice>div{flex:1}.frontend-update-notice>button:not(.frontend-update-dismiss){margin-left:26px}.frontend-update-dismiss{margin-left:auto}}
+diff --git a/web/components/frontend-update-notice.tsx b/web/components/frontend-update-notice.tsx
+--- /dev/null
++++ b/web/components/frontend-update-notice.tsx
+@@ -0,0 +1,42 @@
++"use client";
++
++import { useEffect, useRef, useState } from 'react';
++import { RefreshCw, X } from 'lucide-react';
++import './frontend-update-notice.css';
++
++export function FrontendUpdateNotice() {
++ const seen = useRef<string | null>(null);
++ const [available, setAvailable] = useState(false);
++ useEffect(() => {
++  let stopped = false;
++  let pending = false;
++  const controller = new AbortController();
++  const check = async () => {
++   if (pending || document.visibilityState === 'hidden') return;
++   pending = true;
++   try {
++    let response = await fetch('/__orafo/frontend-delivery', { cache: 'no-store', signal: controller.signal });
++    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) response = await fetch('/frontend-delivery.json', { cache: 'no-store', signal: controller.signal });
++    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
++    const current: unknown = await response.json();
++    const release = current && typeof current === 'object' && 'release' in current ? current.release : null;
++    if (stopped || typeof release !== 'string' || !/^[a-f0-9]{64}$/.test(release)) return;
++    if (seen.current === null) seen.current = release;
++    else if (seen.current !== release) { seen.current = release; setAvailable(true); }
++   } catch { /* A normal dev server has no delivery endpoint. */ }
++   finally { pending = false; }
++  };
++  void check();
++  const timer = window.setInterval(() => void check(), 45_000);
++  const onVisible = () => { void check(); };
++  window.addEventListener('focus', onVisible);
++  document.addEventListener('visibilitychange', onVisible);
++  return () => { stopped = true; controller.abort(); window.clearInterval(timer); window.removeEventListener('focus', onVisible); document.removeEventListener('visibilitychange', onVisible); };
++ }, []);
++ if (!available) return null;
++ return <aside className="frontend-update-notice" role="status" aria-label="界面更新">
++  <RefreshCw size={18}/><div><strong>界面有更新</strong><span>先保存正在编辑的内容，再刷新查看。</span></div>
++  <button type="button" onClick={() => window.location.reload()}>刷新界面</button>
++  <button type="button" className="frontend-update-dismiss" aria-label="稍后刷新" onClick={() => setAvailable(false)}><X size={16}/></button>
++ </aside>;
++}
+diff --git a/web/components/legacy-help-center.css b/web/components/legacy-help-center.css
+--- /dev/null
++++ b/web/components/legacy-help-center.css
+@@ -0,0 +1,3 @@
++.legacy-help-dialog.info-dialog{display:flex;flex-direction:column;width:min(960px,calc(100vw - 32px));max-width:960px;max-height:calc(100dvh - 32px);padding:24px;gap:24px;overflow:hidden;background:#181818;border:1px solid #313131;border-radius:24px;text-align:left;color:#f4f4f5}
++.legacy-help-dialog .dialog-symbol{display:none}.legacy-help-dialog [data-slot=dialog-header]{text-align:left;align-items:flex-start;gap:8px}.legacy-help-dialog [data-slot=dialog-title]{font-size:24px;line-height:32px;font-weight:600}.legacy-help-center{display:grid;grid-template-rows:auto minmax(0,1fr);gap:24px;min-height:0;overflow:auto;text-align:left}.legacy-help-search{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 16px;border:1px solid #313131;border-radius:12px;background:#1f1f1f;color:#a1a1aa}.legacy-help-search input{width:100%;min-width:0;background:none;border:0;outline:none;color:#f4f4f5;font:inherit;font-size:14px;line-height:20px}.legacy-help-search:focus-within{outline:2px solid #b2e7d3;outline-offset:2px}.legacy-help-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:32px;min-height:0}.legacy-help-layout nav{display:flex;flex-direction:column;gap:4px;min-width:0}.legacy-help-layout nav button{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:4px 8px;min-height:64px;padding:12px;border:1px solid transparent;border-radius:12px;background:none;color:#a1a1aa;text-align:left;font:inherit;font-size:14px;line-height:20px;cursor:pointer}.legacy-help-layout nav button>span{grid-column:1/-1;font-size:12px;line-height:16px;color:#71717a}.legacy-help-layout nav button[aria-current=page]{background:#272727;color:#b2e7d3;border-color:#313131}.legacy-help-layout nav button:hover{background:#1f1f1f;color:#f4f4f5}.legacy-help-layout article{min-width:0;padding:8px 0 16px}.legacy-help-topic{display:flex;align-items:center;gap:8px;color:#b2e7d3;font-size:12px;line-height:16px}.legacy-help-layout h2{font-size:24px;line-height:32px;margin:16px 0 8px;font-weight:600;text-wrap:balance}.legacy-help-layout article>p{color:#a1a1aa;font-size:14px;line-height:24px;margin:0 0 24px;text-wrap:pretty}.legacy-help-layout ol{display:grid;gap:16px;list-style:none;counter-reset:help-steps;margin:0;padding:0}.legacy-help-layout li{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:24px;color:#d4d4d8;counter-increment:help-steps}.legacy-help-layout li:before{content:counter(help-steps);display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:8px;background:#272727;font-size:12px;line-height:16px;color:#b2e7d3}.legacy-help-feedback{display:grid;gap:12px;margin-top:32px;padding:16px;border:1px solid #313131;border-radius:12px;background:#1f1f1f}.legacy-help-feedback>div{display:grid;gap:4px}.legacy-help-feedback strong{font-size:14px;line-height:20px;font-weight:500}.legacy-help-feedback span{font-size:12px;line-height:20px;color:#a1a1aa}.legacy-help-feedback button,.legacy-help-empty button{display:flex;align-items:center;justify-content:center;gap:8px;justify-self:start;min-height:44px;padding:8px 12px;background:#272727;border:1px solid #313131;border-radius:8px;font:inherit;font-size:14px;line-height:20px;color:#f4f4f5;cursor:pointer}.legacy-help-center button:focus-visible{outline:2px solid #b2e7d3;outline-offset:2px}.legacy-help-empty{display:grid;place-items:start;align-content:center;padding:24px;color:#a1a1aa}.legacy-help-empty h2{font-size:20px;line-height:28px;color:#f4f4f5}.legacy-help-empty p{font-size:14px;line-height:24px}
++@media(max-width:640px){.legacy-help-dialog.info-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;gap:16px;border-radius:16px}.legacy-help-center{gap:16px}.legacy-help-layout{grid-template-columns:1fr;gap:24px}.legacy-help-layout nav{display:flex;flex-direction:row;overflow:auto;gap:8px;padding-bottom:4px}.legacy-help-layout nav button{display:flex;flex-shrink:0;min-height:44px;padding:8px 12px;white-space:nowrap}.legacy-help-layout nav button>span,.legacy-help-layout nav button>svg{display:none}.legacy-help-layout h2{font-size:20px;line-height:28px}.legacy-help-feedback{margin-top:24px}.legacy-help-layout article{padding:0 0 8px}}
+diff --git a/web/components/legacy-help-center.tsx b/web/components/legacy-help-center.tsx
+--- /dev/null
++++ b/web/components/legacy-help-center.tsx
+@@ -0,0 +1,36 @@
++"use client";
++
++import { useMemo, useState } from 'react';
++import { ArrowUpRight, BookOpen, Check, Copy, Search } from 'lucide-react';
++import './legacy-help-center.css';
++
++const articles = [
++ { id: 'start', title: '从一句想法开始', tag: '开始创作', intro: '先把想要的内容写清楚，再选择制作方式。', steps: ['在首页输入创作想法，也可以点创作起点，将示例填入输入框。', '选择创作模式和已接入的模型，需要参考图时先添加参考。', '检查内容与参数后再点开始创作；填入示例和打开页面都不会自动制作。'] },
++ { id: 'canvas', title: '在画布里继续修改', tag: '画布操作', intro: '围绕具体节点修改，让每一步都有明确对象。', steps: ['从项目列表打开原工程，点选要修改的图像、文字或镜头。', '保留需要继续使用的原素材，再修改提示词或明确发起下一步。', '候选结果需要人工核对和采用；不要把看到结果当成已经替换原稿。'] },
++ { id: 'save', title: '保存与重新打开', tag: '项目管理', intro: '从原项目继续，避免为同一件事重复建工程。', steps: ['在项目页找到之前的工程并打开，继续编辑已有内容。', '保存时留意成功或失败提示，离开前处理尚未保存的修改。', '需要转移工程时，使用页面已有的工程导出和导入入口；视频文件与可编辑工程用途不同。'] },
++ { id: 'assets', title: '使用素材与参考', tag: '素材', intro: '选择与当前任务有关的素材，再明确它的用途。', steps: ['从侧栏素材或项目内素材入口查看已有文件。', '需要指定外观或构图时，将对应图片加入参考。', '参考素材不等于已经采用的成片素材，制作结果仍需核对。'] },
++ { id: 'recovery', title: '制作失败或一直等待', tag: '常见问题', intro: '先查原任务的状态，保留当前内容。', steps: ['打开原工程或创作动态，查看实际任务提示。', '网络中断时先查询原任务；状态未确认前不要反复新建和重新制作。', '按页面提供的恢复或重试动作继续。没有明确完成提示时，保留原任务记录。'] },
++ { id: 'billing', title: '会员、积分与订单', tag: '账户', intro: '从右上角会员中心比较方案和查看账户。', steps: ['打开会员中心，选择月付或年付，比较五档方案的实际权益。', '价格、积分与可用容量以当前页面读取到的账户信息为准。', '选择方案后核对确认内容；打开页面和切换周期不会创建订单。'] },
++ { id: 'messages', title: '消息与创作动态', tag: '消息', intro: '公告与制作任务分开查看。', steps: ['侧栏消息用于查看工作室消息与未读内容。', '右上角个人菜单中的创作动态显示近期制作记录和可继续处理的任务。', '读取失败时点重新读取；缺少数据的提示不等于任务已经消失。'] },
++];
++
++/** Read-only help for a frontend that still runs against the legacy API. */
++export function LegacyHelpCenter() {
++ const [query, setQuery] = useState('');
++ const [selected, setSelected] = useState('start');
++ const [copied, setCopied] = useState(false);
++ const [copyError, setCopyError] = useState(false);
++ const visible = useMemo(() => articles.filter(article => `${article.title} ${article.tag} ${article.intro} ${article.steps.join(' ')}`.includes(query.trim())), [query]);
++ const article = visible.find(item => item.id === selected) ?? visible[0];
++ const copy = async () => {
++  try { await navigator.clipboard.writeText(`遇到的问题\n\n所在页面\n\n操作步骤\n\n页面提示\n\n预期结果\n`); setCopied(true); setCopyError(false); }
++  catch { setCopyError(true); }
++ };
++ return <div className="legacy-help-center">
++  <label className="legacy-help-search"><Search size={18}/><input aria-label="搜索使用指南" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索画布、保存、积分…"/></label>
++  <div className="legacy-help-layout">
++   <nav aria-label="使用指南">{visible.map(item => <button type="button" key={item.id} aria-current={article?.id === item.id ? 'page' : undefined} onClick={() => setSelected(item.id)}><span>{item.tag}</span>{item.title}<ArrowUpRight size={14}/></button>)}</nav>
++   {article ? <article><div className="legacy-help-topic"><BookOpen size={16}/>{article.tag}</div><h2>{article.title}</h2><p>{article.intro}</p><ol>{article.steps.map(step => <li key={step}>{step}</li>)}</ol><div className="legacy-help-feedback"><div><strong>仍然遇到问题？</strong><span>整理所在页面、操作步骤和提示，方便说明问题。</span></div><button type="button" onClick={() => void copy()}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? '已复制说明模板' : '复制问题说明'}</button>{copyError && <span role="status">暂时无法复制，请手动记录页面与操作步骤。</span>}</div></article> : <div className="legacy-help-empty"><Search size={24}/><h2>没有找到相关指南</h2><p>试试“保存”“参考”或“积分”。</p><button type="button" onClick={() => setQuery('')}>查看全部指南</button></div>}
++  </div>
++ </div>;
++}
+diff --git a/web/components/message-reading-polish.css b/web/components/message-reading-polish.css
+--- /dev/null
++++ b/web/components/message-reading-polish.css
+@@ -0,0 +1,20 @@
++.platform-messages{padding:8px 0 48px;max-width:1200px}
++.platform-message-heading{gap:24px;margin-bottom:24px}
++.platform-message-heading h1{font-size:24px;line-height:32px;font-weight:600}
++.platform-message-heading p{font-size:14px;line-height:24px;max-width:680px;color:var(--text-3)}
++.platform-message-workspace{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
++.platform-message-workspace-head{padding:0 24px;gap:16px}
++.platform-message-layout{background:var(--bg)}
++.platform-message-list{background:var(--surface)}
++.platform-message-list-controls{padding:16px 16px 0}
++.platform-message-search{border-radius:12px;background:var(--bg)}
++.platform-message-search input{font-size:14px;line-height:20px}
++.platform-message-heading .platform-message-refresh,.platform-messages .platform-message-write,.platform-message-status-filter select{border-radius:12px}
++.platform-message-switch button{font-size:14px;line-height:20px;font-weight:500}
++.platform-message-filters{gap:4px}
++.platform-message-filters button{font-size:12px;line-height:16px;border-radius:8px}
++.platform-message-filters button[aria-pressed=true]{background:var(--bg);box-shadow:none;color:var(--seal)}
++.platform-messages :is(button,input,select,textarea):focus-visible{outline:2px solid var(--seal);outline-offset:3px}
++.platform-messages button{transition:background-color 300ms cubic-bezier(.22,1,.36,1),color 300ms cubic-bezier(.22,1,.36,1)}
++@media(max-width:640px){.platform-messages{padding-top:4px}.platform-message-heading{gap:16px;margin-bottom:16px}.platform-message-heading h1{font-size:20px;line-height:28px}.platform-message-workspace{border-radius:12px}.platform-message-workspace-head{padding:0 12px;gap:8px}.platform-message-switch{gap:16px}.platform-message-heading p{font-size:12px;line-height:20px}.platform-message-header-actions{gap:8px}}
++@media(prefers-reduced-motion:reduce){.platform-messages button{transition:none}}
+diff --git a/web/components/personal-center.css b/web/components/personal-center.css
+--- a/web/components/personal-center.css
++++ b/web/components/personal-center.css
+@@ -1,3 +1,40 @@
+-.personal-trigger{padding:0!important;border:0!important;background:transparent!important;min-width:38px;min-height:38px;border-radius:50%!important;display:flex;align-items:center;justify-content:center}.personal-avatar{width:40px;height:40px;border-radius:50%;background:#292745;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;box-shadow:0 0 0 2px #45434d}.personal-avatar i{display:block;width:19px;height:27px;border-radius:5px 5px 4px 4px;background:linear-gradient(145deg,#eeeaff,#7287fd 64%,#4467ee);position:relative;font-style:normal;box-shadow:2px 3px 7px #1113}.personal-avatar i:after{content:'';position:absolute;bottom:-1px;right:-5px;width:11px;height:6px;border-radius:5px;background:#6079f8}.personal-avatar b{position:absolute;top:1px;left:5px;font-size:13px;line-height:12px;color:#282d5a}.personal-avatar em{position:absolute;top:9px;left:7px;font-size:9px;color:#282d5a;font-style:normal}.personal-panel[data-slot=popover-content]{width:536px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 86px);max-height:min(var(--radix-popover-content-available-height),calc(100dvh - 86px));overflow-y:auto;padding:24px 20px 18px;border:1px solid #464646;border-radius:22px;background:#1e1e1e;color:#ececec;box-shadow:0 18px 60px #0005;scrollbar-width:thin;font-size:14px}.personal-identity{display:flex;align-items:center;gap:16px;background:#282828;border-radius:17px;padding:18px 20px;min-height:82px}.personal-identity>.personal-avatar{width:46px;height:46px;box-shadow:none}.personal-identity-text{min-width:0;flex:1}.personal-identity strong{display:block;font-size:17px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.personal-identity-text>div{display:flex;align-items:center;gap:8px;color:#aaa;margin-top:4px;font-size:13px}.personal-identity-text button{display:inline-flex;align-items:center;gap:5px;min-height:24px}.personal-identity-text button:disabled{color:#898989;cursor:default}.personal-team{color:#d7d7d7;font-size:13px;white-space:nowrap;min-height:32px;padding:0 8px;border-radius:8px}.personal-team:hover{background:#ffffff10}.personal-membership{background:linear-gradient(110deg,#2c2618,#30291d);border-radius:12px;padding:20px 20px 0;margin:15px 0 20px}.personal-membership>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.personal-membership .tier-mark{color:#e4c27a;flex-shrink:0}.personal-membership.is-chenghuai .tier-mark{color:#d7e0da}.personal-membership.is-yishi .tier-mark{color:#c5d5e0}.personal-membership.is-yufeng .tier-mark{color:#8fd8e6}.personal-membership.is-lingxu .tier-mark{color:#e4e8ee}.personal-membership.is-yuhua .tier-mark{color:#e4c27a}.personal-membership strong{font-size:16px}.personal-membership span{color:#bdb8ac;font-size:13px}.personal-membership>div>button{margin-left:auto;background:#11100c;color:#f1e5c3;border-radius:20px;padding:7px 17px;font-size:13px;min-height:32px}.personal-membership progress{display:block;width:100%;height:5px;appearance:none;border:0;border-radius:4px;overflow:hidden;margin:14px 0 17px;background:#504a3c}.personal-membership progress::-webkit-progress-bar{background:#504a3c}.personal-membership progress::-webkit-progress-value{background:#d5b574;border-radius:4px}.personal-membership progress::-moz-progress-bar{background:#d5b574}.personal-membership footer{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ffffff0a;margin:0 -20px;padding:13px 20px;font-size:13px}.personal-membership footer>button{color:#bdb8ac;white-space:nowrap}.personal-credits,.personal-storage{border:1px solid #424242;border-radius:17px;padding:17px 20px;margin-bottom:10px}.personal-credits>div{display:flex;align-items:center;gap:10px;font-size:13px}.personal-credits .personal-balance{display:inline-flex;gap:4px;align-items:center;color:#55d6ec;margin-right:auto;white-space:nowrap}.personal-credits>div>button:disabled{color:#797979;cursor:default}.personal-divider{color:#5c5c5c}.personal-credits p{color:#b2b2b2;line-height:1.8;font-size:14px;margin:11px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.personal-credits p.personal-muted{margin:1px 0 0;color:#858585}.personal-credits p>span{color:#555}.personal-credits>small{display:block;font-size:11px;color:#767676;margin-top:7px}.personal-retry{color:#d1b97e;font-size:12px;margin-top:10px;text-align:left}.personal-storage>div{display:flex;justify-content:space-between;color:#b7b7b7;font-size:13px}.personal-storage p{margin:8px 0 0;display:flex;align-items:baseline;gap:6px}.personal-storage strong{font-size:20px;font-weight:650}.personal-storage p span{color:#888;font-size:12px}.personal-menu{display:grid;gap:1px;padding-top:16px}.personal-menu>button,.personal-mode{display:flex;align-items:center;gap:16px;min-height:49px;width:100%;padding:10px 12px;text-align:left;border-radius:9px;font-size:16px;font-weight:550}.personal-menu>button:hover:not(:disabled){background:#ffffff07}.personal-menu>button:disabled{cursor:default;color:#909090}.personal-menu>button>svg,.personal-mode>svg{width:20px;height:20px;stroke-width:1.65;flex-shrink:0}.personal-menu>button>small{margin-left:auto;font-size:11px;font-weight:400;color:#777}.personal-menu .personal-chevron{margin-left:auto;width:14px;color:#666}.personal-mode-switch{margin-left:auto;display:flex;align-items:center;gap:6px;background:#343434;padding:3px 5px;border-radius:20px}.personal-mode-switch>svg{width:16px;height:16px;color:#777;margin:0 3px}.personal-mode-switch>span{width:26px;height:26px;border-radius:50%;background:#4b4b4b;display:grid;place-items:center}.personal-mode-switch>span>svg{width:17px;height:17px}.personal-menu>button:focus-visible,.personal-panel button:focus-visible{outline:2px solid #77ccd6;outline-offset:2px}
+-.personal-panel[data-slot=popover-content]{padding:24px 20px 18px!important;background:#1e1e1e!important;border:1px solid #464646!important;border-radius:22px!important;box-shadow:0 18px 60px #0005!important}.personal-menu>button{justify-content:flex-start}.billing-entry>button.personal-trigger>.personal-avatar{display:inline-flex}
+-@media(max-width:600px){.personal-panel[data-slot=popover-content]{padding:16px 13px!important;border-radius:18px!important;max-height:calc(100dvh - 75px)}.personal-identity{padding:15px 13px;gap:12px}.personal-identity strong{font-size:15px}.personal-team{font-size:11px}.personal-identity-text>div{font-size:11px;gap:5px}.personal-membership{padding:17px 15px 0;margin:12px 0}.personal-membership footer{margin:0 -15px;padding:12px 15px}.personal-credits,.personal-storage{padding:15px}.personal-credits>div{gap:7px;flex-wrap:wrap;font-size:11px}.personal-credits .personal-balance{font-size:13px}.personal-credits p{font-size:12px;gap:6px}.personal-menu{padding-top:8px}.personal-menu>button,.personal-mode{min-height:48px;font-size:15px}.personal-trigger .personal-avatar{width:34px;height:34px}.top-actions:has(.personal-trigger)>.primary-button{font-size:0;gap:0;width:36px;min-width:36px;height:36px;padding:0}.topbar:has(.personal-trigger) .topbar-start{min-width:0}.topbar:has(.personal-trigger) .topbar-start strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
++.personal-trigger{display:flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important}
++.personal-avatar{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;border:1px solid #aaf5d926;border-radius:50%;background:#27342e;color:#c9ead8;font-size:16px;font-weight:500;line-height:1;letter-spacing:0}
++.personal-panel[data-slot=popover-content]{width:352px;max-width:calc(100vw - 24px);max-height:min(var(--radix-popover-content-available-height),calc(100dvh - 80px));overflow-y:auto;padding:16px!important;border:1px solid #ffffff14!important;border-radius:16px!important;background:#1f1f1f!important;color:#ededeb;box-shadow:0 24px 64px #0006!important;font-family:var(--font-sans,sans-serif);font-size:14px;line-height:20px;scrollbar-width:thin;overscroll-behavior:contain}
++.personal-panel button{font:inherit;color:inherit;font-weight:400;cursor:pointer}
++.personal-identity{display:flex;align-items:center;gap:12px;width:100%;min-width:0;padding:8px 0 16px;text-align:left;border-radius:8px}
++.personal-identity>span:not(.personal-avatar):not(.personal-role){flex:1;min-width:0}
++.personal-identity strong{display:block;overflow:hidden;font-size:16px;line-height:24px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
++.personal-identity small{display:block;overflow:hidden;margin-top:2px;color:#a5aaa7;font-size:12px;line-height:16px;text-overflow:ellipsis;white-space:nowrap}
++.personal-role{flex:none;padding:4px 8px;border-radius:8px;background:#ffffff08;color:#a5b9ad;font-size:12px;line-height:16px;white-space:nowrap}
++.personal-identity>svg{flex:none;color:#838985}
++.personal-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:16px;border:1px solid #ffffff0d;border-radius:12px;background:#181818}
++.personal-summary-item{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:4px}
++.personal-summary-item>span{color:#9ba39e;font-size:12px;line-height:16px}
++.personal-summary-item>button{display:flex;align-items:center;justify-content:space-between;gap:4px;max-width:100%;min-height:32px;font-size:14px;line-height:20px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
++.personal-summary-item>button>svg{flex:none;color:#838985}
++.personal-storage-summary{grid-column:1 / -1;min-width:0;padding-top:4px}
++.personal-storage-summary>button{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;text-align:left;font-size:12px;line-height:16px}
++.personal-storage-summary>button>svg:first-child{color:#a4b6aa}
++.personal-storage-summary>button>svg:last-child{margin-left:auto;color:#838985}
++.personal-storage-summary p{margin:4px 0 0;color:#9ba39e;font-size:12px;line-height:20px}
++.personal-storage-summary b{color:#d6ded9;font-weight:500}
++.personal-storage-summary p span{display:block;color:#838e87;overflow-wrap:anywhere}
++.personal-retry{grid-column:1 / -1;min-height:32px;color:#e7c38b!important;font-size:12px!important;text-align:left}
++.personal-menu{display:grid;gap:4px;padding:12px 0}
++.personal-menu>button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px;text-align:left;border-radius:8px}
++.personal-menu>button>svg:first-child{box-sizing:content-box;flex:none;width:18px;height:18px;padding:8px;border:1px solid #ffffff0a;border-radius:8px;background:#ffffff04;color:#b4c3ba;stroke-width:1.6}
++.personal-menu>button>span{flex:1;min-width:0}
++.personal-menu strong{display:block;font-size:14px;line-height:20px;font-weight:500}
++.personal-menu small{display:block;margin-top:2px;color:#8f9993;font-size:12px;line-height:16px}
++.personal-menu>button:hover,.personal-identity:hover{background:#ffffff05}
++.personal-menu>button:active{background:#ffffff09}
++.personal-menu .personal-chevron{flex:none;width:14px;height:14px;margin-left:auto;color:#838985}
++.personal-message-count{flex:none;min-width:20px;padding:2px 4px;border-radius:8px;background:#aaf5d9;color:#18352a;font-size:12px;line-height:16px;text-align:center;font-style:normal}
++.personal-logout{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:12px 8px 0;border-top:1px solid #ffffff0d;text-align:left;color:#a5aaa7!important}
++.personal-logout:hover{color:#ededeb!important}
++.personal-logout:disabled{opacity:.6;cursor:wait}
++.personal-panel button:focus-visible,.personal-trigger:focus-visible{outline:2px solid #aaf5d9;outline-offset:3px}
++.billing-entry>button.personal-trigger>.personal-avatar{display:inline-flex}
++@media(max-width:600px){.personal-panel[data-slot=popover-content]{width:336px;padding:12px!important;max-height:calc(100dvh - 80px)}.personal-identity{gap:8px}.personal-role{padding:4px;font-size:12px}.personal-trigger .personal-avatar{width:36px;height:36px}.top-actions:has(.personal-trigger)>.primary-button{width:36px;min-width:36px;height:36px;padding:0;font-size:0;gap:0}.topbar:has(.personal-trigger) .topbar-start{min-width:0}.topbar:has(.personal-trigger) .topbar-start strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
++.personal-identity-name{display:block;max-width:100%;text-align:left}.personal-identity-name strong{max-width:100%;overflow:hidden;text-overflow:ellipsis}.personal-copy-id{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:8px;color:#93a59a!important}.personal-copy-id:hover{background:#ffffff08}.personal-summary-actions{display:flex;grid-column:1 / -1;flex-wrap:wrap;gap:8px}.personal-summary-actions>button{min-height:32px;padding:4px 8px;border:1px solid #ffffff12;border-radius:8px;color:#b2c4b9;font-size:12px;line-height:16px}.personal-support-menu{padding-top:0}.personal-support-menu>button{min-height:48px}.personal-support-menu>button>svg:first-child{padding:4px;border-color:transparent;background:none}.personal-menu[aria-label="工作室管理"]{padding-bottom:4px}
+diff --git a/web/components/personal-center.tsx b/web/components/personal-center.tsx
+--- a/web/components/personal-center.tsx
++++ b/web/components/personal-center.tsx
+@@ -2 +2 @@
+-import { Bell, ChevronRight, Copy, Gift, HelpCircle, LogOut, Mail, Moon, Plug, ReceiptText, Stamp, Sun, UserRound } from 'lucide-react';
++import { Activity, ChevronRight, Copy, HardDrive, HelpCircle, KeyRound, LogOut, Mail, Users } from 'lucide-react';
+@@ -8 +7,0 @@
+-import { TierMark } from './billing-marks';
+@@ -29,3 +28 @@
+-
+-function Avatar() { return <span className="personal-avatar" aria-hidden="true"><i><b>··</b><em>⌣</em></i></span>; }
+-
++function Avatar({ name }: { name: string }) { return <span className="personal-avatar" aria-hidden="true">{Array.from(name.trim())[0] || '我'}</span>; }
+@@ -43,7 +40,22 @@
+- return <><Popover open={open} onOpenChange={next=>{setOpen(next);if(next){setOpenVersion(version=>version+1);props.onRefresh()}}}><PopoverTrigger asChild><button className="personal-trigger" aria-label="打开个人中心" aria-busy={leaving}><Avatar/></button></PopoverTrigger><PopoverContent key={openVersion} ref={panelRef} onOpenAutoFocus={event=>{event.preventDefault();panelRef.current?.scrollTo({top:0});panelRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true})}} align="end" sideOffset={12} collisionPadding={12} className="personal-panel" aria-label="个人中心菜单">
+-  <div className="personal-identity"><Avatar/><div className="personal-identity-text"><strong>{session.user.name}</strong><div><button onClick={()=>void copy()} aria-label="复制账户 UUID" title={session.user.id}>UUID <Copy size={12}/></button><span>|</span><button onClick={()=>{setOpen(false);setPanel('keys')}}>Access key <ChevronRight size={13}/></button></div></div><button className="personal-team" onClick={()=>{setOpen(false);setPanel('team')}}>＋ 工作室成员</button></div>
+-  <section className={`personal-membership${tier?` is-${tier.id}`:''}`}><div>{tier&&<TierMark id={tier.id} size={22}/>}<strong>{tier?`${tier.name}会员`:'尚未开通会员'}</strong>{subscription&&<span>{new Date(subscription.endsAt).toLocaleDateString('zh-CN')} 到期</span>}<button onClick={()=>go(props.onMembership)}>{tier?'查看会员':'开通会员'}</button></div><progress aria-label="本周期会员积分" max={subscription?.monthlyCredits||1} value={account?.subscriptionCredits??0}/><footer><span>{subscription?.source==='developer'?'开发者套餐 · 每 31 天发放积分':subscription?'会员积分每 31 天发放':'为创作选择合适的积分方案'}</span><button onClick={()=>go(props.onMembership)}>查看方案</button></footer></section>
+-  <section className="personal-credits"><div><button className="personal-balance" onClick={()=>go(props.onManage)}>积分余额 <b>{value(account?.balance)}</b> 点 <ChevronRight size={13}/></button><button onClick={()=>go(props.onTopup)}>充值</button><span className="personal-divider">|</span><button disabled title="先扣即将到期的积分，顺序固定">设置消耗顺序</button></div><p>会员订阅积分 {value(account?.subscriptionCredits)} 点 <span>|</span> 通用充值积分 {value(account?.topupCredits)} 点</p><p className="personal-muted">今日与体验积分 {value(account?.allowanceCredits)} 点</p>{props.error?<button className="personal-retry" onClick={props.onRefresh}>积分信息暂不可用，点击重试</button>:<small>生成时按价目冻结积分，确认失败原数退回。</small>}</section>
+-  <section className="personal-storage"><div><span>存储空间</span><button onClick={()=>go(props.onAssets)}>管理资产</button></div>{account?.capacity?<><p><strong>{formatStorage(account.capacity.storageUsedBytes+account.capacity.storageReservedBytes)}</strong><span> / {formatStorage(account.capacity.storageBytesEffective)}</span></p><p className="personal-muted">同时生成 {account.capacity.generationConcurrent} 项 · 成员 {account.capacity.memberCount}/{account.capacity.members} · 密钥 {account.capacity.tokenCount}/{account.capacity.tokens}</p></>:<p><strong>未读取</strong><span> / 会员信息返回后显示配额</span></p>}</section>
+-  <nav className="personal-menu" aria-label="个人中心功能"><button onClick={()=>go(props.onSettings)}><UserRound/><span>个人中心</span><ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onManage)}><ReceiptText/><span>订阅与订单</span><ChevronRight className="personal-chevron"/></button><button disabled><Gift/><span>权益兑换</span><small>暂未开放</small></button><div className="personal-mode" title="目前仅支持深色外观"><Moon/><span>模式切换</span><div aria-label="当前使用深色外观" className="personal-mode-switch"><Sun/><span><Moon/></span></div></div><button disabled><Stamp/><span>AI 水印设置</span><small>暂未接入</small></button><button disabled><Plug/><span>ORAFO Plugin</span><small>暂未接入</small></button><button onClick={()=>go(props.onNotifications)}><Bell/><span>通知</span><ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onMessages)}><Mail/><span>消息</span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onHelp)}><HelpCircle/><span>帮助与反馈</span><ChevronRight className="personal-chevron"/></button><button disabled={leaving} onClick={()=>void signOut()}><LogOut/><span>{leaving?'正在保存并退出…':'退出登录'}</span></button></nav>
+- </PopoverContent></Popover><AccessKeyDialog open={panel==='keys'} owner={session.role==='owner'} onOpenChange={next=>{if(!next)setPanel(null)}} /><WorkspaceTeamDialog open={panel==='team'} owner={session.role==='owner'} onOpenChange={next=>{if(!next)setPanel(null)}} /></>;
++ return <><Popover open={open} onOpenChange={next=>{setOpen(next);if(next){setOpenVersion(version=>version+1);props.onRefresh()}}}>
++ <PopoverTrigger asChild><button className="personal-trigger" aria-label="打开个人中心" aria-busy={leaving}><Avatar name={session.user.name}/></button></PopoverTrigger>
++ <PopoverContent key={openVersion} ref={panelRef} onOpenAutoFocus={event=>{event.preventDefault();panelRef.current?.scrollTo({top:0});panelRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true})}} align="end" sideOffset={12} collisionPadding={12} className="personal-panel" aria-label="个人中心菜单">
++  <div className="personal-identity"><Avatar name={session.user.name}/><span><button className="personal-identity-name" onClick={()=>go(props.onSettings)} aria-label="个人中心"><strong>{session.user.name}</strong></button><small>{session.workspace.name}</small></span><button className="personal-copy-id" onClick={()=>void copy()} aria-label="复制账户 UUID" title={session.user.id}><Copy size={16}/></button></div>
++  <section className="personal-summary" aria-label="工作室账户概况">
++   <div className="personal-summary-item"><span>会员方案</span><button onClick={()=>go(props.onMembership)}>{account?(tier?`${tier.name}会员`:'尚未开通'):'未读取'}<ChevronRight size={13}/></button></div>
++   <div className="personal-summary-item"><span>可用积分</span><button onClick={()=>go(props.onManage)}>{value(account?.balance)}<ChevronRight size={13}/></button></div>
++   <div className="personal-storage-summary"><button onClick={()=>go(props.onAssets)}><HardDrive size={14}/>工作室存储<ChevronRight size={13}/></button><p>{account?.capacity?<><b>{formatStorage(account.capacity.storageUsedBytes+account.capacity.storageReservedBytes)}</b> / {formatStorage(account.capacity.storageBytesEffective)}<span>已含上传预留 {formatStorage(account.capacity.storageReservedBytes)}</span></>:<span>空间信息未读取</span>}</p></div>
++   <div className="personal-summary-actions"><button onClick={()=>go(props.onTopup)}>积分加油包</button><button onClick={()=>go(props.onManage)}>订阅与订单</button></div>
++   {props.error&&<button className="personal-retry" onClick={props.onRefresh}>账户信息暂不可用，重试</button>}
++  </section>
++  <nav className="personal-menu" aria-label="工作室管理">
++   <button aria-label="工作室成员" onClick={()=>{setOpen(false);setPanel('team')}}><Users size={18}/><span><strong>工作室成员</strong><small>查看成员与角色</small></span><ChevronRight className="personal-chevron"/></button>
++   <button aria-label="访问密钥" onClick={()=>{setOpen(false);setPanel('keys')}}><KeyRound size={18}/><span><strong>访问密钥</strong><small>查看已有密钥与授权范围</small></span><ChevronRight className="personal-chevron"/></button>
++  </nav>
++  <nav className="personal-menu personal-support-menu" aria-label="创作与支持">
++   <button aria-label={props.messageUnread?`消息，${props.messageUnread} 条未读`:'消息'} onClick={()=>go(props.onMessages)}><Mail size={18}/><span><strong>消息</strong><small>工作室公告与更新</small></span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button>
++   <button aria-label="创作动态" onClick={()=>go(props.onNotifications)}><Activity size={18}/><span><strong>创作动态</strong><small>回看近期制作进展</small></span><ChevronRight className="personal-chevron"/></button>
++   <button aria-label="帮助与反馈" onClick={()=>go(props.onHelp)}><HelpCircle size={18}/><span><strong>帮助与反馈</strong><small>使用指南与常见问题</small></span><ChevronRight className="personal-chevron"/></button>
++  </nav>
++  <button className="personal-logout" disabled={leaving} onClick={()=>void signOut()}><LogOut size={16}/>{leaving?'正在保存并退出…':'退出登录'}</button>
++ </PopoverContent></Popover><AccessKeyDialog open={panel==='keys'} owner={session.role==='owner'} onOpenChange={next=>{if(!next)setPanel(null)}}/><WorkspaceTeamDialog open={panel==='team'} owner={session.role==='owner'} onOpenChange={next=>{if(!next)setPanel(null)}}/></>;
+diff --git a/web/components/platform-messages.tsx b/web/components/platform-messages.tsx
+--- a/web/components/platform-messages.tsx
++++ b/web/components/platform-messages.tsx
+@@ -41,0 +42 @@
++import './message-reading-polish.css';
+diff --git a/web/components/studio-home-polish.css b/web/components/studio-home-polish.css
+--- /dev/null
++++ b/web/components/studio-home-polish.css
+@@ -0,0 +1,187 @@
++/* Local home composition. Keep the existing creator workflows and brand. */
++.concept-home.studio-home-polish {
++  min-width: 0;
++  padding: 32px 32px 64px;
++}
++
++.concept-home.studio-home-polish .studio-start {
++  width: 100%;
++  max-width: 960px;
++  margin: 0 auto 32px;
++}
++
++.concept-home.studio-home-polish .home-greeting {
++  max-width: 680px;
++  margin: 0 0 24px;
++  color: var(--text-1, #ededed);
++  font-size: 30px;
++  font-weight: 600;
++  line-height: 36px;
++  letter-spacing: -.02em;
++  text-wrap: balance;
++}
++
++.concept-home.studio-home-polish .prompt-surface {
++  min-height: 176px;
++  padding: 24px 24px 16px;
++  border: 1px solid #ffffff1a;
++  border-radius: 16px;
++  background: #1f1f1f;
++  box-shadow: 0 8px 32px #00000010;
++}
++
++.concept-home.studio-home-polish .prompt-surface:focus-within {
++  border-color: #ffffff40;
++}
++
++.concept-home.studio-home-polish textarea.home-idea {
++  font-size: 16px;
++  line-height: 24px;
++}
++
++.concept-home.studio-home-polish .prompt-dock {
++  margin-top: 16px;
++}
++
++.concept-home.studio-home-polish .prompt-submit {
++  min-height: 44px;
++  padding: 8px 16px;
++  border-radius: 8px;
++  font-size: 14px;
++  font-weight: 600;
++}
++
++.concept-home.studio-home-polish .creation-paths {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 16px;
++  margin: 0 0 16px;
++}
++
++.concept-home.studio-home-polish .creation-path {
++  min-width: 0;
++  min-height: 96px;
++  gap: 16px;
++  padding: 16px;
++  border: 1px solid #ffffff12;
++  border-radius: 16px;
++  background: #181818;
++}
++
++.concept-home.studio-home-polish .creation-path > img {
++  width: 96px;
++  height: 64px;
++  border-radius: 8px;
++}
++
++.concept-home.studio-home-polish .creation-path h2 {
++  margin: 0 0 4px;
++  font-size: 16px;
++  line-height: 24px;
++}
++
++.concept-home.studio-home-polish .creation-path p {
++  color: #a3a3a3;
++  font-size: 12px;
++  line-height: 16px;
++  text-wrap: pretty;
++}
++
++.concept-home.studio-home-polish .creative-tools {
++  display: grid;
++  grid-template-columns: repeat(5, minmax(0, 1fr));
++  gap: 16px;
++  margin: 0 0 40px;
++  padding: 0;
++  overflow: visible;
++}
++
++.concept-home.studio-home-polish .creative-tool {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  gap: 8px;
++  min-width: 0;
++  min-height: 112px;
++  height: auto;
++  padding: 16px 12px;
++  border: 1px solid #ffffff12;
++  border-radius: 16px;
++  background: #181818;
++}
++
++.concept-home.studio-home-polish .creative-tool strong {
++  color: #d4d4d4;
++  font-size: 14px;
++  line-height: 20px;
++  font-weight: 500;
++}
++
++.concept-home.studio-home-polish :is(.creation-path, .creative-tool) {
++  transition: background-color 300ms cubic-bezier(.22,1,.36,1), border-color 300ms cubic-bezier(.22,1,.36,1);
++}
++
++.concept-home.studio-home-polish :is(.creation-path, .creative-tool):hover {
++  border-color: #ffffff29;
++  background: #1f1f1f;
++}
++
++.concept-home.studio-home-polish :is(button, textarea):focus-visible {
++  outline: 2px solid var(--accent, #9ae7cf);
++  outline-offset: 4px;
++}
++
++.concept-home.studio-home-polish .section-row {
++  margin-bottom: 24px;
++}
++
++.concept-home.studio-home-polish .section-row h2 {
++  font-size: 20px;
++  line-height: 28px;
++  font-weight: 500;
++}
++
++.concept-home.studio-home-polish .editorial-gallery {
++  gap: 16px;
++}
++
++.concept-home.studio-home-polish .editorial-image {
++  border-radius: 16px;
++}
++
++.concept-home.studio-home-polish .resume-strip {
++  margin-top: 40px;
++  padding-top: 24px;
++}
++
++@media (max-width: 1050px) {
++  .concept-home.studio-home-polish { padding: 24px 24px 48px; }
++  .concept-home.studio-home-polish .creation-path { gap: 12px; padding: 12px; }
++  .concept-home.studio-home-polish .creation-path > img { width: 64px; height: 64px; }
++  .concept-home.studio-home-polish .creative-tools { gap: 12px; }
++}
++
++@media (max-width: 767px) {
++  .concept-home.studio-home-polish { padding: 24px 16px 40px; }
++  .concept-home.studio-home-polish .studio-start { margin-bottom: 24px; }
++  .concept-home.studio-home-polish .home-greeting { margin-bottom: 24px; font-size: 24px; line-height: 32px; }
++  .concept-home.studio-home-polish .prompt-surface { padding: 16px; }
++  .concept-home.studio-home-polish .creation-paths { grid-template-columns: minmax(0, 1fr); gap: 12px; }
++  .concept-home.studio-home-polish .creation-path { min-height: 88px; gap: 16px; padding: 12px 16px; }
++  .concept-home.studio-home-polish .creative-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 32px; }
++  .concept-home.studio-home-polish .creative-tool { min-height: 104px; }
++  .concept-home.studio-home-polish .creative-tool:last-child { grid-column: 1 / -1; flex-direction: row; gap: 24px; min-height: 88px; }
++  .concept-home.studio-home-polish .creative-tool strong { font-size: 12px; line-height: 16px; }
++  .concept-home.studio-home-polish .section-row { gap: 12px; margin-bottom: 16px; }
++  .concept-home.studio-home-polish .section-row h2 { font-size: 18px; line-height: 28px; }
++  .concept-home.studio-home-polish .discovery-heading { flex-wrap: wrap; gap: 12px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .concept-home.studio-home-polish :is(.creation-path, .creative-tool) { transition: none; }
++}
++
++.concept-home.studio-home-polish .home-greeting > span { display: inline-block; }
++@media(max-width:699px) { .concept-home.studio-home-polish .home-greeting { font-size:24px; line-height:32px; } .concept-home.studio-home-polish .home-greeting > span { display:block; white-space:nowrap; } }
++@media(max-width:359px) { .concept-home.studio-home-polish .home-greeting { font-size:20px; line-height:28px; } }
+diff --git a/web/components/studio-home.tsx b/web/components/studio-home.tsx
+--- a/web/components/studio-home.tsx
++++ b/web/components/studio-home.tsx
+@@ -16,0 +17 @@
++import './studio-home-polish.css';
+@@ -80 +81 @@
+- return <div className="new-studio-home concept-home">
++ return <div className="new-studio-home concept-home studio-home-polish">
+@@ -83 +84 @@
+-   <h1 className="home-greeting">写一句话，做成图片、短片或短剧</h1>
++   <h1 className="home-greeting"><span>写一句话，</span><span>做成图片、短片或短剧</span></h1>
+diff --git a/web/components/studio-sidebar-support.css b/web/components/studio-sidebar-support.css
+--- /dev/null
++++ b/web/components/studio-sidebar-support.css
+@@ -0,0 +1,10 @@
++.studio-sidebar .side-footer{gap:4px;padding-top:12px;padding-bottom:12px}
++.studio-sidebar .side-footer button{min-height:44px;border-radius:12px;gap:12px;color:#a1a1aa;font-size:14px;line-height:20px;font-weight:500;transition:color 300ms cubic-bezier(.22,1,.36,1),background-color 300ms cubic-bezier(.22,1,.36,1)}
++.studio-sidebar .side-footer button:hover{color:#f4f4f5;background:#272727}
++.studio-sidebar .side-footer button:focus-visible{outline:2px solid #a7e8d0;outline-offset:2px}
++.studio-sidebar .side-footer button[aria-current=page]{color:#d1fae5;background:#1f1f1f}
++.studio-sidebar .side-footer button>svg{flex-shrink:0;width:18px;height:18px;stroke-width:1.6}
++.studio-sidebar .side-footer button>span:not(.side-unread){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
++.studio-sidebar .side-footer button:last-child{margin-top:8px;background:#1f1f1f;border:1px solid #313131;color:#e4e4e7}
++.studio-sidebar .side-footer .side-unread{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:8px;background:#313131;color:#b2e7d3;font-size:12px;line-height:16px}
++@media(prefers-reduced-motion:reduce){.studio-sidebar .side-footer button{transition:none}}
+diff --git a/web/components/studio-sidebar.tsx b/web/components/studio-sidebar.tsx
+--- a/web/components/studio-sidebar.tsx
++++ b/web/components/studio-sidebar.tsx
+@@ -1,0 +2 @@
++import './studio-sidebar-support.css';
+diff --git a/web/components/workspace-overview.tsx b/web/components/workspace-overview.tsx
+--- /dev/null
++++ b/web/components/workspace-overview.tsx
+@@ -0,0 +1,57 @@
++"use client";
++
++import { useEffect, useState, type ReactNode } from 'react';
++import { ModelStatus } from './model-status';
++import { getCapabilities, getUsage, type Capability, type Usage } from '@/lib/orafo/runtime';
++import { ArrowUpRight, FolderOpen, Layers, Settings2, ShieldCheck } from 'lucide-react';
++import './workspace-settings.css';
++
++export function WorkspaceOverview({ userName, workspaceName, owner, projectCount, hooksLabel, onAssets, onHooks, children }: {
++ userName: string;
++ workspaceName: string;
++ owner: boolean;
++ projectCount: number;
++ hooksLabel: string;
++ onAssets: () => void;
++ onHooks: () => void;
++ children: ReactNode;
++}) {
++ return <section className="workspace-overview" aria-label="工作室概况">
++  <div className="workspace-overview-identity">
++   <span className="workspace-overview-avatar" aria-hidden="true">{userName.slice(0, 1)}</span>
++   <div><strong>{userName}</strong><span>{workspaceName}</span></div>
++   <small><ShieldCheck size={14}/>{owner ? '所有者' : '工作室成员'}</small>
++  </div>
++  <div className="workspace-overview-resources">
++   <div><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
++   <button type="button" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
++  </div>
++  <section className="workspace-overview-preferences" aria-label="工作室偏好">
++   <h2>工作室偏好</h2>
++   <button type="button" onClick={onHooks}><span className="workspace-overview-option-icon"><Settings2 size={18}/></span><span><strong>创作流程 Hooks</strong><small>{hooksLabel}</small></span><ArrowUpRight size={16}/></button>
++   <div className="workspace-overview-appearance"><span>界面外观</span><span><i/>炭黑与薄荷绿</span></div>
++  </section>
++  <details className="workspace-overview-usage"><summary>用量与模型状态</summary><div>{children}</div></details>
++  <p className="workspace-overview-note">这里显示当前登录的工作室。项目与素材沿各自的保存记录继续，切换页面不会开始制作。</p>
++ </section>;
++}
++
++
++type UsageState = { capabilities: Capability[]; usage: Usage } | 'error' | null;
++
++// Keep retry state inside the settings view so a UI refresh does not change
++// the creator page's hook signature or reset its existing editing state.
++export function WorkspaceUsage({ initial }: { initial: UsageState }) {
++ const [state, setState] = useState<UsageState>(initial);
++ const [version, setVersion] = useState(0);
++ useEffect(() => {
++  if (version === 0) { setState(initial); return; }
++  let active = true;
++  setState(null);
++  Promise.all([getCapabilities(), getUsage()]).then(([capabilities, usage]) => { if (active) setState({ capabilities, usage }); }, () => { if (active) setState('error'); });
++  return () => { active = false; };
++ }, [initial, version]);
++ if (state === 'error') return <div className="workspace-overview-load" role="alert"><span>用量与模型状态暂时无法读取</span><button type="button" onClick={() => setVersion(value => value + 1)}>重新读取</button></div>;
++ if (state) return <ModelStatus capabilities={state.capabilities} usage={state.usage}/>;
++ return <div className="workspace-overview-skeleton" role="status"><span className="sr-only">正在读取用量与模型状态</span><i/><i/><i/></div>;
++}
+diff --git a/web/components/workspace-settings.css b/web/components/workspace-settings.css
+--- /dev/null
++++ b/web/components/workspace-settings.css
+@@ -0,0 +1,54 @@
++.account-settings.workspace-settings{width:min(640px,calc(100vw - 32px));max-width:640px;max-height:min(800px,calc(100dvh - 32px));padding:24px;gap:24px;overflow:auto;background:#181818;border:1px solid #313131;border-radius:24px;color:#f4f4f5}
++.workspace-settings .settings-head{padding:0 32px 0 0;gap:8px;text-align:left}
++.workspace-settings .settings-title{font-size:24px;line-height:32px;font-weight:600;overflow-wrap:anywhere;text-wrap:balance}
++.workspace-settings .settings-panes{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1f1f1f;border:1px solid #313131}
++.workspace-settings .settings-panes button{flex:1;min-width:0;min-height:40px;padding:8px 12px;border:0;border-radius:8px;color:#a1a1aa;font:inherit;font-size:14px;line-height:20px;white-space:normal;transition:background-color 300ms cubic-bezier(.22,1,.36,1),color 300ms cubic-bezier(.22,1,.36,1)}
++.workspace-settings .settings-panes button.is-on{background:#313131;color:#f4f4f5}
++.workspace-overview{display:grid;gap:24px;min-width:0;text-align:left}
++.workspace-overview-identity{display:flex;align-items:center;gap:12px;min-width:0}
++.workspace-overview-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;background:#272727;color:#b2e7d3;border:1px solid #313131;border-radius:16px;font-size:20px;line-height:28px}
++.workspace-overview-identity>div{display:grid;gap:4px;min-width:0;flex:1}
++.workspace-overview-identity strong{font-size:16px;line-height:24px;font-weight:600;overflow-wrap:anywhere}
++.workspace-overview-identity>div>span{font-size:12px;line-height:16px;color:#a1a1aa;overflow-wrap:anywhere}
++.workspace-overview-identity>small{display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;color:#b2e7d3;flex-shrink:0}
++.workspace-overview-resources{display:grid;grid-template-columns:1fr 1fr;gap:12px}
++.workspace-overview-resources>div,.workspace-overview-resources>button{display:grid;grid-template-columns:20px 1fr;align-content:start;align-items:center;gap:8px 8px;min-width:0;min-height:96px;padding:16px;border:1px solid #313131;border-radius:16px;background:#1f1f1f;text-align:left;color:inherit;font:inherit}
++.workspace-overview-resources>button{cursor:pointer;transition:background-color 300ms cubic-bezier(.22,1,.36,1)}
++.workspace-overview-resources>button:hover{background:#272727}
++.workspace-overview-resources>div>svg,.workspace-overview-resources>button>svg{color:#a1a1aa}
++.workspace-overview-resources>div>span,.workspace-overview-resources>button>span{font-size:12px;line-height:16px;color:#a1a1aa}
++.workspace-overview-resources strong{display:flex;align-items:center;gap:8px;grid-column:1/-1;font-size:20px;line-height:28px;font-weight:600}
++.workspace-overview-resources strong small{font-size:12px;line-height:16px;font-weight:400;color:#a1a1aa}
++.workspace-overview-resources>button strong{font-size:14px;line-height:20px}
++.workspace-overview-preferences{display:grid;gap:12px}
++.workspace-overview-preferences h2{margin:0;font-size:12px;line-height:16px;color:#a1a1aa;font-weight:500}
++.workspace-overview-preferences>button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px;background:#1f1f1f;border:1px solid #313131;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:background-color 300ms cubic-bezier(.22,1,.36,1)}
++.workspace-overview-preferences>button:hover{background:#272727}
++.workspace-overview-option-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:8px;background:#272727;color:#b2e7d3}
++.workspace-overview-preferences>button>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
++.workspace-overview-preferences strong{font-size:14px;line-height:20px;font-weight:500}
++.workspace-overview-preferences small{font-size:12px;line-height:16px;color:#a1a1aa;overflow-wrap:anywhere}
++.workspace-overview-preferences>button>svg{flex-shrink:0;color:#a1a1aa}
++.workspace-overview-appearance{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;font-size:12px;line-height:16px;color:#a1a1aa}
++.workspace-overview-appearance>span:last-child{display:flex;align-items:center;gap:8px;color:#d4d4d8}
++.workspace-overview-appearance i{display:block;width:8px;height:8px;border-radius:100%;background:#b2e7d3}
++.workspace-overview-usage{border:1px solid #313131;border-radius:12px;background:#1f1f1f;min-width:0}
++.workspace-overview-usage>summary{padding:16px;font-size:14px;line-height:20px;cursor:pointer;color:#d4d4d8}
++.workspace-overview-usage>div{padding:0 16px 16px}
++.workspace-overview-usage .model-status{padding:0;border:0;margin:0;background:transparent}
++.workspace-overview-note{margin:0;font-size:12px;line-height:20px;color:#a1a1aa;text-wrap:pretty}
++.workspace-settings .settings-foot{display:flex;gap:12px;justify-content:space-between;padding:0;margin:0;border:0}
++.workspace-settings .settings-foot button{min-height:44px;font-size:14px;line-height:20px}
++.workspace-settings button:focus-visible,.workspace-overview-usage>summary:focus-visible{outline:2px solid #a7e8d0;outline-offset:4px}
++.workspace-overview-load{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;line-height:20px;color:#a1a1aa}
++.workspace-overview-load button{min-height:44px;padding:8px 12px;border:1px solid #313131;border-radius:8px;color:#f4f4f5;background:#272727}
++.workspace-overview-skeleton{display:grid;gap:8px}
++.workspace-overview-skeleton i{display:block;height:16px;background:#313131;border-radius:4px;opacity:.65}
++.workspace-overview-skeleton i:nth-child(2){width:80%}
++.workspace-overview-skeleton i:nth-child(3){width:60%}
++.activity-dialog.info-dialog{width:min(640px,calc(100vw - 32px));max-width:640px;max-height:calc(100dvh - 32px);overflow:auto;align-items:stretch;text-align:left;padding:24px;gap:24px;background:#181818;border:1px solid #313131;border-radius:24px}
++.activity-dialog .dialog-symbol{display:none}
++.activity-dialog [data-slot=dialog-header]{text-align:left;align-items:flex-start;gap:8px}
++.activity-dialog .notification-content{margin:0;width:100%;padding:0;max-height:none}
++@media(max-width:479px){.account-settings.workspace-settings,.activity-dialog.info-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;border-radius:16px;gap:16px}.workspace-overview{gap:16px}.workspace-overview-identity{flex-wrap:wrap}.workspace-overview-identity>small{margin-left:60px}.workspace-overview-resources{gap:8px}.workspace-overview-resources>div,.workspace-overview-resources>button{padding:12px;min-height:96px}.workspace-settings .settings-title{font-size:20px;line-height:28px}.workspace-settings .settings-panes button{padding:8px;font-size:12px;line-height:16px}.workspace-overview-appearance{align-items:flex-start;flex-direction:column;gap:8px}.workspace-settings .settings-foot{gap:8px}.workspace-settings .settings-foot button{flex:1;padding:8px}}
++@media(prefers-reduced-motion:reduce){.workspace-settings *{transition:none!important;animation:none!important}}

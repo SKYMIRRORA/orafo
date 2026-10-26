@@ -32,6 +32,10 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-26，R-1026-07：用户授权审核合并各分支、完善设计和工程治理、排查安全与交互并修复；从最新主线独立审查，逐分支核祖先/等价实现和未提交归属。原共享WIP/R12既有合并与数据保留；先复现再修复验证，不把局部审计当全系统无漏洞，不扩大费用/采用/unknown重派或共享部署。
 
 
+- 2026-10-26，R-1026-05/R-1026-06：用新设计技能优化个人菜单、设置/动态、首页/空画布和五档订阅；多开发聊天须将已验证改动统一交付当前电脑localhost:5173，并核实际资源版本。保已确认品牌/订阅业务、原共享WIP和API/worker/数据库；actual API不兼容时不得整包覆盖或假报预览为主站。
+
+- 2026-10-26，R-1026-04：按用户指定给本机和 qianye@10.88.0.6 安装 elayadesign/ai-design-skills 的 landing-page-design、design-to-motion，固定同一上游版本并核对原始字节；技能放各机 Codex 用户目录，不随 ORAFO 源码同步。文件安装已完成，下一轮发现与具体设计效果单独核对，不当产品创作技能已上线，不扩费用、采用或部署权限。
+
 - 2026-10-26，R-1026-02合并更新：用户授权将任务成果集成最新GitHub master；独立集成、保两方源码/交接并重建投影，检查后普通推送/回读，不碰原目录WIP或共享部署。架构咨询临时R01撞号仅校正为R03，主线CodeGraph R01保持，不当用户改口。
 
 - 2026-10-26，R-1026-01进度前进：用户在安装完成后明确“建立索引”，沿原编号为两机 ORAFO 的三个实际工作目录建本地代码图。仅写被忽略的 .codegraph/、根 codegraph.json 与本地 Git 排除，显式排除独立仓库/数据/产物且 includeIgnored 为空；保原 WIP/index/hooks/服务和遥测关闭。三目录建图及真实 CLI 查询均通过，本机当前图的 MCP 查询也通过；远端 MCP 补验因后续 SSH 中断未运行，不倒写安装阶段为已索引，原费用/采用/unknown 门禁保持，详见原固定交接。
@@ -60,6 +64,7 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-26，R-1018-14继续：CLI/MCP按完整创作任务设计，复用真实平台能力、原Run/Take与领域入口；生成准备仅报价预览、不锁价或批准，缺/错身份回执不报成功，分页不漏原任务，等待取消不取消平台Run。stdio与HTTP MCP及小拍分责，原权限/费用/采用/首帧/unknown保持；本轮适配层实现和隔离验证不当共享部署或付费质量验收。
 
 - 2026-10-26，R-1026-04：按用户指定给本机和 qianye@10.88.0.6 安装 elayadesign/ai-design-skills 的 landing-page-design、design-to-motion，固定同一上游版本并核对原始字节；技能放各机 Codex 用户目录，不随 ORAFO 源码同步。文件安装已完成，下一轮发现与具体设计效果单独核对，不当产品创作技能已上线，不扩费用、采用或部署权限。
+
 
 - 2026-10-25，R-1024-03继续全面优化第五批：EPUB仅无CSS文字profile，原DOCX十字段/EPUB十二字段出处不混，不存二进制。独立手稿/ABA与原scope保持，已受理写不假取消；明确同值重存只fresh整理projection，原ID/body/revision不重写。board.item.delete仅明确提供绑定entity水位才额外核该版本，旧仅item路径及原成功/拒绝回执保持。最终全Web/同包32App/191Go分列，未部署/真实书稿或用户品质不冒认；PDF仅隔离资格探针、情绪比较独立继续，费用采用unknown/shared/R12不扩。 10-26合最新211864后的4250Web/32App/192Go另已复验，最新主线交付回执见固定交接，未冒称本机共享部署。
 

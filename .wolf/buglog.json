@@ -19503,7 +19503,7 @@
     {
       "id": "bug-20261026-skill-install-progress-anchor",
       "timestamp": "2026-10-26T08:35:33.012542+00:00",
-      "error_message": "features:build: R-1026-04 未关联到模块进度；随后 D-BASE-144 来源原文已改变或定位不唯一",
+      "error_message": "features:build: R-1026-01 未关联到模块进度；随后 D-BASE-144 来源原文已改变或定位不唯一",
       "file": "docs/design/2026-10-20-module-progress.md",
       "root_cause": "开发工具安装仅文末补注不被模块解析器识别；加入既有仓库同步模块后，两个既有操作仍引用旧整行锚点。",
       "fix": "将安装编号关联既有模块，人工核对该行原有Git行为未变并更新关联细项原文锚点，然后重新生成检查；不新增产品模块。",
@@ -19847,15 +19847,168 @@
       "error_message": "Delivery merge helper hit spawnSync git ENOBUFS reading the existing large buglog; first resolved STATUS remained staged and no business source was changed.",
       "file": ".wolf/buglog.json; external resolve-delivery-merge.mjs helper",
       "root_cause": "Node execFileSync default output buffer is smaller than the existing buglog; a broad exception printed excess diagnostic text.",
-      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero.",
+      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero. Later Git staging from backend cwd failed pathspec; split root Git and backend build operations, explicitly checked stage result, and committed complete generated inputs asfb3c3b0c. No business source was lost. Final source-anchor rebind once failed fs.open UNKNOWN(-4094) on feature-details-production.json. Git/worktree and valid438-item JSON remained present; C volume Healthy with309GB free. Same unmodified rebind retry succeeded and831 feature check passed; underlying transient cause unconfirmed, not attributed to cleanup.",
       "tags": [
         "R-1023-04",
         "delivery",
         "tooling",
         "ENOBUFS"
       ],
+      "occurrences": 3,
+      "last_seen": "2026-10-26T10:21:01.314Z"
+    },
+    {
+      "id": "r04-g5-51f-image-batch-resource-timeout-20261026",
+      "timestamp": "2026-10-26T10:15:58.905Z",
+      "error_message": "Full merged Web run: unchanged 200 confirmed batch rejection fixture timed out at original5000ms while other compilation was active;4437PASS/1FAIL/3originalSKIP.",
+      "file": "web/lib/orafo/image-batch.test.ts:296",
+      "root_cause": "No related source diff from fca to51f; Map/WebCrypto200-record validation is load-sensitive. Concurrency is a supported explanation, not a proven sole cause.",
+      "fix": "Keep first failure. With original source/assertions/timeout, isolated file84PASS and target1055.77ms; whole suite maxWorkers2 then4438PASS/3originalSKIP with no concurrent own compilation. Do not inflate timeout or replace error evidence.",
+      "tags": [
+        "R-1023-04",
+        "test",
+        "resource",
+        "WebCrypto"
+      ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T09:25:30.378Z"
+      "last_seen": "2026-10-26T10:15:58.905Z"
+    },
+    {
+      "id": "bug-20261026-frontend-source-not-live",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "多个开发聊天已改代码，但localhost:5173仍显示旧UI",
+      "file": "scripts/frontend-live-source.mjs",
+      "root_cause": "主站由旧共享2041dirty的Vite提供，任务工作树与历史其他机器静态发布回执没有接上本机实际运行源。",
+      "fix": "先核actual服务/API和原WIP，冻结完整基线，兼容移植21UI，使用受控plan/apply/status与公开版本回读；不整包挂缺108接口的旧API。",
+      "tags": [
+        "delivery",
+        "multi-chat",
+        "live-ui"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-activity-partial-read",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "动态读取失败只能关掉重开，部分缺口易与没有任务混淆",
+      "file": "web/components/activity-notices.tsx",
+      "root_cause": "组件未独立展示部分读取note与确定空态，也没有明确重读动作。",
+      "fix": "添加原GET重试、骨架、实际状态和缺口说明；失败保已有列表，不派新任务。",
+      "tags": [
+        "ui",
+        "activity",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-frontend-publisher-startup",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "CLI listen后状态读取失败可遗留占用端口；actual dist的images/SOURCES.md被拒绝",
+      "file": "scripts/frontend-delivery.mjs",
+      "root_cause": "可失败的状态观察位于listen之后；静态资源白名单遗漏公共图片来源说明Markdown。",
+      "fix": "启动前完成状态读取并在异常关闭监听；公开.md仅按text/plain保留，新增实际CLI退出与Markdown来源回归。",
+      "tags": [
+        "delivery",
+        "startup",
+        "attribution"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-membership-heading-cascade",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "实际订阅页标题偏右，320首页标题拆开图片；同源CSS需要多次精修",
+      "file": "web/components/billing-membership.css",
+      "root_cause": "新增末段membership-heading align-items:flex-end覆盖既有居中；手机标题没有按语义断句。",
+      "fix": "核实际主站computedStyle而非只看源码，修正后段居中，首页用语义span在手机两行并固定合理字级；21UI后仅三文件及一CSS的CAS精修，实际回读中心和320几何。",
+      "tags": [
+        "ui",
+        "css",
+        "responsive",
+        "repeated-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-ui-fixture-isolation",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "首轮UI三项失败：旧登录名称定位超时、cache/bootstrap未处理、StrictMode吞掉首个失败读取",
+      "file": "e2e/personal-center.spec.ts",
+      "root_cause": "旧billing依赖真实隔离登录流程且标签已变，复用help夹具未开缓存scope；只失败一次的模拟被StrictMode首个已取消effect消费。",
+      "fix": "账单改用完整隔离prepare并保原owner/editor与订单mock；显式缓存GET夹具，失败保持到用户重试；最终4项全通过，零真实业务写。",
+      "tags": [
+        "test",
+        "fixtures",
+        "strictmode"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-review-patch-context-whitespace",
+      "timestamp": "2026-10-26T09:55:07.861938+00:00",
+      "error_message": "git diff --cached --check flags serialized unified-patch blank context as trailing whitespace",
+      "file": "deploy/frontend-overlays/R-1026-03-legacy-ui.patch",
+      "root_cause": "Unified diff blank context lines are a single meaningful space; adding that patch as text makes the outer Git check flag them.",
+      "fix": "Generate an LF-normalized zero-context review patch, retain exact source hashes in JSON, and document --unidiff-zero for direct application; do not weaken source whitespace checks.",
+      "tags": [
+        "git",
+        "review-artifact",
+        "patch"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:55:07.861938+00:00"
+    },
+    {
+      "id": "bug-20261026-merge-file-conflict-count",
+      "timestamp": "2026-10-26T10:05:15.609395+00:00",
+      "error_message": "Merge helper treated git merge-file exit 2 as an execution error; package.json was still unresolved before an attempted features command",
+      "file": ".local/ui-main-sync-20261026/resolve-merge.py",
+      "root_cause": "git merge-file positive exits below 128 report the number of conflicts, not only the value 1; shell continued after Python failure.",
+      "fix": "Accept conflict counts 0..127, resolve hunks from preserved three-way inputs, stop immediately on helper errors, merge package scripts before running npm, then validate JSON and rebuild projections.",
+      "tags": [
+        "git",
+        "merge",
+        "workflow"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:05:15.609395+00:00"
+    },
+    {
+      "id": "R1026-billing-temporary-budget-20261026",
+      "timestamp": "2026-10-26T10:24:58.474Z",
+      "error_message": "Temporary QA configuration exhausted its 90000ms aggregate billing test budget during the mobile matrix.",
+      "file": "e2e/billing.spec.ts and local QA configuration",
+      "root_cause": "The temporary QA configuration used 90 seconds, below the repository Playwright configuration of 120 seconds. The full multi-viewport test reached mobile capture without an assertion failure before the aggregate timeout.",
+      "fix": "Kept the first failed screenshots and report. Repeated the unchanged billing test with the original repository 120-second budget and separate output directory: PASS in 58.3 seconds, no skipped checks or retries. The other three UI cases passed in the original run.",
+      "tags": [
+        "R-1026-05",
+        "R-1026-06",
+        "browser",
+        "test-budget"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.474Z"
+    },
+    {
+      "id": "R1026-merge-helper-large-buglog-20261026",
+      "timestamp": "2026-10-26T10:24:58.474Z",
+      "error_message": "Local merge helper git show hit spawnSync ENOBUFS; dependent features generation then encountered unresolved JSON.",
+      "file": "local delivery merge helper and .wolf/buglog.json",
+      "root_cause": "The shared bug log exceeded Node child_process default 1 MiB output limit. The shell command did not immediately stop after the helper failed.",
+      "fix": "Set a bounded 16 MiB buffer, retained both three-way inputs and all bug IDs, made the already-resolved status step resumable, and gated every dependent command on success. Regenerated 831 feature details and passed features:check.",
+      "tags": [
+        "R-1026-06",
+        "merge",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.474Z"
     }
   ]
 }
