@@ -54,7 +54,7 @@ import { WorkspaceAssets } from '@/components/canvas/workspace-assets';
 import { WorkspaceActivity } from '@/components/canvas/workspace-activity';
 import { RunTraceDialog } from '@/components/run-trace-dialog';
 import type { RunTraceScope } from '@/lib/orafo/run-trace';
-import { runTraceSessionIsCurrent } from '@/lib/orafo/run-trace-context';
+import { readRunTraceFocus, runTraceFocusIsCurrent, runTraceSessionIsCurrent } from '@/lib/orafo/run-trace-context';
 import { resolveTimelineUsageLocation, type TimelineLocationRequest, type TimelineUsageLocation } from '@/lib/orafo/timeline-location';
 import { WorkspaceAnchors } from '@/components/canvas/workspace-anchors';
 import { ScriptPreparation } from '@/components/canvas/script-preparation';
@@ -152,6 +152,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const traceContextKey = JSON.stringify([...viewScope, traceSessionGeneration]);
  const traceContextRef = useRef(traceContextKey); traceContextRef.current = traceContextKey;
  const traceAlive = useRef(true);
+ const nodeFocusEpoch = useRef(0);
  const [runTrace, setRunTrace] = useState<{ scope: RunTraceScope; contextKey: string; sessionGeneration: number; expectedTakeId?: string } | null>(null);
  const runTraceRef = useRef(runTrace); runTraceRef.current = runTrace;
  const [timelineLocation, setTimelineLocation] = useState<TimelineLocationRequest | null>(null);
@@ -160,6 +161,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const traceIsCurrent = (value: typeof runTrace) => !!value && runTraceRef.current === value && traceAlive.current && traceContextRef.current === value.contextKey && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && runTraceSessionIsCurrent(value.scope, value.sessionGeneration, getSessionScope());
  function openRunTrace(runId: string, expectedTakeId?: string) {
   if (!branchId || !runId || traceContextRef.current !== traceContextKey || !traceAlive.current || lifetimeSignal?.aborted || (isSuspended?.() ?? suspendedRef.current) || !runTraceSessionIsCurrent({ workspaceId: session.workspace.id, actorId: session.user.id }, traceSessionGeneration, getSessionScope())) return;
+  nodeFocusEpoch.current += 1;
   setRunTrace({ scope: { workspaceId: session.workspace.id, actorId: session.user.id, projectId: project.id, branchId, runId }, contextKey: traceContextKey, sessionGeneration: traceSessionGeneration, expectedTakeId });
  }
  const viewDraft=useEditorDraft(viewScope,parseWorkbenchViewDraft);const initialViewDraft=viewDraft.snapshot.value;
@@ -1366,13 +1368,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setPan({ x: centre.x - (centre.x - pan.x) * next / zoom, y: centre.y - (centre.y - pan.y) * next / zoom });
   setZoom(next);
  }
- function focusNode(id: string) {
+ function focusNode(id: string, isCurrent: () => boolean = () => true) {
+  if (!isCurrent()) return;
+  const epoch = ++nodeFocusEpoch.current;
+  const current = () => nodeFocusEpoch.current === epoch && isCurrent();
   setWorkspaceView('workflow');
   const node = currentGraph().find(item => item.id === id);
   if (!node) {
    const projectId = projectRef.current.id;
    const locate = (nodes: AuxiliaryNode[]) => {
-    if (projectRef.current.id !== projectId) return;
+    if (!current() || projectRef.current.id !== projectId) return;
     const auxiliary = nodes.find(item => item.id === id);
     if (!auxiliary) { setAnchorSelectionId(id); setWorkspaceView('anchors'); return; }
     receiveAuxiliaryNodes(nodes);
@@ -1383,7 +1388,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    };
    const saved = auxiliaryNodesRef.current.find(item => item.id === id);
    if (saved) locate(auxiliaryNodesRef.current);
-   else void getSnapshot(projectId).then(snapshot => locate(collectAuxiliaryNodes(snapshot))).catch(() => toast.error('节点暂时无法定位，请刷新后再试。'));
+   else void readRunTraceFocus(() => getSnapshot(projectId), current, snapshot => locate(collectAuxiliaryNodes(snapshot))).catch(() => { if (current()) toast.error('节点暂时无法定位，请刷新后再试。'); });
    return;
   }
   setAuxiliarySelectedId('');
@@ -1392,6 +1397,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setComposerFocus(value => value + 1);
   if (!node) return;
   frameAt(positionsRef.current[id] ?? node.position, node.width, node.height);
+ }
+ function focusTraceEntity(id: string) {
+  const origin = runTrace;
+  if (!origin || !traceIsCurrent(origin)) return;
+  // Keep an independent identity: closing the dialog must not invalidate a
+  // legitimate pending focus, while leaving its workspace must invalidate it.
+  const context = { identity: { workspaceId: origin.scope.workspaceId, actorId: origin.scope.actorId }, contextKey: origin.contextKey, sessionGeneration: origin.sessionGeneration, route: typeof location === 'undefined' ? '' : location.hash };
+  const current = () => runTraceFocusIsCurrent(context, { contextKey: traceContextRef.current, session: getSessionScope(), route: typeof location === 'undefined' ? '' : location.hash, enabled: traceAlive.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) });
+  setRunTrace(null);
+  focusNode(id, current);
  }
  function conversationBlocked(cardId: string) {
   return tasks.current.pending.has(cardId) || cardId === projectRef.current.script.id && !!scriptTask.current || textTaskHistory.list(projectRef.current.id).some(task => task.cardId === cardId && isTextTaskActive(task));
@@ -3591,7 +3606,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    else if (action === 'characters') setLooksOpen(true);
    else if (action === 'shortcuts') setHelp(true);
   }} />
-  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={id => { if (!traceIsCurrent(runTrace)) return; setRunTrace(null); focusNode(id); }} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
+  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={focusTraceEntity} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
   <CharacterLookDialog open={looksOpen} onOpenChange={setLooksOpen} project={draft} candidates={candidateGroups} shotId={!canvasStart && selectedMeta.kind === 'shot' ? selectedNode.id : undefined} onFocus={id => { setLooksOpen(false); focusNode(id); }} onCreate={() => { setLooksOpen(false); addCard('character'); }} onUse={id => { if (selectedMeta.kind !== 'shot') return; const linked = shot?.characters?.includes(id); toggleLink('characters', id); toast.success(linked ? '已从当前镜头拿下' : '已放进当前镜头'); }} />
   {directorOpen && <DirectorConsole overlay launch="latest" onClose={() => setDirectorOpen(false)} onAddReference={onAddReference} />}
   <SmartEditDialog open={smartEditOpen} shotCount={draft.shots.filter(shot => shot.kind !== 'poster').length} videoCount={draft.shots.filter(shot => shot.kind !== 'poster' && (shot.video || shot.image)).length} selectedTitle={draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.title ?? ''} canBatch={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').filled > 0} batchReason={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').reason} onOpenChange={setSmartEditOpen} onMode={runSmartEdit} onBatch={writeAdOpenings} />
