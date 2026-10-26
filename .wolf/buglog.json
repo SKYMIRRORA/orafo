@@ -17706,6 +17706,231 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T06:55:50.009Z"
+    },
+    {
+      "id": "team-deploy-empty-schema-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "pg_restore: schema public already exists",
+      "file": ".local/project-team-deploy-20261026/create-ui-db.mjs",
+      "root_cause": "New private createdb already contains empty public schema; schema-only restore with --exit-on-error stopped before business data.",
+      "fix": "Preserved failure; checked owned container/full ID and zero public tables, dropped only that empty private schema, restored schema plus migration/cache seed rows, rotated cache authority. No main write.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-release-manifest-shape-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Preparation assembled frontend R1 fallback instead of explicit R2 publication path",
+      "file": ".local/project-team-deploy-20261026/assemble-release.mjs",
+      "root_cause": "Assembler assumed publication.webDist while actual manifest uses publication.path; artifact manifest also wraps files array.",
+      "fix": "Preserved unpublished release-v1; release-v2 requires explicit absolute publication.path and validates every publication file plus index SHA before copy, and selects artifacts.files. Actual live still original during correction.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-vitest-cwd-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Cannot find package @/components/assistant/execution-workbench",
+      "file": "web/lib/orafo/execution-workbench.test.ts",
+      "root_cause": "Root npx invocation had no web Vitest alias/config and also discovered ignored candidate sources.",
+      "fix": "Reran from actual web workspace: 49 tests pass. Final candidate full Web 3243 pass/3 original skip separately retained.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-explicit-research-rejection-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "COLLABORATION_TOOL_UNAVAILABLE HTTP 503 left a permanent unknown preparation",
+      "file": "web/lib/orafo/execution-workbench.ts",
+      "root_cause": "Exact pre-admission tool-unavailable code was absent from definite rejection list.",
+      "fix": "Added only this exact code; regression proves pending cleared, while unrelated 503 keeps original ID and forbids second POST. No tool configuration or spending authority inferred.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-drama-permission-text-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "DRAMA_CAPABILITY_UNAVAILABLE message was question marks",
+      "file": "backend/internal/harness/drama_agents_http.go",
+      "root_cause": "Existing canonical permission-storage error text was corrupted.",
+      "fix": "Restored Chinese message 运行权限存储暂不可用 without changing access logic; R2 dependency/privacy/developer tests pass.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-upgrade135-na-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "TestProjectTeamUpgradeFrom135 requires deliberately absent 135 migration",
+      "file": ".local/project-team-deploy-20261026/backend/verification-report.json",
+      "root_cause": "Copied canonical test assumes full 135 predecessor; real live compatibility deployment has 105 rows and narrowly needs five additions.",
+      "fix": "Preserved failure as not applicable; did not add unrelated 135. Exact restored live dump 105→110 separately verified all 319 old table projections and original schema. 142 unique backend test tops pass.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-candidate-harness-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Candidate mock lacked original helper provider and inherited canonical-only session fixture hooks",
+      "file": ".local/project-team-deploy-20261026/frontend/verification-report.json",
+      "root_cause": "Compatibility source deliberately preserves original R07 app and lacks unrelated canonical synchronization.",
+      "fix": "Preserved initial failures; adjusted only new test harness/provider mocks to actual source, retained original assertions. Final 3243 pass/3 original conditions, tsc and standard build pass.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-readonly-inspection-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Guessed config path missing and regex ??? repetition error",
+      "file": ".local/project-team-deploy-20261026 inspection",
+      "root_cause": "Inspection guessed a source package location and used regex instead of fixed text.",
+      "fix": "Used rg --files discovery and exact bounded source reads; no mutation or verification claim from failed reads.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-log-schema-20261026",
+      "timestamp": "2026-10-26T02:42:06.724Z",
+      "error_message": "Buglog writer assumed entries key instead of existing bugs array",
+      "file": ".local/project-team-deploy-20261026/record-deploy-bugs.mjs",
+      "root_cause": "Local logging helper guessed JSON top-level shape.",
+      "fix": "Stopped before writes, read actual key, then append only missing IDs to existing bugs array.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:42:06.724Z"
+    },
+    {
+      "id": "team-deploy-preflight-refresh-20261026",
+      "timestamp": "2026-10-26T02:56:53.000Z",
+      "error_message": "Original DB table changed: knowledge_meme_refresh",
+      "file": ".local/project-team-deploy-20261026/ops/preflight.mjs",
+      "root_cause": "The original live background refresh advanced after the hour-old V1 dump; strict preflight correctly rejected before stop.",
+      "fix": "Preserved original plan and failure, captured new full baseline-fresh-v3, prepared a separate ops-v2 and full new private restore/upgrade proof. No general heartbeat exclusion or pre-stop database mutation.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:56:53.000Z"
+    },
+    {
+      "id": "team-deploy-snapshot-output-20261026",
+      "timestamp": "2026-10-26T02:56:53.000Z",
+      "error_message": "ENOENT baseline-fresh-v3/database-before.json",
+      "file": ".local/project-team-deploy-20261026 backup invocation",
+      "root_cause": "Existing R07 snapshot script requires the output directory to exist.",
+      "fix": "Failed before backup file writes or lifecycle changes; created the exact private output directory and reran successfully.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:56:53.000Z"
+    },
+    {
+      "id": "team-deploy-private-ui-spec-20261026",
+      "timestamp": "2026-10-26T02:56:53.000Z",
+      "error_message": "Solo private UI ReferenceError and recursively discovered archived test",
+      "file": ".local/project-team-deploy-20261026/candidate-ui",
+      "root_cause": "Ignored test generator replaced a solo page variable twice; archived .spec files were included by broad discovery.",
+      "fix": "Preserved both failed traces/screenshots, fixed ignored spec/config only, then ran exactly two current cases: both passed in 22.4s with no skip/retry. Frozen application source stayed unchanged.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:56:53.000Z"
+    },
+    {
+      "id": "team-deploy-pg18-constraint-restore-names-20261026",
+      "timestamp": "2026-10-26T03:13:06.085Z",
+      "error_message": "Exact DDL metadata changed: restored community_follows NOT NULL constraints gained four _not_null1 names",
+      "file": ".local/project-team-deploy-20261026/ops-v3/restore-constraint-names.mjs",
+      "root_cause": "PG18 restored custom dump kept all columns/definitions/indexes but rebuilt four NOT NULL constraint names with suffix1. Initial private-only schema fingerprint was not equal to actual main fingerprint; strict preflight rejected before lifecycle changes.",
+      "fix": "Kept both rejected immutable plans. Fresh V5 owned restore verifies full Docker ID/database, exact four source names and absent targets, contype n/validated/definition, then atomically renames only those four private constraints. Full restored DDL now exactly equals main e0fcfeb9..., upgraded DDL 434bb6d8...; no main rename and no relaxed schema comparison. Independent peer and 16 pure checks passed.",
+      "tags": [
+        "R-1025-03",
+        "deployment",
+        "PG18"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:13:06.085Z"
+    },
+    {
+      "id": "team-deploy-main-ui-readonly-quote-20261026",
+      "timestamp": "2026-10-26T03:33:51.568Z",
+      "error_message": "Supplemental UI guard blocked original POST /billing/quote",
+      "file": ".local/project-team-deploy-20261026",
+      "root_cause": "Test guard treated the original local price preview as a write although server code uses only configuration/price tables.",
+      "fix": "Kept initial failure, allowed only that exact original preview endpoint while still blocking admit/other Runtime writes, then all three real main cases passed; source unchanged.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "team-deploy-private-script-policy-20261026",
+      "timestamp": "2026-10-26T03:33:51.568Z",
+      "error_message": "Windows PowerShell file execution was disabled for private cleanup",
+      "file": ".local/project-team-deploy-20261026",
+      "root_cause": "Windows PowerShell process execution policy refused the local reviewed helper file before any action.",
+      "fix": "Used only process-scoped execution for the reviewed script, no global policy change; held identity/creation/native handles stopped only owned8898/5298.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "team-deploy-results-archive-inspection-20261026",
+      "timestamp": "2026-10-26T03:33:51.568Z",
+      "error_message": "Inspection tried to read results.json while the UI agent archived the prior run",
+      "file": ".local/project-team-deploy-20261026",
+      "root_cause": "Read-only status query raced the explicit evidence preservation before rerun.",
+      "fix": "Waited for the agent final record; final3expected/0unexpected evidence used, no success inferred from missing transient output.",
+      "tags": [
+        "R-1025-03",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:33:51.568Z"
     }
   ]
 }
