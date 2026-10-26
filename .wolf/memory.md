@@ -1514,3 +1514,5 @@ description: chronological action log per session, consolidated weekly
 | 10:00 | R-1026-04 first audit: exact refs, shared outbound policy, dependency advisory upgrades and source CI; preserve shared/R12 | engineering audit handoff | verified partial; integration ongoing | ~18000 |
 
 | 2026-10-26 SGT | R-1026-05 本机与 qianye@10.88.0.6 已安装同版 landing-page-design/design-to-motion；UTF8/元信息/原始哈希一致 | docs/handoffs/R-1026-05-ai-design-skills-install.md | 文件安装完成，本机后续技能目录已发现；具体设计质量另验 | ~700 |
+
+| 2026-10-26 | R-1026-06正常合入UI/前端交付，安装校正R05，旧部署overlay字节/SHA不改 | docs/handoffs/R-1026-06-ui-and-main-delivery.md | 本轮仅源码审查与隔离验证，未重部署；Git回执见后续 | ~2200 |

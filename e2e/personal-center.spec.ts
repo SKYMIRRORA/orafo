@@ -1,57 +1,94 @@
-import { mkdir } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { signIn } from './helpers';
+import { prepare } from './help-test-fixtures';
 
-test('personal menu follows the reference and opens existing destinations',async({page})=>{
- await mkdir('evidence/personal-center-20261017',{recursive:true});
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/api/v1/billing',route=>route.fulfill({json:{plans:[{id:'yufeng',name:'御风',credits:600000,monthFen:66000,yearFen:756000}],paymentReady:false,balance:320000,subscriptionCredits:200000,topupCredits:120000,subscription:{tier:'yufeng',cycle:'month',monthlyCredits:600000,startsAt:'2026-10-01T00:00:00Z',endsAt:'2026-11-01T00:00:00Z'},orders:[]}}));
- await signIn(page);
- await page.setViewportSize({width:1440,height:1200});
- await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
- const panel=page.getByLabel('个人中心菜单',{exact:true});
- await expect(panel.getByText('御风会员',{exact:true})).toBeVisible();
- await expect(panel.getByText('320,000',{exact:true})).toBeVisible();
- await expect(panel.getByRole('button',{name:'工作室成员'})).toBeEnabled();
- await panel.getByRole('button',{name:'Access key',exact:true}).click();
- await expect(page.getByRole('dialog',{name:'Access key'})).toBeVisible();
+test('a new delivered interface prompts without reloading the current page', async ({ page }) => {
+ let release = 'a'.repeat(64);
+ let reads = 0;
+ await page.route('**/__orafo/frontend-delivery', route => { reads++; return route.fulfill({ json: { format: 1, release } }); });
+ const { ledger } = await prepare(page, { savedDraft: '' });
+ await expect.poll(() => reads).toBeGreaterThan(0);
+ const identity = await page.evaluate(() => (window as Window & { __helpEntryPageIdentity: string }).__helpEntryPageIdentity);
+ release = 'b'.repeat(64);
+ await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+ const notice = page.getByRole('status', { name: '界面更新' });
+ await expect(notice).toBeVisible();
+ await expect(notice.getByRole('button', { name: '刷新界面', exact: true })).toBeVisible();
+ expect(await page.evaluate(() => (window as Window & { __helpEntryPageIdentity: string }).__helpEntryPageIdentity)).toBe(identity);
+ await notice.getByRole('button', { name: '稍后刷新', exact: true }).click();
+ await expect(notice).toBeHidden();
+ await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+ await expect(notice).toBeHidden();
+ expect(ledger.writes).toEqual([]);
+ expect(ledger.pageErrors).toEqual([]);
+});
+
+test('personal menu opens the current account and support destinations and fits narrow screens', async ({ page }) => {
+ const { ledger } = await prepare(page, { savedDraft: '' });
+ await page.setViewportSize({ width: 1440, height: 900 });
+ await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
+ const panel = page.getByLabel('个人中心菜单', { exact: true });
+ await expect(panel.getByRole('navigation', { name: '个人中心功能' })).toBeVisible();
+ await expect(panel.getByRole('button', { name: '个人中心', exact: true })).toBeVisible();
+ await expect(panel.getByText('AI 水印设置', { exact: true })).toHaveCount(0);
+ await expect(panel.getByText('ORAFO Plugin', { exact: true })).toHaveCount(0);
+ await panel.getByRole('button', { name: '个人中心', exact: true }).click();
+ await expect(page).toHaveURL(/#account$/);
+ const account = page.getByRole('main', { name: '个人中心', exact: true });
+ await expect(account.getByRole('heading', { name: '个人中心', exact: true })).toBeVisible();
+ await expect(account.getByRole('region', { name: '账户资料' })).toBeVisible();
+ await account.getByRole('button', { name: '工作室设置', exact: true }).click();
+ await expect(page.locator('.account-settings:visible')).toBeVisible();
  await page.keyboard.press('Escape');
- await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
- await panel.getByRole('button',{name:'工作室成员'}).click();
- await expect(page.getByRole('dialog',{name:'工作室成员'})).toBeVisible();
- await page.keyboard.press('Escape');
- await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
- await expect(panel.getByRole('button',{name:/权益兑换/})).toBeDisabled();
- await page.screenshot({animations:'disabled',path:'evidence/personal-center-20261017/desktop-1440.png'});
- await panel.getByRole('button',{name:'充值',exact:true}).click();
- await expect(panel).toHaveCount(0);
- await expect(page.getByRole('dialog',{name:'会员与积分中心'})).toBeVisible();
- await expect(page.getByText('通用积分卡',{exact:true})).toBeVisible();
- await page.keyboard.press('Escape');
- await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
- await panel.getByRole('button',{name:'订阅与订单',exact:true}).click();
- await expect(page.getByText('订阅与积分管理',{exact:true})).toBeVisible();
- await page.keyboard.press('Escape');
- await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
- await panel.getByRole('button',{name:'个人中心',exact:true}).click();
- await expect(page.locator('.account-settings')).toBeVisible();
- await page.keyboard.press('Escape');
- await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
- await panel.getByRole('button',{name:'管理资产',exact:true}).click();
- await expect(page).toHaveURL(/#explore$/);
- for(const width of [390,320]){
-  await page.setViewportSize({width,height:844});
-  await page.getByRole('button',{name:'打开个人中心',exact:true}).click();
+ for (const width of [390, 320]) {
+  await page.setViewportSize({ width, height: 844 });
+  await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
   await expect(panel).toBeVisible();
   await expect(panel.locator('.personal-identity')).toBeInViewport();
-  await expect(page.locator('.personal-trigger>.personal-avatar')).toBeVisible();
-  expect(await panel.evaluate(el=>getComputedStyle(el).paddingLeft)).toBe('13px');
-  const bounds=await panel.boundingBox();expect(bounds!.x).toBeGreaterThanOrEqual(0);expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
-  expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
-  await page.screenshot({animations:'disabled',path:`evidence/personal-center-20261017/mobile-${width}.png`});
-  await panel.getByRole('button',{name:'退出登录',exact:true}).scrollIntoViewIfNeeded();
-  await expect(panel.getByRole('button',{name:'退出登录',exact:true})).toBeInViewport();
+  const bounds = await panel.boundingBox();
+  expect(bounds).not.toBeNull();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+  expect(await panel.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+  await panel.getByRole('button', { name: '退出登录', exact: true }).scrollIntoViewIfNeeded();
+  await expect(panel.getByRole('button', { name: '退出登录', exact: true })).toBeInViewport();
   await page.keyboard.press('Escape');
  }
- expect(errors).toEqual([]);
+ await page.setViewportSize({ width: 1440, height: 900 });
+ await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
+ await panel.getByRole('button', { name: '消息', exact: true }).click();
+ await expect(page).toHaveURL(/#messages$/);
+ await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
+ await panel.getByRole('button', { name: '帮助与反馈', exact: true }).click();
+ await expect(page.getByRole('dialog', { name: '帮助中心', exact: true })).toBeVisible();
+ expect(ledger.writes).toEqual([]);
+ expect(ledger.pageErrors).toEqual([]);
+ expect(ledger.unhandled).toEqual([]);
+});
+
+test('creative activity exposes a read gap and retries without creating a new task', async ({ page }) => {
+ const { ledger } = await prepare(page, { savedDraft: '' });
+ await page.waitForLoadState('networkidle');
+ let reads = 0;
+ let failReads = true;
+ await page.route('**/api/v1/projects/page?**', route => {
+  const url = new URL(route.request().url());
+  if (url.searchParams.get('limit') !== '24') return route.fallback();
+  reads++;
+  return failReads
+   ? route.fulfill({ status: 503, json: { code: 'read_unavailable', message: '隔离夹具：动态项目列表读取失败' } })
+   : route.fulfill({ json: { projects: [], nextCursor: null } });
+ });
+ await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
+ await page.getByLabel('个人中心菜单', { exact: true }).getByRole('button', { name: '创作动态', exact: true }).click();
+ const activity = page.locator('.activity-notices:visible');
+ await expect(activity.locator('.activity-feedback.is-note')).toContainText('参数执行暂时没有读出来');
+ await expect(activity.getByRole('heading', { name: '暂未读到制作记录', exact: true })).toBeVisible();
+ failReads = false;
+ await activity.getByRole('button', { name: '重新读取', exact: true }).click();
+ await expect(activity.getByRole('heading', { name: '还没有制作动态', exact: true })).toBeVisible();
+ await expect(activity.locator('.activity-feedback')).toHaveCount(0);
+ expect(reads).toBeGreaterThanOrEqual(2);
+ expect(ledger.writes).toEqual([]);
+ expect(ledger.pageErrors).toEqual([]);
+ expect(ledger.unhandled).toEqual([]);
 });

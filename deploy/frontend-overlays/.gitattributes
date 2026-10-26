@@ -1,0 +1,3 @@
+# These immutable deployment receipts bind the original patch bytes by SHA-256.
+R-1026-03-legacy-ui.patch -text
+R-1026-03-legacy-ui.json -text

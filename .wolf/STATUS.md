@@ -1,3 +1,7 @@
+2026-10-26 UI源码审查已验待集成：7d4正常合c0，发布HTML属性3绕过已修/30专项过，固定overlay -text实际autocrlf检出保持原SHA；补3264两CSS，7真App静态fixture/4373Web+3原skip/类型与2817构建过。fresh主线安装R04/UIR05/交付R06由根接管最终规范化，本树临时别名不当正式；本轮未共享部署，详见本树UI交接审查节。
+
+2026-10-26 R-1026-06工程审查集成：从7d4b0dc8独立树正常合c0fc72d4；保主线CodeGraph R01/harness R02/研究R03/工程审查R04，安装统一R05、页面及前端交付统一R06。旧overlay文件名/原字节/SHA和sidecar原source不变，原UI实际更新回执保历史；本轮未重部署，合后验证与交付见docs/handoffs/R-1026-06-ui-and-main-delivery.md。
+
 2026-10-26 R-1026-04工程审查进行中：fresh51f20b1e独立engineering-audit树，原shared81WIP/R12合并保留。已修完整Git ref消歧和统一出站netpolicy，17Git专项/391后端case（13原skip）通过；依赖6公告组降0，正式Zod4迁移后4373Web/3原skip、类型/构建通过。另三树接CLI/MCP、G5原结果trace、专业知识/记忆，旧professional不得覆盖R02新返工。交互竞态修中；新增源码CI，最终合后验证/Git另记。交接docs/handoffs/R-1026-04-engineering-audit.md。
 
 2026-10-26 R-1026-02实际主线交付：产品与验证合并d0c70152d7a9472ef1e259d9236ea8ea603b8012，再保最新df4bf8d7三份交接记录为7e9b9d72458f65ea3636eabd599eb565d58b9aa3。已普通atomic推送GitHub master和codex/integrate-agent-harness-20261026，两个ls-remote均精确回读7e9b9d72；task fe2528d1和最新main df4bf8d7均为交付祖先。原目录未提交修改保留；未部署或增加商业调用。

@@ -226,3 +226,14 @@ Git 只带走已经写入并提交的文件，不自动同步开发工具的聊�
 4. 若需要全文，使用工具确实支持的导出、分享或人工复制，保留说话人、来源及范围；未导出的部分明确缺失。摘要不是逐字导出，不复制整份工具用户目录或凭据来冒充会话迁移。
 
 这是一套开发工具执行的记录约定，当前没有自动全文导出或后台聊天同步服务。OpenWolf hooks 和 memory 不等于完整对话镜像。若使用 Codex 的可用分享入口，[官方说明](https://learn.chatgpt.com/docs/use-chatgpt#share-a-read-only-snapshot-of-a-codex-thread)中的分享是只读快照，后续消息不会更新，也不是共享继续编辑的原会话；入口和访问范围以实际工具与账号为准。
+
+
+## 开发聊天统一更新本机主页面（R-1026-04）
+
+用户已明确，多Codex聊天改动要汇总到当前电脑 `http://localhost:5173`，不能仅在各自会话预览。工作树隔离源码，提交或推送也不会自动改变正在监听5173的服务。每个前端任务结束前必须核对实际监听源、当前API身份和页面版本；在本任务已经授权的前端范围内完成兼容验证和统一交付，不再将“分支已推”当成“主页面已更新”。需要新后端或迁移的能力仍单独接续，不把最新整包Web挂到缺接口的旧API。
+
+本机现有Vite可用版本化命令 `npm run frontend:live -- plan/apply/status`。各聊天共用实际服务源的 `.local/frontend-live-source/current.json`、发布锁与回执；一次只由一个集成人操作。先冻结当前实际源码字节清单与兼容候选，plan必须显式给出target、baseline、candidate、backup-root和source；核对只含本次UI清单后，apply必须带plan-file与刚审核的expected摘要。完整基线漂移、候选变化或锁冲突均停止，不自动覆盖、接管锁或清空WIP。所有原件先保存在原根 `.local`，失败只回滚仍是本次字节的文件，并保留外部并发修改。
+
+只允许明确的Web TS/TSX/CSS变化，以及命令自产的四字段公开版本sidecar；不借此改包、配置、后端、数据库或Git。更新后同时核对 `http://localhost:5173/frontend-delivery.json`、实际页面和原API/worker进程。主页面的“界面有更新”提示只在焦点/可见状态及45秒间隔读取同源版本，不自动刷新草稿；用户可保存后明确刷新。Vite本身的模块热更新边界另行核对，不据提示组件承诺任意代码变化都不重载。
+
+本轮实际用法和666文件基线、21文件兼容补丁、回执/备份、独立测试与主站目视见 [R-1026-03/R-1026-04统一交接](docs/handoffs/R-1026-03-ui-and-main-delivery.md)。静态包通道 `npm run frontend:delivery` 已有prepare/status/publish/serve及独立检查，但本机新服务启动被自动审批拒绝；本轮实际通过原有Vite完成，不将包指针冒充正在运行的主页面。Git继续沿本规范，费用、采用、unknown原ID及数据留家不变。
