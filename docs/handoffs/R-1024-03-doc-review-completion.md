@@ -45,3 +45,11 @@
 任务提交96123d14已正常推对应分支。发布前fresh主线由81ee1f20推进到ffbabe9a，新增R-1026-01两机CodeGraph安装/三目录索引与R09及时文档规则，本轮从ffbabe9a独立正常合入。正文与清单逐块保双边，buglog按ID三方合为1210条、唯一且双方新增/变更全保；31操作与R18/R22、远程R26/R09及来源锚点逐项复核保留。
 
 冲突只在文档/投影；backend、web、scripts、packages、e2e、tools与已验任务输入逐路径无差异，未把这次文档合并冒称新跑全套。生成投影先保留原冲突副本，再从合后权威账重生，最终119模块、110需求、823操作、358关系；原38/26/14未核项保持。CodeGraph记录的实际目录与本轮无索引的全新集成树分开，不自动建图或称本代理完成他任务安装/索引。合后features/help/data-home/差异检查与实际GitHub回读在发布段记录。
+
+## GitHub实际交付回执
+
+2026-10-26T09:27:19.061Z：任务检查点`96123d14`已推任务分支；fresh主线`ffbabe9a`与该任务在独立`doc-review-main-delivery-20261026/orafo`正常no-ff合并为`fcae9069473008cc0f7671917c5f387602e92db2`。GitHub master和`codex/integrate-doc-review-20261026`已atomic正常推送并双ref回读一致；准确[CI40299414720](https://github.com/SKYMIRRORA/orafo/actions/runs/40299414720)completed/success，仅features/deploy合同检查，不当远端完整业务测试。
+
+带已核依赖的本机开发目录`C:/Users/qianye/.codex/worktrees/sync-main-delivery-20261026/orafo`也已从961正常快进到fcae9069，工作区清洁，包含本轮修复及新CodeGraph/及时文档记录。原`C:/Users/qianye/Documents/ChatGPT/orafo`未强拉：HEAD384f/81tracked仍在，Git index SHA256仍`32b56122c2e5a933637442b76bcc6d3fd891cf51f5169ae18a681dd17820c377`，与原审计一致；R12仍e9dcc2e2/328tracked/MERGE384f。原目录CodeGraph索引属于另一已记录任务，既有旧源码不因索引而更新。
+
+合后features119/110/823/358、帮助14篇、data:home及暂存差异检查均通过，证据/二进制/缓存/索引/运行数据未提交。第二实体电脑尚未完成本批业务源码接收与运行验收，不用R26的安装/索引回执代替；共享服务本轮未更新。此后纯交付回执SHA按Git历史真实记录，不为自填SHA改写已推历史。
