@@ -66,6 +66,8 @@ R-1023-04 G3a已有边界：在剧本编辑器点「文字返工」，沿原计�
 
 ## 当前边界
 
+[R-1026-01](docs/design/2026-10-需求台账.md)：本机和 `qianye@10.88.0.6` 已安装 [CodeGraph](https://github.com/colbymchenry/codegraph) 正式版 1.6.2 的 CLI 与 Codex MCP，仅接两机 Codex 全局配置，原配置已备份并关闭可选遥测。两端均按实际配置通过 MCP 握手与工具发现，有边界；下一会话或重开 Codex 后加载配置，项目索引须另行明确决定，本轮未初始化真实 ORAFO 或改动共享服务。[安装交接](docs/handoffs/R-1026-01-codegraph-install.md)记录两端证据。
+
 2026-10-26，R-1021-09 / R-1024-03：按用户要求及时同步、合并并详细排查未完成与缺陷。独立最新主线新增sync:check/sync:fetch检查，32组按现况梳理，审阅集成0–4音量并修隐藏后卸载资源泄漏；原活跃情绪ABA尾修不接管，PDF探针不当普通入口。保护原shared/R12、数据、原费用/采用/unknown；实体第二电脑、真实主台和作品品质分别验收，详见[现行清单](docs/handoffs/2026-10-26-sync-and-remaining-work.md)。 开发开始前运行 `npm run sync:fetch`，只读盘点所有本机工作树用 `npm run sync:check -- --worktrees`；存在差异返回2，不会自动合并或修改服务。
 
 R-1024-03第五批候选：小说改编的原著入口可选择无样式文字EPUB3，按全部阅读序提取并显示出处；原DOCX与文字流程保持。保存A不清独立B手稿，停止后可明确重存，核对原记录后只完成画板整理。最终4248Web/32App/191Go分别通过，代码提交与主线回执见[执行交接](docs/handoffs/R-1024-03-unfinished-completion.md)；未共享部署，PDF及真实长书/作品品质仍待。 10-26合最新211864后的4250Web/32App/192Go另已复验，最新主线交付回执见固定交接，未冒称本机共享部署。

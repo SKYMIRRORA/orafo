@@ -18043,6 +18043,37 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T08:30:21.240Z"
+    },
+    {
+      "id": "codegraph-install-source-anchor-20261026",
+      "timestamp": "2026-10-26T08:42:19.670251+00:00",
+      "error_message": "features:build rejected D-BASE-144 after adding the CodeGraph installation note to the existing repository-sync module row",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "The module row was an exact source anchor for D-BASE-144 and D-BASE-145; the installation note changed the row while both catalog anchors retained the old text.",
+      "fix": "Manually verified that the only module-row change was the installation note, refreshed both exact anchors without changing operation progress or conditions, then passed features:build and features:check.",
+      "tags": [
+        "R-1026-01",
+        "source-anchor",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:42:19.670251+00:00"
+    },
+    {
+      "id": "codegraph-remote-powershell-smoke-20261026",
+      "timestamp": "2026-10-26T08:42:19.670251+00:00",
+      "error_message": "Remote CodeGraph smoke helper initially failed on PowerShell string-array concatenation and expandable here-string backticks",
+      "file": "remote temporary CodeGraph verification scripts",
+      "root_cause": "String concatenation inside an array needed grouping before -join, and expandable here-strings interpreted backticks in the temporary fixture source.",
+      "fix": "Grouped or preassigned array string expressions and removed expandable backticks; repeated the final smoke from actual Codex command/args and confirmed initialize/tools/list and normal exit 0.",
+      "tags": [
+        "R-1026-01",
+        "windows",
+        "powershell",
+        "mcp-validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:42:19.670251+00:00"
     }
   ]
 }
