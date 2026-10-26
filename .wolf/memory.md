@@ -1537,3 +1537,5 @@ description: chronological action log per session, consolidated weekly
 | 10-26 late | R07 after47575: inspect five actual CLI commits, normal merge latest7cce, preserve official R01-R07 and current safety/UI/professional, regenerate805 contracts | R-1018-14 fixed handoff; CLI SDK/MCP complete workflows | frozen60 inputs;368pass4oldskip,type/build,3pureGo,22-file offline package pass; original5 catalog-order failures retained; no DB/service/payment | ~14000 |
 
 | 2026-10-26 late | R07保晚到CLI真业务与Windows8.3 CI修复；最终127/368/4477、type/build/目录/offline/audit0 | engineering audit handoff | 正常合后再次通过，原失败/skip与收费部署边界保留 | ~12000 |
+
+| 2026-10-26 final | R07 Windows新文件ACL产品修复后20项CI已过；余两正向夹具显式复制Access和Owner并OS回读 | packages/cli/test/intent-store.test.mjs; engineering audit handoff | 物理红绿及2PASS0SKIP；产品源码不变，新完整CI按精确提交回读；保shared/R12 | ~6000 |

@@ -491,6 +491,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-26 R07 Windows ACL] GetAccessControl读回的FileSecurity没有modified sections，直接SetAccessControl复制可能不落owner/DACL；应向新FileSecurity显式导入Access|Owner，再OS重新读取验证。受控正向锁夹具在payload/READY前核current owner/protected/non-null DACL/外来Allow，不能因管理员CI改宽产品严格owner规则。
+
 - [2026-10-26 R07收口] Git多共同祖先可令虚拟stage1 JSON带冲突标记；以真实祖先及对象ID保双方并复核标量，不盲parse。目录生成先完成再冻结消费者测试；Windows用native物理路径并实际8.3验证，不能删除隔离根检查。
 
 - [2026-10-26 R07晚到CLI] 最后一个提交只有回执不代表整个远端前进段无业务；逐父核590/143/356/1336/7cce。双共同祖先时Git虚拟stage1 JSON可能含内部冲突标记，按真实两侧持久ID保全，并仅替换明确属于该CLI的三条操作。目录生成必须先于依赖它的测试，冻结输入后才记整套验收，保过早启动红例。

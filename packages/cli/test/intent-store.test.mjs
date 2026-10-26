@@ -280,6 +280,29 @@ test('the local workflow entry uses only the process-configured directory and ex
 
 const childModule = pathToFileURL(fileURLToPath(new URL('../src/intent-store.mjs', import.meta.url))).href;
 const clientModule = pathToFileURL(fileURLToPath(new URL('../src/client.mjs', import.meta.url))).href;
+const WINDOWS_OWNED_LOCK_FIXTURE = `
+$ErrorActionPreference = 'Stop'
+$source = [Environment]::GetEnvironmentVariable('ORAFO_INTENT_LOCK_SOURCE', 'Process')
+$target = [Environment]::GetEnvironmentVariable('ORAFO_INTENT_LOCK_TARGET', 'Process')
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$sourceAcl = [IO.File]::GetAccessControl($source)
+if ($sourceAcl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $user -or -not $sourceAcl.AreAccessRulesProtected) { throw 'Owned lock fixture source must already be private.' }
+# A descriptor read from disk has no modified sections. Import explicit sections
+# into a fresh descriptor so SetAccessControl actually persists owner and DACL.
+$sections = [Security.AccessControl.AccessControlSections]::Access -bor [Security.AccessControl.AccessControlSections]::Owner
+$acl = [Security.AccessControl.FileSecurity]::new()
+$acl.SetSecurityDescriptorBinaryForm($sourceAcl.GetSecurityDescriptorBinaryForm(), $sections)
+[IO.File]::SetAccessControl($target, $acl)
+# Read the target from the OS again before any lock payload or READY signal.
+$actual = [IO.File]::GetAccessControl($target)
+if ($actual.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $user -or -not $actual.AreAccessRulesProtected) { throw 'Owned lock fixture native owner or protected DACL was not applied.' }
+$descriptor = [Security.AccessControl.RawSecurityDescriptor]::new($actual.GetSecurityDescriptorBinaryForm(), 0)
+if ($null -eq $descriptor.DiscretionaryAcl) { throw 'Owned lock fixture has an unrestricted DACL.' }
+$allowed = @($user, 'S-1-5-18', 'S-1-5-32-544')
+foreach ($rule in $actual.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+  if ($rule.AccessControlType -eq 'Allow' -and $allowed -notcontains $rule.IdentityReference.Value) { throw 'Owned lock fixture contains an unexpected grant.' }
+}
+`;
 const childSource = `
 import fs from 'node:fs/promises';
 import { createIntentStore } from ${JSON.stringify(childModule)};
@@ -294,7 +317,7 @@ if(c.phase==='lock') {
     // default group-owned file must not weaken the runtime owner check.
     const {execFile}=await import('node:child_process'); const {promisify}=await import('node:util');
     const {join}=await import('node:path');
-    await promisify(execFile)(join(process.env.SystemRoot||'C:\\\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoLogo','-NoProfile','-NonInteractive','-WindowStyle','Hidden','-Command',"$ErrorActionPreference='Stop'; $source=[Environment]::GetEnvironmentVariable('ORAFO_INTENT_LOCK_SOURCE','Process'); $target=[Environment]::GetEnvironmentVariable('ORAFO_INTENT_LOCK_TARGET','Process'); [IO.File]::SetAccessControl($target,[IO.File]::GetAccessControl($source))"],{windowsHide:true,timeout:30000,env:{...process.env,ORAFO_INTENT_LOCK_SOURCE:c.lock.slice(0,-5),ORAFO_INTENT_LOCK_TARGET:c.lock}});
+    await promisify(execFile)(join(process.env.SystemRoot||'C:\\\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoLogo','-NoProfile','-NonInteractive','-WindowStyle','Hidden','-Command',${JSON.stringify(WINDOWS_OWNED_LOCK_FIXTURE)}],{windowsHide:true,timeout:30000,env:{...process.env,ORAFO_INTENT_LOCK_SOURCE:c.lock.slice(0,-5),ORAFO_INTENT_LOCK_TARGET:c.lock}});
   }
   await f.writeFile(JSON.stringify({version:1,pid:process.pid,token:'owned-test-lock'})); await f.sync(); console.log('READY'); await hold();
 } else {

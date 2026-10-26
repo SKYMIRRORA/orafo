@@ -2,6 +2,17 @@
   "version": 1,
   "bugs": [
     {
+      "id": "audit-windows-owned-lock-fixture-acl-copy-20261026",
+      "timestamp": "2026-10-26T11:37:06.123Z",
+      "error_message": "ab3 Windows CI366PASS/2FAIL/4SKIP: positive dead-owned-lock fixtures could not reach READY after a direct FileSecurity copy.",
+      "file": "packages/cli/test/intent-store.test.mjs",
+      "root_cause": "A FileSecurity returned by GetAccessControl has no modified sections; SetAccessControl did not persist its owner/DACL to the new lock. A real disposable-file probe retained protected=false after direct copy.",
+      "fix": "Import Access|Owner binary sections into a fresh FileSecurity, persist it, then reread OS owner/protected non-null DACL and reject unexpected Allow principals before payload/READY. Physical repaired probe and exact two cases pass with0 skip in16.8s. Product source/strict owner/unknown rules unchanged; full admin CI is tracked on the new exact commit.",
+      "tags": ["R-1026-07", "windows", "ci", "fixture", "permissions"],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T11:37:06.123Z"
+    },
+    {
       "id": "audit-new-intent-windows-owner-20261026",
       "timestamp": "2026-10-26T11:21:11.845Z",
       "error_message": "a5ef Source quality Windows127Node passed but22 late CLI cases failed intent_permissions on newly created local records/locks.",

@@ -1,4 +1,4 @@
-2026-10-26 R07 Windows私有意图收口：a5ef新Features/Backend/Ubuntu过，Windows127Node已过但CLI22因新文件owner/ACL失败；已只修新文件写前三入口严格owner/DACL并保原校验，真实OS红绿/专项26/完整368+4旧skip通过，等新管理员CI。旧失败保留，不扩业务/共享服务或收费。固定交接R-1026-07-engineering-audit。
+2026-10-26 R07 Windows夹具末项：ab3已推双ref；新Features/Backend/Ubuntu过，Windows366PASS/2FAIL/4旧skip，产品新建ACL的20项已过。余两正控夹具的未修改FileSecurity复制实际未写owner/DACL，现显式导入Access|Owner并在READY前OS重读严格校验；物理红绿和精确2PASS/0SKIP通过，产品源码无差异。新的精确管理员完整CI沿最终回读，原失败保留；原shared/R12保护再次全过，无共享服务/费用变更。固定交接R-1026-07-engineering-audit。
 
 2026-10-26 R-1026-07最后追加：47575已推后首个源码CI Backend/Ubuntu过、Windows两8.3路径失败；已保根隔离改native，正常与真实短路径同32例全过。最后新到7cce含6CLI业务模块，独立7daf正常merge并经复审；root最终127Node/368CLI/4477Web+Studio、type/build、805合同/22文件offline包/audit0再过，原skip保。原产品/数据/费用/采用/unknown/共享部署边界保持；新精确CI/Git按最终实际回读。详见docs/handoffs/R-1026-07-engineering-audit.md。
 

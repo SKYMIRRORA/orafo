@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26T11:21:12.185Z",
+  "generatedAt": "2026-10-26T11:37:12.934Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -255,7 +255,7 @@
     {
       "path": "docs/handoffs/R-1026-07-engineering-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "2e73bccc3dfd48bd3f3167153016395b077850bf84886666523ce3a1e0740a4d"
+      "sha256": "c33d22b478519145c4afa47f90e5a5d605d0f51032e482023cc8526390925e03"
     },
     {
       "path": "docs/design/2026-10-22-cache-architecture/README.md",
