@@ -96,3 +96,7 @@ Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+
 最终临时PG、Linux执行容器/派生Git镜像、两live的API/worker/mock与容器均精确核owner和ID后清理，四测试端口为空；五个原共享容器ID/运行/端口一致。旧失败和环境预检日志保留，不覆盖为全程首跑绿。原2041工作树、私有作品/账本和共享部署均保持。最终Git提交推送回读另列，不将源码推送写成部署。
 
 交付包SHA256：7ef5a347ecef6f8b2e22045cbf1478a483a65ce896c8968ef3b0a7a9391c6843。包仅含CLI源码/说明，不含node_modules、凭据、任务意图、数据库、媒体或证据。安装与MCP启动步骤见packages/cli/README.md。
+
+## 最终GitHub实际回读
+
+源码356e08506259502490f2e8c87d23a011b521917a及完整验收记录1336e1f32a2a691d75b75a922a8c995e65f4ff2c已实际普通推送origin/codex/cli-mcp-redesign-20261026，git ls-remote回读精确1336e1f32a2a691d75b75a922a8c995e65f4ff2c。本段随后作为文档回执提交，不改写该验收提交；接手读取任务分支最新HEAD，其历史包含上述同源验证源码与记录。仅交付本任务分支，未推master或部署共享主站；原工作树和私有媒体/凭据/本机证据不夹带。
