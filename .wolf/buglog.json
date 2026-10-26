@@ -20054,6 +20054,62 @@
       "timestamp": "2026-10-26T10:25:43.769Z",
       "occurrences": 1,
       "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "r07-recovery-deleted-worktree",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Task and R25 worktrees disappeared while app artifacts still marked active; old source/log/build paths cannot be read.",
+      "file": "private deployment inputs and evidence",
+      "root_cause": "Concurrent local cleanup was human-confirmed in another authorized chat; exact deleting tool is not attributed.",
+      "fix": "Preserve common Git metadata and d4 commit, normal restore in original repository .local, exact three private sources from rollout with SHA proof, fresh337/110 backup/restore; rebuild and retest before deployment.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-dependency-snapshot",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Recovered source typecheck lacked qrcode and CLI lacked ajv-formats; Vitest was4230passed/3skip.",
+      "file": "node_modules",
+      "root_cause": "Shared dependency junction belonged to an older lockfile.",
+      "fix": "Preserve exact junction itself inside owned recovery and install current lockfile in new local node_modules with npm ci --ignore-scripts; rerun failed build/CLI only.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-tool-validation-root",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Initial resumed Vitest used nonexistent web/vitest.config.ts and first CLI route generation hit cold compile timeout.",
+      "file": "validation commands",
+      "root_cause": "Guessed configuration name and concurrent cold Go compile after host service restart.",
+      "fix": "Use actual web working directory and vite.config.ts; warm route compile then regenerate exact803 routes, do not increase120s guard. Original failures are not product tests.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-exit-observability",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Main group disappeared after tool service reinstall; running receipts and central pointers stayed stale.",
+      "file": "private main launcher",
+      "root_cause": "Last known live03:53Z precedes CodexSandboxService restart04:01Z, correlation not proof of killing process; old launcher did not persist child exits.",
+      "fix": "Require current four PID/port absence, current110 database backups and restore proof; explicit cold-start plan with durable exit/error/signal audit, no fake stop receipt or detached survival claim.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
     }
   ]
 }

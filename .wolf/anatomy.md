@@ -1772,3 +1772,11 @@
 - `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
 - `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
 - `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.
+- `web/lib/browser-crypto.ts` — Secure UUIDv4 startup fallback for HTTP LAN origins, native randomUUID retained.
+- `web/lib/browser-crypto.test.ts` — Native/randomness/version/variant/fail-closed UUID regressions.
+- `docs/handoffs/2026-10-26-branch-review.md` — Initial134-reference source-level dispositions, historical mappings and repaired omissions.
+- `docs/design/2026-10-22-cache-architecture/README.md` — Recovered frozen cache architecture with explicit10-26 current-state boundary.
+- `docs/design/2026-10-22-cache-architecture/contracts.json` — Frozen20-adapter/6-policy/9-stage/30-NOT-RUN cache design contracts.
+- `docs/design/2026-10-22-cache-architecture/validate.mjs` — Structure-only cache contract checks, no runtime acceptance.
+- `deploy/frontend-overlays/.gitattributes` — Preserve exact old/current fixed overlay receipt bytes on Windows checkout.
+- `e2e/reading-hosts.spec.ts` — 720px Skill header, sticky message anchors and complete same-source clipboard regression.
