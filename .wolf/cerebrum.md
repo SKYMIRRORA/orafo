@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-26] R-1026-01进度前进：两机安装后用户明确“建立索引”，因此本机原开发目录、当前主线工作树与远端真实 ORAFO 目录的本地代码图已获授权；沿原任务接续，不标改口或新编号。索引只读源码、显式排独立仓库/运行数据/产物且 includeIgnored 为空，配置与索引留各机并保持原 WIP/index/hooks/服务；安装时点未索引的记录保留为历史。
+
 - [2026-10-26] R-1021-09：用户再次要求「文档需要及时更新 并做好同步」。需求/决定/实现/验收变化同次落原文档，长任务在可交接节点先记，结束前核台账/入口/投影并验证提交推GitHub、回读交付SHA；接收端实际取得另记。沿原编号细化，不能只在聊天答应，不能把本地已写或推送回执冒作第二电脑已接手。
 
 - [2026-10-26] R-1026-01：用户明确要求在本机和 `qianye@10.88.0.6` 都安装指定的 CodeGraph。按上游实际 CLI/Codex MCP 接入并分别核对，不把个人技能或 MCP 配置当成随 Git 自动同步；备份留各机、可选遥测关闭，项目是否建立索引另由用户决定，安装不增加共享服务或原业务权限。
@@ -487,6 +489,8 @@ budget_tokens: 2000
 ## Key Learnings
 
 - 2026-10-26 R-1026-02静态审计：创作团队旧入口摘要落后于15册后续与主线，不能沿“三岗/知识记忆未接”重复建能力；知识预览的六任务硬限制与制作记忆的task定义/MemoryPolicy分开核。专业审核目录声明不等于真实finding链，独立媒体Run不等于专业模型子工具。先创建新增交接目标再运行features生成，避免已知ENOENT顺序错误。
+
+- [2026-10-26] CodeGraph 1.6.2：排除配置须为根 codegraph.json，可用 Git info/exclude 本地忽略，放在 .codegraph 内不生效；保留配置以供后续 MCP 同步。init --yes 不设 CODEGRAPH_NO_WATCH，否则会自动安装 Git 同步 hooks；CLI init 可仅设 CODEGRAPH_NO_DAEMON=1/TELEMETRY=0。未忽略的本仓 WIP 会入图，独立仓库/数据产物需显式排除，并用实际 DB files 表验证零命中。
 
 - [2026-10-26] R-1025-03：表单CAS固定原事项/审核轮及版本化来源，focus刷新不升级旧填写。原执行新绑定锁真实身份与目标，已发布摘要只读投影不FOR SHARE；DAG同事务memo与预算防指数查询，提交逐个目标校覆盖，不能any匹配就完成。
 
@@ -1380,3 +1384,7 @@ budget_tokens: 2000
 - [2026-10-26 R-1026-02] 有限计划报告不等于任务状态或批准。依赖完成须原intent/localId/Task/当前generation/Run和真实artifact；原prepare唯一binding已防重复newPlan，新增诊断在prepare-use advisory后返回原ID。同连接Tx检查不能再取pool；source/output摘要为空须fail-closed。新计划自身edit/basis effect只有已选计划时才能通知父级失效，不能清普通旧prepare的GET恢复确认。专业局部payload差异用UseNumber精确JSON bytes，不能比较两个无效空hash；JSON Pointer只定位本代payload，不当canonical块身份。
 
 - [2026-10-26 R-1026-02第二批] 已完成上游候选先核原binding/源/Task代次/Run/产物，不用producer当前定义重解释历史；停writer只禁止新写作，reviewer现行有效仍可审原结果。只读大POST不需要业务commandId，但仍严格身份/CSRF/256KiB；OpenAPI共用写入测试须显式验证此例拒绝commandId，不能给所有POST假造原操作身份。Windows PostgreSQL pidfile与pg_ctl输出用正斜杠，路径比较应Normalize，不因CommandLine字符串未匹配盲停。
+
+- [2026-10-26] 先同步GitHub后做全项目文档复核，必须包括docs外deploy/CLI/tools与自动加载规则；只扫docs会漏掉Claude全仓Gitee旧规则。原WIP语义核对揭示manual/host与中央需求/细项丢失，不能凭Git祖先判断已全合。草稿回归要等精确本人scope/原revision ACK后再观察时间线动作，不靠短于debounce的零写窗口；最大单次FFmpeg分配不是总RSS或沙箱。
+
+- [2026-10-26 R-1026-02集成] 并行编号碰撞保已入主线身份，未合咨询R01只校正R03并留旧路径说明，不标用户改口。文档/细项/buglog须按base/ours/main语义保全，生成投影用有效父版种子重生。音频source累计列表含安全退休DOM，活图证明应核connected/live数、每DOM唯一及退休全断开；测试在播放RAF控制的输入上fill可能没实际seek，须先暂停、核真实seek ready/currentTime再用原阈值采样，不靠加超时掩盖。

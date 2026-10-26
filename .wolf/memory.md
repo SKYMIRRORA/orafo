@@ -1500,3 +1500,9 @@ description: chronological action log per session, consolidated weekly
 | 16:46 SGT | R09文档及时更新规则与台账/工具入口/交接/投影同批同步；精确修来源锚点 | CONTRIBUTING.md; docs/handoffs/R-1021-09-development-collaboration.md | features生成/检查、138链接、data-home通过；原脏目录保留，Git回读按实际交付，第二电脑接收另验 | ~1800 |
 
 | 16:55 | R-1026-02继续，有限计划校验/显式准备与专业文字独审局部返工接原Run/回执；保旧模式和原ID | drama_task_plan.go、drama_professional_review.go、DramaTaskPlanPanel、固定交接 | PG/HTTP/全Web/CLI/7项App验证通过，任务PG已停，任务分支交付、共享未部署 | ~1400 |
+
+| 17:13 SGT | R-1026-01：按用户“建立索引”完成本机原目录/当前工作树和远端ORAFO代码图，三处CLI源码查询及本机MCP查询通过；原WIP保持、数据产物排除，远端额外MCP因SSH中断未运行 | CodeGraph本机索引/原固定交接及需求记录 | 文档检查与正常Git交付见本轮回读 | ~8000 |
+
+| 09:16 | R09/R03先取GitHub后核1223文档路径，恢复遗漏登记并完成manual/host/情绪ABA/剪辑/媒体窄修与工具规则校准 | docs/handoffs/R-1024-03-doc-review-completion.md | 4274Web/33App/21媒体/CLI169+4skip/进度检查通过，主线回执见固定交接，原shared/R12不动 | ~18000 |
+
+| 17:39 | R-1026-02按用户“合并更新”正常接main9f9→fcae，保双边/校正R01咨询为R03；仅窄修音频验收oracle及seek步骤 | 集成分支、原R02交接、timeline-audio.spec.ts | Web4373/事项计划12/音频16/媒体6top15sub/14sync/CLI通过，原目录WIP保持，无部署 | ~1000 |

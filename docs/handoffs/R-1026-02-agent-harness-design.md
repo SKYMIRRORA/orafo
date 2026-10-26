@@ -141,3 +141,23 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 用户明确要求将上批成果合并更新。采用独立集成分支codex/integrate-agent-harness-20261026，从当次origin/master 9f9d5df3起正常--no-ff合并任务fe2528d1，不从任务HEAD直接覆盖主线。13项冲突均为集中记录/生成投影；保留main的音频生命周期与文档同步规范，也保留本任务新增运行闭环、计划/专业审核、全部证据。原C:/Users/qianye/Documents/ChatGPT/orafo仍master2041f1a5并有大量WIP，只读保持，不同步部署或启停服务。
 
 编号碰撞处理：main的R-1026-01为CodeGraph安装；task里架构咨询的临时R01校正为R-1026-03，正文转到R-1026-03-agent-architecture.md，旧路径留说明。只消编号冲突，不标被改口、不改变已推历史。原R-1026-02目标和能力档保持。当前正在重建投影/复核自动源码合并/运行检查，未将merge工作区当已交付；实际提交、master推送与回读随后补。
+
+
+### 合并后的最终验证
+
+主线验证期间继续前进到fcae9069473008cc0f7671917c5f387602e92db2，已在本地9f9d5df3+fe2528d1正常合并检查点1e5f99fd之后再次正常接入，保留情绪对照、媒体本地文件协议限制、手动WebMCP创建和文档复核。两轮冲突都留原base/ours/main证据在.local/r1026-02-merge；production源按ID三方合并，只有单边更新采纳该边，双边不一致会停止处理，未用整份覆盖。独立复核确认main新增5细项和HARN6对象原样保留。
+
+最终范围为120模块、112现行需求、829细项、361关系；双方需求/细项ID均完整且唯一，88来源规范hash和829来源锚点匹配，关系无悬空。原38/26/14待核缺口保留；数量变化不当功能升档。1236条原日志全部保全，原咨询86非空正文行保留，R01安装/R02开发/R03咨询及旧路径说明一致。main既有ffprobe日志的10-26窄修说明按单边更新保留。
+
+| 合后实跑 | 结果与证据（均在.local/r1026-02-merge） |
+| --- | --- |
+| 全Web与构建 | 4373pass/3原skip，265文件pass/2原skip，24.63s及Studio通过；tsc/Vite2758模块通过，web-tests-final.log/web-build-final.log |
+| 最终同包事项和计划App | 12pass、0skip，55.7s；三宽、保稿、原prepare恢复、重分配/换版拒绝、零自动准备/准入，harness-browser-final/results.json。真实App+模拟API，不当PG/供应商验收 |
+| 时间线音频 | 16pass，23.27257s，0skip/retry/flaky/unexpected；原RMS阈值、0–4增益、静音/淡入淡出/seek、真实合成MP4、双轨、URL替换、Activity/晚回执/撤销均过，timeline-browser-final2/results.json。产品音频与两父字节相同 |
+| 新主线媒体Go | assets4顶层/15子例+httpapi2顶层，0fail/skip；真实FFmpeg/ffprobe、12格式/本地MP4及playlist/URL零外发，media-tests-final.jsonl |
+| Go与规范 | 最终go build -p2 ./...及cmd/contracts通过；接口规范未产生新的语义差异。原harness核心与fe2528d1逐路径/树一致，既有真实PG专项只沿用未重跑，不声称全后端本轮全过 |
+| 同步与CLI | 14项真实临时Git同步测试0fail/skip；CLI169pass/4原skip，804实际/文档操作、736路径、2139schema，无漏路由，catalog再生/check。sync-tests.log、cli-tests.log |
+
+音频首轮14/16红保留：缺合成MP4是本轮环境准备遗漏，后用现有FFmpeg自有合成153177B低幅文件并明确env传入；另固定累计source数将已断开退休DOM误算活轨。诊断证明累计base2/live1、two3/live2、每DOM一source且旧源全断开，RMS比1.410。改为当前connected/live数、退休源全部断开、每DOM唯一且原节点只增一的更强证明，原声学阈值均保留。随后出现寻址红，trace证明播放RAF抢回受控测试输入，fill后播放头仍.76而非2.5；改为真实暂停、精确填值、等实际currentTime/readyState/!seeking，再点原播放测量。最终fadeIn time2.658657/gain.52966/RMS比.52239、fadeOut time17.657984/gain.46988/RMS比.47869，视频4倍实测约3.98856。只修改e2e/timeline-audio.spec.ts，未改产品公式/权限或放宽阈值；原首轮、诊断及第二轮红报告均留存。
+
+本轮未启动共享API/worker/PG、未新增商业调用或部署，原目录master2041f1a5与WIP保持。测试只用5311/5324/5325自有静态/合成媒体端点，套件结束已停止。正常merge提交与GitHub master/集成分支推送、远端回读随后按实际SHA补记；未通过普通push不强推。

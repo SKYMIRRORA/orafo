@@ -1699,3 +1699,12 @@
 - `web/lib/orafo/drama-task-plan.ts` / `drama-task-plan.test.ts` — typed有限计划/作用域与草稿、API校验和显式选择。
 - `web/components/canvas/drama-task-plan.tsx` — 原文字任务内计划保稿/依赖/报告与明确选择，不自动执行。
 - `e2e/agent-task-plan.spec.ts` / `agent-task-plan.config.ts` — 自有5311真App+mockAPI三宽与原prepare恢复。
+
+- `docs/handoffs/2026-10-26-document-review.md` — Full project text-document coverage inventory, topic audit and source defects with explicit review scope.
+- `docs/handoffs/R-1024-03-doc-review-completion.md` — Current GitHub-source reconciliation, actual fixes and exact integration/testing boundaries.
+- `docs/handoffs/R-1024-03-media-probe-policy.md` — Three local media command input-policy fixes, official references and21 real format/network regressions.
+- `docs/handoffs/R-1020-39-optical-11-history.md` — Preserved older optical11 image/prompt, separate from current Elvo and fold-gap candidate.
+- `e2e/webmcp-create.spec.ts` — Ordinary App registered create-only tool regression with no Runtime dispatch.
+- `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
+- `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
+- `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.

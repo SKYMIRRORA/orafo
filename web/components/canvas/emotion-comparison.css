@@ -1,0 +1,19 @@
+.emotion-comparison { margin-top: 32px; padding-top: 24px; border-top: 1px solid #363e38; min-width: 0; }
+.emotion-comparison > * + * { margin-top: 16px; }
+.emotion-comparison-target { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; }
+.emotion-comparison label { display: grid; gap: 8px; min-width: 0; }
+.emotion-comparison-target label { flex: 1 1 220px; }
+.emotion-comparison select { width: 100%; min-width: 0; min-height: 44px; background: #1d231f; color: #ecf0ed; border: 1px solid #454b47; border-radius: 6px; padding: 8px; }
+.emotion-comparison-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.emotion-comparison-columns textarea { min-height: 200px; max-width: 100%; resize: vertical; line-height: 1.75; }
+.emotion-comparison-protect { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 12px; }
+.emotion-comparison-protect textarea { min-height: 88px; max-width: 100%; resize: vertical; line-height: 1.75; }
+.emotion-comparison-protected { padding: 0; list-style: none; }
+.emotion-comparison-protected li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid #363e38; }
+.emotion-comparison-protected li > span:first-child { flex: 1 1 220px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.emotion-comparison-diff ol { padding: 0; list-style: none; }
+.emotion-comparison-diff li { display: grid; grid-template-columns: 3em minmax(0,1fr); gap: 12px; padding: 10px 12px; }
+.emotion-comparison-diff pre { font: inherit; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.emotion-comparison-diff [data-change="add"] { background: #22352b; }
+.emotion-comparison-diff [data-change="remove"] { background: #382b2b; }
+@media (max-width: 680px) { .emotion-comparison-columns,.emotion-comparison-protect { grid-template-columns: minmax(0,1fr); } .emotion-comparison-target { display: grid; grid-template-columns: minmax(0,1fr); } .emotion-comparison-target label { min-width: 0; } }
