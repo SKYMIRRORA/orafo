@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-26T07:17:14.803Z",
+  "generatedAt": "2026-10-26T07:21:31.922Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "553ebfe858c28facca9d128d9a159b35e0cf98f2991dca813483d214e9fc6e22"
+      "sha256": "8af929dee85b39770175db7e86536669581d9106090b61634dd9b0703b85bebb"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "8da827ddf1a75d3c520c3c387edf69ae13ff281a8b41ed1d08fd7215674e9496"
+      "sha256": "f87259f1086f92f803308f06996b8104d9fa03a6b8b0d9c9f4d13346fcc8d503"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "dc53fa668e6b45fdaf445ee34728c4fbeb66d5054ba730f5c53f735cec130ab4"
+      "sha256": "438c9ee8a1d30bddfd601c493f17696d6034b4b8e262b25b38eb22a5db0385c5"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "54f0f9fbec6c63b42c1241021a6eef32e4a5627576ecc3487dcaf45172b6c9ef"
+      "sha256": "a0dcc9a0221843136d1d9e04367a75ff5e16e27eb6a04d8be41e201d2dd7824b"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -2191,7 +2191,7 @@
       "requirement": "完成未完成任务总交接全部任务并优化，全权处理；10-25继续并追加“继续全面优化”",
       "progress": "有边界",
       "review": null,
-      "boundary": "前四批源码已正常交付GitHub master65efd8a2，准确CI40253583089通过。第五批接严格文字EPUB及原著来源保稿/停止/账号围栏，明确同值重存只整理投影，后端可选双水位保原成功/拒绝回执；合最新211864后最终4250Web/32普通App/192Go和合同CLI分别通过，实际主线交付另记。人工改稿比较及PDF隔离资格探针独立接续，探针不当普通PDF导入。材料、正确旧库、新费用报价、共享部署、实体跨机及用户品质各守原关口，unknown原ID/原预留及shared/R12现场保持，不冒32组全完",
+      "boundary": "前四批源码已正常交付GitHub master65efd8a2，准确CI40253583089通过。第五批接严格文字EPUB及原著来源保稿/停止/账号围栏，明确同值重存只整理投影，后端可选双水位保原成功/拒绝回执；合最新211864后最终4250Web/32普通App/192Go和合同CLI分别通过，本批已正常交付master6e1770fd，准确CI40284992331成功；共享运行另核。人工改稿比较及PDF隔离资格探针独立接续，探针不当普通PDF导入。材料、正确旧库、新费用报价、共享部署、实体跨机及用户品质各守原关口，unknown原ID/原预留及shared/R12现场保持，不冒32组全完",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 22

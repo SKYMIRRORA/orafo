@@ -17931,6 +17931,19 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "wave5-exact-ci-head-query-20261026",
+      "timestamp": "2026-10-26T07:20:12.057Z",
+      "error_message": "A read-only CI query used a mistyped full SHA and returned an empty run list.",
+      "file": ".local/read-main-ci.mjs",
+      "root_cause": "The short head was expanded manually instead of copying the actual delivery result.",
+      "fix": "Preserve empty observation, verify local commit before querying, load exact delivery head/tree and require exact completed successful run. No false CI success reported.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T07:20:12.057Z"
     }
   ]
 }

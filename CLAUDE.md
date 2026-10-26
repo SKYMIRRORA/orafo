@@ -23,7 +23,7 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
-- 2026-10-25，R-1024-03继续全面优化第五批：EPUB仅无CSS文字profile，原DOCX十字段/EPUB十二字段出处不混，不存二进制。独立手稿/ABA与原scope保持，已受理写不假取消；明确同值重存只fresh整理projection，原ID/body/revision不重写。board.item.delete仅明确提供绑定entity水位才额外核该版本，旧仅item路径及原成功/拒绝回执保持。最终全Web/同包32App/191Go分列，未部署/真实书稿或用户品质不冒认；PDF仅隔离资格探针、情绪比较独立继续，费用采用unknown/shared/R12不扩。 10-26合最新211864后的4250Web/32App/192Go另已复验，最新主线交付回执见固定交接，未冒称本机共享部署。
+- 2026-10-25，R-1024-03继续全面优化第五批：EPUB仅无CSS文字profile，原DOCX十字段/EPUB十二字段出处不混，不存二进制。独立手稿/ABA与原scope保持，已受理写不假取消；明确同值重存只fresh整理projection，原ID/body/revision不重写。board.item.delete仅明确提供绑定entity水位才额外核该版本，旧仅item路径及原成功/拒绝回执保持。最终全Web/同包32App/191Go分列，未部署/真实书稿或用户品质不冒认；PDF仅隔离资格探针、情绪比较独立继续，费用采用unknown/shared/R12不扩。 10-26合最新211864后的4250Web/32App/192Go另已复验，最新主线交付回执见固定交接，未冒称本机共享部署。 源码已正常交付master6e1770fd，准确[CI40284992331](https://github.com/SKYMIRRORA/orafo/actions/runs/40284992331)进度/部署合同成功，共享运行另核。
 
 - 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
 

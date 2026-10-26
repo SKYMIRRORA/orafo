@@ -261,3 +261,11 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 新组合完整4250Web/原3skip+Studio、标准含tsc/test2747各exit0。同201包完整32普通App actual PASS，52.630435s/0skipretryflakyerrors，报告SHA 2cefe59d0c28527d4a023b30cba7a94821a317d5d11ffd35fc36ab4e339f4ce5；3953源/合同/测试与201包0漂移（26484b21cb24495dbfa3a06633489a4ab66d460a91f1e753fb067765dbf71420/f5ada5d0e2e16c724e009d92ec2d789879de39cf74bc6964d73c4f5a77454b9b）。Go30top+162sub=192唯一PASS/0skipfail，新增权限错误/私有上下文原门回归；2490原Go/SQL/mod范围0漂移、PG初末0/0，API compile0/contracts无tests。旧b1的4248/32/191和首轮oracle失败各保版本，不相加。
 
 803操作/735路径/2129schema、169Runtime503，CLI169PASS/4原skip与离仓离线包actual0/0generationRequests重新通过；本次runtimeSources摘要1eb436674f06e6a7addff8b87a4891f31bab97335e2c896c34ea3e7aaef33817，旧摘要/包保留。主线实际交付SHA与准确CI另记。情绪4a883ff5及PDF8c355eae独立候选继续汇合，PDF仍资格未闭合；音量0–4预览范围源代码缺口已确认，未伪称一致或听感通过。
+
+### 2026-10-26 第五批主线6e1770fd实际交付
+
+已审输入0b2ba54354838564ac4f257af4f8104580780cbc先普通推task并回读；独立unfinished-main-delivery从fresh211864ad正常merge --no-ff得到6e1770fd92aef01f0f03a0fac5b4656b3037471f，完整tree与输入同为9c1dcd2767b4362d96d38b67b4049566702c38d9。干净集成树features/deploy/release contracts actual0、release0.4.0/clean true、未打正式标签。普通atomic推master和集成分支成功，实际两个ref回读同完整SHA，根任务随后仅ff。
+
+准确[Feature progress integrity run40284992331](https://github.com/SKYMIRRORA/orafo/actions/runs/40284992331)于2026-10-26T07:20:12.057Z只读核completed/success，仅features/deploy合同，不当全业务CI或共享部署。当前本机8790只读健康仍拒绝连接；对方协作部署回执独立保留，不冒称本代理部署。最终4250Web/32App/192Go与CLI803/2129、169Runtime503、封源/包/旧失败见上一节，旧scope与skip不改写。
+
+第一次CI查询误给拼错的完整SHA，HTTP200空runs不是成功；原观察保留，本地读取器已先验证commit存在，再从真实delivery回执绑定准确head查询。未用错误SHA报告CI通过。下一接4a883ff5情绪比较与8c355eae PDF隔离资格实物，后者仍productionEligible=false；音量预览0–4差异继续。无新收费、采用、unknown重派、原件清理、shared/R12接管或8916拒绝绕过，不冒32组全完。
