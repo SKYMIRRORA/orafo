@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-26T10:25:43.402Z",
+  "generatedAt": "2026-10-26T10:40:13.890Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "f70df49e88fac5adddfaf1282d36d80af4fa1ebf1bdbbf4784e140a483d544a6"
+      "sha256": "e26734493ae26af8e49b6cbe72e928f35ea18056d170b58439c1a0400b3be456"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "61d833c98dd1af7b1e3a9780a99cfcb210e349966581619b65d17d7cda28032e"
+      "sha256": "a791ebbdb79d6291185d38cd1a06923e703a776de06acfd476292786a8d68130"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -1672,7 +1672,7 @@
       "name": "CLI 与 MCP",
       "progress": "有边界",
       "now": "R-1018-14复用真实Run/批次/专业媒体/上传/Asset/固定render，补本机账号scope持久意图、单次发送与GET恢复、CLI/SDK/stdio同源发现与读写、全批核价、分片与交付SHA、两种有限SSE；普通API维持全量契约覆盖",
-      "boundary": "最终合包/外部安装/隔离Go+CLI/MCP与Windows/Linux结果见固定交接；普通Run预览不锁价或批准，真实付费作品质量、实体宿主及共享部署分列，不自动采用或重发unknown",
+      "boundary": "合包Windows368/Linux369与两live2互补覆盖全部372CLI，138Go零skip、外部offline包全过，结果与各系统条件skip见固定交接；普通Run预览不锁价或批准，真实付费作品质量、实体宿主及共享部署分列，不自动采用或重发unknown",
       "requirementIds": [
         "R-1018-14"
       ],
@@ -3634,7 +3634,7 @@
       "requirement": "平台功能经CLI/MCP供Claude、Codex、自有助手调用生成；深入真实项目补全设计与余项，用户明确全部做完再结束。CLI复用原平台生成，候选与采用分开",
       "progress": "有边界",
       "review": null,
-      "boundary": "已接共同发现/契约、持久原意图与单次发送、全批精确报价、专业岗准备/准入、上传/原文件交付、固定render与有限SSE；继续最终合包和整链回归。普通Run预览不锁价，原权限/来源/费用/采用/unknown保持；隔离验证不当真实付费品质、实体跨机或共享部署。见设计、交接",
+      "boundary": "已接共同发现/契约、持久原意图与单次发送、全批精确报价、专业岗准备/准入、上传/原文件交付、固定render与有限SSE；Windows/Linux完整CLI、两live与138Go后端及独立offline包均已实际通过。普通Run预览不锁价，原权限/来源/费用/采用/unknown保持；隔离验证不当真实付费品质、实体跨机或共享部署。见设计、交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 150

@@ -1,5 +1,12 @@
 # R-1018-14 CLI / MCP 工作流接续
 
+## 当前交付（2026-10-26，取代下文首批停点）
+
+本轮CLI/MCP余项与回归已完成，执行源码固定356e0850（含普通merge的主线51f20b1e）。全量目录805操作/737路径/2150schema、57共同工作流、原九stdio工具；持久意图、图片批次、专业媒体、分片上传、Asset/固定导出SHA及有限SSE均已接。Windows372中368PASS/4条件skip，Linux同372中369PASS/3条件skip，两live2PASS/0skip；Windows跳过的2POSIX在Linux真过、两live在独占API/worker真过，Linux的Windows ACL在Windows真过，372个不同CLI用例没有未执行项。合后独占PG后端138PASS/0skip，目录/仓库外offline包/features/home-data/diff全通过。
+
+代码checkpoint590731fd、正常合主线143b8ceb、兼容修复356e0850；以下旧批次数字和未接项按其历史时点保留。当前剩余边界为真实付费作品品质、实体宿主/物理跨机和共享部署，均非本次本机适配实现或隔离模型测试的通过结论。当前包为.local/cli-complete-package/orafo-cli-0.4.0.tgz，22文件/309948字节，已仓库外offline安装和SDK/MCP发现校验。
+
+
 ## 任务与分工
 
 - 需求与来源：R-1018-14，同一聊天用户原话「实现 设计 不够全面 深入理解项目后好好设计」。2026-10-26 Asia/Singapore 摘要；不是全文聊天同步。
@@ -10,11 +17,11 @@
 - 文件分工：工作流/原回执/分页；MCP与其测试；生成准备模块/测试三组分别修改。公共 adapter、命令定义、说明/台账/生成进度和 Git 由根串行处理。
 - 未授权与未验：不调用付费供应商、不共享部署，不改变账本/报价批准、候选采用、首帧与 unknown 原ID门禁；不改全局 Claude/Codex 配置。
 
-## 当前进展
+## 首批进展（历史）
 
 本轮设计按当前后端分清普通Run报价预览、图片批次核价准入、专业岗开发者权限和两套MCP。已复现缺Run身份的 succeeded 回执被误报成功，已核任务列表只取首100条；已完成对应修复与共享工作流实施。目录基线803操作/735路径/2126schema仅代表可发现契约。
 
-## 验证
+## 首批验证（历史）
 
 | 项目 | 范围 | 结果 |
 | --- | --- | --- |
@@ -26,7 +33,7 @@
 | 生成物 | Go contracts、openapi-typescript7.13.0、catalog生成器 | 后端OpenAPI/双TS/离线目录均重新生成；双TS仅BillingQuoteItem语义变化 |
 | 真实付费/共享服务/实体跨宿主 | 本轮未调用/未部署 | 未验 |
 
-## 下一个接手者
+## 首批接手建议（历史，余项已完成）
 
 先核本分支/交付提交、当前主线及源码差异，再看本设计与测试。普通Run预览报价不是精确价目批准；本机持久意图与更多领域编排仍是下一批，不能因9个stdio工具或803个操作自动升档。未知沿原 Run/operation，不自动换ID重派。
 
@@ -71,3 +78,21 @@
 同源owned API/worker首轮两live：MCP通过、CLI在签发read token失败（HTTP400），未改断言。真实独占PG/API复现为新账号没有订阅，membership_capacity「这一档不能签发密钥」，不是权限校验可放宽；原始日志与诊断保留，所有自有PID/容器已清理。下一轮仅在owned测试DB以真实capacity测试fixture建立yufeng测试订阅，先保未订阅拒绝负例，再按原201/403/撤销等断言跑两整链；不做真实支付，不改共享账号。
 
 Linux预检首轮因cached Node镜像没有Git而未进入测试，已清理owned容器并补独占派生测试镜像的真实Git运行依赖，最终测试仍network none/read-only root/tmpfs/nonroot且不挂载host目录；环境准备不计产品通过。最终Windows/Linux/两live与合main Go结果、源码SHA和资源清理将在下节补回。
+
+## 最终同源验收与清理
+
+| 验证 | 实际结果 | 本机原始证据 |
+| --- | --- | --- |
+| Windows完整CLI | 372项，368PASS/0FAIL/4条件skip；113.803秒 | .local/cli-mcp-redesign/verification-1793010807427/cli.log |
+| Linux完整CLI | 同372项，369PASS/0FAIL/3条件skip；32.017秒，实际uid/gid1000、Node24.16、Git2.47.3、network none | .local/cli-linux-regression-20261026/24d38a7d-1a9c-445f-86a2-57530a01be0c/cli-linux.tap |
+| 独占API/worker真实CLI与MCP | 原2用例2PASS/0FAIL/0skip，60.081秒；测试只读/写key、原Run、采用、PNG与ZIP导入；3text/3image本地mock含1明确失败，外部供应商0 | .local/cli-redesign-checks/owned-live-20261026-r2/live-tests.log |
+| 独占PG后端同合包 | HTTP50+harness88=138含子项PASS/0FAIL/0skip；批次/准入/撤权/unknown/上传/原HTTP MCP/报价与新增合同 | .local/cli-mcp-redesign/domain-go-1793010602099/summary.json及两JSONL |
+| 契约/外部安装/记录 | catalog、22文件独立offline包、features、home-data、diff全0 | .local/cli-mcp-redesign/verification-1793010807427/summary.json |
+
+60个CLI/相关合同测试/生成输入整轮SHA d1da692387307220b2da7bcdc93cb71e36a5ff8b21fe69ae6cede70d53d213c7 稳定；Linux1036文件逐项复制前后无漂移，闭包SHA 7e56f773b30b2af2c3dedd20ebffd6525ea4180a8e5cde2cd410d08d6aff2daf；live全部Go/SQL/CLI编译前后与测试后SHA c5c8efd82ae5771cf9f322a5fe676a3477fefe639ab8ab002f452fe128dc67af 一致。不同闭包的摘要不互相冒充。未跑完整Web/整仓Go业务，以上范围按原测试身份计数，不将父子和平台重复运行相加。
+
+Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+两live。各条件都已在适用环境真跑，不能把单个系统的skip改成pass；跨环境372个不同CLI用例现均有实际通过。SIGKILL/并发/原子文件测试不宣称物理断电。
+
+最终临时PG、Linux执行容器/派生Git镜像、两live的API/worker/mock与容器均精确核owner和ID后清理，四测试端口为空；五个原共享容器ID/运行/端口一致。旧失败和环境预检日志保留，不覆盖为全程首跑绿。原2041工作树、私有作品/账本和共享部署均保持。最终Git提交推送回读另列，不将源码推送写成部署。
+
+交付包SHA256：7ef5a347ecef6f8b2e22045cbf1478a483a65ce896c8968ef3b0a7a9391c6843。包仅含CLI源码/说明，不含node_modules、凭据、任务意图、数据库、媒体或证据。安装与MCP启动步骤见packages/cli/README.md。

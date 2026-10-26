@@ -7,7 +7,7 @@
       "error_message": "Cached Linux Node test image had no Git; initial environment check failed before tests.",
       "file": "isolated Linux CLI verification environment",
       "root_cause": "Complete CLI version tests require an actual Git runtime.",
-      "fix": "Retain environment failure; prepare Git from signed official distro repositories in an owned derived image, preserve network-none/nonroot/read-only execution and exact owner cleanup.",
+      "fix": "Retain environment failure; prepare Git from signed official distro repositories in an owned derived image, preserve network-none/nonroot/read-only execution and exact owner cleanup. Actual Docker cp to read-only root refused even tmpfs; stdin tar into private tmpfs preserved all isolation. Final Linux369/0fail/3appropriate skips; container and owned Git image removed, original base retained.",
       "tags": [
         "cli",
         "mcp",
@@ -23,7 +23,7 @@
       "error_message": "Real isolated CLI live failed issuing a read key: HTTP400 membership_capacity; MCP live passed.",
       "file": "packages/cli/test/live.test.mjs; isolated live test fixture",
       "root_cause": "Fresh setup account had no subscription and correctly had zero token seats; old live fixture assumed read/write token entitlement.",
-      "fix": "Preserve the real rejection and original test assertions; seed only the owned test database with the existing yufeng capacity fixture before rerunning both live suites.",
+      "fix": "Preserve the real rejection and original test assertions; seed only the owned test database with the existing yufeng capacity fixture before rerunning both live suites. Final same-source2/2 real CLI/MCP live passed with zero skips; both issued test keys revoked, all owned resources removed.",
       "tags": [
         "cli",
         "mcp",
@@ -39,7 +39,7 @@
       "error_message": "Final CLI regression: 367 pass, 1 fail, 4 platform/live skips; workflowBooleanOptions returned four names instead of two.",
       "file": "packages/cli/src/workflows.mjs",
       "root_cause": "A metadata cleanup changed an existing SDK export while the new registry already supplied complete types.",
-      "fix": "Restore the exact original wait/replace-selected export; keep the complete new command registry; 36 original workflow tests pass, full regression must rerun.",
+      "fix": "Restore exact legacy wait/replace-selected export; new registry retains complete flags. Final Windows368/Linux369 plus2live collectively exercise all372 distinct cases with zero failures.",
       "tags": [
         "cli",
         "mcp",

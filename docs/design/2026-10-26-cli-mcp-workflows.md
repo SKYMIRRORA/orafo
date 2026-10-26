@@ -141,3 +141,5 @@ Claude、Codex 或自有代理拿到几百条 API，不等于知道该选哪条�
 固定导出使用原 timeline plan、版本 2–6、export ID 和 planDigest；下载核原 Asset 长度/SHA，字幕仅版本 2–5。项目 ZIP/JSON/SRT/VTT 导出是当前一致快照，与固定历史 render 分开。服务端最近 200 条上传列表明确保留覆盖范围，已知原 ID 可直接恢复。SSE 有界窗口不自称完整历史。
 
 最终验证按合后同源 Windows/Linux、独占 PostgreSQL 后端、隔离 API/worker 与本地模拟供应商两条 CLI/MCP live、独立 offline 包分别记录。源码和普通本机适配交付不代替真实付费作品品质、实体 Claude/Codex 宿主或共享部署；结果、原失败、资源清理与 Git 回执统一写入原固定交接。
+
+最终同源结果：805操作/737路径/2150schema、57共同工作流；Windows368通过/4条件跳过，Linux369通过/3条件跳过，两条独占真实CLI/MCP live均通过且零跳过，372个不同CLI用例各在适用环境实跑。合主线后138Go后端零失败/跳过，独立offline包/合同/进度/数据留家全过。详细源摘要、原失败和资源清理见固定交接；普通本机适配与付费品质/共享部署分列。

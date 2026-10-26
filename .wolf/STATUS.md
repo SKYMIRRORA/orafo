@@ -1,3 +1,5 @@
+**R-1018-14 全部CLI/MCP余项与回归完成，待本次Git回读（2026-10-26）。** 本轮CLI/MCP余项与回归已完成，执行源码固定356e0850（含普通merge的主线51f20b1e）。全量目录805操作/737路径/2150schema、57共同工作流、原九stdio工具；持久意图、图片批次、专业媒体、分片上传、Asset/固定导出SHA及有限SSE均已接。Windows372中368PASS/4条件skip，Linux同372中369PASS/3条件skip，两live2PASS/0skip；Windows跳过的2POSIX在Linux真过、两live在独占API/worker真过，Linux的Windows ACL在Windows真过，372个不同CLI用例没有未执行项。合后独占PG后端138PASS/0skip，目录/仓库外offline包/features/home-data/diff全通过。 各失败修复/隔离资源清理/实际源码摘要见固定交接docs/handoffs/R-1018-14-cli-mcp.md；未共享部署或真实付费品质验收。
+
 **R-1018-14全部工作流余项已落，最终合包回归中（2026-10-26）。** 用户明确全部完成再结束，沿原编号接tasks私有意图与单发、全批核价、专业媒体原准备/准入、分片上传、Asset/固定导出SHA和两条有限SSE。590731fd源码checkpoint后normal merge最新main51f20b1e，保双方记录及主线agent/媒体修复；当前重生合同/进度，接Windows/Linux、真实owned API/worker两live与隔离Go回归，不把准备或前批数字当最终通过。固定交接docs/handoffs/R-1018-14-cli-mcp.md，原共享目录/服务和费用采用边界保持。
 
 **R-1018-14 CLI/MCP任务流重设与首批实现完成（2026-10-26，独立任务分支；交付推送见固定交接）。** 从211864ad审查当前真实Run/QuotePreview/Meter、图片批次/专业岗及HTTP/stdio/小拍边界，接共享workflow adapter、generate prepare、9stdio工具、strict原Run回执、100页/10000条/16MiB历史及不可降级SDK dryRun/取消。正式quote schema对齐动态模型/30秒/14分辨率/2000结构，default600/无价拒保持，单image.reference不误算Seedream多参考。
