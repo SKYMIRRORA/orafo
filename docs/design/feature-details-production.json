@@ -5086,7 +5086,7 @@
         "line": 3,
         "anchor": "2026-10-25，R-1024-03第五批接续R-1020-08：普通小说原著入口新增严格无CSS文字EPUB3，与纯主正文DOCX分别验证来源；仍先预览、再明确保存，不自动分析或生成。EPUB按全部spine原序包含linear=no，只存提取文本、原文件指纹、段落及spine出处，二进制须自行保留；复杂EPUB/Word明确拒绝。上传、保存等待或保存前已有的独立手稿都保留；停止不撤销已受理记录，明确同值重存时fresh核原ID/正文/版本，只完成投影整理，不重写原记录。DOCX十字段与EPUB十二字段出处独立；PDF/OCR、真实长书模型和媒体品质仍待，见[EPUB交接](../handoffs/R-1020-08-novel-epub-import.md)。"
       },
-      "basis": "固定EPUB交接及R03第五批最终4248Web/32普通App/191Go分版本回执；首轮有限fixture与2/4、4/7时序oracle失败均保留。",
+      "basis": "固定EPUB交接及R03第五批最终合211864后4250Web/32普通App/192Go分版本回执；首轮有限fixture与2/4、4/7时序oracle失败均保留。",
       "relations": [
         {
           "targetId": "D-PROD-035",

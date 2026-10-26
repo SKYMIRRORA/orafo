@@ -253,3 +253,11 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 投影恢复真实store/API+workflow红显示原part ACK后停止、同值put早返回留下boardItem；普通画板不渲染内部note，但Activity可能出现无效定位。修复仅用户明确guarded source save的同值支路，fresh核原ID/body/revision后整理投影，原note不update、不换ID，取消/切B/未知回执不续manifest；旧canon/episode同值caller保持。首次写后hide与恢复均送entity/item双水位，后端在原project锁/当前权限/原回执之后才按可选绑定entity检查，旧item-only兼容。普通DOCX/EPUB夹具补真note+board/delete，正常保存4命令、已存章界更新累计7，旧有限31/185/4235证据原样保。
 
 合同803操作/735路径/2129schema、0补丁/漏登记，169Runtime均503，双TS raw dae601c0d1ef2d2820ed1c73d13b7dc3cb5cd551f578d277e47790da3914e6e0。CLI169PASS/4旧skip和离仓离线包actual0/0generationRequests；最终与该次32个CLI/合同文件逐SHA一致，未无意义重跑或重复加数。XML/ZIP与真实权限是技术证据，普通App走允许的HTTP fixture；没有绕过8916原审批拒绝启动常驻API/worker。未共享部署、用户书稿/模型品质/实际多集制作/跨机仍待，原费用采用unknown和shared/R12保持。
+
+### 2026-10-26 第五批合最新211864ad后的复核
+
+已验第五批b1a560e3先普通推任务并回读；fresh GitHub主线又有211864ad，两项生产改动是dramaRunAccess不可用文案修成中文，以及明确未准入的COLLABORATION_TOOL_UNAVAILABLE列为确定拒绝（其余503保持unknown），另有协作独立主台回执。仅本自有树normal merge保两边所有进度/账/新源码，生成0a75ae83；生成合同/双TS/CLI与进度从合后源重生。原shared/R12未接管；不能把对方主台回执当本代理部署或当前本机验收，最新本机8790/health/live于2026-10-26T07:08:26Z只读仍ECONNREFUSED。
+
+新组合完整4250Web/原3skip+Studio、标准含tsc/test2747各exit0。同201包完整32普通App actual PASS，52.630435s/0skipretryflakyerrors，报告SHA 2cefe59d0c28527d4a023b30cba7a94821a317d5d11ffd35fc36ab4e339f4ce5；3953源/合同/测试与201包0漂移（26484b21cb24495dbfa3a06633489a4ab66d460a91f1e753fb067765dbf71420/f5ada5d0e2e16c724e009d92ec2d789879de39cf74bc6964d73c4f5a77454b9b）。Go30top+162sub=192唯一PASS/0skipfail，新增权限错误/私有上下文原门回归；2490原Go/SQL/mod范围0漂移、PG初末0/0，API compile0/contracts无tests。旧b1的4248/32/191和首轮oracle失败各保版本，不相加。
+
+803操作/735路径/2129schema、169Runtime503，CLI169PASS/4原skip与离仓离线包actual0/0generationRequests重新通过；本次runtimeSources摘要1eb436674f06e6a7addff8b87a4891f31bab97335e2c896c34ea3e7aaef33817，旧摘要/包保留。主线实际交付SHA与准确CI另记。情绪4a883ff5及PDF8c355eae独立候选继续汇合，PDF仍资格未闭合；音量0–4预览范围源代码缺口已确认，未伪称一致或听感通过。

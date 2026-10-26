@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-26T07:01:16.158Z",
+  "generatedAt": "2026-10-26T07:17:14.803Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "9b624015cc1da76e828157d56e256582b9ad395f2c2171915ffd7e2ad0d7c7e9"
+      "sha256": "553ebfe858c28facca9d128d9a159b35e0cf98f2991dca813483d214e9fc6e22"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "826664a021fd860a3685d7145ab1299e58e62e7ba687276e9bc2583bf5fc95d7"
+      "sha256": "e8323a8837959bb9eee87a80a0ccd90cb7e8d73a1945ed67ea5b0dc46a3cb797"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "22a477ba44e47522f4a2cf755fb51eb202641e10e04f5aefe5363fe0da5da466"
+      "sha256": "8da827ddf1a75d3c520c3c387edf69ae13ff281a8b41ed1d08fd7215674e9496"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "16644c4cae1df08ddc1fd4f3f4a2c34db9e4d3be2c91c9bed94c858fc94a63ff"
+      "sha256": "dc53fa668e6b45fdaf445ee34728c4fbeb66d5054ba730f5c53f735cec130ab4"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "bc722918289c40d6d1d1b8a6886ace137ae3533f6ed442bf94c5d357421f0644"
+      "sha256": "54f0f9fbec6c63b42c1241021a6eef32e4a5627576ecc3487dcaf45172b6c9ef"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "c63b2cbb1e78a8f08de886aa2bc5f160a1d5a75c8b6d3db12e0e0469486ad6c9"
+      "sha256": "af52ec143f0ec9f42a3d0bfdf00d1974bf8ce9da002f40f3a880ffe6a3c986b6"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -882,7 +882,7 @@
       "name": "整本小说导入与章节梳理 R-1020-08",
       "progress": "有边界",
       "now": "实施记录。普通小说改编接TXT/MD/Fountain、纯正文DOCX及严格无CSS文字EPUB3，双hash/规范化/段落及spine出处、章界和完整分块沿原NovelSource；先预览再明确保存。独立B/A→B→A保稿、停止后明确同值重存只整理已确认记录投影，entity/board双版本与原回执保持",
-      "boundary": "8MiB/百万scalar；EPUB不当通用阅读器，复杂Word/EPUB明确拒绝，原二进制不存。最终4248Web/32App/191Go分范围通过，非共享部署/用户视觉或长书模型品质；PDF/OCR未开，技术probe不当产品导入",
+      "boundary": "8MiB/百万scalar；EPUB不当通用阅读器，复杂Word/EPUB明确拒绝，原二进制不存。合最新211864后4250Web/32App/192Go分范围通过，非共享部署/用户视觉或长书模型品质；PDF/OCR未开，技术probe不当产品导入",
       "requirementIds": [
         "R-1020-08"
       ],
@@ -2191,7 +2191,7 @@
       "requirement": "完成未完成任务总交接全部任务并优化，全权处理；10-25继续并追加“继续全面优化”",
       "progress": "有边界",
       "review": null,
-      "boundary": "前四批源码已正常交付GitHub master65efd8a2，准确CI40253583089通过。第五批接严格文字EPUB及原著来源保稿/停止/账号围栏，明确同值重存只整理投影，后端可选双水位保原成功/拒绝回执；最终4248Web/32普通App/191Go和合同CLI分别通过，实际主线交付另记。人工改稿比较及PDF隔离资格探针独立接续，探针不当普通PDF导入。材料、正确旧库、新费用报价、共享部署、实体跨机及用户品质各守原关口，unknown原ID/原预留及shared/R12现场保持，不冒32组全完",
+      "boundary": "前四批源码已正常交付GitHub master65efd8a2，准确CI40253583089通过。第五批接严格文字EPUB及原著来源保稿/停止/账号围栏，明确同值重存只整理投影，后端可选双水位保原成功/拒绝回执；合最新211864后最终4250Web/32普通App/192Go和合同CLI分别通过，实际主线交付另记。人工改稿比较及PDF隔离资格探针独立接续，探针不当普通PDF导入。材料、正确旧库、新费用报价、共享部署、实体跨机及用户品质各守原关口，unknown原ID/原预留及shared/R12现场保持，不冒32组全完",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 22
@@ -22011,7 +22011,7 @@
         "line": 3,
         "anchor": "2026-10-25，R-1024-03第五批接续R-1020-08：普通小说原著入口新增严格无CSS文字EPUB3，与纯主正文DOCX分别验证来源；仍先预览、再明确保存，不自动分析或生成。EPUB按全部spine原序包含linear=no，只存提取文本、原文件指纹、段落及spine出处，二进制须自行保留；复杂EPUB/Word明确拒绝。上传、保存等待或保存前已有的独立手稿都保留；停止不撤销已受理记录，明确同值重存时fresh核原ID/正文/版本，只完成投影整理，不重写原记录。DOCX十字段与EPUB十二字段出处独立；PDF/OCR、真实长书模型和媒体品质仍待，见[EPUB交接](../handoffs/R-1020-08-novel-epub-import.md)。"
       },
-      "basis": "固定EPUB交接及R03第五批最终4248Web/32普通App/191Go分版本回执；首轮有限fixture与2/4、4/7时序oracle失败均保留。",
+      "basis": "固定EPUB交接及R03第五批最终合211864后4250Web/32普通App/192Go分版本回执；首轮有限fixture与2/4、4/7时序oracle失败均保留。",
       "relations": [
         {
           "targetId": "D-PROD-035",
