@@ -1474,3 +1474,5 @@ description: chronological action log per session, consolidated weekly
 | 02:02 | R-1025-03实际接多人事项/固定审核与单人多任务，整合dc578852、136升级、IDB恢复、帮助和三宽真实UI；184Go/4131Web/CLI169验证后Git交付 | docs/handoffs/R-1025-03-project-collaboration.md | 有边界，原数据/执行保持，未共享部署或商业模型 | ~6000 |
 
 | 02:06 | R-1025-03实现dc365fc8普通atomic推GitHub master与任务分支，完整SHA双回读一致；自有PG/API/Vite均正常停 | docs/handoffs/R-1025-03-project-collaboration.md | 已交付，主站未更新；原2041/46tracked保持 | ~300 |
+
+| 01:17Z | R03第四批合8500后4201Web/195App/248Go PASS与Windows1权限skip，137/138精确旧名兼容；先实际交付再接EPUB | docs/handoffs/R-1024-03-unfinished-completion.md | isolated verified, delivery pending | ~1k |

@@ -1675,3 +1675,6 @@
 - `web/components/project-collaboration.tsx` / `project-collaboration.css` — Original canvas project collaboration and one-person multi-agent entry (~6000 tok)
 - `web/lib/orafo/project-collaboration.ts` / `project-collaboration.test.ts` — Typed references, pinned form/CAS and committed IDB original-operation journal (~4200 tok)
 - `e2e/project-team.integration.spec.ts` — Real three-account and true solo team flow, original ACK recovery, help return and three-width evidence (~3000 tok)
+
+- `backend/internal/data/migration_candidate_aliases_test.go` — 旧归档/核验候选完整名与校验的真实升级、原行/unknown保留及拒绝预检。
+- `e2e/project-team-shell.spec.ts` — 三宽静态真实App协作入口/Dialog焦点与原助手输入保持，无API写入。

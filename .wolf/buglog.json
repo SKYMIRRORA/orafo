@@ -17625,6 +17625,32 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T01:05:52.507Z"
+    },
+    {
+      "id": "wave4-native-rg-inspection-20261025",
+      "timestamp": "2026-10-26T01:17:28.948Z",
+      "error_message": "Inspection repeated nonexistent guessed log paths, Windows wildcard native paths and a PowerShell-only ErrorAction flag passed to rg.",
+      "file": ".local inspection commands",
+      "root_cause": "Native tools do not expand those Windows paths or accept PowerShell cmdlet flags; broad conflict matching also printed generated single-line snapshots.",
+      "fix": "Discover exact paths with rg --files before reading; use directory -g filters, bounded conflict summaries, explicit native exit codes, and local script files for complex code. Failed read-only inspection was not verification.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-26T01:17:28.948Z"
+    },
+    {
+      "id": "wave4-final-handoff-row-guard-20261025",
+      "timestamp": "2026-10-26T01:17:28.953Z",
+      "error_message": "Final record draft expected a longer server-draft table label than the actual row.",
+      "file": ".local/record-wave4-merged-final.mjs",
+      "root_cause": "The label was recalled from the original handoff heading instead of the actual execution table.",
+      "fix": "Pre-write exact-row guard stopped without authority writes; read the four real rows and corrected only the server-draft label before retry.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T01:17:28.953Z"
     }
   ]
 }
