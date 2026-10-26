@@ -25,6 +25,22 @@ const leaseReceipt = async () => ({ command: { id: id(70), kind: 'lease', reques
 afterEach(() => vi.restoreAllMocks());
 
 describe('execution workbench durable original commands', () => {
+  it('records an explicit unavailable research executor before admission without leaving an unknown pointer', async () => {
+    const journal = executionJournal('research-not-configured', scope, storage()), command = preparedCommand();
+    const request = vi.fn().mockRejectedValue(new OrafoApiError(503, { code: 'COLLABORATION_TOOL_UNAVAILABLE', message: '实际工具未配置，未准入模型费用' }));
+    await expect(journal.submit(command, transport(request))).rejects.toThrow('未配置');
+    expect(journal.read().pending).toBeUndefined();
+    expect(journal.read().history).toEqual([{ ...command, rejectionCode: 'COLLABORATION_TOOL_UNAVAILABLE' }]);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+  it('retains an unrelated 503 as unknown and sends no second research preparation', async () => {
+    const journal = executionJournal('research-unknown-503', scope, storage()), command = preparedCommand();
+    const request = vi.fn().mockRejectedValue(new OrafoApiError(503, { code: 'dependency_unavailable', message: '原响应尚未核对' }));
+    await expect(journal.submit(command, transport(request))).rejects.toThrow();
+    expect(journal.read().pending).toEqual(command);
+    await expect(journal.submit({ ...command, id: id(90) }, transport(request))).rejects.toThrow('原回执');
+    expect(request).toHaveBeenCalledTimes(1);
+  });
   it('shares the exact workspace source with the existing Python history without replacing unknown work', async () => {
     const journal = pythonJournal('shared-owner',scope,storage()), original: PythonIntent = { ...scope,id:id(40),sessionId:id(41),assetIds:[id(42)],code:'print(1)',outputs:[{slot:'result-json',mediaType:'application/json'}] }, next: PythonIntent = { ...original,id:id(43),sessionId:id(44),workspace:{id:id(45),checkpointId:'',ownerId:id(43),expectedRevision:2,leaseEpoch:1} };
     journal.write({ pending: original,requests:[original],controls:[] }); await rememberWorkspacePythonRequest(journal,next); expect(journal.read().pending).toEqual(original); expect(journal.read().requests).toEqual([next,original]); await expect(rememberWorkspacePythonRequest(journal,{...next,code:'print(2)'})).rejects.toThrow('不可替换');

@@ -1359,3 +1359,12 @@ budget_tokens: 2000
 - [2026-10-26] R-1026-02：历史答案会转带旧对象内容，不能只继承memory/report。原attempt的真实读取与继承SourceMap须随答案传到下一次最后门，空依赖要有checked摘要；缺证明则只withhold助手答案、保用户原话。当前Run已保存的纯文本答案也须带checked证明，才能只读重编译。不要用render={}夹具替代真实冻结Hash/Sources。工具更新可能清空functions.store，所有写命令固定绝对workdir。
 
 - [2026-10-26] R-1026-02：标准库源码存在但测试构建缺go/ast/parser产物时，先保原错误，用任务私有GOCACHE/GOTMPDIR重建，不清共享缓存或跳vet。Docker反复中断可复用已存PG二进制启动全新私有dataDir/端口，并分开记录17.11与18.6证据；停止前核PID/port/dataDir，immediate仅用于本次可丢弃测试cluster。
+
+- [2026-10-25 source恢复] ExpectedRevisions不是全局自动CAS，只有实际x.load(expected=true)的对象才核水位；board整理需可选实际entity+board双水位，原project锁与success/rejected replay先行。board.item.delete早已有complete rejection，错误包装是command_rejected+原receipt.code，不应改成raw错误或新协议。
+- [2026-10-25 页面终态] mock entity.create必须含真实board projection；数量断言不能命中中间态即通过，需操作结束+全序列+afterEach ledger。Playwright stats.expected非总测试数，有失败时应sum expected/unexpected/flaky/skipped并逐case核。
+
+- 2026-10-26，R-1025-03部署接续：用户明确要求将这版部署到主站，保原功能和数据并验多人协作与单人多智能体。沿fresh实际R07兼容冻结源窄补协作及其真实身份/研究执行依赖，不拿canonical整包覆盖私有扩展。根唯一启停/DB/部署写操作者；先完整备份和隔离恢复预演，精确保原审核、Run/费用/unknown/会话/媒体。当前准备中，尚未切换；必要126/129/130/131/136闭包单独验证，商业费用授权不因部署扩大。
+
+2026-10-26，R-1025-03部署经验：实际PG18主库全DDL须与恢复库独立比对；custom dump恢复可能为community_follows四个NOT NULL约束自动加1后缀。只在锁定owned恢复库核四定义/目标名后精确更名，使全DDL等于main；不能降掉约束名检查或改main。后台knowledge定时刷新会前进5条时间路径，静止切换前需新完整备份，旧plan/失败证据全留。
+
+2026-10-26，R-1025-03主站验收：用户要求实际部署与保数据，应沿真实冻结版最小闭包、root串行启停/主库写，先备份/真实恢复+DDL等同再开worker/Web。零费用也能用原text.prepare+asset.inspect做真实Production双岗；不把本地确定性执行冒模型生成质量。研究prepare缺工具503是准入前明确拒绝，不留unknown；原只读billing/quote价表预览不当真实建单/费用。主站有边界，规则/完整证据沿固定交接。

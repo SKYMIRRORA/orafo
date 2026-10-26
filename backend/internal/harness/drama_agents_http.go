@@ -318,7 +318,7 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 // model-visible marker or exposing the parent's private goal to teammates.
 func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
 	if s.Repo == nil || s.Repo.Pool == nil {
-		return invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "??????????")
+		return invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "运行权限存储暂不可用")
 	}
 	private := isDramaAgentRun(run) || isCollaborationRun(run)
 	if !private {

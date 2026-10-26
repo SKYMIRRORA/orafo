@@ -33,7 +33,7 @@ describe('DOCX file adapter and provenance', () => {
     const request = vi.fn(); const source = await importNovelFile(new File(['\ufeff第一章 雨\r\n🎬正文。'], 'old.txt'), scope, { http: { request } });
     expect(request).not.toHaveBeenCalled(); expect(source.rawText).toBe('\ufeff第一章 雨\r\n🎬正文。'); expect(source.normalizedText).toBe('第一章 雨\n🎬正文。'); expect(source.importOrigin).toBeUndefined();
   });
-  it.each(['.pdf', '.epub', '.doc', '.docm'])('rejects unsupported %s without upload', async extension => { const request = vi.fn(); await expect(importNovelFile(new File(['unchanged'], `x${extension}`), scope, { http: { request } })).rejects.toThrow('支持'); expect(request).not.toHaveBeenCalled(); });
+  it.each(['.pdf', '.doc', '.docm'])('rejects unsupported %s without upload', async extension => { const request = vi.fn(); await expect(importNovelFile(new File(['unchanged'], `x${extension}`), scope, { http: { request } })).rejects.toThrow('支持'); expect(request).not.toHaveBeenCalled(); });
   it('rejects oversized input before reading or posting', async () => { const request = vi.fn(); const file = new File([new Uint8Array(8 * 1024 * 1024 + 1)], 'x.docx'); const read = vi.spyOn(file, 'arrayBuffer'); await expect(importNovelFile(file, scope, { http: { request } })).rejects.toThrow('8 MiB'); expect(read).not.toHaveBeenCalled(); expect(request).not.toHaveBeenCalled(); });
   it.each(['scope', 'binary', 'text', 'name', 'paragraph', 'extra', 'originalStored'])('rejects mismatched %s receipt before returning any source', async field => {
     const { file, packet } = await fixture(); const changed = structuredClone(packet);

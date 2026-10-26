@@ -8,6 +8,24 @@
 
 R-1026-01（2026-10-26 Asia/Singapore）：智能体架构咨询，已核对OpenAI/Anthropic公开一手资料，解释Prompt、Function Calling、ReAct、Context Engineering、harness及复杂任务闭环；仅咨询研究、只定规则，不新增业务实施或改变原模块档位/门禁。研究摘要与来源见docs/handoffs/R-1026-01-agent-architecture.md。记录在基于GitHub origin/master 65efd8a2的独立codex/agent-architecture-20261026工作树，原2041f1a5目录已有源码/文档修改保持，未纳入。Git交付按本任务后续实际回读。
 
+2026-10-26，R03第五批合最新211864后0a75ae83最终复核：4250Web/3原skip+Studio、标准/test2747、32App52.630435s/0skipretryflakyerrors，192Go/0skip、2490Go与3953源/201包0漂移、55440初末0/0；CLI803/2129/169Runtime503、169pass4skip离线包actual0。准备normal main交付，原211协作部署是另一任务独立回执，本机8790健康只读仍拒绝连接，未启服务或绕8916。下一并4a883情绪+8c PDF资格probe，音量范围差异另接。原费用/采用/unknown/shared/R12保持。
+
+2026-10-26接续：第五批已验输入b1a560e3普通推task后，fresh master新增211864ad（协作主台回执及两源窄修）。现仅本独立树normal merge保双方记录：Go只把权限存储不可用的问号文案修成中文，前端只把明确未准入的COLLABORATION_TOOL_UNAVAILABLE归入确定拒绝，其余503仍unknown；不改原Run/费/来源。合同/双TS/CLI及进度已从合后源重生，接下来对新组合复核，不拿b1的4248/32/191当已含该新main。原shared/R12不动，部署来自对方既有回执，不冒称本代理部署。
+
+2026-10-25，R03第五批最终已验待交付：EPUB45d+projection-only恢复+10行可选entity CAS，4248Web/3旧skip+Studio、type标准/test2747、同201包32App52.159745s/0skipretryflakyerrors、29top162sub=191Go/0skip及API仅compile0，2490Go/3953运行源/201包0漂移，PG55440初末0/0。4/7完整命令与原回执/B稿已核，旧32首跑31绿1oracle失败不抹。CLI803/2129/169Runtime503与同源169pass4skip离线包沿原实证；准备正常main交付，未部署/新费用/采用/unknown重派。PDF8c355eae仅资格probe，emotion由relations继续。
+
+2026-10-25用户追加“继续全面优化”，沿R-1024-03同目标进度前进。第五批新Go最终29top+162sub=191PASS/0skipfail、API compile0、2490源码0漂移与55440初末0/0已归还；当前完整4248Web/3旧skip+Studio、标准/test2747亦0。Go optional entity CAS真红为旧代码忽略水位而delete成功，修后保原command_rejected/CommandReceipt拒绝链；第一次green测试误期待raw revision_conflict的oracle失败保留，最终真PG已绿。32App首跑为31expected/pass+1unexpected（stats.expected不是总数）；preview-save漏2→4命令oracle，另saved-chapter旧断言曾在中间4条即通过而ledger终态7，reconcile正仅修1spec为完整4/7序列/状态收尾和保B。生产TS/Go与201包已封，待同包新目录完整32重跑，不重复旧191Go。PDF probe8c355eae已完成隔离实物但productionEligible恒false，待源码checkpoint汇合；emotion作者额度中断后明确由relations接自有树，不动原shared/R12，私有原句保护入口/三宽仍在续验。
+
+2026-10-25第五批恢复窄修补充：确认generic board.item.delete目前只加载boardItem，不会自动核ExpectedRevisions内关联entity，不能把JS mock409当真CAS。已授权reconcile仅在新请求明确提供真实绑定entity水位时沿原事务加载/核该entity，旧不带水位路径及原command replay保持；新增真实55440 PG红绿。故45d的185Go现在仅为前阶段，Go源将有必要小变更，最终须连新data和小说/oneOf重验。TS恢复只在用户明确同值重存时fresh核原记录，保ID/body/revision，再整理projection；普通DOCX/EPUB App fixture也补真实建note+board/delete链，不以旧31有限夹具冒最终整链。原共享/费用/unknown和8916拒绝保持。
+
+2026-10-25续验断点：第四批master65efd8a2/准确CI40253583089已成功；receipt556c77ac已推task。EPUB e2ffb25b已cherry为root45d0f7ef，第一组合4235Web/3旧skip+Studio、标准/test2747、31App51.064668s与185Go/0skip、CLI803操作/2129schema分别实际通过，3952源/201包0漂移。交付前复审发现ACK后停止留下的内部note投影，同值明确重存被put早返回跳过整理；普通画板不渲染note，但Activity可能提供无效定位。reconcile正在必要解冻两TS源+单元/EPUB App及真实ACK fixture，要求只在用户明确重存、fresh原ID/body/revision后整理projection，不更新原note、不自动续写或清理。旧31 fixture未模拟该boardItem，保原有限证据，不冒第五批最终通过；185Go源未变不重复跑。PDF独立nested-runsc技术probe已核硬限，解析兼容仍在调，未开普通入口。原shared384f/81tracked、R12既有合并、8916原拒绝/费用采用unknown保持。
+
+2026-10-25，R03第四批已正常交付master65efd8a2，任务c4fefd28与main tree同2c8dca67，双ref远端回读一致；准确CI40253583089 completed/success（仅features/deploy合同）。4201Web/195App/248Go及Windows1权限skip分列；137/138 exact alias保发布136。root已ff，下一步接e2ffb25b的EPUB/source输入保护并重生合同复验。PDF独立技术probe不开放普通入口，原shared/R12/8916拒绝/费用采用unknown保持。
+
+2026-10-26，R-1025-03主站部署完成：兼容R2实际team-compatible-4eaefe295474/head136，20776/API81088/worker65800/Web67708运行；原733接口/三私有扩展/319表15063固定行+1心跳/39物理素材/原141Run与8Temporal均保，三计划六真实local岗位accept+三项主站UI通过。研究web/Python未配，准确503拒绝保原ID/稿不准入；原费用/采用/unknown门禁保持。ops-v3实际plan d78ba0d5、manifest5a527d12；旧两拒绝计划留证，不复用作重启。自有8898/5298/55744已停，volume/备份/证据忽略保留。原2041目录46WIP不动，仅中央local两指针更新。主站部署及窄修/验收记录已以f5da0ec4普通atomic推GitHub master和任务分支并双回读；本轮已完成，纯回执提交另沿历史。具体交接docs/handoffs/R-1025-03-project-collaboration.md。
+
+2026-10-26，R-1025-03部署接续：用户明确要求将这版部署到主站，保原功能和数据并验多人协作与单人多智能体。沿fresh实际R07兼容冻结源窄补协作及其真实身份/研究执行依赖，不拿canonical整包覆盖私有扩展。根唯一启停/DB/部署写操作者；先完整备份和隔离恢复预演，精确保原审核、Run/费用/unknown/会话/媒体。当前准备中，尚未切换；必要126/129/130/131/136闭包单独验证，商业费用授权不因部署扩大。
+
 2026-10-25，R03第四批95b3合8500后：4201Web/3旧skip+Studio，标准/test2747，201同包195App/0skipretryflakyerrors，七包119top/129sub PASS和Windows1权限skip，四cmd仅compile0，803合同/169Runtime503/双TS及CLI169pass4skip离线包通过；3942源合同测试/201包0漂移。发布136原SQL保，候选137/138严格旧名别名有真实红绿。下一步先正常交付本批再接EPUB e2ffb25b（其独立31App/184Go已验），PDF审可复用依赖；原shared384f/81与R12既有合并、8916审批拒绝、费用采用unknown保持。
 
 2026-10-25，R03第四批合前终态：c435bb26源4174Web/3旧skip+Studio、标准/type及test2746、同包192App363.222853s/0skipretryflakyerrors、Go60top82sub PASS+Win1权限skip、4cmd编译0与CLI799/169pass4oldskip，3300运行源/201包0漂移。fresh origin/master8500ebee已发布136_project_collaboration.sql；先提交本冻结检查点，再仅本独立树普通merge，保发布136原字节并将候选archive136/receipt137顺延严格别名后重验。原shared/R12不得动，EPUB还在独立修输入/写链guard，不合未封源。
