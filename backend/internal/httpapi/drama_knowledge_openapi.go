@@ -4,7 +4,7 @@ import "orafo/internal/domain"
 
 func registerDramaKnowledgeOpenAPI(paths, schemas domain.Row) {
 	id, hash := UUIDSchema(), rwfHash()
-	task := rwfEnum("episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise")
+	task := dramaContextTaskSchema()
 	array := func(item domain.Row, max int) domain.Row {
 		return domain.Row{"type": "array", "items": item, "maxItems": max}
 	}
@@ -36,9 +36,9 @@ func registerDramaKnowledgeOpenAPI(paths, schemas domain.Row) {
 	op := func(path, method, summary, input, output string, parameters []domain.Row) {
 		responses := domain.Row{"200": domain.Row{"description": "Original scoped result; Cache-Control: no-store. No model call, fee approval or adoption.", "content": domain.Row{"application/json": domain.Row{"schema": ref(output)}}}}
 		for _, status := range []string{"400", "401", "403", "404", "409", "424", "503"} {
-			responses[status] = domain.Row{"description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation.", "content": domain.Row{"application/json": domain.Row{"schema": ref("DramaProductionError")}}}
+			responses[status] = domain.Row{"description": "Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation.", "content": domain.Row{"application/json": domain.Row{"schema": ref("DramaProductionError")}}}
 		}
-		o := domain.Row{"summary": summary, "description": "Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.", "responses": responses, "security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}}}
+		o := domain.Row{"summary": summary, "description": "Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. The 36 registered professional text tasks additionally require fresh server-side developer authorization; workspace owner status does not grant it. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. Media operations remain on their independent input/approval contract. All responses are no-store.", "responses": responses, "security": []domain.Row{{"sessionCookie": []string{}}, {"bearerAuth": []string{}}}}
 		if input != "" {
 			o["x-orafo-request-body-max-bytes"] = 256 << 10
 			o["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref(input)}}}

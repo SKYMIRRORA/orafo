@@ -52,6 +52,21 @@ func frozenMetadataSQL(knowledge bool) string {
 	return `jsonb_strip_nulls(jsonb_build_object('objectRevision',frozen->'objectRevision','memoryPayloadDeleted',frozen->'memoryPayloadDeleted','knowledgePayloadDeleted',frozen->'knowledgePayloadDeleted')) || jsonb_build_object('` + flag + `',true)`
 }
 
+// These projections already distinguish the two context kinds. Execute them
+// directly rather than passing them through sqlFor's one-kind name mapping.
+// Only original identity fields survive; the other context's prior deletion
+// fact must not disappear when a second source is erased.
+func derivativeMetadataSQL(column, identityPairs string, knowledge bool) string {
+	flag := "memoryPayloadDeleted"
+	if knowledge {
+		flag = "knowledgePayloadDeleted"
+	}
+	if identityPairs != "" {
+		identityPairs = "," + identityPairs
+	}
+	return `jsonb_strip_nulls(jsonb_build_object('payloadDeleted',true,'memoryPayloadDeleted',` + column + `->'memoryPayloadDeleted','knowledgePayloadDeleted',` + column + `->'knowledgePayloadDeleted'` + identityPairs + `)) || jsonb_build_object('` + flag + `',true)`
+}
+
 func MemoryMetadata(raw json.RawMessage) json.RawMessage {
 	var v map[string]json.RawMessage
 	_ = json.Unmarshal(raw, &v)
@@ -251,13 +266,19 @@ func invalidateTx(ctx context.Context, tx pgx.Tx, workspace, project, id string,
 			return e
 		}
 		for _, q := range []string{
-			`UPDATE drama_agent_proposals SET payload=jsonb_build_object('payloadDeleted',true,'memoryPayloadDeleted',true,'proposalId',id,'taskId',task_id,'generation',generation,'operationId',operation_id,'inputDigest',input_digest) WHERE task_id=$1 AND generation=$2`,
-			`UPDATE drama_agent_tool_calls SET request='{"payloadDeleted":true}',result=CASE WHEN result IS NULL THEN NULL ELSE '{"payloadDeleted":true,"memoryPayloadDeleted":true}'::jsonb END,error=CASE WHEN error IS NULL THEN NULL ELSE '{"payloadDeleted":true}'::jsonb END WHERE task_id=$1 AND generation=$2`,
-			`UPDATE production_artifacts SET report=jsonb_build_object('payloadDeleted',true,'memoryPayloadDeleted',true,'artifactId',id,'taskId',task_id,'generation',generation,'runId',run_id) WHERE task_id=$1 AND generation=$2`,
-			`UPDATE drama_agent_findings SET finding=jsonb_build_object('payloadDeleted',true,'memoryPayloadDeleted',true,'findingId',id) WHERE task_id=$1 AND generation=$2`,
-			`UPDATE drama_agent_finding_reviews SET decision=jsonb_build_object('payloadDeleted',true,'memoryPayloadDeleted',true,'findingId',finding_id,'artifactId',artifact_id) WHERE reviewer_task_id=$1 AND reviewer_generation=$2 OR finding_id IN(SELECT id FROM drama_agent_findings WHERE task_id=$1 AND generation=$2)`,
-			`UPDATE production_handoffs SET package=jsonb_build_object('payloadDeleted',true,'memoryPayloadDeleted',true,'handoffId',id) WHERE task_id=$1 AND generation=$2`,
-			`UPDATE drama_agent_handoff_events SET receipt=jsonb_build_object('payloadDeleted',true,'memoryPayloadDeleted',true,'offerId',offer_id,'artifactId',artifact_id,'producerTaskId',producer_task_id,'producerGeneration',producer_generation,'recipientTaskId',recipient_task_id,'recipientGeneration',recipient_generation) WHERE producer_task_id=$1 AND producer_generation=$2 OR recipient_task_id=$1 AND recipient_generation=$2`,
+			`UPDATE drama_agent_proposals SET payload=` + derivativeMetadataSQL("payload", `'proposalId',id,'taskId',task_id,'generation',generation,'operationId',operation_id,'inputDigest',input_digest`, knowledge) + ` WHERE task_id=$1 AND generation=$2`,
+			`UPDATE drama_agent_tool_calls SET request='{"payloadDeleted":true}',result=CASE WHEN result IS NULL THEN NULL ELSE ` + derivativeMetadataSQL("result", "", knowledge) + ` END,error=CASE WHEN error IS NULL THEN NULL ELSE '{"payloadDeleted":true}'::jsonb END WHERE task_id=$1 AND generation=$2`,
+			`UPDATE production_artifacts SET report=` + derivativeMetadataSQL("report", `'artifactId',id,'taskId',task_id,'generation',generation,'runId',run_id`, knowledge) + ` WHERE task_id=$1 AND generation=$2`,
+			`UPDATE drama_agent_findings SET finding=` + derivativeMetadataSQL("finding", `'findingId',id`, knowledge) + ` WHERE task_id=$1 AND generation=$2`,
+			`UPDATE drama_agent_finding_reviews SET decision=` + derivativeMetadataSQL("decision", `'findingId',finding_id,'artifactId',artifact_id`, knowledge) + ` WHERE reviewer_task_id=$1 AND reviewer_generation=$2 OR finding_id IN(SELECT id FROM drama_agent_findings WHERE task_id=$1 AND generation=$2)`,
+			`UPDATE production_handoffs SET package=` + derivativeMetadataSQL("package", `'handoffId',id`, knowledge) + ` WHERE task_id=$1 AND generation=$2`,
+			`UPDATE drama_agent_handoff_events SET receipt=` + derivativeMetadataSQL("receipt", `'offerId',offer_id,'artifactId',artifact_id,'producerTaskId',producer_task_id,'producerGeneration',producer_generation,'recipientTaskId',recipient_task_id,'recipientGeneration',recipient_generation`, knowledge) + ` WHERE producer_task_id=$1 AND producer_generation=$2 OR recipient_task_id=$1 AND recipient_generation=$2`,
+		} {
+			if _, e = tx.Exec(ctx, q, a.task, a.generation); e != nil {
+				return e
+			}
+		}
+		for _, q := range []string{
 			`UPDATE drama_agent_commands SET request=request-'reason',receipt=(receipt-'reason')||'{"payloadDeleted":true,"memoryPayloadDeleted":true}'::jsonb WHERE method='rework.prepare' AND command_id IN(SELECT command_id FROM drama_agent_reworks WHERE task_id=$1 AND generation=$2)`,
 			`UPDATE drama_agent_reworks SET receipt=(receipt-'reason')||'{"payloadDeleted":true,"memoryPayloadDeleted":true}'::jsonb WHERE task_id=$1 AND generation=$2`,
 			`UPDATE production_task_runs SET frozen=` + frozenMetadataSQL(knowledge) + ` WHERE task_id=$1 AND generation=$2`,

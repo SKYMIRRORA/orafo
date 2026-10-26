@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { api, OrafoApiError, type Http } from "./http";
-import type { DramaScope, DramaTaskType } from "./drama-production";
+import type { DramaScope } from "./drama-production";
+import { requireProjectContextTask, type ProjectContextTaskType } from './drama-context-task';
 
 const uuid = z.string().uuid(), sha = z.string().regex(/^[a-f0-9]{64}$/);
 const array = <T extends z.ZodTypeAny>(schema: T) => z.array(schema).nullable().transform(value => value ?? []);
@@ -100,7 +101,8 @@ export class DramaProjectMemoryClient {
     if (value.usable && value.selection) for (const ref of value.selection.entries) { const entry = retrieval.selected.find(entry => entry.id === ref.memoryId)!; if (await projectMemoryDigest(entry.value) !== ref.valueSHA256) throw invalid(); }
     return value;
   }
-  async preview(taskType: DramaTaskType, goal: string) {
+  async preview(taskType: ProjectContextTaskType, goal: string) {
+    requireProjectContextTask(taskType);
     return this.exclusive(async () => {
       // This ordinary editor is limited to 4,000 scalars; no truncated query is substituted.
       if (!validText(goal, 4000) || Array.from(goal).length > 4000) throw invalid();
