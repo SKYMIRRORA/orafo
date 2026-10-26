@@ -19765,6 +19765,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T10:08:41.034Z"
+    },
+    {
+      "id": "r04-g5-delivery-helper-output-buffer-20261026",
+      "timestamp": "2026-10-26T09:25:30.378Z",
+      "error_message": "Delivery merge helper hit spawnSync git ENOBUFS reading the existing large buglog; first resolved STATUS remained staged and no business source was changed.",
+      "file": ".wolf/buglog.json; external resolve-delivery-merge.mjs helper",
+      "root_cause": "Node execFileSync default output buffer is smaller than the existing buglog; a broad exception printed excess diagnostic text.",
+      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero.",
+      "tags": [
+        "R-1023-04",
+        "delivery",
+        "tooling",
+        "ENOBUFS"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:25:30.378Z"
     }
   ]
 }

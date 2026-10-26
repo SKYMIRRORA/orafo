@@ -37,6 +37,24 @@ G5当前过程入口：原候选预览、生成历史的独立“查看原任务
 
 下一步由根在本恢复树核对公共入口与合同、应用四项细节delta并按本节固定正文重新绑定来源行号，随后重建前端、运行真实隔离页面链并保留每轮原报告与截图。最终页面仍须核候选原件与采用、精确第二usage、unknown GET恢复、scope/来源失效及无新执行写入；在取得实际回执前保持待验，不报本批完成、共享部署或商业质量通过。README、STATUS、台账、AGENTS、CLAUDE、特征投影和Git由根串行收口。
 
+## G5 合最新制作/素材修复后的最终交付包（2026-10-26 Asia/Singapore）
+
+任务分支9a7c39e0da37e340b762907c8c25863c2956db24已推GitHub并实际回读。第一次交付包82d42640向master的atomic推送因主线前进被拒绝，未覆盖远端；随后正常合fcae90694730为dcd909c5，保原文字比较、剪辑节点时间线入口及素材媒体探测限制。以下是该实际合包的新验证，不以先前恢复树报告代替；此前所有失败与首轮通过均按原时点保留。
+
+| 最新合包检查 | 实际结果/外部证据SHA256 |
+| --- | --- |
+| 素材/媒体限制 | 去重74PASS，0FAIL/未覆盖SKIP；首轮62PASS/1opt-in SKIP保留，显式实际duration12PASS补齐该条件项。fca-media-policy.jsonl 6059007f31c4683c401d6404b88bee50b73164664ac306ff68c8ee7f7a8a6e6c；fca-duration-real.jsonl 51f918b5170efd54d093859714b41c94be3a8cc4b73c31dc30eea7476315f7d9。 |
+| 原任务证明 | 22PASS=6顶层+16子例，0FAIL/0SKIP；fca-runtrace-final.jsonl 8ed26064f6c73a345c7646f160ab17c3d81a80427a99a36f8dd0565befefd020。 |
+| 真实HTTP链 | 1顶层PASS、0FAIL/0SKIP；fca-http-final.jsonl 421fb92eb3875ba2e8d8275e1d00c9d26e583de454de3de08cc2470e9b9c30f1，5343B真实PNG仍为同707d0e2c…7e8ee SHA；本地供应商请求与原登记/采用实际发生，读取不增量。 |
+| 全前端/类型/构建 | 4339PASS、3项原条件SKIP；Studio及tsc通过，标准生产构建3.72秒/exit0。web-fca-final.json 4f2fe38e198df7330a13eacb37c9d85c52bc70dd54c9b09287b7d01693800df1。api/worker两cmd实际build exit0，仅外部输出不执行。 |
+| 普通页面 | 2PASS/0FAIL/0SKIP/0retry/0flaky，28.735秒；e2e-fca-final/report.json a8de52c221941aa4880a082a51aea1170c94c169a23dc687f054e8b6b2045472。同Take两处usage精确选中第二处/seek2秒，原GET两次丢响应后的人工重读和历史刷新、Snapshot/Run/账目不变、0创作POST均实核。 |
+| 合同/CLI | 804操作、736路径、2140schema全部登记，catalog check及CLI169PASS/4原条件SKIP、离仓离线包通过，0生成请求；未因合同给读取授执行权限。 |
+| 同包身份 | 3892源码/合同/测试文件、201产物，UI前后0漂移；sourceDigest 153dca8e60d663b58930846473c010397fc2b135334a5dc3078d5c53c58688dc；distDigest 02d2fa60b1cbf3136df4c3553a49c84e7f07805cb74164e21cb18f493a269351。检出CRLF的raw hash独立记录，规范化Git blob未改，不冒用恢复树LF raw摘要。 |
+
+证据仍在本机工作树外的安全validation目录；creation-trace-fca-final-summary.json SHA256 223c1544fbc72db57dfdd855351741fb1b124181683213166f6dbd8f019a0024，含两份实际PNG与1440/390截图。根已目视两宽页面。本轮2次真实回环图片制作，商业0；读取/导航阶段0新Run/账本/采用。新fixture仅http_ba40744c，已自然stop/PASS；自有8908/5308/55826再次精确停，PG卷保留，旧http_105c1dc0两unknown再次核为原ID/attempt1/usage1，未重派。共享服务、原2041目录WIP未操作。
+
+本批私有互链和使用定位有边界；原thread/Production仅已核ID，完整导航与公开来源水位/outbox撤回仍待接，未共享部署或验商业作品质量。主线最终推送及远端回读回执随后按实际发生补记，不把前述atomic拒绝写成已交付。
+
 ## G5 恢复后最终实测与交付边界（2026-10-26 Asia/Singapore）
 
 已从原候选、生成历史、当前创作过程及已核原会话入口接回同一私有原Run去向。实际PNG候选先保持未采用，人工采用后显示原登记命令与可核采用命令；同Take两处usage分别保原ID，明确选择第二处后原时间线精确选中并seek到2秒。查看、重新读取、过程/历史导航和定位不新增生成、采用、组接或费用记录。原会话与Production完整导航、公开分享sourceEpoch/outbox派生撤回仍未接，本批整体有边界；共享未部署，商业供应商与专业作品质量未验。
