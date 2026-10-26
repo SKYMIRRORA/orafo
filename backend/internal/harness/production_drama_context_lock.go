@@ -8,12 +8,12 @@ import (
 )
 
 // Every existing drama plan path, including settlement and acceptance, takes
-// the knowledge scope before the production advisory and Run locks. This is a
+// knowledge then memory scopes before production advisory, task and Run locks. This is a
 // lock-order helper, not an authorization gate: a completed original receipt
 // must still settle as metadata after the author's access is withdrawn.
 func lockDramaKnowledgePlanTx(ctx context.Context, tx pgx.Tx, plan string) error {
-	var workspace, actor, kind string
-	err := tx.QueryRow(ctx, `SELECT workspace_id,actor_id,COALESCE(spec#>>'{domainProfile,kind}','') FROM production_plans WHERE id=$1`, plan).Scan(&workspace, &actor, &kind)
+	var workspace, project, actor, kind string
+	err := tx.QueryRow(ctx, `SELECT workspace_id,project_id,actor_id,COALESCE(spec#>>'{domainProfile,kind}','') FROM production_plans WHERE id=$1`, plan).Scan(&workspace, &project, &actor, &kind)
 	if err != nil || kind != "drama-agents-v1" {
 		return err
 	}
@@ -22,5 +22,8 @@ func lockDramaKnowledgePlanTx(ctx context.Context, tx pgx.Tx, plan string) error
 	if err != nil && err != pgx.ErrNoRows {
 		return err
 	}
-	return data.LockKnowledgeWorkspaceTx(ctx, tx, workspace)
+	if err = data.LockKnowledgeWorkspaceTx(ctx, tx, workspace); err != nil {
+		return err
+	}
+	return lockMemoryProjectTx(ctx, tx, workspace, project)
 }

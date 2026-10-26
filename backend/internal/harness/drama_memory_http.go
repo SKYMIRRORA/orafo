@@ -153,6 +153,10 @@ func (s *Service) dramaMemoryPreviewHTTP(w http.ResponseWriter, r *http.Request)
 		writeDramaError(w, err)
 		return
 	}
+	if err := s.authorizeProfessionalHTTP(r, in.TaskType); err != nil {
+		memoryHTTPError(w, err)
+		return
+	}
 	scope, err := s.dramaHTTPScope(r, in.ProjectID, in.BranchID)
 	if err != nil {
 		writeDramaError(w, err)
@@ -183,6 +187,10 @@ func (s *Service) dramaMemoryPreviewGetHTTP(w http.ResponseWriter, r *http.Reque
 			memoryHTTPError(w, memoryInvalid("查询字段未知、重复或为空"))
 			return
 		}
+	}
+	if err := s.authorizeProfessionalHTTP(r, q.Get("taskType")); err != nil {
+		memoryHTTPError(w, err)
+		return
 	}
 	scope, err := s.dramaHTTPScope(r, q.Get("projectId"), q.Get("branchId"))
 	if err != nil {

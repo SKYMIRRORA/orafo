@@ -100,6 +100,12 @@ func (s *Service) dramaHTTPPlan(r *http.Request) (ProductionPlan, Scope, error) 
 	if err := dramaPlanOwner(p, scope); err != nil {
 		return p, scope, pgx.ErrNoRows
 	}
+	// An old generation can still contain professional context after a newer
+	// generation changes task type. Current-task checks alone do not protect
+	// original generation/usage and handoff history.
+	if err = s.authorizeProfessionalPlanHTTP(r, p.ID); err != nil {
+		return p, scope, err
+	}
 	for _, task := range p.Tasks {
 		var taskType string
 		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT task_type FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, task.ID, task.Generation).Scan(&taskType); err != nil {
