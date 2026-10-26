@@ -42,6 +42,11 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check actual registered routes and bundled CLI contracts
+        run: npm run cli:catalog:check
       - name: Compile all packages
         working-directory: backend
         run: go build ./...

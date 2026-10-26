@@ -90,6 +90,9 @@ func validateDramaPrepare(in DramaPrepareRequest) (drama.TaskDefinition, error) 
 		if (in.CandidateArtifactID != "" || len(in.RecheckFindingIDs) > 0 || in.ReplaceTaskID != "" || in.ReworkReceiptID != "") && !review && !rework {
 			return task, invocationError("DRAMA_TASK_INPUT_UNSUPPORTED", "当前专业候选闭环仅支持分集文字候选、独立文字审阅和原任务返工")
 		}
+		if (review || rework) && (!domain.ValidID(in.PlanID) || !domain.ValidID(in.CandidateArtifactID)) {
+			return task, invocationError("DRAMA_HANDOFF_SCOPE", "专业候选须固定同计划的原产物身份")
+		}
 	}
 	if in.ExpectedPolicyDigest != "" && !domain.ValidSHA256(in.ExpectedPolicyDigest) {
 		return task, invocationError("DRAMA_POLICY_INVALID", "准备策略摘要无效")
@@ -313,7 +316,17 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 		var report []byte
 		var generation int
 		var artifactID string
-		e = tx.QueryRow(ctx, `SELECT a.id,a.generation,a.report FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id WHERE a.id=$1 AND t.plan_id=$2 AND t.generation=a.generation AND a.contract_passed AND a.disposition IN('delivered','accepted')`, in.CandidateArtifactID, in.PlanID).Scan(&artifactID, &generation, &report)
+		if in.TaskType == professionalReviewerTask {
+			var fixed DramaFrozenResource
+			fixed, e = professionalCandidateResourceTx(ctx, tx, scope, in.PlanID, in.TargetObjectID, in.CandidateArtifactID)
+			artifactID, generation, report = fixed.ID, int(fixed.Revision), fixed.Data
+		} else {
+			var producerType string
+			e = tx.QueryRow(ctx, `SELECT a.id,a.generation,a.report,b.task_type FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id JOIN drama_agent_task_bindings b ON b.task_id=t.id AND b.generation=a.generation WHERE a.id=$1 AND t.plan_id=$2 AND t.generation=a.generation AND a.contract_passed AND a.disposition IN('delivered','accepted')`, in.CandidateArtifactID, in.PlanID).Scan(&artifactID, &generation, &report, &producerType)
+			if e == nil && isProfessionalTask(producerType) && !previous {
+				return out, invocationError("DRAMA_HANDOFF_PURPOSE_UNSUPPORTED", "专业候选须使用原专业审阅或原任务返工合同")
+			}
+		}
 		if e != nil {
 			return out, invocationError("DRAMA_CANDIDATE_UNAVAILABLE", "需要同计划当前代次的真实候选产物")
 		}
@@ -738,11 +751,25 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 	}
 	for _, res := range prepared.Resources {
 		if res.Kind == "production_artifact" {
+			if isProfessionalTask(request.TaskType) {
+				freshResource, err := professionalCandidateResourceTx(ctx, tx, scope, p.ID, request.TargetObjectID, res.ID)
+				if err != nil {
+					return out, err
+				}
+				if request.TaskType != professionalHandoffRecipient || res.InputRefID != "candidate-source" || dramaHash(freshResource) != dramaHash(res) {
+					return out, invocationError("DRAMA_CANDIDATE_CONFLICT", "原专业候选身份、代次或完整内容已变化")
+				}
+				continue
+			}
 			var digest string
 			var report []byte
-			e = tx.QueryRow(ctx, `SELECT a.report FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id WHERE a.id=$1 AND t.plan_id=$2 AND t.generation=a.generation AND a.contract_passed AND a.disposition IN('delivered','accepted')`, res.ID, p.ID).Scan(&report)
+			var producerType string
+			e = tx.QueryRow(ctx, `SELECT a.report,b.task_type FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id JOIN drama_agent_task_bindings b ON b.task_id=t.id AND b.generation=a.generation WHERE a.id=$1 AND t.plan_id=$2 AND t.generation=a.generation AND a.contract_passed AND a.disposition IN('delivered','accepted')`, res.ID, p.ID).Scan(&report, &producerType)
 			if e != nil {
 				return out, invocationError("DRAMA_CANDIDATE_UNAVAILABLE", "原候选不再是当前可审阅代次")
+			}
+			if isProfessionalTask(producerType) {
+				return out, invocationError("DRAMA_HANDOFF_PURPOSE_UNSUPPORTED", "专业候选不能转换成其他岗位交接输入")
 			}
 			digest = dramaHash(json.RawMessage(report))
 			if digest != res.Digest {

@@ -210,7 +210,7 @@ function DefinitionEditor({ value, catalog, onChange }: { value: TeamDefinition;
       <p className="ct-muted">只授权本项目已确认偏好与经验的整组检索入口及限额；作者仍须核对本次检索范围并确认使用。这里不保存条目正文、不授予跨项目或他人私有记忆权限。</p>
       <label className="ct-field">工作室知识参考<select aria-label="工作室知识参考策略" value={value.knowledgePolicy.mode} onChange={event => set({ knowledgePolicy: event.target.value === 'confirmed_workspace' ? { mode: 'confirmed_workspace', maxEntries: 3, maxCharacters: 12000 } : { mode: 'disabled' } })}><option value="disabled">不使用知识参考</option><option value="confirmed_workspace">允许作者确认已核验且获准模型输入的知识</option></select></label>
       {value.knowledgePolicy.mode === 'confirmed_workspace' && <div className="ct-two-fields"><label className="ct-field">知识条数上限<input aria-label="知识参考条数上限" type="number" min={1} max={3} step={1} value={value.knowledgePolicy.maxEntries ?? ''} placeholder="服务端默认" onChange={event => set({ knowledgePolicy: { ...value.knowledgePolicy, maxEntries: event.target.value === '' ? undefined : Number(event.target.value) } })} /></label><label className="ct-field">知识字数上限<input aria-label="知识参考字数上限" type="number" min={1} max={12000} step={1} value={value.knowledgePolicy.maxCharacters ?? ''} placeholder="服务端默认" onChange={event => set({ knowledgePolicy: { ...value.knowledgePolicy, maxCharacters: event.target.value === '' ? undefined : Number(event.target.value) } })} /></label></div>}
-      <p className="ct-muted">知识条目仍由原工作室知识库管理。目前仅原剧本的六项文字任务可以选用，专业岗位运行另按实际接入。已核验不等于模型输入许可；作者须在本次任务里明确选择并确认固定版本。这里只配置入口与上限，不保存作者选择或知识正文，不授权网页抓取。</p>
+      <p className="ct-muted">知识条目仍由原工作室知识库管理。原剧本六项任务和已注册的36项专业文字任务可明确选用；专业任务还须当前开发者授权，媒体制作另按其独立输入合同。已核验不等于模型输入许可；作者须在本次任务里明确选择并确认固定版本。这里只配置入口与上限，不保存作者选择或知识正文，不授权网页抓取。</p>
     </section>
   </div>;
 }

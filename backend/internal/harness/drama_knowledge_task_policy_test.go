@@ -6,22 +6,36 @@ import (
 	"testing"
 
 	"orafo/internal/creativeteam"
+	"orafo/internal/drama"
 )
 
-func TestDramaKnowledgeOriginalSixTaskPolicyAndProfessionalNoPinCompatibility(t *testing.T) {
+func TestDramaKnowledgeRegisteredTextTaskPolicyAndNoPinCompatibility(t *testing.T) {
 	enabled := creativeteam.RetrievalPolicy{Mode: "confirmed_workspace", MaxEntries: 2, MaxCharacters: 4000}
-	for _, task := range []string{"episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"} {
+	tasks := []string{"episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise"}
+	for _, definition := range drama.ProfessionalTasks() {
+		tasks = append(tasks, definition.TaskType)
+	}
+	if len(tasks) != 42 {
+		t.Fatal("review the exact registered text capability set", len(tasks))
+	}
+	for _, task := range tasks {
 		if err := checkDramaKnowledgeTask(task); err != nil {
 			t.Fatal(task, err)
 		}
 		if policy := DramaKnowledgePolicyForTask(task, enabled); policy != enabled {
-			t.Fatal("original task policy replaced", task, policy)
+			t.Fatal("registered task policy replaced", task, policy)
+		}
+		if disabled := DramaKnowledgePolicyForTask(task, creativeteam.RetrievalPolicy{Mode: "disabled"}); disabled != (creativeteam.RetrievalPolicy{Mode: "disabled"}) {
+			t.Fatal("default disabled policy was implicitly enabled", task, disabled)
+		}
+		if selections, err := PrepareDramaKnowledgeSelectionTx(context.Background(), nil, Scope{}, "", task, "", nil, nil); err != nil || len(selections) != 0 {
+			t.Fatal("no-pin original or professional execution was blocked", task, selections, err)
 		}
 	}
-	for _, task := range []string{"professional.source_analyst", "professional.episode_writer", "professional.director", "professional.source", "unknown"} {
+	for _, task := range []string{"professional.source", "professional.unknown", "professional.director.extra", "professional.director ", "agent_media/v1", "drama.media.image.generate", "unknown"} {
 		t.Run(task, func(t *testing.T) {
 			if policy := DramaKnowledgePolicyForTask(task, enabled); policy.Mode != "disabled" || policy.MaxEntries != 0 || policy.MaxCharacters != 0 {
-				t.Fatal("professional direct knowledge exposed", policy)
+				t.Fatal("unregistered or media direct knowledge exposed", policy)
 			}
 			assertUnsupported := func(err error) {
 				t.Helper()

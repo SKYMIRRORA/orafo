@@ -126,6 +126,9 @@ func (r *Repository) DramaHandoff(ctx context.Context, scope Scope, in DramaHand
 	if purpose, err := dramaResourcePurpose(binding, artifact.ID, digest); err != nil || purpose != in.Purpose {
 		return out, dramaStoreError("DRAMA_HANDOFF_PURPOSE_CONFLICT", "交接用途必须与固定上下文一致，不能将诊断参考升为受审或采用输入")
 	}
+	if e = validateProfessionalHandoffTx(ctx, tx, p.Scope, p.ID, recipient.Spec.TargetObjectID, binding, artifact.ID, in.Purpose); e != nil {
+		return out, e
+	}
 	offer := dramaStoreID("handoff", producer.ID, fmt.Sprint(in.ProducerGeneration), artifact.ID, recipient.ID, fmt.Sprint(recipient.Generation), in.Purpose)
 	if in.Action != "offer" && in.OfferID != offer {
 		return out, dramaStoreError("DRAMA_HANDOFF_IDENTITY_CONFLICT", "交接身份与原offer不一致")
@@ -172,6 +175,25 @@ func CheckDramaHandoffsTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding) er
 		if resource.Kind != "production_artifact" {
 			continue
 		}
+		// A signed offer cannot convert another professional role's output to
+		// this narrow pair or preserve authority after the producer changes.
+		var scope Scope
+		var planID string
+		var specRaw []byte
+		if err := tx.QueryRow(ctx, `SELECT p.id,p.workspace_id,p.project_id,p.branch_id,p.actor_id,g.spec FROM production_tasks t JOIN production_plans p ON p.id=t.plan_id JOIN production_task_runs g ON g.task_id=t.id AND g.generation=$2 WHERE t.id=$1`, b.TaskID, b.Generation).Scan(&planID, &scope.WorkspaceID, &scope.ProjectID, &scope.BranchID, &scope.ActorID, &specRaw); err != nil {
+			return err
+		}
+		var spec ProductionTaskSpec
+		if err := json.Unmarshal(specRaw, &spec); err != nil {
+			return err
+		}
+		purpose, err := dramaResourcePurpose(b, resource.ID, resource.Digest)
+		if err != nil {
+			return err
+		}
+		if err = validateProfessionalHandoffTx(ctx, tx, scope, planID, spec.TargetObjectID, b, resource.ID, purpose); err != nil {
+			return err
+		}
 		var raw []byte
 		e := tx.QueryRow(ctx, `SELECT receipt FROM drama_agent_handoff_events WHERE recipient_task_id=$1 AND recipient_generation=$2 AND artifact_id=$3 AND action='accept_for_context' ORDER BY created_at DESC LIMIT 1`, b.TaskID, b.Generation, resource.ID).Scan(&raw)
 		if errors.Is(e, pgx.ErrNoRows) {
@@ -197,6 +219,35 @@ func CheckDramaHandoffsTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding) er
 		if rejected {
 			return dramaStoreError("DRAMA_HANDOFF_REJECTED", "该交接已明确拒绝")
 		}
+	}
+	return nil
+}
+
+func validateProfessionalHandoffTx(ctx context.Context, tx pgx.Tx, scope Scope, planID, target string, binding DramaTaskBinding, artifactID, purpose string) error {
+	var producerType string
+	if err := tx.QueryRow(ctx, `SELECT b.task_type FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id JOIN drama_agent_task_bindings b ON b.task_id=t.id AND b.generation=a.generation WHERE a.id=$1 AND t.plan_id=$2`, artifactID, planID).Scan(&producerType); err != nil {
+		return err
+	}
+	if !isProfessionalTask(binding.TaskType) && !isProfessionalTask(producerType) {
+		return nil
+	}
+	if binding.TaskType != professionalHandoffRecipient || producerType != professionalHandoffProducer || purpose != "candidate_for_review" {
+		return dramaStoreError("DRAMA_HANDOFF_PURPOSE_UNSUPPORTED", "专业交接仅支持同作者分集编剧候选交给剧本审校；不支持诊断、返工或采用输入")
+	}
+	refs, err := professionalReadSources(binding)
+	if err != nil {
+		return err
+	}
+	fixed, exists := refs["candidate-source"]
+	if !exists || fixed.ID != artifactID {
+		return dramaStoreError("DRAMA_HANDOFF_INPUT_UNBOUND", "专业受审候选未固定为本代独立读取来源")
+	}
+	fresh, err := professionalCandidateResourceTx(ctx, tx, scope, planID, target, artifactID)
+	if err != nil {
+		return err
+	}
+	if dramaHash(fresh) != dramaHash(fixed) {
+		return dramaStoreError("DRAMA_HANDOFF_STALE", "专业候选的原代次、输入或完整产物已经变化")
 	}
 	return nil
 }
