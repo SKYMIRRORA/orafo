@@ -11293,6 +11293,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-24T02:49:31.640Z"
+    },
+    {
+      "id": "minimax-heartbeat-chat-frame-locator-20261026",
+      "timestamp": "2026-10-26T02:37:28.765Z",
+      "error_message": "Reused native AX index was stale and a top-level text locator found no match for the MiniMax embedded chat continue control.",
+      "file": ".local/record-minimax-first-heartbeat.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The third-party support UI is inside the actual chatIframe; top-level Playwright text locators do not cross frame boundaries and native indexes can be invalidated across binding changes.",
+      "fix": "Inspect the current rendered DOM, scope semantic controls to the observed #chatIframe with frameLocator, and verify sent message bubbles before any further action. Preserve original task/accounting and record the official per-request-detail limitation; no retry, endpoint/config change, upload or billing mutation.",
+      "tags": [
+        "minimax",
+        "heartbeat",
+        "browser",
+        "iframe",
+        "read-only-accounting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:37:28.765Z"
     }
   ]
 }

@@ -1300,3 +1300,5 @@ description: chronological action log per session, consolidated weekly
 | 10:57 | R10用户再次确认原MiniMax回执后处理94并告知；已核原heartbeat ACTIVE并复用，不重复联系/创建、无生成或费用变更 | docs/handoffs/R-1023-10-creation-skills.md | 等待供应商单次证据，继续原跟进 | ~90 |
 
 | 11:16 | R10手动查官方会话并刷新用量，无新单次回执；主库五项hash保持、94仍held；原heartbeat首轮10-26周一10:10，不将ACTIVE当已跑 | docs/handoffs/R-1023-10-creation-skills.md | 继续原跟进，无生成/重试或费用变更 | ~100 |
+
+| 10:35 | R10 heartbeat首轮已接MiniMax人工8016，明确暂不支持单次明细，无原费用回执/工单；原五hash保持、held94；保同实例仅查新增证据 | docs/handoffs/R-1023-10-creation-skills.md | 外部证据阻断；无生成/重试或费用变更 | ~140 |
