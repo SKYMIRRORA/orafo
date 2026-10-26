@@ -178,7 +178,7 @@ R-1021-09：[功能核查与补全交接](../handoffs/R-1021-09-feature-completi
 | --- | --- | --- | --- |
 | 功能可见范围 R-1022-02 | 有边界 | R-1023-09 将传输台、智囊团、参数台统一进开发者中心；[分类](2026-10-22-功能可见范围.md)其余创作者和所有者管理归属继续有效。服务端显式用户白名单投影developer，侧栏、旧hash与中心挂载同拦，council专用HTTP另核开发者且保原owner权限 | 已按用户改口部署本机localhost:5173，精确授予「ORAFO 本地工作室」开发者资格；真实普通owner的入口、七条旧/直达链接与council专用API拒绝已核。10.88.0.6未改动；本机本轮关闭后台自动任务、不启worker、不加载模型凭据，未当成业务制作或模型质量验收。owner/套餐/查看深度不当开发授权，3D导演台不迁入；失效与fresh核验失败收起工具并保创作草稿；不扩费用、采用、执行或unknown权限 |
 | 功能与进度文档总览 R-1020-12 | 有边界 | R-1024-03在独立集成版接所有者正式入口#features、服务端私有文档投影、模块/操作层级、需求、变化及待核对四视图，全文/五档/分组筛选、同源原文与摘要过期提示；R-1020-20离线脑图和R-1020-30操作/依赖目录保留 | 未共享部署，正式页面与权限专项分别留证，视觉待评阅；历史关联和逐功能永久编号仍需补齐。建议阶段/优先级不是批准排期，不虚构日期 |
-| 需求同步与监督 R-1020-13 | 有边界 | R-1024-03将features:check接GitHub PR/master CI与release校验；源文本统一UTF-8/LF摘要，跨Windows/Linux检查一致。原同次需求登记、系统关联和四份权威账保持 | 本批主线54a52319上的[GitHub实际CI](https://github.com/SKYMIRRORA/orafo/actions/runs/40192947786)实际completed/success，仅执行features:check与deploy-contracts；分支保护未验，机械检查不代替对话和业务核对，旧细项不批量升档 |
+| 需求同步与监督 R-1020-13 | 有边界 | R-1024-03将features:check接GitHub PR/master CI与release校验；源文本统一UTF-8/LF摘要，跨Windows/Linux检查一致。原同次需求登记、系统关联和四份权威账保持。R-1026-01的[智能体架构咨询](../handoffs/R-1026-01-agent-architecture.md)仅登记研究说明，需求本身只定规则，不新增产品模块或改变业务档位 | 本批主线54a52319上的[GitHub实际CI](https://github.com/SKYMIRRORA/orafo/actions/runs/40192947786)实际completed/success，仅执行features:check与deploy-contracts；分支保护未验，机械检查不代替对话和业务核对，旧细项不批量升档 |
 
 ## 库里有接口，页面不当交付
 

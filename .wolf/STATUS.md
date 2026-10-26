@@ -1,3 +1,5 @@
+R-1026-01（2026-10-26 Asia/Singapore）：智能体架构咨询，已核对OpenAI/Anthropic公开一手资料，解释Prompt、Function Calling、ReAct、Context Engineering、harness及复杂任务闭环；仅咨询研究、只定规则，不新增业务实施或改变原模块档位/门禁。研究摘要与来源见docs/handoffs/R-1026-01-agent-architecture.md。记录在基于GitHub origin/master 65efd8a2的独立codex/agent-architecture-20261026工作树，原2041f1a5目录已有源码/文档修改保持，未纳入。Git交付按本任务后续实际回读。
+
 2026-10-25，R03第四批95b3合8500后：4201Web/3旧skip+Studio，标准/test2747，201同包195App/0skipretryflakyerrors，七包119top/129sub PASS和Windows1权限skip，四cmd仅compile0，803合同/169Runtime503/双TS及CLI169pass4skip离线包通过；3942源合同测试/201包0漂移。发布136原SQL保，候选137/138严格旧名别名有真实红绿。下一步先正常交付本批再接EPUB e2ffb25b（其独立31App/184Go已验），PDF审可复用依赖；原shared384f/81与R12既有合并、8916审批拒绝、费用采用unknown保持。
 
 2026-10-25，R03第四批合前终态：c435bb26源4174Web/3旧skip+Studio、标准/type及test2746、同包192App363.222853s/0skipretryflakyerrors、Go60top82sub PASS+Win1权限skip、4cmd编译0与CLI799/169pass4oldskip，3300运行源/201包0漂移。fresh origin/master8500ebee已发布136_project_collaboration.sql；先提交本冻结检查点，再仅本独立树普通merge，保发布136原字节并将候选archive136/receipt137顺延严格别名后重验。原shared/R12不得动，EPUB还在独立修输入/写链guard，不合未封源。
