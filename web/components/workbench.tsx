@@ -53,6 +53,10 @@ import { CandidatePreview } from '@/components/canvas/candidate-preview';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { WorkspaceAssets } from '@/components/canvas/workspace-assets';
 import { WorkspaceActivity } from '@/components/canvas/workspace-activity';
+import { RunTraceDialog } from '@/components/run-trace-dialog';
+import type { RunTraceScope } from '@/lib/orafo/run-trace';
+import { readRunTraceFocus, runTraceFocusIsCurrent, runTraceSessionIsCurrent } from '@/lib/orafo/run-trace-context';
+import { resolveTimelineUsageLocation, type TimelineLocationRequest, type TimelineUsageLocation } from '@/lib/orafo/timeline-location';
 import { WorkspaceAnchors } from '@/components/canvas/workspace-anchors';
 import { ScriptPreparation } from '@/components/canvas/script-preparation';
 import { NovelWorkspace } from '@/components/canvas/novel-workspace';
@@ -145,6 +149,22 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const draft = normalizeProject(project);
  const { session } = useSession();
  const viewScope=[session.workspace.id,session.user.id,project.id,branchId||'local','workbench-view'];
+ const traceSessionGeneration = getSessionScope().generation;
+ const traceContextKey = JSON.stringify([...viewScope, traceSessionGeneration]);
+ const traceContextRef = useRef(traceContextKey); traceContextRef.current = traceContextKey;
+ const traceAlive = useRef(true);
+ const nodeFocusEpoch = useRef(0);
+ const [runTrace, setRunTrace] = useState<{ scope: RunTraceScope; contextKey: string; sessionGeneration: number; expectedTakeId?: string } | null>(null);
+ const runTraceRef = useRef(runTrace); runTraceRef.current = runTrace;
+ const [timelineLocation, setTimelineLocation] = useState<TimelineLocationRequest | null>(null);
+ useEffect(() => { traceAlive.current = true; return () => { traceAlive.current = false; }; }, []);
+ useEffect(() => { setRunTrace(null); setTimelineLocation(null); }, [traceContextKey]);
+ const traceIsCurrent = (value: typeof runTrace) => !!value && runTraceRef.current === value && traceAlive.current && traceContextRef.current === value.contextKey && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && runTraceSessionIsCurrent(value.scope, value.sessionGeneration, getSessionScope());
+ function openRunTrace(runId: string, expectedTakeId?: string) {
+  if (!branchId || !runId || traceContextRef.current !== traceContextKey || !traceAlive.current || lifetimeSignal?.aborted || (isSuspended?.() ?? suspendedRef.current) || !runTraceSessionIsCurrent({ workspaceId: session.workspace.id, actorId: session.user.id }, traceSessionGeneration, getSessionScope())) return;
+  nodeFocusEpoch.current += 1;
+  setRunTrace({ scope: { workspaceId: session.workspace.id, actorId: session.user.id, projectId: project.id, branchId, runId }, contextKey: traceContextKey, sessionGeneration: traceSessionGeneration, expectedTakeId });
+ }
  const viewDraft=useEditorDraft(viewScope,parseWorkbenchViewDraft);const initialViewDraft=viewDraft.snapshot.value;
  const [filmProductionOpen, setFilmProductionOpen] = useState(false);
  const [teamOpen, setTeamOpen] = useState(false);
@@ -699,7 +719,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (!conversationScopeCurrent() || !nodeHistory.client.isActiveThread(detail.conversation.id, detail.conversation.targetObjectId) || run.id !== runId || run.scope.projectId !== draft.id || run.scope.branchId !== branchId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== detail.conversation.targetObjectId || binding?.threadId !== detail.conversation.id || binding.turnId !== original.id) throw new Error('scope');
    if (detail.conversation.targetObjectId !== draft.script.id) restoreCanvasAgentDetails(run, `${draft.id}:${detail.conversation.targetObjectId}`);
    await nodeHistory.client.refresh();
-   toast.info('已读取原任务，记录和费用沿原编号保留。');
+   if (conversationScopeCurrent() && nodeHistory.client.isActiveThread(detail.conversation.id, detail.conversation.targetObjectId)) openRunTrace(runId);
   } catch { toast.info('原任务暂未核实，已保留原编号，没有重新发送。'); }
  }
  const selectedJob = jobs[selectedNode.id];
@@ -1351,13 +1371,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setPan({ x: centre.x - (centre.x - pan.x) * next / zoom, y: centre.y - (centre.y - pan.y) * next / zoom });
   setZoom(next);
  }
- function focusNode(id: string) {
+ function focusNode(id: string, isCurrent: () => boolean = () => true) {
+  if (!isCurrent()) return;
+  const epoch = ++nodeFocusEpoch.current;
+  const current = () => nodeFocusEpoch.current === epoch && isCurrent();
   setWorkspaceView('workflow');
   const node = currentGraph().find(item => item.id === id);
   if (!node) {
    const projectId = projectRef.current.id;
    const locate = (nodes: AuxiliaryNode[]) => {
-    if (projectRef.current.id !== projectId) return;
+    if (!current() || projectRef.current.id !== projectId) return;
     const auxiliary = nodes.find(item => item.id === id);
     if (!auxiliary) { setAnchorSelectionId(id); setWorkspaceView('anchors'); return; }
     receiveAuxiliaryNodes(nodes);
@@ -1368,7 +1391,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    };
    const saved = auxiliaryNodesRef.current.find(item => item.id === id);
    if (saved) locate(auxiliaryNodesRef.current);
-   else void getSnapshot(projectId).then(snapshot => locate(collectAuxiliaryNodes(snapshot))).catch(() => toast.error('节点暂时无法定位，请刷新后再试。'));
+   else void readRunTraceFocus(() => getSnapshot(projectId), current, snapshot => locate(collectAuxiliaryNodes(snapshot))).catch(() => { if (current()) toast.error('节点暂时无法定位，请刷新后再试。'); });
    return;
   }
   setAuxiliarySelectedId('');
@@ -1377,6 +1400,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setComposerFocus(value => value + 1);
   if (!node) return;
   frameAt(positionsRef.current[id] ?? node.position, node.width, node.height);
+ }
+ function focusTraceEntity(id: string) {
+  const origin = runTrace;
+  if (!origin || !traceIsCurrent(origin)) return;
+  // Keep an independent identity: closing the dialog must not invalidate a
+  // legitimate pending focus, while leaving its workspace must invalidate it.
+  const context = { identity: { workspaceId: origin.scope.workspaceId, actorId: origin.scope.actorId }, contextKey: origin.contextKey, sessionGeneration: origin.sessionGeneration, route: typeof location === 'undefined' ? '' : location.hash };
+  const current = () => runTraceFocusIsCurrent(context, { contextKey: traceContextRef.current, session: getSessionScope(), route: typeof location === 'undefined' ? '' : location.hash, enabled: traceAlive.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) });
+  setRunTrace(null);
+  focusNode(id, current);
  }
  function conversationBlocked(cardId: string) {
   return tasks.current.pending.has(cardId) || cardId === projectRef.current.script.id && !!scriptTask.current || textTaskHistory.list(projectRef.current.id).some(task => task.cardId === cardId && isTextTaskActive(task));
@@ -2019,7 +2052,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (!action) return;
   const receipt = await readCanvasGeneration(action);
   setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: receipt.state === 'submitted' ? 'submitted' : receipt.state === 'rejected' ? 'rejected' : 'unknown', runId: receipt.runId } }));
-  if (receipt.run) { await productionRef.current?.start(); if (TERMINAL_STATES.includes(receipt.run.state)) await onRefresh?.(); toast.info(TERMINAL_STATES.includes(receipt.run.state) ? '已核对原任务，请在候选与生成历史查看结果' : '原任务仍在进行，未重复提交'); }
+  if (receipt.run) { await productionRef.current?.start(); if (TERMINAL_STATES.includes(receipt.run.state)) await onRefresh?.(); openRunTrace(receipt.run.id); }
   else toast.info('原任务结果仍待核对，没有重新生成');
  }
  async function reviewTextTask(task: TextTaskRecord) {
@@ -2989,12 +3022,26 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  function closeTimeline() {
   timelineRequest.current += 1;
   timelineRef.current = false;
+  setTimelineLocation(null);
   setTimelineOpen(false);
   setTimelineView(null);
   setPlayheadShot(null);
   setTimelineBusy(false);
  }
  closeTimelineRef.current = closeTimeline;
+ async function locateTraceUsage(location: TimelineUsageLocation) {
+  const origin = runTrace;
+  const current = () => runTraceRef.current === origin && traceIsCurrent(origin);
+  if (!current() || !onReadFilm) throw new Error('原任务范围已改变，请重新读取关联。');
+  const next = await onReadFilm();
+  if (!current()) throw new Error('已离开原任务，没有切换剪辑位置。');
+  if (!next || !resolveTimelineUsageLocation(next, location)) throw new Error('此片段已变化，请刷新原任务关联后重新定位。');
+  timelineRequest.current += 1;
+  timelineRef.current = true;
+  setTimelineView(next); setTimelineBusy(false); setWorkspaceView('workflow'); setTimelineOpen(true); setPreview(false); setPlaying(false);
+  setTimelineLocation({ ...location, requestId: crypto.randomUUID() });
+  setRunTrace(null);
+ }
  async function assembleTimeline() {
   if (!onAssembleFilm || timelineBusy) return;
   const request = timelineRequest.current;
@@ -3135,6 +3182,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       takeId={cardTakeId(node.id)}
       isOld={candidate => imageCandidateReadiness(draft, node.id, candidate.prompt).old}
       onAdopt={adoptCandidate}
+      onOpenRun={openRunTrace}
       onRetryFailed={() => retryFailed(node.id)}
       onCancelRuns={() => cancelRuns(node.id)}
       generateBlocked={generateBlocked}
@@ -3148,7 +3196,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   {(workspaceView === 'assets' || (workspaceView === 'dialogue' && !canvasStart)) && <WorkspaceAssets variant={workspaceView === 'dialogue' ? 'rail' : 'page'} railCollapsed={workspaceView === 'dialogue' && !narrow && assetsCollapsed} onToggleRail={workspaceView === 'dialogue' && !narrow ? () => setAssetsCollapsed(value => !value) : undefined} project={draft} candidates={candidateGroups} cancelledRunIds={Object.fromEntries(Object.keys(candidateGroups).map(id => [id, production?.card(id).cancelledRunIds ?? []]))} selectedId={selectedNode.id} locatedId={locatedId} onFocus={focusNode} onAdopt={adoptCandidate} onOpenScript={openScript} onOpenPoster={setPosterEditId} onRefresh={onRefresh} onPreviewChange={setAssetPreview} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} onCompose={submitMedia} canDictate={canDictate} />}
   {workspaceView === 'workflow' && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !descriptionActive && !assetDrawer && (!narrow || !chatOpen) && <NodePrompt nodeId={selectedNode.id} title={selectedMeta.title} kind={selectedMeta.kind} onLocate={locateMention} canDictate={canDictate} layoutToken={`${pan.x}:${pan.y}:${zoom}:${positions[selectedNode.id]?.x ?? ''}:${positions[selectedNode.id]?.y ?? ''}`} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked} quoteLabel={directQuoteKey && imageQuote ? generationQuoteLabel(imageQuote) : null} quotePending={!!directQuoteKey && imageQuoteLoading} quoteBlocked={directQuoteKey ? imageQuoteError : null} onOpenScript={openScript} updatedAt={draft.updatedAt} onUpload={selectedMeta.kind === 'script' ? undefined : () => { assetTarget.current = selectedNode.id; setChooseAsset(true); }} onDuplicate={() => duplicateNode(selectedNode.id)} onCopy={() => { void copyPrompt(selectedNode.id); }} onClear={selectedMeta.image && selectedMeta.kind !== 'script' ? () => clearPicture(selectedNode.id) : undefined} onStill={shot && shot.id === selectedNode.id && stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities }) ? () => { void placeStill(selectedNode.id); } : undefined} onRepaint={selectedIsPoster && nodeStudio === 'image' ? () => openRepaint(selectedNode.id) : undefined} repaintBlocked={selectedIsPoster && nodeStudio === 'image' ? editBlocked : null} onOpenStoryboard={() => setWorkspaceView('dialogue')} poster={selectedShot?.kind === 'poster'} text={isTextNode({ title: selectedShot?.title, poster: selectedShot?.kind === 'poster' })} textModel={capabilities?.find(item => item.id === 'text.generate' && item.available)?.model} scriptAsk={scriptSeed} scriptBusy={scriptBusy} onScriptAsk={text => { void sendScriptInstruction(text); }} image={selectedMeta.image} links={nodeLinks} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} count={count} onCount={chooseCount} projectStyle={draft.style} onProjectStyle={style => commit({ ...projectRef.current, style, updatedAt: Date.now() })} styleLocked={!!selectedContinuity} movement={nodeStudio === 'video' ? selectedShot?.filmContinuity?.kind === 'shot' ? selectedShot.filmContinuity.camera.movement : selectedShot?.movement : undefined} onMovement={nodeStudio === 'video' && selectedShot ? value => patchFilmMovement(selectedShot.id, value) : undefined} duration={nodeStudio === 'video' ? selectedShot?.duration : undefined} onDuration={nodeStudio === 'video' && selectedShot ? seconds => patch(selectedShot.id, { duration: seconds }) : undefined} suggestion={selectedSession.proposal?.prompt} onUseSuggestion={() => { void applyWorkspaceProposal(selectedNode.id); }} onOpenTimeline={selectedShot && (selectedShot.kind !== 'poster' || isEditNode({ title: selectedShot.title, poster: selectedShot.kind === 'poster' })) ? () => { void openTimeline(); } : undefined} notes={selectedShot?.notes ?? ''} onNotes={selectedShot ? value => patch(selectedShot.id, { notes: value }, false) : undefined} referencePicking={audioRefFor === selectedNode.id} onReferencePick={() => setAudioRefFor(current => current === selectedNode.id ? null : selectedNode.id)} mentions={shown.filter(node => node.id !== selectedNode.id).map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: nodeLabels[node.kind] }))} audioOutput={audioNote(selectedShot?.notes)} onAudioOutput={next => { if (selectedShot && isAudioNode({ title: selectedShot.title, poster: selectedShot.kind === 'poster' })) patch(selectedShot.id, { notes: writeAudioNote(selectedShot.notes, next) }, false); }} speechReady={!speechBlocked(capabilities)} onDispatch={submitMedia} valueLimit={selectedContinuity?.kind === "shot" ? 160 : selectedContinuity ? 180 : undefined} valueHint={selectedContinuity?.kind === "shot" ? "此处只改运镜；角色、动作和起止状态在镜头连续性中编辑。" : selectedContinuity?.kind === "character" ? "此处修改角色身份与材质；轮廓、脸眼和配色在角色造型约束中编辑。" : selectedContinuity?.kind === "scene" ? "此处修改空间布局；灯具位置与状态在场景布局约束中编辑。" : undefined} continuity={(() => { const card = [...draft.characters, ...draft.scenes, ...draft.shots].find(item => item.id === selectedNode.id); return card?.filmContinuity ? <FilmContinuityEditor nodeId={card.id} value={card.filmContinuity} project={draft} onSave={(value, metadata) => patch(card.id, { ...metadata, filmContinuity: value })} /> : undefined; })()} value={selectedContinuity?.kind === 'shot' ? selectedContinuity.camera.movement : selectedContinuity?.kind === 'character' ? selectedContinuity.identity : selectedContinuity?.kind === 'scene' ? selectedContinuity.layout : selectedMeta.prompt} onChange={value => patchFilmText(selectedNode.id, value)} />}
   {workspaceView === 'anchors' && <WorkspaceAnchors project={draft} selectedId={anchorSelectionId || selectedNode.id} initialTargetId={anchorTargetId || selectedNode.id} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={focusNode} />}
-  {workspaceView === 'activity' && <WorkspaceActivity projectId={draft.id} branchId={branchId ?? ''} onFocus={focusNode} onSave={onSaveCreationBasis} onOpenProject={onOpenCreationProject} />}
+  {workspaceView === 'activity' && <WorkspaceActivity projectId={draft.id} branchId={branchId ?? ''} onOpenRun={openRunTrace} onFocus={focusNode} onSave={onSaveCreationBasis} onOpenProject={onOpenCreationProject} />}
   {workspaceView === 'workflow' && <>
    {canvasStart && <CanvasStart onImage={() => placeStartNode('image')} onVideo={() => placeStartNode('video')} onAudio={() => placeStartNode('audio')} onScript={() => placeStartNode('script')} onEdit={() => placeStartNode('edit')} />}
    <button type="button" className="canvas-asset-toggle" aria-pressed={assetDrawer} aria-label="资产管理" onClick={() => setAssetDrawer(open => !open)}><Images size={16} /><span className="canvas-asset-toggle-label">资产管理</span></button>
@@ -3184,7 +3232,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     }
    }} onClose={() => setPlaceMenu(null)} />}
   </>}
-  {timelineOpen && <FilmTimeline key={timelineScopeKey} lifetimeSignal={lifetimeSignal} isPlaybackCurrent={()=>timelineRef.current&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)&&projectRef.current.id===project.id} draftScope={[session.workspace.id,session.user.id,draft.id,branchId||'local','timeline']} view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} commandScope={branchId ? { workspaceId: session.workspace.id, actorId: session.user.id, projectId: draft.id, branchId } : undefined} onRecovered={async () => { const request = timelineRequest.current; const next = await onReadFilm?.(); if (request === timelineRequest.current && next) setTimelineView(next); }} onAssemble={onAssembleFilm ? assembleTimeline : undefined} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; const request = timelineRequest.current; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }, () => request === timelineRequest.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current)); }} onEdit={async commands => {
+  {timelineOpen && <FilmTimeline key={timelineScopeKey} locationRequest={timelineLocation} lifetimeSignal={lifetimeSignal} isPlaybackCurrent={()=>timelineRef.current&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)&&projectRef.current.id===project.id} draftScope={[session.workspace.id,session.user.id,draft.id,branchId||'local','timeline']} view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} commandScope={branchId ? { workspaceId: session.workspace.id, actorId: session.user.id, projectId: draft.id, branchId } : undefined} onRecovered={async () => { const request = timelineRequest.current; const next = await onReadFilm?.(); if (request === timelineRequest.current && next) setTimelineView(next); }} onAssemble={onAssembleFilm ? assembleTimeline : undefined} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; const request = timelineRequest.current; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }, () => request === timelineRequest.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current)); }} onEdit={async commands => {
    if (!onEditFilm) throw new Error('时间线暂时无法保存，请刷新后再试');
    const request = timelineRequest.current;
    setTimelineBusy(true);
@@ -3486,7 +3534,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     if (kind === 'video') toast.info('选中分镜后继续制作视频');
    }}
   />
-  {xiaopaiCandidate && <CandidatePreview candidate={production?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId)??xiaopaiCandidate} adopted={cardTakeId(xiaopaiCandidate.entityId)===xiaopaiCandidate.takeId} old={imageCandidateReadiness(draft,xiaopaiCandidate.entityId,xiaopaiCandidate.prompt).old} cancelled={Boolean(xiaopaiCandidate.runId&&production?.card(xiaopaiCandidate.entityId).cancelledRunIds.includes(xiaopaiCandidate.runId))} onOpenChange={open=>{if(!open)setXiaopaiCandidate(null)}} onAdopt={()=>{const candidate=productionRef.current?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId);if(candidate)adoptCandidate(candidate);setXiaopaiCandidate(null)}} />}
+  {xiaopaiCandidate && <CandidatePreview onOpenRun={(id, takeId) => { setXiaopaiCandidate(null); openRunTrace(id, takeId); }} candidate={production?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId)??xiaopaiCandidate} adopted={cardTakeId(xiaopaiCandidate.entityId)===xiaopaiCandidate.takeId} old={imageCandidateReadiness(draft,xiaopaiCandidate.entityId,xiaopaiCandidate.prompt).old} cancelled={Boolean(xiaopaiCandidate.runId&&production?.card(xiaopaiCandidate.entityId).cancelledRunIds.includes(xiaopaiCandidate.runId))} onOpenChange={open=>{if(!open)setXiaopaiCandidate(null)}} onAdopt={()=>{const candidate=productionRef.current?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId);if(candidate)adoptCandidate(candidate);setXiaopaiCandidate(null)}} />}
   <AlertDialog open={xiaopaiDelete!==null} onOpenChange={open=>{if(!open)setXiaopaiDelete(null)}}><AlertDialogContent className="canvas-surface canvas-modal canvas-confirm-dialog"><AlertDialogHeader><AlertDialogTitle>删除这张卡？</AlertDialogTitle><AlertDialogDescription>将删除「{xiaopaiDelete&&findNode(draft,xiaopaiDelete)?.title}」。这一步需要你自己确认。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留</AlertDialogCancel><AlertDialogAction className="canvas-danger" onClick={()=>{if(xiaopaiDelete)deleteSelection([xiaopaiDelete]);setXiaopaiDelete(null)}}>确认删除</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   <Dialog open={xiaopaiScriptDraft!==null} onOpenChange={open=>{if(!open)setXiaopaiScriptDraft(null)}}><DialogContent className="canvas-surface canvas-modal"><DialogHeader><DialogTitle>已有未发送的写作问题</DialogTitle><DialogDescription>原问题已保留，选择替换或追加后仍需在原创作入口发送。</DialogDescription></DialogHeader><p className="canvas-draft-copy">{xiaopaiScriptDraft?.after}</p><div className="canvas-modal-actions"><button className="primary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(xiaopaiScriptDraft.after);setXiaopaiScriptDraft(null)}}>替换草稿</button><button className="secondary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(`${xiaopaiScriptDraft.before}\n${xiaopaiScriptDraft.after}`);setXiaopaiScriptDraft(null)}}>追加草稿</button></div></DialogContent></Dialog>
   <Dialog open={textReview !== null} onOpenChange={open => { if (!open) setTextReview(null); }}><DialogContent className="canvas-settings-dialog canvas-surface canvas-modal" style={{ zIndex: 110 }}><DialogHeader><DialogTitle>文字创作回复</DialogTitle><DialogDescription>{textReview?.task.instruction}</DialogDescription></DialogHeader><p style={{ whiteSpace: 'pre-wrap', maxHeight: '50dvh', overflow: 'auto', lineHeight: 1.8 }}>{textReview?.reply}</p>{textReview?.eligible ? <button type="button" className="primary-button" onClick={() => {
@@ -3561,7 +3609,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    else if (action === 'characters') setLooksOpen(true);
    else if (action === 'shortcuts') setHelp(true);
   }} />
-  <GenerationHistoryDialog open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
+  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={focusTraceEntity} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
   <CharacterLookDialog open={looksOpen} onOpenChange={setLooksOpen} project={draft} candidates={candidateGroups} shotId={!canvasStart && selectedMeta.kind === 'shot' ? selectedNode.id : undefined} onFocus={id => { setLooksOpen(false); focusNode(id); }} onCreate={() => { setLooksOpen(false); addCard('character'); }} onUse={id => { if (selectedMeta.kind !== 'shot') return; const linked = shot?.characters?.includes(id); toggleLink('characters', id); toast.success(linked ? '已从当前镜头拿下' : '已放进当前镜头'); }} />
   {directorOpen && <DirectorConsole overlay launch="latest" onClose={() => setDirectorOpen(false)} onAddReference={onAddReference} />}
   <SmartEditDialog open={smartEditOpen} shotCount={draft.shots.filter(shot => shot.kind !== 'poster').length} videoCount={draft.shots.filter(shot => shot.kind !== 'poster' && (shot.video || shot.image)).length} selectedTitle={draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.title ?? ''} canBatch={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').filled > 0} batchReason={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').reason} onOpenChange={setSmartEditOpen} onMode={runSmartEdit} onBatch={writeAdOpenings} />

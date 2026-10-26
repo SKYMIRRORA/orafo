@@ -23,7 +23,7 @@
 | `landing-page-design/SKILL.md` | 18801 字节 | `203569792660AB6D71DCB2E4FA673C0C7A0DF7C99801D04AB419A4CB08ACEB2C` | `39caa206ac2b179b110562db65e3e3c79a759fb5` |
 | `design-to-motion/SKILL.md` | 39109 字节 | `12240F8065147F3623424CF38BC198A94857441446736BB449429451D87A3D55` | `b7326add823b585689f065a83e7b6b3aadc252fa` |
 
-下一轮对话可以点名 `landing-page-design` 做落地页设计，或点名 `design-to-motion` 做设计动效。文件安装已完成，进度有边界；本机已在本轮后续技能目录中发现两项；远端下一轮实际发现和两端具体设计任务效果尚未亲验，不能据此宣称设计质量已验收。
+下一轮对话可以点名 `landing-page-design` 做落地页设计，或点名 `design-to-motion` 做设计动效。文件安装已完成，进度有边界；本机已在本轮后续技能目录中发现两项，并使用 `landing-page-design` 完成 R-1026-05 页面整理，设计任务单列验收。远端下一轮实际发现与设计效果尚未亲验；页面用户视觉仍待评阅，不能据此宣称设计质量已获认可。
 
 本机使用系统 `skill-installer` 的 `install-skill-from-github.py --repo elayadesign/ai-design-skills --ref a2735a3eaf092eaaffb6dc17df25de33ef3bd048 --path skills/landing-page-design skills/design-to-motion --dest C:\Users\qianye\.codex\skills` 下载原始文件。远端未发现可用 Python，无须新增运行时；先通过 SCP 传输本机官方安装器取得的原始 LF 文件至唯一临时目录，校验源文件并确认没有同名目录后复制安装，最终再校验两项。远端默认 SSH shell 为 cmd，检查和安装使用 PowerShell 编码命令。
 
@@ -34,7 +34,7 @@ Git 克隆在 Windows 上可能转换 CRLF，克隆工作区文件的 SHA256 与
 | 实际操作 | 结果 | 未覆盖 |
 | --- | --- | --- |
 | 固定提交检查仓库技能目录 | 仅两项目标技能，与安装范围一致 | 未安装其引用的其他独立仓库技能 |
-| 本机官方安装器、UTF-8、name/description、SHA256、Git blob 核验 | 两项通过 | 尚未执行具体设计任务 |
+| 本机官方安装器、UTF-8、name/description、SHA256、Git blob 核验 | 两项通过；本机已用 landing-page-design 完成 R-1026-05 设计任务，单列验收 | 远端具体设计任务与效果未验 |
 | 远端 SSH/SCP、UTF-8、name/description 与 SHA256 核验 | 命令 exit 0，两项与本机原始字节一致 | 下轮技能发现尚未亲验 |
 | `npm run features:build` / `features:check` / `data:home:check` | 均通过；117模块/108现行需求、792细项，原历史缺口保留 | 不替代业务测试 |
 

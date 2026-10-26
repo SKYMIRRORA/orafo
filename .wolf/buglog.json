@@ -18511,6 +18511,190 @@
       "last_seen": "2026-10-26T17:13:32.125816+08:00"
     },
     {
+      "id": "creation-trace-proof-and-selection-boundaries-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "独立审阅指出仅按可写Take.provenance或current selected构造Run互链，会混淆真实产物登记、原人工采用和当前选用；未把审阅风险写成已发生越权。",
+      "file": "backend/internal/harness/run_trace.go; backend/internal/data/run_trace_proof.go; web/lib/orafo/run-trace.ts",
+      "root_cause": "provenance是可写提示，当前选用事实也不能证明原Run产出或某个原采用命令成功。",
+      "fix": "新私有trace按原作者及精确scope读，交叉actual succeeded attempt artifactRefs、原Sink确定性登记ID、原asset.import payload/result/changes/event与当前Take/Asset。原take.select另要求完整canonical/hash/event；adoption、selected和真实clip usage分列，缺proof明确omission。读事务内取Run头，回复前复核Run/来源/node/Production/Take/整clip集合；变化409，只重读原ID。总outputs+usages限5000行，超过明确拒绝不截断。恢复新树实跑22项通过，独立HTTP/UI另计。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "authority",
+        "read-only",
+        "proof"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:52.819Z"
+    },
+    {
+      "id": "creation-trace-client-event-id-type-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "客户端新trace夹具最初把registration/adoption eventId当UUID，和真实服务端int64事件序号不符。",
+      "file": "web/lib/orafo/run-trace.test.ts; web/lib/orafo/run-trace.ts",
+      "root_cause": "口头DTO未先明确原domain_events.seq的数据类型，测试误造UUID。",
+      "fix": "按实际Go RunTraceCommand.EventID int64修为正的JavaScript安全整数，并补UUID、0、负数、小数和unsafe整数拒绝反例；不改服务端序号或放宽解析。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "typescript",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:52.819Z"
+    },
+    {
+      "id": "creation-trace-tools-quota-original-input-binding-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "Tools精剪表单A在localStorage quota/checkpoint失败后保留，切到B时可能用B的current basis预览或发送A字段；原红轮1PASS/2FAIL，旧报告在清理中丢失，不编造其hash。",
+      "file": "web/components/timeline/timeline-edit-tools.tsx; web/lib/orafo/timeline-tools-binding.test.ts",
+      "root_cause": "保住草稿但没有同时封住表单原inputClipId与当前片段/scope基线；仅disabled按钮不能挡直接handler调用。",
+      "fix": "显式检查原输入/当前usage及scope绑定；quota时保A并拒B预览/confirm，只有明确重新读取且先checkpoint成功后才接受B。匹配A仍可正常操作。恢复阶段71项及该阶段全量4257PASS/3旧pending均含四条实际绿例；红记录丢失如实保留，未用新报告冒充旧红原件。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "timeline",
+        "quota",
+        "stale-input"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:52.819Z"
+    },
+    {
+      "id": "creation-trace-fresh-take-and-session-navigation-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "审阅发现若沿缓存trace或仅沿已渲染React身份执行迟到导航，session事件或伪provenance Take提示可能把用户带回旧位置。 另一个独立审阅窗口是fresh trace GET之后的辅助node snapshot异步读取，旧回复仍可能覆盖更新后的焦点；这是并发风险审阅，未冒充已发生跨账号导航。",
+      "file": "web/lib/orafo/run-trace.ts; web/lib/orafo/run-trace-context.ts; web/components/workbench.tsx; web/lib/orafo/run-trace-context.test.ts",
+      "root_cause": "异步期间session generation可先于下一次React渲染改变；某个Run可读也不证明点击的Take属于它。 fresh GET并不封住之后的auxiliary snapshot await；Dialog清空、会话/路由改变或同工作区更新focus可先于旧读取完成。",
+      "fix": "跳转前fresh GET同原Run，exact核usage/take/revision及expectedTakeId；同步session generation和workspace/actor/route继续有效才导航。拒绝失效或401/403/404后的私有旧投影，不重派Run。会话与制作指针只在原绑定和当前权限可核时显示；当前原件GET/download权限保持。 readRunTraceFocus在读取前后均核捕获的原scope/session/route/lifetime，并以当前focus epoch拒绝较旧辅助读取覆盖新焦点。原上下文独立于Dialog清空，允许仍合法的明确原跳转；实际deferred Promise与14条context测试覆盖关闭Dialog、卸载、abort、帮助暂停、session/account/project/branch/route变化和较新focus。客户端/产品读权限与unknown门禁未放宽。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "navigation",
+        "session",
+        "fresh-read"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-26T09:16:46.299Z"
+    },
+    {
+      "id": "creation-trace-pg-fixture-original-attempt-state-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "新PG夹具先把PrepareAttempt返回的bool当Attempt导致编译失败；修类型后又在Queued调用准备，原CONTROL_PENDING正确拒绝。",
+      "file": "backend/internal/harness/run_trace_pg_test.go",
+      "root_cause": "未沿真实签名保留原Attempt对象，且夹具漏了原Run Transition到Running。",
+      "fix": "保原Attempt并单独核owned布尔，先调用原Transition Running再准备；生产准入和断言未放松。编译失败/CONTROL_PENDING旧轮按实际保历史，恢复新树同22节点重新实跑0失败0skip，不以旧PASS代新。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "go",
+        "test-fixture",
+        "real-pg"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:52.819Z"
+    },
+    {
+      "id": "creation-trace-private-go-cache-enoent-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "Go link/vet首轮报共享cache中的harness及标准sort缓存文件ENOENT，不能据此断言业务测试失败或通过。",
+      "file": "Go validation environment; backend/internal/httpapi",
+      "root_cause": "该轮引用的共享Go缓存文件不可读；没有证据将原因归给本轮测试或自行清共享cache。",
+      "fix": "不执行go clean或删除共享cache，给本任务显式GOCACHE/GOTMPDIR。清理事件后将二者移至safeRecovery外部独立路径，保失败线索；新目录重新编译和PG验收，源hash与测试报告分别留证。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "go-cache",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:52.819Z"
+    },
+    {
+      "id": "creation-trace-owned-postgres-exit255-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "两个新PG顶层在自有127.0.0.1:55826主动拒连接，未进入schema/业务；owner只读核原容器Exited255且OOM=false，日志未说明退出原因。",
+      "file": "Task-owned PostgreSQL validation environment",
+      "root_cause": "退出原因未明；不能归因测试、OOM或后续清理。",
+      "fix": "owner固定原container ID/labels/volume留inspect后，仅启动原自有容器并核healthy/pg_isready；不重建/删volume或碰共享PG。保拒连接失败轮，随后随机schema重验；旧unknown不重派。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "postgresql",
+        "environment",
+        "owner-boundary"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:52.819Z"
+    },
+    {
+      "id": "creation-trace-cleanup-recovery-and-unknown-preservation-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "CLI routes报多原源码missing及not a git repository；只读实证旧工作树.git、9Go源、报告和cache缺失。用户随后确认正在清理并先暂停；旧UI两例失败及两个local500 unknown仍须保原票据。",
+      "file": "C:/Users/qianye/.codex/worktrees/conversation-assets-integration/orafo; recovery evidence",
+      "root_cause": "用户已明确清理正在进行；不再归因Go测试清理，也不据此推断此前PG255的未知原因或把旧UI/500结果改写成功。",
+      "fix": "保旧现场及http_105c1dc0/两unknown live与pg_dump，不重派旧ID。按授权在外部safeRecovery恢复源码，再建fresh211专属树；实际9Go集合重新核为原f340998011b00783b813c62af52baa5f8239da6e4fbe90e28552167346759646。恢复后独立新跑22项通过，旧22与旧HTTP仅历史证据，页面仍按新报告另验；不以恢复hash代替运行。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "recovery",
+        "unknown",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:52.819Z"
+    },
+    {
+      "id": "creation-trace-local-path-and-patch-probes-20261026",
+      "timestamp": "2026-10-26T08:40:21.909Z",
+      "error_message": "本机查询曾以Windows rg字面通配路径或错误root/backend cwd查文件；根还误猜README标题导致apply_patch原子零修改失败，并把应在handoffs的unfinished文档误查到design。 最终旧unknown只读核对首SQL以provider_usage.run_id(uuid)直接比runtime_runs.id(text)报42883；最初build包装只打印output而遗失在途sessionID。",
+      "file": "Local readonly/tooling commands; README.md; docs/handoffs",
+      "root_cause": "shell glob与相对工作目录假设不成立，且没有先核真实标题/目录；这些工具错误不能冒充源码被修复或解释后续真实文件缺失。 SQL两侧原ID类型不同；工具yield返回不只包含output，丢掉sessionID就不能据此宣告构建已结束。",
+      "fix": "rg按目录加-g筛选，命令写明确workdir并以实际路径为准。README实际标题为# ORAFO 影像创作平台，先核唯一锚点再补；文档从真实handoffs入口定位。旧失败如实保留，不写不存在的报告hash或把零修改patch报成功。 旧schema核对改p.run_id::text后只读成功，两原Run各waiting_external/attempt1/providerUsage1；最终外部metadata报告SHA51b4966bd2834740ad76d46fe181ba02c4a8fe934f286ec46fc3310471c41372。根回读原session14766确认API/worker构建均exit0，未执行生成二进制；不把包装输出当原进程结束。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "local-tooling",
+        "windows",
+        "cwd"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-26T09:06:37.422Z"
+    },
+    {
+      "id": "creation-trace-ui-get-retry-fault-fixture-20261026",
+      "timestamp": "2026-10-26T09:03:58.331Z",
+      "error_message": "恢复后UI r1第一例PASS、第二例FAIL：故障只丢首个trace GET，原Http短重试成功，因此没有进入测试预期的读取错误状态。",
+      "file": "e2e/creation-trace.integration.spec.ts",
+      "root_cause": "故障注入没有覆盖原Http对安全GET的既有一次短重试，测试把正常读取成功误当产品恢复门禁故障。",
+      "fix": "仅把本例故障注入扩到同原Run的两次GET响应，明确核先出现真实错误、未带回旧投影，再由用户明确重新读取同原ID恢复。原GET重试和产品逻辑保持，creative POST/Run/费用不增加；原r1的1PASS/1FAIL保留，最终UI结果按后续实际报告单列，不放宽原身份/人工恢复断言。",
+      "tags": [
+        "R-1023-04",
+        "trace",
+        "browser",
+        "test-fixture",
+        "get-retry"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:03:58.331Z"
+    },
+    {
+      "id": "r04-g5-delivery-helper-output-buffer-20261026",
+      "timestamp": "2026-10-26T09:25:30.378Z",
+      "error_message": "Delivery merge helper hit spawnSync git ENOBUFS reading the existing large buglog; first resolved STATUS remained staged and no business source was changed.",
+      "file": ".wolf/buglog.json; external resolve-delivery-merge.mjs helper",
+      "root_cause": "Node execFileSync default output buffer is smaller than the existing buglog; a broad exception printed excess diagnostic text.",
+      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero.",
+      "tags": [
+        "R-1023-04",
+        "delivery",
+        "tooling",
+        "ENOBUFS"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:25:30.378Z"
+    },
+    {
       "id": "execution-acceptance-locator-and-index-whitespace-20261022",
       "timestamp": "2026-10-23T05:07:23Z",
       "error_message": "During acceptance, HMR remounted a summary between observation and click; a checkpoint substring matched both its ID and a child's parent manifest; manual anatomy append left an extra EOF blank.",

@@ -35,6 +35,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-26，R-1026-01：按用户要求在本机和 `qianye@10.88.0.6` 安装 CodeGraph。上游实际为 CLI 与 Codex MCP，固定正式版 1.6.2、先备份两端配置并关闭可选遥测；仅接 Codex 全局配置，不覆盖其他工具、不自动索引 ORAFO 或改共享服务。安装和 MCP 验证分别留证，详见 docs/handoffs/R-1026-01-codegraph-install.md。
 
+- 2026-10-26，R-1023-04 G5：原候选/过程/会话复用私有原Run去向，实际attempt与原登记证明核Take/Asset，不信可写provenance；原采用与当前状态分列，精确usage导航须fresh核权及原时间线修订。quota保旧输入绑定，unknown只查原ID；清理事故已外部备份并在新树重验，未共享部署，完整会话/Production与公开分享来源撤回仍待接。
+
 - 2026-10-26，R-1021-09 / R-1024-03继续：用户明确先同步GitHub、认真核全部文档、梳理更新并完成未完。已取81ee1f20在独立最新树接续；[文档全面复核](docs/handoffs/2026-10-26-document-review.md)覆盖1223份文本清单并区分机器扫描/人工主题深读。恢复遗漏的R-1021-18个人中心存储、R-1021-22十工具原需求/模块和操作登记，保原环境证据；补WebMCP仅建工程manual、开发host、情绪ABA及智能剪辑底部入口。原shared/R12、unknown和费用/采用保持，PDF仍技术probe，另一实体电脑、全量共享部署及用户品质不冒验。
 
 - 2026-10-26，R-1021-09 / R-1024-03：按用户要求及时同步、合并并详细排查未完成与缺陷。独立最新主线新增sync:check/sync:fetch检查，32组按现况梳理，审阅集成0–4音量并修隐藏后卸载资源泄漏；原活跃情绪ABA尾修不接管，PDF探针不当普通入口。保护原shared/R12、数据、原费用/采用/unknown；实体第二电脑、真实主台和作品品质分别验收，详见[现行清单](docs/handoffs/2026-10-26-sync-and-remaining-work.md)。

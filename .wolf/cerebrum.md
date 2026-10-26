@@ -500,6 +500,20 @@ budget_tokens: 2000
 
 - [2026-10-26] CodeGraph 1.6.2：排除配置须为根 codegraph.json，可用 Git info/exclude 本地忽略，放在 .codegraph 内不生效；保留配置以供后续 MCP 同步。init --yes 不设 CODEGRAPH_NO_WATCH，否则会自动安装 Git 同步 hooks；CLI init 可仅设 CODEGRAPH_NO_DAEMON=1/TELEMETRY=0。未忽略的本仓 WIP 会入图，独立仓库/数据产物需显式排除，并用实际 DB files 表验证零命中。
 
+- [2026-10-26 R04/G5可信互链] Run→Take/Asset只读投影必须交叉原actual attempt refs、原Sink登记command/result/changes/event及当前scope素材，不能把可写provenance当授权。原asset.import登记证据不冒充完整canonical回执；原take.select采用、当前selected及clip真实使用分列，没proof就明确缺口。
+
+- [2026-10-26 R04/G5当前指针] 私有trace额外核原作者和workspace/project/branch；普通团队可读Run不当私有作者授权。事务内取Run头，释放连接后以当前Run/来源/node/Production/Take/完整clip集合水位复核，变化只拒绝/重新GET原ID。旧Run/账本可保留不授来源读取权，不复制正文/Prompt/请求或媒体URL。clip只给真实tick/timebase/rate，不造sourceMap；全输出与usage共用5000行总预算。
+
+- [2026-10-26 R04/G5客户端] EventID是原int64事件序号，Web只接正safe integer；Take.provenance里的runId仅查询hint，必须有返回outputs中的exact expectedTakeId证明。导航前fresh GET原usage/take/revision，并核同步session generation及原scope，不能等下一次React渲染才拦迟到回复。 fresh trace GET之后的auxiliary snapshot也须在await前后核捕获scope/session/route/lifetime及当前focus epoch，不能由旧读取覆盖新焦点；Dialog关闭不自动否定仍合法的原上下文。以实际deferred Promise的14条context测试验，不只测同步身份比较。
+
+- [2026-10-26 R04/G5精剪草稿] quota/checkpoint失败保A输入时，也要保原inputClipId/scope基线并禁止给B预览/确认；disabled不是handler授权。必须先成功checkpoint原A，再明确读取B，不能给A字段换一个current B basis。原红轮报告丢失就如实记丢失，不编hash；当前四条绿例单独留证。
+
+- [2026-10-26 R04/G5测试环境] PrepareAttempt返回bool，原Attempt对象另存；真实夹具要先走原Transition Running，不能为Queued失败放松CONTROL_PENDING。共享cache缺文件先保失败，不清共享cache；任务GOCACHE/GOTMPDIR放外部安全恢复区。PG255且OOM=false只说明现场，不猜原因；仅owner核原ID/labels/volume后精确恢复。
+
+- [2026-10-26 R04/G5恢复证据] 用户确认清理并暂停后，先保旧源码/报告缺失现场、旧UI失败与local500原unknown/live/schema dump；不归因测试、不换新ID补跑旧票据。外部恢复buffer→fresh工作树→实际源hash→新PG/HTTP/UI逐项重验。9源与旧冻结hash相同可证明字节恢复，旧PASS仍不能代新运行。
+
+- [2026-10-26 R04/G5本机工具] Windows rg用目录+-g，不把字面glob当shell展开；root/backend相对路径先核exec workdir。patch先核真实标题/唯一锚点，README当前是# ORAFO 影像创作平台；unfinished入口在handoffs，不在design。工具零修改失败与真实工作树文件丢失分开记。
+
 - [2026-10-26] R-1025-03：表单CAS固定原事项/审核轮及版本化来源，focus刷新不升级旧填写。原执行新绑定锁真实身份与目标，已发布摘要只读投影不FOR SHARE；DAG同事务memo与预算防指数查询，提交逐个目标校覆盖，不能any匹配就完成。
 
 - [2026-10-25 R03边界复核] 只读历史列表搜索不能清默认legacy选择或改未发草稿thread；Portal表单会向React父级冒泡，明确stopPropagation。HTML maxlength按UTF16截断，200/600限制须核Unicode标量并拒NUL/孤立代理字。manual Skill原操作journal复用已核cacheScopeNamespace分槽并封完整cacheScopeKey，未知realm不读旧原文，旧v1/权限变化不能判定不存在后新建。性能采样须逐次证明可信事件命中真实普通标题与全部实体/路径；保留慢尾，第二RAF上界不等于FPS。
@@ -954,6 +968,10 @@ budget_tokens: 2000
 - **页面入口（2026-10-18）：** 侧栏「素材」和个人中心「管理资产」都进 `#explore` 的「我的」。那是本次会话的 data URL，刷新就没了，顶栏仍写「灵感」。设置里的素材数量用的是同一个内存数组。项目素材库在画布里，读项目快照和 `/uploads`。允许来源只有 `localhost` 和 `127.0.0.1` 的 5173/5174；用 `http://[::1]:5173` 打开时，自动登录的状态检查会 403，页面只显示「开发账户暂时无法连接」。画布「导出」下载当前草稿 JSON，导入时才 `POST /projects` 并用命令重放。复制项目才走 zip 导出再导入。
 
 ## Do-Not-Repeat
+
+- [2026-10-26 R04/G5] 不用可写provenance、当前selected、同实体/同时间或可读Run推断产物/采用/usage归属；不把原登记证据当完整执行回执，不用旧snapshot/新scope改写原输入。trace与定位只GET同原ID，权限/来源失效不留可操作旧指针，unknown不重派。
+
+- [2026-10-26 R04/G5] 清理时先暂停并保护当前工作树、外部恢复buffer/cache及证据；恢复期间不覆盖旧现场、不清共享cache、不重建原PG volume或动共享服务。旧两UI失败/两local500 unknown和缺失报告如实保留，外部恢复后新验收不借旧PASS充数。
 
 - [2026-10-25 R-1025-02] 不拿旧完整草稿盖fresh工程；不将读取/恢复视为批准或自动执行。保存失败或当前输入非法时保RAM和上一确认副本，切其他稿前须先备份ACK。主站前端以当前媒体兼容905输入和18元数据窄叠，不能用canonical整包回退或沿旧manifest重启；旧用户标签保留。
 

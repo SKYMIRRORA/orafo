@@ -6,6 +6,8 @@
 
 2026-10-26，R-1026-04：本机与 qianye@10.88.0.6 已安装 ai-design-skills 两项用户技能，固定 a2735a3eaf092eaaffb6dc17df25de33ef3bd048，UTF-8/元信息/SHA256 一致。下一轮发现和具体设计效果未亲验；原共享脏树、远端项目与服务保持。任务记录在独立工作树 codex/ai-design-skills-20261026，基线 6e1770fd；检查及提交推送由根代理收口。交接 docs/handoffs/R-1026-04-ai-design-skills-install.md。
 
+2026-10-26 R04/G5最新合包dcd909c5：第一次atomic因远端前进拒绝后正常合fcae9069；新4339Web/3原skip+Studio/类型/build3.72s、媒体74/trace22/HTTP1、最终2UI28.735s零失败skipretry及804合同/CLI已过，3892源/201产物0漂移。私有原任务/原件/原采用/当前状态与精确usage已接，完整thread/Production及公开来源撤回仍待接，未共享部署/商业质量。自有三端口再次停、旧2unknown原ID/attempt1/usage1及外部dump保留。任务分支9a7已推回读，最新主线交付待实际push回读，固定R04交接有最终证据。
+
 2026-10-26 R-1026-02实际主线交付：产品与验证合并d0c70152d7a9472ef1e259d9236ea8ea603b8012，再保最新df4bf8d7三份交接记录为7e9b9d72458f65ea3636eabd599eb565d58b9aa3。已普通atomic推送GitHub master和codex/integrate-agent-harness-20261026，两个ls-remote均精确回读7e9b9d72；task fe2528d1和最新main df4bf8d7均为交付祖先。原目录未提交修改保留；未部署或增加商业调用。
 
 2026-10-26 R-1026-02合并更新进行中：用户授权合主线。独立codex/integrate-agent-harness-20261026从origin/master9f9d5df3正常merge任务fe2528d1；源码自动合并，13中央文档/生成冲突保两方后重生。R01主线CodeGraph保留，咨询校正R03并留旧路径说明；不是改口。原2041WIP保持，当前验证和Git实际回读写固定R02交接，不启共享服务。
@@ -21,6 +23,8 @@
 2026-10-26（Asia/Singapore），R-1021-09文档同步继续：用户再次要求文档及时更新并做好同步。共同规范已明确变化同次落文档、长任务节点记录、结束核对正文/入口/投影、验证提交推GitHub并回读，接收端实际取得另记。台账/模块/README/AGENTS/CLAUDE、固定接手指令/原交接/对话摘要与投影同批更新，合前117/107/792/334、138本地链接检查通过；正常保留合入63d00695的R-1026-01记录后，合后117/108/792/334及数据留家检查再次通过；来源锚点拒绝已精确核对修复，无业务进度升级。独立树codex/docs-sync-20261026从81ee1f20接续，合前fresh主线63d00695及最终交付SHA按Git历史/远端回读；原2041脏目录保留。另一实体电脑接收回执待该端填写；不把推送当部署、数据迁移或已接手。详见docs/handoffs/R-1021-09-development-collaboration.md末节。
 
 2026-10-26，R-1026-01：本机和 qianye@10.88.0.6 已安装 CodeGraph 1.6.2 CLI/Codex MCP，仅接全局Codex、先备份并关闭可选遥测；按两机实际配置的独立MCP握手与codegraph_explore工具发现均通过并exit0。真实ORAFO未建索引、既有Codex会话重连未验，下一会话/重启载入，项目索引由用户决定。原2041目录46tracked/283滞后现场保留，文档从最新origin/master81ee1f20独立树登记，Git交付按本任务提交历史及最终回读核对；不改共享服务或原费用/采用/unknown门禁。固定交接 docs/handoffs/R-1026-01-codegraph-install.md。
+
+2026-10-26，R-1023-04 G5恢复树隔离验收完成：清理事故后由211864恢复，正常合81ee1f20并保EPUB/时间线音频；原候选/历史/当前过程/已核会话接原Run私有去向、登记原件/原采用/当前状态分列、fresh精确usage定位，quota及异步focus守旧输入与会话。合后22Go+1真实HTTP、4325Web/3原skip+Studio、类型/build/CLI169/4原skip与804合同、最终2页面25.9秒零失败/重试通过，3880源/201产物0漂移。旧2FAIL及merged-r1的1FAIL保留，两个旧unknown各原ID/attempt1/usage1和外部dump保；自有8908/5308/55826已停并保PG卷，未共享部署/商业质量验收。完整thread/Production导航及公开来源撤回未接；最终Git交付另按实际回读。固定交接docs/handoffs/R-1023-04-conversation-assets-integration.md。
 
 2026-10-26，R-1021-09/R-1024-03本轮已交付：任务2aa2ecbd在fresh6e1770fd独立正常merge为028a5bc8，master/集成双ref回读一致、完整tree46877f5b与实际验收相同；准确CI40292467267 completed/success（仅features/deploy）。4260Web/3原skip+Studio、106相关单元/16生产UI/2StrictMode、tsc/Vite2748及14真实Git专项已过。新增sync:check/sync:fetch和32组现行清单；0–4预览及隐藏卸载已修。原shared384f/81WIP和R12e9/MERGE384/328WIP复核保留，原活跃情绪ABA不接管。PDF不准入、第二电脑/主台原片听感/其余源码关口未冒完；本机5173/8790未启动。纯回执SHA沿Git历史核，完整见docs/handoffs/2026-10-26-sync-and-remaining-work.md。
 
