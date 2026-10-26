@@ -1713,7 +1713,7 @@
 - `backend/internal/netpolicy/public_test.go` — Reserved/mapped/translation address and boundary regression matrix.
 - `.github/workflows/code-quality.yml` — Linux/Windows Node/Web/CLI plus Go compilation/network source checks.
 - `docs/design/2026-10-26-engineering-quality.md` — Branch ownership, network policy, asynchronous authority and validation contract.
-- `docs/handoffs/R-1026-04-engineering-audit.md` — Current scoped branch/security/interaction audit and delivery evidence.
+- `docs/handoffs/R-1026-07-engineering-audit.md` — Current scoped branch/security/interaction audit and delivery evidence.
 
 
 ## R-1023-04 G5 original-record links delta — 2026-10-26

@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-26T10:21:45.383Z",
+  "generatedAt": "2026-10-26T10:27:22.086Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "6d247812f71302c840cd275ae196a46d786b4e0e624c59d5fd366382f9341e59"
+      "sha256": "ec1812ea2b1bd15f9a942472b933c65a09f9ea54325f3bdeb9a2dc9ac9f54f5a"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "bebc18ded07de3cd5e1b656dc144dbc923f15506ce284b336bb7dd3bb283009d"
+      "sha256": "ff7fc17745a6bf1d5ad173a2d4b6f07782db5dba3c5931ae401aecf03b542f7b"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "98765974bc4e331830f856aea5cd27628f1b1ec3f3deb1b3d9951f73c25ba985"
+      "sha256": "d1907da48188f9767542e9935e2c26e9210b3147fee64c1f447e215fbe431c84"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "cf63ae6fd3af487a7db9fcb5c53c5e2c4347a1836116033d1eba89388064d68c"
+      "sha256": "8905ff2d99e0d069d417a59c5500ccf6a4b77e74f977e8bda30158906eba668e"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "83e8803d5c497f4274a0c6c4f02a6428160a9fe5419b6dc157d549533dd5fa6b"
+      "sha256": "7a02f6f00fb474e4eba31b6afb78e0a6e7c743da46ef44ec23b78f35d1bcc0d7"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "ba7aab039b87a8f1ae71f6f5fee46900f6f579cbb2e27da0afb3a7d485079771"
+      "sha256": "d8193405f90d92fff03382332c61d70699d3732a7971379955b7c1a2639c677d"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -90,7 +90,7 @@
     {
       "path": "CONTRIBUTING.md",
       "label": "操作细项引用依据",
-      "sha256": "33e353270e108fddb5a8e8c65df0bd902a97167b7770cd4b8a02a551ca573c6d"
+      "sha256": "e9921dd5dc43781cd3fbfcfd4ad3070b95d0c8470fbb94830fddc8df983bebb6"
     },
     {
       "path": "docs/design/2026-10-20-model-management.md",
@@ -253,14 +253,14 @@
       "sha256": "012700878053560b62fa141c9c583610893d545f395723a6b09dcd34b439c197"
     },
     {
-      "path": "docs/handoffs/R-1026-04-engineering-audit.md",
+      "path": "docs/handoffs/R-1026-07-engineering-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "2b32d6609907d52fb49640d5becfccdf1cd8a69e1d90389064331678df1b0ead"
+      "sha256": "f50ed6bfb5145e2b935359b604d0cd53a44bb94202309a1fd52b07c28afeda09"
     },
     {
       "path": "docs/design/2026-10-22-cache-architecture/README.md",
       "label": "操作细项引用依据",
-      "sha256": "a05a4ef50bee302f81a5ac9ffcf3d6b689b638271413c85341806f56ec39db2b"
+      "sha256": "43ce05f2e8142653c7c5f99e2d71a66a0f86f653f3db97a4d50309ece079e51c"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
@@ -430,7 +430,7 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/13-团队编排与协作协议.md",
       "label": "操作细项引用依据",
-      "sha256": "fc02d437c68b24c655276f851504919ae9dc53599553f61d260308659e7e1f91"
+      "sha256": "861f449bcf3641fdf982626467173dcebd438f04302204ac8e7537ce6c135332"
     },
     {
       "path": "docs/design/2026-10-23-创作团队系统/14-角色智能体合同与管理.md",
@@ -456,14 +456,14 @@
   "templateSha256": "ed5f6c02a435c3887684934b05866e4b87245a90c67b3479d233fc476e7acb0a",
   "modules": [
     {
-      "key": "cf2e101943a22748",
+      "key": "e89c043a3f5ed0e4",
       "group": "账号、项目、版本",
-      "name": "工程审查与分支治理 R-1026-04",
+      "name": "工程审查与分支治理 R-1026-07",
       "progress": "有边界",
       "now": "最新主线独立树逐分支核对，并行审查后端安全、交互状态和同步治理；修复须有复现及相应验证",
       "boundary": "审计实施中；原共享WIP/既有合并/数据保留。代码合入、共享部署、商业质量和第二电脑验收分别留证，不承诺全系统无漏洞。见交接",
       "requirementIds": [
-        "R-1026-04"
+        "R-1026-07"
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
@@ -587,10 +587,10 @@
       "group": "账号、项目、版本",
       "name": "仓库同步",
       "progress": "能走",
-      "now": "R-1026-05两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见原固定交接。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按规范与集中交接接续",
+      "now": "R-1026-04两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见原固定交接。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按规范与集中交接接续",
       "boundary": "Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变",
       "requirementIds": [
-        "R-1026-05",
+        "R-1026-04",
         "R-1026-01",
         "R-1023-05",
         "R-1023-03",
@@ -2290,7 +2290,7 @@
   ],
   "requirements": [
     {
-      "id": "R-1026-04",
+      "id": "R-1026-07",
       "date": "10-26",
       "group": "范围、文档和交付",
       "requirement": "审核合并各分支，完善系统设计和工程代码管理，排查不合理实现、安全漏洞与交互逻辑并实际修复验证",
@@ -2797,7 +2797,7 @@
       }
     },
     {
-      "id": "R-1026-05",
+      "id": "R-1026-04",
       "date": "10-26",
       "group": "首页、开口和技能",
       "requirement": "安装指定仓库 elayadesign/ai-design-skills，并给 qianye@10.88.0.6 也安装",
@@ -5395,14 +5395,14 @@
     ],
     "assignments": [
       {
-        "moduleKey": "cf2e101943a22748",
+        "moduleKey": "e89c043a3f5ed0e4",
         "groupId": "project",
         "priorityId": "P1",
         "phaseId": "M0",
         "reason": "基础读写与版本身份支撑后续创作；已能用的功能保持可用。",
         "dates": [
           {
-            "id": "R-1026-04",
+            "id": "R-1026-07",
             "date": "2026-10-26",
             "source": {
               "path": "docs/design/2026-10-需求台账.md",
@@ -5544,7 +5544,7 @@
         "reason": "基础读写与版本身份支撑后续创作；已能用的功能保持可用。",
         "dates": [
           {
-            "id": "R-1026-05",
+            "id": "R-1026-04",
             "date": "2026-10-26",
             "source": {
               "path": "docs/design/2026-10-需求台账.md",
@@ -7647,11 +7647,11 @@
       {
         "date": "2026-10-26",
         "requirementIds": [
-          "R-1026-04",
+          "R-1026-07",
           "R-1026-01",
           "R-1026-02",
           "R-1026-03",
-          "R-1026-05"
+          "R-1026-04"
         ]
       }
     ],
@@ -8326,7 +8326,7 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 39,
-        "anchor": "| 仓库同步 | 能走 | R-1026-05两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
+        "anchor": "| 仓库同步 | 能走 | R-1026-04两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
       },
       "relations": [
         {
@@ -8337,7 +8337,7 @@
       ],
       "parentKey": "c80abf024a35898e",
       "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
-      "sourceExcerpt": "| 仓库同步 | 能走 | R-1026-05两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |",
+      "sourceExcerpt": "| 仓库同步 | 能走 | R-1026-04两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -8365,11 +8365,11 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 39,
-        "anchor": "| 仓库同步 | 能走 | R-1026-05两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
+        "anchor": "| 仓库同步 | 能走 | R-1026-04两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
       },
       "parentKey": "c80abf024a35898e",
       "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
-      "sourceExcerpt": "| 仓库同步 | 能走 | R-1026-05两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |",
+      "sourceExcerpt": "| 仓库同步 | 能走 | R-1026-04两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -17684,7 +17684,7 @@
     },
     {
       "id": "D-ENG-001",
-      "parentName": "工程审查与分支治理 R-1026-04",
+      "parentName": "工程审查与分支治理 R-1026-07",
       "title": "审核分支并修复有证据的工程缺陷",
       "progress": "有边界",
       "intent": "从最新主线审查已有成果、权限与交互，保留现场并交付可追查的修复",
@@ -17703,12 +17703,12 @@
       "boundary": "局部审计不当全系统无漏洞；共享部署、第二实体电脑和商业品质分别验收，不增加收费、采用或unknown重派。",
       "basis": "本轮用户明确要求审核合并各分支并全面检查修复，按固定交接逐项留证。",
       "source": {
-        "path": "docs/handoffs/R-1026-04-engineering-audit.md",
+        "path": "docs/handoffs/R-1026-07-engineering-audit.md",
         "line": 14,
         "anchor": "1. 每个local/remote分支的祖先关系、独有提交、等价实现和工作树WIP；真正缺失的已完成成果再审查合入，已整合成果保历史引用。"
       },
       "relations": [],
-      "parentKey": "cf2e101943a22748",
+      "parentKey": "e89c043a3f5ed0e4",
       "sourceExcerpt": "1. 每个local/remote分支的祖先关系、独有提交、等价实现和工作树WIP；真正缺失的已完成成果再审查合入，已整合成果保历史引用。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
@@ -35509,7 +35509,7 @@
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
         "line": 39,
-        "anchor": "| 仓库同步 | 能走 | R-1026-05两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
+        "anchor": "| 仓库同步 | 能走 | R-1026-04两机设计技能安装记录已整合，个人技能不当产品能力，效果另验。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
       }
     },
     {

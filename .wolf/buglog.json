@@ -9,7 +9,7 @@
       "root_cause": "Criss-cross integration histories can make stage1 itself non-JSON; the local resolver initially assumed a parseable JSON base.",
       "fix": "Use verified actual common ancestor51f20b1e, preserve both ID sets, inspect21 scalar conflicts (all source line offsets) and regenerate anchored projections. Retain raw failure logs; final diff-check also trims redundant EOF blank lines.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "integration",
         "verification"
       ],
@@ -24,7 +24,7 @@
       "root_cause": "The conservative HTTP destination policy omitted6 precise IANA special-use allocations, including the distinct dummy prefix.",
       "fix": "Add only exact prefixes, preserve public anycast/AMT/AS112 controls and original TUN option;12 red boundaries become green, six packages1150PASS/13 original skips.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "network",
         "ipv6"
       ],
@@ -39,7 +39,7 @@
       "root_cause": "The old branch was not patch-equivalent and its actual three source paths never entered main.",
       "fix": "Integrate a17487ac narrowly, install before app modules, preserve native randomUUID and use fresh getRandomValues with UUIDv4 bits;6 regressions pass.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "integration",
         "uuid"
       ],
@@ -54,7 +54,7 @@
       "root_cause": "The continuation read mutable resultRun.current after await and treated temporary non-success as permanent source withdrawal.",
       "fix": "Capture original identity, fence both outcomes, and persist denial only for explicit withdrawal of that original Run; browser controls preserve revocation and pending recovery.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "interaction",
         "identity"
       ],
@@ -69,7 +69,7 @@
       "root_cause": "Background reads captured identity too late and explicit failures escaped after supersession/unmount.",
       "fix": "Fence every success and failure with fixed Run/request version;12 real-component browser regressions and133 targeted units pass.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "interaction",
         "race"
       ],
@@ -84,7 +84,7 @@
       "root_cause": "Windows PowerShell native pipe used legacy encoding; existing detail IDs have a fixed format; a loaded native module cannot be unlinked; document mutations invalidate projections.",
       "fix": "Execute UTF8 files, use D-ENG-001, stop only owned fixture before reinstall, and regenerate features after authoritative edits. Preserve failed outputs and rerun exact checks.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "verification",
         "environment"
       ],
@@ -99,7 +99,7 @@
       "root_cause": "Vite, Zod and transitive dependencies remained on vulnerable published versions; an optional Zod3 peer survived ordinary update.",
       "fix": "Upgrade to Vite8.3.5/Zod4.6.7, migrate record/base-schema APIs and constrain optional peer; regenerate lock and install. npm audit reports zero;4373 Web tests and build pass.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "dependencies",
         "security"
       ],
@@ -114,7 +114,7 @@
       "root_cause": "Short ref resolution is ambiguous, including upstream resolution.",
       "fix": "Read exact upstream via for-each-ref and compare full remote refs;17 real-Git regressions pass.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "git",
         "references"
       ],
@@ -129,7 +129,7 @@
       "root_cause": "Four outbound clients maintained different public-IP policies; global unicast is broader than public origin eligibility.",
       "fix": "Share conservative netpolicy, preserve original explicit TUN exception and prove mapped/NAT64/reserved DNS and redirect rejection; five packages pass391 cases with13 original conditional skips.",
       "tags": [
-        "R-1026-04",
+        "R-1026-07",
         "security",
         "network"
       ],
@@ -19503,7 +19503,7 @@
     {
       "id": "bug-20261026-skill-install-progress-anchor",
       "timestamp": "2026-10-26T08:35:33.012542+00:00",
-      "error_message": "features:build: R-1026-05 未关联到模块进度；随后 D-BASE-144 来源原文已改变或定位不唯一",
+      "error_message": "features:build: R-1026-04 未关联到模块进度；随后 D-BASE-144 来源原文已改变或定位不唯一",
       "file": "docs/design/2026-10-20-module-progress.md",
       "root_cause": "开发工具安装仅文末补注不被模块解析器识别；加入既有仓库同步模块后，两个既有操作仍引用旧整行锚点。",
       "fix": "将安装编号关联既有模块，人工核对该行原有Git行为未变并更新关联细项原文锚点，然后重新生成检查；不新增产品模块。",

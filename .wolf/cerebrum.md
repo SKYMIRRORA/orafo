@@ -28,7 +28,7 @@ budget_tokens: 2000
 
 - [2026-10-26 R-1018-14] 用户要求深入当前工程重做不全面的CLI/MCP设计，沿真实任务与领域准入，不以接口数证明可用。普通Run QuotePreview不原子锁价；单固定image.reference与Seedream多参考不同路由。预包装SDK须flatten原client并单调合并dryRun/取消，不能靠WeakSet跳过每次调用设置；真实默认模型须通过正式quote契约，不只在宽松fixture通过。原ID/权限/费用/采用/首帧与独立验收边界保持。
 
-- 2026-10-26，R-1026-05：用户指定安装 elayadesign/ai-design-skills，并给 qianye@10.88.0.6 同装。两机按同一上游版本安装两个实际技能到各自 Codex 用户目录并验原字节；个人技能不默认随项目 Git 同步，不把安装当具体设计质量或产品技能已上线。
+- 2026-10-26，R-1026-04：用户指定安装 elayadesign/ai-design-skills，并给 qianye@10.88.0.6 同装。两机按同一上游版本安装两个实际技能到各自 Codex 用户目录并验原字节；个人技能不默认随项目 Git 同步，不把安装当具体设计质量或产品技能已上线。
 
 - 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
 
@@ -1411,7 +1411,7 @@ budget_tokens: 2000
 
 - [2026-10-26 R-1026-02集成] 并行编号碰撞保已入主线身份，未合咨询R01只校正R03并留旧路径说明，不标用户改口。文档/细项/buglog须按base/ours/main语义保全，生成投影用有效父版种子重生。音频source累计列表含安全退休DOM，活图证明应核connected/live数、每DOM唯一及退休全断开；测试在播放RAF控制的输入上fill可能没实际seek，须先暂停、核真实seek ready/currentTime再用原阈值采样，不靠加超时掩盖。
 
-- [2026-10-26 R-1026-04] 用户要求审核合并各分支、管理工程代码并排查修复安全和交互；从fresh主线独立处理真实缺失，不覆盖原WIP/R12。比较必须完整Git ref；IsGlobalUnicast不代表公开地址，四客户端共用netpolicy；正式Zod4及可选peer都须修，不能用v3兼容入口假报漏洞清零。修复/源码交付/部署/品质分别留证。
+- [2026-10-26 R-1026-07] 用户要求审核合并各分支、管理工程代码并排查修复安全和交互；从fresh主线独立处理真实缺失，不覆盖原WIP/R12。比较必须完整Git ref；IsGlobalUnicast不代表公开地址，四客户端共用netpolicy；正式Zod4及可选peer都须修，不能用v3兼容入口假报漏洞清零。修复/源码交付/部署/品质分别留证。
 
 2026-10-26 R07第五批实证：专业文字任务知识/记忆授权须查精确36岗注册表，来源/预览/原ID读取均独立fresh developer；handoff只开放同作者同plan同target的episode_writer→script_reviewer。原plan有coordination/delegated waiting_input零attempt parent，不能把它算第三模型调用；实际两task各3attempt/6wire。候选源与原实体分别真实read receipt，签收不等于读取或采用。混合知识/记忆清除的七类派生metadata必须同时保两类typed删除标记，不能再用字符串替换整个SQL键名。冻结输入按明确manifest，不递归node_modules junction或Vitest缓存；证据工具root与shellcwd分开。
 

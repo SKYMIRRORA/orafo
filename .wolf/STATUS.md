@@ -1,4 +1,4 @@
-2026-10-26 R-1026-04工程审查进行中：fresh51f20b1e独立engineering-audit树，原shared81WIP/R12合并保留。已修完整Git ref消歧和统一出站netpolicy，17Git专项/391后端case（13原skip）通过；依赖6公告组降0，正式Zod4迁移后4373Web/3原skip、类型/构建通过。另三树接CLI/MCP、G5原结果trace、专业知识/记忆，旧professional不得覆盖R02新返工。交互竞态修中；新增源码CI，最终合后验证/Git另记。交接docs/handoffs/R-1026-04-engineering-audit.md。
+2026-10-26 R-1026-07工程审查进行中：fresh51f20b1e独立engineering-audit树，原shared81WIP/R12合并保留。已修完整Git ref消歧和统一出站netpolicy，17Git专项/391后端case（13原skip）通过；依赖6公告组降0，正式Zod4迁移后4373Web/3原skip、类型/构建通过。另三树接CLI/MCP、G5原结果trace、专业知识/记忆，旧professional不得覆盖R02新返工。交互竞态修中；新增源码CI，最终合后验证/Git另记。交接docs/handoffs/R-1026-07-engineering-audit.md。
 
 2026-10-26 R04/G5最新合包dcd909c5：第一次atomic因远端前进拒绝后正常合fcae9069；新4339Web/3原skip+Studio/类型/build3.72s、媒体74/trace22/HTTP1、最终2UI28.735s零失败skipretry及804合同/CLI已过，3892源/201产物0漂移。私有原任务/原件/原采用/当前状态与精确usage已接，完整thread/Production及公开来源撤回仍待接，未共享部署/商业质量。自有三端口再次停、旧2unknown原ID/attempt1/usage1及外部dump保留。任务分支9a7已推回读，最新主线交付待实际push回读，固定R04交接有最终证据。
 
@@ -38,7 +38,7 @@ R-1026-03（2026-10-26 Asia/Singapore；任务分支原临时R-1026-01）：智�
 
 首批7ae4541e后normal merge6e1770fd保EPUB/恢复/CAS及双方记录，生成物重生。最终CLI250中246PASS/4原条件skip，Go纯quote3PASS/0skip，catalog/offline外部安装/features/home-data/diff均0，42代码输入SHA稳定；803/735/2129、0supplement/未注册。原schema/pinned-route/SDK复用/cache失败留本机，不claim完整Web/Go、实体宿主/真实付费或共享部署；本机持久意图/高级编排未接，报价preview-only不锁价批准。原2041脏目录及服务未动。设计docs/design/2026-10-26-cli-mcp-workflows.md，固定交接docs/handoffs/R-1018-14-cli-mcp.md。
 
-2026-10-26，R-1026-05：本机与 qianye@10.88.0.6 已安装 ai-design-skills 两项用户技能，固定 a2735a3eaf092eaaffb6dc17df25de33ef3bd048，UTF-8/元信息/SHA256 一致。下一轮发现和具体设计效果未亲验；原共享脏树、远端项目与服务保持。任务记录在独立工作树 codex/ai-design-skills-20261026，基线 6e1770fd；检查及提交推送由根代理收口。交接 docs/handoffs/R-1026-05-ai-design-skills-install.md。
+2026-10-26，R-1026-04：本机与 qianye@10.88.0.6 已安装 ai-design-skills 两项用户技能，固定 a2735a3eaf092eaaffb6dc17df25de33ef3bd048，UTF-8/元信息/SHA256 一致。下一轮发现和具体设计效果未亲验；原共享脏树、远端项目与服务保持。任务记录在独立工作树 codex/ai-design-skills-20261026，基线 6e1770fd；检查及提交推送由根代理收口。交接 docs/handoffs/R-1026-04-ai-design-skills-install.md。
 
 2026-10-26，R03第五批合最新211864后0a75ae83最终复核：4250Web/3原skip+Studio、标准/test2747、32App52.630435s/0skipretryflakyerrors，192Go/0skip、2490Go与3953源/201包0漂移、55440初末0/0；CLI803/2129/169Runtime503、169pass4skip离线包actual0。准备normal main交付，原211协作部署是另一任务独立回执，本机8790健康只读仍拒绝连接，未启服务或绕8916。下一并4a883情绪+8c PDF资格probe，音量范围差异另接。原费用/采用/unknown/shared/R12保持。
 
