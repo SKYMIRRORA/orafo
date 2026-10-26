@@ -1,13 +1,77 @@
 package harness
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
+	"orafo/internal/domain"
 )
+
+// encoding/json matches struct tags case-insensitively. Close this new ingress
+// before decoding the typed request so an extra case alias cannot override an
+// action or disappear from the canonical request digest. Existing Run decoders
+// keep their original protocol.
+func nodeArchiveDecode(w http.ResponseWriter, r *http.Request, out *NodeConversationArchiveRequest) error {
+	invalid := func() error {
+		return nodeError("NODE_CONVERSATION_REQUEST_INVALID", "归档请求须包含精确的六个字段，不能添加别名、重复字段或空值")
+	}
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 64000))
+	if err != nil || r.URL.RawQuery != "" || !utf8.Valid(raw) {
+		return invalid()
+	}
+	required := []string{"operationId", "projectId", "branchId", "targetObjectId", "expectedMetadataRevision", "archived"}
+	fields := make(map[string]bool, len(required))
+	for _, key := range required {
+		fields[key] = false
+	}
+	d := json.NewDecoder(bytes.NewReader(raw))
+	token, err := d.Token()
+	if err != nil || token != json.Delim('{') {
+		return invalid()
+	}
+	for d.More() {
+		token, err = d.Token()
+		if err != nil {
+			return invalid()
+		}
+		key, ok := token.(string)
+		if !ok {
+			return invalid()
+		}
+		present, allowed := fields[key]
+		if !allowed || present {
+			return invalid()
+		}
+		var value json.RawMessage
+		if err = d.Decode(&value); err != nil || bytes.Equal(bytes.TrimSpace(value), []byte("null")) {
+			return invalid()
+		}
+		fields[key] = true
+	}
+	token, err = d.Token()
+	if err != nil || token != json.Delim('}') {
+		return invalid()
+	}
+	if _, err = d.Token(); err != io.EOF {
+		return invalid()
+	}
+	for _, present := range fields {
+		if !present {
+			return invalid()
+		}
+	}
+	if domain.StrictFilmJSON(raw, out, required) != nil {
+		return invalid()
+	}
+	return nil
+}
 
 func nodeArchiveCookieOnly(w http.ResponseWriter, r *http.Request) bool {
 	w.Header().Set("Cache-Control", "private, no-store")
@@ -25,7 +89,7 @@ func (s *Service) archiveNodeConversation(w http.ResponseWriter, r *http.Request
 		return
 	}
 	var in NodeConversationArchiveRequest
-	if err := nodeDecode(w, r, &in, []string{"operationId", "projectId", "branchId", "targetObjectId", "expectedMetadataRevision", "archived"}); err != nil {
+	if err := nodeArchiveDecode(w, r, &in); err != nil {
 		writeError(w, err)
 		return
 	}

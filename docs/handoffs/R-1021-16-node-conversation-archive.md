@@ -57,3 +57,15 @@
 最终 `.local/node-archive/go-runtime-viewer-final.json` **2顶层/11子例全PASS、0skip/fail、actual exit0**：新增1顶层/6子例核本人viewer归档/恢复200、别人thread404、CSRF403/无效bearer与匿名401、邻近已注册创建/notice/canvas POST仍403及GET-only路径POST405、reviewer仅同一私有例外、当前撤权401；Run/attempt/hold/provider_usage/turn均0。另原5个quote配置子例实际通过，供应商请求数0，保持原报价配置。SHA256 `6e3fc21f33e26f23676c0713295c4a55e0ea16f0769e5f9563a7dc5f1368d1aa`。未重复前端或旧宽套；没有更改模型、价目、Run、记忆或其他权限。
 
 本轮临时接回55440，只建 `runtime_archive_*` 测试schema；结束再次SQL核非系统schema0/其他连接0，已释放，无持久API/worker或新费用。仅cmd/API源、新定向test和此交接三路径为后续delta，父提交为fa260；根统一接收和整合。
+
+## 后续窄修：归档入口的精确 JSON 字段
+
+根/独立复核者发现原 `nodeDecode→StrictFilmJSON→encoding/json` 并未真正闭合字段大小写：完整合法六键旁附 `Archived:false`、`OperationID`、`ExpectedMetadataRevision` 等别名，会被大小写不敏感的 struct 解码接受并覆盖值；同值别名也从 typed 摘要中消失。此前“未知字段严格拒绝”只覆盖未知名称及同拼写重复，不能当大小写别名已经封住。此为归档 wire/body/digest闭合缺口，原作者/权限锁仍生效，**不是鉴权绕过**，不改写已保存的原回执。
+
+仅 `node_conversation_archive_http.go` 新增 bounded raw入口检查：仍64,000字节、有效UTF-8、无附加query；先 token校验解码后的字段名称精确为六项、各出现一次且非null、无尾随对象，再调用原 `domain.StrictFilmJSON` 完成原 typed值校验。`archived:false` 算真实必填值。没有修改全局 StrictFilmJSON、旧 Run/notice或其他请求解码，也没有改变已核scope、CAS、原operation GET、费用或生成流程。
+
+`.local/node-archive/go-exact-json-red.json` 是真实反例 actual1：8个大小写alias均在 nil-Pool真实handler越过原decode到authorize；新测试PG中四个完整body附alias实际200/409，原metadata从1变3、产生4个原operation，原费用/Run仍0。这些仅新隔离测试行，随后清除测试schema，不涉及原数据库或用户正文。
+
+最终 `.local/node-archive/go-exact-json-sealed.json` actual exit0：**6顶层/31子例，0skip/fail**（harness5顶层/25子例，cmd/api1顶层/6子例），SHA256 `c4a5a03e349dc77902b8f6fbd9f000989ae778d212db2cab50b86b21c0b2c2ee`。包含8种alias、六键分别missing/null共12例、原duplicate/未知字段/null/尾随对象5例、纯false合法保存、typed摘要/原lostACK重放，以及真实生产cookie/CSRF/inner-chi权限链。非法入口的nil-Pool/authorize0证明在harness解码边界0SQL；PG再证原metadata/revision不变、0operation/turn/Run/attempt/hold/provider_usage。外层真实鉴权本来可查询/续期session，不能把边界0SQL扩成完整API所有SQL0。
+
+本轮仍只临时用55440新测试schema；结束SQL核非系统schema0/其他连接0并再次释放，未启动循环/API/worker。源码、窄测试、此固定交接为独立delta，父为 `480a8c6e`；未重复无关宽套或前端，不改中央/生成合同。

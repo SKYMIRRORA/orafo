@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
 	"net/http/httptest"
 	"reflect"
 	"strings"
@@ -88,6 +89,99 @@ func TestNodeConversationArchiveTypedDigestGolden(t *testing.T) {
 	const expected = "be798c35572b735936aaaeaa0ab2bcee9a9aa00a9a4616f963a2a04ce187f370"
 	if nodeDigest(typed) != expected {
 		t.Fatal("Go/TS golden digest drift", nodeDigest(typed))
+	}
+}
+func TestNodeConversationArchiveExactFieldNamesBeforeAuthority(t *testing.T) {
+	in := NodeConversationArchiveRequest{OperationID: uuid.NewString(), ProjectID: uuid.NewString(), BranchID: uuid.NewString(), TargetObjectID: uuid.NewString(), ExpectedMetadataRevision: "1", Archived: true}
+	raw, _ := json.Marshal(in)
+	fields := map[string]any{"Archived": false, "ARCHIVED": true, "OperationID": uuid.NewString(), "ProjectID": uuid.NewString(), "BranchID": uuid.NewString(), "TargetObjectID": uuid.NewString(), "ExpectedMetadataRevision": "2", "operationID": in.OperationID}
+	for alias, value := range fields {
+		t.Run(alias, func(t *testing.T) {
+			calls := 0
+			s := NewService(nil, nil, nil)
+			s.SetAuthorize(func(*http.Request) (string, string, error) {
+				calls++
+				return "", "", nodeError("UNAUTHORIZED", "no database should be reached")
+			})
+			extra, _ := json.Marshal(value)
+			body := strings.TrimSuffix(string(raw), "}") + `,"` + alias + `":` + string(extra) + `}`
+			w := httptest.NewRecorder()
+			s.Handler().ServeHTTP(w, httptest.NewRequest("POST", "/node-conversations/"+uuid.NewString()+"/archive-operations", strings.NewReader(body)))
+			if w.Code != 400 || !strings.Contains(w.Body.String(), "NODE_CONVERSATION_REQUEST_INVALID") || calls != 0 {
+				t.Fatalf("alias %s HTTP%d authorityCalls%d %s", alias, w.Code, calls, w.Body.String())
+			}
+		})
+	}
+	for _, key := range []string{"operationId", "projectId", "branchId", "targetObjectId", "expectedMetadataRevision", "archived"} {
+		for _, mode := range []string{"missing", "null"} {
+			t.Run(mode+"-"+key, func(t *testing.T) {
+				var body map[string]json.RawMessage
+				if err := json.Unmarshal(raw, &body); err != nil {
+					t.Fatal(err)
+				}
+				if mode == "missing" {
+					delete(body, key)
+				} else {
+					body[key] = json.RawMessage("null")
+				}
+				request, _ := json.Marshal(body)
+				calls := 0
+				s := NewService(nil, nil, nil)
+				s.SetAuthorize(func(*http.Request) (string, string, error) {
+					calls++
+					return "", "", nodeError("UNAUTHORIZED", "no database should be reached")
+				})
+				w := httptest.NewRecorder()
+				s.Handler().ServeHTTP(w, httptest.NewRequest("POST", "/node-conversations/"+uuid.NewString()+"/archive-operations", strings.NewReader(string(request))))
+				if w.Code != 400 || calls != 0 {
+					t.Fatal(w.Code, calls, w.Body.String())
+				}
+			})
+		}
+	}
+}
+func TestNodeConversationArchiveAliasRequestsNeverWriteMetadata(t *testing.T) {
+	a, store, p, project, create := productionFixture(t)
+	s := personalTestService(t, a, p)
+	c := nodeTestCreate(t, s, project.ID, project.BranchID, create("closed archive request"))
+	ctx := context.Background()
+	calls := 0
+	authorize := s.authorize
+	s.SetAuthorize(func(r *http.Request) (string, string, error) { calls++; return authorize(r) })
+	for _, alias := range []string{`"Archived":false`, `"OperationID":"` + uuid.NewString() + `"`, `"ExpectedMetadataRevision":"2"`, `"ARCHIVED":true`} {
+		raw, _ := json.Marshal(archiveInput(c, true))
+		body := strings.TrimSuffix(string(raw), "}") + "," + alias + "}"
+		w := httptest.NewRecorder()
+		s.Handler().ServeHTTP(w, httptest.NewRequest("POST", "/node-conversations/"+c.ID+"/archive-operations", strings.NewReader(body)))
+		if w.Code != 400 {
+			t.Errorf("case alias was accepted or persisted HTTP%d %s", w.Code, w.Body.String())
+		}
+	}
+	if calls != 0 {
+		t.Errorf("invalid ingress reached authority %d times", calls)
+	}
+	var revision string
+	var archived bool
+	if err := store.Pool.QueryRow(ctx, `SELECT metadata_revision::text,archived FROM node_conversations WHERE id=$1`, c.ID).Scan(&revision, &archived); err != nil || revision != "1" || archived {
+		t.Errorf("invalid ingress changed original metadata: %s %v %v", revision, archived, err)
+	}
+	for _, table := range []string{"node_conversation_archive_operations", "node_conversation_turns", "runtime_runs", "runtime_attempts", "billing_holds", "provider_usage"} {
+		var n int
+		if err := store.Pool.QueryRow(ctx, "SELECT count(*) FROM "+table).Scan(&n); err != nil || n != 0 {
+			t.Errorf("invalid ingress wrote %s %d %v", table, n, err)
+		}
+	}
+	// A required false is a real action, not an absent field. The same canonical
+	// six keys continue to work; the typed request digest remains unchanged.
+	if !t.Failed() {
+		in := archiveInput(c, false)
+		if w := archivePOST(t, s, c, in); w.Code != 200 {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		receipt := archiveGET(t, s, c, in)
+		if receipt.Archived || receipt.MetadataRevision != "2" || receipt.Request.Archived {
+			t.Fatal(receipt)
+		}
 	}
 }
 func TestNodeConversationArchiveUnknownRunAndLargeMetadataRemainExact(t *testing.T) {
