@@ -26,30 +26,20 @@ import { EditorDraftStatus } from "@/components/editor-draft-status";
 import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
 import { useDraftPosition } from "@/lib/orafo/use-draft-position";
 import { emptyTimelineForm, parseTimelineFormDraft, timelineFieldsFor, timelineFieldsMatch, timelineFormConflict, timelineSelectionBaseline, type TimelineFormDraft, type TimelineSelection } from "@/lib/orafo/timeline-editor-draft";
+import { TimelineAudioPreview, timelinePreviewFrame, type TimelineAudioLease } from '@/lib/orafo/timeline-audio-preview';
 import "./film-timeline.css";
 
 type TimelineApi = { toggle: () => void; seek: (delta: number) => void };
 
-function SyncedMedia({ clip, source, tick, playing, muted, onBlocked }: { clip: TimelineClip; source: { url: string; mimeType: string }; tick: number; playing: boolean; muted?: boolean; onBlocked: () => void }) {
+function SyncedMedia({ clip, source, tick, playing, muted, onBlocked, onLimit, mixer }: { clip: TimelineClip; source: { url: string; mimeType: string }; tick: number; playing: boolean; muted?: boolean; onBlocked: (message:string) => void; onLimit:(message:string|null)=>void; mixer:TimelineAudioPreview }) {
   const element = useRef<HTMLVideoElement & HTMLAudioElement>(null);
-  useEffect(() => { const media = element.current; return () => { media?.pause(); }; }, []);
-  useEffect(() => {
-    const media = element.current;
-    if (!media) return;
-    const speed = (clip.playbackRate?.numerator ?? 1) / (clip.playbackRate?.denominator ?? 1);
-    const desired = (clip.sourceInTick + Math.max(0, tick - clip.startTick) * speed) / 1000;
-    if (media.readyState > 0 && Math.abs(media.currentTime - desired) > .18) media.currentTime = desired;
-    if (!Number.isFinite(speed) || speed <= 0 || (clip.timebase ?? 1000) !== 1000 || (clip.sourceTimebase ?? 1000) !== 1000) { media.pause(); return; }
-    try { media.playbackRate = speed; } catch { media.pause(); return; }
-    let gain = muted ? 0 : clip.volume;
-    const fade = clip.audioFades;
-    const local = tick - clip.startTick;
-    if (fade?.fadeInTick) gain *= Math.min(1, Math.max(0, local / fade.fadeInTick));
-    if (fade?.fadeOutTick) gain *= Math.min(1, Math.max(0, (clip.durationTick - local) / fade.fadeOutTick));
-    media.volume = Math.max(0, Math.min(1, gain));
-    if (playing && media.paused) void media.play().catch(onBlocked);
-    else if (!playing && !media.paused) media.pause();
-  }, [clip, source.url, tick, playing, muted, onBlocked]);
+  const lease=useRef<TimelineAudioLease|null>(null),callbacks=useRef({onBlocked,onLimit});callbacks.current={onBlocked,onLimit};
+  useLayoutEffect(() => {
+    const media=element.current;if(!media)return;
+    const current=mixer.register(media,source.url,{onBlocked:message=>callbacks.current.onBlocked(message),onLimit:message=>callbacks.current.onLimit(message)});lease.current=current;
+    return()=>{current.release();if(lease.current===current)lease.current=null;};
+  },[mixer,source.url,source.mimeType]);
+  useEffect(()=>{try{lease.current?.sync(timelinePreviewFrame(clip,tick,playing,muted));}catch(error){lease.current?.fail((error as Error).message);}},[clip,source.url,source.mimeType,tick,playing,muted,mixer]);
   return source.mimeType.startsWith("video/") ? <video ref={element} src={source.url} playsInline preload="auto" aria-label="时间线画面" /> : <audio ref={element} src={source.url} preload="auto" />;
 }
 
@@ -76,7 +66,7 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
 
 type ExportShot = { id: string; duration: number; kind?: string; notes?: string; title?: string; image?: string; takeId?: string };
 
-export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered, draftScope, locationRequest }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[]; locationRequest?: TimelineLocationRequest | null }) {
+export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered, draftScope, locationRequest, lifetimeSignal, isPlaybackCurrent }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[]; locationRequest?: TimelineLocationRequest | null; lifetimeSignal?:AbortSignal; isPlaybackCurrent?:()=>boolean }) {
   const [pendingCommands, setPendingCommands] = useState(0);
   const busy = incomingBusy || pendingCommands > 0;
   const durableScope = [...(draftScope ?? ['preview']), 'timeline-form'];
@@ -97,6 +87,12 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
   const positionError = useDraftPosition(durableScope, root, !!draftScope && !readOnly && !!view && !busy && hydratedScope === localKey);
   const [playing, setPlaying] = useState(false);
   const handledLocation = useRef('');
+
+  const [starting,setStarting]=useState(false),[previewLimits,setPreviewLimits]=useState<Record<string,string>>({});
+  const playbackControl=useRef({intent:false,request:0}),playbackOwner=useRef({lifetimeSignal,isPlaybackCurrent});playbackOwner.current={lifetimeSignal,isPlaybackCurrent};
+  const mixerRef=useRef<TimelineAudioPreview|null>(null);
+  if(!mixerRef.current)mixerRef.current=new TimelineAudioPreview({origin:typeof location==='undefined'?'':location.origin,isCurrent:()=>!playbackOwner.current.lifetimeSignal?.aborted&&(playbackOwner.current.isPlaybackCurrent?.()??true)});
+  const mixer=mixerRef.current;
   const [problems, setProblems] = useState<FilmExportProblem[]>([]);
   const [notice, setNotice] = useState("");
   const [exporting, setExporting] = useState(false);
@@ -119,11 +115,26 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
   const activePicture = view?.picture.find(clip => tick >= clip.startTick && tick < clip.startTick + clip.durationTick);
   const pictureSource = activePicture?.takeId ? view?.sources?.[activePicture.takeId] : undefined;
   const currentCaption = view?.captions.find(caption => tick >= caption.startTick && tick < caption.endTick);
-  const onPlaybackBlocked = () => { setPlaying(false); setNotice("媒体暂时不能播放，请检查文件后再点播放。"); };
+  const onPlaybackBlocked = (message:string) => {playbackControl.current.intent=false;++playbackControl.current.request;mixer.pause();setStarting(false);setPlaying(false);setNotice(message);};
+  const onPreviewLimit=(key:string,message:string|null)=>setPreviewLimits(old=>{if((old[key]??null)===message)return old;const next={...old};if(message)next[key]=message;else delete next[key];return next;});
+  function togglePlayback(){
+    if(!mixer.isCurrent())return;
+    const control=playbackControl.current;const request=++control.request;
+    if(control.intent){control.intent=false;mixer.pause();setStarting(false);setPlaying(false);return;}
+    control.intent=true;setStarting(true);
+    const anticipated=view?[...view.picture,...view.narration].flatMap(clip=>{const source=clip.takeId?view.sources?.[clip.takeId]:undefined;return source&&/^(audio|video)\//.test(source.mimeType)?[source.url]:[];}):[];
+    void mixer.start(anticipated).then(started=>{if(request!==control.request||!mixer.isCurrent())return;setStarting(false);control.intent=started;setPlaying(started);}).catch(error=>{if(request===control.request&&mixer.isCurrent())onPlaybackBlocked((error as Error).message);});
+  }
+  const toggleRef=useRef(togglePlayback);toggleRef.current=togglePlayback;
+  useLayoutEffect(()=>{
+    const node=root.current;if(!node)return;
+    playbackControl.current.intent=false;++playbackControl.current.request;setStarting(false);setPlaying(false);setPreviewLimits({});
+    return mixer.bind(node,lifetimeSignal,()=>{playbackControl.current.intent=false;++playbackControl.current.request;setStarting(false);setPlaying(false);});
+  },[mixer,localKey,lifetimeSignal]);
 
   useEffect(() => {
     apiRef.current = {
-      toggle: () => setPlaying((value) => !value),
+      toggle: () => toggleRef.current(),
       seek: (delta) => setTick((value) => Math.max(0, Math.min(durationRef.current, value + delta))),
     };
     return () => { apiRef.current = null; };
@@ -144,7 +155,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
   }, [playing]);
 
   useEffect(() => {
-    if (playing && tick >= duration) setPlaying(false);
+    if (playing && tick >= duration) {playbackControl.current.intent=false;++playbackControl.current.request;mixer.pause();setPlaying(false);}
   }, [playing, tick, duration]);
 
   useEffect(() => {
@@ -279,7 +290,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
   return (
     <section ref={root} className="film-timeline" aria-label={readOnly ? "历史时间线" : "时间线"} aria-busy={incomingBusy}>
       <div className="film-timeline-bar">
-        <button type="button" aria-label={playing ? "暂停" : "播放"} disabled={!view || busy} onClick={() => setPlaying((value) => !value)}>{playing ? "暂停" : "播放"}</button>
+        <button type="button" aria-label={playing||starting ? "暂停" : "播放"} disabled={!view || busy} onClick={togglePlayback}>{playing||starting ? "暂停" : "播放"}</button>
         <span>{clock(tick)} / {clock(duration)}</span>
         <strong>{readOnly ? "历史时间线 · 只读" : "时间线"}</strong>
         <FunctionHelp topic="timeline" compact />
@@ -290,15 +301,16 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
         {!readOnly && onExport && <button type="button" className="film-export" disabled={!view || busy || exporting} onClick={() => { void exportFilm(); }}>导出</button>}
         <button type="button" className="film-close" onClick={onClose}>关闭</button>
       </div>
-      {!!draftScope && !readOnly && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => { localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (value) { setForm(value); setPlaying(false); } }} />}
+      {!!draftScope && !readOnly && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => { localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (value) { playbackControl.current.intent=false;++playbackControl.current.request;mixer.pause();setStarting(false);setForm(value);setPlaying(false); } }} />}
       {positionError && <p role="alert">{positionError}</p>}
       {draftConflict && !readOnly && <div role="alert">时间线尚未完成读取，或所选字幕、片段和轨道已变化。本机输入仍保留，暂不能按旧版本提交。<button type="button" disabled={busy || !view} onClick={readCurrentSelection}>保留副本并读取当前版本</button></div>}
       {showPicture && pictureSource && activePicture && <div className="film-playback" aria-label="时间线实际媒体预览">
-        {pictureSource.mimeType.startsWith("image/") ? <img src={pictureSource.url} alt="时间线采用画面" /> : <SyncedMedia key={activePicture.id + activePicture.takeId} clip={activePicture} source={pictureSource} tick={tick} playing={playing} muted={view?.tracks?.find(track => track.id === activePicture.trackId)?.muted} onBlocked={onPlaybackBlocked} />}
+        {pictureSource.mimeType.startsWith("image/") ? <img src={pictureSource.url} alt="时间线采用画面" /> : <SyncedMedia key={activePicture.id + activePicture.takeId + pictureSource.url} mixer={mixer} clip={activePicture} source={pictureSource} tick={tick} playing={playing} muted={view?.tracks?.find(track => track.id === activePicture.trackId)?.muted} onBlocked={onPlaybackBlocked} onLimit={message=>onPreviewLimit(activePicture.id+pictureSource.url,message)} />}
         {currentCaption && <p>{currentCaption.text}</p>}
         <small>源素材预览 · 合成结果以固定导出为准</small>
       </div>}
-      {view?.narration.filter(clip => clip.takeId && view.sources?.[clip.takeId] && tick >= clip.startTick && tick < clip.startTick + clip.durationTick).map(clip => <SyncedMedia key={clip.id + clip.takeId} clip={clip} source={view.sources![clip.takeId!]} tick={tick} playing={playing} muted={view.tracks?.find(track => track.id === clip.trackId)?.muted} onBlocked={onPlaybackBlocked} />)}
+      {view?.narration.filter(clip => clip.takeId && view.sources?.[clip.takeId] && tick >= clip.startTick && tick < clip.startTick + clip.durationTick).map(clip => <SyncedMedia key={clip.id + clip.takeId + view.sources![clip.takeId!].url} mixer={mixer} clip={clip} source={view.sources![clip.takeId!]} tick={tick} playing={playing} muted={view.tracks?.find(track => track.id === clip.trackId)?.muted} onBlocked={onPlaybackBlocked} onLimit={message=>onPreviewLimit(clip.id+view.sources![clip.takeId!].url,message)} />)}
+      {Object.values(previewLimits).length>0&&<p className="film-export-status" role="status">{[...new Set(Object.values(previewLimits))].join(' ')}</p>}
       {notice ? <p className="film-export-status" role="status">{notice}</p> : null}
       {problems.length > 0 && view ? (
         <div className="film-export-problems" role="region" aria-label="短剧校验">

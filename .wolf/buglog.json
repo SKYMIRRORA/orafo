@@ -17653,6 +17653,61 @@
       "last_seen": "2026-10-26T01:17:28.953Z"
     },
     {
+      "id": "novel-confirmed-source-projection-recovery-20261025",
+      "timestamp": "2026-10-26T06:53:30.956Z",
+      "error_message": "Stopping after accepted source note skipped hide; same-value put returned before completing it.",
+      "file": "web/lib/orafo/novel-store.ts;web/lib/orafo/novel-workflow.ts;backend/internal/data/commands.go",
+      "root_cause": "Two-stage note/projection persistence was not resumed on exact same-value explicit source save.",
+      "fix": "Fresh guarded projection-only recovery; preserve original note, add optional bound-entity CAS with true PG and same-ID receipts.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:53:30.956Z"
+    },
+    {
+      "id": "novel-source-real-board-fixture-20261025",
+      "timestamp": "2026-10-26T06:53:30.956Z",
+      "error_message": "Old App fixtures created notes without board items; 2/4 command expectations and an early 4-of-7 assertion hid cleanup.",
+      "file": "e2e/novel-docx-fixture.ts;e2e/novel-epub-fixture.ts;e2e/novel-epub.spec.ts",
+      "root_cause": "The mock did not reflect actual entity.create placement; assertions could pass mid-operation.",
+      "fix": "Use real note+board/delete behavior; await completed notice and verify full4/7 sequence, records, placements, B draft and afterEach ledger. Old failures retained.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:53:30.956Z"
+    },
+    {
+      "id": "board-cas-existing-receipt-oracle-20261025",
+      "timestamp": "2026-10-26T06:53:30.956Z",
+      "error_message": "First green test expected raw revision_conflict but actual board command retained its existing complete rejection wrapper.",
+      "file": "backend/internal/data/board_item_entity_cas_test.go",
+      "root_cause": "Read generic apply before recognizing isReferenceReceiptCommand and permanentCompleteCommandError.",
+      "fix": "Keep production receipt protocol; test command_rejected and exact original CommandReceipt code/replay. Red/false-green/final logs retained.",
+      "tags": [
+        "R-1024-03",
+        "R-1020-08"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:53:30.956Z"
+    },
+    {
+      "id": "wave5-authority-draft-syntax-20261025",
+      "timestamp": "2026-10-26T06:55:50.008Z",
+      "error_message": "A local authority writer ended a template string with the wrong quote.",
+      "file": ".local/record-wave5-final-authority.mjs",
+      "root_cause": "Long generated prose used inconsistent closing delimiters.",
+      "fix": "Parse failed before any authority write; corrected one delimiter and ran node --check before the gated writer. Final feature projections passed.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T06:55:50.009Z"
+    },
+    {
       "id": "team-deploy-empty-schema-20261026",
       "timestamp": "2026-10-26T02:42:06.724Z",
       "error_message": "pg_restore: schema public already exists",
@@ -17876,6 +17931,118 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "timeline-preview-gain-0-4-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Clip volume allowed 0–4 but native preview clamped at1",
+      "file": "web/components/film-timeline.tsx",
+      "root_cause": "Native HTMLMediaElement volume has a0–1 limit.",
+      "fix": "Integrated reviewed same-origin GainNode preview; external/unsupported sources explicitly retain native limitation.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "timeline-activity-hidden-unmount-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Hidden Activity directly unmounted leaves AudioContext suspended rather than closed",
+      "file": "web/lib/orafo/timeline-audio-preview.ts",
+      "root_cause": "Effects had already cleaned up while retained DOM remained connected; later hidden removal had no second cleanup.",
+      "fix": "Observe DOM removal only during retired hidden generation; rebind and close disconnect the observer. Actual red retained,106 units/16 production UI/2 StrictMode UI pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "timeline-late-play-source-oracle-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Integrated UI first pass15/16: expected total source count2, actual3",
+      "file": "e2e/timeline-audio.spec.ts",
+      "root_cause": "Old oracle incorrectly fixed lifetime source count although React can mount new media DOM. A transient shell text replacement also produced syntax error before any test run.",
+      "fix": "Preserved failure; assert each DOM owns at most one source, exactly one live graph, retired graph disconnected and old context closed. Final16/16 and Strict2/2 pass; used apply_patch for correction.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "sync-marker-fixture-cleanup-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Git sync test9PASS/1FAIL EISDIR while removing empty rebase marker",
+      "file": "scripts/git-sync-status.test.mjs",
+      "root_cause": "Fixture cleanup used a file-only removal for an empty marker directory.",
+      "fix": "Use rmdirSync for the owned empty fixture directory, preserve first failure and rerun expanded suite.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "sync-refmap-and-url-redaction-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Review found custom fetch refspec could relabel master and URL userinfo tails could leak",
+      "file": "scripts/git-sync-status.mjs",
+      "root_cause": "Implicit remote.origin.fetch was trusted; initial redaction stopped at first at-sign and limited scp redaction to GitHub.",
+      "fix": "Use fixed remote-tracking-only FETCH_ARGS with empty refmap and disable prune/tags/submodules; fully redact userinfo and non-git scp users, cover exact regressions.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "collaboration-stale-current-header-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Handoff header says shared main is not updated while final section records completed R2 deployment",
+      "file": "docs/handoffs/R-1025-03-project-collaboration.md",
+      "root_cause": "Historical isolation summary remained framed as present state after later deployment receipt.",
+      "fix": "Point header to the10-26 actual deployment section; keep old evidence and distinguish current machine availability.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "powershell-node-e-quote-probe-20261026",
+      "timestamp": "2026-10-26T08:24:29.178Z",
+      "error_message": "Read-only Node -e health probe failed SyntaxError due to PowerShell argument quotes",
+      "file": "local read-only health probe",
+      "root_cause": "Windows shell stripped nested quotes in inline JavaScript.",
+      "fix": "Used native PowerShell Invoke-WebRequest with bounded timeout;5173/8790 both unreachable. No service action or success inferred.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:24:29.178Z"
+    },
+    {
+      "id": "sync-receipt-exact-anchor-20261026",
+      "timestamp": "2026-10-26T08:30:21.240Z",
+      "error_message": "Receipt patch rejected because an assumed08:18 memory row did not exist",
+      "file": ".wolf/memory.md",
+      "root_cause": "Timestamp was guessed instead of reading the exact existing record.",
+      "fix": "Confirmed no partial patch writes; read actual08:24 row and applied unique exact anchors. Prior pushed commits unchanged.",
+      "tags": [
+        "R-1021-09",
+        "handoff"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:30:21.240Z"
     }
   ]
 }

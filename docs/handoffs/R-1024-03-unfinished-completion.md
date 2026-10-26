@@ -1,5 +1,7 @@
 # R-1024-03 未完成任务全量接续
 
+2026-10-26现行核对：[双机同步与32组剩余执行清单](2026-10-26-sync-and-remaining-work.md)区分已入主线、原活跃尾修、当前部署与真实未完。下方旧时点保留历史；DOCX/EPUB、多图准入、#features/CI及多项修复已有新证，不再从旧列表重复开发。
+
 2026-10-25现行：前三批已交付master dc578852；第四批在本独立树正常合入fresh8500ebee的协作实现为95b3a7a4，已发布136原SQL保留，候选归档/素材核验顺延137/138并精确兼容旧名。合后完整4201Web、同包195普通App、119顶层/129子例Go分别已验，实际Git主线交付另记。EPUB e2ffb25b独立31App/184Go已过且保存归属反例已修，待下一批接本主线；PDF、真实材料/付费/共享部署/实体跨机/用户品质仍守各自关口。以下各历史时点原样保留。
 
 2026-10-25现行接续：第一批已普通合入GitHub master54a52319并准确CI成功；当前已正常保新R07部署文档1a43b18f，第二批冻结业务源d278aa14。个人记忆免费生命周期/无正文原command恢复/无关稿保护及R35/R33双标签页短锁、Council完整人工历史/原日报和fresh核权后纯人工RAM/多实例版本围栏、社区已核realm的user-global原操作队列、FFmpeg9文件选项与取消等待已接。根最终3942Web/3原skip与Studio、标准生产(含tsc)/test构建已过；同包101普通App/零跳过重试与严格两组ABBA24三宽轮均已实过，完整逐轮及哈希见末节。三后端程序仅编译，本批无新收费/采用/unknown重派/共享启停。原库529仍settled45另held32，导演原94在此库未匹配不当已退；材料、商业品质、视觉与实体跨机保持未验，32组没有冒称全完。
@@ -38,7 +40,7 @@
 | 9 全岗位媒体 | 主线现有9岗10通道保留；真实商业制作/完整跨岗/专业品质未代验 |
 | 10 过程/ZIP | 原操作发布日志/完整预留/失败可追查与同ID恢复已接，SQL图与receipt/journal同事务；SQL/S3仍独立效果，不确定不自动过期或删原件；删除水位/outbox衔接/公开方法复制/跨机仍待 |
 | 11 剪辑声音导出 | 真实FFmpeg9.0.2/7.1.5文件滤镜兼容已补，独立探测/缓存及取消等待已验；不改图/时基/冻结或失败后重渲染。帧准确、跨轨字幕/JL、新冻结协议/普通Runtime与主台专业听感仍按原专项接续 |
-| 12 小说连续剧 | 纯正文DOCX已第三批；严格无CSS文字EPUB e2ffb25b独立31App/184Go已验，输入归属/取消与逐新写围栏已修，待下一批合本主线。PDF/OCR及真实授权长书/多集品质仍待，夹具不代书稿 |
+| 12 小说连续剧 | 纯正文DOCX已第三批；严格无CSS文字EPUB3与保存保稿/停止/账号围栏已接本候选，明确同值重存保原记录并完成投影整理。最终4248Web/32App/191Go已验，主线交付另记。PDF/OCR及真实授权长书/多集品质仍待，隔离PDF probe不当普通导入 |
 | 13 连续性与交付 | 原S1/S2/unknown及费用原票据核对；真实30秒/600秒品质不以夹具代验 |
 | 14 资产低权限 | R18晚到代码集成；有效viewer/bearer与500MiB/503主台补验仍单列 |
 | 15 消息/Markdown | 保现行真实消息成果；原5173会话、当前窄屏、原生复制与并发专项待核 |
@@ -233,3 +235,31 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 根七包精确119top+129sub=248唯一PASS、actual exit0，唯一Windows file-symlink权限skip保留；含此前core、新迁移/协作和32邻近/4domain lifecycle，未跑BrowserFixture/独立DROP ledger/allinternal。Go+SQL独立seal和55440结束0schema/0other连接由执行代理另留证。四命令仅compile通过，contracts无test文件，不把编译称功能验收。Linux旧同源verifier4top24sub仍另证，不改写成此轮Windows0skip。
 
 803操作/735路径/2126schema，0补丁/未登记；169Runtime均503，双TS raw SHA256 ff678c36d982429f8a8377593252fd7a78625e45d81d6be089a4d265ac587901。CLI169PASS/4旧skip、catalog check和离仓离线包actual0，0generationRequests；原799回执/包已在.local保留。原共享HEAD384f300d/81tracked及R12 e9dcc2e2/MERGE384f300d只读复核保持，8916原审批拒绝不绕过，未收费/采用/重派unknown/清原件。真实部署、用户质量和32组完整完工仍不冒称。
+
+### 2026-10-25 第四批主线65efd8a2实际交付
+
+已审任务c4fefd289ec3c1ba6b2c36e3cb5ad2b939d4cc95普通推送并远端回读；独立unfinished-main-delivery从fresh8500ebee正常merge --no-ff得到65efd8a2a06dc496d68902f416d77faf280610e0。完整Git tree与已验输入同为2c8dca67f16a26a6c885b5942aac70f3f6519660，逐字树相同；干净集成树features/deploy/release合同actual0、release0.4.0/clean true，无正式标签。普通atomic push master与集成分支，两ref实际回读同完整SHA，根任务树随后仅ff。
+
+准确[Feature progress integrity run40253583089](https://github.com/SKYMIRRORA/orafo/actions/runs/40253583089)于2026-10-26T01:19:21.047Z只读核completed/success，首次in_progress未冒成功；只运行features/deploy合同，不称全业务CI或共享部署。4201Web/195App/248Go、Windows1权限skip、CLI803与169Runtime503及源/包0漂移的分版本实际证据见上一节。
+
+原共享384f/81tracked与R12 e9dcc2e2/MERGE384f保持，8916原审批拒绝未绕过，无新收费/采用/unknown重派/物理清理。接下来按独立e2ffb25b接严格文字EPUB和source输入归属/逐新写围栏，重生同源合同后复验；PDF仅隔离技术验证，未开普通导入，不冒32组全完。
+
+### 2026-10-25 第五批EPUB与明确重存最终组合
+
+用户同日追加“继续全面优化”，沿原R03进度前进。EPUB原e2ffb25b已cherry为45d0f7ef；最终还包含显式同值source重存的projection-only恢复及10行可选绑定entity CAS，源码提交SHA在Git回执另记，不能把45d旧31App/185Go当最终新源。预览/保存/模型三步保持，当前最后只读独审无阻断；Go四EPUB生产源未扩新格式，DOCX原十字段独立，新EPUB十二字段与全部spine/paragraph scalar范围。
+
+最终完整Web260文件4248PASS/原2文件3条件skip+Studio；标准含tsc与test构建均2747/exit0。同一201文件包完整32普通App actual PASS，52.159745秒/0skipretryflakyerrors，逐case只有1个passed result；报告SHA256 3d5c5fb964075d4ec323ef586cb5d12731c8dd030039ccfa7f47ecfbc6ad66ed。3953运行源/合同/测试和201包前后0漂移，摘要6026c23b41002a4a3bcbd87a604bc6d14787e77410fac5c2d135c06dc2e1e779/4e928c0b16dab73536dc9eb180ae22d3c1c350e0ceb937751ffa9be1c117e0c8。尾修前32首跑是31绿+1oracle失败，Playwright stats.expected为expected结果数而非总数；preview-save旧2实际4，saved-chapter旧passed曾命中中间4而终ledger实际7。只解冻1spec，明确等操作完成、核4/7全序列/note及投影/B稿/afterEach ledger，再用**同一未重建包**完整32复验；不是补样抹旧失败。
+
+后端最终29top+162sub=191唯一PASS/0skipfail，包含小说/DOCX/EPUB/parser/真实PG与HTTP/oneOf、可选entity CAS真PG及原命令幂等/并发undo/完整回执。API仅compile0，contracts无tests单列；2490 Go/SQL/mod/sum（Git枚举含新未暂存test及历史tracked隐藏QA，仅hash不执行）前后0漂移，55440初末0schema/otherconn。新CAS旧代码真实红为stale entity但item当前仍delete成功；新增校验后沿原complete receipt返回command_rejected/revision_conflict，原拒绝和已成功receipt在底层后来变版后均保持，不新造拒绝协议。初次green测试误期待raw revision_conflict的oracle失败保留，生产逻辑未为迎合测试改错。
+
+投影恢复真实store/API+workflow红显示原part ACK后停止、同值put早返回留下boardItem；普通画板不渲染内部note，但Activity可能出现无效定位。修复仅用户明确guarded source save的同值支路，fresh核原ID/body/revision后整理投影，原note不update、不换ID，取消/切B/未知回执不续manifest；旧canon/episode同值caller保持。首次写后hide与恢复均送entity/item双水位，后端在原project锁/当前权限/原回执之后才按可选绑定entity检查，旧item-only兼容。普通DOCX/EPUB夹具补真note+board/delete，正常保存4命令、已存章界更新累计7，旧有限31/185/4235证据原样保。
+
+合同803操作/735路径/2129schema、0补丁/漏登记，169Runtime均503，双TS raw dae601c0d1ef2d2820ed1c73d13b7dc3cb5cd551f578d277e47790da3914e6e0。CLI169PASS/4旧skip和离仓离线包actual0/0generationRequests；最终与该次32个CLI/合同文件逐SHA一致，未无意义重跑或重复加数。XML/ZIP与真实权限是技术证据，普通App走允许的HTTP fixture；没有绕过8916原审批拒绝启动常驻API/worker。未共享部署、用户书稿/模型品质/实际多集制作/跨机仍待，原费用采用unknown和shared/R12保持。
+
+### 2026-10-26 第五批合最新211864ad后的复核
+
+已验第五批b1a560e3先普通推任务并回读；fresh GitHub主线又有211864ad，两项生产改动是dramaRunAccess不可用文案修成中文，以及明确未准入的COLLABORATION_TOOL_UNAVAILABLE列为确定拒绝（其余503保持unknown），另有协作独立主台回执。仅本自有树normal merge保两边所有进度/账/新源码，生成0a75ae83；生成合同/双TS/CLI与进度从合后源重生。原shared/R12未接管；不能把对方主台回执当本代理部署或当前本机验收，最新本机8790/health/live于2026-10-26T07:08:26Z只读仍ECONNREFUSED。
+
+新组合完整4250Web/原3skip+Studio、标准含tsc/test2747各exit0。同201包完整32普通App actual PASS，52.630435s/0skipretryflakyerrors，报告SHA 2cefe59d0c28527d4a023b30cba7a94821a317d5d11ffd35fc36ab4e339f4ce5；3953源/合同/测试与201包0漂移（26484b21cb24495dbfa3a06633489a4ab66d460a91f1e753fb067765dbf71420/f5ada5d0e2e16c724e009d92ec2d789879de39cf74bc6964d73c4f5a77454b9b）。Go30top+162sub=192唯一PASS/0skipfail，新增权限错误/私有上下文原门回归；2490原Go/SQL/mod范围0漂移、PG初末0/0，API compile0/contracts无tests。旧b1的4248/32/191和首轮oracle失败各保版本，不相加。
+
+803操作/735路径/2129schema、169Runtime503，CLI169PASS/4原skip与离仓离线包actual0/0generationRequests重新通过；本次runtimeSources摘要1eb436674f06e6a7addff8b87a4891f31bab97335e2c896c34ea3e7aaef33817，旧摘要/包保留。主线实际交付SHA与准确CI另记。情绪4a883ff5及PDF8c355eae独立候选继续汇合，PDF仍资格未闭合；音量0–4预览范围源代码缺口已确认，未伪称一致或听感通过。

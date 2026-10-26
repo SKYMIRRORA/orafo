@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-26] R09/R03用户要求及时同步两台开发、合并更新，详细排查并完成未完与缺陷；先核最新主线和原活跃任务，不拿旧运行目录重做。及时正常交付，不覆盖WIP/原合并；另一实体电脑、部署、费用和用户评阅分别留证。
+
 - 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
 
 - [2026-10-25 R03复验] PostgreSQL raw JSON字节不能交domain.DecodeRow再marshal，否则变base64空对象；局部UseNumber保原整数，但SQL int64身份也不能再经domain.Number float64回转。推荐曝光/偏好游标直接用确切SQL int64。旧租约测试须读原command_rejected中的原code，新改动必须新commandID。多schema隔离不隔离PG共享锁预算；大拷贝/并行DDL请专用测试集群512 locks，保留旧失败，不动主库。
@@ -1346,8 +1348,13 @@ budget_tokens: 2000
 
 - [2026-10-25 迁移并线] schema_migrations按完整basename作TEXT主键；136Project/旧136Archive不是同一身份。只给未发布候选改名并按原完整名+LF hash补canonical；先全部校验后事务补账，保旧行/最早时间，不能按数字前缀重写已发布SQL。
 
+- [2026-10-25 source恢复] ExpectedRevisions不是全局自动CAS，只有实际x.load(expected=true)的对象才核水位；board整理需可选实际entity+board双水位，原project锁与success/rejected replay先行。board.item.delete早已有complete rejection，错误包装是command_rejected+原receipt.code，不应改成raw错误或新协议。
+- [2026-10-25 页面终态] mock entity.create必须含真实board projection；数量断言不能命中中间态即通过，需操作结束+全序列+afterEach ledger。Playwright stats.expected非总测试数，有失败时应sum expected/unexpected/flaky/skipped并逐case核。
+
 - 2026-10-26，R-1025-03部署接续：用户明确要求将这版部署到主站，保原功能和数据并验多人协作与单人多智能体。沿fresh实际R07兼容冻结源窄补协作及其真实身份/研究执行依赖，不拿canonical整包覆盖私有扩展。根唯一启停/DB/部署写操作者；先完整备份和隔离恢复预演，精确保原审核、Run/费用/unknown/会话/媒体。当前准备中，尚未切换；必要126/129/130/131/136闭包单独验证，商业费用授权不因部署扩大。
 
 2026-10-26，R-1025-03部署经验：实际PG18主库全DDL须与恢复库独立比对；custom dump恢复可能为community_follows四个NOT NULL约束自动加1后缀。只在锁定owned恢复库核四定义/目标名后精确更名，使全DDL等于main；不能降掉约束名检查或改main。后台knowledge定时刷新会前进5条时间路径，静止切换前需新完整备份，旧plan/失败证据全留。
 
 2026-10-26，R-1025-03主站验收：用户要求实际部署与保数据，应沿真实冻结版最小闭包、root串行启停/主库写，先备份/真实恢复+DDL等同再开worker/Web。零费用也能用原text.prepare+asset.inspect做真实Production双岗；不把本地确定性执行冒模型生成质量。研究prepare缺工具503是准入前明确拒绝，不留unknown；原只读billing/quote价表预览不当真实建单/费用。主站有边界，规则/完整证据沿固定交接。
+
+- [2026-10-26] 同步检查不能仅信origin URL：fetch须固定远端跟踪refspec并清refmap，防自定义映射将其他分支当master；错误远程输出也须完整脱敏含多个@的userinfo和任意scp host。Activity隐藏会先清effects，隐藏后移除DOM可能不再cleanup，资源释放需覆盖该真实生命周期。

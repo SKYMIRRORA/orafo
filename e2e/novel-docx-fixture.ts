@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 import { prepare } from './help-test-fixtures';
 
@@ -29,9 +29,9 @@ export async function novelDocxFixture(page:Page){
   const r=route.request(),c=r.postDataJSON(),p=c.payload;
   if(r.method()!=='POST'||!['entity.create','entity.update','board.item.delete'].includes(c.type)){f.ledger.unhandled.push(`forbidden ${r.method()} ${c.type}`);return route.abort('blockedbyclient');}
   expect(c.projectId).toBe(snapshot.project.id);expect(c.branchId).toBe(snapshot.project.branchId);expect(c.actor.id).toBe(f.session.user.id);commands.push(c.type);f.ledger.writes.push(`POST /commands ${c.type}`);
-  if(c.type==='entity.create'){expect(p.type).toBe('note');expect(p.properties.tags).toEqual(['orafo:novel:v1']);snapshot.entities.push({id:p.id,type:'note',title:p.title,content:p.content,properties:p.properties,revision:1});}
+  if(c.type==='entity.create'){expect(p.type).toBe('note');expect(p.properties.tags).toEqual(['orafo:novel:v1']);snapshot.entities.push({id:p.id,type:'note',title:p.title,content:p.content,properties:p.properties,revision:1});snapshot.boardItems.push({id:randomUUID(),entityId:p.id,x:p.x,y:p.y,revision:1});}
   else if(c.type==='entity.update'){const old=snapshot.entities.find(e=>e.id===p.id)!;expect(c.expectedRevisions[p.id]).toBe(old.revision);Object.assign(old,p,{revision:old.revision+1});}
-  else snapshot.boardItems=snapshot.boardItems.filter(i=>i.id!==p.id);
+  else {const item=snapshot.boardItems.find(i=>i.id===p.id)!;expect(c.expectedRevisions[item.id]).toBe(item.revision);const entity=snapshot.entities.find(e=>e.id===item.entityId)!;if(Object.prototype.hasOwnProperty.call(c.expectedRevisions,entity.id))expect(c.expectedRevisions[entity.id]).toBe(entity.revision);snapshot.boardItems=snapshot.boardItems.filter(i=>i.id!==p.id);}
   await route.fulfill({json:{commandId:c.commandId,status:'applied',revisions:{[p.id]:snapshot.entities.find(e=>e.id===p.id)?.revision??1}}});
  });
  return{...f,previews,commands,get starts(){return starts;},pause(){paused=true;received=new Promise(r=>{started=r;});return received;},release(){paused=false;release?.();},async open(){if(!await page.locator('.script-editor-dialog:visible').isVisible())await page.getByRole('button',{name:'故事',exact:true}).click();await page.locator('.script-editor-dialog:visible').getByRole('button',{name:'小说改编',exact:true}).click();await expect(page.getByRole('dialog',{name:'小说改编工作区',exact:true}).getByRole('button',{name:'选择原著文件',exact:true})).toBeEnabled();}};

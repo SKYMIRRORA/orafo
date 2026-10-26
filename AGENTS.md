@@ -25,9 +25,13 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 - 2026-10-26，R-1023-04 G5：原候选/过程/会话复用私有原Run去向，实际attempt与原登记证明核Take/Asset，不信可写provenance；原采用与当前状态分列，精确usage导航须fresh核权及原时间线修订。quota保旧输入绑定，unknown只查原ID；清理事故已外部备份并在新树重验，未共享部署，完整会话/Production与公开分享来源撤回仍待接。
 
+- 2026-10-26，R-1021-09 / R-1024-03：按用户要求及时同步、合并并详细排查未完成与缺陷。独立最新主线新增sync:check/sync:fetch检查，32组按现况梳理，审阅集成0–4音量并修隐藏后卸载资源泄漏；原活跃情绪ABA尾修不接管，PDF探针不当普通入口。保护原shared/R12、数据、原费用/采用/unknown；实体第二电脑、真实主台和作品品质分别验收，详见[现行清单](docs/handoffs/2026-10-26-sync-and-remaining-work.md)。
+
+- 2026-10-25，R-1024-03继续全面优化第五批：EPUB仅无CSS文字profile，原DOCX十字段/EPUB十二字段出处不混，不存二进制。独立手稿/ABA与原scope保持，已受理写不假取消；明确同值重存只fresh整理projection，原ID/body/revision不重写。board.item.delete仅明确提供绑定entity水位才额外核该版本，旧仅item路径及原成功/拒绝回执保持。最终全Web/同包32App/191Go分列，未部署/真实书稿或用户品质不冒认；PDF仅隔离资格探针、情绪比较独立继续，费用采用unknown/shared/R12不扩。 10-26合最新211864后的4250Web/32App/192Go另已复验，最新主线交付回执见固定交接，未冒称本机共享部署。
+
 - 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
 
-- 2026-10-25，R-1024-03第四批：默认一跳/显式有界两跳只读原快照；320须核完整操作栏目标和焦点环，不以整页无横溢代替。节点/剧本归档仅私有metadata，原Run/unknown保留，当前状态另fresh读；viewer例外只精确cookie归档POST，六键精确拒alias，不改全局/旧Run解码。provided-index只核所给本地素材字节，full backupStatus仍uncollected，原ID和source proof不重认领。候选/独立验收/root合包/实际Git与共享部署分列，EPUB保存竞态仍独立修，原shared/R12/费用采用保持。 合8500组合4201Web/195普通App/248Go分别通过，原Windows1权限skip保留；候选迁移现137/138，主线实际交付另记。
+- 2026-10-25，R-1024-03第四批：默认一跳/显式有界两跳只读原快照；320须核完整操作栏目标和焦点环，不以整页无横溢代替。节点/剧本归档仅私有metadata，原Run/unknown保留，当前状态另fresh读；viewer例外只精确cookie归档POST，六键精确拒alias，不改全局/旧Run解码。provided-index只核所给本地素材字节，full backupStatus仍uncollected，原ID和source proof不重认领。候选/独立验收/root合包/实际Git与共享部署分列，EPUB保存竞态仍独立修，原shared/R12/费用采用保持。 合8500组合4201Web/195普通App/248Go分别通过，原Windows1权限skip保留；候选迁移现137/138，主线实际交付另记。 源码已正常交付master65efd8a2，准确[CI40253583089](https://github.com/SKYMIRRORA/orafo/actions/runs/40253583089)通过进度/部署合同；共享部署另验。
 
 - 2026-10-25，R-1024-03第三批：纯正文DOCX仅保存提取文本与文件指纹，当前保存节点/剧本话题导出须连续分页且不含附件/隐藏Run；普通同卡2..4图整批准入与全批原ID/报价恢复保unknown。实际双renderer旧LS反例后，R35/R33/新批以IndexedDB提交槽为权威，旧key只读/新projection/墓碑，缺门0新POST；标准Brief/固定参考复用原事务，依赖故障503保编号，不改旧业务分类。最终合包与Git回执见固定R03交接，原共享/R12/费用/采用/用户质量关口保持。 源码已正常合GitHub master dc578852，准确[CI40210214555](https://github.com/SKYMIRRORA/orafo/actions/runs/40210214555)通过进度/部署合同；共享部署另验。
 

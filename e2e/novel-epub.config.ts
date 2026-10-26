@@ -1,0 +1,10 @@
+import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { defineConfig } from '@playwright/test';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const dist = process.env.ORAFO_EPUB_DIST;
+if (!dist || !path.isAbsolute(dist) || !existsSync(path.join(dist, 'index.html'))) throw Error('ORAFO_EPUB_DIST must point at an existing absolute frozen ordinary App build.');
+const evidence = path.resolve(process.env.ORAFO_EPUB_EVIDENCE ?? `${root}/.local/novel-epub/app`);
+process.env.ORAFO_HELP_EVIDENCE = evidence;
+export default defineConfig({ testDir: '.', testMatch: ['novel-epub.spec.ts', 'novel-docx.spec.ts'], workers: 1, retries: 0, forbidOnly: true, timeout: 60000, outputDir: `${evidence}/results`, reporter: [['line'], ['json', { outputFile: `${evidence}/results.json` }]], use: { baseURL: 'http://127.0.0.1:5319', channel: 'msedge', viewport: { width: 1280, height: 900 }, actionTimeout: 10000, screenshot: 'only-on-failure', trace: 'retain-on-failure' }, webServer: { command: 'node e2e/help-center.server.mjs', cwd: root, url: 'http://127.0.0.1:5319', reuseExistingServer: false, timeout: 120000, env: { ORAFO_HELP_DIST: dist, ORAFO_HELP_PORT: '5319', ORAFO_DEV_AUTO_LOGIN: 'false', ORAFO_API_TARGET: 'http://127.0.0.1:1' } } });
