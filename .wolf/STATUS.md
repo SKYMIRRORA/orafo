@@ -1,3 +1,5 @@
+2026-10-26 R09最终待Git交付：已接64分支快照/235交接版本及后到d785夹具修正，film ec已正常合；全source=cd834+ab3两CLI产品文件，最后d785仅强化测试，产品代码未变。127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、2824build/tsc、14App/17audio/33delivery、Go build/65netpolicy均通过，最后两owned-lock场景2PASS16.503s，原PG分时不混。本轮仅待正常push回读/准确CI；原shared384f81/index32b561/R12e9-328-MERGE384保持，未共享部署/新商业调用或账本动作。专业方案→native普通桥仍未接，film听审/创作未过/5680未批；接续读R09总汇与R02建议，不把本轮同步当全产品完成。
+
 2026-10-26 R09/R03最终本地收口：64 origin branches/235交接版本；已正常合ab3与ec61916，当前业务=cd834完整源+仅b71两CLI ACL源增量，报告已入库。最终127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、tsc/2824build、同App14/组件音频17/交付33、Go build/netpolicy65均过；原PG分时证据不冒本包重跑。121/116/840/369投影及数据/Git检查收口后普通推主线并回读，未推前不报GitHub已交付；读docs/handoffs/R-1021-09-requirements-from-other-computer.md。film创作/听审仍未过、5680未批准；专业plan→native bridge建议已存R02未实施，不改原权限或采用。原shared384f81/index32b561、R12e9/328/MERGE384保持，未商业调用/共享部署/客服或账本动作。
 
 2026-10-26 R09/R03最终业务冻结97377523893db243d1f842fb2c3e74ccb5a24801：正常保fresh6137/R05R06，与CLI e432、R07 808+memory锁序、G5音频6b93、R38 10f4和交付fresh身份ac976全部合成，Go/双TS/CLI从实际源重生805/737/2150；最终组合246CLI/4原skip、Go quote/类型/catalog check已过。60 refs/221交接版本与115需求已收；集中文档仍收口，volume在自有冻结树跑完整Web/6WebMCP/8R38/17音频/28交付脚本，task_audit独立核R07字节/全Go build，未得结果不写通过。原shared384f81/index32b561和R12e9/328/MERGE384保持，未共享部署/商业调用。专业plan不是canonical，后续普通UI/native修稿桥仍明确待接。
@@ -7,6 +9,8 @@
 2026-10-26 R09/R03跨机需求接收检查点：用户选择先完整同步GitHub已推记录。独立requirements-reconcile从df4安全FF至51主线，核58分支台账/202份不同交接正文，按原话/来源SHA补需求和编号消歧：01CodeGraph/02harness/03咨询/04设计技能；固定总汇docs/handoffs/R-1021-09-requirements-from-other-computer.md。CLI新workflow/R07第五批/G5完整增量仍与51主线分列，当前由各独立树继续实作集成，不以文档同步结束开发。features当前120模块/113需求/829细项/361关系通过；38/26/14历史未核定保持。原shared384f/81和index32b561、R12原合并保留，未SSH/新费用/采用/共享部署。Git实际交付沿本检查点提交及远端回读另记。
 
 2026-10-26 R07 Windows私有意图收口：a5ef新Features/Backend/Ubuntu过，Windows127Node已过但CLI22因新文件owner/ACL失败；已只修新文件写前三入口严格owner/DACL并保原校验，真实OS红绿/专项26/完整368+4旧skip通过，等新管理员CI。旧失败保留，不扩业务/共享服务或收费。固定交接R-1026-07-engineering-audit。
+
+2026-10-26 R07 Windows夹具末项：ab3已推双ref；新Features/Backend/Ubuntu过，Windows366PASS/2FAIL/4旧skip，产品新建ACL的20项已过。余两正控夹具的未修改FileSecurity复制实际未写owner/DACL，现显式导入Access|Owner并在READY前OS重读严格校验；物理红绿和精确2PASS/0SKIP通过，产品源码无差异。新的精确管理员完整CI沿最终回读，原失败保留；原shared/R12保护再次全过，无共享服务/费用变更。固定交接R-1026-07-engineering-audit。
 
 2026-10-26 R-1026-07最后追加：47575已推后首个源码CI Backend/Ubuntu过、Windows两8.3路径失败；已保根隔离改native，正常与真实短路径同32例全过。最后新到7cce含6CLI业务模块，独立7daf正常merge并经复审；root最终127Node/368CLI/4477Web+Studio、type/build、805合同/22文件offline包/audit0再过，原skip保。原产品/数据/费用/采用/unknown/共享部署边界保持；新精确CI/Git按最终实际回读。详见docs/handoffs/R-1026-07-engineering-audit.md。
 
