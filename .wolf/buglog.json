@@ -18043,6 +18043,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T08:30:21.240Z"
+    },
+    {
+      "id": "r09-doc-sync-source-anchor-20261026",
+      "timestamp": "2026-10-26T08:44:51.938Z",
+      "error_message": "features:build refused stale D-BASE-146 source anchor after the R09 ledger requirement was expanded",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "The referenced R09 table row changed semantically; automatic line relocation correctly refused the old verbatim anchor.",
+      "fix": "Reviewed the original and updated R09 requirements, refreshed only matching source anchors, and added the new document timing and delivery acceptance to D-BASE-148. Kept progress and source validation unchanged.",
+      "tags": [
+        "R-1021-09",
+        "documentation",
+        "source-anchor"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:44:51.938Z"
     }
   ]
 }

@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-26，R-1021-09文档同步继续：需求、决定、实现与验收状态变化时同次更新原文档，长任务在可交接节点先记；结束前核对台账/入口/投影，验证后显式提交推GitHub并回读交付SHA。接收端实际拉取另记，失败保留停点，不冒称双机已同步；细则统一读CONTRIBUTING，不新造需求号。
+
 - 2026-10-26，R-1021-09 / R-1024-03：按用户要求及时同步、合并并详细排查未完成与缺陷。独立最新主线新增sync:check/sync:fetch检查，32组按现况梳理，审阅集成0–4音量并修隐藏后卸载资源泄漏；原活跃情绪ABA尾修不接管，PDF探针不当普通入口。保护原shared/R12、数据、原费用/采用/unknown；实体第二电脑、真实主台和作品品质分别验收，详见[现行清单](docs/handoffs/2026-10-26-sync-and-remaining-work.md)。
 
 - 2026-10-25，R-1024-03继续全面优化第五批：EPUB仅无CSS文字profile，原DOCX十字段/EPUB十二字段出处不混，不存二进制。独立手稿/ABA与原scope保持，已受理写不假取消；明确同值重存只fresh整理projection，原ID/body/revision不重写。board.item.delete仅明确提供绑定entity水位才额外核该版本，旧仅item路径及原成功/拒绝回执保持。最终全Web/同包32App/191Go分列，未部署/真实书稿或用户品质不冒认；PDF仅隔离资格探针、情绪比较独立继续，费用采用unknown/shared/R12不扩。 10-26合最新211864后的4250Web/32App/192Go另已复验，最新主线交付回执见固定交接，未冒称本机共享部署。
