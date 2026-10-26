@@ -20,6 +20,7 @@ import { formatDuration } from "@/lib/studio";
 import { TimelineEditTools } from "./timeline-edit-tools";
 import { TimelineRecovery } from "./timeline-recovery";
 import type { TimelineCommandScope } from "@/lib/orafo/timeline-command-journal";
+import { resolveTimelineUsageLocation, type TimelineLocationRequest } from "@/lib/orafo/timeline-location";
 import { FunctionHelp } from "@/components/function-help";
 import { EditorDraftStatus } from "@/components/editor-draft-status";
 import { useEditorDraft } from "@/lib/orafo/use-editor-draft";
@@ -65,7 +66,7 @@ function Block({ clip, title, selected, duration, className, onSelect }: { clip:
 
 type ExportShot = { id: string; duration: number; kind?: string; notes?: string; title?: string; image?: string; takeId?: string };
 
-export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered, draftScope, lifetimeSignal, isPlaybackCurrent }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[]; lifetimeSignal?:AbortSignal; isPlaybackCurrent?:()=>boolean }) {
+export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered, draftScope, locationRequest, lifetimeSignal, isPlaybackCurrent }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[]; locationRequest?: TimelineLocationRequest | null; lifetimeSignal?:AbortSignal; isPlaybackCurrent?:()=>boolean }) {
   const [pendingCommands, setPendingCommands] = useState(0);
   const busy = incomingBusy || pendingCommands > 0;
   const durableScope = [...(draftScope ?? ['preview']), 'timeline-form'];
@@ -85,6 +86,8 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
   const root = useRef<HTMLElement>(null);
   const positionError = useDraftPosition(durableScope, root, !!draftScope && !readOnly && !!view && !busy && hydratedScope === localKey);
   const [playing, setPlaying] = useState(false);
+  const handledLocation = useRef('');
+
   const [starting,setStarting]=useState(false),[previewLimits,setPreviewLimits]=useState<Record<string,string>>({});
   const playbackControl=useRef({intent:false,request:0}),playbackOwner=useRef({lifetimeSignal,isPlaybackCurrent});playbackOwner.current={lifetimeSignal,isPlaybackCurrent};
   const mixerRef=useRef<TimelineAudioPreview|null>(null);
@@ -184,6 +187,24 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
     const baseline = timelineSelectionBaseline(view, next);
     if (baseline) setForm(old => ({ ...old, selected: next, baseline, ...timelineFieldsFor(baseline) }));
   }
+  useEffect(() => {
+    if (!locationRequest || handledLocation.current === locationRequest.requestId || !view || incomingBusy || hydratedScope !== localKey) return;
+    handledLocation.current = locationRequest.requestId;
+    const location = resolveTimelineUsageLocation(view, locationRequest);
+    if (!location) { setNotice('此片段已变化，请重新读取原任务关联。'); return; }
+    if (draftScope && !timelineFieldsMatch(form, form.baseline) && !localDraft.client.checkpoint()) { setNotice('原剪辑输入尚未保存在本机，请保留输入后再定位。'); return; }
+    const selection: TimelineSelection = { kind: location.kind, id: location.id };
+    const baseline = timelineSelectionBaseline(view, selection);
+    if (!baseline) return;
+    setPlaying(false);
+    setForm(old => ({ ...old, selected: selection, baseline, ...timelineFieldsFor(baseline), tick: location.startTick }));
+    setNotice('已定位片段使用位置。');
+    const frame = requestAnimationFrame(() => {
+      const target = Array.from(root.current?.querySelectorAll<HTMLButtonElement>('[data-timeline-usage]') ?? []).find(element => element.dataset.timelineUsage === location.id);
+      target?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); target?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [locationRequest, view, incomingBusy, hydratedScope, localKey, localDraft.client]);
   function readCurrentSelection() {
     if (!view || !selected || draftScope && !localDraft.client.checkpoint()) return;
     const baseline = timelineSelectionBaseline(view, selected);
