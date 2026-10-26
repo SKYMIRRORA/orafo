@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-26，R-1021-09文档同步继续：需求、决定、实现与验收状态变化时同次更新原文档，长任务在可交接节点先记；结束前核对台账/入口/投影，验证后显式提交推GitHub并回读交付SHA。接收端实际拉取另记，失败保留停点，不冒称双机已同步；细则统一读CONTRIBUTING，不新造需求号。
+
 - 2026-10-26，R-1026-01：按用户要求在本机和 `qianye@10.88.0.6` 安装 CodeGraph。上游实际为 CLI 与 Codex MCP，固定正式版 1.6.2、先备份两端配置并关闭可选遥测；仅接 Codex 全局配置，不覆盖其他工具、不自动索引 ORAFO 或改共享服务。安装和 MCP 验证分别留证，详见 docs/handoffs/R-1026-01-codegraph-install.md。
 
 - 2026-10-26，R-1021-09 / R-1024-03：按用户要求及时同步、合并并详细排查未完成与缺陷。独立最新主线新增sync:check/sync:fetch检查，32组按现况梳理，审阅集成0–4音量并修隐藏后卸载资源泄漏；原活跃情绪ABA尾修不接管，PDF探针不当普通入口。保护原shared/R12、数据、原费用/采用/unknown；实体第二电脑、真实主台和作品品质分别验收，详见[现行清单](docs/handoffs/2026-10-26-sync-and-remaining-work.md)。

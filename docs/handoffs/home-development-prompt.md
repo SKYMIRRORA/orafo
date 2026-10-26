@@ -145,4 +145,6 @@ remote.pushDefault=origin 配合 push.default=simple，会将旧任务的默认�
 
 本指令的提交授权覆盖接手任务中经审阅的相关源码和文档，不把尚未明确的产品建议、收费或部署操作一并授权。Gitee 停止日常使用不等于删除仓库、分支、备份或本地数据；远程迁移也不迁移数据库、媒体、凭据或现有部署。
 
+2026-10-26，R-1021-09补充：接手与续做时一并读取[文档及时更新与同步规则](../../CONTRIBUTING.md#文档及时更新与同步)，按变化同次更新、长任务节点记录和推送回读执行；拉取后在原任务交接填写本机实际取得的提交与时间。上文七节指令继续有效，接收回执由实际接手端填写。
+
 相关入口：[共同协作规范](../../CONTRIBUTING.md)、[多电脑开发协作](R-1021-09-development-collaboration.md)、[对话上下文](R-1021-09-conversation-context.md)、[GitHub 默认远程交接](R-1023-02-github-default.md)、[本地修改集中收口](R-1023-03-local-consolidation.md)。实际接续任务以 GitHub 最新交接为准。
