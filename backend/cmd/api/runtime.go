@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"go.temporal.io/sdk/client"
 	"io"
@@ -133,21 +134,7 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	svc.SetBriefLoaderTx(func(c context.Context, tx pgx.Tx, scope harness.Scope) (domain.BriefInputSnapshot, error) {
 		return data.ResolveBriefInputsAuthorizedTx(c, tx, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
 	})
-	svc.SetAuthorize(func(r *http.Request) (string, string, error) {
-		p, ok := httpapi.Principal(r)
-		if !ok {
-			return "", "", &harness.RuntimeError{Code: "UNAUTHORIZED", Message: "Verified session required"}
-		}
-		if (p.Role != "owner" && p.Role != "editor") || p.TokenScope == "read" {
-			if r.Method != http.MethodGet {
-				return "", "", &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "Read-only access cannot start production or alter memories"}
-			}
-		}
-		return p.WorkspaceID, p.UserID, nil
-	})
-	svc.SetProjectAccess(func(c context.Context, workspace, actor, project string) error {
-		return store.CheckProject(c, data.Principal{WorkspaceID: workspace, UserID: actor}, project)
-	})
+	configureHarnessAccess(svc, store)
 	svc.SetDramaDeveloperAuthorize(func(r *http.Request) error {
 		ss, ok := httpapi.Session(r)
 		if !ok || !ss.Developer || ss.Principal.TokenScope != "" {
@@ -199,4 +186,28 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 		go func() { <-ctx.Done(); temporalClient.Close() }()
 	}
 	return nil
+}
+
+// Kept apart from process/dispatch lifecycle so the exact production gates can
+// be exercised through authenticated HTTP and the real inner chi router.
+func configureHarnessAccess(svc *harness.Service, store *data.Store) {
+	svc.SetAuthorize(func(r *http.Request) (string, string, error) {
+		p, ok := httpapi.Principal(r)
+		if !ok {
+			return "", "", &harness.RuntimeError{Code: "UNAUTHORIZED", Message: "Verified session required"}
+		}
+		if (p.Role != "owner" && p.Role != "editor") || p.TokenScope == "read" {
+			// Only the already-matched private metadata endpoint may proceed
+			// under read authority. Never infer this exception from raw URL text.
+			route := chi.RouteContext(r.Context())
+			privateArchive := p.TokenScope == "" && r.Header.Get("Authorization") == "" && r.Method == http.MethodPost && route != nil && route.RoutePattern() == "/node-conversations/{threadID}/archive-operations"
+			if r.Method != http.MethodGet && !privateArchive {
+				return "", "", &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "Read-only access cannot start production or alter memories"}
+			}
+		}
+		return p.WorkspaceID, p.UserID, nil
+	})
+	svc.SetProjectAccess(func(c context.Context, workspace, actor, project string) error {
+		return store.CheckProject(c, data.Principal{WorkspaceID: workspace, UserID: actor}, project)
+	})
 }

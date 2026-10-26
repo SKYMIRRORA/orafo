@@ -45,3 +45,15 @@
 本批只实现原节点/剧本私有话题收纳，不做删除/置顶/分支/外部分享/个人全量历史，不改计费、quote、采用或模型读取。3秒 context预算验证的是 SQL/锁取消与释放；沿用有界 body读取，未新增原生 socket慢请求体 wall-clock deadline，不能称完整HTTP体3秒保证。共享部署、旧真实unknown/held、跨机器/旧版热切换、用户内容与视觉认可仍未验。本机 headless Edge 静态fixture不替代真实账户材料或部署验收。
 
 根统一六账、README/AGENTS/CLAUDE、`.wolf`、最终OpenAPI/TS/CLI生成及普通主线整合/推送；本分支只提交上述相关源、测试和此固定交接，未直接推远程或编辑中央生成物。接手后先合提交，重生声明的两路合同并按根集成包复验；无需恢复本机测试原件或再派任何旧任务。
+
+## 后续窄修：真实 API 的 viewer/reviewer 准入
+
+首批交付 `fa260d86fdd780c2744f6ff4a51877301c5881e6` 后，补核 `cmd/api/runtime.go` 的真实生产接线发现旧全局 authorize 会拒绝 viewer/reviewer 的所有非GET；首批 repo/HTTP fixture 证明的只读收纳权限尚未穿过该生产门。此处另交独立 delta，不把首批 fixture 冒称已验证真实 cmd 接线。
+
+将原 SetAuthorize/SetProjectAccess 抽为 `configureHarnessAccess`，生产 `configureRuntime` 唯一调用相同配置；仅当内层 chi 已匹配的 RoutePattern **完全等于** `/node-conversations/{threadID}/archive-operations`、方法POST、cookie私有身份且无Authorization时，允许只读作者进入已有 Repo fresh membership/project/branch/原actor/Tx门。没有按URL前后缀、原始URL或伪造route context放行；其他 viewer/reviewer 非GET保持原拒绝。新路由自身的cookie/CSRF检查、完整scope、CAS和原回执协议均未改。
+
+真实新 `TestRuntimeArchiveProductionWiringViewerPrivateMetadata` 走生产同一配置、`httpapi.New` cookie/CSRF→StripPrefix→实际内层 chi→Repo/新隔离PG schema，MaxConns1，无fake Principal/route context、无进程/dispatch生命周期。原权限先留下403红例；第一次红例的测试断言错误捕获父t，随后改为子t再复验红，未以测试框架错误冒证业务失败。修后首轮唯一剩余失败为邻近GET-only回执路径的POST实际405而夹具期待404，更正该router状态后全过，没有放宽路由。
+
+最终 `.local/node-archive/go-runtime-viewer-final.json` **2顶层/11子例全PASS、0skip/fail、actual exit0**：新增1顶层/6子例核本人viewer归档/恢复200、别人thread404、CSRF403/无效bearer与匿名401、邻近已注册创建/notice/canvas POST仍403及GET-only路径POST405、reviewer仅同一私有例外、当前撤权401；Run/attempt/hold/provider_usage/turn均0。另原5个quote配置子例实际通过，供应商请求数0，保持原报价配置。SHA256 `6e3fc21f33e26f23676c0713295c4a55e0ea16f0769e5f9563a7dc5f1368d1aa`。未重复前端或旧宽套；没有更改模型、价目、Run、记忆或其他权限。
+
+本轮临时接回55440，只建 `runtime_archive_*` 测试schema；结束再次SQL核非系统schema0/其他连接0，已释放，无持久API/worker或新费用。仅cmd/API源、新定向test和此交接三路径为后续delta，父提交为fa260；根统一接收和整合。
