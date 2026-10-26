@@ -171,3 +171,61 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 本轮合成已保两批harness及R07专业上下文/来源撤回/窄handoff，后到CLI/G5/UI分别沿原模块整合，完整来源见[R09总汇](R-1021-09-requirements-from-other-computer.md)。本轮进一步核professional_catalog.json:35–40与professional.schema.json:421/426/445/470：专业episode_writer输出professional_episode_writing_plan，sceneBeats/dialogueNotes是写作建议，不是权威剧本。原drama_script_adoption.go:469–538严格要求native episode.revise和独立script.recheck、完整patch/无unresolved，再构造原script.save/CAS。
 
 后续普通闭环应显式将审过的专业方案交原生修稿落实，再原复验/人工采用；不能把专业JSON Pointer当canonical块ID、直接放开采用或另存权威稿。普通UI/方案消费可读工具与回执/恰当handoff purpose/沿原来源继承和最终准入仍待按实际合同接线，不把本轮后端独审/返工测试当该整链已通。无新增模型或费用批准。
+
+## 接续建议：专业方案落实原生正文（尚未实施）
+
+以下为本轮按973/CD实际合同整理的代理接续建议，非用户逐字段选定；WritingPlanContext等名字尚未实施，不开放专业普通权限、定义工具、收费或采用。不能以按钮/JSON映射代替reader/原回执/完整closure/权限与CAS；当前专业写作合同和原生采用校验保持。
+
+
+2026-10-26。研究业务基线97377523893db243d1f842fb2c3e74ccb5a24801；最终a3f5b341079c1d935fc590e6ebef7789054320e8未改本报告涉及业务源码。本文件为本机ignored建议，不是新增需求编号、实施、新权限、部署或模型调用回执。root可将建议归入原R02交接。
+
+## 一、现行合同与不可跨越的边界
+
+- backend/internal/drama/professional_catalog.json:35定义professional.episode_writer；:38输出professional_episode_writing_plan；:39明文“与原episode.draft/revise任务区分，不写入权威剧本”。professional.schema.json:421的episode_writer_payload含kind/summary/evidence/limitations/episodeObjective/sceneBeats/dialogueNotes；:445的sceneBeats只有scene/goal/turn，:470的dialogueNotes只有speaker/intent/suggestedLine。名称不是canonical身份。
+- backend/internal/data/drama_script_adoption.go:469 compileDramaAdoptionTx；:485严格writer role=episode_writer且task=episode.revise；:495严格独立reviewer role=script_reviewer且task=script.recheck、不同TaskID、同target；:508原entity/doc revision与完整PG文档digest CAS；:512非空patch且无unresolved；:524固定原script资源/doc/digest；:535调用verifyDramaAdoptionReviewTx(:542)；:538仅生成原script.save，带entity/doc双revision。applyDramaAdoptionPatches(:704)在完整原文档上回套，保空块、native kind及metadata，不得把有损read projection重新序列化成完整稿。
+- 专业JSON Pointer只定位本代payload；drama_professional_review.go:479–482专用finding anchorIds明文不得作为canonical块ID。不得放宽采用角色/TaskType或把scene名称/Pointer猜成blockId。
+
+## 二、最小真正闭环
+
+专业方案→专业独审→原finding局部返工→完整专业复验/服务器closure→用户明确将已审方案作为上下文，另prepare/admit原生episode.revise→实际canonical补丁→原生script.recheck→原CAS明确采用→回读新canonical→原导演或原项目事项。
+
+首轮无问题时不虚构返工。需要返工时固定原writer TaskID升generation，不更换professional TaskType；previous只是自身旧候选diagnostic，不自DependsOn。新native writer是独立明确工序，不能滥用replaceTaskId。先限制为同作者/同plan/同target的既有结构化script；空稿创建、跨计划搬运、泛化36岗和媒体链不在最小切片。
+
+## 三、已有可复用部分
+
+- professionalCandidateResourceTx(drama_agents_professional.go:21)核当前writer generation/Run succeeded/真实产物/final submit/原源/purge标志；professionalReadSources(:93)和真实read→submit→final保持R07第五批双来源/记忆知识沿袭，不重复重写。
+- professional candidateReview schemaVersion=1、reviewerTaskType/subjectTaskType/reviewedRefId/resolutions；drama_professional_review.go:176校验实际payload路径与全部冻结finding，:241只在无findings/limitations/unresolved且全部supported时派生closure；:261限制原finding局部字段与本代evidence。权威是drama_agent_findings与drama_agent_finding_reviews，不是模型文字“已解决”。
+- 原HTTP base=/api/v1/runtime/drama-agents/v1：GET prepare-policy；POST plans/prepare；POST plans准入；GET prepares/{commandId}、commands/{commandId}查原unknown；GET plans/{planId}、findings；POST plans/{planId}/reworks/prepare、handoffs；原candidates/{artifactId}/adopt和adoptions/{commandId}保持。
+- GET plans/{id}已可读取原artifact/report；DramaPreparedPublic(drama_prepare_policy.go:59–81)已有allowlist而不公开CreativeTeam快照；不必另造专业台账。现行GET findings只投影resolved布尔+目标Task/gen/inputDigest(candidates_http.go:221–244)，必要时加安全closure原review身份元数据；准入仍须服务器核完整原finding集，不信客户端或空findings。
+- 原journal在HTTP前存原操作身份，pending只GET恢复，不自动确认、重新prepare或重派。沿用原作用域actor/ws/project/branch/target/accessEpoch及purge投影。
+
+## 四、实际缺失的最小后端合同（以下名字均是建议，不是现存接口）
+
+1. 普通产品执行策略：drama_professional_http.go:5/:19对单task和含professional的plan都要求developer；drama_agents_professional.go:165的实际provider也要求fresh developer。需要只覆盖professional.episode_writer/professional.script_reviewer的受限普通策略，同时核同作者/工程/分支/目标、当前定义/limits、归档/撤权；不能整体移除developer闸。
+2. 扩展原POST plans/prepare的独立typed selector，例如writingPlanContext:{schemaVersion:1,artifactId,reviewArtifactId}，仅native episode.revise可用。客户端只选原身份，服务器推导writer/reviewer TaskID/generation/Run/inputDigest/report digest、原source revision/digest、原完整finding闭合证明与pins，不接第二份payload正文。
+3. 不能复用candidateArtifactId偷渡：drama_agents_admission.go:328/:775刻意拒绝professional→native；drama_agents_handoffs.go:46只两个旧purpose，:226专业仅writer→reviewer candidate_for_review。新增版本化advisory purpose和相应manifest/offer/validate/accept_for_context，准确绑定新native task/gen/inputDigest；签收只接上下文，不授调用或采用权。
+4. 新注册的窄reader，例如drama.writing_plan.read，完整读固定方案与原完整复验，返回digest与真实readReceipt。drama_agents_tools.go:165/:173的native正文reader明确拒绝production_artifact，不能把附件放prompt就声称读过。native仍另用drama.script.revision.read读真正canonical；方案与复验可用两份production_artifact固定源以复用lineage和实际读取，超界拒绝不静默截断。
+5. 原EpisodeScriptProposal schema保持不变，最终validator另核本native task/gen/inputDigest在drama_agent_tool_calls里的实际完整advisory reads；payload仍mode=patch、真实canonical baseRefId、真实blockId与expectedContentRevision。若声称“仅局部”，冻结真实block/scene允许和保护集合并执行补丁子集校验；目标文字本身不是服务端保护。
+6. 定义兼容：creative_team_runtime.go:52–64按Definition.OperationIDs白名单，RuntimeBinding还固定DefinitionRef/RecipeRef；drama_prepare_policy.go:156核CheckTask。相同RoleID不代表专业定义许可native工具。需另核当前native定义/recipe及新reader，不足明确unavailable/需显式配置，不修改旧定义/旧Run或借专业批准。
+7. prepare/admit/dispatch/settle/新adopt都核上游最新代次、真实final/Run、source和完整closure；writer helper不能误用于reviewer，需要对应严格review-proof验证。原memory/knowledge lineage与撤回锁序复用；data adopter不能反向import harness形成循环，增加共用或data侧严格桥pin验证。成功原adoption replay/历史保持，后来撤回不回滚canonical。
+8. 每个新阶段独立原prepare/admit/budget；交接不继承价格批准。不改并发1/最多16项，满额明确拒绝，不自动另建计划。unknown永查原ID。
+
+## 五、普通UI与下游
+
+- web/lib/orafo/drama-production.ts:14仅六个native TaskType，:25 candidateSchema是native blocks/baseSource/view/mode，:75 policy也枚举六类；不得把professional report cast成native candidate。新增discriminated专业DTO/完整方案/独审/finding路径视图及安全来源/closure收据；不公开私有definition prompt。
+- 复用web/components/canvas/drama-rework-panel.tsx原“文字返工与审校”、memory/knowledge、执行范围确认、原操作恢复。:503目前仅六类，:348返工只episode.revise，:365候选只audit/recheck；新增专业原finding路线与明确“落实为原稿修订”阶段。handoff client(:403)现在硬编码candidate_for_review，要typed purpose与原ID恢复，不盲用旧helper。有限planner当前native-only，最小切片可逐步明确操作，不必同时扩自动全DAG。
+- 采用前重读原稿/当前候选/完整native复验，保持原确认框与按钮；没有完整回读不宣称已采用。原生实际补丁读视图不能代替完整canonical document。
+- 导演：drama_director_source.go:18要求同scope真实ScriptDocument、有效登记scene、完整正文、revision/digest。native采用后回读新canonical，再从原shot.plan明确prepare；不读专业scene名猜shot。director仍文字规划，初始1–6镜头的原采用独立确认，既有镜头不覆盖/追加，不做媒体生成。
+- 原事项：project-team-creative.ts:47仅本人已accepted当前事项；:55–79核script/doc真实目标、actor/ws/accessEpoch、原item revision/goal/targets/protected与当前固定引用。复用导航和返回，不新建任务账。
+- TeamExecutionRef={planId,taskId,generation}；TeamRef仅entity/scriptDocument/take/asset/clip。bindExecution、submit是独立明确原命令，不自动完成。正式文字提交新canonical ScriptDocument revision及获准安全摘要，不把私有plan/Run/artifact正文转共享。data/project_collaboration.go:738 submit、:843 bindExecution沿原权限/保护/CAS；:758 used要媒体真实使用，文字成果用原reviewed标准，不能称入片。
+
+## 六、真实验收与风险
+
+以下是待实施后应跑的测试，不是本轮运行回执：
+
+- backend/internal/harness/drama_professional_review_pg_test.go:19已有真PG/loopback专业writer→独审→两个finding→同Task gen2局部返工→完整复验/两closure；:338–348明确canonical unchanged、15真实loopback attempts。扩展它检验桥而不篡改旧合同。
+- backend/internal/harness/drama_professional_review_test.go覆盖typed JSON Pointer、原finding全覆盖、局部限制；backend/internal/data/drama_script_adoption_test.go覆盖完整文档保真、空/raw块、冲突、原digest和原子reservation/receipt。
+- backend/internal/httpapi/drama_rework_browser_pg_test.go:26及e2e/drama-rework.integration.spec.ts:71/:120已有真PG/HTTP/native审校/采用/lost ACK/刷新和人工新稿CAS；backend/internal/httpapi/drama_director_browser_pg_test.go:65及e2e/drama-director.spec.ts:41已有developer:false普通导演；project-team真实PG/HTTP与e2e原事项命令可接续。
+- 新建真实PG+Go HTTP+普通App(developer:false)+确定性loopback整链：专业双源实际读→原finding局改/全闭合→明确bridge/native实际读原文和方案/复验→真实native patch→完整native recheck→明确CAS仅一次save→director读新稿/回原事项明确bind和submit。1280/390/320核完整正文、焦点、保护范围和原草稿。
+- 反例逐门覆盖：上游换代、错作者/branch/target、错专业角色、缺/假/部分读收据、部分finding集、Run/final/digest不符、定义停用/权限/源/记忆知识撤回或purge、旧Pointer/名称冒blockId、并发人工原稿CAS、lost ACK只GET恢复。已成功采用/原Run/费用/unknown不改。
+- 桥需要后端合同、实际reader、权限、typed client和普通页面一起完成，不是单按钮改动。真实商业模型品质、共享部署、用户视觉/内容认可分别待验；本建议不批准调用或部署。

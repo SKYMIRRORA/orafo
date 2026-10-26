@@ -23,6 +23,9 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-26，R09/R03最终整合：64已取GitHub分支/235交接版本按原话归属，后到完整CLI/R07/G5/安全/UI/film已接；最终验证与具体skip分列看R09总汇。专业plan不是canonical，原生修稿/recheck/CAS桥仍未实施；成片5680未批/听审创作未过、共享部署未冒验。原WIP/R12/unknown与费用采用保持，Git交付必须实际推送回读。
+
+
 - 2026-10-26，R09/R03完整接收：60已取分支/221交接版本，后到04安装/05界面/06交付均按来源归位；CLI/R07/G5实际整合并补UUID/页面/音频/锁序/身份检查。冻结97377523的最终同包验收另记，不混来源旧测试/部署。专业episode_writer输出方案，不直接采用为正文；明确交原生episode.revise→script.recheck→原CAS，保原件/权限/费用/unknown与shared/R12。
 
 
