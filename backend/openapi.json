@@ -334505,7 +334505,8 @@
               "image",
               "audio",
               "video",
-              "text"
+              "text",
+              "brand-svg"
             ],
             "type": "string"
           },
@@ -334587,7 +334588,8 @@
               "image",
               "audio",
               "video",
-              "text"
+              "text",
+              "brand-svg"
             ],
             "type": "string"
           },
@@ -353829,6 +353831,25 @@
     },
     "/projects/{projectID}/events": {
       "get": {
+        "description": "Project-wide durable changes, not branch-filtered. This is a continuous SSE connection; clients must bound reads and preserve exact decimal int64 IDs. An interrupted or bounded read is not proof of complete history. Last-Event-ID takes precedence over cursor; the existing handler validates nonnegative int64 values.",
+        "parameters": [
+          {
+            "description": "Exact decimal nonnegative int64 sequence; never round through a JSON number.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact original sequence, taking precedence over cursor.",
+            "in": "header",
+            "name": "Last-Event-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

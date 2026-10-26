@@ -12,7 +12,7 @@ func registerUploadsOpenAPI(paths, schemas domain.Row) {
 		return r
 	}
 	id, str, n := UUIDSchema(), StringSchema(), intSchema()
-	input := obj(domain.Row{"id": id, "projectId": id, "branchId": id, "entityId": id, "relativePath": str, "importBatchId": id, "importBatchItemId": id, "name": str, "kind": domain.Row{"type": "string", "enum": []string{"image", "audio", "video", "text"}}, "mimeType": str, "size": domain.Row{"type": "integer", "minimum": 1}, "sha256": domain.Row{"type": "string", "pattern": "^[0-9a-f]{64}$"}}, "id", "projectId", "branchId", "name", "kind", "mimeType", "size", "sha256")
+	input := obj(domain.Row{"id": id, "projectId": id, "branchId": id, "entityId": id, "relativePath": str, "importBatchId": id, "importBatchItemId": id, "name": str, "kind": domain.Row{"type": "string", "enum": []string{"image", "audio", "video", "text", "brand-svg"}}, "mimeType": str, "size": domain.Row{"type": "integer", "minimum": 1}, "sha256": domain.Row{"type": "string", "pattern": "^[0-9a-f]{64}$"}}, "id", "projectId", "branchId", "name", "kind", "mimeType", "size", "sha256")
 	props := domain.Row{}
 	for k, v := range input["properties"].(domain.Row) {
 		props[k] = v

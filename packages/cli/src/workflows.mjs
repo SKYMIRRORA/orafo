@@ -1,18 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { CliError } from './client.mjs';
+import { booleanOptions } from './commands.mjs';
+import { creativeCommandDefinitions } from './workflow-registry.mjs';
 
-export const workflowOptions = [
-  'project', 'project-id', 'branch', 'branch-id', 'entity', 'entity-id', 'target', 'target-object-id',
-  'id', 'run-id', 'session-id', 'operation-id', 'message-id', 'command-id', 'correlation-id',
-  'data', 'name', 'kind', 'description', 'type', 'title', 'content', 'properties', 'payload',
-  'scope', 'expected-revisions', 'expected-plan-revision', 'goal', 'prompt', 'text', 'modality',
-  'mode', 'size', 'ratio', 'resolution', 'duration', 'duration-seconds', 'voice', 'language',
-  'reference-asset-ids', 'reference-inputs', 'expected-reference-model', 'expected-brief-digest', 'image-edit', 'budget', 'max-steps', 'max-images',
-  'max-audio', 'max-videos', 'max-output-tokens', 'max-duration-seconds', 'skill-ref',
-  'after', 'wait', 'wait-timeout', 'poll-interval', 'limit', 'cursor', 'all', 'take', 'take-id', 'status', 'x', 'y', 'replace-selected',
-];
-export const workflowBooleanOptions = ['wait', 'replace-selected'];
+export const workflowOptions = [...new Set(creativeCommandDefinitions().flatMap(item => item.options))];
+export const workflowBooleanOptions = workflowOptions.filter(name => booleanOptions.has(name));
 export const workflowHelp = `Creative workflows:
   projects list | create --name NAME [--kind narrative] | get PROJECT_ID
   entities list|get|create|update --project ID [--entity ID] [--type shot] [--title TEXT]
@@ -32,6 +25,16 @@ export const workflowHelp = `Creative workflows:
   candidates list --project ID [--entity ID]
   candidates select TAKE_ID --project ID [--replace-selected] | clear --entity ID --project ID
   commands send --project ID --data @command.json
+  generate prepare image|video|speech|text --project ID --prompt TEXT
+  tasks prepare|submit|inspect|recover|list (private original-request journal)
+  image-batches prepare|submit|get (2..4 same-card images, exact whole-batch quote)
+  developer-media policy|prepare|get|admit|run (original developer media admission)
+  uploads upload|resume --upload-id UUID --source-file FILE --project ID --branch ID
+  uploads list|get|cancel | assets download ASSET_ID --project ID --branch ID --output NEW_FILE
+  exports plan|create|get|cancel|download|subtitles --project ID --branch ID --schema-version 2..6
+  exports project --project ID --branch ID --format zip --output NEW_FILE
+  events read --project ID --stream project|collaboration [--cursor INT64_STRING]
+  workflows list --all | show "COMMAND ACTION" | coverage
 JSON options accept inline JSON, @file, or - (stdin). Generation creates candidates;
 adoption is explicit. Cross-media replacement requires --replace-selected. Adoption changes
 the card selection; existing timeline clips retain their takes. Waiting uses GET only;

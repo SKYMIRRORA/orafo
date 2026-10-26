@@ -17615,11 +17615,20 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Replay committed events using Last-Event-ID or cursor */
+        /**
+         * Replay committed events using Last-Event-ID or cursor
+         * @description Project-wide durable changes, not branch-filtered. This is a continuous SSE connection; clients must bound reads and preserve exact decimal int64 IDs. An interrupted or bounded read is not proof of complete history. Last-Event-ID takes precedence over cursor; the existing handler validates nonnegative int64 values.
+         */
         get: {
             parameters: {
-                query?: never;
-                header?: never;
+                query?: {
+                    /** @description Exact decimal nonnegative int64 sequence; never round through a JSON number. */
+                    cursor?: string;
+                };
+                header?: {
+                    /** @description Exact original sequence, taking precedence over cursor. */
+                    "Last-Event-ID"?: string;
+                };
                 path: {
                     projectID: string;
                 };
@@ -143300,7 +143309,7 @@ export interface components {
             /** Format: uuid */
             importBatchItemId?: string;
             /** @enum {string} */
-            kind: "image" | "audio" | "video" | "text";
+            kind: "image" | "audio" | "video" | "text" | "brand-svg";
             mimeType: string;
             name: string;
             /** Format: uuid */
@@ -143327,7 +143336,7 @@ export interface components {
             /** Format: uuid */
             importBatchItemId?: string;
             /** @enum {string} */
-            kind: "image" | "audio" | "video" | "text";
+            kind: "image" | "audio" | "video" | "text" | "brand-svg";
             mimeType: string;
             name: string;
             parts: {
