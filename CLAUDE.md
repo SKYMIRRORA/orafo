@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-26，R-1018-14继续：CLI/MCP按完整创作任务设计，复用真实平台能力、原Run/Take与领域入口；生成准备仅报价预览、不锁价或批准，缺/错身份回执不报成功，分页不漏原任务，等待取消不取消平台Run。stdio与HTTP MCP及小拍分责，原权限/费用/采用/首帧/unknown保持；本轮适配层实现和隔离验证不当共享部署或付费质量验收。
+
 - 2026-10-26，R-1025-03实施：用户授权按方案实际接多人协作和一人多智能体、保原功能数据并验证提交推送。组织分工与原执行分离；局部review用途不得污染项目/交付，跨人只共享正式成果与有限摘要，旧actor/Run/费用/unknown不迁移或重派；原版本与来源水位/CAS、客户端保稿与原命令GET恢复保持。新增有边界，未共享部署，项目ACL/文字共编/通用全自动团队未开。
 
 - 2026-10-25，R-1024-03第四批：默认一跳/显式有界两跳只读原快照；320须核完整操作栏目标和焦点环，不以整页无横溢代替。节点/剧本归档仅私有metadata，原Run/unknown保留，当前状态另fresh读；viewer例外只精确cookie归档POST，六键精确拒alias，不改全局/旧Run解码。provided-index只核所给本地素材字节，full backupStatus仍uncollected，原ID和source proof不重认领。候选/独立验收/root合包/实际Git与共享部署分列，EPUB保存竞态仍独立修，原shared/R12/费用采用保持。 合8500组合4201Web/195普通App/248Go分别通过，原Windows1权限skip保留；候选迁移现137/138，主线实际交付另记。

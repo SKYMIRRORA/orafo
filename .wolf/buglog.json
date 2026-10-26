@@ -17876,6 +17876,86 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T03:33:51.568Z"
+    },
+    {
+      "id": "cli-run-identity-pagination-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "wait accepted succeeded with no Run id, and task history silently stopped after the first100 rows.",
+      "file": "packages/cli/src/workflows.mjs; packages/cli/test/workflows-recovery.test.mjs",
+      "root_cause": "Receipt identity was optional and the convenience list ignored backend nextCursor.",
+      "fix": "Require actual original id/state/scope including data-based submission and no-wait acknowledgements; malformed accepted writes become unknown exit3 with original recovery, no repost. Default page preserves nextCursor; all-pages pins one branch, rejects duplicates/cycles/foreign scope and caps100pages/10000items/16MiB. Waiting cancellation stops only GET/delay.54 owned tests pass; a new fixture initially expected undefined instead of the existing query{} and was corrected. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-sdk-wrapped-dry-run-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "A prewrapped ordinary SDK client ignored per-call dryRun true and could submit a real Run; preview-only clients also polluted pure-read options.",
+      "file": "packages/cli/src/workflow-client.mjs; packages/cli/test/workflow-client.test.mjs; packages/cli/src/commands.mjs",
+      "root_cause": "WeakSet reuse skipped per-call configuration; nested request wrappers overwrote stronger restrictions.",
+      "fix": "WeakMap preserves raw client/effective settings, flattens wrappers, only strengthens dryRun and combines parent/child signals. Apply effective preview option only to supported commands, then revalidate wait incompatibility. Seven tests cover nested/reused clients, no fetch under preview, inherited cancellation, readonly reuse and exact contract failures. The first new test guessed schema_validation_failed instead of real contract_violation; correct exact code retained. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "billing-quote-contract-and-reference-route-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "Actual default image/speech/video model requests failed obsolete BillingQuoteItem enum; pinned image-01 was incorrectly quoted with referenceImages1.",
+      "file": "backend/internal/httpapi/supplemental_api_openapi.go; packages/cli/src/generation-prepare.mjs; packages/cli/test/generation-prepare.test.mjs",
+      "root_cause": "OpenAPI still described four image providers/15sec/two resolutions/600chars after Go gained dynamic models/30sec/full resolutions/catalog audio. Client conflated one gateway.Reference with Seedream ImageReferences.",
+      "fix": "Align only the formal schema with existing QuotePreview; preserve default speech600 and unpriced model rejection. Pinned image.reference retains actual image-01 without referenceImages; only referenceAssetIds are counted. Fresh reference scope/model/digest remains checked. Three real pure-Go quote/schema tests, twoCLI contract checks and36 contract-enforced HTTP prepare checks pass. Keep old default-model/schema and route reds; correct fake video model/resolution/config fixtures against source rather than relaxing oracle. Regenerate OpenAPI/TS/catalog. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-mcp-integration-contracts-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "stdio MCP lacked shared creative workflows and workflow errors could echo account secrets by value; package smoke still required exactly five tools.",
+      "file": "packages/cli/src/mcp.mjs; scripts/check-cli-package.mjs; packages/cli/README.md; packages/cli/agent-instructions.md",
+      "root_cause": "Generic API coverage was mistaken for complete task flows and historical descriptions/fixture assumptions diverged from current platform contracts.",
+      "fix": "Keep original five API tools and transport; add workflow discovery/read/write and one-schema access, require explicit mutation identities, reuse shared contract adapter, sanitize original Run errors by actual credential values, addtag/compact views. Correct stale fee/export docs and package smoke to verify nine exact tools and new SDK exports.38 MCP unit checks pass. Target fixture initially omitted actual scope.objectIds; model fixture used invalid published enum, fixed to truthful wire. Existing catalog fingerprint drift regenerated, never accepted stale.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-install-and-offline-package-cache-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "Fresh full npm ci failed ECONNRESET/Windows cleanup EPERM; offline CLI/package install failed ENOTCACHED metadata or fast-uri3.1.9 tar.",
+      "file": "scripts/check-cli-package.mjs; .local/cli-mcp-redesign/",
+      "root_cause": "Fresh machine cache contained neither all tarballs nor package metadata; locked workspace install and standalone semver install resolve different cache requirements.",
+      "fix": "Install only required CLI workspace with bounded online retry and unchanged package-lock. Warm registry metadata/tarballs explicitly; preserve offline external-install check and original failure logs. Final actual packaged CLI installs outside repo offline, imports all new modules and nine exact tools,0 generation requests. FullWeb install was not completed and is not claimed.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
     }
   ]
 }

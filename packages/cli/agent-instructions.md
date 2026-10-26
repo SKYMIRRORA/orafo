@@ -39,7 +39,7 @@ JSON 使用 `--data @request.json` 或 `--data -`，正文不含 CLI 的 {ok,dat
 生成和编辑遵守以下顺序。
 
 1. 选择用户实际要求的项目、分支、节点与素材，读取真实 ID、revision、采用状态和权限。便捷流程省略 branch 时读取并固定项目的实际默认分支；任务列表也按项目与该分支查询。原任务读/事件/输入/取消可附 project/branch 限定范围，范围不符会拒绝。
-2. 只用 live capabilities 中 available 的能力及允许参数。简化 generate 会读取能力；runtime run --data 和原始请求的完整正文由调用方按契约构造。明确单次预算并保存正文。当前生成积分扣除未接通，不能把预算字段当成完整计费保证。
+2. 先用 generate prepare 或 MCP工作流读入口核真实目标/能力与可报价的单步媒体预览，保存返回的原 request/runId。普通Run已有服务端费用准入/预留与账本；本地quoteBinding:preview-only既不批准也不锁执行价，预算不能当价格硬上限。文字预览unsupported不等于免费，dry-run未请求报价明确标注。需要已审价格绑定时沿图片批次/提案等原服务端核价协议，不冒用普通Run。
 3. 写前保存稳定 run/command/message/operation ID。需要跨进程恢复时显式传 run-id、command-id、message-id 或 projects create 的 operation-id。不要将自动生成 ID 的第二次调用当作重试。
 4. 提交后查询同一个 runtime get/wait。wait 只发 GET；succeeded 才是成功，failed/cancelled 返回错误并退出 1，保留原 run 及恢复信息。needsAttention 表示按原任务状态继续处理。超时不取消任务，继续等待原 ID。
 5. 写请求网络/响应中断、坏成功 JSON、服务端 5xx 或结果文件未交付时，保留原身份并检查 outcome。unknown_outcome 退出 3，不自动重发，先查原 run、input、command 或创建回执；projects receipt OPERATION_UUID 可查项目创建。单次 404 不能证明请求未到达；outcome:succeeded 也不能因本地交付失败重新生成。
@@ -66,8 +66,12 @@ MCP 使用 Node 及 CLI 的绝对路径，参数 mcp，私有环境提供认证�
 
 | 工具 | 选择方式 |
 | --- | --- |
-| orafo_operations | 离线发现，默认 50/最多 200，用 offset/nextOffset 翻页 |
-| orafo_operation_schema | 读取 operationId 的契约与引用 schema |
+| orafo_operations | 离线发现，支持tag，默认50/最多200，用offset/nextOffset翻页 |
+| orafo_operation_schema | 读取契约；显式view=compact/references避免一次大闭包，旧完整模式保留 |
+| orafo_schema | 按name读取一个schema，继续沿其引用核对 |
+| orafo_workflows | 离线列共同命令、参数类型和必须预先保存的稳定身份 |
+| orafo_workflow_read | command/arguments/options，读工作流或generate prepare，不生成、不采用 |
+| orafo_workflow_write | 明确原Run/message/command/operation UUID；command还需correlation UUID。使用与CLI相同的scope与契约校验 |
 | orafo_read | 纯 GET JSON 只读，传 path/query/headers/dryRun；不支持 output |
 | orafo_call | 优先使用，传 operationId/pathParameters/query/headers/body，校验 JSON/multipart/二进制契约，支持文件输出 |
 | orafo_request | 经过明确核实后的原始 HTTP 请求，传 method/path/query/headers/body，支持同样的文件传输字段 |
@@ -83,6 +87,10 @@ Node 代理可导入 packages/cli/src/client.mjs 的 createClient，调用 clien
 - 已固定 referenceInputs 的图片/视频快捷请求还需显式给出 expected-reference-model 与 expected-brief-digest。先核对 GET /runtime/reference-inputs 返回的引用、target、模型和 brief 证明，再原样传入其中的 64 字符小写十六进制 SHA-256 摘要；不自动刷新、重新绑定或编造证明。
 - 首帧视频仅用已有、核实且固定的引用。普通视频不能单独传 adaptive，不为绕过拒绝创建 reference.bind。本轮没有证明真实首帧视频链路已经交付。
 - 图文导出依赖真实 renderer。缺少 renderer-profile.json 时保留失败，不生成配置、不用截图或替代图冒充。
-- 当前时间线没有完整可直接提交的 MP4 render plan，不自行编译计划，不把通用 render 接口存在说成成片导出已接通。
+- 当前平台已有时间线、固定render plan与MP4/SRT导出链；本CLI批次没有增加高级成片编排器。需要按真实快照、固定计划和原导出回执调用，不自行拼猜计划；本批适配层测试不当当前账户成片或商业质量验收。
 - 参数、模型、采用结果、实际文件和费用均根据服务端事实；目录覆盖率不能替代真实可用性验证。
+
+任务历史不能只看第一屏：runtime list默认保nextCursor，显式all在同一project/branch按100页/10000条/16MiB上限读取。超限、错scope、重复Run或循环游标拒绝，不据此断言原任务不存在。Run成功回执必须含原id及已指定scope；缺失或错身份按原ID核对，不能合成成功。MCP恢复用orafo_workflow_read的command=runtime wait、arguments=[原runId]、options.project/branch=原范围；工作流JSON参数直接给值，不给@file/-，文件传输仍用原call/request。取消等待不取消平台Run。
+
+stdio与HTTP /mcp、个人助手、小拍和专业岗是不同接入，保留各自授权/报价/来源/原ID协议。专业岗需要真实developer会话，owner或write Access key不能替代。跨进程本机意图库尚未接入，保存返回request不能省略；本批设计与未接部分见docs/design/2026-10-26-cli-mcp-workflows.md。
 

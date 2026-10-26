@@ -9519,12 +9519,13 @@
             "type": "integer"
           },
           "characters": {
-            "maximum": 600,
+            "description": "Structural maximum is 2000 for catalog audio selectors. Default speech remains limited to 600 characters; the handler rejects longer default speech. Passing this schema never supplies a price for an unpriced model.",
+            "maximum": 2000,
             "minimum": 1,
             "type": "integer"
           },
           "durationSeconds": {
-            "maximum": 15,
+            "maximum": 30,
             "minimum": 1,
             "type": "integer"
           },
@@ -9543,13 +9544,7 @@
             "type": "string"
           },
           "model": {
-            "description": "Optional image model. Omission quotes the configured image.generate or edit channel.",
-            "enum": [
-              "image-01-live",
-              "qwen-image-3.0-pro",
-              "qwen-image-3.0",
-              "qwen-image-2.1"
-            ],
+            "description": "Optional configured model or supported image-provider route selector, interpreted by QuotePreview for the selected modality. Supports the configured image.generate model, the configured Seedream reference model, named image-provider routes, speech and video models. Omission uses the configured modality channel (or edit channel). Availability, configuration, valid controls and published pricing remain server checks; an arbitrary string does not make a model callable or priced.",
             "type": "string"
           },
           "referenceImages": {
@@ -9558,9 +9553,22 @@
             "type": "integer"
           },
           "resolution": {
+            "description": "QuotePreview accepts these case variants; the selected configured model must still have a published price and support the requested controls.",
             "enum": [
+              "480p",
+              "480P",
+              "540p",
+              "540P",
+              "720p",
+              "720P",
+              "768p",
               "768P",
-              "2K"
+              "1080p",
+              "1080P",
+              "2k",
+              "2K",
+              "4k",
+              "4K"
             ],
             "type": "string"
           },

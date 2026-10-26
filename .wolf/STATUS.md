@@ -1,3 +1,7 @@
+**R-1018-14 CLI/MCP任务流重设与首批实现（2026-10-26，独立任务分支，待合最新主线/提交）。** 用户要求深入工程补全设计，现按genericRun/报价预览、图片批次核价、专业岗、HTTP/stdio/小拍分责。实现共享contract adapter、prepare、9stdio工具、严格原回执、有界原任务分页及不可降级dryRun/取消；规范补动态quote模型/30秒/14分辨率/2000结构，原默认600/无价拒绝保持。
+
+最新固定源六检查全0、42输入SHA稳定；CLI250中246PASS/4旧条件skip，Go纯quote3PASS/0skip，仓库外offline16文件包/9工具/SDK导出通过，803/735/2126及features/home-data过。原schema/pinned-route/SDK复用和缓存失败留本机；不claim完整Web/Go仓、真实宿主或付费内容/共享部署。基线211864ad，主线又前进6提交将正常合并并复验；原2041 dirty目录未改。设计docs/design/2026-10-26-cli-mcp-workflows.md，固定交接docs/handoffs/R-1018-14-cli-mcp.md。
+
 2026-10-26，R-1025-03主站部署完成：兼容R2实际team-compatible-4eaefe295474/head136，20776/API81088/worker65800/Web67708运行；原733接口/三私有扩展/319表15063固定行+1心跳/39物理素材/原141Run与8Temporal均保，三计划六真实local岗位accept+三项主站UI通过。研究web/Python未配，准确503拒绝保原ID/稿不准入；原费用/采用/unknown门禁保持。ops-v3实际plan d78ba0d5、manifest5a527d12；旧两拒绝计划留证，不复用作重启。自有8898/5298/55744已停，volume/备份/证据忽略保留。原2041目录46WIP不动，仅中央local两指针更新。主站部署及窄修/验收记录已以f5da0ec4普通atomic推GitHub master和任务分支并双回读；本轮已完成，纯回执提交另沿历史。具体交接docs/handoffs/R-1025-03-project-collaboration.md。
 
 2026-10-26，R-1025-03部署接续：用户明确要求将这版部署到主站，保原功能和数据并验多人协作与单人多智能体。沿fresh实际R07兼容冻结源窄补协作及其真实身份/研究执行依赖，不拿canonical整包覆盖私有扩展。根唯一启停/DB/部署写操作者；先完整备份和隔离恢复预演，精确保原审核、Run/费用/unknown/会话/媒体。当前准备中，尚未切换；必要126/129/130/131/136闭包单独验证，商业费用授权不因部署扩大。
