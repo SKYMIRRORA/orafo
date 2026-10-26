@@ -183,3 +183,7 @@ UI后SQL再次证明319原表15063固定行SHA256多重集合无缺失/更改，
 全部真实证据留本工作树忽略.local/project-team-deploy-20261026：release-v2/running.json、baseline-v2、ops-v3/audit/stopped-v2、ops-v3/audit/post-fixture-row-preservation-1792985392188.json（SHA 93b291c75cfd8c550af0ea6f83190c18ac7b399ef1c2bac0354ed3bc15f6baee）、main-ui/final-verification.json、task/live-fixture/main/audit.private.json、final-runtime-audit.json。账号/密码/会话/DB/媒体/二进制/源冻结/截图不进Git。自有8898/5298已持句柄按准确创建时间和命令停止；自有55744容器已停、volume保留。主站新组、共享PG/Temporal及其他任务容器均保持。原开发目录仍2041f1a5/46tracked WIP/index/72保护源原样；本次仅两中央local指针按显式前后SHA回执更新，没有接管该Git目录。
 
 本段记录已生效结果，源码修补与记录的提交推送SHA由下方最终交付回执续填。
+
+### 本轮实际GitHub交付
+
+功能窄修与主站真实部署/验收记录提交 f5da0ec4a8bd1a0a1161d4e9bdeff909e70e7a94，已普通atomic推GitHub origin/master（65efd8a2→本提交）与codex/team-collaboration-design-20261025（8500ebee→本提交）；随后ls-remote完整SHA双回读一致，工作区clean。20条明确路径的数据留家检查与提交hook通过，所有数据库/媒体/凭据/二进制/运行证据仍忽略留本机。公开49专项与完整typecheck、features117/107/792结构检查通过；主站末次GET200，实际兼容identity/head136不变。本段之后只补交付回执/STATUS/memory，最终纯回执SHA沿Git历史核对，不再改源码或重启主站。
