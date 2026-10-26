@@ -28,7 +28,7 @@
 | 源码 | 当前事实 | 重写时的处理 |
 | --- | --- | --- |
 | `web/components/asset-library.tsx`、`web/lib/orafo/workspace-assets.ts` | 独立资产页与真实工程资产投影已存在，含组合筛选、预览、回工程及上传 | 重构信息架构与交互，保留原 ID 和来源；不是从零再建资产真相 |
-| [原资产设计](2026-10-21-assets-page.md)与[交接](../handoffs/R-1021-18-assets-page.md) | 只汇集可见活动工程；缺全工作室全量接口；浏览器和大文件恢复仍待验 | 明示范围，不能显示全工作室总资产数、完整未使用数或准确清理空间 |
+| 原资产单页设计（未在仓库，以本文三页现行设计接续）与[交接](../handoffs/R-1021-18-assets-page.md) | 只汇集可见活动工程；缺全工作室全量接口；浏览器和大文件恢复仍待验 | 明示范围，不能显示全工作室总资产数、完整未使用数或准确清理空间 |
 | `web/components/personal-center.tsx` | 头像弹层混放会员、积分、空间、菜单、密钥、成员；空间当前是 used+reserved 合计；个人中心打开设置对话框 | 弹层缩为快捷入口，长内容进独立账号页面；空间拆成实际占用与预留 |
 | `web/lib/orafo/billing.ts` | `/billing` 返回工作室 capacity、订阅与订单；`paymentReady` 控制真实支付可用性 | 复用原账本和购买确认；读取失败显示未知，不补零或虚构会员 |
 | `backend/internal/data/membership_capacity.go:capacityUsageTx` | used 是工作室 assets.size 求和；reserved 是未过期 uploading/checking 会话 size 求和 | 明确这是登记计费口径，不称磁盘物理占用；预留按文件全长，不按已传字节 |

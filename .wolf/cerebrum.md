@@ -1366,3 +1366,5 @@ budget_tokens: 2000
 2026-10-26，R-1025-03主站验收：用户要求实际部署与保数据，应沿真实冻结版最小闭包、root串行启停/主库写，先备份/真实恢复+DDL等同再开worker/Web。零费用也能用原text.prepare+asset.inspect做真实Production双岗；不把本地确定性执行冒模型生成质量。研究prepare缺工具503是准入前明确拒绝，不留unknown；原只读billing/quote价表预览不当真实建单/费用。主站有边界，规则/完整证据沿固定交接。
 
 - [2026-10-26] 同步检查不能仅信origin URL：fetch须固定远端跟踪refspec并清refmap，防自定义映射将其他分支当master；错误远程输出也须完整脱敏含多个@的userinfo和任意scp host。Activity隐藏会先清effects，隐藏后移除DOM可能不再cleanup，资源释放需覆盖该真实生命周期。
+
+- [2026-10-26] 先同步GitHub后做全项目文档复核，必须包括docs外deploy/CLI/tools与自动加载规则；只扫docs会漏掉Claude全仓Gitee旧规则。原WIP语义核对揭示manual/host与中央需求/细项丢失，不能凭Git祖先判断已全合。草稿回归要等精确本人scope/原revision ACK后再观察时间线动作，不靠短于debounce的零写窗口；最大单次FFmpeg分配不是总RSS或沙箱。

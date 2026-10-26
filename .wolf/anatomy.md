@@ -1687,3 +1687,12 @@
 - `scripts/git-sync-status.test.mjs` — Real temporary Git regressions for sync safety, divergence, merge/marker state and credential redaction.
 - `docs/handoffs/2026-10-26-sync-and-remaining-work.md` — Current32-group task audit, sync commands, protected active work and exact completion conditions.
 - `web/lib/orafo/timeline-audio-preview.ts` — Scoped0–4 same-origin preview gain and Activity/StrictMode media lifecycle.
+
+- `docs/handoffs/2026-10-26-document-review.md` — Full project text-document coverage inventory, topic audit and source defects with explicit review scope.
+- `docs/handoffs/R-1024-03-doc-review-completion.md` — Current GitHub-source reconciliation, actual fixes and exact integration/testing boundaries.
+- `docs/handoffs/R-1024-03-media-probe-policy.md` — Three local media command input-policy fixes, official references and21 real format/network regressions.
+- `docs/handoffs/R-1020-39-optical-11-history.md` — Preserved older optical11 image/prompt, separate from current Elvo and fold-gap candidate.
+- `e2e/webmcp-create.spec.ts` — Ordinary App registered create-only tool regression with no Runtime dispatch.
+- `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
+- `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
+- `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.
