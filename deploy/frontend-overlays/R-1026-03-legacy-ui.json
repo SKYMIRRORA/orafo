@@ -1,0 +1,120 @@
+{
+  "requirementIds": [
+    "R-1026-03",
+    "R-1026-04"
+  ],
+  "baseCommit": "2041f1a5f3b4",
+  "baseIncludesWorkingChanges": true,
+  "scope": "UI-only overlay for the current legacy API; not a full canonical release",
+  "patchSHA256": "cde3d31936162c25d7d945bb765f8945d8d114f56fc07022f0e6e026fa20b5ce",
+  "files": [
+    {
+      "path": "web/app/page.tsx",
+      "before": "43add47f71c202c0548017c6c0d60f84b47b8a57536474650c8d3bc1587ba4cc",
+      "after": "a667d3b713b53dc9283dd969a4b181c48eb2576c2596acf18ca9fb555e9b381b"
+    },
+    {
+      "path": "web/components/activity-notices.css",
+      "before": null,
+      "after": "0c7ce7ca97732adc12056fc5f5d05fbc1177cfd38d4313a7c61c79d9172a891f"
+    },
+    {
+      "path": "web/components/activity-notices.tsx",
+      "before": "f69b34c388b0033142b1b091ad53e00f3a668da2c2955dd87e3e04af1b108a20",
+      "after": "6d7f5a5a2e1998f831455faeef48605b97f72941eec78b6c45067535757cbfcf"
+    },
+    {
+      "path": "web/components/billing-center.tsx",
+      "before": "72862a9999692fc86b0a4e15e853d1bc6c4a74bee9619972b821825d5f822bf3",
+      "after": "cfb895055318b8e77b6d81f6812f356f99ceaf8b6945424ed23f71fdad05e92b"
+    },
+    {
+      "path": "web/components/billing-membership.css",
+      "before": null,
+      "after": "d9a5af83c41ba1cc5b5523dbe7152408f6946acd2de37f3b2e39349e7f924230"
+    },
+    {
+      "path": "web/components/canvas/canvas-start.css",
+      "before": "269e207fb9f937632a7a7e4d1192cece0c5bfa274368c36629dfa2572c017385",
+      "after": "58f25fac4b72d81f22b189e58418a6f251c8c9a1e66a52af59c8e49911e41c08"
+    },
+    {
+      "path": "web/components/canvas/canvas-start.tsx",
+      "before": "769292265e7a1841cdb7fb06b0d4edf39add60c787c1a09e30862f6be33467c9",
+      "after": "eeb64c061fd9806c5cef4c6b3b998c7e18a98faccd4a6610267440f478323dfa"
+    },
+    {
+      "path": "web/components/frontend-update-notice.css",
+      "before": null,
+      "after": "a7ba5aee1420dd2cf33bade43821597d789da843e02aabbd1102e681a9e2875a"
+    },
+    {
+      "path": "web/components/frontend-update-notice.tsx",
+      "before": null,
+      "after": "6b4715290e6867f1c860538d8e15069378f293cb31b8c663a96cb3774357f8ef"
+    },
+    {
+      "path": "web/components/legacy-help-center.css",
+      "before": null,
+      "after": "6ff1ff84e64aec218ae45dc943c6f1e061ead357f69386c0443445e6a1fb2696"
+    },
+    {
+      "path": "web/components/legacy-help-center.tsx",
+      "before": null,
+      "after": "f6b2ffbbdde8503b4b4b268283a0bce8a07446f6a3ee3d2a5d5fd0c5c5d2b5ba"
+    },
+    {
+      "path": "web/components/message-reading-polish.css",
+      "before": null,
+      "after": "55e2f7ef89691ea1d3fe589f734a9c86227870422b318bc52974e8ca4d6a2084"
+    },
+    {
+      "path": "web/components/personal-center.css",
+      "before": "27f52e1277086ec7fa3157dff13cec9ea5eb952fcb59d4042f4921c67fb9474f",
+      "after": "fb9e8d2b24d64bf39869ea31ada7f68346761a9bb72274610fa822b5e190af4e"
+    },
+    {
+      "path": "web/components/personal-center.tsx",
+      "before": "7b7211b9579d6350cad5863ba584265bffb61c9acb70ad761b48e271fa5a2890",
+      "after": "5a05bf10ce801129e8221985bce75122dfae42fd4b7c6fc5ee912ce20993bacb"
+    },
+    {
+      "path": "web/components/platform-messages.tsx",
+      "before": "158784847f49fb15b4d62f3336c864a29127b43a05a5dafee27d2a142a821e72",
+      "after": "af088476a9231054d706afe03f3cd09d1119cb3bf81665501987d3adfe880057"
+    },
+    {
+      "path": "web/components/studio-home-polish.css",
+      "before": null,
+      "after": "94b7155585a809b1f57b4c5fe0b441bd8a7a745fc8c68787d02a14973e2ac15c"
+    },
+    {
+      "path": "web/components/studio-home.tsx",
+      "before": "9eb2d7c848be4efc223372575299e10cf8b40ef400b14828c39e0503b74aa2a8",
+      "after": "0e4c056f7c53baca332f429167d66c963b846a503775aed6d6322119ca7fefc3"
+    },
+    {
+      "path": "web/components/studio-sidebar-support.css",
+      "before": null,
+      "after": "ac682a79460ccd9bdf026ce55fa9fc7fb7dc7099092a6ef2f8969f2b7174b78e"
+    },
+    {
+      "path": "web/components/studio-sidebar.tsx",
+      "before": "648cd1d934f1e575bbac74576cd384e8d92a3ffb3470acf6f7c8feeeb2ae632b",
+      "after": "b9f3c3dafcdd596d80fd720800257b69873e9a833ac0bccc7a9ba9dbc955be90"
+    },
+    {
+      "path": "web/components/workspace-overview.tsx",
+      "before": null,
+      "after": "8f9eb702d21c046b81b37726c816f4afb1f5248d12443af05169892e9694332e"
+    },
+    {
+      "path": "web/components/workspace-settings.css",
+      "before": null,
+      "after": "6faa2065fccddead5fedff8a4f5ef461a6f6120817946e34afd915133f1848b4"
+    }
+  ],
+  "patchLineEndings": "LF-normalized logical patch; file inventory hashes identify exact raw source bytes",
+  "contextLines": 0,
+  "patchUsage": "Review artifact with LF normalization; direct Git apply requires --unidiff-zero. Runtime updates use the baseline/CAS live-source command."
+}

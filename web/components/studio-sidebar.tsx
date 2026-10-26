@@ -1,4 +1,5 @@
 "use client";
+import './studio-sidebar-support.css';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Wrench, Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, LayoutDashboard, Mail, PanelLeft, Plus, Settings2, Sparkles, Layers, ListChecks } from 'lucide-react';

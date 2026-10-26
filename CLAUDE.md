@@ -23,7 +23,9 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
-- 2026-10-26，R-1026-01：按用户指定给本机和 qianye@10.88.0.6 安装 elayadesign/ai-design-skills 的 landing-page-design、design-to-motion，固定同一上游版本并核对原始字节；技能放各机 Codex 用户目录，不随 ORAFO 源码同步。文件安装已完成，下一轮发现与具体设计效果单独核对，不当产品创作技能已上线，不扩费用、采用或部署权限。
+- 2026-10-26，R-1026-03/R-1026-04：用新设计技能优化个人菜单、设置/动态、首页/空画布和五档订阅；多开发聊天须将已验证改动统一交付当前电脑localhost:5173，并核实际资源版本。保已确认品牌/订阅业务、原共享WIP和API/worker/数据库；actual API不兼容时不得整包覆盖或假报预览为主站。
+
+- 2026-10-26，R-1026-02：按用户指定给本机和 qianye@10.88.0.6 安装 elayadesign/ai-design-skills 的 landing-page-design、design-to-motion，固定同一上游版本并核对原始字节；技能放各机 Codex 用户目录，不随 ORAFO 源码同步。文件安装已完成，下一轮发现与具体设计效果单独核对，不当产品创作技能已上线，不扩费用、采用或部署权限。
 
 - 2026-10-25，R-1024-03继续全面优化第五批：EPUB仅无CSS文字profile，原DOCX十字段/EPUB十二字段出处不混，不存二进制。独立手稿/ABA与原scope保持，已受理写不假取消；明确同值重存只fresh整理projection，原ID/body/revision不重写。board.item.delete仅明确提供绑定entity水位才额外核该版本，旧仅item路径及原成功/拒绝回执保持。最终全Web/同包32App/191Go分列，未部署/真实书稿或用户品质不冒认；PDF仅隔离资格探针、情绪比较独立继续，费用采用unknown/shared/R12不扩。 10-26合最新211864后的4250Web/32App/192Go另已复验，最新主线交付回执见固定交接，未冒称本机共享部署。
 

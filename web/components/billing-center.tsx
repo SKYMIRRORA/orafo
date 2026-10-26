@@ -85,7 +85,7 @@ export default function BillingCenter({owner,profile,navigationRequest}:{owner:b
    </div>
    <div className="billing-scroll">
     {error&&<div className="billing-status" role="status">会员信息暂时无法读取。<button onClick={()=>void refresh()}>重新加载</button></div>}
-    {!account&&!error?<p className="billing-loading">正在读取会员与积分…</p>:account&&<>
+    {!account&&!error?<div className="billing-loading-state" role="status" aria-live="polite"><p className="billing-loading">正在读取会员与积分…</p><div className="billing-loading-cards" aria-hidden="true">{[0,1,2,3,4].map(item=><div className="billing-loading-card" key={item}><span/><span/><span/><span/></div>)}</div></div>:account&&<>
      {tab==='membership'&&<>
       <div className="billing-page-heading membership-heading"><div><h2>选择你的创作套餐</h2><p>从第一点灵感，到持续创作。找到适合你的节奏。</p></div><div className="billing-cycle" aria-label="付费周期"><button aria-pressed={cycle==='month'} onClick={()=>{setCycle('month');setSelection(null)}}>月付</button><button aria-pressed={cycle==='year'} onClick={()=>{setCycle('year');setSelection(null)}}>年付 <em>省约 4.5%</em></button></div></div>
       <div className="membership-plans" role="group" aria-label="选择会员方案">{account.plans.map(plan=><MembershipPlan key={plan.id} plan={plan} cycle={cycle} subscribed={sub??null} capacity={account.capacities?.find(cap=>cap.tier===plan.id)} selected={selection?.kind==='subscription'&&selection.tier===plan.id} busy={busy} owner={owner} onChoose={chosen=>choose({kind:'subscription',tier:chosen.id,cycle,credits:chosen.credits,amount:cycle==='month'?chosen.monthFen:chosen.yearFen,name:`${chosen.name} · ${cycle==='month'?'月付':'年付'}`})}/>)}</div>

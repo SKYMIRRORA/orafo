@@ -1487,4 +1487,6 @@ description: chronological action log per session, consolidated weekly
 
 | 07:16Z | R03合211864后4250Web/32App/192Go及803合同CLI已核，准备main交付 | docs/handoffs/R-1024-03-unfinished-completion.md | verified latest source, not local deployment | ~600 |
 
-| 2026-10-26 SGT | R-1026-01 本机与 qianye@10.88.0.6 已安装同版 landing-page-design/design-to-motion；UTF8/元信息/原始哈希一致 | docs/handoffs/R-1026-01-ai-design-skills-install.md | 文件安装完成，本机后续技能目录已发现；具体设计质量另验 | ~700 |
+| 2026-10-26 SGT | R-1026-02 本机与 qianye@10.88.0.6 已安装同版 landing-page-design/design-to-motion；UTF8/元信息/原始哈希一致 | docs/handoffs/R-1026-02-ai-design-skills-install.md | 文件安装完成，本机后续技能目录已发现；具体设计质量另验 | ~700 |
+
+| 2026-10-26 17:45 SGT | R-1026-03/R04 沿原Vite主站完成21UI与有界精修，sidecar cdadaace回读；4浏览器/10helper/17发布器/8源更新通过，API/worker二进制与PID保留 | 统一交接/CONTRIBUTING | 主页面已更新、视觉待评阅；静态新服务审批拒绝，Git正常集成另核 | ~1800 |
