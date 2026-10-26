@@ -1,3 +1,5 @@
+2026-10-25，R03第四批已正常交付master65efd8a2，任务c4fefd28与main tree同2c8dca67，双ref远端回读一致；准确CI40253583089 completed/success（仅features/deploy合同）。4201Web/195App/248Go及Windows1权限skip分列；137/138 exact alias保发布136。root已ff，下一步接e2ffb25b的EPUB/source输入保护并重生合同复验。PDF独立技术probe不开放普通入口，原shared/R12/8916拒绝/费用采用unknown保持。
+
 2026-10-25，R03第四批95b3合8500后：4201Web/3旧skip+Studio，标准/test2747，201同包195App/0skipretryflakyerrors，七包119top/129sub PASS和Windows1权限skip，四cmd仅compile0，803合同/169Runtime503/双TS及CLI169pass4skip离线包通过；3942源合同测试/201包0漂移。发布136原SQL保，候选137/138严格旧名别名有真实红绿。下一步先正常交付本批再接EPUB e2ffb25b（其独立31App/184Go已验），PDF审可复用依赖；原shared384f/81与R12既有合并、8916审批拒绝、费用采用unknown保持。
 
 2026-10-25，R03第四批合前终态：c435bb26源4174Web/3旧skip+Studio、标准/type及test2746、同包192App363.222853s/0skipretryflakyerrors、Go60top82sub PASS+Win1权限skip、4cmd编译0与CLI799/169pass4oldskip，3300运行源/201包0漂移。fresh origin/master8500ebee已发布136_project_collaboration.sql；先提交本冻结检查点，再仅本独立树普通merge，保发布136原字节并将候选archive136/receipt137顺延严格别名后重验。原shared/R12不得动，EPUB还在独立修输入/写链guard，不合未封源。

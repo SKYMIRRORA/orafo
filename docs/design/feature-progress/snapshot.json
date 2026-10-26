@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-26T01:17:29.254Z",
+  "generatedAt": "2026-10-26T01:19:30.671Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "3e2e196525d0d48440f0cba834454a00190ce1ed3afb036b56519dd459fdd264"
+      "sha256": "3504647ba75ee00b8904aabfdcea198db19869bef62dc85b106beccf17f89c7b"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "6a39679063743ddfca4f13a13e17d38e6ae13099aa2b2e11cbd0515f63a00de9"
+      "sha256": "7ff4e303ee074fe3e747ea1fb4e7bcbed619664f0b363382fd2c193aafb78dae"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "d77f7c5c8301809a5a08453ad48696c5c8d0454820913b59b4e44ee8a93b16c8"
+      "sha256": "868068d731dafb436de99d726ae33a8fd044aad365b12d2cd649a8850f0fd459"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "050ee60d81771334d22e9036b1d24efb3ad054820596c6721d58e455ae5af658"
+      "sha256": "a0aa6f3b9b45027fc69c3987dee49c3c81e08e6171ff0fc697b15a5b76d67d06"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -2191,7 +2191,7 @@
       "requirement": "完成未完成任务总交接的全部任务并优化，由开发代理全权处理",
       "progress": "有边界",
       "review": null,
-      "boundary": "按32组接续，前三批已正常交付GitHub master dc578852并核准确CI。第四批候选补已读快照显式两跳、320完整焦点可达、节点/剧本归档恢复与原回执、provided-index素材字节核验安全摘要；独立红绿证据和root最终组合见执行交接，合8500后的4201Web/195App/248Go分别已验，原Windows1权限skip保留，137/138严格兼容旧名；实际主线交付另记。EPUB及共用小说保存的异步保稿/停止/账号围栏已在独立e2ffb25b修并31App通过，待下一批接主线。材料、正确旧库、新收费报价、共享部署、实体跨机与用户品质各守原关口；unknown原ID/预留及原共享脏树/R12既有合并保持，不宣称32组全完",
+      "boundary": "按32组接续，前三批已正常交付GitHub master dc578852并核准确CI。第四批候选补已读快照显式两跳、320完整焦点可达、节点/剧本归档恢复与原回执、provided-index素材字节核验安全摘要；独立红绿证据和root最终组合见执行交接，合8500后的4201Web/195App/248Go分别已验，原Windows1权限skip保留，137/138严格兼容旧名；本批已正常交付master65efd8a2，准确CI40253583089进度/部署合同成功，共享部署另验。EPUB及共用小说保存的异步保稿/停止/账号围栏已在独立e2ffb25b修并31App通过，待下一批接主线。材料、正确旧库、新收费报价、共享部署、实体跨机与用户品质各守原关口；unknown原ID/预留及原共享脏树/R12既有合并保持，不宣称32组全完",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 22
