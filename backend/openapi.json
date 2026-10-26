@@ -161085,6 +161085,10 @@
                   {
                     "additionalProperties": false,
                     "properties": {
+                      "loopPolicyVersion": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
                       "mode": {
                         "type": "string"
                       },
@@ -177182,6 +177186,10 @@
                       },
                       "conversationId": {
                         "type": "string"
+                      },
+                      "loopPolicyVersion": {
+                        "format": "int64",
+                        "type": "integer"
                       },
                       "memoryEpoch": {
                         "format": "int64",
@@ -217554,6 +217562,10 @@
               {
                 "additionalProperties": false,
                 "properties": {
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
                   "mode": {
                     "type": "string"
                   },
@@ -231650,6 +231662,10 @@
                   "conversationId": {
                     "type": "string"
                   },
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
                   "memoryEpoch": {
                     "format": "int64",
                     "type": "integer"
@@ -242607,6 +242623,10 @@
               {
                 "additionalProperties": false,
                 "properties": {
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
                   "mode": {
                     "type": "string"
                   },
@@ -255034,6 +255054,10 @@
                   },
                   "conversationId": {
                     "type": "string"
+                  },
+                  "loopPolicyVersion": {
+                    "format": "int64",
+                    "type": "integer"
                   },
                   "memoryEpoch": {
                     "format": "int64",
@@ -283549,6 +283573,10 @@
       "RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1": {
         "additionalProperties": false,
         "properties": {
+          "loopPolicyVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
           "mode": {
             "type": "string"
           },
@@ -289321,6 +289349,10 @@
           },
           "conversationId": {
             "type": "string"
+          },
+          "loopPolicyVersion": {
+            "format": "int64",
+            "type": "integer"
           },
           "memoryEpoch": {
             "format": "int64",

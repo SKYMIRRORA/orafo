@@ -17667,6 +17667,276 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T02:19:25.989Z"
+    },
+    {
+      "id": "r102602-source-send-gate",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "Personal sources could change during Meter waiting after initial render checks.",
+      "file": "backend/internal/harness/personal_dispatch.go",
+      "root_cause": "Prepare-time source checks did not cover the final local sending admission.",
+      "fix": "Recheck original memory/report/object/history sources and current control in a short transaction after Meter; preserve old policy safety and release locks before HTTP.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-durable-reply",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "Personal/canvas recovery depended on a local spool and could lose progressive tool observations.",
+      "file": "backend/internal/harness/agent_reply_recovery.go",
+      "root_cause": "A complete response and per-call observations were not retained in the existing attempt before tool finalization.",
+      "fix": "Persist original response_received and immutable response digest; append original-call receipts before later processing, replay stored receipts, preserve purge and plan boundaries. A transient reply database write also retains the original local spool as fallback; explicit purge/plan rejection does not rewrite payload to disk.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-loop-finalization",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "The sixth allowed step still offered tools; malformed calls or direct media could enter text finalization.",
+      "file": "backend/internal/harness/agent_finalization.go",
+      "root_cause": "No versioned final-step strategy; binary artifacts are json:- and disappear from a JSON projection.",
+      "fix": "Freeze opt-in strategy1; last request has no tools, reject final/malformed calls and raw media before JSON persistence/sinks, preserve old0 requests with current safety checks.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-source-coverage",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "Personal overview could expose saved script chat/UI envelopes; a tail page could appear complete.",
+      "file": "backend/internal/harness/personal_context_tools.go",
+      "root_cause": "Overview read raw content, and truncated=false described only the suffix rather than full coverage.",
+      "fix": "Reuse safe prose projection; bind Unicode read ranges, explicit omitted prefixes/suffixes and expectedRevision; true call/receipt pairs and legacy preview pins required.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-history-order",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "Timestamp-tied personal turns and inherited source receipts could lose or overstate history coverage.",
+      "file": "backend/internal/harness/personal_context_sources.go",
+      "root_cause": "Recent history used timestamps and source receipts could be interpreted without exact original call matching.",
+      "fix": "Use fixed history_order prefix/cursor; distinguish user requests and suggestions; carry memory/report pins and reject forged, denied, mismatched or unprovable reads.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-tool-storage-denial",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "A temporary SQL fault was stored as permanent tool denied; productionAuthority also converted every query error into AUTH_REVOKED.",
+      "file": "backend/internal/harness/production_repository.go",
+      "root_cause": "The recovery helper classified all non-context errors as known rejection and a shared permission loader masked storage uncertainty.",
+      "fix": "Persist only typed domain/runtime denials; propagate SQL/transport failures. productionAuthority maps only ErrNoRows or actual insufficient role to denial. Real project-list/object-read table-unavailable cases resume original call.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-unknown-policy-spool",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "An unknown loop policy could bypass compile via the local spool finalize path.",
+      "file": "backend/internal/harness/activities.go",
+      "root_cause": "Version checks existed at compile/send/tool entry but not at recovered reply finalization.",
+      "fix": "After recording real usage, validate personal/canvas policy before tools/sinks/settlement; preserve spool/attempt and require input. Four real PG cases also prove old0 recovery and single usage recording.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-client-access-epoch",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "An initial navigation identity test failed because cacheScopeNamespace intentionally omits accessEpoch.",
+      "file": "web/lib/orafo/project-team-creative.ts",
+      "root_cause": "Namespace identity was incorrectly assumed to bind the current permission epoch.",
+      "fix": "Pin and compare accessEpoch separately; account/workspace/project/branch/item/version checks and stale refusals preserve the original draft.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-test-contracts",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "Initial parallel compile/tests hit missing shared helper, unused import and non-comparable gateway.Message slices; a test checked stripped public tool messages.",
+      "file": "backend/internal/harness/agent_reply_recovery_test.go",
+      "root_cause": "Shared implementation was not fully linked yet; test used struct equality and assumed private tool payloads were in public StepResult. A gofmt invocation also used repository-prefixed paths from backend cwd; rerun with internal/harness relative paths.",
+      "fix": "Complete integration and imports, compare with reflect.DeepEqual, assert original private Repo.Attempt receipts while keeping public projections private. Failures retained, final suites rerun.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-doc-and-browser-fixture",
+      "timestamp": "2026-10-26T03:32:51.627Z",
+      "error_message": "A documentation patch used a nonexistent heading sentinel; first real team UI run found four unmocked read-only memory GETs.",
+      "file": "e2e/agent-harness-team.spec.ts",
+      "root_cause": "Patch context did not match; strict fixture ledger lacked an existing automatic memories route.",
+      "fix": "Read exact header before retry, patch valid context; retain first failed report and add only the exact empty read route, keeping business POST accounting strict.",
+      "tags": [
+        "R-1026-02",
+        "agent-harness",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:32:51.627Z"
+    },
+    {
+      "id": "r102602-real-read-reference-id",
+      "timestamp": "2026-10-26T03:47:38.921Z",
+      "error_message": "The real PG evaluation candidate exported empty readReceiptIds/sourceReferences despite a succeeded read.",
+      "file": "web/lib/orafo/creative-team-fixed-case.ts",
+      "root_cause": "The new frontend required UUID for all source IDs, while provider call IDs and read-40hex receipts use the existing bounded ASCII call contract. UUID-only unit fixtures hid the mismatch.",
+      "fix": "Keep entryId and readReceiptId independently under the original 1–128 call-ID whitelist; retain domain UUID requirements and reject invalid/missing read proofs. Add real read-script-source/read-hash/operation shapes and keep strict real-UI ID equality assertions; final UI 1pass and fullWeb4271pass.",
+      "tags": [
+        "R-1026-02",
+        "real-ui",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:47:38.921Z"
+    },
+    {
+      "id": "r102602-owned-fixture-lifetime",
+      "timestamp": "2026-10-26T03:47:38.921Z",
+      "error_message": "The opt-in real browser fixture timed out at Go default 10m after UI passed; a foreground Node preview exited with its shell.",
+      "file": "e2e/agent-harness-fixed-case.config.ts",
+      "root_cause": "The interactive fixture explicitly permits 20m but its invocation omitted a matching Go timeout, and a long-running preview needs independent process lifetime on Windows.",
+      "fix": "Preserve the first timeout/report. Run a new isolated fixture with -timeout25m, fresh cookie/IDs and unchanged assertions; UI passes5.1s and immediate stop returns PASS with four original loopback calls. Start preview hidden with exact PID/stopfile, then confirm all task ports and container stopped.",
+      "tags": [
+        "R-1026-02",
+        "real-ui",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T03:47:38.921Z"
+    },
+    {
+      "id": "r102602-history-object-inheritance",
+      "timestamp": "2026-10-26T07:20:29.091Z",
+      "error_message": "Historical assistant answers inherited memory/report pins but omitted the objects actually read.",
+      "file": "backend/internal/harness/personal_context_sources.go",
+      "root_cause": "Recent history and history-tool answers projected text without carrying original object dependencies to the next final sending gate.",
+      "fix": "Aggregate only original saved attempts, validated hashes and paired reads; carry bounded object revisions in existing SourceMaps and history replies. Checked manifests prove even empty dependencies. Stale/unprovable answers are withheld while original user statements remain; transitive positive and Meter/change/delete PG tests pass.",
+      "tags": [
+        "R-1026-02",
+        "provenance",
+        "final-regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T07:20:29.091Z"
+    },
+    {
+      "id": "r102602-history-manifest-positive",
+      "timestamp": "2026-10-26T07:20:29.091Z",
+      "error_message": "New positive regressions rejected a completed Run read-only compile and old hand-made render fixtures; the deletion fixture hit board_items_entity_id_fkey.",
+      "file": "backend/internal/harness/personal_context_tools_test.go",
+      "root_cause": "The new checked-manifest requirement missed the current Run saved plain answer. Old tests passed bare HistoryMessages or render={} rather than compiled provenance; direct fixture entity deletion retained its board reference.",
+      "fix": "Attach original aggregated sources and checked marker to each saved assistant answer, including completed-task read-only rendering. Preserve all positive assertions using actual compiled render/hash/Sources, and remove only the synthetic target board reference before deleting its entity. First2 and later1 red cases retained; final full related suite passes.",
+      "tags": [
+        "R-1026-02",
+        "provenance",
+        "final-regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T07:20:29.091Z"
+    },
+    {
+      "id": "r102602-late-test-environment",
+      "timestamp": "2026-10-26T07:20:29.091Z",
+      "error_message": "Final PG regression temporarily failed with connection refused and missing dockerDesktopLinuxEngine; native fallback could not bind55761 after Docker returned.",
+      "file": "backend/internal/harness/personal_context_history_sources_test.go",
+      "root_cause": "The local Docker engine became unavailable during tool/runtime refresh, then restored its original port while an independent fallback was prepared.",
+      "fix": "Retain refused/start-failure logs. Do not restart/stop shared Docker infrastructure. Verify the original task container ID and PG18.6 readiness; after repeated Docker interruption use a fresh private native PG17.11 cluster on55861. Stop only owned resources and report both versions separately.",
+      "tags": [
+        "R-1026-02",
+        "provenance",
+        "final-regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T07:20:29.091Z"
+    },
+    {
+      "id": "r102602-explicit-workdir-after-tools-refresh",
+      "timestamp": "2026-10-26T07:20:29.091Z",
+      "error_message": "A read-only Git inventory used the original cwd after temporary functions.store state disappeared.",
+      "file": "docs/handoffs/R-1026-02-agent-harness-design.md",
+      "root_cause": "A tool list refresh reset ephemeral orchestration store, so a missing workdir defaulted to the original checkout.",
+      "fix": "The mistaken call was read-only and original WIP stayed untouched. Subsequent commands use the full literal managed-worktree path and verify its branch; do not rely on an ephemeral store to choose a mutation destination.",
+      "tags": [
+        "R-1026-02",
+        "provenance",
+        "final-regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T07:20:29.091Z"
+    },
+    {
+      "id": "r102602-stdlib-cache-rebuild",
+      "timestamp": "2026-10-26T07:24:46.044Z",
+      "error_message": "go/ast and go/parser: internal/fuzz/encoding.go cannot find package during test build.",
+      "file": "docs/handoffs/R-1026-02-agent-harness-design.md",
+      "root_cause": "Standard source files and go list were valid; shared build artifacts for the fuzz/test dependencies were unavailable. The exact external cache/temporary-artifact cause is unproven.",
+      "fix": "Keep original failure. Use task-owned GOCACHE and GOTMPDIR without clearing shared state or disabling vet; final related38top/47sub pass on private nativePG17.11.",
+      "tags": [
+        "R-1026-02",
+        "test-environment",
+        "cleanup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T07:24:46.044Z"
+    },
+    {
+      "id": "r102602-native-shutdown",
+      "timestamp": "2026-10-26T07:24:46.044Z",
+      "error_message": "Private PostgreSQL fast shutdown did not finish within60 seconds after receiving the request.",
+      "file": "docs/handoffs/R-1026-02-agent-harness-design.md",
+      "root_cause": "The disposable native test cluster remained in shutdown while background processes exited; no production database was involved.",
+      "fix": "Verify exactPID75760, port55861 and task absolute dataDir, use pg_ctl immediate only for this disposable cluster, and confirm postmaster.pid removed and no port listener.",
+      "tags": [
+        "R-1026-02",
+        "test-environment",
+        "cleanup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T07:24:46.044Z"
     }
   ]
 }

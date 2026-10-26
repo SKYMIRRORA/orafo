@@ -1351,3 +1351,11 @@ budget_tokens: 2000
 - [2026-10-26] R-1025-03整合：localStorage即使有Web Lock也可能跨renderer陈旧，原请求槽复用browserOperationSlots的严格IDB CAS提交后才POST；null墓碑不复活旧unknown，IDB失败仅原GET保留待核。并行PG fixture迁移会耗锁，最终-p1串行；本次新迁移136须真实135基线升级。
 
 - [2026-10-25 迁移并线] schema_migrations按完整basename作TEXT主键；136Project/旧136Archive不是同一身份。只给未发布候选改名并按原完整名+LF hash补canonical；先全部校验后事务补账，保旧行/最早时间，不能按数字前缀重写已发布SQL。
+
+- [2026-10-26] R-1026-02：个人/画布新循环仅binding策略1启用预算内收尾和原attempt逐工具恢复，旧0保请求策略但不豁免当前来源撤回；未知策略必须连spool收尾也拒绝。gateway.Result.Artifacts为json:-，文本助手先拒绝直接媒体再持久化JSON。只有typed domain/runtime拒绝可存known-denied，普通SQL/transport错误保response_received；productionAuthority不得吞数据库异常。个人安全概览只读script envelope.text，Unicode末页不等于已读全文；history_order固定前缀优于时间戳。cacheScopeNamespace不含accessEpoch，导航须另核权限代次。
+
+- [2026-10-26] R-1026-02真实PG/App揭示：读取entryId不是领域UUID，provider call_id与read-40hex回执要按原councilCallID合同分别保留，不能静默筛空；固定候选须用真实trace逐项对导出。人工浏览器fixture20m等待须显式匹配Go超时，第一次10m失败保留，新fixture严格新身份重验及wire4正常收尾才算闭环。
+
+- [2026-10-26] R-1026-02：历史答案会转带旧对象内容，不能只继承memory/report。原attempt的真实读取与继承SourceMap须随答案传到下一次最后门，空依赖要有checked摘要；缺证明则只withhold助手答案、保用户原话。当前Run已保存的纯文本答案也须带checked证明，才能只读重编译。不要用render={}夹具替代真实冻结Hash/Sources。工具更新可能清空functions.store，所有写命令固定绝对workdir。
+
+- [2026-10-26] R-1026-02：标准库源码存在但测试构建缺go/ast/parser产物时，先保原错误，用任务私有GOCACHE/GOTMPDIR重建，不清共享缓存或跳vet。Docker反复中断可复用已存PG二进制启动全新私有dataDir/端口，并分开记录17.11与18.6证据；停止前核PID/port/dataDir，immediate仅用于本次可丢弃测试cluster。

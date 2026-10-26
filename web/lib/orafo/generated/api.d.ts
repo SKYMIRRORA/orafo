@@ -101325,6 +101325,8 @@ export interface components {
                     written: boolean;
                 }[] | null;
                 canvasAgent?: {
+                    /** Format: int64 */
+                    loopPolicyVersion?: number;
                     mode: string;
                     /** Format: int64 */
                     schemaVersion: number;
@@ -104986,6 +104988,8 @@ export interface components {
                 personalAgent?: {
                     branchId?: string;
                     conversationId: string;
+                    /** Format: int64 */
+                    loopPolicyVersion?: number;
                     /** Format: int64 */
                     memoryEpoch: number;
                     memoryRevisions: {
@@ -114917,6 +114921,8 @@ export interface components {
                 written: boolean;
             }[];
             canvasAgent?: {
+                /** Format: int64 */
+                loopPolicyVersion?: number;
                 mode: string;
                 /** Format: int64 */
                 schemaVersion: number;
@@ -118581,6 +118587,8 @@ export interface components {
                 branchId?: string;
                 conversationId: string;
                 /** Format: int64 */
+                loopPolicyVersion?: number;
+                /** Format: int64 */
                 memoryEpoch: number;
                 memoryRevisions: {
                     [key: string]: number;
@@ -121415,6 +121423,8 @@ export interface components {
                 written: boolean;
             }[];
             canvasAgent?: {
+                /** Format: int64 */
+                loopPolicyVersion?: number;
                 mode: string;
                 /** Format: int64 */
                 schemaVersion: number;
@@ -124654,6 +124664,8 @@ export interface components {
             personalAgent?: {
                 branchId?: string;
                 conversationId: string;
+                /** Format: int64 */
+                loopPolicyVersion?: number;
                 /** Format: int64 */
                 memoryEpoch: number;
                 memoryRevisions: {
@@ -131456,6 +131468,8 @@ export interface components {
             written: boolean;
         };
         RuntimeWorkflowSource_orafo_internal_harness_CanvasAgentBindingV1: {
+            /** Format: int64 */
+            loopPolicyVersion?: number;
             mode: string;
             /** Format: int64 */
             schemaVersion: number;
@@ -132658,6 +132672,8 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_harness_PersonalAgentBindingV1: {
             branchId?: string;
             conversationId: string;
+            /** Format: int64 */
+            loopPolicyVersion?: number;
             /** Format: int64 */
             memoryEpoch: number;
             memoryRevisions: {
