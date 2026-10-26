@@ -428,11 +428,13 @@ export async function createDeliveryServer({ root, api, host = '127.0.0.1', cred
   const devSession = credentialPath ? createDevSessionMiddleware({ enabled: true, apiTarget: target, credentialPath, fetchImpl }) : null;
   let cache = { digest: observed.digest, checkedAt: Date.now() };
   let pendingCheck = null;
-  async function binding(pointer) {
+  async function binding(pointer, fresh = false) {
     if (pointer.api.target !== target) fail('API_IDENTITY_CHANGED', 'Frontend API target changed');
-    if (cache.digest === pointer.api.digest && Date.now() - cache.checkedAt < identityCacheMs) return;
-    pendingCheck ??= observeAPI(target, { fetchImpl }).finally(() => { pendingCheck = null; });
-    const current = await pendingCheck;
+    if (!fresh && cache.digest === pointer.api.digest && Date.now() - cache.checkedAt < identityCacheMs) return;
+    // A mutation must observe identity after its own arrival, independently of
+    // cached or already-running read checks. A failed check never forwards it.
+    const current = fresh ? await observeAPI(target, { fetchImpl })
+      : await (pendingCheck ??= observeAPI(target, { fetchImpl }).finally(() => { pendingCheck = null; }));
     cache = { digest: current.digest, checkedAt: Date.now() };
     if (current.digest !== pointer.api.digest) fail('API_IDENTITY_CHANGED', 'Frontend API identity changed');
   }
@@ -443,7 +445,7 @@ export async function createDeliveryServer({ root, api, host = '127.0.0.1', cred
       const current = await readCurrent(root);
       if (!current.value) fail('NO_CURRENT_RELEASE', 'No frontend is published');
       const isAPI = name === 'api/v1' || name.startsWith('api/v1/') || name === 'health' || name.startsWith('health/');
-      if (isAPI || !name.startsWith('assets/')) await binding(current.value);
+      if (isAPI || !name.startsWith('assets/')) await binding(current.value, !['GET', 'HEAD'].includes(req.method));
       if (name === '__orafo/frontend-delivery') {
         if (!['GET', 'HEAD'].includes(req.method)) { reply(res, 405, { code: 'METHOD_NOT_ALLOWED' }); return; }
         reply(res, 200, { format: FORMAT, currentDigest: current.digest, release: current.value.release, source: current.value.source, publishedAt: current.value.publishedAt, apiDigest: current.value.api.digest });

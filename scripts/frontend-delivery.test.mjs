@@ -294,6 +294,120 @@ test('proxy preserves method, raw body, same-origin checks, Cookie and multiple 
   assert.equal(seen[0].body, body);
 });
 
+test('default identity cache never authorizes a mutation after API identity changes or becomes unavailable', async t => {
+  const f = await fixture(t);
+  let currentIdentity = apiIdentity(), unavailable = false, observations = 0;
+  const writes = [];
+  const upstream = http.createServer((req, res) => {
+    if (req.url === '/health/version') {
+      observations += 1;
+      res.writeHead(unavailable ? 503 : 200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(currentIdentity));
+      return;
+    }
+    const chunks = [];
+    req.on('data', chunk => chunks.push(chunk));
+    req.on('end', () => {
+      writes.push({ method: req.method, url: req.url, body: Buffer.concat(chunks).toString('utf8') });
+      res.writeHead(201, { 'Content-Type': 'application/json' });
+      res.end('{"accepted":true}');
+    });
+  });
+  const target = await listen(t, upstream);
+  const candidate = await prepareRelease({ root: f.root, dist: await f.dist('fresh-mutation'), api: target, source: 'fresh-mutation' });
+  await publishRelease({ root: f.root, release: candidate.release, expected: 'none', api: target });
+  // Freeze only Date.now so this is deterministically inside the production
+  // default's cache window; HTTP, timeouts and the upstream are real.
+  const now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const origin = await listen(t, await createDeliveryServer({ root: f.root, api: target }));
+  const before = observations;
+  assert.equal((await rawRequest(origin, '/')).status, 200);
+  assert.equal(observations, before, 'read-only requests retain the bounded identity cache');
+  const body = '{"commandId":"11111111-1111-4111-8111-111111111111","expectedRevision":4}';
+  const post = () => rawRequest(origin, '/api/v1/commands', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body });
+  currentIdentity = { ...apiIdentity(), migrationHead: '137_changed.sql' };
+  const changed = await post();
+  assert.equal(changed.status, 503);
+  assert.equal(JSON.parse(changed.body).code, 'API_IDENTITY_CHANGED');
+  assert.deepEqual(writes, [], 'identity drift must stop the original POST before forwarding');
+  currentIdentity = apiIdentity(); unavailable = true;
+  const failed = await post();
+  assert.equal(failed.status, 503);
+  assert.equal(JSON.parse(failed.body).code, 'API_UNAVAILABLE');
+  assert.deepEqual(writes, [], 'an unavailable identity cannot reuse the successful cached observation');
+  unavailable = false;
+  assert.equal((await post()).status, 201); // explicit caller action, never an automatic replay
+  assert.deepEqual(writes, [{ method: 'POST', url: '/api/v1/commands', body }]);
+  assert.equal(observations, before + 3);
+});
+
+test('a mutation does not borrow an older in-flight read identity check', { timeout: 5000 }, async t => {
+  const f = await fixture(t);
+  let currentIdentity = apiIdentity(), now = Date.now(), holdNext = false, releaseRead;
+  let reached;
+  const readWaiting = new Promise(resolve => { reached = resolve; });
+  let mutations = 0;
+  t.after(() => releaseRead?.());
+  const upstream = http.createServer((req, res) => {
+    if (req.url === '/health/version') {
+      const observed = JSON.stringify(currentIdentity);
+      res.setHeader('Content-Type', 'application/json');
+      if (holdNext) { holdNext = false; releaseRead = () => res.end(observed); reached(); return; }
+      res.end(observed); return;
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') mutations += 1;
+    res.setHeader('Content-Type', 'application/json'); res.end('{"ok":true}');
+  });
+  const target = await listen(t, upstream);
+  const candidate = await prepareRelease({ root: f.root, dist: await f.dist('in-flight'), api: target, source: 'in-flight' });
+  await publishRelease({ root: f.root, release: candidate.release, expected: 'none', api: target });
+  t.mock.method(Date, 'now', () => now);
+  const origin = await listen(t, await createDeliveryServer({ root: f.root, api: target }));
+  now += 1001; holdNext = true;
+  const reading = rawRequest(origin, '/api/v1/status').catch(error => ({ error }));
+  await readWaiting;
+  currentIdentity = { ...apiIdentity(), migrationHead: '137_changed.sql' };
+  try {
+    const response = await rawRequest(origin, '/api/v1/commands', { method: 'POST', headers: { Origin: origin }, body: '{"commandId":"original-id"}' });
+    assert.equal(response.status, 503);
+    assert.equal(JSON.parse(response.body).code, 'API_IDENTITY_CHANGED');
+    assert.equal(mutations, 0);
+  } finally { releaseRead(); }
+  assert.equal((await reading).status, 200);
+});
+
+test('a lost proxied mutation response is never replayed and its original ID can be read explicitly', async t => {
+  const f = await fixture(t);
+  const body = '{"commandId":"22222222-2222-4222-8222-222222222222","text":"保留原请求"}';
+  const writes = [];
+  const upstream = http.createServer((req, res) => {
+    if (req.url === '/health/version') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(apiIdentity())); return; }
+    if (req.method === 'GET' && req.url === '/api/v1/commands/22222222-2222-4222-8222-222222222222') {
+      res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ original: writes[0] })); return;
+    }
+    const chunks = [];
+    req.on('data', chunk => chunks.push(chunk));
+    req.on('end', () => {
+      writes.push({ method: req.method, url: req.url, requestId: req.headers['x-request-id'], body: Buffer.concat(chunks).toString('utf8') });
+      res.destroy(); // the upstream committed, then its response was lost
+    });
+  });
+  const target = await listen(t, upstream);
+  const candidate = await prepareRelease({ root: f.root, dist: await f.dist('original-id'), api: target, source: 'original-id' });
+  await publishRelease({ root: f.root, release: candidate.release, expected: 'none', api: target });
+  const origin = await listen(t, await createDeliveryServer({ root: f.root, api: target }));
+  const response = await rawRequest(origin, '/api/v1/commands', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'X-Request-ID': 'original-request-id' }, body });
+  assert.equal(response.status, 502);
+  assert.equal(JSON.parse(response.body).code, 'API_PROXY_UNAVAILABLE');
+  const original = { method: 'POST', url: '/api/v1/commands', requestId: 'original-request-id', body };
+  assert.deepEqual(writes, [original]);
+  const recovered = await rawRequest(origin, '/api/v1/commands/22222222-2222-4222-8222-222222222222');
+  assert.equal(recovered.status, 200);
+  assert.deepEqual(JSON.parse(recovered.body), { original });
+  assert.deepEqual(writes, [original], 'manual GET recovery must not create a second mutation');
+});
+
 test('server refuses an API identity change without serving a different backend silently', async t => {
   const f = await fixture(t);
   await f.publish((await f.prepare('first')).release);
