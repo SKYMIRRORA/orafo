@@ -2,6 +2,93 @@
   "version": 1,
   "bugs": [
     {
+      "id": "agent-wave2-projection-transient-open-20261026",
+      "timestamp": "2026-10-26T08:59:24.718Z",
+      "error_message": "features:build reported Windows UNKNOWN opening generated snapshot.json; check then correctly rejected stale preview.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "Transient filesystem access failure; the cause was not established as a product logic defect.",
+      "fix": "Preserved failed tool output, regenerated the same projections on the next invocation and ran features:check successfully. No check or source contract was weakened.",
+      "tags": [
+        "R-1026-02",
+        "environment",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:59:24.718Z"
+    },
+    {
+      "id": "agent-wave2-workdir-and-pg-start-wait-20261026",
+      "timestamp": "2026-10-26T08:56:14.231Z",
+      "error_message": "Two gofmt invocations used root-relative paths from explicit backend workdir; private pg_ctl start wait expired during native WAL recovery.",
+      "file": "docs/handoffs/R-1026-02-agent-harness-design.md",
+      "root_cause": "The shell workdir and relative formatting paths were inconsistent; old disposable-cluster WAL recovery exceeded pg_ctl default wait.",
+      "fix": "Use internal/... relative to backend for formatting, preserve failed command output, confirm the same task-owned postmaster eventually became ready, and never spawn a second server. Shutdown identity used normalized pidfile/dataDir/port/executable and pg_ctl status after a slash-sensitive CommandLine check refused.",
+      "tags": [
+        "R-1026-02",
+        "environment",
+        "workdir"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-26T08:56:14.231Z"
+    },
+    {
+      "id": "agent-plan-completed-producer-current-policy-20261026",
+      "timestamp": "2026-10-26T08:56:14.231Z",
+      "error_message": "Independent review found completed upstream evidence was gated by the producer current policy before resolving immutable original proof.",
+      "file": "backend/internal/harness/drama_task_plan.go",
+      "root_cause": "The loop treated a completed source step like a new pending dispatch, so disabling the writer could block a valid reviewer of its retained artifact.",
+      "fix": "Validate original output proof first and mark completed without resolving the current producer definition. Pending work still checks current policy; a real PG control publishes and disables the writer while review stays ready.",
+      "tags": [
+        "R-1026-02",
+        "plan",
+        "immutable-output"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:56:14.231Z"
+    },
+    {
+      "id": "agent-plan-default-draft-clears-old-prepare-20261026",
+      "error_message": "Real App recovery control reproduced a restored ordinary preparation losing its execution confirmation without any POST.",
+      "file": "web/components/canvas/drama-task-plan.tsx",
+      "root_cause": "Default plan draft edit/basis effects called the parent onSelection(null) even when no plan step was selected.",
+      "fix": "Only notify automatic selection invalidation when a selected plan step exists; disable plan draft recovery during an existing preparation. Preserve the original ordinary prepare GET recovery and add a browser control.",
+      "timestamp": "2026-10-26T08:43:13.431Z",
+      "tags": [
+        "R-1026-02",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:13.431Z"
+    },
+    {
+      "id": "agent-professional-local-diff-empty-digest-20261026",
+      "error_message": "Three initial professional unit tests used out-of-range JSON numbers and exposed empty digest equality in local payload diff.",
+      "file": "backend/internal/harness/drama_professional_review.go",
+      "root_cause": "The canonical hash rejects unsafe JSON numbers; comparing two empty hashes could silently equate different fields.",
+      "fix": "Require a real candidate digest and compare UseNumber-decoded canonical JSON bytes in the local diff. Keep exact source contracts and use valid unit fixtures. Plan source/output hash failures also fail closed.",
+      "timestamp": "2026-10-26T08:43:13.431Z",
+      "tags": [
+        "R-1026-02",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:13.431Z"
+    },
+    {
+      "id": "agent-plan-http-fixture-and-body-metadata-20261026",
+      "error_message": "First plan PG HTTP fixture lacked ProjectAccess; second contract test found missing x-orafo-request-body-max-bytes.",
+      "file": "backend/internal/harness/drama_task_plan_pg_test.go",
+      "root_cause": "The new test installed identity but omitted the existing project access hook; the new read-only POST omitted the published 256KiB contract extension.",
+      "fix": "Reuse the real fixture authority callback, retain product access checks, and publish the existing strict body limit with a valid example and typed request validation.",
+      "timestamp": "2026-10-26T08:43:13.431Z",
+      "tags": [
+        "R-1026-02",
+        "wave2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:43:13.431Z"
+    },
+    {
       "id": "unfinished-main-reconcile-auth-and-recovered-edit-20261025",
       "timestamp": "2026-10-25T10:16:00.576Z",
       "error_message": "Merge-focused regressions found a background snapshot GET during held local recovery, and disposal reported as a generic auth failure.",

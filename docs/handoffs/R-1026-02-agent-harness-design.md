@@ -88,3 +88,47 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 最终环境与清理补记：末轮共享Go缓存曾报go/ast、go/parser cannot find package；标准源码存在且go list可读。未清共享缓存，改用本任务独立GOCACHE/GOTMPDIR，保正常vet与全部测试后在独立17.11得到38顶层/47子例零失败零跳过。确切外部缓存异常原因未证明，失败原件保留。Docker原容器已按完整ID再次stop并回读exited；native私有cluster快停60秒未结束，核原PID75760、55861及绝对dataDir后，仅对本次可丢弃测试cluster执行immediate停止，原postmaster.pid消失、端口无监听，未触旧库或共享服务。
 
 2026-10-26第二轮：用户明确‘继续’，沿本编号接任务计划与选定专业审阅闭环。开工先正常合入origin/master=6e1770fd，保EPUB导入、原保存身份及协作部署回执；仅集中记录/生成投影有冲突，正文按双边内容和逐ID三方合并，规范/双TS/CLI目录重生。此处为同步基线，新增计划与审阅接线尚在实施，不据合并报验收或部署。
+
+
+## 2026-10-26 用户“继续” 第二批交付
+
+### 原话、范围与Git
+
+用户只说“继续”，沿R-1026-02已授权开发接续，不新编号、不改为单纯设计。任务树仍为C:/Users/qianye/.codex/worktrees/agent-harness-design/orafo，分支codex/agent-harness-design-20261026。本轮先正常合入origin/master 6e1770fd，得到9f8f4265，保留EPUB与原协作回执；旧源码树2041f1a5及其WIP未改。收尾fetch另见origin/master 63d00695的时间线音频/同步审计/CodeGraph记录，未把这些后到变更混入本批验收。实际本批提交和推送回读以本节所在任务分支历史及GitHub分支SHA为准。
+
+本轮收到新的AGENTS指令，已核任务树和原树均无.codegraph目录，按要求跳过CodeGraph、不擅自索引。无新增密钥、迁移、模型接入或服务部署。
+
+### 可用接线与实际接收方
+
+| 操作 | 原接线与消费方 | 当前档与边界 |
+| --- | --- | --- |
+| 有限任务计划 | DramaTaskPlanPanel→plan-proposals/validate→显式ready选择→原prepare/admit；原PlanOrigin固定在原快照/TaskBinding并参与InputDigest。真实原writer输出可解锁原script.audit准备，再沿原handoff接收 | 有边界；最多16步/并发1，无自动调度。只读校验业务表计数不增加；刷新不复活选择/批准；原普通prepare GET恢复保持 |
+| 依赖与恢复 | 原intent/localId/task/current generation/Run/artifact/source共同证明completed。已完成producer停用后仍可独立审校其原结果；新待执行步骤继续核现行配置。已有原任务须核原编号 | 通用任务图编译和专用rework/recheck/director输入适配未开。原prepare唯一binding本已防newPlan重复；新增原prepare-use串行诊断在换admitID时返回原ID，原command先恢复 |
+| 专业文字独审 | professional.episode_writer→professional.script_reviewer candidateReview v1→2个原finding→同writer TaskID generation2局部返工→完整独立复验→2个服务端closure→原handoff | 库里有；4个Run、3个TaskID、15次本机loopback。只允许原JSON Pointer字段和本代evidence变化；旧36岗模式、Reviewer元数据、原正文/旧候选保持。普通专业UI和canonical回套未接 |
+
+详细系统关联、DTO、作用边界和源码落点补在17b第八节。D-HARN-001进有边界，D-HARN-004进库里有；原恢复/补读/事项/固定人评状态不扩大。
+
+### 实际验证和失败保全
+
+证据全部在任务树.local/r1026-02-execution，未提交。PG使用本任务自有17.11 native数据目录与loopback55861，供应商全为本机模拟，不加载商业凭据。以下各组是专项，未运行整个后端测试集。
+
+| 检查 | 最终实跑结果 | 证据 |
+| --- | --- | --- |
+| 计划、旧HTTP及公开合同 | harness9顶层/17子例，43.985s；httpapi11顶层/119子例，5.367s；均0fail/skip。含真实writer三步、原产物→review准备、无业务写校验、跨actor/伪造产物/来源变动、producer停用正控、新admitID拒绝与原ID恢复 | task-plan-sealed.jsonl |
+| 实际HTTP准备回执 | 1项PG/HTTP，14.099s，0fail/skip；从实际validate响应到原prepare HTTP，完整planSelection回读，继续原事务准入和真实候选消费 | task-plan-http-roundtrip.jsonl |
+| 专业旧模式/新协议 | drama4顶层/36子例+harness10顶层/80子例，0fail/skip；harness122.912s，旧36岗108次loopback完整兼容 | professional-review-second.jsonl |
+| 专业最终邻近回归 | 12顶层/49子例，44.317s，0fail/skip；新链15次、原ID prepare/admit/step/rework/handoff重放、旧文字链8次、完整finding复验和结算撤权保护 | professional-review-final.jsonl |
+| 全前端与构建 | 4349pass/3既有skip；263测试文件pass/2既有skip，16.98s，Studio检查通过；最终tsc/Vite2754模块构建通过。新邻近3文件130项通过 | round2-web-tests-sealed.log、round2-web-build-sealed.log |
+| 实际App+模拟API | 7项37.4s，0fail/skip；1440/390/320显式校验选择、原草稿恢复、重新核对失效、刷新不复活选择、原稿不一致零POST、普通旧prepare原ID恢复。正常每例1 validation POST+1明确prepare POST、0admit/自动prepare。主代理目视新计划三宽可读、无横向溢出 | task-plan-browser/final-seven-results.json、validation-scope.json；另3项只截图复跑17.4s |
+| 构建与CLI | go build -p2 ./...通过；Go规范、两份TS用openapi-typescript7.13.0再生；804实际/文档操作、736路径、2139schema，0漏路由；CLI169pass/4既有skip | round2-go-build-sealed.log、round2-cli-tests.log与catalog check |
+| 进度和入库 | features118模块/109需求/798细项/337关系生成及check通过；历史38/26/14缺口保留，data:home:check提交前再核 | 生成投影与最终Git检查 |
+
+首次plan HTTP夹具漏ProjectAccess，没有放宽产品鉴权；随后OpenAPI先漏256KiB扩展，再遇旧测试将所有POST视为写命令，补元数据并为只读校验专门验证不接受commandId。全部原first/second/final红JSONL保留，sealed组全绿。专业首轮3纯测试暴露不安全大数夹具及空digest比较，改UseNumber精确bytes/非空来源摘要，保原红例。页面原prepare恢复正控先在旧封包复现红，再窄修计划effect的父级失效回调；ordinary-recovery-red-results及trace保留。独立二审另修已完成producer不应重新解析现行定义的误拦，真实API禁用writer后review仍ready正控通过。
+
+### 环境清理与下一步
+
+任务native PG63268经pidfile绝对dataDir/55861/已知postgres.exe路径及pg_ctl status核对后，fast shutdown在8秒内完成；pidfile已消失，55861/5311/5287/8886/55761无监听。未启停共享API/worker/数据库，旧Docker测试容器未重启。首次pg_ctl默认等待在恢复期间超时，旧native WAL恢复153秒后实际ready；没有因此重复启动。一次CommandLine斜杠匹配拒绝停机后改用原pidfile/可执行文件/pg_ctl status核对，原拒绝记录保留。
+
+剩余工作是普通专业UI与canonical产物适配、其他专业/媒体实际观察、通用调度和团队Experiment适配，以及有明确本轮模型/价目批准后的真实品质评测。共享部署与主线集成按当前协作/部署规范单列处理，不能把本批提交或模拟质量当已上线。
+
+收口投影：17册补两条实际接线后，六条细项source.line按真实anchor更新。一次features:build在Windows打开snapshot.json时报UNKNOWN，随后check正确报过期；原失败保留，下一次同源生成与check均通过，未降检查或删除源数据。

@@ -131,7 +131,7 @@ func dramaProfessionalRead(binding DramaTaskBinding, args json.RawMessage, callI
 		return nil, invocationError("DRAMA_TEAM_REQUIRED", "专业任务必须使用明确启用的固定岗位配置")
 	}
 	for _, source := range binding.Resources {
-		if source.InputRefID != in.InputRefID || source.InputRefID != "professional-source" {
+		if source.InputRefID != in.InputRefID || !professionalReadableResource(binding, source) {
 			continue
 		}
 		if !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
@@ -161,7 +161,7 @@ func validateProfessionalEvidence(binding DramaTaskBinding, payload json.RawMess
 	refs := map[string]string{}
 	reads := map[string]string{}
 	for _, source := range binding.Resources {
-		if source.InputRefID == "professional-source" {
+		if professionalReadableResource(binding, source) {
 			refs[source.InputRefID] = source.Digest
 		}
 	}
@@ -172,15 +172,33 @@ func validateProfessionalEvidence(binding DramaTaskBinding, payload json.RawMess
 		}
 		reads[read.Coverage.ReadReceiptID] = read.InputRefID
 	}
-	if len(refs) != 1 || len(in.Evidence.SourceRefIDs) != 1 || in.Evidence.SourceRefIDs[0] != "professional-source" || len(in.Evidence.ReadReceiptIDs) == 0 {
+	if len(refs) == 0 || len(in.Evidence.SourceRefIDs) != len(refs) || len(in.Evidence.ReadReceiptIDs) == 0 {
 		return invocationError("DRAMA_READ_REQUIRED", "结果必须引用实际读取的固定来源和原回执")
 	}
 	seen := map[string]bool{}
+	for _, id := range in.Evidence.SourceRefIDs {
+		if refs[id] == "" || seen[id] {
+			return invocationError("DRAMA_READ_REQUIRED", "结果须逐项引用本次全部固定专业来源")
+		}
+		seen[id] = true
+	}
+	seen = map[string]bool{}
+	covered := map[string]bool{}
 	for _, id := range in.Evidence.ReadReceiptIDs {
-		if seen[id] || reads[id] != "professional-source" {
+		if seen[id] || refs[reads[id]] == "" {
 			return invocationError("DRAMA_READ_REQUIRED", "结果引用了未读取、重复或其他代次回执")
 		}
 		seen[id] = true
+		covered[reads[id]] = true
+	}
+	if len(covered) != len(refs) {
+		return invocationError("DRAMA_READ_REQUIRED", "结果缺少本次候选或旧产物的真实读取回执")
+	}
+	if err := validateProfessionalCandidateReview(binding, payload); err != nil {
+		return err
+	}
+	if err := validateProfessionalReworkLocality(binding, payload); err != nil {
+		return err
 	}
 	var document any
 	if err := json.Unmarshal(payload, &document); err != nil {

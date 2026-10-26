@@ -1368,3 +1368,7 @@ budget_tokens: 2000
 2026-10-26，R-1025-03部署经验：实际PG18主库全DDL须与恢复库独立比对；custom dump恢复可能为community_follows四个NOT NULL约束自动加1后缀。只在锁定owned恢复库核四定义/目标名后精确更名，使全DDL等于main；不能降掉约束名检查或改main。后台knowledge定时刷新会前进5条时间路径，静止切换前需新完整备份，旧plan/失败证据全留。
 
 2026-10-26，R-1025-03主站验收：用户要求实际部署与保数据，应沿真实冻结版最小闭包、root串行启停/主库写，先备份/真实恢复+DDL等同再开worker/Web。零费用也能用原text.prepare+asset.inspect做真实Production双岗；不把本地确定性执行冒模型生成质量。研究prepare缺工具503是准入前明确拒绝，不留unknown；原只读billing/quote价表预览不当真实建单/费用。主站有边界，规则/完整证据沿固定交接。
+
+- [2026-10-26 R-1026-02] 有限计划报告不等于任务状态或批准。依赖完成须原intent/localId/Task/当前generation/Run和真实artifact；原prepare唯一binding已防重复newPlan，新增诊断在prepare-use advisory后返回原ID。同连接Tx检查不能再取pool；source/output摘要为空须fail-closed。新计划自身edit/basis effect只有已选计划时才能通知父级失效，不能清普通旧prepare的GET恢复确认。专业局部payload差异用UseNumber精确JSON bytes，不能比较两个无效空hash；JSON Pointer只定位本代payload，不当canonical块身份。
+
+- [2026-10-26 R-1026-02第二批] 已完成上游候选先核原binding/源/Task代次/Run/产物，不用producer当前定义重解释历史；停writer只禁止新写作，reviewer现行有效仍可审原结果。只读大POST不需要业务commandId，但仍严格身份/CSRF/256KiB；OpenAPI共用写入测试须显式验证此例拒绝commandId，不能给所有POST假造原操作身份。Windows PostgreSQL pidfile与pg_ctl输出用正斜杠，路径比较应Normalize，不因CommandLine字符串未匹配盲停。
