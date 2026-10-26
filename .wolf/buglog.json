@@ -2,6 +2,81 @@
   "version": 1,
   "bugs": [
     {
+      "id": "audit-recursive-merge-base-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Recursive merge produced a virtual JSON base containing Temporary merge branch markers.",
+      "file": ".wolf/buglog.json",
+      "root_cause": "Criss-cross integration histories can make stage1 itself non-JSON; the local resolver initially assumed a parseable JSON base.",
+      "fix": "Use verified actual common ancestor51f20b1e, preserve both ID sets, inspect21 scalar conflicts (all source line offsets) and regenerate anchored projections. Retain raw failure logs; final diff-check also trims redundant EOF blank lines.",
+      "tags": [
+        "R-1026-04",
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-ipv6-special-use-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "IPv6 special-use prefixes remained allowed although Go IsGlobalUnicast returns true.",
+      "file": "backend/internal/netpolicy/public.go",
+      "root_cause": "The conservative HTTP destination policy omitted6 precise IANA special-use allocations, including the distinct dummy prefix.",
+      "fix": "Add only exact prefixes, preserve public anycast/AMT/AS112 controls and original TUN option;12 red boundaries become green, six packages1150PASS/13 original skips.",
+      "tags": [
+        "R-1026-04",
+        "network",
+        "ipv6"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-lan-uuid-omitted-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Audited main omitted the secure UUID fallback already implemented on the old HTTP branch.",
+      "file": "web/lib/browser-crypto.ts",
+      "root_cause": "The old branch was not patch-equivalent and its actual three source paths never entered main.",
+      "fix": "Integrate a17487ac narrowly, install before app modules, preserve native randomUUID and use fresh getRandomValues with UUIDv4 bits;6 regressions pass.",
+      "tags": [
+        "R-1026-04",
+        "integration",
+        "uuid"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-workspace-wrong-run-denial-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "An old Python observation hid or permanently denied a different current Run.",
+      "file": "web/components/assistant/workspace-execution.tsx",
+      "root_cause": "The continuation read mutable resultRun.current after await and treated temporary non-success as permanent source withdrawal.",
+      "fix": "Capture original identity, fence both outcomes, and persist denial only for explicit withdrawal of that original Run; browser controls preserve revocation and pending recovery.",
+      "tags": [
+        "R-1026-04",
+        "interaction",
+        "identity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-web-stale-observation-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Old web detail success/failure replaced a newer selected Run and its result.",
+      "file": "web/components/assistant/execution-workbench.tsx",
+      "root_cause": "Background reads captured identity too late and explicit failures escaped after supersession/unmount.",
+      "fix": "Fence every success and failure with fixed Run/request version;12 real-component browser regressions and133 targeted units pass.",
+      "tags": [
+        "R-1026-04",
+        "interaction",
+        "race"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
       "id": "audit-validation-environment-20261026",
       "timestamp": "2026-10-26T10:00:11.006Z",
       "error_message": "Audit helper failed on native-pipe encoding, invalid detail ID, native module lock and stale projection.",

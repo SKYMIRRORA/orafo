@@ -31,3 +31,34 @@ func TestPublicDestinationPolicy(t *testing.T) {
 		t.Fatal("invalid or interface-scoped destination admitted")
 	}
 }
+
+func TestPublicDestinationIANAIPv6SpecialUse(t *testing.T) {
+	// These ranges are special-use destinations, not ordinary public HTTP
+	// origins. IsGlobalUnicast alone admits them. ORCHIDv2 is an overlay
+	// identifier (RFC 7343), despite its registry reachability flag.
+	for _, raw := range []string{
+		"100:0:0:1::", "100:0:0:1:ffff:ffff:ffff:ffff",
+		"2001:2::", "2001:2:0:ffff:ffff:ffff:ffff:ffff",
+		"2001:10::", "2001:1f:ffff:ffff:ffff:ffff:ffff:ffff",
+		"2001:20::", "2001:2f:ffff:ffff:ffff:ffff:ffff:ffff",
+		"3fff::", "3fff:fff:ffff:ffff:ffff:ffff:ffff:ffff",
+		"5f00::", "5f00:ffff:ffff:ffff:ffff:ffff:ffff:ffff",
+	} {
+		t.Run("blocked-"+raw, func(t *testing.T) {
+			ip := netip.MustParseAddr(raw)
+			t.Logf("Go IsGlobalUnicast=%t", ip.IsGlobalUnicast())
+			if IsPublicAddr(ip) || IsPublicIP(net.ParseIP(raw)) {
+				t.Fatal("special-use destination admitted as a public HTTP origin")
+			}
+		})
+	}
+	// Do not reject the entire IETF 2001::/23 assignment to cover its
+	// special-use children: it also contains globally reachable allocations.
+	for _, raw := range []string{"2001:1::1", "2001:1::2", "2001:1::3", "2001:3::1", "2001:4:112::1", "2620:4f:8000::1", "2001:4860:4860::8888", "2606:4700:4700::1111"} {
+		t.Run("public-"+raw, func(t *testing.T) {
+			if !IsPublicAddr(netip.MustParseAddr(raw)) || !IsPublicIP(net.ParseIP(raw)) {
+				t.Fatal("globally reachable IPv6 control rejected")
+			}
+		})
+	}
+}

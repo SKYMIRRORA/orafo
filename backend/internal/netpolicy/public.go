@@ -28,9 +28,18 @@ var nonPublicPrefixes = [...]netip.Prefix{
 	netip.MustParsePrefix("64:ff9b::/96"),
 	netip.MustParsePrefix("64:ff9b:1::/48"),
 	netip.MustParsePrefix("100::/64"),
+	netip.MustParsePrefix("100:0:0:1::/64"), // RFC 9780 dummy prefix
 	netip.MustParsePrefix("2001::/32"),
+	netip.MustParsePrefix("2001:2::/48"), // RFC 5180 benchmarking
+	// ORCHIDs are overlay endpoint identifiers, not ordinary IPv6 HTTP
+	// locators (RFC 7343); do not infer HTTP origin safety from the IANA
+	// registry's Globally Reachable flag for ORCHIDv2.
+	netip.MustParsePrefix("2001:10::/28"),
+	netip.MustParsePrefix("2001:20::/28"),
 	netip.MustParsePrefix("2001:db8::/32"),
 	netip.MustParsePrefix("2002::/16"),
+	netip.MustParsePrefix("3fff::/20"), // RFC 9637 documentation
+	netip.MustParsePrefix("5f00::/16"), // RFC 9602 SRv6 SIDs
 }
 
 // IsPublicAddr rejects local, reserved and translation destinations. Unmap
