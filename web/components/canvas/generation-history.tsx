@@ -58,12 +58,13 @@ function HistoryPreview({ asset }: { asset: WorkspaceAsset }) {
   </span>;
 }
 
-export function GenerationHistoryDialog({ open, onOpenChange, project, candidates, onOpenAsset }: {
+export function GenerationHistoryDialog({ open, onOpenChange, project, candidates, onOpenAsset, onOpenRun }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   project: Project;
   candidates: Record<string, Candidate[]>;
   onOpenAsset: (asset: WorkspaceAsset) => void;
+  onOpenRun?: (runId: string, takeId?: string) => void;
 }) {
   const [media, setMedia] = useState<HistoryMedia>("all");
   const [order, setOrder] = useState<HistoryOrder>("desc");
@@ -176,12 +177,12 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
             : groups.map(group => <section className="generation-history-group" key={group.date} aria-label={group.date}>
               <h3><span>{group.date}</span><small>{group.items.length} 项</small></h3>
               <div className="generation-history-grid">
-                {group.items.map(asset => <button type="button" className="generation-history-card" key={asset.id}
+                {group.items.map(asset => <div className="generation-history-entry" key={asset.id}><button type="button" className="generation-history-card"
                   aria-label={`${asset.title || "未命名素材"} · ${mediaNames[asset.media]}${asset.adopted ? " · 已采用" : ""}${asset.canFocus !== false && asset.cardId ? " · 定位画布节点" : " · 未挂到画布节点"}`}
                   title={`${asset.title || "未命名素材"} · ${mediaNames[asset.media]}`}
                   onClick={() => { locating.current = asset.canFocus !== false && Boolean(asset.cardId); onOpenAsset(asset); }}>
                   <HistoryPreview asset={asset} />
-                </button>)}
+                </button>{asset.runId && asset.takeId && onOpenRun && <button type="button" className="generation-history-trace" data-trace-run={asset.runId} data-trace-take={asset.takeId} onClick={() => onOpenRun(asset.runId!, asset.takeId)}>查看原任务去向</button>}</div>)}
               </div>
             </section>)}
       </div>
