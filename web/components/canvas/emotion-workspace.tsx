@@ -10,6 +10,8 @@ import { useDraftPosition } from "@/lib/orafo/use-draft-position";
 import { activateEmotionDraftOwner, emotionDurableDraft, emotionOwnerKey, emotionScopeKey, emotionViewSourceKey, forgetEmotionPageDraft, parseEmotionEditorView, parseEmotionPageDraft, protectEmotionPageUnload, readEmotionPageDraft, restoreEmotionPageDraft, stashEmotionPageDraft, type EmotionDraftOwner, type EmotionPageDraft } from "@/lib/orafo/emotion-draft-cache";
 import { anchorEmotionSelection, domEmotionSelection, emotionDraft, emotionDraftKey, emotionErrorMessage, emotionSourceNeedsRefresh, emptyEmotionDraft, loadEmotionDesign, rebindEmotionDraft, reviewEmotionDesign, saveEmotionDesign, scalarEmotionSelection, EmotionDesignError, type EmotionContext, type EmotionDraft, type EmotionIntent } from "@/lib/orafo/emotion-design";
 import "./emotion-workspace.css";
+import { EmotionComparison } from './emotion-comparison';
+import { getSessionScope } from '@/lib/orafo/session-scope';
 
 export type EmotionWorkspaceProps = { project: Project; branchId: string; onBeforeMutation: () => Promise<boolean>; onRefresh?: () => Promise<void> | void; onClose: () => void };
 const FEELINGS = ["打脸反转", "温柔一刀", "治愈", "热血", "开心", "痛苦", "迷茫", "思考", "醒悟"];
@@ -25,6 +27,7 @@ export function EmotionWorkspace(props: EmotionWorkspaceProps) {
   const [recordId, setRecordId] = useState(""), [busy, setBusy] = useState("正在读取"), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [blockIndex, setBlockIndex] = useState(0), [selected, setSelected] = useState<string[]>([]), [selection, setSelection] = useState({ start: 0, end: 0 });
   const [rebind, setRebind] = useState(false), [custom, setCustom] = useState(""), [discard, setDiscard] = useState<"close" | "refresh" | null>(null);
+  const [comparisonOpen,setComparisonOpen] = useState(false);
   const original = useRef<HTMLTextAreaElement>(null), live = useRef(props), mounted = useRef(true), lock = useRef(false);
   const liveOwner = useRef(ownerKey), editing = useRef<{ owner: EmotionDraftOwner; value: EmotionPageDraft; dirty: boolean } | null>(null);
   live.current = props;
@@ -175,7 +178,7 @@ export function EmotionWorkspace(props: EmotionWorkspaceProps) {
       </fieldset>
       <fieldset disabled={!!busy} className="emotion-section"><legend>关键节拍</legend><p className="emotion-help">从真实原稿选中文字。节拍排列表示呈现顺序，人物选择不适用时可留空。</p><div className="emotion-writing"><div className="emotion-source">
         {context.blocks.length > 1 && <label>原文块<select aria-label="选择原文块" value={blockIndex} onChange={e => { setBlockIndex(Number(e.target.value)); setSelection({ start: 0, end: 0 }); }}>{context.blocks.map((b, i) => <option key={b.id ?? i} value={i}>{i + 1} · {Array.from(b.text).slice(0, 28).join("") || "空白块"}</option>)}</select></label>}
-        <textarea ref={original} data-draft-field={`source-${block?.id ?? blockIndex}`} readOnly className="emotion-original" aria-label="用于标记的原文" value={block?.text ?? ""} placeholder="先在剧本中写入原文，再回来标记。" onSelect={e => { try { setSelection(domEmotionSelection(block?.text ?? "", e.currentTarget.value, e.currentTarget.selectionStart, e.currentTarget.selectionEnd)); } catch { setSelection({ start: 0, end: 0 }); } }} />
+        <textarea ref={original} data-draft-field={`source-${block?.id ?? blockIndex}`} readOnly className="emotion-original" aria-label="用于标记的原文" value={block?.text.replace(/\r\n?/g,'\n') ?? ""} placeholder="先在剧本中写入原文，再回来标记。" onSelect={e => { try { setSelection(domEmotionSelection(block?.text ?? "", e.currentTarget.value, e.currentTarget.selectionStart, e.currentTarget.selectionEnd)); } catch { setSelection({ start: 0, end: 0 }); } }} />
         <button type="button" className="emotion-primary" disabled={selection.end <= selection.start || draft.beats.length >= 64} onClick={() => void mark()}>标记所选文字为关键节拍</button></div>
         <ol className="emotion-beats">{draft.beats.map((beat, i) => <li key={beat.id}><div className="emotion-row"><label className="emotion-inline"><input type="checkbox" aria-label={`审校节拍${i + 1}`} checked={selected.includes(beat.id)} onChange={e => setSelected(s => e.target.checked ? [...s, beat.id] : s.filter(id => id !== beat.id))} />节拍 {i + 1}</label><div className="emotion-actions"><button type="button" aria-label={`上移节拍${i + 1}`} disabled={!i} onClick={() => move(beat.id, -1)}>上移</button><button type="button" aria-label={`下移节拍${i + 1}`} disabled={i === draft.beats.length - 1} onClick={() => move(beat.id, 1)}>下移</button><button type="button" onClick={() => remove(beat.id)}>移除</button></div></div>
           <blockquote>{beat.anchor.quote}</blockquote>{(beat.anchor.sourceKind !== context.source.kind || beat.anchor.sourceId !== context.source.id || beat.anchor.sourceRevision !== context.source.revision) && <p className="emotion-help">引用来自旧稿，保留标记待核对。</p>}<div className="emotion-actions"><button type="button" onClick={() => locate(beat.id)}>定位节拍{i + 1}原文</button><button type="button" disabled={selection.end <= selection.start} onClick={() => void mark(beat.id)}>用当前选段重新定位节拍{i + 1}</button></div>
@@ -189,7 +192,17 @@ export function EmotionWorkspace(props: EmotionWorkspaceProps) {
       </fieldset>
       <section className="emotion-section" aria-label="局部结构审校"><h3>局部审校</h3><p className="emotion-help">核对所选节拍及关联的信息关系，检查结构和原文引用。不补写情节、不预测热度，也不代替真实观众反馈。媒介选项只记录创作意图。</p><div className="emotion-actions"><button type="button" className="emotion-primary" disabled={!!busy || stale || foreign || !selected.length} onClick={() => void mutate("review")}>{dirty ? "保存并审校选中节拍" : "审校选中节拍"}</button><span>已选 {selected.length} / {draft.beats.length}</span></div>
         {dirty && context.record?.design.review && <p className="emotion-help">设计已修改，原审校只对应旧保存版本。</p>}{review ? <div className="emotion-review"><p>结构检查：{review.beatIds.length}条节拍，{review.findings.length}项待核对</p>{review.findings.length ? <ul>{review.findings.map(f => <li key={f.id}><strong>{f.severity === "warning" ? "需核对" : "可补充"}</strong><p>{f.message}</p>{f.beatId && <button type="button" onClick={() => locate(f.beatId!)}>回到对应原文</button>}</li>)}</ul> : <p>本次未列出结构问题。创意质量和实际感受仍需评阅。</p>}</div> : <p className="emotion-empty">尚无与当前保存版本对应的审校结果。</p>}
-      </section><footer className="emotion-footer"><p>设计随项目保存，原稿保持原样。新制作、采用和交付继续使用原流程。</p><button type="button" className="emotion-primary" disabled={!!busy || stale || foreign || !dirty} onClick={() => void mutate("save")}>保存创作意图</button></footer>
+      </section>
+      <div className="emotion-actions"><button type="button" aria-expanded={comparisonOpen} onClick={() => setComparisonOpen(value => !value)}>{comparisonOpen ? '收起文字修改比较' : '比较文字修改'}</button></div>
+      {comparisonOpen && <EmotionComparison scope={scope} isCurrent={() => active()} onReturn={props.onClose} onLocate={(anchor,sourceHash) => {
+        if (!context || anchor.sourceId !== context.source.id || anchor.sourceRevision !== context.source.revision || sourceHash !== context.source.sha256) { setError('原文已更新，请重新读取后定位。'); return; }
+        const index = anchor.blockId ? context.blocks.findIndex(b => b.id === anchor.blockId && b.revision === anchor.blockRevision && b.sha256 === anchor.blockSHA256) : 0;
+        const target = context.blocks[index];
+        if (!target || Array.from(target.text).slice(anchor.start,anchor.end).join('') !== anchor.quote) { setError('原文引用已变化，没有猜测新位置。'); return; }
+        const range = scalarEmotionSelection(target.text,anchor.start,anchor.end), generation = getSessionScope().generation; setBlockIndex(index);
+        requestAnimationFrame(() => { if (!active() || getSessionScope().generation !== generation) return; const box = original.current; if (box) { box.focus(); box.setSelectionRange(range.start,range.end); box.scrollIntoView({block:'center'}); } });
+      }} />}
+      <footer className="emotion-footer"><p>设计随项目保存，原稿保持原样。新制作、采用和交付继续使用原流程。</p><button type="button" className="emotion-primary" disabled={!!busy || stale || foreign || !dirty} onClick={() => void mutate("save")}>保存创作意图</button></footer>
     </>}
   </section>;
 }
