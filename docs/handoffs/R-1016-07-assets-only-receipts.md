@@ -27,7 +27,7 @@ backup-assets --mode=verify --receipt-action=resume --receipt-id=<同UUID> --aut
 - 成功/原成功查询输出安全JSON并exit0；已知failed或pending输出原JSON、exit1；拒绝/依赖或提交结果未核实输出不含路径和凭据的提示、exit2。mode违规exit1。退出码不授权自动重试。
 - JSON严格单值、UTF-8、精确字段和大小写，拒重复键、null、嵌套伪造状态、未知字段、不完整/重复asset ID、混WS、非整数或冲突对象元数据。最多4MiB、10000记录、单次唯一对象总计1TiB；有效Unicode与字面反斜杠保持，孤立代理拒绝。
 - 每条记录的asset ID/WS/key/hash/size必须匹配当前DB登记；多个不同登记可共享同WS、同hash/size的CAS对象，只读一次对象，记录数与唯一对象数分开。路径布局沿现verify的 `root/workspace/hash-prefix/hash`，不自动寻找另一个目录或回退到写入模式。
-- 文件阶段只读。所有目录分量从已打开父句柄逐级锚定，Lstat拒绝symlink/junction并核同一文件身份，防根目录替换；对象路径由已核UUID/hash构成，OpenRoot防逃逸。只核实际字节大小与SHA-256，不以mtime认定有效备份，不删除原件或共享CAS。
+- 文件阶段只读。绝对根路径的各级目录从已打开父句柄逐级锚定，Lstat与已打开目录核同一身份，防根路径替换；根内对象路径由已核UUID/hash构成，各分量Lstat拒绝已观测symlink/junction并由OpenRoot约束读取不逃逸。对象段不是逐个长期持有目录句柄，这不是保证整棵目录不变或所有对象处于同一原子时点的快照。只核此次实际读取的字节大小与SHA-256，不以mtime认定有效备份，不删除原件或共享CAS。
 
 ## 持久化、并发和页面
 

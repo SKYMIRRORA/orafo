@@ -1335,3 +1335,5 @@ budget_tokens: 2000
 - [2026-10-25 Runtime合同] 各模块OpenAPI后注册可替换responses，依赖503须在所有/runtime注册后最终补齐；只copy修改的map层，避免共享map污染非Runtime，既有schema/header/media和业务响应保持。
 
 - [2026-10-25 顶栏可达性] document.scrollWidth等于viewport也可能有被overflow:hidden裁掉的操作。实际320旧顶栏延伸381px，Tab还把项目左移-53px；需逐控件原生焦点/中心命中及父容器边界检查，让操作轨道自己滚动，保持44px和项目位置，不能只以整页无横溢收口。
+
+- [2026-10-25 archive闭合] StrictFilmJSON最终encoding/json仍大小写不敏感；新archive ingress需先精确六键/token/nonnull再typed解码。不能全局收紧：旧receipt/spool/provider也会读同helper。私有viewer例外须经真实生产chi/cookie/CSRF/Repo链验，不能只Repo fixture证明。

@@ -1468,3 +1468,5 @@ description: chronological action log per session, consolidated weekly
 | 09:00 | R03第三批：DOCX/保存消息导出/同卡批次/IDB/Tx，4104Web、159App与205Go分别通过；Runtime503合同补齐，主线交付另记 | docs/handoffs/R-1024-03-unfinished-completion.md | isolated evidence, no shared deployment | ~1k |
 
 | 16:09Z | R03第三批dc578852正常合入master、双远端回读、CI40210214555成功；第四批三独立范围继续 | docs/handoffs/R-1024-03-unfinished-completion.md | code delivered, no shared deployment | ~500 |
+
+| 17:55 | R03第四批合前4174Web/192App/142Go PASS及Win1权限skip；新主线发布136需保原字节后顺延候选再验 | docs/handoffs/R-1024-03-unfinished-completion.md | pre-merge evidence, not final deployment | ~1k |

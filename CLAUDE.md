@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-25，R-1024-03第四批：默认一跳/显式有界两跳只读原快照；320须核完整操作栏目标和焦点环，不以整页无横溢代替。节点/剧本归档仅私有metadata，原Run/unknown保留，当前状态另fresh读；viewer例外只精确cookie归档POST，六键精确拒alias，不改全局/旧Run解码。provided-index只核所给本地素材字节，full backupStatus仍uncollected，原ID和source proof不重认领。候选/独立验收/root合包/实际Git与共享部署分列，EPUB保存竞态仍独立修，原shared/R12/费用采用保持。
+
 - 2026-10-25，R-1024-03第三批：纯正文DOCX仅保存提取文本与文件指纹，当前保存节点/剧本话题导出须连续分页且不含附件/隐藏Run；普通同卡2..4图整批准入与全批原ID/报价恢复保unknown。实际双renderer旧LS反例后，R35/R33/新批以IndexedDB提交槽为权威，旧key只读/新projection/墓碑，缺门0新POST；标准Brief/固定参考复用原事务，依赖故障503保编号，不改旧业务分类。最终合包与Git回执见固定R03交接，原共享/R12/费用/采用/用户质量关口保持。 源码已正常合GitHub master dc578852，准确[CI40210214555](https://github.com/SKYMIRRORA/orafo/actions/runs/40210214555)通过进度/部署合同；共享部署另验。
 
 - 2026-10-25，R-1024-03第二批：个人原命令metadata不返正文，已核scope/原ID持久恢复与跨页短锁、无关人工稿保护分别留证；Council完整人工处理历史/原日报与fresh核权后本页RAM/版本CAS恢复已接，模型摘要权限不扩；社区账号与authority/data/actor user-global队列恢复、legacy保原及匿名仅公开GET已接；FFmpeg9兼容先选文件参数不重渲染。原529只读仍45已结另32held，导演94在当前库未匹配不当已退。最终同包/第二主线合入另记，原共享/R12、费用/unknown/采用边界保持。

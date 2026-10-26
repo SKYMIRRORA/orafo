@@ -17407,6 +17407,32 @@
       ],
       "occurrences": 3,
       "last_seen": "2026-10-25T16:26:11.062Z"
+    },
+    {
+      "id": "node-archive-production-read-authority-20261025",
+      "timestamp": "2026-10-26T00:33:07.805Z",
+      "error_message": "Repo allowed private organization by read-capable authors, but real API rejected viewer/reviewer POST before that gate.",
+      "file": "backend/cmd/api/runtime.go;backend/cmd/api/runtime_archive_test.go",
+      "root_cause": "Repository fixtures bypassed the production global method-role authorizer.",
+      "fix": "Production and real httptest share configureHarnessAccess; only exact matched private archive cookie POST enters original Repo author/read locks, all other writes and CSRF/token gates remain. True403 red and final2top11sub/0provider kept.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T00:33:07.805Z"
+    },
+    {
+      "id": "wave4-authority-exact-row-anchor-20261025",
+      "timestamp": "2026-10-26T00:33:07.805Z",
+      "error_message": "Draft authority writer stopped at D-PROD-097 old whole-row anchor after updating the reviewed controls row.",
+      "file": ".local/record-wave4-ui-authority.mjs;docs/design/feature-details-production.json",
+      "root_cause": "The exact source excerpt changed as intended, but the draft only refreshed line numbers.",
+      "fix": "Eight previously-clean own draft paths restored from current HEAD; keep guard failure. Final writer must map reviewed old row to new row explicitly, preserve unrelated anchors and synchronize all catalogs only after final code.",
+      "tags": [
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T00:33:07.805Z"
     }
   ]
 }

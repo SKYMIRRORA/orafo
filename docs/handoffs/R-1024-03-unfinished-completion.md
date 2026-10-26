@@ -205,3 +205,15 @@ Council当前真实PG/HTTP1与独立普通App9、相关72单元通过；多实�
 普通atomic push master和集成分支成功，两ref实际ls-remote回读均为dc578852ffec256617bc1a3e73fc28cbfe376ffe，根任务树随后仅fast-forward。准确head的[Feature progress integrity run40210214555](https://github.com/SKYMIRRORA/orafo/actions/runs/40210214555)于2026-10-25T16:09:43.936Z经现有Git账号只读API核为completed/success；只执行features与deploy合同，不代表全业务CI、共享部署或分支保护。第一次in_progress原始观察保留，不提前改记成功。
 
 本批完整4104Web/159普通App/205Go与最终合同10top+12sub、797操作/167Runtime503、CLI和冻结包证据见上一节，各自范围及原skip保留。未启共享API/worker、付费、采用、重派unknown、清用户原件或接管原Git合并。下一段节点关系显式两跳、话题归档136及provided-index素材字节核验回执137在独立树继续；当前不称其已完成，不把部分批次交付当全部32组完成。
+
+### 2026-10-25 第四批合并8500ebee前的冻结验收
+
+本批原冻结源c435bb26包括两跳9a444fb6、顶栏完整焦点90c72486、归档1c443fa5/真实API d7e2a490/精确六键c435bb26，以及provided-index核验180cbd57。归档原136与核验原137只在本候选；fresh GitHub master已新增8500ebee的协作代码及发布136_project_collaboration.sql，接下来须保该发布原字节，顺延本批未发布迁移并严格别名兼容。以下是**合入新主线之前**的实际终态，不能冒称8500已包含或新最终组合已通过。
+
+根完整Web258文件4174PASS，原2文件/3条件skip及Studio PASS；标准含tsc/生产与test两构建2746模块各exit0。201文件同一test包、5314静态helper、worker1/retries0跑192普通App actual全PASS，363.222853秒、exit0、0skip/retry/flaky/errors。报告.local/wave4-core-ui/results.json SHA256 63a91162f509066346792ec192877ae5b843ab19a04c4dea128aeb4848c6eb58，包manifest SHA256 db34fd42028c2e796e0bfd507a9a28e3c473f7bcd90bb558b5adb03f25466947，3300手写运行源与201包前后0漂移；预期重生的双TS两文件不计入手写源seal。旧159与新192不是同一个包，不相加成唯一总数。DOCX测试仅同步既有auth响应B精确oracle，避免拿在途旧A响应误判，保EPUB支线原红。
+
+根六包Go60顶层+82子例=142PASS，actual exit0，唯一Windows file-symlink子例因OS权限skip保留；Linux同源verifier4顶层+24子例由137原冻结版本另实测通过，不冒称本轮Windows跳过已解除或root重跑Linux。api/worker/creation-skill-worker/backup-assets仅compile0，contracts无test文件不混进功能skip。专用55440结束后schema0/other连接0，原55432/共享55439未动。旧allinternal宽跑失败/终止仍不报全backend绿。
+
+合前合同799操作/731路径/2110schema、169Runtime均503，0补丁/漏登记；双TS raw SHA256 eb04336329eb989460e18c17654586973d2c4dfe1629ad070c34ef91188de035。CLI169PASS/4旧条件skip、目录check和离仓离线package actual0/0generationRequests；旧797包/回执已按识别结果留本机副本。features117模块/107需求/792细项/334边，38历史关联/26模块/14细项待核仍明示，未批量填档。
+
+源码/真实PG与httptest/静态普通App/共享部署和用户质量分别留证。归档SQL中的模拟unknown保原Run MD5、无attempt/hold/provider_usage，不当真实旧供应商或held实验；真实cookie viewer路由与大小写alias红绿已修，未改全局StrictFilmJSON或旧provider收口。素材核验只证明所给清单读取字节，backupStatus仍uncollected，根路径锚定不当全目录快照。EPUB及共用小说原著保存的异步输入/取消/账号围栏仍独立修复，本次不冒称覆盖其后续新红例。原shared/R12、8916原自动审批拒绝、费用/采用/unknown原ID保持。
