@@ -32,7 +32,7 @@ export function matchUgcLipsyncReceipt(value: unknown, projectId: string, branch
   return op;
 }
 export async function getUgcLipsyncCapabilities(transport: Transport = api): Promise<UgcLipsyncCapabilities> {
-  return z.object({ available: z.boolean(), reason: z.string(), engine: z.string(), limits: z.record(z.number()), execution: z.literal("local-media-operation") }).parse(await transport.request("GET", "/ugc-lipsync/capabilities"));
+  return z.object({ available: z.boolean(), reason: z.string(), engine: z.string(), limits: z.record(z.string(), z.number()), execution: z.literal("local-media-operation") }).parse(await transport.request("GET", "/ugc-lipsync/capabilities"));
 }
 export async function getUgcLipsync(projectId: string, branchId: string, operationId: string, transport: Transport = api): Promise<UgcLipsyncOperation> {
   return matchUgcLipsyncReceipt(await transport.request("GET", `${path(projectId, operationId)}?${new URLSearchParams({ branchId: id.parse(branchId) })}`), projectId, branchId, operationId);

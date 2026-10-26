@@ -4,6 +4,10 @@
 
 2026-10-26 R09/R03跨机需求接收检查点：用户选择先完整同步GitHub已推记录。独立requirements-reconcile从df4安全FF至51主线，核58分支台账/202份不同交接正文，按原话/来源SHA补需求和编号消歧：01CodeGraph/02harness/03咨询/04设计技能；固定总汇docs/handoffs/R-1021-09-requirements-from-other-computer.md。CLI新workflow/R07第五批/G5完整增量仍与51主线分列，当前由各独立树继续实作集成，不以文档同步结束开发。features当前120模块/113需求/829细项/361关系通过；38/26/14历史未核定保持。原shared384f/81和index32b561、R12原合并保留，未SSH/新费用/采用/共享部署。Git实际交付沿本检查点提交及远端回读另记。
 
+2026-10-26 R-1026-07工程审查收口：初始134引用/59树逐项核祖先与等价实现，CLI/MCP、G5、专业知识/记忆及UI源码审查正常合包，并保fresh6137主线。补UUID/缓存9文档，修网络保留段/IPv6、异步串写、HTML引用校验与固定产物CRLF，新增Linux/Windows源码CI。最终127Node/246CLI/4477Web+Studio、1150领域网络、30发布脚本、12执行面板+7合包App通过，原skip分别保；805合同/外部包/依赖0通过。原shared81字节/index/status与R12index/status/MERGE保持，自有服务已停，不当共享部署/商业品质。正式R04安装/R05页面/R06交付/R07审查；最终Git/CI回读见交接及当轮历史。docs/handoffs/R-1026-07-engineering-audit.md。
+
+2026-10-26 R-1026-07工程审查进行中：fresh51f20b1e独立engineering-audit树，原shared81WIP/R12合并保留。已修完整Git ref消歧和统一出站netpolicy，17Git专项/391后端case（13原skip）通过；依赖6公告组降0，正式Zod4迁移后4373Web/3原skip、类型/构建通过。另三树接CLI/MCP、G5原结果trace、专业知识/记忆，旧professional不得覆盖R02新返工。交互竞态修中；新增源码CI，最终合后验证/Git另记。交接docs/handoffs/R-1026-07-engineering-audit.md。
+
 2026-10-26 R-1026-04/05/06最终交付前检查：双机技能与本机5173界面已完成，实际版本cdadaace回读一致。正常保最新1d67d0c4全部制作溯源/交付记录，应用源码与已验fb3组合不变；完整类型/2771模块构建8.82秒、65项trace/location单测及3项个人页面浏览器通过，订阅初次临时90秒超时保留、按仓库120秒原时限复验58.3秒通过。既有25项交付脚本/10helper保持，805 CLI合同与120模块/115需求/831细项投影检查通过。原API/worker/数据与其他未提交修改保持，暂存不含运行证据；普通Git推送与远端SHA回读作为最后一关，视觉待用户评阅。固定交接 docs/handoffs/R-1026-05-ui-and-main-delivery.md。
 
 2026-10-26上一轮整合验证（51f20b1e历史时点）：R-1026-04双机设计技能已安装；R-1026-05/R06主页面UI与统一交付已实际完成，当前技术版本cdadaace回读。保51f20b1e全部远程智能体/文档成果并消除编号碰撞，完整类型/2766构建、4浏览器及25发布/源更新检查通过；投影120/115/829通过，原后台与实际API/worker不替换。源码由本轮指定集成人正常提交推送，最终SHA看Git历史和回读；视觉待评阅。固定交接 docs/handoffs/R-1026-05-ui-and-main-delivery.md。
@@ -50,6 +54,13 @@
 
 R-1026-03（2026-10-26 Asia/Singapore；任务分支原临时R-1026-01）：智能体架构咨询，已核对OpenAI/Anthropic公开一手资料，解释Prompt、Function Calling、ReAct、Context Engineering、harness及复杂任务闭环；仅咨询研究、只定规则，不新增业务实施或改变原模块档位/门禁。研究摘要与来源见docs/handoffs/R-1026-03-agent-architecture.md。记录在基于GitHub origin/master 65efd8a2的独立codex/agent-architecture-20261026工作树，原2041f1a5目录已有源码/文档修改保持，未纳入。Git交付按本任务后续实际回读。
 
+**R-1018-14 CLI/MCP任务流重设与首批实现完成（2026-10-26，独立任务分支；交付推送见固定交接）。** 从211864ad审查当前真实Run/QuotePreview/Meter、图片批次/专业岗及HTTP/stdio/小拍边界，接共享workflow adapter、generate prepare、9stdio工具、strict原Run回执、100页/10000条/16MiB历史及不可降级SDK dryRun/取消。正式quote schema对齐动态模型/30秒/14分辨率/2000结构，default600/无价拒保持，单image.reference不误算Seedream多参考。
+
+首批7ae4541e后normal merge6e1770fd保EPUB/恢复/CAS及双方记录，生成物重生。最终CLI250中246PASS/4原条件skip，Go纯quote3PASS/0skip，catalog/offline外部安装/features/home-data/diff均0，42代码输入SHA稳定；803/735/2129、0supplement/未注册。原schema/pinned-route/SDK复用/cache失败留本机，不claim完整Web/Go、实体宿主/真实付费或共享部署；本机持久意图/高级编排未接，报价preview-only不锁价批准。原2041脏目录及服务未动。设计docs/design/2026-10-26-cli-mcp-workflows.md，固定交接docs/handoffs/R-1018-14-cli-mcp.md。
+
+2026-10-26，R-1026-04：本机与 qianye@10.88.0.6 已安装 ai-design-skills 两项用户技能，固定 a2735a3eaf092eaaffb6dc17df25de33ef3bd048，UTF-8/元信息/SHA256 一致。下一轮发现和具体设计效果未亲验；原共享脏树、远端项目与服务保持。任务记录在独立工作树 codex/ai-design-skills-20261026，基线 6e1770fd；检查及提交推送由根代理收口。交接 docs/handoffs/R-1026-04-ai-design-skills-install.md。
+
+
 2026-10-26，R03第五批合最新211864后0a75ae83最终复核：4250Web/3原skip+Studio、标准/test2747、32App52.630435s/0skipretryflakyerrors，192Go/0skip、2490Go与3953源/201包0漂移、55440初末0/0；CLI803/2129/169Runtime503、169pass4skip离线包actual0。准备normal main交付，原211协作部署是另一任务独立回执，本机8790健康只读仍拒绝连接，未启服务或绕8916。下一并4a883情绪+8c PDF资格probe，音量范围差异另接。原费用/采用/unknown/shared/R12保持。
 
 2026-10-26接续：第五批已验输入b1a560e3普通推task后，fresh master新增211864ad（协作主台回执及两源窄修）。现仅本独立树normal merge保双方记录：Go只把权限存储不可用的问号文案修成中文，前端只把明确未准入的COLLABORATION_TOOL_UNAVAILABLE归入确定拒绝，其余503仍unknown；不改原Run/费/来源。合同/双TS/CLI及进度已从合后源重生，接下来对新组合复核，不拿b1的4248/32/191当已含该新main。原shared/R12不动，部署来自对方既有回执，不冒称本代理部署。
@@ -87,6 +98,9 @@ R-1026-03（2026-10-26 Asia/Singapore；任务分支原临时R-1026-01）：智�
 2026-10-25，R03第三批最终合包中：root1ec9264a已合DOCX、当前保存消息导出及隐藏宿主/缺序/硬超时修复、135同卡2..4图整批准入与普通UI、标准Brief/固定参考Tx复用、H0 IndexedDB及R35/R33适配、旧单图unknown封新批最后修复0c419。native+LS真实双renderer旧反例可2POST，原安全主张由IDB提交权威/旧key只读/独立新projection与tombstone替代，不能复用旧pass宣称安全。root依赖错误503最终2top+14sub/exit0，未提交http.go+测试与固定交接。55440已释放归root、DOCX55441保留已stop；全部agent静态端口已停。开始统一合同、六账与最终Web/普通App/受影响PG，不预写成功；task远端ccc3293c/main301c08f4/准确CI成功仍为上批事实。原共享384/81dirty、R12 e9/MERGE384、API8916审批拒绝与费用/unknown/采用边界保持，32未全完。
 
 2026-10-25，R03第二批主线301c08f4真实交付：独立集成树fresh1a43普通merge已验7e8，完整tree同ed789861；atomic推master/集成双回读301c08f42a7913707a6ffcf124a537bd71a16124，准确CI40201092699 completed/success（仅features/deploy合同）。root已ff；原共享384/81dirty和R12 e9/MERGE384只读保持。3942Web/101App/24三宽ABBA及794合同/CLI回执见R03，未共享启停/新收费/采用/重派。第三批正式：reconcile backend135 image-batch+PG55440独占，relations frontend batch client/journal/production/workbench，models DOCX端到端纯段落导入无PG占用；各独立d278树。root集中合同/六账/复验，别到这里报32全完成。
+2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
+
+2026-10-26，R-1023-07第五批接续：用户“继续搞完”，同目标进度前进。补36个已注册专业文字岗位明确选用工作室知识/项目记忆，并接同作者同计划同目标的professional.episode_writer→professional.script_reviewer固定候选交接与实际双源读取；沿原preview/prepare/Run/Meter/交接/CAS/原ID恢复，不新增正文或任务账。媒体知识输入、跨人项目协作和自动收费/采用不从本批开放。当前实施中尚未验收，已部署f9主站保持；测试仅本任务55634新空库自有schema，Git按正常合并交付。
 
 2026-10-25，R03性能最终：d278冻结两ABBA/24viewport实际全PASS，B三宽选择p95范围79.2–80.2/76.2–77.8/76.5–79.0ms，0补样/写/错误；603包文件/931源/40旧320原件0漂移，旧202.4不销案，未C08。所有采样/5197已停止。root待本批第二主线正常交付/CI；第三批已在d278独立树并行开始backend135整批准入（reconcile独占55440）与DOCX纯段落导入（models不占PG），relations接单卡多图前端持久原batch+两页恢复，root统一合同/六账/集成，不并改代理源码。原共享/R12/API8916拒绝/费用unknown/采用保持。
 
@@ -916,3 +930,5 @@ R11源码61724b71已正常合GitHub 0ab4f3208cb8：76远程独有路径全保，
 2026-10-26本轮sync-completion合后：4260Web/3原skip+Studio、106相关单元、16生产UI+2StrictMode、tsc/Vite2748及14真实Git同步专项全部通过；features117/107/792/334通过。实际fetch/worktrees正确exit2保WIP/R12合并，原5173/8790未启动。主线正常集成与回读见本轮固定清单末节，不把另一台/原片听感/情绪ABA未收口冒验。
 
 2026-10-26 Git交付回读：源码 ae3ae01bb7030559d9e213efcdbee509405a21ed 已推 origin/codex/agent-harness-design-20261026，ls-remote 精确一致；正常merge 9f8f4265 同批随推，工作树干净。未合并master或部署。
+
+2026-10-26 R04专业context合并切片：从51f20b1e独立正常合d4a9175e，保R02版本化独审/原finding局部返工/完整复验与previous读取；专业36岗知识记忆明选和双typed墓碑接原Runtime。选定harness194实PG/纯例0fail/skip、补门另存，89Web/类型/全Go build及804合同通过；尚未本次页面/共享部署或商业调用。交接R07的R04段，最终总集成根负责。

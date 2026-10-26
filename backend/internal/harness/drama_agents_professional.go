@@ -88,8 +88,9 @@ func professionalCandidateResourceTx(ctx context.Context, tx pgx.Tx, scope Scope
 	return DramaFrozenResource{InputRefID: "candidate-source", Kind: "production_artifact", ID: artifactID, Revision: int64(generation), Digest: dramaHash(json.RawMessage(raw)), Data: raw}, nil
 }
 
-// Only this registered pair can add a second professional read source. A
-// native entity remains first; a candidate is still untrusted review input.
+// The registered review pair and the original receipt-scoped rework adapter
+// share the same validated source index. Findings and rework receipts retain
+// their existing metadata tools; they are not additional read authorities.
 func professionalReadSources(binding DramaTaskBinding) (map[string]DramaFrozenResource, error) {
 	refs := map[string]DramaFrozenResource{}
 	for _, source := range binding.Resources {
@@ -103,6 +104,9 @@ func professionalReadSources(binding DramaTaskBinding) (map[string]DramaFrozenRe
 		}
 		if _, exists := refs[source.InputRefID]; exists || !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
 			return nil, invocationError("DRAMA_RESOURCE_INVALID", "固定来源重复或完整摘要不符")
+		}
+		if source.InputRefID == "professional-source" && source.Kind != "entity" {
+			return nil, invocationError("DRAMA_RESOURCE_INVALID", "专业原始资料必须是实际对象")
 		}
 		if source.InputRefID == "candidate-source" || source.InputRefID == "professional-previous" {
 			var report drama.RoleResult
@@ -295,13 +299,13 @@ func validateProfessionalEvidence(binding DramaTaskBinding, payload json.RawMess
 		}
 		reads[read.Coverage.ReadReceiptID] = read.InputRefID
 	}
-	if len(refs) == 0 || len(in.Evidence.SourceRefIDs) != len(refs) || len(in.Evidence.ReadReceiptIDs) == 0 {
+	if len(refs) == 0 || len(in.Evidence.SourceRefIDs) != len(refs) || len(in.Evidence.ReadReceiptIDs) < len(refs) {
 		return invocationError("DRAMA_READ_REQUIRED", "结果必须引用实际读取的固定来源和原回执")
 	}
 	seen := map[string]bool{}
 	for _, id := range in.Evidence.SourceRefIDs {
-		if refs[id] == "" || seen[id] {
-			return invocationError("DRAMA_READ_REQUIRED", "结果须逐项引用本次全部固定专业来源")
+		if seen[id] || refs[id] == "" {
+			return invocationError("DRAMA_READ_REQUIRED", "结果须逐项引用本代全部固定来源，不能重复或借用其他来源")
 		}
 		seen[id] = true
 	}

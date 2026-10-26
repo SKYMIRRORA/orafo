@@ -573,3 +573,20 @@ G2归原素材与Production模块。侧栏选项目→真实分片上传/校验�
 完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回、共享部署和商业/专业作品质量仍待接或待验。本批是有边界的私有读链，不是G5全目标、另一实体电脑接收或原unknown恢复已完成。
 
 固定来源：`9a7c39e0:docs/handoffs/R-1023-04-conversation-assets-integration.md` 第3–24行是原话与实施范围，第26–38行是清理确认、恢复/旧失败边界，第40–60行是恢复后最终验收、原unknown与Git边界；源码/验证检查点为bf56417e、d7e377ea、4e29c70b及最终9a7c39e0。`git show 9a7c39e0:docs/handoffs/R-1023-04-conversation-assets-integration.md`可读来源原文。本文为有来源的摘要，后续总汇与当前主线定位见[两机需求总汇](R-1021-09-requirements-from-other-computer.md)。
+
+## 2026-10-26 G5 审查与最新主线集成复验
+
+本次工程总审查在独立 `codex/engineering-g5-20261026`，从 `51f20b1e` 正常合入 `origin/codex/conversation-assets-g5-recovery-20261026` 的 `9a7c39e0`。业务源码自动合并；14处中央文档/生成冲突保两方，buglog按持久ID三方合为1247条且无重复，操作来源按字段合并。旧任务目录不整包覆盖当前主线；CodeGraph、R-1026-02有限计划/专业审阅等新主线语义保持。合后Go重新生成OpenAPI及CLI，实际805操作/737路径/2150schema，真实Chi注册805、补充/未注册均0。
+
+本轮审读原actor与workspace/project/branch范围、实际attempt/Sink命令/事件证明、当前Take/clip完整使用集合及最后回复复核，并核浏览器同步session与迟到focus。原结果GET不复制正文或取得新生成/采用权限，unknown只查原ID；登记、历史人工采用、当前selected和真实clip使用保持分别呈现。未发现需要修改G5业务实现的新增确定缺陷。
+
+本轮新验证单列如下，不合并旧报告次数：
+
+- 真实专用PostgreSQL18.6与HTTP：Run trace/权限与来源变更/原node与Production指针/整体行预算/真实候选采用使用/公开合同，7顶层+16子例共23 PASS，0 FAIL/0 SKIP。`go-trace-pg.jsonl`保逐例。
+- 五组Web专项：trace/schema/context/render、时间线定位和精剪草稿绑定，65 PASS，0 FAIL/0 SKIP。整仓类型及Vite2729模块构建通过，Go全包编译检查通过；编译检查不是全包业务测试。
+- 实际合后构建页面、真实Cookie/API/专用PG两条浏览器链，2 PASS/0 SKIP/0 flaky，21.3秒：原候选→明确采用→两处真实clip使用定位；丢响应→只GET原任务→刷新历史原ID回读。隔离夹具最终2Run/2attempt/2原件/2Take、13命令、2次本地合成图片供应商POST；商业供应商调用0，定位不新增执行或采用。`browser-e2e/report.json`与fixture `summary.json`保原件。
+- 合后投影生成/检查：120模块/112需求/831细项/361关系；38历史未关联、26模块及14细项待核保持，不改为完成率。
+
+本机证据均位于本工作树被忽略的 `.local/g5-validation/`。首轮类型检查借到总审查树的新Zod4，原G5合后manifest仍为3.25.76而产生旧`z.record`签名错误；保失败日志，仅在本树忽略目录引用已有3.25.76重验通过，未改总审查树依赖或旧业务源码。命令路径/工具缓冲错误仅为验证操作错误，不当产品缺陷。
+
+自有fixture正常stop文件退出（Go PASS），preview按PID/完整命令行核身份后停止；独立新PG容器 `7a231817ed7c67ecd80a20bb733a3a9cc6ea384ea7ba2d367e345b2daeab68ce` 已stop并回读exited，8908/5308/55884无监听，新卷保留。已有容器、共享服务/数据库和其他工作树不动。此集成交还总审查代理正常合并，未由本子任务push；最终主线与远端交付按总审查交接及Git回读，不当共享部署或专业质量验收。完整thread/Production导航和公开分享来源撤回仍保原待接范围。

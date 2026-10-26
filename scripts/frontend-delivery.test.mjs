@@ -74,6 +74,27 @@ test('a built frontend retains public image attribution as plain text', async t 
   assert.match(await response.text(), /Public image attribution/);
 });
 
+for (const [name, markup] of [
+  ['unquoted external script', '<script src=https://example.invalid/main.js></script>'],
+  ['duplicate script source', '<script src=https://example.invalid/main.js src="/assets/main.js"></script>'],
+  ['external document base', '<base href="https://example.invalid/"><script src="/assets/main.js"></script>'],
+  ['ambiguous entity source', '<script src="https&#58;//example.invalid/main.js"></script>'],
+]) test('release rejects ' + name + ' before storing or publishing a pointer', async t => {
+  const f = await fixture(t), dist = await f.dist('index-source-' + name.replaceAll(' ', '-'), 'main.js');
+  await writeFile(path.join(dist, 'index.html'), '<!doctype html><html><head>' + markup + '</head><body>fixture</body></html>');
+  await assert.rejects(prepareRelease({ root: f.root, dist, api, source: 'index-source-review', fetchImpl: f.fetchImpl }), hasCode('INVALID_DIST'));
+  await assert.rejects(readFile(path.join(f.root, 'current.json')), { code: 'ENOENT' });
+});
+
+test('release accepts unquoted local script and quoted stylesheet references present in the exact inventory', async t => {
+  const f = await fixture(t), dist = await f.dist('local-index-source', 'main.js');
+  await writeFile(path.join(dist, 'assets', 'style.css'), 'body{color:black}');
+  await writeFile(path.join(dist, 'index.html'), '<!doctype html><html><head><link rel="stylesheet" href="/assets/style.css"><script type=module crossorigin src=/assets/main.js></script></head><body>fixture</body></html>');
+  const prepared = await prepareRelease({ root: f.root, dist, api, source: 'local-index-source', fetchImpl: f.fetchImpl });
+  assert.equal(prepared.fileCount, 3);
+  assert.equal((await f.status()).currentDigest, 'none');
+});
+
 test('status is read-only and distinguishes an unpublished frontend from a prepared release', async t => {
   const f = await fixture(t);
   const before = await f.status();

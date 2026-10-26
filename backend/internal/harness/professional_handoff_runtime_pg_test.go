@@ -94,8 +94,8 @@ func TestProfessionalHandoffPGTypedProducerReceiverAndOriginalReceipts(t *testin
 			_ = json.Unmarshal(marshal(fixtures[role]), &payload)
 			payload["evidence"] = map[string]any{"sourceRefIds": refs, "readReceiptIds": receipts}
 			if role == "script_reviewer" {
-				payload["candidateReview"] = map[string]any{"schemaVersion": 1, "reviewerTaskType": professionalReviewerTask, "subjectTaskType": professionalWriterTask, "reviewedRefId": "candidate-source", "resolutions": []any{}}
 				payload["findings"] = []any{}
+				payload["candidateReview"] = map[string]any{"schemaVersion": 1, "reviewerTaskType": professionalReviewerTask, "subjectTaskType": professionalWriterTask, "reviewedRefId": "candidate-source", "resolutions": []any{}}
 			}
 			payloads[contract.InputDigest] = payload
 			canvasMockReply(w, n, []gateway.ToolCall{canvasToolReply("submit-original", "drama_professional_"+role+"_submit", map[string]any{"expectedInputDigest": contract.InputDigest, "payload": payload, "replacesProposalId": nil})}, "")

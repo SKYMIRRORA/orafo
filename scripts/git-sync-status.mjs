@@ -48,11 +48,11 @@ function git(cwd, args, { optional = false, fetch = false } = {}) {
   }
 }
 
-function compare(cwd, ref) {
+function compare(cwd, ref, label = ref) {
   if (git(cwd, ['rev-parse', '--verify', '--quiet', ref], { optional: true }) === null) return null;
   const values = git(cwd, ['rev-list', '--left-right', '--count', `${ref}...HEAD`]).trim().split(/\s+/).map(Number);
   if (values.length !== 2 || values.some(value => !Number.isSafeInteger(value) || value < 0)) throw new Error('Git ahead/behind 结果无效');
-  return { ref, ahead: values[1], behind: values[0] };
+  return { ref: label, ahead: values[1], behind: values[0] };
 }
 
 function workingTree(cwd) {
@@ -99,10 +99,14 @@ export function inspectRepository(directory = process.cwd()) {
   const requested = realpathSync(path.resolve(directory));
   const repository = realpathSync(path.resolve(git(requested, ['rev-parse', '--show-toplevel']).trim()));
   const commit = git(repository, ['rev-parse', '--verify', 'HEAD'], { optional: true })?.trim() ?? null;
-  const branch = git(repository, ['symbolic-ref', '--quiet', '--short', 'HEAD'], { optional: true })?.trim() ?? null;
-  const upstreamName = git(repository, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{upstream}'], { optional: true })?.trim() ?? null;
-  const upstream = commit && upstreamName ? compare(repository, upstreamName) : null;
-  const originMaster = commit ? compare(repository, 'origin/master') : null;
+  const branchRef = git(repository, ['symbolic-ref', '--quiet', 'HEAD'], { optional: true })?.trim() ?? null;
+  const branch = branchRef?.startsWith('refs/heads/') ? branchRef.slice('refs/heads/'.length) : null;
+  const upstreamRef = branchRef ? git(repository, ['for-each-ref', '--format=%(upstream)', branchRef]).trim() || null : null;
+  // Short refs are ambiguous when a tag or local branch is named origin/master.
+  // Compare exact namespaces; keep the ordinary remote label in the public report.
+  const upstreamName = upstreamRef?.startsWith('refs/remotes/') ? upstreamRef.slice('refs/remotes/'.length) : upstreamRef;
+  const upstream = commit && upstreamRef ? compare(repository, upstreamRef, upstreamName) : null;
+  const originMaster = commit ? compare(repository, 'refs/remotes/origin/master', 'origin/master') : null;
   const remote = origin(repository), changes = workingTree(repository), inProgress = operations(repository);
   const reasons = [], recommendations = [];
   if (!remote.valid) reasons.push('origin 的拉取或推送地址不是唯一的 ORAFO GitHub 主仓');
@@ -113,16 +117,16 @@ export function inspectRepository(directory = process.cwd()) {
   if (changes.conflicted) reasons.push('索引包含未解决冲突');
   if (commit && !originMaster) reasons.push('尚无 origin/master 快照');
   if (!upstream) reasons.push('当前分支没有可读取的上游');
-  if (upstream && !upstream.ref.startsWith('origin/')) reasons.push('当前上游不在 GitHub origin，默认 pull 可能读取旧仓');
-  if (branch === 'master' && upstream?.ref !== 'origin/master') reasons.push('master 上游不是 origin/master');
+  if (upstream && !upstreamRef.startsWith('refs/remotes/origin/')) reasons.push('当前上游不在 GitHub origin，默认 pull 可能读取旧仓');
+  if (branch === 'master' && upstreamRef !== 'refs/remotes/origin/master') reasons.push('master 上游不是 origin/master');
   if (upstream && (upstream.ahead || upstream.behind)) reasons.push(`当前分支相对上游待同步：领先 ${upstream.ahead}，落后 ${upstream.behind}`);
   if (originMaster && (originMaster.ahead || originMaster.behind)) reasons.push(`相对 GitHub master：独有 ${originMaster.ahead}，落后 ${originMaster.behind}`);
-  const safeFastForward = branch === 'master' && remote.valid && upstream?.ref === 'origin/master'
+  const safeFastForward = branch === 'master' && remote.valid && upstreamRef === 'refs/remotes/origin/master'
     && !!originMaster && originMaster.ahead === 0 && originMaster.behind > 0
     && changes.tracked === 0 && changes.untrackedEntries === 0 && inProgress.length === 0;
   if (!remote.valid) recommendations.push('按固定接手交接核对远程配置；本命令不会修改配置或向此 origin 拉取。');
   if (changes.tracked || changes.untrackedEntries || inProgress.length) recommendations.push('保留当前目录与操作现场，辨认归属；需要最新源码时使用隔离副本继续。');
-  if (safeFastForward) recommendations.push('当前 master 满足源码快进条件；先核对该目录没有承担部署，再由集成人执行 git merge --ff-only origin/master。');
+  if (safeFastForward) recommendations.push('当前 master 满足源码快进条件；先核对该目录没有承担部署，再由集成人执行 git merge --ff-only refs/remotes/origin/master。');
   else if (originMaster?.ahead && originMaster.behind) recommendations.push('本地与主线已分叉，按路径审阅并在隔离集成树正常合并；不要整目录覆盖。');
   else if (originMaster?.ahead) recommendations.push(branch === 'master' ? '本地主线存在待审阅发布提交，检查验证后正常推送。' : '任务分支存在待审阅发布成果，仅推对应任务分支，再按集成安排合入 master。');
   else if (originMaster?.behind) recommendations.push('任务分支落后主线，按该任务交接审阅更新；这不是默认 master 的快进指令。');

@@ -85,13 +85,13 @@ func validateDramaPrepare(in DramaPrepareRequest) (drama.TaskDefinition, error) 
 		return task, e
 	}
 	if isProfessionalTask(in.TaskType) {
-		if in.CandidateArtifactID != "" && (in.PlanID == "" || !domain.ValidID(in.CandidateArtifactID)) {
-			return task, invocationError("DRAMA_TASK_INPUT_UNSUPPORTED", "专业候选需要同计划的真实产物身份")
-		}
 		review := in.TaskType == professionalReviewerTask && in.CandidateArtifactID != "" && in.ReplaceTaskID == "" && in.ReworkReceiptID == ""
 		rework := in.TaskType == professionalWriterTask && in.CandidateArtifactID != "" && in.ReplaceTaskID != "" && in.ReworkReceiptID != "" && len(in.RecheckFindingIDs) == 0
 		if (in.CandidateArtifactID != "" || len(in.RecheckFindingIDs) > 0 || in.ReplaceTaskID != "" || in.ReworkReceiptID != "") && !review && !rework {
 			return task, invocationError("DRAMA_TASK_INPUT_UNSUPPORTED", "当前专业候选闭环仅支持分集文字候选、独立文字审阅和原任务返工")
+		}
+		if (review || rework) && (!domain.ValidID(in.PlanID) || !domain.ValidID(in.CandidateArtifactID)) {
+			return task, invocationError("DRAMA_HANDOFF_SCOPE", "专业候选须固定同计划的原产物身份")
 		}
 	}
 	if in.ExpectedPolicyDigest != "" && !domain.ValidSHA256(in.ExpectedPolicyDigest) {

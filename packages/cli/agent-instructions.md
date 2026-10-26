@@ -39,7 +39,7 @@ JSON 使用 `--data @request.json` 或 `--data -`，正文不含 CLI 的 {ok,dat
 生成和编辑遵守以下顺序。
 
 1. 选择用户实际要求的项目、分支、节点与素材，读取真实 ID、revision、采用状态和权限。便捷流程省略 branch 时读取并固定项目的实际默认分支；任务列表也按项目与该分支查询。原任务读/事件/输入/取消可附 project/branch 限定范围，范围不符会拒绝。
-2. 先用 generate prepare 或 MCP工作流读入口核真实目标/能力与可报价的单步媒体预览，保存返回的原 request/runId。只用 live capabilities 中 available 的能力及允许参数；runtime run --data 和原始请求的完整正文仍由调用方按契约构造。CLI不自行扣费；后端原报价、批准与Meter规则决定预留和结算，不能把预算字段、调用数或tokens当成货币硬保证。本地quoteBinding:preview-only既不批准也不锁执行价。文字预览unsupported不等于免费，dry-run未请求报价明确标注。需要已审价格绑定时沿图片批次/提案等原服务端核价协议，不冒用普通Run。
+2. 先用 generate prepare 或 MCP工作流读入口核真实目标/能力与可报价的单步媒体预览，保存返回的原 request/runId。只用 live capabilities 中 available 的能力及允许参数；runtime run --data 和原始请求的完整正文仍由调用方按契约构造。普通Run已有服务端费用准入/预留与账本；CLI不自行扣费，后端原报价、批准与Meter规则决定预留和结算。预算字段、调用数或tokens不是价格批准或货币硬上限；本地quoteBinding:preview-only既不批准也不锁执行价。文字预览unsupported不等于免费，dry-run未请求报价明确标注。需要已审价格绑定时沿图片批次/提案等原服务端核价协议，不冒用普通Run。
 3. 写前保存稳定 run/command/message/operation ID。需要跨进程恢复时显式传 run-id、command-id、message-id 或 projects create 的 operation-id。不要将自动生成 ID 的第二次调用当作重试。
 4. 提交后查询同一个 runtime get/wait。wait 只发 GET；succeeded 才是成功，failed/cancelled 返回错误并退出 1，保留原 run 及恢复信息。needsAttention 表示按原任务状态继续处理。超时不取消任务，继续等待原 ID。
 5. 写请求网络/响应中断、坏成功 JSON、服务端 5xx 或结果文件未交付时，保留原身份并检查 outcome。unknown_outcome 退出 3，不自动重发，先查原 run、input、command 或创建回执；projects receipt OPERATION_UUID 可查项目创建。单次 404 不能证明请求未到达；outcome:succeeded 也不能因本地交付失败重新生成。
@@ -87,7 +87,7 @@ Node 代理可导入 packages/cli/src/client.mjs 的 createClient，调用 clien
 - 已固定 referenceInputs 的图片/视频快捷请求还需显式给出 expected-reference-model 与 expected-brief-digest。先核对 GET /runtime/reference-inputs 返回的引用、target、模型和 brief 证明，再原样传入其中的 64 字符小写十六进制 SHA-256 摘要；不自动刷新、重新绑定或编造证明。
 - 首帧视频仅用已有、核实且固定的引用。普通视频不能单独传 adaptive，不为绕过拒绝创建 reference.bind。本轮没有证明真实首帧视频链路已经交付。
 - 图文导出依赖真实 renderer。缺少 renderer-profile.json 时保留失败，不生成配置、不用截图或替代图冒充。
-- 普通剪辑已有受限固定RenderPlan/MP4专项，仍不能自行编译计划或把通用render接口存在当成全部交付链已接通；沿当前API合同、原计划/导出ID与实际回执处理，未知不重导出。本CLI批次没有增加高级成片编排器，适配层测试不当当前账户成片或商业质量验收。
+- 当前平台已有时间线、固定RenderPlan、受限MP4及SRT导出链；仍不能自行编译或拼猜计划，或把通用render接口存在当成全部交付链已接通。沿当前API合同、真实快照、原固定计划/导出ID与实际回执处理，未知结果查原ID，不重导出。本CLI批次没有增加高级成片编排器，适配层测试不当当前账户成片或商业质量验收。
 - 参数、模型、采用结果、实际文件和费用均根据服务端事实；目录覆盖率不能替代真实可用性验证。
 
 任务历史不能只看第一屏：runtime list默认保nextCursor，显式all在同一project/branch按100页/10000条/16MiB上限读取。超限、错scope、重复Run或循环游标拒绝，不据此断言原任务不存在。Run成功回执必须含原id及已指定scope；缺失或错身份按原ID核对，不能合成成功。MCP恢复用orafo_workflow_read的command=runtime wait、arguments=[原runId]、options.project/branch=原范围；工作流JSON参数直接给值，不给@file/-，文件传输仍用原call/request。取消等待不取消平台Run。

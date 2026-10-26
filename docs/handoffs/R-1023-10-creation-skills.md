@@ -244,3 +244,27 @@ R-1024-03根按本文完整已知Run `81677c43-80c9-4890-bdf5-b476d2cb24e5`只�
 ## 2026-10-26 补同步原94积分跟进记录
 
 固定来源baa932fcc1c302fa40b65b4545a9008c3240994c同路径238–334行，用户查询原状态、批准官方客服发送并持续跟进、要求可信单次回执到后按原身份结算或释放并通知，始终禁止重新生成或重试；原话及来源完整归属见[跨机总汇](R-1021-09-requirements-from-other-computer.md)。来源截至10-26 10:35 SGT，客服“目前暂不支持查看单次明细”属于官方回复，非用户改口或免收费凭据。原Run81677c43-80c9-4890-bdf5-b476d2cb24e5、operation同ID-step-0001、hold ce48e99c-aaef-4e63-b0a4-2db557c10be0仍unknown/waiting_external、pending_reconciliation、held94/settled null；无可信单次用量/费用/退款或工单编号，所以没有结算/释放。来源自动跟进minimax仅历史，继续前先查原实例/既有结果，不重复创建或反复问已确认不支持的功能。本轮未连接其库/供应商、外发客服、改automation或账本，当前状态仍需原身份查询，不以另四次已结95或E5结算10推定这笔。
+
+## R-1026-07历史分支回执补齐
+
+以下原baa932fc任务分支10-26记录在主线此前遗漏，按原来源补入。本轮只整合文档，没有重新联系客服、查收费模型、启动自动化或处置94；上述10-25另一份库匹配0的记录保留，按环境/时点分列。
+
+### 2026-10-26 首个工作日自动跟进：官方暂不支持单次明细
+
+本轮为用户已授权的minimax heartbeat首次实际工作时段跟进，非新需求或模型调用。客户时区Asia/Singapore，触发2026-10-26 10:08:42、根工具时钟10:10；沿原任务树5bc76c09，开始clean。fresh fetch时任务分支4个独立文档提交、origin/master另有209个并行提交，未自动合收/强推或改共享WIP；仅本任务记录按原分支交付。用户已明确允许发送并跟进原核查、可信证据后处理94，不重复问权限。
+
+官方原Chrome tab386372811可用。原周六会话已结束，本次按原计划继续咨询一次，10:13:49接入客服8016；10:14:30发送已批准的原查询，随后按其提问提供自建ORAFO/Go服务端直连OpenAI兼容HTTP、相邻调用有回执、本次约180秒无确认响应等非敏感说明。客服要求配置截图；未上传文件或截图，改以脱敏文字提供原endpoint、模型、非流式JSON、单次/8192输出上限、180秒HTTP及订阅Key类别，未发Key、手机号、创作正文或原始请求体。
+
+8016于10:22:33给出api.minimax.cn/v1并建议试一下；没有执行该建议、改endpoint/配置或发模型，明确只核既有请求。10:24:28引导套餐用量页，10:24:45提供一张通用用量查询截图；根在浏览器查看原图，只有日期/查询按钮和空表，不是原请求回执。已解释该页按10-23查询仅小时汇总、不含单次ID/状态/费用，并请求技术追溯或工单编号。10:28:27回复“目前暂时无法查看”；再次明确询问是页面限制还是技术后台亦不能追溯/登记工单后，10:31:42回复如下：
+
+> 这边已经理解您当前的需求了哈，目前暂不支持查看单次明细呢，控制台可以查看您某个时间段的调用情况哈
+
+这是官方当前可查范围的新实见，仍未给原请求是否受理/最终状态、供应商trace、逐次用量/扣积分、退款或工单编号。没有把“暂不支持查看”当确认失败或零收费，也没有把其通用接口建议当根因/费用结论。原94仍无合法结算/释放依据，本轮没有处置费用，不称已完成或已建立技术工单。
+
+原只读helper在10:11与10:35各核一次。末次证据C:/Users/qianye/Documents/ChatGPT/orafo/.local/creation-skill-live-20261024/original-unknown-inspection-20261026023535055.json SHA256 5679b8d2345c1e840d911060dd7a242ef451b125a0fab87912ac29c6628eee2d，原Run/attempt/budget/hold/slice五项整行hash与10-24 after-fifth封存一致，原waiting_external step1、unknown_outcome、pending_reconciliation、held94/settled null及切片94保持，显式attempts1/usage0/candidateTakes0。实际HTTP200为r07-compatible-41b9bf680b5f dirty=true、migration124_knowledge_model_input.sql，属于其他任务已升级的现场；本聊天不启停/部署/迁移。旧任务树只到117，未来费用工具必须先核实际124库相关列/约束/触发器与部署源码，不能假定兼容或直接套旧SQL。原price_version api-cost-2026-10-19/text.m3和94上限保持。
+
+会话证据C:/Users/qianye/Documents/ChatGPT/orafo/.local/creation-skill-live-20261026/minimax-human-final-20261026023400517.json SHA256 795fe305508f9878a4174d5c238c78c675e3603380004ca6b43ab76af3f8e658，最终截图C:/Users/qianye/Documents/ChatGPT/orafo/.local/creation-skill-live-20261026/minimax-human-final-20261026023400517.png SHA256 597d91f0fb6daa0b59de54eb320ca1fa124070ee709db7eae41c5ecdfe5e35fa；较早中间会话10:24证据也保留。截图/完整对话与DB证据只留原仓.local，不入Git。新增源说明图片未下载或再上传，仅在官方客服所发链接的浏览器新页查看；不把一般说明图当原任务票据。
+
+同一automation minimax已用官方工具update成功，仍ACTIVE、同线程/同工作日10:10计划，其他字段保持；在原prompt追加本次客服结论，后续只读原会话是否新增可关联原请求的正式回执/技术记录及原账本状态。不要反复新开会话或询问已确认不支持的同一功能；有新可实际推进渠道才沿已有授权跟进，无新证据继续unknown/held94。目标未完成，不删除跟进、不把费用状态刷绿；本次官方可查限制属实质阻断，可通知用户，后续无变化静默。
+
+本轮没有产品代码、供应商生成/重试、Runtime mutation、费用mutation或共享服务操作；旧产品测试不重跑或混记。仅原账本只读核对、官方实际会话及自动跟进上下文更新为本轮执行，文档投影/显式暂存/data-home与Git普通提交推送另按结果核对。

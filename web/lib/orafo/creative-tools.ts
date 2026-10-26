@@ -109,7 +109,7 @@ export function buildCreativeToolPlan(input: CreativeToolInput): CreativeToolPla
   const value = inputSchema.parse(input);
   if (!isProjectCreativeTool(value.profile)) throw new Error("视频增强需要选择原视频并使用专用处理入口。");
   const tool = getCreativeTool(value.profile)!;
-  return { ...value, profile: value.profile, title: value.title?.trim() || tool.name, prompt: value.prompt?.trim() ?? "", style: value.style ?? inputSchema.innerType().shape.style.parse(tool.defaultStyle)!, ratio: value.ratio ?? inputSchema.innerType().shape.ratio.parse(tool.defaultRatio)!, durationSeconds: value.profile === "chibi-maker" || value.profile === "image-to-anime" ? undefined : value.durationSeconds ?? tool.defaultDuration };
+  return { ...value, profile: value.profile, title: value.title?.trim() || tool.name, prompt: value.prompt?.trim() ?? "", style: value.style ?? inputSchema.shape.style.parse(tool.defaultStyle)!, ratio: value.ratio ?? inputSchema.shape.ratio.parse(tool.defaultRatio)!, durationSeconds: value.profile === "chibi-maker" || value.profile === "image-to-anime" ? undefined : value.durationSeconds ?? tool.defaultDuration };
 }
 
 export function validateCreativeToolInput(input: unknown) {
@@ -210,7 +210,7 @@ const receiptSchema = z.object({
   schemaVersion: z.literal(1), operationId: uuid, profile: z.enum(CREATIVE_TOOL_IDS), projectId: uuid, branchId: uuid,
   targetEntityId: uuid, scriptDocumentId: uuid.optional(), state: z.enum(["prepared", "requires_input"]),
   steps: z.array(z.object({ id: z.string(), label: z.string(), action: z.string(), entityId: z.string(), status: z.enum(["ready", "blocked", "pending"]), reason: z.string().optional() })),
-  generationPrompt: z.string(), referenceAssetId: uuid.optional(), request: z.record(z.unknown()),
+  generationPrompt: z.string(), referenceAssetId: uuid.optional(), request: z.record(z.string(), z.unknown()),
 });
 
 export function matchCreativeToolReceipt(value: unknown, pending: CreativeToolPreparationRequest): CreativeToolReceipt {
@@ -218,7 +218,7 @@ export function matchCreativeToolReceipt(value: unknown, pending: CreativeToolPr
   if (!parsed.success) {
     // The original project may be durably created before its material command.
     // This Go response proves only the project, never the materials or targets.
-    const partial = z.object({ schemaVersion: z.literal(1), operationId: uuid, projectId: uuid, branchId: uuid, state: z.literal("requires_input"), profile: z.string().optional(), targetEntityId: z.string().optional(), request: z.record(z.unknown()).optional() }).safeParse(value);
+    const partial = z.object({ schemaVersion: z.literal(1), operationId: uuid, projectId: uuid, branchId: uuid, state: z.literal("requires_input"), profile: z.string().optional(), targetEntityId: z.string().optional(), request: z.record(z.string(), z.unknown()).optional() }).safeParse(value);
     if (!partial.success || partial.data.operationId !== pending.operationId || partial.data.profile && partial.data.profile !== pending.profile || pending.profile === "image-to-anime" && (partial.data.projectId !== pending.sourceProjectId || partial.data.branchId !== pending.sourceBranchId)) throw new CreativeToolOutcomeUnknownError(pending.operationId);
     if (partial.data.request && (partial.data.request.operationId || partial.data.request.profile) && !Object.entries(pending).every(([key, field]) => field === undefined || field === "" && partial.data.request![key] === undefined || partial.data.request![key] === field)) throw new CreativeToolOutcomeUnknownError(pending.operationId);
     return { schemaVersion: 1, operationId: pending.operationId, profile: pending.profile, projectId: partial.data.projectId, branchId: partial.data.branchId, targetEntityId: "", state: "requires_input", steps: [], generationPrompt: "", request: { ...pending } };
@@ -254,7 +254,7 @@ export type CreativeVideoCapability = { id: "video-smoothing" | "video-upscaler"
 export type CreativeVideoCapabilities = { items: CreativeVideoCapability[]; limits: Record<string, unknown> };
 
 export async function getCreativeVideoCapabilities(transport: Transport = api): Promise<CreativeVideoCapabilities> {
-  return z.object({ items: z.array(z.object({ id: z.enum(["video-smoothing", "video-upscaler"]), available: z.boolean(), reason: z.string(), engine: z.string() })), limits: z.record(z.unknown()) }).parse(await transport.request("GET", "/creative-video/capabilities"));
+  return z.object({ items: z.array(z.object({ id: z.enum(["video-smoothing", "video-upscaler"]), available: z.boolean(), reason: z.string(), engine: z.string() })), limits: z.record(z.string(), z.unknown()) }).parse(await transport.request("GET", "/creative-video/capabilities"));
 }
 
 export type CreativeVideoPreparation = { projectId: string; branchId: string; operationId: string; sourceAssetId: string; kind: "video-smoothing" | "video-upscaler"; targetFps?: 30 | 60; scale?: 2 | 4 };

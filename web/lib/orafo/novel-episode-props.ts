@@ -14,8 +14,8 @@ const linkSchema = z.object({
   episodeNumber: z.number().int().positive(), sourceHash: hash, outlineHash: hash, bodyHash: hash,
   creationCommandId: uuid, initializeCommandId: uuid, commandId: uuid,
 }).passthrough();
-const entitySchema = z.object({ id: uuid, type: z.literal("prop"), title: z.string(), content: z.unknown().optional(), properties: z.record(z.unknown()).nullable().optional(), revision }).passthrough();
-const takeSchema = z.object({ id: uuid, entityId: uuid, assetId: uuid, selected: z.boolean(), revision, status: z.string().optional(), label: z.string().optional(), provenance: z.record(z.unknown()).nullable().optional(), createdAt: z.string() }).passthrough();
+const entitySchema = z.object({ id: uuid, type: z.literal("prop"), title: z.string(), content: z.unknown().optional(), properties: z.record(z.string(), z.unknown()).nullable().optional(), revision }).passthrough();
+const takeSchema = z.object({ id: uuid, entityId: uuid, assetId: uuid, selected: z.boolean(), revision, status: z.string().optional(), label: z.string().optional(), provenance: z.record(z.string(), z.unknown()).nullable().optional(), createdAt: z.string() }).passthrough();
 const assetSchema = z.object({ id: uuid, mimeType: z.string().optional(), name: z.string().optional(), sha256: hash.optional(), width: z.number().optional(), height: z.number().optional() }).passthrough();
 const propSchema = z.object({ linkId: uuid, linkRevision: revision, entity: entitySchema, takes: z.array(takeSchema), assets: z.array(assetSchema), fresh: z.boolean(), reason: z.string().optional(), childEntityIds: z.array(uuid) }).passthrough();
 const responseSchema = z.object({ links: z.array(linkSchema), props: z.array(propSchema) });

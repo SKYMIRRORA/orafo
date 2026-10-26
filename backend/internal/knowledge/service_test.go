@@ -88,7 +88,7 @@ func TestKnowledgePublicClientHasNoProxyAndBlocksLocalTargets(t *testing.T) {
 	if _, e := transport.DialContext(context.Background(), "tcp", "localhost:80"); e == nil {
 		t.Fatal("unlisted host dialed")
 	}
-	for _, ip := range []string{"127.0.0.1", "::1", "10.1.2.3", "192.168.1.1", "100.64.1.1", "169.254.169.254", "192.0.2.2", "2001:db8::1", "::ffff:127.0.0.1"} {
+	for _, ip := range []string{"127.0.0.1", "::1", "10.1.2.3", "192.168.1.1", "100.64.1.1", "169.254.169.254", "192.0.2.2", "2001:db8::1", "::ffff:127.0.0.1", "::ffff:100.100.100.200", "64:ff9b::a9fe:a9fe", "64:ff9b:1::a9fe:a9fe", "2002:7f00:1::", "2001::7f00:1"} {
 		if publicAddress(net.ParseIP(ip)) {
 			t.Fatal("private/reserved address accepted", ip)
 		}
@@ -105,7 +105,7 @@ func TestKnowledgeFakeIPExceptionIsExplicitAndNarrow(t *testing.T) {
 			t.Fatal("fake-IP exception must be explicit", ip)
 		}
 	}
-	for _, ip := range []string{"127.0.0.1", "192.168.1.1", "10.0.0.1", "169.254.169.254", "198.20.0.1", "2001:db8::1"} {
+	for _, ip := range []string{"127.0.0.1", "192.168.1.1", "10.0.0.1", "169.254.169.254", "198.20.0.1", "2001:db8::1", "64:ff9b::a9fe:a9fe", "64:ff9b:1::a9fe:a9fe", "::ffff:100.100.100.200"} {
 		parsed := net.ParseIP(ip)
 		if ip != "198.20.0.1" && allowedSourceAddress(parsed, true) {
 			t.Fatal("tunnel opt-in admitted unrelated private IP", ip)

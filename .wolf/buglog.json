@@ -20110,6 +20110,259 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-23T07:31:51.695Z"
+    },
+    {
+      "id": "audit-recursive-merge-base-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Recursive merge produced a virtual JSON base containing Temporary merge branch markers.",
+      "file": ".wolf/buglog.json",
+      "root_cause": "Criss-cross integration histories can make stage1 itself non-JSON; the local resolver initially assumed a parseable JSON base.",
+      "fix": "Use verified actual common ancestor51f20b1e, preserve both ID sets, inspect21 scalar conflicts (all source line offsets) and regenerate anchored projections. Retain raw failure logs; final diff-check also trims redundant EOF blank lines.",
+      "tags": [
+        "R-1026-07",
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-ipv6-special-use-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "IPv6 special-use prefixes remained allowed although Go IsGlobalUnicast returns true.",
+      "file": "backend/internal/netpolicy/public.go",
+      "root_cause": "The conservative HTTP destination policy omitted6 precise IANA special-use allocations, including the distinct dummy prefix.",
+      "fix": "Add only exact prefixes, preserve public anycast/AMT/AS112 controls and original TUN option;12 red boundaries become green, six packages1150PASS/13 original skips.",
+      "tags": [
+        "R-1026-07",
+        "network",
+        "ipv6"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-lan-uuid-omitted-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Audited main omitted the secure UUID fallback already implemented on the old HTTP branch.",
+      "file": "web/lib/browser-crypto.ts",
+      "root_cause": "The old branch was not patch-equivalent and its actual three source paths never entered main.",
+      "fix": "Integrate a17487ac narrowly, install before app modules, preserve native randomUUID and use fresh getRandomValues with UUIDv4 bits;6 regressions pass.",
+      "tags": [
+        "R-1026-07",
+        "integration",
+        "uuid"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-workspace-wrong-run-denial-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "An old Python observation hid or permanently denied a different current Run.",
+      "file": "web/components/assistant/workspace-execution.tsx",
+      "root_cause": "The continuation read mutable resultRun.current after await and treated temporary non-success as permanent source withdrawal.",
+      "fix": "Capture original identity, fence both outcomes, and persist denial only for explicit withdrawal of that original Run; browser controls preserve revocation and pending recovery.",
+      "tags": [
+        "R-1026-07",
+        "interaction",
+        "identity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-web-stale-observation-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Old web detail success/failure replaced a newer selected Run and its result.",
+      "file": "web/components/assistant/execution-workbench.tsx",
+      "root_cause": "Background reads captured identity too late and explicit failures escaped after supersession/unmount.",
+      "fix": "Fence every success and failure with fixed Run/request version;12 real-component browser regressions and133 targeted units pass.",
+      "tags": [
+        "R-1026-07",
+        "interaction",
+        "race"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-validation-environment-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Audit helper failed on native-pipe encoding, invalid detail ID, native module lock and stale projection.",
+      "file": ".local/engineering-audit",
+      "root_cause": "Windows PowerShell native pipe used legacy encoding; existing detail IDs have a fixed format; a loaded native module cannot be unlinked; document mutations invalidate projections.",
+      "fix": "Execute UTF8 files, use D-ENG-001, stop only owned fixture before reinstall, and regenerate features after authoritative edits. Preserve failed outputs and rerun exact checks.",
+      "tags": [
+        "R-1026-07",
+        "verification",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-locked-advisories-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Locked dependencies match six current npm advisory groups.",
+      "file": "package-lock.json",
+      "root_cause": "Vite, Zod and transitive dependencies remained on vulnerable published versions; an optional Zod3 peer survived ordinary update.",
+      "fix": "Upgrade to Vite8.3.5/Zod4.6.7, migrate record/base-schema APIs and constrain optional peer; regenerate lock and install. npm audit reports zero;4373 Web tests and build pass.",
+      "tags": [
+        "R-1026-07",
+        "dependencies",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-git-full-ref-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "A tag or local branch named origin/master changes synchronization decisions.",
+      "file": "scripts/git-sync-status.mjs",
+      "root_cause": "Short ref resolution is ambiguous, including upstream resolution.",
+      "fix": "Read exact upstream via for-each-ref and compare full remote refs;17 real-Git regressions pass.",
+      "tags": [
+        "R-1026-07",
+        "git",
+        "references"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-public-address-policy-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Media download allowed special-use network addresses accepted by IsGlobalUnicast.",
+      "file": "backend/internal/netpolicy/public.go",
+      "root_cause": "Four outbound clients maintained different public-IP policies; global unicast is broader than public origin eligibility.",
+      "fix": "Share conservative netpolicy, preserve original explicit TUN exception and prove mapped/NAT64/reserved DNS and redirect rejection; five packages pass391 cases with13 original conditional skips.",
+      "tags": [
+        "R-1026-07",
+        "security",
+        "network"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "engineering-professional-context-r02-integration-20261026",
+      "timestamp": "2026-10-26T10:08:41.034Z",
+      "error_message": "Independent professional context branch conflicted with the newer R02 candidateReview/rework adapter. Old source indexing rejected original professional-previous rework sources and a single-resource producer check rejected revised writer candidates; fixtures represented incompatible old protocols.",
+      "file": "backend/internal/harness/drama_agents_professional.go",
+      "root_cause": "Two separately developed professional adapters used different source assumptions and advisory versus versioned candidate-review evidence; blindly selecting either conflicted file would remove a supported path.",
+      "fix": "Normal isolated merge preserves R02 grammar, complete finding closure and original receipt-scoped rework. Typed candidate integrity, exact source/read identities and dual memory/knowledge deletion flags are retained. Generalize source indexing through professionalReadableResource and match the real original source without assuming a one-resource writer. Upgrade fixtures to actual complete typed candidates and explicit candidateReview v1; all original rejection boundaries remain. Selected real PostgreSQL/loopback suite passes194 cases without skips, additional original-rework-source and metadata/OpenAPI checks are separate. Initial reds and tooling encoding/PATH failures remain in local evidence. Source and fixture files were edited more than twice during integration. Additional7-column/two-order PostgreSQL derivative tests pass17 cases,0skip. One explicit browser fixture in the contract selection is skipped and not counted. A first short Docker shutdown caused recovery fsync; preserve two startup-not-ready failures, wait for real readiness, then use a60-second graceful stop.",
+      "tags": [
+        "merge",
+        "professional-context",
+        "candidate-review",
+        "rework",
+        "source-authority"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:08:41.034Z"
+    },
+    {
+      "id": "markdown-host-css-omitted-integration-20261026",
+      "error_message": "Two scoped Markdown host fixes remained only on historical 3264d336: message anchors under a sticky toolbar and a Skill header at 720px.",
+      "file": "web/components/platform-messages.css;web/components/skill-detail.css;e2e/reading-hosts.spec.ts",
+      "root_cause": "The historical source branch had not contributed these two CSS hunks to current main.",
+      "fix": "Apply only message-body id scroll-margin 68px and the 767px Skill header split, keeping the 700px body layout unchanged. Validate real App heading-link geometry and the 720px header under GET-only fixtures; final browser outcome is recorded in the task handoff.",
+      "tags": [
+        "engineering-audit",
+        "markdown-host",
+        "responsive"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "frontend-overlay-autocrlf-identity-20261026",
+      "error_message": "Windows checkout changed immutable overlay patch bytes despite an unchanged Git blob, invalidating the recorded patchSHA256.",
+      "file": "deploy/frontend-overlays/.gitattributes",
+      "root_cause": "Unspecified text attributes allowed core.autocrlf to convert the fixed LF patch and JSON receipts to CRLF.",
+      "fix": "Preserve both original c0fc72d4 artifact blobs unchanged, set -text only for these two fixed deployment receipts, and prove an actual core.autocrlf=true checkout still matches both original blobs and the manifest cde3d31936162c25d7d945bb765f8945d8d114f56fc07022f0e6e026fa20b5ce. No deployment source or receipt IDs were rewritten.",
+      "tags": [
+        "engineering-audit",
+        "immutable-artifacts",
+        "windows"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "frontend-index-browser-attribute-scope-20261026",
+      "error_message": "Built frontend validation accepted unquoted external script URLs, duplicate src disagreement and an external base tag.",
+      "file": "scripts/lib/frontend-delivery.mjs;scripts/frontend-delivery.test.mjs",
+      "root_cause": "A quoted-value regex skipped browser-valid unquoted references and chose a later duplicate while ignoring the document base.",
+      "fix": "Strictly scan complete script/link attributes, accept ordinary quoted and unquoted local inventory references, reject duplicate or ambiguous encoded URLs and base tags. Three real temporary-dist reproductions were red before the fix; all 30 delivery/live-source cases pass after it. Real canonical 201-file bundle also prepares as unpublished in an isolated mock-API store.",
+      "tags": [
+        "engineering-audit",
+        "frontend-delivery",
+        "asset-origin"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "r07-recovery-deleted-worktree",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Task and R25 worktrees disappeared while app artifacts still marked active; old source/log/build paths cannot be read.",
+      "file": "private deployment inputs and evidence",
+      "root_cause": "Concurrent local cleanup was human-confirmed in another authorized chat; exact deleting tool is not attributed.",
+      "fix": "Preserve common Git metadata and d4 commit, normal restore in original repository .local, exact three private sources from rollout with SHA proof, fresh337/110 backup/restore; rebuild and retest before deployment.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-dependency-snapshot",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Recovered source typecheck lacked qrcode and CLI lacked ajv-formats; Vitest was4230passed/3skip.",
+      "file": "node_modules",
+      "root_cause": "Shared dependency junction belonged to an older lockfile.",
+      "fix": "Preserve exact junction itself inside owned recovery and install current lockfile in new local node_modules with npm ci --ignore-scripts; rerun failed build/CLI only.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-tool-validation-root",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Initial resumed Vitest used nonexistent web/vitest.config.ts and first CLI route generation hit cold compile timeout.",
+      "file": "validation commands",
+      "root_cause": "Guessed configuration name and concurrent cold Go compile after host service restart.",
+      "fix": "Use actual web working directory and vite.config.ts; warm route compile then regenerate exact803 routes, do not increase120s guard. Original failures are not product tests.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-exit-observability",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Main group disappeared after tool service reinstall; running receipts and central pointers stayed stale.",
+      "file": "private main launcher",
+      "root_cause": "Last known live03:53Z precedes CodexSandboxService restart04:01Z, correlation not proof of killing process; old launcher did not persist child exits.",
+      "fix": "Require current four PID/port absence, current110 database backups and restore proof; explicit cold-start plan with durable exit/error/signal audit, no fake stop receipt or detached survival claim.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
     }
   ]
 }

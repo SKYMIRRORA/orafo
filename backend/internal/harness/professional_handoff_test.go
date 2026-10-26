@@ -40,12 +40,6 @@ func TestProfessionalHandoffPrepareOnlyRegisteredPair(t *testing.T) {
 			}
 		})
 	}
-	// Main harness explicitly supports independent recheck of the original full finding set.
-	recheck := in
-	recheck.RecheckFindingIDs = []string{uuid.NewString()}
-	if _, err := validateDramaPrepare(recheck); err != nil {
-		t.Fatal("existing professional recheck regressed", err)
-	}
 	for _, mutate := range []struct {
 		name string
 		fn   func(*DramaPrepareRequest)
@@ -61,6 +55,12 @@ func TestProfessionalHandoffPrepareOnlyRegisteredPair(t *testing.T) {
 				t.Fatal("unsupported handoff input accepted")
 			}
 		})
+	}
+	// R-1026-02 adds a receipt-scoped complete recheck; actual finding
+	// membership remains checked against the original generation in the store.
+	in.RecheckFindingIDs = []string{uuid.NewString()}
+	if _, err := validateDramaPrepare(in); err != nil {
+		t.Fatal("registered complete recheck syntax regressed", err)
 	}
 }
 
@@ -79,7 +79,7 @@ func TestProfessionalHandoffReadRequiresBothActualSources(t *testing.T) {
 		t.Fatal("candidate read lost complete typed original", err)
 	}
 	payload := func(refs, reads []string) json.RawMessage {
-		return marshal(map[string]any{"evidence": map[string]any{"sourceRefIds": refs, "readReceiptIds": reads}, "candidateReview": map[string]any{"schemaVersion": 1, "reviewerTaskType": professionalReviewerTask, "subjectTaskType": professionalWriterTask, "reviewedRefId": "candidate-source", "resolutions": []any{}}, "findings": []any{}})
+		return marshal(map[string]any{"evidence": map[string]any{"sourceRefIds": refs, "readReceiptIds": reads}, "candidateReview": map[string]any{"schemaVersion": 1, "reviewerTaskType": professionalReviewerTask, "subjectTaskType": professionalWriterTask, "reviewedRefId": "candidate-source", "resolutions": []any{}}, "findings": []any{}, "limitations": []any{}})
 	}
 	refs := []string{"professional-source", "candidate-source"}
 	valid := payload(refs, []string{"read-native", "read-candidate"})
@@ -150,5 +150,25 @@ func TestProfessionalHandoffReadRejectsUntypedOrExpandedPair(t *testing.T) {
 				t.Fatal("invalid professional source accepted")
 			}
 		})
+	}
+}
+
+func TestProfessionalHandoffSourceIndexPreservesOriginalReworkReading(t *testing.T) {
+	_, binding := professionalUnitBinding(t, "episode_writer")
+	binding.TaskID, binding.Generation = uuid.NewString(), 2
+	prior := json.RawMessage(dramaE2ERoleResult(professionalWriterTask, strings.Repeat("a", 64), professionalPayloadFixtures(t)["episode_writer"]))
+	binding.Resources = append(binding.Resources,
+		DramaFrozenResource{InputRefID: "professional-previous", Kind: "professional_previous", ID: uuid.NewString(), Revision: 1, Digest: dramaHash(prior), Data: prior},
+		DramaFrozenResource{InputRefID: "rework-plan", Kind: "rework_plan", Data: marshal(DramaReworkReceipt{TargetTaskID: binding.TaskID, TargetTaskType: professionalWriterTask, Generation: 1})},
+		DramaFrozenResource{InputRefID: "finding-original", Kind: "drama_finding", Data: marshal(map[string]any{"findingId": "original"})},
+	)
+	for _, source := range []string{"professional-source", "professional-previous"} {
+		if _, err := dramaProfessionalRead(binding, marshal(map[string]any{"inputRefId": source}), "actual-read-"+source); err != nil {
+			t.Fatal("context integration blocked the original receipt-scoped rework source", source, err)
+		}
+	}
+	binding.Resources[2].Data = marshal(DramaReworkReceipt{TargetTaskID: uuid.NewString(), TargetTaskType: professionalWriterTask, Generation: 1})
+	if _, err := dramaProfessionalRead(binding, marshal(map[string]any{"inputRefId": "professional-previous"}), "forged-rework"); err == nil {
+		t.Fatal("an unrelated rework receipt authorized a previous candidate")
 	}
 }

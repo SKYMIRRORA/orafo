@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-
 	"orafo/internal/drama"
 )
 
@@ -87,13 +86,13 @@ func TestProfessionalJSONPointerPreservesTypedPayloadAndStrictAddress(t *testing
 func TestProfessionalRecheckDerivesOnlyCompleteSupportedClosure(t *testing.T) {
 	binding, payload, receipts := professionalReviewUnitFixture(t)
 	for _, id := range []string{"finding-1", "finding-2"} {
-		finding := dramaStoredFinding{FindingID: id, Code: professionalFindingCode, Classification: "semantic", Severity: "required", AnchorIDs: []string{"/sceneBeats/0/turn"}, ExpectedChange: "可见动作", OwnerTaskType: professionalWriterTask, RecheckRule: "核对改后动作"}
+		finding := dramaStoredFinding{FindingID: id, Code: professionalFindingCode, Classification: "semantic", Severity: "required", AnchorIDs: []string{"/sceneBeats/0/turn"}, ExpectedChange: "可见转折", OwnerTaskType: professionalWriterTask, RecheckRule: "核对改后转折"}
 		raw := marshal(finding)
 		binding.Resources = append(binding.Resources, DramaFrozenResource{InputRefID: "finding-" + id, Kind: "drama_finding", ID: id, Revision: 1, Digest: dramaHash(json.RawMessage(raw)), Data: raw})
 	}
 	review := payload["candidateReview"].(map[string]any)
 	resolution := func(id string) map[string]any {
-		return map[string]any{"findingId": id, "path": "/sceneBeats/0/turn", "outcome": "supported", "evidence": "已实际读取当前候选动作字段。"}
+		return map[string]any{"findingId": id, "path": "/sceneBeats/0/turn", "outcome": "supported", "evidence": "已实际读取当前候选转折字段。"}
 	}
 	review["resolutions"] = []any{resolution("finding-2"), resolution("finding-1")}
 	if err := validateProfessionalEvidence(binding, marshal(payload), receipts); err != nil {

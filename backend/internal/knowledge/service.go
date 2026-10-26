@@ -18,6 +18,7 @@ import (
 
 	"orafo/internal/data"
 	"orafo/internal/domain"
+	"orafo/internal/netpolicy"
 )
 
 const maxFeedBytes = 2 << 20
@@ -45,18 +46,7 @@ var errStaleFeed = errors.New("source board timestamp is stale or invalid")
 func New(store *data.Store) *Service { return &Service{Store: store, client: publicClient()} }
 
 func publicAddress(ip net.IP) bool {
-	if ip == nil || !ip.IsGlobalUnicast() || ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
-		return false
-	}
-	// Carrier NAT, documentation/reserved networks and IPv4-mapped private
-	// addresses must not become an alternative route to local services.
-	for _, cidr := range []string{"100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24", "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "240.0.0.0/4", "2001:db8::/32"} {
-		_, block, _ := net.ParseCIDR(cidr)
-		if block.Contains(ip) {
-			return false
-		}
-	}
-	return true
+	return netpolicy.IsPublicIP(ip)
 }
 
 func allowedSourceAddress(ip net.IP, allowTunnel bool) bool {
