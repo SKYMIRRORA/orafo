@@ -40,6 +40,7 @@ import {
   type MessagePendingWrite,
 } from "@/lib/orafo/messages";
 import "./platform-messages.css";
+import './message-reading-polish.css';
 
 const filters: { id: MessageFilter; label: string }[] = [
   { id: "unread", label: "未读" },

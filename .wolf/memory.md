@@ -1495,6 +1495,10 @@ description: chronological action log per session, consolidated weekly
 
 | 07:16Z | R03合211864后4250Web/32App/192Go及803合同CLI已核，准备main交付 | docs/handoffs/R-1024-03-unfinished-completion.md | verified latest source, not local deployment | ~600 |
 
+| 2026-10-26 SGT | R-1026-04 本机与 qianye@10.88.0.6 已安装同版 landing-page-design/design-to-motion；UTF8/元信息/原始哈希一致 | docs/handoffs/R-1026-04-ai-design-skills-install.md | 文件安装完成，本机后续技能目录已发现；具体设计质量另验 | ~700 |
+
+| 2026-10-26 17:45 SGT | R-1026-05/R06 沿原Vite主站完成21UI与有界精修，sidecar cdadaace回读；4浏览器/10helper/17发布器/8源更新通过，API/worker二进制与PID保留 | 统一交接/CONTRIBUTING | 主页面已更新、视觉待评阅；静态新服务审批拒绝，Git正常集成另核 | ~1800 |
+
 | 08:24 | R09/R03核最新主线与56本机工作树，修0–4预览及隐藏卸载，新增只读同步检查与32组现况 | scripts/git-sync-status.mjs; docs/handoffs/2026-10-26-sync-and-remaining-work.md | 正常合主线028a5bc8/准确CI40292467267成功，原shared/R12保持；第二实体电脑/其余业务条件未冒验 | ~8000 |
 
 | 16:46 SGT | R09文档及时更新规则与台账/工具入口/交接/投影同批同步；精确修来源锚点 | CONTRIBUTING.md; docs/handoffs/R-1021-09-development-collaboration.md | features生成/检查、138链接、data-home通过；原脏目录保留，Git回读按实际交付，第二电脑接收另验 | ~1800 |
