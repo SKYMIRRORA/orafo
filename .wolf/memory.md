@@ -1495,3 +1495,5 @@ description: chronological action log per session, consolidated weekly
 | 17:12 SGT | R04/G5清理事故外部保全后恢复并正常合主线，原Run证明到精确usage真实2UI通过；22Go+HTTP1/4325Web，旧unknown及失败保留，自有服务已停；Git待实际交付 | run_trace / RunTraceDialog / Workbench / R04交接 | 有边界，未共享部署 | ~40000 |
 
 | 09:16 | R09/R03先取GitHub后核1223文档路径，恢复遗漏登记并完成manual/host/情绪ABA/剪辑/媒体窄修与工具规则校准 | docs/handoffs/R-1024-03-doc-review-completion.md | 4274Web/33App/21媒体/CLI169+4skip/进度检查通过，主线回执见固定交接，原shared/R12不动 | ~18000 |
+
+| 17:45 SGT | R04/G5合新fca业务正常接续，4339Web/媒体74/trace22/HTTP1与2UI重新通过，3892源/201包0漂移；原unknown保留、自有服务停 | R04交接 / dcd909c5 | 有边界，主线实际push回读待做 | ~5000 |

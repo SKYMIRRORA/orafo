@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-26T09:28:29.425Z",
+  "generatedAt": "2026-10-26T09:45:36.659Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "a869a29f504227b1d18e276bdf07a17bcf03d6f6740e98827fc4a44bc4529d21"
+      "sha256": "33b5abb59f26885047092c4b29851fef7d3de68b5a1662fcd3cb5310e508b6ff"
     },
     {
       "path": "CLAUDE.md",
@@ -65,12 +65,12 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "984041d7c76cda75ae1017dec8653ddb85318c7052e1ed896cfa007b6833e94c"
+      "sha256": "8e4e50a1e7dfffc23cbe7ab75b3e69e251178bac022ce64f9bb258c6268b5e8c"
     },
     {
       "path": "docs/design/feature-details-future.json",
       "label": "后续专业能力与范围细项",
-      "sha256": "c929e56e37650a4d554dae28493e6661b9b57b74a0374d3f957b7c59c6b44824"
+      "sha256": "51dedaff10888556174094e70eb65149cb5d17a37a4d7b92777a36b42f282d43"
     },
     {
       "path": "docs/design/2026-10-20-markdown-viewer.md",
@@ -335,7 +335,7 @@
     {
       "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
       "label": "操作细项引用依据",
-      "sha256": "4b9908100ee88cd1dc9c7a3b711df2199081baae5b177aab3da0cf951517ffe8"
+      "sha256": "49e2e61c2da33013bd9740fb43bcbc7635167acfd7772ee88856e46581b7e272"
     },
     {
       "path": "docs/design/2026-10-20-canvas-frontend-design.md",
@@ -24689,7 +24689,7 @@
       "boundary": "精确位置输入不冒充拖拽排序验收；无跨轨自动联动或全部手势承诺。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 91,
+        "line": 109,
         "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
       "basis": "原编辑器以明确目标时间和影响预览执行移动；本轮核原timeline.edit/CAS和usage身份，不把该输入能力记成拖拽手势已验。",
@@ -24777,7 +24777,7 @@
       "boundary": "仅明确选中的使用位置被替换；视频生成仍受首帧、报价/批准和原权限门禁。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 91,
+        "line": 109,
         "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
       "basis": "原clip.replaceTake/sourceMap/CAS继续保护独立使用位置，本轮制作结果选材与原候选身份接入同一时间线。",
@@ -24896,7 +24896,7 @@
       "boundary": "不承诺Redo或全部画布手势；陈旧/后来改动可拒绝，不能用原Snapshot覆盖当前内容。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 95,
+        "line": 113,
         "anchor": "剪辑明确撤销：本机已核历史按账号/工作室/工程/分支隔离并分页，待核对身份保留。作者对已保存的原剪辑明确“撤销这次剪辑”，先GET原完整证明与undoneBy，再依原changes资源、scope和原结果修订构造原command.undo新ID，仍走租约/原CAS及持久journal；成功后只读回当前时间线和原证明。陈旧或已撤拒绝重复撤销，不从浏览器快照反演，也不承诺Redo或全部画布手势。"
       },
       "basis": "恢复区先GET完整原回执及undoneBy，再以原changes/scope/result.revisions构造command.undo新身份；不使用浏览器逆快照。",
@@ -24964,7 +24964,7 @@
       "boundary": "通过检查不等于文件已生成，技术专项不替代普通页面交付验收。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
       "basis": "原普通导出对话框已接固定RenderPlan与原导出身份；旧“仍未接通”提示不再代表当前源码，普通1080p页面最终验收待补。",
@@ -24996,7 +24996,7 @@
       "boundary": "固定技术文件通过不证明作品质量；普通1080p页面和实际文件已核。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
       "basis": "原RenderPlan→Temporal/FFmpeg→Asset链已接，合后真实HTTP/Temporal320×180文件及非空SRT通过；普通1080p页面仍在验。",
@@ -25034,7 +25034,7 @@
       "boundary": "GET未找到不证明未派发；仅live可证not_sent的情形由独立条目处理。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
       "basis": "原导出指针按账号/工作室/工程/分支持久保存；unknown只读原状态与完整文件，刷新不创建新导出。",
@@ -25652,7 +25652,7 @@
       "boundary": "入口收敛不等于模型自动粗剪或专业剪辑能力已实现。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 89,
+        "line": 107,
         "anchor": "剪辑入口：普通工程顶栏“剪辑时间线”、制作模块“镜头计划→打开实际剪辑”、节点“编辑时间线”和原智能剪辑都打开同一FilmTimeline，只读取原clips/tracks/captions；重复打开保持面板，不反向关闭或自动装配。镜头计划仅改shot.duration，不伪装实际裁边；明确组接才执行原命令，作者已删除的使用位置不因查看而复活。"
       },
       "basis": "普通顶栏“剪辑时间线”、制作模块“镜头计划→打开实际剪辑”、节点入口及原智能剪辑复用同一FilmTimeline。",
@@ -28154,7 +28154,7 @@
         "没有原证明不从聊天、同名、时间接近或可写provenance补造产物关联",
         "固定版本步骤仍按当时记录只读展示，不把本次当前采用或当前usage补进历史"
       ],
-      "boundary": "只展示允许字段、原ID与当前可核导航，不含聊天正文、Prompt、隐藏思维或原执行请求，也不据摘要宣称完整送模上下文。2026-10-26本批恢复树普通页面2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "boundary": "只展示允许字段、原ID与当前可核导航，不含聊天正文、Prompt、隐藏思维或原执行请求，也不据摘要宣称完整送模上下文。2026-10-26本批恢复树及合fcae9069后的交付包普通页面各2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
         "line": 24,
@@ -28289,7 +28289,7 @@
         "定位精确当前usage前核原Take与revision，不借同Take另一处代替",
         "回看和定位不调用save/assemble/edit，不启动生成、确认或采用；无法核实明确显示缺口"
       ],
-      "boundary": "这是原记录与已核当前结果的只读查看/导航，不是逐事件回放解释器或历史画布重建。2026-10-26本批恢复树普通页面2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "boundary": "这是原记录与已核当前结果的只读查看/导航，不是逐事件回放解释器或历史画布重建。2026-10-26本批恢复树及合fcae9069后的交付包普通页面各2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
         "line": 24,
@@ -28463,7 +28463,7 @@
         "读取和刷新只GET同原Run；401/403/404或scope变化清旧关联并拒迟到结果，不自动派发或换ID",
         "原source不可用时不残留目标、会话、Production或产物导航；不复制正文、Prompt、执行请求或媒体URL"
       ],
-      "boundary": "本项为私有已证关系读取，不授予采用、下载、执行或旧命令控制权，不把登记摘要冒充完整通用回执。2026-10-26本批恢复树普通页面2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "boundary": "本项为私有已证关系读取，不授予采用、下载、执行或旧命令控制权，不把登记摘要冒充完整通用回执。2026-10-26本批恢复树及合fcae9069后的交付包普通页面各2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
         "line": 20,
@@ -28500,7 +28500,7 @@
         "quota/checkpoint失败保旧A输入，字段/预览/确认处理函数均阻止旧值作用于B；明确保副本并重读后才可继续",
         "当前采用状态与usage使用独立；候选未被节点采用不据此自动修改既有使用位置"
       ],
-      "boundary": "仅导航当前可读、现有毫秒编辑器可解释的media usage，无法解释或身份不符时拒绝；不定位已删位置、不重建历史时轴。2026-10-26本批恢复树普通页面2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
+      "boundary": "仅导航当前可读、现有毫秒编辑器可解释的media usage，无法解释或身份不符时拒绝；不定位已删位置、不重建历史时轴。2026-10-26本批恢复树及合fcae9069后的交付包普通页面各2条已通过；原候选/采用/两处usage精确定位及原ID GET恢复、0业务POST已验，本批未部署，商业模型与真实作品质量未验。原会话与Production仅提供已核ID元数据，完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回未由本批开放。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
         "line": 22,
@@ -28537,7 +28537,7 @@
       "boundary": "毫秒原速；时长未知音视频拒绝。候选入本usage不等于节点全局采用，费用/视频首帧与原权限门禁保持。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 91,
+        "line": 109,
         "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
       "relations": [
@@ -28576,7 +28576,7 @@
       "boundary": "不承诺跨轨联动、J/L切、帧准确、重采样或变速曲线；模型智能剪辑提案仍只定规则，不是本人工操作的前置。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 93,
+        "line": 111,
         "anchor": "剪辑原命令恢复：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及这些操作的command.undo沿原命令系统。完整semantic请求含commandID/correlationID/actor/scope/CAS，先逐操作持久保存并读回再派发，租约证明不入semantic/hash。明确ACK核原identity/result；丢响应、404或legacy只能GET原完整canonical/hash/event/result回执，pending阻后续写入。仅live发送器可证最终command POST未调用时记本机not_sent，不靠flag或重开猜。组装仍是顺序批次，已提交前缀不假称整批原子，未知不自动续发余项。125仅前向扩严格完整回执，保123商品资料与124知识独立规则。"
       },
       "relations": [
@@ -28615,7 +28615,7 @@
       "boundary": "仅替换选中usage，不复制原件或自动采用；不支持的sourceMap/速率仍拒绝，旧30秒渲染专项不等于本轮普通页面验收。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 91,
+        "line": 109,
         "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       },
       "relations": [],
@@ -28715,7 +28715,7 @@
       "boundary": "真实HTTP/Temporal的320×180技术文件已验，不当作品视听质量通过；物理跨机另列。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
       "relations": [
@@ -28787,7 +28787,7 @@
       "boundary": "本机已核历史不冒充服务端全量档案；not_sent是本机可证状态，不冒充服务端拒绝或允许重发旧ID。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 93,
+        "line": 111,
         "anchor": "剪辑原命令恢复：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及这些操作的command.undo沿原命令系统。完整semantic请求含commandID/correlationID/actor/scope/CAS，先逐操作持久保存并读回再派发，租约证明不入semantic/hash。明确ACK核原identity/result；丢响应、404或legacy只能GET原完整canonical/hash/event/result回执，pending阻后续写入。仅live发送器可证最终command POST未调用时记本机not_sent，不靠flag或重开猜。组装仍是顺序批次，已提交前缀不假称整批原子，未知不自动续发余项。125仅前向扩严格完整回执，保123商品资料与124知识独立规则。"
       },
       "relations": [],
@@ -28821,7 +28821,7 @@
       "boundary": "未派发证明只在本次live调用内有效；本机痕迹不当服务端拒绝，已派发未知仍不得解除原ID守卫。最终Round6普通页面2条零失败/跳过/重试，1080p文件/固定SRT/普通ZIP回开及原命令恢复/明确撤销已验；本批未共享部署，不据隔离夹具证明商业模型质量或用户作品已交付。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       },
       "relations": [],
@@ -31176,7 +31176,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 265,
+        "line": 283,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "25b56191be2f0c5e",
@@ -31213,7 +31213,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 265,
+        "line": 283,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "671a5096cb1a2516",
@@ -31245,7 +31245,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 265,
+        "line": 283,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "411b0e1383bd795a",
@@ -31277,7 +31277,7 @@
       "relations": [],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 265,
+        "line": 283,
         "anchor": "### G3b权威合同与实际使用"
       },
       "parentKey": "411b0e1383bd795a",
@@ -31324,7 +31324,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 199,
+        "line": 217,
         "anchor": "### G4权威合同与实际使用"
       },
       "parentKey": "0a3bf48a4985da93",
@@ -31591,7 +31591,7 @@
       "boundary": "R-1023-04原固定商品方法切片；共享未部署，收费图片质量未验，完整实页交付/内层源工程回开已隔离通过。只保完整原图矩形与固定画幅，不扩自动抠图、品牌或其他领域方法。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 145,
+        "line": 163,
         "anchor": "商品视觉来源：创作资源里的“商品展示”先选已有工程，或从图像工程顶栏打开“商品视觉包”。在原生商品上传原图，或明确从本项目原件关联同一Asset为未采用候选，再单独人工采用；保存原entity-details与明确确认分开，未知/明确无不被补写成事实。原件与资料save/confirm的完整回执按原ID恢复，不借当前对象相等猜成功。"
       },
       "relations": [
@@ -31630,7 +31630,7 @@
       "boundary": "R-1023-04原固定商品方法切片；共享未部署，收费图片质量未验，完整实页交付/内层源工程回开已隔离通过。只保完整原图矩形与固定画幅，不扩自动抠图、品牌或其他领域方法。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 149,
+        "line": 167,
         "anchor": "商品视觉构图与背景：同一商品事实和原图进入原专用Production；两背景可比较，否决后只返工指定方向，选择背景后分别保存原design的三尺寸图层。初始层ID、几何与字体来自服务端派生，不在前端另编译；每次本尺寸PNG沿原render受理，其他输出与原商品不被替换。"
       },
       "relations": [
@@ -31669,7 +31669,7 @@
       "boundary": "R-1023-04原固定商品方法切片；共享未部署，收费图片质量未验，完整实页交付/内层源工程回开已隔离通过。只保完整原图矩形与固定画幅，不扩自动抠图、品牌或其他领域方法。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 149,
+        "line": 167,
         "anchor": "商品视觉构图与背景：同一商品事实和原图进入原专用Production；两背景可比较，否决后只返工指定方向，选择背景后分别保存原design的三尺寸图层。初始层ID、几何与字体来自服务端派生，不在前端另编译；每次本尺寸PNG沿原render受理，其他输出与原商品不被替换。"
       },
       "relations": [
@@ -34630,7 +34630,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 147,
+        "line": 165,
         "anchor": "商品视觉方法：前端模板product-ad与orafo.product-visual@1.0.0明确分开，目录、版本与依赖预览为读取，安装/启用必须分别明确确认。readiness只报告原固定画板可用性，不授模型、费用或采用。当前两背景、三尺寸和最多0至4张额外背景返工，逐张背景先按原固定模型真实报价再明确确认，保存计划不生成。"
       },
       "relations": [
@@ -34669,7 +34669,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 151,
+        "line": 169,
         "anchor": "商品视觉人工审阅：检查项由原服务端按固定事实、文案和保护项给出；用户逐张对照原图与实际PNG，明确每项结论、可见性和依据，再保存原review。作者事实不能靠图像证明，未知保持未知；审阅通过不等于跨流程Take自动采用。"
       },
       "relations": [
@@ -34709,7 +34709,7 @@
       ],
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 153,
+        "line": 171,
         "anchor": "商品视觉工程交付：逐尺寸人审后，沿原package登记实际PNG与固定源工程ZIP；外层视觉包包含source.orafo.zip，回开使用普通完整工程导入入口导入内层源工程。回开保原素材字节与可编辑图层，不恢复原Run、方法批准或自动开跑；原生JSON导出不当新增JSON导入。"
       },
       "relations": [],
@@ -37179,7 +37179,7 @@
       "reason": "创建原导出身份后才能查询该导出，刷新不重复创建。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       }
     },
@@ -37190,7 +37190,7 @@
       "reason": "必须取得原导出的真实文件，才能进行技术与创作质量验收。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       }
     },
@@ -37498,7 +37498,7 @@
       "reason": "先形成叙事粗剪再细调区间，建议顺序非强制。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 91,
+        "line": 109,
         "anchor": "剪辑原件选材：素材列表沿当前原工程/分支Snapshot中的真实Take/Asset，包含未拒绝候选，保原ID、SHA、MIME、时长与原Run来源。作者明确选源区间、轨道和本次使用位置，预览插入/覆盖后确认，使用原timeline.edit；不复制原件、不隐式take.select。已用片段固定原Take，新节点采用不会替换旧片段；局部换Take沿原clip.replaceTake和sourceMap/CAS，仅改点中的usage，其他位置与节点采用保持。"
       }
     },
@@ -37509,7 +37509,7 @@
       "reason": "智能提案只能调用已支持并校验的编辑动作。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 93,
+        "line": 111,
         "anchor": "剪辑原命令恢复：timeline.edit、clip.upsert、clip.replaceTake、clip.audio.fades.set、caption.upsert、caption.delete、track.update及这些操作的command.undo沿原命令系统。完整semantic请求含commandID/correlationID/actor/scope/CAS，先逐操作持久保存并读回再派发，租约证明不入semantic/hash。明确ACK核原identity/result；丢响应、404或legacy只能GET原完整canonical/hash/event/result回执，pending阻后续写入。仅live发送器可证最终command POST未调用时记本机not_sent，不靠flag或重开猜。组装仍是顺序批次，已提交前缀不假称整批原子，未知不自动续发余项。125仅前向扩严格完整回执，保123商品资料与124知识独立规则。"
       }
     },
@@ -37531,7 +37531,7 @@
       "reason": "先固定交付，再核工程回开；不是普通导入的硬前置。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 97,
+        "line": 115,
         "anchor": "剪辑成片交付：原时间线经原版本选择、服务端固定RenderPlan及当前修订编译，再明确保存唯一原导出身份并读回，才POST原render。await保存/快照/计划及派发前复核scope、原导出指针与剪辑pending；晚返回准备不得覆盖另一窗口原ID。仅live未调用最终POST的证明才把独立not_sent记录保存后释放匹配指针，允许下一次明确新准备；已调用POST后丢ACK或404保unknown原指针且只GET。成片沿真实Temporal/FFmpeg和原Asset发布，下载核bytes/SHA，固定SRT属于同一原导出；完整ZIP导入保原Take/片段/图层来源，不恢复Run/批准或自动开跑。"
       }
     },
@@ -37938,7 +37938,7 @@
       "reason": "当前道具可经人工采用及固定引用进入指定镜头",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 265,
+        "line": 283,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -37949,7 +37949,7 @@
       "reason": "单独人工采用后供本镜绑定",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 265,
+        "line": 283,
         "anchor": "### G3b权威合同与实际使用"
       }
     },
@@ -37960,7 +37960,7 @@
       "reason": "来源链接经核验后才能将同父原件关联为子道具候选",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 199,
+        "line": 217,
         "anchor": "### G4权威合同与实际使用"
       }
     },
@@ -37971,7 +37971,7 @@
       "reason": "子候选仍需单独人工采用与本镜固定引用才可进入制作",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 199,
+        "line": 217,
         "anchor": "### G4权威合同与实际使用"
       }
     },
@@ -38037,7 +38037,7 @@
       "reason": "背景方案必须固定原商品原件与已确认事实；复用后的人为采用和资料确认不能复制。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 145,
+        "line": 163,
         "anchor": "商品视觉来源：创作资源里的“商品展示”先选已有工程，或从图像工程顶栏打开“商品视觉包”。在原生商品上传原图，或明确从本项目原件关联同一Asset为未采用候选，再单独人工采用；保存原entity-details与明确确认分开，未知/明确无不被补写成事实。原件与资料save/confirm的完整回执按原ID恢复，不借当前对象相等猜成功。"
       }
     },
@@ -38048,7 +38048,7 @@
       "reason": "先沿原design保存，再按当前修订制作真实PNG供逐张人审。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 149,
+        "line": 167,
         "anchor": "商品视觉构图与背景：同一商品事实和原图进入原专用Production；两背景可比较，否决后只返工指定方向，选择背景后分别保存原design的三尺寸图层。初始层ID、几何与字体来自服务端派生，不在前端另编译；每次本尺寸PNG沿原render受理，其他输出与原商品不被替换。"
       }
     },
@@ -38059,7 +38059,7 @@
       "reason": "三尺寸初始构图必须消费作者已明确选择的原背景候选，不能把生成候选当已选。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 149,
+        "line": 167,
         "anchor": "商品视觉构图与背景：同一商品事实和原图进入原专用Production；两背景可比较，否决后只返工指定方向，选择背景后分别保存原design的三尺寸图层。初始层ID、几何与字体来自服务端派生，不在前端另编译；每次本尺寸PNG沿原render受理，其他输出与原商品不被替换。"
       }
     },
@@ -38642,7 +38642,7 @@
       "reason": "新商品背景必须经原启用安装/依赖锁及原方法准入，不由模板名或image.available授予。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 147,
+        "line": 165,
         "anchor": "商品视觉方法：前端模板product-ad与orafo.product-visual@1.0.0明确分开，目录、版本与依赖预览为读取，安装/启用必须分别明确确认。readiness只报告原固定画板可用性，不授模型、费用或采用。当前两背景、三尺寸和最多0至4张额外背景返工，逐张背景先按原固定模型真实报价再明确确认，保存计划不生成。"
       }
     },
@@ -38653,7 +38653,7 @@
       "reason": "真实工程包只消费各尺寸通过原人工检查的精确PNG与设计版本。",
       "source": {
         "path": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
-        "line": 151,
+        "line": 169,
         "anchor": "商品视觉人工审阅：检查项由原服务端按固定事实、文案和保护项给出；用户逐张对照原图与实际PNG，明确每项结论、可见性和依据，再保存原review。作者事实不能靠图像证明，未知保持未知；审阅通过不等于跨流程Take自动采用。"
       }
     }
