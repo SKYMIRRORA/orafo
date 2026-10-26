@@ -1,0 +1,20 @@
+.platform-messages{padding:8px 0 48px;max-width:1200px}
+.platform-message-heading{gap:24px;margin-bottom:24px}
+.platform-message-heading h1{font-size:24px;line-height:32px;font-weight:600}
+.platform-message-heading p{font-size:14px;line-height:24px;max-width:680px;color:var(--text-3)}
+.platform-message-workspace{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+.platform-message-workspace-head{padding:0 24px;gap:16px}
+.platform-message-layout{background:var(--bg)}
+.platform-message-list{background:var(--surface)}
+.platform-message-list-controls{padding:16px 16px 0}
+.platform-message-search{border-radius:12px;background:var(--bg)}
+.platform-message-search input{font-size:14px;line-height:20px}
+.platform-message-heading .platform-message-refresh,.platform-messages .platform-message-write,.platform-message-status-filter select{border-radius:12px}
+.platform-message-switch button{font-size:14px;line-height:20px;font-weight:500}
+.platform-message-filters{gap:4px}
+.platform-message-filters button{font-size:12px;line-height:16px;border-radius:8px}
+.platform-message-filters button[aria-pressed=true]{background:var(--bg);box-shadow:none;color:var(--seal)}
+.platform-messages :is(button,input,select,textarea):focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+.platform-messages button{transition:background-color 300ms cubic-bezier(.22,1,.36,1),color 300ms cubic-bezier(.22,1,.36,1)}
+@media(max-width:640px){.platform-messages{padding-top:4px}.platform-message-heading{gap:16px;margin-bottom:16px}.platform-message-heading h1{font-size:20px;line-height:28px}.platform-message-workspace{border-radius:12px}.platform-message-workspace-head{padding:0 12px;gap:8px}.platform-message-switch{gap:16px}.platform-message-heading p{font-size:12px;line-height:20px}.platform-message-header-actions{gap:8px}}
+@media(prefers-reduced-motion:reduce){.platform-messages button{transition:none}}

@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { signIn } from './helpers';
+import { prepare } from './help-test-fixtures';
 const evidence = 'evidence/billing-cards-20261021';
 const plans=[['chenghuai','澄怀',100000,11000,126000],['yishi','遗世',200000,22000,252000],['yufeng','御风',600000,66000,756000],['lingxu','凌虚',1200000,132000,1512000],['yuhua','羽化',2400000,264000,3024000]].map(([id,name,credits,monthFen,yearFen])=>({id:String(id),name:String(name),credits:Number(credits),monthFen:Number(monthFen),yearFen:Number(yearFen)}));
 const gib = (n: number) => n * 1024 * 1024 * 1024;
@@ -150,8 +150,9 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  expect(baseURL,'browser contexts use the configured isolated test origin').toBeTruthy();
  await mkdir(evidence,{recursive:true});
  const state=billingState(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await prepare(page, { savedDraft: '' });
  await mockBilling(page,state);
- await signIn(page);
+ await page.reload();
  await page.getByRole('button',{name:'会员中心',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'会员与积分中心'});
  await expect(dialog.locator('.membership-heading h2')).toBeVisible();
@@ -291,7 +292,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  const mobileContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
  try {
   const mobile=await mobileContext.newPage(),mobileState=billingState();mobile.on('pageerror',e=>errors.push(e.message));
-  await mockBilling(mobile,mobileState);await signIn(mobile);
+  await prepare(mobile, { savedDraft: '' });await mockBilling(mobile,mobileState);await mobile.reload();
   expect(await mobile.evaluate(()=>navigator.maxTouchPoints)).toBeGreaterThan(0);
   for(const width of [390,320]) {
    await mobile.setViewportSize({width,height:844});
@@ -319,13 +320,8 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  const memberContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
  try {
   const member=await memberContext.newPage(),memberState=billingState();member.on('pageerror',e=>errors.push(e.message));
-  await member.route('**/api/v1/auth/session',async route=>{
-   const response=await route.fetch();
-   expect(response.ok(),'reuse the signed-in test account').toBe(true);
-   const session=await response.json();
-   await route.fulfill({response,json:{...session,role:'member',workspace:{...session.workspace,role:'member'}}});
-  });
-  await mockBilling(member,memberState);await signIn(member);
+  await prepare(member, { role: 'editor', savedDraft: '' });
+  await mockBilling(member,memberState);await member.reload();
   await member.getByRole('button',{name:'会员中心',exact:true}).click();
   const memberDialog=member.getByRole('dialog',{name:'会员与积分中心'});
   await expect(memberDialog.locator('.membership-plan')).toHaveCount(5);

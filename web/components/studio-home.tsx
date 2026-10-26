@@ -17,6 +17,7 @@ import { displayTitle, modeNames, visualStyles, type Asset, type Idea, type Mode
 import { HotTemplates } from '@/components/director/hot-templates';
 import { MessageAttention } from '@/components/platform-messages';
 import type { HotFilter } from '@/lib/orafo/hot-templates';
+import './studio-home-polish.css';
 interface StudioHomeProps {
  draftScope?: readonly string[];
  mode: Mode; setMode: (m: Mode) => void; prompt: string; setPrompt: (v: string) => void;
@@ -90,11 +91,11 @@ export default function StudioHome(props: StudioHomeProps) {
   { name: '分镜创作', art: 'storyboard' },
   { name: '拉片复刻', art: 'timeline' },
  ];
- return <div className="new-studio-home concept-home">
+ return <div className="new-studio-home concept-home studio-home-polish">
   {props.draftScope && (optionsDraft.snapshot.error || !!optionsDraft.snapshot.alternatives.length) && <EditorDraftStatus snapshot={optionsDraft.snapshot} onRestore={restoreOptions} />}
   <section className="studio-start">
    {props.onOpenMessage && <MessageAttention onOpen={props.onOpenMessage} />}
-   <h1 className="home-greeting">写一句话，做成图片、短片或短剧</h1>
+   <h1 className="home-greeting"><span>写一句话，</span><span>做成图片、短片或短剧</span></h1>
    <div className="studio-composer"><div className="prompt-surface">
     {(props.reference || skill) && <div className="prompt-attachments">
      {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}

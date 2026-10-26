@@ -39,6 +39,25 @@ G5当前过程入口：原候选预览、生成历史的独立“查看原任务
 
 下一步由根在本恢复树核对公共入口与合同、应用四项细节delta并按本节固定正文重新绑定来源行号，随后重建前端、运行真实隔离页面链并保留每轮原报告与截图。最终页面仍须核候选原件与采用、精确第二usage、unknown GET恢复、scope/来源失效及无新执行写入；在取得实际回执前保持待验，不报本批完成、共享部署或商业质量通过。README、STATUS、台账、AGENTS、CLAUDE、特征投影和Git由根串行收口。
 
+## G5 最新执行链合包验收与实际Git回执（2026-10-26 Asia/Singapore）
+
+最终交付与合包复验目录为 `C:/Users/qianye/.codex/worktrees/g5-record-links-delivery-20261026/orafo`，分支 `codex/integrate-g5-record-links-20261026`；旧恢复树及其旧dist不冒充最新同包产物。后续接手先核fresh GitHub与本地修改，不动原shared2041目录或原unknown。
+
+业务与合同已正常合入GitHub master，提交 **fb3c3b0cf171f15ac3983226c9189eab7f52e01b**；origin/master、codex/integrate-g5-record-links-20261026、codex/conversation-assets-g5-recovery-20261026已atomic推送并分别ls-remote回读同SHA。原9a7任务、82d/6bb中间包、远端前进拒绝均保留；合最新51f20b1e的正常merge为c0cfa70c，生成合同补齐为fb3c3b0c，无强推/Gitee操作。这是源码交付，不是共享部署或接收端已取到。
+
+| 最新实际输入与检查 | 结果与工作树外证据 |
+| --- | --- |
+| 私有去向/实际HTTP | 22PASS=6顶层+16子例，0FAIL/0SKIP；7e9-runtrace-final.jsonl SHA256 9dbd4252b2e915d670e5b772105badc8da41656da366db8272db80aec0103f3a。实际物理输入已合51f；文件名保原轮次。HTTP1顶层PASS，7e9-http-final.jsonl SHA256 afa6a5aa2a30d54990fabab80666b5a344668e03e5ea3d4818d2c6a238076aff，真实PNG/原采用/clip usage和GET前后计数均核。素材74项对应上一节，相关源本轮未变，不重复累计。 |
+| 全前端最终 | 原5000ms断言/超时未改，maxWorkers=2完整套件4438PASS/3项原条件SKIP，Studio通过；web-51f-bounded-final.json SHA256 3c69fda746d988d55a3e61b04bc0f6aa5c7e2095e6469c3bdfd106e0d35bf300。首次默认并发4437PASS/1个200批次用例超时/3原SKIP保留；同源单文件84PASS，该用例1055.77ms，独立报告SHA256 dde4fb8262fbe34bd3f4a587ddd407f021896c5eaaa5fc0494692a48a533de31，不将首FAIL销案或写一次全过。 |
+| 类型/构建/二进制 | 完整tsc与标准Vite构建9.31秒/exit0，api/worker两cmd实际build exit0，仅外部产物、不执行。 |
+| 普通页面最新包 | 2PASS/0FAIL/0SKIP/0retry/0flaky，50.080秒；e2e-51f-final/report.json SHA256 462722952cb5bd47b42fec3fe7cd138d947769428ee486ffe2a15e1d5715c0dd。原候选→明确采用→同Take两处usage→精确U2/选中/seek2秒；原GET两次丢响应、明确重读和历史刷新共4次同Run GET，读取阶段0创作POST/新Run/账目增量，未采用候选仍未采用。 |
+| 合同与CLI | 新805操作/737路径/2150schema，全部登记、catalog check通过；CLI169PASS/4原条件SKIP，离仓离线包通过且0生成请求。 |
+| 同包输入 | 3929源码/合同/测试文件及201产物，UI前后0漂移；sourceDigest 9c8634370f32ce04659f74d9fed114709ec11a26038e339c6f63fbe74f7d9452；distDigest 6edc7d118038792a91457350b2ff0cc3389823adcc5d31d8a5ca05527b5ec5c4。 |
+
+完整新证据为creation-trace-51f-final-summary.json，SHA256 6f06fa2e5ddad78fbe3e89f215000decd5b3f6444f98d0b71d54b0a258391227。正向原Run a6c631f8-50bf-402b-b0a1-9da4dc069667、Take c9102e05-eaf7-5a17-a526-153a61304a2a、人工采用b6cdbd22-3092-4f1e-a669-bc902332c8b1、U2 27381bde-65a1-4302-b34b-9269998600a9均沿原身份；两份原PNG1024²/5343B，仍同707d0e2c…7e8ee SHA，1440/390截图根已目视。该轮2次真实回环图片制作、0商业调用，不称零供应商请求，不作商业视听质量认可。
+
+最新fixture仅http_06ba3def，已正常stop/PASS；自有8908/5308/55826均再次精确停止，容器/volume和外部证据保留。旧http_105c1dc0两unknown仍各原ID/waiting_external/attempt1/provider_usage1，unknown-preservation-51f-final.jsonl SHA256 51b4966bd2834740ad76d46fe181ba02c4a8fe934f286ec46fc3310471c41372；原dump摘要保持，未补派/释放。原shared2041目录、WIP与服务未操作。本批仍有边界，完整thread/Production导航、公开来源sourceEpoch/outbox撤回仍未接，未共享部署。后续仅补本Git回执的提交不改变上述已验业务输入。
+
 ## G5 合最新制作/素材修复后的最终交付包（2026-10-26 Asia/Singapore）
 
 任务分支9a7c39e0da37e340b762907c8c25863c2956db24已推GitHub并实际回读。第一次交付包82d42640向master的atomic推送因主线前进被拒绝，未覆盖远端；随后正常合fcae90694730为dcd909c5，保原文字比较、剪辑节点时间线入口及素材媒体探测限制。以下是该实际合包的新验证，不以先前恢复树报告代替；此前所有失败与首轮通过均按原时点保留。
