@@ -1491,3 +1491,5 @@ description: chronological action log per session, consolidated weekly
 
 | 16:46 SGT | R09文档及时更新规则与台账/工具入口/交接/投影同批同步；精确修来源锚点 | CONTRIBUTING.md; docs/handoffs/R-1021-09-development-collaboration.md | features生成/检查、138链接、data-home通过；原脏目录保留，Git回读按实际交付，第二电脑接收另验 | ~1800 |
 | 17:13 SGT | R-1026-01：按用户“建立索引”完成本机原目录/当前工作树和远端ORAFO代码图，三处CLI源码查询及本机MCP查询通过；原WIP保持、数据产物排除，远端额外MCP因SSH中断未运行 | CodeGraph本机索引/原固定交接及需求记录 | 文档检查与正常Git交付见本轮回读 | ~8000 |
+
+| 17:12 SGT | R04/G5清理事故外部保全后恢复并正常合主线，原Run证明到精确usage真实2UI通过；22Go+HTTP1/4325Web，旧unknown及失败保留，自有服务已停；Git待实际交付 | run_trace / RunTraceDialog / Workbench / R04交接 | 有边界，未共享部署 | ~40000 |

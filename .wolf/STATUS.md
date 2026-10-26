@@ -4,6 +4,8 @@
 
 2026-10-26，R-1026-01：本机和 qianye@10.88.0.6 已安装 CodeGraph 1.6.2 CLI/Codex MCP，仅接全局Codex、先备份并关闭可选遥测；按两机实际配置的独立MCP握手与codegraph_explore工具发现均通过并exit0。真实ORAFO未建索引、既有Codex会话重连未验，下一会话/重启载入，项目索引由用户决定。原2041目录46tracked/283滞后现场保留，文档从最新origin/master81ee1f20独立树登记，Git交付按本任务提交历史及最终回读核对；不改共享服务或原费用/采用/unknown门禁。固定交接 docs/handoffs/R-1026-01-codegraph-install.md。
 
+2026-10-26，R-1023-04 G5恢复树隔离验收完成：清理事故后由211864恢复，正常合81ee1f20并保EPUB/时间线音频；原候选/历史/当前过程/已核会话接原Run私有去向、登记原件/原采用/当前状态分列、fresh精确usage定位，quota及异步focus守旧输入与会话。合后22Go+1真实HTTP、4325Web/3原skip+Studio、类型/build/CLI169/4原skip与804合同、最终2页面25.9秒零失败/重试通过，3880源/201产物0漂移。旧2FAIL及merged-r1的1FAIL保留，两个旧unknown各原ID/attempt1/usage1和外部dump保；自有8908/5308/55826已停并保PG卷，未共享部署/商业质量验收。完整thread/Production导航及公开来源撤回未接；最终Git交付另按实际回读。固定交接docs/handoffs/R-1023-04-conversation-assets-integration.md。
+
 2026-10-26，R-1021-09/R-1024-03本轮已交付：任务2aa2ecbd在fresh6e1770fd独立正常merge为028a5bc8，master/集成双ref回读一致、完整tree46877f5b与实际验收相同；准确CI40292467267 completed/success（仅features/deploy）。4260Web/3原skip+Studio、106相关单元/16生产UI/2StrictMode、tsc/Vite2748及14真实Git专项已过。新增sync:check/sync:fetch和32组现行清单；0–4预览及隐藏卸载已修。原shared384f/81WIP和R12e9/MERGE384/328WIP复核保留，原活跃情绪ABA不接管。PDF不准入、第二电脑/主台原片听感/其余源码关口未冒完；本机5173/8790未启动。纯回执SHA沿Git历史核，完整见docs/handoffs/2026-10-26-sync-and-remaining-work.md。
 
 2026-10-26，R03第五批合最新211864后0a75ae83最终复核：4250Web/3原skip+Studio、标准/test2747、32App52.630435s/0skipretryflakyerrors，192Go/0skip、2490Go与3953源/201包0漂移、55440初末0/0；CLI803/2129/169Runtime503、169pass4skip离线包actual0。准备normal main交付，原211协作部署是另一任务独立回执，本机8790健康只读仍拒绝连接，未启服务或绕8916。下一并4a883情绪+8c PDF资格probe，音量范围差异另接。原费用/采用/unknown/shared/R12保持。
