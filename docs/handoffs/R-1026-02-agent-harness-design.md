@@ -161,3 +161,7 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 音频首轮14/16红保留：缺合成MP4是本轮环境准备遗漏，后用现有FFmpeg自有合成153177B低幅文件并明确env传入；另固定累计source数将已断开退休DOM误算活轨。诊断证明累计base2/live1、two3/live2、每DOM一source且旧源全断开，RMS比1.410。改为当前connected/live数、退休源全部断开、每DOM唯一且原节点只增一的更强证明，原声学阈值均保留。随后出现寻址红，trace证明播放RAF抢回受控测试输入，fill后播放头仍.76而非2.5；改为真实暂停、精确填值、等实际currentTime/readyState/!seeking，再点原播放测量。最终fadeIn time2.658657/gain.52966/RMS比.52239、fadeOut time17.657984/gain.46988/RMS比.47869，视频4倍实测约3.98856。只修改e2e/timeline-audio.spec.ts，未改产品公式/权限或放宽阈值；原首轮、诊断及第二轮红报告均留存。
 
 本轮未启动共享API/worker/PG、未新增商业调用或部署，原目录master2041f1a5与WIP保持。测试只用5311/5324/5325自有静态/合成媒体端点，套件结束已停止。正常merge提交与GitHub master/集成分支推送、远端回读随后按实际SHA补记；未通过普通push不强推。
+
+2026-10-26 R-1026-02实际主线交付：产品与验证合并d0c70152d7a9472ef1e259d9236ea8ea603b8012，再保最新df4bf8d7三份交接记录为7e9b9d72458f65ea3636eabd599eb565d58b9aa3。已普通atomic推送GitHub master和codex/integrate-agent-harness-20261026，两个ls-remote均精确回读7e9b9d72；task fe2528d1和最新main df4bf8d7均为交付祖先。原目录未提交修改保留；未部署或增加商业调用。
+
+本段为上述已交付合并的回执记录；此后仅文档回执提交另随master普通推进，最终分支头以远端回读为准。未将上游fcae的CI回执套作本批CI，也未把本地专项冒充共享部署。
