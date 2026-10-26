@@ -8617,7 +8617,7 @@
       "error_message": "上传文件与社区转存调用 ffprobe/ffmpeg 时缺 -protocol_whitelist / -format_whitelist，而同仓库其它解码点都带。",
       "file": "backend/internal/assets/service.go; backend/internal/httpapi/community_http.go",
       "root_cause": "新增调用点复制了最简 argv，没有沿用 media 包里带白名单的写法。",
-      "fix": "尚未修复。建议补 -protocol_whitelist file,pipe 与格式白名单，与 media/long_video_cover_frame.go、reference_video_probe.go、method_candidate.go、audio_delivery_render.go 对齐。目前未构造出端到端链（入口有 DetectContentType 嗅探闸门）。",
+      "fix": "尚未修复。建议补 -protocol_whitelist file,pipe 与格式白名单，与 media/long_video_cover_frame.go、reference_video_probe.go、method_candidate.go、audio_delivery_render.go 对齐。目前未构造出端到端链（入口有 DetectContentType 嗅探闸门）。 10-26窄修：上传/社区三命令已接固定本地file协议/封闭demuxer/MOV外部轨道禁用与有界probe输出；21实际技术用例通过，原审计其他反代/TLS及完整恶意容器边界未因此关闭。",
       "tags": [
         "security",
         "media",
@@ -18304,6 +18304,781 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T09:25:30.378Z"
+    },
+    {
+      "id": "execution-acceptance-locator-and-index-whitespace-20261022",
+      "timestamp": "2026-10-23T05:07:23Z",
+      "error_message": "During acceptance, HMR remounted a summary between observation and click; a checkpoint substring matched both its ID and a child's parent manifest; manual anatomy append left an extra EOF blank.",
+      "file": "CUA tab2 acceptance; .wolf/anatomy.md",
+      "root_cause": "The rendered state changed during HMR, hasText searched hidden full manifests, and Add-Content added a newline to an already newline-terminated block.",
+      "fix": "Read fresh AX state, select the exact original checkpoint ID node within its article, and continue only the original receipt without repeating writes. Trim only anatomy trailing blank lines. Final scoped diff-check passes; actual save/restore, original-plan refresh and132 frontend checks are separately recorded, not inferred from locator attempts.",
+      "tags": [
+        "R-1018-12",
+        "acceptance-tooling",
+        "whitespace"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T05:07:23Z"
+    },
+    {
+      "id": "execution-ui-budget-observation-and-terminal-20261022",
+      "timestamp": "2026-10-23T05:07:23Z",
+      "error_message": "A32KiB UI plan stopped at its fifth model reply: reviewer candidate tool20872bytes exceeded the16384 single-tool half budget. The dedicated planner kept a parked workflow labeled running, and completed plans still offered control buttons.",
+      "file": "web/lib/orafo/execution-workbench.ts; web/components/assistant/collaboration-execution.tsx",
+      "root_cause": "The prior default was chosen from the29KiB complete next model request without checking the separate single-tool half limit. Canonical task state did not expose the original Run waiting_input reason; terminal controls checked delivery only.",
+      "fix": "Keep original32KiB approval and cancelled history; new preparations default64KiB/2097152tokens/2048output and get a new server quote. Read exact original role Runs by GET for separately labeled state/reason, with scope checks and explicit read failures; retain canonical plan/task state. Disable only terminal plan controls and recheck latest state before POST, leaving new preparation/history enabled.132 targeted tests, final tsc/Vite2525 and actual64KiB UI plan647a31e2 six requests then two-role rework ten total, explicit finish/full refresh/320/390/44px focus pass. Actual quote3504 was separately approved in the local fixture. A narrow added guard also refuses rework/finish with an original dispatched child lacking matching termination proof; final Go54top/126subcases pass. Two manual metadata probes used incorrect state columns before being corrected to runtime_attempts.status and the production parent Run join; these were test-query errors, not product failures.",
+      "tags": [
+        "R-1018-12",
+        "context-budget",
+        "role-run",
+        "terminal-controls"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T05:07:23Z"
+    },
+    {
+      "id": "execution-suppressed-send-and-transient-claim-20261022",
+      "timestamp": "2026-10-23T04:38:33Z",
+      "error_message": "A parent fence could reject after dispatch intent committed but before Start, leaving dispatch1 with no operation and preventing cancel proof. Generic transport errors could also permanently deny an original tool claim; queued dependency rework left an orphan Run.",
+      "file": "backend/internal/harness/sandbox_activities.go; web_read_runtime.go; collaboration_runtime.go; collaboration_http.go",
+      "root_cause": "The known before-Start suppression was not persisted. Tool failure classification confused transport uncertainty with explicit business refusal; rework created a replacement generation before closing a never-attempted old queued Run.",
+      "fix": "Only the unique live count0-to1 winner before any Start can persist send_suppressed under original parent/child/binding/revision/hash/profile CAS back to prepared/count0. Unknown/lost Start and ordinary404 never use this branch. External generic failures keep claimed/PENDING and original DB response/child, while only safe explicit errors become denied. Same-tx rework cancels only queued Runs with zero attempts; unknown and attempted queued refuse replacement. W3 real PG trigger2top/4cases10.626s, W4 true-parent trigger tests15.207s, W5 five targeted PG tests13.338s pass. Test-only DDL parameter batching and illegal direct running-to-cancelled fixture transition were corrected without changing the product state machine; failures remain logs.",
+      "tags": [
+        "R-1018-12",
+        "before-start",
+        "unknown",
+        "rework"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:38:33Z"
+    },
+    {
+      "id": "execution-ui-original-refresh-recovery-20261022",
+      "timestamp": "2026-10-23T04:28:01Z",
+      "error_message": "Successful collaboration preparation and successful workspace lease lost their next-step entry after a full page refresh.",
+      "file": "web/components/assistant/collaboration-execution.tsx; workspace-execution.tsx; execution-workbench.tsx",
+      "root_cause": "The pending journal was cleared after success, while the prepared quote and lease continuation existed only in React state.",
+      "fix": "Recover exact browser-local history by GET original preparation or command receipt; compare the complete request, reset approval, and validate current lease revision/epoch/owner/expiry before explicit same-ID continuation. History-wide duplicate POST guard covers two tabs.122 frontend checks, tsc and Vite2525 pass; original1860 preparation recovered in real browser.",
+      "tags": [
+        "R-1018-12",
+        "refresh",
+        "original-id"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:28:01Z"
+    },
+    {
+      "id": "execution-capacity-and-terminal-proof-20261022",
+      "timestamp": "2026-10-23T04:28:01Z",
+      "error_message": "Queued web reads bypassed inspection capacity; cancelled Python state could be mistaken for proof that a dispatched guest stopped.",
+      "file": "backend/internal/data/membership_capacity.go; backend/internal/harness/execution_tool_bridge.go",
+      "root_cause": "Web queued state and dispatched terminal-but-unproven operations were omitted from capacity; local state alone was accepted as a cancellation proof.",
+      "fix": "Keep queued/stopping and all dispatched-unproven web operations in capacity. Require zero dispatch or original operation/requestHash/profile-matching sealed termination proof or authenticated original-operation stop proof. Five PG capacity cases and exact false/wrong-operation/hash/profile proof regressions pass.",
+      "tags": [
+        "R-1018-12",
+        "capacity",
+        "termination-proof"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:28:01Z"
+    },
+    {
+      "id": "execution-web-resource-route-and-mime-20261022",
+      "timestamp": "2026-10-23T04:28:01Z",
+      "error_message": "Actual web resource downloads used a missing API prefix, and MIME comparison rejected a valid charset suffix.",
+      "file": "backend/internal/harness/web_read_http.go; web/lib/orafo/execution-workbench.ts",
+      "root_cause": "A synthesized /api/runtime resource URL differed from the mounted /api/v1/runtime route; exact MIME string comparison treated text/plain;charset as a different base type.",
+      "fix": "Return the real mounted URL and verify it literally in the HTTP chain. Compare canonical base MIME while verifying exact size/SHA bytes. Real browser report download1530bytes matches DB hash; page refresh dispatch remains1.",
+      "tags": [
+        "R-1018-12",
+        "web-read",
+        "resource"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:28:01Z"
+    },
+    {
+      "id": "execution-recovery-timeout-and-fixture-expiry-20261022",
+      "timestamp": "2026-10-23T04:28:01Z",
+      "error_message": "Initial restart test exceeded its180s wait; final freeze recheck later hit an expired one-day synthetic subscription before web admission.",
+      "file": "scripts/verify-execution-collaboration-recovery.mjs; scripts/execution-workbench-test-env.mjs",
+      "root_cause": "Legacy Sandbox activity start-to-close is4minutes without heartbeat; test wait was shorter. Long-running acceptance crossed the dedicated synthetic subscription end time.",
+      "fix": "Retain failed evidence; resume exact original plan without new prepare/admit, proving DB response_received recovery with original spool absent, six model requests and child dispatch1. Increase test wait to360s. Extend only the dedicated test subscription/grant with audited before/after values; keep the expiry failure and require explicit original-plan rework, never production auto-renewal.",
+      "tags": [
+        "R-1018-12",
+        "fixture",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:28:01Z"
+    },
+    {
+      "id": "execution-contract-route-and-command-errors-20261022",
+      "timestamp": "2026-10-23T04:28:01Z",
+      "error_message": "Catalog walk found execution workspace trailing-slash and control-receipt contract omissions. A Windows literal wildcard rg argument and one guessed evidence directory failed.",
+      "file": "backend/internal/httpapi/runtime_execution_workbench_openapi.go; runtime_execution_workbench_openapi_test.go; shell verification",
+      "root_cause": "Contracts did not exactly mirror mounted Chi routes. Windows rg needs directory plus --glob; recovery evidence suffix is20261022, not the earlier test-stack20261021.",
+      "fix": "Add exact canonical routes and actual Chi.Walk contract coverage; focused tests pass. Use directory-scoped --glob and agent-reported exact evidence paths. Put Go on process-local PATH for catalog generation, never change global config. Broad catalog/projection failures remain separately reported when owned by other tasks.",
+      "tags": [
+        "R-1018-12",
+        "contracts",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:28:01Z"
+    },
+    {
+      "id": "creative-video-official-engine-admission-20261022",
+      "timestamp": "2026-10-23T04:06:03.632Z",
+      "error_message": "Official RIFE rejected custom frame count with a generic model-directory name; real output probe also rejected unspecified PNG-sequence sample aspect ratio. ESRGAN software Vulkan cold readiness exceeded initial20s bound.",
+      "file": "backend/internal/media/video_enhancement_config.go; backend/internal/media/video_enhancement_render.go",
+      "root_cause": "Official RIFE selects its v4 network by directory name. PNG frames do not carry a dependable SAR, and cold Mesa shader compilation takes longer than GPU warm execution.",
+      "fix": "Admit exact RIFE v4 directory/weights, add real bounded inference readiness cached by program/model digest, retain honest unavailable on failure, encapsulate with explicit setsar=1. Final v5 real-engine test passed RIFE60fps, ESRGAN2x/4x from400ms32px source with full frame/fps/size/audio hash verification and same-ID no reimport. Earlier failures remain logs and are not passes. Real HTTP/PG crash recovery also exposed original asset registration overwriting provenance.source; use a dedicated videoEnhancementSource pin and verify it against real stored provenance. Final13-top-level real-chain tests pass; latest GET-existing-directory-only fix recompiled in final12-test safety suite with2 live tests explicitly skipped, not counted as new inference passes.",
+      "tags": [
+        "creative-video",
+        "rife",
+        "realesrgan",
+        "real-inference"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:06:03.632Z"
+    },
+    {
+      "id": "creative-tools-reference-trash-revocation-20261022",
+      "error_message": "Prepared image-to-anime source could be moved to trash after admission while original multireference loaders only checked scope and bytes.",
+      "file": "backend/internal/harness/reference_assets.go; backend/internal/harness/creative_tools_source_guard.go",
+      "root_cause": "The original image-reference admission and worker read path did not consult the new asset_trash lifecycle marker.",
+      "fix": "Add one shared trash guard at original admission and worker reference read; prepare also rejects trashed source. Isolated original-Run test moves source to trash after admission and verifies zero provider calls and zero attempts under the same Run. Restore does not implicitly rerun. Requires existing111_asset_trash migration.",
+      "timestamp": "2026-10-23T04:05:09.772Z",
+      "tags": [
+        "creative-tools",
+        "lease",
+        "source-revocation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:05:09.772Z"
+    },
+    {
+      "id": "creative-tools-project-kind-and-lease-20261022",
+      "error_message": "Narrative creative profiles initially mapped as image projects because bootstrap used blank; initial timeline preparation also required the original edit lease.",
+      "file": "backend/internal/data/creative_tools.go; backend/internal/httpapi/creative_tools_test.go; backend/internal/data/creative_tools_test.go",
+      "root_cause": "Blank bootstrap avoids unrelated default templates but does not select narrative surface. Timeline mutation checks apply even during new dedicated tool preparation.",
+      "fix": "Within the original preparation command transaction set six story profiles to narrative and acquire original presence/edit lease for new untouched rev1 project only; original proof is validated, direct commands without proof rejected and rolled back. Final typed JS client eight-profile real HTTP check asserts six mapped agent projects, original script CRLF and idempotence. Intermediate wrong-image mapping is not final evidence.",
+      "timestamp": "2026-10-23T04:05:09.772Z",
+      "tags": [
+        "creative-tools",
+        "lease",
+        "source-revocation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:05:09.772Z"
+    },
+    {
+      "id": "creative-tools-recovery-and-cancel-20261021",
+      "timestamp": "2026-10-22T04:26:22.075Z",
+      "error_message": "New creative tool review found restored operationId mixed into draft, non-atomic localStorage claiming, pending stuck after definitive non-admission, and synchronous video execute blocking cancel/read. Video routes were initially mounted before authentication.",
+      "file": "web/components/creative-tools.tsx; web/components/creative-video-form.tsx; web/components/creative-tool-image.tsx; web/lib/orafo/creative-tools.ts; backend/internal/httpapi/server.go",
+      "root_cause": "New workflow journals need separate input/operation identities, atomic cross-tab claim, evidence-based non-submission handling and separate long execution versus read/cancel locks. Router registration requires the existing authenticated group.",
+      "fix": "Use Web Locks claim/compare-release; strip operationId from editable values; preserve unknown only GET while definitive 4xx plus GET404 releases own journal; persist video execute-attempt marker and allow concurrent GET/cancel. Place enhancement routes immediately after authenticate. Keep partial requires_input distinct from prepared and explicitly resume only original project. Frontend focused regression tests include journals and unknown recovery; browser transport unavailable, real UI still unverified. Independent review also found old-tab video execution markers could block a newer task; execution markers now use operation-specific keys so stale tabs cannot poison another operation. Reference picker filters PNG/JPEG <=10MB to match real admission.",
+      "tags": [
+        "creative-tools",
+        "recovery",
+        "cross-tab",
+        "cancel",
+        "auth"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-22T04:26:22.075Z"
+    },
+    {
+      "id": "sidebar-doc-projection-existing-r17-block-20261021",
+      "timestamp": "2026-10-21T23:12:11Z",
+      "error_message": "features build/check stopped: R-1021-17 未同步到 README.md; npm command was unavailable in this shell.",
+      "file": "docs/handoffs/R-1021-21-sidebar.md",
+      "root_cause": "The shell PATH exposes node but no npm command. Running the exact package-script entrypoint with node then reaches the existing centralized R-1021-17 README registration blocker before projection generation.",
+      "fix": "Ran node scripts/feature-progress.mjs, then node scripts/feature-progress.mjs --check; both exited 1 with the same existing R17 registration error. Preserved other task documentation and generated projections, did not repair unrelated records or weaken checks. R21-specific registration, anchors and relation validation are checked independently. Recurred during R-1020-39 brand11 closeout: npm unavailable, exact script via bundled Node reached the same R17 blocker in both modes; brand source records and image remain deliverable, projection not refreshed.",
+      "tags": [
+        "R-1021-21",
+        "R-1020-39",
+        "documentation",
+        "existing-blocker"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-23T04:03:00Z"
+    },
+    {
+      "id": "r18-final-recovery-touch-fixture-20261022",
+      "timestamp": "2026-10-23T04:25:39.191Z",
+      "error_message": "OriginalAssetDetail实际下载/Close触区32/16px；unknown旧请求4xx且GET失败可能清原ID；新NULL clip回归夹具漏start_tick；并行Vite曾memory allocation失败，旧390截图是桌面缩图。",
+      "file": "web/components/asset-library.css; web/components/asset-management.tsx; web/lib/orafo/asset-trash.ts; backend/internal/httpapi/asset_trash_test.go",
+      "root_cause": "通用按钮尺寸不满足44px；把新请求拒绝与旧unknown混为一类；asset_use_records自动库存曾误判引用、NULL graphic需要明确区分扫描超限；夹具漏NOT NULL字段；浏览器viewport绑定标签与截图缓存易错。",
+      "fix": "只在本任务Dialogs限定44px，实际320触控/下载回工程/Close已重核；旧unknown保ID/同ID显式重试，损坏恢复记录阻新写，本机清理失败不改已确认回执；回收站引用/NULL及超限保护回归，夹具start_tick0；57前端、21后端+2sub、真实链/UI通过；标准Vite最终成功，旧失败/缩图保留诊断，不改共享服务/Git或并行源。",
+      "tags": [
+        "R-1021-18",
+        "recovery",
+        "quota",
+        "trash",
+        "reuse",
+        "browser",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T04:25:39.191Z"
+    },
+    {
+      "id": "assets-manage-topbar-hit-overlap-20261024",
+      "timestamp": "2026-10-24T13:50:52.759Z",
+      "error_message": "主工作台390px资产顶栏整理与回收按钮中心命中消息svg，点击误到#messages。",
+      "file": "web/app/page.tsx;web/components/asset-library.tsx;web/components/asset-library.css",
+      "root_cause": "整理入口放在窄屏topbar-tools中，与右侧全局消息控件共享不足宽度，显示矩形与实际命中目标不同。主体原工具行又使用绝对定位固定44px占位，不能直接塞入第二个空间入口。",
+      "fix": "将整理入口从全局顶栏移到资产主体存储空间旁，onManage为可选导航回调；桌面工具行可换行，手机按正常流两行grid排列空间入口与搜索筛选，导航最小44px，不用z-index遮盖其他控件。4文件48项相关回归、整仓tsc及task-local完整Vite2532模块通过，构建前后566份web源文件hash无漂移。根任务回报主台IAB1280/390/320入口中心hit正确、44px且实点均到#asset-management；本子任务不另冒认浏览器执行。",
+      "tags": [
+        "R-1021-18",
+        "responsive",
+        "hit-testing",
+        "navigation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T13:50:52.759Z"
+    },
+    {
+      "id": "asset-management-restored-stale-trash-notice-20261024",
+      "timestamp": "2026-10-24T13:50:52.759Z",
+      "error_message": "原件移入后已在回收站还原，切回资料整理原件计数已恢复，父页仍显示原件已移入回收站旧提示。",
+      "file": "web/components/asset-management.tsx",
+      "root_cause": "父页notice独立于回收站子页，onChanged仅刷新数据版本，切分类也保留上次操作提示。",
+      "fix": "父页refresh（含还原/恢复原回执onChanged）与分类切换清空旧notice；移入与整理成功仍在刷新后设置本次真实结果。4文件48项相关回归、整仓tsc与task-local完整Vite2532模块通过。根任务回报主台实际MP4移入→回收站还原→资料整理后obsoleteNotice0、restoredcheckbox1，截图manager-320-restored-final-20261024.jpg；已有引用notes移入被保护拒绝，未解除保护。",
+      "tags": [
+        "R-1021-18",
+        "trash",
+        "restore",
+        "status"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T13:50:52.759Z"
+    },
+    {
+      "id": "storage-search-accessible-name-value-dependent-20261024",
+      "timestamp": "2026-10-24T13:59:16.090Z",
+      "error_message": "存储空间输入搜索文字后，输入框可访问名称从搜索存储文件变为搜索存储文件 清除文件搜索。",
+      "file": "web/components/storage-space.tsx",
+      "root_cause": "搜索input依赖外层label命名，条件出现的清除按钮也嵌在label中，其可访问名称被拼入input名称，导致读屏与自动化定位随输入状态变化。",
+      "fix": "根任务为input显式加稳定aria-label=搜索存储文件，保留清除按钮独立名称与动作；根任务回报IAB实际搜索original、图片筛选、名称排序及PNG预览正常。本子任务执行指定7文件79项回归、整仓tsc及完整Vite2532模块均通过；566份web源在验证/构建前后零漂移，最终task-local JS包已核包含该aria-label。首次artifact逐字断言仅因Vite采用反引号而未匹配，实查input属性后按不同引号格式正确验证，未重跑或改源码。未改服务/Git/共享dist。",
+      "tags": [
+        "R-1021-18",
+        "accessibility",
+        "search",
+        "storage",
+        "artifact-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T13:59:16.090Z"
+    },
+    {
+      "id": "r18-main-runtime-ffprobe-path-20261024",
+      "timestamp": "2026-10-24T14:04:35.090Z",
+      "error_message": "After host downtime the restored main API accepted all WAV chunks but completion returned media_probe_failed because the helper did not inherit FFprobe on PATH.",
+      "file": ".local/storage-space-validation/main/restore-runtime.mjs",
+      "root_cause": "Restoration launched the existing API from the bundled Node environment, whose PATH omitted the already installed WorkBuddy FFmpeg directory.",
+      "fix": "Verified the existing FFprobe against the exact 24MiB WAV, set FFPROBE_PATH/FFMPEG_PATH and PATH only for the restored API, verified PID and executable before stopping our process, then restored the same binary. Kept the failed/expired upload IDs and receipts. A distinct explicit acceptance upload resumed via browser and completed once; original SHA, one asset/take and no adoption verified.",
+      "tags": [
+        "R-1021-18",
+        "main-workbench",
+        "runtime-restore",
+        "ffprobe",
+        "original-id"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:04:35.090Z"
+    },
+    {
+      "id": "r22-persona-run-projection-and-first-binding-20261024",
+      "timestamp": "2026-10-24T14:52:03.027Z",
+      "error_message": "New persona binding was stored but absent from recovered Run; a nil-binding bypass could be admitted after the first bind then hidden by a later rebind.",
+      "file": "backend/internal/harness/repository.go; backend/internal/harness/character_identity.go",
+      "root_cause": "scanRun explicitly copies JSON fields. Comparing only the latest binding timestamp misclassified post-first-binding runs as legacy after a rebind.",
+      "fix": "Copy CharacterIdentity during scan; guard missing identity against the earliest target binding timestamp. Preserve old admitted Runs and original replay. Real PG/adapter tests verify fixed v1/v2, bytes/invariants, withdrawal zero-attempt and rebind bypass rejection.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:52:03.027Z"
+    },
+    {
+      "id": "r22-creative-claim-unmount-and-original-ui-recovery-20261024",
+      "timestamp": "2026-10-24T14:52:03.027Z",
+      "error_message": "Creative preparation could POST after a Web Lock wait even after workspace/page unmount; several new person/lip UI states retained stale identities or denied manual correction.",
+      "file": "web/components/creative-tools.tsx; creative-tool-image.tsx; creative-video-form.tsx; character-identity-panel.tsx; ugc-lipsync-form.tsx",
+      "root_cause": "Post-await closures did not recheck mount ownership; person refresh merged revoked entries, binding recovery omitted the fixed version; lip execution markers survived definitive non-start refusal.",
+      "fix": "Recheck current mounted namespace before POST and release only the unsent original journal. Use authoritative person list and restore original binding version. Only definite 4xx plus original prepared same-digest receipt permits manual re-confirmation; unknown remains original GET. Sixteen actual local React interaction cases, including four waiting-lock unmount cases, pass. Browser remains deferred.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:52:03.027Z"
+    },
+    {
+      "id": "r22-persona-migration-number-drift-20261024",
+      "timestamp": "2026-10-24T14:52:03.027Z",
+      "error_message": "Unshipped local 113_character_identities conflicted with remote 113_platform_message_archive_time.",
+      "file": "backend/migrations/123_character_identities.sql",
+      "root_cause": "The local divergent checkout ended at112 while the current remote had already allocated113 through122.",
+      "fix": "Read current remote migration names without merging; rename only the new unpublished migration to123 and validate fresh isolated schemas. Do not apply the old113 or a new migration to shared main.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:52:03.027Z"
+    },
+    {
+      "id": "r22-openapi-local-helper-and-client-fixture-20261024",
+      "timestamp": "2026-10-24T14:52:03.027Z",
+      "error_message": "New lip OpenAPI initially failed with undefined operation; local typed roundtrip initially looked for entity.kind rather than type, and esbuild was absent.",
+      "file": "backend/internal/httpapi/ugc_lipsync_openapi.go; .local/creative-tools-20261024/client-roundtrip.ts",
+      "root_cause": "The existing operation closure was function-local, and the temporary validation fixture guessed the Snapshot discriminator and available bundler.",
+      "fix": "Define the local OpenAPI response builder; schema contract and real PG tests pass. Use actual EntityRow.type and existing Vite SSR bundler. Preserve local journal identities before every write; rerun the same persona/project operations to complete two real typed HTTP bindings without duplicate assets. These were integration/tool-fixture errors, not quality evidence.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T14:52:03.027Z"
+    },
+    {
+      "id": "r22-ugc-audio-demux-and-publication-pause-20261024",
+      "timestamp": "2026-10-24T15:34:04.846Z",
+      "error_message": "M4A/AAC imported as audio/mpeg was incorrectly forced through MP3 demux; a project pause could occur between preflight and final candidate registration.",
+      "file": "backend/internal/media/ugc_lipsync_render.go; backend/internal/data/ugc_lipsync_publication.go",
+      "root_cause": "The old asset MIME label does not identify its actual container. The new UGC publication proof originally checked sources and member but omitted the original production pause check in its final transaction.",
+      "fix": "Probe the actual audio container against a closed supported format list before decoding, disable MOV external references, and retain the compatibility path for normal M4A/AAC asset registration. Only UGC publication invokes CheckProjectProductionAllowedTx in the transaction locking both original sources and member; ordinary imports retain their previous semantics.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:34:04.846Z"
+    },
+    {
+      "id": "r22-persona-compiled-utf8-limit-20261024",
+      "timestamp": "2026-10-24T15:34:04.846Z",
+      "error_message": "A Chinese scene could fit the input character counter while the full compiled identity prefix and scene exceeded the Runtime 32000-byte goal limit.",
+      "file": "web/lib/orafo/character-identity.ts; web/lib/orafo/character-identity.test.ts",
+      "root_cause": "The original Runtime limit is UTF8 bytes, and the persistent identity invariants add text before the per-work scene.",
+      "fix": "Check the complete compiled prefix and scene with TextEncoder before quote, confirm and original pending recovery. Reject without truncating or changing the backend limit. Chinese 32000/32001 byte boundaries and malformed oversized pending are verified.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:34:04.846Z"
+    },
+    {
+      "id": "r22-feature-command-path-20261024",
+      "timestamp": "2026-10-24T15:34:04.846Z",
+      "error_message": "A guessed scripts/build-feature-progress.mjs path failed with MODULE_NOT_FOUND.",
+      "file": ".local/creative-tools-20261024; package.json",
+      "root_cause": "The validation invocation guessed a filename rather than reading the existing package script.",
+      "fix": "Read package.json and invoke node scripts/feature-progress.mjs and the same command with --check. Both actually reached the existing unrelated R-1021-17 missing README registration blocker; preserve both failures without bypassing the projection guard.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:34:04.846Z"
+    },
+    {
+      "id": "r22-review-api-nonroot-task-data-20261024",
+      "timestamp": "2026-10-24T15:39:53.077Z",
+      "error_message": "UID65532 could not write the old task asset directory created as root:root mode0700; a temporary ownership snapshot initially assumed the new image Python path in the old container.",
+      "file": ".local/creative-tools-20261024/prepare-api-permissions.mjs; enable-lipsync-api.mjs",
+      "root_cause": "The previous dedicated API ran as root. Its existing data ownership must be reconciled before changing the API user, and the old image Python is /usr/bin/python3 rather than /usr/local/bin/python3.11.",
+      "fix": "Verify the exact task container, mount and asset-root path; reject symlinks, save original uid/gid/modes and full file SHAs, chown only that task asset tree to65532, then verify all29 entries retain bytes/modes and UID65532 can write. No shared data is changed. Retain private reversible metadata backup and preflight permissions before API replacement.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:39:53.077Z"
+    },
+    {
+      "id": "r22-aac-priming-compatibility-fixture-20261024",
+      "timestamp": "2026-10-24T15:39:53.077Z",
+      "error_message": "The first real neural HTTP suite passed its generation/recovery and three running-interruption cases but rejected the ADTS AAC compatibility fixture: 0.512s audio exceeded the0.4s video by112ms.",
+      "file": "backend/internal/httpapi/ugc_lipsync_test.go",
+      "root_cause": "AAC framing and priming of16kHz encoded0.4s PCM added more than the fixed100ms duration allowance.",
+      "fix": "Retain the failed full run and original real output, keep the product duration guard, and encode the AAC compatibility fixture at48kHz. Actual ffprobe reads0.426645s, within27ms, before the final live suite. This repairs test material rather than loosening admission.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:39:53.077Z"
+    },
+    {
+      "id": "r22-windows-rg-literal-glob-20261024",
+      "timestamp": "2026-10-24T15:39:53.077Z",
+      "error_message": "rg received literal Windows directory/*.mjs or config* paths and returned invalid filename syntax.",
+      "file": ".local/creative-tools-20261024; Windows PowerShell validation commands",
+      "root_cause": "PowerShell does not expand these filename patterns for rg as a Unix shell would; the mistake recurred during this task.",
+      "fix": "Search the existing directory with rg -g pattern, or pass exact known paths. Keep failed navigation commands distinct from source/test outcomes.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:39:53.077Z"
+    },
+    {
+      "id": "r22-isolated-api-video-model-mount-20261024",
+      "timestamp": "2026-10-24T15:50:18.342Z",
+      "error_message": "The restored dedicated API had RIFE/ESRGAN paths under /validation but that readonly mount pointed to storage-space-validation, so both original enhancement capabilities were unavailable. The final nonroot execution preflight caught this before creating or executing a lip operation.",
+      "file": ".local/creative-tools-20261024/enable-lipsync-api.mjs; correct-video-model-mount.mjs",
+      "root_cause": "The task API restoration reused an unrelated validation mount while retaining the old video-engine environment. Cloning that configuration into the new image preserved the mismatch.",
+      "fix": "Inspect the private old configuration and exact model paths; validate both binaries/weights readable byUID65532 from the correct video-enhancement-validation mount. Replace only the dedicated API readonly /validation source, preserve its PG/assets/session/limits, and retest all three capabilities before one journaled nonroot lip execute. Keep the failed capability receipt and correction backup.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:50:18.342Z"
+    },
+    {
+      "id": "r22-buildkit-tag-and-handoff-template-20261024",
+      "timestamp": "2026-10-24T15:57:27.556Z",
+      "error_message": "Final audit caught a different actual container imageID than the first freeze report; a private Markdown handoff helper also initially failed to parse unescaped backticks inside its JavaScript template.",
+      "file": ".local/ugc-lipsync-20261022/source-freeze-20261024.json; .local/creative-tools-20261024/finish-r22-handoff.mjs",
+      "root_cause": "An older BuildKit server job continued after its client ended and overwrote the same tag after the offline image completed. The report reused the earlier build outputID. The handoff helper passed backtick escapes through another JavaScript string layer, consuming them.",
+      "fix": "Preserve original build logs/freeze, bind actual final PGHTTP and nonroot execution to b1df immutableID, and preserve e680 identity for the earlier same-environment speech/silence runs. Compare both runtime sidecars by complete SHA and37 package RECORD entries; all bytes match and both controls finished before the tag overwrite. Add explicit correction receipt and corrected freeze, then verify actual container.Image rather than tag text. Escape literal Markdown template delimiters and node --check before writing the handoff.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T15:57:27.556Z"
+    },
+    {
+      "id": "r22-docker-inspect-versus-kernel-mount-20261024",
+      "timestamp": "2026-10-24T16:05:28.604Z",
+      "error_message": "The final audit path-string assertion rejected /validation even though all engine capabilities and actual inference passed: Docker inspect/HostConfig continued to display the old source and Windows-style cache sources.",
+      "file": ".local/creative-tools-20261024/final-audit.mjs; .local/ugc-lipsync-20261022/mount-display-contradiction-audit-20261024.json",
+      "root_cause": "The displayed metadata contradicts the running container kernel mount table; the underlying cause is unconfirmed. Treating a display string as the sole proof would misclassify an actually correct mount.",
+      "fix": "Preserve both raw metadata and kernel evidence from the same07702b container. Kernel mountinfo directly confirms the intended video-enhancement-validation9p readonly root and correct named-volume ext4 roots. UID65532 reads all8 expected binary/model files with exact host SHA matches; all3 real capabilities pass. Keep reportedPathMatchesIntent=false in the final receipt while asserting actual kernel path and byte identity. Do not label the cause as a known Docker Desktop bug.",
+      "tags": [
+        "R-1021-22",
+        "original-id",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T16:05:28.604Z"
+    },
+    {
+      "id": "canonical-webmcp-manual-regression-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "create_local_project declared create-only but old canonical posted a Runtime run",
+      "file": "web/app/page.tsx",
+      "root_cause": "Original manual argument remained only in old working copy; commitNew defaults to automatic planning.",
+      "fix": "Restored manual fourth argument. Frozen old ordinary-App test observes extra POST/runtime/runs, fixed four modes plus invalid arguments5/5 pass; graph initialization commands remain legitimate.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "vite-explicit-host-lost-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "dev controller passed ORAFO_DEV_HOST but Vite ignored it",
+      "file": "web/vite.config.ts",
+      "root_cause": "A valid uncommitted dev-host delta was omitted from canonical reconciliation.",
+      "fix": "Only explicit environment sets host; actual config parsing verifies default unchanged and font allow/sensitive deny unchanged, no server started.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "emotion-input-aba-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Candidate A→B→A let old compare/copy/start own a later input",
+      "file": "web/components/canvas/emotion-comparison.tsx",
+      "root_cause": "Equality of serialized input did not identify each user editing generation.",
+      "fix": "Added monotonic inputVersion together with original input key, operation token, source/session guards; actual3 old-package red cases and same-package25 final App checks retained.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "emotion-rejected-start-aba-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Late start rejection still replaced current error after input ABA",
+      "file": "web/components/canvas/emotion-comparison.tsx",
+      "root_cause": "The catch path checked token/current but omitted inputVersion/key guard.",
+      "fix": "Use the same full unchanged predicate for success and rejection, with real late403 ABA case.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "edit-poster-timeline-callback-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Smart-edit poster bottom button was visible but invoked no callback",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "NodePrompt recognizes edit nodes as poster, while Workbench passed onOpenTimeline only to non-poster shots.",
+      "fix": "Allow recognized isEditNode in the existing callback condition; old3 viewport failures retained, fixed button opens original timeline without assemble/Run/adoption.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "media-probe-local-policy-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Upload probe and community ffmpeg/ffprobe lacked an input protocol/format allow-list",
+      "file": "backend/internal/assets/service.go;backend/internal/httpapi/community_http.go",
+      "root_cause": "Three local-file command paths used generic demuxer/protocol discovery.",
+      "fix": "Share fixed regular-file arguments, file-only protocol, closed demuxers and disabled MOV drefs/absolute paths. Probe stdout1MiB/stderr32KiB;21 real cases/0skip pass including12 formats, MP4 copy and forbidden playlists/URL with0 lure requests. No claim of whole-parser sandbox or new product format support.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "original-operation-and-requirement-loss-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "R18/R22 source existed but2 requirements/2 modules and27 direct operations were absent",
+      "file": "docs/design/2026-10-需求台账.md;docs/design/feature-details-foundation.json",
+      "root_cause": "Earlier source integrations omitted dirty central records; required4 operation dependencies were absent too.",
+      "fix": "Restored31 operations by ID with24 exact and7 verified replacement anchors,2 original requirements/modules and31 historical bug objects. Preserved progress and original environment scope.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "stale-emotion-and-help-coverage-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "D-EMO-005 and help function map still said implemented compare/timeline entry unavailable",
+      "file": "docs/design/feature-details-production.json;docs/help/function-map.json",
+      "root_cause": "Implementation and article changed before all authoritative progress and coverage records were reconciled.",
+      "fix": "Update only manual comparison slice to有边界 and point to actual handoff; synchronize article/map/coverage, retain missing media, adoption, deployment and quality gates.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "missing-project-document-links-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Four links pointed to3 documentation files absent from Git",
+      "file": "docs/handoffs/R-1021-06-main-activation-attempt.md;docs/handoffs/R-1021-16-cache-core.md;docs/handoffs/R-1021-18-assets-page.md",
+      "root_cause": "Historical renamed or untracked documents were treated as current files.",
+      "fix": "Use actual same-task handoff/design entry and explicitly identify missing original drafts; do not invent replacement original manuscripts.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "webmcp-test-creation-oracles-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "New App test first expected mode==server kind and no graph initialization commands",
+      "file": "e2e/webmcp-create.spec.ts",
+      "root_cause": "Project mode maps to domain kind and creating an empty workspace legitimately initializes its graph.",
+      "fix": "Preserve oracle failures; require exact project create and fixture-validated initialization, forbid any additional Runtime/quote/adoption writes. Old video still actually posts Runtime; fixed5 cases pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "edit-test-background-draft-oracle-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Final1280 edit App saw a legitimate PUT/cache/drafts instead of an empty write ledger",
+      "file": "e2e/edit-node-timeline.spec.ts",
+      "root_cause": "Typing the explicitly retained assistant draft can hit its existing debounce while a slower test runs.",
+      "fix": "Preserve first2/3 result; model only the exact scoped draft PUT/ACK and distinguish it from project, Runtime, assemble or adoption writes.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "doc-review-assistant-tool-errors-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Audit helpers encountered placeholder Python, ENOBUFS, missing guessed paths or JSON schema key and transient script syntax errors",
+      "file": "local audit helpers",
+      "root_cause": "Assumed executable/path/schema names and the default child-output buffer were not always valid in this checkout.",
+      "fix": "Use existing Node, explicit32MiB buffer for original image hash, actual tracked paths and inspected function-map.features; rerun bounded read-only audits. No configuration or original data edits.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "doc-review-build-forwarding-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "Root nested npm build lost --outDir and treated output directory as Vite root",
+      "file": "local build invocation",
+      "root_cause": "The outer npm run forwards through another npm run which consumed its own option.",
+      "fix": "Use npm run build -w orafo-web -- --outDir absolute-path; tsc and2751-module standard build succeed. Failed command and old packages retained.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "doc-review-go-path-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "CLI catalog check could not spawn go.exe from default PATH",
+      "file": "local CLI verification environment",
+      "root_cause": "Existing Go toolchain lives under WorkBuddy and was not in this process PATH.",
+      "fix": "Prepend its existing bin only for verification process, then803/735/2129 catalog check and API compile pass; no global environment change.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "emotion-secondary-page-close-proxy-20261026",
+      "timestamp": "2026-10-26T09:10:56.324Z",
+      "error_message": "First25-green App log had a GET proxy refusal while closing second notification page",
+      "file": "e2e/emotion-comparison.spec.ts",
+      "root_cause": "Notification page was closed before its pending read settled.",
+      "fix": "Wait exact second-page network idle, verify both ledgers; preserved first green and proxy error, full same-package25 rerun has0 proxy errors.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:10:56.324Z"
+    },
+    {
+      "id": "claude-autoload-old-origin-20261026",
+      "timestamp": "2026-10-26T09:17:48.512Z",
+      "error_message": "Automatically loaded Claude rule still pointed origin to Gitee and a personal SSH path",
+      "file": ".claude/rules/git-sync.md",
+      "root_cause": "The shared CONTRIBUTING/Cursor entry had changed, but an independent all-files Claude rule retained old instructions.",
+      "fix": "Refer the common CONTRIBUTING and GitHub origin, preserve legacy remote/WIP/normal commit rules and conditional task integration; remove private path and global config prohibition.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:17:48.512Z"
+    },
+    {
+      "id": "cli-stale-meter-and-render-boundary-20261026",
+      "timestamp": "2026-10-26T09:17:48.512Z",
+      "error_message": "CLI README/instructions said generation credit deduction and RenderPlan were not connected",
+      "file": "packages/cli/README.md;packages/cli/agent-instructions.md",
+      "root_cause": "Old capability statements survived real Meter/MP4 limited-chain implementation.",
+      "fix": "Explain backend original quote/approval/Meter authority and budget limits; use actual restricted plan/receipt, no invented general delivery capability.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:17:48.512Z"
+    },
+    {
+      "id": "cli-workspace-dependency-link-20261026",
+      "timestamp": "2026-10-26T09:17:48.512Z",
+      "error_message": "Initial CLI test run84PASS/8file-fail/4skip could not import ajv-formats",
+      "file": "packages/cli/node_modules",
+      "root_cause": "Only root/web dependency junctions existed in this isolated checkout; CLI has its own workspace dependency directory.",
+      "fix": "Add only the missing local CLI dependency junction to the existing same-lock workspace, no install/global change. Full169PASS/4originalskip/exit0.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:17:48.512Z"
+    },
+    {
+      "id": "edit-draft-fixture-target-20261026",
+      "timestamp": "2026-10-26T09:17:48.512Z",
+      "error_message": "Draft ACK test initially used DOM draft field scriptId as the cache node target",
+      "file": "e2e/edit-node-timeline.spec.ts",
+      "root_cause": "data-draft-field identifies an editor field, not the authority CacheTarget object.",
+      "fix": "Validate actual selected edit poster/project/branch target against the real request, exact actor/realm/provenance/CSRF/revision1→ACK2, and await saved UI before timeline observation. Final3viewport pass, all other writes remain rejected.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:17:48.512Z"
+    },
+    {
+      "id": "restored-optical-prompt-eof-20261026",
+      "timestamp": "2026-10-26T09:18:44.343Z",
+      "error_message": "Staged diff check rejected a new blank line at EOF in restored historical prompt",
+      "file": "docs/design/assets/2026-10-20-et-brand/prompts-v5-optical-refinement.md",
+      "root_cause": "Original protected historical file includes an extra terminal blank line.",
+      "fix": "Keep the original raw file untouched; remove only duplicate terminal newline in the repository copy and explicitly document this normalization. PNG remains byte-identical.",
+      "tags": [
+        "R-1021-09",
+        "history"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:18:44.343Z"
+    },
+    {
+      "id": "doc-review-generated-conflict-bootstrap-20261026",
+      "timestamp": "2026-10-26T09:24:54.389Z",
+      "error_message": "Feature generator initially parsed a snapshot containing merge conflict markers",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "Generator consults the prior generated snapshot before rebuilding, so conflicted output is not a usable bootstrap.",
+      "fix": "Preserve all generated conflict files locally, seed a parseable prior main snapshot only as generator input, regenerate from merged authoritative sources and verify119/110/823/358. No source-side choice discarded.",
+      "tags": [
+        "R-1021-09",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:24:54.389Z"
     }
   ]
 }

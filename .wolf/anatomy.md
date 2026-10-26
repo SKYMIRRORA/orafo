@@ -1722,3 +1722,12 @@
 - `web/components/canvas/generation-history.tsx` — Existing generation history with original Run/Take source entry points, preserving private scope and current selection boundaries. (~2902 tok)
 - `web/lib/orafo/timeline-location.ts` — Exact read-only current clip locator requiring the original usage ID, Take and revision; never substitutes a same-entity clip. (~311 tok)
 - `web/lib/orafo/timeline-location.test.ts` — Exact usage/Take/revision location and changed or removed clip rejection regressions. (~585 tok)
+
+- `docs/handoffs/2026-10-26-document-review.md` — Full project text-document coverage inventory, topic audit and source defects with explicit review scope.
+- `docs/handoffs/R-1024-03-doc-review-completion.md` — Current GitHub-source reconciliation, actual fixes and exact integration/testing boundaries.
+- `docs/handoffs/R-1024-03-media-probe-policy.md` — Three local media command input-policy fixes, official references and21 real format/network regressions.
+- `docs/handoffs/R-1020-39-optical-11-history.md` — Preserved older optical11 image/prompt, separate from current Elvo and fold-gap candidate.
+- `e2e/webmcp-create.spec.ts` — Ordinary App registered create-only tool regression with no Runtime dispatch.
+- `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
+- `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
+- `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.

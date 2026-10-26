@@ -1,6 +1,7 @@
 package assets
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -315,17 +316,72 @@ type probeInfo struct {
 	metadata      domain.Row
 }
 
-func probe(ctx context.Context, path string) (probeInfo, error) {
-	out := probeInfo{}
+// LocalMediaInputArgs accepts one existing regular file. Sequence/playlist
+// demuxers and every network protocol are deliberately excluded. MOV external
+// tracks stay disabled, including when a caller forces the MP4-only subset.
+// These are input options: append them before output/probe options.
+func LocalMediaInputArgs(file string, mp4Only bool) ([]string, error) {
+	absolute, err := filepath.Abs(file)
+	if err != nil {
+		return nil, domain.E("unsupported_format", "媒体输入必须是本地完整文件")
+	}
+	info, err := os.Lstat(absolute)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil, domain.E("unsupported_format", "媒体输入必须是本地完整文件")
+	}
+	formats := "mov,matroska,webm,wav,mp3,aac,flac,ogg,aiff,au,w64,ape,wv,png_pipe,jpeg_pipe,webp_pipe,gif,apng"
+	if mp4Only {
+		formats = "mov"
+	}
+	args := []string{"-max_alloc", "134217728", "-threads", "1", "-protocol_whitelist", "file", "-format_whitelist", formats, "-enable_drefs", "0", "-use_absolute_path", "0"}
+	if mp4Only {
+		args = append(args, "-f", "mov")
+	}
+	return append(args, "-i", absolute), nil
+}
+
+type mediaProbeOutput struct {
+	bytes.Buffer
+	limit int
+}
+
+func (b *mediaProbeOutput) Write(p []byte) (int, error) {
+	if len(p) > b.limit-b.Len() {
+		return 0, errors.New("media probe output limit exceeded")
+	}
+	return b.Buffer.Write(p)
+}
+
+// ReadLocalMediaProbe shares the fixed-file policy with public-copy probing.
+// The caller owns its existing deadline; diagnostics are bounded and never
+// returned to the browser (they can contain private paths or container tags).
+func ReadLocalMediaProbe(ctx context.Context, file string, mp4Only bool) ([]byte, error) {
+	args, err := LocalMediaInputArgs(file, mp4Only)
+	if err != nil {
+		return nil, err
+	}
 	bin := os.Getenv("FFPROBE_PATH")
 	if bin == "" {
 		bin = "ffprobe"
 	}
+	args = append([]string{"-v", "error"}, args...)
+	args = append(args, "-show_format", "-show_streams", "-of", "json")
+	cmd := exec.CommandContext(ctx, bin, args...)
+	out, diagnostics := &mediaProbeOutput{limit: 1 << 20}, &mediaProbeOutput{limit: 32 << 10}
+	cmd.Stdout, cmd.Stderr = out, diagnostics
+	if err = cmd.Run(); err != nil {
+		return nil, domain.E("media_probe_failed", "媒体探测失败：请使用完整本地文件及支持的图片、音视频容器；不支持播放清单或外部资源")
+	}
+	return out.Bytes(), nil
+}
+
+func probe(ctx context.Context, path string) (probeInfo, error) {
+	out := probeInfo{}
 	probeCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	b, e := exec.CommandContext(probeCtx, bin, "-v", "error", "-show_format", "-show_streams", "-of", "json", path).Output()
+	b, e := ReadLocalMediaProbe(probeCtx, path, false)
 	if e != nil {
-		return out, domain.E("media_probe_failed", "音视频探测失败，请安装 FFmpeg/ffprobe 或检查文件是否损坏")
+		return out, e
 	}
 	var doc struct {
 		Streams []struct {
