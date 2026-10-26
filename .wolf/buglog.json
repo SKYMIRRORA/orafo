@@ -2,6 +2,23 @@
   "version": 1,
   "bugs": [
     {
+      "id": "audit-new-intent-windows-owner-20261026",
+      "timestamp": "2026-10-26T11:21:11.845Z",
+      "error_message": "a5ef Source quality Windows127Node passed but22 late CLI cases failed intent_permissions on newly created local records/locks.",
+      "file": "packages/cli/src/intent-store.mjs; packages/cli/test/intent-store.test.mjs",
+      "root_cause": "Windows ignores open0600 privacy, and an elevated token may assign Administrators as new-file owner. Writers protected directories but not new temporary JSON/lock/reaper files before writing; strict reader correctly rejected the mismatch.",
+      "fix": "Protect current-user owner and private DACL before every first write, with same handle/path/inode/single-link/empty-file checks around ACL. Keep owner allowlist/unknown/FD cleanup. Fix only the positive owned-lock fixture and assert native OS owner/protected DACL. Real local pre-fix DACL control fails, repaired control and26 focused/368 full CLI pass with4 old skips; actual admin confirmation awaits new CI.",
+      "tags": [
+        "R-1026-07",
+        "windows",
+        "intent",
+        "permissions",
+        "ci"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T11:21:11.845Z"
+    },
+    {
       "id": "audit-windows-short-root-ci-20261026",
       "timestamp": "2026-10-26T10:51:55.473Z",
       "error_message": "Source quality Windows failed two checks because8.3 and long names of the same physical root compared unequal.",

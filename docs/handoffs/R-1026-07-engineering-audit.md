@@ -90,3 +90,9 @@ Git交付SHA及远端CI回执采用后续实际回读补记，不为了把提交
 独立只读复审未发现新确定缺陷；Go只改上传brand-svg与SSE游标/header等既有路由合同和两测试，不新增执行服务。最终冻结60输入后完整CLI372项中368PASS/4原skip、整仓类型、Go全包build、3纯合同、22文件仓库外离线包、805真实目录与进度检查通过。首轮错误并行目录重生导致5失败原样保留，最终同套冻结复验通过，未改断言。无数据库、服务、生成/收费或共享部署操作。root合包最终npm与新精确CI另记，不用首批47575的失败Windows回执冒充新版本成功。
 
 root最终正常合包后已再跑完整npm：127 Node/368 CLI/4477 Web全部通过，4CLI/3Web原条件skip保持，Studio通过；类型+生产构建、805/737/2150实际目录、22文件仓库外安装与npm audit0再次通过。此次仅CLI/Go合同和Windows路径检查变化，既有7UI/12执行交互的未变输入不重复冒充新案例；原证据与未验关口继续分列。
+
+## 新Windows私有意图文件权限修复
+
+a5ef7e1d已atomic推master/工程分支并精确回读。该提交Features40311807713、Source40311807696的Backend和Ubuntu均成功；Windows的127项Node已全过，证实原8.3修复，但晚到CLI有346PASS/22FAIL/4SKIP，集中于intent_permissions。原子JSON/锁/回收声明仅open0600，Windows不按该模式设置私有ACL，管理员token还可能令新文件owner为Administrators；严格读取拒绝它，不能以放宽owner白名单解决。
+
+本轮仅在新文件写入前统一保护currentUser owner与独立DACL，并在保护前后复核同handle/path、单链接及仍为空文件。旧owner/无链接/unknown和FD清理保持；受控dead-owned-lock夹具复制已核私有record的OS ACL，不让夹具自己成为foreign owner。OS原生读回证明旧新文件DACL未protected的实际红例1FAIL，修后同例1PASS；专项26/26、默认并发完整CLI372中368PASS/4原skip，60输入零漂移。本机token非admin，未冒称本机复现管理员默认owner；最终管理员环境以新精确CI为准，旧失败完整保留。未动数据库、共享服务、费用或原运行数据。

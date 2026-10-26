@@ -1,3 +1,5 @@
+2026-10-26 R07 Windows私有意图收口：a5ef新Features/Backend/Ubuntu过，Windows127Node已过但CLI22因新文件owner/ACL失败；已只修新文件写前三入口严格owner/DACL并保原校验，真实OS红绿/专项26/完整368+4旧skip通过，等新管理员CI。旧失败保留，不扩业务/共享服务或收费。固定交接R-1026-07-engineering-audit。
+
 2026-10-26 R-1026-07最后追加：47575已推后首个源码CI Backend/Ubuntu过、Windows两8.3路径失败；已保根隔离改native，正常与真实短路径同32例全过。最后新到7cce含6CLI业务模块，独立7daf正常merge并经复审；root最终127Node/368CLI/4477Web+Studio、type/build、805合同/22文件offline包/audit0再过，原skip保。原产品/数据/费用/采用/unknown/共享部署边界保持；新精确CI/Git按最终实际回读。详见docs/handoffs/R-1026-07-engineering-audit.md。
 
 2026-10-26 R-1026-07晚到CLI接续：47575b47交付后fresh到7cce，最后回执之外另含590新业务/356兼容修复，独立树正常merge保root安全/UI/专业及正式R01–R07。真实双祖先不选虚拟JSON基线，保双方ID后重生805合同；冻结60输入最终CLI368PASS/4原skip、类型/全Go build/3纯合同与22文件offline包通过，旧5条过早启动catalog红例保。仅代码集成无DB/服务/收费；交还root正常交付，实际SHA/CI另回读。固定docs/handoffs/R-1018-14-cli-mcp.md。
