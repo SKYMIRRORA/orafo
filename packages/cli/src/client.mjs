@@ -410,6 +410,100 @@ async function consume(response, limit, signal, write) {
   finally { signal.removeEventListener('abort', onAbort); reader.releaseLock(); }
 }
 
+function streamOptions(value) {
+  if (value === undefined) return undefined;
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !['maxEvents', 'durationMs'].includes(key))) throw new CliError('invalid_argument', 'eventStream accepts maxEvents and durationMs only.');
+  const options = { maxEvents: value.maxEvents ?? 100, durationMs: value.durationMs ?? 1000 };
+  if (!Number.isSafeInteger(options.maxEvents) || options.maxEvents < 1 || options.maxEvents > 1000 || !Number.isSafeInteger(options.durationMs) || options.durationMs < 1 || options.durationMs > 60000) throw new CliError('invalid_argument', 'eventStream requires 1..1000 events and a 1..60000 ms window.');
+  return options;
+}
+
+async function consumeEvents(response, options, maximumBytes, signal, initialId = '') {
+  if (!response.body) throw new CliError('bad_response', 'The event stream has no readable body.');
+  const length = response.headers.get('content-length');
+  if (length && /^\d+$/.test(length) && BigInt(length) > BigInt(maximumBytes)) {
+    await response.body.cancel().catch(() => {});
+    throw new CliError('response_too_large', 'The event stream declares a response larger than the configured byte limit.');
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder('utf-8', { fatal: true });
+  const events = [];
+  let pending = '', data = [], event = '', eventId = initialId, lastEventId = initialId, retryMs, receivedBytes = 0;
+  let stopped = 'eof', skipLeadingLF = false;
+  let timer, abort;
+  const windowEnded = new Promise(resolve => { timer = setTimeout(() => resolve({ windowEnded: true }), options.durationMs); });
+  const aborted = new Promise(resolve => { abort = () => resolve({ aborted: true }); signal.addEventListener('abort', abort, { once: true }); });
+  function line(text) {
+    if (text === '') {
+      lastEventId = eventId;
+      if (data.length) {
+        const raw = data.join('\n');
+        let payload = raw;
+        // JSON events retain exact numeric validation and field redaction. Plain
+        // SSE text remains text; no raw duplicate can reveal redacted JSON fields.
+        try { payload = JSON.parse(raw); }
+        catch (error) { if (!(error instanceof SyntaxError)) throw error; }
+        if (payload !== raw) validateResponseNumbers(payload);
+        events.push({ event: event || 'message', id: eventId, data: payload });
+      }
+      data = []; event = '';
+      return;
+    }
+    if (text.startsWith(':')) return;
+    const colon = text.indexOf(':');
+    const field = colon < 0 ? text : text.slice(0, colon);
+    let value = colon < 0 ? '' : text.slice(colon + 1);
+    if (value.startsWith(' ')) value = value.slice(1);
+    if (field === 'data') data.push(value);
+    else if (field === 'event') event = value;
+    else if (field === 'id' && !value.includes('\0')) eventId = value;
+    else if (field === 'retry' && /^\d+$/.test(value) && Number.isSafeInteger(Number(value))) retryMs = Number(value);
+  }
+  function drain() {
+    if (skipLeadingLF && pending.startsWith('\n')) pending = pending.slice(1);
+    skipLeadingLF = false;
+    let from = 0;
+    for (let at = 0; at < pending.length; at++) {
+      const char = pending[at];
+      if (char !== '\r' && char !== '\n') continue;
+      line(pending.slice(from, at));
+      if (char === '\r' && at === pending.length - 1) skipLeadingLF = true;
+      if (char === '\r' && pending[at + 1] === '\n') at++;
+      from = at + 1;
+      if (events.length >= options.maxEvents) { pending = ''; return true; }
+    }
+    pending = pending.slice(from);
+    return false;
+  }
+  try {
+    while (true) {
+      if (signal.aborted) throw new CliError('request_cancelled', 'The event read was cancelled; no platform cancellation was submitted.');
+      const next = await Promise.race([reader.read(), windowEnded, aborted]);
+      if (next.aborted) throw new CliError('request_cancelled', 'The event read was cancelled; no platform cancellation was submitted.');
+      if (next.windowEnded) { stopped = 'time-limit'; break; }
+      if (next.done) {
+        pending += decoder.decode();
+        if (drain()) stopped = 'event-limit';
+        break;
+      }
+      receivedBytes += next.value.byteLength;
+      if (receivedBytes > maximumBytes) throw new CliError('response_too_large', 'The bounded event stream exceeds the configured response byte limit.');
+      pending += decoder.decode(next.value, { stream: true });
+      if (drain()) { stopped = 'event-limit'; break; }
+    }
+    return { events, lastEventId, ...(retryMs === undefined ? {} : { retryMs }), receivedBytes, stopReason: stopped, coverage: { completeHistory: false, bounded: true }, continuation: { cursor: lastEventId || null, automaticReconnect: false, permissionRecheckRequired: true } };
+  } catch (error) {
+    if (signal.aborted) throw new CliError('request_cancelled', 'The event read was cancelled; no platform cancellation was submitted.');
+    if (error instanceof CliError) throw error;
+    throw new CliError('bad_response', 'The event stream was interrupted or contains invalid UTF-8.');
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', abort);
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
 export function createClient({ baseUrl, token, session, fetchImpl = fetch, timeoutMs = 30_000, maxResponseBytes = 16 * 1024 * 1024, maxDownloadBytes = 2 * 1024 * 1024 * 1024, maxRequestBytes = 256 * 1024 * 1024, allowInsecureHttp = false } = {}) {
   const base = normalizeBase(baseUrl ?? process.env.ORAFO_BASE_URL);
   if (typeof allowInsecureHttp !== 'boolean') throw new CliError('invalid_argument', 'allowInsecureHttp must be a boolean.');
@@ -430,7 +524,7 @@ export function createClient({ baseUrl, token, session, fetchImpl = fetch, timeo
     authMode,
     sanitize: value => sanitize(value, authSecrets),
     sanitizeResult: (value, path) => sanitizeResult(value, path, authSecrets),
-    async request(method, path, { body, query, output, headers: extraHeaders, form, rawBody, contentType, raw = false, signal, dryRun = false } = {}) {
+    async request(method, path, { body, query, output, headers: extraHeaders, form, rawBody, contentType, raw = false, signal, dryRun = false, eventStream } = {}) {
       if (typeof method !== 'string') throw new CliError('invalid_method', 'Supply an HTTP method.');
       method = method.toUpperCase();
       if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].includes(method)) throw new CliError('invalid_method', 'Unsupported HTTP method.');
@@ -458,6 +552,9 @@ export function createClient({ baseUrl, token, session, fetchImpl = fetch, timeo
         headers.set('Cookie', session.cookie);
         if (method !== 'GET' && method !== 'HEAD') headers.set('X-CSRF-Token', session.csrfToken);
       }
+      const events = streamOptions(eventStream);
+      if (events && (method !== 'GET' || output !== undefined || raw || body !== undefined || form !== undefined || rawBody !== undefined || contentType !== undefined)) throw new CliError('invalid_argument', 'eventStream requires GET without output, raw response, or a request body.');
+      if (events) headers.set('Accept', 'text/event-stream');
       if (raw && output !== undefined) throw new CliError('invalid_argument', 'Choose an in-memory raw response or an output file.');
       if ([body !== undefined, form !== undefined, rawBody !== undefined].filter(Boolean).length > 1) throw new CliError('invalid_body', 'Choose JSON, multipart fields, or a raw body file.');
       let payload;
@@ -496,7 +593,7 @@ export function createClient({ baseUrl, token, session, fetchImpl = fetch, timeo
       const target = output === undefined ? undefined : await outputTarget(output);
       if (dryRun) {
         const visibleHeaders = Object.fromEntries([...headers].filter(([key]) => !['authorization', 'cookie', 'x-csrf-token'].includes(key)));
-        const preview = { method, path: url.pathname, ...(query ? { query } : {}), headers: visibleHeaders, ...(jsonBody !== undefined ? { body: jsonBody } : {}), ...(target ? { output: target } : {}) };
+        const preview = { method, path: url.pathname, ...(query ? { query } : {}), headers: visibleHeaders, ...(jsonBody !== undefined ? { body: jsonBody } : {}), ...(target ? { output: target } : {}), ...(events ? { eventStream: events } : {}) };
         if (form) preview.bodySummary = { type: 'multipart', fields: [...form].map(([name, value]) => typeof value === 'string' ? { name, value: SECRET_KEY.test(name) ? '[REDACTED]' : value } : { name, filename: value.name, bytes: value.size, contentType: value.type }) };
         if (rawBody !== undefined) preview.bodySummary = { type: 'raw', bytes: typeof rawBody === 'string' ? Buffer.byteLength(rawBody) : rawBody.size ?? rawBody.byteLength, contentType: headers.get('content-type') };
         return { dryRun: true, request: redact(preview, secrets), authentication: authMode };
@@ -519,7 +616,7 @@ export function createClient({ baseUrl, token, session, fetchImpl = fetch, timeo
       }
       try {
         if (signal?.aborted) throw new CliError('request_cancelled', 'The request was cancelled before sending.', { confirmedNotDispatched: true });
-        const deadline = AbortSignal.timeout(timeoutMs);
+        const deadline = AbortSignal.timeout(Math.min(2_147_483_647, timeoutMs + (events?.durationMs ?? 0)));
         const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
         let response;
         try {
@@ -528,6 +625,20 @@ export function createClient({ baseUrl, token, session, fetchImpl = fetch, timeo
           throw operationError(requestSignal.aborted ? 'request_cancelled' : 'network_error', writing ? 'The request may have reached ORAFO. Query the original run or operation before trying again.' : requestSignal.aborted ? 'The request timed out or was cancelled.' : 'Cannot reach ORAFO. Check the server URL and that npm run dev is running.');
         }
         const type = response.headers.get('content-type') ?? '';
+        if (!events && response.ok && type.split(';')[0].trim().toLowerCase() === 'text/event-stream') {
+          await response.body?.cancel().catch(() => {});
+          throw operationError('event_stream_options_required', 'Continuous SSE reads require explicit eventStream bounds (CLI --event-limit and --event-duration-ms); use events read for scoped continuation.', { status: response.status });
+        }
+        if (events && response.ok) {
+          if (type.split(';')[0].trim().toLowerCase() !== 'text/event-stream') {
+            await response.body?.cancel().catch(() => {});
+            throw operationError('unexpected_content_type', 'The requested event read did not return text/event-stream.', { status: response.status });
+          }
+          try {
+            const initialId = headers.get('Last-Event-ID') ?? (typeof query?.cursor === 'string' ? query.cursor : '');
+            return sanitizeResult(await consumeEvents(response, events, maxResponseBytes, requestSignal, initialId), url.pathname, responseSecrets);
+          } catch (error) { throw operationError(error.code ?? 'bad_response', error.message, { status: response.status }); }
+        }
         if (target && response.ok) {
           let size;
           try {

@@ -37,6 +37,17 @@ test('SDK workflow dry-run returns the exact original request with no HTTP or ge
   assert.deepEqual(result.data.request.body, request);
 });
 
+test('SDK workflows accept structured JSON without a custom parser and reject unsafe or indirect input before HTTP', async () => {
+  const client = createClient({ token: '', baseUrl: 'http://127.0.0.1:8791', fetchImpl: assert.fail });
+  for (const data of [request, JSON.stringify(request)]) {
+    const result = await executeCreativeWorkflow(['runtime', 'run'], { client, options: { data, 'dry-run': true } });
+    assert.equal(result.data.dryRun, true);
+    assert.deepEqual(result.data.request.body, request);
+  }
+  await assert.rejects(executeCreativeWorkflow(['runtime', 'run'], { client, options: { data: '@private.json', 'dry-run': true } }), error => error.code === 'invalid_json');
+  await assert.rejects(executeCreativeWorkflow(['runtime', 'run'], { client, options: { data: { ...request, unsafe: Number.MAX_SAFE_INTEGER + 1 }, 'dry-run': true } }), error => error.code === 'unsafe_number');
+});
+
 test('reusing and nesting SDK adapters cannot downgrade either caller dry-run or parent cancellation', async () => {
   const raw = createClient({ token: '', baseUrl: 'http://127.0.0.1:8791', fetchImpl: async () => { assert.fail('A reused adapter downgraded dry-run'); } });
   const ordinary = createWorkflowClient(raw);
