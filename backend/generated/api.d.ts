@@ -44623,7 +44623,7 @@ export interface paths {
         put?: never;
         /**
          * Persist one exact complete knowledge preview using an original stable ID
-         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. The 36 registered professional text tasks additionally require fresh server-side developer authorization; workspace owner status does not grant it. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. Media operations remain on their independent input/approval contract. All responses are no-store.
          */
         post: {
             parameters: {
@@ -44647,7 +44647,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgePreview"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -44656,7 +44656,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -44665,7 +44665,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -44674,7 +44674,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -44683,7 +44683,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -44692,7 +44692,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -44701,7 +44701,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44727,7 +44727,7 @@ export interface paths {
         };
         /**
          * Recover the original knowledge preview without replacing its refs
-         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. The 36 registered professional text tasks additionally require fresh server-side developer authorization; workspace owner status does not grant it. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. Media operations remain on their independent input/approval contract. All responses are no-store.
          */
         get: {
             parameters: {
@@ -44735,7 +44735,7 @@ export interface paths {
                     projectId: string;
                     branchId: string;
                     targetObjectId: string;
-                    taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                    taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
                     queryDigest: string;
                 };
                 header?: never;
@@ -44755,7 +44755,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgePreview"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -44764,7 +44764,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -44773,7 +44773,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -44782,7 +44782,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -44791,7 +44791,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -44800,7 +44800,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -44809,7 +44809,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44837,7 +44837,7 @@ export interface paths {
         };
         /**
          * Read currently eligible curated knowledge sources without selecting them
-         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. The 36 registered professional text tasks additionally require fresh server-side developer authorization; workspace owner status does not grant it. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. Media operations remain on their independent input/approval contract. All responses are no-store.
          */
         get: {
             parameters: {
@@ -44845,7 +44845,7 @@ export interface paths {
                     projectId: string;
                     branchId: string;
                     targetObjectId: string;
-                    taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                    taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
                     query?: string;
                 };
                 header?: never;
@@ -44863,7 +44863,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgeSourcePage"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -44872,7 +44872,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -44881,7 +44881,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -44890,7 +44890,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -44899,7 +44899,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -44908,7 +44908,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -44917,7 +44917,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -44945,7 +44945,7 @@ export interface paths {
         };
         /**
          * Read a scoped keyset page of project production notes
-         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         * @description Author-private project memory under current project/branch/target authority. The six original and 36 explicitly registered professional text tasks can select complete groups under their fixed enabled policy; professional preview, original recovery and usage additionally require current server-side developer authorization. Media inputs remain separate. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
          */
         get: {
             parameters: {
@@ -45046,7 +45046,7 @@ export interface paths {
         put?: never;
         /**
          * Explicitly create, confirm, disable, contest or forget a project note
-         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         * @description Author-private project memory under current project/branch/target authority. The six original and 36 explicitly registered professional text tasks can select complete groups under their fixed enabled policy; professional preview, original recovery and usage additionally require current server-side developer authorization. Media inputs remain separate. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
          */
         post: {
             parameters: {
@@ -45159,7 +45159,7 @@ export interface paths {
         };
         /**
          * Recover only the original memory command metadata
-         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         * @description Author-private project memory under current project/branch/target authority. The six original and 36 explicitly registered professional text tasks can select complete groups under their fixed enabled policy; professional preview, original recovery and usage additionally require current server-side developer authorization. Media inputs remain separate. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
          */
         get: {
             parameters: {
@@ -45260,7 +45260,7 @@ export interface paths {
         put?: never;
         /**
          * Persist and preview the complete original retrieval group
-         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         * @description Author-private project memory under current project/branch/target authority. The six original and 36 explicitly registered professional text tasks can select complete groups under their fixed enabled policy; professional preview, original recovery and usage additionally require current server-side developer authorization. Media inputs remain separate. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
          */
         post: {
             parameters: {
@@ -45365,7 +45365,7 @@ export interface paths {
         };
         /**
          * Recover the original retrieval with exact scope and query digest
-         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         * @description Author-private project memory under current project/branch/target authority. The six original and 36 explicitly registered professional text tasks can select complete groups under their fixed enabled policy; professional preview, original recovery and usage additionally require current server-side developer authorization. Media inputs remain separate. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
          */
         get: {
             parameters: {
@@ -46950,7 +46950,7 @@ export interface paths {
         };
         /**
          * Read original attempt knowledge usage and body-free invalidated history
-         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. Reader/editor roles are not inferred from developer UI. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. All responses are no-store.
+         * @description Original author only under current workspace/project/branch authority and current enabled role knowledgePolicy. The 36 registered professional text tasks additionally require fresh server-side developer authorization; workspace owner status does not grant it. Only explicit verified, unexpired curated cards with current model_input permission are eligible; no global knowledge toggle, bulk novel import, webpage fetch or automatic grant. The selected complete group is fixed through prepare/admit/send and actual original attempt metadata. Media operations remain on their independent input/approval contract. All responses are no-store.
          */
         get: {
             parameters: {
@@ -46977,7 +46977,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaKnowledgeUsage"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -46986,7 +46986,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -46995,7 +46995,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -47004,7 +47004,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 404: {
                     headers: {
                         [name: string]: unknown;
@@ -47013,7 +47013,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -47022,7 +47022,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 424: {
                     headers: {
                         [name: string]: unknown;
@@ -47031,7 +47031,7 @@ export interface paths {
                         "application/json": components["schemas"]["DramaProductionError"];
                     };
                 };
-                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects direct knowledge selection for tasks outside the original six, including professional.*; an absent pin keeps their original execution compatible. Inherited producer provenance is still validated without granting new direct selection. Preserve the original ID; never resubmit an unknown operation. */
+                /** @description Malformed or stale exact scope/refs, changed membership/source/permission/policy, capability unavailable or unavailable original record. DRAMA_KNOWLEDGE_TASK_UNSUPPORTED rejects tasks outside the six original and explicitly registered professional text tasks; a name prefix does not register a task. Professional sources, previews, recovery and usage require current server-side developer authorization. An absent pin preserves original execution. Inherited producer provenance is still validated without granting a new direct selection. Preserve the original ID; never resubmit an unknown operation. */
                 503: {
                     headers: {
                         [name: string]: unknown;
@@ -47059,7 +47059,7 @@ export interface paths {
         };
         /**
          * Read original attempt memory usage and invalidation metadata
-         * @description Author-private project memory under current project/branch/target authority. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
+         * @description Author-private project memory under current project/branch/target authority. The six original and 36 explicitly registered professional text tasks can select complete groups under their fixed enabled policy; professional preview, original recovery and usage additionally require current server-side developer authorization. Media inputs remain separate. Project notes are shared project data, not personal-agent memory. Preview uses the original complete immutable retrieval group, never per-item filtering; mandatory or source-pinned entries block this soft-memory adapter. A selection is not actual model usage. Only direct confirmed preference/lesson bodies enter purgeable renders; inherited references mark producer provenance. Usage exposes original attempt metadata only.
          */
         get: {
             parameters: {
@@ -77808,7 +77808,7 @@ export interface components {
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
             usable: boolean;
         } & unknown;
         DramaKnowledgePreviewMetadata: {
@@ -77817,7 +77817,7 @@ export interface components {
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
             usable: boolean;
         };
         DramaKnowledgePreviewPin: {
@@ -77838,7 +77838,7 @@ export interface components {
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
         };
         /** @description Complete original preview group, never silent item filtering. Direct selections use current role knowledgePolicy and current exact source permission. Inherited selections identify producer provenance without reinjecting source bodies as a new direct input. Selection/preparation does not prove actual model usage. */
         DramaKnowledgeSelection: {
@@ -77859,7 +77859,7 @@ export interface components {
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
             truncated: boolean;
         };
         /** @description Original plan/task/generation binding and original attempt metadata only. Empty usages means no reported attempts; planned selection is not actual use. Preserves absence/empty usageCertainty rather than inventing reported usage or cost. No source, prompt, model messages or result body. Historical generation comes from its original generation/run, not current task. */
@@ -77968,7 +77968,7 @@ export interface components {
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
         };
         DramaMemoryUsage: {
             /** Format: int64 */
@@ -78339,7 +78339,7 @@ export interface components {
             state: string;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionTask"][] | null;
         };
-        /** @description The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; they cannot use candidate/rework shortcuts, generate or observe media, or adopt output. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
+        /** @description The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source. Only professional.script_reviewer may add the fixed same-author/same-plan/same-target artifact of professional.episode_writer as candidate_for_review; the recipient must actually read both original source and typed candidate and cite separate real read receipts. Other candidate pairings and all professional rework shortcuts remain unsupported. Handoff acceptance is not actual reading, canonical adoption, independent finding closure, media execution or permission to create another task. Optional project memory and curated knowledge inputs require the enabled fixed policy and explicit original complete-group pins; absence keeps old inputs unchanged. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. */
         DramaProductionPrepareRequest: {
             branchId?: (string | "") | null;
             budget: {

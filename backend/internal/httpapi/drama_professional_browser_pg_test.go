@@ -26,7 +26,19 @@ import (
 // Opt-in isolated browser fixture. The HTTP, PostgreSQL, configuration, source
 // reads, submissions and original Runtime are real; only the provider is local.
 func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
-	dir := os.Getenv("ORAFO_PROFESSIONAL_BROWSER_FIXTURE_DIR")
+	runProfessionalBrowserFixture(t, false)
+}
+
+func TestProfessionalContextBrowserFixturePG(t *testing.T) {
+	runProfessionalBrowserFixture(t, true)
+}
+
+func runProfessionalBrowserFixture(t *testing.T, confirmedContext bool) {
+	envKey := "ORAFO_PROFESSIONAL_BROWSER_FIXTURE_DIR"
+	if confirmedContext {
+		envKey = "ORAFO_PROFESSIONAL_CONTEXT_BROWSER_FIXTURE_DIR"
+	}
+	dir := os.Getenv(envKey)
 	if dir == "" {
 		t.Skip("opt-in isolated professional agent browser fixture")
 	}
@@ -55,6 +67,8 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 	if err != nil || json.Unmarshal(raw, &payloads) != nil {
 		t.Fatal("load reviewed professional fixture payloads", err)
 	}
+	const knowledgeCanary = "PROFESSIONAL_CONTEXT_KNOWLEDGE_CANARY_20261026"
+	const memoryCanary = "PROFESSIONAL_CONTEXT_MEMORY_CANARY_20261026"
 	var wireCalls atomic.Int32
 	var developerGranted atomic.Bool
 	developerGranted.Store(true)
@@ -72,9 +86,16 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 			http.Error(w, "invalid local completion", 400)
 			return
 		}
-		var inputDigest, taskType, readReceipt, proposal, system string
+		var inputDigest, taskType, readReceipt, candidateReadReceipt, proposal, system string
+		knowledgeSeen, memorySeen := false, false
 		observedTools := []domain.Row{}
 		for _, message := range input.Messages {
+			if strings.Contains(message.Content, knowledgeCanary) {
+				knowledgeSeen = true
+			}
+			if strings.Contains(message.Content, memoryCanary) {
+				memorySeen = true
+			}
 			if message.Role == "system" {
 				system += message.Content + "\n"
 			}
@@ -90,6 +111,13 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 				observedTools = append(observedTools, domain.Row(value))
 				if coverage, ok := value["coverage"].(map[string]any); ok && value["inputRefId"] == "professional-source" {
 					readReceipt, _ = coverage["readReceiptId"].(string)
+				}
+				if coverage, ok := value["coverage"].(map[string]any); ok && value["inputRefId"] == "candidate-source" {
+					candidateReadReceipt, _ = coverage["readReceiptId"].(string)
+					if confirmedContext && (!strings.Contains(string(mustCreativeTeamBrowserJSON(t, value["data"])), knowledgeCanary) || !strings.Contains(string(mustCreativeTeamBrowserJSON(t, value["data"])), memoryCanary)) {
+						http.Error(w, "actual upstream candidate lost both fixed contributions", 400)
+						return
+					}
 				}
 				if id, ok := value["proposalRefId"].(string); ok {
 					proposal = id
@@ -111,14 +139,40 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 			http.Error(w, "frozen professional prompt missing", 400)
 			return
 		}
+		candidateRequired := false
+		for _, source := range binding.Resources {
+			if source.InputRefID == "candidate-source" {
+				candidateRequired = true
+			}
+		}
+		if confirmedContext {
+			if len(binding.MemorySelections) == 0 || len(binding.KnowledgeSelections) == 0 || !knowledgeSeen || !memorySeen || binding.CreativeTeam.Definition.MemoryPolicy.Mode != "confirmed_project" || binding.CreativeTeam.Definition.KnowledgePolicy.Mode != "confirmed_workspace" {
+				http.Error(w, "actual confirmed context/pins missing", 400)
+				return
+			}
+			if definition.RoleID == "script_reviewer" && !candidateRequired {
+				http.Error(w, "reviewer requires actual upstream candidate", 400)
+				return
+			}
+		}
 		phase := "read"
 		reply := map[string]any{"role": "assistant", "content": ""}
 		tool := func(name string, args any) {
 			raw, _ := json.Marshal(args)
-			reply["tool_calls"] = []any{map[string]any{"id": fmt.Sprintf("fixture-%s-%d", name, wireCalls.Load()+1), "type": "function", "function": map[string]any{"name": name, "arguments": string(raw)}}}
+			calls, _ := reply["tool_calls"].([]any)
+			callID := fmt.Sprintf("fixture-%s-%d", name, wireCalls.Load()+1)
+			if confirmedContext {
+				callID = fmt.Sprintf("%s-%d", callID, len(calls))
+			}
+			reply["tool_calls"] = append(calls, map[string]any{"id": callID, "type": "function", "function": map[string]any{"name": name, "arguments": string(raw)}})
 		}
-		if readReceipt == "" {
-			tool("drama_professional_input_read", domain.Row{"inputRefId": "professional-source"})
+		if readReceipt == "" || candidateRequired && candidateReadReceipt == "" {
+			if readReceipt == "" {
+				tool("drama_professional_input_read", domain.Row{"inputRefId": "professional-source"})
+			}
+			if candidateRequired && candidateReadReceipt == "" {
+				tool("drama_professional_input_read", domain.Row{"inputRefId": "candidate-source"})
+			}
 		} else if proposal == "" {
 			phase = "submit"
 			var payload map[string]any
@@ -126,7 +180,15 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 				http.Error(w, "missing typed local payload", 400)
 				return
 			}
-			payload["evidence"] = domain.Row{"sourceRefIds": []string{"professional-source"}, "readReceiptIds": []string{readReceipt}}
+			refs, receipts := []string{"professional-source"}, []string{readReceipt}
+			if candidateRequired {
+				refs = append(refs, "candidate-source")
+				receipts = append(receipts, candidateReadReceipt)
+			}
+			payload["evidence"] = domain.Row{"sourceRefIds": refs, "readReceiptIds": receipts}
+			if confirmedContext && definition.RoleID == "episode_writer" {
+				payload["summary"] = "本次待审文字建议使用 " + knowledgeCanary + " 和 " + memoryCanary + "，仍需人工采用。"
+			}
 			tool(strings.ReplaceAll("drama.professional."+definition.RoleID+".submit", ".", "_"), domain.Row{"expectedInputDigest": inputDigest, "payload": payload, "replacesProposalId": nil})
 		} else {
 			phase = "final"
@@ -140,7 +202,7 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 		}
 		n := wireCalls.Add(1)
 		evidenceMu.Lock()
-		wires = append(wires, domain.Row{"call": n, "phase": phase, "taskType": taskType, "taskId": binding.TaskID, "generation": binding.Generation, "inputDigest": inputDigest, "definitionRef": binding.CreativeTeam.DefinitionRef, "readReceiptId": readReceipt, "proposalId": proposal, "consumedFrozenProfessionalPrompt": true})
+		wires = append(wires, domain.Row{"call": n, "phase": phase, "taskType": taskType, "taskId": binding.TaskID, "generation": binding.Generation, "inputDigest": inputDigest, "definitionRef": binding.CreativeTeam.DefinitionRef, "readReceiptId": readReceipt, "proposalId": proposal, "consumedFrozenProfessionalPrompt": true, "candidateReadReceiptId": candidateReadReceipt, "actualKnowledgeInRequest": knowledgeSeen, "actualMemoryInRequest": memorySeen, "knowledgeSelections": binding.KnowledgeSelections, "memorySelections": binding.MemorySelections})
 		err := write("wire-events.json", wires)
 		if err == nil {
 			err = write("observed-tools.json", observedTools)
@@ -222,16 +284,26 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 	if _, err := store.Execute(ctx, principal, domain.Command{CommandID: domain.ID(), Type: "entity.create", SchemaVersion: 1, WorkspaceID: principal.WorkspaceID, ProjectID: project.ID, BranchID: project.BranchID, Actor: domain.Actor{Kind: "user", ID: userID}, Scope: domain.Scope{}, ExpectedRevisions: map[string]int64{}, Payload: payload, CorrelationID: domain.ID()}); err != nil {
 		t.Fatal(err)
 	}
-	for _, personaID := range []string{"producer", "colorist"} {
+	personas := []string{"producer", "colorist"}
+	if confirmedContext {
+		personas = []string{"episode_writer", "script_reviewer"}
+	}
+	definitionRefs := map[string]creativeteam.Ref{}
+	for _, personaID := range personas {
 		persona, ok := creativeteam.PersonaByID(personaID)
 		if !ok {
 			t.Fatal("professional persona missing", personaID)
 		}
 		definition := persona.Definition
 		definition.ProfessionalPrompt += "\nPROFESSIONAL_BROWSER_FROZEN_" + personaID
+		if confirmedContext {
+			definition.MemoryPolicy = creativeteam.RetrievalPolicy{Mode: "confirmed_project", MaxEntries: 20, MaxCharacters: 8000}
+			definition.KnowledgePolicy = creativeteam.RetrievalPolicy{Mode: "confirmed_workspace", MaxEntries: 3, MaxCharacters: 12000}
+		}
 		body, _ := json.Marshal(definition)
 		var saved creativeteam.CommandReceipt
 		call("POST", "/api/v1/developer/creative-team/documents", creativeteam.SaveInput{CommandID: domain.ID(), Kind: creativeteam.DefinitionKind, Key: personaID, Document: body}, http.StatusOK, &saved)
+		definitionRefs[personaID] = saved.Ref
 		for _, action := range []string{"validate", "stage", "activate"} {
 			var result creativeteam.CommandReceipt
 			call("POST", "/api/v1/developer/creative-team/documents/definition/"+personaID+"/actions", creativeteam.ActionInput{CommandID: domain.ID(), Action: action, Revision: saved.Ref.Revision, Digest: saved.Ref.Digest}, http.StatusOK, &result)
@@ -323,16 +395,27 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 				return
 			}
 			for _, planID := range ids {
-				if seen[planID] {
+				if !confirmedContext && seen[planID] {
 					continue
 				}
-				seen[planID] = true
+				if !confirmedContext {
+					seen[planID] = true
+				}
 				tick, err := activities.ProductionReconcile(ctx, harness.ProductionTickInput{PlanID: planID})
+				if err == nil && confirmedContext && len(tick.Dispatch) == 0 {
+					continue
+				}
 				if err != nil || len(tick.Dispatch) != 1 {
 					workerErrors <- fmt.Errorf("actual reconcile dispatch: %v count=%d", err, len(tick.Dispatch))
 					return
 				}
 				dispatch := tick.Dispatch[0]
+				if confirmedContext {
+					if seen["run:"+dispatch.RunID] {
+						continue
+					}
+					seen["run:"+dispatch.RunID] = true
+				}
 				if _, err = activities.Repo.Transition(ctx, dispatch.RunID, harness.Running, ""); err != nil {
 					workerErrors <- err
 					return
@@ -369,6 +452,28 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 		}
 	}()
 	info := domain.Row{"api": "http://127.0.0.1:8897", "webOrigin": origin, "isolatedSchema": true, "schema": store.Pool.Config().ConnConfig.RuntimeParams["search_path"], "supplier": "deterministic-loopback-only", "session": session, "cookie": domain.Row{"name": cookie.Name, "value": cookie.Value, "domain": "127.0.0.1", "path": "/", "httpOnly": true, "sameSite": "Lax"}, "controlToken": controlToken, "projectId": project.ID, "branchId": project.BranchID, "targetObjectId": target, "personaId": "producer"}
+	if confirmedContext {
+		info["mode"] = "professional_context"
+		info["projectTitle"] = "专业岗位真实来源"
+		info["targetTitle"] = "钥匙交接的原始资料"
+		info["writerTaskType"] = "professional.episode_writer"
+		info["reviewerGoal"] = "tone；独立审阅同一目标的原候选，不改写或采用。"
+		info["personaId"] = "episode_writer"
+		info["reviewerPersonaId"] = "script_reviewer"
+		info["taskType"] = "professional.episode_writer"
+		info["reviewerTaskType"] = "professional.script_reviewer"
+		info["definitionRefs"] = definitionRefs
+		info["csrfToken"] = csrf
+		info["goal"] = "tone；依据本次明确选用的原创知识与制作经验给出待审文字建议。"
+		info["knowledgeCanary"] = knowledgeCanary
+		info["memoryCanary"] = memoryCanary
+		info["memoryPredicate"] = "tone"
+		info["memoryValue"] = memoryCanary + "。看到证据后先停顿，再行动。"
+		now := time.Now().UTC()
+		info["knowledgeInput"] = data.KnowledgeMemeInput{ID: domain.ID(), Title: "原创专业参考·停顿与动机", Summary: knowledgeCanary + "。用可见动作表达判断，建议仍待人工复核。", ObservedAt: now.Add(-time.Hour).Format(time.RFC3339Nano), ExpiresAt: now.Add(23 * time.Hour).Format(time.RFC3339Nano), Tags: []string{"tone", "原创试验"}, Mechanism: "先给真实动机，再设计停顿动作", Characters: []string{"谨慎的林青"}, Uses: []string{"文字生产建议与独立审阅"}, Pitfalls: []string{"不把建议当作既定故事事实"}, Sources: []data.MemeSource{{Title: "本次作者原创资料", URL: "https://example.test/professional-context-not-fetched"}}}
+		info["permissionBasis"] = "本次作者原创资料，明确允许当前模型输入；不声明改编或对外发布许可。"
+		info["permissionValidUntil"] = now.Add(time.Hour).Format(time.RFC3339Nano)
+	}
 	if err = write("fixture.json", info); err != nil {
 		t.Fatal(err)
 	}
@@ -396,6 +501,9 @@ func TestDramaProfessionalBrowserFixturePG(t *testing.T) {
 				}
 				if err := write("final-counts.json", value); err != nil {
 					t.Fatal(err)
+				}
+				if confirmedContext && wireCalls.Load() != 6 {
+					t.Fatal("expected exactly writer and reviewer original three-step requests", wireCalls.Load())
 				}
 				cancel()
 				t.Log("isolated professional browser fixture completed", "wireCalls", wireCalls.Load())

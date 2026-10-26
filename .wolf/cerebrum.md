@@ -1327,3 +1327,7 @@ budget_tokens: 2000
 - [2026-10-25 R04时间线接线] draft输入/视图恢复、原命令journal与原导出指针是三种身份，不能混用。7类剪辑需原canonical/hash/event/result完整回执；unknown只GET，lease proof不进semantic。最终POST前必须重核scope/pending/activepointer，可证零POST用live私有证明保存not_sent并释放匹配指针；派发后丢ACK永保原ID。pending禁止改/导出但不能把可用GET标为busy。时间线420/480高度要与助手/资产浮窗共享CSS变量，旧264占位会挡真实导出；刷新后旧client租约到期前只能明确拒绝，不能强夺或自动补发。真实页面每轮独立试用账户保正常Meter，累计额度不足要记not_dispatched，不能改价/账本掩盖。
 
 - [2026-10-25 R03第二批] localStorage确切回读仍不能跨标签页原子查空/写入或比较删除；prepare与clear必须用同一短native Web Lock，HTTP在锁外，等待后重核原scope/session/存活，缺安全门则新写0且原GET可保指针。社区mutation/profile是user-global，realm隔离用已核authority/data/actor而不是workspace；旧actor-only未知队列不认领。原数据库Run未匹配仅表示此库无证据，不能据此退held或重派。FFmpeg新旧文件选项先核实际工具，能力探测缓存不能持全局锁等待进程或串死取消者。
+
+2026-10-26 R07第五批实证：专业文字任务知识/记忆授权须查精确36岗注册表，来源/预览/原ID读取均独立fresh developer；handoff只开放同作者同plan同target的episode_writer→script_reviewer。原plan有coordination/delegated waiting_input零attempt parent，不能把它算第三模型调用；实际两task各3attempt/6wire。候选源与原实体分别真实read receipt，签收不等于读取或采用。混合知识/记忆清除的七类派生metadata必须同时保两类typed删除标记，不能再用字符串替换整个SQL键名。冻结输入按明确manifest，不递归node_modules junction或Vitest缓存；证据工具root与shellcwd分开。
+
+2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。

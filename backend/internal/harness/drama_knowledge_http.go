@@ -90,6 +90,10 @@ func (s *Service) dramaKnowledgeSourcesHTTP(w http.ResponseWriter, r *http.Reque
 		knowledgeHTTPError(w, err)
 		return
 	}
+	if err = s.authorizeProfessionalHTTP(r, q.Get("taskType")); err != nil {
+		knowledgeHTTPError(w, err)
+		return
+	}
 	scope, err := s.dramaHTTPScope(r, q.Get("projectId"), q.Get("branchId"))
 	if err != nil {
 		writeDramaError(w, err)
@@ -110,6 +114,10 @@ func (s *Service) dramaKnowledgePreviewHTTP(w http.ResponseWriter, r *http.Reque
 		writeDramaError(w, err)
 		return
 	}
+	if err := s.authorizeProfessionalHTTP(r, in.TaskType); err != nil {
+		knowledgeHTTPError(w, err)
+		return
+	}
 	scope, err := s.dramaHTTPScope(r, in.ProjectID, in.BranchID)
 	if err != nil {
 		writeDramaError(w, err)
@@ -127,6 +135,10 @@ func (s *Service) dramaKnowledgePreviewGetHTTP(w http.ResponseWriter, r *http.Re
 	w.Header().Set("Cache-Control", "no-store")
 	q, err := knowledgeQuery(r, []string{"projectId", "branchId", "targetObjectId", "taskType", "queryDigest"}, nil)
 	if err != nil {
+		knowledgeHTTPError(w, err)
+		return
+	}
+	if err = s.authorizeProfessionalHTTP(r, q.Get("taskType")); err != nil {
 		knowledgeHTTPError(w, err)
 		return
 	}

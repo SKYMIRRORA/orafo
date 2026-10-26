@@ -17213,6 +17213,147 @@
         "R-1020-33",
         "actual-red-control"
       ]
+    },
+    {
+      "id": "r07-wave5-derivative-erasure-flags",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Completed context erasure dropped the other context-kind deletion flag in proposal/toolresult/artifact/finding/handoff derivatives.",
+      "file": "backend/internal/dramacontext/purge.go",
+      "root_cause": "One-kind jsonb_build_object replaced metadata after the first erasure; shared SQL string replacement could rename both flags into a duplicate key.",
+      "fix": "Use seven identity-only derivative projections that preserve both typed flags and strip body; execute directly without global key rewriting. Actual PG covers all seven columns and both orders, completed Run replay preserves tombstones.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-journal-json-key-order",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Strict reviewSource journal storage rejected an equivalent Zod parsed object.",
+      "file": "web/lib/orafo/developer-agent-runner.ts",
+      "root_cause": "JSON.stringify treated object key insertion order as identity.",
+      "fix": "Compare recursively canonical object keys while preserving array order; keep mismatched scope/source rejection.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-scope-persona-uuid",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Professional context scope was rejected after adding personaId.",
+      "file": "web/components/developer-agent-runner.tsx",
+      "root_cause": "Existing DramaScope UUID validation traversed all object values; persona is not a sixth scope UUID.",
+      "fix": "Pass exact original five UUID fields and bind persona separately. Actual dual context browser path passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-fixture-run-count",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Actual browser expected 2 runtime Runs but read 3.",
+      "file": "e2e/professional-context.spec.ts",
+      "root_cause": "Test omitted the original plan coordination parent Run; only the two text task Runs execute providers.",
+      "fix": "Keep failed R2 and assert exact three IDs, coordination/delegated/waiting_input with zero attempts, two succeeded text Runs with three attempts each and six total wires. Fresh R3 passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-handoff-budget-test",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Test expected released runtime budget, got settled.",
+      "file": "backend/internal/harness/professional_handoff_runtime_pg_test.go",
+      "root_cause": "Runtime token budget settlement and Meter hold release use distinct state machines.",
+      "fix": "Assert settled zero dispatched tokens and separately released original Meter hold; final 113 cases passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-completed-proposal-test",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Completed test expected one proposal, actual two.",
+      "file": "backend/internal/harness/professional_context_completed_pg_test.go",
+      "root_cause": "Original submit and final each retain a separate proposal row.",
+      "fix": "Assert both original identities, both tombstones and no resurrection; final both erase orders passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-validation-launch-paths",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Initial Vitest ran with wrong root, candidate typecheck could not resolve qrcode, pre-ready browser could not find fixture.json, and first idle fixture expired.",
+      "file": "web/vitest.config.ts",
+      "root_cause": "Wrong validation working directory, omitted original dependency junction and starting fixture before candidate preparation completed.",
+      "fix": "Use explicit web config and fileURL anchored private helpers; preserve generated cache before restoring exact original dependency junction; start fresh fixture only with built API/web, wait ready then run immediately. R3 passed; original failures retained.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-frozen-input-caches",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Physical source inventory included Vitest generated caches and root report was written under web/.local.",
+      "file": "web/.local",
+      "root_cause": "Tool roots differ from shell cwd; caches are not frozen business inputs.",
+      "fix": "Enumerate exact 948 inputs, preserve/ignore only explicit generated cache files; keep evidence under task .local and never stage reports.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-ops-fresh-heartbeat",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Cutover preparation correctly rejected current council report row count.",
+      "file": "ops-v1/council-heartbeat.mjs (private)",
+      "root_cause": "Previous deployment hardcoded five reports; current live database has a sixth report and a later lease token.",
+      "fix": "Retain rejection evidence, audit new exact report against fresh full backup and original stable rows before any fixed-baseline update; no cutover while guard rejects.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-external-main-takeover",
+      "timestamp": "2026-10-26T03:33:58.968819+00:00",
+      "last_seen": "2026-10-26T03:33:58.968819+00:00",
+      "occurrences": 1,
+      "error_message": "Fresh shared cutover capture rejected 0 original processes instead of expected5.",
+      "file": "private ops-v2/capture-plan.mjs",
+      "root_cause": "Another authorized project-team deployment replaced the shared main group during preparation; old central pointer was momentarily stale.",
+      "fix": "Keep the rejection and frozen candidate. Do not kill other groups, restart old seals or downgrade database migrations. Request human authorization to coordinate that specific chat, and rebase publication on new actual live source.",
+      "tags": [
+        "R-1023-07",
+        "shared-deployment",
+        "identity-guard"
+      ]
     }
   ]
 }

@@ -40,6 +40,17 @@ async function preview(retrievalId: string, taskType = "episode.revise", goal = 
   return { projectId: scope.projectId, branchId: scope.branchId, targetObjectId: scope.targetId, taskType, queryDigest, usable: true, selection: { schemaVersion: 1, pin: { id: retrievalId, digest: sha }, scopeDigest: sha, entries: [{ memoryId: selected.id, revision: selected.revision, valueSHA256: await projectMemoryDigest(selected.value) }], inherited: false }, retrieval: { id: retrievalId, schemaVersion: 1, kind: "memory_retrieval", scope: { workspaceId: scope.workspaceId, projectId: scope.projectId, branchId: scope.branchId, actorId: scope.userId, entityIds: [scope.targetId] }, request: { query: goal }, digest: sha, scopeDigest: sha, state: "ready", selected: [selected], decisions: [{ memoryId: selected.id, revision: 1, decision: "selected", code: "ranked", role: "preference", score: 1 }], blockingCodes: [], filteredCounts: {}, payloadDeleted: false }, blockingCodes: [] };
 }
 describe("project production memory original identities", () => {
+  it("previews an exact registered professional task and recovers its original task identity", async () => {
+    const h = fixture(); h.fail("after"); const task = "professional.episode_writer";
+    await expect(h.client().preview(task, "tone")).rejects.toThrow("丢失");
+    const operation = h.client().operations()[0]; expect(operation.taskType).toBe(task);
+    h.fail(""); const restored = await h.client().recover(operation);
+    expect(restored.preview?.taskType).toBe(task); expect(h.calls.map(value => value.method)).toEqual(["POST", "GET"]);
+    expect(h.calls[1].path).toContain("taskType=professional.episode_writer");
+  });
+  it.each(["professional.fake_role", "professional.episode_writer.extra", "image.generate"])("rejects unregistered context task %s before HTTP", async task => {
+    const h = fixture(); await expect(h.client().preview(task as never, "tone")).rejects.toThrow("已注册"); expect(h.calls).toEqual([]);
+  });
   it("persists command ID before POST, writes no private bodies to the journal and recovers original CAS", async () => {
     const h = fixture(); h.fail("after"); await expect(h.client().command("create", draft)).rejects.toThrow("丢失");
     const original = h.client().operations()[0]; expect(original.state).toBe("pending");

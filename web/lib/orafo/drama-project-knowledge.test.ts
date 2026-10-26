@@ -34,6 +34,15 @@ function harness() {
 }
 
 describe('fixed knowledge references and original preview recovery', () => {
+  it('retains a registered professional task in the original knowledge preview and GET recovery', async () => {
+    const h = harness(); h.setLost(); await expect(h.client().preview('professional.script_reviewer', 'tone', [ref])).rejects.toThrow('lost');
+    const operation = h.client().operations()[0], restored = await h.client().recover(operation);
+    expect(restored.taskType).toBe('professional.script_reviewer'); expect(h.requests.map(row => row.method)).toEqual(['POST', 'GET']);
+    expect(h.requests[1].path).toContain('taskType=professional.script_reviewer');
+  });
+  it.each(['professional.fake_role', 'professional.episode_writer.extra', 'image.generate'])('refuses sources and preview for unregistered context task %s before HTTP', async task => {
+    const h = harness(); await expect(h.client().sources(task as never)).rejects.toThrow('已注册'); await expect(h.client().preview(task as never, 'tone', [ref])).rejects.toThrow('已注册'); expect(h.requests).toEqual([]);
+  });
   it('reads only scoped server sources, preserves truncation, and does not infer permission from verified', async () => {
     const h = harness(); expect((await h.client().sources('episode.draft', '  停手  ')).truncated).toBe(true);
     expect(h.requests[0].path).toContain('targetObjectId=' + scope.targetId); expect(h.requests[0].path).toContain('query=%E5%81%9C%E6%89%8B');
