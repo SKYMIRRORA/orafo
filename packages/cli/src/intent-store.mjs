@@ -80,6 +80,17 @@ async function privatePermissions(file, info, protect = false) {
   } catch { fail('intent_permissions', 'The local intent owner and private Windows ACL could not be verified.'); }
 }
 
+async function privateCreatedFile(file, handle) {
+  const created = await handle.stat();
+  const same = info => info.isFile() && !info.isSymbolicLink() && info.nlink === 1 && info.size === 0 && info.dev === created.dev && info.ino === created.ino;
+  if (!same(created) || !same(await lstat(file))) fail('intent_file_unsafe', 'The new private intent file changed before its first write.');
+  // Windows ignores the POSIX creation mode and elevated tokens can default
+  // to a group owner. Pin the current-user owner and protected ACL while the
+  // file is still empty, including locks and stale-lock recovery claims.
+  await privatePermissions(file, created, true);
+  if (!same(await handle.stat()) || !same(await lstat(file))) fail('intent_file_unsafe', 'The new private intent file changed while its owner was protected.');
+}
+
 async function noLinkedDirectories(directory) {
   const root = parse(directory).root;
   let cursor = root;
@@ -137,6 +148,7 @@ async function atomicJSON(file, value) {
   let handle;
   try {
     handle = await open(temporary, 'wx', 0o600);
+    await privateCreatedFile(temporary, handle);
     await handle.writeFile(encoded); await handle.sync(); await handle.close(); handle = undefined;
     await rename(temporary, file);
     if (process.platform !== 'win32') { const directory = await open(dirname(file), 'r'); try { await directory.sync(); } finally { await directory.close(); } }
@@ -150,6 +162,7 @@ async function withLock(file, operation, signal) {
     cancelled(signal);
     try {
       handle = await open(lock, 'wx', 0o600); owned = await handle.stat();
+      await privateCreatedFile(lock, handle);
       await handle.writeFile(JSON.stringify({ version: 1, pid: process.pid, token })); await handle.sync();
     } catch (error) {
       if (handle) { await handle.close(); await unlink(lock).catch(() => {}); throw error; }
@@ -164,6 +177,7 @@ async function withLock(file, operation, signal) {
           const claim = `${lock}.reap`;
           try {
             reaper = await open(claim, 'wx', 0o600);
+            await privateCreatedFile(claim, reaper);
             await reaper.writeFile(JSON.stringify({ version: 1, pid: process.pid, token, staleOwner: observed.pid })); await reaper.sync();
             const current = await secureJSON(lock, 1024);
             if (current.pid === observed.pid && current.token === observed.token) await unlink(lock);

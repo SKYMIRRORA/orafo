@@ -16,6 +16,27 @@ const secret = 'INTENT_TEST_AUTH_MUST_NEVER_BE_STORED';
 const request = { id: ids.run, projectId: ids.project, branchId: ids.branch, targetObjectId: ids.target, goal: '  原文🙂\n第二行  ', modality: 'text', mode: 'delegate', budget: { maxSteps: 1 } };
 const run = (body = request, state = 'queued') => ({ id: body.id, goal: body.goal, modality: body.modality, mode: body.mode, state, planRevision: 1, scope: { workspaceId: ids.workspace, projectId: body.projectId, branchId: body.branchId, objectIds: body.targetObjectId ? [body.targetObjectId] : [] } });
 
+async function assertPrivateCreatedFiles(files) {
+  if (process.platform !== 'win32') return;
+  const executable = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const result = await promisify(execFile)(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', `
+$ErrorActionPreference = 'Stop'
+$user = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+$allowed = @($user, 'S-1-5-18', 'S-1-5-32-544')
+$paths = [Environment]::GetEnvironmentVariable('ORAFO_INTENT_TEST_ACL_PATHS', 'Process').Split([char]10)
+foreach ($path in $paths) {
+  $acl = [IO.File]::GetAccessControl($path)
+  if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -ne $user) { throw 'Created intent file owner must be the current user, including elevated tokens.' }
+  if (-not $acl.AreAccessRulesProtected) { throw 'Created intent file must have its own protected ACL before publication.' }
+  foreach ($rule in $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])) {
+    if ($rule.AccessControlType -eq 'Allow' -and $allowed -notcontains $rule.IdentityReference.Value) { throw 'Unexpected intent file grant.' }
+  }
+}
+[Console]::Out.Write('private:' + $paths.Length)
+`], { windowsHide: true, timeout: 30000, maxBuffer: 1024, env: { ...process.env, ORAFO_INTENT_TEST_ACL_PATHS: files.join('\n') } });
+  assert.equal(result.stdout, `private:${files.length}`);
+}
+
 async function fixture(t, overrides = {}) {
   const root = await mkdtemp(join(tmpdir(), 'orafo-intent-'));
   assert.ok(resolve(root).startsWith(resolve(tmpdir()) + '\\') || resolve(root).startsWith(resolve(tmpdir()) + '/'));
@@ -65,6 +86,7 @@ test('a real SDK client stores the exact contract-valid request privately and do
   assert.ok(!bytes.includes('approved')); assert.ok(!bytes.includes('quoteToken'));
   assert.equal((await lstat(await f.recordFile())).nlink, 1);
   if (process.platform !== 'win32') assert.equal((await lstat(await f.recordFile())).mode & 0o077, 0);
+  await assertPrivateCreatedFiles([await f.recordFile(), join(await f.accountDirectory(), `run-${ids.run}.json`)]);
   assert.ok(f.calls.every(call => call.method === 'GET'));
   const repeated = await f.prepare(); assert.equal(repeated.existing, true); assert.equal(repeated.record.requestDigest, prepared.record.requestDigest);
 });
@@ -265,7 +287,16 @@ import { createClient } from ${JSON.stringify(clientModule)};
 const c=JSON.parse(process.env.ORAFO_INTENT_CHILD_CONFIG);
 const hold=()=>new Promise(()=>{setInterval(()=>{},1000)});
 if(c.phase==='lock') {
-  const f=await fs.open(c.lock,'wx',0o600); await f.writeFile(JSON.stringify({version:1,pid:process.pid,token:'owned-test-lock'})); await f.sync(); console.log('READY'); await hold();
+  const f=await fs.open(c.lock,'wx',0o600);
+  if(process.platform==='win32') {
+    // This is an intentionally valid owned-lock fixture. Copy the already
+    // verified record's native owner/ACL before writing; an elevated token's
+    // default group-owned file must not weaken the runtime owner check.
+    const {execFile}=await import('node:child_process'); const {promisify}=await import('node:util');
+    const {join}=await import('node:path');
+    await promisify(execFile)(join(process.env.SystemRoot||'C:\\\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoLogo','-NoProfile','-NonInteractive','-WindowStyle','Hidden','-Command',"$ErrorActionPreference='Stop'; $source=[Environment]::GetEnvironmentVariable('ORAFO_INTENT_LOCK_SOURCE','Process'); $target=[Environment]::GetEnvironmentVariable('ORAFO_INTENT_LOCK_TARGET','Process'); [IO.File]::SetAccessControl($target,[IO.File]::GetAccessControl($source))"],{windowsHide:true,timeout:30000,env:{...process.env,ORAFO_INTENT_LOCK_SOURCE:c.lock.slice(0,-5),ORAFO_INTENT_LOCK_TARGET:c.lock}});
+  }
+  await f.writeFile(JSON.stringify({version:1,pid:process.pid,token:'owned-test-lock'})); await f.sync(); console.log('READY'); await hold();
 } else {
   const client=createClient({baseUrl:'http://127.0.0.1:8791',token:'CHILD_FIXTURE_NOT_A_REAL_KEY',fetchImpl:async(url,init)=>{
     const path=new URL(url).pathname;
