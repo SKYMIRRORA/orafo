@@ -120,6 +120,39 @@ it('rejects a persisted DOCX origin with invalid scalar coverage even if its out
   await expect(loadNovelWorkspace(scope)).rejects.toThrow('出处'); expect(run).not.toHaveBeenCalled();
 });
 
+it('saves, reloads and revises EPUB text with its complete spine evidence in the original CAS manifest', async () => {
+  const word = await wordSource(), ranges = word.importOrigin.paragraphs;
+  const source: NovelSource = { ...word, importOrigin: { ...word.importOrigin, format: 'epub_spine_text', originalName: '原书.epub', extractorVersion: 'epub-spine-text-v1', part: 'EPUB/book.opf', excludedNavigation: ['EPUB/nav.xhtml'], spine: ranges.map((range, index) => ({ ordinal: index + 1, idref: `chapter${index}`, part: `EPUB/${index}.xhtml`, linear: index === 0, start: range.start, end: range.end, firstParagraph: index + 1, lastParagraph: index + 1 })) } };
+  await importNovelSource(scope, source, { revision: null }); const loaded = await loadNovelWorkspace(scope);
+  expect(loaded.source).toEqual(source);
+  const revised = await reviseNovelChapters(loaded.source!, [{ type: 'rename', chapterId: source.chapters[0].id, title: '改章名保原文字' }]);
+  await updateNovelSource(scope, revised, { revision: loaded.editBaseline!.sourceRevision });
+  expect((await loadNovelWorkspace(scope)).source?.importOrigin).toEqual(source.importOrigin);
+  await expect(importNovelSource(scope, source, { revision: null })).rejects.toThrow('原著已由其他操作更新');
+  const part = [...saved.values()].filter(record => record.kind === 'blob-part').at(-1)!, value = part.value as { text: string; digest: string };
+  const corrupt = JSON.parse(value.text); corrupt.importOrigin.spine[1].start++;
+  value.text = JSON.stringify(corrupt); value.digest = await preparationHash(value.text);
+  const manifest = get('source')!.value as { digest: string; parts: { key: string; digest: string }[] }; manifest.digest = value.digest; manifest.parts[0].digest = value.digest;
+  await expect(loadNovelWorkspace(scope)).rejects.toThrow('spine'); expect(run).not.toHaveBeenCalled(); expect(ensureNovelEpisodeProject).not.toHaveBeenCalled();
+});
+
+it('source save guard stops preparation after the raw-text hash without writing a part or manifest', async () => {
+  const source = await wordSource(), original = crypto.subtle.digest.bind(crypto.subtle);
+  let release!: () => void, started!: () => void, current = true, hold = true;
+  const pending = new Promise<void>(resolve => { release = resolve; }), reached = new Promise<void>(resolve => { started = resolve; });
+  const spy = vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (algorithm, bytes) => {
+    const raw = ArrayBuffer.isView(bytes) ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : new Uint8Array(bytes);
+    if (hold && new TextDecoder().decode(raw) === source.rawText) { hold = false; started(); await pending; }
+    return original(algorithm, bytes);
+  });
+  const guard = () => { if (!current) throw new DOMException('original source scope cancelled', 'AbortError'); };
+  try {
+    const result = importNovelSource(scope, source, { revision: null }, guard);
+    await reached; current = false; release(); await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(writes).toBe(0); expect(saved.size).toBe(0);
+  } finally { release(); spy.mockRestore(); }
+});
+
 describe("novel workflow uses confirmed persistence and current source versions", () => {
   it("keeps a reopened settings draft on its originally read revision", async () => {
     await prepare(); const baseline = (await loadNovelWorkspace(scope)).editBaseline!;
