@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T06:30:11.898Z",
+  "updatedAt": "2026-10-27T08:20:00.000Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2056,6 +2056,23 @@
     }
   ],
   "tasks": [
+    {
+      "id": "code-standard-20261027",
+      "requirement": "R-1027-03",
+      "state": "active",
+      "owner": "本轮整理",
+      "machine": "当前电脑",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/handoffs/R-1027-03-code-standard.md",
+      "nextAction": "推送后另一台在独立目录 fetch，核对 master 含代码规范与本交接，再写接收收据。不要把旧脏工作区覆盖到这份主线。",
+      "updatedAt": "2026-10-27T08:20:00.000Z",
+      "reviewBy": "2026-11-03T08:20:00.000Z",
+      "sourceCommit": "4329fba1e4d602b5f3965bab00b71bab251ed344",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
+    },
     {
       "id": "integration-20261027",
       "requirement": "R-1027-01",

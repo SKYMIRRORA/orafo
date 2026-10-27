@@ -29,6 +29,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-27，R-1027-03：共享 master 先快进 origin/master 再改。旧工作区按「远程已有 / 仅本地有 / 不入库」拆开，备份放 .local，已在主线的半成品不盖回去。嵌套仓库、evidence、e2e/test-results-*、Python 缓存和路由探针草稿不提交。日常写法见 docs/design/2026-10-27-代码规范.md。
+
 - 2026-10-27，R-1021-09 / R-1024-03契约收口：新增合法只读API必须同步严格离线App夹具，使用真实默认配置/DTO，不放宽unknown URL、writes或权限/原ID断言。Web隔离依赖不冒完整CLI工作区，按同锁补齐后才核完整CLI；源码CI、部署与实体ACK分别记录。
 
 - 2026-10-26，R-1026-09：邮箱与手机登录独立默认关闭；服务端allowlist产品管理员管理全站开关，不以workspace owner代替。原账户密码复核后验证绑定，验证码不注册/合并账号，发送未就绪不启用，HMAC/持久限流/一次消费/关闭版本失效保持。独立开发与共享部署、真实投递分列，保其他任务工作树；见docs/handoffs/R-1026-09-email-phone-login.md。

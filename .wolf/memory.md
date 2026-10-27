@@ -1587,3 +1587,5 @@ description: chronological action log per session, consolidated weekly
 | 06:24 | 合后到1fa保36路径新事实与源码；contact CI先build、R39现行与Office误判纠正 | docs/handoffs/2026-10-26-code-document-alignment.md; workflow; plan | 17contact浏览器+8GoHTTP纯例通过；747Markdown0断链/19任务236审阅，最后Git/CI按真实回读 | ~4500 |
 
 | 06:30 | c88双ref已交；纯文档后到CLI489完整审合并保4bug/新维护边界 | docs/handoffs/2026-10-26-code-document-alignment.md; plan.json | QA c88固定Source quality40461158412；公共源零delta/不造ACK，最终元数据检查按实跑 | ~3500 |
+
+| 16:20 | R-1027-03 整理共享目录并快进 4329fba1，写入代码规范 | docs/design/2026-10-27-代码规范.md; docs/handoffs/R-1027-03-code-standard.md | 旧半成品已备份未盖回；嵌套仓库与证据已忽略；推送按实跑 | ~18000 |

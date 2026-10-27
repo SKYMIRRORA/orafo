@@ -67,3 +67,17 @@ backend/.bin/
 
 # Local frontend delivery version (generated, no user data).
 /web/public/frontend-delivery.json
+
+# Independent nested repositories. Each keeps its own remote.
+/ComfyUI/
+/claude-code/
+/deepseek-harness/
+/new-api/
+/turning-ideas-into-projects/
+
+# Local evidence, browser output, caches, and route-probe scratch.
+/evidence/
+/e2e/test-results-*/
+__pycache__/
+*.pyc
+/backend/.cli-route-audit/
