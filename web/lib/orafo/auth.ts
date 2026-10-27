@@ -3,8 +3,8 @@ import type { Session } from "./types";
 import { activateSessionScope, clearSessionScope, getSessionScope, notifySessionChange, suspendSessionScope } from './session-scope';
 let authIntent = 0;
 
-function remember(session: Session, intent?: number) {
-  if (intent !== undefined && intent !== authIntent) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '登录操作已变化，请核对当前账号。' });
+function remember(session: Session, intent?: number, isCurrent: () => boolean = () => true) {
+  if (intent !== undefined && intent !== authIntent || !isCurrent()) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '登录操作已变化，请核对当前账号。' });
   activateSessionScope(session);
   api.setCsrf(session.csrfToken);
   if(intent!==undefined)notifySessionChange();
@@ -15,23 +15,22 @@ export function authStatus() {
   return api.request<{ needsSetup: boolean }>("GET", "/auth/status");
 }
 
-export async function setupOwner(name: string, password: string) {
-  const intent=++authIntent; return remember(await api.request<Session>("POST", "/auth/setup", { name, password }),intent);
+export async function setupOwner(name: string, password: string, isCurrent: () => boolean = () => true) {
+  const intent=++authIntent; return remember(await api.request<Session>("POST", "/auth/setup", { name, password }),intent,isCurrent);
 }
 
-export async function registerAccount(name: string, password: string) {
-  const intent=++authIntent; return remember(await api.request<Session>("POST", "/auth/register", { name, password }),intent);
+export async function registerAccount(name: string, password: string, isCurrent: () => boolean = () => true) {
+  const intent=++authIntent; return remember(await api.request<Session>("POST", "/auth/register", { name, password }),intent,isCurrent);
 }
 
-export async function login(name: string, password: string) {
-  const intent=++authIntent; return remember(await api.request<Session>("POST", "/auth/login", { name, password }),intent);
+export async function login(name: string, password: string, isCurrent: () => boolean = () => true) {
+  const intent=++authIntent; return remember(await api.request<Session>("POST", "/auth/login", { name, password }),intent,isCurrent);
 }
 
 export async function loginContactCode(challengeId: string, code: string, isCurrent: () => boolean = () => true) {
   const intent = ++authIntent, generation = getSessionScope().generation;
   const session = await api.request<Session>('POST', '/auth/code/login', { challengeId, code });
-  if (!isCurrent() || getSessionScope().generation !== generation) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '登录操作已变化，请核对当前账号。' });
-  return remember(session, intent);
+  return remember(session, intent, () => isCurrent() && getSessionScope().generation === generation);
 }
 
 export type Invitation = { workspaceName?: string; role?: string; status?: string; expiresAt?: string };
@@ -40,8 +39,8 @@ export function inspectInvitation(token: string) {
   return api.request<Invitation>("GET", `/invitations/inspect?token=${encodeURIComponent(token)}`);
 }
 
-export async function acceptInvitation(input: { token: string; name: string; password: string }) {
-  const intent=++authIntent; return remember(await api.request<Session>("POST", "/invitations/accept", input),intent);
+export async function acceptInvitation(input: { token: string; name: string; password: string; accountMode?: 'existing' | 'new' }, isCurrent: () => boolean = () => true) {
+  const intent=++authIntent; return remember(await api.request<Session>("POST", "/invitations/accept", input),intent,isCurrent);
 }
 
 export async function logout() {

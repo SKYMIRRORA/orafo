@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { CliError, normalizeBase } from './client.mjs';
 import { matchOperation, validateOperationRequest } from './contracts.mjs';
-import { waitForRun } from './workflows.mjs';
+import { waitForRun, MAX_WAIT_TIMER_MS } from './workflows.mjs';
 
 export const MAX_INTENT_BYTES = 2 * 1024 * 1024 + 64 * 1024;
 export const MAX_INTENT_LIST_SCAN = 1000;
@@ -371,7 +371,7 @@ export function createIntentStore({ client, directory = defaultIntentDirectory()
       return { intentId: item.id, runId: claimed.request.id, run, localState: state, approvalRestored: false, candidateAdopted: false };
     },
     async recover({ intentId, projectId, branchId, wait = false, waitTimeout = 120000, pollInterval = 1000, signal } = {}) {
-      if (typeof wait !== 'boolean' || !Number.isSafeInteger(waitTimeout) || waitTimeout < 0 || !Number.isSafeInteger(pollInterval) || pollInterval < 1) fail('invalid_argument', 'Recovery wait controls require a boolean and bounded integer intervals.');
+      if (typeof wait !== 'boolean' || !Number.isSafeInteger(waitTimeout) || waitTimeout < 0 || waitTimeout > MAX_WAIT_TIMER_MS || !Number.isSafeInteger(pollInterval) || pollInterval < 1 || pollInterval > MAX_WAIT_TIMER_MS) fail('invalid_argument', `Recovery wait controls require a boolean, a timeout of 0..${MAX_WAIT_TIMER_MS} ms and a poll interval of 1..${MAX_WAIT_TIMER_MS} ms.`);
       const identity = await account(signal), item = await loaded(identity, intentId);
       expectedScope(item.record, { projectId, branchId }); await scopeCheck(identity, item.record.request, { signal });
       const run = observedRun(item.record, await client.request('GET', `/runtime/runs/${encodeURIComponent(item.record.request.id)}`, signal ? { signal } : undefined));

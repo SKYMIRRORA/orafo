@@ -383,7 +383,7 @@ R-1021-06真实开发执行整体有边界：源码读取、局部补丁、隔�
 
 ## 9. 积分、会员和权限
 
-R-1026-08 邮箱/手机验证码登录沿原 user、workspace、membership 和 auth_sessions，不扩工作室或套餐权限。登录联系人独立验证绑定，昵称/资料邮箱不当身份证明；全站渠道开关默认false，只允许服务端allowlist管理员浏览器+CSRF写入。设置CAS、原码用途/用户/地址与版本、持久限流及原session门禁见[登录设计](2026-10-26-email-phone-login.md)。源码、隔离验收、真实投递与共享部署分列。
+R-1026-09 邮箱/手机验证码登录沿原 user、workspace、membership 和 auth_sessions，不扩工作室或套餐权限。登录联系人独立验证绑定，昵称/资料邮箱不当身份证明；全站渠道开关默认false，只允许服务端allowlist管理员浏览器+CSRF写入。设置CAS、原码用途/用户/地址与版本、持久限流及原session门禁见[登录设计](2026-10-26-email-phone-login.md)。源码、隔离验收、真实投递与共享部署分列。
 
 价目在 [会员与积分](2026-10-16-pricing-credits-membership.md)。权限表在 [会员权限](2026-10-18-membership-permissions.md)。账本在 `080_billing.sql` 和 `086_billing_meter.sql`。
 

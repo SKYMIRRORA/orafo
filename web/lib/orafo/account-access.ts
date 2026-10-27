@@ -18,9 +18,11 @@ export type AccessKey = {
   scope: "read" | "write";
   expiresAt: string;
   revokedAt: string | null;
+  createdAt?: string;
 };
 
 export type IssuedAccessKey = AccessKey & { token: string };
+export type AccessKeyCreation = AccessKey & { token: string | null; replayed: boolean };
 
 export type WorkspaceMember = {
   id: string;
@@ -28,6 +30,8 @@ export type WorkspaceMember = {
   role: MemberRole;
   revision: number;
   disabled: boolean;
+  userId?: string;
+  createdAt?: string;
 };
 
 export type InvitationStatus = "active" | "used" | "revoked" | "expired";
@@ -37,11 +41,15 @@ export type InvitationRow = {
   role: InviteRole;
   status: InvitationStatus;
   expiresAt: string;
+  createdAt?: string;
+  workspaceId?: string;
+  createdBy?: string;
 };
 
 export type CreatedInvitation = {
   invitation: InvitationRow;
-  acceptPath: string;
+  acceptPath: string | null;
+  replayed: boolean;
 };
 
 export type InvitationPreview = {
@@ -84,7 +92,7 @@ function statusOf(value: unknown): InvitationStatus | null {
 }
 
 function revisionOf(value: unknown): number | null {
-  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1 ? value : null;
 }
 
 function accessKey(value: unknown, token?: string): AccessKey | IssuedAccessKey | null {
@@ -100,6 +108,7 @@ function accessKey(value: unknown, token?: string): AccessKey | IssuedAccessKey 
     scope,
     expiresAt,
     revokedAt: record.revokedAt == null ? null : text(record.revokedAt) || null,
+    ...(typeof record.createdAt === 'string' ? { createdAt: record.createdAt } : {}),
   };
   if (token === undefined) return key;
   return token ? { ...key, token } : null;
@@ -111,7 +120,8 @@ export function readAccessKeys(body: unknown): AccessKey[] | null {
   const keys: AccessKey[] = [];
   for (const item of list) {
     const key = accessKey(item);
-    if (key) keys.push(key);
+    if (!key) return null;
+    keys.push(key);
   }
   return keys;
 }
@@ -122,6 +132,13 @@ export function readIssuedAccessKey(body: unknown): IssuedAccessKey | null {
   const key = accessKey(body, token);
   return key && "token" in key ? key : null;
 }
+export function readAccessKeyCreation(body: unknown): AccessKeyCreation | null {
+  const record = row(body), key = accessKey(body);
+  if (!record || !key) return null;
+  if (record.replayed === true) return { ...key, token: null, replayed: true };
+  const token = text(record.token);
+  return token ? { ...key, token, replayed: false } : null;
+}
 
 function member(value: unknown): WorkspaceMember | null {
   const record = row(value);
@@ -130,7 +147,7 @@ function member(value: unknown): WorkspaceMember | null {
   const role = memberRole(record.role);
   const revision = revisionOf(record.revision);
   if (!id || !role || revision === null) return null;
-  return { id, name: text(record.name) || "未命名成员", role, revision, disabled: record.disabledAt != null };
+  return { id, name: text(record.name) || "未命名成员", role, revision, disabled: record.disabledAt != null, ...(typeof record.userId === 'string' ? { userId: record.userId } : {}), ...(typeof record.createdAt === 'string' ? { createdAt: record.createdAt } : {}) };
 }
 
 export function readMembers(body: unknown): WorkspaceMember[] | null {
@@ -139,7 +156,8 @@ export function readMembers(body: unknown): WorkspaceMember[] | null {
   const people: WorkspaceMember[] = [];
   for (const item of list) {
     const person = member(item);
-    if (person) people.push(person);
+    if (!person) return null;
+    people.push(person);
   }
   return people;
 }
@@ -152,7 +170,7 @@ function invitation(value: unknown): InvitationRow | null {
   const status = statusOf(record.status);
   const expiresAt = text(record.expiresAt);
   if (!id || !role || !status || !expiresAt) return null;
-  return { id, role, status, expiresAt };
+  return { id, role, status, expiresAt, ...(typeof record.createdAt === 'string' ? { createdAt: record.createdAt } : {}), ...(typeof record.workspaceId === 'string' ? { workspaceId: record.workspaceId } : {}), ...(typeof record.createdBy === 'string' ? { createdBy: record.createdBy } : {}) };
 }
 
 export function readInvitations(body: unknown): InvitationRow[] | null {
@@ -161,7 +179,8 @@ export function readInvitations(body: unknown): InvitationRow[] | null {
   const rows: InvitationRow[] = [];
   for (const item of list) {
     const entry = invitation(item);
-    if (entry) rows.push(entry);
+    if (!entry) return null;
+    rows.push(entry);
   }
   return rows;
 }
@@ -170,8 +189,9 @@ export function readCreatedInvitation(body: unknown): CreatedInvitation | null {
   const record = row(body);
   const entry = invitation(record?.invitation);
   const acceptPath = text(record?.acceptUrl);
+  if (entry && record?.replayed === true) return { invitation: entry, acceptPath: null, replayed: true };
   if (!entry || !acceptPath.startsWith("/invite#token=") || acceptPath.includes(" ")) return null;
-  return { invitation: entry, acceptPath };
+  return { invitation: entry, acceptPath, replayed: false };
 }
 
 export function readInvitationPreview(body: unknown): InvitationPreview | null {
@@ -217,12 +237,17 @@ export async function listAccessKeys(): Promise<AccessKey[]> {
   return keys;
 }
 
-export async function issueAccessKey(name: string, scope: "read" | "write"): Promise<IssuedAccessKey> {
+export async function issueAccessKey(name: string, scope: "read" | "write", clientRequestId?: string): Promise<AccessKeyCreation> {
   const error = accessKeyNameError(name);
   if (error) throw new Error(error);
-  const issued = readIssuedAccessKey(await api.request("POST", "/auth/tokens", { name: name.trim(), scope }));
+  const issued = readAccessKeyCreation(await api.request("POST", "/auth/tokens", { name: name.trim(), scope, ...(clientRequestId ? { clientRequestId } : {}) }));
   if (!issued) throw new Error("密钥没有签发出来");
   return issued;
+}
+export async function readOriginalAccessKey(id: string): Promise<AccessKey> {
+  const value = accessKey(await api.request('GET', `/auth/tokens/${encodeURIComponent(id)}`));
+  if (!value || value.id !== id) throw new Error('原密钥身份无法核对，请保留原请求。');
+  return value;
 }
 
 export async function revokeAccessKey(id: string): Promise<boolean> {
@@ -248,10 +273,20 @@ export async function listInvitations(): Promise<InvitationRow[]> {
   return rows;
 }
 
-export async function createInvitation(role: InviteRole): Promise<CreatedInvitation> {
-  const created = readCreatedInvitation(await api.request("POST", "/invitations", { role, expiresInHours: 72 }));
+export async function createInvitation(role: InviteRole, clientRequestId?: string): Promise<CreatedInvitation> {
+  const created = readCreatedInvitation(await api.request("POST", "/invitations", { role, expiresInHours: 72, ...(clientRequestId ? { clientRequestId } : {}) }));
   if (!created) throw new Error("邀请没有发出来");
   return created;
+}
+export async function readOriginalInvitation(id: string): Promise<InvitationRow> {
+  const value = invitation(await api.request('GET', `/invitations/${encodeURIComponent(id)}`));
+  if (!value || value.id !== id) throw new Error('原邀请身份无法核对，请保留原请求。');
+  return value;
+}
+export async function readOriginalMember(id: string): Promise<WorkspaceMember> {
+  const value = member(await api.request('GET', `/members/${encodeURIComponent(id)}`));
+  if (!value || value.id !== id) throw new Error('原成员身份无法核对，请重新读取。');
+  return value;
 }
 
 export async function revokeInvitation(id: string): Promise<void> {
@@ -264,11 +299,11 @@ export async function inspectInvitation(token: string): Promise<InvitationPrevie
   return preview;
 }
 
-export async function acceptInvitation(input: { token: string; name: string; password: string }): Promise<Session> {
+export async function acceptInvitation(input: { token: string; name: string; password: string; accountMode?: 'existing' | 'new' }, isCurrent: () => boolean = () => true): Promise<Session> {
   const error = accountFormError(input.name, input.password, input.password);
   if (error) throw new Error(error);
-  const session = await api.request<Session>("POST", "/invitations/accept", { token: input.token, name: input.name.trim(), password: input.password });
+  const session = await api.request<Session>("POST", "/invitations/accept", { token: input.token, name: input.name.trim(), password: input.password, ...(input.accountMode ? { accountMode: input.accountMode } : {}) });
   if (!session?.csrfToken || !session.user?.id) throw new Error("登录没有完成");
-  api.setCsrf(session.csrfToken);
+  if (isCurrent()) api.setCsrf(session.csrfToken);
   return session;
 }

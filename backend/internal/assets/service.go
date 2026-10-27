@@ -191,45 +191,11 @@ func (s *Service) registerBounded(ctx context.Context, p data.Principal, project
 		return asset, take, e
 	}
 	key := filepath.ToSlash(filepath.Join(sum[:2], sum))
-	dest, e := s.Path(key)
-	if e != nil {
-		return asset, take, e
+	publish := func(ctx context.Context) error {
+		return s.publishVerifiedUpload(ctx, p, temp, key, sum, n, mime, name)
 	}
-	if e = os.MkdirAll(filepath.Dir(dest), 0700); e != nil {
-		return asset, take, e
-	}
-	cacheLock, _ := s.cacheLocks.LoadOrStore(key, &sync.Mutex{})
-	cacheMu := cacheLock.(*sync.Mutex)
-	if e = lockCacheContext(ctx, cacheMu); e != nil {
-		return asset, take, e
-	}
-	defer cacheMu.Unlock()
-	existing, existingSize, existingErr := objectstore.HashFileContext(ctx, dest)
-	if existingErr == nil && (existing != sum || existingSize != n) {
-		if e = os.Rename(dest, dest+".corrupt-"+domain.ID()); e != nil {
-			return asset, take, e
-		}
-		existingErr = os.ErrNotExist
-	}
-	if errors.Is(existingErr, os.ErrNotExist) {
-		if e = os.Rename(temp, dest); e != nil {
-			// Another process may have published this same content-addressed file.
-			if hash, size, check := objectstore.HashFileContext(ctx, dest); check != nil || hash != sum || size != n {
-				if ctx.Err() != nil {
-					return asset, take, ctx.Err()
-				}
-				return asset, take, e
-			}
-		}
-	} else if existingErr != nil {
-		return asset, take, existingErr
-	}
-	remote, e := s.remote()
-	if e != nil {
-		return asset, take, e
-	}
-	if remote != nil {
-		if e = remote.PutFile(ctx, objectstore.Key(p.WorkspaceID, key), dest, mime, name, sum); e != nil {
+	if !quotaPublication(ctx) {
+		if e = publish(ctx); e != nil {
 			return asset, take, e
 		}
 	}
@@ -290,7 +256,12 @@ func (s *Service) registerBounded(ctx context.Context, p data.Principal, project
 	}
 	pb, _ := json.Marshal(payload)
 	c := domain.Command{CommandID: commandID, Type: "asset.import", SchemaVersion: 1, WorkspaceID: p.WorkspaceID, ProjectID: projectID, BranchID: snap.Project.BranchID, Actor: domain.Actor{Kind: "user", ID: p.UserID}, Scope: domain.Scope{EntityIDs: []string{entityID}}, ExpectedRevisions: map[string]int64{}, Payload: pb, CorrelationID: operationID}
-	if _, e = s.Store.Execute(ctx, p, c); e != nil {
+	if quotaPublication(ctx) {
+		_, e = s.Store.ExecuteAssetUploadWithPublisher(ctx, p, c, publish)
+	} else {
+		_, e = s.Store.Execute(ctx, p, c)
+	}
+	if e != nil {
 		return asset, take, e
 	}
 	stored, e := s.Store.Asset(ctx, p, assetID)

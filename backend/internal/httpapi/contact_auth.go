@@ -203,7 +203,7 @@ func (s *Server) saveContactLoginSettings(w http.ResponseWriter, r *http.Request
 			return
 		}
 	}
-	settings, err := s.Store.SaveLoginMethods(r.Context(), p.UserID, *input.ExpectedRevision, *input.EmailEnabled, *input.PhoneEnabled)
+	settings, err := s.Store.SaveLoginMethods(r.Context(), p, *input.ExpectedRevision, *input.EmailEnabled, *input.PhoneEnabled)
 	if err != nil {
 		fail(w, r, err)
 		return

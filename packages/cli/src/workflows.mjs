@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { CliError } from './client.mjs';
 import { creativeCommandDefinitions } from './workflow-registry.mjs';
 
+export const MAX_WAIT_TIMER_MS = 2_147_483_647;
 export const workflowOptions = [...new Set(creativeCommandDefinitions().flatMap(item => item.options))];
 // Preserve the original SDK export. Complete per-command flag types are
 // discovered through commands/registry, which also include all and dry-run.
@@ -158,10 +159,14 @@ async function mutate(context, path, body, details = {}, headers) {
 }
 
 function waitSettings(options) {
-  return {
+  const settings = {
     timeout: number(options['wait-timeout'], '--wait-timeout', 120000),
     interval: number(options['poll-interval'], '--poll-interval', 1000, 1),
   };
+  // Node converts larger timer delays to 1 ms. Reject before the first read or
+  // generation dispatch so a long requested interval cannot become rapid polls.
+  if (settings.timeout > MAX_WAIT_TIMER_MS || settings.interval > MAX_WAIT_TIMER_MS) throw problem(`Wait timeout and poll interval must not exceed ${MAX_WAIT_TIMER_MS} ms.`);
+  return settings;
 }
 
 export async function waitForRun(context, id, initial) {

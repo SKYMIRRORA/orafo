@@ -8,6 +8,7 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
@@ -140,8 +141,11 @@ func (s *Store) ContactCodeMethod(ctx context.Context, challengeID string) (stri
 
 // The HTTP boundary must supply an allowlisted platform administrator. A
 // workspace role is deliberately insufficient to authorize this global write.
-func (s *Store) SaveLoginMethods(ctx context.Context, actorUserID string, expectedRevision int64, emailEnabled, phoneEnabled bool) (LoginMethodSettings, error) {
-	if !domain.ValidID(actorUserID) || expectedRevision < 1 {
+func (s *Store) SaveLoginMethods(ctx context.Context, p Principal, expectedRevision int64, emailEnabled, phoneEnabled bool) (LoginMethodSettings, error) {
+	if err := contactPrincipal(p); err != nil {
+		return LoginMethodSettings{}, err
+	}
+	if expectedRevision < 1 {
 		return LoginMethodSettings{}, domain.E("invalid_argument", "请重新读取登录设置")
 	}
 	tx, err := s.Pool.Begin(ctx)
@@ -156,11 +160,7 @@ func (s *Store) SaveLoginMethods(ctx context.Context, actorUserID string, expect
 	if out.Revision != expectedRevision {
 		return out, domain.E("conflict", "登录设置已在其他地方更新，请重新读取")
 	}
-	var actor string
-	if err = tx.QueryRow(ctx, `SELECT user_id::text FROM memberships WHERE user_id=$1 AND disabled_at IS NULL LIMIT 1 FOR SHARE`, actorUserID).Scan(&actor); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return out, domain.E("forbidden", "管理员账号不可用")
-		}
+	if err = contactActiveTx(ctx, tx, p); err != nil {
 		return out, err
 	}
 	if out.EmailEnabled == emailEnabled && out.PhoneEnabled == phoneEnabled {
@@ -170,7 +170,7 @@ func (s *Store) SaveLoginMethods(ctx context.Context, actorUserID string, expect
 	if err != nil {
 		return out, err
 	}
-	if _, err = tx.Exec(ctx, `INSERT INTO auth_contact_audit(id,actor_user_id,action,settings_revision) VALUES($1,$2,'settings',$3)`, domain.ID(), actorUserID, out.Revision); err != nil {
+	if _, err = tx.Exec(ctx, `INSERT INTO auth_contact_audit(id,actor_user_id,action,settings_revision) VALUES($1,$2,'settings',$3)`, domain.ID(), p.UserID, out.Revision); err != nil {
 		return out, err
 	}
 	return out, tx.Commit(ctx)
@@ -243,22 +243,55 @@ func (s *Store) contactPassword(ctx context.Context, p Principal, password strin
 	if len(password) < 1 || len(password) > 72 {
 		return domain.E("unauthenticated", "账号密码不正确")
 	}
-	allowed, err := s.claimLoginAttempt(ctx, "contact-reauth:"+p.UserID)
+	var name, hash string
+	err := s.Pool.QueryRow(ctx, `SELECT u.name,u.password_hash FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.id=$1 AND m.workspace_id=$2 AND m.disabled_at IS NULL`, p.UserID, p.WorkspaceID).Scan(&name, &hash)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
+	if err != nil {
+		return domain.E("unauthenticated", "账号密码不正确")
+	}
+	// Login, invitation acceptance and contact reauthentication prove the same
+	// password. Claim their common account bucket before performing bcrypt.
+	key := strings.ToLower(name)
+	allowed, err := s.claimLoginAttempt(ctx, key)
 	if err != nil {
 		return err
 	}
 	if !allowed {
 		return domain.E("rate_limited", "密码尝试次数太多，请十五分钟后再试")
 	}
-	var hash string
-	err = s.Pool.QueryRow(ctx, `SELECT u.password_hash FROM users u JOIN memberships m ON m.user_id=u.id WHERE u.id=$1 AND m.workspace_id=$2 AND m.disabled_at IS NULL`, p.UserID, p.WorkspaceID).Scan(&hash)
-	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return err
-	}
-	if err != nil || bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) != nil {
+	if bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) != nil {
 		return domain.E("unauthenticated", "账号密码不正确")
 	}
-	return nil
+	_, err = s.Pool.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key)
+	return err
+}
+
+type contactMembershipRevision struct {
+	MembershipID string `json:"membershipId"`
+	Revision     int64  `json:"revision"`
+}
+type contactMembershipRevisions map[string]contactMembershipRevision
+
+// Capture stable IDs and monotonic revisions, never timestamps: a transaction
+// may start before a code is issued and commit a permission change afterward.
+func contactMembershipSnapshotTx(ctx context.Context, tx pgx.Tx, userID, workspaceID string) (contactMembershipRevisions, error) {
+	out := contactMembershipRevisions{}
+	rows, err := tx.Query(ctx, `SELECT id::text,workspace_id::text,revision FROM memberships WHERE user_id=$1 AND disabled_at IS NULL AND ($2='' OR workspace_id::text=$2) ORDER BY workspace_id,id FOR SHARE`, userID, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id, wid string
+		var revision int64
+		if err = rows.Scan(&id, &wid, &revision); err != nil {
+			return nil, err
+		}
+		out[wid] = contactMembershipRevision{MembershipID: id, Revision: revision}
+	}
+	return out, rows.Err()
 }
 
 type contactLimit struct {
@@ -351,6 +384,30 @@ func (s *Store) PrepareContactCode(ctx context.Context, p Principal, purpose, me
 			return ContactCodeDelivery{}, err
 		}
 	}
+	var subject *string
+	if purpose == "bind" {
+		subject = &p.UserID
+	} else {
+		err = tx.QueryRow(ctx, `SELECT user_id::text FROM auth_verified_contacts WHERE method=$1 AND address=$2`, method, address).Scan(&subject)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return ContactCodeDelivery{}, err
+		}
+	}
+	memberships := contactMembershipRevisions{}
+	if subject != nil {
+		workspaceID := ""
+		if purpose == "bind" {
+			workspaceID = p.WorkspaceID
+		}
+		memberships, err = contactMembershipSnapshotTx(ctx, tx, *subject, workspaceID)
+		if err != nil {
+			return ContactCodeDelivery{}, err
+		}
+	}
+	frozen, err := json.Marshal(memberships)
+	if err != nil {
+		return ContactCodeDelivery{}, err
+	}
 	var now time.Time
 	if err = tx.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&now); err != nil {
 		return ContactCodeDelivery{}, err
@@ -365,21 +422,12 @@ func (s *Store) PrepareContactCode(ctx context.Context, p Principal, purpose, me
 	if !allowed {
 		return ContactCodeDelivery{}, domain.E("rate_limited", "获取验证码过于频繁，请稍后再试")
 	}
-	var subject *string
-	if purpose == "bind" {
-		subject = &p.UserID
-	} else {
-		err = tx.QueryRow(ctx, `SELECT user_id::text FROM auth_verified_contacts WHERE method=$1 AND address=$2`, method, address).Scan(&subject)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return ContactCodeDelivery{}, err
-		}
-	}
 	// A resend invalidates earlier codes, without resetting the target's verify bucket.
 	if _, err = tx.Exec(ctx, `UPDATE auth_contact_codes SET state='failed' WHERE state IN ('pending','delivered') AND purpose=$1 AND method=$2 AND (address=$3 OR ($1='bind' AND subject_user_id=$4::uuid))`, purpose, method, address, subject); err != nil {
 		return ContactCodeDelivery{}, err
 	}
 	out.ExpiresAt = now.Add(5 * time.Minute)
-	if _, err = tx.Exec(ctx, `INSERT INTO auth_contact_codes(id,purpose,method,address,subject_user_id,settings_revision,code_digest,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, out.ChallengeID, purpose, method, address, subject, settings.Revision, contactMAC(secret, out.ChallengeID, purpose, method, address, out.Code), out.ExpiresAt); err != nil {
+	if _, err = tx.Exec(ctx, `INSERT INTO auth_contact_codes(id,purpose,method,address,subject_user_id,settings_revision,code_digest,expires_at,membership_revisions,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10)`, out.ChallengeID, purpose, method, address, subject, settings.Revision, contactMAC(secret, out.ChallengeID, purpose, method, address, out.Code), out.ExpiresAt, frozen, now); err != nil {
 		return ContactCodeDelivery{}, err
 	}
 	// Opportunistic bounded cleanup prevents anonymous request data growing forever.
@@ -441,6 +489,7 @@ type contactChallenge struct {
 	subject                                     *string
 	revision                                    int64
 	expires                                     time.Time
+	memberships                                 contactMembershipRevisions
 }
 
 // Caller commits when reject is non-nil: validation failures must retain the
@@ -473,12 +522,16 @@ func contactVerifyTx(ctx context.Context, tx pgx.Tx, p Principal, purpose, id, c
 	if !domain.ValidID(id) {
 		return c, contactDenied(), nil
 	}
-	err = tx.QueryRow(ctx, `SELECT id::text,purpose,method,address,subject_user_id::text,settings_revision,code_digest,state,expires_at FROM auth_contact_codes WHERE id=$1 FOR UPDATE`, id).Scan(&c.id, &c.purpose, &c.method, &c.address, &c.subject, &c.revision, &c.digest, &c.state, &c.expires)
+	var frozen []byte
+	err = tx.QueryRow(ctx, `SELECT id::text,purpose,method,address,subject_user_id::text,settings_revision,code_digest,state,expires_at,membership_revisions FROM auth_contact_codes WHERE id=$1 FOR UPDATE`, id).Scan(&c.id, &c.purpose, &c.method, &c.address, &c.subject, &c.revision, &c.digest, &c.state, &c.expires, &frozen)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return c, contactDenied(), nil
 	}
 	if err != nil {
 		return c, nil, err
+	}
+	if json.Unmarshal(frozen, &c.memberships) != nil {
+		return c, contactDenied(), nil
 	}
 	if c.purpose != purpose || purpose == "bind" && (c.subject == nil || *c.subject != p.UserID) {
 		return c, contactDenied(), nil
@@ -493,6 +546,24 @@ func contactVerifyTx(ctx context.Context, tx pgx.Tx, p Principal, purpose, id, c
 	expected := contactMAC(secret, c.id, c.purpose, c.method, c.address, code)
 	if c.state != "delivered" || !now.Before(c.expires) || c.revision != settings.Revision || !contactEnabled(settings, c.method) || !contactDigits.MatchString(code) || subtle.ConstantTimeCompare([]byte(expected), []byte(c.digest)) != 1 {
 		return c, contactDenied(), nil
+	}
+	if purpose == "bind" {
+		frozen, ok := c.memberships[p.WorkspaceID]
+		if !ok || !domain.ValidID(frozen.MembershipID) || frozen.Revision < 1 {
+			return c, contactDenied(), nil
+		}
+		var id string
+		var revision int64
+		err = tx.QueryRow(ctx, `SELECT id::text,revision FROM memberships WHERE user_id=$1 AND workspace_id=$2 AND disabled_at IS NULL FOR SHARE`, p.UserID, p.WorkspaceID).Scan(&id, &revision)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return c, contactDenied(), nil
+		}
+		if err != nil {
+			return c, nil, err
+		}
+		if id != frozen.MembershipID || revision != frozen.Revision {
+			return c, contactDenied(), nil
+		}
 	}
 	return c, nil, nil
 }
@@ -521,8 +592,24 @@ func (s *Store) LoginWithContactCode(ctx context.Context, challengeID, code, pee
 	}
 	var uid, wid string
 	if c.subject != nil {
-		err = tx.QueryRow(ctx, `SELECT c.user_id::text,m.workspace_id::text FROM auth_verified_contacts c JOIN memberships m ON m.user_id=c.user_id WHERE c.method=$1 AND c.address=$2 AND c.user_id=$3 AND m.disabled_at IS NULL ORDER BY m.created_at,m.id LIMIT 1 FOR SHARE OF c,m`, c.method, c.address, *c.subject).Scan(&uid, &wid)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		rows, queryErr := tx.Query(ctx, `SELECT c.user_id::text,m.workspace_id::text,m.id::text,m.revision FROM auth_verified_contacts c JOIN memberships m ON m.user_id=c.user_id WHERE c.method=$1 AND c.address=$2 AND c.user_id=$3 AND m.disabled_at IS NULL ORDER BY m.created_at,m.id FOR SHARE OF c,m`, c.method, c.address, *c.subject)
+		if queryErr != nil {
+			return Session{}, queryErr
+		}
+		for rows.Next() {
+			var userID, workspaceID, membershipID string
+			var revision int64
+			if err = rows.Scan(&userID, &workspaceID, &membershipID, &revision); err != nil {
+				rows.Close()
+				return Session{}, err
+			}
+			if frozen, ok := c.memberships[workspaceID]; uid == "" && ok && frozen.MembershipID == membershipID && frozen.Revision == revision {
+				uid, wid = userID, workspaceID
+			}
+		}
+		err = rows.Err()
+		rows.Close()
+		if err != nil {
 			return Session{}, err
 		}
 	}

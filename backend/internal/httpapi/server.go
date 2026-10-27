@@ -173,13 +173,16 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			r.Post("/auth/logout", s.logout)
 			r.Get("/auth/tokens", s.tokens)
 			r.Post("/auth/tokens", s.issueToken)
+			r.Get("/auth/tokens/{tokenID}", s.token)
 			r.Delete("/auth/tokens/{tokenID}", s.revokeToken)
 			r.Get("/workspaces", s.workspaces)
 			r.Post("/workspaces/{workspaceID}/switch", s.switchWorkspace)
 			r.Get("/members", s.members)
+			r.Get("/members/{memberID}", s.member)
 			r.Patch("/members/{memberID}", s.updateMember)
 			r.Get("/invitations", s.invitations)
 			r.Post("/invitations", s.createInvitation)
+			r.Get("/invitations/{invitationID}", s.invitation)
 			r.Delete("/invitations/{invitationID}", s.revokeInvitation)
 			r.Get("/workspace/audit", s.workspaceAudit)
 			r.Get("/projects", s.projects)
@@ -313,6 +316,10 @@ func (s *Server) cors(next http.Handler) http.Handler {
 }
 func (s *Server) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Account metadata and one-time creation responses must not survive an
+		// identity change in browser/proxy caches. Dedicated streams/files keep
+		// their explicitly reviewed response policies.
+		w.Header().Set("Cache-Control", "private, no-store")
 		bearer := false
 		token := ""
 		if auth := r.Header.Get("Authorization"); strings.HasPrefix(auth, "Bearer ") {
@@ -661,7 +668,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 			fail(w, r, domain.E("invalid_argument", "辅助上传只接受 purpose=mask、sourceAssetId，不接受 entityId"))
 			return
 		}
-		asset, e := s.Assets.RegisterAuxiliaryInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("sourceAssetId"), op, h.Filename, f)
+		asset, e := s.Assets.RegisterUploadAuxiliaryInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("sourceAssetId"), op, h.Filename, f)
 		if e != nil {
 			fail(w, r, e)
 			return
@@ -669,7 +676,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		respond(w, 201, domain.Row{"asset": asset, "take": nil, "entityId": nil})
 		return
 	}
-	asset, take, e := s.Assets.RegisterOperationInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("entityId"), op, h.Filename, h.Header.Get("Content-Type"), f)
+	asset, take, e := s.Assets.RegisterUploadOperationInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("entityId"), op, h.Filename, h.Header.Get("Content-Type"), f)
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -677,6 +684,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 	respond(w, 201, domain.Row{"asset": asset, "take": take, "entityId": take.EntityID})
 }
 func (s *Server) assetFile(w http.ResponseWriter, r *http.Request) {
+	w = &privateAssetFileWriter{ResponseWriter: w}
 	p, _ := Principal(r)
 	a, e := s.Store.Asset(r.Context(), p, chi.URLParam(r, "assetID"))
 	if e != nil {
@@ -708,7 +716,7 @@ func (s *Server) assetFile(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": domain.String(a, "name")}))
 		w.Header().Set("Content-Security-Policy", "sandbox")
 	}
-	w.Header().Set("Cache-Control", "private, max-age=3600")
+	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("ETag", "\""+domain.String(a, "sha256")+"\"")
 	http.ServeContent(w, r, domain.String(a, "name"), stat.ModTime(), f)
 }
@@ -739,7 +747,7 @@ func (s *Server) assetUsages(w http.ResponseWriter, r *http.Request) {
 }
 func (s *Server) tokens(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
-	rr, e := s.Store.Pool.Query(r.Context(), `SELECT id,name,scope,expires_at,revoked_at FROM access_tokens WHERE user_id=$1 AND workspace_id=$2 ORDER BY created_at DESC`, p.UserID, p.WorkspaceID)
+	rr, e := s.Store.Pool.Query(r.Context(), `SELECT id,name,scope,expires_at,revoked_at,created_at FROM access_tokens WHERE user_id=$1 AND workspace_id=$2 ORDER BY created_at DESC`, p.UserID, p.WorkspaceID)
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -749,23 +757,37 @@ func (s *Server) tokens(w http.ResponseWriter, r *http.Request) {
 	for rr.Next() {
 		var id, name, scope string
 		var expires time.Time
+		var created time.Time
 		var revoked *time.Time
-		rr.Scan(&id, &name, &scope, &expires, &revoked)
-		items = append(items, domain.Row{"id": id, "name": name, "scope": scope, "expiresAt": expires, "revokedAt": revoked})
+		if e = rr.Scan(&id, &name, &scope, &expires, &revoked, &created); e != nil {
+			fail(w, r, e)
+			return
+		}
+		items = append(items, domain.Row{"id": id, "name": name, "scope": scope, "expiresAt": expires, "revokedAt": revoked, "createdAt": created})
+	}
+	if e = rr.Err(); e != nil {
+		fail(w, r, e)
+		return
 	}
 	respond(w, 200, domain.Row{"items": items})
 }
 func (s *Server) issueToken(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
 	var b struct {
-		Name  string `json:"name"`
-		Scope string `json:"scope"`
+		Name            string          `json:"name"`
+		Scope           string          `json:"scope"`
+		ClientRequestID json.RawMessage `json:"clientRequestId"`
 	}
 	if e := decode(w, r, &b); e != nil {
 		fail(w, r, e)
 		return
 	}
-	v, e := s.Store.IssueToken(r.Context(), p, b.Name, b.Scope)
+	ids, e := managementClientRequestIDs(b.ClientRequestID)
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	v, e := s.Store.IssueToken(r.Context(), p, b.Name, b.Scope, ids...)
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -774,12 +796,21 @@ func (s *Server) issueToken(w http.ResponseWriter, r *http.Request) {
 }
 func (s *Server) revokeToken(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
-	tag, e := s.Store.Pool.Exec(r.Context(), `UPDATE access_tokens SET revoked_at=now() WHERE id=$1 AND user_id=$2 AND workspace_id=$3`, chi.URLParam(r, "tokenID"), p.UserID, p.WorkspaceID)
+	revoked, e := s.Store.RevokeToken(r.Context(), p, chi.URLParam(r, "tokenID"))
 	if e != nil {
 		fail(w, r, e)
 		return
 	}
-	respond(w, 200, domain.Row{"revoked": tag.RowsAffected() > 0})
+	respond(w, 200, domain.Row{"revoked": revoked})
+}
+func (s *Server) token(w http.ResponseWriter, r *http.Request) {
+	p, _ := Principal(r)
+	v, e := s.Store.AccessToken(r.Context(), p, chi.URLParam(r, "tokenID"))
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	respond(w, 200, v)
 }
 func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)

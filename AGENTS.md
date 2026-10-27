@@ -29,7 +29,10 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
-- 2026-10-26，R-1026-08：邮箱与手机登录独立默认关闭；服务端allowlist产品管理员管理全站开关，不以workspace owner代替。原账户密码复核后验证绑定，验证码不注册/合并账号，发送未就绪不启用，HMAC/持久限流/一次消费/关闭版本失效保持。独立开发与共享部署、真实投递分列，保其他任务工作树；见docs/handoffs/R-1026-08-email-phone-login.md。
+- 2026-10-26，R-1026-09：邮箱与手机登录独立默认关闭；服务端allowlist产品管理员管理全站开关，不以workspace owner代替。原账户密码复核后验证绑定，验证码不注册/合并账号，发送未就绪不启用，HMAC/持久限流/一次消费/关闭版本失效保持。独立开发与共享部署、真实投递分列，保其他任务工作树；见docs/handoffs/R-1026-09-email-phone-login.md。
+- 2026-10-26，R-1026-08：用户要求优化用户管理并提交主分支。沿成员/邀请/本人key入口实施当前权限、严格CAS、原创建ID核对、明确确认与短屏状态；不新分配/移交owner，保已有多owner/最后owner、原套餐与Run/费用/unknown。一次性内容不落持久存储/日志，metadata不能重取secret，失响不自动再POST；验证后正常合master并回读，原WIP/R12/共享服务保持。
+
+- 2026-10-26，R-1026-07继续：沿同目标修上传暂停后写入、私有原件缓存、旧上传配额、CLI计时器溢出及消息SPA保稿。准入须先于正式文件发布，保持workspace→project→CAS锁序和原op回执优先，不双计分片预留；恢复不批准/重派/发布，草稿保原版本和账号隔离。先红后绿、第二轮合包与Git/CI分别回读，原WIP/R12/数据和共享服务保持。
 
 - 2026-10-27，R-1026-02继续搞完：沿原任务接专业已审方案→原生episode.revise→script.recheck→原完整文档CAS人工采用。专业方案/JSON Pointer不当正文与块身份，两份方案/复验须真实读取并固定完整原finding闭合；新普通写作流程版本1仅限真实结构化剧本的writer/候选reviewer，旧任务、其他专业与混合计划仍守developer门。unknown原ID、每工序独立额度确认、来源/记忆/知识撤回、保稿与原采用门保持；源码验证/主线交付/共享部署和商业质量分别留证。
 

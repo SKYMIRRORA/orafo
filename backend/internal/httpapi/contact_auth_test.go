@@ -241,3 +241,77 @@ func TestContactAuthOpenAPIHasAllRoutesAndPrivateSecurity(t *testing.T) {
 		}
 	}
 }
+
+// The actual member-management mutation revokes browser and bearer credentials.
+// Re-enabling may permit fresh authentication, but cannot resurrect old proofs.
+func TestContactAuthMemberDisableRevokesCredentialsAndOriginalProofs(t *testing.T) {
+	api, store, owner, ownerCookie, ownerCSRF := managementOwner(t)
+	ctx := context.Background()
+	recorder := &contactRecorder{ready: true}
+	api.ContactDelivery = recorder
+	api.developerUserIDs = map[string]bool{owner.UserID: true}
+	asRow(t, request(api, "PUT", "/api/v1/auth/login-settings", domain.Row{"expectedRevision": 1, "emailEnabled": true, "phoneEnabled": true}, ownerCookie, ownerCSRF), 200)
+	invitation := asRow(t, request(api, "POST", "/api/v1/invitations", domain.Row{"role": "viewer"}, ownerCookie, ownerCSRF), 201)
+	joinedResponse := request(api, "POST", "/api/v1/invitations/accept", domain.Row{"token": invitation["token"], "name": "contact-revoked-member", "password": "contact-member-password", "accountMode": "new"}, nil, "")
+	joined := asRow(t, joinedResponse, 201)
+	memberCookie, memberCSRF := joinedResponse.Result().Cookies()[0], domain.String(joined, "csrfToken")
+	memberUser := domain.String(domain.DecodeRow(joined["user"]), "id")
+	var memberID string
+	if err := store.Pool.QueryRow(ctx, `SELECT id::text FROM memberships WHERE user_id=$1 AND workspace_id=$2`, memberUser, owner.WorkspaceID).Scan(&memberID); err != nil {
+		t.Fatal(err)
+	}
+	advance := func() {
+		t.Helper()
+		if _, err := store.Pool.Exec(ctx, `UPDATE auth_contact_limits SET window_start=clock_timestamp()-interval '2 days',last_hit=clock_timestamp()-interval '2 days'`); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bindReceipt := asRow(t, request(api, "POST", "/api/v1/auth/contacts/code", domain.Row{"method": "email", "address": "revoked-member@example.com", "password": "contact-member-password"}, memberCookie, memberCSRF), 200)
+	asRow(t, request(api, "POST", "/api/v1/auth/contacts", domain.Row{"challengeId": bindReceipt["challengeId"], "code": recorder.last().code}, memberCookie, memberCSRF), 200)
+	advance()
+	oldLogin := asRow(t, request(api, "POST", "/api/v1/auth/code/request", domain.Row{"method": "email", "address": "revoked-member@example.com"}, nil, ""), 200)
+	oldLoginCode := recorder.last().code
+	oldBinding := asRow(t, request(api, "POST", "/api/v1/auth/contacts/code", domain.Row{"method": "phone", "address": "13800138000", "password": "contact-member-password"}, memberCookie, memberCSRF), 200)
+	oldBindingCode := recorder.last().code
+	// A legacy credential fixture exercises the real bearer authentication and
+	// revocation paths; ordinary viewers cannot mint a new owner-only key.
+	const originalBearer = "fixture-contact-revoked-member-bearer"
+	if _, err := store.Pool.Exec(ctx, `INSERT INTO access_tokens(id,user_id,workspace_id,name,token_hash,scope,expires_at) VALUES($1,$2,$3,'legacy fixture',$4,'read',clock_timestamp()+interval '1 day')`, domain.ID(), memberUser, owner.WorkspaceID, data.Hash(originalBearer)); err != nil {
+		t.Fatal(err)
+	}
+	asRow(t, bearerRequest(api, "GET", "/api/v1/auth/session", originalBearer), 200)
+	memberPath := "/api/v1/members/" + memberID
+	disabled := asRow(t, request(api, "PATCH", memberPath, domain.Row{"expectedRevision": 1, "disabled": true}, ownerCookie, ownerCSRF), 200)
+	if disabled["revision"] != float64(2) {
+		t.Fatal(disabled)
+	}
+	asRow(t, request(api, "GET", "/api/v1/auth/contacts", nil, memberCookie, ""), 401)
+	asRow(t, bearerRequest(api, "GET", "/api/v1/auth/session", originalBearer), 401)
+	asRow(t, request(api, "POST", "/api/v1/auth/code/login", domain.Row{"challengeId": oldLogin["challengeId"], "code": oldLoginCode}, nil, ""), 401)
+	restored := asRow(t, request(api, "PATCH", memberPath, domain.Row{"expectedRevision": 2, "disabled": false}, ownerCookie, ownerCSRF), 200)
+	if restored["revision"] != float64(3) {
+		t.Fatal(restored)
+	}
+	asRow(t, request(api, "GET", "/api/v1/auth/contacts", nil, memberCookie, ""), 401)
+	asRow(t, bearerRequest(api, "GET", "/api/v1/auth/session", originalBearer), 401)
+	asRow(t, request(api, "POST", "/api/v1/auth/code/login", domain.Row{"challengeId": oldLogin["challengeId"], "code": oldLoginCode}, nil, ""), 401)
+	freshPasswordResponse := request(api, "POST", "/api/v1/auth/login", domain.Row{"name": "contact-revoked-member", "password": "contact-member-password"}, nil, "")
+	freshPassword := asRow(t, freshPasswordResponse, 200)
+	freshCookie, freshCSRF := freshPasswordResponse.Result().Cookies()[0], domain.String(freshPassword, "csrfToken")
+	badProof := asRow(t, request(api, "POST", "/api/v1/auth/contacts", domain.Row{"challengeId": oldBinding["challengeId"], "code": oldBindingCode}, freshCookie, freshCSRF), 400)
+	if badProof["code"] != "contact_verification_failed" {
+		t.Fatal(badProof)
+	}
+	if contacts := asRow(t, request(api, "GET", "/api/v1/auth/contacts", nil, freshCookie, ""), 200)["items"].([]any); len(contacts) != 1 {
+		t.Fatal("old binding proof changed contacts", contacts)
+	}
+	advance()
+	freshOTP := asRow(t, request(api, "POST", "/api/v1/auth/code/request", domain.Row{"method": "email", "address": "revoked-member@example.com"}, nil, ""), 200)
+	freshOTPResponse := request(api, "POST", "/api/v1/auth/code/login", domain.Row{"challengeId": freshOTP["challengeId"], "code": recorder.last().code}, nil, "")
+	freshSession := asRow(t, freshOTPResponse, 200)
+	if domain.String(domain.DecodeRow(freshSession["user"]), "id") != memberUser {
+		t.Fatal(freshSession)
+	}
+	asRow(t, request(api, "GET", "/api/v1/auth/session", nil, freshOTPResponse.Result().Cookies()[0], ""), 200)
+	asRow(t, bearerRequest(api, "GET", "/api/v1/auth/session", originalBearer), 401)
+}

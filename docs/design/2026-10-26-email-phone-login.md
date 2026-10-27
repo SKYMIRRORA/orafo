@@ -1,6 +1,6 @@
-# 邮箱与手机登录 R-1026-08
+# 邮箱与手机登录 R-1026-09
 
-2026-10-26，America/Los_Angeles。用户要求：“设计好邮箱登录和手机登录方案 管理员可以配置启用支持邮箱登录和手机登录 默认先不启用 设计好你开发完善 并更新到主分支”；随后要求想到周全、开发周全。源码和隔离整链验收已完成，验证、主线交付与真实渠道启用分别记录在[任务交接](../handoffs/R-1026-08-email-phone-login.md)。
+2026-10-26，America/Los_Angeles。用户要求：“设计好邮箱登录和手机登录方案 管理员可以配置启用支持邮箱登录和手机登录 默认先不启用 设计好你开发完善 并更新到主分支”；随后要求想到周全、开发周全。源码和隔离整链验收已完成，验证、主线交付与真实渠道启用分别记录在[任务交接](../handoffs/R-1026-09-email-phone-login.md)。
 
 ## 用处、位置与接线
 
@@ -23,11 +23,13 @@
 | --- | --- |
 | auth_login_settings | 单行、revision CAS、email_enabled=false、phone_enabled=false；仅服务端 allowlist 产品管理员可写。工作室 owner、套餐和浏览器“开发人员”偏好不授予管理权。 |
 | auth_verified_contacts | user_id、method、规范化 address、verified_at；(user_id,method) 主键与 (method,address) 唯一约束，不复制用户或工作室。 |
-| auth_contact_codes | 随机 challenge ID、用途、渠道、原地址、可空原用户、设置 revision、HMAC 摘要、pending/delivered/failed/consumed、五分钟失效时间；无明文验证码。 |
+| auth_contact_codes | 随机 challenge ID、用途、渠道、原地址、可空原用户、设置 revision、原工作室成员ID/单调revision快照、HMAC 摘要、pending/delivered/failed/consumed、五分钟失效时间；无明文验证码。 |
 | auth_contact_limits | 数据库持久限流，跨进程与重启保持；地址、来源和全局费用上限分别计数，重发不清失败次数。 |
 | auth_contact_audit | 设置/绑定/解除的操作者、渠道、设置版本和时间；不记录验证码、密钥或供应商正文。 |
 
 管理员修改任一开关后设置版本前进，原版本所有未用验证码立即失效，包括再次开启后也不能恢复；原已登录会话继续有效。原密码入口始终保留。发送配置未就绪不能开启，公开入口只显示开关启用且本机渠道就绪的方式；验证时再次检查当前就绪状态和数据库开关/原版本。保存冲突保草稿，要求明确重读，不覆盖别处配置。
+
+验证码同时固定签发时的原成员ID与单调revision；验证只接受仍有效、版本未变的原成员，停用再启用也不复活旧码。不用updated_at比较代替版本，因为事务开始时间可能早于验证码、提交却更晚。绑定码还固定原工作室；全站设置保存复核当前浏览器主体所属工作室仍有效，不能借另一工作室的成员身份使用已失效会话。密码复核与原密码登录、邀请接受共用同一失败次数窗口，正确证明后依原规则清零，不能多开一次猜测预算。
 
 ## 请求、发送与恢复
 

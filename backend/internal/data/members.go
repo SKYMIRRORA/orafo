@@ -6,7 +6,9 @@ import (
 	"errors"
 	"github.com/jackc/pgx/v5"
 	"golang.org/x/crypto/bcrypt"
+	"math"
 	"orafo/internal/domain"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -18,7 +20,11 @@ func ownerInTx(ctx context.Context, tx pgx.Tx, p Principal) error {
 		return domain.E("forbidden", "只读凭据不能管理工作区")
 	}
 	var role string
-	if e := tx.QueryRow(ctx, `SELECT role FROM memberships WHERE workspace_id=$1 AND user_id=$2 AND disabled_at IS NULL FOR SHARE`, p.WorkspaceID, p.UserID).Scan(&role); e != nil || role != "owner" {
+	e := tx.QueryRow(ctx, `SELECT role FROM memberships WHERE workspace_id=$1 AND user_id=$2 AND disabled_at IS NULL FOR SHARE`, p.WorkspaceID, p.UserID).Scan(&role)
+	if e != nil && !errors.Is(e, pgx.ErrNoRows) {
+		return e
+	}
+	if e != nil || role != "owner" {
 		return domain.E("forbidden", "只有当前工作区所有者可管理成员和邀请")
 	}
 	return nil
@@ -31,6 +37,9 @@ func (s *Store) ownerTransaction(ctx context.Context, p Principal) (pgx.Tx, erro
 	var workspace string
 	if e = tx.QueryRow(ctx, `SELECT id FROM workspaces WHERE id=$1 FOR NO KEY UPDATE`, p.WorkspaceID).Scan(&workspace); e != nil {
 		tx.Rollback(ctx)
+		if !errors.Is(e, pgx.ErrNoRows) {
+			return nil, e
+		}
 		return nil, domain.E("not_found", "工作区不存在")
 	}
 	if e = ownerInTx(ctx, tx, p); e != nil {
@@ -80,6 +89,21 @@ func (s *Store) UpdateMember(ctx context.Context, p Principal, id string, patch 
 	if len(patch) == 0 || (len(patch) == 1 && patch["expectedRevision"] != nil) {
 		return nil, domain.E("invalid_argument", "请选择成员修改")
 	}
+	revision, revisionOK := patch["expectedRevision"].(float64)
+	if !revisionOK || revision < 1 || revision > 9007199254740991 || math.Trunc(revision) != revision {
+		// Direct Go callers may use integer revisions; JSON numbers decode as float64.
+		switch v := patch["expectedRevision"].(type) {
+		case int:
+			revision, revisionOK = float64(v), v > 0 && v <= 9007199254740991
+		case int64:
+			revision, revisionOK = float64(v), v > 0 && v <= 9007199254740991
+		default:
+			revisionOK = false
+		}
+		if !revisionOK {
+			return nil, domain.E("invalid_argument", "expectedRevision 必须为正整数")
+		}
+	}
 	if role, ok := patch["role"]; ok {
 		if role != "owner" && role != "editor" && role != "reviewer" && role != "viewer" {
 			return nil, domain.E("invalid_argument", "未知工作区角色")
@@ -101,12 +125,15 @@ func (s *Store) UpdateMember(ctx context.Context, p Principal, id string, patch 
 	}
 	before := domain.Row{}
 	json.Unmarshal(b, &before)
-	if _, ok := patch["expectedRevision"]; ok && domain.Number(patch, "expectedRevision") != domain.Number(before, "revision") {
+	if revision != domain.Number(before, "revision") {
 		return nil, &domain.Error{Code: "revision_conflict", Message: "成员设置已变化，请刷新后重试", CurrentRevision: int64(domain.Number(before, "revision"))}
 	}
 	role := domain.String(before, "role")
 	if value, ok := patch["role"].(string); ok {
 		role = value
+	}
+	if role != before["role"] && (role == "owner" || before["role"] == "owner") {
+		return nil, domain.E("invalid_argument", "所有者身份不能通过成员角色修改；当前不支持所有权转移")
 	}
 	disabled := before["disabled_at"] != nil
 	if value, ok := patch["disabled"].(bool); ok {
@@ -219,7 +246,7 @@ func (s *Store) Invitations(ctx context.Context, p Principal) ([]domain.Row, err
 	}
 	return out, nil
 }
-func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int) (domain.Row, error) {
+func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int, clientRequestID ...string) (domain.Row, error) {
 	if role != "editor" && role != "reviewer" && role != "viewer" {
 		return nil, domain.E("invalid_argument", "邀请角色需要为 editor、reviewer 或 viewer")
 	}
@@ -229,29 +256,60 @@ func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, 
 	if hours < 1 || hours > 168 {
 		return nil, domain.E("invalid_argument", "邀请有效期需要为 1–168 小时")
 	}
+	id, e := managementRequestID(clientRequestID)
+	if e != nil {
+		return nil, e
+	}
 	tx, e := s.ownerTransaction(ctx, p)
 	if e != nil {
 		return nil, e
 	}
 	defer tx.Rollback(ctx)
+	// The workspace lock serializes capacity; the ID lock also serializes reuse
+	// of an original request across different workspaces without leaking its data.
+	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,812943))`, id); e != nil {
+		return nil, e
+	}
+	var existing []byte
+	var requestedHours string
+	e = tx.QueryRow(ctx, `SELECT to_jsonb(i)-'token_hash',coalesce((SELECT a.after->>'requestedHours' FROM workspace_audit a WHERE a.subject_id=i.id AND a.type='invitation.create' AND a.workspace_id=i.workspace_id AND a.actor_id=i.created_by ORDER BY a.created_at LIMIT 1),'') FROM workspace_invitations i WHERE id=$1`, id).Scan(&existing, &requestedHours)
+	if e == nil {
+		row := domain.Row{}
+		if e = json.Unmarshal(existing, &row); e != nil {
+			return nil, e
+		}
+		if row["workspace_id"] != p.WorkspaceID || row["created_by"] != p.UserID || row["role"] != role || requestedHours != strconv.Itoa(hours) {
+			return nil, domain.E("conflict", "原请求编号已用于其他邀请参数或范围")
+		}
+		return domain.Row{"invitation": invitationAPI(row), "replayed": true}, nil
+	}
+	if !errors.Is(e, pgx.ErrNoRows) {
+		return nil, e
+	}
 	if e = assertInviteSeat(ctx, tx, p.WorkspaceID, role); e != nil {
 		return nil, e
 	}
-	token, id := randomToken(), domain.ID()
+	token := randomToken()
+	created := time.Now().UTC().Truncate(time.Microsecond)
 	var b []byte
-	if e = tx.QueryRow(ctx, `INSERT INTO workspace_invitations(id,workspace_id,created_by,role,token_hash,expires_at) VALUES($1,$2,$3,$4,$5,$6) RETURNING to_jsonb(workspace_invitations)-'token_hash'`, id, p.WorkspaceID, p.UserID, role, Hash(token), time.Now().Add(time.Duration(hours)*time.Hour)).Scan(&b); e != nil {
+	if e = tx.QueryRow(ctx, `INSERT INTO workspace_invitations(id,workspace_id,created_by,role,token_hash,expires_at,created_at) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING to_jsonb(workspace_invitations)-'token_hash'`, id, p.WorkspaceID, p.UserID, role, Hash(token), created.Add(time.Duration(hours)*time.Hour), created).Scan(&b); e != nil {
 		return nil, e
 	}
 	row := domain.Row{}
 	json.Unmarshal(b, &row)
 	invitation := invitationAPI(row)
-	if e = memberAudit(ctx, tx, p.WorkspaceID, p.UserID, "invitation.create", id, nil, invitation); e != nil {
+	audit := domain.Row{}
+	for k, v := range invitation {
+		audit[k] = v
+	}
+	audit["requestedHours"] = hours
+	if e = memberAudit(ctx, tx, p.WorkspaceID, p.UserID, "invitation.create", id, nil, audit); e != nil {
 		return nil, e
 	}
 	if e = tx.Commit(ctx); e != nil {
 		return nil, e
 	}
-	return domain.Row{"invitation": invitation, "token": token, "acceptUrl": "/invite#token=" + token}, nil
+	return domain.Row{"invitation": invitation, "token": token, "acceptUrl": "/invite#token=" + token, "replayed": false}, nil
 }
 func (s *Store) RevokeInvitation(ctx context.Context, p Principal, id string) (domain.Row, error) {
 	if !domain.ValidID(id) {
@@ -301,13 +359,30 @@ func (s *Store) InspectInvitation(ctx context.Context, token string) (domain.Row
 }
 
 func (s *Store) AcceptInvitation(ctx context.Context, token, name, password string) (Session, error) {
+	return s.AcceptInvitationWithMode(ctx, token, name, password, "")
+}
+
+// An explicit mode keeps an existing-account typo from creating an account.
+// The empty mode retains the original auto behavior for older clients.
+func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, password, accountMode string) (Session, error) {
 	out := Session{}
+	if accountMode != "" && accountMode != "existing" && accountMode != "new" {
+		return out, domain.E("invalid_argument", "accountMode 必须为 existing 或 new")
+	}
 	name = strings.TrimSpace(name)
 	if len(token) < 32 || len(token) > 100 {
 		return out, domain.E("not_found", "邀请链接无效")
 	}
 	if name == "" || len(name) > 100 || len(password) < 10 || len(password) > 72 {
 		return out, domain.E("invalid_argument", "账户名最多 100 字节，密码需要 10–72 字节")
+	}
+	key := strings.ToLower(name)
+	allowed, e := s.claimLoginAttempt(ctx, key)
+	if e != nil {
+		return out, e
+	}
+	if !allowed {
+		return out, domain.E("rate_limited", "尝试次数太多，请十五分钟后再登录")
 	}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
@@ -338,6 +413,9 @@ func (s *Store) AcceptInvitation(ctx context.Context, token, name, password stri
 	var uid, storedName, passwordHash string
 	e = tx.QueryRow(ctx, `SELECT id,name,password_hash FROM users WHERE lower(name)=lower($1)`, name).Scan(&uid, &storedName, &passwordHash)
 	if errors.Is(e, pgx.ErrNoRows) {
+		if accountMode == "existing" {
+			return out, domain.E("unauthenticated", "名称或密码不正确；已有账户需要原密码")
+		}
 		uid, storedName = domain.ID(), name
 		hash, err := bcrypt.GenerateFromPassword([]byte(password), 12)
 		if err != nil {
@@ -348,8 +426,13 @@ func (s *Store) AcceptInvitation(ctx context.Context, token, name, password stri
 		}
 	} else if e != nil {
 		return out, e
+	} else if accountMode == "new" {
+		return out, domain.E("conflict", "账户名已存在，请切换到已有账号并使用原密码加入")
 	} else if bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(password)) != nil {
 		return out, domain.E("unauthenticated", "名称或密码不正确；已有账户需要原密码")
+	}
+	if _, e = tx.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key); e != nil {
+		return out, e
 	}
 	var existing bool
 	if e = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM memberships WHERE workspace_id=$1 AND user_id=$2)`, workspace, uid).Scan(&existing); e != nil {

@@ -23,6 +23,9 @@ CREATE TABLE auth_contact_codes (
  method text NOT NULL CHECK(method IN ('email','phone')),
  address text NOT NULL,
  subject_user_id uuid REFERENCES users(id),
+ -- A membership revision is monotonic even when disable/enable timestamps
+ -- come from an older transaction. Unverified addresses retain the same empty shape.
+ membership_revisions jsonb NOT NULL DEFAULT '{}' CHECK(jsonb_typeof(membership_revisions)='object'),
  settings_revision bigint NOT NULL,
  code_digest text NOT NULL,
  state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','delivered','failed','consumed')),

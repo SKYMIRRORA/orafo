@@ -59,7 +59,7 @@ func contactEnable(t *testing.T, s *Store, p Principal, email, phone bool) Login
 	if err != nil {
 		t.Fatal(err)
 	}
-	settings, err = s.SaveLoginMethods(ctx, p.UserID, settings.Revision, email, phone)
+	settings, err = s.SaveLoginMethods(ctx, p, settings.Revision, email, phone)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,11 +120,11 @@ func TestContactDefaultClosedAndSettingsCAS(t *testing.T) {
 	if updated.Revision != 2 || !updated.EmailEnabled || updated.PhoneEnabled {
 		t.Fatal(updated)
 	}
-	_, err = s.SaveLoginMethods(ctx, p.UserID, 1, false, true)
+	_, err = s.SaveLoginMethods(ctx, p, 1, false, true)
 	if errorCode(err) != "conflict" {
 		t.Fatal(err)
 	}
-	same, err := s.SaveLoginMethods(ctx, p.UserID, 2, true, false)
+	same, err := s.SaveLoginMethods(ctx, p, 2, true, false)
 	if err != nil || same.Revision != 2 {
 		t.Fatal(same, err)
 	}
@@ -469,5 +469,100 @@ func TestContactSendLimitsAcrossIndependentPools(t *testing.T) {
 	var hits int
 	if err = second.Pool.QueryRow(ctx, `SELECT hits FROM auth_contact_limits WHERE key='send:global'`).Scan(&hits); err != nil || accepted != 20 || limited != 4 || hits != 20 {
 		t.Fatal(accepted, limited, hits, err)
+	}
+}
+
+func TestContactPasswordProofSharesLoginFailureBudget(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	for range 4 {
+		if _, err := s.Login(ctx, "TEST-OWNER", "wrong-password"); errorCode(err) != "unauthenticated" {
+			t.Fatal(err)
+		}
+	}
+	for range 4 {
+		if err := s.contactPassword(ctx, p, "wrong-password"); errorCode(err) != "unauthenticated" {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.Login(ctx, "test-owner", "test-password-1234"); errorCode(err) != "rate_limited" {
+		t.Fatal("binding proof bypassed shared password budget", err)
+	}
+	if err := s.contactPassword(ctx, p, "test-password-1234"); errorCode(err) != "rate_limited" {
+		t.Fatal("login lock bypassed by binding proof", err)
+	}
+	if _, err := s.Pool.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key='test-owner'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Login(ctx, "test-owner", "wrong-password"); errorCode(err) != "unauthenticated" {
+		t.Fatal(err)
+	}
+	if err := s.contactPassword(ctx, p, "test-password-1234"); err != nil {
+		t.Fatal(err)
+	}
+	var remaining int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM auth_login_failures WHERE name_key='test-owner'`).Scan(&remaining); err != nil || remaining != 0 {
+		t.Fatal("successful password proof did not clear its shared failures", remaining, err)
+	}
+}
+
+func TestContactPendingProofsCannotSurviveMembershipChanges(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	contactEnable(t, s, p, true, true)
+	contactBind(t, s, p, "email", "membership-fence@example.com")
+	login := contactPrepare(t, s, Principal{}, "login", "email", "membership-fence@example.com", "membership-peer")
+	bind := contactPrepare(t, s, p, "bind", "phone", "+8613800138000", "membership-peer")
+	// Mirror the durable membership generation movement made by UpdateMember.
+	if _, err := s.Pool.Exec(ctx, `UPDATE memberships SET disabled_at=clock_timestamp(),updated_at=clock_timestamp()-interval '1 day',revision=revision+1 WHERE workspace_id=$1 AND user_id=$2`, p.WorkspaceID, p.UserID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(ctx, `UPDATE memberships SET disabled_at=NULL,updated_at=clock_timestamp()-interval '1 day',revision=revision+1 WHERE workspace_id=$1 AND user_id=$2`, p.WorkspaceID, p.UserID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.LoginWithContactCode(ctx, login.ChallengeID, login.Code, "membership-peer", contactTestKey); errorCode(err) != "unauthenticated" {
+		t.Fatal("re-enabled membership resurrected original login proof", err)
+	}
+	if _, err := s.BindContactCode(ctx, p, bind.ChallengeID, bind.Code, "membership-peer", contactTestKey); errorCode(err) != "unauthenticated" {
+		t.Fatal("re-enabled membership resurrected original binding proof", err)
+	}
+	contactCooldown(t, s, "email", "membership-fence@example.com")
+	fresh := contactPrepare(t, s, Principal{}, "login", "email", "membership-fence@example.com", "membership-peer")
+	if _, err := s.LoginWithContactCode(ctx, fresh.ChallengeID, fresh.Code, "membership-peer", contactTestKey); err != nil {
+		t.Fatal("fresh proof rejected after membership restored", err)
+	}
+}
+
+func TestContactSettingsRejectDisabledCurrentWorkspaceDespiteOtherMembership(t *testing.T) {
+	s, p, _ := fixture(t)
+	ctx := context.Background()
+	otherWorkspace := domain.ID()
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO workspaces(id,name) VALUES($1,'other admin workspace')`, otherWorkspace); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO memberships(id,user_id,workspace_id,role) VALUES($1,$2,$3,'owner')`, domain.ID(), p.UserID, otherWorkspace); err != nil {
+		t.Fatal(err)
+	}
+	settings, err := s.LoginMethods(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Pool.Exec(ctx, `UPDATE memberships SET disabled_at=clock_timestamp(),revision=revision+1 WHERE user_id=$1 AND workspace_id=$2`, p.UserID, p.WorkspaceID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.SaveLoginMethods(ctx, p, settings.Revision, true, false); errorCode(err) != "forbidden" {
+		t.Fatal("other workspace revived stale admin principal", err)
+	}
+	unchanged, err := s.LoginMethods(ctx)
+	if err != nil || unchanged.Revision != settings.Revision || unchanged.EmailEnabled {
+		t.Fatal(unchanged, err)
+	}
+	current := Principal{UserID: p.UserID, WorkspaceID: otherWorkspace, Role: "owner"}
+	if _, err = s.SaveLoginMethods(ctx, current, settings.Revision, true, false); err != nil {
+		t.Fatal(err)
+	}
+	current.TokenScope = "write"
+	if _, err = s.SaveLoginMethods(ctx, current, settings.Revision+1, false, false); errorCode(err) != "forbidden" {
+		t.Fatal("bearer changed global settings", err)
 	}
 }
