@@ -80,3 +80,7 @@ ed898写作阶段独立实测（后到用户管理的最终组合见末节）：
 2026-10-27T05:01:33.222Z：完整组合D=bb99b39c43f20de142f752d2aa31133bd9b78ac2已用普通atomic push同时更新GitHub master和codex/code-document-alignment-20261026；随后ls-remote两ref均精确回读该SHA。原检查点f1与01c8/ed898、2fed/e114均保真实祖先，未强推、未覆盖原开发目录或R12合并。本回执后续按正常Git续交，不能自引它尚未产生的提交SHA。
 
 回读时Source quality/Feature progress及计划监测刚进入执行中，未提前报告CI成功；最终状态需读包含本文的交付提交对应Actions。本机b6/392来源审阅队列在该D内已有原sourceCommit与handoff，因此本回执可按真实D登记完成；R08共享可见性任务、原R27两机D2 ACK和认证恢复仍不代签。
+
+## 后到主线的验收契约收口
+
+固定本轮交付4efa的Source quality已由独立分支run40454384718完整成功（Linux、Windows、真实PG），Features40452969810与Plan40452969795也成功；旧master来源run的cancelled不冒success。主线随后10ce完整保本轮54个知识/守卫路径及235原审阅对象，增加R-1026-09邮箱/手机号登录（默认双关、140待共享迁移），原“登录未推”仅本报告D时点历史。其用户管理CI11例的合法contacts/methods GET未进共享夹具，本次按真实DTO补齐且保持所有严格断言，见[专项证据](../testing/2026-10-27-contact-metadata-fixture-alignment.md)。本机补跑CLI初次缺workspace依赖的失败与同锁修复后385/4全量结果也保留；不改产品代码/配置、部署或费用/采用授权。

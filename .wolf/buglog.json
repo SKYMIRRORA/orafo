@@ -2,6 +2,38 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1026-contact-metadata-shared-app-fixture-20261027",
+      "error_message": "Source quality10ce production user-management App failed11/11 only on strict ledger.unhandled: GET /auth/contacts and /auth/methods.",
+      "file": "e2e/help-test-fixtures.ts;web/components/account-center.tsx;web/components/login-security.tsx",
+      "root_cause": "Contact login added LoginContactsPanel read calls to the ordinary account host, but the existing shared help/user-management fixture retained its older exact route inventory. Member/key business assertions completed before the final unhandled ledger assertion.",
+      "fix": "Added only exact GET responses contacts.items=[] and methods.password=true/email=false/phone=false from the real public contract. Unknown URL, request writes, role/CAS/original ID assertions remain unchanged. Preserve official logs and full local original11-red/fixed11-green on the same production package, then adjacent writing/message App checks; no product permission or login configuration change.",
+      "timestamp": "2026-10-27T05:46:29.682Z",
+      "tags": [
+        "qa",
+        "contract",
+        "fixtures",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:46:29.682Z"
+    },
+    {
+      "id": "r09-local-cli-workspace-dependencies-20261026",
+      "error_message": "Extra local CLI validation loaded only the Web dependency setup; 19 test files failed with ERR_MODULE_NOT_FOUND ajv-formats (130 pass / 19 fail / 4 skip).",
+      "file": "packages/cli/package.json;packages/cli/src/contracts.mjs",
+      "root_cause": "The isolated verification tree had root/Web package junctions but no CLI workspace node_modules; this was a verifier setup error, not a published code failure.",
+      "fix": "Verified canonical package-lock f2636d5 equality and actual ajv8.20.0/ajv-formats3.0.1 versions, added owned per-package CLI junctions without changing shared dependencies or product source, then full CLI passed385/4 conditional skips in130.644s. Original failed TAP and corrected proof remain ignored; fixedD Source quality40454384718 also completed success.",
+      "timestamp": "2026-10-27T05:46:29.682Z",
+      "tags": [
+        "qa",
+        "contract",
+        "fixtures",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:46:29.682Z"
+    },
+    {
       "id": "r1026-09-integration-validation-snapshot",
       "timestamp": "2026-10-27T05:05:42.006Z",
       "error_message": "CLI9tests observed mergeconflict markers; large projection seed was truncated by subprocess maxBuffer",

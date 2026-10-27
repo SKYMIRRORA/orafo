@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-27，R-1021-09 / R-1024-03契约收口：新增合法只读API必须同步严格离线App夹具，使用真实默认配置/DTO，不放宽unknown URL、writes或权限/原ID断言。Web隔离依赖不冒完整CLI工作区，按同锁补齐后才核完整CLI；源码CI、部署与实体ACK分别记录。
+
 - 2026-10-26，R-1026-09：邮箱与手机登录独立默认关闭；服务端allowlist产品管理员管理全站开关，不以workspace owner代替。原账户密码复核后验证绑定，验证码不注册/合并账号，发送未就绪不启用，HMAC/持久限流/一次消费/关闭版本失效保持。独立开发与共享部署、真实投递分列，保其他任务工作树；见docs/handoffs/R-1026-09-email-phone-login.md。
 - 2026-10-26，R-1021-09 / R-1024-03代码文档对齐：现行说明必须核实际入口/契约及后续回执，旧批次保来源时点；docs:check与features/help/catalog检查分工，媒体证据未随Git不冒原件已核。源码合主线/远端回读、两机ACK、部署和业务品质分别记录；不覆盖原WIP/R12、费用/采用/unknown。
 - 2026-10-26，R-1026-08：用户要求优化用户管理并提交主分支。沿成员/邀请/本人key入口实施当前权限、严格CAS、原创建ID核对、明确确认与短屏状态；不新分配/移交owner，保已有多owner/最后owner、原套餐与Run/费用/unknown。一次性内容不落持久存储/日志，metadata不能重取secret，失响不自动再POST；验证后正常合master并回读，原WIP/R12/共享服务保持。

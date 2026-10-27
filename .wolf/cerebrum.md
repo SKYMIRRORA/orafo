@@ -1468,3 +1468,5 @@ budget_tokens: 2000
 - [2026-10-27 R-1027-01] 首轮D真实接收可被后到refs正确阻断，不能用计划旧快照签ACK。GitHub push事件读取事件ref中的workflow；旧分支未含新workflow不会因master新增工作流立即触发，需默认主线每日/手动全refs兜底。另一机认证失败可用GitHub已回读定向bundle校验中继，但不冒认证已修复。
 
 - [R09对齐复核] 本卡许可/内容维护须在请求开始就使旧创建epoch失效，unknown不能凭失败清block；许可原journal与内容编辑无持久command分别说明。namespace需单调版本防A→B→A。发布前fresh主线可能补齐原待办，须改当前说明/细项和链接，不把早期审计覆盖后到实现。
+
+- [2026-10-27 R09QA] AccountCenter引入新只读子面板时，也要同步共用App的精确GET夹具；保unknown/writes严格账本，不能全局忽略认证GET。仅准备Web依赖的隔离树不具备CLI workspace的ajv-formats；源锁一致也须核实际workspace依赖，缺包加载失败不当产品回归。
