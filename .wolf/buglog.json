@@ -11310,6 +11310,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T02:37:28.765Z"
+    },
+    {
+      "id": "minimax-missing-task-worktree-20261027",
+      "timestamp": "2026-10-27T02:16:00.471Z",
+      "error_message": "The persisted creation-skill-research working directory was missing: CreateProcess os error 267. Git and chat still retained its registration.",
+      "file": "docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The old task checkout and ignored helper were physically absent at heartbeat start; the actor and deletion cause are unknown. A retained registration is not proof of a usable directory.",
+      "fix": "Read the pushed baa932fc context through Git without changing shared WIP; create a new managed detached checkout at that exact commit, preserve old registrations/evidence, and rebuild only a reviewed fixed-ID READ ONLY inspection helper in ignored private storage. No runtime or billing mutation.",
+      "tags": [
+        "minimax",
+        "heartbeat",
+        "handoff",
+        "worktree",
+        "read-only-accounting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:16:00.471Z"
     }
   ]
 }
