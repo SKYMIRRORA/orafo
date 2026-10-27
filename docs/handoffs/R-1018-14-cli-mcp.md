@@ -124,3 +124,5 @@ Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+
 - 首轮完整CLI错误地与catalog重生并行启动，5条测试读到旧bundle失败；保留`cli-merged.log`，未改断言或产品代码。生成完成并固定60输入后的完整同套结果才作为本轮验收。
 
 本机证据只在该工作树 `.local/late-cli/`，关键为 `cli-final.log`、`final-inputs.json`、`input-drift.json`、`go-build.log`、`go-contracts.jsonl`、`offline-package.log`。未启动共享/独立DB服务、worker或商业供应商；旧共享目录与原运行数据保持。此合并提交交还总审查代理继续正常主线交付，本子任务不push。最终远端SHA与CI沿总审查交接及Git回读；实体宿主、共享部署和真实收费品质仍单列未验。
+
+2026-10-27部署前接续：已普通合GitHub2b18ba78为496ba2d0，保已合入本任务与Windows写前私有保护。原包不作最终发布；额外并发预检26中25绿1红，实证原生ACL子进程期间合法锁被释放，ENOENT误归权限失败。仅withLock按新lstat证实体消失/改变才有界重取，坏ACL/owner/单发门保持；新增确定性红绿及8轮双Node、完整28项真绿0skip。原受控文件与安装配置未被用来执行真实生成。
