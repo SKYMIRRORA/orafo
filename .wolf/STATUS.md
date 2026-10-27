@@ -1,3 +1,7 @@
+**R14 06:07Z（2026-10-27）统一窗口尚未切换。** 当前v2组仍43976→64248/62536/33548。Source guard51661/42项及独审、DB43、Sup47与owned122备份还原已过；备份4个PG18约束名仅clone精确修复，保raw红。当前真实UI已R05 5ad/4fb，经1d09/045d；旧ed0与6a6a49候选不可apply。新10源里knowledge-library与C重叠需三方保合，另help-url.mjs漏发布闭包须TS化/clean重构建。新actual全基线导出中，未ready、未建账号；后续fresh before/统一切换/稳定与after/R25两链仍待。下列旧记录均保历史。
+
+**R14 05:35Z保护检查点（2026-10-27）。** 新122真实before/245文件已过，PG18 nonce43项绿，备份还原资格仍在做；原env仅DACL收紧、内容不变。当前43976→64248/62536/33548（旧Sup自动重启1，原因未知），旧PID与b2ec v3计划已过时。保根因的47项Sup3冻于control-v3/a72bb4，未启用；混合UI未ready、未建业务账号。下列更早记录保留历史，接手以R14固定交接最后检查点和实际state为准。
+
 **R14窗口需恢复原开发者白名单（2026-10-27）。** 原授权记录/SHA/唯一ID已双重只读核，v2配置遗漏；已备同bin/122的v3仅增精确原allowlist，BGtrue/自动grant空，未启用未停站。R07/R25已接受一次统一env+UI窗口，候选/fresh122/245subset/index/稳定期/开发者与普通双负正验前不ready。刚只读导出实际ed0完整682 fresh源与清单给R07合审，详见R14末尾与task.local/coordination-20261027/fresh-frontend-latest.json。
 
 **R-1018-14协调窗口（2026-10-27）。** R25/R07真实人类授权均已核，CLI部署负责人保持当前43976/57608/92724/16096运行且唯一apply/生命周期；两方已收完整版本/122迁移/保全/当前ed0b+9a2ba+682源合同。R07合审Gold+专业UI+R25本地计划，未兼容审查/fresh CAS前不发布或建业务账号；原主站/恢复目录/805/CLI/MCP/WIP/index保持，后台仅三API循环暂停。详见R14固定交接新统一窗口；当前未有新candidate-ready，不把原R14部署通过当新团队业务验收。

@@ -451,3 +451,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-26，R-1023-07第五批接续：用户“继续搞完”，同目标进度前进。补36个已注册专业文字岗位明确选用工作室知识/项目记忆，并接同作者同计划同目标的professional.episode_writer→professional.script_reviewer固定候选交接与实际双源读取；沿原preview/prepare/Run/Meter/交接/CAS/原ID恢复，不新增正文或任务账。媒体知识输入、跨人项目协作和自动收费/采用不从本批开放。当前实施中尚未验收，已部署f9主站保持；测试仅本任务55634新空库自有schema，Git按正常合并交付。
 
 2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
+
+- 2026-10-27，R-1018-14统一窗口06:07Z检查点：CLI唯一apply；actual R05已5ad/4fb，旧ed0与旧C96清单不可发布。原知识库TSX须保新布局及权限hunks，help-url漏闭包须clean重构建；新source51661/42项仅五独立仓metadata、主root逐字，fresh122/245/原index/至少60秒稳定及双身份后才ready。原unknown/费用/采用不扩，席位仅最终两新owner，详见R14固定交接。

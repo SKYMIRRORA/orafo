@@ -20804,6 +20804,70 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T03:28:04.120Z"
+    },
+    {
+      "id": "cli-window-guard-pg18-security-nonce-20261027",
+      "timestamp": "2026-10-27T05:50:35.290Z",
+      "error_message": "Actual122 schema dump failed unsupported-or-unpaired-pg-dump-restrict-markers.",
+      "file": "private guard-v3/policy.mjs",
+      "root_cause": "The actual PG18 dump uses a63-character nonce; the probe assumed exactly64. The first corrected43-case run also exposed an obsolete63-character negative fixture.",
+      "fix": "Preserved both real failed before folders and42/43 test log. Accept only an exact outer matching63/64 alphanumeric restrict/unrestrict nonce pair, retaining every other raw byte; reject62/65 and mismatch/body tampering. Actual685938-byte fixture and final43/43 zero-skip passed; fresh122 before then passed354 tables/15945 rows/245 assets.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:50:35.290Z"
+    },
+    {
+      "id": "cli-window-guard-original-env-dacl-20261027",
+      "timestamp": "2026-10-27T05:50:35.290Z",
+      "error_message": "First real122 before rejected original backend env native-private-acl-verification-failed.",
+      "file": "original backend/.env.local ACL",
+      "root_cause": "An explicit extra sandbox SID1003 retained Allow access beyond the current owner1001/SYSTEM/Admin set.",
+      "fix": "Saved exact prior SDDL, verified current API/worker/supervisor owner1001, installed protected explicit current-user/SYSTEM/Admin DACL, and independently rechecked. Original env content SHAe6df052...ea506 stayed identical; no DB/service action. This is a documented metadata repair, not a claim that ACL was unchanged.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:50:35.290Z"
+    },
+    {
+      "id": "cli-window-supervisor-retry-cause-lost-20261027",
+      "timestamp": "2026-10-27T05:50:35.290Z",
+      "error_message": "Livev2 automatically retried once at03:29Z, but running state no longer retained the cause.",
+      "file": "private control/supervisor.mjs c80",
+      "root_cause": "Old failureReason was overwritten by the following running cycle; no durable child exit cause remained. Actual trigger is unproven.",
+      "fix": "Kept all old state/logs and exact stopped child identities; did not infer OOM or a timer. Staged separate Sup3 with bounded private exit/error/failure history and bounded output draining;47/47 zero-skip plus independent source review passed. It remains not activated until the one unified window.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:50:35.290Z"
+    },
+    {
+      "id": "cli-window-guard-proof-bindings-20261027",
+      "timestamp": "2026-10-27T05:50:35.290Z",
+      "error_message": "Independent guard/operator audit found source decoy/env redirection and insufficient runtime/evidence cross-binding.",
+      "file": "private source-guard, guard-v3, window operator",
+      "root_cause": "A caller-controlled GIT environment or frontend pointer could redirect source proof; prototypes and broad metadata claims could manufacture incomplete comparisons. Operator could notice a wrong/new source path only after apply.",
+      "fix": "Source33 negative fixtures enforce actual Git root, fixed pointer, null-prototype maps and exact required pins; DB43 retains raw DSN/asset binding, full schema/ACL/sequences and all worker proof with no business-row exceptions. Operator now cross-binds exact before/config/capture/source/UI old/new paths/runtime pins before stop, validates the new native supervisor and truthfully records partial effects on failure. Independent final source review found no remaining definite blocker; actual window is still pending.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:50:35.290Z"
     }
   ]
 }
