@@ -328,7 +328,7 @@ Root实际检查了紧凑写作界面：1280桌面有三列论断/编辑/固定�
 - [前端4090项完整运行](../evidence/research-comic-runtime-20261006-v1/editor-union-full-v1/result.json)
 - [实际写作页面检查及限制](../evidence/research-comic-runtime-20261006-v1/root-browser-review-editor-v1.json)
 - [真实口播保存与独立核对](../evidence/research-real-20261006-v1/spoken-reviewed-v1/result.json)
-- [漫画新建及手动填格设计评审](../design/comic-creation-manual-20261006-v1/root-design-review-v1.json)
+- [漫画新建及手动填格设计评审](../design/studio/comic-creation-manual-20261006-v1/root-design-review-v1.json)
 
 以下为此前各次运行记录，版本数字按当时事实保留。
 
@@ -341,7 +341,7 @@ Root实际检查了紧凑写作界面：1280桌面有三列论断/编辑/固定�
 - [v25运行环境升级记录](../evidence/research-comic-runtime-20261006-v1/private-runtime-upgrade-v25/result.json)
 - [1521后端精确增量](../evidence/research-comic-union-20261006-v1/owned-v1/handoff.json)
 - [资料写作第一份真实失败记录](../evidence/research-real-20261006-v1/first-claims-returned-v1/result.json)
-- [写作工作区设计评审](../design/research-live-workspace-20261006-v1/root-design-review-v1.json)
+- [写作工作区设计评审](../design/studio/research-live-workspace-20261006-v1/root-design-review-v1.json)
 
 10月6日补记：规范源码已同步v14，后端1382文件、62迁移，前端60候选1857文件。旁白固定包新增通过原项目归档器写出的`source.orafo.zip`，真实HTTP导入后修改一条字幕、刷新和重新导出均通过；原WAV和其他字幕保持，旧11文件包仍按原摘要核对。修复了已接收成包操作重试同ID被误判为另一个待决操作的问题，保存旧实现复现失败及修复后的16项后端通过结果。前端相关160项与编辑权提示18项专项通过；FE60类型检查、构建和离线清单通过，静态产物与已实际查看的FE59逐文件一致。未声称最终1382/FE60再次完整回归，也未替代尚待用户试听的最终混音终审。
 
@@ -400,7 +400,7 @@ Root实际检查了紧凑写作界面：1280桌面有三列论断/编辑/固定�
 
 页格组件先经图片生成和Root审图，再在实际浏览器检查桌面及390px手机布局。重排保留使用位置身份，同Panel的两处裁切互不覆盖；空白/越界数字不误存为旧值，修正其他字段不会解除错误状态。25项相关检查通过。保存基础使用原项目命令队列，41项定向检查覆盖原回执、失答查询、双击、权限变化和存储失败；先前取自不同操作的预览/回执被正确拒绝，已补取同操作真实文件验证，原红件保留。当前编辑组件和命令接口尚待完整编辑器接线，未部署为新正式功能。
 
-- [漫画设计与完整未完成分支](../design/comic-visual-story-20261006-v1.md)
+- [漫画设计与完整未完成分支](../design/studio/comic-visual-story-20261006-v1.md)
 - [后端漫画基础交接](../evidence/comic-visual-story-20261006-v1/owned-v1/handoff.json)
 - [页格和裁切25项检查](../evidence/comic-visual-story-20261006-v1/frontend-layout-crop-tests-v1.json)
 - [原命令与恢复41项检查](../evidence/comic-visual-story-20261006-v1/frontend-command-queue-tests-v2.json)
@@ -413,6 +413,6 @@ Root实际检查了紧凑写作界面：1280桌面有三列论断/编辑/固定�
 
 故事方法新增跨计划复用正在实现：新计划明确选择同项目、同分支、同实际主体或镜头的历史已接收原件，重新核对文件与当前适用性，再走原采用和整组审阅。旧生成运行、费用和审核记录保留，旧人审不直接变成新计划通过。当前第五轮真实故事首张角色候选因画中出现伪字已拒绝，未计通过；设计与本地PG验证不代替这轮真实作品验收。
 
-- [旧画面复用合同](../design/story-candidate-import-20261006-v1/contract-v1.md)
-- [复用页生成稿与Root评审](../design/story-candidate-import-20261006-v1/root-review-v1.json)
+- [旧画面复用合同](../design/studio/story-candidate-import-20261006-v1/contract-v1.md)
+- [复用页生成稿与Root评审](../design/studio/story-candidate-import-20261006-v1/root-review-v1.json)
 

@@ -4,7 +4,7 @@
 
 ## 已实现合同
 
-- 草稿独立保存在本机；设置页、费用确认、结果页、盲评/揭盲和转存确认按最终已审批图实施，见[设计合同](../design/prompt-experiment-contract.md)和[评审](../design/prompt-experiment-review.md)。
+- 草稿独立保存在本机；设置页、费用确认、结果页、盲评/揭盲和转存确认按最终已审批图实施，见[设计合同](../design/studio/prompt-experiment-contract.md)和[评审](../design/studio/prompt-experiment-review.md)。
 - 检查只调用编译器，固定共同输入hash、各版不可变消息/来源、同一能力与模型参数。每个变量显式提供，零/false不是缺项。
 - 用户明确授权次数、每次输出tokens和制作时限，承认金额不可估。没有可靠金额来源时始终显示未知，不虚构货币硬上限。
 - 接纳在同一事务中重新检查当前权限、项目/来源/能力，保存整个固定样本矩阵与既有runtime outbox。子Run最多一步，使用已有Temporal creative workflow；没有浏览器逐个付费POST或第二套创作调度。

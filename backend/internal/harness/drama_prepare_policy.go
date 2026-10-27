@@ -58,6 +58,8 @@ func (p DramaPreparePolicy) MarshalJSON() ([]byte, error) {
 // returns only this allowlisted projection of that original snapshot; it never
 // resolves current active configuration while recovering an older prepare.
 type DramaPreparedPublic struct {
+	WritingPlan             *data.DramaWritingPlanPin `json:"writingPlan,omitempty"`
+	OrdinaryWritingWorkflow int                       `json:"ordinaryWritingWorkflow,omitempty"`
 	CommandID               string                    `json:"commandId"`
 	Request                 DramaPrepareRequest       `json:"request"`
 	RoleID                  string                    `json:"roleId"`
@@ -78,7 +80,7 @@ type DramaPreparedPublic struct {
 }
 
 func dramaPreparedPublic(in DramaPrepared) DramaPreparedPublic {
-	return DramaPreparedPublic{CommandID: in.CommandID, Request: in.Request, RoleID: in.RoleID, InputDigest: in.InputDigest, ConfigurationID: in.ConfigurationID, Resources: in.Resources, Frozen: in.Frozen, InputVector: in.InputVector, ApprovalRequired: in.ApprovalRequired, DefinitionSourceDigest: in.DefinitionSourceDigest, PreparationPolicy: in.PreparationPolicy, MemorySelections: in.MemorySelections, MemoryInvalidated: in.MemoryInvalidated, MemoryPayloadDeleted: in.MemoryPayloadDeleted, KnowledgeSelections: in.KnowledgeSelections, KnowledgeInvalidated: in.KnowledgeInvalidated, KnowledgePayloadDeleted: in.KnowledgePayloadDeleted}
+	return DramaPreparedPublic{WritingPlan: in.WritingPlan, OrdinaryWritingWorkflow: in.OrdinaryWritingWorkflow, CommandID: in.CommandID, Request: in.Request, RoleID: in.RoleID, InputDigest: in.InputDigest, ConfigurationID: in.ConfigurationID, Resources: in.Resources, Frozen: in.Frozen, InputVector: in.InputVector, ApprovalRequired: in.ApprovalRequired, DefinitionSourceDigest: in.DefinitionSourceDigest, PreparationPolicy: in.PreparationPolicy, MemorySelections: in.MemorySelections, MemoryInvalidated: in.MemoryInvalidated, MemoryPayloadDeleted: in.MemoryPayloadDeleted, KnowledgeSelections: in.KnowledgeSelections, KnowledgeInvalidated: in.KnowledgeInvalidated, KnowledgePayloadDeleted: in.KnowledgePayloadDeleted}
 }
 
 func (r *Repository) DramaPreparePolicy(ctx context.Context, scope Scope, target, taskType string) (DramaPreparePolicy, error) {

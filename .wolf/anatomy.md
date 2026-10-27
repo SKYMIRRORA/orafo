@@ -1789,3 +1789,15 @@
 - `packages/cli/src/event-workflows.mjs` — Bounded original-cursor project/collaboration event windows.
 - `packages/cli/src/workflow-registry.mjs` — Shared exact CLI/MCP workflow families, option typing and stable caller identity.
 - `packages/cli/test/intent-*.test.mjs`, `advanced-mcp-workflows.test.mjs`, `delivery-workflows.test.mjs`, `event-*.test.mjs`, `media-workflows.test.mjs`, `workflow-registry.test.mjs` — Process death/concurrency, original identity, admission, bytes, bounded SSE and public stdio regressions.
+
+## R-1026-09 登录扩展
+
+- `backend/internal/data/contact_auth.go` — Verified contacts, revision-gated OTP challenges, durable throttles and atomic original-user sessions.
+- `backend/migrations/140_contact_auth.sql` — Default-off global switches, unique verified contacts, challenge/limit/audit tables;139 reserved by incoming writing workflow.
+- `backend/internal/httpapi/contact_auth.go` — Browser/admin/CSRF contact routes, trusted peer capture and private proof error boundary.
+- `backend/internal/contactdelivery/service.go` — Operator-configured TLS SMTP and HTTPS SMS relay, one bounded attempt.
+- `web/components/login-security.tsx` — Personal verified contacts and server-allowlisted administrator channel controls.
+- `web/lib/orafo/contact-auth.ts` — Contact auth contracts and canonical phone/email input guards.
+- `e2e/contact-auth.browser.ts` — Default-off/login/bind/settings and responsive isolated browser regressions, run by contact-auth.config.ts only.
+- `docs/design/2026-10-26-email-phone-login.md` — Login object, authority, I/O, configuration and acceptance design.
+- `docs/handoffs/R-1026-09-email-phone-login.md` — Actual validation evidence, delivery and remaining deployment boundaries.

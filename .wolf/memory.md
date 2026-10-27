@@ -1546,6 +1546,8 @@ description: chronological action log per session, consolidated weekly
 
 | 09:50 | R-1026-05按用户明确所选恢复本机金色卡/旧头像与独立积分存储；其他页面不动 | 两菜单源、受控overlay、原R05交接 | actual2dda3fe3/675源保全、legacy类型/2524构建及canonical类型/2824构建/3UI通过，视觉待评阅，Git实际回读另核 | ~130 |
 
+| 2026-10-27T04:29:47.100Z | R08用户管理实现与PG/HTTP、普通App11及统一候选检查通过，fresh6dbd主线正常合并待核 | docs/handoffs/R-1026-08-user-management.md | 源码交付与部署/视觉分别留证，原shared/R12保持 | 未统计 |
+
 | 10:20 | R-1027-01/R02与R-1026-07：两机ref审计/计划门禁、单行输入条与焦点、Cookie/Go安全、CLI短锁修复；完整历史归档，最终Git/双机接收另回读 | docs/development/README.md;docs/handoffs/2026-10-27-integration-review.md | scoped checks passed, final delivery pending | ~14000 |
 
 | 10:27 | R-1026-05五页卡片源码/兼容交付已做，8不同UI例通过；主站另任务部署后停服 | 原R05交接、account-card-pages overlay | e7e27701/667保留/682未来输入；实页恢复与Git最后回读待收口，无本任务共享启停或业务写 | ~180 |
@@ -1561,3 +1563,17 @@ description: chronological action log per session, consolidated weekly
 | 11:26 | R-1026-05六页独立设计与知识库文库索引已本机实核 | 原R05交接、page-identities overlay | 1d09d812/682源/672保留；类型/两构建及6UI20s通过，三宽隔离；两CSS反例保留，主线Git与用户评阅继续分列 | ~140 |
 
 | 11:31 | R-1026-05六页独立设计源码已实际交付 | 0497da2cb94a3c69ed2394148e4ad19ea48deabf | 正常atomic推送主线与任务分支、远端双ref一致；本机1d09版本与10源/672保留实核，文档回执沿正常历史 | ~100 |
+
+| 21:33 | R-1026-09 邮箱/手机默认关闭、管理员独立启停及绑定登录开发和真实隔离整链验收 | contact_auth.go / login-security.tsx / R-1026-09 handoff | 验证通过，待Git交付；真实投递与共享部署另验 | ~22000 |
+
+| 12:29 | 2026-10-27 R-1026-02继续搞完：专业方案→原生修稿/复验/原CAS实际闭环，保fresh6dbd3854合为9b622e9b，合后4503Web/12App及新旧PG/Go/CLI合同通过；PG55861/5331已停，Git回读随原交接 | docs/handoffs/R-1026-02-agent-harness-design.md | 有边界，未共享部署/商业模型 | ~0 |
+
+| 21:48 | R09/R03核代码文档、知识许可/晚响应并合后到普通写作桥 | knowledge-library; docs; plan | 4505Web/19UI/类型构建/Go与契约通过，Git回读另核，原WIP/费用保留 | ~18000 |
+| 2026-10-27 | R08保两次fresh主线正常合包，严格成员/本人key/原ID恢复与首响定位完成，最终4544Web+11App及Go/合同分层通过 | docs/handoffs/R-1026-08-user-management.md | GitHub推送与准确CI待实际回读，未共享部署 | 未统计 |
+
+| 2026-10-27 | R08普通atomic推master/任务分支并精确双回读2fed49e3 | docs/handoffs/R-1026-08-user-management.md | Git源码已交付，准确最终CI待完成，无共享部署 | 未统计 |
+
+| 22:06 | R-1026-09最终主线兼容与验收：成员版本/密码预算/当前主体，保R08用户管理 | auth contact +140 +handoff | 45后端/4558Web/385CLI/17浏览器/7正常整链通过，双关闭，待实际Git回读 | ~30000 |
+| 22:01 | R09完整组合实际Git交付 | master + codex/code-document-alignment-20261026 | bb99b39c43f20de142f752d2aa31133bd9b78ac2双ref回读，CI当时执行中；原两机ACK/部署不代签 | ~500 |
+
+| 22:14 | R-1026-09已实际交付GitHub master并精确回读 | source473b9168 /delivery130b0d48 /R09 handoff | 设计开发验收与源码交付完成，双关闭；共享部署和真实投递另验 | ~3000 |

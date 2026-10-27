@@ -88,3 +88,17 @@ Temporal 当前连接默认仍依赖本机地址/网络边界，没有据源码�
 本轮实际：owned PG18.6 10顶层+13子例=23 PASS/0FAIL/0SKIP，两工程配额竞态、发布失败回滚/原ID恢复、旧预占不双计和缓存权限均覆盖；旧C3 server overlay两HTTP顶层+6子例共8个真实反例失败，负控false原件保留，两新容器清理。Web专项33 PASS，完整Web4490 PASS/3原条件skip；独立App14浏览器用例全过、0retry/skip，含1280/390/320和账号/刷新/CAS/unknown，部分在fixture中有明确模拟PATCH，实际主站0业务写。CLI计时器先真实红，再两文件66项全绿/0skip；Go全包构建、Web全类型、Go规范/双TS/805目录重生已通过。私有证据统一在本轮.local，source与所有报告不混用作者历史结果。
 
 候选冻结发现Git raw blob、仓库.gitattributes规定的Windows构建投影与现stable迁移CRLF字节不能混称相同。Migrate源码会去BOM并把CRLF归一LF计算checksum；C3/496的122迁移Git tree相同且规范化checksum相同。原raw/投影门拒绝、归档与清理报告保留，先前C3候选已取消且bin为空，不报已构建。最终候选须固定C4的raw来源、实际构建投影、资源验收和二进制SHA，由唯一维护人按fresh现场切换；此节不是部署回执。
+
+## 合入固定10ce的最终组合验收
+
+本轮将已审的原生写作、用户管理、默认关闭的邮箱/手机登录及知识许可修正正常合入，固定上游10ce0e3281ac1926afb26fa3a8f73fc8478ff189；没有把61路径在途候选直接强并，待原作者完成主线交付后按真实新源复核。生产Go无冲突；asset_file_cache_test的add/add保真实Result.Header与HEAD/IfRange加强断言。原生桥先前的锁序疑点追到中心lockProduction→lockDramaKnowledgePlanTx后排除，未当漏洞或作无效修源。
+
+最终组合真实测试分组：资产PG23与消息App14再次全绿、零跳过；成员/联系人9顶层+2子例=11真PG、投递服务9顶层+46子例=55本地TLS/SMTP/HTTPS均全绿；写作两精确顶层+6子例=8、相邻撤回/unknown来源PG5、纯检查15全绿。写作两用例没有注知识/记忆pin，相邻来源回归另列，不冒同一完整商业链。所有新PG容器与静态预览均精确清理，无共享服务/数据库或真实提供商写入。
+
+全Web4560 PASS/3原条件skip，Go全包构建、全类型与生产构建通过，Go规范/双TS/CLI从实际组合重生为817操作/744路径/2159schema，注册缺/多0；最终Windows源码公告扫描0可达/0导入包，未使用OpenPGP仅模块公告继续保留。CLI完整收尾另按随后实际日志登记。
+
+管理/联系人/知识UI另实跑11+17+19=47例全绿、0skip/retry。首轮管理11例在严格unhandled断言发现两个新增GET缺mock，已只补contacts空列表与methods默认关闭的精确响应、保原断言并用公开配置复验。模拟管理账本有18写，其他fixture也有明确POST/PUT，不能说fixture零写；真实原站未写。Linux CI补消息/联系人浏览器，PG镜像固定本轮实测摘要，新增真实response及联系人PG必跑列表与loopback投递检查，缺顶层或skip会报失败。
+
+源码最新组合包含最终139写作与140联系人；旧139_contact或较早140隔离候选库不能直接复用，正式全功能升级要从实际138完整新备份预演。最小安全C4=c91f0523382dcd1610515cd3354c8c30a2d5db7e有独立manifest/资源74检查/Go1.26.10双bin/CLI离线包，不含139/140；不拿两种候选互相冒名，均不因源码验收自动切换运行。
+
+最小候选总清单本机私有路径C:/Users/qianye/.orafo/platform/candidates/R-1027-01-p0-C4-c91f0523382d-20261027/candidate-manifest.json，SHA256194bbe65bad00ba2ff6b4c579989f6f253b890d2c7f8e6b1909969ebc1728d6a；独立verify为verified-not-deployed。API/worker实际Go1.26.10/x-net0.60并绑定C4，CLI22文件805/57/9工具；runtime迁移122/head138字节等原stable、规范化checksum一致。旧stable二进制仍Go1.26.4，跨聊天协调与唯一维护窗口未获本聊天直接授权前不启停。

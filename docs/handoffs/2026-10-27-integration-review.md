@@ -106,3 +106,17 @@ owned PG广正则误包含多组PersonalContext等无关整链，达到原12m上
 已知权限、分支和配额拒绝在CAS/S3正式发布前完成；publisher错误回滚资产/Take/command/event，未知commit/远端结果保原operation，不擅自删除可能已有字节。resumable原预占路径保持，不双计。私有assetFile对200/206/304/416及HEAD/IfRange保no-store并重核权限；不承诺收回先前已下载字节。消息仅恢复未提交输入和原revision，publish=false，不恢复批准；媒体暂停阻止下一写，不撤销已派发命令。
 
 本轮实际：owned PG18.6 10顶层+13子例=23 PASS/0FAIL/0SKIP，两工程配额竞态、发布失败回滚/原ID恢复、旧预占不双计和缓存权限均覆盖；旧C3 server overlay两HTTP顶层+6子例共8个真实反例失败，负控false原件保留，两新容器清理。Web专项33 PASS，完整Web4490 PASS/3原条件skip；独立App14浏览器用例全过、0retry/skip，含1280/390/320和账号/刷新/CAS/unknown，部分在fixture中有明确模拟PATCH，实际主站0业务写。CLI计时器先真实红，再两文件66项全绿/0skip；Go全包构建、Web全类型、Go规范/双TS/805目录重生已通过。私有证据统一在本轮.local，source与所有报告不混用作者历史结果。
+
+文档再核原工作区新记录，补回R39同日12条已确认命名与图标继续进度：梦绘星图/somart已定，29–31与32–34各自待评阅、UI不换标。仅窄收文字来源与当前台账，不搬图、不覆盖旧稿或其他原WIP，也不把历史Lumen未选写成今天名称仍未选。
+
+## 合入固定10ce的最终组合验收
+
+本轮将已审的原生写作、用户管理、默认关闭的邮箱/手机登录及知识许可修正正常合入，固定上游10ce0e3281ac1926afb26fa3a8f73fc8478ff189；没有把61路径在途候选直接强并，待原作者完成主线交付后按真实新源复核。生产Go无冲突；asset_file_cache_test的add/add保真实Result.Header与HEAD/IfRange加强断言。原生桥先前的锁序疑点追到中心lockProduction→lockDramaKnowledgePlanTx后排除，未当漏洞或作无效修源。
+
+最终组合真实测试分组：资产PG23与消息App14再次全绿、零跳过；成员/联系人9顶层+2子例=11真PG、投递服务9顶层+46子例=55本地TLS/SMTP/HTTPS均全绿；写作两精确顶层+6子例=8、相邻撤回/unknown来源PG5、纯检查15全绿。写作两用例没有注知识/记忆pin，相邻来源回归另列，不冒同一完整商业链。所有新PG容器与静态预览均精确清理，无共享服务/数据库或真实提供商写入。
+
+全Web4560 PASS/3原条件skip，Go全包构建、全类型与生产构建通过，Go规范/双TS/CLI从实际组合重生为817操作/744路径/2159schema，注册缺/多0；最终Windows源码公告扫描0可达/0导入包，未使用OpenPGP仅模块公告继续保留。CLI完整收尾另按随后实际日志登记。
+
+管理/联系人/知识UI另实跑11+17+19=47例全绿、0skip/retry。首轮管理11例在严格unhandled断言发现两个新增GET缺mock，已只补contacts空列表与methods默认关闭的精确响应、保原断言并用公开配置复验。模拟管理账本有18写，其他fixture也有明确POST/PUT，不能说fixture零写；真实原站未写。Linux CI补消息/联系人浏览器，PG镜像固定本轮实测摘要，新增真实response及联系人PG必跑列表与loopback投递检查，缺顶层或skip会报失败。
+
+源码最新组合包含最终139写作与140联系人；旧139_contact或较早140隔离候选库不能直接复用，正式全功能升级要从实际138完整新备份预演。最小安全C4=c91f0523382dcd1610515cd3354c8c30a2d5db7e有独立manifest/资源74检查/Go1.26.10双bin/CLI离线包，不含139/140；不拿两种候选互相冒名，均不因源码验收自动切换运行。

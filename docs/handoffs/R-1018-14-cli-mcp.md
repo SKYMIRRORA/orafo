@@ -1,16 +1,22 @@
 # R-1018-14 CLI / MCP 工作流接续
 
+## 现行源码与后到部署（e1145cec合后复核）
+
+2026-10-27，本轮按主线 `e1145cec05bb8d7a12567eb938a1732eeb78065f` 静态核对：正式OpenAPI为808操作/737路径/2155 schema，CLI共同命令表为57工作流，stdio工具仍9个；目录覆盖不证明当前权限、付费供应商品质或全业务链通过。本轮未重跑下文CLI/PG/UI测试，也未连接或操作共享服务。
+
+本文10-26各阶段“未共享部署、未改用户级宿主配置”均为当时事实；用户10-27随后明确“部署”，实际全局CLI、Codex/Claude用户级stdio及本机API/worker兼容发布已记录在[本机部署结果](#2026-10-27-本机部署结果)。该回执固定后端496ba2d0及CLI616ea，后到原生锁/授权修复与更高测试数字须按[10-27总审查](2026-10-27-integration-review.md)的对应源码另读，不能称当前主线已全部重新安装或复跑。宿主配置保存/实际spawn握手不等于现有宿主会话已热加载；实体另一电脑、真实付费作品品质仍另验。
+
 > 本轮跨机接收现采用后到a5/7cce739e的完整R14进度，保用户“都搞完，不搞完不许结束”及作者/合后证据；3ce第一批与root99ee只是历史起点，不再把持久意图库/领域工作流写成当前未接。来源、最终合成验证及未提交聊天边界见[R09总汇](R-1021-09-requirements-from-other-computer.md)。普通Run仍preview-only，意图含完整作者请求的私有明文，不含已识别认证秘密；不当dataEpoch证明、真实宿主或共享部署。
 
 
-## 当前交付（2026-10-26，取代下文首批停点）
+## 10-26适配交付（历史，取代更早首批停点）
 
 本轮CLI/MCP余项与回归已完成，执行源码固定356e0850（含普通merge的主线51f20b1e）。全量目录805操作/737路径/2150schema、57共同工作流、原九stdio工具；持久意图、图片批次、专业媒体、分片上传、Asset/固定导出SHA及有限SSE均已接。Windows372中368PASS/4条件skip，Linux同372中369PASS/3条件skip，两live2PASS/0skip；Windows跳过的2POSIX在Linux真过、两live在独占API/worker真过，Linux的Windows ACL在Windows真过，372个不同CLI用例没有未执行项。合后独占PG后端138PASS/0skip，目录/仓库外offline包/features/home-data/diff全通过。
 
-代码checkpoint590731fd、正常合主线143b8ceb、兼容修复356e0850；以下旧批次数字和未接项按其历史时点保留。当前剩余边界为真实付费作品品质、实体宿主/物理跨机和共享部署，均非本次本机适配实现或隔离模型测试的通过结论。当前包为.local/cli-complete-package/orafo-cli-0.4.0.tgz，22文件/309948字节，已仓库外offline安装和SDK/MCP发现校验。
+代码checkpoint590731fd、正常合主线143b8ceb、兼容修复356e0850；以下旧批次数字和未接项按其历史时点保留。10-26该次适配交付剩余边界为真实付费作品品质、实体宿主/物理跨机和共享部署，均非当次本机适配实现或隔离模型测试的通过结论；后续宿主接入与本机部署按10-27独立回执推进。当前包为.local/cli-complete-package/orafo-cli-0.4.0.tgz，22文件/309948字节，已仓库外offline安装和SDK/MCP发现校验。
 
 
-## 任务与分工
+## 任务与分工（首批历史）
 
 - 需求与来源：R-1018-14，同一聊天用户原话「实现 设计 不够全面 深入理解项目后好好设计」。2026-10-26 Asia/Singapore 摘要；不是全文聊天同步。
 - 目标：从已注册 API 覆盖推进到外部 AI 实际可理解、可执行、可核对的任务流程；不把原18日冻结测试扩大为当前源码通过。
@@ -170,3 +176,15 @@ Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+
 原guard before固定110，仅是历史证据；后续发布/业务验收须另从当前122建fresh一致基线与真实文件subset，正常读缓存/会话及精确worker观测分列。API自动暂停准确为Knowledge.Run/Uploads.RunCleanup/Council svc.Run；HTTP手动入口和general worker/Temporal仍在。现阶段本聊天不再主动做认证/CLI/MCP/业务HTTP，只文件/CIM核对。未发新candidate-ready，未建验收账号或写主库。
 
 2026-10-27，R-1018-14统一窗口范围前进：R07只读专业入口403后，已独立核原本机开发者授权记录SHA7ae5015303461dd68d7706813429a47e7d4a3f107f2184590d8d723fed48a989与精确唯一账号；当前私有env缺原白名单，不能用owner/套餐或Bearer代替。已准备未启用的同bin496/现库122 v3，唯一env字段增量ORAFO_DEVELOPER_USER_IDS（只原批准单ID）、allowedKeys对应增1，BGtrue/自动授予空保持；原env/控制器仍v2、无HTTP/DB/启停。故最终不再仅frontend-only，计划一次窗口同时正规停owned组、窄UI apply及精确env重启，须先候选兼容审查、fresh122备份/原245subset/原index保护，独立稳定至少60秒及原开发者true/普通false后才ready。v3计划SHA b2ec4c0009955d460eb9507ed2925857273a1ca7739b894d82d46cc5ec21040b。
+
+## 后到统一窗口来源（2026-10-27，63195520）
+
+`origin/codex/cli-mcp-redesign-20261026` 的固定提交 `63195520979945d79501ae6c08b24da603b64ba0` 新增本节来源：12个变更路径均为交接、规则、台账或生成文档，没有业务源码增量。本次接收的是下列已推记录，没有重新执行其中的现场或聊天读取。
+
+该来源记载R25原用户回复“授权统一协调（推荐）”（聊天01a1727c-9084-7422-9321-b82a656b71ae，userMessage 01a17b49-00fd-7491-a9fb-991a44066141），R07原用户回复“授权协调并整合”（聊天01a166a5-660a-72d2-b453-ccabc049ebda，userMessage 01a17b4a-1bb8-7492-bfbf-020f1db050fb）。CLI部署负责人负责496/122服务组的唯一生命周期与apply窗口；R07准备兼容专业UI，R25在独立新工作室串行业务验收。授权协调不等于候选已发布。
+
+来源当时核到Web release `ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27`、currentDigest `9a2ba08396ec760e65a63513fb94a1cae529c7da527fa4e7df46af8ebf2be497`、682输入，locked=false/sidecarMatches=true。它是该操作者的时点基线，不覆盖R05后到1d09页面记录；apply前须重新核实际来源、兼容候选和精确digest。来源说明localhost/IPv6的Vite不因127.0.0.1:5173拒绝便算停站，API仍127.0.0.1:8790；不以同122迁移/805操作代替具体后端兼容审查。
+
+窗口保留当前与恢复目录、WIP/index和R05/assistant，不使用旧110迁移计划、旧stop/seal或恢复旧库。后续须以122迁移状态重新备份，并核原245文件subset；Knowledge.Run、Uploads.RunCleanup、Council svc.Run这三个API后台循环暂停，HTTP手动入口及general worker/Temporal仍在。来源当时尚未发布新团队候选、未建验收账号或写主库，之后不再主动做认证/CLI/MCP/业务HTTP。
+
+来源最后记录：R07专业入口403后，作者已核原开发者授权记录SHA `7ae5015303461dd68d7706813429a47e7d4a3f107f2184590d8d723fed48a989`及原唯一账号；当前私有env缺白名单，owner/套餐/Bearer不能代替。已准备但未启用同bin496/现库122的v3，env仅增原批准单ID的`ORAFO_DEVELOPER_USER_IDS`，allowedKeys相应增一，BGtrue和自动授予空保持；原env/控制器仍v2，没有HTTP/DB/启停。拟将精确env重启与窄UI放入同一受控窗口，先核候选兼容、fresh122备份、原245文件及index保护，稳定至少60秒并核原开发者true/普通false后才ready。v3计划SHA `b2ec4c0009955d460eb9507ed2925857273a1ca7739b894d82d46cc5ec21040b`是准备身份，不是实际发布回执；最新Go/Cookie/CLI安全源码的运行升级仍沿当前开发计划独立接续。

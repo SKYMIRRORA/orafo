@@ -41,11 +41,44 @@ jobs:
       - name: Check compact composer and moved actions
         if: runner.os == 'Linux'
         run: npm run test:composer
+      - name: Check knowledge permission and pending input recovery
+        if: runner.os == 'Linux'
+        run: npm run test:knowledge
+      - name: Check user management in the production App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_USER_MANAGEMENT_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_USER_MANAGEMENT_EVIDENCE: ${{ runner.temp }}/orafo-user-management
+          ORAFO_USER_MANAGEMENT_BROWSER: chromium
+        run: npx playwright test -c e2e/user-management.config.ts
       - name: Audit locked dependencies
         run: npm audit --audit-level=high --ignore-scripts
+      - name: Verify interrupted message drafts on the ordinary App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_MESSAGE_DRAFT_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_MESSAGE_DRAFT_EVIDENCE: ${{ runner.temp }}/orafo-message-draft
+        run: npx playwright test --config e2e/message-draft-recovery.config.ts
+      - name: Verify default-off contact login controls
+        if: runner.os == 'Linux'
+        run: npx playwright test --config e2e/contact-auth.config.ts
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      audit-postgres:
+        image: postgres@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2
+        env:
+          POSTGRES_USER: orafo_audit
+          POSTGRES_PASSWORD: orafo-ci-fixture-only
+          POSTGRES_DB: orafo_audit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orafo_audit -d orafo_audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -69,3 +102,26 @@ jobs:
       - name: Verify domain and outbound network boundaries
         working-directory: backend
         run: go test ./internal/domain ./internal/netpolicy ./internal/gateway ./internal/webread ./internal/knowledge ./internal/council -count=1 -timeout=10m
+      - name: Verify private originals and user management with real PostgreSQL
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
+        run: |
+          for audit_s3_var in ${!ORAFO_S3_@}; do unset "$audit_s3_var"; done
+          export ORAFO_MANAGEMENT_TESTS='TestVerifiedUploadRechecksStagedBytesBeforePublication|TestArchivePublishCancellationWhileWaitingForCASDoesNotPublish|TestAssetUploadPublisherWaitsForAllSQLAndRollsBackFailure|TestAssetFilePrivateCacheAndRangeRecheckAuthority|TestLegacyUploadAndMaskQuotaRejectBeforePublication|TestLegacyUploadReplaysOriginalAtFullQuotaWithoutPublication|TestLegacyUploadsAcrossProjectsShareWorkspaceQuota|TestLegacyUploadPublishFailureRollsBackAndRetainsOperation|TestLegacyQuotaGateDoesNotDoubleCountResumableReservation|TestMemberRevisionAndOwnershipBoundaries|TestManagementCreationIdentityAndMetadataRecovery|TestOwnTokenRevocationUsesCurrentMembershipAndScope|TestInvitationAcceptanceSharesLoginAttemptWindow|TestManagementOriginalScopeAndEndedRequests|TestUserManagementOpenAPIRecoveryAndRevisionContract|TestInvitationAccountModesDoNotCreateOrReuseUnexpectedAccounts'
+          set -o pipefail
+          export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestPrivateAssetFileCommittedHeadersPreserveOriginalHTTPBehavior|TestContactDefaultClosedAndSettingsCAS|TestContactPendingProofsCannotSurviveMembershipChanges|TestContactConcurrentVerificationCreatesOneSession|TestContactAuthPGHTTPAdminBindingLoginShutdownAndRecoveryBoundaries|TestContactAuthMemberDisableRevokesCredentialsAndOriginalProofs"
+          go test ./internal/assets ./internal/data ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_MANAGEMENT_TESTS})$" | tee "$RUNNER_TEMP/orafo-management-tests.jsonl"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const records = fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'orafo-management-tests.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+          const passed = new Set(records.filter(row => row.Test && row.Action === 'pass').map(row => row.Test));
+          const skipped = records.filter(row => row.Action === 'skip');
+          const missing = process.env.ORAFO_MANAGEMENT_TESTS.split('|').filter(name => !passed.has(name));
+          if (missing.length || skipped.length) throw new Error(JSON.stringify({ missing, skipped: skipped.map(row => `${row.Package}:${row.Test ?? '(package)'}`) }));
+          console.log(JSON.stringify({ requiredTopLevel: process.env.ORAFO_MANAGEMENT_TESTS.split('|').length, passedIncludingChildren: passed.size, skipped: 0 }));
+          NODE
+      - name: Verify contact delivery against local test servers
+        working-directory: backend
+        run: go test ./internal/contactdelivery -count=1 -timeout=3m

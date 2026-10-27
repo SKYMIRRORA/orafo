@@ -14,6 +14,10 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-26] R-1026-09：用户要求周全设计开发邮箱和手机登录，由管理员分别启用且默认不启用，并交付主分支。使用原账户与会话；验证绑定、真实发送、源码交付及共享部署分别留证，不把工作室owner当全站管理员。
+- [2026-10-26 R09/R03] 用户要求深入检查代码与文档对齐、完善并更新主分支；必须修现行旧阶段声明、错误入口及遗漏合同，不能只追加收尾流水。静态断链与模型许可/实际部署等业务缺口分开；原证据未随Git的引用单列未核，不通过忽略源码目录下同名artifacts蒙混。
+- [2026-10-26 R-1026-08] 用户明确「好好优化用户管理模块 并提交到主分支」。要实际修成员/邀请/本人key流程并验证正常交付，不只写方案；保现有账号、owner数据/最后owner和套餐，原ID核对不重造secret，不自动外发/收费/重派，原WIP/R12和共享服务保持。
+
 - 2026-10-27，R-1026-05同目标细化：用户明确“这几个页面需要自己特色 金色不是唯一标准 请根据页面需要各自独立设计 还有知识库页面需要重新参考这几个页面设计”。六页按用途分别安排布局、层次与重点，不能只把同一金卡模板换色；个人菜单保已选旧版，会员可局部用金色，其余页面由阅读、检索、计量、身份或协作需要决定。保原业务、数据、草稿、权限、费用/采用/unknown。本轮六页已受控更新本机主站，6项隔离回归与真实Chrome默认宽核对分列；知识实际为空库，长文/出处/筛选仅在fixture验证。原ed0/fa/945记录保留历史；源码0497da2c已正常交付master与codex/account-card-pages-20261027，双ref回读一致，本回执沿正常Git历史续交。视觉仍待用户评阅，不新编号或把前版当已认可。
 
 - [2026-10-27] R-1027-01：用户要求合并审核和bug/漏洞修复与两机计划同步一起交付。统一排程记完整ref/SHA、owner/机器/下一步/复核时间；长任务分节点提交，源合并/实体接收/页面可见分别核证，不能留在分支或遗忘。保留旧脏树，恢复遗漏按窄补丁，不复制整树。
@@ -506,6 +510,14 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-26 R-1026-09] 停用再启用旧码要核原成员ID与单调revision，不用updated_at（事务开始时间可能更早）判断。绑定密码与登录/邀请共用同一失败预算。管理员全站角色仍独立于owner，但保存时必须复核当前工作室主体有效；另一工作室不替旧会话续权。整合时先固定源码再跑CLI；大生成JSON的spawn输出须显式有界maxBuffer并拒绝error/截断。
+
+- [2026-10-26 R-1026-09] 已登录安全表单的密码/验证码证明失败用业务400，不复用会触发全局恢复的401；确定未发送的400可解除本地冷却，供应商/网络未知和429保等待。渠道开关仅false到true需发送就绪，CAS保护独立停用；SMTP取消固定原始连接且DATA已受理不因QUIT丢失重发。
+- [2026-10-26 R07深入] Cookie鉴权的稳定原件URL若private,max-age仍会跨同浏览器账号/撤权命中缓存；私有回包在最终WriteHeader强制no-store，ServeContent的416会删除此前缓存头。新策略不能追溯收回旧已下载字节。
+- [2026-10-26 R07深入] 旧multipart/蒙版须复用command回执，在workspace配额锁→project→CAS顺序中先准入，再全部SQL守卫，最后finish发布；不能持CAS锁再借project，也不能双计resumable原预留。PG/S3不是一个事务，unknown保原op/旧CAS。
+- [2026-10-26 R07深入] AbortSignal在await后及用户进度回调后重核才可挡下一笔写；Node安全整数并不等于安全timer，超过2147483647ms会变1ms。消息草稿保原身份/版本，create匹配clientId，update匹配messageId/rev/内容；旧回执只清捕获的原token。
+- [2026-10-26 R07自有PG] 自有PG先核精确ID/卷/无使用者再用60秒stop；默认10秒曾退出137。保原失败与卷，只允许同卷正常恢复再核ready/无client并正常关闭，不能把docker命令exit0当PG退出0。
+
 - [2026-10-27] 开发同步的本地ref必须带机器范围，同名master不能共享审阅SHA；交付完成须读交付Git树中的真实交接/计划并精确绑定source，不凭工作区文字。Windows会话保存先在私密随机候选完成ACL/写入/fsync，再短锁原子发布，不能用加超时替代缩短临界区。浏览器功能计时之前显式编译fixture，PID或尚未HTTP ready不算准备完成。
 
 - [2026-10-27 R-1018-14] 本机部署按actual运行源/精确PG迁移清单接续，原index与并行UI源码分开保护，固定运行源/备份放工作树外。只读验收仍会续认证会话、创建/清理派生读取快照；全行红例保留，按原dump与固定capture逐key/TTL/scope/正文hash对账，不能按表忽略。原Council停止前3秒轮询可只续lease/revision，不能误报新生成或正文变动。Vite fresh根HTML和active HMR不同：已证同用户CSS更新只给main.tsx加单个13位?t参数；保fresh严格启动pin，active验收只对该精确差异归一后全文核SHA，不把其他字节放宽，也不把旧内存页面hash不同臆断为随机token/BOM或版本原因。
@@ -986,6 +998,8 @@ budget_tokens: 2000
 
 ## Do-Not-Repeat
 
+- [2026-10-27 R-1026-02] 专业方案落实正文须沿新native修稿/独审/原CAS，不伪造native finding迎合旧返工采用门。ProductionTask完成是delivered/accepted，Run才succeeded；DependsOn存producer.spec.localId，mock必须消费真实PG DTO作正控。旧专业普通标记缺失为SQL NULL，必须coalesce为旧0；generic list/detail/control/Run与旧POST prepare原snapshot重放同守旧门，确定需developer与全局撤权/SQL分开。精确PG JSON字符串中的大数/小数不经safeInteger摘要，不能比较两个失败空digest；新bridge submit/final/adopt必须有本代两份真实建议读取。完整Web与重Go/浏览器并行可触既有5秒journal测试超时，保原红、限制worker再以原阈值实跑，不扩超时或skip。
+
 - [2026-10-26 R04/G5] 不用可写provenance、当前selected、同实体/同时间或可读Run推断产物/采用/usage归属；不把原登记证据当完整执行回执，不用旧snapshot/新scope改写原输入。trace与定位只GET同原ID，权限/来源失效不留可操作旧指针，unknown不重派。
 
 - [2026-10-26 R04/G5] 清理时先暂停并保护当前工作树、外部恢复buffer/cache及证据；恢复期间不覆盖旧现场、不清共享cache、不重建原PG volume或动共享服务。旧两UI失败/两local500 unknown和缺失报告如实保留，外部恢复后新验收不借旧PASS充数。
@@ -1441,6 +1455,8 @@ budget_tokens: 2000
 
 - [2026-10-26 R04专业合并] 第五批专业context旧分支只实现写作→审稿，主线R02另有原finding/返工/完整复验。不能用旧professionalReadSources排除professional-previous/rework_plan/finding或按producer.Resources==1拒绝返工成果；统一沿原professionalReadableResource和原收据限制读取范围，保原版本化candidateReview。
 
+- [2026-10-26 R-1026-08] 原ID恢复只回metadata；邀请/密钥secret仅首响当前Dialog内存，不写storage/审计。member/invitation/key三个读通道各自失效，不能用一个全局mutation代次误杀无关初读。邀请专页与旧AuthForm都要在真正CSRF/activateSessionScope前核目标和表单代次；无法撤回已到浏览器的Set-Cookie，结果不明查原账号。CAS/owner/套餐/凭据scope和用户角色分别裁决，viewer也可用可写凭据撤本人key。
+
 - [2026-10-27] R10原客服会话可在DOM读到但AX略过；本轮新见其已告别并被系统终结，无工单/原回执。结束且无待办的旧会话没有有效自动回执通道，应停止无效轮询并明确费用仍未核清，不能以会话终结判未收费。原工作树可能被外部清理，Git注册/聊天附件仍在不等于物理目录在；保留原提交和私有证据，从已推SHA建独立托管树接续，不在共享WIP切分支/强修或prune。当前DB已136，旧117/124记录只作历史。
 
 2026-10-27，R-1023-07进度前进：36专业文字岗位知识/制作记忆与writer→独审双源交接已实链验；最终gold候选type/232专项/构建/严格R4通过。主站已由CLI/MCP任务独立升级为496ba2d0/122，本聊天旧发布计划作废，不启停新组或冒称自己已部署；新前端与当版页面/数据须沿实际运行身份整合验收，原费用/采用/unknown保持。
@@ -1456,3 +1472,7 @@ budget_tokens: 2000
 - [2026-10-27 R14] 原.env文件不能代表完整原进程授权配置；已批准的developer精确名单可能仅在旧进程临时env。快照/恢复需核原授权记录和实际机制，恢复仅该ID且保持普通与Bearer非developer、原套餐/费用和自动循环不扩。未启用的私有env/plan准备不能报权限已恢复。
 
 - [2026-10-27 C4] 别名晚出现仍可能指向未合的真实安全源；b6/23c必须按固定对象读，不能用同名旧综合结论替代。文件发布要位于全部SQL已知拒绝之后；未知外部/commit不删原CAS。no-store须在真实WriteHeader/Result上验证416，不能只看Recorder.Header。Zod4.6.7单双参record实际均支持，不沿旧版经验虚构兼容错误。
+
+- [R09对齐复核] 本卡许可/内容维护须在请求开始就使旧创建epoch失效，unknown不能凭失败清block；许可原journal与内容编辑无持久command分别说明。namespace需单调版本防A→B→A。发布前fresh主线可能补齐原待办，须改当前说明/细项和链接，不把早期审计覆盖后到实现。
+
+- [2026-10-27最终组合] 源码先固定再按交付树记ACK，源码签证与其他聊天后续refs全局就绪分列，不能因持续前进永远说指定源码没收到。共用App新增默认off联系读取会让旧严格管理fixture在最后unhandled处失败；只补两条精确GET，不通配。Windows构建投影与raw Git字节/规范化迁移校验各有权威，不靠放宽断言消红。

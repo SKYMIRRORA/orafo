@@ -12585,7 +12585,7 @@
         "未存在的上游产物不得预造digest或批准；真实产物出现后沿原prepare/admit分阶段绑定。",
         "目录注册、当前定义启用、可读模态、制作与实际观察分开；并发1和最多16项保持。"
       ],
-      "boundary": "通用计划未接，不扩原并发1、最多16项或任何工具/费用授权。",
+      "boundary": "原普通文字页已接1–16步有限依赖计划零业务写核对，真实原产物才能解锁明确单步prepare/admit；当前适配episode.draft/revise及有原writer产物的script.audit，返工/复验/导演仍从原入口。专业/媒体计划与自动通用DAG调度未接，不扩并发1、16项或任何费用批准。",
       "relations": [
         {
           "targetId": "D-HARN-002",
@@ -12619,7 +12619,7 @@
         "同一版本从首到尾的覆盖才可称已读全文；换版本、缺页或来源撤权停止对应部分。",
         "摘要保覆盖/原文指针/未决与unknown，保留现有Context快照和各入口许可，不自动升级为记忆或授权。"
       ],
-      "boundary": "共享主台未部署；旧概览是预览，结构化剧本/声音与媒体像素明确notRead；不把本页结束当全文或摘要授权。",
+      "boundary": "原首批未共享部署为历史；后续R14固定后端兼容部署与当前页面/新源末补验收分列；旧概览是预览，结构化剧本/声音与媒体像素明确notRead；不把本页结束当全文或摘要授权。",
       "relations": [
         {
           "targetId": "D-HARN-004",
@@ -12653,7 +12653,7 @@
         "模型回复已持久化后丢spool不重调模型；成功回执、原child与operation身份保持。",
         "副作用缺回执或供应商结果未知只查原调用；第六步非法ToolCall本地停点，不补第七次收费。"
       ],
-      "boundary": "共享主台未部署；旧0保原策略且仍核撤权，未知策略停止；SQL/传输不确定保原reply，不把未知重新派发或声称外部exactly-once。",
+      "boundary": "原首批未共享部署为历史；后续R14固定后端兼容部署与当前页面/新源末补验收分列；旧0保原策略且仍核撤权，未知策略停止；SQL/传输不确定保原reply，不把未知重新派发或声称外部exactly-once。",
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/17-智能体运行闭环与持续改进.md",
@@ -12664,8 +12664,8 @@
     {
       "id": "D-HARN-004",
       "parentName": "智能体运行闭环优化设计 R-1026-02",
-      "progress": "库里有",
-      "basis": "专业分集编剧→独立script_reviewer候选审核→原finding局部返工→完整finding复验及交接已接原Production/Run/回执；原Task升下一代、原候选与正文保留。仅专业文字payload v1切片，普通专业UI/其余专业/媒体/实际采用仍未接或沿原门禁，商业品质未验。",
+      "progress": "有边界",
+      "basis": "普通文字面板新增专业方案/独审/原finding局部返工与完整复验，再明确选入同计划原生episode.revise，真实读两份建议及原稿，独立script.recheck后沿原完整文档CAS人工采用；同原Task新代次、旧候选及来源沿袭保持。实跑范围/失败与交付见R-1026-02固定交接。",
       "title": "核对结果与局部返工",
       "intent": "把目标证据、独立问题、原采用与下游使用接成可检查的结果。",
       "inputs": [
@@ -12681,7 +12681,7 @@
         "保持各profile现行成功条件；专业审核绑定原artifact/generation/digest，目录ReviewerRoleID不当审核已执行。",
         "新稿冲突保两边和CAS，语义返工走原新代次，finding全覆盖复验；未受影响工序和原采用权限保持。"
       ],
-      "boundary": "原文字审核/返工继续；独审角色元数据不当实际独立检查或全媒体已观察，不用单一完成状态覆盖各原对象。 专业episode_writer是writing plan，不是canonical稿；原生episode.revise→script.recheck→原CAS采用桥与普通UI仍待，JSON Pointer不作正文块身份。",
+      "boundary": "仅真实结构化剧本、已启用相容定义的写作双岗普通版本1；旧专业/其他岗位仍developer，JSON Pointer不当canonical块ID。其他专业/媒体、共享部署和商业模型品质不由文字切片推定，原费用/采用/unknown保持。",
       "relations": [
         {
           "targetId": "D-HARN-005",

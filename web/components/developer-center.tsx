@@ -10,6 +10,7 @@ import DeveloperAgentDirectory from './developer-agent-directory';
 import { DEVELOPER_TOOLS, isDeveloper, type DeveloperTool } from '@/lib/orafo/developer-navigation';
 import './developer-center.css';
 import { FunctionHelp } from './function-help';
+import { LoginMethodSettingsPanel } from './login-security';
 
 const icons = { transfers: ArrowDownUp, council: BrainCircuit, agents: Bot, 'creative-team': Users, models: Layers3, console: Activity };
 
@@ -47,6 +48,7 @@ export default function DeveloperCenter(props: Props) {
   if (!developer) return null;
   return <section className="developer-center" aria-label="开发者中心">
     <ToolNavigation tool={props.tool} onSelect={props.onSelect}/>
+    {props.tool === 'console' && <LoginMethodSettingsPanel accessReady={check?.key === key && check.ready}/>}
     {check?.key === key && check.ready ? <DeveloperTools {...props}/> : <div className="developer-access-status" role="status">{check?.key === key && check.failed ? <><p>开发者权限暂时无法核对，可以重试。</p><button type="button" className="secondary-button" onClick={() => setAttempt(value => value + 1)}>重新核对</button></> : '正在核对开发者权限…'}</div>}
   </section>;
 }

@@ -7,12 +7,12 @@ import (
 	"testing"
 )
 
-// Professional material selection must fail at the fresh developer gate before
+// Other professional roles still fail at the fresh developer gate before
 // touching repository state. A project owner and an old client pin do not grant
 // access to professional sources, preview creation or original preview recovery.
 func TestProfessionalContextHTTPRequiresCurrentDeveloperBeforeStorage(t *testing.T) {
-	const scope = "projectId=11111111-1111-4111-8111-111111111111&branchId=22222222-2222-4222-8222-222222222222&targetObjectId=33333333-3333-4333-8333-333333333333&taskType=professional.episode_writer"
-	const body = `{"id":"44444444-4444-4444-8444-444444444444","projectId":"11111111-1111-4111-8111-111111111111","branchId":"22222222-2222-4222-8222-222222222222","targetObjectId":"33333333-3333-4333-8333-333333333333","taskType":"professional.episode_writer","goal":"本轮固定要求"}`
+	const scope = "projectId=11111111-1111-4111-8111-111111111111&branchId=22222222-2222-4222-8222-222222222222&targetObjectId=33333333-3333-4333-8333-333333333333&taskType=professional.colorist"
+	const body = `{"id":"44444444-4444-4444-8444-444444444444","projectId":"11111111-1111-4111-8111-111111111111","branchId":"22222222-2222-4222-8222-222222222222","targetObjectId":"33333333-3333-4333-8333-333333333333","taskType":"professional.colorist","goal":"本轮固定要求"}`
 	cases := []struct {
 		name, method, query, body string
 		handler                   func(*Service, http.ResponseWriter, *http.Request)
@@ -38,7 +38,7 @@ func TestProfessionalContextHTTPRequiresCurrentDeveloperBeforeStorage(t *testing
 				r.Header.Set("Content-Type", "application/json")
 				w := httptest.NewRecorder()
 				tc.handler(service, w, r)
-				if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "AUTH_REVOKED") || w.Header().Get("Cache-Control") != "no-store" {
+				if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED") || w.Header().Get("Cache-Control") != "no-store" {
 					t.Fatalf("fresh developer gate: status=%d body=%s headers=%v", w.Code, w.Body.String(), w.Header())
 				}
 				if configured && calls != 1 {

@@ -268,8 +268,8 @@
       "boundary": "开发自动登录只适用于开发构建，不能扩展到生产和测试。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 36,
-        "anchor": "| 账号与会话 | 有边界 | R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。R-1022-01 登录后浏览器记住 30 天，会话行在 PostgreSQL，重启 API 或 worker 不要求重新登录；使用中会把不足 29 天的会话续满。首次设置、登录、退出后旧会话失效。开发构建可以自动登录 | 框里留着不完整邀请码时要先清空。10.88.0.6 的注册页和开发 API 已换上，短密码会被拒绝。本轮没有在浏览器里点过成功注册。打开中的页面要刷新一次才按 30 天续期。生产和独立测试没有自动登录。还没亲眼确认刷新后仍处于登录态。R-1023-03 沿本地功能整合注册与会话，修重新登录弹窗、hash邀请码和陈旧异步校验并补样式；本轮未部署，独立PG启动被自动审批拒绝，真实数据库专项仍未通过 |"
+        "line": 49,
+        "anchor": "| 账号与会话 | 有边界 | R-1026-09：邮箱/手机验证码登录独立默认关闭；产品管理员分别启用，原账户密码复核绑定后使用，同一原用户/工作室与30天会话。真实隔离PG/HTTP与普通页面七组整链、17浏览器及本地加密投递专项已验；真实外部投递/共享部署/视觉评阅待验，见[登录交接](../handoffs/R-1026-09-email-phone-login.md)。 R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。R-1022-01 登录后浏览器记住 30 天，会话行在 PostgreSQL，重启 API 或 worker 不要求重新登录；使用中会把不足 29 天的会话续满。首次设置、登录、退出后旧会话失效。开发构建可以自动登录 | 框里留着不完整邀请码时要先清空。10.88.0.6 的注册页和开发 API 已换上，短密码会被拒绝。本轮没有在浏览器里点过成功注册。打开中的页面要刷新一次才按 30 天续期。生产和独立测试没有自动登录。还没亲眼确认刷新后仍处于登录态。R-1023-03 沿本地功能整合注册与会话，修重新登录弹窗、hash邀请码和陈旧异步校验并补样式；本轮未部署，独立PG启动被自动审批拒绝，真实数据库专项仍未通过 |"
       }
     },
     {
@@ -634,7 +634,7 @@
       "id": "D-BASE-146",
       "parentName": "仓库同步",
       "title": "多电脑多账号多工具的独立克隆与环境准备",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "让不同电脑上的开发工具通过指定 GitHub 主仓取得一致源码，同时分别核对工具、Git 和运行环境身份",
       "inputs": [
         "指定 GitHub 主仓与本机获准的 SSH 或 HTTPS 访问权限",
@@ -650,11 +650,11 @@
         "新电脑能够克隆并核对指定远程和提交，使用自己的开发工具身份载入项目",
         "隔离测试档的启动结果、端口及未覆盖范围如实记录；原工程数据库和媒体未迁入时明确标记"
       ],
-      "boundary": "当前只有规范和模板，新电脑权限、环境及双机操作未实测。独立账号不默认共享聊天，个人技能、凭据、数据库和媒体不随 Git 同步；不启动真实收费调用、迁移运行数据或改共享服务。",
+      "boundary": "已按分机范围审引用、分支和独立源码目录，并有分阶段Git交付/接收记录。另一机GitHub认证失败与中继接收分列；当前新交付仍须实际同SHA签收，不冒新机运行环境或数据库/媒体已迁入。独立工具账号、凭据、个人技能与未推聊天不随Git同步。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 56,
-        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 本轮核64个已取origin实际分支、两次快照联合235份交接版本并逐条归属原话/确认/后续进度；R26的01～07按目标/SHA消歧，不当用户改口。已正常保最新ab3、完整CLI/57workflow、R07/G5、R05/R06/UI、安全新依赖及ec61916成片复看，旧未合文案按时点保留，现况看[完整总汇](../handoffs/R-1021-09-requirements-from-other-computer.md)。最终127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、14App、17音频、33交付、Go构建/netpolicy和121/116/840/369投影分别留证。提交推送/远端回读以本轮Git实际回执为准；另一机未提交内容/实际取得、共享部署与商业/用户品质未冒完。固定接手指令/CONTRIBUTING统一，原shared/R12与数据/费用/采用/unknown保持，不承诺实时全文会话或运行数据迁移 |"
+        "line": 58,
+        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求检查代码与文档未对齐处，深入梳理、完善并更新主分支；继续要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 已推GitHub需求与分阶段交接已按来源归属；本轮修代码/文档错配、知识入口许可与晚响应、断链和遗漏研究合同，并正常接后到普通写作桥。当前入口与逐项证据见[对齐记录](../handoffs/2026-10-26-code-document-alignment.md)。新交付需GitHub实际回读，最终两机ACK、另一机认证恢复/未推聊天与源码、运行升级及本机媒体分别核；不承诺自动全文同步或覆盖原WIP/合并。 |"
       },
       "relations": [
         {
@@ -712,7 +712,7 @@
       "id": "D-BASE-148",
       "parentName": "仓库同步",
       "title": "跨电脑跨工具记录并接续同一任务交接",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "把任务状态、证据和下一步保留在可随代码提交的固定文件中，换电脑或工具仍能准确继续",
       "inputs": [
         "现行需求编号、负责人和工具、任务分支及基线提交",
@@ -732,7 +732,7 @@
         "需求、决定、实现与验收变化同次落原文档，长任务在可交接节点先记录成果、证据、阻碍与下一步",
         "结束前核对用户要求与正文/投影，验证后提交推GitHub并回读交付SHA；接收端实际取得的提交与时间另记，失败保留停点"
       ],
-      "boundary": "模板已经入仓，跨工具交接与接收端实操未验。任务文件不是自动互斥锁，不代替原台账、模块五档或对象闸门；集中摘要由各任务协调更新。",
+      "boundary": "GitHub已推任务原话/确认、来源ref/SHA与固定交接可追溯，分阶段接收已有实际记录；最新交付按目标SHA、机器、时间与实际ACK核对，未完成的D2接收不写成功。跨任意工具自动载入与未推聊天全文同步不据此开放。",
       "source": {
         "path": "CONTRIBUTING.md",
         "line": 158,
@@ -755,7 +755,7 @@
       "id": "D-BASE-149",
       "parentName": "仓库同步",
       "title": "按明确分工采用并行任务分支与指定集成",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "多电脑或多个开发工具同时工作时划清任务和文件归属，让独立成果经核对后进入主分支",
       "inputs": [
         "各任务的需求、负责人、文件范围、基线、独立分支、验证办法与指定集成人",
@@ -773,7 +773,7 @@
         "集成人逐个核对变更、冲突、交接和测试后合入 master，推送及接收结果分别记录",
         "源码分支隔离不被当作数据库、端口、模型调用或部署进程隔离"
       ],
-      "boundary": "并行分工和任务分支仍是条件方案，未创建协作分支或完成双机并行实测，未替换 R-1020-40 的默认主分支流程；不强推、不重写别人历史，不扩共享服务或业务权限。",
+      "boundary": "已有独立任务分支/worktree与明确集成人普通merge交付，公共台账/生成物/迁移与运行维护窗口串行。实体两机同时开发的全部场景和共享运行资源隔离未穷尽验收；原WIP/合并/数据保留，不强推、不整树覆盖，不据源码分目录推定数据库或费用已隔离。",
       "source": {
         "path": "CONTRIBUTING.md",
         "line": 136,
@@ -2512,8 +2512,8 @@
       "boundary": "R-1020-07本轮真实完整链已出固定MP4/SRT并通过技术/抽样视觉与音轨来源一致性检查；主观听感和用户视觉/创意评阅未验，普通成片门禁不改。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 436,
-        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+        "line": 440,
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。"
       },
       "relations": [
         {
@@ -2539,13 +2539,14 @@
         "有可回查来源"
       ],
       "acceptance": [
-        "可用条目写明来源、时间、人物适配、机制、用法和避坑"
+        "可用条目写明来源、时间、人物适配、机制、用法和避坑",
+        "人工核验不等于模型输入许可，许可沿原知识条目与许可双CAS独立维护。"
       ],
       "boundary": "抓取成功不等于出处核验通过。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 436,
-        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+        "line": 440,
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。"
       },
       "relations": [
         {
@@ -2572,13 +2573,15 @@
         "创建前按编号重读所选材料"
       ],
       "acceptance": [
-        "过期或归档材料不能作为有效热梗继续创建"
+        "过期或归档材料不能作为有效热梗继续创建",
+        "撤许可、改版、过期/归档及无效许可均拒绝onCreate，原故事与选择保留；原许可版本正例、常青机制及原创故事路径可继续。",
+        "GET在途改要求/选择/账号工作室，旧返回不覆盖新稿/新scope的catalog或创建工程。"
       ],
-      "boundary": "选梗不自动出图，项目建好不等于剧本与文件完成。R-1020-07本轮已留下真实固定MP4/SRT并通过技术与抽样视觉，主观听感未验；独立新S6授权不释放原未知冻结，专项不开放普通成片按钮。",
+      "boundary": "阅读、暂存选择与本地预览保留；进入模型创作前逐ID重新GET，须当前verified、allowed、条目/许可两revision均等于所选原版且两期限有效。迟到GET或输入/scope变化保稿停止，不替换新版。普通创作要求不产生R07持久preview/pin/派发后撤回保证，不自动生成媒体或采用。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
-        "line": 447,
-        "anchor": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重新读取，拒绝已过期或归档的材料；标题与候选状态不能冒充已核验的情节机制 |"
+        "line": 451,
+        "anchor": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重读且核原条目/许可两版本、verified/allowed与两期限，失效/改版或在途改稿、换scope则保稿停止；标题与候选状态不当核验，选中不授许可 |"
       }
     },
     {
@@ -3248,8 +3251,8 @@
       "boundary": "创建令牌不会获得超过会员权益或主体权限的能力。",
       "source": {
         "path": "backend/internal/data/auth.go",
-        "line": 272,
-        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string) (domain.Row, error) {"
+        "line": 273,
+        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {"
       }
     },
     {
@@ -3676,7 +3679,7 @@
       "acceptance": [
         "可清空筛选，空结果能恢复，全量和当前匹配数区分"
       ],
-      "boundary": "正式工作台入口和服务端权限尚未接入。",
+      "boundary": "正式#features及GET /api/v1/feature-progress及/api/v1/feature-progress/source已接，仍核工作室owner登录会话，非TokenScope或任意开发者权限；快照/source SHA、current与stale分列，不把源码投影当全部业务已验或各机已部署。",
       "source": {
         "path": "docs/design/2026-10-20-feature-progress-module.md",
         "line": 50,
@@ -3921,7 +3924,7 @@
       "acceptance": [
         "重复生成稳定，过期投影、非法状态或缺号记录被拒绝"
       ],
-      "boundary": "命令尚未接CI或发布阻断。",
+      "boundary": "GitHub Feature progress integrity已执行结构与投影检查，文档文件目标另由docs:check核；CI失败不等于已设分支保护或已部署，历史缺项与业务验收继续分列。",
       "source": {
         "path": "docs/design/2026-10-20-feature-progress-module.md",
         "line": 126,
@@ -6515,7 +6518,7 @@
       "acceptance": [
         "可配置可执行实测可用分列，不能借参数台获得权限"
       ],
-      "boundary": "已接真实36职责/3专项/8模板目录、固定定义/配方版本及可配置/已接入/实测分列；当前任务数和知识版本不伪造。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 默认/可配置/已接入/实际运行和用户品质分别展示，目录数不授予能力。向量/全文检索、岗位私人便笺、任意配对和自动质量灰度仍待接。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
@@ -6542,7 +6545,7 @@
       "acceptance": [
         "预览不发送模型，prepared不当实际已读，必需资料超窗停"
       ],
-      "boundary": "已接草稿零模型装配、固定任务资源/输入摘要及原读取元数据；预览仅结构与合成装配，不读取私有正文或冒充真正已读，完整交互式manifest诊断仍待扩展。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。 新准备按真实策略限额和摘要确认，公开回执剥离专业prompt/full recipe，历史只取原冻结策略；director须真实结构化script及场次，未分场、raw与伪造来源在准入前拒。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 prepared预览与固定selected refs不等于原attempt实际读取；开发者trace仅授权元信息。原六项与36专业文字的知识/记忆明选已接，完整交互式manifest诊断及知识输入到媒体链仍待扩展。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
@@ -6575,7 +6578,7 @@
       "acceptance": [
         "目录有不当可调用，新Persona不借旧白名单扩权"
       ],
-      "boundary": "已接原14role/37task/54operation注册目录与可用状态，配置只能收窄工具/限额；新persona无Runtime不能stage/activate，工具schema和副作用可在原catalog查。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。 导演实际只发行五项工具，scene/coverage为同一shot任务内工具而非另岗；真实提案链与最终exact payload校验，媒体能力全不可用。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 旧14岗/37任务/54操作属legacy设计注册范围，不作为现行可执行数。调用仍按定义operation白名单、实际上下文及独立媒体通道准入；专业方案不是canonical正文，新普通写作双岗v1已接独审局改及原生正文桥；其他普通专业完整链仍待。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
@@ -6630,7 +6633,7 @@
       "acceptance": [
         "消息不捏造状态，不索要隐藏思维，历史打开零生成"
       ],
-      "boundary": "跟踪原作者task/generation/Run和有界事件/读取/候选/采用元数据，原六任务与36精确专业文字任务按真实注册和定义执行；原媒体授权/通道仅沿已支持范围。新增同作者同plan/target的professional.episode_writer方案→professional.script_reviewer交接，原offer/validate/accept_for_context签收不当读取/采用或关闭finding，接收者另行prepare/admit；严格原代次/Run/final完整typed报告/native来源/purge及当前授权。保原professional_previous、局部finding返工/完整复验和原计划。媒体观察、跨人私有候选、任意配对/自动DAG/私有便笺/向量检索/自动灰度未扩；新增第五批未共享部署。",
+      "boundary": "跟踪原作者task/generation/Run和有界事件/读取/候选/采用元数据，原六任务与36精确专业文字任务按真实注册和定义执行；原媒体授权/通道仅沿已支持范围。新增同作者同plan/target的professional.episode_writer方案→professional.script_reviewer交接，原offer/validate/accept_for_context签收不当读取/采用或关闭finding，接收者另行prepare/admit；严格原代次/Run/final完整typed报告/native来源/purge及当前授权。保原professional_previous、局部finding返工/完整复验和原计划。媒体观察、跨人私有候选、任意配对/自动DAG/私有便笺/向量检索/自动灰度未扩；第五批后端已有R07/R14兼容部署回执，本轮新源末补与完整专业UI不据此冒已部署/验收。",
       "basis": "同源专业上下文/读取/typed handoff与真实PG/App回执见2026-10-26-r07-main-harness-integration.md，中央knowledge→memory→plan→task顺序经受控红绿与邻近验证。专业写作方案不当canonical稿；后续显式原生episode.revise/recheck/CAS桥仍待。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
@@ -6657,7 +6660,7 @@
       "acceptance": [
         "结构校验不当质量通过，旧运行不被新提示词覆盖"
       ],
-      "boundary": "已接不可变修订、原操作回执、head/activation独立CAS、校验/零模型stage/明确activate/disable/retire和旧版本activate回滚；真实v1/v2任务编译保各自专业prompt，人评/观察比较不当模型质量或自动选优。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 不可变修订、head/activation双CAS、校验/零模型stage、明确启停/退役与旧版回滚保持；旧Run继续冻结原版，人评/观察比较不当商业模型质量、自动选优或灰度发布。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
@@ -9289,6 +9292,318 @@
       "relations": []
     },
     {
+      "id": "D-USR-001",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "按身份读取搜索筛选成员并独立重读",
+      "progress": "有边界",
+      "intent": "当前账号在成员窗口查看真实名单与加载结果",
+      "inputs": [
+        "当前服务、workspace/user/会话代次及成员列表"
+      ],
+      "outputs": [
+        "姓名、本人标记、角色、启用状态和独立重试"
+      ],
+      "preconditions": [
+        "当前启用成员；管理动作另核owner"
+      ],
+      "acceptance": [
+        "初读/错误/空态分开，搜索筛选不改变业务，长名和短屏可达"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/components/account-access.tsx",
+        "line": 141,
+        "anchor": "export function WorkspaceTeamDialog(props: Props) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-009",
+          "type": "required",
+          "reason": "先核当前身份与窗口代次，才能展示并操作该工作室的名单。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-002",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "确认原版本普通角色变更并保护所有者身份",
+      "progress": "有边界",
+      "intent": "避免误选角色或并发覆盖，保原套餐编辑门",
+      "inputs": [
+        "原成员id/revision与editor/reviewer/viewer选择"
+      ],
+      "outputs": [
+        "明确确认后的成员状态或可读冲突"
+      ],
+      "preconditions": [
+        "当前owner和可写凭据，正数expectedRevision"
+      ],
+      "acceptance": [
+        "未确认不PATCH，冲突不自动rebase，不新分配或降级owner"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 80,
+        "anchor": "func (s *Store) UpdateMember(ctx context.Context, p Principal, id string, patch domain.Row) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-001",
+          "type": "required",
+          "reason": "使用原名单中的成员与revision点名确认，不能按陈旧选择静默覆盖。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-003",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "点名确认停用恢复并保留最后启用所有者",
+      "progress": "有边界",
+      "intent": "让所有者明确改变访问能力且不丢原任务",
+      "inputs": [
+        "原成员id/revision与启用或停用选择"
+      ],
+      "outputs": [
+        "成员状态、旧会话/key失效和原审计"
+      ],
+      "preconditions": [
+        "当前owner、正数CAS、当前席位与最后owner保护"
+      ],
+      "acceptance": [
+        "停用不承诺取消Run或退费，恢复不复活旧凭据"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 80,
+        "anchor": "func (s *Store) UpdateMember(ctx context.Context, p Principal, id string, patch domain.Row) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-001",
+          "type": "required",
+          "reason": "按真实成员和原版本确认影响，保留用户与任务身份。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-004",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "以原创建编号生成邀请并只读核对失响",
+      "progress": "有边界",
+      "intent": "避免首响丢失后重复占席或重造一次性链接",
+      "inputs": [
+        "原clientRequestId、当前actor/workspace、role与hours"
+      ],
+      "outputs": [
+        "首次邀请链接或同原id元数据"
+      ],
+      "preconditions": [
+        "当前owner、原套餐准入，先核同ID规范意图"
+      ],
+      "acceptance": [
+        "同ID并发仅一份secret，失效不续命，旧链接不能重取"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 249,
+        "anchor": "func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int, clientRequestID ...string) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-008",
+          "type": "required",
+          "reason": "创建前先保可回读的非秘密原请求，失响仅GET该编号。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-005",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "以原编号签发本人密钥并只读核对元数据",
+      "progress": "有边界",
+      "intent": "给自动化受控访问且不重复签发或持久化单次内容",
+      "inputs": [
+        "原clientRequestId、本人/workspace、name与read/write scope"
+      ],
+      "outputs": [
+        "首响有限期key或原metadata/replayed"
+      ],
+      "preconditions": [
+        "当前owner且可写凭据，原密钥额度和规范输入一致"
+      ],
+      "acceptance": [
+        "hash不返回，元数据不是原secret；本人列表不冒工作室总额度"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/auth.go",
+        "line": 273,
+        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-008",
+          "type": "required",
+          "reason": "签发前冻结非秘密原编号，网络不确定时不得暗重新建。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-006",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "用当前可写凭据明确停用本人旧密钥",
+      "progress": "有边界",
+      "intent": "允许当前启用用户减少自己的旧访问凭据",
+      "inputs": [
+        "本人当前workspace的原key id和停用确认"
+      ],
+      "outputs": [
+        "原key撤销状态或scope/归属拒绝"
+      ],
+      "preconditions": [
+        "当前active成员，cookie或write-scope；read-scope不可写"
+      ],
+      "acceptance": [
+        "查看/审核成员也可停本人key，不扩大他人或跨workspace权限"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/user_management.go",
+        "line": 119,
+        "anchor": "func (s *Store) RevokeToken(ctx context.Context, p Principal, id string) (bool, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-009",
+          "type": "required",
+          "reason": "当前身份与凭据有效，才可操作该用户原key。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-007",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "按已有或新建账号意图接收邀请",
+      "progress": "有边界",
+      "intent": "避免拼错已有名称被误注册并复用原登录尝试门",
+      "inputs": [
+        "当前有效邀请token、账号输入和existing/new模式"
+      ],
+      "outputs": [
+        "原账号加入或新账号；失败不多建用户和成员"
+      ],
+      "preconditions": [
+        "原密码/尝试限制/席位/一次性邀请均有效"
+      ],
+      "acceptance": [
+        "existing错名不注册，new已有名不复用，旧不传兼容；密码不持久化"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 367,
+        "anchor": "func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, password, accountMode string) (Session, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-004",
+          "type": "sequence",
+          "reason": "所有者生成后由被邀请者明确打开原链接加入，不自动外发或自动注册。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-008",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "先保存非秘密原请求并隔离一次性内容",
+      "progress": "有边界",
+      "intent": "在浏览器恢复核对时保原id而不留key/link/password",
+      "inputs": [
+        "当前身份、创建种类与规范非secret输入"
+      ],
+      "outputs": [
+        "经回读确认的本机原请求或明确未发送错误"
+      ],
+      "preconditions": [
+        "安全存储可写且原记录不冲突"
+      ],
+      "acceptance": [
+        "存储失败0POST，secret仅本次窗口RAM，恢复只查原ID"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/lib/orafo/account-access-state.ts",
+        "line": 31,
+        "anchor": "export function storeAccountCreateIntent(intent: AccountCreateIntent, target: IntentStorage = storage()) {"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-USR-009",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "按窗口与独立读取通道隔离迟回管理结果",
+      "progress": "有边界",
+      "intent": "避免旧列表盖新写、关窗/切账号后旧单次内容回灌",
+      "inputs": [
+        "open/owner/身份代次、各列表channel与原写token"
+      ],
+      "outputs": [
+        "仅当前窗口接收的列表、notice和单次结果"
+      ],
+      "preconditions": [
+        "当前session scope活动，写互斥且同channel旧读失效"
+      ],
+      "acceptance": [
+        "不同channel初读不相互取消，retire全失效，旧结果不清新记录"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/lib/orafo/account-access-state.ts",
+        "line": 53,
+        "anchor": "export class AccountAccessFence {"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-USR-010",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "旧认证和专用邀请迟回不激活新目标会话",
+      "progress": "有边界",
+      "intent": "注册/登录/加入的旧回复不能覆盖当前页面身份",
+      "inputs": [
+        "原认证意图、表单/邀请目标代次与明确提交"
+      ],
+      "outputs": [
+        "仅当前目标激活的会话/CSRF/进入动作"
+      ],
+      "preconditions": [
+        "原authIntent与isCurrent同时成立"
+      ],
+      "acceptance": [
+        "旧回复0本地activate/CSRF/onDone；已收Set-Cookie不可撤回，仅登录核对原请求"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/lib/orafo/auth.ts",
+        "line": 6,
+        "anchor": "function remember(session: Session, intent?: number, isCurrent: () => boolean = () => true) {"
+      },
+      "relations": []
+    },
+    {
       "id": "D-SYNC-001",
       "parentName": "仓库同步",
       "title": "核对开发排程、未审分支与双机源码接收",
@@ -9342,6 +9657,132 @@
         "line": 3,
         "anchor": "2026-10-27，R-1027-01 / R-1027-02 / R-1026-07：仓库同步新增统一排程与plan:validate/plan:check，追踪完整ref+SHA、下一步、超期、源码ACK与页面证据；首页/作品类型/创作条恢复单行六控件，权限/引用/进度进加号，原草稿、历史与技能保持。新增两项有边界，实际检查/双机源码接收/兼容页面发布分别按[本轮审查](../handoffs/2026-10-27-integration-review.md)回读；原业务五档不批量升档，原两机脏树与费用/采用/unknown保持。"
       }
+    },
+    {
+      "id": "D-OTP-001",
+      "parentName": "账号与会话",
+      "title": "由管理员启停邮箱与手机登录",
+      "progress": "有边界",
+      "intent": "管理两种便利登录方式的公开可用性",
+      "inputs": [
+        "真实产品管理员浏览器会话、渠道发送就绪状态和expectedRevision"
+      ],
+      "outputs": [
+        "独立开关与新设置版本"
+      ],
+      "preconditions": [
+        "当前allowlist管理员及CSRF，正式渠道就绪才能开启"
+      ],
+      "acceptance": [
+        "默认均false、普通owner/bearer拒绝、CAS冲突不覆盖、关闭再开旧码失效"
+      ],
+      "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 37,
+        "anchor": "| 管理渠道 | GET / PUT /auth/login-settings | 设置、就绪原因；PUT 带 expectedRevision 和两个布尔值 | 当前管理员浏览器与 CSRF，未就绪拒启，CAS 冲突不写。 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-OTP-002",
+      "parentName": "账号与会话",
+      "title": "验证并管理本人登录邮箱或手机号",
+      "progress": "有边界",
+      "intent": "将经验证的联系地址绑定到原账户，支持明确替换和解除",
+      "inputs": [
+        "原密码、当前用户会话、新地址和绑定验证码"
+      ],
+      "outputs": [
+        "唯一已验证联系人或解除回执"
+      ],
+      "preconditions": [
+        "原账户密码已登录、当前成员权限、渠道已启用"
+      ],
+      "acceptance": [
+        "正确用途/用户/地址、一人每渠道一个、唯一归属、替换解除撤销旧码"
+      ],
+      "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 42,
+        "anchor": "| 明确绑定/替换 | POST /auth/contacts，challengeId/code | 当前已验证 Contact | 消费验证码与唯一地址保存同事务；别人已占用拒绝，不合并账户。 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-002",
+          "type": "required",
+          "reason": "先由原密码账户证明身份，联系人绑定不创建账户。"
+        }
+      ]
+    },
+    {
+      "id": "D-OTP-003",
+      "parentName": "账号与会话",
+      "title": "用已绑定邮箱或手机验证码登录原账户",
+      "progress": "有边界",
+      "intent": "通过已绑定地址回到原工作室",
+      "inputs": [
+        "可用渠道、规范化地址、原challenge与验证码"
+      ],
+      "outputs": [
+        "原用户/工作室与新30天Session"
+      ],
+      "preconditions": [
+        "渠道已启用且发送就绪，地址已在原账户验证绑定"
+      ],
+      "acceptance": [
+        "无自动注册合并、验证码一次消费、错误过期重放拒绝、原密码保留"
+      ],
+      "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 39,
+        "anchor": "| 验证码登录 | POST /auth/code/login，challengeId/code | 原用户 Session 与 HttpOnly Cookie | 当前设置/用途/地址归属有效，码一次消费与新会话同事务；无绑定、过期、错误或重放统一拒绝。 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-OTP-002",
+          "type": "required",
+          "reason": "验证码登录只接受原账户已验证的联系人。"
+        }
+      ]
+    },
+    {
+      "id": "D-OTP-004",
+      "parentName": "账号与会话",
+      "title": "限制验证码外发并保护未知发送结果",
+      "progress": "有边界",
+      "intent": "限制供应商费用并避免网络失败导致自动重复发送",
+      "inputs": [
+        "持久地址/来源/全局限流与一次投递结果"
+      ],
+      "outputs": [
+        "原challenge发送状态与明确用户提示"
+      ],
+      "preconditions": [
+        "独立OTP密钥、TLS SMTP或HTTPS短信转发服务"
+      ],
+      "acceptance": [
+        "多进程限流、重发不清失败次数、未知不重发、响应不泄漏OTP或凭据"
+      ],
+      "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 38,
+        "anchor": "| 申请登录码 | POST /auth/code/request，method/address | challengeId、expiresAt、retryAfter=60 | 校验格式与限流后一次发送，未绑定地址同样发送等形消息以避免账户枚举，不创建账户。 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-OTP-001",
+          "type": "required",
+          "reason": "发送必须受已启用渠道与真实服务就绪控制。"
+        }
+      ]
     }
   ]
 }

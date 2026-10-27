@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { acceptInvitation, authStatus, currentSession, inspectInvitation, login, logout, registerAccount, setupOwner, type Invitation } from "@/lib/orafo/auth";
-import { onUnauthorized } from "@/lib/orafo/http";
+import { acceptInvitation, authStatus, currentSession, inspectInvitation, login, loginContactCode, logout, registerAccount, setupOwner, type Invitation } from "@/lib/orafo/auth";
+import { onUnauthorized, OrafoApiError } from "@/lib/orafo/http";
 import { devSessionAccess, onDevSession } from '@/lib/orafo/dev-auth';
 import { accountFormError, readInviteToken } from "@/lib/orafo/account-access";
 import { invitationInputProblem, invitationTokenFromInput as tokenFrom } from "@/lib/orafo/auth-form";
@@ -11,6 +11,7 @@ import "./auth-gate.css";
 import { captureSessionFocus, restoreSessionFocus } from "@/lib/orafo/auth-focus";
 import { createDeveloperSessionRefresh, expiredDeveloperSession, readDeveloperSession } from "@/lib/orafo/developer-session";
 import { activateSessionScope, clearSessionScope, getSessionScope, notifySessionChange, onExternalSessionChange, sessionIdentity } from '@/lib/orafo/session-scope';
+import { contactAddressProblem, contactCodeProblem, getPublicLoginMethods, remainingCodeSeconds, requestLoginCode, type ContactCodeReceipt, type ContactMethod, type PublicLoginMethods } from '@/lib/orafo/contact-auth';
 
 type SessionContextValue = { session: Session; signOut: () => Promise<void>; refreshDeveloperAccess: () => Promise<boolean> };
 type Phase =
@@ -89,16 +90,82 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loginMethod, setLoginMethod] = useState<'password' | ContactMethod>('password');
+  const [methods, setMethods] = useState<PublicLoginMethods | null>(null);
+  const [methodsError, setMethodsError] = useState(false), [methodsVersion, setMethodsVersion] = useState(0);
+  const [contactAddress, setContactAddress] = useState(''), [contactCode, setContactCode] = useState('');
+  const [contactReceipt, setContactReceipt] = useState<ContactCodeReceipt | null>(null);
+  const [contactDeadline, setContactDeadline] = useState(0), [contactClock, setContactClock] = useState(Date.now());
+  const [contactMessage, setContactMessage] = useState('');
+  const contactTurn = useRef(0);
+  const contactSeconds = remainingCodeSeconds(contactDeadline, contactClock);
+  const mounted = useRef(true);
+  const signature = JSON.stringify([mode, variant, tab, name, password, confirm, token, loginMethod, contactAddress, contactCode, contactReceipt?.challengeId]);
+  const target = useRef({ signature });
+  if (target.current.signature !== signature) target.current = { signature };
+  const pending = useRef<{ target: typeof target.current } | null>(null);
+
+  function changeForm(update: () => void) {
+    // Invalidate synchronously, before an older response can commit between renders.
+    target.current = { signature };
+    pending.current = null;
+    contactTurn.current++;
+    setBusy(false);
+    update();
+  }
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; pending.current = null; contactTurn.current++; };
+  }, []);
+
+  useEffect(() => {
+    pending.current = null;
+    contactTurn.current++;
+    setBusy(false);
+  }, [mode, variant]);
 
   const setup = mode === "setup";
   const register = !setup && tab === "register";
+  const contactLogin = page && !setup && !register && loginMethod !== 'password';
   const code = tokenFrom(token);
   const invitation = preview?.token === code ? preview.invitation : null;
   const inspecting = !!code && inspectingToken === code;
   const needsConfirm = setup || register;
   const inviteBlocked = register && !!code && invitation !== null && invitation.status !== "active";
   const codeProblem = register ? invitationInputProblem(code) : "";
+  useEffect(() => {
+    if (!page || setup) return;
+    let current = true;
+    setMethodsError(false);
+    getPublicLoginMethods().then(value => { if (current) setMethods(value); }, () => { if (current) setMethodsError(true); });
+    return () => { current = false; };
+  }, [page, setup, methodsVersion]);
+  useEffect(() => { if (!contactDeadline) return; const timer = window.setInterval(() => setContactClock(Date.now()), 1000); return () => window.clearInterval(timer); }, [contactDeadline]);
+  function resetContact(next: 'password' | ContactMethod = loginMethod) {
+    changeForm(() => { setLoginMethod(next); setContactReceipt(null); setContactCode(''); setContactAddress(''); setError(''); setContactMessage(''); });
+  }
+  async function sendContactCode() {
+    if (busy || loginMethod === 'password' || contactSeconds > 0) return;
+    const problem = contactAddressProblem(loginMethod, contactAddress);
+    if (problem) { setError(problem); return; }
+    const turn = ++contactTurn.current;
+    setBusy(true); setError(''); setContactMessage(''); setContactReceipt(null); setContactCode('');
+    setContactDeadline(Date.now() + 60_000); setContactClock(Date.now());
+    try {
+      const receipt = await requestLoginCode(loginMethod, contactAddress);
+      if (contactTurn.current !== turn) return;
+      setContactReceipt(receipt); setContactDeadline(Date.now() + receipt.retryAfter * 1000); setContactClock(Date.now()); setContactMessage('验证码已发送。请使用已绑定此账号的地址，在五分钟内登录。');
+    } catch (failure) {
+      if (contactTurn.current === turn) {
+        if (failure instanceof OrafoApiError && failure.status === 400 && failure.code === 'invalid_argument') setContactDeadline(0);
+        setError(shownError(failure, '验证码发送结果无法确认，请稍后再获取。'));
+      }
+    }
+    finally { if (contactTurn.current === turn) setBusy(false); }
+  }
   function formProblem() {
+    if (contactLogin) return contactAddressProblem(loginMethod as ContactMethod, contactAddress) || (!contactReceipt ? '请先获取验证码' : Date.parse(contactReceipt.expiresAt) <= Date.now() ? '验证码已过期，请重新获取' : contactCodeProblem(contactCode));
     if (needsConfirm) {
       const problem = accountFormError(name, password, confirm);
       if (problem) return problem;
@@ -142,7 +209,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || pending.current) return;
     const problem = formProblem();
     if (problem) {
       setError(problem);
@@ -150,14 +217,22 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
     }
     setBusy(true);
     setError("");
+    const turn = ++contactTurn.current;
+    const attempt = { target: target.current };
+    pending.current = attempt;
+    const isCurrent = () => mounted.current && pending.current === attempt && target.current === attempt.target && contactTurn.current === turn;
     try {
-      if (register && code) onDone(await acceptInvitation({ token: code, name: name.trim(), password }));
-      else if (register) onDone(await registerAccount(name.trim(), password));
-      else onDone(setup ? await setupOwner(name.trim(), password) : await login(name.trim(), password));
+      const session = contactLogin
+        ? await loginContactCode(contactReceipt!.challengeId, contactCode, isCurrent)
+        : register && code
+        ? await acceptInvitation({ token: code, name: name.trim(), password, accountMode: 'new' }, isCurrent)
+        : register ? await registerAccount(name.trim(), password, isCurrent)
+        : setup ? await setupOwner(name.trim(), password, isCurrent) : await login(name.trim(), password, isCurrent);
+      if (isCurrent()) onDone(session);
     } catch (failure) {
-      setError(shownError(failure, setup ? "创建失败，请重试" : register ? "注册失败，请重试" : "登录或密码不正确，请重试"));
+      if (isCurrent()) setError(shownError(failure, setup ? "创建失败，请重试" : register ? "注册失败，请重试" : "登录或密码不正确，请重试"));
     } finally {
-      setBusy(false);
+      if (isCurrent()) { pending.current = null; setBusy(false); }
     }
   }
 
@@ -167,8 +242,8 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
       {page && <div className="auth-mobile-brand"><BrandMark compact /></div>}
       {page && mode === "login" && (
         <div className="auth-tabs" role="tablist" aria-label="账户入口">
-          <button type="button" role="tab" aria-selected={!register} className="auth-tab" onClick={() => { setTab("login"); setError(""); }}>登录</button>
-          <button type="button" role="tab" aria-selected={register} className="auth-tab" onClick={() => { setTab("register"); setError(""); }}>注册</button>
+          <button type="button" role="tab" aria-selected={!register} className="auth-tab" disabled={busy} onClick={() => { setTab("login"); resetContact('password'); }}>登录</button>
+          <button type="button" role="tab" aria-selected={register} className="auth-tab" disabled={busy} onClick={() => { setTab("register"); resetContact('password'); }}>注册</button>
         </div>
       )}
       <header className="auth-head">
@@ -180,12 +255,21 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
             : "登录后继续你的项目，未保存的修改会接着保留。"}</p>
       </header>
 
+      {page && !setup && !register && <>
+        {methods && (methods.email || methods.phone) && <div className="auth-login-methods" role="group" aria-label="登录方式">
+          <button type="button" aria-pressed={loginMethod === 'password'} disabled={busy} onClick={() => resetContact('password')}>账户密码</button>
+          {methods.email && <button type="button" aria-pressed={loginMethod === 'email'} disabled={busy} onClick={() => resetContact('email')}>邮箱验证码</button>}
+          {methods.phone && <button type="button" aria-pressed={loginMethod === 'phone'} disabled={busy} onClick={() => resetContact('phone')}>手机验证码</button>}
+        </div>}
+        {methodsError && <p className="auth-hint">其他登录方式暂时无法读取，可继续使用账户密码。<button type="button" className="auth-method-reload" onClick={() => setMethodsVersion(value => value + 1)}>重新读取</button></p>}
+      </>}
+
       {register && (
         <div className="auth-field">
           <label htmlFor={`${ids}-token`}>邀请码（选填）</label>
           <div className="auth-control">
             {icons.ticket}
-            <input id={`${ids}-token`} value={token} onChange={(event) => setToken(event.target.value)}
+            <input id={`${ids}-token`} value={token} disabled={busy} onChange={(event) => changeForm(() => setToken(event.target.value))}
               placeholder="可不填。有邀请码或链接再粘贴" autoComplete="off" spellCheck={false} autoFocus />
           </div>
           {inspecting && <span className="auth-hint">正在校验邀请码…</span>}
@@ -201,11 +285,16 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
         </div>
       )}
 
-      <div className="auth-field">
+      {contactLogin ? <>
+        <div className="auth-field"><label htmlFor={`${ids}-contact`}>{loginMethod === 'email' ? '已绑定邮箱' : '已绑定手机号'}</label><div className="auth-control"><input id={`${ids}-contact`} type={loginMethod === 'email' ? 'email' : 'tel'} autoComplete={loginMethod === 'email' ? 'email' : 'tel'} spellCheck={false} data-voice-ignore autoFocus maxLength={254} value={contactAddress} disabled={busy} placeholder={loginMethod === 'email' ? 'name@example.com' : '+8613800138000'} onChange={event => changeForm(() => { setContactAddress(event.target.value); setContactReceipt(null); setContactCode(''); setError(''); setContactMessage(''); })}/></div></div>
+        <div className="auth-field"><label htmlFor={`${ids}-contact-code`}>验证码</label><div className="auth-code-row"><div className="auth-control"><input id={`${ids}-contact-code`} inputMode="numeric" autoComplete="one-time-code" data-voice-ignore pattern="[0-9]{6}" maxLength={6} value={contactCode} disabled={busy || !contactReceipt} onChange={event => changeForm(() => setContactCode(event.target.value.replace(/\D/g, '')))}/></div><button type="button" className="auth-code-send" disabled={busy || contactSeconds > 0} onClick={() => void sendContactCode()}>{contactSeconds > 0 ? `${contactSeconds} 秒后重发` : contactReceipt ? '重新获取' : '获取验证码'}</button></div></div>
+        <p className="auth-hint">仅支持已绑定的账号。首次使用请先注册，再到个人中心绑定邮箱或手机。</p>
+        {contactMessage && <p className="auth-hint" role="status">{contactMessage}</p>}
+      </> : <><div className="auth-field">
         <label htmlFor={`${ids}-name`}>账户名</label>
         <div className="auth-control">
           {icons.user}
-          <input id={`${ids}-name`} autoFocus={!register} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="例如：李工" />
+          <input id={`${ids}-name`} autoFocus={!register} autoComplete="username" value={name} disabled={busy} onChange={(event) => changeForm(() => setName(event.target.value))} maxLength={80} placeholder="例如：李工" />
         </div>
       </div>
 
@@ -213,9 +302,9 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
         <label htmlFor={`${ids}-password`}>密码</label>
         <div className="auth-control has-toggle">
           {icons.lock}
-          <input id={`${ids}-password`} type={showPassword ? "text" : "password"} autoComplete={needsConfirm ? "new-password" : "current-password"}
-            value={password} onChange={(event) => setPassword(event.target.value)} placeholder={needsConfirm ? "输入新密码" : "输入密码"} />
-          <button type="button" className="auth-eye" aria-label={showPassword ? "隐藏密码" : "显示密码"} onClick={() => setShowPassword((value) => !value)}>
+          <input id={`${ids}-password`} data-voice-ignore type={showPassword ? "text" : "password"} autoComplete={needsConfirm ? "new-password" : "current-password"}
+            value={password} disabled={busy} onChange={(event) => changeForm(() => setPassword(event.target.value))} placeholder={needsConfirm ? "输入新密码" : "输入密码"} />
+          <button type="button" className="auth-eye" disabled={busy} aria-label={showPassword ? "隐藏密码" : "显示密码"} onClick={() => setShowPassword((value) => !value)}>
             {showPassword ? icons.eyeOff : icons.eye}
           </button>
         </div>
@@ -226,11 +315,12 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
           <label htmlFor={`${ids}-confirm`}>再输一次密码</label>
           <div className="auth-control">
             {icons.lock}
-            <input id={`${ids}-confirm`} type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+            <input id={`${ids}-confirm`} type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirm} disabled={busy} onChange={(event) => changeForm(() => setConfirm(event.target.value))} />
           </div>
           {confirm.length > 0 && confirm !== password && <span className="auth-hint auth-hint-warn">两次输入的密码不一致</span>}
         </div>
       )}
+      </>}
 
       {error && <p className="auth-error" role="alert">{error}</p>}
       <button type="submit" className="auth-submit" disabled={busy}>
@@ -239,7 +329,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
       {page && !setup && (
         <p className="auth-switch">
           {register ? "已经有账号了？" : "收到邀请码？"}
-          <button type="button" onClick={() => { setTab(register ? "login" : "register"); setError(""); }}>{register ? "返回登录" : "注册新账号"}</button>
+          <button type="button" disabled={busy} onClick={() => { setTab(register ? "login" : "register"); resetContact('password'); }}>{register ? "返回登录" : "注册新账号"}</button>
         </p>
       )}
       {setup && <p className="auth-note">账号和作品保存在当前工作室。</p>}

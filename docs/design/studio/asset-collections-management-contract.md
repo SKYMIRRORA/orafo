@@ -1,6 +1,6 @@
 # 素材集合管理设计合同
 
-2026-09-21。Root 批准[完整管理提案](../docs/asset-collection-management-proposal.md)的方案级 v2 子集，开始参考与生图。此记录不表示页面已经实现，PF18.1 继续 partial。
+2026-09-21。Root 批准[完整管理提案](../../studio/asset-collection-management-proposal.md)的方案级 v2 子集，开始参考与生图。此记录不表示页面已经实现，PF18.1 继续 partial。
 
 ## 参考与取舍
 

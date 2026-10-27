@@ -61,6 +61,53 @@
         ],
         "type": "object"
       },
+      "AccessTokenMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "enum": [
+              "read",
+              "write"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scope",
+          "expiresAt",
+          "revokedAt",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "AgentMediaAdmitRequest": {
         "additionalProperties": false,
         "description": "Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement.",
@@ -63372,6 +63419,92 @@
         ],
         "type": "object"
       },
+      "ContactCodeReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "challengeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "retryAfter": {
+            "const": 60,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "challengeId",
+          "expiresAt",
+          "retryAfter"
+        ],
+        "type": "object"
+      },
+      "ContactLoginMethods": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "password": {
+            "const": true,
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "password",
+          "email",
+          "phone"
+        ],
+        "type": "object"
+      },
+      "ContactLoginSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "emailEnabled": {
+            "type": "boolean"
+          },
+          "emailReady": {
+            "type": "boolean"
+          },
+          "emailReason": {
+            "type": "string"
+          },
+          "phoneEnabled": {
+            "type": "boolean"
+          },
+          "phoneReady": {
+            "type": "boolean"
+          },
+          "phoneReason": {
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "emailEnabled",
+          "phoneEnabled",
+          "emailReady",
+          "phoneReady",
+          "emailReason",
+          "phoneReason",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "ContextFenceV1": {
         "additionalProperties": false,
         "properties": {
@@ -74464,7 +74597,8 @@
           "purpose": {
             "enum": [
               "candidate_for_review",
-              "diagnostic_reference"
+              "diagnostic_reference",
+              "reviewed_writing_plan_v1"
             ],
             "type": "string"
           },
@@ -74717,6 +74851,85 @@
           {
             "if": {
               "properties": {
+                "writingPlanContext": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "writingPlanContext"
+              ]
+            },
+            "then": {
+              "properties": {
+                "candidateArtifactId": {
+                  "anyOf": [
+                    {
+                      "const": "",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expectedPlanRevision": {
+                  "format": "int64",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "planId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "planSelection": {
+                  "type": "null"
+                },
+                "recheckFindingIds": {
+                  "anyOf": [
+                    {
+                      "maxItems": 0,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "replaceTaskId": {
+                  "anyOf": [
+                    {
+                      "const": "",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reworkReceiptId": {
+                  "anyOf": [
+                    {
+                      "const": "",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "taskType": {
+                  "const": "episode.revise"
+                }
+              },
+              "required": [
+                "planId",
+                "expectedPlanRevision"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
                 "planId": {
                   "minLength": 1,
                   "type": "string"
@@ -74835,7 +75048,7 @@
             }
           }
         ],
-        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source. Only professional.script_reviewer may review the fixed same-author/same-plan/same-target complete artifact of professional.episode_writer through candidateReview v1; it must actually read both original source and typed candidate and cite separate real receipts. Only professional.episode_writer may perform receipt-scoped local rework of its own previous generation. Other candidate pairings and professional rework shortcuts remain unsupported. Handoff acceptance is not actual reading, canonical adoption, independent finding closure, media execution or permission to create another task. Optional project memory and curated knowledge require fixed enabled policies and explicit original complete-group pins; absence preserves original inputs. No professional task may generate or observe media or adopt output. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references retain the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate reports are unsupported. Each unresolved finding traces to an independent original review. Candidate patches are materialized from immutable bindings, never silently applied to the active document. Task-plan selection retains its validated original plan/step intent and current source pins; it does not admit a task. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not source versions. The professional writer-to-reviewer handoff checks current generation and source validity. The professional.episode_writer output is a writing plan, not canonical manuscript.",
+        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require an explicitly enabled role definition and actual scoped source. New bounded professional.episode_writer and candidate-review professional.script_reviewer tasks on a real structured script receive a server-derived ordinaryWritingWorkflow v1 binding; other professional tasks, mixed plans and legacy unmarked bindings retain the current developer gate. Only professional.script_reviewer candidateReview v1 and professional.episode_writer receipt-scoped local rework have text candidate adapters. No professional task may generate or observe media, or adopt output. Optional project memory and curated knowledge require the enabled fixed policy and original complete-group pins. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references must match the same original author, plan, current task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer and must exactly equal the current producer's entire frozen finding set; partial closures and aggregation of review reports are not supported. Candidate patches remain bound to their original immutable source. Omitted/empty/null branchId resolves the default branch. Null optional scalars decode to zero values. The professional.episode_writer output is an advisory writing plan, not canonical manuscript. Explicit writingPlanContext v1 is only for a new episode.revise task in the same original plan and target: the server proves the two current successful professional Runs, exact submitted final reports, actual complete source reads, valid lineage and the entire independent finding closure. The native writer must separately read the real canonical source and both fixed advisory reports through their issued tools. The reviewed_writing_plan_v1 handoff purpose admits only this context, never execution or adoption approval. Every new stage retains its own prepare/admit and budget; native script.recheck and complete-document CAS adoption remain mandatory, and stale upstream evidence is rejected again at final admission and adoption. Only professional.script_reviewer reviews the fixed same-author/same-plan/same-target professional.episode_writer artifact and cites separate real original-source and candidate read receipts. The writer previous generation remains diagnostic context. Task-plan selection preserves the validated original plan/step intent and source pins; selection does not admit a task.",
         "properties": {
           "branchId": {
             "anyOf": [
@@ -75278,6 +75491,16 @@
               "shot.revise"
             ],
             "type": "string"
+          },
+          "writingPlanContext": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DramaProductionWritingPlanContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -75364,6 +75587,10 @@
               }
             ]
           },
+          "ordinaryWritingWorkflow": {
+            "format": "int64",
+            "type": "integer"
+          },
           "preparationPolicy": {
             "$ref": "#/components/schemas/DramaPreparePolicy"
           },
@@ -75385,6 +75612,16 @@
           },
           "roleId": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -75463,6 +75700,16 @@
           },
           "targetTaskType": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -75533,6 +75780,29 @@
           "inputDigest",
           "findingIds",
           "reason"
+        ],
+        "type": "object"
+      },
+      "DramaProductionWritingPlanContext": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reviewArtifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "artifactId",
+          "reviewArtifactId"
         ],
         "type": "object"
       },
@@ -272362,6 +272632,68 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin": {
+        "additionalProperties": false,
+        "properties": {
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "reportDigest": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId",
+          "generation",
+          "runId",
+          "inputDigest",
+          "reportDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "reviewArtifactId": {
+            "type": "string"
+          },
+          "reviewer": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceDigest": {
+            "type": "string"
+          },
+          "writer": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "artifactId",
+          "reviewArtifactId",
+          "writer",
+          "reviewer",
+          "sourceDigest"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference": {
         "additionalProperties": false,
         "properties": {
@@ -286362,6 +286694,16 @@
           },
           "taskType": {
             "type": "string"
+          },
+          "writingPlanContext": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaWritingPlanContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -286447,6 +286789,10 @@
               }
             ]
           },
+          "ordinaryWritingWorkflow": {
+            "format": "int64",
+            "type": "integer"
+          },
           "preparationPolicy": {
             "$ref": "#/components/schemas/DramaPreparePolicy"
           },
@@ -286468,6 +286814,16 @@
           },
           "roleId": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -286546,6 +286902,16 @@
           },
           "targetTaskType": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -286764,6 +287130,27 @@
           "taskType",
           "goal",
           "dependsOn"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaWritingPlanContext": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "reviewArtifactId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "artifactId",
+          "reviewArtifactId"
         ],
         "type": "object"
       },
@@ -335791,6 +336178,31 @@
         ],
         "type": "object"
       },
+      "VerifiedLoginContact": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "email",
+              "phone"
+            ],
+            "type": "string"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "address",
+          "verifiedAt"
+        ],
+        "type": "object"
+      },
       "WaveformAlgorithm": {
         "additionalProperties": false,
         "properties": {
@@ -336966,6 +337378,414 @@
         }
       ]
     },
+    "/auth/code/login": {
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "challengeId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "code": {
+                    "pattern": "^[0-9]{6}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "challengeId",
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [],
+        "summary": "Consume an original contact challenge and create a session"
+      }
+    },
+    "/auth/code/request": {
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maxLength": 254,
+                    "type": "string"
+                  },
+                  "method": {
+                    "enum": [
+                      "email",
+                      "phone"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "method",
+                  "address"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactCodeReceipt"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [],
+        "summary": "Request login code for an already linked contact"
+      }
+    },
+    "/auth/contacts": {
+      "get": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/VerifiedLoginContact"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read only my verified login contacts"
+      },
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "challengeId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "code": {
+                    "pattern": "^[0-9]{6}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "challengeId",
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedLoginContact"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Verify and explicitly bind or replace my login contact"
+      }
+    },
+    "/auth/contacts/code": {
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maxLength": 254,
+                    "type": "string"
+                  },
+                  "method": {
+                    "enum": [
+                      "email",
+                      "phone"
+                    ],
+                    "type": "string"
+                  },
+                  "password": {
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "method",
+                  "address",
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactCodeReceipt"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Reauthenticate password and send a contact binding code"
+      }
+    },
+    "/auth/contacts/{method}/remove": {
+      "parameters": [],
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "method",
+            "required": true,
+            "schema": {
+              "enum": [
+                "email",
+                "phone"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "password": {
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "removed": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Reauthenticate password and remove my login contact"
+      }
+    },
     "/auth/login": {
       "post": {
         "requestBody": {
@@ -337023,6 +337843,114 @@
         "summary": "Authenticate or initialize local owner"
       }
     },
+    "/auth/login-settings": {
+      "get": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactLoginSettings"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read product-administrator login settings and sender readiness"
+      },
+      "put": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emailEnabled": {
+                    "type": "boolean"
+                  },
+                  "expectedRevision": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "phoneEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "emailEnabled",
+                  "phoneEnabled"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactLoginSettings"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Save independent login switches with revision check"
+      }
+    },
     "/auth/logout": {
       "post": {
         "requestBody": {
@@ -337070,6 +337998,43 @@
           }
         },
         "summary": "Revoke current session"
+      }
+    },
+    "/auth/methods": {
+      "get": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactLoginMethods"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [],
+        "summary": "Read currently available login methods"
       }
     },
     "/auth/profile": {
@@ -337333,6 +338298,10 @@
                       "items": {
                         "additionalProperties": false,
                         "properties": {
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
                           "expiresAt": {
                             "format": "date-time",
                             "type": "string"
@@ -337368,7 +338337,8 @@
                           "name",
                           "scope",
                           "expiresAt",
-                          "revokedAt"
+                          "revokedAt",
+                          "createdAt"
                         ],
                         "type": "object"
                       },
@@ -337404,6 +338374,10 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "clientRequestId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -337430,8 +338404,116 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed",
+                        "token"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed"
+                      ],
+                      "type": "object"
+                    }
+                  ]
                 }
               }
             },
@@ -337441,8 +338523,116 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed",
+                        "token"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed"
+                      ],
+                      "type": "object"
+                    }
+                  ]
                 }
               }
             },
@@ -337459,7 +338649,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Issue a 30-day token for the authenticated owner; secret returned once"
+        "summary": "Issue a 30-day token; clientRequestId reuses the original metadata and never returns its secret again"
       }
     },
     "/auth/tokens/{tokenID}": {
@@ -337495,7 +338685,32 @@
             "description": "Structured error"
           }
         },
-        "summary": "Revoke own API token"
+        "summary": "Any active member with a writable session may revoke their own API token"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenMetadata"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read original own API token metadata without its secret or hash"
       },
       "parameters": [
         {
@@ -344475,6 +345690,10 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "clientRequestId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
                   "expiresInHours": {
                     "maximum": 168,
                     "minimum": 1,
@@ -344503,24 +345722,50 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "acceptUrl": {
-                      "type": "string"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "acceptUrl": {
+                          "type": "string"
+                        },
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "token",
+                        "acceptUrl",
+                        "replayed"
+                      ],
+                      "type": "object"
                     },
-                    "invitation": {
-                      "$ref": "#/components/schemas/Invitation"
-                    },
-                    "token": {
-                      "type": "string"
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "replayed"
+                      ],
+                      "type": "object"
                     }
-                  },
-                  "required": [
-                    "invitation",
-                    "token",
-                    "acceptUrl"
-                  ],
-                  "type": "object"
+                  ]
                 }
               }
             },
@@ -344530,24 +345775,50 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "acceptUrl": {
-                      "type": "string"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "acceptUrl": {
+                          "type": "string"
+                        },
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "token",
+                        "acceptUrl",
+                        "replayed"
+                      ],
+                      "type": "object"
                     },
-                    "invitation": {
-                      "$ref": "#/components/schemas/Invitation"
-                    },
-                    "token": {
-                      "type": "string"
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "replayed"
+                      ],
+                      "type": "object"
                     }
-                  },
-                  "required": [
-                    "invitation",
-                    "token",
-                    "acceptUrl"
-                  ],
-                  "type": "object"
+                  ]
                 }
               }
             },
@@ -344564,7 +345835,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Owner creates a revocable, one-use invitation; token returned once"
+        "summary": "Owner creates a one-use invitation; clientRequestId recovers original metadata without returning its token again"
       }
     },
     "/invitations/accept": {
@@ -344575,6 +345846,13 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "accountMode": {
+                    "enum": [
+                      "existing",
+                      "new"
+                    ],
+                    "type": "string"
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -344631,7 +345909,7 @@
           }
         },
         "security": [],
-        "summary": "Atomically consume invitation, join account, and create browser session"
+        "summary": "Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior"
       }
     },
     "/invitations/inspect": {
@@ -344724,6 +346002,31 @@
           }
         },
         "summary": "Owner revokes an unused invitation"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invitation"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads an original invitation metadata without token, link, or hash"
       },
       "parameters": [
         {
@@ -346298,6 +347601,31 @@
       }
     },
     "/members/{memberID}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read an original member in the current workspace"
+      },
       "parameters": [
         {
           "in": "path",
@@ -346320,7 +347648,8 @@
                     "type": "boolean"
                   },
                   "expectedRevision": {
-                    "format": "int64",
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
                     "type": "integer"
                   },
                   "role": {
@@ -346333,7 +347662,9 @@
                     "type": "string"
                   }
                 },
-                "required": [],
+                "required": [
+                  "expectedRevision"
+                ],
                 "type": "object"
               }
             }
@@ -346362,7 +347693,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Owner changes a member; preserves last active owner and revokes disabled credentials"
+        "summary": "Owner changes ordinary roles or enabled status with a positive expectedRevision; ownership transfer is unsupported, and last active owner is preserved"
       }
     },
     "/messages": {
@@ -388709,7 +390040,7 @@
     },
     "/runtime/plans": {
       "get": {
-        "description": "Checks current project and production read authority; branchId omission selects only the default branch. There is no pagination parameter. JSON request bodies are limited to 256KiB and reject unknown fields. Project reads check current access; writes additionally check project authoring/production authority. Cookie writes require CSRF; read/write-scoped bearer tokens follow the platform access middleware.",
+        "description": "Checks current project and production read authority; branchId omission selects only the default branch. There is no pagination parameter. Professional plans requiring a developer are omitted only after a definite developer-required rejection; restrictedProfessionalPlans counts that gap within the same bounded 100-plan window. Global authorization, database and transport errors are not hidden. JSON request bodies are limited to 256KiB and reject unknown fields. Project reads check current access; writes additionally check project authoring/production authority. Cookie writes require CSRF; read/write-scoped bearer tokens follow the platform access middleware.",
         "parameters": [
           {
             "in": "query",
@@ -388743,6 +390074,11 @@
                         "$ref": "#/components/schemas/RuntimeWorkflowProductionPlan"
                       },
                       "type": "array"
+                    },
+                    "restrictedProfessionalPlans": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "integer"
                     }
                   },
                   "required": [

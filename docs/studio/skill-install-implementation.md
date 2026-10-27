@@ -1,6 +1,6 @@
 # 项目方法安装与固定依赖
 
-2026-09-21，AI08 / PF19.3 当前子集。设计合同见 [skill-install-contract](../design/skill-install-contract.md)，验收与根审见 [实机 README](../evidence/skill-install-live/README.md)。生产是否发布以对应生产证据为准。
+2026-09-21，AI08 / PF19.3 当前子集。设计合同见 [skill-install-contract](../design/studio/skill-install-contract.md)，验收与根审见 [实机 README](../evidence/skill-install-live/README.md)。生产是否发布以对应生产证据为准。
 
 ## 对象与命令
 
