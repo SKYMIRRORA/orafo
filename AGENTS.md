@@ -29,6 +29,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-27，R-1018-14部署：用户已明确授权部署，须核actual运行源与现有MCP配置并备份、可逆窄更新，保其他工具/服务/数据；CLI安装/stdio发现/实际API兼容分开验，原权限/费用/采用/unknown保持，不发新收费生成。
+
 - 2026-10-26，R09/R03最终整合：64已取GitHub分支/235交接版本按原话归属，后到完整CLI/R07/G5/安全/UI/film已接；最终验证与具体skip分列看R09总汇。专业plan不是canonical，原生修稿/recheck/CAS桥仍未实施；成片5680未批/听审创作未过、共享部署未冒验。原WIP/R12/unknown与费用采用保持，Git交付必须实际推送回读。
 
 
