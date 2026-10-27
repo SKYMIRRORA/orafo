@@ -1595,3 +1595,5 @@ description: chronological action log per session, consolidated weekly
 | 16:50 | 修好 #messages 打不开 | web/components/local-utility-workbench.tsx | 卡住的 Vite 已换掉；补回 qrcode@1.5.4；消息中心已打开，收件箱为空 | ~4000 |
 
 | 17:00 | 去掉空白画布「已打开」提示 | web/app/page.tsx | 空白打开不再 toast；新建项目仍提示已创建 | ~2500 |
+
+| 17:12 | R-1027-06 空白画布进来不再显示空草稿「已保存」和「重新读取」 | web/components/canvas/conversation-history.tsx | 11项对话记录测试通过；有未发送文字时仍显示 | ~2000 |

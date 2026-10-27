@@ -2,6 +2,17 @@
   "version": 1,
   "bugs": [
     {
+      "id": "blank-canvas-draft-banner-20261027",
+      "timestamp": "2026-10-27T09:12:00.000Z",
+      "error_message": "空白画布一进来就显示「草稿已保存到服务器」和「重新读取」",
+      "file": "web/components/canvas/conversation-history.tsx",
+      "root_cause": "欢迎页上方始终挂着对话记录控件。空草稿保存成功后仍显示状态，重新读取按钮也一直在。",
+      "fix": "没有未发送文字、冲突或读失败时不显示这块。写了还没发送的内容仍提示已保存，读失败时仍可重新读取。草稿继续保存。",
+      "tags": ["R-1027-06", "canvas", "draft"],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T09:12:00.000Z"
+    },
+    {
       "id": "blank-canvas-opened-toast-20261027",
       "timestamp": "2026-10-27T08:55:00.000Z",
       "error_message": "空白画布每次打开都弹出「已打开」",

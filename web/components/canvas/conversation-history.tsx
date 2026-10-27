@@ -50,6 +50,15 @@ function ArchiveOperationStatus({history,active=true,hostKey='current'}:{history
  </div>;
 }
 
+const quietDraftStatuses = new Set(['saved', 'local', 'syncing', 'loading', 'disabled']);
+function draftIsQuiet(draft: ConversationDraftStatusProps | undefined) {
+ if (!draft) return true;
+ const { snapshot, server } = draft;
+ if (snapshot.error || snapshot.alternatives.length || snapshot.sourceChanged) return false;
+ if ((snapshot.text || server?.text || '').trim()) return false;
+ if (server?.error || server?.conflict) return false;
+ return !server || quietDraftStatuses.has(server.status);
+}
 export function ConversationRecordControls({ history, onLoadOlder }: { history?: NodeConversationHistoryControls; onLoadOlder?: HistoryCallback }) {
  const exportRoot=useRef<HTMLDivElement>(null),exportVersion=useRef(0),exportKey=useRef(history?.exportKey);
  const exportController=useRef<AbortController|null>(null);
@@ -61,6 +70,10 @@ export function ConversationRecordControls({ history, onLoadOlder }: { history?:
  useLayoutEffect(()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;setExporting(null);setExportError('');setExportNotice('');},[history?.exportKey,active,hostKey]);
  useEffect(()=>()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;},[]);
  if (!history) return null;
+ const quiet = draftIsQuiet(history.draft);
+ const showRefresh = !!history.onRefresh && (!quiet || !!history.error || !!history.olderError || !!history.hasOlder || !!history.readOnlyReason || history.coverage === 'legacy_partial');
+ const idle = quiet && !showRefresh && !history.loading && !history.loadingOlder && !history.error && !history.olderError && !history.hasOlder && !history.readOnlyReason && history.coverage !== 'legacy_partial' && !history.legacyAvailable && !history.onExport && !history.archiveSelection && !history.archivePending && !history.archiveError && !history.archiveNotice;
+ if (idle) return null;
  const exportMessages=async(format:'json'|'markdown')=>{
   if(!history.onExport||!history.exportKey||exporting||!active)return;
   const version=++exportVersion.current,key=history.exportKey,epoch=owner.current.epoch,controller=new AbortController();exportController.current=controller;
@@ -72,14 +85,14 @@ export function ConversationRecordControls({ history, onLoadOlder }: { history?:
  };
  const refresh = () => { void Promise.resolve(history.onRefresh?.()).catch(() => undefined); };
  return <div ref={exportRoot} className="node-conversation-record-controls">
-  {history.draft && <ConversationDraftStatus {...history.draft} />}
+  {history.draft && !quiet && <ConversationDraftStatus {...history.draft} />}
   {history.loading && <p role="status"><LoaderCircle size={13} className="animate-spin" />正在读取原对话…</p>}
   {history.coverage === 'legacy_partial' && <p className="node-conversation-coverage">旧版记录可能不完整，早期缺失内容无法还原。作者未知的记录已单独标明。</p>}
   {history.readOnlyReason && <p role="status">{history.readOnlyReason}</p>}
   {history.error && <p role="alert">{history.error}</p>}
   <div className="node-conversation-record-actions">
    {history.hasOlder && <button type="button" disabled={history.loading || history.loadingOlder} onClick={() => { void Promise.resolve((onLoadOlder ?? history.onLoadOlder)?.()).catch(() => undefined); }}>{history.loadingOlder ? '正在读取更早记录…' : '查看更早记录'}</button>}
-   {history.onRefresh && <button type="button" disabled={history.loading || history.importing} onClick={refresh}>重新读取</button>}
+   {showRefresh && <button type="button" disabled={history.loading || history.importing} onClick={refresh}>重新读取</button>}
    {history.legacyAvailable && history.onImportLegacy && <button type="button" disabled={history.importing || history.loading} onClick={() => { void Promise.resolve(history.onImportLegacy?.()).catch(() => undefined); }}>{history.importing ? '正在保存旧版记录…' : '保存并读取旧版记录'}</button>}
    {history.onExport&&<><button type="button" disabled={!history.exportKey||history.loading||history.importing||!!exporting} onClick={()=>{void exportMessages('json');}}>{exporting==='json'?'正在核对导出…':'导出消息 JSON'}</button><button type="button" disabled={!history.exportKey||history.loading||history.importing||!!exporting} onClick={()=>{void exportMessages('markdown');}}>{exporting==='markdown'?'正在核对导出…':'导出消息 Markdown'}</button></>}
    {history.archiveSelection&&<ArchiveThreadAction history={history} {...history.archiveSelection} active={active} hostKey={hostKey}/>}

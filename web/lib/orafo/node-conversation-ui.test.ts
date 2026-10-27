@@ -88,6 +88,16 @@ describe('node conversation history UI', () => {
   expect(html).toContain('重新读取'); expect(html).toContain('历史范围已过期'); expect(html).toContain('原任务待核对'); expect(read).not.toHaveBeenCalled();
  });
 
+ it('keeps a saved empty draft quiet until there is text or something to recover', () => {
+  const refresh = vi.fn();
+  const empty = renderToStaticMarkup(createElement(ConversationRecordControls, { history: { onRefresh: refresh, draft: { snapshot: { text: '', saved: true, error: null, alternatives: [] }, onRestore: noOp, server: { ...disabledInputDraftSnapshot, status: 'saved', text: '', refresh: async () => undefined, chooseLocal: noOp, chooseRemote: noOp } } } }));
+  expect(empty).toBe('');
+  expect(refresh).not.toHaveBeenCalled();
+  const written = renderToStaticMarkup(createElement(ConversationRecordControls, { history: { onRefresh: refresh, draft: { snapshot: { text: '还没发送', saved: true, error: null, alternatives: [] }, onRestore: noOp, server: { ...disabledInputDraftSnapshot, status: 'saved', text: '还没发送', refresh: async () => undefined, chooseLocal: noOp, chooseRemote: noOp } } } }));
+  expect(written).toContain('草稿已保存到服务器');
+  expect(written).toContain('重新读取');
+ });
+
  it('distinguishes client notices and unattributed legacy messages from model receipts', () => {
   const notice = renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { role: 'agent', text: '提示', source: 'client_notice' } }));
   const legacy = renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { role: 'user', text: '旧话', source: 'legacy' } }));
