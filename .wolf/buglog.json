@@ -21587,6 +21587,372 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "user-management-merge-command-identity-20261026",
+      "timestamp": "2026-10-27T04:40:10.128Z",
+      "error_message": "git merge --no-commit refused because committer identity was unknown.",
+      "file": "task-local Git merge command",
+      "root_cause": "Command-level identity was provided for commit but omitted for the subsequent merge command, which also requires identity.",
+      "fix": "Repeat the normal merge with the same command-level approved identity; do not change global Git config, reset the tree or alter another merge.",
+      "tags": [
+        "R-1026-08",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:40:10.128Z"
+    },
+    {
+      "id": "user-management-parallel-projection-test-20261026",
+      "timestamp": "2026-10-27T04:40:10.128Z",
+      "error_message": "Merged npm release check rejected a stale feature projection.",
+      "file": "scripts/check-release.test.mjs; docs/design/feature-progress",
+      "root_cause": "Root started a read-only whole-suite check concurrently with required projection mutation.",
+      "fix": "Finish projection generation/check first, then rerun the full npm suite sequentially:155 scripts,385 CLI and4518 Web pass; retain original failure.",
+      "tags": [
+        "R-1026-08",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:40:10.128Z"
+    },
+    {
+      "id": "user-management-merge-ledger-duplicate-20261026",
+      "timestamp": "2026-10-27T04:33:44.837Z",
+      "error_message": "Merged feature build rejected duplicate requirement R-1026-07.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "The manual insertion conflict retained both the updated continuing R07 row and the incoming historical R07 row.",
+      "fix": "Keep the current continuing row as the unique canonical R07 requirement, preserve the earlier source and validation history in the fixed R07 handoff and parent commits, and retain all new R27/R08 rows. Regenerate projections from canonical requirements.",
+      "tags": [
+        "R-1026-08",
+        "merge",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:33:44.837Z"
+    },
+    {
+      "id": "user-management-result-outside-viewport-20261026",
+      "timestamp": "2026-10-27T04:31:44.487Z",
+      "error_message": "Successful short-screen key creation left the one-time result above the current scrolled form.",
+      "file": "web/components/account-access.tsx; e2e/user-management.spec.ts",
+      "root_cause": "DOM content assertions did not verify the user could see the newly inserted result after submitting the lower form.",
+      "fix": "Capture the current identity/dialog/result and focus the read-only result then scroll it into view synchronously; stale generations cannot focus a new dialog. Three-width ordinary App assertions now require full viewport visibility and focus; rebuilt App verification follows merge.",
+      "tags": [
+        "R-1026-08",
+        "interaction",
+        "viewport"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:31:44.487Z"
+    },
+    {
+      "id": "user-management-management-feature-anchors-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Projection generation rejected an outdated IssueToken signature anchor and a new module without operation details.",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "The source signature changed and the new R08 module needed actual operation registration.",
+      "fix": "Update only the exact anchor and register ten source-backed operations with seven relations; build/check now reports 122 modules,117 requirements,850 operations,376 relations.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-app-read-retry-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "App read-error case failed twice while expecting one injected 503 to remain visible.",
+      "file": "e2e/user-management-fixtures.ts",
+      "root_cause": "The existing HTTP client safely retries GET once, consuming the single fixture failure.",
+      "fix": "Inject two consecutive 503s for the explicit refresh; the same frozen production bundle passes the original error/retry assertions without production, timeout or skip changes.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-catalog-order-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Catalog check rejected the three newly registered recovery GETs before static contracts were regenerated; a later shell lacked go.exe on PATH.",
+      "file": "backend/openapi.json; packages/cli/src/catalog.mjs",
+      "root_cause": "Root invoked the consumer before Go contract generation, then omitted the task-local cached Go PATH in a new command.",
+      "fix": "Generate Go contracts, OpenAPI types and CLI catalog in dependency order and use explicit cached Go path; actual 808 routes/operations and old methods match. No speculative product method change.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-test-oracles-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Initial regressions read nested error.code instead of top-level code and compared equivalent RFC3339 timestamps as strings.",
+      "file": "backend/internal/httpapi/user_management_test.go",
+      "root_cause": "Test oracles did not match the actual error envelope and timezone representation.",
+      "fix": "Correct only the test oracle, parse timestamps and compare instants; original failures retained and exact regression groups pass.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-invitation-target-late-auth-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Old invitation inspection/acceptance and AuthForm replies could mutate a newer target or activate an obsolete session.",
+      "file": "web/components/invite-accept.tsx; web/components/auth-gate.tsx; web/lib/orafo/auth.ts",
+      "root_cause": "Requests did not capture the actual current hash/form target through the final session side effect.",
+      "fix": "Guard target, input generation, mounted lifetime and authIntent before CSRF/session/notice/onDone. Two invitation-target and three AuthForm true red cases now pass. Browser Set-Cookie remains an acknowledged original-outcome boundary.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-late-response-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Old initial reads removed newly issued keys and late creation replies rendered secrets after closing and reopening.",
+      "file": "web/components/account-access.tsx",
+      "root_cause": "Read/mutation generations and dialog identity lifetime were not fenced independently.",
+      "fix": "Red component cases now pass with identity/open generations, per-channel invalidation, write exclusion and secret lifetime guards; ordinary App covers route-away and recovery.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-create-original-recovery-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Lost invitation/key creation responses lacked exact original-ID recovery and could lead to duplicate creation.",
+      "file": "backend/internal/data/user_management.go; web/lib/orafo/account-access-state.ts",
+      "root_cause": "Creation had no caller-frozen identity or nonsecret pending journal.",
+      "fix": "Support optional clientRequestId stored as original record ID; same actor/workspace/normalized request replays metadata only. Browser persists only a nonsecret intent before sending and recovers with GET, never automatic POST.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-invitation-account-intent-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Invitation acceptance could infer new account creation from a mistyped existing account name and used a separate password-attempt path.",
+      "file": "backend/internal/data/members.go; web/components/invite-accept.tsx",
+      "root_cause": "The original auto account mode did not encode user intent and did not share the login attempt window.",
+      "fix": "Add optional existing/new mode with legacy omission compatibility and reuse existing login-attempt accounting. Explicit new registration and concurrent-name regressions pass.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-own-key-write-scope-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Revoking an own key did not consistently enforce the current credential write scope.",
+      "file": "backend/internal/httpapi/members.go",
+      "root_cause": "The handler used identity without the centralized credential scope requirement.",
+      "fix": "Require an active current membership and writable cookie or bearer, retaining own-key and current-workspace checks; read-scope rejects and viewer/reviewer can revoke own credentials.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-member-write-boundaries-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Member mutation accepted omitted revisions and ordinary role changes could allocate a second owner.",
+      "file": "backend/internal/data/members.go; backend/internal/httpapi/members.go",
+      "root_cause": "Generic role transitions mixed ownership with ordinary seat admission; CAS was optional.",
+      "fix": "Require positive integer expectedRevision; reject owner transitions in the ordinary endpoint, preserve existing multi-owner rows and last-active-owner protection. Real PostgreSQL/HTTP regressions pass.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "audit-upload-pause-before-write-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Paused text upload still created a reference/upload after a late snapshot/command; checking callback abort still completed.",
+      "file": "web/lib/orafo/media-library.ts; web/lib/orafo/media-library.test.ts",
+      "root_cause": "Abort was checked before asynchronous reads and progress callbacks, not again before the next write.",
+      "fix": "Three real-function red cases, then checks after snapshot, reference command and checking callback.39 related cases pass; original entity/upload IDs and confirmed parts remain, explicit resume does not retransmit.",
+      "tags": [
+        "upload",
+        "cancellation",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "cli-wait-timer-overflow-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Oversized safe-integer wait controls became1ms timers; actual original Run performed3GETs in7ms with TimeoutOverflowWarning.",
+      "file": "packages/cli/src/workflows.mjs; packages/cli/src/intent-store.mjs",
+      "root_cause": "Integer validation lacked Node signed-int32 timer maximum, and recover validated only after original identity reads.",
+      "fix": "One shared2147483647ms bound, checked by both wait settings and recover before any request.2 original red cases,62 direct regressions pass0skip; defaults/legal maximum/original IDs retained.",
+      "tags": [
+        "cli",
+        "timer",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "private-original-cache-identity-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "After A primed a private asset, B or revoked A received cached200 bytes while forced network correctly returned404/401.",
+      "file": "backend/internal/httpapi/server.go; backend/internal/httpapi/asset_file_response.go",
+      "root_cause": "Stable authenticated original URL used private,max-age3600; ServeContent removed Cache-Control on416.",
+      "fix": "Private response writer enforces no-store/nosniff at final status including200/206/304/416/errors, retainingRange/ETag. Real isolated PG/browser red-green: next default fetch reaches server and denies B/revoked A. Prior downloaded bytes/old cache are not retroactively erased.",
+      "tags": [
+        "privacy",
+        "http-cache",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "legacy-upload-storage-admission-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Legacy multipart returned201 for81B PNG at80B used/80B quota; asset count1to2 and usage80to161. Mask path had the same gap.",
+      "file": "backend/internal/data/asset_upload_publication.go; backend/internal/assets/upload_publication.go; backend/internal/assets/service.go; backend/internal/assets/auxiliary.go",
+      "root_cause": "Legacy validated registration formally published CAS/S3 before command execution without current workspace capacity admission.",
+      "fix": "Verified HTTP-only command bridge reuses workspace quota lock/original receipt; capacity before formal publisher, all SQL guards before finish, workspace-project-CAS order. Includes normal/mask, parallel projects, same-op full-quota replay, SQL/publish rollback and unchanged resumable reservation. No migration/provider authority expansion; DB/S3 uncertainty retains original op/CAS.",
+      "tags": [
+        "storage",
+        "quota",
+        "idempotency",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "message-spa-compose-loss-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Ordinary App new/existing message inputs vanished after Messages-Projects-Messages without a discard decision.",
+      "file": "web/components/platform-messages.tsx; web/lib/orafo/message-compose-draft.ts",
+      "root_cause": "Composer only lived in mounted component state; beforeunload did not run for SPA navigation.",
+      "fix": "Reuse scoped LocalEditorDraftStore plus same-tab RAM cache, preserve original clientRequestId/revision/base; pending journal priority and synchronous owner boundary; stale reply cannot clear a new draft or continue publish.2 ordinary App baseline reds; final14 App cases pass0skip with889source hashes stable,51 direct tests pass.",
+      "tags": [
+        "messages",
+        "draft",
+        "R-1026-07",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "message-pending-update-clear-client-id-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Initial draft retention patch could revive an already confirmed update after explicit recovery.",
+      "file": "web/lib/orafo/message-compose-draft.ts; web/components/platform-messages.tsx",
+      "root_cause": "Update journal carries a temporary clientRequestId absent from the original edit; matching it as create prevented clearing the exact confirmed draft.",
+      "fix": "Compare update by original message ID, expected revision and every input field; create additionally requires original clientRequestId. Actual helper and frozen first App build reproduce red; final helper and ordinary App recovery pass, preserving newer/foreign drafts.",
+      "tags": [
+        "messages",
+        "recovery",
+        "R-1026-07",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "audit-message-mobile-fixture-refresh-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "First green App run11pass/2fail before mobile existing-message editing reached its assertion.",
+      "file": "e2e/message-draft-recovery.spec.ts; e2e/help-test-fixtures.ts",
+      "root_cause": "Test attempted desktop refresh control which existing mobile CSS intentionally hides.",
+      "fix": "Keep failure artifacts; seed managed messages in the original GET fixture before App load. Do not change product layout, assertion, timeout or skip. Final frozen14App cases pass.",
+      "tags": [
+        "test-fixture",
+        "mobile",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "audit-message-markdown-state-seed-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Existing SSR composer test failed after compose state gained an identity frame.",
+      "file": "web/lib/orafo/markdown-integration.test.ts",
+      "root_cause": "Test seeded raw Compose by useState ordinal instead of preserving the real initializer envelope.",
+      "fix": "Invoke initializer and seed only its value, preserving frame and all original Markdown/body4000/security assertions; adapter failure kept separately from product reds.",
+      "tags": [
+        "test-fixture",
+        "markdown",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "audit-legacy-quota-fixture-origin-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "First legacy quota probe returned403, before reaching quota.",
+      "file": ".local/engineering-audit/media-audit",
+      "root_cause": "Owned test API8898 had not allowed its own isolated browser Origin.",
+      "fix": "Add only that fixture loopback origin and preserve403 evidence; same original full-quota request then proves201red and400green. No production CORS rule change.",
+      "tags": [
+        "test-fixture",
+        "origin",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "audit-upload-neighbor-ffprobe-path-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Two adjacent WAV regressions initially failed media_probe_failed in the owned subprocess.",
+      "file": "backend/internal/httpapi/uploads_test.go",
+      "root_cause": "The subprocess PATH did not include existing ffmpeg/ffprobe tools.",
+      "fix": "Preserve initial failures; prepend only the verified existing9.0.2tools directory to the owned subprocess, without modifying original tools/runtime, then repeat the exact failed cases.",
+      "tags": [
+        "test-environment",
+        "ffprobe",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "audit-asset-publication-json-test-helper-20261026",
+      "timestamp": "2026-10-27T01:56:58.677Z",
+      "error_message": "Initial new final-SQL-failure test did not compile.",
+      "file": "backend/internal/data/asset_upload_publication_test.go",
+      "root_cause": "Fixture referenced a nonexistent JSON helper.",
+      "fix": "Use json.Marshal and rerun exact real-PG publication/archive/reuse group:3top pass0skip. No product assertion weakened.",
+      "tags": [
+        "test-fixture",
+        "compile",
+        "R-1026-07"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:56:58.677Z"
     }
   ]
 }

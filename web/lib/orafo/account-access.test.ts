@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { accessKeyNameError, accountFormError, readAccessKeys, readCreatedInvitation, readInvitationPreview, readInviteToken, readIssuedAccessKey, readMembers } from "./account-access";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { api } from './http';
+import { acceptInvitation, accessKeyNameError, accountFormError, createInvitation, issueAccessKey, readAccessKeyCreation, readAccessKeys, readCreatedInvitation, readInvitationPreview, readInviteToken, readIssuedAccessKey, readMembers, readOriginalAccessKey, readOriginalInvitation, readOriginalMember } from "./account-access";
 
 const secret = "plain-token-value";
+afterEach(() => vi.restoreAllMocks());
 
 describe("account access readers", () => {
   it("lists keys without keeping a secret that should not be in the list", () => {
@@ -14,6 +16,18 @@ describe("account access readers", () => {
   it("keeps a newly issued secret only on the issue result", () => {
     expect(readIssuedAccessKey({ id: "key", name: "脚本", scope: "write", expiresAt: "2026-11-17T00:00:00Z", token: secret })?.token).toBe(secret);
     expect(readIssuedAccessKey({ id: "key", name: "脚本", scope: "write", expiresAt: "2026-11-17T00:00:00Z" })).toBeNull();
+  });
+  it('accepts metadata-only replay responses without resurrecting one-time secrets', () => {
+    const key = { id: 'key', name: '脚本', scope: 'read', expiresAt: '2026-11-17T00:00:00Z', revokedAt: null };
+    expect(readAccessKeyCreation({ ...key, replayed: true, token: secret })).toEqual({ ...key, replayed: true, token: null });
+    expect(readAccessKeyCreation(key)).toBeNull();
+    const invitation = { id: 'invite', role: 'viewer', status: 'active', expiresAt: '2026-11-17T00:00:00Z' };
+    expect(readCreatedInvitation({ invitation, replayed: true, token: secret, acceptUrl: '/invite#token=secret' })).toEqual({ invitation, replayed: true, acceptPath: null });
+  });
+  it('does not silently hide invalid member rows or accept an unusable CAS version', () => {
+    expect(readMembers({ items: [{ id: 'member', name: '可见', role: 'viewer', revision: 1 }, { id: 'broken', role: 'unknown', revision: 1 }] })).toBeNull();
+    expect(readMembers({ items: [{ id: 'member', role: 'viewer', revision: 0 }] })).toBeNull();
+    expect(readMembers({ items: [{ id: 'member', userId: 'user', name: '本人', role: 'owner', revision: 7, createdAt: '2026-10-26T00:00:00Z' }] })?.[0]).toMatchObject({ userId: 'user', revision: 7 });
   });
 
   it("reads members and drops an invitation token from the saved link", () => {
@@ -40,5 +54,46 @@ describe("account access readers", () => {
     expect(accountFormError(" 创作者 ", "1234567890", "1234567890")).toBe("");
     expect(accountFormError("创作者", "short", "short")).toBe("密码需要 10 到 72 字节");
     expect(accessKeyNameError("  ")).toBe("先给密钥起个名字");
+  });
+});
+
+describe('account access original request wire', () => {
+  it('explicitly binds existing or new account mode at acceptance rather than relying on autocomplete', async () => {
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ csrfToken: 'test-csrf', user: { id: 'test-user' } });
+    for (const accountMode of ['existing', 'new'] as const) await acceptInvitation({ token: 'original-invite', name: ' 原登录名 ', password: 'test-password-only', accountMode });
+    expect(request.mock.calls).toEqual(['existing', 'new'].map(accountMode => ['POST', '/invitations/accept', { token: 'original-invite', name: '原登录名', password: 'test-password-only', accountMode }]));
+  });
+  it('leaves a lost acceptance response unknown without automatically registering or joining again', async () => {
+    const request = vi.spyOn(api, 'request').mockRejectedValue(new Error('lost acceptance'));
+    await expect(acceptInvitation({ token: 'original-invite', name: '原登录名', password: 'test-password-only', accountMode: 'existing' })).rejects.toThrow('lost acceptance');
+    expect(request).toHaveBeenCalledOnce();
+  });
+  it('does not publish the CSRF token from a late acceptance for a superseded invitation', async () => {
+    let finish!: (value: unknown) => void;
+    vi.spyOn(api, 'request').mockImplementation(() => new Promise(resolve => { finish = resolve; }) as never);
+    const setCsrf = vi.spyOn(api, 'setCsrf'); let current = true;
+    const accepting = acceptInvitation({ token: 'original-invite', name: '原登录名', password: 'test-password-only', accountMode: 'existing' }, () => current);
+    current = false; finish({ csrfToken: 'old-target-csrf', user: { id: 'old-user' } });
+    expect(await accepting).toMatchObject({ user: { id: 'old-user' } });
+    expect(setCsrf).not.toHaveBeenCalled();
+  });
+  it('posts the caller frozen request identity once and accepts metadata replay', async () => {
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ id: 'original', name: '脚本', scope: 'read', expiresAt: '2026-11-17T00:00:00Z', replayed: true });
+    expect(await issueAccessKey(' 脚本 ', 'read', 'original')).toMatchObject({ id: 'original', token: null, replayed: true });
+    expect(request).toHaveBeenCalledExactlyOnceWith('POST', '/auth/tokens', { name: '脚本', scope: 'read', clientRequestId: 'original' });
+  });
+  it('sends invitation identity and fixed expiry but never retries a lost response', async () => {
+    const request = vi.spyOn(api, 'request').mockRejectedValue(new Error('response lost'));
+    await expect(createInvitation('viewer', 'original')).rejects.toThrow('response lost');
+    expect(request).toHaveBeenCalledExactlyOnceWith('POST', '/invitations', { role: 'viewer', expiresInHours: 72, clientRequestId: 'original' });
+  });
+  it('recovers only the requested metadata identity through exact GETs and drops a returned secret', async () => {
+    const request = vi.spyOn(api, 'request').mockResolvedValueOnce({ id: 'original', name: '脚本', scope: 'read', expiresAt: '2026-11-17T00:00:00Z', token: secret }).mockResolvedValueOnce({ id: 'invite', role: 'viewer', status: 'active', expiresAt: '2026-11-17T00:00:00Z' }).mockResolvedValueOnce({ id: 'member', name: '本人', role: 'viewer', revision: 9 });
+    expect(await readOriginalAccessKey('original')).not.toHaveProperty('token');
+    expect((await readOriginalInvitation('invite')).id).toBe('invite');
+    expect((await readOriginalMember('member')).revision).toBe(9);
+    expect(request.mock.calls.map(call => call.slice(0, 2))).toEqual([['GET', '/auth/tokens/original'], ['GET', '/invitations/invite'], ['GET', '/members/member']]);
+    request.mockResolvedValue({ id: 'other', name: '其他', scope: 'read', expiresAt: '2026-11-17T00:00:00Z' });
+    await expect(readOriginalAccessKey('original')).rejects.toThrow('原密钥身份');
   });
 });

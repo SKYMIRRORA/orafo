@@ -1546,6 +1546,8 @@ description: chronological action log per session, consolidated weekly
 
 | 09:50 | R-1026-05按用户明确所选恢复本机金色卡/旧头像与独立积分存储；其他页面不动 | 两菜单源、受控overlay、原R05交接 | actual2dda3fe3/675源保全、legacy类型/2524构建及canonical类型/2824构建/3UI通过，视觉待评阅，Git实际回读另核 | ~130 |
 
+| 2026-10-27T04:29:47.100Z | R08用户管理实现与PG/HTTP、普通App11及统一候选检查通过，fresh6dbd主线正常合并待核 | docs/handoffs/R-1026-08-user-management.md | 源码交付与部署/视觉分别留证，原shared/R12保持 | 未统计 |
+
 | 10:20 | R-1027-01/R02与R-1026-07：两机ref审计/计划门禁、单行输入条与焦点、Cookie/Go安全、CLI短锁修复；完整历史归档，最终Git/双机接收另回读 | docs/development/README.md;docs/handoffs/2026-10-27-integration-review.md | scoped checks passed, final delivery pending | ~14000 |
 
 | 10:27 | R-1026-05五页卡片源码/兼容交付已做，8不同UI例通过；主站另任务部署后停服 | 原R05交接、account-card-pages overlay | e7e27701/667保留/682未来输入；实页恢复与Git最后回读待收口，无本任务共享启停或业务写 | ~180 |
@@ -1565,3 +1567,6 @@ description: chronological action log per session, consolidated weekly
 | 12:29 | 2026-10-27 R-1026-02继续搞完：专业方案→原生修稿/复验/原CAS实际闭环，保fresh6dbd3854合为9b622e9b，合后4503Web/12App及新旧PG/Go/CLI合同通过；PG55861/5331已停，Git回读随原交接 | docs/handoffs/R-1026-02-agent-harness-design.md | 有边界，未共享部署/商业模型 | ~0 |
 
 | 21:48 | R09/R03核代码文档、知识许可/晚响应并合后到普通写作桥 | knowledge-library; docs; plan | 4505Web/19UI/类型构建/Go与契约通过，Git回读另核，原WIP/费用保留 | ~18000 |
+| 2026-10-27 | R08保两次fresh主线正常合包，严格成员/本人key/原ID恢复与首响定位完成，最终4544Web+11App及Go/合同分层通过 | docs/handoffs/R-1026-08-user-management.md | GitHub推送与准确CI待实际回读，未共享部署 | 未统计 |
+
+| 2026-10-27 | R08普通atomic推master/任务分支并精确双回读2fed49e3 | docs/handoffs/R-1026-08-user-management.md | Git源码已交付，准确最终CI待完成，无共享部署 | 未统计 |

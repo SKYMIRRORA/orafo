@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T04:40:53.098Z",
+  "updatedAt": "2026-10-27T04:51:38.441Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -1998,10 +1998,10 @@
       "ref": "refs/heads/codex/user-management-20261026",
       "commit": "39249097dabb7155a70db5237b54ddb9674364f0",
       "machine": "DESKTOP-N1GVQUH",
-      "disposition": "retain",
-      "reason": "04:31同b6的快照后，当前已到39249097，父b6；已核其完整43路径增量及三提交75路径并集，不再与engineering视为同tip。原手稿R-1026-08记录用户优化用户管理并交主线的原话，候选含成员/邀请/本人key、CAS与原ID恢复及808目录；作者明确尚待合fresh6dbd与Git交付。本轮仅审来源/归属，未复跑或采用候选，71个GitHub head无23c祖先证明整链未推，属于本轮已推接收范围外。原WIP保持，后续local-user-management-review单列，不能把原作者专项当本轮主线通过。",
-      "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "reviewedAt": "2026-10-27T04:35:55.898Z"
+      "disposition": "active",
+      "reason": "Reviewed the R08 user-management source checkpoint C39249097 on this machine; the normal 6dbd3854 integration is in progress. This review attests the pinned source only, without claiming the pending merge, GitHub delivery, CI or another machine received it.",
+      "handoff": "docs/handoffs/R-1026-08-user-management.md",
+      "reviewedAt": "2026-10-27T04:35:57.944Z"
     },
     {
       "ref": "refs/heads/office/local-delta-20261026",
@@ -2282,6 +2282,23 @@
       "updatedAt": "2026-10-27T04:35:55.898Z",
       "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
       "reviewBy": "2026-10-28T04:35:55.898Z"
+    },
+    {
+      "id": "user-management-r1026-08",
+      "requirement": "R-1026-08",
+      "state": "active",
+      "owner": "Codex R08 integrator",
+      "machine": "DESKTOP-N1GVQUH",
+      "branch": "refs/heads/codex/user-management-20261026",
+      "handoff": "docs/handoffs/R-1026-08-user-management.md",
+      "nextAction": "Source C39249097 is delivered in D2fed49e3: GitHub master and task branch were atomically pushed and read back at that exact SHA. Check Source/Features CI on the final receipt commit; shared deployment, actual visibility/visual review and another-machine source acknowledgement remain separate and unverified. Keep active until the required visibility evidence is recorded; no acknowledgement is inferred from a push.",
+      "updatedAt": "2026-10-27T04:41:29.601Z",
+      "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
+      "reviewBy": "2026-10-28T04:35:57.965Z",
+      "visibility": {
+        "required": true
+      },
+      "deliveryCommit": "2fed49e313d8f9f2a4786724e5de732f96cb631e"
     }
   ]
 }
