@@ -1425,3 +1425,7 @@ budget_tokens: 2000
 2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
 
 - [2026-10-26 R04专业合并] 第五批专业context旧分支只实现写作→审稿，主线R02另有原finding/返工/完整复验。不能用旧professionalReadSources排除professional-previous/rework_plan/finding或按producer.Resources==1拒绝返工成果；统一沿原professionalReadableResource和原收据限制读取范围，保原版本化candidateReview。
+
+- [2026-10-27 R14协调] 跨聊天消息先核真实userMessage授权；同为122迁移/805路由不代表私有兼容后端行为相同。多个活跃发布须以actual source tuple串行窄叠，不凭旧verified.json、IPv4 Vite拒绝或旧停点动作恢复服务；只一个生命周期/apply操作方，业务新工作室等明确ready后再创建。
+
+- [2026-10-27 R14] 原.env文件不能代表完整原进程授权配置；已批准的developer精确名单可能仅在旧进程临时env。快照/恢复需核原授权记录和实际机制，恢复仅该ID且保持普通与Bearer非developer、原套餐/费用和自动循环不扩。未启用的私有env/plan准备不能报权限已恢复。
