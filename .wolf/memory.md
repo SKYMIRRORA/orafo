@@ -1543,3 +1543,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-26 final | R07 Windows新文件ACL产品修复后20项CI已过；余两正向夹具显式复制Access和Owner并OS回读 | packages/cli/test/intent-store.test.mjs; engineering audit handoff | 物理红绿及2PASS0SKIP；产品源码不变，新完整CI按精确提交回读；保shared/R12 | ~6000 |
 
 | 2026-10-26T11:49:58.523Z | R09完整接回GitHub已推需求与代码，64refs/235交接，普通推master/任务分支并双回读b790e94d；全组合与最后CLI/锁fixture分层通过 | docs/handoffs/R-1021-09-requirements-from-other-computer.md | Git已交付，原shared/R12与部署/费用/用户品质边界保持 | 未统计 |
+
+| 09:50 | R-1026-05按用户明确所选恢复本机金色卡/旧头像与独立积分存储；其他页面不动 | 两菜单源、受控overlay、原R05交接 | actual2dda3fe3/675源保全、legacy类型/2524构建及canonical类型/2824构建/3UI通过，视觉待评阅，Git实际回读另核 | ~130 |
