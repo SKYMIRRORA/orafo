@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T05:58:31.707Z",
+  "updatedAt": "2026-10-27T06:09:10.474Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -96,10 +96,10 @@
     },
     {
       "ref": "refs/heads/codex/cli-mcp-redesign-20261026",
-      "commit": "ebf38eeb8efe8c3dae12f14964f0c87b10bc6ff9",
+      "commit": "63195520979945d79501ae6c08b24da603b64ba0",
       "disposition": "integrated",
-      "reason": "后到3fd22aaf/ebf38eeb两提交14路径全为CLI本机部署回执/上下文/投影，正常合入35e7035d；API仍496/Go1.26.4，CLI616，未冒最新安全源码已部署。",
-      "reviewedAt": "2026-10-27T03:22:50.357Z",
+      "reason": "当前固定C6已正常合入该tip；实际源差异/保留现行后端和原交接历史见总交接，运行版本另验。",
+      "reviewedAt": "2026-10-27T06:09:10.474Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
       "machine": "DESKTOP-E66ZZ2F"
     },
@@ -159,10 +159,10 @@
     },
     {
       "ref": "refs/heads/codex/creative-team-recovery-20261026",
-      "commit": "052056da6aad5e08358abea0c044b8a65561d929",
+      "commit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
       "disposition": "integrated",
-      "reason": "后到dcb50eb1/052056da双merge-base已逐冲突审，主线上下文/撤权主体已存在；保更晚锁序/独审返工，补全metadata摘要/唯一ID与同目标previous检查，真实合后PG及合同另留本轮证据。无新Web业务delta，保311细项不收旧300项投影。",
-      "reviewedAt": "2026-10-27T03:22:50.357Z",
+      "reason": "当前固定C6已正常合入该tip；实际源差异/保留现行后端和原交接历史见总交接，运行版本另验。",
+      "reviewedAt": "2026-10-27T06:09:10.474Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
       "machine": "DESKTOP-E66ZZ2F"
     },
@@ -862,10 +862,10 @@
     },
     {
       "ref": "refs/remotes/origin/codex/creative-team-recovery-20261026",
-      "commit": "052056da6aad5e08358abea0c044b8a65561d929",
+      "commit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
       "disposition": "integrated",
-      "reason": "后到dcb50eb1/052056da双merge-base已逐冲突审，主线上下文/撤权主体已存在；保更晚锁序/独审返工，补全metadata摘要/唯一ID与同目标previous检查，真实合后PG及合同另留本轮证据。无新Web业务delta，保311细项不收旧300项投影。",
-      "reviewedAt": "2026-10-27T03:22:50.357Z",
+      "reason": "当前固定C6已正常合入该tip；实际源差异/保留现行后端和原交接历史见总交接，运行版本另验。",
+      "reviewedAt": "2026-10-27T06:09:10.474Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     },
     {
@@ -2044,6 +2044,15 @@
       "reason": "本轮原实现检查点已作为GitHub master交付01c8bdee的祖先，任务远端原tip精确回读，保原分支不改历史。",
       "reviewedAt": "2026-10-27T04:33:59.406Z",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md"
+    },
+    {
+      "ref": "refs/heads/codex/branch-audit-20261027",
+      "machine": "DESKTOP-E66ZZ2F",
+      "commit": "c3bf0b01e77cd9743d3757680ad0bb560d85322a",
+      "disposition": "integrated",
+      "reviewedAt": "2026-10-27T06:09:10.474Z",
+      "reason": "当前固定C6已正常合入该tip；实际源差异/保留现行后端和原交接历史见总交接，运行版本另验。",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     }
   ],
   "tasks": [
@@ -2055,13 +2064,13 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "固定最终源C5已审合、385CLI/4原skip、4560Web/3原skip与真实PG/UI/扫描均按范围验证；交付D3后两机核同SHA/原始plan哈希，再写E，不用旧D2代表最新组合。",
-      "updatedAt": "2026-10-27T05:58:31.707Z",
+      "nextAction": "固定C6已合最后e189工作台；全Web4628/3原skip、68新增、类型/2835构建通过；backend/CLI仍C5同源。交付D3后两机分别核同SHA/原始plan哈希，再写实际E。另一机SSH当前reset，不倒签最新源。",
+      "updatedAt": "2026-10-27T06:09:10.474Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "1f3287d57153220a0243479bad7a5e06367a23ab",
+      "sourceCommit": "c3bf0b01e77cd9743d3757680ad0bb560d85322a",
       "reviewBy": "2026-10-28T03:22:50.358Z"
     },
     {
@@ -2192,10 +2201,14 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/creative-team-recovery-20261026",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "052、b6/23c及后到原生/管理源已在C5整合；原264与229在途状态均为当时快照，原作者现场继续自管。当前团队实际页面/兼容发布仍按R07/R14唯一维护窗口核，不把源合入或旧冲突数量当当下现场。",
-      "updatedAt": "2026-10-27T05:58:31.707Z",
-      "sourceCommit": "052056da6aad5e08358abea0c044b8a65561d929",
-      "reviewBy": "2026-10-28T03:22:50.358Z"
+      "nextAction": "052及最后e189普通本地制作新增已正常合C6，完整当前后端/专业源保持；此源码审查队列待D3接收收口。原R07/R25共享运行和新增工作台交互由local-production-workbench及唯一维护窗口另验；原264/229冲突仅历史快照，不接管作者WIP。",
+      "updatedAt": "2026-10-27T06:09:10.474Z",
+      "sourceCommit": "c3bf0b01e77cd9743d3757680ad0bb560d85322a",
+      "reviewBy": "2026-10-28T03:22:50.358Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "external-results-and-quality",
@@ -2242,10 +2255,10 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "P0：用户已回复会在另一机登录，待其完成后实际核GitHub只读/fetch及获准任务分支push回读；不复制令牌/私钥。此次可用已GitHub回读的定向bundle经SSH校验接收源码，不能据此声称认证已恢复。",
-      "updatedAt": "2026-10-27T03:22:50.357Z",
+      "nextAction": "先恢复该机在线SSH，沿本机用户自己的GitHub身份实核只读/fetch与获准分支push。连接可用后可继续已校验bundle接收D3，但认证和指定源码签证分列，不复制凭据、不把D2冒最新。",
+      "updatedAt": "2026-10-27T06:09:10.474Z",
       "reviewBy": "2026-10-28T03:22:50.358Z",
-      "blocker": "该机GitHub HTTPS ls-remote/fetch实际authentication失败；源码中继不修复日常认证。",
+      "blocker": "此前该机GitHub HTTPS authentication失败；用户答会登录。最新SSH两次被10.88.0.6重置，无法核是否已登录或接收最新源码。",
       "resumeWhen": "该机自己的有效GitHub身份实际通过只读远端核对，随后正常fetch与获准分支push取得回读。"
     },
     {
@@ -2339,6 +2352,26 @@
         "current",
         "DESKTOP-N1GVQUH"
       ]
+    },
+    {
+      "id": "local-production-workbench",
+      "requirement": "R-1025-03",
+      "state": "active",
+      "owner": "原R07/R25运行维护窗口，待签收",
+      "machine": "当前共享运行机",
+      "branch": "refs/remotes/origin/codex/creative-team-recovery-20261026",
+      "handoff": "docs/handoffs/R-1023-07-creative-team-center.md",
+      "sourceCommit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "updatedAt": "2026-10-27T06:09:10.474Z",
+      "reviewBy": "2026-10-28T06:09:10.630Z",
+      "nextAction": "C6已接普通本地制作工作台，68客户端/SSR及全Web4628/类型/2835构建通过。由唯一维护人兼容部署后在secure context用真实同源页核原任务结果、原ID恢复和签收；本轮无该工作台端到端UI，不作商业模型/正式采用。"
     }
   ]
 }

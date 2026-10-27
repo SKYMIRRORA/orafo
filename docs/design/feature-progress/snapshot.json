@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-27T06:06:38.603Z",
+  "generatedAt": "2026-10-27T06:09:11.505Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "ae8add5d4d9733971491b36b41b34d5c0d3a9cb887984beeeb2a74f1440e42c7"
+      "sha256": "ad79efe307f56459cf04974623a9d66257ab4cf9db91d54d71608a41c2de2e70"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "4942de4c926365837efeea9b3822bb531a5d1e0134cb6914afb59e0e2e36f626"
+      "sha256": "11c08bf682c37a45ca725538f9510d99ae0d52af1f816e804f8529772548a828"
     },
     {
       "path": "CLAUDE.md",
