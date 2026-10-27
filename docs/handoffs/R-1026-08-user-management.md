@@ -43,8 +43,14 @@ R07检查点23c66a44及选定金菜单6a599均已正常保留合成b6ef。当前
 
 本轮业务源C为39249097dabb7155a70db5237b54ddb9674364f0；先正常保6dbd合为9711f515，再保后到ed8982e5bd943d1b8a16c029aa3ca4204223dc50的原生写作桥与139迁移。两次均只在独立任务树合并，原gold菜单、最新六页/Cookie/CLI native锁与R07上传/缓存/草稿保护完整保留。两个Web冲突按双边逐字比：账户页仅保新的本人key提示，消息页保retainCompose及fresh六处主题变化；集中日志按ID三方保全，计划保R08和原生写作两边事实/全部原ACK。
 
-6dbd组合完整npm为155脚本、385CLI通过（4旧条件skip）、4518Web通过（3旧条件skip）与Studio；第一次错误是根在投影重生时并行启动npm，release检查正确拒当时旧投影，原失败保留，顺序修正后整套通过。第二次真正后到业务无R08/CLI源交集，合后重跑4544Web/3原skip+Studio、完整类型/2829模块生产构建及同包11普通App（23.2秒，0fail/skip/retry），三宽首响结果完整可见与焦点通过。33交付/受控更新再次通过；Go1.26.10全build与6顶层/6子项纯Cookie/合同两次均通过。Go合同→双TS→CLI重生808操作/737路径/2151schema，0补充/未注册；外部22文件离线包、依赖0、帮助14篇、122模块/119需求/852细项/376关系通过。
+6dbd组合完整npm为155脚本、385CLI通过（4旧条件skip）、4518Web通过（3旧条件skip）与Studio；第一次错误是根在投影重生时并行启动npm，release检查正确拒当时旧投影，原失败保留，顺序修正后整套通过。第二次真正后到业务无R08/CLI源交集，合后重跑4544Web/3原skip+Studio、完整类型/2829模块生产构建及同包11普通App（23.2秒，0fail/skip/retry），三宽首响结果完整可见与焦点通过。33交付/受控更新再次通过；Go1.26.10全build与6顶层/6子项纯Cookie/合同两次均通过。Go合同→双TS→CLI重生808操作/737路径/2155schema，0补充/未注册；外部22文件离线包、依赖0、帮助14篇、122模块/119需求/852细项/376关系通过。
 
 CI完整保主线govulncheck/Cookie/编译和Linux输入条测试，另接Linux生产App11场景与专用PostgreSQL18.6的16个必跑顶层回执；缺项或任意skip均失败。139迁移没有在本轮纯Go例冒充PG已过，最终真实PG CI必须完成后才确认。计划仅14项/232审阅结构通过；本机动态检查另有原CLI/office源分支待审，原两机接收/认证和业务阻碍保持，不为消除提醒伪签。
 
 代码验证与共享部署分开：本任务未替换共享API/worker/前端、未碰原账户/Run/费用/unknown、未应用真实迁移，未称用户视觉认可。提交推master的精确SHA与readback见随后的真实Git回执；最终CI按该提交的Actions实查。
+
+## 真实Git交付回执
+
+2026-10-27，本任务普通atomic推GitHub master与codex/user-management-20261026，两个ls-remote都精确回读2fed49e313d8f9f2a4786724e5de732f96cb631e。该D已包含业务源C39249097、R07检查点23c66a44、gold6a599与最新ed898主线；无force、无Gitee推送或原工作树写入。随后本条仅文档回执E沿Git历史续交，D仍为可验证交付祖先，不让文件自引未来自身SHA。
+
+截至写这份回执，准确源码/进度CI尚在运行，未写成通过；最终结论须查询最终回执提交对应Source quality和Feature progress integrity的completed/success，真实PG16及Linux App步骤必须成功。Development plan watch原office/CLI待审与另一机认证/业务阻碍分列，不能假定该watch已绿。共享运行源不随本次Git推送切换。

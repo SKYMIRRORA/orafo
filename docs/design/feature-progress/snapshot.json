@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-27T04:40:10.448Z",
+  "generatedAt": "2026-10-27T04:41:13.770Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "2e67bd37e11f18811e6b9d1138e547300739826e0c7478c835bc3b961dcf0072"
+      "sha256": "af49beabd3c1adae76de36020671807f27659dab2f1a93771133e9d2007b97ff"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "9e1ca81a9a5d4c6bcb29b9f43f3cb47dec244527a9049e5edb8ca83a97afadc5"
+      "sha256": "4a57ab867a898d5aca80fc500a7e43253eb9a8cf8afd8fbcf0111c1925d023d5"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "4a925f97484b502ce837f19ef86364b5235379479adc781ce97c101807526db8"
+      "sha256": "11ac67c86beb2f71b3e35df96e81c925a1ec9ff0e06e49f46a95ad7e6b2518f7"
     },
     {
       "path": "CLAUDE.md",
@@ -497,7 +497,7 @@
       "name": "用户管理优化 R-1026-08",
       "progress": "有边界",
       "now": "原入口已接角色/停用/撤销确认、搜索与独立状态、原创建ID核对；当前权限/CAS/owner与套餐守卫、新旧账号接收、hash/旧表单迟回保护候选已完成",
-      "boundary": "PG/HTTP、组件与普通App11场景分别通过，统一检查/准确CI/正常主线回读待收口；原所有者/会话/Run/unknown保留，不开放移交、跨工作室后台或重取secret。共享部署/视觉品质另验；交接",
+      "boundary": "PG/HTTP、组件与普通App11场景分别通过，合后统一检查通过，D2fed49e3已双ref回读，准确最终CI待收口；原所有者/会话/Run/unknown保留，不开放移交、跨工作室后台或重取secret。共享部署/视觉品质另验；交接",
       "requirementIds": [
         "R-1026-08"
       ],
@@ -2350,7 +2350,7 @@
       "requirement": "好好优化用户管理模块，并提交到主分支",
       "progress": "有边界",
       "review": null,
-      "boundary": "候选已接当前写凭据/本人key、严格成员CAS与owner保护、共享邀请尝试门、原ID只metadata恢复、邀请新旧账号模式与迟回围栏；原菜单/账户入口下成员/邀请/key确认、状态、搜索筛选和短屏已优化。真实PG/HTTP、组件及普通App11场景分别通过，统一检查/准确CI与主线提交待实际回读；不迁原owner、不开放所有权移交或扩大套餐/收费。见固定交接",
+      "boundary": "候选已接当前写凭据/本人key、严格成员CAS与owner保护、共享邀请尝试门、原ID只metadata恢复、邀请新旧账号模式与迟回围栏；原菜单/账户入口下成员/邀请/key确认、状态、搜索筛选和短屏已优化。真实PG/HTTP、组件及普通App11场景分别通过，合后统一检查通过，GitHub master/任务分支已双回读2fed49e3，精确最终CI待完成；不迁原owner、不开放所有权移交或扩大套餐/收费。见固定交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 24

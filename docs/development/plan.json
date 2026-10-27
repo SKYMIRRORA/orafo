@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T04:38:31.710Z",
+  "updatedAt": "2026-10-27T04:41:29.601Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2226,13 +2226,14 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-20261026",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "Preserve source checkpoint C39249097 while normally integrating 6dbd3854; finish regenerated contracts and integrated App/source checks, then commit, push master and task branch, read back exact refs and verify new CI. Record delivery and receiving-machine acknowledgements only after they occur.",
-      "updatedAt": "2026-10-27T04:35:57.944Z",
+      "nextAction": "Source C39249097 is delivered in D2fed49e3: GitHub master and task branch were atomically pushed and read back at that exact SHA. Check Source/Features CI on the final receipt commit; shared deployment, actual visibility/visual review and another-machine source acknowledgement remain separate and unverified. Keep active until the required visibility evidence is recorded; no acknowledgement is inferred from a push.",
+      "updatedAt": "2026-10-27T04:41:29.601Z",
       "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
       "reviewBy": "2026-10-28T04:35:57.965Z",
       "visibility": {
         "required": true
-      }
+      },
+      "deliveryCommit": "2fed49e313d8f9f2a4786724e5de732f96cb631e"
     }
   ]
 }
