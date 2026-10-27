@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1026-05",
+    "R-1026-06"
+  ],
+  "refinementDate": "2026-10-27",
+  "reason": "Actual desktop help was clamped to 460px by the legacy important host rule; preserve readable columns and separate storage cards.",
+  "sourceCommit": "2041f1a5f3b4b7ee8b3d8c606bda5ed28b358214",
+  "baselineFileCount": 682,
+  "previousLiveRelease": "e7e27701ea14f3aae0000d3b78152e6e2296122b4fd3b2c7d6b68f297e143e89",
+  "liveRelease": "ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27",
+  "patch": "R-1026-05-account-card-pages-reading.patch",
+  "patchSHA256": "d764a33973200a361e07adb8c7078b755934c2014c5cbd989e41eedba74fd3ce",
+  "patchLineEndings": "LF",
+  "patchContext": 0,
+  "directApplyRequires": "--unidiff-zero against exact normalized old sources; actual update uses fresh frontend:live CAS",
+  "files": [
+    {
+      "path": "web/components/legacy-account-pages.css",
+      "oldSHA256": "cf3919465df72df653a2be3d2933c2ccebbc2ab51becd2fd9e7bf4ba9a6df89f",
+      "newSHA256": "dd8c2e41947e9550ab3e7edffbc3026adfed4252a376df584e1776735d109b94",
+      "size": 3693
+    },
+    {
+      "path": "web/components/legacy-help-center.css",
+      "oldSHA256": "a6e5af8c6e9da6b4a5987e174d6031bdf014e625ff96cf113d749f487f3e8960",
+      "newSHA256": "a887d13f6d044f88d8c72b741081ea8716709f2d40fd84d42306a199d23c07a6",
+      "size": 8792
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ArrowUpRight, BookOpen, Check, Copy, Search } from 'lucide-react';
+import './account-card-theme.css';
 import './legacy-help-center.css';
 
 const articles = [
@@ -26,11 +27,11 @@ export function LegacyHelpCenter() {
   try { await navigator.clipboard.writeText(`遇到的问题\n\n所在页面\n\n操作步骤\n\n页面提示\n\n预期结果\n`); setCopied(true); setCopyError(false); }
   catch { setCopyError(true); }
  };
- return <div className="legacy-help-center">
+ return <div className="legacy-help-center account-card-surface">
   <label className="legacy-help-search"><Search size={18}/><input aria-label="搜索使用指南" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索画布、保存、积分…"/></label>
   <div className="legacy-help-layout">
-   <nav aria-label="使用指南">{visible.map(item => <button type="button" key={item.id} aria-current={article?.id === item.id ? 'page' : undefined} onClick={() => setSelected(item.id)}><span>{item.tag}</span>{item.title}<ArrowUpRight size={14}/></button>)}</nav>
-   {article ? <article><div className="legacy-help-topic"><BookOpen size={16}/>{article.tag}</div><h2>{article.title}</h2><p>{article.intro}</p><ol>{article.steps.map(step => <li key={step}>{step}</li>)}</ol><div className="legacy-help-feedback"><div><strong>仍然遇到问题？</strong><span>整理所在页面、操作步骤和提示，方便说明问题。</span></div><button type="button" onClick={() => void copy()}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? '已复制说明模板' : '复制问题说明'}</button>{copyError && <span role="status">暂时无法复制，请手动记录页面与操作步骤。</span>}</div></article> : <div className="legacy-help-empty"><Search size={24}/><h2>没有找到相关指南</h2><p>试试“保存”“参考”或“积分”。</p><button type="button" onClick={() => setQuery('')}>查看全部指南</button></div>}
+   <nav className="account-surface-card" aria-label="使用指南">{visible.map(item => <button type="button" key={item.id} aria-current={article?.id === item.id ? 'page' : undefined} onClick={() => setSelected(item.id)}><span>{item.tag}</span>{item.title}<ArrowUpRight size={14}/></button>)}</nav>
+   {article ? <article className="account-surface-card"><div className="legacy-help-article-heading account-surface-hero"><div className="legacy-help-topic"><BookOpen size={16}/>{article.tag}</div><h2>{article.title}</h2><p>{article.intro}</p></div><ol>{article.steps.map(step => <li key={step}>{step}</li>)}</ol><div className="legacy-help-feedback"><div><strong>仍然遇到问题？</strong><span>整理所在页面、操作步骤和提示，方便说明问题。</span></div><button type="button" onClick={() => void copy()}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? '已复制说明模板' : '复制问题说明'}</button>{copyError && <span role="status">暂时无法复制，请手动记录页面与操作步骤。</span>}</div></article> : <div className="legacy-help-empty account-surface-card"><Search size={24}/><h2>没有找到相关指南</h2><p>试试“保存”“参考”或“积分”。</p><button type="button" onClick={() => setQuery('')}>查看全部指南</button></div>}
   </div>
  </div>;
 }

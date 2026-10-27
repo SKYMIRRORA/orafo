@@ -8,6 +8,7 @@ import { helpActionHref, helpActions, type HelpActionId, type HelpNavigationResu
 import { extractMarkdownHeadings } from '../lib/orafo/markdown';
 import { helpTopics, type HelpOpenRequest } from '../lib/orafo/help-context';
 import apifox from '../../docs/help/apifox.json';
+import './account-card-theme.css';
 import './help-center.css';
 
 const orderedArticles = helpCategories.flatMap(category => helpArticles.filter(article => article.category === category));
@@ -204,7 +205,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
   </>;
 
   return <Dialog open={open} onOpenChange={changeOpen}>
-    <DialogContent className="help-center help-docs" overlayClassName="help-docs-backdrop" showCloseButton={false} style={{ inset: 0, top: 0, left: 0, translate: 'none', transform: 'none', width: '100vw', height: '100dvh' }}
+    <DialogContent className="help-center help-docs account-card-surface" overlayClassName="help-docs-backdrop" showCloseButton={false} style={{ inset: 0, top: 0, left: 0, translate: 'none', transform: 'none', width: '100vw', height: '100dvh' }}
       onOpenAutoFocus={event => { event.preventDefault(); returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; restoreReading(); }}
       onCloseAutoFocus={event => { event.preventDefault(); if (navigationSucceeded.current) { navigationSucceeded.current = false; return; } const target = returnFocus.current?.isConnected ? returnFocus.current : fallbackFocusSelector ? document.querySelector<HTMLElement>(fallbackFocusSelector) : null; target?.focus(); }}>
       <DialogTitle className="sr-only">帮助中心</DialogTitle>
@@ -218,10 +219,10 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
       {navigationNotice && <div ref={navigationAlert} tabIndex={-1} className={`help-action-notice${navigationNotice.failed ? ' is-error' : ''}`} role={navigationNotice.failed ? 'alert' : 'status'}><span>{navigationNotice.text}</span>{navigationNotice.failed && navigationNotice.project && <button type="button" onClick={() => { void openAction('nav.projects'); }}>选择已有工程</button>}</div>}
       <div className="help-docs-tabs"><button type="button" className="is-active" onClick={() => openDocument(null)}>帮助文档</button><button type="button" onClick={() => openDocument('recovery')}>常见问题</button>{siteUrl && <a href={siteUrl} target="_blank" rel="noopener noreferrer">在线文档<ExternalLink size={12}/></a>}</div>
       <div className="help-docs-layout">
-        <aside className="help-sidebar"><nav aria-label="帮助文档目录">{tree('desktop')}</nav><div className="help-sidebar-note"><BookOpen size={14}/><span>一步一步，把想法做出来。</span></div></aside>
+        <aside className="help-sidebar account-surface-card"><nav aria-label="帮助文档目录">{tree('desktop')}</nav><div className="help-sidebar-note"><BookOpen size={14}/><span>一步一步，把想法做出来。</span></div></aside>
         <main ref={reader} className="help-reader" aria-label="帮助正文" tabIndex={-1} onScroll={scrollReader}>
           {article ? <div className="help-article-layout">
-            <article className="help-article font-document">
+            <article className="help-article font-document account-surface-card">
               <div className="help-article-tools"><div className="help-breadcrumb"><button type="button" onClick={() => openDocument(null)}>帮助文档</button><ChevronRight size={12}/><span>{article.category}</span></div><button type="button" className="help-copy" aria-label="复制页面" onClick={() => void copyArticle()}>{copyNotice.id === article.id && copyNotice.message === '已复制' ? <Check size={14}/> : <Copy size={14}/>}<span>{copyNotice.id === article.id && copyNotice.message === '已复制' ? '已复制' : '复制页面'}</span></button></div>
               <h1 ref={title} tabIndex={-1}>{article.title}</h1>
               <p className="help-article-summary">{article.summary}</p>
@@ -234,8 +235,9 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
             </article>
             {!!headings.length && <aside className={`help-outline${outlineOpen ? ' is-open' : ''}`}><button type="button" className="help-outline-toggle" aria-expanded={outlineOpen} onClick={() => setOutlineOpen(value => !value)}><List size={16}/>本文目录<ChevronDown size={14}/></button><nav aria-label="本文目录"><p>本文目录</p>{headings.map(heading => <button type="button" key={heading.id} className={heading.depth === 3 ? 'is-subheading' : ''} data-heading-id={heading.id} aria-current={activeHeading === heading.id ? 'location' : undefined} onClick={() => followHeading(heading.id)}>{heading.text}</button>)}</nav></aside>}
           </div> : <div className="help-home">
-            <p className="help-home-breadcrumb">使用指南</p><h1 ref={title} tabIndex={-1}>帮助中心</h1><p className="help-home-intro">从第一句想法到整理工程，在这里找到每一步的操作方法。</p>
+            <div className="help-home-heading account-surface-hero"><p className="help-home-breadcrumb">使用指南</p><h1 ref={title} tabIndex={-1}>帮助中心</h1><p className="help-home-intro">从第一句想法到整理工程，在这里找到每一步的操作方法。</p>
             {suggestion && suggestion.id !== 'getting-started' && <button type="button" className="help-context-link" onClick={() => openDocument(suggestion.id)}>与你当前页面相关：{suggestion.title}<ArrowRight size={14}/></button>}
+            </div>
             <section className="help-start-section"><h2>快速开始</h2><div className="help-start-grid">{starts.map(start => <section key={start.title} className={`help-start-card tone-${start.tone}`}><span className="help-start-icon"><start.icon size={25} strokeWidth={1.7}/></span><h3>{start.title}</h3><p>{start.description}</p><div>{start.links.map(id => { const item = helpArticles.find(item => item.id === id); return item && <button type="button" key={id} onClick={() => openDocument(id)}>{item.title}<ChevronRight size={14}/></button>; })}</div></section>)}</div></section>
             <section className="help-questions"><h2>常见问题</h2><div>{questions.map(([id, question]) => <button type="button" key={question} onClick={() => openDocument(id)}><CircleHelp size={17}/><span>{question}</span><ChevronRight size={15}/></button>)}</div></section>
             <div className="help-home-search-note"><Search size={17}/><span>想找具体的操作？</span><button type="button" onClick={() => setSearchOpen(true)}>搜索帮助文档</button></div>
@@ -244,7 +246,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
         </main>
       </div>
       <Dialog open={searchOpen && open} onOpenChange={setSearchOpen}>
-        <DialogContent className="help-search-dialog" overlayClassName="help-search-overlay" showCloseButton={false} style={{ translate: 'none', transform: 'translateX(-50%)' }} onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onCloseAutoFocus={event => { event.preventDefault(); const target = searchChoice.current ? title.current : searchTrigger.current; if (target?.isConnected) target.focus({ preventScroll: true }); searchChoice.current = false; }}>
+        <DialogContent className="help-search-dialog account-card-surface" overlayClassName="help-search-overlay" showCloseButton={false} style={{ translate: 'none', transform: 'translateX(-50%)' }} onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onCloseAutoFocus={event => { event.preventDefault(); const target = searchChoice.current ? title.current : searchTrigger.current; if (target?.isConnected) target.focus({ preventScroll: true }); searchChoice.current = false; }}>
           <DialogTitle className="sr-only">搜索帮助</DialogTitle><DialogDescription className="sr-only">搜索标题、关键词和完整帮助正文。</DialogDescription>
           <div className="help-search-field"><Search size={21}/><input ref={searchInput} role="combobox" aria-label="搜索帮助" aria-controls="help-search-results" aria-expanded="true" aria-activedescendant={results[activeResult] ? `help-search-option-${results[activeResult].id}` : undefined} placeholder="搜索文档、功能或问题" value={query} maxLength={200} onChange={event => setQuery(event.target.value)} onKeyDown={event => {
             if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
@@ -256,7 +258,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
         </DialogContent>
       </Dialog>
       <Dialog open={menuOpen && open} onOpenChange={setMenuOpen}>
-        <DialogContent className="help-nav-sheet" overlayClassName="help-search-overlay" showCloseButton={false} style={{ inset: '0 auto 0 0', top: 0, left: 0, translate: 'none', transform: 'none' }} onCloseAutoFocus={event => { event.preventDefault(); const target = menuChoice.current ? title.current : menuTrigger.current; if (target?.isConnected) target.focus({ preventScroll: true }); menuChoice.current = false; }}><header><DialogTitle>文档目录</DialogTitle><button type="button" className="help-icon-button" aria-label="关闭文档目录" onClick={() => setMenuOpen(false)}><X size={20}/></button></header><DialogDescription className="sr-only">选择要阅读的帮助文章。</DialogDescription><nav aria-label="帮助文档目录">{tree('mobile')}</nav></DialogContent>
+        <DialogContent className="help-nav-sheet account-card-surface" overlayClassName="help-search-overlay" showCloseButton={false} style={{ inset: '0 auto 0 0', top: 0, left: 0, translate: 'none', transform: 'none' }} onCloseAutoFocus={event => { event.preventDefault(); const target = menuChoice.current ? title.current : menuTrigger.current; if (target?.isConnected) target.focus({ preventScroll: true }); menuChoice.current = false; }}><header><DialogTitle>文档目录</DialogTitle><button type="button" className="help-icon-button" aria-label="关闭文档目录" onClick={() => setMenuOpen(false)}><X size={20}/></button></header><DialogDescription className="sr-only">选择要阅读的帮助文章。</DialogDescription><nav aria-label="帮助文档目录">{tree('mobile')}</nav></DialogContent>
       </Dialog>
     </DialogContent>
   </Dialog>;

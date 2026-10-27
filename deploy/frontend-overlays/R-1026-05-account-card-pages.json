@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1026-05",
+    "R-1026-06"
+  ],
+  "refinementDate": "2026-10-27",
+  "selectedStyle": "local gold membership highlight and separate dark outlined cards",
+  "sourceCommit": "2041f1a5f3b4b7ee8b3d8c606bda5ed28b358214",
+  "baselineFileCount": 677,
+  "previousLiveRelease": "bdef754a296277c0458dbedac1fac83416f9a7613aaed2578412f4fb1dbade13",
+  "liveRelease": "e7e27701ea14f3aae0000d3b78152e6e2296122b4fd3b2c7d6b68f297e143e89",
+  "patch": "R-1026-05-account-card-pages.patch",
+  "patchSHA256": "0da4aac5a7dcf9def0e697561c83cb6e697d9472d635d85eef19aa54867e7d39",
+  "patchLineEndings": "LF",
+  "patchContext": 0,
+  "directApplyRequires": "--unidiff-zero against the exact normalized old sources; actual update uses fresh frontend:live CAS",
+  "compatibility": "Session/billing account display and scoped registered storage GET only; no profile-edit API assumed. Original asset/upload and owner dialogs retained.",
+  "files": [
+    {
+      "path": "web/components/account-card-theme.css",
+      "oldSHA256": null,
+      "newSHA256": "9530c24467710733de7ad3ddeb9d2624426989deb50b677b93332eef0375266b",
+      "size": 1274
+    },
+    {
+      "path": "web/components/account-center.css",
+      "oldSHA256": null,
+      "newSHA256": "2d319f01820f32ee031cd70162d26f62f933dfa5033610cad8933c2dc755a0c1",
+      "size": 10048
+    },
+    {
+      "path": "web/components/legacy-account-pages.css",
+      "oldSHA256": null,
+      "newSHA256": "cf3919465df72df653a2be3d2933c2ccebbc2ab51becd2fd9e7bf4ba9a6df89f",
+      "size": 3677
+    },
+    {
+      "path": "web/components/storage-space.css",
+      "oldSHA256": null,
+      "newSHA256": "8e5945b2bc4ff38ea74ea215d6ac17fd35c0b34d9ba0bd70a1400674b6cda426",
+      "size": 12774
+    },
+    {
+      "path": "web/components/legacy-account-pages.tsx",
+      "oldSHA256": null,
+      "newSHA256": "091e8e16f6f2d8d695c3b3971457c874970f8868fdd316c2d477a4b8e5975ff7",
+      "size": 15826
+    },
+    {
+      "path": "web/components/legacy-help-center.css",
+      "oldSHA256": "6ff1ff84e64aec218ae45dc943c6f1e061ead357f69386c0443445e6a1fb2696",
+      "newSHA256": "a6e5af8c6e9da6b4a5987e174d6031bdf014e625ff96cf113d749f487f3e8960",
+      "size": 8731
+    },
+    {
+      "path": "web/components/message-reading-polish.css",
+      "oldSHA256": "55e2f7ef89691ea1d3fe589f734a9c86227870422b318bc52974e8ca4d6a2084",
+      "newSHA256": "87a09ccbf75a5e5e7c1ea5e3afabc33e6d35aaa2e343e6f7973a744ab1d415fc",
+      "size": 13194
+    },
+    {
+      "path": "web/components/workspace-settings.css",
+      "oldSHA256": "6faa2065fccddead5fedff8a4f5ef461a6f6120817946e34afd915133f1848b4",
+      "newSHA256": "5dfa2136e5a8920b87a5b1be17b067f5f15875be7227d9c4b58a98853c97f7a5",
+      "size": 8098
+    },
+    {
+      "path": "web/components/billing-center.tsx",
+      "oldSHA256": "cfb895055318b8e77b6d81f6812f356f99ceaf8b6945424ed23f71fdad05e92b",
+      "newSHA256": "036110f052a98e8b8f91d49d9936259e699f1968ee94033c276e0c28010ad0ee",
+      "size": 22157
+    },
+    {
+      "path": "web/components/legacy-help-center.tsx",
+      "oldSHA256": "f6b2ffbbdde8503b4b4b268283a0bce8a07446f6a3ee3d2a5d5fd0c5c5d2b5ba",
+      "newSHA256": "5e0396b6a260f7ca5910120e6db10b9c8b5b5d5ce4d245096a8a2fd9a3a4a0c3",
+      "size": 5520
+    },
+    {
+      "path": "web/components/personal-center.tsx",
+      "oldSHA256": "7b7211b9579d6350cad5863ba584265bffb61c9acb70ad761b48e271fa5a2890",
+      "newSHA256": "afb394dc942b1f00cb9603a63bb31be3798d3c562ea0030ec5b356afb1199646",
+      "size": 7321
+    },
+    {
+      "path": "web/components/platform-messages.tsx",
+      "oldSHA256": "af088476a9231054d706afe03f3cd09d1119cb3bf81665501987d3adfe880057",
+      "newSHA256": "abca63cf50ad7a2ded6e7512d1ca57a945f37ee29e2babd34245d40d00b8efd6",
+      "size": 45774
+    },
+    {
+      "path": "web/components/studio-sidebar.tsx",
+      "oldSHA256": "b9f3c3dafcdd596d80fd720800257b69873e9a833ac0bccc7a9ba9dbc955be90",
+      "newSHA256": "6376aa404edc739e0b81879864aef229ffcbf0c717a6a3ddbc2e8088f7a4856f",
+      "size": 8621
+    },
+    {
+      "path": "web/components/workspace-overview.tsx",
+      "oldSHA256": "8f9eb702d21c046b81b37726c816f4afb1f5248d12443af05169892e9694332e",
+      "newSHA256": "4673bd32a843c43743e26e61f8147bd056fd59e92dc9d77a8a7c71d61ce987a7",
+      "size": 3603
+    },
+    {
+      "path": "web/app/page.tsx",
+      "oldSHA256": "a667d3b713b53dc9283dd969a4b181c48eb2576c2596acf18ca9fb555e9b381b",
+      "newSHA256": "35bd30c2fffac6b06c6656c619c8f232db87b41834195a7858f2a9fef792952d",
+      "size": 65497
+    }
+  ]
+}
