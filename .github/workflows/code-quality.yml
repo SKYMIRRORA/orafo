@@ -53,12 +53,23 @@ jobs:
         run: npx playwright test -c e2e/user-management.config.ts
       - name: Audit locked dependencies
         run: npm audit --audit-level=high --ignore-scripts
+      - name: Verify interrupted message drafts on the ordinary App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_MESSAGE_DRAFT_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_MESSAGE_DRAFT_EVIDENCE: ${{ runner.temp }}/orafo-message-draft
+        run: npx playwright test --config e2e/message-draft-recovery.config.ts
+      - name: Verify default-off contact login controls
+        if: runner.os == 'Linux'
+        run: |
+          node e2e/contact-auth.build.mjs
+          npx playwright test --config e2e/contact-auth.config.ts
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
       audit-postgres:
-        image: postgres:18.6-alpine
+        image: postgres@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2
         env:
           POSTGRES_USER: orafo_audit
           POSTGRES_PASSWORD: orafo-ci-fixture-only
@@ -101,6 +112,7 @@ jobs:
           for audit_s3_var in ${!ORAFO_S3_@}; do unset "$audit_s3_var"; done
           export ORAFO_MANAGEMENT_TESTS='TestVerifiedUploadRechecksStagedBytesBeforePublication|TestArchivePublishCancellationWhileWaitingForCASDoesNotPublish|TestAssetUploadPublisherWaitsForAllSQLAndRollsBackFailure|TestAssetFilePrivateCacheAndRangeRecheckAuthority|TestLegacyUploadAndMaskQuotaRejectBeforePublication|TestLegacyUploadReplaysOriginalAtFullQuotaWithoutPublication|TestLegacyUploadsAcrossProjectsShareWorkspaceQuota|TestLegacyUploadPublishFailureRollsBackAndRetainsOperation|TestLegacyQuotaGateDoesNotDoubleCountResumableReservation|TestMemberRevisionAndOwnershipBoundaries|TestManagementCreationIdentityAndMetadataRecovery|TestOwnTokenRevocationUsesCurrentMembershipAndScope|TestInvitationAcceptanceSharesLoginAttemptWindow|TestManagementOriginalScopeAndEndedRequests|TestUserManagementOpenAPIRecoveryAndRevisionContract|TestInvitationAccountModesDoNotCreateOrReuseUnexpectedAccounts'
           set -o pipefail
+          export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestPrivateAssetFileCommittedHeadersPreserveOriginalHTTPBehavior|TestContactDefaultClosedAndSettingsCAS|TestContactPendingProofsCannotSurviveMembershipChanges|TestContactConcurrentVerificationCreatesOneSession|TestContactAuthPGHTTPAdminBindingLoginShutdownAndRecoveryBoundaries|TestContactAuthMemberDisableRevokesCredentialsAndOriginalProofs"
           go test ./internal/assets ./internal/data ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_MANAGEMENT_TESTS})$" | tee "$RUNNER_TEMP/orafo-management-tests.jsonl"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
@@ -112,3 +124,6 @@ jobs:
           if (missing.length || skipped.length) throw new Error(JSON.stringify({ missing, skipped: skipped.map(row => `${row.Package}:${row.Test ?? '(package)'}`) }));
           console.log(JSON.stringify({ requiredTopLevel: process.env.ORAFO_MANAGEMENT_TESTS.split('|').length, passedIncludingChildren: passed.size, skipped: 0 }));
           NODE
+      - name: Verify contact delivery against local test servers
+        working-directory: backend
+        run: go test ./internal/contactdelivery -count=1 -timeout=3m

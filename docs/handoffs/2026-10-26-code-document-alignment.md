@@ -29,7 +29,7 @@
 - 6dbd中的开发计划没有最终D2两机ACK；已具体记录的2871接收曾因后到分支检查success=false。新交付只在实际GitHub回读后称主线已推，不把merge标题或旧ACK当新SHA被两机接收。
 - 初审本机`refs/heads/codex/engineering-audit-20261026`的 `b6efb4342d107670f9b0f1a48782d66ee6d8544b` 时，相对6dbd的47路径/31业务范围和11新文件尚未在主线；其publication/quota/cache/message-draft随后由2fed/e114正常进入主线，并经本轮完整组合验证。该旧retain是来源分类过程，现行源码接收队列已完成；实际共享部署仍按原维护窗口核对，不覆盖原WIP。
 - 用户管理`39249097dabb7155a70db5237b54ddb9674364f0`（父b6、完整三提交75路径）亦由2fed/e114正常交付主线。R-1026-08成员/邀请/key/CAS和原ID恢复已有源码与本轮11项普通App验收；共享服务及页面可见性仍单列，不能继续把整个模块写成未推候选。后到R-1026-09登录方式也已由10ce交付；140迁移、真实发送与共享部署尚待，双通道默认关闭。
-- 已推Office `refs/remotes/origin/office/local-delta-20261026` 固定 `834ae477e067a75001622df8257e37baf506b31c`（同SHA本机别名`refs/heads/office/local-delta-20261026`）四路径全部hunk已审并retain：真实auth CSS删除旧`.auth-field input`而仅保`.auth-control input`，当前邀请宿主仍直接input，须兼容核与三宽验证；UGC修改与说明相反，把正确双参数z.record回退成单参数，明确不合。两份新手稿只同步来源，旧光学11事实已有历史归档，不复活为现品牌采用决定；必要auth样式继续queued，不冒称视觉/业务已验。
+- 已推Office `refs/remotes/origin/office/local-delta-20261026` 固定 `834ae477e067a75001622df8257e37baf506b31c`（同SHA本机别名`refs/heads/office/local-delta-20261026`）四路径全部hunk已审并retain：真实auth CSS删除旧`.auth-field input`而仅保`.auth-control input`，当前邀请宿主仍直接input，须兼容核与三宽验证；UGC diff方向与旧交接相反，但本轮以同锁Zod4.6.7实测两种record都接受numeric limits且拒字符串值，先前“不兼容”的判断不准确，现已更正。保主线显式string-key形式是清晰一致性选择，不称兼容漏洞或必要修复。两份新手稿只同步来源，旧光学11事实已有历史归档，不复活为现品牌采用决定；必要auth样式继续queued，不冒称视觉/业务已验。
 - 新GitHub别名`refs/remotes/origin/office/office-master-20261026`为已审`384f300dd7c32ea09f0e4b4ce9301e146d8e797d`同commit/tree（`109672b92381663ab2425596a0bcbaeab010ecf9`），复用原389路径完整审阅与后继映射保留，无新源码需要重放。发现别名不等于原脏目录快进、未提交内容已推或实体电脑接收。
 - G5完整会话/Production导航与公开来源撤回、可信网络认证、实际支付/听审/作品品质和原unknown核账保持原任务边界。成片5680追加费用未批，不新增商业模型调用或自动采用。
 
@@ -102,3 +102,11 @@ GitHub计划监测0f run40457479769正确拦住后到e18925dc5788f2d56f5f4f78f28
 最后本地工具宿主整组8/8通过、15.830秒、零skip/retry，含帮助返回读原结果；完整产物印记见专项，不冒焦点补丁已在此前包中覆盖。最终Git-index检查745Markdown/6289目标、源码文档断链0；275+397本机证据引用仍未核。features122模块/120需求/856细项/379关系，38/26/14历史缺口保持；计划18排程/235审阅结构通过，44文档/排程守卫回归与data:home暂存检查通过。
 
 本段记录已发生的本地提交和检查，GitHub主线/任务ref实际推送回读与最终CI随后按准确SHA核验；不自引未来提交、不把本地完成冒推送成功。原81tracked/index32b561及R12既有合并持续保留，未进行真实模型/费用/共享服务操作。
+
+## 后到1fa正常整合
+
+发布前GitHub master前进1fa4976bbf91b4c0f1f451aa83698983abb30f76，已在本任务独立树正常合并，保其新资产测试、CI/跨平台配置、R39明确名称、原维护窗口和全部任务接收条件；7Web逐blob同，本轮焦点修复保留。plan按完整ref/机器与taskID合并为19排程/236审阅，新增工作台visibility与7个原任务的两receiver要求保留，缺ACK不伪填；当前N1认证实证与另一端SSH reset分开。buglog按ID并集保1438原条，再记本轮Office校正和contact CI构建遗漏，未删改旧1424。
+
+contact-auth新CI缺独立build已窄修，fresh输出/ready与HTML核同及17浏览器通过；新main两份资产HTTP测试和作者真实PG证据按实际源分列。R39主设计/交接/细项直接对齐梦绘星图/somart已定、图形待评阅，旧候选转明确历史范围；同锁实测修正Office兼容性误判。原535c1a1e与2d14为前段冻结，不冒最新合成；最终组合Git/CI与检查结果随后按真实交付回读。详见[新组合专项](../testing/2026-10-27-recovery-local-tools-and-composer-focus.md)。
+
+新合源的私有原件实际响应头纯HTTP专项已在Go1.26.10复跑：TestPrivateAssetFileCommittedHeadersPreserveOriginalHTTPBehavior，1顶层加7子例通过、零失败/跳过，覆盖full/head/range/同旧If-Range/304/416与no-store/nosniff；未连PG。最终Git-index检查747Markdown/6301目标、源码文档断链0；672本机证据仍未核。features122/120/856/379及19排程/236审阅结构、暂存数据留家通过。 最后GitHub master/QA分支实际交付与准确CI按随后真实回读登记；本段不把来源作者23PG或其他旧冻结验收当本轮重跑。

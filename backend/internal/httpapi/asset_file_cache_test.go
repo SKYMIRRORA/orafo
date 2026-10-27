@@ -54,10 +54,10 @@ func TestAssetFilePrivateCacheAndRangeRecheckAuthority(t *testing.T) {
 			if w.Code != tc.status || tc.size >= 0 && w.Body.Len() != tc.size {
 				t.Fatalf("status/bytes = %d/%d, want %d/%d", w.Code, w.Body.Len(), tc.status, tc.size)
 			}
-			if got := w.Header().Get("Cache-Control"); got != "private, no-store" {
+			if got := w.Result().Header.Get("Cache-Control"); got != "private, no-store" {
 				t.Fatalf("private byte response can be cached: %q", got)
 			}
-			if tc.status != http.StatusRequestedRangeNotSatisfiable && w.Header().Get("ETag") != etag {
+			if tc.status != http.StatusRequestedRangeNotSatisfiable && w.Result().Header.Get("ETag") != etag {
 				t.Fatal("original byte identity changed", w.Header())
 			}
 			if tc.status == http.StatusPartialContent && (!bytes.Equal(w.Body.Bytes(), content.Bytes()[:10]) || !strings.HasPrefix(w.Header().Get("Content-Range"), "bytes 0-9/")) {

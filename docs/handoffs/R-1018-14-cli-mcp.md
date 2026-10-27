@@ -165,6 +165,18 @@ Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+
 
 2026-10-27 Git交付：包含616ea修复及本次部署验收的 `3fd22aaf36c9238f7bce50bf2f029f11d4ba18cf` 已普通推送 `origin/codex/cli-mcp-redesign-20261026`，`git ls-remote` 回读精确同SHA。本条随后作为文字回执提交，最新任务分支SHA沿Git历史读取，不改变已验源码。02:49UTC最终health再次200、监督器running/restartCount0/heartbeat926ms，原index与严格逐key对账结果仍通过。本任务只推任务分支，未推master、未部署另一机，运行数据/凭据/媒体与证据均未进入Git；API仍为496ba2d0、CLI为616ea源码，不能把此文档提交误认运行二进制版本。
 
+## 2026-10-27 R07 / R25统一窗口
+
+2026-10-27，R-1018-14部署后统一窗口：已只读核实R25与R07的真实人类协调授权；CLI部署负责人保持当前496/122服务组为本次唯一生命周期与apply操作方，R07基于actual ed0b/9a2ba与682源窄整合Gold/专业UI及R25本地计划候选。候选兼容审查与fresh baseline/CAS未通过前不发布、不建业务验收身份；不重用110迁移计划、旧stop/seal或恢复旧库，不清理当前与恢复目录、不回退R05/assistant/WIP/index。当前只交现场和窗口合同，尚未发布新团队候选；原805/CLI/MCP/会话、费用/采用/unknown及三条API后台暂停范围保持，后续业务验收由R25独立新工作室串行完成。
+
+授权依据已实际读取：R25聊天01a1727c-9084-7422-9321-b82a656b71ae的userMessage 01a17b49-00fd-7491-a9fb-991a44066141回复“授权统一协调（推荐）”；R07聊天01a166a5-660a-72d2-b453-ccabc049ebda的userMessage 01a17b4a-1bb8-7492-bfbf-020f1db050fb回复“授权协调并整合”。两方已收到同一现场/版本/15项逐key证据与窗口合同，持久副本为私有stable/audit/coordination-front-window-20261027.md。
+
+当前Web权威tuple为release ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27、currentDigest 9a2ba08396ec760e65a63513fb94a1cae529c7da527fa4e7df46af8ebf2be497，source状态locked=false/sidecarMatches=true；127.0.0.1:5173拒绝不能当停站，实际Vite localhost/IPv6，API127.0.0.1:8790。可用frontend-live-source的只读plan→审明确路径→精确digest apply，不能替换backend/controller/环境；若R07新UI依赖不同后端行为，即使同122/805也必须另审差异，不能直接发UI。
+
+原guard before固定110，仅是历史证据；后续发布/业务验收须另从当前122建fresh一致基线与真实文件subset，正常读缓存/会话及精确worker观测分列。API自动暂停准确为Knowledge.Run/Uploads.RunCleanup/Council svc.Run；HTTP手动入口和general worker/Temporal仍在。现阶段本聊天不再主动做认证/CLI/MCP/业务HTTP，只文件/CIM核对。未发新candidate-ready，未建验收账号或写主库。
+
+2026-10-27，R-1018-14统一窗口范围前进：R07只读专业入口403后，已独立核原本机开发者授权记录SHA7ae5015303461dd68d7706813429a47e7d4a3f107f2184590d8d723fed48a989与精确唯一账号；当前私有env缺原白名单，不能用owner/套餐或Bearer代替。已准备未启用的同bin496/现库122 v3，唯一env字段增量ORAFO_DEVELOPER_USER_IDS（只原批准单ID）、allowedKeys对应增1，BGtrue/自动授予空保持；原env/控制器仍v2、无HTTP/DB/启停。故最终不再仅frontend-only，计划一次窗口同时正规停owned组、窄UI apply及精确env重启，须先候选兼容审查、fresh122备份/原245subset/原index保护，独立稳定至少60秒及原开发者true/普通false后才ready。v3计划SHA b2ec4c0009955d460eb9507ed2925857273a1ca7739b894d82d46cc5ec21040b。
+
 ## 后到统一窗口来源（2026-10-27，63195520）
 
 `origin/codex/cli-mcp-redesign-20261026` 的固定提交 `63195520979945d79501ae6c08b24da603b64ba0` 新增本节来源：12个变更路径均为交接、规则、台账或生成文档，没有业务源码增量。本次接收的是下列已推记录，没有重新执行其中的现场或聊天读取。

@@ -2,6 +2,51 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r07-generated-git-buffer-20261027",
+      "timestamp": "2026-10-27T05:21:36.325Z",
+      "error_message": "Private merge helper git show generated API type ENOBUFS",
+      "file": ".local/recovery/resolve-latest-generated.mjs",
+      "root_cause": "Child_process default maxBuffer was smaller than generated TypeScript.",
+      "fix": "Use64MiB bound for public generated data, retain failed log and regenerate both types via pinned private7.13.0 tool; no sensitive data printed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:21:36.325Z"
+    },
+    {
+      "id": "r07-latest-locked-zod-20261027",
+      "timestamp": "2026-10-27T05:21:36.325Z",
+      "error_message": "Canonical merged web regression49failed: inputSchema.shape.style undefined",
+      "file": "package-lock.json; web/package.json; owned node_modules",
+      "root_cause": "Merged web lock requiresZod4.6.7 but recovery dependency tree still resolved3.25.76.",
+      "fix": "Preserve49fail log; isolate actual682 Zod3 deps, npmci only verified owned canonical tree;4477 web tests pass with3 original skips, studio tests/type/build pass; no business schema or assertion changed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:21:36.325Z"
+    },
+    {
+      "id": "r1027-archive-status-links-after-relocation",
+      "timestamp": "2026-10-27T06:03:51.705Z",
+      "error_message": "docs:check found three relative links copied from .wolf STATUS into docs/handoffs/archive.",
+      "file": "docs/handoffs/archive/2026-10-27-status-before-current-entry.md",
+      "root_cause": "Archived source text kept link bases from its original directory.",
+      "fix": "Rebase only the three relocated relative targets; preserve the dated source status and current entry separately. Rerun index-aware docs check.",
+      "tags": [
+        "documentation",
+        "merge",
+        "links"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T06:03:51.705Z"
+    },
+    {
       "id": "r1026-contact-metadata-shared-app-fixture-20261027",
       "error_message": "Source quality10ce production user-management App failed11/11 only on strict ledger.unhandled: GET /auth/contacts and /auth/methods.",
       "file": "e2e/help-test-fixtures.ts;web/components/account-center.tsx;web/components/login-security.tsx",
@@ -32,232 +77,6 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T05:46:29.682Z"
-    },
-    {
-      "id": "r1026-09-integration-validation-snapshot",
-      "timestamp": "2026-10-27T05:05:42.006Z",
-      "error_message": "CLI9tests observed mergeconflict markers; large projection seed was truncated by subprocess maxBuffer",
-      "file": "packages/cli/src/catalog.mjs;docs/design/feature-progress/snapshot.json",
-      "root_cause": "An earlierCLIrun overlapped a newmain merge; temporary seed helper failed toreject ENOBUFS",
-      "fix": "Keep failedlogs; assert identical handwrittenCLI and regeneratefrommergedauthorities; bounded64MiB anderrorchecks forseed; finalproduction frozen beforeallchecks,385CLIpass; finalstatus matcher used a stale pre-merge paragraph, replaced exact own section after verifying actual delivery/receipt",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "integration"
-      ],
-      "occurrences": 2,
-      "last_seen": "2026-10-27T05:16:05.065Z"
-    },
-    {
-      "id": "r1026-09-member-proof-resurrection",
-      "timestamp": "2026-10-27T05:05:42.006Z",
-      "error_message": "DeliveredOTP survived membershipdisable/re-enable; stalecurrentworkspace could borrow anotheractiveworkspace forsettings",
-      "file": "backend/internal/data/contact_auth.go;backend/migrations/140_contact_auth.sql",
-      "root_cause": "Challenge lacked monotonic membership identity/version; settings accepted any activeworkspace",
-      "fix": "Freeze membershipID+revision JSONB underlocks, originalbindworkspace andfullcurrentprincipal; oldtimestamps cannotrevive; data3andactualHTTPregressiongreen",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "integration"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T05:05:42.006Z"
-    },
-    {
-      "id": "r1026-09-password-cross-surface-budget",
-      "timestamp": "2026-10-27T05:05:42.006Z",
-      "error_message": "Contact password proof added another8guesses beside Login/Invite",
-      "file": "backend/internal/data/contact_auth.go",
-      "root_cause": "Separate reauth bucket diverged from existing account-name failure window",
-      "fix": "RealPGred captured; use same lowercase login-name bucket beforebcrypt andclear only valid proof; regressiongreen",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "integration"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T05:05:42.006Z"
-    },
-    {
-      "id": "r1026-auth-baseline-vet-composites",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "Default go vet reports21existing unkeyed cross-package test literals",
-      "file": "backend/internal/data/story_method_source_test.go;backend/internal/httpapi/story_method_source_test.go",
-      "root_cause": "Pre-existing story-method tests use positional domain request struct literals",
-      "fix": "Preserved unrelated source; full Go build, provider vet and affected packages vet -composites=false pass; default vet limitation recorded",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r1026-auth-openapi-and-feature-anchors",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "OpenAPI test cast path parameters to an operation; feature projection rejected changed source anchor/new detail ID",
-      "file": "backend/internal/httpapi/contact_auth_test.go;docs/design/feature-details-foundation.json",
-      "root_cause": "Test assumed path-item entries were all operations; source anchor and D-PREFIX-NNN contract require explicit updates",
-      "fix": "Check only operation keys; revalidate original module row and use D-OTP-NNN; real route parity and feature projection pass",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r1026-auth-local-provider-cancel-fixture",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "Local HTTPS deadline fixture stalled server.Close",
-      "file": "backend/internal/contactdelivery/service_test.go",
-      "root_cause": "Handler waited for cancellation with an unread request body",
-      "fix": "Drain fixture request and bound wait/close client connections;55provider cases pass",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r1026-auth-old-deps-and-browser-clock",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "Initial tsc lacked qrcode/current Zod; browser cooldown test advanced clock too early",
-      "file": "e2e/contact-auth.browser.ts;node_modules",
-      "root_cause": "Shared earlier checkout dependencies and test clock before async receipt render",
-      "fix": "Replace only isolated dependency junction with fresh npm install:ci; await receipt before fast-forward; final build and17browser pass",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r1026-auth-smtp-lifecycle",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "SMTP cancellation captured a reassigned connection; Chinese body relied on8BITMIME",
-      "file": "backend/internal/contactdelivery/service.go",
-      "root_cause": "Mutable TLS wrapping variable in context callback and raw8bit payload",
-      "fix": "Capture rawConn immutably; verify TLS hostname and encode quoted-printable; local TLS/STARTTLS and DATA acknowledgment tests pass; race detector not run",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r1026-auth-presend-cooldown",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "Correcting a wrong password was blocked for60seconds despite zero sender calls",
-      "file": "web/components/login-security.tsx;web/components/auth-gate.tsx",
-      "root_cause": "Conservative cooldown also covered deterministic pre-send400",
-      "fix": "Release only invalid_argument400 and private contact_verification_failed400; keep network/provider unknown and429 cooldown;17browser and real UI pass",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r1026-auth-phone-and-settings-contract",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "Phone input and independent settings readiness disagreed across layers",
-      "file": "web/lib/orafo/contact-auth.ts;backend/internal/httpapi/contact_auth.go",
-      "root_cause": "Frontend number range differed; all enabled channels were readiness-gated on every save",
-      "fix": "Align mainland11 and E1648-15; readiness only false-to-true while CAS protects settings",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r1026-auth-private-proof-401",
-      "timestamp": "2026-10-27T04:34:10.054Z",
-      "error_message": "Wrong binding password or OTP could suspend a valid browser session",
-      "file": "backend/internal/httpapi/contact_auth.go",
-      "root_cause": "Data business proof failure reused unauthenticated401, triggering global unauthorized recovery",
-      "fix": "Map private proof rejection to contact_verification_failed400; real UI wrong-password/code and later login remain valid",
-      "tags": [
-        "R-1026-09",
-        "authentication",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:34:10.054Z"
-    },
-    {
-      "id": "r09-knowledge-create-permission-races-20261026",
-      "timestamp": "2026-10-27T04:47:05.389Z",
-      "error_message": "Knowledge inspiration creation could send unpermitted or replaced content and revive stale input after scope ABA or local permission/content mutation.",
-      "file": "web/components/knowledge-library.tsx;web/lib/orafo/knowledge.ts;e2e/knowledge-creative.spec.ts",
-      "root_cause": "The legacy fresh GET checked only expired/archived and silently accepted newer content; pending creation did not share mutation epochs, original revision pins or permission unknown journal state.",
-      "fix": "Require verified/current grant and both original revisions/deadlines, monotonic input/scope epoch, per-card mutation-start blocks and original permission-journal recovery. Preserve local text/choice; current-instance unknown edit stays blocked without inventing a persistent editor command. Original seven counterexamples and merged 19 browser cases plus 4505 Web tests verify the boundary; server-side cross-process provenance remains out of scope.",
-      "tags": [
-        "knowledge",
-        "permission",
-        "race",
-        "recovery"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:47:05.389Z"
-    },
-    {
-      "id": "r09-alignment-validation-preparation-20261026",
-      "timestamp": "2026-10-27T04:27:27.122Z",
-      "error_message": "Local catalog check initially failed spawn go.exe ENOENT; PowerShell node -e lost quoting; source-anchor and pre-index new-document checks failed closed during editing.",
-      "file": "scripts/update-cli-catalog.mjs;docs/design/feature-details-foundation.json;docs/design/2026-10-19-features-and-progress.md",
-      "root_cause": "Go was outside PATH, shell quoting changed JavaScript, and intentional source edits/new files preceded exact anchor rebinding and Git staging.",
-      "fix": "Use process-local explicit Go PATH and ignored script files; rebind only inspected unique source paragraphs/table rows and stage explicit reviewed new paths before final checks. Preserve errors and stop after failed sequential commands; no validator weakened.",
-      "tags": [
-        "tooling",
-        "source-anchors",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:27:27.122Z"
-    },
-    {
-      "id": "r09-documentation-guard-20261026",
-      "timestamp": "2026-10-27T04:27:27.122Z",
-      "error_message": "Initial documentation scanner counted untracked local targets as delivered and misparsed code examples; a directory trailing-slash negative failed before correction.",
-      "file": "scripts/check-docs.mjs;scripts/lib/documentation-links.mjs;scripts/documentation-links.test.mjs",
-      "root_cause": "Filesystem existence and simple link regex were insufficient for Git delivery; per-link inventory scanning was also unnecessary.",
-      "fix": "Use Git index only, precomputed directory index, explicit local-data boundaries, stateful destination scanning and real temporary-Git positive/negative tests. Mark anchors/HTML/external availability outside scope.",
-      "tags": [
-        "documentation",
-        "regression",
-        "git-index"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:27:27.122Z"
-    },
-    {
-      "id": "r09-code-document-alignment-20261026",
-      "timestamp": "2026-10-27T04:27:27.122Z",
-      "error_message": "Current documentation and operation details still described uncommitted R1, no CI, two-role professional context, uninstalled CLI and incorrect settings entry after later deliveries.",
-      "file": "README.md;docs/design/feature-details-foundation.json;docs/handoffs;docs/help",
-      "root_cause": "Append-only phase receipts and moved documents left old present-tense claims and broken relative paths active. A promised 24-case JSON was present only in the original Git object.",
-      "fix": "Reconciled live source contracts and dated receipts, corrected selected operation boundaries/stages and user help, restored original planned-only JSON blob, fixed uniquely located links and explicitly retained retired/external source paths as history. Added Git-index documentation checks without certifying local evidence.",
-      "tags": [
-        "documentation",
-        "contracts",
-        "cross-computer"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T04:27:27.122Z"
     },
     {
       "id": "r1027-lock-replaced-after-successful-acl-20261027",
@@ -21636,6 +21455,339 @@
       "last_seen": "2026-10-27T03:41:45.628Z"
     },
     {
+      "id": "cli-deploy-original-developer-allowlist-carryover-20261027",
+      "timestamp": "2026-10-27T03:28:04.120Z",
+      "error_message": "R07 original authorized developer session became developer=false; catalog/definition GET returned403 on the deployed496 runtime.",
+      "file": "private runtime environment-live.json",
+      "root_cause": "The approved exact allowlist exists in the2026-10-23 local authorization record but is absent from the current process environment. It had been process-only, so copying the persisted backend env did not establish complete carry-over. The exact earlier handoff where it disappeared is not proven.",
+      "fix": "Authorization record SHA and unique account independently verified against prior developer=true/ordinary owner=false evidence. Prepared not activated v3 with only ORAFO_DEVELOPER_USER_IDS plus its allowedKeys entry; same binaries/122, background disabled and automatic grant empty. Actual restart/projection regression tests remain gated on the single R07/R25 window, new122 guard and source/index protection; no owner/tier/Bearer privilege shortcut.",
+      "tags": [
+        "R-1018-14",
+        "R-1023-09",
+        "deployment",
+        "authorization",
+        "carryover"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:28:04.120Z"
+    },
+    {
+      "id": "r1027-office-review-zod-version-assumption",
+      "timestamp": "2026-10-27T04:43:05.791Z",
+      "error_message": "An ignored review helper first resolved Zod from the wrong workspace and then incorrectly expected the one-argument record to fail.",
+      "file": ".local/branch-audit-20261027/review-office-delta.mjs",
+      "root_cause": "The package is a web workspace dependency; current locked4.6.7 behavior cannot be inferred from older Zod4 versions. The office narrative also reverses its actual diff.",
+      "fix": "Use the actual web package resolution and execute both fixed numeric-limit cases: both pass on4.6.7. Preserve failed helper reports and correct the assessment before writing public conclusions. Keep existing explicit key source and dedicated auth CSS; no product schema regression was falsely recorded.",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling",
+        "zod"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:43:05.791Z"
+    },
+    {
+      "id": "r1027-private-file-fresh-cache",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Private file responses used a one-hour fresh private cache and ServeContent could clear cache policy on errors.",
+      "file": "backend/internal/httpapi/server.go; asset_file_response.go",
+      "root_cause": "A client could reuse fresh private content without a new authorization request; 416 rewrites headers.",
+      "fix": "Add a writer that restores no-store at actual header emission; test Result headers, ranges, conditional requests, HEAD and IfRange, another user and revoked membership.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-upload-publication-before-quota",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Legacy upload or mask could publish bytes before SQL permission/branch/quota rejection.",
+      "file": "backend/internal/assets/upload_publication.go; backend/internal/data/asset_upload_publication.go",
+      "root_cause": "File/S3 effects preceded the authoritative Execute transaction.",
+      "fix": "Stage bytes first, finish known SQL validation and quota before publication, roll back known failure, preserve original CAS/operation on uncertain outcomes; keep resumable accounting path.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-cli-timer-overflow",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Very large wait intervals could be converted by Node timers to rapid one-millisecond polls.",
+      "file": "packages/cli/src/workflows.mjs; intent-store.mjs",
+      "root_cause": "Safe integers can still exceed the timer signed32-bit bound.",
+      "fix": "Validate timeout/poll upper bound before requests; retain current locks. Real old-source red and66 focused green checks kept.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-message-compose-navigation-loss",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Unsubmitted message edits were lost across navigation or could be affected by stale async owner responses.",
+      "file": "web/components/platform-messages.tsx; web/lib/orafo/message-compose-draft.ts",
+      "root_cause": "Only in-flight write identity was journaled; compose input and original CAS baseline were component-local.",
+      "fix": "Use scoped existing editor draft store, frame/namespace fencing and original-result precedence; never restore publish approval.33 unit and14 isolated browser cases cover recovery/identity/CAS.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-media-pause-following-write",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Pausing during reference creation or a progress callback could still dispatch the next upload write.",
+      "file": "web/lib/orafo/media-library.ts",
+      "root_cause": "Abort state was not rechecked at every new mutation boundary.",
+      "fix": "Check after awaited snapshot/accepted reference and progress callback before next request, preserving the accepted original command.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1026-09-integration-validation-snapshot",
+      "timestamp": "2026-10-27T05:05:42.006Z",
+      "error_message": "CLI9tests observed mergeconflict markers; large projection seed was truncated by subprocess maxBuffer",
+      "file": "packages/cli/src/catalog.mjs;docs/design/feature-progress/snapshot.json",
+      "root_cause": "An earlierCLIrun overlapped a newmain merge; temporary seed helper failed toreject ENOBUFS",
+      "fix": "Keep failedlogs; assert identical handwrittenCLI and regeneratefrommergedauthorities; bounded64MiB anderrorchecks forseed; finalproduction frozen beforeallchecks,385CLIpass; finalstatus matcher used a stale pre-merge paragraph, replaced exact own section after verifying actual delivery/receipt",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "integration"
+      ],
+      "occurrences": 2,
+      "last_seen": "2026-10-27T05:16:05.065Z"
+    },
+    {
+      "id": "r1026-09-member-proof-resurrection",
+      "timestamp": "2026-10-27T05:05:42.006Z",
+      "error_message": "DeliveredOTP survived membershipdisable/re-enable; stalecurrentworkspace could borrow anotheractiveworkspace forsettings",
+      "file": "backend/internal/data/contact_auth.go;backend/migrations/140_contact_auth.sql",
+      "root_cause": "Challenge lacked monotonic membership identity/version; settings accepted any activeworkspace",
+      "fix": "Freeze membershipID+revision JSONB underlocks, originalbindworkspace andfullcurrentprincipal; oldtimestamps cannotrevive; data3andactualHTTPregressiongreen",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:05:42.006Z"
+    },
+    {
+      "id": "r1026-09-password-cross-surface-budget",
+      "timestamp": "2026-10-27T05:05:42.006Z",
+      "error_message": "Contact password proof added another8guesses beside Login/Invite",
+      "file": "backend/internal/data/contact_auth.go",
+      "root_cause": "Separate reauth bucket diverged from existing account-name failure window",
+      "fix": "RealPGred captured; use same lowercase login-name bucket beforebcrypt andclear only valid proof; regressiongreen",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:05:42.006Z"
+    },
+    {
+      "id": "r1026-auth-baseline-vet-composites",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Default go vet reports21existing unkeyed cross-package test literals",
+      "file": "backend/internal/data/story_method_source_test.go;backend/internal/httpapi/story_method_source_test.go",
+      "root_cause": "Pre-existing story-method tests use positional domain request struct literals",
+      "fix": "Preserved unrelated source; full Go build, provider vet and affected packages vet -composites=false pass; default vet limitation recorded",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-openapi-and-feature-anchors",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "OpenAPI test cast path parameters to an operation; feature projection rejected changed source anchor/new detail ID",
+      "file": "backend/internal/httpapi/contact_auth_test.go;docs/design/feature-details-foundation.json",
+      "root_cause": "Test assumed path-item entries were all operations; source anchor and D-PREFIX-NNN contract require explicit updates",
+      "fix": "Check only operation keys; revalidate original module row and use D-OTP-NNN; real route parity and feature projection pass",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-local-provider-cancel-fixture",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Local HTTPS deadline fixture stalled server.Close",
+      "file": "backend/internal/contactdelivery/service_test.go",
+      "root_cause": "Handler waited for cancellation with an unread request body",
+      "fix": "Drain fixture request and bound wait/close client connections;55provider cases pass",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-old-deps-and-browser-clock",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Initial tsc lacked qrcode/current Zod; browser cooldown test advanced clock too early",
+      "file": "e2e/contact-auth.browser.ts;node_modules",
+      "root_cause": "Shared earlier checkout dependencies and test clock before async receipt render",
+      "fix": "Replace only isolated dependency junction with fresh npm install:ci; await receipt before fast-forward; final build and17browser pass",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-smtp-lifecycle",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "SMTP cancellation captured a reassigned connection; Chinese body relied on8BITMIME",
+      "file": "backend/internal/contactdelivery/service.go",
+      "root_cause": "Mutable TLS wrapping variable in context callback and raw8bit payload",
+      "fix": "Capture rawConn immutably; verify TLS hostname and encode quoted-printable; local TLS/STARTTLS and DATA acknowledgment tests pass; race detector not run",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-presend-cooldown",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Correcting a wrong password was blocked for60seconds despite zero sender calls",
+      "file": "web/components/login-security.tsx;web/components/auth-gate.tsx",
+      "root_cause": "Conservative cooldown also covered deterministic pre-send400",
+      "fix": "Release only invalid_argument400 and private contact_verification_failed400; keep network/provider unknown and429 cooldown;17browser and real UI pass",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-phone-and-settings-contract",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Phone input and independent settings readiness disagreed across layers",
+      "file": "web/lib/orafo/contact-auth.ts;backend/internal/httpapi/contact_auth.go",
+      "root_cause": "Frontend number range differed; all enabled channels were readiness-gated on every save",
+      "fix": "Align mainland11 and E1648-15; readiness only false-to-true while CAS protects settings",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-private-proof-401",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Wrong binding password or OTP could suspend a valid browser session",
+      "file": "backend/internal/httpapi/contact_auth.go",
+      "root_cause": "Data business proof failure reused unauthenticated401, triggering global unauthorized recovery",
+      "fix": "Map private proof rejection to contact_verification_failed400; real UI wrong-password/code and later login remain valid",
+      "tags": [
+        "R-1026-09",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r09-knowledge-create-permission-races-20261026",
+      "timestamp": "2026-10-27T04:47:05.389Z",
+      "error_message": "Knowledge inspiration creation could send unpermitted or replaced content and revive stale input after scope ABA or local permission/content mutation.",
+      "file": "web/components/knowledge-library.tsx;web/lib/orafo/knowledge.ts;e2e/knowledge-creative.spec.ts",
+      "root_cause": "The legacy fresh GET checked only expired/archived and silently accepted newer content; pending creation did not share mutation epochs, original revision pins or permission unknown journal state.",
+      "fix": "Require verified/current grant and both original revisions/deadlines, monotonic input/scope epoch, per-card mutation-start blocks and original permission-journal recovery. Preserve local text/choice; current-instance unknown edit stays blocked without inventing a persistent editor command. Original seven counterexamples and merged 19 browser cases plus 4505 Web tests verify the boundary; server-side cross-process provenance remains out of scope.",
+      "tags": [
+        "knowledge",
+        "permission",
+        "race",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:47:05.389Z"
+    },
+    {
+      "id": "r09-alignment-validation-preparation-20261026",
+      "timestamp": "2026-10-27T04:27:27.122Z",
+      "error_message": "Local catalog check initially failed spawn go.exe ENOENT; PowerShell node -e lost quoting; source-anchor and pre-index new-document checks failed closed during editing.",
+      "file": "scripts/update-cli-catalog.mjs;docs/design/feature-details-foundation.json;docs/design/2026-10-19-features-and-progress.md",
+      "root_cause": "Go was outside PATH, shell quoting changed JavaScript, and intentional source edits/new files preceded exact anchor rebinding and Git staging.",
+      "fix": "Use process-local explicit Go PATH and ignored script files; rebind only inspected unique source paragraphs/table rows and stage explicit reviewed new paths before final checks. Preserve errors and stop after failed sequential commands; no validator weakened.",
+      "tags": [
+        "tooling",
+        "source-anchors",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:27:27.122Z"
+    },
+    {
+      "id": "r09-documentation-guard-20261026",
+      "timestamp": "2026-10-27T04:27:27.122Z",
+      "error_message": "Initial documentation scanner counted untracked local targets as delivered and misparsed code examples; a directory trailing-slash negative failed before correction.",
+      "file": "scripts/check-docs.mjs;scripts/lib/documentation-links.mjs;scripts/documentation-links.test.mjs",
+      "root_cause": "Filesystem existence and simple link regex were insufficient for Git delivery; per-link inventory scanning was also unnecessary.",
+      "fix": "Use Git index only, precomputed directory index, explicit local-data boundaries, stateful destination scanning and real temporary-Git positive/negative tests. Mark anchors/HTML/external availability outside scope.",
+      "tags": [
+        "documentation",
+        "regression",
+        "git-index"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:27:27.122Z"
+    },
+    {
+      "id": "r09-code-document-alignment-20261026",
+      "timestamp": "2026-10-27T04:27:27.122Z",
+      "error_message": "Current documentation and operation details still described uncommitted R1, no CI, two-role professional context, uninstalled CLI and incorrect settings entry after later deliveries.",
+      "file": "README.md;docs/design/feature-details-foundation.json;docs/handoffs;docs/help",
+      "root_cause": "Append-only phase receipts and moved documents left old present-tense claims and broken relative paths active. A promised 24-case JSON was present only in the original Git object.",
+      "fix": "Reconciled live source contracts and dated receipts, corrected selected operation boundaries/stages and user help, restored original planned-only JSON blob, fixed uniquely located links and explicitly retained retired/external source paths as history. Added Git-index documentation checks without certifying local evidence.",
+      "tags": [
+        "documentation",
+        "contracts",
+        "cross-computer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:27:27.122Z"
+    },
+    {
       "id": "r1026-writing-merge-windows-openapi-write-20261027",
       "error_message": "Resolving the generated OpenAPI merge seed once failed with Windows UNKNOWN while opening backend/openapi.json.",
       "file": "backend/openapi.json",
@@ -22152,34 +22304,19 @@
       "last_seen": "2026-10-27T01:56:58.677Z"
     },
     {
-      "id": "r07-generated-git-buffer-20261027",
-      "timestamp": "2026-10-27T05:21:36.325Z",
-      "error_message": "Private merge helper git show generated API type ENOBUFS",
-      "file": ".local/recovery/resolve-latest-generated.mjs",
-      "root_cause": "Child_process default maxBuffer was smaller than generated TypeScript.",
-      "fix": "Use64MiB bound for public generated data, retain failed log and regenerate both types via pinned private7.13.0 tool; no sensitive data printed.",
+      "id": "r1027-management-fixture-contact-reads",
+      "timestamp": "2026-10-27T05:54:38.676Z",
+      "error_message": "The final ordinary-App management browser cases reached their assertions but failed strict unhandled-request checks for new GET contacts/methods.",
+      "file": "e2e/help-test-fixtures.ts",
+      "root_cause": "Contact login added two default-off bootstrap reads after the management fixture had been authored.",
+      "fix": "Add exactly the empty contacts/default-off methods responses, preserve nonGET abort and all unhandled assertions, retain first11 failures and rerun public config11 PASS. Final contact17/knowledge19 also pass.",
       "tags": [
-        "R-1023-07",
-        "integration",
-        "validation"
+        "R-1027-01",
+        "fixture",
+        "final-combination"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-27T05:21:36.325Z"
-    },
-    {
-      "id": "r07-latest-locked-zod-20261027",
-      "timestamp": "2026-10-27T05:21:36.325Z",
-      "error_message": "Canonical merged web regression49failed: inputSchema.shape.style undefined",
-      "file": "package-lock.json; web/package.json; owned node_modules",
-      "root_cause": "Merged web lock requiresZod4.6.7 but recovery dependency tree still resolved3.25.76.",
-      "fix": "Preserve49fail log; isolate actual682 Zod3 deps, npmci only verified owned canonical tree;4477 web tests pass with3 original skips, studio tests/type/build pass; no business schema or assertion changed.",
-      "tags": [
-        "R-1023-07",
-        "integration",
-        "validation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T05:21:36.325Z"
+      "last_seen": "2026-10-27T05:54:38.677Z"
     },
     {
       "id": "alignment-composer-deferred-close-focus-20261027",
@@ -22228,6 +22365,37 @@
       "timestamp": "2026-10-27T06:10:52.759Z",
       "occurrences": 1,
       "last_seen": "2026-10-27T06:10:52.759Z"
+    },
+    {
+      "id": "alignment-office-zod-audit-correction-20261027",
+      "timestamp": "2026-10-27T06:21:21.333Z",
+      "error_message": "Earlier Office audit called z.record(z.number()) incompatible based on version expectation; same locked Zod4.6.7 probe accepts the actual numeric limits in both forms.",
+      "file": "docs/handoffs/2026-10-26-code-document-alignment.md; docs/development/plan.json",
+      "root_cause": "Static direction audit was valid but API compatibility was inferred without executing the exact current version/sample.",
+      "fix": "Keep original diff direction, independently run exact capability sample with both forms and negative string/remote execution controls; all expected results pass. Correct current report/plan, retain explicit main string-key schema for consistency, do not invent a product vulnerability.",
+      "tags": [
+        "R-1021-09",
+        "audit-correction",
+        "Zod"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T06:21:21.333Z"
+    },
+    {
+      "id": "alignment-contact-ci-missing-build-20261027",
+      "timestamp": "2026-10-27T06:22:39.017Z",
+      "error_message": "Incoming1fa Source quality adds contact-auth Playwright without building its isolated HTML bundle; clean CI would serve404 while /ready returns200.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "npm build creates web/dist, but contact-auth.server serves .local/contact-auth/build. No preceding workflow step built that separate fixture.",
+      "fix": "Build node e2e/contact-auth.build.mjs immediately before unchanged Playwright command. Verified absent owned output/idle5349 before build; new1914module build, ready200 and actualHTML200/387bytes match fresh file. Original17browser pass8.4s with0skip/retry onWindows Edge; Linux awaits finalCI. No product/assertion/permission changes.",
+      "tags": [
+        "R-1021-09",
+        "CI",
+        "fixture",
+        "contact-auth"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T06:22:39.017Z"
     }
   ]
 }

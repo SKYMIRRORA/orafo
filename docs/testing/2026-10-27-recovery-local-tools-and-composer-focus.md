@@ -37,3 +37,13 @@ e189双亲`052056da6aad5e08358abea0c044b8a65561d929`和`2871c63c6c448ec5b6d6bdef
 统一开发入口/需求总汇直接改掉“普通写作桥待开发”，需求规范直接改掉“#features/CI未接”；初审用户管理/登录未推结论改为其后到真实主线交付。当前DESKTOP-N1GVQUH的GitHub读取、fetch与获准push/双ref回读已成功，旧认证失败保历史，另一端身份与源码ACK仍另记。
 
 最终Git交付、分支祖先、文档/排程检查与准确CI结果见[本轮对齐记录](../handoffs/2026-10-26-code-document-alignment.md)。共享139/140迁移及运行安全升级、actual兼容维护、真实发送/模型作品品质、用户视觉和实体双机接收不由本页单元、夹具或GitHub绿色替代。
+
+## 发布前后到1fa的CI与现行文档校准
+
+最后另取主线1fa4976bbf91b4c0f1f451aa83698983abb30f76：其7Web与本轮逐blob相同，保本轮独有焦点补丁；没有新增Go运行或CLI业务delta，保新资产HTTP测试、message草稿跨平台浏览器选择与作者固定源验收。
+
+新CI接contact-auth专项却未构建独立夹具，静态server仅ready200不能证明HTML存在，clean CI会404。最窄修在原Playwright命令前显式执行node e2e/contact-auth.build.mjs，保条件/环境/权限与原断言。实际验证开始时自有build目录不存在、5349无人监听，无删除旧产物；构建1914模块通过，独占server ready200、HTML200/387字节与新文件逐字一致后正常退出。原17浏览器全过/8.4秒，零失败/跳过/重试；Windows Edge结果不冒Linux已通过。回执本机.local/contact-auth-ci-audit/receipt.json。
+
+R39新用户原话已随1fa保留：名称梦绘星图/somart已选，两组29–34图形仍待评阅；本轮直接修原品牌导读与D-BASE-143旧Elvo未选口径，不替换UI或媒体。Office旧UGC差异方向原记录有误，而两种record写法在本轮实际Zod4.6.7/相同numeric limits均通过，并都拒字符串值与remote-paid；已更正原报告/排程的兼容性误判，保main显式key写法仅为清晰一致性。实际探针node .local/sync-audit-zod-record-probe.cjs，未改产品schema。
+
+新资产纯HTTP专项本轮实际Go1.26.10复跑：`go test ./internal/httpapi -p 1 -count=1 -timeout=2m -json -run '^TestPrivateAssetFileCommittedHeadersPreserveOriginalHTTPBehavior$'`，1顶层/7子例通过，零失败/跳过，package6.446秒；完整Result头中的no-store/nosniff与HEAD/Range/If-Range/304/416行为均核，子进程数据库URL清空、未连PG。准确命令/JSON保本机`.local/asset-header-ci-audit/receipt.json`及`go-test.jsonl`。

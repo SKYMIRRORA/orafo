@@ -1467,10 +1467,22 @@ budget_tokens: 2000
 
 - [2026-10-27 R-1027-01] 首轮D真实接收可被后到refs正确阻断，不能用计划旧快照签ACK。GitHub push事件读取事件ref中的workflow；旧分支未含新workflow不会因master新增工作流立即触发，需默认主线每日/手动全refs兜底。另一机认证失败可用GitHub已回读定向bundle校验中继，但不冒认证已修复。
 
+- [2026-10-27 R14协调] 跨聊天消息先核真实userMessage授权；同为122迁移/805路由不代表私有兼容后端行为相同。多个活跃发布须以actual source tuple串行窄叠，不凭旧verified.json、IPv4 Vite拒绝或旧停点动作恢复服务；只一个生命周期/apply操作方，业务新工作室等明确ready后再创建。
+
+- [2026-10-27 R14] 原.env文件不能代表完整原进程授权配置；已批准的developer精确名单可能仅在旧进程临时env。快照/恢复需核原授权记录和实际机制，恢复仅该ID且保持普通与Bearer非developer、原套餐/费用和自动循环不扩。未启用的私有env/plan准备不能报权限已恢复。
+
+- [2026-10-27 C4] 别名晚出现仍可能指向未合的真实安全源；b6/23c必须按固定对象读，不能用同名旧综合结论替代。文件发布要位于全部SQL已知拒绝之后；未知外部/commit不删原CAS。no-store须在真实WriteHeader/Result上验证416，不能只看Recorder.Header。Zod4.6.7单双参record实际均支持，不沿旧版经验虚构兼容错误。
+
 - [R09对齐复核] 本卡许可/内容维护须在请求开始就使旧创建epoch失效，unknown不能凭失败清block；许可原journal与内容编辑无持久command分别说明。namespace需单调版本防A→B→A。发布前fresh主线可能补齐原待办，须改当前说明/细项和链接，不把早期审计覆盖后到实现。
+
+- [2026-10-27最终组合] 源码先固定再按交付树记ACK，源码签证与其他聊天后续refs全局就绪分列，不能因持续前进永远说指定源码没收到。共用App新增默认off联系读取会让旧严格管理fixture在最后unhandled处失败；只补两条精确GET，不通配。Windows构建投影与raw Git字节/规范化迁移校验各有权威，不靠放宽断言消红。
 
 - [2026-10-27 R09QA] AccountCenter引入新只读子面板时，也要同步共用App的精确GET夹具；保unknown/writes严格账本，不能全局忽略认证GET。仅准备Web依赖的隔离树不具备CLI workspace的ajv-formats；源锁一致也须核实际workspace依赖，缺包加载失败不当产品回归。
 
 - [2026-10-27 R09/R25] 后到e189真实新增7Web本地工具入口，不能按merge标题或两父已合而叫等价metadata；3后端test差集两份是已有赋值、一份降Digest/诊断反例，应保更严主线。canonical Zod4与actual682 Zod3依赖锁各自校验，作者失败/通过不当本轮重跑或共享部署。现行导读不得以尾追加日志掩盖旧待开发/未接CI说法。
 
 - [2026-10-27 R09] Radix FocusScope卸载延迟回焦会抢走后续明确聚焦控件；只在已连接焦点位于旧层外时preventDefault，空/body/旧层维持原回焦，受控时钟须先证明旧码红。当前机器COMPUTERNAME/共享gitCommonDir与真实认证回读须校准旧跨机角色，成功read/fetch/push后不继续标该机auth失败；不外推另一端。
+
+- [2026-10-27最后分支] 后到e189是多父merge，052曾合入不代表后来的普通本地制作工作台已在主线。正常merge要逐个实际新增文件核，旧后端诊断来源摘要/原生桥等继续保当前版本；无冲突自动合并也会重复两个同名fixture key，须核最终源码去重。
+
+- [2026-10-27最终现行对齐] 同锁Zod4.6.7须用真实numeric limits/负例判record写法，不能仅凭版本经验报兼容漏洞。新CI必须显式build独立HTML夹具，ready200不证明被测页面存在。R39梦绘星图/somart已由用户选定，旧Elvo导读和D-BASE-143须直接改现行，图形/应用采用仍分开。
