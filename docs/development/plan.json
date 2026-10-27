@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T04:55:11.466Z",
+  "updatedAt": "2026-10-27T05:01:33.222Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2247,15 +2247,16 @@
     {
       "id": "local-engineering-media-draft-review",
       "requirement": "R-1026-07",
-      "state": "active",
+      "state": "completed",
       "owner": "本轮代码文档审阅",
       "machine": "当前独立工作树",
       "branch": "refs/heads/codex/engineering-audit-20261026",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "nextAction": "原候选与父链已随2fed/e114正式主线交付，本轮已审并接回，旧未推分类仅历史；按完整合后源码验证并随本轮Git交付登记审阅收据，不把原作者测试或源码推送当共享部署/另一机ACK。用户管理实际可见性继续由user-management-r1026-08按原范围处理；新登录方式在途源单列，不冒当前已接。",
-      "updatedAt": "2026-10-27T04:55:11.466Z",
+      "nextAction": "原b6/392父链已由2fed/e114实际交付，本轮完成来源、权限/恢复与合后代码文档复核并随D=bb99b39c43f20de142f752d2aa31133bd9b78ac2推GitHub、双ref精确回读。该审阅队列完成；共享可见性/部署与另一机ACK仍按原R08或运行维护任务，不由本条推定。新登录方式在途源另列，不冒该源已采用。",
+      "updatedAt": "2026-10-27T05:01:33.222Z",
       "sourceCommit": "b6efb4342d107670f9b0f1a48782d66ee6d8544b",
-      "reviewBy": "2026-10-28T04:15:51.562Z"
+      "reviewBy": "2026-10-28T04:15:51.562Z",
+      "deliveryCommit": "bb99b39c43f20de142f752d2aa31133bd9b78ac2"
     },
     {
       "id": "office-sync-delta-review",
@@ -2273,15 +2274,16 @@
     {
       "id": "local-user-management-review",
       "requirement": "R-1026-08",
-      "state": "active",
+      "state": "completed",
       "owner": "本轮代码文档审阅",
       "machine": "当前独立工作树",
       "branch": "refs/heads/codex/user-management-20261026",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "nextAction": "原候选与父链已随2fed/e114正式主线交付，本轮已审并接回，旧未推分类仅历史；按完整合后源码验证并随本轮Git交付登记审阅收据，不把原作者测试或源码推送当共享部署/另一机ACK。用户管理实际可见性继续由user-management-r1026-08按原范围处理；新登录方式在途源单列，不冒当前已接。",
-      "updatedAt": "2026-10-27T04:55:11.466Z",
+      "nextAction": "原b6/392父链已由2fed/e114实际交付，本轮完成来源、权限/恢复与合后代码文档复核并随D=bb99b39c43f20de142f752d2aa31133bd9b78ac2推GitHub、双ref精确回读。该审阅队列完成；共享可见性/部署与另一机ACK仍按原R08或运行维护任务，不由本条推定。新登录方式在途源另列，不冒该源已采用。",
+      "updatedAt": "2026-10-27T05:01:33.222Z",
       "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
-      "reviewBy": "2026-10-28T04:35:55.898Z"
+      "reviewBy": "2026-10-28T04:35:55.898Z",
+      "deliveryCommit": "bb99b39c43f20de142f752d2aa31133bd9b78ac2"
     },
     {
       "id": "user-management-r1026-08",

@@ -74,3 +74,9 @@ ed898写作阶段独立实测（后到用户管理的最终组合见末节）：
 | 文档与排程 | 741 Markdown、6257目标，源码/文档文件目标0断链；672本机证据仍未核。122模块/119现行需求/852细项/376关系，38/26/14原缺口保留；17排程/235审阅的结构检查通过。16守卫+4导出PASS，14篇help检查通过；R08帮助另127相关单元通过 |
 
 三组App均使用本树final-app-dist；后验包清单 201 文件，manifest SHA256 37db4d97184e867b0337be6aad78949b809d6158406d2b98569de6ce1592dd2e。部分隔离App日志有预期的frontend-delivery探针到禁用API端口的ECONNREFUSED，不写成全HTTP无错误。实际服务版本、139部署、商业质量与实体ACK仍未由这些夹具证明。
+
+## 实际Git交付回执
+
+2026-10-27T05:01:33.222Z：完整组合D=bb99b39c43f20de142f752d2aa31133bd9b78ac2已用普通atomic push同时更新GitHub master和codex/code-document-alignment-20261026；随后ls-remote两ref均精确回读该SHA。原检查点f1与01c8/ed898、2fed/e114均保真实祖先，未强推、未覆盖原开发目录或R12合并。本回执后续按正常Git续交，不能自引它尚未产生的提交SHA。
+
+回读时Source quality/Feature progress及计划监测刚进入执行中，未提前报告CI成功；最终状态需读包含本文的交付提交对应Actions。本机b6/392来源审阅队列在该D内已有原sourceCommit与handoff，因此本回执可按真实D登记完成；R08共享可见性任务、原R27两机D2 ACK和认证恢复仍不代签。

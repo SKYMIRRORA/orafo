@@ -1570,3 +1570,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-27 | R08保两次fresh主线正常合包，严格成员/本人key/原ID恢复与首响定位完成，最终4544Web+11App及Go/合同分层通过 | docs/handoffs/R-1026-08-user-management.md | GitHub推送与准确CI待实际回读，未共享部署 | 未统计 |
 
 | 2026-10-27 | R08普通atomic推master/任务分支并精确双回读2fed49e3 | docs/handoffs/R-1026-08-user-management.md | Git源码已交付，准确最终CI待完成，无共享部署 | 未统计 |
+
+| 22:01 | R09完整组合实际Git交付 | master + codex/code-document-alignment-20261026 | bb99b39c43f20de142f752d2aa31133bd9b78ac2双ref回读，CI当时执行中；原两机ACK/部署不代签 | ~500 |
