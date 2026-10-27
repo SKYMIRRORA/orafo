@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useHelpPreservedOperation } from '@/components/function-help';
-import { DramaProductionClient, type DramaScope, type DramaTaskType } from '@/lib/orafo/drama-production';
+import { DramaProductionClient, type DramaScope } from '@/lib/orafo/drama-production';
+import { readProjectContextPolicy, type ProjectContextPolicyReader, type ProjectContextTaskType } from '@/lib/orafo/drama-context-task';
 import { DramaProjectKnowledgeClient, ProjectKnowledgeError, projectKnowledgeAccessDenied, projectKnowledgeDigest, projectKnowledgeFrameKey, projectKnowledgeGoalKey, sameKnowledgeReference, type ProjectKnowledgeOperation, type ProjectKnowledgePreview, type ProjectKnowledgePreviewMetadata, type ProjectKnowledgeReference, type ProjectKnowledgeSelection, type ProjectKnowledgeSource, type ProjectKnowledgeSourcePage, type ProjectKnowledgeUsage } from '@/lib/orafo/drama-project-knowledge';
 import { formatKnowledgeTime, safeKnowledgeSourceUrl } from '@/lib/orafo/knowledge';
 import './drama-project-knowledge.css';
@@ -35,7 +36,7 @@ export function DramaProjectKnowledgeUsage({ scope, planId, taskId, generation, 
   return <details className="drama-knowledge-trace"><summary>知识输入与原来源记录</summary><button type="button" disabled={busy} onClick={() => void read()}>查询本代实际知识输入</button>{error && <p role="alert">{error}</p>}{usage && <><ProjectKnowledgeUsageView usage={usage} />{usage.previews.map(metadata => <button type="button" key={metadata.pin.id} disabled={busy} onClick={() => void readOriginal(metadata)}>查看原知识组 {metadata.pin.id.slice(0, 8)}</button>)}</>}{original && <section aria-label="原知识组回看"><p className="drama-note">只回看原预览，不将其重新选入当前任务。</p><ProjectKnowledgeBatch preview={original} /></section>}</details>;
 }
 
-export function DramaProjectKnowledgePanel({ scope, taskType, goal, basisKey, disabled = false, onSelection, onAccessDenied }: { scope: DramaScope; taskType: DramaTaskType; goal: string; basisKey: string; disabled?: boolean; onSelection: (value: ConfirmedProjectKnowledge | null) => void; onAccessDenied: () => void }) {
+export function DramaProjectKnowledgePanel({ scope, taskType, goal, basisKey, disabled = false, onSelection, onAccessDenied, readPolicy }: { scope: DramaScope; taskType: ProjectContextTaskType; goal: string; basisKey: string; disabled?: boolean; onSelection: (value: ConfirmedProjectKnowledge | null) => void; onAccessDenied: () => void; readPolicy?: ProjectContextPolicyReader }) {
   const client = useMemo(() => new DramaProjectKnowledgeClient(scope), [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId]);
   const production = useMemo(() => new DramaProductionClient(scope), [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId]);
   const [query, setQuery] = useState(''), [page, setPage] = useState<ProjectKnowledgeSourcePage | null>(null), [selected, setSelected] = useState<ProjectKnowledgeReference[]>([]);
@@ -52,7 +53,7 @@ export function DramaProjectKnowledgePanel({ scope, taskType, goal, basisKey, di
   function fail(error: unknown) { if (projectKnowledgeAccessDenied(error) || error instanceof ProjectKnowledgeError && error.code === 'scope') { setPage(null); setSelected([]); setPreview(null); revoke(); callbacks.current.onAccessDenied(); } setError(message(error)); }
   async function perform(action: () => Promise<void>) { if (lock.current === client) return; lock.current = client; const token = epoch.current; setBusy(true); setError(''); setNotice(''); try { await action(); } catch (error) { if (alive.current && activeClient.current === client && token === epoch.current) fail(error); } finally { if (alive.current && activeClient.current === client && token === epoch.current) { setBusy(false); try { setOperations(client.operations()); } catch (error) { fail(error); } } if (lock.current === client) lock.current = null; } }
   async function load() {
-    const originalKey = key, policy = await production.preparePolicy(taskType); if (!alive.current || activeClient.current !== client || originalKey !== latestKey.current) return;
+    const originalKey = key, policy = await readProjectContextPolicy(taskType, readPolicy, value => production.preparePolicy(value)); if (!alive.current || activeClient.current !== client || originalKey !== latestKey.current) return;
     if (policy.knowledgePolicy?.mode !== 'confirmed_workspace') throw new ProjectKnowledgeError('invalid', '当前生效岗位未启用工作室知识参考。开发者可配置入口；本次没有选择来源或派发模型。');
     const next = await client.sources(taskType, query); if (!alive.current || activeClient.current !== client || originalKey !== latestKey.current) return;
     if (selected.some(ref => next.sources.some(source => source.reference.knowledgeId === ref.knowledgeId && !sameKnowledgeReference(source.reference, ref)))) { revoke(); setPreviewKey(''); setNotice('已选来源有新修订，请移除旧引用并明确选择当前版本；没有自动替换。'); }

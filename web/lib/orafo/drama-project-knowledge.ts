@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
-import type { DramaScope, DramaTaskType } from './drama-production';
+import type { DramaScope } from './drama-production';
+import { requireProjectContextTask, type ProjectContextTaskType } from './drama-context-task';
 
 const uuid = z.string().uuid(), sha = z.string().regex(/^[a-f0-9]{64}$/);
 const array = <T extends z.ZodTypeAny>(schema: T) => z.array(schema).nullable().transform(value => value ?? []);
@@ -67,7 +68,8 @@ export class DramaProjectKnowledgeClient {
     const { reference, document } = source, permission = document.modelInputPermission;
     if (document.id !== reference.knowledgeId || document.revision !== reference.revision || document.status !== 'verified' || !document.verifiedAt || !permission || permission.status !== 'allowed' || permission.revision !== reference.permissionRevision || !permission.basis?.trim() || !permission.sourceDigest || !uuid.safeParse(permission.grantedBy).success || !permission.grantedAt || Date.parse(document.expiresAt) <= Date.now() || !Number.isFinite(Date.parse(document.expiresAt)) || permission.validUntil && (!Number.isFinite(Date.parse(permission.validUntil)) || Date.parse(permission.validUntil) <= Date.now())) throw new ProjectKnowledgeError('stale', '原知识或模型输入许可已变化、过期或尚未确认；请重新读取来源，没有自动替换引用。');
   }
-  async sources(taskType: DramaTaskType, query = '') {
+  async sources(taskType: ProjectContextTaskType, query = '') {
+    requireProjectContextTask(taskType);
     const params = this.query(); params.set('taskType', taskType); if (query.trim()) params.set('query', query.trim());
     const parsed = sourcePageSchema.safeParse(await this.http.request('GET', `/runtime/drama-agents/v1/knowledge-sources?${params}`)); if (!parsed.success) throw invalid(); const value = parsed.data; this.checkScope(value, taskType); value.sources.forEach(source => this.checkSource(source)); if (new Set(value.sources.map(source => source.reference.knowledgeId)).size !== value.sources.length) throw invalid(); return value;
   }
@@ -79,7 +81,8 @@ export class DramaProjectKnowledgeClient {
     } else if (value.sources.length) throw invalid();
     return value;
   }
-  async preview(taskType: DramaTaskType, goal: string, entries: ProjectKnowledgeReference[]) {
+  async preview(taskType: ProjectContextTaskType, goal: string, entries: ProjectKnowledgeReference[]) {
+    requireProjectContextTask(taskType);
     if (this.busy || this.operations().some(value => value.state === 'pending')) throw new ProjectKnowledgeError('pending', '原知识预览结果待核对，请查询原 ID，没有发送新预览。');
     const normalized = goal.trim(); if (!normalized || Array.from(normalized).length > 4000 || normalized.includes('\0') || entries.length < 1 || entries.length > 3 || entries.some(value => !projectKnowledgeReferenceSchema.safeParse(value).success) || new Set(entries.map(value => value.knowledgeId)).size !== entries.length) throw invalid();
     this.busy = true;

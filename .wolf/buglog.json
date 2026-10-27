@@ -2,234 +2,209 @@
   "version": 1,
   "bugs": [
     {
-      "id": "cli-linux-runtime-preflight-20261026",
-      "timestamp": "2026-10-26T10:32:54.346Z",
-      "error_message": "Cached Linux Node test image had no Git; initial environment check failed before tests.",
-      "file": "isolated Linux CLI verification environment",
-      "root_cause": "Complete CLI version tests require an actual Git runtime.",
-      "fix": "Retain environment failure; prepare Git from signed official distro repositories in an owned derived image, preserve network-none/nonroot/read-only execution and exact owner cleanup. Actual Docker cp to read-only root refused even tmpfs; stdin tar into private tmpfs preserved all isolation. Final Linux369/0fail/3appropriate skips; container and owned Git image removed, original base retained.",
+      "id": "r07-main-harness-review-contract-fixtures-20261026",
+      "timestamp": "2026-10-26T10:43:07.239Z",
+      "error_message": "Old R07 handoff fixtures and two main pure fixtures were incompatible with typed-source validation and candidateReview v1.",
+      "file": "backend/internal/harness/professional_handoff_test.go",
+      "root_cause": "The two branches independently evolved source UUID/schema validation and professional recheck/rework; old tests still used candidate-1/minimal payload or asserted recheck unsupported.",
+      "fix": "Retain all main protocol and safety checks, use legal UUID/full writer RoleResult, add explicit candidateReview v1 in deterministic receivers and retain recheck as a positive contract. 65 focused cases and final 403-case related run passed; raw failures retained.",
       "tags": [
-        "cli",
-        "mcp",
-        "regression",
-        "R-1018-14"
+        "r07",
+        "integration",
+        "fixture",
+        "professional-review"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:32:54.346Z"
+      "last_seen": "2026-10-26T10:43:07.239Z"
     },
     {
-      "id": "cli-live-entitlement-fixture-20261026",
-      "timestamp": "2026-10-26T10:32:54.346Z",
-      "error_message": "Real isolated CLI live failed issuing a read key: HTTP400 membership_capacity; MCP live passed.",
-      "file": "packages/cli/test/live.test.mjs; isolated live test fixture",
-      "root_cause": "Fresh setup account had no subscription and correctly had zero token seats; old live fixture assumed read/write token entitlement.",
-      "fix": "Preserve the real rejection and original test assertions; seed only the owned test database with the existing yufeng capacity fixture before rerunning both live suites. Final same-source2/2 real CLI/MCP live passed with zero skips; both issued test keys revoked, all owned resources removed.",
+      "id": "r07-main-harness-memory-lock-order-20261026",
+      "timestamp": "2026-10-26T10:43:07.239Z",
+      "error_message": "Professional handoff/settlement/control could wait for memory after taking task rows, opposite to memory-forget derivative erasure.",
+      "file": "backend/internal/harness/production_drama_context_lock.go",
+      "root_cause": "The common drama plan gate locked knowledge but not memory; new strict candidate validation acquired memory after plan/task locks.",
+      "fix": "Read project_id and acquire knowledge then memory before production advisory/task/Run locks. Controlled real PG old-helper red proved bypass; new lock and 8 adjacent suites plus legacy lineage passed without authorization changes.",
       "tags": [
-        "cli",
-        "mcp",
-        "regression",
-        "R-1018-14"
+        "r07",
+        "pg",
+        "concurrency",
+        "lock-order",
+        "memory",
+        "handoff"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:32:54.346Z"
+      "last_seen": "2026-10-26T10:43:07.239Z"
     },
     {
-      "id": "cli-legacy-boolean-export-20261026",
-      "timestamp": "2026-10-26T10:32:54.346Z",
-      "error_message": "Final CLI regression: 367 pass, 1 fail, 4 platform/live skips; workflowBooleanOptions returned four names instead of two.",
-      "file": "packages/cli/src/workflows.mjs",
-      "root_cause": "A metadata cleanup changed an existing SDK export while the new registry already supplied complete types.",
-      "fix": "Restore exact legacy wait/replace-selected export; new registry retains complete flags. Final Windows368/Linux369 plus2live collectively exercise all372 distinct cases with zero failures.",
+      "id": "markdown-host-e2e-default-bundle-20261026",
+      "timestamp": "2026-10-26T10:33:23.675Z",
+      "error_message": "The new host test config default still pointed to the intermediate a98-only package after the final CTA refinement.",
+      "file": "e2e/markdown-host-integration.config.ts",
+      "root_cause": "Explicit final-bundle environment overrides made the eight final checks valid but masked the stale no-override test default.",
+      "fix": "Point the default at cta-final-dist, use a new app evidence directory, clear both overrides and rerun all eight; verify 972 web inputs, two test inputs and 201 package files have no drift.",
       "tags": [
-        "cli",
-        "mcp",
-        "regression",
-        "R-1018-14"
+        "testing",
+        "bundle-identity",
+        "R-1020-38"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:32:54.346Z"
+      "last_seen": "2026-10-26T10:33:23.675Z"
     },
     {
-      "id": "cli-advanced-test-oracles-20261026",
-      "timestamp": "2026-10-26T10:24:58.958Z",
-      "error_message": "Initial advanced tests expected invalid_output/schema_validation_failed and used a wrong test token environment key.",
-      "file": "packages/cli/test/delivery-workflows.test.mjs; packages/cli/test/advanced-mcp-workflows.test.mjs",
-      "root_cause": "New fixture assumptions differed from actual EEXIST, contract_violation and ORAFO_API_TOKEN conventions.",
-      "fix": "Keep first logs; align exact existing error codes and actual test auth env; retain no-HTTP/no-duplicate-post/actual file assertions.",
+      "id": "markdown-host-current-budget-oracle-20261026",
+      "timestamp": "2026-10-26T10:30:27.027Z",
+      "error_message": "A new host regression incorrectly required a maxlength=600 attribute on the current Skill textarea.",
+      "file": "e2e/markdown-host-integration.spec.ts",
+      "root_cause": "The historical QA contract was mistaken for current implementation; current input deliberately preserves over-limit text and rejects submission rather than truncating it. The test was iterated to use the current displayed /600 and aria-invalid contract and actual text geometry.",
+      "fix": "Change only the test oracle, preserve the first five failures, rerun the old package to isolate two real CSS failures, then separately record the CTA clipping red and final green.",
       "tags": [
-        "cli",
-        "mcp",
-        "R-1018-14",
-        "real-regression",
-        "multi-revision"
+        "testing",
+        "oracle",
+        "R-1020-38",
+        "preserve-input"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:24:58.958Z"
+      "last_seen": "2026-10-26T10:30:27.027Z"
     },
     {
-      "id": "cli-upload-brand-kind-contract-20261026",
-      "timestamp": "2026-10-26T10:24:58.958Z",
-      "error_message": "Actual upload service supports brand-svg but bundled UploadInput rejected it.",
-      "file": "backend/internal/httpapi/uploads_openapi.go",
-      "root_cause": "The structural kind enum lagged uploads.Limits.",
-      "fix": "Add only actual brand-svg enum to input/session, generate official types/catalog and compare both enums with real limits.",
+      "id": "skill-primary-label-min-content-wrap-20261026",
+      "timestamp": "2026-10-26T10:30:27.027Z",
+      "error_message": "At 320px the ordinary Skill use button text starts 13.046875px outside its button even though the page has no horizontal overflow.",
+      "file": "web/components/skill-detail.css;e2e/markdown-host-integration.spec.ts",
+      "root_cause": "The current help/utility group has intrinsic width while the primary flex item has no minimum width and the header cannot wrap; page scrollWidth does not reveal text clipping within its button.",
+      "fix": "Within the existing 767px header rule allow natural flex wrapping and retain the existing 148px primary width as min-width; verify actual text Range inside the button and rerun all eight ordinary App cases.",
       "tags": [
-        "cli",
-        "mcp",
-        "R-1018-14",
-        "real-regression",
-        "multi-revision"
+        "R-1020-38",
+        "skill",
+        "responsive",
+        "primary-action",
+        "real-ui"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:24:58.958Z"
+      "last_seen": "2026-10-26T10:30:27.027Z"
     },
     {
-      "id": "cli-bounded-sse-contract-parser-20261026",
-      "timestamp": "2026-10-26T10:24:58.958Z",
-      "error_message": "Two continuous SSE operations waited until timeout; typed calls required output; CR chunk boundary and abort race tests failed.",
-      "file": "packages/cli/src/client.mjs; packages/cli/src/contracts.mjs; backend/internal/httpapi/openapi.go",
-      "root_cause": "Continuous SSE was treated as an EOF-delimited file and the durable cursor selectors were undocumented.",
-      "fix": "Explicit bounded GET SSE with exact IDs, safe JSON/UTF8/CRLF, active reader close and no reconnect; declare original selectors and exempt file output only for declared SSE+eventStream; four real MCP entrypoints pass.",
+      "id": "bug-20261026-frontend-default-identity-cache-mutation",
+      "error_message": "默认identityCacheMs1000内换API身份后POST实际201，预期503/0forward。",
+      "file": "scripts/lib/frontend-delivery.mjs",
+      "root_cause": "写请求复用只读缓存或旧在途检查，旧负例传cache0遮住生产默认路径。",
+      "fix": "非GET/HEAD各自fresh health/version检查，失败前置拒绝不转发/不自动重放；实际3新HTTP绿/全28通过，原requestID/body及unknown只GET恢复保持。检查与写不是跨进程原子事务，仍靠后端原command/CAS。",
+      "timestamp": "2026-10-26T10:40:48.305Z",
       "tags": [
-        "cli",
-        "mcp",
-        "R-1018-14",
-        "real-regression",
-        "multi-revision"
+        "R-1021-09",
+        "integration",
+        "source-provenance"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:24:58.958Z"
+      "last_seen": "2026-10-26T10:40:48.305Z"
     },
     {
-      "id": "cli-upload-public-entry-contract-20261026",
-      "timestamp": "2026-10-26T10:24:58.958Z",
-      "error_message": "Real CLI uploads rejected content-type without body-file; recovery details were absent from public JSON.",
-      "file": "packages/cli/src/commands.mjs; packages/cli/src/delivery-workflows.mjs",
-      "root_cause": "Global API upload guard also applied to the new source-file workflow; public error serializers omit top-level recovery.",
-      "fix": "Only uploads upload/resume exempt the body-file rule; recovery remains inside details; public lost-part/complete output and exact same-ID recovery pass.",
+      "id": "late-ui-requirement-same-goal-04-reconciliation-20261026",
+      "error_message": "fresh6137后到UI集成与本轮都给同一个技能安装统一R26-04，正常merge机械保双行，投影拒绝重复。",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "并行同目标编号校正未形成文本冲突；相邻仓库同步/Markdown两行又被视为一个冲突块，首个只处理一行的助手明确拒绝。",
+      "fix": "按目标/原话/SHA合成单一04保双方来源，完整接05页面/06交付，不改口或覆盖；逐行保两模块实际新进展，JSON按ID/字段三方保全后重绑原文/重生。120/115/839/369投影通过，所有拒绝保日志。",
+      "timestamp": "2026-10-26T10:40:48.305Z",
       "tags": [
-        "cli",
-        "mcp",
-        "R-1018-14",
-        "real-regression",
-        "multi-revision"
+        "R-1021-09",
+        "integration",
+        "source-provenance"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:24:58.958Z"
+      "last_seen": "2026-10-26T10:40:48.305Z"
     },
     {
-      "id": "cli-media-public-entry-json-20261026",
-      "timestamp": "2026-10-26T10:24:58.958Z",
-      "error_message": "CLI image-batch preparation passed an internal object to the CLI string reader; professional acknowledgement accepted missing state/target.",
-      "file": "packages/cli/src/media-workflows.mjs",
-      "root_cause": "Direct module fixture did not exercise the public CLI reader and full acknowledgement shape.",
-      "fix": "Explicit typed internal reader; recognized states and original target; true runCli and stdio fault regression.",
+      "id": "combined-cli-generated-bootstrap-conflict-20261026",
+      "error_message": "CLI合包生成器先导入含merge标记的旧catalog，生成被阻，随后的CLI加载12file失败。",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "目录生成器依赖当前catalog导出；未先给有效已核基底，且shell依赖命令没有在首失败后停止。",
+      "fix": "仅恢复本任务catalog的有效HEAD基底，按真实Go→双types→CLI顺序重生；显式argv/顺序状态检查、日志留本机，root最终246PASS/4原skip/0fail及805/737/2150目录检查通过。后续源变化再生，不手改生成物。",
+      "timestamp": "2026-10-26T10:40:48.305Z",
       "tags": [
-        "cli",
-        "mcp",
-        "R-1018-14",
-        "real-regression",
-        "multi-revision"
+        "R-1021-09",
+        "integration",
+        "source-provenance"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T10:24:58.958Z"
+      "last_seen": "2026-10-26T10:40:48.305Z"
     },
     {
-      "id": "cli-intent-private-acl-and-dispatch-20261026",
-      "timestamp": "2026-10-26T10:24:58.958Z",
-      "error_message": "Native Windows ACL helper could not load security cmdlets; review also found missing unique Run index and unbounded stale reaper wait.",
-      "file": "packages/cli/src/intent-store.mjs",
-      "root_cause": "Cmdlet module unavailable; independent intent files alone did not serialize one original Run.",
-      "fix": "Use native IO ACL APIs, private atomic files, unique Run binding, durable marker before POST, bounded lock recovery, exact target/no-target ACK; real ACL/process/kill tests pass.",
+      "id": "cache-architecture-snapshot-current-catalog-progress-drift-20261026",
+      "timestamp": "2026-10-26T10:16:53.251Z",
+      "error_message": "导回缓存架构后校验拒绝缺失D-CCH-019；来源645目录D-CCH-021/024已前进有边界但原合同仍只定规则；导入助手另误读顶层relations。",
+      "file": "docs/design/2026-10-22-cache-architecture/validate.mjs",
+      "root_cause": "设计快照与后续有限缓存核心进度混作同一权威，8操作曾未同步；关系实际属于item而非目录根。",
+      "fix": "保原8项/8关系及其中2项有限有边界、6项只定规则；合同30场景仍NOT-RUN。结构校验分开设计快照与当前合法目录档，仍严查标题/原文锚点/30场景覆盖/私有缓存不重放；真实20/6/9/30/9结构检查与120/113/837/369投影通过，不声称全平台缓存已实现。",
       "tags": [
-        "cli",
-        "mcp",
-        "R-1018-14",
-        "real-regression",
-        "multi-revision"
+        "R-1021-16",
+        "R-1021-09",
+        "documentation",
+        "snapshot-drift"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-26T10:24:58.958Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-26T10:16:53.251Z"
     },
     {
-      "id": "cli-run-identity-pagination-20261026",
-      "timestamp": "2026-10-26T08:21:51.682Z",
-      "error_message": "wait accepted succeeded with no Run id, and task history silently stopped after the first100 rows.",
-      "file": "packages/cli/src/workflows.mjs; packages/cli/test/workflows-recovery.test.mjs",
-      "root_cause": "Receipt identity was optional and the convenience list ignored backend nextCursor.",
-      "fix": "Require actual original id/state/scope including data-based submission and no-wait acknowledgements; malformed accepted writes become unknown exit3 with original recovery, no repost. Default page preserves nextCursor; all-pages pins one branch, rejects duplicates/cycles/foreign scope and caps100pages/10000items/16MiB. Waiting cancellation stops only GET/delay.54 owned tests pass; a new fixture initially expected undefined instead of the existing query{} and was corrected. Files revised more than twice.",
+      "id": "requirements-deep-import-missing-current-handoff-20261026",
+      "error_message": "深扫导入脚本在R38固定交接不存在时中止，投影随后拒绝缺本地链接。",
+      "file": "docs/handoffs/R-1020-38-markdown-viewer.md",
+      "root_cause": "误把来源分支已有固定交接当作接收主线已存在，部分集中行更新后脚本才访问此路径。",
+      "fix": "核冻结a98原件后新增完整交接并加来源说明，补齐已审语义的五行锚点，重新生成检查；不伪造本轮QA或部署。",
+      "timestamp": "2026-10-26T10:12:09.297Z",
       "tags": [
-        "resolved",
-        "cli-mcp",
-        "R-1018-14",
-        "revised-more-than-twice"
+        "R-1021-09",
+        "R-1024-03",
+        "requirements-sync"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T08:21:51.682Z"
+      "last_seen": "2026-10-26T10:12:09.297Z"
     },
     {
-      "id": "cli-sdk-wrapped-dry-run-20261026",
-      "timestamp": "2026-10-26T08:21:51.682Z",
-      "error_message": "A prewrapped ordinary SDK client ignored per-call dryRun true and could submit a real Run; preview-only clients also polluted pure-read options.",
-      "file": "packages/cli/src/workflow-client.mjs; packages/cli/test/workflow-client.test.mjs; packages/cli/src/commands.mjs",
-      "root_cause": "WeakSet reuse skipped per-call configuration; nested request wrappers overwrote stronger restrictions.",
-      "fix": "WeakMap preserves raw client/effective settings, flattens wrappers, only strengthens dryRun and combines parent/child signals. Apply effective preview option only to supported commands, then revalidate wait incompatibility. Seven tests cover nested/reused clients, no fetch under preview, inherited cancellation, readonly reuse and exact contract failures. The first new test guessed schema_validation_failed instead of real contract_violation; correct exact code retained. Files revised more than twice.",
+      "id": "uuid-app-test-fixture-native-api-before-entry-20261026",
+      "error_message": "新增UUID兼容App专项首次5PASS/1FAIL：pageErrors含crypto.randomUUID is not a function；默认5324端口同时已占用。",
+      "file": "e2e/help-test-fixtures.ts",
+      "root_cause": "共用夹具在产品entry前的init script生成测试页面身份，先于兼容安装调用被移除API；不是App创建动作失败。",
+      "fix": "测试页身份改为Node随机UUID作为init参数，保原页面身份和全部错误断言；使用自有5346，不停占用者。原失败报告保留，最终同包6App全通过。",
+      "timestamp": "2026-10-26T10:12:09.297Z",
       "tags": [
-        "resolved",
-        "cli-mcp",
-        "R-1018-14",
-        "revised-more-than-twice"
+        "R-1021-09",
+        "R-1024-03",
+        "requirements-sync"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T08:21:51.682Z"
+      "last_seen": "2026-10-26T10:12:09.297Z"
     },
     {
-      "id": "billing-quote-contract-and-reference-route-20261026",
-      "timestamp": "2026-10-26T08:21:51.682Z",
-      "error_message": "Actual default image/speech/video model requests failed obsolete BillingQuoteItem enum; pinned image-01 was incorrectly quoted with referenceImages1.",
-      "file": "backend/internal/httpapi/supplemental_api_openapi.go; packages/cli/src/generation-prepare.mjs; packages/cli/test/generation-prepare.test.mjs",
-      "root_cause": "OpenAPI still described four image providers/15sec/two resolutions/600chars after Go gained dynamic models/30sec/full resolutions/catalog audio. Client conflated one gateway.Reference with Seedream ImageReferences.",
-      "fix": "Align only the formal schema with existing QuotePreview; preserve default speech600 and unpriced model rejection. Pinned image.reference retains actual image-01 without referenceImages; only referenceAssetIds are counted. Fresh reference scope/model/digest remains checked. Three real pure-Go quote/schema tests, twoCLI contract checks and36 contract-enforced HTTP prepare checks pass. Keep old default-model/schema and route reds; correct fake video model/resolution/config fixtures against source rather than relaxing oracle. Regenerate OpenAPI/TS/catalog. Files revised more than twice.",
+      "id": "browser-randomuuid-source-patch-omitted-from-main-20261026",
+      "error_message": "内网HTTP缺少native crypto.randomUUID时工程/画布创建会失败，已推a174补丁未到51主线。",
+      "file": "web/app/main.tsx",
+      "root_cause": "同号canvas-open临时交接未被台账编号扫描识别，三文件永久兼容修复留在历史分支。",
+      "fix": "从固定a174接回首个入口副作用导入及getRandomValues UUIDv4实现/6专项；新增真实App缺nativeUUID创建工程验收，原5项manual WebMCP同时通过。失败关闭且保原ID语义，未部署真实LAN。",
+      "timestamp": "2026-10-26T10:12:09.297Z",
       "tags": [
-        "resolved",
-        "cli-mcp",
-        "R-1018-14",
-        "revised-more-than-twice"
+        "R-1021-09",
+        "R-1024-03",
+        "requirements-sync"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T08:21:51.682Z"
+      "last_seen": "2026-10-26T10:12:09.297Z"
     },
     {
-      "id": "cli-mcp-integration-contracts-20261026",
-      "timestamp": "2026-10-26T08:21:51.682Z",
-      "error_message": "stdio MCP lacked shared creative workflows and workflow errors could echo account secrets by value; package smoke still required exactly five tools.",
-      "file": "packages/cli/src/mcp.mjs; scripts/check-cli-package.mjs; packages/cli/README.md; packages/cli/agent-instructions.md",
-      "root_cause": "Generic API coverage was mistaken for complete task flows and historical descriptions/fixture assumptions diverged from current platform contracts.",
-      "fix": "Keep original five API tools and transport; add workflow discovery/read/write and one-schema access, require explicit mutation identities, reuse shared contract adapter, sanitize original Run errors by actual credential values, addtag/compact views. Correct stale fee/export docs and package smoke to verify nine exact tools and new SDK exports.38 MCP unit checks pass. Target fixture initially omitted actual scope.objectIds; model fixture used invalid published enum, fixed to truthful wire. Existing catalog fingerprint drift regenerated, never accepted stale.",
+      "id": "requirements-sync-semantic-collision-and-crlf-entry-20261026",
+      "timestamp": "2026-10-26T10:04:22.484Z",
+      "error_message": "GitHub requirements with the same ID had different goals; unchanged IDs also concealed later user instructions. First projection build then rejected R-1026-04 missing from README.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "ID-only ledger comparison missed source identity and later handoff context. An LF-only heading replacement did not insert entries into existing CRLF README/agent instructions.",
+      "fix": "Read all 58 fetched branch ledgers and scan 202 distinct handoff blobs, review quote attribution and source SHA, preserve old IDs as aliases and canonical 01/03/04 separately. Bind rows to the current source anchors and insert checked entry headings independent of newline style. Regenerated progress and required entry coverage both pass.",
       "tags": [
-        "resolved",
-        "cli-mcp",
-        "R-1018-14",
-        "revised-more-than-twice"
+        "R-1021-09",
+        "R-1024-03",
+        "requirements",
+        "provenance",
+        "windows-crlf"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-26T08:21:51.682Z"
-    },
-    {
-      "id": "cli-install-and-offline-package-cache-20261026",
-      "timestamp": "2026-10-26T08:21:51.682Z",
-      "error_message": "Fresh full npm ci failed ECONNRESET/Windows cleanup EPERM; offline CLI/package install failed ENOTCACHED metadata or fast-uri3.1.9 tar.",
-      "file": "scripts/check-cli-package.mjs; .local/cli-mcp-redesign/",
-      "root_cause": "Fresh machine cache contained neither all tarballs nor package metadata; locked workspace install and standalone semver install resolve different cache requirements.",
-      "fix": "Install only required CLI workspace with bounded online retry and unchanged package-lock. Warm registry metadata/tarballs explicitly; preserve offline external-install check and original failure logs. Final actual packaged CLI installs outside repo offline, imports all new modules and nine exact tools,0 generation requests. FullWeb install was not completed and is not claimed.",
-      "tags": [
-        "resolved",
-        "cli-mcp",
-        "R-1018-14",
-        "revised-more-than-twice"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-26T08:21:51.682Z"
+      "last_seen": "2026-10-26T10:04:22.484Z"
     },
     {
       "id": "integration-audio-cumulative-source-and-seek-oracle-20261026",
@@ -18914,15 +18889,15 @@
       "error_message": "Delivery merge helper hit spawnSync git ENOBUFS reading the existing large buglog; first resolved STATUS remained staged and no business source was changed.",
       "file": ".wolf/buglog.json; external resolve-delivery-merge.mjs helper",
       "root_cause": "Node execFileSync default output buffer is smaller than the existing buglog; a broad exception printed excess diagnostic text.",
-      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero.",
+      "fix": "Use bounded 64MiB maxBuffer for these known Git objects; resume only remaining conflicts, union bug records by ID with three-way conflict detection, preserve both text additions and regenerate projections. Business source diff against verified task is zero. Later Git staging from backend cwd failed pathspec; split root Git and backend build operations, explicitly checked stage result, and committed complete generated inputs asfb3c3b0c. No business source was lost. Final source-anchor rebind once failed fs.open UNKNOWN(-4094) on feature-details-production.json. Git/worktree and valid438-item JSON remained present; C volume Healthy with309GB free. Same unmodified rebind retry succeeded and831 feature check passed; underlying transient cause unconfirmed, not attributed to cleanup.",
       "tags": [
         "R-1023-04",
         "delivery",
         "tooling",
         "ENOBUFS"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-26T09:25:30.378Z"
+      "occurrences": 3,
+      "last_seen": "2026-10-26T10:21:01.314Z"
     },
     {
       "id": "execution-acceptance-locator-and-index-whitespace-20261022",
@@ -19698,6 +19673,943 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T09:24:54.389Z"
+    },
+    {
+      "id": "r04-g5-51f-image-batch-resource-timeout-20261026",
+      "timestamp": "2026-10-26T10:15:58.905Z",
+      "error_message": "Full merged Web run: unchanged 200 confirmed batch rejection fixture timed out at original5000ms while other compilation was active;4437PASS/1FAIL/3originalSKIP.",
+      "file": "web/lib/orafo/image-batch.test.ts:296",
+      "root_cause": "No related source diff from fca to51f; Map/WebCrypto200-record validation is load-sensitive. Concurrency is a supported explanation, not a proven sole cause.",
+      "fix": "Keep first failure. With original source/assertions/timeout, isolated file84PASS and target1055.77ms; whole suite maxWorkers2 then4438PASS/3originalSKIP with no concurrent own compilation. Do not inflate timeout or replace error evidence.",
+      "tags": [
+        "R-1023-04",
+        "test",
+        "resource",
+        "WebCrypto"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:15:58.905Z"
+    },
+    {
+      "id": "bug-20261026-skill-install-progress-anchor",
+      "timestamp": "2026-10-26T08:35:33.012542+00:00",
+      "error_message": "features:build: R-1026-01 未关联到模块进度；随后 D-BASE-144 来源原文已改变或定位不唯一",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "开发工具安装仅文末补注不被模块解析器识别；加入既有仓库同步模块后，两个既有操作仍引用旧整行锚点。",
+      "fix": "将安装编号关联既有模块，人工核对该行原有Git行为未变并更新关联细项原文锚点，然后重新生成检查；不新增产品模块。",
+      "tags": [
+        "documentation",
+        "feature-progress",
+        "skill-install"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:35:33.012542+00:00"
+    },
+    {
+      "id": "bug-20261026-frontend-source-not-live",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "多个开发聊天已改代码，但localhost:5173仍显示旧UI",
+      "file": "scripts/frontend-live-source.mjs",
+      "root_cause": "主站由旧共享2041dirty的Vite提供，任务工作树与历史其他机器静态发布回执没有接上本机实际运行源。",
+      "fix": "先核actual服务/API和原WIP，冻结完整基线，兼容移植21UI，使用受控plan/apply/status与公开版本回读；不整包挂缺108接口的旧API。",
+      "tags": [
+        "delivery",
+        "multi-chat",
+        "live-ui"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-activity-partial-read",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "动态读取失败只能关掉重开，部分缺口易与没有任务混淆",
+      "file": "web/components/activity-notices.tsx",
+      "root_cause": "组件未独立展示部分读取note与确定空态，也没有明确重读动作。",
+      "fix": "添加原GET重试、骨架、实际状态和缺口说明；失败保已有列表，不派新任务。",
+      "tags": [
+        "ui",
+        "activity",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-frontend-publisher-startup",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "CLI listen后状态读取失败可遗留占用端口；actual dist的images/SOURCES.md被拒绝",
+      "file": "scripts/frontend-delivery.mjs",
+      "root_cause": "可失败的状态观察位于listen之后；静态资源白名单遗漏公共图片来源说明Markdown。",
+      "fix": "启动前完成状态读取并在异常关闭监听；公开.md仅按text/plain保留，新增实际CLI退出与Markdown来源回归。",
+      "tags": [
+        "delivery",
+        "startup",
+        "attribution"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-membership-heading-cascade",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "实际订阅页标题偏右，320首页标题拆开图片；同源CSS需要多次精修",
+      "file": "web/components/billing-membership.css",
+      "root_cause": "新增末段membership-heading align-items:flex-end覆盖既有居中；手机标题没有按语义断句。",
+      "fix": "核实际主站computedStyle而非只看源码，修正后段居中，首页用语义span在手机两行并固定合理字级；21UI后仅三文件及一CSS的CAS精修，实际回读中心和320几何。",
+      "tags": [
+        "ui",
+        "css",
+        "responsive",
+        "repeated-edit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-ui-fixture-isolation",
+      "timestamp": "2026-10-26T09:49:33.286077+00:00",
+      "error_message": "首轮UI三项失败：旧登录名称定位超时、cache/bootstrap未处理、StrictMode吞掉首个失败读取",
+      "file": "e2e/personal-center.spec.ts",
+      "root_cause": "旧billing依赖真实隔离登录流程且标签已变，复用help夹具未开缓存scope；只失败一次的模拟被StrictMode首个已取消effect消费。",
+      "fix": "账单改用完整隔离prepare并保原owner/editor与订单mock；显式缓存GET夹具，失败保持到用户重试；最终4项全通过，零真实业务写。",
+      "tags": [
+        "test",
+        "fixtures",
+        "strictmode"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:49:33.286077+00:00"
+    },
+    {
+      "id": "bug-20261026-review-patch-context-whitespace",
+      "timestamp": "2026-10-26T09:55:07.861938+00:00",
+      "error_message": "git diff --cached --check flags serialized unified-patch blank context as trailing whitespace",
+      "file": "deploy/frontend-overlays/R-1026-03-legacy-ui.patch",
+      "root_cause": "Unified diff blank context lines are a single meaningful space; adding that patch as text makes the outer Git check flag them.",
+      "fix": "Generate an LF-normalized zero-context review patch, retain exact source hashes in JSON, and document --unidiff-zero for direct application; do not weaken source whitespace checks.",
+      "tags": [
+        "git",
+        "review-artifact",
+        "patch"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T09:55:07.861938+00:00"
+    },
+    {
+      "id": "bug-20261026-merge-file-conflict-count",
+      "timestamp": "2026-10-26T10:05:15.609395+00:00",
+      "error_message": "Merge helper treated git merge-file exit 2 as an execution error; package.json was still unresolved before an attempted features command",
+      "file": ".local/ui-main-sync-20261026/resolve-merge.py",
+      "root_cause": "git merge-file positive exits below 128 report the number of conflicts, not only the value 1; shell continued after Python failure.",
+      "fix": "Accept conflict counts 0..127, resolve hunks from preserved three-way inputs, stop immediately on helper errors, merge package scripts before running npm, then validate JSON and rebuild projections.",
+      "tags": [
+        "git",
+        "merge",
+        "workflow"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:05:15.609395+00:00"
+    },
+    {
+      "id": "R1026-billing-temporary-budget-20261026",
+      "timestamp": "2026-10-26T10:24:58.474Z",
+      "error_message": "Temporary QA configuration exhausted its 90000ms aggregate billing test budget during the mobile matrix.",
+      "file": "e2e/billing.spec.ts and local QA configuration",
+      "root_cause": "The temporary QA configuration used 90 seconds, below the repository Playwright configuration of 120 seconds. The full multi-viewport test reached mobile capture without an assertion failure before the aggregate timeout.",
+      "fix": "Kept the first failed screenshots and report. Repeated the unchanged billing test with the original repository 120-second budget and separate output directory: PASS in 58.3 seconds, no skipped checks or retries. The other three UI cases passed in the original run.",
+      "tags": [
+        "R-1026-05",
+        "R-1026-06",
+        "browser",
+        "test-budget"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.474Z"
+    },
+    {
+      "id": "R1026-merge-helper-large-buglog-20261026",
+      "timestamp": "2026-10-26T10:24:58.474Z",
+      "error_message": "Local merge helper git show hit spawnSync ENOBUFS; dependent features generation then encountered unresolved JSON.",
+      "file": "local delivery merge helper and .wolf/buglog.json",
+      "root_cause": "The shared bug log exceeded Node child_process default 1 MiB output limit. The shell command did not immediately stop after the helper failed.",
+      "fix": "Set a bounded 16 MiB buffer, retained both three-way inputs and all bug IDs, made the already-resolved status step resumable, and gated every dependent command on success. Regenerated 831 feature details and passed features:check.",
+      "tags": [
+        "R-1026-06",
+        "merge",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.474Z"
+    },
+    {
+      "id": "cli-run-identity-pagination-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "wait accepted succeeded with no Run id, and task history silently stopped after the first100 rows.",
+      "file": "packages/cli/src/workflows.mjs; packages/cli/test/workflows-recovery.test.mjs",
+      "root_cause": "Receipt identity was optional and the convenience list ignored backend nextCursor.",
+      "fix": "Require actual original id/state/scope including data-based submission and no-wait acknowledgements; malformed accepted writes become unknown exit3 with original recovery, no repost. Default page preserves nextCursor; all-pages pins one branch, rejects duplicates/cycles/foreign scope and caps100pages/10000items/16MiB. Waiting cancellation stops only GET/delay.54 owned tests pass; a new fixture initially expected undefined instead of the existing query{} and was corrected. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-sdk-wrapped-dry-run-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "A prewrapped ordinary SDK client ignored per-call dryRun true and could submit a real Run; preview-only clients also polluted pure-read options.",
+      "file": "packages/cli/src/workflow-client.mjs; packages/cli/test/workflow-client.test.mjs; packages/cli/src/commands.mjs",
+      "root_cause": "WeakSet reuse skipped per-call configuration; nested request wrappers overwrote stronger restrictions.",
+      "fix": "WeakMap preserves raw client/effective settings, flattens wrappers, only strengthens dryRun and combines parent/child signals. Apply effective preview option only to supported commands, then revalidate wait incompatibility. Seven tests cover nested/reused clients, no fetch under preview, inherited cancellation, readonly reuse and exact contract failures. The first new test guessed schema_validation_failed instead of real contract_violation; correct exact code retained. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "billing-quote-contract-and-reference-route-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "Actual default image/speech/video model requests failed obsolete BillingQuoteItem enum; pinned image-01 was incorrectly quoted with referenceImages1.",
+      "file": "backend/internal/httpapi/supplemental_api_openapi.go; packages/cli/src/generation-prepare.mjs; packages/cli/test/generation-prepare.test.mjs",
+      "root_cause": "OpenAPI still described four image providers/15sec/two resolutions/600chars after Go gained dynamic models/30sec/full resolutions/catalog audio. Client conflated one gateway.Reference with Seedream ImageReferences.",
+      "fix": "Align only the formal schema with existing QuotePreview; preserve default speech600 and unpriced model rejection. Pinned image.reference retains actual image-01 without referenceImages; only referenceAssetIds are counted. Fresh reference scope/model/digest remains checked. Three real pure-Go quote/schema tests, twoCLI contract checks and36 contract-enforced HTTP prepare checks pass. Keep old default-model/schema and route reds; correct fake video model/resolution/config fixtures against source rather than relaxing oracle. Regenerate OpenAPI/TS/catalog. Files revised more than twice.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-mcp-integration-contracts-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "stdio MCP lacked shared creative workflows and workflow errors could echo account secrets by value; package smoke still required exactly five tools.",
+      "file": "packages/cli/src/mcp.mjs; scripts/check-cli-package.mjs; packages/cli/README.md; packages/cli/agent-instructions.md",
+      "root_cause": "Generic API coverage was mistaken for complete task flows and historical descriptions/fixture assumptions diverged from current platform contracts.",
+      "fix": "Keep original five API tools and transport; add workflow discovery/read/write and one-schema access, require explicit mutation identities, reuse shared contract adapter, sanitize original Run errors by actual credential values, addtag/compact views. Correct stale fee/export docs and package smoke to verify nine exact tools and new SDK exports.38 MCP unit checks pass. Target fixture initially omitted actual scope.objectIds; model fixture used invalid published enum, fixed to truthful wire. Existing catalog fingerprint drift regenerated, never accepted stale.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "cli-install-and-offline-package-cache-20261026",
+      "timestamp": "2026-10-26T08:21:51.682Z",
+      "error_message": "Fresh full npm ci failed ECONNRESET/Windows cleanup EPERM; offline CLI/package install failed ENOTCACHED metadata or fast-uri3.1.9 tar.",
+      "file": "scripts/check-cli-package.mjs; .local/cli-mcp-redesign/",
+      "root_cause": "Fresh machine cache contained neither all tarballs nor package metadata; locked workspace install and standalone semver install resolve different cache requirements.",
+      "fix": "Install only required CLI workspace with bounded online retry and unchanged package-lock. Warm registry metadata/tarballs explicitly; preserve offline external-install check and original failure logs. Final actual packaged CLI installs outside repo offline, imports all new modules and nine exact tools,0 generation requests. FullWeb install was not completed and is not claimed.",
+      "tags": [
+        "resolved",
+        "cli-mcp",
+        "R-1018-14",
+        "revised-more-than-twice"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T08:21:51.682Z"
+    },
+    {
+      "id": "r07-wave5-derivative-erasure-flags",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Completed context erasure dropped the other context-kind deletion flag in proposal/toolresult/artifact/finding/handoff derivatives.",
+      "file": "backend/internal/dramacontext/purge.go",
+      "root_cause": "One-kind jsonb_build_object replaced metadata after the first erasure; shared SQL string replacement could rename both flags into a duplicate key.",
+      "fix": "Use seven identity-only derivative projections that preserve both typed flags and strip body; execute directly without global key rewriting. Actual PG covers all seven columns and both orders, completed Run replay preserves tombstones.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-journal-json-key-order",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Strict reviewSource journal storage rejected an equivalent Zod parsed object.",
+      "file": "web/lib/orafo/developer-agent-runner.ts",
+      "root_cause": "JSON.stringify treated object key insertion order as identity.",
+      "fix": "Compare recursively canonical object keys while preserving array order; keep mismatched scope/source rejection.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-scope-persona-uuid",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Professional context scope was rejected after adding personaId.",
+      "file": "web/components/developer-agent-runner.tsx",
+      "root_cause": "Existing DramaScope UUID validation traversed all object values; persona is not a sixth scope UUID.",
+      "fix": "Pass exact original five UUID fields and bind persona separately. Actual dual context browser path passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-fixture-run-count",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Actual browser expected 2 runtime Runs but read 3.",
+      "file": "e2e/professional-context.spec.ts",
+      "root_cause": "Test omitted the original plan coordination parent Run; only the two text task Runs execute providers.",
+      "fix": "Keep failed R2 and assert exact three IDs, coordination/delegated/waiting_input with zero attempts, two succeeded text Runs with three attempts each and six total wires. Fresh R3 passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-handoff-budget-test",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Test expected released runtime budget, got settled.",
+      "file": "backend/internal/harness/professional_handoff_runtime_pg_test.go",
+      "root_cause": "Runtime token budget settlement and Meter hold release use distinct state machines.",
+      "fix": "Assert settled zero dispatched tokens and separately released original Meter hold; final 113 cases passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-completed-proposal-test",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Completed test expected one proposal, actual two.",
+      "file": "backend/internal/harness/professional_context_completed_pg_test.go",
+      "root_cause": "Original submit and final each retain a separate proposal row.",
+      "fix": "Assert both original identities, both tombstones and no resurrection; final both erase orders passed.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-validation-launch-paths",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Initial Vitest ran with wrong root, candidate typecheck could not resolve qrcode, pre-ready browser could not find fixture.json, and first idle fixture expired.",
+      "file": "web/vitest.config.ts",
+      "root_cause": "Wrong validation working directory, omitted original dependency junction and starting fixture before candidate preparation completed.",
+      "fix": "Use explicit web config and fileURL anchored private helpers; preserve generated cache before restoring exact original dependency junction; start fresh fixture only with built API/web, wait ready then run immediately. R3 passed; original failures retained.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-frozen-input-caches",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Physical source inventory included Vitest generated caches and root report was written under web/.local.",
+      "file": "web/.local",
+      "root_cause": "Tool roots differ from shell cwd; caches are not frozen business inputs.",
+      "fix": "Enumerate exact 948 inputs, preserve/ignore only explicit generated cache files; keep evidence under task .local and never stage reports.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-ops-fresh-heartbeat",
+      "timestamp": "2026-10-26T02:31:08.474135+00:00",
+      "error_message": "Cutover preparation correctly rejected current council report row count.",
+      "file": "ops-v1/council-heartbeat.mjs (private)",
+      "root_cause": "Previous deployment hardcoded five reports; current live database has a sixth report and a later lease token.",
+      "fix": "Retain rejection evidence, audit new exact report against fresh full backup and original stable rows before any fixed-baseline update; no cutover while guard rejects.",
+      "tags": [
+        "R-1023-07",
+        "wave5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:31:08.474135+00:00"
+    },
+    {
+      "id": "r07-wave5-external-main-takeover",
+      "timestamp": "2026-10-26T03:33:58.968819+00:00",
+      "last_seen": "2026-10-26T03:33:58.968819+00:00",
+      "occurrences": 1,
+      "error_message": "Fresh shared cutover capture rejected 0 original processes instead of expected5.",
+      "file": "private ops-v2/capture-plan.mjs",
+      "root_cause": "Another authorized project-team deployment replaced the shared main group during preparation; old central pointer was momentarily stale.",
+      "fix": "Keep the rejection and frozen candidate. Do not kill other groups, restart old seals or downgrade database migrations. Request human authorization to coordinate that specific chat, and rebase publication on new actual live source.",
+      "tags": [
+        "R-1023-07",
+        "shared-deployment",
+        "identity-guard"
+      ]
+    },
+    {
+      "id": "markdown-message-sticky-anchor-20261023",
+      "error_message": "消息长文页内跳转后的标题上半部被52px sticky阅读工具栏遮挡。",
+      "file": "web/components/platform-messages.css",
+      "root_cause": "共用Markdown标题scroll-margin32px未计入宿主的52px工具栏；桌面真实组件实测目标top32.125而工具栏bottom52.4。",
+      "fix": "仅消息正文[id]设scroll-margin-block-start68px，同时覆盖标题与脚注；复验desktop目标68.125、工具栏bottom45.2，320/390末尾及脚注往返保持hash和焦点。",
+      "tags": [
+        "markdown",
+        "message",
+        "scroll-margin",
+        "sticky",
+        "typography"
+      ],
+      "timestamp": "2026-10-23T07:29:06.611Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:29:06.611Z"
+    },
+    {
+      "id": "skill-header-tablet-breakpoint-20261023",
+      "error_message": "720px Skill页头文字居中偏移，和操作行、正文左轨不一致。",
+      "file": "web/components/skill-detail.css",
+      "root_cause": "旧全局壳在767px变column，局部样式align-items:center仍生效，局部display:block到700px才切换，产生701–767px断档。",
+      "fix": "仅将页头block/标题44px留轨/操作上距/使用按钮伸缩四组规则对齐767px；正文、样稿、back top与整体padding仍700px。720px复验copy和actions同x56、返回与标题同y144.8，320/390无整页横溢。 本轮登录127.0.0.1:5173真实冻结前端再见旧问题：720px文案x141.6、actions x40；已核源码候选修复仍在3264d336，但当前index-CECug3zb.css未包含，未变更该冻结部署。",
+      "tags": [
+        "skill",
+        "responsive",
+        "breakpoint",
+        "typography"
+      ],
+      "timestamp": "2026-10-23T07:29:06.611Z",
+      "occurrences": 2,
+      "last_seen": "2026-10-23T08:38:54.405Z"
+    },
+    {
+      "id": "markdown-host-fixture-callback-type-20261023",
+      "timestamp": "2026-10-23T07:31:51.695Z",
+      "error_message": "本地临时验收入口的onUse拒绝回调返回boolean，首次类型检查不符合SkillDetail的void或Promise回调合同。",
+      "file": ".local/md-host-acceptance-20261023/inputs/md-host-acceptance.tsx",
+      "root_cause": "仅临时harness为阻止创建返回同步false，未匹配产品回调的异步拒绝约定。",
+      "fix": "临时回调改为async返回false；后续全类型与MPA/正式构建通过。产品回调与创建逻辑未改，临时输入只留.local，不入库。",
+      "tags": [
+        "fixture",
+        "typescript",
+        "callback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-23T07:31:51.695Z"
+    },
+    {
+      "id": "audit-recursive-merge-base-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Recursive merge produced a virtual JSON base containing Temporary merge branch markers.",
+      "file": ".wolf/buglog.json",
+      "root_cause": "Criss-cross integration histories can make stage1 itself non-JSON; the local resolver initially assumed a parseable JSON base.",
+      "fix": "Use verified actual common ancestor51f20b1e, preserve both ID sets, inspect21 scalar conflicts (all source line offsets) and regenerate anchored projections. Retain raw failure logs; final diff-check also trims redundant EOF blank lines.",
+      "tags": [
+        "R-1026-07",
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-ipv6-special-use-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "IPv6 special-use prefixes remained allowed although Go IsGlobalUnicast returns true.",
+      "file": "backend/internal/netpolicy/public.go",
+      "root_cause": "The conservative HTTP destination policy omitted6 precise IANA special-use allocations, including the distinct dummy prefix.",
+      "fix": "Add only exact prefixes, preserve public anycast/AMT/AS112 controls and original TUN option;12 red boundaries become green, six packages1150PASS/13 original skips.",
+      "tags": [
+        "R-1026-07",
+        "network",
+        "ipv6"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-lan-uuid-omitted-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Audited main omitted the secure UUID fallback already implemented on the old HTTP branch.",
+      "file": "web/lib/browser-crypto.ts",
+      "root_cause": "The old branch was not patch-equivalent and its actual three source paths never entered main.",
+      "fix": "Integrate a17487ac narrowly, install before app modules, preserve native randomUUID and use fresh getRandomValues with UUIDv4 bits;6 regressions pass.",
+      "tags": [
+        "R-1026-07",
+        "integration",
+        "uuid"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-workspace-wrong-run-denial-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "An old Python observation hid or permanently denied a different current Run.",
+      "file": "web/components/assistant/workspace-execution.tsx",
+      "root_cause": "The continuation read mutable resultRun.current after await and treated temporary non-success as permanent source withdrawal.",
+      "fix": "Capture original identity, fence both outcomes, and persist denial only for explicit withdrawal of that original Run; browser controls preserve revocation and pending recovery.",
+      "tags": [
+        "R-1026-07",
+        "interaction",
+        "identity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-web-stale-observation-20261026",
+      "timestamp": "2026-10-26T10:23:42.492Z",
+      "error_message": "Old web detail success/failure replaced a newer selected Run and its result.",
+      "file": "web/components/assistant/execution-workbench.tsx",
+      "root_cause": "Background reads captured identity too late and explicit failures escaped after supersession/unmount.",
+      "fix": "Fence every success and failure with fixed Run/request version;12 real-component browser regressions and133 targeted units pass.",
+      "tags": [
+        "R-1026-07",
+        "interaction",
+        "race"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:23:42.492Z"
+    },
+    {
+      "id": "audit-validation-environment-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Audit helper failed on native-pipe encoding, invalid detail ID, native module lock and stale projection.",
+      "file": ".local/engineering-audit",
+      "root_cause": "Windows PowerShell native pipe used legacy encoding; existing detail IDs have a fixed format; a loaded native module cannot be unlinked; document mutations invalidate projections.",
+      "fix": "Execute UTF8 files, use D-ENG-001, stop only owned fixture before reinstall, and regenerate features after authoritative edits. Preserve failed outputs and rerun exact checks.",
+      "tags": [
+        "R-1026-07",
+        "verification",
+        "environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-locked-advisories-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Locked dependencies match six current npm advisory groups.",
+      "file": "package-lock.json",
+      "root_cause": "Vite, Zod and transitive dependencies remained on vulnerable published versions; an optional Zod3 peer survived ordinary update.",
+      "fix": "Upgrade to Vite8.3.5/Zod4.6.7, migrate record/base-schema APIs and constrain optional peer; regenerate lock and install. npm audit reports zero;4373 Web tests and build pass.",
+      "tags": [
+        "R-1026-07",
+        "dependencies",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-git-full-ref-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "A tag or local branch named origin/master changes synchronization decisions.",
+      "file": "scripts/git-sync-status.mjs",
+      "root_cause": "Short ref resolution is ambiguous, including upstream resolution.",
+      "fix": "Read exact upstream via for-each-ref and compare full remote refs;17 real-Git regressions pass.",
+      "tags": [
+        "R-1026-07",
+        "git",
+        "references"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "audit-public-address-policy-20261026",
+      "timestamp": "2026-10-26T10:00:11.006Z",
+      "error_message": "Media download allowed special-use network addresses accepted by IsGlobalUnicast.",
+      "file": "backend/internal/netpolicy/public.go",
+      "root_cause": "Four outbound clients maintained different public-IP policies; global unicast is broader than public origin eligibility.",
+      "fix": "Share conservative netpolicy, preserve original explicit TUN exception and prove mapped/NAT64/reserved DNS and redirect rejection; five packages pass391 cases with13 original conditional skips.",
+      "tags": [
+        "R-1026-07",
+        "security",
+        "network"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:00:11.006Z"
+    },
+    {
+      "id": "engineering-professional-context-r02-integration-20261026",
+      "timestamp": "2026-10-26T10:08:41.034Z",
+      "error_message": "Independent professional context branch conflicted with the newer R02 candidateReview/rework adapter. Old source indexing rejected original professional-previous rework sources and a single-resource producer check rejected revised writer candidates; fixtures represented incompatible old protocols.",
+      "file": "backend/internal/harness/drama_agents_professional.go",
+      "root_cause": "Two separately developed professional adapters used different source assumptions and advisory versus versioned candidate-review evidence; blindly selecting either conflicted file would remove a supported path.",
+      "fix": "Normal isolated merge preserves R02 grammar, complete finding closure and original receipt-scoped rework. Typed candidate integrity, exact source/read identities and dual memory/knowledge deletion flags are retained. Generalize source indexing through professionalReadableResource and match the real original source without assuming a one-resource writer. Upgrade fixtures to actual complete typed candidates and explicit candidateReview v1; all original rejection boundaries remain. Selected real PostgreSQL/loopback suite passes194 cases without skips, additional original-rework-source and metadata/OpenAPI checks are separate. Initial reds and tooling encoding/PATH failures remain in local evidence. Source and fixture files were edited more than twice during integration. Additional7-column/two-order PostgreSQL derivative tests pass17 cases,0skip. One explicit browser fixture in the contract selection is skipped and not counted. A first short Docker shutdown caused recovery fsync; preserve two startup-not-ready failures, wait for real readiness, then use a60-second graceful stop.",
+      "tags": [
+        "merge",
+        "professional-context",
+        "candidate-review",
+        "rework",
+        "source-authority"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:08:41.034Z"
+    },
+    {
+      "id": "markdown-host-css-omitted-integration-20261026",
+      "error_message": "Two scoped Markdown host fixes remained only on historical 3264d336: message anchors under a sticky toolbar and a Skill header at 720px.",
+      "file": "web/components/platform-messages.css;web/components/skill-detail.css;e2e/reading-hosts.spec.ts",
+      "root_cause": "The historical source branch had not contributed these two CSS hunks to current main.",
+      "fix": "Apply only message-body id scroll-margin 68px and the 767px Skill header split, keeping the 700px body layout unchanged. Validate real App heading-link geometry and the 720px header under GET-only fixtures; final browser outcome is recorded in the task handoff.",
+      "tags": [
+        "engineering-audit",
+        "markdown-host",
+        "responsive"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "frontend-overlay-autocrlf-identity-20261026",
+      "error_message": "Windows checkout changed immutable overlay patch bytes despite an unchanged Git blob, invalidating the recorded patchSHA256.",
+      "file": "deploy/frontend-overlays/.gitattributes",
+      "root_cause": "Unspecified text attributes allowed core.autocrlf to convert the fixed LF patch and JSON receipts to CRLF.",
+      "fix": "Preserve both original c0fc72d4 artifact blobs unchanged, set -text only for these two fixed deployment receipts, and prove an actual core.autocrlf=true checkout still matches both original blobs and the manifest cde3d31936162c25d7d945bb765f8945d8d114f56fc07022f0e6e026fa20b5ce. No deployment source or receipt IDs were rewritten.",
+      "tags": [
+        "engineering-audit",
+        "immutable-artifacts",
+        "windows"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "frontend-index-browser-attribute-scope-20261026",
+      "error_message": "Built frontend validation accepted unquoted external script URLs, duplicate src disagreement and an external base tag.",
+      "file": "scripts/lib/frontend-delivery.mjs;scripts/frontend-delivery.test.mjs",
+      "root_cause": "A quoted-value regex skipped browser-valid unquoted references and chose a later duplicate while ignoring the document base.",
+      "fix": "Strictly scan complete script/link attributes, accept ordinary quoted and unquoted local inventory references, reject duplicate or ambiguous encoded URLs and base tags. Three real temporary-dist reproductions were red before the fix; all 30 delivery/live-source cases pass after it. Real canonical 201-file bundle also prepares as unpublished in an isolated mock-API store.",
+      "tags": [
+        "engineering-audit",
+        "frontend-delivery",
+        "asset-origin"
+      ],
+      "timestamp": "2026-10-26T10:25:43.769Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:25:43.769Z"
+    },
+    {
+      "id": "r07-recovery-deleted-worktree",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Task and R25 worktrees disappeared while app artifacts still marked active; old source/log/build paths cannot be read.",
+      "file": "private deployment inputs and evidence",
+      "root_cause": "Concurrent local cleanup was human-confirmed in another authorized chat; exact deleting tool is not attributed.",
+      "fix": "Preserve common Git metadata and d4 commit, normal restore in original repository .local, exact three private sources from rollout with SHA proof, fresh337/110 backup/restore; rebuild and retest before deployment.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-dependency-snapshot",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Recovered source typecheck lacked qrcode and CLI lacked ajv-formats; Vitest was4230passed/3skip.",
+      "file": "node_modules",
+      "root_cause": "Shared dependency junction belonged to an older lockfile.",
+      "fix": "Preserve exact junction itself inside owned recovery and install current lockfile in new local node_modules with npm ci --ignore-scripts; rerun failed build/CLI only.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-tool-validation-root",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Initial resumed Vitest used nonexistent web/vitest.config.ts and first CLI route generation hit cold compile timeout.",
+      "file": "validation commands",
+      "root_cause": "Guessed configuration name and concurrent cold Go compile after host service restart.",
+      "fix": "Use actual web working directory and vite.config.ts; warm route compile then regenerate exact803 routes, do not increase120s guard. Original failures are not product tests.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "r07-recovery-exit-observability",
+      "timestamp": "2026-10-26T10:07:24.959095+00:00",
+      "last_seen": "2026-10-26T10:07:24.959095+00:00",
+      "occurrences": 1,
+      "error_message": "Main group disappeared after tool service reinstall; running receipts and central pointers stayed stale.",
+      "file": "private main launcher",
+      "root_cause": "Last known live03:53Z precedes CodexSandboxService restart04:01Z, correlation not proof of killing process; old launcher did not persist child exits.",
+      "fix": "Require current four PID/port absence, current110 database backups and restore proof; explicit cold-start plan with durable exit/error/signal audit, no fake stop receipt or detached survival claim.",
+      "tags": [
+        "R-1023-07",
+        "recovery"
+      ]
+    },
+    {
+      "id": "audit-windows-short-root-ci-20261026",
+      "timestamp": "2026-10-26T10:51:55.473Z",
+      "error_message": "Source quality Windows failed two checks because8.3 and long names of the same physical root compared unequal.",
+      "file": "scripts/check-product-sources.mjs; scripts/git-sync-status.test.mjs",
+      "root_cause": "Node non-native realpath retained RUNNER~1 while Git expanded runneradmin; the strict repository-root guard and fixture assertion compared different spellings.",
+      "fix": "Canonicalize both roots and the assertion with realpathSync.native. Preserve isolated-root refusal;32 existing cases pass on normal paths and the same32 on actual8.3 TMP/TEMP, with genuine subdirectory still rejected. Old CI failure retained; new exact run required.",
+      "tags": [
+        "R-1026-07",
+        "windows",
+        "ci",
+        "paths"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:51:55.473Z"
+    },
+    {
+      "id": "cli-linux-runtime-preflight-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Cached Linux Node test image had no Git; initial environment check failed before tests.",
+      "file": "isolated Linux CLI verification environment",
+      "root_cause": "Complete CLI version tests require an actual Git runtime.",
+      "fix": "Retain environment failure; prepare Git from signed official distro repositories in an owned derived image, preserve network-none/nonroot/read-only execution and exact owner cleanup. Actual Docker cp to read-only root refused even tmpfs; stdin tar into private tmpfs preserved all isolation. Final Linux369/0fail/3appropriate skips; container and owned Git image removed, original base retained.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-live-entitlement-fixture-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Real isolated CLI live failed issuing a read key: HTTP400 membership_capacity; MCP live passed.",
+      "file": "packages/cli/test/live.test.mjs; isolated live test fixture",
+      "root_cause": "Fresh setup account had no subscription and correctly had zero token seats; old live fixture assumed read/write token entitlement.",
+      "fix": "Preserve the real rejection and original test assertions; seed only the owned test database with the existing yufeng capacity fixture before rerunning both live suites. Final same-source2/2 real CLI/MCP live passed with zero skips; both issued test keys revoked, all owned resources removed.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-legacy-boolean-export-20261026",
+      "timestamp": "2026-10-26T10:32:54.346Z",
+      "error_message": "Final CLI regression: 367 pass, 1 fail, 4 platform/live skips; workflowBooleanOptions returned four names instead of two.",
+      "file": "packages/cli/src/workflows.mjs",
+      "root_cause": "A metadata cleanup changed an existing SDK export while the new registry already supplied complete types.",
+      "fix": "Restore exact legacy wait/replace-selected export; new registry retains complete flags. Final Windows368/Linux369 plus2live collectively exercise all372 distinct cases with zero failures.",
+      "tags": [
+        "cli",
+        "mcp",
+        "regression",
+        "R-1018-14"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:32:54.346Z"
+    },
+    {
+      "id": "cli-advanced-test-oracles-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Initial advanced tests expected invalid_output/schema_validation_failed and used a wrong test token environment key.",
+      "file": "packages/cli/test/delivery-workflows.test.mjs; packages/cli/test/advanced-mcp-workflows.test.mjs",
+      "root_cause": "New fixture assumptions differed from actual EEXIST, contract_violation and ORAFO_API_TOKEN conventions.",
+      "fix": "Keep first logs; align exact existing error codes and actual test auth env; retain no-HTTP/no-duplicate-post/actual file assertions.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-upload-brand-kind-contract-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Actual upload service supports brand-svg but bundled UploadInput rejected it.",
+      "file": "backend/internal/httpapi/uploads_openapi.go",
+      "root_cause": "The structural kind enum lagged uploads.Limits.",
+      "fix": "Add only actual brand-svg enum to input/session, generate official types/catalog and compare both enums with real limits.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-bounded-sse-contract-parser-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Two continuous SSE operations waited until timeout; typed calls required output; CR chunk boundary and abort race tests failed.",
+      "file": "packages/cli/src/client.mjs; packages/cli/src/contracts.mjs; backend/internal/httpapi/openapi.go",
+      "root_cause": "Continuous SSE was treated as an EOF-delimited file and the durable cursor selectors were undocumented.",
+      "fix": "Explicit bounded GET SSE with exact IDs, safe JSON/UTF8/CRLF, active reader close and no reconnect; declare original selectors and exempt file output only for declared SSE+eventStream; four real MCP entrypoints pass.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-upload-public-entry-contract-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Real CLI uploads rejected content-type without body-file; recovery details were absent from public JSON.",
+      "file": "packages/cli/src/commands.mjs; packages/cli/src/delivery-workflows.mjs",
+      "root_cause": "Global API upload guard also applied to the new source-file workflow; public error serializers omit top-level recovery.",
+      "fix": "Only uploads upload/resume exempt the body-file rule; recovery remains inside details; public lost-part/complete output and exact same-ID recovery pass.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-media-public-entry-json-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "CLI image-batch preparation passed an internal object to the CLI string reader; professional acknowledgement accepted missing state/target.",
+      "file": "packages/cli/src/media-workflows.mjs",
+      "root_cause": "Direct module fixture did not exercise the public CLI reader and full acknowledgement shape.",
+      "fix": "Explicit typed internal reader; recognized states and original target; true runCli and stdio fault regression.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-intent-private-acl-and-dispatch-20261026",
+      "timestamp": "2026-10-26T10:24:58.958Z",
+      "error_message": "Native Windows ACL helper could not load security cmdlets; review also found missing unique Run index and unbounded stale reaper wait.",
+      "file": "packages/cli/src/intent-store.mjs",
+      "root_cause": "Cmdlet module unavailable; independent intent files alone did not serialize one original Run.",
+      "fix": "Use native IO ACL APIs, private atomic files, unique Run binding, durable marker before POST, bounded lock recovery, exact target/no-target ACK; real ACL/process/kill tests pass.",
+      "tags": [
+        "cli",
+        "mcp",
+        "R-1018-14",
+        "real-regression",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:24:58.958Z"
+    },
+    {
+      "id": "cli-late-virtual-json-base-20261026",
+      "error_message": "Criss-cross merge stage-1 buglog JSON contained nested temporary merge conflict markers.",
+      "file": ".wolf/buglog.json; docs/design/feature-details-foundation.json",
+      "root_cause": "Both fb3c3b0c and 3ce5ce62 were actual common ancestors; the recursive virtual merge base was not a valid JSON authority.",
+      "fix": "Preserve both real-side persistent ID sets, retain root same-ID corrections, and use incoming capability changes only for CLI D-BASE-112/113/114. No arbitrary three-dot baseline or full old-file replacement.",
+      "timestamp": "2026-10-26T10:53:11.948Z",
+      "tags": [
+        "R-1026-07",
+        "cli",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:53:11.948Z"
+    },
+    {
+      "id": "cli-late-catalog-test-order-20261026",
+      "error_message": "First late CLI suite had 5 failures because it started before merged catalog regeneration completed.",
+      "file": "packages/cli/src/catalog.mjs; .local/late-cli/cli-merged.log",
+      "root_cause": "Catalog generation and its dependent CLI tests were incorrectly launched concurrently during integration verification.",
+      "fix": "Preserve initial 363pass/5fail/4skip log; finish real-Go catalog regeneration/check, freeze 60 inputs, and rerun the unchanged full suite:368pass/0fail/4 original skips, zero input drift. No assertion or product contract weakened.",
+      "timestamp": "2026-10-26T10:53:11.948Z",
+      "tags": [
+        "R-1026-07",
+        "cli",
+        "integration-verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:53:11.948Z"
+    },
+    {
+      "id": "who-leaves-first-premature-laptop-reveal-20261026",
+      "timestamp": "2026-10-26T10:40:20.125Z",
+      "error_message": "R-1020-07创作复看发现第4、5镜提前露出合盖电脑，尾镜揭示被削弱；文件技术通过不代表笑点成立。",
+      "file": "docs/handoffs/R-1020-07-film-review.md",
+      "root_cause": "此前抽样偏重造型、起身顺序和媒体技术，没有把每镜可见信息与先藏后揭的完整节拍逐项对照。",
+      "fix": "已在主工作台分别完整播放原片和零新增模型费用的节奏字幕修改稿，明确保留缺陷；免费裁切试样伤及熊面部、起身可读性或仍露电脑，未应用。第4、5镜换构图的两首帧加两视频合5680积分尚待用户批准；创作及听感验收未通过。",
+      "tags": [
+        "R-1020-07",
+        "creative-qa",
+        "premature-reveal",
+        "pending-media-repair",
+        "audio-perception-unavailable"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T10:40:20.125Z"
+    },
+    {
+      "id": "audit-new-intent-windows-owner-20261026",
+      "timestamp": "2026-10-26T11:21:11.845Z",
+      "error_message": "a5ef Source quality Windows127Node passed but22 late CLI cases failed intent_permissions on newly created local records/locks.",
+      "file": "packages/cli/src/intent-store.mjs; packages/cli/test/intent-store.test.mjs",
+      "root_cause": "Windows ignores open0600 privacy, and an elevated token may assign Administrators as new-file owner. Writers protected directories but not new temporary JSON/lock/reaper files before writing; strict reader correctly rejected the mismatch.",
+      "fix": "Protect current-user owner and private DACL before every first write, with same handle/path/inode/single-link/empty-file checks around ACL. Keep owner allowlist/unknown/FD cleanup. Fix only the positive owned-lock fixture and assert native OS owner/protected DACL. Real local pre-fix DACL control fails, repaired control and26 focused/368 full CLI pass with4 old skips; actual admin confirmation awaits new CI.",
+      "tags": [
+        "R-1026-07",
+        "windows",
+        "intent",
+        "permissions",
+        "ci"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T11:21:11.845Z"
+    },
+    {
+      "id": "audit-windows-owned-lock-fixture-acl-copy-20261026",
+      "timestamp": "2026-10-26T11:37:06.123Z",
+      "error_message": "ab3 Windows CI366PASS/2FAIL/4SKIP: positive dead-owned-lock fixtures could not reach READY after a direct FileSecurity copy.",
+      "file": "packages/cli/test/intent-store.test.mjs",
+      "root_cause": "A FileSecurity returned by GetAccessControl has no modified sections; SetAccessControl did not persist its owner/DACL to the new lock. A real disposable-file probe retained protected=false after direct copy.",
+      "fix": "Import Access|Owner binary sections into a fresh FileSecurity, persist it, then reread OS owner/protected non-null DACL and reject unexpected Allow principals before payload/READY. Physical repaired probe and exact two cases pass with0 skip in16.8s. Product source/strict owner/unknown rules unchanged; full admin CI is tracked on the new exact commit.",
+      "tags": [
+        "R-1026-07",
+        "windows",
+        "ci",
+        "fixture",
+        "permissions"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T11:37:06.123Z"
     }
   ]
 }

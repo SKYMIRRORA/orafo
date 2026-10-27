@@ -66,12 +66,48 @@ export function WorkspaceExecution({ namespace, scope, assets, beforePrepare, dr
   const setName=(v:string)=>form.set('name',v),setSelectedID=(v:string)=>form.set('workspaceId',v),setSourceRun=(v:string)=>form.set('sourceRunId',v),setSelectedAssets=(v:string[])=>form.set('assetIds',v),setCode=(v:string)=>form.set('code',v),setOutputs=(v:PythonOutput[]|((old:PythonOutput[])=>PythonOutput[]))=>form.set('outputs',v);
   const commands = useExecutionCommands(namespace, scope, 'workspace'), [workspaces, setWorkspaces] = useState<ExecutionWorkspace[]>([]), [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]), [runs, setRuns] = useState<PythonRun[]>([]), [reviewed, setReviewed] = useState(false), [codeHash, setCodeHash] = useState(''), [ready, setReady] = useState<Continuation>(), [result, setResult] = useState<PythonResult>();
   const version = useRef(0), denied = useRef(new Set<string>()), resultRun = useRef<PythonRun | undefined>(undefined), resultVersion = useRef(0), work = workspaces.find(row => row.id === selectedID), base = checkpoints.find(cp => cp.id === work?.activeCheckpointId);
-  const refresh = useCallback(async () => { if (!scope) return; const current = ++version.current; try { const [rows, python] = await Promise.all([listExecutionWorkspaces(scope), listPythonRuns(scope)]); const cps = selectedID ? await listExecutionCheckpoints(selectedID) : []; if (resultRun.current) { const d = await getPythonDetail(resultRun.current); if (d.inspection.errorCode === 'SANDBOX_SOURCE_REVOKED' || d.inspection.state !== 'succeeded') { denied.current.add(resultRun.current.id); resultVersion.current++; setResult(undefined); } } if (current !== version.current) return; setWorkspaces(rows); setRuns(python); setCheckpoints(cps); } catch (cause) { resultVersion.current++; setResult(undefined); throw cause; } }, [scope?.projectId, scope?.branchId, selectedID]);
-  useEffect(() => { if (scope) void refresh().catch(cause => commands.setError(executionError(cause))); return () => { version.current++; }; }, [refresh]);
+  const refresh = useCallback(async () => {
+    if (!scope) return;
+    const current = ++version.current, original = resultRun.current, result = resultVersion.current;
+    const isCurrent = () => current === version.current && result === resultVersion.current && resultRun.current?.id === original?.id;
+    try {
+      const [rows, python] = await Promise.all([listExecutionWorkspaces(scope), listPythonRuns(scope)]);
+      const cps = selectedID ? await listExecutionCheckpoints(selectedID) : [];
+      if (!isCurrent()) return;
+      if (original) {
+        const d = await getPythonDetail(original);
+        if (!isCurrent()) return;
+        if (d.inspection.errorCode === 'SANDBOX_SOURCE_REVOKED' || d.inspection.state !== 'succeeded') {
+          // Only an explicit withdrawal permanently denies this exact Run.
+          // A pending environment may become readable on a later observation.
+          if (d.inspection.errorCode === 'SANDBOX_SOURCE_REVOKED') denied.current.add(original.id);
+          resultVersion.current++; setResult(undefined);
+        }
+      }
+      setWorkspaces(rows); setRuns(python); setCheckpoints(cps);
+    } catch (cause) {
+      if (!isCurrent()) return;
+      resultVersion.current++; setResult(undefined); throw cause;
+    }
+  }, [scope?.projectId, scope?.branchId, selectedID]);
+  useEffect(() => { if (scope) void refresh().catch(cause => commands.setError(executionError(cause))); return () => { version.current++; resultVersion.current++; }; }, [refresh]);
   useEffect(() => { let current = true; setCodeHash(''); void pythonSHA256(new TextEncoder().encode(code)).then(hash => { if (current) setCodeHash(hash); }).catch(cause => commands.setError(executionError(cause))); return () => { current = false; }; }, [code]);
   useEffect(() => { if (commands.working || !result && !runs.some(run => !['succeeded', 'failed', 'cancelled'].includes(run.state))) return; const timer = setTimeout(() => void refresh().catch(cause => commands.setError(executionError(cause))), 4000); return () => clearTimeout(timer); }, [runs, result, commands.working, refresh]);
   useEffect(() => { const check = () => { if (document.visibilityState === 'visible') void refresh().catch(cause => commands.setError(executionError(cause))); }; window.addEventListener('focus',check); document.addEventListener('visibilitychange',check); return () => { window.removeEventListener('focus',check); document.removeEventListener('visibilitychange',check); }; },[refresh]);
-  const readOriginalResult = (run: PythonRun) => commands.perform(async () => { if (denied.current.has(run.id)) throw new Error('原来源已撤回，结果与下载已隐藏。'); const v = ++resultVersion.current; resultRun.current = run; setResult(undefined); const d = await getPythonDetail(run), next = await readPythonResults(run,d,denied.current); if (v === resultVersion.current && !denied.current.has(run.id)) setResult(next); });
+  const readOriginalResult = (run: PythonRun) => commands.perform(async () => {
+    if (denied.current.has(run.id)) throw new Error('原来源已撤回，结果与下载已隐藏。');
+    version.current++;
+    const v = ++resultVersion.current;
+    resultRun.current = run; setResult(undefined);
+    try {
+      const d = await getPythonDetail(run);
+      if (v !== resultVersion.current) return;
+      const next = await readPythonResults(run,d,denied.current);
+      if (v === resultVersion.current && !denied.current.has(run.id)) setResult(next);
+    } catch (cause) {
+      if (v === resultVersion.current) throw cause;
+    }
+  });
   const freshWorkspace = async (id: string) => { const v = await api.request<{ workspace: ExecutionWorkspace }>('GET', `/runtime/sandbox/workspaces/${id}`); if (!scope || v.workspace.id !== id || v.workspace.scope.projectId !== scope.projectId || v.workspace.scope.branchId !== scope.branchId) throw new Error('工作区的原项目范围无法核对。'); return v.workspace; };
   const finishContinuation = async (next: Continuation) => { if (!commands.journal || commands.journal.read().history.some(row => row.id === next.command.id)) { setReady(undefined); throw new Error('这份原请求已登记，请只读取原回执。'); } if (next.kind === 'python') { if (!namespace || !scope) throw new Error('原代码的账户范围未固定。'); await rememberWorkspacePythonRequest(pythonJournal(namespace,scope),next.command.body as PythonIntent); } await commands.submit(next.command); setReady(undefined); setReviewed(false); commands.setNotice(next.kind === 'python' ? '原代码已接入新 Run，工作区输入保持只读。' : next.kind === 'restore' ? '当前文件 base 已恢复，没有启动或重放任何任务。' : '原成功任务的文件检查点已保存。'); await refresh(); };
   const leaseThen = async (current: ExecutionWorkspace, ownerId: string, next: Continuation) => {

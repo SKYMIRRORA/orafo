@@ -1,5 +1,27 @@
 # 外部 AI 调用平台的工作流设计与实施
 
+> 当前接收以a5ef7e1d内7cce739e的后续交付为准：57共同工作流、原九stdio工具、持久tasks/原请求一次发送、受限媒体/上传导出/事件流已接；下文3ce设计与“未持久化”等保第一批历史，不当现状。实际作者与合后测试分层看[R14交接](../handoffs/R-1018-14-cli-mcp.md)，最终root同包另验；普通Run报价仍非绑定，源请求私有明文非加密，service绑定不是独立dataEpoch保证。
+
+
+
+
+## 2026-10-26 GitHub 需求同步说明
+
+本轮跨分支需求接收、编号映射与未完项见[统一交接](../handoffs/R-1021-09-requirements-from-other-computer.md)。
+
+本次从已推送的 `origin/codex/cli-mcp-redesign-20261026` 冻结提交 `3ce5ce6289e272dadb4a8d1f5b35b57a45032020` 导入同期设计与交接。下面保留该分支记录的用户原话、实现说明和验证回执；它是任务摘要，不是完整聊天导出。用户要求沿 R-1018-14 继续深入设计与实现，具体 adapter、工具分组和后续方案属于该任务的实施选择，不另写成用户已选的新目标。
+
+本次接收起点为主线 `df4bf8d73c73debdff127f5f4d43e8fe8f307882`，接收工作位于 `codex/requirements-reconcile-20261026`；本轮随后只读核对 fresh 主线 `51f20b1e4f0722b7e1b07b9761504d5049ee3e21`。fresh 主线已有旧版 CLI、API 目录与通用调用能力，但未含本设计文件；其 `packages/cli/src/mcp.mjs` blob 为 `e12ff93c2fd07724e127caf56e89a1c2dedfeb67`，仍无 `orafo_workflow_read`，来源分支对应 blob `04f093ff700d9d616e3c8347ce85d653edb25299` 才含该工具。本次只同步需求和文档，下面所述工作流增量的业务源码尚未随本次导入合入主线。文中“已完成”“已通过”“已推送”均指原任务分支当时的范围，不能作为当前主线、共享部署或另一实体电脑已接收的证明。本次未复跑原分支的 CLI 246 PASS / 4 原条件 SKIP、3 项 Go 纯报价测试或离线安装检查。
+
+主线另外保有有限 WebMCP 实证：[主线文档审查交接](../handoffs/R-1024-03-doc-review-completion.md)记录普通 App 中四类只建工程与非法参数共 5 项通过，测试注入注册桥，创建会合法初始化工程图；它不证明原生浏览器 WebMCP 发现、真实 Claude/Codex 宿主或收费创作链。下文同期“没有真实兼容 WebMCP 浏览器证据”只描述该 CLI 分支的验证范围，不覆盖或撤销上述主线证据。
+
+下一步应单独审阅并集成原分支业务增量，再按实际合后源码验证。报价预览不等于批准或原子锁价，持久原意图、更多领域编排、真实宿主、发布、付费内容质量与共享部署仍按下文边界保留。费用批准、候选与采用分离、unknown 原 ID 和真实文件闸门不扩大。
+
+来源：[冻结设计原件](https://github.com/SKYMIRRORA/orafo/blob/3ce5ce6289e272dadb4a8d1f5b35b57a45032020/docs/design/2026-10-26-cli-mcp-workflows.md)、[冻结交接原件](https://github.com/SKYMIRRORA/orafo/blob/3ce5ce6289e272dadb4a8d1f5b35b57a45032020/docs/handoffs/R-1018-14-cli-mcp.md)。
+
+以下为同期分支正文。
+
+
 需求 R-1018-14，2026-10-26（Asia/Singapore）。用户指出实现和设计不够全面，要求深入理解项目后重新设计。同目标继续，不用新编号取代原需求。
 
 ## 1. 解决什么问题

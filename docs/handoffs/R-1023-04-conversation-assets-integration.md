@@ -1,5 +1,7 @@
 # R-1023-04 会话防丢与素材同源实施交接
 
+2026-10-26 GitHub需求接收：开始51时完整G5尚待合，随后fresh主线fb3c3b0c已承接其源码/合同，本轮正常合入并保下面全部G5回执；来源需求与旧清理停点见[跨机总汇](R-1021-09-requirements-from-other-computer.md)。未共享部署，不取消或重派原任务。
+
 ## G5 私有记录互链与恢复接续（2026-10-26 Asia/Singapore，已完成恢复树隔离验收）
 
 用户本轮原话“继续”。沿R-1023-04原系统整合方案推进G5私有记录互链；以下接线范围为沿原目标的实施安排，不把这句原话改写成用户逐项指定新功能，不另造需求编号，也不重做R03已有历史搜索、两跳关系或协作界面。
@@ -36,6 +38,25 @@ G5当前过程入口：原候选预览、生成历史的独立“查看原任务
 前端在新树实际重跑6个文件71项，71PASS、0FAIL、0SKIP；覆盖trace严格身份与event序号、expectedTakeId候选证明、fresh导航清旧、Tools输入片段绑定及quota保稿、原编辑草稿/恢复渲染与编辑计划。报告为 `C:/Users/qianye/.codex/recovery/orafo-g5-20261026-074000/validation/frontend-recovered-r1.json`，SHA256 `faee5e50d9d269fc62c191005a09b2a4d9cc4bf1005db37979d7a772b24eeb7f`。同树 `node node_modules/typescript/bin/tsc --noEmit --project web/tsconfig.json` 实际exit0。B在恢复树重新执行的后端22项已通过；这两组新回执与旧源汇总分开，不推算未重跑范围的通过率。
 
 下一步由根在本恢复树核对公共入口与合同、应用四项细节delta并按本节固定正文重新绑定来源行号，随后重建前端、运行真实隔离页面链并保留每轮原报告与截图。最终页面仍须核候选原件与采用、精确第二usage、unknown GET恢复、scope/来源失效及无新执行写入；在取得实际回执前保持待验，不报本批完成、共享部署或商业质量通过。README、STATUS、台账、AGENTS、CLAUDE、特征投影和Git由根串行收口。
+
+## G5 最新执行链合包验收与实际Git回执（2026-10-26 Asia/Singapore）
+
+最终交付与合包复验目录为 `C:/Users/qianye/.codex/worktrees/g5-record-links-delivery-20261026/orafo`，分支 `codex/integrate-g5-record-links-20261026`；旧恢复树及其旧dist不冒充最新同包产物。后续接手先核fresh GitHub与本地修改，不动原shared2041目录或原unknown。
+
+业务与合同已正常合入GitHub master，提交 **fb3c3b0cf171f15ac3983226c9189eab7f52e01b**；origin/master、codex/integrate-g5-record-links-20261026、codex/conversation-assets-g5-recovery-20261026已atomic推送并分别ls-remote回读同SHA。原9a7任务、82d/6bb中间包、远端前进拒绝均保留；合最新51f20b1e的正常merge为c0cfa70c，生成合同补齐为fb3c3b0c，无强推/Gitee操作。这是源码交付，不是共享部署或接收端已取到。
+
+| 最新实际输入与检查 | 结果与工作树外证据 |
+| --- | --- |
+| 私有去向/实际HTTP | 22PASS=6顶层+16子例，0FAIL/0SKIP；7e9-runtrace-final.jsonl SHA256 9dbd4252b2e915d670e5b772105badc8da41656da366db8272db80aec0103f3a。实际物理输入已合51f；文件名保原轮次。HTTP1顶层PASS，7e9-http-final.jsonl SHA256 afa6a5aa2a30d54990fabab80666b5a344668e03e5ea3d4818d2c6a238076aff，真实PNG/原采用/clip usage和GET前后计数均核。素材74项对应上一节，相关源本轮未变，不重复累计。 |
+| 全前端最终 | 原5000ms断言/超时未改，maxWorkers=2完整套件4438PASS/3项原条件SKIP，Studio通过；web-51f-bounded-final.json SHA256 3c69fda746d988d55a3e61b04bc0f6aa5c7e2095e6469c3bdfd106e0d35bf300。首次默认并发4437PASS/1个200批次用例超时/3原SKIP保留；同源单文件84PASS，该用例1055.77ms，独立报告SHA256 dde4fb8262fbe34bd3f4a587ddd407f021896c5eaaa5fc0494692a48a533de31，不将首FAIL销案或写一次全过。 |
+| 类型/构建/二进制 | 完整tsc与标准Vite构建9.31秒/exit0，api/worker两cmd实际build exit0，仅外部产物、不执行。 |
+| 普通页面最新包 | 2PASS/0FAIL/0SKIP/0retry/0flaky，50.080秒；e2e-51f-final/report.json SHA256 462722952cb5bd47b42fec3fe7cd138d947769428ee486ffe2a15e1d5715c0dd。原候选→明确采用→同Take两处usage→精确U2/选中/seek2秒；原GET两次丢响应、明确重读和历史刷新共4次同Run GET，读取阶段0创作POST/新Run/账目增量，未采用候选仍未采用。 |
+| 合同与CLI | 新805操作/737路径/2150schema，全部登记、catalog check通过；CLI169PASS/4原条件SKIP，离仓离线包通过且0生成请求。 |
+| 同包输入 | 3929源码/合同/测试文件及201产物，UI前后0漂移；sourceDigest 9c8634370f32ce04659f74d9fed114709ec11a26038e339c6f63fbe74f7d9452；distDigest 6edc7d118038792a91457350b2ff0cc3389823adcc5d31d8a5ca05527b5ec5c4。 |
+
+完整新证据为creation-trace-51f-final-summary.json，SHA256 6f06fa2e5ddad78fbe3e89f215000decd5b3f6444f98d0b71d54b0a258391227。正向原Run a6c631f8-50bf-402b-b0a1-9da4dc069667、Take c9102e05-eaf7-5a17-a526-153a61304a2a、人工采用b6cdbd22-3092-4f1e-a669-bc902332c8b1、U2 27381bde-65a1-4302-b34b-9269998600a9均沿原身份；两份原PNG1024²/5343B，仍同707d0e2c…7e8ee SHA，1440/390截图根已目视。该轮2次真实回环图片制作、0商业调用，不称零供应商请求，不作商业视听质量认可。
+
+最新fixture仅http_06ba3def，已正常stop/PASS；自有8908/5308/55826均再次精确停止，容器/volume和外部证据保留。旧http_105c1dc0两unknown仍各原ID/waiting_external/attempt1/provider_usage1，unknown-preservation-51f-final.jsonl SHA256 51b4966bd2834740ad76d46fe181ba02c4a8fe934f286ec46fc3310471c41372；原dump摘要保持，未补派/释放。原shared2041目录、WIP与服务未操作。本批仍有边界，完整thread/Production导航、公开来源sourceEpoch/outbox撤回仍未接，未共享部署。后续仅补本Git回执的提交不改变上述已验业务输入。
 
 ## G5 合最新制作/素材修复后的最终交付包（2026-10-26 Asia/Singapore）
 
@@ -523,3 +544,49 @@ G2归原素材与Production模块。侧栏选项目→真实分片上传/校验�
 本树最终`features:check`发现预览源SHA与当前检出字节不同，重建后的四份生成投影仅更新换行相关原件SHA/生成时点，模块、需求、745细项和298关系正文未变；按同次工作规则一并提交并复查112/99/745/298通过。未据此改业务文件或重写作者的原件回执，跨树raw SHA与归一化源码同版核对分开保存。
 
 本批完成的是源码与独立真实环境接通和验证；本聊天未部署共享主台、未调用收费模型或自动采用。会话全文搜索、固定轮分支/归档/删除/导出、阅读位置、跨设备草稿/附件和G3之后仍按原工作卡接续，未借本轮通过开放。接手先读本交接及R01补修回执，再按原数据/在途任务/账本保护规范部署，不直接用本机测试二进制替换共享服务。
+
+## 2026-10-26 从另一电脑已推记录同步的G5现况
+
+本节关联R-1021-09及原R-1023-04，来源为 `origin/codex/conversation-assets-g5-recovery-20261026`，固定提交 `9a7c39e0da37e340b762907c8c25863c2956db24`。只同步已推记录，不集成该分支源码，不把旧原件、运行数据或完整会话当作已由Git带回。
+
+### 用户原话、历史清理停点与代理范围
+
+- 来源会话本轮用户原话为“继续”，沿原系统关联与G5计划推进，不另造需求编号。下列原Run去向、字段和导航范围为原目标下的代理实施安排，不冒充用户逐项点名新功能；不重做主线已有历史搜索、两跳关系或协作界面。
+- 来源会话另记录用户确认“正在清理，我会先暂停”。同时观察到旧 `conversation-assets-integration/orafo` 的源码及 `.git` 标记消失，无法继续识别为Git工作树；确认原话与现场事实分别记录，不推定具体删除命令或执行者。这是该来源会话的历史停点，不据此取消当前已授权的GitHub需求同步。
+- 原团队停止向旧现场写入/清理/重跑，外部安全目录 `C:/Users/qianye/.codex/recovery/orafo-g5-20261026-074000` 保留可取得的日志、独立PG dump和进程信息。原2个unknown测试Run保持原ID，未补派、取消或结算；旧普通页面2项FAIL与部分随现场丢失的Go/Web汇总不改写成通过。
+- 恢复树从211864ad重建为 `g5-record-links-recovery-20261026/orafo`。旧最终源码没有独立完整hash，不能证明新字节与消失前逐字一致；新安全缓冲与8个认领前端文件一致只证明本次恢复传递完整，不代表原服务/数据已恢复。
+
+### G5实际链路与恢复后证据
+
+原候选、生成历史、当前过程和已核原会话共用私有原Run去向面板。专用GET按原workspace/actor/project/branch/run及原作者权限固定范围；由实际attempt产物、确定性Sink登记命令/event/changes交叉证明Take/Asset与SHA，不凭可写provenance、同名或时间接近建立关联。原登记、可核采用回执、当前选用状态及当前clip使用分开呈现；会话/Production仅返回已核ID元数据，不复制私有正文、Prompt或执行请求。
+
+定位前先fresh读取同一原Run去向，来源失效清旧关联，再读取原FilmTimeline并核精确usage/take/revision与tick/timebase/rate，选中并seek指定位置。另一处同Take不能代替已删或已改usage；定位不保存、装配、插片或采用。旧局部输入先checkpoint，quota失败保旧片段副本与绑定并围住真正handler；Help暂停、账号代次、工程/分支/路由或较新导航会拒绝晚回。关闭面板本身不使仍获授权的合法定位失效。
+
+恢复分支最终记录22项Go（6顶层/16子例）、1项真实HTTP制作→采用→使用、4325 Web通过/3原skip、类型/构建及API/worker构建。普通页面最终merged-r2为2PASS，约25.9秒，实际核PNG候选、人工采用、同Take两处usage及第二处2秒精确定位，原GET丢响应/人工重读/刷新仍保原ID；3880源/合同/测试及201产物前后无漂移。浏览器全链包含明确采用和组接写入，每批两次真实回环图片供应商请求，商业调用0；只读导航阶段不新增这些业务效果，不能将整个验收写成零写或零供应商调用。
+
+首次merged-r1为1PASS/1FAIL，原因是原Http会短暂重读一次，原故障注入只丢首GET、第二GET已成功而未出现预期错误提示；保失败后仅修夹具连续丢同一Run的两次GET，再核人工第3次GET与刷新第4次GET，未为过例改产品或包。最终证据在上述安全目录的 `validation`；旧schema dump与两个原unknown各waiting_external/attempt1/provider_usage1保留。该分支只停止自有API8908、预览5308、PG55826，容器/volume保留，未操作来源电脑共享主站或其2041目录WIP。本轮没有连接这些地址或运行任何旧命令。
+
+### 主线与剩余关
+
+在 `df4bf8d7` 的语义/逐blob核对中，本分支34个源码/测试路径有12个仍为增量前原blob、21个新增路径缺失、Workbench有较晚主线改动；不是因提交非祖先便判缺失。随后GitHub主线前进至含agent harness实际源码的 `51f20b1e`，共享Workbench须保当前新接线，不能用恢复树整文件回盖；该新主线仍无G5专用 `run_trace_http.go`，本节只同步需求与证据，完整G5代码未由本轮合入。
+
+完整thread/Production导航、公开分享sourceEpoch/outbox派生撤回、共享部署和商业/专业作品质量仍待接或待验。本批是有边界的私有读链，不是G5全目标、另一实体电脑接收或原unknown恢复已完成。
+
+固定来源：`9a7c39e0:docs/handoffs/R-1023-04-conversation-assets-integration.md` 第3–24行是原话与实施范围，第26–38行是清理确认、恢复/旧失败边界，第40–60行是恢复后最终验收、原unknown与Git边界；源码/验证检查点为bf56417e、d7e377ea、4e29c70b及最终9a7c39e0。`git show 9a7c39e0:docs/handoffs/R-1023-04-conversation-assets-integration.md`可读来源原文。本文为有来源的摘要，后续总汇与当前主线定位见[两机需求总汇](R-1021-09-requirements-from-other-computer.md)。
+
+## 2026-10-26 G5 审查与最新主线集成复验
+
+本次工程总审查在独立 `codex/engineering-g5-20261026`，从 `51f20b1e` 正常合入 `origin/codex/conversation-assets-g5-recovery-20261026` 的 `9a7c39e0`。业务源码自动合并；14处中央文档/生成冲突保两方，buglog按持久ID三方合为1247条且无重复，操作来源按字段合并。旧任务目录不整包覆盖当前主线；CodeGraph、R-1026-02有限计划/专业审阅等新主线语义保持。合后Go重新生成OpenAPI及CLI，实际805操作/737路径/2150schema，真实Chi注册805、补充/未注册均0。
+
+本轮审读原actor与workspace/project/branch范围、实际attempt/Sink命令/事件证明、当前Take/clip完整使用集合及最后回复复核，并核浏览器同步session与迟到focus。原结果GET不复制正文或取得新生成/采用权限，unknown只查原ID；登记、历史人工采用、当前selected和真实clip使用保持分别呈现。未发现需要修改G5业务实现的新增确定缺陷。
+
+本轮新验证单列如下，不合并旧报告次数：
+
+- 真实专用PostgreSQL18.6与HTTP：Run trace/权限与来源变更/原node与Production指针/整体行预算/真实候选采用使用/公开合同，7顶层+16子例共23 PASS，0 FAIL/0 SKIP。`go-trace-pg.jsonl`保逐例。
+- 五组Web专项：trace/schema/context/render、时间线定位和精剪草稿绑定，65 PASS，0 FAIL/0 SKIP。整仓类型及Vite2729模块构建通过，Go全包编译检查通过；编译检查不是全包业务测试。
+- 实际合后构建页面、真实Cookie/API/专用PG两条浏览器链，2 PASS/0 SKIP/0 flaky，21.3秒：原候选→明确采用→两处真实clip使用定位；丢响应→只GET原任务→刷新历史原ID回读。隔离夹具最终2Run/2attempt/2原件/2Take、13命令、2次本地合成图片供应商POST；商业供应商调用0，定位不新增执行或采用。`browser-e2e/report.json`与fixture `summary.json`保原件。
+- 合后投影生成/检查：120模块/112需求/831细项/361关系；38历史未关联、26模块及14细项待核保持，不改为完成率。
+
+本机证据均位于本工作树被忽略的 `.local/g5-validation/`。首轮类型检查借到总审查树的新Zod4，原G5合后manifest仍为3.25.76而产生旧`z.record`签名错误；保失败日志，仅在本树忽略目录引用已有3.25.76重验通过，未改总审查树依赖或旧业务源码。命令路径/工具缓冲错误仅为验证操作错误，不当产品缺陷。
+
+自有fixture正常stop文件退出（Go PASS），preview按PID/完整命令行核身份后停止；独立新PG容器 `7a231817ed7c67ecd80a20bb733a3a9cc6ea384ea7ba2d367e345b2daeab68ce` 已stop并回读exited，8908/5308/55884无监听，新卷保留。已有容器、共享服务/数据库和其他工作树不动。此集成交还总审查代理正常合并，未由本子任务push；最终主线与远端交付按总审查交接及Git回读，不当共享部署或专业质量验收。完整thread/Production导航和公开分享来源撤回仍保原待接范围。

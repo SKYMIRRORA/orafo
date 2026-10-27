@@ -1,0 +1,187 @@
+/* Local home composition. Keep the existing creator workflows and brand. */
+.concept-home.studio-home-polish {
+  min-width: 0;
+  padding: 32px 32px 64px;
+}
+
+.concept-home.studio-home-polish .studio-start {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto 32px;
+}
+
+.concept-home.studio-home-polish .home-greeting {
+  max-width: 680px;
+  margin: 0 0 24px;
+  color: var(--text-1, #ededed);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 36px;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.concept-home.studio-home-polish .prompt-surface {
+  min-height: 176px;
+  padding: 24px 24px 16px;
+  border: 1px solid #ffffff1a;
+  border-radius: 16px;
+  background: #1f1f1f;
+  box-shadow: 0 8px 32px #00000010;
+}
+
+.concept-home.studio-home-polish .prompt-surface:focus-within {
+  border-color: #ffffff40;
+}
+
+.concept-home.studio-home-polish textarea.home-idea {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.concept-home.studio-home-polish .prompt-dock {
+  margin-top: 16px;
+}
+
+.concept-home.studio-home-polish .prompt-submit {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.concept-home.studio-home-polish .creation-paths {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 16px;
+}
+
+.concept-home.studio-home-polish .creation-path {
+  min-width: 0;
+  min-height: 96px;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid #ffffff12;
+  border-radius: 16px;
+  background: #181818;
+}
+
+.concept-home.studio-home-polish .creation-path > img {
+  width: 96px;
+  height: 64px;
+  border-radius: 8px;
+}
+
+.concept-home.studio-home-polish .creation-path h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.concept-home.studio-home-polish .creation-path p {
+  color: #a3a3a3;
+  font-size: 12px;
+  line-height: 16px;
+  text-wrap: pretty;
+}
+
+.concept-home.studio-home-polish .creative-tools {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 40px;
+  padding: 0;
+  overflow: visible;
+}
+
+.concept-home.studio-home-polish .creative-tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 112px;
+  height: auto;
+  padding: 16px 12px;
+  border: 1px solid #ffffff12;
+  border-radius: 16px;
+  background: #181818;
+}
+
+.concept-home.studio-home-polish .creative-tool strong {
+  color: #d4d4d4;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.concept-home.studio-home-polish :is(.creation-path, .creative-tool) {
+  transition: background-color 300ms cubic-bezier(.22,1,.36,1), border-color 300ms cubic-bezier(.22,1,.36,1);
+}
+
+.concept-home.studio-home-polish :is(.creation-path, .creative-tool):hover {
+  border-color: #ffffff29;
+  background: #1f1f1f;
+}
+
+.concept-home.studio-home-polish :is(button, textarea):focus-visible {
+  outline: 2px solid var(--accent, #9ae7cf);
+  outline-offset: 4px;
+}
+
+.concept-home.studio-home-polish .section-row {
+  margin-bottom: 24px;
+}
+
+.concept-home.studio-home-polish .section-row h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.concept-home.studio-home-polish .editorial-gallery {
+  gap: 16px;
+}
+
+.concept-home.studio-home-polish .editorial-image {
+  border-radius: 16px;
+}
+
+.concept-home.studio-home-polish .resume-strip {
+  margin-top: 40px;
+  padding-top: 24px;
+}
+
+@media (max-width: 1050px) {
+  .concept-home.studio-home-polish { padding: 24px 24px 48px; }
+  .concept-home.studio-home-polish .creation-path { gap: 12px; padding: 12px; }
+  .concept-home.studio-home-polish .creation-path > img { width: 64px; height: 64px; }
+  .concept-home.studio-home-polish .creative-tools { gap: 12px; }
+}
+
+@media (max-width: 767px) {
+  .concept-home.studio-home-polish { padding: 24px 16px 40px; }
+  .concept-home.studio-home-polish .studio-start { margin-bottom: 24px; }
+  .concept-home.studio-home-polish .home-greeting { margin-bottom: 24px; font-size: 24px; line-height: 32px; }
+  .concept-home.studio-home-polish .prompt-surface { padding: 16px; }
+  .concept-home.studio-home-polish .creation-paths { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .concept-home.studio-home-polish .creation-path { min-height: 88px; gap: 16px; padding: 12px 16px; }
+  .concept-home.studio-home-polish .creative-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 32px; }
+  .concept-home.studio-home-polish .creative-tool { min-height: 104px; }
+  .concept-home.studio-home-polish .creative-tool:last-child { grid-column: 1 / -1; flex-direction: row; gap: 24px; min-height: 88px; }
+  .concept-home.studio-home-polish .creative-tool strong { font-size: 12px; line-height: 16px; }
+  .concept-home.studio-home-polish .section-row { gap: 12px; margin-bottom: 16px; }
+  .concept-home.studio-home-polish .section-row h2 { font-size: 18px; line-height: 28px; }
+  .concept-home.studio-home-polish .discovery-heading { flex-wrap: wrap; gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concept-home.studio-home-polish :is(.creation-path, .creative-tool) { transition: none; }
+}
+
+.concept-home.studio-home-polish .home-greeting > span { display: inline-block; }
+@media(max-width:699px) { .concept-home.studio-home-polish .home-greeting { font-size:24px; line-height:32px; } .concept-home.studio-home-polish .home-greeting > span { display:block; white-space:nowrap; } }
+@media(max-width:359px) { .concept-home.studio-home-polish .home-greeting { font-size:20px; line-height:28px; } }

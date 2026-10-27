@@ -51,18 +51,18 @@ export default function PersonalCenter(props: Props) {
  return <><Popover open={open} onOpenChange={next=>{setOpen(next);if(next){setOpenVersion(version=>version+1);props.onRefresh()}}}>
   <PopoverTrigger asChild><button className="personal-trigger" aria-label="打开个人中心" aria-busy={leaving}><AccountAvatar name={shownName}/></button></PopoverTrigger>
   <PopoverContent key={openVersion} ref={panelRef} onOpenAutoFocus={event=>{event.preventDefault();panelRef.current?.scrollTo({top:0});panelRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true})}} align="end" sideOffset={12} collisionPadding={12} className="personal-panel" aria-label="个人中心菜单">
-   <button className="personal-identity" onClick={()=>go(props.onAccount??props.onSettings)}><AccountAvatar name={shownName}/><span><strong>{shownName}</strong><small>{session.workspace.name} · {ROLE_LABEL[session.role]??session.role}</small></span><ChevronRight size={16}/></button>
+   <button className="personal-identity" onClick={()=>go(props.onAccount??props.onSettings)}><AccountAvatar name={shownName}/><span><strong>{shownName}</strong><small>{session.workspace.name}</small></span><span className="personal-role">{ROLE_LABEL[session.role]??session.role}</span><ChevronRight size={16}/></button>
    <section className="personal-summary" aria-label="工作室账户概况">
-    <div><span>会员</span><button onClick={()=>go(props.onMembership)}>{account?(tier?`${tier.name}会员`:'尚未开通'):'未读取'}<ChevronRight size={13}/></button></div>
-    <div><span>积分余额</span><button onClick={()=>go(props.onManage)}>{account&&Number.isFinite(account.balance)&&account.balance>=0?formatCredits(account.balance):'—'}<ChevronRight size={13}/></button></div>
+    <div className="personal-summary-item"><span>会员方案</span><button onClick={()=>go(props.onMembership)}>{account?(tier?`${tier.name}会员`:'尚未开通'):'未读取'}<ChevronRight size={13}/></button></div>
+    <div className="personal-summary-item"><span>可用积分</span><button onClick={()=>go(props.onManage)}>{account&&Number.isFinite(account.balance)&&account.balance>=0?formatCredits(account.balance):'—'}<ChevronRight size={13}/></button></div>
     <div className="personal-storage-summary"><button onClick={()=>go(props.onStorage??props.onAssets)}><HardDrive size={14}/>工作室存储<ChevronRight size={13}/></button><p>{account?.capacity?<><b>{storageBytes(account.capacity.storageUsedBytes)}</b> 已占用<span>预留 {storageBytes(account.capacity.storageReservedBytes)} / 上限 {storageBytes(account.capacity.storageBytesEffective)}</span></>:<span>空间信息未读取</span>}</p></div>
     {props.error&&<button className="personal-retry" onClick={props.onRefresh}>账户信息暂不可用，重试</button>}
    </section>
    <nav className="personal-menu" aria-label="个人中心功能">
-    <button onClick={()=>go(props.onAccount??props.onSettings)}><UserRound size={17}/><span>个人中心</span><ChevronRight className="personal-chevron"/></button>
-    <button onClick={()=>go(props.onMessages)}><Mail size={17}/><span>消息</span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button>
-    <button onClick={()=>go(props.onNotifications)}><Activity size={17}/><span>创作动态</span><ChevronRight className="personal-chevron"/></button>
-    <button onClick={()=>go(props.onHelp)}><HelpCircle size={17}/><span>帮助与反馈</span><ChevronRight className="personal-chevron"/></button>
+    <button aria-label="个人中心" onClick={()=>go(props.onAccount??props.onSettings)}><UserRound size={18}/><span><strong>个人中心</strong><small>账户资料与工作室管理</small></span><ChevronRight className="personal-chevron"/></button>
+    <button aria-label={props.messageUnread?`消息，${props.messageUnread} 条未读`:'消息'} onClick={()=>go(props.onMessages)}><Mail size={18}/><span><strong>消息</strong><small>工作室公告与更新</small></span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button>
+    <button aria-label="创作动态" onClick={()=>go(props.onNotifications)}><Activity size={18}/><span><strong>创作动态</strong><small>回看近期制作进展</small></span><ChevronRight className="personal-chevron"/></button>
+    <button aria-label="帮助与反馈" onClick={()=>go(props.onHelp)}><HelpCircle size={18}/><span><strong>帮助与反馈</strong><small>使用指南与常见问题</small></span><ChevronRight className="personal-chevron"/></button>
    </nav>
    <button className="personal-logout" disabled={leaving} onClick={()=>void signOut()}><LogOut size={16}/>{leaving?'正在保存并退出…':'退出登录'}</button>
   </PopoverContent>

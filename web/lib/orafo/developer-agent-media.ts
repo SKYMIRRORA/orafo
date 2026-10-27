@@ -11,7 +11,7 @@ const refSchema = z.object({ kind: z.literal('definition'), id: z.string(), revi
 export const agentMediaLimitsSchema = teamMediaLimitsSchema;
 export type AgentMediaLimits = z.infer<typeof agentMediaLimitsSchema>;
 const parameterSchema = z.object({ type: z.string().optional(), required: z.boolean().optional(), default: z.union([z.string(), z.number(), z.boolean()]).optional(), minimum: z.number().optional(), maximum: z.number().optional(), maxLength: z.number().optional(), options: z.array(z.union([z.string(), z.number()])).optional() }).passthrough();
-const capabilitySchema = z.object({ modality: modalitySchema, operationId: z.string().min(1), configured: z.boolean(), enabled: z.boolean(), reason: z.string(), model: z.string(), videoModes: z.array(z.enum(['text', 'first_frame'])).optional(), parameters: z.record(parameterSchema).nullable().transform(value => value ?? {}) }).passthrough();
+const capabilitySchema = z.object({ modality: modalitySchema, operationId: z.string().min(1), configured: z.boolean(), enabled: z.boolean(), reason: z.string(), model: z.string(), videoModes: z.array(z.enum(['text', 'first_frame'])).optional(), parameters: z.record(z.string(), parameterSchema).nullable().transform(value => value ?? {}) }).passthrough();
 const policySchema = z.object({ personaId: z.string(), definitionRef: refSchema.nullable(), enabled: z.boolean(), limits: agentMediaLimitsSchema.nullable(), capabilities: z.array(capabilitySchema).nullable().transform(value => value ?? []) }).passthrough();
 export type AgentMediaPolicy = z.infer<typeof policySchema>;
 export type AgentMediaCapability = z.infer<typeof capabilitySchema>;

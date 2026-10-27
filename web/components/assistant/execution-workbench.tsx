@@ -74,9 +74,47 @@ function WebExecution({ namespace, scope, beforePrepare, draftScope }: Execution
   const {urls}=form.value,setURLs=(value:string)=>form.set('urls',value);
   const commands = useExecutionCommands(namespace, scope, 'web'), [reviewed, setReviewed] = useState(false), [runs, setRuns] = useState<WebRun[]>([]), [detail, setDetail] = useState<WebDetail>(), [selected, setSelected] = useState<WebRun>(), [files, setFiles] = useState<{ resource: WebDetail['resources'][number]; blob: Blob }[]>([]);
   const version = useRef(0), selectedRef = useRef<WebRun | undefined>(undefined), resultVersion = useRef(0); selectedRef.current = selected;
-  const refresh = useCallback(async () => { if (!scope) return; const current = ++version.current; try { const rows = await listWebRuns(scope); if (selectedRef.current) { const original = selectedRef.current, actual = await readWebDetail(original); if (selectedRef.current?.id === original.id) { setDetail(actual); if (actual.state !== 'succeeded') { resultVersion.current++; setFiles([]); } } } if (current === version.current) setRuns(rows); } catch (cause) { resultVersion.current++; setFiles([]); setDetail(undefined); throw cause; } }, [scope?.projectId, scope?.branchId]);
-  useEffect(() => { if (scope) void refresh().catch(cause => commands.setError(executionError(cause))); return () => { version.current++; }; }, [refresh]);
-  const openRun = async (run: WebRun) => { const current = ++resultVersion.current; selectedRef.current = run; setSelected(run); setFiles([]); setDetail(undefined); const d = await readWebDetail(run); if (current !== resultVersion.current) return; setDetail(d); if (d.state !== 'succeeded') return; const verified = []; for (const resource of d.resources) verified.push({ resource, blob: await readWebResource(run, resource) }); if (current === resultVersion.current) setFiles(verified); };
+  const refresh = useCallback(async () => {
+    if (!scope) return;
+    const current = ++version.current, original = selectedRef.current, result = resultVersion.current;
+    const isCurrent = () => current === version.current && result === resultVersion.current && selectedRef.current?.id === original?.id;
+    try {
+      const rows = await listWebRuns(scope);
+      if (!isCurrent()) return;
+      if (original) {
+        const actual = await readWebDetail(original);
+        if (!isCurrent()) return;
+        setDetail(actual);
+        if (actual.state !== 'succeeded') { resultVersion.current++; setFiles([]); }
+      }
+      setRuns(rows);
+    } catch (cause) {
+      if (!isCurrent()) return;
+      resultVersion.current++; setFiles([]); setDetail(undefined); throw cause;
+    }
+  }, [scope?.projectId, scope?.branchId]);
+  useEffect(() => { if (scope) void refresh().catch(cause => commands.setError(executionError(cause))); return () => { version.current++; resultVersion.current++; }; }, [refresh]);
+  const openRun = async (run: WebRun) => {
+    // An explicit read supersedes any background observation begun before it,
+    // including observations of this same Run.
+    version.current++;
+    const current = ++resultVersion.current;
+    selectedRef.current = run; setSelected(run); setFiles([]); setDetail(undefined);
+    try {
+      const d = await readWebDetail(run);
+      if (current !== resultVersion.current) return;
+      setDetail(d);
+      if (d.state !== 'succeeded') return;
+      const verified = [];
+      for (const resource of d.resources) {
+        if (current !== resultVersion.current) return;
+        verified.push({ resource, blob: await readWebResource(run, resource) });
+      }
+      if (current === resultVersion.current) setFiles(verified);
+    } catch (cause) {
+      if (current === resultVersion.current) throw cause;
+    }
+  };
   useEffect(() => { if (!scope || commands.working || !files.length && !runs.some(run => !['succeeded', 'failed', 'cancelled'].includes(run.state))) return; const timer = setTimeout(() => void refresh().catch(cause => commands.setError(executionError(cause))), 4000); return () => clearTimeout(timer); }, [runs, files, commands.working, refresh]);
   useEffect(() => { const check = () => { if (document.visibilityState === 'visible') void refresh().catch(cause => commands.setError(executionError(cause))); }; window.addEventListener('focus',check); document.addEventListener('visibilitychange',check); return () => { window.removeEventListener('focus',check); document.removeEventListener('visibilitychange',check); }; },[refresh]);
   const submit = () => commands.perform(async () => { if (!scope || !reviewed) return; const approved = approvedWebURLs(urls); await beforePrepare?.(); const id = crypto.randomUUID(), body = { id, sessionId: crypto.randomUUID(), ...scope, urls: approved }; await commands.submit(executionCommand('web-create', id, '/sandbox/web-reads', body, `/runs/${id}`)); setReviewed(false); commands.setNotice('公开网页原任务已接收。'); await refresh(); });

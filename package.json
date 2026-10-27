@@ -37,9 +37,16 @@
     "cli:package:check": "node scripts/check-cli-package.mjs",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "sync:check": "node scripts/git-sync-status.mjs",
-    "sync:fetch": "node scripts/git-sync-status.mjs --fetch"
+    "sync:fetch": "node scripts/git-sync-status.mjs --fetch",
+    "frontend:delivery": "node scripts/frontend-delivery.mjs",
+    "frontend:live": "node scripts/frontend-live-source.mjs",
+    "test:frontend:live": "node --test scripts/frontend-live-source.test.mjs",
+    "test:frontend:delivery": "node --test scripts/frontend-delivery.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0"
+  },
+  "overrides": {
+    "zod": "4.6.7"
   }
 }

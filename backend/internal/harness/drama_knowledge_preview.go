@@ -14,6 +14,7 @@ import (
 	"orafo/internal/creativeteam"
 	"orafo/internal/data"
 	"orafo/internal/domain"
+	"orafo/internal/drama"
 )
 
 const dramaKnowledgeMaxEntries = 3
@@ -24,13 +25,17 @@ func dramaKnowledgeTaskAllowed(taskType string) bool {
 	case "episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise":
 		return true
 	default:
-		return false
+		// A prefix is not a registered capability. The original text-only
+		// professional catalog is the authority; media and future placeholders
+		// cannot obtain retrieval merely by presenting a similar task name.
+		_, registered := drama.ProfessionalTask(taskType)
+		return registered
 	}
 }
 
 func checkDramaKnowledgeTask(taskType string) error {
 	if !dramaKnowledgeTaskAllowed(taskType) {
-		return invocationError("DRAMA_KNOWLEDGE_TASK_UNSUPPORTED", "本批知识选用只支持原编剧、审校与导演六种任务；专业文字任务保持原能力")
+		return invocationError("DRAMA_KNOWLEDGE_TASK_UNSUPPORTED", "知识选用只支持已注册的原六任务与专业文字任务；媒体和未知任务不可借用")
 	}
 	return nil
 }

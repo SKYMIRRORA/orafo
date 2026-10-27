@@ -1,5 +1,8 @@
 # R-1018-14 CLI / MCP 工作流接续
 
+> 本轮跨机接收现采用后到a5/7cce739e的完整R14进度，保用户“都搞完，不搞完不许结束”及作者/合后证据；3ce第一批与root99ee只是历史起点，不再把持久意图库/领域工作流写成当前未接。来源、最终合成验证及未提交聊天边界见[R09总汇](R-1021-09-requirements-from-other-computer.md)。普通Run仍preview-only，意图含完整作者请求的私有明文，不含已识别认证秘密；不当dataEpoch证明、真实宿主或共享部署。
+
+
 ## 当前交付（2026-10-26，取代下文首批停点）
 
 本轮CLI/MCP余项与回归已完成，执行源码固定356e0850（含普通merge的主线51f20b1e）。全量目录805操作/737路径/2150schema、57共同工作流、原九stdio工具；持久意图、图片批次、专业媒体、分片上传、Asset/固定导出SHA及有限SSE均已接。Windows372中368PASS/4条件skip，Linux同372中369PASS/3条件skip，两live2PASS/0skip；Windows跳过的2POSIX在Linux真过、两live在独占API/worker真过，Linux的Windows ACL在Windows真过，372个不同CLI用例没有未执行项。合后独占PG后端138PASS/0skip，目录/仓库外offline包/features/home-data/diff全通过。
@@ -104,3 +107,20 @@ Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+
 ## 2026-10-27 本机部署（执行中）
 
 用户本轮明确“部署”，沿原需求推进；不沿用10-26“未共享部署”为停止条件，也不因此发收费模型或自动采用。当前进程actual PID2072/API、37060/worker、43332/Web，父91656；8790返回0.4.0-dev+2041f1a5f3b4.dirty，迁移136，公开OpenAPI685。先保当前复合源码和运行配置，不能拿旧Git树直接覆盖。CLI已以原7ef5a347…摘要tgz离线安装至用户npm全局目录，PATH的orafo/orafo.cmd、版本0.4.0和805操作/57workflow已核；MCP配置与后端兼容核对继续。
+
+## 47575b47 主线之后晚到分支的独立集成
+
+工程审查在已交付主线 `47575b47` 后 fresh fetch 发现任务分支由已合 `3ce5ce62` 前进至 `7cce739e`。最后一提交本身只有回执，但整段另有 `590731fd` 新业务、`143b8ceb` 合主线、`356e0850` SDK兼容修复及 `1336e1f3` 验收记录；不能把这五个提交整体当成纯文档。独立 `codex/engineering-cli-late-20261026` 从47575b47正常合7cce，未拿旧任务整文件替换主线。
+
+新增持久意图、媒体、交付、SSE与共同registry沿原平台协议；独立只读复核确认发送前原ID/请求摘要持久marker、unknown拒重派、媒体原核价/准入、本地文件与分片/原导出SHA、SSE条数/时长/字节和游标、取消及stdio读写边界。未新增费用批准或自动采用，也未发现本轮需修改的确定安全缺陷。
+
+双共同祖先为fb3c3b0c与3ce5ce62，Git虚拟stage1 JSON带内部冲突标记，不能选一个三点基线作覆盖依据。中央记录按真实root/incoming核对；1300条既有bug ID并集保全，root更新过的同ID记录不回退，仅操作D-BASE-112/113/114采用CLI新正文。正式R-1026-01至07各一条且逐字保持47575b47；已交付UI/安全、Zod4/锁文件及专业知识/记忆/返工Go源码保持。业务代码无冲突，生成物从合后Go重建，805操作/737路径/2150schema，真实注册805、补项/未注册0。
+
+本轮合后验证与作者前述跨平台/138PG历史分开：
+
+- 冻结60个CLI/相关合同与生成输入后，Windows完整372项中368 PASS、0 FAIL、4原条件SKIP，72.3秒；全套含本机意图强杀/并发、原ID与丢响应恢复、高级stdio、媒体、交付与有限SSE。输入前后SHA零漂移。
+- 整仓Web类型、Go全包build、3项HTTP纯合同（项目SSE精确游标、实际UploadKinds及原Trace只读合同）通过。无数据库连接；不把编译或纯合同当成本轮PG链。
+- 22文件独立CLI包在仓库外offline安装/运行通过，包含新SDK导出和高级工作流，generationRequests=0；805目录重新生成/检查通过。
+- 首轮完整CLI错误地与catalog重生并行启动，5条测试读到旧bundle失败；保留`cli-merged.log`，未改断言或产品代码。生成完成并固定60输入后的完整同套结果才作为本轮验收。
+
+本机证据只在该工作树 `.local/late-cli/`，关键为 `cli-final.log`、`final-inputs.json`、`input-drift.json`、`go-build.log`、`go-contracts.jsonl`、`offline-package.log`。未启动共享/独立DB服务、worker或商业供应商；旧共享目录与原运行数据保持。此合并提交交还总审查代理继续正常主线交付，本子任务不push。最终远端SHA与CI沿总审查交接及Git回读；实体宿主、共享部署和真实收费品质仍单列未验。

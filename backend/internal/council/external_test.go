@@ -181,7 +181,7 @@ func TestCouncilExternalFailuresAreBoundedGapsNotSupplierOutage(t *testing.T) {
 }
 
 func TestCouncilExternalAddressAndOperatorSettingAreNarrow(t *testing.T) {
-	for _, ip := range []string{"127.0.0.1", "10.0.0.1", "169.254.169.254", "100.64.1.2", "192.0.2.1", "::1", "fc00::1", "::ffff:192.168.1.1", "64:ff9b::c0a8:101"} {
+	for _, ip := range []string{"127.0.0.1", "10.0.0.1", "169.254.169.254", "100.64.1.2", "192.0.2.1", "::1", "fc00::1", "::ffff:192.168.1.1", "::ffff:100.100.100.200", "64:ff9b::c0a8:101", "64:ff9b:1::a9fe:a9fe", "2001::7f00:1"} {
 		if councilPublicAddress(net.ParseIP(ip), true) {
 			t.Fatal(ip)
 		}
