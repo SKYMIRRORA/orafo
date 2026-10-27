@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-26 R-1026-08] 用户明确「好好优化用户管理模块 并提交到主分支」。要实际修成员/邀请/本人key流程并验证正常交付，不只写方案；保现有账号、owner数据/最后owner和套餐，原ID核对不重造secret，不自动外发/收费/重派，原WIP/R12和共享服务保持。
+
 - [2026-10-27 R-1026-05] 用户明确否定首轮个人菜单，已选择恢复本机金色会员卡、头像与独立积分/存储卡片的旧版，以实见536px菜单为来源，不能用Git340px横行版冒充。沿原页面优化目标细化，不标被改口或另编号；本机已按所选两源恢复，canonical保新profile/资料语义，privateAvatar仅本菜单，不污染其他头像。actual冻结、候选恢复、检查、实际主页面回读和用户评阅分别留证；本轮浏览器核对通过不当用户已认可，其他页面与R06统一交付保持。
 
 - [2026-10-26 R09/R03] 按全部已取分支tip及后到GitHub记录核原话/确认/进展，同号碰撞与同目标重复号按目标/SHA消歧；未推聊天不冒同步。实际专业episode_writer产物是writing plan，不能用JSON Pointer或改任务类型绕过原native episode.revise/recheck/CAS采用。专业来源交接与撤回须统一knowledge→memory→plan→task锁序；前端代理写各自fresh核API身份，不用读缓存/旧在途检查，不自动重放。源码/同包/主台/商业品质/用户评阅分别验。
@@ -1430,3 +1432,5 @@ budget_tokens: 2000
 2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
 
 - [2026-10-26 R04专业合并] 第五批专业context旧分支只实现写作→审稿，主线R02另有原finding/返工/完整复验。不能用旧professionalReadSources排除professional-previous/rework_plan/finding或按producer.Resources==1拒绝返工成果；统一沿原professionalReadableResource和原收据限制读取范围，保原版本化candidateReview。
+
+- [2026-10-26 R-1026-08] 原ID恢复只回metadata；邀请/密钥secret仅首响当前Dialog内存，不写storage/审计。member/invitation/key三个读通道各自失效，不能用一个全局mutation代次误杀无关初读。邀请专页与旧AuthForm都要在真正CSRF/activateSessionScope前核目标和表单代次；无法撤回已到浏览器的Set-Cookie，结果不明查原账号。CAS/owner/套餐/凭据scope和用户角色分别裁决，viewer也可用可写凭据撤本人key。

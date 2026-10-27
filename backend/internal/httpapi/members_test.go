@@ -24,7 +24,7 @@ func TestInvitationsAndLiveMemberPermissions(t *testing.T) {
 	project := asRow(t, request(api, "POST", "/api/v1/projects", domain.Row{"name": "成员权限作品", "kind": "blank"}, ownerCookie, ownerCSRF), 201)
 	members := asRow(t, request(api, "GET", "/api/v1/members", nil, ownerCookie, ""), 200)
 	ownerMember := domain.DecodeRow(members["items"].([]any)[0])
-	asRow(t, request(api, "PATCH", "/api/v1/members/"+domain.String(ownerMember, "id"), domain.Row{"disabled": true}, ownerCookie, ownerCSRF), 409)
+	asRow(t, request(api, "PATCH", "/api/v1/members/"+domain.String(ownerMember, "id"), domain.Row{"disabled": true, "expectedRevision": 1}, ownerCookie, ownerCSRF), 409)
 	invite := asRow(t, request(api, "POST", "/api/v1/invitations", domain.Row{"role": "viewer", "expiresInHours": 72}, ownerCookie, ownerCSRF), 201)
 	token := domain.String(invite, "token")
 	invitationID := domain.String(domain.DecodeRow(invite["invitation"]), "id")
@@ -77,10 +77,14 @@ func TestInvitationsAndLiveMemberPermissions(t *testing.T) {
 		}
 	}
 	asRow(t, request(api, "POST", commandsPath, command("review.decide", domain.Row{"roundId": roundID, "decision": "approved"}, map[string]int64{roundID: 1}), memberCookie, memberCSRF), 200)
-	// Promote, issue a token, then demote: existing credentials must use current role.
-	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"role": "owner", "expectedRevision": 2}, ownerCookie, ownerCSRF), 200)
-	apiToken := asRow(t, request(api, "POST", "/api/v1/auth/tokens", domain.Row{"name": "role revocation test", "scope": "write"}, memberCookie, memberCSRF), 201)
-	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"role": "editor", "expectedRevision": 3}, ownerCookie, ownerCSRF), 200)
+	// Ownership transfer is unsupported. A pre-existing key must nevertheless use
+	// the current ordinary role and be revoked when that member is disabled.
+	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"role": "owner", "expectedRevision": 2}, ownerCookie, ownerCSRF), 400)
+	apiToken := domain.Row{"token": strings.Repeat("a", 43)}
+	if _, e := store.Pool.Exec(ctx, `INSERT INTO access_tokens(id,user_id,workspace_id,name,token_hash,scope,expires_at) VALUES($1,$2,$3,'existing key',$4,'write',now()+interval '1 day')`, domain.ID(), uid, owner.WorkspaceID, data.Hash(domain.String(apiToken, "token"))); e != nil {
+		t.Fatal(e)
+	}
+	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"role": "editor", "expectedRevision": 2}, ownerCookie, ownerCSRF), 200)
 	bearerGet := func(path string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest("GET", path, nil)
 		req.Header.Set("Authorization", "Bearer "+domain.String(apiToken, "token"))
@@ -91,14 +95,14 @@ func TestInvitationsAndLiveMemberPermissions(t *testing.T) {
 	if asRow(t, bearerGet("/api/v1/auth/session"), 200)["role"] != "editor" {
 		t.Fatal("API token retained former owner role")
 	}
-	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"disabled": true, "expectedRevision": 4}, ownerCookie, ownerCSRF), 200)
+	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"disabled": true, "expectedRevision": 3}, ownerCookie, ownerCSRF), 200)
 	asRow(t, request(api, "GET", "/api/v1/auth/session", nil, memberCookie, ""), 401)
 	asRow(t, bearerGet("/api/v1/projects"), 401)
 	stale := data.Principal{UserID: uid, WorkspaceID: owner.WorkspaceID, Role: "owner"}
 	if store.CheckProject(ctx, stale, domain.String(project, "id")) == nil {
 		t.Fatal("stale principal bypassed disabled membership")
 	}
-	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"disabled": false, "expectedRevision": 5}, ownerCookie, ownerCSRF), 200)
+	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipID, domain.Row{"disabled": false, "expectedRevision": 4}, ownerCookie, ownerCSRF), 200)
 	asRow(t, request(api, "GET", "/api/v1/auth/session", nil, memberCookie, ""), 401)
 	asRow(t, request(api, "POST", "/api/v1/auth/login", domain.Row{"name": "受邀创作者", "password": "creator-local-password"}, nil, ""), 200)
 	audit := request(api, "GET", "/api/v1/workspace/audit", nil, ownerCookie, "")
@@ -194,14 +198,15 @@ func TestInvitationExpiryRevocationConcurrencyAndWorkspaceIsolation(t *testing.T
 	}
 	var membershipB string
 	store.Pool.QueryRow(ctx, "SELECT id FROM memberships WHERE workspace_id=$1 AND user_id=$2", workspaceB, joinedUser["id"]).Scan(&membershipB)
-	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipB, domain.Row{"role": "owner"}, cookie, csrf), 404)
+	asRow(t, request(api, "PATCH", "/api/v1/members/"+membershipB, domain.Row{"role": "owner", "expectedRevision": 1}, cookie, csrf), 404)
 	asRow(t, request(api, "POST", "/api/v1/workspaces/"+workspaceB+"/switch", nil, cookie, csrf), 200)
 	asRow(t, request(api, "POST", "/api/v1/workspaces/"+domain.ID()+"/switch", nil, cookie, csrf), 404)
-	// Two owners cannot concurrently demote the last two active owners.
+	// Existing multiple-owner data remains valid. Two owners cannot concurrently
+	// disable themselves and remove the last active owner.
 	var firstID, secondID string
 	store.Pool.QueryRow(ctx, "SELECT id FROM memberships WHERE workspace_id=$1 AND user_id=$2", owner.WorkspaceID, owner.UserID).Scan(&firstID)
 	store.Pool.QueryRow(ctx, "SELECT id FROM memberships WHERE workspace_id=$1 AND user_id=$2", owner.WorkspaceID, joinedUser["id"]).Scan(&secondID)
-	if _, e = store.UpdateMember(ctx, owner, secondID, domain.Row{"role": "owner"}); e != nil {
+	if _, e = store.Pool.Exec(ctx, `UPDATE memberships SET role='owner' WHERE id=$1`, secondID); e != nil {
 		t.Fatal(e)
 	}
 	second := data.Principal{UserID: domain.String(joinedUser, "id"), WorkspaceID: owner.WorkspaceID, Role: "owner"}
@@ -213,7 +218,7 @@ func TestInvitationExpiryRevocationConcurrencyAndWorkspaceIsolation(t *testing.T
 		wg.Add(1)
 		go func(p data.Principal, id string) {
 			defer wg.Done()
-			_, err := store.UpdateMember(ctx, p, id, domain.Row{"role": "viewer"})
+			_, err := store.UpdateMember(ctx, p, id, domain.Row{"disabled": true, "expectedRevision": 1})
 			out <- err
 		}(item.p, item.id)
 	}

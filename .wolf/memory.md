@@ -1545,3 +1545,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-26T11:49:58.523Z | R09完整接回GitHub已推需求与代码，64refs/235交接，普通推master/任务分支并双回读b790e94d；全组合与最后CLI/锁fixture分层通过 | docs/handoffs/R-1021-09-requirements-from-other-computer.md | Git已交付，原shared/R12与部署/费用/用户品质边界保持 | 未统计 |
 
 | 09:50 | R-1026-05按用户明确所选恢复本机金色卡/旧头像与独立积分存储；其他页面不动 | 两菜单源、受控overlay、原R05交接 | actual2dda3fe3/675源保全、legacy类型/2524构建及canonical类型/2824构建/3UI通过，视觉待评阅，Git实际回读另核 | ~130 |
+
+| 2026-10-27T04:29:47.100Z | R08用户管理实现与PG/HTTP、普通App11及统一候选检查通过，fresh6dbd主线正常合并待核 | docs/handoffs/R-1026-08-user-management.md | 源码交付与部署/视觉分别留证，原shared/R12保持 | 未统计 |

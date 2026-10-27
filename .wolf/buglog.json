@@ -2,6 +2,161 @@
   "version": 1,
   "bugs": [
     {
+      "id": "user-management-result-outside-viewport-20261026",
+      "timestamp": "2026-10-27T04:31:44.487Z",
+      "error_message": "Successful short-screen key creation left the one-time result above the current scrolled form.",
+      "file": "web/components/account-access.tsx; e2e/user-management.spec.ts",
+      "root_cause": "DOM content assertions did not verify the user could see the newly inserted result after submitting the lower form.",
+      "fix": "Capture the current identity/dialog/result and focus the read-only result then scroll it into view synchronously; stale generations cannot focus a new dialog. Three-width ordinary App assertions now require full viewport visibility and focus; rebuilt App verification follows merge.",
+      "tags": [
+        "R-1026-08",
+        "interaction",
+        "viewport"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:31:44.487Z"
+    },
+    {
+      "id": "user-management-management-feature-anchors-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Projection generation rejected an outdated IssueToken signature anchor and a new module without operation details.",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "The source signature changed and the new R08 module needed actual operation registration.",
+      "fix": "Update only the exact anchor and register ten source-backed operations with seven relations; build/check now reports 122 modules,117 requirements,850 operations,376 relations.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-app-read-retry-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "App read-error case failed twice while expecting one injected 503 to remain visible.",
+      "file": "e2e/user-management-fixtures.ts",
+      "root_cause": "The existing HTTP client safely retries GET once, consuming the single fixture failure.",
+      "fix": "Inject two consecutive 503s for the explicit refresh; the same frozen production bundle passes the original error/retry assertions without production, timeout or skip changes.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-catalog-order-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Catalog check rejected the three newly registered recovery GETs before static contracts were regenerated; a later shell lacked go.exe on PATH.",
+      "file": "backend/openapi.json; packages/cli/src/catalog.mjs",
+      "root_cause": "Root invoked the consumer before Go contract generation, then omitted the task-local cached Go PATH in a new command.",
+      "fix": "Generate Go contracts, OpenAPI types and CLI catalog in dependency order and use explicit cached Go path; actual 808 routes/operations and old methods match. No speculative product method change.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-test-oracles-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Initial regressions read nested error.code instead of top-level code and compared equivalent RFC3339 timestamps as strings.",
+      "file": "backend/internal/httpapi/user_management_test.go",
+      "root_cause": "Test oracles did not match the actual error envelope and timezone representation.",
+      "fix": "Correct only the test oracle, parse timestamps and compare instants; original failures retained and exact regression groups pass.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-invitation-target-late-auth-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Old invitation inspection/acceptance and AuthForm replies could mutate a newer target or activate an obsolete session.",
+      "file": "web/components/invite-accept.tsx; web/components/auth-gate.tsx; web/lib/orafo/auth.ts",
+      "root_cause": "Requests did not capture the actual current hash/form target through the final session side effect.",
+      "fix": "Guard target, input generation, mounted lifetime and authIntent before CSRF/session/notice/onDone. Two invitation-target and three AuthForm true red cases now pass. Browser Set-Cookie remains an acknowledged original-outcome boundary.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-management-late-response-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Old initial reads removed newly issued keys and late creation replies rendered secrets after closing and reopening.",
+      "file": "web/components/account-access.tsx",
+      "root_cause": "Read/mutation generations and dialog identity lifetime were not fenced independently.",
+      "fix": "Red component cases now pass with identity/open generations, per-channel invalidation, write exclusion and secret lifetime guards; ordinary App covers route-away and recovery.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-create-original-recovery-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Lost invitation/key creation responses lacked exact original-ID recovery and could lead to duplicate creation.",
+      "file": "backend/internal/data/user_management.go; web/lib/orafo/account-access-state.ts",
+      "root_cause": "Creation had no caller-frozen identity or nonsecret pending journal.",
+      "fix": "Support optional clientRequestId stored as original record ID; same actor/workspace/normalized request replays metadata only. Browser persists only a nonsecret intent before sending and recovers with GET, never automatic POST.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-invitation-account-intent-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Invitation acceptance could infer new account creation from a mistyped existing account name and used a separate password-attempt path.",
+      "file": "backend/internal/data/members.go; web/components/invite-accept.tsx",
+      "root_cause": "The original auto account mode did not encode user intent and did not share the login attempt window.",
+      "fix": "Add optional existing/new mode with legacy omission compatibility and reuse existing login-attempt accounting. Explicit new registration and concurrent-name regressions pass.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-own-key-write-scope-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Revoking an own key did not consistently enforce the current credential write scope.",
+      "file": "backend/internal/httpapi/members.go",
+      "root_cause": "The handler used identity without the centralized credential scope requirement.",
+      "fix": "Require an active current membership and writable cookie or bearer, retaining own-key and current-workspace checks; read-scope rejects and viewer/reviewer can revoke own credentials.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
+      "id": "user-management-member-write-boundaries-20261026",
+      "timestamp": "2026-10-27T04:29:47.100Z",
+      "error_message": "Member mutation accepted omitted revisions and ordinary role changes could allocate a second owner.",
+      "file": "backend/internal/data/members.go; backend/internal/httpapi/members.go",
+      "root_cause": "Generic role transitions mixed ownership with ordinary seat admission; CAS was optional.",
+      "fix": "Require positive integer expectedRevision; reject owner transitions in the ordinary endpoint, preserve existing multi-owner rows and last-active-owner protection. Real PostgreSQL/HTTP regressions pass.",
+      "tags": [
+        "R-1026-08",
+        "user-management"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:29:47.100Z"
+    },
+    {
       "id": "audit-upload-pause-before-write-20261026",
       "timestamp": "2026-10-27T01:56:58.677Z",
       "error_message": "Paused text upload still created a reference/upload after a late snapshot/command; checking callback abort still completed.",

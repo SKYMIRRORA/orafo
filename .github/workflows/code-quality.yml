@@ -71,10 +71,22 @@ jobs:
       - name: Verify domain and outbound network boundaries
         working-directory: backend
         run: go test ./internal/domain ./internal/netpolicy ./internal/gateway ./internal/webread ./internal/knowledge ./internal/council -count=1 -timeout=10m
-      - name: Verify private originals and quota before publication
+      - name: Verify private originals and user management with real PostgreSQL
         working-directory: backend
         env:
           ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
         run: |
           for audit_s3_var in ${!ORAFO_S3_@}; do unset "$audit_s3_var"; done
-          go test ./internal/assets ./internal/data ./internal/httpapi -p 1 -count=1 -timeout=3m -run '^(TestVerifiedUploadRechecksStagedBytesBeforePublication|TestArchivePublishCancellationWhileWaitingForCASDoesNotPublish|TestAssetUploadPublisherWaitsForAllSQLAndRollsBackFailure|TestAssetFilePrivateCacheAndRangeRecheckAuthority|TestLegacyUploadAndMaskQuotaRejectBeforePublication|TestLegacyUploadReplaysOriginalAtFullQuotaWithoutPublication|TestLegacyUploadsAcrossProjectsShareWorkspaceQuota|TestLegacyUploadPublishFailureRollsBackAndRetainsOperation|TestLegacyQuotaGateDoesNotDoubleCountResumableReservation)$'
+          export ORAFO_MANAGEMENT_TESTS='TestVerifiedUploadRechecksStagedBytesBeforePublication|TestArchivePublishCancellationWhileWaitingForCASDoesNotPublish|TestAssetUploadPublisherWaitsForAllSQLAndRollsBackFailure|TestAssetFilePrivateCacheAndRangeRecheckAuthority|TestLegacyUploadAndMaskQuotaRejectBeforePublication|TestLegacyUploadReplaysOriginalAtFullQuotaWithoutPublication|TestLegacyUploadsAcrossProjectsShareWorkspaceQuota|TestLegacyUploadPublishFailureRollsBackAndRetainsOperation|TestLegacyQuotaGateDoesNotDoubleCountResumableReservation|TestMemberRevisionAndOwnershipBoundaries|TestManagementCreationIdentityAndMetadataRecovery|TestOwnTokenRevocationUsesCurrentMembershipAndScope|TestInvitationAcceptanceSharesLoginAttemptWindow|TestManagementOriginalScopeAndEndedRequests|TestUserManagementOpenAPIRecoveryAndRevisionContract|TestInvitationAccountModesDoNotCreateOrReuseUnexpectedAccounts'
+          set -o pipefail
+          go test ./internal/assets ./internal/data ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_MANAGEMENT_TESTS})$" | tee "$RUNNER_TEMP/orafo-management-tests.jsonl"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const records = fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'orafo-management-tests.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+          const passed = new Set(records.filter(row => row.Test && row.Action === 'pass').map(row => row.Test));
+          const skipped = records.filter(row => row.Action === 'skip');
+          const missing = process.env.ORAFO_MANAGEMENT_TESTS.split('|').filter(name => !passed.has(name));
+          if (missing.length || skipped.length) throw new Error(JSON.stringify({ missing, skipped: skipped.map(row => `${row.Package}:${row.Test ?? '(package)'}`) }));
+          console.log(JSON.stringify({ requiredTopLevel: process.env.ORAFO_MANAGEMENT_TESTS.split('|').length, passedIncludingChildren: passed.size, skipped: 0 }));
+          NODE

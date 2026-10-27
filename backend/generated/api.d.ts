@@ -1465,6 +1465,8 @@ export interface paths {
                         "application/json": {
                             items: {
                                 /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
                                 expiresAt: string;
                                 /** Format: uuid */
                                 id: string;
@@ -1488,7 +1490,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Issue a 30-day token for the authenticated owner; secret returned once */
+        /** Issue a 30-day token; clientRequestId reuses the original metadata and never returns its secret again */
         post: {
             parameters: {
                 query?: never;
@@ -1499,6 +1501,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** Format: uuid */
+                        clientRequestId?: string;
                         name: string;
                         /** @enum {string} */
                         scope: "read" | "write";
@@ -1513,7 +1517,32 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @constant */
+                            replayed: false;
+                            revokedAt: string | null;
+                            /** @enum {string} */
+                            scope: "read" | "write";
+                            token: string;
+                        } | {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @constant */
+                            replayed: true;
+                            revokedAt: string | null;
+                            /** @enum {string} */
+                            scope: "read" | "write";
                         };
                     };
                 };
@@ -1524,7 +1553,32 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @constant */
+                            replayed: false;
+                            revokedAt: string | null;
+                            /** @enum {string} */
+                            scope: "read" | "write";
+                            token: string;
+                        } | {
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            /** @constant */
+                            replayed: true;
+                            revokedAt: string | null;
+                            /** @enum {string} */
+                            scope: "read" | "write";
                         };
                     };
                 };
@@ -1554,10 +1608,41 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /** Read original own API token metadata without its secret or hash */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    tokenID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccessTokenMetadata"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
-        /** Revoke own API token */
+        /** Any active member with a writable session may revoke their own API token */
         delete: {
             parameters: {
                 query?: never;
@@ -7905,7 +7990,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Owner creates a revocable, one-use invitation; token returned once */
+        /** Owner creates a one-use invitation; clientRequestId recovers original metadata without returning its token again */
         post: {
             parameters: {
                 query?: never;
@@ -7916,6 +8001,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** Format: uuid */
+                        clientRequestId?: string;
                         expiresInHours?: number;
                         /** @enum {string} */
                         role: "editor" | "reviewer" | "viewer";
@@ -7932,7 +8019,13 @@ export interface paths {
                         "application/json": {
                             acceptUrl: string;
                             invitation: components["schemas"]["Invitation"];
+                            /** @constant */
+                            replayed: false;
                             token: string;
+                        } | {
+                            invitation: components["schemas"]["Invitation"];
+                            /** @constant */
+                            replayed: true;
                         };
                     };
                 };
@@ -7945,7 +8038,13 @@ export interface paths {
                         "application/json": {
                             acceptUrl: string;
                             invitation: components["schemas"]["Invitation"];
+                            /** @constant */
+                            replayed: false;
                             token: string;
+                        } | {
+                            invitation: components["schemas"]["Invitation"];
+                            /** @constant */
+                            replayed: true;
                         };
                     };
                 };
@@ -7975,7 +8074,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Atomically consume invitation, join account, and create browser session */
+        /** Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior */
         post: {
             parameters: {
                 query?: never;
@@ -7986,6 +8085,8 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
+                        /** @enum {string} */
+                        accountMode?: "existing" | "new";
                         name: string;
                         /** Format: password */
                         password: string;
@@ -8092,7 +8193,38 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /** Owner reads an original invitation metadata without token, link, or hash */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    invitationID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Invitation"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         /** Owner revokes an unused invitation */
@@ -8722,13 +8854,44 @@ export interface paths {
             };
             cookie?: never;
         };
-        get?: never;
+        /** Read an original member in the current workspace */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    memberID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Success */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Member"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /** Owner changes a member; preserves last active owner and revokes disabled credentials */
+        /** Owner changes ordinary roles or enabled status with a positive expectedRevision; ownership transfer is unsupported, and last active owner is preserved */
         patch: {
             parameters: {
                 query?: never;
@@ -8742,8 +8905,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         disabled?: boolean;
-                        /** Format: int64 */
-                        expectedRevision?: number;
+                        expectedRevision: number;
                         /** @enum {string} */
                         role?: "owner" | "editor" | "reviewer" | "viewer";
                     };
@@ -60978,6 +61140,18 @@ export interface components {
             expectedCheckerDigest: string;
             reason: string;
             request: components["schemas"]["StoryMethodPackageRequestV1"];
+        };
+        AccessTokenMetadata: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            revokedAt: string | null;
+            /** @enum {string} */
+            scope: "read" | "write";
         };
         /** @description Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement. */
         AgentMediaAdmitRequest: {

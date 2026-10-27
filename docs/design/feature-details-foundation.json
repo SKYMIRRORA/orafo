@@ -3247,8 +3247,8 @@
       "boundary": "创建令牌不会获得超过会员权益或主体权限的能力。",
       "source": {
         "path": "backend/internal/data/auth.go",
-        "line": 272,
-        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string) (domain.Row, error) {"
+        "line": 273,
+        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {"
       }
     },
     {
@@ -9284,6 +9284,318 @@
         "path": "docs/handoffs/R-1026-07-engineering-audit.md",
         "line": 16,
         "anchor": "1. 每个local/remote分支的祖先关系、独有提交、等价实现和工作树WIP；真正缺失的已完成成果再审查合入，已整合成果保历史引用。"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-USR-001",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "按身份读取搜索筛选成员并独立重读",
+      "progress": "有边界",
+      "intent": "当前账号在成员窗口查看真实名单与加载结果",
+      "inputs": [
+        "当前服务、workspace/user/会话代次及成员列表"
+      ],
+      "outputs": [
+        "姓名、本人标记、角色、启用状态和独立重试"
+      ],
+      "preconditions": [
+        "当前启用成员；管理动作另核owner"
+      ],
+      "acceptance": [
+        "初读/错误/空态分开，搜索筛选不改变业务，长名和短屏可达"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/components/account-access.tsx",
+        "line": 141,
+        "anchor": "export function WorkspaceTeamDialog(props: Props) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-009",
+          "type": "required",
+          "reason": "先核当前身份与窗口代次，才能展示并操作该工作室的名单。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-002",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "确认原版本普通角色变更并保护所有者身份",
+      "progress": "有边界",
+      "intent": "避免误选角色或并发覆盖，保原套餐编辑门",
+      "inputs": [
+        "原成员id/revision与editor/reviewer/viewer选择"
+      ],
+      "outputs": [
+        "明确确认后的成员状态或可读冲突"
+      ],
+      "preconditions": [
+        "当前owner和可写凭据，正数expectedRevision"
+      ],
+      "acceptance": [
+        "未确认不PATCH，冲突不自动rebase，不新分配或降级owner"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 80,
+        "anchor": "func (s *Store) UpdateMember(ctx context.Context, p Principal, id string, patch domain.Row) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-001",
+          "type": "required",
+          "reason": "使用原名单中的成员与revision点名确认，不能按陈旧选择静默覆盖。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-003",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "点名确认停用恢复并保留最后启用所有者",
+      "progress": "有边界",
+      "intent": "让所有者明确改变访问能力且不丢原任务",
+      "inputs": [
+        "原成员id/revision与启用或停用选择"
+      ],
+      "outputs": [
+        "成员状态、旧会话/key失效和原审计"
+      ],
+      "preconditions": [
+        "当前owner、正数CAS、当前席位与最后owner保护"
+      ],
+      "acceptance": [
+        "停用不承诺取消Run或退费，恢复不复活旧凭据"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 80,
+        "anchor": "func (s *Store) UpdateMember(ctx context.Context, p Principal, id string, patch domain.Row) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-001",
+          "type": "required",
+          "reason": "按真实成员和原版本确认影响，保留用户与任务身份。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-004",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "以原创建编号生成邀请并只读核对失响",
+      "progress": "有边界",
+      "intent": "避免首响丢失后重复占席或重造一次性链接",
+      "inputs": [
+        "原clientRequestId、当前actor/workspace、role与hours"
+      ],
+      "outputs": [
+        "首次邀请链接或同原id元数据"
+      ],
+      "preconditions": [
+        "当前owner、原套餐准入，先核同ID规范意图"
+      ],
+      "acceptance": [
+        "同ID并发仅一份secret，失效不续命，旧链接不能重取"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 249,
+        "anchor": "func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int, clientRequestID ...string) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-008",
+          "type": "required",
+          "reason": "创建前先保可回读的非秘密原请求，失响仅GET该编号。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-005",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "以原编号签发本人密钥并只读核对元数据",
+      "progress": "有边界",
+      "intent": "给自动化受控访问且不重复签发或持久化单次内容",
+      "inputs": [
+        "原clientRequestId、本人/workspace、name与read/write scope"
+      ],
+      "outputs": [
+        "首响有限期key或原metadata/replayed"
+      ],
+      "preconditions": [
+        "当前owner且可写凭据，原密钥额度和规范输入一致"
+      ],
+      "acceptance": [
+        "hash不返回，元数据不是原secret；本人列表不冒工作室总额度"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/auth.go",
+        "line": 273,
+        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-008",
+          "type": "required",
+          "reason": "签发前冻结非秘密原编号，网络不确定时不得暗重新建。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-006",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "用当前可写凭据明确停用本人旧密钥",
+      "progress": "有边界",
+      "intent": "允许当前启用用户减少自己的旧访问凭据",
+      "inputs": [
+        "本人当前workspace的原key id和停用确认"
+      ],
+      "outputs": [
+        "原key撤销状态或scope/归属拒绝"
+      ],
+      "preconditions": [
+        "当前active成员，cookie或write-scope；read-scope不可写"
+      ],
+      "acceptance": [
+        "查看/审核成员也可停本人key，不扩大他人或跨workspace权限"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/user_management.go",
+        "line": 119,
+        "anchor": "func (s *Store) RevokeToken(ctx context.Context, p Principal, id string) (bool, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-009",
+          "type": "required",
+          "reason": "当前身份与凭据有效，才可操作该用户原key。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-007",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "按已有或新建账号意图接收邀请",
+      "progress": "有边界",
+      "intent": "避免拼错已有名称被误注册并复用原登录尝试门",
+      "inputs": [
+        "当前有效邀请token、账号输入和existing/new模式"
+      ],
+      "outputs": [
+        "原账号加入或新账号；失败不多建用户和成员"
+      ],
+      "preconditions": [
+        "原密码/尝试限制/席位/一次性邀请均有效"
+      ],
+      "acceptance": [
+        "existing错名不注册，new已有名不复用，旧不传兼容；密码不持久化"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "backend/internal/data/members.go",
+        "line": 367,
+        "anchor": "func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, password, accountMode string) (Session, error) {"
+      },
+      "relations": [
+        {
+          "targetId": "D-USR-004",
+          "type": "sequence",
+          "reason": "所有者生成后由被邀请者明确打开原链接加入，不自动外发或自动注册。"
+        }
+      ]
+    },
+    {
+      "id": "D-USR-008",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "先保存非秘密原请求并隔离一次性内容",
+      "progress": "有边界",
+      "intent": "在浏览器恢复核对时保原id而不留key/link/password",
+      "inputs": [
+        "当前身份、创建种类与规范非secret输入"
+      ],
+      "outputs": [
+        "经回读确认的本机原请求或明确未发送错误"
+      ],
+      "preconditions": [
+        "安全存储可写且原记录不冲突"
+      ],
+      "acceptance": [
+        "存储失败0POST，secret仅本次窗口RAM，恢复只查原ID"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/lib/orafo/account-access-state.ts",
+        "line": 31,
+        "anchor": "export function storeAccountCreateIntent(intent: AccountCreateIntent, target: IntentStorage = storage()) {"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-USR-009",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "按窗口与独立读取通道隔离迟回管理结果",
+      "progress": "有边界",
+      "intent": "避免旧列表盖新写、关窗/切账号后旧单次内容回灌",
+      "inputs": [
+        "open/owner/身份代次、各列表channel与原写token"
+      ],
+      "outputs": [
+        "仅当前窗口接收的列表、notice和单次结果"
+      ],
+      "preconditions": [
+        "当前session scope活动，写互斥且同channel旧读失效"
+      ],
+      "acceptance": [
+        "不同channel初读不相互取消，retire全失效，旧结果不清新记录"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/lib/orafo/account-access-state.ts",
+        "line": 53,
+        "anchor": "export class AccountAccessFence {"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-USR-010",
+      "parentName": "用户管理优化 R-1026-08",
+      "title": "旧认证和专用邀请迟回不激活新目标会话",
+      "progress": "有边界",
+      "intent": "注册/登录/加入的旧回复不能覆盖当前页面身份",
+      "inputs": [
+        "原认证意图、表单/邀请目标代次与明确提交"
+      ],
+      "outputs": [
+        "仅当前目标激活的会话/CSRF/进入动作"
+      ],
+      "preconditions": [
+        "原authIntent与isCurrent同时成立"
+      ],
+      "acceptance": [
+        "旧回复0本地activate/CSRF/onDone；已收Set-Cookie不可撤回，仅登录核对原请求"
+      ],
+      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
+      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "source": {
+        "path": "web/lib/orafo/auth.ts",
+        "line": 6,
+        "anchor": "function remember(session: Session, intent?: number, isCurrent: () => boolean = () => true) {"
       },
       "relations": []
     }

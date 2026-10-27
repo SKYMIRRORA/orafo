@@ -1,3 +1,5 @@
+2026-10-26 R-1026-08用户管理候选已完成：严格CAS/owner保护、本人key写scope、原创建ID仅metadata恢复、明确新旧账号加入、独立加载/确认与迟回secret/auth围栏已接。PG/HTTP和普通App11场景分层通过；127Node/372CLI(4旧skip)/4518Web(3旧skip)+Studio、类型/build/33交付、全Go及808合同/外部offline包/audit0通过。fresh主线6dbd新增会话/六页/CLI/开发计划，正在正常保留合并和新组合验证；最终master推送/精确CI尚待回读。固定docs/handoffs/R-1026-08-user-management.md；原shared/R12与共享部署/费用/unknown边界保持。
+
 2026-10-26 R07用户「继续」深入修复中：fresh2b18与Source40317997662三job/Features40317997595已实际绿；本轮新查上传暂停后写入、CLI计时器溢出、私有原件跨账号/撤权缓存、消息SPA保稿，旧上传配额仍在专用PG核实。已确定问题先红后修，最终合包/Git/CI另记，不扩费用/采用/unknown或共享部署。原shared/R12保护再次全过。固定交接docs/handoffs/R-1026-07-engineering-audit.md。
 
 2026-10-27 R-1026-05个人菜单恢复：用户明确选本机536px金色会员卡/Smile头像/独立积分存储旧版，首轮重排未获认可，不新编号或标改口。09:44:07 SGT actual677源仅恢复两菜单文件和公开sidecar，release2dda3fe3/current0863d3d2回读一致、675其他源逐字不变；原43332/2072/37060/91656保持。旧API候选类型/2524构建19.60秒，最新lock对齐后的canonical类型/2824构建10.77秒与3UI31.3秒通过，主站默认及390/320边界/退出滚动已核，截图和备份在原根.local/personal-menu-restore-20261027，用户视觉仍待评阅。保其他页面与原费用/采用/unknown，Git正常提交推送回读由本轮收口，固定R05交接记录真实范围。

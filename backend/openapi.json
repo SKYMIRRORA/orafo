@@ -61,6 +61,53 @@
         ],
         "type": "object"
       },
+      "AccessTokenMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revokedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scope": {
+            "enum": [
+              "read",
+              "write"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scope",
+          "expiresAt",
+          "revokedAt",
+          "createdAt"
+        ],
+        "type": "object"
+      },
       "AgentMediaAdmitRequest": {
         "additionalProperties": false,
         "description": "Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement.",
@@ -337333,6 +337380,10 @@
                       "items": {
                         "additionalProperties": false,
                         "properties": {
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
                           "expiresAt": {
                             "format": "date-time",
                             "type": "string"
@@ -337368,7 +337419,8 @@
                           "name",
                           "scope",
                           "expiresAt",
-                          "revokedAt"
+                          "revokedAt",
+                          "createdAt"
                         ],
                         "type": "object"
                       },
@@ -337404,6 +337456,10 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "clientRequestId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -337430,8 +337486,116 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed",
+                        "token"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed"
+                      ],
+                      "type": "object"
+                    }
+                  ]
                 }
               }
             },
@@ -337441,8 +337605,116 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed",
+                        "token"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "createdAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "expiresAt": {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "revokedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "scope": {
+                          "enum": [
+                            "read",
+                            "write"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "scope",
+                        "expiresAt",
+                        "revokedAt",
+                        "createdAt",
+                        "replayed"
+                      ],
+                      "type": "object"
+                    }
+                  ]
                 }
               }
             },
@@ -337459,7 +337731,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Issue a 30-day token for the authenticated owner; secret returned once"
+        "summary": "Issue a 30-day token; clientRequestId reuses the original metadata and never returns its secret again"
       }
     },
     "/auth/tokens/{tokenID}": {
@@ -337495,7 +337767,32 @@
             "description": "Structured error"
           }
         },
-        "summary": "Revoke own API token"
+        "summary": "Any active member with a writable session may revoke their own API token"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessTokenMetadata"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read original own API token metadata without its secret or hash"
       },
       "parameters": [
         {
@@ -344475,6 +344772,10 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "clientRequestId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
                   "expiresInHours": {
                     "maximum": 168,
                     "minimum": 1,
@@ -344503,24 +344804,50 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "acceptUrl": {
-                      "type": "string"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "acceptUrl": {
+                          "type": "string"
+                        },
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "token",
+                        "acceptUrl",
+                        "replayed"
+                      ],
+                      "type": "object"
                     },
-                    "invitation": {
-                      "$ref": "#/components/schemas/Invitation"
-                    },
-                    "token": {
-                      "type": "string"
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "replayed"
+                      ],
+                      "type": "object"
                     }
-                  },
-                  "required": [
-                    "invitation",
-                    "token",
-                    "acceptUrl"
-                  ],
-                  "type": "object"
+                  ]
                 }
               }
             },
@@ -344530,24 +344857,50 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": false,
-                  "properties": {
-                    "acceptUrl": {
-                      "type": "string"
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "acceptUrl": {
+                          "type": "string"
+                        },
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": false,
+                          "type": "boolean"
+                        },
+                        "token": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "token",
+                        "acceptUrl",
+                        "replayed"
+                      ],
+                      "type": "object"
                     },
-                    "invitation": {
-                      "$ref": "#/components/schemas/Invitation"
-                    },
-                    "token": {
-                      "type": "string"
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "invitation": {
+                          "$ref": "#/components/schemas/Invitation"
+                        },
+                        "replayed": {
+                          "const": true,
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "invitation",
+                        "replayed"
+                      ],
+                      "type": "object"
                     }
-                  },
-                  "required": [
-                    "invitation",
-                    "token",
-                    "acceptUrl"
-                  ],
-                  "type": "object"
+                  ]
                 }
               }
             },
@@ -344564,7 +344917,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Owner creates a revocable, one-use invitation; token returned once"
+        "summary": "Owner creates a one-use invitation; clientRequestId recovers original metadata without returning its token again"
       }
     },
     "/invitations/accept": {
@@ -344575,6 +344928,13 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "accountMode": {
+                    "enum": [
+                      "existing",
+                      "new"
+                    ],
+                    "type": "string"
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -344631,7 +344991,7 @@
           }
         },
         "security": [],
-        "summary": "Atomically consume invitation, join account, and create browser session"
+        "summary": "Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior"
       }
     },
     "/invitations/inspect": {
@@ -344724,6 +345084,31 @@
           }
         },
         "summary": "Owner revokes an unused invitation"
+      },
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invitation"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads an original invitation metadata without token, link, or hash"
       },
       "parameters": [
         {
@@ -346298,6 +346683,31 @@
       }
     },
     "/members/{memberID}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read an original member in the current workspace"
+      },
       "parameters": [
         {
           "in": "path",
@@ -346320,7 +346730,8 @@
                     "type": "boolean"
                   },
                   "expectedRevision": {
-                    "format": "int64",
+                    "maximum": 9007199254740991,
+                    "minimum": 1,
                     "type": "integer"
                   },
                   "role": {
@@ -346333,7 +346744,9 @@
                     "type": "string"
                   }
                 },
-                "required": [],
+                "required": [
+                  "expectedRevision"
+                ],
                 "type": "object"
               }
             }
@@ -346362,7 +346775,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Owner changes a member; preserves last active owner and revokes disabled credentials"
+        "summary": "Owner changes ordinary roles or enabled status with a positive expectedRevision; ownership transfer is unsupported, and last active owner is preserved"
       }
     },
     "/messages": {

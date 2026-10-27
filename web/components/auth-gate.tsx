@@ -89,6 +89,29 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const mounted = useRef(true);
+  const signature = JSON.stringify([mode, variant, tab, name, password, confirm, token]);
+  const target = useRef({ signature });
+  if (target.current.signature !== signature) target.current = { signature };
+  const pending = useRef<{ target: typeof target.current } | null>(null);
+
+  function changeForm(update: () => void) {
+    // Invalidate synchronously, before an older response can commit between renders.
+    target.current = { signature };
+    pending.current = null;
+    setBusy(false);
+    update();
+  }
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; pending.current = null; };
+  }, []);
+
+  useEffect(() => {
+    pending.current = null;
+    setBusy(false);
+  }, [mode, variant]);
 
   const setup = mode === "setup";
   const register = !setup && tab === "register";
@@ -142,7 +165,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || pending.current) return;
     const problem = formProblem();
     if (problem) {
       setError(problem);
@@ -150,14 +173,19 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
     }
     setBusy(true);
     setError("");
+    const attempt = { target: target.current };
+    pending.current = attempt;
+    const isCurrent = () => mounted.current && pending.current === attempt && target.current === attempt.target;
     try {
-      if (register && code) onDone(await acceptInvitation({ token: code, name: name.trim(), password }));
-      else if (register) onDone(await registerAccount(name.trim(), password));
-      else onDone(setup ? await setupOwner(name.trim(), password) : await login(name.trim(), password));
+      const session = register && code
+        ? await acceptInvitation({ token: code, name: name.trim(), password, accountMode: 'new' }, isCurrent)
+        : register ? await registerAccount(name.trim(), password, isCurrent)
+        : setup ? await setupOwner(name.trim(), password, isCurrent) : await login(name.trim(), password, isCurrent);
+      if (isCurrent()) onDone(session);
     } catch (failure) {
-      setError(shownError(failure, setup ? "创建失败，请重试" : register ? "注册失败，请重试" : "登录或密码不正确，请重试"));
+      if (isCurrent()) setError(shownError(failure, setup ? "创建失败，请重试" : register ? "注册失败，请重试" : "登录或密码不正确，请重试"));
     } finally {
-      setBusy(false);
+      if (isCurrent()) { pending.current = null; setBusy(false); }
     }
   }
 
@@ -167,8 +195,8 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
       {page && <div className="auth-mobile-brand"><BrandMark compact /></div>}
       {page && mode === "login" && (
         <div className="auth-tabs" role="tablist" aria-label="账户入口">
-          <button type="button" role="tab" aria-selected={!register} className="auth-tab" onClick={() => { setTab("login"); setError(""); }}>登录</button>
-          <button type="button" role="tab" aria-selected={register} className="auth-tab" onClick={() => { setTab("register"); setError(""); }}>注册</button>
+          <button type="button" role="tab" aria-selected={!register} className="auth-tab" disabled={busy} onClick={() => changeForm(() => { setTab("login"); setError(""); })}>登录</button>
+          <button type="button" role="tab" aria-selected={register} className="auth-tab" disabled={busy} onClick={() => changeForm(() => { setTab("register"); setError(""); })}>注册</button>
         </div>
       )}
       <header className="auth-head">
@@ -185,7 +213,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
           <label htmlFor={`${ids}-token`}>邀请码（选填）</label>
           <div className="auth-control">
             {icons.ticket}
-            <input id={`${ids}-token`} value={token} onChange={(event) => setToken(event.target.value)}
+            <input id={`${ids}-token`} value={token} disabled={busy} onChange={(event) => changeForm(() => setToken(event.target.value))}
               placeholder="可不填。有邀请码或链接再粘贴" autoComplete="off" spellCheck={false} autoFocus />
           </div>
           {inspecting && <span className="auth-hint">正在校验邀请码…</span>}
@@ -205,7 +233,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
         <label htmlFor={`${ids}-name`}>账户名</label>
         <div className="auth-control">
           {icons.user}
-          <input id={`${ids}-name`} autoFocus={!register} autoComplete="username" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} placeholder="例如：李工" />
+          <input id={`${ids}-name`} autoFocus={!register} autoComplete="username" value={name} disabled={busy} onChange={(event) => changeForm(() => setName(event.target.value))} maxLength={80} placeholder="例如：李工" />
         </div>
       </div>
 
@@ -214,8 +242,8 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
         <div className="auth-control has-toggle">
           {icons.lock}
           <input id={`${ids}-password`} type={showPassword ? "text" : "password"} autoComplete={needsConfirm ? "new-password" : "current-password"}
-            value={password} onChange={(event) => setPassword(event.target.value)} placeholder={needsConfirm ? "输入新密码" : "输入密码"} />
-          <button type="button" className="auth-eye" aria-label={showPassword ? "隐藏密码" : "显示密码"} onClick={() => setShowPassword((value) => !value)}>
+            value={password} disabled={busy} onChange={(event) => changeForm(() => setPassword(event.target.value))} placeholder={needsConfirm ? "输入新密码" : "输入密码"} />
+          <button type="button" className="auth-eye" disabled={busy} aria-label={showPassword ? "隐藏密码" : "显示密码"} onClick={() => setShowPassword((value) => !value)}>
             {showPassword ? icons.eyeOff : icons.eye}
           </button>
         </div>
@@ -226,7 +254,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
           <label htmlFor={`${ids}-confirm`}>再输一次密码</label>
           <div className="auth-control">
             {icons.lock}
-            <input id={`${ids}-confirm`} type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} />
+            <input id={`${ids}-confirm`} type={showPassword ? "text" : "password"} autoComplete="new-password" value={confirm} disabled={busy} onChange={(event) => changeForm(() => setConfirm(event.target.value))} />
           </div>
           {confirm.length > 0 && confirm !== password && <span className="auth-hint auth-hint-warn">两次输入的密码不一致</span>}
         </div>
@@ -239,7 +267,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
       {page && !setup && (
         <p className="auth-switch">
           {register ? "已经有账号了？" : "收到邀请码？"}
-          <button type="button" onClick={() => { setTab(register ? "login" : "register"); setError(""); }}>{register ? "返回登录" : "注册新账号"}</button>
+          <button type="button" disabled={busy} onClick={() => changeForm(() => { setTab(register ? "login" : "register"); setError(""); })}>{register ? "返回登录" : "注册新账号"}</button>
         </p>
       )}
       {setup && <p className="auth-note">账号和作品保存在当前工作室。</p>}

@@ -257,11 +257,27 @@ func OpenAPI() domain.Row {
 	registerUgcLipsyncOpenAPI(paths, schemas)
 	registerCouncilOpenAPI(paths, schemas)
 	registerCommunityOpenAPI(paths, schemas)
-	token := obj(domain.Row{"id": id, "name": str, "scope": domain.Row{"type": "string", "enum": []string{"read", "write"}}, "expiresAt": stamp, "revokedAt": nullable(stamp)}, "id", "name", "scope", "expiresAt", "revokedAt")
-	issueToken := operation("Issue a 30-day token for the authenticated owner; secret returned once", obj(domain.Row{"name": str, "scope": domain.Row{"type": "string", "enum": []string{"read", "write"}}}, "name", "scope"), anyObj)
-	issueToken["responses"].(domain.Row)["201"] = response(anyObj)
+	tokenProps := domain.Row{"id": id, "name": str, "scope": domain.Row{"type": "string", "enum": []string{"read", "write"}}, "expiresAt": stamp, "revokedAt": nullable(stamp), "createdAt": stamp}
+	token := obj(tokenProps, "id", "name", "scope", "expiresAt", "revokedAt", "createdAt")
+	schemas["AccessTokenMetadata"] = token
+	tokenCreation := func(replayed bool) domain.Row {
+		props := domain.Row{}
+		for k, v := range tokenProps {
+			props[k] = v
+		}
+		props["replayed"] = domain.Row{"type": "boolean", "const": replayed}
+		required := []string{"id", "name", "scope", "expiresAt", "revokedAt", "createdAt", "replayed"}
+		if !replayed {
+			props["token"] = str
+			required = append(required, "token")
+		}
+		return obj(props, required...)
+	}
+	issuedToken := domain.Row{"oneOf": []domain.Row{tokenCreation(false), tokenCreation(true)}}
+	issueToken := operation("Issue a 30-day token; clientRequestId reuses the original metadata and never returns its secret again", obj(domain.Row{"name": str, "scope": domain.Row{"type": "string", "enum": []string{"read", "write"}}, "clientRequestId": id}, "name", "scope"), issuedToken)
+	issueToken["responses"].(domain.Row)["201"] = response(issuedToken)
 	paths["/auth/tokens"] = domain.Row{"get": operation("List own API token metadata", nil, obj(domain.Row{"items": arr(token)}, "items")), "post": issueToken}
-	paths["/auth/tokens/{tokenID}"] = domain.Row{"delete": operation("Revoke own API token", nil, obj(domain.Row{"revoked": boolSchema()}, "revoked"))}
+	paths["/auth/tokens/{tokenID}"] = domain.Row{"get": operation("Read original own API token metadata without its secret or hash", nil, ref("AccessTokenMetadata")), "delete": operation("Any active member with a writable session may revoke their own API token", nil, obj(domain.Row{"revoked": boolSchema()}, "revoked"))}
 	role := domain.Row{"type": "string", "enum": []string{"owner", "editor", "reviewer", "viewer"}}
 	inviteRole := domain.Row{"type": "string", "enum": []string{"editor", "reviewer", "viewer"}}
 	member := obj(domain.Row{"id": id, "workspaceId": id, "userId": id, "name": str, "role": role, "disabledAt": nullable(stamp), "revision": integer, "createdAt": stamp, "updatedAt": stamp}, "id", "workspaceId", "userId", "name", "role", "disabledAt", "revision", "createdAt", "updatedAt")
@@ -269,16 +285,17 @@ func OpenAPI() domain.Row {
 	schemas["Member"] = member
 	schemas["Invitation"] = invitation
 	paths["/members"] = domain.Row{"get": operation("List current workspace members", nil, obj(domain.Row{"items": arr(ref("Member"))}, "items"))}
-	paths["/members/{memberID}"] = domain.Row{"patch": operation("Owner changes a member; preserves last active owner and revokes disabled credentials", obj(domain.Row{"role": role, "disabled": boolSchema(), "expectedRevision": integer}), ref("Member"))}
-	createInvite := operation("Owner creates a revocable, one-use invitation; token returned once", obj(domain.Row{"role": inviteRole, "expiresInHours": domain.Row{"type": "integer", "minimum": 1, "maximum": 168}}, "role"), obj(domain.Row{"invitation": ref("Invitation"), "token": str, "acceptUrl": str}, "invitation", "token", "acceptUrl"))
+	paths["/members/{memberID}"] = domain.Row{"get": operation("Read an original member in the current workspace", nil, ref("Member")), "patch": operation("Owner changes ordinary roles or enabled status with a positive expectedRevision; ownership transfer is unsupported, and last active owner is preserved", obj(domain.Row{"role": role, "disabled": boolSchema(), "expectedRevision": domain.Row{"type": "integer", "minimum": 1, "maximum": 9007199254740991}}, "expectedRevision"), ref("Member"))}
+	createdInvite := domain.Row{"oneOf": []domain.Row{obj(domain.Row{"invitation": ref("Invitation"), "token": str, "acceptUrl": str, "replayed": domain.Row{"type": "boolean", "const": false}}, "invitation", "token", "acceptUrl", "replayed"), obj(domain.Row{"invitation": ref("Invitation"), "replayed": domain.Row{"type": "boolean", "const": true}}, "invitation", "replayed")}}
+	createInvite := operation("Owner creates a one-use invitation; clientRequestId recovers original metadata without returning its token again", obj(domain.Row{"role": inviteRole, "expiresInHours": domain.Row{"type": "integer", "minimum": 1, "maximum": 168}, "clientRequestId": id}, "role"), createdInvite)
 	createInvite["responses"].(domain.Row)["201"] = createInvite["responses"].(domain.Row)["200"]
 	paths["/invitations"] = domain.Row{"get": operation("Owner lists invitation metadata without tokens", nil, obj(domain.Row{"items": arr(ref("Invitation"))}, "items")), "post": createInvite}
-	paths["/invitations/{invitationID}"] = domain.Row{"delete": operation("Owner revokes an unused invitation", nil, ref("Invitation"))}
+	paths["/invitations/{invitationID}"] = domain.Row{"get": operation("Owner reads an original invitation metadata without token, link, or hash", nil, ref("Invitation")), "delete": operation("Owner revokes an unused invitation", nil, ref("Invitation"))}
 	inspectInvite := operation("Inspect a public invitation without member identity disclosure", nil, obj(domain.Row{"workspaceName": str, "role": inviteRole, "expiresAt": stamp, "status": str}, "workspaceName", "role", "expiresAt", "status"))
 	inspectInvite["security"] = []domain.Row{}
 	inspectInvite["parameters"] = []domain.Row{{"name": "token", "in": "query", "required": true, "schema": str}}
 	paths["/invitations/inspect"] = domain.Row{"get": inspectInvite}
-	acceptInvite := operation("Atomically consume invitation, join account, and create browser session", obj(domain.Row{"token": str, "name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}}, "token", "name", "password"), ref("Session"))
+	acceptInvite := operation("Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior", obj(domain.Row{"token": str, "name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}, "accountMode": domain.Row{"type": "string", "enum": []string{"existing", "new"}}}, "token", "name", "password"), ref("Session"))
 	acceptInvite["security"] = []domain.Row{}
 	acceptInvite["responses"].(domain.Row)["201"] = response(ref("Session"))
 	paths["/invitations/accept"] = domain.Row{"post": acceptInvite}
