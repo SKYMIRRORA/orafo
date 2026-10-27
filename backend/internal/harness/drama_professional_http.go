@@ -1,24 +1,44 @@
 package harness
 
-import "net/http"
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"orafo/internal/domain"
+)
 
 func (s *Service) authorizeProfessionalHTTP(r *http.Request, taskType string) error {
 	if !isProfessionalTask(taskType) {
+		return nil
+	}
+	if taskType == professionalWriterTask || taskType == professionalReviewerTask {
 		return nil
 	}
 	return s.requireProfessionalDeveloperHTTP(r)
 }
 
 func (s *Service) requireProfessionalDeveloperHTTP(r *http.Request) error {
-	if s.dramaDeveloperAuthorize == nil {
-		return invocationError("AUTH_REVOKED", "专业岗位运行仅向当前登录的开发者开放")
+	denied := func() error {
+		return invocationError("DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED", "这个专业计划沿原开发者权限保留，当前普通写作入口未加载其正文")
 	}
-	return s.dramaDeveloperAuthorize(r)
+	if s.dramaDeveloperAuthorize == nil {
+		return denied()
+	}
+	err := s.dramaDeveloperAuthorize(r)
+	var runtimeError *RuntimeError
+	var domainError *domain.Error
+	if errors.As(err, &runtimeError) && runtimeError.Code == "AUTH_REVOKED" {
+		return denied()
+	}
+	if errors.As(err, &domainError) && domainError.Code == "forbidden" {
+		return denied()
+	}
+	return err
 }
 
 func (s *Service) authorizeProfessionalPlanHTTP(r *http.Request, planID string) error {
 	var professional bool
-	err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_tasks t JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE t.plan_id=$1 AND b.task_type LIKE 'professional.%')`, planID).Scan(&professional)
+	err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_tasks t JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE t.plan_id=$1 AND b.task_type LIKE 'professional.%' AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, planID).Scan(&professional)
 	if err != nil {
 		return err
 	}
@@ -29,10 +49,47 @@ func (s *Service) authorizeProfessionalPlanHTTP(r *http.Request, planID string) 
 }
 
 func (s *Service) authorizeProfessionalPrepareHTTP(r *http.Request, scope Scope, command string) error {
-	var taskType string
-	err := s.Repo.Pool.QueryRow(r.Context(), `SELECT request->>'taskType' FROM drama_agent_prepares WHERE command_id=$1 AND actor_id=$2 AND workspace_id=$3 AND project_id=$4 AND branch_id=$5`, command, scope.ActorID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&taskType)
+	var raw []byte
+	err := s.Repo.Pool.QueryRow(r.Context(), `SELECT snapshot FROM drama_agent_prepares WHERE command_id=$1 AND actor_id=$2 AND workspace_id=$3 AND project_id=$4 AND branch_id=$5`, command, scope.ActorID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&raw)
 	if err != nil {
 		return err
 	}
-	return s.authorizeProfessionalHTTP(r, taskType)
+	var prepared DramaPrepared
+	if err = json.Unmarshal(raw, &prepared); err != nil {
+		return err
+	}
+	if prepared.Request.PlanID != "" {
+		if err = s.authorizeProfessionalPlanHTTP(r, prepared.Request.PlanID); err != nil {
+			return err
+		}
+	}
+	if isProfessionalTask(prepared.Request.TaskType) && prepared.OrdinaryWritingWorkflow != 1 {
+		return s.requireProfessionalDeveloperHTTP(r)
+	}
+	return s.authorizeProfessionalHTTP(r, prepared.Request.TaskType)
+}
+
+func (s *Service) authorizeProfessionalRequestHTTP(r *http.Request, scope Scope, in DramaPrepareRequest) error {
+	if in.PlanID != "" {
+		if err := s.authorizeProfessionalPlanHTTP(r, in.PlanID); err != nil {
+			return err
+		}
+	}
+	if !isProfessionalTask(in.TaskType) {
+		return nil
+	}
+	if in.TaskType != professionalWriterTask && in.TaskType != professionalReviewerTask {
+		return s.requireProfessionalDeveloperHTTP(r)
+	}
+	if in.TaskType == professionalReviewerTask && in.CandidateArtifactID == "" {
+		return s.requireProfessionalDeveloperHTTP(r)
+	}
+	var structured bool
+	if err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM creative_entities e JOIN script_documents d ON d.entity_id=e.id AND d.workspace_id=e.workspace_id AND d.project_id=e.project_id AND d.branch_id=e.branch_id WHERE e.id::text=$1 AND e.workspace_id::text=$2 AND e.project_id::text=$3 AND e.branch_id::text=$4 AND e.type='script')`, in.TargetObjectID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&structured); err != nil {
+		return err
+	}
+	if !structured {
+		return s.requireProfessionalDeveloperHTTP(r)
+	}
+	return nil
 }

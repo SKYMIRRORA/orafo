@@ -169,6 +169,9 @@ func load() error {
 	if err := registerAgentMediaOperations(compiler, &ops); err != nil {
 		return err
 	}
+	if err := registerWritingPlanOperation(compiler, &ops); err != nil {
+		return err
+	}
 	var routes []struct {
 		Code       string `json:"code"`
 		FromRoleID string `json:"fromRoleId"`
@@ -210,6 +213,17 @@ func load() error {
 	h.Write([]byte("agent-media-operations-v1\x00"))
 	h.Write(mediaRaw)
 	h.Write([]byte{0})
+	for _, op := range ops {
+		if op.OperationID == WritingPlanReadOperation {
+			raw, err := json.Marshal(op)
+			if err != nil {
+				return err
+			}
+			h.Write([]byte("writing-plan-read-v1\x00"))
+			h.Write(raw)
+			h.Write([]byte{0})
+		}
+	}
 	state.catalog = CatalogSnapshot{Profile: Profile, Revision: 1, Digest: hex.EncodeToString(h.Sum(nil)), Roles: roles, Tasks: tasks, Operations: ops}
 	return nil
 }

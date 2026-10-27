@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/data"
 	"orafo/internal/drama"
 )
 
@@ -22,16 +23,17 @@ type DramaReworkCommand struct {
 	Reason               string   `json:"reason"`
 }
 type DramaReworkReceipt struct {
-	ID                string   `json:"id"`
-	TargetTaskID      string   `json:"targetTaskId"`
-	Generation        int      `json:"generation"`
-	InputDigest       string   `json:"inputDigest"`
-	TargetTaskType    string   `json:"targetTaskType"`
-	FindingIDs        []string `json:"findingIds"`
-	RetainTaskIDs     []string `json:"retainTaskIds"`
-	InvalidateTaskIDs []string `json:"invalidateTaskIds"`
-	RequiresAdmission bool     `json:"requiresAdmission"`
-	Reason            string   `json:"reason"`
+	WritingPlan       *data.DramaWritingPlanPin `json:"writingPlan,omitempty"`
+	ID                string                    `json:"id"`
+	TargetTaskID      string                    `json:"targetTaskId"`
+	Generation        int                       `json:"generation"`
+	InputDigest       string                    `json:"inputDigest"`
+	TargetTaskType    string                    `json:"targetTaskType"`
+	FindingIDs        []string                  `json:"findingIds"`
+	RetainTaskIDs     []string                  `json:"retainTaskIds"`
+	InvalidateTaskIDs []string                  `json:"invalidateTaskIds"`
+	RequiresAdmission bool                      `json:"requiresAdmission"`
+	Reason            string                    `json:"reason"`
 }
 
 type dramaStoredFinding struct {
@@ -324,6 +326,12 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 		}
 	}
 	out = DramaReworkReceipt{ID: dramaStoreID("rework", in.CommandID), TargetTaskID: task.ID, Generation: task.Generation, InputDigest: target.InputDigest, TargetTaskType: targetType, FindingIDs: append([]string{}, in.FindingIDs...), RetainTaskIDs: []string{}, InvalidateTaskIDs: []string{}, RequiresAdmission: true, Reason: in.Reason}
+	if target.WritingPlan != nil && targetType == "episode.revise" {
+		if e = validateWritingPlanPinTx(ctx, tx, scope, p.ID, task.Spec.TargetObjectID, target.WritingPlan); e != nil {
+			return out, e
+		}
+		out.WritingPlan = target.WritingPlan
+	}
 	for _, v := range tasks {
 		if invalid[v.Spec.LocalID] {
 			out.InvalidateTaskIDs = append(out.InvalidateTaskIDs, v.ID)

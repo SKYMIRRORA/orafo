@@ -74511,7 +74511,8 @@
           "purpose": {
             "enum": [
               "candidate_for_review",
-              "diagnostic_reference"
+              "diagnostic_reference",
+              "reviewed_writing_plan_v1"
             ],
             "type": "string"
           },
@@ -74764,6 +74765,85 @@
           {
             "if": {
               "properties": {
+                "writingPlanContext": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "writingPlanContext"
+              ]
+            },
+            "then": {
+              "properties": {
+                "candidateArtifactId": {
+                  "anyOf": [
+                    {
+                      "const": "",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "expectedPlanRevision": {
+                  "format": "int64",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "planId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "planSelection": {
+                  "type": "null"
+                },
+                "recheckFindingIds": {
+                  "anyOf": [
+                    {
+                      "maxItems": 0,
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "replaceTaskId": {
+                  "anyOf": [
+                    {
+                      "const": "",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reworkReceiptId": {
+                  "anyOf": [
+                    {
+                      "const": "",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "taskType": {
+                  "const": "episode.revise"
+                }
+              },
+              "required": [
+                "planId",
+                "expectedPlanRevision"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
                 "planId": {
                   "minLength": 1,
                   "type": "string"
@@ -74882,7 +74962,7 @@
             }
           }
         ],
-        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source. Only professional.script_reviewer may review the fixed same-author/same-plan/same-target complete artifact of professional.episode_writer through candidateReview v1; it must actually read both original source and typed candidate and cite separate real receipts. Only professional.episode_writer may perform receipt-scoped local rework of its own previous generation. Other candidate pairings and professional rework shortcuts remain unsupported. Handoff acceptance is not actual reading, canonical adoption, independent finding closure, media execution or permission to create another task. Optional project memory and curated knowledge require fixed enabled policies and explicit original complete-group pins; absence preserves original inputs. No professional task may generate or observe media or adopt output. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references retain the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate reports are unsupported. Each unresolved finding traces to an independent original review. Candidate patches are materialized from immutable bindings, never silently applied to the active document. Task-plan selection retains its validated original plan/step intent and current source pins; it does not admit a task. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not source versions. The professional writer-to-reviewer handoff checks current generation and source validity. The professional.episode_writer output is a writing plan, not canonical manuscript.",
+        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require an explicitly enabled role definition and actual scoped source. New bounded professional.episode_writer and candidate-review professional.script_reviewer tasks on a real structured script receive a server-derived ordinaryWritingWorkflow v1 binding; other professional tasks, mixed plans and legacy unmarked bindings retain the current developer gate. Only professional.script_reviewer candidateReview v1 and professional.episode_writer receipt-scoped local rework have text candidate adapters. No professional task may generate or observe media, or adopt output. Optional project memory and curated knowledge require the enabled fixed policy and original complete-group pins. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references must match the same original author, plan, current task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer and must exactly equal the current producer's entire frozen finding set; partial closures and aggregation of review reports are not supported. Candidate patches remain bound to their original immutable source. Omitted/empty/null branchId resolves the default branch. Null optional scalars decode to zero values. The professional.episode_writer output is an advisory writing plan, not canonical manuscript. Explicit writingPlanContext v1 is only for a new episode.revise task in the same original plan and target: the server proves the two current successful professional Runs, exact submitted final reports, actual complete source reads, valid lineage and the entire independent finding closure. The native writer must separately read the real canonical source and both fixed advisory reports through their issued tools. The reviewed_writing_plan_v1 handoff purpose admits only this context, never execution or adoption approval. Every new stage retains its own prepare/admit and budget; native script.recheck and complete-document CAS adoption remain mandatory, and stale upstream evidence is rejected again at final admission and adoption. Only professional.script_reviewer reviews the fixed same-author/same-plan/same-target professional.episode_writer artifact and cites separate real original-source and candidate read receipts. The writer previous generation remains diagnostic context. Task-plan selection preserves the validated original plan/step intent and source pins; selection does not admit a task.",
         "properties": {
           "branchId": {
             "anyOf": [
@@ -75325,6 +75405,16 @@
               "shot.revise"
             ],
             "type": "string"
+          },
+          "writingPlanContext": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DramaProductionWritingPlanContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -75411,6 +75501,10 @@
               }
             ]
           },
+          "ordinaryWritingWorkflow": {
+            "format": "int64",
+            "type": "integer"
+          },
           "preparationPolicy": {
             "$ref": "#/components/schemas/DramaPreparePolicy"
           },
@@ -75432,6 +75526,16 @@
           },
           "roleId": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -75510,6 +75614,16 @@
           },
           "targetTaskType": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -75580,6 +75694,29 @@
           "inputDigest",
           "findingIds",
           "reason"
+        ],
+        "type": "object"
+      },
+      "DramaProductionWritingPlanContext": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reviewArtifactId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "schemaVersion": {
+            "const": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "artifactId",
+          "reviewArtifactId"
         ],
         "type": "object"
       },
@@ -272409,6 +272546,68 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin": {
+        "additionalProperties": false,
+        "properties": {
+          "generation": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputDigest": {
+            "type": "string"
+          },
+          "reportDigest": {
+            "type": "string"
+          },
+          "runId": {
+            "type": "string"
+          },
+          "taskId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId",
+          "generation",
+          "runId",
+          "inputDigest",
+          "reportDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "reviewArtifactId": {
+            "type": "string"
+          },
+          "reviewer": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceDigest": {
+            "type": "string"
+          },
+          "writer": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "artifactId",
+          "reviewArtifactId",
+          "writer",
+          "reviewer",
+          "sourceDigest"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference": {
         "additionalProperties": false,
         "properties": {
@@ -286409,6 +286608,16 @@
           },
           "taskType": {
             "type": "string"
+          },
+          "writingPlanContext": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_DramaWritingPlanContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -286494,6 +286703,10 @@
               }
             ]
           },
+          "ordinaryWritingWorkflow": {
+            "format": "int64",
+            "type": "integer"
+          },
           "preparationPolicy": {
             "$ref": "#/components/schemas/DramaPreparePolicy"
           },
@@ -286515,6 +286728,16 @@
           },
           "roleId": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -286593,6 +286816,16 @@
           },
           "targetTaskType": {
             "type": "string"
+          },
+          "writingPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -286811,6 +287044,27 @@
           "taskType",
           "goal",
           "dependsOn"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_harness_DramaWritingPlanContext": {
+        "additionalProperties": false,
+        "properties": {
+          "artifactId": {
+            "type": "string"
+          },
+          "reviewArtifactId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "artifactId",
+          "reviewArtifactId"
         ],
         "type": "object"
       },
@@ -389122,7 +389376,7 @@
     },
     "/runtime/plans": {
       "get": {
-        "description": "Checks current project and production read authority; branchId omission selects only the default branch. There is no pagination parameter. JSON request bodies are limited to 256KiB and reject unknown fields. Project reads check current access; writes additionally check project authoring/production authority. Cookie writes require CSRF; read/write-scoped bearer tokens follow the platform access middleware.",
+        "description": "Checks current project and production read authority; branchId omission selects only the default branch. There is no pagination parameter. Professional plans requiring a developer are omitted only after a definite developer-required rejection; restrictedProfessionalPlans counts that gap within the same bounded 100-plan window. Global authorization, database and transport errors are not hidden. JSON request bodies are limited to 256KiB and reject unknown fields. Project reads check current access; writes additionally check project authoring/production authority. Cookie writes require CSRF; read/write-scoped bearer tokens follow the platform access middleware.",
         "parameters": [
           {
             "in": "query",
@@ -389156,6 +389410,11 @@
                         "$ref": "#/components/schemas/RuntimeWorkflowProductionPlan"
                       },
                       "type": "array"
+                    },
+                    "restrictedProfessionalPlans": {
+                      "maximum": 100,
+                      "minimum": 0,
+                      "type": "integer"
                     }
                   },
                   "required": [

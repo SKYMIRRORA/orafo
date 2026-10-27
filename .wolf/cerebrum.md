@@ -993,6 +993,8 @@ budget_tokens: 2000
 
 ## Do-Not-Repeat
 
+- [2026-10-27 R-1026-02] 专业方案落实正文须沿新native修稿/独审/原CAS，不伪造native finding迎合旧返工采用门。ProductionTask完成是delivered/accepted，Run才succeeded；DependsOn存producer.spec.localId，mock必须消费真实PG DTO作正控。旧专业普通标记缺失为SQL NULL，必须coalesce为旧0；generic list/detail/control/Run与旧POST prepare原snapshot重放同守旧门，确定需developer与全局撤权/SQL分开。精确PG JSON字符串中的大数/小数不经safeInteger摘要，不能比较两个失败空digest；新bridge submit/final/adopt必须有本代两份真实建议读取。完整Web与重Go/浏览器并行可触既有5秒journal测试超时，保原红、限制worker再以原阈值实跑，不扩超时或skip。
+
 - [2026-10-26 R04/G5] 不用可写provenance、当前selected、同实体/同时间或可读Run推断产物/采用/usage归属；不把原登记证据当完整执行回执，不用旧snapshot/新scope改写原输入。trace与定位只GET同原ID，权限/来源失效不留可操作旧指针，unknown不重派。
 
 - [2026-10-26 R04/G5] 清理时先暂停并保护当前工作树、外部恢复buffer/cache及证据；恢复期间不覆盖旧现场、不清共享cache、不重建原PG volume或动共享服务。旧两UI失败/两local500 unknown和缺失报告如实保留，外部恢复后新验收不借旧PASS充数。

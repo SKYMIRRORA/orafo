@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-27T04:33:45.161Z",
+  "generatedAt": "2026-10-27T04:40:10.448Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "210a6c65e7921e00eec9959a1c16c09ccd18eb52a358a1b7324d722b6f411a9f"
+      "sha256": "2e67bd37e11f18811e6b9d1138e547300739826e0c7478c835bc3b961dcf0072"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "405a115cc8e9fbcb6b070250b9c97a289c035f5174ea4d247876006890d1d2a9"
+      "sha256": "9e1ca81a9a5d4c6bcb29b9f43f3cb47dec244527a9049e5edb8ca83a97afadc5"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "2e2e5069838a57c1ae0233174301872cc823f8ba29ac32cbee6adadaebc4986a"
+      "sha256": "4a925f97484b502ce837f19ef86364b5235379479adc781ce97c101807526db8"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "18ba793f816c4f63fcb51532922550c23f1fd619a7fbb40fc107f6a5191c7011"
+      "sha256": "3fc94431f508b32dbffce62f3dd739c42c774c53ae7a22be2b67174d5a1d423b"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "08352fb57ccefe45032f67958a6c1e159ae4171c82ec3797515a38642b6fb196"
+      "sha256": "740a661657940160af738a963c75546c82837008350a15234d9e1e341cb807f9"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "dfe813c77b81b0b5e913cd38377a379a15786397ba313ff3f7536f372787a273"
+      "sha256": "d66899a65a7c32dfc32b95b8bb888c4f5dbc2c47ff304d64eec0907e5dc6b534"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -465,7 +465,7 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/17-智能体运行闭环与持续改进.md",
       "label": "操作细项引用依据",
-      "sha256": "b034404ef82befa6f4cadf97cef1dd0aff2c0d68516bb0bc9471969c52ba230e"
+      "sha256": "91e203f7e25638c49c023523652159f25596586cca4f4938cfd9dfa9ebe3a59e"
     },
     {
       "path": "docs/handoffs/R-1021-18-account-storage.md",
@@ -1771,8 +1771,8 @@
       "group": "工程功能与需求监督",
       "name": "智能体运行闭环优化设计 R-1026-02",
       "progress": "有边界",
-      "now": "17册实施沿原Run/Attempt接六步收尾、来源末门、补读与恢复；有限任务计划先校验再显式一步准备，真实原产物满足依赖；事项与固定人评候选继续原模块",
-      "boundary": "专业编剧/独审/局部返工/完整复验与交接后端库里有，普通专业UI未接；共享部署、通用调度、其他专业/媒体、团队Experiment和商业品质待，原费用/采用/unknown/跨人私有范围保持",
+      "now": "17册实施沿原Run/Attempt接循环、来源、补读与恢复；有限计划和事项/评测候选沿原入口。普通文字面板新增专业方案→独审/原问题返工→完整复验→原生修稿→独立正文复验→原CAS人工采用，方案和正文权威保持分离",
+      "boundary": "同作者/计划/目标、完整来源/原问题及新普通版本标记严格核对，旧专业任务不扩权；本批共享部署、商业品质、其他专业/媒体、通用调度和团队Experiment待，原费用/采用/unknown/跨人私有范围保持",
       "requirementIds": [
         "R-1026-02"
       ],
@@ -2425,10 +2425,10 @@
       "id": "R-1026-02",
       "date": "10-26",
       "group": "范围、文档和交付",
-      "requirement": "认真设计工程智能体优化，按“检查看看有没问题 好好开发一遍”与后续“继续”“合并更新”检查、实施、验证和主线集成同一目标",
+      "requirement": "认真设计工程智能体优化；按“检查看看有没问题 好好开发一遍”“继续”“合并更新”及10-27“继续搞完”接续同一目标",
       "progress": "有边界",
       "review": null,
-      "boundary": "17册及实施附册已接版本化六步收尾、来源末门、完整补读与原回复/逐工具恢复；当前剧本事项、人评候选沿原入口。第二批有限计划零调用校验与显式一步prepare/admit已接页面；真实原工序产物才能满足依赖，原普通prepare恢复保持。专业编剧→独审→原问题局部返工→全finding复验/交接已接后端，库里有；普通专业UI、其他专业/媒体、通用调度和团队Experiment未接，商业品质/共享部署未验。原费用/采用/unknown/跨人私有范围保持，见固定交接 本轮核真实专业episode_writer输出为写作方案，不是权威稿；普通闭环须显式交原生episode.revise落实→script.recheck→原CAS采用，不能按JSON Pointer改块身份或放开直接采用。",
+      "boundary": "17册及实施附册已接循环/来源/补读/恢复、有限计划、事项与固定人评候选。第三批普通文字面板接专业方案/独审/原finding局部返工/完整复验→明确选入原生episode.revise→script.recheck→原完整文档CAS人工采用；两份方案是真实读取的建议上下文，不是canonical。新普通标记限真实结构化剧本的writer/候选reviewer，旧任务/其他专业仍developer。当前为本批源码及隔离PG/同包App专项交付，实际证据见固定交接；共享部署、商业品质、其他专业媒体、通用调度和团队Experiment仍单列，费用/采用/unknown和跨人私有范围保持。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 30
@@ -32547,8 +32547,8 @@
     {
       "id": "D-HARN-004",
       "parentName": "智能体运行闭环优化设计 R-1026-02",
-      "progress": "库里有",
-      "basis": "专业分集编剧→独立script_reviewer候选审核→原finding局部返工→完整finding复验及交接已接原Production/Run/回执；原Task升下一代、原候选与正文保留。仅专业文字payload v1切片，普通专业UI/其余专业/媒体/实际采用仍未接或沿原门禁，商业品质未验。",
+      "progress": "有边界",
+      "basis": "普通文字面板新增专业方案/独审/原finding局部返工与完整复验，再明确选入同计划原生episode.revise，真实读两份建议及原稿，独立script.recheck后沿原完整文档CAS人工采用；同原Task新代次、旧候选及来源沿袭保持。实跑范围/失败与交付见R-1026-02固定交接。",
       "title": "核对结果与局部返工",
       "intent": "把目标证据、独立问题、原采用与下游使用接成可检查的结果。",
       "inputs": [
@@ -32564,7 +32564,7 @@
         "保持各profile现行成功条件；专业审核绑定原artifact/generation/digest，目录ReviewerRoleID不当审核已执行。",
         "新稿冲突保两边和CAS，语义返工走原新代次，finding全覆盖复验；未受影响工序和原采用权限保持。"
       ],
-      "boundary": "原文字审核/返工继续；独审角色元数据不当实际独立检查或全媒体已观察，不用单一完成状态覆盖各原对象。 专业episode_writer是writing plan，不是canonical稿；原生episode.revise→script.recheck→原CAS采用桥与普通UI仍待，JSON Pointer不作正文块身份。",
+      "boundary": "仅真实结构化剧本、已启用相容定义的写作双岗普通版本1；旧专业/其他岗位仍developer，JSON Pointer不当canonical块ID。其他专业/媒体、共享部署和商业模型品质不由文字切片推定，原费用/采用/unknown保持。",
       "relations": [
         {
           "targetId": "D-HARN-005",

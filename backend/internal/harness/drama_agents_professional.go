@@ -131,12 +131,17 @@ func professionalTaskFrozenTx(ctx context.Context, tx pgx.Tx, plan ProductionPla
 	if err != nil {
 		return ProductionFrozen{}, true, err
 	}
-	if !isProfessionalTask(taskType) {
-		return ProductionFrozen{}, false, nil
-	}
 	var binding DramaTaskBinding
 	if err := json.Unmarshal(raw, &binding); err != nil {
 		return ProductionFrozen{}, true, err
+	}
+	if binding.WritingPlan != nil {
+		if err := validateWritingPlanPinTx(ctx, tx, plan.Scope, plan.ID, task.Spec.TargetObjectID, binding.WritingPlan); err != nil {
+			return ProductionFrozen{}, true, err
+		}
+	}
+	if !isProfessionalTask(taskType) {
+		return ProductionFrozen{}, false, nil
 	}
 	for _, resource := range binding.Resources {
 		if resource.Kind != "production_artifact" {
@@ -165,10 +170,16 @@ func (r *Repository) freezeProfessionalControlTx(ctx context.Context, tx pgx.Tx,
 // Original settled/unknown attempts still recover through their existing path.
 func (a *Activities) guardProfessionalProvider(ctx context.Context, run Run) error {
 	var taskType string
-	if err := a.Repo.Pool.QueryRow(ctx, `SELECT task_type FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, run.ProductionTaskID, run.ProductionGeneration).Scan(&taskType); err != nil {
+	var raw []byte
+	var privatePlan bool
+	if err := a.Repo.Pool.QueryRow(ctx, `SELECT b.task_type,b.binding,EXISTS(SELECT 1 FROM production_tasks other JOIN drama_agent_task_bindings original ON original.task_id=other.id WHERE other.plan_id=t.plan_id AND original.task_type LIKE 'professional.%' AND NOT(original.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(original.binding->>'ordinaryWritingWorkflow','0')='1')) FROM drama_agent_task_bindings b JOIN production_tasks t ON t.id=b.task_id WHERE b.task_id=$1 AND b.generation=$2`, run.ProductionTaskID, run.ProductionGeneration).Scan(&taskType, &raw, &privatePlan); err != nil {
 		return err
 	}
-	if !isProfessionalTask(taskType) {
+	if !privatePlan && !isProfessionalTask(taskType) {
+		return nil
+	}
+	var binding DramaTaskBinding
+	if !privatePlan && json.Unmarshal(raw, &binding) == nil && ordinaryProfessionalBinding(binding) {
 		return nil
 	}
 	if a.DramaDeveloperAuthorize == nil {

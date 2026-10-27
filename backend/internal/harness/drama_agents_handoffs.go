@@ -43,7 +43,7 @@ func (r *Repository) DramaHandoff(ctx context.Context, scope Scope, in DramaHand
 	if in.Action != "offer" && in.Action != "validate" && in.Action != "accept_for_context" && in.Action != "reject" {
 		return out, dramaStoreError("DRAMA_HANDOFF_ACTION_INVALID", "交接动作无效")
 	}
-	if in.Purpose != "candidate_for_review" && in.Purpose != "diagnostic_reference" {
+	if in.Purpose != "candidate_for_review" && in.Purpose != "diagnostic_reference" && in.Purpose != writingPlanPurpose {
 		return out, dramaStoreError("DRAMA_HANDOFF_PURPOSE_UNSUPPORTED", "首批仅支持候选审阅和诊断参考；不签发采用输入")
 	}
 	task, e := r.ProductionTask(ctx, in.RecipientTaskID)
@@ -224,6 +224,21 @@ func CheckDramaHandoffsTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding) er
 }
 
 func validateProfessionalHandoffTx(ctx context.Context, tx pgx.Tx, scope Scope, planID, target string, binding DramaTaskBinding, artifactID, purpose string) error {
+	if purpose == writingPlanPurpose {
+		if binding.TaskType != "episode.revise" || binding.WritingPlan == nil {
+			return invocationError("DRAMA_HANDOFF_PURPOSE_UNSUPPORTED", "已审方案只可作为原生修稿的明确上下文")
+		}
+		matched := false
+		for _, resource := range binding.Resources {
+			if writingPlanResource(resource) && resource.ID == artifactID {
+				matched = true
+			}
+		}
+		if !matched {
+			return invocationError("DRAMA_HANDOFF_INPUT_UNBOUND", "方案交接须匹配本代固定的两份原产物")
+		}
+		return validateWritingPlanPinTx(ctx, tx, scope, planID, target, binding.WritingPlan)
+	}
 	var producerType string
 	if err := tx.QueryRow(ctx, `SELECT b.task_type FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id JOIN drama_agent_task_bindings b ON b.task_id=t.id AND b.generation=a.generation WHERE a.id=$1 AND t.plan_id=$2`, artifactID, planID).Scan(&producerType); err != nil {
 		return err
