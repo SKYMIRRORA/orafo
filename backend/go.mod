@@ -1,6 +1,6 @@
 module orafo
 
-go 1.26.4
+go 1.26.10
 
 require (
 	github.com/go-chi/chi/v5 v5.3.2
@@ -45,7 +45,7 @@ require (
 	github.com/stretchr/objx v0.5.2 // indirect
 	github.com/stretchr/testify v1.11.1
 	go.temporal.io/sdk v1.49.0
-	golang.org/x/net v0.58.0 // indirect
+	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sync v0.23.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect

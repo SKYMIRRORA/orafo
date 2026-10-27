@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, BookOpen, Box, Check, ChevronDown, CircleAlert, Clapperboard, Clock3, FileText, ImageIcon, ListTodo, LoaderCircle, LocateFixed, MessageCirclePlus, Minus, PanelsTopLeft, Plus, Sparkles, Square, Workflow } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Check, ChevronDown, CircleAlert, Clapperboard, FileText, ImageIcon, ListTodo, LoaderCircle, LocateFixed, MessageCirclePlus, Minus, PanelsTopLeft, Plus, Sparkles, Square, Workflow } from 'lucide-react';
+import { Hand, RefreshCw } from './canvas-icons';
 import { toast } from 'sonner';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { StudioCompose } from '@/components/canvas/media-studio';
-import { getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
+import { composerGeneration, getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
@@ -134,6 +135,7 @@ function Message({ turn, mentions, onLocate, onReadRun }: { turn: NodeConversati
 
 export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const frame = useRef<HTMLElement>(null);
+ const composeActionFocus = useRef<'input' | 'skill' | null>(null);
  const log = useRef<HTMLDivElement>(null);
  const box = useRef<HTMLTextAreaElement>(null);
  useEffect(() => { if (props.focusToken) box.current?.focus(); }, [props.focusToken]);
@@ -402,19 +404,28 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
     <div className="workspace-compose-controls">
      <DropdownMenu>
       <DropdownMenuTrigger className="workspace-compose-icon" aria-label="更多创作入口"><Plus size={16} /></DropdownMenuTrigger>
-      <DropdownMenuContent className="workspace-mode-menu canvas-menu" side="top" align="start" sideOffset={10}>
-       <DropdownMenuItem className="workspace-compose-menu-item" onSelect={openMentions}>引用节点</DropdownMenuItem>
+      <DropdownMenuContent className="workspace-mode-menu canvas-menu" side="top" align="start" sideOffset={10} onCloseAutoFocus={event => { const target = composeActionFocus.current; composeActionFocus.current = null; if (target) { event.preventDefault(); if (target === 'input') box.current?.focus(); } }}>
+       <DropdownMenuItem className="workspace-compose-menu-item" onSelect={() => { composeActionFocus.current = 'input'; openMentions(); }}>引用节点</DropdownMenuItem>
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onOpenScript}>打开剧本</DropdownMenuItem>
        {props.onPrepare && <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onPrepare}>按当前章节做制作准备</DropdownMenuItem>}
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onFocus}>定位当前节点</DropdownMenuItem>
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onEdit}>编辑描述</DropdownMenuItem>
+       <DropdownMenuItem className="workspace-compose-menu-item" disabled={props.busy} onSelect={() => { composeActionFocus.current = 'skill'; setSkillOpen(true); }}>选择技能</DropdownMenuItem>
+       <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onProgress}>查看制作进度</DropdownMenuItem>
+       <DropdownMenuLabel className="workspace-compose-menu-label">生成权限</DropdownMenuLabel>
+       <DropdownMenuRadioGroup value="manual" aria-label="生成权限">
+        <DropdownMenuRadioItem value="manual" className="workspace-compose-menu-item" disabled={props.busy}>
+         <Hand size={15} /><span><strong>{composerGeneration.manual.title}</strong><small>{composerGeneration.manual.detail}</small></span>
+        </DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="automatic" className="workspace-compose-menu-item" disabled={!composerGeneration.automatic.enabled} title={composerGeneration.automatic.detail}>
+         <RefreshCw size={15} /><span><strong>{composerGeneration.automatic.title}</strong><small>{composerGeneration.automatic.detail}</small></span>
+        </DropdownMenuRadioItem>
+       </DropdownMenuRadioGroup>
       </DropdownMenuContent>
      </DropdownMenu>
      <CreationModeMenu menuClassName="canvas-menu" mode={props.mode} task={props.task} disabled={props.busy} onChange={props.onMode} />
      <ComposerPicks models={models} disabled={props.busy} instruction={props.instruction} onInstruction={props.onInstruction} skillOpen={skillOpen} onSkillOpen={setSkillOpen} onLibrary={props.onSkills} onCreationSkill={props.onCreationSkill} onUsed={() => box.current?.focus()} />
      <ComposerMic available={!!props.canDictate} disabled={props.busy || props.history?.draft?.server?.canEdit === false} onText={spoken} />
-     <button type="button" className="workspace-compose-icon" aria-label="引用节点" title="引用节点" onClick={openMentions}><Box size={15} /></button>
-     <button type="button" className="workspace-compose-icon" aria-label="查看制作进度" title="制作进度" onClick={props.onProgress}><Clock3 size={15} /></button>
      <span className="workspace-compose-count">{props.instruction.length > 1600 ? `${props.instruction.length}/2000` : ''}</span>
      {props.busy ? <button type="button" className="workspace-send is-stop" onClick={props.onCancel} aria-label="停止创作"><Square size={12} fill="currentColor" /></button> : <button type="submit" className="workspace-send" disabled={!ready} aria-label="发送创作要求"><ArrowUp size={18} /></button>}
     </div>

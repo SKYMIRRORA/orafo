@@ -502,6 +502,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-27] 开发同步的本地ref必须带机器范围，同名master不能共享审阅SHA；交付完成须读交付Git树中的真实交接/计划并精确绑定source，不凭工作区文字。Windows会话保存先在私密随机候选完成ACL/写入/fsync，再短锁原子发布，不能用加超时替代缩短临界区。浏览器功能计时之前显式编译fixture，PID或尚未HTTP ready不算准备完成。
+
 - [2026-10-26 R07 Windows ACL] GetAccessControl读回的FileSecurity没有modified sections，直接SetAccessControl复制可能不落owner/DACL；应向新FileSecurity显式导入Access|Owner，再OS重新读取验证。受控正向锁夹具在payload/READY前核current owner/protected/non-null DACL/外来Allow，不能因管理员CI改宽产品严格owner规则。
 
 - [2026-10-26 R07收口] Git多共同祖先可令虚拟stage1 JSON带冲突标记；以真实祖先及对象ID保双方并复核标量，不盲parse。目录生成先完成再冻结消费者测试；Windows用native物理路径并实际8.3验证，不能删除隔离根检查。

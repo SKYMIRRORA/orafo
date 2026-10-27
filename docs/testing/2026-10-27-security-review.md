@@ -57,11 +57,17 @@ JSON 协议会输出供工具处理的原始事件，进程 exit 0 不能作为�
 | 验证 | 本轮实际结果 | 范围 |
 | --- | --- | --- |
 | `npm audit --package-lock-only --json` | info/low/moderate/high/critical 全部 0 | 当前锁文件公告，不是全系统无漏洞证明 |
-| Cookie 30 天、传输策略、配置解析与启动失败检查 | 初始工具链 4 顶层、6 子例通过，无失败或跳过；新工具链收尾结果见本轮最终交接 | 包含 HTTP/TLS、强制开关、两方向伪造转发头、真实退出 handler，以及坏配置在数据库前退出且不回显值 |
+| Cookie 30 天、传输策略、配置解析与启动失败检查 | Go 1.26.10 的 4 顶层、6 子例通过，无失败或跳过；原 1.26.4 通过记录另留 | 包含 HTTP/TLS、强制开关、两方向伪造转发头、真实退出 handler，以及坏配置在数据库前退出且不回显值 |
+| Cookie 旧行为负控 | 仅通过私有 Go overlay 恢复旧 Secure/退出决策，相同测试出现 3 个预期失败子例；真实源文件未被改写 | 分别捕获直接 TLS 退出、代理 TLS 登录和强制 TLS 退出的原缺口 |
 | `node --test scripts/renderer-test-env.test.mjs` | 15/15 通过，0 skip | 编译镜像固定后原测试环境机制；未启动真实 renderer |
-| Go 1.26.10 全包构建与修复后公告扫描 | 收尾运行中，最终结果在完成后补入 | 不混用初始 go1.26.4 的编译结果 |
+| Go 1.26.10 `go build ./...` | exit 0，通过 | 本轮最低安全版本和 x/net 0.60.0 的最终组合 |
+| Go 1.26.10 原 CI 六包回归 | 1150 测试/子例 PASS，6 包 PASS，0 FAIL，13 原外部条件 skip | domain/netpolicy/gateway/webread/knowledge/council；显式关闭模型、真实公网/MTLS、共享数据库和历史 preflight 输入，不把条件跳过算通过 |
+| 修复后 Windows 官方公告扫描 | exit 0；0 可达漏洞、0 导入包漏洞，1 条仅 required 模块公告 | Go 1.26.10、x/net 0.60.0、govulncheck 1.9.0；普通文本结果，不以 JSON exit 0 代替 |
+| 修复后 Linux 官方公告扫描 | exit 0；0 可达漏洞、0 导入包漏洞，同一条仅 required 模块公告保留 | Windows 原生 scanner 对 Linux/amd64、CGO_ENABLED=0、Go 1.26.10 的源码依赖与调用图做扫描，不执行 Linux 二进制或冒充真实容器部署 |
 
 原始 JSON、普通文本扫描、测试输出和摘要保存在本次工作树被忽略的 `.local/security-review-20261027/`，不把原始调用轨迹和本机路径作为产品资料发布。
+
+Windows 修复后仍提示的模块公告是 [GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932)。另在 `backend/cmd/api` 执行 `govulncheck -scan module -show verbose`，实核只报这一条、`x/crypto v0.57.0`、`Fixed in: N/A`；module 扫描按其更宽的判断层级返回 exit 3，不能与完整 symbol 扫描的 exit 0 混为一次失败或一次清零。官方将 `x/crypto/openpgp` 及其子包标为所有版本均不安全且无已知修复版；本项目需要同模块的 bcrypt，但未导入公告所列 OpenPGP 包，完整扫描导入包层与调用层均为 0。此项不能靠无目标升级声称清除，也不能据 module 层提示写成密码哈希调用已中招；后续若要接 OpenPGP，须另选维护中的实现再审查。
 
 ## 保留的明确边界
 

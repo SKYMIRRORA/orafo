@@ -228,22 +228,25 @@ export async function saveSession(session, path = defaultSessionPath()) {
   if (Buffer.byteLength(serialized) > MAX_SESSION_BYTES) throw new CliError('session_invalid', 'The local session exceeds the supported byte limit.');
   path = resolve(path);
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
-  await withSessionLock(path, async () => {
-    try {
-      const entry = await lstat(path);
-      if (!entry.isFile() || entry.isSymbolicLink()) throw new CliError('session_invalid', 'The session destination must be a regular file.');
-    } catch (error) { if (error.code !== 'ENOENT') throw error; }
-    const temporary = `${path}.${randomUUID()}.tmp`;
-    let file;
-    try {
-      file = await open(temporary, 'wx', 0o600);
-      await windowsSessionACL(temporary, 'protect');
-      await file.writeFile(serialized);
-      await file.sync();
-      await file.close(); file = undefined;
+  const temporary = `${path}.${randomUUID()}.tmp`;
+  let file;
+  try {
+    // Each writer owns a unique private candidate. Secure and flush it before
+    // contending for the shared session lock: twelve Windows ACL helpers must
+    // not consume twelve serial cold starts inside the same 30-second lock wait.
+    file = await open(temporary, 'wx', 0o600);
+    await windowsSessionACL(temporary, 'protect');
+    await file.writeFile(serialized);
+    await file.sync();
+    await file.close(); file = undefined;
+    await withSessionLock(path, async () => {
+      try {
+        const entry = await lstat(path);
+        if (!entry.isFile() || entry.isSymbolicLink()) throw new CliError('session_invalid', 'The session destination must be a regular file.');
+      } catch (error) { if (error.code !== 'ENOENT') throw error; }
       await rename(temporary, path);
-    } finally { await file?.close().catch(() => {}); await unlink(temporary).catch(() => {}); }
-  });
+    });
+  } finally { await file?.close().catch(() => {}); await unlink(temporary).catch(() => {}); }
 }
 
 export async function removeSession(path = defaultSessionPath(), expectedSession) {

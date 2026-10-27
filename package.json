@@ -41,6 +41,7 @@
     "plan:check": "node scripts/development-plan.mjs --check",
     "plan:validate": "node scripts/development-plan.mjs --validate-only",
     "test:plan": "node --test scripts/development-plan.test.mjs",
+    "test:composer": "node e2e/assistant-compose.build.mjs && playwright test -c e2e/assistant-compose.config.ts",
     "frontend:delivery": "node scripts/frontend-delivery.mjs",
     "frontend:live": "node scripts/frontend-live-source.mjs",
     "test:frontend:live": "node --test scripts/frontend-live-source.test.mjs",

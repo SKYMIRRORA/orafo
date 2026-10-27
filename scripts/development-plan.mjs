@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { hostname } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { redactRemoteUrl } from './git-sync-status.mjs';
@@ -61,8 +62,13 @@ export function validatePlan(plan) {
   for (const [i, review] of plan.branchReviews.entries()) {
     const field = `branchReviews[${i}]`;
     if (!review || typeof review !== 'object' || !isFullBranchRef(review.ref)) throw new Error(`${field}.ref 必须包含完整 Git 命名空间`);
-    if (reviewRefs.has(review.ref)) throw new Error(`${field}.ref 重复`);
-    reviewRefs.add(review.ref); commit(review.commit, `${field}.commit`);
+    if (review.machine !== undefined) {
+      text(review.machine, `${field}.machine`, 100);
+      if (!review.ref.startsWith('refs/heads/')) throw new Error(`${field}.machine 只用于本地 refs/heads；origin 审阅使用全局记录`);
+    }
+    const reviewKey = `${review.machine ?? ''}\0${review.ref}`;
+    if (reviewRefs.has(reviewKey)) throw new Error(`${field}.ref 在同一机器范围内重复`);
+    reviewRefs.add(reviewKey); commit(review.commit, `${field}.commit`);
     if (!dispositions.has(review.disposition)) throw new Error(`${field}.disposition 无效`);
     text(review.reason, `${field}.reason`); date(review.reviewedAt, `${field}.reviewedAt`);
     documentPath(review.handoff, `${field}.handoff`);
@@ -130,9 +136,13 @@ export function evaluatePlan(plan, snapshot, { now = new Date().toISOString() } 
   };
   hasDocument(plan.requirements, 'requirements');
   if (date(plan.updatedAt, 'updatedAt') > time + 5 * 60_000) add(blockers, 'future-plan-time', {});
-  const reviews = new Map(plan.branchReviews.map(value => [value.ref, value]));
+  // Remote origin refs describe the shared GitHub namespace. Local heads belong
+  // to one machine; an office master review must not attest the home master.
+  const applicableReviews = plan.branchReviews.filter(value => !value.machine || value.machine === snapshot.machine);
+  const reviews = new Map(applicableReviews.filter(value => !value.machine).map(value => [value.ref, value]));
+  for (const review of applicableReviews) if (review.machine) reviews.set(review.ref, review);
   const refs = new Map(snapshot.refs.map(value => [value.ref, value.commit]));
-  for (const review of plan.branchReviews) {
+  for (const review of reviews.values()) {
     hasDocument(review.handoff, review.ref);
     if (!refs.has(review.ref)) add(warnings, 'review-ref-not-observed', { ref: review.ref });
     if (date(review.reviewedAt, 'reviewedAt') > time + 5 * 60_000) add(blockers, 'future-review-time', { ref: review.ref });
@@ -166,6 +176,9 @@ export function evaluatePlan(plan, snapshot, { now = new Date().toISOString() } 
       else {
         deliveryMerged = snapshot.isAncestor(task.deliveryCommit, snapshot.masterCommit);
         if (!deliveryMerged || !snapshot.hasCommit(task.sourceCommit) || !snapshot.isAncestor(task.sourceCommit, task.deliveryCommit)) add(blockers, 'delivery-does-not-contain-source-on-master', { task: task.id });
+        // A local plan or handoff may still be uncommitted. Receipts can only
+        // complete the task after its source identity was actually delivered.
+        if (typeof snapshot.hasTaskRecordAtCommit !== 'function' || snapshot.hasTaskRecordAtCommit(task.deliveryCommit, task) !== true) add(blockers, 'delivery-missing-task-record', { task: task.id, commit: task.deliveryCommit });
       }
     }
     const missingReceivers = [];
@@ -193,7 +206,7 @@ export function evaluatePlan(plan, snapshot, { now = new Date().toISOString() } 
       missingReceivers, visibilityRequired, visibilityRecorded, recordedComplete,
       ...(task.state === 'blocked' ? { blocker: task.blocker, resumeWhen: task.resumeWhen } : {}) });
   }
-  return { schemaVersion: 1, observedAt: now, masterRef: MASTER, masterCommit: snapshot.masterCommit,
+  return { schemaVersion: 1, observedAt: now, machine: snapshot.machine ?? null, masterRef: MASTER, masterCommit: snapshot.masterCommit,
     observedRefs: branches.length, branches, tasks, blockers, warnings, exitCode: blockers.length ? 2 : 0,
     observation: '仅检查本机已有 Git 引用、排程和已登记收据；陈旧提醒不等于阻断。source ACK 是待外部校验的陈述记录，本命令只核字段与 SHA；页面/服务部署与实际可见性须另核原交接证据；未 fetch 时不证明远端最新。' };
 }
@@ -255,8 +268,19 @@ export function inspectDevelopmentPlan(directory = process.cwd(), { planFile = D
     const [ref, value, symref] = line.split('\0');
     return { ref, commit: value, symref };
   }).filter(value => !value.symref).map(({ ref, commit: value }) => ({ ref, commit: value }));
-  const ancestry = new Map(), available = new Map();
-  const snapshot = { refs, masterCommit,
+  const ancestry = new Map(), available = new Map(), deliveredPlans = new Map(), deliveredDocuments = new Map();
+  const regularBlobAtCommit = (revision, document) => {
+    const key = `${revision}:${document}`;
+    if (!deliveredDocuments.has(key)) {
+      const entry = git(repository, ['ls-tree', '-z', revision, '--', document], { optional: true });
+      const records = entry?.split('\0').filter(Boolean) ?? [];
+      const line = records.length === 1 ? records[0] : '';
+      const tab = line.indexOf('\t'), metadata = line.slice(0, tab).split(' ');
+      deliveredDocuments.set(key, tab > 0 && ['100644', '100755'].includes(metadata[0]) && metadata[1] === 'blob' && line.slice(tab + 1) === document);
+    }
+    return deliveredDocuments.get(key);
+  };
+  const snapshot = { refs, masterCommit, machine: hostname(),
     pathExists, requirementExists,
     hasCommit: value => {
       if (!available.has(value)) available.set(value, git(repository, ['cat-file', '-e', `${value}^{commit}`], { optional: true }) !== null);
@@ -266,13 +290,28 @@ export function inspectDevelopmentPlan(directory = process.cwd(), { planFile = D
       const key = `${ancestor}:${descendant}`;
       if (!ancestry.has(key)) ancestry.set(key, git(repository, ['merge-base', '--is-ancestor', ancestor, descendant], { optional: true }) !== null);
       return ancestry.get(key);
+    },
+    hasTaskRecordAtCommit: (revision, task) => {
+      if (!regularBlobAtCommit(revision, task.handoff) || !regularBlobAtCommit(revision, planFile)) return false;
+      if (!deliveredPlans.has(revision)) {
+        const rawPlan = git(repository, ['show', `${revision}:${planFile}`], { optional: true });
+        let value = null;
+        if (rawPlan !== null && Buffer.byteLength(rawPlan, 'utf8') <= MAX_BYTES) {
+          try { value = JSON.parse(rawPlan); } catch { /* Invalid historical records cannot prove delivery. */ }
+        }
+        deliveredPlans.set(revision, value);
+      }
+      const deliveredPlan = deliveredPlans.get(revision);
+      if (deliveredPlan?.schemaVersion !== 1 || !Array.isArray(deliveredPlan.tasks)) return false;
+      const matches = deliveredPlan.tasks.filter(value => value?.id === task.id);
+      return matches.length === 1 && ['requirement', 'handoff', 'sourceCommit'].every(key => matches[0][key] === task[key]);
     } };
   return { ...evaluatePlan(plan, snapshot, { now }), repository, planFile };
 }
 
 export function formatDevelopmentPlan(report) {
-  const lines = [`开发计划：${report.planFile}`, report.mode === 'validate-only' ? `仅验证结构：${report.taskCount} 项排程，${report.reviewedRefCount} 条审查快照` : `主线快照：${report.masterCommit}；已查 ${report.observedRefs} 条分支引用`,
-    ...report.tasks.map(task => `任务 ${task.id} | ${task.owner}@${task.machine} | 原需求 ${task.requirement} | 下次复核 ${task.reviewBy}\n  下一步：${task.nextAction}\n  源码合入=${task.sourceMerged}；交付合入=${task.deliveryMerged}；待接收=${task.missingReceivers.join(',') || '无'}；页面证据=${task.visibilityRecorded ? '已登记，仍须核原证据' : task.visibilityRequired ? '待登记' : '本项未要求'}`),
+  const lines = [`开发计划：${report.planFile}`, report.mode === 'validate-only' ? `仅验证结构：${report.taskCount} 项排程，${report.reviewedRefCount} 条审查快照` : `本机：${report.machine ?? '未提供'}；主线快照：${report.masterCommit}；已查 ${report.observedRefs} 条分支引用`,
+    ...report.tasks.map(task => `任务 ${task.id} | 排程 ${task.state} | ${task.owner}@${task.machine} | 原需求 ${task.requirement} | 下次复核 ${task.reviewBy}\n  下一步：${task.nextAction}${task.state === 'blocked' ? `\n  阻碍：${task.blocker}\n  恢复条件：${task.resumeWhen}` : ''}\n  源码合入=${task.sourceMerged}；交付合入=${task.deliveryMerged}；待接收=${task.missingReceivers.join(',') || '无'}；页面证据=${task.visibilityRecorded ? '已登记，仍须核原证据' : task.visibilityRequired ? '待登记' : '本项未要求'}`),
     ...report.blockers.map(value => `阻断：${value.code} ${value.task ?? value.ref ?? value.subject ?? ''}`),
     ...report.warnings.map(value => `提醒：${value.code} ${value.task ?? value.ref ?? ''}`),
     `结果：${report.blockers.length} 项阻断，${report.warnings.length} 项提醒`, report.observation];

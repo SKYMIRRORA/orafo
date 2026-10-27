@@ -51,7 +51,7 @@ R-1023-04。新增或调整功能时，先从用户完整流程判断它的用�
 
 ## 新电脑接手步骤
 
-先准备 Git、Node.js 22.13 以上、Go（以 `backend/go.mod` 为准，当前为 1.26.4）、Docker Desktop 和 FFmpeg。下列命令在新电脑自己的目录执行。
+先准备 Git、Node.js 22.13 以上、Go（以 `backend/go.mod` 的安全版本为准，在仓库执行 `go -C backend version` 核实际工具链）、Docker Desktop 和 FFmpeg。本轮安全下限为 Go 1.26.10，旧系统安装可由 Go 自动取得匹配工具链，不把仓库根的全局版本当实际编译版本。下列命令在新电脑自己的目录执行。
 
 ```powershell
 git clone https://github.com/SKYMIRRORA/orafo.git

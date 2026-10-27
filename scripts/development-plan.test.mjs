@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { evaluatePlan, inspectDevelopmentPlan, isFullBranchRef, isRepositoryPath, validatePlan } from './development-plan.mjs';
+import { evaluatePlan, formatDevelopmentPlan, inspectDevelopmentPlan, isFullBranchRef, isRepositoryPath, validatePlan } from './development-plan.mjs';
 
 const A = 'a'.repeat(40), B = 'b'.repeat(40), C = 'c'.repeat(40);
 const NOW = '2026-10-27T08:00:00+08:00';
@@ -26,8 +26,9 @@ function review(extra = {}) {
     handoff: HANDOFF, reviewedAt: NOW, ...extra };
 }
 function snapshot(extra = {}) {
-  return { refs: [{ ref: MASTER, commit: A }], masterCommit: A, hasCommit: () => true,
-    isAncestor: (ancestor, descendant) => ancestor === descendant, pathExists: () => true, requirementExists: () => true, ...extra };
+  return { refs: [{ ref: MASTER, commit: A }], masterCommit: A, machine: 'OFFICE', hasCommit: () => true,
+    isAncestor: (ancestor, descendant) => ancestor === descendant, pathExists: () => true, requirementExists: () => true,
+    hasTaskRecordAtCommit: () => true, ...extra };
 }
 function evaluate(value, state = snapshot()) { return evaluatePlan(value, state, { now: NOW }); }
 
@@ -68,6 +69,31 @@ test('complete ref namespaces distinguish local and remote branches with ambiguo
   assert.equal(isFullBranchRef('origin/master'), false);
   assert.equal(isFullBranchRef(MASTER), true);
   assert.throws(() => validatePlan(plan({ tasks: [task({ branch: 'origin/master' })] })), /完整 Git 命名空间/);
+});
+
+test('same local master ref on two machines uses each actual pinned review and cannot attest the other machine', () => {
+  const localMaster = 'refs/heads/master';
+  const value = plan({ branchReviews: [review({ ref: localMaster, commit: B, machine: 'OFFICE' }), review({ ref: localMaster, commit: C, machine: 'HOME' })] });
+  const office = snapshot({ refs: [{ ref: MASTER, commit: A }, { ref: localMaster, commit: B }], machine: 'OFFICE' });
+  const home = snapshot({ refs: [{ ref: MASTER, commit: A }, { ref: localMaster, commit: C }], machine: 'HOME' });
+  assert.equal(evaluate(value, office).exitCode, 0); assert.equal(evaluate(value, home).exitCode, 0);
+  const wrongHome = evaluate(value, { ...home, refs: [{ ref: MASTER, commit: A }, { ref: localMaster, commit: B }] });
+  assert.deepEqual(codes(wrongHome.blockers), ['branch-advanced-since-review']);
+  const unknown = evaluate(value, { ...home, machine: 'UNREVIEWED' });
+  assert.deepEqual(codes(unknown.blockers), ['unreviewed-branch']);
+});
+
+test('machine review takes precedence over a global fallback and other-machine refs do not become missing warnings', () => {
+  const localMaster = 'refs/heads/master';
+  const value = plan({ branchReviews: [review({ ref: localMaster, commit: B }), review({ ref: localMaster, commit: C, machine: 'HOME' }),
+    review({ ref: 'refs/heads/office-only', machine: 'OFFICE' })] });
+  const state = snapshot({ refs: [{ ref: MASTER, commit: A }, { ref: localMaster, commit: C }], machine: 'HOME' });
+  const report = evaluate(value, state);
+  assert.equal(report.exitCode, 0); assert.deepEqual(report.warnings, []);
+  state.refs[1].commit = B;
+  assert.deepEqual(codes(evaluate(value, state).blockers), ['branch-advanced-since-review']);
+  assert.throws(() => validatePlan(plan({ branchReviews: [review({ machine: 'HOME' })] })), /origin 审阅使用全局/);
+  assert.throws(() => validatePlan(plan({ branchReviews: [review({ ref: localMaster, machine: 'HOME' }), review({ ref: localMaster, machine: 'HOME' })] })), /同一机器范围内重复/);
 });
 
 test('an active pinned branch needs a named task while retained historic work invents no owner', () => {
@@ -129,6 +155,15 @@ test('delivery must contain its source and exist on the observed GitHub master h
   assert.equal(evaluate(value).tasks[0].recordedComplete, false);
 });
 
+test('delivery completion fails closed when the delivered task record cannot be verified', () => {
+  const value = plan({ tasks: [task({ sourceCommit: A, deliveryCommit: A })] });
+  for (const check of [undefined, () => false, () => 'true']) {
+    const report = evaluate(value, snapshot({ hasTaskRecordAtCommit: check }));
+    assert.deepEqual(codes(report.blockers), ['delivery-missing-task-record']);
+    assert.equal(report.tasks[0].recordedComplete, false);
+  }
+});
+
 test('wrong source acknowledgement blocks and source receipt never fulfills required visibility', () => {
   const current = task({ sourceCommit: A, deliveryCommit: A, requiredReceivers: ['home'],
     acknowledgements: [{ machine: 'home', commit: B, kind: 'source', receivedAt: NOW }], visibility: { required: true } });
@@ -178,7 +213,7 @@ test('plan validation rejects traversal, controls, duplicate IDs and command-lik
   assert.throws(() => validatePlan(plan({ tasks: [task({ owner: '' })] })), /owner/);
   assert.throws(() => validatePlan(plan({ tasks: [task({ sourceCommit: 'abcd' })] })), /完整的小写/);
   assert.throws(() => validatePlan(plan({ tasks: [task({ handoff: '../outside.md' })] })), /Markdown 相对路径/);
-  assert.throws(() => validatePlan(plan({ branchReviews: [review(), review()] })), /ref 重复/);
+  assert.throws(() => validatePlan(plan({ branchReviews: [review(), review()] })), /ref 在同一机器范围内重复/);
 });
 
 const git = (directory, ...args) => execFileSync('git', args, { cwd: directory, windowsHide: true, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -262,4 +297,49 @@ test('safe output redacts URL credentials and query values in scheduling prose',
   assert.equal(result.status, 0, result.stderr);
   assert.doesNotMatch(result.stdout, /SECRET_FIXTURE|PRIVATE_FIXTURE/);
   assert.match(result.stdout, /redacted/);
+});
+
+test('working tree handoff and plan statements cannot prove they were included in an older delivery', t => {
+  const { repo, base } = fixture(t);
+  const newHandoff = 'docs/handoffs/uncommitted-task.md';
+  writeFileSync(path.join(repo, newHandoff), '# Only in working tree\n');
+  const value = plan({ tasks: [task({ handoff: newHandoff, sourceCommit: base, deliveryCommit: base,
+    requiredReceivers: ['home'], acknowledgements: [{ machine: 'home', commit: base, receivedAt: NOW, kind: 'source' }] })] });
+  writeFileSync(path.join(repo, 'docs/development/plan.json'), JSON.stringify(value));
+  const report = inspectDevelopmentPlan(repo, { now: NOW });
+  assert.deepEqual(codes(report.blockers), ['delivery-missing-task-record']);
+  assert.equal(report.tasks[0].recordedComplete, false);
+});
+
+test('source C then document delivery D then receipt E completes without any commit referring to itself', t => {
+  const { repo, base: source } = fixture(t);
+  const newHandoff = 'docs/handoffs/delivered-task.md';
+  writeFileSync(path.join(repo, newHandoff), '# Handoff shipped with the source identity\n');
+  const deliveredTask = task({ handoff: newHandoff, sourceCommit: source, requiredReceivers: ['home'] });
+  const value = plan({ tasks: [deliveredTask] });
+  writeFileSync(path.join(repo, 'docs/development/plan.json'), JSON.stringify(value));
+  git(repo, 'add', '--', 'docs');
+  git(repo, '-c', 'user.name=Plan Fixture', '-c', 'user.email=plan@example.invalid', '-c', 'core.hooksPath=', 'commit', '-qm', 'document delivery D');
+  const delivery = git(repo, 'rev-parse', 'HEAD');
+  assert.equal(JSON.parse(git(repo, 'show', `${delivery}:docs/development/plan.json`)).tasks[0].deliveryCommit, undefined);
+  value.tasks[0] = { ...deliveredTask, state: 'completed', deliveryCommit: delivery,
+    acknowledgements: [{ machine: 'home', commit: delivery, receivedAt: NOW, kind: 'source' }] };
+  writeFileSync(path.join(repo, 'docs/development/plan.json'), JSON.stringify(value));
+  git(repo, 'add', '--', 'docs/development/plan.json');
+  git(repo, '-c', 'user.name=Plan Fixture', '-c', 'user.email=plan@example.invalid', '-c', 'core.hooksPath=', 'commit', '-qm', 'receipt E');
+  const receipt = git(repo, 'rev-parse', 'HEAD'); git(repo, 'update-ref', MASTER, receipt);
+  const report = inspectDevelopmentPlan(repo, { now: NOW });
+  assert.equal(report.exitCode, 0); assert.equal(report.tasks[0].recordedComplete, true);
+  assert.equal(value.tasks[0].deliveryCommit, delivery); assert.notEqual(delivery, receipt);
+  value.tasks[0].sourceCommit = delivery;
+  writeFileSync(path.join(repo, 'docs/development/plan.json'), JSON.stringify(value));
+  const wrongSource = inspectDevelopmentPlan(repo, { now: NOW });
+  assert.deepEqual(codes(wrongSource.blockers), ['delivery-missing-task-record']);
+  assert.equal(wrongSource.tasks[0].recordedComplete, false);
+});
+
+test('text output names scheduling state and a blocked task resumption condition', () => {
+  const report = evaluate(plan({ tasks: [task({ state: 'blocked', blocker: '原请求 unknown', resumeWhen: '原请求取得可信回执' })] }));
+  const output = formatDevelopmentPlan({ ...report, planFile: 'docs/development/plan.json' });
+  assert.match(output, /排程 blocked/); assert.match(output, /阻碍：原请求 unknown/); assert.match(output, /恢复条件：原请求取得可信回执/);
 });

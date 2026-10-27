@@ -171,11 +171,12 @@ async function withLock(file, operation, signal) {
       try { inspected = await lstat(lock); observed = await secureJSON(lock, 1024); }
       catch (reason) {
         let stale = reason.code === 'ENOENT';
-        if (!stale && reason.code === 'intent_permissions' && inspected) {
+        if (!stale && ['intent_permissions', 'intent_file_unsafe'].includes(reason.code) && inspected) {
           // Native Windows ACL inspection runs in another process by pathname.
           // Its legitimate owner can release or replace this lock meanwhile.
-          // Retry only a proven stale lock observation; the same file's denied
-          // owner/DACL remains a permission failure, and records never use this.
+          // Replacement after a successful ACL check also trips secureJSON's
+          // inode fence. Retry only a proven stale lock observation; unchanged
+          // link/owner/DACL failures stay errors, and records never use this.
           try { const current = await lstat(lock); stale = current.dev !== inspected.dev || current.ino !== inspected.ino; }
           catch (checked) { stale = checked.code === 'ENOENT'; }
         }

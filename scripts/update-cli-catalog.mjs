@@ -2,11 +2,13 @@ import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
-import { spawnSync } from 'node:child_process';
 import { buildCatalog } from '../packages/cli/src/catalog.mjs';
 import { canonicalCatalogText, catalogTextSha256, replaceCatalogBundle } from './lib/cli-catalog-text.mjs';
+import { inspectRegisteredGoRoutes, routeProbeSourceFingerprint } from './lib/cli-route-probe.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const backend = join(root, 'backend');
+const initialSource = await routeProbeSourceFingerprint(backend);
 const specText = canonicalCatalogText(await readFile(join(root, 'backend/openapi.json'), 'utf8'));
 const spec = JSON.parse(specText);
 
@@ -14,15 +16,13 @@ const spec = JSON.parse(specText);
 // treating a regex match or an OpenAPI entry as proof of route registration.
 // Constructors register handlers only: no database, provider, HTTP or Temporal
 // operation is executed by this inspection command. A stable source path lets
-// Go reuse its compiled command; unrelated Git state is not part of that tool.
-// Bound this subprocess's compiler concurrency on large Windows workstations.
-const maxProcessors = Math.min(Math.max(Number.parseInt(process.env.GOMAXPROCS ?? '4', 10) || 4, 1), 4);
-const result = spawnSync(process.platform === 'win32' ? 'go.exe' : 'go', ['run', '-buildvcs=false', '-p=2', './cmd/cli-routes'], {
-  cwd: join(root, 'backend'), env: { ...process.env, GOMAXPROCS: String(maxProcessors) },
-  encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 120_000,
+// Go reuse its compiled dependencies. Cold compilation has its own bounded
+// preparation phase; the original 120-second budget applies only to enumeration.
+const { registeredRoutes, sourceFingerprint } = await inspectRegisteredGoRoutes({
+  backend,
+  onStage: stage => console.error(stage === 'compile' ? 'Preparing Go route inspection binary (maximum 10 minutes).' : 'Inspecting actual registered Go routes (maximum 120 seconds).'),
 });
-if (result.error || result.status !== 0) throw new Error(`Cannot inspect registered Go routes: ${result.error?.message ?? result.stderr}`);
-const registeredRoutes = JSON.parse(result.stdout);
+if (sourceFingerprint !== initialSource) throw new Error('Catalog sources changed before route inspection; retry from stable sources.');
 const directory = join(root, 'backend/internal/harness');
 const files = (await readdir(directory)).filter((name) => name.endsWith('.go') && !name.endsWith('_test.go')).sort();
 const runtimeSources = [];
@@ -30,6 +30,7 @@ for (const file of files) {
   const text = await readFile(join(directory, file), 'utf8');
   runtimeSources.push(`${file}\n${text}`);
 }
+if (await routeProbeSourceFingerprint(backend) !== initialSource) throw new Error('Catalog sources changed while collecting source hashes; retry from stable sources.');
 const routeKey = (method, path) => `${method} ${path.replace(/\{[^}]+\}/g, '{}')}`;
 const catalog = buildCatalog(spec, { registeredRoutes, sourceSha256: catalogTextSha256(specText), runtimeSourcesSha256: catalogTextSha256(runtimeSources.join('\n')) });
 const documented = new Set(catalog.operations.map(({ method, path }) => routeKey(method, path)));
@@ -45,6 +46,7 @@ const generated = `// BEGIN GENERATED CATALOG\nconst bundledCatalog = [\n${paylo
 const destination = join(root, 'packages/cli/src/catalog.mjs');
 const original = canonicalCatalogText(await readFile(destination, 'utf8'));
 const updated = replaceCatalogBundle(original, generated);
+if (await routeProbeSourceFingerprint(backend) !== initialSource) throw new Error('Catalog sources changed before bundle validation; retry from stable sources.');
 if (process.argv.includes('--check')) {
   if (updated !== original) {
     console.error('CLI catalog is stale. Run node scripts/update-cli-catalog.mjs.');

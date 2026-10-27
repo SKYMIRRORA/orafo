@@ -2,6 +2,158 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1027-lock-replaced-after-successful-acl-20261027",
+      "error_message": "Full CLI second regression exposed intent_file_unsafe after a successful native lock ACL observation.",
+      "file": "packages/cli/src/intent-store.mjs;packages/cli/test/intent-store.test.mjs;packages/cli/test/fixtures/intent-delayed-native-lock-check.mjs",
+      "root_cause": "A legitimate owner replaced the lock inode after native ACL success but before secureJSON opened/revalidated it. The first stale-lock fix covered ENOENT/permission failure but not the identity-guard failure.",
+      "fix": "Deterministic original-code red proved fail->secureJSON->withLock, not record pre-read. Retry only lock ENOENT or a permission/identity failure with newly proven different dev/ino; the next loop repeats all regular/private/link checks. Same-inode public ACL and hard links still reject with zero POST. Five focused real-process tests passed; full R3 is separately recorded.",
+      "tags": [
+        "concurrency",
+        "windows",
+        "identity",
+        "at-most-once"
+      ],
+      "timestamp": "2026-10-27T02:37:31.916Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:37:31.916Z"
+    },
+    {
+      "id": "r1027-cold-route-compiler-readiness-20261027",
+      "error_message": "cli:catalog:check killed go run at 120 seconds while a new Go toolchain was still compiling.",
+      "file": "scripts/update-cli-catalog.mjs;scripts/lib/cli-route-probe.mjs;packages/cli/test/catalog-generator.test.mjs;.github/workflows/code-quality.yml",
+      "root_cause": "Cold compiler preparation and actual Chi route enumeration shared one budget. A real empty-cache Go1.26.10 build required 245.383 seconds.",
+      "fix": "Separate bounded fresh-binary compilation (10 minutes) from the unchanged 120-second route enumeration; verify source fingerprints before/after both, reject partial/stale binaries, and clean only the owned temp tree. Nine targeted tests plus real empty-cache compile, fresh helper enumeration, generation and --check pass. Catalog remains 805/737/2150 with no diff; CI builds Go before checking routes.",
+      "tags": [
+        "readiness",
+        "go",
+        "catalog",
+        "cold-cache"
+      ],
+      "timestamp": "2026-10-27T02:37:31.916Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:37:31.916Z"
+    },
+    {
+      "id": "r1027-composer-unmerged-and-alias-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "A valid compact-composer requirement remained only in old dirty source, with an ID collision.",
+      "file": "web/components/canvas/workspace-assistant.tsx;web/components/canvas/composer-picks.tsx;web/components/canvas/creation-mode-menu.tsx;web/components/canvas/workspace-assistant.css",
+      "root_cause": "Branch ancestry alone hid four uncommitted UI files; source temporary R-1023-10 collided with the already-published three-skill requirement.",
+      "fix": "Narrow-port the layout while preserving current draft/history/creation-skill and authorization handlers; register recovered requirement as R-1027-02 without changing the existing skill task. Real component tests cover six reachable controls at 270/320/390.",
+      "tags": [
+        "integration",
+        "requirements",
+        "composer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-composer-focus-and-radio-layout-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "Closing the plus menu stole focus from the reference input; permission radio indicator could overlap its icon.",
+      "file": "web/components/canvas/workspace-assistant.tsx;web/components/canvas/workspace-assistant.css",
+      "root_cause": "Radix close auto-focus ran after the requested input/skill handoff; common menu padding overrode the radio indicator inset.",
+      "fix": "Suppress close auto-focus only for the explicit reference/skill handoff; retain normal Escape restoration. Give only radio items a reserved indicator inset. Five real browser tests passed, including keyboard callbacks, permission gates and non-overlapping indicator geometry.",
+      "tags": [
+        "focus",
+        "accessibility",
+        "layout"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-session-cookie-secure-proxy-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "TLS terminated at a proxy could issue a non-Secure session cookie; logout used a separate policy.",
+      "file": "backend/internal/httpapi/server.go;backend/internal/httpapi/session_cookie.go;backend/cmd/api/session_cookie.go",
+      "root_cause": "The previous session-cookie-secure-proxy-20261020 issue inferred security only from Request.TLS and built logout cookies separately.",
+      "fix": "Parse ORAFO_COOKIE_SECURE once at startup, reject invalid input before DB access, share the cookie constructor across all issue/clear routes, never downgrade direct TLS or trust Forwarded. Old-behavior overlay fails the same tests that the fixed source passes; deployment config remains separately verifiable.",
+      "tags": [
+        "security",
+        "session",
+        "cookie"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "go-reachable-advisories-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "The old Go 1.26.4/x-net 0.58 source scan contained 23 unique reachable advisory groups.",
+      "file": "backend/go.mod;backend/go.sum;.github/workflows/code-quality.yml;deploy/sandbox/Dockerfile.python-runner;scripts/renderer-test-env.mjs",
+      "root_cause": "The toolchain and HTTP/2 dependency had fallen behind official security releases and CI lacked a Go vulnerability gate.",
+      "fix": "Upgrade to Go 1.26.10 and x/net 0.60, pin official compiler-image digest, run govulncheck v1.9.0 in text mode on Windows and Linux, and add the CI gate. Both source-symbol scans report zero reachable/imported-package vulnerabilities; GO-2026-5932 remains module-only for unused OpenPGP with no fix. Old running binaries are outside this source result.",
+      "tags": [
+        "security",
+        "toolchain",
+        "dependency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-plan-delivery-and-machine-scope-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "A local-only handoff could be counted as delivered; equal local ref names could share an incorrect review across two machines.",
+      "file": "scripts/development-plan.mjs;scripts/development-plan.test.mjs",
+      "root_cause": "Checking the working tree and commit ancestry did not prove task records existed at delivery. Local refs such as refs/heads/master are scoped to their machine.",
+      "fix": "Require ordinary handoff/plan blobs in the delivery Git tree, matching task id/requirement/handoff/sourceCommit. Namespace local reviews by machine and exact ref/SHA; origin reviews stay global. Real Git negative/three-commit positive cases and cross-machine regression pass (28 tests).",
+      "tags": [
+        "handoff",
+        "git",
+        "false-completion"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-session-save-critical-section-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "The 12-concurrent-session regression failed with session_busy at the existing 30-second lock budget.",
+      "file": "packages/cli/src/client.mjs;packages/cli/test/client.test.mjs",
+      "root_cause": "Every private Windows ACL subprocess, complete temp-file write and fsync held the same session lock, making concurrent requests wait through all slow preparation steps.",
+      "fix": "Prepare each random wx file with strict owner/DACL and complete durable content before acquiring the unchanged bounded lock; inside it recheck the destination and atomically rename. Keep conditional logout and cleanup. Ten session/logout cases pass, including real processes, external live lock, stale owner, strict ACL and failed-publish cleanup; full CLI rerun is recorded separately.",
+      "tags": [
+        "concurrency",
+        "windows",
+        "session"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-composer-test-preparation-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "Vite cold transform consumed functional browser-test time; a test also used an obsolete skill ID.",
+      "file": "e2e/assistant-compose.build.mjs;e2e/assistant-compose.config.ts;e2e/assistant-compose.spec.ts",
+      "root_cause": "The fixture relied on runtime Vite dependency preparation and initially assumed dialogue-polish instead of the existing script-rewrite handler.",
+      "fix": "Build the exact real React fixture explicitly, serve only its static output on an owned loopback port, and keep the same 45-second functional limit with zero retries. Assert the real native skill callback. Preserve R1-R4 failures and R5/R6 successes; Linux Chromium runs in CI, local Edge was verified.",
+      "tags": [
+        "testing",
+        "fixture",
+        "readiness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-document-and-operator-helper-contracts-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "Progress generation rejected changed source anchors, and an initial local publication helper omitted required baseline candidate files.",
+      "file": ".local/branch-audit-20261027/record-progress.mjs;.local/branch-audit-20261027/prepare-live-plan.mjs;docs/design/feature-details-foundation.json",
+      "root_cause": "Current documents had historical text before their first heading; edited module rows require explicit source-anchor review. The guarded publisher requires a complete candidate inventory, not only changed files.",
+      "fix": "Insert under the first actual heading, revalidate the two repository-sync source anchors and regenerate projections. Read the publication contract, retain all 657 baseline bytes in the candidate except the two approved replacements, then review the plan digest before apply. The failed preparation attempts made no live changes.",
+      "tags": [
+        "documentation",
+        "operator-tooling",
+        "contracts"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
       "id": "cli-deploy-native-lock-stale-acl-20261027",
       "timestamp": "2026-10-27T02:04:31.674Z",
       "error_message": "Deployment preflight on latest main: two real Node processes yielded intent_permissions for the loser instead of intent_read_only_recovery (25/26 passed).",

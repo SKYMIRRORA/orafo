@@ -303,9 +303,9 @@ npm run migrate:samples
 
 ## 运行
 
-需要 Node.js 22.13 以上、Go 1.26、Docker Desktop 和 FFmpeg。
+需要 Node.js 22.13 以上、Go（本轮安全下限 1.26.10，以 `backend/go.mod` 为准）、Docker Desktop 和 FFmpeg。执行 `go -C backend version` 核对实际构建工具链。
 
-本机现有主库已为94条迁移，由独立owned组运行。旧开发控制器仍固定229零unknown计划；下列通用`npm run dev`不适用于这个已升级主库，91→94升级plan也不能重跑作94恢复。94库维护重启与开机恢复尚未实现，须先按[当前主台交接](docs/handoffs/R-1021-04-12-main-upgrade.md)冻结新现状，由唯一操作人形成新恢复合同。其它全新隔离环境仍按其实际配置使用通用命令。
+下列通用命令用于新建隔离开发环境。两台已有运行目录各有未提交内容和独立服务身份，不能直接拉主线后启动、重置或套用旧恢复计划。94条迁移、229控制器及91→94升级是[历史主台交接](docs/handoffs/R-1021-04-12-main-upgrade.md)的冻结时点，不代表当前实时版本；维护前必须重新冻结实际源码、二进制、迁移与原任务状态，由唯一操作人执行匹配的恢复合同。当前源码与接收记录从[开发入口](docs/development/README.md)核对，源码接收不等于运行环境升级。
 
 ```sh
 npm run install:ci
@@ -313,6 +313,8 @@ npm run dev
 ```
 
 开发凭据只保存在本机私密目录，浏览器不接触账号密码。需要专门验收手动登录时，可在启动前设置 `ORAFO_DEV_AUTO_LOGIN=false`。独立测试档默认关闭自动登录。
+
+HTTPS在反向代理终止时，API启动环境应设置 `ORAFO_COOKIE_SECURE=true`，使登录、续期、切工作室及退出都使用Secure会话Cookie。直接TLS始终Secure；本机HTTP可保持未设置或false。不要依赖客户端的Forwarded头推断安全传输，非法配置会在数据库连接前拒绝启动。源码修复、配置生效与运行服务升级分别核验，见[本轮安全记录](docs/testing/2026-10-27-security-review.md)。
 
 第一次运行会生成 `backend/.env.local`（数据库密码和模型密钥，不进 Git），用 Docker 起 PostgreSQL 与 Temporal，再在本机编译并启动 Go API、worker 和前端：
 

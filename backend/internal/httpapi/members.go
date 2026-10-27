@@ -88,7 +88,7 @@ func (s *Server) acceptInvitation(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	w.Header().Set("Cache-Control", "no-store")
 	respond(w, 201, s.projectSession(ss, false))
 }
@@ -117,6 +117,6 @@ func (s *Server) switchWorkspace(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	respond(w, 200, s.projectSession(ss, false))
 }

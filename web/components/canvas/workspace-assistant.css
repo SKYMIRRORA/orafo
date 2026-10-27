@@ -127,12 +127,22 @@
 .workspace-mention button[aria-selected=true], .workspace-mention button:hover { background: #ffffff10; }
 .workspace-mention small { flex-shrink: 0; min-width: 28px; color: var(--canvas-muted, #a0a0a0); font-size: 12px; }
 .workspace-mention span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.workspace-compose-surface { min-height: 152px; padding: 16px 16px 12px; border: 1px solid #ffffff18; border-radius: 12px; background: var(--canvas-bg); transition: border-color var(--canvas-duration) var(--canvas-ease); }
+.workspace-compose-surface { container-type: inline-size; container-name: compose; min-height: 152px; padding: 16px 16px 12px; border: 1px solid #ffffff18; border-radius: 12px; background: var(--canvas-bg); transition: border-color var(--canvas-duration) var(--canvas-ease); }
 .workspace-compose-surface:focus-within { border-color: var(--canvas-accent); }
 .workspace-compose-surface > textarea { display: block; width: 100%; height: 74px; min-height: 74px; max-height: 144px; padding: 0; border: 0; outline: none; resize: none; background: transparent; color: var(--canvas-text, #e8e8e8); font-size: 16px; line-height: 1.7; }
 .workspace-compose-surface > textarea::placeholder { color: #919191; }
 .workspace-compose-surface > textarea:focus-visible { outline: var(--canvas-focus-ring); outline-offset: 4px; }
-.workspace-compose-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.workspace-compose-controls { display: flex; align-items: center; flex-wrap: nowrap; gap: 2px; min-width: 0; margin-top: 8px; }
+.workspace-compose-controls .workspace-compose-icon,
+.workspace-compose-controls .composer-mic,
+.workspace-compose-controls .workspace-send { flex-shrink: 0; }
+.workspace-compose-controls .creation-mode-trigger { flex: 0 0 auto; }
+.workspace-mode-menu .workspace-compose-menu-label { padding: 8px 12px 4px; color: #8d8d8d; font-size: 12px; font-weight: 400; }
+.workspace-compose-menu-item > span { flex: 1; min-width: 0; }
+.workspace-compose-menu-item strong { display: block; font-size: 14px; font-weight: 400; }
+.workspace-compose-menu-item small { display: block; color: #a0a0a0; font-size: 12px; line-height: 1.5; white-space: normal; }
+.workspace-mode-menu .workspace-compose-menu-item[role=menuitemradio] { position: relative; padding-left: 32px; }
+.workspace-mode-menu .workspace-compose-menu-item[role=menuitemradio] > span:first-child { position: absolute; left: 8px; display: grid; place-items: center; width: 16px; height: 16px; flex: none; }
 .workspace-mode-trigger { min-width: 0; }
 .workspace-compose-icon, .workspace-mode-trigger { display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: #b0b0b0; font-size: 13px; }
 .workspace-compose-icon { width: 36px; justify-content: center; padding: 0; }
@@ -202,3 +212,28 @@
 .canvas-agent-tool-list > li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .canvas-agent-tool-list > li > span:last-child { flex: none; color: var(--canvas-text-muted, #a6a6a6); }
 .canvas-agent-tool-list > li > .has-issue { color: #e3b88d; }
+@container compose (max-width: 330px) {
+ .workspace-compose-controls .workspace-compose-icon,
+ .workspace-compose-controls .composer-mic,
+ .workspace-compose-controls .workspace-send,
+ .workspace-v2.workspace-start .workspace-assistant.is-initial .workspace-compose-controls .workspace-compose-icon,
+ .workspace-v2.workspace-start .workspace-assistant.is-initial .workspace-compose-controls .workspace-send {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+ }
+ .workspace-compose-controls .creation-mode-trigger { min-height: 36px; padding-inline: 8px; }
+}
+@container compose (max-width: 300px) {
+ .workspace-compose-controls .creation-mode-trigger { justify-content: center; width: 36px; padding: 0; }
+ .workspace-compose-controls .creation-mode-label,
+ .workspace-compose-controls .creation-mode-trigger > svg:last-child { display: none; }
+ .workspace-compose-count { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+@container compose (max-width: 240px) {
+ .workspace-compose-controls .workspace-compose-icon,
+ .workspace-compose-controls .composer-mic,
+ .workspace-compose-controls .workspace-send,
+ .workspace-compose-controls .creation-mode-trigger { width: 32px; min-width: 32px; height: 32px; min-height: 32px; }
+}

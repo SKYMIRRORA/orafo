@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-27T02:02:05.135Z",
+  "generatedAt": "2026-10-27T02:37:33.072Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "9555edf53eda6db985aeca76a887faae91fa36dad8541281d168e0b039871e8d"
+      "sha256": "77cb40f87965b88437d56233b394b1b6eae6723bc8bea467f47547d07d4f9fee"
     },
     {
       "path": "CLAUDE.md",
@@ -90,7 +90,7 @@
     {
       "path": "CONTRIBUTING.md",
       "label": "操作细项引用依据",
-      "sha256": "031d0e824d105ce617693c98d06943b85b13bf362296bd83effdbda103f2e8b5"
+      "sha256": "9227611be3e08fef7e1b1c2bb6c79d2b9e197f429117dd5438de46f515b23e14"
     },
     {
       "path": "docs/design/2026-10-20-model-management.md",
