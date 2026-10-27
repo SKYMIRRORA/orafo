@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T03:41:45.628Z",
+  "updatedAt": "2026-10-27T03:46:53.754Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2090,11 +2090,14 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/account-card-pages-20261027",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "0497六页分别呈现与知识文库已正常合入，本轮类型/2825构建与3条三宽只读真浏览器通过；实际主站1d09/045元信息与682/672/10范围已核。原作者额外7份完整页面/用户回执仍待其Git收口，旧fa/ed不当本轮证据。",
-      "updatedAt": "2026-10-27T03:41:45.628Z",
+      "nextAction": "六页按用途独立设计及知识库文库索引已完成，源码0497da2c正常主线交付并双ref回读；本机1d09d812已实核六页，用户视觉待评阅。文档回执D沿正常Git历史，不把本机兼容overlay当整包API部署。 本轮合后三条只读UI再验已过，随D2登记两机源码接收。",
+      "updatedAt": "2026-10-27T03:46:53.754Z",
       "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
       "visibility": {
-        "required": true
+        "required": true,
+        "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+        "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
+        "observedAt": "2026-10-27T03:22:12.381Z"
       },
       "requiredReceivers": [
         "current",
