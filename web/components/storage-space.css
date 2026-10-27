@@ -92,4 +92,86 @@
 @media(prefers-reduced-motion:reduce){.storage-spin{animation:none}}
 .storage-files,.storage-uploads{min-width:0;padding:24px}
 .storage-upload-list{display:grid;gap:12px}
+/* Storage is a quota-and-files tool, with a compact cyan instrument panel. */
+.storage-space.account-card-surface {
+ --account-surface-page:#111d23;
+ --account-surface-card:#18262d;
+ --account-surface-raised:#20353d;
+ --account-surface-border:#35515b;
+ --account-surface-text:#e9f4f6;
+ --account-surface-muted:#adc5cc;
+ --account-surface-subtle:#87a6b0;
+ --account-surface-focus:#87d8e8;
+ --storage-accent:#8cdae8;
+ --storage-rule:#2c4650;
+}
+.storage-space.account-card-surface .storage-heading { align-items:center;gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--storage-rule); }
+.storage-space.account-card-surface .storage-heading h1 { color:#e9f4f6;letter-spacing:-.02em; }
+.storage-space.account-card-surface .storage-heading .storage-text-button { color:var(--storage-accent); }
+.storage-space.account-card-surface .storage-icon-button { border-radius:10px;background:#1e333d; }
+.storage-space.account-card-surface .storage-capacity { display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr);column-gap:32px;padding:28px;border-radius:18px;background:#17262d; }
+.storage-space.account-card-surface .storage-capacity-top { grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;color:#d3e7ed; }
+.storage-space.account-card-surface .storage-capacity-top>span:first-child svg { color:var(--storage-accent); }
+.storage-space.account-card-surface .storage-capacity-top>span:last-child { color:var(--account-surface-subtle);font-variant-numeric:tabular-nums;text-align:left; }
+.storage-space.account-card-surface .storage-meter { grid-column:1;grid-row:2;height:8px;margin:20px 0 0;background:#30444d;border-radius:4px; }
+.storage-space.account-card-surface .storage-meter-used,.storage-space.account-card-surface .storage-dot-used { background:#72d4e4; }
+.storage-space.account-card-surface .storage-meter-reserved,.storage-space.account-card-surface .storage-dot-reserved { background:#7194ac; }
+.storage-space.account-card-surface .storage-meter.is-over .storage-meter-used { background:#efaa9c; }
+.storage-space.account-card-surface .storage-dot-free { background:#69b6a8; }
+.storage-space.account-card-surface .storage-numbers { grid-column:2;grid-row:1/span 2;gap:12px;align-items:stretch; }
+.storage-space.account-card-surface .storage-numbers>div { display:flex;flex-direction:column;justify-content:center;padding:16px 12px;border-color:#35535e;border-radius:12px;background:#1d333d; }
+.storage-space.account-card-surface .storage-numbers>div:last-child { grid-column:auto;background:#1b3435;border-color:#355c5b; }
+.storage-space.account-card-surface .storage-numbers dd { color:#e4f7fa;font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.025em; }
+.storage-space.account-card-surface .storage-capacity>.storage-warning { grid-column:1/-1; }
+.storage-space.account-card-surface .storage-capacity-bottom { grid-column:1/-1;gap:16px;margin-top:24px;border-top-color:var(--storage-rule); }
+.storage-space.account-card-surface .storage-tabs { gap:4px;margin-top:24px;border-radius:10px;background:#142129;border-color:#304b58;padding:4px; }
+.storage-space.account-card-surface .storage-tabs>button { padding:8px 20px;border-radius:7px;background:transparent; }
+.storage-space.account-card-surface .storage-tabs>button[aria-pressed=true] { color:#d7f4fb;background:#2a4c5d;box-shadow:0 1px 3px #0002; }
+.storage-space.account-card-surface :is(.storage-files,.storage-uploads) { border-radius:16px;background:#16232b; }
+.storage-space.account-card-surface .storage-file-toolbar { gap:12px;padding-bottom:16px;border-bottom:1px solid var(--storage-rule); }
+.storage-space.account-card-surface :is(.storage-search,.storage-file-toolbar select,.storage-upload-heading select) { background:#102028;border-color:#3b5e6b;border-radius:8px; }
+.storage-space.account-card-surface .storage-search input::placeholder { color:#86a4af; }
+.storage-space.account-card-surface .storage-search-submit { border:1px solid #48798d;border-radius:8px;background:#254d60;color:#d7f3fc!important; }
+.storage-space.account-card-surface .storage-scope { color:var(--account-surface-subtle); }
+.storage-space.account-card-surface .storage-file-columns { border:0;border-bottom:1px solid #375563;border-radius:0;background:#1c303b;color:#9ebcca; }
+.storage-space.account-card-surface .storage-file-row { border-bottom-color:#2b424c; }
+.storage-space.account-card-surface .storage-file-row:hover { background:#1a2e39; }
+.storage-space.account-card-surface .storage-file-name>svg { color:#85ccdf; }
+.storage-space.account-card-surface .storage-file-preview:hover strong { color:#a4e5f2; }
+.storage-space.account-card-surface .storage-file-name span,.storage-space.account-card-surface .storage-file-row>span,.storage-space.account-card-surface .storage-file-row time { color:#98b5c2; }
+.storage-space.account-card-surface .storage-file-open { color:#a8dcea!important; }
+.storage-space.account-card-surface .storage-file-open:hover { background:#294553; }
+.storage-space.account-card-surface .storage-upload-row { background:#1c303a;border-color:#3a5865;border-radius:10px; }
+.storage-space.account-card-surface .storage-upload-heading p { color:var(--account-surface-subtle); }
+.storage-space.account-card-surface :is(.storage-upload-actions>button,.storage-upload-progress,.storage-upload-notice) { color:#abdfeb; }
+.storage-space.account-card-surface .storage-upload-actions>button:last-child { color:#a7bac2; }
+.storage-space.account-card-surface .storage-more { border-color:#416674;background:#203c49;color:#cae9f2!important; }
+.storage-space.account-card-surface .storage-empty>svg { color:#91d1e2;background:#203b48;border-color:#416372;border-radius:12px; }
+.storage-space.account-card-surface .storage-empty button { border-color:#416674;background:#203a48;color:#cce9f3; }
+.storage-space.account-card-surface .storage-error { background:#342828;border-color:#795a59;color:#f0c0b9; }
+.storage-space.account-card-surface .storage-error button { color:#ffd2c9; }
+@media(max-width:900px) {
+ .storage-space.account-card-surface .storage-capacity { grid-template-columns:minmax(0,1fr);padding:24px; }
+ .storage-space.account-card-surface .storage-capacity-top { grid-column:1;grid-row:auto;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap; }
+ .storage-space.account-card-surface .storage-meter { grid-column:1;grid-row:auto;margin:20px 0; }
+ .storage-space.account-card-surface .storage-numbers { grid-column:1;grid-row:auto; }
+}
+@media(max-width:650px) {
+ .storage-space.account-card-surface .storage-heading { padding-bottom:16px;margin-bottom:16px;align-items:flex-start; }
+ .storage-space.account-card-surface :is(.storage-capacity,.storage-files,.storage-uploads) { padding:16px; }
+ .storage-space.account-card-surface .storage-numbers { grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
+ .storage-space.account-card-surface .storage-numbers>div { padding:12px 8px; }
+ .storage-space.account-card-surface .storage-numbers>div:last-child { grid-column:auto;padding-top:12px;border:1px solid #355c5b; }
+ .storage-space.account-card-surface .storage-numbers dt { gap:4px;font-size:11px; }
+ .storage-space.account-card-surface .storage-numbers dd { font-size:18px;line-height:26px; }
+ .storage-space.account-card-surface .storage-capacity-bottom { margin-top:20px; }
+ .storage-space.account-card-surface .storage-tabs>button { padding-inline:16px; }
+ .storage-space.account-card-surface .storage-file-toolbar { display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-bottom:12px; }
+ .storage-space.account-card-surface .storage-search { grid-column:1;grid-row:1;width:100%;box-sizing:border-box;min-width:0; }
+ .storage-space.account-card-surface .storage-search-submit { grid-column:2;grid-row:1;min-width:56px;white-space:nowrap; }
+ .storage-space.account-card-surface .storage-file-toolbar>label:not(.storage-search) { grid-column:1/-1;display:block;width:100%;min-width:0; }
+ .storage-space.account-card-surface .storage-file-toolbar select { display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box; }
+ .storage-space.account-card-surface .storage-file-columns { display:none; }
+ .storage-space.account-card-surface .storage-file-row { padding-inline:4px; }
+}
 @media(max-width:650px){.storage-space{padding:24px 16px 40px}.storage-heading{flex-wrap:wrap}.storage-heading>div:last-child{gap:12px}.storage-capacity,.storage-files,.storage-uploads{padding:16px}.storage-numbers>div{padding:12px}.storage-numbers>div:last-child{border:1px solid var(--account-surface-border);padding-top:12px}.storage-file-toolbar{margin-top:0}.storage-file-columns{display:none}.storage-file-row{padding:16px 0}.storage-upload-heading{margin-top:0}.storage-upload-row{padding:12px}.storage-error{gap:8px;padding:12px}.storage-tabs{margin-top:24px}.storage-upload-actions{padding-left:0;flex-wrap:wrap}}

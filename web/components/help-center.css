@@ -98,106 +98,132 @@
 @media(max-width:640px){.help-docs-header{padding:0 10px;gap:6px}.help-brand>svg{width:22px;height:22px}.help-brand>span:last-child{font-size:13px}.help-docs-tabs{gap:26px;padding:0 20px}.help-home{padding:28px 22px 30px}.help-home h1,.help-article>h1{font-size:28px;line-height:40px}.help-home-intro{font-size:14px;line-height:26px;margin-top:12px}.help-start-section{margin-top:32px}.help-start-section>h2,.help-questions>h2{font-size:20px}.help-start-grid{grid-template-columns:1fr;gap:14px}.help-start-card{padding:21px 22px 17px}.help-start-card h3{margin-top:15px}.help-start-card>p{min-height:0;margin-bottom:11px}.help-start-card button{min-height:42px}.help-questions{margin-top:32px}.help-questions>div{grid-template-columns:1fr}.help-questions button{min-height:62px}.help-home-search-note{justify-content:flex-start;padding:20px 0 0;font-size:11px}.help-article-layout{padding:20px 22px 30px;gap:22px}.help-article-tools{gap:8px;margin-bottom:15px}.help-copy{min-width:32px;min-height:34px;padding:5px 7px}.help-copy>span{display:none}.help-breadcrumb{font-size:11px;gap:4px}.help-article-summary{font-size:14px;line-height:26px;margin:14px 0 24px}.help-article .markdown-content{font-size:15px;line-height:1.85}.help-article .markdown-content h2{font-size:21px;margin-top:32px}.help-pagination{gap:10px}.help-pagination button{padding:12px;min-height:94px}.help-pagination strong{font-size:12px;line-height:21px}.help-related{margin-top:34px}.help-related button{min-height:44px}.help-search-dialog[data-slot="dialog-content"]{width:calc(100vw - 24px);top:18px;max-height:calc(100dvh - 36px);border-radius:11px!important}.help-search-field{padding:10px 10px 10px 14px;gap:7px;min-height:66px}.help-search-field input{font-size:14px}.help-search-field>.help-icon-button{width:32px;height:42px}.help-search-results{padding:7px 7px 10px}.help-search-results>button{gap:10px;padding:12px 10px;min-height:100px}.help-search-results>button>svg:last-child{display:none}.help-search-results strong{font-size:13px}.help-search-footer{gap:13px;padding:10px 12px}.help-page-footer{margin-top:24px}}
 @media(prefers-reduced-motion:reduce){.help-center *,.help-search-dialog *,.help-nav-sheet *{scroll-behavior:auto;transition:none!important}}
 
-/* Account-card presentation keeps the documentation tree and reader behavior intact. */
-.help-center.account-card-surface,.help-search-dialog.account-card-surface,.help-nav-sheet.account-card-surface{--help-bg:var(--account-surface-page,#171717);--help-surface:var(--account-surface-card,#1e1e1e);--help-text:var(--account-surface-text,#f1eee8);--help-ink:#d3d0c9;--help-muted:var(--account-surface-muted,#aaa69e);--help-line:var(--account-surface-border,#424242);--help-accent:var(--account-surface-gold,#d8bc82);--help-selected:#30291d;color:var(--help-text);color-scheme:dark;font-family:var(--font-sans,sans-serif)}
-.help-docs-backdrop{background:#171717}
+/* A documentation reading room: quiet navigation, a clear paper-like reader and mint wayfinding. */
+.help-center.account-card-surface,.help-search-dialog.account-card-surface,.help-nav-sheet.account-card-surface{--help-bg:#141a16;--help-surface:#1b231e;--help-text:#e5e9e2;--help-ink:#cbd4cc;--help-muted:#98a69c;--help-line:#344139;--help-accent:#a2d6be;--help-selected:#213b2d;color:var(--help-text);color-scheme:dark;font-family:var(--font-sans,sans-serif)}
+.help-docs-backdrop{background:#141a16}
 .help-center.account-card-surface .help-docs-header{background:var(--help-surface)}
 .help-center.account-card-surface .help-brand-divider{background:var(--help-line)}
 .help-center.account-card-surface .help-docs-tabs{background:var(--help-bg)}
 .help-center.account-card-surface .help-docs-tabs :is(button,a){color:var(--help-muted)}
 .help-center.account-card-surface .help-docs-tabs .is-active{color:var(--help-text)}
-.help-center.account-card-surface .help-search-trigger{border-color:var(--help-line);background:#252525;color:var(--help-muted);border-radius:10px}
-.help-center.account-card-surface .help-search-trigger:hover{border-color:#706044;background:#2a2926}
+.help-center.account-card-surface .help-search-trigger{border-color:var(--help-line);background:#1d2922;color:var(--help-muted);border-radius:10px}
+.help-center.account-card-surface .help-search-trigger:hover{border-color:#557b65;background:#26372c}
 .help-center.account-card-surface .help-search-trigger kbd{border-color:var(--help-line);background:var(--help-surface);color:var(--help-muted)}
 .help-center.account-card-surface .help-return{color:var(--help-muted)}
 :is(.help-center,.help-search-dialog,.help-nav-sheet).account-card-surface .help-icon-button{color:var(--help-muted)}
-:is(.help-center,.help-search-dialog,.help-nav-sheet).account-card-surface .help-icon-button:hover{background:#2a2926;color:var(--help-text)}
-.help-center.account-card-surface .help-sidebar{margin:16px 0 16px 16px;padding:16px 12px;border:1px solid var(--help-line);border-radius:var(--account-surface-radius,17px);background:var(--help-surface);scrollbar-color:#56534d transparent}
-:is(.help-center,.help-nav-sheet).account-card-surface .help-tree-home{color:#d2ccc0}
-:is(.help-center,.help-nav-sheet).account-card-surface .help-tree-group{color:#ded9cf}
+:is(.help-center,.help-search-dialog,.help-nav-sheet).account-card-surface .help-icon-button:hover{background:#26372c;color:var(--help-text)}
+.help-center.account-card-surface .help-sidebar{margin:16px 0 16px 16px;padding:16px 12px;border:1px solid var(--help-line);border-radius:var(--account-surface-radius,17px);background:var(--help-surface);scrollbar-color:#425b4b transparent}
+:is(.help-center,.help-nav-sheet).account-card-surface .help-tree-home{color:#cddbd0}
+:is(.help-center,.help-nav-sheet).account-card-surface .help-tree-group{color:#dbe6dc}
 :is(.help-center,.help-nav-sheet).account-card-surface .help-tree-group svg{color:var(--help-muted)}
 :is(.help-center,.help-nav-sheet).account-card-surface .help-tree-section>div{border-color:var(--help-line)}
 :is(.help-center,.help-nav-sheet).account-card-surface .help-tree-article{color:var(--help-muted)}
-:is(.help-center,.help-nav-sheet).account-card-surface :is(.help-tree-home,.help-tree-article):hover{background:#2a2926;color:var(--help-text)}
+:is(.help-center,.help-nav-sheet).account-card-surface :is(.help-tree-home,.help-tree-article):hover{background:#26372c;color:var(--help-text)}
 :is(.help-center,.help-nav-sheet).account-card-surface :is(.help-tree-home,.help-tree-article)[aria-current="page"]{background:var(--help-selected);color:var(--help-accent)}
 .help-center.account-card-surface .help-sidebar-note{color:var(--help-muted)}
-.help-center.account-card-surface .help-reader{background:var(--help-bg);scrollbar-color:#56534d transparent}
+.help-center.account-card-surface .help-reader{background:var(--help-bg);scrollbar-color:#425b4b transparent}
 .help-center.account-card-surface .help-home{padding:32px 40px 40px}
-.help-center.account-card-surface .help-home-heading{padding:28px;border:1px solid #625337;border-radius:var(--account-surface-radius-outer,22px);background:linear-gradient(130deg,#2c2618,#30291d)}
-.help-center.account-card-surface .help-home-breadcrumb{color:#c5b28e}
-.help-center.account-card-surface .help-home-heading h1{color:#f4ebda}
-.help-center.account-card-surface .help-home-intro{margin-top:12px;color:#c8bda8;font-size:16px;line-height:28px}
+.help-center.account-card-surface .help-home-heading{padding:28px;border:1px solid #3c5b48;border-radius:var(--account-surface-radius-outer,22px);background:linear-gradient(130deg,#1e3025,#213b2d)}
+.help-center.account-card-surface .help-home-breadcrumb{color:#9dc3aa}
+.help-center.account-card-surface .help-home-heading h1{color:#e5ede3}
+.help-center.account-card-surface .help-home-intro{margin-top:12px;color:#b0c4b5;font-size:16px;line-height:28px}
 .help-center.account-card-surface :is(.help-start-section,.help-questions){margin-top:28px}
 .help-center.account-card-surface :is(.help-start-section,.help-questions)>h2{color:var(--help-text);font-size:20px;line-height:28px}
-.help-center.account-card-surface .help-start-card{--card-ink:#d4c29b;--card-fill:#2b2923;padding:24px 22px 20px;border-color:var(--help-line);border-radius:var(--account-surface-radius,17px);background:var(--help-surface)}
-.help-center.account-card-surface .help-start-card:hover{border-color:#776341}
+.help-center.account-card-surface .help-start-card{--card-ink:#a8cfb7;--card-fill:#24362a;padding:24px 22px 20px;border-color:var(--help-line);border-radius:var(--account-surface-radius,17px);background:var(--help-surface)}
+.help-center.account-card-surface .help-start-card:hover{border-color:#557a63}
 .help-center.account-card-surface .help-start-card h3{color:var(--help-text);font-size:18px;line-height:28px}
 .help-center.account-card-surface .help-start-card>p{color:var(--help-muted);font-size:14px;line-height:24px}
 .help-center.account-card-surface .help-start-card button{color:var(--help-accent);font-size:14px}
-.help-center.account-card-surface .help-start-card button svg{color:#b59b6a}
-.help-center.account-card-surface .help-start-card button:hover{color:#f0d5a1}
+.help-center.account-card-surface .help-start-card button svg{color:#8cb39a}
+.help-center.account-card-surface .help-start-card button:hover{color:#c7ebd1}
 .help-center.account-card-surface .help-questions{padding:24px;border:1px solid var(--help-line);border-radius:var(--account-surface-radius,17px);background:var(--help-surface)}
 .help-center.account-card-surface .help-questions>h2{margin-bottom:12px}
-.help-center.account-card-surface .help-questions button{min-height:54px;border-color:var(--help-line);color:#d2cec5;font-size:14px;line-height:24px}
+.help-center.account-card-surface .help-questions button{min-height:54px;border-color:var(--help-line);color:#cdd9ce;font-size:14px;line-height:24px}
 .help-center.account-card-surface .help-questions button>svg{color:var(--help-muted)}
 .help-center.account-card-surface .help-home-search-note{padding:16px;margin-top:20px;border:1px solid var(--help-line);border-radius:var(--account-surface-radius,17px);background:var(--help-surface);color:var(--help-muted)}
 .help-center.account-card-surface .help-page-footer{color:var(--help-muted)}
 .help-center.account-card-surface .help-article-layout{gap:24px;padding:32px}
 .help-center.account-card-surface .help-article{padding:28px;border:1px solid var(--help-line);border-radius:var(--account-surface-radius-outer,22px);background:var(--help-surface)}
 .help-center.account-card-surface :is(.help-breadcrumb,.help-breadcrumb svg){color:var(--help-muted)}
-.help-center.account-card-surface .help-breadcrumb button{color:#c5beb2}
-.help-center.account-card-surface .help-copy{min-height:36px;border-color:var(--help-line);border-radius:10px;background:#272727;color:#d8d1c4}
-.help-center.account-card-surface .help-copy:hover{background:#30291d;border-color:#776341;color:#f0d5a1}
-.help-center.account-card-surface .help-article-summary{color:#bbb5aa;font-size:16px;line-height:28px}
-.help-center.account-card-surface .help-copy-status{color:#e1c087}
-.help-center.account-card-surface .help-article .markdown-content{--md-heading:#f1ede5;--md-ink:#d3d0c9;--md-muted:#aaa69e;--md-quiet:#969188;--md-line:#424242;--md-surface:#272727;--md-accent:var(--help-accent);font-size:16px;line-height:1.8}
-.help-center.account-card-surface .help-article .markdown-content strong{color:#f0eadd}
-.help-center.account-card-surface .help-article .markdown-content :is(a,.markdown-anchor){color:var(--help-accent);text-decoration-color:#7d6b47}
-.help-center.account-card-surface .help-article .markdown-content blockquote{border-color:#8a7145;background:#2b271e;color:#d3c2a3}
-.help-center.account-card-surface .help-article .markdown-content :not(pre)>code{border-color:#47443d;background:#2b2a27;color:#e0d6c5}
-.help-center.account-card-surface .help-article .markdown-content th{background:#292929;color:#eee8dc}
+.help-center.account-card-surface .help-breadcrumb button{color:#bbccbf}
+.help-center.account-card-surface .help-copy{min-height:36px;border-color:var(--help-line);border-radius:10px;background:#233127;color:#c9dbcc}
+.help-center.account-card-surface .help-copy:hover{background:#213b2d;border-color:#557a63;color:#c7ebd1}
+.help-center.account-card-surface .help-article-summary{color:#aebeaf;font-size:16px;line-height:28px}
+.help-center.account-card-surface .help-copy-status{color:#b4d5be}
+.help-center.account-card-surface .help-article .markdown-content{--md-heading:#e6ede3;--md-ink:#cbd4cc;--md-muted:#98a69c;--md-quiet:#8b9f90;--md-line:#344139;--md-surface:#233127;--md-accent:var(--help-accent);font-size:16px;line-height:1.8}
+.help-center.account-card-surface .help-article .markdown-content strong{color:#e5eee2}
+.help-center.account-card-surface .help-article .markdown-content :is(a,.markdown-anchor){color:var(--help-accent);text-decoration-color:#739d82}
+.help-center.account-card-surface .help-article .markdown-content blockquote{border-color:#5b9673;background:#21372a;color:#bdd6c3}
+.help-center.account-card-surface .help-article .markdown-content :not(pre)>code{border-color:#405448;background:#26352b;color:#d1e2d4}
+.help-center.account-card-surface .help-article .markdown-content th{background:#243329;color:#e1ecde}
 .help-center.account-card-surface .help-article .markdown-content :is(td,th){border-color:var(--help-line)}
-.help-center.account-card-surface .help-article .markdown-content .markdown-codeblock{background:#171717;border-color:var(--help-line)}
-.help-center.account-card-surface .help-article .markdown-content .markdown-code-header{background:#252525;border-color:var(--help-line);color:var(--help-muted)}
-.help-center.account-card-surface .help-article .markdown-content .markdown-code-header button{background:#30291d;border-color:#6a5838;color:#e1c58f}
-.help-center.account-card-surface .help-article .markdown-content :is(pre,pre code){background:#171717;color:#d9d2c6}
-.help-center.account-card-surface .help-article .markdown-action{text-decoration-color:#7d6b47}
-.help-center.account-card-surface :is(.help-article .markdown-action,.help-related button,.help-breadcrumb button,.help-context-link,.help-home-search-note button):hover{color:#f0d5a1}
-.help-center.account-card-surface .help-action-notice{background:#2c261b;color:#dfcba4;border-color:#655337}
-.help-center.account-card-surface .help-action-notice.is-error{background:#30251b;color:#e4c397}
-.help-center.account-card-surface .help-action-notice button{background:#1e1e1e;border-color:#76613d;border-radius:10px}
+.help-center.account-card-surface .help-article .markdown-content .markdown-codeblock{background:#141a16;border-color:var(--help-line)}
+.help-center.account-card-surface .help-article .markdown-content .markdown-code-header{background:#1d2922;border-color:var(--help-line);color:var(--help-muted)}
+.help-center.account-card-surface .help-article .markdown-content .markdown-code-header button{background:#213b2d;border-color:#466e54;color:#bedcc7}
+.help-center.account-card-surface .help-article .markdown-content :is(pre,pre code){background:#141a16;color:#cadbcd}
+.help-center.account-card-surface .help-article .markdown-action{text-decoration-color:#739d82}
+.help-center.account-card-surface :is(.help-article .markdown-action,.help-related button,.help-breadcrumb button,.help-context-link,.help-home-search-note button):hover{color:#c7ebd1}
+.help-center.account-card-surface .help-action-notice{background:#22382b;color:#c4dec9;border-color:#45634f}
+.help-center.account-card-surface .help-action-notice.is-error{background:#30281f;color:#e6cba7}
+.help-center.account-card-surface .help-action-notice button{background:#1b231e;border-color:#54735e;border-radius:10px}
 .help-center.account-card-surface .help-related>h2{color:var(--help-muted)}
-.help-center.account-card-surface .help-related button>svg:last-child{color:#ad9870}
-.help-center.account-card-surface .help-pagination button{border-color:var(--help-line);border-radius:var(--account-surface-radius,17px);background:#252525;color:#c5beb1}
-.help-center.account-card-surface .help-pagination button:hover{border-color:#776341;background:#2b271f}
+.help-center.account-card-surface .help-related button>svg:last-child{color:#95b49e}
+.help-center.account-card-surface .help-pagination button{border-color:var(--help-line);border-radius:var(--account-surface-radius,17px);background:#1d2922;color:#bacfbe}
+.help-center.account-card-surface .help-pagination button:hover{border-color:#557a63;background:#25372b}
 .help-center.account-card-surface .help-pagination button>span{color:var(--help-muted)}
-.help-center.account-card-surface .help-pagination strong{color:#e2cfab}
+.help-center.account-card-surface .help-pagination strong{color:#c9e0cd}
 .help-center.account-card-surface .help-outline{padding:16px;border:1px solid var(--help-line);border-radius:var(--account-surface-radius,17px);background:var(--help-surface)}
-.help-center.account-card-surface .help-outline nav{padding-left:12px;border-color:#595040}
-.help-center.account-card-surface .help-outline :is(p,.help-outline-toggle){color:#d7d0c3}
+.help-center.account-card-surface .help-outline nav{padding-left:12px;border-color:#3c5b47}
+.help-center.account-card-surface .help-outline :is(p,.help-outline-toggle){color:#c7d8ca}
 .help-center.account-card-surface .help-outline nav button{color:var(--help-muted)}
 .help-center.account-card-surface .help-outline nav button[aria-current="location"],.help-center.account-card-surface .help-outline nav button:hover{color:var(--help-accent)}
 .help-search-overlay{background:#0009;backdrop-filter:blur(3px)}
 .help-search-dialog.account-card-surface[data-slot="dialog-content"]{width:min(680px,calc(100vw - 24px));border-color:var(--help-line)!important;border-radius:var(--account-surface-radius-outer,22px)!important;background:var(--help-surface)!important;box-shadow:0 24px 80px #0007!important}
 .help-search-dialog.account-card-surface .help-search-field{color:var(--help-accent)}
-.help-search-dialog.account-card-surface .help-search-field:focus-within{box-shadow:inset 0 0 0 1px #9c8050}
+.help-search-dialog.account-card-surface .help-search-field:focus-within{box-shadow:inset 0 0 0 1px #649d7a}
 .help-search-dialog.account-card-surface .help-search-field input{color:var(--help-text)}
 .help-search-dialog.account-card-surface .help-search-field input::placeholder{color:var(--help-muted)}
 .help-search-dialog.account-card-surface .help-search-results>p{color:var(--help-muted)}
 .help-search-dialog.account-card-surface .help-search-results>button{border-radius:12px;background:transparent;color:var(--help-muted)}
-.help-search-dialog.account-card-surface .help-search-results>button[aria-selected="true"]{background:#30291d;color:var(--help-accent)}
-.help-search-dialog.account-card-surface .help-search-results>button:hover{background:#2b2924}
+.help-search-dialog.account-card-surface .help-search-results>button[aria-selected="true"]{background:#213b2d;color:var(--help-accent)}
+.help-search-dialog.account-card-surface .help-search-results>button:hover{background:#26372b}
 .help-search-dialog.account-card-surface .help-search-results small{color:var(--help-muted)}
 .help-search-dialog.account-card-surface .help-search-results strong{color:var(--help-text)}
-.help-search-dialog.account-card-surface .help-search-results>button>span>span{color:#b7b1a5}
+.help-search-dialog.account-card-surface .help-search-results>button>span>span{color:#a4bcac}
 .help-search-dialog.account-card-surface .help-search-empty{color:var(--help-accent)}
 .help-search-dialog.account-card-surface .help-search-empty h2{color:var(--help-text)}
 .help-search-dialog.account-card-surface .help-search-empty p{color:var(--help-muted)}
-.help-search-dialog.account-card-surface .help-search-empty button{border-color:#6b5838;border-radius:10px;background:#30291d;color:#e2c891}
+.help-search-dialog.account-card-surface .help-search-empty button{border-color:#4b6b55;border-radius:10px;background:#213b2d;color:#c3dfca}
 .help-search-dialog.account-card-surface .help-search-footer{color:var(--help-muted)}
-.help-search-dialog.account-card-surface .help-search-footer kbd{border-color:var(--help-line);background:#282828;color:#c8c1b4}
+.help-search-dialog.account-card-surface .help-search-footer kbd{border-color:var(--help-line);background:#27372c;color:#bbd1c1}
 .help-nav-sheet.account-card-surface[data-slot="dialog-content"]{border-right-color:var(--help-line)!important;border-radius:0 var(--account-surface-radius-outer,22px) var(--account-surface-radius-outer,22px) 0!important;background:var(--help-surface)!important;box-shadow:12px 0 48px #0007!important}
 @media(max-width:1200px){.help-center.account-card-surface .help-outline{position:static;padding:12px 16px}.help-center.account-card-surface .help-outline-toggle{padding:0;min-height:36px}.help-center.account-card-surface .help-outline nav{margin-bottom:4px}}
 @media(max-width:1000px){.help-center.account-card-surface .help-sidebar{display:none}.help-center.account-card-surface .help-home{padding:28px}.help-center.account-card-surface .help-search-trigger{border:0;background:transparent}}
 @media(max-width:640px){.help-center.account-card-surface .help-home{padding:20px 16px 28px}.help-center.account-card-surface .help-home-heading{padding:20px}.help-center.account-card-surface .help-home-intro{font-size:14px;line-height:24px}.help-center.account-card-surface .help-start-card{padding:20px}.help-center.account-card-surface .help-questions{padding:20px}.help-center.account-card-surface .help-article-layout{padding:16px;gap:16px}.help-center.account-card-surface .help-article{padding:20px}.help-center.account-card-surface .help-pagination{gap:12px}.help-center.account-card-surface .help-pagination button{padding:12px}.help-search-dialog.account-card-surface .help-search-footer{gap:12px;flex-wrap:wrap}}
 @media(max-width:390px){.help-center.account-card-surface .help-home{padding-inline:12px}.help-center.account-card-surface .help-home-heading{padding:20px 16px}.help-center.account-card-surface .help-article-layout{padding:12px}.help-center.account-card-surface .help-article{padding:16px}.help-center.account-card-surface .help-questions{padding:16px}}
+
+.help-center.account-card-surface,.help-search-dialog.account-card-surface,.help-nav-sheet.account-card-surface{--account-surface-focus:#a2d6be;--account-surface-border:#344139;--account-surface-card:#1b231e;--account-surface-text:#e5e9e2;--account-surface-muted:#98a69c}
+.help-center.account-card-surface .help-docs-header{background:#171e19}
+.help-center.account-card-surface .help-docs-tabs{background:#171e19}
+.help-center.account-card-surface .help-sidebar{margin:0;padding:24px 16px;border:0;border-right:1px solid var(--help-line);border-radius:0;background:#171e19}
+.help-center.account-card-surface .help-home{max-width:1080px;padding:40px}
+.help-center.account-card-surface .help-home-heading{max-width:720px;padding:0 0 32px;border:0;border-bottom:1px solid var(--help-line);border-radius:0;background:transparent}
+.help-center.account-card-surface .help-home-heading h1{font-size:30px;line-height:40px}
+.help-center.account-card-surface .help-home-intro{max-width:640px;color:#b3c0b5}
+.help-center.account-card-surface .help-start-card{border-radius:12px;background:#1b231e;box-shadow:none}
+.help-center.account-card-surface .help-start-icon{width:40px;height:40px;border-radius:8px;background:#243a2c;color:#acd6bc}
+.help-center.account-card-surface .help-questions{padding:24px 0 0;border:0;border-top:1px solid var(--help-line);border-radius:0;background:transparent}
+.help-center.account-card-surface .help-home-search-note{justify-content:flex-start;padding:16px 0;border:0;border-radius:0;background:transparent}
+.help-center.account-card-surface .help-article-layout{gap:32px;max-width:1120px;grid-template-columns:minmax(0,1fr) 176px;padding:32px 40px}
+.help-center.account-card-surface .help-article{padding:32px;border-color:#344139;border-radius:8px;background:#1b231e;box-shadow:0 8px 32px #0002}
+.help-center.account-card-surface .help-article-tools{padding-bottom:16px;border-bottom:1px solid var(--help-line)}
+.help-center.account-card-surface .help-outline{padding:16px 0 16px 16px;border:0;border-left:1px solid var(--help-line);border-radius:0;background:transparent}
+.help-center.account-card-surface .help-outline nav{padding-left:0;border:0}
+.help-center.account-card-surface .help-pagination button{border-radius:8px;background:#19241d}
+.help-center.account-card-surface .help-article .markdown-content{line-height:1.85}
+.help-center.account-card-surface .help-article .markdown-content h2{padding-top:8px}
+.help-search-dialog.account-card-surface[data-slot="dialog-content"]{border-radius:12px!important}
+@media(max-width:1200px){.help-center.account-card-surface .help-article-layout{display:flex;gap:20px;padding:28px 32px}.help-center.account-card-surface .help-outline{padding:0 0 16px;border-left:0;border-bottom:1px solid var(--help-line)}}
+@media(max-width:1000px){.help-center.account-card-surface .help-home{padding:32px}.help-center.account-card-surface .help-article-layout{padding:24px 32px}}
+@media(max-width:640px){.help-center.account-card-surface .help-home{padding:24px 20px}.help-center.account-card-surface .help-home-heading{padding:0 0 24px}.help-center.account-card-surface .help-home-heading h1{font-size:24px;line-height:32px}.help-center.account-card-surface .help-start-card{padding:20px}.help-center.account-card-surface .help-questions{padding:24px 0 0}.help-center.account-card-surface .help-article-layout{padding:16px;gap:16px}.help-center.account-card-surface .help-article{padding:20px}.help-center.account-card-surface .help-article-tools{flex-wrap:wrap}.help-center.account-card-surface .help-outline{padding:0 0 12px}}
+@media(max-width:390px){.help-center.account-card-surface .help-home{padding-inline:16px}.help-center.account-card-surface .help-article-layout{padding:12px}.help-center.account-card-surface .help-article{padding:16px}}

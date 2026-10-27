@@ -152,7 +152,7 @@ export default function KnowledgeLibrary({ onCreate, canManage = false, namespac
   finally { busyRef.current = ''; if (mounted.current) setBusy(''); }
  };
 
- return <div className="knowledge-library">
+ return <div className="knowledge-library knowledge-library-editorial">
   <header className="knowledge-heading"><div><h1>热梗知识库</h1><p>核验出处和时效。选最多 3 个梗，写成短剧。</p></div><FunctionHelp topic="knowledge" /><button type="button" className="knowledge-create-link" onClick={() => creativeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}><Clapperboard size={17} />写短剧</button></header>
   <section className="knowledge-discovery" aria-label="热梗更新状态">
    <div className="knowledge-discovery-copy"><strong>热梗观察</strong><span>{data?.refresh.lastSuccessAt ? `最近成功检查 ${formatKnowledgeTime(data.refresh.lastSuccessAt)}` : '尚未完成来源检查'}</span><small>来源检查时间不代表梗的流行时间，发现后需核验。</small></div>
