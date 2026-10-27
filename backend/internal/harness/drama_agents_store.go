@@ -18,6 +18,8 @@ import (
 // DramaTaskBinding is immutable admission metadata, not a second task state.
 // Revision fields are snapshots; current control commands use Production CAS.
 type DramaTaskBinding struct {
+	WritingPlan             *data.DramaWritingPlanPin    `json:"writingPlan,omitempty"`
+	OrdinaryWritingWorkflow int                          `json:"ordinaryWritingWorkflow,omitempty"`
 	TaskID                  string                       `json:"taskId"`
 	Generation              int                          `json:"generation"`
 	RoleID                  string                       `json:"roleId"`
@@ -149,6 +151,14 @@ func (r *Repository) dramaContextTx(ctx context.Context, tx pgx.Tx, run Run) (Dr
 	}
 	if e = CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); e != nil {
 		return b, e
+	}
+	if b.WritingPlan != nil {
+		if len(run.Scope.ObjectIDs) != 1 {
+			return b, invocationError("DRAMA_SCOPE_DENIED", "方案上下文必须固定原目标")
+		}
+		if e = validateWritingPlanPinTx(ctx, tx, run.Scope, p.ID, run.Scope.ObjectIDs[0], b.WritingPlan); e != nil {
+			return b, e
+		}
 	}
 	if len(run.Scope.ObjectIDs) != 1 {
 		return b, invocationError("DRAMA_SCOPE_DENIED", "项目记忆只适用于单一原任务目标")
@@ -301,6 +311,9 @@ func (r *Repository) SaveDramaFinalResult(ctx context.Context, run Run, step int
 	defer tx.Rollback(ctx)
 	b, e := r.dramaContextTx(ctx, tx, run)
 	if e != nil {
+		return "", e
+	}
+	if e = validateWritingPlanReadsTx(ctx, tx, b); e != nil {
 		return "", e
 	}
 	var exists bool

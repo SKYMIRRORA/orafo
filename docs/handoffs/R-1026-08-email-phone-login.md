@@ -30,6 +30,8 @@
 
 ## 实际修复与保留边界
 
+集成基线更新：提交前主线新增原生写作流程`ed8982e5`（含`139_drama_writing_plan_handoff.sql`），本任务在自己的独立分支正常合并、保双方源码和记录。登录迁移顺延为`140_contact_auth.sql`，原139登录仅本轮先前隔离测试使用、未共享部署；最终按140新库复验。初始功能提交`edcdccbf`保留，不改写主线历史。合后重新生成双方OpenAPI/类型/CLI目录与功能投影，再做构建及回归。
+
 复跑：根目录`npm run build`、`npm run test -w orafo-web`、`npm run test:cli`，登录专用浏览器套件运行`npx playwright test -c e2e/contact-auth.config.ts`（先由该配置构建独立夹具，不混进默认共享主站e2e）。后端在`backend`下运行`go test ./internal/contactdelivery -count=1`；data/httpapi真实专项先设置专用`ORAFO_TEST_DATABASE_URL`再运行`go test ./internal/data ./internal/httpapi -run 'TestContact|TestLogin|TestRegister|TestSession|TestHTTPOptionalRegistration|TestInvitations|TestInvitationExpiry' -count=1`，不得指向用户运行数据库。
 
 - 私有绑定/解除输错密码或验证码不再触发全局401会话恢复，使用`contact_verification_failed`业务400；当前会话和草稿保持。

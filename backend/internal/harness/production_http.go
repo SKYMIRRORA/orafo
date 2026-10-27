@@ -58,7 +58,24 @@ func (s *Service) productionRoutes(r chi.Router) {
 			writeError(w, e)
 			return
 		}
-		writeJSON(w, 200, map[string]any{"plans": plans})
+		rows.Close()
+		visible := make([]ProductionPlan, 0, len(plans))
+		restricted := 0
+		for _, p := range plans {
+			if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+				if err := s.authorizeProfessionalPlanHTTP(r, p.ID); err != nil {
+					var denied *RuntimeError
+					if errors.As(err, &denied) && denied.Code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" {
+						restricted++
+						continue
+					}
+					writeError(w, err)
+					return
+				}
+			}
+			visible = append(visible, p)
+		}
+		writeJSON(w, 200, map[string]any{"plans": visible, "restrictedProfessionalPlans": restricted})
 	})
 	r.Post("/plans", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
@@ -110,6 +127,12 @@ func (s *Service) productionRoutes(r chi.Router) {
 		if e = productionAuthority(r.Context(), s.Repo.Pool, p.Scope, actor, false); e != nil {
 			writeError(w, e)
 			return p, "", false
+		}
+		if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+			if e = s.authorizeProfessionalPlanHTTP(r, p.ID); e != nil {
+				writeError(w, e)
+				return p, "", false
+			}
 		}
 		return p, actor, true
 	}

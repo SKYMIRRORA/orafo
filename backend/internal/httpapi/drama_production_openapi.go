@@ -44,6 +44,10 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		}
 	}
 	sort.Strings(taskTypes)
+	schemas[prefix+"WritingPlanContext"] = obj(domain.Row{
+		"schemaVersion": domain.Row{"type": "integer", "const": 1},
+		"artifactId":    id, "reviewArtifactId": id,
+	}, "schemaVersion", "artifactId", "reviewArtifactId")
 	schemas[prefix+"PrepareRequest"] = obj(domain.Row{
 		"projectId": id, "branchId": bodyOptionalID, "commandId": id,
 		"planId": bodyOptionalID, "expectedPlanRevision": optionalRevision,
@@ -53,13 +57,24 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"expectedPolicyDigest": nullable(domain.Row{"anyOf": []domain.Row{hash, {"type": "string", "const": ""}}}),
 		"memoryRetrieval":      nullable(obj(domain.Row{"id": id, "digest": hash}, "id", "digest")),
 		"knowledgePreview":     nullable(obj(domain.Row{"id": id, "digest": hash}, "id", "digest")),
+		"writingPlanContext":   nullable(ref(prefix + "WritingPlanContext")),
 		"recheckFindingIds":    nullable(domain.Row{"type": "array", "items": id, "maxItems": 16, "uniqueItems": true}),
 		"expectedTaskRevision": optionalRevision, "reworkReceiptId": bodyOptionalID,
 		"budget": budget, "limits": limits,
 	}, "projectId", "commandId", "targetObjectId", "expectedObjectRevision", "taskType", "goal", "budget", "limits")
 	prepareSchema := schemas[prefix+"PrepareRequest"].(domain.Row)
-	prepareSchema["description"] = "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source. Only professional.script_reviewer may review the fixed same-author/same-plan/same-target complete artifact of professional.episode_writer through candidateReview v1; it must actually read both original source and typed candidate and cite separate real receipts. Only professional.episode_writer may perform receipt-scoped local rework of its own previous generation. Other candidate pairings and professional rework shortcuts remain unsupported. Handoff acceptance is not actual reading, canonical adoption, independent finding closure, media execution or permission to create another task. Optional project memory and curated knowledge require fixed enabled policies and explicit original complete-group pins; absence preserves original inputs. No professional task may generate or observe media or adopt output. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references retain the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate reports are unsupported. Each unresolved finding traces to an independent original review. Candidate patches are materialized from immutable bindings, never silently applied to the active document. Task-plan selection retains its validated original plan/step intent and current source pins; it does not admit a task. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not source versions. The professional writer-to-reviewer handoff checks current generation and source validity. The professional.episode_writer output is a writing plan, not canonical manuscript."
+	prepareSchema["description"] = "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require an explicitly enabled role definition and actual scoped source. New bounded professional.episode_writer and candidate-review professional.script_reviewer tasks on a real structured script receive a server-derived ordinaryWritingWorkflow v1 binding; other professional tasks, mixed plans and legacy unmarked bindings retain the current developer gate. Only professional.script_reviewer candidateReview v1 and professional.episode_writer receipt-scoped local rework have text candidate adapters. No professional task may generate or observe media, or adopt output. Optional project memory and curated knowledge require the enabled fixed policy and original complete-group pins. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references must match the same original author, plan, current task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer and must exactly equal the current producer's entire frozen finding set; partial closures and aggregation of review reports are not supported. Candidate patches remain bound to their original immutable source. Omitted/empty/null branchId resolves the default branch. Null optional scalars decode to zero values. The professional.episode_writer output is an advisory writing plan, not canonical manuscript. Explicit writingPlanContext v1 is only for a new episode.revise task in the same original plan and target: the server proves the two current successful professional Runs, exact submitted final reports, actual complete source reads, valid lineage and the entire independent finding closure. The native writer must separately read the real canonical source and both fixed advisory reports through their issued tools. The reviewed_writing_plan_v1 handoff purpose admits only this context, never execution or adoption approval. Every new stage retains its own prepare/admit and budget; native script.recheck and complete-document CAS adoption remain mandatory, and stale upstream evidence is rejected again at final admission and adoption. Only professional.script_reviewer reviews the fixed same-author/same-plan/same-target professional.episode_writer artifact and cites separate real original-source and candidate read receipts. The writer previous generation remains diagnostic context. Task-plan selection preserves the validated original plan/step intent and source pins; selection does not admit a task."
 	prepareSchema["allOf"] = []domain.Row{{
+		"if": domain.Row{"required": []string{"writingPlanContext"}, "properties": domain.Row{"writingPlanContext": domain.Row{"type": "object"}}},
+		"then": domain.Row{"required": []string{"planId", "expectedPlanRevision"}, "properties": domain.Row{
+			"taskType": domain.Row{"const": "episode.revise"}, "planId": id, "expectedPlanRevision": revision,
+			"candidateArtifactId": nullable(domain.Row{"type": "string", "const": ""}),
+			"replaceTaskId":       nullable(domain.Row{"type": "string", "const": ""}),
+			"reworkReceiptId":     nullable(domain.Row{"type": "string", "const": ""}),
+			"recheckFindingIds":   nullable(domain.Row{"type": "array", "maxItems": 0}),
+			"planSelection":       domain.Row{"type": "null"},
+		}},
+	}, {
 		"if":   domain.Row{"required": []string{"planId"}, "properties": domain.Row{"planId": domain.Row{"type": "string", "minLength": 1}}},
 		"then": domain.Row{"required": []string{"expectedPlanRevision"}, "properties": domain.Row{"expectedPlanRevision": revision}},
 	}, {
@@ -82,7 +97,7 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 		"commandId": id, "action": rwfEnum("offer", "validate", "accept_for_context", "reject"), "offerId": bodyOptionalID,
 		"producerTaskId": id, "producerGeneration": revision, "artifactId": id,
 		"recipientTaskId": id, "recipientGeneration": revision,
-		"purpose":              rwfEnum("candidate_for_review", "diagnostic_reference"),
+		"purpose":              rwfEnum("candidate_for_review", "diagnostic_reference", "reviewed_writing_plan_v1"),
 		"expectedPlanRevision": revision, "expectedRecipientRevision": revision, "expectedInputDigest": hash,
 	}, "commandId", "action", "producerTaskId", "producerGeneration", "artifactId", "recipientTaskId", "recipientGeneration", "purpose", "expectedPlanRevision", "expectedRecipientRevision", "expectedInputDigest")
 	schemas[prefix+"HandoffRequest"].(domain.Row)["allOf"] = []domain.Row{{

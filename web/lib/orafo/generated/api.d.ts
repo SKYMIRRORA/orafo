@@ -1054,6 +1054,522 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/code/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Consume an original contact challenge and create a session
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        challengeId: string;
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Session"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/code/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request login code for an already linked contact
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        address: string;
+                        /** @enum {string} */
+                        method: "email" | "phone";
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactCodeReceipt"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read only my verified login contacts
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["VerifiedLoginContact"][];
+                        };
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Verify and explicitly bind or replace my login contact
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        challengeId: string;
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VerifiedLoginContact"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/contacts/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reauthenticate password and send a contact binding code
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        address: string;
+                        /** @enum {string} */
+                        method: "email" | "phone";
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactCodeReceipt"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/contacts/{method}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reauthenticate password and remove my login contact
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    method: "email" | "phone";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            removed: true;
+                        };
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -1109,6 +1625,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/login-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read product-administrator login settings and sender readiness
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactLoginSettings"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /**
+         * Save independent login switches with revision check
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        emailEnabled: boolean;
+                        expectedRevision: number;
+                        phoneEnabled: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactLoginSettings"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -1154,6 +1824,87 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read currently available login methods
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactLoginMethods"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -52315,7 +53066,7 @@ export interface paths {
         };
         /**
          * List the latest 100 production plans in the resolved branch
-         * @description Checks current project and production read authority; branchId omission selects only the default branch. There is no pagination parameter. JSON request bodies are limited to 256KiB and reject unknown fields. Project reads check current access; writes additionally check project authoring/production authority. Cookie writes require CSRF; read/write-scoped bearer tokens follow the platform access middleware.
+         * @description Checks current project and production read authority; branchId omission selects only the default branch. There is no pagination parameter. Professional plans requiring a developer are omitted only after a definite developer-required rejection; restrictedProfessionalPlans counts that gap within the same bounded 100-plan window. Global authorization, database and transport errors are not hidden. JSON request bodies are limited to 256KiB and reject unknown fields. Project reads check current access; writes additionally check project authoring/production authority. Cookie writes require CSRF; read/write-scoped bearer tokens follow the platform access middleware.
          */
         get: {
             parameters: {
@@ -52338,6 +53089,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             plans: components["schemas"]["RuntimeWorkflowProductionPlan"][];
+                            restrictedProfessionalPlans?: number;
                         };
                     };
                 };
@@ -77321,6 +78073,31 @@ export interface components {
             /** Format: int64 */
             stateRevision?: number;
         };
+        ContactCodeReceipt: {
+            /** Format: uuid */
+            challengeId: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @constant */
+            retryAfter: 60;
+        };
+        ContactLoginMethods: {
+            email: boolean;
+            /** @constant */
+            password: true;
+            phone: boolean;
+        };
+        ContactLoginSettings: {
+            emailEnabled: boolean;
+            emailReady: boolean;
+            emailReason: string;
+            phoneEnabled: boolean;
+            phoneReady: boolean;
+            phoneReason: string;
+            revision: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         ContextFenceV1: {
             appliedInputDigest: string;
             /** Format: int64 */
@@ -80056,7 +80833,7 @@ export interface components {
             /** Format: uuid */
             producerTaskId: string;
             /** @enum {string} */
-            purpose: "candidate_for_review" | "diagnostic_reference";
+            purpose: "candidate_for_review" | "diagnostic_reference" | "reviewed_writing_plan_v1";
             /** Format: int64 */
             recipientGeneration: number;
             /** Format: uuid */
@@ -80105,7 +80882,7 @@ export interface components {
             state: string;
             tasks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ProductionTask"][] | null;
         };
-        /** @description The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source. Only professional.script_reviewer may review the fixed same-author/same-plan/same-target complete artifact of professional.episode_writer through candidateReview v1; it must actually read both original source and typed candidate and cite separate real receipts. Only professional.episode_writer may perform receipt-scoped local rework of its own previous generation. Other candidate pairings and professional rework shortcuts remain unsupported. Handoff acceptance is not actual reading, canonical adoption, independent finding closure, media execution or permission to create another task. Optional project memory and curated knowledge require fixed enabled policies and explicit original complete-group pins; absence preserves original inputs. No professional task may generate or observe media or adopt output. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references retain the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate reports are unsupported. Each unresolved finding traces to an independent original review. Candidate patches are materialized from immutable bindings, never silently applied to the active document. Task-plan selection retains its validated original plan/step intent and current source pins; it does not admit a task. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not source versions. The professional writer-to-reviewer handoff checks current generation and source validity. The professional.episode_writer output is a writing plan, not canonical manuscript. */
+        /** @description The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require an explicitly enabled role definition and actual scoped source. New bounded professional.episode_writer and candidate-review professional.script_reviewer tasks on a real structured script receive a server-derived ordinaryWritingWorkflow v1 binding; other professional tasks, mixed plans and legacy unmarked bindings retain the current developer gate. Only professional.script_reviewer candidateReview v1 and professional.episode_writer receipt-scoped local rework have text candidate adapters. No professional task may generate or observe media, or adopt output. Optional project memory and curated knowledge require the enabled fixed policy and original complete-group pins. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references must match the same original author, plan, current task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer and must exactly equal the current producer's entire frozen finding set; partial closures and aggregation of review reports are not supported. Candidate patches remain bound to their original immutable source. Omitted/empty/null branchId resolves the default branch. Null optional scalars decode to zero values. The professional.episode_writer output is an advisory writing plan, not canonical manuscript. Explicit writingPlanContext v1 is only for a new episode.revise task in the same original plan and target: the server proves the two current successful professional Runs, exact submitted final reports, actual complete source reads, valid lineage and the entire independent finding closure. The native writer must separately read the real canonical source and both fixed advisory reports through their issued tools. The reviewed_writing_plan_v1 handoff purpose admits only this context, never execution or adoption approval. Every new stage retains its own prepare/admit and budget; native script.recheck and complete-document CAS adoption remain mandatory, and stale upstream evidence is rejected again at final admission and adoption. Only professional.script_reviewer reviews the fixed same-author/same-plan/same-target professional.episode_writer artifact and cites separate real original-source and candidate read receipts. The writer previous generation remains diagnostic context. Task-plan selection preserves the validated original plan/step intent and source pins; selection does not admit a task. */
         DramaProductionPrepareRequest: {
             branchId?: (string | "") | null;
             budget: {
@@ -80161,7 +80938,8 @@ export interface components {
             targetObjectId: string;
             /** @enum {string} */
             taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
-        } & (unknown & unknown & unknown & unknown);
+            writingPlanContext?: components["schemas"]["DramaProductionWritingPlanContext"] | null;
+        } & (unknown & unknown & unknown & unknown & unknown);
         DramaProductionPrepared: {
             approvalRequired: string;
             commandId: string;
@@ -80178,10 +80956,13 @@ export interface components {
             memoryInvalidated?: boolean;
             memoryPayloadDeleted?: boolean;
             memorySelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
+            /** Format: int64 */
+            ordinaryWritingWorkflow?: number;
             preparationPolicy?: components["schemas"]["DramaPreparePolicy"];
             request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"];
             resources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"][] | null;
             roleId: string;
+            writingPlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"] | null;
         };
         DramaProductionReworkReceipt: {
             findingIds: string[] | null;
@@ -80195,6 +80976,7 @@ export interface components {
             retainTaskIds: string[] | null;
             targetTaskId: string;
             targetTaskType: string;
+            writingPlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"] | null;
         };
         DramaProductionReworkRequest: {
             /** Format: uuid */
@@ -80210,6 +80992,14 @@ export interface components {
             reason: string;
             /** Format: uuid */
             targetTaskId: string;
+        };
+        DramaProductionWritingPlanContext: {
+            /** Format: uuid */
+            artifactId: string;
+            /** Format: uuid */
+            reviewArtifactId: string;
+            /** @constant */
+            schemaVersion: 1;
         };
         DramaTaskPlanOutputRef: {
             /** Format: uuid */
@@ -128985,6 +129775,23 @@ export interface components {
             sceneDesignRefId: string;
             shots: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaDirectorShot"][] | null;
         };
+        RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin: {
+            /** Format: int64 */
+            generation: number;
+            inputDigest: string;
+            reportDigest: string;
+            runId: string;
+            taskId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin: {
+            artifactId: string;
+            reviewArtifactId: string;
+            reviewer: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin"];
+            /** Format: int64 */
+            schemaVersion: number;
+            sourceDigest: string;
+            writer: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin"];
+        };
         RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference: {
             documentDigest: string;
             knowledgeId: string;
@@ -132245,6 +133052,7 @@ export interface components {
             reworkReceiptId?: string;
             targetObjectId: string;
             taskType: string;
+            writingPlanContext?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaWritingPlanContext"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_DramaPreparedPublic: {
             approvalRequired: string;
@@ -132262,10 +133070,13 @@ export interface components {
             memoryInvalidated?: boolean;
             memoryPayloadDeleted?: boolean;
             memorySelections?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaMemorySelection"][] | null;
+            /** Format: int64 */
+            ordinaryWritingWorkflow?: number;
             preparationPolicy?: components["schemas"]["DramaPreparePolicy"];
             request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"];
             resources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"][] | null;
             roleId: string;
+            writingPlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_DramaReworkReceipt: {
             findingIds: string[] | null;
@@ -132279,6 +133090,7 @@ export interface components {
             retainTaskIds: string[] | null;
             targetTaskId: string;
             targetTaskType: string;
+            writingPlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_DramaScriptChange: {
             blockId: string;
@@ -132323,6 +133135,12 @@ export interface components {
             localId: string;
             outputRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanOutputRef"] | null;
             taskType: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaWritingPlanContext: {
+            artifactId: string;
+            reviewArtifactId: string;
+            /** Format: int64 */
+            schemaVersion: number;
         };
         RuntimeWorkflowSource_orafo_internal_harness_ExperimentCase: {
             bindings: {
@@ -143741,6 +144559,13 @@ export interface components {
             revision: number;
             updatedAt: string | null;
             userId: string;
+        };
+        VerifiedLoginContact: {
+            address: string;
+            /** @enum {string} */
+            method: "email" | "phone";
+            /** Format: date-time */
+            verifiedAt: string;
         };
         WaveformAlgorithm: {
             /** @constant */

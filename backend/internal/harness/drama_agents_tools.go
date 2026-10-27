@@ -61,7 +61,7 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 	if err != nil {
 		return out, err
 	}
-	operations, err := drama.OperationsForTask(binding.TaskType)
+	operations, err := dramaBindingOperations(binding)
 	if err != nil {
 		return out, err
 	}
@@ -81,7 +81,13 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 	}
 	result, err := a.Repo.ExecuteDramaTool(ctx, run, step, call.ID, operation, args, func(tx pgx.Tx, current DramaTaskBinding) (json.RawMessage, error) {
 		var result json.RawMessage
-		if operation == "drama.professional.input.read" {
+		if operation == drama.WritingPlanReadOperation {
+			var err error
+			result, err = dramaWritingPlanRead(current, args, call.ID)
+			if err != nil {
+				return nil, err
+			}
+		} else if operation == "drama.professional.input.read" {
 			var err error
 			result, err = dramaProfessionalRead(current, args, call.ID)
 			if err != nil {
@@ -118,6 +124,9 @@ func (a *Activities) executeDramaAgentTool(ctx context.Context, run Run, step in
 			}
 			if request.ExpectedInputDigest != current.InputDigest {
 				return nil, invocationError("DRAMA_INPUT_DIGEST_MISMATCH", "提案不属于当前固定输入")
+			}
+			if err := validateWritingPlanReadsTx(ctx, tx, current); err != nil {
+				return nil, err
 			}
 			receipts, err := a.Repo.DramaReadReceiptsTx(ctx, tx, current)
 			if err != nil {
@@ -261,6 +270,9 @@ func (r *Repository) ValidateDramaResultEvidence(ctx context.Context, run Run, p
 		return err
 	}
 	defer tx.Rollback(ctx)
+	if err = validateWritingPlanReadsTx(ctx, tx, binding); err != nil {
+		return err
+	}
 	receipts, err := r.DramaReadReceiptsTx(ctx, tx, binding)
 	if err != nil {
 		return err

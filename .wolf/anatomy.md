@@ -1793,7 +1793,7 @@
 ## R-1026-08 登录扩展
 
 - `backend/internal/data/contact_auth.go` — Verified contacts, revision-gated OTP challenges, durable throttles and atomic original-user sessions.
-- `backend/migrations/139_contact_auth.sql` — Default-off global switches, unique verified contacts, challenge/limit/audit tables.
+- `backend/migrations/140_contact_auth.sql` — Default-off global switches, unique verified contacts, challenge/limit/audit tables;139 reserved by incoming writing workflow.
 - `backend/internal/httpapi/contact_auth.go` — Browser/admin/CSRF contact routes, trusted peer capture and private proof error boundary.
 - `backend/internal/contactdelivery/service.go` — Operator-configured TLS SMTP and HTTPS SMS relay, one bounded attempt.
 - `web/components/login-security.tsx` — Personal verified contacts and server-allowlisted administrator channel controls.

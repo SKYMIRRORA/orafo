@@ -122,6 +122,156 @@
       "last_seen": "2026-10-27T04:34:10.054Z"
     },
     {
+      "id": "r1026-writing-merge-windows-openapi-write-20261027",
+      "error_message": "Resolving the generated OpenAPI merge seed once failed with Windows UNKNOWN while opening backend/openapi.json.",
+      "file": "backend/openapi.json",
+      "root_cause": "A transient file-open failure occurred during conflict resolution; its external OS cause was not established. Markdown and code conflicts had already been safely resolved before this write.",
+      "fix": "Preserve all three Git stages before mutations. Resume only after validating the already resolved Markdown and contract, retry the known generated seed at most three times, then regenerate OpenAPI, both TS outputs and CLI from merged source. Retain the failed command; do not remove the original file, clear shared caches or accept a generated seed as final proof.",
+      "timestamp": "2026-10-27T04:30:37.135Z",
+      "tags": [
+        "agent-harness",
+        "validation",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:30:37.135Z"
+    },
+    {
+      "id": "r1026-writing-validation-worker-contention-20261027",
+      "error_message": "The full Web validation hit the existing image-batch 200-rejection test five-second timeout while Go and browser verification also ran.",
+      "file": "web/lib/orafo/image-batch.test.ts",
+      "root_cause": "The unchanged bounded journal case ran under concurrent high process load; the failure report is retained rather than recategorized as a passing run. A precise OS scheduling cause was not proven.",
+      "fix": "Do not modify the product, test threshold or skips. Run the complete frozen-source suite with maxWorkers=4 and the original five-second deadline: 4503 passed and 3 existing skipped before and after merge; Studio also passed.",
+      "timestamp": "2026-10-27T04:30:37.135Z",
+      "tags": [
+        "agent-harness",
+        "validation",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:30:37.135Z"
+    },
+    {
+      "id": "r1026-writing-test-environment-fixtures-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "Initial runs exposed old installed Zod, an unused import, fixture-only unresolved limitations, a wrong adoption digest, unregistered fixture metadata and missing saved-draft bootstrap.",
+      "file": "backend/internal/harness/drama_writing_plan_bridge_pg_test.go;e2e/professional-writing.spec.ts",
+      "root_cause": "The worktree dependencies predated fresh main and several new fixtures did not represent the real current source/HTTP contracts. A focused npm command also executed the full suite because of its compound script.",
+      "fix": "Install the current lockfile in this isolated worktree, correct the unused import, use complete text-only fixture reports and the actual candidate baseDocumentDigest, inject old JSON metadata explicitly in the test DB, and preserve strict bootstrap/request ledgers. All failed reports are retained in ignored local evidence; no production validator, timing threshold or business permission is weakened.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "r1026-writing-forward-handoff-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "The original handoff purpose CHECK rejected the newly typed writing-plan context purpose.",
+      "file": "backend/migrations/139_drama_writing_plan_handoff.sql",
+      "root_cause": "A new typed context purpose requires a forward database constraint extension, not just JSON schema registration.",
+      "fix": "Add migration 139 extending the existing CHECK only. Preserve original migration 094 and every prior event/receipt; do not add a new task or event table. Executable and design common schemas remain byte-identical.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "r1026-writing-restricted-history-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "An ordinary writing plan could be hidden when the same target also had a legacy developer-only professional plan.",
+      "file": "web/lib/orafo/drama-production.ts;backend/internal/harness/drama_professional_http.go",
+      "root_cause": "The existing list hydrated every matching original plan with Promise.all; one legitimate per-plan developer rejection failed the entire list.",
+      "fix": "Give only definite developer-required denials a dedicated code. Explicitly count and report un-loaded restricted plans while retaining ordinary plans; global authorization and storage/transport failures still propagate.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "r1026-writing-firstpass-adoption-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "The first native implementation of a reviewed writing plan reached independent full recheck but canonical adoption required an existing native rework finding set.",
+      "file": "backend/internal/data/drama_script_adoption.go",
+      "root_cause": "The old adopter was designed for finding-driven native rework; a newly requested bridge revision legitimately has no native finding to resolve.",
+      "fix": "Permit only the first native generation with the exact same validated writingPlan pin in writer/reviewer, no native rework or findings, real complete reads and full supported independent review. Preserve the original complete-document CAS and old unbridged rework gate. Never invent findings.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "r1026-writing-source-json-exact-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "Comparing two failed canonical digests could treat different large integer or decimal PostgreSQL metadata as the same source.",
+      "file": "backend/internal/data/drama_writing_plan.go",
+      "root_cause": "The professional source stores exact PostgreSQL JSON as strings, while the canonical protocol digest deliberately rejects unsafe numeric JSON. Both failures could yield empty strings.",
+      "fix": "Compare the original exact PostgreSQL document, properties and ordered constraints JSON strings. Real PG tests mutate large integer and decimal facts without changing entity revision, then restore the original bytes; no generic numeric or creative-property permission is widened.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "r1026-writing-marker-null-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "An absent ordinaryWritingWorkflow JSON field evaluated to SQL NULL and could be omitted by NOT(...), weakening the legacy developer gate.",
+      "file": "backend/internal/harness/drama_professional_http.go;backend/internal/harness/http.go",
+      "root_cause": "SQL three-valued logic was used as if an absent version were false. The dedicated error also initially mapped to 400 on the generic Run route.",
+      "fix": "Coalesce absent versions to zero, retain fresh developer checks for old and mixed plans, and map only the dedicated developer-required rejection to 403. Test an omitted marker, not just numeric zero, on original plan/Run/control/prepare routes.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "r1026-professional-real-dto-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "Frontend mocks used Run state succeeded for a completed ProductionTask and UUID dependencies instead of producer localId.",
+      "file": "web/lib/orafo/drama-professional.ts;web/lib/orafo/drama-professional.test.ts;e2e/professional-response.fixture.ts",
+      "root_cause": "Hand-written fixtures duplicated two mistaken assumptions and could make the new UI falsely reject a real delivered professional plan.",
+      "fix": "Check actual delivered/accepted task states and producer spec.localId dependencies; compare against the real PostgreSQL plan and add a sanitized source fixture consumed by unit and App tests. Earlier mock-only evidence remains scoped.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
+      "id": "r1026-writing-budget-restore-20261027",
+      "timestamp": "2026-10-27T03:26:33.920Z",
+      "error_message": "A bridge preparation used six allowed model steps but original receipt recovery recalculated the old native ceiling of three.",
+      "file": "web/lib/orafo/drama-production.ts",
+      "root_cause": "checkPrepared did not distinguish the explicit writingPlanContext or an inherited server writingPlan pin.",
+      "fix": "Use the matching scoped execution policy for preparation and original-ID recovery; only the explicit or inherited bridge receives the six-step ceiling. Preserve the old native budget. Initial four-test red and the corrected focused suite are retained.",
+      "tags": [
+        "agent-harness",
+        "writing-bridge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:33.920Z"
+    },
+    {
       "id": "r1027-lock-replaced-after-successful-acl-20261027",
       "error_message": "Full CLI second regression exposed intent_file_unsafe after a successful native lock ACL observation.",
       "file": "packages/cli/src/intent-store.mjs;packages/cli/test/intent-store.test.mjs;packages/cli/test/fixtures/intent-delayed-native-lock-check.mjs",
