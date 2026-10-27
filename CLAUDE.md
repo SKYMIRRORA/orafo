@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-27，R-1018-14部署：用户已明确授权部署，须核actual运行源与现有MCP配置并备份、可逆窄更新，保其他工具/服务/数据；CLI安装/stdio发现/实际API兼容分开验，原权限/费用/采用/unknown保持，不发新收费生成。
+
 - 2026-10-26，R-1018-14继续完成余项：本机私有意图fresh身份/scope与原SHA、唯一Run索引、写前持久marker后最多一次POST；unknown/崩溃只GET恢复。批次/专业媒体沿原核价/准入，上传/固定导出核原ID与实际字节；有限SSE不冒全历史。CLI/SDK/stdio同源、dryRun不写本机；用户要求全部做完后结束，最终实际验证/交付看原固定交接，物理断电/真实付费品质/实体宿主/共享部署分列。
 
 - 2026-10-26，R-1018-14继续：CLI/MCP按完整创作任务设计，复用真实平台能力、原Run/Take与领域入口；生成准备仅报价预览、不锁价或批准，缺/错身份回执不报成功，分页不漏原任务，等待取消不取消平台Run。stdio与HTTP MCP及小拍分责，原权限/费用/采用/首帧/unknown保持；本轮适配层实现和隔离验证不当共享部署或付费质量验收。

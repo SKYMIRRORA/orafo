@@ -100,3 +100,7 @@ Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+
 ## 最终GitHub实际回读
 
 源码356e08506259502490f2e8c87d23a011b521917a及完整验收记录1336e1f32a2a691d75b75a922a8c995e65f4ff2c已实际普通推送origin/codex/cli-mcp-redesign-20261026，git ls-remote回读精确1336e1f32a2a691d75b75a922a8c995e65f4ff2c。本段随后作为文档回执提交，不改写该验收提交；接手读取任务分支最新HEAD，其历史包含上述同源验证源码与记录。仅交付本任务分支，未推master或部署共享主站；原工作树和私有媒体/凭据/本机证据不夹带。
+
+## 2026-10-27 本机部署（执行中）
+
+用户本轮明确“部署”，沿原需求推进；不沿用10-26“未共享部署”为停止条件，也不因此发收费模型或自动采用。当前进程actual PID2072/API、37060/worker、43332/Web，父91656；8790返回0.4.0-dev+2041f1a5f3b4.dirty，迁移136，公开OpenAPI685。先保当前复合源码和运行配置，不能拿旧Git树直接覆盖。CLI已以原7ef5a347…摘要tgz离线安装至用户npm全局目录，PATH的orafo/orafo.cmd、版本0.4.0和805操作/57workflow已核；MCP配置与后端兼容核对继续。
