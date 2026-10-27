@@ -1,14 +1,13 @@
-# 当前交接 — 2026-10-27
+# 当前交接 — 2026-10-26（America/Los_Angeles；UTC/新加坡10月27日）
 
-R-1026-02本轮第三批工程闭环已完成：业务源C=9b622e9b38a8887ea2c53c3bb0899a87870af28e，从176c7a2f正常保fresh6dbd3854合入专业来源完整性和六页设计；专业已审方案→原生修稿→独审→原CAS已真PG/HTTP通过，普通面板三宽同包可操作。合后4503Web/3原skip、12App/0skip、桥2top6sub/59.272s、旧专业19top129sub/112.555s、API/data23top145sub、Go/type/build、CLI目录/离线包均通过；原C旧邻近58top237sub/381CLI及skip分列。PG55861/自有5331已停，未共享部署/新费用，原WIP保持。文档D=01c8bdeec812d811b72356a7dd2ffc2126e99485已atomic推master/集成双ref并精确回读，原实现分支176c7a2f也回读一致；纯记录收据E沿Git实际历史，见[原固定交接](../docs/handoffs/R-1026-02-agent-harness-design.md)末节，其他活跃任务状态保下文。
+R-1021-09 / R-1024-03代码文档对齐，接R-1027-01统一排程。先读[统一入口](../docs/development/README.md)、[本轮对齐记录](../docs/handoffs/2026-10-26-code-document-alignment.md)及各原任务固定交接。
 
+本轮修知识创作许可/原版本、晚响应、scope ABA、许可与编辑unknown窗口；校准专业/CLI/帮助与细项，恢复24项planned-only研究JSON，修搬迁断链，并将Git-index docs:check与19知识UI回归接CI。检查点f1fdb88f后正常合入01c8/ed898写作桥与真实交付回执，后端/生成合同/CLI业务源相对ed898无delta；不要退回“原生桥未实施”或把writing plan直接采用为正文。
 
-R-1026-07/R-1021-09审核接续；新增R-1027-01统一排程、R-1027-02恢复输入条（旧临时R-1023-10消歧，原三技能不变）。先读[当前开发入口](../docs/development/README.md)、[计划](../docs/development/plan.json)及[实际证据](../docs/handoffs/2026-10-27-integration-review.md)。业务台账/五档与各固定交接保持权威。
+合后4505Web/3原skip+Studio、19知识组件UI、完整类型/2827构建、Go全包编译、805/737/2154目录检查通过；16文档守卫、53邻近脚本、122知识/帮助及4导出通过。739Markdown文件目标0断链，672本机证据引用单列未核。作者PG/12App是原冻结源证据，未冒本轮重跑；GitHub交付和CI读取实际提交，不从工作区文字推成功。
 
-首批业务源C=e1438bbd050a8843965e0985b14a0e829cb8acca。本机152初始refs与另一机78本地分支已审，机器范围合计229记录；CLI授权/锁尾修及6a/fa账号页面已正常合入。原两机旧目录/WIP保留，当前开发用独立最新副本。
+写作双岗v1源码闭环已交付，迁移139/相容配置与共享部署、商业品质仍待。其余专业/旧私有混合计划仍developer；通用DAG/媒体观察/Experiment不扩。实际运行安全升级仍P0原维护窗口，不能把Go1.26.10源码当旧496二进制已升级。原integration D2没有两机ACK；R02 delivery=01c8只是该切片Git交付。
 
-已修输入条/焦点、Cookie、Go1.26.10+x/net0.60、CLI会话短锁与两种原生锁竞态、冷编译路由探针；28计划、381CLI/4原skip、4477Web/3原skip、1150Go/13原skip、Cookie红绿、5组件/2合后页面及构建通过。Win/Linux扫描0可达/0导入包，未用OpenPGP仅模块公告保留。后到0497六页设计已合，当前1d09保输入条，3条隔离UI已核，视觉待评阅。
+未推用户管理/媒体/登录分支仍在原任务推进，按fresh refs与计划固定来源复核，不接管作者WIP。原开发目录81tracked和index32b56122...保留，R12既有MERGE_HEAD384f300d不接管。DB/媒体/费用/采用/unknown门保持；本轮未启停或部署服务、未付费生成。
 
-P0：实际旧API仍Go1.26.4，沿现行CLI部署维护人接续安全运行升级；不与在途操作人争用。P1：专业方案→原生修稿/recheck/CAS、G5完整导航/公开撤回、可信网络认证。原unknown、费用/采用、支付、听审与数据留家保持。
-
-完整整合源C3=a6eff8de51db26502dc3589ffcca68d674b252c0，已正常合后到CLI/R10/052。当前在做D2交付及双机真实ACK；完成后按本轮证据收据更新，源码接收和运行升级分列。旧STATUS全文见[保全归档](../docs/handoffs/archive/2026-10-27-status-before-current-entry.md)，不再把旧“未完成/未部署”当现状。
+旧历史状态见[保全归档](../docs/handoffs/archive/2026-10-27-status-before-current-entry.md)。

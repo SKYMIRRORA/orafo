@@ -1,12 +1,14 @@
 # R-1026-02 智能体优化设计与实施交接
 
-## 现行源码校准（6dbd3854）
+## 现行源码校准（ed8982e5合后）
 
-2026-10-27，本轮按已提交主线 `6dbd3854bbefe8582a51f0c4e06ce70cafc62744` 核对，未重跑下文历史PG/UI或操作共享服务。第一批与第二批的状态分开读：有限计划已接原普通页面，专业candidateReview/原问题局改/完整复验为后端“库里有”；R07已扩36项注册专业文字任务的知识/记忆明选和限定writer→reviewer交审。不能沿首批D-HARN-001/004的旧“只定规则”覆盖第二批进度，也不能将开发者同岗运行页当成普通专业完整闭环。
+本轮先按6dbd3854发现并保留原生正文桥缺口；发布前GitHub已新增176c7a2f实现、9b622e9b整合与01c8bdee验证交付，ed8982e5补真实Git回读，现已正常合入本轮。下文各批次原话、失败与建议保历史，当前第三批已是“有边界”，不能继续写成未实施。
 
-源码仍保全部professional任务的fresh developer门；handoff purpose仍仅 `candidate_for_review` / `diagnostic_reference`。未注册方案→原生reader或typed selector，native采用仍要求实际 `episode.revise` / `script.recheck` / 原CAS。因此本文件末尾“专业方案落实原生正文”仍是待实施建议，专业writing plan不是canonical正文。接口及定义操作白名单必须同时接线，不能只改按钮或放宽developer门。
+普通作者从结构化剧本的文字入口使用新写作双岗流程v1：专业方案→独立审校→原finding局改/完整复验，明确选择两份已审成果交原生episode.revise；typed writingPlanContext、reviewed_writing_plan_v1及drama.writing_plan.read固定原产物/完整复验，实际读取后生成正文补丁，再经script.recheck和原完整文档CAS人工采用。writing plan仍不是canonical，JSON Pointer不作正文块身份。
 
-源码依据：`backend/internal/harness/drama_professional_http.go`、`drama_agents_handoffs.go`、`drama_agents_professional.go`、`drama_agents_tools.go`、`creative_team_runtime.go`，以及 `backend/internal/data/drama_script_adoption.go`。历史共享部署限制按各轮时点读取；后到本机兼容部署另见[R14原回执](R-1018-14-cli-mcp.md#2026-10-27-本机部署结果)，不据此宣称本轮重验或全部后到前端已发布。
+仅新快照/binding版本1的写作双岗开放上述普通入口，reviewer须原真实candidate；旧flag0/旧Run、其他专业岗位及含旧或私有专业任务的混合计划仍fresh核developer，项目/分支/对象、启用定义、额度、来源与unknown原ID门均保留。源、交接、准入、派发、结案及采用再次核固定pin，不能借新入口放开全36岗或自动采用。
+
+现行源码文字任务42项，工具池46项（原native基表8项+37专业项+绑定后可选的方案reader），另3项仅用户确认的媒体授权操作；API/CLI为805操作、737路径、2154schema。第三批作者冻结9b622的PG、12App等证据见末节，本轮静态复审与合后检查另记；共享迁移139/兼容部署、真实商业品质、其他专业媒体、自动DAG和完整Experiment仍待。D=01c8bdee的GitHub回读不代表另一机ACK。
 
 ## 任务、授权与现场（首批历史）
 

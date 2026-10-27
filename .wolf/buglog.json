@@ -2,6 +2,22 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r09-knowledge-create-permission-races-20261026",
+      "timestamp": "2026-10-27T04:47:05.389Z",
+      "error_message": "Knowledge inspiration creation could send unpermitted or replaced content and revive stale input after scope ABA or local permission/content mutation.",
+      "file": "web/components/knowledge-library.tsx;web/lib/orafo/knowledge.ts;e2e/knowledge-creative.spec.ts",
+      "root_cause": "The legacy fresh GET checked only expired/archived and silently accepted newer content; pending creation did not share mutation epochs, original revision pins or permission unknown journal state.",
+      "fix": "Require verified/current grant and both original revisions/deadlines, monotonic input/scope epoch, per-card mutation-start blocks and original permission-journal recovery. Preserve local text/choice; current-instance unknown edit stays blocked without inventing a persistent editor command. Original seven counterexamples and merged 19 browser cases plus 4505 Web tests verify the boundary; server-side cross-process provenance remains out of scope.",
+      "tags": [
+        "knowledge",
+        "permission",
+        "race",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:47:05.389Z"
+    },
+    {
       "id": "r09-alignment-validation-preparation-20261026",
       "timestamp": "2026-10-27T04:27:27.122Z",
       "error_message": "Local catalog check initially failed spawn go.exe ENOENT; PowerShell node -e lost quoting; source-anchor and pre-index new-document checks failed closed during editing.",
