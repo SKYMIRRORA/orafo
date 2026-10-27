@@ -62,6 +62,12 @@
 .drama-rework-findings label { display: flex; align-items: flex-start; gap: 10px; line-height: 1.8; margin: 10px 0; font-size: 13px; }
 .drama-busy { display: flex; align-items: center; gap: 8px; padding: 10px 26px; border-top: 1px solid var(--line, #303434); }
 .drama-adopted { display: flex; align-items: center; gap: 9px; padding: 18px 0; }
+.drama-professional { min-width: 0; overflow-wrap: anywhere; }
+.drama-professional h4 { margin: 24px 0 8px; font-size: 14px; font-weight: 500; line-height: 20px; }
+.drama-professional p { margin: 8px 0; white-space: pre-wrap; line-height: 1.85; }
+.drama-professional li { margin: 16px 0; line-height: 1.85; }
+.drama-professional code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.drama-professional-actions > button { margin: 0 8px 8px 0; }
 @media (max-width: 740px) {
  .drama-rework-dialog { inset: 0; width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
  .drama-workspace-header, .drama-workspace-toolbar, .drama-operation { padding: 14px 16px; }

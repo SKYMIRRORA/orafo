@@ -2092,13 +2092,13 @@
     {
       "id": "native-writing-bridge",
       "requirement": "R-1026-02",
-      "state": "queued",
-      "owner": "待认领",
-      "machine": "待认领",
-      "branch": "refs/remotes/origin/master",
+      "state": "active",
+      "owner": "本轮智能体闭环开发",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/agent-writing-plan-20261027",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "先认领专业方案→原生episode.revise→script.recheck→原CAS人工采用的普通入口纵向链，补原ID恢复与实际正文证据。",
-      "updatedAt": "2026-10-27T01:56:36.643Z"
+      "nextAction": "实现普通入口专业方案/独审/局部返工→明确原生episode.revise→script.recheck→原CAS人工采用；固定上游与实际读取，补真实PG/HTTP、页面和原ID恢复证据。",
+      "updatedAt": "2026-10-27T03:02:55Z"
     },
     {
       "id": "g5-process-revocation",

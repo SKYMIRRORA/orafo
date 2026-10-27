@@ -29,6 +29,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-27，R-1026-02继续搞完：沿原任务接专业已审方案→原生episode.revise→script.recheck→原完整文档CAS人工采用。专业方案/JSON Pointer不当正文与块身份，两份方案/复验须真实读取并固定完整原finding闭合；新普通写作流程版本1仅限真实结构化剧本的writer/候选reviewer，旧任务、其他专业与混合计划仍守developer门。unknown原ID、每工序独立额度确认、来源/记忆/知识撤回、保稿与原采用门保持；源码验证/主线交付/共享部署和商业质量分别留证。
+
 - 2026-10-23，R-1020-39命名继续：用户再次直接要求「星绘创界 起个英文名」，同目标继续、不新编号；两个音节、现成英文词、不像人名、不硬拼两个词、不必贴中文含义继续有效。本轮只提Lumen（LOO-mən，5字母，光通量单位，中文「流明」已是现成词）/ Vellum / Prism，用户未选；本轮web_search端点失败，同名/商标/域名未核，不当空闲或可注册。仍只定规则，不生图、不改11旧图或产品品牌。
 
 - 2026-10-27，R-1027-01 / R-1026-07 / R-1021-09：从[统一开发入口](docs/development/README.md)接手，开工sync:fetch+plan:check；长任务每日留原交接、审阅完整ref/SHA后正常合主线并核双机源码ACK，页面版本另验，不覆盖两机WIP。R-1027-02恢复单行输入条，旧输入条临时R-1023-10仅编号消歧，主线三技能原R-1023-10保持；不改费用/采用/unknown。

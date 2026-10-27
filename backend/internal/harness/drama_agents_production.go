@@ -109,6 +109,14 @@ func (s dramaProductionAdapter) finishRun(ctx context.Context, in ProductionDisp
 }
 
 func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run, b DramaTaskBinding) error {
+	if b.WritingPlan != nil {
+		if len(run.Scope.ObjectIDs) != 1 {
+			return invocationError("DRAMA_SCOPE_DENIED", "方案上下文须对应原唯一目标")
+		}
+		if err := validateWritingPlanPinTx(ctx, tx, run.Scope, run.ProductionDomain.InvocationID, run.Scope.ObjectIDs[0], b.WritingPlan); err != nil {
+			return err
+		}
+	}
 	if err := CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); err != nil {
 		return err
 	}

@@ -105,7 +105,7 @@ func writeError(w http.ResponseWriter, e error) {
 	if code == "STORY_OUTLINE_REVIEW_REQUIRED" || code == "STORY_OUTLINE_SELECTION_IMMUTABLE" || code == "STORY_OUTLINE_SINGLE_STEP" {
 		status = http.StatusConflict
 	}
-	if code == "AUTH_REVOKED" {
+	if code == "AUTH_REVOKED" || code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" {
 		status = http.StatusForbidden
 	}
 	writeJSON(w, status, map[string]any{"error": map[string]any{"code": code, "message": e.Error()}})
@@ -336,11 +336,16 @@ func (s *Service) Handler() http.Handler {
 			writeError(w, e)
 			return
 		}
+		var visibilityError error
 		visible := func(run Run) bool {
 			if run.AgentMedia != nil && s.agentMediaRunAccess(r, run) != nil {
 				return false
 			}
-			if s.dramaRunAccess(r, run) != nil {
+			if err := s.dramaRunAccess(r, run); err != nil {
+				var denied *RuntimeError
+				if !errors.Is(err, pgx.ErrNoRows) && !(errors.As(err, &denied) && (denied.Code == "AUTH_REVOKED" || denied.Code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED")) {
+					visibilityError = err
+				}
 				return false
 			}
 			if run.CouncilReportID != "" {
@@ -364,6 +369,9 @@ func (s *Service) Handler() http.Handler {
 			return run.TextRevisionSelection == nil || s.textRevisionRunAccess(r, run) == nil
 		}
 		page, e := s.Repo.ListBranchPage(r.Context(), workspace, project, branch, r.URL.Query().Get("cursor"), limit, visible)
+		if e == nil && visibilityError != nil {
+			e = visibilityError
+		}
 		if e != nil {
 			writeError(w, e)
 			return

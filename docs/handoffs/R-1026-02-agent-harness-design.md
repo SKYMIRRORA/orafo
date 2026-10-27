@@ -166,6 +166,14 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 
 本段为上述已交付合并的回执记录；此后仅文档回执提交另随master普通推进，最终分支头以远端回读为准。未将上游fcae的CI回执套作本批CI，也未把本地专项冒充共享部署。
 
+## 2026-10-27 用户“继续搞完”认领
+
+用户在合并交付后明确“继续搞完”，沿本编号开发，不新造需求号。先从51f20b1e安全快进GitHub主线2871c63c6c448ec5b6d6bdefa177a453cfa8df79，保后到R07专业context/交接、G5、CLI、账户页面与安全修复；本轮分支codex/agent-writing-plan-20261027，仍只用独立agent-harness-design工作树。原两机旧目录、数据与共享部署操作人不接管。
+
+认领计划native-writing-bridge。本轮接收方是需要把已审专业写作建议落实到原稿的创作者，归原文字任务面板；上游是同作者/计划/目标、当前成功代次的专业方案与独立完整复验，复用原Production/Run/finding/回执/来源撤回和handoff。新增typed身份选择与窄只读工具，把真实方案读取及完整复验固定进原生episode.revise，再交原script.recheck、原完整文档CAS人工采用，输出实际新ScriptDocument，供原导演/项目事项使用。专业JSON只作建议上下文，名称/JSON Pointer不当正文块身份；新工序有自己的原prepare/admit与费用确认，刷新/恢复不自动执行。
+
+并行分工为后端bridge/窄普通策略、原面板typed UI、独立真实PG/HTTP验收；集成人独占中央台账、合同生成与Git交付。当前为实施中，尚未声称新入口可用或验收通过。验收将覆盖上游换代/未闭finding/来源撤回、真实读取、原ID恢复、并发稿CAS及普通入口三宽；使用本机loopback供应商，不作商业模型品质或共享部署结论。
+
 ## 2026-10-26 跨机同步后的真实正文边界核对
 
 本轮合成已保两批harness及R07专业上下文/来源撤回/窄handoff，后到CLI/G5/UI分别沿原模块整合，完整来源见[R09总汇](R-1021-09-requirements-from-other-computer.md)。本轮进一步核professional_catalog.json:35–40与professional.schema.json:421/426/445/470：专业episode_writer输出professional_episode_writing_plan，sceneBeats/dialogueNotes是写作建议，不是权威剧本。原drama_script_adoption.go:469–538严格要求native episode.revise和独立script.recheck、完整patch/无unresolved，再构造原script.save/CAS。

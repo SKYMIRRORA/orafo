@@ -33,6 +33,7 @@ type dramaAdoptionResource struct {
 	Data       json.RawMessage `json:"data"`
 }
 type dramaAdoptionBinding struct {
+	WritingPlan *DramaWritingPlanPin    `json:"writingPlan,omitempty"`
 	TaskID      string                  `json:"taskId"`
 	Generation  int                     `json:"generation"`
 	RoleID      string                  `json:"roleId"`
@@ -485,6 +486,9 @@ func compileDramaAdoptionTx(ctx context.Context, tx pgx.Tx, p Principal, project
 	if writer.Binding.RoleID != "episode_writer" || writer.Binding.TaskType != "episode.revise" {
 		return command, dramaAdoptionError("drama_patch_required", "此采用入口只接受固定原稿上的文字返工候选")
 	}
+	if err = validateAdoptionWritingPlanTx(ctx, tx, p, project, branch, plan, writer); err != nil {
+		return command, err
+	}
 	reviewer, err := loadDramaAdoptionArtifactTx(ctx, tx, plan, in.ReviewArtifactID)
 	if err != nil {
 		return command, err
@@ -692,6 +696,60 @@ func verifyDramaAdoptionReviewTx(ctx context.Context, tx pgx.Tx, writer, reviewe
 		if json.Unmarshal(decision, &d) != nil || d.Disposition != "resolved" || d.ReviewedInputDigest != reviewer.Binding.InputDigest || d.ReviewedRefID != review.ReviewedRefID {
 			return dramaAdoptionError("drama_recheck_invalid", "复验处置与本次候选不符")
 		}
+	}
+	if count == 0 && len(resolved) == 0 && writer.Generation == 1 && writer.Binding.WritingPlan != nil && reflect.DeepEqual(writer.Binding.WritingPlan, reviewer.Binding.WritingPlan) {
+		// The first explicitly requested manuscript implementation of a fully
+		// reviewed professional plan has no invented native rework findings.
+		// All ordinary schema, full candidate reads, independent criteria and
+		// original source/CAS checks above remain mandatory.
+		for _, r := range writer.Binding.Resources {
+			if r.Kind == "rework_plan" {
+				return dramaAdoptionError("drama_recheck_required", "首代方案落实不能夹带未复验返工")
+			}
+		}
+		for _, r := range reviewer.Binding.Resources {
+			if r.Kind == "drama_finding" {
+				return dramaAdoptionError("drama_recheck_required", "复验仍含原问题集")
+			}
+		}
+		var findings bool
+		if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM drama_agent_findings f JOIN drama_agent_task_bindings b ON b.task_id=f.task_id AND b.generation=f.generation JOIN production_artifacts review ON review.id=f.artifact_id CROSS JOIN LATERAL jsonb_array_elements(b.binding->'resources') resource JOIN production_artifacts subject ON subject.id=resource->>'id' WHERE subject.task_id=$1 AND subject.generation=$2 AND resource->>'kind' IN('production_artifact','candidate_script') AND resource->>'inputRefId'=review.report#>>'{payload,reviewedRefId}')`, writer.TaskID, writer.Generation).Scan(&findings); err != nil {
+			return err
+		}
+		if findings {
+			return dramaAdoptionError("drama_recheck_required", "原生候选已有独立审阅问题，须沿原任务返工并完整复验")
+		}
+		var original dramaAdoptionRead
+		for _, r := range writer.Binding.Resources {
+			if r.InputRefID == "script-source" && r.Kind == "script" {
+				if json.Unmarshal(r.Data, &original) != nil {
+					return dramaAdoptionError("drama_source_invalid", "原生修稿基稿无法核对")
+				}
+			}
+		}
+		baseBlocks := map[string]dramaAdoptionBlock{}
+		for _, b := range original.Blocks {
+			baseBlocks[b.BlockID] = b
+		}
+		baseCovered := map[string]bool{}
+		for _, r := range reads {
+			if r.ScriptRefID != original.ScriptRefID || r.ScriptRevision != original.ScriptRevision || r.DocumentDigest != original.DocumentDigest {
+				continue
+			}
+			actual := map[string]dramaAdoptionBlock{}
+			for _, b := range r.Blocks {
+				actual[b.BlockID] = b
+			}
+			for _, id := range r.Coverage.CoveredIDs {
+				if b, ok := baseBlocks[id]; ok && reflect.DeepEqual(actual[id], b) {
+					baseCovered[id] = true
+				}
+			}
+		}
+		if len(baseBlocks) == 0 || len(baseCovered) != len(baseBlocks) {
+			return dramaAdoptionError("drama_read_required", "首代方案落实的独立复验须实际完整读取原稿与候选")
+		}
+		return nil
 	}
 	if count == 0 || len(resolved) != count {
 		return dramaAdoptionError("drama_recheck_required", "需要同一返工问题集的完整独立复验")

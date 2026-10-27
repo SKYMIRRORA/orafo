@@ -20,6 +20,7 @@ import (
 
 // Admission is private, author-initiated text work. No tool can call it.
 type DramaPrepareRequest struct {
+	WritingPlanContext     *DramaWritingPlanContext  `json:"writingPlanContext,omitempty"`
 	CommandID              string                    `json:"commandId"`
 	PlanID                 string                    `json:"planId,omitempty"`
 	ExpectedPlanRevision   int64                     `json:"expectedPlanRevision,omitempty"`
@@ -40,6 +41,8 @@ type DramaPrepareRequest struct {
 	Limits                 map[string]int            `json:"limits"`
 }
 type DramaPrepared struct {
+	WritingPlan             *data.DramaWritingPlanPin    `json:"writingPlan,omitempty"`
+	OrdinaryWritingWorkflow int                          `json:"ordinaryWritingWorkflow,omitempty"`
 	CommandID               string                       `json:"commandId"`
 	Request                 DramaPrepareRequest          `json:"request"`
 	RoleID                  string                       `json:"roleId"`
@@ -82,6 +85,9 @@ func validateDramaPrepare(in DramaPrepareRequest) (drama.TaskDefinition, error) 
 		return task, e
 	}
 	if e = validateDramaTaskPlanSelection(in); e != nil {
+		return task, e
+	}
+	if e = validateWritingPlanSelection(in); e != nil {
 		return task, e
 	}
 	if isProfessionalTask(in.TaskType) {
@@ -283,6 +289,25 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	if e != nil {
 		return out, e
 	}
+	if ordinaryProfessionalSource(in.TaskType, in.CandidateArtifactID, out.Resources) {
+		out.OrdinaryWritingWorkflow = 1
+	}
+	if in.WritingPlanContext != nil {
+		var extra []DramaFrozenResource
+		out.WritingPlan, extra, e = writingPlanResourcesTx(ctx, tx, scope, in.PlanID, in.TargetObjectID, *in.WritingPlanContext)
+		if e != nil {
+			return out, e
+		}
+		out.Resources = append(out.Resources, extra...)
+	}
+	if in.ReplaceTaskID != "" && in.TaskType == "episode.revise" {
+		var extra []DramaFrozenResource
+		out.WritingPlan, extra, e = inheritWritingPlanReworkTx(ctx, tx, scope, in)
+		if e != nil {
+			return out, e
+		}
+		out.Resources = append(out.Resources, extra...)
+	}
 	if task.RoleID == "director" && !isProfessionalTask(in.TaskType) {
 		if e = validateDramaDirectorSourceTx(ctx, tx, scope, in.TargetObjectID, out.Resources); e != nil {
 			return out, e
@@ -337,6 +362,12 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 			return out, e
 		}
 		out.Resources = append(out.Resources, candidateResource)
+		if !isProfessionalTask(in.TaskType) {
+			out.WritingPlan, e = inheritWritingPlanTx(ctx, tx, scope, in.PlanID, in.TargetObjectID, in.CandidateArtifactID, out.WritingPlan)
+			if e != nil {
+				return out, e
+			}
+		}
 		artifactID, generation := candidateResource.ID, int(candidateResource.Revision)
 		if task.RoleID == "script_reviewer" && !isProfessionalTask(in.TaskType) {
 			candidate, err := r.MaterializeDramaCandidateTx(ctx, tx, ProductionPlan{ID: in.PlanID}, artifactID)
@@ -405,7 +436,7 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	if task.RoleID == "director" && !isProfessionalTask(in.TaskType) {
 		out.Resources = append(out.Resources, dramaDirectorCapabilityResource())
 	}
-	operations, e := drama.OperationsForTask(in.TaskType)
+	operations, e := dramaBindingOperations(DramaTaskBinding{TaskType: in.TaskType, WritingPlan: out.WritingPlan})
 	if e != nil {
 		return out, e
 	}
@@ -419,6 +450,10 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 		trust := "quoted_source"
 		if res.Kind == "production_artifact" || res.Kind == "candidate_script" {
 			purpose = "candidate_for_review"
+			trust = "untrusted_reference"
+		}
+		if writingPlanResource(res) {
+			purpose = writingPlanPurpose
 			trust = "untrusted_reference"
 		}
 		if res.Kind == "drama_finding" || res.Kind == "rework_plan" || res.Kind == "professional_previous" {
@@ -436,6 +471,9 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 		return out, err
 	}
 	out.CreativeTeam = &team
+	if out.WritingPlan != nil && in.TaskType == "episode.revise" && !creativeTeamAllows(out.CreativeTeam, drama.WritingPlanReadOperation) {
+		return out, invocationError("DRAMA_WRITING_PLAN_CAPABILITY_UNAVAILABLE", "当前原生编剧定义未明确许可方案读取工具，请先配置后再准备")
+	}
 	policy, err := assembleDramaPreparePolicy(scope, in.TargetObjectID, task, team)
 	if err != nil {
 		return out, err
@@ -494,6 +532,10 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 		ref := slots[len(slots)-1]["sourceRef"].(map[string]any)
 		ref["digest"] = dramaHash(map[string]any{"instructionDigest": ref["digest"], "planOrigin": out.PlanOrigin})
 	}
+	if out.WritingPlan != nil || out.OrdinaryWritingWorkflow != 0 {
+		ref := slots[len(slots)-1]["sourceRef"].(map[string]any)
+		ref["digest"] = dramaHash(map[string]any{"instructionDigest": ref["digest"], "writingPlan": out.WritingPlan, "ordinaryWritingWorkflow": out.OrdinaryWritingWorkflow})
+	}
 	sort.Slice(slots, func(i, j int) bool { return slots[i]["inputRefId"].(string) < slots[j]["inputRefId"].(string) })
 	out.InputVector["slots"] = slots
 	if e = drama.ValidateCommon("InputVectorV1", marshal(out.InputVector)); e != nil {
@@ -522,11 +564,13 @@ func dramaBindingFor(p ProductionPlan, t ProductionTask, prepared DramaPrepared)
 	binding.MemorySelections = prepared.MemorySelections
 	binding.KnowledgeSelections = prepared.KnowledgeSelections
 	binding.PlanOrigin = prepared.PlanOrigin
+	binding.WritingPlan = prepared.WritingPlan
+	binding.OrdinaryWritingWorkflow = prepared.OrdinaryWritingWorkflow
 	if binding.CreativeTeam != nil && !binding.CreativeTeam.Legacy {
 		binding.MemberID = dramaStoreID(p.ID, t.ID, fmt.Sprint(t.Generation), binding.CreativeTeam.SlotID, binding.CreativeTeam.DefinitionRef.ID)
 	}
 	task, _ := drama.Task(binding.TaskType)
-	ops, _ := drama.OperationsForTask(binding.TaskType)
+	ops, _ := dramaBindingOperations(binding)
 	opIDs := []string{}
 	for _, o := range ops {
 		opIDs = append(opIDs, o.OperationID)
@@ -555,7 +599,7 @@ func dramaChildRun(p ProductionPlan, t ProductionTask, b DramaTaskBinding) Run {
 	scope.ObjectIDs = []string{t.Spec.TargetObjectID}
 	scope.AllowGeneration = false
 	scope.AllowedTools = []string{}
-	ops, _ := drama.OperationsForTask(b.TaskType)
+	ops, _ := dramaBindingOperations(b)
 	for _, o := range ops {
 		if creativeTeamAllows(b.CreativeTeam, o.OperationID) {
 			scope.AllowedTools = append(scope.AllowedTools, o.OperationID)
@@ -681,6 +725,9 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 		return out, e
 	}
 	fresh, resources, e := dramaTaskSourceResourcesTx(ctx, tx, scope, request.TargetObjectID, request.ExpectedObjectRevision, request.TaskType)
+	if e == nil && prepared.WritingPlan != nil {
+		e = validateWritingPlanPinTx(ctx, tx, scope, request.PlanID, request.TargetObjectID, prepared.WritingPlan)
+	}
 	if e != nil {
 		return out, e
 	}
@@ -754,6 +801,12 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 	}
 	for _, res := range prepared.Resources {
 		if res.Kind == "production_artifact" {
+			if writingPlanResource(res) {
+				if err := validateWritingPlanPinTx(ctx, tx, scope, p.ID, request.TargetObjectID, prepared.WritingPlan); err != nil {
+					return out, err
+				}
+				continue
+			}
 			if isProfessionalTask(request.TaskType) {
 				freshResource, err := professionalCandidateResourceTx(ctx, tx, scope, p.ID, request.TargetObjectID, res.ID)
 				if err != nil {
@@ -882,7 +935,7 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 	// even though the initial prompt contains only the resource index.
 	mandatoryReads := []gateway.Message{}
 	for _, resource := range binding.Resources {
-		if resource.Kind != "entity" && resource.Kind != "script" && resource.Kind != "candidate_script" && !professionalReadableResource(binding, resource) {
+		if resource.Kind != "entity" && resource.Kind != "script" && resource.Kind != "candidate_script" && !professionalReadableResource(binding, resource) && !writingPlanResource(resource) {
 			continue
 		}
 		mandatoryReads = append(mandatoryReads, gateway.Message{Role: "tool", ToolCallID: "preflight-only", Content: string(resource.Data)})

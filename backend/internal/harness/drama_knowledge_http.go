@@ -33,7 +33,7 @@ func knowledgeHTTPError(w http.ResponseWriter, err error) {
 	case errors.As(err, &re):
 		code, message = re.Code, re.Message
 		status = 400
-		if re.Code == "AUTH_REVOKED" {
+		if re.Code == "AUTH_REVOKED" || re.Code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" {
 			status = 403
 		}
 		if re.Code == "UNAUTHORIZED" {
