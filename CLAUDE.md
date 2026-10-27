@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-27，R-1026-05：首轮个人菜单未获认可；已按用户所选本机536px旧版恢复金色会员卡、Smile头像及独立积分/存储卡片，不得以Git340px横行版替代。09:44 SGT仅两源/sidecar受控更新，675非本轮源和原四进程保持；兼容/canonical检查及主站390/320/滚动退出已核，视觉仍待用户评阅。canonical保新profile/资料语义，privateAvatar仅菜单，不污染其他头像；沿同目标细化和R06交付，不新编号或标被改口。
+
 - 2026-10-26，R09/R03最终整合：64已取GitHub分支/235交接版本按原话归属，后到完整CLI/R07/G5/安全/UI/film已接；最终验证与具体skip分列看R09总汇。专业plan不是canonical，原生修稿/recheck/CAS桥仍未实施；成片5680未批/听审创作未过、共享部署未冒验。原WIP/R12/unknown与费用采用保持，Git交付必须实际推送回读。
 
 

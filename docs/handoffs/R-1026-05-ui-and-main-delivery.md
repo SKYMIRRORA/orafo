@@ -80,3 +80,25 @@ Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保�
 随后fresh主线又由其他任务正式分配安装R04/UIR05/交付R06；本隔离合并的R05安装/R06页面属于尚未推送的临时校正，根集成人已接管与最新主线的最终编号规范化，并将工程审查另记R07。本树不重复合fresh或改写原部署身份，最终以集成人主线交付为准。
 
 最终合包说明：已推主线正式使用R05 overlay路径，R03原路径与JSON在c0历史保留；R05的patch原始SHA与原R03相同，现按已推JSON明确的文件名读取。目录属性同时覆盖两套固定名称，不能因改号悄悄转换patch字节。以上临时编号历史不覆盖现行R04安装/R05页面/R06交付/R07审查。
+
+## 2026-10-27 个人菜单已恢复所选本机旧版（视觉待评阅）
+
+本段记录本轮用户新反馈与已确认选择的摘要，不是完整聊天导出。用户明确否定首轮个人菜单，并已选择恢复本机旧版的金色会员卡、头像和独立积分/存储卡片，以实见536px菜单为恢复来源；Git中340px横行版不是本次所选版本。首轮截图与专项通过不代表用户认可，以上“canonical新AccountCenter布局保留”仅是首轮实现时点，个人菜单现行目标以本节为准。
+
+这属于R-1026-05同目标细化，不新编号、不标被改口。R-1026-06统一主页面交付继续适用；首页、空画布、消息帮助、工作室设置/动态和五档订阅不随本次菜单恢复改动，原API、worker、数据库、费用及采用边界保持。
+
+根重新冻结actual677输入后，仅恢复personal-center.tsx与personal-center.css，两源与改前baseline逐字一致，675个非本轮文件hash不变。09:44:07 SGT已沿原Vite完成两源及公开sidecar的受控apply，实际Chrome主站目视原Smile头像、金色会员卡和独立积分/存储分区。canonical沿新API恢复相同视觉，保新profile/资料及原语义，privateAvatar限定本菜单，不污染其他头像；未将旧API兼容候选整包替代新主线。主页面恢复已由本轮回读确认，用户视觉仍待评阅。
+
+| 本轮收口项 | 当前记录 |
+| --- | --- |
+| 所选版本 | 已确认本机金色会员卡、头像、独立积分/存储卡片旧版；536px仅用于识别实见恢复来源，不将桌面宽度强加手机 |
+| 兼容候选类型与构建 | 生产typecheck exit0，Vite2524模块构建19.60秒；两恢复源与改前baseline逐字一致，675非本轮源hash保持 |
+| canonical类型/构建与菜单回归 | 对齐最新lock并重新npm ci后完整typecheck通过，2824模块构建10.77秒；现有菜单/动态/版本提示3项UI共31.3秒全部通过，0skip/0retry |
+| 受控apply与版本回读 | 09:44:07 SGT仅personal-center.css/tsx及公开sidecar更新；plan/release=2dda3fe3e1da1b06f7ff2577294d78e5203e9b556f0ad0fffd16536909fad5c1，status currentDigest=0863d3d2dc5deec7ecc74899ec5cf081355375b4660f82f133259fe4210ef6c0，sidecarMatches=true、locked=false |
+| 主站Chrome与窄屏 | 实见原Smile头像/金卡与积分存储分区；390宽菜单x12..378，320宽x12..308，无横溢；滚动后退出入口bottom815小于viewport844，默认viewport已恢复。主站实图仅本机保留在原根.local/personal-menu-restore-20261027/live-personal-menu-restored.png |
+| 原运行与数据 | API2072、worker37060、Vite43332、父91656保持；无业务写入或数据库操作，其他页面与原费用/采用边界保持 |
+| 进度与Git交付 | 121模块/116需求/840细项/369关系检查已过；本次文档回填后由根再生最终投影并检查。Git交付以本记录所在提交及最终远端回读为准，根按正常commit/push/readback收口，不预填自引用SHA |
+
+初次canonical类型检查出现creative-tools的ZodEffects.shape错误，原因是本工作树仍使用旧依赖；对齐最新lock重新npm ci后解决，没有修改该业务源。该初次失败与后续通过分列，不当恢复菜单需要改动创作工具业务。
+
+本轮新增两源兼容overlay为deploy/frontend-overlays/R-1026-05-personal-menu-restore.patch及同名JSON；旧overlay及原发布身份保留历史，不回写其字节或SHA。台账、README、清单与模块说明已按本轮恢复结果收口，保留首轮未获认可及本次明确选择；实际主页面恢复与用户认可继续分列。

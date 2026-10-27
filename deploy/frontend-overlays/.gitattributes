@@ -3,3 +3,5 @@ R-1026-03-legacy-ui.patch -text
 R-1026-03-legacy-ui.json -text
 R-1026-05-legacy-ui.patch -text
 R-1026-05-legacy-ui.json -text
+R-1026-05-personal-menu-restore.patch -text
+R-1026-05-personal-menu-restore.json -text
