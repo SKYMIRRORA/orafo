@@ -42,7 +42,7 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; managedMessages?: unknown[]; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
   await mkdir(evidence, { recursive: true });
   const snapshot = options.snapshot ? structuredClone(options.snapshot) : projectFixture();
   options.mutateSnapshot?.(snapshot);
@@ -112,7 +112,7 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       '/api/v1/runtime/capabilities': { capabilities: [] },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
       '/api/v1/messages/unread': { count: 0 }, '/api/v1/messages': { items: [], unread: 0, truncated: false },
-      '/api/v1/messages/manage': { items: [], readers: 1, truncated: false },
+      '/api/v1/messages/manage': { items: options.managedMessages ?? [], readers: 1, truncated: false },
       '/api/v1/runtime/personal/conversations': { conversations: [], nextCursor: null },
       '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [] },
       '/api/v1/personal-agent/profile': { name: '小拍', instructions: '', revision: 1 },

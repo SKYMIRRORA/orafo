@@ -22,6 +22,12 @@ vi.mock('react', async importOriginal => {
     useState: (initial: unknown) => {
       const index = reading.hook++;
       const seeded = reading.state && index < reading.state.length ? reading.state[index] : initial;
+      if (reading.state && index < reading.state.length && typeof initial === 'function') {
+        const original = initial();
+        // Preserve the real compose identity frame while supplying only the
+        // original page content inspected by these Markdown rendering checks.
+        if (original && typeof original === 'object' && 'frame' in original && 'value' in original) return react.useState({ ...original, value: seeded });
+      }
       return react.useState(initial === 'guide' ? reading.panel : seeded);
     },
   };

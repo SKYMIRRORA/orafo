@@ -40,6 +40,20 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      audit-postgres:
+        image: postgres:18.6-alpine
+        env:
+          POSTGRES_USER: orafo_audit
+          POSTGRES_PASSWORD: orafo-ci-fixture-only
+          POSTGRES_DB: orafo_audit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orafo_audit -d orafo_audit"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -57,3 +71,10 @@ jobs:
       - name: Verify domain and outbound network boundaries
         working-directory: backend
         run: go test ./internal/domain ./internal/netpolicy ./internal/gateway ./internal/webread ./internal/knowledge ./internal/council -count=1 -timeout=10m
+      - name: Verify private originals and quota before publication
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
+        run: |
+          for audit_s3_var in ${!ORAFO_S3_@}; do unset "$audit_s3_var"; done
+          go test ./internal/assets ./internal/data ./internal/httpapi -p 1 -count=1 -timeout=3m -run '^(TestVerifiedUploadRechecksStagedBytesBeforePublication|TestArchivePublishCancellationWhileWaitingForCASDoesNotPublish|TestAssetUploadPublisherWaitsForAllSQLAndRollsBackFailure|TestAssetFilePrivateCacheAndRangeRecheckAuthority|TestLegacyUploadAndMaskQuotaRejectBeforePublication|TestLegacyUploadReplaysOriginalAtFullQuotaWithoutPublication|TestLegacyUploadsAcrossProjectsShareWorkspaceQuota|TestLegacyUploadPublishFailureRollsBackAndRetainsOperation|TestLegacyQuotaGateDoesNotDoubleCountResumableReservation)$'

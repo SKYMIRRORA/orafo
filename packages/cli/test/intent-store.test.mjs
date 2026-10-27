@@ -167,6 +167,30 @@ test('a changed reviewed digest or source revision rejects submission before any
   assert.equal((await f.store.inspect({ intentId: ids.intent })).record.localState, 'prepared');
 });
 
+test('recovery rejects timer-overflow controls before account or original Run reads', async t => {
+  const f = await fixture(t);
+  for (const settings of [{ waitTimeout: 2147483648 }, { pollInterval: 2147483648 }, { waitTimeout: Number.MAX_SAFE_INTEGER, pollInterval: Number.MAX_SAFE_INTEGER }]) {
+    await assert.rejects(f.store.recover({ intentId: ids.intent, wait: true, ...settings }), error => error.code === 'invalid_argument');
+    assert.equal(f.calls.length, 0);
+    assert.equal(f.state.posts, 0);
+  }
+});
+
+test('recovery accepts largest timer-safe controls and only reads its original Run', async t => {
+  const f = await fixture(t, { runState: 'succeeded' });
+  await f.prepare();
+  const bytes = await readFile(await f.recordFile());
+  f.calls.length = 0;
+  const out = await f.store.recover({ intentId: ids.intent, wait: true, waitTimeout: 2147483647, pollInterval: 2147483647 });
+  assert.equal(out.runId, ids.run);
+  assert.equal(out.complete, true);
+  assert.equal(out.journalUpdated, false);
+  assert.ok(f.calls.every(call => call.method === 'GET'));
+  assert.equal(f.calls.filter(call => call.path === `/api/v1/runtime/runs/${ids.run}`).length, 1);
+  assert.equal(f.state.posts, 0);
+  assert.deepEqual(await readFile(await f.recordFile()), bytes);
+});
+
 test('a bad successful receipt and a known refusal are never treated as successful generation or replayable preparation', async t => {
   for (const mode of ['badReceipt', 'refused']) {
     const f = await fixture(t, { [mode]: true }), prepared = await f.prepare();

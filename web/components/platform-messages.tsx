@@ -1,12 +1,15 @@
 "use client";
 import { FunctionHelp } from './function-help';
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ArrowLeft, ArrowUpRight, Check, CheckCheck, ChevronRight, Clock3, FileText, Inbox, Mail, MailOpen, Megaphone, Plus, RefreshCw, Search, Send, Sparkles, Tag, X } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "./ui/alert-dialog";
 import { MarkdownContent } from "./markdown-content";
 import { fallbackCatalog } from "@/lib/orafo/model-catalog";
 import { canSeeDeveloperAction } from '@/lib/orafo/developer-navigation';
+import { EditorDraftStatus } from './editor-draft-status';
+import { clearMessageComposeDraft, messageComposeDraftForWrite, messageComposeDraftStore, type MessageCompose as Compose, type MessageComposeDraft } from '@/lib/orafo/message-compose-draft';
+import type { EditorDraftSnapshot } from '@/lib/orafo/editor-draft';
 import {
   MESSAGE_ACTIONS,
   MESSAGE_KINDS,
@@ -53,8 +56,9 @@ const filters: { id: MessageFilter; label: string }[] = [
 ];
 
 const kindIcons = { model_update: Sparkles, model_retire: Clock3, discount: Tag, campaign: Megaphone, notice: FileText };
-type Compose = { id?: string; clientRequestId?: string; revision: number; status?: ManagedMessage["status"]; timeLocked?: boolean; draft: MessageDraft };
 type ManagedFilter = "all" | ManagedMessage["status"];
+const emptyComposeSnapshot: EditorDraftSnapshot<MessageComposeDraft> = { value: null, saved: true, error: null, recovered: false, alternatives: [] };
+const noDraftSubscription = () => () => {};
 
 function catalogLabel(id: string) {
   return fallbackCatalog().find(item => item.id === id)?.name || id;
@@ -239,7 +243,23 @@ export function useMessageUnread() {
 }
 
 export default function PlatformMessages({ owner, developer = false, onOpen, assistantTrigger, namespace }: { owner: boolean; developer?: boolean; onOpen: (action: MessageAction) => void; assistantTrigger?: ReactNode; namespace?: string }) {
-  const [pane, setPane] = useState<"inbox" | "sent">("inbox");
+  const journalKey = namespace ? `orafo.messages.pending.${namespace}` : "";
+  const draftClient = useMemo(() => owner && namespace ? messageComposeDraftStore(namespace) : null, [owner, namespace]);
+  const draftSnapshot = useSyncExternalStore(draftClient?.subscribe ?? noDraftSubscription, draftClient?.getSnapshot ?? (() => emptyComposeSnapshot), draftClient?.getSnapshot ?? (() => emptyComposeSnapshot));
+  const frame = useMemo(() => ({ active: true }), [owner, namespace, draftClient]);
+  const activeFrame = useRef(frame); activeFrame.current = frame;
+  const isCurrent = () => owner && frame.active && activeFrame.current === frame;
+  const restored = useMemo(() => {
+    let previous: MessagePendingWrite | null = null;
+    try { if (owner && journalKey) previous = parseMessagePendingWrite(sessionStorage.getItem(journalKey)); } catch { /* New submissions still require their original journal. */ }
+    const local = owner && !previous ? draftClient?.getSnapshot().value : null;
+    const compose = previous && (previous.kind === 'create' || previous.kind === 'update') ? {
+      id: previous.id, revision: previous.expectedRevision, clientRequestId: previous.clientRequestId,
+      draft: { ...previous.draft, startsAt: toMessageInputValue(previous.draft.startsAt), endsAt: toMessageInputValue(previous.draft.endsAt) },
+    } : local?.compose ?? null;
+    return { compose, initialDraft: local?.initialDraft ?? compose?.draft, previous, local: Boolean(local) };
+  }, [frame]);
+  const [pane, setPane] = useState<"inbox" | "sent">(restored.compose || restored.previous ? 'sent' : 'inbox');
   const [filter, setFilter] = useState<MessageFilter>("all");
   const [items, setItems] = useState<InboxMessage[]>([]);
   const [managed, setManaged] = useState<ManagedMessage[]>([]);
@@ -247,8 +267,10 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const [truncated, setTruncated] = useState(false);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [compose, setCompose] = useState<Compose | null>(null);
-  const [notice, setNotice] = useState("");
+  const [composeState, setComposeState] = useState<{ frame: typeof frame; value: Compose | null }>(() => ({ frame, value: restored.compose }));
+  const compose = owner && composeState.frame === frame ? composeState.value : null;
+  const setCompose = (value: Compose | null) => { if (isCurrent()) setComposeState({ frame, value }); };
+  const [notice, setNotice] = useState(restored.local ? '已恢复本机未提交编辑，尚未保存或发布到工作室。' : '');
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState("");
   const [onlyUnread, setOnlyUnread] = useState(false);
@@ -260,30 +282,40 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [publishing, setPublishing] = useState<Compose | ManagedMessage | null>(null);
   const [archiving, setArchiving] = useState<ManagedMessage | null>(null);
-  const [unresolved, setUnresolved] = useState<MessagePendingWrite | null>(null);
+  const [unresolvedState, setUnresolvedState] = useState<{ frame: typeof frame; value: MessagePendingWrite | null }>(() => ({ frame, value: restored.previous }));
+  const unresolved = owner && unresolvedState.frame === frame ? unresolvedState.value : null;
+  const setUnresolved = (value: MessagePendingWrite | null) => { if (isCurrent()) setUnresolvedState({ frame, value }); };
   const [directMessage, setDirectMessage] = useState<ManagedMessage | null>(null);
   const request = useRef(0);
-  const initialDraft = useRef("");
+  const initialDraft = useRef(JSON.stringify(restored.initialDraft));
   const detailRef = useRef<HTMLDivElement>(null);
-  const restoredJournal = useRef<string | null>(null);
-  const journalKey = namespace ? `orafo.messages.pending.${namespace}` : "";
   const dirty = Boolean(unresolved || compose && JSON.stringify(compose.draft) !== initialDraft.current);
 
   useEffect(() => {
-    if (!owner || !journalKey) return;
-    if (restoredJournal.current === journalKey) return;
-    restoredJournal.current = journalKey;
-    let previous: MessagePendingWrite | null = null;
-    try { previous = parseMessagePendingWrite(sessionStorage.getItem(journalKey)); } catch { /* A new submission checks storage before sending. */ }
-    if (!previous) return;
-    setUnresolved(previous); setPane("sent"); setSelectedId(previous.id || null);
-    if (previous.kind === "create" || previous.kind === "update") {
-      const draft = { ...previous.draft, startsAt: toMessageInputValue(previous.draft.startsAt), endsAt: toMessageInputValue(previous.draft.endsAt) };
-      initialDraft.current = JSON.stringify(draft);
-      setCompose({ id: previous.id, revision: previous.expectedRevision, clientRequestId: previous.clientRequestId, draft });
-    }
-    setNotice("上次提交的结果尚未核对。请先找回原记录，避免重复保存或发布。");
-  }, [journalKey, owner]);
+    frame.active = true;
+    initialDraft.current = JSON.stringify(restored.initialDraft);
+    setComposeState({ frame, value: restored.compose }); setUnresolvedState({ frame, value: restored.previous });
+    setBusy(false);
+    setPublishing(null); setArchiving(null); setPending(null); setDirectMessage(null);
+    setSelectedId(restored.previous?.id ?? null);
+    setPane(restored.compose || restored.previous ? 'sent' : 'inbox');
+    setNotice(restored.previous ? "上次提交的结果尚未核对。请先找回原记录，避免重复保存或发布。" : restored.local ? '已恢复本机未提交编辑，尚未保存或发布到工作室。' : '');
+    return () => { frame.active = false; draftClient?.flush(); };
+  }, [frame]);
+
+  function retainCompose(value: Compose) {
+    if (!isCurrent()) return;
+    setCompose(value);
+    if (draftClient) draftClient.setValue({ compose: value, initialDraft: JSON.parse(initialDraft.current) as MessageDraft });
+  }
+  function discardCompose() { if (isCurrent()) clearMessageComposeDraft(draftClient, draftClient?.getSnapshot().value ?? null); }
+  function restoreCompose(id: string) {
+    if (!draftClient || busy || unresolved || !isCurrent()) return;
+    const before = draftClient.getSnapshot().value;
+    draftClient.restore(id);
+    const value = draftClient.getSnapshot().value;
+    if (value && value !== before) { initialDraft.current = JSON.stringify(value.initialDraft); setCompose(value.compose); setPane('sent'); setSelectedId(null); setNotice('已恢复本机未提交编辑，仍按原消息版本核对保存。'); }
+  }
 
   const load = useCallback(async () => {
     const version = ++request.current;
@@ -298,7 +330,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     }).catch(() => { if (version === request.current) setManagedState("error"); }) : Promise.resolve();
     await Promise.allSettled([inbox, sent]);
     if (version === request.current) setRefreshing(false);
-  }, [owner]);
+  }, [owner, frame]);
 
   useEffect(() => {
     void load();
@@ -316,15 +348,15 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
 
-  const source = pane === "inbox" ? items : managed.filter(item => managedFilter === "all" || item.status === managedFilter);
+  const source = pane === "inbox" || !owner ? items : managed.filter(item => managedFilter === "all" || item.status === managedFilter);
   const search = query.trim().toLocaleLowerCase();
   const visible = filterInbox(source, filter).filter(item =>
     (!onlyUnread || item.read === false) &&
     (!search || [item.title, item.summary, item.body, item.modelId, catalogLabel(item.modelId)].join(" ").toLocaleLowerCase().includes(search))
   );
-  const currentState = pane === "inbox" ? state : managedState;
+  const currentState = pane === "inbox" || !owner ? state : managedState;
   const selected = visible.find(item => item.id === selectedId) ?? (owner && !search && filter === "all" && !onlyUnread && managedFilter === "all" && directMessage?.id === selectedId ? directMessage : undefined);
-  const managedSelected = managed.find(item => item.id === selected?.id) ?? (directMessage?.id === selected?.id ? directMessage : undefined);
+  const managedSelected = owner ? managed.find(item => item.id === selected?.id) ?? (directMessage?.id === selected?.id ? directMessage : undefined) : undefined;
   const scheduledSelected = Boolean(managedSelected && messagePhase(managedSelected) === "待发出" && selected?.startsAt);
   const open = Boolean(compose || selectedId);
   const unreadCount = items.filter(item => !item.read).length;
@@ -363,13 +395,14 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     if (busy) return;
     if (unresolved) { setNotice("请先核对原提交结果，再编辑或离开当前消息。"); return; }
     if (dirty) { setPending(() => action); return; }
+    if (compose) discardCompose();
     action();
   }
 
   function edit(value?: ManagedMessage) {
     const next: Compose = value ? { id: value.id, revision: value.revision, status: value.status, timeLocked: value.status === "published" && Boolean(value.startsAt && Date.parse(value.startsAt) <= Date.now()), draft: draftFrom(value) } : { clientRequestId: crypto.randomUUID(), revision: 0, draft: blankDraft() };
     initialDraft.current = JSON.stringify(next.draft);
-    setCompose(next); setSelectedId(null); setNotice("");
+    retainCompose(next); setSelectedId(null); setNotice("");
   }
 
   function resetFilters() { setQuery(""); setFilter("all"); setOnlyUnread(false); setManagedFilter("all"); setSelectedId(null); }
@@ -383,6 +416,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   }
 
   function recordWrite(value: MessagePendingWrite) {
+    if (!isCurrent()) return false;
     try { if (journalKey) sessionStorage.setItem(journalKey, JSON.stringify(value)); }
     catch { setNotice("浏览器暂时无法保留本次提交记录，消息尚未提交。请释放存储空间后再试。"); return false; }
     setUnresolved(value); return true;
@@ -394,29 +428,34 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   }
 
   async function recoverWrite() {
-    if (!unresolved || busy) return;
+    if (!unresolved || busy || !isCurrent()) return;
+    const localDraft = draftClient?.getSnapshot().value ?? null;
+    const submittedDraft = messageComposeDraftForWrite(localDraft, unresolved);
     setBusy(true); setNotice("");
     try {
       const found = unresolved.kind === "create" ? await platformMessages.create(unresolved.draft, unresolved.clientRequestId) : await platformMessages.get(unresolved.id!);
+      if (!isCurrent()) return;
       if (!found) throw new Error("原消息暂时无法核对");
       setDirectMessage(found);
       clearWrite();
       if (unresolved.kind === "update" && !sameMessageDraft(found, unresolved.draft)) {
         const draft = { ...unresolved.draft, startsAt: toMessageInputValue(unresolved.draft.startsAt), endsAt: toMessageInputValue(unresolved.draft.endsAt) };
         initialDraft.current = JSON.stringify(draftFrom(found));
-        setCompose({ id: found.id, revision: found.revision, status: found.status, timeLocked: found.status === "published" && Boolean(found.startsAt && Date.parse(found.startsAt) <= Date.now()), draft });
+        retainCompose({ id: found.id, revision: found.revision, status: found.status, timeLocked: found.status === "published" && Boolean(found.startsAt && Date.parse(found.startsAt) <= Date.now()), draft });
         setNotice(found.revision === unresolved.expectedRevision ? "原消息未出现本次修改，输入已保留。请确认后重新保存。" : "原消息已有其他修订。本次输入已保留；再次保存会覆盖当前服务端内容，请先检查。");
       } else {
+        clearMessageComposeDraft(draftClient, submittedDraft);
         setCompose(null); afterPublish(found);
         setNotice(unresolved.kind === "create" && found.status === "draft" ? "已找回原草稿。请检查内容，再明确发布。" : unresolved.kind === "publish" && found.status === "draft" ? "原消息仍是草稿，没有重复发布。请检查后再次确认发布。" : "已找回原消息的当前状态，没有再次创建或发布。");
       }
       notifyMessagesChanged();
-    } catch (error) { setNotice(`原提交仍待核对：${messageError(error)}。请保留当前页面，恢复连接后再次核对。`); }
-    finally { await load(); setBusy(false); }
+    } catch (error) { if (isCurrent()) setNotice(`原提交仍待核对：${messageError(error)}。请保留当前页面，恢复连接后再次核对。`); }
+    finally { if (isCurrent()) { await load(); if (isCurrent()) setBusy(false); } }
   }
 
   async function save(publish: boolean) {
-    if (!compose || busy || unresolved) return;
+    if (!compose || busy || unresolved || !isCurrent()) return;
+    const submittedDraft = draftClient?.getSnapshot().value ?? null;
     const draft = timed({ ...compose.draft, publish });
     const problem = validateMessageDraft(draft);
     if (problem) { setNotice(problem); return; }
@@ -426,51 +465,57 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     setBusy(true); setNotice("");
     try {
       const saved = compose.id ? await platformMessages.update(compose.id, compose.revision, draft) : await platformMessages.create(submission.draft, clientRequestId);
+      if (!isCurrent()) return;
       if (!saved) throw new Error("消息没有保存");
       // Retain the committed revision if the separate publication request fails.
       const savedCompose = { id: saved.id, revision: saved.revision, status: saved.status, timeLocked: saved.status === "published" && Boolean(saved.startsAt && Date.parse(saved.startsAt) <= Date.now()), draft: draftFrom(saved) };
       initialDraft.current = JSON.stringify(savedCompose.draft);
       setCompose(savedCompose);
+      clearMessageComposeDraft(draftClient, submittedDraft);
       clearWrite();
       if (publish && saved.status === "draft" && !recordWrite({ kind: "publish", id: saved.id, expectedRevision: saved.revision, draft: timed(draftFrom(saved)) })) return;
       const issued = publish && saved.status === "draft" ? await platformMessages.publish(saved.id, saved.revision) : saved;
+      if (!isCurrent()) return;
       if (!issued) throw new Error("消息没有发出");
       clearWrite();
       setCompose(null); afterPublish(issued);
       notifyMessagesChanged();
     } catch (error) {
+      if (!isCurrent()) return;
       if (!messageWriteRecoveryRequired(error)) clearWrite();
       setNotice(messageWriteUncertain(error) ? "提交结果暂未确认，内容与原提交标识已保留。请先核对原记录，不要重复保存或发布。" : `${messageError(error)}${messageWriteRecoveryRequired(error) ? "。请核对原消息版本，当前输入已保留。" : ""}`);
     }
-    finally { await load(); setBusy(false); }
+    finally { if (isCurrent()) { await load(); if (isCurrent()) setBusy(false); } }
   }
 
   async function issue(item: ManagedMessage) {
-    if (busy || unresolved) return;
+    if (busy || unresolved || !isCurrent()) return;
     const problem = validateMessageDraft({ ...timed(draftFrom(item)), publish: true });
     if (problem) { setNotice(problem); return; }
     if (!recordWrite({ kind: "publish", id: item.id, expectedRevision: item.revision, draft: timed(draftFrom(item)) })) return;
     setBusy(true); setNotice("");
     try {
       const issued = await platformMessages.publish(item.id, item.revision);
+      if (!isCurrent()) return;
       if (!issued) throw new Error("消息没有发出");
       clearWrite();
       afterPublish(issued); notifyMessagesChanged();
-    } catch (error) { if (!messageWriteRecoveryRequired(error)) clearWrite(); setNotice(messageWriteUncertain(error) ? "发布结果暂未确认。请核对原消息状态，不要再次发布。" : `${messageError(error)}${messageWriteRecoveryRequired(error) ? "。请核对原消息版本。" : ""}`); }
-    finally { await load(); setBusy(false); }
+    } catch (error) { if (isCurrent()) { if (!messageWriteRecoveryRequired(error)) clearWrite(); setNotice(messageWriteUncertain(error) ? "发布结果暂未确认。请核对原消息状态，不要再次发布。" : `${messageError(error)}${messageWriteRecoveryRequired(error) ? "。请核对原消息版本。" : ""}`); } }
+    finally { if (isCurrent()) { await load(); if (isCurrent()) setBusy(false); } }
   }
 
   async function archive(item: ManagedMessage) {
-    if (busy || unresolved) return;
+    if (busy || unresolved || !isCurrent()) return;
     if (!recordWrite({ kind: "archive", id: item.id, expectedRevision: item.revision, draft: timed(draftFrom(item)) })) return;
     setBusy(true); setNotice("");
     try {
       await platformMessages.archive(item.id, item.revision);
+      if (!isCurrent()) return;
       clearWrite();
       setSelectedId(null); setNotice("消息已归档，可在发布管理的「已归档」中查看。");
       notifyMessagesChanged();
-    } catch (error) { if (!messageWriteRecoveryRequired(error)) clearWrite(); setNotice(messageWriteUncertain(error) ? "归档结果暂未确认。请核对原消息状态。" : `${messageError(error)}${messageWriteRecoveryRequired(error) ? "。请核对原消息版本。" : ""}`); }
-    finally { await load(); setBusy(false); }
+    } catch (error) { if (isCurrent()) { if (!messageWriteRecoveryRequired(error)) clearWrite(); setNotice(messageWriteUncertain(error) ? "归档结果暂未确认。请核对原消息状态。" : `${messageError(error)}${messageWriteRecoveryRequired(error) ? "。请核对原消息版本。" : ""}`); } }
+    finally { if (isCurrent()) { await load(); if (isCurrent()) setBusy(false); } }
   }
 
   async function markRead(ids: string[]) {
@@ -492,7 +537,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   }
 
   function requestPublish(value: Compose | ManagedMessage) {
-    if (busy || unresolved) return;
+    if (busy || unresolved || !isCurrent()) return;
     const draft = "draft" in value ? value.draft : draftFrom(value);
     const problem = validateMessageDraft(timed({ ...draft, publish: true }));
     if (problem) { setNotice(problem); return; }
@@ -525,6 +570,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
           <span className="platform-message-workspace-caption">{pane === "inbox" ? "已发布且有效的工作室消息" : "草稿、定时与历史发布"}</span>
         </div>
         {notice && <div className="platform-message-notice" role="status"><span>{notice}</span><button type="button" aria-label="关闭提示" onClick={() => setNotice("")}><X size={15} /></button></div>}
+        {owner && draftClient && <EditorDraftStatus snapshot={draftSnapshot} onRestore={busy || unresolved ? undefined : restoreCompose} />}
         {unresolved && <div className="platform-message-notice" role="status"><span>原提交结果待核对，当前内容已保留。</span><button type="button" disabled={busy} onClick={() => void recoverWrite()}>{unresolved.kind === "create" ? "找回已提交草稿" : "核对原消息状态"}</button></div>}
         <div className={"platform-message-layout" + (open ? " is-open" : "")}>
           <aside className="platform-message-list" aria-label="消息列表">
@@ -555,7 +601,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
             <div className="platform-message-list-footer"><span className="platform-message-live-dot" />仅工作室内消息<span>每分钟更新</span></div>
           </aside>
           <div className="platform-message-reading" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
-            {compose ? <MessageComposer key={compose.id || "new"} developer={developer} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => setCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>
+            {compose ? <MessageComposer key={compose.id || "new"} developer={developer} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => retainCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>
               <div className="platform-message-reading-toolbar"><button type="button" className="platform-message-back" onClick={() => setSelectedId(null)}><ArrowLeft size={16} />返回消息</button><span>{pane === "inbox" ? "工作室消息" : "发布记录"}</span>{pane === "inbox" && <span className="platform-message-read-status">{selected.read ? <><CheckCheck size={14} />已读</> : <><span className="platform-message-live-dot" />未读</>}</span>}</div>
               <div className="platform-message-article-content">
                 <p className="platform-message-kicker"><i data-kind={selected.kind}>{messageKindLabel[selected.kind]}</i>{selected.pinned && <span>置顶</span>}<time dateTime={shownWhen(selected)}>{formatMessageWhen(shownWhen(selected))}</time></p>
@@ -589,9 +635,9 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
           </div>
         </div>
       </div>
-      <AlertDialog open={Boolean(pending)} onOpenChange={value => { if (!value) setPending(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>保留这次编辑？</AlertDialogTitle><AlertDialogDescription>还有尚未保存的内容。继续编辑可保留当前内容；离开会丢弃未保存的修改。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>继续编辑</AlertDialogCancel><AlertDialogAction onClick={() => { const action = pending; setPending(null); setCompose(null); action?.(); }}>丢弃并离开</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-      <AlertDialog open={Boolean(archiving)} onOpenChange={value => { if (!value) setArchiving(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>归档这条消息？</AlertDialogTitle><AlertDialogDescription>「{archiving?.title}」将从成员收件箱移出。原文和发布记录会保留在发布管理的「已归档」中。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留消息</AlertDialogCancel><AlertDialogAction onClick={() => { const value = archiving; setArchiving(null); if (value) void archive(value); }}>确认归档</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-      <AlertDialog open={Boolean(publishing)} onOpenChange={value => { if (!value) setPublishing(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>{publicationScheduled ? "安排定时发布？" : "发布这条消息？"}</AlertDialogTitle><AlertDialogDescription>「{publishing ? "draft" in publishing ? publishing.draft.title : publishing.title : ""}」将发送给当前工作室的成员。{publicationScheduled ? `计划于 ${toMessageInputValue(publicationStart).replace("T", " ")} 发布（本地时间）。` : "发布后即可在收件箱查看。"}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>再检查一下</AlertDialogCancel><AlertDialogAction onClick={() => { const value = publishing; setPublishing(null); if (value) { if ("draft" in value) void save(true); else void issue(value); } }}>确认发布</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={owner && Boolean(pending)} onOpenChange={value => { if (!value) setPending(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>保留这次编辑？</AlertDialogTitle><AlertDialogDescription>还有尚未保存的内容。继续编辑可保留当前内容；离开会丢弃未保存的修改。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>继续编辑</AlertDialogCancel><AlertDialogAction onClick={() => { if (!isCurrent()) return; const action = pending; setPending(null); discardCompose(); setCompose(null); action?.(); }}>丢弃并离开</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={owner && Boolean(archiving)} onOpenChange={value => { if (!value) setArchiving(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>归档这条消息？</AlertDialogTitle><AlertDialogDescription>「{archiving?.title}」将从成员收件箱移出。原文和发布记录会保留在发布管理的「已归档」中。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留消息</AlertDialogCancel><AlertDialogAction onClick={() => { const value = archiving; setArchiving(null); if (value) void archive(value); }}>确认归档</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+      <AlertDialog open={owner && Boolean(publishing)} onOpenChange={value => { if (!value) setPublishing(null); }}><AlertDialogContent><AlertDialogHeader><FunctionHelp topic="messages" /><AlertDialogTitle>{publicationScheduled ? "安排定时发布？" : "发布这条消息？"}</AlertDialogTitle><AlertDialogDescription>「{publishing ? "draft" in publishing ? publishing.draft.title : publishing.title : ""}」将发送给当前工作室的成员。{publicationScheduled ? `计划于 ${toMessageInputValue(publicationStart).replace("T", " ")} 发布（本地时间）。` : "发布后即可在收件箱查看。"}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>再检查一下</AlertDialogCancel><AlertDialogAction onClick={() => { const value = publishing; setPublishing(null); if (value) { if ("draft" in value) void save(true); else void issue(value); } }}>确认发布</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
     </section>
   );
 }

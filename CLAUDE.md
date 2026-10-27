@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-26，R-1026-07继续：沿同目标修上传暂停后写入、私有原件缓存、旧上传配额、CLI计时器溢出及消息SPA保稿。准入须先于正式文件发布，保持workspace→project→CAS锁序和原op回执优先，不双计分片预留；恢复不批准/重派/发布，草稿保原版本和账号隔离。先红后绿、第二轮合包与Git/CI分别回读，原WIP/R12/数据和共享服务保持。
+
 - 2026-10-26，R09/R03最终整合：64已取GitHub分支/235交接版本按原话归属，后到完整CLI/R07/G5/安全/UI/film已接；最终验证与具体skip分列看R09总汇。专业plan不是canonical，原生修稿/recheck/CAS桥仍未实施；成片5680未批/听审创作未过、共享部署未冒验。原WIP/R12/unknown与费用采用保持，Git交付必须实际推送回读。
 
 

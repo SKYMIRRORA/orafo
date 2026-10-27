@@ -102,3 +102,31 @@ a5ef7e1d已atomic推master/工程分支并精确回读。该提交Features403118
 ab3a961e1f31b43c6a92f61a70a4501d34579341已普通atomic推master/工程分支并精确回读。Features40314443465成功，Source40314443230的Backend与Ubuntu成功；Windows121543390026为366PASS/2FAIL/4原SKIP，原22项中的20项已过，剩余两项均为受控dead-owned-lock正向夹具，不能把该结果写成全平台通过。
 
 实际独立文件探针证明，直接把GetAccessControl返回的未修改FileSecurity传给SetAccessControl，不会写回owner/DACL；DACL protected从false仍为false。现仅修测试夹具：向新FileSecurity显式导入Access|Owner二进制段，再写目标；写锁payload与READY前重新从OS验证current-user owner、protected且非空DACL和无外来Allow权限。该探针修后protected为true、owner匹配；原两例精确复验2PASS/0FAIL/0SKIP，16.8秒。产品源码相对ab3零差异，严格owner/链接/unknown恢复规则不变，未增加skip、放宽断言或抬超时。新的精确提交和完整管理员CI另按实际回读核对，旧失败记录保留。
+
+## 用户「继续」：第二轮深入修复
+
+用户本轮原话：「继续」。沿R-1026-07同一目标继续，不另立编号。fresh GitHub主线仍为2b18ba789cf671121b59a041fd09ed12c344de01；该基线Source40317997662的后端、Linux、Windows及Features40317997595已实际成功，原Windows取消与前几轮失败保留。当前仍在原独立工程树工作，原shared/R12保护再次全过，无新远端tip或待接真实业务。
+
+本轮按实际使用链深入上传、原件下载、站内编辑和CLI恢复：已复现文本上传暂停后仍创建卡/上传及checking回调暂停后仍complete的三处窗口，CLI等待参数超过Node计时器范围会退化成约1ms轮询，私有原件缓存可令同浏览器切账号/撤权后绕过下一次网络鉴权；消息未提交编辑在SPA切页后丢失的普通App红例正在核。旧版直接上传是否绕配额正以新专用PG/HTTP实证，不用静态推测当最终结论。
+
+修复复用原上传/恢复协议、配额权威和本地草稿存储。原件/草稿不新造权威；已发写入与unknown仍按原ID核对，暂停不删除原卡或已确认分片，不自动重派、发布、采用或扩费用。仅专用loopback PG/HTTP/browser夹具，原共享服务和真实业务数据保持。各修复的红绿、范围与最终合包验证随后补入本节，当前不提前写全部通过或交付。
+
+### 第二轮已完成的源码与专项
+
+| 范围 | 真实反例与修复 | 最终专项与边界 |
+| --- | --- | --- |
+| 上传暂停 | snapshot/原reference命令晚回后及checking回调暂停时仍有后续写入；三处写前复核AbortSignal | 修前3红；上传/存储/目录39项通过。保原卡、原upload与已确认parts，显式恢复不重传，不自动删除/complete |
+| CLI等待 | 超过2147483647ms的有效整数退化成约1ms，7ms内原Run3GET；recover先做身份读再发现非法参数 | 共享timer上限并在首次请求前拒绝；修前2红，两个直接专项文件62PASS/0SKIP，正常最大值与原ID保持 |
+| 私有原件缓存 | 真实A先取80B原件，换B/撤A权限后默认GET仍缓存200，强制联网分别404/401 | 所有最终状态no-store/nosniff，200/206/304/416与错误均覆盖；真实新context换号/撤权默认GET现404/401、server hits增加，SHA/Range保持。新头不追溯抹旧下载/缓存 |
+| 旧上传配额 | 80B已用/80B额度时旧普通入口再传81B仍201，资产1→2、占用80→161；mask同缺口 | HTTP专用bridge复用原命令回执和finish，workspace→project→CAS锁序；先配额/全部SQL再正式发布与重hash。并发、满额同op重放、SQL/S3失败回滚、mask和原resumable预留均有实PG例；不新造journal/迁移或扩provider准入 |
+| 消息编辑 | 新建/原版本编辑在SPA切页后无草稿；首版补丁又错误用update临时clientId匹配清稿 | 复用原LocalEditorDraftStore与按服务/namespace缓存的RAM，保初始基线/原rev/clientId，pending优先、owner失权同步隐藏、旧回复不清新稿/不续publish。修前2条普通App红；最后14App/0SKIP/0retry、13.687s，889前端输入0漂移；直接51专项与类型通过 |
+
+后端最终针对性结果是跨明确日志的26顶层+13子例=39PASS/0FAIL/0SKIP，并非单次全后端。包括新配额/缓存14项、final-SQL发布故障及原archive/reuse3项、邻近原上传/原件/暂存与两条WAV。原两WAV因子进程缺ffprobe曾失败，仅给该子进程加已安装9.0.2路径后同两条PASS；无降断言、改媒体协议或扩大跳过。后端全包build已通过，11份owned源码最终hash一致。
+
+消息第一轮App11PASS/2FAIL止于手机夹具试点本来就隐藏的刷新按钮，未进入保稿断言；改为初始manage GET种入原记录，保原timeout/断言/布局。SSR旧useState序号种子亦只适配真实initializer frame，原Markdown/4000字安全断言不改。pending清稿修复另有helper和冻结首版App实际红，最后第14条同原update核对通过；这些构造失败与产品红分别留证。
+
+新增CI精确9顶层用独占PG18.6，仅该步启用测试数据库、去掉S3环境，覆盖两个纯暂存/取消与七个PG配额/缓存/回滚；原六包不全开PG。最终合包、主线新个人菜单6a599的正常接续及准确新CI仍待后续实际回读，不拿2b18旧绿当这些新源码通过。
+
+全部媒体验收只用独占PG55885/API8898、随机schema与受控S3拒绝。API已exit0；PG最初10秒stop实际137/OOM=false保原记录，随后同ID/原卷单次恢复ready，确认无其他client后60秒正常stop，最终exit0/OOM=false、两端口无监听。独立卷和红绿证据保留，原shared/R12与共享服务不动。
+
+用户随后明确「好好优化用户管理模块 并提交到主分支」，作为当前继续工作的模块重点；前述已修源码先按明确路径检查点保留，再正常接续fresh主线和用户管理开发，最终共同验证和主线交付，不丢弃已授权成果或冒称当前已经推送。

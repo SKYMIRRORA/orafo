@@ -498,6 +498,11 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-26 R07深入] Cookie鉴权的稳定原件URL若private,max-age仍会跨同浏览器账号/撤权命中缓存；私有回包在最终WriteHeader强制no-store，ServeContent的416会删除此前缓存头。新策略不能追溯收回旧已下载字节。
+- [2026-10-26 R07深入] 旧multipart/蒙版须复用command回执，在workspace配额锁→project→CAS顺序中先准入，再全部SQL守卫，最后finish发布；不能持CAS锁再借project，也不能双计resumable原预留。PG/S3不是一个事务，unknown保原op/旧CAS。
+- [2026-10-26 R07深入] AbortSignal在await后及用户进度回调后重核才可挡下一笔写；Node安全整数并不等于安全timer，超过2147483647ms会变1ms。消息草稿保原身份/版本，create匹配clientId，update匹配messageId/rev/内容；旧回执只清捕获的原token。
+- [2026-10-26 R07自有PG] 自有PG先核精确ID/卷/无使用者再用60秒stop；默认10秒曾退出137。保原失败与卷，只允许同卷正常恢复再核ready/无client并正常关闭，不能把docker命令exit0当PG退出0。
+
 - [2026-10-26 R07 Windows ACL] GetAccessControl读回的FileSecurity没有modified sections，直接SetAccessControl复制可能不落owner/DACL；应向新FileSecurity显式导入Access|Owner，再OS重新读取验证。受控正向锁夹具在payload/READY前核current owner/protected/non-null DACL/外来Allow，不能因管理员CI改宽产品严格owner规则。
 
 - [2026-10-26 R07收口] Git多共同祖先可令虚拟stage1 JSON带冲突标记；以真实祖先及对象ID保双方并复核标量，不盲parse。目录生成先完成再冻结消费者测试；Windows用native物理路径并实际8.3验证，不能删除隔离根检查。
