@@ -1,0 +1,1341 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-10-27T01:56:36.643Z",
+  "reviewIntervalDays": 7,
+  "requirements": "docs/design/2026-10-需求台账.md",
+  "branchReviews": [
+    {
+      "ref": "refs/heads/codex/agent-architecture-20261026",
+      "commit": "8625625e3b7dfd0570a832b7153e0baaf9e9da3b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/agent-harness-design-20261026",
+      "commit": "fe2528d1ae7c3248cf2f66e0de322451a74a9065",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/agent-management-live-20261024",
+      "commit": "394aa3919df04a7e1b027f15076f75b9d6e50d77",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/agent-media-production-20261025",
+      "commit": "57f66ae3cd2a94326b1eb2af97f3ef352f753bb7",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/ai-design-skills-20261026",
+      "commit": "5b97855ad5bb61f13873edb233b71369ca5dc452",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/all-agents-runtime-20261024",
+      "commit": "7aacf3d11d3152e02ffcf1d4e3faf3f69e604a32",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/canvas-http-uuid",
+      "commit": "2f121f20e73ea345d866614ce6b234c7df289134",
+      "disposition": "superseded",
+      "reason": "UUID补丁与隔离启动恢复已在主线，保旧验证时点，不重复整包覆盖。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/canvas-readonly-acceptance",
+      "commit": "85e4d38f8df29aa85bf0c13a4763dcbe912a4406",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/catalog-tags-20261024",
+      "commit": "a6e348829172feca23075d8913021d2b2181fd2d",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/catalog-tags-integration-20261024",
+      "commit": "2f70c24b07eafa22c0badfe1f043994cd22e4385",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/cli-mcp-redesign-20261026",
+      "commit": "496ba2d039b27d57da6fc5bca624f96df356a251",
+      "disposition": "active",
+      "reason": "仅2个文档/授权提交已正常合入本轮集成分支；进行中部署按原任务接续。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/compact-creation-resources-20261025",
+      "commit": "4d317be45116d52fe306b4f584242278a5808576",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/conversation-assets-g5-recovery-20261026",
+      "commit": "1d67d0c410a1c4494414266feb0c2b5bc155413b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/conversation-assets-integration",
+      "commit": "211864ada1bcba59a8936eb841b6970f2b79065f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/creation-skill-integration-20261023",
+      "commit": "baa932fcc1c302fa40b65b4545a9008c3240994c",
+      "disposition": "superseded",
+      "reason": "技能调查与三技能专用链已由后续主线采用，旧综合分支不覆盖新UI、权限与原Run恢复。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/creation-skill-research-20261023",
+      "commit": "af11da9177b866441846737006f8e603276dd294",
+      "disposition": "superseded",
+      "reason": "技能调查与三技能专用链已由后续主线采用，旧综合分支不覆盖新UI、权限与原Run恢复。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/creative-team-design",
+      "commit": "d4a9175e5ed36f14b0c6c4beb1d52304633f8d68",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/creative-team-recovery-20261026",
+      "commit": "dcb50eb133ec0fe5d11737765772bb2927b94e05",
+      "disposition": "retain",
+      "reason": "提交dcb的恢复记录已按窄文档收回主线；该树264份未提交内容保留，另按路径审阅，不视为已发布。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/developer-agent-tags-20261024",
+      "commit": "73044e6e867a02f71deffadb38c4ada33ff41d5e",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/developer-center-20261023",
+      "commit": "df414becf6c5d4c7194fc9d313a2748e257dd6bf",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/docs-sync-20261026",
+      "commit": "f63ff0f136a08eed2aa13ba71a754a87f68eca97",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/github-default-20261023",
+      "commit": "9e1ea7f95d9bcadaf6e865164f18165a375ce05d",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/github-publish-20261023",
+      "commit": "168996c24ae97de0b9457d2d3a474976312c3695",
+      "disposition": "superseded",
+      "reason": "首次GitHub历史发布检查点保留；后续真实发布和身份回执已在主线，不重复旧汇总。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/github-publish-final-20261023",
+      "commit": "e6907aa4ffb037a0edbdcd33bb4b4ac329cb669c",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/go-validation-20261023",
+      "commit": "4e532f057cf3ffcf13fbcdc20fc42b3a0eabbfab",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/help-apifox-20261023",
+      "commit": "d29cd1ff1b6d1d3b9a92b340d4894e728ff099f0",
+      "disposition": "superseded",
+      "reason": "帮助与durable草稿已窄合并并保新导航、真实来源和旧原件；整分支回并会引入旧文档投影。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/help-apifox-premerge-20261023",
+      "commit": "2a6ad5271500a35122c0d3ebbf89fea83fa410bb",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/help-pre-redesign-20261024",
+      "commit": "4e532f057cf3ffcf13fbcdc20fc42b3a0eabbfab",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/help-redesign-premerge-20261024",
+      "commit": "0148c1140cf8b1d4b3f344f5ce747a61a34cdb3e",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-agent-harness-20261026",
+      "commit": "51f20b1e4f0722b7e1b07b9761504d5049ee3e21",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-agent-management-live-20261024",
+      "commit": "e9dcc2e2682598ed202024515681363bf9c27181",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-agent-media-production-20261025",
+      "commit": "c5a4e889c6dcf6f2400590c5d935837aff692522",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-compact-resources-20261025",
+      "commit": "100f603df8a59a7c95d4f2906e53128240390670",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-creation-resources-20261025",
+      "commit": "ae4f8d22cbd62ba913298a9ee247cfd3257bd601",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-developer-agent-tags-20261024",
+      "commit": "cb33c604277168e03de7506d7848ab2f6348ea8d",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-docs-sync-20261026",
+      "commit": "9f9d5df36b2ad0695a3aeb3986d7f9e894901fbe",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-durable-creation-drafts-20261025",
+      "commit": "fa620714605a21c5981dbd3c74738d607f389b70",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-g5-record-links-20261026",
+      "commit": "1d67d0c410a1c4494414266feb0c2b5bc155413b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-product-visual-20261025",
+      "commit": "24319282c17b7a5b43810151a6f783a0ab973075",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-professional-runtime-20261025",
+      "commit": "53460967ebfd28385733da1f1d22ba0d5f6b3ae3",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-resource-cards-20261025",
+      "commit": "24319282c17b7a5b43810151a6f783a0ab973075",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-resource-publish-20261025",
+      "commit": "cc599208130cf3a6f8dc0778b9b87875bedde4c5",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-resource-tags-live-20261024",
+      "commit": "8bcd9a7145baac04739451a5a4659f4fd84b80a5",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-timeline-editing-20261025",
+      "commit": "81ca3a0a003d32b860bda991bbf08320b76bbcb1",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-ui-main-delivery-20261026",
+      "commit": "6137d4ac53715b2fa61bffcd6880a87f53bbe41b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/knowledge-film-review-1026",
+      "commit": "ec61916fcfe0638c34836de3d7ba222d17f4af0f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/local-consolidation-20261023",
+      "commit": "6f448d2f3dd3fc6ee806200578a4bf8a45e92a1e",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/markdown-host-acceptance-20261023",
+      "commit": "a98bde02748c7b7c8085c2b0faa792d4b27c29e6",
+      "disposition": "superseded",
+      "reason": "宿主Markdown样式/长文QA已按实际两CSS和文档窄合入，旧历史不覆盖新宿主。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/novel-season-completion",
+      "commit": "85e4d38f8df29aa85bf0c13a4763dcbe912a4406",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/personal-menu-restore-20261027",
+      "commit": "2b18ba789cf671121b59a041fd09ed12c344de01",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/publish-creation-resources-20261025",
+      "commit": "8a4f99e740e5b625c730032165103ebae8fe28fa",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/resource-card-compact-20261025",
+      "commit": "fc168374d0935d2a11e702ce07bf4635dc7718e8",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/resource-tags-live-20261024",
+      "commit": "84997c69e4b0d44c66f3cb580b77fae344e2ff05",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-codex-color-20261025",
+      "commit": "a98eb6b25a5aaf57224c2f2914f12f0034c28ebb",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-codex-color-main-20261025",
+      "commit": "100f603df8a59a7c95d4f2906e53128240390670",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-codex-style",
+      "commit": "20f3b26277e43b29821e4dfc3f14b29032a1b55d",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-codex-style-main",
+      "commit": "5cc28173bc661fec3de9778b5109f87ab80a73aa",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-color-main",
+      "commit": "4bf9a399e1e80fb599c37259b5d9f2b89fbcc89c",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-color-refinement",
+      "commit": "1d54025af9fdba4a3af6a8cb45993f8020796009",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-frames-main",
+      "commit": "c5a4e889c6dcf6f2400590c5d935837aff692522",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-hok-reference",
+      "commit": "7bf33e31f2253342d9c3615421313de6a4439046",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-identity-20261025",
+      "commit": "7d99a8ad39db7bda7f1d280763ee9b6279de8c09",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-identity-main-20261025",
+      "commit": "c62444a5040637d95c865eb6ddca6d25cba5a0dc",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-integration",
+      "commit": "b823c9b9d71c67ba76ba51e03b1046df99ef3006",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-main-live",
+      "commit": "3259bc1b0b99b69ab66718e2593f0e89a3fc973f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-main-live-main",
+      "commit": "0ab4f3208cb8e5613cd3b044c8c15f27e6447372",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-material-20261025",
+      "commit": "f583299e591ad0794d2d742dbf8ddd5316f3a993",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-material-main-20261025",
+      "commit": "ae4f8d22cbd62ba913298a9ee247cfd3257bd601",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-polish",
+      "commit": "548e99fd47b8eca1e968e433b304860cdd6c1dd3",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-polish-main",
+      "commit": "993bbd10fd0756f43a357c9cacc2d6a078bd6982",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-reference-research",
+      "commit": "a625aae6d5bce29b6f0c9bca561ee9fb0f26d645",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-reference-research-main",
+      "commit": "d0f9da2a9989ae8dd3abff4d031ec14fe74a34ed",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-refinement",
+      "commit": "52ade31bcd09ddbcfb218de0ede996590243e9f2",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-studies",
+      "commit": "cecf6b7dff0ecb226d7af993682d001840bca701",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/subscription-studies-main",
+      "commit": "8c1b8a151ec065e40e24581a5bd3e9b3374cfe37",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/team-collaboration-design-20261025",
+      "commit": "211864ada1bcba59a8936eb841b6970f2b79065f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/tools-before-merge-20261023-172009",
+      "commit": "621d14ba994ad313f60fc75e54f93edce5232827",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/tools-dify-20261023",
+      "commit": "248af1f0fa1ee79156fa08250376c4694952df7c",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/codex/unified-creation-resources-20261025",
+      "commit": "d467dbf0abb236cdf928250cb6e7f93270fe28ee",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/heads/master",
+      "commit": "2041f1a5f3b4b7ee8b3d8c606bda5ed28b358214",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/HEAD",
+      "commit": "2b18ba789cf671121b59a041fd09ed12c344de01",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/agent-architecture-20261026",
+      "commit": "8625625e3b7dfd0570a832b7153e0baaf9e9da3b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/agent-harness-design-20261026",
+      "commit": "fe2528d1ae7c3248cf2f66e0de322451a74a9065",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/agent-management-live-20261024",
+      "commit": "394aa3919df04a7e1b027f15076f75b9d6e50d77",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/agent-media-production-20261025",
+      "commit": "57f66ae3cd2a94326b1eb2af97f3ef352f753bb7",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/ai-design-skills-20261026",
+      "commit": "5b97855ad5bb61f13873edb233b71369ca5dc452",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/all-agents-runtime-20261024",
+      "commit": "7aacf3d11d3152e02ffcf1d4e3faf3f69e604a32",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/canvas-http-uuid",
+      "commit": "2f121f20e73ea345d866614ce6b234c7df289134",
+      "disposition": "superseded",
+      "reason": "UUID补丁与隔离启动恢复已在主线，保旧验证时点，不重复整包覆盖。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/canvas-icon-design",
+      "commit": "aab981540f6dd30fa486419dadd237d2e9c20514",
+      "disposition": "superseded",
+      "reason": "图标122合并与规范化已有后继实现，保现行图标系统，不回灌旧整体。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/catalog-tags-20261024",
+      "commit": "a6e348829172feca23075d8913021d2b2181fd2d",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/cli-mcp-redesign-20261026",
+      "commit": "7cce739e6fa9d996b4b19bd3ca524d64cc7db842",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/compact-creation-resources-20261025",
+      "commit": "4d317be45116d52fe306b4f584242278a5808576",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/conversation-assets-g5-recovery-20261026",
+      "commit": "1d67d0c410a1c4494414266feb0c2b5bc155413b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/conversation-assets-integration",
+      "commit": "81ca3a0a003d32b860bda991bbf08320b76bbcb1",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/conversation-history-wave1",
+      "commit": "64500fbeddbe91e080000abba2c17b0df3a850a5",
+      "disposition": "superseded",
+      "reason": "首批会话/草稿工作已由持久恢复、历史正文搜索等后续补丁集成，保最新身份/CAS围栏。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/creation-process-implementation",
+      "commit": "3749c873d684971e2679ce5c25d9a958ed0162c3",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/creation-skill-integration-20261023",
+      "commit": "baa932fcc1c302fa40b65b4545a9008c3240994c",
+      "disposition": "superseded",
+      "reason": "技能调查与三技能专用链已由后续主线采用，旧综合分支不覆盖新UI、权限与原Run恢复。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/creative-team-design",
+      "commit": "d4a9175e5ed36f14b0c6c4beb1d52304633f8d68",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/creative-team-recovery-20261026",
+      "commit": "dcb50eb133ec0fe5d11737765772bb2927b94e05",
+      "disposition": "retain",
+      "reason": "提交dcb的恢复记录已按窄文档收回主线；该树264份未提交内容保留，另按路径审阅，不视为已发布。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/developer-agent-tags-20261024",
+      "commit": "73044e6e867a02f71deffadb38c4ada33ff41d5e",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/developer-center-20261023",
+      "commit": "df414becf6c5d4c7194fc9d313a2748e257dd6bf",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/doc-review-completion-20261026",
+      "commit": "df4bf8d73c73debdff127f5f4d43e8fe8f307882",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/docs-sync-20261026",
+      "commit": "f63ff0f136a08eed2aa13ba71a754a87f68eca97",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/emotion-creation-wave1",
+      "commit": "195807cbae6b3b54422d7f597f3c7ce1e5d6ecf7",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/emotion-main-compat",
+      "commit": "9920ad07df2f163285cb2296e461af13fbb2a32e",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/emotion-message-integration",
+      "commit": "e247986bd5d3756d46236e6e7a7d5288edb9010d",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/engineering-audit-20261026",
+      "commit": "2b18ba789cf671121b59a041fd09ed12c344de01",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/general-creation-integration",
+      "commit": "89f49163950cc3a5fe51253edf06259e9561a4fa",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/help-apifox-20261023",
+      "commit": "d29cd1ff1b6d1d3b9a92b340d4894e728ff099f0",
+      "disposition": "superseded",
+      "reason": "帮助与durable草稿已窄合并并保新导航、真实来源和旧原件；整分支回并会引入旧文档投影。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-agent-harness-20261026",
+      "commit": "51f20b1e4f0722b7e1b07b9761504d5049ee3e21",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-doc-review-20261026",
+      "commit": "df4bf8d73c73debdff127f5f4d43e8fe8f307882",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-g5-record-links-20261026",
+      "commit": "1d67d0c410a1c4494414266feb0c2b5bc155413b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-product-visual-20261025",
+      "commit": "873e90c08baef76bdbad233b7677343a7a062962",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-sync-completion-20261026",
+      "commit": "81ee1f2038ad43def41eb1d0d459f53d9947f16a",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-timeline-editing-20261025",
+      "commit": "81ca3a0a003d32b860bda991bbf08320b76bbcb1",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-ui-main-delivery-20261026",
+      "commit": "6137d4ac53715b2fa61bffcd6880a87f53bbe41b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/integrate-unfinished-completion-20261025",
+      "commit": "6e1770fd92aef01f0f03a0fac5b4656b3037471f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/knowledge-film-review-1026",
+      "commit": "ec61916fcfe0638c34836de3d7ba222d17f4af0f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/markdown-host-acceptance-20261023",
+      "commit": "a98bde02748c7b7c8085c2b0faa792d4b27c29e6",
+      "disposition": "superseded",
+      "reason": "宿主Markdown样式/长文QA已按实际两CSS和文档窄合入，旧历史不覆盖新宿主。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/product-team-execution",
+      "commit": "c4d0e0e912941c35b7eeece46d0eb5398a2b94f5",
+      "disposition": "retain",
+      "reason": "旧产品团队综合执行分支包含历史Run和运行边界，当前529unknown/held及新安全实现保持，不整包回退。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/product-team-runtime",
+      "commit": "229a4aa30068a552803b2701491298074675be6f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/publish-creation-resources-20261025",
+      "commit": "8a4f99e740e5b625c730032165103ebae8fe28fa",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/r07-main-harness-integration-20261026",
+      "commit": "8080536ffd8a5124aeefbd1d3a93442c5f3369f2",
+      "disposition": "superseded",
+      "reason": "专业/知识/记忆和局部返工最终组合已按双方真实父提交集成，保当前typed-source与candidateReview约定。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/requirements-reconcile-20261026",
+      "commit": "2b18ba789cf671121b59a041fd09ed12c344de01",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/resource-card-compact-20261025",
+      "commit": "fc168374d0935d2a11e702ce07bf4635dc7718e8",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/resource-tags-live-20261024",
+      "commit": "84997c69e4b0d44c66f3cb580b77fae344e2ff05",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-codex-color-20261025",
+      "commit": "a98eb6b25a5aaf57224c2f2914f12f0034c28ebb",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-codex-color-main-20261025",
+      "commit": "100f603df8a59a7c95d4f2906e53128240390670",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-codex-style",
+      "commit": "20f3b26277e43b29821e4dfc3f14b29032a1b55d",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-codex-style-main",
+      "commit": "5cc28173bc661fec3de9778b5109f87ab80a73aa",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-color-main",
+      "commit": "4bf9a399e1e80fb599c37259b5d9f2b89fbcc89c",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-color-refinement",
+      "commit": "1d54025af9fdba4a3af6a8cb45993f8020796009",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-frames-main",
+      "commit": "80469f677a487a7f42d46a1f9b327c75359f1cbe",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-hok-reference",
+      "commit": "7bf33e31f2253342d9c3615421313de6a4439046",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-identity-20261025",
+      "commit": "7d99a8ad39db7bda7f1d280763ee9b6279de8c09",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-identity-main-20261025",
+      "commit": "c62444a5040637d95c865eb6ddca6d25cba5a0dc",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-integration",
+      "commit": "b823c9b9d71c67ba76ba51e03b1046df99ef3006",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-main-live",
+      "commit": "3259bc1b0b99b69ab66718e2593f0e89a3fc973f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-main-live-main",
+      "commit": "0ab4f3208cb8e5613cd3b044c8c15f27e6447372",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-material-20261025",
+      "commit": "f583299e591ad0794d2d742dbf8ddd5316f3a993",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-material-main-20261025",
+      "commit": "ae4f8d22cbd62ba913298a9ee247cfd3257bd601",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-polish",
+      "commit": "548e99fd47b8eca1e968e433b304860cdd6c1dd3",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-reference-research",
+      "commit": "a625aae6d5bce29b6f0c9bca561ee9fb0f26d645",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-reference-research-main",
+      "commit": "d0f9da2a9989ae8dd3abff4d031ec14fe74a34ed",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-refinement",
+      "commit": "52ade31bcd09ddbcfb218de0ede996590243e9f2",
+      "disposition": "superseded",
+      "reason": "旧订阅候选与被否定设计保留历史，现行已采用配色/身份/个人菜单；不重新采用旧视觉。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/subscription-studies",
+      "commit": "cecf6b7dff0ecb226d7af993682d001840bca701",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/sync-completion-20261026",
+      "commit": "2aa2ecbd62b19063c2b53bbbb93ebcd3b4d89870",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/team-collaboration-design-20261025",
+      "commit": "211864ada1bcba59a8936eb841b6970f2b79065f",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/unfinished-completion-20261024",
+      "commit": "8714cbd38191f0b86d1d23c5917dc7d53c7c32f6",
+      "disposition": "superseded",
+      "reason": "五批成果及ABA等晚到补丁已按路径集成，历史综合分支不能覆盖当前正文、依赖和生成投影。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/unfinished-tasks-handoff-20261024",
+      "commit": "4994da69d138eb82b22270a18dab4aff7aa9740b",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/unified-creation-resources-20261025",
+      "commit": "d467dbf0abb236cdf928250cb6e7f93270fe28ee",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/master",
+      "commit": "2b18ba789cf671121b59a041fd09ed12c344de01",
+      "disposition": "integrated",
+      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
+      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "integration-20261027",
+      "requirement": "R-1027-01",
+      "state": "active",
+      "owner": "本轮集成人",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/branch-audit-20261027",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md",
+      "nextAction": "完成冻结验证，正常交付master；两机独立源码接收同SHA，核计划检查和原脏树保护。",
+      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
+    },
+    {
+      "id": "compact-composer",
+      "requirement": "R-1027-02",
+      "state": "active",
+      "owner": "本轮输入条审查者",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/branch-audit-20261027",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md",
+      "nextAction": "完成270/320/390和键盘回归，核兼容实际页面中的六控件与加号菜单。",
+      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "visibility": {
+        "required": true
+      }
+    },
+    {
+      "id": "security-remediation",
+      "requirement": "R-1026-07",
+      "state": "active",
+      "owner": "本轮安全审查者",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/branch-audit-20261027",
+      "handoff": "docs/testing/2026-10-27-security-review.md",
+      "nextAction": "完成Cookie反代安全配置与官方Go/x-net补丁，文本govulncheck及构建实测；运行二进制版本另核。",
+      "updatedAt": "2026-10-27T01:56:36.643Z"
+    },
+    {
+      "id": "cli-live-delivery",
+      "requirement": "R-1018-14",
+      "state": "active",
+      "owner": "原CLI/MCP任务",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/cli-mcp-redesign-20261026",
+      "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
+      "nextAction": "原任务收口新intent锁尾修、提交推送；按已授权范围核实际后端/CLI/MCP版本，不重派unknown。",
+      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "visibility": {
+        "required": true
+      }
+    },
+    {
+      "id": "personal-menu-delivery",
+      "requirement": "R-1026-05",
+      "state": "active",
+      "owner": "原个人菜单任务",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/personal-menu-restore-20261027",
+      "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+      "nextAction": "保最新6a599432个人菜单金色布局和兼容overlay；本轮重新合入并核实际页面，原视觉仍待评阅。",
+      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "sourceCommit": "6a5994320f367e836ac3054f47e6ae1bae92a1a5",
+      "visibility": {
+        "required": true
+      }
+    },
+    {
+      "id": "native-writing-bridge",
+      "requirement": "R-1026-02",
+      "state": "queued",
+      "owner": "待认领",
+      "machine": "待认领",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
+      "nextAction": "先认领专业方案→原生episode.revise→script.recheck→原CAS人工采用的普通入口纵向链，补原ID恢复与实际正文证据。",
+      "updatedAt": "2026-10-27T01:56:36.643Z"
+    },
+    {
+      "id": "g5-process-revocation",
+      "requirement": "R-1023-04",
+      "state": "queued",
+      "owner": "待认领",
+      "machine": "待认领",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/handoffs/R-1023-04-conversation-assets-integration.md",
+      "nextAction": "先按原设计选择完整会话/Production导航或公开来源撤回一条，明确接收方与对象水位后实施验证。",
+      "updatedAt": "2026-10-27T01:56:36.643Z"
+    },
+    {
+      "id": "recovery-wip-review",
+      "requirement": "R-1026-07",
+      "state": "queued",
+      "owner": "原恢复任务，交接后认领",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/creative-team-recovery-20261026",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md",
+      "nextAction": "264份旧WIP保留，不整包回灌；认领后按当前主线逐路径判已有/过时/有效遗漏并留源hash。",
+      "updatedAt": "2026-10-27T01:56:36.643Z"
+    },
+    {
+      "id": "external-results-and-quality",
+      "requirement": "R-1024-03",
+      "state": "blocked",
+      "owner": "原业务任务",
+      "machine": "两机",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/handoffs/2026-10-26-sync-and-remaining-work.md",
+      "nextAction": "按各原任务查询已有供应商结果、准备实际支付/作品材料与听审，不新增费用或换ID重派。",
+      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "blocker": "原供应商回执、真实渠道/有权材料或对应费用批准与作品评阅尚未齐备，各项分列。",
+      "resumeWhen": "对应原任务取得缺失条件，保持原Run与账本；不把检查提醒当追加授权。"
+    }
+  ]
+}

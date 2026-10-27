@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-27] R-1027-01：用户要求合并审核和bug/漏洞修复与两机计划同步一起交付。统一排程记完整ref/SHA、owner/机器/下一步/复核时间；长任务分节点提交，源合并/实体接收/页面可见分别核证，不能留在分支或遗忘。保留旧脏树，恢复遗漏按窄补丁，不复制整树。
+
 - [2026-10-26 R09/R03] 按全部已取分支tip及后到GitHub记录核原话/确认/进展，同号碰撞与同目标重复号按目标/SHA消歧；未推聊天不冒同步。实际专业episode_writer产物是writing plan，不能用JSON Pointer或改任务类型绕过原native episode.revise/recheck/CAS采用。专业来源交接与撤回须统一knowledge→memory→plan→task锁序；前端代理写各自fresh核API身份，不用读缓存/旧在途检查，不自动重放。源码/同包/主台/商业品质/用户评阅分别验。
 
 

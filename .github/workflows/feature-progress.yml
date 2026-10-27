@@ -18,3 +18,5 @@ jobs:
         run: npm run features:check
       - name: Check local deployment contracts
         run: node scripts/check-deploy.mjs
+      - name: Validate shared development plan and handoff paths
+        run: npm run plan:validate

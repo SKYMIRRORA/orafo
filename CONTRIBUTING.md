@@ -1,5 +1,9 @@
 # 多电脑、多账号、多工具开发协作
 
+2026-10-27，R-1027-01现行开发接手入口为 [docs/development/README.md](docs/development/README.md)，具体排程、分支审阅快照和双机接收记录统一在 [plan.json](docs/development/plan.json)。原业务五档、需求台账和任务固定交接保持权威。开工先 `npm run sync:fetch`、再 `npm run plan:check`；长任务每天留下可接续记录，完成后审阅合主线、推送回读，再由接收机取同一SHA。`npm run plan:validate` 已接文档CI，日常动态检查用完整本机引用；两者都不自动合并或部署。
+
+本轮原两机开发目录都保留未提交内容。需要最新源码时使用独立目录，禁止整树覆盖、为消提醒删分支，或将源码接收冒充页面已更新。界面任务结束仍须按本文件末节核对实际5173版本和真实页面；依赖新后端/迁移时先接原兼容条件。计划里无人认领、超期、未合、待接收及待页面证据的事项保持显式，费用或unknown阻碍不得靠重派清除。
+
 适用需求 R-1021-09、R-1020-40、R-1023-02，更新于 2026-10-26（Asia/Singapore）；保留 2026-10-22（America/Los_Angeles）来源副本回执。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
 
 用户已明确指定 GitHub 为主仓：`origin` 为 `https://github.com/SKYMIRRORA/orafo.git`，主分支 `master`，日常只从 GitHub 拉取、向 GitHub 推送。按 R-1021-09 的保留要求，原 Gitee 仓库和 `gitee` 远程保留，地址 `git@gitee.com:SKYMIRRORA/orafo.git`，仅供历史识别及明确恢复旧任务；停止 Gitee 推送，不自动回退、双推、同步、清理或改写旧历史。旧交接中的 Gitee 默认地址只代表当时配置。

@@ -35,6 +35,8 @@
 
 # ORAFO 功能与进度
 
+2026-10-27，R-1027-01：开发排程复用原需求/任务交接与Git refs，只登记分支审阅、负责人、下一步和源码接收；实际页面仍按frontend交付回读。R-1027-02恢复输入条单行与加号菜单，未新增执行对象或权限；会话Cookie仅补服务端Secure策略，直接TLS不降级、不信任Forwarded。原Run/费用/采用/unknown对象和闸门保持，证据见[本轮审查](../handoffs/2026-10-27-integration-review.md)。
+
 2026-10-26，R-1023-04 G5私有记录互链，有边界：原候选/生成历史/当前过程/原会话打开同一原Run去向，沿原作者及workspace/project/branch权限读取。实际attempt、确定性Sink登记command/event/changes与当前原Take/Asset/SHA交叉证明来源；可写provenance不授关联，原take.select完整采用回执与当前selected/status分开。定位时fresh GET原去向及原FilmTimeline，精确核usage/take/revision后只选中与移动播放头，不写save/assemble/edit；局部保稿失败保旧片段绑定并阻断旧输入作用于新片段。恢复树类型、Go专项22项、真实HTTP1项及普通页面2条已验；原thread/Production仅已核ID，固定版本不冒充当前位置，公开来源水位/outbox撤回仍待接，未共享部署。[实施与证据](../handoffs/R-1023-04-conversation-assets-integration.md)。
 
 2026-10-24，R-1024-01关联R-1023-07管理接入，已在本机启用、仍有边界。开发者在“开发者中心→智能体”（#developer/agents）从36岗位标签目录选“管理此岗位”，控制台先核服务端目录并固定同一personaId，再读取当前工作室的草案头、生效指针与版本；不存在的岗位拒绝，不代选另一岗。配置正文仍存creative_team_documents/revisions，草稿headRevision与生效activationRevision分别CAS，维护发送前按原actor/workspace可靠保存commandID与意图，回执沿creative_team_commands。保存、校验、零模型试装配和明确启用分别留证；保存不自动启用，未接执行岗只可存草案、不能启用。切回职责目录保管理实例与草稿，撤权后隐藏管理并保原稿，不追加写入；unknown只查原ID。隔离真实PG/HTTP/浏览器已过7维护命令、2定义/2修订且Run/attempt前后均0。随后本机主站1440/390/320只读UI6.2秒、136GET、0客户端mutation/0pageerrors通过，1440与320实际截图已目视；原308表加5新增表共313表按保护投影核对，原Run113/attempt141/held3/providerUsage130/8workflow不变，无新模型调用。仅原session续期、固定日报心跳/到期租约转交，以及既有GET个人历史派生cache的4条过期空行清理与1条空快照新增单列归因，源history未变。CUA仍因kernel故障不可用、open_in_codex请求queued，用户当前标签页显示未确认，视觉待用户评阅。本次本机兼容仅保原编剧、独立审校两执行岗及四任务，停止只阻新派发，不取消旧任务、不重派unknown、不批准收费；canonical三岗/导演新增及采用链仍按各自研发证据记录，不借本轮上线。详见[原实施方案](2026-10-23-创作团队系统/15-开发者团队中心实施.md)。

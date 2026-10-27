@@ -1,3 +1,5 @@
+2026-10-27 R-1027-01/R02、R-1026-07审查接续中：最新独立branch-audit树从2b18ba78正常保CLI授权记录。152引用审阅、旧50/远端81WIP保全；恢复单行输入条遗漏、修会话Secure Cookie与官方工具链漏洞，计划检查22例已过。当前统一入口docs/development/README.md、计划plan.json与docs/handoffs/2026-10-27-integration-review.md；最终检查/双机ACK/页面/Git分别待实际回读补记。下方长日志保留历史，接手先读当前入口，不把旧未部署/未完成时点当现状。
+
 **R-1018-14本机部署进行中（2026-10-27）。** 用户明确部署；已实际离线全局安装CLI0.4.0，PATH命令与805/57目录核过，正核Codex/Claude接入与actual API兼容。当前PID2072/API、37060/worker、43332/Web，父91656、health旧2041.dirty/migration136/OpenAPI685；不可用旧源码整包覆盖当前复合成果。原固定交接docs/handoffs/R-1018-14-cli-mcp.md继续记录部署与回滚，原费用/采用/unknown保持。
 
 2026-10-26 R09/R03已实际GitHub交付：普通atomic push后master/任务分支双refs回读b790e94d4f870eab2f0b4e22151fe961d5801621；本次仅补回执，业务仍cd834+ab3两CLI产品文件/d785仅测试，最新回执提交沿Git历史。64 origin refs/235交接版本、所有后到已推要求/原话/未完归属见docs/handoffs/R-1021-09-requirements-from-other-computer.md。127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、类型/2824构建、14App/17音频/33交付、Go build/netpolicy65和最后2锁fixture通过；121/116/840/369进度、帮助/目录/数据/差异检查过。首准确CI40317734774/788触发时排队，后续同代码CI实际状态另按Actions回读，不冒通过或部署。原shared384f81/index32b561、R12e9-328/MERGE384保持；未商业调用/共享部署。专业方案→native普通桥建议已入R02、仍未实施；film听审/创作未过、5680未批，unknown原ID/hold保持。
