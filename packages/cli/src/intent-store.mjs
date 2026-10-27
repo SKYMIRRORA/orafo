@@ -167,8 +167,24 @@ async function withLock(file, operation, signal) {
     } catch (error) {
       if (handle) { await handle.close(); await unlink(lock).catch(() => {}); throw error; }
       if (error.code !== 'EEXIST') throw error;
-      let observed;
-      try { observed = await secureJSON(lock, 1024); } catch (reason) { if (reason.code === 'ENOENT') continue; if (Date.now() - start > 3000) throw reason; }
+      let observed, inspected;
+      try { inspected = await lstat(lock); observed = await secureJSON(lock, 1024); }
+      catch (reason) {
+        let stale = reason.code === 'ENOENT';
+        if (!stale && reason.code === 'intent_permissions' && inspected) {
+          // Native Windows ACL inspection runs in another process by pathname.
+          // Its legitimate owner can release or replace this lock meanwhile.
+          // Retry only a proven stale lock observation; the same file's denied
+          // owner/DACL remains a permission failure, and records never use this.
+          try { const current = await lstat(lock); stale = current.dev !== inspected.dev || current.ino !== inspected.ino; }
+          catch (checked) { stale = checked.code === 'ENOENT'; }
+        }
+        if (stale) {
+          if (Date.now() - start > 10000) fail('intent_busy', 'The original lock kept changing; no submission was sent.');
+          continue;
+        }
+        if (Date.now() - start > 3000) throw reason;
+      }
       if (observed && Number.isSafeInteger(observed.pid) && observed.pid > 0 && typeof observed.token === 'string') {
         let dead = false;
         try { process.kill(observed.pid, 0); } catch (reason) { dead = reason.code === 'ESRCH'; }

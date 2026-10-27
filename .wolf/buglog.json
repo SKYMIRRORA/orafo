@@ -2,6 +2,23 @@
   "version": 1,
   "bugs": [
     {
+      "id": "cli-deploy-native-lock-stale-acl-20261027",
+      "timestamp": "2026-10-27T02:04:31.674Z",
+      "error_message": "Deployment preflight on latest main: two real Node processes yielded intent_permissions for the loser instead of intent_read_only_recovery (25/26 passed).",
+      "file": "packages/cli/src/intent-store.mjs",
+      "root_cause": "The native Windows ACL child checks a pathname. The legitimate lock owner can release it while inspection runs; ENOENT was wrapped as a permission error after the observed file disappeared.",
+      "fix": "Only a fresh lstat proving ENOENT or changed dev/inode permits bounded lock reacquisition. The same file with invalid ACL still fails. Real PS delayed-release red became green, two fresh Node workers passed8/8 rounds and complete intent/CLI/MCP28/28 zero skips; original private-file-before-write protection retained.",
+      "tags": [
+        "cli",
+        "windows",
+        "deployment",
+        "R-1018-14",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:04:31.676Z"
+    },
+    {
       "id": "r07-main-harness-review-contract-fixtures-20261026",
       "timestamp": "2026-10-26T10:43:07.239Z",
       "error_message": "Old R07 handoff fixtures and two main pure fixtures were incompatible with typed-source validation and candidateReview v1.",
