@@ -79,9 +79,9 @@ func TestInterviewMethodPGAudioReviewTracksActualSavedGainAndPreservesHistorical
 	if e != nil {
 		t.Fatal(e)
 	}
-	cutFixture := *f
+	cutFixture := &promptFixture{a: f.a, s: f.s, p: f.p, project: f.project, scope: f.scope, svc: f.svc}
 	cutFixture.scope.BranchID = plan.Sequence.BranchID
-	command.EditLeases = storyEditLeaseProofs(t, &cutFixture, command.CommandID, needs.Required)
+	command.EditLeases = storyEditLeaseProofs(t, cutFixture, command.CommandID, needs.Required)
 	if _, e = f.s.Execute(ctx, f.p, command); e != nil {
 		t.Fatal("original current programme gain edit", e)
 	}

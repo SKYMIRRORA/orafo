@@ -304,11 +304,10 @@ func TestSeriesAdaptationPGActualVideoOriginalProductionReviewAdoptAndImport(t *
 	if e != nil {
 		t.Fatal(e)
 	}
-	copyFixture := *f
-	copyFixture.project = imported.Project
+	copyFixture := &promptFixture{a: f.a, s: f.s, p: f.p, project: imported.Project, scope: f.scope, svc: f.svc}
 	copyFixture.scope.ProjectID = snap.Project.ID
 	copyFixture.scope.BranchID = snap.Project.BranchID
-	command.EditLeases = storyEditLeaseProofs(t, &copyFixture, domain.ID(), needs.Required)
+	command.EditLeases = storyEditLeaseProofs(t, copyFixture, domain.ID(), needs.Required)
 	if _, e = f.s.Execute(ctx, f.p, command); e != nil {
 		t.Fatal("real imported clip edit", e)
 	}

@@ -256,9 +256,9 @@ func TestLongVideoCoverActualCanvasOriginalProductionIndependentRatiosAndImmutab
 		if e != nil {
 			t.Fatal(e)
 		}
-		branchFixture := *f
+		branchFixture := &promptFixture{a: f.a, s: f.s, p: f.p, project: f.project, scope: f.scope, svc: f.svc}
 		branchFixture.scope.BranchID = output.BranchID
-		edit.EditLeases = storyEditLeaseProofs(t, &branchFixture, edit.CommandID, needs.Required)
+		edit.EditLeases = storyEditLeaseProofs(t, branchFixture, edit.CommandID, needs.Required)
 		if _, e = f.s.Execute(ctx, f.p, edit); e != nil {
 			t.Fatal("native design edit", e)
 		}

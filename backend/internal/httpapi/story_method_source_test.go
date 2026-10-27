@@ -113,7 +113,7 @@ func TestStoryMethodSourceHTTPActualDropRecoverRejectAndCurrentAccess(t *testing
 	if e := json.Unmarshal(raw, &preview); e != nil {
 		t.Fatal(e)
 	}
-	r := domain.StoryMethodSourceCaptureRequestV1{1, domain.ID(), f.project.BranchID, req.Source, preview.SnapshotDigest}
+	r := domain.StoryMethodSourceCaptureRequestV1{SchemaVersion: 1, SourceID: domain.ID(), BranchID: f.project.BranchID, Source: req.Source, ExpectedSnapshotDigest: preview.SnapshotDigest}
 	call("POST", capturePath, r, 0)
 	path := capturePath + "/" + r.SourceID + "?branchId=" + f.project.BranchID
 	recoveredRaw := call("GET", path, nil, 200)

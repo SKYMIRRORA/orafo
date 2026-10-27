@@ -67,7 +67,7 @@ func TestStoryMethodSourcePGManualProofMissingShotsAndImmutableRecovery(t *testi
 	s, p, pr, source := manualStorySource(t)
 	ctx := context.Background()
 	before := storySourceBusiness(t, s)
-	preview, e := s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{1, pr.BranchID, source})
+	preview, e := s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: pr.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -77,7 +77,7 @@ func TestStoryMethodSourcePGManualProofMissingShotsAndImmutableRecovery(t *testi
 	if preview.Snapshot.Original.Content != "外景·渡口\n\n阿岚🙂交出钥匙。<>&\n她等待回应。" {
 		t.Fatal("original changed", preview.Snapshot.Original)
 	}
-	request := domain.StoryMethodSourceCaptureRequestV1{1, domain.ID(), pr.BranchID, source, preview.SnapshotDigest}
+	request := domain.StoryMethodSourceCaptureRequestV1{SchemaVersion: 1, SourceID: domain.ID(), BranchID: pr.BranchID, Source: source, ExpectedSnapshotDigest: preview.SnapshotDigest}
 	first, e := s.CaptureStoryMethodSource(ctx, p, pr.ID, request)
 	if e != nil || first.State != "accepted" {
 		t.Fatal(first, e)
@@ -134,7 +134,7 @@ func TestStoryMethodSourcePGOrderedOutlineAndExplicitSavedUnion(t *testing.T) {
 	}
 	source := domain.StoryMethodSourceSelectionV1{Kind: "outline-script", ScriptDocumentID: p.Plan.ScriptDocumentID, ScriptRevision: 1, OriginOutlineCommandID: c.CommandID}
 	before := storySourceBusiness(t, f.store)
-	v, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source})
+	v, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -147,7 +147,7 @@ func TestStoryMethodSourcePGOrderedOutlineAndExplicitSavedUnion(t *testing.T) {
 	saved := source
 	saved.Kind = "saved-script"
 	saved.OriginOutlineCommandID = ""
-	sv, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, saved})
+	sv, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: saved})
 	if e != nil || sv.Snapshot.OutlineProof != nil {
 		t.Fatal("saved selection invented outline", e)
 	}
@@ -160,11 +160,11 @@ func TestStoryMethodSourcePGOrderedOutlineAndExplicitSavedUnion(t *testing.T) {
 func TestStoryMethodSourcePGActorProofProjectionRevocationAndConcurrency(t *testing.T) {
 	s, p, pr, source := manualStorySource(t)
 	ctx := context.Background()
-	preview, e := s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{1, pr.BranchID, source})
+	preview, e := s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: pr.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
-	r := domain.StoryMethodSourceCaptureRequestV1{1, domain.ID(), pr.BranchID, source, preview.SnapshotDigest}
+	r := domain.StoryMethodSourceCaptureRequestV1{SchemaVersion: 1, SourceID: domain.ID(), BranchID: pr.BranchID, Source: source, ExpectedSnapshotDigest: preview.SnapshotDigest}
 	errors := make(chan error, 8)
 	wg := sync.WaitGroup{}
 	for i := 0; i < 8; i++ {
@@ -273,7 +273,7 @@ func TestStoryMethodSourcePGDynamicSelectedTakePinsOnlyConsumedAsset(t *testing.
 				t.Fatalf("actual dynamic selected material is not available: %+v", states)
 			}
 			source := domain.StoryMethodSourceSelectionV1{Kind: "saved-script", ScriptDocumentID: f.source.ScriptDocumentID, ScriptRevision: int64(domain.Number(r, "revision"))}
-			request := domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source}
+			request := domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source}
 			before := storySourceBusiness(t, f.store)
 			preview, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, request)
 			if e != nil {
@@ -297,7 +297,7 @@ func TestStoryMethodSourcePGDynamicSelectedTakePinsOnlyConsumedAsset(t *testing.
 			if !reflect.DeepEqual(assets, []string{selectedAsset}) {
 				t.Fatal("must pin only the consumed asset", assets)
 			}
-			capture := domain.StoryMethodSourceCaptureRequestV1{1, domain.ID(), f.project.BranchID, source, preview.SnapshotDigest}
+			capture := domain.StoryMethodSourceCaptureRequestV1{SchemaVersion: 1, SourceID: domain.ID(), BranchID: f.project.BranchID, Source: source, ExpectedSnapshotDigest: preview.SnapshotDigest}
 			accepted, e := f.store.CaptureStoryMethodSource(f.ctx, f.actor, f.project.ID, capture)
 			if e != nil || accepted.State != "accepted" {
 				t.Fatal(accepted, e)
@@ -395,7 +395,7 @@ func TestStoryMethodSourcePGFixedConfirmedTakeExcludesOtherSelectedAsset(t *test
 		t.Fatal("actual confirmation failed", states)
 	}
 	source := domain.StoryMethodSourceSelectionV1{Kind: "saved-script", ScriptDocumentID: f.source.ScriptDocumentID, ScriptRevision: int64(domain.Number(r, "revision"))}
-	request := domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source}
+	request := domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source}
 	preview, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, request)
 	if e != nil {
 		t.Fatal(e)
@@ -448,14 +448,14 @@ func TestStoryMethodSourcePGSparseMappingAndFixedTakeChange(t *testing.T) {
 		t.Fatal(e)
 	}
 	source := domain.StoryMethodSourceSelectionV1{Kind: "saved-script", ScriptDocumentID: f.source.ScriptDocumentID, ScriptRevision: 2}
-	preview, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source})
+	preview, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
 	if len(preview.Snapshot.OrderedShots) != 1 || len(preview.Snapshot.OrderedShots[0].LinkedTakes) != 1 || preview.Snapshot.OrderedShots[0].LinkedTakes[0].TakeID != take || preview.Snapshot.OrderedShots[0].LinkedTakes[0].SHA256 != strings.Repeat("a", 64) {
 		t.Fatalf("wrong fixed media metadata %+v", preview.Snapshot.OrderedShots)
 	}
-	request := domain.StoryMethodSourceCaptureRequestV1{1, domain.ID(), f.project.BranchID, source, preview.SnapshotDigest}
+	request := domain.StoryMethodSourceCaptureRequestV1{SchemaVersion: 1, SourceID: domain.ID(), BranchID: f.project.BranchID, Source: source, ExpectedSnapshotDigest: preview.SnapshotDigest}
 	// An actual selected Take changes dependency rows even without a script save.
 	adopt := envelope(f.actor, f.project, "take.select", domain.Row{"id": take}, []string{link.TargetEntityID}, map[string]int64{take: 1, link.TargetEntityID: 1})
 	if _, e = executeWithEditLeases(t, f.store, f.ctx, f.actor, adopt); e != nil {
@@ -473,7 +473,7 @@ func TestStoryMethodSourcePGSparseMappingAndFixedTakeChange(t *testing.T) {
 		t.Fatal(e)
 	}
 	source.ScriptRevision = 3
-	sparse, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source})
+	sparse, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -492,7 +492,7 @@ func TestStoryMethodSourcePGSparseMappingAndFixedTakeChange(t *testing.T) {
 		t.Fatal(e)
 	}
 	source.ScriptRevision = 4
-	merged, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source})
+	merged, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -521,11 +521,11 @@ func TestStoryMethodSourcePGActualImportAndForkProof(t *testing.T) {
 	for _, snapshot := range []domain.Snapshot{importedSnapshot, fork} {
 		row := snapshot.Scripts[0]
 		source := domain.StoryMethodSourceSelectionV1{Kind: "saved-script", ScriptDocumentID: domain.String(row, "id"), ScriptRevision: int64(domain.Number(row, "revision"))}
-		v, e := s.PreviewStoryMethodSource(ctx, p, snapshot.Project.ID, domain.StoryMethodSourcePreviewRequestV1{1, snapshot.Project.BranchID, source})
+		v, e := s.PreviewStoryMethodSource(ctx, p, snapshot.Project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: snapshot.Project.BranchID, Source: source})
 		if e != nil {
 			t.Fatal(e)
 		}
-		r := domain.StoryMethodSourceCaptureRequestV1{1, domain.ID(), snapshot.Project.BranchID, source, v.SnapshotDigest}
+		r := domain.StoryMethodSourceCaptureRequestV1{SchemaVersion: 1, SourceID: domain.ID(), BranchID: snapshot.Project.BranchID, Source: source, ExpectedSnapshotDigest: v.SnapshotDigest}
 		receipt, e := s.CaptureStoryMethodSource(ctx, p, snapshot.Project.ID, r)
 		if e != nil || receipt.State != "accepted" || receipt.Snapshot.OutlineProof != nil || receipt.Snapshot.RevisionProof.CommandID == "" {
 			t.Fatal("real import/fork proof missing", e, receipt)
@@ -560,7 +560,7 @@ func TestStoryMethodSourcePGThirtySixShotsAndThirtySeventhMissingItem(t *testing
 		t.Fatal(e)
 	}
 	source := domain.StoryMethodSourceSelectionV1{Kind: "saved-script", ScriptDocumentID: plan.Plan.ScriptDocumentID, ScriptRevision: 1}
-	v, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source})
+	v, e := f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source})
 	if e != nil || !v.Snapshot.ReadyForShotWork || len(v.Snapshot.OrderedShots) != 36 {
 		t.Fatal("36 actual shots not supported", e, len(v.Snapshot.OrderedShots))
 	}
@@ -574,7 +574,7 @@ func TestStoryMethodSourcePGThirtySixShotsAndThirtySeventhMissingItem(t *testing
 		t.Fatal(e)
 	}
 	source.ScriptRevision = 2
-	v, e = f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{1, f.project.BranchID, source})
+	v, e = f.store.PreviewStoryMethodSource(f.ctx, f.actor, f.project.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: f.project.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -590,16 +590,16 @@ func TestStoryMethodSourcePGThirtySixShotsAndThirtySeventhMissingItem(t *testing
 func TestStoryMethodSourcePGWrongBranchAndStoredProofTamper(t *testing.T) {
 	s, p, pr, source := manualStorySource(t)
 	ctx := context.Background()
-	preview, e := s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{1, pr.BranchID, source})
+	preview, e := s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: pr.BranchID, Source: source})
 	if e != nil {
 		t.Fatal(e)
 	}
-	r := domain.StoryMethodSourceCaptureRequestV1{1, domain.ID(), pr.BranchID, source, preview.SnapshotDigest}
+	r := domain.StoryMethodSourceCaptureRequestV1{SchemaVersion: 1, SourceID: domain.ID(), BranchID: pr.BranchID, Source: source, ExpectedSnapshotDigest: preview.SnapshotDigest}
 	if _, e = s.CaptureStoryMethodSource(ctx, p, pr.ID, r); e != nil {
 		t.Fatal(e)
 	}
 	fork, _ := forkFixture(t, s, p, pr)
-	if _, e = s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{1, fork.Project.BranchID, source}); errorCode(e) != "story_method_source_changed" {
+	if _, e = s.PreviewStoryMethodSource(ctx, p, pr.ID, domain.StoryMethodSourcePreviewRequestV1{SchemaVersion: 1, BranchID: fork.Project.BranchID, Source: source}); errorCode(e) != "story_method_source_changed" {
 		t.Fatal("foreign branch source accepted", e)
 	}
 	if _, e = s.StoryMethodSourceReceipt(ctx, p, pr.ID, fork.Project.BranchID, r.SourceID); errorCode(e) != "not_found" {
