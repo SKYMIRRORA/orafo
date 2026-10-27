@@ -1215,13 +1215,13 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const from = nodeAnchor(node, side);
   const cursor = toWorld(event.clientX, event.clientY);
   drag.current = { kind: 'link', id: node.id, side, start: { x: event.clientX, y: event.clientY }, origin: from, current: cursor, scale: zoom / 100 };
-  setLinkLine({ from, to: cursor });
-  event.currentTarget.closest('.free-node')?.setPointerCapture(event.pointerId);
+  event.currentTarget.setPointerCapture(event.pointerId);
  }
  function movePointer(event: ReactPointerEvent<HTMLElement>) {
   const current = drag.current;
   if (!current) return;
   if (current.kind === 'link') {
+   if (!movedFar(current.start, { x: event.clientX, y: event.clientY }, 12)) return;
    const next = toWorld(event.clientX, event.clientY);
    current.current = next;
    setLinkLine({ from: current.origin, to: next });
@@ -1327,7 +1327,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (!current) return;
   if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   if (current.kind === 'link' && current.id) {
-   const tapped = !movedFar(current.start, { x: event.clientX, y: event.clientY }, 8);
+   const tapped = !movedFar(current.start, { x: event.clientX, y: event.clientY }, 12);
    if (tapped && current.side) openPlaceMenu(event.clientX, event.clientY, { id: current.id, side: current.side });
    const target = tapped ? null : portNodeAt(event.clientX, event.clientY, current.id);
    if (target && current.side) {
@@ -2762,8 +2762,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    const point = at ?? placeMenuRef.current?.world;
    const cardW = shotNodeSize(projectRef.current.ratio).width;
    const count = projectRef.current.shots.filter(item => isAudioNode({ title: item.title, poster: item.kind === 'poster' })).length + 1;
-   addBoard(`音频节点 ${count}`, '', emptyPictureLayout(), point ? { x: Math.round(point.x - cardW / 2), y: Math.round(point.y - 40) } : undefined);
-   return;
+   return addBoard(`音频节点 ${count}`, '', emptyPictureLayout(), point ? { x: Math.round(point.x - cardW / 2), y: Math.round(point.y - 40) } : undefined);
   }
   if (action === 'library') { setAssetDrawer(false); setWorkspaceView('assets'); return; }
   if (action === 'assets') { setAssetDrawer(true); return; }
@@ -3217,12 +3216,13 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     const menu = placeMenu;
     setPlaceMenu(null);
     const source = menu.fromId ? currentGraph().find(node => node.id === menu.fromId) : undefined;
+    const beside = action === 'image' || action === 'text' || action === 'video' || action === 'scene' || action === 'audio';
     let at = menu.world;
-    if (source && menu.side && (action === 'image' || action === 'text' || action === 'video' || action === 'scene')) {
+    if (source && menu.side && beside) {
      const width = action === 'scene' ? NODE_SIZE.scene.width : shotNodeSize(projectRef.current.ratio).width;
      const gap = 80;
      const left = menu.side === 'right' ? source.position.x + source.width + gap : source.position.x - width - gap;
-     at = { x: left + width / 2, y: source.position.y + (action === 'image' || action === 'text' ? 40 : 20) };
+     at = { x: left + width / 2, y: source.position.y + (action === 'image' || action === 'text' || action === 'audio' ? 40 : 20) };
     }
     const created = addFromMenu(action, at);
     if (created && source) {

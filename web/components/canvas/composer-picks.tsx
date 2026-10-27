@@ -112,12 +112,14 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
               {([["general", "通用"], ["starred", "收藏"], ["mine", "我的"]] as const).map(([key, label]) => <button type="button" role="tab" aria-selected={tab === key} key={key} onClick={() => setTab(key)}>{label}</button>)}
             </div>
             <input className="composer-skill-search" aria-label="搜索技能" placeholder="搜索技能" value={query} onChange={event => setQuery(event.target.value)} />
+          </div>
+          <div className="composer-skill-filters">
             <select className="composer-skill-filter" aria-label="技能分类" value={category} onChange={event => setCategory(event.target.value)}>
               <option value="all">全部</option>
               {categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>
+            <ResourceTagFilter options={tagOptions} selected={tag} onSelect={setTag} label="技能用途" />
           </div>
-          <ResourceTagFilter options={tagOptions} selected={tag} onSelect={setTag} label="技能用途" />
           <div className="composer-pick-list" role="listbox" aria-label="技能">
             {visible.length === 0 && <p className="composer-pick-empty">{tab === "mine" ? "还没有自己创建的技能" : tab === "starred" ? "还没有收藏的技能" : "没有匹配的技能"}</p>}
             {visible.map(skill => <div className="composer-skill-row" data-open={detail === skill.id} key={skill.id}>

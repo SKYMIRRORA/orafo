@@ -249,7 +249,10 @@ export function CanvasNode(props: CanvasNodeProps) {
         type="button"
         className={`node-port is-${side}`}
         aria-label={side === 'left' ? '在左侧添加节点，或拖到另一张卡上连接' : '在右侧添加节点，或拖到另一张卡上连接'}
-        onPointerDown={event => props.onLinkStart?.(event, node, side)}
+        onPointerDown={event => { event.stopPropagation(); props.onLinkStart?.(event, node, side); }}
+        onPointerMove={event => { event.stopPropagation(); props.onPointerMove?.(event); }}
+        onPointerUp={event => { event.stopPropagation(); props.onPointerUp?.(event); }}
+        onPointerCancel={event => { event.stopPropagation(); props.onPointerUp?.(event); }}
        />
       ))}
      </div>

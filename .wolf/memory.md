@@ -1597,3 +1597,5 @@ description: chronological action log per session, consolidated weekly
 | 17:00 | 去掉空白画布「已打开」提示 | web/app/page.tsx | 空白打开不再 toast；新建项目仍提示已创建 | ~2500 |
 
 | 17:12 | R-1027-06 空白画布进来不再显示空草稿「已保存」和「重新读取」 | web/components/canvas/conversation-history.tsx | 11项对话记录测试通过；有未发送文字时仍显示 | ~2000 |
+
+| 17:45 | R-1027-07/08 技能筛选合成一行，节点加号恢复创建并连线 | composer-picks; canvas-node; workbench | 真实页面已核同一行，以及加号选出的音频节点在旁边并有连线 | ~2500 |

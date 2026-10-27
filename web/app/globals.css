@@ -1294,6 +1294,7 @@ button svg{stroke-width:1.6}
   pointer-events:none;
 }
 .free-stage.is-linking .free-node-selected{pointer-events:none}
+.free-stage.is-linking .free-node-selected .node-port{pointer-events:auto}
 .free-frame:focus-visible{box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
 .free-frame>img,.free-frame>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:filter .28s ease}
 .graph-shot .free-frame>img,.graph-shot .free-frame>video{object-fit:contain;background:#1a1a1a}

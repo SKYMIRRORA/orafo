@@ -2,6 +2,17 @@
   "version": 1,
   "bugs": [
     {
+      "id": "node-port-click-20261027",
+      "timestamp": "2026-10-27T09:45:00.000Z",
+      "error_message": "点击节点加号没有创建并连接新节点",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "按下加号立刻进入连线状态，选中节点不再接收指针，松手常常到不了打开菜单。音频节点创建后不返回编号，也不放到旁边，连线落在卡片下面。",
+      "fix": "轻点先打开类型。选文本、图片、视频、音频或场地后，新节点放在这一侧并连上。拖过一定距离仍是连到另一张卡。",
+      "tags": ["R-1027-08", "canvas", "node"],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T09:45:00.000Z"
+    },
+    {
       "id": "blank-canvas-draft-banner-20261027",
       "timestamp": "2026-10-27T09:12:00.000Z",
       "error_message": "空白画布一进来就显示「草稿已保存到服务器」和「重新读取」",
