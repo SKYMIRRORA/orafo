@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T05:10:19.265Z",
+  "updatedAt": "2026-10-27T05:14:49.386Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2305,15 +2305,16 @@
     {
       "id": "email-phone-login",
       "requirement": "R-1026-09",
-      "state": "active",
+      "state": "completed",
       "owner": "本轮登录功能代理",
       "machine": "当前电脑",
       "branch": "refs/heads/codex/r1026-login-methods",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "最终登录源码473b9168已固定并通过验收；保4efa67af知识UI/文档对齐后完成组合检查，正常推送master并精确回读，再登记真实deliveryCommit。",
-      "updatedAt": "2026-10-27T05:10:19.265Z",
+      "nextAction": "本轮设计、实现、固定树验收与GitHub master交付完成，默认双关闭；正式运行由部署者配置发送服务、受控部署，再由管理员明确启用并验收真实投递。",
+      "updatedAt": "2026-10-27T05:14:49.386Z",
       "reviewBy": "2026-11-03T04:16:17.768Z",
-      "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207"
+      "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
+      "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f"
     }
   ]
 }
