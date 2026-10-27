@@ -107,9 +107,10 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     }
     const bodies: Record<string, unknown> = {
       '/api/v1/auth/status': { needsSetup: false }, '/api/v1/auth/session': currentSession,
-      '/api/v1/auth/contacts': { items: [] },
-      '/api/v1/auth/methods': { password: true, email: false, phone: false },
       '/api/v1/auth/profile': { userId: currentSession.user.id, loginName: currentSession.user.name, displayName: currentSession.user.name, revision: 0, updatedAt: null },
+      // The ordinary account page reads contacts even while both code-login channels are off.
+      '/api/v1/auth/methods': { password: true, email: false, phone: false },
+      '/api/v1/auth/contacts': { items: [] },
       '/api/v1/projects/page': { projects: (options.project || options.listedProject) && !options.unavailable ? snapshots.map(value => value.project) : [], hasMore: false },
       '/api/v1/runtime/capabilities': { capabilities: [] },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },

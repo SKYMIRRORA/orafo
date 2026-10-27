@@ -1476,3 +1476,5 @@ budget_tokens: 2000
 - [R09对齐复核] 本卡许可/内容维护须在请求开始就使旧创建epoch失效，unknown不能凭失败清block；许可原journal与内容编辑无持久command分别说明。namespace需单调版本防A→B→A。发布前fresh主线可能补齐原待办，须改当前说明/细项和链接，不把早期审计覆盖后到实现。
 
 - [2026-10-27最终组合] 源码先固定再按交付树记ACK，源码签证与其他聊天后续refs全局就绪分列，不能因持续前进永远说指定源码没收到。共用App新增默认off联系读取会让旧严格管理fixture在最后unhandled处失败；只补两条精确GET，不通配。Windows构建投影与raw Git字节/规范化迁移校验各有权威，不靠放宽断言消红。
+
+- [2026-10-27 R09QA] AccountCenter引入新只读子面板时，也要同步共用App的精确GET夹具；保unknown/writes严格账本，不能全局忽略认证GET。仅准备Web依赖的隔离树不具备CLI workspace的ajv-formats；源锁一致也须核实际workspace依赖，缺包加载失败不当产品回归。
