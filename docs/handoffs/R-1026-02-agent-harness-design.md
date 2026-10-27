@@ -174,13 +174,21 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 
 本段为上述已交付合并的回执记录；此后仅文档回执提交另随master普通推进，最终分支头以远端回读为准。未将上游fcae的CI回执套作本批CI，也未把本地专项冒充共享部署。
 
+## 2026-10-27 用户“继续搞完”认领
+
+用户在合并交付后明确“继续搞完”，沿本编号开发，不新造需求号。先从51f20b1e安全快进GitHub主线2871c63c6c448ec5b6d6bdefa177a453cfa8df79，保后到R07专业context/交接、G5、CLI、账户页面与安全修复；本轮分支codex/agent-writing-plan-20261027，仍只用独立agent-harness-design工作树。原两机旧目录、数据与共享部署操作人不接管。
+
+认领计划native-writing-bridge。本轮接收方是需要把已审专业写作建议落实到原稿的创作者，归原文字任务面板；上游是同作者/计划/目标、当前成功代次的专业方案与独立完整复验，复用原Production/Run/finding/回执/来源撤回和handoff。新增typed身份选择与窄只读工具，把真实方案读取及完整复验固定进原生episode.revise，再交原script.recheck、原完整文档CAS人工采用，输出实际新ScriptDocument，供原导演/项目事项使用。专业JSON只作建议上下文，名称/JSON Pointer不当正文块身份；新工序有自己的原prepare/admit与费用确认，刷新/恢复不自动执行。
+
+并行分工为后端bridge/窄普通策略、原面板typed UI、独立真实PG/HTTP验收；集成人独占中央台账、合同生成与Git交付。当前为实施中，尚未声称新入口可用或验收通过。验收将覆盖上游换代/未闭finding/来源撤回、真实读取、原ID恢复、并发稿CAS及普通入口三宽；使用本机loopback供应商，不作商业模型品质或共享部署结论。
+
 ## 2026-10-26 跨机同步后的真实正文边界核对
 
 本轮合成已保两批harness及R07专业上下文/来源撤回/窄handoff，后到CLI/G5/UI分别沿原模块整合，完整来源见[R09总汇](R-1021-09-requirements-from-other-computer.md)。本轮进一步核professional_catalog.json:35–40与professional.schema.json:421/426/445/470：专业episode_writer输出professional_episode_writing_plan，sceneBeats/dialogueNotes是写作建议，不是权威剧本。原drama_script_adoption.go:469–538严格要求native episode.revise和独立script.recheck、完整patch/无unresolved，再构造原script.save/CAS。
 
 后续普通闭环应显式将审过的专业方案交原生修稿落实，再原复验/人工采用；不能把专业JSON Pointer当canonical块ID、直接放开采用或另存权威稿。普通UI/方案消费可读工具与回执/恰当handoff purpose/沿原来源继承和最终准入仍待按实际合同接线，不把本轮后端独审/返工测试当该整链已通。无新增模型或费用批准。
 
-## 接续建议：专业方案落实原生正文（尚未实施）
+## 10-26历史接续建议（第三批实施与实际回执见末节）
 
 以下为本轮按973/CD实际合同整理的代理接续建议，非用户逐字段选定；WritingPlanContext等名字尚未实施，不开放专业普通权限、定义工具、收费或采用。不能以按钮/JSON映射代替reader/原回执/完整closure/权限与CAS；当前专业写作合同和原生采用校验保持。
 
@@ -237,3 +245,38 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 - 新建真实PG+Go HTTP+普通App(developer:false)+确定性loopback整链：专业双源实际读→原finding局改/全闭合→明确bridge/native实际读原文和方案/复验→真实native patch→完整native recheck→明确CAS仅一次save→director读新稿/回原事项明确bind和submit。1280/390/320核完整正文、焦点、保护范围和原草稿。
 - 反例逐门覆盖：上游换代、错作者/branch/target、错专业角色、缺/假/部分读收据、部分finding集、Run/final/digest不符、定义停用/权限/源/记忆知识撤回或purge、旧Pointer/名称冒blockId、并发人工原稿CAS、lost ACK只GET恢复。已成功采用/原Run/费用/unknown不改。
 - 桥需要后端合同、实际reader、权限、typed client和普通页面一起完成，不是单按钮改动。真实商业模型品质、共享部署、用户视觉/内容认可分别待验；本建议不批准调用或部署。
+
+
+## 2026-10-27 第三批最终源码与实际验收
+
+用户原话“继续搞完”，沿R-1026-02进度前进。原实现检查点为176c7a2f4b7454884e0db24cd98e30ea3509c4d9；主线后到6dbd3854bbefe8582a51f0c4e06ce70cafc62744，已正常合为业务源C=9b622e9b38a8887ea2c53c3bb0899a87870af28e。当前分支codex/integrate-writing-plan-20261027，原source分支保持176c7a2f。11项冲突留完整三stage于.local/r1026-02-finish/merge-stages，保双方中央原话/进度、专业来源完整性和六页独立设计；规范/双TS/CLI与四份进度投影按合后源码重生。没有reset、rebase、强推或改已发迁移094。
+
+实际普通入口是原“文字返工与审校”。选择“专业写作方案”并按当前定义/原稿准备、明确确认额度后运行；打开完整方案，再“准备专业方案独审”。需要修改时选择原finding，沿同writer Task下一代局部返工，重新独审并完整关闭原问题；没有问题不虚构返工。选原独审报告并“将方案选入原稿修订”，此动作本身零写入/调用；另行准备和确认原生修稿，逐份签收两份固定建议，模型必须真正读取原稿、方案和复验。真正正文补丁仍沿独立script.recheck、人工勾选确认和原CAS采用。需显式启用相容写作定义/工具，缺配置不回退、不偷改旧定义；新普通路线不授其他岗位/旧Run开发者权限。
+
+首个有完整桥证明的native generation1可在独立全文复验首过后采用，无需伪造native finding；只限writer/reviewer同一已验WritingPlan pin、真实全文与双建议读取、全部准则支持、两边无finding/rework和原DB候选无后到原问题。无桥、后代返工、有原问题仍守原完整finding闭合门。桥pin/原知识记忆向后续native recheck和必要原Task返工继承，新代重新签收；旧快照/旧command POST重放、generic plan/Run/list/control及Meter后新发送同守计划级旧专业门。列表只隐藏确定需developer的记录并显式给restrictedProfessionalPlans计数，global撤权与SQL/运输故障不当空列表。
+
+### 冻结范围与验证
+
+所有证据在本工作树.local/r1026-02-finish，供应商全是确定性loopback，无商业密钥/真实模型调用。Go实测1.26.10；任务独立PostgreSQL17.11、127.0.0.1:55861。以下是专项，未运行整个后端测试集；合前与合后分开，不相加冒总验收。
+
+| 检查 | 实跑结果 | 冻结范围与证据 |
+| --- | --- | --- |
+| 合后新增完整桥 | 2顶层/6子例，59.272s，0fail/skip | bridge-after-merge.jsonl及summary；1667范围内源文件末次0漂移。5 Task/6generation/7 Run（含parent1）/6dispatch/24真实loopback attempt/6artifact/1次canonical采用；数值专项另15loopback |
+| 新桥反例 | 全组通过 | 旧0/缺marker/mixed权限、旧GET/同command POST snapshot重放、generic list/detail/control/native追加及最后发送门，错作者/目标/代次/报告、后到专业/native finding、缺任一实际advisory read、采用读回执篡改、无桥首过、CAS故障回滚/同ID成功恢复；unsafe整数/小数换值不升revision也拒，恢复原PG字节同pin |
+| 合后旧专业邻近 | 19顶层/129子例，112.555s，0fail/skip | neighbor-go-after-merge.jsonl、neighbor-after-merge-summary.json，2697来源前后0漂移；包含fresh main摘要/重复源与上一代同目标新门、原独审/返工/unknown与交接 |
+| 原实现检查点旧邻近 | 58顶层/237子例，671.793s，0fail/skip | neighbor-go-final.jsonl；全36岗、双pin、资料撤回/清除、Meter后竞争、原ID、materialize/HTTP/结算。合后只变专业source/previous两处，已由上行专组重验；未把整组冒称合后全重跑 |
+| registry及新版窄合同 | drama14顶层44子例+creativeteam9顶层44子例，0fail/skip；另harness7顶层15子例通过 | advisory-registry-all.jsonl、advisory-unit-sealed.jsonl；后者为C合前，合后新桥和旧专业组补证 |
+| 合后API/原采用合同 | 23顶层/145子例，0fail/skip | api-data-merged.jsonl，httpapi与data均PASS；包含正式typed selector、公开响应/列表缺口界限、原完整文档采用/事务保真 |
+| 合后全Web/Studio | 4503pass/3既有skip；273文件pass/2既有skip，45.02s，Studio通过 | web-all-merged.log；原5秒阈值不变，maxWorkers=4。此前并行高负载完整组4501pass/1既有image-batch200条journal超时红保web-all-final.log，未改产品、超时或skip |
+| 合后生产包与页面 | 2827模块/9.09s；同包12 App，55.786127s，0fail/skip/retry/flaky | web-dist-merged与201文件bundle hash；merged-browser/results.json。writing9+后到账号页实际3（每项内三宽），1440/390/320完整方案/独审/明确prepare、旧Task返工/完整finding、lostACK只GET、stale保稿、旧受限plan缺口及真实PG DTO结构消费。真实App+mockHTTP，与PG handler整链分列，不冒全App真实DB/Temporal或实模 |
+| 最终生成类型/Go | 合后tsc与go build -p2 ./...、cmd/contracts通过 | typecheck-generated-merged.log、go-build-merged.log、contracts-merged.log；两份TS由openapi-typescript7.13.0同源生成。页面包运行源未变；最后d.ts再生仅规范描述，独立tsc再次通过 |
+| CLI目录与包 | 805实际/文档operation、737路径、2154schema，0漏；合后目录生成/check、9目录专项与离线包验证通过 | cli-catalog-merged.log、cli-catalog-tests-merged.log、cli-package-merged.log；最终sourceSha b602c02e56b57f86a11d8c75de9c4da10affd988c603ed303fc8310e2c08ac2c，runtimeSourcesSha 79b8b73456fca34d4f55fab6b0538fcd93da981de2da0d6f9b84d668df54f585。完整CLI381pass/4既有skip为C时点（cli-tests-final.log，275.957s），合后手写CLI源码未改，仅目录描述/来源再生，由9项及离线包专项复核；0生成请求 |
+| 需求与数据 | 121模块/118现行需求/842细项/369关系生成/check通过 | 38/26/14原待核缺口保持；D-HARN-004进有边界，仅本双岗正文切片。plan:validate仅结构通过不冒全部分支已审或实体接收；每次明确路径暂存、data:home:check与diff检查通过 |
+
+### 失败保全、资源与下一步
+
+初始Zod3依赖不符合fresh main4.6.7，独立工作树按锁执行install:ci后恢复；未改creative-tools规避类型。四条新客户端红发现6步回执仍按旧3步核对，修正实际显式/继承桥限额；前端mock曾误用Run.succeeded及UUID dependsOn，已按真实PG delivered/accepted与spec.localId修正，真实响应形状纳源码脱敏fixture。其余unused import、fixture limitations、采用digest、metadata未知字段和savedDraft启动红均留原件；未改产品闸门适配假夹具。旧native首过门确为实链缺口，按上文最窄完整证明修复。合并期间Windows一次openapi.json写UNKNOWN，保三stage并对生成种子有界重试，再按真实源重生；没有删除原文件或清共享缓存。buglog记录本轮实因与修复，不抹红为绿。
+
+PG29992核原pidfile/绝对dataDir/55861/exe和pg_ctl后fast正常停止，12:13:09 SGT回读端口监听0、pidfile不存在，pg-cleanup.json。5331自有静态端点也已停止；未启停共享API/worker/DB、未执行共享迁移139或部署、未更改原两机旧WIP。CLI离线包生成的验证JSON按hash保持移到本任务ignored目录，不入Git；其他媒体/数据/独立仓库仍留家。
+
+本轮工程代码闭环已经完成。真实商业模型文字质量、共享主站兼容部署（含139与明确配置）、其他专业/媒体、通用自动调度与完整团队Experiment仍按原范围单列。不是声明整个创作系统或普通整片自动制作全部完成。当前先交付源码/文档D，再按实际GitHub普通push和ls-remote补回执E；不代写另一台电脑已接收，不把主线上游CI当本批CI。
