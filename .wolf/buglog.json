@@ -20778,6 +20778,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T11:37:06.123Z"
+    },
+    {
+      "id": "personal-menu-unapproved-redesign-20261027",
+      "timestamp": "2026-10-27T01:49:32.482Z",
+      "error_message": "User rejected the redesigned personal menu as less attractive and explicitly selected the prior local gold-card layout.",
+      "file": "web/components/personal-center.tsx and personal-center.css",
+      "root_cause": "The prior iteration replaced the preferred local avatar and separated membership/credit/storage cards with a generic summary and long description rows; technical checks did not establish visual acceptance.",
+      "fix": "Confirmed the exact prior variant with the user. Restored both actual legacy files byte-for-byte from their preserved original baseline via guarded frontend:live; kept all 675 unrelated frozen files unchanged. Adapted canonical visual layout while preserving profile, storage semantics and owner callbacks; all three browser cases pass and actual desktop/390/320 checked.",
+      "tags": [
+        "R-1026-05",
+        "visual-preference",
+        "restore"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:49:32.482Z"
+    },
+    {
+      "id": "personal-menu-stale-worktree-dependencies-20261027",
+      "timestamp": "2026-10-27T01:49:32.482Z",
+      "error_message": "Initial canonical typecheck reported creative-tools.ts ZodEffects.shape TS2339 after switching to newer main.",
+      "file": "worktree node_modules and package-lock.json",
+      "root_cause": "The restored worktree still had dependencies installed for the previous 6137d4ac lock while the new main lock had changed.",
+      "fix": "Verified node_modules was an ordinary directory private to this worktree, then ran npm ci --ignore-scripts against the unchanged current lock. Full typecheck and 2824-module Vite build passed; no creative-tools source, shared dependencies or services modified.",
+      "tags": [
+        "R-1026-05",
+        "dependencies",
+        "typecheck"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T01:49:32.482Z"
     }
   ]
 }

@@ -29,8 +29,8 @@ test('personal menu opens the current account and support destinations and fits 
  const panel = page.getByLabel('个人中心菜单', { exact: true });
  await expect(panel.getByRole('navigation', { name: '个人中心功能' })).toBeVisible();
  await expect(panel.getByRole('button', { name: '个人中心', exact: true })).toBeVisible();
- await expect(panel.getByText('AI 水印设置', { exact: true })).toHaveCount(0);
- await expect(panel.getByText('ORAFO Plugin', { exact: true })).toHaveCount(0);
+ await expect(panel.getByRole('button', { name: /AI 水印设置/ })).toBeDisabled();
+ await expect(panel.getByRole('button', { name: /ORAFO Plugin/ })).toBeDisabled();
  await panel.getByRole('button', { name: '个人中心', exact: true }).click();
  await expect(page).toHaveURL(/#account$/);
  const account = page.getByRole('main', { name: '个人中心', exact: true });
