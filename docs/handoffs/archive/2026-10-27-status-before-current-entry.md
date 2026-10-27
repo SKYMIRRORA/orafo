@@ -965,7 +965,7 @@ R11源码61724b71已正常合GitHub 0ab4f3208cb8：76远程独有路径全保，
 
 # 当前交接 — 2026-10-26（America/Los_Angeles；UTC/新加坡10月27日）
 
-R-1021-09 / R-1024-03代码文档对齐，接R-1027-01统一排程。先读[统一入口](../docs/development/README.md)、[本轮对齐记录](../docs/handoffs/2026-10-26-code-document-alignment.md)及各原任务固定交接。
+R-1021-09 / R-1024-03代码文档对齐，接R-1027-01统一排程。先读[统一入口](../../development/README.md)、[本轮对齐记录](../2026-10-26-code-document-alignment.md)及各原任务固定交接。
 
 本轮修知识创作许可/原版本、晚响应、scope ABA、许可与编辑unknown窗口；校准专业/CLI/帮助与细项，恢复24项planned-only研究JSON，修搬迁断链，并将Git-index docs:check与19知识UI回归接CI。检查点f1fdb88f后正常合入01c8/ed898写作桥与真实交付回执，后端/生成合同/CLI业务源相对ed898无delta；不要退回“原生桥未实施”或把writing plan直接采用为正文。
 
@@ -975,7 +975,7 @@ R-1021-09 / R-1024-03代码文档对齐，接R-1027-01统一排程。先读[统�
 
 未推用户管理/媒体/登录分支仍在原任务推进，按fresh refs与计划固定来源复核，不接管作者WIP。原开发目录81tracked和index32b56122...保留，R12既有MERGE_HEAD384f300d不接管。DB/媒体/费用/采用/unknown门保持；本轮未启停或部署服务、未付费生成。
 
-旧历史状态见[保全归档](../docs/handoffs/archive/2026-10-27-status-before-current-entry.md)。
+旧历史状态见[保全归档](2026-10-27-status-before-current-entry.md)。
 
 后到e1145cec已在本轮正常合入：用户管理R-1026-08及媒体publication/配额/私有缓存、消息本机草稿和CLI尾修已有真实Git主线交付，不再称b6/392仅未推候选；共享部署/实际可见性及另一机ACK仍单列。原D2并未因此签收。新组合验证以本轮最终回执为准，以上ed898阶段数字保其冻结范围。
 

@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1027-archive-status-links-after-relocation",
+      "timestamp": "2026-10-27T06:03:51.705Z",
+      "error_message": "docs:check found three relative links copied from .wolf STATUS into docs/handoffs/archive.",
+      "file": "docs/handoffs/archive/2026-10-27-status-before-current-entry.md",
+      "root_cause": "Archived source text kept link bases from its original directory.",
+      "fix": "Rebase only the three relocated relative targets; preserve the dated source status and current entry separately. Rerun index-aware docs check.",
+      "tags": [
+        "documentation",
+        "merge",
+        "links"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T06:03:51.705Z"
+    },
+    {
       "id": "r1026-contact-metadata-shared-app-fixture-20261027",
       "error_message": "Source quality10ce production user-management App failed11/11 only on strict ledger.unhandled: GET /auth/contacts and /auth/methods.",
       "file": "e2e/help-test-fixtures.ts;web/components/account-center.tsx;web/components/login-security.tsx",
