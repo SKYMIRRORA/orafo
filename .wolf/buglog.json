@@ -21393,6 +21393,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T03:28:04.120Z"
+    },
+    {
+      "id": "r1027-office-review-zod-version-assumption",
+      "timestamp": "2026-10-27T04:43:05.791Z",
+      "error_message": "An ignored review helper first resolved Zod from the wrong workspace and then incorrectly expected the one-argument record to fail.",
+      "file": ".local/branch-audit-20261027/review-office-delta.mjs",
+      "root_cause": "The package is a web workspace dependency; current locked4.6.7 behavior cannot be inferred from older Zod4 versions. The office narrative also reverses its actual diff.",
+      "fix": "Use the actual web package resolution and execute both fixed numeric-limit cases: both pass on4.6.7. Preserve failed helper reports and correct the assessment before writing public conclusions. Keep existing explicit key source and dedicated auth CSS; no product schema regression was falsely recorded.",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling",
+        "zod"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:43:05.791Z"
     }
   ]
 }
