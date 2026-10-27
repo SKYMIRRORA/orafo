@@ -21059,6 +21059,75 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T02:42:28.194Z"
+    },
+    {
+      "id": "creation-skill-unknown-audit-shell-and-doc-eof-20261024",
+      "timestamp": "2026-10-24T02:31:49.240Z",
+      "error_message": "Read-only audit count supplement failed PowerShell inline quoting before execution; git diff --check also found one extra blank line at handoff EOF.",
+      "file": ".local/inspect-original-unknown.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "Nested JavaScript/SQL quoting was passed through a PowerShell command string, and a documentation append helper added a second trailing newline. Initial evidence selected zero usage rows but did not explicitly materialize count=0 in the JSON receipt.",
+      "fix": "Preserve initial script/evidence; add explicit count SELECT to a standalone ignored script, run only READ ONLY transactions, verify one attempt/zero usage/zero candidate and the five original row hashes. Trim only handoff trailing whitespace and retain all prior records. No application, task, supplier or billing mutation occurred.",
+      "tags": [
+        "creation-skills",
+        "unknown",
+        "read-only-audit",
+        "shell-quoting",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:31:49.240Z"
+    },
+    {
+      "id": "minimax-support-hourly-export-and-heartbeat-context-20261024",
+      "timestamp": "2026-10-24T02:49:31.640Z",
+      "error_message": "Official quota export remained loading without a download receipt; initial heartbeat creation lacked destination=thread; a local inline diagnostic had an unmatched parenthesis.",
+      "file": ".local/minimax-receipt-local-context.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The provider UI did not deliver a file within the browser wait; heartbeat tool requires an explicit thread destination; complex inline diagnostic code was not parsed.",
+      "fix": "Do not claim export success or resubmit it. Seal the visible hourly DOM and support conversation as local evidence; preserve lack of per-request proof and held94. Create the heartbeat only after the validation rejection with destination=thread and confirm its single ACTIVE instance. Use a standalone ignored diagnostic script. No generation, retry or billing mutation was performed.",
+      "tags": [
+        "minimax",
+        "billing-evidence",
+        "hourly-aggregation",
+        "support",
+        "heartbeat",
+        "read-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:49:31.640Z"
+    },
+    {
+      "id": "minimax-heartbeat-chat-frame-locator-20261026",
+      "timestamp": "2026-10-26T02:37:28.765Z",
+      "error_message": "Reused native AX index was stale and a top-level text locator found no match for the MiniMax embedded chat continue control.",
+      "file": ".local/record-minimax-first-heartbeat.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The third-party support UI is inside the actual chatIframe; top-level Playwright text locators do not cross frame boundaries and native indexes can be invalidated across binding changes.",
+      "fix": "Inspect the current rendered DOM, scope semantic controls to the observed #chatIframe with frameLocator, and verify sent message bubbles before any further action. Preserve original task/accounting and record the official per-request-detail limitation; no retry, endpoint/config change, upload or billing mutation.",
+      "tags": [
+        "minimax",
+        "heartbeat",
+        "browser",
+        "iframe",
+        "read-only-accounting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:37:28.765Z"
+    },
+    {
+      "id": "minimax-missing-task-worktree-20261027",
+      "timestamp": "2026-10-27T02:16:00.471Z",
+      "error_message": "The persisted creation-skill-research working directory was missing: CreateProcess os error 267. Git and chat still retained its registration.",
+      "file": "docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The old task checkout and ignored helper were physically absent at heartbeat start; the actor and deletion cause are unknown. A retained registration is not proof of a usable directory.",
+      "fix": "Read the pushed baa932fc context through Git without changing shared WIP; create a new managed detached checkout at that exact commit, preserve old registrations/evidence, and rebuild only a reviewed fixed-ID READ ONLY inspection helper in ignored private storage. No runtime or billing mutation.",
+      "tags": [
+        "minimax",
+        "heartbeat",
+        "handoff",
+        "worktree",
+        "read-only-accounting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:16:00.471Z"
     }
   ]
 }

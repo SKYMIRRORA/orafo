@@ -1433,3 +1433,5 @@ budget_tokens: 2000
 2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
 
 - [2026-10-26 R04专业合并] 第五批专业context旧分支只实现写作→审稿，主线R02另有原finding/返工/完整复验。不能用旧professionalReadSources排除professional-previous/rework_plan/finding或按producer.Resources==1拒绝返工成果；统一沿原professionalReadableResource和原收据限制读取范围，保原版本化candidateReview。
+
+- [2026-10-27] R10原客服会话可在DOM读到但AX略过；本轮新见其已告别并被系统终结，无工单/原回执。结束且无待办的旧会话没有有效自动回执通道，应停止无效轮询并明确费用仍未核清，不能以会话终结判未收费。原工作树可能被外部清理，Git注册/聊天附件仍在不等于物理目录在；保留原提交和私有证据，从已推SHA建独立托管树接续，不在共享WIP切分支/强修或prune。当前DB已136，旧117/124记录只作历史。
