@@ -2,6 +2,17 @@
   "version": 1,
   "bugs": [
     {
+      "id": "blank-canvas-opened-toast-20261027",
+      "timestamp": "2026-10-27T08:55:00.000Z",
+      "error_message": "空白画布每次打开都弹出「已打开」",
+      "file": "web/app/page.tsx",
+      "root_cause": "打开空白画布走 commitNew({blank:true})，成功后 toast.success('已打开')，加载时还有「正在打开画布…」。",
+      "fix": "空白画布不再发成功提示和加载提示。画布照常打开。真正新建项目仍提示「已创建」。",
+      "tags": ["R-1027-05", "canvas", "toast"],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T08:55:00.000Z"
+    },
+    {
       "id": "r07-generated-git-buffer-20261027",
       "timestamp": "2026-10-27T05:21:36.325Z",
       "error_message": "Private merge helper git show generated API type ENOBUFS",

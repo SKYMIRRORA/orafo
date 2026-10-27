@@ -1591,3 +1591,7 @@ description: chronological action log per session, consolidated weekly
 | 16:20 | R-1027-03 整理共享目录并快进 4329fba1，写入代码规范 | docs/design/2026-10-27-代码规范.md; docs/handoffs/R-1027-03-code-standard.md | 旧半成品已备份未盖回；嵌套仓库与证据已忽略；推送按实跑 | ~18000 |
 
 | 16:30 | 按用户要求提交梦绘星图评阅稿和用户价值说明 | docs/design/2026-10-27-somart-brand.md; docs/design/2026-10-24-用户价值与外部收益.md | 本地 R-1024-01 撞号改为 R-1027-04；图标仍待评阅 | ~8000 |
+
+| 16:50 | 修好 #messages 打不开 | web/components/local-utility-workbench.tsx | 卡住的 Vite 已换掉；补回 qrcode@1.5.4；消息中心已打开，收件箱为空 | ~4000 |
+
+| 17:00 | 去掉空白画布「已打开」提示 | web/app/page.tsx | 空白打开不再 toast；新建项目仍提示已创建 | ~2500 |

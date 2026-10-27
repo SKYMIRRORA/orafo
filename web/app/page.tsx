@@ -319,12 +319,12 @@ function HomeContent(){
  const navigate=(next:View)=>{clearHelpNavigation();const target=next==='developer'&&!developer?'home':next;setView(target);setQuery('');if(target==='tools')setToolNavigationRequest({id:crypto.randomUUID(),target:'tools'});if(target!=='editor'&&target!=='skill'){setActiveSkillId(null);history.pushState(null,'',target==='developer'?developerHash(developerTool):`#${target}`);window.scrollTo({top:0,behavior:'smooth'})}};
  const openDeveloperTool=(tool:DeveloperTool)=>{clearHelpNavigation();if(!developer){navigate('home');return}setDeveloperTool(tool);setView('developer');setQuery('');setActiveSkillId(null);navigateHash(developerHash(tool))};
  const startNew=(nextMode:Mode=mode,idea?:Idea)=>{homeCoverEpoch.current++;setDraftMode(nextMode);setDraftTitle(idea?.title||'');setDraftPrompt(idea?.prompt||prompt);setDraftStyle(idea?.category==='anime'?'手绘动画':idea?.category==='fantasy'?'超现实':idea?.category==='ad'?'商业广告':'电影写实');setDraftRatio('16:9');setDraftCover(idea?.image||reference?.image||'');setDraftCoverLink(draftImageLink(idea?.image||reference?.image||'',idea?undefined:reference?.localDraftImageId));setNewOpen(true)};
- const openCreated=useCallback((p:Project,message:string)=>{clearHelpNavigation();setProjects(prev=>[p,...prev.filter(item=>item.id!==p.id)]);setActiveId(p.id);setView('editor');history.pushState(null,'',`#editor/${p.id}`);toast.success(message)},[]);
+ const openCreated=useCallback((p:Project,message:string)=>{clearHelpNavigation();setProjects(prev=>[p,...prev.filter(item=>item.id!==p.id)]);setActiveId(p.id);setView('editor');history.pushState(null,'',`#editor/${p.id}`);if(message)toast.success(message)},[]);
  const commitNew=useCallback(async(input:NewProjectInput, notice?: string, prepare?: (project: Project) => Project, planning: 'automatic' | 'manual' = 'automatic', options?: {isCurrent:()=>boolean;preserveHomeDraft?:boolean;create?:()=>Promise<Project>})=>{
   const store=storeRef.current;if(!store)return undefined;const createScopeKey=creationOpenScope.current.scopeKey;const createFrameId=frameIdRef.current;
   const attached=input.cover?.startsWith('data:')?input.cover:'';
   const creating=attached?{...input,cover:''}:input;
-  const pending=toast.loading(creating.blank?'正在打开画布…':'正在创建项目…');
+  const pending=creating.blank?undefined:toast.loading('正在创建项目…');
   try{
    const p=await(options?.create?options.create():store.create(creating));
    if(attached){
@@ -340,7 +340,7 @@ function HomeContent(){
      }
     }
    }
-   if(storeRef.current===store&&creationOpenScope.current.scopeKey===createScopeKey&&frameIdRef.current===createFrameId&&(!options||options.isCurrent())){openCreated(p,notice||(creating.blank?'已打开':'已创建'));setNewOpen(false);if(!options?.preserveHomeDraft){homeImageEpoch.current++;pendingHomeReference.current=null;setPrompt('');setReference(null)}}else if(storeRef.current===store&&creationOpenScope.current.scopeKey===createScopeKey){setProjects(prev=>[p,...prev.filter(item=>item.id!==p.id)])}toast.dismiss(pending);
+   if(storeRef.current===store&&creationOpenScope.current.scopeKey===createScopeKey&&frameIdRef.current===createFrameId&&(!options||options.isCurrent())){openCreated(p,notice||(creating.blank?'':'已创建'));setNewOpen(false);if(!options?.preserveHomeDraft){homeImageEpoch.current++;pendingHomeReference.current=null;setPrompt('');setReference(null)}}else if(storeRef.current===store&&creationOpenScope.current.scopeKey===createScopeKey){setProjects(prev=>[p,...prev.filter(item=>item.id!==p.id)])}if(pending!==undefined)toast.dismiss(pending);
    const mergeScript=(live:Project|undefined,incoming:Project)=>!live||(live.script.prompt?.length??0)<=(incoming.script.prompt?.length??0)?incoming:{...incoming,script:{...incoming.script,prompt:live.script.prompt,messages:live.script.messages??incoming.script.messages,scriptStudio:live.script.scriptStudio??incoming.script.scriptStudio}};
    const adopt=async(incoming:Project)=>{const saved=mergeScript(projectRef.current.find(item=>item.id===incoming.id),incoming);projectRef.current=[saved,...projectRef.current.filter(item=>item.id!==saved.id)];setProjects(prev=>[saved,...prev.filter(item=>item.id!==saved.id)]);current=saved;store.update(saved);await store.flushAll()};
    let current=p;
@@ -366,7 +366,7 @@ function HomeContent(){
    return current;
   }
   catch(error){toast.error(shownError(error,'创建失败，可以再试一次'));return undefined}
-  finally{toast.dismiss(pending)}
+  finally{if(pending!==undefined)toast.dismiss(pending)}
  },[openCreated,reference,session]);
  const importProject=async(imported:Project)=>{const store=storeRef.current;if(!store)return;try{openCreated(await store.importProject(imported),'已导入项目')}catch(error){toast.error(shownError(error,'导入失败，可以再试一次'))}};
  const changeArchiveImportOpen=(open:boolean)=>{setArchiveImportOpen(open);if(open)return;const store=storeRef.current;if(!store)return;const attempt=++activeAttempt.current;void store.list('active','all').then(list=>{if(storeRef.current!==store||attempt!==activeAttempt.current)return;const current=new Map(projectRef.current.map(project=>[project.id,project]));const merged=curateProjects([...current.values(),...list.filter(project=>!current.has(project.id))]);projectRef.current=merged;setProjects(merged);setActiveList('ready')}).catch(()=>{if(storeRef.current===store&&attempt===activeAttempt.current)toast.error('项目列表暂时无法刷新，已导入工程仍保留，可稍后重新读取')})};
