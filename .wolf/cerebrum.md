@@ -498,6 +498,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-27 R-1018-14] 本机部署按actual运行源/精确PG迁移清单接续，原index与并行UI源码分开保护，固定运行源/备份放工作树外。只读验收仍会续认证会话、创建/清理派生读取快照；全行红例保留，按原dump与固定capture逐key/TTL/scope/正文hash对账，不能按表忽略。原Council停止前3秒轮询可只续lease/revision，不能误报新生成或正文变动。Vite fresh根HTML和active HMR不同：已证同用户CSS更新只给main.tsx加单个13位?t参数；保fresh严格启动pin，active验收只对该精确差异归一后全文核SHA，不把其他字节放宽，也不把旧内存页面hash不同臆断为随机token/BOM或版本原因。
+
 - [2026-10-26 R07 Windows ACL] GetAccessControl读回的FileSecurity没有modified sections，直接SetAccessControl复制可能不落owner/DACL；应向新FileSecurity显式导入Access|Owner，再OS重新读取验证。受控正向锁夹具在payload/READY前核current owner/protected/non-null DACL/外来Allow，不能因管理员CI改宽产品严格owner规则。
 
 - [2026-10-26 R07收口] Git多共同祖先可令虚拟stage1 JSON带冲突标记；以真实祖先及对象ID保双方并复核标量，不盲parse。目录生成先完成再冻结消费者测试；Windows用native物理路径并实际8.3验证，不能删除隔离根检查。

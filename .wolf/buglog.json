@@ -20627,6 +20627,166 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-26T11:37:06.123Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-catalog-cold-go-timeout",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Two cold deployment catalog checks hit the 120-second Go subprocess limit.",
+      "file": "scripts/update-cli-catalog.mjs",
+      "root_cause": "Cold Windows Go work had not completed before the bounded route generator deadline.",
+      "fix": "Kept failures, primed only the same route generator with -p=2, then reran catalog check to805/737/2150 PASS; did not change the timeout or catalog assertions.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-native-config-replace",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Private config preflight File.Replace rejected the PowerShell null binding.",
+      "file": "private MCP deployment helper",
+      "root_cause": "A null argument did not bind to the native backup-name signature; the failed atomic operation left the original unchanged.",
+      "fix": "Used NullString for the native signature, CAS-checked source config and verified native ACL and non-orafo settings after installation.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-supervisor-stop-proof",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "The first synthetic supervisor suite passed15/16; a stale stop marker without prior state was swallowed.",
+      "file": "private control/supervisor.mjs",
+      "root_cause": "ENOENT from the original state read was mistaken for absence of the stop marker.",
+      "fix": "Separated marker/state errors and require nonce, plan, owner, timestamp and full old identity proof before archival; final35/35 zero skips.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-postgres-probe-diagnostics",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Isolated PG probes hit jsonb/text COALESCE, missing operation_id, uuid/text join, pg_restore --file=- and PG18 generated NOT NULL names.",
+      "file": "private backend deployment audit",
+      "root_cause": "Read-only SQL assumptions and tool/version output semantics differed from this frozen schema and PG18.",
+      "fix": "Corrected typed projections/actual columns/casts and stdout extraction; restored only exact matching cloned constraints. Preserved failed diagnostics, then verified exact canonical schema and337 old table row multisets; shared DB was not used for these repairs.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-cutover-old-identity",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "The first cutover stopped parent91656 then refused to terminate a changed/missing old worker identity.",
+      "file": "private cutover.mjs",
+      "root_cause": "Stopping the old entry did not guarantee its child remained alive with the preflight identity; a new pinned entry also appeared from an independently observed npm parent chain.",
+      "fix": "Kept the refusal and never killed a reused or unproved PID. Verified all recorded old identities absent; the first pinned instance later cleaned its owned children safely. Root explicitly launched the final v2 instance and recorded its exact full chain.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-web-strict-body-pin",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "The first actual supervisor failed original-source Web did not become ready despite Vite reporting ready.",
+      "file": "private control plan v1",
+      "root_cause": "The old in-memory server root body hash differed from fresh current-disk Vite output. The old body was not retained, so its precise difference is not proven.",
+      "fix": "Preserved v1 failure and exact cleanup. Four fresh isolated servers across two loaders produced the same792-byte raw/text body, stable five source fingerprints, no BOM. Immutable v2 pins exactly d4637310... without relaxing byte hashing or ownership. A port:0 probe unexpectedly selected5173, was immediately closed without HTTP; later probes used explicit OS-allocated non-live ports.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-plan-restart-upper-bound",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "A v2 plan candidate with maxRestarts3 failed bounded integer required before writing.",
+      "file": "private pin-v2.mjs",
+      "root_cause": "The reviewed supervisor deliberately accepts at most2 restarts.",
+      "fix": "Kept the bound and used2; existing v1/config unchanged on the rejected candidate. Final v2 runtime remained at restartCount0.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-data-guard-derived-metadata",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Strict deployment after guards stayed red for TTL read-snapshot GC, old Council lease polling, session renewal and two worker observations.",
+      "file": "private audit/guard.mjs",
+      "root_cause": "The full-row guard intentionally accepts fewer changes than normal read-side metadata maintenance and an observed failed-first worker lifecycle.",
+      "fix": "Did not edit the guard or turn the old red records green. Independently compare each exact removed/added snapshot key, expiry/scope/head/900-second TTL, Council document subfields and timestamps, session expiry-only fields, old stale/new fresh owned worker identities; preserve strict fixed captures and a separate keyed reconciliation report. Original runs, attempts, holds, provider usage and uncertain IDs remain unchanged.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-browser-smoke-environment",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Read-only browser smoke first lacked task-local Playwright, then lacked its newly requested cached headless browser; a PowerShell foreach pipeline also failed parsing.",
+      "file": "private audit/browser-smoke.mjs",
+      "root_cause": "This backend/CLI worktree has no Web packages; installed Playwright uses a browser revision absent from the machine. PowerShell statement syntax differs from pipeline expressions.",
+      "fix": "Used the existing original-repo Playwright and installed Chrome channel, corrected the read-only PowerShell pipeline, no download or shared config mutation. Actual smoke PASS:200/74 controls/530 reads/zero blocked mutations/errors; after repeated private helper edits kept final evidence.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-active-vite-hmr-proof",
+      "timestamp": "2026-10-27T02:42:28.194Z",
+      "error_message": "A final audit saw808 active Web bytes instead of the792 fresh startup body after the parallel UI CSS update.",
+      "file": "private audit/reconcile-fixed-after.mjs",
+      "root_cause": "Normal Vite HMR appended the single13-digit ?t value to the known main.tsx script source. An audit regex for the entry process was also over-escaped.",
+      "fix": "Preserved the failed audit. Proved the only body insertion was ?t=1793068613664; active auditing may remove only that exact-shaped single entry timestamp before checking the full fresh SHA, with negative cases for all other changes. Kept the live strict fresh startup plan/supervisor unchanged. Corrected only the observer regex; retained raw/normalized hashes and provenance of the independent CSS update.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:42:28.194Z"
     }
   ]
 }
