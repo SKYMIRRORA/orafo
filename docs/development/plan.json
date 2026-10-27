@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T05:14:49.386Z",
+  "updatedAt": "2026-10-27T06:06:31.959Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -862,11 +862,11 @@
     },
     {
       "ref": "refs/remotes/origin/codex/creative-team-recovery-20261026",
-      "commit": "052056da6aad5e08358abea0c044b8a65561d929",
-      "disposition": "integrated",
-      "reason": "后到dcb50eb1/052056da双merge-base已逐冲突审，主线上下文/撤权主体已存在；保更晚锁序/独审返工，补全metadata摘要/唯一ID与同目标previous检查，真实合后PG及合同另留本轮证据。无新Web业务delta，保311细项不收旧300项投影。",
-      "reviewedAt": "2026-10-27T03:22:50.357Z",
-      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+      "commit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
+      "disposition": "retain",
+      "reason": "Reviewed the complete 29-path delta of e18925dc5788f2d56f5f4f78f28ca58f4d65724f against parents 052056da6aad5e08358abea0c044b8a65561d929 and 2871c63c6c448ec5b6d6bdefa177a453cfa8df79, already ancestors of main 0f091a2369c9d54371e71ccfec5f12ae39eeeb51. Select seven additive Web paths for raw-text preparation and PNG inspection through existing authenticated Production APIs, with no provider or canonical adoption. Preserve current main backend tests: two candidateReview variants duplicate existing assignments and one would remove stricter diagnostic/digest regressions; two other backend paths are already identical. Carry author handoff and dependency-lock facts, preserve both new bug records, and regenerate projections. Selective integration and new verification are in progress in the isolated QA tree; this review does not claim adoption or pass. Shared compatibility deployment, commercial quality and another-machine acknowledgement remain separate.",
+      "reviewedAt": "2026-10-27T06:06:31.959Z",
+      "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md"
     },
     {
       "ref": "refs/remotes/origin/codex/developer-agent-tags-20261024",
@@ -2184,14 +2184,14 @@
       "id": "recovery-wip-review",
       "requirement": "R-1026-07",
       "state": "active",
-      "owner": "原恢复任务，交接后认领",
+      "owner": "本轮代码文档对齐集成；运行兼容沿原恢复任务/唯一CLI维护人",
       "machine": "当前电脑",
-      "branch": "refs/heads/codex/creative-team-recovery-20261026",
-      "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "052已提交并由本轮正常合入，作者原树正在反向合首轮D：229 tracked=205暂存+24冲突，0普通unstaged，不当229个独有遗漏。继续原R07实际主站兼容，当前CLI任务为共享窗口唯一生命周期操作人；未提交在途合并与页面评阅各自留证。",
-      "updatedAt": "2026-10-27T03:22:50.357Z",
-      "sourceCommit": "052056da6aad5e08358abea0c044b8a65561d929",
-      "reviewBy": "2026-10-28T03:22:50.358Z"
+      "branch": "refs/remotes/origin/codex/creative-team-recovery-20261026",
+      "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
+      "nextAction": "7Web已完成API/权限/原ID与两父差集静态审查，正在隔离QA窄接并跑新组合单元/类型/构建/浏览器；完成后正常保e189祖先并真实推送回读。原作者actual682兼容候选、v3白名单及唯一CLI共享窗口仍独立，不以作者4477/68旧证据代本轮验收。",
+      "updatedAt": "2026-10-27T06:06:31.959Z",
+      "sourceCommit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
+      "reviewBy": "2026-10-28T06:06:31.959Z"
     },
     {
       "id": "external-results-and-quality",
@@ -2233,16 +2233,14 @@
     {
       "id": "remote-github-auth",
       "requirement": "R-1021-09",
-      "state": "blocked",
-      "owner": "另一机原GitHub身份使用者，待签收",
-      "machine": "DESKTOP-N1GVQUH",
+      "state": "active",
+      "owner": "本机GitHub身份已核；另一实体端由原身份使用者独立核验",
+      "machine": "DESKTOP-N1GVQUH，另一实体端回执另记",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "P0：用户已回复会在另一机登录，待其完成后实际核GitHub只读/fetch及获准任务分支push回读；不复制令牌/私钥。此次可用已GitHub回读的定向bundle经SSH校验接收源码，不能据此声称认证已恢复。",
-      "updatedAt": "2026-10-27T03:22:50.357Z",
-      "reviewBy": "2026-10-28T03:22:50.358Z",
-      "blocker": "该机GitHub HTTPS ls-remote/fetch实际authentication失败；源码中继不修复日常认证。",
-      "resumeWhen": "该机自己的有效GitHub身份实际通过只读远端核对，随后正常fetch与获准分支push取得回读。"
+      "nextAction": "当前DESKTOP-N1GVQUH已实际核GitHub只读、fetch及获准master/任务分支atomic push，两ref回读0f091a2369c9d54371e71ccfec5f12ae39eeeb51；该机旧HTTPS认证失败仅为原时点历史，不再列当前阻碍。QA与原目录共用Git目录及认证配置scope，无worktree覆盖，未读取/复制凭据。另一实体电脑、其他凭据/工具进程仍须独立回执；不冒SSH端已复检、原384f/81脏树已快进或两机ACK已完成。",
+      "updatedAt": "2026-10-27T06:06:31.959Z",
+      "reviewBy": "2026-10-28T06:06:31.959Z"
     },
     {
       "id": "local-engineering-media-draft-review",
@@ -2252,7 +2250,7 @@
       "machine": "当前独立工作树",
       "branch": "refs/heads/codex/engineering-audit-20261026",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "nextAction": "原b6/392父链已由2fed/e114实际交付，本轮完成来源、权限/恢复与合后代码文档复核并随D=bb99b39c43f20de142f752d2aa31133bd9b78ac2推GitHub、双ref精确回读。该审阅队列完成；共享可见性/部署与另一机ACK仍按原R08或运行维护任务，不由本条推定。新登录方式在途源另列，不冒该源已采用。",
+      "nextAction": "原b6/392父链已由2fed/e114实际交付，本轮完成来源、权限/恢复与合后代码文档复核并随D=bb99b39c43f20de142f752d2aa31133bd9b78ac2推GitHub、双ref精确回读。该审阅队列完成；共享可见性/部署与另一机ACK仍按原R08或运行维护任务，不由本条推定。后到R-1026-09登录方式已随10ce正常交付，140/默认双关闭及真实发送/共享部署边界沿其原任务，不再列未推源。",
       "updatedAt": "2026-10-27T05:01:33.222Z",
       "sourceCommit": "b6efb4342d107670f9b0f1a48782d66ee6d8544b",
       "reviewBy": "2026-10-28T04:15:51.562Z",
@@ -2279,7 +2277,7 @@
       "machine": "当前独立工作树",
       "branch": "refs/heads/codex/user-management-20261026",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "nextAction": "原b6/392父链已由2fed/e114实际交付，本轮完成来源、权限/恢复与合后代码文档复核并随D=bb99b39c43f20de142f752d2aa31133bd9b78ac2推GitHub、双ref精确回读。该审阅队列完成；共享可见性/部署与另一机ACK仍按原R08或运行维护任务，不由本条推定。新登录方式在途源另列，不冒该源已采用。",
+      "nextAction": "原b6/392父链已由2fed/e114实际交付，本轮完成来源、权限/恢复与合后代码文档复核并随D=bb99b39c43f20de142f752d2aa31133bd9b78ac2推GitHub、双ref精确回读。该审阅队列完成；共享可见性/部署与另一机ACK仍按原R08或运行维护任务，不由本条推定。后到R-1026-09登录方式已随10ce正常交付，140/默认双关闭及真实发送/共享部署边界沿其原任务，不再列未推源。",
       "updatedAt": "2026-10-27T05:01:33.222Z",
       "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
       "reviewBy": "2026-10-28T04:35:55.898Z",

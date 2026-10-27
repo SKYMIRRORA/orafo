@@ -57,6 +57,34 @@ test('keyboard reaches moved actions, references insert without sending, and cre
  expect(ledger).toEqual({unexpected:[],errors:[]});
 });
 
+test('a closing skill picker cannot take focus back from a newer composer action', async({page}) => {
+ await page.clock.install({time:new Date('2026-10-27T00:00:00Z')});
+ const ledger=await ready(page,320);
+ await more(page).click();
+ await page.getByRole('menuitem',{name:'选择技能',exact:true}).click();
+ const search=page.getByRole('textbox',{name:'搜索技能',exact:true});
+ await expect(search).toBeVisible(); await search.fill('对白');
+ const skill=page.getByRole('option').filter({hasText:'对白打磨'});
+ await expect(skill).toBeVisible();
+ // Hold the close callbacks so a later explicit focus can precede them.
+ await page.clock.pauseAt(new Date('2026-10-27T01:00:00Z'));
+ await skill.click({force:true});
+ await expect(events(page)).toHaveText('skill:script-rewrite');
+ await more(page).focus(); await expect(more(page)).toBeFocused();
+ await page.clock.runFor(1);
+ await expect(more(page)).toBeFocused();
+ await page.clock.resume();
+ await more(page).press('Enter');
+ await expect(page.getByRole('menuitem',{name:'引用节点',exact:true})).toBeFocused();
+ await page.keyboard.press('Escape'); await expect(more(page)).toBeFocused();
+ await page.getByRole('button',{name:'选择技能',exact:true}).click();
+ await expect(search).toBeVisible(); await search.focus();
+ await page.keyboard.press('Escape');
+ await expect(page.getByRole('button',{name:'选择技能',exact:true})).toBeFocused();
+ await expect(input(page)).toHaveValue('保留尚未发送的创作要求');
+ expect(ledger).toEqual({unexpected:[],errors:[]});
+});
+
 test('busy cancellation, private draft restrictions and generation confirmation survive menu consolidation', async({page}) => {
  const ledger=await ready(page);
  await expect(page.getByRole('button',{name:'生成画面',exact:true})).toBeDisabled();

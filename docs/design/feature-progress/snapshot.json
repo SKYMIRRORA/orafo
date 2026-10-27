@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-10-27T05:47:20.310Z",
+  "generatedAt": "2026-10-27T06:10:53.112Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "d4feada861ea35e468c33e9573b46f537a8707e8222ef7bc0e392c37414836e1"
+      "sha256": "6fce79b6fc2dbac480c7deeaaaafe2625534a39a4099d3beea271739d4d86ee3"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "a5bd91066d64db59f1fa5c70936d989823a448358644a978759521f4cc7d1505"
+      "sha256": "f5c1fe02cdeebc987a25ac2f7172391c256ce5bf796e7bca7ec403e7966c4ba7"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "78b0bb6ae128c2b92d1e90a9b5fa4a5b0f687d5a3f53592e3b717111d0864f10"
+      "sha256": "171c1fca59f3b3160b2335a6b773e6db00e68bda5fc9d30c019bffa08ad0e854"
     },
     {
       "path": "docs/design/需求与进度规范.md",
       "label": "需求更新规范",
-      "sha256": "17adb6220fe9b35b2c4d9c1d0d3210f84bf9da9c184b1204f3ef7df7fde68dd8"
+      "sha256": "922e0b7c554cd7117bdf7046f623f4221bd2f6ddf82d907ffb7d47111c92b56a"
     },
     {
       "path": "docs/design/2026-10-20-feature-progress-module.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "5e2fe3832d9565cdd00c9e43d57d75d20cf3254e2f7aa591ac4830637361732f"
+      "sha256": "19c33333b45057a3ff60a31a9cee8931e677c1fef7ecbb8973771fd725d71764"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "f906daeb1b1677360d3f7822f14b687bd63cf49a304cfcfe45208b72d847e0b9"
+      "sha256": "56d0de81bc9bb49fa9c17e03f7ad476137f982e69f020d4b42d3d9d6916227dc"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "3818cfa4680133fe320c45e2740490687d7a799cb90fca1a813923430975ed3e"
+      "sha256": "3172072a7325b36589f5e5ef2d897358f3ba370b4bcf26091c16d1d9ffda19a5"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "ad8b89ccb5bd733f04cf5659b9a8d87657f9d958c0b9e2599b5498fe0b898320"
+      "sha256": "07fa9a2f06cbe206562dc3682471815bede38da3c6b4acc0052ceb7f646dd463"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -225,7 +225,7 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/16-人与智能体项目协作.md",
       "label": "操作细项引用依据",
-      "sha256": "fc7a1bcf4ad2017ac4b8ad52b8b12b21a5b5fb78e0e7b168a6f78c80139ea083"
+      "sha256": "0ae26ffcb6417fc0a5aa2050c58fae8a1c9a9e9b5438ce1d8f94657999264541"
     },
     {
       "path": "docs/handoffs/R-1018-12-workspace-browser-collaboration.md",
@@ -533,8 +533,8 @@
       "group": "账号、项目、版本",
       "name": "项目团队协作 R-1025-03",
       "progress": "有边界",
-      "now": "主站项目顶栏“项目协作”已部署，支持多人责任/固定提交/指定审核和单人关联原多岗任务；三计划六本地任务由真实worker完成并验收，原Run/Meter/采用保持",
-      "boundary": "本机主站已部署并实测多人分派/接收/固定成果审核、单人关联原多岗任务；原ID/CAS/草稿/正式项目审核用途隔离保持。真实worker完成三计划六本地任务且人工验收，零新增provider attempt/usage/hold。研究网页/Python执行器未配置，准备会明确503拒绝且保稿，不报未知；项目ACL、文字实时共编、私有候选跨作者和通用自动整队/费用预授权未开，商业模型内容质量及跨设备网络未验。实施",
+      "now": "多人责任/固定提交/指定审核和单人关联原多岗任务已有；项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。",
+      "boundary": "本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。 原R2三计划六任务的真实worker/人工验收是10-26来源回执；研究网页/Python执行器未配置时503保原ID/草稿，原Run/Meter/CAS及正式审核用途隔离保持。见实施与固定交接。",
       "requirementIds": [
         "R-1025-03"
       ],
@@ -2486,7 +2486,7 @@
       "requirement": "深入理解工程设计多人共同创作和项目管理，同时支持一个人带多个智能体；10-26要求实际接入、部署主站、保原功能数据，验证后提交推送",
       "progress": "有边界",
       "review": null,
-      "boundary": "本机主站已部署并实测多人分派/接收/固定成果审核、单人关联原多岗任务；原ID/CAS/草稿/正式项目审核用途隔离保持。真实worker完成三计划六本地任务且人工验收，零新增provider attempt/usage/hold。研究网页/Python执行器未配置，准备会明确503拒绝且保稿，不报未知；项目ACL、文字实时共编、私有候选跨作者和通用自动整队/费用预授权未开，商业模型内容质量及跨设备网络未验。 实施设计与交接。",
+      "boundary": "项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。 本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。 10-26来源主站R2已部署并实测多人分派/接收/固定成果审核、单人关联原多岗任务；原ID/CAS/草稿/正式项目审核用途隔离保持。真实worker完成三计划六本地任务且人工验收，零新增provider attempt/usage/hold。研究网页/Python执行器未配置，准备会明确503拒绝且保稿，不报未知；项目ACL、文字实时共编、私有候选跨作者和通用自动整队/费用预授权未开，商业模型内容质量及跨设备网络未验。 实施设计与交接。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 34
@@ -16745,8 +16745,8 @@
       "acceptance": [
         "沿16册对应操作与COL反例验真实输入、回执、失败保稿和下游消费"
       ],
-      "boundary": "本机主站已部署并实测多人分派/接收/固定成果审核、单人关联原多岗任务；原ID/CAS/草稿/正式项目审核用途隔离保持。真实worker完成三计划六本地任务且人工验收，零新增provider attempt/usage/hold。研究网页/Python执行器未配置，准备会明确503拒绝且保稿，不报未知；项目ACL、文字实时共编、私有候选跨作者和通用自动整队/费用预授权未开，商业模型内容质量及跨设备网络未验。",
-      "basis": "2026-10-26本机主站兼容R2已部署，三计划六本地岗位实际worker/人工accept与三项页面验收通过；原319表逐行和39素材hash核对，实际证据/收费边界沿固定交接。",
+      "boundary": "项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。 本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。 原费用/采用/unknown及跨人私有边界保持。",
+      "basis": "e189新增普通本地入口复用主线已有两recipe/公开Production API，本轮窄接7Web；主线两份PG夹具已有candidateReview赋值，保更严格Digest/诊断负例。原R2的worker三计划六任务回执保来源时点，新组合验收见本轮代码文档对齐记录。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/16-人与智能体项目协作.md",
         "line": 154,

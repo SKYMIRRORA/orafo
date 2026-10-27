@@ -101,7 +101,7 @@
 | P1 | CLI工作流增量按51现行合同集成并验证 | 复用服务端能力/原Run及scope；预览不锁价，unknown沿原ID，不自动换ID重试 |
 | P1 | R07第五批按51已实现部分逐hunk复核，再补剩余接线 | 各岗位真实定义/来源读取/冻结/撤权/接收证据完整；保原旧六任务及媒体边界，部署输入另取当前运行身份 |
 | P1 | G5恢复增量按现行trace/资产/时间线入口合入 | 可证明原attempt→注册→Take/Asset/SHA→实际usage；保旧输入检查点，拒绝旧账号/路由/导航回执，保两个unknown原Run |
-| P1 | 给harness专业方案独审与返工接普通UI，再明确交原生episode.revise落实改稿 | 先有真实受审方案/读回执/finding；专业plan不当正文，原生episode.revise→script.recheck→原CAS采用；JSON Pointer不作canonical块身份，不隐式采用 |
+| P1，源码已交付，接续部署与质量验收 | 专业方案独审/原问题返工/完整复验→明确交原生episode.revise→script.recheck→原CAS人工采用的普通双岗v1已在01c8/ed898交付 | typed reviewed_writing_plan_v1绑定两份已审方案及真实读取；139/相容配置共享部署与真实项目质量仍待。专业plan不当正文，其他岗位与旧私有混合计划不扩权；JSON Pointer不作canonical块身份 |
 | P1 | 补计划返工/复验/导演输入及结构化材料/模态适配 | 真实finding/rework/handoff/采用版本已存在才绑定；notRead不冒充已读全、看过或听过 |
 | P2 | 通用任务合同/上下文清单/工作摘要/完成证据、通用图调度与其他领域适配 | 只投影原权威对象，复用Production/Temporal；并发1/最多16项和各自原权限保持，不另建状态/余额/正文账 |
 | P2 | 固定候选→可重放案例、团队Experiment及更多事项对象 | 获准真实输入和历史snapshot、显式定义映射；当前最小引用不是完整输入，Take/Clip不冒充整稿 |
@@ -278,7 +278,7 @@ root9f327e8f已正常保6137双方源码/记录并合并同目标04，避免重�
 
 本轮源码校正：`backend/internal/drama/professional_catalog.json:35–40`将professional.episode_writer定义为professional_episode_writing_plan，instructions明确与原episode.draft/revise区分，不写权威剧本；schema:421/426/445/470分别是episode_writer_payload/kind/sceneBeats/dialogueNotes。因此前述笼统“专业payload回套canonical”不能解释成直接把JSON Pointer映成剧本block并开放采用。
 
-原`backend/internal/data/drama_script_adoption.go:469–538`的compileDramaAdoptionTx严格要求episode_writer/episode.revise、独立script_reviewer/script.recheck及同target、patch+非空patches+无未解决问题，最后仅构造原script.save/CAS。正确待办是专业方案独审/原finding局改/全复验后，经用户明确交给原生episode.revise落实正文差异，再script.recheck和原CAS采用；不能改角色任务类型校验来把方案当稿，不造第二份权威正文或账本。普通UI、可读收据/来源撤回继承和原事项准确关联仍需按这条实际合同继续闭环。
+原`backend/internal/data/drama_script_adoption.go:469–538`的compileDramaAdoptionTx严格要求episode_writer/episode.revise、独立script_reviewer/script.recheck及同target、patch+非空patches+无未解决问题，最后仅构造原script.save/CAS。这条约束仍有效；01c8/ed898后到主线已完成普通UI的专业方案独审/原finding局改/全复验，经typed reviewed_writing_plan_v1将两份已审方案显式交原生episode.revise实际读取，再script.recheck和原CAS人工采用。绑定目的、原事项/目标、来源撤回继承及原回执均保留，不把方案当稿或造第二份权威正文/账本。现行剩余是139/相容配置共享部署、真实项目质量及更广专业适配，见[R02固定交接](R-1026-02-agent-harness-design.md)。
 
 ### R07第五批真实接收和锁序验收
 
@@ -300,7 +300,7 @@ root9f327e8f已正常保6137双方源码/记录并合并同目标04，避免重�
 
 64引用中的最后creative-team-recovery=dcb50eb133ec0fe5d11737765772bb2927b94e05已另核：两父d4/211均为本轮已保祖先，3978业务blob继承两父；唯一合成手写drama_agents_http.go在当前版仅多原有限计划路由。恢复/337表110账本的来源回执已逐字存在当前R07交接，且有来源机时点前言，不是本机实时部署。无新增原话/目标或漏合业务。最后成片ec61916分支已正常合，5680仍待答，未制造新批准/采用/费用处置。
 
-本轮真正剩余：R02专业方案到原生正文的版本化消费/回执/目的与普通UI闭环（建议已存原R02交接，不是直接放开采用）；完整媒体观察/通用调度/团队Experiment、G5完整导航/公开来源撤回、缓存架构未接适配与跨端草稿、实体跨机运行/共享部署、真实宿主/npm发布、成片听审/创作返工/用户视觉。原94、旧S6 held340及其他unknown按原身份和可信证据处理；本轮无新商业模型、客服外发/automation、原账本或共享服务操作。原shared384f/81与index32b561、R12e9/328/MERGE384保持。源码已接/本轮测试/来源机旧部署/当前部署/用户接受严格分列，不能把本页同步当整个产品已全完。
+现行剩余：R02普通方案→原生正文闭环已由01c8/ed898交付，接续139/相容配置共享部署、真实项目品质及其他专业适配；完整媒体观察/通用调度/团队Experiment、G5完整导航/公开来源撤回、缓存架构未接适配与跨端草稿、实体跨机运行、真实宿主/npm发布、成片听审/创作返工/用户视觉仍沿原任务。原94、旧S6 held340及其他unknown按原身份和可信证据处理；本轮无新商业模型、客服外发/automation、原账本或共享服务操作。原shared384f/81与index32b561、R12e9/328/MERGE384保持。源码已接/本轮测试/来源机旧部署/当前部署/用户接受严格分列，不能把本页同步当整个产品已全完。
 
 ### 最后后到d785测试夹具更正
 

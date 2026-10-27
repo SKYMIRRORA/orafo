@@ -101,7 +101,11 @@ export function ComposerPicks({ models, disabled, instruction, onInstruction, sk
     </Popover>
     <Popover open={skillOpen} onOpenChange={open => { if (disabled) return; onSkillOpen(open); if (open) setModelOpen(false); }}>
       <PopoverTrigger type="button" className="workspace-compose-icon" aria-label="选择技能" title="选择技能" disabled={disabled}><Puzzle size={15} /></PopoverTrigger>
-      <PopoverContent className="composer-pick composer-pick-skill" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas}>
+      <PopoverContent className="composer-pick composer-pick-skill" side="top" align="start" sideOffset={10} onKeyDown={stopCanvas} onCloseAutoFocus={event => {
+        // Closing is deferred. Preserve a later explicit focus on another control.
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && active !== document.body && active.isConnected && !(event.currentTarget instanceof Node && event.currentTarget.contains(active))) event.preventDefault();
+      }}>
         <div className="composer-pick-body">
           <div className="composer-skill-head">
             <div className="composer-skill-tabs" role="tablist" aria-label="技能范围">

@@ -1,3 +1,7 @@
+## 当前代码文档接续 — 2026-10-27 UTC
+
+R09/R03后到e189已审29路径，7Web本地文稿/PNG普通入口窄接，保main更严格后端测试和作者兼容部署边界。4628Web/3skip+Studio、类型/2835构建、focus106及7普通App三宽/原ID/换主体晚回通过。另修技能浮层延迟抢焦，受控原码红→新码绿、最终6浏览器/4单元通过；准确Linux/Windows/PG结果按新交付CI。现行导读直接改写作桥/#features/CI旧态，本机N1认证实际成功、不再blocked；另一端ACK/139/140及共享维护/品质仍单列。GitHub推送回读按实际命令，不自引未来SHA。证据docs/handoffs/2026-10-26-code-document-alignment.md与docs/testing/2026-10-27-recovery-local-tools-and-composer-focus.md；原81/index32b561与R12合并保留。
+
 # R-1026-09 当前交接 — 2026-10-26 America/Los_Angeles
 
 邮箱与手机验证码登录R-1026-09已完成，默认双关闭。原生写作、用户管理/安全及后到知识/文档主线均保留；成员ID/revision、共用密码失败预算与当前管理员主体门已验证。最终45后端/4560Web/385CLI、55投递、17浏览器、普通页面七组及2832构建通过，原3Web/4CLI跳过保留；features、docs:check和计划校验通过。实现source=473b9168，经delivery130b0d48实际推送GitHub master并精确回读，收据154375e9也已同步，计划recordedComplete=true。真实外部投递/共享部署/视觉评阅仍另验；自有5351/8849/55453已停，原共享目录WIP/其他worktree与数据保持。见固定交接docs/handoffs/R-1026-09-email-phone-login.md；以下其他任务原交接继续有效。

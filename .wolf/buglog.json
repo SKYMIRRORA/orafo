@@ -22150,6 +22150,84 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T01:56:58.677Z"
+    },
+    {
+      "id": "r07-generated-git-buffer-20261027",
+      "timestamp": "2026-10-27T05:21:36.325Z",
+      "error_message": "Private merge helper git show generated API type ENOBUFS",
+      "file": ".local/recovery/resolve-latest-generated.mjs",
+      "root_cause": "Child_process default maxBuffer was smaller than generated TypeScript.",
+      "fix": "Use64MiB bound for public generated data, retain failed log and regenerate both types via pinned private7.13.0 tool; no sensitive data printed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:21:36.325Z"
+    },
+    {
+      "id": "r07-latest-locked-zod-20261027",
+      "timestamp": "2026-10-27T05:21:36.325Z",
+      "error_message": "Canonical merged web regression49failed: inputSchema.shape.style undefined",
+      "file": "package-lock.json; web/package.json; owned node_modules",
+      "root_cause": "Merged web lock requiresZod4.6.7 but recovery dependency tree still resolved3.25.76.",
+      "fix": "Preserve49fail log; isolate actual682 Zod3 deps, npmci only verified owned canonical tree;4477 web tests pass with3 original skips, studio tests/type/build pass; no business schema or assertion changed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:21:36.325Z"
+    },
+    {
+      "id": "alignment-composer-deferred-close-focus-20261027",
+      "error_message": "Source quality40457569431 Linux composer4PASS/1focusFAIL; controlled original code loses newer More focus when old skill close callback runs.",
+      "file": "web/components/canvas/composer-picks.tsx; e2e/assistant-compose.spec.ts",
+      "root_cause": "Radix deferred FocusScope close callback may restore the old skill trigger after the user explicitly focused another connected control. Official CI lacked the unique active-element trace; a matching product race was reproduced deterministically.",
+      "fix": "Preserve connected focus outside the old popup in onCloseAutoFocus; retain default for body/inside/disconnected. Original controlled1FAIL7.3s -> green1PASS1.9s, final6browser/4unit/type/build pass, original keyboard and zero-request assertions unchanged. Original30 diagnostic greens and separate0f master green are not substituted for red/green.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "focus",
+        "race",
+        "browser"
+      ],
+      "timestamp": "2026-10-27T06:10:52.759Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T06:10:52.759Z"
+    },
+    {
+      "id": "alignment-local-production-owned-fixture-20261027",
+      "error_message": "Owned local-production App probes initially failed before business assertions: empty PNG fixture, collapsed details, and two missing legitimate readonly GET mocks; later help probe used wrong return/pending assumptions.",
+      "file": ".local/local-production-integration",
+      "root_cause": "Test setup reset assets/takes; test omitted native details expansion and existing sandbox/Production list metadata endpoints. A diagnostic expected a pending row even after original receipt was correctly resolved.",
+      "fix": "Retain all failed runs; explicitly insert real-SHA PNG/text fixture, perform native disclosure first, register exact legal empty-array GETs, and use actual close-help/original-plan results flow. No product permissions, unknown-request or adoption assertions weakened; required7App cases pass13.8s across3widths and scope/ACK cases.",
+      "tags": [
+        "R-1025-03",
+        "fixture",
+        "browser",
+        "local-only"
+      ],
+      "timestamp": "2026-10-27T06:10:52.759Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T06:10:52.759Z"
+    },
+    {
+      "id": "alignment-powershell-script-and-utf8-20261027",
+      "error_message": "PowerShell inline node -e quoting removed JS quotes; guessed plan path/glob queries failed; Set-Content UTF8 briefly inserted BOM into owned16-collaboration doc.",
+      "file": ".local scripts; docs/design/2026-10-23-创作团队系统/16-人与智能体项目协作.md",
+      "root_cause": "Windows PowerShell native argument parsing, literal glob rules, and its UTF8 encoding default differ from Node/file APIs.",
+      "fix": "Use ignored .mjs helpers, discovered exactpaths and directory -g filters. Rewrite owned doc with explicit UTF8Encoding(false); verify EF-BB-BF removed and source diff only intended8appended lines. No original protected source or credentials touched.",
+      "tags": [
+        "R-1021-09",
+        "local-tooling",
+        "encoding"
+      ],
+      "timestamp": "2026-10-27T06:10:52.759Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T06:10:52.759Z"
     }
   ]
 }

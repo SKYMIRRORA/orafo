@@ -22,13 +22,13 @@
 
 检查接入Feature progress integrity工作流；既有features/help/catalog检查继续各管其投影、正文映射和实际API路由，不用断链检查替代它们。新守卫附文档搬迁、遗漏机器合同、未提交目标、链接解析及证据目录边界的反例回归。
 
-## 真实余项与未合分支
+## 现行余项与分支审阅结论
 
 - 专业writing plan仍非canonical ScriptDocument；后到`01c8bdeec812d811b72356a7dd2ffc2126e99485`及`ed8982e5bd943d1b8a16c029aa3ca4204223dc50`已交付普通写作双岗v1、独审局改/完整复验、两份已审产物→原生episode.revise→script.recheck→原CAS人工采用，本轮已正常合入。typed selector和绑定reader、双份真实读取/完整closure、来源/权限/费用及采用前重核均保留；新reader不扩旧任务白名单，旧专业/其余岗位与私有混合计划继续developer门。仍待共享迁移139/相容配置部署及真实商业质量，不再把代码闭环列未实施。完整原证据见[R02现行交接](R-1026-02-agent-harness-design.md)。
 - 源码Go1.26.10、x/net和Cookie修复不等于运行API/worker496已升级。运行安全升级沿计划P0与原唯一维护窗口，不由本轮启停。
 - 6dbd中的开发计划没有最终D2两机ACK；已具体记录的2871接收曾因后到分支检查success=false。新交付只在实际GitHub回读后称主线已推，不把merge标题或旧ACK当新SHA被两机接收。
-- 本机`refs/heads/codex/engineering-audit-20261026`的 `b6efb4342d107670f9b0f1a48782d66ee6d8544b` 已完成来源分类：相对6dbd仅23c66a44与b6两提交，共47路径/31业务范围，11个新文件尚未在主线；b6的业务合成均继承23c或已合6a父版。GitHub同名仍2b18，属于用户本轮“先完整同步GitHub已推记录”以外成果，有意retain并排入源码审查；未验证或采用其publication/quota/cache/message-draft代码，不覆盖原WIP。
-- `refs/heads/codex/user-management-20261026`在初次同b6核对后已前进 `39249097dabb7155a70db5237b54ddb9674364f0`，父b6、增43路径，完整三提交75路径已分类。原手稿R-1026-08记录用户“好好优化用户管理模块 并提交到主分支”，成员/邀请/key/CAS及原ID恢复仍是原作者未推候选；本轮未验证或代交其源码，另列queued。04:33只读核全部71个GitHub head无23c祖先，不再把此ref写成b6别名或已主线交付。
+- 初审本机`refs/heads/codex/engineering-audit-20261026`的 `b6efb4342d107670f9b0f1a48782d66ee6d8544b` 时，相对6dbd的47路径/31业务范围和11新文件尚未在主线；其publication/quota/cache/message-draft随后由2fed/e114正常进入主线，并经本轮完整组合验证。该旧retain是来源分类过程，现行源码接收队列已完成；实际共享部署仍按原维护窗口核对，不覆盖原WIP。
+- 用户管理`39249097dabb7155a70db5237b54ddb9674364f0`（父b6、完整三提交75路径）亦由2fed/e114正常交付主线。R-1026-08成员/邀请/key/CAS和原ID恢复已有源码与本轮11项普通App验收；共享服务及页面可见性仍单列，不能继续把整个模块写成未推候选。后到R-1026-09登录方式也已由10ce交付；140迁移、真实发送与共享部署尚待，双通道默认关闭。
 - 已推Office `refs/remotes/origin/office/local-delta-20261026` 固定 `834ae477e067a75001622df8257e37baf506b31c`（同SHA本机别名`refs/heads/office/local-delta-20261026`）四路径全部hunk已审并retain：真实auth CSS删除旧`.auth-field input`而仅保`.auth-control input`，当前邀请宿主仍直接input，须兼容核与三宽验证；UGC修改与说明相反，把正确双参数z.record回退成单参数，明确不合。两份新手稿只同步来源，旧光学11事实已有历史归档，不复活为现品牌采用决定；必要auth样式继续queued，不冒称视觉/业务已验。
 - 新GitHub别名`refs/remotes/origin/office/office-master-20261026`为已审`384f300dd7c32ea09f0e4b4ce9301e146d8e797d`同commit/tree（`109672b92381663ab2425596a0bcbaeab010ecf9`），复用原389路径完整审阅与后继映射保留，无新源码需要重放。发现别名不等于原脏目录快进、未提交内容已推或实体电脑接收。
 - G5完整会话/Production导航与公开来源撤回、可信网络认证、实际支付/听审/作品品质和原unknown核账保持原任务边界。成片5680追加费用未批，不新增商业模型调用或自动采用。
@@ -52,13 +52,13 @@ ed898写作阶段独立实测（后到用户管理的最终组合见末节）：
 
 完整知识修复依据、各轮真实失败与最终两个生产源码SHA256见[许可回归](../testing/2026-10-26-knowledge-inspiration-permission.md)。模型许可unknown沿原operation查询；普通内容编辑unknown当前实例不解除block，未伪造reload后的持久编辑command合同。普通prompt缺R07持久来源绑定的限制仍明确，不宣称跨进程派发原子撤回。
 
-原两机D2 ACK没有因R02的deliveryCommit而补齐；本机未推/仍前进的用户管理和登录方式分支保原任务现场，动态检查的未审提醒不通过改字清除。本文为本轮交付记录；实际GitHub主线/任务分支提交及CI状态按随后真实回读登记，不借作者旧4503Web/381CLI/PG数字充本轮结果。本轮不部署服务、不重放unknown、不产生模型费用。
+原两机D2 ACK没有因R02的deliveryCommit而补齐；用户管理与登录方式的后来源码交付按上述现行结论接续，原任务现场仍保留。动态检查遇到新分支仍须逐SHA审阅，不通过改字清除。本文各段数字保各自冻结阶段；实际GitHub主线/任务分支提交及CI状态按真实回读登记，不借作者旧4503Web/381CLI/PG数字充本轮结果。本轮不部署服务、不重放unknown、不产生模型费用。
 
 ## 用户管理后到交付
 
 发布前再次接到e114的完整主线，已逐层审成员/邀请/本人key与CAS/原ID恢复、邀请既有账号分流、暂停媒体与上传publication/配额/私有响应缓存。无新增迁移；139仍仅写作桥待共享升级。角色/套餐/当前membership、owner不自动获得全室key、一次性secret/邀请链接不从metadata重造、停用后旧session/key不复活、no-store不当清除全部既存缓存等边界保持。原作者的真实PG/App证据是各自冻结包证据，本轮新组合结果另行记录。普通帮助同步成员/key/邀请与本机消息编辑、工作室草稿、原提交三层，见[用户管理固定交接](R-1026-08-user-management.md)。
 
-旧e114计划监测的三个具体失败引用CLI631、Office834、Office384，已与本轮235条审阅pin逐SHA核同，按真实分类修复漏归档，不放宽检查器。本机未推登录方式仍保未审；推送不是两机ACK。
+旧e114计划监测的三个具体失败引用CLI631、Office834、Office384，已与本轮235条审阅pin逐SHA核同，按真实分类修复漏归档，不放宽检查器。10ce前登录方式尚未推的旧状态已由后到交付取代；推送不是两机ACK。
 
 ## 最终完整组合实测
 
@@ -84,3 +84,13 @@ ed898写作阶段独立实测（后到用户管理的最终组合见末节）：
 ## 后到主线的验收契约收口
 
 固定本轮交付4efa的Source quality已由独立分支run40454384718完整成功（Linux、Windows、真实PG），Features40452969810与Plan40452969795也成功；旧master来源run的cancelled不冒success。主线随后10ce完整保本轮54个知识/守卫路径及235原审阅对象，增加R-1026-09邮箱/手机号登录（默认双关、140待共享迁移），原“登录未推”仅本报告D时点历史。其用户管理CI11例的合法contacts/methods GET未进共享夹具，本次按真实DTO补齐且保持所有严格断言，见[专项证据](../testing/2026-10-27-contact-metadata-fixture-alignment.md)。本机补跑CLI初次缺workspace依赖的失败与同锁修复后385/4全量结果也保留；不改产品代码/配置、部署或费用/采用授权。
+
+## 后到恢复源与现行导读最终收口
+
+GitHub计划监测0f run40457479769正确拦住后到e18925dc5788f2d56f5f4f78f28ca58f4d65724f。完整双亲差集29路径审阅后，已窄接7Web本地文稿/PNG工具普通宿主；两份后端同源、三份旧测试变体保更严main，17文档保新事实及两bug ID并重生投影。不是按两父已合就叫等价，也不为消红删除分支或放宽检查器。原作者actual682兼容候选、v3白名单、唯一CLI共享维护窗口与新业务实测仍单列。
+
+统一开发入口、需求总汇三处和需求规范直接校正写作桥/#features/CI的旧现行说法；本报告b6/392及README也直接改为其真实后到交付，避免尾部日志与前部待办互相矛盾。当前实际执行机DESKTOP-N1GVQUH的GitHub读取/fetch/获准push与0f双ref回读均成功，旧认证失败已从当前blocker移除；另一端身份/接收仍独立，不称SSH已复检或原脏树快进。
+
+新本地工具focus106、完整4628Web/3原skip+Studio、类型/2835模块构建、7条真实普通App宿主三宽/unknown原ID/只读/换actor与session晚响应均通过。首轮自有数据/locator/合法GET夹具失败保留；无新真实模型/费用/正文或Take采用。compact composer的延迟技能关闭回焦竞争也已由受控原码1FAIL→修后1PASS和最终6浏览器/4邻近单元/类型实测修复；旧键盘/未知请求断言保持。0f master Source quality40457479735三job成功，而同SHA独立分支40457569431仍捕到焦点失败，两者各据实际状态，不用一次绿色掩盖时序问题。详见[新组合证据](../testing/2026-10-27-recovery-local-tools-and-composer-focus.md)。
+
+本轮文档/排程守卫44项回归通过；最终源码祖先、主线交付与准确CI按实际Git/Actions回读，不提前填未来SHA或把本机证据当另一台已取得。

@@ -1801,3 +1801,6 @@
 - `e2e/contact-auth.browser.ts` — Default-off/login/bind/settings and responsive isolated browser regressions, run by contact-auth.config.ts only.
 - `docs/design/2026-10-26-email-phone-login.md` — Login object, authority, I/O, configuration and acceptance design.
 - `docs/handoffs/R-1026-09-email-phone-login.md` — Actual validation evidence, delivery and remaining deployment boundaries.
+- `web/lib/orafo/local-production.ts` / `local-production.test.ts` — Deterministic text/PNG client, scoped durable original-operation recovery, full byte verification and exact input receipts (~5000 tok).
+- `web/components/local-production-workbench.tsx` / `.css` / `.test.tsx` — Existing project collaboration local tools view with explicit source confirmation, original-plan recovery and per-candidate review/acceptance (~3400 tok).
+- `docs/testing/2026-10-27-recovery-local-tools-and-composer-focus.md` — Reviewed e189 selection, new local-tool App evidence and controlled skill Popover focus red/green; deployment and physical evidence boundaries.

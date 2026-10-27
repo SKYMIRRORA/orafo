@@ -1470,3 +1470,7 @@ budget_tokens: 2000
 - [R09对齐复核] 本卡许可/内容维护须在请求开始就使旧创建epoch失效，unknown不能凭失败清block；许可原journal与内容编辑无持久command分别说明。namespace需单调版本防A→B→A。发布前fresh主线可能补齐原待办，须改当前说明/细项和链接，不把早期审计覆盖后到实现。
 
 - [2026-10-27 R09QA] AccountCenter引入新只读子面板时，也要同步共用App的精确GET夹具；保unknown/writes严格账本，不能全局忽略认证GET。仅准备Web依赖的隔离树不具备CLI workspace的ajv-formats；源锁一致也须核实际workspace依赖，缺包加载失败不当产品回归。
+
+- [2026-10-27 R09/R25] 后到e189真实新增7Web本地工具入口，不能按merge标题或两父已合而叫等价metadata；3后端test差集两份是已有赋值、一份降Digest/诊断反例，应保更严主线。canonical Zod4与actual682 Zod3依赖锁各自校验，作者失败/通过不当本轮重跑或共享部署。现行导读不得以尾追加日志掩盖旧待开发/未接CI说法。
+
+- [2026-10-27 R09] Radix FocusScope卸载延迟回焦会抢走后续明确聚焦控件；只在已连接焦点位于旧层外时preventDefault，空/body/旧层维持原回焦，受控时钟须先证明旧码红。当前机器COMPUTERNAME/共享gitCommonDir与真实认证回读须校准旧跨机角色，成功read/fetch/push后不继续标该机auth失败；不外推另一端。

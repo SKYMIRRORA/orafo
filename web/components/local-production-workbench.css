@@ -1,0 +1,12 @@
+.pc-local-workbench{display:flex;flex-direction:column;gap:16px;border:1px solid var(--pc-line);border-radius:8px;padding:16px;margin-top:16px}
+.pc-local-workbench[hidden]{display:none}
+.pc-local-workbench>.pc-section-heading{align-items:flex-start}
+.pc-local-compose>div,.pc-local-compose>p,.pc-local-compose>label{margin-bottom:12px}
+.project-collaboration .pc-local-check{display:flex;flex-direction:row;align-items:flex-start;gap:8px}
+.pc-local-check input{margin-top:4px}
+.pc-local-read,.pc-local-results,.pc-local-result{display:flex;flex-direction:column;gap:12px}
+.pc-local-read code{color:var(--pc-muted)}
+.pc-local-result{border:1px solid var(--pc-line);border-radius:8px;padding:16px}
+.pc-local-result pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto;margin:0;font-size:inherit}
+.pc-local-result img{display:block;width:auto;max-width:100%;max-height:24rem;object-fit:contain;align-self:flex-start}
+.pc-local-result>.pc-primary{align-self:flex-start}
