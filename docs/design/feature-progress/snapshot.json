@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-27T02:47:52.700Z",
+  "generatedAt": "2026-10-27T02:51:49.370Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "3fcbfbdcef610872594034aed0f6f280ac4b0e440fd28ad1985c4d74af3a9cc9"
+      "sha256": "a37ed6cfd311abc704599b900d3e486d97e6fc3bb13bd73c00ec5c870deab36f"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",

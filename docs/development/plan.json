@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T02:15:19.706Z",
+  "updatedAt": "2026-10-27T02:51:48.250Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2004,12 +2004,13 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "完成冻结验证，正常交付master；两机独立源码接收同SHA，核计划检查和原脏树保护。",
-      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "nextAction": "实现与合后验证已完成；两台独立接收同一文档交付D，写真实ACK收据E并复核GitHub/源树/旧目录保护。",
+      "updatedAt": "2026-10-27T02:51:48.250Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca"
     },
     {
       "id": "compact-composer",
@@ -2019,11 +2020,15 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "完成270/320/390和键盘回归，核兼容实际页面中的六控件与加号菜单。",
-      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "nextAction": "源码与本机兼容页面已验，保后到ed账号卡片发布中的六控件/技能焦点；随D实际接收后登记收据。",
+      "updatedAt": "2026-10-27T02:51:48.250Z",
       "visibility": {
-        "required": true
-      }
+        "required": true,
+        "evidence": "docs/handoffs/2026-10-27-integration-review.md",
+        "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca",
+        "observedAt": "2026-10-27T02:43:50.076Z"
+      },
+      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca"
     },
     {
       "id": "security-remediation",
@@ -2033,8 +2038,24 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "完成Cookie反代安全配置与官方Go/x-net补丁，文本govulncheck及构建实测；运行二进制版本另核。",
-      "updatedAt": "2026-10-27T01:56:36.643Z"
+      "nextAction": "Cookie与Go安全源码及Win/Linux扫描通过，交付源C；真实运行二进制仍另按security-runtime-rollout接续。",
+      "updatedAt": "2026-10-27T02:51:48.250Z",
+      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca"
+    },
+    {
+      "id": "security-runtime-rollout",
+      "requirement": "R-1026-07",
+      "state": "queued",
+      "owner": "待认领",
+      "machine": "当前电脑/对应部署机",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/testing/2026-10-27-security-review.md",
+      "nextAction": "P0：现行CLI部署收口后，固定其真实发布源，把本轮Go1.26.10/x-net0.60及Cookie配置窄接兼容运行；核二进制go version、HTTPS配置、原Run/hold/数据保护，避免与在途操作人争用。当前实见新API仍由Go1.26.4构建。",
+      "updatedAt": "2026-10-27T02:51:48.250Z",
+      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca",
+      "visibility": {
+        "required": true
+      }
     },
     {
       "id": "cli-live-delivery",
@@ -2058,11 +2079,14 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/personal-menu-restore-20261027",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "保最新6a599432个人菜单金色布局和兼容overlay；本轮重新合入并核实际页面，原视觉仍待评阅。",
-      "updatedAt": "2026-10-27T01:56:36.643Z",
-      "sourceCommit": "6a5994320f367e836ac3054f47e6ae1bae92a1a5",
+      "nextAction": "6a菜单与fa五类卡片已合本轮主线，原作者8UI及本轮2页面/4477Web/构建通过；本机ed已发布，随D登记源码接收。",
+      "updatedAt": "2026-10-27T02:51:48.250Z",
+      "sourceCommit": "fa354486a80808475201f5506112e5b41660d43b",
       "visibility": {
-        "required": true
+        "required": true,
+        "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+        "sourceCommit": "fa354486a80808475201f5506112e5b41660d43b",
+        "observedAt": "2026-10-27T02:36:52.507Z"
       }
     },
     {
@@ -2110,6 +2134,17 @@
       "updatedAt": "2026-10-27T01:56:36.643Z",
       "blocker": "原供应商回执、真实渠道/有权材料或对应费用批准与作品评阅尚未齐备，各项分列。",
       "resumeWhen": "对应原任务取得缺失条件，保持原Run与账本；不把检查提醒当追加授权。"
+    },
+    {
+      "id": "trusted-network-auth-controls",
+      "requirement": "R-1026-07",
+      "state": "queued",
+      "owner": "待认领",
+      "machine": "待认领",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/testing/2026-10-27-security-review.md",
+      "nextAction": "P1：在现有按用户名8次/15分钟登录窗口上，先固定可信代理/网络来源，再接来源与全局节流；部署远程Temporal时单独核TLS/mTLS。先补明确威胁模型与可证伪验收，不把不可信Forwarded当来源。",
+      "updatedAt": "2026-10-27T02:51:48.250Z"
     }
   ]
 }
