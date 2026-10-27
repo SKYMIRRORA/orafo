@@ -7,6 +7,7 @@ import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { once } from 'node:events';
 import { pathToFileURL, fileURLToPath } from 'node:url';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createClient, CliError } from '../src/client.mjs';
 import { createIntentStore, MAX_INTENT_BYTES } from '../src/intent-store.mjs';
 import { handleIntentWorkflow } from '../src/intent-workflows.mjs';
@@ -304,6 +305,7 @@ test('the local workflow entry uses only the process-configured directory and ex
 
 const childModule = pathToFileURL(fileURLToPath(new URL('../src/intent-store.mjs', import.meta.url))).href;
 const clientModule = pathToFileURL(fileURLToPath(new URL('../src/client.mjs', import.meta.url))).href;
+const delayedNativeLockFixture = new URL('./fixtures/intent-delayed-native-lock-check.mjs', import.meta.url).href;
 const WINDOWS_OWNED_LOCK_FIXTURE = `
 $ErrorActionPreference = 'Stop'
 $source = [Environment]::GetEnvironmentVariable('ORAFO_INTENT_LOCK_SOURCE', 'Process')
@@ -329,11 +331,12 @@ foreach ($rule in $actual.GetAccessRules($true, $true, [Security.Principal.Secur
 `;
 const childSource = `
 import fs from 'node:fs/promises';
-import { createIntentStore } from ${JSON.stringify(childModule)};
 import { createClient } from ${JSON.stringify(clientModule)};
 const c=JSON.parse(process.env.ORAFO_INTENT_CHILD_CONFIG);
+if(c.phase==='acl-delay'||c.phase==='acl-delay-after') (await import(${JSON.stringify(delayedNativeLockFixture)})).delayNextNativeLockCheck({afterCheck:c.phase==='acl-delay-after'});
+const {createIntentStore}=await import(${JSON.stringify(childModule)});
 const hold=()=>new Promise(()=>{setInterval(()=>{},1000)});
-if(c.phase==='lock') {
+if(c.phase==='lock'||c.phase==='lock-release') {
   const f=await fs.open(c.lock,'wx',0o600);
   if(process.platform==='win32') {
     // This is an intentionally valid owned-lock fixture. Copy the already
@@ -343,7 +346,9 @@ if(c.phase==='lock') {
     const {join}=await import('node:path');
     await promisify(execFile)(join(process.env.SystemRoot||'C:\\\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe'),['-NoLogo','-NoProfile','-NonInteractive','-WindowStyle','Hidden','-Command',${JSON.stringify(WINDOWS_OWNED_LOCK_FIXTURE)}],{windowsHide:true,timeout:30000,env:{...process.env,ORAFO_INTENT_LOCK_SOURCE:c.lock.slice(0,-5),ORAFO_INTENT_LOCK_TARGET:c.lock}});
   }
-  await f.writeFile(JSON.stringify({version:1,pid:process.pid,token:'owned-test-lock'})); await f.sync(); console.log('READY'); await hold();
+  await f.writeFile(JSON.stringify({version:1,pid:process.pid,token:'owned-test-lock'})); await f.sync();
+  if(c.phase==='lock-release') {const released=new Promise(resolve=>process.stdin.once('data',resolve));console.log('READY');await released;await f.close();await fs.unlink(c.lock);}
+  else {console.log('READY');await hold();}
 } else {
   const client=createClient({baseUrl:'http://127.0.0.1:8791',token:'CHILD_FIXTURE_NOT_A_REAL_KEY',fetchImpl:async(url,init)=>{
     const path=new URL(url).pathname;
@@ -361,7 +366,11 @@ if(c.phase==='lock') {
     throw new Error('unexpected fixture request');
   }});
   try {const result=await createIntentStore({client,directory:c.directory}).submit({intentId:c.ids.intent,expectedRequestDigest:c.digest}); console.log(JSON.stringify({ok:true,runId:result.runId}));}
-  catch(error){console.log(JSON.stringify({ok:false,code:error.code}));}
+  catch(error){
+    const messages=['The intent must be one bounded regular private file without links.','The local intent file changed while being checked.','The local intent file exceeds the byte limit.'];
+    const frames=String(error.stack??'').split('\\n').slice(1,7).map(line=>line.match(/at (?:async )?([A-Za-z0-9_.<>]+) /)?.[1]?.slice(0,64)).filter(Boolean);
+    console.log(JSON.stringify({ok:false,code:error.code,details:error.details,diagnostic:{frames,...(messages.includes(error.message)?{message:error.message}:{})}}));
+  }
 }
 `;
 
@@ -392,8 +401,90 @@ test('two real Node processes with the same original preparation dispatch exactl
   first.process.stdin.end('go\n'); second.process.stdin.end('go\n');
   const exits = await Promise.all([first.closed, second.closed]); assert.ok(exits.every(([code]) => code === 0), `${first.error()} ${second.error()}`);
   const results = [first, second].map(item => JSON.parse(item.output().split(/\r?\n/).filter(line => line.startsWith('{')).at(-1)));
-  assert.equal(results.filter(result => result.ok).length, 1); assert.equal(results.find(result => !result.ok).code, 'intent_read_only_recovery');
+  assert.equal(results.filter(result => result.ok).length, 1, JSON.stringify(results)); assert.equal(results.find(result => !result.ok).code, 'intent_read_only_recovery', JSON.stringify(results));
   assert.equal((await readFile(trace, 'utf8')).trim().split(/\r?\n/).length, 1);
+});
+
+test('Windows lock release during a real native ACL check retries the stale lock without weakening permissions', { skip: process.platform !== 'win32', timeout: 60000 }, async t => {
+  const f = await fixture(t), prepared = await f.prepare(), file = await f.recordFile(), lock = `${file}.lock`, trace = join(f.root, 'posts.txt');
+  const holder = child(t, { directory: f.directory, digest: prepared.record.requestDigest, phase: 'lock-release', lock });
+  await holder.ready; assert.ok(holder.output().includes('READY'), holder.error());
+  const contender = child(t, { directory: f.directory, digest: prepared.record.requestDigest, phase: 'acl-delay', trace });
+  await contender.ready; assert.ok(contender.output().includes('NATIVE_LOCK_CHECK_PAUSED'), contender.error());
+  const bytes = await readFile(file);
+  // Exceed the old three-second partial-lock grace, then let only the actual
+  // owner release its valid lock while the native pathname inspection pauses.
+  await delay(3100); holder.process.stdin.end('release\n');
+  assert.equal((await holder.closed)[0], 0, holder.error()); await assert.rejects(lstat(lock), { code: 'ENOENT' });
+  assert.deepEqual(await readFile(file), bytes);
+  contender.process.stdin.end('continue\n'); assert.equal((await contender.closed)[0], 0, contender.error());
+  const result = JSON.parse(contender.output().split(/\r?\n/).filter(line => line.startsWith('{')).at(-1));
+  assert.equal(result.ok, true, JSON.stringify(result)); assert.equal(result.runId, ids.run);
+  assert.equal((await readFile(trace, 'utf8')).trim().split(/\r?\n/).length, 1);
+  const observed = (await f.store.inspect({ intentId: ids.intent })).record;
+  assert.equal(observed.localState, 'receipt_observed'); await assertPrivateCreatedFiles([file]);
+});
+
+test('Windows lock replacement after a successful native ACL check revalidates the new inode before its one dispatch', { skip: process.platform !== 'win32', timeout: 60000 }, async t => {
+  const f = await fixture(t), prepared = await f.prepare(), file = await f.recordFile(), lock = `${file}.lock`, trace = join(f.root, 'posts.txt');
+  const original = child(t, { directory: f.directory, digest: prepared.record.requestDigest, phase: 'lock-release', lock });
+  await original.ready; assert.ok(original.output().includes('READY'), original.error());
+  const first = await lstat(lock), bytes = await readFile(file);
+  const contender = child(t, { directory: f.directory, digest: prepared.record.requestDigest, phase: 'acl-delay-after', trace });
+  await contender.ready; assert.ok(contender.output().includes('NATIVE_LOCK_CHECK_PASSED_AND_PAUSED'), contender.error());
+  // The real owner/DACL check has succeeded for the old inode. Replace only
+  // after that checkpoint and beyond the old partial-lock grace period.
+  await delay(3100); original.process.stdin.end('release\n');
+  assert.equal((await original.closed)[0], 0, original.error());
+  const replacement = child(t, { directory: f.directory, digest: prepared.record.requestDigest, phase: 'lock', lock });
+  await replacement.ready; assert.ok(replacement.output().includes('READY'), replacement.error());
+  const second = await lstat(lock);
+  assert.ok(first.dev !== second.dev || first.ino !== second.ino, 'fixture must replace the exact original lock inode');
+  await killed(replacement); // Leaves a valid private dead-owner lock for normal recovery.
+  assert.deepEqual(await readFile(file), bytes);
+  contender.process.stdin.end('continue\n'); assert.equal((await contender.closed)[0], 0, contender.error());
+  const result = JSON.parse(contender.output().split(/\r?\n/).filter(line => line.startsWith('{')).at(-1));
+  assert.equal(result.ok, true, JSON.stringify(result)); assert.equal(result.runId, ids.run);
+  assert.equal((await readFile(trace, 'utf8')).trim().split(/\r?\n/).length, 1);
+  const observed = (await f.store.inspect({ intentId: ids.intent })).record;
+  assert.equal(observed.localState, 'receipt_observed'); await assertPrivateCreatedFiles([file]);
+});
+
+test('an unchanged live lock with public grants remains a permission failure and is never repaired or dispatched', { timeout: 60000 }, async t => {
+  const f = await fixture(t), prepared = await f.prepare(), file = await f.recordFile(), lock = `${file}.lock`;
+  const holder = child(t, { directory: f.directory, digest: prepared.record.requestDigest, phase: 'lock-release', lock });
+  await holder.ready; assert.ok(holder.output().includes('READY'), holder.error());
+  const before = await lstat(lock), recordBytes = await readFile(file), lockBytes = await readFile(lock);
+  const execute = promisify(execFile);
+  if (process.platform === 'win32') await execute('icacls.exe', [lock, '/grant', '*S-1-1-0:(R)'], { windowsHide: true });
+  else await chmod(lock, 0o644);
+  try {
+    await assert.rejects(f.store.submit({ intentId: ids.intent, expectedRequestDigest: prepared.record.requestDigest }), error => error.code === 'intent_permissions');
+    const after = await lstat(lock); assert.equal(after.dev, before.dev); assert.equal(after.ino, before.ino);
+    assert.deepEqual(await readFile(lock), lockBytes); assert.deepEqual(await readFile(file), recordBytes); assert.equal(f.state.posts, 0);
+  } finally {
+    if (process.platform === 'win32') await execute('icacls.exe', [lock, '/remove:g', '*S-1-1-0'], { windowsHide: true });
+    else await chmod(lock, 0o600);
+    holder.process.stdin.end('release\n'); assert.equal((await holder.closed)[0], 0, holder.error());
+  }
+});
+
+test('an unchanged hard-linked live lock remains unsafe and never repairs or dispatches its original intent', { timeout: 60000 }, async t => {
+  const f = await fixture(t), prepared = await f.prepare(), file = await f.recordFile(), lock = `${file}.lock`, alias = `${file}.hardlink`;
+  const holder = child(t, { directory: f.directory, digest: prepared.record.requestDigest, phase: 'lock-release', lock });
+  await holder.ready; assert.ok(holder.output().includes('READY'), holder.error());
+  await link(lock, alias);
+  const before = await lstat(lock), recordBytes = await readFile(file), lockBytes = await readFile(lock);
+  assert.equal(before.nlink, 2);
+  try {
+    await assert.rejects(f.store.submit({ intentId: ids.intent, expectedRequestDigest: prepared.record.requestDigest }), error => error.code === 'intent_file_unsafe');
+    const after = await lstat(lock);
+    assert.equal(after.dev, before.dev); assert.equal(after.ino, before.ino); assert.equal(after.nlink, 2);
+    assert.deepEqual(await readFile(lock), lockBytes); assert.deepEqual(await readFile(file), recordBytes); assert.equal(f.state.posts, 0);
+  } finally {
+    await unlink(alias);
+    holder.process.stdin.end('release\n'); assert.equal((await holder.closed)[0], 0, holder.error());
+  }
 });
 
 test('real process death before the durable dispatch marker leaves preparation intact and allows its one explicit submission', { timeout: 60000 }, async t => {

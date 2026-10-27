@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtemp, readFile, rm, writeFile, readdir, symlink, chmod } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile, readdir, symlink, chmod, mkdir, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { setTimeout as delay } from 'node:timers/promises';
 import { createClient, normalizeBase, createMultipart, readSession, saveSession, removeSession, redact } from '../src/client.mjs';
 
 async function server(t, handler) {
@@ -379,6 +380,81 @@ test('session updates serialize and never leave locks, partial JSON, or mixed cr
   const result = await readSession(path);
   assert.equal(result.csrfToken, `csrf-${result.cookie.split('=')[1]}`);
   assert.deepEqual(await readdir(directory), ['session.json']);
+});
+
+test('private session preparation stays outside a held lock and an old logout cannot remove its replacement', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'orafo-session-prepared-'));
+  assert.equal(dirname(directory), resolve(tmpdir()));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, 'session.json');
+  const old = { base: 'http://localhost:8790/api/v1', cookie: 'orafo_session=old', csrfToken: 'old-csrf' };
+  const current = { ...old, cookie: 'orafo_session=current', csrfToken: 'current-csrf' };
+  await saveSession(old, path);
+  // A real live-owner file lock prevents publication while preparation runs.
+  await writeFile(`${path}.lock`, JSON.stringify({ pid: process.pid }), { mode: 0o600 });
+  const saving = saveSession(current, path).then(() => null, error => error);
+  let logout;
+  try {
+    let prepared;
+    const deadline = Date.now() + 30_000;
+    while (!prepared && Date.now() < deadline) {
+      for (const name of await readdir(directory)) {
+        if (!name.endsWith('.tmp')) continue;
+        const candidate = join(directory, name);
+        const bytes = await readFile(candidate, 'utf8').catch(() => '');
+        if (bytes === `${JSON.stringify(current)}\n`) prepared = candidate;
+      }
+      if (!prepared) await delay(20);
+    }
+    assert.ok(prepared, 'the private candidate must be complete before acquiring the publication lock');
+    assert.deepEqual(await readSession(prepared), current); // Includes strict native Windows ACL validation.
+    assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), old);
+    logout = removeSession(path, old).then(result => ({ result }), error => ({ error }));
+  } finally {
+    await unlink(`${path}.lock`).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    const error = await saving;
+    if (error) throw error;
+    if (logout) {
+      const result = await logout;
+      if (result.error) throw result.error;
+    }
+  }
+  assert.deepEqual(await readSession(path), current);
+  assert.deepEqual(await readdir(directory), ['session.json']);
+});
+
+test('real session writer processes preserve paired credentials and clean failed private candidates', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'orafo-session-processes-'));
+  assert.equal(dirname(directory), resolve(tmpdir()));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, 'session.json');
+  const module = new URL('../src/client.mjs', import.meta.url).href;
+  const source = `
+    import { saveSession } from ${JSON.stringify(module)};
+    const [path, index, expectedFailure] = process.argv.slice(1);
+    try {
+      await saveSession({ base: 'http://localhost:8790/api/v1', cookie: 'orafo_session=' + index, csrfToken: 'csrf-' + index }, path);
+      if (expectedFailure) throw new Error('invalid destination was accepted');
+      process.stdout.write('saved');
+    } catch (error) {
+      if (expectedFailure && error.code === 'session_invalid') process.stdout.write(error.code);
+      else throw error;
+    }
+  `;
+  const run = (target, index, expectedFailure = '') => promisify(execFile)(process.execPath,
+    ['--input-type=module', '--eval', source, target, String(index), expectedFailure],
+    { windowsHide: true, timeout: 60_000, maxBuffer: 1024 });
+  const writers = await Promise.all([0, 1, 2].map(index => run(path, index)));
+  assert.deepEqual(writers.map(result => result.stdout), ['saved', 'saved', 'saved']);
+  const current = await readSession(path);
+  assert.equal(current.csrfToken, `csrf-${current.cookie.split('=')[1]}`);
+  assert.deepEqual(await readdir(directory), ['session.json']);
+  const blocked = join(directory, 'blocked');
+  await mkdir(blocked);
+  assert.equal((await run(blocked, 'failed', 'expected')).stdout, 'session_invalid');
+  assert.deepEqual(await readSession(path), current);
+  assert.deepEqual((await readdir(directory)).sort(), ['blocked', 'session.json']);
+  assert.deepEqual(await readdir(blocked), []);
 });
 
 test('request limits reject JSON, raw Blob, and multipart content before preview or HTTP', async () => {

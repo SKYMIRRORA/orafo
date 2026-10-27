@@ -35,6 +35,19 @@ jobs:
         run: npm run test:frontend:live
       - name: Build production web app
         run: npm run build
+      - name: Install browser for isolated composer regression
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - name: Check compact composer and moved actions
+        if: runner.os == 'Linux'
+        run: npm run test:composer
+      - name: Check user management in the production App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_USER_MANAGEMENT_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_USER_MANAGEMENT_EVIDENCE: ${{ runner.temp }}/orafo-user-management
+          ORAFO_USER_MANAGEMENT_BROWSER: chromium
+        run: npx playwright test -c e2e/user-management.config.ts
       - name: Audit locked dependencies
         run: npm audit --audit-level=high --ignore-scripts
   backend:
@@ -63,11 +76,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check actual registered routes and bundled CLI contracts
-        run: npm run cli:catalog:check
       - name: Compile all packages
         working-directory: backend
         run: go build ./...
+      - name: Check actual registered routes and bundled CLI contracts
+        run: npm run cli:catalog:check
+      - name: Check reachable Go vulnerabilities
+        working-directory: backend
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+      - name: Verify session cookie transport policy
+        working-directory: backend
+        run: go test ./internal/httpapi ./cmd/api -run '^TestSessionCookie' -count=1
       - name: Verify domain and outbound network boundaries
         working-directory: backend
         run: go test ./internal/domain ./internal/netpolicy ./internal/gateway ./internal/webread ./internal/knowledge ./internal/council -count=1 -timeout=10m

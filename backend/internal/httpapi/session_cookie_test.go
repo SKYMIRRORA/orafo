@@ -16,7 +16,7 @@ func TestSessionCookieLastsThirtyDays(t *testing.T) {
 		t.Run(scheme, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, scheme+"://studio.example/", nil)
 			rec := httptest.NewRecorder()
-			setCookie(rec, req, "session-token")
+			(&Server{}).setCookie(rec, req, "session-token")
 			cookies := rec.Result().Cookies()
 			if len(cookies) != 1 {
 				t.Fatal(len(cookies))
@@ -27,6 +27,43 @@ func TestSessionCookieLastsThirtyDays(t *testing.T) {
 			}
 			if data.SessionLifetime != 30*24*time.Hour || cookie.MaxAge != 30*24*60*60 {
 				t.Fatal(data.SessionLifetime, cookie.MaxAge)
+			}
+		})
+	}
+}
+
+func TestSessionCookieSecureTransportPolicy(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		scheme string
+		force  bool
+		secure bool
+	}{
+		{"local HTTP compatibility", "http", false, false},
+		{"direct TLS cannot downgrade", "https", false, true},
+		{"TLS terminated by proxy", "http", true, true},
+		{"forced direct TLS", "https", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			api := &Server{SecureSessionCookies: tc.force}
+			req := httptest.NewRequest(http.MethodPost, tc.scheme+"://studio.example/api/v1/auth/login", nil)
+			// A caller cannot override the operator's transport policy in either direction.
+			for _, forwarded := range []string{"http", "https"} {
+				req.Header.Set("X-Forwarded-Proto", forwarded)
+				req.Header.Set("Forwarded", "proto="+forwarded)
+				login := httptest.NewRecorder()
+				api.setCookie(login, req, "session-token")
+				logout := httptest.NewRecorder()
+				// No session cookie means this exercises the real logout handler without a DB.
+				api.logout(logout, req)
+				issued, cleared := login.Result().Cookies(), logout.Result().Cookies()
+				if len(issued) != 1 || len(cleared) != 1 {
+					t.Fatalf("login cookies=%d logout cookies=%d", len(issued), len(cleared))
+				}
+				a, b := issued[0], cleared[0]
+				if a.Secure != tc.secure || b.Secure != tc.secure || b.Value != "" || b.MaxAge != -1 || a.Path != b.Path || a.Name != b.Name || a.Domain != b.Domain || a.HttpOnly != b.HttpOnly || a.SameSite != b.SameSite {
+					t.Fatalf("cookie policy differs: issued=%+v cleared=%+v", a, b)
+				}
 			}
 		})
 	}

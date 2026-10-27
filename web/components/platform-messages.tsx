@@ -42,6 +42,7 @@ import {
   type MessageKind,
   type MessagePendingWrite,
 } from "@/lib/orafo/messages";
+import './account-card-theme.css';
 import "./platform-messages.css";
 import './message-reading-polish.css';
 
@@ -548,8 +549,8 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const publicationStart = publishing ? "draft" in publishing ? publishing.draft.startsAt : publishing.startsAt : "";
   const publicationScheduled = Boolean(publicationStart && Date.parse(publicationStart) > Date.now());
   return (
-    <section className="platform-messages">
-      <header className="platform-message-heading">
+    <section className="platform-messages account-card-surface">
+      <header className="platform-message-heading account-surface-hero">
         <div>
           <h1>消息中心{totalUnread > 0 && <span className="platform-message-total">{totalUnread} 条未读</span>}</h1>
           <p>模型动态、活动与工作室公告。</p>
@@ -562,7 +563,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
         </div>
       </header>
       <div className="platform-message-workspace">
-        <div className="platform-message-workspace-head">
+        <div className="platform-message-workspace-head account-surface-card">
           <div className="platform-message-switch" role="group" aria-label="消息范围">
             <button type="button" aria-pressed={pane === "inbox"} disabled={busy} onClick={() => navigate(() => { setPane("inbox"); setCompose(null); resetFilters(); })}><Inbox size={17} />收件箱{totalUnread > 0 && <span>{totalUnread}</span>}</button>
             {owner && <button type="button" aria-pressed={pane === "sent"} disabled={busy} onClick={() => navigate(() => { setPane("sent"); setCompose(null); resetFilters(); })}><Send size={16} />发布管理{managed.filter(item => item.status === "draft").length > 0 && <span className="is-neutral">{managed.filter(item => item.status === "draft").length}</span>}</button>}
@@ -573,7 +574,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
         {owner && draftClient && <EditorDraftStatus snapshot={draftSnapshot} onRestore={busy || unresolved ? undefined : restoreCompose} />}
         {unresolved && <div className="platform-message-notice" role="status"><span>原提交结果待核对，当前内容已保留。</span><button type="button" disabled={busy} onClick={() => void recoverWrite()}>{unresolved.kind === "create" ? "找回已提交草稿" : "核对原消息状态"}</button></div>}
         <div className={"platform-message-layout" + (open ? " is-open" : "")}>
-          <aside className="platform-message-list" aria-label="消息列表">
+          <aside className="platform-message-list account-surface-card" aria-label="消息列表">
             <div className="platform-message-list-controls">
               <div className="platform-message-search"><Search size={16} /><input aria-label="搜索消息" placeholder="搜索标题、内容或模型" value={query} onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="清空搜索" onClick={() => setQuery("")}><X size={14} /></button>}</div>
               <div className="platform-message-filters" role="group" aria-label="消息类型筛选">
@@ -600,7 +601,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
             </div>
             <div className="platform-message-list-footer"><span className="platform-message-live-dot" />仅工作室内消息<span>每分钟更新</span></div>
           </aside>
-          <div className="platform-message-reading" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
+          <div className="platform-message-reading account-surface-card" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
             {compose ? <MessageComposer key={compose.id || "new"} developer={developer} compose={compose} busy={busy || Boolean(unresolved)} pendingReview={!busy && Boolean(unresolved)} onClose={() => navigate(() => setCompose(null))} onChange={draft => retainCompose({ ...compose, draft })} onSave={publish => publish ? requestPublish(compose) : void save(false)} /> : selected ? <article>
               <div className="platform-message-reading-toolbar"><button type="button" className="platform-message-back" onClick={() => setSelectedId(null)}><ArrowLeft size={16} />返回消息</button><span>{pane === "inbox" ? "工作室消息" : "发布记录"}</span>{pane === "inbox" && <span className="platform-message-read-status">{selected.read ? <><CheckCheck size={14} />已读</> : <><span className="platform-message-live-dot" />未读</>}</span>}</div>
               <div className="platform-message-article-content">

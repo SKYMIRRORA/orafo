@@ -1547,3 +1547,19 @@ description: chronological action log per session, consolidated weekly
 | 09:50 | R-1026-05按用户明确所选恢复本机金色卡/旧头像与独立积分存储；其他页面不动 | 两菜单源、受控overlay、原R05交接 | actual2dda3fe3/675源保全、legacy类型/2524构建及canonical类型/2824构建/3UI通过，视觉待评阅，Git实际回读另核 | ~130 |
 
 | 2026-10-27T04:29:47.100Z | R08用户管理实现与PG/HTTP、普通App11及统一候选检查通过，fresh6dbd主线正常合并待核 | docs/handoffs/R-1026-08-user-management.md | 源码交付与部署/视觉分别留证，原shared/R12保持 | 未统计 |
+
+| 10:20 | R-1027-01/R02与R-1026-07：两机ref审计/计划门禁、单行输入条与焦点、Cookie/Go安全、CLI短锁修复；完整历史归档，最终Git/双机接收另回读 | docs/development/README.md;docs/handoffs/2026-10-27-integration-review.md | scoped checks passed, final delivery pending | ~14000 |
+
+| 10:27 | R-1026-05五页卡片源码/兼容交付已做，8不同UI例通过；主站另任务部署后停服 | 原R05交接、account-card-pages overlay | e7e27701/667保留/682未来输入；实页恢复与Git最后回读待收口，无本任务共享启停或业务写 | ~180 |
+
+| 10:40 | R-1026-05五页卡片已主站实核，修帮助窄宿主与存储间距 | 原R05交接、account-card-pages-reading overlay | ed0b0a02/682输入/667保留；真实桌面5页及搜索、960/666px与18px；三宽隔离QA，用户视觉待评阅，Git沿本提交及最终远端回读 | ~180 |
+
+| 10:43 | R-1026-05源码已实际交付GitHub主线 | fa354486a80808475201f5506112e5b41660d43b | 正常atomic推送master与任务分支，双ref回读一致；主站ed0b0a02/源667保持复核通过，回执文档沿后续正常历史 | ~100 |
+
+| 2026-10-27 10:16 SGT | R10 heartbeat只读原客服会话已终结且无回执/工单，原五行hash与10-26相同/held94；delete无效minimax轮询，不当对账完成，不生成/重试/改账/启停；原源码树缺失后从baa932fc恢复独立托管树，仅记录 | docs/handoffs/R-1023-10-creation-skills.md | 原unknown与94保留；证据闸门待外部新材料 | ~5000 |
+
+| 2026-10-27 10:45 SGT | R07重建与gold严格R4完成；新主站被独立platform发布替换，旧计划废止，正在按actual tuple核查整合 | R-1023-07固定交接 | 三份备份/独立恢复与最终完整实链有证据，未冒称本聊天部署 | ~0 |
+
+| 11:26 | R-1026-05六页独立设计与知识库文库索引已本机实核 | 原R05交接、page-identities overlay | 1d09d812/682源/672保留；类型/两构建及6UI20s通过，三宽隔离；两CSS反例保留，主线Git与用户评阅继续分列 | ~140 |
+
+| 11:31 | R-1026-05六页独立设计源码已实际交付 | 0497da2cb94a3c69ed2394148e4ad19ea48deabf | 正常atomic推送主线与任务分支、远端双ref一致；本机1d09版本与10源/672保留实核，文档回执沿正常历史 | ~100 |

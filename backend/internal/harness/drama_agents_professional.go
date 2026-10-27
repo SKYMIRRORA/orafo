@@ -93,20 +93,17 @@ func professionalCandidateResourceTx(ctx context.Context, tx pgx.Tx, scope Scope
 // their existing metadata tools; they are not additional read authorities.
 func professionalReadSources(binding DramaTaskBinding) (map[string]DramaFrozenResource, error) {
 	refs := map[string]DramaFrozenResource{}
+	seen := map[string]bool{}
 	for _, source := range binding.Resources {
-		if !professionalReadableResource(binding, source) {
-			// Only the existing domain's finding/rework records are diagnostic inputs;
-			// an unknown source cannot silently disappear from mandatory read evidence.
-			if source.Kind == "drama_finding" || source.Kind == "rework_plan" {
-				continue
-			}
-			return nil, invocationError("DRAMA_RESOURCE_DENIED", "专业来源未绑定到本代原稿、独审候选或原问题返工")
-		}
-		if _, exists := refs[source.InputRefID]; exists || !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
+		if seen[source.InputRefID] || !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
 			return nil, invocationError("DRAMA_RESOURCE_INVALID", "固定来源重复或完整摘要不符")
 		}
-		if source.InputRefID == "professional-source" && source.Kind != "entity" {
-			return nil, invocationError("DRAMA_RESOURCE_INVALID", "专业原始资料必须是实际对象")
+		seen[source.InputRefID] = true
+		if source.Kind == "drama_finding" && (binding.TaskType == professionalReviewerTask || binding.TaskType == professionalWriterTask) || source.Kind == "rework_plan" && binding.TaskType == professionalWriterTask {
+			continue
+		}
+		if !professionalReadableResource(binding, source) {
+			return nil, invocationError("DRAMA_RESOURCE_DENIED", "专业来源未绑定到本代原稿、独审候选或原问题返工")
 		}
 		if source.InputRefID == "candidate-source" || source.InputRefID == "professional-previous" {
 			var report drama.RoleResult

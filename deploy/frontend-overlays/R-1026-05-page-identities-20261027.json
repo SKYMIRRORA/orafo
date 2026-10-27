@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1026-05",
+    "R-1026-06"
+  ],
+  "refinementDate": "2026-10-27",
+  "reason": "Each page has its own functional layout and emphasis; gold is reserved for appropriate membership content. Knowledge uses a source-led library index.",
+  "sourceCommit": "2041f1a5f3b4b7ee8b3d8c606bda5ed28b358214",
+  "baselineFileCount": 682,
+  "previousLiveRelease": "ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27",
+  "liveRelease": "1d09d812c514d3c99f34499031de48dbbcc5f527964dd2e7f8b11af17d811b91",
+  "patch": "R-1026-05-page-identities-20261027.patch",
+  "patchSHA256": "650924bbbe6dc4aa459ce9424041a202b81803b8b41e0f46b6a197d643220500",
+  "patchLineEndings": "LF",
+  "patchContext": 0,
+  "directApplyRequires": "--unidiff-zero against exact normalized old sources; actual update uses fresh frontend:live CAS",
+  "compatibility": "Old knowledge logic kept byte-for-byte except one root modifier class; knowledge CSS appends only. Existing session, permissions, drafts, handlers and model-input gates remain.",
+  "files": [
+    {
+      "path": "web/components/account-card-theme.css",
+      "oldSHA256": "9530c24467710733de7ad3ddeb9d2624426989deb50b677b93332eef0375266b",
+      "newSHA256": "41fe5612335ec8c866b9589ea751314b5ef391eef6f4740d8129497fdf570b42",
+      "size": 1318
+    },
+    {
+      "path": "web/components/account-center.css",
+      "oldSHA256": "2d319f01820f32ee031cd70162d26f62f933dfa5033610cad8933c2dc755a0c1",
+      "newSHA256": "32e552da2c0c40d0a932c3da9e43a40894dc5b695a3b56a28a8581e4d1598fe2",
+      "size": 11971
+    },
+    {
+      "path": "web/components/knowledge-library.css",
+      "oldSHA256": "b7a94e85cfdae45c669e36ca7742b0d4e3ed89bcca05b1007fbe6bfcad6830b5",
+      "newSHA256": "bb3f3396261026b1dfaa53c75309b9144393c183cf45b52eabae623474692b96",
+      "size": 29752
+    },
+    {
+      "path": "web/components/legacy-account-pages.css",
+      "oldSHA256": "dd8c2e41947e9550ab3e7edffbc3026adfed4252a376df584e1776735d109b94",
+      "newSHA256": "360f64acbf72ca5433de42f094f5c716716e545a5bde37eda143996414f37443",
+      "size": 8551
+    },
+    {
+      "path": "web/components/legacy-help-center.css",
+      "oldSHA256": "a887d13f6d044f88d8c72b741081ea8716709f2d40fd84d42306a199d23c07a6",
+      "newSHA256": "9d9c1dd9c23cfbabf170287102031d116e2f08805126393f9e81a0556dce421e",
+      "size": 11210
+    },
+    {
+      "path": "web/components/message-reading-polish.css",
+      "oldSHA256": "87a09ccbf75a5e5e7c1ea5e3afabc33e6d35aaa2e343e6f7973a744ab1d415fc",
+      "newSHA256": "67cebd6a29aaed21e1b59d4abde9cdb9558cd1f9b4409d6fe9492f89f2af134d",
+      "size": 13619
+    },
+    {
+      "path": "web/components/storage-space.css",
+      "oldSHA256": "8e5945b2bc4ff38ea74ea215d6ac17fd35c0b34d9ba0bd70a1400674b6cda426",
+      "newSHA256": "a789f3f8752ed0debc4f18dd08d58864a86c9ddf884283486d4957aab40fcddf",
+      "size": 21172
+    },
+    {
+      "path": "web/components/workspace-settings.css",
+      "oldSHA256": "5dfa2136e5a8920b87a5b1be17b067f5f15875be7227d9c4b58a98853c97f7a5",
+      "newSHA256": "1807677f318e584a5391c39647df742895a28565ef116dac80d778f6fa838683",
+      "size": 8768
+    },
+    {
+      "path": "web/components/knowledge-library.tsx",
+      "oldSHA256": "a605ef154814989f352472e17934271b2d5dffe6ad60080e7a4585b52a811515",
+      "newSHA256": "3e5b25476ed29a00d1bb8246910ef9179b441f8583622332407aedbf9d9dc35f",
+      "size": 31814
+    },
+    {
+      "path": "web/components/workspace-overview.tsx",
+      "oldSHA256": "4673bd32a843c43743e26e61f8147bd056fd59e92dc9d77a8a7c71d61ce987a7",
+      "newSHA256": "d64f74f4fef5c4b27e824baa5f946375b6da702ffb3d800d0a88bf31d52cf533",
+      "size": 3787
+    }
+  ]
+}

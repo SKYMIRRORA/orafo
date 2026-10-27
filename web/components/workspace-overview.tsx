@@ -5,6 +5,7 @@ import { ModelStatus } from './model-status';
 import { getCapabilities, getUsage, type Capability, type Usage } from '@/lib/orafo/runtime';
 import { ArrowUpRight, FolderOpen, Layers, Settings2, ShieldCheck } from 'lucide-react';
 import './workspace-settings.css';
+import './account-card-theme.css';
 
 export function WorkspaceOverview({ userName, workspaceName, owner, projectCount, hooksLabel, onAssets, onHooks, children }: {
  userName: string;
@@ -16,22 +17,21 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
  onHooks: () => void;
  children: ReactNode;
 }) {
- return <section className="workspace-overview" aria-label="工作室概况">
-  <div className="workspace-overview-identity">
-   <span className="workspace-overview-avatar" aria-hidden="true">{userName.slice(0, 1)}</span>
-   <div><strong>{userName}</strong><span>{workspaceName}</span></div>
+ return <section className="workspace-overview account-card-surface" aria-label="工作室概况">
+  <div className="workspace-overview-identity workspace-team-banner">
+   <div className="workspace-overview-identity-main"><span className="workspace-overview-avatar" aria-hidden="true">{userName.slice(0, 1)}</span><div><span className="workspace-overview-kicker">当前工作室身份</span><strong>{userName}</strong><span>{workspaceName}</span></div></div>
    <small><ShieldCheck size={14}/>{owner ? '所有者' : '工作室成员'}</small>
   </div>
-  <div className="workspace-overview-resources">
-   <div><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
-   <button type="button" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
+  <div className="workspace-overview-resources account-surface-card" aria-label="工作室资源">
+   <div className="workspace-resource-metric"><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
+   <button type="button" className="workspace-resource-action" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
   </div>
-  <section className="workspace-overview-preferences" aria-label="工作室偏好">
+  <section className="workspace-overview-preferences account-surface-card" aria-label="工作室偏好">
    <h2>工作室偏好</h2>
    <button type="button" onClick={onHooks}><span className="workspace-overview-option-icon"><Settings2 size={18}/></span><span><strong>创作流程 Hooks</strong><small>{hooksLabel}</small></span><ArrowUpRight size={16}/></button>
    <div className="workspace-overview-appearance"><span>界面外观</span><span><i/>炭黑与薄荷绿</span></div>
   </section>
-  <details className="workspace-overview-usage"><summary>用量与模型状态</summary><div>{children}</div></details>
+  <details className="workspace-overview-usage account-surface-card"><summary>用量与模型状态</summary><div>{children}</div></details>
   <p className="workspace-overview-note">这里显示当前登录的工作室。项目与素材沿各自的保存记录继续，切换页面不会开始制作。</p>
  </section>;
 }

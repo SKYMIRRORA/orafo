@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "user-management-merge-ledger-duplicate-20261026",
+      "timestamp": "2026-10-27T04:33:44.837Z",
+      "error_message": "Merged feature build rejected duplicate requirement R-1026-07.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "The manual insertion conflict retained both the updated continuing R07 row and the incoming historical R07 row.",
+      "fix": "Keep the current continuing row as the unique canonical R07 requirement, preserve the earlier source and validation history in the fixed R07 handoff and parent commits, and retain all new R27/R08 rows. Regenerate projections from canonical requirements.",
+      "tags": [
+        "R-1026-08",
+        "merge",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:33:44.837Z"
+    },
+    {
       "id": "user-management-result-outside-viewport-20261026",
       "timestamp": "2026-10-27T04:31:44.487Z",
       "error_message": "Successful short-screen key creation left the one-time result above the current scrolled form.",
@@ -20963,6 +20978,742 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T01:49:32.482Z"
+    },
+    {
+      "id": "r1027-lock-replaced-after-successful-acl-20261027",
+      "error_message": "Full CLI second regression exposed intent_file_unsafe after a successful native lock ACL observation.",
+      "file": "packages/cli/src/intent-store.mjs;packages/cli/test/intent-store.test.mjs;packages/cli/test/fixtures/intent-delayed-native-lock-check.mjs",
+      "root_cause": "A legitimate owner replaced the lock inode after native ACL success but before secureJSON opened/revalidated it. The first stale-lock fix covered ENOENT/permission failure but not the identity-guard failure.",
+      "fix": "Deterministic original-code red proved fail->secureJSON->withLock, not record pre-read. Retry only lock ENOENT or a permission/identity failure with newly proven different dev/ino; the next loop repeats all regular/private/link checks. Same-inode public ACL and hard links still reject with zero POST. Five focused real-process tests passed; full R3 is separately recorded.",
+      "tags": [
+        "concurrency",
+        "windows",
+        "identity",
+        "at-most-once"
+      ],
+      "timestamp": "2026-10-27T02:37:31.916Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:37:31.916Z"
+    },
+    {
+      "id": "r1027-cold-route-compiler-readiness-20261027",
+      "error_message": "cli:catalog:check killed go run at 120 seconds while a new Go toolchain was still compiling.",
+      "file": "scripts/update-cli-catalog.mjs;scripts/lib/cli-route-probe.mjs;packages/cli/test/catalog-generator.test.mjs;.github/workflows/code-quality.yml",
+      "root_cause": "Cold compiler preparation and actual Chi route enumeration shared one budget. A real empty-cache Go1.26.10 build required 245.383 seconds.",
+      "fix": "Separate bounded fresh-binary compilation (10 minutes) from the unchanged 120-second route enumeration; verify source fingerprints before/after both, reject partial/stale binaries, and clean only the owned temp tree. Nine targeted tests plus real empty-cache compile, fresh helper enumeration, generation and --check pass. Catalog remains 805/737/2150 with no diff; CI builds Go before checking routes.",
+      "tags": [
+        "readiness",
+        "go",
+        "catalog",
+        "cold-cache"
+      ],
+      "timestamp": "2026-10-27T02:37:31.916Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:37:31.916Z"
+    },
+    {
+      "id": "r1027-composer-unmerged-and-alias-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "A valid compact-composer requirement remained only in old dirty source, with an ID collision.",
+      "file": "web/components/canvas/workspace-assistant.tsx;web/components/canvas/composer-picks.tsx;web/components/canvas/creation-mode-menu.tsx;web/components/canvas/workspace-assistant.css",
+      "root_cause": "Branch ancestry alone hid four uncommitted UI files; source temporary R-1023-10 collided with the already-published three-skill requirement.",
+      "fix": "Narrow-port the layout while preserving current draft/history/creation-skill and authorization handlers; register recovered requirement as R-1027-02 without changing the existing skill task. Real component tests cover six reachable controls at 270/320/390.",
+      "tags": [
+        "integration",
+        "requirements",
+        "composer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-composer-focus-and-radio-layout-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "Closing the plus menu stole focus from the reference input; permission radio indicator could overlap its icon.",
+      "file": "web/components/canvas/workspace-assistant.tsx;web/components/canvas/workspace-assistant.css",
+      "root_cause": "Radix close auto-focus ran after the requested input/skill handoff; common menu padding overrode the radio indicator inset.",
+      "fix": "Suppress close auto-focus only for the explicit reference/skill handoff; retain normal Escape restoration. Give only radio items a reserved indicator inset. Five real browser tests passed, including keyboard callbacks, permission gates and non-overlapping indicator geometry.",
+      "tags": [
+        "focus",
+        "accessibility",
+        "layout"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-session-cookie-secure-proxy-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "TLS terminated at a proxy could issue a non-Secure session cookie; logout used a separate policy.",
+      "file": "backend/internal/httpapi/server.go;backend/internal/httpapi/session_cookie.go;backend/cmd/api/session_cookie.go",
+      "root_cause": "The previous session-cookie-secure-proxy-20261020 issue inferred security only from Request.TLS and built logout cookies separately.",
+      "fix": "Parse ORAFO_COOKIE_SECURE once at startup, reject invalid input before DB access, share the cookie constructor across all issue/clear routes, never downgrade direct TLS or trust Forwarded. Old-behavior overlay fails the same tests that the fixed source passes; deployment config remains separately verifiable.",
+      "tags": [
+        "security",
+        "session",
+        "cookie"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "go-reachable-advisories-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "The old Go 1.26.4/x-net 0.58 source scan contained 23 unique reachable advisory groups.",
+      "file": "backend/go.mod;backend/go.sum;.github/workflows/code-quality.yml;deploy/sandbox/Dockerfile.python-runner;scripts/renderer-test-env.mjs",
+      "root_cause": "The toolchain and HTTP/2 dependency had fallen behind official security releases and CI lacked a Go vulnerability gate.",
+      "fix": "Upgrade to Go 1.26.10 and x/net 0.60, pin official compiler-image digest, run govulncheck v1.9.0 in text mode on Windows and Linux, and add the CI gate. Both source-symbol scans report zero reachable/imported-package vulnerabilities; GO-2026-5932 remains module-only for unused OpenPGP with no fix. Old running binaries are outside this source result.",
+      "tags": [
+        "security",
+        "toolchain",
+        "dependency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-plan-delivery-and-machine-scope-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "A local-only handoff could be counted as delivered; equal local ref names could share an incorrect review across two machines.",
+      "file": "scripts/development-plan.mjs;scripts/development-plan.test.mjs",
+      "root_cause": "Checking the working tree and commit ancestry did not prove task records existed at delivery. Local refs such as refs/heads/master are scoped to their machine.",
+      "fix": "Require ordinary handoff/plan blobs in the delivery Git tree, matching task id/requirement/handoff/sourceCommit. Namespace local reviews by machine and exact ref/SHA; origin reviews stay global. Real Git negative/three-commit positive cases and cross-machine regression pass (28 tests).",
+      "tags": [
+        "handoff",
+        "git",
+        "false-completion"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-session-save-critical-section-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "The 12-concurrent-session regression failed with session_busy at the existing 30-second lock budget.",
+      "file": "packages/cli/src/client.mjs;packages/cli/test/client.test.mjs",
+      "root_cause": "Every private Windows ACL subprocess, complete temp-file write and fsync held the same session lock, making concurrent requests wait through all slow preparation steps.",
+      "fix": "Prepare each random wx file with strict owner/DACL and complete durable content before acquiring the unchanged bounded lock; inside it recheck the destination and atomically rename. Keep conditional logout and cleanup. Ten session/logout cases pass, including real processes, external live lock, stale owner, strict ACL and failed-publish cleanup; full CLI rerun is recorded separately.",
+      "tags": [
+        "concurrency",
+        "windows",
+        "session"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-composer-test-preparation-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "Vite cold transform consumed functional browser-test time; a test also used an obsolete skill ID.",
+      "file": "e2e/assistant-compose.build.mjs;e2e/assistant-compose.config.ts;e2e/assistant-compose.spec.ts",
+      "root_cause": "The fixture relied on runtime Vite dependency preparation and initially assumed dialogue-polish instead of the existing script-rewrite handler.",
+      "fix": "Build the exact real React fixture explicitly, serve only its static output on an owned loopback port, and keep the same 45-second functional limit with zero retries. Assert the real native skill callback. Preserve R1-R4 failures and R5/R6 successes; Linux Chromium runs in CI, local Edge was verified.",
+      "tags": [
+        "testing",
+        "fixture",
+        "readiness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "r1027-document-and-operator-helper-contracts-20261027",
+      "timestamp": "2026-10-27T02:20:47.770Z",
+      "error_message": "Progress generation rejected changed source anchors, and an initial local publication helper omitted required baseline candidate files.",
+      "file": ".local/branch-audit-20261027/record-progress.mjs;.local/branch-audit-20261027/prepare-live-plan.mjs;docs/design/feature-details-foundation.json",
+      "root_cause": "Current documents had historical text before their first heading; edited module rows require explicit source-anchor review. The guarded publisher requires a complete candidate inventory, not only changed files.",
+      "fix": "Insert under the first actual heading, revalidate the two repository-sync source anchors and regenerate projections. Read the publication contract, retain all 657 baseline bytes in the candidate except the two approved replacements, then review the plan digest before apply. The failed preparation attempts made no live changes.",
+      "tags": [
+        "documentation",
+        "operator-tooling",
+        "contracts"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:20:47.770Z"
+    },
+    {
+      "id": "cli-deploy-native-lock-stale-acl-20261027",
+      "timestamp": "2026-10-27T02:04:31.674Z",
+      "error_message": "Deployment preflight on latest main: two real Node processes yielded intent_permissions for the loser instead of intent_read_only_recovery (25/26 passed).",
+      "file": "packages/cli/src/intent-store.mjs",
+      "root_cause": "The native Windows ACL child checks a pathname. The legitimate lock owner can release it while inspection runs; ENOENT was wrapped as a permission error after the observed file disappeared.",
+      "fix": "Only a fresh lstat proving ENOENT or changed dev/inode permits bounded lock reacquisition. The same file with invalid ACL still fails. Real PS delayed-release red became green, two fresh Node workers passed8/8 rounds and complete intent/CLI/MCP28/28 zero skips; original private-file-before-write protection retained.",
+      "tags": [
+        "cli",
+        "windows",
+        "deployment",
+        "R-1018-14",
+        "multi-revision"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:04:31.676Z"
+    },
+    {
+      "id": "account-card-compatibility-guards-20261027",
+      "error_message": "Compatibility page review found reserved storage missing from the meter and old StudioView rejecting the two explicit read pages.",
+      "file": "web/components/legacy-account-pages.tsx and actual UI compatibility overlay",
+      "root_cause": "A minimal read-only view must still represent reserved bytes, zero effective limits and identity changes correctly; the old navigation type predates account/storage routes.",
+      "fix": "Added separate used/reserved meter segments, zero-limit/full and unknown states, strict workspace/file validation and user/workspace mount keys. Extended only the legacy navigation union and whitelisted billing tab event. Typecheck and legacy browser navigation/pagination/layout tests pass.",
+      "tags": [
+        "R-1026-05",
+        "compatibility",
+        "storage"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:25:40.282Z"
+    },
+    {
+      "id": "account-card-isolated-qa-host-20261027",
+      "error_message": "Legacy QA source in .local was denied by Vite; its later private dev host stalled in index transformation. A temporary config package-directory import also failed.",
+      "file": "private account-card-pages-20261027 QA configuration",
+      "root_cause": "The deployment source snapshot lives below a deliberately denied private ancestor. Dev transformation and shared dependency optimization were unsuitable for this isolated static acceptance host.",
+      "fix": "Kept all failed reports. Validated the built candidate using a loopback Vite preview of public dist with no API proxy. The original private metadata probe stayed inaccessible; no original server/config protection was weakened. Both legacy cases pass in 8.0 seconds.",
+      "tags": [
+        "R-1026-05",
+        "qa",
+        "isolation"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:25:40.282Z"
+    },
+    {
+      "id": "account-card-explicit-get-fixtures-20261027",
+      "error_message": "New page regression flagged assets/trash as unhandled; older help regression flagged profile and cache bootstrap reads.",
+      "file": "e2e/account-card-pages.spec.ts and e2e/help-center.spec.ts",
+      "root_cause": "The isolated read fixture omitted newer existing GET dependencies, while the old help fixture intentionally has no server draft persistence.",
+      "fix": "Added an exact empty scoped trash response and profile read fixture. Explicitly modeled unavailable server drafts as 503 for the local-draft help case. Retained strict no-business-write and no-unhandled-request assertions and all failed reports. Canonical page, original menu and help cases pass.",
+      "tags": [
+        "R-1026-05",
+        "browser",
+        "fixture"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:25:40.282Z"
+    },
+    {
+      "id": "account-card-concurrent-main-runtime-20261027",
+      "error_message": "First apply stopped on BASELINE_DRIFT for workspace-assistant.css; another task concurrently replaced and later stopped the shared runtime.",
+      "file": "frontend:live baseline and external main runtime",
+      "root_cause": "A separate compact-composer UI task updated two unrelated files and the CLI deployment task replaced the API/worker/controller during this long UI task.",
+      "fix": "The initial guard performed zero writes. Preserved both unrelated files in a fresh baseline and checked the new runtime identity. Applied only the reviewed 15 UI files plus sidecar at 10:20:48 SGT with release e7e27701; 667 unrelated source files remain exact. No shared processes were stopped or restarted by this task. Actual browser acceptance awaits the owning deployment task restoring 5173; coordination authorization requested. User explicitly authorized coordination and the owning CLI task restored its runtime at 10:29. The real desktop browser then verified all five page surfaces. Final two-CSS refinement at 10:36:52 uses release ed0b0a02/current 9a2ba083; 682 input files and the original 667 non-batch sources match. This task performed no shared service start/stop.",
+      "tags": [
+        "R-1026-05",
+        "R-1026-06",
+        "concurrency"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:40:01.917Z"
+    },
+    {
+      "id": "account-card-actual-help-width-20261027",
+      "error_message": "Real desktop help was only 460px wide and the storage cards had zero vertical gap despite passing overflow checks.",
+      "file": "web/components/legacy-help-center.css, legacy-account-pages.css and e2e/account-card-pages.spec.ts",
+      "root_cause": "The global info-dialog max-width/padding important declarations overrode the legacy help host; checking overflow alone does not prove readable columns or separate card spacing.",
+      "fix": "Scoped important host overrides to legacy help, keeping 960px desktop and mobile single-column limits. Added 18px storage card gap. Both strengthened cases failed against the old built preview (gap 0 and help 442.1px during animation), then passed canonical and legacy at 1440/390/320. Real desktop help is 960px with 666.4px article, storage gap 18px, no overflow; original failed screenshots retained.",
+      "tags": [
+        "R-1026-05",
+        "visual",
+        "regression"
+      ],
+      "timestamp": "2026-10-27T02:40:01.917Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:40:01.917Z"
+    },
+    {
+      "id": "account-card-build-workspace-scope-20261027",
+      "error_message": "Direct Vite at the repository root could not find index.html; the compatibility npm build included three tests whose private mock fixture was not copied.",
+      "file": "private account-card-pages-20261027 build invocation",
+      "root_cause": "Vite entry/config belongs to web, and the source-only compatibility snapshot deliberately excludes private test support scripts. Neither failure was a production source/type defect.",
+      "fix": "Retained the failed logs. The canonical full npm build including tsc passed (2825 modules, 8.29s). The previously passing strict compatibility production-source typecheck remains valid because only CSS changed; Vite from candidate/web passed (2529 modules, 8.24s). Both final compatibility browser cases and both canonical cases passed after the CSS refinement.",
+      "tags": [
+        "R-1026-05",
+        "build",
+        "scope"
+      ],
+      "timestamp": "2026-10-27T02:40:01.917Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:40:01.917Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-catalog-cold-go-timeout",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Two cold deployment catalog checks hit the 120-second Go subprocess limit.",
+      "file": "scripts/update-cli-catalog.mjs",
+      "root_cause": "Cold Windows Go work had not completed before the bounded route generator deadline.",
+      "fix": "Kept failures, primed only the same route generator with -p=2, then reran catalog check to805/737/2150 PASS; did not change the timeout or catalog assertions.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-native-config-replace",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Private config preflight File.Replace rejected the PowerShell null binding.",
+      "file": "private MCP deployment helper",
+      "root_cause": "A null argument did not bind to the native backup-name signature; the failed atomic operation left the original unchanged.",
+      "fix": "Used NullString for the native signature, CAS-checked source config and verified native ACL and non-orafo settings after installation.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-supervisor-stop-proof",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "The first synthetic supervisor suite passed15/16; a stale stop marker without prior state was swallowed.",
+      "file": "private control/supervisor.mjs",
+      "root_cause": "ENOENT from the original state read was mistaken for absence of the stop marker.",
+      "fix": "Separated marker/state errors and require nonce, plan, owner, timestamp and full old identity proof before archival; final35/35 zero skips.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-postgres-probe-diagnostics",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Isolated PG probes hit jsonb/text COALESCE, missing operation_id, uuid/text join, pg_restore --file=- and PG18 generated NOT NULL names.",
+      "file": "private backend deployment audit",
+      "root_cause": "Read-only SQL assumptions and tool/version output semantics differed from this frozen schema and PG18.",
+      "fix": "Corrected typed projections/actual columns/casts and stdout extraction; restored only exact matching cloned constraints. Preserved failed diagnostics, then verified exact canonical schema and337 old table row multisets; shared DB was not used for these repairs.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-cutover-old-identity",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "The first cutover stopped parent91656 then refused to terminate a changed/missing old worker identity.",
+      "file": "private cutover.mjs",
+      "root_cause": "Stopping the old entry did not guarantee its child remained alive with the preflight identity; a new pinned entry also appeared from an independently observed npm parent chain.",
+      "fix": "Kept the refusal and never killed a reused or unproved PID. Verified all recorded old identities absent; the first pinned instance later cleaned its owned children safely. Root explicitly launched the final v2 instance and recorded its exact full chain.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-web-strict-body-pin",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "The first actual supervisor failed original-source Web did not become ready despite Vite reporting ready.",
+      "file": "private control plan v1",
+      "root_cause": "The old in-memory server root body hash differed from fresh current-disk Vite output. The old body was not retained, so its precise difference is not proven.",
+      "fix": "Preserved v1 failure and exact cleanup. Four fresh isolated servers across two loaders produced the same792-byte raw/text body, stable five source fingerprints, no BOM. Immutable v2 pins exactly d4637310... without relaxing byte hashing or ownership. A port:0 probe unexpectedly selected5173, was immediately closed without HTTP; later probes used explicit OS-allocated non-live ports.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-plan-restart-upper-bound",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "A v2 plan candidate with maxRestarts3 failed bounded integer required before writing.",
+      "file": "private pin-v2.mjs",
+      "root_cause": "The reviewed supervisor deliberately accepts at most2 restarts.",
+      "fix": "Kept the bound and used2; existing v1/config unchanged on the rejected candidate. Final v2 runtime remained at restartCount0.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-data-guard-derived-metadata",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Strict deployment after guards stayed red for TTL read-snapshot GC, old Council lease polling, session renewal and two worker observations.",
+      "file": "private audit/guard.mjs",
+      "root_cause": "The full-row guard intentionally accepts fewer changes than normal read-side metadata maintenance and an observed failed-first worker lifecycle.",
+      "fix": "Did not edit the guard or turn the old red records green. Independently compare each exact removed/added snapshot key, expiry/scope/head/900-second TTL, Council document subfields and timestamps, session expiry-only fields, old stale/new fresh owned worker identities; preserve strict fixed captures and a separate keyed reconciliation report. Original runs, attempts, holds, provider usage and uncertain IDs remain unchanged.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-browser-smoke-environment",
+      "timestamp": "2026-10-27T02:39:17.455Z",
+      "error_message": "Read-only browser smoke first lacked task-local Playwright, then lacked its newly requested cached headless browser; a PowerShell foreach pipeline also failed parsing.",
+      "file": "private audit/browser-smoke.mjs",
+      "root_cause": "This backend/CLI worktree has no Web packages; installed Playwright uses a browser revision absent from the machine. PowerShell statement syntax differs from pipeline expressions.",
+      "fix": "Used the existing original-repo Playwright and installed Chrome channel, corrected the read-only PowerShell pipeline, no download or shared config mutation. Actual smoke PASS:200/74 controls/530 reads/zero blocked mutations/errors; after repeated private helper edits kept final evidence.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:39:17.455Z"
+    },
+    {
+      "id": "R1018-deploy-20261027-active-vite-hmr-proof",
+      "timestamp": "2026-10-27T02:42:28.194Z",
+      "error_message": "A final audit saw808 active Web bytes instead of the792 fresh startup body after the parallel UI CSS update.",
+      "file": "private audit/reconcile-fixed-after.mjs",
+      "root_cause": "Normal Vite HMR appended the single13-digit ?t value to the known main.tsx script source. An audit regex for the entry process was also over-escaped.",
+      "fix": "Preserved the failed audit. Proved the only body insertion was ?t=1793068613664; active auditing may remove only that exact-shaped single entry timestamp before checking the full fresh SHA, with negative cases for all other changes. Kept the live strict fresh startup plan/supervisor unchanged. Corrected only the observer regex; retained raw/normalized hashes and provenance of the independent CSS update.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:42:28.194Z"
+    },
+    {
+      "id": "creation-skill-unknown-audit-shell-and-doc-eof-20261024",
+      "timestamp": "2026-10-24T02:31:49.240Z",
+      "error_message": "Read-only audit count supplement failed PowerShell inline quoting before execution; git diff --check also found one extra blank line at handoff EOF.",
+      "file": ".local/inspect-original-unknown.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "Nested JavaScript/SQL quoting was passed through a PowerShell command string, and a documentation append helper added a second trailing newline. Initial evidence selected zero usage rows but did not explicitly materialize count=0 in the JSON receipt.",
+      "fix": "Preserve initial script/evidence; add explicit count SELECT to a standalone ignored script, run only READ ONLY transactions, verify one attempt/zero usage/zero candidate and the five original row hashes. Trim only handoff trailing whitespace and retain all prior records. No application, task, supplier or billing mutation occurred.",
+      "tags": [
+        "creation-skills",
+        "unknown",
+        "read-only-audit",
+        "shell-quoting",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:31:49.240Z"
+    },
+    {
+      "id": "minimax-support-hourly-export-and-heartbeat-context-20261024",
+      "timestamp": "2026-10-24T02:49:31.640Z",
+      "error_message": "Official quota export remained loading without a download receipt; initial heartbeat creation lacked destination=thread; a local inline diagnostic had an unmatched parenthesis.",
+      "file": ".local/minimax-receipt-local-context.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The provider UI did not deliver a file within the browser wait; heartbeat tool requires an explicit thread destination; complex inline diagnostic code was not parsed.",
+      "fix": "Do not claim export success or resubmit it. Seal the visible hourly DOM and support conversation as local evidence; preserve lack of per-request proof and held94. Create the heartbeat only after the validation rejection with destination=thread and confirm its single ACTIVE instance. Use a standalone ignored diagnostic script. No generation, retry or billing mutation was performed.",
+      "tags": [
+        "minimax",
+        "billing-evidence",
+        "hourly-aggregation",
+        "support",
+        "heartbeat",
+        "read-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-24T02:49:31.640Z"
+    },
+    {
+      "id": "minimax-heartbeat-chat-frame-locator-20261026",
+      "timestamp": "2026-10-26T02:37:28.765Z",
+      "error_message": "Reused native AX index was stale and a top-level text locator found no match for the MiniMax embedded chat continue control.",
+      "file": ".local/record-minimax-first-heartbeat.mjs; docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The third-party support UI is inside the actual chatIframe; top-level Playwright text locators do not cross frame boundaries and native indexes can be invalidated across binding changes.",
+      "fix": "Inspect the current rendered DOM, scope semantic controls to the observed #chatIframe with frameLocator, and verify sent message bubbles before any further action. Preserve original task/accounting and record the official per-request-detail limitation; no retry, endpoint/config change, upload or billing mutation.",
+      "tags": [
+        "minimax",
+        "heartbeat",
+        "browser",
+        "iframe",
+        "read-only-accounting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-26T02:37:28.765Z"
+    },
+    {
+      "id": "minimax-missing-task-worktree-20261027",
+      "timestamp": "2026-10-27T02:16:00.471Z",
+      "error_message": "The persisted creation-skill-research working directory was missing: CreateProcess os error 267. Git and chat still retained its registration.",
+      "file": "docs/handoffs/R-1023-10-creation-skills.md",
+      "root_cause": "The old task checkout and ignored helper were physically absent at heartbeat start; the actor and deletion cause are unknown. A retained registration is not proof of a usable directory.",
+      "fix": "Read the pushed baa932fc context through Git without changing shared WIP; create a new managed detached checkout at that exact commit, preserve old registrations/evidence, and rebuild only a reviewed fixed-ID READ ONLY inspection helper in ignored private storage. No runtime or billing mutation.",
+      "tags": [
+        "minimax",
+        "heartbeat",
+        "handoff",
+        "worktree",
+        "read-only-accounting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:16:00.471Z"
+    },
+    {
+      "id": "r07-external-platform-cutover-20261027",
+      "timestamp": "2026-10-27T02:55:45.790Z",
+      "error_message": "Fresh preservation expected110 ledger rows, actual122 before this task cutover",
+      "file": ".local/rebuild-deploy",
+      "root_cause": "An independently authorized CLI/MCP deployment replaced the shared old group during this task preparation.",
+      "fix": "All old PID/110 plans invalidated; no Register/Stop/Start executed; inspect actual496ba2d0 platform/source/data/frontend and coordinate before publication.",
+      "tags": [
+        "R-1023-07",
+        "recovery",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:55:45.790Z"
+    },
+    {
+      "id": "r07-gold-overlay-baseline-label-20261027",
+      "timestamp": "2026-10-27T02:55:45.790Z",
+      "error_message": "Official personal menu overlay oldSHA does not match declared2041 baseline",
+      "file": "deploy/frontend-overlays/R-1026-05-personal-menu-restore.json",
+      "root_cause": "Declared baselineCommit did not identify the actual parent used by the patch; real2041 already matched the advertised new menu bytes.",
+      "fix": "Preserved failed official-baseline audit; used actual6a599432 parent and exact two-file delta with conflict-free merge;1030 other inputs identical and232 tests/type/build/gold R4 passed.",
+      "tags": [
+        "R-1023-07",
+        "recovery",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:55:45.790Z"
+    },
+    {
+      "id": "r07-preview-json-date-kind-20261027",
+      "timestamp": "2026-10-27T02:55:45.790Z",
+      "error_message": "Old private preview identity changed before kill despite equal source timestamps",
+      "file": ".local/r07web/preview-process.json",
+      "root_cause": "PowerShell JSON parsing converted the ISO field to DateTime; case-sensitive string comparison used implicit date formatting.",
+      "fix": "Retained rejection, verified exact path/command/listener and equal UTC ticks with held handle; stopped only owned92092 then owned58704.",
+      "tags": [
+        "R-1023-07",
+        "recovery",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:55:45.790Z"
+    },
+    {
+      "id": "r1027-professional-diagnostic-source-integrity",
+      "error_message": "Professional diagnostic finding/rework refs could bypass duplicate-ID and fixed-data digest verification.",
+      "file": "backend/internal/harness/drama_agents_professional.go",
+      "root_cause": "Readable refs were checked after diagnostic refs had already been skipped, allowing metadata IDs to collide or mismatched metadata bytes to be ignored.",
+      "fix": "Validate every frozen source ID and complete JSON digest before the narrowly typed diagnostic skip. Old-HEAD overlay fails diagnostic_ref_collision and diagnostic_digest_mismatch; merged source passes both and the full 14 top-level/110-subcase pure group.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "r1027-professional-previous-target-scope",
+      "error_message": "A previous professional writer artifact needed an explicit producer type and target check before binding it to a new task.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "The real current-generation artifact query checked plan/disposition but did not explicitly compare the producer task type and target for the previous-generation branch.",
+      "fix": "Read the actual producer target with the artifact and reject unless it is professional.episode_writer for the same target. Keep original plan, current-generation, source, lock ordering and receipt-scoped rework gates.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "r1027-recovery-merge-duplicate-fixtures",
+      "error_message": "A clean Git auto-merge inserted the same script_reviewer candidateReview setup twice in two PostgreSQL fixtures.",
+      "file": "backend/internal/harness/professional_handoff_runtime_pg_test.go; backend/internal/httpapi/drama_professional_browser_pg_test.go",
+      "root_cause": "Both parents added the same complete typed review receipt at nearby different lines, which text merge retained twice.",
+      "fix": "Inspected the actual parent-aware diff, removed only the duplicates and retained the current complete typed payload. Both files then match the already reviewed mainline bytes.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "r1027-delivery-helper-exact-patch-anchors",
+      "error_message": "Two ignored D2 record-helper patches failed verification before applying.",
+      "file": ".local/branch-audit-20261027/prepare-second-delivery.mjs",
+      "root_cause": "The intended context matched only a fragment inside a long JavaScript line, rather than an entire source line.",
+      "fix": "Retained the unchanged helper after each atomic rejection and applied separate exact-line hunks. Check helper syntax and validate the actual resulting plan before committing public records; no production code changed.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "page-identities-purpose-before-gold-20261027",
+      "error_message": "User said the pages need their own character and gold is not the single standard; knowledge also needs redesign.",
+      "file": "account/support/storage/workspace/knowledge presentation styles",
+      "root_cause": "The earlier menu reference had been generalized into a common gold hero treatment rather than distinguishing each page purpose.",
+      "fix": "Neutralized shared hero defaults and designed inbox reading, quota/file tools, personal identity, documentation, team control and a source-led library index separately. Gold remains local to membership. Original menu and business logic remain; actual desktop six-page visual review is complete, user appraisal remains pending.",
+      "tags": [
+        "R-1026-05",
+        "design",
+        "user-correction"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-storage-filter-width-20261027",
+      "error_message": "Canonical storage overflowed on a narrow viewport while the compatibility storage layout passed.",
+      "file": "web/components/storage-space.css",
+      "root_cause": "Flex shrank a media filter label to near zero, but its select retained padding and arrow minimum width beyond the card.",
+      "fix": "Replaced the narrow toolbar with explicit search/action and full-width filter grid rows without clipping. Original fit assertion first failed, targeted canonical recheck passed in 5.2s, and final canonical/legacy three-width cases passed.",
+      "tags": [
+        "R-1026-05",
+        "storage",
+        "responsive"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-knowledge-heading-width-20261027",
+      "error_message": "Both knowledge views overflowed at 390px: library client358/scroll390 and create button right405.5.",
+      "file": "web/components/knowledge-library.css",
+      "root_cause": "The old mobile column flex combined with new wrap and a width-like flex basis, which acted as height and wrapped the CTA into a second column.",
+      "fix": "Used a two-column mobile heading grid with the title on its own row and help/action on the next row. Kept full targets and unchanged no-overflow assertions; both final knowledge cases pass at 1440/390/320 with source reading, search and status filtering.",
+      "tags": [
+        "R-1026-05",
+        "knowledge",
+        "responsive"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-compatibility-css-inventory-20261027",
+      "error_message": "Private compatibility preparation attempted to read help-center.css that does not exist in the old actual frontend.",
+      "file": "private port-page-identities.mjs snapshot preparation",
+      "root_cause": "Modern full help exists only in canonical, while actual uses legacy help. The first snapshot helper incorrectly included both.",
+      "fix": "Kept the error and private evidence, restricted actual overlay to ten existing paths and checked exact old hashes before copying. Modern help remains canonical-only. No actual source write occurred before guarded apply; old knowledge logic is preserved except one root class and CSS append.",
+      "tags": [
+        "R-1026-05",
+        "compatibility",
+        "qa"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-initial-action-stability-20261027",
+      "error_message": "First canonical dev-host account test timed out waiting for the recharge action to stabilize.",
+      "file": "isolated page-identities browser acceptance",
+      "root_cause": "The isolated initial stability timeout was not independently attributed. A same-source recheck completed the action and exposed the separately reproduced storage layout fault.",
+      "fix": "Retained the initial report rather than calling it passed. After the two proven CSS repairs, accepted both frozen public dist previews with six unchanged business/navigation cases passing in20.0s, zero skips/retries/writes/unhandled/page errors. No assertion or timeout was relaxed.",
+      "tags": [
+        "R-1026-05",
+        "qa",
+        "evidence"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-existing-plan-findings-20261027",
+      "error_message": "Dynamic plan check reports five unreviewed/advanced external branch findings and four unassigned task reminders.",
+      "file": "docs/development/plan.json dynamic local check",
+      "root_cause": "Other task branches advanced relative to the existing review snapshot; this UI task does not own their audits or claims.",
+      "fix": "Preserved the findings and claimed only the existing personal-menu-delivery task for this refinement. Offline plan validation passes11 tasks/229 review snapshots. Dynamic check is not reported green and unrelated branches are not marked reviewed.",
+      "tags": [
+        "R-1026-05",
+        "plan",
+        "scope"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-final-browser-bridge-20261027",
+      "timestamp": "2026-10-27T03:28:24.854Z",
+      "last_seen": "2026-10-27T03:28:24.854Z",
+      "occurrences": 1,
+      "error_message": "After six actual page screenshots and an empty error log were saved, the final return-to-knowledge/mark call timed out and the Chrome binding became unavailable.",
+      "file": "CUA final preview tab",
+      "root_cause": "Browser-control bridge availability changed after actual acceptance; the reason was not independently established.",
+      "fix": "Kept completed actual screenshots and verified source/HTTP again. Do not claim the last tab was preserved. No shared runtime was restarted and the user IAB was untouched.",
+      "tags": [
+        "R-1026-05",
+        "browser",
+        "handoff-boundary"
+      ]
+    },
+    {
+      "id": "r1027-owned-pg-broad-selection-timeout",
+      "error_message": "The broad Professional|ContextPG|Handoff database run hit its unchanged 12-minute package limit after 164 passing tests/subcases.",
+      "file": ".local/branch-audit-20261027/verify-late-professional-pg.mjs",
+      "root_cause": "A loose regex included unrelated PersonalContext and other complete chains before the required 36-role double-pin matrix.",
+      "fix": "Preserve the timeout as failed/incomplete and retain complete passing groups. Resume only the two incomplete full top-level groups plus the missed ContextDerivative erase-order group on a fresh owned database; do not inflate the limit or stitch partial roles.",
+      "timestamp": "2026-10-27T03:41:45.628Z",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:41:45.628Z"
+    },
+    {
+      "id": "r1027-source-guard-unmerged-stage-duplicates",
+      "error_message": "Unchanged backend bytes produced different source guard hashes before and after staging a merge.",
+      "file": ".local/branch-audit-20261027/verify-late-professional-pg.mjs",
+      "root_cause": "git ls-files emitted each of seven unmerged paths once per index stage; the guard hashed the same working file three times before staging and once afterwards.",
+      "fix": "Independently reconstruct the exact original duplicate digest and unique digest against the same2798 files; confirm backend zero diff from4a26. Preserve the original false report and use a unique sorted path set for subsequent guards.",
+      "timestamp": "2026-10-27T03:41:45.628Z",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:41:45.628Z"
+    },
+    {
+      "id": "r1027-owned-pg-initialization-readiness",
+      "error_message": "The first precise follow-up stopped before Go because pg_isready passed but the immediately following Unix socket SHOW server_version disappeared.",
+      "file": ".local/branch-audit-20261027/verify-late-professional-pg.mjs",
+      "root_cause": "The PostgreSQL image briefly starts an initialization server and then replaces it with its final TCP server; a Unix-socket readiness probe can observe that temporary window.",
+      "fix": "Keep the preflight failure and confirmed owned-container cleanup. Require an actual bounded TCP version query against the same owned instance before starting the precise follow-up, using a new evidence suffix.",
+      "timestamp": "2026-10-27T03:41:45.628Z",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:41:45.628Z"
     }
   ]
 }

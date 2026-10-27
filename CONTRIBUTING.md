@@ -1,5 +1,9 @@
 # 多电脑、多账号、多工具开发协作
 
+2026-10-27，R-1027-01现行开发接手入口为 [docs/development/README.md](docs/development/README.md)，具体排程、分支审阅快照和双机接收记录统一在 [plan.json](docs/development/plan.json)。原业务五档、需求台账和任务固定交接保持权威。开工先 `npm run sync:fetch`、再 `npm run plan:check`；长任务每天留下可接续记录，完成后审阅合主线、推送回读，再由接收机取同一SHA。`npm run plan:validate` 已接文档CI，日常动态检查用完整本机引用；两者都不自动合并或部署。
+
+本轮原两机开发目录都保留未提交内容。需要最新源码时使用独立目录，禁止整树覆盖、为消提醒删分支，或将源码接收冒充页面已更新。界面任务结束仍须按本文件末节核对实际5173版本和真实页面；依赖新后端/迁移时先接原兼容条件。计划里无人认领、超期、未合、待接收及待页面证据的事项保持显式，费用或unknown阻碍不得靠重派清除。
+
 适用需求 R-1021-09、R-1020-40、R-1023-02，更新于 2026-10-26（Asia/Singapore）；保留 2026-10-22（America/Los_Angeles）来源副本回执。适用于家里和当前电脑、不同账号，以及 Codex、其他 AI 开发工具、IDE 和命令行。代码与已提交的项目记录通过 Git 交接；使用哪种工具不改变项目约定。
 
 用户已明确指定 GitHub 为主仓：`origin` 为 `https://github.com/SKYMIRRORA/orafo.git`，主分支 `master`，日常只从 GitHub 拉取、向 GitHub 推送。按 R-1021-09 的保留要求，原 Gitee 仓库和 `gitee` 远程保留，地址 `git@gitee.com:SKYMIRRORA/orafo.git`，仅供历史识别及明确恢复旧任务；停止 Gitee 推送，不自动回退、双推、同步、清理或改写旧历史。旧交接中的 Gitee 默认地址只代表当时配置。
@@ -47,7 +51,7 @@ R-1023-04。新增或调整功能时，先从用户完整流程判断它的用�
 
 ## 新电脑接手步骤
 
-先准备 Git、Node.js 22.13 以上、Go（以 `backend/go.mod` 为准，当前为 1.26.4）、Docker Desktop 和 FFmpeg。下列命令在新电脑自己的目录执行。
+先准备 Git、Node.js 22.13 以上、Go（以 `backend/go.mod` 的安全版本为准，在仓库执行 `go -C backend version` 核实际工具链）、Docker Desktop 和 FFmpeg。本轮安全下限为 Go 1.26.10，旧系统安装可由 Go 自动取得匹配工具链，不把仓库根的全局版本当实际编译版本。下列命令在新电脑自己的目录执行。
 
 ```powershell
 git clone https://github.com/SKYMIRRORA/orafo.git
@@ -239,3 +243,5 @@ Git 只带走已经写入并提交的文件，不自动同步开发工具的聊�
 只允许明确的Web TS/TSX/CSS变化，以及命令自产的四字段公开版本sidecar；不借此改包、配置、后端、数据库或Git。更新后同时核对 `http://localhost:5173/frontend-delivery.json`、实际页面和原API/worker进程。主页面的“界面有更新”提示只在焦点/可见状态及45秒间隔读取同源版本，不自动刷新草稿；用户可保存后明确刷新。Vite本身的模块热更新边界另行核对，不据提示组件承诺任意代码变化都不重载。
 
 本轮实际用法和666文件基线、21文件兼容补丁、回执/备份、独立测试与主站目视见 [R-1026-05/R-1026-06统一交接](docs/handoffs/R-1026-05-ui-and-main-delivery.md)。静态包通道 `npm run frontend:delivery` 已有prepare/status/publish/serve及独立检查，但本机新服务启动被自动审批拒绝；本轮实际通过原有Vite完成，不将包指针冒充正在运行的主页面。Git继续沿本规范，费用、采用、unknown原ID及数据留家不变。
+
+2026-10-27，R-1027-01：Development plan watch在默认主线每日计划检查所有已推refs，并支持手动/携带workflow的分支push；旧分支没有新workflow时，其push不保证触发。检查只读可信master，不自动合并/部署；原始报告保留14天。未推内容仍须原工具每日交接提交，另一机GitHub认证或真实接收失败保持显式，不因中继清除日常认证阻碍。
