@@ -2,6 +2,36 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r07-generated-git-buffer-20261027",
+      "timestamp": "2026-10-27T05:21:36.325Z",
+      "error_message": "Private merge helper git show generated API type ENOBUFS",
+      "file": ".local/recovery/resolve-latest-generated.mjs",
+      "root_cause": "Child_process default maxBuffer was smaller than generated TypeScript.",
+      "fix": "Use64MiB bound for public generated data, retain failed log and regenerate both types via pinned private7.13.0 tool; no sensitive data printed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:21:36.325Z"
+    },
+    {
+      "id": "r07-latest-locked-zod-20261027",
+      "timestamp": "2026-10-27T05:21:36.325Z",
+      "error_message": "Canonical merged web regression49failed: inputSchema.shape.style undefined",
+      "file": "package-lock.json; web/package.json; owned node_modules",
+      "root_cause": "Merged web lock requiresZod4.6.7 but recovery dependency tree still resolved3.25.76.",
+      "fix": "Preserve49fail log; isolate actual682 Zod3 deps, npmci only verified owned canonical tree;4477 web tests pass with3 original skips, studio tests/type/build pass; no business schema or assertion changed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:21:36.325Z"
+    },
+    {
       "id": "r1027-archive-status-links-after-relocation",
       "timestamp": "2026-10-27T06:03:51.705Z",
       "error_message": "docs:check found three relative links copied from .wolf STATUS into docs/handoffs/archive.",

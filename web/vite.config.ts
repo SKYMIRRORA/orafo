@@ -41,6 +41,6 @@ export default defineConfig(({ command, mode }) => {
   resolve: { alias: { "@": root } },
   server: { ...(process.env.ORAFO_DEV_HOST ? { host: process.env.ORAFO_DEV_HOST } : {}), port: 5173, proxy: apiProxy, fs: { allow: [searchForWorkspaceRoot(root), helpFontRoot], deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local/**', '**/backend/**', '**/.superpowers/**', repositoryCodexFiles] } },
   preview: { proxy: apiProxy },
-  test: { environment: "node", include: ["lib/**/*.test.ts"] },
+  test: { environment: "node", include: ["lib/**/*.test.ts", "components/local-production-workbench.test.tsx"] },
  };
 });

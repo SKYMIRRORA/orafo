@@ -102,3 +102,5 @@ Temporal 当前连接默认仍依赖本机地址/网络边界，没有据源码�
 源码最新组合包含最终139写作与140联系人；旧139_contact或较早140隔离候选库不能直接复用，正式全功能升级要从实际138完整新备份预演。最小安全C4=c91f0523382dcd1610515cd3354c8c30a2d5db7e有独立manifest/资源74检查/Go1.26.10双bin/CLI离线包，不含139/140；不拿两种候选互相冒名，均不因源码验收自动切换运行。
 
 最小候选总清单本机私有路径C:/Users/qianye/.orafo/platform/candidates/R-1027-01-p0-C4-c91f0523382d-20261027/candidate-manifest.json，SHA256194bbe65bad00ba2ff6b4c579989f6f253b890d2c7f8e6b1909969ebc1728d6a；独立verify为verified-not-deployed。API/worker实际Go1.26.10/x-net0.60并绑定C4，CLI22文件805/57/9工具；runtime迁移122/head138字节等原stable、规范化checksum一致。旧stable二进制仍Go1.26.4，跨聊天协调与唯一维护窗口未获本聊天直接授权前不启停。
+
+最终C5完整CLI实际385 PASS/4原条件skip；后到e189只加普通本地工作台Web，合后68定向与4628全Web/3原skip、全类型/2835构建通过，backend/CLI仍C5字节范围。客户端SSR/恢复测试不当新工作台端到端UI验收，迁移139/140与最小安全C4仍分列。

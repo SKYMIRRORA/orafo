@@ -212,3 +212,5 @@ UI后SQL再次证明319原表15063固定行SHA256多重集合无缺失/更改，
 研究网页/Python未配置，来源真实UI的精确 `COLLABORATION_TOOL_UNAVAILABLE` 503拒绝保原ID/草稿，不误写unknown或重POST；其它未知仍按原合同。独立项目ACL、实时文字共编、私有候选跨作者、通用全自动团队、商业模型内容质量及实际跨设备网络仍未开或未验。来源中的localhost/PID/主库地址只指该次部署环境，本轮未SSH/健康检查、未重新部署，不称另一机当前仍为该身份。
 
 固定来源：`211864ad:docs/handoffs/R-1025-03-project-collaboration.md` 第20–43行保原话、补充非改口与方案边界，第76–78行保实施授权，第155–189行保部署授权、R2真实回执/限制及GitHub交付。`git show 211864ad:docs/handoffs/R-1025-03-project-collaboration.md`可读取原提交；本节是来源摘要，不能替代完整聊天或接收端实操。后续需求与main同步入口为[两机需求总汇](R-1021-09-requirements-from-other-computer.md)。
+
+2026-10-27，R-1023-07/R-1025-03进度前进：源码正常合入6a599432并保当前API专业scope/记忆锁，普通本地工具新增六路径已接原计划与输入回执；canonical4477项旧回归/3原条件skip及独立68项新专项、完整类型/构建通过，环境锁已分清canonical Zod4与actual682 Zod3，不改业务schema绕测试。实际682兼容候选由独占目录按原UI窄接，开发者原白名单v3和最终发布仅CLI单一操作人，R07/R25主站新窗口仍待ready及真实业务验收；本地text.prepare/asset.inspect不冒商业模型创作或正式采用。

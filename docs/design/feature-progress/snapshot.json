@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-27T06:02:41.039Z",
+  "generatedAt": "2026-10-27T06:06:38.603Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "37a41e207609ca1375431a7f8c43440ac9b9270b2ffeba8189de8ff18a817d56"
+      "sha256": "ae8add5d4d9733971491b36b41b34d5c0d3a9cb887984beeeb2a74f1440e42c7"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "ead206609918295c495af0aa08f2876e3024d64f296b81b63a041bbe2b65c340"
+      "sha256": "4942de4c926365837efeea9b3822bb531a5d1e0134cb6914afb59e0e2e36f626"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "22d0507f58519bfa0d6d4a75984f9a7b0e1b73eeb9f0010c36431f1bb8f98908"
+      "sha256": "8064a24e4eeda11b9ff27b7bb1c033814013a2e78bb3172f8c9b50e81ed43205"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "af5912f659e105c736f26a8f89ca5c0326d1a1b829a478d784c6a8c3f9709a91"
+      "sha256": "bcce79e8bc3583317a5e943f82c0ff5daee2c921479c3ed46e64efdea8cedbd5"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
