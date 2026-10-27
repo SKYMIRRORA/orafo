@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T05:14:49.386Z",
+  "updatedAt": "2026-10-27T05:58:31.707Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -133,9 +133,9 @@
     {
       "ref": "refs/heads/codex/creation-skill-integration-20261023",
       "commit": "baa932fcc1c302fa40b65b4545a9008c3240994c",
-      "disposition": "superseded",
-      "reason": "技能调查与三技能专用链已由后续主线采用，旧综合分支不覆盖新UI、权限与原Run恢复。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "disposition": "integrated",
+      "reason": "当前固定C5完整祖先已包含该提交；原路径及验收来源保在原handoff，源码接收/运行另分列。",
+      "reviewedAt": "2026-10-27T05:58:31.707Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
       "machine": "DESKTOP-E66ZZ2F"
     },
@@ -799,9 +799,9 @@
     {
       "ref": "refs/remotes/origin/codex/cli-mcp-redesign-20261026",
       "commit": "63195520979945d79501ae6c08b24da603b64ba0",
-      "disposition": "retain",
-      "reason": "本轮固定63195520核得相对6dbd仅一条后到提交：12个规则/台账/生成文档路径，无业务源码。R14独有12行的R07/R25两项协调确认、唯一维护窗口及未启用v3精确开发者白名单计划已语义接回当前交接；本轮按语义接回该文档增量，原tip保留用于来源追溯，不把语义整合说成该tip已为master祖先或新程序已部署。旧3fd/ebf回执已在35e7035d，API496/CLI616与新安全升级仍分列。",
-      "reviewedAt": "2026-10-27T04:15:51.562Z",
+      "disposition": "integrated",
+      "reason": "当前固定C5完整祖先已包含该提交；原路径及验收来源保在原handoff，源码接收/运行另分列。",
+      "reviewedAt": "2026-10-27T05:58:31.707Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     },
     {
@@ -1458,10 +1458,10 @@
       "ref": "refs/heads/codex/engineering-audit-20261026",
       "commit": "b6efb4342d107670f9b0f1a48782d66ee6d8544b",
       "machine": "DESKTOP-N1GVQUH",
-      "disposition": "retain",
-      "reason": "原分类时点保留；后到2fed/e114已正常交付本tip及其父链，当前应读R08真实交付回执。原文：已完成本机未推来源分类：相对6dbd仅23c66a44与b6两个独有提交，两段47路径并集含31业务/测试/部署/CI路径，主线缺11个新增文件；b6合成业务blob均继承23c或已合6a父版，无第三份独有业务。GitHub同名仍2b18，71个已推head均不含23c；属于本轮先同步已推记录范围外的本机成果。原同tip user-management已前进392，另单列其43路径，不再当别名。publication/quota/cache、message-draft及CLI未在本轮验证或采用，后续local-engineering-media-draft-review排队，不能把分类当代码已合或测试通过。",
+      "disposition": "integrated",
+      "reason": "当前固定C5完整祖先已包含该提交；原路径及验收来源保在原handoff，源码接收/运行另分列。",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "reviewedAt": "2026-10-27T04:31:55.232Z"
+      "reviewedAt": "2026-10-27T05:58:31.707Z"
     },
     {
       "ref": "refs/heads/codex/engineering-cli-late-20261026",
@@ -1998,35 +1998,35 @@
       "ref": "refs/heads/codex/user-management-20261026",
       "commit": "39249097dabb7155a70db5237b54ddb9674364f0",
       "machine": "DESKTOP-N1GVQUH",
-      "disposition": "active",
-      "reason": "原分类时点保留；后到2fed/e114已正常交付本tip及其父链，当前应读R08真实交付回执。原文：Reviewed the R08 user-management source checkpoint C39249097 on this machine; the normal 6dbd3854 integration is in progress. This review attests the pinned source only, without claiming the pending merge, GitHub delivery, CI or another machine received it.",
+      "disposition": "integrated",
+      "reason": "当前固定C5完整祖先已包含该提交；原路径及验收来源保在原handoff，源码接收/运行另分列。",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "reviewedAt": "2026-10-27T04:35:57.944Z"
+      "reviewedAt": "2026-10-27T05:58:31.707Z"
     },
     {
       "ref": "refs/heads/office/local-delta-20261026",
       "commit": "834ae477e067a75001622df8257e37baf506b31c",
       "machine": "DESKTOP-N1GVQUH",
-      "disposition": "retain",
-      "reason": "与origin/office/local-delta为同SHA本机别名，已逐hunk读完四路径。保留待office-sync-delta-review：auth CSS需兼容旧invite直接input；UGC实际反向回退Zod4双参数不得采用；旧R39手稿按历史保全，不替换当前品牌。分类已审不代表代码/视觉验收或另一实体电脑接收。",
+      "disposition": "integrated",
+      "reason": "当前固定C5完整祖先已包含该提交；原路径及验收来源保在原handoff，源码接收/运行另分列。",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "reviewedAt": "2026-10-27T04:31:55.232Z"
+      "reviewedAt": "2026-10-27T05:58:31.707Z"
     },
     {
       "ref": "refs/remotes/origin/office/local-delta-20261026",
       "commit": "834ae477e067a75001622df8257e37baf506b31c",
-      "disposition": "retain",
-      "reason": "已完整审阅相对d40父版全部四路径/hunks：办公室同步说明、旧R39的65行交接、auth登录/邀请CSS及UGC一行。说明把Zod方向写反，实际双参数改成单参数，与主线4.6.7不符，明确不合；CSS删除.auth-field input而仅设.auth-control input，当前invite-accept旧宿主仍直接input，需兼容与三宽验证；旧光学11事实已有optical-11-history归档。无新用户品牌采用决定，保留本已推来源并排队，不当未发现，也不冒已集成或已验证。",
-      "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "reviewedAt": "2026-10-27T04:31:55.232Z"
+      "disposition": "integrated",
+      "reason": "正常合两份来源交接，明确不采用被auth-gate.css替代的全局块；当前Zod4.6.7单双参实测均可用，保持显式key。无丢弃未审新功能，不换现品牌。",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md",
+      "reviewedAt": "2026-10-27T05:58:31.707Z"
     },
     {
       "ref": "refs/remotes/origin/office/office-master-20261026",
       "commit": "384f300dd7c32ea09f0e4b4ce9301e146d8e797d",
       "disposition": "retain",
-      "reason": "新origin别名与已审DESKTOP-N1GVQUH原master为同完整commit及tree109672b92381663ab2425596a0bcbaeab010ecf9，无新增内容。复用R27交接:48的完整389路径/271非文档范围：139同blob、119后继变化、13旧路径已映射，并保原097–099到129–131及support/sidebar/recovery现行宿主依据。不重放旧综合提交；新增GitHub别名不证明原脏目录已快进、WIP已推或实体接收。",
+      "reason": "与已审N1旧master同一完整SHA/树，389路径/271非doc已由后继窄整合；保原WIP/历史，不重放或迁移运行。",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "reviewedAt": "2026-10-27T04:31:55.232Z"
+      "reviewedAt": "2026-10-27T05:58:31.707Z"
     },
     {
       "ref": "refs/heads/codex/agent-writing-plan-20261027",
@@ -2055,13 +2055,13 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "完整整合源C3=a6eff8de已含业务安全/专业来源补强与后到0497六页设计；完成D2两机实际接收，待精确PG续测后登记E，不把未完成广测或旧D当通过。",
-      "updatedAt": "2026-10-27T03:41:45.628Z",
+      "nextAction": "固定最终源C5已审合、385CLI/4原skip、4560Web/3原skip与真实PG/UI/扫描均按范围验证；交付D3后两机核同SHA/原始plan哈希，再写E，不用旧D2代表最新组合。",
+      "updatedAt": "2026-10-27T05:58:31.707Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "a6eff8de51db26502dc3589ffcca68d674b252c0",
+      "sourceCommit": "1f3287d57153220a0243479bad7a5e06367a23ab",
       "reviewBy": "2026-10-28T03:22:50.358Z"
     },
     {
@@ -2094,9 +2094,9 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "Cookie与Go安全源码及Win/Linux扫描通过，交付源C；真实运行二进制仍另按security-runtime-rollout接续。",
-      "updatedAt": "2026-10-27T02:51:48.250Z",
-      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca",
+      "nextAction": "最小安全C4源码与可复核API/worker/CLI候选已完成，源ACK按D3；实际旧API安全切换仍由独立runtime任务，不冒上线。",
+      "updatedAt": "2026-10-27T05:58:31.707Z",
+      "sourceCommit": "c91f0523382dcd1610515cd3354c8c30a2d5db7e",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2106,17 +2106,17 @@
       "id": "security-runtime-rollout",
       "requirement": "R-1026-07",
       "state": "queued",
-      "owner": "待认领",
+      "owner": "本轮已备候选；原CLI唯一维护人待签收",
       "machine": "当前电脑/对应部署机",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "P0：现行运行操作人/协调方先签收本项sourceCommit固定的完整整合源C3（a6eff8de）所含Go1.26.10+x/net0.60、Cookie和最新CLI短锁/竞态修复。迁移目录与496零差异；新编译API/worker与CLI后制作fresh身份/数据保护升级计划再切换，核真实二进制版本和SHA，不能重用旧监督器plan。交接最后实测API/worker均为Go1.26.4，未由本计划重新读取运行进程。",
-      "updatedAt": "2026-10-27T03:41:45.628Z",
-      "sourceCommit": "a6eff8de51db26502dc3589ffcca68d674b252c0",
+      "nextAction": "P0：签收私有C4候选manifest194bbe65...，Go1.26.10/xnet0.60/API-worker实际C4 buildinfo、CLI805及资源74已核。保现122/head138，不含139/140。跨聊天协调直接授权仍待用户回复；获授权后交唯一维护人以fresh身份/备份/原unknown及数据保护审新计划，再实际切换和回读。旧stable最后仍Go1.26.4。",
+      "updatedAt": "2026-10-27T05:58:31.707Z",
+      "sourceCommit": "c91f0523382dcd1610515cd3354c8c30a2d5db7e",
       "visibility": {
         "required": true
       },
-      "reviewBy": "2026-10-28T03:22:50.358Z"
+      "reviewBy": "2026-10-28T05:58:48.729Z"
     },
     {
       "id": "cli-live-delivery",
@@ -2126,8 +2126,8 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/cli-mcp-redesign-20261026",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "原任务已交付API/worker496与全局CLI616，后到回执已合；本轮更新的Go/Cookie及CLI两锁修复仍待现行唯一运行维护人签收，沿security-runtime-rollout核新计划和真实版本。",
-      "updatedAt": "2026-10-27T03:22:50.357Z",
+      "nextAction": "616为当前已装历史；C4私有CLI805包含新短锁/原生ACL竞态与计时上界，待安全窗口升级。全功能主线CLI817与新139/140后端组合分别验，旧安装/握手不冒新包已启用。",
+      "updatedAt": "2026-10-27T05:58:31.707Z",
       "sourceCommit": "616ea1e96e16b9f87b4fee6beb229ef224897ec8",
       "visibility": {
         "required": true
@@ -2167,7 +2167,11 @@
       "nextAction": "本轮专业方案→原生正文/复验/CAS工程闭环已完成并实际交付GitHub；共享主站兼容部署（含139/相容配置）、商业模型品质、其他专业媒体及通用调度继续按原独立范围处理。源码交付不代表共享页面已生效，不代写另一台电脑已接收。",
       "updatedAt": "2026-10-27T04:33:59.406Z",
       "sourceCommit": "9b622e9b38a8887ea2c53c3bb0899a87870af28e",
-      "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485"
+      "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "g5-process-revocation",
@@ -2188,8 +2192,8 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/creative-team-recovery-20261026",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "052已提交并由本轮正常合入，作者原树正在反向合首轮D：229 tracked=205暂存+24冲突，0普通unstaged，不当229个独有遗漏。继续原R07实际主站兼容，当前CLI任务为共享窗口唯一生命周期操作人；未提交在途合并与页面评阅各自留证。",
-      "updatedAt": "2026-10-27T03:22:50.357Z",
+      "nextAction": "052、b6/23c及后到原生/管理源已在C5整合；原264与229在途状态均为当时快照，原作者现场继续自管。当前团队实际页面/兼容发布仍按R07/R14唯一维护窗口核，不把源合入或旧冲突数量当当下现场。",
+      "updatedAt": "2026-10-27T05:58:31.707Z",
       "sourceCommit": "052056da6aad5e08358abea0c044b8a65561d929",
       "reviewBy": "2026-10-28T03:22:50.358Z"
     },
@@ -2214,7 +2218,7 @@
       "machine": "待认领",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "P1：在现有按用户名8次/15分钟登录窗口上，先固定可信代理/网络来源，再接来源与全局节流；部署远程Temporal时单独核TLS/mTLS。先补明确威胁模型与可证伪验收，不把不可信Forwarded当来源。",
+      "nextAction": "P1：联系人验证码已有目标/IP/全局限流，不能当密码登录全来源节流已完成。在原密码用户名8次/15分钟上先固定可信代理/网络来源再加全局/来源策略；远程Temporal单独核TLS/mTLS，不信客户端Forwarded。",
       "updatedAt": "2026-10-27T02:51:48.250Z"
     },
     {
@@ -2256,20 +2260,28 @@
       "updatedAt": "2026-10-27T05:01:33.222Z",
       "sourceCommit": "b6efb4342d107670f9b0f1a48782d66ee6d8544b",
       "reviewBy": "2026-10-28T04:15:51.562Z",
-      "deliveryCommit": "bb99b39c43f20de142f752d2aa31133bd9b78ac2"
+      "deliveryCommit": "bb99b39c43f20de142f752d2aa31133bd9b78ac2",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "office-sync-delta-review",
       "requirement": "R-1021-09",
-      "state": "queued",
-      "owner": "待认领",
+      "state": "active",
+      "owner": "本轮集成人",
       "machine": "来源办公室电脑；待指定接手",
       "branch": "refs/remotes/origin/office/local-delta-20261026",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "nextAction": "834ae477e067a75001622df8257e37baf506b31c四路径全部hunk已完成分类并retain；后续只接必要auth CSS时保invite-accept旧.auth-field直接input样式，按真实登录/邀请宿主及三宽核兼容。拒绝其反向Zod单参数行；办公室说明只作来源记录，旧R39光学11已有历史归档，不替换现品牌或候选。origin/office-master已按同commit/tree复用旧389路径审阅保留，不重放；本任务仍queued，不称CSS/业务已经验证或任一新SHA两机ACK。",
-      "updatedAt": "2026-10-27T04:31:55.232Z",
+      "nextAction": "834已完成整段审阅并正常合两历史交接；现有专用AuthGate覆盖旧CSS且须保invite直入样式，Zod4.6.7单双参实际均支持，保持原显式key。此为审阅分类完成，未将旧CSS换入UI；随D3源码接收后结束本队列。",
+      "updatedAt": "2026-10-27T05:58:31.707Z",
       "sourceCommit": "834ae477e067a75001622df8257e37baf506b31c",
-      "reviewBy": "2026-10-28T04:15:51.562Z"
+      "reviewBy": "2026-10-28T04:15:51.562Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "local-user-management-review",
@@ -2283,7 +2295,11 @@
       "updatedAt": "2026-10-27T05:01:33.222Z",
       "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
       "reviewBy": "2026-10-28T04:35:55.898Z",
-      "deliveryCommit": "bb99b39c43f20de142f752d2aa31133bd9b78ac2"
+      "deliveryCommit": "bb99b39c43f20de142f752d2aa31133bd9b78ac2",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "user-management-r1026-08",
@@ -2300,7 +2316,11 @@
       "visibility": {
         "required": true
       },
-      "deliveryCommit": "2fed49e313d8f9f2a4786724e5de732f96cb631e"
+      "deliveryCommit": "2fed49e313d8f9f2a4786724e5de732f96cb631e",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "email-phone-login",
@@ -2314,7 +2334,11 @@
       "updatedAt": "2026-10-27T05:14:49.386Z",
       "reviewBy": "2026-11-03T04:16:17.768Z",
       "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
-      "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f"
+      "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     }
   ]
 }

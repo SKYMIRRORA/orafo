@@ -1,24 +1,15 @@
-# R-1026-09 当前交接 — 2026-10-26 America/Los_Angeles
+# 当前交接 — 2026-10-27
 
-邮箱与手机验证码登录R-1026-09已完成，默认双关闭。原生写作、用户管理/安全及后到知识/文档主线均保留；成员ID/revision、共用密码失败预算与当前管理员主体门已验证。最终45后端/4560Web/385CLI、55投递、17浏览器、普通页面七组及2832构建通过，原3Web/4CLI跳过保留；features、docs:check和计划校验通过。实现source=473b9168，经delivery130b0d48实际推送GitHub master并精确回读，收据154375e9也已同步，计划recordedComplete=true。真实外部投递/共享部署/视觉评阅仍另验；自有5351/8849/55453已停，原共享目录WIP/其他worktree与数据保持。见固定交接docs/handoffs/R-1026-09-email-phone-login.md；以下其他任务原交接继续有效。
+先读[统一开发入口](../docs/development/README.md)、[唯一排程](../docs/development/plan.json)、[实际整合证据](../docs/handoffs/2026-10-27-integration-review.md)。原需求/五档及固定交接仍权威。
 
+最终组合源C5=1f3287d57153220a0243479bad7a5e06367a23ab；最小安全C4=c91f0523382dcd1610515cd3354c8c30a2d5db7e。已合成熟CLI/R05/R07/写作/管理/默认关闭联系人等源，office旧CSS明确不采用、两历史交接保留；235起始扩展审阅与后到refs按机器/完整SHA固定，最新检查另见收据。
 
-# 当前交接 — 2026-10-26（America/Los_Angeles；UTC/新加坡10月27日）
+C5完整CLI385PASS/4原skip、Web4560PASS/3原skip、类型/2832构建、Go构建与817/744/2159合同通过。资产23真PG+8旧源红、消息14UI、身份11PG/投递55、写作8/来源5/纯15、管理联系人知识47UI分列留证；Win扫描0可达/0导入包、未用OpenPGP模块公告保留。
 
-R-1021-09 / R-1024-03代码文档对齐，接R-1027-01统一排程。先读[统一入口](../docs/development/README.md)、[本轮对齐记录](../docs/handoffs/2026-10-26-code-document-alignment.md)及各原任务固定交接。
+候选C4已verified-not-deployed：Go1.26.10 API/worker实际绑定C4、CLI805与资源74检查；迁移仍122/head138。旧API最后实测Go1.26.4。完整C5有最终139/140，要fresh实际基线预演与配套客户端；不沿旧候选升级。
 
-本轮修知识创作许可/原版本、晚响应、scope ABA、许可与编辑unknown窗口；校准专业/CLI/帮助与细项，恢复24项planned-only研究JSON，修搬迁断链，并将Git-index docs:check与19知识UI回归接CI。检查点f1fdb88f后正常合入01c8/ed898写作桥与真实交付回执，后端/生成合同/CLI业务源相对ed898无delta；不要退回“原生桥未实施”或把writing plan直接采用为正文。
+现在交付D3及两机E收据，D2历史源码签证已过，旧两机HEAD/index/WIP保留；原目录入口指针仅在最终E动态检查后加。另一机GitHub认证仍待本机登录实核，可校验中继源码、不复制凭据。
 
-合后4505Web/3原skip+Studio、19知识组件UI、完整类型/2827构建、Go全包编译、805/737/2154目录检查通过；16文档守卫、53邻近脚本、122知识/帮助及4导出通过。739Markdown文件目标0断链，672本机证据引用单列未核。作者PG/12App是原冻结源证据，未冒本轮重跑；GitHub交付和CI读取实际提交，不从工作区文字推成功。
+P0：唯一维护人签收C4安全窗口（跨聊天直接授权待用户）；P1：完整139/140组合上线与G5导航/撤回、可信网络边界。原unknown/费用/采用、真实支付、媒体听审和视觉认可保持。R39名称梦绘星图/somart已选，29–34图稿待评阅，UI不换标。
 
-写作双岗v1源码闭环已交付，迁移139/相容配置与共享部署、商业品质仍待。其余专业/旧私有混合计划仍developer；通用DAG/媒体观察/Experiment不扩。实际运行安全升级仍P0原维护窗口，不能把Go1.26.10源码当旧496二进制已升级。原integration D2没有两机ACK；R02 delivery=01c8只是该切片Git交付。
-
-未推用户管理/媒体/登录分支仍在原任务推进，按fresh refs与计划固定来源复核，不接管作者WIP。原开发目录81tracked和index32b56122...保留，R12既有MERGE_HEAD384f300d不接管。DB/媒体/费用/采用/unknown门保持；本轮未启停或部署服务、未付费生成。
-
-旧历史状态见[保全归档](../docs/handoffs/archive/2026-10-27-status-before-current-entry.md)。
-
-后到e1145cec已在本轮正常合入：用户管理R-1026-08及媒体publication/配额/私有缓存、消息本机草稿和CLI尾修已有真实Git主线交付，不再称b6/392仅未推候选；共享部署/实际可见性及另一机ACK仍单列。原D2并未因此签收。新组合验证以本轮最终回执为准，以上ed898阶段数字保其冻结范围。
-
-最终完整组合：4546Web/3原skip+Studio、34同产品包App（11用户/9写作/14消息）、19知识组件；完整类型/2829构建、Go/808/737/2155合同通过。741Markdown目标0断链，672本机证据未核；122/119/852/376投影与17/235计划结构通过。原4505/2827/805为前一写作阶段，不当最终数。
-
-实际Git交付：bb99b39c43f20de142f752d2aa31133bd9b78ac2已atomic推GitHub master与本任务分支并逐ref回读。b6/392审阅队列据该真实D完成，R08共享可见性/部署与原双机ACK仍单列；回读当时CI正在跑，不预写成功，最终读交付提交的Actions。
+旧STATUS全文及后到时点在[保全归档](../docs/handoffs/archive/2026-10-27-status-before-current-entry.md)，本页只留当前接手。

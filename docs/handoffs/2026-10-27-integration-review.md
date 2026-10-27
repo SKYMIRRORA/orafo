@@ -120,3 +120,9 @@ owned PG广正则误包含多组PersonalContext等无关整链，达到原12m上
 管理/联系人/知识UI另实跑11+17+19=47例全绿、0skip/retry。首轮管理11例在严格unhandled断言发现两个新增GET缺mock，已只补contacts空列表与methods默认关闭的精确响应、保原断言并用公开配置复验。模拟管理账本有18写，其他fixture也有明确POST/PUT，不能说fixture零写；真实原站未写。Linux CI补消息/联系人浏览器，PG镜像固定本轮实测摘要，新增真实response及联系人PG必跑列表与loopback投递检查，缺顶层或skip会报失败。
 
 源码最新组合包含最终139写作与140联系人；旧139_contact或较早140隔离候选库不能直接复用，正式全功能升级要从实际138完整新备份预演。最小安全C4=c91f0523382dcd1610515cd3354c8c30a2d5db7e有独立manifest/资源74检查/Go1.26.10双bin/CLI离线包，不含139/140；不拿两种候选互相冒名，均不因源码验收自动切换运行。
+
+## 最终交付源C5与收据边界
+
+最终整合源C5=1f3287d57153220a0243479bad7a5e06367a23ab；最小可部署安全源C4=c91f0523382dcd1610515cd3354c8c30a2d5db7e。C5真实完整CLI389项中385PASS/0FAIL/4原skip，222.755秒；全Web4560PASS/3原skip、类型/2832构建、Go全包、817/744/2159目录生成及check均通过。C4候选manifest194bbe65bad00ba2ff6b4c579989f6f253b890d2c7f8e6b1909969ebc1728d6a已独立verified-not-deployed，当前全局CLI/旧API未被本聊天切换。
+
+首轮D与D2的源码签证保历史：D2=6dbd3854bbefe8582a51f0c4e06ce70cafc62744已两机核同SHA/plan D676E018...，本机54/另机81当时修改文件与旧HEAD/index/字节保护均过；全局新分支阻断与指定源码签证分列，未倒填全局通过。接下来D3包含本轮最终C5与排程，接收后E再记录D3，不把D2当最新，也不自引当前提交。
