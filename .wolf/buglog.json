@@ -21128,6 +21128,107 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T02:16:00.471Z"
+    },
+    {
+      "id": "r07-external-platform-cutover-20261027",
+      "timestamp": "2026-10-27T02:55:45.790Z",
+      "error_message": "Fresh preservation expected110 ledger rows, actual122 before this task cutover",
+      "file": ".local/rebuild-deploy",
+      "root_cause": "An independently authorized CLI/MCP deployment replaced the shared old group during this task preparation.",
+      "fix": "All old PID/110 plans invalidated; no Register/Stop/Start executed; inspect actual496ba2d0 platform/source/data/frontend and coordinate before publication.",
+      "tags": [
+        "R-1023-07",
+        "recovery",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:55:45.790Z"
+    },
+    {
+      "id": "r07-gold-overlay-baseline-label-20261027",
+      "timestamp": "2026-10-27T02:55:45.790Z",
+      "error_message": "Official personal menu overlay oldSHA does not match declared2041 baseline",
+      "file": "deploy/frontend-overlays/R-1026-05-personal-menu-restore.json",
+      "root_cause": "Declared baselineCommit did not identify the actual parent used by the patch; real2041 already matched the advertised new menu bytes.",
+      "fix": "Preserved failed official-baseline audit; used actual6a599432 parent and exact two-file delta with conflict-free merge;1030 other inputs identical and232 tests/type/build/gold R4 passed.",
+      "tags": [
+        "R-1023-07",
+        "recovery",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:55:45.790Z"
+    },
+    {
+      "id": "r07-preview-json-date-kind-20261027",
+      "timestamp": "2026-10-27T02:55:45.790Z",
+      "error_message": "Old private preview identity changed before kill despite equal source timestamps",
+      "file": ".local/r07web/preview-process.json",
+      "root_cause": "PowerShell JSON parsing converted the ISO field to DateTime; case-sensitive string comparison used implicit date formatting.",
+      "fix": "Retained rejection, verified exact path/command/listener and equal UTC ticks with held handle; stopped only owned92092 then owned58704.",
+      "tags": [
+        "R-1023-07",
+        "recovery",
+        "deployment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:55:45.790Z"
+    },
+    {
+      "id": "r1027-professional-diagnostic-source-integrity",
+      "error_message": "Professional diagnostic finding/rework refs could bypass duplicate-ID and fixed-data digest verification.",
+      "file": "backend/internal/harness/drama_agents_professional.go",
+      "root_cause": "Readable refs were checked after diagnostic refs had already been skipped, allowing metadata IDs to collide or mismatched metadata bytes to be ignored.",
+      "fix": "Validate every frozen source ID and complete JSON digest before the narrowly typed diagnostic skip. Old-HEAD overlay fails diagnostic_ref_collision and diagnostic_digest_mismatch; merged source passes both and the full 14 top-level/110-subcase pure group.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "r1027-professional-previous-target-scope",
+      "error_message": "A previous professional writer artifact needed an explicit producer type and target check before binding it to a new task.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "The real current-generation artifact query checked plan/disposition but did not explicitly compare the producer task type and target for the previous-generation branch.",
+      "fix": "Read the actual producer target with the artifact and reject unless it is professional.episode_writer for the same target. Keep original plan, current-generation, source, lock ordering and receipt-scoped rework gates.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "r1027-recovery-merge-duplicate-fixtures",
+      "error_message": "A clean Git auto-merge inserted the same script_reviewer candidateReview setup twice in two PostgreSQL fixtures.",
+      "file": "backend/internal/harness/professional_handoff_runtime_pg_test.go; backend/internal/httpapi/drama_professional_browser_pg_test.go",
+      "root_cause": "Both parents added the same complete typed review receipt at nearby different lines, which text merge retained twice.",
+      "fix": "Inspected the actual parent-aware diff, removed only the duplicates and retained the current complete typed payload. Both files then match the already reviewed mainline bytes.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "r1027-delivery-helper-exact-patch-anchors",
+      "error_message": "Two ignored D2 record-helper patches failed verification before applying.",
+      "file": ".local/branch-audit-20261027/prepare-second-delivery.mjs",
+      "root_cause": "The intended context matched only a fragment inside a long JavaScript line, rather than an entire source line.",
+      "fix": "Retained the unchanged helper after each atomic rejection and applied separate exact-line hunks. Check helper syntax and validate the actual resulting plan before committing public records; no production code changed.",
+      "timestamp": "2026-10-27T03:21:25.487Z",
+      "tags": [
+        "R-1027-01",
+        "merge-review"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:21:25.487Z"
     }
   ]
 }

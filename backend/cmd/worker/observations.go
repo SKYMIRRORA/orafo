@@ -19,6 +19,7 @@ type workerObservation struct {
 func newWorkerObservation(writer consoleHeartbeatWriter, queues []string) *workerObservation {
 	o := &workerObservation{writer: writer, instance: domain.ID(), queues: append([]string{}, queues...)}
 	o.record("starting")
+	log.Printf("worker observation instance=%s", o.instance)
 	return o
 }
 func (o *workerObservation) record(state string) {

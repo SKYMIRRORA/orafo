@@ -66,3 +66,11 @@ HTTP公开版本回读一致，真实浏览器后验：320视口/body均320，�
 文档交付D在C之后写入固定sourceCommit；D本身不写自己的SHA。实际GitHub与两机接收后，收据E再登记D，检查器会读D的Git树核交接和任务来源，避免自引用或凭工作区文字虚构完成。
 
 首个文档提交51abeb3b的atomic push因主线新到945782a6被正常拒绝，两ref均未发布。本轮已审其13文件仅回执/投影增量，正常合入保fa实际交付事实，再生投影；业务源C仍e1438bbd，无需把文档变化冒新业务重验。最终文档交付D以随后实际提交与GitHub回读为准，不强推。
+
+## 后到专业流程合并的实际范围
+
+GitHub在首轮D后新增recovery tip052056da6aad5e08358abea0c044b8a65561d929。其独有dcb50eb1与052均为merge；真实共同祖先为6137d4ac与d4a9175e。单一三点diff的66路径或第一父265路径不能当本轮新功能量。正常合并按当前主线逐冲突核验：专业上下文、handoff、撤权/purge和memory-before-task主体已在主线，Web业务源码/e2e零新delta。现行311条foundation保留，incoming旧300项不回灌。
+
+实际新增生产行为只有诊断来源先核全体ID唯一/JSON完整hash，以及previous writer候选同目标检查，另补worker随机实例日志与准确OpenAPI说明。五处后端冲突保更晚独审返工、原ID/unknown、权限和写作方案非正文边界；两个自动合并PG夹具的重复if已去掉。旧HEAD overlay的两项metadata反例真实红，合后14顶层/110子例纯专项全绿、零跳过。Go实际合同/双TS/CLI已顺序重生，805/737/2150和实际路由无缺/多；Web无新业务delta，仍补跑全类型/Studio/生产构建。后续owned新PG的真正结果与源码交付按实际收据追加，不混原作者R4历史证据。
+
+原recovery作者树实际在C:/Users/qianye/Documents/ChatGPT/orafo/.local/creative-team-recovery-20261026/source，HEAD052，正在反向合首轮D2871；229项tracked状态为205暂存+24冲突、0普通unstaged。这是另一在途合并现场，不是229个独有遗漏；原264只代表起始。该现场未被本轮覆盖或代签。共享运行维护已有CLI/R07/R25单一操作窗口，本聊天只做源码合并与新owned测试，不并行启停或替换其指针。
