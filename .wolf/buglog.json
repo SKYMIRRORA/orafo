@@ -21334,6 +21334,48 @@
         "browser",
         "handoff-boundary"
       ]
+    },
+    {
+      "id": "r1027-owned-pg-broad-selection-timeout",
+      "error_message": "The broad Professional|ContextPG|Handoff database run hit its unchanged 12-minute package limit after 164 passing tests/subcases.",
+      "file": ".local/branch-audit-20261027/verify-late-professional-pg.mjs",
+      "root_cause": "A loose regex included unrelated PersonalContext and other complete chains before the required 36-role double-pin matrix.",
+      "fix": "Preserve the timeout as failed/incomplete and retain complete passing groups. Resume only the two incomplete full top-level groups plus the missed ContextDerivative erase-order group on a fresh owned database; do not inflate the limit or stitch partial roles.",
+      "timestamp": "2026-10-27T03:41:45.628Z",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:41:45.628Z"
+    },
+    {
+      "id": "r1027-source-guard-unmerged-stage-duplicates",
+      "error_message": "Unchanged backend bytes produced different source guard hashes before and after staging a merge.",
+      "file": ".local/branch-audit-20261027/verify-late-professional-pg.mjs",
+      "root_cause": "git ls-files emitted each of seven unmerged paths once per index stage; the guard hashed the same working file three times before staging and once afterwards.",
+      "fix": "Independently reconstruct the exact original duplicate digest and unique digest against the same2798 files; confirm backend zero diff from4a26. Preserve the original false report and use a unique sorted path set for subsequent guards.",
+      "timestamp": "2026-10-27T03:41:45.628Z",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:41:45.628Z"
+    },
+    {
+      "id": "r1027-owned-pg-initialization-readiness",
+      "error_message": "The first precise follow-up stopped before Go because pg_isready passed but the immediately following Unix socket SHOW server_version disappeared.",
+      "file": ".local/branch-audit-20261027/verify-late-professional-pg.mjs",
+      "root_cause": "The PostgreSQL image briefly starts an initialization server and then replaces it with its final TCP server; a Unix-socket readiness probe can observe that temporary window.",
+      "fix": "Keep the preflight failure and confirmed owned-container cleanup. Require an actual bounded TCP version query against the same owned instance before starting the precise follow-up, using a new evidence suffix.",
+      "timestamp": "2026-10-27T03:41:45.628Z",
+      "tags": [
+        "R-1027-01",
+        "validation-tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:41:45.628Z"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T03:22:50.357Z",
+  "updatedAt": "2026-10-27T03:41:45.628Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2004,13 +2004,13 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "后到CLI/R10/052已审合并，GitHub自动检测已接；以D2交付两机实际接收并登记E。首批业务修复源C为e1438，补充整合源C2为4a26，含专业来源补强，不靠旧D签收。",
-      "updatedAt": "2026-10-27T03:22:50.357Z",
+      "nextAction": "完整整合源C3=a6eff8de已含业务安全/专业来源补强与后到0497六页设计；完成D2两机实际接收，待精确PG续测后登记E，不把未完成广测或旧D当通过。",
+      "updatedAt": "2026-10-27T03:41:45.628Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "4a26cfe4905f1244a49af96ef09c9fdd5b5ddc73",
+      "sourceCommit": "a6eff8de51db26502dc3589ffcca68d674b252c0",
       "reviewBy": "2026-10-28T03:22:50.358Z"
     },
     {
@@ -2060,8 +2060,8 @@
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
       "nextAction": "P0：现行运行操作人/协调方先签收补充整合源C2的Go1.26.10+x/net0.60、Cookie和最新CLI短锁/竞态修复。迁移目录与496零差异；新编译API/worker与CLI后制作fresh身份/数据保护升级计划再切换，核真实二进制版本和SHA，不能重用旧监督器plan。当前API/worker均实见Go1.26.4。",
-      "updatedAt": "2026-10-27T03:22:50.357Z",
-      "sourceCommit": "4a26cfe4905f1244a49af96ef09c9fdd5b5ddc73",
+      "updatedAt": "2026-10-27T03:41:45.628Z",
+      "sourceCommit": "a6eff8de51db26502dc3589ffcca68d674b252c0",
       "visibility": {
         "required": true
       },
@@ -2090,14 +2090,11 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/account-card-pages-20261027",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "按用户六页各自特色的新要求完成独立呈现与知识库文库索引；保原菜单/业务，类型/三宽/实际主站核对后正常主线交付。旧sourceCommit/visibility仅是上一版fa/ed历史证据，不能当本轮通过。",
-      "updatedAt": "2026-10-27T03:05:51.203Z",
-      "sourceCommit": "fa354486a80808475201f5506112e5b41660d43b",
+      "nextAction": "0497六页分别呈现与知识文库已正常合入，本轮类型/2825构建与3条三宽只读真浏览器通过；实际主站1d09/045元信息与682/672/10范围已核。原作者额外7份完整页面/用户回执仍待其Git收口，旧fa/ed不当本轮证据。",
+      "updatedAt": "2026-10-27T03:41:45.628Z",
+      "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
       "visibility": {
-        "required": true,
-        "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-        "sourceCommit": "fa354486a80808475201f5506112e5b41660d43b",
-        "observedAt": "2026-10-27T02:36:52.507Z"
+        "required": true
       },
       "requiredReceivers": [
         "current",
