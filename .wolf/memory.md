@@ -1599,3 +1599,15 @@ description: chronological action log per session, consolidated weekly
 | 17:12 | R-1027-06 空白画布进来不再显示空草稿「已保存」和「重新读取」 | web/components/canvas/conversation-history.tsx | 11项对话记录测试通过；有未发送文字时仍显示 | ~2000 |
 
 | 17:45 | R-1027-07/08 技能筛选合成一行，节点加号恢复创建并连线 | composer-picks; canvas-node; workbench | 真实页面已核同一行，以及加号选出的音频节点在旁边并有连线 | ~2500 |
+
+| 18:05 | R-1027-09 复核工作树并把遗漏合进主线 | upload_publication.go; 六页 CSS | 配额围栏已摘入；六页样式来自未提交工作树；旧分支和暂存不回灌 | ~8000 |
+
+## Session: 2026-10-27 18:06
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-27 18:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|

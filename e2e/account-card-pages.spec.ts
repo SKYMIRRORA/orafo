@@ -11,6 +11,17 @@ async function fits(page: Page, surface: Locator) {
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 }
 
+async function matchesHomeSurface(surface: Locator) {
+ const style = await surface.evaluate(element => {
+  const home = getComputedStyle(document.documentElement), panel = getComputedStyle(element);
+  const hex = home.getPropertyValue('--surface').trim();
+  const rgb = /^#[0-9a-f]{6}$/i.test(hex) ? `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})` : hex;
+  return { background: panel.backgroundColor, expected: rgb, font: panel.fontFamily, homeFont: getComputedStyle(document.body).fontFamily };
+ });
+ expect(style.background).toBe(style.expected);
+ expect(style.font).toBe(style.homeFont);
+}
+
 test('account and storage cards retain real counters, scoped file pagination and narrow layouts', async ({ page }) => {
  const { ledger, session, snapshot } = await prepare(page, { savedDraft: '' });
  const mib = 1024 * 1024;
@@ -34,6 +45,7 @@ test('account and storage cards retain real counters, scoped file pagination and
  const account = page.getByRole('main', { name: '个人中心', exact: true });
  await expect(account).toHaveClass(/account-card-surface/);
  await expect(account.getByText('羽化会员', { exact: true })).toBeVisible();
+ await matchesHomeSurface(account.locator('.account-identity-card'));
  await expect(account.locator('.account-resource-membership')).toHaveClass(/account-surface-hero/);
  for (const [action, tab] of [['充值', '积分加油包'], ['订阅与订单', '订阅与订单']]) {
   await account.getByRole('button', { name: action, exact: true }).click();
@@ -45,6 +57,7 @@ test('account and storage cards retain real counters, scoped file pagination and
  await account.getByRole('button', { name: /管理空间/ }).click();
  const storage = page.locator('.storage-space');
  await expect(storage).toHaveClass(/account-card-surface/);
+ await matchesHomeSurface(storage.locator('.storage-capacity'));
  await expect(storage.getByText(names[0], { exact: true })).toBeVisible();
  await storage.getByRole('button', { name: /加载更多/ }).click();
  await expect(storage.getByText(names[1], { exact: true })).toBeVisible();
@@ -69,17 +82,20 @@ test('message, help and studio cards preserve reading and their existing destina
  await page.getByRole('button', { name: '消息', exact: true }).first().click();
  const messages = page.locator('.platform-messages');
  await expect(messages).toHaveClass(/account-card-surface/);
+ await matchesHomeSurface(messages.locator('.platform-message-reading'));
  for (const width of [1440, 390, 320]) { await page.setViewportSize({ width, height: 900 }); await fits(page, messages); }
  await page.setViewportSize({ width: 1440, height: 900 });
  await page.getByRole('button', { name: '帮助', exact: true }).click();
  const help = page.getByRole('dialog', { name: '帮助中心', exact: true });
  await expect(help).toBeVisible();
  if (await help.locator('.legacy-help-center').count()) {
+  await matchesHomeSurface(help.locator('.legacy-help-layout article'));
   await expect.poll(async () => (await help.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(900);
   await expect.poll(async () => (await help.locator('.legacy-help-layout article').boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(500);
   await help.getByRole('textbox', { name: '搜索使用指南', exact: true }).fill('保存');
   await expect(help.getByRole('heading', { name: '保存与重新打开', exact: true })).toBeVisible();
  } else {
+  await matchesHomeSurface(help.locator('.help-article, .help-start-card').first());
   await help.getByRole('button', { name: '搜索帮助', exact: true }).click();
   await page.getByRole('combobox', { name: '搜索帮助', exact: true }).fill('画布');
   await expect(page.getByRole('listbox', { name: '搜索结果', exact: true })).toBeVisible();
@@ -93,6 +109,7 @@ test('message, help and studio cards preserve reading and their existing destina
  await page.getByRole('main', { name: '个人中心', exact: true }).getByRole('button', { name: '工作室设置', exact: true }).first().click();
  const studio = page.locator('.workspace-settings:visible');
  await expect(studio.locator('.workspace-overview')).toHaveClass(/account-card-surface/);
+ await matchesHomeSurface(studio.locator('.workspace-overview-resources'));
  for (const width of [1440, 390, 320]) { await page.setViewportSize({ width, height: 900 }); await fits(page, studio); }
  await studio.getByRole('button', { name: /创作素材/ }).click();
  await expect(page).toHaveURL(/#assets$/);
@@ -118,6 +135,7 @@ test('knowledge index preserves source reading, search and status filters across
  await library.locator('.knowledge-meme-open').click();
  const detail = library.getByRole('complementary', { name: `${item.title}的创作拆解`, exact: true });
  await expect(detail.getByRole('link', { name: '隔离资料出处', exact: true })).toHaveAttribute('href', item.sources[0].url);
+ await matchesHomeSurface(detail);
  for (const width of [1440, 390, 320]) {
   await page.setViewportSize({ width, height: 900 }); await fits(page, library);
   await expect(detail).toBeVisible();

@@ -2048,10 +2048,10 @@
     {
       "ref": "refs/heads/codex/branch-audit-20261027",
       "machine": "DESKTOP-E66ZZ2F",
-      "commit": "c3bf0b01e77cd9743d3757680ad0bb560d85322a",
-      "disposition": "integrated",
-      "reviewedAt": "2026-10-27T06:09:10.474Z",
-      "reason": "当前固定C6已正常合入该tip；实际源差异/保留现行后端和原交接历史见总交接，运行版本另验。",
+      "commit": "8b6ef013913d0c411aace2b7d4cd2650d2e86aa3",
+      "disposition": "superseded",
+      "reviewedAt": "2026-10-27T10:05:00.000Z",
+      "reason": "该 tip 相对主线只多出本地文字配额围栏。26fdfa55 已摘进主线；并行提交里的其余文档和合并父本已由更新的主线覆盖，不整包重放。",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     }
   ],

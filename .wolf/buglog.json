@@ -2,6 +2,17 @@
   "version": 1,
   "bugs": [
     {
+      "id": "local-text-quota-fence-20261027",
+      "timestamp": "2026-10-27T10:05:00.000Z",
+      "error_message": "没有预留的本地文字仍能在容量已满时登记素材",
+      "file": "backend/internal/assets/upload_publication.go",
+      "root_cause": "浏览器上传会先走配额围栏。确定性 text.prepare 没有预留，注册时没带上同一道围栏，容量检查发生在文件已经准备发出之后。",
+      "fix": "服务端认出 deterministic_local_tool 且 recipe 为 text.prepare 时，注册前就进入原配额围栏。满额拒绝并不发布；别的上传和可续传仍走原来的准入。",
+      "tags": ["R-1027-09", "quota", "assets"],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T10:05:00.000Z"
+    },
+    {
       "id": "node-port-click-20261027",
       "timestamp": "2026-10-27T09:45:00.000Z",
       "error_message": "点击节点加号没有创建并连接新节点",
