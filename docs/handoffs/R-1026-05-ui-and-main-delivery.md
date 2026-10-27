@@ -103,7 +103,7 @@ Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保�
 
 本轮新增两源兼容overlay为deploy/frontend-overlays/R-1026-05-personal-menu-restore.patch及同名JSON；旧overlay及原发布身份保留历史，不回写其字节或SHA。台账、README、清单与模块说明已按本轮恢复结果收口，保留首轮未获认可及本次明确选择；实际主页面恢复与用户认可继续分列。
 
-## 2026-10-27 所选卡片设计延伸到五类页面（主页面已更新，Git由根收口）
+## 2026-10-27 所选卡片设计延伸到五类页面（主页面与源码主分支已交付）
 
 用户本轮原话“参考这个卡片设计 优化 消息 存储空间 个人中心 帮助 工作室 等页面 优化完提交到主分支”。参考对象是上节刚明确选择的本机金色会员卡、Smile头像和独立积分/存储卡片。沿R-1026-05同目标细化，不新编号或标被改口；所选菜单及其旧发布证明保持，不能把这次明确参考主题写成五类新页面已获用户视觉认可。
 
@@ -128,7 +128,7 @@ Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保�
 | 页面回归最终结果 | 共8个不同case最终通过，原personal三项、原帮助搜索/正文/草稿2.9秒及五类页面覆盖保持。实页几何问题增加断言后，旧preview两页面case先确实失败；修后canonical两case10.6/5.8秒、总28.0秒通过，legacy两case3.5/3.3秒、总14.3秒通过，0skip/0retry/0业务写。account/storage列表GET与分页范围、充值订单正确tab、messages/help/studio及1440/390/320无溢出均为隔离QA，不冒全App、真实业务写或手机实操。 |
 | 首批受控源应用（历史） | 10:20:48 SGT初批15项UI源（10替换、5新源）及sidecar已应用，保fresh667其他源；release=e7e27701ea14f3aae0000d3b78152e6e2296122b4fd3b2c7d6b68f297e143e89，源current=a715f4d1d3a54977b142654f8ac3b29f840178ed423f1d83bcaa1aabcdf61c0b。10:29服务恢复后首次HTTP与682源核对成功。前版bdef为另一聊天compact；原R-1026-05-account-card-pages.patch/json及e7e字节保留，不改写为最后窄修。 |
 | 最终主站与两CSS窄修 | 10:36:52 SGT仅两CSS及sidecar受控更新，release=ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27、current=9a2ba08396ec760e65a63513fb94a1cae529c7da527fa4e7df46af8ebf2be497，HTTP匹配并留live-verified.json。窄修保680源；同批最终15独特UI路径、682总源、667非本轮保持。新窄修overlay为R-1026-05-account-card-pages-reading.patch/json。真实Chrome默认2048宽已见account/storage/messages/help/studio与原菜单；帮助宽960px/正文666.4px、存储上下卡片间距18px，无横溢，帮助搜索成功、入口空态正常。应用控制台无error；仅见旧02:21第三方Chrome扩展错误，未混归应用。 |
-| 主分支Git交付 | 用户已明确要求优化后提交主分支；由根随后正常commit/push/readback，具体交付以本记录所在提交与实际GitHub主分支SHA回读为准，不预填自引用SHA或提前宣称推送成功。远端前进保双方成果，不强推。 |
+| 主分支Git交付 | 源码提交fa354486a80808475201f5506112e5b41660d43b已正常commit并atomic push到GitHub master及codex/account-card-pages-20261027；git ls-remote两ref精确一致，原main为6a599432。源码fa354486已实际交付并远端双ref回读，后续本回执所处提交沿正常Git历史；不预填自引用回执SHA，不提前称后续回执提交已推送。 |
 | 用户视觉 | 主题参考已明确，五类页面新呈现仍待用户评阅。 |
 
 本轮初次失败保留：新增页面测试最初缺assets/trash明确GET夹具，旧帮助夹具缺bootstrap/profile；补入对应GET mock并明确帮助草稿503边界，原strict writes/unhandled断言保持。legacy源位于.local时被Vite deny，私有dev optimizer也曾挂起，最终采用已构建dist的隔离loopback preview验证；隔离QA配置未部署，原私有metadata请求403且未泄漏，不放宽私有目录防护。
@@ -137,4 +137,4 @@ Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保�
 
 首次受控更新遇到另一聊天已修改workspace-assistant.css/tsx，两源触发旧677基线BASELINE_DRIFT，实际零写停止。随后fresh保留这两源再编译和审核，才应用本轮15 UI源及sidecar；不覆写另一聊天成果，最初失败与最终源应用分别记录。
 
-源码/QA与实际主站事实已同步台账、README、入口清单及模块表前说明；服务恢复、两CSS窄修和最终HTTP/源核对已完成，最终source status另留final-source-status.json。任务QA5398/5399已精确退出，主站Vite16096/API57608保持，本任务0启停。真实截图保存在原根.local/account-card-pages-20261027/live-account-final.png、live-storage-final.png、live-messages.png、live-help-final.png、live-studio.png；初失败live-help.png与初storage图保留，不拿失败图冒最终效果。Chrome个人中心已标为交付tab，用户编辑器IAB未触。剩余Git由根生成检查投影后按正常流程提交推送并回读；旧菜单恢复、并行服务更换与卡片延伸各自留证，用户视觉仍待评阅。
+源码/QA与实际主站事实已同步台账、README、入口清单及模块表前说明；服务恢复、两CSS窄修和最终HTTP/源核对已完成，最终source status另留final-source-status.json。任务QA5398/5399已精确退出，主站Vite16096/API57608保持，本任务0启停。真实截图保存在原根.local/account-card-pages-20261027/live-account-final.png、live-storage-final.png、live-messages.png、live-help-final.png、live-studio.png；初失败live-help.png与初storage图保留，不拿失败图冒最终效果。Chrome个人中心已标为交付tab，用户编辑器IAB未触。源码fa354486已实际交付并远端双ref回读，后续本回执所处提交沿正常Git历史；旧菜单恢复、并行服务更换与卡片延伸各自留证，用户视觉仍待评阅。
