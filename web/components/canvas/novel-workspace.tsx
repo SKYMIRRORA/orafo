@@ -8,21 +8,34 @@ import { useSession } from "@/components/auth-gate";
 import { EditorDraftStatus } from "@/components/editor-draft-status";
 import { useLargeEditorDraft } from "@/lib/orafo/use-large-editor-draft";
 import { useDraftPosition } from "@/lib/orafo/use-draft-position";
-import { parseNovelPageDraft, restoreNovelPageDraft, type NovelPageDraft } from "@/lib/orafo/novel-page-draft";
+import { parseNovelPageDraft, restoreNovelPageDraft, sameNovelDraftValue, type NovelPageDraft } from "@/lib/orafo/novel-page-draft";
 import { establishNovelPropMaterial, readNovelPropMaterials, type NovelPropMaterial } from "@/lib/orafo/novel-prop-materials";
 import { handoffNovelEpisodeWithProps, linkNovelEpisodeFromHandoff } from "@/lib/orafo/novel-episode-props";
 import { finishNovelEpisodeNavigation } from "@/lib/orafo/novel-episode-navigation";
 import { type AnchorContext, type WorkspaceAnchor } from "@/lib/orafo/workspace-anchors";
-import type { NovelScope } from "@/lib/orafo/novel-store";
+import type { NovelScope, NovelWriteGuard } from "@/lib/orafo/novel-store";
+import { getSessionScope } from '@/lib/orafo/session-scope';
 import { DEFAULT_NOVEL_SETTINGS, mergeNovelCanonEntities, type NovelCanon, type NovelEntity, type NovelSettings } from "@/lib/orafo/novel-adaptation";
 import { analyzeNovelBook, cancelNovelJob, importNovelSource, loadNovelWorkspace, novelBookChunks, outlineNovelBook, resumeNovelJob, reviewNovelCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes, type NovelEditBaseline, type NovelEpisodeView, type NovelWorkspaceState } from "@/lib/orafo/novel-workflow";
 import { novelSourceQuote, parseNovelSource, reviseNovelChapters, type NovelSource } from "@/lib/orafo/novel-source";
 import { importNovelFile } from '@/lib/orafo/novel-file-import';
+import type { NovelImportOrigin } from '@/lib/orafo/novel-import-origin';
 import { useCacheScope } from '@/lib/orafo/cache/use-input-draft';
 import { cacheScopeKey } from '@/lib/orafo/cache/scope';
 import "./novel-workspace.css";
 
 type Stage = "source" | "canon" | "settings" | "episodes" | "handoff";
+type SourceCommit = { version: number; inputVersion: number | null; preview: NovelSource | null; saved: NovelSource; assertCurrent: NovelWriteGuard };
+
+function EPUBImportEvidence({ origin }: { origin: Extract<NovelImportOrigin, { format: 'epub_spine_text' }> }) {
+  return <>
+    <p className="novel-muted">EPUB 文件 {origin.originalByteLength.toLocaleString()} 字节；仅支持无 CSS 依赖的 EPUB 3 纯正文，未渲染网页、样式、字体或版式。仅保存提取文本和文件指纹；EPUB原文件不会入库，请自行保留。</p>
+    <p className="novel-muted">完整 spine 共 {origin.spine.length} 项，按原顺序提取，包含 {origin.spine.filter(item => !item.linear).length} 个非线性项（linear=no），没有跳过。段落间以两个换行连接；下列出处为提取原文的 Unicode 字符区间，不是 EPUB 二进制偏移。</p>
+    <ol className="novel-muted" style={{ paddingLeft: 20, overflowWrap: 'anywhere' }}>{origin.spine.map(item => <li key={item.ordinal}>{item.part} · {item.linear ? '线性' : '非线性'} · 原文 {item.start}–{item.end} · 段落 {item.firstParagraph}–{item.lastParagraph}</li>)}</ol>
+    <p className="novel-muted" style={{ overflowWrap: 'anywhere' }}>导航非小说正文，未提取：{origin.excludedNavigation.join('、')}。书名等 OPF 元数据也不拼进正文。未列入 spine 的额外正文、加密/DRM、CSS依赖、脚本、媒体、表格、自动列表及其他不支持结构会整本拒绝，不交部分预览。</p>
+    <p className="novel-muted" style={{ overflowWrap: 'anywhere' }}>EPUB 二进制 SHA-256：{origin.binarySHA256}<br />转换：{origin.extractorVersion} · {origin.part}<br />{origin.paragraphs.length} 个原段落，出处覆盖全部提取文本。该预览不是通用 EPUB 阅读器。</p>
+  </>;
+}
 export type NovelWorkspaceProps = { project: Project; branchId: string; isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; suspended?: boolean; onBeforeMutation?: () => Promise<unknown>; onRefresh?: () => Promise<void>; onOpenPropReference?: (id: string) => void; onClose: () => void };
 const STAGES = [
   { id: "source" as const, label: "原著与章节", Icon: BookOpen },
@@ -55,6 +68,12 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   const [chapterIndex, setChapterIndex] = useState(0);
   const [chapterTitle, setChapterTitle] = useState("");
   const [splitPosition, setSplitPosition] = useState("");
+  const sourceEdits = useRef(0);
+  const sourceInputEdits = useRef(0);
+  // Only producing a preview can bind its name/text inputs. Saving an older
+  // preview must never claim a different draft already present at click time.
+  // Restored previews have no in-memory ownership proof, so preserve inputs.
+  const previewInputOwner = useRef<{ preview: NovelSource; version: number } | null>(null);
   const [settings, setSettings] = useState<NovelSettings>({ ...DEFAULT_NOVEL_SETTINGS });
   const [canonDraft, setCanonDraft] = useState<NovelCanon | null>(null);
   const [canonDirty, setCanonDirty] = useState(false);
@@ -96,23 +115,40 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
     setEpisodeNumber(number); setEpisodeBody(restored ? restored.episodeBody : original?.body ?? ""); setEpisodeDirty(restored?.episodeDirty ?? false); setBaselineEpisode(restored ? restored.baselineEpisode : original);
     setQuestionNotes(restored?.questionNotes ?? {});
     if (saved && !clearSource) {
+      if (previewInputOwner.current?.preview !== saved.preview) previewInputOwner.current = null;
       setStage(saved.stage); setInputTitle(saved.inputTitle); setInputText(saved.inputText); setShowPaste(saved.showPaste); setPreview(saved.preview);
       setChapterIndex(saved.chapterIndex); setChapterTitle(saved.chapterTitle); setSplitPosition(saved.splitPosition);
       // The chapter effect must not erase an unsaved name during hydration.
       editedChapter.current = saved.preview?.chapters[saved.chapterIndex] ?? next.source?.chapters[saved.chapterIndex] ?? next.source?.chapters[0];
     } else if (clearSource) {
+      previewInputOwner.current = null;
       setPreview(null); setInputText(""); setInputTitle(""); setShowPaste(false); setEditBaseline(value => ({ ...value, sourceRevision: next.editBaseline?.sourceRevision ?? null }));
       editedChapter.current = undefined;
     }
     if (restored && (restored.sourceConflict || restored.settingsConflict || restored.canonConflict || restored.episodeConflict)) setError("工程已有新版。本机填写和原保存基线已保留，保存前请逐项核对；不会自动覆盖新版本。");
   }
 
-  async function refresh(resetDrafts = true, clearSource = false) {
+  async function refresh(resetDrafts = true, clearSource = false, sourceCommit?: SourceCommit) {
     const current = live.current.scope, currentOwner = live.current.ownerScope, draftClient = live.current.draftClient;
     const [next] = await Promise.all([loadNovelWorkspace(current), draftClient.hydrated]);
     if (!mounted.current || current !== live.current.scope || currentOwner !== live.current.ownerScope || draftClient !== live.current.draftClient) return;
+    sourceCommit?.assertCurrent();
     setState(next);
-    if (resetDrafts || hydratedScope !== currentOwner) acceptDraft(next, currentDraft.current ?? draftClient.getSnapshot().value, clearSource);
+    if (resetDrafts || hydratedScope !== currentOwner) {
+      let saved = currentDraft.current ?? draftClient.getSnapshot().value;
+      const confirmedSource = !!sourceCommit && sameNovelDraftValue(next.source, sourceCommit.saved);
+      const ownsSourcePreview = confirmedSource && sourceEdits.current === sourceCommit!.version && saved?.preview === sourceCommit!.preview;
+      const ownsSourceInput = ownsSourcePreview && sourceCommit!.inputVersion !== null && sourceInputEdits.current === sourceCommit!.inputVersion;
+      // A confirmed own save can advance its known CAS basis. Later editable
+      // inputs remain separate; an unrelated fresh source never grants this.
+      if (confirmedSource && saved) {
+        saved = { ...saved, editBaseline: { ...saved.editBaseline, sourceRevision: next.editBaseline?.sourceRevision ?? null } };
+        // Retire only the confirmed preview/chapter edit. Independent pasted
+        // name/text remain mounted, including drafts typed before Save.
+        if (ownsSourcePreview && !ownsSourceInput) saved = { ...saved, preview: null, chapterTitle: next.source?.chapters[saved.chapterIndex]?.title ?? next.source?.chapters[0]?.title ?? '', splitPosition: '' };
+      }
+      acceptDraft(next, saved, clearSource && ownsSourceInput);
+    }
     loadedScope.current = currentOwner; setHydratedScope(currentOwner);
   }
   const loadedScope = useRef<string | null>(null);
@@ -123,6 +159,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
     if (!restored) {
      const draftClient = localDraft.client;
      setLoading(true); setHydratedScope(""); setError(""); setState(emptyState()); setPreview(null); setInputText(""); setInputTitle(""); setStage("source");
+     previewInputOwner.current = null;
      void Promise.all([loadNovelWorkspace(scope), draftClient.hydrated]).then(([next]) => {
       if (!active || scope !== live.current.scope || ownerScope !== live.current.ownerScope || draftClient !== live.current.draftClient) return;
       loadedScope.current = ownerScope;
@@ -152,24 +189,38 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   const validEpisodes = state.episodes.filter(item => item.sourceHash === state.source?.normalizedHash);
   const totalEpisodes = state.outline?.episodes.length ?? state.settings.episodeCount;
 
-  function perform(label: string, work: (signal: AbortSignal) => Promise<void>) {
+  function perform(label: string, work: (signal: AbortSignal) => Promise<void>, sourceOperation = false) {
     if (lock.current || live.current.props.lifetimeSignal?.aborted) return;
     const controller = new AbortController(); const current = live.current.scope, currentOwner = live.current.ownerScope;
     lock.current = true; action.current = controller; setBusy(label); setProgress(""); setError(""); setNotice("");
     const owner = live.current.props.lifetimeSignal;
     const signal = owner ? AbortSignal.any([controller.signal, owner]) : controller.signal;
+    const sourceSession = getSessionScope(), realm = liveImportRealm.current;
+    const ownsHost = () => mounted.current && current === live.current.scope && currentOwner === live.current.ownerScope;
+    const ownsView = () => ownsHost() && (!sourceOperation || realm === liveImportRealm.current && sourceSession.generation === getSessionScope().generation && getSessionScope().phase === 'active');
     void work(signal).catch(caught => {
-      if (!mounted.current || current !== live.current.scope || currentOwner !== live.current.ownerScope) return;
-      if (caught instanceof Error && caught.name === "AbortError") setNotice(/文件|Word/.test(label) ? "文件读取已取消，旧预览和未保存内容保持不变。" : "已停止等待。已受理的文字任务保留，可查询原任务。");
+      if (!ownsView()) return;
+      if (caught instanceof Error && caught.name === "AbortError") setNotice(/文件|Word/.test(label) ? "文件读取已取消，旧预览和未保存内容保持不变。" : sourceOperation ? "已停止后续保存准备；如已有原写入受理，请在原账号工程重新读取核对。当前手稿保留，没有回滚原写入。" : "已停止等待。已受理的文字任务保留，可查询原任务。");
       else setError(message(caught));
     }).finally(() => {
       const ownsAction = action.current === controller;
       if (ownsAction) { lock.current = false; action.current = null; }
-      if (ownsAction && mounted.current && current === live.current.scope && currentOwner === live.current.ownerScope) { setBusy(""); setProgress(""); if (currentDraft.current) void refresh(false).catch(() => {}); }
+      if (ownsAction && ownsHost()) { setBusy(""); setProgress(""); if (ownsView() && currentDraft.current) void refresh(false).catch(() => {}); }
     });
   }
   const report = (text: string) => { if (mounted.current) setProgress(text); };
   async function beforeMutation() { await live.current.props.onBeforeMutation?.(); }
+  function editSourceField(setValue: (value: string) => void, value: string) { sourceEdits.current++; setValue(value); }
+  function editSourceInput(setValue: (value: string) => void, value: string) { sourceInputEdits.current++; editSourceField(setValue, value); }
+  function sourceWriteGuard(signal: AbortSignal, requireRealm = true): NovelWriteGuard {
+    const current = live.current.scope, currentOwner = live.current.ownerScope, realm = liveImportRealm.current, original = getSessionScope(), expectedSession = session;
+    if (requireRealm && !realm) throw new Error('尚未核对当前存档服务与账号，没有保存原著；当前手稿保留。');
+    const assertCurrent: NovelWriteGuard = resolved => {
+      const now = getSessionScope();
+      if (signal.aborted || !mounted.current || current !== live.current.scope || currentOwner !== live.current.ownerScope || realm !== liveImportRealm.current || live.current.props.lifetimeSignal?.aborted || (live.current.props.isSuspended?.() ?? live.current.props.suspended) || original.phase !== 'active' || now.phase !== 'active' || now.generation !== original.generation || now.identity !== original.identity || original.identity !== `${expectedSession.workspace.id}:${expectedSession.user.id}` || resolved && (resolved.user.id !== expectedSession.user.id || resolved.workspace.id !== expectedSession.workspace.id || resolved.csrfToken !== expectedSession.csrfToken)) throw new DOMException('原著保存的原账号、服务或页面已变化；未继续新写入。', 'AbortError');
+    };
+    assertCurrent(); return assertCurrent;
+  }
   function chooseEpisode(number: number) {
     if (episodeDirty) { setError("当前集有未保存的正文，请先保存再切换。"); return; }
     const selected = state.episodes.find(item => item.number === number) ?? null;
@@ -192,26 +243,48 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       setCanonDraft(next); setCanonDirty(true); setReviewed(false); setError(""); setNotice("同名资料已在草稿中合并，原文依据保留。请保存资料修改后重新核对。");
     } catch (caught) { setError(message(caught)); }
   }
-  const importFile = (file: File) => perform(/\.docx$/i.test(file.name) ? "正在由当前 ORAFO 服务解析 Word" : "正在读取本地文件", async signal => {
+  const importFile = (file: File) => perform(/\.docx$/i.test(file.name) ? "正在由当前 ORAFO 服务解析 Word" : /\.epub$/i.test(file.name) ? "正在由当前 ORAFO 服务解析 EPUB 文件" : "正在读取本地文件", async signal => {
     const current = live.current.scope, owner = live.current.ownerScope, realm = liveImportRealm.current;
-    if (/\.docx$/i.test(file.name) && !realm) throw new Error('尚未核对当前数据服务，没有发送 Word 文件；旧预览保持不变。');
+    const version = sourceEdits.current, originalPreview = currentDraft.current?.preview;
+    if (/\.(docx|epub)$/i.test(file.name) && !realm) throw new Error('尚未核对当前数据服务，没有发送原著文件；旧预览保持不变。');
     const isCurrent = () => mounted.current && current === live.current.scope && owner === live.current.ownerScope && realm === liveImportRealm.current;
     const next = await importNovelFile(file, current, { signal, isCurrent });
     if (!isCurrent() || signal.aborted) return;
+    if (sourceEdits.current !== version || currentDraft.current?.preview !== originalPreview) { setNotice('文件提取已完成，但期间手稿已有编辑，未替换当前输入或预览。当前手稿仍未保存；需要该文件时请重新选择。'); return; }
+    previewInputOwner.current = { preview: next, version: sourceInputEdits.current };
     setPreview(next); setInputTitle(file.name.replace(/\.[^.]+$/, "")); setInputText(""); setShowPaste(false); setChapterIndex(0);
-    setNotice(next.importOrigin ? "Word 提取文本已放入预览。请核对章节后再保存；原文件不会入库，也未启动分析。" : "已在本机识别章节。核对后点击保存原著，才写入当前工程。");
-  });
-  const saveSource = () => { if (preview) perform("正在保存原著", async () => {
-    await beforeMutation(); await importNovelSource(scope, preview, { revision: editBaseline.sourceRevision }); await refresh(true, true); setNotice("原著与章节已保存。接下来可以分析全书资料。");
-  }); };
+    setNotice(next.importOrigin ? `${next.importOrigin.format === 'epub_spine_text' ? 'EPUB' : 'Word'} 提取文本已放入预览。请核对处理范围与章节后再保存；原文件不会入库，也未启动分析。` : "已在本机识别章节。核对后点击保存原著，才写入当前工程。");
+  }, true);
+  const saveSource = () => { if (preview) perform("正在保存原著", async signal => {
+    const submitted = preview, version = sourceEdits.current, assertCurrent = sourceWriteGuard(signal);
+    const inputVersion = previewInputOwner.current?.preview === submitted ? previewInputOwner.current.version : null;
+    await beforeMutation(); assertCurrent();
+    await importNovelSource(scope, submitted, { revision: editBaseline.sourceRevision }, assertCurrent); assertCurrent();
+    await refresh(true, true, { version, inputVersion, preview: submitted, saved: submitted, assertCurrent }); assertCurrent();
+    setNotice(sourceEdits.current === version && inputVersion !== null && sourceInputEdits.current === inputVersion ? "原著与章节已保存。接下来可以分析全书资料。" : "原著与章节已保存；当前另行填写的输入已单独保留，没有当作本次保存内容，请核对后另行预览与保存。");
+  }, true); };
+  const previewPastedSource = () => perform('正在识别章节', async signal => {
+    const version = sourceEdits.current, originalPreview = preview, assertCurrent = sourceWriteGuard(signal, false);
+    const next = await parseNovelSource(inputText, { fileName: `${inputTitle.trim()}.txt` }); assertCurrent();
+    if (sourceEdits.current !== version || currentDraft.current?.preview !== originalPreview) { setNotice('识别期间手稿已有编辑，当前输入和预览保留，请重新核对。'); return; }
+    previewInputOwner.current = { preview: next, version: sourceInputEdits.current };
+    setPreview(next); setChapterIndex(0); setNotice('章节已在本机识别，请先核对再保存原著。');
+  }, true);
   const mutateChapters = (mutate: (value: NovelSource) => NovelSource | Promise<NovelSource>) => {
     if (!source) return;
-    perform("正在保存章界", async () => {
+    perform("正在保存章界", async signal => {
+      const version = sourceEdits.current, originalPreview = preview, assertCurrent = sourceWriteGuard(signal, !preview);
       const next = await mutate(source);
-      if (preview) setPreview(next);
-      else { await beforeMutation(); await updateNovelSource(scope, next, { revision: editBaseline.sourceRevision }); await refresh(true, true); }
+      assertCurrent();
+      if (preview) {
+        if (sourceEdits.current !== version || currentDraft.current?.preview !== originalPreview) { setNotice('章界处理期间手稿已有编辑，当前输入与预览保留，请重新核对。'); return; }
+        const owner = previewInputOwner.current;
+        previewInputOwner.current = owner?.preview === originalPreview ? { preview: next, version: owner.version } : null;
+        setPreview(next);
+      }
+      else { await beforeMutation(); assertCurrent(); await updateNovelSource(scope, next, { revision: editBaseline.sourceRevision }, assertCurrent); assertCurrent(); await refresh(true, true, { version, inputVersion: null, preview: originalPreview, saved: next, assertCurrent }); assertCurrent(); }
       setChapterIndex(Math.min(chapterIndex, next.chapters.length - 1)); setNotice("章界已更新，原著字句保留。相关分析按新版本核对。");
-    });
+    }, true);
   };
   const startAnalysis = () => { if (state.source) perform("正在分析全书", async signal => {
     await beforeMutation(); await analyzeNovelBook(scope, state.source!, report, signal); await refresh(); setNotice("本轮已保存的章节分析和全书资料已重新读取，请逐项核对。");
@@ -293,17 +366,17 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       {busy && <div className="novel-actions" role="status"><LoaderCircle className="novel-spinner" size={16} /><span>{progress || busy}</span><button type="button" onClick={() => action.current?.abort()}><Square size={12} />停止等待</button></div>}
       {loading ? <div className="novel-empty"><LoaderCircle className="novel-spinner" size={24} /><p>正在读取当前工程保存的原著、资料与分集。</p></div> : <>
       {stage === "source" && <>
-        <SectionHeading title="先把原著完整留下" description="导入 UTF-8 文本或 Word 纯段落，预览章节。人物资料和改编稿会使用这份提取原文作为依据。" />
-        {!source && <div className="novel-empty"><BookOpen size={32} /><h3>从一本小说开始</h3><p>支持 TXT、Markdown、Fountain 与 DOCX 主正文纯段落，文件不超过 8 MiB、正文不超过 100 万个 Unicode 字符。表格、修订、文本框、脚注等复杂 Word 内容及 PDF、EPUB、DOC、DOCM 请先转为纯文本。</p></div>}
-        <p className="novel-muted">选择 DOCX 会把文件发送到当前 ORAFO 服务解析，不调用模型。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。文本文件和章节识别在本机处理，预览、保存与分析分别操作。</p>
-        <div className="novel-actions"><button type="button" disabled={!!busy} onClick={() => fileInput.current?.click()}><Upload size={15} />选择原著文件</button><button type="button" disabled={!!busy} onClick={() => setShowPaste(value => !value)}>粘贴原著</button><input ref={fileInput} className="novel-file-input" type="file" accept=".txt,.md,.markdown,.fountain,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-label="选择小说原著" onChange={event => { const file = event.target.files?.[0]; if (file) importFile(file); event.target.value = ""; }} />{source && <span>{preview ? "本机预览，尚未保存" : "当前工程中的原著"}</span>}</div>
-        {(!source || showPaste) && <div style={{ marginTop: 24 }}><label className="novel-field">小说名称<input data-draft-field="novel-input-title" value={inputTitle} maxLength={200} onChange={event => setInputTitle(event.target.value)} placeholder="填写原著名称" /></label><label className="novel-field">粘贴原著全文<textarea data-draft-field="novel-input-text" className="novel-source-input" value={inputText} onChange={event => setInputText(event.target.value)} placeholder="按原文粘贴，章节标题会参与识别。" /></label><button type="button" className="novel-primary" disabled={!!busy || !inputText.trim() || !inputTitle.trim()} onClick={() => perform("正在识别章节", async () => { setPreview(await parseNovelSource(inputText, { fileName: `${inputTitle.trim()}.txt` })); setChapterIndex(0); setNotice("章节已在本机识别，请先核对再保存原著。"); })}>预览章节</button></div>}
+        <SectionHeading title="先把原著完整留下" description="导入 UTF-8 文本、Word 纯段落或纯文字 EPUB，预览章节。人物资料和改编稿会使用这份提取原文作为依据。" />
+        {!source && <div className="novel-empty"><BookOpen size={32} /><h3>从一本小说开始</h3><p>支持 TXT、Markdown、Fountain、DOCX 主正文纯段落与无 CSS 依赖的 EPUB 3 纯正文；文件不超过 8 MiB、正文不超过 100 万个 Unicode 字符。复杂 Word、加密/DRM、CSS依赖、脚本、媒体、表格及自动列表等 EPUB 会整本拒绝；PDF、DOC、DOCM 请先转为纯文本。</p></div>}
+        <p className="novel-muted">选择 DOCX 或 EPUB 会把文件发送到当前 ORAFO 服务解析，不调用模型。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。EPUB原文件同样不会入库，请自行保留。EPUB按完整spine顺序提取（含linear=no），导航/元数据不是小说正文，不渲染样式或执行脚本。文本文件和章节识别在本机处理，预览、保存与分析分别操作。</p>
+        <div className="novel-actions"><button type="button" disabled={!!busy} onClick={() => fileInput.current?.click()}><Upload size={15} />选择原著文件</button><button type="button" disabled={!!busy} onClick={() => setShowPaste(value => !value)}>粘贴原著</button><input ref={fileInput} className="novel-file-input" type="file" accept=".txt,.md,.markdown,.fountain,.docx,.epub,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip" aria-label="选择小说原著" onChange={event => { const file = event.target.files?.[0]; if (file) importFile(file); event.target.value = ""; }} />{source && <span>{preview ? "本机预览，尚未保存" : "当前工程中的原著"}</span>}</div>
+        {(!source || showPaste) && <div style={{ marginTop: 24 }}><label className="novel-field">小说名称<input data-draft-field="novel-input-title" value={inputTitle} maxLength={200} onChange={event => editSourceInput(setInputTitle, event.target.value)} placeholder="填写原著名称" /></label><label className="novel-field">粘贴原著全文<textarea data-draft-field="novel-input-text" className="novel-source-input" value={inputText} onChange={event => editSourceInput(setInputText, event.target.value)} placeholder="按原文粘贴，章节标题会参与识别。" /></label><button type="button" className="novel-primary" disabled={!!busy || !inputText.trim() || !inputTitle.trim()} onClick={previewPastedSource}>预览章节</button></div>}
         {source && <>
-          <div className="novel-source-meta"><span>{source.importOrigin?.originalName ?? source.fileName}</span>{source.importOrigin && <span>Word 提取文本</span>}<span>{chapterCount(source)} 章</span>{source.chapters.some(item => item.kind === "frontmatter") && <span>{source.chapters.filter(item => item.kind === "frontmatter").length} 段书名或前言</span>}{source.chapters.some(item => item.kind === "volume") && <span>{source.chapters.filter(item => item.kind === "volume").length} 卷</span>}<span>{source.scalarLength.toLocaleString()} 字符</span><span>{chunks.length} 个分析块</span></div>
+          <div className="novel-source-meta"><span>{source.importOrigin?.originalName ?? source.fileName}</span>{source.importOrigin && <span>{source.importOrigin.format === 'epub_spine_text' ? 'EPUB' : 'Word'} 提取文本</span>}<span>{chapterCount(source)} 章</span>{source.chapters.some(item => item.kind === "frontmatter") && <span>{source.chapters.filter(item => item.kind === "frontmatter").length} 段书名或前言</span>}{source.chapters.some(item => item.kind === "volume") && <span>{source.chapters.filter(item => item.kind === "volume").length} 卷</span>}<span>{source.scalarLength.toLocaleString()} 字符</span><span>{chunks.length} 个分析块</span></div>
           {source.issues.length > 0 && <div className="novel-alert">{source.issues.map((item, index) => <p key={`${item.code}-${index}`}>{item.message}</p>)}</div>}
-          <details className="novel-evidence"><summary>原文件与处理范围</summary>{source.importOrigin ? <><p className="novel-muted">Word 文件 {source.importOrigin.originalByteLength.toLocaleString()} 字节；仅提取主正文纯段落，以两个换行连接，保留段内文字、空白、制表符与显式换行。字体、样式和链接目标不导入。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。</p><p className="novel-muted" style={{ overflowWrap: 'anywhere' }}>Word 二进制 SHA-256：{source.importOrigin.binarySHA256}<br />转换：{source.importOrigin.extractorVersion} · {source.importOrigin.part}<br />{source.importOrigin.paragraphs.length} 个原段落，出处按提取原文 Unicode 字符计数。</p></> : null}<p className="novel-muted">{source.importOrigin ? '提取原文' : '原文件'} {source.rawByteLength.toLocaleString()} 字节；全文 {source.scalarLength.toLocaleString()} 个 Unicode 字符。只统一换行并移除文本开头的编码标记，原始文本另行保留。以下章节阅读使用统一后的全文，所有章界覆盖全文。</p><p className="novel-muted" style={{ overflowWrap: "anywhere" }}>{source.importOrigin ? '提取原文' : '原文件'} SHA-256：{source.rawHash}<br />处理全文 SHA-256：{source.normalizedHash}</p></details>
-          {preview && <div className="novel-actions"><button type="button" className="novel-primary" disabled={!!busy} onClick={saveSource}><Check size={15} />{state.source ? "保存为当前原著版本" : "保存原著与章节"}</button><button type="button" disabled={!!busy} onClick={() => { setPreview(null); setInputText(""); }}>取消预览</button></div>}
-          <div className="novel-split"><div className="novel-chapters" aria-label="原著章节目录">{source.chapters.map((item, index) => <button type="button" key={item.id} className={chapter?.id === item.id ? "is-active" : ""} onClick={() => setChapterIndex(index)}><span>{item.title}</span><small>{item.kind === "frontmatter" ? "书名/前言 · " : item.kind === "volume" ? "卷名 · " : ""}{(item.end - item.start).toLocaleString()} 字</small></button>)}</div>{chapter && <article className="novel-chapter-reader"><h3>{chapter.title}</h3><p className="novel-inline-count">原文区间 {chapter.start}–{chapter.end} · {preview ? "预览" : "已保存"}</p><pre data-draft-scroll={`novel-source-${chapter.id}`} className="novel-original is-scroll">{chapterText}</pre><div className="novel-chapter-tools"><label className="novel-field">章节名<input data-draft-field={`novel-chapter-title-${chapter.id}`} value={chapterTitle} maxLength={200} onChange={event => setChapterTitle(event.target.value)} /></label><button type="button" disabled={!!busy || !chapterTitle.trim() || chapterTitle === chapter.title} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "rename", chapterId: chapter.id, title: chapterTitle.trim() }]))}>保存章名</button><button type="button" disabled={!!busy || chapterIndex >= source.chapters.length - 1} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "merge", chapterIds: [chapter.id, value.chapters[chapterIndex + 1].id] }]))}>与下一章合并</button><label className="novel-field">按本章第几个字符拆开<input data-draft-field={`novel-chapter-split-${chapter.id}`} type="number" min={1} max={chapter.end - chapter.start - 1} value={splitPosition} onChange={event => setSplitPosition(event.target.value)} /></label><button type="button" disabled={!!busy || !splitPosition || Number(splitPosition) <= 0 || Number(splitPosition) >= chapter.end - chapter.start} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "split", chapterId: chapter.id, at: chapter.start + Number(splitPosition) }]))}>拆成两章</button></div></article>}</div>
+          <details className="novel-evidence"><summary>原文件与处理范围</summary>{source.importOrigin?.format === 'epub_spine_text' ? <EPUBImportEvidence origin={source.importOrigin} /> : source.importOrigin ? <><p className="novel-muted">Word 文件 {source.importOrigin.originalByteLength.toLocaleString()} 字节；仅提取主正文纯段落，以两个换行连接，保留段内文字、空白、制表符与显式换行。字体、样式和链接目标不导入。仅保存提取文本和文件指纹；Word原文件不会入库，请自行保留。</p><p className="novel-muted" style={{ overflowWrap: 'anywhere' }}>Word 二进制 SHA-256：{source.importOrigin.binarySHA256}<br />转换：{source.importOrigin.extractorVersion} · {source.importOrigin.part}<br />{source.importOrigin.paragraphs.length} 个原段落，出处按提取原文 Unicode 字符计数。</p></> : null}<p className="novel-muted">{source.importOrigin ? '提取原文' : '原文件'} {source.rawByteLength.toLocaleString()} 字节；全文 {source.scalarLength.toLocaleString()} 个 Unicode 字符。只统一换行并移除文本开头的编码标记，原始文本另行保留。以下章节阅读使用统一后的全文，所有章界覆盖全文。</p><p className="novel-muted" style={{ overflowWrap: "anywhere" }}>{source.importOrigin ? '提取原文' : '原文件'} SHA-256：{source.rawHash}<br />处理全文 SHA-256：{source.normalizedHash}</p></details>
+          {preview && <div className="novel-actions"><button type="button" className="novel-primary" disabled={!!busy} onClick={saveSource}><Check size={15} />{state.source ? "保存为当前原著版本" : "保存原著与章节"}</button><button type="button" disabled={!!busy} onClick={() => { setPreview(null); }}>取消预览</button></div>}
+          <div className="novel-split"><div className="novel-chapters" aria-label="原著章节目录">{source.chapters.map((item, index) => <button type="button" key={item.id} className={chapter?.id === item.id ? "is-active" : ""} onClick={() => setChapterIndex(index)}><span>{item.title}</span><small>{item.kind === "frontmatter" ? "书名/前言 · " : item.kind === "volume" ? "卷名 · " : ""}{(item.end - item.start).toLocaleString()} 字</small></button>)}</div>{chapter && <article className="novel-chapter-reader"><h3>{chapter.title}</h3><p className="novel-inline-count">原文区间 {chapter.start}–{chapter.end} · {preview ? "预览" : "已保存"}</p><pre data-draft-scroll={`novel-source-${chapter.id}`} className="novel-original is-scroll">{chapterText}</pre><div className="novel-chapter-tools"><label className="novel-field">章节名<input data-draft-field={`novel-chapter-title-${chapter.id}`} value={chapterTitle} maxLength={200} onChange={event => editSourceField(setChapterTitle, event.target.value)} /></label><button type="button" disabled={!!busy || !chapterTitle.trim() || chapterTitle === chapter.title} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "rename", chapterId: chapter.id, title: chapterTitle.trim() }]))}>保存章名</button><button type="button" disabled={!!busy || chapterIndex >= source.chapters.length - 1} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "merge", chapterIds: [chapter.id, value.chapters[chapterIndex + 1].id] }]))}>与下一章合并</button><label className="novel-field">按本章第几个字符拆开<input data-draft-field={`novel-chapter-split-${chapter.id}`} type="number" min={1} max={chapter.end - chapter.start - 1} value={splitPosition} onChange={event => editSourceField(setSplitPosition, event.target.value)} /></label><button type="button" disabled={!!busy || !splitPosition || Number(splitPosition) <= 0 || Number(splitPosition) >= chapter.end - chapter.start} onClick={() => mutateChapters(value => reviseNovelChapters(value, [{ type: "split", chapterId: chapter.id, at: chapter.start + Number(splitPosition) }]))}>拆成两章</button></div></article>}</div>
           {!preview && <div className="novel-actions"><button type="button" className="novel-primary" disabled={!!busy} onClick={() => setStage("canon")}>核对完成，整理全书资料<ChevronRight size={15} /></button></div>}
         </>}
       </>}

@@ -2,11 +2,11 @@
   "version": 1,
   "meta": {
     "lastScanned": "2026-10-21T22:22:37.085Z",
-    "fileCount": 998,
+    "fileCount": 1023,
     "hits": 0,
     "misses": 0,
-    "renderedHash": "2de0ce615d6687f24ca9df4d3698d6df8a9942a4075cce5e31d4090b65e97da9",
-    "storeUpdatedAt": "2026-10-25T09:51:51.013Z",
+    "renderedHash": "bed9cd7919547408418752a3fc4a4ca96d4fa8f2b8f33b0f8ce56794464f9ba3",
+    "storeUpdatedAt": "2026-10-26T09:16:46.299Z",
     "rootHash": "1438211a9d051e80"
   },
   "files": {
@@ -30748,11 +30748,11 @@
     },
     "AGENTS.md": {
       "description": "OpenWolf",
-      "tokens": 10502,
-      "hash": "5528afd69ba55e4f",
-      "size": 91723,
-      "mtimeMs": 1792850017653.1128,
-      "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "tokens": 29998,
+      "hash": "6e18b600406e40e4",
+      "size": 119989,
+      "mtimeMs": 1793008124382.1567,
+      "updatedAt": "2026-10-26T10:16:02.359Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -30778,11 +30778,11 @@
     },
     "CLAUDE.md": {
       "description": "OpenWolf",
-      "tokens": 10550,
-      "hash": "5337d5e0b41c1582",
-      "size": 91929,
-      "mtimeMs": 1792850017654.162,
-      "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "tokens": 29885,
+      "hash": "6b7310d7ca638a92",
+      "size": 119537,
+      "mtimeMs": 1793008124385.8584,
+      "updatedAt": "2026-10-26T10:16:02.360Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -30808,11 +30808,11 @@
     },
     "README.md": {
       "description": "Project documentation",
-      "tokens": 9014,
-      "hash": "7c2c9c2bdef8e587",
-      "size": 76258,
-      "mtimeMs": 1792850017652.084,
-      "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "tokens": 24644,
+      "hash": "a1e3f5f06eb93a5f",
+      "size": 98575,
+      "mtimeMs": 1793009758858.2002,
+      "updatedAt": "2026-10-26T10:16:02.356Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -32352,31 +32352,32 @@
       "importance": 0.0044
     },
     "backend/openapi.json": {
-      "description": "",
-      "tokens": 3517972,
-      "hash": "9bda1c1e0ff795c9",
-      "size": 12313202,
-      "mtimeMs": 1792615950657.6501,
-      "updatedAt": "2026-10-21T21:40:11.184Z",
-      "source": "manual-no-hooks"
+      "description": "Generated implemented API contract, including original Run trace discovery; regenerate from server schemas rather than hand-editing.",
+      "tokens": 3424316,
+      "hash": "658ed8093fe565dd",
+      "size": 13697566,
+      "mtimeMs": 1793004105408.1892,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
+      "source": "task-delta",
+      "importance": 0.0044
     },
     "docs/design/2026-10-19-features-and-progress.md": {
       "description": "ORAFO 功能与进度",
-      "tokens": 13517,
-      "hash": "27d7c9a7ab1935c3",
-      "size": 119826,
-      "mtimeMs": 1792850017651.5598,
-      "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "tokens": 17208,
+      "hash": "e63f0c69c91371a5",
+      "size": 150087,
+      "mtimeMs": 1793005918208.339,
+      "updatedAt": "2026-10-26T09:16:46.299Z",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/2026-10-20-module-progress.md": {
       "description": "各模块进度",
-      "tokens": 6210,
-      "hash": "a74db435559b7309",
-      "size": 54294,
-      "mtimeMs": 1792850017649.9785,
-      "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "tokens": 19488,
+      "hash": "e5df23e8d37ac375",
+      "size": 77949,
+      "mtimeMs": 1793008124561.4265,
+      "updatedAt": "2026-10-26T10:16:02.364Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -32392,59 +32393,59 @@
     },
     "docs/design/2026-10-需求台账.md": {
       "description": "2026-10 需求台账",
-      "tokens": 18035,
-      "hash": "4c66db9e7369609e",
-      "size": 162485,
-      "mtimeMs": 1792850017648.9153,
-      "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "tokens": 54552,
+      "hash": "a84d530c420cc76b",
+      "size": 218208,
+      "mtimeMs": 1793008124569.4043,
+      "updatedAt": "2026-10-26T10:16:02.362Z",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/feature-details-foundation.json": {
       "description": "Task source or contract for integrated creation workflow",
-      "tokens": 47680,
-      "hash": "7ec4b7b21da5a31f",
-      "size": 309615,
-      "mtimeMs": 1792649717176.8901,
-      "updatedAt": "2026-10-22T06:54:15.895280+00:00",
+      "tokens": 127937,
+      "hash": "9200ef1134d3d94c",
+      "size": 511745,
+      "mtimeMs": 1793008236405.2378,
+      "updatedAt": "2026-10-26T10:16:02.368Z",
       "source": "task-delta",
       "importance": 0.0044
     },
     "docs/design/feature-progress/index.html": {
       "description": "功能与进度 · ORAFO",
-      "tokens": 226288,
-      "hash": "fcf8447a75b3a2a2",
-      "size": 1327538,
-      "mtimeMs": 1792619164689.7598,
-      "updatedAt": "2026-10-21T21:55:15.261Z",
-      "source": "manual-no-hooks"
+      "tokens": 486814,
+      "hash": "806a45bf2abd79ba",
+      "size": 1947253,
+      "mtimeMs": 1793009984881.8137,
+      "updatedAt": "2026-10-26T10:19:46.272Z",
+      "source": "task-delta"
     },
     "docs/design/feature-progress/snapshot.json": {
       "description": "",
-      "tokens": 272103,
-      "hash": "93548cb549d8e720",
-      "size": 1482714,
-      "mtimeMs": 1792619164686.7598,
-      "updatedAt": "2026-10-21T21:55:15.268Z",
-      "source": "manual-no-hooks"
+      "tokens": 545613,
+      "hash": "26a5663e22503bda",
+      "size": 2182451,
+      "mtimeMs": 1793009984867.7178,
+      "updatedAt": "2026-10-26T10:19:46.277Z",
+      "source": "task-delta"
     },
     "docs/design/feature-progress/功能细项.md": {
       "description": "ORAFO 功能操作细项",
-      "tokens": 82414,
-      "hash": "8c96e30cc748bc34",
-      "size": 673010,
-      "mtimeMs": 1792619164692.2534,
-      "updatedAt": "2026-10-21T21:55:15.272Z",
-      "source": "manual-no-hooks"
+      "tokens": 251699,
+      "hash": "e4582a4e88466f42",
+      "size": 1006793,
+      "mtimeMs": 1793009984894.0906,
+      "updatedAt": "2026-10-26T10:19:46.281Z",
+      "source": "task-delta"
     },
     "docs/design/feature-progress/工程脑图.md": {
       "description": "ORAFO 工程脑图",
-      "tokens": 14659,
-      "hash": "a0f0e04d3e5b8807",
-      "size": 96308,
-      "mtimeMs": 1792619164690.7595,
-      "updatedAt": "2026-10-21T21:55:15.272Z",
-      "source": "manual-no-hooks"
+      "tokens": 29360,
+      "hash": "0376c5cdb30b0c7b",
+      "size": 117440,
+      "mtimeMs": 1793009984885.9202,
+      "updatedAt": "2026-10-26T10:19:46.279Z",
+      "source": "task-delta"
     },
     "web/components/council-observation.tsx": {
       "description": "SourceLink",
@@ -34442,141 +34443,13 @@
       "importance": 0.0044
     },
     "backend/internal/harness/http.go": {
-      "description": "HTTP handlers: writeJSON, writeError, decodeJSON",
-      "tokens": 8725,
-      "hash": "1b7f9c547a3f7be2",
-      "size": 35503,
-      "mtimeMs": 1792634913458.2654,
-      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "description": "Existing Runtime HTTP authorities and routes, including the narrow private original Run trace GET mount.",
+      "tokens": 10687,
+      "hash": "5c896832dd17a886",
+      "size": 43844,
+      "mtimeMs": 1793002093670.3816,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
       "source": "task-delta",
-      "symbols": [
-        {
-          "name": "Service",
-          "kind": "class",
-          "startLine": 23,
-          "endLine": 38,
-          "tokens": 186
-        },
-        {
-          "name": "NewService",
-          "kind": "fn",
-          "startLine": 39,
-          "endLine": 41,
-          "tokens": 48
-        },
-        {
-          "name": "SetAuthorize",
-          "kind": "fn",
-          "startLine": 42,
-          "endLine": 44,
-          "tokens": 33
-        },
-        {
-          "name": "SetProjectAccess",
-          "kind": "fn",
-          "startLine": 45,
-          "endLine": 45,
-          "tokens": 22
-        },
-        {
-          "name": "SetAssetLoader",
-          "kind": "fn",
-          "startLine": 46,
-          "endLine": 46,
-          "tokens": 21
-        },
-        {
-          "name": "writeJSON",
-          "kind": "fn",
-          "startLine": 47,
-          "endLine": 51,
-          "tokens": 54
-        },
-        {
-          "name": "writeError",
-          "kind": "fn",
-          "startLine": 52,
-          "endLine": 89,
-          "tokens": 418
-        },
-        {
-          "name": "decodeJSON",
-          "kind": "fn",
-          "startLine": 90,
-          "endLine": 102,
-          "tokens": 131
-        },
-        {
-          "name": "identity",
-          "kind": "fn",
-          "startLine": 103,
-          "endLine": 108,
-          "tokens": 58
-        },
-        {
-          "name": "access",
-          "kind": "fn",
-          "startLine": 109,
-          "endLine": 121,
-          "tokens": 117
-        },
-        {
-          "name": "accessibleRun",
-          "kind": "fn",
-          "startLine": 122,
-          "endLine": 178,
-          "tokens": 411
-        },
-        {
-          "name": "Handler",
-          "kind": "fn",
-          "startLine": 179,
-          "endLine": 524,
-          "tokens": 2778
-        },
-        {
-          "name": "CreateRunRequest",
-          "kind": "class",
-          "startLine": 525,
-          "endLine": 556,
-          "tokens": 642
-        },
-        {
-          "name": "createRun",
-          "kind": "fn",
-          "startLine": 557,
-          "endLine": 568,
-          "tokens": 72
-        },
-        {
-          "name": "createRunRequest",
-          "kind": "fn",
-          "startLine": 569,
-          "endLine": 868,
-          "tokens": 3398
-        },
-        {
-          "name": "closedResumeNeedsStart",
-          "kind": "fn",
-          "startLine": 869,
-          "endLine": 899,
-          "tokens": 326
-        },
-        {
-          "name": "DispatchOnce",
-          "kind": "fn",
-          "startLine": 900,
-          "endLine": 968,
-          "tokens": 797
-        },
-        {
-          "name": "DispatchLoop",
-          "kind": "fn",
-          "startLine": 969,
-          "endLine": 982,
-          "tokens": 79
-        }
-      ],
       "importance": 0.0044
     },
     "backend/internal/harness/method_execution_diff.go": {
@@ -35000,12 +34873,12 @@
       "importance": 0.0044
     },
     "backend/internal/httpapi/openapi.go": {
-      "description": "StringSchema",
-      "tokens": 9024,
-      "hash": "9991fe4ae8de2630",
-      "size": 36096,
-      "mtimeMs": 1792635708963.6833,
-      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "description": "Central implemented API schema/route registry including the metadata-only original Run trace contract.",
+      "tokens": 9909,
+      "hash": "5627cfa31659e9b7",
+      "size": 39635,
+      "mtimeMs": 1793002093672.1787,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -36557,11 +36430,11 @@
     },
     "docs/design/feature-details-production.json": {
       "description": "Task source or contract for integrated creation workflow",
-      "tokens": 88373,
-      "hash": "63674eb434be55b3",
-      "size": 561488,
-      "mtimeMs": 1792850195028.0154,
-      "updatedAt": "2026-10-24T13:58:30.039318+00:00",
+      "tokens": 154164,
+      "hash": "5da6c76cd5c45dd5",
+      "size": 616656,
+      "mtimeMs": 1793009981988.3408,
+      "updatedAt": "2026-10-26T10:19:46.266Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -36716,12 +36589,12 @@
       "importance": 0.0044
     },
     "web/components/canvas/workspace-activity.tsx": {
-      "description": "Task source or contract for integrated creation workflow",
-      "tokens": 7395,
-      "hash": "29957ac45aa9c462",
-      "size": 32736,
-      "mtimeMs": 1792635709080.9714,
-      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "description": "Project creation process/version/share view with original Run trace links; frozen history stays read-only and current navigation is independently verified.",
+      "tokens": 7695,
+      "hash": "a808cc67b6df31d2",
+      "size": 33952,
+      "mtimeMs": 1793001972398.5486,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -36746,32 +36619,32 @@
       "importance": 0.0044
     },
     "web/components/timeline/film-timeline.tsx": {
-      "description": "Task source or contract for integrated creation workflow",
-      "tokens": 5445,
-      "hash": "47e7049b89063602",
-      "size": 22439,
-      "mtimeMs": 1792635709085.3042,
-      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "description": "Existing real editing timeline with exact current usage location from fresh Run proof; locating stays separate from node adoption and editing.",
+      "tokens": 7683,
+      "hash": "d143b076b7786018",
+      "size": 31562,
+      "mtimeMs": 1793003897795.298,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
       "source": "task-delta",
       "importance": 0.0044
     },
     "web/components/timeline/timeline-edit-tools.tsx": {
-      "description": "Task source or contract for integrated creation workflow",
-      "tokens": 2121,
-      "hash": "edb8f6344f80a9d5",
-      "size": 9249,
-      "mtimeMs": 1792635709086.3389,
-      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "description": "Existing precision timeline tools with original usage/input binding, quota-safe checkpointing and fresh explicit reread guards.",
+      "tokens": 3637,
+      "hash": "85bb3a6240c01b2a",
+      "size": 16003,
+      "mtimeMs": 1793001862782.1394,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
       "source": "task-delta",
       "importance": 0.0044
     },
     "web/components/workbench.tsx": {
-      "description": "Task source or contract for integrated creation workflow",
-      "tokens": 53208,
-      "hash": "69685f598aeb8693",
-      "size": 220072,
-      "mtimeMs": 1792635709088.1204,
-      "updatedAt": "2026-10-22T02:35:21.480765+00:00",
+      "description": "Existing creation workbench with scoped original Run/Take trace entry points and fresh session/focus guarded entity and usage navigation.",
+      "tokens": 65667,
+      "hash": "49204622148760c9",
+      "size": 271293,
+      "mtimeMs": 1793004190499.3147,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
       "source": "task-delta",
       "importance": 0.0044
     },
@@ -37832,6 +37705,256 @@
       "size": 37341,
       "mtimeMs": 1792921616080.8552,
       "updatedAt": "2026-10-25T09:51:51.012Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/data/run_trace_proof.go": {
+      "description": "Read-only original asset.import mutation/event and complete take.select canonical proof reader; never a new execution receipt or admission.",
+      "tokens": 1047,
+      "hash": "5cb435c48a4a4f28",
+      "size": 4185,
+      "mtimeMs": 1793001629095.5916,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/harness/run_trace.go": {
+      "description": "Current-author Run trace resolver with actual-attempt/Sink proof, current Take/clip usage, original node/Production pointers, total row budget and fresh reply fences.",
+      "tokens": 4341,
+      "hash": "a426c8ca0dd7c49e",
+      "size": 17933,
+      "mtimeMs": 1793001629097.184,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/harness/run_trace_http.go": {
+      "description": "Strict private GET of one original Run trace, exact project/branch/author identity and post-read original authority/header checks.",
+      "tokens": 548,
+      "hash": "6f348f8f6d36a21b",
+      "size": 2240,
+      "mtimeMs": 1793001629096.122,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/harness/run_trace_types.go": {
+      "description": "Body-free typed Run trace metadata, proven registration/adoption pointers and actual clip tick/timebase/rate fields.",
+      "tokens": 760,
+      "hash": "21c61e7524dfe66d",
+      "size": 3040,
+      "mtimeMs": 1793001629096.6543,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/harness/run_trace_test.go": {
+      "description": "Strict scope/body-free projection, actual output identity and shared 5000-row trace budget boundary tests.",
+      "tokens": 731,
+      "hash": "d525167787416f1b",
+      "size": 2921,
+      "mtimeMs": 1793001629096.6543,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/harness/run_trace_pg_test.go": {
+      "description": "Real PostgreSQL registration/private-author proof, tamper and source/node/Production/Take/clip reply-fence negatives plus one-connection trace checks.",
+      "tokens": 2975,
+      "hash": "7a36b05bb7bcd7e3",
+      "size": 11897,
+      "mtimeMs": 1793001629102.1,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/run_trace_openapi.go": {
+      "description": "Public contract for the private read-only Run trace GET; no conversation, prompt, execution request or media URL projection.",
+      "tokens": 614,
+      "hash": "ce5470ef01c232f3",
+      "size": 2454,
+      "mtimeMs": 1793001629101.5837,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/run_trace_openapi_test.go": {
+      "description": "Exact Run trace JSON/OpenAPI fields, GET-only route and absence of private or invented fields.",
+      "tokens": 242,
+      "hash": "9ced2d4c13bd9f6c",
+      "size": 967,
+      "mtimeMs": 1793001629099.965,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "backend/internal/httpapi/creation_trace_browser_pg_test.go": {
+      "description": "Isolated actual Runtime/Activities/Meter/Sink image candidate, explicit adoption/current usage, read-only trace and browser fixture acceptance.",
+      "tokens": 4483,
+      "hash": "76e7d811291828b6",
+      "size": 18004,
+      "mtimeMs": 1793001528221.609,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "e2e/creation-trace.integration.config.ts": {
+      "description": "Task-owned isolated browser acceptance configuration for original Run, candidate and current timeline trace navigation.",
+      "tokens": 208,
+      "hash": "48cdd095e7f07604",
+      "size": 832,
+      "mtimeMs": 1793000648684.4412,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "e2e/creation-trace.integration.spec.ts": {
+      "description": "Real-page original Run/Take/current usage navigation; two original GET response losses expose a genuine read error before explicit same-ID recovery, with no creative redispatch.",
+      "tokens": 4181,
+      "hash": "a7e64cc0538a3eb0",
+      "size": 17311,
+      "mtimeMs": 1793005293609.44,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/run-trace.ts": {
+      "description": "Strict scoped metadata-only Run trace GET client, safe int64 event IDs, expected Take proofs and fresh original usage/entity navigation.",
+      "tokens": 1984,
+      "hash": "29fb5fb21258c627",
+      "size": 8276,
+      "mtimeMs": 1793000714555.4102,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/run-trace.test.ts": {
+      "description": "Exact identity/proof, safe event sequence, unavailable source, fresh usage and no-dispatch unknown navigation regressions.",
+      "tokens": 3375,
+      "hash": "4012e726a87e5928",
+      "size": 13693,
+      "mtimeMs": 1793001817564.5125,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/run-trace-render.test.ts": {
+      "description": "Read-only trace presentation tests keeping registration, historical adoption, current selection and real usage distinct.",
+      "tokens": 1025,
+      "hash": "24b998588199f97d",
+      "size": 4378,
+      "mtimeMs": 1793000781585.9644,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/run-trace-dialog.tsx": {
+      "description": "Private metadata-only original Run trace dialog with explicit fresh navigation and no generation, adoption or replay controls.",
+      "tokens": 2386,
+      "hash": "98f7984c98b409a4",
+      "size": 10395,
+      "mtimeMs": 1793000781583.667,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/run-trace-dialog.css": {
+      "description": "Scoped readable layout for original Run trace metadata, current use and unavailable-source presentation.",
+      "tokens": 826,
+      "hash": "a11baabc27818e26",
+      "size": 3302,
+      "mtimeMs": 1793000714556.4185,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/run-trace-context.ts": {
+      "description": "Synchronous session and captured scope/focus generation guards for late original Run navigation, including dialog-clear continuations.",
+      "tokens": 336,
+      "hash": "965af16ea9832192",
+      "size": 1344,
+      "mtimeMs": 1793004052356.1438,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/run-trace-context.test.ts": {
+      "description": "Session, route, dialog-clear and competing focus continuation regressions for original Run navigation.",
+      "tokens": 1381,
+      "hash": "2ba004c12116b3ec",
+      "size": 5524,
+      "mtimeMs": 1793004190500.4011,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/timeline-tools-binding.test.ts": {
+      "description": "Real draft quota/checkpoint failures retain A, refuse stale B previews/confirmation and require explicit successful reread before rebinding.",
+      "tokens": 1948,
+      "hash": "09a775d6c84a9b8e",
+      "size": 7924,
+      "mtimeMs": 1793001862784.8184,
+      "updatedAt": "2026-10-26T08:57:24.914Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/canvas/candidate-preview.tsx": {
+      "description": "Existing candidate media preview with original Take trace entry; viewing provenance never adopts or redispatches a result.",
+      "tokens": 631,
+      "hash": "0a02d1379440cab9",
+      "size": 2613,
+      "mtimeMs": 1793002264480.2917,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/canvas/canvas-node.tsx": {
+      "description": "Existing canvas node rendering and action plumbing, including scoped original candidate/Run trace navigation.",
+      "tokens": 4891,
+      "hash": "2f3d264905e36158",
+      "size": 20171,
+      "mtimeMs": 1793002264481.3662,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/canvas/generation-history.css": {
+      "description": "Existing generation-history presentation with scoped original-source trace controls.",
+      "tokens": 3773,
+      "hash": "2018a7d4742cf4a0",
+      "size": 15089,
+      "mtimeMs": 1793002264484.0112,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/components/canvas/generation-history.tsx": {
+      "description": "Existing generation history with original Run/Take source entry points, preserving private scope and current selection boundaries.",
+      "tokens": 2902,
+      "hash": "1c0e5fcbef3e1239",
+      "size": 12307,
+      "mtimeMs": 1793002264482.9087,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/timeline-location.ts": {
+      "description": "Exact read-only current clip locator requiring the original usage ID, Take and revision; never substitutes a same-entity clip.",
+      "tokens": 311,
+      "hash": "83fd8092bd165285",
+      "size": 1243,
+      "mtimeMs": 1793002162524.85,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
+      "source": "task-delta",
+      "importance": 0.0044
+    },
+    "web/lib/orafo/timeline-location.test.ts": {
+      "description": "Exact usage/Take/revision location and changed or removed clip rejection regressions.",
+      "tokens": 585,
+      "hash": "c88ca74e2b0bf0dd",
+      "size": 2339,
+      "mtimeMs": 1793002162526.0588,
+      "updatedAt": "2026-10-26T09:06:37.422Z",
       "source": "task-delta",
       "importance": 0.0044
     }

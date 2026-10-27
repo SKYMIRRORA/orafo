@@ -14,6 +14,7 @@ func TestDramaHTTPAllNewRoutesRequireSessionBeforeReadingInput(t *testing.T) {
 	s := NewService(nil, nil, nil)
 	for _, request := range []struct{ method, path string }{
 		{"GET", "/drama-agents/v1/catalog"},
+		{"POST", "/drama-agents/v1/plan-proposals/validate"},
 		{"POST", "/drama-agents/v1/plans/prepare"},
 		{"POST", "/drama-agents/v1/plans"},
 		{"GET", "/drama-agents/v1/prepares/command-1"},

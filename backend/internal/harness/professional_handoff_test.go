@@ -40,13 +40,21 @@ func TestProfessionalHandoffPrepareOnlyRegisteredPair(t *testing.T) {
 			}
 		})
 	}
+	// CandidateReview v1 now supports an explicit complete recheck. Syntax may
+	// accept real finding identities; the database still proves their exact
+	// original producer/reviewer scope before any new task is admitted.
+	recheck := in
+	recheck.RecheckFindingIDs = []string{uuid.NewString()}
+	if _, err := validateDramaPrepare(recheck); err != nil {
+		t.Fatal("explicit professional recheck syntax regressed", err)
+	}
 	for _, mutate := range []struct {
 		name string
 		fn   func(*DramaPrepareRequest)
 	}{
 		{"no_plan", func(r *DramaPrepareRequest) { r.PlanID = "" }},
 		{"invalid_artifact", func(r *DramaPrepareRequest) { r.CandidateArtifactID = "fake" }},
-		{"recheck", func(r *DramaPrepareRequest) { r.RecheckFindingIDs = []string{uuid.NewString()} }},
+		{"invalid_recheck_identity", func(r *DramaPrepareRequest) { r.RecheckFindingIDs = []string{"not-a-finding-id"} }},
 		{"rework", func(r *DramaPrepareRequest) { r.ReplaceTaskID, r.ReworkReceiptID = uuid.NewString(), uuid.NewString() }},
 	} {
 		t.Run(mutate.name, func(t *testing.T) {
@@ -74,7 +82,11 @@ func TestProfessionalHandoffReadRequiresBothActualSources(t *testing.T) {
 		t.Fatal("candidate read lost complete typed original", err)
 	}
 	payload := func(refs, reads []string) json.RawMessage {
-		return marshal(map[string]any{"evidence": map[string]any{"sourceRefIds": refs, "readReceiptIds": reads}})
+		result := professionalPayloadFixtures(t)["script_reviewer"]
+		result["findings"] = []any{}
+		result["candidateReview"] = map[string]any{"schemaVersion": 1, "reviewerTaskType": professionalReviewerTask, "subjectTaskType": professionalWriterTask, "reviewedRefId": "candidate-source", "resolutions": []any{}}
+		result["evidence"] = map[string]any{"sourceRefIds": refs, "readReceiptIds": reads}
+		return marshal(result)
 	}
 	refs := []string{"professional-source", "candidate-source"}
 	valid := payload(refs, []string{"read-native", "read-candidate"})

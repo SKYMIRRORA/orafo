@@ -5,17 +5,18 @@ import "time"
 // The conversation is an owner-private message aggregate. Runtime Run remains
 // the sole execution state machine; the browser cannot write execution facts.
 type PersonalAgentBindingV1 struct {
-	SchemaVersion   int              `json:"schemaVersion"`
-	ConversationID  string           `json:"conversationId"`
-	MessageID       string           `json:"messageId"`
-	UseMemories     bool             `json:"useMemories"`
-	ProfileRevision int64            `json:"profileRevision"`
-	MemoryRevisions map[string]int64 `json:"memoryRevisions"`
-	MemoryEpoch     int64            `json:"memoryEpoch"`
-	ProjectID       string           `json:"projectId,omitempty"`
-	BranchID        string           `json:"branchId,omitempty"`
-	TargetObjectID  string           `json:"targetObjectId,omitempty"`
-	TargetRevision  int64            `json:"targetRevision,omitempty"`
+	SchemaVersion     int              `json:"schemaVersion"`
+	LoopPolicyVersion int              `json:"loopPolicyVersion,omitempty"`
+	ConversationID    string           `json:"conversationId"`
+	MessageID         string           `json:"messageId"`
+	UseMemories       bool             `json:"useMemories"`
+	ProfileRevision   int64            `json:"profileRevision"`
+	MemoryRevisions   map[string]int64 `json:"memoryRevisions"`
+	MemoryEpoch       int64            `json:"memoryEpoch"`
+	ProjectID         string           `json:"projectId,omitempty"`
+	BranchID          string           `json:"branchId,omitempty"`
+	TargetObjectID    string           `json:"targetObjectId,omitempty"`
+	TargetRevision    int64            `json:"targetRevision,omitempty"`
 }
 
 type PersonalConversation struct {

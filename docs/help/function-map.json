@@ -2218,26 +2218,17 @@
       "id": "blank-smart-edit-node-entry-gap",
       "articleId": "editing-and-delivery",
       "entry": "空白画布 → 智能剪辑 → 智能剪辑节点上的打开时间线",
-      "capability": "空白画布入口创建 kind=poster 的智能剪辑节点；NodePrompt 显示打开时间线按钮，但 Workbench 只给非 poster 传 onOpenTimeline，故这条按钮未接动作。正文明确此边界并提供添加菜单逐帧拉片/默认模式作为已接通替代入口。",
-      "successReadback": [],
+      "capability": "智能剪辑poster节点的底部“打开时间线”已传入原只读openTimeline；与添加菜单入口一样打开既有时间线，不自动assemble、生成或采用。",
+      "successReadback": [
+        "时间线面板实际可见，原未发送输入与快照保留；1280/390/320三宽真实页面通过"
+      ],
       "boundaries": [
-        "不能把新节点上的按钮当成可用剪辑入口。",
-        "新增节点不生成视频。"
+        "仅识别为智能剪辑的poster和原非poster路径可用；普通图片不借此增加时间线入口。",
+        "打开和添加节点不生成视频、不自动编排素材或采用。",
+        "隔离普通App真实组件专项，不当共享部署/真实媒体剪辑或用户视觉验收。"
       ],
       "effects": [],
       "sources": [
-        {
-          "path": "web/components/canvas/canvas-start.tsx",
-          "line": 20
-        },
-        {
-          "path": "web/components/workbench.tsx",
-          "line": 1459
-        },
-        {
-          "path": "web/components/workbench.tsx",
-          "line": 2583
-        },
         {
           "path": "web/lib/orafo/node-studio.ts",
           "line": 20
@@ -2247,12 +2238,8 @@
           "line": 358
         },
         {
-          "path": "web/components/canvas/node-prompt.tsx",
-          "line": 362
-        },
-        {
           "path": "web/components/workbench.tsx",
-          "line": 3008
+          "line": 3146
         }
       ],
       "evidence": {
@@ -2261,12 +2248,16 @@
           "delivery"
         ],
         "sourceVerified": true,
-        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
-        "uiReadOnlyObserved": false,
-        "uiObservationIds": [],
+        "sourceVerification": "2026-10-26 canonical窄修；旧三宽真实红与新同包三宽只读绿分别保留，范围见R-1021-15-edit-node-timeline固定交接。",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "e2e/edit-node-timeline.spec.ts:1280",
+          "e2e/edit-node-timeline.spec.ts:390",
+          "e2e/edit-node-timeline.spec.ts:320"
+        ],
         "businessWriteTested": false,
         "unverified": [
-          "空白画布新建节点及按钮无动作尚未在真实页面复现；父代理已获源码断点。"
+          "共享部署、实际媒体精剪持久化与作品质量未随入口专项通过。"
         ]
       }
     },

@@ -39,7 +39,7 @@ export default defineConfig(({ command, mode }) => {
    __ORAFO_DISPLAY__: JSON.stringify(release.display),
   },
   resolve: { alias: { "@": root } },
-  server: { port: 5173, proxy: apiProxy, fs: { allow: [searchForWorkspaceRoot(root), helpFontRoot], deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local/**', '**/backend/**', '**/.superpowers/**', repositoryCodexFiles] } },
+  server: { ...(process.env.ORAFO_DEV_HOST ? { host: process.env.ORAFO_DEV_HOST } : {}), port: 5173, proxy: apiProxy, fs: { allow: [searchForWorkspaceRoot(root), helpFontRoot], deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/.local/**', '**/backend/**', '**/.superpowers/**', repositoryCodexFiles] } },
   preview: { proxy: apiProxy },
   test: { environment: "node", include: ["lib/**/*.test.ts"] },
  };

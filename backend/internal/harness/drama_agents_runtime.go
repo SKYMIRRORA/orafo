@@ -59,6 +59,7 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 			return out, invocationError("DRAMA_TEAM_REQUIRED", "专业任务需要明确启用的固定配置")
 		}
 		professional += "\nRequired professional task: " + definition.Instructions
+		professional += professionalReviewInstructions(binding)
 	}
 	if binding.TaskType == "script.recheck" {
 		professional += " Independently recheck candidate-script against every frozen drama_finding diagnostic and its recheckRule. Cite the actual candidate read receipts and include every candidate block in reviewScope. This batch resolves the whole fixed finding set together: use the persistent diagnostic IDs, not the report's local findingId. Emit exactly all fixed IDs in resolvedFindingIds only when every criterion is supported, with no new findings, omitted targets or unresolved items; otherwise leave resolvedFindingIds empty and explain remaining problems. A professional recheck decision never adopts or saves the user's original manuscript."

@@ -133,7 +133,7 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 	if busy {
 		return Run{}, false, personalError("PERSONAL_CONVERSATION_BUSY", "这段对话还有未结束的请求，请先继续或停止原运行")
 	}
-	binding := &PersonalAgentBindingV1{SchemaVersion: 1, ConversationID: conversation, MessageID: in.ID, UseMemories: in.UseMemories == nil || *in.UseMemories, MemoryRevisions: map[string]int64{}, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID}
+	binding := &PersonalAgentBindingV1{SchemaVersion: 1, LoopPolicyVersion: 1, ConversationID: conversation, MessageID: in.ID, UseMemories: in.UseMemories == nil || *in.UseMemories, MemoryRevisions: map[string]int64{}, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID}
 	if in.ProjectID != "" {
 		var projectBranch string
 		if e = tx.QueryRow(ctx, `SELECT branch_id::text FROM projects WHERE id::text=$1 AND workspace_id::text=$2 FOR SHARE`, in.ProjectID, scope.WorkspaceID).Scan(&projectBranch); e != nil {
@@ -166,7 +166,7 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 	scope.BranchID = ""
 	scope.ObjectIDs = []string{}
 	scope.AllowGeneration = false
-	scope.AllowedTools = []string{"project_list", "current_project_read", "current_runs_read", "image_propose"}
+	scope.AllowedTools = []string{"project_list", "current_project_read", "current_objects_list", "current_object_read", "conversation_history_read", "current_runs_read", "image_propose"}
 	if binding.ProjectID != "" {
 		scope.AllowedTools = append(scope.AllowedTools, "sandbox_report_read")
 	}
@@ -249,6 +249,9 @@ func (r *Repository) personalRunOwner(ctx context.Context, scope Scope, run Run)
 	return nil
 }
 func (r *Repository) preparePersonalAttempt(ctx context.Context, run Run, a Attempt) (bool, error) {
+	if e := validatePersonalLoopPolicy(run); e != nil {
+		return false, e
+	}
 	tx, e := r.Pool.Begin(ctx)
 	if e != nil {
 		return false, e
@@ -275,6 +278,9 @@ func (r *Repository) preparePersonalAttempt(ctx context.Context, run Run, a Atte
 				return false, personalError("PERSONAL_MEMORY_REVOKED", "本轮引用的记忆已被撤回，不会继续发送旧内容")
 			}
 		}
+	}
+	if e = r.lockPersonalContextObjectSourcesTx(ctx, tx, run, a.Render.Messages, a.Render.Sources); e != nil {
+		return false, e
 	}
 	if e = r.lockPersonalSandboxReportsTx(ctx, tx, run, a.Render.PersonalSandboxReports); e != nil {
 		return false, e

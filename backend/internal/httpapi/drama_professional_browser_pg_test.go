@@ -185,6 +185,10 @@ func runProfessionalBrowserFixture(t *testing.T, confirmedContext bool) {
 				refs = append(refs, "candidate-source")
 				receipts = append(receipts, candidateReadReceipt)
 			}
+			if candidateRequired && definition.RoleID == "script_reviewer" {
+				payload["findings"] = []any{}
+				payload["candidateReview"] = domain.Row{"schemaVersion": 1, "reviewerTaskType": "professional.script_reviewer", "subjectTaskType": "professional.episode_writer", "reviewedRefId": "candidate-source", "resolutions": []any{}}
+			}
 			payload["evidence"] = domain.Row{"sourceRefIds": refs, "readReceiptIds": receipts}
 			if confirmedContext && definition.RoleID == "episode_writer" {
 				payload["summary"] = "本次待审文字建议使用 " + knowledgeCanary + " 和 " + memoryCanary + "，仍需人工采用。"
