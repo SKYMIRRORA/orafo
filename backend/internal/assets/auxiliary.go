@@ -61,7 +61,17 @@ func (s *Service) RegisterAuxiliaryInBranch(ctx context.Context, p data.Principa
 	if len(name) > 300 {
 		return out, domain.E("invalid_argument", "蒙版名称过长")
 	}
-	row, e := s.PrepareArchive(ctx, p, name, sum, size, temp)
+	var row domain.Row
+	var stage *StagedArchive
+	if quotaPublication(ctx) {
+		stage, e = s.StageArchive(ctx, p, name, sum, size, temp)
+		if e == nil {
+			defer stage.Discard()
+			row = stage.Metadata()
+		}
+	} else {
+		row, e = s.PrepareArchive(ctx, p, name, sum, size, temp)
+	}
 	if e != nil {
 		return out, e
 	}
@@ -79,7 +89,12 @@ func (s *Service) RegisterAuxiliaryInBranch(ctx context.Context, p data.Principa
 	assetID := uuid.NewSHA1(uuid.NameSpaceURL, []byte(commandID+":asset")).String()
 	row["id"] = assetID
 	payload, _ := json.Marshal(domain.Row{"asset": row})
-	_, e = s.Store.Execute(ctx, p, domain.Command{CommandID: commandID, Type: "asset.auxiliary", SchemaVersion: 1, WorkspaceID: p.WorkspaceID, ProjectID: projectID, BranchID: snap.Project.BranchID, Actor: domain.Actor{Kind: "user", ID: p.UserID}, Scope: domain.Scope{EntityIDs: []string{}}, ExpectedRevisions: map[string]int64{}, Payload: payload, CorrelationID: operationID})
+	command := domain.Command{CommandID: commandID, Type: "asset.auxiliary", SchemaVersion: 1, WorkspaceID: p.WorkspaceID, ProjectID: projectID, BranchID: snap.Project.BranchID, Actor: domain.Actor{Kind: "user", ID: p.UserID}, Scope: domain.Scope{EntityIDs: []string{}}, ExpectedRevisions: map[string]int64{}, Payload: payload, CorrelationID: operationID}
+	if stage != nil {
+		_, e = s.Store.ExecuteAssetUploadWithPublisher(ctx, p, command, stage.Publish)
+	} else {
+		_, e = s.Store.Execute(ctx, p, command)
+	}
 	if e != nil {
 		return out, e
 	}

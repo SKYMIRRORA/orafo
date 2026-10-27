@@ -12,6 +12,12 @@ const clone = <T,>(value: T): T => structuredClone(value);
 const source = () => new File(["hello world"], "voice.wav", { type: "audio/wav" });
 const snapshot = { project: { id:"project", branchId:"branch", boardId:"board", timelineId:"timeline", name:"测试", kind:"image", description:"", tags:[], revision:1 }, brief:{id:"brief",revision:1}, entities:[], takes:[], assets:[], boardItems:[], relations:[] } as unknown as Snapshot;
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(done => { resolve = done; });
+  return { promise, resolve };
+}
+
 function uploadServer(options: { lost?: "create" | "part" | "complete"; unconfirmed?: boolean } = {}) {
   let current: LibraryUpload | undefined;
   let lost = false;
@@ -71,7 +77,7 @@ describe("media source identity",()=>{
 });
 
 describe("verified resumable media upload",()=>{
-  beforeEach(()=>{vi.mocked(getSnapshot).mockResolvedValue(snapshot);vi.mocked(sendCommand).mockReset();});
+  beforeEach(()=>{vi.mocked(getSnapshot).mockReset().mockResolvedValue(snapshot);vi.mocked(sendCommand).mockReset();});
   it("sends exact source and per-part hashes, then leaves the native take unselected",async()=>{
     const server=uploadServer();
     const result=await uploadLibraryFile({file:source(),projectId:"project",branchId:"branch",session,transport:server.transport});
@@ -118,6 +124,45 @@ describe("verified resumable media upload",()=>{
     expect(vi.mocked(sendCommand).mock.calls[0][2]).toMatchObject({type:"entity.create",payload:{type:"reference",title:"notes.txt"}});
     const command=vi.mocked(sendCommand).mock.calls[0][2];
     expect(server.calls.find(call=>call.path==="/uploads")?.body).toMatchObject({entityId:command.payload.id,kind:"text"});
+  });
+  it("does not create a reference or upload when paused during the original snapshot read",async()=>{
+    const server=uploadServer(),controller=new AbortController(),reading=deferred<Snapshot>();
+    vi.mocked(getSnapshot).mockReturnValueOnce(reading.promise);
+    const outcome=uploadLibraryFile({file:new File(["source notes"],"notes.txt",{type:"text/plain"}),projectId:"project",branchId:"branch",session,transport:server.transport,signal:controller.signal}).catch(error=>error);
+    await vi.waitFor(()=>expect(getSnapshot).toHaveBeenCalledOnce());
+    controller.abort();reading.resolve(snapshot);
+    expect(await outcome).toMatchObject({name:"AbortError"});
+    expect(sendCommand).not.toHaveBeenCalled();
+    expect(server.calls.filter(call=>call.method!=="GET")).toEqual([]);
+  });
+  it("keeps the original reference command but does not start an upload when paused during that command",async()=>{
+    const server=uploadServer(),controller=new AbortController(),writing=deferred<Awaited<ReturnType<typeof sendCommand>>>();
+    vi.mocked(sendCommand).mockReturnValueOnce(writing.promise);
+    const outcome=uploadLibraryFile({file:new File(["source notes"],"notes.txt",{type:"text/plain"}),projectId:"project",branchId:"branch",session,transport:server.transport,signal:controller.signal}).catch(error=>error);
+    await vi.waitFor(()=>expect(sendCommand).toHaveBeenCalledOnce());
+    const command=vi.mocked(sendCommand).mock.calls[0][2];
+    controller.abort();writing.resolve({} as Awaited<ReturnType<typeof sendCommand>>);
+    expect(await outcome).toMatchObject({name:"AbortError"});
+    expect(sendCommand).toHaveBeenCalledOnce();
+    expect(vi.mocked(sendCommand).mock.calls[0][2]).toBe(command);
+    expect(command).toMatchObject({type:"entity.create",payload:{id:expect.any(String),type:"reference"}});
+    expect(server.calls.filter(call=>call.method!=="GET")).toEqual([]);
+  });
+  it("preserves the original upload and confirmed parts when paused at the checking handoff",async()=>{
+    const server=uploadServer(),controller=new AbortController();
+    const outcome=uploadLibraryFile({file:source(),projectId:"project",branchId:"branch",session,transport:server.transport,signal:controller.signal,onProgress:progress=>{if(progress.phase==="checking")controller.abort();}}).catch(error=>error);
+    expect(await outcome).toMatchObject({name:"AbortError"});
+    const original=server.state();
+    expect(original).toMatchObject({state:"uploading",receivedBytes:11});
+    expect(server.calls.filter(call=>call.path==="/uploads")).toHaveLength(1);
+    expect(server.calls.filter(call=>call.method==="PUT")).toHaveLength(3);
+    expect(server.calls.filter(call=>call.path.endsWith("/complete"))).toEqual([]);
+    expect(server.calls.filter(call=>call.path.endsWith("/cancel"))).toEqual([]);
+    const resumed=await uploadLibraryFile({file:source(),projectId:"project",branchId:"branch",session,transport:server.transport,resume:original});
+    expect(resumed).toMatchObject({id:original.id,state:"completed"});
+    expect(server.calls.filter(call=>call.path==="/uploads")).toHaveLength(1);
+    expect(server.calls.filter(call=>call.method==="PUT")).toHaveLength(3);
+    expect(server.calls.filter(call=>call.path.endsWith("/complete"))).toHaveLength(1);
   });
   it("cancels the real upload session without touching any take",async()=>{
     const server=uploadServer();const controller=new AbortController();

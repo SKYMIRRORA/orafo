@@ -1454,3 +1454,5 @@ budget_tokens: 2000
 - [2026-10-27 R14协调] 跨聊天消息先核真实userMessage授权；同为122迁移/805路由不代表私有兼容后端行为相同。多个活跃发布须以actual source tuple串行窄叠，不凭旧verified.json、IPv4 Vite拒绝或旧停点动作恢复服务；只一个生命周期/apply操作方，业务新工作室等明确ready后再创建。
 
 - [2026-10-27 R14] 原.env文件不能代表完整原进程授权配置；已批准的developer精确名单可能仅在旧进程临时env。快照/恢复需核原授权记录和实际机制，恢复仅该ID且保持普通与Bearer非developer、原套餐/费用和自动循环不扩。未启用的私有env/plan准备不能报权限已恢复。
+
+- [2026-10-27 C4] 别名晚出现仍可能指向未合的真实安全源；b6/23c必须按固定对象读，不能用同名旧综合结论替代。文件发布要位于全部SQL已知拒绝之后；未知外部/commit不删原CAS。no-store须在真实WriteHeader/Result上验证416，不能只看Recorder.Header。Zod4.6.7单双参record实际均支持，不沿旧版经验虚构兼容错误。

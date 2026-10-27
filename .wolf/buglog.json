@@ -21408,6 +21408,81 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T04:43:05.791Z"
+    },
+    {
+      "id": "r1027-private-file-fresh-cache",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Private file responses used a one-hour fresh private cache and ServeContent could clear cache policy on errors.",
+      "file": "backend/internal/httpapi/server.go; asset_file_response.go",
+      "root_cause": "A client could reuse fresh private content without a new authorization request; 416 rewrites headers.",
+      "fix": "Add a writer that restores no-store at actual header emission; test Result headers, ranges, conditional requests, HEAD and IfRange, another user and revoked membership.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-upload-publication-before-quota",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Legacy upload or mask could publish bytes before SQL permission/branch/quota rejection.",
+      "file": "backend/internal/assets/upload_publication.go; backend/internal/data/asset_upload_publication.go",
+      "root_cause": "File/S3 effects preceded the authoritative Execute transaction.",
+      "fix": "Stage bytes first, finish known SQL validation and quota before publication, roll back known failure, preserve original CAS/operation on uncertain outcomes; keep resumable accounting path.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-cli-timer-overflow",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Very large wait intervals could be converted by Node timers to rapid one-millisecond polls.",
+      "file": "packages/cli/src/workflows.mjs; intent-store.mjs",
+      "root_cause": "Safe integers can still exceed the timer signed32-bit bound.",
+      "fix": "Validate timeout/poll upper bound before requests; retain current locks. Real old-source red and66 focused green checks kept.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-message-compose-navigation-loss",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Unsubmitted message edits were lost across navigation or could be affected by stale async owner responses.",
+      "file": "web/components/platform-messages.tsx; web/lib/orafo/message-compose-draft.ts",
+      "root_cause": "Only in-flight write identity was journaled; compose input and original CAS baseline were component-local.",
+      "fix": "Use scoped existing editor draft store, frame/namespace fencing and original-result precedence; never restore publish approval.33 unit and14 isolated browser cases cover recovery/identity/CAS.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
+    },
+    {
+      "id": "r1027-media-pause-following-write",
+      "timestamp": "2026-10-27T05:32:48.772Z",
+      "error_message": "Pausing during reference creation or a progress callback could still dispatch the next upload write.",
+      "file": "web/lib/orafo/media-library.ts",
+      "root_cause": "Abort state was not rechecked at every new mutation boundary.",
+      "fix": "Check after awaited snapshot/accepted reference and progress callback before next request, preserving the accepted original command.",
+      "tags": [
+        "R-1026-07",
+        "R-1027-01",
+        "security"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T05:32:48.772Z"
     }
   ]
 }

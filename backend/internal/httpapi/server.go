@@ -656,7 +656,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 			fail(w, r, domain.E("invalid_argument", "辅助上传只接受 purpose=mask、sourceAssetId，不接受 entityId"))
 			return
 		}
-		asset, e := s.Assets.RegisterAuxiliaryInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("sourceAssetId"), op, h.Filename, f)
+		asset, e := s.Assets.RegisterUploadAuxiliaryInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("sourceAssetId"), op, h.Filename, f)
 		if e != nil {
 			fail(w, r, e)
 			return
@@ -664,7 +664,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		respond(w, 201, domain.Row{"asset": asset, "take": nil, "entityId": nil})
 		return
 	}
-	asset, take, e := s.Assets.RegisterOperationInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("entityId"), op, h.Filename, h.Header.Get("Content-Type"), f)
+	asset, take, e := s.Assets.RegisterUploadOperationInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("entityId"), op, h.Filename, h.Header.Get("Content-Type"), f)
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -672,6 +672,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 	respond(w, 201, domain.Row{"asset": asset, "take": take, "entityId": take.EntityID})
 }
 func (s *Server) assetFile(w http.ResponseWriter, r *http.Request) {
+	w = &privateAssetFileWriter{ResponseWriter: w}
 	p, _ := Principal(r)
 	a, e := s.Store.Asset(r.Context(), p, chi.URLParam(r, "assetID"))
 	if e != nil {
@@ -703,7 +704,7 @@ func (s *Server) assetFile(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": domain.String(a, "name")}))
 		w.Header().Set("Content-Security-Policy", "sandbox")
 	}
-	w.Header().Set("Cache-Control", "private, max-age=3600")
+	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("ETag", "\""+domain.String(a, "sha256")+"\"")
 	http.ServeContent(w, r, domain.String(a, "name"), stat.ModTime(), f)
 }

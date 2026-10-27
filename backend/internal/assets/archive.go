@@ -98,17 +98,19 @@ func (a *StagedArchive) Publish(ctx context.Context) error {
 	}
 	lock, _ := s.cacheLocks.LoadOrStore(a.key, &sync.Mutex{})
 	mu := lock.(*sync.Mutex)
-	mu.Lock()
+	if e = lockCacheContext(ctx, mu); e != nil {
+		return e
+	}
 	defer mu.Unlock()
 	if e = os.MkdirAll(filepath.Dir(dest), 0700); e != nil {
 		return e
 	}
-	existing, size, err := objectstore.HashFile(dest)
+	existing, size, err := objectstore.HashFileContext(ctx, dest)
 	if err == nil && (existing != a.hash || size != a.size) {
 		return domain.E("checksum_mismatch", "已有缓存损坏，导入停止以保留故障现场")
 	}
 	if errors.Is(err, os.ErrNotExist) {
-		stagedHash, stagedSize, verifyErr := objectstore.HashFile(a.temp)
+		stagedHash, stagedSize, verifyErr := objectstore.HashFileContext(ctx, a.temp)
 		if verifyErr != nil {
 			return verifyErr
 		}

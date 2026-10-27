@@ -78,3 +78,13 @@ Windows 修复后仍提示的模块公告是 [GO-2026-5932](https://pkg.go.dev/v
 Temporal 当前连接默认仍依赖本机地址/网络边界，没有据源码连接参数证明远程共享集群已启用 TLS/mTLS。本轮没有改真实集群、namespace 或原运行记录。公网/远程部署应在既有运行维护窗口单独验证。
 
 上述结论限定于本轮源代码与公告数据库时点。真实主服务更新、第二实体电脑构建/接收、现有用户会话与代理配置、商业媒体质量和费用/采用/unknown 门禁各按原任务验收。
+
+## 最小安全冻结 C4
+
+远端b6/23c经固定Git对象取回后，确认25路径中有有效遗漏，未以旧别名忽略。按当前主线窄移植资产发布/私有缓存/消息草稿与媒体取消，保本轮新Cookie、Go1.26.10和CLI私有短锁/原生ACL竞态；CLI只再补Node计时器2147483647毫秒上界，拒绝超大值在第一次账号/Run读取或生成前失败。未整包回灌旧源。C4不含写作139、联系方式140或新配置启用，不改原Run/费用/unknown，不启动原服务。
+
+已知权限、分支和配额拒绝在CAS/S3正式发布前完成；publisher错误回滚资产/Take/command/event，未知commit/远端结果保原operation，不擅自删除可能已有字节。resumable原预占路径保持，不双计。私有assetFile对200/206/304/416及HEAD/IfRange保no-store并重核权限；不承诺收回先前已下载字节。消息仅恢复未提交输入和原revision，publish=false，不恢复批准；媒体暂停阻止下一写，不撤销已派发命令。
+
+本轮实际：owned PG18.6 10顶层+13子例=23 PASS/0FAIL/0SKIP，两工程配额竞态、发布失败回滚/原ID恢复、旧预占不双计和缓存权限均覆盖；旧C3 server overlay两HTTP顶层+6子例共8个真实反例失败，负控false原件保留，两新容器清理。Web专项33 PASS，完整Web4490 PASS/3原条件skip；独立App14浏览器用例全过、0retry/skip，含1280/390/320和账号/刷新/CAS/unknown，部分在fixture中有明确模拟PATCH，实际主站0业务写。CLI计时器先真实红，再两文件66项全绿/0skip；Go全包构建、Web全类型、Go规范/双TS/805目录重生已通过。私有证据统一在本轮.local，source与所有报告不混用作者历史结果。
+
+候选冻结发现Git raw blob、仓库.gitattributes规定的Windows构建投影与现stable迁移CRLF字节不能混称相同。Migrate源码会去BOM并把CRLF归一LF计算checksum；C3/496的122迁移Git tree相同且规范化checksum相同。原raw/投影门拒绝、归档与清理报告保留，先前C3候选已取消且bin为空，不报已构建。最终候选须固定C4的raw来源、实际构建投影、资源验收和二进制SHA，由唯一维护人按fresh现场切换；此节不是部署回执。
