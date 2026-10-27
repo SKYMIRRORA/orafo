@@ -3,7 +3,11 @@ import { prepare } from './help-test-fixtures';
 
 async function fits(page: Page, surface: Locator) {
  await expect(surface).toBeVisible();
- expect(await surface.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+ const layout = await surface.evaluate(element => {
+  const right = element.getBoundingClientRect().right;
+  return { viewport: innerWidth, client: element.clientWidth, scroll: element.scrollWidth, overflow: Array.from(element.querySelectorAll('*')).filter(child => child.getBoundingClientRect().right > right + 1).slice(0, 8).map(child => ({ tag: child.tagName, class: child.className, right: child.getBoundingClientRect().right })) };
+ });
+ expect(layout.scroll <= layout.client + 1, JSON.stringify(layout)).toBe(true);
  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 }
 
@@ -95,4 +99,36 @@ test('message, help and studio cards preserve reading and their existing destina
  expect(ledger.writes).toEqual([]);
  expect(ledger.pageErrors).toEqual([]);
  expect(ledger.unhandled).toEqual([]);
+});
+
+test('knowledge index preserves source reading, search and status filters across widths', async ({ page }) => {
+ const { ledger } = await prepare(page, { savedDraft: '' });
+ const at = new Date(Date.now() - 3600000).toISOString(), until = new Date(Date.now() + 172800000).toISOString();
+ const item = { id: '7e222222-2222-4222-8222-222222222222', title: '隔离文库·雨夜来信', summary: '一封错投的信让两个人误解了彼此。', status: 'verified', observedAt: at, lastObservedAt: at, verifiedAt: at, expiresAt: until, revision: 1, tags: ['原创练习', '信息差'], mechanism: '让两个人持有不同信息，推动同一场行动。', characters: ['修复师', '送信人'], uses: ['先交代目标，再让错投造成转折。'], pitfalls: Array.from({ length: 6 }, (_, index) => `第${index + 1}处返看：不要把误会写成角色降智，应保留各自能看到的信息。`), sources: [{ title: '隔离资料出处', url: 'https://example.com/knowledge/fixture', publishedAt: at, checkedAt: at }], modelInputPermission: { status: 'unknown', revision: 0 } };
+ await page.route('**/api/v1/knowledge/memes**', route => {
+  const url = new URL(route.request().url());
+  if (url.pathname !== '/api/v1/knowledge/memes' || route.request().method() !== 'GET') return route.fallback();
+  const query = url.searchParams.get('q') ?? '', status = url.searchParams.get('status') ?? 'all';
+  const matches = (!query || [item.title, item.summary, ...item.tags].some(value => value.includes(query))) && (status === 'all' || status === item.status);
+  return route.fulfill({ json: { items: matches ? [item] : [], updatedAt: at, refresh: { state: 'idle', message: '', lastSuccessAt: at }, sources: [], automation: { enabled: false, intervalMinutes: 30 }, truncated: false } });
+ });
+ await page.getByRole('button', { name: '创作知识库', exact: true }).click();
+ const library = page.locator('.knowledge-library-editorial');
+ await expect(library).toBeVisible();
+ await library.locator('.knowledge-meme-open').click();
+ const detail = library.getByRole('complementary', { name: `${item.title}的创作拆解`, exact: true });
+ await expect(detail.getByRole('link', { name: '隔离资料出处', exact: true })).toHaveAttribute('href', item.sources[0].url);
+ for (const width of [1440, 390, 320]) {
+  await page.setViewportSize({ width, height: 900 }); await fits(page, library);
+  await expect(detail).toBeVisible();
+  expect(await detail.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+ }
+ await library.getByRole('button', { name: '关闭梗详情', exact: true }).click();
+ const search = library.getByRole('textbox', { name: '搜索热梗、人物或剧情机制', exact: true });
+ await search.fill('信息差'); await expect(library.locator('.knowledge-meme-open')).toHaveCount(1);
+ await search.fill('不存在的词'); await expect(library.locator('.knowledge-meme-open')).toHaveCount(0);
+ await search.fill(''); await expect(library.locator('.knowledge-meme-open')).toHaveCount(1);
+ await library.locator('.knowledge-filters').getByRole('button', { name: '待核验', exact: true }).click();
+ await expect(library.locator('.knowledge-meme-open')).toHaveCount(0);
+ expect(ledger.writes).toEqual([]); expect(ledger.pageErrors).toEqual([]); expect(ledger.unhandled).toEqual([]);
 });

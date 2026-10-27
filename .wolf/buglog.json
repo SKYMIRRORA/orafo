@@ -21229,6 +21229,111 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T03:21:25.487Z"
+    },
+    {
+      "id": "page-identities-purpose-before-gold-20261027",
+      "error_message": "User said the pages need their own character and gold is not the single standard; knowledge also needs redesign.",
+      "file": "account/support/storage/workspace/knowledge presentation styles",
+      "root_cause": "The earlier menu reference had been generalized into a common gold hero treatment rather than distinguishing each page purpose.",
+      "fix": "Neutralized shared hero defaults and designed inbox reading, quota/file tools, personal identity, documentation, team control and a source-led library index separately. Gold remains local to membership. Original menu and business logic remain; actual desktop six-page visual review is complete, user appraisal remains pending.",
+      "tags": [
+        "R-1026-05",
+        "design",
+        "user-correction"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-storage-filter-width-20261027",
+      "error_message": "Canonical storage overflowed on a narrow viewport while the compatibility storage layout passed.",
+      "file": "web/components/storage-space.css",
+      "root_cause": "Flex shrank a media filter label to near zero, but its select retained padding and arrow minimum width beyond the card.",
+      "fix": "Replaced the narrow toolbar with explicit search/action and full-width filter grid rows without clipping. Original fit assertion first failed, targeted canonical recheck passed in 5.2s, and final canonical/legacy three-width cases passed.",
+      "tags": [
+        "R-1026-05",
+        "storage",
+        "responsive"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-knowledge-heading-width-20261027",
+      "error_message": "Both knowledge views overflowed at 390px: library client358/scroll390 and create button right405.5.",
+      "file": "web/components/knowledge-library.css",
+      "root_cause": "The old mobile column flex combined with new wrap and a width-like flex basis, which acted as height and wrapped the CTA into a second column.",
+      "fix": "Used a two-column mobile heading grid with the title on its own row and help/action on the next row. Kept full targets and unchanged no-overflow assertions; both final knowledge cases pass at 1440/390/320 with source reading, search and status filtering.",
+      "tags": [
+        "R-1026-05",
+        "knowledge",
+        "responsive"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-compatibility-css-inventory-20261027",
+      "error_message": "Private compatibility preparation attempted to read help-center.css that does not exist in the old actual frontend.",
+      "file": "private port-page-identities.mjs snapshot preparation",
+      "root_cause": "Modern full help exists only in canonical, while actual uses legacy help. The first snapshot helper incorrectly included both.",
+      "fix": "Kept the error and private evidence, restricted actual overlay to ten existing paths and checked exact old hashes before copying. Modern help remains canonical-only. No actual source write occurred before guarded apply; old knowledge logic is preserved except one root class and CSS append.",
+      "tags": [
+        "R-1026-05",
+        "compatibility",
+        "qa"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-initial-action-stability-20261027",
+      "error_message": "First canonical dev-host account test timed out waiting for the recharge action to stabilize.",
+      "file": "isolated page-identities browser acceptance",
+      "root_cause": "The isolated initial stability timeout was not independently attributed. A same-source recheck completed the action and exposed the separately reproduced storage layout fault.",
+      "fix": "Retained the initial report rather than calling it passed. After the two proven CSS repairs, accepted both frozen public dist previews with six unchanged business/navigation cases passing in20.0s, zero skips/retries/writes/unhandled/page errors. No assertion or timeout was relaxed.",
+      "tags": [
+        "R-1026-05",
+        "qa",
+        "evidence"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-existing-plan-findings-20261027",
+      "error_message": "Dynamic plan check reports five unreviewed/advanced external branch findings and four unassigned task reminders.",
+      "file": "docs/development/plan.json dynamic local check",
+      "root_cause": "Other task branches advanced relative to the existing review snapshot; this UI task does not own their audits or claims.",
+      "fix": "Preserved the findings and claimed only the existing personal-menu-delivery task for this refinement. Offline plan validation passes11 tasks/229 review snapshots. Dynamic check is not reported green and unrelated branches are not marked reviewed.",
+      "tags": [
+        "R-1026-05",
+        "plan",
+        "scope"
+      ],
+      "timestamp": "2026-10-27T03:26:05.520Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T03:26:05.520Z"
+    },
+    {
+      "id": "page-identities-final-browser-bridge-20261027",
+      "timestamp": "2026-10-27T03:28:24.854Z",
+      "last_seen": "2026-10-27T03:28:24.854Z",
+      "occurrences": 1,
+      "error_message": "After six actual page screenshots and an empty error log were saved, the final return-to-knowledge/mark call timed out and the Chrome binding became unavailable.",
+      "file": "CUA final preview tab",
+      "root_cause": "Browser-control bridge availability changed after actual acceptance; the reason was not independently established.",
+      "fix": "Kept completed actual screenshots and verified source/HTTP again. Do not claim the last tab was preserved. No shared runtime was restarted and the user IAB was untouched.",
+      "tags": [
+        "R-1026-05",
+        "browser",
+        "handoff-boundary"
+      ]
     }
   ]
 }
