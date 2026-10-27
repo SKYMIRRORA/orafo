@@ -272,3 +272,10 @@ D-HARN-001通用任务能力/计划仍只定规则；D-HARN-002补读及003原�
 PG29992核原pidfile/绝对dataDir/55861/exe和pg_ctl后fast正常停止，12:13:09 SGT回读端口监听0、pidfile不存在，pg-cleanup.json。5331自有静态端点也已停止；未启停共享API/worker/DB、未执行共享迁移139或部署、未更改原两机旧WIP。CLI离线包生成的验证JSON按hash保持移到本任务ignored目录，不入Git；其他媒体/数据/独立仓库仍留家。
 
 本轮工程代码闭环已经完成。真实商业模型文字质量、共享主站兼容部署（含139与明确配置）、其他专业/媒体、通用自动调度与完整团队Experiment仍按原范围单列。不是声明整个创作系统或普通整片自动制作全部完成。当前先交付源码/文档D，再按实际GitHub普通push和ls-remote补回执E；不代写另一台电脑已接收，不把主线上游CI当本批CI。
+
+
+### 2026-10-27 实际GitHub交付回读
+
+已普通atomic推送文档D=01c8bdeec812d811b72356a7dd2ffc2126e99485至GitHub master及codex/integrate-writing-plan-20261027，ls-remote两ref均精确一致；原实现176c7a2f4b7454884e0db24cd98e30ea3509c4d9单独推至codex/agent-writing-plan-20261027并精确回读。旧fresh main6dbd3854与原实现均已核为交付祖先，业务源C=9b622e9b38a8887ea2c53c3bb0899a87870af28e，未强推或改历史。本段是其后纯记录收据E；最终分支头随E正常前进，以实际后续远端回读为准，不嵌自身SHA。
+
+native-writing-bridge排程仅本轮工程闭环已完成，原业务五档仍有边界；未配置共享visibility或代写两机接收ACK，未主站部署/执行共享迁移139/商业调用，原私有数据和unknown保持。未读取或借用上游CI结果充本批CI；本批具体源与独立本机验证见上表。共享服务启用及真实品质仍是原范围的独立关口。
