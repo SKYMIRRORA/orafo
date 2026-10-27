@@ -7,14 +7,14 @@
       "error_message": "CLI9tests observed mergeconflict markers; large projection seed was truncated by subprocess maxBuffer",
       "file": "packages/cli/src/catalog.mjs;docs/design/feature-progress/snapshot.json",
       "root_cause": "An earlierCLIrun overlapped a newmain merge; temporary seed helper failed toreject ENOBUFS",
-      "fix": "Keep failedlogs; assert identical handwrittenCLI and regeneratefrommergedauthorities; bounded64MiB anderrorchecks forseed; finalproduction frozen beforeallchecks,385CLIpass",
+      "fix": "Keep failedlogs; assert identical handwrittenCLI and regeneratefrommergedauthorities; bounded64MiB anderrorchecks forseed; finalproduction frozen beforeallchecks,385CLIpass; finalstatus matcher used a stale pre-merge paragraph, replaced exact own section after verifying actual delivery/receipt",
       "tags": [
         "R-1026-09",
         "authentication",
         "integration"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T05:05:42.006Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-27T05:16:05.065Z"
     },
     {
       "id": "r1026-09-member-proof-resurrection",
