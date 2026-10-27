@@ -95,9 +95,9 @@ export function CreationModeMenu({ mode, task, disabled, onChange, menuClassName
   </div> : null;
 
   return <>
-    <button ref={trigger} id={titleId} type="button" className="creation-mode-trigger" aria-haspopup="menu" aria-expanded={open} disabled={disabled} onClick={() => setOpen(value => !value)}>
+    <button ref={trigger} id={titleId} type="button" className="creation-mode-trigger" aria-haspopup="menu" aria-expanded={open} aria-label={creationLabel(mode, task)} disabled={disabled} onClick={() => setOpen(value => !value)}>
       {mode === "director" ? <Clapperboard size={14} /> : mode === "screenwriter" ? <BookOpen size={14} /> : <Sparkles size={14} />}
-      {creationLabel(mode, task)}
+      <span className="creation-mode-label">{creationLabel(mode, task)}</span>
       <ChevronDown size={13} />
     </button>
     {typeof document !== "undefined" && menu ? createPortal(menu, document.body) : null}

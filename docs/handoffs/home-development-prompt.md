@@ -1,5 +1,10 @@
 # 给家里电脑开发工具的接手指令
 
+2026-10-27，R-1027-01：接手先读[当前开发入口](../development/README.md)与plan.json，取最新独立源码后运行sync:fetch、plan:check；认领原任务、写下一步/复核时间，收尾核主线交付与接收SHA，涉及界面另核实际版本。旧部署脏树保留，不整树覆盖；下方既有七节指令与费用/unknown边界继续有效。
+
+2026-10-26接收续读：[另一电脑GitHub已推需求总汇](R-1021-09-requirements-from-other-computer.md)同时覆盖原任务分支原话/确认、编号碰撞、后到R05/R06界面交付及实际代码接收，不能只看缺编号或旧32组；最终基线仍取当次fresh origin/master，本机未提交内容和另一机实际接收另记。
+
+
 2026-10-26现行核对：[双机同步与32组剩余执行清单](2026-10-26-sync-and-remaining-work.md)区分已入主线、原活跃尾修、当前部署与真实未完。下方旧时点保留历史；DOCX/EPUB、多图准入、#features/CI及多项修复已有新证，不再从旧列表重复开发。
 
 R-1021-09 / R-1023-02，更新于 2026-10-24（America/Los_Angeles）。这是家里电脑开发工具的长期最新接手入口。以后先从 [GitHub 主分支读取本文件](https://github.com/SKYMIRRORA/orafo/blob/master/docs/handoffs/home-development-prompt.md)，再按下列指令检查现场、`git fetch origin`，以当时的 `origin/master` 和最新交接为基线，不把旧聊天或历史交付 SHA 当成永久最新版本。

@@ -1,0 +1,71 @@
+name: Source quality
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: source-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web-and-cli:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm run install:ci
+      - name: Check types
+        run: npm run typecheck
+      - name: Run source regressions
+        run: npm test
+      - name: Check frontend release preparation
+        run: npm run test:frontend:delivery
+      - name: Check guarded live-source updates
+        run: npm run test:frontend:live
+      - name: Build production web app
+        run: npm run build
+      - name: Install browser for isolated composer regression
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - name: Check compact composer and moved actions
+        if: runner.os == 'Linux'
+        run: npm run test:composer
+      - name: Audit locked dependencies
+        run: npm audit --audit-level=high --ignore-scripts
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compile all packages
+        working-directory: backend
+        run: go build ./...
+      - name: Check actual registered routes and bundled CLI contracts
+        run: npm run cli:catalog:check
+      - name: Check reachable Go vulnerabilities
+        working-directory: backend
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+      - name: Verify session cookie transport policy
+        working-directory: backend
+        run: go test ./internal/httpapi ./cmd/api -run '^TestSessionCookie' -count=1
+      - name: Verify domain and outbound network boundaries
+        working-directory: backend
+        run: go test ./internal/domain ./internal/netpolicy ./internal/gateway ./internal/webread ./internal/knowledge ./internal/council -count=1 -timeout=10m

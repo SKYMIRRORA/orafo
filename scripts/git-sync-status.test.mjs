@@ -36,7 +36,7 @@ function cli(repo, ...args) {
 test('clean aligned master is read-only, reports absolute cwd and exits zero', t => {
   const { repo, base } = fixture(t), before = git(repo, 'status', '--porcelain');
   const result = cli(repo), report = JSON.parse(result.stdout);
-  assert.equal(result.status, 0, result.stderr); assert.equal(report.repository, realpathSync(repo));
+  assert.equal(result.status, 0, result.stderr); assert.equal(realpathSync.native(report.repository), realpathSync.native(repo));
   assert.equal(report.head.commit, base); assert.equal(report.origin.valid, true); assert.equal(report.safeFastForward, false);
   assert.deepEqual(report.head.originMaster, { ref: 'origin/master', ahead: 0, behind: 0 });
   assert.deepEqual(report.fetch, { requested: false, performed: false });
@@ -62,6 +62,61 @@ test('behind clean master is only a safe fast-forward suggestion, task branches 
   assert.equal(report.exitCode, 2); assert.equal(report.safeFastForward, true); assert.equal(report.head.originMaster.behind, 1);
   git(repo, 'checkout', '-q', '-b', 'codex/task'); git(repo, 'branch', '--set-upstream-to=origin/master', 'codex/task');
   assert.equal(inspectRepository(repo).safeFastForward, false); assert.equal(git(repo, 'rev-parse', 'master'), base);
+});
+
+test('tags and local branches cannot shadow the exact GitHub tracking ref', t => {
+  const { repo, base } = fixture(t);
+  writeFileSync(path.join(repo, 'tracked.txt'), 'shadow-only commit\n');
+  git(repo, 'add', '--', 'tracked.txt'); commit(repo, 'shadow-only');
+  const shadow = git(repo, 'rev-parse', 'HEAD');
+  git(repo, 'tag', 'origin/master', shadow);
+  git(repo, 'branch', 'origin/master', shadow);
+  git(repo, 'checkout', '-q', '--detach', base);
+  git(repo, 'branch', '-f', 'master', base); git(repo, 'checkout', '-q', 'master');
+  const report = inspectRepository(repo);
+  assert.equal(report.exitCode, 0);
+  assert.deepEqual(report.head.originMaster, { ref: 'origin/master', ahead: 0, behind: 0 });
+  assert.deepEqual(report.head.upstream, { ref: 'origin/master', ahead: 0, behind: 0 });
+  assert.equal(report.safeFastForward, false);
+  assert.equal(git(repo, 'rev-parse', 'refs/remotes/origin/master'), base);
+  assert.equal(git(repo, 'rev-parse', 'refs/tags/origin/master'), shadow);
+  assert.equal(git(repo, 'rev-parse', 'refs/heads/origin/master'), shadow);
+});
+
+test('an identically named local upstream is never treated as GitHub master', t => {
+  const { repo, base } = fixture(t);
+  git(repo, 'branch', 'origin/master', base);
+  git(repo, 'branch', '--set-upstream-to=refs/heads/origin/master', 'master');
+  writeFileSync(path.join(repo, 'tracked.txt'), 'real remote next\n');
+  git(repo, 'add', '--', 'tracked.txt'); commit(repo, 'real remote next');
+  const newer = git(repo, 'rev-parse', 'HEAD');
+  git(repo, 'update-ref', 'refs/remotes/origin/master', newer);
+  git(repo, 'checkout', '-q', '--detach', base);
+  git(repo, 'branch', '-f', 'master', base); git(repo, 'checkout', '-q', 'master');
+  const report = inspectRepository(repo);
+  assert.deepEqual(report.head.upstream, { ref: 'refs/heads/origin/master', ahead: 0, behind: 0 });
+  assert.deepEqual(report.head.originMaster, { ref: 'origin/master', ahead: 0, behind: 1 });
+  assert.equal(report.safeFastForward, false); assert.equal(report.exitCode, 2);
+  assert.match(report.reasons.join('\n'), /上游不在 GitHub origin/);
+  assert.match(report.reasons.join('\n'), /master 上游不是 origin\/master/);
+});
+
+test('safe-forward advice names the exact remote ref despite a shadow tag', t => {
+  const { repo, base } = fixture(t);
+  writeFileSync(path.join(repo, 'tracked.txt'), 'real remote next\n');
+  git(repo, 'add', '--', 'tracked.txt'); commit(repo, 'real remote next');
+  const newer = git(repo, 'rev-parse', 'HEAD');
+  git(repo, 'update-ref', 'refs/remotes/origin/master', newer);
+  git(repo, 'checkout', '-q', '--detach', base);
+  git(repo, 'branch', '-f', 'master', base); git(repo, 'checkout', '-q', 'master');
+  git(repo, 'tag', 'origin/master', base);
+  const report = inspectRepository(repo);
+  assert.equal(report.safeFastForward, true);
+  assert.deepEqual(report.head.upstream, { ref: 'origin/master', ahead: 0, behind: 1 });
+  assert.deepEqual(report.head.originMaster, { ref: 'origin/master', ahead: 0, behind: 1 });
+  assert.match(report.recommendations.join('\n'), /git merge --ff-only refs\/remotes\/origin\/master/);
+  assert.equal(git(repo, 'rev-parse', 'HEAD'), base);
+  assert.equal(git(repo, 'rev-parse', 'refs/tags/origin/master'), base);
 });
 
 test('divergence, unpublished task and detached HEAD require attention without changing refs', t => {

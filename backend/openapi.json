@@ -9519,12 +9519,13 @@
             "type": "integer"
           },
           "characters": {
-            "maximum": 600,
+            "description": "Structural maximum is 2000 for catalog audio selectors. Default speech remains limited to 600 characters; the handler rejects longer default speech. Passing this schema never supplies a price for an unpriced model.",
+            "maximum": 2000,
             "minimum": 1,
             "type": "integer"
           },
           "durationSeconds": {
-            "maximum": 15,
+            "maximum": 30,
             "minimum": 1,
             "type": "integer"
           },
@@ -9543,13 +9544,7 @@
             "type": "string"
           },
           "model": {
-            "description": "Optional image model. Omission quotes the configured image.generate or edit channel.",
-            "enum": [
-              "image-01-live",
-              "qwen-image-3.0-pro",
-              "qwen-image-3.0",
-              "qwen-image-2.1"
-            ],
+            "description": "Optional configured model or supported image-provider route selector, interpreted by QuotePreview for the selected modality. Supports the configured image.generate model, the configured Seedream reference model, named image-provider routes, speech and video models. Omission uses the configured modality channel (or edit channel). Availability, configuration, valid controls and published pricing remain server checks; an arbitrary string does not make a model callable or priced.",
             "type": "string"
           },
           "referenceImages": {
@@ -9558,9 +9553,22 @@
             "type": "integer"
           },
           "resolution": {
+            "description": "QuotePreview accepts these case variants; the selected configured model must still have a published price and support the requested controls.",
             "enum": [
+              "480p",
+              "480P",
+              "540p",
+              "540P",
+              "720p",
+              "720P",
+              "768p",
               "768P",
-              "2K"
+              "1080p",
+              "1080P",
+              "2k",
+              "2K",
+              "4k",
+              "4K"
             ],
             "type": "string"
           },
@@ -74827,7 +74835,7 @@
             }
           }
         ],
-        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source. Only professional.script_reviewer may review the fixed same-author/same-plan/same-target complete artifact of professional.episode_writer through candidateReview v1; it must actually read both original source and typed candidate and cite separate real receipts. Only professional.episode_writer may perform receipt-scoped local rework of its own previous generation. Other candidate pairings and professional rework shortcuts remain unsupported. Handoff acceptance is not actual reading, canonical adoption, independent finding closure, media execution or permission to create another task. Optional project memory and curated knowledge require fixed enabled policies and explicit original complete-group pins; absence preserves original inputs. No professional task may generate or observe media or adopt output. Director shot.plan/shot.revise require a structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references retain the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate reports are unsupported. Each unresolved finding traces to an independent original review. Candidate patches are materialized from immutable bindings, never silently applied to the active document. Task-plan selection retains its validated original plan/step intent and current source pins; it does not admit a task. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not source versions.",
+        "description": "The registered available text tasks include six original tasks and 36 role-specific professional tasks. Professional tasks require a current developer session, an explicitly enabled role definition and actual scoped source; only professional.script_reviewer candidateReview v1 and professional.episode_writer receipt-scoped local rework have explicit text candidate adapters. Other professional tasks cannot use candidate/rework shortcuts. No professional task may generate or observe media, or adopt output. Optional project memory and curated knowledge inputs require the enabled fixed policy and explicit original complete-group pins; absence keeps old inputs unchanged. Director shot.plan/shot.revise require an actual structured script with registered scenes and produce planning candidates only. A nonempty planId requires its current expectedPlanRevision. Candidate/rework references are checked against the same original author, plan, task generation, fixed source and real receipt. Nonempty recheckFindingIds is limited to script.recheck or professional.script_reviewer of a current same-plan candidate and must exactly equal its producer generation's entire nonempty frozen finding set; partial closures and aggregation of separate review reports are not supported. Each unresolved finding must trace to an independent original review of that writer task. Candidate patches are materialized from their original immutable binding, never silently converted to create or applied to the active document. Omitted/empty/null branchId resolves the default branch. Null optional scalar references/revisions decode to zero values; unused optional revisions are not interpreted as a source version. The professional writer-to-reviewer handoff checks original author/plan/target, current generation and source validity; acceptance is not reading, adoption or finding closure. The professional.episode_writer output is a writing plan, not canonical manuscript.",
         "properties": {
           "branchId": {
             "anyOf": [
@@ -335563,7 +335571,8 @@
               "image",
               "audio",
               "video",
-              "text"
+              "text",
+              "brand-svg"
             ],
             "type": "string"
           },
@@ -335645,7 +335654,8 @@
               "image",
               "audio",
               "video",
-              "text"
+              "text",
+              "brand-svg"
             ],
             "type": "string"
           },
@@ -354887,6 +354897,25 @@
     },
     "/projects/{projectID}/events": {
       "get": {
+        "description": "Project-wide durable changes, not branch-filtered. This is a continuous SSE connection; clients must bound reads and preserve exact decimal int64 IDs. An interrupted or bounded read is not proof of complete history. Last-Event-ID takes precedence over cursor; the existing handler validates nonnegative int64 values.",
+        "parameters": [
+          {
+            "description": "Exact decimal nonnegative int64 sequence; never round through a JSON number.",
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact original sequence, taking precedence over cursor.",
+            "in": "header",
+            "name": "Last-Event-ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

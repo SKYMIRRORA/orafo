@@ -59,11 +59,12 @@ func professionalCandidateResourceTx(ctx context.Context, tx pgx.Tx, scope Scope
 	if err != nil {
 		return DramaFrozenResource{}, err
 	}
-	producerReads, err := professionalReadSources(producer)
+	originals, err := professionalReadSources(producer)
 	if err != nil {
 		return DramaFrozenResource{}, err
 	}
-	if !sameProductionSource(fresh, frozen) || len(sources) != 1 || dramaHash(sources[0]) != dramaHash(producerReads["professional-source"]) {
+	original, exists := originals["professional-source"]
+	if !sameProductionSource(fresh, frozen) || !exists || len(sources) != 1 || dramaHash(sources[0]) != dramaHash(original) {
 		return DramaFrozenResource{}, invocationError("DRAMA_SOURCE_CONFLICT", "原编剧依据的正文或保护项已换版；原候选只保历史")
 	}
 	if producer.MemoryInvalidated || producer.MemoryPayloadDeleted || producer.KnowledgeInvalidated || producer.KnowledgePayloadDeleted {
@@ -87,28 +88,30 @@ func professionalCandidateResourceTx(ctx context.Context, tx pgx.Tx, scope Scope
 	return DramaFrozenResource{InputRefID: "candidate-source", Kind: "production_artifact", ID: artifactID, Revision: int64(generation), Digest: dramaHash(json.RawMessage(raw)), Data: raw}, nil
 }
 
-// Readable inputs remain the registered source, the exact writer candidate for
-// its reviewer, or the original writer's receipt-bound previous generation.
-// Finding/rework resources are frozen diagnostic metadata, not substitute read
-// receipts or permission to introduce another role, target or artifact.
+// The registered review pair and the original receipt-scoped rework adapter
+// share the same validated source index. Findings and rework receipts retain
+// their existing metadata tools; they are not additional read authorities.
 func professionalReadSources(binding DramaTaskBinding) (map[string]DramaFrozenResource, error) {
 	refs := map[string]DramaFrozenResource{}
-	seen := map[string]bool{}
 	for _, source := range binding.Resources {
-		if seen[source.InputRefID] || !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
+		if !professionalReadableResource(binding, source) {
+			// Only the existing domain's finding/rework records are diagnostic inputs;
+			// an unknown source cannot silently disappear from mandatory read evidence.
+			if source.Kind == "drama_finding" || source.Kind == "rework_plan" {
+				continue
+			}
+			return nil, invocationError("DRAMA_RESOURCE_DENIED", "专业来源未绑定到本代原稿、独审候选或原问题返工")
+		}
+		if _, exists := refs[source.InputRefID]; exists || !json.Valid(source.Data) || source.Digest != dramaHash(json.RawMessage(source.Data)) {
 			return nil, invocationError("DRAMA_RESOURCE_INVALID", "固定来源重复或完整摘要不符")
 		}
-		seen[source.InputRefID] = true
-		if source.Kind == "drama_finding" && (binding.TaskType == professionalReviewerTask || binding.TaskType == professionalWriterTask) || source.Kind == "rework_plan" && binding.TaskType == professionalWriterTask {
-			continue
-		}
-		if !professionalReadableResource(binding, source) {
-			return nil, invocationError("DRAMA_RESOURCE_DENIED", "专业任务包含未支持或未由原收据绑定的来源")
+		if source.InputRefID == "professional-source" && source.Kind != "entity" {
+			return nil, invocationError("DRAMA_RESOURCE_INVALID", "专业原始资料必须是实际对象")
 		}
 		if source.InputRefID == "candidate-source" || source.InputRefID == "professional-previous" {
 			var report drama.RoleResult
 			if !domain.ValidID(source.ID) || source.Revision < 1 || drama.StrictDecode(source.Data, &report) != nil || report.TaskType != professionalHandoffProducer || !domain.ValidSHA256(report.InputDigest) || drama.ValidatePayload(report.TaskType, source.Data) != nil {
-				return nil, invocationError("DRAMA_HANDOFF_CONTRACT_FAILED", "专业候选来源必须是原分集编剧完整产物")
+				return nil, invocationError("DRAMA_HANDOFF_CONTRACT_FAILED", "专业文字来源必须是原分集编剧完整候选")
 			}
 		}
 		refs[source.InputRefID] = source
@@ -316,7 +319,7 @@ func validateProfessionalEvidence(binding DramaTaskBinding, payload json.RawMess
 		covered[reads[id]] = true
 	}
 	if len(covered) != len(refs) {
-		return invocationError("DRAMA_READ_REQUIRED", "每份固定来源都必须有实际完整读取回执；签收不是已读")
+		return invocationError("DRAMA_READ_REQUIRED", "结果缺少本次候选或旧产物的真实读取回执")
 	}
 	if err := validateProfessionalCandidateReview(binding, payload); err != nil {
 		return err

@@ -149,7 +149,7 @@ test('MCP negotiates stdio lifecycle and declares generation writes', async () =
   assert.equal(replies[1].result.protocolVersion, '2025-11-25');
   assert.equal(replies[1].result.capabilities.tools.listChanged, false);
   const tools = replies[2].result.tools;
-  assert.deepEqual(tools.map(tool => tool.name), ['orafo_operations', 'orafo_operation_schema', 'orafo_read', 'orafo_call', 'orafo_request']);
+  assert.deepEqual(tools.map(tool => tool.name), ['orafo_operations', 'orafo_operation_schema', 'orafo_read', 'orafo_call', 'orafo_request', 'orafo_schema', 'orafo_workflows', 'orafo_workflow_read', 'orafo_workflow_write']);
   assert.equal(tools[0].annotations.readOnlyHint, true);
   assert.equal(tools[2].annotations.readOnlyHint, true);
   assert.equal(tools[3].annotations.readOnlyHint, false);

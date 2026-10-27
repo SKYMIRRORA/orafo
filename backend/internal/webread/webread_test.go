@@ -47,7 +47,7 @@ func TestWebReadURLPolicy(t *testing.T) {
 	}
 }
 func TestWebReadIPPolicy(t *testing.T) {
-	for _, s := range []string{"127.0.0.1", "10.0.0.1", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.100.100.200", "0.0.0.0", "198.18.0.1", "224.0.0.1", "::1", "::ffff:127.0.0.1", "fd00::1", "fe80::1", "64:ff9b::a00:1", "2002:7f00:1::"} {
+	for _, s := range []string{"127.0.0.1", "10.0.0.1", "172.16.0.1", "192.168.1.1", "169.254.169.254", "100.100.100.200", "0.0.0.0", "198.18.0.1", "224.0.0.1", "::1", "::ffff:127.0.0.1", "::ffff:100.100.100.200", "fd00::1", "fe80::1", "64:ff9b::a00:1", "64:ff9b:1::a9fe:a9fe", "2002:7f00:1::"} {
 		if PublicIP(netip.MustParseAddr(s)) {
 			t.Fatalf("private admitted: %s", s)
 		}
@@ -56,6 +56,35 @@ func TestWebReadIPPolicy(t *testing.T) {
 		if !PublicIP(netip.MustParseAddr(s)) {
 			t.Fatalf("public rejected %s", s)
 		}
+	}
+}
+
+func TestWebReadRechecksReservedDNSAfterAllowedRedirect(t *testing.T) {
+	for _, raw := range []string{"100.100.100.200", "::ffff:100.100.100.200", "64:ff9b::a9fe:a9fe", "64:ff9b:1::a9fe:a9fe"} {
+		t.Run(raw, func(t *testing.T) {
+			requests, lookups, dials := 0, 0, 0
+			fetcher := &Fetcher{
+				TestFixture: &FixtureTransport{
+					URLs: map[string]bool{"https://fixture.invalid/": true},
+					RoundTripper: transportFunc(func(*http.Request) (*http.Response, error) {
+						requests++
+						return &http.Response{StatusCode: http.StatusFound, Header: http.Header{"Location": []string{"https://allowed.invalid/"}}, Body: io.NopCloser(strings.NewReader(""))}, nil
+					}),
+				},
+				Resolver: resolverFunc(func(context.Context, string, string) ([]netip.Addr, error) {
+					lookups++
+					return []netip.Addr{netip.MustParseAddr("1.1.1.1"), netip.MustParseAddr(raw)}, nil
+				}),
+				Dial: func(context.Context, string, string) (net.Conn, error) {
+					dials++
+					return nil, io.EOF
+				},
+			}
+			_, err := fetcher.Fetch(context.Background(), "https://fixture.invalid/", map[string]bool{"https://fixture.invalid/": true, "https://allowed.invalid/": true})
+			if ErrorCode(err) != "private_destination_denied" || requests != 1 || lookups != 1 || dials != 0 {
+				t.Fatalf("redirect's mixed DNS answers were not rejected before dialing: requests=%d lookups=%d dials=%d err=%v", requests, lookups, dials, err)
+			}
+		})
 	}
 }
 func TestWebReadDNSPinAndMixedAnswers(t *testing.T) {

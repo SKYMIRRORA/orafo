@@ -1,7 +1,7 @@
 # A trusted, task-owned launcher for real nested runsc tests. This outer
 # container is NOT the untrusted guest or a production deployment recipe.
 ARG PYTHON_IMAGE=python:3.13.16-slim-bookworm@sha256:73aa5faee130c60da030e105ec971ccf57473fbd22ce73bd6fc9ba99a40b838d
-ARG GO_IMAGE=golang:1.26.4@sha256:f96cc555eb8db430159a3aa6797cd5bae561945b7b0fe7d0e284c63a3b291609
+ARG GO_IMAGE=golang:1.26.10@sha256:24a707af49702fa44f02785475d02fb752f6982d3e9c0afb7696e1f0204e7ce9
 FROM ${PYTHON_IMAGE} AS python-deps
 FROM ${GO_IMAGE}
 ARG RUNSC_RELEASE=20261012.0

@@ -6,9 +6,109 @@
 
 当前进度为「只定规则」。2026-10-23最新以[11折缝精修候选](assets/2026-10-20-et-brand/11-et-yingjie-fold-gap-refined.png)供用户评阅，10及全部旧图保留；本轮未获用户定稿认可，没有替换产品品牌。固定任务交接见[R-1020-39品牌图标](../handoffs/R-1020-39-brand-icon.md)。
 
-2026-10-23最新命名反馈为「英文名不够简洁 两个音是最好的」。当前以「星绘创界」为语义锚，更短易读、两音优先，不再把双词组合当硬要求；约4–5字母只是代理落实方式，不写成用户硬性长度要求。仍沿R-1020-39同目标修订，不新编号或轻率标被改口。
+2026-10-23，R-1020-39命名继续：用户再次直接要求「星绘创界 起个英文名」，同目标继续、不新编号。上一批Tempo等未获用户选择，本轮不再主推。两个音节、现成英文词、不像人名、不硬拼两个词、不必贴中文含义继续有效。本轮只提Lumen / Vellum / Prism，按「光本身」「画布」「光色分解」三个方向给读音与取舍，用户未选。
 
-本轮仅主推 **Elvo**，设计读法 **EL-vo**，4字母、两音节，中文音译提案为「艾沃」，组合提案「星绘创界｜Elvo」。这是品牌造词候选，不硬编英文词源或声称中文直译，用户尚未选择。主代理有限查询未见明确同类创作AI结果，不代表名称空闲、域名/商标通过；其他行业名称与缩写近邻仍存在，不作法律判断，也不再扩候选。本轮不生图、不改11或产品品牌，全部旧名旧稿保留。
+| 本轮候选 | 两音节读法 | 词典本义 | 取舍 |
+| --- | --- | --- | --- |
+| Lumen | LOO-mən | 光通量的单位lumen；拉丁语「光」，与luminous、illuminate同源 | 5字母、两个拍点、收尾柔和，无人名感也不是拼词；中文「流明」已是现成词，中英读音同形；英文世界同名多（美国有电信公司 Lumen Technologies） |
+| Vellum | VEL-əm | 精细书写/绘画用的小牛皮纸，彩饰手抄本多用它 | 6字母；手感、工艺、珍稀，偏「画布」而不是「星」；中文没有对应的现成词，改用音译 |
+| Prism | PRIZ-əm | 棱镜，把白光分成光谱 | 5字母；光与色、几何清利；偏工具/功能名，同名产品多 |
+
+读法按词典音标写成近似拼读，不作标准发音认定，也不当品牌词源结论。本轮没有联网核对：工具 `web_search` 端点返回 `fetch failed`，所以Lumen、Vellum、Prism的同名、商标、域名一个都没核，不能写成空闲、可注册或已排除同名。本轮未新增 `.local/brand-naming-*` 前像目录，也未生图。仍只定规则，不改11旧图、不改产品品牌、正文或UI。
+
+2026-10-23，R-1020-39命名继续：用户认为上一批仍不好听，要求两个音节、自然顺口、有自己的品牌感，不像人名、不硬拼词；不必对应中文含义继续有效。本轮Tempo / Chroma / Tonic / Cobalt / Motive / Onyx仅作不同声音方向的候选，用户未选。已有词汇不当新创独有名称，未完成品牌同名/商标/域名核验；仍只定规则，不生图、不改11旧图或产品品牌。
+
+| 候选 | 两音节读法 | 主观听感 |
+| --- | --- | --- |
+| Tempo | TEM-poh | 圆润、轻快 |
+| Chroma | KROH-mə | 清晰、有力度 |
+| Tonic | TON-ik | 短促、干净 |
+| Cobalt | KOH-bawlt | 稳重、坚实 |
+| Motive | MOH-tiv | 流畅、克制 |
+| Onyx | ON-iks | 紧凑、锐利 |
+
+本轮区分圆润轻快与短促利落的声音，避免把代理偏好当用户已选。词义/发音参考Collins对应词条：[Tempo](https://www.collinsdictionary.com/dictionary/english/tempo)、[Chroma](https://www.collinsdictionary.com/dictionary/english/chroma)、[Tonic](https://www.collinsdictionary.com/dictionary/english/tonic)、[Cobalt](https://www.collinsdictionary.com/dictionary/english/cobalt)、[Motive](https://www.collinsdictionary.com/dictionary/english/motive)、[Onyx](https://www.collinsdictionary.com/dictionary/english/onyx)。单词在商业上可能已有广泛使用，不作原创排他性、名称空闲或可注册保证，未作品牌采用。
+
+以下保留上一批未获认可的候选历史。
+
+2026-10-23，R-1020-39命名继续：用户仍对上一批没感觉，要求两个音节、像DeepSeek一样顺口有辨识度、不像人名、不生硬拼词；不必对应中文含义继续有效。本轮Sequel / Daydream / Skylark / Nimble / Moonbeam仅发音与记忆方向提案；均为已有单词，包含自然形成的复合词，不据此新增用户要求必须为字典词。用户未选，上一批不再主推；仍只定规则，不生图、不改11旧图或产品品牌，未完成名称/商标/域名核验。
+
+| 候选 | 两音节读法 | 词义与代理听感 |
+| --- | --- | --- |
+| Sequel | SEE-kwəl | 续篇；长音起头，收尾紧凑 |
+| Daydream | DAY-dream | 白日梦；两拍分明，声音舒展 |
+| Skylark | SKY-lark | 云雀；开口音后以k收尾，明快 |
+| Nimble | NIM-bəl | 灵巧、敏捷；短促轻快 |
+| Moonbeam | MOON-beam | 月光；两个长元音，柔和连贯 |
+
+读音与词义据Collins对应词条核对：[Sequel](https://www.collinsdictionary.com/dictionary/english/sequel)、[Daydream](https://www.collinsdictionary.com/dictionary/english/daydream)、[Skylark](https://www.collinsdictionary.com/dictionary/english/skylark)、[Nimble](https://www.collinsdictionary.com/dictionary/english/nimble)、[Moonbeam](https://www.collinsdictionary.com/dictionary/english/moonbeam)。这是词汇核对，非品牌同名调查；熟悉单词不等于商业独有或可注册，不编词源。
+
+以下保留上一批用户仍无感觉的单词候选历史。
+
+2026-10-23，R-1020-39命名继续：用户仍不认可上一批，明确两个音节、自然顺口、有辨识度，不要像人名，也别硬拼两个英文词，不必贴中文含义。本轮改为现成英文单词Lucent / Vivid / Shimmer / Velvet / Facet / Ripple，仅读音与视觉气质候选，用户未选。词义不当品牌词源，现成单词不等于可注册；未完成同名、商标与域名核验。仍只定规则，不生图、不改11旧图或产品品牌。
+
+| 本轮单词候选 | 两音节读法 | 字典含义与主观听感 |
+| --- | --- | --- |
+| Lucent | LOO-sənt | 明亮、透亮；克制、清澈 |
+| Vivid | VIV-id | 鲜明、生动；简洁、有力度 |
+| Shimmer | SHIM-er | 微光闪烁；轻柔、流畅 |
+| Velvet | VEL-vət | 丝绒；柔和、有质感 |
+| Facet | FAS-it | 切面、侧面；短促、利落 |
+| Ripple | RIP-əl | 涟漪；轻快、有动态感 |
+
+优先听感提案为Lucent / Vivid / Shimmer，不当用户已选。单词读音/词义参考Collins [Lucent](https://www.collinsdictionary.com/dictionary/english/lucent)、[Vivid](https://www.collinsdictionary.com/dictionary/english/vivid)、[Velvet](https://www.collinsdictionary.com/dictionary/english/velvet)、[Facet](https://www.collinsdictionary.com/dictionary/english/facet)、[Ripple](https://www.collinsdictionary.com/dictionary/english/ripple)；本轮只做词汇与发音核对，不把未完成的品牌同名检索写成可用保证。
+
+以下保留上一批未获认可的熟词组合历史。
+
+2026-10-23，R-1020-39英文命名继续：用户认为上一批像人名、仍不好听，明确要像DeepSeek一样自然、顺口、有辨识度，两个音节；不用硬贴星绘创界含义继续有效。本轮WideWake / BrightLeap / DreamGlide / BrightDrift为熟词组合的代理候选，不把双词组合升级成用户硬要求。均待评阅，仍只定规则；不生图、不改11旧图或产品品牌，不保证名称/商标/域名可用。
+
+| 本轮候选 | 两音节读法 | 构词与听感提案 |
+| --- | --- | --- |
+| WideWake | WIDE-wake | Wide宽广＋Wake醒来，借清醒、开阔作品牌意象；非现成短语或wide awake的标准拼写 |
+| BrightLeap | BRIGHT-leap | Bright明亮＋Leap跃进，收尾利落，偏科技与行动 |
+| DreamGlide | DREAM-glide | Dream梦＋Glide滑行，连贯、舒展，偏创作 |
+| BrightDrift | BRIGHT-drift | Bright明亮＋Drift漂移，自由、轻盈的听感提案 |
+
+本轮优先比较WideWake与DreamGlide的读音。有限筛查见[BrightLeap已有教育软件](https://github.com/brightleap-app/brightleap)、[Dreamglide同名钢琴作品](https://kjos.com/dreamglide.html)，其他结果也不作名称空闲证明。这里只比较候选气质，不称原生英语固定词、独有或已通过注册核查。
+
+以下保留上一批像人名、未获认可的候选历史。
+
+2026-10-23，R-1020-39命名继续：用户明确「还是不够好听，再换几个，两个音节、顺口好记，不用硬贴星绘创界的意思」。Dawnform未获认可，英文不再要求承接中文语义；本轮Orven、Sovel、Veylen、Nelvo、Eiven、Calven仅按设计读法和听感供比较，不编词源或含义，未获选择。仍只定规则、待评阅，不生图、不改11旧图或产品品牌，不保证商标/域名可用。
+
+| 候选 | 设计读法（两个音节） | 听感取向 |
+| --- | --- | --- |
+| Orven | OR-ven，奥文 | 沉稳、圆润 |
+| Sovel | SO-vel，索维尔 | 柔和、舒展 |
+| Veylen | VAY-len，维伦 | 清亮、利落 |
+| Nelvo | NEL-vo，内尔沃 | 轻快、有力度 |
+| Eiven | AY-ven，艾文 | 干净、自然 |
+| Calven | KAL-ven，卡尔文 | 稳重、清晰 |
+
+这些是设计读法与代理听感判断；中文为读音辅助，不是正式中文名或词源。有限筛查发现[EIVEN已有同名研究](https://aclanthology.org/2024.naacl-industry.40/)，其他候选未作完整排查，不称独有或可注册。前几轮名字继续保留为未获认可历史。
+
+以下保留Dawnform阶段历史。
+
+2026-10-23，R-1020-39英文命名再修订：用户明确「一点都不像deepseek这么优雅」，上一轮Glowink / Skywink / Starwake未获认可。两音优先、好记、长度开放仍有效；本轮仅提出Dawnform（DAWN-form，两音节、8字母），Dawn黎明＋Form成形，「让想象在光中成形」仅品牌创意解释，非中文直译或已选名称。仍只定规则，待评阅；不生图、不改11旧稿或产品品牌，不保证名称/商标/域名可用。
+
+有限筛查发现[Dawnform同名音乐专辑](https://heppush.bandcamp.com/album/dawnform)，因此不能声称名字独有或已清查；本轮仅供气质与读音评阅。没有要求英文逐字对应「星绘创界」，但该中文语义锚继续保留。
+
+以下为上一轮未获认可的候选历史。
+
+2026-10-23上一轮用户原话为「换些不一定是4个字母 但是要好记」。延续两音优先，以好记、顺口为主要标准；不再收窄为四字母或4–5字母，不强求双词组合。Elvo未获选择，保留上一轮历史。
+
+| 上一轮未获认可候选 | 设计读法 | 构词与创意解释 |
+| --- | --- | --- |
+| Glowink | GLOW-ink，两音节 | Glow光辉＋Ink墨，把光与想象化为画面；偏影像与创作 |
+| Skywink | SKY-wink，两音节 | Sky天空＋Wink眨眼，灵感一闪；更轻盈、有形象记忆 |
+| Starwake | STAR-wake，两音节 | Star星＋Wake唤醒，唤醒星空与想象；偏科技与探索 |
+
+这些含义是代理命名创意，不是用户已选或注册词源结论。有限公开筛查见[Glowink现有发光商品](https://glowink.com/aboutus.html)、[Starwake Protocol游戏](https://www.starwakeprotocol.com/)等近邻；Skywink本次组合检索没有明确命中也不等于名称空闲。此处只作为读音/记忆方向提案，未做商标、域名或跨地区排查，不保证排除同名。已见直接创作AI近邻的[Starwish](https://starwish.ing/)、[Starlit](https://starlit-ai.com/)与[Lumark](https://lumark.ai/)没有列入本轮主候选。
+
+本轮不生图、不改11或产品品牌，仍只定规则。共享目录当前有R-1023-05研发修复在进行，集中台账/投影/Git由该任务串行协调；本轮只窄增补R39，不暂存或提交他人差异，不沿用已解除的旧memory UU作为现行阻断。
+
+上一轮2026-10-23命名反馈为「英文名不够简洁 两个音是最好的」。当前以「星绘创界」为语义锚，更短易读、两音优先，不再把双词组合当硬要求；约4–5字母只是代理落实方式，不写成用户硬性长度要求。仍沿R-1020-39同目标修订，不新编号或轻率标被改口。
+
+上一轮仅主推 **Elvo**，设计读法 **EL-vo**，4字母、两音节，中文音译提案为「艾沃」，组合提案「星绘创界｜Elvo」。这是品牌造词候选，不硬编英文词源或声称中文直译，用户尚未选择。主代理有限查询未见明确同类创作AI结果，不代表名称空闲、域名/商标通过；其他行业名称与缩写近邻仍存在，不作法律判断，也不再扩候选。本轮不生图、不改11或产品品牌，全部旧名旧稿保留。
 
 以下保留上一轮构思历史。用户当时原话为「星绘创界 起个类似deepseek的英文名」，代理先按双词组合提出SkyEtch/StarEtch；两个名字未获选定，随后被用户认为不够简洁，不能当当前主推。
 

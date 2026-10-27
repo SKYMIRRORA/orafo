@@ -2,12 +2,14 @@ import { openAsBlob } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createClient, CliError, createMultipart, splitPair, readSession, saveSession, removeSession, defaultSessionPath, redact, sanitize } from './client.mjs';
 import { catalogInfo, findOperation, listOperations, schemaRegistry } from './catalog.mjs';
-import { handleWorkflow, workflowHelp } from './workflows.mjs';
+import { workflowHelp } from './workflows.mjs';
+import { createWorkflowClient, executeCreativeWorkflow } from './workflow-client.mjs';
 import { booleanOptions, repeatableOptions, knownOptions, validateCommand, commandHelp } from './commands.mjs';
-import { prepareOperationRequest, matchOperation, validateOperationRequest } from './contracts.mjs';
+import { prepareOperationRequest } from './contracts.mjs';
 import { createJSONReader, MAX_JSON_BYTES } from './input.mjs';
 import { CLI_VERSION } from './version.mjs';
 import { observeWorkspace } from './identity.mjs';
+import { discoverWorkflows, workflowCoverage } from './workflow-registry.mjs';
 
 export function parseArguments(argv) {
   const args = [], options = {};
@@ -92,6 +94,7 @@ export const help = {
     'operations list [--search words] [--method GET] [--tag tag] [--limit N] [--offset N] [--all]',
     'operations show <operationId>',
     'schema list [--search words] [--limit N] [--offset N] [--all] | schema show <name>',
+    'workflows list [--search words] [--mode read|write] | show "COMMAND ACTION" | coverage',
     'api call <operationId> [--path name=value] [--query name=value] [--data @request.json]',
     'api request <METHOD> </path> [--query name=value] [--data @request.json]',
     'auth login [--data -|@credentials.json] [--name-env ORAFO_LOGIN_NAME] [--password-env ORAFO_LOGIN_PASSWORD]',
@@ -119,6 +122,13 @@ export async function execute(args, options, { input = process.stdin, output = p
   if (options.help) return commandHelp(args);
   args = validateCommand(args, options).args;
   const [family, action, name] = args;
+  if (family === 'workflows') {
+    if (action === 'coverage') return workflowCoverage();
+    if (action === 'list') return page(discoverWorkflows(options), options);
+    const match = discoverWorkflows().find(item => item.command === name);
+    if (!match) throw new CliError('unknown_command', 'Unknown creative workflow. Use workflows list.', { exitCode: 2 });
+    return match;
+  }
   if (family === 'operations' && ['list', 'show'].includes(action)) {
     if (action === 'show') {
       const operation = findOperation(name);
@@ -146,7 +156,7 @@ export async function execute(args, options, { input = process.stdin, output = p
   setResultPolicy(value => client.sanitizeResult(value, ''));
   if (family === 'mcp' && args.length === 1) {
     const { serveMcp } = await import('./mcp.mjs');
-    await serveMcp({ client, input, output });
+    await serveMcp({ client, input, output, intentDirectory: options['intent-dir'] ?? env.ORAFO_INTENT_DIR });
     return undefined;
   }
   if (family === 'auth') {
@@ -178,7 +188,8 @@ export async function execute(args, options, { input = process.stdin, output = p
       if (!(await stat(options['body-file'])).isFile()) throw new CliError('invalid_argument', '--body-file must name a regular file.', { exitCode: 2 });
       rawBody = await openAsBlob(options['body-file']);
     }
-    const request = { body: await readJSON(options.data), query: pairs(options.query), headers: headerPairs(options.header), output: options.output, dryRun: Boolean(options['dry-run']), rawBody, contentType: options['content-type'], form: options.form || options.file ? await createMultipart(options.form, options.file) : undefined };
+    const eventStream = options['event-limit'] !== undefined || options['event-duration-ms'] !== undefined ? { maxEvents: positive(options['event-limit'], '--event-limit', 100), durationMs: positive(options['event-duration-ms'], '--event-duration-ms', 1000) } : undefined;
+    const request = { body: await readJSON(options.data), query: pairs(options.query), headers: headerPairs(options.header), output: options.output, dryRun: Boolean(options['dry-run']), rawBody, contentType: options['content-type'], eventStream, form: options.form || options.file ? await createMultipart(options.form, options.file) : undefined };
     rememberSecrets(request);
     if (request.form) for (const [field, value] of request.form) if (typeof value === 'string') rememberSecrets({ [field]: value });
     let method = name, path = args[3];
@@ -189,16 +200,8 @@ export async function execute(args, options, { input = process.stdin, output = p
     if (client.sanitizeResult) setResultPolicy(value => client.sanitizeResult(value, path));
     return client.request(method, path, request);
   }
-  const workflowClient = { ...client, request: (method, path, request = {}) => {
-    if (!['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase())) {
-      const matched = matchOperation(method, path);
-      if (!matched) throw new CliError('operation_not_found', 'The workflow write has no matching platform contract.', { exitCode: 2 });
-      request = { ...request, dryRun: Boolean(options['dry-run']) };
-      validateOperationRequest(matched.operation, { ...request, pathParameters: matched.pathParameters });
-    }
-    return client.request(method, path, request);
-  } };
-  const result = await handleWorkflow(args, { client: workflowClient, options, readJSON });
+  const workflowClient = createWorkflowClient(client, { dryRun: Boolean(options['dry-run']) });
+  const result = await executeCreativeWorkflow(args, { client: workflowClient, options, readJSON, intentDirectory: options['intent-dir'] ?? env.ORAFO_INTENT_DIR });
   if (result.handled) return result.data;
   throw new CliError('unknown_command', 'Unknown command. Run orafo --help.', { exitCode: 2 });
 }
@@ -222,7 +225,7 @@ export async function runCli(argv, { stdout = process.stdout, stderr = process.s
     if (options['password-env'] && environment[options['password-env']]) secrets.push(environment[options['password-env']]);
     mcpMode = parsed.args[0] === 'mcp';
     const data = await execute(parsed.args, options, { ...dependencies, output: stdout, rememberSecrets, setResultPolicy: value => { resultPolicy = value; } });
-    const offline = ['operations', 'schema', 'help'].includes(parsed.args[0]) || options.help || options.version || !parsed.args.length;
+    const offline = ['operations', 'schema', 'workflows', 'help'].includes(parsed.args[0]) || options.help || options.version || !parsed.args.length;
     if (data !== undefined) stdout.write(`${JSON.stringify({ ok: true, data: offline ? data : resultPolicy ? sanitize(resultPolicy(data), secrets) : redact(data, secrets) }, null, options.pretty ? 2 : undefined)}\n`);
     return 0;
   } catch (error) {

@@ -153,7 +153,7 @@ func TestMediaRequiresDurableReceiptAndNeverResendsUnknownCreate(t *testing.T) {
 	}
 }
 func TestGeneratedMediaRejectsLocalDestinations(t *testing.T) {
-	for _, s := range []string{"127.0.0.1", "10.0.0.1", "192.168.1.1", "169.254.169.254", "::1", "fc00::1", "0.0.0.0", "224.0.0.1"} {
+	for _, s := range []string{"127.0.0.1", "10.0.0.1", "192.168.1.1", "169.254.169.254", "::1", "fc00::1", "0.0.0.0", "224.0.0.1", "0.0.0.1", "100.100.100.200", "198.18.0.1", "192.0.2.1", "::ffff:100.100.100.200", "64:ff9b::a9fe:a9fe", "64:ff9b:1::a9fe:a9fe", "2002:7f00:1::", "2001::7f00:1"} {
 		if publicIP(net.ParseIP(s)) {
 			t.Error("unsafe address", s)
 		}
@@ -163,5 +163,23 @@ func TestGeneratedMediaRejectsLocalDestinations(t *testing.T) {
 		if _, _, err := g.downloadMedia(context.Background(), s, "speech"); err == nil {
 			t.Error("unsafe URL", s)
 		}
+	}
+}
+
+func TestGeneratedMediaTransportRejectsReservedLiteralDNSAnswers(t *testing.T) {
+	client := guardedDownloadClient()
+	transport := client.Transport.(*http.Transport)
+	if transport.Proxy != nil || client.CheckRedirect(nil, nil) == nil {
+		t.Fatal("download proxy or redirects became enabled")
+	}
+	for _, raw := range []string{"100.100.100.200", "::ffff:100.100.100.200", "198.18.0.1", "64:ff9b::a9fe:a9fe", "64:ff9b:1::a9fe:a9fe", "2002:7f00:1::"} {
+		t.Run(raw, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			_, err := transport.DialContext(ctx, "tcp", net.JoinHostPort(raw, "443"))
+			if err == nil || err.Error() != "non-public download address" {
+				t.Fatalf("reserved DNS answer reached the dialer: %v", err)
+			}
+		})
 	}
 }

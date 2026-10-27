@@ -1,0 +1,694 @@
+diff --git a/web/components/account-card-theme.css b/web/components/account-card-theme.css
+new file mode 100644
+--- /dev/null
++++ b/web/components/account-card-theme.css
+@@ -0,0 +1,34 @@
++/* Account pages follow the user's selected personal-menu card surfaces. */
++.account-card-surface {
++ --account-surface-page: #171a18;
++ --account-surface-card: #1e1e1e;
++ --account-surface-raised: #282828;
++ --account-surface-border: #424242;
++ --account-surface-text: #ececec;
++ --account-surface-muted: #b2b2b2;
++ --account-surface-subtle: #858585;
++ --account-surface-gold: #e4c27a;
++ --account-surface-focus: #77ccd6;
++ --account-surface-radius: 17px;
++ --account-surface-radius-outer: 22px;
++ color: var(--account-surface-text);
++ color-scheme: dark;
++}
++.account-card-surface .account-surface-card {
++ border: 1px solid var(--account-surface-border);
++ border-radius: var(--account-surface-radius);
++ background: var(--account-surface-card);
++}
++.account-card-surface .account-surface-hero {
++ border: 1px solid #54482d;
++ border-radius: var(--account-surface-radius);
++ background: linear-gradient(110deg, #2c2618, #30291d);
++}
++.account-card-surface :is(button, a, input, select, textarea, summary):focus-visible {
++ outline: 2px solid var(--account-surface-focus);
++ outline-offset: 3px;
++}
++.account-card-surface :is(input, select, textarea) { color-scheme: dark; }
++@media (max-width:600px) {
++ .account-card-surface { --account-surface-radius: 14px; --account-surface-radius-outer: 18px; }
++}
+diff --git a/web/components/account-center.css b/web/components/account-center.css
+new file mode 100644
+--- /dev/null
++++ b/web/components/account-center.css
+@@ -0,0 +1,83 @@
++.account-center{width:min(100%,1120px);margin:0 auto;padding:32px 32px 48px;font-family:var(--font-sans,sans-serif);font-size:14px;font-weight:400;line-height:20px;letter-spacing:0}
++.account-center *{box-sizing:border-box}
++.account-center button{font:inherit;font-weight:400;color:inherit;cursor:pointer}
++.account-heading{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:24px;margin-bottom:24px}
++.account-heading>div:first-child{min-width:0}
++.account-heading p{margin:0 0 8px;color:var(--account-surface-subtle);font-size:12px;line-height:16px}
++.account-heading h1{margin:0;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
++.account-heading .account-heading-description{margin:12px 0 0;color:var(--account-surface-muted);font-size:14px;line-height:20px}
++.account-heading-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
++.account-text-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--account-surface-border);border-radius:8px;background:var(--account-surface-raised);white-space:nowrap}
++.account-text-button:hover{background:#ffffff08}
++.account-refresh{width:44px;padding:8px}
++.account-identity-card{padding:24px}
++.account-profile{display:flex;align-items:center;gap:16px;min-width:0}
++.account-avatar.personal-avatar{width:64px;height:64px;font-size:24px}
++.account-profile>div{flex:1;min-width:0}
++.account-profile h2{margin:0 0 4px;font-size:24px;line-height:32px;font-weight:500;overflow-wrap:anywhere}
++.account-profile p{margin:0;color:var(--account-surface-muted);font-size:14px;line-height:20px;overflow-wrap:anywhere}
++.account-profile p span{display:inline-block;margin-left:12px;padding:2px 8px;border-radius:8px;background:#ffffff08;color:var(--account-surface-muted);font-size:12px;line-height:16px}
++.account-profile>.account-text-button{color:#a4aea8}
++.account-display-profile{margin:16px 0 0;color:var(--account-surface-muted);font-size:12px;line-height:20px}
++.account-display-view{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
++.account-display-view>span{overflow-wrap:anywhere}
++.account-display-profile label{display:block;margin-bottom:8px;color:#e8ede9;font-size:14px;line-height:20px}
++.account-display-editor{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
++.account-display-editor input{width:min(100%,360px);min-width:0;min-height:44px;padding:8px 12px;border:1px solid var(--account-surface-border);border-radius:8px;background:var(--account-surface-card);color:var(--account-surface-text);font:inherit;font-size:16px;line-height:24px}
++.account-display-profile form>p{margin:8px 0;overflow-wrap:anywhere}
++.account-profile-message{color:#dcc694;overflow-wrap:anywhere}
++.account-profile-message button{min-height:44px;margin-left:8px;text-decoration:underline;text-underline-offset:4px}
++.account-id{display:flex;align-items:center;gap:8px;min-width:0;margin-top:16px;color:var(--account-surface-subtle);font-size:12px;line-height:16px;padding-top:12px;border-top:1px solid #ffffff0a}
++.account-id>span{flex:none}
++.account-id code{min-width:0;color:var(--account-surface-muted);font:inherit;overflow-wrap:anywhere;user-select:text}
++.account-id button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;min-height:44px;border-radius:8px}
++.account-id button:hover{background:#ffffff06}
++.account-resources{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
++.account-resource{display:flex;flex-direction:column;min-width:0;padding:24px}
++.account-resource-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
++.account-resource h2{display:flex;align-items:center;gap:8px;margin:0;color:var(--account-surface-muted);font-size:14px;line-height:20px;font-weight:400}
++.account-resource h2>svg{color:var(--account-surface-muted);stroke-width:1.6}
++.account-resource-title button{display:inline-flex;align-items:center;gap:4px;min-height:32px;color:var(--account-surface-focus);font-size:12px;line-height:16px;white-space:nowrap}
++.account-resource>strong{display:block;font-size:24px;line-height:32px;font-weight:500;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
++.account-resource>strong>small{color:#a4aea8;font-size:12px;line-height:16px;font-weight:400}
++.account-resource>p{min-height:40px;margin:12px 0;color:var(--account-surface-subtle);font-size:12px;line-height:20px;text-wrap:pretty}
++.account-inline-button{display:inline-flex;align-items:center;gap:4px;min-height:40px;text-align:left;color:var(--account-surface-focus)!important;font-size:12px!important;line-height:16px;text-decoration:underline;text-decoration-color:#5d6a6c;text-underline-offset:4px}
++.account-resource>.account-inline-button{align-self:flex-start;margin-top:auto}
++.account-credit-details{display:grid;gap:4px;margin:12px 0 0;color:var(--account-surface-muted);font-size:12px;line-height:20px}
++.account-credit-details>div{display:flex;justify-content:space-between;gap:12px}
++.account-credit-details dt,.account-credit-details dd{margin:0}
++.account-credit-details dd{color:var(--account-surface-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
++.account-workspace,.account-support{margin-top:32px}
++.account-section-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
++.account-section-title h2{margin:0;font-size:18px;line-height:28px;font-weight:500}
++.account-section-title p{margin:0;color:var(--account-surface-subtle);font-size:12px;line-height:16px}
++.account-management-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
++.account-management-list>button{display:flex;align-items:center;gap:16px;min-width:0;min-height:96px;padding:24px;text-align:left}
++.account-management-list>button:hover{background:var(--account-surface-raised);border-color:#5a5a5a}
++.account-management-list>button>svg:first-child{box-sizing:content-box;flex:none;width:20px;height:20px;padding:12px;border:1px solid var(--account-surface-border);border-radius:12px;background:var(--account-surface-raised);color:var(--account-surface-muted);stroke-width:1.5}
++.account-management-list>button>svg:last-child{flex:none;margin-left:auto;color:#7e9085}
++.account-management-list>button>span{min-width:0}
++.account-management-list strong{display:block;font-size:14px;line-height:20px;font-weight:500}
++.account-management-list small{display:block;margin-top:4px;color:var(--account-surface-subtle);font-size:12px;line-height:16px;overflow-wrap:anywhere}
++.account-links{display:flex;flex-wrap:wrap;gap:8px}
++.account-links>button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--account-surface-border);border-radius:8px;background:var(--account-surface-raised);color:var(--account-surface-text)}
++.account-links>button:hover{background:#ffffff08}
++.account-links>button>svg{color:var(--account-surface-muted);stroke-width:1.5}
++.account-links>button>svg:last-child{width:12px;margin-left:4px}
++.account-unread{min-width:20px;padding:2px 4px;border-radius:8px;background:#aaf5d9;color:#1c382c;font-size:12px;line-height:16px;text-align:center}
++.account-footnote{margin:24px 0 0;color:var(--account-surface-subtle);font-size:12px;line-height:20px}
++.account-read-error{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:16px;margin-top:24px;border:1px solid #d6b16a33;border-radius:12px;background:#d6b16a06;color:#dbc08b;font-size:14px;line-height:20px}
++.account-read-error button{display:inline-flex;align-items:center;gap:8px;flex:none;min-height:44px}
++.account-center button:disabled{opacity:.6;cursor:wait}
++.account-display-profile .account-inline-button:disabled{cursor:default}
++.account-center button:focus-visible,.account-display-editor input:focus-visible{outline:2px solid var(--account-surface-focus);outline-offset:3px}
++@media(max-width:1000px){.account-center{padding:32px 24px 48px}.account-resource{padding:16px}.account-resource-title{min-height:64px;align-content:flex-start}}
++@media(max-width:767px){.account-resources{grid-template-columns:1fr}.account-resource-title{min-height:0}.account-resource>p{min-height:0}.account-management-list{grid-template-columns:1fr}}
++@media(max-width:600px){.account-center{padding:24px 16px 40px}.account-heading{gap:16px;margin-bottom:24px}.account-heading h1{font-size:24px;line-height:32px}.account-heading-actions{width:100%}.account-identity-card{padding:16px}.account-profile{flex-wrap:wrap;gap:12px}.account-avatar.personal-avatar{width:48px;height:48px;font-size:20px}.account-profile>div{flex:1;min-width:calc(100% - 60px)}.account-profile h2{font-size:20px;line-height:28px}.account-profile p{font-size:12px;line-height:20px}.account-profile p span{margin-left:4px;padding:2px 4px}.account-profile>.account-text-button{margin-left:60px}.account-id{align-items:flex-start}.account-id>span,.account-id code{padding-top:12px}.account-resources{margin-top:16px}.account-workspace,.account-support{margin-top:32px}.account-management-list>button{gap:12px;padding:16px}.account-management-list>button>svg:first-child{padding:8px}.account-display-editor input{width:100%}.account-footnote{margin-top:24px}}
++.account-center .account-identity-card{background:var(--account-surface-raised);border-radius:var(--account-surface-radius-outer)}
++.account-resource-membership .account-resource-title h2,.account-resource-membership .account-resource-title h2>svg,.account-resource-membership .account-resource-title button{color:var(--account-surface-gold)}
++.account-resource-membership .account-inline-button{color:var(--account-surface-gold)!important;text-decoration-color:#75663f}
++.account-resource-membership>p{color:#bdb8ac}
++.account-support{padding:24px}
++@media(max-width:1000px){.account-resource-title{min-height:0}}
++@media(max-width:600px){.account-support{padding:16px}}
+diff --git a/web/components/legacy-account-pages.css b/web/components/legacy-account-pages.css
+new file mode 100644
+--- /dev/null
++++ b/web/components/legacy-account-pages.css
+@@ -0,0 +1,10 @@
++.legacy-account-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:50%;background:#292745}
++.legacy-account-avatar i{position:relative;display:block;width:19px;height:27px;border-radius:5px;background:linear-gradient(145deg,#eeeaff,#7287fd 64%,#4467ee);font-style:normal}.legacy-account-avatar b{position:absolute;top:1px;left:5px;color:#282d5a;font-size:13px;line-height:12px}.legacy-account-avatar em{position:absolute;top:9px;left:7px;color:#282d5a;font-size:9px;font-style:normal}
++.legacy-storage-quota{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.legacy-storage-quota>span{display:flex;align-items:center;gap:8px;color:#b2b2b2}.legacy-storage-quota strong{font-size:24px;line-height:32px;font-weight:600}.legacy-storage-quota small{color:#858585;font-size:14px;font-weight:400}
++.legacy-storage-meter{display:flex;height:6px;margin:20px 0;border-radius:4px;background:#36342e;overflow:hidden}.legacy-storage-meter i{display:block;flex:none;height:100%;background:#d5b574}.legacy-storage-meter .is-reserved{background:#83b4a6}
++.legacy-storage-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0}.legacy-storage-stats dt{color:#b2b2b2;font-size:12px}.legacy-storage-stats dd{margin:8px 0 0;color:#ececec;font-size:18px;line-height:28px;font-variant-numeric:tabular-nums}
++.storage-files.legacy-storage-files{padding:0}.legacy-storage-list-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px}.legacy-storage-list-heading h2{margin:0;font-size:18px;font-weight:600}.legacy-storage-list-heading p{margin:8px 0 0;color:#858585;font-size:12px}.legacy-storage-list-heading>button{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #424242;border-radius:10px}
++.legacy-storage-filter{display:flex;gap:8px;padding:0 20px 20px}.legacy-storage-filter :is(input,select){min-width:0;min-height:44px;padding:8px 12px;border:1px solid #424242;border-radius:10px;background:#181818;color:#ececec;font:inherit}.legacy-storage-filter input{flex:1}.legacy-storage-filter button{min-height:44px;padding:8px 16px;border:1px solid #54482d;border-radius:10px;background:#30291d;color:#e4c27a}
++.legacy-storage-list{padding:0 20px}.legacy-storage-row{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:16px;align-items:center;min-height:76px;padding:16px 0;border-top:1px solid #ffffff0b}.legacy-storage-row>div{min-width:0}.legacy-storage-row strong{display:block;font-size:14px;font-weight:500;overflow-wrap:anywhere}.legacy-storage-row>div>span{display:block;margin-top:4px;color:#858585;font-size:12px;overflow-wrap:anywhere}.legacy-storage-row>span{color:#b2b2b2;font-size:12px}.legacy-storage-row button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px;color:#e4c27a;font-size:12px;white-space:nowrap}
++.legacy-storage-more{display:block;min-height:44px;margin:16px auto;padding:8px 20px;border:1px solid #424242;border-radius:10px}.legacy-storage-note{padding:12px 20px 20px;margin:0;color:#858585;font-size:12px;line-height:20px}
++@media(max-width:600px){.legacy-storage-stats{gap:8px}.legacy-storage-stats dd{font-size:14px;line-height:20px;overflow-wrap:anywhere}.legacy-storage-filter{flex-wrap:wrap;padding:0 16px 16px}.legacy-storage-filter input{flex-basis:100%}.legacy-storage-filter select{flex:1}.legacy-storage-list-heading{padding:16px}.legacy-storage-list{padding:0 16px}.legacy-storage-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.legacy-storage-row>div{grid-column:1/-1}.legacy-storage-note{padding:12px 16px 16px}}
+diff --git a/web/components/storage-space.css b/web/components/storage-space.css
+new file mode 100644
+--- /dev/null
++++ b/web/components/storage-space.css
+@@ -0,0 +1,95 @@
++.storage-space{width:min(1120px,100%);margin:0 auto;padding:32px 32px 48px;font-size:14px;font-weight:400;line-height:20px;letter-spacing:0;min-width:0}
++.storage-space button,.storage-space input,.storage-space select{font:inherit;font-size:13px;color:inherit}
++.storage-space button{cursor:pointer}
++.storage-space button:disabled{opacity:.5;cursor:wait}
++.storage-space button:focus-visible,.storage-space input:focus-visible,.storage-space select:focus-visible,.storage-space summary:focus-visible{outline:2px solid var(--account-surface-focus);outline-offset:3px;border-radius:4px}
++.storage-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}
++.storage-heading h1{font-size:24px;line-height:32px;font-weight:600;margin:0 0 5px}
++.storage-heading p{margin:0;color:var(--account-surface-muted);font-size:14px;overflow-wrap:anywhere;line-height:20px}
++.storage-heading>div:last-child{display:flex;align-items:center;gap:16px;flex-shrink:0}
++.storage-text-button,.storage-icon-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
++.storage-icon-button{width:44px;border:1px solid var(--account-surface-border);border-radius:8px;background:var(--account-surface-raised)}
++.storage-icon-button:hover,.storage-text-button:hover{color:var(--account-surface-focus)}
++.storage-capacity{padding:24px}
++.storage-capacity-top{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:var(--account-surface-muted)}
++.storage-capacity-top>span:first-child{display:flex;align-items:center;gap:9px}
++.storage-capacity-top>span:last-child{font-size:12px;color:var(--text-3,#aaa9a4)}
++.storage-meter{display:flex;height:6px;overflow:hidden;background:#ffffff0c;border-radius:5px;margin:24px 0}
++.storage-meter>span{display:block;height:100%;min-width:0}
++.storage-meter-used,.storage-dot-used{background:var(--account-surface-focus)}
++.storage-meter-reserved,.storage-dot-reserved{background:#b5aaa0}
++.storage-meter.is-over .storage-meter-used{background:#e8bd89}
++.storage-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}
++.storage-numbers>div{min-width:0;padding:16px;border:1px solid var(--account-surface-border);border-radius:12px;background:var(--account-surface-raised)}
++.storage-numbers dt{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--account-surface-muted)}
++.storage-numbers dt i{display:inline-block;flex-shrink:0;width:6px;height:6px;border-radius:50%}
++.storage-dot-free{background:#6f736a}
++.storage-numbers dd{font-size:24px;font-weight:400;line-height:32px;margin:8px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:var(--account-surface-text)}
++.storage-capacity-bottom{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-top:24px;color:var(--account-surface-subtle);font-size:12px;padding-top:16px;border-top:1px solid #ffffff0a}
++.storage-capacity-bottom>span{white-space:nowrap}
++.storage-capacity-bottom details{max-width:620px;text-align:right}
++.storage-capacity-bottom summary{display:inline-flex;align-items:center;gap:5px;min-height:36px;cursor:pointer;list-style:none}
++.storage-capacity-bottom summary::-webkit-details-marker{display:none}
++.storage-capacity-bottom details[open] summary svg{transform:rotate(180deg)}
++.storage-capacity-bottom details p{text-align:left;font-size:12px;line-height:1.9;margin:6px 0 0}
++.storage-warning{font-size:13px;line-height:1.8;color:#e1c48f;margin:20px 0 0}
++.storage-warning button{text-decoration:underline;text-underline-offset:4px;margin-left:8px;min-height:44px}
++.storage-tabs{display:flex;gap:4px;align-items:center;padding:4px;border:1px solid var(--account-surface-border);border-radius:12px;background:var(--account-surface-raised);margin:24px 0 16px;width:max-content;max-width:100%}
++.storage-tabs>button{min-height:40px;font-size:14px;color:var(--account-surface-muted);margin-bottom:0;line-height:20px;padding:8px 16px;border:0;border-radius:8px}
++.storage-tabs>button[aria-pressed=true]{color:var(--account-surface-text);background:#454545}
++.storage-file-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
++.storage-search{min-width:160px;flex:1;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border:1px solid var(--account-surface-border);border-radius:8px;background:var(--account-surface-raised)}
++.storage-search>svg{color:var(--text-3,#aaa9a4);flex-shrink:0}
++.storage-search input{width:100%;min-width:0;min-height:42px;background:transparent;border:0;outline:0!important}
++.storage-search:focus-within{border-color:var(--account-surface-focus)}
++.storage-search input::placeholder{color:#8f928a}
++.storage-search>button{display:grid;place-items:center;min-width:28px;min-height:40px}
++.storage-search-submit{min-height:44px;padding:0 12px;color:#cfe6d9!important}
++.storage-file-toolbar select,.storage-upload-heading select{max-width:100%;min-height:44px;border:1px solid var(--account-surface-border);border-radius:8px;padding:0 27px 0 12px;background:var(--account-surface-raised)}
++.storage-file-toolbar label:not(.storage-search){min-width:0}
++.storage-scope{font-size:12px;line-height:1.9;color:var(--text-3,#aaa9a4);margin:12px 0 18px}
++.storage-file-columns,.storage-file-row{display:grid;grid-template-columns:minmax(0,1fr) 130px 120px 44px;align-items:center;gap:20px}
++.storage-file-columns{font-size:12px;color:var(--account-surface-subtle);min-height:40px;padding:8px 12px;border:1px solid var(--account-surface-border);border-radius:10px;background:var(--account-surface-raised)}
++.storage-file-row{min-height:82px;border-bottom:1px solid #ffffff09;font-size:13px;padding:16px 12px}
++.storage-file-name{display:flex;align-items:center;gap:14px;min-width:0}
++.storage-file-name>svg{color:#a6b4aa;flex-shrink:0}
++.storage-file-name>div{min-width:0}
++.storage-file-preview{border:0;background:none;color:inherit;padding:0;text-align:left;min-height:44px;width:100%}
++.storage-file-preview.storage-file-name>span{min-width:0;display:block;font-size:inherit;color:inherit;margin:0}
++.storage-file-preview:hover strong{color:#aaf5d9}
++.storage-file-name strong{display:block;font-size:14px;font-weight:400;overflow-wrap:anywhere;line-height:1.7}
++.storage-file-name span{display:block;font-size:12px;color:var(--text-3,#aaa9a4);overflow-wrap:anywhere;line-height:1.8;margin-top:3px}
++.storage-file-row>span,.storage-file-row time{color:var(--text-3,#aaa9a4);font-size:12px;font-variant-numeric:tabular-nums}
++.storage-file-open{width:44px;height:44px;display:grid;place-items:center;border-radius:7px;color:#b8cfc0!important}
++.storage-file-open:hover{background:#ffffff07}
++.storage-more{display:block;min-height:44px;padding:0 20px;border:1px solid #383836;border-radius:8px;margin:24px auto 16px;color:#cfe6d9!important}
++.storage-empty{padding:40px 16px;text-align:center;color:var(--account-surface-muted)}
++.storage-empty>svg{margin:0 auto 16px;display:block;padding:12px;border:1px solid var(--account-surface-border);border-radius:var(--account-surface-radius);background:var(--account-surface-raised);box-sizing:content-box}
++.storage-empty h2{font-size:18px;font-weight:400;color:var(--account-surface-text);margin:0 0 9px;line-height:28px}
++.storage-empty p{font-size:13px;line-height:1.9;margin:0 auto;max-width:480px}
++.storage-empty button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--account-surface-border);border-radius:8px;color:var(--account-surface-text);margin-top:22px;background:var(--account-surface-raised)}
++.storage-error{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;color:#e1c48f;font-size:13px;line-height:1.9;border:1px solid #6b5f42;border-radius:12px;background:#30291d33}
++.storage-error button{min-height:44px;color:#e1c48f;white-space:nowrap;text-decoration:underline;text-underline-offset:4px}
++.storage-upload-heading{display:flex;justify-content:space-between;gap:25px;align-items:center;margin:0 0 24px}
++.storage-upload-heading>div{min-width:0}
++.storage-upload-heading h2{font-size:18px;font-weight:400;margin:0 0 7px;line-height:28px}
++.storage-upload-heading p{font-size:12px;line-height:1.9;max-width:570px;margin:0;color:var(--text-3,#aaa9a4)}
++.storage-upload-heading>label{max-width:260px;min-width:150px}
++.storage-upload-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:16px;border:1px solid var(--account-surface-border);border-radius:12px;background:var(--account-surface-raised)}
++.storage-upload-row>.storage-file-name{flex:1;min-width:180px}
++.storage-upload-actions{display:flex;gap:16px;flex-shrink:0}
++.storage-upload-actions>button{display:flex;gap:5px;align-items:center;min-height:44px;color:#c6e3d1}
++.storage-upload-actions>button:last-child{color:var(--text-3,#aaa9a4)}
++.storage-upload-progress{width:100%;font-size:12px;color:#bfd8c9;margin:0 0 0 33px}
++.storage-upload-notice{display:flex;align-items:center;gap:8px;font-size:13px;color:#bcdcc9;margin:12px 0}
++.storage-cancel-dialog{max-width:440px;font-size:16px;line-height:1.75;background:var(--account-surface-card,#1e1e1e);border:1px solid var(--account-surface-border,#424242);border-radius:17px;color:var(--account-surface-text,#ececec)}
++.storage-cancel-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:12px;flex-wrap:wrap}
++.storage-cancel-actions>button{min-height:44px;padding:8px 14px;font-size:13px;border:1px solid #45453e;border-radius:8px}
++.storage-spin{animation:storage-spin 1.2s linear infinite}
++@keyframes storage-spin{to{transform:rotate(360deg)}}
++@media(max-width:1000px){.storage-space{padding:32px 28px 48px}.storage-file-columns,.storage-file-row{grid-template-columns:minmax(0,1fr) 100px 90px 44px;gap:14px}.storage-file-toolbar{gap:8px}.storage-numbers{gap:18px}.storage-numbers dd{font-size:22px}}
++@media(max-width:650px){.storage-space{padding:26px 20px 40px}.storage-heading{margin-bottom:26px;gap:12px;align-items:flex-start}.storage-heading h1{font-size:24px}.storage-heading>div:last-child{gap:7px}.storage-text-button{font-size:12px!important}.storage-capacity{padding:20px 18px 12px}.storage-capacity-top{align-items:flex-start;gap:12px}.storage-capacity-top>span:last-child{text-align:right}.storage-meter{margin:22px 0}.storage-numbers{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.storage-numbers>div:last-child{grid-column:1/-1;border-top:1px solid #ffffff0b;padding-top:16px}.storage-numbers dd{font-size:20px}.storage-capacity-bottom{gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}.storage-capacity-bottom details{text-align:left}.storage-capacity-bottom details summary{min-height:44px}.storage-tabs{margin-top:23px}.storage-file-toolbar{gap:9px;margin-top:20px}.storage-search{flex-basis:calc(100% - 65px)}.storage-file-toolbar label:not(.storage-search){flex:1}.storage-file-toolbar select{width:100%;font-size:12px}.storage-file-columns{display:none}.storage-file-row{grid-template-columns:minmax(0,1fr) 44px;gap:5px 12px;padding:17px 0}.storage-file-row>.storage-file-name{grid-column:1;grid-row:1}.storage-file-row>span:not(:last-child){grid-column:1;grid-row:2;padding-left:34px}.storage-file-row time{grid-column:1;grid-row:3;padding-left:34px}.storage-file-row>.storage-file-open,.storage-file-row>span:last-child{grid-column:2;grid-row:1/4;justify-self:end}.storage-file-name{gap:12px}.storage-error{flex-wrap:wrap;gap:0}.storage-empty{padding:36px 0}.storage-upload-heading{display:block}.storage-upload-heading>label{display:block;margin-top:16px;max-width:100%}.storage-upload-heading select{width:100%}.storage-upload-actions{padding-left:32px;gap:18px}.storage-upload-row>.storage-file-name{min-width:100%}.storage-scope{margin-bottom:10px}.storage-cancel-dialog{max-height:calc(100dvh - 32px);overflow-y:auto}}
++@media(prefers-reduced-motion:reduce){.storage-spin{animation:none}}
++.storage-files,.storage-uploads{min-width:0;padding:24px}
++.storage-upload-list{display:grid;gap:12px}
++@media(max-width:650px){.storage-space{padding:24px 16px 40px}.storage-heading{flex-wrap:wrap}.storage-heading>div:last-child{gap:12px}.storage-capacity,.storage-files,.storage-uploads{padding:16px}.storage-numbers>div{padding:12px}.storage-numbers>div:last-child{border:1px solid var(--account-surface-border);padding-top:12px}.storage-file-toolbar{margin-top:0}.storage-file-columns{display:none}.storage-file-row{padding:16px 0}.storage-upload-heading{margin-top:0}.storage-upload-row{padding:12px}.storage-error{gap:8px;padding:12px}.storage-tabs{margin-top:24px}.storage-upload-actions{padding-left:0;flex-wrap:wrap}}
+diff --git a/web/components/legacy-account-pages.tsx b/web/components/legacy-account-pages.tsx
+new file mode 100644
+--- /dev/null
++++ b/web/components/legacy-account-pages.tsx
+@@ -0,0 +1,103 @@
++"use client";
++
++import { useEffect, useRef, useState } from 'react';
++import { ArrowUpRight, Coins, Copy, Gem, HardDrive, HelpCircle, KeyRound, Mail, RefreshCw, Settings2, Users } from 'lucide-react';
++import { toast } from 'sonner';
++import { getBilling, formatCredits, type BillingAccount } from '@/lib/orafo/billing';
++import { api } from '@/lib/orafo/http';
++import type { Session } from '@/lib/orafo/types';
++import { AccessKeyDialog, WorkspaceTeamDialog } from './account-access';
++import './account-card-theme.css';
++import './account-center.css';
++import './storage-space.css';
++import './legacy-account-pages.css';
++
++function useAccount(session: Session) {
++ const [account, setAccount] = useState<BillingAccount | null>(null);
++ const [error, setError] = useState(false), [loading, setLoading] = useState(true), [version, setVersion] = useState(0);
++ useEffect(() => {
++  let active = true;
++  setAccount(null); setError(false); setLoading(true);
++  getBilling().then(value => { if (active) setAccount(value); }, () => { if (active) setError(true); }).finally(() => { if (active) setLoading(false); });
++  return () => { active = false; };
++ }, [session.workspace.id, session.user.id, version]);
++ return { account, error, loading, refresh: () => setVersion(value => value + 1) };
++}
++const known = (value: number | undefined) => value !== undefined && Number.isFinite(value) && value >= 0 ? formatCredits(value) : '—';
++function bytes(value: number | undefined) {
++ if (value === undefined || !Number.isSafeInteger(value) || value < 0) return '—';
++ if (value === 0) return '0 MiB';
++ if (value < 1024 * 1024) return '小于 1 MiB';
++ const gib = value >= 1024 * 1024 * 1024;
++ return `${(value / (gib ? 1024 ** 3 : 1024 ** 2)).toLocaleString('zh-CN', { maximumFractionDigits: 1 })} ${gib ? 'GiB' : 'MiB'}`;
++}
++
++/** Uses existing session and billing reads without assuming a profile-edit API. */
++export function LegacyAccountCenter({ session, onSettings, onStorage, onAssets, onMessages, onHelp, onBilling }: {
++ session: Session; onSettings: () => void; onStorage: () => void; onAssets: () => void; onMessages: () => void; onHelp: () => void; onBilling: (tab: 'membership' | 'topup' | 'manage') => void;
++}) {
++ const state = useAccount(session), account = state.account;
++ const [panel, setPanel] = useState<'team' | 'keys' | null>(null);
++ const tier = account?.plans.find(item => item.id === account.subscription?.tier);
++ const copy = async () => { try { await navigator.clipboard.writeText(session.user.id); toast.success('账户 ID 已复制'); } catch { toast.error('复制失败，可以选择账户 ID 手动复制'); } };
++ return <main className="account-center account-card-surface" aria-label="个人中心">
++  <header className="account-heading"><div><p>账号与工作室</p><h1>个人中心</h1><p className="account-heading-description">查看账户、积分与创作空间。</p></div><div className="account-heading-actions"><button className="account-text-button" aria-label="刷新账户信息" disabled={state.loading} onClick={state.refresh}><RefreshCw size={16}/></button><button className="account-text-button" onClick={onSettings}><Settings2 size={16}/>工作室设置</button></div></header>
++  <section className="account-identity-card account-surface-card" aria-label="账户资料"><div className="account-profile"><span className="legacy-account-avatar" aria-hidden="true"><i><b>··</b><em>⌣</em></i></span><div><h2>{session.user.name}</h2><p>{session.workspace.name}<span>{session.role === 'owner' ? '所有者' : session.role === 'editor' ? '编辑' : '只读成员'}</span></p></div></div><div className="account-id"><span>账户 ID</span><code>{session.user.id}</code><button aria-label="复制账户 ID" onClick={() => void copy()}><Copy size={15}/></button></div></section>
++  {state.error && <div className="account-read-error" role="status"><span>账户信息暂时无法读取。</span><button onClick={state.refresh}>重新读取</button></div>}
++  <section className="account-resources" aria-label="工作室账户资源" aria-busy={state.loading}>
++   <div className="account-resource account-resource-membership account-surface-hero"><div className="account-resource-title"><h2><Gem size={16}/>会员</h2><button onClick={() => onBilling('membership')}>查看方案<ArrowUpRight size={14}/></button></div><strong>{account ? tier ? `${tier.name}会员` : '尚未开通会员' : state.loading ? '读取中…' : '未读取'}</strong><p>{account?.subscription ? `${new Date(account.subscription.endsAt).toLocaleDateString('zh-CN')} 到期` : '按创作需要选择合适的方案'}</p><button className="account-inline-button" onClick={() => onBilling('manage')}>订阅与订单<ArrowUpRight size={14}/></button></div>
++   <div className="account-resource account-surface-card"><div className="account-resource-title"><h2><Coins size={16}/>积分余额</h2><button onClick={() => onBilling('topup')}>充值<ArrowUpRight size={14}/></button></div><strong>{known(account?.balance)}<small> 点</small></strong><dl className="account-credit-details"><div><dt>会员积分</dt><dd>{known(account?.subscriptionCredits)}</dd></div><div><dt>充值积分</dt><dd>{known(account?.topupCredits)}</dd></div><div><dt>今日与体验积分</dt><dd>{known(account?.allowanceCredits)}</dd></div></dl></div>
++   <div className="account-resource account-surface-card"><div className="account-resource-title"><h2><HardDrive size={16}/>工作室存储</h2><button onClick={onStorage}>管理空间<ArrowUpRight size={14}/></button></div><strong>{bytes(account?.capacity?.storageUsedBytes)}<small> 已占用</small></strong><p>上传预留 {bytes(account?.capacity?.storageReservedBytes)} · 生效上限 {bytes(account?.capacity?.storageBytesEffective)}</p><button className="account-inline-button" onClick={onAssets}>浏览资产<ArrowUpRight size={14}/></button></div>
++  </section>
++  <section className="account-workspace" aria-labelledby="legacy-account-workspace"><div className="account-section-title"><h2 id="legacy-account-workspace">工作室</h2><p>成员与访问权限统一管理。</p></div><div className="account-management-list"><button className="account-surface-card" onClick={() => setPanel('team')}><Users size={20}/><span><strong>工作室成员</strong><small>查看成员与角色</small></span><ArrowUpRight size={16}/></button><button className="account-surface-card" onClick={() => setPanel('keys')}><KeyRound size={20}/><span><strong>访问密钥</strong><small>{session.role === 'owner' ? '查看密钥与授权范围' : '仅所有者可以管理密钥'}</small></span><ArrowUpRight size={16}/></button></div></section>
++  <section className="account-support"><div className="account-section-title"><h2>创作与支持</h2><p>查看消息，或查找使用说明。</p></div><div className="account-links"><button className="account-surface-card" onClick={onMessages}><Mail size={18}/>消息<ArrowUpRight size={14}/></button><button className="account-surface-card" onClick={onHelp}><HelpCircle size={18}/>帮助与反馈<ArrowUpRight size={14}/></button><button className="account-surface-card" onClick={onSettings}><Settings2 size={18}/>工作室设置<ArrowUpRight size={14}/></button></div></section>
++  <AccessKeyDialog open={panel === 'keys'} owner={session.role === 'owner'} onOpenChange={open => { if (!open) setPanel(null); }}/><WorkspaceTeamDialog open={panel === 'team'} owner={session.role === 'owner'} onOpenChange={open => { if (!open) setPanel(null); }}/>
++ </main>;
++}
++
++type StoredFile = { id: string; name: string; mimeType: string; size: number; projectId: string; projectName: string; projectStatus: string; createdAt: string };
++type FilePage = { scope: { workspaceId: string; includesArchived: boolean }; items: StoredFile[]; nextCursor?: string; filtered: { count: number; bytes: number }; summary: { usedBytes: number; reservedBytes: number; limitBytes: number; fileCount: number; asOf: string } };
++const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
++function checkedFiles(value: FilePage, workspace: string) {
++ if (value?.scope?.workspaceId !== workspace || !Array.isArray(value.items) || !value.summary || !value.filtered || ![value.summary.usedBytes, value.summary.reservedBytes, value.summary.limitBytes, value.summary.fileCount, value.filtered.count, value.filtered.bytes].every(amount => Number.isSafeInteger(amount) && amount >= 0) || (value.nextCursor !== undefined && typeof value.nextCursor !== 'string') || !value.items.every(item => item && uuid.test(item.id) && uuid.test(item.projectId) && typeof item.name === 'string' && typeof item.projectName === 'string' && typeof item.mimeType === 'string' && typeof item.projectStatus === 'string' && Number.isSafeInteger(item.size) && item.size >= 0)) throw new Error('文件范围暂时无法核对，请重新读取。');
++ return value;
++}
++
++/** Registered-file reads only; upload and asset actions stay in their existing page. */
++export function LegacyStorageSpace({ session, onAssets, onOpenProject }: { session: Session; onAssets: () => void; onOpenProject: (id: string) => void }) {
++ const account = useAccount(session);
++ const [query, setQuery] = useState(''), [media, setMedia] = useState('all'), [filter, setFilter] = useState({ query: '', media: 'all' });
++ const [version, setVersion] = useState(0), [page, setPage] = useState<FilePage | null>(null), [rows, setRows] = useState<StoredFile[]>([]), [loading, setLoading] = useState(true), [error, setError] = useState(''), [more, setMore] = useState(false);
++ const generation = useRef(0), moreLock = useRef(false);
++ const load = (cursor = '') => { const params = new URLSearchParams({ limit: '50', order: 'size', media: filter.media, query: filter.query }); if (cursor) params.set('cursor', cursor); return api.request<FilePage>('GET', `/storage/files?${params}`).then(value => checkedFiles(value, session.workspace.id)); };
++ useEffect(() => {
++  const current = ++generation.current;
++  setPage(null); setRows([]); setLoading(true); setError(''); setMore(false); moreLock.current = false;
++  load().then(value => { if (current === generation.current) { setPage(value); setRows(value.items); } }, failure => { if (current === generation.current) setError(failure instanceof Error ? failure.message : '文件列表暂时无法读取。'); }).finally(() => { if (current === generation.current) setLoading(false); });
++  return () => { generation.current++; };
++ }, [session.workspace.id, session.user.id, filter, version]);
++ const loadMore = async () => {
++  if (!page?.nextCursor || moreLock.current || loading) return;
++  const current = generation.current;
++  moreLock.current = true; setMore(true); setError('');
++  try { const value = await load(page.nextCursor); if (current === generation.current) { setPage(value); setRows(previous => { const ids = new Set(previous.map(item => item.id)); return [...previous, ...value.items.filter(item => !ids.has(item.id))]; }); } }
++  catch (failure) { if (current === generation.current) setError(failure instanceof Error ? failure.message : '后续文件暂时无法读取，已保留当前列表。'); }
++  finally { if (current === generation.current) { moreLock.current = false; setMore(false); } }
++ };
++ const capacity = account.account?.capacity;
++ const used = capacity?.storageUsedBytes, reserved = capacity?.storageReservedBytes, limit = capacity?.storageBytesEffective;
++ const measured = [used, reserved, limit].every(value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0) && Number.isSafeInteger(used! + reserved!);
++ const available = measured ? Math.max(0, limit! - used! - reserved!) : undefined;
++ const usedPercent = measured ? limit! > 0 ? Math.min(100, used! / limit! * 100) : used! > 0 ? 100 : 0 : 0;
++ const reservedPercent = measured ? limit! > 0 ? Math.min(100 - usedPercent, reserved! / limit! * 100) : reserved! > 0 ? 100 - usedPercent : 0 : 0;
++ return <main className="storage-space account-card-surface" aria-label="存储空间">
++  <header className="storage-heading"><div><p>{session.workspace.name}</p><h1>存储空间</h1><p>查看工作室占用与已登记原件。</p></div><button type="button" className="storage-text-button" onClick={onAssets}><ArrowUpRight size={16}/>管理资产</button></header>
++  <section className="storage-capacity account-surface-card" aria-label="存储概况"><div className="legacy-storage-quota"><span><HardDrive size={18}/>工作室空间</span><strong>{bytes(used)}<small> / {bytes(limit)}</small></strong></div><div className="legacy-storage-meter" role="img" aria-label={measured ? `已占用 ${bytes(used)}，上传预留 ${bytes(reserved)}` : '存储信息尚未读取'}><i style={{ width: `${usedPercent}%` }}/><i className="is-reserved" style={{ width: `${reservedPercent}%` }}/></div><dl className="legacy-storage-stats"><div><dt>已占用</dt><dd>{bytes(used)}</dd></div><div><dt>上传预留</dt><dd>{bytes(reserved)}</dd></div><div><dt>可用空间</dt><dd>{bytes(available)}</dd></div></dl>{measured && used! + reserved! > limit! && <p className="storage-warning" role="status">占用与上传预留已超过生效上限，请先核对空间。</p>}{account.error && <p role="status">空间信息暂时无法读取。<button onClick={account.refresh}>重新读取</button></p>}</section>
++  <section className="storage-files legacy-storage-files account-surface-card" aria-label="已登记原件"><div className="legacy-storage-list-heading"><div><h2>已登记原件</h2><p>{page ? `共 ${known(page.filtered.count)} 个符合条件的文件 · ${bytes(page.filtered.bytes)}` : '按名称或类型查找工作室文件'}</p></div><button aria-label="刷新文件列表" disabled={loading} onClick={() => { setVersion(value => value + 1); account.refresh(); }}><RefreshCw size={16}/></button></div><form className="legacy-storage-filter" onSubmit={event => { event.preventDefault(); setFilter({ query: query.trim(), media }); }}><input aria-label="搜索原件" value={query} maxLength={256} onChange={event => setQuery(event.target.value)} placeholder="按文件名称搜索"/><select aria-label="原件类型" value={media} onChange={event => { setMedia(event.target.value); setFilter({ query: query.trim(), media: event.target.value }); }}>{[['all', '全部类型'], ['image', '图片'], ['video', '视频'], ['audio', '声音'], ['text', '文字'], ['other', '其他']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><button type="submit">搜索</button></form>
++   {error && <div className="storage-error" role="alert"><span>{error}</span><button onClick={() => setVersion(value => value + 1)}>重新读取</button></div>}
++   {loading ? <div className="storage-empty" role="status"><p>正在读取已登记原件…</p></div> : rows.length ? <div className="legacy-storage-list">{rows.map(item => <article className="legacy-storage-row" key={item.id}><div><strong>{item.name}</strong><span>{item.projectName}{item.projectStatus === 'archived' ? ' · 已归档' : ''}</span></div><span>{bytes(item.size)}</span><button onClick={() => onOpenProject(item.projectId)}>打开项目<ArrowUpRight size={14}/></button></article>)}</div> : !error && <div className="storage-empty"><HardDrive size={30}/><h2>{filter.query || filter.media !== 'all' ? '没有符合条件的文件' : '还没有已登记原件'}</h2><p>已有项目的原件会在这里显示。</p><button onClick={onAssets}>查看资产</button></div>}
++   {page?.nextCursor && <button className="legacy-storage-more" disabled={more || loading} onClick={() => void loadMore()}>{more ? '正在读取…' : '加载更多'}</button>}
++   <p className="legacy-storage-note">按当前权限读取已登记文件，包含可见的归档项目。列表不会删除原件或自动开始制作。</p>
++  </section>
++ </main>;
++}
+diff --git a/web/components/legacy-help-center.css b/web/components/legacy-help-center.css
+index 1a8f1fc9..2c84e7b2 100644
+--- a/web/components/legacy-help-center.css
++++ b/web/components/legacy-help-center.css
+@@ -3,0 +4,29 @@
++
++.legacy-help-dialog.info-dialog{border-color:#424242;border-radius:22px;background:#171717;color:#f1eee8}
++.legacy-help-center.account-card-surface{background:transparent;color:var(--account-surface-text,#f1eee8)}
++.legacy-help-center.account-card-surface .legacy-help-search{padding:12px 16px;border-color:var(--account-surface-border,#424242);border-radius:var(--account-surface-radius,17px);background:var(--account-surface-card,#1e1e1e);color:var(--account-surface-muted,#aaa69e)}
++.legacy-help-center.account-card-surface .legacy-help-search:focus-within{outline-color:var(--account-surface-focus,#d8bc82)}
++.legacy-help-center.account-card-surface .legacy-help-search input{color:var(--account-surface-text,#f1eee8)}
++.legacy-help-center.account-card-surface .legacy-help-search input::placeholder{color:var(--account-surface-muted,#aaa69e)}
++.legacy-help-center.account-card-surface .legacy-help-layout{gap:20px;align-items:start}
++.legacy-help-center.account-card-surface .legacy-help-layout nav{padding:12px;border:1px solid var(--account-surface-border,#424242);border-radius:var(--account-surface-radius,17px);background:var(--account-surface-card,#1e1e1e)}
++.legacy-help-center.account-card-surface .legacy-help-layout nav button{border-radius:11px;color:#c7c1b6}
++.legacy-help-center.account-card-surface .legacy-help-layout nav button>span{color:var(--account-surface-muted,#aaa69e)}
++.legacy-help-center.account-card-surface .legacy-help-layout nav button[aria-current="page"]{border-color:#675639;background:#30291d;color:#e0c590}
++.legacy-help-center.account-card-surface .legacy-help-layout nav button:hover{background:#2b2924;color:var(--account-surface-text,#f1eee8)}
++.legacy-help-center.account-card-surface .legacy-help-layout article{padding:24px;border:1px solid var(--account-surface-border,#424242);border-radius:var(--account-surface-radius-outer,22px);background:var(--account-surface-card,#1e1e1e)}
++.legacy-help-center.account-card-surface .legacy-help-article-heading{padding:20px;border:1px solid #625337;border-radius:var(--account-surface-radius,17px);background:linear-gradient(130deg,#2c2618,#30291d)}
++.legacy-help-center.account-card-surface .legacy-help-topic{color:#d8bc82}
++.legacy-help-center.account-card-surface .legacy-help-article-heading h2{margin-top:12px;color:#f4ead5}
++.legacy-help-center.account-card-surface .legacy-help-article-heading>p{margin:0;color:#c6bca7;font-size:14px;line-height:24px;text-wrap:pretty}
++.legacy-help-center.account-card-surface .legacy-help-layout ol{margin-top:24px}
++.legacy-help-center.account-card-surface .legacy-help-layout li{color:#d5d1c8;line-height:26px}
++.legacy-help-center.account-card-surface .legacy-help-layout li:before{background:#2c2b27;color:#d8bc82}
++.legacy-help-center.account-card-surface .legacy-help-feedback{margin-top:24px;border-color:var(--account-surface-border,#424242);border-radius:var(--account-surface-radius,17px);background:#262626}
++.legacy-help-center.account-card-surface .legacy-help-feedback span{color:var(--account-surface-muted,#aaa69e)}
++.legacy-help-center.account-card-surface :is(.legacy-help-feedback,.legacy-help-empty) button{border-color:#63563d;border-radius:10px;background:#30291d;color:#e1c994}
++.legacy-help-center.account-card-surface :is(.legacy-help-feedback,.legacy-help-empty) button:hover{background:#3a3120;border-color:#8a7145}
++.legacy-help-center.account-card-surface button:focus-visible{outline-color:var(--account-surface-focus,#d8bc82)}
++.legacy-help-center.account-card-surface .legacy-help-empty{min-height:280px;padding:24px;border:1px solid var(--account-surface-border,#424242);border-radius:var(--account-surface-radius-outer,22px);background:var(--account-surface-card,#1e1e1e);color:var(--account-surface-muted,#aaa69e)}
++.legacy-help-center.account-card-surface .legacy-help-empty h2{color:var(--account-surface-text,#f1eee8)}
++@media(max-width:640px){.legacy-help-dialog.info-dialog{border-radius:18px}.legacy-help-center.account-card-surface .legacy-help-layout{gap:16px}.legacy-help-center.account-card-surface .legacy-help-layout nav{padding:8px;max-width:100%}.legacy-help-center.account-card-surface .legacy-help-layout nav button{min-height:44px;padding:8px 12px}.legacy-help-center.account-card-surface .legacy-help-layout article{padding:16px}.legacy-help-center.account-card-surface .legacy-help-article-heading{padding:16px}.legacy-help-center.account-card-surface .legacy-help-feedback{padding:16px}}
+diff --git a/web/components/message-reading-polish.css b/web/components/message-reading-polish.css
+index 78d756d9..91010a09 100644
+--- a/web/components/message-reading-polish.css
++++ b/web/components/message-reading-polish.css
+@@ -1,20 +1,111 @@
+-.platform-messages{padding:8px 0 48px;max-width:1200px}
+-.platform-message-heading{gap:24px;margin-bottom:24px}
+-.platform-message-heading h1{font-size:24px;line-height:32px;font-weight:600}
+-.platform-message-heading p{font-size:14px;line-height:24px;max-width:680px;color:var(--text-3)}
+-.platform-message-workspace{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
+-.platform-message-workspace-head{padding:0 24px;gap:16px}
+-.platform-message-layout{background:var(--bg)}
+-.platform-message-list{background:var(--surface)}
+-.platform-message-list-controls{padding:16px 16px 0}
+-.platform-message-search{border-radius:12px;background:var(--bg)}
+-.platform-message-search input{font-size:14px;line-height:20px}
+-.platform-message-heading .platform-message-refresh,.platform-messages .platform-message-write,.platform-message-status-filter select{border-radius:12px}
+-.platform-message-switch button{font-size:14px;line-height:20px;font-weight:500}
+-.platform-message-filters{gap:4px}
+-.platform-message-filters button{font-size:12px;line-height:16px;border-radius:8px}
+-.platform-message-filters button[aria-pressed=true]{background:var(--bg);box-shadow:none;color:var(--seal)}
+-.platform-messages :is(button,input,select,textarea):focus-visible{outline:2px solid var(--seal);outline-offset:3px}
+-.platform-messages button{transition:background-color 300ms cubic-bezier(.22,1,.36,1),color 300ms cubic-bezier(.22,1,.36,1)}
+-@media(max-width:640px){.platform-messages{padding-top:4px}.platform-message-heading{gap:16px;margin-bottom:16px}.platform-message-heading h1{font-size:20px;line-height:28px}.platform-message-workspace{border-radius:12px}.platform-message-workspace-head{padding:0 12px;gap:8px}.platform-message-switch{gap:16px}.platform-message-heading p{font-size:12px;line-height:20px}.platform-message-header-actions{gap:8px}}
+-@media(prefers-reduced-motion:reduce){.platform-messages button{transition:none}}
++.platform-messages.account-card-surface {
++ width: min(1200px, 100%);
++ max-width: 1200px;
++ padding: 8px 0 48px;
++ color: var(--account-surface-text);
++}
++.platform-messages.account-card-surface .platform-message-heading {
++ align-items: center;
++ flex-wrap: wrap;
++ gap: 16px 24px;
++ margin-bottom: 16px;
++ padding: 24px;
++ border-radius: var(--account-surface-radius-outer);
++}
++.platform-messages.account-card-surface .platform-message-heading > div:first-child { flex: 1 1 240px; }
++.platform-messages.account-card-surface .platform-message-heading h1 { color: #f0e2bf; font-size: 24px; line-height: 32px; font-weight: 600; gap: 12px; }
++.platform-messages.account-card-surface .platform-message-heading p { max-width: 680px; color: #c3bba8; font-size: 14px; line-height: 24px; margin-top: 8px; }
++.platform-messages.account-card-surface .platform-message-total { color: var(--account-surface-gold); border: 1px solid #5a4e34; background: #201e17; padding: 2px 8px; border-radius: 8px; font-size: 12px; line-height: 16px; }
++.platform-messages.account-card-surface .platform-message-header-actions { flex-wrap: wrap; gap: 8px; }
++.platform-messages.account-card-surface .platform-message-refresh { border: 1px solid #5a4e34; border-radius: 12px; color: #dbd0b7 !important; background: #211f19; }
++.platform-messages.account-card-surface .platform-message-write { border-radius: 12px; background: #ddc89b; color: #292316; font-size: 14px; line-height: 20px; font-weight: 500; }
++.platform-messages.account-card-surface .platform-message-write:hover { background: #ead7ad; }
++.platform-messages.account-card-surface .platform-message-workspace { border: 0; border-radius: 0; background: transparent; overflow: visible; }
++.platform-messages.account-card-surface .platform-message-workspace-head { min-height: 56px; padding: 0 20px; gap: 16px; }
++.platform-messages.account-card-surface .platform-message-switch { gap: 24px; }
++.platform-messages.account-card-surface .platform-message-switch button { min-height: 56px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--account-surface-muted); }
++.platform-messages.account-card-surface .platform-message-switch button[aria-pressed=true] { color: var(--account-surface-gold); }
++.platform-messages.account-card-surface .platform-message-switch button[aria-pressed=true]:after { bottom: 8px; height: 2px; background: var(--account-surface-gold); border-radius: 2px; }
++.platform-messages.account-card-surface .platform-message-switch button > span { background: #30291d; color: var(--account-surface-gold); padding: 0 6px; border-radius: 8px; }
++.platform-messages.account-card-surface .platform-message-workspace-caption { color: var(--account-surface-subtle); }
++.platform-messages.account-card-surface .platform-message-notice { gap: 12px; margin-top: 12px; padding: 12px 16px; border: 1px solid #5a4e34; border-radius: var(--account-surface-radius); background: #28251c; color: #dfcfaa; }
++.platform-messages.account-card-surface .platform-message-notice > span { min-width: 0; overflow-wrap: anywhere; }
++.platform-messages.account-card-surface .platform-message-notice button { flex-shrink: 0; color: #e8d3a8; }
++.platform-messages.account-card-surface .platform-message-layout { grid-template-columns: 304px minmax(0, 1fr); gap: 16px; margin-top: 16px; background: transparent; height: calc(100dvh - 300px); min-height: 480px; }
++.platform-messages.account-card-surface :is(.platform-message-list, .platform-message-reading) { min-width: 0; border: 1px solid var(--account-surface-border); border-radius: var(--account-surface-radius-outer); background: var(--account-surface-card); }
++.platform-messages.account-card-surface .platform-message-list-controls { padding: 16px 16px 0; border-bottom: 1px solid #353535; }
++.platform-messages.account-card-surface .platform-message-search { height: 44px; border-color: var(--account-surface-border); border-radius: 12px; background: #181818; color: var(--account-surface-subtle); }
++.platform-messages.account-card-surface .platform-message-search:focus-within { border-color: var(--account-surface-focus); }
++.platform-messages.account-card-surface .platform-message-search input { color: var(--account-surface-text); font-size: 14px; line-height: 20px; }
++.platform-messages.account-card-surface .platform-message-search input::placeholder { color: var(--account-surface-subtle); }
++.platform-messages.account-card-surface .platform-message-filters { gap: 4px; margin: 9px -4px 4px; padding: 3px 4px 4px; }
++.platform-messages.account-card-surface .platform-message-filters button { min-height: 40px; padding: 0 10px; color: var(--account-surface-muted); font-size: 12px; line-height: 16px; border-radius: 10px; }
++.platform-messages.account-card-surface .platform-message-filters button[aria-pressed=true] { color: #ead8b2; background: #30291d; box-shadow: none; }
++.platform-messages.account-card-surface :is(.platform-message-list-meta, .platform-message-status-filter) { color: var(--account-surface-subtle); }
++.platform-messages.account-card-surface .platform-message-status-filter select { border-color: var(--account-surface-border); border-radius: 12px; background: #181818; color: var(--account-surface-text); }
++.platform-messages.account-card-surface .platform-message-list-items { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
++.platform-messages.account-card-surface .platform-message-row { flex: none; gap: 8px; margin: 0; padding: 16px; border: 1px solid #383838; border-radius: var(--account-surface-radius); background: #242424; }
++.platform-messages.account-card-surface .platform-message-row:hover { border-color: #57534a; background: #2a2927; }
++.platform-messages.account-card-surface .platform-message-row.is-selected { border: 1px solid #6b5a36; border-radius: var(--account-surface-radius); background: #30291d; }
++.platform-messages.account-card-surface .platform-message-row.is-selected:before { display: none; }
++.platform-messages.account-card-surface .platform-message-row strong { color: var(--account-surface-text); font-size: 16px; line-height: 24px; }
++.platform-messages.account-card-surface .platform-message-row :is(small, time, .platform-message-row-bottom) { color: var(--account-surface-muted); }
++.platform-messages.account-card-surface .platform-message-row-top { flex-wrap: wrap; gap: 4px 8px; }
++.platform-messages.account-card-surface .platform-message-row-top time { margin-left: auto; }
++.platform-messages.account-card-surface .platform-message-list-footer { padding: 12px 16px; gap: 8px; color: var(--account-surface-subtle); border-top-color: #353535; }
++.platform-messages.account-card-surface .platform-message-reading-toolbar { min-height: 56px; padding: 0 24px; gap: 12px; background: var(--account-surface-card); border-bottom-color: var(--account-surface-border); color: var(--account-surface-muted); }
++.platform-messages.account-card-surface .platform-message-article-content { max-width: 736px; padding: 32px; }
++.platform-messages.account-card-surface :is(.platform-message-article-content > h2, .platform-message-preview > h2) { color: var(--account-surface-text); font-size: 24px; line-height: 32px; }
++.platform-messages.account-card-surface :is(.platform-message-summary, .platform-message-kicker, .platform-message-article-footer, .platform-message-sender, .platform-message-model) { color: var(--account-surface-muted); }
++.platform-messages.account-card-surface .platform-message-context { gap: 16px 24px; padding: 16px; border: 1px solid #3a3832; border-radius: var(--account-surface-radius); background: #25241f; }
++.platform-messages.account-card-surface .platform-message-context > span { min-width: 0; color: var(--account-surface-subtle); }
++.platform-messages.account-card-surface .platform-message-context strong { color: #dfd6c0; }
++.platform-messages.account-card-surface .platform-message-body { color: var(--account-surface-text); font-size: 16px; line-height: 28px; }
++.platform-messages.account-card-surface .platform-message-body [id] { scroll-margin-block-start: 68px; }
++.platform-messages.account-card-surface .platform-message-article-footer { border-top-color: var(--account-surface-border); }
++.platform-messages.account-card-surface :is(.platform-message-destination, .platform-message-actions button) { border-color: var(--account-surface-border); border-radius: 12px; color: var(--account-surface-text); background: #282828; }
++.platform-messages.account-card-surface :is(.platform-message-destination, .platform-message-actions button):hover { background: #33312c; }
++.platform-messages.account-card-surface .platform-message-sender > span { border-color: #5a4e34; background: #30291d; color: var(--account-surface-gold); }
++.platform-messages.account-card-surface .platform-message-form { max-width: 736px; padding: 24px 32px; }
++.platform-messages.account-card-surface .platform-message-form-head { border-bottom-color: var(--account-surface-border); }
++.platform-messages.account-card-surface .platform-message-form :is(input, select, textarea) { border-color: var(--account-surface-border); border-radius: 12px; background: #181818; color: var(--account-surface-text); }
++.platform-messages.account-card-surface .platform-message-form > .platform-message-actions { background: var(--account-surface-card); border-top-color: var(--account-surface-border); }
++.platform-messages.account-card-surface .platform-message-welcome { padding: 40px 24px; }
++.platform-messages.account-card-surface .platform-message-welcome > svg { padding: 16px; box-sizing: content-box; border: 1px solid var(--account-surface-border); border-radius: var(--account-surface-radius); color: var(--account-surface-gold); background: #26231d; }
++.platform-messages.account-card-surface .platform-message-welcome h2 { color: var(--account-surface-text); font-size: 20px; line-height: 28px; }
++.platform-messages.account-card-surface .platform-message-welcome > p { color: var(--account-surface-muted); }
++.platform-messages.account-card-surface .platform-message-welcome-topics { gap: 8px; margin-top: 24px; }
++.platform-messages.account-card-surface .platform-message-welcome-topics button { min-height: 44px; padding: 0 12px; border: 1px solid var(--account-surface-border); border-radius: 12px; background: #262626; color: var(--account-surface-muted); }
++.platform-messages.account-card-surface .platform-message-welcome-topics button:hover { background: #30291d; color: var(--account-surface-gold); }
++.platform-messages.account-card-surface :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--account-surface-focus); outline-offset: 3px; }
++.platform-messages.account-card-surface button { transition: background-color 300ms cubic-bezier(.22, 1, .36, 1), border-color 300ms cubic-bezier(.22, 1, .36, 1), color 300ms cubic-bezier(.22, 1, .36, 1); }
++@media (min-width:1500px) {
++ .platform-messages.account-card-surface .platform-message-layout { grid-template-columns: 320px minmax(0, 1fr); }
++}
++@media (max-width:1100px) {
++ .platform-messages.account-card-surface .platform-message-layout { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 440px; }
++ .platform-messages.account-card-surface .platform-message-list { min-height: 440px; }
++ .platform-messages.account-card-surface .platform-message-list-items { overflow: visible; }
++ .platform-messages.account-card-surface .platform-message-article-content { padding: 24px; }
++ .platform-messages.account-card-surface .platform-message-form { padding: 24px; }
++ .platform-messages.account-card-surface .platform-message-list-footer { margin-top: auto; }
++}
++@media (max-width:640px) {
++ .platform-messages.account-card-surface { padding-top: 4px; }
++ .platform-messages.account-card-surface .platform-message-heading { padding: 20px; gap: 16px; }
++ .platform-messages.account-card-surface .platform-message-heading > div:first-child { flex-basis: 100%; }
++ .platform-messages.account-card-surface .platform-message-heading h1 { font-size: 20px; line-height: 28px; }
++ .platform-messages.account-card-surface .platform-message-heading p { font-size: 14px; line-height: 24px; }
++ .platform-messages.account-card-surface .platform-message-header-actions { width: 100%; }
++ .platform-messages.account-card-surface .platform-message-workspace-head { padding: 0 16px; gap: 8px; }
++ .platform-messages.account-card-surface .platform-message-switch { gap: 20px; }
++ .platform-messages.account-card-surface .platform-message-reading-toolbar { padding: 0 16px; }
++ .platform-messages.account-card-surface .platform-message-article-content { padding: 24px 16px; }
++ .platform-messages.account-card-surface .platform-message-form { padding: 20px 16px; gap: 24px; }
++ .platform-messages.account-card-surface .platform-message-form-head { align-items: flex-start; flex-wrap: wrap; }
++ .platform-messages.account-card-surface .platform-message-context { gap: 12px 16px; padding: 12px; }
++ .platform-messages.account-card-surface .platform-message-welcome { padding: 32px 16px; }
++}
++@media (prefers-reduced-motion:reduce) {
++ .platform-messages.account-card-surface button { transition: none; }
++}
+diff --git a/web/components/workspace-settings.css b/web/components/workspace-settings.css
+index 289f54ff..31ff81d7 100644
+--- a/web/components/workspace-settings.css
++++ b/web/components/workspace-settings.css
+@@ -1 +1 @@
+-.account-settings.workspace-settings{width:min(640px,calc(100vw - 32px));max-width:640px;max-height:min(800px,calc(100dvh - 32px));padding:24px;gap:24px;overflow:auto;background:#181818;border:1px solid #313131;border-radius:24px;color:#f4f4f5}
++.account-settings.workspace-settings{width:min(640px,calc(100vw - 32px));max-width:640px;max-height:min(800px,calc(100dvh - 32px));padding:24px;gap:20px;overflow:auto;background:#181818;border:1px solid #464646;border-radius:22px;color:#ececec;box-shadow:0 18px 60px #0005}
+@@ -4 +4,2 @@
+-.workspace-settings .settings-panes{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1f1f1f;border:1px solid #313131}
++.workspace-settings .settings-intro{color:#aaa;font-size:14px;line-height:20px}
++.workspace-settings .settings-panes{display:flex;gap:4px;padding:4px;border-radius:12px;background:#1e1e1e;border:1px solid #424242}
+@@ -6,5 +7,6 @@
+-.workspace-settings .settings-panes button.is-on{background:#313131;color:#f4f4f5}
+-.workspace-overview{display:grid;gap:24px;min-width:0;text-align:left}
+-.workspace-overview-identity{display:flex;align-items:center;gap:12px;min-width:0}
+-.workspace-overview-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;background:#272727;color:#b2e7d3;border:1px solid #313131;border-radius:16px;font-size:20px;line-height:28px}
+-.workspace-overview-identity>div{display:grid;gap:4px;min-width:0;flex:1}
++.workspace-settings .settings-panes button.is-on{background:#342e21;color:#eed5a0;box-shadow:inset 0 0 0 1px #6d5b37}
++.workspace-settings .settings-panes button:not(.is-on):hover{background:#2a2a2a;color:#ececec}
++.workspace-overview{display:grid;gap:16px;min-width:0;text-align:left}
++.workspace-overview-identity{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:8px 16px;min-width:0;padding:20px;border:1px solid #584b31;border-radius:17px;background:linear-gradient(110deg,#2c2618,#30291d)}
++.workspace-overview-avatar{display:grid;place-items:center;grid-row:1/3;width:48px;height:48px;background:#191713;color:#ead4a3;border:1px solid #6b5b39;border-radius:50%;font-size:20px;line-height:28px}
++.workspace-overview-identity>div{display:grid;gap:4px;min-width:0}
+@@ -12,2 +14,2 @@
+-.workspace-overview-identity>div>span{font-size:12px;line-height:16px;color:#a1a1aa;overflow-wrap:anywhere}
+-.workspace-overview-identity>small{display:flex;align-items:center;gap:4px;font-size:12px;line-height:16px;color:#b2e7d3;flex-shrink:0}
++.workspace-overview-identity>div>span{font-size:12px;line-height:16px;color:#c2b8a3;overflow-wrap:anywhere}
++.workspace-overview-identity>small{display:flex;align-items:center;gap:4px;grid-column:2;width:fit-content;max-width:100%;font-size:12px;line-height:16px;color:#dbc28d;overflow-wrap:anywhere}
+@@ -15 +17 @@
+-.workspace-overview-resources>div,.workspace-overview-resources>button{display:grid;grid-template-columns:20px 1fr;align-content:start;align-items:center;gap:8px 8px;min-width:0;min-height:96px;padding:16px;border:1px solid #313131;border-radius:16px;background:#1f1f1f;text-align:left;color:inherit;font:inherit}
++.workspace-overview-resources>div,.workspace-overview-resources>button{display:grid;grid-template-columns:20px minmax(0,1fr);align-content:start;align-items:center;gap:12px 8px;min-width:0;min-height:104px;padding:20px;border:1px solid #424242;border-radius:17px;background:#1e1e1e;text-align:left;color:inherit;font:inherit}
+@@ -17,3 +19,3 @@
+-.workspace-overview-resources>button:hover{background:#272727}
+-.workspace-overview-resources>div>svg,.workspace-overview-resources>button>svg{color:#a1a1aa}
+-.workspace-overview-resources>div>span,.workspace-overview-resources>button>span{font-size:12px;line-height:16px;color:#a1a1aa}
++.workspace-overview-resources>button:hover{background:#272727;border-color:#6d6046}
++.workspace-overview-resources>div>svg,.workspace-overview-resources>button>svg{color:#b6b1a7}
++.workspace-overview-resources>div>span,.workspace-overview-resources>button>span{font-size:12px;line-height:16px;color:#aaa}
+@@ -23 +25 @@
+-.workspace-overview-preferences{display:grid;gap:12px}
++.workspace-overview-preferences{display:grid;gap:16px;padding:20px;border:1px solid #424242;border-radius:17px;background:#1e1e1e}
+@@ -25 +27 @@
+-.workspace-overview-preferences>button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px;background:#1f1f1f;border:1px solid #313131;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:background-color 300ms cubic-bezier(.22,1,.36,1)}
++.workspace-overview-preferences>button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px;background:#272727;border:1px solid #ffffff0a;border-radius:12px;text-align:left;color:inherit;font:inherit;cursor:pointer;transition:background-color 300ms cubic-bezier(.22,1,.36,1)}
+@@ -27 +29 @@
+-.workspace-overview-option-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border-radius:8px;background:#272727;color:#b2e7d3}
++.workspace-overview-option-icon{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:#1e1e1e;color:#d9c18f}
+@@ -32 +34 @@
+-.workspace-overview-appearance{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;font-size:12px;line-height:16px;color:#a1a1aa}
++.workspace-overview-appearance{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;font-size:12px;line-height:16px;color:#aaa}
+@@ -35,3 +37,3 @@
+-.workspace-overview-usage{border:1px solid #313131;border-radius:12px;background:#1f1f1f;min-width:0}
+-.workspace-overview-usage>summary{padding:16px;font-size:14px;line-height:20px;cursor:pointer;color:#d4d4d8}
+-.workspace-overview-usage>div{padding:0 16px 16px}
++.workspace-overview-usage.account-surface-card{padding:0;border:1px solid #424242;border-radius:17px;background:#1e1e1e;min-width:0;overflow:hidden}
++.workspace-overview-usage>summary{padding:20px;font-size:14px;line-height:20px;cursor:pointer;color:#ececec}
++.workspace-overview-usage>div{padding:0 20px 20px}
+@@ -40 +42 @@
+-.workspace-settings .settings-foot{display:flex;gap:12px;justify-content:space-between;padding:0;margin:0;border:0}
++.workspace-settings .settings-foot{display:flex;gap:12px;justify-content:space-between;padding:16px 0 0;margin:0;border:0;border-top:1px solid #ffffff0a}
+@@ -44 +46 @@
+-.workspace-overview-load button{min-height:44px;padding:8px 12px;border:1px solid #313131;border-radius:8px;color:#f4f4f5;background:#272727}
++.workspace-overview-load button{min-height:44px;padding:8px 12px;border:1px solid #424242;border-radius:8px;color:#ececec;background:#272727}
+@@ -53 +55 @@
+-@media(max-width:479px){.account-settings.workspace-settings,.activity-dialog.info-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;border-radius:16px;gap:16px}.workspace-overview{gap:16px}.workspace-overview-identity{flex-wrap:wrap}.workspace-overview-identity>small{margin-left:60px}.workspace-overview-resources{gap:8px}.workspace-overview-resources>div,.workspace-overview-resources>button{padding:12px;min-height:96px}.workspace-settings .settings-title{font-size:20px;line-height:28px}.workspace-settings .settings-panes button{padding:8px;font-size:12px;line-height:16px}.workspace-overview-appearance{align-items:flex-start;flex-direction:column;gap:8px}.workspace-settings .settings-foot{gap:8px}.workspace-settings .settings-foot button{flex:1;padding:8px}}
++@media(max-width:479px){.account-settings.workspace-settings,.activity-dialog.info-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;border-radius:18px;gap:16px}.workspace-overview{gap:16px}.workspace-overview-identity{padding:16px;gap:8px 12px}.workspace-overview-resources{gap:8px}.workspace-overview-resources>div,.workspace-overview-resources>button{padding:12px;min-height:96px}.workspace-overview-resources>button strong{gap:4px;font-size:12px;line-height:16px}.workspace-overview-resources>button strong>svg{width:14px;height:14px;flex:none}.workspace-overview-preferences{padding:16px}.workspace-overview-preferences>button{gap:8px;padding:8px}.workspace-overview-usage>summary{padding:16px}.workspace-overview-usage>div{padding:0 16px 16px}.workspace-settings .settings-title{font-size:20px;line-height:28px}.workspace-settings .settings-panes button{padding:8px;font-size:12px;line-height:16px}.workspace-overview-appearance{align-items:flex-start;flex-direction:column;gap:8px}.workspace-settings .settings-foot{gap:8px}.workspace-settings .settings-foot button{flex:1;padding:8px}.workspace-overview-load{align-items:flex-start;flex-direction:column}}
+diff --git a/web/components/billing-center.tsx b/web/components/billing-center.tsx
+index a12fce61..d39376af 100644
+--- a/web/components/billing-center.tsx
++++ b/web/components/billing-center.tsx
+@@ -57 +57 @@ export default function BillingCenter({owner,profile}:{owner:boolean;profile?:Pe
+- useEffect(()=>{void refresh();const focus=()=>void refresh();const openMembership=()=>{setTab('membership');setOpen(true);void refresh()};window.addEventListener('focus',focus);window.addEventListener('orafo:open-membership',openMembership);return()=>{window.removeEventListener('focus',focus);window.removeEventListener('orafo:open-membership',openMembership)}},[]);
++ useEffect(()=>{void refresh();const focus=()=>void refresh();const openMembership=(event:Event)=>{const next=(event as CustomEvent<{tab?:string}>).detail?.tab;setTab(next==='topup'||next==='manage'?next:'membership');setOpen(true);void refresh()};window.addEventListener('focus',focus);window.addEventListener('orafo:open-membership',openMembership);return()=>{window.removeEventListener('focus',focus);window.removeEventListener('orafo:open-membership',openMembership)}},[]);
+diff --git a/web/components/legacy-help-center.tsx b/web/components/legacy-help-center.tsx
+index 8fcdc6b2..672b1b57 100644
+--- a/web/components/legacy-help-center.tsx
++++ b/web/components/legacy-help-center.tsx
+@@ -4,0 +5 @@ import { ArrowUpRight, BookOpen, Check, Copy, Search } from 'lucide-react';
++import './account-card-theme.css';
+@@ -29 +30 @@ export function LegacyHelpCenter() {
+- return <div className="legacy-help-center">
++ return <div className="legacy-help-center account-card-surface">
+@@ -32,2 +33,2 @@ export function LegacyHelpCenter() {
+-   <nav aria-label="使用指南">{visible.map(item => <button type="button" key={item.id} aria-current={article?.id === item.id ? 'page' : undefined} onClick={() => setSelected(item.id)}><span>{item.tag}</span>{item.title}<ArrowUpRight size={14}/></button>)}</nav>
+-   {article ? <article><div className="legacy-help-topic"><BookOpen size={16}/>{article.tag}</div><h2>{article.title}</h2><p>{article.intro}</p><ol>{article.steps.map(step => <li key={step}>{step}</li>)}</ol><div className="legacy-help-feedback"><div><strong>仍然遇到问题？</strong><span>整理所在页面、操作步骤和提示，方便说明问题。</span></div><button type="button" onClick={() => void copy()}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? '已复制说明模板' : '复制问题说明'}</button>{copyError && <span role="status">暂时无法复制，请手动记录页面与操作步骤。</span>}</div></article> : <div className="legacy-help-empty"><Search size={24}/><h2>没有找到相关指南</h2><p>试试“保存”“参考”或“积分”。</p><button type="button" onClick={() => setQuery('')}>查看全部指南</button></div>}
++   <nav className="account-surface-card" aria-label="使用指南">{visible.map(item => <button type="button" key={item.id} aria-current={article?.id === item.id ? 'page' : undefined} onClick={() => setSelected(item.id)}><span>{item.tag}</span>{item.title}<ArrowUpRight size={14}/></button>)}</nav>
++   {article ? <article className="account-surface-card"><div className="legacy-help-article-heading account-surface-hero"><div className="legacy-help-topic"><BookOpen size={16}/>{article.tag}</div><h2>{article.title}</h2><p>{article.intro}</p></div><ol>{article.steps.map(step => <li key={step}>{step}</li>)}</ol><div className="legacy-help-feedback"><div><strong>仍然遇到问题？</strong><span>整理所在页面、操作步骤和提示，方便说明问题。</span></div><button type="button" onClick={() => void copy()}>{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? '已复制说明模板' : '复制问题说明'}</button>{copyError && <span role="status">暂时无法复制，请手动记录页面与操作步骤。</span>}</div></article> : <div className="legacy-help-empty account-surface-card"><Search size={24}/><h2>没有找到相关指南</h2><p>试试“保存”“参考”或“积分”。</p><button type="button" onClick={() => setQuery('')}>查看全部指南</button></div>}
+diff --git a/web/components/personal-center.tsx b/web/components/personal-center.tsx
+index f0090de8..ed056169 100644
+--- a/web/components/personal-center.tsx
++++ b/web/components/personal-center.tsx
+@@ -13,0 +14,2 @@ export type PersonalCenterActions = {
++ onAccount?: () => void;
++ onStorage?: () => void;
+@@ -47,2 +49,2 @@ export default function PersonalCenter(props: Props) {
+-  <section className="personal-storage"><div><span>存储空间</span><button onClick={()=>go(props.onAssets)}>管理资产</button></div>{account?.capacity?<><p><strong>{formatStorage(account.capacity.storageUsedBytes+account.capacity.storageReservedBytes)}</strong><span> / {formatStorage(account.capacity.storageBytesEffective)}</span></p><p className="personal-muted">同时生成 {account.capacity.generationConcurrent} 项 · 成员 {account.capacity.memberCount}/{account.capacity.members} · 密钥 {account.capacity.tokenCount}/{account.capacity.tokens}</p></>:<p><strong>未读取</strong><span> / 会员信息返回后显示配额</span></p>}</section>
+-  <nav className="personal-menu" aria-label="个人中心功能"><button onClick={()=>go(props.onSettings)}><UserRound/><span>个人中心</span><ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onManage)}><ReceiptText/><span>订阅与订单</span><ChevronRight className="personal-chevron"/></button><button disabled><Gift/><span>权益兑换</span><small>暂未开放</small></button><div className="personal-mode" title="目前仅支持深色外观"><Moon/><span>模式切换</span><div aria-label="当前使用深色外观" className="personal-mode-switch"><Sun/><span><Moon/></span></div></div><button disabled><Stamp/><span>AI 水印设置</span><small>暂未接入</small></button><button disabled><Plug/><span>ORAFO Plugin</span><small>暂未接入</small></button><button onClick={()=>go(props.onNotifications)}><Bell/><span>通知</span><ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onMessages)}><Mail/><span>消息</span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onHelp)}><HelpCircle/><span>帮助与反馈</span><ChevronRight className="personal-chevron"/></button><button disabled={leaving} onClick={()=>void signOut()}><LogOut/><span>{leaving?'正在保存并退出…':'退出登录'}</span></button></nav>
++  <section className="personal-storage"><div><button onClick={()=>go(props.onStorage??props.onAssets)}>存储空间</button><button onClick={()=>go(props.onAssets)}>管理资产</button></div>{account?.capacity?<><p><strong>{formatStorage(account.capacity.storageUsedBytes+account.capacity.storageReservedBytes)}</strong><span> / {formatStorage(account.capacity.storageBytesEffective)}</span></p><p className="personal-muted">同时生成 {account.capacity.generationConcurrent} 项 · 成员 {account.capacity.memberCount}/{account.capacity.members} · 密钥 {account.capacity.tokenCount}/{account.capacity.tokens}</p></>:<p><strong>未读取</strong><span> / 会员信息返回后显示配额</span></p>}</section>
++  <nav className="personal-menu" aria-label="个人中心功能"><button onClick={()=>go(props.onAccount??props.onSettings)}><UserRound/><span>个人中心</span><ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onManage)}><ReceiptText/><span>订阅与订单</span><ChevronRight className="personal-chevron"/></button><button disabled><Gift/><span>权益兑换</span><small>暂未开放</small></button><div className="personal-mode" title="目前仅支持深色外观"><Moon/><span>模式切换</span><div aria-label="当前使用深色外观" className="personal-mode-switch"><Sun/><span><Moon/></span></div></div><button disabled><Stamp/><span>AI 水印设置</span><small>暂未接入</small></button><button disabled><Plug/><span>ORAFO Plugin</span><small>暂未接入</small></button><button onClick={()=>go(props.onNotifications)}><Bell/><span>通知</span><ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onMessages)}><Mail/><span>消息</span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button><button onClick={()=>go(props.onHelp)}><HelpCircle/><span>帮助与反馈</span><ChevronRight className="personal-chevron"/></button><button disabled={leaving} onClick={()=>void signOut()}><LogOut/><span>{leaving?'正在保存并退出…':'退出登录'}</span></button></nav>
+diff --git a/web/components/platform-messages.tsx b/web/components/platform-messages.tsx
+index 13b81170..0e20d559 100644
+--- a/web/components/platform-messages.tsx
++++ b/web/components/platform-messages.tsx
+@@ -40,0 +41 @@ import {
++import "./account-card-theme.css";
+@@ -502,2 +503,2 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
+-    <section className="platform-messages">
+-      <header className="platform-message-heading">
++    <section className="platform-messages account-card-surface">
++      <header className="platform-message-heading account-surface-hero">
+@@ -515 +516 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
+-        <div className="platform-message-workspace-head">
++        <div className="platform-message-workspace-head account-surface-card">
+@@ -525 +526 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
+-          <aside className="platform-message-list" aria-label="消息列表">
++          <aside className="platform-message-list account-surface-card" aria-label="消息列表">
+@@ -552 +553 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
+-          <div className="platform-message-reading" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
++          <div className="platform-message-reading account-surface-card" ref={detailRef} tabIndex={-1} aria-label={compose ? "编辑消息" : "消息详情"}>
+diff --git a/web/components/studio-sidebar.tsx b/web/components/studio-sidebar.tsx
+index bf93de7e..0c072c1d 100644
+--- a/web/components/studio-sidebar.tsx
++++ b/web/components/studio-sidebar.tsx
+@@ -19 +19 @@ const NAV = [
+-type StudioView = 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'knowledge' | 'director' | 'messages';
++type StudioView = 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'knowledge' | 'director' | 'messages';
+diff --git a/web/components/workspace-overview.tsx b/web/components/workspace-overview.tsx
+index 7e8b6f3f..88ae8066 100644
+--- a/web/components/workspace-overview.tsx
++++ b/web/components/workspace-overview.tsx
+@@ -7,0 +8 @@ import './workspace-settings.css';
++import './account-card-theme.css';
+@@ -19,2 +20,2 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
+- return <section className="workspace-overview" aria-label="工作室概况">
+-  <div className="workspace-overview-identity">
++ return <section className="workspace-overview account-card-surface" aria-label="工作室概况">
++  <div className="workspace-overview-identity account-surface-hero">
+@@ -26,2 +27,2 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
+-   <div><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
+-   <button type="button" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
++   <div className="account-surface-card"><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
++   <button type="button" className="account-surface-card" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
+@@ -29 +30 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
+-  <section className="workspace-overview-preferences" aria-label="工作室偏好">
++  <section className="workspace-overview-preferences account-surface-card" aria-label="工作室偏好">
+@@ -34 +35 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
+-  <details className="workspace-overview-usage"><summary>用量与模型状态</summary><div>{children}</div></details>
++  <details className="workspace-overview-usage account-surface-card"><summary>用量与模型状态</summary><div>{children}</div></details>
+diff --git a/web/app/page.tsx b/web/app/page.tsx
+index 1fe8ca93..2703a7bc 100644
+--- a/web/app/page.tsx
++++ b/web/app/page.tsx
+@@ -47,0 +48 @@ import { LegacyHelpCenter } from '@/components/legacy-help-center';
++import { LegacyAccountCenter, LegacyStorageSpace } from '@/components/legacy-account-pages';
+@@ -53,2 +54,2 @@ import { assetList, composeSkillPrompt, curateProjects, displayTitle, filters, f
+-type View='home'|'projects'|'explore'|'editor'|'tools'|'skills'|'skill'|'developer'|'knowledge'|'director'|'messages';
+-const viewNames:Record<View,string>={home:'首页',tools:'工具与插件',projects:'项目',explore:'灵感',editor:'画布',skills:'技能',skill:'技能',developer:'开发者中心',knowledge:'创作知识库',director:'3D导演台',messages:'消息'};
++type View='account'|'storage'|'home'|'projects'|'explore'|'editor'|'tools'|'skills'|'skill'|'developer'|'knowledge'|'director'|'messages';
++const viewNames:Record<View,string>={account:'个人中心',storage:'存储空间',home:'首页',tools:'工具与插件',projects:'项目',explore:'灵感',editor:'画布',skills:'技能',skill:'技能',developer:'开发者中心',knowledge:'创作知识库',director:'3D导演台',messages:'消息'};
+@@ -102 +103 @@ function HomeContent(){
+-   else if(['home','projects','explore','skills','knowledge','director'].includes(hash)){setActiveSkillId(null);setView(hash as View)}
++   else if(['account','storage','home','projects','explore','skills','knowledge','director'].includes(hash)){setActiveSkillId(null);setView(hash as View)}
+@@ -327 +328 @@ function HomeContent(){
+- const xiaopai=useXiaopaiHost({presentation:view==='skill'||view==='messages'?'inline':'floating',page:view==='developer'||view==='knowledge'||view==='director'||view==='messages'||view==='tools'?'home':view,namespace:`${session.workspace.id}:${session.user.id}`,projects,homeDraft:prompt,capabilities,navigate:next=>{if(next==='settings'){setAccountModel(null);setInfo('account')}else navigate(next)},openProject:id=>{const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found)},prepareDraft:setPrompt});
++ const xiaopai=useXiaopaiHost({presentation:view==='skill'||view==='messages'?'inline':'floating',page:view==='developer'||view==='knowledge'||view==='director'||view==='messages'||view==='tools'||view==='account'||view==='storage'?'home':view,namespace:`${session.workspace.id}:${session.user.id}`,projects,homeDraft:prompt,capabilities,navigate:next=>{if(next==='settings'){setAccountModel(null);setInfo('account')}else navigate(next)},openProject:id=>{const found=projectRef.current.find(p=>p.id===id);if(found)openProject(found)},prepareDraft:setPrompt});
+@@ -344 +345 @@ function HomeContent(){
+- <div className="app-main"><header className="topbar"><div className="topbar-start"><SidebarTrigger className="mobile-trigger"/>{view==='home'&&<span className="home-breadcrumb"><Aperture size={16}/><i/>创作空间</span>}{view!=='home'&&<strong>{view==='explore'&&filter==='mine'?'素材':view==='skill'&&activeSkill?activeSkill.name:viewNames[view]}</strong>}</div><div className="topbar-tools">{view==='projects'&&<Tabs value={projectFilter} onValueChange={value=>{setProjectFilter(value);if(value==='archived')setArchivedList('loading')}}><TabsList className="filter-tabs"><TabsTrigger value="all">全部</TabsTrigger><TabsTrigger value="starred">收藏</TabsTrigger><TabsTrigger value="agent">故事</TabsTrigger><TabsTrigger value="image">图像</TabsTrigger><TabsTrigger value="video">视频</TabsTrigger><TabsTrigger value="audio">声音</TabsTrigger><TabsTrigger value="archived">已归档</TabsTrigger></TabsList></Tabs>}{view==='explore'&&filter!=='mine'&&<Tabs value={filter} onValueChange={setFilter}><TabsList className="filter-tabs">{libraryFilters.map(f=><TabsTrigger key={f.id} value={f.id}>{f.name}</TabsTrigger>)}</TabsList></Tabs>}{view==='skills'&&<Tabs value={skillFilter} onValueChange={setSkillFilter}><TabsList className="filter-tabs">{skillFilters.map(f=><TabsTrigger key={f.id} value={f.id}>{f.name}</TabsTrigger>)}</TabsList></Tabs>}{(view==='projects'||view==='explore'||view==='skills')&&SearchInput()}</div><div className="top-actions">{(view==='home'||view==='projects')&&<button type="button" className="secondary-button project-archive-open" aria-label="导入完整工程" onClick={()=>setArchiveImportOpen(true)}><Upload size={15}/><span>导入工程</span></button>}<button type="button" className="message-entry" aria-label={messageUnread?`消息，${messageUnread} 条未读`:'消息'} onClick={()=>navigate('messages')}><Mail size={16}/>{messageUnread>0&&<i/>}</button><BillingCenter key={session.workspace.id} owner={session.role==='owner'} profile={{session,onSettings:()=>{setAccountModel(null);setInfo('account')},onAssets:openAssets,onNotifications:()=>setInfo('notifications'),onMessages:()=>navigate('messages'),messageUnread,onHelp:()=>setInfo('guide'),onSignOut:async()=>{await storeRef.current?.flushAll();await signOut()}}}/>{view==='projects'&&<button className="primary-button" onClick={()=>startNew('agent')}><Plus size={15}/>新建</button>}{view==='explore'&&<button className="primary-button" onClick={()=>uploadRef.current?.click()}><Upload size={15}/>上传</button>}</div></header>
++ <div className="app-main"><header className="topbar"><div className="topbar-start"><SidebarTrigger className="mobile-trigger"/>{view==='home'&&<span className="home-breadcrumb"><Aperture size={16}/><i/>创作空间</span>}{view!=='home'&&<strong>{view==='explore'&&filter==='mine'?'素材':view==='skill'&&activeSkill?activeSkill.name:viewNames[view]}</strong>}</div><div className="topbar-tools">{view==='projects'&&<Tabs value={projectFilter} onValueChange={value=>{setProjectFilter(value);if(value==='archived')setArchivedList('loading')}}><TabsList className="filter-tabs"><TabsTrigger value="all">全部</TabsTrigger><TabsTrigger value="starred">收藏</TabsTrigger><TabsTrigger value="agent">故事</TabsTrigger><TabsTrigger value="image">图像</TabsTrigger><TabsTrigger value="video">视频</TabsTrigger><TabsTrigger value="audio">声音</TabsTrigger><TabsTrigger value="archived">已归档</TabsTrigger></TabsList></Tabs>}{view==='explore'&&filter!=='mine'&&<Tabs value={filter} onValueChange={setFilter}><TabsList className="filter-tabs">{libraryFilters.map(f=><TabsTrigger key={f.id} value={f.id}>{f.name}</TabsTrigger>)}</TabsList></Tabs>}{view==='skills'&&<Tabs value={skillFilter} onValueChange={setSkillFilter}><TabsList className="filter-tabs">{skillFilters.map(f=><TabsTrigger key={f.id} value={f.id}>{f.name}</TabsTrigger>)}</TabsList></Tabs>}{(view==='projects'||view==='explore'||view==='skills')&&SearchInput()}</div><div className="top-actions">{(view==='home'||view==='projects')&&<button type="button" className="secondary-button project-archive-open" aria-label="导入完整工程" onClick={()=>setArchiveImportOpen(true)}><Upload size={15}/><span>导入工程</span></button>}<button type="button" className="message-entry" aria-label={messageUnread?`消息，${messageUnread} 条未读`:'消息'} onClick={()=>navigate('messages')}><Mail size={16}/>{messageUnread>0&&<i/>}</button><BillingCenter key={session.workspace.id} owner={session.role==='owner'} profile={{session,onAccount:()=>navigate('account'),onStorage:()=>navigate('storage'),onSettings:()=>{setAccountModel(null);setInfo('account')},onAssets:openAssets,onNotifications:()=>setInfo('notifications'),onMessages:()=>navigate('messages'),messageUnread,onHelp:()=>setInfo('guide'),onSignOut:async()=>{await storeRef.current?.flushAll();await signOut()}}}/>{view==='projects'&&<button className="primary-button" onClick={()=>startNew('agent')}><Plus size={15}/>新建</button>}{view==='explore'&&<button className="primary-button" onClick={()=>uploadRef.current?.click()}><Upload size={15}/>上传</button>}</div></header>
+@@ -347,0 +349,2 @@ function HomeContent(){
++ {view==='account'&&<LegacyAccountCenter key={`${session.workspace.id}:${session.user.id}`} session={session} onSettings={()=>{setAccountModel(null);setInfo('account')}} onStorage={()=>navigate('storage')} onAssets={openAssets} onMessages={()=>navigate('messages')} onHelp={()=>setInfo('guide')} onBilling={tab=>window.dispatchEvent(new CustomEvent('orafo:open-membership',{detail:{tab}}))}/>}
++ {view==='storage'&&<LegacyStorageSpace key={`${session.workspace.id}:${session.user.id}`} session={session} onAssets={openAssets} onOpenProject={id=>{history.pushState(null,'',`#editor/${id}`);window.dispatchEvent(new HashChangeEvent('hashchange'))}}/>}
+@@ -370 +373 @@ function HomeContent(){
+- <Dialog open={!!info} onOpenChange={v=>{if(!v){setInfo(null);setSettingsPane('studio')}}}><DialogContent className={info==='account'?`account-settings workspace-settings${settingsPane==='hooks'?' is-hooks':settingsPane==='personal'?' is-personal':''}`:info==='guide'?'info-dialog legacy-help-dialog':info==='notifications'?'info-dialog activity-dialog':'info-dialog'}>{info==='account'?<>
++ <Dialog open={!!info} onOpenChange={v=>{if(!v){setInfo(null);setSettingsPane('studio')}}}><DialogContent className={info==='account'?`account-settings workspace-settings account-card-surface${settingsPane==='hooks'?' is-hooks':settingsPane==='personal'?' is-personal':''}`:info==='guide'?'info-dialog legacy-help-dialog account-card-surface':info==='notifications'?'info-dialog activity-dialog':'info-dialog'}>{info==='account'?<>

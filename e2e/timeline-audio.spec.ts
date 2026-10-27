@@ -37,6 +37,14 @@ test('actual low amplitude timeline gain 1 2 4 preserves the declared multiplier
 });
 async function play(page:Page){await page.getByRole('button',{name:'播放',exact:true}).click();await expect.poll(()=>page.locator('audio,video').first().evaluate(element=>(element as HTMLMediaElement).paused)).toBe(false);}
 async function graph(page:Page){return page.evaluate(()=>{const p=(window as any).__timelineAudioProof;return{contexts:p.contexts.length,sources:p.sources.length,states:p.contexts.map((c:AudioContext)=>c.state),paused:[...document.querySelectorAll('audio,video')].map(m=>(m as HTMLMediaElement).paused),sameElementSources:p.sources.map((s:any)=>p.sources.filter((t:any)=>t.media===s.media).length),liveSources:p.sources.filter((s:any)=>s.media.isConnected).length,connectedSources:p.sources.filter((s:any)=>!p.disconnected.has(s.node)).length,retiredSourcesDisconnected:p.sources.filter((s:any)=>!s.media.isConnected).every((s:any)=>p.disconnected.has(s.node)),sourceDetails:p.sources.map((s:any)=>({url:s.media.src,inDOM:s.media.isConnected,paused:s.media.paused,disconnected:p.disconnected.has(s.node)}))};});}
+test('trace usage location pauses its audio lifetime and one play click resumes',async({page})=>{
+  await page.goto('/');await play(page);expect((await rms(page)).rms).toBeGreaterThan(.001);
+  await page.getByRole('button',{name:'Locate source usage',exact:true}).click();
+  await expect(page.getByRole('button',{name:'播放',exact:true})).toBeVisible();
+  await expect.poll(()=>graph(page)).toMatchObject({states:['suspended'],paused:[true]});
+  await play(page);expect((await rms(page)).rms).toBeGreaterThan(.001);
+  expect(await graph(page)).toMatchObject({contexts:1,liveSources:1});
+});
 test('removal while Activity is hidden closes its retained audio context',async({page})=>{
   await page.goto('/');await play(page);await rms(page);
   await page.getByRole('button',{name:'Toggle Activity',exact:true}).click();

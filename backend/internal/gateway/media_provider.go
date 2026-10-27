@@ -16,6 +16,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"orafo/internal/netpolicy"
 )
 
 type SpeechInput struct {
@@ -449,7 +451,7 @@ func (g *Gateway) videoRetrievalContext(ctx context.Context) (context.Context, c
 }
 
 func publicIP(ip net.IP) bool {
-	return ip != nil && !ip.IsPrivate() && !ip.IsLoopback() && !ip.IsUnspecified() && !ip.IsLinkLocalUnicast() && !ip.IsLinkLocalMulticast() && !ip.IsMulticast() && ip.IsGlobalUnicast()
+	return netpolicy.IsPublicIP(ip)
 }
 func guardedDownloadClient() *http.Client {
 	transport := http.DefaultTransport.(*http.Transport).Clone()

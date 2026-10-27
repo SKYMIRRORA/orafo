@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -70,7 +71,7 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
   if (typeof configuredBaseURL !== 'string') throw new Error('A loopback test baseURL is required.');
   const allowedOrigin = new URL(configuredBaseURL).origin;
   ledgers.set(page, ledger);
-  await page.addInitScript(() => { Object.defineProperty(window, '__helpEntryPageIdentity', { value: crypto.randomUUID() }); });
+  await page.addInitScript(identity => { Object.defineProperty(window, '__helpEntryPageIdentity', { value: identity }); }, randomUUID());
   page.on('popup', popup => { ledger.popups++; void popup.close(); });
   page.on('pageerror', error => ledger.pageErrors.push(error.message));
   page.on('framenavigated', frame => { if (frame === page.mainFrame() && frame.url() !== 'about:blank' && new URL(frame.url()).origin !== allowedOrigin) ledger.externalNavigation.push(frame.url()); });

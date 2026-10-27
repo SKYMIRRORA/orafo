@@ -66,3 +66,75 @@ actual 5173为原共享目录Vite43332，父 `node scripts/dev.mjs`91656；API20
 最终 Web 类型检查与 2771 模块生产构建通过（8.82 秒），5 文件共 65 项 trace/location/binding 单测通过。个人菜单、动态与版本提示 3 项浏览器通过；完整订阅多尺寸检查初次因临时配置 90 秒总时限超时，原失败报告保留，未改测试代码或断言，按仓库原定 120 秒时限复验 58.3 秒通过（独立输出 browser-tests-final）。既有 25 项交付脚本与 10 项 helper 结果保持有效。805 项 CLI 合同、120 模块/115 需求/831 细项与 361 关系投影检查通过。
 
 随后接续最新主线 1d67d0c4 的交付文档；相对 fb3c3b0c 仅记录与生成投影变化，应用源码逐字不变。保留双方 STATUS、buglog 与全部原交接，正常重生投影并检查通过；不把主线新增 trace API 顺带部署到本机旧 API。实际公开版本 cdadaace 与本机 current 回执一致、四个原进程仍在，用户视觉待评阅。最终普通 GitHub 推送与远端 SHA 以本记录所在合并提交的 Git 历史及实际回读为准，不预填自引用 SHA。
+
+## 2026-10-26 R-1026-07独立工程审查
+
+本轮从工程审查7d4b0dc8独立树正常合入c0fc72d4，保主线安全修复、CLI、依赖锁与overrides。上文实际页面/版本/源清单是原任务当时的部署回执，本轮没有重新更新共享页面或启动服务。旧文件名`R-1026-03-legacy-ui.patch/json`、补丁字节、原SHA以及公开sidecar的`source=R-1026-03/04`均作为历史部署身份逐字保留，不能因当前编号校正而改写。
+
+本轮源码审查修复发布器的HTML来源校验：真实临时dist复现无引号外链script、重复src与外源base三条绕过，再以完整属性扫描、重复/实体歧义拒绝和base拒绝修复。发布/live-source合计30项测试全过，真实201文件候选包也在隔离mock API仓中prepare成功且published=false；未写任何共享发布指针。
+
+Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保持，目录内只为这两个固定文件设`-text`；实际`core.autocrlf=true checkout-index`后两份字节与原c0完全相等，patch仍为manifest的`cde3d31936162c25d7d945bb765f8945d8d114f56fc07022f0e6e026fa20b5ce`。
+
+另仅恢复原3264d336漏合的两段CSS：消息正文带id目标保68px滚动留白；Skill头部在767px以下换行，正文仍沿700px边界。7项真实App静态HTTP测试全部通过（40.9秒）：新版提示不刷新、菜单/账户/支持三宽、动态读取失败恢复、五档账单/充值与取消、720px Skill控件分层、消息正文链接避开sticky工具栏、完整指令/原文逐字复制。API均为明确fixture，账单操作只写mock；未当真实付费或PG验收。4373 Web通过/3原条件skip、Studio、整仓Web类型及2817模块构建通过，生成检查121模块/115需求/830操作/361关系通过。证据只留本树`.local/engineering-ui`，测试5396已关闭；视觉仍待用户评阅。
+
+随后fresh主线又由其他任务正式分配安装R04/UIR05/交付R06；本隔离合并的R05安装/R06页面属于尚未推送的临时校正，根集成人已接管与最新主线的最终编号规范化，并将工程审查另记R07。本树不重复合fresh或改写原部署身份，最终以集成人主线交付为准。
+
+最终合包说明：已推主线正式使用R05 overlay路径，R03原路径与JSON在c0历史保留；R05的patch原始SHA与原R03相同，现按已推JSON明确的文件名读取。目录属性同时覆盖两套固定名称，不能因改号悄悄转换patch字节。以上临时编号历史不覆盖现行R04安装/R05页面/R06交付/R07审查。
+
+## 2026-10-27 个人菜单已恢复所选本机旧版（视觉待评阅）
+
+本段记录本轮用户新反馈与已确认选择的摘要，不是完整聊天导出。用户明确否定首轮个人菜单，并已选择恢复本机旧版的金色会员卡、头像和独立积分/存储卡片，以实见536px菜单为恢复来源；Git中340px横行版不是本次所选版本。首轮截图与专项通过不代表用户认可，以上“canonical新AccountCenter布局保留”仅是首轮实现时点，个人菜单现行目标以本节为准。
+
+这属于R-1026-05同目标细化，不新编号、不标被改口。R-1026-06统一主页面交付继续适用；首页、空画布、消息帮助、工作室设置/动态和五档订阅不随本次菜单恢复改动，原API、worker、数据库、费用及采用边界保持。
+
+根重新冻结actual677输入后，仅恢复personal-center.tsx与personal-center.css，两源与改前baseline逐字一致，675个非本轮文件hash不变。09:44:07 SGT已沿原Vite完成两源及公开sidecar的受控apply，实际Chrome主站目视原Smile头像、金色会员卡和独立积分/存储分区。canonical沿新API恢复相同视觉，保新profile/资料及原语义，privateAvatar限定本菜单，不污染其他头像；未将旧API兼容候选整包替代新主线。主页面恢复已由本轮回读确认，用户视觉仍待评阅。
+
+| 本轮收口项 | 当前记录 |
+| --- | --- |
+| 所选版本 | 已确认本机金色会员卡、头像、独立积分/存储卡片旧版；536px仅用于识别实见恢复来源，不将桌面宽度强加手机 |
+| 兼容候选类型与构建 | 生产typecheck exit0，Vite2524模块构建19.60秒；两恢复源与改前baseline逐字一致，675非本轮源hash保持 |
+| canonical类型/构建与菜单回归 | 对齐最新lock并重新npm ci后完整typecheck通过，2824模块构建10.77秒；现有菜单/动态/版本提示3项UI共31.3秒全部通过，0skip/0retry |
+| 受控apply与版本回读 | 09:44:07 SGT仅personal-center.css/tsx及公开sidecar更新；plan/release=2dda3fe3e1da1b06f7ff2577294d78e5203e9b556f0ad0fffd16536909fad5c1，status currentDigest=0863d3d2dc5deec7ecc74899ec5cf081355375b4660f82f133259fe4210ef6c0，sidecarMatches=true、locked=false |
+| 主站Chrome与窄屏 | 实见原Smile头像/金卡与积分存储分区；390宽菜单x12..378，320宽x12..308，无横溢；滚动后退出入口bottom815小于viewport844，默认viewport已恢复。主站实图仅本机保留在原根.local/personal-menu-restore-20261027/live-personal-menu-restored.png |
+| 原运行与数据 | API2072、worker37060、Vite43332、父91656保持；无业务写入或数据库操作，其他页面与原费用/采用边界保持 |
+| 进度与Git交付 | 121模块/116需求/840细项/369关系检查已过；本次文档回填后由根再生最终投影并检查。Git交付以本记录所在提交及最终远端回读为准，根按正常commit/push/readback收口，不预填自引用SHA |
+
+初次canonical类型检查出现creative-tools的ZodEffects.shape错误，原因是本工作树仍使用旧依赖；对齐最新lock重新npm ci后解决，没有修改该业务源。该初次失败与后续通过分列，不当恢复菜单需要改动创作工具业务。
+
+本轮新增两源兼容overlay为deploy/frontend-overlays/R-1026-05-personal-menu-restore.patch及同名JSON；旧overlay及原发布身份保留历史，不回写其字节或SHA。台账、README、清单与模块说明已按本轮恢复结果收口，保留首轮未获认可及本次明确选择；实际主页面恢复与用户认可继续分列。
+
+## 2026-10-27 所选卡片设计延伸到五类页面（主页面与源码主分支已交付）
+
+用户本轮原话“参考这个卡片设计 优化 消息 存储空间 个人中心 帮助 工作室 等页面 优化完提交到主分支”。参考对象是上节刚明确选择的本机金色会员卡、Smile头像和独立积分/存储卡片。沿R-1026-05同目标细化，不新编号或标被改口；所选菜单及其旧发布证明保持，不能把这次明确参考主题写成五类新页面已获用户视觉认可。
+
+已按深色卡片、细描边、独立信息分区和克制金色重点统一五类页面，并实际更新本机主站。原个人菜单、首页/空画布、五档订阅不随本次延伸重做；原件、权限、费用、采用、unknown与草稿边界保持。初批10:20:48源apply后等待外部服务恢复；经用户授权跨聊天协调，CLI任务10:29恢复Vite16096/API57608、父43976，本任务0启停。随后真实主站发现两CSS问题并以失败断言复现，10:36:52 SGT完成窄修后的最终版本，具体证据分列如下，不把初批隔离通过当最终视觉验收。
+
+### 六项系统关联
+
+| 项目 | 本轮接续 |
+| --- | --- |
+| 用处 | 用户已选中旧卡片设计，日常从消息查看公告、从个人/存储查看账户与文件、从帮助查用法、从工作室管理偏好；当前这些页面呈现不一致，本轮统一阅读层次及入口辨识。 |
+| 位置与能力 | 沿现有消息、个人中心与工作室存储、帮助和工作室设置模块做呈现整理，复用原组件、分页、详情、搜索、导航与真实状态；不另建用户资料或文件权威，不因卡片增添业务能力。 |
+| 上游 | 原session/工作室身份、billing/有效配额、现有消息和帮助正文及原存储文件接口继续作为输入。初始旧API缺/auth/profile，因此兼容页仅展示session/billing；外部任务10:16更换到496ba2d0/head138、737路径时profile和storage已存在，本轮未借此新增资料写调用，canonical原编辑保持。其supervisor停止后，CLI任务于10:29恢复服务；真实主站在qianye及其工作室身份下另行核对。 |
+| 下游 | 用户继续打开原消息详情、存储原件与资产入口、原个人设置、帮助章节和工作室Hooks/个人智能体分区；跳转、返回、焦点与未提交草稿沿原页面，不自动开始制作、充值、保存资料或发送反馈。 |
+| 接入 | canonical与旧API兼容候选分别保原接口和handler，只接新的主题类、卡片结构及响应式呈现。主页面继续沿R-1026-06的fresh原源冻结、两方差异审阅、原件备份、锁/CAS、受控apply及公开版本回读，不整包覆盖缺接口的旧API，不启停API/worker或迁移数据库。 |
+| 验收 | canonical与兼容类型/构建、原页面回归及加强几何断言均通过。真实Chrome默认2048宽核五类入口、帮助搜索、空态与原菜单；1440/390/320只在隔离浏览器QA运行，不写成实际手机验证。受控版本/HTTP/源hash、真实页面、主分支Git回读与用户视觉认可分别记录。 |
+
+### 本轮源码与验证结果、待收口关口
+
+| 收口项 | 当前记录 |
+| --- | --- |
+| canonical与兼容候选 | 首批canonical类型/2825构建11.45秒与fresh兼容typecheck/2529构建1分18秒通过。两CSS窄修后canonical完整npm build/tsc、2825模块8.29秒通过；兼容专用生产typecheck先前已过且TS输入未改，最终CSS候选Vite2529模块8.24秒通过。误在根直接vite无入口、兼容npm全tsc缺3个未复制测试fixture的失败日志保留，分别为调用位置/隔离快照测试范围问题，不当源代码缺陷。 |
+| 页面回归最终结果 | 共8个不同case最终通过，原personal三项、原帮助搜索/正文/草稿2.9秒及五类页面覆盖保持。实页几何问题增加断言后，旧preview两页面case先确实失败；修后canonical两case10.6/5.8秒、总28.0秒通过，legacy两case3.5/3.3秒、总14.3秒通过，0skip/0retry/0业务写。account/storage列表GET与分页范围、充值订单正确tab、messages/help/studio及1440/390/320无溢出均为隔离QA，不冒全App、真实业务写或手机实操。 |
+| 首批受控源应用（历史） | 10:20:48 SGT初批15项UI源（10替换、5新源）及sidecar已应用，保fresh667其他源；release=e7e27701ea14f3aae0000d3b78152e6e2296122b4fd3b2c7d6b68f297e143e89，源current=a715f4d1d3a54977b142654f8ac3b29f840178ed423f1d83bcaa1aabcdf61c0b。10:29服务恢复后首次HTTP与682源核对成功。前版bdef为另一聊天compact；原R-1026-05-account-card-pages.patch/json及e7e字节保留，不改写为最后窄修。 |
+| 最终主站与两CSS窄修 | 10:36:52 SGT仅两CSS及sidecar受控更新，release=ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27、current=9a2ba08396ec760e65a63513fb94a1cae529c7da527fa4e7df46af8ebf2be497，HTTP匹配并留live-verified.json。窄修保680源；同批最终15独特UI路径、682总源、667非本轮保持。新窄修overlay为R-1026-05-account-card-pages-reading.patch/json。真实Chrome默认2048宽已见account/storage/messages/help/studio与原菜单；帮助宽960px/正文666.4px、存储上下卡片间距18px，无横溢，帮助搜索成功、入口空态正常。应用控制台无error；仅见旧02:21第三方Chrome扩展错误，未混归应用。 |
+| 主分支Git交付 | 源码提交fa354486a80808475201f5506112e5b41660d43b已正常commit并atomic push到GitHub master及codex/account-card-pages-20261027；git ls-remote两ref精确一致，原main为6a599432。源码fa354486已实际交付并远端双ref回读，后续本回执所处提交沿正常Git历史；不预填自引用回执SHA，不提前称后续回执提交已推送。 |
+| 用户视觉 | 主题参考已明确，五类页面新呈现仍待用户评阅。 |
+
+本轮初次失败保留：新增页面测试最初缺assets/trash明确GET夹具，旧帮助夹具缺bootstrap/profile；补入对应GET mock并明确帮助草稿503边界，原strict writes/unhandled断言保持。legacy源位于.local时被Vite deny，私有dev optimizer也曾挂起，最终采用已构建dist的隔离loopback preview验证；隔离QA配置未部署，原私有metadata请求403且未泄漏，不放宽私有目录防护。
+
+初次实页又发现帮助受全局.info-dialog的460px!important规则压窄、storage上下卡片间距为0。新增对应几何断言后，旧preview中的两页面case确实失败；仅修两CSS后保同一断言复验通过，实际帮助960px/正文666.4px、存储18px卡间距另行核对，不以源文件声明宽度或先前隔离通过代替实页。
+
+首次受控更新遇到另一聊天已修改workspace-assistant.css/tsx，两源触发旧677基线BASELINE_DRIFT，实际零写停止。随后fresh保留这两源再编译和审核，才应用本轮15 UI源及sidecar；不覆写另一聊天成果，最初失败与最终源应用分别记录。
+
+源码/QA与实际主站事实已同步台账、README、入口清单及模块表前说明；服务恢复、两CSS窄修和最终HTTP/源核对已完成，最终source status另留final-source-status.json。任务QA5398/5399已精确退出，主站Vite16096/API57608保持，本任务0启停。真实截图保存在原根.local/account-card-pages-20261027/live-account-final.png、live-storage-final.png、live-messages.png、live-help-final.png、live-studio.png；初失败live-help.png与初storage图保留，不拿失败图冒最终效果。Chrome个人中心已标为交付tab，用户编辑器IAB未触。源码fa354486已实际交付并远端双ref回读，后续本回执所处提交沿正常Git历史；旧菜单恢复、并行服务更换与卡片延伸各自留证，用户视觉仍待评阅。

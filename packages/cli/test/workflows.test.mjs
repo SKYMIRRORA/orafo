@@ -38,7 +38,8 @@ function fixture(options = {}, respond) {
       if (path === '/runtime/capabilities') return capabilities;
       if (path === `/projects/${project}`) return structuredClone(snapshot);
       if (path === '/auth/session') return { workspace: { id: 'workspace' }, user: { id: 'actor' } };
-      if (path === '/runtime/runs' && method === 'POST') return { ...input.body, scope: { projectId: input.body.projectId, branchId: input.body.branchId }, state: 'queued', planRevision: 1 };
+      if (path === '/runtime/runs' && method === 'POST') return { ...input.body, scope: { projectId: input.body.projectId, branchId: input.body.branchId, ...(input.body.targetObjectId ? { objectIds: [input.body.targetObjectId] } : {}) }, state: 'queued', planRevision: 1 };
+      if (path === '/runtime/runs' && method === 'GET') return { runs: [] };
       return { recorded: true };
     } },
   };
@@ -193,7 +194,7 @@ test('wait timeout and unknown external outcome remain recoverable without write
 });
 
 test('cancel fetches current plan revision and writes one stable input', async () => {
-  const context = fixture({ 'message-id': run }, call => call.method === 'GET' ? { planRevision: 12 } : { accepted: true });
+  const context = fixture({ 'message-id': run }, call => call.method === 'GET' ? { id: run, state: 'running', planRevision: 12 } : { accepted: true });
   await handleWorkflow(['runtime', 'cancel', run], context);
   assert.deepEqual(context.calls[1].body, { messageId: run, kind: 'cancel', expectedPlanRevision: 12 });
   assert.equal(context.calls[1].path, `/runtime/runs/${run}/inputs`);

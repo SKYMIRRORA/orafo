@@ -88,10 +88,10 @@ func validateDramaPrepare(in DramaPrepareRequest) (drama.TaskDefinition, error) 
 		review := in.TaskType == professionalReviewerTask && in.CandidateArtifactID != "" && in.ReplaceTaskID == "" && in.ReworkReceiptID == ""
 		rework := in.TaskType == professionalWriterTask && in.CandidateArtifactID != "" && in.ReplaceTaskID != "" && in.ReworkReceiptID != "" && len(in.RecheckFindingIDs) == 0
 		if (in.CandidateArtifactID != "" || len(in.RecheckFindingIDs) > 0 || in.ReplaceTaskID != "" || in.ReworkReceiptID != "") && !review && !rework {
-			return task, invocationError("DRAMA_TASK_INPUT_UNSUPPORTED", "当前专业候选闭环仅支持同计划分集文字候选、独立文字审阅和原任务收据局部返工")
+			return task, invocationError("DRAMA_TASK_INPUT_UNSUPPORTED", "当前专业候选闭环仅支持分集文字候选、独立文字审阅和原任务返工")
 		}
-		if in.CandidateArtifactID != "" && (in.PlanID == "" || !domain.ValidID(in.CandidateArtifactID)) {
-			return task, invocationError("DRAMA_TASK_INPUT_UNSUPPORTED", "专业候选需要同一现有计划和真实候选身份")
+		if (review || rework) && (!domain.ValidID(in.PlanID) || !domain.ValidID(in.CandidateArtifactID)) {
+			return task, invocationError("DRAMA_HANDOFF_SCOPE", "专业候选须固定同计划的原产物身份")
 		}
 	}
 	if in.ExpectedPolicyDigest != "" && !domain.ValidSHA256(in.ExpectedPolicyDigest) {
@@ -307,28 +307,25 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 		}
 		var candidateResource DramaFrozenResource
 		if isProfessionalTask(in.TaskType) && !previous {
-			if in.TaskType != professionalReviewerTask {
+			if in.TaskType != professionalHandoffRecipient {
 				return out, invocationError("DRAMA_PRIOR_CANDIDATE_UNSUPPORTED", "专业返工必须固定原任务自己的上一代候选")
 			}
 			candidateResource, e = professionalCandidateResourceTx(ctx, tx, scope, in.PlanID, in.TargetObjectID, in.CandidateArtifactID)
 		} else {
-			if isProfessionalTask(in.TaskType) {
+			if previous {
 				if err := professionalCandidateTypeTx(ctx, tx, in.PlanID, in.CandidateArtifactID); err != nil {
 					return out, err
 				}
 			}
 			var report []byte
 			var generation int
-			var artifactID, producerType, producerTarget string
-			e = tx.QueryRow(ctx, `SELECT a.id,a.generation,a.report,b.task_type,COALESCE(t.spec->>'targetObjectId','') FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id JOIN drama_agent_task_bindings b ON b.task_id=t.id AND b.generation=a.generation WHERE a.id=$1 AND t.plan_id=$2 AND t.generation=a.generation AND a.contract_passed AND a.disposition IN('delivered','accepted')`, in.CandidateArtifactID, in.PlanID).Scan(&artifactID, &generation, &report, &producerType, &producerTarget)
+			var artifactID, producerType string
+			e = tx.QueryRow(ctx, `SELECT a.id,a.generation,a.report,b.task_type FROM production_artifacts a JOIN production_tasks t ON t.id=a.task_id JOIN drama_agent_task_bindings b ON b.task_id=t.id AND b.generation=a.generation WHERE a.id=$1 AND t.plan_id=$2 AND t.generation=a.generation AND a.contract_passed AND a.disposition IN('delivered','accepted')`, in.CandidateArtifactID, in.PlanID).Scan(&artifactID, &generation, &report, &producerType)
 			if errors.Is(e, pgx.ErrNoRows) {
 				return out, invocationError("DRAMA_CANDIDATE_UNAVAILABLE", "需要同计划当前代次的真实候选产物")
 			}
-			if e == nil && isProfessionalTask(producerType) && !previous {
+			if e == nil && !previous && isProfessionalTask(producerType) {
 				return out, invocationError("DRAMA_HANDOFF_PURPOSE_UNSUPPORTED", "专业编剧候选仅可按专业剧本审校合同交接")
-			}
-			if e == nil && previous && (producerType != professionalWriterTask || producerTarget != in.TargetObjectID) {
-				return out, invocationError("DRAMA_REWORK_SCOPE_UNCLEAR", "专业上一代候选必须属于原任务的同一目标")
 			}
 			inputRefID, kind := "candidate-source", "production_artifact"
 			if previous {

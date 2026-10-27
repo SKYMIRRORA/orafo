@@ -1,0 +1,80 @@
+# 2026-10-27 安全复核与修复
+
+本次接续 R-1026-07。初始源码为 GitHub `origin/master=2b18ba789cf671121b59a041fd09ed12c344de01`，实施目录为独立 `branch-audit-20261027` 工作树。原本机和第二电脑的工作目录、数据库、模型调用与运行服务不在本文件的通过范围内。公共计划和交付回执由本轮总交接负责。
+
+## 实际修复
+
+### 反向代理后的会话 Cookie
+
+复核了旧问题 `session-cookie-secure-proxy-20261020`。原代码仅凭 `r.TLS != nil` 设置 Secure，TLS 在代理终止、API 收到 HTTP 时无法强制安全 Cookie；退出时另造的清除 Cookie 也没有 Secure。
+
+新增 `ORAFO_COOKIE_SECURE`，API 启动时解析一次并保存在 `Server.SecureSessionCookies`。`true` 强制 Secure；未设置或 `false` 保留当前本地 HTTP 开发兼容。直接 TLS 始终 Secure，不能被 `false` 降级。非法布尔值在打开数据库前使启动退出，日志只写变量名与固定错误，不回显变量内容。
+
+初始设置、注册、登录、续期、接受邀请、切换工作室及退出使用同一 Cookie 策略。保持原名称、host-only、`Path=/`、HttpOnly、SameSite=Lax 和 30 天期限。代码不信任客户端的 `Forwarded`、`X-Forwarded-Proto`。本轮没有替部署目录修改环境变量；生产反代仍须配置 HTTPS 与 `ORAFO_COOKIE_SECURE=true` 后按实际版本部署核对。
+
+依据：[Go Request.TLS](https://pkg.go.dev/net/http#Request) 表示 API 收到连接的 TLS 状态；[MDN Set-Cookie Secure](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#secure) 说明该属性限制浏览器通过 HTTPS 发送 Cookie。配置项提供可信的服务端强制策略，不把任意转发头当作代理授权。
+
+### Go 标准库与 HTTP/2 安全版本
+
+使用官方 `govulncheck v1.9.0`、`https://vuln.go.dev` 数据库对当前 `backend` 的 `./...` 做源码符号扫描。初始工具链为 `go1.26.4 windows/amd64`，`x/net v0.58.0`。扫描输出有 931 条 finding，其中 859 条包含可达函数，按公告去重为 23 组。标准库命中全部 23 组，`x/net/http2` 另命中其中 4 组，两者不能相加当作 27 个不同漏洞。
+
+JSON 协议会输出供工具处理的原始事件，进程 exit 0 不能作为“零漏洞”的依据；本轮解析了 `finding` 的函数、模块、版本与调用轨迹，未将数据库返回的已修历史 OSV 都算作本项目漏洞。调用可达也不等于每一条都已构造端到端攻击。
+
+| 官方公告 | 当前源码触达范围 | 1.26 系列修复下限 |
+| --- | --- | --- |
+| [GO-2026-4970](https://pkg.go.dev/vuln/GO-2026-4970) | os 根目录与符号链接处理 | 1.26.5 |
+| [GO-2026-5856](https://pkg.go.dev/vuln/GO-2026-5856) | crypto/tls ECH | 1.26.5 |
+| [GO-2026-5026](https://pkg.go.dev/vuln/GO-2026-5026) | 标准库 IDNA 校验 | 1.26.6 |
+| [GO-2026-5972](https://pkg.go.dev/vuln/GO-2026-5972) | encoding/asn1 递归 | 1.26.6 |
+| [GO-2026-6088](https://pkg.go.dev/vuln/GO-2026-6088) | encoding/xml 解码 | 1.26.6 |
+| [GO-2026-6089](https://pkg.go.dev/vuln/GO-2026-6089) | net/http 明文 HTTP/2 超时 | 1.26.6 |
+| [GO-2026-6090](https://pkg.go.dev/vuln/GO-2026-6090) | crypto/tls 握手后消息 | 1.26.6 |
+| [GO-2026-6091](https://pkg.go.dev/vuln/GO-2026-6091) | html/template JavaScript 正则上下文 | 1.26.6 |
+| [GO-2026-6218](https://pkg.go.dev/vuln/GO-2026-6218) | net/url 相对路径解析 | 1.26.6 |
+| [GO-2026-6599](https://pkg.go.dev/vuln/GO-2026-6599) | html/template 连续模板表达式 | 1.26.9 |
+| [GO-2026-6600](https://pkg.go.dev/vuln/GO-2026-6600) | html/template yield 上下文 | 1.26.9 |
+| [GO-2026-6603](https://pkg.go.dev/vuln/GO-2026-6603) | HTTP/2 Trailer 内存限制；含 x/net | 1.26.9；x/net 0.60.0 |
+| [GO-2026-6604](https://pkg.go.dev/vuln/GO-2026-6604) | Windows os.Root 目录 junction | 1.26.9 |
+| [GO-2026-6605](https://pkg.go.dev/vuln/GO-2026-6605) | HTTP/1 CONNECT 客户端同步 | 1.26.9 |
+| [GO-2026-6607](https://pkg.go.dev/vuln/GO-2026-6607) | TLS ECH 引用校验 | 1.26.9 |
+| [GO-2026-6608](https://pkg.go.dev/vuln/GO-2026-6608) | MIME 头内存限制 | 1.26.9 |
+| [GO-2026-6609](https://pkg.go.dev/vuln/GO-2026-6609) | HTTP Range 大小限制 | 1.26.9 |
+| [GO-2026-6610](https://pkg.go.dev/vuln/GO-2026-6610) | HTTP/2 客户端帧相关头校验 | 1.26.9 |
+| [GO-2026-6611](https://pkg.go.dev/vuln/GO-2026-6611) | HTTP/2 窗口变化 CPU 消耗；含 x/net | 1.26.9；x/net 0.60.0 |
+| [GO-2026-6612](https://pkg.go.dev/vuln/GO-2026-6612) | HTTP/2 流控返还；含 x/net | 1.26.9；x/net 0.60.0 |
+| [GO-2026-6613](https://pkg.go.dev/vuln/GO-2026-6613) | HTTP/1 CONNECT 服务端同步 | 1.26.9 |
+| [GO-2026-6617](https://pkg.go.dev/vuln/GO-2026-6617) | HTTP/2 HPACK 编码竞争；含 x/net | 1.26.9；x/net 0.60.0 |
+| [GO-2026-6809](https://pkg.go.dev/vuln/GO-2026-6809) | crypto/x509 失信中间证书 | 1.26.10 |
+
+共同最低安全组合为 Go 1.26.10 和 `golang.org/x/net v0.60.0`。官方[下载目录](https://go.dev/dl/)与[版本记录](https://go.dev/doc/devel/release#go1.26.minor)已列出 1.26.10。保持 1.26 系列，未跨到 1.27，也没有降级或忽略公告。
+
+`backend/go.mod` 最低 Go 版本升至 1.26.10，`x/net` 从 0.58.0 升至 0.60.0，`go.sum` 记录对应官方模块校验。工具链通过进程内 `GOTOOLCHAIN=go1.26.10` 取得，未替换全局安装或旧服务二进制。CI 从 go.mod 选版本，并新增固定 `govulncheck v1.9.0` 的普通文本退出状态检查和 Cookie 专项回归。
+
+专用 Python sandbox 构建镜像及隔离渲染测试编译镜像固定为官方 `golang:1.26.10@sha256:24a707af49702fa44f02785475d02fb752f6982d3e9c0afb7696e1f0204e7ce9`。摘要用 `docker buildx imagetools inspect golang:1.26.10` 从官方注册表实读。没有重建或替换运行中的容器，不能据源码默认值宣称旧部署已免受上述问题影响。
+
+## 验证记录
+
+| 验证 | 本轮实际结果 | 范围 |
+| --- | --- | --- |
+| `npm audit --package-lock-only --json` | info/low/moderate/high/critical 全部 0 | 当前锁文件公告，不是全系统无漏洞证明 |
+| Cookie 30 天、传输策略、配置解析与启动失败检查 | Go 1.26.10 的 4 顶层、6 子例通过，无失败或跳过；原 1.26.4 通过记录另留 | 包含 HTTP/TLS、强制开关、两方向伪造转发头、真实退出 handler，以及坏配置在数据库前退出且不回显值 |
+| Cookie 旧行为负控 | 仅通过私有 Go overlay 恢复旧 Secure/退出决策，相同测试出现 3 个预期失败子例；真实源文件未被改写 | 分别捕获直接 TLS 退出、代理 TLS 登录和强制 TLS 退出的原缺口 |
+| `node --test scripts/renderer-test-env.test.mjs` | 15/15 通过，0 skip | 编译镜像固定后原测试环境机制；未启动真实 renderer |
+| Go 1.26.10 `go build ./...` | exit 0，通过 | 本轮最低安全版本和 x/net 0.60.0 的最终组合 |
+| Go 1.26.10 原 CI 六包回归 | 1150 测试/子例 PASS，6 包 PASS，0 FAIL，13 原外部条件 skip | domain/netpolicy/gateway/webread/knowledge/council；显式关闭模型、真实公网/MTLS、共享数据库和历史 preflight 输入，不把条件跳过算通过 |
+| 修复后 Windows 官方公告扫描 | exit 0；0 可达漏洞、0 导入包漏洞，1 条仅 required 模块公告 | Go 1.26.10、x/net 0.60.0、govulncheck 1.9.0；普通文本结果，不以 JSON exit 0 代替 |
+| 修复后 Linux 官方公告扫描 | exit 0；0 可达漏洞、0 导入包漏洞，同一条仅 required 模块公告保留 | Windows 原生 scanner 对 Linux/amd64、CGO_ENABLED=0、Go 1.26.10 的源码依赖与调用图做扫描，不执行 Linux 二进制或冒充真实容器部署 |
+
+原始 JSON、普通文本扫描、测试输出和摘要保存在本次工作树被忽略的 `.local/security-review-20261027/`，不把原始调用轨迹和本机路径作为产品资料发布。
+
+Windows 修复后仍提示的模块公告是 [GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932)。另在 `backend/cmd/api` 执行 `govulncheck -scan module -show verbose`，实核只报这一条、`x/crypto v0.57.0`、`Fixed in: N/A`；module 扫描按其更宽的判断层级返回 exit 3，不能与完整 symbol 扫描的 exit 0 混为一次失败或一次清零。官方将 `x/crypto/openpgp` 及其子包标为所有版本均不安全且无已知修复版；本项目需要同模块的 bcrypt，但未导入公告所列 OpenPGP 包，完整扫描导入包层与调用层均为 0。此项不能靠无目标升级声称清除，也不能据 module 层提示写成密码哈希调用已中招；后续若要接 OpenPGP，须另选维护中的实现再审查。
+
+## 保留的明确边界
+
+本轮重新核对了鉴权与 workspace 检查、开发者白名单、CLI 持久 intent、上传分片与下载完整性、统一出站地址策略，以及媒体 probe 的协议/格式白名单。已修的固定文件 probe 白名单不再按旧报告重复列为缺失，未新增确定的跨 workspace 绕过结论。
+
+登录限制仍按用户名保留 8 次 / 15 分钟窗口，缺少可信网络来源与全局节流；`middleware.RealIP` 当前也未限制可信代理。这两项应作为同一个后续认证抗滥用任务处理，先固定网络信任边界再设计双维度限制，不能直接使用可伪造转发头做限流依据。本次不改现有 owner 登录窗口或数据库模式。
+
+Temporal 当前连接默认仍依赖本机地址/网络边界，没有据源码连接参数证明远程共享集群已启用 TLS/mTLS。本轮没有改真实集群、namespace 或原运行记录。公网/远程部署应在既有运行维护窗口单独验证。
+
+上述结论限定于本轮源代码与公告数据库时点。真实主服务更新、第二实体电脑构建/接收、现有用户会话与代理配置、商业媒体质量和费用/采用/unknown 门禁各按原任务验收。

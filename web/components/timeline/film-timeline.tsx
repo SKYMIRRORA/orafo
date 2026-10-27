@@ -196,6 +196,8 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
     const selection: TimelineSelection = { kind: location.kind, id: location.id };
     const baseline = timelineSelectionBaseline(view, selection);
     if (!baseline) return;
+    playbackControl.current.intent = false; ++playbackControl.current.request;
+    mixer.pause(); setStarting(false);
     setPlaying(false);
     setForm(old => ({ ...old, selected: selection, baseline, ...timelineFieldsFor(baseline), tick: location.startTick }));
     setNotice('已定位片段使用位置。');
@@ -204,7 +206,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
       target?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); target?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
-  }, [locationRequest, view, incomingBusy, hydratedScope, localKey, localDraft.client]);
+  }, [locationRequest, view, incomingBusy, hydratedScope, localKey, localDraft.client, mixer]);
   function readCurrentSelection() {
     if (!view || !selected || draftScope && !localDraft.client.checkpoint()) return;
     const baseline = timelineSelectionBaseline(view, selected);

@@ -1,22 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
+import { CliError } from './client.mjs';
+import { creativeCommandDefinitions } from './workflow-registry.mjs';
 
-export const workflowOptions = [
-  'project', 'project-id', 'branch', 'branch-id', 'entity', 'entity-id', 'target', 'target-object-id',
-  'id', 'run-id', 'session-id', 'operation-id', 'message-id', 'command-id', 'correlation-id',
-  'data', 'name', 'kind', 'description', 'type', 'title', 'content', 'properties', 'payload',
-  'scope', 'expected-revisions', 'expected-plan-revision', 'goal', 'prompt', 'text', 'modality',
-  'mode', 'size', 'ratio', 'resolution', 'duration', 'duration-seconds', 'voice', 'language',
-  'reference-asset-ids', 'reference-inputs', 'expected-reference-model', 'expected-brief-digest', 'image-edit', 'budget', 'max-steps', 'max-images',
-  'max-audio', 'max-videos', 'max-output-tokens', 'max-duration-seconds', 'skill-ref',
-  'after', 'wait', 'wait-timeout', 'poll-interval', 'take', 'take-id', 'status', 'x', 'y', 'replace-selected',
-];
+export const workflowOptions = [...new Set(creativeCommandDefinitions().flatMap(item => item.options))];
+// Preserve the original SDK export. Complete per-command flag types are
+// discovered through commands/registry, which also include all and dry-run.
 export const workflowBooleanOptions = ['wait', 'replace-selected'];
 export const workflowHelp = `Creative workflows:
   projects list | create --name NAME [--kind narrative] | get PROJECT_ID
   entities list|get|create|update --project ID [--entity ID] [--type shot] [--title TEXT]
   runtime capabilities | tools | skills | usage [--project ID]
-  runtime list --project ID [--branch ID]
+  runtime list --project ID [--branch ID] [--limit 1..100] [--cursor CURSOR] | --all
   runtime run --data @request.json [--wait]
   runtime get|inspect|events|inputs|attempts RUN_ID [--after SEQ]
   runtime input RUN_ID --data @input.json
@@ -31,6 +26,16 @@ export const workflowHelp = `Creative workflows:
   candidates list --project ID [--entity ID]
   candidates select TAKE_ID --project ID [--replace-selected] | clear --entity ID --project ID
   commands send --project ID --data @command.json
+  generate prepare image|video|speech|text --project ID --prompt TEXT
+  tasks prepare|submit|inspect|recover|list (private original-request journal)
+  image-batches prepare|submit|get (2..4 same-card images, exact whole-batch quote)
+  developer-media policy|prepare|get|admit|run (original developer media admission)
+  uploads upload|resume --upload-id UUID --source-file FILE --project ID --branch ID
+  uploads list|get|cancel | assets download ASSET_ID --project ID --branch ID --output NEW_FILE
+  exports plan|create|get|cancel|download|subtitles --project ID --branch ID --schema-version 2..6
+  exports project --project ID --branch ID --format zip --output NEW_FILE
+  events read --project ID --stream project|collaboration [--cursor INT64_STRING]
+  workflows list --all | show "COMMAND ACTION" | coverage
 JSON options accept inline JSON, @file, or - (stdin). Generation creates candidates;
 adoption is explicit. Cross-media replacement requires --replace-selected. Adoption changes
 the card selection; existing timeline clips retain their takes. Waiting uses GET only;
@@ -38,15 +43,15 @@ failed or cancelled runs exit nonzero, and paused or uncertain runs return a res
 
 const terminal = new Set(['succeeded', 'failed', 'cancelled']);
 const attention = new Set(['waiting_input', 'waiting_approval', 'waiting_external', 'paused', 'interrupted']);
+const runStates = new Set([...terminal, ...attention, 'queued', 'running', 'pausing', 'cancel_requested']);
+export const MAX_RUN_LIST_PAGES = 100;
+export const MAX_RUN_LIST_ITEMS = 10000;
+export const MAX_RUN_LIST_BYTES = 16 * 1024 * 1024;
 const encoded = value => encodeURIComponent(value);
 const result = data => ({ handled: true, data });
 
 function problem(message, code = 'INVALID_ARGUMENT', details) {
-  const error = new Error(message);
-  error.code = code;
-  error.exitCode = code === 'INVALID_ARGUMENT' ? 2 : 1;
-  if (details) error.details = details;
-  return error;
+  return new CliError(code, message, { exitCode: code === 'INVALID_ARGUMENT' ? 2 : 1, ...(details ? { details } : {}) });
 }
 
 function option(options, ...keys) {
@@ -121,15 +126,19 @@ async function resolvedBranch(context, project) {
 }
 
 function verifyRunScope(context, run, id) {
-  if (run?.id && run.id !== id) throw problem('The returned run id differs from the requested run.', 'SCOPE_MISMATCH', recovery(id));
-  const project = option(context.options, 'project', 'project-id');
-  const branch = branchID(context.options);
+  if (!run || typeof run !== 'object' || Array.isArray(run) || typeof run.id !== 'string' || !run.id) throw problem('The original run receipt is missing its identity; query that same run again.', 'RUN_RECEIPT_INVALID', recovery(id));
+  if (run.id !== id) throw problem('The returned run id differs from the requested run.', 'SCOPE_MISMATCH', recovery(id));
+  if (!runStates.has(run.state)) throw problem('The original run receipt has an unknown or missing state; do not infer completion.', 'RUN_RECEIPT_INVALID', recovery(id));
+  const project = context.expectedRunScope?.projectId ?? option(context.options, 'project', 'project-id');
+  const branch = context.expectedRunScope?.branchId ?? branchID(context.options);
   if (project && run?.scope?.projectId !== project || branch && run?.scope?.branchId !== branch) throw problem('The run is outside the requested project or branch.', 'SCOPE_MISMATCH', recovery(id));
+  const target = context.expectedRunScope?.targetObjectId;
+  if (target && (!Array.isArray(run.scope?.objectIds) || run.scope.objectIds.length !== 1 || run.scope.objectIds[0] !== target)) throw problem('The accepted run target differs from the submitted target.', 'SCOPE_MISMATCH', recovery(id));
   return run;
 }
 
 async function readRun(context, id) {
-  try { return verifyRunScope(context, unwrapRun(await context.client.request('GET', `/runtime/runs/${encoded(id)}`)), id); }
+  try { return verifyRunScope(context, unwrapRun(await context.client.request('GET', `/runtime/runs/${encoded(id)}`, context.signal ? { signal: context.signal } : undefined)), id); }
   catch (error) {
     if (error && typeof error === 'object') error.details = { ...(error.details ?? {}), ...recovery(id) };
     throw error;
@@ -156,13 +165,16 @@ function waitSettings(options) {
 }
 
 export async function waitForRun(context, id, initial) {
-  const options = context.options;
+  const options = context.options ?? {};
+  context = { ...context, options };
   const { timeout, interval } = waitSettings(options);
   const started = Date.now();
   let run = initial;
   while (true) {
+    if (context.signal?.aborted) throw problem('Waiting was cancelled; the platform run was not cancelled.', 'request_cancelled', recovery(id));
     if (!run) run = await readRun(context, id);
     else verifyRunScope(context, run, id);
+    if (context.signal?.aborted) throw problem('Waiting was cancelled; the platform run was not cancelled.', 'request_cancelled', recovery(id));
     if (terminal.has(run?.state)) {
       const finished = { run, complete: true, ...recovery(id) };
       if (run.state !== 'succeeded') throw problem(`Run ${run.state}; inspect the original run before deciding the next action.`, run.state === 'failed' ? 'RUN_FAILED' : 'RUN_CANCELLED', finished);
@@ -171,16 +183,21 @@ export async function waitForRun(context, id, initial) {
     if (attention.has(run?.state)) return { run, complete: false, needsAttention: true, ...recovery(id) };
     const remaining = timeout - (Date.now() - started);
     if (remaining <= 0) throw problem('Run is still pending; resume waiting with the same run id.', 'RUN_WAIT_TIMEOUT', { run, ...recovery(id) });
-    await delay(Math.min(interval, remaining));
+    try { await delay(Math.min(interval, remaining), undefined, context.signal ? { signal: context.signal } : undefined); }
+    catch (error) {
+      if (context.signal?.aborted) throw problem('Waiting was cancelled; the platform run was not cancelled.', 'request_cancelled', recovery(id));
+      throw error;
+    }
     run = undefined;
   }
 }
 
-async function createRun(context, modality, prompt) {
-  const options = context.options;
+export async function prepareGeneration(context, modality, prompt) {
+  const options = context.options ?? {};
+  context = { ...context, options };
   if (options.wait) waitSettings(options);
   const supplied = options.data !== undefined;
-  let body;
+  let body, capability;
   if (supplied) {
     body = { ...object(await json(context, options.data), '--data') };
     if (modality && body.modality && body.modality !== modality) throw problem('The generation subcommand and --data modality disagree.');
@@ -228,7 +245,7 @@ async function createRun(context, modality, prompt) {
       : body.referenceInputs?.length && modality === 'video' ? 'video.first_frame'
       : body.referenceInputs?.length && modality === 'image' ? 'image.reference'
       : `${modality}.generate`;
-    const capability = capabilities.capabilities?.find(row => row.id === capabilityID && row.available);
+    capability = capabilities.capabilities?.find(row => row.id === capabilityID && row.available);
     if (!capability) throw problem(`${capabilityID} is not available on this platform.`, 'CAPABILITY_UNAVAILABLE');
     if (body.referenceInputs?.length && capability.model !== undefined && capability.model !== body.expectedReferenceModel) throw problem('The reference model differs from the reviewed model. Review GET /runtime/reference-inputs again before generation.', 'REFERENCE_MODEL_CONFLICT');
     if (modality === 'image') {
@@ -267,9 +284,65 @@ async function createRun(context, modality, prompt) {
   string(body.projectId, 'projectId');
   string(body.goal, 'goal');
   if (Buffer.byteLength(body.goal, 'utf8') > 32000) throw problem('goal must be at most 32000 UTF-8 bytes.');
-  const id = string(body.id, 'Run id');
-  const data = await mutate(context, '/runtime/runs', body, recovery(id));
-  return options.wait ? waitForRun(context, id, unwrapRun(data)) : data;
+  string(body.id, 'Run id');
+  return { request: body, ...(capability ? { capability } : {}) };
+}
+
+async function createRun(context, modality, prompt) {
+  const { request: body } = await prepareGeneration(context, modality, prompt);
+  const id = body.id;
+  const expectedRunScope = { projectId: body.projectId, ...(body.branchId ? { branchId: body.branchId } : {}), ...(body.targetObjectId ? { targetObjectId: body.targetObjectId } : {}) };
+  const scopedContext = { ...context, expectedRunScope };
+  const data = await mutate(context, '/runtime/runs', body, { ...recovery(id), ...expectedRunScope });
+  if (context.options?.['dry-run']) return data;
+  try { verifyRunScope(scopedContext, unwrapRun(data), id); }
+  catch (cause) {
+    const error = problem('The generation receipt cannot be matched to the submitted run. Query the original id before any further action.', 'unknown_outcome', { ...recovery(id), ...expectedRunScope, receiptProblem: cause.code });
+    error.exitCode = 3; error.outcome = 'unknown';
+    throw error;
+  }
+  return context.options?.wait ? waitForRun(scopedContext, id, unwrapRun(data)) : data;
+}
+
+function runCursor(value, label) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !value || Buffer.byteLength(value, 'utf8') > 1024 || /[\u0000-\u0020\u007f]/.test(value)) throw problem(`${label} must be a nonempty opaque cursor of at most 1024 UTF-8 bytes.`);
+  return value;
+}
+
+export async function listRunPages(context) {
+  const options = context.options ?? {};
+  context = { ...context, options };
+  const project = projectID(options);
+  const limit = number(options.limit, '--limit', 100, 1);
+  if (limit > 100) throw problem('--limit cannot exceed 100.');
+  const initialCursor = runCursor(options.cursor, '--cursor');
+  if (options.all !== undefined && typeof options.all !== 'boolean') throw problem('--all must be a boolean.');
+  if (context.signal?.aborted) throw problem('Run listing was cancelled; no platform task was cancelled.', 'request_cancelled');
+  const branch = await resolvedBranch(context, project);
+  const seenCursors = new Set(initialCursor ? [initialCursor] : []), seenRuns = new Set(), runs = [];
+  let cursor = initialCursor, totalBytes = 0;
+  for (let pageNumber = 1; pageNumber <= MAX_RUN_LIST_PAGES; pageNumber++) {
+    if (context.signal?.aborted) throw problem('Run listing was cancelled; no platform task was cancelled.', 'request_cancelled');
+    const page = await context.client.request('GET', '/runtime/runs', { query: { projectId: project, branchId: branch, ...(options.limit !== undefined ? { limit } : {}), ...(cursor ? { cursor } : {}) }, ...(context.signal ? { signal: context.signal } : {}) });
+    const invalid = () => problem('The original run page is incomplete or does not advance. Read the original scope again; no task was started.', 'RUN_PAGE_INVALID', { projectId: project, branchId: branch });
+    if (!page || typeof page !== 'object' || Array.isArray(page) || !Array.isArray(page.runs) || page.runs.length > limit) throw invalid();
+    let next;
+    try { next = page.nextCursor === '' ? undefined : runCursor(page.nextCursor, 'Returned nextCursor'); } catch { throw invalid(); }
+    if (next && (!page.runs.length || seenCursors.has(next))) throw invalid();
+    for (const run of page.runs) {
+      if (!run || typeof run !== 'object' || Array.isArray(run) || typeof run.id !== 'string' || !run.id || run.scope?.projectId !== project || run.scope?.branchId !== branch || seenRuns.has(run.id)) throw invalid();
+      seenRuns.add(run.id);
+    }
+    if (!options.all) return page;
+    const pageBytes = Buffer.byteLength(JSON.stringify(page.runs), 'utf8');
+    if (totalBytes + pageBytes > MAX_RUN_LIST_BYTES) throw problem('Run history exceeds the bounded all-pages byte limit; read explicit cursor pages instead.', 'RUN_LIST_LIMIT', { projectId: project, branchId: branch, pageCursor: cursor ?? null, pagesRead: pageNumber - 1, itemsRead: runs.length, maxBytes: MAX_RUN_LIST_BYTES });
+    totalBytes += pageBytes;
+    runs.push(...page.runs);
+    if (!next) return { runs, complete: true, pagesRead: pageNumber, scope: { projectId: project, branchId: branch }, ...(initialCursor ? { startingCursor: initialCursor } : {}) };
+    if (pageNumber === MAX_RUN_LIST_PAGES || runs.length >= MAX_RUN_LIST_ITEMS) throw problem('Run history exceeds the bounded all-pages view; continue with cursor pages.', 'RUN_LIST_LIMIT', { projectId: project, branchId: branch, nextCursor: next, pagesRead: pageNumber, itemsRead: runs.length });
+    seenCursors.add(next); cursor = next;
+  }
 }
 
 async function commandEnvelope(context, project, source, saved) {
@@ -370,8 +443,7 @@ async function runtime(args, context) {
   const action = args[1];
   if (['capabilities', 'tools', 'skills', 'usage'].includes(action)) return context.client.request('GET', `/runtime/${action}`, { query: option(options, 'project', 'project-id') ? { projectId: projectID(options) } : {} });
   if (action === 'list') {
-    const project = projectID(options);
-    return context.client.request('GET', '/runtime/runs', { query: { projectId: project, branchId: await resolvedBranch(context, project) } });
+    return listRunPages(context);
   }
   if (action === 'run' || action === 'create') return createRun(context, undefined, args[2]);
   if (!['get', 'inspect', 'events', 'inputs', 'attempts', 'input', 'cancel', 'wait'].includes(action)) return undefined;

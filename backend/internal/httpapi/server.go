@@ -57,6 +57,7 @@ type Server struct {
 	RenderV5Ready               func(context.Context) error
 	RenderV6Ready               func(context.Context) error
 	AllowedOrigins              map[string]bool
+	SecureSessionCookies        bool
 	developerUserIDs            map[string]bool
 	Gateway                     *gateway.Gateway
 	Knowledge                   *knowledge.Service
@@ -332,7 +333,7 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 			// Renewing the stored row and the browser cookie keeps a login for 30 days
 			// across API restarts. A renewal failure must not turn a valid login into a logout.
 			_ = s.Store.TouchSession(r.Context(), token)
-			setCookie(w, r, token)
+			s.setCookie(w, r, token)
 		}
 		if !bearer && r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
 			if subtle.ConstantTimeCompare([]byte(ss.CSRFToken), []byte(r.Header.Get("X-CSRF-Token"))) != 1 {
@@ -514,7 +515,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) register(w http.ResponseWriter, r *http.Request) {
@@ -531,7 +532,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
@@ -549,17 +550,14 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	respond(w, 200, s.projectSession(ss, false))
-}
-func setCookie(w http.ResponseWriter, r *http.Request, t string) {
-	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: int(data.SessionLifetime / time.Second)})
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if c, e := r.Cookie("orafo_session"); e == nil {
 		s.Store.Logout(r.Context(), c.Value)
 	}
-	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: -1})
+	s.clearCookie(w, r)
 	respond(w, 200, domain.Row{"signedOut": true})
 }
 func (s *Server) projects(w http.ResponseWriter, r *http.Request) {

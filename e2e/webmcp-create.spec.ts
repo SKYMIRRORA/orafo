@@ -44,3 +44,23 @@ test('registered project tool rejects invalid arguments before creating or plann
  expect(errors).toEqual(['需要项目参数','项目参数无效','项目参数无效']);
  expect(f.posts).toEqual([]);expect(f.commands).toEqual([]);expect(f.ledger.writes).toEqual([]);expect(f.ledger.pageErrors).toEqual([]);
 });
+
+test('the real App creates a project when the browser lacks native randomUUID',async({page})=>{
+ // HTTP LAN browsers may expose secure random bytes without randomUUID. The
+ // fixture removes that one API before the production entry module executes;
+ // it does not claim that this loopback origin is an actual LAN deployment.
+ await page.addInitScript(()=>{
+  Object.defineProperty(globalThis.crypto,'randomUUID',{configurable:true,writable:true,value:undefined});
+  (window as any).__uuidWasMissingAtStartup=typeof globalThis.crypto.randomUUID==='undefined';
+ });
+ const f=await manualSkillFixture(page);
+ await expect.poll(()=>page.evaluate(()=>(window as any).__registeredProjectTools.has('create_local_project'))).toBe(true);
+ expect(await page.evaluate(()=>(window as any).__uuidWasMissingAtStartup)).toBe(true);
+ const result=await page.evaluate(async()=>await (window as any).__registeredProjectTools.get('create_local_project').execute({title:'安全随机数兼容工程',prompt:'只创建工程，保留原输入。',kind:'video'}));
+ expect(result).toEqual({id:f.snapshot.project.id,title:'安全随机数兼容工程',status:'created',view:'editor'});
+ await expect(page.locator('.free-workspace:visible')).toBeVisible();
+ expect(f.posts).toHaveLength(1);
+ expect(f.posts[0].operationId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+ expect(f.ledger.writes.filter(value=>!value.startsWith('POST /commands '))).toEqual(['POST /api/v1/projects']);
+ expect(f.ledger.unhandled).toEqual([]);expect(f.ledger.pageErrors).toEqual([]);
+});
