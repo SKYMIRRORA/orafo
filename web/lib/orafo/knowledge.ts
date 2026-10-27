@@ -86,6 +86,14 @@ export function knowledgeMemeSelection(meme: KnowledgeMeme, now = Date.now()): D
   sourceUrls: meme.sources.flatMap(source => { const url = safeKnowledgeSourceUrl(source.url); return url ? [url] : []; }), status, verifiedAt: meme.verifiedAt, expiresAt: meme.expiresAt, revision: meme.revision, observedAt: meme.observedAt };
 }
 
+/** Local inspiration previews remain readable; sending their body needs a separate current grant. */
+export function knowledgeMemeModelSelection(meme: KnowledgeMeme, now = Date.now()): DramaMemeSelection | null {
+ const permission = meme.modelInputPermission;
+ const deadline = permission?.validUntil ? Date.parse(permission.validUntil) : NaN;
+ if (effectiveMemeStatus(meme, now) !== 'verified' || permission?.status !== 'allowed' || !Number.isFinite(deadline) || deadline <= now) return null;
+ return knowledgeMemeSelection(meme, now);
+}
+
 export function knowledgeContentMatches(meme: KnowledgeMeme, input: MemeImport, status?: MemeStatus): boolean {
  if (status && meme.status !== status) return false;
  const project = (value: MemeImport) => ({ id: value.id, title: value.title, summary: value.summary, observedAt: Date.parse(value.observedAt), expiresAt: Date.parse(value.expiresAt), tags: value.tags, mechanism: value.mechanism, characters: value.characters, uses: value.uses, pitfalls: value.pitfalls, sources: value.sources.map(source => ({ title: source.title, url: source.url, publishedAt: source.publishedAt ? Date.parse(source.publishedAt) : null })) });

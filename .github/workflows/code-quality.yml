@@ -41,6 +41,9 @@ jobs:
       - name: Check compact composer and moved actions
         if: runner.os == 'Linux'
         run: npm run test:composer
+      - name: Check knowledge permission and pending input recovery
+        if: runner.os == 'Linux'
+        run: npm run test:knowledge
       - name: Audit locked dependencies
         run: npm audit --audit-level=high --ignore-scripts
   backend:

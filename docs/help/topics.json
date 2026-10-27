@@ -8,7 +8,7 @@
   "skill-detail": { "label": "技能", "article": "scripts-and-skills", "heading": "使用三项已接入的创作技能" },
   "new-project": { "label": "新建", "article": "getting-started", "heading": "从「新建」表单开始" },
   "import-archive": { "label": "完整工程导入", "article": "projects-and-reopen", "heading": "导入完整工程并继续编辑" },
-  "settings": { "label": "设置", "article": "preferences-and-shortcuts", "heading": "打开个人中心" },
+  "settings": { "label": "设置", "article": "preferences-and-shortcuts", "heading": "打开工作室设置" },
   "personal-settings": { "label": "个人智能体", "article": "preferences-and-shortcuts", "heading": "保存助手称呼和协作偏好" },
   "hooks": { "label": "Hooks", "article": "preferences-and-shortcuts", "heading": "开关 Hooks" },
   "notifications": { "label": "创作动态", "article": "messages-and-notifications", "heading": "查看创作通知" },

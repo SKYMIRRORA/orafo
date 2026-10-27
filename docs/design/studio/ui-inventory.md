@@ -382,8 +382,8 @@ EntityDetails 六条实际图和行为证据改用独立 8089 目录，原生文
 
 ## Prompt实验035局部实证（2026-09-21）
 
-A08与K05/K06/K07/K14/K15/K25/K34/K39/K40/K46/K50追加5条PromptExperiments。原子整轮准入、普通产物隔离、匿名网络投影、永久揭盲、同一转存ID恢复、费用未知和GET-only原回执均有有限证据。仅同定义文字双版，真实worker调用的供应商为本机HTTP mock，原生图不冒充8089生产。见[实现范围](../docs/prompt-experiment-implementation.md)和[评审](prompt-experiment-review.md)。全104工作面/全状态完成标志继续为false。
+A08与K05/K06/K07/K14/K15/K25/K34/K39/K40/K46/K50追加5条PromptExperiments。原子整轮准入、普通产物隔离、匿名网络投影、永久揭盲、同一转存ID恢复、费用未知和GET-only原回执均有有限证据。仅同定义文字双版，真实worker调用的供应商为本机HTTP mock，原生图不冒充8089生产。见[实现范围](../../studio/prompt-experiment-implementation.md)和[评审](prompt-experiment-review.md)。全104工作面/全状态完成标志继续为false。
 
 ## 素材整理/目录导入036局部实证（2026-09-21）
 
-A01/A02与K05/K06/K07/K14/K15/K17/K32/K34/K40/K43/K44/K46/K50按AssetOrganization六条追加有限实证。项目资料共用、方案素材集合、固定有序预览、字段/成员差量撤销和原回执分别有真实PG/native证据；目录100项清单/失败/恢复/重复、完整390决定有独立主链。8089四文件生产定点只补其明确清单/重复/回执/触控/basename范围，不替代100文件故障长链。PF18.1仍partial，完整OCR/代理/跨项目替换和全设备/状态未完成。见[实施边界](../docs/asset-organization-implementation.md)。
+A01/A02与K05/K06/K07/K14/K15/K17/K32/K34/K40/K43/K44/K46/K50按AssetOrganization六条追加有限实证。项目资料共用、方案素材集合、固定有序预览、字段/成员差量撤销和原回执分别有真实PG/native证据；目录100项清单/失败/恢复/重复、完整390决定有独立主链。8089四文件生产定点只补其明确清单/重复/回执/触控/basename范围，不替代100文件故障长链。PF18.1仍partial，完整OCR/代理/跨项目替换和全设备/状态未完成。见[实施边界](../../studio/asset-organization-implementation.md)。

@@ -2,6 +2,51 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r09-alignment-validation-preparation-20261026",
+      "timestamp": "2026-10-27T04:27:27.122Z",
+      "error_message": "Local catalog check initially failed spawn go.exe ENOENT; PowerShell node -e lost quoting; source-anchor and pre-index new-document checks failed closed during editing.",
+      "file": "scripts/update-cli-catalog.mjs;docs/design/feature-details-foundation.json;docs/design/2026-10-19-features-and-progress.md",
+      "root_cause": "Go was outside PATH, shell quoting changed JavaScript, and intentional source edits/new files preceded exact anchor rebinding and Git staging.",
+      "fix": "Use process-local explicit Go PATH and ignored script files; rebind only inspected unique source paragraphs/table rows and stage explicit reviewed new paths before final checks. Preserve errors and stop after failed sequential commands; no validator weakened.",
+      "tags": [
+        "tooling",
+        "source-anchors",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:27:27.122Z"
+    },
+    {
+      "id": "r09-documentation-guard-20261026",
+      "timestamp": "2026-10-27T04:27:27.122Z",
+      "error_message": "Initial documentation scanner counted untracked local targets as delivered and misparsed code examples; a directory trailing-slash negative failed before correction.",
+      "file": "scripts/check-docs.mjs;scripts/lib/documentation-links.mjs;scripts/documentation-links.test.mjs",
+      "root_cause": "Filesystem existence and simple link regex were insufficient for Git delivery; per-link inventory scanning was also unnecessary.",
+      "fix": "Use Git index only, precomputed directory index, explicit local-data boundaries, stateful destination scanning and real temporary-Git positive/negative tests. Mark anchors/HTML/external availability outside scope.",
+      "tags": [
+        "documentation",
+        "regression",
+        "git-index"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:27:27.122Z"
+    },
+    {
+      "id": "r09-code-document-alignment-20261026",
+      "timestamp": "2026-10-27T04:27:27.122Z",
+      "error_message": "Current documentation and operation details still described uncommitted R1, no CI, two-role professional context, uninstalled CLI and incorrect settings entry after later deliveries.",
+      "file": "README.md;docs/design/feature-details-foundation.json;docs/handoffs;docs/help",
+      "root_cause": "Append-only phase receipts and moved documents left old present-tense claims and broken relative paths active. A promised 24-case JSON was present only in the original Git object.",
+      "fix": "Reconciled live source contracts and dated receipts, corrected selected operation boundaries/stages and user help, restored original planned-only JSON blob, fixed uniquely located links and explicitly retained retired/external source paths as history. Added Git-index documentation checks without certifying local evidence.",
+      "tags": [
+        "documentation",
+        "contracts",
+        "cross-computer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:27:27.122Z"
+    },
+    {
       "id": "r1027-lock-replaced-after-successful-acl-20261027",
       "error_message": "Full CLI second regression exposed intent_file_unsafe after a successful native lock ACL observation.",
       "file": "packages/cli/src/intent-store.mjs;packages/cli/test/intent-store.test.mjs;packages/cli/test/fixtures/intent-delayed-native-lock-check.mjs",

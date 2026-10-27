@@ -4,7 +4,7 @@
 
 ## 依据与参考
 
-业务事实以 [实施合同](../docs/asset-usage-impact-contract.md) 和 `backend/internal/domain/asset_usage_impact.go` 为准；[跨项目审计](../docs/asset-cross-project-usage-gap.md) 保留为更广需求来源。新实施合同已收窄首片覆盖，旧主稿的采用/固定/候选三项总计作废。
+业务事实以 [实施合同](../../studio/asset-usage-impact-contract.md) 和 `backend/internal/domain/asset_usage_impact.go` 为准；[跨项目审计](../../studio/asset-cross-project-usage-gap.md) 保留为更广需求来源。新实施合同已收窄首片覆盖，旧主稿的采用/固定/候选三项总计作废。
 
 - [Frame.io Panel Overview](https://help.frame.io/en/articles/9101032-panel-overview)：借鉴导航清单与所选条目详情分区，保持项目上下文；不复制其权限模型。
 - [Adobe Find and edit source clips](https://helpx.adobe.com/premiere/desktop/collaborate-with-others/collaborate-using-productions/find-and-edit-source-clips-in-a-production.html)：借鉴从具体使用实例定位到来源及所属项目的明确入口；本片只做查看定位，不借此触发重关联或修改。
