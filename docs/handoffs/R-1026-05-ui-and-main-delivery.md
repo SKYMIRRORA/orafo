@@ -102,3 +102,39 @@ Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保�
 初次canonical类型检查出现creative-tools的ZodEffects.shape错误，原因是本工作树仍使用旧依赖；对齐最新lock重新npm ci后解决，没有修改该业务源。该初次失败与后续通过分列，不当恢复菜单需要改动创作工具业务。
 
 本轮新增两源兼容overlay为deploy/frontend-overlays/R-1026-05-personal-menu-restore.patch及同名JSON；旧overlay及原发布身份保留历史，不回写其字节或SHA。台账、README、清单与模块说明已按本轮恢复结果收口，保留首轮未获认可及本次明确选择；实际主页面恢复与用户认可继续分列。
+
+## 2026-10-27 所选卡片设计延伸到五类页面（主页面已更新，Git由根收口）
+
+用户本轮原话“参考这个卡片设计 优化 消息 存储空间 个人中心 帮助 工作室 等页面 优化完提交到主分支”。参考对象是上节刚明确选择的本机金色会员卡、Smile头像和独立积分/存储卡片。沿R-1026-05同目标细化，不新编号或标被改口；所选菜单及其旧发布证明保持，不能把这次明确参考主题写成五类新页面已获用户视觉认可。
+
+已按深色卡片、细描边、独立信息分区和克制金色重点统一五类页面，并实际更新本机主站。原个人菜单、首页/空画布、五档订阅不随本次延伸重做；原件、权限、费用、采用、unknown与草稿边界保持。初批10:20:48源apply后等待外部服务恢复；经用户授权跨聊天协调，CLI任务10:29恢复Vite16096/API57608、父43976，本任务0启停。随后真实主站发现两CSS问题并以失败断言复现，10:36:52 SGT完成窄修后的最终版本，具体证据分列如下，不把初批隔离通过当最终视觉验收。
+
+### 六项系统关联
+
+| 项目 | 本轮接续 |
+| --- | --- |
+| 用处 | 用户已选中旧卡片设计，日常从消息查看公告、从个人/存储查看账户与文件、从帮助查用法、从工作室管理偏好；当前这些页面呈现不一致，本轮统一阅读层次及入口辨识。 |
+| 位置与能力 | 沿现有消息、个人中心与工作室存储、帮助和工作室设置模块做呈现整理，复用原组件、分页、详情、搜索、导航与真实状态；不另建用户资料或文件权威，不因卡片增添业务能力。 |
+| 上游 | 原session/工作室身份、billing/有效配额、现有消息和帮助正文及原存储文件接口继续作为输入。初始旧API缺/auth/profile，因此兼容页仅展示session/billing；外部任务10:16更换到496ba2d0/head138、737路径时profile和storage已存在，本轮未借此新增资料写调用，canonical原编辑保持。其supervisor停止后，CLI任务于10:29恢复服务；真实主站在qianye及其工作室身份下另行核对。 |
+| 下游 | 用户继续打开原消息详情、存储原件与资产入口、原个人设置、帮助章节和工作室Hooks/个人智能体分区；跳转、返回、焦点与未提交草稿沿原页面，不自动开始制作、充值、保存资料或发送反馈。 |
+| 接入 | canonical与旧API兼容候选分别保原接口和handler，只接新的主题类、卡片结构及响应式呈现。主页面继续沿R-1026-06的fresh原源冻结、两方差异审阅、原件备份、锁/CAS、受控apply及公开版本回读，不整包覆盖缺接口的旧API，不启停API/worker或迁移数据库。 |
+| 验收 | canonical与兼容类型/构建、原页面回归及加强几何断言均通过。真实Chrome默认2048宽核五类入口、帮助搜索、空态与原菜单；1440/390/320只在隔离浏览器QA运行，不写成实际手机验证。受控版本/HTTP/源hash、真实页面、主分支Git回读与用户视觉认可分别记录。 |
+
+### 本轮源码与验证结果、待收口关口
+
+| 收口项 | 当前记录 |
+| --- | --- |
+| canonical与兼容候选 | 首批canonical类型/2825构建11.45秒与fresh兼容typecheck/2529构建1分18秒通过。两CSS窄修后canonical完整npm build/tsc、2825模块8.29秒通过；兼容专用生产typecheck先前已过且TS输入未改，最终CSS候选Vite2529模块8.24秒通过。误在根直接vite无入口、兼容npm全tsc缺3个未复制测试fixture的失败日志保留，分别为调用位置/隔离快照测试范围问题，不当源代码缺陷。 |
+| 页面回归最终结果 | 共8个不同case最终通过，原personal三项、原帮助搜索/正文/草稿2.9秒及五类页面覆盖保持。实页几何问题增加断言后，旧preview两页面case先确实失败；修后canonical两case10.6/5.8秒、总28.0秒通过，legacy两case3.5/3.3秒、总14.3秒通过，0skip/0retry/0业务写。account/storage列表GET与分页范围、充值订单正确tab、messages/help/studio及1440/390/320无溢出均为隔离QA，不冒全App、真实业务写或手机实操。 |
+| 首批受控源应用（历史） | 10:20:48 SGT初批15项UI源（10替换、5新源）及sidecar已应用，保fresh667其他源；release=e7e27701ea14f3aae0000d3b78152e6e2296122b4fd3b2c7d6b68f297e143e89，源current=a715f4d1d3a54977b142654f8ac3b29f840178ed423f1d83bcaa1aabcdf61c0b。10:29服务恢复后首次HTTP与682源核对成功。前版bdef为另一聊天compact；原R-1026-05-account-card-pages.patch/json及e7e字节保留，不改写为最后窄修。 |
+| 最终主站与两CSS窄修 | 10:36:52 SGT仅两CSS及sidecar受控更新，release=ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27、current=9a2ba08396ec760e65a63513fb94a1cae529c7da527fa4e7df46af8ebf2be497，HTTP匹配并留live-verified.json。窄修保680源；同批最终15独特UI路径、682总源、667非本轮保持。新窄修overlay为R-1026-05-account-card-pages-reading.patch/json。真实Chrome默认2048宽已见account/storage/messages/help/studio与原菜单；帮助宽960px/正文666.4px、存储上下卡片间距18px，无横溢，帮助搜索成功、入口空态正常。应用控制台无error；仅见旧02:21第三方Chrome扩展错误，未混归应用。 |
+| 主分支Git交付 | 用户已明确要求优化后提交主分支；由根随后正常commit/push/readback，具体交付以本记录所在提交与实际GitHub主分支SHA回读为准，不预填自引用SHA或提前宣称推送成功。远端前进保双方成果，不强推。 |
+| 用户视觉 | 主题参考已明确，五类页面新呈现仍待用户评阅。 |
+
+本轮初次失败保留：新增页面测试最初缺assets/trash明确GET夹具，旧帮助夹具缺bootstrap/profile；补入对应GET mock并明确帮助草稿503边界，原strict writes/unhandled断言保持。legacy源位于.local时被Vite deny，私有dev optimizer也曾挂起，最终采用已构建dist的隔离loopback preview验证；隔离QA配置未部署，原私有metadata请求403且未泄漏，不放宽私有目录防护。
+
+初次实页又发现帮助受全局.info-dialog的460px!important规则压窄、storage上下卡片间距为0。新增对应几何断言后，旧preview中的两页面case确实失败；仅修两CSS后保同一断言复验通过，实际帮助960px/正文666.4px、存储18px卡间距另行核对，不以源文件声明宽度或先前隔离通过代替实页。
+
+首次受控更新遇到另一聊天已修改workspace-assistant.css/tsx，两源触发旧677基线BASELINE_DRIFT，实际零写停止。随后fresh保留这两源再编译和审核，才应用本轮15 UI源及sidecar；不覆写另一聊天成果，最初失败与最终源应用分别记录。
+
+源码/QA与实际主站事实已同步台账、README、入口清单及模块表前说明；服务恢复、两CSS窄修和最终HTTP/源核对已完成，最终source status另留final-source-status.json。任务QA5398/5399已精确退出，主站Vite16096/API57608保持，本任务0启停。真实截图保存在原根.local/account-card-pages-20261027/live-account-final.png、live-storage-final.png、live-messages.png、live-help-final.png、live-studio.png；初失败live-help.png与初storage图保留，不拿失败图冒最终效果。Chrome个人中心已标为交付tab，用户编辑器IAB未触。剩余Git由根生成检查投影后按正常流程提交推送并回读；旧菜单恢复、并行服务更换与卡片延伸各自留证，用户视觉仍待评阅。

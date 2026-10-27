@@ -20640,6 +20640,96 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T01:49:32.482Z"
+    },
+    {
+      "id": "account-card-compatibility-guards-20261027",
+      "error_message": "Compatibility page review found reserved storage missing from the meter and old StudioView rejecting the two explicit read pages.",
+      "file": "web/components/legacy-account-pages.tsx and actual UI compatibility overlay",
+      "root_cause": "A minimal read-only view must still represent reserved bytes, zero effective limits and identity changes correctly; the old navigation type predates account/storage routes.",
+      "fix": "Added separate used/reserved meter segments, zero-limit/full and unknown states, strict workspace/file validation and user/workspace mount keys. Extended only the legacy navigation union and whitelisted billing tab event. Typecheck and legacy browser navigation/pagination/layout tests pass.",
+      "tags": [
+        "R-1026-05",
+        "compatibility",
+        "storage"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:25:40.282Z"
+    },
+    {
+      "id": "account-card-isolated-qa-host-20261027",
+      "error_message": "Legacy QA source in .local was denied by Vite; its later private dev host stalled in index transformation. A temporary config package-directory import also failed.",
+      "file": "private account-card-pages-20261027 QA configuration",
+      "root_cause": "The deployment source snapshot lives below a deliberately denied private ancestor. Dev transformation and shared dependency optimization were unsuitable for this isolated static acceptance host.",
+      "fix": "Kept all failed reports. Validated the built candidate using a loopback Vite preview of public dist with no API proxy. The original private metadata probe stayed inaccessible; no original server/config protection was weakened. Both legacy cases pass in 8.0 seconds.",
+      "tags": [
+        "R-1026-05",
+        "qa",
+        "isolation"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:25:40.282Z"
+    },
+    {
+      "id": "account-card-explicit-get-fixtures-20261027",
+      "error_message": "New page regression flagged assets/trash as unhandled; older help regression flagged profile and cache bootstrap reads.",
+      "file": "e2e/account-card-pages.spec.ts and e2e/help-center.spec.ts",
+      "root_cause": "The isolated read fixture omitted newer existing GET dependencies, while the old help fixture intentionally has no server draft persistence.",
+      "fix": "Added an exact empty scoped trash response and profile read fixture. Explicitly modeled unavailable server drafts as 503 for the local-draft help case. Retained strict no-business-write and no-unhandled-request assertions and all failed reports. Canonical page, original menu and help cases pass.",
+      "tags": [
+        "R-1026-05",
+        "browser",
+        "fixture"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:25:40.282Z"
+    },
+    {
+      "id": "account-card-concurrent-main-runtime-20261027",
+      "error_message": "First apply stopped on BASELINE_DRIFT for workspace-assistant.css; another task concurrently replaced and later stopped the shared runtime.",
+      "file": "frontend:live baseline and external main runtime",
+      "root_cause": "A separate compact-composer UI task updated two unrelated files and the CLI deployment task replaced the API/worker/controller during this long UI task.",
+      "fix": "The initial guard performed zero writes. Preserved both unrelated files in a fresh baseline and checked the new runtime identity. Applied only the reviewed 15 UI files plus sidecar at 10:20:48 SGT with release e7e27701; 667 unrelated source files remain exact. No shared processes were stopped or restarted by this task. Actual browser acceptance awaits the owning deployment task restoring 5173; coordination authorization requested. User explicitly authorized coordination and the owning CLI task restored its runtime at 10:29. The real desktop browser then verified all five page surfaces. Final two-CSS refinement at 10:36:52 uses release ed0b0a02/current 9a2ba083; 682 input files and the original 667 non-batch sources match. This task performed no shared service start/stop.",
+      "tags": [
+        "R-1026-05",
+        "R-1026-06",
+        "concurrency"
+      ],
+      "timestamp": "2026-10-27T02:25:40.282Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:40:01.917Z"
+    },
+    {
+      "id": "account-card-actual-help-width-20261027",
+      "error_message": "Real desktop help was only 460px wide and the storage cards had zero vertical gap despite passing overflow checks.",
+      "file": "web/components/legacy-help-center.css, legacy-account-pages.css and e2e/account-card-pages.spec.ts",
+      "root_cause": "The global info-dialog max-width/padding important declarations overrode the legacy help host; checking overflow alone does not prove readable columns or separate card spacing.",
+      "fix": "Scoped important host overrides to legacy help, keeping 960px desktop and mobile single-column limits. Added 18px storage card gap. Both strengthened cases failed against the old built preview (gap 0 and help 442.1px during animation), then passed canonical and legacy at 1440/390/320. Real desktop help is 960px with 666.4px article, storage gap 18px, no overflow; original failed screenshots retained.",
+      "tags": [
+        "R-1026-05",
+        "visual",
+        "regression"
+      ],
+      "timestamp": "2026-10-27T02:40:01.917Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:40:01.917Z"
+    },
+    {
+      "id": "account-card-build-workspace-scope-20261027",
+      "error_message": "Direct Vite at the repository root could not find index.html; the compatibility npm build included three tests whose private mock fixture was not copied.",
+      "file": "private account-card-pages-20261027 build invocation",
+      "root_cause": "Vite entry/config belongs to web, and the source-only compatibility snapshot deliberately excludes private test support scripts. Neither failure was a production source/type defect.",
+      "fix": "Retained the failed logs. The canonical full npm build including tsc passed (2825 modules, 8.29s). The previously passing strict compatibility production-source typecheck remains valid because only CSS changed; Vite from candidate/web passed (2529 modules, 8.24s). Both final compatibility browser cases and both canonical cases passed after the CSS refinement.",
+      "tags": [
+        "R-1026-05",
+        "build",
+        "scope"
+      ],
+      "timestamp": "2026-10-27T02:40:01.917Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-27T02:40:01.917Z"
     }
   ]
 }

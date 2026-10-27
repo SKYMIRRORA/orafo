@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-27 R-1026-05继续] 用户以旧金色卡片主题优化五类页面并要求主分支交付；菜单参考不当其他页面已获认可。源码与隔离QA通过后仍须实页核对：本轮真实主站揭示全局.info-dialog460px!important压窄帮助与storage卡0gap，先以新增几何断言复现，再仅修两CSS；最终ed0b0a02实际HTTP与682源核对，保667非本轮源。真实Chrome默认2048宽与三宽隔离QA分列，不冒实际手机。外部任务supervisor停止后先获用户授权协调，由CLI任务10:29恢复，本任务不接管启停；最终记录Vite16096/API57608/父43976。兼容页仍只读session/billing，不因外部profile接口存在扩大资料写入；canonical原编辑及原菜单首页订阅/费用采用unknown保持，实际Git回读和用户视觉另核。
+
 - [2026-10-27 R-1026-05] 用户明确否定首轮个人菜单，已选择恢复本机金色会员卡、头像与独立积分/存储卡片的旧版，以实见536px菜单为来源，不能用Git340px横行版冒充。沿原页面优化目标细化，不标被改口或另编号；本机已按所选两源恢复，canonical保新profile/资料语义，privateAvatar仅本菜单，不污染其他头像。actual冻结、候选恢复、检查、实际主页面回读和用户评阅分别留证；本轮浏览器核对通过不当用户已认可，其他页面与R06统一交付保持。
 
 - [2026-10-26 R09/R03] 按全部已取分支tip及后到GitHub记录核原话/确认/进展，同号碰撞与同目标重复号按目标/SHA消歧；未推聊天不冒同步。实际专业episode_writer产物是writing plan，不能用JSON Pointer或改任务类型绕过原native episode.revise/recheck/CAS采用。专业来源交接与撤回须统一knowledge→memory→plan→task锁序；前端代理写各自fresh核API身份，不用读缓存/旧在途检查，不自动重放。源码/同包/主台/商业品质/用户评阅分别验。

@@ -1,0 +1,17 @@
+diff --git a/web/components/legacy-account-pages.css b/web/components/legacy-account-pages.css
+index a2703cb9..635df0ab 100644
+--- a/web/components/legacy-account-pages.css
++++ b/web/components/legacy-account-pages.css
+@@ -6 +6 @@
+-.storage-files.legacy-storage-files{padding:0}.legacy-storage-list-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px}.legacy-storage-list-heading h2{margin:0;font-size:18px;font-weight:600}.legacy-storage-list-heading p{margin:8px 0 0;color:#858585;font-size:12px}.legacy-storage-list-heading>button{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #424242;border-radius:10px}
++.storage-files.legacy-storage-files{margin-top:18px;padding:0}.legacy-storage-list-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px}.legacy-storage-list-heading h2{margin:0;font-size:18px;font-weight:600}.legacy-storage-list-heading p{margin:8px 0 0;color:#858585;font-size:12px}.legacy-storage-list-heading>button{display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #424242;border-radius:10px}
+diff --git a/web/components/legacy-help-center.css b/web/components/legacy-help-center.css
+index 2c84e7b2..eb263e52 100644
+--- a/web/components/legacy-help-center.css
++++ b/web/components/legacy-help-center.css
+@@ -1 +1 @@
+-.legacy-help-dialog.info-dialog{display:flex;flex-direction:column;width:min(960px,calc(100vw - 32px));max-width:960px;max-height:calc(100dvh - 32px);padding:24px;gap:24px;overflow:hidden;background:#181818;border:1px solid #313131;border-radius:24px;text-align:left;color:#f4f4f5}
++.legacy-help-dialog.info-dialog{display:flex;flex-direction:column;width:min(960px,calc(100vw - 32px));max-width:min(960px,calc(100vw - 32px))!important;max-height:calc(100dvh - 32px);padding:24px!important;gap:24px;overflow:hidden;background:#181818;border:1px solid #313131;border-radius:24px;text-align:left;color:#f4f4f5}
+@@ -3 +3 @@
+-@media(max-width:640px){.legacy-help-dialog.info-dialog{width:calc(100vw - 24px);max-height:calc(100dvh - 24px);padding:16px;gap:16px;border-radius:16px}.legacy-help-center{gap:16px}.legacy-help-layout{grid-template-columns:1fr;gap:24px}.legacy-help-layout nav{display:flex;flex-direction:row;overflow:auto;gap:8px;padding-bottom:4px}.legacy-help-layout nav button{display:flex;flex-shrink:0;min-height:44px;padding:8px 12px;white-space:nowrap}.legacy-help-layout nav button>span,.legacy-help-layout nav button>svg{display:none}.legacy-help-layout h2{font-size:20px;line-height:28px}.legacy-help-feedback{margin-top:24px}.legacy-help-layout article{padding:0 0 8px}}
++@media(max-width:640px){.legacy-help-dialog.info-dialog{width:calc(100vw - 24px);max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px);padding:16px!important;gap:16px;border-radius:16px}.legacy-help-center{gap:16px}.legacy-help-layout{grid-template-columns:1fr;gap:24px}.legacy-help-layout nav{display:flex;flex-direction:row;overflow:auto;gap:8px;padding-bottom:4px}.legacy-help-layout nav button{display:flex;flex-shrink:0;min-height:44px;padding:8px 12px;white-space:nowrap}.legacy-help-layout nav button>span,.legacy-help-layout nav button>svg{display:none}.legacy-help-layout h2{font-size:20px;line-height:28px}.legacy-help-feedback{margin-top:24px}.legacy-help-layout article{padding:0 0 8px}}
