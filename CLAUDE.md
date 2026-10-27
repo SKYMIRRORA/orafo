@@ -29,6 +29,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-27，R-1027-01 / R-1026-07 / R-1021-09：从[统一开发入口](docs/development/README.md)接手，开工sync:fetch+plan:check；长任务每日留原交接、审阅完整ref/SHA后正常合主线并核双机源码ACK，页面版本另验，不覆盖两机WIP。R-1027-02恢复单行输入条，旧输入条临时R-1023-10仅编号消歧，主线三技能原R-1023-10保持；不改费用/采用/unknown。
 
+- 2026-10-27，R-1018-14部署后统一窗口：已只读核实R25与R07的真实人类协调授权；CLI部署负责人保持当前496/122服务组为本次唯一生命周期与apply操作方，R07基于actual ed0b/9a2ba与682源窄整合Gold/专业UI及R25本地计划候选。候选兼容审查与fresh baseline/CAS未通过前不发布、不建业务验收身份；不重用110迁移计划、旧stop/seal或恢复旧库，不清理当前与恢复目录、不回退R05/assistant/WIP/index。当前只交现场和窗口合同，尚未发布新团队候选；原805/CLI/MCP/会话、费用/采用/unknown及三条API后台暂停范围保持，后续业务验收由R25独立新工作室串行完成。
+
 - 2026-10-27，R-1018-14本机部署：全局CLI及Claude/Codex用户MCP已装，实际API/worker固定496ba2d0、在线805/57目录与原会话核过；原主站Web源码继续保并行窄更新，原index不改。私有备份和固定启动置于工作树外，元数据TTL/Council旧租约按逐key对账、不掩全行红例；原unknown/费用/采用保持，自动后台暂停，不冒付费品质或另一机验收。详见原固定交接。
 
 - 2026-10-27，R-1018-14部署：用户已明确授权部署，须核actual运行源与现有MCP配置并备份、可逆窄更新，保其他工具/服务/数据；CLI安装/stdio发现/实际API兼容分开验，原权限/费用/采用/unknown保持，不发新收费生成。

@@ -1450,3 +1450,7 @@ budget_tokens: 2000
 - [2026-10-27 R07后到合并] 两个merge-base6137/d4时，三点diff会把已接入的专业上下文主体误算成新代码；实际index/父方逐冲突审才给真实delta。无冲突的PG夹具也会重复插入typed receipt，须看最终diff。专业诊断metadata必须先和正文来源一起核ID唯一/hash，再按严格kind/task跳过，不能因为不进入read receipts而漏完整性。
 
 - [2026-10-27 R-1027-01] 首轮D真实接收可被后到refs正确阻断，不能用计划旧快照签ACK。GitHub push事件读取事件ref中的workflow；旧分支未含新workflow不会因master新增工作流立即触发，需默认主线每日/手动全refs兜底。另一机认证失败可用GitHub已回读定向bundle校验中继，但不冒认证已修复。
+
+- [2026-10-27 R14协调] 跨聊天消息先核真实userMessage授权；同为122迁移/805路由不代表私有兼容后端行为相同。多个活跃发布须以actual source tuple串行窄叠，不凭旧verified.json、IPv4 Vite拒绝或旧停点动作恢复服务；只一个生命周期/apply操作方，业务新工作室等明确ready后再创建。
+
+- [2026-10-27 R14] 原.env文件不能代表完整原进程授权配置；已批准的developer精确名单可能仅在旧进程临时env。快照/恢复需核原授权记录和实际机制，恢复仅该ID且保持普通与Bearer非developer、原套餐/费用和自动循环不扩。未启用的私有env/plan准备不能报权限已恢复。
