@@ -243,3 +243,5 @@ Git 只带走已经写入并提交的文件，不自动同步开发工具的聊�
 只允许明确的Web TS/TSX/CSS变化，以及命令自产的四字段公开版本sidecar；不借此改包、配置、后端、数据库或Git。更新后同时核对 `http://localhost:5173/frontend-delivery.json`、实际页面和原API/worker进程。主页面的“界面有更新”提示只在焦点/可见状态及45秒间隔读取同源版本，不自动刷新草稿；用户可保存后明确刷新。Vite本身的模块热更新边界另行核对，不据提示组件承诺任意代码变化都不重载。
 
 本轮实际用法和666文件基线、21文件兼容补丁、回执/备份、独立测试与主站目视见 [R-1026-05/R-1026-06统一交接](docs/handoffs/R-1026-05-ui-and-main-delivery.md)。静态包通道 `npm run frontend:delivery` 已有prepare/status/publish/serve及独立检查，但本机新服务启动被自动审批拒绝；本轮实际通过原有Vite完成，不将包指针冒充正在运行的主页面。Git继续沿本规范，费用、采用、unknown原ID及数据留家不变。
+
+2026-10-27，R-1027-01：Development plan watch在默认主线每日计划检查所有已推refs，并支持手动/携带workflow的分支push；旧分支没有新workflow时，其push不保证触发。检查只读可信master，不自动合并/部署；原始报告保留14天。未推内容仍须原工具每日交接提交，另一机GitHub认证或真实接收失败保持显式，不因中继清除日常认证阻碍。

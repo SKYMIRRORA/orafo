@@ -68,7 +68,7 @@ R-1023-04 G3a已有边界：在剧本编辑器点「文字返工」，沿原计�
 
 ## 当前边界
 
-2026-10-27，R-1027-01 / R-1026-07：开发从[统一入口](docs/development/README.md)与单一排程接手，`npm run plan:check`检查实际分支与未接收成果，`npm run plan:validate`供CI防排程损坏。原两机脏树保留，最新源码在独立目录接收；源码合入、另一机接收和页面可见分别核验。R-1027-02补回输入条单行及加号中的权限/引用/进度；会话Cookie补HTTPS反代显式Secure配置。检查、工具链安全修复、实际页面与双机回读见[本轮记录](docs/handoffs/2026-10-27-integration-review.md)，视觉与全部业务余项不据此宣称完成。
+2026-10-27，R-1027-01 / R-1026-07：开发从[统一入口](docs/development/README.md)与单一排程接手，`npm run plan:check`检查实际分支与未接收成果，`npm run plan:validate`供CI防排程损坏，GitHub每日/手动全refs监测和带workflow分支push检测防后到遗漏。原两机脏树保留，最新源码在独立目录接收；源码合入、另一机接收和页面可见分别核验。R-1027-02补回输入条单行及加号中的权限/引用/进度；会话Cookie补HTTPS反代显式Secure配置。检查、工具链安全修复、实际页面与双机回读见[本轮记录](docs/handoffs/2026-10-27-integration-review.md)，视觉与全部业务余项不据此宣称完成。
 
 2026-10-26，R-1021-09 / R-1024-03本轮接收：64个GitHub分支、235份交接版本与后到CLI/专业团队/G5/界面/安全/成片复看均按原话归位，见[完整跨机总汇](docs/handoffs/R-1021-09-requirements-from-other-computer.md)。最终368CLI/4477Web、14App、17音频、33交付与Go构建/65地址分类等分层通过；原条件skip保持，实际Git交付按远端回读。原shared/R12、unknown与收费门禁保持；专业方案到原生正文/普通UI、共享部署、听审/创作及用户视觉仍分别列未完，不把源码/测试当产品全完。
 
