@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T02:51:48.250Z",
+  "updatedAt": "2026-10-27T03:46:53.754Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -96,10 +96,10 @@
     },
     {
       "ref": "refs/heads/codex/cli-mcp-redesign-20261026",
-      "commit": "496ba2d039b27d57da6fc5bca624f96df356a251",
-      "disposition": "active",
-      "reason": "仅2个文档/授权提交已正常合入本轮集成分支；进行中部署按原任务接续。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "commit": "ebf38eeb8efe8c3dae12f14964f0c87b10bc6ff9",
+      "disposition": "integrated",
+      "reason": "后到3fd22aaf/ebf38eeb两提交14路径全为CLI本机部署回执/上下文/投影，正常合入35e7035d；API仍496/Go1.26.4，CLI616，未冒最新安全源码已部署。",
+      "reviewedAt": "2026-10-27T03:22:50.357Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
       "machine": "DESKTOP-E66ZZ2F"
     },
@@ -159,10 +159,10 @@
     },
     {
       "ref": "refs/heads/codex/creative-team-recovery-20261026",
-      "commit": "dcb50eb133ec0fe5d11737765772bb2927b94e05",
-      "disposition": "retain",
-      "reason": "提交dcb的恢复记录已按窄文档收回主线；该树264份未提交内容保留，另按路径审阅，不视为已发布。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "commit": "052056da6aad5e08358abea0c044b8a65561d929",
+      "disposition": "integrated",
+      "reason": "后到dcb50eb1/052056da双merge-base已逐冲突审，主线上下文/撤权主体已存在；保更晚锁序/独审返工，补全metadata摘要/唯一ID与同目标previous检查，真实合后PG及合同另留本轮证据。无新Web业务delta，保311细项不收旧300项投影。",
+      "reviewedAt": "2026-10-27T03:22:50.357Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
       "machine": "DESKTOP-E66ZZ2F"
     },
@@ -798,10 +798,10 @@
     },
     {
       "ref": "refs/remotes/origin/codex/cli-mcp-redesign-20261026",
-      "commit": "7cce739e6fa9d996b4b19bd3ca524d64cc7db842",
+      "commit": "ebf38eeb8efe8c3dae12f14964f0c87b10bc6ff9",
       "disposition": "integrated",
-      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "reason": "后到3fd22aaf/ebf38eeb两提交14路径全为CLI本机部署回执/上下文/投影，正常合入35e7035d；API仍496/Go1.26.4，CLI616，未冒最新安全源码已部署。",
+      "reviewedAt": "2026-10-27T03:22:50.357Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     },
     {
@@ -846,10 +846,10 @@
     },
     {
       "ref": "refs/remotes/origin/codex/creation-skill-integration-20261023",
-      "commit": "baa932fcc1c302fa40b65b4545a9008c3240994c",
-      "disposition": "superseded",
-      "reason": "技能调查与三技能专用链已由后续主线采用，旧综合分支不覆盖新UI、权限与原Run恢复。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "commit": "f80ae5fc5ddca1178a30210236629da7f325f487",
+      "disposition": "integrated",
+      "reason": "后到f80新18行核账事实已随c8dc23a3正常合入；前5段历史原已窄补，不重灌旧投影。原会话终结/无效轮询已停，unknown及held94保持，费用未完成。",
+      "reviewedAt": "2026-10-27T03:22:50.357Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     },
     {
@@ -862,10 +862,10 @@
     },
     {
       "ref": "refs/remotes/origin/codex/creative-team-recovery-20261026",
-      "commit": "dcb50eb133ec0fe5d11737765772bb2927b94e05",
-      "disposition": "retain",
-      "reason": "提交dcb的恢复记录已按窄文档收回主线；该树264份未提交内容保留，另按路径审阅，不视为已发布。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
+      "commit": "052056da6aad5e08358abea0c044b8a65561d929",
+      "disposition": "integrated",
+      "reason": "后到dcb50eb1/052056da双merge-base已逐冲突审，主线上下文/撤权主体已存在；保更晚锁序/独审返工，补全metadata摘要/唯一ID与同目标previous检查，真实合后PG及合同另留本轮证据。无新Web业务delta，保311细项不收旧300项投影。",
+      "reviewedAt": "2026-10-27T03:22:50.357Z",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     },
     {
@@ -2004,13 +2004,14 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "实现与合后验证已完成；两台独立接收同一文档交付D，写真实ACK收据E并复核GitHub/源树/旧目录保护。",
-      "updatedAt": "2026-10-27T02:51:48.250Z",
+      "nextAction": "完整整合源C3=a6eff8de已含业务安全/专业来源补强与后到0497六页设计；完成D2两机实际接收，待精确PG续测后登记E，不把未完成广测或旧D当通过。",
+      "updatedAt": "2026-10-27T03:41:45.628Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca"
+      "sourceCommit": "a6eff8de51db26502dc3589ffcca68d674b252c0",
+      "reviewBy": "2026-10-28T03:22:50.358Z"
     },
     {
       "id": "compact-composer",
@@ -2028,7 +2029,11 @@
         "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca",
         "observedAt": "2026-10-27T02:43:50.076Z"
       },
-      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca"
+      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "security-remediation",
@@ -2040,7 +2045,11 @@
       "handoff": "docs/testing/2026-10-27-security-review.md",
       "nextAction": "Cookie与Go安全源码及Win/Linux扫描通过，交付源C；真实运行二进制仍另按security-runtime-rollout接续。",
       "updatedAt": "2026-10-27T02:51:48.250Z",
-      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca"
+      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "security-runtime-rollout",
@@ -2050,12 +2059,13 @@
       "machine": "当前电脑/对应部署机",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "P0：现行CLI部署收口后，固定其真实发布源，把本轮Go1.26.10/x-net0.60及Cookie配置窄接兼容运行；核二进制go version、HTTPS配置、原Run/hold/数据保护，避免与在途操作人争用。当前实见新API仍由Go1.26.4构建。",
-      "updatedAt": "2026-10-27T02:51:48.250Z",
-      "sourceCommit": "e1438bbd050a8843965e0985b14a0e829cb8acca",
+      "nextAction": "P0：现行运行操作人/协调方先签收补充整合源C2的Go1.26.10+x/net0.60、Cookie和最新CLI短锁/竞态修复。迁移目录与496零差异；新编译API/worker与CLI后制作fresh身份/数据保护升级计划再切换，核真实二进制版本和SHA，不能重用旧监督器plan。当前API/worker均实见Go1.26.4。",
+      "updatedAt": "2026-10-27T03:41:45.628Z",
+      "sourceCommit": "a6eff8de51db26502dc3589ffcca68d674b252c0",
       "visibility": {
         "required": true
-      }
+      },
+      "reviewBy": "2026-10-28T03:22:50.358Z"
     },
     {
       "id": "cli-live-delivery",
@@ -2065,29 +2075,34 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/cli-mcp-redesign-20261026",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "原任务收口新intent锁尾修、提交推送；按已授权范围核实际后端/CLI/MCP版本，不重派unknown。",
-      "updatedAt": "2026-10-27T01:56:36.643Z",
+      "nextAction": "原任务已交付API/worker496与全局CLI616，后到回执已合；本轮更新的Go/Cookie及CLI两锁修复仍待现行唯一运行维护人签收，沿security-runtime-rollout核新计划和真实版本。",
+      "updatedAt": "2026-10-27T03:22:50.357Z",
       "visibility": {
         "required": true
-      }
+      },
+      "reviewBy": "2026-10-28T03:22:50.358Z"
     },
     {
       "id": "personal-menu-delivery",
       "requirement": "R-1026-05",
       "state": "active",
-      "owner": "原个人菜单任务",
-      "machine": "当前电脑",
-      "branch": "refs/heads/codex/personal-menu-restore-20261027",
+      "owner": "本次六页UI设计任务",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/account-card-pages-20261027",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "6a菜单与fa五类卡片已合本轮主线，原作者8UI及本轮2页面/4477Web/构建通过；本机ed已发布，随D登记源码接收。",
-      "updatedAt": "2026-10-27T02:51:48.250Z",
-      "sourceCommit": "fa354486a80808475201f5506112e5b41660d43b",
+      "nextAction": "六页按用途独立设计及知识库文库索引已完成，源码0497da2c正常主线交付并双ref回读；本机1d09d812已实核六页，用户视觉待评阅。文档回执D沿正常Git历史，不把本机兼容overlay当整包API部署。 本轮合后三条只读UI再验已过，随D2登记两机源码接收。",
+      "updatedAt": "2026-10-27T03:46:53.754Z",
+      "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
       "visibility": {
         "required": true,
         "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-        "sourceCommit": "fa354486a80808475201f5506112e5b41660d43b",
-        "observedAt": "2026-10-27T02:36:52.507Z"
-      }
+        "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
+        "observedAt": "2026-10-27T03:22:12.381Z"
+      },
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "native-writing-bridge",
@@ -2114,13 +2129,15 @@
     {
       "id": "recovery-wip-review",
       "requirement": "R-1026-07",
-      "state": "queued",
+      "state": "active",
       "owner": "原恢复任务，交接后认领",
       "machine": "当前电脑",
       "branch": "refs/heads/codex/creative-team-recovery-20261026",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "264份旧WIP保留，不整包回灌；认领后按当前主线逐路径判已有/过时/有效遗漏并留源hash。",
-      "updatedAt": "2026-10-27T01:56:36.643Z"
+      "nextAction": "052已提交并由本轮正常合入，作者原树正在反向合首轮D：229 tracked=205暂存+24冲突，0普通unstaged，不当229个独有遗漏。继续原R07实际主站兼容，当前CLI任务为共享窗口唯一生命周期操作人；未提交在途合并与页面评阅各自留证。",
+      "updatedAt": "2026-10-27T03:22:50.357Z",
+      "sourceCommit": "052056da6aad5e08358abea0c044b8a65561d929",
+      "reviewBy": "2026-10-28T03:22:50.358Z"
     },
     {
       "id": "external-results-and-quality",
@@ -2145,6 +2162,33 @@
       "handoff": "docs/testing/2026-10-27-security-review.md",
       "nextAction": "P1：在现有按用户名8次/15分钟登录窗口上，先固定可信代理/网络来源，再接来源与全局节流；部署远程Temporal时单独核TLS/mTLS。先补明确威胁模型与可证伪验收，不把不可信Forwarded当来源。",
       "updatedAt": "2026-10-27T02:51:48.250Z"
+    },
+    {
+      "id": "minimax-original-94",
+      "requirement": "R-1023-10",
+      "state": "blocked",
+      "owner": "原MiniMax核账任务",
+      "machine": "原运行机/官方渠道",
+      "branch": "refs/remotes/origin/codex/creation-skill-integration-20261023",
+      "handoff": "docs/handoffs/R-1023-10-creation-skills.md",
+      "nextAction": "原Run81677c43及hold ce48e99c的94仍held。已有官方会话终结且无工单，无效轮询已由原任务停止；沿原已批授权等待或取得可关联原operation的可信回执/可追溯工单，不新生成/重试、不凭汇总改账。",
+      "updatedAt": "2026-10-27T03:22:50.357Z",
+      "blocker": "供应商当前只给小时汇总，不支持原单次明细且无可跟工单；原请求结果与准确用量未知。",
+      "resumeWhen": "取得与原operation严格关联的最终状态、可信用量/费用或可追溯技术工单后，沿原Meter幂等事务与审计验证接续；无证据继续held94。"
+    },
+    {
+      "id": "remote-github-auth",
+      "requirement": "R-1021-09",
+      "state": "blocked",
+      "owner": "另一机原GitHub身份使用者，待签收",
+      "machine": "DESKTOP-N1GVQUH",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/handoffs/2026-10-27-integration-review.md",
+      "nextAction": "P0：用户已回复会在另一机登录，待其完成后实际核GitHub只读/fetch及获准任务分支push回读；不复制令牌/私钥。此次可用已GitHub回读的定向bundle经SSH校验接收源码，不能据此声称认证已恢复。",
+      "updatedAt": "2026-10-27T03:22:50.357Z",
+      "reviewBy": "2026-10-28T03:22:50.358Z",
+      "blocker": "该机GitHub HTTPS ls-remote/fetch实际authentication失败；源码中继不修复日常认证。",
+      "resumeWhen": "该机自己的有效GitHub身份实际通过只读远端核对，随后正常fetch与获准分支push取得回读。"
     }
   ]
 }

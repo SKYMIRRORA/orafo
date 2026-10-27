@@ -1,16 +1,16 @@
-/* Account pages follow the user's selected personal-menu card surfaces. */
+/* Neutral shared surfaces. Each page owns its emphasis and reading layout. */
 .account-card-surface {
- --account-surface-page: #171a18;
- --account-surface-card: #1e1e1e;
- --account-surface-raised: #282828;
- --account-surface-border: #424242;
+ --account-surface-page: #181818;
+ --account-surface-card: #1f1f1f;
+ --account-surface-raised: #272727;
+ --account-surface-border: #3b3b3d;
  --account-surface-text: #ececec;
  --account-surface-muted: #b2b2b2;
  --account-surface-subtle: #858585;
  --account-surface-gold: #e4c27a;
  --account-surface-focus: #77ccd6;
- --account-surface-radius: 17px;
- --account-surface-radius-outer: 22px;
+ --account-surface-radius: 16px;
+ --account-surface-radius-outer: 24px;
  color: var(--account-surface-text);
  color-scheme: dark;
 }
@@ -20,9 +20,9 @@
  background: var(--account-surface-card);
 }
 .account-card-surface .account-surface-hero {
- border: 1px solid #54482d;
+ border: 1px solid var(--account-surface-highlight-border, #414746);
  border-radius: var(--account-surface-radius);
- background: linear-gradient(110deg, #2c2618, #30291d);
+ background: var(--account-surface-highlight, #242a28);
 }
 .account-card-surface :is(button, a, input, select, textarea, summary):focus-visible {
  outline: 2px solid var(--account-surface-focus);
@@ -30,5 +30,5 @@
 }
 .account-card-surface :is(input, select, textarea) { color-scheme: dark; }
 @media (max-width:600px) {
- .account-card-surface { --account-surface-radius: 14px; --account-surface-radius-outer: 18px; }
+ .account-card-surface { --account-surface-radius: 16px; --account-surface-radius-outer: 16px; }
 }

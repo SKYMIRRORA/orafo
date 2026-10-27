@@ -81,3 +81,22 @@
 .account-support{padding:24px}
 @media(max-width:1000px){.account-resource-title{min-height:0}}
 @media(max-width:600px){.account-support{padding:16px}}
+
+/* A personal dashboard: identity first, account resources underneath. */
+.account-center.account-card-surface{--account-surface-focus:#c2b4ed;--account-surface-highlight:#2c261b;--account-surface-highlight-border:#5c4e32;--account-surface-border:#3c3b41}
+.account-center .account-heading{padding-bottom:24px;border-bottom:1px solid #ffffff0c}
+.account-center .account-heading h1{font-size:30px;line-height:36px}
+.account-center .account-heading p:first-child{color:#b5a4dd}
+.account-center .account-identity-card{padding:32px;background:#24232b;border-color:#494351}
+.account-center .account-profile{gap:24px}
+.account-center .account-profile h2{font-size:30px;line-height:36px;font-weight:600}
+.account-center .account-profile p span{background:#35303f;color:#d1c2ee}
+.account-center .account-id{margin-top:24px;padding-top:16px;color:#a299b3}
+.account-center .account-resource-membership{background:#2c261b;border-color:#5c4e32}
+.account-center .account-resource{min-height:200px}
+.account-center .account-resource:not(.account-resource-membership){background:#1f1f1f}
+.account-center .account-management-list>button{min-height:88px;background:#1f1f1f}
+.account-center .account-management-list>button>svg:first-child{background:#302c39;color:#c2b4ed;border-color:#494351}
+.account-center .account-section-title{align-items:flex-end;justify-content:space-between}
+.account-center .account-support{padding:24px 0 0;border-top:1px solid #ffffff0c}
+@media(max-width:600px){.account-center .account-heading{padding-bottom:16px}.account-center .account-heading h1{font-size:24px;line-height:32px}.account-center .account-identity-card{padding:24px 16px}.account-center .account-profile{gap:12px}.account-center .account-profile h2{font-size:24px;line-height:32px}.account-center .account-id{margin-top:16px}.account-center .account-resource{min-height:0}.account-center .account-support{padding-top:16px}}

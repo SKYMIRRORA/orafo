@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-27，R-1026-05同目标细化：用户明确“这几个页面需要自己特色 金色不是唯一标准 请根据页面需要各自独立设计 还有知识库页面需要重新参考这几个页面设计”。六页按用途分别安排布局、层次与重点，不能只把同一金卡模板换色；个人菜单保已选旧版，会员可局部用金色，其余页面由阅读、检索、计量、身份或协作需要决定。保原业务、数据、草稿、权限、费用/采用/unknown。本轮六页已受控更新本机主站，6项隔离回归与真实Chrome默认宽核对分列；知识实际为空库，长文/出处/筛选仅在fixture验证。原ed0/fa/945记录保留历史；源码0497da2c已正常交付master与codex/account-card-pages-20261027，双ref回读一致，本回执沿正常Git历史续交。视觉仍待用户评阅，不新编号或把前版当已认可。
+
 - [2026-10-27] R-1027-01：用户要求合并审核和bug/漏洞修复与两机计划同步一起交付。统一排程记完整ref/SHA、owner/机器/下一步/复核时间；长任务分节点提交，源合并/实体接收/页面可见分别核证，不能留在分支或遗忘。保留旧脏树，恢复遗漏按窄补丁，不复制整树。
 
 - [2026-10-27 R-1026-05继续] 用户以旧金色卡片主题优化五类页面并要求主分支交付；菜单参考不当其他页面已获认可。源码与隔离QA通过后仍须实页核对：本轮真实主站揭示全局.info-dialog460px!important压窄帮助与storage卡0gap，先以新增几何断言复现，再仅修两CSS；最终ed0b0a02实际HTTP与682源核对，保667非本轮源。真实Chrome默认2048宽与三宽隔离QA分列，不冒实际手机。外部任务supervisor停止后先获用户授权协调，由CLI任务10:29恢复，本任务不接管启停；最终记录Vite16096/API57608/父43976。兼容页仍只读session/billing，不因外部profile接口存在扩大资料写入；canonical原编辑及原菜单首页订阅/费用采用unknown保持，源码fa354486已实际交付并远端双ref回读，后续本回执所处提交沿正常Git历史；用户视觉仍待评阅。
@@ -505,6 +507,8 @@ budget_tokens: 2000
 ## Key Learnings
 
 - [2026-10-27] 开发同步的本地ref必须带机器范围，同名master不能共享审阅SHA；交付完成须读交付Git树中的真实交接/计划并精确绑定source，不凭工作区文字。Windows会话保存先在私密随机候选完成ACL/写入/fsync，再短锁原子发布，不能用加超时替代缩短临界区。浏览器功能计时之前显式编译fixture，PID或尚未HTTP ready不算准备完成。
+
+- [2026-10-27 R-1018-14] 本机部署按actual运行源/精确PG迁移清单接续，原index与并行UI源码分开保护，固定运行源/备份放工作树外。只读验收仍会续认证会话、创建/清理派生读取快照；全行红例保留，按原dump与固定capture逐key/TTL/scope/正文hash对账，不能按表忽略。原Council停止前3秒轮询可只续lease/revision，不能误报新生成或正文变动。Vite fresh根HTML和active HMR不同：已证同用户CSS更新只给main.tsx加单个13位?t参数；保fresh严格启动pin，active验收只对该精确差异归一后全文核SHA，不把其他字节放宽，也不把旧内存页面hash不同臆断为随机token/BOM或版本原因。
 
 - [2026-10-26 R07 Windows ACL] GetAccessControl读回的FileSecurity没有modified sections，直接SetAccessControl复制可能不落owner/DACL；应向新FileSecurity显式导入Access|Owner，再OS重新读取验证。受控正向锁夹具在payload/READY前核current owner/protected/non-null DACL/外来Allow，不能因管理员CI改宽产品严格owner规则。
 
@@ -1416,6 +1420,11 @@ budget_tokens: 2000
 
 2026-10-26，R-1025-03主站验收：用户要求实际部署与保数据，应沿真实冻结版最小闭包、root串行启停/主库写，先备份/真实恢复+DDL等同再开worker/Web。零费用也能用原text.prepare+asset.inspect做真实Production双岗；不把本地确定性执行冒模型生成质量。研究prepare缺工具503是准入前明确拒绝，不留unknown；原只读billing/quote价表预览不当真实建单/费用。主站有边界，规则/完整证据沿固定交接。
 
+2026-10-26 R-1023-07现行恢复进度（正常合入6137d4ac准备时点）：shared旧开发版2041dirty与110迁移库已在线，最新R26界面成果随主线保留；当前团队catalog仍404、实际会话developer=false，不把旧开发服务在线当作R07团队功能已上线。本轮在独立恢复树保双方源码并准备122迁移候选；新Git完整运行所需12项SQL、354表由owned恢复库先行预演。4230项Web、163项Go和169项CLI是合入6137d4ac之前的新恢复树结果，合后类型、构建与真实页面须重新验收，不能沿用为最终同源证明。2026-10-25本机f9及R25既有部署回执保留为历史事实，原第五批R3隔离通过也仅代表当时源；遗失的旧ignored发布闭包未据此恢复，不盲启旧seal，不扩大模型费用、采用或unknown重派权限。
+
+2026-10-26 R-1023-07恢复初期历史记录：多个本机工作树被清理，原ignored发布源、二进制和验收日志已无法从旧路径回读；d4a9175e完整实现已普通推送任务分支并回读，源码在Git未丢失。新独立工作树为原仓.local/creative-team-recovery-20261026/source，正常合211864保多人协作，不改原2041/WIP。三私有兼容Go已从原工具回执逐字恢复并命中原SHA；旧2558/975全闭包仍不能据此冒称恢复。恢复初期主站曾停止，两中央指针仅作当时历史身份，禁止盲启旧seal；现行shared旧开发版在线状态见本轮恢复进度。当前337表/110ledger/150Run/183attempt/172usage/3held已重新全备份并在独立库337完整摘要与110ledger逐行恢复核同，0主库写入。新源与兼容包须重新构建和实测；原R3通过为历史事实，物理证据缺失已单列，不能当新包通过。
+恢复依赖不得复用缺包的旧shared junction冒新锁文件已安装；先保全旧junction本体，再在新独立树npm ci，避免改原shared依赖。当前.git新树与原共同metadata隔离工作索引，已保旧unmerged index，不prune丢失原tree。
+
 - [2026-10-26] 同步检查不能仅信origin URL：fetch须固定远端跟踪refspec并清refmap，防自定义映射将其他分支当master；错误远程输出也须完整脱敏含多个@的userinfo和任意scp host。Activity隐藏会先清effects，隐藏后移除DOM可能不再cleanup，资源释放需覆盖该真实生命周期。
 
 - [2026-10-26 R-1026-02] 有限计划报告不等于任务状态或批准。依赖完成须原intent/localId/Task/当前generation/Run和真实artifact；原prepare唯一binding已防重复newPlan，新增诊断在prepare-use advisory后返回原ID。同连接Tx检查不能再取pool；source/output摘要为空须fail-closed。新计划自身edit/basis effect只有已选计划时才能通知父级失效，不能清普通旧prepare的GET恢复确认。专业局部payload差异用UseNumber精确JSON bytes，不能比较两个无效空hash；JSON Pointer只定位本代payload，不当canonical块身份。
@@ -1433,3 +1442,13 @@ budget_tokens: 2000
 2026-10-26 R07发布准备中断：旧f9组在本轮预检后被其他协作部署接管；本轮未停启任何共享进程。ops-v1因knowledge_meme_refresh周期漂移拒绝，fresh-r2/ops-v2又因原63228组0≠5拒绝，原计划/备份/候选保留。不得复用旧105迁移计划启动或覆盖新的共享版本；本轮功能已完成隔离验收，需以新实际运行源重新兼容整合及验收，未报本批已上线。
 
 - [2026-10-26 R04专业合并] 第五批专业context旧分支只实现写作→审稿，主线R02另有原finding/返工/完整复验。不能用旧professionalReadSources排除professional-previous/rework_plan/finding或按producer.Resources==1拒绝返工成果；统一沿原professionalReadableResource和原收据限制读取范围，保原版本化candidateReview。
+
+- [2026-10-27] R10原客服会话可在DOM读到但AX略过；本轮新见其已告别并被系统终结，无工单/原回执。结束且无待办的旧会话没有有效自动回执通道，应停止无效轮询并明确费用仍未核清，不能以会话终结判未收费。原工作树可能被外部清理，Git注册/聊天附件仍在不等于物理目录在；保留原提交和私有证据，从已推SHA建独立托管树接续，不在共享WIP切分支/强修或prune。当前DB已136，旧117/124记录只作历史。
+
+2026-10-27，R-1023-07进度前进：36专业文字岗位知识/制作记忆与writer→独审双源交接已实链验；最终gold候选type/232专项/构建/严格R4通过。主站已由CLI/MCP任务独立升级为496ba2d0/122，本聊天旧发布计划作废，不启停新组或冒称自己已部署；新前端与当版页面/数据须沿实际运行身份整合验收，原费用/采用/unknown保持。
+
+2026-10-27 R07部署实证：保持完整行/DDL/原110账本保护，登录新增与知识候选revision推进均需新鲜备份，不用“仅缓存”忽略真实版本变化。外部发布替换服务或迁移头后，旧PID/stop plan/restore proof不得继续授权新组；先核actual发布tuple并协调。PowerShell新版ConvertFrom-Json可把ISO timestamp转DateTime，身份核验须比较精确UTC ticks，不能拿.ToString(o)与自动DateTime做隐式字符串比较。
+
+- [2026-10-27 R07后到合并] 两个merge-base6137/d4时，三点diff会把已接入的专业上下文主体误算成新代码；实际index/父方逐冲突审才给真实delta。无冲突的PG夹具也会重复插入typed receipt，须看最终diff。专业诊断metadata必须先和正文来源一起核ID唯一/hash，再按严格kind/task跳过，不能因为不进入read receipts而漏完整性。
+
+- [2026-10-27 R-1027-01] 首轮D真实接收可被后到refs正确阻断，不能用计划旧快照签ACK。GitHub push事件读取事件ref中的workflow；旧分支未含新workflow不会因master新增工作流立即触发，需默认主线每日/手动全refs兜底。另一机认证失败可用GitHub已回读定向bundle校验中继，但不冒认证已修复。

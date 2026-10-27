@@ -18,14 +18,13 @@ export function WorkspaceOverview({ userName, workspaceName, owner, projectCount
  children: ReactNode;
 }) {
  return <section className="workspace-overview account-card-surface" aria-label="工作室概况">
-  <div className="workspace-overview-identity account-surface-hero">
-   <span className="workspace-overview-avatar" aria-hidden="true">{userName.slice(0, 1)}</span>
-   <div><strong>{userName}</strong><span>{workspaceName}</span></div>
+  <div className="workspace-overview-identity workspace-team-banner">
+   <div className="workspace-overview-identity-main"><span className="workspace-overview-avatar" aria-hidden="true">{userName.slice(0, 1)}</span><div><span className="workspace-overview-kicker">当前工作室身份</span><strong>{userName}</strong><span>{workspaceName}</span></div></div>
    <small><ShieldCheck size={14}/>{owner ? '所有者' : '工作室成员'}</small>
   </div>
-  <div className="workspace-overview-resources">
-   <div className="account-surface-card"><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
-   <button type="button" className="account-surface-card" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
+  <div className="workspace-overview-resources account-surface-card" aria-label="工作室资源">
+   <div className="workspace-resource-metric"><FolderOpen size={18}/><span>当前项目</span><strong>{projectCount}<small>个</small></strong></div>
+   <button type="button" className="workspace-resource-action" onClick={onAssets}><Layers size={18}/><span>创作素材</span><strong>按项目查看<ArrowUpRight size={16}/></strong></button>
   </div>
   <section className="workspace-overview-preferences account-surface-card" aria-label="工作室偏好">
    <h2>工作室偏好</h2>
