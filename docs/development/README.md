@@ -28,6 +28,8 @@
 
 上表是顺序和完成条件，不承诺未经排期的日期。具体任务、复核期限、原交接和双机回执统一写入 plan.json。其余32组历史范围看[执行清单](../handoffs/2026-10-26-sync-and-remaining-work.md)；本轮变化看[审查记录](../handoffs/2026-10-27-integration-review.md)。新结果写原任务，本入口只保留阅读顺序，不再追加重复的大段收尾流水。
 
+计划中的`completed`只表示该项源码或审阅队列结束；`recordedComplete`还要求真实C→D→E及所需可见性。两端回执未齐时保留提醒，不能用一个实体上的`current`与机器名重复签成两台。
+
 ## 两机目录边界
 
 R-1027-01审查起始时，本机旧 `C:/Users/qianye/Documents/ChatGPT/orafo` 为 `2041f1a5`、50份 tracked 改动；另一台 `DESKTOP-N1GVQUH` 同路径为 `384f300d`、81份 tracked 改动。两处都是保留现场，不能直接覆盖或强行快进。该轮审查使用独立 `branch-audit-20261027/orafo`，不是后续任务必须继续写入的固定目录。每次接手均核当前工作树与当次GitHub主线；接收端的新源码目录和真实取得的提交，以对应SSH/Git回读为准，旧目录计数不冒充实时状态。

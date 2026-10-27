@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T06:20:22.435Z",
+  "updatedAt": "2026-10-27T06:30:11.898Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -798,11 +798,11 @@
     },
     {
       "ref": "refs/remotes/origin/codex/cli-mcp-redesign-20261026",
-      "commit": "63195520979945d79501ae6c08b24da603b64ba0",
+      "commit": "489876f04680722f29c3548100b994a9e7aeeff1",
       "disposition": "integrated",
-      "reason": "当前固定C5完整祖先已包含该提交；原路径及验收来源保在原handoff，源码接收/运行另分列。",
-      "reviewedAt": "2026-10-27T05:58:31.707Z",
-      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+      "reason": "Reviewed 489876f04680722f29c3548100b994a9e7aeeff1 as the sole direct child of 63195520979945d79501ae6c08b24da603b64ba0 (already an ancestor of c88). All twelve paths are documentation/OpenWolf or generated projections; no public application, backend, CLI, test or CI source changes. Preserve author 05:35Z/06:07Z checkpoints and four private deployment failure records; retain frozen c88 source and receiver contracts, regenerate projections. Private guard/Sup3/env work is not delivered implementation through this Git commit and proves no activation, new accounts, deployment or business acceptance.",
+      "reviewedAt": "2026-10-27T06:30:11.898Z",
+      "handoff": "docs/handoffs/R-1018-14-cli-mcp.md"
     },
     {
       "ref": "refs/remotes/origin/codex/compact-creation-resources-20261025",
@@ -2135,7 +2135,7 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/cli-mcp-redesign-20261026",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "616为当前已装历史；C4私有CLI805包含新短锁/原生ACL竞态与计时上界，待安全窗口升级。全功能主线CLI817与新139/140后端组合分别验，旧安装/握手不冒新包已启用。",
+      "nextAction": "616为当前已装历史；C4私有CLI805包含新短锁/原生ACL竞态与计时上界，待安全窗口升级。全功能主线CLI817与新139/140后端组合分别验，旧安装/握手不冒新包已启用。 已接489的R14维护保护与实际基线前进，616已安装历史/C4安全候选/817全功能组合分别核。唯一维护人先保actualR05最新10源，三方合knowledge-library并补help-url干净发布闭包，重做fresh122/before/还原/新精确计划，统一窗口后至少60秒稳定、双身份/data after与R25两链。旧ed0/6a6a49/b2ec不可复用；v3/Sup3/新账号未启用，private helper回执不当公共Git实现。",
       "updatedAt": "2026-10-27T05:58:31.707Z",
       "sourceCommit": "616ea1e96e16b9f87b4fee6beb229ef224897ec8",
       "visibility": {
@@ -2173,7 +2173,7 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/integrate-writing-plan-20261027",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "本轮专业方案→原生正文/复验/CAS工程闭环已完成并实际交付GitHub；共享主站兼容部署（含139/相容配置）、商业模型品质、其他专业媒体及通用调度继续按原独立范围处理。源码交付不代表共享页面已生效，不代写另一台电脑已接收。",
+      "nextAction": "本轮专业方案→原生正文/复验/CAS工程闭环已完成并实际交付GitHub；共享主站兼容部署（含139/相容配置）、商业模型品质、其他专业媒体及通用调度继续按原独立范围处理。源码交付不代表共享页面已生效，不代写另一台电脑已接收。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
       "updatedAt": "2026-10-27T04:33:59.406Z",
       "sourceCommit": "9b622e9b38a8887ea2c53c3bb0899a87870af28e",
       "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485",
@@ -2343,7 +2343,7 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/r1026-login-methods",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本轮设计、实现、固定树验收与GitHub master交付完成，默认双关闭；正式运行由部署者配置发送服务、受控部署，再由管理员明确启用并验收真实投递。",
+      "nextAction": "本轮设计、实现、固定树验收与GitHub master交付完成，默认双关闭；正式运行由部署者配置发送服务、受控部署，再由管理员明确启用并验收真实投递。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
       "updatedAt": "2026-10-27T05:14:49.386Z",
       "reviewBy": "2026-11-03T04:16:17.768Z",
       "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",

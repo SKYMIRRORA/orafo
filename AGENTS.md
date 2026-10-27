@@ -512,3 +512,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-27，R-1020-39命名确定与视觉继续：用户原话「梦绘星图 somart 这个名字怎么样 以后要用这个名字 好好设计」，明确后续使用中文梦绘星图、英文somart；停止将名字写作未选候选。SO·MART两音节读法、小写字标、紫色S形折面为代理设计提案，视觉尚待用户评阅。沿原简洁折窗偏好发展新符号，保留旧稿；有限检索已见同名艺术机构，不作商标/域名/相似风险排除。设计仍只定规则，名称已选不等于图形已定稿或网站已换品牌。
 
 - 2026-10-27，R-1023-07/R-1025-03进度前进：源码正常合入6a599432并保当前API专业scope/记忆锁，普通本地工具新增六路径已接原计划与输入回执；canonical4477项旧回归/3原条件skip及独立68项新专项、完整类型/构建通过，环境锁已分清canonical Zod4与actual682 Zod3，不改业务schema绕测试。实际682兼容候选由独占目录按原UI窄接，开发者原白名单v3和最终发布仅CLI单一操作人，R07/R25主站新窗口仍待ready及真实业务验收；本地text.prepare/asset.inspect不冒商业模型创作或正式采用。
+
+- 2026-10-27，R-1018-14统一窗口06:07Z检查点：CLI唯一apply；actual R05已5ad/4fb，旧ed0与旧C96清单不可发布。原知识库TSX须保新布局及权限hunks，help-url漏闭包须clean重构建；新source51661/42项仅五独立仓metadata、主root逐字，fresh122/245/原index/至少60秒稳定及双身份后才ready。原unknown/费用/采用不扩，席位仅最终两新owner，详见R14固定交接。
