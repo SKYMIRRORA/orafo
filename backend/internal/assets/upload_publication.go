@@ -15,7 +15,8 @@ import (
 
 type uploadPublicationKey struct{}
 
-// Only the legacy browser upload adapter opts into quota-gated publication.
+// Unreserved browser uploads and deterministic local text output opt into
+// quota-gated publication. The local recipe is selected at registration.
 // Provider and resumable registration retain their original admission contracts.
 func (s *Service) RegisterUploadOperationInBranch(ctx context.Context, p data.Principal, projectID, branchID, entityID, operationID, name, mime string, reader io.Reader) (domain.Asset, domain.Take, error) {
 	ctx = context.WithValue(ctx, uploadPublicationKey{}, true)

@@ -71,6 +71,12 @@ func (s *Service) RegisterOperationInBranch(ctx context.Context, p data.Principa
 	return s.RegisterOperationInBranchWithProvenance(ctx, p, projectID, branchID, entityID, operationID, name, mime, reader, nil)
 }
 func (s *Service) RegisterOperationInBranchWithProvenance(ctx context.Context, p data.Principal, projectID, branchID, entityID, operationID, name, mime string, reader io.Reader, provenance domain.Row) (domain.Asset, domain.Take, error) {
+	// The local text recipe has no upload reservation or paid-provider admission.
+	// Its server-issued provenance selects the stricter unreserved publication
+	// fence; it grants no authority and preserves the original operation bytes.
+	if domain.String(provenance, "execution") == "deterministic_local_tool" && domain.String(provenance, "recipe") == "text.prepare" {
+		ctx = context.WithValue(ctx, uploadPublicationKey{}, true)
+	}
 	return s.registerBounded(ctx, p, projectID, branchID, entityID, operationID, name, mime, reader, provenance, MaxUpload, "", "")
 }
 
