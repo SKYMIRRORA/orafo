@@ -2,6 +2,36 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1026-writing-merge-windows-openapi-write-20261027",
+      "error_message": "Resolving the generated OpenAPI merge seed once failed with Windows UNKNOWN while opening backend/openapi.json.",
+      "file": "backend/openapi.json",
+      "root_cause": "A transient file-open failure occurred during conflict resolution; its external OS cause was not established. Markdown and code conflicts had already been safely resolved before this write.",
+      "fix": "Preserve all three Git stages before mutations. Resume only after validating the already resolved Markdown and contract, retry the known generated seed at most three times, then regenerate OpenAPI, both TS outputs and CLI from merged source. Retain the failed command; do not remove the original file, clear shared caches or accept a generated seed as final proof.",
+      "timestamp": "2026-10-27T04:30:37.135Z",
+      "tags": [
+        "agent-harness",
+        "validation",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:30:37.135Z"
+    },
+    {
+      "id": "r1026-writing-validation-worker-contention-20261027",
+      "error_message": "The full Web validation hit the existing image-batch 200-rejection test five-second timeout while Go and browser verification also ran.",
+      "file": "web/lib/orafo/image-batch.test.ts",
+      "root_cause": "The unchanged bounded journal case ran under concurrent high process load; the failure report is retained rather than recategorized as a passing run. A precise OS scheduling cause was not proven.",
+      "fix": "Do not modify the product, test threshold or skips. Run the complete frozen-source suite with maxWorkers=4 and the original five-second deadline: 4503 passed and 3 existing skipped before and after merge; Studio also passed.",
+      "timestamp": "2026-10-27T04:30:37.135Z",
+      "tags": [
+        "agent-harness",
+        "validation",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:30:37.135Z"
+    },
+    {
       "id": "r1026-writing-test-environment-fixtures-20261027",
       "timestamp": "2026-10-27T03:26:33.920Z",
       "error_message": "Initial runs exposed old installed Zod, an unused import, fixture-only unresolved limitations, a wrong adoption digest, unregistered fixture metadata and missing saved-draft bootstrap.",
