@@ -1,5 +1,7 @@
 # ORAFO 提示词、智能体、Skill、记忆与 Harness 深设计
 
+> 路径校准（R-1021-09）：下文标出的历史来源路径未随当前源码交付，保留其原出处；不把旧宿主组件、私有任务记录或外部参考仓库当作现行可用入口。当前入口见 [项目说明](../../README.md)。
+
 > 2026-10-18 已补充基于当前 Go、web、CLI/MCP 源码的[AI 原生平台总体设计与逐模块优化方案](2026-10-18-ai-native-platform/00-overview.md)，包含现状差距、统一契约、迁移路线与验收。下文保留长期规格；新方案不代表功能已经交付，也不解除 R1–R6 和三条停机边界。
 
 修订日期为 2026-09-15。本文件补充主方案第 8—14 章，规定产品操作、编译数据、执行状态和完成证据，是后续实现必须遵守的规格，不声称功能已实现。本文中的示例 ID、预算数量与测试内容用于规格演示。
@@ -1014,16 +1016,16 @@ Skill 作者页以步骤卡为主，专业方法正文作为可编辑的说明�
 
 | 参考文件 | 对本文的具体启发 | 不直接照搬 |
 |---|---|---|
-| [Claude Code 插件目录](../../claude-code/plugins/README.md) | Agent、Skill、命令、hook、MCP 分别承担扩展角色 | 不声称包含可移植的 Claude Code 核心循环 |
-| [Agent 定义示例](../../claude-code/plugins/plugin-dev/skills/agent-development/SKILL.md) | 触发示例、职责、工具与输出格式 | 固定模型名与编码任务角色 |
-| [Skill 开发说明](../../claude-code/plugins/plugin-dev/skills/skill-development/SKILL.md) | 元数据/方法正文/按需资源三级加载 | 用 SKILL.md 散文替代结构化权限和执行协议 |
-| [Feature Development 示例](../../claude-code/plugins/feature-dev/README.md) | 探索、设计、实现与独立检查的明确输出 | 每个创作操作都经过完整多阶段流程 |
-| [系统 Prompt 组装](../../deepseek-harness/packages/core/system-prompt/README.zh.md) | 段、变量、工具 schema 统一组装，未解析变量明确失败 | 直接采用其身份文字、顺序数字或运行时配置 |
-| [Skill 目录与加载](../../deepseek-harness/docs/subsystems/skills.zh.md) | 目录与正文分离、人/模型调用分别控制、发现不完整需明示 | 将加载顺序作为 ORAFO 版本或业务身份 |
-| [Subagent 能力](../../deepseek-harness/docs/subsystems/subagent.zh.md) | 启动前能力协商、可继续与一次性子任务分开 | 接受后静默忽略不支持能力 |
-| [Agent Team 数据](../../deepseek-harness/docs/subsystems/agent-team.zh.md) | 持久消息确认、任务修订、可回放协作关系 | 将提示性的写范围称为数据库锁 |
-| [Agent 生命周期](../../deepseek-harness/docs/agent-lifecycle.zh.md) | 模型输入准入、Attempt 与消息结算、持久/实时事件区分 | 用实时流作为已完成业务事实 |
-| [会话压缩](../../deepseek-harness/packages/compaction/compaction-basic/README.zh.md) | 先裁剪大结果、路由相关预算、压缩进展检查 | 直接套固定比例并假定能缩减所有输入 |
-| [持久检查点](../../deepseek-harness/packages/session/session-checkpoint-policy/README.zh.md) | 副作用前检查点、中断调用未知结果 | 崩溃后自动重发无法确认的外部制作 |
-| [后台任务](../../deepseek-harness/packages/jobs/jobs/README.zh.md) | 后台任务的所有者、收集与取消 | 进程内 Job 的生命周期当生产持久执行 |
-| [Worker Thread 工作流](../../deepseek-harness/packages/workflow/workflow-worker-thread/README.zh.md) | 编排隔离与脚本生命周期 | Worker Thread 当不可信脚本安全沙箱 |
+| Claude Code 插件目录（历史来源路径：`../../claude-code/plugins/README.md`） | Agent、Skill、命令、hook、MCP 分别承担扩展角色 | 不声称包含可移植的 Claude Code 核心循环 |
+| Agent 定义示例（历史来源路径：`../../claude-code/plugins/plugin-dev/skills/agent-development/SKILL.md`） | 触发示例、职责、工具与输出格式 | 固定模型名与编码任务角色 |
+| Skill 开发说明（历史来源路径：`../../claude-code/plugins/plugin-dev/skills/skill-development/SKILL.md`） | 元数据/方法正文/按需资源三级加载 | 用 SKILL.md 散文替代结构化权限和执行协议 |
+| Feature Development 示例（历史来源路径：`../../claude-code/plugins/feature-dev/README.md`） | 探索、设计、实现与独立检查的明确输出 | 每个创作操作都经过完整多阶段流程 |
+| 系统 Prompt 组装（历史来源路径：`../../deepseek-harness/packages/core/system-prompt/README.zh.md`） | 段、变量、工具 schema 统一组装，未解析变量明确失败 | 直接采用其身份文字、顺序数字或运行时配置 |
+| Skill 目录与加载（历史来源路径：`../../deepseek-harness/docs/subsystems/skills.zh.md`） | 目录与正文分离、人/模型调用分别控制、发现不完整需明示 | 将加载顺序作为 ORAFO 版本或业务身份 |
+| Subagent 能力（历史来源路径：`../../deepseek-harness/docs/subsystems/subagent.zh.md`） | 启动前能力协商、可继续与一次性子任务分开 | 接受后静默忽略不支持能力 |
+| Agent Team 数据（历史来源路径：`../../deepseek-harness/docs/subsystems/agent-team.zh.md`） | 持久消息确认、任务修订、可回放协作关系 | 将提示性的写范围称为数据库锁 |
+| Agent 生命周期（历史来源路径：`../../deepseek-harness/docs/agent-lifecycle.zh.md`） | 模型输入准入、Attempt 与消息结算、持久/实时事件区分 | 用实时流作为已完成业务事实 |
+| 会话压缩（历史来源路径：`../../deepseek-harness/packages/compaction/compaction-basic/README.zh.md`） | 先裁剪大结果、路由相关预算、压缩进展检查 | 直接套固定比例并假定能缩减所有输入 |
+| 持久检查点（历史来源路径：`../../deepseek-harness/packages/session/session-checkpoint-policy/README.zh.md`） | 副作用前检查点、中断调用未知结果 | 崩溃后自动重发无法确认的外部制作 |
+| 后台任务（历史来源路径：`../../deepseek-harness/packages/jobs/jobs/README.zh.md`） | 后台任务的所有者、收集与取消 | 进程内 Job 的生命周期当生产持久执行 |
+| Worker Thread 工作流（历史来源路径：`../../deepseek-harness/packages/workflow/workflow-worker-thread/README.zh.md`） | 编排隔离与脚本生命周期 | Worker Thread 当不可信脚本安全沙箱 |

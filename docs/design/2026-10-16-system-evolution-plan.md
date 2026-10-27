@@ -1,5 +1,7 @@
 # ORAFO 系统进化方案
 
+> 路径校准（R-1021-09）：下文标出的历史来源路径未随当前源码交付，保留其原出处；不把旧宿主组件、私有任务记录或外部参考仓库当作现行可用入口。当前入口见 [项目说明](../../README.md)。
+
 日期为 2026 年 10 月 16 日，Asia/Singapore。
 
 本方案把持续创作、可靠修改、方法复用和模型升级落实到现有 R1 至 R6 规划。当前实施依据仍是[ORAFO 需求规格](../superpowers/specs/2026-10-13-orafo-v1-design.md)。方案不改变已定版本顺序、模型配置或 Q5 的本机单人定位。
@@ -38,7 +40,7 @@
 
 ### 2.2 当前能够复用与仍受阻的部分
 
-下表依据[当前交接](../../.wolf/STATUS.md)、[LibTV 功能对照验收](2026-10-15-libtv-feature-audit.md)以及 M2、M3 的[图文记录](../../.superpowers/sdd/2026-10-15-r1-m2-poster/progress.md)和[短片记录](../../.superpowers/sdd/2026-10-15-r1-m3-film/progress.md)。任务记录中的接线完成，不等于主规格全部验收通过。
+下表依据[当前交接](../../.wolf/STATUS.md)、[LibTV 功能对照验收](2026-10-15-libtv-feature-audit.md)以及 M2、M3 的图文记录（历史来源路径：`../../.superpowers/sdd/2026-10-15-r1-m2-poster/progress.md`）和短片记录（历史来源路径：`../../.superpowers/sdd/2026-10-15-r1-m3-film/progress.md`）。任务记录中的接线完成，不等于主规格全部验收通过。
 
 | 部分 | 当前可复用的事实 | 对进化方案的限制 |
 | --- | --- | --- |

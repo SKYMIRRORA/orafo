@@ -4,7 +4,7 @@
 
 ## 规格与现状
 
-领域及文件计划见[brand-kit-contract.md](../docs/brand-kit-contract.md)。已精读主规格M1–M6/4.6–4.10/27.6/PF11.2和三份深设计的品牌权威、Canon引用、确定性合成与局部影响条款。研究时没有 BrandKit/Canon 实体；当前 BrandKitRevision 已作为本切片权威源，普通图层或 Memory 不自动升级为品牌真源。
+领域及文件计划见[brand-kit-contract.md](../../studio/brand-kit-contract.md)。已精读主规格M1–M6/4.6–4.10/27.6/PF11.2和三份深设计的品牌权威、Canon引用、确定性合成与局部影响条款。研究时没有 BrandKit/Canon 实体；当前 BrandKitRevision 已作为本切片权威源，普通图层或 Memory 不自动升级为品牌真源。
 
 ## 官方参考
 

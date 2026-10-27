@@ -1,6 +1,6 @@
 # 素材检索界面合同与参考
 
-本轮PF18.2首段只检索原件资料、UTF-8原文与当前方案已保存转录。详细scope/Unicode/时码/分页/coverage合同见[服务端草案](../docs/asset-search-gap-and-contract.md)。界面不得暗示已有自然语言/OCR/视觉检索；后续完整规格保持。
+本轮PF18.2首段只检索原件资料、UTF-8原文与当前方案已保存转录。详细scope/Unicode/时码/分页/coverage合同见[服务端草案](../../studio/asset-search-gap-and-contract.md)。界面不得暗示已有自然语言/OCR/视觉检索；后续完整规格保持。
 
 ## 官方参考（2026-09-21实读）
 

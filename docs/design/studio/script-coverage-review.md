@@ -4,7 +4,7 @@
 
 ## 参考与合同
 
-官方 Celtx 写作元素/人物对白/场次标题、StudioBinder 原文标镜/保存与同步/场号变更、Boords 新建分镜、Fountain 语法。具体链接、采用范围和领域边界见 [领域方案](../docs/proposals/script-coverage-domain.md)。不把自动提取变成原文事实；保留旧稿；不隐式采用素材或改剪辑。
+官方 Celtx 写作元素/人物对白/场次标题、StudioBinder 原文标镜/保存与同步/场号变更、Boords 新建分镜、Fountain 语法。具体链接、采用范围和领域边界见 [领域方案](../../studio/proposals/script-coverage-domain.md)。不把自动提取变成原文事实；保留旧稿；不隐式采用素材或改剪辑。
 
 ## 已生成与自评
 

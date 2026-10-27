@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-10-27T05:05:42.206Z",
+  "generatedAt": "2026-10-27T05:13:20.523Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "a05ec2f834d9e096ca855536fc5c4d1e55fac2a9a8d119b8616781e43b140572"
+      "sha256": "1919ab02891e85e9f3ace160f392eaff20f0967db72e115494d15cab6e495200"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "fe292f8705e41daa14b8499591d17d9d53a847f39060176857bcf7edb61521bb"
+      "sha256": "a5bd91066d64db59f1fa5c70936d989823a448358644a978759521f4cc7d1505"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "238c1e479001a3b15ad0a454d050a51ea2eff4a157fae85e3910a2af2291361e"
+      "sha256": "78b0bb6ae128c2b92d1e90a9b5fa4a5b0f687d5a3f53592e3b717111d0864f10"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -25,22 +25,22 @@
     {
       "path": "docs/design/2026-10-20-feature-progress-module.md",
       "label": "本模块设计",
-      "sha256": "97403d2e5c7743403c0fa2a309b9fa14df3bc187698700c5b2bc7fec32d53f32"
+      "sha256": "e6a4de433fc21b1be425abd1668691b05763804cbacc07c1a4e090927bd3c4fb"
     },
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "f8b0be374ae88e1a4ee8fb3ed64b23beb3ee83383f1f64e52c510a1d83e7bad6"
+      "sha256": "2b1cc60f841460afbc2f69fa6f489e77151c1e7e9af0091ba7c925d207f329b8"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "c8e9c26e1971f18e03e8310bc3a4be51b8da53947a0026f985e23b4f6cedbf5a"
+      "sha256": "2bf8d6f0c56bb1ac3f59d6c982d3bfb5d57b9b0732b89e4257e02895b589c29e"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "7b5d19ae209c6706e03229007ed40be2f3a354a29b761edbcf46a954c9161adb"
+      "sha256": "93696b457a28d5902768238249b9607435927f7900c895f45807779e17e3c3ce"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,12 +60,12 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "0b5a1b54ff40c6fd99ad4ee1108a0b1e7610961bfea773726892099a30e1a0cb"
+      "sha256": "ad8b89ccb5bd733f04cf5659b9a8d87657f9d958c0b9e2599b5498fe0b898320"
     },
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "d66899a65a7c32dfc32b95b8bb888c4f5dbc2c47ff304d64eec0907e5dc6b534"
+      "sha256": "517953db531fe1b413bceed5ad337f6e08cbdb43233b586db78e663566c3bb73"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -90,7 +90,7 @@
     {
       "path": "CONTRIBUTING.md",
       "label": "操作细项引用依据",
-      "sha256": "f86a7ebaf51e43860fc577eddbc1a3fe3dbaa36893d748c8204d1c0858830a2c"
+      "sha256": "0a9fc5f1761c9935f00bd2313c3518547c31fa4d6ce94362d50a7079f0425e2e"
     },
     {
       "path": "docs/design/2026-10-20-model-management.md",
@@ -205,7 +205,7 @@
     {
       "path": "docs/design/2026-10-25-professional-agent-runtime.md",
       "label": "操作细项引用依据",
-      "sha256": "f632aac90f843c6297683e25cf6c9401c0cc663e30d44e6f7bc998568d7bb2f2"
+      "sha256": "ea2ca97573d28ade72aee88d3ce9f6cdf57015f929752212a37c64ff1930f440"
     },
     {
       "path": "docs/handoffs/R-1024-02-dify-local-utilities.md",
@@ -470,7 +470,7 @@
     {
       "path": "docs/design/2026-10-23-创作团队系统/17-智能体运行闭环与持续改进.md",
       "label": "操作细项引用依据",
-      "sha256": "91e203f7e25638c49c023523652159f25596586cca4f4938cfd9dfa9ebe3a59e"
+      "sha256": "105b3512c7aa65294d290df7af512b7b4f57e86ce5c9740dbc4d70d97b1e7501"
     },
     {
       "path": "docs/handoffs/R-1021-18-account-storage.md",
@@ -492,7 +492,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 41
+        "line": 43
       },
       "kind": "module"
     },
@@ -508,7 +508,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 42
+        "line": 44
       },
       "kind": "module"
     },
@@ -524,7 +524,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 43
+        "line": 45
       },
       "kind": "module"
     },
@@ -540,7 +540,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 44
+        "line": 46
       },
       "kind": "module"
     },
@@ -556,7 +556,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 45
+        "line": 47
       },
       "kind": "module"
     },
@@ -573,7 +573,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 46
+        "line": 48
       },
       "kind": "module"
     },
@@ -592,7 +592,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 47
+        "line": 49
       },
       "kind": "module"
     },
@@ -606,7 +606,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 48
+        "line": 50
       },
       "kind": "module"
     },
@@ -620,7 +620,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 49
+        "line": 51
       },
       "kind": "module"
     },
@@ -645,7 +645,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 50
+        "line": 52
       },
       "kind": "module"
     },
@@ -661,7 +661,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 51
+        "line": 53
       },
       "kind": "module"
     },
@@ -677,7 +677,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 57
+        "line": 59
       },
       "kind": "module"
     },
@@ -693,7 +693,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 58
+        "line": 60
       },
       "kind": "module"
     },
@@ -709,7 +709,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 66
+        "line": 68
       },
       "kind": "module"
     },
@@ -726,7 +726,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 67
+        "line": 69
       },
       "kind": "module"
     },
@@ -743,7 +743,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 68
+        "line": 70
       },
       "kind": "module"
     },
@@ -759,7 +759,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 70
+        "line": 72
       },
       "kind": "module"
     },
@@ -777,7 +777,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 71
+        "line": 73
       },
       "kind": "module"
     },
@@ -791,7 +791,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 72
+        "line": 74
       },
       "kind": "module"
     },
@@ -810,7 +810,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 73
+        "line": 75
       },
       "kind": "module"
     },
@@ -824,7 +824,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 74
+        "line": 76
       },
       "kind": "module"
     },
@@ -838,7 +838,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 75
+        "line": 77
       },
       "kind": "module"
     },
@@ -852,7 +852,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 83
+        "line": 85
       },
       "kind": "module"
     },
@@ -866,7 +866,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 84
+        "line": 86
       },
       "kind": "module"
     },
@@ -880,7 +880,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 85
+        "line": 87
       },
       "kind": "module"
     },
@@ -896,7 +896,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 91
+        "line": 93
       },
       "kind": "module"
     },
@@ -910,7 +910,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 92
+        "line": 94
       },
       "kind": "module"
     },
@@ -924,7 +924,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 93
+        "line": 95
       },
       "kind": "module"
     },
@@ -938,7 +938,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 94
+        "line": 96
       },
       "kind": "module"
     },
@@ -952,7 +952,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 95
+        "line": 97
       },
       "kind": "module"
     },
@@ -966,7 +966,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 96
+        "line": 98
       },
       "kind": "module"
     },
@@ -982,7 +982,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 104
+        "line": 106
       },
       "kind": "module"
     },
@@ -1001,7 +1001,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 105
+        "line": 107
       },
       "kind": "module"
     },
@@ -1018,7 +1018,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 106
+        "line": 108
       },
       "kind": "module"
     },
@@ -1034,7 +1034,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 107
+        "line": 109
       },
       "kind": "module"
     },
@@ -1050,7 +1050,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 108
+        "line": 110
       },
       "kind": "module"
     },
@@ -1067,7 +1067,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 109
+        "line": 111
       },
       "kind": "module"
     },
@@ -1081,7 +1081,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 110
+        "line": 112
       },
       "kind": "module"
     },
@@ -1095,7 +1095,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 111
+        "line": 113
       },
       "kind": "module"
     },
@@ -1109,7 +1109,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 112
+        "line": 114
       },
       "kind": "module"
     },
@@ -1123,7 +1123,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 113
+        "line": 115
       },
       "kind": "module"
     },
@@ -1137,7 +1137,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 114
+        "line": 116
       },
       "kind": "module"
     },
@@ -1151,7 +1151,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 115
+        "line": 117
       },
       "kind": "module"
     },
@@ -1167,7 +1167,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 116
+        "line": 118
       },
       "kind": "module"
     },
@@ -1183,7 +1183,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 117
+        "line": 119
       },
       "kind": "module"
     },
@@ -1199,7 +1199,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 123
+        "line": 125
       },
       "kind": "module"
     },
@@ -1217,7 +1217,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 124
+        "line": 126
       },
       "kind": "module"
     },
@@ -1233,7 +1233,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 125
+        "line": 127
       },
       "kind": "module"
     },
@@ -1247,7 +1247,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 126
+        "line": 128
       },
       "kind": "module"
     },
@@ -1261,7 +1261,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 127
+        "line": 129
       },
       "kind": "module"
     },
@@ -1275,7 +1275,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 128
+        "line": 130
       },
       "kind": "module"
     },
@@ -1289,7 +1289,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 129
+        "line": 131
       },
       "kind": "module"
     },
@@ -1303,7 +1303,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 130
+        "line": 132
       },
       "kind": "module"
     },
@@ -1320,7 +1320,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 136
+        "line": 138
       },
       "kind": "module"
     },
@@ -1336,7 +1336,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 137
+        "line": 139
       },
       "kind": "module"
     },
@@ -1350,7 +1350,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 138
+        "line": 140
       },
       "kind": "module"
     },
@@ -1367,7 +1367,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 139
+        "line": 141
       },
       "kind": "module"
     },
@@ -1384,7 +1384,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 140
+        "line": 142
       },
       "kind": "module"
     },
@@ -1398,7 +1398,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 141
+        "line": 143
       },
       "kind": "module"
     },
@@ -1412,7 +1412,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 142
+        "line": 144
       },
       "kind": "module"
     },
@@ -1428,7 +1428,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 143
+        "line": 145
       },
       "kind": "module"
     },
@@ -1442,7 +1442,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 144
+        "line": 146
       },
       "kind": "module"
     },
@@ -1456,7 +1456,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 150
+        "line": 152
       },
       "kind": "module"
     },
@@ -1473,7 +1473,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 151
+        "line": 153
       },
       "kind": "module"
     },
@@ -1489,7 +1489,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 152
+        "line": 154
       },
       "kind": "module"
     },
@@ -1503,7 +1503,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 153
+        "line": 155
       },
       "kind": "module"
     },
@@ -1517,7 +1517,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 154
+        "line": 156
       },
       "kind": "module"
     },
@@ -1535,7 +1535,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 155
+        "line": 157
       },
       "kind": "module"
     },
@@ -1551,7 +1551,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 156
+        "line": 158
       },
       "kind": "module"
     },
@@ -1565,7 +1565,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 157
+        "line": 159
       },
       "kind": "module"
     },
@@ -1574,7 +1574,7 @@
       "group": "知识库与社区",
       "name": "热梗知识库",
       "progress": "有边界",
-      "now": "#knowledge 可搜索、核验、归档，最多3条灵感进入短剧创建，明确画幅/风格并审阅要求。R-1020-07主工作台真实更新→选梗→剧本→六视频/三句配音→固定30秒MP4/SRT已出片；10月20日文件技术检查通过；10月26日主台逐秒复看并导出原素材的节奏字幕修改稿",
+      "now": "#knowledge 可搜索、核验、归档，最多3条灵感进入短剧创建，明确画幅/风格并审阅要求；知识卡发送前重读并核已核验/有效许可/原条目和许可版本，迟到输入或scope变化保稿停止。阅读与本地预览不授模型许可，原常青/原创故事保持。R-1020-07主工作台真实更新→选梗→剧本→六视频/三句配音→固定30秒MP4/SRT已出片；10月20日文件技术检查通过；10月26日主台逐秒复看并导出原素材的节奏字幕修改稿",
       "boundary": "S4/S5提前露电脑待返工，新增5680报价未批准；工具不能接收声音，听感及创作验收未过，原S6未知held340待核账；普通成片门禁不改。R-1020-14 的一千条汇编和 R-1020-32 的三百部红果热播短剧只供查阅、未导入；热播指数不是站内热度，榜单未写的剧情不能补。R-1020-36 的一千部热门小说同样只供查阅，番茄简介不是全书，抖音快手报道没写的剧情不能补。R-1021-01 的榜首简介对照分类第1名与约第27名，常青机制可选入创作，不代表热度或完播率。R-1021-10 的 LibTV 1.5 实操文章同为外部资料：24 张正文图与 8 张视频封面已存档、可重抓，视频号 8 段只留标题与封面没有 mp4；只供查阅，未导入知识库，文中做法是作者自述不是本项目实测",
       "requirementIds": [
         "R-1020-07",
@@ -1586,7 +1586,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 165
+        "line": 167
       },
       "kind": "module"
     },
@@ -1603,7 +1603,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 166
+        "line": 168
       },
       "kind": "module"
     },
@@ -1617,7 +1617,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 167
+        "line": 169
       },
       "kind": "module"
     },
@@ -1631,7 +1631,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 168
+        "line": 170
       },
       "kind": "module"
     },
@@ -1645,7 +1645,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 169
+        "line": 171
       },
       "kind": "module"
     },
@@ -1654,14 +1654,14 @@
       "group": "会员、参数台、获客、CLI",
       "name": "开发者智能体总览 R-1023-07",
       "progress": "有边界",
-      "now": "开发者中心可维护36岗位与配方的不可变修订、双CAS和原命令回执，校验、零模型试装配后明确启停；新任务冻结专业提示词、工具及上下文。原作者按task/generation追踪实际读取、工具、交接、候选、预算与用量，人工评价和版本比较用于优化。已保留主线36岗专业文字与9岗10通道独立媒体制作；源码合计42项可用文字任务/45项文字工具，另保3项仅用户确认的媒体授权操作。原项目制作记忆与固定检索保持20条/8000字符的共享软偏好边界。原知识库复用knowledge_memes唯一正文；当前owner/editor另按条目与许可双CAS明确模型输入许可，核验状态不授许可。开发者可为原六项剧本文字任务配置confirmed_workspace及最多3条/12000字符；作者在文字返工中查看完整原卡/许可/来源并明选固定preview后才准备。Prepared/Binding只存原scope、条目及许可修订摘要，正文实际入原attempt；选入、实际使用和跨岗继承分开。改版、归档或撤许可会跨工程清理直接和继承派生正文，unknown沿原ID，晚返仅结算原用量元信息；canonical正文和原采用/费用收据保留。",
+      "now": "开发者中心可维护36岗位与配方的不可变修订、双CAS和原命令回执，校验、零模型试装配后明确启停；新任务冻结专业提示词、工具及上下文。原作者按task/generation追踪实际读取、工具、交接、候选、预算与用量，人工评价和版本比较用于优化。已保留主线36岗专业文字与9岗10通道独立媒体制作；源码合计42项可用文字任务/46项文字工具，另保3项仅用户确认的媒体授权操作。原项目制作记忆与固定检索保持20条/8000字符的共享软偏好边界。原知识库复用knowledge_memes唯一正文；当前owner/editor另按条目与许可双CAS明确模型输入许可，核验状态不授许可。开发者可为原六项剧本文字任务配置confirmed_workspace及最多3条/12000字符；作者在文字返工中查看完整原卡/许可/来源并明选固定preview后才准备。Prepared/Binding只存原scope、条目及许可修订摘要，正文实际入原attempt；选入、实际使用和跨岗继承分开。改版、归档或撤许可会跨工程清理直接和继承派生正文，unknown沿原ID，晚返仅结算原用量元信息；canonical正文和原采用/费用收据保留。",
       "boundary": "R4实际普通作者/PG专项已验；保主线36岗管理与专业运行。向量/全文检索、永久知识历史正文、岗位私人便笺、自动质量灰度、知识输入到媒体链的整合尚未完成。本轮8080536f第五批已合成36个精确专业文字岗的知识/记忆明选，默认disabled保持；开发者明确启用定义后，作者还须看完整卡/许可/来源并双确认固定preview，准备/准入/Meter后发送逐层重核。签收不等于读取或采用，媒体binding不借此扩许可。 本批已在本机主站兼容发布；主站真实身份/入口与隔离同源实际运行分别核，不把loopback当商业模型专业效果。见实施与验收。 2026-10-25本机主站已兼容发布：开发者中心→智能体→岗位与团队配置维护提示词、工具、上下文及知识/记忆范围，运行与评价和版本比较接原任务。原六项剧本文字任务可选固定项目记忆/工作室知识；默认关闭，保存配置不等于作者已确认或允许生成。原36岗与9岗10通道媒体、持久草稿、资源卡片、套餐和帮助保持。主站开发者/普通账号隔离及1440/390/320实际页面已核；商业模型质量、知识到媒体联动及私人/向量检索仍未验或待接。 本轮36岗双来源与窄交接仅合成源码/隔离证据，未共享部署，保现行finding返工/完整复验，专业方案须显式交原生修稿后才沿原CAS采用；原六项旧发布不代表第五批已发布。",
       "requirementIds": [
         "R-1023-07"
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 179
+        "line": 181
       },
       "kind": "module"
     },
@@ -1675,7 +1675,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 181
+        "line": 183
       },
       "kind": "module"
     },
@@ -1691,7 +1691,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 182
+        "line": 184
       },
       "kind": "module"
     },
@@ -1705,7 +1705,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 183
+        "line": 185
       },
       "kind": "module"
     },
@@ -1722,7 +1722,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 184
+        "line": 186
       },
       "kind": "module"
     },
@@ -1736,7 +1736,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 185
+        "line": 187
       },
       "kind": "module"
     },
@@ -1752,7 +1752,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 186
+        "line": 188
       },
       "kind": "module"
     },
@@ -1768,7 +1768,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 187
+        "line": 189
       },
       "kind": "module"
     },
@@ -1784,7 +1784,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 195
+        "line": 197
       },
       "kind": "module"
     },
@@ -1801,7 +1801,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 205
+        "line": 207
       },
       "kind": "module"
     },
@@ -1820,7 +1820,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 206
+        "line": 208
       },
       "kind": "module"
     },
@@ -1838,7 +1838,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 207
+        "line": 209
       },
       "kind": "module"
     },
@@ -1852,7 +1852,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 215
+        "line": 217
       },
       "kind": "unrated"
     },
@@ -1866,7 +1866,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 216
+        "line": 218
       },
       "kind": "unrated"
     },
@@ -1880,7 +1880,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 217
+        "line": 219
       },
       "kind": "unrated"
     },
@@ -1894,7 +1894,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 218
+        "line": 220
       },
       "kind": "unrated"
     },
@@ -1908,7 +1908,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 219
+        "line": 221
       },
       "kind": "unrated"
     },
@@ -1922,7 +1922,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 220
+        "line": 222
       },
       "kind": "unrated"
     },
@@ -1936,7 +1936,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 221
+        "line": 223
       },
       "kind": "unrated"
     },
@@ -1950,7 +1950,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 222
+        "line": 224
       },
       "kind": "unrated"
     },
@@ -1964,7 +1964,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 223
+        "line": 225
       },
       "kind": "unrated"
     },
@@ -1978,7 +1978,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 224
+        "line": 226
       },
       "kind": "unrated"
     },
@@ -1992,7 +1992,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 225
+        "line": 227
       },
       "kind": "unrated"
     },
@@ -2006,7 +2006,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 226
+        "line": 228
       },
       "kind": "unrated"
     },
@@ -2020,7 +2020,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 227
+        "line": 229
       },
       "kind": "unrated"
     },
@@ -2034,7 +2034,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 228
+        "line": 230
       },
       "kind": "unrated"
     },
@@ -2048,7 +2048,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 229
+        "line": 231
       },
       "kind": "unrated"
     },
@@ -2062,7 +2062,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 230
+        "line": 232
       },
       "kind": "unrated"
     },
@@ -2076,7 +2076,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 231
+        "line": 233
       },
       "kind": "unrated"
     },
@@ -2090,7 +2090,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 232
+        "line": 234
       },
       "kind": "unrated"
     },
@@ -2104,7 +2104,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 233
+        "line": 235
       },
       "kind": "unrated"
     },
@@ -2118,7 +2118,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 234
+        "line": 236
       },
       "kind": "unrated"
     },
@@ -2132,7 +2132,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 235
+        "line": 237
       },
       "kind": "unrated"
     },
@@ -2146,7 +2146,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 236
+        "line": 238
       },
       "kind": "unrated"
     },
@@ -2160,7 +2160,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 237
+        "line": 239
       },
       "kind": "unrated"
     },
@@ -2174,7 +2174,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 238
+        "line": 240
       },
       "kind": "unrated"
     },
@@ -2190,7 +2190,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 239
+        "line": 241
       },
       "kind": "unrated"
     },
@@ -2204,7 +2204,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 240
+        "line": 242
       },
       "kind": "unrated"
     },
@@ -2218,7 +2218,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2232,7 +2232,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2246,7 +2246,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2260,7 +2260,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2274,7 +2274,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2288,7 +2288,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2302,7 +2302,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2316,7 +2316,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     },
@@ -2330,7 +2330,7 @@
       "requirementIds": [],
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246
+        "line": 248
       },
       "kind": "excluded"
     }
@@ -2499,7 +2499,7 @@
       "requirement": "完成未完成任务总交接全部任务并优化，全权处理；10-25继续并追加“继续全面优化”；本轮明确前次整理片面，须深入完成前后端可用、易用、好用的完整流程并持续推进",
       "progress": "有边界",
       "review": null,
-      "boundary": "本轮合成保GitHub最新ab3与独立film已推记录，实际接回完整CLI/MCP、R07双来源/窄交接、G5与R05/R06页面/交付；修UUID、消息锚点/720/320按钮、定位音频、memory锁序、写身份及Windows意图权限。4477Web/368CLI等最终分层实测与64分支总汇明确，不混来源旧测试或部署。原32组按各接收方继续，专业方案→native修稿/recheck/CAS普通桥、媒体观察/通用调度/Experiment、未接缓存/跨端及共享部署/商业品质仍待；PDF仍隔离probe。用户原件、shared/R12、unknown原ID/预留与新费用先报价保持，不冒称全部产品已完",
+      "boundary": "原32组持续按真实接收方推进。本轮已修知识创作许可/输入作用域并发并对齐文档，后到R02普通写作双岗→原生修稿/复验/CAS桥已接主线，139及共享兼容部署仍待。通用DAG/完整媒体观察与Experiment、部分缓存/跨端、商业作品品质/听审和原unknown核账仍按原任务继续；新增费用先确认，原件和WIP/R12不覆盖。详见对齐记录。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 35
@@ -2795,10 +2795,10 @@
       "id": "R-1021-09",
       "date": "10-21",
       "group": "范围、文档和交付",
-      "requirement": "家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。",
+      "requirement": "家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求检查代码与文档未对齐处，深入梳理、完善并更新主分支；继续要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。",
       "progress": "有边界",
       "review": null,
-      "boundary": "本轮核64个已取origin实际分支、两次快照联合235份交接版本并逐条归属原话/确认/后续进度；R26的01～07按目标/SHA消歧，不当用户改口。已正常保最新ab3、完整CLI/57workflow、R07/G5、R05/R06/UI、安全新依赖及ec61916成片复看，旧未合文案按时点保留，现况看完整总汇。最终127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、14App、17音频、33交付、Go构建/netpolicy和121/116/840/369投影分别留证。提交推送/远端回读以本轮Git实际回执为准；另一机未提交内容/实际取得、共享部署与商业/用户品质未冒完。固定接手指令/CONTRIBUTING统一，原shared/R12与数据/费用/采用/unknown保持，不承诺实时全文会话或运行数据迁移",
+      "boundary": "已推GitHub需求与分阶段交接已按来源归属；本轮修代码/文档错配、知识入口许可与晚响应、断链和遗漏研究合同，并正常接后到普通写作桥。当前入口与逐项证据见对齐记录。新交付需GitHub实际回读，最终两机ACK、另一机认证恢复/未推聊天与源码、运行升级及本机媒体分别核；不承诺自动全文同步或覆盖原WIP/合并。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 58
@@ -2811,7 +2811,7 @@
       "requirement": "现有工程脑图不够细化，继续拆到具体用户操作，逐项写清目的、输入、结果、前置、完成标准与当前缺口，并可追到细项依赖",
       "progress": "有边界",
       "review": null,
-      "boundary": "延续R-1020-20，已补操作细项，当前394项覆盖97模块，含111条细项依赖。18项未逐项核定，不继承父状态；规划、代码与普通入口验收分开。脑图可展开、按细项状态筛选及追查上下游，R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联与用户视觉仍待核；54a52319的GitHub实际CI已实际通过features/deploy合同，分支保护未验",
+      "boundary": "延续R-1020-20，已补操作细项，当前842项覆盖121模块，含369条细项依赖。14项未逐项核定，不继承父状态；规划、代码与普通入口验收分开。脑图可展开、按细项状态筛选及追查上下游，R-1024-03已接独立集成版正式owner入口/私有投影/过期检查及CI和release监督，未共享部署；历史关联与用户视觉仍待核；54a52319的GitHub实际CI已实际通过features/deploy合同，分支保护未验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 59
@@ -4226,7 +4226,7 @@
       "boundary": "仍有边界，创作验收未通过。音频输入不支持，未听审；两镜重做当前共5680积分未批准。原27 Run/旧unknown held340保持，未开放普通门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 244
+        "line": 246
       }
     },
     {
@@ -4236,7 +4236,7 @@
       "boundary": "非共享部署/完整图/全库备份/实体手机或用户品质；EPUB与小说保存竞态独立继续，费用/采用/unknown不扩",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 245
+        "line": 247
       }
     },
     {
@@ -4246,7 +4246,7 @@
       "boundary": "仅文档与投影发布，业务五档不变。家里实际接续/跨机恢复未因此验收；最终提交、GitHub master回读和保护核对以本轮实际结果为准",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 269
+        "line": 271
       }
     },
     {
@@ -4256,7 +4256,7 @@
       "boundary": "交接文档已形成；各业务五档不变，新机接续与数据迁移仍未实测。本文不授权接管既有合并、起停服务、增加费用或重派unknown；提交与推送以本轮真实Git回读为准",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 270
+        "line": 272
       }
     },
     {
@@ -4266,7 +4266,7 @@
       "boundary": "有边界；只在同浏览器同地址，正式工程仍须原保存/CAS，不自动恢复批准或unknown；未部署的新商品视觉表单仍原RAM边界。Git交付与范围见固定R02交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 364
+        "line": 366
       }
     },
     {
@@ -4276,7 +4276,7 @@
       "boundary": "不改变全局 Git 配置，Gitee 和 GitHub 的最终推送结果分别回读；原目录未提交修改与运行部署边界保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 365
+        "line": 367
       }
     },
     {
@@ -4286,7 +4286,7 @@
       "boundary": "进度前进，模块仍有边界；原5173既有登录/实体手机/窄屏编辑器未复验，85批量失败仅无DB组件；原额度全保留，测试工作室两笔既有allowance新增单独归因，原comparison=false不改。见消息交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 366
+        "line": 368
       }
     },
     {
@@ -4296,7 +4296,7 @@
       "boundary": "进度前进，仍有边界；本轮专用ScriptDocument主台未复验，语义/视听/观众效果及后八项不升档；消息实际有界专项已完成，原5173既有登录/手机编辑器等未验边界另列，94库维护重启/开机恢复未实现，不复用旧pin或一次升级plan。见主台交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 367
+        "line": 369
       }
     },
     {
@@ -4306,7 +4306,7 @@
       "boundary": "仍有边界；45settled/32held分开、原unknown不重派，无自主开发差异交付。随后主机重启，R12单人按新维护合同先恢复229，旧工作室恢复及商业判断质量未验；实证交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 368
+        "line": 370
       }
     },
     {
@@ -4316,7 +4316,7 @@
       "boundary": "进度前进；新增后端库里有、模块仍有边界。完整CLI166过/4条件skip。主机重启后R12唯一操作人先恢复原229与现行共享UI，再升级验收；03:33原unknown/held是历史快照，不重派或清账。见兼容交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 369
+        "line": 371
       }
     },
     {
@@ -4326,7 +4326,7 @@
       "boundary": "进度前进，仍有边界。R06最终29保护路径和master价目保持；兼容整合不当新功能实施。新源码测试/最终SHA/再次部署和主台值日27保存回读待根，AI/日程未由本轮开启，旧任务恢复与新收费批准分开；交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 370
+        "line": 372
       }
     },
     {
@@ -4336,7 +4336,7 @@
       "boundary": "进度前进，仍有边界。当前准备中、未部署未保存；真实浏览器离线控件不代主API回读，新收费待真实价目与一次范围批准，不以空库冒充旧工作室或以调用/token数当金额硬上限；本轮交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 371
+        "line": 373
       }
     },
     {
@@ -4346,7 +4346,7 @@
       "boundary": "有边界；新锚/重绑严格，旧锚过期保留；所选节拍仅确定性结构审校，不调用模型或证明情绪/观众效果。主站未部署、视觉待评阅，后八项仍只定规则，原门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 372
+        "line": 374
       }
     },
     {
@@ -4356,7 +4356,7 @@
       "boundary": "独立任务最终9文件134项回归（24项情绪/草稿）、类型/2485模块构建和4条真实Edge整组通过；早期等待失败另留，不当根集成复验或视觉认可。仅当前页面内存，确认整页离开不保留，不承诺持久/跨机，无模型/收费/共享部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 373
+        "line": 375
       }
     },
     {
@@ -4366,7 +4366,7 @@
       "boundary": "有边界；主服务未部署、视觉待评阅。只读固定对象和步骤，公开方法复制/R16派生删除未接，离线已下载副本不可召回，原门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 374
+        "line": 376
       }
     },
     {
@@ -4376,7 +4376,7 @@
       "boundary": "有边界；毫秒原速，不自动跨轨字幕随动/JL，智能模型提案及新固定导出协议未接；普通交付/跨机实操/主部署不冒充已验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 375
+        "line": 377
       }
     },
     {
@@ -4386,7 +4386,7 @@
       "boundary": "draftRetentionFollowUp（29874228）的“仅重新鉴权恢复/无重试入口”为已替代中间记录，非用户改口。最新6文件101专项、全Web2194项/原3跳过及类型构建；组件+Store+独立HTTP入口、类型守卫后data/HTTP回归通过。旧完整PG/页面/媒体仍对应15c690e3；793不含后续普通ZIP UI验收，无模型/费用/主部署，不承诺强制关页持久恢复",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 376
+        "line": 378
       }
     },
     {
@@ -4396,7 +4396,7 @@
       "boundary": "新执行链库里有，主工作室新额度/共享部署/实际浏览器与商业模型质量未验；原Run/费用/采用/首帧/unknown/交付门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 377
+        "line": 379
       }
     },
     {
@@ -4406,7 +4406,7 @@
       "boundary": "Elvo及「星绘创界｜Elvo」只是代理提案，用户未选；4–5字母是落实方式不是用户硬要求，不编词源/直译，不作空闲/商标域名保证。11及旧名旧稿保留，不生图、不更名产品，不触Git/memory",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 378
+        "line": 380
       }
     },
     {
@@ -4416,7 +4416,7 @@
       "boundary": "英文及中文组合均未获用户选择，不改11图或产品品牌；SkyEtch有限组合检索未见明确同名不当可注册/域名可用证明；11仍待视觉评阅，同目标不新编号",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 379
+        "line": 381
       }
     },
     {
@@ -4426,7 +4426,7 @@
       "boundary": "11只是本轮候选、待用户评阅，百分比未量测不当实测；同目标不新编号，不改产品品牌/正文/UI或业务权限。共享memory UU阻断提交同步，保留现场，Git起止快照在交接中记录",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 380
+        "line": 382
       }
     },
     {
@@ -4436,7 +4436,7 @@
       "boundary": "只定规则、待评阅；公开证据深度与未实看/实听范围逐项保留，不把模型评价当观众反应，无收费制作或部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 381
+        "line": 383
       }
     },
     {
@@ -4446,7 +4446,7 @@
       "boundary": "新增只定规则、待评阅；原基础剪辑档与费用/采用/首帧/unknown/实际交付门禁不变，未发布分享或部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 382
+        "line": 384
       }
     },
     {
@@ -4456,7 +4456,7 @@
       "boundary": "新增只定规则、待评阅；原基础剪辑档与费用/采用/首帧/unknown/实际交付门禁不变，未发布分享或部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 383
+        "line": 385
       }
     },
     {
@@ -4466,7 +4466,7 @@
       "boundary": "同目标进度前进；仍只定规则、待评阅，不新增需求号、实施/部署/收费制作或采用授权",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 384
+        "line": 386
       }
     },
     {
@@ -4476,7 +4476,7 @@
       "boundary": "只定规则、待评阅；编号仅消除并行碰撞，合同/离线案例通过不当业务接线、运行可用、费用/内容或五场景交付通过",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 385
+        "line": 387
       }
     },
     {
@@ -4486,7 +4486,7 @@
       "boundary": "只调整可移植文档检查，历史原件未恢复或核验，数据未移动、家里实放未验，不替代业务验收",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 386
+        "line": 388
       }
     },
     {
@@ -4496,7 +4496,7 @@
       "boundary": "本轮只保存核查及最小入口，未实施八项或分配负责人；其他工具仍开发，公共文件与Git须串行协调，文档不当自动锁。交接尚未提交/推送，跨机读取与接手开发未验；不改业务五档或费用/采用/unknown/部署门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 387
+        "line": 389
       }
     },
     {
@@ -4506,7 +4506,7 @@
       "boundary": "前版未认可，新规格只定规则、待评阅；不另造编号或标被改口，不把规范检查当真实实施/效果通过",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 388
+        "line": 390
       }
     },
     {
@@ -4516,7 +4516,7 @@
       "boundary": "只定规则、待评阅；关联R-1021-02和R-1021-07，不覆盖旧要求或升普通入口，无收费制作/部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 389
+        "line": 391
       }
     },
     {
@@ -4526,7 +4526,7 @@
       "boundary": "原入口有边界，新增设计只定规则、待评阅；424项未逐条核验或导入，无制作/收费/部署，原闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 390
+        "line": 392
       }
     },
     {
@@ -4536,7 +4536,7 @@
       "boundary": "家里目录未配置，现有数据未移动，家里电脑未实放。已推送历史中的大文件仍在 Gitee",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 391
+        "line": 393
       }
     },
     {
@@ -4546,7 +4546,7 @@
       "boundary": "外部资料只供查阅，未导入知识库、未接产品入口；8 段视频号视频因匿名接口不给播放地址而没有 mp4，只留标题与封面；整页快照未入库。不改代码、价目与生成/采用/成片门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 392
+        "line": 394
       }
     },
     {
@@ -4556,7 +4556,7 @@
       "boundary": "仍只定规则。摘要标来源/覆盖范围，用户决定与代理建议分开；无完整聊天导出、原生跨账号迁移、实时后台同步或分享链接发布，新机读取接续未验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 393
+        "line": 395
       }
     },
     {
@@ -4566,7 +4566,7 @@
       "boundary": "仍只定规则。允许检查后纳入已有相关源码/文档，秘密、运行数据、产物和独立仓库排除；新机未执行，权限/环境/接续/提交推送未实测，不扩产品、收费或部署授权",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 394
+        "line": 396
       }
     },
     {
@@ -4576,7 +4576,7 @@
       "boundary": "仍只定规则。文档与静态检查不当新机、其他工具或并行操作已验；轮流沿用 R-1020-40，并行方案未启用，不改共享服务、凭据、运行数据或原业务门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 395
+        "line": 397
       }
     },
     {
@@ -4586,7 +4586,7 @@
       "boundary": "库里有，普通 UI、共享主服务部署和真实商业模型内容质量未验；后续角色/音视频明确不可用。接线、隔离验收、创意判断和用户采用分别记录，旧三角色与原费用/采用/首帧/unknown/交付门禁不扩",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 396
+        "line": 398
       }
     },
     {
@@ -4596,7 +4596,7 @@
       "boundary": "仍只定规则、待评阅。规格和静态合同检查不当业务已实现；旧三角色/单图不扩权，人接管不冒充角色交接，context/audio/video 缺口仍待开发。没有新增收费运行、制作或部署，原确认、采用、首帧与交付门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 397
+        "line": 399
       }
     },
     {
@@ -4606,7 +4606,7 @@
       "boundary": "仍只定规则。前版未认可，新稿待评阅；目录数量、机械检查和代理审阅不当真实成片质量，不新增收费制作或扩原确认、采用、首帧与交付权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 398
+        "line": 400
       }
     },
     {
@@ -4616,7 +4616,7 @@
       "boundary": "仍只定规则。现有15画布工具仅有限文字和图片能力，不当整套生产工具；未实施角色编排、视频声音检查或普通成片入口，不新增调用费用，不扩人工确认、采用、首帧和整季交付权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 399
+        "line": 401
       }
     },
     {
@@ -4626,7 +4626,7 @@
       "boundary": "未保存的工作室仍是七人观察团。模型不提交代码、不跑检查、不新开需求编号。付费、采用、成片、未知重派、价目和共享主服务部署仍要所有者确认",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 400
+        "line": 402
       }
     },
     {
@@ -4636,7 +4636,7 @@
       "boundary": "未接入界面，未选定样式。Hugeicons Pro 不在免费许可内。Lucide 仍不收入",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 401
+        "line": 403
       }
     },
     {
@@ -4646,7 +4646,7 @@
       "boundary": "登录后的页面还没点过。不点名，不推送，不改价目和模型能否选用",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 402
+        "line": 404
       }
     },
     {
@@ -4656,7 +4656,7 @@
       "boundary": "页面仍没有单独评分按钮。不预测热度或播完之后的效果",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 403
+        "line": 405
       }
     },
     {
@@ -4666,7 +4666,7 @@
       "boundary": "浏览器transport关闭，消息长文实页目视及最后inline单入口/开合/手机几何未完成；不称两处均已核，不以48自动检查替代UI，整体视觉待评阅。原同源安全、600字/manual及收费/生成/采用门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 404
+        "line": 406
       }
     },
     {
@@ -4676,7 +4676,7 @@
       "boundary": "有边界，前五版均未认可，第六版待用户评阅；fixture未接API，不当HTTP建工程/无Run、主壳手机或复制逐字。只调整阅读与使用界面，不扩大模型/媒体/采用/发布权限，R38阅读器/安全/目录未改",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 405
+        "line": 407
       }
     },
     {
@@ -4686,7 +4686,7 @@
       "boundary": "前两版均未获视觉认可，第三版待用户评阅；本轮尝试剪贴板回读未完成，复制源码未改，首版复制仅历史，消息HTTP/主壳手机未验。不改全站字体或原解析/复制/路由与费用/生成/采用门禁，不造新编号或回改旧快照",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 406
+        "line": 408
       }
     },
     {
@@ -4696,7 +4696,7 @@
       "boundary": "09仅过程、10仅本轮候选，用户未认可；折边/厚框/空窗仍属同类视觉语言，不称已明显摆脱LibTV或相似风险排除；字体精修仅品牌，不改产品正文，只定规则，不改业务权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 407
+        "line": 409
       }
     },
     {
@@ -4706,7 +4706,7 @@
       "boundary": "08仅本轮候选、未获用户评阅，不称逐像素不变或法律/相似风险已排除；同目标继续不新增编号，只定规则，不改产品品牌或业务权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 408
+        "line": 410
       }
     },
     {
@@ -4716,7 +4716,7 @@
       "boundary": "局部偏好不当整案或名字认可，不倒改R-1020-37旧否定历史；07仍待用户评阅，不称逐像素保持或已排除法律/相似风险；只定规则，不改产品品牌或业务权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 409
+        "line": 411
       }
     },
     {
@@ -4726,7 +4726,7 @@
       "boundary": "首版未获视觉认可，新稿仍待用户评阅。首版剪贴板结果仅为历史，不作本轮重测，不造新编号或标被改口；消息HTTP/主壳手机及原业务闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 410
+        "line": 412
       }
     },
     {
@@ -4736,7 +4736,7 @@
       "boundary": "有边界，固定源和真实/回环供应商分别留证，重复预检不加数。共享主部署及商业创作质量未由本任务验收；普通ASR、自动采用与交付闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 411
+        "line": 413
       }
     },
     {
@@ -4746,7 +4746,7 @@
       "boundary": "最后纯CSS修正后构建已通过，视觉仍待用户评阅；平台消息HTTP读取、主壳整页手机未实测。剧本行号定位与小说原文证据保留专用组件，不扩原生成、费用、采用或发布权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 412
+        "line": 414
       }
     },
     {
@@ -4756,7 +4756,7 @@
       "boundary": "不称逐像素不变，代理目视判断不当用户认可；新两候选仍待用户评阅，五档只定规则，PNG不当SVG或实际小尺寸验收，不替换产品品牌",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 413
+        "line": 415
       }
     },
     {
@@ -4766,7 +4766,7 @@
       "boundary": "两个名字仅代理候选，待用户评阅；品牌设计只定规则，PNG不当SVG或实际小尺寸验收，不替换产品品牌，不改变现有正文中文黑体及黑灰薄荷UI规范",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 414
+        "line": 416
       }
     },
     {
@@ -4776,7 +4776,7 @@
       "boundary": "后续「三个都不行」已推翻本行的方向设定，三案及任何首案方向精修均未认可；不再视作当前已选，最新以现行行及变更为准",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 415
+        "line": 417
       }
     },
     {
@@ -4786,7 +4786,7 @@
       "boundary": "品牌设计只定规则，三案待用户评阅；推荐瞳影只是代理判断。说明性应用不当SVG交付或16/24px实际适配，名称与商标未核验，不替换产品品牌",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 416
+        "line": 418
       }
     },
     {
@@ -4796,7 +4796,7 @@
       "boundary": "有边界，前四版均未获认可，第五版待用户评阅；离线夹具不当HTTP落库/无Run、主外壳整页手机或复制逐字。编号/同源内容/600字/manual及原权限不变，不冒充Miora登录详情实测或真实媒体质量",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 417
+        "line": 419
       }
     },
     {
@@ -4806,7 +4806,7 @@
       "boundary": "仍有边界。主观听感与用户创意/视觉认可待确认；原S6未知340仍held。没有把本轮专项、回归或观众效果推广为普通成片入口已放开",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 418
+        "line": 420
       }
     },
     {
@@ -4816,7 +4816,7 @@
       "boundary": "有边界，前三版均未认可，第四版仍待用户评阅；离线夹具不当实际HTTP落库/无Run、整壳手机或复制逐字。沿用原编号，不标旧目标被改口，不扩模型、生成、采用或发布权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 419
+        "line": 421
       }
     },
     {
@@ -4826,7 +4826,7 @@
       "boundary": "有边界，沿用R33不新编号。前两版已被用户否定，不把代理评审或历史测试当认可；新稿仍待评阅。复制逐字、实际HTTP落库/无Run及主外壳整页手机未验，无真实模型/媒体，不开放作者发布、SkillInvocation或生成采用权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 420
+        "line": 422
       }
     },
     {
@@ -4836,7 +4836,7 @@
       "boundary": "完整21/23模型步与28回执是隔离PG+HTTP回环，真实付费专项仅隔离单Run两步/四回执、reported3121输入/406输出tokens且未接主积分Meter；观点有重复现有机制及缩写引用错误，未获质量认可。明日09真实新日报尚未发生，不把目录当全源采集、读取器观测当持续外部轮询或全网搜索；无自动改码/采用",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 421
+        "line": 423
       }
     },
     {
@@ -4846,7 +4846,7 @@
       "boundary": "不等于完整七人v2日报、主工程已观察或建议有价值；未接主积分Meter，不推算供应商金额。旧主日报16Run/272及原任务费用不变，主新版本/未来v2与23额度/实际新页面及最终专项仍待核",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 422
+        "line": 424
       }
     },
     {
@@ -4856,7 +4856,7 @@
       "boundary": "当前进行中；官方源无凭据只读探测不当采集器或模型工具已实现。旧无工具16Run/272日报冻结不改，工具服务端限权、互盲、预算与未知原ID规则继续守住，真实链路与主动修正权限不因设计放开",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 423
+        "line": 425
       }
     },
     {
@@ -4866,7 +4866,7 @@
       "boundary": "主要8项错误已删除或纠正，但摘要缺记录只指冻结观察未采集；不把结构通过写成全内容或用户认可。未来09:00新加坡AI保持开启、16调用/4000tokens，不新增第三次修订；两项行动尚未接受实施验证，跨日报回访、外采、推送和金额硬预算仍缺",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 424
+        "line": 426
       }
     },
     {
@@ -4876,7 +4876,7 @@
       "boundary": "最终第2修订原文、费用与主UI/同日去重待验；新稿仅显示已生成·待审，原授权不扩第三次。结构过不代替语义或用户认可，unknown保原ID，行动处置期间不得修订替换",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 425
+        "line": 427
       }
     },
     {
@@ -4886,7 +4886,7 @@
       "boundary": "综合结构与语义未通过，不能称日报完成；保留原14稿及冻结材料，正在实施有追加授权、最多2次原ID合成修订，费用另计；主界面完整报告和最终日程去重仍待验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 426
+        "line": 428
       }
     },
     {
@@ -4896,7 +4896,7 @@
       "boundary": "有边界，未新编号、未把旧目标标被改口。首轮1992项回归是历史，本轮未重跑全量；复制逐字、实际HTTP落库/无Run及主外壳整页手机未验。第一轮未获视觉认可，新稿仍待评阅；无真实模型/媒体，不把样本当实测、步骤当运行进度，不开放作者发布、SkillInvocation或生成采用权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 427
+        "line": 429
       }
     },
     {
@@ -4906,7 +4906,7 @@
       "boundary": "尚未写成本轮通过；待报告、十四个原Run、实际扣费、分歧与来源、行动及09:00新加坡日程持久化/到期去重证据。保留其他任务身份和费用，不凭旧隔离检查或开关文字认定已开启",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 428
+        "line": 430
       }
     },
     {
@@ -4916,7 +4916,7 @@
       "boundary": "旧 S6 未知、340 仍冻结，不释放或重发；S2/S3 待修，0 视频、0 配音，无本轮成片。主服务二次失联后已同库恢复，停止者与原因未确证。本目标仍有边界，普通成片门禁不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 429
+        "line": 431
       }
     },
     {
@@ -4926,7 +4926,7 @@
       "boundary": "有边界。复制仅见成功反馈，剪贴板未逐字比对；实际HTTP落库/无Run、主外壳整页手机仍未验，组件夹具不冒充接口，视觉待用户评阅。未跑真实模型、媒体或成片，不开放作者发布或普通SkillInvocation",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 430
+        "line": 432
       }
     },
     {
@@ -4936,7 +4936,7 @@
       "boundary": "共享主API与092迁移尚未更新，真实付费模型质量未验；同一模型多角色不当七个独立模型，调用/tokens非金额预算；无联网市场自动采集、主动推送或自动生产修正",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 431
+        "line": 433
       }
     },
     {
@@ -4946,7 +4946,7 @@
       "boundary": "未向LibTV上传，未消费积分；真实模型事实与创作质量、媒体、道具参考贯通、连续三集和整季尚未验收。原权限与生成门禁不改",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 432
+        "line": 434
       }
     },
     {
@@ -4956,7 +4956,7 @@
       "boundary": "18项进度仍待逐项核对，完成标准不表示通过。阶段/重要度仍是编排建议，不自动算业务已实现或解除交付门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 433
+        "line": 435
       }
     },
     {
@@ -4966,7 +4966,7 @@
       "boundary": "有边界。新参考图结果、视觉连续性、完整30秒、仅第三镜重做、两版文件和最终工程回开仍待本轮真实验收；旧三个未知请求保留待核账，新项目不改判旧单，也不放开普通成片按钮",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 434
+        "line": 436
       }
     },
     {
@@ -4976,7 +4976,7 @@
       "boundary": "只定规则。10分钟真实作品本轮未跑，既有600秒合成媒体专项不证明创作质量；旧30秒三个未知原单与新项目的新收费任务分别记账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 435
+        "line": 437
       }
     },
     {
@@ -4986,7 +4986,7 @@
       "boundary": "30秒仍有边界，首帧在途不当作画面通过。完整六镜视频、三句配音、C3局部重做、两版MP4/终ZIP未通过；10分钟仍只定规则，旧三未知单仍待核账。本轮记录见 docs/testing/2026-10-20-continuity-reverification.md",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 436
+        "line": 438
       }
     },
     {
@@ -4996,7 +4996,7 @@
       "boundary": "有边界。S3新候选未审阅、S4修复在途；视频/配音均0，无新MP4，C3及终包未验。状态CAS曾误整体替换properties，已按原快照完整恢复并核30秒，无关属性深等；专项24小时developer额度不当现金充值或扩档，旧三未知保留待核账。10分钟真实作品未跑，档位不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 437
+        "line": 439
       }
     },
     {
@@ -5006,7 +5006,7 @@
       "boundary": "有边界。S5首帧已返回待正式审阅、S6未生成，配音0/无新MP4，完整30秒/C3/终包未过；数值构图与终态手姿限制如实保留。两笔24小时developer fixture共20000不当现金支付或会员扩档，七段H3报价17500不当全部已结算。10分钟真实作品未跑，旧三未知仍待核账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 438
+        "line": 440
       }
     },
     {
@@ -5016,7 +5016,7 @@
       "boundary": "有边界。S1原ticket一次GET证实1026内容审核失败，触发项未明、2500冻结退回且未重派；动作或原生静态运镜选择待答，S5视频继续原单在途。三句采用保存未先记完成，ASR有差异不当听感通过；无30秒/v1/v2/SRT/ZIP，10分钟真实质量未过。v4磁盘包并发覆盖如实保留，旧三未知待核账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 439
+        "line": 441
       }
     },
     {
@@ -5026,7 +5026,7 @@
       "boundary": "有边界。用户选择S1保留原动作等复核，但尚未申诉/无受理；S1/S2原票据1026确认失败不改词/换模型/重派。web-v6仅HTTP核部署、CUA未视觉核，三句离线ASR差异/人工听感未验。独立20秒C3–C6产品审阅版本准备中，canonical分支重映射仍修，不当完整30秒或仅C3通过；无v1/v2/MP4/SRT/ZIP，10分钟真实质量未过，旧三unknown待核账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 440
+        "line": 442
       }
     },
     {
@@ -5036,7 +5036,7 @@
       "boundary": "有边界。消失原因未确证，不当旧tmpfs库恢复或完整备份产品；worker/web及独立20秒版本仍待后续实证，完整30秒/C3/终包未过。余额日切allowance另增25，不将全部变化归两测试grant",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 441
+        "line": 443
       }
     },
     {
@@ -5046,7 +5046,7 @@
       "boundary": "R09仍有边界、R10仍只定规则。分支及历史参考顺序修复89专项/fresh GET准备通过，v7仅HTTP核、CUA未视觉核；私有比较/ZIP核查不当普通按钮，未实际import、不恢复原Runtime/Render。完整30秒仍缺S1/S2，未申诉/无受理，不改词/换模型/重派；主观听感/T-07小字/精确踏步及旧三unknown保持，普通闸门和10分钟不升档",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 442
+        "line": 444
       }
     },
     {
@@ -5056,7 +5056,7 @@
       "boundary": "遵守用户不上传、不耗积分，未执行小说解析、新文本改编或媒体生成；公开前端不当后台保证，ORAFO 业务仍只定规则",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 443
+        "line": 445
       }
     },
     {
@@ -5066,7 +5066,7 @@
       "boundary": "小说业务仍只定规则；长书完整解析、全部目标集正文与整季交付尚未实施，参考站单集不当本项目交付",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 444
+        "line": 446
       }
     },
     {
@@ -5076,7 +5076,7 @@
       "boundary": "未关联需求的功能不猜提出日；没有日期承诺，已显示的依赖不表示全部源码依赖已盘清。五档、正式入口与发布门禁不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 445
+        "line": 447
       }
     },
     {
@@ -5086,7 +5086,7 @@
       "boundary": "完整媒体内容矩阵未逐项通过，视觉待用户评阅；不把样式验收当作业务能力放开",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 446
+        "line": 448
       }
     },
     {
@@ -5096,7 +5096,7 @@
       "boundary": "尚未接 CI；历史关联仍待补，不能自动识别没有登记的聊天原话",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 447
+        "line": 449
       }
     },
     {
@@ -5106,7 +5106,7 @@
       "boundary": "研究完成不等于工具已接入，扩展仍只定规则，未变更现行不做范围",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 448
+        "line": 450
       }
     },
     {
@@ -5116,7 +5116,7 @@
       "boundary": "隔离数据库、工人和页面验证不等于共享主服务已更新；真实视觉、跨卡写入、媒体执行和交付继续后续实施，原生成与采用闸门保留",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 449
+        "line": 451
       }
     },
     {
@@ -5126,7 +5126,7 @@
       "boundary": "有边界。最新独立工人四项专项通过，七次回环文字请求加一次回环图片请求、零付费调用；旧版原十工具不扩权，未知保原 child ID 只 GET。视频分段、音频内容、参考编辑、跨卡、自动采用与普通交付继续未开，共享主服务未更新、主任务保持。本轮页面验收待完成",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 450
+        "line": 452
       }
     },
     {
@@ -5136,7 +5136,7 @@
       "boundary": "进度前进，仍有边界。本机回环零付费，不当真实模型质量；新候选未采用，刷新不重复派发或结算，共享主服务未更新，提交状态以Git记录为准。十五工具与旧版权限分别固定，未知保原 ID，不放开视频音频、参考编辑、跨卡、自动采用或普通交付",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 451
+        "line": 453
       }
     },
     {
@@ -5146,7 +5146,7 @@
       "boundary": "进度前进，仍有边界。更新和主台验收正在准备，尚未部署，未把独立回环通过写成主服务成功。真实文字/图片须先列实际范围和当前报价、获得对应确认；不为更新取消或重派原Run，不处理未知费用，不自动采用，原权限和交付门禁不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 452
+        "line": 454
       }
     },
     {
@@ -5156,7 +5156,7 @@
       "boundary": "进度前进，仍有边界。确认生成、候选回读和刷新恢复进行中，尚无本轮整链通过结论；授权限两任务/一张，不能扩第三Run或第二张，文字按量结算使25图片积分不等整轮总价。旧未知原ID及held保持，不重派、不自动采用、不扩普通交付权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 453
+        "line": 455
       }
     },
     {
@@ -5166,7 +5166,7 @@
       "boundary": "进度前进，仍有边界。确认、候选工具回读与刷新通过不冒充最终视觉回复完成或整链全过；修复尚未部署。两文字父和单图共121积分、本轮held0，不追加第三文字父或第二图；旧held340与原记录保持、其他工程新增另记，不自动采用",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 454
+        "line": 456
       }
     },
     {
@@ -5176,7 +5176,7 @@
       "boundary": "进度前进，仍有边界。不得当整bin冻结同或本轮受控部署；API七并发函数及工人Canvas53–56/视觉/报价/权限/执行路径精确同已验，00:25:24 PID/路径/摘要不变；00:27独立ready200及原状态全深等、五旧Workflow零活动。同主库/env，旧557实体/242关系/66Run/44holds及本轮121积分不变，ownheld0、旧S6 held340不动；原failed保留，最后真实视觉回复未完成，仅一个追加只读M3已问用户待答、尚未增费，不加第二图。工作树features build/check已过100模块/71需求/454细项/158关系，隔离HEAD+R15三锚点失败仍留历史，混有他人需求的工作树投影不得纳入本轮提交",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 455
+        "line": 457
       }
     },
     {
@@ -5186,7 +5186,7 @@
       "boundary": "当时按钮还没写出本次积分",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 456
+        "line": 458
       }
     },
     {
@@ -5196,7 +5196,7 @@
       "boundary": "音视频用量仍未按秒、按句进项目用量",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 457
+        "line": 459
       }
     },
     {
@@ -5206,7 +5206,7 @@
       "boundary": "旧的开发进程重启前仍是旧行为",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 458
+        "line": 460
       }
     },
     {
@@ -5216,7 +5216,7 @@
       "boundary": "有目录不等于每条都做过真实写入",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 459
+        "line": 461
       }
     },
     {
@@ -5226,7 +5226,7 @@
       "boundary": "没有标签。脏工作区带 .dirty",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 460
+        "line": 462
       }
     },
     {
@@ -5236,7 +5236,7 @@
       "boundary": "停用和补资料还没有写入接口。本机千问图像要等开发 API 重启后画布才选得到",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 461
+        "line": 463
       }
     },
     {
@@ -5246,7 +5246,7 @@
       "boundary": "没有在浏览器里把 10 月 20 日的节点参考再点一遍",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 462
+        "line": 464
       }
     },
     {
@@ -5256,7 +5256,7 @@
       "boundary": "社区权重未改。插件市场仍不做",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 463
+        "line": 465
       }
     },
     {
@@ -5266,7 +5266,7 @@
       "boundary": "登录后的编辑器还没点过。社区权重未改。插件市场仍不做",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 464
+        "line": 466
       }
     },
     {
@@ -5276,7 +5276,7 @@
       "boundary": "登录后的编辑器还没点过。社区权重未改。插件市场仍不做",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 465
+        "line": 467
       }
     },
     {
@@ -5286,7 +5286,7 @@
       "boundary": "登录后还没点过。整理不补情节。不出图。付费、采用、成片闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 466
+        "line": 468
       }
     },
     {
@@ -5296,7 +5296,7 @@
       "boundary": "登录后的编辑器还没点过。文字模型本轮未调用。不出图。付费、采用、成片闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 467
+        "line": 469
       }
     },
     {
@@ -5306,7 +5306,7 @@
       "boundary": "本轮验收进行中，尚无本轮完成结论。旧 30 秒授权链不代替这次结果，普通成片按钮仍不因此升档",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 468
+        "line": 470
       }
     },
     {
@@ -5316,7 +5316,7 @@
       "boundary": "同目标进度前进，有边界；f3cbaed2/3749纯回执，源任务证据按其时点保留；根集成窄修/复验与SHA见R13交接，不当部署或物理跨机。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 469
+        "line": 471
       }
     },
     {
@@ -5326,7 +5326,7 @@
       "boundary": "仍有边界；准入后发布/Commit失败的孤儿对象、共享部署、跨机和新补修实页未验。详见R13/R14回开交接，不新造需求编号。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 470
+        "line": 472
       }
     }
   ],
@@ -8171,7 +8171,7 @@
       "boundary": "开发自动登录只适用于开发构建，不能扩展到生产和测试。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 47,
+        "line": 49,
         "anchor": "| 账号与会话 | 有边界 | R-1026-09：邮箱/手机验证码登录独立默认关闭；产品管理员分别启用，原账户密码复核绑定后使用，同一原用户/工作室与30天会话。真实隔离PG/HTTP与普通页面七组整链、17浏览器及本地加密投递专项已验；真实外部投递/共享部署/视觉评阅待验，见[登录交接](../handoffs/R-1026-09-email-phone-login.md)。 R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。R-1022-01 登录后浏览器记住 30 天，会话行在 PostgreSQL，重启 API 或 worker 不要求重新登录；使用中会把不足 29 天的会话续满。首次设置、登录、退出后旧会话失效。开发构建可以自动登录 | 框里留着不完整邀请码时要先清空。10.88.0.6 的注册页和开发 API 已换上，短密码会被拒绝。本轮没有在浏览器里点过成功注册。打开中的页面要刷新一次才按 30 天续期。生产和独立测试没有自动登录。还没亲眼确认刷新后仍处于登录态。R-1023-03 沿本地功能整合注册与会话，修重新登录弹窗、hash邀请码和陈旧异步校验并补样式；本轮未部署，独立PG启动被自动审批拒绝，真实数据库专项仍未通过 |"
       },
       "parentKey": "a8f44c2e115c9a73",
@@ -8277,7 +8277,7 @@
       "boundary": "页面不把分支切换当日常项目操作。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 48,
+        "line": 50,
         "anchor": "| 项目 | 能走 | 搜索、筛选、收藏、改名、复制、归档、删除。修订对不上就拒绝 | 页面不把分支当日常操作 |"
       },
       "parentKey": "bb574cf8c3c39f00",
@@ -8335,7 +8335,7 @@
       "boundary": "归档项目不能开始新制作；已有运行状态另查。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 48,
+        "line": 50,
         "anchor": "| 项目 | 能走 | 搜索、筛选、收藏、改名、复制、归档、删除。修订对不上就拒绝 | 页面不把分支当日常操作 |"
       },
       "parentKey": "bb574cf8c3c39f00",
@@ -8393,7 +8393,7 @@
       "boundary": "页面不自动替用户解决冲突。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 48,
+        "line": 50,
         "anchor": "| 项目 | 能走 | 搜索、筛选、收藏、改名、复制、归档、删除。修订对不上就拒绝 | 页面不把分支当日常操作 |"
       },
       "parentKey": "bb574cf8c3c39f00",
@@ -8542,7 +8542,7 @@
       "boundary": "本地已有未提交改动时先看清差异，不丢这些改动。冲突时停下来说明，不强制覆盖。 同步检查不自动merge/stash/reset/切分支，未fetch只代表本地引用；实体第二电脑和实际部署另验。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 50,
+        "line": 52,
         "anchor": "| 仓库同步 | 能走 | R-1027-01：统一排程、完整ref/SHA审查与源码ACK/页面证据分别检查，新增能力有边界，当前执行入口见[开发计划](../development/README.md)。R-1026-06：本机主页面旧共享Vite与任务源码分离，新增统一前端交付/实际版本核对和受控UI源码更新；只保已核API兼容范围，不把各会话预览当主站。R-1026-04：本机和 qianye@10.88.0.6 已安装同版两项 Codex 设计技能并通过字节校验；开发工具安装有边界，具体设计效果尚未实测，不改变产品技能模块。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 R-1021-09本轮核58远端分支与202份不同交接正文，统一[跨机需求](../handoffs/R-1021-09-requirements-from-other-computer.md)并保原话/来源/碰撞映射。R-1026-04开发技能安装记录有边界：两机来源回执及当前机SHA核验已保，非产品模块，不改本模块档位；技能新会话发现/实际视觉与另一机未提交记录未冒验。 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
       },
       "relations": [
@@ -8581,7 +8581,7 @@
       "boundary": "密钥、本机运行数据和独立嵌套仓库不提交，保留各副本未提交修改与冲突。GitHub 为唯一日常同步目标；R09 要求旧 gitee 远程、引用和上游身份继续保留，不双推、不改写已推送历史。用户授权本次远程迁移；R02 身份配置记录仅适用于其独立副本，其他副本须另核，不扩大到全局或凭据。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 50,
+        "line": 52,
         "anchor": "| 仓库同步 | 能走 | R-1027-01：统一排程、完整ref/SHA审查与源码ACK/页面证据分别检查，新增能力有边界，当前执行入口见[开发计划](../development/README.md)。R-1026-06：本机主页面旧共享Vite与任务源码分离，新增统一前端交付/实际版本核对和受控UI源码更新；只保已核API兼容范围，不把各会话预览当主站。R-1026-04：本机和 qianye@10.88.0.6 已安装同版两项 Codex 设计技能并通过字节校验；开发工具安装有边界，具体设计效果尚未实测，不改变产品技能模块。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 R-1021-09本轮核58远端分支与202份不同交接正文，统一[跨机需求](../handoffs/R-1021-09-requirements-from-other-computer.md)并保原话/来源/碰撞映射。R-1026-04开发技能安装记录有边界：两机来源回执及当前机SHA核验已保，非产品模块，不改本模块档位；技能新会话发现/实际视觉与另一机未提交记录未冒验。 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
       },
       "parentKey": "c80abf024a35898e",
@@ -8593,7 +8593,7 @@
       "id": "D-BASE-146",
       "parentName": "仓库同步",
       "title": "多电脑多账号多工具的独立克隆与环境准备",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "让不同电脑上的开发工具通过指定 GitHub 主仓取得一致源码，同时分别核对工具、Git 和运行环境身份",
       "inputs": [
         "指定 GitHub 主仓与本机获准的 SSH 或 HTTPS 访问权限",
@@ -8609,11 +8609,11 @@
         "新电脑能够克隆并核对指定远程和提交，使用自己的开发工具身份载入项目",
         "隔离测试档的启动结果、端口及未覆盖范围如实记录；原工程数据库和媒体未迁入时明确标记"
       ],
-      "boundary": "当前只有规范和模板，新电脑权限、环境及双机操作未实测。独立账号不默认共享聊天，个人技能、凭据、数据库和媒体不随 Git 同步；不启动真实收费调用、迁移运行数据或改共享服务。",
+      "boundary": "已按分机范围审引用、分支和独立源码目录，并有分阶段Git交付/接收记录。另一机GitHub认证失败与中继接收分列；当前新交付仍须实际同SHA签收，不冒新机运行环境或数据库/媒体已迁入。独立工具账号、凭据、个人技能与未推聊天不随Git同步。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 58,
-        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 本轮核64个已取origin实际分支、两次快照联合235份交接版本并逐条归属原话/确认/后续进度；R26的01～07按目标/SHA消歧，不当用户改口。已正常保最新ab3、完整CLI/57workflow、R07/G5、R05/R06/UI、安全新依赖及ec61916成片复看，旧未合文案按时点保留，现况看[完整总汇](../handoffs/R-1021-09-requirements-from-other-computer.md)。最终127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、14App、17音频、33交付、Go构建/netpolicy和121/116/840/369投影分别留证。提交推送/远端回读以本轮Git实际回执为准；另一机未提交内容/实际取得、共享部署与商业/用户品质未冒完。固定接手指令/CONTRIBUTING统一，原shared/R12与数据/费用/采用/unknown保持，不承诺实时全文会话或运行数据迁移 |"
+        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求检查代码与文档未对齐处，深入梳理、完善并更新主分支；继续要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 已推GitHub需求与分阶段交接已按来源归属；本轮修代码/文档错配、知识入口许可与晚响应、断链和遗漏研究合同，并正常接后到普通写作桥。当前入口与逐项证据见[对齐记录](../handoffs/2026-10-26-code-document-alignment.md)。新交付需GitHub实际回读，最终两机ACK、另一机认证恢复/未推聊天与源码、运行升级及本机媒体分别核；不承诺自动全文同步或覆盖原WIP/合并。 |"
       },
       "relations": [
         {
@@ -8624,7 +8624,7 @@
       ],
       "parentKey": "c80abf024a35898e",
       "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
-      "sourceExcerpt": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 本轮核64个已取origin实际分支、两次快照联合235份交接版本并逐条归属原话/确认/后续进度；R26的01～07按目标/SHA消歧，不当用户改口。已正常保最新ab3、完整CLI/57workflow、R07/G5、R05/R06/UI、安全新依赖及ec61916成片复看，旧未合文案按时点保留，现况看[完整总汇](../handoffs/R-1021-09-requirements-from-other-computer.md)。最终127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、14App、17音频、33交付、Go构建/netpolicy和121/116/840/369投影分别留证。提交推送/远端回读以本轮Git实际回执为准；另一机未提交内容/实际取得、共享部署与商业/用户品质未冒完。固定接手指令/CONTRIBUTING统一，原shared/R12与数据/费用/采用/unknown保持，不承诺实时全文会话或运行数据迁移 |",
+      "sourceExcerpt": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求检查代码与文档未对齐处，深入梳理、完善并更新主分支；继续要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 已推GitHub需求与分阶段交接已按来源归属；本轮修代码/文档错配、知识入口许可与晚响应、断链和遗漏研究合同，并正常接后到普通写作桥。当前入口与逐项证据见[对齐记录](../handoffs/2026-10-26-code-document-alignment.md)。新交付需GitHub实际回读，最终两机ACK、另一机认证恢复/未推聊天与源码、运行升级及本机媒体分别核；不承诺自动全文同步或覆盖原WIP/合并。 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -8679,7 +8679,7 @@
       "id": "D-BASE-148",
       "parentName": "仓库同步",
       "title": "跨电脑跨工具记录并接续同一任务交接",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "把任务状态、证据和下一步保留在可随代码提交的固定文件中，换电脑或工具仍能准确继续",
       "inputs": [
         "现行需求编号、负责人和工具、任务分支及基线提交",
@@ -8699,7 +8699,7 @@
         "需求、决定、实现与验收变化同次落原文档，长任务在可交接节点先记录成果、证据、阻碍与下一步",
         "结束前核对用户要求与正文/投影，验证后提交推GitHub并回读交付SHA；接收端实际取得的提交与时间另记，失败保留停点"
       ],
-      "boundary": "模板已经入仓，跨工具交接与接收端实操未验。任务文件不是自动互斥锁，不代替原台账、模块五档或对象闸门；集中摘要由各任务协调更新。",
+      "boundary": "GitHub已推任务原话/确认、来源ref/SHA与固定交接可追溯，分阶段接收已有实际记录；最新交付按目标SHA、机器、时间与实际ACK核对，未完成的D2接收不写成功。跨任意工具自动载入与未推聊天全文同步不据此开放。",
       "source": {
         "path": "CONTRIBUTING.md",
         "line": 162,
@@ -8726,7 +8726,7 @@
       "id": "D-BASE-149",
       "parentName": "仓库同步",
       "title": "按明确分工采用并行任务分支与指定集成",
-      "progress": "只定规则",
+      "progress": "有边界",
       "intent": "多电脑或多个开发工具同时工作时划清任务和文件归属，让独立成果经核对后进入主分支",
       "inputs": [
         "各任务的需求、负责人、文件范围、基线、独立分支、验证办法与指定集成人",
@@ -8744,7 +8744,7 @@
         "集成人逐个核对变更、冲突、交接和测试后合入 master，推送及接收结果分别记录",
         "源码分支隔离不被当作数据库、端口、模型调用或部署进程隔离"
       ],
-      "boundary": "并行分工和任务分支仍是条件方案，未创建协作分支或完成双机并行实测，未替换 R-1020-40 的默认主分支流程；不强推、不重写别人历史，不扩共享服务或业务权限。",
+      "boundary": "已有独立任务分支/worktree与明确集成人普通merge交付，公共台账/生成物/迁移与运行维护窗口串行。实体两机同时开发的全部场景和共享运行资源隔离未穷尽验收；原WIP/合并/数据保留，不强推、不整树覆盖，不据源码分目录推定数据库或费用已隔离。",
       "source": {
         "path": "CONTRIBUTING.md",
         "line": 140,
@@ -9172,7 +9172,7 @@
       "boundary": "对不上原文不硬配。不整段贴上技能提示词。不包含社区推荐或插件市场。 R-1023-10三项专用技能点选打开待审面板，不自动生成；其余技能只写原步骤。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 73,
+        "line": 75,
         "anchor": "| 技能与热门模板 | 有边界 | R-1025-01工具/连接卡片候选已按技能卡统一紧凑，actual durable929仅叠CSS/目录embedded JSX两源成929/保927；类型27.228秒/Vite6.072秒与三宽7UI/30.962秒全过，桌面132px/手机142px与技能卡渐变/20圆角/图标尺寸一致，标签状态在卡内且交集0，焦点/Enter-Esc回焦通过。0skip/retry/error/API写入，5298已退；17:26:39SGT已本机静态上线，IAB工具1154宽18卡/连接1280宽6卡全132px/20圆角，四模型已配置/两引擎未就绪、error[]和新产物实核；260Web/旧257assets/3411nonWeb/原5PID/WIP/index保持，0DB/启停/模型。手机仅候选、远端未改，原业务/standalone/技能/portal保持，视觉待评阅。以下907上线和各次测试为此前历史。 R-1025-01按用户“更新”已于15:59:26SGT静态发布本机，CodexColor905仅七路径窄补成907/保900；候选类型/构建/独立源审与三宽6UI通过，真实Chrome桌面核单入口、20技能/18工具/6连接、搜索清除、首卡134px及error[]。254旧assets/21metadata/3411nonWeb/5PID、原WIP/index保持，0DB/启停/模型，远端未更新；主站手机未实操，视觉待评阅，详见固定交接。以下未部署和测试为此前源码验收时点。 R-1025-01本轮按原技能页恢复紧凑顶部：技能分类和搜索留在全局顶栏，正文不叠大标题/口号/大tab，直接用途标签/数量/卡片；保原技能使用链，最终类型/构建、三宽6组UI及25组帮助通过，未部署、视觉待评阅。R-1025-01首版将技能列表与工具/插件收进同一资源页，技能为默认分区，保搜索标签、收藏、详情、使用与旧链接；原20技能内容及三项真实创作链不另建状态。本轮未部署、视觉待评阅，验证见[整合交接](../handoffs/R-1025-01-creation-resources.md)。R-1023-10三项技能已接已有工程选择、专用文字Run、待审与采用保存回读，普通正文局改/资产/分镜类型与真实引用校验；旧ID保留，验证见[实施交接](../handoffs/R-1023-10-creation-skills.md)。R-1020-33第七版以产品头/稿外输入/左齐完整样稿替代方向切换与空舞台，20例显式五类版式、全文可读；原五句保留并向canonical输出补原创静态情境，core prompt未改，创作标准补按产物编排。LibTV本轮实看、Miora详情登录挡；最终2477模块构建及5文件49测试通过，320/390、五提案/三场/九格/三面、全文末尾和Dialog离线检查完成。600字/manual/R38保持。R-1020-22按文稿缺栏排出最多3条下一步，点选只写这一步 | 前六版均未认可，第七版仍待用户评阅；不宣称示例字节不变。普通旧Skill沿原创建操作持久查询，600个Unicode字符原样保留，保首页参考与草稿；以已核服务/数据/账号namespace和完整权限代次封存记录，未核、旧v1或权限变化明确待人工核对，不重发。NUL/孤立代理字符在journal和POST前拒绝。13组普通App静态HTTP与原真实PG/HTTP零Run链分别留证，见[manual交接](../handoffs/R-1020-33-skill-detail.md)；本批未共享部署，复制按Windows换行规范核原文而非字节相同；R10三项已有真实M3审阅采用保存与回开证据，独立导演2镜6+9秒及运镜/真实引用回读通过；原导演unknown/held94保持，5次中4笔已结95、另1笔未知占用94，第6次未授权。合并PG15组71子例及原Web检查为分版本证据，本次实际UI与增量账本见固定交接，不能外推所有内容质量或原unknown已恢复。未跑媒体，不伪造实测/作者/版本/执行进度。作者编辑/导入/发布及普通SkillInvocation未接，三项仅明确生成才派文字Run且需另行采用，其余不自动生成/扣费/采用，不改社区推荐，不开插件市场。见[详情设计](2026-10-20-skill-detail-redesign.md)及[创作标准](2026-10-20-skill-authoring-standard.md) |"
       },
       "parentKey": "9e5ff6d4ea0187c1",
@@ -9230,7 +9230,7 @@
       "boundary": "浏览器记住名字不代表模型具备可用适配器。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 74,
+        "line": 76,
         "anchor": "| 模型选择 | 有边界 | 图片、视频、音频菜单记在这台浏览器，节点和创作条共用。开发者中心模型管理可持久保存启停、说明和标签，并按已配置端点补缺失型号资料；状态单独修改保留其他字段。原命令ID/CAS和服务端新派发闸门已接，原unknown/回执恢复不变 | 独立PG/HTTP与真实App静态页面专项通过，合包复验和共享部署分别核；启用资料不代表已有密钥、适配器或单价。未接通或未定价的能力继续拒绝报价/发送，不修改原Run和价格 |"
       },
       "parentKey": "c7bb35fdedb28143",
@@ -9288,7 +9288,7 @@
       "boundary": "Lib Image、General Image无适配器；万相Prime和Vidu无公开单价。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 74,
+        "line": 76,
         "anchor": "| 模型选择 | 有边界 | 图片、视频、音频菜单记在这台浏览器，节点和创作条共用。开发者中心模型管理可持久保存启停、说明和标签，并按已配置端点补缺失型号资料；状态单独修改保留其他字段。原命令ID/CAS和服务端新派发闸门已接，原unknown/回执恢复不变 | 独立PG/HTTP与真实App静态页面专项通过，合包复验和共享部署分别核；启用资料不代表已有密钥、适配器或单价。未接通或未定价的能力继续拒绝报价/发送，不修改原Run和价格 |"
       },
       "parentKey": "c7bb35fdedb28143",
@@ -9901,7 +9901,7 @@
       "boundary": "本项不承诺供应商一定能补回缺失结果。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 85,
+        "line": 87,
         "anchor": "| 中断后继续 | 能走 | 人点继续才用原运行编号补启动。已记下的尝试不重发 | 结果未知只能核对 |"
       },
       "parentKey": "5fbece320aea9e94",
@@ -10736,7 +10736,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 442,
-        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。"
       },
       "relations": [
         {
@@ -10747,7 +10747,7 @@
       ],
       "parentKey": "058f99aa4a9e2851",
       "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
-      "sourceExcerpt": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。",
+      "sourceExcerpt": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -10766,13 +10766,14 @@
         "有可回查来源"
       ],
       "acceptance": [
-        "可用条目写明来源、时间、人物适配、机制、用法和避坑"
+        "可用条目写明来源、时间、人物适配、机制、用法和避坑",
+        "人工核验不等于模型输入许可，许可沿原知识条目与许可双CAS独立维护。"
       ],
       "boundary": "抓取成功不等于出处核验通过。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 442,
-        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。"
       },
       "relations": [
         {
@@ -10783,7 +10784,7 @@
       ],
       "parentKey": "058f99aa4a9e2851",
       "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
-      "sourceExcerpt": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。",
+      "sourceExcerpt": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -10803,17 +10804,19 @@
         "创建前按编号重读所选材料"
       ],
       "acceptance": [
-        "过期或归档材料不能作为有效热梗继续创建"
+        "过期或归档材料不能作为有效热梗继续创建",
+        "撤许可、改版、过期/归档及无效许可均拒绝onCreate，原故事与选择保留；原许可版本正例、常青机制及原创故事路径可继续。",
+        "GET在途改要求/选择/账号工作室，旧返回不覆盖新稿/新scope的catalog或创建工程。"
       ],
-      "boundary": "选梗不自动出图，项目建好不等于剧本与文件完成。R-1020-07本轮已留下真实固定MP4/SRT并通过技术与抽样视觉，主观听感未验；独立新S6授权不释放原未知冻结，专项不开放普通成片按钮。",
+      "boundary": "阅读、暂存选择与本地预览保留；进入模型创作前逐ID重新GET，须当前verified、allowed、条目/许可两revision均等于所选原版且两期限有效。迟到GET或输入/scope变化保稿停止，不替换新版。普通创作要求不产生R07持久preview/pin/派发后撤回保证，不自动生成媒体或采用。",
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 453,
-        "anchor": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重新读取，拒绝已过期或归档的材料；标题与候选状态不能冒充已核验的情节机制 |"
+        "anchor": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重读且核原条目/许可两版本、verified/allowed与两期限，失效/改版或在途改稿、换scope则保稿停止；标题与候选状态不当核验，选中不授许可 |"
       },
       "parentKey": "058f99aa4a9e2851",
       "basis": "按所引资料拆解，未代表本轮重新完成业务验收",
-      "sourceExcerpt": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重新读取，拒绝已过期或归档的材料；标题与候选状态不能冒充已核验的情节机制 |",
+      "sourceExcerpt": "| 核验拆解并选梗进入短剧 | 所选编号、修订、来源和时效的快照，以及新项目里的完整创作要求 | 创建前重读且核原条目/许可两版本、verified/allowed与两期限，失效/改版或在途改稿、换scope则保稿停止；标题与候选状态不当核验，选中不授许可 |",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -11126,7 +11129,7 @@
       "boundary": "推荐权重仍待校准，不保证主观推荐质量。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 168,
+        "line": 170,
         "anchor": "| 关注、屏蔽、通知与推荐 | 有边界 | 广场有推荐、关注、最新、人气。屏蔽和不感兴趣会隐藏 | 权重仍待校准。不进原来的通知弹窗 |"
       },
       "parentKey": "82a3405a9a730dac",
@@ -11546,7 +11549,7 @@
       "boundary": "所有权移交与外部审阅链接不做。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 183,
+        "line": 185,
         "anchor": "| 成员邀请与密钥 | 能走 | 按档位邀请和签发密钥 | 所有权移交、外部审阅链接不做 |"
       },
       "parentKey": "74a1e73346175628",
@@ -11781,7 +11784,7 @@
       "boundary": "该记录只覆盖列出的宽度，不代表所有媒体素材已验收。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 185,
+        "line": 187,
         "anchor": "| 获客 | 有边界 | `/lp/story30` 按场景渲染允许宣传的句子。320、390、1440 无横向滚动 | 作品槽还不是本账号已采用的画面。小红书扩批未做 |"
       },
       "parentKey": "6552b9fa70060e9a",
@@ -11955,7 +11958,7 @@
       "boundary": "归档文件不自动更新页面引用。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 187,
+        "line": 189,
         "anchor": "| 图标 | 能走 | 新稿放进新的日期目录，不覆盖旧文件 | 改 SVG 不自动改界面。R-1020-34 四套已整套下载，未接入界面 |"
       },
       "parentKey": "2519d4d0e00fb3da",
@@ -12013,7 +12016,7 @@
       "boundary": "改SVG不会自动改旧引用，未逐项核对全部界面。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 187,
+        "line": 189,
         "anchor": "| 图标 | 能走 | 新稿放进新的日期目录，不覆盖旧文件 | 改 SVG 不自动改界面。R-1020-34 四套已整套下载，未接入界面 |"
       },
       "parentKey": "2519d4d0e00fb3da",
@@ -12069,7 +12072,7 @@
       "acceptance": [
         "可清空筛选，空结果能恢复，全量和当前匹配数区分"
       ],
-      "boundary": "正式工作台入口和服务端权限尚未接入。",
+      "boundary": "正式#features及GET /api/v1/feature-progress及/api/v1/feature-progress/source已接，仍核工作室owner登录会话，非TokenScope或任意开发者权限；快照/source SHA、current与stale分列，不把源码投影当全部业务已验或各机已部署。",
       "source": {
         "path": "docs/design/2026-10-20-feature-progress-module.md",
         "line": 50,
@@ -12344,7 +12347,7 @@
       "acceptance": [
         "重复生成稳定，过期投影、非法状态或缺号记录被拒绝"
       ],
-      "boundary": "命令尚未接CI或发布阻断。",
+      "boundary": "GitHub Feature progress integrity已执行结构与投影检查，文档文件目标另由docs:check核；CI失败不等于已设分支保护或已部署，历史缺项与业务验收继续分列。",
       "source": {
         "path": "docs/design/2026-10-20-feature-progress-module.md",
         "line": 126,
@@ -15186,7 +15189,7 @@
       "acceptance": [
         "可配置可执行实测可用分列，不能借参数台获得权限"
       ],
-      "boundary": "已接真实36职责/3专项/8模板目录、固定定义/配方版本及可配置/已接入/实测分列；当前任务数和知识版本不伪造。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 默认/可配置/已接入/实际运行和用户品质分别展示，目录数不授予能力。向量/全文检索、岗位私人便笺、任意配对和自动质量灰度仍待接。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
@@ -15216,7 +15219,7 @@
       "acceptance": [
         "预览不发送模型，prepared不当实际已读，必需资料超窗停"
       ],
-      "boundary": "已接草稿零模型装配、固定任务资源/输入摘要及原读取元数据；预览仅结构与合成装配，不读取私有正文或冒充真正已读，完整交互式manifest诊断仍待扩展。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。 新准备按真实策略限额和摘要确认，公开回执剥离专业prompt/full recipe，历史只取原冻结策略；director须真实结构化script及场次，未分场、raw与伪造来源在准入前拒。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 prepared预览与固定selected refs不等于原attempt实际读取；开发者trace仅授权元信息。原六项与36专业文字的知识/记忆明选已接，完整交互式manifest诊断及知识输入到媒体链仍待扩展。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
@@ -15252,7 +15255,7 @@
       "acceptance": [
         "目录有不当可调用，新Persona不借旧白名单扩权"
       ],
-      "boundary": "已接原14role/37task/54operation注册目录与可用状态，配置只能收窄工具/限额；新persona无Runtime不能stage/activate，工具schema和副作用可在原catalog查。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。 导演实际只发行五项工具，scene/coverage为同一shot任务内工具而非另岗；真实提案链与最终exact payload校验，媒体能力全不可用。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 旧14岗/37任务/54操作属legacy设计注册范围，不作为现行可执行数。调用仍按定义operation白名单、实际上下文及独立媒体通道准入；专业方案不是canonical正文，新普通写作双岗v1已接独审局改及原生正文桥；其他普通专业完整链仍待。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
@@ -15313,7 +15316,7 @@
       "acceptance": [
         "消息不捏造状态，不索要隐藏思维，历史打开零生成"
       ],
-      "boundary": "跟踪原作者task/generation/Run和有界事件/读取/候选/采用元数据，原六任务与36精确专业文字任务按真实注册和定义执行；原媒体授权/通道仅沿已支持范围。新增同作者同plan/target的professional.episode_writer方案→professional.script_reviewer交接，原offer/validate/accept_for_context签收不当读取/采用或关闭finding，接收者另行prepare/admit；严格原代次/Run/final完整typed报告/native来源/purge及当前授权。保原professional_previous、局部finding返工/完整复验和原计划。媒体观察、跨人私有候选、任意配对/自动DAG/私有便笺/向量检索/自动灰度未扩；新增第五批未共享部署。",
+      "boundary": "跟踪原作者task/generation/Run和有界事件/读取/候选/采用元数据，原六任务与36精确专业文字任务按真实注册和定义执行；原媒体授权/通道仅沿已支持范围。新增同作者同plan/target的professional.episode_writer方案→professional.script_reviewer交接，原offer/validate/accept_for_context签收不当读取/采用或关闭finding，接收者另行prepare/admit；严格原代次/Run/final完整typed报告/native来源/purge及当前授权。保原professional_previous、局部finding返工/完整复验和原计划。媒体观察、跨人私有候选、任意配对/自动DAG/私有便笺/向量检索/自动灰度未扩；第五批后端已有R07/R14兼容部署回执，本轮新源末补与完整专业UI不据此冒已部署/验收。",
       "basis": "同源专业上下文/读取/typed handoff与真实PG/App回执见2026-10-26-r07-main-harness-integration.md，中央knowledge→memory→plan→task顺序经受控红绿与邻近验证。专业写作方案不当canonical稿；后续显式原生episode.revise/recheck/CAS桥仍待。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/06-数据合同与实施验收.md",
@@ -15343,7 +15346,7 @@
       "acceptance": [
         "结构校验不当质量通过，旧运行不被新提示词覆盖"
       ],
-      "boundary": "已接不可变修订、原操作回执、head/activation独立CAS、校验/零模型stage/明确activate/disable/retire和旧版本activate回滚；真实v1/v2任务编译保各自专业prompt，人评/观察比较不当模型质量或自动选优。隔离PG/HTTP与真实页面已核，普通共享主站未部署，视觉待评阅。实际可执行为编剧、独立审校、导演三岗，六任务八项工具；导演新增只做文字场面/覆盖/分镜规划，未接媒体生成、实见观察或自动采用；36职责、3专项及8配方模板不授予新能力。知识/记忆检索、其余生产适配器、自动收费质量评测和灰度尚未接。旧Run不换版，unknown原ID、费用/采用和私有内容权限保持。",
+      "boundary": "当前主线已注册6项native及36项professional文字任务、46项文字操作，另3项仅用户确认的媒体授权操作；9岗10通道独立媒体仍沿各原适配/报价/明确确认。已有R07/R14各冻结时点的兼容部署回执，不能套作本轮新源已部署或完整专业UI已实页验。其余专业/旧flag0任务及旧或私有专业混合计划仍fresh开发者；新普通写作双岗v1另限结构化剧本、原候选、当前项目权限、定义/策略及原费用/采用/unknown闸门；导演文字规划不当媒体生成或实见。 不可变修订、head/activation双CAS、校验/零模型stage、明确启停/退役与旧版回滚保持；旧Run继续冻结原版，人评/观察比较不当商业模型质量、自动选优或灰度发布。",
       "basis": "2026-10-24 R-1023-07 原任务沿真实PG/HTTP/Runtime和页面串联验收，见15册及固定交接；专项有界不升级全部岗位执行。",
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/05-关系画布与开发者总览.md",
@@ -16054,7 +16057,7 @@
       "basis": "2026-10-25主站先完成36岗文字运行，再于06:01Z接同岗媒体。51项真实PG、兼容4项、Web44/类型/Vite及真实媒体UI通过；主站三宽202GET/0mutation/0pageerrors。313表仅限定日报心跳/租约和14→13空派生cache精确归因，原Run/attempt/holds/usage/源历史不变，8workflow无pending。主站320媒体特写仅露标题的局限保留；无商业模型制作调用、质量未实测。",
       "source": {
         "path": "docs/design/2026-10-25-professional-agent-runtime.md",
-        "line": 5,
+        "line": 7,
         "anchor": "开发者从主页面开发者中心的智能体目录，选同一岗位进入配置管理或运行此岗位。管理复用不可变修订、CAS、校验、零模型试装配及明确启用；运行只消费已启用配置，保存草案不启动。新增岗位不使用旧编剧fallback，也不受无关short_drama配方控制。"
       },
       "relations": [],
@@ -16158,7 +16161,7 @@
       "basis": "51项隔离真实PG、兼容4项、Web44/完整类型/Vite通过；实际HTTP与本地供应商PNG/WAV/MP4原件、精确Meter、5份真实文件及预览播放、丢准入回执仅GET、停用/重新启用、无票据unknown、原speech票据resume取回、导航及401/403保稿全部通过。兼容前端905输入/899原字节/3改3新、保全246旧非index资源；2026-10-25 06:01Z主站切换后202GET/0mutation/0pageerrors及三宽核对通过。313表仅5份日报限定心跳/租约和14→13空派生cache精确归因，原Run/attempt/holds/usage/源历史不变，8workflow无pending。",
       "source": {
         "path": "docs/design/2026-10-25-professional-agent-runtime.md",
-        "line": 64,
+        "line": 66,
         "anchor": "| 接入 | `/runtime/developer-agent-media/v1`的policy、prepare、prepares原ID读取、admit和runs原ID读取，沿原准备表和Run出站链，无新表/迁移。明确确认固定配置、来源、精确报价后才准入；新派发在Meter后再次核developer、原定义、源、参考素材及供应商配置。 |"
       },
       "relations": [
@@ -18583,7 +18586,7 @@
       "boundary": "只读检查不自动合并或部署，不发现未推送的其他机器内容，不把ACK字段当真机证明。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 11,
+        "line": 13,
         "anchor": "2026-10-27，R-1027-01 / R-1027-02 / R-1026-07：仓库同步新增统一排程与plan:validate/plan:check，追踪完整ref+SHA、下一步、超期、源码ACK与页面证据；首页/作品类型/创作条恢复单行六控件，权限/引用/进度进加号，原草稿、历史与技能保持。新增两项有边界，实际检查/双机源码接收/兼容页面发布分别按[本轮审查](../handoffs/2026-10-27-integration-review.md)回读；原业务五档不批量升档，原两机脏树与费用/采用/unknown保持。"
       },
       "parentKey": "c80abf024a35898e",
@@ -18614,7 +18617,7 @@
       "boundary": "仅布局与入口，不开放自动生成、费用或采用；视觉待用户评阅。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 11,
+        "line": 13,
         "anchor": "2026-10-27，R-1027-01 / R-1027-02 / R-1026-07：仓库同步新增统一排程与plan:validate/plan:check，追踪完整ref+SHA、下一步、超期、源码ACK与页面证据；首页/作品类型/创作条恢复单行六控件，权限/引用/进度进加号，原草稿、历史与技能保持。新增两项有边界，实际检查/双机源码接收/兼容页面发布分别按[本轮审查](../handoffs/2026-10-27-integration-review.md)回读；原业务五档不批量升档，原两机脏树与费用/采用/unknown保持。"
       },
       "parentKey": "226578e12bcb0f52",
@@ -18641,7 +18644,7 @@
         "默认均false、普通owner/bearer拒绝、CAS冲突不覆盖、关闭再开旧码失效"
       ],
       "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
-      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4558Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
       "source": {
         "path": "docs/design/2026-10-26-email-phone-login.md",
         "line": 39,
@@ -18671,7 +18674,7 @@
         "正确用途/用户/地址、一人每渠道一个、唯一归属、替换解除撤销旧码"
       ],
       "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
-      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4558Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
       "source": {
         "path": "docs/design/2026-10-26-email-phone-login.md",
         "line": 44,
@@ -18707,7 +18710,7 @@
         "无自动注册合并、验证码一次消费、错误过期重放拒绝、原密码保留"
       ],
       "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
-      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4558Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
       "source": {
         "path": "docs/design/2026-10-26-email-phone-login.md",
         "line": 41,
@@ -18743,7 +18746,7 @@
         "多进程限流、重发不清失败次数、未知不重发、响应不泄漏OTP或凭据"
       ],
       "boundary": "R-1026-09已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
-      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4558Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
+      "basis": "R-1026-09最终固定合并树：data19/HTTP26含子例零失败跳过、55本地TLS投递、17浏览器、普通页面七组整链；4560Web/385CLI及2832构建通过。仅发送mock，5次模拟发送/0模型Run，最终双开关false；成员ID/revision冻结及共用密码失败预算保持。",
       "source": {
         "path": "docs/design/2026-10-26-email-phone-login.md",
         "line": 40,
@@ -23802,7 +23805,7 @@
       "boundary": "更改默认与替换已有文字是两种动作。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 94,
+        "line": 96,
         "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
       },
       "basis": "现状文档",
@@ -23860,7 +23863,7 @@
       "boundary": "符号来自现有字体，不是彩色图片表情素材库。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 94,
+        "line": 96,
         "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
       },
       "basis": "现状文档",
@@ -23889,7 +23892,7 @@
       "boundary": "当前只使用已授权字体里的十个符号。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 94,
+        "line": 96,
         "anchor": "| 字体与表情 | 能走 | 无衬线和衬线两套已授权字体。十个符号放成文字层。项目默认只影响新文字 | 彩色表情不用 |"
       },
       "basis": "现状文档",
@@ -25079,7 +25082,7 @@
       "boundary": "不等于对应时长的实际视频已生成。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 110,
+        "line": 112,
         "anchor": "| 分镜与连续性 | 有边界 | 30 秒 6 镜、60 秒 12 镜、90 秒或电影 15 镜、点名视频 4 镜。重排不改身份，`filmContinuity` 不完整拒绝；专项新工程四张参考已审阅采用，按真实档位单项派发 | 原30秒文件创意连续性未过，新30秒六镜与仅C3仍复验中；旧三未知待核账。600秒十段与技术合成有专项，真实10分钟作品未通过 |"
       },
       "basis": "现状文档",
@@ -25318,7 +25321,7 @@
       "boundary": "开启智能引用不允许猜站位或伪造不存在的素材。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 111,
+        "line": 113,
         "anchor": "| 参考引用 | 有边界 | 人物、场景、道具实际参考合计最多3张；道具沿本镜confirmed fixed绑定、当前人工采用Take和原SHA进入普通/typed镜头。完整空集、改版/缺源/解绑及计费等待后的首次派发复核已接，unknown只读原ID | 共享服务未升级，收费视觉质量未验；直接原分集子工程的道具原件引用已接，其他跨工程/导入/分叉不自动授权。蒙版、深度、姿态、尾帧的专用端口不因此放开 |"
       },
       "basis": "现状文档",
@@ -25405,7 +25408,7 @@
       "boundary": "是专项与代码门禁，不表示普通成片按钮已放开。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 112,
+        "line": 114,
         "anchor": "| 首帧视频 | 有边界 | 有已采用首帧、绑定和摘要一致时，可以提交 `adaptive`。选中的视频型号写入这次请求。没有首帧不发。单独送 `adaptive` 不发 | 普通入口不能把这条写成已经放开的成片按钮。30 秒授权链不能当成日常按钮 |"
       },
       "basis": "现状文档",
@@ -25723,7 +25726,7 @@
       "boundary": "文档明确尚未按角色分开，未核定具体实现。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 114,
+        "line": 116,
         "anchor": "| 配音 | 有边界 | 一句一项。已有画面时只写字幕。确认按字符预估 | 默认声线还没按角色分开。整轨采用和上传自己的配音还没按短剧交付 |"
       },
       "basis": "现状文档",
@@ -26338,7 +26341,7 @@
       "boundary": "代表视口已检查，完整媒体矩阵与视觉评阅仍待完成。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 124,
+        "line": 126,
         "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | R-1024-03补320操作栏局部滚动、完整44px焦点目标和内侧焦点环，三宽双视图与原稿保持已核；R-1024-04原图标R12撞号已校正，122图标与真实组件语义合入独立集成版，79专项和组件三宽通过，未共享部署、视觉待评阅； 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
       },
       "basis": "现状文档",
@@ -26367,7 +26370,7 @@
       "boundary": "代表检查不等于全部短屏与内容组合均通过。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 124,
+        "line": 126,
         "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | R-1024-03补320操作栏局部滚动、完整44px焦点目标和内侧焦点环，三宽双视图与原稿保持已核；R-1024-04原图标R12撞号已校正，122图标与真实组件语义合入独立集成版，79专项和组件三宽通过，未共享部署、视觉待评阅； 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
       },
       "basis": "现状文档",
@@ -26454,7 +26457,7 @@
       "boundary": "尚待用户评阅；截图或自动检查不能替代认可。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 124,
+        "line": 126,
         "anchor": "| 画布控件与前端设计规范（R-1020-11） | 有边界 | R-1024-03补320操作栏局部滚动、完整44px焦点目标和内侧焦点环，三宽双视图与原稿保持已核；R-1024-04原图标R12撞号已校正，122图标与真实组件语义合入独立集成版，79专项和组件三宽通过，未共享部署、视觉待评阅； 顶栏分组、工具条、节点输入与菜单、对话、资产和辅助面板统一共享 token；正文16px、标签13px、说明12px，窄屏独立滚动与触控目标见 [规范](2026-10-20-canvas-frontend-design.md) | 桌面、390px与320px代表状态已检查；完整媒体内容矩阵和用户视觉评阅尚待完成。未开放新的生成或成片能力 |"
       },
       "basis": "现状文档",
@@ -26541,7 +26544,7 @@
       "boundary": "入口视觉仍待评阅，放节点不等于生成媒体。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 126,
+        "line": 128,
         "anchor": "| 故事板与工作流 | 能走 | 新空白默认全宽故事板。空白工作流五个入口放下对应节点，不打开右侧对话。切换看法不改坐标、不触发生成。点空白或 Esc 取消选择，不跳到第一张卡。各块走到哪看 [画布各部分进度](2026-10-20-canvas-progress.md) | 10 月 18 日的视觉还等评阅 |"
       },
       "basis": "现状文档",
@@ -28901,7 +28904,7 @@
       "boundary": "登录后的首页和空白画布已点过。节点底栏菜单和手机宽度没再点。确认框不跟着外面的点击关掉。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 125,
+        "line": 127,
         "anchor": "| 弹出卡片关闭（R-1021-08） | 有边界 | 技能、模型、权限、创作模式、添加节点和同类浮层，点空白或其他控件会收起；点卡片内部保持打开 | 登录后的首页和空白画布已点过技能卡片、创作模式和风格菜单。节点底栏菜单和手机宽度没再点。确认框不跟着外面的点击关掉，不因此放开生成或成片 |"
       },
       "basis": "R-1021-08",
@@ -32625,7 +32628,7 @@
         "未存在的上游产物不得预造digest或批准；真实产物出现后沿原prepare/admit分阶段绑定。",
         "目录注册、当前定义启用、可读模态、制作与实际观察分开；并发1和最多16项保持。"
       ],
-      "boundary": "通用计划未接，不扩原并发1、最多16项或任何工具/费用授权。",
+      "boundary": "原普通文字页已接1–16步有限依赖计划零业务写核对，真实原产物才能解锁明确单步prepare/admit；当前适配episode.draft/revise及有原writer产物的script.audit，返工/复验/导演仍从原入口。专业/媒体计划与自动通用DAG调度未接，不扩并发1、16项或任何费用批准。",
       "relations": [
         {
           "targetId": "D-HARN-002",
@@ -32662,7 +32665,7 @@
         "同一版本从首到尾的覆盖才可称已读全文；换版本、缺页或来源撤权停止对应部分。",
         "摘要保覆盖/原文指针/未决与unknown，保留现有Context快照和各入口许可，不自动升级为记忆或授权。"
       ],
-      "boundary": "共享主台未部署；旧概览是预览，结构化剧本/声音与媒体像素明确notRead；不把本页结束当全文或摘要授权。",
+      "boundary": "原首批未共享部署为历史；后续R14固定后端兼容部署与当前页面/新源末补验收分列；旧概览是预览，结构化剧本/声音与媒体像素明确notRead；不把本页结束当全文或摘要授权。",
       "relations": [
         {
           "targetId": "D-HARN-004",
@@ -32699,7 +32702,7 @@
         "模型回复已持久化后丢spool不重调模型；成功回执、原child与operation身份保持。",
         "副作用缺回执或供应商结果未知只查原调用；第六步非法ToolCall本地停点，不补第七次收费。"
       ],
-      "boundary": "共享主台未部署；旧0保原策略且仍核撤权，未知策略停止；SQL/传输不确定保原reply，不把未知重新派发或声称外部exactly-once。",
+      "boundary": "原首批未共享部署为历史；后续R14固定后端兼容部署与当前页面/新源末补验收分列；旧0保原策略且仍核撤权，未知策略停止；SQL/传输不确定保原reply，不把未知重新派发或声称外部exactly-once。",
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-23-创作团队系统/17-智能体运行闭环与持续改进.md",
@@ -33148,7 +33151,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。下一个同品牌项目自动继承，按品牌导出",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 215,
+        "line": 217,
         "anchor": "| 品牌母版 | `031` | 下一个同品牌项目自动继承，按品牌导出 |"
       },
       "relations": [
@@ -33184,7 +33187,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。下一个同品牌项目自动继承，按品牌导出",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 215,
+        "line": 217,
         "anchor": "| 品牌母版 | `031` | 下一个同品牌项目自动继承，按品牌导出 |"
       },
       "relations": [
@@ -33220,7 +33223,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。下一个同品牌项目自动继承，按品牌导出",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 215,
+        "line": 217,
         "anchor": "| 品牌母版 | `031` | 下一个同品牌项目自动继承，按品牌导出 |"
       },
       "relations": [],
@@ -33250,7 +33253,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。视角、表情、服装分开制作。官方角色库仍是空态",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 216,
+        "line": 218,
         "anchor": "| 角色资产包 | 控件合同写明未实现 | 视角、表情、服装分开制作。官方角色库仍是空态 |"
       },
       "relations": [
@@ -33286,7 +33289,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。视角、表情、服装分开制作。官方角色库仍是空态",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 216,
+        "line": 218,
         "anchor": "| 角色资产包 | 控件合同写明未实现 | 视角、表情、服装分开制作。官方角色库仍是空态 |"
       },
       "relations": [
@@ -33322,7 +33325,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。视角、表情、服装分开制作。官方角色库仍是空态",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 216,
+        "line": 218,
         "anchor": "| 角色资产包 | 控件合同写明未实现 | 视角、表情、服装分开制作。官方角色库仍是空态 |"
       },
       "relations": [],
@@ -33352,7 +33355,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。底栏画质、清晰度、背景只展示，不等于这套调整栈",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 217,
+        "line": 219,
         "anchor": "| 调整栈、重打光与全景 | 无对应入口 | 底栏画质、清晰度、背景只展示，不等于这套调整栈 |"
       },
       "relations": [
@@ -33388,7 +33391,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。底栏画质、清晰度、背景只展示，不等于这套调整栈",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 217,
+        "line": 219,
         "anchor": "| 调整栈、重打光与全景 | 无对应入口 | 底栏画质、清晰度、背景只展示，不等于这套调整栈 |"
       },
       "relations": [
@@ -33424,7 +33427,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。底栏画质、清晰度、背景只展示，不等于这套调整栈",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 217,
+        "line": 219,
         "anchor": "| 调整栈、重打光与全景 | 无对应入口 | 底栏画质、清晰度、背景只展示，不等于这套调整栈 |"
       },
       "relations": [],
@@ -33454,7 +33457,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 218,
+        "line": 220,
         "anchor": "| 拉片 | `065`、`066` | 按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里 |"
       },
       "relations": [
@@ -33490,7 +33493,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 218,
+        "line": 220,
         "anchor": "| 拉片 | `065`、`066` | 按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里 |"
       },
       "relations": [
@@ -33526,7 +33529,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 218,
+        "line": 220,
         "anchor": "| 拉片 | `065`、`066` | 按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里 |"
       },
       "relations": [],
@@ -33556,7 +33559,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。智能剪辑入口不做纸上剪辑",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 219,
+        "line": 221,
         "anchor": "| 转录与文字剪辑 | 纸上剪辑仍是图稿 | 智能剪辑入口不做纸上剪辑 |"
       },
       "relations": [
@@ -33592,7 +33595,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。智能剪辑入口不做纸上剪辑",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 219,
+        "line": 221,
         "anchor": "| 转录与文字剪辑 | 纸上剪辑仍是图稿 | 智能剪辑入口不做纸上剪辑 |"
       },
       "relations": [
@@ -33628,7 +33631,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。智能剪辑入口不做纸上剪辑",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 219,
+        "line": 221,
         "anchor": "| 转录与文字剪辑 | 纸上剪辑仍是图稿 | 智能剪辑入口不做纸上剪辑 |"
       },
       "relations": [],
@@ -33658,7 +33661,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。从成片一句回到原片位置",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 220,
+        "line": 222,
         "anchor": "| 长视频再剪 | `074` 到 `076` | 从成片一句回到原片位置 |"
       },
       "relations": [
@@ -33694,7 +33697,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。从成片一句回到原片位置",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 220,
+        "line": 222,
         "anchor": "| 长视频再剪 | `074` 到 `076` | 从成片一句回到原片位置 |"
       },
       "relations": [
@@ -33730,7 +33733,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。从成片一句回到原片位置",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 220,
+        "line": 222,
         "anchor": "| 长视频再剪 | `074` 到 `076` | 从成片一句回到原片位置 |"
       },
       "relations": [],
@@ -33760,7 +33763,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。说话人、纸上剪辑",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 221,
+        "line": 223,
         "anchor": "| 访谈与播客 | `073` 到 `075` | 说话人、纸上剪辑 |"
       },
       "relations": [
@@ -33796,7 +33799,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。说话人、纸上剪辑",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 221,
+        "line": 223,
         "anchor": "| 访谈与播客 | `073` 到 `075` | 说话人、纸上剪辑 |"
       },
       "relations": [
@@ -33832,7 +33835,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。说话人、纸上剪辑",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 221,
+        "line": 223,
         "anchor": "| 访谈与播客 | `073` 到 `075` | 说话人、纸上剪辑 |"
       },
       "relations": [],
@@ -33862,7 +33865,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。深度、姿态、首帧尾帧分槽",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 222,
+        "line": 224,
         "anchor": "| 声音分离、混音与控制材料 | 无这些端口 | 深度、姿态、首帧尾帧分槽 |"
       },
       "relations": [
@@ -33898,7 +33901,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。深度、姿态、首帧尾帧分槽",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 222,
+        "line": 224,
         "anchor": "| 声音分离、混音与控制材料 | 无这些端口 | 深度、姿态、首帧尾帧分槽 |"
       },
       "relations": [
@@ -33934,7 +33937,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。深度、姿态、首帧尾帧分槽",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 222,
+        "line": 224,
         "anchor": "| 声音分离、混音与控制材料 | 无这些端口 | 深度、姿态、首帧尾帧分槽 |"
       },
       "relations": [],
@@ -33964,7 +33967,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。可拖的分割线。首页「九宫格分镜」只是技能提示词",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 223,
+        "line": 225,
         "anchor": "| 宫格 | 无 | 可拖的分割线。首页「九宫格分镜」只是技能提示词 |"
       },
       "relations": [
@@ -34000,7 +34003,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。可拖的分割线。首页「九宫格分镜」只是技能提示词",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 223,
+        "line": 225,
         "anchor": "| 宫格 | 无 | 可拖的分割线。首页「九宫格分镜」只是技能提示词 |"
       },
       "relations": [
@@ -34036,7 +34039,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。可拖的分割线。首页「九宫格分镜」只是技能提示词",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 223,
+        "line": 225,
         "anchor": "| 宫格 | 无 | 可拖的分割线。首页「九宫格分镜」只是技能提示词 |"
       },
       "relations": [],
@@ -34066,7 +34069,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。页格、气泡、格转",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 224,
+        "line": 226,
         "anchor": "| 漫画 | `070`、`071` | 页格、气泡、格转 |"
       },
       "relations": [
@@ -34102,7 +34105,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。页格、气泡、格转",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 224,
+        "line": 226,
         "anchor": "| 漫画 | `070`、`071` | 页格、气泡、格转 |"
       },
       "relations": [
@@ -34138,7 +34141,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。页格、气泡、格转",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 224,
+        "line": 226,
         "anchor": "| 漫画 | `070`、`071` | 页格、气泡、格转 |"
       },
       "relations": [],
@@ -34168,7 +34171,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。首页「音乐 MV」只建项目",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 225,
+        "line": 227,
         "anchor": "| 音乐 MV | 无单独合同目录 | 首页「音乐 MV」只建项目 |"
       },
       "relations": [
@@ -34204,7 +34207,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。首页「音乐 MV」只建项目",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 225,
+        "line": 227,
         "anchor": "| 音乐 MV | 无单独合同目录 | 首页「音乐 MV」只建项目 |"
       },
       "relations": [
@@ -34240,7 +34243,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。首页「音乐 MV」只建项目",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 225,
+        "line": 227,
         "anchor": "| 音乐 MV | 无单独合同目录 | 首页「音乐 MV」只建项目 |"
       },
       "relations": [],
@@ -34270,7 +34273,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前字幕导出只是 SRT",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 226,
+        "line": 228,
         "anchor": "| 动态包装 | 无 | 当前字幕导出只是 SRT |"
       },
       "relations": [
@@ -34306,7 +34309,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前字幕导出只是 SRT",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 226,
+        "line": 228,
         "anchor": "| 动态包装 | 无 | 当前字幕导出只是 SRT |"
       },
       "relations": [
@@ -34342,7 +34345,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前字幕导出只是 SRT",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 226,
+        "line": 228,
         "anchor": "| 动态包装 | 无 | 当前字幕导出只是 SRT |"
       },
       "relations": [],
@@ -34372,7 +34375,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有课程交付。热梗知识库不代替课程",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 227,
+        "line": 229,
         "anchor": "| 课程与讲解 | `068` 研究方法 | 没有课程交付。热梗知识库不代替课程 |"
       },
       "relations": [
@@ -34408,7 +34411,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有课程交付。热梗知识库不代替课程",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 227,
+        "line": 229,
         "anchor": "| 课程与讲解 | `068` 研究方法 | 没有课程交付。热梗知识库不代替课程 |"
       },
       "relations": [
@@ -34444,7 +34447,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有课程交付。热梗知识库不代替课程",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 227,
+        "line": 229,
         "anchor": "| 课程与讲解 | `068` 研究方法 | 没有课程交付。热梗知识库不代替课程 |"
       },
       "relations": [],
@@ -34474,7 +34477,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有系列正史，也没有这套翻译",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 228,
+        "line": 230,
         "anchor": "| 系列正史与多语言 | `069` 到 `072` | 没有系列正史，也没有这套翻译 |"
       },
       "relations": [
@@ -34510,7 +34513,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有系列正史，也没有这套翻译",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 228,
+        "line": 230,
         "anchor": "| 系列正史与多语言 | `069` 到 `072` | 没有系列正史，也没有这套翻译 |"
       },
       "relations": [
@@ -34546,7 +34549,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有系列正史，也没有这套翻译",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 228,
+        "line": 230,
         "anchor": "| 系列正史与多语言 | `069` 到 `072` | 没有系列正史，也没有这套翻译 |"
       },
       "relations": [],
@@ -34576,7 +34579,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。首页「游戏买量」只建项目",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 229,
+        "line": 231,
         "anchor": "| 游戏素材 | 无 | 首页「游戏买量」只建项目 |"
       },
       "relations": [
@@ -34612,7 +34615,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。首页「游戏买量」只建项目",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 229,
+        "line": 231,
         "anchor": "| 游戏素材 | 无 | 首页「游戏买量」只建项目 |"
       },
       "relations": [
@@ -34648,7 +34651,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。首页「游戏买量」只建项目",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 229,
+        "line": 231,
         "anchor": "| 游戏素材 | 无 | 首页「游戏买量」只建项目 |"
       },
       "relations": [],
@@ -34678,7 +34681,7 @@
       "boundary": "本细项的分层动画普通生产链尚未交付；UGC口型工具/API/候选页与技术小样已有各自版本证据，不等于声音口型片段与分层动画联动、动态商业质量或成片通过。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 230,
+        "line": 232,
         "anchor": "| 分层动画与口型 | UGC口型工具/API/候选页源码与技术小样分版本已有；分层动画未接 | 动态商业口型质量、分层动画及普通交付仍待，不能用候选页或一技术样例代替 |"
       },
       "relations": [
@@ -34714,7 +34717,7 @@
       "boundary": "本细项的分层动画普通生产链尚未交付；UGC口型工具/API/候选页与技术小样已有各自版本证据，不等于声音口型片段与分层动画联动、动态商业质量或成片通过。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 230,
+        "line": 232,
         "anchor": "| 分层动画与口型 | UGC口型工具/API/候选页源码与技术小样分版本已有；分层动画未接 | 动态商业口型质量、分层动画及普通交付仍待，不能用候选页或一技术样例代替 |"
       },
       "relations": [
@@ -34750,7 +34753,7 @@
       "boundary": "本细项的分层动画普通生产链尚未交付；UGC口型工具/API/候选页与技术小样已有各自版本证据，不等于声音口型片段与分层动画联动、动态商业质量或成片通过。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 230,
+        "line": 232,
         "anchor": "| 分层动画与口型 | UGC口型工具/API/候选页源码与技术小样分版本已有；分层动画未接 | 动态商业口型质量、分层动画及普通交付仍待，不能用候选页或一技术样例代替 |"
       },
       "relations": [],
@@ -34780,7 +34783,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。短剧逐句配音和 SRT 不走这套方法页",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 231,
+        "line": 233,
         "anchor": "| 旁白方法 | 方法合同在 | 短剧逐句配音和 SRT 不走这套方法页 |"
       },
       "relations": [
@@ -34816,7 +34819,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。短剧逐句配音和 SRT 不走这套方法页",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 231,
+        "line": 233,
         "anchor": "| 旁白方法 | 方法合同在 | 短剧逐句配音和 SRT 不走这套方法页 |"
       },
       "relations": [
@@ -34852,7 +34855,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。短剧逐句配音和 SRT 不走这套方法页",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 231,
+        "line": 233,
         "anchor": "| 旁白方法 | 方法合同在 | 短剧逐句配音和 SRT 不走这套方法页 |"
       },
       "relations": [],
@@ -34882,7 +34885,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有作者台。首页技能不读发布版本",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 232,
+        "line": 234,
         "anchor": "| 提示词作者台与实验 | `033` 到 `035` | 没有作者台。首页技能不读发布版本 |"
       },
       "relations": [
@@ -34918,7 +34921,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有作者台。首页技能不读发布版本",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 232,
+        "line": 234,
         "anchor": "| 提示词作者台与实验 | `033` 到 `035` | 没有作者台。首页技能不读发布版本 |"
       },
       "relations": [
@@ -34954,7 +34957,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。没有作者台。首页技能不读发布版本",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 232,
+        "line": 234,
         "anchor": "| 提示词作者台与实验 | `033` 到 `035` | 没有作者台。首页技能不读发布版本 |"
       },
       "relations": [],
@@ -34984,7 +34987,7 @@
       "boundary": "通用SkillInvocation/方法作者与普通结果恢复链仍未交付；普通manual只准备工程并停住，三项专用创作技能沿原明示生成及待审采用，不据这些专项开放通用调用。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 233,
+        "line": 235,
         "anchor": "| 制作方法与 Skill | 启用和调用合同在 | 普通manual只准备工程，三项专用技能沿明示生成/待审采用；通用方法调用与作者台仍未接 |"
       },
       "relations": [
@@ -35020,7 +35023,7 @@
       "boundary": "通用SkillInvocation/方法作者与普通结果恢复链仍未交付；普通manual只准备工程并停住，三项专用创作技能沿原明示生成及待审采用，不据这些专项开放通用调用。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 233,
+        "line": 235,
         "anchor": "| 制作方法与 Skill | 启用和调用合同在 | 普通manual只准备工程，三项专用技能沿明示生成/待审采用；通用方法调用与作者台仍未接 |"
       },
       "relations": [
@@ -35056,7 +35059,7 @@
       "boundary": "通用SkillInvocation/方法作者与普通结果恢复链仍未交付；普通manual只准备工程并停住，三项专用创作技能沿原明示生成及待审采用，不据这些专项开放通用调用。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 233,
+        "line": 235,
         "anchor": "| 制作方法与 Skill | 启用和调用合同在 | 普通manual只准备工程，三项专用技能沿明示生成/待审采用；通用方法调用与作者台仍未接 |"
       },
       "relations": [],
@@ -35086,7 +35089,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 234,
+        "line": 236,
         "anchor": "| 记忆与上下文 | `053` | 同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体 |"
       },
       "relations": [
@@ -35122,7 +35125,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 234,
+        "line": 236,
         "anchor": "| 记忆与上下文 | `053` | 同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体 |"
       },
       "relations": [
@@ -35158,7 +35161,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 234,
+        "line": 236,
         "anchor": "| 记忆与上下文 | `053` | 同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体 |"
       },
       "relations": [],
@@ -35188,7 +35191,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前采用只是选中一条候选。外部审阅链接不做",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 235,
+        "line": 237,
         "anchor": "| 创作决定与评议 | 合同在 | 当前采用只是选中一条候选。外部审阅链接不做 |"
       },
       "relations": [
@@ -35224,7 +35227,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前采用只是选中一条候选。外部审阅链接不做",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 235,
+        "line": 237,
         "anchor": "| 创作决定与评议 | 合同在 | 当前采用只是选中一条候选。外部审阅链接不做 |"
       },
       "relations": [
@@ -35260,7 +35263,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前采用只是选中一条候选。外部审阅链接不做",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 235,
+        "line": 237,
         "anchor": "| 创作决定与评议 | 合同在 | 当前采用只是选中一条候选。外部审阅链接不做 |"
       },
       "relations": [],
@@ -35290,7 +35293,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。生成权限停在手动。不代做自动采用",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 236,
+        "line": 238,
         "anchor": "| 自动化与多卡助手 | 规则在 | 生成权限停在手动。不代做自动采用 |"
       },
       "relations": [
@@ -35326,7 +35329,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。生成权限停在手动。不代做自动采用",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 236,
+        "line": 238,
         "anchor": "| 自动化与多卡助手 | 规则在 | 生成权限停在手动。不代做自动采用 |"
       },
       "relations": [
@@ -35362,7 +35365,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。生成权限停在手动。不代做自动采用",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 236,
+        "line": 238,
         "anchor": "| 自动化与多卡助手 | 规则在 | 生成权限停在手动。不代做自动采用 |"
       },
       "relations": [],
@@ -35392,7 +35395,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。浏览器片场没有场景版本、第二机位和往返",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 237,
+        "line": 239,
         "anchor": "| 三维导演台与外部往返 | 规格在 | 浏览器片场没有场景版本、第二机位和往返 |"
       },
       "relations": [
@@ -35428,7 +35431,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。浏览器片场没有场景版本、第二机位和往返",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 237,
+        "line": 239,
         "anchor": "| 三维导演台与外部往返 | 规格在 | 浏览器片场没有场景版本、第二机位和往返 |"
       },
       "relations": [
@@ -35464,7 +35467,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。浏览器片场没有场景版本、第二机位和往返",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 237,
+        "line": 239,
         "anchor": "| 三维导演台与外部往返 | 规格在 | 浏览器片场没有场景版本、第二机位和往返 |"
       },
       "relations": [],
@@ -35494,7 +35497,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前时间线是粗剪",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 238,
+        "line": 240,
         "anchor": "| 专业剪辑 | 规格在 | 当前时间线是粗剪 |"
       },
       "relations": [
@@ -35530,7 +35533,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前时间线是粗剪",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 238,
+        "line": 240,
         "anchor": "| 专业剪辑 | 规格在 | 当前时间线是粗剪 |"
       },
       "relations": [
@@ -35566,7 +35569,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。当前时间线是粗剪",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 238,
+        "line": 240,
         "anchor": "| 专业剪辑 | 规格在 | 当前时间线是粗剪 |"
       },
       "relations": [],
@@ -35596,7 +35599,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。本批性能已按独立实测更新，不能推定备份时间点或物理跨机恢复已验 另接D-BVR-001所提供清单的素材字节核验，不能据此升格本项完整备份时间点或可恢复证明。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 239,
+        "line": 241,
         "anchor": "| 备份、恢复与性能 | 完整备份时间点仍未采集；另有provided-index本地素材字节核验原回执，不当备份/覆盖/可恢复证明 | d278候选200实体/500完整SVG路径严格两组ABBA已完成，8suite/24三宽轮全PASS，0补样/写/错误；B四轮选择DOM p95范围1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms，原A201包与B201包不重建调样，603包文件/931源/40旧320原件0漂移。此前320初轮202.4ms和反序96.1ms原件保留，不归因或销案；新稳定性仅本固定窗口，不当C08/1000对象3000关系/实体手机或长媒体验收，DOM与第二RAF分列，见[性能交接](../handoffs/R-1024-03-canvas-structure-performance.md) |"
       },
       "relations": [
@@ -35632,7 +35635,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。本批性能已按独立实测更新，不能推定备份时间点或物理跨机恢复已验",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 239,
+        "line": 241,
         "anchor": "| 备份、恢复与性能 | 完整备份时间点仍未采集；另有provided-index本地素材字节核验原回执，不当备份/覆盖/可恢复证明 | d278候选200实体/500完整SVG路径严格两组ABBA已完成，8suite/24三宽轮全PASS，0补样/写/错误；B四轮选择DOM p95范围1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms，原A201包与B201包不重建调样，603包文件/931源/40旧320原件0漂移。此前320初轮202.4ms和反序96.1ms原件保留，不归因或销案；新稳定性仅本固定窗口，不当C08/1000对象3000关系/实体手机或长媒体验收，DOM与第二RAF分列，见[性能交接](../handoffs/R-1024-03-canvas-structure-performance.md) |"
       },
       "relations": [
@@ -35668,7 +35671,7 @@
       "boundary": "当前生产App静态GET夹具已测实际卡/线路与输入至DOM/第二RAF上界；桌面与390改善，320尾延迟不稳定，未称C08、媒体长时资源或共享主台达标。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 239,
+        "line": 241,
         "anchor": "| 备份、恢复与性能 | 完整备份时间点仍未采集；另有provided-index本地素材字节核验原回执，不当备份/覆盖/可恢复证明 | d278候选200实体/500完整SVG路径严格两组ABBA已完成，8suite/24三宽轮全PASS，0补样/写/错误；B四轮选择DOM p95范围1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms，原A201包与B201包不重建调样，603包文件/931源/40旧320原件0漂移。此前320初轮202.4ms和反序96.1ms原件保留，不归因或销案；新稳定性仅本固定窗口，不当C08/1000对象3000关系/实体手机或长媒体验收，DOM与第二RAF分列，见[性能交接](../handoffs/R-1024-03-canvas-structure-performance.md) |"
       },
       "relations": [],
@@ -35698,7 +35701,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。09 到 12 仍未按那篇开工",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 240,
+        "line": 242,
         "anchor": "| AI 原生整包 | 个人智能体、固定媒体检查和 CLI 后来各自接通 | 09 到 12 仍未按那篇开工 |"
       },
       "relations": [
@@ -35734,7 +35737,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。09 到 12 仍未按那篇开工",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 240,
+        "line": 242,
         "anchor": "| AI 原生整包 | 个人智能体、固定媒体检查和 CLI 后来各自接通 | 09 到 12 仍未按那篇开工 |"
       },
       "relations": [
@@ -35770,7 +35773,7 @@
       "boundary": "当前没有这条操作的普通页面交付；原表的迁移、接口或规格描述不等于本细项已可用。09 到 12 仍未按那篇开工",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 240,
+        "line": 242,
         "anchor": "| AI 原生整包 | 个人智能体、固定媒体检查和 CLI 后来各自接通 | 09 到 12 仍未按那篇开工 |"
       },
       "relations": [],
@@ -35800,7 +35803,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -35830,7 +35833,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -35860,7 +35863,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -35890,7 +35893,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -35920,7 +35923,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -35950,7 +35953,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -35980,7 +35983,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -36010,7 +36013,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -36040,7 +36043,7 @@
       "boundary": "当前明确不做。不能仅因已有相近接口或低优先级就开工。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 246,
+        "line": 248,
         "anchor": "所有权移交、外部审阅链接、分享后远程改工程、手机应用、远程部署、自研大模型、模板市场、插件市场、多人同时编辑和真实光标。同一套网页的窄屏、成员邀请、密钥和社区公开作品已经单列，不要混进这一档。"
       },
       "relations": [],
@@ -36268,7 +36271,7 @@
       "reason": "先对齐远程，再在这一轮结束后提交并推送",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 50,
+        "line": 52,
         "anchor": "| 仓库同步 | 能走 | R-1027-01：统一排程、完整ref/SHA审查与源码ACK/页面证据分别检查，新增能力有边界，当前执行入口见[开发计划](../development/README.md)。R-1026-06：本机主页面旧共享Vite与任务源码分离，新增统一前端交付/实际版本核对和受控UI源码更新；只保已核API兼容范围，不把各会话预览当主站。R-1026-04：本机和 qianye@10.88.0.6 已安装同版两项 Codex 设计技能并通过字节校验；开发工具安装有边界，具体设计效果尚未实测，不改变产品技能模块。R-1026-01开发环境接入有边界：两机已装CodeGraph1.6.2 CLI/Codex MCP并通过握手/工具发现，配置已备份、遥测关闭；用户随后明确建立索引，现为本机原目录/当前主线工作树及远端真实ORAFO构建各自本地代码图，三个目录索引均 complete，真实源码查询通过，本机当前图 MCP 查询也通过。索引/配置留各机并显式排除独立仓库/数据产物，includeIgnored为空，保原WIP/index/hooks/服务；安装未索引时点保历史，既有Codex会话重连另验，见[原固定交接](../handoffs/R-1026-01-codegraph-install.md)。本项不改变本模块原进度或业务权限。R-1023-05研发复验能走：原1443个Go条件跳过及4个CLI条件跳过按唯一身份均有实际非skip PASS；旧Linux全量4661 PASS/53 FAIL/16 SKIP原记录保留，53条失败已在新冻结源码4c60976d逐项fresh解决。新源82个顶层/11包及原10个失败子项实际PASS，新专项事件201 PASS/0 FAIL/0 SKIP；S3专项14 PASS/0 FAIL/0 SKIP，原Run两代worker各有真实SIGKILL和Wait回收证明。 仅本轮已批两图/TTS/ASR恰4次实际POST，候选未采用且不追加；按已核单价估算¥0.3277，供应商最终账单未核。 旧2674/1443/0保留为历史；不当产品按钮/共享部署或未列场景已验。R-1023-03已保全原文件/index后整合本地有效源码与文档、解除memory残留UU，GitHub交付0e4f118a与原master快进回读一致，tracked/暂存清洁；日志288条保全。R-1023-02日常唯一origin为https://github.com/SKYMIRRORA/orafo.git，fetch/push均GitHub、默认origin/simple、master上游origin/master；仓库级统一身份skymirrora / hrqqianye@163.com已确认。R-1020-40开发前同步、开发后按路径检查提交推送保持；R-1021-11数据留家、R-1021-09多工具按[规范](../../CONTRIBUTING.md)与[集中交接](../handoffs/R-1023-03-local-consolidation.md)接续 R-1021-09本轮核58远端分支与202份不同交接正文，统一[跨机需求](../handoffs/R-1021-09-requirements-from-other-computer.md)并保原话/来源/碰撞映射。R-1026-04开发技能安装记录有边界：两机来源回执及当前机SHA核验已保，非产品模块，不改本模块档位；技能新会话发现/实际视觉与另一机未提交记录未冒验。 | Gitee停止日常取推，无双推/回退；来源副本旧gitee引用保留不当本机事实，其他独立克隆各自核对。5个独立嵌套仓库、数据/媒体/测试产物不进Git，本机保全和证据仍留.local。源码同步不当部署、数据迁移或认证DB验收；R05已补修固定包、事务时钟及测试环境/合法套餐夹具，专项实测与部署分开；R03真实PG审批阻断保留为历史，业务DB专项未验，原费用/采用/unknown门禁不变 |"
       }
     },
@@ -36280,7 +36283,7 @@
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 58,
-        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 本轮核64个已取origin实际分支、两次快照联合235份交接版本并逐条归属原话/确认/后续进度；R26的01～07按目标/SHA消歧，不当用户改口。已正常保最新ab3、完整CLI/57workflow、R07/G5、R05/R06/UI、安全新依赖及ec61916成片复看，旧未合文案按时点保留，现况看[完整总汇](../handoffs/R-1021-09-requirements-from-other-computer.md)。最终127Node/368CLI(4原skip)/4477Web(3原skip)/Studio、14App、17音频、33交付、Go构建/netpolicy和121/116/840/369投影分别留证。提交推送/远端回读以本轮Git实际回执为准；另一机未提交内容/实际取得、共享部署与商业/用户品质未冒完。固定接手指令/CONTRIBUTING统一，原shared/R12与数据/费用/采用/unknown保持，不承诺实时全文会话或运行数据迁移 |"
+        "anchor": "| R-1021-09 | 10-21 | 家里新电脑使用其他账号，并且开发会使用 Codex 以外的工具；多电脑、多账号、多工具协作方法和任务交接都要认真写入项目文档，并提供可直接拉取、读交接、续开发及提交所有应入库修改的指令，并说明对话如何跨账号和工具接续；10-22明确以后以GitHub为主仓，切换默认远程与多电脑交接，保留Gitee且不影响部署和数据；10-26要求及时同步两台开发、合并更新、详细排查并完成未完/缺陷；同日再次明确文档需要及时更新并做好同步，变化同次落文档、长任务分节点记录，提交推送后核远端与接收端实际取得情况 本轮进一步要求检查代码与文档未对齐处，深入梳理、完善并更新主分支；继续要求“好好把另外一台电脑需求同步过来”，并选择“先完整同步 GitHub 已推记录”；已推所有分支中的原话、确认/改口及后续进度均须核对，不能只看master或缺编号。 | 有边界 | 已推GitHub需求与分阶段交接已按来源归属；本轮修代码/文档错配、知识入口许可与晚响应、断链和遗漏研究合同，并正常接后到普通写作桥。当前入口与逐项证据见[对齐记录](../handoffs/2026-10-26-code-document-alignment.md)。新交付需GitHub实际回读，最终两机ACK、另一机认证恢复/未推聊天与源码、运行升级及本机媒体分别核；不承诺自动全文同步或覆盖原WIP/合并。 |"
       }
     },
     {
@@ -36533,7 +36536,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 442,
-        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。"
       }
     },
     {
@@ -36544,7 +36547,7 @@
       "source": {
         "path": "docs/design/2026-10-19-features-and-progress.md",
         "line": 442,
-        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并固定修订、来源和时间。"
+        "anchor": "`#knowledge` 搜索、筛选、看来源和时效。热榜标题只进待核验。可用的一条要有来源、时间、人物适配、剧情机制、用法和避坑。导入后可以拆解、核验、归档。最多选 3 条梗，或一条常青机制，进入现有短剧创建。创建前按编号重读，并核选入的原条目/许可两修订、已核验、allowed和两项期限；改版、撤许可、输入或账号/工作室变化则保稿停止，不认领新版。本地阅读、选择和复制预览不授模型许可；普通创作要求不生成R07持久来源绑定或已派发后的原子撤回保证。"
       }
     },
     {
@@ -37434,7 +37437,7 @@
       "reason": "同岗媒体制作必须复用真实开发者岗位目录、同ID配置修订及显式启用；目录标签本身不授予媒体执行权限。",
       "source": {
         "path": "docs/design/2026-10-25-professional-agent-runtime.md",
-        "line": 64,
+        "line": 66,
         "anchor": "| 接入 | `/runtime/developer-agent-media/v1`的policy、prepare、prepares原ID读取、admit和runs原ID读取，沿原准备表和Run出站链，无新表/迁移。明确确认固定配置、来源、精确报价后才准入；新派发在Meter后再次核developer、原定义、源、参考素材及供应商配置。 |"
       }
     },
@@ -38765,7 +38768,7 @@
       "reason": "已采用首帧、绑定及摘要一致是此类视频提交的真实门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 112,
+        "line": 114,
         "anchor": "| 首帧视频 | 有边界 | 有已采用首帧、绑定和摘要一致时，可以提交 `adaptive`。选中的视频型号写入这次请求。没有首帧不发。单独送 `adaptive` 不发 | 普通入口不能把这条写成已经放开的成片按钮。30 秒授权链不能当成日常按钮 |"
       }
     },
@@ -39744,7 +39747,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 215,
+        "line": 217,
         "anchor": "| 品牌母版 | `031` | 下一个同品牌项目自动继承，按品牌导出 |"
       }
     },
@@ -39755,7 +39758,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 215,
+        "line": 217,
         "anchor": "| 品牌母版 | `031` | 下一个同品牌项目自动继承，按品牌导出 |"
       }
     },
@@ -39766,7 +39769,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 216,
+        "line": 218,
         "anchor": "| 角色资产包 | 控件合同写明未实现 | 视角、表情、服装分开制作。官方角色库仍是空态 |"
       }
     },
@@ -39777,7 +39780,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 216,
+        "line": 218,
         "anchor": "| 角色资产包 | 控件合同写明未实现 | 视角、表情、服装分开制作。官方角色库仍是空态 |"
       }
     },
@@ -39788,7 +39791,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 217,
+        "line": 219,
         "anchor": "| 调整栈、重打光与全景 | 无对应入口 | 底栏画质、清晰度、背景只展示，不等于这套调整栈 |"
       }
     },
@@ -39799,7 +39802,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 217,
+        "line": 219,
         "anchor": "| 调整栈、重打光与全景 | 无对应入口 | 底栏画质、清晰度、背景只展示，不等于这套调整栈 |"
       }
     },
@@ -39810,7 +39813,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 218,
+        "line": 220,
         "anchor": "| 拉片 | `065`、`066` | 按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里 |"
       }
     },
@@ -39821,7 +39824,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 218,
+        "line": 220,
         "anchor": "| 拉片 | `065`、`066` | 按时间范围回到证据画面。首页「拉片复刻」和「逐帧拉片」不走这里 |"
       }
     },
@@ -39832,7 +39835,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 219,
+        "line": 221,
         "anchor": "| 转录与文字剪辑 | 纸上剪辑仍是图稿 | 智能剪辑入口不做纸上剪辑 |"
       }
     },
@@ -39843,7 +39846,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 219,
+        "line": 221,
         "anchor": "| 转录与文字剪辑 | 纸上剪辑仍是图稿 | 智能剪辑入口不做纸上剪辑 |"
       }
     },
@@ -39854,7 +39857,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 220,
+        "line": 222,
         "anchor": "| 长视频再剪 | `074` 到 `076` | 从成片一句回到原片位置 |"
       }
     },
@@ -39865,7 +39868,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 220,
+        "line": 222,
         "anchor": "| 长视频再剪 | `074` 到 `076` | 从成片一句回到原片位置 |"
       }
     },
@@ -39876,7 +39879,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 221,
+        "line": 223,
         "anchor": "| 访谈与播客 | `073` 到 `075` | 说话人、纸上剪辑 |"
       }
     },
@@ -39887,7 +39890,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 221,
+        "line": 223,
         "anchor": "| 访谈与播客 | `073` 到 `075` | 说话人、纸上剪辑 |"
       }
     },
@@ -39898,7 +39901,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 222,
+        "line": 224,
         "anchor": "| 声音分离、混音与控制材料 | 无这些端口 | 深度、姿态、首帧尾帧分槽 |"
       }
     },
@@ -39909,7 +39912,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 222,
+        "line": 224,
         "anchor": "| 声音分离、混音与控制材料 | 无这些端口 | 深度、姿态、首帧尾帧分槽 |"
       }
     },
@@ -39920,7 +39923,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 223,
+        "line": 225,
         "anchor": "| 宫格 | 无 | 可拖的分割线。首页「九宫格分镜」只是技能提示词 |"
       }
     },
@@ -39931,7 +39934,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 223,
+        "line": 225,
         "anchor": "| 宫格 | 无 | 可拖的分割线。首页「九宫格分镜」只是技能提示词 |"
       }
     },
@@ -39942,7 +39945,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 224,
+        "line": 226,
         "anchor": "| 漫画 | `070`、`071` | 页格、气泡、格转 |"
       }
     },
@@ -39953,7 +39956,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 224,
+        "line": 226,
         "anchor": "| 漫画 | `070`、`071` | 页格、气泡、格转 |"
       }
     },
@@ -39964,7 +39967,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 225,
+        "line": 227,
         "anchor": "| 音乐 MV | 无单独合同目录 | 首页「音乐 MV」只建项目 |"
       }
     },
@@ -39975,7 +39978,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 225,
+        "line": 227,
         "anchor": "| 音乐 MV | 无单独合同目录 | 首页「音乐 MV」只建项目 |"
       }
     },
@@ -39986,7 +39989,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 226,
+        "line": 228,
         "anchor": "| 动态包装 | 无 | 当前字幕导出只是 SRT |"
       }
     },
@@ -39997,7 +40000,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 226,
+        "line": 228,
         "anchor": "| 动态包装 | 无 | 当前字幕导出只是 SRT |"
       }
     },
@@ -40008,7 +40011,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 227,
+        "line": 229,
         "anchor": "| 课程与讲解 | `068` 研究方法 | 没有课程交付。热梗知识库不代替课程 |"
       }
     },
@@ -40019,7 +40022,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 227,
+        "line": 229,
         "anchor": "| 课程与讲解 | `068` 研究方法 | 没有课程交付。热梗知识库不代替课程 |"
       }
     },
@@ -40030,7 +40033,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 228,
+        "line": 230,
         "anchor": "| 系列正史与多语言 | `069` 到 `072` | 没有系列正史，也没有这套翻译 |"
       }
     },
@@ -40041,7 +40044,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 228,
+        "line": 230,
         "anchor": "| 系列正史与多语言 | `069` 到 `072` | 没有系列正史，也没有这套翻译 |"
       }
     },
@@ -40052,7 +40055,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 229,
+        "line": 231,
         "anchor": "| 游戏素材 | 无 | 首页「游戏买量」只建项目 |"
       }
     },
@@ -40063,7 +40066,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 229,
+        "line": 231,
         "anchor": "| 游戏素材 | 无 | 首页「游戏买量」只建项目 |"
       }
     },
@@ -40074,7 +40077,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 230,
+        "line": 232,
         "anchor": "| 分层动画与口型 | UGC口型工具/API/候选页源码与技术小样分版本已有；分层动画未接 | 动态商业口型质量、分层动画及普通交付仍待，不能用候选页或一技术样例代替 |"
       }
     },
@@ -40085,7 +40088,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 230,
+        "line": 232,
         "anchor": "| 分层动画与口型 | UGC口型工具/API/候选页源码与技术小样分版本已有；分层动画未接 | 动态商业口型质量、分层动画及普通交付仍待，不能用候选页或一技术样例代替 |"
       }
     },
@@ -40096,7 +40099,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 231,
+        "line": 233,
         "anchor": "| 旁白方法 | 方法合同在 | 短剧逐句配音和 SRT 不走这套方法页 |"
       }
     },
@@ -40107,7 +40110,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 231,
+        "line": 233,
         "anchor": "| 旁白方法 | 方法合同在 | 短剧逐句配音和 SRT 不走这套方法页 |"
       }
     },
@@ -40118,7 +40121,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 232,
+        "line": 234,
         "anchor": "| 提示词作者台与实验 | `033` 到 `035` | 没有作者台。首页技能不读发布版本 |"
       }
     },
@@ -40129,7 +40132,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 232,
+        "line": 234,
         "anchor": "| 提示词作者台与实验 | `033` 到 `035` | 没有作者台。首页技能不读发布版本 |"
       }
     },
@@ -40140,7 +40143,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 233,
+        "line": 235,
         "anchor": "| 制作方法与 Skill | 启用和调用合同在 | 普通manual只准备工程，三项专用技能沿明示生成/待审采用；通用方法调用与作者台仍未接 |"
       }
     },
@@ -40151,7 +40154,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 233,
+        "line": 235,
         "anchor": "| 制作方法与 Skill | 启用和调用合同在 | 普通manual只准备工程，三项专用技能沿明示生成/待审采用；通用方法调用与作者台仍未接 |"
       }
     },
@@ -40162,7 +40165,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 234,
+        "line": 236,
         "anchor": "| 记忆与上下文 | `053` | 同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体 |"
       }
     },
@@ -40173,7 +40176,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 234,
+        "line": 236,
         "anchor": "| 记忆与上下文 | `053` | 同名角色在不同故事时点不串，还不是产品里的记忆管理。个人「记住：」听个人智能体 |"
       }
     },
@@ -40184,7 +40187,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 235,
+        "line": 237,
         "anchor": "| 创作决定与评议 | 合同在 | 当前采用只是选中一条候选。外部审阅链接不做 |"
       }
     },
@@ -40195,7 +40198,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 235,
+        "line": 237,
         "anchor": "| 创作决定与评议 | 合同在 | 当前采用只是选中一条候选。外部审阅链接不做 |"
       }
     },
@@ -40206,7 +40209,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 236,
+        "line": 238,
         "anchor": "| 自动化与多卡助手 | 规则在 | 生成权限停在手动。不代做自动采用 |"
       }
     },
@@ -40217,7 +40220,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 236,
+        "line": 238,
         "anchor": "| 自动化与多卡助手 | 规则在 | 生成权限停在手动。不代做自动采用 |"
       }
     },
@@ -40228,7 +40231,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 237,
+        "line": 239,
         "anchor": "| 三维导演台与外部往返 | 规格在 | 浏览器片场没有场景版本、第二机位和往返 |"
       }
     },
@@ -40239,7 +40242,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 237,
+        "line": 239,
         "anchor": "| 三维导演台与外部往返 | 规格在 | 浏览器片场没有场景版本、第二机位和往返 |"
       }
     },
@@ -40250,7 +40253,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 238,
+        "line": 240,
         "anchor": "| 专业剪辑 | 规格在 | 当前时间线是粗剪 |"
       }
     },
@@ -40261,7 +40264,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 238,
+        "line": 240,
         "anchor": "| 专业剪辑 | 规格在 | 当前时间线是粗剪 |"
       }
     },
@@ -40272,7 +40275,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 239,
+        "line": 241,
         "anchor": "| 备份、恢复与性能 | 完整备份时间点仍未采集；另有provided-index本地素材字节核验原回执，不当备份/覆盖/可恢复证明 | d278候选200实体/500完整SVG路径严格两组ABBA已完成，8suite/24三宽轮全PASS，0补样/写/错误；B四轮选择DOM p95范围1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms，原A201包与B201包不重建调样，603包文件/931源/40旧320原件0漂移。此前320初轮202.4ms和反序96.1ms原件保留，不归因或销案；新稳定性仅本固定窗口，不当C08/1000对象3000关系/实体手机或长媒体验收，DOM与第二RAF分列，见[性能交接](../handoffs/R-1024-03-canvas-structure-performance.md) |"
       }
     },
@@ -40283,7 +40286,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 239,
+        "line": 241,
         "anchor": "| 备份、恢复与性能 | 完整备份时间点仍未采集；另有provided-index本地素材字节核验原回执，不当备份/覆盖/可恢复证明 | d278候选200实体/500完整SVG路径严格两组ABBA已完成，8suite/24三宽轮全PASS，0补样/写/错误；B四轮选择DOM p95范围1280 79.2–80.2ms、390 76.2–77.8ms、320 76.5–79.0ms，原A201包与B201包不重建调样，603包文件/931源/40旧320原件0漂移。此前320初轮202.4ms和反序96.1ms原件保留，不归因或销案；新稳定性仅本固定窗口，不当C08/1000对象3000关系/实体手机或长媒体验收，DOM与第二RAF分列，见[性能交接](../handoffs/R-1024-03-canvas-structure-performance.md) |"
       }
     },
@@ -40294,7 +40297,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 240,
+        "line": 242,
         "anchor": "| AI 原生整包 | 个人智能体、固定媒体检查和 CLI 后来各自接通 | 09 到 12 仍未按那篇开工 |"
       }
     },
@@ -40305,7 +40308,7 @@
       "reason": "本模块规划的制作顺序建议，当前没有对应普通页面；不是已实现运行时硬门禁。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 240,
+        "line": 242,
         "anchor": "| AI 原生整包 | 个人智能体、固定媒体检查和 CLI 后来各自接通 | 09 到 12 仍未按那篇开工 |"
       }
     },

@@ -1,5 +1,7 @@
 # 归档项目相邻入口只读审计
 
+> 路径校准（R-1021-09）：下文标出的历史来源路径未随当前源码交付，保留其原出处；不把旧宿主组件、私有任务记录或外部参考仓库当作现行可用入口。当前入口见 [项目说明](../../README.md)。
+
 2026-09-21。范围限定为素材、方法、媒体制作、项目恢复四组相邻入口。没有据此宣称全产品归档行为已完成。本次媒体与首页修正沿用已审控件及只读提示，不增加操作或新布局。最初为本机隔离验收；15:05完成下述生产行为专项，首帧视频桌面裁切另列未通过，不能据功能断言宣称全UI完成。
 
 ## 发现与处理
@@ -17,7 +19,7 @@
 
 ## 为什么稳定 ID 的 404 重发也要删除
 
-[既有媒体设计评审](../design/media-production-review.md) 要求未知回执保留固定身份、关闭或刷新不产生新请求；[参考制作合同](../design/reference-generation-review.md) 明确只读/撤权禁止新提交，未知只按 RunID 核验。
+[既有媒体设计评审](../design/studio/media-production-review.md) 要求未知回执保留固定身份、关闭或刷新不产生新请求；[参考制作合同](../design/studio/reference-generation-review.md) 明确只读/撤权禁止新提交，未知只按 RunID 核验。
 
 原 editor 分支虽然复用同一个 ID，GET404 仍可能代表最初请求从未到达服务器。紧接着 POST 会首次接纳一个付费制作意图，已经超出“核验”动作的只读含义；不能只凭 ID 相同就算成读取。现在 `reconcileMediaSubmission` 对所有角色均只 GET。404 保留原身份、正文与草稿，不创建新 ID，也不补发旧 POST。独立的首次制作按钮仍先冻结完整身份与正文再明确发送。
 
@@ -25,7 +27,7 @@
 
 ## 定点验证
 
-最终证据：[隔离验收说明](../evidence/archived-media-readonly-2026-09-21T06-45-21.398Z/README.md)、[原始结果](../evidence/archived-media-readonly-2026-09-21T06-45-21.398Z/result.json)。脚本：[e2e-archived-media-readonly.mjs](../scripts/e2e-archived-media-readonly.mjs)。
+最终证据：[隔离验收说明](../evidence/archived-media-readonly-2026-09-21T06-45-21.398Z/README.md)、[原始结果](../evidence/archived-media-readonly-2026-09-21T06-45-21.398Z/result.json)。脚本：e2e-archived-media-readonly.mjs（历史来源路径：`../scripts/e2e-archived-media-readonly.mjs`）。
 
 - 真实 Chrome + 独立 PostgreSQL schema、Go API v23 与 Temporal namespace；没有启动 worker，只配置 loopback speech endpoint，不读取真实供应商凭据。
 - 两次明确首次制作得到真实 API/Temporal 202 后丢回包；真实归档拥有者以及实际降为 viewer 的原 editor 均通过 GET 恢复同一 Run。真实撤销成员产生 401，原冻结身份和正文保留；重新授权后故意延迟真实 GET200，再恢复原身份。
@@ -39,6 +41,6 @@
 
 ## 生产专项
 
-[e2e-archived-media-production.mjs](../scripts/e2e-archived-media-production.mjs) 于2026-09-21 15:05在新部署8089执行，**5组功能断言PASS，首帧桌面布局自审失败**。[生产证据](../evidence/archived-media-production-2026-09-21T07-05-22-173Z/README.md) 明确边界。严格限定 `127.0.0.1:8089` 和私有 deployment 登录文件，新建专属空项目；归档后从完整 Workbench 的配音、文字视频、人物参考、首帧视频四个既有入口验证禁写/原回执实际 GET404。浏览器 runtime 写尝试0，实际项目Run列表为空。8个JS响应/6不同SHA保存原字节且复核，四入口访问前后snapshot SHA相同。首页恢复仅作用于该专属项目，结束已再次归档。
+e2e-archived-media-production.mjs（历史来源路径：`../scripts/e2e-archived-media-production.mjs`） 于2026-09-21 15:05在新部署8089执行，**5组功能断言PASS，首帧桌面布局自审失败**。[生产证据](../evidence/archived-media-production-2026-09-21T07-05-22-173Z/README.md) 明确边界。严格限定 `127.0.0.1:8089` 和私有 deployment 登录文件，新建专属空项目；归档后从完整 Workbench 的配音、文字视频、人物参考、首帧视频四个既有入口验证禁写/原回执实际 GET404。浏览器 runtime 写尝试0，实际项目Run列表为空。8个JS响应/6不同SHA保存原字节且复核，四入口访问前后snapshot SHA相同。首页恢复仅作用于该专属项目，结束已再次归档。
 
 首帧弹窗 `size=lg` 与桌面两列表单不匹配，右侧被裁切，已报根代理；不得将其记为视觉通过。真实接单、撤权及晚到回执只在前述隔离环境验证，生产没有提交模型Run。

@@ -41,6 +41,9 @@ jobs:
       - name: Check compact composer and moved actions
         if: runner.os == 'Linux'
         run: npm run test:composer
+      - name: Check knowledge permission and pending input recovery
+        if: runner.os == 'Linux'
+        run: npm run test:knowledge
       - name: Check user management in the production App
         if: runner.os == 'Linux'
         env:
