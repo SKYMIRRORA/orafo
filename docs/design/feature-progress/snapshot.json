@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-27T02:42:00.382Z",
+  "generatedAt": "2026-10-27T02:44:30.416Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "0d9f378d490f524378249955e296cc6e176080545e11a755d4a65e1a3260d92b"
+      "sha256": "b145a0b73090aaed5b4ba80b59f461f0e011e5c9c549cd04603d7c7ecc9e72e7"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "d3fb9046f203bff344123e95c85b04ecb8ddce84ba13cd040858481535371865"
+      "sha256": "3c17d5e1778381294306fd7aade10d3d48c497ee93c7e1576e0bc38c358899f2"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "a7917b944c19b2fc1124b7667be13dbf22baf981173499b07d0e999958e7b3d5"
+      "sha256": "562f9bb07aec9290c9c3044e628917b46233dabd0c14dac0ea54f426572ee179"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "c1bf6a04a6f1f24cb2bf47c87b438acb9e42704746498d8d5c276aefc4044e69"
+      "sha256": "9110b0dee8ce6e42760a6b4d551e3840699ab354236961ea5c635ae85901d4cf"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "035b5427d6c3f952b28cf9da5d677b8a60983e051cd0f42460e64f520c278b4c"
+      "sha256": "8962e6acb895a4ed5c8f71d9296d943dab6934683313fd3678e4f531fa2ccbbc"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -2312,7 +2312,7 @@
       "requirement": "用新装设计技能优化页面；个人菜单恢复用户所选本机金色会员卡、Smile头像及独立积分/存储卡片旧版，并以此卡片设计继续统一消息、存储空间、个人中心、帮助和工作室等页面，完成后提交主分支",
       "progress": "有边界",
       "review": null,
-      "boundary": "五类页面已更新本机主站，真实Chrome默认2048宽核对入口、原菜单及空态；帮助960px/正文666.4px、存储18px卡间距与零横溢已核。实页发现两CSS问题有原失败断言，修后canonical类型/2825构建、兼容2529构建与加强几何回归均过，8个不同UI case最终通过；1440/390/320仅隔离QA，不冒实际手机。最终受控版本ed0b0a02，保667非本轮源，Git以所在提交及实际主分支回读为准。兼容资料只读、canonical原编辑及原菜单/首页/订阅/费用采用保持，新页面视觉待评阅，见统一交接",
+      "boundary": "五类页面已更新本机主站，真实Chrome默认2048宽核对入口、原菜单及空态；帮助960px/正文666.4px、存储18px卡间距与零横溢已核。实页发现两CSS问题有原失败断言，修后canonical类型/2825构建、兼容2529构建与加强几何回归均过，8个不同UI case最终通过；1440/390/320仅隔离QA，不冒实际手机。最终受控版本ed0b0a02，保667非本轮源，源码fa354486已实际交付并远端双ref回读，后续本回执所处提交沿正常Git历史。兼容资料只读、canonical原编辑及原菜单/首页/订阅/费用采用保持，新页面视觉待评阅，见统一交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 25
