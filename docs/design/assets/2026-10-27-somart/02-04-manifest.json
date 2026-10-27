@@ -1,0 +1,29 @@
+[
+  {
+    "file": "02-startrace.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1204491,
+    "sha256": "53a8054de0dff6f69f331a29acd90c0fc02f663a2d02767741cba1f54624962a"
+  },
+  {
+    "file": "03-dreamwing.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1163913,
+    "sha256": "46ee125b437c0786cb93dbb0008a1bb11c08213f734fbbc260c60970f7c0957b"
+  },
+  {
+    "file": "04-cutdisc.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1189506,
+    "sha256": "3fdc74a20ae4180699dcecda2df26d81135e24a02d557375a91f7f49611209b0"
+  }
+]

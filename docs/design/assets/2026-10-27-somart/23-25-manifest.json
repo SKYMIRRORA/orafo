@@ -1,0 +1,23 @@
+[
+  {
+    "file": "23-paired-strokes.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1129690,
+    "sha256": "33eb907296b5e85fa3704fc85632821d540207a40007db7902ef3bd610fea184"
+  },
+  {
+    "file": "24-converging-star.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1085760,
+    "sha256": "36c77819d90d3e20061fd3a1431a00f553375e9bf71c6e0b0e81fc549d472d04"
+  },
+  {
+    "file": "25-curved-star-counter.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1190108,
+    "sha256": "bce804fe3294ec882cb7a238bc2e0f1ca22ca2c83049df0f092414e5200d4fb3"
+  }
+]

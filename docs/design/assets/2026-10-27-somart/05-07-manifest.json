@@ -1,0 +1,29 @@
+[
+  {
+    "file": "05-architectural-m.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1179211,
+    "sha256": "35c3882c5a4fe8a3c0361bd82b5a77bccc5cb411c0d37d13d03ed3e7840d3a8b"
+  },
+  {
+    "file": "06-lightfield.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1218833,
+    "sha256": "945b3f36488d973edc6adc04016dd41fb5ba39c1ecfe9505b9eab3c5bbf7b4e1"
+  },
+  {
+    "file": "07-dreamcreature.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1233133,
+    "sha256": "1c2234de491fc138fe0a4187faf88d6af4bf79dbece79a2e033b5b279f7a7c7c"
+  }
+]

@@ -29,6 +29,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-27，R-1027-04 / R-1020-39：用户要求把尚未入库的说明提交。梦绘星图评阅稿可进仓库，仍只定规则、不换 UI。用户价值说明的本地 R-1024-01 与主线资源标签撞号，登记为 R-1027-04，不接上传、回传和结算。
+
 - 2026-10-27，R-1027-03：共享 master 先快进 origin/master 再改。旧工作区按「远程已有 / 仅本地有 / 不入库」拆开，备份放 .local，已在主线的半成品不盖回去。嵌套仓库、evidence、e2e/test-results-*、Python 缓存和路由探针草稿不提交。日常写法见 docs/design/2026-10-27-代码规范.md。
 
 - 2026-10-27，R-1021-09 / R-1024-03契约收口：新增合法只读API必须同步严格离线App夹具，使用真实默认配置/DTO，不放宽unknown URL、writes或权限/原ID断言。Web隔离依赖不冒完整CLI工作区，按同锁补齐后才核完整CLI；源码CI、部署与实体ACK分别记录。

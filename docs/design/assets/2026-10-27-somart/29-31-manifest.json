@@ -1,0 +1,23 @@
+[
+  {
+    "file": "29-crossed-star.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1057999,
+    "sha256": "9274f3c0d7d2e4936b7bff6d85ff22582aa4b5b4ad5cb249be3e3da0c9fa76c4"
+  },
+  {
+    "file": "30-corner-star.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1131334,
+    "sha256": "7ca3aba4571a56a21f88a22b4375247a5eed7d1f5c0515f4db34bb42d62c27fc"
+  },
+  {
+    "file": "31-flatbrush-star.png",
+    "width": 1254,
+    "height": 1254,
+    "bytes": 1092586,
+    "sha256": "5c42e912de9c3315a07660ef83138c704578bea72f32cc42387cb556264e08d3"
+  }
+]

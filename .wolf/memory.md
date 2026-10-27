@@ -1589,3 +1589,5 @@ description: chronological action log per session, consolidated weekly
 | 06:30 | c88双ref已交；纯文档后到CLI489完整审合并保4bug/新维护边界 | docs/handoffs/2026-10-26-code-document-alignment.md; plan.json | QA c88固定Source quality40461158412；公共源零delta/不造ACK，最终元数据检查按实跑 | ~3500 |
 
 | 16:20 | R-1027-03 整理共享目录并快进 4329fba1，写入代码规范 | docs/design/2026-10-27-代码规范.md; docs/handoffs/R-1027-03-code-standard.md | 旧半成品已备份未盖回；嵌套仓库与证据已忽略；推送按实跑 | ~18000 |
+
+| 16:30 | 按用户要求提交梦绘星图评阅稿和用户价值说明 | docs/design/2026-10-27-somart-brand.md; docs/design/2026-10-24-用户价值与外部收益.md | 本地 R-1024-01 撞号改为 R-1027-04；图标仍待评阅 | ~8000 |

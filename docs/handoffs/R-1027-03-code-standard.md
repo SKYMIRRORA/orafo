@@ -18,11 +18,13 @@
 
 规范正文是 `docs/design/2026-10-27-代码规范.md`。`.gitignore` 补上嵌套仓库、`evidence/`、带后缀的 `e2e/test-results-*`、Python 缓存和 `backend/.cli-route-audit/`。
 
-## 留在磁盘、本轮不提交
+## 随后按用户要求入库
 
-- `docs/design/2026-10-27-somart-brand.md` 与 `docs/design/assets/2026-10-27-somart/`：品牌评阅稿，约 71 个文件、41MB，主线没有这批路径。
-- `docs/design/2026-10-24-用户价值与外部收益.md`：当前主线台账里的 R-1024-01 已是资源标签任务，这份本地说明没有对应的现行编号，不混进本提交。
-- `ComfyUI/`、`claude-code/`、`deepseek-harness/`、`new-api/`、`turning-ideas-into-projects/`、`evidence/`：继续留在本机，忽略规则只是让 `git status` 不再把它们当成待提交源码。
+2026-10-27 用户说「好好合并更新提交」。`a7511c17` 已推送并回读。品牌评阅稿和用户价值说明改在后续提交入库。
+
+- `docs/design/2026-10-27-somart-brand.md` 与 `docs/design/assets/2026-10-27-somart/`：沿 R-1020-39，71 个文件均小于 20MiB。图标仍待评阅，不换 UI。
+- `docs/design/2026-10-24-用户价值与外部收益.md`：本地曾写作 R-1024-01，主线该号是资源标签，收回后登记 R-1027-04。
+- `ComfyUI/`、`claude-code/`、`deepseek-harness/`、`new-api/`、`turning-ideas-into-projects/`、`evidence/`：继续留在本机。
 
 ## 验证
 

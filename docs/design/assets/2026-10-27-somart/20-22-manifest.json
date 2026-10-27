@@ -1,0 +1,23 @@
+[
+  {
+    "file": "20-cutstroke-star.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1109032,
+    "sha256": "6073345e79b5ecb078f80fe0e4dfe4363a04ed75441426bd551085791245fe2e"
+  },
+  {
+    "file": "21-negative-star-seal.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1121909,
+    "sha256": "e1ddfcded230505d6c0979c1045bdd28a32a95eb898b94008286970784f3928c"
+  },
+  {
+    "file": "22-angular-drawn-star.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1161354,
+    "sha256": "688468a23f095924f671d0b9bbb8a58c61c9146f65c0fb371faab64ae26bc04b"
+  }
+]

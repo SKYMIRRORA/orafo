@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T08:20:00.000Z",
+  "updatedAt": "2026-10-27T08:25:00.000Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2056,6 +2056,23 @@
     }
   ],
   "tasks": [
+    {
+      "id": "recovered-docs-20261027",
+      "requirement": "R-1027-04",
+      "state": "active",
+      "owner": "本轮整理",
+      "machine": "当前电脑",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/handoffs/R-1027-03-code-standard.md",
+      "nextAction": "推送后另一台 fetch，核对用户价值说明与梦绘星图评阅稿已在 master。图标仍待评阅，不换 UI。",
+      "updatedAt": "2026-10-27T08:25:00.000Z",
+      "reviewBy": "2026-11-03T08:25:00.000Z",
+      "sourceCommit": "a7511c17035f5c048197345d6d54e20172b66fa6",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
+    },
     {
       "id": "code-standard-20261027",
       "requirement": "R-1027-03",

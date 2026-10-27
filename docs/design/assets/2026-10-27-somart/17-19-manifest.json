@@ -1,0 +1,23 @@
+[
+  {
+    "file": "17-drawn-star.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1118274,
+    "sha256": "56ba2b027c60de86424ecec5de8b273c6df2a589e5ef34127f04c6b8d0c6e5d8"
+  },
+  {
+    "file": "18-star-nib.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1123800,
+    "sha256": "bdd4d571326be3f4f6121d1c5a314eba1da88b681ff2de1db0bf63a82b965bd5"
+  },
+  {
+    "file": "19-starstroke-orbit.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1114404,
+    "sha256": "b2c2577bec5e7590d9a7de16fe1cd098dbbe356e736972a390eb8a697c7e7d8d"
+  }
+]
