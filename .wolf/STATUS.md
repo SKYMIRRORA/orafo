@@ -1,6 +1,6 @@
 ## 当前代码文档接续 — 2026-10-27 UTC
 
-R09/R03后到e189已审29路径，7Web本地文稿/PNG普通入口窄接，保main更严格后端测试和作者兼容部署边界。4628Web/3skip+Studio、类型/2835构建、focus106及7普通App三宽/原ID/换主体晚回通过。另修技能浮层延迟抢焦，受控原码红→新码绿、最终6浏览器/4单元通过；准确Linux/Windows/PG结果按新交付CI。现行导读直接改写作桥/#features/CI旧态，本机N1认证实际成功、不再blocked；另一端ACK/139/140及共享维护/品质仍单列。GitHub推送回读按实际命令，不自引未来SHA。证据docs/handoffs/2026-10-26-code-document-alignment.md与docs/testing/2026-10-27-recovery-local-tools-and-composer-focus.md；原81/index32b561与R12合并保留。
+R09/R03后到e189已审29路径，7Web本地文稿/PNG普通入口窄接，保main更严格后端测试和作者兼容部署边界。4628Web/3skip+Studio、类型/2835构建、focus106及最终8普通App三宽/原ID/换主体晚回/帮助返回通过。另修技能浮层延迟抢焦，受控原码红→新码绿、最终6浏览器/4单元通过；准确Linux/Windows/PG结果按新交付CI。现行导读直接改写作桥/#features/CI旧态，本机N1认证实际成功、不再blocked；另一端ACK/139/140及共享维护/品质仍单列。修复C=535c1a1e6e521ba78559d6c4dfd9e286c5b66355，已审选择后合并2d14a839ce92c0ea15ca2f820f9a3ce4048c4e35保e189祖先、同树；GitHub推送回读与最终CI按实际命令，不自引未来SHA。证据docs/handoffs/2026-10-26-code-document-alignment.md与docs/testing/2026-10-27-recovery-local-tools-and-composer-focus.md；原81/index32b561与R12合并保留。
 
 # R-1026-09 当前交接 — 2026-10-26 America/Los_Angeles
 

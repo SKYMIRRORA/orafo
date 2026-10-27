@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T06:06:31.959Z",
+  "updatedAt": "2026-10-27T06:14:09.584Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -863,9 +863,9 @@
     {
       "ref": "refs/remotes/origin/codex/creative-team-recovery-20261026",
       "commit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
-      "disposition": "retain",
-      "reason": "Reviewed the complete 29-path delta of e18925dc5788f2d56f5f4f78f28ca58f4d65724f against parents 052056da6aad5e08358abea0c044b8a65561d929 and 2871c63c6c448ec5b6d6bdefa177a453cfa8df79, already ancestors of main 0f091a2369c9d54371e71ccfec5f12ae39eeeb51. Select seven additive Web paths for raw-text preparation and PNG inspection through existing authenticated Production APIs, with no provider or canonical adoption. Preserve current main backend tests: two candidateReview variants duplicate existing assignments and one would remove stricter diagnostic/digest regressions; two other backend paths are already identical. Carry author handoff and dependency-lock facts, preserve both new bug records, and regenerate projections. Selective integration and new verification are in progress in the isolated QA tree; this review does not claim adoption or pass. Shared compatibility deployment, commercial quality and another-machine acknowledgement remain separate.",
-      "reviewedAt": "2026-10-27T06:06:31.959Z",
+      "disposition": "integrated",
+      "reason": "Reviewed the complete 29-path delta of e18925dc5788f2d56f5f4f78f28ca58f4d65724f against parents 052056da6aad5e08358abea0c044b8a65561d929 and 2871c63c6c448ec5b6d6bdefa177a453cfa8df79, already ancestors of main 0f091a2369c9d54371e71ccfec5f12ae39eeeb51. Select seven additive Web paths for raw-text preparation and PNG inspection through existing authenticated Production APIs, with no provider or canonical adoption. Preserve current main backend tests: two candidateReview variants duplicate existing assignments and one would remove stricter diagnostic/digest regressions; two other backend paths are already identical. Carry author handoff and dependency-lock facts, preserve both new bug records, and regenerate projections. The reviewed source is now an actual ancestor after explicit selective integration and the recorded new verification.Shared compatibility deployment, commercial quality and another-machine acknowledgement remain separate.",
+      "reviewedAt": "2026-10-27T06:14:09.584Z",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md"
     },
     {
@@ -2188,10 +2188,10 @@
       "machine": "当前电脑",
       "branch": "refs/remotes/origin/codex/creative-team-recovery-20261026",
       "handoff": "docs/handoffs/2026-10-26-code-document-alignment.md",
-      "nextAction": "7Web已完成API/权限/原ID与两父差集静态审查，正在隔离QA窄接并跑新组合单元/类型/构建/浏览器；完成后正常保e189祖先并真实推送回读。原作者actual682兼容候选、v3白名单及唯一CLI共享窗口仍独立，不以作者4477/68旧证据代本轮验收。",
-      "updatedAt": "2026-10-27T06:06:31.959Z",
+      "nextAction": "e189本地两recipe的7Web已按审查窄合，保主线更严后端测试及现行中央文档，本轮canonical验收见固定交接。继续原作者actual682兼容候选、v3开发者白名单、唯一CLI共享维护窗口和新主站真实业务验收；不再沿用旧229tracked/24冲突未提交描述，不把canonical绿替代部署、商业品质或实体ACK，不扩收费/采用/unknown。",
+      "updatedAt": "2026-10-27T06:14:09.584Z",
       "sourceCommit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
-      "reviewBy": "2026-10-28T06:06:31.959Z"
+      "reviewBy": "2026-10-28T06:14:09.585Z"
     },
     {
       "id": "external-results-and-quality",
@@ -2239,8 +2239,8 @@
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
       "nextAction": "当前DESKTOP-N1GVQUH已实际核GitHub只读、fetch及获准master/任务分支atomic push，两ref回读0f091a2369c9d54371e71ccfec5f12ae39eeeb51；该机旧HTTPS认证失败仅为原时点历史，不再列当前阻碍。QA与原目录共用Git目录及认证配置scope，无worktree覆盖，未读取/复制凭据。另一实体电脑、其他凭据/工具进程仍须独立回执；不冒SSH端已复检、原384f/81脏树已快进或两机ACK已完成。",
-      "updatedAt": "2026-10-27T06:06:31.959Z",
-      "reviewBy": "2026-10-28T06:06:31.959Z"
+      "updatedAt": "2026-10-27T06:14:09.584Z",
+      "reviewBy": "2026-10-28T06:14:09.585Z"
     },
     {
       "id": "local-engineering-media-draft-review",
