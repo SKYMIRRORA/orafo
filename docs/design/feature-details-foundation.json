@@ -268,8 +268,8 @@
       "boundary": "开发自动登录只适用于开发构建，不能扩展到生产和测试。",
       "source": {
         "path": "docs/design/2026-10-20-module-progress.md",
-        "line": 36,
-        "anchor": "| 账号与会话 | 有边界 | R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。R-1022-01 登录后浏览器记住 30 天，会话行在 PostgreSQL，重启 API 或 worker 不要求重新登录；使用中会把不足 29 天的会话续满。首次设置、登录、退出后旧会话失效。开发构建可以自动登录 | 框里留着不完整邀请码时要先清空。10.88.0.6 的注册页和开发 API 已换上，短密码会被拒绝。本轮没有在浏览器里点过成功注册。打开中的页面要刷新一次才按 30 天续期。生产和独立测试没有自动登录。还没亲眼确认刷新后仍处于登录态。R-1023-03 沿本地功能整合注册与会话，修重新登录弹窗、hash邀请码和陈旧异步校验并补样式；本轮未部署，独立PG启动被自动审批拒绝，真实数据库专项仍未通过 |"
+        "line": 46,
+        "anchor": "| 账号与会话 | 有边界 | R-1026-08：邮箱/手机验证码登录独立默认关闭；产品管理员分别启用，原账户密码复核绑定后使用，同一原用户/工作室与30天会话。真实隔离PG/HTTP与普通页面七组整链、17浏览器及本地加密投递专项已验；真实外部投递/共享部署/视觉评阅待验，见[登录交接](../handoffs/R-1026-08-email-phone-login.md)。 R-1022-03 注册时邀请码选填。留空创建自己的账号和工作室；完整邀请码才加入对应工作室。R-1022-01 登录后浏览器记住 30 天，会话行在 PostgreSQL，重启 API 或 worker 不要求重新登录；使用中会把不足 29 天的会话续满。首次设置、登录、退出后旧会话失效。开发构建可以自动登录 | 框里留着不完整邀请码时要先清空。10.88.0.6 的注册页和开发 API 已换上，短密码会被拒绝。本轮没有在浏览器里点过成功注册。打开中的页面要刷新一次才按 30 天续期。生产和独立测试没有自动登录。还没亲眼确认刷新后仍处于登录态。R-1023-03 沿本地功能整合注册与会话，修重新登录弹窗、hash邀请码和陈旧异步校验并补样式；本轮未部署，独立PG启动被自动审批拒绝，真实数据库专项仍未通过 |"
       }
     },
     {
@@ -9342,6 +9342,132 @@
         "line": 3,
         "anchor": "2026-10-27，R-1027-01 / R-1027-02 / R-1026-07：仓库同步新增统一排程与plan:validate/plan:check，追踪完整ref+SHA、下一步、超期、源码ACK与页面证据；首页/作品类型/创作条恢复单行六控件，权限/引用/进度进加号，原草稿、历史与技能保持。新增两项有边界，实际检查/双机源码接收/兼容页面发布分别按[本轮审查](../handoffs/2026-10-27-integration-review.md)回读；原业务五档不批量升档，原两机脏树与费用/采用/unknown保持。"
       }
+    },
+    {
+      "id": "D-OTP-001",
+      "parentName": "账号与会话",
+      "title": "由管理员启停邮箱与手机登录",
+      "progress": "有边界",
+      "intent": "管理两种便利登录方式的公开可用性",
+      "inputs": [
+        "真实产品管理员浏览器会话、渠道发送就绪状态和expectedRevision"
+      ],
+      "outputs": [
+        "独立开关与新设置版本"
+      ],
+      "preconditions": [
+        "当前allowlist管理员及CSRF，正式渠道就绪才能开启"
+      ],
+      "acceptance": [
+        "默认均false、普通owner/bearer拒绝、CAS冲突不覆盖、关闭再开旧码失效"
+      ],
+      "boundary": "R-1026-08已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "复用原AuthGate、个人中心、开发者中心及auth_sessions/CSRF。真实data16/HTTP16含子例、投递55项、17浏览器和普通页面七组整链通过；只有发送mock，5次模拟发送、0模型Run，最终两个开关false。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 37,
+        "anchor": "| 管理渠道 | GET / PUT /auth/login-settings | 设置、就绪原因；PUT 带 expectedRevision 和两个布尔值 | 当前管理员浏览器与 CSRF，未就绪拒启，CAS 冲突不写。 |"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-OTP-002",
+      "parentName": "账号与会话",
+      "title": "验证并管理本人登录邮箱或手机号",
+      "progress": "有边界",
+      "intent": "将经验证的联系地址绑定到原账户，支持明确替换和解除",
+      "inputs": [
+        "原密码、当前用户会话、新地址和绑定验证码"
+      ],
+      "outputs": [
+        "唯一已验证联系人或解除回执"
+      ],
+      "preconditions": [
+        "原账户密码已登录、当前成员权限、渠道已启用"
+      ],
+      "acceptance": [
+        "正确用途/用户/地址、一人每渠道一个、唯一归属、替换解除撤销旧码"
+      ],
+      "boundary": "R-1026-08已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "复用原AuthGate、个人中心、开发者中心及auth_sessions/CSRF。真实data16/HTTP16含子例、投递55项、17浏览器和普通页面七组整链通过；只有发送mock，5次模拟发送、0模型Run，最终两个开关false。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 42,
+        "anchor": "| 明确绑定/替换 | POST /auth/contacts，challengeId/code | 当前已验证 Contact | 消费验证码与唯一地址保存同事务；别人已占用拒绝，不合并账户。 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-BASE-002",
+          "type": "required",
+          "reason": "先由原密码账户证明身份，联系人绑定不创建账户。"
+        }
+      ]
+    },
+    {
+      "id": "D-OTP-003",
+      "parentName": "账号与会话",
+      "title": "用已绑定邮箱或手机验证码登录原账户",
+      "progress": "有边界",
+      "intent": "通过已绑定地址回到原工作室",
+      "inputs": [
+        "可用渠道、规范化地址、原challenge与验证码"
+      ],
+      "outputs": [
+        "原用户/工作室与新30天Session"
+      ],
+      "preconditions": [
+        "渠道已启用且发送就绪，地址已在原账户验证绑定"
+      ],
+      "acceptance": [
+        "无自动注册合并、验证码一次消费、错误过期重放拒绝、原密码保留"
+      ],
+      "boundary": "R-1026-08已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "复用原AuthGate、个人中心、开发者中心及auth_sessions/CSRF。真实data16/HTTP16含子例、投递55项、17浏览器和普通页面七组整链通过；只有发送mock，5次模拟发送、0模型Run，最终两个开关false。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 39,
+        "anchor": "| 验证码登录 | POST /auth/code/login，challengeId/code | 原用户 Session 与 HttpOnly Cookie | 当前设置/用途/地址归属有效，码一次消费与新会话同事务；无绑定、过期、错误或重放统一拒绝。 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-OTP-002",
+          "type": "required",
+          "reason": "验证码登录只接受原账户已验证的联系人。"
+        }
+      ]
+    },
+    {
+      "id": "D-OTP-004",
+      "parentName": "账号与会话",
+      "title": "限制验证码外发并保护未知发送结果",
+      "progress": "有边界",
+      "intent": "限制供应商费用并避免网络失败导致自动重复发送",
+      "inputs": [
+        "持久地址/来源/全局限流与一次投递结果"
+      ],
+      "outputs": [
+        "原challenge发送状态与明确用户提示"
+      ],
+      "preconditions": [
+        "独立OTP密钥、TLS SMTP或HTTPS短信转发服务"
+      ],
+      "acceptance": [
+        "多进程限流、重发不清失败次数、未知不重发、响应不泄漏OTP或凭据"
+      ],
+      "boundary": "R-1026-08已完成隔离PG/HTTP、正常页面七组整链、17浏览器及本地TLS投递协议验收；默认关闭，真实外部邮件/短信投递、共享部署与视觉评阅未验，不新增注册、MFA或工作室权限。",
+      "basis": "复用原AuthGate、个人中心、开发者中心及auth_sessions/CSRF。真实data16/HTTP16含子例、投递55项、17浏览器和普通页面七组整链通过；只有发送mock，5次模拟发送、0模型Run，最终两个开关false。",
+      "source": {
+        "path": "docs/design/2026-10-26-email-phone-login.md",
+        "line": 38,
+        "anchor": "| 申请登录码 | POST /auth/code/request，method/address | challengeId、expiresAt、retryAfter=60 | 校验格式与限流后一次发送，未绑定地址同样发送等形消息以避免账户枚举，不创建账户。 |"
+      },
+      "relations": [
+        {
+          "targetId": "D-OTP-001",
+          "type": "required",
+          "reason": "发送必须受已启用渠道与真实服务就绪控制。"
+        }
+      ]
     }
   ]
 }

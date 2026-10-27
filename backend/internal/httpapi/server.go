@@ -20,6 +20,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"orafo/internal/assets"
 	"orafo/internal/buildinfo"
+	"orafo/internal/contactdelivery"
 	"orafo/internal/data"
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
@@ -35,6 +36,8 @@ type contextKey string
 const sessionKey contextKey = "orafo.session"
 
 type Server struct {
+	ContactDelivery             ContactCodeSender
+	contactTrustedProxies       []string
 	novelPreviewGate            novelPreviewGate
 	LongVideoMethods            *harness.LongVideoLocal
 	ComicRenderer               *comicRuntime
@@ -80,7 +83,7 @@ func Session(r *http.Request) (data.Session, bool) {
 	return s, ok
 }
 func New(store *data.Store, assetService *assets.Service) *Server {
-	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}, developerUserIDs: parseDeveloperUserIDs(os.Getenv("ORAFO_DEVELOPER_USER_IDS"))}
+	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}, developerUserIDs: parseDeveloperUserIDs(os.Getenv("ORAFO_DEVELOPER_USER_IDS")), ContactDelivery: contactdelivery.NewFromEnv(), contactTrustedProxies: strings.Split(os.Getenv("ORAFO_AUTH_TRUSTED_PROXY_CIDRS"), ",")}
 	s.Knowledge = knowledge.New(store)
 	s.Uploads = &uploads.Service{Store: store, Assets: assetService}
 	s.Media = media.NewPlanService(store, assetService)
@@ -95,7 +98,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 	}
 	r := chi.NewRouter()
 	s.Router = r
-	r.Use(middleware.RequestID, middleware.RealIP, middleware.Recoverer, s.cors)
+	r.Use(middleware.RequestID, s.preserveContactPeer, middleware.RealIP, middleware.Recoverer, s.cors)
 	r.Get("/health/live", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, domain.Row{"status": "alive"}) })
 	r.Get("/health/ready", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
@@ -123,6 +126,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		r.Post("/auth/setup", s.setup)
 		r.Post("/auth/register", s.register)
 		r.Post("/auth/login", s.login)
+		s.registerPublicContactAuth(r)
 		r.Get("/invitations/inspect", s.inspectInvitation)
 		r.Post("/invitations/accept", s.acceptInvitation)
 		r.Get("/openapi.json", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, OpenAPI()) })
@@ -149,6 +153,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerProgramPreviewV6(r)
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate, s.developerOnlyRoutes)
+			s.registerPrivateContactAuth(r)
 			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Cache-Control", "private, no-store")
 				ss, _ := Session(r)

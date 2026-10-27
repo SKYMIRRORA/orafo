@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T03:46:53.754Z",
+  "updatedAt": "2026-10-27T04:16:17.767Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2189,6 +2189,18 @@
       "reviewBy": "2026-10-28T03:22:50.358Z",
       "blocker": "该机GitHub HTTPS ls-remote/fetch实际authentication失败；源码中继不修复日常认证。",
       "resumeWhen": "该机自己的有效GitHub身份实际通过只读远端核对，随后正常fetch与获准分支push取得回读。"
+    },
+    {
+      "id": "email-phone-login",
+      "requirement": "R-1026-08",
+      "state": "active",
+      "owner": "本轮登录功能代理",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/r1026-login-methods",
+      "handoff": "docs/handoffs/R-1026-08-email-phone-login.md",
+      "nextAction": "完成隔离数据库/HTTP/页面验证并交付master；默认关闭，真实发送和共享部署另验。",
+      "updatedAt": "2026-10-27T04:16:17.767Z",
+      "reviewBy": "2026-11-03T04:16:17.768Z"
     }
   ]
 }

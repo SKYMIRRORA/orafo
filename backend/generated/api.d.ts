@@ -1054,6 +1054,522 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/code/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Consume an original contact challenge and create a session
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        challengeId: string;
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Session"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/code/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request login code for an already linked contact
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        address: string;
+                        /** @enum {string} */
+                        method: "email" | "phone";
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactCodeReceipt"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read only my verified login contacts
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["VerifiedLoginContact"][];
+                        };
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Verify and explicitly bind or replace my login contact
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        challengeId: string;
+                        code: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VerifiedLoginContact"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/contacts/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reauthenticate password and send a contact binding code
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        address: string;
+                        /** @enum {string} */
+                        method: "email" | "phone";
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactCodeReceipt"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/contacts/{method}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reauthenticate password and remove my login contact
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    method: "email" | "phone";
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @constant */
+                            removed: true;
+                        };
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -1109,6 +1625,160 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/login-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read product-administrator login settings and sender readiness
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactLoginSettings"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /**
+         * Save independent login switches with revision check
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        emailEnabled: boolean;
+                        expectedRevision: number;
+                        phoneEnabled: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactLoginSettings"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -1154,6 +1824,87 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read currently available login methods
+         * @description Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Completed requested operation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactLoginMethods"];
+                    };
+                };
+                /** @description Invalid request or disabled login method */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid, expired, consumed code or missing browser session */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/admin/CSRF/origin authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Settings revision or unique contact conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Persistent identity/source/global limit reached */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Sender or database unavailable; do not automatically retry a delivery */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -77321,6 +78072,31 @@ export interface components {
             /** Format: int64 */
             stateRevision?: number;
         };
+        ContactCodeReceipt: {
+            /** Format: uuid */
+            challengeId: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @constant */
+            retryAfter: 60;
+        };
+        ContactLoginMethods: {
+            email: boolean;
+            /** @constant */
+            password: true;
+            phone: boolean;
+        };
+        ContactLoginSettings: {
+            emailEnabled: boolean;
+            emailReady: boolean;
+            emailReason: string;
+            phoneEnabled: boolean;
+            phoneReady: boolean;
+            phoneReason: string;
+            revision: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         ContextFenceV1: {
             appliedInputDigest: string;
             /** Format: int64 */
@@ -143741,6 +144517,13 @@ export interface components {
             revision: number;
             updatedAt: string | null;
             userId: string;
+        };
+        VerifiedLoginContact: {
+            address: string;
+            /** @enum {string} */
+            method: "email" | "phone";
+            /** Format: date-time */
+            verifiedAt: string;
         };
         WaveformAlgorithm: {
             /** @constant */

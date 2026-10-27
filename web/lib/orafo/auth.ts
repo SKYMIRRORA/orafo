@@ -27,6 +27,13 @@ export async function login(name: string, password: string) {
   const intent=++authIntent; return remember(await api.request<Session>("POST", "/auth/login", { name, password }),intent);
 }
 
+export async function loginContactCode(challengeId: string, code: string, isCurrent: () => boolean = () => true) {
+  const intent = ++authIntent, generation = getSessionScope().generation;
+  const session = await api.request<Session>('POST', '/auth/code/login', { challengeId, code });
+  if (!isCurrent() || getSessionScope().generation !== generation) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '登录操作已变化，请核对当前账号。' });
+  return remember(session, intent);
+}
+
 export type Invitation = { workspaceName?: string; role?: string; status?: string; expiresAt?: string };
 
 export function inspectInvitation(token: string) {

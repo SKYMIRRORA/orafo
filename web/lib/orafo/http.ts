@@ -57,7 +57,7 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
   const base = options.base ?? "/api/v1";
   const guard = (path: string) => {
     const initial = getSessionScope();
-    const publicAuth=path.startsWith('/auth/')||path==='/invitations/accept'||path.startsWith('/invitations/inspect?');
+    const publicAuth=['/auth/status','/auth/setup','/auth/register','/auth/login','/auth/session','/auth/logout','/auth/methods','/auth/code/request','/auth/code/login'].includes(path)||path==='/invitations/accept'||path.startsWith('/invitations/inspect?');
     const parts=initial.identity?.split(':');
     const principalHeaders:Record<string,string>=options.guardSessionScope&&!publicAuth&&initial.phase==='active'&&parts?.length===2?{'X-ORAFO-Workspace-ID':parts[0],'X-ORAFO-Actor-ID':parts[1]}:{};
     const assertCurrent = () => {

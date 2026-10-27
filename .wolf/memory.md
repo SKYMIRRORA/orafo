@@ -1561,3 +1561,5 @@ description: chronological action log per session, consolidated weekly
 | 11:26 | R-1026-05六页独立设计与知识库文库索引已本机实核 | 原R05交接、page-identities overlay | 1d09d812/682源/672保留；类型/两构建及6UI20s通过，三宽隔离；两CSS反例保留，主线Git与用户评阅继续分列 | ~140 |
 
 | 11:31 | R-1026-05六页独立设计源码已实际交付 | 0497da2cb94a3c69ed2394148e4ad19ea48deabf | 正常atomic推送主线与任务分支、远端双ref一致；本机1d09版本与10源/672保留实核，文档回执沿正常历史 | ~100 |
+
+| 21:33 | R-1026-08 邮箱/手机默认关闭、管理员独立启停及绑定登录开发和真实隔离整链验收 | contact_auth.go / login-security.tsx / R-1026-08 handoff | 验证通过，待Git交付；真实投递与共享部署另验 | ~22000 |

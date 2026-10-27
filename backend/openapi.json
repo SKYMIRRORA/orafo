@@ -63372,6 +63372,92 @@
         ],
         "type": "object"
       },
+      "ContactCodeReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "challengeId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "retryAfter": {
+            "const": 60,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "challengeId",
+          "expiresAt",
+          "retryAfter"
+        ],
+        "type": "object"
+      },
+      "ContactLoginMethods": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "type": "boolean"
+          },
+          "password": {
+            "const": true,
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "password",
+          "email",
+          "phone"
+        ],
+        "type": "object"
+      },
+      "ContactLoginSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "emailEnabled": {
+            "type": "boolean"
+          },
+          "emailReady": {
+            "type": "boolean"
+          },
+          "emailReason": {
+            "type": "string"
+          },
+          "phoneEnabled": {
+            "type": "boolean"
+          },
+          "phoneReady": {
+            "type": "boolean"
+          },
+          "phoneReason": {
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision",
+          "emailEnabled",
+          "phoneEnabled",
+          "emailReady",
+          "phoneReady",
+          "emailReason",
+          "phoneReason",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "ContextFenceV1": {
         "additionalProperties": false,
         "properties": {
@@ -335791,6 +335877,31 @@
         ],
         "type": "object"
       },
+      "VerifiedLoginContact": {
+        "additionalProperties": false,
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "email",
+              "phone"
+            ],
+            "type": "string"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "method",
+          "address",
+          "verifiedAt"
+        ],
+        "type": "object"
+      },
       "WaveformAlgorithm": {
         "additionalProperties": false,
         "properties": {
@@ -336966,6 +337077,414 @@
         }
       ]
     },
+    "/auth/code/login": {
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "challengeId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "code": {
+                    "pattern": "^[0-9]{6}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "challengeId",
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [],
+        "summary": "Consume an original contact challenge and create a session"
+      }
+    },
+    "/auth/code/request": {
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maxLength": 254,
+                    "type": "string"
+                  },
+                  "method": {
+                    "enum": [
+                      "email",
+                      "phone"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "method",
+                  "address"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactCodeReceipt"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [],
+        "summary": "Request login code for an already linked contact"
+      }
+    },
+    "/auth/contacts": {
+      "get": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/VerifiedLoginContact"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read only my verified login contacts"
+      },
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "challengeId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "code": {
+                    "pattern": "^[0-9]{6}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "challengeId",
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifiedLoginContact"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Verify and explicitly bind or replace my login contact"
+      }
+    },
+    "/auth/contacts/code": {
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "maxLength": 254,
+                    "type": "string"
+                  },
+                  "method": {
+                    "enum": [
+                      "email",
+                      "phone"
+                    ],
+                    "type": "string"
+                  },
+                  "password": {
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "method",
+                  "address",
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactCodeReceipt"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Reauthenticate password and send a contact binding code"
+      }
+    },
+    "/auth/contacts/{method}/remove": {
+      "parameters": [],
+      "post": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "method",
+            "required": true,
+            "schema": {
+              "enum": [
+                "email",
+                "phone"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "password": {
+                    "maxLength": 72,
+                    "minLength": 1,
+                    "type": "string",
+                    "writeOnly": true
+                  }
+                },
+                "required": [
+                  "password"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "removed": {
+                      "const": true,
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "removed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Reauthenticate password and remove my login contact"
+      }
+    },
     "/auth/login": {
       "post": {
         "requestBody": {
@@ -337023,6 +337542,114 @@
         "summary": "Authenticate or initialize local owner"
       }
     },
+    "/auth/login-settings": {
+      "get": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactLoginSettings"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read product-administrator login settings and sender readiness"
+      },
+      "put": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "emailEnabled": {
+                    "type": "boolean"
+                  },
+                  "expectedRevision": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "phoneEnabled": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "emailEnabled",
+                  "phoneEnabled"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactLoginSettings"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Save independent login switches with revision check"
+      }
+    },
     "/auth/logout": {
       "post": {
         "requestBody": {
@@ -337070,6 +337697,43 @@
           }
         },
         "summary": "Revoke current session"
+      }
+    },
+    "/auth/methods": {
+      "get": {
+        "description": "Email and phone are independent, disabled by default. Only explicitly verified contacts can log in; codes never create or merge accounts. Cookie mutations require CSRF and current browser principal; bearer tokens cannot manage contacts/settings. The server-allowlisted product administrator controls global settings independently from workspace ownership. Responses never contain OTPs/provider secrets. Failed or unknown delivery never retries automatically.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactLoginMethods"
+                }
+              }
+            },
+            "description": "Completed requested operation"
+          },
+          "400": {
+            "description": "Invalid request or disabled login method"
+          },
+          "401": {
+            "description": "Invalid, expired, consumed code or missing browser session"
+          },
+          "403": {
+            "description": "Browser/admin/CSRF/origin authority required"
+          },
+          "409": {
+            "description": "Settings revision or unique contact conflict"
+          },
+          "429": {
+            "description": "Persistent identity/source/global limit reached"
+          },
+          "503": {
+            "description": "Sender or database unavailable; do not automatically retry a delivery"
+          }
+        },
+        "security": [],
+        "summary": "Read currently available login methods"
       }
     },
     "/auth/profile": {

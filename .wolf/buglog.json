@@ -2,6 +2,126 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1026-auth-baseline-vet-composites",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Default go vet reports21existing unkeyed cross-package test literals",
+      "file": "backend/internal/data/story_method_source_test.go;backend/internal/httpapi/story_method_source_test.go",
+      "root_cause": "Pre-existing story-method tests use positional domain request struct literals",
+      "fix": "Preserved unrelated source; full Go build, provider vet and affected packages vet -composites=false pass; default vet limitation recorded",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-openapi-and-feature-anchors",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "OpenAPI test cast path parameters to an operation; feature projection rejected changed source anchor/new detail ID",
+      "file": "backend/internal/httpapi/contact_auth_test.go;docs/design/feature-details-foundation.json",
+      "root_cause": "Test assumed path-item entries were all operations; source anchor and D-PREFIX-NNN contract require explicit updates",
+      "fix": "Check only operation keys; revalidate original module row and use D-OTP-NNN; real route parity and feature projection pass",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-local-provider-cancel-fixture",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Local HTTPS deadline fixture stalled server.Close",
+      "file": "backend/internal/contactdelivery/service_test.go",
+      "root_cause": "Handler waited for cancellation with an unread request body",
+      "fix": "Drain fixture request and bound wait/close client connections;55provider cases pass",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-old-deps-and-browser-clock",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Initial tsc lacked qrcode/current Zod; browser cooldown test advanced clock too early",
+      "file": "e2e/contact-auth.spec.ts;node_modules",
+      "root_cause": "Shared earlier checkout dependencies and test clock before async receipt render",
+      "fix": "Replace only isolated dependency junction with fresh npm install:ci; await receipt before fast-forward; final build and17browser pass",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-smtp-lifecycle",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "SMTP cancellation captured a reassigned connection; Chinese body relied on8BITMIME",
+      "file": "backend/internal/contactdelivery/service.go",
+      "root_cause": "Mutable TLS wrapping variable in context callback and raw8bit payload",
+      "fix": "Capture rawConn immutably; verify TLS hostname and encode quoted-printable; local TLS/STARTTLS and DATA acknowledgment tests pass; race detector not run",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-presend-cooldown",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Correcting a wrong password was blocked for60seconds despite zero sender calls",
+      "file": "web/components/login-security.tsx;web/components/auth-gate.tsx",
+      "root_cause": "Conservative cooldown also covered deterministic pre-send400",
+      "fix": "Release only invalid_argument400 and private contact_verification_failed400; keep network/provider unknown and429 cooldown;17browser and real UI pass",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-phone-and-settings-contract",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Phone input and independent settings readiness disagreed across layers",
+      "file": "web/lib/orafo/contact-auth.ts;backend/internal/httpapi/contact_auth.go",
+      "root_cause": "Frontend number range differed; all enabled channels were readiness-gated on every save",
+      "fix": "Align mainland11 and E1648-15; readiness only false-to-true while CAS protects settings",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
+      "id": "r1026-auth-private-proof-401",
+      "timestamp": "2026-10-27T04:34:10.054Z",
+      "error_message": "Wrong binding password or OTP could suspend a valid browser session",
+      "file": "backend/internal/httpapi/contact_auth.go",
+      "root_cause": "Data business proof failure reused unauthenticated401, triggering global unauthorized recovery",
+      "fix": "Map private proof rejection to contact_verification_failed400; real UI wrong-password/code and later login remain valid",
+      "tags": [
+        "R-1026-08",
+        "authentication",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T04:34:10.054Z"
+    },
+    {
       "id": "r1027-lock-replaced-after-successful-acl-20261027",
       "error_message": "Full CLI second regression exposed intent_file_unsafe after a successful native lock ACL observation.",
       "file": "packages/cli/src/intent-store.mjs;packages/cli/test/intent-store.test.mjs;packages/cli/test/fixtures/intent-delayed-native-lock-check.mjs",

@@ -8,6 +8,7 @@ import { storageBytes } from '@/lib/orafo/storage-space';
 import { announceUserProfile, profileNameError, ProfileSaveError, saveUserProfile, useUserProfile, type UserProfile } from '@/lib/orafo/user-profile';
 import { AccessKeyDialog, WorkspaceTeamDialog } from './account-access';
 import { AccountAvatar } from './personal-center';
+import { LoginContactsPanel } from './login-security';
 import './account-card-theme.css';
 import './account-center.css';
 
@@ -120,6 +121,7 @@ export default function AccountCenter(props: AccountCenterProps) {
    <button onClick={props.onNotifications}><Activity size={18}/>创作动态<ArrowUpRight size={14}/></button>
    <button onClick={props.onHelp}><HelpCircle size={18}/>帮助与反馈<ArrowUpRight size={14}/></button>
   </div></section>
+  <LoginContactsPanel session={session}/>
   <p className="account-footnote">会员、积分与存储属于当前工作室。生成与采用仍需在对应项目中确认。</p>
   <AccessKeyDialog open={panel==='keys'} owner={session.role==='owner'} onOpenChange={open=>{if(!open){setPanel(null);setVersion(value=>value+1)}}}/>
   <WorkspaceTeamDialog open={panel==='team'} owner={session.role==='owner'} onOpenChange={open=>{if(!open){setPanel(null);setVersion(value=>value+1)}}}/>
