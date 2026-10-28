@@ -2,6 +2,51 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r07-session-http-test-contract-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "Full Web first run:4653PASS,3original conditional skips,1contact-auth mock assertion failed on the new fifth assertCurrent argument.",
+      "file": "web/lib/orafo/contact-auth.test.ts; web/lib/orafo/auth-session-race.test.ts",
+      "root_cause": "Exact legacy test expected two/three request arguments although production now explicitly carries a final-auth assertion callback.",
+      "fix": "Keep exact original method/path/body and one call, require undefined headers and explicit assertCurrent function. No production or authority relaxation; final full4654PASS/3original skips, original failed JSON retained.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r07-session-original-command-scope-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "A preview/permission client could send after a digest wait under actorB while keeping actorA journal; a late auth_scope_changed incorrectly marked original POST rejected.",
+      "file": "web/lib/orafo/session-operation.ts; web/lib/orafo/knowledge.ts; web/lib/orafo/drama-project-memory.ts; web/lib/orafo/drama-project-knowledge.ts; web/lib/orafo/drama-production.ts",
+      "root_cause": "Global HTTP captured identity only at send time and 4xx classifiers treated a client-side changed-scope marker as deterministic server refusal.",
+      "fix": "Bind each explicit operation and request to the original workspace/actor and epoch, retain pending for changed-scope, fresh same-actor recovery only GETs original ID. Independent eight-case current PASS against exact8517 five-red/three-real403-green control, plus full regression.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r07-session-late-auth-fences-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "Old CSRF/body/recovery/auth or dev restoration responses could invalidate a replacement session; stale currentSession errors could be interpreted as anonymous.",
+      "file": "web/lib/orafo/http.ts; web/lib/orafo/auth.ts; web/lib/orafo/dev-auth.ts; web/components/auth-gate.tsx",
+      "root_cause": "Public-auth routes and asynchronous parsing had incomplete final ticket checks; currentSession catch swallowed a changed-scope401. A rendered sign-out action was not bound before sending.",
+      "fix": "Check original intent/generation after every wait and before side effects, preserve true current401 behavior, bind sign-out to original rendered frame; GET restoration sends no cross-tab mutation notice. Six baseline red cases, final auth48, independent review and complete current-source regression pass.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
       "id": "r07-reachable-xnet-html-GO-2026-6860",
       "timestamp": "2026-10-28T03:32:08.141Z",
       "error_message": "Final E backend CI failed govulncheck with reachable GO-2026-6860 in x/net0.60: council.parseExternalHTML calls html.Parse. PG33 and later steps were skipped.",

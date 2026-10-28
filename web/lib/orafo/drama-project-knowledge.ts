@@ -1,3 +1,4 @@
+import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
 import type { DramaScope } from './drama-production';
@@ -46,16 +47,19 @@ export class DramaProjectKnowledgeClient {
   private readonly identity: string;
   private readonly slot: string;
   private busy = false;
+  private operationGuard: (() => void) | null = null;
+  private readonly enforceSession: boolean;
   constructor(readonly scope: DramaScope, deps: { http?: Pick<Http, 'request'>; storage?: Pick<Storage, 'getItem' | 'setItem'> } = {}) {
     if (Object.values(scope).some(value => !uuid.safeParse(value).success)) throw scopeError();
     this.identity = [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId].join(':'); this.slot = `orafo:drama-project-knowledge:v1:${this.identity}`;
-    this.http = deps.http ?? api; try { this.storage = deps.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { this.storage = undefined; }
+    this.enforceSession = !deps.http; this.http = deps.http ?? sessionOperationHttp(scope,()=>this.operationGuard); try { this.storage = deps.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { this.storage = undefined; }
   }
   private query() { return new URLSearchParams({ projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId }); }
   operations(): ProjectKnowledgeOperation[] {
     try { if (!this.storage) throw journalError(); const raw = this.storage.getItem(this.slot); if (raw === null) return []; const parsed = journalSchema.parse(JSON.parse(raw)); if (parsed.scope !== this.identity) throw scopeError(); return parsed.operations; } catch { throw journalError(); }
   }
   private save(operation: ProjectKnowledgeOperation) {
+    this.operationGuard?.();
     const previous = this.operations(), old = previous.find(value => value.id === operation.id);
     if (old && (old.requestDigest !== operation.requestDigest || old.taskType !== operation.taskType || old.queryDigest !== operation.queryDigest || old.pinDigest && old.pinDigest !== operation.pinDigest)) throw scopeError();
     const operations = [...previous.filter(value => value.id !== operation.id), operationSchema.parse(operation)];
@@ -85,13 +89,14 @@ export class DramaProjectKnowledgeClient {
     requireProjectContextTask(taskType);
     if (this.busy || this.operations().some(value => value.state === 'pending')) throw new ProjectKnowledgeError('pending', '原知识预览结果待核对，请查询原 ID，没有发送新预览。');
     const normalized = goal.trim(); if (!normalized || Array.from(normalized).length > 4000 || normalized.includes('\0') || entries.length < 1 || entries.length > 3 || entries.some(value => !projectKnowledgeReferenceSchema.safeParse(value).success) || new Set(entries.map(value => value.knowledgeId)).size !== entries.length) throw invalid();
-    this.busy = true;
+    const guard = captureSessionOperation(this.scope, this.enforceSession); guard();
+    this.busy = true; this.operationGuard = guard;
     try {
       const request = { id: crypto.randomUUID(), projectId: this.scope.projectId, branchId: this.scope.branchId, targetObjectId: this.scope.targetId, taskType, goal: normalized, entries };
       const op: ProjectKnowledgeOperation = { id: request.id, taskType, queryDigest: await projectKnowledgeDigest(normalized), entries, requestDigest: await projectKnowledgeDigest(JSON.stringify(request)), state: 'pending', createdAt: new Date().toISOString() }; this.save(op);
       try { const value = this.checkPreview(await this.http.request('POST', '/runtime/drama-agents/v1/knowledge-preview', request), op); this.save({ ...op, state: 'accepted', pinDigest: value.selection.pin.digest }); return value; }
-      catch (error) { if (error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status)) this.save({ ...op, state: 'rejected' }); throw error; }
-    } finally { this.busy = false; }
+      catch (error) { if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status)) this.save({ ...op, state: 'rejected' }); throw error; }
+    } finally { this.busy = false; this.operationGuard=null; }
   }
   async recover(operation: ProjectKnowledgeOperation) {
     const op = this.operations().find(value => value.id === operation.id); if (!op || op.requestDigest !== operation.requestDigest || op.taskType !== operation.taskType || op.queryDigest !== operation.queryDigest) throw scopeError();

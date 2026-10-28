@@ -1510,3 +1510,6 @@ budget_tokens: 2000
 - [2026-10-27 R07] Migrate以完整filename记账，startup最高head相同可掩盖物理漏139或同号另一SQL；只读验证须一次RR快照逐current文件/checksum证明。仅实际knownMigrationAliases发布hash可作legacy-only等价证据，不能从历史139/140改号猜新alias；好canonical也不能掩盖坏legacy。unknown须人工核历史，不自动删旧行。
 
 - [2026-10-27 R07新公告] CI扫描结论有时点：GO-2026-6860在原0可达之后发布，当前council两个html.Parse路径使x/net0.60可达。net0.62官方要求crypto.58/sys.49/text.43，text再要求sync.24，都是必要MVS，不是泛-u。未导入OpenPGP模块公告不能伪写成全模块0；旧C4候选须重核，源修复不当共享已更新。
+
+
+- [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
