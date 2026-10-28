@@ -1641,3 +1641,5 @@ description: chronological action log per session, consolidated weekly
 | 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
 
 | 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
+
+| 02:46 | R09/R03接续：normalmerge f27设定器/登录与e1品牌，R19/帮助保稿及四认证+synthetic门完成，f4D实际推回读；新组合208/385/4810+39App/11fixture及Go通过 | docs/handoffs/2026-10-28-code-document-alignment.md | final CI and physical receipts separate | ~300 |

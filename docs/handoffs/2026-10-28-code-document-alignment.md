@@ -49,3 +49,13 @@ R07 a98已按共同基线保当前R08等后到修复正常合入；CLI3ee维护�
 合入f27后新增实际Go/API/SQL141，前述2839/4670与PG8属于合前冻结，不能复用为新组合结论。正在对新组合独立重跑。合并台账一处冲突初解析拼接了两版R09/R07现行行，features守卫和Node release回归明确拒绝；已按新R09/本轮R07各保一条，未改五档或压掉校验。
 
 后到品牌e1f31af1已按19路径正常整合，20PNG全SHA/尺寸核对；18/19是最新待评阅，不将旧16/17写最新或擅作否定/采用。CLI358为后到真实Windows原生/私有路径候选，已审retain并归原6d维护窗口；此前3ee纯维护文档已整合，两个时点分开。
+
+## 实际主线交付D与新组合验收
+
+D=`f4d39248523847df7d46f11200c1a2a49c52d760`已普通atomic推送GitHub master和codex/code-document-alignment-20261028；随后两ref ls-remote均精确同SHA。此段为其后E收据，非自引未来提交。源C/同C任务记录及祖先均逐对象核对，原两实体receiver/页面门保留；新安全C4564和总集成Cf4的任务指针继续随E交付再记D。
+
+新组合实跑：完整npm退出0，208Node/385CLI+4原条件skip/4810Web+3原条件skip及Studio通过；完整类型与2850模块包通过。同包R19 14/14、帮助25/25全过，新设定器独立真实组件fixture11/11。JS index-MTRzORMI SHA256 da75b988f18b74c54a4250709f7e7426241bde83dc672e84c9c8ea5b4bd3b280；原2839/r1冻结另保，不混加。Go1.26.10全go build -p2 ./...、825操作/750路径/2226schema目录零漂移、帮助14篇检查通过；新增auth-synthetic纯Go四项7.207秒且接CI。真实原PG8证据和后到setter作者17top证据均留原源，最终Actions独立跑33管理+4认证+17setter，不能冒本机全部重跑。
+
+新双Page专项用native localStorage/WebLock/真实HTTP验证application journal21轮均1POST+1GET/相同commandId，非MemoryStorage；仅覆盖该原操作，不当所有renderer/完整Workbench/真实PGprovider已验。共享actual833/head140的GET恢复属于原维护方早先回执，新141/最终页面仍单列。精确CI以本轮提交的Source quality、Feature integrity、Development plan终态核对，不借4564旧绿。
+
+仍停着的工作：唯一CLI在途6d/358候选的采用资格与稳定、141/最新前后端兼容页面；新UI实际可见、商业内容品质及用户视觉；两实体独立源码ACK；G5导航/公开来源撤回与可信来源网络控制原P1待认领；原供应商unknown/支付与94held需可信原回执。现有672条本机证据引用未替另一机核原件，36/26/14历史台账待核项没有改为已完成。
