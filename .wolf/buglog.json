@@ -22617,15 +22617,15 @@
       "error_message": "Incoming1fa Source quality adds contact-auth Playwright without building its isolated HTML bundle; clean CI would serve404 while /ready returns200.",
       "file": ".github/workflows/code-quality.yml",
       "root_cause": "npm build creates web/dist, but contact-auth.server serves .local/contact-auth/build. No preceding workflow step built that separate fixture.",
-      "fix": "Build node e2e/contact-auth.build.mjs immediately before unchanged Playwright command. Verified absent owned output/idle5349 before build; new1914module build, ready200 and actualHTML200/387bytes match fresh file. Original17browser pass8.4s with0skip/retry onWindows Edge; Linux awaits finalCI. No product/assertion/permission changes.",
+      "fix": "Build node e2e/contact-auth.build.mjs immediately before unchanged Playwright command. Verified absent owned output/idle5349 before build; new1914module build, ready200 and actualHTML200/387bytes match fresh file. Original17browser pass8.4s with0skip/retry onWindows Edge; Linux awaits finalCI. No product/assertion/permission changes. 10-28 direct Playwright invocation on a clean worktree repeated the missing fixture build: all17 failed at HTML navigation before product assertions. Preserved results-missing-build-20261028, added npm test:contact-auth with an explicit build-first command; unchanged17 cases passed18.8s. Existing CI build step remains untouched.",
       "tags": [
         "R-1021-09",
         "CI",
         "fixture",
         "contact-auth"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T06:22:39.017Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T07:23:36.461Z"
     },
     {
       "id": "cli-window-guard-pg18-security-nonce-20261027",
@@ -22782,6 +22782,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T14:58:21+08:00"
+    },
+    {
+      "id": "contact-auth-live-old-binary-routes-404-20261028",
+      "timestamp": "2026-10-28T07:23:36.461Z",
+      "last_seen": "2026-10-28T07:23:36.461Z",
+      "error_message": "Personal center GET /api/v1/auth/contacts and /auth/methods return404 through direct API and5173 although source implements them.",
+      "file": "runtime API496ba2d039b2 versus backend/internal/httpapi/contact_auth.go and SQL140",
+      "root_cause": "Live health/build and exact historical source prove API496 predates contact routes; current source and served frontend already contain them. Live schema head138 is also before required contact tables140. Health200 alone is insufficient proof of feature compatibility.",
+      "fix": "Added bounded anonymous GET readiness canary with local real-HTTP old-build counterexample, DTO/status/privacy/timeout tests; no fake contacts or swallowed404. Actual runtime repair is pending the existing exclusive CLI backup/owned migration139140/provenance window. Direct and web initial canaries fail404 as expected. Channels remain default-off; no real OTP/binding/settings writes. Final running identity and authenticated-page proof must be appended after the actual update.",
+      "tags": [
+        "R-1026-09",
+        "runtime-source-mismatch",
+        "contacts",
+        "pending-live-repair"
+      ],
+      "occurrences": 1
+    },
+    {
+      "id": "contact-repair-document-proof-validation-20261028",
+      "timestamp": "2026-10-28T07:27:51.921Z",
+      "last_seen": "2026-10-28T07:27:51.921Z",
+      "error_message": "features build rejected changed frozen account-row anchor D-BASE-004; plan validation rejected pending visibility missing observedAt.",
+      "file": "docs/design/feature-details-foundation.json and docs/development/plan.json",
+      "root_cause": "Updating the account module row requires synchronizing its exact original-source anchor. A visibility object has a complete observation contract and cannot be used as a future placeholder.",
+      "fix": "Reanchored only D-BASE-004 to the unique current account row, preserving its ID/meaning/progress; removed premature visibility until actual observation. Rebuilt 124 modules/130 requirements/864 details/382 relations and passed features/plan validation without weakening either validator.",
+      "tags": [
+        "R-1026-09",
+        "documentation-validation"
+      ],
+      "occurrences": 1
     }
   ]
 }

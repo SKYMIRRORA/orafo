@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:04:00.762Z",
+  "updatedAt": "2026-10-28T07:23:36.448Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2373,13 +2373,13 @@
     {
       "id": "email-phone-login",
       "requirement": "R-1026-09",
-      "state": "completed",
-      "owner": "本轮登录功能代理",
-      "machine": "当前电脑",
-      "branch": "refs/heads/codex/r1026-login-methods",
+      "state": "active",
+      "owner": "本轮登录绑定404恢复任务",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/login-binding-404-20261028",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本轮设计、实现、固定树验收与GitHub master交付完成，默认双关闭；正式运行由部署者配置发送服务、受控部署，再由管理员明确启用并验收真实投递。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
-      "updatedAt": "2026-10-27T05:14:49.386Z",
+      "nextAction": "用户明确要求修个人中心登录绑定404并验证更新主页面/交主线。原R09核心源码已交付；当前496旧binary缺contacts/methods，138schema须沿CLI唯一维护窗口备份/owned恢复及139/140全账本证明后接入。新只读canary23、contact helpers13与隔离17页面通过，直连/5173实际仍404；实际GET/本人页面/默认双关与Git待回执，不伪DTO或发真实码/绑定/开渠道。原source/delivery保原记录，后续本次回执另记。",
+      "updatedAt": "2026-10-28T07:23:36.448Z",
       "reviewBy": "2026-11-03T04:16:17.768Z",
       "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
       "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f",

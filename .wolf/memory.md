@@ -1627,3 +1627,5 @@ description: chronological action log per session, consolidated weekly
 | 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，同origin IAB新页191条目已实看并保留；首份文档8517已推/双ref回读，用户视觉另列 | ~180 |
 
 | 2026-10-28T07:01:44.407Z | R08源9c49与fresh8517文档正常合包，双方记录/排程保留并重生成投影 | docs/handoffs/R-1026-08-user-management.md | 准确新GitHub主线CI待实查，无共享部署 | 未统计 |
+
+| 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口备份后预演139140中，实际404尚未解除，不发真实码或改绑定/配置 | ~170 |
