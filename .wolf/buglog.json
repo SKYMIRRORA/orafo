@@ -24412,6 +24412,21 @@
       ],
       "occurrences": 3,
       "last_seen": "2026-10-28T12:33:41.340Z"
+    },
+    {
+      "id": "systemone-unadmitted-default-dispatch-20261028",
+      "timestamp": "2026-10-28T13:15:17.661Z",
+      "error_message": "New523/cc/284 upstream range auto-enables SystemOne with only a TTS key and inserts direct provider requests into existing production paths.",
+      "file": "backend/internal/gateway/decision.go;backend/internal/harness/decide.go;backend/internal/council/service.go",
+      "root_cause": "Unset/invalid enable flag defaults true; key and guessed endpoint fallback configure a new client; direct HTTP decision wrappers have no originalRun/Meter/request budget/model-disable admission or durable operation/unknown recovery. Canvas/drama/collaboration/council callers can add unquoted requests.",
+      "fix": "Caught by full19-path audit before merge execution or deployment. Retain protocol source/history but require explicit configuration and keep production call sites on the existing metered path until original admission/recovery is implemented; exact fix and no-wire regressions are being prepared. No real provider request, shared config or fee was changed.",
+      "tags": [
+        "integration",
+        "dispatch",
+        "provenance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:15:17.661Z"
     }
   ]
 }

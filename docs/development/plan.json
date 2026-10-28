@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T12:02:05.079Z",
+  "updatedAt": "2026-10-28T13:03:32.674Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2118,6 +2118,14 @@
       "reviewedAt": "2026-10-28T12:02:05.079Z",
       "handoff": "docs/handoffs/R-1028-09-page-design-audit.md",
       "machine": "DESKTOP-N1GVQUH"
+    },
+    {
+      "ref": "refs/remotes/origin/wip/restore-pre-ui-ia",
+      "commit": "14f21e226ae1feee1678c5ebb3dedd841a75bf7c",
+      "disposition": "integrated",
+      "reviewedAt": "2026-10-28T13:03:32.674Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "reason": "Entire53-path restored-WIP/main increment reviewed and normally merged. Recover7 actual requirement IDs and genuine developer gate/model/upload additions; explicitly preserve later R08/v2/7e and9+3 operation records/security evidence instead of old-stash deletion. Whole body/source/route regressions are repaired and final r8+Go checks pass; original files remain in Git history, no shared deploy inferred."
     }
   ],
   "tasks": [
@@ -2165,14 +2173,14 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "本轮成果已按实际源冻结：成员硬化C244、完整后到页面组合C5fde。正常保e510页面/64项审计与71R07部署回执，旧r6和新r7分源；同新2859包7member/14反馈/25帮助/2保稿、完整4861Web/3原skip+Studio与type通过。208Node/385CLI/4原skip、pure5/PG6/实际r6 GoHTTP三轮另留精确源。当前D须真实含本C任务/handoff再推送、写E和读取准确5-job Source/Feature/Plan；原141/142唯一CLI窗口、费用/采用/unknown、实体ACK/视觉/商业与13源码缺口/其余建议待验不冒完成。",
-      "updatedAt": "2026-10-28T12:02:05.079Z",
+      "nextAction": "实际当前源码C7bef已保护全部后到能力并取回7条遗漏要求，R11采用显式developer浏览器合同，244 owner仅历史。4903Web/208Node/385CLI及同r8 47/7/14/2/3、导演26纯+9原生、模型2/上传155独审分源通过；本批先交含同C任务记录的D再写真实E，等准确5-job Source/Feature/Plan终态。原CLI共享141/142/实体ACK/商业视觉与余4源码缺口/范围和建议独立，不冒全项目完工。",
+      "updatedAt": "2026-10-28T13:03:32.674Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "5fde035cf6535ec53740232567707ad11e20e845",
-      "reviewBy": "2026-10-29T11:48:37.971Z"
+      "sourceCommit": "7bef009f9ad2f384413af199f8d4b878dcc8a3ba",
+      "reviewBy": "2026-10-29T13:03:32.688Z"
     },
     {
       "id": "compact-composer",
@@ -2563,9 +2571,9 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "本轮成果已按实际源冻结：成员硬化C244、完整后到页面组合C5fde。正常保e510页面/64项审计与71R07部署回执，旧r6和新r7分源；同新2859包7member/14反馈/25帮助/2保稿、完整4861Web/3原skip+Studio与type通过。208Node/385CLI/4原skip、pure5/PG6/实际r6 GoHTTP三轮另留精确源。当前D须真实含本C任务/handoff再推送、写E和读取准确5-job Source/Feature/Plan；原141/142唯一CLI窗口、费用/采用/unknown、实体ACK/视觉/商业与13源码缺口/其余建议待验不冒完成。",
-      "updatedAt": "2026-10-28T12:02:05.079Z",
-      "reviewBy": "2026-10-29T11:48:37.971Z",
+      "nextAction": "实际当前源码C7bef已保护全部后到能力并取回7条遗漏要求，R11采用显式developer浏览器合同，244 owner仅历史。4903Web/208Node/385CLI及同r8 47/7/14/2/3、导演26纯+9原生、模型2/上传155独审分源通过；本批先交含同C任务记录的D再写真实E，等准确5-job Source/Feature/Plan终态。原CLI共享141/142/实体ACK/商业视觉与余4源码缺口/范围和建议独立，不冒全项目完工。",
+      "updatedAt": "2026-10-28T13:03:32.674Z",
+      "reviewBy": "2026-10-29T13:03:32.688Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2573,7 +2581,7 @@
       "visibility": {
         "required": true
       },
-      "sourceCommit": "244b61cebf245f7fb4bf974aaa0072b1274cf751"
+      "sourceCommit": "7bef009f9ad2f384413af199f8d4b878dcc8a3ba"
     },
     {
       "id": "page-design-audit-20261028",
@@ -2591,6 +2599,26 @@
       },
       "sourceCommit": "47dfb7b9e6f043b883528782b8129a2b55a5bbbb",
       "deliveryCommit": "1e553c05b89010c920d60eac0394e152aeeb810b"
+    },
+    {
+      "id": "feature-progress-developer-contract",
+      "requirement": "R-1027-11",
+      "state": "active",
+      "owner": "本轮源码集成；共享运行仍原唯一CLI",
+      "machine": "DESKTOP-N1GVQUH",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "sourceCommit": "7bef009f9ad2f384413af199f8d4b878dcc8a3ba",
+      "updatedAt": "2026-10-28T13:03:32.674Z",
+      "reviewBy": "2026-10-29T13:03:32.688Z",
+      "nextAction": "原用户要求已恢复，source C7bef统一developer浏览器会话门，owner非dev/非ownerdev/令牌矩阵与两GET/source白名单不扩。含同C任务记录的D/E与准确CI分别实记；当前source不修改名单或共享环境，actual gate可见性与另一实体签收另验。",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ],
+      "visibility": {
+        "required": true
+      }
     }
   ]
 }

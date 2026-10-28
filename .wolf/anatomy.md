@@ -1839,3 +1839,9 @@
 
 - `docs/design/2026-10-28-page-design-audit.md` — R-1028-09全页覆盖、64项设计缺口/建议/待验与18工具审查边界 (~9000 tok)
 - `docs/handoffs/R-1028-09-page-design-audit.md` — 最新源码逐页审计交接、真实验证/Git收据及下一步 (~1000 tok)
+
+- `web/lib/orafo/director-store.ts` / `.test.ts` / `director-undo.ts` / `.test.ts` — Verified local stage namespace/exact-byte CAS/raw backups and conflict-safe last-delete inverse; no backend or legacy auto-import.
+- `web/components/asset-organization-files.tsx` / `e2e/asset-management-list.spec.ts` — Search/sort/50-row page/explicit selection with unchanged2000 batch and frozen preview regressions.
+- `e2e/director-storage.*` / `e2e/director-page-storage.spec.ts` — Owned native component9 and actual production App legacy-original protection.
+- `e2e/skill-loading.spec.ts` / `e2e/canvas-upload-scope.spec.ts` — Native IDB loading/private-input and async upload/node/identity scope plus quiet home draft regressions.
+- `e2e/model-search-recovery.*` — Independent receipt-preserving search component2; original model-management App3 retained with explicit frozen preview.

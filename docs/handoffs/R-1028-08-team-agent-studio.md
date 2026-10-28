@@ -1,5 +1,7 @@
 # R-1028-08 创作团队与成员智能体工作台
 
+当前C7bef已按恢复的R-1027-11原要求将功能进度统一为developer浏览器会话；旧244 owner门仅历史证据，未标用户改口。R08共用成员台/深链和全部已交保护均保留，当前新包成员7已验，最终CI/共享142/品质与实体ACK分列。
+
 2026-10-28集成接续：实现源e1已由原作者随a8b5d33a进入master，本轮正常保全部新源与7e/R07/R19；当前是有边界的主线源码，不再称候选未合。下方私有验收属于作者与原冻结，成员共享142/页面仍依先当前维护后fresh窗口，不能当本机或共享已验。
 
 ## 任务与分工
@@ -86,3 +88,7 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 成员硬化C244与本轮完整组合C5fde035cf6535ec53740232567707ad11e20e845分列；D将包含前者的同C任务记录与本交接。后到e510首页/顶栏等及71部署文档均保留；新r7实际type、2859模块构建、4861Web/3原skip+Studio，以及member7/13.1秒、反馈14/25.8秒、原稿恢复2/9.8秒、帮助25全部通过。r7 JS9424e7b910e9e24464deba9b6ef8308a2d7cea6d6bc36aeb36848d4b0cea2a7e、CSS06f46079bd323856ee6fa797ee906bc19c62dd22317ad49a5472c5a8bbd09ee3。原r6真实GoHTTP三轮未套到r7；最终新CI live将按新build再核servedhash。
 
 新页面首次Web4858/3失败因浅层夹具未展开实际StudioTopbar，3原退出/同步锁断言保留后全4861绿；帮助24/1因新知识按钮完整ARIA名不同，维护原exact后原1及完整25绿。另6个旧exact侧栏夹具只对齐实际全名，其未跑的真实登录/共享用例不冒已验。原红和r7源清单/报告/清理留.local/support-feedback/combined-r7，全部证据只属自有夹具。
+
+## 当前C7bef与R11原需求恢复
+
+实际当前源码C=7bef009f9ad2f384413af199f8d4b878dcc8a3ba；14f恢复R11原话后，featureProgress前后端/入口/hash/OpenAPI均只给服务端developer，owner/套餐/Bearer不替。旧244原矩阵不复用为新合同证据。新普通App七项与Go功能进度六项/member pure5均过，old R08 member backend/PG与r6实际三轮分源；新准确CI live将从新提交重构建并核servedhash。新r8完整4903Web/3原skip/Studio/type/2863与7/14/47/2/3各自通过，原R08共用AgentStudio、manage/成员/异常decode路由与v2/7e均未因stash回退。当前D必须真实含本C任务/handoff，推送后另记E；共享141/142仍先当前维护，私有草稿/模型费用/采用/unknown门保持。

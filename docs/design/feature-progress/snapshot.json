@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T12:33:41.721Z",
+  "generatedAt": "2026-10-28T13:15:17.987Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "321e5211ba8c0eaa8ae92cb2d27e097855dae31aaa3a29776a9f740fd315b17f"
+      "sha256": "ead496a7bd5847ef7e0a8025f2febcae6f547568c8d3fe16b0fbcd8facdd884a"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "f583b96128ef1bf6c7ac40d17fb795b14752627d1323786abbf2235d0d32ee38"
+      "sha256": "bf8fc172dc5d4a94d25d896d1e1689efe7e89a582947c85648d9d2082fe8a598"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "a341c4344a75e2de1d27fe7e6600df5bbb8e60c43b39631aba3563af8747cb51"
+      "sha256": "670a260bfb3bc3c1e71570e417154a50595f0949535b908311fcac91a84fb442"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "2552c734b112bdf00b07dff850ea01203d447f9a6c1abb8f3985671fab8c2dcd"
+      "sha256": "00cd6ad0b4507aa4f57336425ffd449c2a5fe919a476c010988a9bd227bbf6ad"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "0946e338a6914f194807be7fb40efb872ce44bf708c2abbd562bb93e5b059f76"
+      "sha256": "b992f938e992e1eb5bc15f2d3b2142b94ce12c387682b7326556845173ed5fb8"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,12 +60,12 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "3473ce9a60b5a3f0d881cc8558a326798dbabd7bf5b0f7adf7d5d0d20a2ffac0"
+      "sha256": "bbe1c02bccb3c42a3eca0cdcdf07643ac8f724d0a79189535f06c8940f21aa7d"
     },
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "0023e2d51e79b07372475f3f5e21150a3f9248e45cc0c47a0c116207ca7c15d1"
+      "sha256": "4392d88ed76febb928a27d3a5b2a02a417a6abb8eda364723eaee353b40e7c79"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -305,7 +305,7 @@
     {
       "path": "docs/design/2026-10-28-page-design-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "b4808d6f4b06bf9ef66e50a7f3bd989dd6750fae18ae96f67f3af43aa56a28e2"
+      "sha256": "80f77f4054b031594071a2f9ad1cb47f46314619c46097b3340b5d9879e6fe37"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
@@ -505,7 +505,7 @@
     {
       "path": "docs/design/2026-10-28-team-agent-studio.md",
       "label": "操作细项引用依据",
-      "sha256": "ded28470c7fec9b9c67cb2c5e79b1437d96599675d333d33daa22f1dc594d427"
+      "sha256": "a0672d8a0be5a769427f6a7c168354b8ba062fcc7511abeebd832ebf877fde85"
     }
   ],
   "templateSha256": "ed5f6c02a435c3887684934b05866e4b87245a90c67b3479d233fc476e7acb0a",
@@ -9827,7 +9827,8 @@
       ],
       "acceptance": [
         "创作条与节点输入读取既有选择",
-        "筛选按当前真实目录取交集，窄屏在「筛选」内操作；卡片只展示已有名称、说明、类型、资料、端点和通道"
+        "筛选按当前真实目录取交集，窄屏在「筛选」内操作；卡片只展示已有名称、说明、类型、资料、端点和通道",
+        "零匹配明确搜索/筛选/真空；仅清query并保供应商/状态/类型/标签，普通App3和组件2通过。"
       ],
       "boundary": "浏览器记住名字不代表模型具备可用适配器；目录与启用状态不等于配置、报价或商业质量。模型广场不展示价目、延迟或吞吐，新视觉待评阅。",
       "source": {
@@ -9835,7 +9836,7 @@
         "line": 97,
         "anchor": "2026-10-28，R-1028-05：开发者中心的模型管理改成模型广场的筛选加卡片。左边收供应商、类型、状态和标签，卡片写名称、说明、接入状态和资料版本。不在这页展示价目、延迟或吞吐。编辑、保存、启停、原保存ID和回执不变。视觉待评阅。"
       },
-      "basis": "R-1028-05的模型广场筛选与卡片是本轮上游真实UI增量，保既有本机模型选择、开发者权限及写入协议；不把样式或资料展示当新生成能力。",
+      "basis": "R-1028-05的模型广场筛选与卡片是本轮上游真实UI增量，保既有本机模型选择、开发者权限及写入协议；不把样式或资料展示当新生成能力。 本轮C7bef/r8已补此实际状态，源码/本机隔离验收与共享部署/用户评阅分列。",
       "parentKey": "c7bb35fdedb28143",
       "sourceExcerpt": "2026-10-28，R-1028-05：开发者中心的模型管理改成模型广场的筛选加卡片。左边收供应商、类型、状态和标签，卡片写名称、说明、接入状态和资料版本。不在这页展示价目、延迟或吞吐。编辑、保存、启停、原保存ID和回执不变。视觉待评阅。",
       "catalogPath": "docs/design/feature-details-foundation.json"
@@ -9923,7 +9924,8 @@
         "仅改状态保留说明/标签；返回不含密钥或地址",
         "丢响应沿原commandId回查，旧响应不覆盖新状态",
         "新Generate/Dictate/Transcribe遵守停用，已存在attempt/unknown仍恢复原身份",
-        "供应商/类型/状态/标签筛选与卡详情不触发保存；编辑、复制名称、启停分别明确操作，不因卡片重排重造commandId或修改报价"
+        "供应商/类型/状态/标签筛选与卡详情不触发保存；编辑、复制名称、启停分别明确操作，不因卡片重排重造commandId或修改报价",
+        "清搜索不改pending原保存ID字节、不解锁其编辑、不增加POST；成功回执仍可回看。"
       ],
       "boundary": "独立PG/HTTP及App静态夹具已核；最终合包与共享部署分别回执。资料启用不代表已有适配器、密钥、单价或商业质量，不改旧Run/价格/路由。 R-1028-05只增加模型广场筛选、卡片与详情呈现，保原保存回执；不写价目、延迟或吞吐，新视觉仍待评阅。",
       "source": {
@@ -9931,7 +9933,7 @@
         "line": 107,
         "anchor": "2026-10-25，R-1024-03接续已将模型资料持久化接入独立集成版：开发者中心的模型管理保存启停、说明、标签和缺失型号资料。写入限明确开发者授权的浏览器会话，CAS与原命令回执支持丢响应查询；仅修改状态保留其他字段。新Generate、Dictate和Transcribe在派发前核持久停用状态，原attempt/unknown只恢复原身份；资料变更不改供应商路由、价格、旧Run或密钥。独立PG/HTTP与真实App静态夹具已核，最终整合及共享部署分别留证；启用不等于已有配置或报价。"
       },
-      "basis": "R-1024-03接续53d462d6的模型资料与派发闸门；每项独立回执见R-1018-01交接。 本次上游模型广场增量与资料持久化原协议合并保留，不用旧UI说明覆盖已交CAS/原ID与停用闸门。",
+      "basis": "R-1024-03接续53d462d6的模型资料与派发闸门；每项独立回执见R-1018-01交接。 本次上游模型广场增量与资料持久化原协议合并保留，不用旧UI说明覆盖已交CAS/原ID与停用闸门。 本轮C7bef/r8已补此实际状态，源码/本机隔离验收与共享部署/用户评阅分列。",
       "parentKey": "c7bb35fdedb28143",
       "sourceExcerpt": "2026-10-25，R-1024-03接续已将模型资料持久化接入独立集成版：开发者中心的模型管理保存启停、说明、标签和缺失型号资料。写入限明确开发者授权的浏览器会话，CAS与原命令回执支持丢响应查询；仅修改状态保留其他字段。新Generate、Dictate和Transcribe在派发前核持久停用状态，原attempt/unknown只恢复原身份；资料变更不改供应商路由、价格、旧Run或密钥。独立PG/HTTP与真实App静态夹具已核，最终整合及共享部署分别留证；启用不等于已有配置或报价。",
       "catalogPath": "docs/design/feature-details-foundation.json"
@@ -14111,10 +14113,11 @@
         "打开当前技能详情"
       ],
       "acceptance": [
-        "没有虚构作者、人数、版本或视频结果"
+        "没有虚构作者、人数、版本或视频结果",
+        "当前原创建标识/IDB读取等待时仍有真实技能标题、读屏状态与键盘返回；完整SkillDetail未提前挂载，不露旧身份/空initialIdea覆盖原pending要求。"
       ],
-      "boundary": "不包含公开作者主页或来源自动核验。",
-      "basis": "第七轮已改产品头/稿外输入/左齐完整样稿，显式五类版式、不隐藏正文；core prompt不变，canonical示例输出有原创静态情境补写，不宣称字节不变。最终2477模块构建与5文件49测试、桌面/390/320/各样稿末尾离线检查通过；LibTV本轮实看、Miora登录详情未实测。前六版均否定，第七版待用户评阅，不含HTTP、主壳手机或真实生成。",
+      "boundary": "不包含公开作者主页或来源自动核验。 加载状态仅只读占位，未解除manual/600字/原ID/费用与采用门。",
+      "basis": "第七轮已改产品头/稿外输入/左齐完整样稿，显式五类版式、不隐藏正文；core prompt不变，canonical示例输出有原创静态情境补写，不宣称字节不变。最终2477模块构建与5文件49测试、桌面/390/320/各样稿末尾离线检查通过；LibTV本轮实看、Miora登录详情未实测。前六版均否定，第七版待用户评阅，不含HTTP、主壳手机或真实生成。 本轮C7bef/r8已补此实际状态，源码/本机隔离验收与共享部署/用户评阅分列。",
       "source": {
         "path": "docs/design/2026-10-20-skill-detail-redesign.md",
         "line": 93,
@@ -14356,10 +14359,11 @@
         "由用户点击「使用此 Skill」或填例打开Dialog，再点击真正「创建项目并使用」"
       ],
       "acceptance": [
-        "浏览或开窗不创建；填例只用原输入；真正提交仍manual，失败保稿、忙禁重复"
+        "浏览或开窗不创建；填例只用原输入；真正提交仍manual，失败保稿、忙禁重复",
+        "原生读取解锁后恢复原pending要求/command；读事务abort或账号切换保原记录且禁新创建，六App反例通过。"
       ],
       "boundary": "已核候选普通App1280/390/320与独立PG/HTTP，未共享部署或获用户视觉认可；旧v1/权限代次变化人工待核，后续生成、报价、采用各走原入口，不接普通SkillInvocation。 第三批已刷新客户端以IndexedDB提交槽保护原操作，旧LS key只读/新projection/墓碑，缺原子门0新POST；不保证未刷新旧客户端全局互斥。",
-      "basis": "R-1024-03普通App13组与实际PG/HTTP原创建零Run链已核，600 Unicode、原操作恢复、缓存服务与权限绑定，见docs/handoffs/R-1020-33-skill-detail.md；第七版视觉仍待用户评阅。",
+      "basis": "R-1024-03普通App13组与实际PG/HTTP原创建零Run链已核，600 Unicode、原操作恢复、缓存服务与权限绑定，见docs/handoffs/R-1020-33-skill-detail.md；第七版视觉仍待用户评阅。 本轮C7bef/r8已补此实际状态，源码/本机隔离验收与共享部署/用户评阅分列。",
       "source": {
         "path": "docs/design/2026-10-20-skill-detail-redesign.md",
         "line": 100,
@@ -19604,7 +19608,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 139,
+        "line": 157,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19640,7 +19644,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 139,
+        "line": 157,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19670,11 +19674,101 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 139,
+        "line": 157,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
       "sourceExcerpt": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-BASE-153",
+      "parentName": "片场",
+      "title": "保存并找回当前身份的本机片场",
+      "progress": "有边界",
+      "basis": "C7bef本轮已实现；26纯/9原生组件与实际App原件保护分源通过，未部署共享页。",
+      "intent": "保存并找回当前身份的本机片场",
+      "inputs": [
+        "当前已核身份、片场集合与原字节"
+      ],
+      "outputs": [
+        "同范围本机v2存档及明确保存/失败状态"
+      ],
+      "preconditions": [
+        "authority/dataEpoch/workspace/actor隔离；session/access/lifetime锁后fresh核；坏/未知/混合非法整份拒写。"
+      ],
+      "acceptance": [
+        "原生短锁+exactRaw CAS，失败保RAM/可重试导出；双窗口/ABA/配额/回读/真实关闭退休通过。"
+      ],
+      "boundary": "仅本浏览器；原未知字节不清洗覆盖，跨身份不迁RAM。",
+      "relations": [],
+      "source": {
+        "path": "docs/design/2026-10-28-page-design-audit.md",
+        "line": 17,
+        "anchor": "## 本轮源码修复与验收"
+      },
+      "parentKey": "65507fae47143f24",
+      "sourceExcerpt": "## 本轮源码修复与验收",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-BASE-154",
+      "parentName": "片场",
+      "title": "原样备份片场原件或本页修改",
+      "progress": "有边界",
+      "basis": "C7bef本轮已实现；26纯/9原生组件与实际App原件保护分源通过，未部署共享页。",
+      "intent": "原样备份片场原件或本页修改",
+      "inputs": [
+        "本页合法片场、当前原存档或未归属旧global原字节"
+      ],
+      "outputs": [
+        "用户主动下载的独立JSON备份"
+      ],
+      "preconditions": [
+        "本页/原存档/未归属旧原件分别命名；旧global不自动解析、复制、归属或删除。"
+      ],
+      "acceptance": [
+        "坏JSON/未知版本与CRLF字节原样下载；禁存储仍可导出本页稿，实际App两case及组件通过。"
+      ],
+      "boundary": "暂未开放导入/自动迁移；本机JSON不当项目级三维版本或用户采用。",
+      "relations": [],
+      "source": {
+        "path": "docs/design/2026-10-28-page-design-audit.md",
+        "line": 17,
+        "anchor": "## 本轮源码修复与验收"
+      },
+      "parentKey": "65507fae47143f24",
+      "sourceExcerpt": "## 本轮源码修复与验收",
+      "catalogPath": "docs/design/feature-details-foundation.json"
+    },
+    {
+      "id": "D-BASE-155",
+      "parentName": "片场",
+      "title": "撤销本页最后一次片场或物体删除",
+      "progress": "有边界",
+      "basis": "C7bef本轮已实现；26纯/9原生组件与实际App原件保护分源通过，未部署共享页。",
+      "intent": "撤销本页最后一次片场或物体删除",
+      "inputs": [
+        "同namespace最后一次显式删除及当前后续编辑"
+      ],
+      "outputs": [
+        "只恢复被删对象的本页结果"
+      ],
+      "preconditions": [
+        "保后改名称/新场/组/视角；ID冲突/父场缺失不覆写或嫁接。"
+      ],
+      "acceptance": [
+        "片场/物体、按钮/Delete键、跨scope/关闭/刷新已验；后续编辑保留，保存UI不被旧回执提前清dirty。"
+      ],
+      "boundary": "仅本页最后一删；关闭、刷新或身份范围变化后失效，不当持久回收站。",
+      "relations": [],
+      "source": {
+        "path": "docs/design/2026-10-28-page-design-audit.md",
+        "line": 17,
+        "anchor": "## 本轮源码修复与验收"
+      },
+      "parentKey": "65507fae47143f24",
+      "sourceExcerpt": "## 本轮源码修复与验收",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -28735,7 +28829,8 @@
         "处于支持该键的画布上下文"
       ],
       "acceptance": [
-        "只列真实响应的键，编辑文字时不误触全局动作"
+        "只列真实响应的键，编辑文字时不误触全局动作",
+        "Windows/Linux菜单显示Ctrl、Mac显示⌘；既有实际快捷键处理保持，平台正反通过。"
       ],
       "boundary": "不按图稿增加尚未实现的快捷键。",
       "source": {
@@ -28743,7 +28838,7 @@
         "line": 290,
         "anchor": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。"
       },
-      "basis": "现状文档",
+      "basis": "现状文档 本轮C7bef/r8已补此实际状态，源码/本机隔离验收与共享部署/用户评阅分列。",
       "parentKey": "03b58b088e4ca74a",
       "sourceExcerpt": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。",
       "catalogPath": "docs/design/feature-details-production.json"
@@ -28764,7 +28859,8 @@
         "当前画布有生成记录"
       ],
       "acceptance": [
-        "结果身份与本画布一致，空态不造素材"
+        "结果身份与本画布一致，空态不造素材",
+        "已挂节点与未挂历史项说明分开；仅有原Run/Take与回调时才提供实际原任务入口，不把未挂项称可回节点。"
       ],
       "boundary": "不是跨项目角色或全账户无限历史。",
       "source": {
@@ -28772,7 +28868,7 @@
         "line": 290,
         "anchor": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。"
       },
-      "basis": "现状文档",
+      "basis": "现状文档 本轮C7bef/r8已补此实际状态，源码/本机隔离验收与共享部署/用户评阅分列。",
       "parentKey": "03b58b088e4ca74a",
       "sourceExcerpt": "快捷键只列画布真正响应的键。生成历史是本画布的图片、视频、音频，按日期排，密度滑条改每行数量。角色造型用项目里的人物，官方角色库是空态，没有成组和跨项目历史。教程五个主题，阅读进度在本机，试用会跳到真实入口，本身不生成。",
       "catalogPath": "docs/design/feature-details-production.json"
@@ -33831,7 +33927,8 @@
       "acceptance": [
         "确认提交与所见差异/规则/assetIds/digest/修订同源，更新冲突不覆盖",
         "unknown保原commandId；408等模糊结果先读原回执，手动重试沿原范围",
-        "撤销依据canUndo与字段write身份；后来修改或同值ABA拒绝，不改字节或采用"
+        "撤销依据canUndo与字段write身份；后来修改或同值ABA拒绝，不改字节或采用",
+        "2101已读原件仅渲染本页50；名称检索/排序/翻页保明确选择并显示筛选外数量，本页全选不扩全项目。批上限2000、原52份预览集合与规则逐ID一致，三宽/空结果/解除上限四App通过。"
       ],
       "source": {
         "path": "docs/design/2026-10-21-assets-account-storage-study.md",
@@ -33847,8 +33944,8 @@
       ],
       "parentName": "素材与使用位置",
       "progress": "有边界",
-      "boundary": "10-24主台两份原件前缀/中文逗号标签/用途差异预览确认，整页刷新后原6dc64392批次预览撤销并恢复原资料；1280/390/320整理入口44px可点已核。unknown/修订与ABA保护保持，主台有效viewer/bearer未验；不改字节或采用，视觉待评阅。 本条从原目录恢复历史登记；原日期/环境的Git、部署和验收结论保持其当时范围，不代表本轮共享部署或扩大批准。",
-      "basis": "2026-10-24 ui-business-http-proof的原批次与撤销回执、ui-proof中心命中和两处UI修复；最后存储搜索标签修复后7文件79项专项/整仓类型/完整2532构建通过，566份web源无漂移，最终收据见交接。",
+      "boundary": "10-24主台两份原件前缀/中文逗号标签/用途差异预览确认，整页刷新后原6dc64392批次预览撤销并恢复原资料；1280/390/320整理入口44px可点已核。unknown/修订与ABA保护保持，主台有效viewer/bearer未验；不改字节或采用，视觉待评阅。 本条从原目录恢复历史登记；原日期/环境的Git、部署和验收结论保持其当时范围，不代表本轮共享部署或扩大批准。 搜索和分页仅覆盖当前项目已读取原件；不跨范围放大选择、不扩批上限、不改原文件/采用/配额。",
+      "basis": "2026-10-24 ui-business-http-proof的原批次与撤销回执、ui-proof中心命中和两处UI修复；最后存储搜索标签修复后7文件79项专项/整仓类型/完整2532构建通过，566份web源无漂移，最终收据见交接。 本轮C7bef/r8已补此实际状态，源码/本机隔离验收与共享部署/用户评阅分列。",
       "parentKey": "671a5096cb1a2516",
       "sourceExcerpt": "同一工程选择原件后先预览显示名称、标签和用途的逐项差异，确认后提交冻结assetIds、规则、digest、修订与原commandId。结果未知只查本人原批次，明确重试仍沿原ID和原范围；撤销先回读原批次undo-preview，依canUndo、字段写入身份与新修订保护后来修改，不以相同文字绕过ABA保护。整理不修改原文件内容或采用状态。",
       "catalogPath": "docs/design/feature-details-production.json"
@@ -34072,7 +34169,7 @@
       "id": "D-MEMBER-001",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "原e1作者实现已随a8合入；本轮实际source244独立修owner入口与必跑CI，4861Web/同包7+14+25+2及pure5/PG6/live1通过，作者旧证据和本轮新实跑分列。",
+      "basis": "e1/a8实现正常保留，C244为早期硬化；本轮C7bef保R08/v2/R19/7e并依恢复R11统一developer合同。同r8成员7与完整4903Web、真实后端证据分别留源。",
       "title": "从目录进入独立成员工作台",
       "intent": "两目录指向同一成员能力与真实配置。",
       "inputs": [
@@ -34086,9 +34183,9 @@
       ],
       "acceptance": [
         "36岗位卡可搜索筛选并深链打开；返回保目录状态；320/390/1440操作可达。",
-        "功能进度沿既有owner会话：owner非dev能进入与实际读取、非owner dev无入口/hash拒且0GET；developer标志不替owner或放开bearer。"
+        "功能进度按R-1027-11显式developer浏览器会话：developer非owner可读，owner非developer无入口/hash拒且0GET；Bearer仍拒。"
       ],
-      "boundary": "共享142/最新页面、Temporal和商业作品品质/用户视觉/另一实体ACK未由本机测试推定；原唯一CLI先当前维护后fresh141/142。guard→publish等待并发仅未验，费用/采用/unknown和原source门保持。",
+      "boundary": "共享142/最新页面、Temporal、商业品质/用户视觉和另一实体ACK不从本机通过推定；原唯一CLI先当前维护后fresh141/142。guard→publish并发仅未验，原费用/来源/采用/unknown保持。",
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
@@ -34103,7 +34200,7 @@
       "id": "D-MEMBER-002",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "原e1作者实现已随a8合入；本轮实际source244独立修owner入口与必跑CI，4861Web/同包7+14+25+2及pure5/PG6/live1通过，作者旧证据和本轮新实跑分列。",
+      "basis": "e1/a8实现正常保留，C244为早期硬化；本轮C7bef保R08/v2/R19/7e并依恢复R11统一developer合同。同r8成员7与完整4903Web、真实后端证据分别留源。",
       "title": "保存成员提示词、工具与执行参数",
       "intent": "配置真实进入下一轮冻结输入。",
       "inputs": [
@@ -34119,7 +34216,7 @@
       "acceptance": [
         "双CAS/校验/试装配/明确启用保持；未注册工具拒绝；停用后不得新派。"
       ],
-      "boundary": "共享142/最新页面、Temporal和商业作品品质/用户视觉/另一实体ACK未由本机测试推定；原唯一CLI先当前维护后fresh141/142。guard→publish等待并发仅未验，费用/采用/unknown和原source门保持。",
+      "boundary": "共享142/最新页面、Temporal、商业品质/用户视觉和另一实体ACK不从本机通过推定；原唯一CLI先当前维护后fresh141/142。guard→publish并发仅未验，原费用/来源/采用/unknown保持。",
       "relations": [
         {
           "targetId": "D-MEMBER-001",
@@ -34140,7 +34237,7 @@
       "id": "D-MEMBER-003",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "原e1作者实现已随a8合入；本轮实际source244独立修owner入口与必跑CI，4861Web/同包7+14+25+2及pure5/PG6/live1通过，作者旧证据和本轮新实跑分列。",
+      "basis": "e1/a8实现正常保留，C244为早期硬化；本轮C7bef保R08/v2/R19/7e并依恢复R11统一developer合同。同r8成员7与完整4903Web、真实后端证据分别留源。",
       "title": "成员私有多轮对话与分步执行",
       "intent": "按真实成员与当前配置继续同一用户任务。",
       "inputs": [
@@ -34158,7 +34255,7 @@
         "两个成员与小拍历史隔离；刷新续聊原消息；工具循环限制实际生效；配置/来源/撤权阻派发；零隐式付费/采用。",
         "真实GoHTTP/独立PG/loopback三轮后刷新保原persona/project/branch/historyOrder；原3Run/6attempt/3工具回执逐ID回读，0API模拟/外网，served资源hash同冻结包。"
       ],
-      "boundary": "共享142/最新页面、Temporal和商业作品品质/用户视觉/另一实体ACK未由本机测试推定；原唯一CLI先当前维护后fresh141/142。guard→publish等待并发仅未验，费用/采用/unknown和原source门保持。",
+      "boundary": "共享142/最新页面、Temporal、商业品质/用户视觉和另一实体ACK不从本机通过推定；原唯一CLI先当前维护后fresh141/142。guard→publish并发仅未验，原费用/来源/采用/unknown保持。",
       "relations": [
         {
           "targetId": "D-MEMBER-002",
@@ -39217,7 +39314,7 @@
       "reason": "先冻结最新源码和页面范围，再逐项记录可核对的缺口。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 139,
+        "line": 157,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },
@@ -39228,7 +39325,7 @@
       "reason": "逐项证据登记后再更新权威进度及投影，不凭建议抬高业务进度。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 139,
+        "line": 157,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },
@@ -41610,7 +41707,7 @@
     }
   ],
   "detailStats": {
-    "total": 872,
+    "total": 875,
     "moduleCount": 126,
     "coveredModules": 126,
     "unrated": 14

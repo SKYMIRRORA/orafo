@@ -61,6 +61,8 @@ conversationPolicy 对注册工具做子集配置并限制步数。默认开放�
 
 ## 本轮集成验收与权限边界
 
+现行补充：恢复R-1027-11原要求后，C7bef的功能进度只给服务端显式developer浏览器会话，owner/套餐/Bearer不替。新七项成员App与真实HTTP矩阵已按此重验；以下244/r6 owner段落仅为当时旧接口的历史硬化，不作现行授权。
+
 功能与进度延续原owner登录会话/空TokenScope的HTTP规范；developer标志单独决定开发者工具与成员能力，不能替代owner。入口、hash路由与原页面统一：owner非developer可进入读取，非owner developer不展示入口、hash退回首页；后端owner与bearer拒绝规则保持。新增实际HTTP矩阵和两普通App正反例，不通过放宽服务端来迎合候选假设。
 
 新硬化源244b61ce保原e1实现与后到7e/R07/R19；独立成员CI包含5纯例、6真实PG顶层及真实普通App/Go HTTP/PG/工具一链，精确包名/次数检查拒绝missing/skip/fail，原33/4/17门不变。浏览器preview禁dotenv、失效API或唯一owned Go；live实际served index/JS/CSS逐SHA匹配冻结包，private cookie不进artifact、provider环境剔除、无外网/真实模型。

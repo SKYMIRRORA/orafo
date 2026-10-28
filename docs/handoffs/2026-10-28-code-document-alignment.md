@@ -2,12 +2,13 @@
 
 ## 当前交付范围与结论
 
-本轮实际硬化源码C244b61ce，接入最新页面与部署记录后的完整冻结组合C5fde035c。GitHub全88heads已取回并逐SHA核同；e510包含新页面与R09审计，71fdd包含原维护方R07技术上线回执，均正常合并保留。下方阶段日志保留原失败、取消与历史来源；以此导读和最终Git/CI收据识别当前状态。
+当前实际完整源码C=7bef009f9ad2f384413af199f8d4b878dcc8a3ba。截至12:14Z authenticated GitHub89heads逐SHA匹配，e510页面/71部署来源/14f旧WIP已正常保祖先整合；找回R-1027-10/11与R-1028-03/04/05/06/07七条原要求，未标用户改口。保护R08成员台、v2/7e保稿及原反馈/登录/安全/审计细项，拒掉旧stash整文件回退。源码已本地提交，最终D/E、远端readback和准确CI在实际发生后另记。
 
-- 已实修：普通反馈/本人回执/原ID找回/真实联系入口；反馈窗口位置和认证退让；会话退休后不再补POST；协作偏好帮助往返保稿；设定器手动恢复等待内改未保存稿0apply；功能进度owner入口/hash一致。
-- 已补必跑：原认证4项、原稿恢复双Page与新成员pure5/PG6/live1；原backend33/4/17门保留。旧fixture红按真实接口、角色、historyOrder、topbar/完整读屏名维护，原精确/零写/保稿/权限断言保留。
-- 新r7实际同包：member7/反馈14/帮助25/原稿恢复2，完整4861Web+3原条件skip/Studio及type通过；2859模块。旧208Node/385CLI+4原skip、Go全build/825目录、pure5/PG6及真实r6三轮证据分列，最终CI会按新提交重跑全门。
-- 仍未完成：R09原64项中G04已闭环，余13源码缺口、5范围/已知边界、7待验与38优化建议分列；不是64漏洞，也不是全项目完成。优先片场分域/存储失败、技能读取状态与大原件选择；共享141/142由唯一CLI依用户先当前维护后fresh窗口，商业品质/用户视觉/另一实体ACK与原unknown账目另核。完整清单见[逐页审计](../design/2026-10-28-page-design-audit.md)。
+- 已实修：反馈与原ID/联系、窗口/认证退休和帮助保稿、手动恢复等待中未保存新稿保护；本轮再闭环C01/C13/C16/E01/E02/E03/E20/W02/W03九项源码缺口，并按恢复R11的developer全栈合同关闭G04。
+- 新r8实际：208Node/385CLI+4原条件skip、4903Web+3原条件skip/Studio/type/2863构建；同包47帮助与读取/上传、7成员、14反馈、2恢复、3模型全绿。导演26纯/9原生、模型2组件、上传独审155纯分源。原backend33/4/17不变，成员pure5/PG6/live1及新9/2/47已接CI，最终5-job准确终态不可借旧绿。
+- 新上传保存原图片显式填空合同，音视频仅候选与原预览；退休后不新增上传/目标写，已预排普通immutable command仍按原actor/原ID完成，不因导航丢普通保存。新R07默认草稿提示收起，数据与新建Dialog完整状态保持。
+- [全页审计](../design/2026-10-28-page-design-audit.md)原64项中10闭环；余4源码缺口W12/W17/E10/E11、5范围/已知边界、7待验和38建议仍分列。[控件清单](../design/2026-10-28-未完成控件清单.md)已纠正把disabled/固定规则/未选能力误列故障与P0的口径，保47源码位置。
+- 共享141/142仍由唯一CLI按用户先当前维护后fresh窗口；旧global片场仅原样备份、无自动导入。Temporal、商业质量/用户视觉、另一实体ACK、672本机证据原件和历史35/26/14待核不冒完成，未新增真实费用/外发/采用或接管原合并。
 
 ## 本轮来源与阶段记录
 
@@ -126,3 +127,7 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 ### 后到页面主线及R07实际部署记录
 
 最终收口前fetch全88heads且API逐SHA匹配；正常合e510保b96d真实首页/侧栏/topbar/会员/个人页与R09全64项审计。244/r6不是新页组合结果，已安排独立r7同源复验；G04 owner错位现已修，其余缺口/建议/待验分列。R07新71fdd为14路径docs-only，保原C9fb/D04且正常合；原维护者API6d615/静态f680技术上线与R07五GET/操作方DOM分源，root未以未读原件声称独立共享验收，rawStrictRowsEqual=false、名单未知与R02/R25后续仍保。
+
+## C7bef最终冻结证据
+
+r8 JS index-CK9eX7te.js SHA25663fc09c089b57584e5d831310f37e384e5797a7367bd5850da21b8baecf0580f；CSS index-rETAaKZP.css SHA2569b84d1d599890e937eb2e41aa0b0aebef67bfcd34ef369acf0111ce7553f336d。1312构建输入与六product prebuild blob匹配。原帮助19ledger全0，新写入正控单独记录精确entity/relation/upload，不称所有case0业务写；本机新所有owned端口已退出。证据根.local/support-feedback/combined-r8/proof.json；Go/模型/目录在.local/backend-audit-20261028/merged14-backend-model-proof.json；独立上传155与普通flush边界在upload-independent-review-proof.json。旧原生IDB空白、2101行、raw{覆盖、错误夹具/DOM/视频录制/合法草稿GET等全部按产品或夹具根因分列保原红，未放宽费用/保稿/0音视频take.select/权限断言。

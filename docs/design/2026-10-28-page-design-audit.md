@@ -12,7 +12,25 @@
 
 ## 后续集成状态
 
-本报告原64项及行号仍是b96d审计快照，不回写为当时已验。当前244b61ce已实际关闭G04：侧栏与hash均沿既有owner会话规则，owner非developer可读、非owner developer无入口且0GET，HTTP四组合已验；既有API/OpenAPI不扩权。该项从现行待办移除。其余缺口、建议、待验仍按原性质，不把64项统称漏洞或自动批准的改版。后到e510页面组合在独立r7复验，不能借244/r6旧绿。
+原64项和原行号保留为b96d静态审计快照；它们不是64个漏洞或已批准改版。实际源码C7bef009f9ad2f384413af199f8d4b878dcc8a3ba正常保e510、71及14f原祖先，取回7条遗漏需求并保护R08/v2/7e。R-1027-11原要求恢复后，G04按developer浏览器会话在前后端统一关闭，owner/套餐/Bearer不替代；244当时沿旧owner API对齐只作历史，不是用户改口。
+
+## 本轮源码修复与验收
+
+| 原项 | 当前行为 | 实际证据与边界 |
+| --- | --- | --- |
+| C01 | 慢读保真实技能标题、状态和键盘返回；完整详情等读取结束再挂载，保原pending草稿 | 旧r7原生IDB等待实红；新同r8六App正反通过，未读取旧身份私文、未发模型 |
+| C13 | Windows/Linux显示Ctrl，Mac显示⌘，执行沿原快捷键 | 原组件平台回归通过，不新增快捷键权限 |
+| C16 | 已挂节点定位、未挂项现有缩略图、原Run/Take去向分别说明 | 真实组件区分通过，既有点击/采用动作未扩 |
+| E01/E02 | 片场按已核authority/dataEpoch/workspace/actor分域；严格整份读取，坏JSON/未知字段不清洗覆盖；保存锁后fresh核身份+原字节CAS，失败保本页稿 | 旧实际App把raw{覆盖成空库实红；新App两原件case及26纯/9原生组件通过；旧global仅原样备份，无自动归属或导入 |
+| E03 | 撤销本页最后一次片场/物体删除，保后来编辑、拒ID冲突 | 按钮/键盘、scope、关闭/刷新边界已验；不冒后端回收或跨身份RAM迁移 |
+| E20 | 模型广场无结果区分搜索/筛选/真空；仅清query，保其他筛选、原pendingID/回执 | 上游广场完整保留；同包普通App3与独立组件2通过，不造价目/通道配置 |
+| W02/W03 | 原件按已读取名称检索/排序、每页50、本页选择；显示筛选外选择并守住每批2000，预览仍冻结原集合 | 旧r7实2101DOM行红，新同r8四App通过，三宽及52份精确预览/2000上限正反；不声称已读全工作室 |
+
+至此原64项中10项已有本轮闭环（上列9项及G04），仍有4源码缺口（W12消息续读、W17设置/成员tab键盘、E10参数/费用来源、E11调用跨度）、5范围/已知边界、7待验与38建议。保原分类与用户评阅；原件仅备份而未开放导入、共享141/142、Temporal、商业质量及另一实体ACK另列，不写全项目已完成。
+
+R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028-07首页收默认本机/其他窗口提示但保失败和原草稿，新建Dialog完整状态保持。R06文件分类上传保持图片原显式填空合同，音视频仅候选/原预览，不自动take.select；新异步等待退休后阻新增上传/目标写，已预排普通immutable command沿原actor/原ID保存，不因页面导航丢稿。
+
+新r8完整4903Web/3原条件skip+Studio/type/2863构建；同生产包47帮助/上传/读取、7成员、14反馈、2恢复、3模型全通过；208Node与385CLI/4原条件skip独立完整通过。26导演纯与9原生组件、模型2、上传独立155纯分源；旧红/夹具修正与所有原件留本机，实际准确GitHub CI与共享发布分别核。
 
 ## 页面覆盖表
 
@@ -66,7 +84,7 @@
 
 | ID / 优先级 / 性质 | 不完整或可优化处 | 当前源码证据（基线路径:行） | 完成判断 |
 | --- | --- | --- | --- |
-| C01 / P1 / 缺口 | 技能详情在manualSkillState.loading时不渲染正文，没有对应读取占位分支 | `web/app/page.tsx:642` | 慢读保标题、状态和退出入口；失败可恢复，避免空壳 |
+| C01 / P1 / 冻结缺口，现已修复 | 技能详情在manualSkillState.loading时不渲染正文，没有对应读取占位分支 | `web/app/page.tsx:642` | 慢读保标题、状态和退出入口；失败可恢复，避免空壳 |
 | C02 / P2 / 剩余优化 | 新首页已分主接续、“其他未完成”和“最近项目”，但recent仍从全部项目取前4，可能与接续重复 | `web/components/studio-home.tsx:61,99-109,139-141` | 是否去重按实际页面评阅；不再报旧“双继续轨道主次不突出” |
 | C03 / P2 / 优化 | 首页/灵感/技能缩略图缺少与生成历史同等的断图替代 | `web/components/studio-home.tsx:139-141,164`；`web/app/page.tsx:543`；`web/components/skill-library.tsx:35` | 断图、慢图、长名仍有名称、层级与有效入口 |
 | C04 / P2 / 优化 | 项目仅标题检索、固定更新时间倒序，大量项目缺可选排序与更细定位 | `web/app/page.tsx:534,602` | 大量项目能组合检索、排序和归档范围；保留筛选 |
@@ -78,10 +96,10 @@
 | C10 / P2 / 优化 | 最多100集仍长下拉/全量交接列表，缺待写/已有稿/已交接/来源异常筛选 | `web/components/canvas/novel-workspace.tsx:399,410,418` | 100集混合状态能找待办；保原ID、版本和交接证据 |
 | C11 / P2 / 优化 | 小说首次空态将格式、体积、字符和拒绝条件集中长段，下一步不够突出 | `web/components/canvas/novel-workspace.tsx:370-372` | 选择文件/粘贴为主层，详情渐进展开且限制始终可查 |
 | C12 / P2 / 优化 | 剧本长稿有栏目导航，无编辑器内全文查找/下一命中入口 | `web/components/canvas/script-editor.tsx:352-358` | 24,000字按人物/台词定位、下一命中与回原光标；不改稿 |
-| C13 / P2 / 缺口 | 画布菜单快捷键固定显示⌘Z/⇧⌘Z，与Windows提示不匹配 | `web/components/canvas/canvas-chrome.tsx:53-54` | 两平台显示和执行一致 |
+| C13 / P2 / 冻结缺口，现已修复 | 画布菜单快捷键固定显示⌘Z/⇧⌘Z，与Windows提示不匹配 | `web/components/canvas/canvas-chrome.tsx:53-54` | 两平台显示和执行一致 |
 | C14 / P1待实测定级 / 风险 | 时间线按全长百分比压缩片段，最小8px、20px高，无时间轴缩放；密集短片段存在难命中风险（待实测） | `web/components/timeline/film-timeline.tsx:53-69`；`web/components/timeline/film-timeline.css:59-74` | 60镜/十分钟及短字幕、390/320准确选片；局部放大或列表定位。不是所有手机工具按钮过小 |
 | C15 / P2 / 优化 | 导出仅说明“按当前画幅1080p”，确认区不显式展示实际宽×高 | `web/components/timeline/film-export-dialog.tsx:15-19,80-82` | 显示当前格式的真实宽高、时长、固定版本、字幕范围；不暗扩4K |
-| C16 / P2 / 文案缺口 | 生成历史允许未挂节点，页脚却统称“点击素材回到所属节点” | `web/components/canvas/generation-history.tsx:180-189` | 未挂载项提示实际预览/原任务去向，文案覆盖所有条目 |
+| C16 / P2 / 冻结缺口，现已修复 | 生成历史允许未挂节点，页脚却统称“点击素材回到所属节点” | `web/components/canvas/generation-history.tsx:180-189` | 未挂载项提示实际预览/原任务去向，文案覆盖所有条目 |
 | C17 / P2 / 优化 | 节点关系已有一/两跳分页，但不可定位项仅显示未在当前画布，缺可用去向 | `web/components/canvas/node-relations.tsx:24,43-56` | 有已知工程/对象去向则提供，未知解释原因；不冒称全局影响分析 |
 | C18 / P2 / 优化 | 制作面板并列方案修复、缺项生成、容量、审阅和采用，当前下一关不够突出 | `web/components/canvas/film-production.tsx:288-301` | 用真实四阶段分别评阅主次；保最多4项、报价和人工采用 |
 
@@ -90,8 +108,8 @@
 | ID / 优先级 / 性质 | 不完整或可优化处 | 当前源码证据（基线路径:行） | 完成判断 |
 | --- | --- | --- | --- |
 | W01 / P2 / 优化 | 资产仅未归档工程，归档文件需转存储页，缺连贯范围切换 | `web/components/asset-library.tsx:95` | 查找流程能解释/切换范围，保权限和部分读取提示 |
-| W02 / P1 / 缺口 | 整理原件全量files.map，无名称搜索、排序、分页，大工程选择困难 | `web/components/asset-management.tsx:92-93` | 2,000+原件可检索分批选，明确本页/筛选范围，预览与执行一致 |
-| W03 / P2 / 解释缺口 | 超2,000份直接禁用全选，没有原因与替代路径 | `web/components/asset-management.tsx:92` | 禁用原因可读，提供分批，不能扩大选择范围 |
+| W02 / P1 / 冻结缺口，现已修复 | 整理原件全量files.map，无名称搜索、排序、分页，大工程选择困难 | `web/components/asset-management.tsx:92-93` | 2,000+原件可检索分批选，明确本页/筛选范围，预览与执行一致 |
+| W03 / P2 / 冻结缺口，现已修复 | 超2,000份直接禁用全选，没有原因与替代路径 | `web/components/asset-management.tsx:92` | 禁用原因可读，提供分批，不能扩大选择范围 |
 | W04 / P2 / 优化 | 使用记录只回项目，未定位对应候选、片段或卡片 | `web/components/asset-library.tsx:122` | 原引用可定位到对象，撤回/不可见有安全回退 |
 | W05 / P1 / 恢复优化 | 待核对导入仅文字与原操作ID，用户需自行到工程菜单重新找入口 | `web/components/storage-space.tsx:201` | 直达原操作核对，保持原ID/只GET，不自动续传或重派 |
 | W06 / P1 / 待验 | 已列归档文件并能回项目，跨归档跳转和回存储后的位置保持需实测 | `web/components/storage-space.tsx:205-207` | 归档文件→工程→返回，筛选/分页/滚动/权限一致；不能据源码称跳转坏了 |
@@ -112,9 +130,9 @@
 
 | ID / 优先级 / 性质 | 不完整或可优化处 | 当前源码证据（基线路径:行） | 完成判断 |
 | --- | --- | --- | --- |
-| E01 / P1 / 缺口 | 3D片场使用全局orafo.director.boxes.v1，未按账号/工作室分域 | `web/lib/orafo/director-stage.ts:44`；`web/components/director/director-console.tsx:25-26,85` | 两账号×两工作室同浏览器隔离；旧片场显式迁移/取回，不丢原稿 |
-| E02 / P1 / 缺口 | 片场读失败直接空列表、写失败静默，无“只在本页有效”提示 | `web/components/director/director-console.tsx:26,85` | 禁存储/配额满/坏JSON时可见失败且不覆盖原值，提供恢复/导出 |
-| E03 / P2 / 缺口 | 删除片场/物体直接执行，无撤销或回收 | `web/components/director/director-console.tsx:329,389` | 误删有明确撤销；刷新后的保存边界可读 |
+| E01 / P1 / 冻结缺口，现已修复 | 3D片场使用全局orafo.director.boxes.v1，未按账号/工作室分域 | `web/lib/orafo/director-stage.ts:44`；`web/components/director/director-console.tsx:25-26,85` | 两账号×两工作室同浏览器隔离；旧片场显式迁移/取回，不丢原稿 |
+| E02 / P1 / 冻结缺口，现已修复 | 片场读失败直接空列表、写失败静默，无“只在本页有效”提示 | `web/components/director/director-console.tsx:26,85` | 禁存储/配额满/坏JSON时可见失败且不覆盖原值，提供恢复/导出 |
+| E03 / P2 / 冻结缺口，现已修复 | 删除片场/物体直接执行，无撤销或回收 | `web/components/director/director-console.tsx:329,389` | 误删有明确撤销；刷新后的保存边界可读 |
 | E04 / P2 / 已知范围 | 模型及全景背景上传明确未接，当前为素模/几何体站位参考 | `web/components/director/director-console.tsx:375` | 若继续，定格式大小、资产来源与恢复，不称完整3D制作 |
 | E05 / P2 / 无障碍优化 | 主画布只指针操控，无tabIndex和完整键盘路径，已有属性数值可替代部分操作 | `web/components/director/director-console.tsx:396` | 仅键盘选物/调位/切机位/截图，焦点和说明清楚 |
 | E06 / P2 / 优化 | 视频/动漫化选素材主要是工程与原件下拉，缺原片预览、时长格式及同名区分 | `web/components/creative-tools.tsx:101-106` | 运行前核选中来源、名称/ID和事实，减少错选 |
@@ -131,7 +149,7 @@
 | E17 / P1 / 待上线评阅 | 新团队/成员详情已有配置、persona历史、多轮及9资源工具，shared fresh兼容发布、视觉和商业品质仍分列 | `docs/handoffs/R-1028-08-team-agent-studio.md:36,38,52,62` | 按唯一共享窗口后核实际版本、两目录同成员历史、刷新范围、未启用及失权保稿；不重复开发 |
 | E18 / P2 / 待实页判定 | agent studio/执行/导演台有较多局部硬编码色板字号，是否可见不统一需同主页对比 | `web/components/agent-studio.css:1`；`web/components/assistant/execution-workbench.css:1`；`web/components/director/director-console.css:5-23` | 以主页为权威核字体/面层/文字/线/按钮各状态；不机械换字体或另造皮肤 |
 | E19 / P2 / 优化 | 六项本机工具已有草稿与输入失效保护；填示例前可保留原输入或提供撤销 | `web/components/local-utility-workbench.tsx:101` | 编辑过的输入可找回，结果仍绑定当前输入；不是已证数据丢失故障 |
-| E20 / P2 / 缺口 | 模型管理搜索零匹配只剩空ul，没有无结果/清除搜索视图 | `web/components/model-management.tsx:68,83-84` | 空查询结果有原因及一步恢复，保已提交回执 |
+| E20 / P2 / 冻结缺口，现已修复 | 模型管理搜索零匹配只剩空ul，没有无结果/清除搜索视图 | `web/components/model-management.tsx:68,83-84` | 空查询结果有原因及一步恢复，保已提交回执 |
 | E21 / P2 / 优化 | 模型未提交编辑仅useState，返回列表/刷新无未保存提示，原请求持久化不等于编辑草稿已保 | `web/components/model-management.tsx:14,46-51,74-81` | 离页前保留/舍弃可理解，恢复不自动写服务端配置 |
 | E22 / P2 / 优化 | 团队管理运行追踪需手填工程/分支ID，普通成员对话的对象选择已做，两者体验不一致 | `web/components/creative-team-center.tsx:288,320-321` | 提供真实可访问工程/分支选择，保精确ID高级入口与原权限 |
 | E23 / P2 / 优化 | 个人记忆最多256条仅分组展开，无文本/启用状态筛选，长列表难定位更正 | `web/components/assistant/personal-agent-settings.tsx:176,185` | 搜索/启用停用筛选，保个人/项目范围、更正链、版本和原ID |
