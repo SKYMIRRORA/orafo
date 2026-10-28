@@ -1,6 +1,10 @@
 2026-10-27 R08继续开发：用户「继续开发完善」，fresh9c7独立codex/user-management-followup-20261027实施一次性key/link保存继续门（两真实组件红）与邀请最终消费DB真实时钟到期门（PG反例待核）。保联系人默认双关闭/注册限流与最新主线；前端account-access和后端members/专项分工，root中央记录/合包/App/准确CI。原shared81/R12保护全过；不接共享服务或扩费用/unknown/owner。固定R08交接。
 
-# 当前交接 — 2026-10-27 UTC
+# 当前交接 — 2026-10-28 Asia/Singapore
+
+本轮R-1028-01完成[剧本设定器系统设计](../docs/design/2026-10-28-剧本设定器.md#系统设计补充)及[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。仅文档交付，新增合同只定规则；当前原未提交v1四组多选/说明测试2组9项通过，不冒充v2/生成语义/专业闭环/共享部署。独立分支codex/script-setter-system-design-20261028，基线eec2d815；原脏树业务WIP和服务保留。下一步按A+B接typed brief/专用草稿/零模型预览到原单场Run；专业空稿初始化尚缺，不直接套AdoptDramaCandidate。最终Git回读见上述交接后续记录。
+
+以下为保留的其他任务历史交接，不能用本轮文档覆盖其运行边界。
 
 先读[统一开发入口](../docs/development/README.md)、[唯一排程](../docs/development/plan.json)、[本轮代码文档对齐](../docs/handoffs/2026-10-26-code-document-alignment.md)与[工程整合原回执](../docs/handoffs/2026-10-27-integration-review.md)。
 

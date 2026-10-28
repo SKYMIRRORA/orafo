@@ -22711,6 +22711,21 @@
       "occurrences": 1,
       "timestamp": "2026-10-28T06:51:28.620Z",
       "last_seen": "2026-10-28T06:57:08.593Z"
+    },
+    {
+      "id": "BUG-20261028-SETTER-DESIGN-DETAILS",
+      "timestamp": "2026-10-28T14:58:21+08:00",
+      "error_message": "features:build: 模块尚未拆到具体操作：剧本设定器语义与系统接线 R-1028-01",
+      "file": "docs/design/feature-details-production.json",
+      "root_cause": "新增设计子模块未同时登记操作细项，进度生成器严格拒绝未拆解模块。",
+      "fix": "登记D-SETTER-001至004的输入输出、前置、验收、来源和关系，全部保持只定规则；重新生成校验。",
+      "tags": [
+        "docs",
+        "feature-progress",
+        "script-setter"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T14:58:21+08:00"
     }
   ]
 }
