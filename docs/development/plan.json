@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T16:23:28.787Z",
+  "updatedAt": "2026-10-28T16:25:07.652Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2181,14 +2181,15 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。实际D已交，E登记回读；准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "reviewBy": "2026-10-29T16:18:20.166Z"
+      "reviewBy": "2026-10-29T16:18:20.166Z",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "compact-composer",
@@ -2579,8 +2580,8 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。实际D已交，E登记回读；准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-10-29T16:18:20.166Z",
       "requiredReceivers": [
         "current",
@@ -2589,7 +2590,8 @@
       "visibility": {
         "required": true
       },
-      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52"
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "page-design-audit-20261028",
@@ -2617,16 +2619,17 @@
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-10-29T16:18:20.166Z",
-      "nextAction": "已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。实际D已交，E登记回读；准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
       "visibility": {
         "required": true
-      }
+      },
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "decision-library-runtime-admission",
@@ -2636,10 +2639,11 @@
       "machine": "接续运行维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "updatedAt": "2026-10-28T13:34:35.328Z",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-11-04T13:34:35.335Z",
       "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
-      "nextAction": "作者后到SDK已正常保源且安全封闭生产派发；下一步先明确原Run/operation/quote/Meter/调用数/模型停用/unknown回执接入合同，再实施并独立验原账本、默认off与生产准入。不得凭TTS key、当前免费或配置flag自动开原canvas/drama/collab/council；当前不分配额外真实调用或接管共享服务。"
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。作者后到SDK已正常保源且安全封闭生产派发；下一步先明确原Run/operation/quote/Meter/调用数/模型停用/unknown回执接入合同，再实施并独立验原账本、默认off与生产准入。不得凭TTS key、当前免费或配置flag自动开原canvas/drama/collab/council；当前不分配额外真实调用或接管共享服务。",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "controls-source-20261028",
@@ -2657,9 +2661,10 @@
         "required": true
       },
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-10-29T16:18:20.166Z",
-      "nextAction": "兑换/账号偏好与同档异周期预约已修验：原回执、范围槽、CAS/取消墓碑、未知只GET，固定扣序只读/准备偏好仍需原报价；共享143、真实渠道/用户视觉/另一实体接收待原维护窗口。"
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。兑换/账号偏好与同档异周期预约已修验：原回执、范围槽、CAS/取消墓碑、未知只GET，固定扣序只读/准备偏好仍需原报价；共享143、真实渠道/用户视觉/另一实体接收待原维护窗口。",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "message-pagination-source-20261028",
@@ -2677,9 +2682,10 @@
         "required": true
       },
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-10-29T16:18:20.166Z",
-      "nextAction": "服务端keyset/范围全文检索、保存模型改名与显式加载ID读批已真实组件+GoHTTP+PG验证，后端7顶层27含子例与独立浏览器7分列；后续唯一CLI兼容发布、真实账号与实体接收不预签。"
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。服务端keyset/范围全文检索、保存模型改名与显式加载ID读批已真实组件+GoHTTP+PG验证，后端7顶层27含子例与独立浏览器7分列；后续唯一CLI兼容发布、真实账号与实体接收不预签。",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "original-run-diagnostics-source-20261028",
@@ -2697,9 +2703,10 @@
         "required": true
       },
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-10-29T16:18:20.166Z",
-      "nextAction": "原Run/attempt/事件/原operation账本只读诊断已接，真fresh developer Cookie/原作者/原scope前后核，原账十进制整数、缺失不变0；GoPG10与普通App4分列。配置层来源和HTTP细跨度未采集，共享页面及用户评阅待原窗口。"
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。原Run/attempt/事件/原operation账本只读诊断已接，真fresh developer Cookie/原作者/原scope前后核，原账十进制整数、缺失不变0；GoPG10与普通App4分列。配置层来源和HTTP细跨度未采集，共享页面及用户评阅待原窗口。",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "page-defects-source-20261028",
@@ -2717,9 +2724,10 @@
         "required": true
       },
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-10-29T16:18:20.166Z",
-      "nextAction": "原64审计已处理12闭环+2有边界接线，5范围/7待验/38建议保留；真实Managed DTO、模型查询、设置键盘/320身份与原稿未知恢复已验。最终准确CI另核；共享/用户视觉/另一实体ACK保持，不把建议伪成实施。"
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。原64审计已处理12闭环+2有边界接线，5范围/7待验/38建议保留；真实Managed DTO、模型查询、设置键盘/320身份与原稿未知恢复已验。最终准确CI另核；共享/用户视觉/另一实体ACK保持，不把建议伪成实施。",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     },
     {
       "id": "dual-billing-runtime-admission",
@@ -2734,9 +2742,10 @@
         "other-computer"
       ],
       "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "updatedAt": "2026-10-28T16:25:07.652Z",
       "reviewBy": "2026-10-29T16:18:20.166Z",
-      "nextAction": "双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。"
+      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。",
+      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
     }
   ]
 }

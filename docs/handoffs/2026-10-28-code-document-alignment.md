@@ -2,7 +2,7 @@
 
 ## 当前交付范围与结论
 
-本轮已经正常保留 f2c0e990 和 cursor/unfinished-controls-addf 的 6f34/b58/ea5/688 四笔源码祖先；原 R08 成员台、v2/7e 保稿、R19 反馈与登录/安全不回退。以下是当前 r13 组合，后面的 r8/r9、C082/c2c 等段落均为分阶段历史。当前最终源码 C=c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52。实际交付 D 与随后远端回读 E 在真实提交后登记；本段不预签尚未发生的 master 推送或最终 CI。
+本轮已经正常保留 f2c0e990 和 cursor/unfinished-controls-addf 的 6f34/b58/ea5/688 四笔源码祖先；原 R08 成员台、v2/7e 保稿、R19 反馈与登录/安全不回退。以下是当前 r13 组合，后面的 r8/r9、C082/c2c 等段落均为分阶段历史。当前最终源码 C=c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52。实际交付D=81bc8065969bf4ea7c34a7bed489e75f76812e7a已atomic推master与任务分支，随后两ref精确回读。此后E登记原D，最终准确CI与另一实体ACK不预签。
 
 - 原先九项页面修复与 G04 developer 合同保持；W12 消息续读和 W17 键盘导航已补并验，E10/E11 已接原 Run 快照、冻结请求、原 attempt、事件与原账本的只读明细。配置默认/覆盖层和 HTTP 细粒度跨度未采集，仍明确未知，不用更新时间或现价推算。
 - 模型管理真实 ManagedModel 没有 wait/recordedOn，旧包点击详情崩溃已复现并修复；新模型8例保真实省略字段与已记录/未开放状态。计费只读字段最多投影原就绪单通道，不接自动第二发送；原音频适配器已有默认值保持，不能说全项目从无默认。
@@ -162,13 +162,13 @@ r8 JS index-CK9eX7te.js SHA25663fc09c089b57584e5d831310f37e384e5797a7367bd5850da
 
 ## 全部任务的当前接续口径
 
-active可能已交源码但还等共享/视觉/实体接收；源码有边界、待采集字段、库未准入和未选择建议分别列，不能清空关口。每行实际源与交付以plan.json及后续真实Git回执为准。
+active可能已交源码但还等共享/视觉/实体接收；库未准入、未采集字段与未选建议分别保关口。旧任务C/D保持，当前9项源码交付实际D81bc8065，最终CI另验；没有重复签两机ACK。
 
 | 任务 | 要求 | 排程 | 当前还停着什么 |
 | --- | --- | --- | --- |
 | recovered-docs-20261027 | R-1027-04 | active | 实际成果C已按Git对象纠正，开工基线另留交接；当前主线已包含文件。后续交付D须真实含同sourceCommit+handoff任务记录，再由两实体端签收，不把本机两标签当两机或把已入库材料重复提交。 |
 | code-standard-20261027 | R-1027-03 | active | 实际成果C已按Git对象纠正，开工基线另留交接；当前主线已包含文件。后续交付D须真实含同sourceCommit+handoff任务记录，再由两实体端签收，不把本机两标签当两机或把已入库材料重复提交。 |
-| integration-20261027 | R-1027-01 | active | 已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。 |
+| integration-20261027 | R-1027-01 | active | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。实际D已交，E登记回读；准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。 |
 | compact-composer | R-1027-02 | active | 源码与本机兼容页面已验，保后到ed账号卡片发布中的六控件/技能焦点；随D实际接收后登记收据。 |
 | security-remediation | R-1026-07 | active | 旧C4=c91/net0.60只是公告前冻结历史，不能再标现行安全完成；源码C改4564，真实含net0.62必要依赖、完整迁移filename/checksum证明与投递deadline修复，已核该源三类CI成功。本轮继续四认证PG和会话/帮助围栏，最终准确CI分开。共享actual833/head140已有原维护方保全/GET恢复回执，最新二进制扫描、tuple及候选6d仍按唯一CLI完整证明，不从局部通过推出无漏洞或全新部署。 |
 | security-runtime-rollout | R-1026-07 | queued | 唯一CLI已有actual833/head140上线、原数据保全与GET恢复证据；旧C4/c91不再作为新候选，公共C4564含net0.62和完整迁移证明。后到6d与新141/142/143与页面须从fresh冻结的兼容闭包准备/验证/apply，保原WIP/Run/unknown。当前实际binary/manifest/扫描、稳定、双身份与业务链分别核，不要求重复批准原已获窗口，不接管他任务。 |
@@ -191,15 +191,15 @@ active可能已交源码但还等共享/视觉/实体接收；源码有边界、
 | migration-readonly-integrity | R-1026-07 | completed | 完整迁移filename/checksum/固定alias的源码及714交付已完成，4564准确三类CI成功；本轮新141目录由后到设定器明确接入。completed只表示该代码队列，不签新共享二进制或迁移141/另一机ACK；原维护窗口须按当前完整闭包证明。 |
 | script-setter-system-design | R-1028-01 | active | 新源码C7e4040含原676/6338范围与草稿围栏、手动恢复等WebLock/认证恢复后原稿再核及两条真实App回归；旧676/6338原交付保历史，本批另交含同C任务记录的D。未改稿正常原apply一次；等待内改未保存正文则0apply并保原Run/command和新稿。4843Web/213邻近/类型/2850构建、r4同测试正绿负红→r5两绿分别留证。遵守用户“先完成当前维护”后独立141/新页面，原维护方解释阶段不作用户逐项原话；真实PG/provider/共享页面/品质/另一实体接收不随合成App升档。 |
 | somart-symbols-20261028 | R-1020-39 | active | 已正常审接20PNG与manifest字节/尺寸。最新原话要求现有基础上简笔、有自身特征；18两笔视野与19展开视野待评阅，16/17未被明确选中或否定，旧13–15反馈保持。仅设计候选，不换UI/母版，不将字节证明当视觉或近似风险认可。 |
-| team-agent-studio | R-1028-08 | active | 已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。 |
+| team-agent-studio | R-1028-08 | active | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。实际D已交，E登记回读；准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。 |
 | page-design-audit-20261028 | R-1028-09 | active | 原审计C47dfb7b9/D1e553c05历史保持；本轮实际产品修复与当前验证另由page-defects-source-20261028登记，12闭环/2有边界/5范围/7待验/38建议如实列。共享/用户视觉/另一实体ACK未代签，原64不是64个已批准故障。 |
-| feature-progress-developer-contract | R-1027-11 | active | 已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。 |
-| decision-library-runtime-admission | R-1021-09 | queued | 作者后到SDK已正常保源且安全封闭生产派发；下一步先明确原Run/operation/quote/Meter/调用数/模型停用/unknown回执接入合同，再实施并独立验原账本、默认off与生产准入。不得凭TTS key、当前免费或配置flag自动开原canvas/drama/collab/council；当前不分配额外真实调用或接管共享服务。 |
-| controls-source-20261028 | R-1028-10 | active | 兑换/账号偏好与同档异周期预约已修验：原回执、范围槽、CAS/取消墓碑、未知只GET，固定扣序只读/准备偏好仍需原报价；共享143、真实渠道/用户视觉/另一实体接收待原维护窗口。 |
-| message-pagination-source-20261028 | R-1021-04 | active | 服务端keyset/范围全文检索、保存模型改名与显式加载ID读批已真实组件+GoHTTP+PG验证，后端7顶层27含子例与独立浏览器7分列；后续唯一CLI兼容发布、真实账号与实体接收不预签。 |
-| original-run-diagnostics-source-20261028 | R-1024-03 | active | 原Run/attempt/事件/原operation账本只读诊断已接，真fresh developer Cookie/原作者/原scope前后核，原账十进制整数、缺失不变0；GoPG10与普通App4分列。配置层来源和HTTP细跨度未采集，共享页面及用户评阅待原窗口。 |
-| page-defects-source-20261028 | R-1028-09 | active | 原64审计已处理12闭环+2有边界接线，5范围/7待验/38建议保留；真实Managed DTO、模型查询、设置键盘/320身份与原稿未知恢复已验。最终准确CI另核；共享/用户视觉/另一实体ACK保持，不把建议伪成实施。 |
-| dual-billing-runtime-admission | R-1021-09 | queued | 双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。 |
+| feature-progress-developer-contract | R-1027-11 | active | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。实际D已交，E登记回读；准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。 |
+| decision-library-runtime-admission | R-1021-09 | queued | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。作者后到SDK已正常保源且安全封闭生产派发；下一步先明确原Run/operation/quote/Meter/调用数/模型停用/unknown回执接入合同，再实施并独立验原账本、默认off与生产准入。不得凭TTS key、当前免费或配置flag自动开原canvas/drama/collab/council；当前不分配额外真实调用或接管共享服务。 |
+| controls-source-20261028 | R-1028-10 | active | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。兑换/账号偏好与同档异周期预约已修验：原回执、范围槽、CAS/取消墓碑、未知只GET，固定扣序只读/准备偏好仍需原报价；共享143、真实渠道/用户视觉/另一实体接收待原维护窗口。 |
+| message-pagination-source-20261028 | R-1021-04 | active | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。服务端keyset/范围全文检索、保存模型改名与显式加载ID读批已真实组件+GoHTTP+PG验证，后端7顶层27含子例与独立浏览器7分列；后续唯一CLI兼容发布、真实账号与实体接收不预签。 |
+| original-run-diagnostics-source-20261028 | R-1024-03 | active | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。原Run/attempt/事件/原operation账本只读诊断已接，真fresh developer Cookie/原作者/原scope前后核，原账十进制整数、缺失不变0；GoPG10与普通App4分列。配置层来源和HTTP细跨度未采集，共享页面及用户评阅待原窗口。 |
+| page-defects-source-20261028 | R-1028-09 | active | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。原64审计已处理12闭环+2有边界接线，5范围/7待验/38建议保留；真实Managed DTO、模型查询、设置键盘/320身份与原稿未知恢复已验。最终准确CI另核；共享/用户视觉/另一实体ACK保持，不把建议伪成实施。 |
+| dual-billing-runtime-admission | R-1021-09 | queued | 源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。 |
 
 ## r12最终网页修正
 
@@ -233,3 +233,7 @@ r12源码检查点为28ba169d2c883bb74c210b433c9984750a46f2ae，已正常保688�
 ## 最终Git对象核对更正
 
 全源C=`c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52`。Web冻结曾在ade1cc67正常合并时逐1339对象匹配，随后核实际暂存发现scripts/dev.mjs回到旧HEAD的保护版本尚未进入自动合并的索引；已单文件补提交，原existing-env启动保护与环境16文件冻结清单逐对象全部一致。Web/e2e输入不变，r13同包证据继续精确对应此C；没有运行重写env。计划最新ref审阅按schema唯一键更新，旧master审阅时点保Git历史与本交接，不把同ref重复添加成两项现行记录。实际D须含此C任务记录，后续推送回读另记E。
+
+## 实际D交付与远端回读E
+
+2026-10-28T16:25:07.652Z：D=`81bc8065969bf4ea7c34a7bed489e75f76812e7a`已普通atomic推送GitHub master及codex/code-document-alignment-20261028，随后ls-remote两ref精确同D。D逐对象包含C9c68cba与9条同sourceCommit/原要求/固定handoff任务记录；本E登记实际D，不自引未来SHA。准确Source五jobs/Feature/Plan终态尚在核对，旧c2c五绿不替新组合。原唯一CLI共享141/142/143、用户视觉/商业与另一实体拉取仍未代签；不新增模型费用、采用或外发。
