@@ -142,11 +142,45 @@ type Gateway struct {
 	QwenImage, LocalImage                              Channel
 	Decision                                           Channel
 	DecisionProvider                                   string
+	// Dual-track billing: subscription preferred with paygo fallback (video prefers paygo).
+	TextTrack, ImageTrack, ASRTrack, VideoTrack        DualTrack
+	SpeechTrack, DictationTrack, AudioMinimaxTrack     DualTrack
+	QwenImageTrack                                     DualTrack
 }
 
 func gatewayFromEnv() *Gateway {
-	g := configureMedia(&Gateway{Text: Channel{Endpoint: os.Getenv("ORAFO_TEXT_ENDPOINT"), Model: os.Getenv("ORAFO_TEXT_MODEL"), APIKey: os.Getenv("ORAFO_TEXT_API_KEY"), AllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}, Image: Channel{Endpoint: os.Getenv("ORAFO_IMAGE_ENDPOINT"), Model: os.Getenv("ORAFO_IMAGE_MODEL"), APIKey: os.Getenv("ORAFO_IMAGE_API_KEY"), AllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}, Client: &http.Client{Timeout: 180 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("provider redirects are disabled") }}, ImageResponseFormat: os.Getenv("ORAFO_IMAGE_RESPONSE_FORMAT"), TextTokenParameter: os.Getenv("ORAFO_TEXT_TOKEN_PARAMETER"), TextThinking: os.Getenv("ORAFO_TEXT_THINKING"), ImageEditEndpoint: os.Getenv("ORAFO_IMAGE_EDIT_ENDPOINT"), ImageEditAllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true", ImageEditProtocol: os.Getenv("ORAFO_IMAGE_EDIT_PROTOCOL"), ImageEditModel: os.Getenv("ORAFO_IMAGE_EDIT_MODEL"), ImageEditAPIKey: os.Getenv("ORAFO_IMAGE_EDIT_API_KEY"), ImageProtocol: os.Getenv("ORAFO_IMAGE_PROTOCOL")})
-	g.QwenImage = qwenImageFromEnv()
+	allowHTTP := os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"
+	textTrack := resolveMiniMaxTrack("ORAFO_TEXT", false, minimaxDefaultAPIRoot+"/v1/chat/completions", "MiniMax-M3")
+	imageTrack := resolveMiniMaxTrack("ORAFO_IMAGE", false, minimaxDefaultAPIRoot+"/v1/image_generation", "image-01")
+	textPref := textTrack.Preferred(firstNonEmpty(os.Getenv("ORAFO_TEXT_MODEL"), "MiniMax-M3"))
+	if !channelValid(textPref) {
+		textPref = Channel{Endpoint: os.Getenv("ORAFO_TEXT_ENDPOINT"), Model: os.Getenv("ORAFO_TEXT_MODEL"), APIKey: os.Getenv("ORAFO_TEXT_API_KEY"), AllowHTTP: allowHTTP}
+	}
+	imagePref := imageTrack.Preferred(firstNonEmpty(os.Getenv("ORAFO_IMAGE_MODEL"), "image-01"))
+	if !channelValid(imagePref) {
+		imagePref = Channel{Endpoint: os.Getenv("ORAFO_IMAGE_ENDPOINT"), Model: os.Getenv("ORAFO_IMAGE_MODEL"), APIKey: os.Getenv("ORAFO_IMAGE_API_KEY"), AllowHTTP: allowHTTP}
+	}
+	g := configureMedia(&Gateway{
+		Text: textPref, Image: imagePref,
+		TextTrack: textTrack, ImageTrack: imageTrack,
+		Client: &http.Client{Timeout: 180 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error {
+			return errors.New("provider redirects are disabled")
+		}},
+		ImageResponseFormat: os.Getenv("ORAFO_IMAGE_RESPONSE_FORMAT"),
+		TextTokenParameter:  os.Getenv("ORAFO_TEXT_TOKEN_PARAMETER"),
+		TextThinking:        os.Getenv("ORAFO_TEXT_THINKING"),
+		ImageEditEndpoint:   os.Getenv("ORAFO_IMAGE_EDIT_ENDPOINT"),
+		ImageEditAllowHTTP:  allowHTTP,
+		ImageEditProtocol:   os.Getenv("ORAFO_IMAGE_EDIT_PROTOCOL"),
+		ImageEditModel:      os.Getenv("ORAFO_IMAGE_EDIT_MODEL"),
+		ImageEditAPIKey:     os.Getenv("ORAFO_IMAGE_EDIT_API_KEY"),
+		ImageProtocol:       os.Getenv("ORAFO_IMAGE_PROTOCOL"),
+	})
+	g.QwenImageTrack = resolveDashScopeQwenImageTrack()
+	g.QwenImage = g.QwenImageTrack.Preferred(dashscopeTokenPlanImageModel)
+	if !channelValid(g.QwenImage) {
+		g.QwenImage = qwenImageFromEnv()
+	}
 	g.LocalImage = localImageFromEnv()
 	g.Decision, g.DecisionProvider = decisionFromEnv()
 	return g
@@ -297,7 +331,26 @@ func (g *Gateway) Generate(ctx context.Context, r Request) (Result, error) {
 	if r.Modality == "image" && r.ImageProvider != "" {
 		return g.generateNamedImage(ctx, r)
 	}
+	if r.Modality == "text" && len(g.TextTrack.ConfiguredModes()) > 1 {
+		model := firstNonEmpty(g.Text.Model, "MiniMax-M3")
+		return runBillingFailover(g.TextTrack, model, func(a ChannelAttempt) (Result, error) {
+			return g.generateTextOrImage(ctx, r, a.Channel)
+		})
+	}
+	if r.Modality == "image" && g.ImageProtocol == "minimax" && len(g.ImageTrack.ConfiguredModes()) > 1 {
+		model := firstNonEmpty(g.Image.Model, "image-01")
+		return runBillingFailover(g.ImageTrack, model, func(a ChannelAttempt) (Result, error) {
+			return g.generateTextOrImage(ctx, r, a.Channel)
+		})
+	}
 	c := g.Text
+	if r.Modality == "image" {
+		c = g.Image
+	}
+	return g.generateTextOrImage(ctx, r, c)
+}
+
+func (g *Gateway) generateTextOrImage(ctx context.Context, r Request, c Channel) (Result, error) {
 	imageAdapter := ""
 	body := map[string]any{"model": c.Model, "messages": r.Messages, "max_completion_tokens": r.MaxOutputTokens, "stream": false}
 	if r.Modality == "text" && HasVisionImages(r.Messages) {
@@ -320,7 +373,6 @@ func (g *Gateway) Generate(ctx context.Context, r Request) (Result, error) {
 		}
 	}
 	if r.Modality == "image" {
-		c = g.Image
 		imageAdapter = imageGenerationsAdapter
 		body = map[string]any{"model": c.Model, "prompt": imagePrompt(r), "n": r.Count}
 		if g.ImageResponseFormat == "b64_json" {

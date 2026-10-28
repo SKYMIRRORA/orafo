@@ -15,6 +15,8 @@ type CatalogModel struct {
 	Ready           bool   `json:"ready"`
 	ConfiguredModel string `json:"configuredModel,omitempty"`
 	RecordedOn      string `json:"recordedOn"`
+	BillingModes    []string `json:"billingModes,omitempty"`
+	ActiveBilling   string   `json:"activeBilling,omitempty"`
 }
 
 // Model metadata follows new-api's models table: a row is a name, vendor,
@@ -37,7 +39,7 @@ const (
 	draftFull = -1
 )
 
-const ModelCatalogRecordedOn = "2026-10-18"
+const ModelCatalogRecordedOn = "2026-10-28"
 
 type modelMeta struct {
 	id, modality, name, summary, wait, vendor, tags string
@@ -50,14 +52,23 @@ type modelMeta struct {
 
 func officialModels() []modelMeta {
 	rows := []modelMeta{
+		{"minimax-m3", "text", "MiniMax M3", "原生多模态文字（订阅优先；OpenAI 兼容 chat）", "", "minimax", "text billing=both", []string{"text.generate"}, nameExact, []string{"MiniMax-M3"}, 1, draftAny},
+		{"minimax-m3.1-flash", "text", "MiniMax M3.1 Flash", "Frontier Coding，思考深度可调（订阅优先）", "", "minimax", "text billing=both", []string{"text.generate"}, nameExact, []string{"MiniMax-M3.1-Flash"}, 1, draftAny},
+		{"qwen3.8-max", "text", "千问 3.8 Max", "Token Plan 白名单：推理 / 视觉 / 文本", "", "aliyun", "text billing=subscription", nil, nameExact, []string{"qwen3.8-max"}, 1, draftAny},
+		{"qwen3.8-flash", "text", "千问 3.8 Flash", "Token Plan 白名单：推理 / 视觉 / 文本", "", "aliyun", "text billing=subscription", nil, nameExact, []string{"qwen3.8-flash"}, 1, draftAny},
+		{"qwen3.7-max", "text", "千问 3.7 Max", "Token Plan 白名单：推理 / 文本", "", "aliyun", "text billing=subscription", nil, nameExact, []string{"qwen3.7-max"}, 1, draftAny},
+		{"qwen3.7-plus", "text", "千问 3.7 Plus", "Token Plan 白名单：推理 / 视觉 / 文本", "", "aliyun", "text billing=subscription", nil, nameExact, []string{"qwen3.7-plus"}, 1, draftAny},
+		{"qwen3.6-flash", "text", "千问 3.6 Flash", "Token Plan 白名单：推理 / 视觉 / 文本", "", "aliyun", "text billing=subscription", nil, nameExact, []string{"qwen3.6-flash"}, 1, draftAny},
 		{"seedance-2.5", "video", "Seedance 2.5", "全能参考，音画同步最长约 30 秒", "2min", "volcengine", "video", []string{"video.generate"}, nameExact, []string{"doubao-seedance-2-5-260628"}, 1, draftFull},
 		{"seedance-2.5-sample", "video", "Seedance 2.5 样片", "样片模式，只出 480p", "1min", "volcengine", "video", []string{"video.generate"}, nameExact, []string{"doubao-seedance-2-5-260628"}, 1, draftOnly},
 		{"seedance-2.0", "video", "Seedance 2.0", "音画同步最长约 15 秒", "2min", "volcengine", "video", []string{"video.generate"}, nameExact, []string{"doubao-seedance-2-0-260128"}, 1, draftAny},
-		{"wan-3.0", "video", "Wan 3.0", "视频生成", "3min", "aliyun", "video", []string{"video.generate"}, nameExact, []string{"wan3.0-video"}, 1, draftAny},
+		{"wan-3.0", "video", "Wan 3.0", "视频生成（Token Plan 含 wan3.0-video）", "3min", "aliyun", "video billing=both", []string{"video.generate"}, nameExact, []string{"wan3.0-video"}, 1, draftAny},
 		{"wan-3.0-prime", "video", "Wan 3.0 Prime", "优速视频生成", "1min", "aliyun", "video", []string{"video.generate"}, nameExact, []string{"wan3.0-video-prime"}, 1, draftAny},
 		{"vidu-q4", "video", "Vidu Q4 Preview", "需要首帧，预览通道", "3min", "vidu", "video", []string{"video.generate"}, nameExact, []string{"viduq4-preview"}, 1, draftAny},
-		{"minimax-h3", "video", "Minimax H3", "当前视频通道", "2min", "minimax", "video", []string{"video.generate"}, nameExact, []string{"MiniMax-H3"}, 1, draftAny},
-		{"minimax-h3-max", "video", "Minimax H3 Max", "更长的动作和 480P", "2min", "minimax", "video", []string{"video.generate"}, nameExact, []string{"MiniMax-H3-Max"}, 1, draftAny},
+		{"minimax-h3", "video", "Minimax H3", "当前视频通道（优先 paygo / sk-api-；768P/2K）", "2min", "minimax", "video billing=paygo", []string{"video.generate"}, nameExact, []string{"MiniMax-H3"}, 1, draftAny},
+		{"minimax-h3-highspeed", "video", "Minimax H3 Highspeed", "质量与速度平衡（paygo；仅 768P）", "2min", "minimax", "video billing=paygo", []string{"video.generate"}, nameExact, []string{"MiniMax-H3-Highspeed"}, 1, draftAny},
+		{"minimax-h3-lite", "video", "Minimax H3 Lite", "轻量视频（paygo；480P/768P）", "2min", "minimax", "video billing=paygo", []string{"video.generate"}, nameExact, []string{"MiniMax-H3-Lite"}, 1, draftAny},
+		{"minimax-h3-max", "video", "Minimax H3 Max", "极速视频（优先 paygo；480P/768P）", "2min", "minimax", "video billing=paygo", []string{"video.generate"}, nameExact, []string{"MiniMax-H3-Max"}, 1, draftAny},
 		{"lib-image-2.5-pro", "image", "Lib Image 2.5 Pro", "精准生成与编辑，复杂指令稳定还原", "30s", "lib", "image", nil, nameExact, nil, 1, draftAny},
 		{"lib-image-2.5-fast", "image", "Lib Image 2.5 Fast", "更快的出图", "20s", "lib", "image", nil, nameExact, nil, 1, draftAny},
 		{"lib-image", "image", "Lib Image", "通用出图", "60s", "lib", "image", nil, nameExact, nil, 1, draftAny},
@@ -65,19 +76,23 @@ func officialModels() []modelMeta {
 		{"general-image-v2.1", "image", "General Image V2.1", "通用出图", "25s", "general", "image", nil, nameExact, nil, 1, draftAny},
 		{"general-image-v2", "image", "General Image V2", "通用出图", "25s", "general", "image", nil, nameExact, nil, 1, draftAny},
 		{"seedream-5.0-pro", "image", "Seedream 5.0 Pro", "参考图与局部编辑", "20s", "volcengine", "image", []string{"image.multireference", "image.edit"}, nameExact, []string{SeedreamEditModel}, 1, draftAny},
-		{"image-01", "image", "image-01", "当前文字出图", "", "minimax", "image", []string{"image.generate"}, nameExact, []string{"image-01"}, 1, draftAny},
-		{"image-01-live", "image", "image-01-live", "MiniMax 参考图生图", "20s", "minimax", "image", []string{"image.live"}, nameExact, []string{"image-01-live"}, 1, draftAny},
-		{"qwen-image-3.0-pro", "image", "千问图像 3.0 Pro", "文字出图和最多 3 张参考图", "40s", "aliyun", "image", []string{"image.qwen-pro"}, nameExact, []string{"qwen-image-3.0-pro"}, 1, draftAny},
+		{"image-01", "image", "image-01", "当前文字出图（订阅优先）", "", "minimax", "image billing=both", []string{"image.generate"}, nameExact, []string{"image-01"}, 1, draftAny},
+		{"image-01-live", "image", "image-01-live", "MiniMax 参考图生图（订阅优先）", "20s", "minimax", "image billing=both", []string{"image.live"}, nameExact, []string{"image-01-live"}, 1, draftAny},
+		{"qwen-image-3.0-pro", "image", "千问图像 3.0 Pro", "文字出图和最多 3 张参考图（Token Plan / paygo）", "40s", "aliyun", "image billing=both", []string{"image.qwen-pro"}, nameExact, []string{"qwen-image-3.0-pro"}, 1, draftAny},
 		{"qwen-image-3.0", "image", "千问图像 3.0", "更快的文字出图和参考图", "25s", "aliyun", "image", []string{"image.qwen"}, nameExact, []string{"qwen-image-3.0"}, 1, draftAny},
 		{"qwen-image-2.1", "image", "千问图像 2.1 Turbo 本机", "这台电脑上的文生图和图生图，长边 1024", "1min", "aliyun", "image", []string{"image.local"}, nameExact, []string{"qwen-image-2.1"}, 1, draftAny},
 		{"seed-audio-1.0", "audio", "Seed Audio 1.0", "多模态音频生成，支持人声、音效、音乐一体化创作", "", "bytedance", "audio", []string{"audio.seed"}, nameExact, []string{"seed-audio-1.0"}, 1, draftAny},
-		{"minimax-speech-2.8-hd", "audio", "Minimax-speech-2.8-hd", "语音", "", "minimax", "audio", []string{"audio.minimax-hd"}, nameExact, []string{"speech-2.8-hd"}, 1, draftAny},
-		{"minimax-speech-2.8-turbo", "audio", "Minimax-speech-2.8-turbo", "语音", "", "minimax", "audio", []string{"audio.minimax-turbo"}, nameExact, []string{"speech-2.8-turbo"}, 1, draftAny},
+		{"minimax-speech-2.8-hd", "audio", "Minimax-speech-2.8-hd", "语音 HD（订阅优先）", "", "minimax", "audio billing=both", []string{"audio.minimax-hd"}, nameExact, []string{"speech-2.8-hd"}, 1, draftAny},
+		{"minimax-speech-2.8-turbo", "audio", "Minimax-speech-2.8-turbo", "语音 Turbo（订阅优先）", "", "minimax", "audio billing=both", []string{"audio.minimax-turbo"}, nameExact, []string{"speech-2.8-turbo"}, 1, draftAny},
+		{"minimax-speech-2.6-hd", "audio", "Minimax-speech-2.6-hd", "语音 2.6 HD（订阅优先）", "", "minimax", "audio billing=both", []string{"audio.minimax-2.6-hd"}, nameExact, []string{"speech-2.6-hd"}, 1, draftAny},
+		{"minimax-speech-2.6-turbo", "audio", "Minimax-speech-2.6-turbo", "语音 2.6 Turbo（订阅优先）", "", "minimax", "audio billing=both", []string{"audio.minimax-2.6-turbo"}, nameExact, []string{"speech-2.6-turbo"}, 1, draftAny},
 		{"eleven-v3", "audio", "Eleven V3", "语音", "", "eleven", "audio", []string{"audio.eleven"}, nameExact, []string{"eleven_v3"}, 1, draftAny},
 		{"eleven-music-v3", "audio", "Eleven Music V3", "音乐", "", "eleven", "audio", []string{"audio.eleven-music"}, nameExact, []string{"music_v2_5"}, 1, draftAny},
 		{"mureka-v8", "audio", "Mureka V8", "音乐", "", "mureka", "audio", []string{"audio.mureka"}, nameExact, []string{"mureka-8"}, 1, draftAny},
-		{"qwen3-tts", "audio", "千问配音", "当前配音", "", "aliyun", "audio", []string{"audio.tts"}, nameExact, []string{"qwen3-tts-flash"}, 1, draftAny},
-		{"decision-model-preview", "decision", "百炼决策模型", "TypeSafe System One：choice/noul/score，一次前向返回概率与置信度", "", "aliyun", "decision protocol=bailian-system-one", []string{"decision.systemone", "decision.choose", "decision.score"}, nameExact, []string{"decision-model-preview"}, 1, draftAny},
+		{"qwen3-tts", "audio", "千问配音", "当前配音（paygo qwen3-tts-flash；Token Plan qwen-audio-3.0-tts-plus）", "", "aliyun", "audio billing=both", []string{"audio.tts"}, nameExact, []string{"qwen3-tts-flash", "qwen-audio-3.0-tts-plus"}, 1, draftAny},
+		{"minimax-asr-1.0", "transcription", "MiniMax ASR 1.0", "语音转写（订阅优先）", "", "minimax", "transcription billing=both", []string{"audio.asr"}, nameExact, []string{"asr-1.0"}, 1, draftAny},
+		{"qwen3-asr-flash", "dictation", "千问听写 ASR Flash", "麦克风听写（paygo；Token Plan 用 qwen-audio-3.0-asr-flash）", "", "aliyun", "dictation billing=both", []string{"audio.dictate"}, nameExact, []string{"qwen3-asr-flash", "qwen-audio-3.0-asr-flash"}, 1, draftAny},
+		{"decision-model-preview", "decision", "百炼决策模型", "TypeSafe System One：choice/noul/score（仅 paygo / System One 兼容主机；Token Plan 限时免费）", "", "aliyun", "decision protocol=bailian-system-one billing=paygo", []string{"decision.systemone", "decision.choose", "decision.score"}, nameExact, []string{"decision-model-preview"}, 1, draftAny},
 		{"jev-system-one", "decision", "Jev System One", "TypeSafe Jev 兼容决策：POST /v1/systemone", "", "typesafe", "decision protocol=jev", []string{"decision.systemone", "decision.choose", "decision.score"}, namePrefix, []string{"jev"}, 1, draftAny},
 	}
 	return rows
@@ -93,22 +108,24 @@ type BoundChannel struct {
 // ManagedModel is one menu row plus the new-api management fields. Missing is
 // true when a live channel published an upstream name that no metadata covers.
 type ManagedModel struct {
-	Revision      int64          `json:"revision"`
-	Patterns      []string       `json:"patterns"`
-	ID            string         `json:"id"`
-	Modality      string         `json:"modality"`
-	Name          string         `json:"name"`
-	Summary       string         `json:"summary"`
-	Vendor        string         `json:"vendor"`
-	Tags          string         `json:"tags"`
-	NameRule      int            `json:"nameRule"`
-	Status        int            `json:"status"`
-	SyncOfficial  int            `json:"syncOfficial"`
-	Endpoints     []string       `json:"endpoints"`
-	Ready         bool           `json:"ready"`
-	Upstream      string         `json:"upstream,omitempty"`
-	BoundChannels []BoundChannel `json:"boundChannels"`
-	Missing       bool           `json:"missing"`
+	Revision       int64          `json:"revision"`
+	Patterns       []string       `json:"patterns"`
+	ID             string         `json:"id"`
+	Modality       string         `json:"modality"`
+	Name           string         `json:"name"`
+	Summary        string         `json:"summary"`
+	Vendor         string         `json:"vendor"`
+	Tags           string         `json:"tags"`
+	NameRule       int            `json:"nameRule"`
+	Status         int            `json:"status"`
+	SyncOfficial   int            `json:"syncOfficial"`
+	Endpoints      []string       `json:"endpoints"`
+	Ready          bool           `json:"ready"`
+	Upstream       string         `json:"upstream,omitempty"`
+	BoundChannels  []BoundChannel `json:"boundChannels"`
+	Missing        bool           `json:"missing"`
+	BillingModes   []string       `json:"billingModes,omitempty"`
+	ActiveBilling  string         `json:"activeBilling,omitempty"`
 }
 
 type CatalogVendor struct {
@@ -182,6 +199,11 @@ func (g *Gateway) ModelDesk() ModelDesk {
 			row.Upstream = item.ConfiguredModel
 			row.BoundChannels = []BoundChannel{g.boundChannel(item.Capability)}
 		}
+		vendor := ""
+		if known {
+			vendor = meta.vendor
+		}
+		row.BillingModes, row.ActiveBilling = g.billingForCatalog(item.Capability, item.ConfiguredModel, vendor)
 		models = append(models, row)
 	}
 	vendors := make([]CatalogVendor, 0, 9)
@@ -194,6 +216,38 @@ func (g *Gateway) ModelDesk() ModelDesk {
 		vendors = append(vendors, CatalogVendor{ID: meta.vendor, Name: vendorName(meta.vendor), Count: counts[meta.vendor]})
 	}
 	return ModelDesk{Vendors: vendors, Models: models, Missing: missingUpstream(caps, metas)}
+}
+
+func (g *Gateway) billingForCatalog(capability, upstream, vendor string) (modes []string, active string) {
+	if g == nil {
+		return nil, ""
+	}
+	var track DualTrack
+	switch {
+	case capability == "text.generate":
+		track = g.TextTrack
+	case capability == "image.generate" || capability == "image.live":
+		track = g.ImageTrack
+	case capability == "video.generate" && (vendor == "minimax" || g.VideoProtocol == "minimax" || g.VideoProtocol == ""):
+		track = g.VideoTrack
+	case capability == "audio.tts":
+		track = g.SpeechTrack
+	case capability == "audio.minimax-hd" || capability == "audio.minimax-turbo" || capability == "audio.minimax-2.6-hd" || capability == "audio.minimax-2.6-turbo":
+		track = g.AudioMinimaxTrack
+	case capability == "audio.asr":
+		track = g.ASRTrack
+	case capability == "audio.dictate":
+		track = g.DictationTrack
+	case capability == "image.qwen" || capability == "image.qwen-pro":
+		track = g.QwenImageTrack
+	case strings.HasPrefix(capability, "decision."):
+		return []string{string(BillingPaygo)}, string(BillingPaygo)
+	default:
+		return nil, ""
+	}
+	modes = track.ConfiguredModes()
+	active = track.ActiveMode(upstream)
+	return modes, active
 }
 
 func vendorName(id string) string {
@@ -225,6 +279,8 @@ func vendorName(id string) string {
 
 func (g *Gateway) boundChannel(capability string) BoundChannel {
 	switch capability {
+	case "text.generate":
+		return BoundChannel{Name: "文字", Type: "minimax"}
 	case "image.generate":
 		return BoundChannel{Name: "出图", Type: channelType(g.ImageProtocol, "image")}
 	case "image.live":
@@ -241,8 +297,12 @@ func (g *Gateway) boundChannel(capability string) BoundChannel {
 		return BoundChannel{Name: "配音", Type: channelType(g.SpeechProtocol, "dashscope")}
 	case "audio.seed":
 		return BoundChannel{Name: "Seed Audio", Type: "seed"}
-	case "audio.minimax-hd", "audio.minimax-turbo":
+	case "audio.minimax-hd", "audio.minimax-turbo", "audio.minimax-2.6-hd", "audio.minimax-2.6-turbo":
 		return BoundChannel{Name: "MiniMax 语音", Type: "minimax"}
+	case "audio.asr":
+		return BoundChannel{Name: "转写", Type: "minimax"}
+	case "audio.dictate":
+		return BoundChannel{Name: "听写", Type: "dashscope"}
 	case "audio.eleven":
 		return BoundChannel{Name: "Eleven 语音", Type: "eleven"}
 	case "audio.eleven-music":

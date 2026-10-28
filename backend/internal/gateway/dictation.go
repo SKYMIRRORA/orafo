@@ -26,7 +26,8 @@ type DictationInput struct {
 }
 
 func qwenDictationModel(model string) bool {
-	if model == "qwen3-asr-flash" {
+	switch model {
+	case "qwen3-asr-flash", "qwen-audio-3.0-asr-flash":
 		return true
 	}
 	rest, ok := strings.CutPrefix(model, "qwen3-asr-flash-")
@@ -49,7 +50,18 @@ func qwenDictationModel(model string) bool {
 }
 
 func (g *Gateway) dictationCapability() Capability {
-	c := Capability{ID: "audio.dictate", Modality: "dictation", Model: g.Dictation.Model, Available: channelValid(g.Dictation) && qwenDictationModel(g.Dictation.Model), MaxOutputs: 1, Verification: "adapter_implemented_live_unverified", Cancellation: "local_only_remote_outcome_may_be_unknown", Controls: []string{"audio"}}
+	model := g.Dictation.Model
+	available := channelValid(g.Dictation) && qwenDictationModel(model)
+	if !available {
+		for _, attempt := range g.DictationTrack.Ordered(firstNonEmpty(model, dashscopePaygoASRModel)) {
+			if channelValid(attempt.Channel) && qwenDictationModel(attempt.Channel.Model) {
+				model = attempt.Channel.Model
+				available = true
+				break
+			}
+		}
+	}
+	c := Capability{ID: "audio.dictate", Modality: "dictation", Model: model, Available: available, MaxOutputs: 1, Verification: "adapter_implemented_live_unverified", Cancellation: "local_only_remote_outcome_may_be_unknown", Controls: []string{"audio"}}
 	if !c.Available {
 		c.Reason = "Configure DashScope Qwen ASR through ORAFO_TTS_* or ORAFO_DICTATION_*."
 	}
@@ -111,7 +123,7 @@ func inspectDictationWAV(data []byte) error {
 	return nil
 }
 
-// Dictate sends one synchronous Qwen3-ASR-Flash request. It does not retry.
+// Dictate sends one synchronous Qwen ASR request per billing attempt. It does not retry the same channel.
 func (g *Gateway) Dictate(ctx context.Context, in DictationInput) (string, error) {
 	if err := inspectDictationWAV(in.Data); err != nil {
 		return "", err
@@ -119,8 +131,20 @@ func (g *Gateway) Dictate(ctx context.Context, in DictationInput) (string, error
 	if !g.dictationCapability().Available {
 		return "", &Error{"PROVIDER_NOT_CONFIGURED", "Qwen dictation is not configured.", "not_dispatched", false}
 	}
+	track := g.DictationTrack
+	if len(track.ConfiguredModes()) == 0 {
+		track = DualTrack{Vendor: "dashscope"}
+		assignByClassification(&track, g.Dictation, false)
+	}
+	model := firstNonEmpty(g.Dictation.Model, dashscopePaygoASRModel)
+	return runBillingFailover(track, model, func(a ChannelAttempt) (string, error) {
+		return g.dictateOnce(ctx, in, a.Channel)
+	})
+}
+
+func (g *Gateway) dictateOnce(ctx context.Context, in DictationInput, ch Channel) (string, error) {
 	body := map[string]any{
-		"model": g.Dictation.Model,
+		"model": ch.Model,
 		"input": map[string]any{"messages": []any{map[string]any{
 			"role":    "user",
 			"content": []any{map[string]any{"audio": "data:audio/wav;base64," + base64.StdEncoding.EncodeToString(in.Data)}},
@@ -131,11 +155,11 @@ func (g *Gateway) Dictate(ctx context.Context, in DictationInput) (string, error
 	if err != nil {
 		return "", err
 	}
-	req, err := http.NewRequestWithContext(ctx, "POST", apiRoot(g.Dictation.Endpoint)+"/api/v1/services/aigc/multimodal-generation/generation", bytes.NewReader(rawBody))
+	req, err := http.NewRequestWithContext(ctx, "POST", apiRoot(ch.Endpoint)+"/api/v1/services/aigc/multimodal-generation/generation", bytes.NewReader(rawBody))
 	if err != nil {
 		return "", &Error{"REQUEST_INVALID", "Invalid dictation endpoint.", "not_dispatched", false}
 	}
-	req.Header.Set("Authorization", "Bearer "+g.Dictation.APIKey)
+	req.Header.Set("Authorization", "Bearer "+ch.APIKey)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-DashScope-SSE", "disable")
 	if in.OperationID != "" {

@@ -5,7 +5,7 @@ package gateway
 // https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-list (2026-09-16)
 func SpeechVoiceOptions(model string) []string {
 	switch model {
-	case "qwen3-tts-flash", "qwen3-tts-flash-2025-11-27":
+	case "qwen3-tts-flash", "qwen3-tts-flash-2025-11-27", "qwen-audio-3.0-tts-plus":
 		return []string{"Cherry", "Serena", "Ethan", "Chelsie"}
 	case "qwen3-tts-flash-2025-09-18":
 		return []string{"Cherry", "Ethan"}

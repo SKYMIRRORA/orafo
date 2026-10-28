@@ -10,7 +10,7 @@ export const envPath = path.join(root, "backend", ".env.local");
 export const examplePath = path.join(root, "backend", ".env.example");
 const envDir = path.join(root, "backend", "envs");
 
-const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_"];
+const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_", "ORAFO_DASHSCOPE_", "ORAFO_DICTATION_", "ORAFO_QWEN_IMAGE_", "ORAFO_AUDIO_MINIMAX_"];
 const MODEL_EXTRA = ["ORAFO_ALLOW_HTTP_PROVIDER"];
 
 function containerEnv(name) {
