@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-27T08:25:00.000Z",
+  "updatedAt": "2026-10-28T02:56:45.673Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2352,14 +2352,14 @@
       "id": "user-management-r1026-08",
       "requirement": "R-1026-08",
       "state": "active",
-      "owner": "Codex R08 integrator",
+      "owner": "Codex R08 follow-up integrator",
       "machine": "DESKTOP-N1GVQUH",
-      "branch": "refs/heads/codex/user-management-20261026",
+      "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "Source C39249097 is delivered in D2fed49e3: GitHub master and task branch were atomically pushed and read back at that exact SHA. Check Source/Features CI on the final receipt commit; shared deployment, actual visibility/visual review and another-machine source acknowledgement remain separate and unverified. Keep active until the required visibility evidence is recorded; no acknowledgement is inferred from a push.",
-      "updatedAt": "2026-10-27T04:41:29.601Z",
+      "nextAction": "用户继续开发完善：从fresh9c7在独立followup树修一次性结果覆盖与邀请最终消费跨到期。旧C/D/E与实际源码CI回执保留；新红绿/合后App/CI及正常master交付待本轮实查，共享部署/真实可见/另一机ACK另列。",
+      "updatedAt": "2026-10-28T02:50:14.398Z",
       "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
-      "reviewBy": "2026-10-28T04:35:57.965Z",
+      "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
       },
@@ -2406,6 +2406,18 @@
       "updatedAt": "2026-10-27T06:09:10.474Z",
       "reviewBy": "2026-10-28T06:09:10.630Z",
       "nextAction": "C6已接普通本地制作工作台，68客户端/SSR及全Web4628/类型/2835构建通过。由唯一维护人兼容部署后在secure context用真实同源页核原任务结果、原ID恢复和签收；本轮无该工作台端到端UI，不作商业模型/正式采用。"
+    },
+    {
+      "id": "support-feedback-current-ui",
+      "requirement": "R-1021-19",
+      "state": "queued",
+      "owner": "待认领",
+      "machine": "待认领",
+      "branch": "refs/remotes/origin/master",
+      "handoff": "docs/handoffs/R-1021-19-help-support.md",
+      "nextAction": "只窄接现行HelpCenter的站内反馈/本人回执/原requestId恢复/联系分流，复用既有API和数据；保R11阅读检索与新UI，不合旧SupportCenter整页/样式。先固定普通UI接收和当前权限/未知恢复验收，不代旧384历史为本轮已验，不操作共享服务。",
+      "updatedAt": "2026-10-28T02:56:45.673Z",
+      "reviewBy": "2026-11-04T02:56:45.673Z"
     }
   ]
 }

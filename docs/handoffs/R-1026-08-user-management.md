@@ -56,3 +56,23 @@ CI完整保主线govulncheck/Cookie/编译和Linux输入条测试，另接Linux�
 2026-10-27，本任务普通atomic推GitHub master与codex/user-management-20261026，两个ls-remote都精确回读2fed49e313d8f9f2a4786724e5de732f96cb631e。该D已包含业务源C39249097、R07检查点23c66a44、gold6a599与最新ed898主线；无force、无Gitee推送或原工作树写入。随后本条仅文档回执E沿Git历史续交，D仍为可验证交付祖先，不让文件自引未来自身SHA。
 
 截至写这份回执，准确源码/进度CI尚在运行，未写成通过；最终结论须查询最终回执提交对应Source quality和Feature progress integrity的completed/success，真实PG16及Linux App步骤必须成功。Development plan watch原office/CLI待审与另一机认证/业务阻碍分列，不能假定该watch已绿。共享运行源不随本次Git推送切换。
+
+## 2026-10-27 继续开发完善
+
+用户原话：「继续开发完善」。沿R-1026-08推进，不新造需求号；先保GitHub最新9c7c294ee14eac1121a859af572444911b284c6d，于本任务独立树创建codex/user-management-followup-20261027。主线已接联系人登录/默认双关闭、注册与初始化尝试门、现行页面/本地工具及迁移编号检查，不能以旧auth或生成物回盖。上一轮E=e1145cec源码40451154903三job与进度40451154939已completed/success，是上一轮实际回执，不借作本批通过。原3个分支阻断已在fresh计划登记/处理，本机现动态0阻断、19提醒，保原接收与运行关口。
+
+本轮新查两项：同窗口未保存的一次性密钥/邀请结果会被下一次创建覆盖（真实组件两红，A原资源仍有效）；邀请接受在初验active后等待名称锁/慢验证时可能越过到期点，最终消费没有真实数据库时钟门（待真实PG红例）。前端仅处理首次结果明确保存后再手动新建，取消保原内容与新输入；后端最终消费前核真实expiry、失败整事务回滚。root负责需求/设计/排程/集成与最终App/CI，子任务各自独占account-access与members/专项。共享服务、真实账号、原件/Run/费用/unknown和已有owner门槛保持；不新增收费/外发/所有权移交。
+
+当前实施中；准确红绿、锁等待同步点、共享attempt/联系人相邻回归、普通App三宽与最终主线回读随实际补记。
+
+### 本轮冻结与真实验收
+
+后端真实红：同名812942 advisory锁被占，查询pg_locks证实accept已等待，数据库clock_timestamp已越expires_at后放锁，旧实现201并users/members/sessions1→2。修后一个CTE的同一次DB时钟作最终expiry与accepted_at，0行expired并沿原tx rollback；新旧账号到期均409，users/members/sessions/audit/accepted字段/Set-Cookie无新增，原attempt hits=1保留；有效旧账号正常201且消费时间不早于放锁前DB采样。新1顶层/3子例39.479s通过，邻近10顶层/2子与setup/register/联系人默认关闭5顶层通过，总16不同顶层/5子项、0fail/skip，不称全Go套件。
+
+前端两真实组件红→7绿，含两类×三宽与旧账号确认不能清新结果；27专项/type/diff过。handler+按钮双门，复制不解锁、取消逐字保A与B输入、明确保存确认只清RAM且0POST，B仍须手动提交。普通生产App原11+新6共17条36.2s全过（0retry/skip），完整4629Web/3旧skip+Studio、类型/2835构建、33交付检查、Go1.26.10全build通过；整仓npm最终171脚本/385CLI（4旧skip）/4629Web及Studio通过。
+
+实际API形状未改，无迁移或双TS变化。基线9c7的CLI runtime digest自身陈旧（79b8→实际06cca8，harness源0diff），已仅重生catalog并核817/744/2159、0补充/未注册、22文件仓库外offline包与audit0。首个npm170/171因源码位移后的投影陈旧被正确拒绝；恢复R19细项时短签名锚点也被拒绝，修为完整原行并顺序重建后全部通过。当前投影123/128/860/379，plan22/236结构过；无伪造另一机ACK或真实页面证据。
+
+专用PG仍原a8831d9dec8c/55501/同名卷，最终仅public、0其他连接/0advisory锁，60秒正常stop/exit0保卷。5408及普通App5399测试服务已自停；原shared81/R12保护再核全过。本轮仅覆盖同窗第二创建和原Dialog关闭确认，没有新增或验收所有SPA离开/整页刷新的专门secret离开闸门，不能据此声称所有离开都保全。
+
+独立审查确认fresh原三引用阻断已处理；另恢复R19反馈/联系的真实未整合前端与记录缺口，只按库里有/queued登记，不合旧整页、不冒该功能已修完。详情见恢复的原R19交接。提交前后到954633b0迁移启动拆分，正常保留合包及精确新CI按下一节实查；旧各轮数字不借作新源码终态。

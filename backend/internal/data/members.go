@@ -448,8 +448,15 @@ func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, passw
 	if _, e = tx.Exec(ctx, `INSERT INTO memberships(id,workspace_id,user_id,role) VALUES($1,$2,$3,$4)`, memberID, workspace, uid, invite["role"]); e != nil {
 		return out, e
 	}
-	if _, e = tx.Exec(ctx, `UPDATE workspace_invitations SET accepted_at=now(),accepted_by=$2 WHERE id=$1`, invite["id"], uid); e != nil {
+	// Identity locks and password checks can outlive the invitation. Decide expiry
+	// at actual consumption with one DB-clock value, then roll back all preceding
+	// account/member changes if that original invitation is no longer admissible.
+	consumed, e := tx.Exec(ctx, `WITH decision AS (SELECT clock_timestamp() AS admitted_at) UPDATE workspace_invitations i SET accepted_at=decision.admitted_at,accepted_by=$2 FROM decision WHERE i.id=$1 AND i.revoked_at IS NULL AND i.accepted_at IS NULL AND i.expires_at>decision.admitted_at`, invite["id"], uid)
+	if e != nil {
 		return out, e
+	}
+	if consumed.RowsAffected() != 1 {
+		return out, domain.E("invitation_expired", "邀请已过期，请获取新邀请")
 	}
 	if e = memberAudit(ctx, tx, workspace, uid, "invitation.accept", domain.String(invite, "id"), nil, domain.Row{"membershipId": memberID, "userId": uid, "role": invite["role"]}); e != nil {
 		return out, e

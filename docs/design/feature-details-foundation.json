@@ -9784,6 +9784,114 @@
           "reason": "发送必须受已启用渠道与真实服务就绪控制。"
         }
       ]
+    },
+    {
+      "id": "D-SUPPORT-003",
+      "parentName": "问题反馈与联系 R-1021-19",
+      "title": "提交站内问题反馈",
+      "progress": "库里有",
+      "intent": "提交站内问题反馈",
+      "inputs": [
+        "冻结的原requestId、类型/标题/正文与可选联系/工程"
+      ],
+      "outputs": [
+        "同原请求的站内受理记录"
+      ],
+      "preconditions": [
+        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+      ],
+      "acceptance": [
+        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+      ],
+      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
+      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "source": {
+        "path": "backend/internal/data/support_feedback.go",
+        "line": 84,
+        "anchor": "func (s *Store) CreateSupportFeedback(ctx context.Context, p Principal, input SupportFeedbackInput, now time.Time) (out SupportFeedback, created bool, err error) {"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-SUPPORT-004",
+      "parentName": "问题反馈与联系 R-1021-19",
+      "title": "查看本人的反馈回执",
+      "progress": "库里有",
+      "intent": "查看本人的反馈回执",
+      "inputs": [
+        "当前成员和本人/owner明确读取范围"
+      ],
+      "outputs": [
+        "限当前授权范围的回执与truncated标记"
+      ],
+      "preconditions": [
+        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+      ],
+      "acceptance": [
+        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+      ],
+      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
+      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "source": {
+        "path": "backend/internal/data/support_feedback.go",
+        "line": 133,
+        "anchor": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool) (out SupportFeedbackList, err error) {"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-SUPPORT-005",
+      "parentName": "问题反馈与联系 R-1021-19",
+      "title": "按原请求核对未知受理结果",
+      "progress": "库里有",
+      "intent": "按原请求核对未知受理结果",
+      "inputs": [
+        "当前工作室、作者与原requestId"
+      ],
+      "outputs": [
+        "原记录或明确不可核对，不自动重发"
+      ],
+      "preconditions": [
+        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+      ],
+      "acceptance": [
+        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+      ],
+      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
+      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "source": {
+        "path": "backend/internal/data/support_feedback.go",
+        "line": 168,
+        "anchor": "func (s *Store) RecoverSupportFeedback(ctx context.Context, p Principal, requestID string) (out SupportFeedback, err error) {"
+      },
+      "relations": []
+    },
+    {
+      "id": "D-SUPPORT-006",
+      "parentName": "问题反馈与联系 R-1021-19",
+      "title": "按真实配置分流联系",
+      "progress": "库里有",
+      "intent": "按真实配置分流联系",
+      "inputs": [
+        "当前服务配置的支持/商务邮箱"
+      ],
+      "outputs": [
+        "已配置渠道或明确空配置"
+      ],
+      "preconditions": [
+        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+      ],
+      "acceptance": [
+        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+      ],
+      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
+      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "source": {
+        "path": "backend/internal/httpapi/support_feedback.go",
+        "line": 60,
+        "anchor": "r.Get(\"/support/contact\", func(w http.ResponseWriter, r *http.Request) {"
+      },
+      "relations": []
     }
   ]
 }

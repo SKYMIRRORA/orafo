@@ -1611,3 +1611,5 @@ description: chronological action log per session, consolidated weekly
 
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+
+| 2026-10-28T03:01:31.465Z | R08首响覆盖/邀请最终到期两实证修复，17App与16top5subPG及统一检查通过；恢复R19待办 | docs/handoffs/R-1026-08-user-management.md | 后到954保留合包、准确CI/Git待收口，无共享部署 | 未统计 |

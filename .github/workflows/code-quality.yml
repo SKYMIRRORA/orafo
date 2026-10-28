@@ -117,6 +117,7 @@ jobs:
           set -o pipefail
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestPrivateAssetFileCommittedHeadersPreserveOriginalHTTPBehavior|TestContactDefaultClosedAndSettingsCAS|TestContactPendingProofsCannotSurviveMembershipChanges|TestContactConcurrentVerificationCreatesOneSession|TestContactAuthPGHTTPAdminBindingLoginShutdownAndRecoveryBoundaries|TestContactAuthMemberDisableRevokesCredentialsAndOriginalProofs"
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestLocalTextQuotaRejectsBeforePublication|TestLocalTextInvalidTargetRejectsBeforePublication|TestLocalTextFullQuotaReplaysOriginalWithoutPublication|TestLocalTextPublicationFailureRetainsOriginalOperation|TestLocalTextsAcrossProjectsShareWorkspaceQuota|TestLocalTextCountsReservedStorageWithoutDoubleChargingResumable|TestLocalTextFenceLeavesOtherRegistrationContractsUnchanged|TestProductionLocalTextQuotaRejectsBeforeArtifactPublication|TestProductionLocalTextFullQuotaReplayKeepsOriginalCandidate"
+          export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestInvitationAcceptanceRechecksExpiryAfterIdentityLock"
           go test ./internal/assets ./internal/data ./internal/httpapi ./internal/harness -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_MANAGEMENT_TESTS})$" | tee "$RUNNER_TEMP/orafo-management-tests.jsonl"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';

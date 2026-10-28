@@ -102,6 +102,53 @@ for (const kind of ['keys', 'members'] as const) test(`创建${kind === 'keys' ?
   } finally { await recordLedger({ page }, info); }
 });
 
+for (const width of [1280, 390, 320]) for (const kind of ['keys', 'members'] as const) test(`一次性${kind === 'keys' ? '密钥' : '邀请'}先明确保存再继续 ${width}`, async ({ page }, info) => {
+  await page.setViewportSize({ width, height: 640 });
+  const f = await managementFixture(page), key = kind === 'keys';
+  try {
+    const dialog = await openManagement(page, kind);
+    if (key) await dialog.getByRole('textbox', { name: '密钥名称', exact: true }).fill('首个一次性内容A');
+    else await dialog.getByRole('tab', { name: '邀请', exact: true }).click();
+    const create = dialog.getByRole('button', { name: key ? '签发密钥' : '生成邀请链接', exact: true });
+    const secret = dialog.getByRole('textbox', { name: key ? '新签发的密钥' : '邀请链接', exact: true });
+    const posts = () => f.writes.filter(write => write.method === 'POST');
+    await create.click();
+    await expect(secret).toHaveValue(key ? /fixture-only-key-/ : /fixture-only-invite-/);
+    await expect(secret).toBeInViewport({ ratio: 1 });
+    const original = await secret.inputValue();
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } }));
+    await dialog.getByRole('button', { name: key ? '复制密钥' : '复制链接', exact: true }).click();
+    await expect(create).toBeDisabled();
+    await expect(secret).toHaveValue(original);
+    if (key) await dialog.getByRole('textbox', { name: '密钥名称', exact: true }).fill('待提交的新输入B');
+    else await dialog.getByRole('combobox', { name: '邀请角色', exact: true }).selectOption('editor');
+    await expect(create).toBeDisabled();
+    // Exercise the actual submit handler as well as its disabled button.
+    await dialog.locator('form').last().evaluate(form => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    await expect(secret).toHaveValue(original);
+    expect(posts()).toHaveLength(1);
+    await dialog.getByRole('button', { name: '我已保存，继续', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '返回检查', exact: true }).click();
+    await expect(secret).toHaveValue(original);
+    expect(posts()).toHaveLength(1);
+    await dialog.getByRole('button', { name: '我已保存，继续', exact: true }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '确认已保存，继续', exact: true }).click();
+    await expect(secret).toHaveCount(0);
+    await expect(create).toBeEnabled();
+    expect(posts()).toHaveLength(1);
+    if (key) await expect(dialog.getByRole('textbox', { name: '密钥名称', exact: true })).toHaveValue('待提交的新输入B');
+    else await expect(dialog.getByRole('combobox', { name: '邀请角色', exact: true })).toHaveValue('editor');
+    await create.click();
+    await expect(secret).toHaveValue(key ? /fixture-only-key-/ : /fixture-only-invite-/);
+    await expect(secret).not.toHaveValue(original);
+    await expect(secret).toBeInViewport({ ratio: 1 });
+    expect(posts()).toHaveLength(2);
+    expect(posts()[1].body!.clientRequestId).not.toBe(posts()[0].body!.clientRequestId);
+    await assertNoStoredSecret(page, f.oneTimeValues);
+    expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+  } finally { await recordLedger({ page }, info); }
+});
+
 test('原角色版本冲突后保留当前事实，不静默再提交', async ({ page }, info) => {
   const f = await managementFixture(page);
   try {

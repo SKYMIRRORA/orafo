@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -575,4 +576,129 @@ func TestInvitationAccountModesDoNotCreateOrReuseUnexpectedAccounts(t *testing.T
 		t.Fatal("new account race did not preserve explicit mode", created, conflicted)
 	}
 	counts(6, 8)
+}
+
+func TestInvitationAcceptanceRechecksExpiryAfterIdentityLock(t *testing.T) {
+	for _, tc := range []struct {
+		name               string
+		mode               string
+		expireWhileWaiting bool
+	}{
+		{"new_account_expires", "new", true},
+		{"existing_account_expires", "existing", true},
+		{"existing_account_still_valid", "existing", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			api, store, _, cookie, csrf := managementOwner(t)
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+			defer cancel()
+			name, password := "identity-lock-joiner", "identity-lock-password"
+			if tc.mode == "existing" {
+				if _, err := store.Register(ctx, name, password); err != nil {
+					t.Fatal(err)
+				}
+			}
+			invitation := asRow(t, request(api, "POST", "/api/v1/invitations", domain.Row{"role": "viewer", "expiresInHours": 1}, cookie, csrf), 201)
+			invitationID := domain.String(domain.DecodeRow(invitation["invitation"]), "id")
+			var beforeUsers, beforeMembers, beforeSessions, beforeAudit int
+			if err := store.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM users),(SELECT count(*) FROM memberships),(SELECT count(*) FROM auth_sessions),(SELECT count(*) FROM workspace_audit)`).Scan(&beforeUsers, &beforeMembers, &beforeSessions, &beforeAudit); err != nil {
+				t.Fatal(err)
+			}
+			blocker, err := store.Pool.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer blocker.Rollback(context.Background())
+			var blockerPID int32
+			if err = blocker.QueryRow(ctx, `SELECT pg_backend_pid()`).Scan(&blockerPID); err != nil {
+				t.Fatal(err)
+			}
+			if _, err = blocker.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended(lower($1),812942))`, name); err != nil {
+				t.Fatal(err)
+			}
+			if tc.expireWhileWaiting {
+				// Ten seconds is only the initial admission window. Both subsequent
+				// transitions synchronize on observed DB state, not a guessed sleep.
+				if _, err = store.Pool.Exec(ctx, `UPDATE workspace_invitations SET expires_at=clock_timestamp()+interval '10 seconds' WHERE id=$1`, invitationID); err != nil {
+					t.Fatal(err)
+				}
+			}
+			body, err := json.Marshal(domain.Row{"token": invitation["token"], "name": name, "password": password, "accountMode": tc.mode})
+			if err != nil {
+				t.Fatal(err)
+			}
+			finished := make(chan *httptest.ResponseRecorder, 1)
+			go func() {
+				r := httptest.NewRequest("POST", "/api/v1/invitations/accept", strings.NewReader(string(body))).WithContext(ctx)
+				r.Header.Set("Content-Type", "application/json")
+				w := httptest.NewRecorder()
+				api.ServeHTTP(w, r)
+				finished <- w
+			}()
+			waitForDB := func(description, query string, args ...any) {
+				t.Helper()
+				ticker := time.NewTicker(10 * time.Millisecond)
+				defer ticker.Stop()
+				for {
+					var ready bool
+					if err := store.Pool.QueryRow(ctx, query, args...).Scan(&ready); err != nil {
+						t.Fatal(description, err)
+					}
+					if ready {
+						return
+					}
+					select {
+					case response := <-finished:
+						t.Fatalf("acceptance ended before %s: HTTP %d %s", description, response.Code, response.Body.String())
+					case <-ctx.Done():
+						t.Fatal(description, ctx.Err())
+					case <-ticker.C:
+					}
+				}
+			}
+			waitForDB("the acceptance waiting on the held identity lock", `SELECT EXISTS(SELECT 1 FROM pg_locks waiting JOIN pg_locks held ON waiting.locktype=held.locktype AND waiting.database IS NOT DISTINCT FROM held.database AND waiting.classid=held.classid AND waiting.objid=held.objid AND waiting.objsubid=held.objsubid WHERE held.pid=$1 AND held.locktype='advisory' AND held.granted AND NOT waiting.granted)`, blockerPID)
+			if tc.expireWhileWaiting {
+				waitForDB("the original invitation expiry", `SELECT clock_timestamp()>expires_at FROM workspace_invitations WHERE id=$1`, invitationID)
+			}
+			var releasedAfter time.Time
+			if err = store.Pool.QueryRow(ctx, `SELECT clock_timestamp()`).Scan(&releasedAfter); err != nil {
+				t.Fatal(err)
+			}
+			if err = blocker.Commit(ctx); err != nil {
+				t.Fatal(err)
+			}
+			var response *httptest.ResponseRecorder
+			select {
+			case response = <-finished:
+			case <-ctx.Done():
+				t.Fatal("acceptance did not finish after the identity lock was released", ctx.Err())
+			}
+			var afterUsers, afterMembers, afterSessions, afterAudit int
+			if err = store.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM users),(SELECT count(*) FROM memberships),(SELECT count(*) FROM auth_sessions),(SELECT count(*) FROM workspace_audit)`).Scan(&afterUsers, &afterMembers, &afterSessions, &afterAudit); err != nil {
+				t.Fatal(err)
+			}
+			var acceptedAt *time.Time
+			var acceptedBy *string
+			if err = store.Pool.QueryRow(ctx, `SELECT accepted_at,accepted_by::text FROM workspace_invitations WHERE id=$1`, invitationID).Scan(&acceptedAt, &acceptedBy); err != nil {
+				t.Fatal(err)
+			}
+			if tc.expireWhileWaiting {
+				if response.Code != 409 || asRow(t, response, 409)["code"] != "invitation_expired" {
+					t.Fatalf("expired invitation was admitted after the identity wait: HTTP %d; users %d->%d members %d->%d sessions %d->%d; acceptedAt=%v", response.Code, beforeUsers, afterUsers, beforeMembers, afterMembers, beforeSessions, afterSessions, acceptedAt)
+				}
+				if afterUsers != beforeUsers || afterMembers != beforeMembers || afterSessions != beforeSessions || afterAudit != beforeAudit || acceptedAt != nil || acceptedBy != nil || len(response.Result().Cookies()) != 0 {
+					t.Fatal("expired acceptance retained account, membership, session, audit, invitation, or cookie changes", beforeUsers, afterUsers, beforeMembers, afterMembers, beforeSessions, afterSessions, beforeAudit, afterAudit, acceptedAt, acceptedBy)
+				}
+				var hits int
+				if err = store.Pool.QueryRow(ctx, `SELECT hits FROM auth_login_failures WHERE name_key=lower($1)`, name).Scan(&hits); err != nil || hits != 1 {
+					t.Fatal("rejected acceptance did not preserve its claimed attempt", hits, err)
+				}
+			} else {
+				asRow(t, response, 201)
+				if afterUsers != beforeUsers || afterMembers != beforeMembers+1 || afterSessions != beforeSessions+1 || afterAudit != beforeAudit+1 || acceptedAt == nil || acceptedBy == nil || acceptedAt.Before(releasedAfter) {
+					t.Fatal("valid acceptance did not preserve identity or record its real consumption time", beforeUsers, afterUsers, beforeMembers, afterMembers, beforeSessions, afterSessions, beforeAudit, afterAudit, acceptedAt, releasedAfter)
+				}
+			}
+		})
+	}
 }

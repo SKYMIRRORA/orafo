@@ -530,3 +530,7 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-27，R-1023-07/R-1025-03进度前进：源码正常合入6a599432并保当前API专业scope/记忆锁，普通本地工具新增六路径已接原计划与输入回执；canonical4477项旧回归/3原条件skip及独立68项新专项、完整类型/构建通过，环境锁已分清canonical Zod4与actual682 Zod3，不改业务schema绕测试。实际682兼容候选由独占目录按原UI窄接，开发者原白名单v3和最终发布仅CLI单一操作人，R07/R25主站新窗口仍待ready及真实业务验收；本地text.prepare/asset.inspect不冒商业模型创作或正式采用。
 
 - 2026-10-27，R-1018-14统一窗口06:07Z检查点：CLI唯一apply；actual R05已5ad/4fb，旧ed0与旧C96清单不可发布。原知识库TSX须保新布局及权限hunks，help-url漏闭包须clean重构建；新source51661/42项仅五独立仓metadata、主root逐字，fresh122/245/原index/至少60秒稳定及双身份后才ready。原unknown/费用/采用不扩，席位仅最终两新owner，详见R14固定交接。
+
+- 2026-10-27，R-1026-08继续：未明确处理的一次性key/link不得被第二创建覆盖，复制不算保存、确认继续不自动POST；邀请最终消费须真实DB时钟核到期并整事务回滚。保fresh联系人/注册限流、原owner/套餐/费用/unknown；独立树验证正常交主线，不接管共享服务。
+
+- 2026-10-27，R-1021-19恢复登记：384旧反馈/联系前端和原记录未整合，不称主线删除。现帮助R11保持，四项API库里有、普通UI未接；后续只窄接新HelpCenter、沿原requestId/本人范围，不整包合旧样式、外发或新增后端/迁移。

@@ -2,13 +2,87 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r08-followup-baseline-cli-digest-20261027",
+      "timestamp": "2026-10-28T03:01:31.465Z",
+      "error_message": "Fresh baseline catalog rejected its stale runtime digest.",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "HEAD9c7 bundled runtime digest79b8... while its unchanged harness source digest is06cca8...; the followup has zero harness source delta.",
+      "fix": "Record both digests and source delta proof, regenerate the consumer only:817 operations744 paths2159 schemas; actual router/catalog and external22-file offline package pass. No API/type shape change.",
+      "tags": [
+        "R-1026-08",
+        "followup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:01:31.465Z"
+    },
+    {
+      "id": "r08-followup-projection-anchor-order-20261027",
+      "timestamp": "2026-10-28T03:01:31.465Z",
+      "error_message": "Release regression rejected stale source-backed projections; new support detail initially used an incomplete signature anchor.",
+      "file": "docs/design/feature-progress; docs/design/feature-details-foundation.json",
+      "root_cause": "Projection was generated before frozen source line moves, and the restored details supplied a signature prefix instead of the full source line.",
+      "fix": "After source freeze, use complete exact line anchors, regenerate/check123 modules128 requirements860 operations379 relations, then full npm171 scripts385 CLI4629 Web passes. Original failures retained.",
+      "tags": [
+        "R-1026-08",
+        "followup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:01:31.465Z"
+    },
+    {
+      "id": "r08-followup-support-source-gap-20261027",
+      "timestamp": "2026-10-28T03:01:31.465Z",
+      "error_message": "A retained old composite branch still contained an unintegrated feedback/contact frontend and its original requirement record.",
+      "file": "docs/handoffs/R-1021-19-help-support.md; docs/development/plan.json",
+      "root_cause": "Broad equivalent-source descriptions omitted four support operations while current HelpCenter only covers documentation. No master removal commit exists for those old UI files.",
+      "fix": "Restore original R19/source quote, mark existing APIs as library-only with four actual source-backed operations, queue a narrow current HelpCenter integration. Do not merge old UI or pretend implementation/deployment is complete.",
+      "tags": [
+        "R-1026-08",
+        "followup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:01:31.465Z"
+    },
+    {
+      "id": "r08-followup-acceptance-expiry-after-lock-20261027",
+      "timestamp": "2026-10-28T03:01:31.465Z",
+      "error_message": "A request blocked on the identity lock accepted an invitation after its deadline:201 with new user/member/session.",
+      "file": "backend/internal/data/members.go; backend/internal/httpapi/user_management_test.go",
+      "root_cause": "Only initial active state was checked; accepted_at used transaction-start now() after later lock/password work.",
+      "fix": "Single DB clock_timestamp CTE gates final original invitation consumption and writes accepted_at. Zero rows returns expired and rolls back all transaction writes. Real PG red then new/existing deadline negatives and valid positive pass; adjacent auth/contact checks pass.",
+      "tags": [
+        "R-1026-08",
+        "followup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:01:31.465Z"
+    },
+    {
+      "id": "r08-followup-one-time-overwrite-20261027",
+      "timestamp": "2026-10-28T03:01:31.465Z",
+      "error_message": "A second creation in the same window overwrote an unacknowledged one-time key/link while the original resource remained active.",
+      "file": "web/components/account-access.tsx; e2e/user-management.spec.ts",
+      "root_cause": "Create handlers and buttons guarded busy/pending only, not the already returned one-time result.",
+      "fix": "Two actual component reds now seven greens; require explicit saved confirmation, cancel preserves result/input, confirmation sends zero POST, next creation is manual. Ordinary production App17 with all three widths passes.",
+      "tags": [
+        "R-1026-08",
+        "followup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:01:31.465Z"
+    },
+    {
       "id": "local-text-quota-fence-20261027",
       "timestamp": "2026-10-27T10:05:00.000Z",
       "error_message": "没有预留的本地文字仍能在容量已满时登记素材",
       "file": "backend/internal/assets/upload_publication.go",
       "root_cause": "浏览器上传会先走配额围栏。确定性 text.prepare 没有预留，注册时没带上同一道围栏，容量检查发生在文件已经准备发出之后。",
       "fix": "服务端认出 deterministic_local_tool 且 recipe 为 text.prepare 时，注册前就进入原配额围栏。满额拒绝并不发布；别的上传和可续传仍走原来的准入。",
-      "tags": ["R-1027-09", "quota", "assets"],
+      "tags": [
+        "R-1027-09",
+        "quota",
+        "assets"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-27T10:05:00.000Z"
     },
@@ -19,7 +93,11 @@
       "file": "web/components/workbench.tsx",
       "root_cause": "按下加号立刻进入连线状态，选中节点不再接收指针，松手常常到不了打开菜单。音频节点创建后不返回编号，也不放到旁边，连线落在卡片下面。",
       "fix": "轻点先打开类型。选文本、图片、视频、音频或场地后，新节点放在这一侧并连上。拖过一定距离仍是连到另一张卡。",
-      "tags": ["R-1027-08", "canvas", "node"],
+      "tags": [
+        "R-1027-08",
+        "canvas",
+        "node"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-27T09:45:00.000Z"
     },
@@ -30,7 +108,11 @@
       "file": "web/components/canvas/conversation-history.tsx",
       "root_cause": "欢迎页上方始终挂着对话记录控件。空草稿保存成功后仍显示状态，重新读取按钮也一直在。",
       "fix": "没有未发送文字、冲突或读失败时不显示这块。写了还没发送的内容仍提示已保存，读失败时仍可重新读取。草稿继续保存。",
-      "tags": ["R-1027-06", "canvas", "draft"],
+      "tags": [
+        "R-1027-06",
+        "canvas",
+        "draft"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-27T09:12:00.000Z"
     },
@@ -41,7 +123,11 @@
       "file": "web/app/page.tsx",
       "root_cause": "打开空白画布走 commitNew({blank:true})，成功后 toast.success('已打开')，加载时还有「正在打开画布…」。",
       "fix": "空白画布不再发成功提示和加载提示。画布照常打开。真正新建项目仍提示「已创建」。",
-      "tags": ["R-1027-05", "canvas", "toast"],
+      "tags": [
+        "R-1027-05",
+        "canvas",
+        "toast"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-27T08:55:00.000Z"
     },
