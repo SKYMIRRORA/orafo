@@ -13060,6 +13060,102 @@
         "line": 424,
         "anchor": "### 14. 后端与下游模块各做什么"
       }
+    },
+    {
+      "id": "D-MEMBER-001",
+      "parentName": "团队成员智能体工作台 R-1028-08",
+      "progress": "只定规则",
+      "basis": "2026-10-28实施中，尚未以验证或部署结果升档。",
+      "title": "从目录进入独立成员工作台",
+      "intent": "两目录指向同一成员能力与真实配置。",
+      "inputs": [
+        "岗位personaId和真实目录"
+      ],
+      "outputs": [
+        "成员深链与配置页"
+      ],
+      "preconditions": [
+        "服务端显式developer、当前身份/项目/来源有效；收费必须原报价后明确确认。"
+      ],
+      "acceptance": [
+        "36岗位卡可搜索筛选并深链打开；返回保目录状态；320/390/1440操作可达。"
+      ],
+      "boundary": "本轮实施中；共享部署、用户视觉、真实商业品质分别验收；unknown只GET原ID。",
+      "relations": [],
+      "source": {
+        "path": "docs/design/2026-10-28-team-agent-studio.md",
+        "line": 22,
+        "anchor": "## 页面设计"
+      }
+    },
+    {
+      "id": "D-MEMBER-002",
+      "parentName": "团队成员智能体工作台 R-1028-08",
+      "progress": "只定规则",
+      "basis": "2026-10-28实施中，尚未以验证或部署结果升档。",
+      "title": "保存成员提示词、工具与执行参数",
+      "intent": "配置真实进入下一轮冻结输入。",
+      "inputs": [
+        "原Definition和修订",
+        "professionalPrompt、operationIds、conversationPolicy"
+      ],
+      "outputs": [
+        "新修订与原命令回执"
+      ],
+      "preconditions": [
+        "服务端显式developer、当前身份/项目/来源有效；收费必须原报价后明确确认。"
+      ],
+      "acceptance": [
+        "双CAS/校验/试装配/明确启用保持；未注册工具拒绝；停用后不得新派。"
+      ],
+      "boundary": "本轮实施中；共享部署、用户视觉、真实商业品质分别验收；unknown只GET原ID。",
+      "relations": [
+        {
+          "targetId": "D-MEMBER-001",
+          "type": "required",
+          "reason": "成员工作台是配置入口。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-28-team-agent-studio.md",
+        "line": 32,
+        "anchor": "## 资源与执行"
+      }
+    },
+    {
+      "id": "D-MEMBER-003",
+      "parentName": "团队成员智能体工作台 R-1028-08",
+      "progress": "只定规则",
+      "basis": "2026-10-28实施中，尚未以验证或部署结果升档。",
+      "title": "成员私有多轮对话与分步执行",
+      "intent": "按真实成员与当前配置继续同一用户任务。",
+      "inputs": [
+        "不可变persona会话",
+        "用户消息和当前对象"
+      ],
+      "outputs": [
+        "持久消息/Run/实际工具事件",
+        "原ID恢复"
+      ],
+      "preconditions": [
+        "服务端显式developer、当前身份/项目/来源有效；收费必须原报价后明确确认。"
+      ],
+      "acceptance": [
+        "两个成员与小拍历史隔离；刷新续聊原消息；工具循环限制实际生效；配置/来源/撤权阻派发；零隐式付费/采用。"
+      ],
+      "boundary": "本轮实施中；共享部署、用户视觉、真实商业品质分别验收；unknown只GET原ID。",
+      "relations": [
+        {
+          "targetId": "D-MEMBER-002",
+          "type": "required",
+          "reason": "发送前需要有效生效成员配置。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-28-team-agent-studio.md",
+        "line": 32,
+        "anchor": "## 资源与执行"
+      }
     }
   ]
 }

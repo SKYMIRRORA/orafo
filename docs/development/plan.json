@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T09:26:51.794Z",
+  "updatedAt": "2026-10-28T09:48:00.675Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2463,6 +2463,25 @@
       "updatedAt": "2026-10-28T09:26:51.794Z",
       "reviewBy": "2026-10-29T07:26:36.201Z",
       "sourceCommit": "51a40733258a8cd708787dc8488b64fbd69a1c94"
+    },
+    {
+      "id": "team-agent-studio",
+      "requirement": "R-1028-08",
+      "state": "active",
+      "owner": "Codex root with runtime/agent_ui/team_ui",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/team-agent-studio-20261028",
+      "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
+      "nextAction": "实施共用成员详情及不可变persona会话，验证角色/来源/配置/工具/原ID恢复后正常Git交付；共享运行依新迁移与唯一维护窗口兼容接续，视觉待评阅。",
+      "updatedAt": "2026-10-28T09:48:00.675Z",
+      "reviewBy": "2026-10-29T10:00:00.000Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ],
+      "visibility": {
+        "required": true
+      }
     }
   ]
 }

@@ -2,6 +2,61 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1028-08-member-image-final-authority",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Image child final publication could omit the parent member authority check",
+      "file": "backend/internal/harness/activities.go",
+      "root_cause": "Image children carry PersonalImageProposalID rather than PersonalAgent, so a parent-only guard branch missed the response publication path.",
+      "fix": "Resolve the persisted original parent and recheck developer/member configuration for child dispatch and final publication; keep original Run and usage recovery.",
+      "tags": ["R-1028-08", "member-agent", "revocation", "child-run"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-member-sandbox-parent-authority",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Queued member sandbox inspection could start or publish after role disable",
+      "file": "backend/internal/harness/sandbox_activities.go",
+      "root_cause": "Sandbox child checked project/assets but did not inherit the persisted member parent developer/configuration scope.",
+      "fix": "Validate the exact original parent and actor/workspace/project/branch before a fresh Start and report publication, retaining original daemon Get recovery.",
+      "tags": ["R-1028-08", "sandbox", "revocation", "child-run"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-member-studio-integration-layout",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Initial Studio typecheck used ProjectRow.title; desktop screenshot kept old dropdown and prompt below fold",
+      "file": "web/components/agent-studio.tsx; web/components/creative-team-center.tsx; web/app/page.tsx",
+      "root_cause": "Project DTO exposes name; exporting DeveloperTypeNav did not wire it into the outer shell; repeated identity fields preceded the prompt.",
+      "fix": "Use ProjectRow.name, connect the six equal-width type buttons in the real shell, prioritize the prompt and fold editable member details below it; verify normal App screenshots.",
+      "tags": ["R-1028-08", "frontend", "typecheck", "visual-review"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-member-browser-fixture-contract",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Browser fixture initially started Vite from e2e cwd and rejected the legitimate documents limit query",
+      "file": "e2e/member-agent.config.ts; e2e/member-agent.spec.ts",
+      "root_cause": "Playwright webServer cwd defaults to the config directory; document reads explicitly request limit=20 or 50; early build predated the disabled send UI.",
+      "fix": "Set explicit repository cwd and absolute report output, use real Go catalog DTO, permit only exact known query keys/limits, rebuild current source, preserve the old-service zero-POST assertion.",
+      "tags": ["R-1028-08", "fixture", "strict-offline", "browser"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
+      "id": "r1028-08-personal-query-contract-count",
+      "timestamp": "2026-10-28T10:05:00Z",
+      "error_message": "Existing personal OpenAPI query assertion expected three fields after personaId was added",
+      "file": "backend/internal/httpapi/runtime_personal_openapi_test.go",
+      "root_cause": "The new explicit member list filter legitimately expands the exact query contract from three to four fields.",
+      "fix": "Assert the precise fourth persona filter and all 36 registered values while keeping existing strict query checks.",
+      "tags": ["R-1028-08", "openapi", "contract"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:05:00Z"
+    },
+    {
       "id": "r08-lifecycle-inert-control-fixture-20261028",
       "timestamp": "2026-10-28T07:01:44.407Z",
       "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
