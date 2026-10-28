@@ -1,8 +1,8 @@
 # R-1026-09 邮箱与手机登录交接
 
-## 2026-10-28 个人中心登录绑定404已恢复主页面（Git待回读）
+## 2026-10-28 个人中心登录绑定404已恢复主页面（主线交付已回读）
 
-用户本轮逐字原话：“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。沿原R-1026-09同号继续，不新编号或标被改口。当前GET404已恢复并在本人原工作室主页面验证，解除R-1026-05摘要中的该404边界；旧错误时点和下文10-26源码/隔离验证仍保历史，不倒写旧通过或扩大成全部平台已验。最终main交付仍待实际回读。
+用户本轮逐字原话：“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。沿原R-1026-09同号继续，不新编号或标被改口。当前GET404已恢复并在本人原工作室主页面验证，解除R-1026-05摘要中的该404边界；旧错误时点和下文10-26源码/隔离验证仍保历史，不倒写旧通过或扩大成全部平台已验。本轮主线交付9ebc84e7已实际推送并双ref回读，后续回执沿正常Git历史。
 
 本轮工作树为`home-unity-final-20261028/orafo`，分支`codex/login-binding-404-20261028`，从main`27e95a83`接续后正常保留新main`4564ec65`形成`0a49c968`，双方contactdelivery与文档事实保留。CLI唯一维护方执行共享生命周期/迁移，根协调并核实际版本、只读HTTP和本人页面；本次仅补最终记录，不写产品源码或actual。Web相对27e95a83全目录零delta，原17浏览器仍对应同源前端。
 
@@ -24,7 +24,7 @@
 | 上游 | 当前登录用户/工作室会话、服务端管理员身份、原账户与schema状态；只依真实接口回执，不从前端fallback伪造已绑定、渠道开关或发送就绪。 |
 | 下游 | 用户在个人中心读本人绑定与可用渠道，未来仍须原密码复核、验证和明确绑定动作；登录页继续按原管理员开关及发送就绪判断，本轮不启用外部渠道。 |
 | 接入 | 沿唯一CLI维护窗口按既有备份、迁移证明、API版本和HTTP回读流程接入当前源码/schema，保前置迁移与本机原数据。主页面继续调用原真实路由，权限、草稿、Run/unknown、绑定CAS及一次性消费规则不变。 |
-| 验收 | 已核actual版本/schema、双地址匿名canary和本人原工作室refresh/fresh DOM，404已消失、渠道双false，未发真实码或写绑定/管理员配置。本人200按源成功分支与真实DOM组合验收，未独立抓认证HTTP或Cookie；早期隔离测试、当前工程回归、维护方保全稳定与本人实页分列。Git、独立static最终前端和商业验收不冒通过。 |
+| 验收 | 已核actual版本/schema、双地址匿名canary和本人原工作室refresh/fresh DOM，404已消失、渠道双false，未发真实码或写绑定/管理员配置。本人200按源成功分支与真实DOM组合验收，未独立抓认证HTTP或Cookie；早期隔离测试、当前工程回归、维护方保全稳定与本人实页分列。独立static最终前端和商业验收不冒通过。 |
 
 【LOGIN-BINDING-404-QA】23项Node只读canary合同、13项联系人helper及原17浏览器18.8秒通过。`npm run test:contact-auth`明确先build1914模块28.41秒再跑原断言；首次漏build的17导航失败保留于results-missing-build-20261028，原断言未放宽。并入main4ff sender截止期补丁后，根专项Go `TestExpiredDeadlineRejectsBeforeDeliveryTransport`通过2.129秒，不冒全Go。前端web相对27e95a83零delta，原17仍同源。实际API/5173初始methods404日志保修前证据；恢复后两个地址的匿名canary均PASS，详情见下表，不以隔离通过替代实页。
 
@@ -44,11 +44,31 @@
 | 稳定窗口 | SHA256=`af9ca55f8ddf34c48f4ff81014c2d88ef1b8d3bbe7286170d543cf4880004276`；warmup60295ms，加独立60134ms，restart0，14samples由维护方提供。根仅保存/核摘要，未冒另跑稳定；副本`.local/contact-auth/runtime-stability-proof.json`。 |
 | 默认关闭 | 08:35:21Z真实READ ONLY，双false/revision1及上述五表计数；原报告SHA256=`e26a308b89e953efdefe563ec722fbf17fcaf8930ed59991e884f141699454aa`，副本`.local/contact-auth/runtime-default-off-proof.json`。 |
 
-【LOGIN-BINDING-404-GIT】工程工具eca748b7、准备记录071ba67，以及正常保留main4564ec65的合并0a49c968均已推本任务分支`codex/login-binding-404-20261028`，未据此称本轮已交main。当前实际404已修复；最终main提交、推送及远端回读仍待根完成，不预填最终SHA或提前报成功。
+【LOGIN-BINDING-404-GIT】工程工具eca748b7、准备记录071ba67，以及正常保留main4564ec65的合并0a49c968均已推本任务分支`codex/login-binding-404-20261028`，未据此称本轮已交main。当前实际404已修复；已正常atomic push主分支master及任务分支，远端双ref回读均为9ebc84e7a60997cdedc858f7ec5a5b9097ab99f8。本回执的后续整理沿正常Git历史提交，不预填自身SHA；真实外部投递/绑定写、独立static前端和商业验收、另一机源码ACK仍分别保原边界。
 
 ## 2026-10-26 原始实施与验证记录（历史）
 
 2026-10-26，America/Los_Angeles。本轮用户原话：“设计好邮箱登录和手机登录方案 管理员可以配置启用支持邮箱登录和手机登录 默认先不启用 设计好你开发完善 并更新到主分支”；补充：“继续 记得想到周全 开发的周全一点”。本文件是本轮摘要，不冒充完整聊天。
+
+## 2026-10-28 配置示例、合成整链与交互接续
+
+- 用户原话：“配置文件写好示例 使用合成数据打通验证流程 完善交互设计”。同目标进度前进，沿R-1026-09，不新编号、不标改口。
+- 本轮基线`4564ec652e0e9b427ae7ab1f68f3cfcd315c3122`，独立`codex/r1026-login-methods`接续；源码checkpoint为`3a4001a0ab500c5337fa6b5fb6e3f552bd75842a`，之后正常保留main`2b5ef9ea`的文档/工具记录。新delivery待实际推送回读后由主代理补，不自引未来SHA。既有130b0d48/473b9168与404恢复9ebc84e7分别保留原阶段收据。
+- 已完成、有边界：空配置示例/保旧补缺，普通测试档清真实发送变量；实际本地TLS SMTP/HTTPS短信合成链；地址/密码→验证码两阶段、焦点/收件地址/过期和管理员已生效/未保存区分。配置加载、同库同密钥轮换、TLS/relay与可信CIDR合同见[同日设计补充](../design/2026-10-26-email-phone-login.md#2026-10-28-配置示例合成整链与交互接续)。
+- 所有新发送都发给专有本地合成端，经过原发送模块、TLS证书校验和真实网络，不是mock。默认与普通App两类合成运行最终均双false、四Run账表0且自有容器/网络已清理；本轮无共享服务启停、迁移或真实外部投递。用户视觉认可、真实供应商/收件箱/手机号投递仍另验。
+
+| 本轮检查 | 实际结果 | 证据边界 |
+| --- | --- | --- |
+| 示例/补缺与测试隔离 | 5项配置专项通过；仅向既有文件补缺失空槽，保旧字节/值，普通dev文件覆盖shell、直接Go不自动加载、固定运行沿唯一维护配置入口 | 不启停、不自动填密钥、不启用渠道，不把配置格式就绪当外部投递成功 |
+| 本地默认合成链 | run`58ad968892d4b2ddd17a05a7`：14/14通过，SMTP5/认证5、HTTPS SMS2，7条TLS连接最低TLS1.3；默认internal网络/0host发布，最终双false，四Run账表全0，ownedRuntimeRemoved=true | `.local/auth-synthetic/58ad968892d4b2ddd17a05a7/report.json`；本次SMTP为465 TLS，587 STARTTLS保留前一轮55项专项证明 |
+| 普通App真实整链 | run`20eb3238b5b5c5698074c9ea`七链PASS，SMTP3/认证3、HTTPS SMS2、最低TLS1.3，4个前端文件hash无漂移；明确stop后runner三项收尾PASS，双false/四表0/ownedRuntimeRemoved=true | `.local/auth-synthetic/20eb3238b5b5c5698074c9ea/report.json`；普通App脚本在ignored .local，不冒已入库E2E命令 |
+| 新交互与工程回归 | 24专用浏览器、4629Web/3旧skip、整仓类型/Vite2835通过；两阶段、焦点、地址、过期和管理员草稿已核 | 新视觉待用户认可；旧17浏览器与旧mock七组保留其历史时点 |
+| 工具安全与后端 | 9项Node守卫（含Windows真实junction与Docker context/engine漂移）、5配置、4Go命令、全Go build、817catalog通过；独立复核两项P2关闭 | 早先4轮Docker发布/exec护栏失败均0发送，报告仍保本机，未覆盖或删除 |
+| 共享主站当前只读边界 | incoming维护方08:37恢复实证完整保留上节。本轮根最后只读探测127.0.0.1:8790与localhost:5173均REQUEST_FAILED/not_received，未收到响应 | 无法复现此前时点；不能写仍404/401、当前主站已验或本轮已部署，待唯一维护人核；本轮未为此启停或修共享服务 |
+
+默认运行与serve、guard及安全cleanup的可复制命令见[设计中的运行说明](../design/2026-10-26-email-phone-login.md#可重复运行与安全收尾)。前置Go1.26.10、本地Docker及cached Linux postgres:18.6-alpine；private仅在ignored本次run目录，报告无秘密，正常清理用持有FD将private截为空文件。测试CA仅在该子进程信任池，系统与生产信任不变。源报告的commit字段为执行时HEAD4564ec65，同时保存当次backendDigest与binarySHA256；后续3a4001a0冻结同一已验源码，不能把报告字段倒写成新SHA。
+
+## 前一轮目标与源码记录（保留历史）
 
 - 目标与设计：[邮箱与手机登录](../design/2026-10-26-email-phone-login.md)，复用原账户/工作室与 30 天会话。
 - 授权：设计、开发、验证并交付 GitHub master；不启用真实外发渠道、不冒充共享服务已部署。
@@ -112,3 +132,15 @@
 记录时间2026-10-27T05:14:49.386Z。最终登录实现source=473b9168c274646ce6b4fde064485af471ef3207；集成delivery=130b0d48f7bd15f865a414d3e97e73d008cd660f，已正常推送GitHub origin/master，并以git ls-remote精确回读相同SHA。交付含原生写作、用户管理、安全和后到知识/文档主线，未强推或改写历史。计划email-phone-login已按真实source/delivery闭环；本收据作为其后文档提交保留，不自嵌自身SHA。原本机master仍384f300d及原WIP，未代替它完成现场合并。
 
 最终数据：4560Web通过/3原跳过，385CLI通过/4原跳过，45后端通过/0跳过，55投递协议通过，17浏览器及最终普通页面七组通过，tsc/Vite2832与Go完整构建通过；817合同目录、features、docs:check和排程结构通过。所有新测试无跳过；旧条件跳过和默认vet原告警单列不掩盖。自有Vite5351/API8849和专用PG55453已停止，证据/测试卷留本机；共享API/worker/主库与真实外部收信未部署或执行。
+
+## 本轮源码实际推送回执 2026-10-28T09:21:05.332Z
+
+最终实现source=17ff3750c11237e6e97338be06f040064c279753（checkpoint3a4001a0后正常保留2b5ef9ea，含最后GOENV=off构建隔离）。已正常atomic push GitHub master与codex/r1026-login-methods，git ls-remote双ref精确回读同一17ff3750。本收据不自引未来提交号；最终delivery将在包含本source计划记录的收据推送后补记。
+
+最终root Node合同208项通过/零跳过，配置5与synthetic守卫9另通过；新Go cmd4与整仓Go build、实际817注册目录通过，24浏览器/4629Web（3原skip）和2835模块类型/构建及真实普通App七链通过。最后补GOENV=off后default native14再次通过，报告.local/auth-synthetic/2292db9b50111f9b3824af24/report.json：TLS1.3、SMTP5/SMS2、四运行/费用表0、前后双false、ownedRuntimeRemoved=true。features、docs索引零断链、plan结构和data:home:check通过；不据此宣称GitHub Actions全绿。
+
+本轮只读shared两址未收到响应的事实保持，未启停共享服务或修改真实发送配置；自有5351/8849无监听，专用容器与网络已清理，private保空文件、证据留ignored .local。另一实体机器取得新源码与用户视觉认可未代签。
+
+## 本轮交付闭环 2026-10-28T09:22:24.349Z
+
+source=17ff3750c11237e6e97338be06f040064c279753，delivery=c30beedc66d8bee5e78545d786e37aab9a2eb16d。delivery内已包含同一source的R09排程与固定交接；已正常atomic推GitHub master和codex/r1026-login-methods，并git ls-remote双ref精确回读c30beedc。当前这份后续收据沿普通Git历史，不自引自身未来SHA。源码/配置示例、native14与普通App7及新交互24的本轮工作已交付；plan active只保留真实主站可见性/当前连通性及requiredReceivers接收这几项独立关口，不能用本机隔离证据或同机两个名称代签。最后所有检查沿本轮冻结源，CI未报全绿；本轮没有真实邮件/短信或共享启停。

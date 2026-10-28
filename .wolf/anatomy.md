@@ -1807,3 +1807,13 @@
 
 - `e2e/account-access-lifecycle.config.ts` / `.server.mjs` — Isolated loopback5417 real-component lifecycle browser checks with fixed historical source support and synthetic evidence only.
 - `e2e/account-access-lifecycle.fixture.tsx` / `.probe.tsx` / `.spec.ts` — Real StrictMode/Radix tests for retired close and saved-close callbacks, successor one-time content and current pending close.
+
+## R-1026-09 configuration and synthetic verification
+
+- `backend/auth-login.env.example` — Inert, commented operator configuration for default-off email/phone login.
+- `scripts/setup-auth-env.mjs` — Append missing empty auth slots without replacing existing private configuration.
+- `scripts/lib/contact-auth-config.mjs` — Byte-preserving config append and final test-profile sender isolation.
+- `scripts/verify-contact-auth-synthetic.mjs` — Owned local Docker/PostgreSQL/TLS verification and guarded cleanup.
+- `backend/cmd/contact-auth-synthetic/main.go` — Separate guarded real HTTP/data synthetic fixture; never a product API mode.
+- `backend/cmd/contact-auth-synthetic/sinks.go` — Ephemeral CA and authenticated local SMTP TLS/HTTPS SMS receipts.
+- `backend/cmd/contact-auth-synthetic/scenario.go` — Fourteen native auth checks through real sessions, CSRF and code consumption.

@@ -54,4 +54,10 @@ R08/R07本轮源码已正常交付：GitHub master及followup分支双ref精确�
 
 R09受控窗口更新：CLI维护方已报告精确停旧API/worker、保Web，停后全库/245素材备份完成并开始139/140迁移；新833组启动、全账本/五表/default-off及60秒稳定尚待ready。root已确认shared source冻结，无actual源码写者；私有树可继续。ready前不刷新修复前IAB#account或发实际探针，不接管窗口、不要盲复活旧组。
 
-R09实际读取恢复已验：唯一CLI维护方已切新API83333f4b5180（Go1.26.10）/worker89220，API34668、Sup44216，Web48500当前保原；140迁移后359表/124ledger，保全报告确认原354表17081行及旧122ledger含applied_at不变。60295ms预热+独立60134ms稳定/restart0已由维护方留证；根已读原报告hash和default-off READ ONLY原始双false/rev1、五表0/0/0/1/0。根直连和5173的两canary均methods200/匿名contacts401；原本人IAB#account刷新与fresh reload均404消失、两未绑定/关闭、两按钮禁用/无横溢。没有抓取本人网络包或Cookie，采用真实DOM+成功路径源码组合验收；旧model-management HMR error保历史，08:37:58Z新加载后errors[]。0注册/真实码/绑定/设置/模型；源码3检查文件eca及准备回执/主线合并0a49已在任务分支，最终main/Git回读待根。不冒R16最终static或R25商业通过。
+R09实际读取恢复已验：唯一CLI维护方已切新API83333f4b5180（Go1.26.10）/worker89220，API34668、Sup44216，Web48500当前保原；140迁移后359表/124ledger，保全报告确认原354表17081行及旧122ledger含applied_at不变。60295ms预热+独立60134ms稳定/restart0已由维护方留证；根已读原报告hash和default-off READ ONLY原始双false/rev1、五表0/0/0/1/0。根直连和5173的两canary均methods200/匿名contacts401；原本人IAB#account刷新与fresh reload均404消失、两未绑定/关闭、两按钮禁用/无横溢。没有抓取本人网络包或Cookie，采用真实DOM+成功路径源码组合验收；旧model-management HMR error保历史，08:37:58Z新加载后errors[]。0注册/真实码/绑定/设置/模型；源码3检查文件eca及准备回执/主线合并0a49已在任务分支，9ebc84e7已正常推master与任务分支，双ref回读均为9ebc84e7a60997cdedc858f7ec5a5b9097ab99f8，后续回执沿正常Git历史。不冒R16最终static或R25商业通过。
+
+2026-10-28 R-1026-09配置/合成/交互验收完成：source checkpoint3a4001a0，已正常整合后到2b5ef9ea并交付。空配置示例/保值补缺、test-profile隔离、真实PG/API/TLS本地14检查与普通App七链均通过；SMTP5/SMS2及UI3/2、TLS1.3、四运行/费用表0、前后双false，两个清理P2已修且独立复核。24浏览器/4629Web与2835构建通过，4Go与全Go build、817目录通过，自有5351/8849与容器/网络已停清。最新两个shared只读canary not_received，保维护人08:37恢复为其时点，不能据此称当前主站新UI已更新；本轮未接管shared。Git source17ff3750/delivery c30beedc已双ref精确回读；当前收据沿正常历史。
+
+2026-10-28T09:21:05.332Z R-1026-09源码交付：source17ff3750已atomic推GitHub master/任务分支并双ref精确回读。Node208与所有隔离链/UI/构建已通过，最后native14=2292db9b；自有运行清理。最终delivery计划随收据闭合，其他实体接收/视觉/正式投递和shared连通边界见原交接，不报Actions已绿。
+
+2026-10-28T09:22:24.349Z R09最终回执：source17ff3750/delivery c30beedc已推master与任务分支并双ref回读。配置/合成/交互源码工作交付完成；active保留shared实际可见/当前未连通与真实接收边界，默认双关闭，正式投递/用户视觉和CI终态不冒认。

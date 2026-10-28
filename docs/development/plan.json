@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T09:21:10.479Z",
+  "updatedAt": "2026-10-28T09:26:51.794Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2385,15 +2385,14 @@
       "id": "email-phone-login",
       "requirement": "R-1026-09",
       "state": "active",
-      "owner": "本轮登录绑定404恢复任务",
-      "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/login-binding-404-20261028",
+      "owner": "本轮登录功能代理",
+      "machine": "当前电脑",
+      "branch": "refs/heads/codex/r1026-login-methods",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本次个人中心404实际恢复已验：CLI维护方更新API83333f4b5180/head140，359表124ledger，原17081行与旧122ledger保持，持久双开关false/rev1。根两匿名地址methods200/contacts401及原本人IAB刷新和fresh reload恢复真实未绑定/关闭态，0真实码/绑定/配置/注册/模型。工程23/13/17与合入main sender新截止期专项通过；原HMR错误保历史，fresh页面新error[]。本轮最终主分支交付/回读待根，真实外部投递、R16最终static/R25商业与另一机ACK分别保边界。",
-      "updatedAt": "2026-10-28T08:45:18.482Z",
-      "reviewBy": "2026-11-03T04:16:17.768Z",
-      "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
-      "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f",
+      "nextAction": "本轮配置示例/保值补缺、测试档发送隔离、native14/普通App7真实本地TLS与交互24的源码及隔离验收已完成，source17ff3750、delivery c30beedc均已atomic推master/任务分支并双ref精确回读。active仅保留待原维护窗口核当前shared两址not_received与新版交互实际可见、requiredReceivers真实新源码接收；本轮不接管shared，不伪页面已更新。正式外部发送默认关闭，真实供应商配置/明确启用与用户视觉认可分别另验。",
+      "updatedAt": "2026-10-28T09:22:24.349Z",
+      "reviewBy": "2026-11-04T09:21:05.333Z",
+      "sourceCommit": "17ff3750c11237e6e97338be06f040064c279753",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2403,7 +2402,8 @@
         "evidence": "docs/handoffs/R-1026-09-email-phone-login.md",
         "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
         "observedAt": "2026-10-28T08:37:58.592Z"
-      }
+      },
+      "deliveryCommit": "c30beedc66d8bee5e78545d786e37aab9a2eb16d"
     },
     {
       "id": "local-production-workbench",
@@ -2460,7 +2460,7 @@
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
       "nextAction": "A+B已实现：111专项、4769Web、17top真实PG与4053源完整静态App连续两次Run/apply/保普通稿/刷新恢复已验；正常交付master并远端回读，再由唯一CLI维护人从fresh实际前后端闭包串行接141与页面，保upload/模型管理WIP和全部旧数据。专业C/D及真实收费作品品质另列。",
-      "updatedAt": "2026-10-28T09:21:10.479Z",
+      "updatedAt": "2026-10-28T09:26:51.794Z",
       "reviewBy": "2026-10-29T07:26:36.201Z",
       "sourceCommit": "51a40733258a8cd708787dc8488b64fbd69a1c94"
     }

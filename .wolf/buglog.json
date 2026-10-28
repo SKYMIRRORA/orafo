@@ -22889,6 +22889,171 @@
       "occurrences": 1
     },
     {
+      "id": "contact-test-profile-inherited-live-env-20261028",
+      "error_message": "dev:test inherited live ORAFO_AUTH_* from shell and backend/.env.local despite model mocks.",
+      "file": "scripts/dev.mjs; scripts/lib/contact-auth-config.mjs",
+      "root_cause": "Test profile only cleared model-provider variables, and final process.env merge could reintroduce authentication sender settings.",
+      "fix": "Isolate every ORAFO_AUTH_* after final shell/file merge and force empty OTP secret. Config/guard regressions verify inherited current/future variables are blank while source env stays unchanged.",
+      "timestamp": "2026-10-28T08:54:57.980Z",
+      "tags": [
+        "R-1026-09",
+        "config",
+        "synthetic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:54:57.980Z"
+    },
+    {
+      "id": "contact-config-release-projection-pending-20261028",
+      "error_message": "check-release.test.mjs rejected stale feature projections while current R09 documentation was being updated.",
+      "file": "scripts/check-release.test.mjs; docs/design/feature-details-foundation.json",
+      "root_cause": "Source documentation changed during parallel work before the required features build/check step.",
+      "fix": "Keep original red log .local/contact-config-regressions.log. Regenerate projections from final authoritative documents and rerun the unchanged release check; do not relax checker.",
+      "timestamp": "2026-10-28T08:54:57.980Z",
+      "tags": [
+        "R-1026-09",
+        "config",
+        "synthetic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:54:57.980Z"
+    },
+    {
+      "id": "contact-synthetic-cleanup-path-redirection-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Synthetic cleanup could follow a directory junction when clearing private.json.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Lexical path containment did not prove filesystem identity.",
+      "fix": "Validate ordinary real directories/files and bigint inode/device identity; hold a verified file descriptor and clear it only after owned runtime removal. Windows junction tests preserve outside bytes; independent re-review closed P2.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-synthetic-cleanup-docker-authority-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Changing Docker context could falsely report owned runtime removed and discard control credentials.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Resource metadata did not bind context, local endpoint and engine ID; cleanup could inspect another engine.",
+      "fix": "Record and compare original local context/endpoint/engine ID before cleanup; pin all Docker calls including exec to the explicit context. Refuse remote endpoints and identity changes, preserving private control. Three authority regressions pass; independent review closed P2.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-synthetic-docker-initial-probes-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Initial four synthetic runtime probes failed before sending any codes.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Docker internal networks do not expose the requested host publication; the initial temporary executable placement also needed an owned writable layer.",
+      "fix": "Default verification uses internal network without published ports. Explicit browser serve uses one host-loopback publication on its own bridge; both transports still target container loopback. Copy and SHA-check executable in the owned container layer. Preserve all four failed reports, each zero delivery and owned cleanup; final 14 native checks and seven normal App flows pass.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-doc-index-new-template-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "docs:check reported the new configuration example missing before it entered the Git index.",
+      "file": "scripts/check-docs.mjs; backend/auth-login.env.example",
+      "root_cause": "The link validator intentionally checks tracked Git paths; the new example was still untracked.",
+      "fix": "Explicitly stage the reviewed inert example, then rerun unchanged docs:check. Keep index-based contract; no ignore or checker relaxation.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-go-path-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "CLI route compilation initially failed with spawn go.exe ENOENT.",
+      "file": "scripts/lib/cli-route-probe.mjs",
+      "root_cause": "The shell PATH did not include the installed Go1.26.10 toolchain.",
+      "fix": "Set command-local PATH to the existing versioned toolchain; actual registered route/catalog check817, new Go command tests and full Go build pass. Product source unchanged.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-merge-identity-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Normal merge preflight lacked a committer identity.",
+      "file": "Git command",
+      "root_cause": "The isolated worktree has no default identity; command-local identity on the prior commit does not persist.",
+      "fix": "Repeat the authorized normal merge with the existing project identity scoped to that command. Do not modify global config; preserve all incoming records and history.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-shared-anonymous-probe-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Final read-only shared API/web canaries received no response from 127.0.0.1:8790 and localhost:5173.",
+      "file": "scripts/check-contact-auth.mjs; docs/handoffs/R-1026-09-email-phone-login.md",
+      "root_cause": "Current shared runtime connectivity was unavailable in this probe; exact external lifecycle cause is not established.",
+      "fix": "Preserve the incoming maintainer08:37 recovery evidence as its own timestamp and record this current not_received result separately. Do not relabel as404, start/stop shared processes or claim the new UI is deployed. Isolated native14 and normal App7 remain independently proven.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-ui-package-merge-window-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Owned Vite observed temporary package.json conflict markers during the normal mainline merge.",
+      "file": "package.json; .local/contact-auth/real-ui-20261028",
+      "root_cause": "The frontend process started while the root was resolving a package-script merge.",
+      "fix": "Resolve scripts by preserving both sides and all source tests, then keep runtime dependencies frozen for the normal App run. The same run recovered before login and completed all seven checks; preserve Vite diagnostics, no product assertion weakened.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-feature-merge-generated-seed-20261028",
+      "timestamp": "2026-10-28T09:17:56.585Z",
+      "error_message": "features:build cannot parse snapshot.json while that generated file contains normal merge conflict markers.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "Generator reads its previous JSON snapshot before overwriting generated output.",
+      "fix": "Seed only the generated snapshot with complete validated incoming JSON from index stage3, then rebuild all four projections from authoritative merged documents. Keep64MiB explicit output bound and verify process status/error before parsing.",
+      "tags": [
+        "R-1026-09",
+        "merge",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:17:56.585Z"
+    },
+    {
       "id": "r102801-semantics-20261028",
       "timestamp": "2026-10-28T08:39:03.342Z",
       "error_message": "Six typed semantic contract mismatches initially failed independent fixtures.",
