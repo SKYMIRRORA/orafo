@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-28T10:29:56.752Z",
+  "generatedAt": "2026-10-28T10:39:46.254Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "907928d4e66e06b2f6ab3ceda72076f922e5109965fbbe24e2a74feba959e0c2"
+      "sha256": "910cf01103aeccf4beb68dab094586748d56b61952f3363402820312271e5951"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -35,12 +35,12 @@
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "48acc4fe2daf4ec6f74c35944544d33836ca404280baac274c3c5539a7d7aeff"
+      "sha256": "ef3df505f2b6d46882c9b1c11f7da4fc29a6873f3a970922b50d972716676f9f"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "1cc72b4b9e46f887c4d02e1d60dec87be31a09a1b42172d13f704e3825183d9f"
+      "sha256": "425fcb5d1e14002ef54d653ee3b94d309b74b13d87a8363df279751a17f664e0"
     },
     {
       "path": "docs/design/feature-progress-plan.json",

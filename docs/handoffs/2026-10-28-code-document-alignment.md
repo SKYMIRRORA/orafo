@@ -77,3 +77,11 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 9fb合后独立r3实测：4814Web通过/3原skip、Studio、新runner4/4、完整类型与2850模块构建通过；三运行及新测试blob逐个精确同9fb。新JS index-p-436A_w SHA256 ca198e53f542f9782d962dff5eb7a76b9533eca109af6b0761b5a9c661c4891a；旧r2/312的39App和Linux各项成绩仍属其源，新组合由最终准确Actions再验。所有owned预览端口已停、源冻结后不再动运行文件。
 
 9fb本批实际D=`04f853d4a10e45fe4ca99e6828da90118ab0dd33`已普通atomic推master和本任务分支，双ref ls-remote精确同SHA；本段其后记录delivery，D已逐对象含新C任务记录与完整handoff。旧a98/f4回执仍在历史。合并后diff检查曾报README/模块表末尾额外空行，现只去冗余空行再检查，不改产品源或改写已推历史。最终准确Source/Feature/Plan均按本交付分支对应的实际Actions终态读取，CI/页面/实体接收和原业务门各自独立。
+
+## 后到6338接续、任务恢复与键盘就绪修正
+
+已安全快进6338bbe85454ac25eaa901cbb7aa59071d170399并保本轮contact单行修正。23路径中实际为五个runtime+三测试：brief/原Run/apply/draft认证重派前核原视图，WebLock及暂拒原GET404后fresh核，draft dispose/start代次防旧PUT复活；无后端/API/SQL与R07/R19回退。新setter实际C=676fcf6dd80b1461778ee24fa5763c076b4639d2，D6338已实际双ref精确回读且含同C/任务/handoff；旧51a/f27/f4分阶段保留。合并误删somart整条排程已从65逐字段恢复C=e1/D=f4/18-19待评阅/receiver，未作品牌退役或UI采用。
+
+用户新原话仅“先完成当前维护（推荐）”，先维护后独立141与新页面；6d/V6/124/R16/R25是维护方具体解释，不作用户逐项原话。旧171/4670/2839重回STATUS已明确r1历史。新合后实际4843Web/3原skip+Studio、scope21+draft25共46/46、完整类型/2850构建通过，证据combined-r4。
+
+准确65 Source中Windows/backend成功，Linux contact24有23过/390键盘1失败，原日志保留。受控延迟初始contacts GET稳定证：旧测试对disabled绑定按钮focus+Enter，实际没打开窗口；仅加expect(trigger).toBeEnabled后原焦点/Enter/Escape与三宽断言全保。同一受控case绿1/1，完整联系24/24、0skip/flaky、10.875秒；无产品/超时/重试更改，5349已停。红绿原件.local/ci-65-contact。当前产品新恢复期间改未保存正文的情况另作受控边界诊断，不把未证观察当产品红或完整恢复验收。

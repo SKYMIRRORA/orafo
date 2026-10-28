@@ -6,9 +6,9 @@ R09/R03本轮真实完成：R19反馈/本人100回执/原ID恢复/真实联系�
 
 证据逐源：合前2839/4670/r1；合f27后2850/4810与208Node/385CLI+原4/3skip、39App、setter11及Go全build/825目录；准确312 Source三个job全success，真实PG33+4+17/0skip、Linuxknowledge19/support14/help25全过。原6a Linux夹具缺活动会话的红已保并窄修，不曾放宽产品guard。312 plan正确发现新9fb未审，现已重新fetch/审合；后到新组合与最终准确CI按当前交付分支对应SHA的Actions终态核验，不借旧绿。
 
-R-1028-01代码与验证已完成，GitHub master/任务分支已双回读f27d3f98（核心51a40733）。用户新回复明确“先完成当前维护（推荐）”：先唯一CLI方6d615/V6/124/R16/R25，再本功能独立141/v2页面，当前主站仍v1/833，0本任务shared激活。完整静态两Run写回/保普通稿/刷新0重发、111专项、4769Web/3原skip、17top42sub真PG0skip、Go全build/类型/CLI385与Node194已验；真实124备份独占141预演全部旧字段/seq/FK保持。最新[交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)含封存证明与6d source-only review；等待最终不可变源，绝不旧833覆盖6d、不得恢复预演dump到main。整体目标尚有实际发布，不标全部完成。
+R-1028-01前阶段代码与验证已完成，GitHub原交付f27d3f98（核心51a40733）保历史；本轮已接6338/新676范围草稿围栏，实际合后4843Web、scope21+draft25、类型/2850构建通过。用户新回复明确“先完成当前维护（推荐）”：先唯一CLI方6d615/V6/124/R16/R25，再本功能独立141/v2页面，该原作者取证时主站v1/833，0本任务shared激活。完整静态两Run写回/保普通稿/刷新0重发、111专项、4769Web/3原skip、17top42sub真PG0skip、Go全build/类型/CLI385与Node194已验；真实124备份独占141预演全部旧字段/seq/FK保持。最新[交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)含封存证明与6d source-only review；等待最终不可变源，绝不旧833覆盖6d、不得恢复预演dump到main。整体目标尚有实际发布，不标全部完成。
 
-实测：完整171Node、385CLI/4原skip、4670Web/3原skip+Studio；完整类型/2839构建、96专项（R19含16）、同一产品包14R19+25帮助全过/0skipretry，19help ledgers全0写/未知/错误/外部导航。独立PG18.6新增4认证及R19两真PG/HTTP+两纯共8top0skip/fail，owned容器正常exit0/保卷，15678已停。CI原33/3m保留，另加四认证必跑。
+合前r1历史实测（不代表6338新组合）：完整171Node、385CLI/4原skip、4670Web/3原skip+Studio；完整类型/2839构建、96专项（R19含16）、同一产品包14R19+25帮助全过/0skipretry，19help ledgers全0写/未知/错误/外部导航。独立PG18.6新增4认证及R19两真PG/HTTP+两纯共8top0skip/fail，owned容器正常exit0/保卷，15678已停。CI原33/3m保留，另加四认证必跑。
 
 现行任务指针保实际成果C→含同C任务记录的D→其后真实push/readback收据；当前N1不代签current/E66，两实体接收、页面可见、用户视觉及商业品质各自留证。R02原6Run/25请求/4096输出/7800积分已批准，不重复问或扩费用；actual833/head140的GET404恢复是原维护方旧真实回执，9b/141/最新UI并未由本轮冒上线。
 

@@ -23642,6 +23642,38 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r09-contact-keyboard-ready-20261028",
+      "timestamp": "2026-10-28T10:39:45.798Z",
+      "error_message": "Exact65 Linux contact browser24 had one390 keyboard failure: new-email element was not found after focus and Enter.",
+      "file": "e2e/contact-auth.browser.ts",
+      "root_cause": "Programmatic focus does not auto-wait for the initial contacts request to enable the trigger; disabled focus left no active button.",
+      "fix": "Controlled initial GET delay reproduces red. Add only enabled expectation before original keyboard sequence; all original24 strict assertions remain,24 pass10.875s/no skips/flaky.",
+      "tags": [
+        "integration",
+        "documentation",
+        "ci",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:39:45.798Z"
+    },
+    {
+      "id": "r09-late-main-brand-task-loss-20261028",
+      "timestamp": "2026-10-28T10:39:45.798Z",
+      "error_message": "Latest-main6338 plan merge silently removed the unrelated somart-symbols-20261028 task.",
+      "file": "docs/development/plan.json",
+      "root_cause": "A task-array conflict kept the updated setter row but dropped the adjacent brand task; structural validation alone permits the missing row.",
+      "fix": "Restore complete prior actual brand C/e1,D/f4,latest18/19 and receiver requirements; preserve new setter676/6338 and review the full delta, no history reset.",
+      "tags": [
+        "integration",
+        "documentation",
+        "ci",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:39:45.798Z"
     }
   ]
 }

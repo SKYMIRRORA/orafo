@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T10:29:55.356Z",
+  "updatedAt": "2026-10-28T10:39:45.798Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2096,10 +2096,10 @@
     },
     {
       "ref": "refs/remotes/origin/codex/integrate-script-setter-system-design-20261028",
-      "commit": "f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53",
+      "commit": "6338bbe85454ac25eaa901cbb7aa59071d170399",
       "disposition": "integrated",
-      "reason": "Complete115-path master increment reviewed: typed brief/draft/original Run/CAS application with migration141, generated contracts/catalog and original PG/browser gates; auth configuration/TLS synthetic runner and later UI recovery. Normal merge preserves root R19, a98 session guards,3ee and506. New combination is independently revalidated;141/shared UI activation is not inferred.",
-      "reviewedAt": "2026-10-28T09:38:33.036Z",
+      "reason": "Complete23-path latest-main increment reviewed and safely fast-forwarded, preserving contact readiness fix: five actual Workbench/brief/Run/apply/draft runtime fences plus three tests, no backend/API/SQL or R07/R19 reversion. Respect user-selected current-maintenance-before141 sequence. Restore accidentally deleted unrelated somart task instead of accepting silent loss;676 is actual setter source and6338 contains matching task/handoff.",
+      "reviewedAt": "2026-10-28T10:39:45.798Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     }
   ],
@@ -2516,10 +2516,28 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "A+B已实现/验证并交master f27，用户直接选先完成当前维护；等唯一CLI维护人完成6d615/V6/124/R16/R25后通知，取最终不可变源并合保WIP、重生派生/验证，再独立141+worker/API+v2页面串行发布。主站仍v1，不把Git交付/私有预演冒部署；专业/媒体C/D和真实收费品质另列。",
-      "updatedAt": "2026-10-28T10:05:11.360Z",
+      "nextAction": "新676范围/草稿/原文与认证恢复围栏已由6338实际交master/任务并精确回读，旧51a/f27两Run与本批scope/draft证据分时点。用户仅直接选择“先完成当前维护（推荐）”；具体6d/V6/124/R16/R25为原维护方阶段解释。遵守先当前维护后独立141/worker/API/v2的顺序，fresh不可变闭包重基、保全部WIP与原数据；源码交付/私有预演不当页面或收费品质已验，另一实体ACK另列。",
+      "updatedAt": "2026-10-28T10:39:45.798Z",
       "reviewBy": "2026-10-29T07:26:36.201Z",
-      "sourceCommit": "676fcf6dd80b1461778ee24fa5763c076b4639d2"
+      "sourceCommit": "676fcf6dd80b1461778ee24fa5763c076b4639d2",
+      "deliveryCommit": "6338bbe85454ac25eaa901cbb7aa59071d170399"
+    },
+    {
+      "id": "somart-symbols-20261028",
+      "requirement": "R-1020-39",
+      "state": "active",
+      "owner": "Codex品牌设计",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/somart-symbols-20261028",
+      "handoff": "docs/handoffs/R-1020-39-brand-icon.md",
+      "nextAction": "已正常审接20PNG与manifest字节/尺寸。最新原话要求现有基础上简笔、有自身特征；18两笔视野与19展开视野待评阅，16/17未被明确选中或否定，旧13–15反馈保持。仅设计候选，不换UI/母版，不将字节证明当视觉或近似风险认可。",
+      "updatedAt": "2026-10-28T09:45:55.443Z",
+      "reviewBy": "2026-10-29T09:45:55.443Z",
+      "sourceCommit": "e1f31af1fed473a125ad5987d973aa9018414737",
+      "requiredReceivers": [
+        "current"
+      ],
+      "deliveryCommit": "f4d39248523847df7d46f11200c1a2a49c52d760"
     }
   ]
 }

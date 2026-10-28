@@ -570,3 +570,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-28，R-1021-09/R-1024-03/R-1021-19继续：当前HelpCenter反馈/联系窄接复用原API，原ID/IDB冻结/CAS、窗口与会话围栏保持，未知只GET、不自动外发。帮助往返保未保存协作偏好和原revision，专用材料帮助入口不丢；四认证PG另接CI保原33/3m。sourceCommit用实际成果，不用开工祖先；同范围6Run/25请求/4096输出/7800积分已批准，不重复询问或扩费用，CLI唯一共享窗口不接管。
 
 - 2026-10-28，R-1021-09/R-1024-03：组件e2e调用默认知识权限客户端前须建立合成活动会话与CSRF，真实切号同步身份；纯namespace ABA独立，不能为旧夹具撤掉产品身份门或原unknown/原ID/保稿断言。准确6a Linux红与新19绿分别留证，最终CI必须重新实查。
+
+- 2026-10-28，R-1021-09/R-1024-03：键盘e2e对异步读取后才启用的按钮执行focus/Enter前须核enabled，不能为夹具跳过真实就绪或放宽焦点断言；接主线须保与当前任务无关的品牌排程/原C-D及最新候选状态。
