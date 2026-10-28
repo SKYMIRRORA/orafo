@@ -259,3 +259,6 @@
 
 
 独立工作树somart-symbols-20261028，基线8517f8f005f37499371b4eb4683bbc03fade9cc1；任务分支codex/somart-symbols-20261028。仅评阅资料，不更新共享主站，原共享目录保持。
+
+
+本轮内容提交43e889f758cbba01b205e4ca53c4e8ec28e39831；features:build/check通过，暂存后docs:check 0断链、data:home:check与diff --check通过。第一次文档助手因JSON缩进失败，修复原对象定位后重建通过；相对链接与新文件暂存问题已修复并重验。当前仅任务分支交付，未合master、未共享部署，不冒另一机接收。
