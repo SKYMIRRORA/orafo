@@ -136,6 +136,11 @@ func (a *Activities) loadSpool(op string) (gateway.Result, error) {
 	return result, nil
 }
 func (a *Activities) guard(ctx context.Context, run Run) error {
+	if run.PersonalImageProposalID != "" {
+		if e := a.guardMemberProvider(ctx, run); e != nil {
+			return e
+		}
+	}
 	if run.CouncilReportID != "" {
 		if e := validateCouncilRun(run); e != nil {
 			return e
@@ -145,6 +150,9 @@ func (a *Activities) guard(ctx context.Context, run Run) error {
 		}
 	}
 	if run.PersonalAgent != nil {
+		if e := a.guardMemberProvider(ctx, run); e != nil {
+			return e
+		}
 		if e := a.Repo.personalRunOwner(ctx, run.Scope, run); e != nil {
 			return e
 		}
@@ -926,6 +934,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 	}
 	if e = a.guardImageBatchProvider(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if e = a.guardMemberProvider(ctx, run); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 	}
 	if e = a.Repo.checkPersonalDispatch(ctx, run, attempt); e != nil {

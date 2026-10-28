@@ -52423,7 +52423,7 @@ export interface paths {
         };
         /**
          * Page all own private conversations in frozen history order
-         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity. Optional q is trimmed Unicode, max 200 code points, no NUL, and matches literal case-insensitive visible title/user text/stored reply substrings. Percent/underscore are literal. Only original-author workspace records and the same private Run bindings may contribute text; prompt/goal/source files are excluded. q is echoed and bound to every cursor. Nonempty no-cursor searches create a new frozen match set; empty q keeps the prior list behavior. A timeout returns 503, preserving previous results and current input.
+         * @description Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity. Member personaId is immutable, exact, and part of cursor identity. Ordinary lists exclude all member chats. Member replies echo personaId/memberConversationsVersion=1 even when empty; verify before writes. Member messages disable personal memories and freeze the exact active role definition and bounded conversationPolicy; production remains separately approved. Optional q is trimmed Unicode, max 200 code points, no NUL, and matches literal case-insensitive visible title/user text/stored reply substrings. Percent/underscore are literal. Only original-author workspace records and the same private Run bindings may contribute text; prompt/goal/source files are excluded. q is echoed and bound to every cursor. Nonempty no-cursor searches create a new frozen match set; empty q keeps the prior list behavior. A timeout returns 503, preserving previous results and current input.
          */
         get: {
             parameters: {
@@ -52432,6 +52432,7 @@ export interface paths {
                     /** @description Opaque server bookmark for this actor/workspace/list or conversation; omit to start a fresh frozen identity snapshot. */
                     cursor?: string;
                     q?: string;
+                    personaId?: "producer" | "topic_planner" | "source_analyst" | "head_writer" | "episode_writer" | "script_reviewer" | "director" | "storyboard_artist" | "performance_director" | "art" | "scene_designer" | "prop_designer" | "image_prompt_compiler" | "video_prompt_compiler" | "continuity" | "shot_execution" | "sound" | "voice_director" | "music_supervisor" | "edit_delivery" | "final_qc" | "release" | "research_rights" | "prose_editor" | "comic_layout" | "commerce_director" | "knowledge_editor" | "asset_coordinator" | "spatial_previs" | "graphic_designer" | "animation_designer" | "compositor" | "colorist" | "localization_editor" | "accessibility_editor" | "audience_researcher";
                 };
                 header?: never;
                 path?: never;
@@ -80581,6 +80582,7 @@ export interface components {
         CreativeTeamPreviewInput: {
             document: {
                 contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                conversationPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"] | null;
                 displayName: string;
                 knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 limits: {
@@ -80609,6 +80611,7 @@ export interface components {
             commandId: string;
             document: {
                 contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                conversationPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"] | null;
                 displayName: string;
                 knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 limits: {
@@ -103027,6 +103030,11 @@ export interface components {
                             includeRequiredInputs: boolean;
                             mode: string;
                         };
+                        conversationPolicy?: {
+                            /** Format: int64 */
+                            maxSteps: number;
+                            toolIds: string[] | null;
+                        } | null;
                         displayName: string;
                         knowledgePolicy: {
                             /** Format: int64 */
@@ -106977,6 +106985,95 @@ export interface components {
                     conversationId: string;
                     /** Format: int64 */
                     loopPolicyVersion?: number;
+                    memberDefinition?: {
+                        definition?: {
+                            contextPolicy: {
+                                includeAcceptedHandoffs: boolean;
+                                includeRequiredInputs: boolean;
+                                mode: string;
+                            };
+                            conversationPolicy?: {
+                                /** Format: int64 */
+                                maxSteps: number;
+                                toolIds: string[] | null;
+                            } | null;
+                            displayName: string;
+                            knowledgePolicy: {
+                                /** Format: int64 */
+                                maxCharacters?: number;
+                                /** Format: int64 */
+                                maxEntries?: number;
+                                mode: string;
+                            };
+                            limits: {
+                                [key: string]: number;
+                            } | null;
+                            mediaLimits?: {
+                                /** Format: int64 */
+                                maxDurationSeconds: number;
+                                /** Format: int64 */
+                                maxImages: number;
+                                /** Format: int64 */
+                                maxSpeechCharacters: number;
+                                /** Format: int64 */
+                                maxVideoSeconds: number;
+                            } | null;
+                            memoryPolicy: {
+                                /** Format: int64 */
+                                maxCharacters?: number;
+                                /** Format: int64 */
+                                maxEntries?: number;
+                                mode: string;
+                            };
+                            modelPolicy: {
+                                method: string;
+                                mode: string;
+                            };
+                            operationIds: string[] | null;
+                            personaId: string;
+                            professionalPrompt: string;
+                            purpose: string;
+                            qualityChecklist: string[] | null;
+                            roleId: string | null;
+                        } | null;
+                        definitionRef?: {
+                            digest: string;
+                            id: string;
+                            kind: string;
+                            /** Format: int64 */
+                            revision: number;
+                        } | null;
+                        legacy: boolean;
+                        memberName?: string;
+                        recipe?: {
+                            description: string;
+                            displayName: string;
+                            slots: {
+                                definitionRef: {
+                                    digest: string;
+                                    id: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    revision: number;
+                                };
+                                handoffStrategy: string;
+                                memberName: string;
+                                personaId: string;
+                                slotId: string;
+                                taskTypes: string[] | null;
+                            }[] | null;
+                            workType: string;
+                        } | null;
+                        recipeRef?: {
+                            digest: string;
+                            id: string;
+                            kind: string;
+                            /** Format: int64 */
+                            revision: number;
+                        } | null;
+                        slotId?: string;
+                    } | null;
+                    memberPersonaId?: string;
                     /** Format: int64 */
                     memoryEpoch: number;
                     memoryRevisions: {
@@ -116692,6 +116789,11 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
+            /**
+             * @description Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant.
+             * @enum {string}
+             */
+            personaId?: "producer" | "topic_planner" | "source_analyst" | "head_writer" | "episode_writer" | "script_reviewer" | "director" | "storyboard_artist" | "performance_director" | "art" | "scene_designer" | "prop_designer" | "image_prompt_compiler" | "video_prompt_compiler" | "continuity" | "shot_execution" | "sound" | "voice_director" | "music_supervisor" | "edit_delivery" | "final_qc" | "release" | "research_rights" | "prose_editor" | "comic_layout" | "commerce_director" | "knowledge_editor" | "asset_coordinator" | "spatial_previs" | "graphic_designer" | "animation_designer" | "compositor" | "colorist" | "localization_editor" | "accessibility_editor" | "audience_researcher";
             /** Format: int64 */
             revision: number;
             title: string;
@@ -116709,8 +116811,18 @@ export interface components {
         };
         RuntimePersonalConversationList: {
             conversations: components["schemas"]["RuntimePersonalConversation"][];
+            /**
+             * @description Required together with matching personaId in a member-filtered response, including empty lists. Clients must verify this capability before member POSTs.
+             * @constant
+             */
+            memberConversationsVersion?: 1;
             /** Format: uuid */
             nextCursor?: string;
+            /**
+             * @description Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant.
+             * @enum {string}
+             */
+            personaId?: "producer" | "topic_planner" | "source_analyst" | "head_writer" | "episode_writer" | "script_reviewer" | "director" | "storyboard_artist" | "performance_director" | "art" | "scene_designer" | "prop_designer" | "image_prompt_compiler" | "video_prompt_compiler" | "continuity" | "shot_execution" | "sound" | "voice_director" | "music_supervisor" | "edit_delivery" | "final_qc" | "release" | "research_rights" | "prose_editor" | "comic_layout" | "commerce_director" | "knowledge_editor" | "asset_coordinator" | "spatial_previs" | "graphic_designer" | "animation_designer" | "compositor" | "colorist" | "localization_editor" | "accessibility_editor" | "audience_researcher";
             q: string;
             /** Format: date-time */
             snapshotExpiresAt: string;
@@ -116722,6 +116834,11 @@ export interface components {
         RuntimePersonalCreateConversation: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant.
+             * @enum {string}
+             */
+            personaId?: "producer" | "topic_planner" | "source_analyst" | "head_writer" | "episode_writer" | "script_reviewer" | "director" | "storyboard_artist" | "performance_director" | "art" | "scene_designer" | "prop_designer" | "image_prompt_compiler" | "video_prompt_compiler" | "continuity" | "shot_execution" | "sound" | "voice_director" | "music_supervisor" | "edit_delivery" | "final_qc" | "release" | "research_rights" | "prose_editor" | "comic_layout" | "commerce_director" | "knowledge_editor" | "asset_coordinator" | "spatial_previs" | "graphic_designer" | "animation_designer" | "compositor" | "colorist" | "localization_editor" | "accessibility_editor" | "audience_researcher";
             /** @description Empty or omitted defaults to 新对话; otherwise trimmed content must be nonblank, valid UTF-8 and contain no NUL. */
             title?: "" | string;
         };
@@ -120697,6 +120814,18 @@ export interface components {
                 conversationId: string;
                 /** Format: int64 */
                 loopPolicyVersion?: number;
+                memberDefinitionRef?: {
+                    digest: string;
+                    id: string;
+                    kind: string;
+                    /** Format: int64 */
+                    revision: number;
+                };
+                memberPersonaId?: string;
+                memberPolicy?: {
+                    maxSteps: number;
+                    toolIds: ("project_list" | "current_project_read" | "current_objects_list" | "current_object_read" | "conversation_history_read" | "current_runs_read" | "sandbox_report_read" | "sandbox_inspect" | "image_propose")[];
+                };
                 /** Format: int64 */
                 memoryEpoch: number;
                 memoryRevisions: {
@@ -126776,6 +126905,18 @@ export interface components {
                 conversationId: string;
                 /** Format: int64 */
                 loopPolicyVersion?: number;
+                memberDefinitionRef?: {
+                    digest: string;
+                    id: string;
+                    kind: string;
+                    /** Format: int64 */
+                    revision: number;
+                };
+                memberPersonaId?: string;
+                memberPolicy?: {
+                    maxSteps: number;
+                    toolIds: ("project_list" | "current_project_read" | "current_objects_list" | "current_object_read" | "conversation_history_read" | "current_runs_read" | "sandbox_report_read" | "sandbox_inspect" | "image_propose")[];
+                };
                 /** Format: int64 */
                 memoryEpoch: number;
                 memoryRevisions: {
@@ -130174,8 +130315,13 @@ export interface components {
             includeRequiredInputs: boolean;
             mode: string;
         };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy: {
+            maxSteps: number;
+            toolIds: ("project_list" | "current_project_read" | "current_objects_list" | "current_object_read" | "conversation_history_read" | "current_runs_read" | "sandbox_report_read" | "sandbox_inspect" | "image_propose")[];
+        };
         RuntimeWorkflowSource_orafo_internal_creativeteam_Definition: {
             contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+            conversationPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"] | null;
             displayName: string;
             knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
             limits: {
@@ -130320,6 +130466,7 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_creativeteam_PreviewInput: {
             document: {
                 contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                conversationPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"] | null;
                 displayName: string;
                 knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 limits: {
@@ -130364,10 +130511,20 @@ export interface components {
             maxEntries?: number;
             mode: string;
         };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding: {
+            definition?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"] | null;
+            definitionRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            legacy: boolean;
+            memberName?: string;
+            recipe?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"] | null;
+            recipeRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
+            slotId?: string;
+        };
         RuntimeWorkflowSource_orafo_internal_creativeteam_SaveInput: {
             commandId: string;
             document: {
                 contextPolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"];
+                conversationPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"] | null;
                 displayName: string;
                 knowledgePolicy: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RetrievalPolicy"];
                 limits: {
@@ -134861,6 +135018,8 @@ export interface components {
             conversationId: string;
             /** Format: int64 */
             loopPolicyVersion?: number;
+            memberDefinition?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding"] | null;
+            memberPersonaId?: string;
             /** Format: int64 */
             memoryEpoch: number;
             memoryRevisions: {

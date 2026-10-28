@@ -188,6 +188,11 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 		return Run{}, pgx.ErrNoRows
 	}
 	if run.PersonalAgent != nil {
+		if run.PersonalAgent.MemberPersonaID != "" {
+			if e = s.requireProfessionalDeveloperHTTP(r); e != nil {
+				return Run{}, e
+			}
+		}
 		workspace, actor, e := s.identity(r)
 		if e != nil {
 			return Run{}, e
@@ -195,6 +200,9 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 		return run, s.Repo.personalRunOwner(r.Context(), Scope{WorkspaceID: workspace, ActorID: actor}, run)
 	}
 	if e := s.personalChildAccess(r, run); e != nil {
+		return Run{}, e
+	}
+	if e := s.authorizeMemberChildHTTP(r, run); e != nil {
 		return Run{}, e
 	}
 	workspace, _, e := s.access(r, run.Scope.ProjectID)

@@ -4,11 +4,11 @@ import { onSessionScope } from './session-scope';
 import { writeProtected } from './cache/protected-storage';
 import { HistorySearchError, normalizeHistorySearch, historySearchURL, verifyHistorySearchEcho } from './history-search';
 
-export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string };
+export type PersonalConversation = { id: string; title: string; revision: number; createdAt: string; updatedAt: string; personaId?: string };
 export type PersonalRun = {
   id: string; state: string; planRevision: number; revision?: number; step?: number; control?: string;
   scope: { projectId?: string; branchId?: string; objectIds?: string[] }; reason?: string;
-  personalAgent?: { projectId?: string; branchId?: string; targetObjectId?: string; useMemories: boolean; profileRevision: number; memoryRevisions: Record<string, number> };
+  personalAgent?: { projectId?: string; branchId?: string; targetObjectId?: string; useMemories: boolean; profileRevision: number; memoryRevisions: Record<string, number>; memberPersonaId?: string; memberDefinitionRef?: { kind: 'definition'; id: string; revision: number; digest: string }; memberPolicy?: { toolIds: string[]; maxSteps: number } };
   result?: { text?: string; artifactRefs?: string[] } | null; createdAt: string; updatedAt: string;
 };
 export type PersonalImageProposal = {
@@ -43,6 +43,7 @@ export type PersonalRuntimeSnapshot = {
 };
 type MemoryStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 type RuntimeOptions = {
+  personaId?: string;
   storage?: MemoryStorage | null; id?: () => string; pollMs?: number;
   schedule?: (callback: () => void, delay: number) => ReturnType<typeof setTimeout>;
   unschedule?: (timer: ReturnType<typeof setTimeout>) => void;
@@ -50,6 +51,7 @@ type RuntimeOptions = {
 };
 const ROOT = '/runtime/personal/conversations';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MEMBER_TOOLS = new Set(['project_list', 'current_project_read', 'current_objects_list', 'current_object_read', 'conversation_history_read', 'current_runs_read', 'sandbox_report_read', 'sandbox_inspect', 'image_propose']);
 const ACTIVE = new Set(['queued', 'running', 'pausing', 'cancel_requested']);
 const ATTENTION = new Set(['waiting_external', 'interrupted']);
 const unknownMessage = '这次请求是否已接收还需核对。已保留原编号，请查询原请求。';
@@ -93,7 +95,8 @@ function id(value: unknown): string {
 function conversation(value: unknown): PersonalConversation {
   const row = object(value);
   if (typeof row.title !== 'string' || !Number.isSafeInteger(row.revision) || typeof row.createdAt !== 'string' || typeof row.updatedAt !== 'string') throw new PersonalRuntimeError('对话记录暂时无法识别，请重新读取。');
-  return { id: id(row.id), title: row.title, revision: row.revision as number, createdAt: row.createdAt, updatedAt: row.updatedAt };
+  if (row.personaId !== undefined && (typeof row.personaId !== 'string' || !/^[a-z][a-z0-9_]{0,79}$/.test(row.personaId))) throw new PersonalRuntimeError('成员身份暂时无法核对，请重新读取。');
+  return { id: id(row.id), title: row.title, revision: row.revision as number, createdAt: row.createdAt, updatedAt: row.updatedAt, ...(row.personaId ? { personaId: row.personaId as string } : {}) };
 }
 function run(value: unknown): PersonalRun {
   const row = object(value); id(row.id);
@@ -101,11 +104,15 @@ function run(value: unknown): PersonalRun {
   object(row.scope);
   return row as PersonalRun;
 }
-function turn(value: unknown): PersonalTurn {
+function turn(value: unknown, personaId?: string): PersonalTurn {
   const row = object(value); id(row.id);
   if (typeof row.text !== 'string' || typeof row.createdAt !== 'string' || !Array.isArray(row.proposals)) throw new PersonalRuntimeError('请求记录暂时无法识别，请重新读取。');
   if (row.historyOrder !== undefined && (typeof row.historyOrder !== 'string' || !/^[1-9][0-9]*$/.test(row.historyOrder))) throw new PersonalHistoryOrderError();
   run(row.run);
+  if (personaId) {
+    const runtime = object(object(row.run).personalAgent), ref = object(runtime.memberDefinitionRef), policy = object(runtime.memberPolicy);
+    if (runtime.memberPersonaId !== personaId || ref.kind !== 'definition' || ref.id !== personaId || !Number.isSafeInteger(ref.revision) || Number(ref.revision) < 1 || typeof ref.digest !== 'string' || !/^[a-f0-9]{64}$/.test(ref.digest) || !Number.isSafeInteger(policy.maxSteps) || Number(policy.maxSteps) < 1 || Number(policy.maxSteps) > 6 || !Array.isArray(policy.toolIds) || policy.toolIds.some(id => typeof id !== 'string' || !MEMBER_TOOLS.has(id)) || new Set(policy.toolIds).size !== policy.toolIds.length) throw new PersonalRuntimeError('本轮运行与成员配置无法核对，请重新读取原记录。');
+  }
   for (const proposal of row.proposals) {
     const item = object(proposal); id(item.id);
     if (item.kind !== 'image' || !Number.isSafeInteger(item.revision) || !Array.isArray(item.artifactRefs) || !['pending', 'confirmed', 'rejected'].includes(String(item.state))) throw new PersonalRuntimeError('候选提案暂时无法识别，请重新读取。');
@@ -113,11 +120,12 @@ function turn(value: unknown): PersonalTurn {
   }
   return row as PersonalTurn;
 }
-function detail(value: unknown, expectedId: string): PersonalConversationDetail {
+function detail(value: unknown, expectedId: string, personaId?: string): PersonalConversationDetail {
   const row = object(value), head = conversation(row.conversation);
   if (head.id !== expectedId || !Array.isArray(row.turns)) throw new PersonalRuntimeError('返回的对话范围不一致，请重新读取。');
+  if ((head.personaId ?? '') !== (personaId ?? '')) throw new PersonalRuntimeError('返回的对话不属于当前成员，原记录已保留。');
   if (row.snapshotExpiresAt !== undefined && typeof row.snapshotExpiresAt !== 'string') throw new PersonalRuntimeError('历史读取范围暂时无法核对，请重新读取。');
-  return { conversation: head, turns: row.turns.map(turn), olderCursor: pageCursor(row.olderCursor), ...(typeof row.snapshotExpiresAt === 'string' ? { snapshotExpiresAt: row.snapshotExpiresAt } : {}) };
+  return { conversation: head, turns: row.turns.map(value => turn(value, personaId)), olderCursor: pageCursor(row.olderCursor), ...(typeof row.snapshotExpiresAt === 'string' ? { snapshotExpiresAt: row.snapshotExpiresAt } : {}) };
 }
 function pageCursor(value: unknown): string | null {
   if (value === undefined || value === null) return null;
@@ -210,6 +218,7 @@ export class PersonalAgentRuntimeClient {
   private disposed = false;
   private stopSession: (() => void) | null = null;
   private mutation = false;
+  private memberServiceVerified = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private polling = false;
   private pollEnabled = true;
@@ -217,7 +226,8 @@ export class PersonalAgentRuntimeClient {
   private readonly pendingControls = new Map<string, PendingControl>();
 
   constructor(namespace: string, private readonly http: Pick<Http, 'request'> = api, private readonly options: RuntimeOptions = {}) {
-    this.key = `orafo:personal-runtime:v1:${namespace}`;
+    if (options.personaId !== undefined && !/^[a-z][a-z0-9_]{0,79}$/.test(options.personaId)) throw new PersonalRuntimeError('成员身份无效。');
+    this.key = `orafo:personal-runtime:v1:${namespace}${options.personaId ? `:member:${options.personaId}` : ''}`;
     this.storage = options.storage === undefined ? (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; } })() : options.storage;
     try {
       const saved = JSON.parse(this.storage?.getItem(this.key) || 'null');
@@ -246,13 +256,30 @@ export class PersonalAgentRuntimeClient {
   private current(epoch: number) { if (this.disposed || epoch !== this.epoch) throw new PersonalRuntimeError(changedAccount); }
   private revokeAccess(error: unknown) {
     if (!authorizationLost(error)) return false;
-    this.accessDenied = true; this.epoch++; this.view++; this.readVersion++; this.listVersion++; this.olderVersion++; this.loadingVersion++;
+    this.accessDenied = true; this.memberServiceVerified = false; this.epoch++; this.view++; this.readVersion++; this.listVersion++; this.olderVersion++; this.loadingVersion++;
     this.stopTimer(); this.mutation = false; this.readListCursors.clear(); this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.publish({ conversations: [], detail: null, events: {}, nextConversationsCursor: null, olderTurnsCursor: null, loading: false, loadingConversations: false, loadingMoreConversations: false, loadingOlderTurns: false, working: false, refreshing: false, conversationsError: null, olderTurnsError: null, conversationsCursorExpired: false, turnsCursorExpired: false, accessRevoked: true, error: revokedAccess });
     this.savePointer();
     return true;
   }
   private nextId() { return this.options.id?.() ?? crypto.randomUUID(); }
+  private conversation(value: unknown) {
+    const head = conversation(value);
+    if ((head.personaId ?? '') !== (this.options.personaId ?? '')) throw new PersonalRuntimeError('返回的对话不属于当前成员，原记录已保留。');
+    return head;
+  }
+  private listURL(query: string, cursor?: string) {
+    const path = historySearchURL(cursor ? `${ROOT}?cursor=${encodeURIComponent(cursor)}` : ROOT, query);
+    return this.options.personaId ? `${path}${path.includes('?') ? '&' : '?'}personaId=${encodeURIComponent(this.options.personaId)}` : path;
+  }
+  private verifyMemberService(body: Record<string, unknown>) {
+    if (!this.options.personaId) return;
+    if (body.personaId !== this.options.personaId || body.memberConversationsVersion !== 1) {
+      this.memberServiceVerified = false;
+      throw new PersonalRuntimeError('当前服务尚未支持此成员的独立对话，请完成服务更新后重新读取。');
+    }
+    this.memberServiceVerified = true;
+  }
   activate = () => { this.disposed = false; if (!this.stopSession) this.stopSession = onSessionScope(() => { this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.stopTimer(); this.accessDenied = true; this.publish({conversations:[],detail:null,events:{},accessRevoked:true,error:revokedAccess,working:false,loading:false,refreshing:false}); }); };
   dispose = () => { this.disposed = true; this.epoch++; this.view++; this.listVersion++; this.olderVersion++; this.coveredTurnIds.clear(); this.stopTimer(); this.stopSession?.();this.stopSession=null;this.listeners.clear(); };
   setPolling = (enabled: boolean) => { this.pollEnabled = enabled; if (!enabled) this.stopTimer(); else this.schedule(); };
@@ -272,6 +299,7 @@ export class PersonalAgentRuntimeClient {
     finally { this.polling = false; this.schedule(); }
   }
   private acceptDetail(next: PersonalConversationDetail, mode: 'replace' | 'tail' | 'older' | 'receipt' = 'replace', restartHistory = false, pageTurnIds = next.turns.map(row => row.id)) {
+    this.conversation(next.conversation);
     const previous = this.snapshot.detail?.conversation.id === next.conversation.id ? this.snapshot.detail : null;
     // Exact pointer receipts can appear far outside the page. They do not prove
     // that two loaded page ranges connect or that the current cursor covers a gap.
@@ -299,11 +327,12 @@ export class PersonalAgentRuntimeClient {
     const epoch = this.epoch, version = ++this.listVersion;
     this.readListCursors.clear(); this.publish({ conversationQuery: query, nextConversationsCursor: null, loadingConversations: true, loadingMoreConversations: false, conversationsError: null });
     try {
-      const body = object(await this.http.request('GET', historySearchURL(ROOT, query))); this.current(epoch);
+      const body = object(await this.http.request('GET', this.listURL(query))); this.current(epoch);
       if (version !== this.listVersion) return;
+      this.verifyMemberService(body);
       verifyHistorySearchEcho(body, query);
       if (!Array.isArray(body.conversations)) throw new PersonalRuntimeError('对话列表暂时无法识别，请重新读取。');
-      const heads = body.conversations.map(conversation), nextCursor = pageCursor(body.nextCursor);
+      const heads = body.conversations.map(row => this.conversation(row)), nextCursor = pageCursor(body.nextCursor);
       this.readListCursors.clear();
       this.publish({ conversationResultQuery: query, conversations: heads, nextConversationsCursor: nextCursor, conversationsCursorExpired: false });
     } catch (error) { if (!this.disposed && epoch === this.epoch && version === this.listVersion && !this.revokeAccess(error)) this.publish({ conversationsError: errorText(error, '对话列表暂时没有读出来，已保留读到的内容。') }); }
@@ -316,11 +345,12 @@ export class PersonalAgentRuntimeClient {
     const epoch = this.epoch, version = this.listVersion, query = this.snapshot.conversationQuery;
     this.publish({ loadingMoreConversations: true, conversationsError: null });
     try {
-      const body = object(await this.http.request('GET', historySearchURL(`${ROOT}?cursor=${encodeURIComponent(cursor)}`, query))); this.current(epoch);
+      const body = object(await this.http.request('GET', this.listURL(query, cursor))); this.current(epoch);
       if (version !== this.listVersion) return;
+      this.verifyMemberService(body);
       verifyHistorySearchEcho(body, query);
       if (!Array.isArray(body.conversations)) throw new PersonalRuntimeError('对话列表暂时无法识别，请重新读取。');
-      const heads = body.conversations.map(conversation), nextCursor = pageCursor(body.nextCursor);
+      const heads = body.conversations.map(row => this.conversation(row)), nextCursor = pageCursor(body.nextCursor);
       if (nextCursor && (nextCursor === cursor || this.readListCursors.has(nextCursor))) throw new PersonalRuntimeError('历史分页没有前进，请重新读取对话列表。');
       this.readListCursors.add(cursor);
       const seen = new Set(this.snapshot.conversations.map(row => row.id));
@@ -334,7 +364,7 @@ export class PersonalAgentRuntimeClient {
     const epoch = this.epoch, view = this.view, version = ++this.olderVersion;
     this.publish({ loadingOlderTurns: true, olderTurnsError: null });
     try {
-      const next = detail(await this.http.request('GET', `${ROOT}/${conversationId}?cursor=${encodeURIComponent(cursor)}`), conversationId); this.current(epoch);
+      const next = detail(await this.http.request('GET', `${ROOT}/${conversationId}?cursor=${encodeURIComponent(cursor)}`), conversationId, this.options.personaId); this.current(epoch);
       if (view !== this.view || version !== this.olderVersion) return;
       const nextCursor = next.olderCursor ?? null;
       if (nextCursor && (nextCursor === cursor || this.readOlderCursors.has(nextCursor))) throw new PersonalRuntimeError('历史分页没有前进，请重新读取原对话。');
@@ -348,11 +378,12 @@ export class PersonalAgentRuntimeClient {
     const epoch = this.epoch, listVersion = ++this.listVersion, loadingVersion = ++this.loadingVersion;
     this.publish({ loading: true, loadingConversations: true, loadingMoreConversations: false, error: null });
     try {
-      const body = object(await this.http.request('GET', historySearchURL(ROOT, query))); this.current(epoch);
+      const body = object(await this.http.request('GET', this.listURL(query))); this.current(epoch);
       if (listVersion !== this.listVersion) return;
+      this.verifyMemberService(body);
       verifyHistorySearchEcho(body, query);
       if (!Array.isArray(body.conversations)) throw new PersonalRuntimeError('对话列表暂时无法识别，请重新读取。');
-      const heads = body.conversations.map(conversation);
+      const heads = body.conversations.map(row => this.conversation(row));
       this.readListCursors.clear();
       const nextCursor = pageCursor(body.nextCursor);
       this.accessDenied = false;
@@ -375,7 +406,7 @@ export class PersonalAgentRuntimeClient {
     this.publish({ currentConversationId: conversationId, detail: null, loading: true, error: null, events: {}, pendingRunIds: this.controlRunIds(conversationId), unknownSubmission: this.pendingSubmissions.get(conversationId) ?? null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.savePointer();
     try {
       this.countControlRead(conversationId);
-      let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId);
+      let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId, this.options.personaId);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
       const pageTurnIds = next.turns.map(row => row.id);
       next = await this.readPendingTurns(next, epoch, view, readVersion, true);
@@ -399,7 +430,7 @@ export class PersonalAgentRuntimeClient {
       try {
         const body = object(await this.http.request('GET', request.path)); this.current(epoch);
         if (view !== this.view || readVersion !== this.readVersion) return next;
-        const original = turn(body.turn);
+        const original = turn(body.turn, this.options.personaId);
         if (request.turnId && original.id !== request.turnId || original.run.id !== request.runId && !original.proposals.some(proposal => proposal.childRunId === request.runId && (!request.proposalId || proposal.id === request.proposalId))) throw new PersonalRuntimeError('原请求与对话的绑定暂时无法核对，请保留原编号。');
         next = { ...next, turns: mergeTurns(next.turns, [original], true) };
       } catch (error) {
@@ -418,7 +449,7 @@ export class PersonalAgentRuntimeClient {
     const epoch = this.epoch, view = this.view, readVersion = ++this.readVersion;
     try {
       this.countControlRead(conversationId);
-      let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId);
+      let next = detail(await this.http.request('GET', `${ROOT}/${conversationId}`), conversationId, this.options.personaId);
       this.current(epoch); if (view !== this.view || readVersion !== this.readVersion) return;
       const pageTurnIds = next.turns.map(row => row.id);
       next = await this.readPendingTurns(next, epoch, view, readVersion, showError);
@@ -485,6 +516,7 @@ export class PersonalAgentRuntimeClient {
     if (this.disposed) throw new PersonalRuntimeError(changedAccount);
     if (this.accessDenied) throw new PersonalRuntimeError(revokedAccess);
     if (this.snapshot.loading) throw new PersonalRuntimeError('对话正在读取，请稍候。');
+    if (this.options.personaId && !this.memberServiceVerified) throw new PersonalRuntimeError('当前服务尚未支持此成员的独立对话，请先重新读取并核对服务版本。');
     if (this.mutation) throw new PersonalRuntimeError('上一项操作还在核对，请稍候。');
     this.mutation = true; this.publish({ working: true, error: null }); return this.epoch;
   }
@@ -500,8 +532,8 @@ export class PersonalAgentRuntimeClient {
     this.publish({ currentConversationId: conversationId, detail: null, events: {}, pendingRunIds: [], unknownSubmission: null, olderTurnsCursor: null, loadingOlderTurns: false, olderTurnsError: null, turnsCursorExpired: false }); this.view++; this.readVersion++; this.olderVersion++; this.readOlderCursors.clear(); this.coveredTurnIds.clear();
     this.setPending({ kind: 'conversation', conversationId });
     try {
-      const body = object(await this.http.request('POST', ROOT, { id: conversationId }, {}, { keepalive: true })); this.current(epoch);
-      const head = conversation(body.conversation);
+      const body = object(await this.http.request('POST', ROOT, { id: conversationId, ...(this.options.personaId ? { personaId: this.options.personaId } : {}) }, {}, { keepalive: true })); this.current(epoch);
+      const head = this.conversation(body.conversation);
       if (head.id !== conversationId) throw new PersonalRuntimeError('新对话编号无法核对，请查询原对话。');
       this.acceptDetail({ conversation: head, turns: [] }); this.setPending(null);
       return conversationId;
@@ -524,9 +556,10 @@ export class PersonalAgentRuntimeClient {
     if (message.scope) { id(message.scope.projectId); if (message.scope.branchId) id(message.scope.branchId); if (message.scope.targetObjectId) id(message.scope.targetObjectId); }
     if (this.snapshot.unknownSubmission?.conversationId === this.snapshot.currentConversationId) throw new PersonalRuntimeError(unknownMessage);
     if (this.snapshot.detail?.turns.some(personalTurnActive)) throw new PersonalRuntimeError('当前对话还在处理，请先查看进度或新建对话。');
+    if (this.options.personaId && this.snapshot.currentConversationId && !this.snapshot.detail) throw new PersonalRuntimeError('成员对话尚未核对，请先重新读取原记录。');
     const epoch = this.beginMutation();
     const frozenConversation = this.snapshot.currentConversationId, frozenView = this.view, frozenRevision = this.snapshot.detail?.conversation.revision;
-    const frozenScope = message.scope ? { ...message.scope } : undefined, useMemories = message.useMemories !== false;
+    const frozenScope = message.scope ? { ...message.scope } : undefined, useMemories = !this.options.personaId && message.useMemories !== false;
     try {
       if (prepare) await prepare(); this.current(epoch);
       if (this.snapshot.currentConversationId !== frozenConversation || this.view !== frozenView || this.snapshot.detail?.conversation.revision !== frozenRevision) throw new PersonalRuntimeError('准备期间对话身份或版本已变化，原输入已保留，请重新核对后发送。');
@@ -536,7 +569,7 @@ export class PersonalAgentRuntimeClient {
       this.setPending({ kind: 'message', conversationId, turnId, runId });
       try {
         const body = object(await this.http.request('POST', `${ROOT}/${conversationId}/messages`, { id: turnId, runId, text, ...(frozenScope ?? {}), useMemories }, {}, { keepalive: true }));
-        this.current(epoch); const accepted = turn(body.turn);
+        this.current(epoch); const accepted = turn(body.turn, this.options.personaId);
         if (accepted.id !== turnId || accepted.run.id !== runId) throw new PersonalRuntimeError('原请求编号无法核对，请查询原对话。');
         this.readVersion++; this.setPending(null);
         if (this.snapshot.currentConversationId === conversationId && this.snapshot.detail) this.acceptDetail({ ...this.snapshot.detail, turns: [...this.snapshot.detail.turns.filter(row => row.id !== accepted.id), accepted] }, 'receipt');

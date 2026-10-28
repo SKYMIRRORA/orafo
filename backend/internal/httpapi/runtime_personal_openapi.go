@@ -1,6 +1,9 @@
 package httpapi
 
-import "orafo/internal/domain"
+import (
+	"orafo/internal/creativeteam"
+	"orafo/internal/domain"
+)
 
 // The private conversation runtime has its own request and projection shapes.
 // It intentionally does not redefine the /personal-agent profile/memory API.
@@ -14,8 +17,17 @@ func registerRuntimePersonalOpenAPI(paths, schemas domain.Row) {
 	text := func(max int) domain.Row {
 		return domain.Row{"type": "string", "minLength": 1, "maxLength": max, "pattern": "[^\\s]", "not": domain.Row{"pattern": "\\u0000"}}
 	}
+	personas := []string{}
+	for _, member := range creativeteam.Catalog().Personas {
+		if member.Available && member.Definition.RoleID != nil {
+			personas = append(personas, member.PersonaID)
+		}
+	}
+	persona := domain.Row{"type": "string", "enum": personas, "description": "Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant."}
 	schemas["RuntimePersonalConversation"] = obj(domain.Row{"id": id(), "title": domain.Row{"type": "string", "maxLength": 100}, "revision": revision, "createdAt": stamp, "updatedAt": stamp}, "id", "title", "revision", "createdAt", "updatedAt")
+	schemas["RuntimePersonalConversation"].(domain.Row)["properties"].(domain.Row)["personaId"] = persona
 	schemas["RuntimePersonalCreateConversation"] = obj(domain.Row{"id": id(), "title": domain.Row{"anyOf": []domain.Row{{"type": "string", "const": ""}, text(100)}, "description": "Empty or omitted defaults to 新对话; otherwise trimmed content must be nonblank, valid UTF-8 and contain no NUL."}}, "id")
+	schemas["RuntimePersonalCreateConversation"].(domain.Row)["properties"].(domain.Row)["personaId"] = persona
 	schemas["RuntimePersonalMessageRequest"] = obj(domain.Row{
 		"id": id(), "runId": id(), "text": text(4000),
 		"projectId": optionalID(), "branchId": optionalID(), "targetObjectId": optionalID(), "useMemories": domain.Row{"type": "boolean", "default": true},
@@ -39,6 +51,9 @@ func registerRuntimePersonalOpenAPI(paths, schemas domain.Row) {
 	}, "targetTitle", "id", "revision", "runId", "kind", "projectId", "branchId", "targetObjectId", "targetRevision", "prompt", "size", "state", "childRunId", "deliveryState", "artifactRefs", "createdAt")
 	schemas["RuntimePersonalTurn"] = obj(domain.Row{"id": id(), "text": StringSchema(), "run": ref("RuntimeRunRead"), "createdAt": stamp, "historyOrder": domain.Row{"type": "string", "pattern": "^[1-9][0-9]*$", "readOnly": true, "description": "Immutable server-assigned order within this private conversation, encoded as a decimal string to preserve values beyond JavaScript safe integers. Never a global activity counter or client input."}, "proposals": arr(ref("RuntimePersonalProposal"))}, "id", "text", "run", "createdAt", "proposals")
 	schemas["RuntimePersonalConversationList"] = obj(domain.Row{"q": domain.Row{"type": "string", "maxLength": 200}, "conversations": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalConversation")}, "nextCursor": id(), "snapshotExpiresAt": stamp, "unavailableCount": domain.Row{"type": "integer", "minimum": 0}}, "q", "conversations", "snapshotExpiresAt")
+	listProps := schemas["RuntimePersonalConversationList"].(domain.Row)["properties"].(domain.Row)
+	listProps["personaId"] = persona
+	listProps["memberConversationsVersion"] = domain.Row{"type": "integer", "const": 1, "description": "Required together with matching personaId in a member-filtered response, including empty lists. Clients must verify this capability before member POSTs."}
 	schemas["RuntimePersonalConversationResult"] = obj(domain.Row{"conversation": ref("RuntimePersonalConversation")}, "conversation")
 	schemas["RuntimePersonalConversationDetail"] = obj(domain.Row{"conversation": ref("RuntimePersonalConversation"), "turns": domain.Row{"type": "array", "maxItems": 100, "items": ref("RuntimePersonalTurn")}, "olderCursor": id(), "snapshotExpiresAt": stamp, "unavailableCount": domain.Row{"type": "integer", "minimum": 0}}, "conversation", "turns", "snapshotExpiresAt")
 	schemas["RuntimePersonalTurnResult"] = obj(domain.Row{"turn": ref("RuntimePersonalTurn")}, "turn")
@@ -82,6 +97,8 @@ func registerRuntimePersonalOpenAPI(paths, schemas domain.Row) {
 	}
 	list := historyRead("Page all own private conversations in frozen history order", "RuntimePersonalConversationList", 30)
 	list["parameters"] = append(list["parameters"].([]domain.Row), domain.Row{"in": "query", "name": "q", "schema": domain.Row{"type": "string", "maxLength": 200}})
+	list["parameters"] = append(list["parameters"].([]domain.Row), domain.Row{"in": "query", "name": "personaId", "schema": persona})
+	list["description"] = list["description"].(string) + " Member personaId is immutable, exact, and part of cursor identity. Ordinary lists exclude all member chats. Member replies echo personaId/memberConversationsVersion=1 even when empty; verify before writes. Member messages disable personal memories and freeze the exact active role definition and bounded conversationPolicy; production remains separately approved."
 	list["description"] = list["description"].(string) + " Optional q is trimmed Unicode, max 200 code points, no NUL, and matches literal case-insensitive visible title/user text/stored reply substrings. Percent/underscore are literal. Only original-author workspace records and the same private Run bindings may contribute text; prompt/goal/source files are excluded. q is echoed and bound to every cursor. Nonempty no-cursor searches create a new frozen match set; empty q keeps the prior list behavior. A timeout returns 503, preserving previous results and current input."
 	list["responses"].(domain.Row)["503"] = domain.Row{"description": "HISTORY_SEARCH_UNAVAILABLE; retain prior list/current conversation/drafts and retry without replacing an original Run.", "content": content("RuntimePersonalError")}
 	paths["/runtime/personal/conversations"] = domain.Row{

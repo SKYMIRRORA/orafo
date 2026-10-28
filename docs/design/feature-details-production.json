@@ -13065,8 +13065,8 @@
     {
       "id": "D-MEMBER-001",
       "parentName": "团队成员智能体工作台 R-1028-08",
-      "progress": "库里有",
-      "basis": "固定e1e5543c分支候选已实施，作者报隔离验收；本轮只接收需求/规格/审阅，runtime/UI尚未合master，不冒本机独立复验。",
+      "progress": "有边界",
+      "basis": "e1实际实现已随a8进入主线，作者隔离报告保源；本轮正常合后接权限错位及新必跑验收，最终组合证据另核。",
       "title": "从目录进入独立成员工作台",
       "intent": "两目录指向同一成员能力与真实配置。",
       "inputs": [
@@ -13081,19 +13081,19 @@
       "acceptance": [
         "36岗位卡可搜索筛选并深链打开；返回保目录状态；320/390/1440操作可达。"
       ],
-      "boundary": "主线尚未启用成员新工作台及142接口。候选features角色门错位、成员专项未入现有必跑CI、guard→publish并发未验已列；原角色/费用/采用/unknown保持，任意API/插件不开放，fresh维护后兼容部署与页面/视觉/商业/实体ACK另验。",
+      "boundary": "共享142/最新页面未由源码推定；features沿既有owner会话门修正，成员pure/PG/App接CI后独立复验。guard→publish并发仅未验非漏洞，费用/采用/unknown与原CLI维护顺序、商业/视觉/实体ACK保持。",
       "relations": [],
       "source": {
-        "path": "docs/handoffs/R-1028-08-team-agent-studio.md",
-        "line": 63,
-        "anchor": "## 本轮 GitHub 接收与待集成关口"
+        "path": "docs/design/2026-10-28-team-agent-studio.md",
+        "line": 22,
+        "anchor": "## 页面设计"
       }
     },
     {
       "id": "D-MEMBER-002",
       "parentName": "团队成员智能体工作台 R-1028-08",
-      "progress": "库里有",
-      "basis": "固定e1e5543c分支候选已实施，作者报隔离验收；本轮只接收需求/规格/审阅，runtime/UI尚未合master，不冒本机独立复验。",
+      "progress": "有边界",
+      "basis": "e1实际实现已随a8进入主线，作者隔离报告保源；本轮正常合后接权限错位及新必跑验收，最终组合证据另核。",
       "title": "保存成员提示词、工具与执行参数",
       "intent": "配置真实进入下一轮冻结输入。",
       "inputs": [
@@ -13109,7 +13109,7 @@
       "acceptance": [
         "双CAS/校验/试装配/明确启用保持；未注册工具拒绝；停用后不得新派。"
       ],
-      "boundary": "主线尚未启用成员新工作台及142接口。候选features角色门错位、成员专项未入现有必跑CI、guard→publish并发未验已列；原角色/费用/采用/unknown保持，任意API/插件不开放，fresh维护后兼容部署与页面/视觉/商业/实体ACK另验。",
+      "boundary": "共享142/最新页面未由源码推定；features沿既有owner会话门修正，成员pure/PG/App接CI后独立复验。guard→publish并发仅未验非漏洞，费用/采用/unknown与原CLI维护顺序、商业/视觉/实体ACK保持。",
       "relations": [
         {
           "targetId": "D-MEMBER-001",
@@ -13118,16 +13118,16 @@
         }
       ],
       "source": {
-        "path": "docs/handoffs/R-1028-08-team-agent-studio.md",
-        "line": 63,
-        "anchor": "## 本轮 GitHub 接收与待集成关口"
+        "path": "docs/design/2026-10-28-team-agent-studio.md",
+        "line": 32,
+        "anchor": "## 资源与执行"
       }
     },
     {
       "id": "D-MEMBER-003",
       "parentName": "团队成员智能体工作台 R-1028-08",
-      "progress": "库里有",
-      "basis": "固定e1e5543c分支候选已实施，作者报隔离验收；本轮只接收需求/规格/审阅，runtime/UI尚未合master，不冒本机独立复验。",
+      "progress": "有边界",
+      "basis": "e1实际实现已随a8进入主线，作者隔离报告保源；本轮正常合后接权限错位及新必跑验收，最终组合证据另核。",
       "title": "成员私有多轮对话与分步执行",
       "intent": "按真实成员与当前配置继续同一用户任务。",
       "inputs": [
@@ -13144,7 +13144,7 @@
       "acceptance": [
         "两个成员与小拍历史隔离；刷新续聊原消息；工具循环限制实际生效；配置/来源/撤权阻派发；零隐式付费/采用。"
       ],
-      "boundary": "主线尚未启用成员新工作台及142接口。候选features角色门错位、成员专项未入现有必跑CI、guard→publish并发未验已列；原角色/费用/采用/unknown保持，任意API/插件不开放，fresh维护后兼容部署与页面/视觉/商业/实体ACK另验。",
+      "boundary": "共享142/最新页面未由源码推定；features沿既有owner会话门修正，成员pure/PG/App接CI后独立复验。guard→publish并发仅未验非漏洞，费用/采用/unknown与原CLI维护顺序、商业/视觉/实体ACK保持。",
       "relations": [
         {
           "targetId": "D-MEMBER-002",
@@ -13153,9 +13153,9 @@
         }
       ],
       "source": {
-        "path": "docs/handoffs/R-1028-08-team-agent-studio.md",
-        "line": 63,
-        "anchor": "## 本轮 GitHub 接收与待集成关口"
+        "path": "docs/design/2026-10-28-team-agent-studio.md",
+        "line": 32,
+        "anchor": "## 资源与执行"
       }
     }
   ]

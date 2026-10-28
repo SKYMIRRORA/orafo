@@ -27,9 +27,12 @@ func personalHistoryQuery(r *http.Request, defaultLimit int, searchAllowed ...bo
 		return invalid()
 	}
 	for key, value := range values {
-		if (key != "limit" && key != "cursor" && !(key == "q" && len(searchAllowed) > 0 && searchAllowed[0])) || len(value) != 1 {
+		if (key != "limit" && key != "cursor" && !((key == "q" || key == "personaId") && len(searchAllowed) > 0 && searchAllowed[0])) || len(value) != 1 {
 			return invalid()
 		}
+	}
+	if raw, exists := values["personaId"]; exists && (len(raw) != 1 || !memberPersonaValid(raw[0])) {
+		return invalid()
 	}
 	if _, err = historySearchQuery(values.Get("q")); err != nil {
 		return "", 0, err
@@ -96,7 +99,7 @@ func (r *Repository) personalHistoryIDs(ctx context.Context, scope Scope, kind, 
 		var expired bool
 		err = tx.QueryRow(ctx, `SELECT s.id,c.position,s.head_order,s.expires_at,s.expires_at<=now()
 		 FROM personal_history_cursors c JOIN personal_history_snapshots s ON s.id=c.snapshot_id
-		 WHERE c.token=$1 AND s.workspace_id=$2 AND s.actor_id=$3 AND s.kind=$4 AND s.conversation_id=$5 AND s.search_query=$6`, cursor, scope.WorkspaceID, scope.ActorID, kind, conversation, search).Scan(&snapshot, &position, &headOrder, &page.ExpiresAt, &expired)
+		 WHERE c.token=$1 AND s.workspace_id=$2 AND s.actor_id=$3 AND s.kind=$4 AND s.conversation_id=$5 AND s.search_query=$6 AND s.persona_id=$7`, cursor, scope.WorkspaceID, scope.ActorID, kind, conversation, search, scope.conversationPersonaID).Scan(&snapshot, &position, &headOrder, &page.ExpiresAt, &expired)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return page, personalHistoryCursorInvalid()
 		}
@@ -194,7 +197,7 @@ func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, sco
 	}
 	var id string
 	var expires time.Time
-	err = tx.QueryRow(ctx, `SELECT id,expires_at FROM personal_history_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND kind=$3 AND conversation_id=$4 AND owner_version=$5 AND head_order=$6 AND search_query=$7 AND $7='' AND expires_at>now()+interval '1 minute' ORDER BY created_at DESC LIMIT 1`, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head, search).Scan(&id, &expires)
+	err = tx.QueryRow(ctx, `SELECT id,expires_at FROM personal_history_snapshots WHERE workspace_id=$1 AND actor_id=$2 AND kind=$3 AND conversation_id=$4 AND owner_version=$5 AND head_order=$6 AND search_query=$7 AND $7='' AND persona_id=$8 AND expires_at>now()+interval '1 minute' ORDER BY created_at DESC LIMIT 1`, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head, search, scope.conversationPersonaID).Scan(&id, &expires)
 	if err == nil {
 		return id, expires, head, nil
 	}
@@ -202,17 +205,21 @@ func (r *Repository) personalHistorySnapshot(ctx context.Context, tx pgx.Tx, sco
 		return "", time.Time{}, 0, err
 	}
 	id = uuid.NewString()
-	if err = tx.QueryRow(ctx, `INSERT INTO personal_history_snapshots(id,workspace_id,actor_id,kind,conversation_id,owner_version,head_order,search_query) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING expires_at`, id, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head, search).Scan(&expires); err != nil {
+	if err = tx.QueryRow(ctx, `INSERT INTO personal_history_snapshots(id,workspace_id,actor_id,kind,conversation_id,owner_version,head_order,search_query,persona_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING expires_at`, id, scope.WorkspaceID, scope.ActorID, kind, conversation, version, head, search, scope.conversationPersonaID).Scan(&expires); err != nil {
 		return "", time.Time{}, 0, err
 	}
 	if kind == "conversations" {
-		_, err = tx.Exec(ctx, `INSERT INTO personal_history_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM personal_agent_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND `+personalHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, search)
+		_, err = tx.Exec(ctx, `INSERT INTO personal_history_snapshot_items(snapshot_id,ordinal,source_id,source_revision) SELECT $1,row_number() OVER(ORDER BY c.updated_at DESC,c.id)-1,c.id,c.revision FROM personal_agent_conversations c WHERE c.workspace_id=$2 AND c.actor_id=$3 AND c.persona_id=$5 AND `+personalHistorySearchPredicate, id, scope.WorkspaceID, scope.ActorID, search, scope.conversationPersonaID)
 	}
 	return id, expires, head, err
 }
 
 func (r *Repository) PersonalConversationsPage(ctx context.Context, scope Scope, cursor string, limit int, queries ...string) (PersonalConversationPage, error) {
 	out := PersonalConversationPage{Conversations: []PersonalConversation{}}
+	if scope.conversationPersonaID != "" {
+		out.PersonaID = scope.conversationPersonaID
+		out.MemberConversationsVersion = 1
+	}
 	search, err := historySearchQuery(queries...)
 	if err != nil {
 		return out, err

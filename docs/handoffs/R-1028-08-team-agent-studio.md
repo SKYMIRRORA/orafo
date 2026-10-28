@@ -1,8 +1,6 @@
 # R-1028-08 创作团队与成员智能体工作台
 
-> GitHub候选接收：runtime/UI 尚未合入本轮主线；本页保留作者原正文与阶段报告，不代表本机独立验收或已部署。固定 source C 为 `e1e5543c41d3f1828b148b1dad56084c8812c9cb`（`origin/codex/team-agent-studio-20261028`）；Git 交付 D 尚未登记，不补造接收签名。
-
-本轮接收判断见文末[本轮 GitHub 接收与待集成关口](#本轮-github-接收与待集成关口)。下面各阶段“当前”“本任务”“最终”均指原作者与当时冻结输入，不能替代本轮主线合后验证。
+2026-10-28集成接续：实现源e1已由原作者随a8b5d33a进入master，本轮正常保全部新源与7e/R07/R19；当前是有边界的主线源码，不再称候选未合。下方私有验收属于作者与原冻结，成员共享142/页面仍依先当前维护后fresh窗口，不能当本机或共享已验。
 
 ## 任务与分工
 
@@ -57,21 +55,16 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 
 ### Git 收据
 
-source SHA、正常推送与远端回读在后续收据补记，不自引尚未创建的提交。源码交付不代表主站已更新。
+实现 C 为 `e1e5543c41d3f1828b148b1dad56084c8812c9cb`，已推任务分支并回读。合后到会话保护 `334eb873` 与保稿恢复 `8e59b44a` 后，**`00dbb426cab21258941e310d5a970fc1ee9d6577` 已 atomic 推 GitHub master/任务分支并逐 ref 精确回读一致**。第一次 atomic 因远端前进被正常拒绝，已 fetch/正常合并，未强推。原共享 master 工作区和其 WIP 未切换或覆盖。
 
+最终 `00dbb426` 输入再次实测 **4861 Web pass / 3 原 skip / 0 fail**、Studio、完整类型/2857模块构建、5严格App（16.1秒）；先前4828与e693组合4861保其各自输入，不倒写来源。Go/SQL从e1到e693/00dbb整树相同 `5626a01a6fd5b936b7ca2e317790fb8940d89838`，三个 canonical 二进制同源e1/Go1.26.10，外部raw-source manifest为权威，不假称嵌入VCS字段。825目录/35CLI专项及文档/投影/plan/data检查通过；远端完整CI终态尚未据本回执确认，不冒整仓后端或商业品质全绿。
 
-## 本轮 GitHub 接收与待集成关口
+可恢复闭包已逐字节回读复制到工作树外 `C:/Users/qianye/.orafo/candidates/member-agent-studio-20261028-e6935b0e`，1411文件/318019185字节，不含数据库凭据或浏览器cookie。`bundle-manifest.json` SHA `585fca804c3c71166341b2b61a0bbe4e7420595523bdb98d19b0723eef269fba`，`release.json` SHA `dec32315cdc8494ffe2df2652623241fe218507d8ce0e49f1213dc8be80f5760`，含三bin、126份原SQL/head142及raw/Migrate校验、2853源hash、19项私有窄Web与完整保留源/dist、实际三轮证明。目录名e693表示封包时来源；最后00dbb的Go/SQL与本任务成员源无漂移，新增普通保稿恢复在Git另保。
 
-2026-10-28，本轮只读接收 GitHub 候选 `e1e5543c41d3f1828b148b1dad56084c8812c9cb`。它含真实 runtime/UI、生成合同与迁移142等85路径增量；本轮仅保留本页和[设计原文](../design/2026-10-28-team-agent-studio.md)，运行源码、页面、迁移与测试尚未合入本轮主线。候选继续 retain，源码能力在本轮登记为“库里有（远端候选未合页）”；作者所报隔离验收并未转换成本机独立通过、共享部署或用户认可。Git C 固定为上述完整 SHA；尚无含同 C/handoff 任务记录并经本轮核对的 Git D，本轮不补造 D/E 或两实体接收签名。
+上述完整ref/SHA、三bin/hash、SQLmanifest、私有窄Web/原基线hash、实际失败/skip/清理证据已发送主站唯一维护方「将平台生成功能全面接入CLI」，由其安排原窗后的fresh141/142兼容窗口。该收据不代主站已更新、另一实体已接收或用户认可视觉。
 
-需求沿原设计的“原话摘要”保留：团队和智能体页面同步优化，成员具有 Dify App 式详情、真实提示词/工具/参数、历史多轮与分步资源调用。这是实施要求，不能降回只设计；“一切资源”仍须实际适配器和原权限/费用/来源门。作者交接所述直接协调 CLI 授权保其来源，本轮未取得完整原对话，未据摘要补写逐字原话或推断任何未见的聊天禁合约束。本轮 retain 是当前集成决策。
+## 本轮集成复核与交付字段校正
 
-1. **角色入口与页面门已确认错位。** 在固定 C 中，`web/components/studio-sidebar.tsx:161` 将功能进度入口按 developer 展示；`web/lib/orafo/developer-navigation.ts:27` 新增的 `resolveFeaturesRoute` 及对应测试要求 owner 本身不能打开，但 `web/app/page.tsx` 的功能进度 hash 分支仍直接进入页面，未调用该 helper；`web/components/feature-progress.tsx:10` 仍按 `role === 'owner'` 放行。因此 nonowner developer 看到入口却被页面拒绝，owner 非 developer 仍可用 hash 直达，与候选 helper/测试不一致。采用前须沿原权限规范统一真实入口、hash、页面门与正反例；本轮不替用户选择新权限规则，也不为配合测试放宽或替换主线现行门。
+实现C=e1e5543c41d3f1828b148b1dad56084c8812c9cb，e693为合后组合；e1→e693→00db→a8祖先已核。00db虽真实推送回读且含任务/handoff，但任务当时无sourceCommit，a8才补C=e1与D=00db；因此本轮不把00db当满足同C任务记录的D，保原Git事实后另交当前C/任务记录。
 
-2. **新浏览器用例尚未成为新 CI 必跑门。** 固定 C 的 `e2e/member-agent.config.ts:9` 与 `e2e/member-agent-live.config.ts:16` 均写死 `channel: 'msedge'`；live 配置还依赖原作者本机忽略的 fixture 与 owned Go/PG 环境。该85路径增量没有新增 workflow 接线。本轮未运行这两套测试；作者的5项严格普通 App与正常 App→Go HTTP/PG三轮报告按上文来源保留。采用前须核实际 CI 平台、浏览器与精确隔离环境，将相应正反例接入必跑验证；不能把本机配置存在、条件跳过或作者报告当最终准确主线 CI 已覆盖。
-
-3. **迁移142和发布次序独立。** 候选新增 `backend/migrations/142_member_agent_conversations.sql`，未在本轮主线或共享数据库实施。继续用户已选的“先完成当前维护”次序与唯一 CLI 维护人的生命周期/SQL/apply 所有权；原作者所列6d615、124/head140、actual997/v1和1047源兼容包均是其冻结时点，不覆盖后到维护候选或作为当前现场证明。当前窗口结束后，须以维护方最终不可变 API/Web/worker/migrate 与原数据重新冻结，fresh 备份/恢复预演后再核141/142兼容更新和实际页面。旧私有候选、源码入库或先前124预演均不等于本成员页已发布，不恢复旧预演 dump 到主库。
-
-4. **guard 到最终 publish 的并发交错仍未独立验证。** 作者已报告子任务启动/返回后的撤权、原操作恢复、spool与真实 Sink 对照，但本轮没有获取并执行“guard 已通过、最终发布尚未发生时并发撤权”的确定性交错证明。此项只列待验证边界，不据静态检查认定漏洞，也不记为已验证不存在问题。后续应以精确暂停点与原发布路径复核，并保原 Run/子任务/来源/unknown和用量归因。
-
-5. **作者证据原件与本机接收分开。** 上文4828Web/3原skip、5严格App、3轮6次loopback、3top/15sub撤权与私有兼容结果均为作者报告；其 `.local/member-agent-ui/`、`.local/member-agent-live/`、`.local/member-agent-runtime/` 和 `.local/member-agent-release/compatibility/` 原件未随本轮 Git 接收取得。本轮只核已提交文本和固定 Git 对象，未下载/读取这些私有报告、截图、三bin或发布候选，不代其签本机复验。普通隔离工具循环不冒 Temporal 或商业供应商验收，用户视觉、作品品质、共享部署及另一实体 ACK 仍各自待核。
+11:00曾仅接候选需求、保留库里有的本地收据；原子推送遇另一端已合实现，现已正常合最新主线并更正当前有边界。原静态问题仍接续：入口/新helper按developer而页面和真实HTTP/OpenAPI均owner-only。沿既有owner登录会话/非bearer规范修正UI入口/路由，不扩大developer权限；需owner非dev可用、非ownerdev不见入口且hash/HTTP拒的正反例。成员pure/PG与跨平台普通App/live接入必跑CI后验实际组合；guard→publish等待并发仍仅未验，不报漏洞。原作者私证未由本机取回，当前复验独立记录，维护/费用/采用/unknown边界不变。

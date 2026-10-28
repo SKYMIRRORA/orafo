@@ -46,13 +46,15 @@ func TransitionAllowed(from, to State) bool {
 }
 
 type Scope struct {
-	WorkspaceID     string   `json:"workspaceId"`
-	ProjectID       string   `json:"projectId"`
-	BranchID        string   `json:"branchId,omitempty"`
-	ActorID         string   `json:"actorId"`
-	ObjectIDs       []string `json:"objectIds"`
-	AllowedTools    []string `json:"allowedTools"`
-	AllowGeneration bool     `json:"allowGeneration"`
+	// Only an internal list discriminator; never serialized into execution scope.
+	conversationPersonaID string
+	WorkspaceID           string   `json:"workspaceId"`
+	ProjectID             string   `json:"projectId"`
+	BranchID              string   `json:"branchId,omitempty"`
+	ActorID               string   `json:"actorId"`
+	ObjectIDs             []string `json:"objectIds"`
+	AllowedTools          []string `json:"allowedTools"`
+	AllowGeneration       bool     `json:"allowGeneration"`
 }
 
 func (s Scope) AllowsTool(name string) bool {

@@ -101,3 +101,7 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 10:52以后GitHub多出第87个head，已fetch并对e1e5543c41d3f1828b148b1dad56084c8812c9cb完整85路径三方审阅。它是实际实现/142与作者隔离验收候选，源于312，不是纯metadata；本轮将需求摘要、设计、原作者全部交接证据及审阅接回，新增R-1028-08、1模块、3操作按库里有明确分支实现未合普通主线，plan保持active/retain及原receiver/visibility要求，不虚构已集成D或作者当前会话状态。
 
 静态确认features侧栏/新增路由helper与旧owner页面门错位；两个新浏览器config写死msedge、无新增workflow，成员policy/PG/子任务未接当前必跑门；独立member guard提交后再开publish事务的并发停用仅未验，不报已复现漏洞。主线没有导入这85路径，原owner权限和本轮9fb/7e/R19修复保持。后续先沿权限规范修正正反例、加必跑且按合包SHA验收，再审整合；当前唯一CLI窗口结束后fresh141/142/兼容页面，商业/视觉/实体ACK分别验。原作者4828Web、5App与真实3轮/6loopback及子任务证据仅归其声明，本机未取私证，不借当前Source绿升级。详见新R08固定交接。
+
+## 并行主线推进后的正常集成
+
+本地a248需求接收原子push被Git正常拒绝（无任何ref成功），fetch得a8b5d33a：原作者已把85路径成员实现合入main。随即正常merge保主线全部运行源而非回退；前一小节“候选未合”仅11:00接收快照，现行R08为有边界。原owner会话API是现行权限依据，新UI/helper的developer假设需修正而非放权；前后端正反与新成员pure/PG/live CI由独立分工接续。00db真实Git推送不等于字段正确，因当时task缺C，本轮另登记正确交付。

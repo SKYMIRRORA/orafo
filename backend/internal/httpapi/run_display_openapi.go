@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"orafo/internal/creativeteam"
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
 	"orafo/internal/harness"
@@ -84,6 +85,11 @@ func registerRunDisplayOpenAPI(paths, schemas domain.Row) {
 		return outer
 	}
 	viewProps["speechSegment"] = withEmbedded(publicPointer(viewProps["speechSegment"].(domain.Row), "configurationId"), harness.SpeechSegmentSelection{})
+	personal := publicPointer(viewProps["personalAgent"].(domain.Row), "memberDefinition")
+	personalProps := personal["anyOf"].([]domain.Row)[0]["properties"].(domain.Row)
+	personalProps["memberDefinitionRef"] = briefTypeSchema(reflect.TypeOf(creativeteam.Ref{}))
+	personalProps["memberPolicy"] = obj(domain.Row{"maxSteps": rwfInt(1, 6), "toolIds": domain.Row{"type": "array", "maxItems": 9, "uniqueItems": true, "items": domain.Row{"type": "string", "enum": creativeteam.AllowedMemberConversationTools()}}}, "maxSteps", "toolIds")
+	viewProps["personalAgent"], props["personalAgent"] = personal, personal
 	viewProps["imageEdit"] = withEmbedded(viewProps["imageEdit"].(domain.Row), harness.ImageEditRequest{})
 	result := copyRow(viewProps["result"].(domain.Row))
 	resultProps := copyRow(result["properties"].(domain.Row))

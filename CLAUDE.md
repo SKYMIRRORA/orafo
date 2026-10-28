@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-28，R-1028-08：团队和智能体共用成员详情，提示词/工具/参数、历史多轮对话与分步调用接真实岗位和原运行。会话固定 persona，不混小拍记忆；资源必须有适配器和当前授权，收费、采用和 unknown 仍守原门。视觉待评阅。
+
 - 2026-10-28，R-1028-01 发布顺序：设定器代码与本地验证已完成，GitHub master及任务分支已精确回读f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53。用户随后直接选择“先完成当前维护（推荐）”，因此先由唯一CLI维护人完成现有6d615/V6/124/R16/R25阶段，再串行本功能141与v2页面，不因Git合入强行增加当前SQL/按钮。原shared仍v1、7JPG字节保持，新建项目/Council确为用户本人操作并全保；未来窗口须fresh备份，不恢复09:03预演dump。
 
 - 2026-10-28，R-1028-01 实施接续：用户明确接通多标签、保稿、服务端编译与真实单场Run，验证后主线交付并更新本机页面；保原功能数据。私有草稿不覆盖聊天，设定固定版本进原Attempt，失响先查原command/Run，20集不扩调用，原费用/采用/unknown保持。源码、隔离验证和actual发布分列。
@@ -575,4 +577,4 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-28，R-1028-01/R-1021-09/R-1024-03：手动恢复apply须在散列、跨窗口锁及认证恢复等待后fresh核同一正文指纹；未保存稿变化时0apply、保原Run/command/accepted与新稿，不把DB CAS当本机未保存保护。真实App两case须保正控一次写回和旧包负红证据，专业/费用/已选维护顺序不扩。
 
-- 2026-10-28，R-1028-08/R-1021-09：已推成员工作台e1候选按库里有接需求，runtime/UI/142未合主线；先修features角色门错位及成员CI缺口，发布并发未验不报漏洞。保当前R07/7e保稿/个人会话和权限，维护/源码接收/主站部署/用户评阅独立。
+- 2026-10-28，R-1028-08/R-1021-09：e1已由另一端合线，正常保R07/7e/R19；features沿既有owner会话HTTP门修正入口/路由，不将候选developer假设当放权。成员pure/PG/live CI与真实142窗口、视觉/商业/实体ACK各列，原维护顺序保持。

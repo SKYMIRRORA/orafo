@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canSeeDeveloperAction, developerHash, isDeveloper, resolveDeveloperRoute } from './developer-navigation';
+import { canSeeDeveloperAction, developerHash, isDeveloper, resolveDeveloperRoute, resolveFeaturesRoute } from './developer-navigation';
 import { StudioShell, StudioSidebar } from '@/components/studio-sidebar';
 import DeveloperCenter, { DeveloperTools } from '@/components/developer-center';
 
@@ -38,7 +38,22 @@ describe('developer center access and navigation', () => {
     expect(resolveDeveloperRoute('#developer', false)?.hash).toBe('#home');
     expect(resolveDeveloperRoute('#developer/unknown', false)?.hash).toBe('#home');
     expect(resolveDeveloperRoute('#developer', true)?.hash).toBe('#developer/transfers');
+    expect(resolveDeveloperRoute('#developer/agents/producer', true)).toEqual({ tool: 'agents', hash: '#developer/agents/producer' });
+    expect(resolveDeveloperRoute('#developer/agents/missing-role', true)).toEqual({ tool: 'agents', hash: '#developer/agents' });
+    expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/episode_writer' });
+    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/creative-team/missing-role', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team' });
+    expect(resolveDeveloperRoute('#developer/creative-team/manage', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/manage' });
+    expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#home' });
+    for (const tool of ['agents', 'creative-team']) {
+      expect(resolveDeveloperRoute(`#developer/${tool}/%E0%A4%A`, true)).toEqual({ tool, hash: `#developer/${tool}` });
+      expect(resolveDeveloperRoute(`#developer/${tool}/%70roducer`, true)).toEqual({ tool, hash: `#developer/${tool}/producer` });
+    }
     for (const path of ['#home', '#director', '#projects', '#messages', '#editor/id']) expect(resolveDeveloperRoute(path, false)).toBeNull();
+    expect(resolveFeaturesRoute('#features', false)).toBe('#home');
+    expect(resolveFeaturesRoute('features', true)).toBe('#features');
+    expect(resolveFeaturesRoute('#home', true)).toBeNull();
   });
 
   it('renders only one developer entry and keeps the director in creator navigation', () => {
@@ -48,9 +63,14 @@ describe('developer center access and navigation', () => {
     for (const developer of [false, true]) {
       const html = render(developer);
       expect(html.includes('aria-label="开发者中心"')).toBe(developer);
+      expect(html.includes('aria-label="功能与进度"')).toBe(developer);
       for (const label of ['传输台', '智囊团', '参数台']) expect(html).not.toContain(`aria-label="${label}"`);
       expect(html).toContain('aria-label="3D导演台"');
     }
+    const ownerOnly = renderToStaticMarkup(createElement(StudioShell, {
+      children: createElement(StudioSidebar, { owner: true, developer: false, view: 'home', onNavigate: vi.fn(), onNew: vi.fn(), onHelp: vi.fn(), onAccount: vi.fn(), onAssets: vi.fn(), onCanvas: vi.fn() }),
+    }));
+    expect(ownerOnly.includes('aria-label="功能与进度"')).toBe(false);
   });
 
   it('never mounts a tool without a true grant and drops it immediately on revocation', () => {

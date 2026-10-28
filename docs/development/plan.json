@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T11:02:36.272Z",
+  "updatedAt": "2026-10-28T11:14:37.605Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2105,10 +2105,10 @@
     {
       "ref": "refs/remotes/origin/codex/team-agent-studio-20261028",
       "commit": "e1e5543c41d3f1828b148b1dad56084c8812c9cb",
-      "disposition": "retain",
-      "reviewedAt": "2026-10-28T11:02:36.272Z",
+      "disposition": "integrated",
+      "reviewedAt": "2026-10-28T11:14:37.605Z",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "reason": "Full85-path candidate reviewed across backend/frontend/docs: actual member workspace/conversations, migration142 and child permission changes, with author-reported isolated evidence. Retain source while requirements/spec/author receipts are received into main: confirmed features navigation vs owner page gate mismatch, new member suites absent from mandatory Linux/PG CI, and separate guard/publish transaction concurrency not yet proven. No tenant/fee bypass was established. Avoid whole-tree rollback of current9fb/7e/R19; do not infer readiness or an unseen approval restriction from push."
+      "reason": "Initial exact85-path review retained the candidate and recorded gaps. Concurrent upstream adoption via e693/00db/a8 is now normally merged, preserving all current7e/R07/R19 source. Existing feature-progress HTTP/OpenAPI remain owner-session only; align new entry/helper with that contract rather than grant developer rights. New member suites and tracked live harness need mandatory CI and final combination proof. Original00db delivery lacked sourceCommit task field, so no false completed receipt; deployments/142 and user quality stay separate."
     }
   ],
   "tasks": [
@@ -2553,11 +2553,11 @@
       "state": "active",
       "owner": "Codex root with runtime/agent_ui/team_ui",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/remotes/origin/codex/team-agent-studio-20261028",
+      "branch": "refs/heads/codex/team-agent-studio-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "已接收固定e1候选需求/设计/作者证据，runtime/UI与142未合主线；source已审retain，非纯metadata。先按原权限规范统一features sidebar/navigation/page三门及owner/developer正反例，新增成员pure/PG与普通App明确接CI并合包实跑，guard→publish等待并发另补证（当前未证漏洞）。保主线R07 9fb/04、setter7e/2e4、R19与原稿/个人会话；再审正常整合。源码已推不当主站ready；原唯一CLI当前维护结束后fresh141/142，真实页面/视觉/商业及实体ACK另验；不推断作者当前聊天是否还有禁合约束。",
-      "updatedAt": "2026-10-28T11:02:36.272Z",
-      "reviewBy": "2026-10-29T11:02:36.332Z",
+      "nextAction": "源码e1已由原作者随e693/00db/a8进入master，本轮正常保最新主线与7e保稿/R07/R19。原00db虽有真实atomic回读，但其任务未含sourceCommit，旧D不作字段证明；本轮新源码/任务记录另交D。当前修复features入口/路由与既有owner会话HTTP规范一致、补owner非dev正控/非ownerdev拒，不扩developer权限；新增成员pure/PG/真实App必跑CI后按组合SHA验。原guard→publish并发仅未验证，不报已复现漏洞。共享141/142、原CLI先当前维护后新窗口、页面/视觉/商业/实体ACK保持独立。",
+      "updatedAt": "2026-10-28T11:14:37.605Z",
+      "reviewBy": "2026-10-29T10:00:00.000Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
