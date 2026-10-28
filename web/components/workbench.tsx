@@ -1926,9 +1926,14 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      return { accepted: true, runId };
     }
     const context = originalNodeRunContext(run, 'script');
-    if (!context || !record.sourceHash || record.sourceHash !== await workspaceContextHash(scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context)))) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
-    if (!current()) throw new ScriptSetterProtocolError();
-    await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: () => { if (!current()) throw new ScriptSetterProtocolError('账号或工程已变化，原结果仍保留。'); } }).apply(record.briefRef);
+    if (!context || !record.sourceHash) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
+    const original = scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context));
+    const assertApplicationCurrent = () => {
+     if (!current() || original !== scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context))) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，原结果仍保留；没有覆盖当前稿。');
+    };
+    if (record.sourceHash !== await workspaceContextHash(original)) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
+    assertApplicationCurrent();
+    await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: assertApplicationCurrent }).apply(record.briefRef);
     if (current()) await onRefresh?.();
     journal.patch(record, { state: 'resolved' });
     return { accepted: true, runId };

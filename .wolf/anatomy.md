@@ -1827,3 +1827,5 @@
 - `backend/cmd/contact-auth-synthetic/scenario.go` — Fourteen native auth checks through real sessions, CSRF and code consumption.
 
 - `web/lib/orafo/session-runner-recovery.test.ts` — Four default DeveloperAgentRunClient authorization-tail, sent-late-ACK/original-GET and definite403 identity regressions; not proof for every injected HTTP client.
+
+- `e2e/script-setter-recovery.spec.ts` / `.config.ts` — Real production App/native two-page lock regression: unchanged original recovery applies once; edits during wait block apply and preserve exact original journal/new text, with explicit synthetic edit-save failure accounting.

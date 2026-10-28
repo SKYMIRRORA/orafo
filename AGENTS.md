@@ -581,3 +581,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-28，R-1021-09/R-1024-03：组件e2e调用默认知识权限客户端前须建立合成活动会话与CSRF，真实切号同步身份；纯namespace ABA独立，不能为旧夹具撤掉产品身份门或原unknown/原ID/保稿断言。准确6a Linux红与新19绿分别留证，最终CI必须重新实查。
 
 - 2026-10-28，R-1021-09/R-1024-03：键盘e2e对异步读取后才启用的按钮执行focus/Enter前须核enabled，不能为夹具跳过真实就绪或放宽焦点断言；接主线须保与当前任务无关的品牌排程/原C-D及最新候选状态。
+
+- 2026-10-28，R-1028-01/R-1021-09/R-1024-03：手动恢复apply须在散列、跨窗口锁及认证恢复等待后fresh核同一正文指纹；未保存稿变化时0apply、保原Run/command/accepted与新稿，不把DB CAS当本机未保存保护。真实App两case须保正控一次写回和旧包负红证据，专业/费用/已选维护顺序不扩。
