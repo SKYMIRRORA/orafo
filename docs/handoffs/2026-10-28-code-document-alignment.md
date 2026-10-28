@@ -85,3 +85,11 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 用户新原话仅“先完成当前维护（推荐）”，先维护后独立141与新页面；6d/V6/124/R16/R25是维护方具体解释，不作用户逐项原话。旧171/4670/2839重回STATUS已明确r1历史。新合后实际4843Web/3原skip+Studio、scope21+draft25共46/46、完整类型/2850构建通过，证据combined-r4。
 
 准确65 Source中Windows/backend成功，Linux contact24有23过/390键盘1失败，原日志保留。受控延迟初始contacts GET稳定证：旧测试对disabled绑定按钮focus+Enter，实际没打开窗口；仅加expect(trigger).toBeEnabled后原焦点/Enter/Escape与三宽断言全保。同一受控case绿1/1，完整联系24/24、0skip/flaky、10.875秒；无产品/超时/重试更改，5349已停。红绿原件.local/ci-65-contact。当前产品新恢复期间改未保存正文的情况另作受控边界诊断，不把未证观察当产品红或完整恢复验收。
+
+## 手动恢复的真实未保存稿竞态与闭环
+
+新代码C=`7e4040f02786b0416ac103b275dcd5a420e181c8`已实际存在，包含单Workbench窄修及两个持久App case/CI接线。原6338冻结r4 JS b3315989上真实Workbench/native双Page application锁（Bheld/Apending、不同clientId）受控：A通过原sourceHash并排队，实际编辑器改新正文但原精确project command被网络abort尚未入库，放锁后仍1POSTapply（期望0）。只证错误请求，不冒真实DB覆盖；同durable case旧包正绿/负红8.8秒。
+
+修复使用同一原稿fingerprint核sourceHash，hash await后及传入application journal的guard反复核稿/身份/工程，覆盖锁与认证恢复等待。r5 JS fbd0991b1f794acff93c9ac95ce2e7015c3f8c909e631f2202abfd231f14bed8上2/2绿7.6秒：不改稿1原apply/applied/原submission resolved；改稿0apply/application0/原accepted记录、Run/command/hash逐字不变，新正文保留。每case准备各有1个明确写作Run，恢复0新Run/brief；负控那笔用户编辑失败计数如实保留，其他unhandled/pageErrors/外部导航0。全部严格合成HTTP，未接真实DB/模型/收费或部署。
+
+原始red/setter-recovery-r4-durable与green/setter-recovery-r5报告、trace、截图留本机；旧包不覆盖。新回归接Linux同production web/dist并复用既有owned server，失败证据落原script-setter artifact目录。合后4843Web/3原skip+Studio、9文件213邻近、完整类型/2850构建通过。设计尾旧“仅2文件9项”已明确设计历史；D-SETTER-003直写fresh原稿规则，专业004不借普通证据升档。最终新C任务记录先交D再记实际收据，后续准确CI与共享维护/141/双实体签收各自核。

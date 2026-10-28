@@ -23674,6 +23674,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T10:39:45.798Z"
+    },
+    {
+      "id": "script-setter-manual-recovery-unsaved-wait-20261028",
+      "timestamp": "2026-10-28T10:50:29.587Z",
+      "error_message": "Real Workbench original-result recovery dispatched one apply after an unsaved local document edit while waiting for a native application lock; expected0.",
+      "file": "web/components/workbench.tsx; e2e/script-setter-recovery.spec.ts",
+      "root_cause": "Manual recover checked sourceHash only before async lock/auth waits and passed a scope-only guard. Server revision/CAS cannot see an unsaved local edit.",
+      "fix": "Capture the exact source fingerprint used for hash, recheck after hash and in the application guard after native lock/auth waits. Keep original Run/command/accepted and new text,0apply on change. Durable actual-App two cases: oldr4 positive pass/negative1POST red, newr5 both pass; unchanged positive still one original apply.4843Web/213neighbors/type/build pass; no real backend/provider/fees or widened adoption.",
+      "tags": [
+        "source-safety",
+        "script-setter",
+        "race",
+        "real-browser",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:50:29.587Z"
     }
   ]
 }

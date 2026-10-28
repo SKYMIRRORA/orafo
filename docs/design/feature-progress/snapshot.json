@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T10:39:46.254Z",
+  "generatedAt": "2026-10-28T10:50:29.918Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "910cf01103aeccf4beb68dab094586748d56b61952f3363402820312271e5951"
+      "sha256": "a9509e794655a07355295e3cc5c79fcdba106cf4f9e4a643f0b9694654b51f71"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "8ff8a5f832472db326abe3427e98493028f10e8acf77755908af8058ec0a7d0b"
+      "sha256": "6c3d9de38cbba1a24ffbd9b6090612e01975796213e2bcf8c57ccc1c446a75e1"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "497541c211f7d92ec4ec99fd116485985c19b1f493ae08d6a4980b9812dae6b6"
+      "sha256": "62ce58984c93e4d47a80b56987d74f42a7442b0d5a83417e29e85e2eb80078f7"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "ef3df505f2b6d46882c9b1c11f7da4fc29a6873f3a970922b50d972716676f9f"
+      "sha256": "7843bcb74f24000ef4d78eb254d3a5027e496ce5bfbf1ca9a94e1929f8939ac1"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "425fcb5d1e14002ef54d653ee3b94d309b74b13d87a8363df279751a17f664e0"
+      "sha256": "d9ba04f3217ca3f41ae0aa5be5478d6dbe637b19ec06c8b2e9df4502d3242921"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "cf481d9ca029914c4028a6b3618161b66c012a8b522f8458d9c9faaf9c55f902"
+      "sha256": "6cd1aad3312295bc9c564b56695a65f7e71c86bbc9517a686a0f32ee08407fee"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -495,7 +495,7 @@
     {
       "path": "docs/design/2026-10-28-剧本设定器.md",
       "label": "操作细项引用依据",
-      "sha256": "731607710f8b8486a073a6ff71e835d086736ca6c5d9390137d70477533d7364"
+      "sha256": "e118d8d1150ca3bc7f3678cea73bcf2f5db7730130d9f1a2131301aeda369810"
     }
   ],
   "templateSha256": "ed5f6c02a435c3887684934b05866e4b87245a90c67b3479d233fc476e7acb0a",
@@ -33553,7 +33553,7 @@
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 80,
+        "line": 82,
         "anchor": "### 2. 多标签采用什么规则"
       },
       "parentKey": "f5f85e420cc3e2ba",
@@ -33589,7 +33589,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 273,
+        "line": 275,
         "anchor": "### 10. 权威对象、版本与存储"
       },
       "parentKey": "f5f85e420cc3e2ba",
@@ -33600,7 +33600,7 @@
       "id": "D-SETTER-003",
       "parentName": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
-      "basis": "2026-10-28 R-1028-01 A+B真实前后端接线，单元/真实PG/HTTP/provider wire验证；完整App及本机发布按固定交接分列。",
+      "basis": "676/6338普通A+B范围草稿围栏与本轮7e4040手动恢复保稿修复；真实App旧包正控绿/负控红→新包2/2绿，原PG/完整业务链按原冻结分列。",
       "preconditions": [
         "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
       ],
@@ -33614,7 +33614,8 @@
         "原Run/Attempt快照、普通文稿或冲突结果"
       ],
       "acceptance": [
-        "旧prepare不能代表新设定；失响查原ID；20集仍一次单场；回写核scope/全文/设定。"
+        "旧prepare不能代表新设定；失响查原ID；20集仍一次单场；回写核scope/全文/设定。",
+        "手动恢复等待WebLock/认证恢复后再次核同一正文指纹；改未保存稿0apply且原Run/command/accepted记录与新稿保留，未改稿正控原apply恰一次。"
       ],
       "relations": [
         {
@@ -33625,22 +33626,22 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 347,
-        "anchor": "### 11. 从点击到结果使用的完整事务"
+        "line": 495,
+        "anchor": "## 2026-10-28 A+B 实施与恢复保稿"
       },
       "parentKey": "f5f85e420cc3e2ba",
-      "sourceExcerpt": "### 11. 从点击到结果使用的完整事务",
+      "sourceExcerpt": "## 2026-10-28 A+B 实施与恢复保稿",
       "catalogPath": "docs/design/feature-details-production.json"
     },
     {
       "id": "D-SETTER-004",
       "parentName": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "只定规则",
-      "basis": "2026-10-28 R-1028-01系统设计，尚未实施或部署；当前本地v1与拟议v2分别记录。",
+      "basis": "专业C/D与制作继承仍只定规则；已实施普通A+B与新恢复保稿有独立证据，不替代专业切片。",
       "preconditions": [
         "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
       ],
-      "boundary": "仅设计；现有2组9项测试不证明本项可用。集数不扩调用，费用/采用/unknown保持。",
+      "boundary": "专业与制作继承仍仅设计；普通单场及保稿测试不证明本项可用。原工序/费用/采用/unknown及用户已选共享维护顺序保持。",
       "title": "专业写作与制作继承设定约束",
       "intent": "同一人物/世界/揭示约束进入候选、采用和制作。",
       "inputs": [
@@ -33661,7 +33662,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 424,
+        "line": 426,
         "anchor": "### 14. 后端与下游模块各做什么"
       },
       "parentKey": "f5f85e420cc3e2ba",
@@ -40404,7 +40405,7 @@
       "reason": "正式设定须通过同目录与当前来源的严格解析。",
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 273,
+        "line": 275,
         "anchor": "### 10. 权威对象、版本与存储"
       }
     },
@@ -40415,8 +40416,8 @@
       "reason": "执行引用精确正式修订，不依赖页面字符串。",
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 347,
-        "anchor": "### 11. 从点击到结果使用的完整事务"
+        "line": 495,
+        "anchor": "## 2026-10-28 A+B 实施与恢复保稿"
       }
     },
     {
@@ -40426,7 +40427,7 @@
       "reason": "原单场是先行纵向切片；专业链另需适配和原工序批准，不是必须先调用一次普通生成。",
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 424,
+        "line": 426,
         "anchor": "### 14. 后端与下游模块各做什么"
       }
     },
