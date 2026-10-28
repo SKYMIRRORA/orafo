@@ -53,4 +53,10 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 
 ### Git 收据
 
-source SHA、正常推送与远端回读在后续收据补记，不自引尚未创建的提交。源码交付不代表主站已更新。
+实现 C 为 `e1e5543c41d3f1828b148b1dad56084c8812c9cb`，已推任务分支并回读。合后到会话保护 `334eb873` 与保稿恢复 `8e59b44a` 后，**`00dbb426cab21258941e310d5a970fc1ee9d6577` 已 atomic 推 GitHub master/任务分支并逐 ref 精确回读一致**。第一次 atomic 因远端前进被正常拒绝，已 fetch/正常合并，未强推。原共享 master 工作区和其 WIP 未切换或覆盖。
+
+最终 `00dbb426` 输入再次实测 **4861 Web pass / 3 原 skip / 0 fail**、Studio、完整类型/2857模块构建、5严格App（16.1秒）；先前4828与e693组合4861保其各自输入，不倒写来源。Go/SQL从e1到e693/00dbb整树相同 `5626a01a6fd5b936b7ca2e317790fb8940d89838`，三个 canonical 二进制同源e1/Go1.26.10，外部raw-source manifest为权威，不假称嵌入VCS字段。825目录/35CLI专项及文档/投影/plan/data检查通过；远端完整CI终态尚未据本回执确认，不冒整仓后端或商业品质全绿。
+
+可恢复闭包已逐字节回读复制到工作树外 `C:/Users/qianye/.orafo/candidates/member-agent-studio-20261028-e6935b0e`，1411文件/318019185字节，不含数据库凭据或浏览器cookie。`bundle-manifest.json` SHA `585fca804c3c71166341b2b61a0bbe4e7420595523bdb98d19b0723eef269fba`，`release.json` SHA `dec32315cdc8494ffe2df2652623241fe218507d8ce0e49f1213dc8be80f5760`，含三bin、126份原SQL/head142及raw/Migrate校验、2853源hash、19项私有窄Web与完整保留源/dist、实际三轮证明。目录名e693表示封包时来源；最后00dbb的Go/SQL与本任务成员源无漂移，新增普通保稿恢复在Git另保。
+
+上述完整ref/SHA、三bin/hash、SQLmanifest、私有窄Web/原基线hash、实际失败/skip/清理证据已发送主站唯一维护方「将平台生成功能全面接入CLI」，由其安排原窗后的fresh141/142兼容窗口。该收据不代主站已更新、另一实体已接收或用户认可视觉。
