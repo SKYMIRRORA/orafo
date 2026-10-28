@@ -2,6 +2,50 @@
   "version": 1,
   "bugs": [
     {
+      "id": "writing-bridge-candidate-get-adopt-proof-divergence-20261028",
+      "timestamp": "2026-10-28T09:12:00.000Z",
+      "error_message": "The real ordinary six-stage App completed all six candidates, but GET projected the native independently reviewed candidate ineligible because its original native finding set was empty.",
+      "file": "backend/internal/harness/drama_agents_candidates_http.go; backend/internal/data/drama_candidate_review.go",
+      "root_cause": "GET required len(findingIDs)>0 while the canonical adopter already supports the strictly verified first-generation reviewed-writing-plan implementation without invented native findings.",
+      "fix": "In progress: reuse the canonical adopter full source/read/review/patch proof in GET. It uses original row locks in an RW transaction without reserving a command or mutating business data. Explicit proof refusals alone project false; authorization, SQL and transport errors propagate. Full PG negatives and same-schema six-success tail acceptance remain required.",
+      "tags": ["R-1026-02", "real-app", "canonical-proof", "get"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:12:00.000Z"
+    },
+    {
+      "id": "acceptance-candidate-reader-fixture-status-20261028",
+      "timestamp": "2026-10-28T09:10:00.000Z",
+      "error_message": "A new PG negative test tried to inject read status denied and was rejected by CHECK23514 before its intended assertion.",
+      "file": "backend/internal/harness/drama_writing_plan_bridge_pg_test.go",
+      "root_cause": "The fixture used a status outside the real pending/succeeded/failed contract; this was a test construction error, not a production candidate proof bypass.",
+      "fix": "Use the real failed status with a nonempty error, then restore succeeded/null; preserve the table CHECK and original red log. Rerun qualification separately.",
+      "tags": ["R-1026-02", "fixture", "pg-check"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:10:00.000Z"
+    },
+    {
+      "id": "writing-bridge-review-inherited-pin-budget-20261028",
+      "timestamp": "2026-10-28T08:38:49.000Z",
+      "error_message": "The sixth real ordinary UI script.recheck prepare returned a valid HTTP200 snapshot with three steps, but the client classified it unknown and did not show confirmation.",
+      "file": "web/lib/orafo/drama-production.ts",
+      "root_cause": "An independent native review correctly inherits the writing-plan provenance pin. The client treated every nonempty pin as an episode.revise bridge, incorrectly expecting six steps and, after admission, two reviewed_writing_plan_v1 handoffs instead of its original candidate_for_review. This provenance marker never grants another task's budget or tool lane.",
+      "fix": "Qualify the six-step budget, prepared policy comparison and dual-plan handoff selection by episode.revise. Preserve inherited raw pin and safe three-ID journal metadata, existing session guards and native review/adoption requirements. Real snapshot DTO and role cases passed116 tests; the original prepare was recovered through production default session guards and a real ordinary GET only, with no new Run/generation/provider/adoption/save. Final fresh six-stage actual-App validation is separate.",
+      "tags": ["R-1026-02", "real-app", "provenance", "budget", "original-id"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:38:49.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-native-optional-proposal-null-20261028",
+      "timestamp": "2026-10-28T07:54:00.000Z",
+      "error_message": "The first same-schema native tail read all three real sources, then exhausted its six steps after native submit argument rejection.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The positive loopback supplier sent replacesProposalId:null for every submit. Professional tools allow null, while native patch/review tools permit an omitted optional string but reject null. The production schema gate correctly rejected the fixture payload before proposal persistence. The in-process fixture exited on blocked outcome without emulating Temporal's later state transition, leaving that old Run running in its retained schema.",
+      "fix": "Omit the empty optional key only for native fixture submits and validate every positive fixture tool argument through the existing actual operation schema before emitting a reply. Keep Runtime gates and six-step cap unchanged, retain the old four successes and failed native outcome/rows without redispatch, and start a separately identified fresh ordinary full-App chain. Do not describe the failed in-process outcome as a proven Temporal terminal transition.",
+      "tags": ["R-1026-02", "browser-fixture", "native-schema", "evidence"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:54:00.000Z"
+    },
+    {
       "id": "drama-coordinator-single-call-limit-applied-to-aggregate-20261028",
       "timestamp": "2026-10-28T07:38:05.000Z",
       "error_message": "After four actual App professional generations at 4096 output tokens per call, the same plan rejected native episode.revise admission with DRAMA_PLAN_LIMIT even though the approved call allocation was within32.",
