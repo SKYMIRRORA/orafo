@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-28T07:51:36.570Z",
+  "generatedAt": "2026-10-28T09:08:30.120Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "6baf848836c81279f962aa1a7434cf646a0df26cc18ede7a32848e49b308ba81"
+      "sha256": "598ab29ac419ab39e79bb1828bc15c5707c1b061d52cf9919897a1105e2281f6"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "8618bea19b385a584bf3a7d160f7669e821015b13f069e5d8d746879f2066327"
+      "sha256": "0405bbac2f3a612c0b65c6418a76f207fffa818854da1866aa7281586c0fc8ac"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "82726a6fa2dfece865389bf075979888269c0ac5c8aab34da73020d33392bc4e"
+      "sha256": "5fa7b64b89de9692a16e756bd410437d22437a8062684018412846f5da9783ad"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "90058b38764003effc2ae088c29d9a29c14946364ea6393141699ed602337c23"
+      "sha256": "120def7a5bf1fb6d9514847d0956ad025dad7b74e2d1303c1d3797266aeac984"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -280,7 +280,7 @@
     {
       "path": "web/lib/orafo/auth.ts",
       "label": "操作细项引用依据",
-      "sha256": "b4655b6a43e946b9450f37de5b11bf165fed5e23cbd3f35ece16d72e06c33802"
+      "sha256": "11baa0c456679608c36c37a2b11d7d20cb3b24ba0ef10c2f7076c7c24b98f90b"
     },
     {
       "path": "docs/design/2026-10-26-email-phone-login.md",
@@ -18862,7 +18862,7 @@
       "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
       "source": {
         "path": "web/lib/orafo/auth.ts",
-        "line": 6,
+        "line": 11,
         "anchor": "function remember(session: Session, intent?: number, isCurrent: () => boolean = () => true) {"
       },
       "relations": [],

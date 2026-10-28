@@ -40,7 +40,11 @@ func interviewCoverFixture(t *testing.T) (interviewFixture, *InterviewLocal, *in
 	if directory == "" {
 		t.Fatal("actual fixed Canvas test requires ORAFO_ARTBOARD_RENDERER_DIR")
 	}
-	renderer := &interviewActualCanvas{renderer: artboard.Renderer{NodePath: "/usr/local/bin/node", Directory: directory}}
+	fixed, err := artboard.FixedNodeRenderer(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderer := &interviewActualCanvas{renderer: fixed}
 	local := &InterviewLocal{Repo: v.f.a.Repo, Store: v.f.s, Assets: v.files, Renderer: renderer}
 	v.f.a.InterviewLocal = local
 	preview, e := local.PreviewCover(v.ctx, v.f.scope, InterviewCoverRequestV1{SchemaVersion: 1, InvocationID: v.input.InvocationID, BranchID: v.input.BranchID, OperationID: domain.ID()})

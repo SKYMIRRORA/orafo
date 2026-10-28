@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -29,6 +31,18 @@ func TestArtboardActualNodeDoesNotInheritWorkerSecrets(t *testing.T) {
 		t.Fatal(e)
 	}
 	expected := map[string]string{"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/tmp", "TMPDIR": "/tmp", "TMP": "/tmp", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
+	if runtime.GOOS == "windows" {
+		expected = map[string]string{}
+		for _, pair := range windowsNodeEnv(r.NodePath) {
+			key, value, _ := strings.Cut(pair, "=")
+			expected[strings.ToUpper(key)] = value
+		}
+		normalized := map[string]string{}
+		for key, value := range actual {
+			normalized[strings.ToUpper(key)] = value
+		}
+		actual = normalized
+	}
 	if !reflect.DeepEqual(actual, expected) {
 		t.Fatal("Node inherited environment outside fixed runtime allowlist")
 	}

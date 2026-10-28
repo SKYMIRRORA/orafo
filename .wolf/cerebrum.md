@@ -538,6 +538,12 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-28 R-1018-14] Windows私有意图长路径必须向原生ACL检查传Win32 namespace路径，不能通过缩短TEMP掩盖故障；保owner/DACL/link/单发门。npm bin首行可能仅删除hashbang的一个CR，source/tar与安装字节按精确变换分列。
+
+- [2026-10-28 R-1018-14] Canvas Linux4门通过不证明Windows入口可用；使用bundle/runtime/node.exe、真实Windows依赖producer及固定profile，并以suspended→JobObject→resume保护完整子树。旧不可变builtin/profile不能偷换。独立环境通过、实际运行启用和创作评阅分别留证。
+
+- [2026-10-28 R-1018-14] 后端源码变化会改变CLI catalog runtimeSources摘要，即使817路由/spec不变；最终合包后重生再核catalog/独立安装。迁移预演、共享实际迁移、fresh post-upgrade/preusers捕获和席位授予不得混作一次通过。
+
 - [2026-10-26 R-1026-09] 停用再启用旧码要核原成员ID与单调revision，不用updated_at（事务开始时间可能更早）判断。绑定密码与登录/邀请共用同一失败预算。管理员全站角色仍独立于owner，但保存时必须复核当前工作室主体有效；另一工作室不替旧会话续权。整合时先固定源码再跑CLI；大生成JSON的spawn输出须显式有界maxBuffer并拒绝error/截断。
 
 - [2026-10-26 R-1026-09] 已登录安全表单的密码/验证码证明失败用业务400，不复用会触发全局恢复的401；确定未发送的400可解除本地冷却，供应商/网络未知和429保等待。渠道开关仅false到true需发送就绪，CAS保护独立停用；SMTP取消固定原始连接且DATA已受理不因QUIT丢失重发。
