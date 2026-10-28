@@ -1657,3 +1657,49 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-28T11:44:18.268Z | R-1028-09 latest-source per-page design audit, 64 classified items and 18 tool coverage; preserve original WIP | docs/design/2026-10-28-page-design-audit.md | source/document review only; browser transports timed out, live UI pending | ~180 |
 
 | 2026-10-28T11:48:34.775Z | R-1028-09 C47dfb7b9 -> D1e553c05 atomic GitHub master/task push and exact dual-ref readback; document gates pass | docs/handoffs/R-1028-09-page-design-audit.md | live page review pending due tool timeouts; no product writes or physical receiver ACK | ~120 |
+| 18:20 | 首页、项目、灵感广场只留侧栏帮助 | web/app/page.tsx | 顶栏第二个帮助已去掉，三页各剩一个「帮助」，侧栏仍打开当前说明 | ~400 |
+## Session: 2026-10-28 10:01
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 10:10
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 10:20
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 10:25 | 空脚本生成改为先选七类，面板盖在脚本卡上 | web/components/canvas/node-prompt.tsx | 分类测试 6 通过；登录画布未打开 | ~8k |
+| 10:30 | R-1027-11 把截图账户写入固定环境并重启原 API/worker | environment-live.json, control-plan v4 | 监督器 running，页面进程保留，健康检查 496ba2d0 | ~12k |
+| 10:50 | R-1028-03 重写开发者中心六页版式 | web/components/developer-center.tsx, developer-center.css | 与首页同一套深色疏朗；智能体浅色紫面板收掉；登录页未点开 | ~6k |
+| 11:00 | 空脚本改成剧本设定器大面板 | web/components/canvas/script-setter.tsx | 左边七类，中间关键词和圆，确认才发送；类型检查通过；登录画布未打开 | ~6k |
+| 11:08 | 按参考图重排剧本设定器 | web/components/canvas/script-setter.tsx | 预设卡、圆画面、六项设定、取消确认；类型检查通过 | ~5k |
+| 11:23 | 设定器画面改成七类摄影剧照 | web/public/script-setter, script-setter-art.tsx | 大圆、卡片和小圆头像用同一张剧照；登录画布未打开 | ~4k |
+| 12:11 | 设定器六项改成有上限的多选标签 | web/lib/orafo/script-setter-brief.ts, script-setter.tsx | 确认仍写一场分镜；登录画布未打开 | ~8k |
+## Session: 2026-10-28 11:51
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 14:38
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 14:43
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 14:43
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 15:06
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 15:43
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 15:44 | R-1028-06 上传按文件类型建节点 | web/lib/orafo/canvas-upload.ts, web/components/workbench.tsx, web/components/canvas/canvas-node.tsx | 图片/视频/音频/文本节点；音视频不自动采用 | ~800 |
+## Session: 2026-10-28 17:11
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+| 17:20 | R-1028-07 去掉创作空间首页草稿提示 | web/app/page.tsx, web/components/studio-home.tsx | 成功提示隐藏，失败仍提示，草稿仍保存 | ~400 |
+## Session: 2026-10-28 17:35
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+## Session: 2026-10-28 17:39
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
