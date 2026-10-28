@@ -22,7 +22,7 @@
 .help-icon-button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;padding:0;background:none;border:0;border-radius:8px;color:var(--text-3, #9da7a3);}
 .help-icon-button:hover{background:var(--surface-2, #22272a);color:var(--help-text);}
 .help-menu-trigger{display:none;}
-.help-docs-tabs{display:flex;align-items:stretch;gap:28px;min-height:44px;padding:0 24px;border-bottom:1px solid var(--help-line);flex-shrink:0;background:var(--bg-elev, #151819);}
+.help-docs-tabs{display:flex;align-items:stretch;gap:28px;min-height:44px;padding:0 24px;border-bottom:1px solid var(--help-line);flex-shrink:0;background:var(--bg-elev, #151819);overflow-x:auto;white-space:nowrap;}
 .help-docs-tabs button,.help-docs-tabs a{display:inline-flex;position:relative;align-items:center;gap:5px;padding:0 1px;border:0;background:none;color:var(--text-3, #9da7a3);font-size:13px;text-decoration:none;}
 .help-docs-tabs button:hover,.help-docs-tabs a:hover{color:var(--help-accent);}
 .help-docs-tabs .is-active{color:var(--text-3, #9da7a3);font-weight:550;}

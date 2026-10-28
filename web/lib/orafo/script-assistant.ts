@@ -310,7 +310,7 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
           modality: "text", mode: "delegate",
           ...(input.scriptSetter ? { scriptSetter: input.scriptSetter } : {}),
           budget: { maxSteps: 1, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 12_000, maxDurationSeconds: 300 },
-        }, {}, { keepalive: true });
+        }, {}, { keepalive: true, ...(input.scriptSetter ? { assertCurrent: checkCurrent } : {}) });
       } catch (error) {
         // A lost response or a 5xx may hide an accepted, billable task. Its
         // prepared id stays available for GET recovery; never submit it again.

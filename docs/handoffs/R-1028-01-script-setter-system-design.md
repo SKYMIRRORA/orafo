@@ -101,3 +101,12 @@
 - 私有后续基线6d615 source-only review已核e1b52aa封存、2846raw/build/33换行投影/124SQL；我方11旧文件三方合保、11新文件，2857预备源中R16的23个变化全保。两派生/编译/17测试待后续阶段，不将source-only审查当已通过新组合。
 - 下一步等唯一维护人通知当前维护结束，取其最终不可变API/Web source+manifest，保最新model-management及caller/upload WIP后重基、重生派生、验证并串行141→兼容新worker→新API→v2前端；再核实际HTTP/原actor只读catalog与页面，不自动发收费模型。旧833 review候选不能盖已升级6d。
 - 等待是用户明确选定的发布顺序；功能开发、源码交付和私有证明保持，页面尚未更新，不将整体目标标为全部完成。
+
+
+## 后到HTTP当前范围围栏（仍仅私有开发/后续发布）
+
+正常保后到main3121992b的原会话操作围栏、帮助反馈与somart文档/图片，未覆盖其新功能；其Http.request新增assertCurrent后，本功能同步用于正式brief保存、原Run创建、普通正文apply及私有draft PUT。认证/CSRF恢复重派前重新核工程/节点/作者/客户端生命周期，apply还核原正文指纹；guard仅在transport options，不进JSON或原journal，不换ID。拿跨页锁后、确定暂拒从原GET404恢复为pending之前亦须fresh核范围。只读原operation恢复不扩大写权限。
+
+真实HTTP原Run4项先红（同actor切工程/节点，原POST被补发成两次）；draft6项先红（含同client销毁后重启使旧dispatch复活）。修后scope21、原v2合计132与原普通72合包204/204，draft25/25，类型通过；同范围401/CSRF合法keepalive恢复正控保持。只为setter的新HTTP参数准确更新Runtime options断言，不放宽body/夹具权限/unknown或写路由。新冻结源11项Workspace/StrictMode页面40.5s全绿、46直接输入前后零漂移；整个Web4839/3原skip与Studio、类型/2850构建通过。
+
+旧51a完整静态App两Run是该冻结业务链的真实证据，不能冒覆盖这轮新增认证交错；本轮以实际HTTP挂起/恢复反例与新UI验证补充。没有新共享API/worker/DB或页面发布动作，仍按用户“先完成当前维护”的优先级，后续取最终不可变source再141上线。

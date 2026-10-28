@@ -26,6 +26,14 @@ budget_tokens: 2000
 
 - [2026-10-28 R-1026-02] 用户明确部署主站、保原功能数据并验方案到原稿采用整链，已授权直接协调CLI/R07；CLI唯一共享启停/迁移/apply，本聊天负责版本与整链验收。实际writing闭包已语义同主线，不因旧Git HEAD猜缺UI；保actual workbench私有动作。完整fresh备份/恢复与139/140预演先行，隔离真App/API/PG、共享运行及商业质量分列，费用仍精确确认。
 
+- [2026-10-28] R39图形需要可看懂的平台自身特征，继续现有造型减笔画；用户对LibTV摄像联想只是语义直观的例子，不当要求复制相机或原图。
+
+- [2026-10-28] R39反馈：第三款光隙笔画太多，前两款看不出具体意义；用户以LibTV摄像联想为例，要求图形自己传递可辨象征，不能只给抽象轮廓补故事。
+
+- [2026-10-28] R-1020-39：梦绘星图/somart名称固定，用户局部肯定融合方向后要求更有设计感与象征意义，笔画简单、容易记忆。两形体/留白是本轮代理落实，非用户指定定稿；旧ET只作图形风格参考。
+
+- 2026-10-28，R-1026-05主页统一纠正：用户原话“感觉很主页样式相差太大了 页面统一性做的不够好 怎么办”。六页不能把各有特色做成六套皮肤；现有主页为视觉权威，直接共用bg/surface/text/line/seal、圆角和字体，特色留在目录、阅读、计量、身份和管理结构。会员局部金色和所选个人菜单保持，同号继续、不标被改口。九CSS等源码已在主线2b121c68；10-28实页六页与主页字体/面层一致，仍待用户视觉认可。实际服务和源码已被其他任务推进，旧5ad sidecar只证明10-27八CSS发布，不作当前整包版本；不能用旧674保护或旧IAB另一身份的知识记录覆盖当前qianye空库，不跨origin迁草稿或登录。安全区旧API404与IPv4访问单列，保原业务、知识许可、权限、费用/采用/unknown，文档Git待真实回读。
+
 - [2026-10-27] R-1027-09：之前开发没出现在主线，先分不同工作树、没提交、已审不回灌。不要把落后分支整包盖回主线，也不要把 evidence 和旧暂存并进来。
 
 - [2026-10-27] R-1027-08：节点两侧的加号，轻点要能创建并连上新节点。先选类型，选中后新节点放在这一侧并连线。拖到另一张卡仍是连接已有节点。
@@ -1529,6 +1537,11 @@ budget_tokens: 2000
 
 - [2026-10-28 R08投递] ctx.Err()==nil不证明Deadline尚未到。发送入口/派发前核实际deadline，保持发送后unknown，不以sleep、延时等待context回调或重试来修取消测试；真实发送通道默认仍关。
 
+
+- [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
+
+- [2026-10-28 R09/R19] Activity保留DOM不保留effect；同scope回显不能清dirty设置或偷偷换成最新CAS revision，未完成read才补读。外层HTTP await围栏不足以覆盖内部authRecovery，caller须传window-current给新assertCurrent，未知POST与已明确401拒绝分开。原help25严格保稿/零写断言应随真实bootstrap/target草稿和控件维护，不能为绿忽略PUT或删缺失入口。sourceCommit必须实际含成果，开工祖先另记；并发fetchCAS目标已相同须独立核ref，不删锁/强推。
+
 - [2026-10-28 R-1028-01收口] 全App回归必须冻结全部真实构建输入，含packages/cli identity与锁，不能只pin几个组件或静默跳过不存在模块。实际Goal是JSON合同，预览人话不作为逐字证据。合大buglog须预留exec输出缓冲；投影冲突先取最新主线snapshot作ID种子再由合后来源重生，不向已stage的merge再索取stage3。
 
 - [2026-10-28 R-1026-09] 普通dev读取backend/.env.local后在最终processEnv合并shell，测试AUTH隔离必须放在这一步之后，否则shell渠道可再次进入。固定dev-runtime-controller在env读取前转监督器，改.env.local不代表实际API配置变化；配置空示例只追加缺失项，保原数据库/模型/密码字节与主动空值。
@@ -1536,3 +1549,7 @@ budget_tokens: 2000
 - [2026-10-28 R09 synthetic cleanup] Synthetic resource ownership includes the original Docker context/local endpoint/engine ID plus exact resource IDs and labels. Filesystem containment requires real paths and ordinary inode-checked files; hold the private FD instead of unlinking a replaceable path. Internal Docker networks do not supply host publication; default native checks need no host port, explicit UI serve uses its own bridge and only loopback publication. All sender targets and temporary CA trust stay inside the independent synthetic command, never product flags.
 
 - [2026-10-28 R-1028-01发布顺序] 用户直接选择先完成当前维护，v2单列后续141窗口；Git合入绝不自动放大当前124冻结部署。原shared四raw/调用链及整web零v2标识需现场证明，不凭分支名猜功能已上线。实际6d升级后，旧833+24候选只能作历史review，重基时保资格/采用等新修复与最新前端WIP。
+
+- [2026-10-28 CI fixture] New global identity fencing can correctly refuse a legacy component fixture before any mocked POST. Bind its synthetic active session/CSRF and real account switch, retain namespace-only ABA separately; assert exact transmitted actor/workspace/CSRF rather than relaxing the unknown503/original-ID assertion.
+
+- [2026-10-28 R-1028-01认证恢复] 工程/节点切换不同于session身份变更；HTTP认证恢复会重派第一次明确401/CSRF拒绝的请求，每个原写调用须把自己的当前范围guard传到底层重派前。草稿dispatch绑定生命周期，dispose→start不能复活旧请求。原ID不确定后只GET，合法同范围keepalive恢复保留。

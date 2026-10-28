@@ -2,6 +2,67 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r39-json-local-block-indent-20261028",
+      "timestamp": "2026-10-28",
+      "error_message": "AssertionError: inputs; D-BASE-143 source anchor changed",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "Helper assumed four-space nested field indentation and failed before writing the contract, after source documentation had advanced.",
+      "fix": "Parse the exact target object with JSONDecoder.raw_decode, replace only that object with its observed indentation, then rebuild and recheck projections. Correct handoff-relative asset links to ../design/assets and stage new files before Git-index link checks. A follow-up diff check caught an extra EOF blank line; normalize appended handoff text to one final newline.",
+      "tags": [
+        "R-1020-39",
+        "docs",
+        "helper"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28"
+    },
+    {
+      "id": "contact-deadline-before-cancellation-callback-20261028",
+      "timestamp": "2026-10-28T07:28:59.415Z",
+      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
+      "file": "backend/internal/contactdelivery/service.go; service_test.go",
+      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
+      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
+      "tags": [
+        "R-1026-08",
+        "contactdelivery",
+        "deadline",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:28:59.415Z"
+    },
+    {
+      "id": "script-setter-delivery-record-checkpoint-20261028",
+      "timestamp": "2026-10-28T07:12:33.871Z",
+      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
+      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
+      "tags": [
+        "R-1028-01",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:12:33.871Z"
+    },
+    {
+      "id": "r08-delivery-pointer-precedes-source-record-20261028",
+      "timestamp": "2026-10-28T07:06:42.124Z",
+      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
+      "file": "docs/development/plan.json",
+      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
+      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
+      "tags": [
+        "R-1026-08",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:42.124Z"
+    },
+    {
       "id": "r08-lifecycle-inert-control-fixture-20261028",
       "timestamp": "2026-10-28T07:01:44.407Z",
       "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
@@ -7024,15 +7085,15 @@
       "timestamp": "2026-10-24T04:58:12.199Z",
       "error_message": "Activity隐藏回显的effect重放清空局部草稿或恢复媒体错误",
       "file": "web/components/workbench.tsx;web/components/canvas/script-editor.tsx;web/components/canvas/novel-workspace.tsx;web/components/timeline/film-timeline.tsx;web/components/director/director-console.tsx;web/components/assistant/personal-agent-settings.tsx",
-      "root_cause": "保DOM不代表初始化effect不重跑；图像objectURL cleanup亦会失效",
-      "fix": "同身份初始化守卫、原mutation回执门禁及最多6张dataURL截图；媒体隐藏pause。实际可达来源保稿与独立Activity9组通过",
+      "root_cause": "保DOM不代表初始化effect不重跑；图像objectURL cleanup亦会失效 10-28新个人authoring scope初始化Effect在Activity回显再次清name/instructions/memoryEditor，属同类复发。",
+      "fix": "同身份初始化守卫、原mutation回执门禁及最多6张dataURL截图；媒体隐藏pause。实际可达来源保稿与独立Activity9组通过 10-28按同一逻辑scope只初始化一次；未完成read可重读，保dirty内容及原profile CAS revision、epoch与原journal。两次协作偏好原断言红→绿，完整同包25/25通过。",
       "tags": [
         "R-1023-11",
         "help-navigation",
         "draft-preservation"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T04:58:12.199Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T09:22:56.791Z"
     },
     {
       "id": "help-source-focus-loading-r11-20261024",
@@ -22784,6 +22845,210 @@
       "last_seen": "2026-10-28T14:58:21+08:00"
     },
     {
+      "id": "BUG-20261028-SETTER-PLAN-DATE-PRECISION",
+      "timestamp": "2026-10-28T15:07:41+08:00",
+      "error_message": "plan:validate: updatedAt 必须是包含时区的 ISO 时间",
+      "file": "docs/development/plan.json",
+      "root_cause": "PowerShell DateTime.ToString(o)写7位小数，当前排程时间合同要求毫秒形式；并非缺失Z。",
+      "fix": "本条任务与根updatedAt改为3位毫秒Z，保持原校验器，24项排程验证通过。",
+      "tags": [
+        "docs",
+        "plan",
+        "timestamp"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:07:41+08:00"
+    },
+    {
+      "id": "r07-session-http-test-contract-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "Full Web first run:4653PASS,3original conditional skips,1contact-auth mock assertion failed on the new fifth assertCurrent argument.",
+      "file": "web/lib/orafo/contact-auth.test.ts; web/lib/orafo/auth-session-race.test.ts",
+      "root_cause": "Exact legacy test expected two/three request arguments although production now explicitly carries a final-auth assertion callback.",
+      "fix": "Keep exact original method/path/body and one call, require undefined headers and explicit assertCurrent function. No production or authority relaxation; final full4654PASS/3original skips, original failed JSON retained.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r07-session-original-command-scope-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "A preview/permission client could send after a digest wait under actorB while keeping actorA journal; a late auth_scope_changed incorrectly marked original POST rejected.",
+      "file": "web/lib/orafo/session-operation.ts; web/lib/orafo/knowledge.ts; web/lib/orafo/drama-project-memory.ts; web/lib/orafo/drama-project-knowledge.ts; web/lib/orafo/drama-production.ts",
+      "root_cause": "Global HTTP captured identity only at send time and 4xx classifiers treated a client-side changed-scope marker as deterministic server refusal.",
+      "fix": "Bind each explicit operation and request to the original workspace/actor and epoch, retain pending for changed-scope, fresh same-actor recovery only GETs original ID. Independent eight-case current PASS against exact8517 five-red/three-real403-green control, plus full regression.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r07-session-late-auth-fences-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "Old CSRF/body/recovery/auth or dev restoration responses could invalidate a replacement session; stale currentSession errors could be interpreted as anonymous.",
+      "file": "web/lib/orafo/http.ts; web/lib/orafo/auth.ts; web/lib/orafo/dev-auth.ts; web/components/auth-gate.tsx",
+      "root_cause": "Public-auth routes and asynchronous parsing had incomplete final ticket checks; currentSession catch swallowed a changed-scope401. A rendered sign-out action was not bound before sending.",
+      "fix": "Check original intent/generation after every wait and before side effects, preserve true current401 behavior, bind sign-out to original rendered frame; GET restoration sends no cross-tab mutation notice. Six baseline red cases, final auth48, independent review and complete current-source regression pass.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r19-child-dialog-geometry-auth-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "New support Dialog had a second individual translate and could cover top-level reauthentication.",
+      "file": "web/components/help-support.tsx; help-support.css",
+      "root_cause": "Primitive individual translate combined with explicit centering; suspended session rebuilt a still-open child.",
+      "fix": "Keep new child translate:none and render no support child when session is not active. Preserve negative-bound/unclickable-close and401 red evidence; final14App/threewidths pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "r19-retired-window-auth-recovery-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Retired feedback window could retry an explicitly401-rejected POST after internal recovery awaited.",
+      "file": "web/lib/orafo/support-feedback.ts; support-feedback.test.ts",
+      "root_cause": "Outer before/after request fences did not cover an internal HTTP recovery await. This is distinct from replaying an unknown POST.",
+      "fix": "Pass current window fence into R07 optional assertCurrent on four calls. Actual red fetch2 after retirement -> green fetch1 with original pending marker;16R19/96combined pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "creative-material-help-entry-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Project CreativeTools material form no longer exposed the current preparation help entry.",
+      "file": "web/components/creative-tools.tsx",
+      "root_cause": "Old LocalTools help was conditionally hidden after tools moved to the project-specific region; new region lacked FunctionHelp.",
+      "fix": "Add existing tool-preparation FunctionHelp only to project creative material region, preserve actual form/draft and original help return. Original tool red and complete25help green,0writes.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-help-fixtures-current-scope-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Old25help suite7passed18failed; fixture and actual current UI no longer matched.",
+      "file": "e2e/help-test-fixtures.ts; help-context-navigation.spec.ts; help-entry-navigation.spec.ts",
+      "root_cause": "Missing exact cache bootstrap/draft/video capability reads, retired account tab/ratio selectors and old independent-draft assumptions; two genuine product defects were separately proven.",
+      "fix": "Keep strict ledgers and original DOM/caret/text/403/404/late assertions. Seed actual target drafts, use current controls without ignoring PUTs, remove erroneous shot selection/attribute assumption. Same final bundle25pass108.032s,19ledgers all0writes/unhandled/errors/popup/external navigation.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-auth-ci-four-missing-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Four new Setup/Register PG regression tests were not reached by existing source CI.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "Existing33-management exact list excludes the four new authentication attempts tests; other steps compile/pure-test only.",
+      "fix": "Retain original33/3m step byte-equivalent after EOL normalization; add independent exact4PG gate requiring all4pass/no missing/skip/fail. Actual PG18.6 four pass50.536s, plus negative validator controls.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-local-validation-encoding-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Owned CI validator initially compared CRLF raw bytes to Git LF and read PowerShell UTF16 JSON as UTF8.",
+      "file": ".local/backend-audit-20261028",
+      "root_cause": "Local capture encodings differ from CI UTF8; initial R19 browser config also used wrong cwd/menu label and stale renewal expectations.",
+      "fix": "Preserve all original failed logs and hashes; create normalized comparison/UTF8 copies and correct only exact fixture setup. No product/CI assertion, timeout or retry weakened.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-feature-number-retention-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "features:build rejected missing R-1027-09 module association after a current-summary rewrite.",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Replacing obsolete R07 current prose accidentally removed the local-text-quota requirement identifier.",
+      "fix": "Restore explicit R-1027-09 local text quota provenance in the existing row, then build/check124modules130requirements864operations382relations with historical36/26/14 gaps retained.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-source-commit-is-artifact-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Code standard and two plan rows used opening ancestors as sourceCommit despite lacking the documented artifacts.",
+      "file": "docs/design/2026-10-27-代码规范.md; docs/development/plan.json",
+      "root_cause": "Baseline and actual deliverable C semantics were conflated; commit existence alone did not prove the files were present.",
+      "fix": "Verify exact git objects, set code-standard C=a751 and recovered-docs C=397b, retain opening baseline in handoff and real D/E receipt contract. Do not fabricate acknowledgements.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-owned-fetch-deps-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Owned fetch stalled, retry saw concurrent-ref CAS and later Schannel handshake errors; old dependency trees were incomplete.",
+      "file": ".local; Git fetch and owned dependencies",
+      "root_cause": "Network/parallel fetch and retired package trees are environment/provenance conditions, not application failures or a reason to delete old locks/worktrees.",
+      "fix": "Stop only identified own fetch processes, preserve partial packs; verified83GitHub API heads against83tracking refs. Install same locked344packages in fresh owned tree14s instead of dangling junctions; no original81/index/runtime changes.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
       "id": "contact-auth-live-old-binary-routes-404-20261028",
       "timestamp": "2026-10-28T07:23:36.461Z",
       "last_seen": "2026-10-28T08:45:18.482Z",
@@ -22812,67 +23077,6 @@
         "documentation-validation"
       ],
       "occurrences": 1
-    },
-    {
-      "id": "contact-deadline-before-cancellation-callback-20261028",
-      "timestamp": "2026-10-28T07:28:59.415Z",
-      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
-      "file": "backend/internal/contactdelivery/service.go; service_test.go",
-      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
-      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
-      "tags": [
-        "R-1026-08",
-        "contactdelivery",
-        "deadline",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:28:59.415Z"
-    },
-    {
-      "id": "script-setter-delivery-record-checkpoint-20261028",
-      "timestamp": "2026-10-28T07:12:33.871Z",
-      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
-      "file": "docs/development/plan.json",
-      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
-      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
-      "tags": [
-        "R-1028-01",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:12:33.871Z"
-    },
-    {
-      "id": "r08-delivery-pointer-precedes-source-record-20261028",
-      "timestamp": "2026-10-28T07:06:42.124Z",
-      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
-      "file": "docs/development/plan.json",
-      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
-      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
-      "tags": [
-        "R-1026-08",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:06:42.124Z"
-    },
-    {
-      "id": "BUG-20261028-SETTER-PLAN-DATE-PRECISION",
-      "timestamp": "2026-10-28T15:07:41+08:00",
-      "error_message": "plan:validate: updatedAt 必须是包含时区的 ISO 时间",
-      "file": "docs/development/plan.json",
-      "root_cause": "PowerShell DateTime.ToString(o)写7位小数，当前排程时间合同要求毫秒形式；并非缺失Z。",
-      "fix": "本条任务与根updatedAt改为3位毫秒Z，保持原校验器，24项排程验证通过。",
-      "tags": [
-        "docs",
-        "plan",
-        "timestamp"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T15:07:41+08:00"
     },
     {
       "id": "contact-repair-private-identity-probe-esm-20261028",
@@ -23248,6 +23452,150 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:21:10.479Z"
+    },
+    {
+      "id": "r09-final-detail-loop-key-20261028",
+      "timestamp": "2026-10-28T09:38:33.036Z",
+      "error_message": "Ignored final detail cleanup failed its prewrite stale-text assertion.",
+      "file": ".local/final-current-detail-cleanup.mjs",
+      "root_cause": "Helper iterated operations/details instead of actual items.",
+      "fix": "Read schema key and iterate items; no partial source write before assertion; regenerate projections.",
+      "tags": [
+        "integration",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:38:33.036Z"
+    },
+    {
+      "id": "r09-merge-command-identity-20261028",
+      "timestamp": "2026-10-28T09:38:33.036Z",
+      "error_message": "Normal merge preflight refused missing committer identity.",
+      "file": "git merge",
+      "root_cause": "Commit command used explicit identity but following merge omitted the same -c options.",
+      "fix": "Reran merge with required scoped skymirrora/hrqqianye identity; no global config/history changes.",
+      "tags": [
+        "integration",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:38:33.036Z"
+    },
+    {
+      "id": "r09-merged-ledger-duplicate-20261028",
+      "timestamp": "2026-10-28T09:39:13.502Z",
+      "error_message": "Feature projection rejected duplicate R-1026-09 after normal merge; Node release test also failed on the stale projection.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "Text conflict preservation concatenated old and new current R09/R07 table rows instead of selecting current fields.",
+      "fix": "Keep incoming later R09 runtime/synthetic row and root latest R07 row once; regenerate/check projections, then rerun full npm with original release guard.",
+      "tags": [
+        "integration",
+        "documentation",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:39:13.502Z"
+    },
+    {
+      "id": "r09-status-helper-exact-sha-20261028",
+      "timestamp": "2026-10-28T09:47:05.006Z",
+      "error_message": "Read-only GitHub status helper rejected an abbreviated commit identity before making an API request.",
+      "file": ".local/github-delivery-status.mjs",
+      "root_cause": "Caller passed a short display SHA although this helper requires an exact40-character identity.",
+      "fix": "Resolve and pass full Git object SHA; no remote state, assertions or credentials changed.",
+      "tags": [
+        "verification",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:47:05.006Z"
+    },
+    {
+      "id": "r09-knowledge-fixture-active-session-20261028",
+      "timestamp": "2026-10-28T09:59:03.332Z",
+      "error_message": "Exact6a Linux CI knowledge browser suite passed18/19; unknown withdrawal waited for a503 receipt because no POST was dispatched.",
+      "file": "e2e/knowledge-creative-fixture/main.tsx;e2e/knowledge-creative.spec.ts",
+      "root_cause": "The isolated component fixture never activated a session or CSRF. After reviewed a98 identity guards, the default permission client correctly refuses locally before POST. An initial attempt also changed pure namespace ABA controls into auth switches and altered their intended independent semantics.",
+      "fix": "Preserve exact local red and full CI log; initialize synthetic actor/workspace/session/CSRF, synchronize only real test account switches, retain pure namespace ABA behavior. All original pending/original-ID/read-only/no-extra-create assertions remain; add exact actor/workspace/CSRF headers. Final19/19 pass11.1s, no product guard, timeout, retry or skip change.",
+      "tags": [
+        "ci",
+        "fixture",
+        "session",
+        "knowledge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:59:03.332Z"
+    },
+    {
+      "id": "r102801-csrf-current-scope-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Actual HTTP recovery repeated old script requests after same-actor project/node switch.",
+      "file": "web/lib/orafo/script-assistant.ts;web/lib/orafo/script-setter-client.ts;web/lib/orafo/script-setter-application.ts;web/components/workbench.tsx",
+      "root_cause": "R01 checked scope before/after request but did not pass new Http.assertCurrent into its authentication recovery retry.",
+      "fix": "Pass current scope guard to transport only;recheck after lock and before retry pending;preserve original command/Run and GET-only recovery. Runtime4 red then scope21 and ordinary204 green.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-draft-csrf-lifetime-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Six real HTTP draft tests repeated a PUT after scope switch or disposed-client restart.",
+      "file": "web/lib/orafo/script-setter-draft.ts",
+      "root_cause": "A live restarted client made the old authentication recovery dispatch appear current.",
+      "fix": "Bind each PUT to its lifecycle and original context/pending command;dispose retires old dispatch;keep valid same-scope keepalive.25 tests green.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-runtime-guard-options-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Runtime test expected only keepalive after the new transport guard was introduced.",
+      "file": "web/lib/orafo/script-setter-v2-runtime.test.ts",
+      "root_cause": "The exact old transport assertion did not include the intentionally added callback.",
+      "fix": "Expect exactly keepalive plus assertCurrent function;retain exact request body and real recovery negative tests.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-owned-lock-capacity-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Concurrent owned full-schema proof and two PG suites exhausted shared lock memory.",
+      "file": ".local/script-setter-v2/backend-review-20261028",
+      "root_cause": "Separate databases inside one test PG still share its global relation-lock budget.",
+      "fix": "Preserve failure;serialize suites and use a separate owned PG service for real124 restore, no change to main PG or weaker snapshot.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-temporary-record-import-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Temporary final-record helper imported e2e from one parent too high.",
+      "file": ".local/script-setter-v2/final-records.mjs",
+      "root_cause": "Relative path counted three parents instead of two.",
+      "fix": "Resolve the exact repo-root e2e source and verify frozen4053 raw hashes before changing records.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
     }
   ]
 }

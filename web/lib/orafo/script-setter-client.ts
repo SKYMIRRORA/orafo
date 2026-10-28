@@ -30,7 +30,7 @@ const briefSchema = previewSchema.extend({
   updatedAt: z.string().refine(value => Number.isFinite(Date.parse(value))),
 }).strict();
 export type ScriptSetterSavedBrief = z.infer<typeof briefSchema>;
-export type ScriptSetterSaveInput = { commandId: string; expectedRevision: number; selection: ScriptSetterSelectionV2; previewDigest: string; expectedId?: string; actorId?: string };
+export type ScriptSetterSaveInput = { commandId: string; expectedRevision: number; selection: ScriptSetterSelectionV2; previewDigest: string; expectedId?: string; actorId?: string; assertCurrent?: () => void };
 export type ScriptSetterApplyInput = ScriptSetterScope & { commandId: string; runId: string; briefRef: ScriptSetterBriefRef };
 const briefRefSchema = z.object({ id: uuid, revision, digest }).strict();
 const applicationSchema = scopeSchema.extend({
@@ -89,7 +89,7 @@ export async function saveScriptSetterBrief(scope: ScriptSetterScope, input: Scr
   try {
     const raw = await http.request<{ brief: unknown }>("POST", `${SCRIPT_SETTER_API}/brief`, {
       ...scope, commandId: input.commandId, expectedRevision: input.expectedRevision, selection: input.selection, previewDigest: input.previewDigest,
-    }, {}, { keepalive: true });
+    }, {}, { keepalive: true, ...(input.assertCurrent ? { assertCurrent: input.assertCurrent } : {}) });
     return check(parseBrief(raw?.brief, scope));
   } catch (error) {
     if (isScriptSetterDefiniteRejection(error)) throw error;
@@ -115,11 +115,11 @@ export async function readScriptSetterApplication(input: ScriptSetterApplyInput,
 }
 /** The caller must persist this exact command before calling. This function
  * performs at most one write, then queries only that original operation. */
-export async function applyScriptSetterDocument(input: ScriptSetterApplyInput, actorId: string, http: Transport = api): Promise<ScriptSetterApplication> {
+export async function applyScriptSetterDocument(input: ScriptSetterApplyInput, actorId: string, http: Transport = api, assertCurrent?: () => void): Promise<ScriptSetterApplication> {
   verifiedScope({ projectId: input.projectId, branchId: input.branchId, scriptEntityId: input.scriptEntityId });
   if (!uuid.safeParse(input.commandId).success || !uuid.safeParse(input.runId).success || !briefRefSchema.safeParse(input.briefRef).success) throw new ScriptSetterProtocolError();
   try {
-    const raw = await http.request<{ application: unknown }>("POST", `${SCRIPT_SETTER_API}/apply`, input, {}, { keepalive: true });
+    const raw = await http.request<{ application: unknown }>("POST", `${SCRIPT_SETTER_API}/apply`, input, {}, { keepalive: true, ...(assertCurrent ? { assertCurrent } : {}) });
     return parseApplication(raw?.application, input, actorId);
   } catch (error) {
     if (isScriptSetterDefiniteRejection(error)) throw error;

@@ -1,6 +1,6 @@
 # 数据库迁移约定
 
-`backend/migrations/*.sql` 由 `Store.Migrate`（`cmd/migrate`，或 `ORAFO_AUTO_MIGRATE=true` 时的 API/worker）按**完整文件名**排序并执行。生产默认由独立迁移步骤执行；API/worker 默认只调用 `EnsureMigrated` 核对账本头。`schema_migrations.version` 存的也是**完整文件名**（例如 `140_contact_auth.sql`），**不是**数字前缀。
+`backend/migrations/*.sql` 由 `Store.Migrate`（`cmd/migrate`，或 `ORAFO_AUTO_MIGRATE=true` 时的 API/worker）按**完整文件名**排序并执行。生产默认由独立迁移步骤执行；API/worker默认只调用`EnsureMigrated`，在一次只读RR快照中逐**完整文件名、checksum及固定known alias**证明当前全部迁移；最高head相同不能掩盖漏项。该检查不补账或执行DDL；历史别名补账仅在明确执行`Migrate`时发生。`schema_migrations.version` 存的也是**完整文件名**（例如 `140_contact_auth.sql`），**不是**数字前缀。
 
 因此：
 

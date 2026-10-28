@@ -82,11 +82,16 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     const request = route.request(), url = new URL(request.url()), pathname = url.pathname;
     if (request.method() !== 'GET') { ledger.writes.push(`${request.method()} ${pathname}`); return route.abort('blockedbyclient'); }
     ledger.reads.push(pathname + url.search);
-    if (options.savedDraft !== undefined && pathname.startsWith('/api/v1/cache/')) {
+    if (pathname === '/api/v1/cache/bootstrap' || pathname === '/api/v1/cache/drafts') {
       const scope = { schemaVersion: 1, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', accessEpoch: '1', workspaceId: currentSession.workspace.id, actorId: currentSession.user.id, serverTime: '2026-10-25T00:00:00Z' };
       if (pathname === '/api/v1/cache/bootstrap') return route.fulfill({ json: scope });
       if (pathname === '/api/v1/cache/drafts') {
         const target = Object.fromEntries(['kind', 'projectId', 'branchId', 'targetObjectId', 'threadId'].flatMap(key => url.searchParams.has(key) ? [[key, url.searchParams.get(key)]] : []));
+        const project = snapshots.find(value => value.project.id === target.projectId && value.project.branchId === target.branchId);
+        if (![...url.searchParams.keys()].every(key => ['authorityId', 'dataEpoch', 'kind', 'projectId', 'branchId', 'targetObjectId', 'threadId'].includes(key)) || url.searchParams.get('authorityId') !== scope.authorityId || url.searchParams.get('dataEpoch') !== scope.dataEpoch || target.kind !== 'personal' && target.kind !== 'node' || target.kind === 'node' && (!project || !project.entities.some(entity => entity.id === target.targetObjectId))) {
+          ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient');
+        }
+        if (options.savedDraft === undefined) return route.fulfill({ json: { draft: null } });
         const text = typeof options.savedDraft === 'function' ? options.savedDraft(target) : options.savedDraft;
         return route.fulfill({ json: { draft: { ...scope, id: 'cf417fb5-0d37-482d-851f-991adbf98511', deviceId: 'af417fb5-0d37-482d-851f-991adbf98511', revision: '1', scope: target, text, classification: 'user_input', sourceRefs: [], updatedAt: scope.serverTime } } });
       }
@@ -123,6 +128,9 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       '/api/v1/auth/contacts': { items: [] },
       '/api/v1/projects/page': { projects: (options.project || options.listedProject) && !options.unavailable ? snapshots.map(value => value.project) : [], hasMore: false },
       '/api/v1/runtime/capabilities': { capabilities: [] },
+      // Explicit synthetic receipts for the current tool directory. No engine
+      // or real API is used by these read-only help journeys.
+      '/api/v1/creative-video/capabilities': { items: [{ id: 'video-smoothing', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }, { id: 'video-upscaler', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }], limits: { maxInputBytes: 104857600, maxDurationMs: 30000, maxInputPixels: 2073600, maxOutputPixels: 8294400, maxOutputFrames: 1800, maxProcessedPixels: 2000000000, wallSeconds: 600, maxOutputBytes: 104857600 }, execution: 'local-media-operation' },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
       '/api/v1/messages/unread': { count: 0 }, '/api/v1/messages': { items: [], unread: 0, truncated: false },
       '/api/v1/messages/manage': { items: options.managedMessages ?? [], readers: 1, truncated: false },
@@ -181,7 +189,7 @@ async function settle(dialog: Locator) {
 
 async function openHelp(page: Page) {
   await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
-  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助', exact: true }).click();
+  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助与反馈', exact: true }).click();
   await settle(help(page));
 }
 
@@ -217,7 +225,10 @@ async function expectReading(page: Page, source: Awaited<ReturnType<typeof entry
 }
 
 async function capture(field: Locator, value: string): Promise<Draft> {
-  await field.fill(value);
+  // A server-backed unsent draft can already hold this exact text. Capturing
+  // its DOM/caret must not manufacture a new edit and automatic draft PUT.
+  await expect(field).toBeEditable();
+  if (await field.inputValue() !== value) await field.fill(value);
   await field.focus();
   const start = Math.min(3, value.length), end = Math.min(9, value.length);
   await field.evaluate((element, range) => { (element as HTMLInputElement).setSelectionRange(...range); }, [start, end] as [number, number]);

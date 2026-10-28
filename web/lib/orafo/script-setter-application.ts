@@ -10,7 +10,7 @@ const recordSchema = z.object({ schemaVersion: z.literal(1), namespace: z.string
 type ApplicationRecord = z.infer<typeof recordSchema>;
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 type LockLike = { request<T>(name: string, callback: () => Promise<T>): Promise<T> };
-type Options = { storage?: StorageLike | null; locks?: LockLike | null; http?: Pick<Http, "request">; uuid?: () => string };
+type Options = { storage?: StorageLike | null; locks?: LockLike | null; http?: Pick<Http, "request">; uuid?: () => string; assertCurrent?: () => void };
 function storageDefault(): StorageLike | null { try { return typeof localStorage === "undefined" ? null : localStorage; } catch { return null; } }
 
 /** A result write is its own durable operation, independent of provider state.
@@ -22,12 +22,14 @@ export class ScriptSetterApplicationJournal {
   private readonly locks: LockLike | null;
   private readonly http: Pick<Http, "request">;
   private readonly uuid: () => string;
+  private readonly assertCurrent: (() => void) | undefined;
   constructor(private readonly cache: CacheScope, private readonly scope: ScriptSetterScope, private readonly runId: string, options: Options = {}) {
     this.namespace = JSON.stringify([cacheScopeNamespace(cache), scope.projectId, scope.branchId, scope.scriptEntityId, runId]);
     this.key = `orafo:script-setter-application:v2:${this.namespace}`;
     this.storage = options.storage === undefined ? storageDefault() : options.storage;
     this.locks = options.locks === undefined ? typeof navigator === "undefined" ? null : navigator.locks ?? null : options.locks;
     this.http = options.http ?? api; this.uuid = options.uuid ?? (() => crypto.randomUUID());
+    this.assertCurrent = options.assertCurrent;
   }
   read(): ApplicationRecord | null {
     if (!this.storage) throw new ScriptSetterProtocolError("本机写回记录无法读取，生成结果仍在原任务中；没有覆盖正文。");
@@ -47,6 +49,7 @@ export class ScriptSetterApplicationJournal {
   async apply(briefRef: ScriptSetterBriefRef): Promise<ScriptSetterApplication> {
     if (!this.locks) throw new ScriptSetterProtocolError("当前浏览器无法核对跨窗口写回，生成结果仍在原任务中；没有覆盖正文。");
     return this.locks.request(`orafo:script-setter-application:${this.namespace}`, async () => {
+      this.assertCurrent?.();
       let record = this.read();
       let newOperation = !record;
       if (!record) {
@@ -65,13 +68,14 @@ export class ScriptSetterApplicationJournal {
           // writes, old refusals, and uncertain GETs can never re-POST.
           if (record.state !== "retryable_refusal" || !(error instanceof OrafoApiError) || error.status !== 404) throw error;
         }
+        this.assertCurrent?.();
         record = { ...record, state: "pending", rejectionStatus: undefined };
         this.write(record);
         newOperation = true;
       }
       try {
         const receipt = newOperation
-          ? await applyScriptSetterDocument(record.request, this.cache.actorId, this.http)
+          ? await applyScriptSetterDocument(record.request, this.cache.actorId, this.http, this.assertCurrent)
           : await readScriptSetterApplication(record.request, this.cache.actorId, this.http);
         this.write({ ...record, state: "applied", rejectionStatus: undefined });
         return receipt;

@@ -24,7 +24,7 @@ export class OrafoApiError extends Error {
 }
 
 export type Http = {
-  request<T>(method: Method, path: string, body?: unknown, headers?: Record<string, string>, options?: { keepalive?: boolean; signal?: AbortSignal }): Promise<T>;
+  request<T>(method: Method, path: string, body?: unknown, headers?: Record<string, string>, options?: { keepalive?: boolean; signal?: AbortSignal; assertCurrent?: () => void }): Promise<T>;
   requestBlob(method: Method, path: string, body?: unknown): Promise<Blob>;
   setCsrf(token: string | null): void;
 };
@@ -87,15 +87,18 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
       }
       const response = await fetchAuthenticated(path, doFetch, init, assertCurrent);
       if (!response.ok) {
-        if (response.status === 401) options.onUnauthorized?.();
+        if (!options.guardSessionScope && response.status === 401) options.onUnauthorized?.();
         const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
         const data: unknown = isJson ? await response.json().catch(() => undefined) : undefined;
+        assertCurrent();
+        if (options.guardSessionScope && response.status === 401) options.onUnauthorized?.();
         throw new OrafoApiError(response.status, data === undefined && isJson ? unreadable : errorBody(data, response.status));
       }
       const blob = await response.blob(); assertCurrent(); return blob;
     },
-    async request<T>(method: Method, path: string, body?: unknown, headers: Record<string, string> = {}, extra: { keepalive?: boolean; signal?: AbortSignal } = {}) {
-      const {assertCurrent,principalHeaders} = guard(path); assertCurrent();
+    async request<T>(method: Method, path: string, body?: unknown, headers: Record<string, string> = {}, extra: { keepalive?: boolean; signal?: AbortSignal; assertCurrent?: () => void } = {}) {
+      const {assertCurrent: scopeCurrent,principalHeaders} = guard(path);
+      const assertCurrent = () => { scopeCurrent(); extra.assertCurrent?.(); extra.signal?.throwIfAborted(); }; assertCurrent();
       try {
         return await send<T>(method, path, body, {...headers,...principalHeaders}, extra, assertCurrent);
       } catch (error) {
@@ -144,11 +147,15 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
       // A 401 comes from authentication before any business action. Recover only
       // that refusal, once; never replay a write after an ambiguous network error.
       const csrfExpired = response.status === 403 && await response.clone().json().then(body => body?.code === 'csrf_failed').catch(() => false);
-      if ((response.status === 401 || csrfExpired) && !path.startsWith('/auth/') && options.recoverUnauthorized && await options.recoverUnauthorized().catch(() => false)) {
+      assertCurrent();
+      if ((response.status === 401 || csrfExpired) && !path.startsWith('/auth/') && options.recoverUnauthorized) {
+        const recovered = await options.recoverUnauthorized().catch(() => false);
         assertCurrent();
-        if (init.method !== 'GET' && csrf) (init.headers as Record<string, string>)['X-CSRF-Token'] = csrf;
-        response = await doFetch(`${base}${path}`, init);
-        assertCurrent();
+        if (recovered) {
+          if (init.method !== 'GET' && csrf) (init.headers as Record<string, string>)['X-CSRF-Token'] = csrf;
+          response = await doFetch(`${base}${path}`, init);
+          assertCurrent();
+        }
       }
       return response;
     } catch (error) {

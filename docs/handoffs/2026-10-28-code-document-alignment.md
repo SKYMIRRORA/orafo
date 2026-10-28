@@ -1,0 +1,69 @@
+# 10月28日代码文档对齐与真实缺口接续
+
+沿R-1021-09/R-1024-03继续，用户本轮再次要求“继续”。上轮交付`4329fba1e4d602b5f3965bab00b71bab251ed344`的Source quality、功能投影和计划检查已实际成功；固定QA源c88的独立Source quality也成功。旧失败与取消仍留原记录，不冒成成功。
+
+本轮从GitHub实际回读的`4564ec652e0e9b427ae7ab1f68f3cfcd315c3122`建立独立`codex/code-document-alignment-20261028`工作树。该基线三类CI亦已实际成功。相对上轮171路径增量已分后端、前端、现行文档和已推分支审阅；不重做已交付内容、不接管原R02/CLI/R07共享运行窗口或原登录API探针。
+
+## 本轮处理与验收
+
+| 问题 | 已核事实与处理 | 当前验收范围 |
+| --- | --- | --- |
+| R19四项用户能力仍没有普通入口 | 复用现有反馈提交、本人最新100条回执、原requestId恢复和联系配置API；新HelpCenter仅两个入口与独立子Dialog，不合旧384整页或新建后端/迁移 | 最终16单元、完整类型、2839模块同产品包14反馈/联系及25帮助流程通过；共享主站未更新，视觉待评阅 |
+| 新反馈窗口双重位移、401盖住登录 | 三宽原产品负坐标/关闭不可点及401真实红已留证；只对新子Dialog覆盖individual translate，非active会话阶段退让顶层认证 | 上述14项最后完整通过，含1280/390/320、窗口/账号/凭据退休、双页WebLock/IDB CAS、存储不可用0POST、lost ACK只GET原ID |
+| 四项新增认证回归没接CI | 原33必跑PG/3分钟门保持；新增独立4 Setup/Register精确PG步骤，4顶层必须PASS、missing/skip/fail均拒绝 | 独立PostgreSQL18.6四项实际通过50.536秒；R19两真实PG/HTTP与两纯亦过，共8顶层、0失败/跳过；owned容器正常exit0并保卷 |
+| 现行文档仍遮着旧阶段、排程把基线当成果 | 原品牌候选、旧C4安全标签、R05旧页面、R08首批与R02费用授权等需直接更正；规范与两条sourceCommit要指向真正含成果提交 | 16份现行入口/规范/交接/细项已直接校正，未把原作者历史/隔离验证当共享已部署或两机ACK |
+| 原帮助完整上下文回归陈旧且发现产品缺口 | 原25例7过18失败保留；已维护精确GET/真实控件与未发送稿夹具，并真实修复协作偏好往返清空、专用剧本转动画缺材料帮助入口 | 三条原产品红转绿，同包完整25/25通过，零skip/retry，原保稿/零写入等严格断言保持 |
+
+新R19普通UI只显示服务端`received`，不把受理当已解决。原请求先持久化冻结正文和ID，未知只查原ID；同workspace/本人范围、会话代次和独立窗口生命周期保持。联系只读真实配置，mailto仅用户主动点击，不自动外发。草稿为本浏览器当前身份本地保存，不能冒跨设备服务端草稿。
+
+## 已推后到分支分类
+
+CLI新维护文档、R07新会话/HTTP/原操作恢复源以及新somart评阅资料已完整分类并保当前主线正常整合；R02新预算候选保持原作者active冻结；登录探针后的原作者共享GET404恢复和新合成交互源码已随f27主线保留，不能把09:22先前快照继续当当前未修复。最终完整ref/SHA、接收决定和验证在本轮后续记录及单一开发计划中落定。
+
+## 现场与证据边界
+
+本轮起始只读核原目录仍81份tracked修改，index SHA256 `32b56122c2e5a933637442b76bcc6d3fd891cf51f5169ae18a681dd17820c377`、HEAD384f300d；不操作其源码、索引、R12合并或原运行数据。新R19/认证验证仅自有fake浏览器和独立PG，无实际用户身份、商业模型、外发或共享服务操作。
+
+浏览器证据/旧回归失败与源印记在本树`.local/support-feedback/`，PG/HTTP与CI门原始JSON、编码副本、所有权和正常停止证明在`.local/backend-audit-20261028/`。这些原件留本机，不把Git文档发布当另一机已取得物理证据。最终提交、GitHub回读、准确CI与仍未通过的关口按实际结果继续登记。
+
+## 新组合实测与现行记录纠错
+
+R07 a98已按共同基线保当前R08等后到修复正常合入；CLI3ee维护记录、somart506资料/最新16–17反馈亦保原祖先，未按旧base directdiff回退文件。先前09:22对R02预算候选与登录只读探针的retain保留该时点；后到f27登录修复/新合成交互已入主线，R02最新6d仍retain、未新增费用授权。
+
+同一dist-combined-r1/2839模块包：R19普通App14/14、完整帮助25/25（108.032秒），19份严格ledger合计writes/unhandled/pageErrors/popup/externalNavigation均0；两类三条原产品红→绿12.443秒，原DOM/caret/正文/返回对象/权限与迟回断言保持。新session/auth/dev/HTTP/R19共96单元通过，其中R19为16，含真实认证恢复等待退休后fetch2→1反例；完整类型通过。整仓npm随后实际171 Node/385 CLI+4原条件skip/4670 Web+3原条件skip及Studio通过，未把作者旧4654或合前14包算新组合。
+
+现行导读直接修旧C4安全标签、R05旧页面身份、R39未选旧名、R08首批/工程调查待合口径；代码规范与两排程source改为真正含成果提交，原开工基线和历史回执保留。R02原范围已批准，nextAction改为等唯一CLI窗口及逐Run prepare核验，不再重复请求同范围批准。
+
+## 固定来源与全仓结果
+
+已接a98会话恢复源、3ee维护记录、506评阅资料，三组真实祖先正常保留；R02最新6d预算/采用资格候选已审阅retain/active；0a49探针及后续实际GET恢复、新合成交互已随f27保留，未替原作者共享切换。GitHub authenticated branches API于2026-10-28T09:12:57Z实读83个head，与本机完整tracking refs83/83相同、0差异。此前一次stalled fetch只停止本轮拥有的进程，partial pack保留；后续fetch报并发CAS冲突时，目标ref已由另一fetch前进到同一新SHA，未删锁或强覆盖。Git Schannel握手失败后用已认证API独立核对，不把网络异常报认证已失效或未推聊天已同步。
+
+完整npm实际退出0：171 Node，385 CLI/4原条件skip，4670 Web/3原条件skip及Studio全部通过；合后类型/2839模块构建、96专项、同包39App、独立PG18.6认证4项50.536秒+R19两真PG/HTTP与两纯共8顶层0skip/fail分别留证。在f27合入前的该次冻结中，Go产品源相对4564无新增，原33-PG/3分钟门完整保留，CI追加独立四认证步骤，不借扩大超时消红。作者成绩、合前冻结包与本轮结果不混加。
+
+## 最后主线增量与成果指针
+
+09:33 authenticated readback发现新master f27，随后完整fetch并正常合入，保a98/3ee/506与本轮R19。新增设定器A+B已有typed brief/draft/冻结原Run和CAS显式正文采用，专业C/D及商业品质另列；141仍待唯一CLI从fresh闭包接入。登录GET404已由原作者在actual833/head140与本人主页面08:37实证恢复；新17ff合成TLS与交互源码及c30交付另有隔离证据，其最新页面可见/两机接收仍待，不把随后not_received改写为再次404。
+
+成果C纠正：R19=b67e4d3c，R07会话=a98c74f4，品牌16/17=50694ea1；规范=a7511c17、恢复资料=397b8e50。各C已实际含相应产物；D须含同C任务记录，再由后续E写实际push/readback，不能把开工祖先或旧43e当最新图稿成果。本机不代签另一实体机；旧历史回执保留在固定交接。
+
+合入f27后新增实际Go/API/SQL141，前述2839/4670与PG8属于合前冻结，不能复用为新组合结论。正在对新组合独立重跑。合并台账一处冲突初解析拼接了两版R09/R07现行行，features守卫和Node release回归明确拒绝；已按新R09/本轮R07各保一条，未改五档或压掉校验。
+
+后到品牌e1f31af1已按19路径正常整合，20PNG全SHA/尺寸核对；18/19是最新待评阅，不将旧16/17写最新或擅作否定/采用。CLI358为后到真实Windows原生/私有路径候选，已审retain并归原6d维护窗口；此前3ee纯维护文档已整合，两个时点分开。
+
+## 实际主线交付D与新组合验收
+
+D=`f4d39248523847df7d46f11200c1a2a49c52d760`已普通atomic推送GitHub master和codex/code-document-alignment-20261028；随后两ref ls-remote均精确同SHA。此段为其后E收据，非自引未来提交。源C/同C任务记录及祖先均逐对象核对，原两实体receiver/页面门保留；新安全C4564和总集成Cf4的任务指针继续随E交付再记D。
+
+新组合实跑：完整npm退出0，208Node/385CLI+4原条件skip/4810Web+3原条件skip及Studio通过；完整类型与2850模块包通过。同包R19 14/14、帮助25/25全过，新设定器独立真实组件fixture11/11。JS index-MTRzORMI SHA256 da75b988f18b74c54a4250709f7e7426241bde83dc672e84c9c8ea5b4bd3b280；原2839/r1冻结另保，不混加。Go1.26.10全go build -p2 ./...、825操作/750路径/2226schema目录零漂移、帮助14篇检查通过；新增auth-synthetic纯Go四项7.207秒且接CI。真实原PG8证据和后到setter作者17top证据均留原源，最终Actions独立跑33管理+4认证+17setter，不能冒本机全部重跑。
+
+新双Page专项用native localStorage/WebLock/真实HTTP验证application journal21轮均1POST+1GET/相同commandId，非MemoryStorage；仅覆盖该原操作，不当所有renderer/完整Workbench/真实PGprovider已验。共享actual833/head140的GET恢复属于原维护方早先回执，新141/最终页面仍单列。精确CI以本轮提交的Source quality、Feature integrity、Development plan终态核对，不借4564旧绿。
+
+仍停着的工作：唯一CLI在途6d/358候选的采用资格与稳定、141/最新前后端兼容页面；新UI实际可见、商业内容品质及用户视觉；两实体独立源码ACK；G5导航/公开来源撤回与可信来源网络控制原P1待认领；原供应商unknown/支付与94held需可信原回执。现有672条本机证据引用未替另一机核原件，36/26/14历史台账待核项没有改为已完成。
+
+总集成与现行安全源码任务的实际D=`9bbed4ec944cfb52a53c40813aae245f3451e579`已再次普通atomic推GitHub master/任务分支，双ref精确回读一致；D内逐条含同sourceCommit与handoff，随后本F登记deliveryCommit。共享runtime任务只有源码交付，visibility仍required/未签，不冒部署或两个实体接收。最终CI按本F准确SHA另核，早先push触发的取消记录不当失败或成功。原工作区最后实查仍HEAD384f300d/81tracked/index32b561，R12仍e9dcc2e+MERGE_HEAD384f300d，无重置/清理或接管。
+
+## 准确6a CI失败与夹具窄修
+
+Source quality40666965218的Linux job122744296013整仓回归成功，但知识许可/待输入恢复18/19，unknown撤回等待503超时；本机旧码同红已保留。a98后默认客户端要求真实活动身份，旧隔离组件夹具未activateSessionScope/CSRF，POST被正确本地拦截，不能改产品围栏或把503断言删掉。只修两份e2e合成会话及真实测试账户切换，纯namespace ABA仍独立；原pending/原编号/保稿/零额外写断言全保，新增workspace/actor/CSRF三头精确断言。重建夹具后19/19、11.1秒、0skip/retry/flaky；日志与红绿在.local/ci-6a-knowledge。准确6a后端job122744296407已completed/success，Linux红保持失败，不借后端绿称全Source绿；最终新提交须重新完整CI。
+
+另补实际完整Workbench双Page诊断1/1、4.2秒：2850同包/真实LS和WebLock，首窗口1brief/1node-conversation/1Runtime POST，次窗口恢复同Run、禁止再次写作、核对仅GET同ID；两页未知写/错误均0。此为精确synthetic HTTP的真实UI路径，未证明真实PG/Attempt/apply/provider或所有并发调度；独立21轮application journal证据仍单列。5433/5367与其他本轮owned测试端口均已退出，原件保留，未触共享服务。
