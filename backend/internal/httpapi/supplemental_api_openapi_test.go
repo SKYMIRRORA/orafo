@@ -27,7 +27,7 @@ func TestSupplementalAPIWireContractAndBinaryOutput(t *testing.T) {
 	if !required {
 		t.Fatal("missing identities must not be interpreted as zero occupancy")
 	}
-	expectedPaths := []string{"/billing", "/billing/quote", "/billing/orders", "/billing/orders/{orderID}/cancel", "/billing/payment-webhook", "/assets/{assetID}/usages", "/projects/{projectID}/poster-export", "/openapi.json"}
+	expectedPaths := []string{"/account/preferences", "/billing", "/billing/plan-intent", "/billing/quote", "/billing/redemptions", "/billing/orders", "/billing/orders/{orderID}/cancel", "/billing/payment-webhook", "/assets/{assetID}/usages", "/projects/{projectID}/poster-export", "/openapi.json"}
 	if len(paths) != len(expectedPaths) {
 		t.Fatalf("direct handler contract drift: got %d paths", len(paths))
 	}

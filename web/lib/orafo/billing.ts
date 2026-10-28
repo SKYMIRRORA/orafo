@@ -13,7 +13,8 @@ export type CapacityUsage = MembershipCapacity & {
  memberCount: number; editorCount: number; pendingInvites: number; tokenCount: number;
  storageUsedBytes: number; storageReservedBytes: number; inspectInFlight: number; generationInFlight: number; generationInFlightSlots: string[];
 };
-export type BillingAccount = { plans: BillingPlan[]; paymentReady: boolean; checkoutBase?: string; balance: number; subscriptionCredits: number; topupCredits: number; allowanceCredits?: number; subscription: null|{source?: 'purchase'|'developer';tier: string;cycle: 'month'|'year';monthlyCredits: number;startsAt: string;endsAt: string}; orders: BillingOrder[]; capacity?: CapacityUsage; capacities?: MembershipCapacity[]; unsubscribedCapacity?: MembershipCapacity };
+export type BillingPlanIntent = { tier: string; cycle: 'month'|'year'; updatedAt: string };
+export type BillingAccount = { plans: BillingPlan[]; paymentReady: boolean; checkoutBase?: string; balance: number; subscriptionCredits: number; topupCredits: number; allowanceCredits?: number; settledCredits?: number; redemptionConfigured?: boolean; planIntent?: BillingPlanIntent | null; subscription: null|{source?: 'purchase'|'developer';tier: string;cycle: 'month'|'year';monthlyCredits: number;startsAt: string;endsAt: string}; orders: BillingOrder[]; capacity?: CapacityUsage; capacities?: MembershipCapacity[]; unsubscribedCapacity?: MembershipCapacity };
 export function formatStorage(bytes: number) {
  if (!Number.isFinite(bytes) || bytes < 0) return '—';
  const gib = bytes / (1024 * 1024 * 1024);
@@ -26,6 +27,8 @@ export function formatStorage(bytes: number) {
 export const getBilling = () => api.request<BillingAccount>('GET','/billing');
 export const buyBilling = (input: {requestKey:string;kind:'subscription'|'topup';tier?:string;cycle?:string;credits?:number}) => api.request<{id:string;checkoutUrl:string}>('POST','/billing/orders',input);
 export const cancelBilling = (id:string) => api.request('POST',`/billing/orders/${id}/cancel`);
+export const savePlanIntent = (tier: string, cycle: 'month' | 'year') => api.request<BillingPlanIntent>('PUT', '/billing/plan-intent', { tier, cycle });
+export const clearPlanIntent = () => api.request('DELETE', '/billing/plan-intent');
 export const formatCredits = (n:number) => n.toLocaleString('zh-CN');
 export const formatMoney = (fen:number) => (fen/100).toLocaleString('zh-CN',{maximumFractionDigits:2});
 export function topupPrice(credits:number, cycle?:string) { return credits*(cycle==='year'?105:cycle==='month'?110:120)/1000; }

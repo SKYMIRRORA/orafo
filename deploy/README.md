@@ -7,9 +7,12 @@
 `deploy/compose.dev.yaml` 只启动 PostgreSQL 18 和 Temporal。API、worker 和网页在宿主里跑：
 
 ```text
+cp backend/.env.example backend/.env.local
 npm run setup:env
 npm run dev
 ```
+
+`backend/.env.example` 是可提交的启动示例，兑换码和邮箱是假的。`npm run setup:env` 在没有 `backend/.env.local` 时按示例生成，并把数据库密码换成随机值；文件已存在时只补缺项，不覆盖已有值。可选供应商、存储、本机媒体和沙箱在 `backend/envs/*.env.example`，需要时复制成同目录的 `*.env`。`backend/.env.local` 覆盖这些分文件里的同名变量。Go 程序不自己读文件。
 
 界面是 `http://localhost:5173`，接口是 `http://127.0.0.1:8790`。测试档用 `npm run dev:test`，数据库名换成 `orafo_test`，接口在 8791，网页在 5174。
 

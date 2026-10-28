@@ -1,12 +1,14 @@
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseEnvFile, serializeEnvFile } from "./lib/env-file.mjs";
+import { parseEnvFile } from "./lib/env-file.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const envPath = path.join(root, "backend", ".env.local");
+export const examplePath = path.join(root, "backend", ".env.example");
+const envDir = path.join(root, "backend", "envs");
 
 const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_", "ORAFO_DASHSCOPE_", "ORAFO_DICTATION_", "ORAFO_QWEN_IMAGE_", "ORAFO_AUDIO_MINIMAX_"];
 const MODEL_EXTRA = ["ORAFO_ALLOW_HTTP_PROVIDER"];
@@ -26,22 +28,55 @@ function isModelKey(key) {
   return MODEL_EXTRA.includes(key) || MODEL_PREFIXES.some((prefix) => key.startsWith(prefix));
 }
 
-export function initLocalEnv({ force = false } = {}) {
-  if (existsSync(envPath) && !force) return { created: false, models: 0 };
-  const password = randomBytes(32).toString("base64url");
-  const dataDir = path.join(root, "backend", ".data", "assets");
-  const values = {
+function exampleText() {
+  return existsSync(examplePath) ? readFileSync(examplePath, "utf8") : "";
+}
+
+export function missingExampleLines(existing, example) {
+  const present = parseEnvFile(existing);
+  const lines = [];
+  for (const raw of String(example).split(/\r?\n/)) {
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.startsWith("#") || !trimmed.includes("=")) continue;
+    const key = trimmed.slice(0, trimmed.indexOf("=")).trim();
+    if (!key || Object.hasOwn(present, key)) continue;
+    lines.push(trimmed);
+  }
+  return lines;
+}
+
+function replaceAssignment(text, key, value) {
+  const rendered = /[\s"'#]/.test(value) ? `${key}="${String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"` : `${key}=${value}`;
+  const pattern = new RegExp(`^${key}=.*$`, "m");
+  if (pattern.test(text)) return text.replace(pattern, rendered);
+  return `${text.replace(/\s*$/, "")}\n${rendered}\n`;
+}
+
+function generatedSecrets(password) {
+  return {
     POSTGRES_PASSWORD: password,
     DATABASE_URL: `postgres://orafo:${password}@127.0.0.1:55432/orafo?sslmode=disable`,
-    TEMPORAL_ADDRESS: "127.0.0.1:7240",
-    TEMPORAL_NAMESPACE: "default",
-    ORAFO_API_ADDR: "127.0.0.1:8790",
-    ORAFO_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174",
-    ORAFO_DATA_DIR: dataDir,
-    // Local HTTP keeps Secure off. Production behind a TLS-terminating proxy must set true;
-    // the API does not trust client X-Forwarded-Proto / Forwarded headers.
-    ORAFO_COOKIE_SECURE: "false",
+    ORAFO_DATA_DIR: path.join(root, "backend", ".data", "assets"),
   };
+}
+
+export function initLocalEnv({ force = false } = {}) {
+  const password = randomBytes(32).toString("base64url");
+  if (existsSync(envPath) && !force) {
+    const existing = readFileSync(envPath, "utf8");
+    const missing = missingExampleLines(existing, exampleText());
+    if (!missing.length) return { created: false, models: 0, added: [] };
+    const eol = existing.includes("\r\n") ? "\r\n" : "\n";
+    const prefix = existing.endsWith("\n") ? "" : eol;
+    writeFileSync(envPath, `${existing}${prefix}${eol}# 从 backend/.env.example 补上的缺项。示例兑换码和邮箱是假的。${eol}${missing.join(eol)}${eol}`);
+    return { created: false, models: 0, added: missing.map(line => line.slice(0, line.indexOf("=")).trim()) };
+  }
+  let text = exampleText();
+  if (!text.trim()) {
+    text = "# Local secrets for the Go backend. Never commit this file.\n";
+  }
+  for (const [key, value] of Object.entries(generatedSecrets(password))) text = replaceAssignment(text, key, value);
+  const values = parseEnvFile(text);
   const studio = containerEnv("orafo-studio-api-1");
   const graphic = containerEnv("orafo-private-graphic-v31-20261011-api");
   let models = 0;
@@ -55,32 +90,31 @@ export function initLocalEnv({ force = false } = {}) {
     values[key] = value;
     models += 1;
   }
-  const billingHints = [
-    "",
-    "# Dual billing (optional second track). Do not invent fake keys — fill when you have them.",
-    "# MiniMax: sk-cp- = Token Plan subscription; sk-api- = paygo. Existing ORAFO_*_API_KEY is classified by prefix.",
-    "# ORAFO_TEXT_PAYGO_API_KEY=",
-    "# ORAFO_IMAGE_PAYGO_API_KEY=",
-    "# ORAFO_ASR_PAYGO_API_KEY=",
-    "# ORAFO_VIDEO_SUBSCRIPTION_API_KEY=",
-    "# ORAFO_AUDIO_MINIMAX_PAYGO_API_KEY=",
-    "# DashScope Token Plan: sk-sp- on token-plan host only (never on dashscope.aliyuncs.com).",
-    "# ORAFO_DASHSCOPE_TOKEN_PLAN_API_KEY=",
-    "# ORAFO_DASHSCOPE_TOKEN_PLAN_ENDPOINT=https://token-plan.cn-beijing.maas.aliyuncs.com",
-    "# ORAFO_TTS_SUBSCRIPTION_MODEL=qwen-audio-3.0-tts-plus",
-    "# ORAFO_DICTATION_SUBSCRIPTION_MODEL=qwen-audio-3.0-asr-flash",
-  ].join("\n");
-  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n# ORAFO_COOKIE_SECURE=false keeps local HTTP cookies working; set true in production HTTPS / reverse-proxy deployments.\n" + serializeEnvFile(values) + billingHints + "\n", { encoding: "utf8" });
-  return { created: true, models };
+  for (const [key, value] of Object.entries(values)) {
+    if (parseEnvFile(text)[key] !== value) text = replaceAssignment(text, key, value);
+  }
+  writeFileSync(envPath, text.endsWith("\n") ? text : `${text}\n`, { encoding: "utf8" });
+  return { created: true, models, added: [] };
 }
 
 export function readLocalEnv() {
-  return parseEnvFile(readFileSync(envPath, "utf8"));
+  const values = {};
+  if (existsSync(envDir)) {
+    for (const name of readdirSync(envDir).filter(item => item.endsWith(".env") && !item.endsWith(".example")).sort()) {
+      Object.assign(values, parseEnvFile(readFileSync(path.join(envDir, name), "utf8")));
+    }
+  }
+  Object.assign(values, parseEnvFile(readFileSync(envPath, "utf8")));
+  if (values.ORAFO_DATA_DIR && !path.isAbsolute(values.ORAFO_DATA_DIR)) {
+    values.ORAFO_DATA_DIR = path.resolve(root, values.ORAFO_DATA_DIR);
+  }
+  return values;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const force = process.argv.includes("--force");
   const result = initLocalEnv({ force });
   if (result.created) console.log(`已写入 backend/.env.local，复制了 ${result.models} 个模型变量。`);
+  else if (result.added.length) console.log(`已把 ${result.added.length} 个示例缺项补进 backend/.env.local，未覆盖已有值。`);
   else console.log("backend/.env.local 已存在，未改动。需要重新生成时加 --force。");
 }

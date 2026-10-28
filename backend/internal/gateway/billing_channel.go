@@ -214,6 +214,16 @@ func firstNonEmpty(values ...string) string {
 	return ""
 }
 
+// exactEnvOrDefault keeps a configured model name byte-for-byte. Thinking and
+// capability checks require the precise MiniMax-M3 name, so surrounding spaces
+// stay invalid instead of being trimmed into a match.
+func exactEnvOrDefault(raw, fallback string) string {
+	if strings.TrimSpace(raw) == "" {
+		return fallback
+	}
+	return raw
+}
+
 func envOr(key, fallback string) string {
 	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
 		return v
@@ -245,7 +255,7 @@ func assignByClassification(track *DualTrack, ch Channel, preferPaygo bool) {
 func resolveMiniMaxTrack(prefix string, preferPaygo bool, defaultEndpoint, defaultModel string) DualTrack {
 	allowHTTP := os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"
 	endpoint := firstNonEmpty(os.Getenv(prefix+"_ENDPOINT"), defaultEndpoint)
-	model := firstNonEmpty(os.Getenv(prefix+"_MODEL"), defaultModel)
+	model := exactEnvOrDefault(os.Getenv(prefix+"_MODEL"), defaultModel)
 	primary := Channel{
 		Endpoint:  endpoint,
 		Model:     model,
@@ -258,7 +268,7 @@ func resolveMiniMaxTrack(prefix string, preferPaygo bool, defaultEndpoint, defau
 	if paygoKey := strings.TrimSpace(os.Getenv(prefix + "_PAYGO_API_KEY")); paygoKey != "" {
 		track.Paygo = Channel{
 			Endpoint:  firstNonEmpty(os.Getenv(prefix+"_PAYGO_ENDPOINT"), endpoint),
-			Model:     firstNonEmpty(os.Getenv(prefix+"_PAYGO_MODEL"), model),
+			Model:     exactEnvOrDefault(os.Getenv(prefix+"_PAYGO_MODEL"), model),
 			APIKey:    paygoKey,
 			AllowHTTP: allowHTTP,
 		}
@@ -266,7 +276,7 @@ func resolveMiniMaxTrack(prefix string, preferPaygo bool, defaultEndpoint, defau
 	if subKey := strings.TrimSpace(os.Getenv(prefix + "_SUBSCRIPTION_API_KEY")); subKey != "" {
 		track.Subscription = Channel{
 			Endpoint:  firstNonEmpty(os.Getenv(prefix+"_SUBSCRIPTION_ENDPOINT"), endpoint),
-			Model:     firstNonEmpty(os.Getenv(prefix+"_SUBSCRIPTION_MODEL"), model),
+			Model:     exactEnvOrDefault(os.Getenv(prefix+"_SUBSCRIPTION_MODEL"), model),
 			APIKey:    subKey,
 			AllowHTTP: allowHTTP,
 		}

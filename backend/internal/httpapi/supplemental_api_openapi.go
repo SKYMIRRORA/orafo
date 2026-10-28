@@ -57,11 +57,23 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 		"generationInFlightSlots": domain.Row{"type": "array", "items": domain.Row{"type": "string", "minLength": 1}, "uniqueItems": true, "description": "Current workspace generation operation IDs only; count equals generationInFlight in the same database observation. Not a reservation or permission to resend an original Run."},
 	}
 	schemas["BillingCapacityUsage"] = obj(usageProps, "tier", "name", "generationConcurrent", "generationPer10Min", "dictationConcurrent", "dictationPer10Min", "transcriptionConcurrent", "transcriptionPer10Min", "storageBytes", "storageBytesEffective", "members", "editors", "tokens", "tokenWrite", "inspectConcurrent", "memberCount", "editorCount", "pendingInvites", "tokenCount", "storageUsedBytes", "storageReservedBytes", "inspectInFlight", "generationInFlight", "generationInFlightSlots")
+	schemas["BillingPlanIntentRequest"] = obj(domain.Row{"tier": tier, "cycle": cycle}, "tier", "cycle")
+	schemas["BillingPlanIntent"] = obj(domain.Row{"tier": tier, "cycle": cycle, "updatedAt": stamp}, "tier", "cycle", "updatedAt")
 	schemas["BillingAccount"] = obj(domain.Row{
 		"subscription": nullable(ref("BillingSubscription")), "subscriptionCredits": credits, "topupCredits": credits, "balance": credits,
 		"orders": domain.Row{"type": "array", "items": ref("BillingOrder"), "maxItems": 50}, "plans": arr(ref("BillingPlan")), "paymentReady": boolSchema(), "checkoutBase": StringSchema(),
 		"capacity": ref("BillingCapacityUsage"), "capacities": arr(ref("BillingCapacity")), "unsubscribedCapacity": ref("BillingCapacity"),
-	}, "subscription", "subscriptionCredits", "topupCredits", "balance", "orders", "plans", "paymentReady", "checkoutBase", "capacity", "capacities", "unsubscribedCapacity")
+		"planIntent": nullable(ref("BillingPlanIntent")), "settledCredits": credits, "redemptionConfigured": boolSchema(),
+	}, "subscription", "subscriptionCredits", "topupCredits", "balance", "orders", "plans", "paymentReady", "checkoutBase", "capacity", "capacities", "unsubscribedCapacity", "planIntent", "settledCredits", "redemptionConfigured")
+	schemas["BillingRedemption"] = obj(domain.Row{"code": domain.Row{"type": "string", "minLength": 4, "maxLength": 32}}, "code")
+	schemas["BillingRedemptionResult"] = obj(domain.Row{"credits": credits, "expiresAt": stamp, "alreadyRedeemed": boolSchema()}, "credits", "expiresAt", "alreadyRedeemed")
+	schemas["AccountPreferences"] = obj(domain.Row{
+		"appearance":    domain.Row{"type": "string", "enum": []string{"dark", "light"}},
+		"watermarkShow": boolSchema(), "watermarkText": domain.Row{"type": "string", "minLength": 1, "maxLength": 8},
+		"pluginIds":     domain.Row{"type": "array", "items": domain.Row{"type": "string"}, "uniqueItems": true},
+		"budgetEnabled": boolSchema(), "budgetThreshold": domain.Row{"type": "integer", "minimum": 1, "maximum": 10000000},
+		"generation": domain.Row{"type": "string", "enum": []string{"manual", "automatic"}},
+	}, "appearance", "watermarkShow", "watermarkText", "pluginIds", "budgetEnabled", "budgetThreshold", "generation")
 	subscription := obj(domain.Row{"requestKey": UUIDSchema(), "kind": domain.Row{"const": "subscription", "type": "string"}, "tier": tier, "cycle": cycle, "credits": intSchema()}, "requestKey", "kind", "tier", "cycle")
 	topup := obj(domain.Row{"requestKey": UUIDSchema(), "kind": domain.Row{"const": "topup", "type": "string"}, "tier": StringSchema(), "cycle": StringSchema(), "credits": domain.Row{"type": "integer", "minimum": 10000, "maximum": 5000000, "multipleOf": 1000}}, "requestKey", "kind", "credits")
 	schemas["BillingPurchase"] = domain.Row{"oneOf": []domain.Row{subscription, topup}, "description": "Stable requestKey is workspace-scoped idempotency identity. Subscription ignores credits; topup ignores tier/cycle. Topup price is computed from current membership. Creation never marks an order paid."}
@@ -86,7 +98,18 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 		"credits": credits, "estimate": boolSchema(), "lines": arr(ref("BillingQuoteLine")),
 	}, "version", "credits", "estimate", "lines")
 	schemas["BillingQuoteRequest"] = obj(domain.Row{"items": domain.Row{"type": "array", "minItems": 1, "maxItems": 200, "items": ref("BillingQuoteItem")}}, "items")
-	paths["/billing"] = domain.Row{"get": operation("Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability", "BillingAccount")}
+	paths["/billing"] = domain.Row{"get": operation("Read workspace subscription, granted balances, latest 50 orders, membership capacity, settled credits, plan intent and checkout availability", "BillingAccount")}
+	redeem := operation("Redeem a configured code into top-up credits for the current workspace; the same code is not granted twice", "BillingRedemptionResult")
+	redeem["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingRedemption")}}}
+	redeemResponses := redeem["responses"].(domain.Row)
+	redeemResponses["503"] = response("Redeem catalog is not configured", ref("Error"))
+	paths["/billing/redemptions"] = domain.Row{"post": redeem}
+	intent := operation("Schedule the membership tier to buy after the current subscription expires; this does not charge or replace the active plan", "BillingPlanIntent")
+	intent["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingPlanIntentRequest")}}}
+	paths["/billing/plan-intent"] = domain.Row{"put": intent, "delete": operation("Clear the scheduled membership tier", "SupplementalOperationOK")}
+	paths["/account/preferences"] = domain.Row{"get": operation("Read appearance, watermark, built-in connection notes, budget reminder and generation mode for the current account", "AccountPreferences"), "put": operation("Save those preferences for the current account and workspace", "AccountPreferences")}
+	putPrefs := paths["/account/preferences"].(domain.Row)["put"].(domain.Row)
+	putPrefs["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("AccountPreferences")}}}
 	quote := operation("Quote the credits a confirmed generation will freeze, without reserving them", "BillingQuote")
 	quote["description"] = "Uses the configured provider models and the published price list. Speech credits are an estimate of one billing unit per character. This call does not create a hold. Session writes require X-CSRF-Token. An unpriced model returns price_unavailable and must not be sent."
 	quote["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingQuoteRequest"), "example": domain.Row{"items": []domain.Row{{"modality": "image", "calls": 2}}}}}}

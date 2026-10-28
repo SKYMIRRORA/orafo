@@ -124,7 +124,7 @@
   .asset-detail-heading { padding:20px 45px 18px 20px!important; }
   .asset-detail-heading h2 { font-size:18px; }
   .asset-detail-preview { min-height:200px; padding:20px; }
-  .asset-detail-preview>img,.asset-detail-preview>video { max-height:42vh; }
+  .asset-detail-preview>img,.asset-detail-preview>video,.asset-detail-preview>.asset-artwork-frame>img,.asset-detail-preview>.asset-artwork-frame>video { max-height:42vh; }
   .asset-detail-text { max-height:42vh; }
   .asset-detail-properties { max-height:none; overflow:visible; padding:20px; }
   .asset-detail-actions>* { min-height:44px; }
@@ -139,3 +139,6 @@
 }
 .asset-preview-dialog .asset-detail-actions a.secondary-button{min-height:44px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center}
 :is(.asset-preview-dialog,.asset-reuse-dialog,.asset-management-preview,.asset-management-confirm,.asset-trash-dialog) [data-slot="dialog-close"]{min-width:44px;min-height:44px;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center}
+.asset-artwork-frame{position:relative;width:100%;display:flex;align-items:center;justify-content:center}
+.asset-detail-preview>.asset-artwork-frame>img,.asset-detail-preview>.asset-artwork-frame>video{width:100%;max-height:62vh;object-fit:contain}
+.asset-ai-mark{position:absolute;right:12px;bottom:12px;z-index:1;padding:2px 8px;border-radius:999px;background:#0008;color:#fff;font-size:12px;line-height:18px;pointer-events:none}

@@ -46,8 +46,27 @@ func (s *Server) registerBilling(r chi.Router) {
 			a["capacity"] = usage
 			a["capacities"] = data.CapacityCatalog()
 			a["unsubscribedCapacity"] = data.UnsubscribedCapacity()
+			intent, err := s.Store.PlanIntent(r.Context(), p.WorkspaceID)
+			if err != nil {
+				fail(w, r, err)
+				return
+			}
+			settled, err := s.Store.SettledCredits(r.Context(), p.WorkspaceID)
+			if err != nil {
+				fail(w, r, err)
+				return
+			}
+			catalog, catalogErr := data.ParseRedeemCatalog(os.Getenv("ORAFO_REDEEM_CODES"))
+			a["planIntent"] = intent
+			a["settledCredits"] = settled
+			a["redemptionConfigured"] = catalogErr == nil && len(catalog) > 0
 			respond(w, 200, a)
 		})
+		r.Post("/billing/redemptions", s.redeemCode)
+		r.Put("/billing/plan-intent", s.savePlanIntent)
+		r.Delete("/billing/plan-intent", s.clearPlanIntent)
+		r.Get("/account/preferences", s.accountPreferences)
+		r.Put("/account/preferences", s.saveAccountPreferences)
 		r.Post("/billing/orders", func(w http.ResponseWriter, r *http.Request) {
 			p, _ := Principal(r)
 			var in data.BillingPurchase

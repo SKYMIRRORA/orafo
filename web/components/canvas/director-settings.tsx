@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Info, Pencil, SlidersHorizontal, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { budgetNotice, persistAccountControls, pullAccountPreferences, readAccountControls, subscribeAccountControls, DEFAULT_ACCOUNT_CONTROLS } from '@/lib/orafo/account-controls';
+import { getBilling } from '@/lib/orafo/billing';
 import { getDirectorNotificationPermission, prepareDirectorSound, readDirectorSettings, requestDirectorNotifications, saveDirectorSettings, subscribeDirectorSettings, type DirectorSettings as Settings } from '@/lib/orafo/director-settings';
 import { useDirectorNotifications } from '@/lib/orafo/use-director-notifications';
 import './director-settings.css';
@@ -17,6 +19,11 @@ function Toggle({ label, description, checked, disabled, onToggle }: { label: st
 export function DirectorSettings({ projectId, branchId, projectTitle }: { projectId: string; branchId?: string; projectTitle: string }) {
  const [open, setOpen] = useState(false);
  const settings = useSyncExternalStore(subscribeDirectorSettings, readDirectorSettings, () => DEFAULTS);
+ const controls = useSyncExternalStore(subscribeAccountControls, readAccountControls, () => DEFAULT_ACCOUNT_CONTROLS);
+ const [balance, setBalance] = useState<number | null>(null);
+ const [balanceError, setBalanceError] = useState(false);
+ const [editingThreshold, setEditingThreshold] = useState(false);
+ const [thresholdDraft, setThresholdDraft] = useState('');
  const [permission, setPermission] = useState(getDirectorNotificationPermission);
  const [pending, setPending] = useState(false);
  const [message, setMessage] = useState('');
@@ -25,6 +32,7 @@ export function DirectorSettings({ projectId, branchId, projectTitle }: { projec
  const notificationsOn = settings.browserNotifications && permission === 'granted';
  const soundSupported = typeof window !== 'undefined' && ('AudioContext' in window || 'webkitAudioContext' in window);
  useDirectorNotifications({ projectId, branchId: branchId ?? '', projectTitle, enabled: notificationsOn });
+ useEffect(() => { void pullAccountPreferences().catch(() => undefined); }, []);
 
  useEffect(() => {
   const refresh = () => setPermission(getDirectorNotificationPermission());
@@ -39,6 +47,21 @@ export function DirectorSettings({ projectId, branchId, projectTitle }: { projec
   const frame = requestAnimationFrame(() => close.current?.focus({ preventScroll: true }));
   return () => cancelAnimationFrame(frame);
  }, [open]);
+ useEffect(() => {
+  if (!controls.budget.enabled) return;
+  let current = true;
+  setBalanceError(false);
+  void getBilling().then(account => {
+    if (!current) return;
+    if (typeof account.settledCredits !== 'number') { setBalance(null); return; }
+    setBalance(account.settledCredits);
+    if (account.settledCredits < controls.budget.threshold) return;
+    const key = `orafo:budget-notice:${controls.budget.threshold}:${account.settledCredits}`;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* The toast still appears in this view. */ }
+    toast.message(budgetNotice(account.settledCredits, controls.budget.threshold, true));
+  }).catch(() => { if (current) { setBalance(null); setBalanceError(true); } });
+  return () => { current = false; };
+ }, [controls.budget.enabled, controls.budget.threshold]);
  // A saved sound preference still needs a gesture in a fresh browser page.
  useEffect(() => {
   if (!notificationsOn || !settings.notificationSound) return;
@@ -63,6 +86,15 @@ export function DirectorSettings({ projectId, branchId, projectTitle }: { projec
   } catch { setMessage('通知没有开启，可以再试一次。'); }
   finally { pendingRef.current = false; setPending(false); }
  };
+ const saveControls = (next: typeof controls) => {
+  void persistAccountControls(next).then(saved => { if (!saved) toast.message('偏好已留在本机，服务器尚未保存'); });
+ };
+ const commitThreshold = () => {
+  const value = Number(thresholdDraft);
+  if (!Number.isInteger(value) || value < 1 || value > 10_000_000) { toast.message('阈值须为 1 到 10000000 的整数'); return; }
+  saveControls({ ...readAccountControls(), budget: { ...readAccountControls().budget, threshold: value } });
+  setEditingThreshold(false);
+ };
  const toggleSound = async () => {
   if (settings.notificationSound) { save({ ...settings, notificationSound: false }); return; }
   if (!await prepareDirectorSound()) { setMessage('浏览器暂时无法播放提示音，可以再试一次。'); return; }
@@ -76,12 +108,12 @@ export function DirectorSettings({ projectId, branchId, projectTitle }: { projec
    <header className="director-settings-heading"><DialogTitle>创作助手全局设置</DialogTitle><DialogClose asChild><button ref={close} type="button" aria-label="关闭全局设置"><X size={21} /></button></DialogClose></header>
    <DialogDescription className="sr-only">创作协作、积分预算及此浏览器的任务通知设置。通知在本工作台页面打开时生效。</DialogDescription>
    <div className="director-settings-body">
-   <div className="director-settings-notice"><Info size={20} aria-hidden="true" /><p>生成已按价目冻结积分。项目积分预算提醒仍不可用。</p></div>
+   <div className="director-settings-notice"><Info size={20} aria-hidden="true" /><p>{balanceError && controls.budget.enabled ? '预算提醒已打开，这次没有读到已结算积分。可以关闭后再打开重试。本次生成仍要单独确认报价。' : budgetNotice(balance, controls.budget.threshold, controls.budget.enabled)}</p></div>
    <section className="director-settings-section" aria-labelledby="director-collaboration-heading">
     <h3 id="director-collaboration-heading">协作模式</h3>
-    <div className="director-settings-row"><div><strong>自动生成图片/视频/音频/剧本</strong><p id="director-auto-description">当前生成由输入框与节点工具发起，暂不支持连续自动生成。</p><small>尚未接入</small></div><Toggle label="自动生成图片/视频/音频/剧本" description="director-auto-description" checked={false} disabled /></div>
-    <div className="director-settings-row"><div><strong>积分预算管理</strong><p id="director-budget-description">积分消耗统计尚未接入，暂不能按项目累计消耗提醒。</p></div><Toggle label="积分预算管理" description="director-budget-description" checked={false} disabled /></div>
-    <div className="director-settings-threshold"><strong>提醒阈值设置</strong><div aria-label="积分预算阈值"><span>1000</span><button type="button" aria-label="编辑积分预算阈值" title="积分消耗统计接入后开放" disabled><Pencil size={16} /></button></div></div>
+    <div className="director-settings-row"><div><strong>自动生成图片/视频/音频/剧本</strong><p id="director-auto-description">打开后，创作输入可以选择自动生成。每次仍先显示报价，确认后才冻结积分，不会连续扣费。</p></div><Toggle label="自动生成图片/视频/音频/剧本" description="director-auto-description" checked={controls.generation === 'automatic'} onToggle={() => saveControls({ ...readAccountControls(), generation: readAccountControls().generation === 'automatic' ? 'manual' : 'automatic' })} /></div>
+    <div className="director-settings-row"><div><strong>积分预算管理</strong><p id="director-budget-description">对照本周期已结算积分提醒。账本没有按项目分开的消耗，生成仍要单独确认报价。</p></div><Toggle label="积分预算管理" description="director-budget-description" checked={controls.budget.enabled} onToggle={() => { const current = readAccountControls(); saveControls({ ...current, budget: { ...current.budget, enabled: !current.budget.enabled } }); setEditingThreshold(false); }} /></div>
+    <div className="director-settings-threshold"><strong>提醒阈值设置</strong><div aria-label="积分预算阈值">{editingThreshold ? <input autoFocus aria-label="积分预算阈值" inputMode="numeric" value={thresholdDraft} onChange={event => setThresholdDraft(event.target.value)} onBlur={commitThreshold} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); commitThreshold(); } }} /> : <span>{controls.budget.threshold}</span>}<button type="button" aria-label="编辑积分预算阈值" title={controls.budget.enabled ? '修改已结算积分提醒阈值' : '先打开积分预算管理'} disabled={!controls.budget.enabled} onClick={() => { setThresholdDraft(String(readAccountControls().budget.threshold)); setEditingThreshold(true); }}><Pencil size={16} /></button></div></div>
    </section>
    <section className="director-settings-section director-settings-notifications" aria-labelledby="director-notification-heading">
     <h3 id="director-notification-heading">通知设置</h3>

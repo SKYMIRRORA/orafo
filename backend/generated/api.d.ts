@@ -4,6 +4,174 @@
  */
 
 export interface paths {
+    "/account/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read appearance, watermark, built-in connection notes, budget reminder and generation mode for the current account */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountPreferences"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Save those preferences for the current account and workspace */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AccountPreferences"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountPreferences"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectID}/story-method/source-preview": {
         parameters: {
             query?: never;
@@ -2439,7 +2607,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability */
+        /** Read workspace subscription, granted balances, latest 50 orders, membership capacity, settled credits, plan intent and checkout availability */
         get: {
             parameters: {
                 query?: never;
@@ -2815,6 +2983,174 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/plan-intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Schedule the membership tier to buy after the current subscription expires; this does not charge or replace the active plan */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BillingPlanIntentRequest"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingPlanIntent"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Clear the scheduled membership tier */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplementalOperationOK"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/quote": {
         parameters: {
             query?: never;
@@ -2907,6 +3243,109 @@ export interface paths {
                 };
                 /** @description Internal operation failure */
                 500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Redeem a configured code into top-up credits for the current workspace; the same code is not granted twice */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BillingRedemption"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingRedemptionResult"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Redeem catalog is not configured */
+                503: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -62645,6 +63084,17 @@ export interface components {
             /** @enum {string} */
             scope: "read" | "write";
         };
+        AccountPreferences: {
+            /** @enum {string} */
+            appearance: "dark" | "light";
+            budgetEnabled: boolean;
+            budgetThreshold: number;
+            /** @enum {string} */
+            generation: "manual" | "automatic";
+            pluginIds: string[];
+            watermarkShow: boolean;
+            watermarkText: string;
+        };
         /** @description Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement. */
         AgentMediaAdmitRequest: {
             inputDigest: string;
@@ -64886,7 +65336,11 @@ export interface components {
             checkoutBase: string;
             orders: components["schemas"]["BillingOrder"][];
             paymentReady: boolean;
+            planIntent: components["schemas"]["BillingPlanIntent"] | null;
             plans: components["schemas"]["BillingPlan"][];
+            redemptionConfigured: boolean;
+            /** Format: int64 */
+            settledCredits: number;
             subscription: components["schemas"]["BillingSubscription"] | null;
             /** Format: int64 */
             subscriptionCredits: number;
@@ -65012,6 +65466,20 @@ export interface components {
             /** Format: int64 */
             yearFen: number;
         };
+        BillingPlanIntent: {
+            /** @enum {string} */
+            cycle: "month" | "year";
+            /** @enum {string} */
+            tier: "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        BillingPlanIntentRequest: {
+            /** @enum {string} */
+            cycle: "month" | "year";
+            /** @enum {string} */
+            tier: "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+        };
         /** @description Stable requestKey is workspace-scoped idempotency identity. Subscription ignores credits; topup ignores tier/cycle. Topup price is computed from current membership. Creation never marks an order paid. */
         BillingPurchase: {
             /** Format: int64 */
@@ -65071,6 +65539,16 @@ export interface components {
         };
         BillingQuoteRequest: {
             items: components["schemas"]["BillingQuoteItem"][];
+        };
+        BillingRedemption: {
+            code: string;
+        };
+        BillingRedemptionResult: {
+            alreadyRedeemed: boolean;
+            /** Format: int64 */
+            credits: number;
+            /** Format: date-time */
+            expiresAt: string;
         };
         BillingSubscription: {
             /** @enum {string} */
@@ -116590,7 +117068,7 @@ export interface components {
             id: string;
             missing: boolean;
             /** @enum {string} */
-            modality: "image" | "video" | "audio" | "text" | "dictation" | "transcription";
+            modality: "image" | "video" | "audio" | "text" | "dictation" | "transcription" | "decision";
             name: string;
             nameRule: number;
             patterns?: string[];
@@ -133506,6 +133984,8 @@ export interface components {
             schemaVersion: number;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_ManagedModel: {
+            activeBilling?: string;
+            billingModes?: string[] | null;
             boundChannels: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_BoundChannel"][] | null;
             endpoints: string[] | null;
             id: string;

@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { StudioCompose } from '@/components/canvas/media-studio';
+import { DEFAULT_ACCOUNT_CONTROLS, persistAccountControls, readAccountControls, subscribeAccountControls, type GenerationPermission } from '@/lib/orafo/account-controls';
 import { composerGeneration, getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
@@ -164,6 +165,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  }, [mentionOpen]);
  const [audioModelId, setAudioModelId] = useState<string>();
  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+ const accountControls = useSyncExternalStore(subscribeAccountControls, readAccountControls, () => DEFAULT_ACCOUNT_CONTROLS);
  const models = useModelCatalog();
  const studioModel = props.studio === 'audio' ? audioModelId : props.studio ? savedModels[props.studio] : undefined;
  useEffect(() => { setAudioModelId(undefined); }, [props.studio]);
@@ -383,6 +385,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
    {references.length > 0 && <div className="workspace-cited" aria-label="节点引用">{references.map(item => <button type="button" key={item.id} onClick={() => props.onMention?.(item.id)}><small>{nodeLabels[item.kind]}</small><span>{item.title}</span></button>)}</div>}
   </div>}
   {!props.initial && props.kind !== 'script' && props.generateBlocked && <p className="workspace-capability-note">{props.generateBlocked}</p>}
+  {accountControls.generation === 'automatic' && <p className="workspace-capability-note" role="status">自动准备已打开：发送后仍会先询问本次报价，确认后才冻结积分。</p>}
   {props.studio ? <StudioCompose kind={props.studio} value={props.instruction} onChange={props.onInstruction} onSubmit={request => props.onStudioSubmit?.(request)} ratio={props.ratio} onRatio={props.onRatio} canDictate={props.canDictate} busy={props.busy} models={models} modelId={studioModel} onModel={id => { if (props.studio === 'image' || props.studio === 'video') writeComposerModel(props.studio, id); else setAudioModelId(id); }} focusToken={props.focusToken} /> : <form className="workspace-chat-compose" onSubmit={event => { event.preventDefault(); if (mentionOpen) return; if (ready) props.onSend(); }}>
    {mentionOpen && <div id="workspace-mentions" className="workspace-mention" role="listbox" aria-label="引用节点">
     {mentions.length === 0 ? <p>没有名称相符的节点</p> : mentions.map((item, index) => <button type="button" role="option" aria-selected={index === Math.min(mentionIndex, mentions.length - 1)} key={item.id} onMouseDown={event => event.preventDefault()} onClick={() => pickMention(item)}><small>{nodeLabels[item.kind]}</small><span>{item.title || '未命名'}</span></button>)}
@@ -413,11 +416,11 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
        <DropdownMenuItem className="workspace-compose-menu-item" disabled={props.busy} onSelect={() => { composeActionFocus.current = 'skill'; setSkillOpen(true); }}>选择技能</DropdownMenuItem>
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onProgress}>查看制作进度</DropdownMenuItem>
        <DropdownMenuLabel className="workspace-compose-menu-label">生成权限</DropdownMenuLabel>
-       <DropdownMenuRadioGroup value="manual" aria-label="生成权限">
+       <DropdownMenuRadioGroup value={accountControls.generation} aria-label="生成权限" onValueChange={value => { if (props.busy || (value !== 'manual' && value !== 'automatic')) return; void persistAccountControls({ ...readAccountControls(), generation: value as GenerationPermission }); }}>
         <DropdownMenuRadioItem value="manual" className="workspace-compose-menu-item" disabled={props.busy}>
          <Hand size={15} /><span><strong>{composerGeneration.manual.title}</strong><small>{composerGeneration.manual.detail}</small></span>
         </DropdownMenuRadioItem>
-        <DropdownMenuRadioItem value="automatic" className="workspace-compose-menu-item" disabled={!composerGeneration.automatic.enabled} title={composerGeneration.automatic.detail}>
+        <DropdownMenuRadioItem value="automatic" className="workspace-compose-menu-item" disabled={props.busy || !composerGeneration.automatic.enabled} title={composerGeneration.automatic.detail}>
          <RefreshCw size={15} /><span><strong>{composerGeneration.automatic.title}</strong><small>{composerGeneration.automatic.detail}</small></span>
         </DropdownMenuRadioItem>
        </DropdownMenuRadioGroup>

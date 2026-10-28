@@ -327,7 +327,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
         </div>
       ) : null}
       <div className="film-timeline-content" data-draft-scroll="timeline-content">
-      {!view ? <p className="film-wait">时间线暂未读出</p> : (
+      {!view ? <p className="film-wait">时间线暂未读出。{onRecovered && <button type="button" disabled={incomingBusy} onClick={() => { void onRecovered().catch(() => setNotice("时间线没有重新读出。这次读取不会改片段。")); }}>重新读取时间线</button>}</p> : (
         <div className="film-lanes">
           {(view.tracks ?? []).filter(track => track.kind === "video" || track.kind === "audio").map(track => {
             const kind = track.kind === "audio" ? "narration" : "picture";

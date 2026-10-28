@@ -108,6 +108,58 @@
         ],
         "type": "object"
       },
+      "AccountPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "appearance": {
+            "enum": [
+              "dark",
+              "light"
+            ],
+            "type": "string"
+          },
+          "budgetEnabled": {
+            "type": "boolean"
+          },
+          "budgetThreshold": {
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "generation": {
+            "enum": [
+              "manual",
+              "automatic"
+            ],
+            "type": "string"
+          },
+          "pluginIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "watermarkShow": {
+            "type": "boolean"
+          },
+          "watermarkText": {
+            "maxLength": 8,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "appearance",
+          "watermarkShow",
+          "watermarkText",
+          "pluginIds",
+          "budgetEnabled",
+          "budgetThreshold",
+          "generation"
+        ],
+        "type": "object"
+      },
       "AgentMediaAdmitRequest": {
         "additionalProperties": false,
         "description": "Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement.",
@@ -9018,11 +9070,29 @@
           "paymentReady": {
             "type": "boolean"
           },
+          "planIntent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingPlanIntent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "plans": {
             "items": {
               "$ref": "#/components/schemas/BillingPlan"
             },
             "type": "array"
+          },
+          "redemptionConfigured": {
+            "type": "boolean"
+          },
+          "settledCredits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
           },
           "subscription": {
             "anyOf": [
@@ -9059,7 +9129,10 @@
           "checkoutBase",
           "capacity",
           "capacities",
-          "unsubscribedCapacity"
+          "unsubscribedCapacity",
+          "planIntent",
+          "settledCredits",
+          "redemptionConfigured"
         ],
         "type": "object"
       },
@@ -9460,6 +9533,65 @@
         ],
         "type": "object"
       },
+      "BillingPlanIntent": {
+        "additionalProperties": false,
+        "properties": {
+          "cycle": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "chenghuai",
+              "yishi",
+              "yufeng",
+              "lingxu",
+              "yuhua"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "cycle",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "BillingPlanIntentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cycle": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "type": "string"
+          },
+          "tier": {
+            "enum": [
+              "chenghuai",
+              "yishi",
+              "yufeng",
+              "lingxu",
+              "yuhua"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "cycle"
+        ],
+        "type": "object"
+      },
       "BillingPurchase": {
         "description": "Stable requestKey is workspace-scoped idempotency identity. Subscription ignores credits; topup ignores tier/cycle. Topup price is computed from current membership. Creation never marks an order paid.",
         "oneOf": [
@@ -9686,6 +9818,43 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "BillingRedemption": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "minLength": 4,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "BillingRedemptionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "alreadyRedeemed": {
+            "type": "boolean"
+          },
+          "credits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credits",
+          "expiresAt",
+          "alreadyRedeemed"
         ],
         "type": "object"
       },
@@ -217293,7 +217462,8 @@
               "audio",
               "text",
               "dictation",
-              "transcription"
+              "transcription",
+              "decision"
             ],
             "type": "string"
           },
@@ -284971,6 +285141,22 @@
       "RuntimeWorkflowSource_orafo_internal_gateway_ManagedModel": {
         "additionalProperties": false,
         "properties": {
+          "activeBilling": {
+            "type": "string"
+          },
+          "billingModes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "boundChannels": {
             "anyOf": [
               {
@@ -339724,6 +339910,168 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/account/preferences": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPreferences"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Read appearance, watermark, built-in connection notes, budget reminder and generation mode for the current account"
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountPreferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPreferences"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Save those preferences for the current account and workspace"
+      }
+    },
     "/api/v1/projects/{projectID}/story-method/source-preview": {
       "parameters": [],
       "post": {
@@ -342158,7 +342506,7 @@
             "description": "Internal operation failure"
           }
         },
-        "summary": "Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability"
+        "summary": "Read workspace subscription, granted balances, latest 50 orders, membership capacity, settled credits, plan intent and checkout availability"
       }
     },
     "/billing/orders": {
@@ -342447,6 +342795,168 @@
         "summary": "Fulfill a pending order after payment-service HMAC verification"
       }
     },
+    "/billing/plan-intent": {
+      "delete": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplementalOperationOK"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Clear the scheduled membership tier"
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingPlanIntentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPlanIntent"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Schedule the membership tier to buy after the current subscription expires; this does not charge or replace the active plan"
+      }
+    },
     "/billing/quote": {
       "post": {
         "description": "Uses the configured provider models and the published price list. Speech credits are an estimate of one billing unit per character. This call does not create a hold. Session writes require X-CSRF-Token. An unpriced model returns price_unavailable and must not be sent.",
@@ -342541,6 +343051,103 @@
           }
         },
         "summary": "Quote the credits a confirmed generation will freeze, without reserving them"
+      }
+    },
+    "/billing/redemptions": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingRedemption"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRedemptionResult"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Redeem catalog is not configured"
+          }
+        },
+        "summary": "Redeem a configured code into top-up credits for the current workspace; the same code is not granted twice"
       }
     },
     "/cache/bootstrap": {

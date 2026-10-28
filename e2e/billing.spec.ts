@@ -313,8 +313,11 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await page.reload();await page.getByRole('button',{name:'会员中心',exact:true}).click();
  await expect(dialog.locator('.membership-plan')).toHaveCount(5);
  await expect(dialog.locator('.membership-plan[data-tier="lingxu"]').getByRole('button',{name:'当前方案',exact:true})).toBeDisabled();
- await expect(dialog.getByRole('button',{name:'暂不可换档',exact:true})).toHaveCount(4);
- for(const button of await dialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeDisabled();
+ await expect(dialog.getByRole('button',{name:'查看换档说明',exact:true})).toHaveCount(4);
+ const purchasesBeforeHold=state.purchases.length;
+ await dialog.getByRole('button',{name:'查看换档说明',exact:true}).first().click();
+ await expect(dialog).toContainText('不会创建换档订单');
+ expect(state.purchases).toHaveLength(purchasesBeforeHold);
  await dialog.getByRole('button',{name:'积分加油包',exact:true}).click();
  for(const button of await dialog.locator('.topup-card .billing-buy').all()) await expect(button).toBeEnabled();
  const memberContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
@@ -326,7 +329,9 @@ test('membership and topup checkout, cancellation and responsive layout',async({
   const memberDialog=member.getByRole('dialog',{name:'会员与积分中心'});
   await expect(memberDialog.locator('.membership-plan')).toHaveCount(5);
   await expect(memberDialog.getByRole('button',{name:'由所有者购买',exact:true})).toHaveCount(5);
-  for(const button of await memberDialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeDisabled();
+  for(const button of await memberDialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeEnabled();
+  await memberDialog.getByRole('button',{name:'由所有者购买',exact:true}).first().click();
+  await expect(memberDialog).toContainText('只有工作室所有者可以购买会员');
   await memberDialog.getByRole('button',{name:'积分加油包',exact:true}).click();
   await expect(memberDialog.locator('.topup-card')).toHaveCount(7);
   for(const button of await memberDialog.locator('.topup-card .billing-buy').all()) await expect(button).toBeDisabled();
