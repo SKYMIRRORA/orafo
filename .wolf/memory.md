@@ -1631,3 +1631,7 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-28T07:06:42.124Z | G主线双ref回读，排程门拒错误交付指针，改指包含source记录的48f | docs/handoffs/R-1026-08-user-management.md | 保source9c49和全部真实验证，最后准确新CI待核，无共享部署 | 未统计 |
 
 | 2026-10-28T07:28:59.415Z | I PG33/Linux19+6实过后联系投递期限门失败，源4ff真红绿修 | docs/handoffs/R-1026-08-user-management.md | 全投递包/关键各100次/Go build过，最终新CI待核，未共享部署 | 未统计 |
+
+| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
+
+| 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |

@@ -1532,3 +1532,6 @@ budget_tokens: 2000
 - [2026-10-27 R08生命周期] 关闭后重开不能只按账号scope判旧回调；每个open lifetime须独立frame和Dialog primitive。退休root/saved-close不能关后继，当前pending仍可关闭。受控两红绿不等于自然复现Linux失败。PG真实等待专项独立调用保原3m与33/0skip总门，不以扩超时掩容量。
 
 - [2026-10-28 R08投递] ctx.Err()==nil不证明Deadline尚未到。发送入口/派发前核实际deadline，保持发送后unknown，不以sleep、延时等待context回调或重试来修取消测试；真实发送通道默认仍关。
+
+
+- [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。

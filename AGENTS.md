@@ -557,3 +557,6 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-27，R-1026-08：每次打开成员/密钥窗口独立生命周期，退休关闭/保存回调不得清新窗口。当前核身份窗口仍可主动关闭。到期PG可独立调用但保33必跑/0skip与原包超时，CI失败现场须留证，不借本地绿色冒远端已过。
 
 - 2026-10-28，R-1026-08投递截止：socket deadline可能先于ctx取消回调，发送前同时核实际deadline/ctx.Err；已传DATA后的unknown和受理分类保持，不自动重发。原取消测试和真实TLS/零外发门不削，源码交付不当共享服务已修。
+
+
+- 2026-10-28，R-1023-07会话防丢接续：原岗位配置/双来源/本地工具已合主线，不重放旧682/96包；会话换代不得将原pending误记rejected或用新身份发旧请求。独立最小修复，CLI唯一共享发布，原费用/采用/unknown与后到WIP保持。
