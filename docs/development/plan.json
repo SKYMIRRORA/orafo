@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T13:40:58.873Z",
+  "updatedAt": "2026-10-28T16:23:28.787Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -1285,14 +1285,6 @@
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     },
     {
-      "ref": "refs/remotes/origin/master",
-      "commit": "2b18ba789cf671121b59a041fd09ed12c344de01",
-      "disposition": "integrated",
-      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
-      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
-    },
-    {
       "ref": "refs/heads/codex/archive-publication-recovery-20261025",
       "commit": "a0e3535fea6556679b6c815a08872e8d80168be8",
       "machine": "DESKTOP-N1GVQUH",
@@ -2126,6 +2118,22 @@
       "reviewedAt": "2026-10-28T13:03:32.674Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
       "reason": "Entire53-path restored-WIP/main increment reviewed and normally merged. Recover7 actual requirement IDs and genuine developer gate/model/upload additions; explicitly preserve later R08/v2/7e and9+3 operation records/security evidence instead of old-stash deletion. Whole body/source/route regressions are repaired and final r8+Go checks pass; original files remain in Git history, no shared deploy inferred."
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/unfinished-controls-addf",
+      "commit": "ffedef173b5efba138840879dd965e8f33ddc484",
+      "disposition": "integrated",
+      "reason": "正常merge实际保祖先，逐文件审后到模型/环境/周期与R10；保原单通道/SDK生产边界、CAS/unknown/草稿。r12检查点28ba与本次新组合分别留证，未恢复旧WIP回退或伪共享部署。",
+      "reviewedAt": "2026-10-28T16:18:20.166Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+    },
+    {
+      "ref": "refs/remotes/origin/master",
+      "commit": "68fd53ca06ed5184034769f8302a767e14322439",
+      "disposition": "integrated",
+      "reason": "正常merge实际保祖先，逐文件审后到模型/环境/周期与R10；保原单通道/SDK生产边界、CAS/unknown/草稿。r12检查点28ba与本次新组合分别留证，未恢复旧WIP回退或伪共享部署。",
+      "reviewedAt": "2026-10-28T16:18:20.166Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     }
   ],
   "tasks": [
@@ -2173,14 +2181,14 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，最终完整Node208/CLI385实通过，4原条件skip保持。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
-      "updatedAt": "2026-10-28T13:40:58.873Z",
+      "nextAction": "已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
-      "reviewBy": "2026-10-29T13:03:32.688Z"
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "reviewBy": "2026-10-29T16:18:20.166Z"
     },
     {
       "id": "compact-composer",
@@ -2232,7 +2240,7 @@
       "machine": "当前电脑/对应部署机",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "唯一CLI已有actual833/head140上线、原数据保全与GET恢复证据；旧C4/c91不再作为新候选，公共C4564含net0.62和完整迁移证明。后到6d与新141/页面须从fresh冻结的兼容闭包准备/验证/apply，保原WIP/Run/unknown。当前实际binary/manifest/扫描、稳定、双身份与业务链分别核，不要求重复批准原已获窗口，不接管他任务。",
+      "nextAction": "唯一CLI已有actual833/head140上线、原数据保全与GET恢复证据；旧C4/c91不再作为新候选，公共C4564含net0.62和完整迁移证明。后到6d与新141/142/143与页面须从fresh冻结的兼容闭包准备/验证/apply，保原WIP/Run/unknown。当前实际binary/manifest/扫描、稳定、双身份与业务链分别核，不要求重复批准原已获窗口，不接管他任务。",
       "updatedAt": "2026-10-28T09:47:05.006Z",
       "sourceCommit": "4564ec652e0e9b427ae7ab1f68f3cfcd315c3122",
       "visibility": {
@@ -2249,7 +2257,7 @@
       "machine": "当前电脑",
       "branch": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "历史616已安装、3ee维护记录已合；后到358真实Windows私有路径/原生Canvas pin及生命周期候选已审retain，归6d原维护方。actual833/head140曾真实备份恢复、切换/稳定并恢复登录GET；新6d和141/最新UI须fresh兼容tuple及独立稳定业务证据。唯一CLI维护人继续串行，不复用旧C4/监督器计划或由私有文档冒最新候选已上线。",
+      "nextAction": "历史616已安装、3ee维护记录已合；后到358真实Windows私有路径/原生Canvas pin及生命周期候选已审retain，归6d原维护方。actual833/head140曾真实备份恢复、切换/稳定并恢复登录GET；新6d和141/142/143及最新UI须fresh兼容tuple及独立稳定业务证据。唯一CLI维护人继续串行，不复用旧C4/监督器计划或由私有文档冒最新候选已上线。",
       "updatedAt": "2026-10-28T09:45:55.443Z",
       "sourceCommit": "616ea1e96e16b9f87b4fee6beb229ef224897ec8",
       "visibility": {
@@ -2571,9 +2579,9 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，最终完整Node208/CLI385实通过，4原条件skip保持。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
-      "updatedAt": "2026-10-28T13:40:58.873Z",
-      "reviewBy": "2026-10-29T13:03:32.688Z",
+      "nextAction": "已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2581,7 +2589,7 @@
       "visibility": {
         "required": true
       },
-      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d"
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52"
     },
     {
       "id": "page-design-audit-20261028",
@@ -2591,9 +2599,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/page-design-audit-20261028",
       "handoff": "docs/handoffs/R-1028-09-page-design-audit.md",
-      "nextAction": "审计C47dfb7b9与含同C计划/交接的D1e553c05已普通atomic推GitHub master和任务分支，两ref精确回读同D。64项/18工具检查及本地文档门禁完成，当前active只保留浏览器通道恢复后同版本1440/390/320/键盘/长内容与用户评阅。最终Actions、共享页面与另一实体ACK未代签；建议未实施，不接管共享窗口。",
-      "updatedAt": "2026-10-28T11:48:34.775Z",
-      "reviewBy": "2026-10-29T11:44:18.278Z",
+      "nextAction": "原审计C47dfb7b9/D1e553c05历史保持；本轮实际产品修复与当前验证另由page-defects-source-20261028登记，12闭环/2有边界/5范围/7待验/38建议如实列。共享/用户视觉/另一实体ACK未代签，原64不是64个已批准故障。",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
       "visibility": {
         "required": true
       },
@@ -2608,10 +2616,10 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
-      "updatedAt": "2026-10-28T13:40:58.873Z",
-      "reviewBy": "2026-10-29T13:03:32.688Z",
-      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，最终完整Node208/CLI385实通过，4原条件skip保持。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
+      "nextAction": "已正常审合后到68fd主线与完整R10源码，保R08/v2/7e/R19及原未知/费用门；W12/W17、原Run诊断、真实模型DTO和账号预约完成本地分层验证。先交含同C/任务/交接的D，真实推送回读后E登记，准确5-job Source/Feature/Plan终态另核。共享141/142/143仍原唯一CLI、用户视觉/商业/实体ACK分别接续；SDK/双轨原账本准入仍queued。",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2632,6 +2640,103 @@
       "reviewBy": "2026-11-04T13:34:35.335Z",
       "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
       "nextAction": "作者后到SDK已正常保源且安全封闭生产派发；下一步先明确原Run/operation/quote/Meter/调用数/模型停用/unknown回执接入合同，再实施并独立验原账本、默认off与生产准入。不得凭TTS key、当前免费或配置flag自动开原canvas/drama/collab/council；当前不分配额外真实调用或接管共享服务。"
+    },
+    {
+      "id": "controls-source-20261028",
+      "requirement": "R-1028-10",
+      "state": "active",
+      "owner": "本轮源码集成；共享生命周期仍原唯一CLI",
+      "machine": "DESKTOP-N1GVQUH独立工作树",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
+      "nextAction": "兑换/账号偏好与同档异周期预约已修验：原回执、范围槽、CAS/取消墓碑、未知只GET，固定扣序只读/准备偏好仍需原报价；共享143、真实渠道/用户视觉/另一实体接收待原维护窗口。"
+    },
+    {
+      "id": "message-pagination-source-20261028",
+      "requirement": "R-1021-04",
+      "state": "active",
+      "owner": "本轮源码集成；共享生命周期仍原唯一CLI",
+      "machine": "DESKTOP-N1GVQUH独立工作树",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
+      "nextAction": "服务端keyset/范围全文检索、保存模型改名与显式加载ID读批已真实组件+GoHTTP+PG验证，后端7顶层27含子例与独立浏览器7分列；后续唯一CLI兼容发布、真实账号与实体接收不预签。"
+    },
+    {
+      "id": "original-run-diagnostics-source-20261028",
+      "requirement": "R-1024-03",
+      "state": "active",
+      "owner": "本轮源码集成；共享生命周期仍原唯一CLI",
+      "machine": "DESKTOP-N1GVQUH独立工作树",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
+      "nextAction": "原Run/attempt/事件/原operation账本只读诊断已接，真fresh developer Cookie/原作者/原scope前后核，原账十进制整数、缺失不变0；GoPG10与普通App4分列。配置层来源和HTTP细跨度未采集，共享页面及用户评阅待原窗口。"
+    },
+    {
+      "id": "page-defects-source-20261028",
+      "requirement": "R-1028-09",
+      "state": "active",
+      "owner": "本轮源码集成；共享生命周期仍原唯一CLI",
+      "machine": "DESKTOP-N1GVQUH独立工作树",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
+      "nextAction": "原64审计已处理12闭环+2有边界接线，5范围/7待验/38建议保留；真实Managed DTO、模型查询、设置键盘/320身份与原稿未知恢复已验。最终准确CI另核；共享/用户视觉/另一实体ACK保持，不把建议伪成实施。"
+    },
+    {
+      "id": "dual-billing-runtime-admission",
+      "requirement": "R-1021-09",
+      "state": "queued",
+      "owner": "待认领",
+      "machine": "DESKTOP-N1GVQUH独立工作树",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
+      "updatedAt": "2026-10-28T16:18:20.166Z",
+      "reviewBy": "2026-10-29T16:18:20.166Z",
+      "nextAction": "双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。"
     }
   ]
 }

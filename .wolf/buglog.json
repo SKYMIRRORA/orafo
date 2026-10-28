@@ -24768,6 +24768,48 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T16:11:55.910Z"
+    },
+    {
+      "id": "merge-index-restored-env-guard-20261028",
+      "timestamp": "2026-10-28T16:23:28.795Z",
+      "error_message": "源合并核对发现还原到HEAD的dev.mjs未重暂存，索引仍自动合并的旧调用版",
+      "file": "scripts/dev.mjs",
+      "root_cause": "源合并核对发现还原到HEAD的dev.mjs未重暂存，索引仍自动合并的旧调用版",
+      "fix": "显式单路径暂存并提交c9；冻结环境16文件逐Git对象一致，1339Web输入不变，当前C重指实际含全部成果",
+      "tags": [
+        "R-1021-09",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:23:28.795Z"
+    },
+    {
+      "id": "plan-review-unique-key-preflight-20261028",
+      "timestamp": "2026-10-28T16:23:28.795Z",
+      "error_message": "计划结构拒绝同machine范围重复的master ref审阅项",
+      "file": "docs/development/plan.json",
+      "root_cause": "计划结构拒绝同machine范围重复的master ref审阅项",
+      "fix": "现行ref按schema唯一键保最后已审SHA，旧快照留Git历史/交接，不删真实分支或伪集成；重新validate",
+      "tags": [
+        "R-1021-09",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:23:28.795Z"
+    },
+    {
+      "id": "model-icon-catalog-expectation-20261028",
+      "timestamp": "2026-10-28T16:23:28.795Z",
+      "error_message": "r13 Web首轮4965过1红，图标测试仍固定旧27模型目录",
+      "file": "web/lib/orafo/model-icon.test.ts",
+      "root_cause": "r13 Web首轮4965过1红，图标测试仍固定旧27模型目录",
+      "fix": "仅补4个实际新增MiniMax映射期待；保exact目录/逐项供应商/本地资源断言，全Web4966/3原skip和Studio/type/build通过",
+      "tags": [
+        "R-1021-09",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:23:28.795Z"
     }
   ]
 }
