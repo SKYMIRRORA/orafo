@@ -41,3 +41,5 @@ R08/R07本轮源码已正常交付：GitHub master及followup分支双ref精确�
 今日旧682路径漂移审计全部完成读取、0并发变化：额外198 raw变动含154 TS/TSX，拆为14仅EOL、184实质（147 TS/TSX），476条非本轮raw未变；8CSS中7条raw同，knowledge仅CRLF，当前HTTP8/8逐字同actual且LF同原plan。另枚举371条旧web清单外源扩展文件（309 TS），不当本轮全部新建。served main.tsx sourcemap内容与actual SHA前缀2b375c3b相同。不能再称今日仍674源不变，也不能把sidecar5ad当今日整包版本；完整报告留旧任务树.local/home-unity-resume-drift.json。
 
 源码已在main，本轮首份根记录8517f8f0已正常推master与任务分支并双ref精确回读，后续本回执沿正常Git历史，不自引未来SHA；用户视觉仍待评阅，外部plan findings与API/运行缺口不冒认本轮已修。详细接续读原R05统一交接。
+
+2026-10-28 G交付后：master/任务分支双回读f355fabf；watch真拒delivery-missing-task-record。仅将R08 delivery从尚无新source记录的9c49改到已包含记录的48f，source仍9c49，不削门/冒另一机ACK。所有产品与测试hash保持，准确新回执CI仍待完整终态。
