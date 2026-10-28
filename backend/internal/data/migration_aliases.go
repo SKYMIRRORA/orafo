@@ -18,8 +18,12 @@ type migrationAlias struct {
 }
 
 // These exact SQL files were published on task branches before mainline
-// assigned its canonical migration names. Numbers alone are never aliases.
-// Keep the old ledger entries as evidence; never re-run or rewrite their SQL.
+// assigned its canonical migration names. Numbers alone are never aliases;
+// schema_migrations.version is always the full filename. Keep the old ledger
+// entries as evidence; never re-run or rewrite their SQL. Do not invent a
+// bulk renumber of applied history unless each rename has a verified alias
+// row (see migrations/README.md). Historical same-number distinct files on
+// disk are unrelated and are frozen by TestMigrationNumberingConventions.
 var knownMigrationAliases = []migrationAlias{
 	{"129_sandbox_workspaces.sql", "097_sandbox_workspaces.sql", "f97919d6cb377e4013a3449d7f7b2df4005482b6b3e4542477994cd1a2d20712"},
 	{"130_sandbox_web_reads.sql", "098_sandbox_web_reads.sql", "083394cfc4cafbee3c066b6712074ebb4c3aec106b8e77d25e5a2bb61db87bf6"},

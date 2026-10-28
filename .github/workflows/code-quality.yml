@@ -93,6 +93,9 @@ jobs:
       - name: Compile all packages
         working-directory: backend
         run: go build ./...
+      - name: Check migration filename and alias filesystem guards
+        working-directory: backend
+        run: go test ./internal/data -run '^TestMigrationNumberingConventions$|^TestKnownMigrationAliasesMatchPublishedSQL$|^TestCandidateMigrationAliasesMatchFrozenSQL$' -count=1
       - name: Check actual registered routes and bundled CLI contracts
         run: npm run cli:catalog:check
       - name: Check reachable Go vulnerabilities

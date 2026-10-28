@@ -40,6 +40,10 @@ func Open(ctx context.Context, url string) (*Store, error) {
 	}
 	return &Store{Pool: p}, nil
 }
+// Migrate applies every *.sql file in dir. The ledger key is the full base
+// filename (filepath.Base), never the numeric prefix alone. sort.Strings order
+// is lexicographic on that full name. See migrations/README.md and
+// knownMigrationAliases for numbering and rename rules.
 func (s *Store) Migrate(ctx context.Context, dir string) error {
 	if e := s.ensureMigrationLedger(ctx); e != nil {
 		return e

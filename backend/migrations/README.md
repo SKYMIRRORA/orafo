@@ -1,0 +1,28 @@
+# 数据库迁移约定
+
+`backend/migrations/*.sql` 由 `Store.Migrate` 按**完整文件名**排序并执行。`schema_migrations.version` 存的也是**完整文件名**（例如 `140_contact_auth.sql`），**不是**数字前缀。
+
+因此：
+
+- 同号不同名（例如历史上的 `004_management.sql` 与 `004_runtime_privacy.sql`）在账本里是两条独立记录，今天仍可共存。
+- 仅改数字前缀而不登记别名，不会让已应用库“认出”新文件名；旧库会把新名当成未执行迁移。
+- 人为按数字排序浏览目录时，重复前缀与空号容易误导；新增迁移必须避开已占用前缀。
+
+## 别名表（`knownMigrationAliases`）
+
+任务分支曾用临时文件名发布后，主线才定下现行名时，在 `backend/internal/data/migration_aliases.go` 登记**精确**的 `canonical ← legacy + checksum`。
+
+- 只认完整文件名；**数字本身不是别名**。
+- 校验通过后：保留旧账本行作证据，并补上现行名行；**不重跑、不改写**已发布 SQL。
+- 不要为了“目录好看”而批量改写历史已应用文件名；没有核对过的别名路径就不要改。
+
+现存磁盘上的同号双文件（004 / 005 / 006 / 095）属于历史并存，不是别名对。它们已由编号守卫**冻结**：不得再往这些前缀追加第三个文件，也不得改名单。
+
+## 新增迁移
+
+1. 文件名：`NNN_snake_case.sql`（数字前缀 + 下划线 + 小写描述）。
+2. 前缀必须**尚未被任何现有 `.sql` 占用**（含上述历史同号例外里的前缀）。惯例取当前最大号 + 1；空号可填，但不要复用已占用号。
+3. 不要把 `knownMigrationAliases` 里的 **legacy** 文件名重新放回 `migrations/`（已有测试禁止）。
+4. 本地：`go test ./internal/data -run '^TestMigrationNumbering' -count=1`（无需 Docker）。
+
+相关实现：`internal/data/store.go`（`Migrate`）、`migration_aliases.go`、`migration_numbering_test.go`。
