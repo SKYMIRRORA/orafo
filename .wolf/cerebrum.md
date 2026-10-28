@@ -1557,3 +1557,5 @@ budget_tokens: 2000
 - [2026-10-28 R-1023-07] await授权返回与caller恢复之间仍可切号，React.current不能代替全局原身份票据；向Production注入HTTP时也要由父客户端保原actor与operation。catch副作用前同样要复核。准确原A最小ACK可回原A journal，但不等于新权限/正文/派发。
 
 - [2026-10-28 recovery source] Server source revision/CAS cannot observe an unsaved local edit. Manual recovery must capture the same original source fingerprint used by sourceHash and recheck it after hash await, native WebLock acquisition and HTTP auth recovery. Scope-only is insufficient; keep original journal/Run on refusal. Same real-App tests prove old1POST negative and new0POST while original positive still applies once.
+
+- [2026-10-28 candidate intake] A newly pushed fully implemented branch may still have a statically inconsistent role gate and no mandatory new suites. Preserve the exact source/author evidence, intake requirements separately, and mark branch implementation distinct from ordinary main UI. Do not call unproven two-transaction concurrency a reproduced vulnerability or infer unseen chat restrictions.

@@ -1829,3 +1829,5 @@
 - `web/lib/orafo/session-runner-recovery.test.ts` — Four default DeveloperAgentRunClient authorization-tail, sent-late-ACK/original-GET and definite403 identity regressions; not proof for every injected HTTP client.
 
 - `e2e/script-setter-recovery.spec.ts` / `.config.ts` — Real production App/native two-page lock regression: unchanged original recovery applies once; edits during wait block apply and preserve exact original journal/new text, with explicit synthetic edit-save failure accounting.
+
+- `docs/design/2026-10-28-team-agent-studio.md` / `docs/handoffs/R-1028-08-team-agent-studio.md` — Exact e1 remote-candidate requirements/design/author evidence intake; runtime/UI/142 not merged, known navigation/CI and remaining concurrency review are explicit.

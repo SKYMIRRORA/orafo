@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T10:51:53.650Z",
+  "updatedAt": "2026-10-28T11:02:36.272Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2101,6 +2101,14 @@
       "reason": "Complete23-path latest-main increment reviewed and safely fast-forwarded, preserving contact readiness fix: five actual Workbench/brief/Run/apply/draft runtime fences plus three tests, no backend/API/SQL or R07/R19 reversion. Respect user-selected current-maintenance-before141 sequence. Restore accidentally deleted unrelated somart task instead of accepting silent loss;676 is actual setter source and6338 contains matching task/handoff.",
       "reviewedAt": "2026-10-28T10:39:45.798Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/team-agent-studio-20261028",
+      "commit": "e1e5543c41d3f1828b148b1dad56084c8812c9cb",
+      "disposition": "retain",
+      "reviewedAt": "2026-10-28T11:02:36.272Z",
+      "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
+      "reason": "Full85-path candidate reviewed across backend/frontend/docs: actual member workspace/conversations, migration142 and child permission changes, with author-reported isolated evidence. Retain source while requirements/spec/author receipts are received into main: confirmed features navigation vs owner page gate mismatch, new member suites absent from mandatory Linux/PG CI, and separate guard/publish transaction concurrency not yet proven. No tenant/fee bypass was established. Avoid whole-tree rollback of current9fb/7e/R19; do not infer readiness or an unseen approval restriction from push."
     }
   ],
   "tasks": [
@@ -2538,6 +2546,26 @@
         "current"
       ],
       "deliveryCommit": "f4d39248523847df7d46f11200c1a2a49c52d760"
+    },
+    {
+      "id": "team-agent-studio",
+      "requirement": "R-1028-08",
+      "state": "active",
+      "owner": "Codex root with runtime/agent_ui/team_ui",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/remotes/origin/codex/team-agent-studio-20261028",
+      "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
+      "nextAction": "已接收固定e1候选需求/设计/作者证据，runtime/UI与142未合主线；source已审retain，非纯metadata。先按原权限规范统一features sidebar/navigation/page三门及owner/developer正反例，新增成员pure/PG与普通App明确接CI并合包实跑，guard→publish等待并发另补证（当前未证漏洞）。保主线R07 9fb/04、setter7e/2e4、R19与原稿/个人会话；再审正常整合。源码已推不当主站ready；原唯一CLI当前维护结束后fresh141/142，真实页面/视觉/商业及实体ACK另验；不推断作者当前聊天是否还有禁合约束。",
+      "updatedAt": "2026-10-28T11:02:36.272Z",
+      "reviewBy": "2026-10-29T11:02:36.332Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "sourceCommit": "e1e5543c41d3f1828b148b1dad56084c8812c9cb"
     }
   ]
 }

@@ -23691,6 +23691,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T10:50:29.587Z"
+    },
+    {
+      "id": "member-agent-candidate-feature-gate-mismatch-20261028",
+      "timestamp": "2026-10-28T11:02:36.272Z",
+      "error_message": "Remote member studio candidate exposes features to developer in sidebar/new helper while App page remains owner-only.",
+      "file": "origin/codex/team-agent-studio-20261028:web/app/page.tsx;studio-sidebar;developer-navigation",
+      "root_cause": "New resolveFeaturesRoute is tested but unused; direct setView and old FeatureProgressPage owner guard disagree with the new visible entry.",
+      "fix": "Retain candidate runtime out of main, preserve existing main permissions, register exact role matrix/CI correction before integration; source and requirements received without declaring defect repaired.",
+      "tags": [
+        "candidate",
+        "audit",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:02:36.272Z"
+    },
+    {
+      "id": "r09-studio-diff-powershell-range-20261028",
+      "timestamp": "2026-10-28T11:02:36.272Z",
+      "error_message": "Read-only Git diff invocation printed usage for an interpolated merge-base range.",
+      "file": ".local/tooling",
+      "root_cause": "PowerShell parsed an unquoted native argument containing a subexpression and double-dot range.",
+      "fix": "Use a task-specific variable and one quoted Git range; no source, ref, index or runtime mutations from the failed diff.",
+      "tags": [
+        "candidate",
+        "audit",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:02:36.272Z"
+    },
+    {
+      "id": "r09-new-candidate-doc-index-preflight-20261028",
+      "timestamp": "2026-10-28T11:03:34.832Z",
+      "error_message": "Index-based docs check reported7 paths to two inspected but still untracked candidate intake Markdown files.",
+      "file": "docs/design/2026-10-28-team-agent-studio.md;docs/handoffs/R-1028-08-team-agent-studio.md",
+      "root_cause": "The check deliberately enumerates Git index paths, so existing untracked destinations are unavailable until explicitly staged.",
+      "fix": "Inspect/preserve exact candidate originals, stage only the two new documents, rerun check:786Markdown/0broken. Keep the strict index-based check; do not add broad filesystem fallback or stage local evidence.",
+      "tags": [
+        "documentation",
+        "validation",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:03:34.832Z"
     }
   ]
 }

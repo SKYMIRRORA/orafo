@@ -581,3 +581,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-28，R-1021-09/R-1024-03：键盘e2e对异步读取后才启用的按钮执行focus/Enter前须核enabled，不能为夹具跳过真实就绪或放宽焦点断言；接主线须保与当前任务无关的品牌排程/原C-D及最新候选状态。
 
 - 2026-10-28，R-1028-01/R-1021-09/R-1024-03：手动恢复apply须在散列、跨窗口锁及认证恢复等待后fresh核同一正文指纹；未保存稿变化时0apply、保原Run/command/accepted与新稿，不把DB CAS当本机未保存保护。真实App两case须保正控一次写回和旧包负红证据，专业/费用/已选维护顺序不扩。
+
+- 2026-10-28，R-1028-08/R-1021-09：已推成员工作台e1候选按库里有接需求，runtime/UI/142未合主线；先修features角色门错位及成员CI缺口，发布并发未验不报漏洞。保当前R07/7e保稿/个人会话和权限，维护/源码接收/主站部署/用户评阅独立。

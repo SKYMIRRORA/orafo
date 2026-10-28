@@ -95,3 +95,9 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 原始red/setter-recovery-r4-durable与green/setter-recovery-r5报告、trace、截图留本机；旧包不覆盖。新回归接Linux同production web/dist并复用既有owned server，失败证据落原script-setter artifact目录。合后4843Web/3原skip+Studio、9文件213邻近、完整类型/2850构建通过。设计尾旧“仅2文件9项”已明确设计历史；D-SETTER-003直写fresh原稿规则，专业004不借普通证据升档。最终新C任务记录先交D再记实际收据，后续准确CI与共享维护/141/双实体签收各自核。
 
 本批实际源码C7e4040与完整任务/设计/细项交付D=`2e4e4d809c57eeb53d64e99710baaf3570ed6fd7`已普通atomic推GitHub master及本任务分支，随后两ref ls-remote精确同SHA。D逐对象含同sourceCommit/handoff与测试/产品文件；本段其后收据登记delivery，不自引未来SHA。旧676/6338、a98/9fb/04、其他任务C-D和品牌e1/f4各留原历史。最终Source、Feature、Plan按本交付分支准确SHA对应Actions终态核验，未代签另一实体或共享页面，也不新增费用/模型/采用权限。
+
+## 新到团队成员工作台的完整需求接收
+
+10:52以后GitHub多出第87个head，已fetch并对e1e5543c41d3f1828b148b1dad56084c8812c9cb完整85路径三方审阅。它是实际实现/142与作者隔离验收候选，源于312，不是纯metadata；本轮将需求摘要、设计、原作者全部交接证据及审阅接回，新增R-1028-08、1模块、3操作按库里有明确分支实现未合普通主线，plan保持active/retain及原receiver/visibility要求，不虚构已集成D或作者当前会话状态。
+
+静态确认features侧栏/新增路由helper与旧owner页面门错位；两个新浏览器config写死msedge、无新增workflow，成员policy/PG/子任务未接当前必跑门；独立member guard提交后再开publish事务的并发停用仅未验，不报已复现漏洞。主线没有导入这85路径，原owner权限和本轮9fb/7e/R19修复保持。后续先沿权限规范修正正反例、加必跑且按合包SHA验收，再审整合；当前唯一CLI窗口结束后fresh141/142/兼容页面，商业/视觉/实体ACK分别验。原作者4828Web、5App与真实3轮/6loopback及子任务证据仅归其声明，本机未取私证，不借当前Source绿升级。详见新R08固定交接。
