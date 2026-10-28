@@ -1,0 +1,29 @@
+package data
+
+import "testing"
+
+func TestParseRedeemCatalog(t *testing.T) {
+	empty, err := ParseRedeemCatalog("  ")
+	if err != nil || len(empty) != 0 {
+		t.Fatal(empty, err)
+	}
+	catalog, err := ParseRedeemCatalog(" welcome=1000:30, TEAM-1=5000:90 ")
+	if err != nil || catalog["WELCOME"].Credits != 1000 || catalog["WELCOME"].Days != 30 || catalog["TEAM-1"].Credits != 5000 {
+		t.Fatal(catalog, err)
+	}
+	for _, raw := range []string{"AB=10:1", "WELCOME=0:30", "WELCOME=10:0", "WELCOME=10", "WELCOME=10:30,WELCOME=11:30"} {
+		if _, err = ParseRedeemCatalog(raw); err == nil {
+			t.Fatal("accepted", raw)
+		}
+	}
+}
+
+func TestNormalizeAccountPreferences(t *testing.T) {
+	prefs, err := NormalizeAccountPreferences(AccountPreferences{Appearance: "light", WatermarkShow: false, WatermarkText: " 预览 ", PluginIDs: []string{"service-text", "remote", "service-text"}, BudgetEnabled: true, BudgetThreshold: 2500, Generation: "automatic"})
+	if err != nil || prefs.Appearance != "light" || prefs.WatermarkText != "预览" || len(prefs.PluginIDs) != 1 || prefs.PluginIDs[0] != "service-text" || prefs.Generation != "automatic" {
+		t.Fatal(prefs, err)
+	}
+	if _, err = NormalizeAccountPreferences(AccountPreferences{WatermarkText: "AI生成", BudgetThreshold: 0}); err == nil {
+		t.Fatal("threshold")
+	}
+}

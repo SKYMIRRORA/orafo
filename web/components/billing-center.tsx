@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { FunctionHelp } from './function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { buyBilling, cancelBilling, checkoutFor, formatCredits as count, formatMoney as money, formatStorage, getBilling, topupPrice, type BillingAccount, type BillingPlan, type MembershipCapacity } from '@/lib/orafo/billing';
+import { buyBilling, cancelBilling, checkoutFor, clearPlanIntent, formatCredits as count, formatMoney as money, formatStorage, getBilling, savePlanIntent, topupPrice, type BillingAccount, type BillingPlan, type MembershipCapacity } from '@/lib/orafo/billing';
 import { membershipPlanChoice } from '@/lib/orafo/billing-plan-choice';
 import { FilmMark, LedgerMark, PictureMark, PouchMark, PriceMark, RealmsMark, PlanMark, TierMark, TopupMark } from './billing-marks';
 import './billing-center.css';
@@ -54,6 +54,20 @@ function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onCh
   <p className="plan-footer"><Check size={13}/>已标价且已接入的模型均可用</p>
  </article>;
 }
+function SchedulePlan({ account, cycle, owner, busy, onChanged }: { account: BillingAccount; cycle: 'month' | 'year'; owner: boolean; busy: boolean; onChanged: () => void }) {
+ const sub = account.subscription;
+ const choices = account.plans.filter(plan => plan.id !== sub?.tier);
+ const [tier, setTier] = useState(account.planIntent?.tier || choices[0]?.id || '');
+ if (!sub) return null;
+ const name = account.plans.find(plan => plan.id === account.planIntent?.tier)?.name || account.planIntent?.tier;
+ if (!owner) return account.planIntent ? <p className="membership-estimate" role="status">所有者已预约到期后购买 {name}。到期前不会换档，也不会扣费。</p> : null;
+ return <div className="membership-estimate">
+  <p>{account.planIntent ? `已预约到期后购买 ${name}（${account.planIntent.cycle === 'year' ? '年付' : '月付'}）。到期前不会扣费，也不会替换当前会员。` : '可以预约到期后的方案。预约不扣费，到期后仍要你确认购买。'}</p>
+  <label>到期后的方案 <select aria-label="到期后的方案" value={tier} onChange={event => setTier(event.target.value)}>{choices.map(plan => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></label>
+  <button type="button" disabled={busy || !tier} onClick={() => { void savePlanIntent(tier, cycle).then(() => { toast.message('已预约到期后的方案，现在不会扣费'); onChanged(); }).catch(reason => toast.error(reason instanceof Error ? reason.message : '预约没有保存')); }}>预约到期后的方案</button>
+  {account.planIntent && <button type="button" disabled={busy} onClick={() => { void clearPlanIntent().then(() => onChanged()).catch(reason => toast.error(reason instanceof Error ? reason.message : '预约没有取消')); }}>取消预约</button>}
+ </div>;
+}
 export default function BillingCenter({owner,profile,navigationRequest}:{owner:boolean;profile?:PersonalCenterActions;navigationRequest?:BillingNavigationRequest}) {
  const [account,setAccount]=useState<BillingAccount|null>(null),[error,setError]=useState(false),[tab,setTab]=useState<Tab>('membership'),[open,setOpen]=useState(false),[cycle,setCycle]=useState<'month'|'year'>('month'),[custom,setCustom]=useState(100000),[busy,setBusy]=useState(false),[selection,setSelection]=useState<Selection|null>(null),[faqOpen,setFaqOpen]=useState(false),[planNotice,setPlanNotice]=useState('');
  const lock=useRef(false),requestKey=useRef(''),confirmRef=useRef<HTMLDivElement>(null);
@@ -92,7 +106,8 @@ export default function BillingCenter({owner,profile,navigationRequest}:{owner:b
       <div className="billing-page-heading membership-heading"><div><h2>选择你的创作套餐</h2><p>从第一点灵感，到持续创作。找到适合你的节奏。</p></div><div className="billing-cycle" aria-label="付费周期"><button aria-pressed={cycle==='month'} onClick={()=>{setCycle('month');setSelection(null)}}>月付</button><button aria-pressed={cycle==='year'} onClick={()=>{setCycle('year');setSelection(null)}}>年付 <em>省约 4.5%</em></button></div></div>
       <div className="membership-plans" role="group" aria-label="选择会员方案">{account.plans.map(plan=><MembershipPlan key={plan.id} plan={plan} cycle={cycle} subscribed={sub??null} capacity={account.capacities?.find(cap=>cap.tier===plan.id)} selected={selection?.kind==='subscription'&&selection.tier===plan.id} busy={busy} owner={owner} onNotice={setPlanNotice} onChoose={chosen=>choose({kind:'subscription',tier:chosen.id,cycle,credits:chosen.credits,amount:cycle==='month'?chosen.monthFen:chosen.yearFen,name:`${chosen.name} · ${cycle==='month'?'月付':'年付'}`})}/>)}</div>
       <div className="billing-policy"><span>每 31 天发放，按期清零</span><span>会员加购 <b>¥{money(topupPrice(100000,cycle))}</b> / 10 万积分</span><span>单次购买，无自动续费</span></div>
-      <p className="membership-estimate">图片按 image-01、视频按 Seedance 2.0 · 480P · 5 秒分别估算，数量不可相加。{sub?'会员有效期内可以查看换档说明，不会创建新的会员订单。':''}</p>{planNotice&&<p className="membership-estimate" role="status">{planNotice}</p>}
+      <p className="membership-estimate">图片按 image-01、视频按 Seedance 2.0 · 480P · 5 秒分别估算，数量不可相加。{sub?'会员有效期内不会立刻换档。可以预约到期后再购买。':''}</p>{!sub&&account.planIntent&&<p className="membership-estimate" role="status">已预约到期后购买 {account.plans.find(plan=>plan.id===account.planIntent?.tier)?.name||account.planIntent.tier}（{account.planIntent.cycle==='year'?'年付':'月付'}）。当前没有有效会员，选择该方案并确认后才会建单。预约本身不扣费。</p>}{planNotice&&<p className="membership-estimate" role="status">{planNotice}</p>}
+      <SchedulePlan account={account} cycle={cycle} owner={owner} busy={busy} onChanged={() => void refresh()} />
       <details className="billing-comparison"><summary>查看完整用量对比<ChevronDown size={14}/></summary><div className="billing-table-scroll" tabIndex={0} role="region" aria-label="各档生成数量对比"><table><thead><tr><th scope="col">模型与参数</th>{account.plans.map(plan=><th scope="col" key={plan.id} className={plan.id==='yufeng'?'comparison-featured':''}>{plan.name}</th>)}</tr></thead><tbody>{[['Seedance 2.0 · 720P · 5 秒',4970],['Seedance 2.0 · 1080P · 5 秒',12390]].map(([label,cost])=><tr key={label}><th scope="row">{label}</th>{account.plans.map(plan=><td key={plan.id}>{count(Math.floor(plan.credits/Number(cost)))} <small>段</small></td>)}</tr>)}{account.capacities&&permissionRows.map(row=><tr key={row.label}><th scope="row">{row.label}</th>{account.plans.map(plan=>{const cap=account.capacities?.find(item=>item.tier===plan.id);return <td key={plan.id}>{cap?row.cell(cap):'—'}</td>})}</tr>)}</tbody></table></div><p>视频按 16:9、无视频输入估算；图片和视频数量不可同时拿满。参考价目 2026-10-16。</p>{account.unsubscribedCapacity&&<p>没有有效会员时，同时生成 {account.unsubscribedCapacity.generationConcurrent} 项，空间 {formatStorage(account.unsubscribedCapacity.storageBytesEffective)}，不能邀请成员，不能签发密钥，不能新建素材检查。加购按零售价。</p>}{account.capacities?.some(cap=>cap.storageBytesEffective<cap.storageBytes)&&<p>本机存储上限低于部分档位，表内空间是当前生效值。</p>}</details>
       <div className="billing-secondary-links">
        <button type="button" className="billing-faq-link" aria-expanded={faqOpen} onClick={()=>setFaqOpen(v=>!v)}>常见问题</button>

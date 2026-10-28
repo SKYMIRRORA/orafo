@@ -8,7 +8,7 @@ import { useUserProfile } from '@/lib/orafo/user-profile';
 import { ROLE_LABEL } from '@/lib/orafo/account-access';
 import { formatCredits, type BillingAccount } from '@/lib/orafo/billing';
 import './personal-center.css';
-import { DEFAULT_ACCOUNT_CONTROLS, readAccountControls, saveAccountControls, subscribeAccountControls, type AccountPanel } from '@/lib/orafo/account-controls';
+import { DEFAULT_ACCOUNT_CONTROLS, persistAccountControls, pullAccountPreferences, readAccountControls, subscribeAccountControls, type AccountPanel } from '@/lib/orafo/account-controls';
 import { AccessKeyDialog, WorkspaceTeamDialog } from './account-access';
 import { PersonalControlDialog } from './personal-controls';
 import { TierMark } from './billing-marks';
@@ -50,6 +50,7 @@ export default function PersonalCenter(props: Props) {
  const openPanel=(next:AccountPanel)=>{setOpen(false);setPanel(next)};
  const lastHandledId=useRef('');
  useEffect(()=>{const request=props.navigationRequest;if(!request?.id||lastHandledId.current===request.id)return;lastHandledId.current=request.id;setOpen(false);setKeysOpen(false);setTeamOpen(true)},[props.navigationRequest?.id]);
+ useEffect(()=>{void pullAccountPreferences().catch(()=>undefined)},[]);
  const panelRef=useRef<HTMLDivElement>(null);
  const [openVersion,setOpenVersion]=useState(0);
  const {account,session}=props;
@@ -71,7 +72,7 @@ export default function PersonalCenter(props: Props) {
    <nav className="personal-menu" aria-label="个人中心功能">
     <button type="button" aria-label="个人中心" onClick={()=>go(props.onAccount??props.onSettings)}><UserRound/><span>个人中心</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" onClick={()=>go(props.onManage)}><ReceiptText/><span>订阅与订单</span><ChevronRight className="personal-chevron"/></button>
-    <button type="button" className="personal-mode" aria-pressed={light} aria-label={light?'切换为深色外观':'切换为浅色外观'} onClick={()=>saveAccountControls({...readAccountControls(),appearance:light?'dark':'light'})}>{light?<Sun/>:<Moon/>}<span>{light?'浅色外观':'深色外观'}</span><span className="personal-mode-switch" aria-hidden="true"><Sun/><span>{light?<Sun/>:<Moon/>}</span></span></button>
+    <button type="button" className="personal-mode" aria-pressed={light} aria-label={light?'切换为深色外观':'切换为浅色外观'} onClick={()=>{void persistAccountControls({...readAccountControls(),appearance:light?'dark':'light'}).then(saved=>{if(!saved)toast.message('外观已留在本机，服务器尚未保存')})}}>{light?<Sun/>:<Moon/>}<span>{light?'浅色外观':'深色外观'}</span><span className="personal-mode-switch" aria-hidden="true"><Sun/><span>{light?<Sun/>:<Moon/>}</span></span></button>
     <button type="button" onClick={()=>openPanel('redeem')}><Gift/><span>权益兑换</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" onClick={()=>openPanel('watermark')}><Stamp/><span>AI 水印设置</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" onClick={()=>openPanel('plugin')}><Plug/><span>ORAFO Plugin</span><ChevronRight className="personal-chevron"/></button>
@@ -81,5 +82,5 @@ export default function PersonalCenter(props: Props) {
     <button type="button" disabled={leaving} onClick={()=>void signOut()}><LogOut/><span>{leaving?'正在保存并退出…':'退出登录'}</span></button>
    </nav>
   </PopoverContent>
- </Popover><PersonalControlDialog panel={panel} onClose={()=>setPanel(null)}/><AccessKeyDialog open={keysOpen} owner={session.role==='owner'} onOpenChange={setKeysOpen}/><WorkspaceTeamDialog open={teamOpen} owner={session.role==='owner'} onOpenChange={setTeamOpen}/></>;
+ </Popover><PersonalControlDialog panel={panel} redemptionConfigured={account?.redemptionConfigured} onClose={()=>setPanel(null)}/><AccessKeyDialog open={keysOpen} owner={session.role==='owner'} onOpenChange={setKeysOpen}/><WorkspaceTeamDialog open={teamOpen} owner={session.role==='owner'} onOpenChange={setTeamOpen}/></>;
 }

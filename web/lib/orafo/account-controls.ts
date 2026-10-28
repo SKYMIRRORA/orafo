@@ -1,3 +1,5 @@
+import { api } from "./http";
+
 export type Appearance = "dark" | "light";
 export type GenerationPermission = "manual" | "automatic";
 export type AccountPanel = "order" | "redeem" | "watermark" | "plugin";
@@ -178,20 +180,44 @@ export function subscribeAccountControls(listener: () => void): () => void {
   };
 }
 
-export function recordRedemption(code: string, savedAt = new Date().toISOString()): { ok: boolean; message: string } {
-  const normalized = normalizeRedeemCode(code);
-  if (!normalized) return { ok: false, message: "兑换码须为 4 到 32 位字母、数字或连字符。" };
-  const current = readAccountControls();
-  const redemptionNotes = [{ code: normalized, savedAt }, ...current.redemptionNotes.filter(item => item.code !== normalized)].slice(0, 8);
-  saveAccountControls({ ...current, redemptionNotes });
-  return { ok: true, message: `已记下兑换码 ${normalized}。当前没有兑换接口，这个码不会变成积分，也不会改变会员。` };
+export function budgetNotice(spent: number | null, limit: number, enabled: boolean) {
+  if (!enabled) return "生成已按价目冻结积分。可以打开本周期已结算积分提醒。";
+  if (spent === null || !Number.isFinite(spent) || spent < 0) return "预算提醒已打开。正在读取本周期已结算积分。本次生成仍要单独确认报价。";
+  const amount = Math.floor(spent).toLocaleString("zh-CN");
+  const thresholdText = limit.toLocaleString("zh-CN");
+  if (spent >= limit) return `本周期已结算 ${amount} 点，已经达到提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。这是工作室账本，不是按项目另计。`;
+  return `本周期已结算 ${amount} 点，尚未达到提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。`;
 }
 
-export function budgetNotice(balance: number | null, limit: number, enabled: boolean) {
-  if (!enabled) return "生成已按价目冻结积分。可以打开余额提醒，在工作室余额不高于阈值时提示。";
-  if (balance === null || !Number.isFinite(balance) || balance < 0) return "余额提醒已打开。正在读取工作室余额。本次生成仍要单独确认报价。";
-  const amount = Math.floor(balance).toLocaleString("zh-CN");
-  const thresholdText = limit.toLocaleString("zh-CN");
-  if (balance <= limit) return `工作室余额 ${amount} 点，已经不高于提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。`;
-  return `工作室余额 ${amount} 点，高于提醒阈值 ${thresholdText} 点。这是余额提醒，不是单个项目的累计消耗。`;
+export type ServerPreferences = { appearance: Appearance; watermarkShow: boolean; watermarkText: string; pluginIds: string[]; budgetEnabled: boolean; budgetThreshold: number; generation: GenerationPermission };
+
+export function toServerPreferences(value: AccountControls): ServerPreferences {
+  return { appearance: value.appearance, watermarkShow: value.watermark.show, watermarkText: value.watermark.text, pluginIds: value.pluginIds, budgetEnabled: value.budget.enabled, budgetThreshold: value.budget.threshold, generation: value.generation };
+}
+
+export function applyServerPreferences(value: ServerPreferences) {
+  return saveAccountControls({ ...readAccountControls(), appearance: value.appearance === "light" ? "light" : "dark", watermark: { show: value.watermarkShow !== false, text: value.watermarkText || "AI生成" }, pluginIds: Array.isArray(value.pluginIds) ? value.pluginIds : [], budget: { enabled: value.budgetEnabled === true, threshold: Number.isInteger(value.budgetThreshold) ? value.budgetThreshold : 1000 }, generation: value.generation === "automatic" ? "automatic" : "manual", redemptionNotes: [] });
+}
+
+export async function pullAccountPreferences() {
+  const value = await api.request<ServerPreferences>("GET", "/account/preferences");
+  applyServerPreferences(value);
+  return value;
+}
+
+export async function pushAccountPreferences(value = readAccountControls()) {
+  const saved = await api.request<ServerPreferences>("PUT", "/account/preferences", toServerPreferences(value));
+  applyServerPreferences(saved);
+  return saved;
+}
+
+export async function persistAccountControls(next: AccountControls) {
+  saveAccountControls(next);
+  try { await pushAccountPreferences(readAccountControls()); return true; } catch { return false; }
+}
+
+export async function redeemAccountCode(code: string) {
+  const normalized = normalizeRedeemCode(code);
+  if (!normalized) throw new Error("兑换码须为 4 到 32 位字母、数字或连字符。");
+  return api.request<{ credits: number; expiresAt: string; alreadyRedeemed: boolean }>("POST", "/billing/redemptions", { code: normalized });
 }

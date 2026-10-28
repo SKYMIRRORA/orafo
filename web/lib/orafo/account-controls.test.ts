@@ -29,23 +29,20 @@ describe("account controls", () => {
     expect(fresh.creditSpendOrder.map(item => item.id)).toEqual(["expiry", "daily", "trial", "subscription", "topup"]);
   });
 
-  it("records a redemption code locally without granting credits", async () => {
+  it("checks a redeem code before the server grants credits", async () => {
     const controls = await import("./account-controls");
-    expect(controls.recordRedemption("ab").ok).toBe(false);
-    const saved = controls.recordRedemption(" welcome-1 ");
-    expect(saved.ok).toBe(true);
-    expect(saved.message).toContain("不会变成积分");
-    expect(saved.message).not.toContain("ORAFO_REDEEM_CODES");
-    expect(controls.readAccountControls().redemptionNotes.map(item => item.code)).toEqual(["WELCOME-1"]);
-    expect(JSON.stringify(controls.readAccountControls())).not.toContain("credits");
+    expect(controls.normalizeRedeemCode("ab")).toBeNull();
+    expect(controls.normalizeRedeemCode(" welcome-1 ")).toBe("WELCOME-1");
+    await expect(controls.redeemAccountCode("no")).rejects.toThrow("兑换码");
   });
 
-  it("describes a balance reminder without treating it as project spend", async () => {
+  it("describes settled credits without treating them as a project budget", async () => {
     const { budgetNotice } = await import("./account-controls");
-    expect(budgetNotice(null, 1000, false)).toContain("可以打开余额提醒");
-    expect(budgetNotice(null, 1000, true)).toContain("正在读取工作室余额");
-    expect(budgetNotice(800, 1000, true)).toContain("不高于提醒阈值");
+    expect(budgetNotice(null, 1000, false)).toContain("可以打开本周期已结算积分提醒");
+    expect(budgetNotice(null, 1000, true)).toContain("正在读取本周期已结算积分");
+    expect(budgetNotice(800, 1000, true)).toContain("尚未达到提醒阈值");
     expect(budgetNotice(800, 1000, true)).toContain("单独确认报价");
-    expect(budgetNotice(2400, 1000, true)).toContain("不是单个项目的累计消耗");
+    expect(budgetNotice(2400, 1000, true)).toContain("已经达到提醒阈值");
+    expect(budgetNotice(2400, 1000, true)).toContain("不是按项目另计");
   });
 });

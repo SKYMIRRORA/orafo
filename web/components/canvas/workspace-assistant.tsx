@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { StudioCompose } from '@/components/canvas/media-studio';
-import { DEFAULT_ACCOUNT_CONTROLS, readAccountControls, saveAccountControls, subscribeAccountControls, type GenerationPermission } from '@/lib/orafo/account-controls';
+import { DEFAULT_ACCOUNT_CONTROLS, persistAccountControls, readAccountControls, subscribeAccountControls, type GenerationPermission } from '@/lib/orafo/account-controls';
 import { composerGeneration, getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
@@ -416,7 +416,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
        <DropdownMenuItem className="workspace-compose-menu-item" disabled={props.busy} onSelect={() => { composeActionFocus.current = 'skill'; setSkillOpen(true); }}>选择技能</DropdownMenuItem>
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onProgress}>查看制作进度</DropdownMenuItem>
        <DropdownMenuLabel className="workspace-compose-menu-label">生成权限</DropdownMenuLabel>
-       <DropdownMenuRadioGroup value={accountControls.generation} aria-label="生成权限" onValueChange={value => { if (props.busy || (value !== 'manual' && value !== 'automatic')) return; saveAccountControls({ ...readAccountControls(), generation: value as GenerationPermission }); }}>
+       <DropdownMenuRadioGroup value={accountControls.generation} aria-label="生成权限" onValueChange={value => { if (props.busy || (value !== 'manual' && value !== 'automatic')) return; void persistAccountControls({ ...readAccountControls(), generation: value as GenerationPermission }); }}>
         <DropdownMenuRadioItem value="manual" className="workspace-compose-menu-item" disabled={props.busy}>
          <Hand size={15} /><span><strong>{composerGeneration.manual.title}</strong><small>{composerGeneration.manual.detail}</small></span>
         </DropdownMenuRadioItem>

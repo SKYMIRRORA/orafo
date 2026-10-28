@@ -1761,6 +1761,17 @@ button.poster-layer{display:block;padding:8px;white-space:pre-wrap}
 .creation-path:hover img{transform:none}
 html[data-appearance="light"]{color-scheme:light;--bg:#f3f6f4;--bg-elev:#ffffff;--surface:#ffffff;--surface-2:#e7eeea;--surface-3:#dbe4df;--text:#14211c;--text-2:#3d4d47;--text-3:#5d6d67;--text-4:#7b8a84;--line:#14211c14;--line-strong:#14211c2e;--white:#14211c;--seal:#0f8f68;--seal-ink:#f4fff9;--glass:#ffffffee;--background:var(--bg);--foreground:var(--text);--card:var(--surface);--card-foreground:var(--text);--popover:var(--surface);--popover-foreground:var(--text);--primary:var(--seal);--primary-foreground:var(--seal-ink);--secondary:var(--surface-2);--muted:var(--surface-2);--muted-foreground:var(--text-3);--accent:var(--surface-3);--border:var(--line);--input:var(--line-strong);--ring:var(--seal);--sidebar:var(--bg-elev);--sidebar-primary:var(--seal);--sidebar-primary-foreground:var(--seal-ink);--sidebar-accent:var(--surface-2);--sidebar-border:var(--line)}
 html[data-appearance="light"] body,html[data-appearance="light"] .app-main{background:var(--bg);color:var(--text)}
+html[data-appearance="light"] :is(.topbar,.studio-sidebar,[data-slot=sidebar-inner],.concept-home){background:var(--bg);color:var(--text)}
+html[data-appearance="light"] .personal-panel[data-slot=popover-content]{background:#f6f8f7!important;color:#17211d!important;border-color:#d5ddd8!important}
+html[data-appearance="light"] .personal-panel :is(.personal-identity,.personal-credits,.personal-storage){background:#fff;color:#17211d;border-color:#d7e0db}
+html[data-appearance="light"] .personal-panel :is(.personal-identity-text>div,.personal-credits p,.personal-muted,.personal-menu>button){color:#3d4d47}
+html[data-appearance="light"] .personal-panel .personal-menu>button:hover:not(:disabled){background:#14211c0d}
+html[data-appearance="light"] .billing-dialog{background:#f6f8f7!important;color:#17211d}
+html[data-appearance="light"] .director-settings-dialog{background:#f6f8f7!important;color:#17211d}
+html[data-appearance="light"] .director-settings-dialog :is(.director-settings-heading,.director-settings-body,.director-settings-row strong,.director-settings-notice p){color:#17211d}
+html[data-appearance="light"] .director-settings-notice{background:#e7eeea}
+html[data-appearance="light"] .personal-control-dialog{background:#f6f8f7;color:#17211d}
+html[data-appearance="light"] :is(.help-support,.knowledge-library,.asset-library,.community-shell,.model-status){background:var(--bg);color:var(--text)}
 .creative-tool:hover{border-color:#ffffff24;background:#22282a}
 .creative-tool:hover .tool-arrow{transform:none;color:var(--text-3)}
 .tool-arrow{display:none}

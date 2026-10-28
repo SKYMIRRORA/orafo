@@ -47,7 +47,8 @@ export async function supportFixture(context: BrowserContext) {
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
       '/api/v1/messages/unread': { count: 0 }, '/api/v1/messages': { items: [], unread: 0, truncated: false },
       '/api/v1/runtime/personal/conversations': { conversations: [], nextCursor: null }, '/api/v1/personal-agent/profile': { name: '小拍', instructions: '', revision: 1 },
-      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [] },
+      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [], planIntent: null, settledCredits: 0, redemptionConfigured: false },
+      '/api/v1/account/preferences': { appearance: 'dark', watermarkShow: true, watermarkText: 'AI生成', pluginIds: [], budgetEnabled: false, budgetThreshold: 1000, generation: 'manual' },
     };
     if (Object.hasOwn(bodies, path)) return route.fulfill({ json: bodies[path] });
     unhandled.push(`${method} ${path}`); return route.abort('blockedbyclient');

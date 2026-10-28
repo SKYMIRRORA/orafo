@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-28T13:22:09.133Z",
+  "generatedAt": "2026-10-28T13:41:51.151Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "73eae5acbccfb5ff0065a135d0cca84181cb3f2847a3ad23422016624e98b344"
+      "sha256": "45a65f0f02bbfeb78f3c811a746f2b58558feded32acaafd3af54a1e3a3d2ba6"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "eff1010862560b688af63644e0ea06f36098d9a1b10b545bb7cdec31895a6f67"
+      "sha256": "a09c7083dd1a41e2ae251e8c3ba8d726775ebf57e7535fbba1898f448cbeedba"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "259185e38e656d3e9898cd932078ec86d75f5cbd8e4539b63af11a19c8688e37"
+      "sha256": "83d82fb3883e792b6f7fe38e9fb8202ec0d221832df60de7898e136c21b9886f"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "9f3315c8c86efd7140dadb1712eba19f4960b070cb65d1861b8507493f8018cd"
+      "sha256": "fbd56488947560ab25e205be3e73be88b531067e252b293ee9cbabb5c321373c"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -3129,7 +3129,7 @@
       "requirement": "把未完成控件清单里能接上的入口做成可用操作",
       "progress": "有边界",
       "review": null,
-      "boundary": "个人菜单可切换深浅色、查看账本消耗顺序、记下兑换码、设置预览水印和内置连接。创作助手可选择自动准备，并按工作室余额提醒。会员有效期内可查看换档说明，不创建换档订单。条件未满足的工具仍不能开始。兑换不发放积分。自动准备每次仍确认报价。第三方插件、供应商用量和项目累计消耗未接。不改生成结算、采用和 unknown。视觉待评阅",
+      "boundary": "进度前进：兑换码由服务端目录入账充值积分，同一工作室同一码只入一次。外观、水印、内置连接、自动准备和结算阈值按账号保存。浅色覆盖个人菜单、会员框、创作助手设置和外壳。消耗顺序仍按账本固定说明。有效会员可预约到期后的方案，不立刻扣费。自动准备每次仍确认报价。供应商用量、第三方插件包和按项目累计消耗没有接口。未知结果仍只查原请求。不改生成结算、采用和 unknown。视觉待评阅",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 84

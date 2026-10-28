@@ -136,7 +136,7 @@ async function assertDisabledCollaboration(page: Page) {
   }
   await expect(dialog(page)).toContainText("1000");
   await expect(dialog(page).getByRole("button", { name: "编辑积分预算阈值", exact: true })).toBeDisabled();
-  await expect(dialog(page)).toContainText("可以打开余额提醒");
+  await expect(dialog(page)).toContainText("可以打开本周期已结算积分提醒");
   await expect(dialog(page)).not.toContainText("仍不可用");
 }
 
