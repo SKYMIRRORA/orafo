@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T08:45:18.482Z",
+  "updatedAt": "2026-10-28T08:56:02.013Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2384,16 +2384,16 @@
     {
       "id": "email-phone-login",
       "requirement": "R-1026-09",
-      "state": "active",
+      "state": "completed",
       "owner": "本轮登录绑定404恢复任务",
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/login-binding-404-20261028",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本次个人中心404实际恢复已验：CLI维护方更新API83333f4b5180/head140，359表124ledger，原17081行与旧122ledger保持，持久双开关false/rev1。根两匿名地址methods200/contacts401及原本人IAB刷新和fresh reload恢复真实未绑定/关闭态，0真实码/绑定/配置/注册/模型。工程23/13/17与合入main sender新截止期专项通过；原HMR错误保历史，fresh页面新error[]。本轮最终主分支交付/回读待根，真实外部投递、R16最终static/R25商业与另一机ACK分别保边界。",
-      "updatedAt": "2026-10-28T08:45:18.482Z",
+      "nextAction": "本次个人中心登录绑定GET404修复已完成：CLI维护方已切API83333f4b5180/head140，根双地址匿名methods200/contacts401及本人原工作室fresh页面恢复读取，持久双开关false/rev1、原数据/Run/unknown保持。工程23/13/17及定向Go验证与实页分列；9ebc84e7已正常推master与任务分支并双ref回读，后续回执沿正常Git历史。真实外部投递/绑定写、管理员启用、R16最终static/R25商业及另一机源码ACK仍独立保边界，未冒验或执行。",
+      "updatedAt": "2026-10-28T08:56:02.013Z",
       "reviewBy": "2026-11-03T04:16:17.768Z",
       "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
-      "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f",
+      "deliveryCommit": "9ebc84e7a60997cdedc858f7ec5a5b9097ab99f8",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
