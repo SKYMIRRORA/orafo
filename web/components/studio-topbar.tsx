@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Aperture, Mail, Plus, Upload } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FunctionHelp } from "@/components/function-help";
 import BillingCenter, { type BillingNavigationRequest } from "@/components/billing-center";
 import type { PersonalCenterActions } from "@/components/personal-center";
 import { CreationResourceSelector, type CreationResourcePane } from "@/components/creation-resource-hub";
@@ -28,7 +27,6 @@ export type StudioTopbarProps = {
   activeSkill: Skill | null | undefined;
   viewTitle: string;
   searchSlot: ReactNode;
-  helpTopic: string;
   onArchiveImport: () => void;
   messageUnread: number;
   onMessages: () => void;
@@ -43,7 +41,7 @@ export function StudioTopbar(props: StudioTopbarProps) {
   const {
     view, filter, projectFilter, onProjectFilter, onFilter, skillFilter, onSkillFilter,
     skillFilters, libraryFilters, resourcePane, onResourcePane, developerTool, onDeveloperTool,
-    viewTitle, searchSlot, helpTopic, onArchiveImport, messageUnread, onMessages,
+    viewTitle, searchSlot, onArchiveImport, messageUnread, onMessages,
     billingNavigationRequest, workspaceId, owner, billingProfile, onNewProject,
   } = props;
   return (
@@ -88,7 +86,6 @@ export function StudioTopbar(props: StudioTopbarProps) {
         {(view === "projects" || (view === "explore" && filter !== "mine") || view === "skills") && searchSlot}
       </div>
       <div className="top-actions">
-        {(view === "home" || view === "projects" || (view === "explore" && filter !== "mine")) && <FunctionHelp topic={helpTopic as never} />}
         {(view === "home" || view === "projects") && (
           <button type="button" className="secondary-button project-archive-open" aria-label="导入完整工程" onClick={onArchiveImport}>
             <Upload size={15} /><span>导入工程</span>

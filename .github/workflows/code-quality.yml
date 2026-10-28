@@ -66,6 +66,36 @@ jobs:
           path: ${{ runner.temp }}/orafo-script-setter
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify director storage scope, original bytes and native cross-window recovery
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_DIRECTOR_STORAGE_BROWSER: chromium
+          ORAFO_DIRECTOR_STORAGE_EVIDENCE: ${{ runner.temp }}/orafo-director-storage
+        run: |
+          node e2e/director-storage.build.mjs
+          npx playwright test -c e2e/director-storage.config.ts
+      - name: Preserve failed director storage browser receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: director-storage-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-director-storage
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verify model search recovery preserves original save receipts
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_MODEL_SEARCH_RECOVERY_BROWSER: chromium
+          ORAFO_MODEL_SEARCH_RECOVERY_EVIDENCE: ${{ runner.temp }}/orafo-model-search-recovery
+        run: npx playwright test -c e2e/model-search-recovery.config.ts
+      - name: Preserve failed model search recovery receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-search-recovery-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-model-search-recovery
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Check user management in the production App
         if: runner.os == 'Linux'
         env:

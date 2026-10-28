@@ -593,3 +593,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-28，R-1028-08/R-1021-09：features必须沿原owner会话HTTP门，sidebar/hash不能仅看developer；成员pure5/PG6/live1独立必跑，missing/skip/fail不得冒通过，原backend33/4/17不降。historyOrder用实际整轮序号，帮助新详情保原DOM/值与返回筛选；synthetic/live/Temporal/商业/共享/实体ACK分别留证。
 
 - 2026-10-28，R-1023-07已随固定6d615/f680技术上线：本聊天5GET与操作方DOM正例分列；原名单来源未知不补造批准、不从owner推developer，时点PID不作未来启停授权。源码/实际业务/作品质量与原费用/采用/unknown分别留证。
+
+- 2026-10-28，R-1021-09/R-1028-09：后到页面正常保留，新包要独立验，不能拿244/r6当e510/r7。提取真实topbar后浅树需展开真实组件，完整ARIA名按实际控件维护且保exact/保护断言；64项中已修G04与13缺口/5范围/7待验/38建议分列，不概括全完。原CLI维护顺序和费用/采用/unknown/实体接收不扩。

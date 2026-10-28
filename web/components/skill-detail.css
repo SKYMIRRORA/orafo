@@ -18,6 +18,10 @@
 .skill-redesign .skill-use:hover{background:#bff8e2;color:#123023;filter:none}
 .skill-redesign .skill-open-use{align-self:flex-start;width:148px}
 .skill-redesign .skill-showcase{margin-top:28px;padding:0;border:0;background:none}
+.skill-loading-lines{display:grid;gap:12px;color:var(--skill-muted)}
+.skill-loading-lines>span{display:block;width:76%;height:16px;border-radius:4px;background:currentColor;opacity:.12}
+.skill-loading-lines>span:nth-child(2n){width:54%}
+.skill-redesign .skill-loading-sample{margin-top:24px;min-height:220px}
 .skill-redesign .skill-showcase-heading{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding-top:24px;border-top:1px solid #303030}
 .skill-redesign .skill-showcase-heading h2{color:#d2d2d2;font-size:13px;font-weight:400;line-height:20px}
 .skill-redesign .skill-showcase-heading>span{color:#808080;font-size:12px;line-height:20px}

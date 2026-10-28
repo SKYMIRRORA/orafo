@@ -68,3 +68,5 @@ conversationPolicy 对注册工具做子集配置并限制步数。默认开放�
 本轮同r6生产包member7、反馈14、帮助25、setter恢复2通过；整仓208Node/385CLI+4原skip/4861Web+3原skip/Studio、类型/2857构建与Go全build/825注册接口匹配通过。实际live原1会话/3turn/3Run/6attempt/3工具回执/6loopback请求、0worker错误/0API模拟；它使用真实Activities而非Temporal部署，商业模型作品质量与用户视觉另验。
 
 旧成员fixture同NOW+随机UUID且缺真实historyOrder曾使顺序测试倒置；现在按实际DB每轮1/2序号补fixture，原顺序断言不变。新目录打开详情会卸载列表控件，帮助回返保同成员prompt DOM/值，回真实全部智能体后保搜索/标签值；原零写与未知请求断言不降。独立publish guard到发布事务之间并发停用仍为未验边界，不报已证漏洞或线性化通过。
+
+后到e510页面正常合后，C5fde/r7新包type/2859构建/4861Web与7member/14反馈/25帮助/2保稿复验通过；原r6 GoHTTP三轮另保源，新准确CI重新完整验证。旧浅层topbar与ARIA名夹具红已留证维护，不降低产品门或原断言；实际发布/142/作品与用户评阅仍分列。

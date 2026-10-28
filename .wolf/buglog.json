@@ -24051,6 +24051,141 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T12:01:04.620Z"
+    },
+    {
+      "id": "director-global-original-overwrite-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "Actual frozen production r7 opened legacy raw{ and wrote version1 empty boxes after mount.",
+      "file": "web/components/director/director-console.tsx;web/lib/orafo/director-store.ts",
+      "root_cause": "Read failure became empty boxes and an unconditional mount effect immediately persisted the lossy parser output to an unscoped key.",
+      "fix": "Scoped verified identity/authority/data epoch; strict exact non-normalizing decode; no mount write; original-byte CAS/native lock plus lifetime/session guard; explicit raw backup only for ownerless legacy. Native9,26pure and type passed; final combined App reproduction awaits next freeze.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "director-new-save-receipt-race-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "New delete/undo native tests initially restored DOM but still observed old stored state behind a saved status.",
+      "file": "web/components/director/director-console.tsx",
+      "root_cause": "During implementation, passive-effect saving status and an earlier completed save could clear the newest dirty state before its save effect began.",
+      "fix": "Mark saving when mutation occurs; compare exact save sequence and latest boxes before accepting an old completion; retire real unmount tickets. Preserve r3 red and final9 native green without loosening actual stored-body assertions.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "director-local-delete-no-recovery-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "Existing stage and object delete paths immediately removed items with no recovery.",
+      "file": "web/lib/orafo/director-undo.ts;web/components/director/director-console.tsx",
+      "root_cause": "Local delete actions had no retained explicit inverse.",
+      "fix": "Last explicit deletion has in-page scoped undo; restore only deleted items/needed groups, keep later edits, refuse ID conflicts. Close/refresh/identity clear undo explicitly. Six meaningful pure and native stage/object+scope cases pass.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "skill-detail-pending-read-blank-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "Native IDB read held in actual r7 leaves no skill detail while manual creation state loads.",
+      "file": "web/app/page.tsx;web/components/skill-detail.tsx",
+      "root_cause": "Host gated the entire detail without a loading view.",
+      "fix": "Separate inert real-title/loading/keyboard-back view, preserving original detail mount and pending-draft initialization. Old r7 native barrier red retained; type passes, new6 actual App cases await combined freeze.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "original-asset-large-selection-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "Actual r7 fixture renders2101 rows and disables global selection without search, sorting or paging.",
+      "file": "web/components/asset-management.tsx;web/components/asset-organization-files.tsx",
+      "root_cause": "All files were mapped directly and only a disabled global checkbox represented the2000 batch boundary.",
+      "fix": "Local original/display-name search, name sort,50-row page and explicit page selection; visible hidden-selected count and clear choice; original2000 ceiling/preview scope retained. Old r7 red preserved; new4 App cases await combined freeze.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "canvas-history-model-ux-gaps-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "Platform-independent Mac shortcut hints, misleading unbound history footer and blank model search results were confirmed.",
+      "file": "web/components/canvas/canvas-chrome.tsx;web/components/canvas/generation-history.tsx;web/components/model-management.tsx",
+      "root_cause": "Shortcut text and history explanation ignored existing runtime distinctions; search had no zero-match state.",
+      "fix": "Platform-correct hints and accurate original node/Run/Take explanation; calm no-result/clear action preserving pending save bytes and previous receipt.12pure and2 isolated component browser cases passed; next actual model layout will be merged and reverified.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "model-test-suite-name-overwrite-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "New component browser suite initially replaced two existing ordinary-App model test files.",
+      "file": "e2e/model-management.spec.ts;e2e/model-management.config.ts",
+      "root_cause": "Implementation used existing filenames without first checking their tracked Git objects.",
+      "fix": "Root diff caught the accidental replacement before delivery. Preserve raw/patch; restore both exact HEAD blobs and rename all5 new files to model-search-recovery. Independent2 cases rerun success; old App/lostACK tests remain.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "usability-fixture-oracle-preflights-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "Director initial fixture had a non-exact card selector, an assumed preset title and local tooling read/PowerShell quoting failures.",
+      "file": ".local/tooling;e2e/director-storage.spec.ts",
+      "root_cause": "Fixture selector/oracle and command quoting errors, not original geometry behavior.",
+      "fix": "Keep failed reports; use exact real card name/full unchanged Stage oracle and ignored mjs helper. Native9 green,26pure green; no shared state, data or credentials modified.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "late-wip-restoration-regressions-20261028",
+      "timestamp": "2026-10-28T12:22:49.672Z",
+      "error_message": "Fresh89-head sync found14f restores old WIP while removing member AgentStudio, v2 recovery callbacks and later requirement records.",
+      "file": "web/components/workbench.tsx;web/components/developer-agent-directory.tsx;docs/design/2026-10-需求台账.md",
+      "root_cause": "Whole-file restoration from an older stash spans newer accepted work. It also restores actual previously missing R-1027-10/11 requirements.",
+      "fix": "Local checkpoint first; normal merge, preserve newer R08/v2/original-draft protections and requirements, retain genuine model/upload additions. Explicit recovered R11 requires developer browser-session end to end; prior244 owner-only inference is historical, not permission authority. Final review and tests pending this checkpoint.",
+      "tags": [
+        "integration",
+        "regression",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:22:49.672Z"
     }
   ]
 }

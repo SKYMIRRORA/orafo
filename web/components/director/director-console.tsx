@@ -3,15 +3,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Camera, Circle, Copy, Eye, EyeOff, Minus, Plus, Square, Trash2, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { FunctionHelp } from '../function-help';
+import { FunctionHelp, useHelpPreservedOperation } from '../function-help';
 import { drawStage } from '@/lib/orafo/director-draw';
 import {
- activeCamera, addActor, appendPath, clearPath, createBox, DIRECTOR_BOXES_KEY, directorPresets, dumpBoxes, fitFrame, frameSize,
- gizmoAxis, groundHit, groupActors, loadBoxes, patchActor, pickActorId, poseNames, removeActors, renameGroup,
+  activeCamera, addActor, appendPath, clearPath, createBox, directorPresets, fitFrame, frameSize,
+  gizmoAxis, groundHit, groupActors, patchActor, pickActorId, poseNames, renameGroup,
  rotateActors, scaleActors, scaleFactor, selectionPivot, setGroupHidden,
  translateActors, viewCamera, yawFromDrag, type Actor, type ActorKind, type Pose, type Stage, type StageTool, type Vec3,
 } from '@/lib/orafo/director-stage';
 import { shownError } from '@/lib/orafo/shown-error';
+import { cacheScopeKey, cacheScopeNamespace, useCacheScope, type CacheScope } from '@/lib/orafo/cache';
+import { getSessionScope } from '@/lib/orafo/session-scope';
+import { DirectorStore, DirectorStoreError } from '@/lib/orafo/director-store';
+import { deleteDirectorActors, deleteDirectorStage, restoreDirectorDeletion, type DirectorDeletion } from '@/lib/orafo/director-undo';
 import { StageCover } from './stage-cover';
 import './director-console.css';
 
@@ -22,17 +26,12 @@ type Drag =
  | { kind: 'rotate'; ids: string[]; cx: number; cy: number; x: number; y: number; stage: Stage }
  | { kind: 'scale'; ids: string[]; cx: number; cy: number; x: number; y: number; stage: Stage };
 
-function readBoxes(): Stage[] {
- try { return loadBoxes(localStorage.getItem(DIRECTOR_BOXES_KEY)); } catch { return []; }
-}
-
-function bootDirector(initialPreset: string | null | undefined, launch: 'shelf' | 'latest') {
- const stored = readBoxes();
+function bootDirector(stored: Stage[], initialPreset: string | null | undefined, launch: 'shelf' | 'latest', readable: boolean) {
  if (initialPreset) {
   const box = createBox(initialPreset);
   return { boxes: [box, ...stored], activeId: box.id, editing: true };
  }
- if (launch === 'latest') {
+ if (launch === 'latest' && readable) {
   const box = stored[0] ?? createBox('blank');
   return { boxes: stored[0] ? stored : [box], activeId: box.id, editing: true };
  }
@@ -51,16 +50,55 @@ function StageThumb({ stage }: { stage: Stage }) {
  return <canvas ref={ref} width={640} height={360} aria-hidden="true" />;
 }
 
-export default function DirectorConsole({ initialPreset, onConsumePreset, onClose, overlay, launch = 'shelf', onAddReference }: {
+type DirectorProps = {
  initialPreset?: string | null;
  onConsumePreset?: () => void;
  onClose?: () => void;
  overlay?: boolean;
  launch?: 'shelf' | 'latest';
  onAddReference?: (file: File) => Promise<void>;
-}) {
- const boot = useState(() => bootDirector(initialPreset, launch))[0];
+};
+
+function ScopePending({ overlay, onClose }: Pick<DirectorProps, 'overlay' | 'onClose'>) {
+ return <div className={`director-shelf${overlay ? ' is-overlay' : ''}`}><header><div><p>3D 导演台</p><h1>正在核对片场范围</h1><span role="status">账号或存档服务尚未核对，片场暂不可读写。已打开的本页修改仍保留在原范围。</span></div>{onClose && <button type="button" aria-label="关闭导演台" onClick={onClose}><X size={18} /></button>}</header></div>;
+}
+
+export default function DirectorConsole(props: DirectorProps) {
+ const scope = useCacheScope();
+ const lastScope = useRef<CacheScope | null>(scope), currentScope = useRef(scope);
+ currentScope.current = scope;
+ if (scope) lastScope.current = scope;
+ const bound = lastScope.current;
+ if (!bound) return <ScopePending {...props} />;
+ return <DirectorWorkspace {...props} key={cacheScopeNamespace(bound)} scope={bound} currentScope={() => currentScope.current} active={!!scope} />;
+}
+
+function DirectorWorkspace({ initialPreset, onConsumePreset, onClose, overlay, launch = 'shelf', onAddReference, scope, currentScope, active }: DirectorProps & { scope: CacheScope; currentScope: () => CacheScope | null; active: boolean }) {
+ const namespace = cacheScopeNamespace(scope);
+ const lifetime = useRef({ alive: true, epoch: 0 });
+ useEffect(() => { lifetime.current.alive = true; }, []);
+ useHelpPreservedOperation(() => { lifetime.current.alive = false; lifetime.current.epoch++; });
+ function ticket() {
+  const verified = currentScope(), session = getSessionScope();
+  const key = verified ? cacheScopeKey(verified) : '', generation = session.generation, epoch = lifetime.current.epoch;
+  const assert = () => {
+   const now = currentScope(), sessionNow = getSessionScope();
+   if (!lifetime.current.alive || lifetime.current.epoch !== epoch || !now || cacheScopeNamespace(now) !== namespace || cacheScopeKey(now) !== key || sessionNow.phase !== 'active' || sessionNow.identity !== `${scope.workspaceId}:${scope.actorId}` || sessionNow.generation !== generation) throw new DirectorStoreError('scope', '账号、片场窗口或存档范围已变化，已停止原范围保存。');
+  };
+  assert(); return assert;
+ }
+ const [store] = useState(() => new DirectorStore(scope));
+ const [boot] = useState(() => {
+  const read = store.read(ticket());
+  return { ...bootDirector(read.boxes, initialPreset, launch, read.kind !== 'blocked'), read };
+ });
  const [boxes, setBoxes] = useState<Stage[]>(boot.boxes);
+ const boxesRef = useRef(boxes); boxesRef.current = boxes;
+ const [dirty, setDirty] = useState(false), [saveRequest, setSaveRequest] = useState(0);
+ const saveSequence = useRef(0);
+ const [deletion, setDeletion] = useState<DirectorDeletion | null>(null), [undoError, setUndoError] = useState('');
+ const sessionGeneration = getSessionScope().generation;
+ const [saveState, setSaveState] = useState<{ kind: 'idle' | 'saving' | 'saved' | 'error'; message: string }>({ kind: boot.read.kind === 'blocked' ? 'error' : 'idle', message: boot.read.kind === 'blocked' ? boot.read.message : boot.boxes.length && boot.read.kind === 'missing' ? '本页新片场尚未保存。编辑后会保存，也可以现在保存本页片场。' : '片场只保存在当前浏览器，按账号和工作室分开。' });
  const [editing, setEditing] = useState(boot.editing);
  const [activeId, setActiveId] = useState<string | null>(boot.activeId);
  const [selected, setSelected] = useState<string[]>([]);
@@ -82,15 +120,91 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
  useEffect(() => { onConsumePreset?.(); }, [onConsumePreset]);
 
  useEffect(() => {
-  try { localStorage.setItem(DIRECTOR_BOXES_KEY, dumpBoxes(boxes)); } catch { /* 空间不够时仍留在当前页面 */ }
- }, [boxes]);
+  if (!saveRequest) return;
+  let assertCurrent: () => void;
+  try { assertCurrent = ticket(); } catch { return; }
+  const saving = boxesRef.current;
+  const sequence = saveSequence.current;
+  setSaveState({ kind: 'saving', message: '正在保存本页片场…' });
+  let latest = true;
+  void store.save(saving, assertCurrent).then(result => {
+   assertCurrent();
+   if (!latest || result !== 'saved' || saveSequence.current !== sequence || boxesRef.current !== saving) return;
+   setDirty(false); setSaveState({ kind: 'saved', message: '本页片场已保存到当前浏览器。' });
+  }).catch(error => {
+   try { assertCurrent(); } catch { return; }
+   if (latest && saveSequence.current === sequence) setSaveState({ kind: 'error', message: shownError(error, '片场保存失败。本页修改已保留，请重试或导出。') });
+  });
+  return () => { latest = false; };
+ }, [saveRequest]);
+
+ useEffect(() => {
+  setSaveState(previous => previous.kind === 'saving' ? { kind: 'error', message: '账号或存档范围变化，原保存已停止。本页修改仍保留，核对后可重试或导出。' } : previous);
+ }, [active, sessionGeneration, cacheScopeKey(scope)]);
+
+ useEffect(() => {
+  if (!dirty || !active) return;
+  const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+  window.addEventListener('beforeunload', warn);
+  return () => window.removeEventListener('beforeunload', warn);
+ }, [dirty, active]);
+
+ function updateBoxes(next: Stage[] | ((previous: Stage[]) => Stage[])) {
+  try { ticket()(); } catch { return false; }
+  const value = typeof next === 'function' ? next(boxesRef.current) : next;
+  boxesRef.current = value; setBoxes(value); requestSave();
+  return true;
+ }
+
+ function requestSave() {
+  try { ticket()(); } catch { return; }
+  saveSequence.current++; setDirty(true);
+  setSaveState({ kind: 'saving', message: '正在保存本页片场…' });
+  setSaveRequest(request => request + 1);
+ }
+ function closeDirector() { lifetime.current.alive = false; lifetime.current.epoch++; onClose?.(); }
+
+ function deleteStage(stageId: string) {
+  const result = deleteDirectorStage(boxesRef.current, stageId, namespace);
+  if (result.deletion && updateBoxes(result.boxes)) { setDeletion(result.deletion); setUndoError(''); }
+ }
+ function deleteActors(stageId: string, ids: string[]) {
+  const result = deleteDirectorActors(boxesRef.current, stageId, ids, namespace);
+  if (result.deletion && updateBoxes(result.boxes)) { setDeletion(result.deletion); setUndoError(''); setSelected([]); }
+ }
+ function undoDeletion() {
+  if (!deletion) return;
+  try {
+   ticket()();
+   if (updateBoxes(restoreDirectorDeletion(boxesRef.current, deletion, namespace))) { setDeletion(null); setUndoError(''); }
+  } catch (error) { setUndoError(shownError(error, '删除暂时无法撤销，当前片场未改动。')); }
+ }
+
+ function download(raw: string, name: string) {
+  ticket()();
+  const url = URL.createObjectURL(new Blob([raw], { type: 'application/json;charset=utf-8' }));
+  const link = document.createElement('a'); link.href = url; link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }
+
+ const storageStatus = <div className="director-storage" aria-label="片场存档状态">
+  <p role={saveState.kind === 'error' ? 'alert' : 'status'}>{saveState.message}{dirty && saveState.kind === 'error' ? ' 离开前请先导出本页修改。' : ''}</p>
+  <div>
+   <button type="button" disabled={saveState.kind === 'saving' || boot.read.kind === 'blocked'} onClick={requestSave}>{saveState.kind === 'error' ? '重试保存' : '保存本页片场'}</button>
+   <button type="button" onClick={() => download(store.exportCurrent(boxesRef.current), '本页片场备份.json')}>导出本页片场</button>
+   {store.originalRaw !== null && <button type="button" onClick={() => download(store.originalRaw!, '片场原存档备份.json')}>备份原存档</button>}
+   {store.legacyRaw !== null && <button type="button" onClick={() => download(store.legacyRaw!, '未归属的旧片场原件.json')}>备份旧版原件</button>}
+  </div>
+  {store.legacyRaw !== null && <p>此浏览器留有未标记账号的旧版片场。原件未改动，也未归入当前账号；可先备份，暂不支持导入。</p>}
+  {deletion && <div className="director-undo" aria-label="本页删除恢复"><p>已删除{deletion.label}。只可撤销本页最后一次删除，刷新或关闭后不能撤销。</p><button type="button" onClick={undoDeletion}>撤销上次删除</button>{undoError && <p role="alert">{undoError}</p>}</div>}
+ </div>;
 
 
- const replace = (next: Stage) => setBoxes(prev => prev.map(item => item.id === next.id ? next : item));
+ const replace = (next: Stage) => updateBoxes(prev => prev.map(item => item.id === next.id ? next : item));
 
  useEffect(() => {
   const canvas = canvasRef.current;
-  if (!canvas || !stage || !editing) return;
+  if (!canvas || !stage || !editing || !active) return;
   const draw = () => {
    const ctx = canvas.getContext('2d');
    const parent = canvas.parentElement;
@@ -129,10 +243,11 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
   };
   canvas.addEventListener('wheel', wheel, { passive: false });
   return () => { observer.disconnect(); canvas.removeEventListener('wheel', wheel); };
- }, [stage, editing, mode, pathOn, pathT, selected, tool]);
+ }, [stage, editing, mode, pathOn, pathT, selected, tool, active]);
 
  useEffect(() => {
   const down = (event: KeyboardEvent) => {
+   if (!active) return;
    const target = event.target as HTMLElement | null;
    if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
    if (!stage) return;
@@ -142,13 +257,12 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
    if (event.key === 'Escape') { setSelected([]); setTool(value => value === 'path' ? 'move' : value); }
    if ((event.key === 'Delete' || event.key === 'Backspace') && selected.length) {
     event.preventDefault();
-    replace(removeActors(stage, selected));
-    setSelected([]);
+    deleteActors(stage.id, selected);
    }
   };
   window.addEventListener('keydown', down);
   return () => window.removeEventListener('keydown', down);
- }, [stage, selected]);
+ }, [stage, selected, active]);
 
  function viewAspect() {
   const rect = canvasRef.current?.getBoundingClientRect();
@@ -240,6 +354,7 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
  }
 
  async function capture() {
+  const assertCurrent = ticket();
   if (!stage) return;
   const camera = viewCamera(stage, mode, mode === 'camera' && pathOn ? pathT : null);
   if (!camera) { toast.message('先加一台机位，再截站位参考'); return; }
@@ -251,6 +366,7 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
   if (!ctx) return;
   drawStage(ctx, stage, camera, size.width, size.height, { selectedIds: [], tool, mode, pathT: pathOn ? pathT : null });
   const blob = await new Promise<Blob | null>(resolve => board.toBlob(resolve, 'image/png'));
+  try { assertCurrent(); } catch { return; }
   if (!blob) return;
   const file = new File([blob], '素模站位参考.png', { type: 'image/png' });
   fileRef.current = file;
@@ -266,13 +382,16 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
  }
 
  async function sendReference() {
+  const assertCurrent = ticket();
   const file = fileRef.current;
   if (!file || !onAddReference) { toast.message('先截一张站位参考'); return; }
   setReferenceBusy(true);
   try {
    await onAddReference(file);
+   assertCurrent();
    toast.success('站位参考已放进当前项目');
   } catch (error) {
+   try { assertCurrent(); } catch { return; }
    toast.error(shownError(error, '没有放进项目，可以再试一次'));
   } finally {
    setReferenceBusy(false);
@@ -280,7 +399,7 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
  }
 
  function openBox(next: Stage) {
-  setBoxes(prev => [next, ...prev.filter(item => item.id !== next.id)]);
+  updateBoxes(prev => [next, ...prev.filter(item => item.id !== next.id)]);
   setActiveId(next.id);
   setSelected([]);
   setMode('director');
@@ -307,6 +426,8 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
   { kind: 'camera', label: '机位', icon: Camera },
  ];
 
+ if (!active) return <ScopePending overlay={overlay} onClose={onClose ? closeDirector : undefined} />;
+
  if (!editing || !stage) {
   return <div className={`director-shelf${overlay ? ' is-overlay' : ''}`}>
    <header>
@@ -316,8 +437,9 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
      <span>素模、几何体和机位用来定站位。截图是参考，不会生成成片。</span>
     </div>
     <FunctionHelp topic="director" compact />
-    {onClose && <button type="button" onClick={onClose} aria-label="关闭导演台"><X size={18} /></button>}
+    {onClose && <button type="button" onClick={closeDirector} aria-label="关闭导演台"><X size={18} /></button>}
    </header>
+   {storageStatus}
    <section>
     <h2>我的片场</h2>
     <div className="director-shelf-grid">
@@ -326,7 +448,7 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
       <button type="button" onClick={() => openBox(item)}><StageThumb stage={item} /><strong>{item.name}</strong><small>{item.actors.filter(actor => actor.kind !== 'camera').length} 个物体 · {item.actors.filter(actor => actor.kind === 'camera').length} 台机位</small></button>
       <span>
        <button type="button" aria-label={`复制${item.name}`} onClick={() => openBox({ ...structuredClone(item), id: createBox('blank').id, name: `${item.name} 副本`, updatedAt: Date.now() })}><Copy size={15} /></button>
-       <button type="button" aria-label={`删除${item.name}`} onClick={() => setBoxes(prev => prev.filter(box => box.id !== item.id))}><Trash2 size={15} /></button>
+       <button type="button" aria-label={`删除${item.name}`} onClick={() => deleteStage(item.id)}><Trash2 size={15} /></button>
       </span>
      </article>)}
     </div>
@@ -362,8 +484,9 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
    <button type="button" onClick={() => { const eye = viewCamera(stage, 'director', null, viewAspect()); if (!eye) return; const next = addActor(stage, 'camera'); const created = next.actors[next.actors.length - 1]; replace({ ...patchActor(next, created.id, { position: eye.eye, aim: eye.target, fov: 35 }), activeCameraId: created.id }); setSelected([created.id]); }}>新建机位</button>
    <button type="button" className="director-shot" onClick={() => { void capture(); }}>截图</button>
    {onAddReference && <button type="button" disabled={referenceBusy} onClick={() => { void sendReference(); }}>放入项目参考</button>}
-   {onClose && <button type="button" aria-label="关闭导演台" onClick={onClose}><X size={18} /></button>}
+   {onClose && <button type="button" aria-label="关闭导演台" onClick={closeDirector}><X size={18} /></button>}
   </header>
+  {storageStatus}
   <div className="director-panes" role="tablist" aria-label="导演台分区">
    {([['list', '清单'], ['stage', '画面'], ['props', '属性']] as const).map(([id, label]) => <button type="button" key={id} role="tab" aria-selected={pane === id} onClick={() => setPane(id)}>{label}</button>)}
   </div>
@@ -386,7 +509,7 @@ export default function DirectorConsole({ initialPreset, onConsumePreset, onClos
     </div>
     <div className="director-list-actions">
      <button type="button" disabled={selected.length < 2} onClick={() => { const next = groupActors(stage, selected); replace(next); }}>打组</button>
-     <button type="button" disabled={!selected.length} onClick={() => { replace(removeActors(stage, selected)); setSelected([]); }}>删除</button>
+     <button type="button" disabled={!selected.length} onClick={() => deleteActors(stage.id, selected)}>删除</button>
     </div>
    </aside>
    <div className="director-view">

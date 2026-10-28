@@ -1,15 +1,13 @@
 # 当前交接 — 2026-10-28
 
-先读[本轮完整对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[R08当前实现](../docs/handoffs/R-1028-08-team-agent-studio.md)、[R01保稿](../docs/handoffs/R-1028-01-script-setter-system-design.md)和[计划](../docs/development/plan.json)。
+当前追加修复实施中：已实证导演台损坏/未知全局存档打开即覆盖的路径，正在以verified scope、严格原件读取、显式保存/失败保稿补齐；另接C01读取状态、W02/W03大原件分页与C13/C16/E20易用修复。下方C5fde/r7为上一冻结，未推送，不能当新修改的最终验收；待全源稳定后统一r8与准确CI。
 
-当前已审阅源码C244b61ce：正常保e1/a8成员实现与R19/9fb/7e；features按既有owner会话规范修sidebar/hash，不拓developer。新成员pure5/PG6/live1独立job，原backend33/4/17不动。旧候选保留只是11:00快照，现runtime已在main；00db缺task source字段不是合格D，新C-D须按当前任务记录实际交付。
+先读[本轮对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[成员工作台](../docs/handoffs/R-1028-08-team-agent-studio.md)、[全页审计](../docs/design/2026-10-28-page-design-audit.md)和[计划](../docs/development/plan.json)。
 
-实际新组合：208Node/385CLI+4原skip/4861Web+3原skip+Studio；type/2857构建/Go全build/825注册匹配/14帮助通过。同r6JS793e85/CSS0e82f9，member7/support14/help25/setter恢复2全过，19help ledger0写/未知/错误/外部导航。pure5/12与PG6/16子项0skip/fail，真实普通App+GoHTTP/PG/工具live一会话三轮3Run/6attempt/3工具/6loopback，0API mock/外网/worker错误，servedhash同包；只Activities非Temporal/商业，最后准确5-job Source/Feature/Plan按交付SHA的Actions终态核，不借旧绿。
+硬化C244、完整组合C5fde已冻结，保e1/a8成员、R19/9fb/7e、后到e510真实页面与71分源部署回执。当前正常提交D任务记录，实际推送后才记E/准确CI；不自引未来SHA。新r7 type/2859包/4861Web+3原skip/Studio及member7/support14/help25/setter恢复2全过，JS9424e7/CSS06f460。旧完整208Node/385CLI+4原skip、Go全build/825匹配/14帮助、pure5/PG6/r6真实HTTP三轮另保源；最终新5-job Source/Feature/Plan实际终态须核。
 
-保留原红：缺active知识夹具、contact disabled-focus、member NOW随机ID无historyOrder、新topbar旧help定位。实际guard新旧包红绿已闭环：手动恢复等待内改新稿0apply、保原Run/command和新稿，正控一次原apply。原始code/docs/receipt均在Git与ignored证据分源；672本机引用未替另一机取原件，历史36/26/14待核不升档。
+实际修复反馈入口与原ID、会话/窗口退休、帮助保稿、恢复等锁期间新稿0apply及owner入口/hash；两次新页面fixture红已保留并按实际组件/ARIA修正，原保护断言不降。126模块/132需求/872操作；R09 G04关闭，其余13缺口/5范围/7待验/38建议不冒完成，历史36/26/14与672本机证据引用仍未替外部核原件。
 
-共享依原唯一CLI先当前维护后fresh141/142/兼容worker/API/Web，root无shared启停/DDL/新真实模型费用或采用。Temporal、商业作品/视觉、实体ACK、G5/可信网络/原unknown94held各自真实停点保持；member guard→publish并发只未验，不报已证漏洞。owned PG8c已正常停exit0、15678/18791/5421无监听、卷保留；原384/81/index32b561和R12合并不接管。
+原唯一CLI依用户先当前维护后fresh141/142/兼容API-worker-Web；root无shared启停/DDL/新真实费用或采用。R07作者技术上线5GET和操作方DOM分源，不是最新142成员发布证明。Temporal/商业品质/用户视觉/另一实体ACK/guard→publish并发未验、G5/可信网络/unknown94held保持。ownedPG8c已exit0保卷，15678/18791/5421停；原384/81/index32b561与R12合并不接管。
 
-后到e510主线包含真实b96d首页/侧栏/顶栏/会员/个人页及R09全页64项审计，现正常合并保留；旧r6为244冻结证据，新页面组合另建r7复验，不冒称旧绿覆盖新源码。R09 G04所指owner/developer错位已由244修复，其余建议/缺口/待验仍按原分类。
-
-新R07 ref71fdd全14路径仅docs，已正常保留其原维护者技术上线与分源5GET/DOM回执，不是本root部署或最新142验收。C9fb/D04保持，R02/R25/原红与名单未知不改。
+新fetch已取89heads逐SHA匹配；master14f恢复WIP含R-1027-10/11原要求，也回退R08/v2及近期记录。当前先本地checkpoint保护本轮源码，再正常合并并逐块保新能力/补真实增量；当前尚未push，也不借r7绿当新组合。

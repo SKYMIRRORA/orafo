@@ -14,7 +14,7 @@
 
 [设计与六项检查](../design/2026-10-28-team-agent-studio.md)。绑定角色会话复用原消息/Run/Harness，不复制执行账；专业制作沿原 Production/报价/采用。对话工具只开放实际注册适配器，原费用、权限、来源与 unknown 原 ID 规则保持。
 
-## 当前进展与验证
+## 原作者首轮进展与验证（历史）
 
 2026-10-28：共享成员详情、团队目录、配置分区与绑定 persona 的持久多轮已实现。首轮独立源码验收已完成下表；当前继续补刷新后的项目/对象选择与真实正常 App 整链，最终源尚未冻结。未发真实收费调用，未变共享数据库/运行进程。
 
@@ -67,7 +67,7 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 
 实现C=e1e5543c41d3f1828b148b1dad56084c8812c9cb，e693为合后组合；e1→e693→00db→a8祖先已核。00db虽真实推送回读且含任务/handoff，但任务当时无sourceCommit，a8才补C=e1与D=00db；因此本轮不把00db当满足同C任务记录的D，保原Git事实后另交当前C/任务记录。
 
-11:00曾仅接候选需求、保留库里有的本地收据；原子推送遇另一端已合实现，现已正常合最新主线并更正当前有边界。原静态问题仍接续：入口/新helper按developer而页面和真实HTTP/OpenAPI均owner-only。沿既有owner登录会话/非bearer规范修正UI入口/路由，不扩大developer权限；需owner非dev可用、非ownerdev不见入口且hash/HTTP拒的正反例。成员pure/PG与跨平台普通App/live接入必跑CI后验实际组合；guard→publish等待并发仍仅未验，不报漏洞。原作者私证未由本机取回，当前复验独立记录，维护/费用/采用/unknown边界不变。
+11:00曾仅接候选需求、保留库里有的本地收据；原子推送遇另一端已合实现，现已正常合最新主线并更正当前有边界。当时静态问题为：入口/新helper按developer而页面和真实HTTP/OpenAPI均owner-only。沿既有owner登录会话/非bearer规范修正UI入口/路由，不扩大developer权限；需owner非dev可用、非ownerdev不见入口且hash/HTTP拒的正反例。成员pure/PG与跨平台普通App/live接入必跑CI后验实际组合；guard→publish等待并发仍仅未验，不报漏洞。原作者私证未由本机取回，当前复验独立记录，维护/费用/采用/unknown边界不变。
 
 ## 本轮独立硬化与可审阅源码
 
@@ -80,3 +80,9 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 独立后端pure5/12含子项、PG6/16含子项全0skip/fail；原backend33/4/17段逐字保持。新live tracked helper最终fresh验证：Go fixture1/1与Chromium1/1，原1会话/3turn/3Run/6attempt/3工具回执/6本地provider，0API路由模拟/外网/worker错误，实际index/JS/CSS逐SHA同冻结包。provider继承环境清除、private cookie不入artifact、证据泄露哨兵0；它是Activities+loopback，不替Temporal/商业质量。owned8c370容器正常stop/exited0、15678/18791/5421无监听、仅public/0别的连接/0advisory，卷与全部原件保留，无shared动作。
 
 新2个独立Source jobs（member-backend与member-live）须在最终准确SHA实际成功，旧Source绿/本机绿不替它。原未验证guard→publish并发边界保留，未冒漏洞或已验证线性化；旧作者e1/e693/00db/a8与本批C-D/E按阶段保留，下一次D必须真实含本C任务记录。仍按用户先当前维护后fresh141/142共享窗口，视觉/作品/另一实体接收独立。
+
+## 后到页面组合冻结
+
+成员硬化C244与本轮完整组合C5fde035cf6535ec53740232567707ad11e20e845分列；D将包含前者的同C任务记录与本交接。后到e510首页/顶栏等及71部署文档均保留；新r7实际type、2859模块构建、4861Web/3原skip+Studio，以及member7/13.1秒、反馈14/25.8秒、原稿恢复2/9.8秒、帮助25全部通过。r7 JS9424e7b910e9e24464deba9b6ef8308a2d7cea6d6bc36aeb36848d4b0cea2a7e、CSS06f46079bd323856ee6fa797ee906bc19c62dd22317ad49a5472c5a8bbd09ee3。原r6真实GoHTTP三轮未套到r7；最终新CI live将按新build再核servedhash。
+
+新页面首次Web4858/3失败因浅层夹具未展开实际StudioTopbar，3原退出/同步锁断言保留后全4861绿；帮助24/1因新知识按钮完整ARIA名不同，维护原exact后原1及完整25绿。另6个旧exact侧栏夹具只对齐实际全名，其未跑的真实登录/共享用例不冒已验。原红和r7源清单/报告/清理留.local/support-feedback/combined-r7，全部证据只属自有夹具。

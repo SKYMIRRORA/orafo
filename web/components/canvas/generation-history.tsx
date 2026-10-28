@@ -143,7 +143,7 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
         </label>
         <DialogClose asChild><button type="button" className="generation-history-close" aria-label="关闭生成历史"><X size={21} strokeWidth={1.5} /></button></DialogClose>
       </div>
-      <DialogDescription className="sr-only">当前项目的图片、视频和音频记录。调整网格密度、按媒体筛选或搜索，点击素材定位所属画布节点。</DialogDescription>
+      <DialogDescription className="sr-only">当前项目的图片、视频和音频记录。可调整网格密度、按媒体筛选或搜索。已挂节点的素材可点击定位；未挂节点的记录仍可在此回看，有原任务入口时可另行查看。</DialogDescription>
       <div className="generation-history-toolbar">
         <span className="generation-history-scope">本画布</span>
         <div className="generation-history-media" role="group" aria-label="媒体类型">
@@ -186,7 +186,7 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
               </div>
             </section>)}
       </div>
-      <div className="generation-history-footer"><span>{hasFilters ? `显示 ${visibleCount} / ${total} 项` : `共 ${total} 项`}<i />仅本画布</span><span>{loading && total > 0 ? "正在更新记录…" : "点击素材，回到所属节点"}</span></div>
+      <div className="generation-history-footer"><span>{hasFilters ? `显示 ${visibleCount} / ${total} 项` : `共 ${total} 项`}<i />仅本画布</span><span>{loading && total > 0 ? "正在更新记录…" : "已挂节点可点击定位，原任务请点记录下方入口"}</span></div>
     </DialogContent>
   </Dialog>;
 }
