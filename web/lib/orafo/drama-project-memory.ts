@@ -1,3 +1,4 @@
+import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from "zod";
 import { api, OrafoApiError, type Http } from "./http";
 import type { DramaScope } from "./drama-production";
@@ -35,7 +36,7 @@ const invalid = () => new ProjectMemoryError("invalid", "制作记忆原回执�
 const scopeError = () => new ProjectMemoryError("scope", "制作记忆工程、分支、作者或原文稿不匹配，内容已停止显示。");
 const journalError = () => new ProjectMemoryError("journal", "无法可靠保存制作记忆原操作身份，没有发送新请求。");
 export const projectMemoryAccessDenied = (error: unknown) => error instanceof OrafoApiError && [401, 403, 404].includes(error.status) || error instanceof ProjectMemoryError && error.code === "scope";
-const definite = (error: unknown) => error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
+const definite = (error: unknown) => error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
 export async function projectMemoryDigest(value: string): Promise<string> { return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))), byte => byte.toString(16).padStart(2, "0")).join(""); }
 export function projectMemoryGoalKey(taskType: string, goal: string): string { return JSON.stringify([taskType, goal]); }
 export function projectMemoryFrameKey(scope: DramaScope, taskType: string, goal: string, basisKey: string): string { return JSON.stringify([scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId, taskType, goal, basisKey]); }
@@ -47,9 +48,11 @@ export class DramaProjectMemoryClient {
   private readonly identity: string;
   private readonly slot: string;
   private busy = false;
+  private operationGuard: (() => void) | null = null;
+  private readonly enforceSession: boolean;
   constructor(readonly scope: DramaScope, deps: { http?: Pick<Http, "request">; storage?: Pick<Storage, "getItem" | "setItem"> } = {}) {
     if (Object.values(scope).some(value => !uuid.safeParse(value).success)) throw scopeError();
-    this.http = deps.http ?? api;
+    this.enforceSession = !deps.http; this.http = deps.http ?? sessionOperationHttp(scope,()=>this.operationGuard);
     try { this.storage = deps.storage ?? (typeof localStorage === "undefined" ? undefined : localStorage); } catch { this.storage = undefined; }
     this.identity = [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId].join(":");
     this.slot = `orafo:drama-project-memory:v1:${this.identity}`;
@@ -59,6 +62,7 @@ export class DramaProjectMemoryClient {
     try { if (!this.storage) throw journalError(); const raw = this.storage.getItem(this.slot); if (raw === null) return []; const parsed = journalSchema.parse(JSON.parse(raw)); if (parsed.scope !== this.identity) throw journalError(); return parsed.operations; } catch { throw journalError(); }
   }
   private save(operation: ProjectMemoryOperation) {
+    this.operationGuard?.();
     const before = this.operations(), old = before.find(value => value.id === operation.id);
     if (old && (old.kind !== operation.kind || old.requestDigest !== operation.requestDigest)) throw scopeError();
     const operations = [...before.filter(value => value.id !== operation.id), operationSchema.parse(operation)];
@@ -66,7 +70,7 @@ export class DramaProjectMemoryClient {
     const raw = JSON.stringify({ version: 1, scope: this.identity, operations });
     try { if (!this.storage) throw journalError(); this.storage.setItem(this.slot, raw); if (this.storage.getItem(this.slot) !== raw) throw journalError(); } catch { throw journalError(); }
   }
-  private async exclusive<T>(fn: () => Promise<T>): Promise<T> { if (this.busy || this.operations().some(value => value.state === "pending")) throw new ProjectMemoryError("pending", "原制作记忆操作结果待核对，请查询原 ID，不能重新发送。"); this.busy = true; try { return await fn(); } finally { this.busy = false; } }
+  private async exclusive<T>(fn: () => Promise<T>): Promise<T> { if (this.busy || this.operations().some(value => value.state === "pending")) throw new ProjectMemoryError("pending", "原制作记忆操作结果待核对，请查询原 ID，不能重新发送。"); const guard=captureSessionOperation(this.scope,this.enforceSession); guard(); this.operationGuard=guard; this.busy = true; try { return await fn(); } finally { this.busy = false; this.operationGuard=null; } }
   private checkEntry(entry: ProjectMemoryEntry) {
     const context = entry.context;
     if (entry.workspaceId !== this.scope.workspaceId || entry.projectId !== this.scope.projectId || !["preference", "lesson"].includes(entry.kind) || !context || context.branchId !== this.scope.branchId || context.entityIds.length !== 1 || context.entityIds[0] !== this.scope.targetId || context.role !== entry.kind || context.sourcePins.length || context.overrides.length || context.storyScope != null) throw scopeError();
@@ -114,10 +118,11 @@ export class DramaProjectMemoryClient {
     });
   }
   async recover(operation: ProjectMemoryOperation): Promise<{ receipt?: ProjectMemoryReceipt; preview?: ProjectMemoryPreview }> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     const original = this.operations().find(value => value.id === operation.id); if (!original || original.requestDigest !== operation.requestDigest || original.kind !== operation.kind) throw scopeError();
     try {
-      if (original.kind === "command") { const receipt = this.checkReceipt(await this.http.request("GET", `/runtime/drama-agents/v1/memory-commands/${original.id}?${this.query()}`), original); this.save({ ...original, state: "accepted", receipt }); return { receipt }; }
-      const preview = await this.checkPreview(await this.http.request("GET", `/runtime/drama-agents/v1/memory-previews/${original.id}?${this.query()}&taskType=${encodeURIComponent(original.taskType!)}&queryDigest=${original.queryDigest}`), original); this.save({ ...original, state: "accepted" }); return { preview };
+      if (original.kind === "command") { const receipt = this.checkReceipt(await this.http.request("GET", `/runtime/drama-agents/v1/memory-commands/${original.id}?${this.query()}`), original); guard(); this.save({ ...original, state: "accepted", receipt }); return { receipt }; }
+      const preview = await this.checkPreview(await this.http.request("GET", `/runtime/drama-agents/v1/memory-previews/${original.id}?${this.query()}&taskType=${encodeURIComponent(original.taskType!)}&queryDigest=${original.queryDigest}`), original); guard(); this.save({ ...original, state: "accepted" }); return { preview };
     } catch (error) { if (error instanceof OrafoApiError && error.status === 404) throw new ProjectMemoryError("pending", `${error.message}。这不能证明原请求未受理；保留原 ID 与未发草稿，只查询原操作。`); throw error; }
   }
   async usage(planId: string, taskId: string, generation: number, runId: string) {

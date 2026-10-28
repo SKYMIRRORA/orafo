@@ -90,7 +90,7 @@ async function settle(dialog: Locator) {
 
 async function openFromProfile(page: Page) {
   await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
-  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助', exact: true }).click();
+  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助与反馈', exact: true }).click();
   await settle(help(page));
   await expect(reader(page).getByRole('heading', { level: 1, name: articleById(homeTopic.article).title, exact: true })).toBeAttached();
   const heading = reader(page).getByRole('heading', { name: homeTopic.heading, exact: true });

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Check, Clapperboard, Image, LoaderCircle, Mic, RefreshCw, ScanLine, Users, Video } from 'lucide-react';
 import { useSession } from './auth-gate';
+import { FunctionHelp } from './function-help';
 import { CREATIVE_TOOLS, CreativeToolNotSubmittedError, buildCreativeToolPlan, claimCreativeToolOperation, releaseCreativeToolOperation, createCreativeToolRequest, getCreativeTool, getCreativeVideoCapabilities, isProjectCreativeTool, prepareCreativeToolProject, readCreativeToolProject, type CreativeToolId, type CreativeToolInput, type CreativeToolPreparationRequest, type CreativeToolReceipt, type CreativeVideoCapabilities } from '@/lib/orafo/creative-tools';
 import { getSnapshot } from '@/lib/orafo/projects';
 import { shownError } from '@/lib/orafo/shown-error';
@@ -71,6 +72,7 @@ export default function CreativeTools({ projects, capabilities, onOpenProject, o
       <button type="button" className="ct-back" onClick={() => choose(null)}><ArrowLeft size={15} />全部工具</button>
       <div className="ct-tool-heading">{tool && <small>{tool.englishName}</small>}<h1>{support?.name ?? tool!.name}</h1><p>{support?.summary ?? tool!.summary}</p></div>
       <div className="ct-workspace"><section className="ct-form-region" aria-label={`${support?.name ?? tool!.name}制作材料`}>
+        {tool && isProjectCreativeTool(tool.id) && <FunctionHelp topic="tool-preparation" />}
         {selected === 'characters' ? <CharacterIdentityPanel key={`${namespace}:${initialProjectId ?? ''}`} namespace={namespace} projects={projects} writable={writable} initialProjectId={initialProjectId} onOpenProject={onOpenProject} onAssets={onAssets} /> : selected === 'ugc-lipsync' ? <UgcLipsyncForm key={`${namespace}:${initialProjectId ?? ''}`} namespace={namespace} projects={projects} writable={writable} initialProjectId={initialProjectId} capabilities={lipsyncCapabilities} capabilityError={lipsyncCapabilityError} onRefreshCapabilities={() => setLipsyncRefresh(value => value + 1)} onOpenProject={onOpenProject} onAssets={onAssets} /> : tool && (isProjectCreativeTool(tool.id) ? <CreativeProjectForm key={`${namespace}:${tool.id}`} id={tool.id} namespace={namespace} projects={projects} writable={writable} capabilities={capabilities} onSupport={choose} onOpenProject={onOpenProject} onAssets={onAssets} /> : <CreativeVideoForm key={`${namespace}:${tool.id}`} id={tool.id} namespace={namespace} projects={projects} writable={writable} capabilities={videoCapabilities} capabilityError={capabilityError} onRefreshCapabilities={() => setRefresh(value => value + 1)} onOpenProject={onOpenProject} onAssets={onAssets} />)}
       </section><aside className="ct-process"><h2>制作过程</h2><ol>{(support?.steps ?? tool!.steps).map(step => <li key={step}>{step}</li>)}</ol>{tool && <details><summary>制作说明</summary>{tool.boundaries.map(text => <p key={text}>{text}</p>)}</details>}</aside></div>
     </>}

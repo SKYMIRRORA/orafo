@@ -133,7 +133,13 @@ test('an explicit withdrawal with an unknown receipt invalidates an older allowe
  const initial = card(), fixture = await prepare(page, initial), started = fixture.hold(true);
  const commands: { commandId: string; action: string }[] = [], receiptQueries: string[] = [];
  await page.route(`**/api/v1/knowledge/memes/${initial.id}/model-input/commands**`, async route => {
-  if (route.request().method() === 'POST') { commands.push(route.request().postDataJSON()); return route.fulfill({ status: 503, json: { code: 'unavailable', message: '隔离夹具：原撤回回执尚未确认' } }); }
+  if (route.request().method() === 'POST') {
+   const headers = route.request().headers();
+   expect(headers['x-orafo-workspace-id']).toBe('be5a394e-780c-4c2a-b8c1-c96ddf2b9459');
+   expect(headers['x-orafo-actor-id']).toBe('fa417fb5-0d37-482d-851f-991adbf98511');
+   expect(headers['x-csrf-token']).toBe('synthetic-knowledge-0-0');
+   commands.push(route.request().postDataJSON()); return route.fulfill({ status: 503, json: { code: 'unavailable', message: '隔离夹具：原撤回回执尚未确认' } });
+  }
   receiptQueries.push(route.request().url()); return route.abort('blockedbyclient');
  });
  await page.getByText('维护这条知识的模型输入许可', { exact: true }).click();

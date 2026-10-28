@@ -7,6 +7,7 @@ import { helpSearchExcerpt, resolveHelpUrl, searchHelp, suggestedHelpId } from '
 import { helpActionHref, helpActions, type HelpActionId, type HelpNavigationResult } from '../lib/orafo/help-actions';
 import { extractMarkdownHeadings } from '../lib/orafo/markdown';
 import { helpTopics, type HelpOpenRequest } from '../lib/orafo/help-context';
+import HelpSupport, { type SupportMode } from './help-support';
 import apifox from '../../docs/help/apifox.json';
 import './account-card-theme.css';
 import './help-center.css';
@@ -26,6 +27,7 @@ const questions = [
 
 export default function HelpCenter({ open, onOpenChange, context = 'home', request, fallbackFocusSelector, onNavigate }: { open: boolean; onOpenChange: (open: boolean) => void; context?: string; request?: HelpOpenRequest; fallbackFocusSelector?: string; onNavigate?: (id: HelpActionId) => HelpNavigationResult | Promise<HelpNavigationResult> }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const [support, setSupport] = useState<{ id: string; mode: SupportMode } | null>(null);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -104,7 +106,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
     (entry ?? title.current)?.focus({ preventScroll: true });
   };
   const changeOpen = (value: boolean) => {
-    if (!value) { navigationAttempt.current++; navigationPending.current = false; setNavigationNotice(null); copyAttempt.current++; setCopyNotice({ id: '', message: '' }); setSearchOpen(false); setMenuOpen(false); }
+    if (!value) { setSupport(null); navigationAttempt.current++; navigationPending.current = false; setNavigationNotice(null); copyAttempt.current++; setCopyNotice({ id: '', message: '' }); setSearchOpen(false); setMenuOpen(false); }
     onOpenChange(value);
   };
   const openAction = async (id: HelpActionId) => {
@@ -172,6 +174,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
   useEffect(() => { if (open) restoreReading(); }, [open, selected, request?.id]);
   useEffect(() => {
     if (open) return;
+    setSupport(null);
     directEntry.current = null;
     navigationAttempt.current++;
     navigationPending.current = false;
@@ -188,13 +191,13 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
     document.getElementById(`help-search-option-${results[activeResult]?.id}`)?.scrollIntoView({ block: 'nearest' });
   }, [activeResult, searchOpen, results]);
   useEffect(() => {
-    if (!open) return;
+    if (!open || support) return;
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setMenuOpen(false); setSearchOpen(true); }
     };
     document.addEventListener('keydown', shortcut);
     return () => document.removeEventListener('keydown', shortcut);
-  }, [open]);
+  }, [open, support?.id]);
 
   const tree = (instance: string) => <>
     <button type="button" className="help-tree-home" aria-label="帮助首页" aria-current={!article ? 'page' : undefined} onClick={() => { menuChoice.current = true; openDocument(null); }}><Home size={16}/>帮助中心</button>
@@ -217,7 +220,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
         <button type="button" className="help-return" aria-label="关闭帮助" onClick={() => changeOpen(false)}><ArrowLeft size={16}/><span>返回创作</span></button>
       </header>
       {navigationNotice && <div ref={navigationAlert} tabIndex={-1} className={`help-action-notice${navigationNotice.failed ? ' is-error' : ''}`} role={navigationNotice.failed ? 'alert' : 'status'}><span>{navigationNotice.text}</span>{navigationNotice.failed && navigationNotice.project && <button type="button" onClick={() => { void openAction('nav.projects'); }}>选择已有工程</button>}</div>}
-      <div className="help-docs-tabs"><button type="button" className="is-active" onClick={() => openDocument(null)}>帮助文档</button><button type="button" onClick={() => openDocument('recovery')}>常见问题</button>{siteUrl && <a href={siteUrl} target="_blank" rel="noopener noreferrer">在线文档<ExternalLink size={12}/></a>}</div>
+      <div className="help-docs-tabs"><button type="button" className="is-active" onClick={() => openDocument(null)}>帮助文档</button><button type="button" onClick={() => openDocument('recovery')}>常见问题</button><button type="button" onClick={() => setSupport({ id: crypto.randomUUID(), mode: 'feedback' })}>问题反馈</button><button type="button" onClick={() => setSupport({ id: crypto.randomUUID(), mode: 'contact' })}>联系我们</button>{siteUrl && <a href={siteUrl} target="_blank" rel="noopener noreferrer">在线文档<ExternalLink size={12}/></a>}</div>
       <div className="help-docs-layout">
         <aside className="help-sidebar account-surface-card"><nav aria-label="帮助文档目录">{tree('desktop')}</nav><div className="help-sidebar-note"><BookOpen size={14}/><span>一步一步，把想法做出来。</span></div></aside>
         <main ref={reader} className="help-reader" aria-label="帮助正文" tabIndex={-1} onScroll={scrollReader}>
@@ -260,6 +263,7 @@ export default function HelpCenter({ open, onOpenChange, context = 'home', reque
       <Dialog open={menuOpen && open} onOpenChange={setMenuOpen}>
         <DialogContent className="help-nav-sheet account-card-surface" overlayClassName="help-search-overlay" showCloseButton={false} style={{ inset: '0 auto 0 0', top: 0, left: 0, translate: 'none', transform: 'none' }} onCloseAutoFocus={event => { event.preventDefault(); const target = menuChoice.current ? title.current : menuTrigger.current; if (target?.isConnected) target.focus({ preventScroll: true }); menuChoice.current = false; }}><header><DialogTitle>文档目录</DialogTitle><button type="button" className="help-icon-button" aria-label="关闭文档目录" onClick={() => setMenuOpen(false)}><X size={20}/></button></header><DialogDescription className="sr-only">选择要阅读的帮助文章。</DialogDescription><nav aria-label="帮助文档目录">{tree('mobile')}</nav></DialogContent>
       </Dialog>
+      {open && support && <HelpSupport key={support.id} mode={support.mode} onClose={() => setSupport(previous => previous?.id === support.id ? null : previous)}/>}
     </DialogContent>
   </Dialog>;
 }

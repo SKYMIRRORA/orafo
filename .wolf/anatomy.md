@@ -1808,6 +1808,14 @@
 - `e2e/account-access-lifecycle.config.ts` / `.server.mjs` — Isolated loopback5417 real-component lifecycle browser checks with fixed historical source support and synthetic evidence only.
 - `e2e/account-access-lifecycle.fixture.tsx` / `.probe.tsx` / `.spec.ts` — Real StrictMode/Radix tests for retired close and saved-close callbacks, successor one-time content and current pending close.
 
+## 2026-10-28 R19 ordinary support and current audit
+
+- `web/lib/orafo/support-feedback.ts` / `.test.ts` — Typed original feedback journal, durable ID/body CAS, session/window guards, read-only recovery and16 regressions.
+- `web/components/help-support.tsx` / `.css` — HelpSupport child Dialog for original feedback, own latest receipts and actual configured contact channels.
+- `e2e/support-feedback-fixtures.ts` / `.spec.ts` — Strict synthetic API ledgers and14 ordinary App feedback/contact browser cases.
+- `e2e/support-feedback.config.ts` / `.server.mjs` — Owned loopback support browser harness for the same production App; Linux Chromium/Windows Edge.
+- `docs/handoffs/2026-10-28-code-document-alignment.md` — Reviewed current source/document gaps, actual repairs, isolated evidence and precise delivery boundaries.
+
 ## R-1026-09 configuration and synthetic verification
 
 - `backend/auth-login.env.example` — Inert, commented operator configuration for default-off email/phone login.

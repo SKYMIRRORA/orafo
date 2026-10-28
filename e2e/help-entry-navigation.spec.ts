@@ -33,7 +33,7 @@ test('entry round trips and browser history preserve the home input DOM, caret a
 });
 
 test('retained project ignores hidden Delete and paste and preserves unsent canvas and script instructions', async ({ page }) => {
-  const prepared = await prepare(page, { project: true });
+  const prepared = await prepare(page, { project: true, savedDraft: scope => scope.targetObjectId === ids.story ? scriptDraft : projectDraft });
   const field = page.getByRole('textbox', { name: '给创作助手的要求', exact: true });
   const saved = await capture(field, projectDraft);
   const cards = await page.locator('.free-workspace article.free-node').count();
@@ -64,6 +64,7 @@ test('settings source dialog retains its unsaved preference DOM and caret across
   const prepared = await prepare(page);
   await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
   await page.getByRole('button', { name: '个人中心', exact: true }).click();
+  await page.getByRole('main', { name: '个人中心', exact: true }).getByRole('button', { name: '工作室设置', exact: true }).click();
   await page.getByRole('tab', { name: '个人智能体', exact: true }).click();
   const preferences = page.getByRole('textbox', { name: '协作偏好', exact: true });
   const preferenceDraft = await capture(preferences, '还没保存的偏好，请先给我三个具体选择。');
@@ -175,7 +176,7 @@ test('all registered global entries open concrete read-only destinations without
 
 test('all registered project entries open the current project without replacing its draft or writing commands', async ({ page }) => {
   test.setTimeout(180_000);
-  const prepared = await prepare(page, { project: true });
+  const prepared = await prepare(page, { project: true, savedDraft: projectDraft });
   const workspace = await page.locator('.free-workspace:visible').elementHandle();
   const field = page.getByRole('textbox', { name: '给创作助手的要求', exact: true });
   const saved = await capture(field, projectDraft);

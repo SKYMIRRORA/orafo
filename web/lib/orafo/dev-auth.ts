@@ -1,5 +1,7 @@
 import { api, setUnauthorizedRecovery } from './http';
 import type { Session } from './types';
+import { authOperationCurrent, captureAuthOperation } from './auth';
+import { notifySessionChange } from './session-scope';
 
 export function createDevSessionAccess(options: { enabled: boolean; fetchImpl?: typeof fetch; onSession?: (session: Session) => void }) {
   let pending: Promise<Session | null> | null = null;
@@ -8,23 +10,28 @@ export function createDevSessionAccess(options: { enabled: boolean; fetchImpl?: 
     restore(checkCurrent = false): Promise<Session | null> {
       if (!options.enabled) return Promise.resolve(null);
       if (pending) return pending;
+      const original = captureAuthOperation();
       pending = Promise.resolve().then(async () => {
         try {
+          if (!authOperationCurrent(original)) return null;
           if (checkCurrent) {
             const current = await (options.fetchImpl ?? fetch)('/api/v1/auth/session', { method: 'GET', credentials: 'same-origin' });
+            if (!authOperationCurrent(original)) return null;
             if (current.ok) {
               const data: unknown = await current.json();
-              if (!isSession(data)) return null;
+              if (!isSession(data) || !authOperationCurrent(original)) return null;
               options.onSession?.(data);
               return data;
             }
             if (current.status !== 401) return null;
           }
           const response = await (options.fetchImpl ?? fetch)('/__orafo/dev-session', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+          if (!authOperationCurrent(original)) return null;
           if (!response.ok) return null;
           const data: unknown = await response.json();
-          if (!isSession(data)) return null;
+          if (!isSession(data) || !authOperationCurrent(original)) return null;
           options.onSession?.(data);
+          notifySessionChange();
           return data;
         } catch { return null; }
       }).finally(() => { pending = null; });
