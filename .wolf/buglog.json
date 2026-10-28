@@ -22782,6 +22782,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T14:58:21+08:00"
+    },
+    {
+      "id": "BUG-20261028-SETTER-PLAN-DATE-PRECISION",
+      "timestamp": "2026-10-28T15:07:41+08:00",
+      "error_message": "plan:validate: updatedAt 必须是包含时区的 ISO 时间",
+      "file": "docs/development/plan.json",
+      "root_cause": "PowerShell DateTime.ToString(o)写7位小数，当前排程时间合同要求毫秒形式；并非缺失Z。",
+      "fix": "本条任务与根updatedAt改为3位毫秒Z，保持原校验器，24项排程验证通过。",
+      "tags": [
+        "docs",
+        "plan",
+        "timestamp"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:07:41+08:00"
     }
   ]
 }

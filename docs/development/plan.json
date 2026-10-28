@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:04:00.762Z",
+  "updatedAt": "2026-10-28T07:07:41.069Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2433,6 +2433,20 @@
       "reviewBy": "2026-10-29T03:12:04.594Z",
       "sourceCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a",
       "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
+    },
+    {
+      "id": "script-setter-system-design",
+      "requirement": "R-1028-01",
+      "state": "completed",
+      "owner": "Codex剧本设定器系统设计",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/script-setter-system-design-20261028",
+      "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
+      "nextAction": "仅本轮系统设计完成：逐项标签语义、提示词、前后端版本/保稿/原Run恢复及制作继承已交付；实现按A+B纵向切片接续，v2仍只定规则。原未提交v1、业务WIP与共享服务保持；专业空稿初始化、真实生成语义、部署与用户视觉不冒验。另一机源码接收待其自行核对。",
+      "updatedAt": "2026-10-28T07:07:41.069Z",
+      "reviewBy": "2026-11-04T07:07:41.069Z",
+      "sourceCommit": "333d0c7e9cd1411f0d3a9cd937c5545b672018b1",
+      "deliveryCommit": "27e95a83430d47939ca8afdbb7f88dd7284a1655"
     }
   ]
 }
