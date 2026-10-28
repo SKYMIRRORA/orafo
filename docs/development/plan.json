@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T09:26:51.794Z",
+  "updatedAt": "2026-10-28T10:05:11.360Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2459,10 +2459,11 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "A+B已实现：111专项、4769Web、17top真实PG与4053源完整静态App连续两次Run/apply/保普通稿/刷新恢复已验；正常交付master并远端回读，再由唯一CLI维护人从fresh实际前后端闭包串行接141与页面，保upload/模型管理WIP和全部旧数据。专业C/D及真实收费作品品质另列。",
-      "updatedAt": "2026-10-28T09:26:51.794Z",
+      "nextAction": "A+B已实现/验证并交master f27，用户直接选先完成当前维护；等唯一CLI维护人完成6d615/V6/124/R16/R25后通知，取最终不可变源并合保WIP、重生派生/验证，再独立141+worker/API+v2页面串行发布。主站仍v1，不把Git交付/私有预演冒部署；专业/媒体C/D和真实收费品质另列。",
+      "updatedAt": "2026-10-28T10:05:11.360Z",
       "reviewBy": "2026-10-29T07:26:36.201Z",
-      "sourceCommit": "51a40733258a8cd708787dc8488b64fbd69a1c94"
+      "sourceCommit": "51a40733258a8cd708787dc8488b64fbd69a1c94",
+      "deliveryCommit": "f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53"
     }
   ]
 }

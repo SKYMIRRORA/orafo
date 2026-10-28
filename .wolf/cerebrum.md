@@ -1534,3 +1534,5 @@ budget_tokens: 2000
 - [2026-10-28 R-1026-09] 普通dev读取backend/.env.local后在最终processEnv合并shell，测试AUTH隔离必须放在这一步之后，否则shell渠道可再次进入。固定dev-runtime-controller在env读取前转监督器，改.env.local不代表实际API配置变化；配置空示例只追加缺失项，保原数据库/模型/密码字节与主动空值。
 
 - [2026-10-28 R09 synthetic cleanup] Synthetic resource ownership includes the original Docker context/local endpoint/engine ID plus exact resource IDs and labels. Filesystem containment requires real paths and ordinary inode-checked files; hold the private FD instead of unlinking a replaceable path. Internal Docker networks do not supply host publication; default native checks need no host port, explicit UI serve uses its own bridge and only loopback publication. All sender targets and temporary CA trust stay inside the independent synthetic command, never product flags.
+
+- [2026-10-28 R-1028-01发布顺序] 用户直接选择先完成当前维护，v2单列后续141窗口；Git合入绝不自动放大当前124冻结部署。原shared四raw/调用链及整web零v2标识需现场证明，不凭分支名猜功能已上线。实际6d升级后，旧833+24候选只能作历史review，重基时保资格/采用等新修复与最新前端WIP。

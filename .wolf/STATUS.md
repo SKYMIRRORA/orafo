@@ -6,7 +6,7 @@
 
 # 当前交接 — 2026-10-28 Asia/Singapore
 
-R-1028-01 A+B功能已完成：typed多标签/独立草稿/server编译/原单场Run/成功Attempt与事务写回；51a40733完整静态4053源两Run写回2→3→4、普通输入保留/刷新0新POST及320键盘已验。111专项、4769Web/3原skip+Studio、17top/42sub真PG0skip、CLI385/4原skip、Node194、Go全build/类型/2846构建通过。正在正常Git主线交付及唯一CLI窗口发布，不能把隔离验收当本机已更新。[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。保原upload/模型管理WIP、数据、费用/采用/unknown；专业/媒体C/D仍原门。
+R-1028-01代码与验证已完成，GitHub master/任务分支已双回读f27d3f98（核心51a40733）。用户新回复明确“先完成当前维护（推荐）”：先唯一CLI方6d615/V6/124/R16/R25，再本功能独立141/v2页面，当前主站仍v1/833，0本任务shared激活。完整静态两Run写回/保普通稿/刷新0重发、111专项、4769Web/3原skip、17top42sub真PG0skip、Go全build/类型/CLI385与Node194已验；真实124备份独占141预演全部旧字段/seq/FK保持。最新[交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)含封存证明与6d source-only review；等待最终不可变源，绝不旧833覆盖6d、不得恢复预演dump到main。整体目标尚有实际发布，不标全部完成。
 
 以下为保留的其他任务历史交接，不能用本轮文档覆盖其运行边界。
 
