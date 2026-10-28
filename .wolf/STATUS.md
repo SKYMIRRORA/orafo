@@ -1,6 +1,24 @@
+# 当前交接 — 2026-10-28 UTC
+
+R-1026-02 源码集成接续：在独立 `writing-main-integration-20261028` 工作树从 `f27d3f98` 正常合并 `6d615116`，保留两条历史。仅中央记录与四份投影冲突；33份原Git stages已留本机ignored证据，buglog按stable ID三向保1517条，计划保双方各任务字段，投影从合后来源重生。业务源码无冲突或手改，登录组件自动合并已核双方行为；主线设定器A+B与141 SQL源码保留。此项只作Git集成，冻结6d615/V6候选仍124份迁移，不将141自动部署或重建发布；实际主站状态以CLI唯一维护窗口和原固定交接最新回执为准。
+
+08:35Z R14基础部署实进：旧91604/15520精确句柄停后fresh122备份21f2完成，main同a164 migrate实际到359/124/head140；原354表17081行/旧122含appliedAt保持。当前Sup44216/API34668/worker89220实际83333f4b5180，Web48500保；V5plan9f020/base7ca，60s预热+另60s稳定0重启。fresh preusers v3 b46绑定capture e8eb/identityced394已取，登录双false与五新表0/0/0/1/0只读实核；已给R09只读GET/本人DOM窗口。最终static997、CLI最终catalog/封包安装、R16专业链及R25两链尚未完；WindowsNative源码/P2/producer在本树未部署。下段“主库尚未迁移”保早先准备时点，接手以本段及固定R14交接最新进度为准。
+
+R-1018-14统一部署继续：当前独立工作树cli-platform-deploy-20261028从eec2d815接续，CLI唯一操作共享生命周期/迁移/apply，R16/R07/R25按已核人类授权协作。07:23Z fresh354表/17046行/122head138与245素材备份完成，owned139/140预演进行中，主库尚未迁移/启停/apply。旧682/96和v3/v4计划废止；实际API91604/worker15520仍496、Web48500保持。CLI长路径权限、总计划预算误用单Run cap和Canvas LinuxNode硬码三处真实问题正分工修，最终bin/窄UI/CAS/稳定/真实业务链未完，不报新版已部署。每日接续与私有证据摘要见docs/handoffs/R-1018-14-cli-mcp.md最新10-28节，以下10-27正文保来源时点。
+
+## 合并来源交接时点（83333f4b5180）
+
+以下保留 incoming 分支记录的来源时点；当前运行事实以本文件开头 08:35Z R14 实际部署记录及固定 R14 交接为准。
+
+2026-10-28 R02主站部署验收进行中：用户授权部署保功能数据/方案到原稿采用全链，并授权协调CLI/R07。本任务独立codex/deploy-writing-bridge-20261028基线eec2d815，CLI唯一共享生命周期/迁移/apply，本聊天版本保护审查/整链；先fresh冻结、全备份恢复预演139/140。实际writing UI已同主线，保actual workbench私有动作；新自有PG15592/API8908/Web5348跑实际App/HTTP/PG，不动共享provider。商业模型精确费用确认/共享最终切换仍待，原unknown/hold/资产及原目录WIP保留。固定交接docs/handoffs/R-1026-02-agent-harness-design.md。
+
+2026-10-27 R08继续开发最新：一次性结果防覆盖、邀请真实消费截止、全量迁移只读证明、x/net0.62已修并交过源；F最终CI的App16/17与PG32/33整包3m失败保留。现正式4红/2正控→6绿修退休窗口回调，root App19双浏览器与完整npm/type/build过；CI保33/0skip、3m并独立真实到期专项，失败App/lifecycle轨迹可留。fresh8517仅文档正常保留后再核投影，最新精确主线CI待实际完成，无共享部署/用户视觉/另一机ACK。
+
 2026-10-27 R08继续开发最新：一次性结果防覆盖、邀请真实消费截止、全量迁移只读证明、x/net0.62已修并交过源；F最终CI的App16/17与PG32/33整包3m失败保留。现正式4红/2正控→6绿修退休窗口回调，root App19双浏览器与完整npm/type/build过；CI保33/0skip、3m并独立真实到期专项，失败App/lifecycle轨迹可留。fresh8517仅文档正常保留后再核投影，最新精确主线CI待实际完成，无共享部署/用户视觉/另一机ACK。
 
 2026-10-28 R02主站部署验收进行中：用户授权部署保功能数据/方案到原稿采用全链，并授权协调CLI/R07。本任务独立codex/deploy-writing-bridge-20261028基线eec2d815，CLI唯一共享生命周期/迁移/apply，本聊天版本保护审查/整链；先fresh冻结、全备份恢复预演139/140。实际writing UI已同主线，保actual workbench私有动作；新自有PG15592/API8908/Web5348跑实际App/HTTP/PG，不动共享provider。商业模型精确费用确认/共享最终切换仍待，原unknown/hold/资产及原目录WIP保留。固定交接docs/handoffs/R-1026-02-agent-harness-design.md。
+
+2026-10-28，R-1023-07会话防丢接续：用户继续实施，当前独立codex/creative-team-final-check-20261028正常FF8517f8f0；原共享789及后到WIP保留。团队/专业/本地入口已在主线，旧682/96候选作废。已修HTTP/auth/dev restore迟到响应及知识/记忆/Production原pending恢复；4654Web/3原skip、17隔离浏览器、最终类型/构建/Studio通过，A/B独审无阻断，9runtime+4test冻结。CLI唯一生命周期/迁移/apply，尚无最终新主站ready；R25/R02分别负责就绪后的业务链，费用/采用/unknown不扩。原恢复树及所有私有证据保持。
 
 2026-10-27 R08继续开发：用户「继续开发完善」，fresh9c7独立codex/user-management-followup-20261027实施一次性key/link保存继续门（两真实组件红）与邀请最终消费DB真实时钟到期门（PG反例待核）。保联系人默认双关闭/注册限流与最新主线；前端account-access和后端members/专项分工，root中央记录/合包/App/准确CI。原shared81/R12保护全过；不接共享服务或扩费用/unknown/owner。固定R08交接。
 

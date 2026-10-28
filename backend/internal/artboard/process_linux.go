@@ -11,3 +11,8 @@ func configureCancellation(cmd *exec.Cmd) {
 	cmd.Cancel = func() error { return syscall.Kill(-cmd.Process.Pid, syscall.SIGTERM) }
 	cmd.WaitDelay = 5 * time.Second
 }
+
+func runRendererCommand(cmd *exec.Cmd) error {
+	configureCancellation(cmd)
+	return cmd.Run()
+}

@@ -22,6 +22,12 @@ budget_tokens: 2000
 
 - 2026-10-28，R-1026-05主页统一纠正：用户原话“感觉很主页样式相差太大了 页面统一性做的不够好 怎么办”。六页不能把各有特色做成六套皮肤；现有主页为视觉权威，直接共用bg/surface/text/line/seal、圆角和字体，特色留在目录、阅读、计量、身份和管理结构。会员局部金色和所选个人菜单保持，同号继续、不标被改口。九CSS等源码已在主线2b121c68；10-28实页六页与主页字体/面层一致，仍待用户视觉认可。实际服务和源码已被其他任务推进，旧5ad sidecar只证明10-27八CSS发布，不作当前整包版本；不能用旧674保护或旧IAB另一身份的知识记录覆盖当前qianye空库，不跨origin迁草稿或登录。后来新开同origin localhost标签已正常显示191知识条目，不能由旧错误标签或仅::1监听推断IAB当前必失败；此前安全区404已由R09后续实际恢复，旧时点保历史。保原业务、知识许可、权限、费用/采用/unknown，首份文档8517f8f0已正常推送并双ref回读。
 
+- [2026-10-28 R02整链] 拆开的mock App与低token PG回归会漏真实接线：专业UI每工序4096，四工序后父累计cap已16384，原生第5工序被误套单Run16384拒绝。协调分配与单次限制须分别验证，保原32steps/16Tasks/86400及逐工序批准；实际App+实际API/PG六工序、真source读取/完整复验/原CAS/丢ACK仅GET另证。正向fake supplier也先用真实operation schema自检，nullable professional字段不能套native optional string。
+
+- [2026-10-28 R-1026-02] 用户明确部署主站、保原功能数据并验方案到原稿采用整链，已授权直接协调CLI/R07；CLI唯一共享启停/迁移/apply，本聊天负责版本与整链验收。实际writing闭包已语义同主线，不因旧Git HEAD猜缺UI；保actual workbench私有动作。完整fresh备份/恢复与139/140预演先行，隔离真App/API/PG、共享运行及商业质量分列，费用仍精确确认。
+
+- [2026-10-28] R-1028-01：设定器多个标签要逐项想清含义、人物/时空/主辅归属、提示词、前后端和下游怎么做；只拼词不算语义实现。普通单场、专业修稿复验、正式采用与媒体制作分列，未接新合同只定规则。
+
 - [2026-10-28] R-1028-01：设定器多个标签要逐项想清含义、人物/时空/主辅归属、提示词、前后端和下游怎么做；只拼词不算语义实现。普通单场、专业修稿复验、正式采用与媒体制作分列，未接新合同只定规则。
 
 - [2026-10-28 R-1026-02] 用户明确部署主站、保原功能数据并验方案到原稿采用整链，已授权直接协调CLI/R07；CLI唯一共享启停/迁移/apply，本聊天负责版本与整链验收。实际writing闭包已语义同主线，不因旧Git HEAD猜缺UI；保actual workbench私有动作。完整fresh备份/恢复与139/140预演先行，隔离真App/API/PG、共享运行及商业质量分列，费用仍精确确认。
@@ -535,6 +541,12 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-28 R-1018-14] Windows私有意图长路径必须向原生ACL检查传Win32 namespace路径，不能通过缩短TEMP掩盖故障；保owner/DACL/link/单发门。npm bin首行可能仅删除hashbang的一个CR，source/tar与安装字节按精确变换分列。
+
+- [2026-10-28 R-1018-14] Canvas Linux4门通过不证明Windows入口可用；使用bundle/runtime/node.exe、真实Windows依赖producer及固定profile，并以suspended→JobObject→resume保护完整子树。旧不可变builtin/profile不能偷换。独立环境通过、实际运行启用和创作评阅分别留证。
+
+- [2026-10-28 R-1018-14] 后端源码变化会改变CLI catalog runtimeSources摘要，即使817路由/spec不变；最终合包后重生再核catalog/独立安装。迁移预演、共享实际迁移、fresh post-upgrade/preusers捕获和席位授予不得混作一次通过。
 
 - [2026-10-26 R-1026-09] 停用再启用旧码要核原成员ID与单调revision，不用updated_at（事务开始时间可能更早）判断。绑定密码与登录/邀请共用同一失败预算。管理员全站角色仍独立于owner，但保存时必须复核当前工作室主体有效；另一工作室不替旧会话续权。整合时先固定源码再跑CLI；大生成JSON的spawn输出须显式有界maxBuffer并拒绝error/截断。
 
@@ -1534,3 +1546,7 @@ budget_tokens: 2000
 - [2026-10-28 R-1026-09] 普通dev读取backend/.env.local后在最终processEnv合并shell，测试AUTH隔离必须放在这一步之后，否则shell渠道可再次进入。固定dev-runtime-controller在env读取前转监督器，改.env.local不代表实际API配置变化；配置空示例只追加缺失项，保原数据库/模型/密码字节与主动空值。
 
 - [2026-10-28 R09 synthetic cleanup] Synthetic resource ownership includes the original Docker context/local endpoint/engine ID plus exact resource IDs and labels. Filesystem containment requires real paths and ordinary inode-checked files; hold the private FD instead of unlinking a replaceable path. Internal Docker networks do not supply host publication; default native checks need no host port, explicit UI serve uses its own bridge and only loopback publication. All sender targets and temporary CA trust stay inside the independent synthetic command, never product flags.
+
+- [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
+
+- [2026-10-28 R02集成] 比较分支与新main须区分双端diff与merge-base上游增量，避免将main尚未含的feature误作回退；源码正常merge保历史后，冻结发布仍按原source/SQL manifest，不因新141已入Git自动部署。中央buglog按stable ID三向，原stages先保；同目标旧404边界用后续实证恢复口径，独立追加全保。

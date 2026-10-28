@@ -1635,3 +1635,9 @@ description: chronological action log per session, consolidated weekly
 | 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
 
 | 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
+
+| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
+
+| 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
+
+| 2026-10-28 | R-1026-02独立主线集成：f27d3f98正常merge6d615116，中央stage保全/1517 stable bug IDs/逐任务计划/四投影再生 | writing-main-integration-20261028，ignored integration evidence | 源码保两历史，141仅源码；冻结124候选和共享运行未动，未push | 未统计 |

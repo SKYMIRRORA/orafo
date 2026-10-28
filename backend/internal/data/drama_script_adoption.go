@@ -685,8 +685,11 @@ func verifyDramaAdoptionReviewTx(ctx context.Context, tx pgx.Tx, writer, reviewe
 		}
 		var decision json.RawMessage
 		err = tx.QueryRow(ctx, `SELECT decision FROM drama_agent_finding_reviews WHERE finding_id=$1 AND reviewer_task_id=$2 AND reviewer_generation=$3 AND artifact_id=$4`, r.ID, reviewer.TaskID, reviewer.Generation, reviewID).Scan(&decision)
-		if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
 			return dramaAdoptionError("drama_recheck_required", "原问题没有本次真实复验处置")
+		}
+		if err != nil {
+			return err
 		}
 		var d struct {
 			Disposition         string `json:"disposition"`

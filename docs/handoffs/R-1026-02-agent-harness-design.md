@@ -1,5 +1,31 @@
 # R-1026-02 智能体优化设计与实施交接
 
+## 10-28 17:12 SGT检查点（采用资格与最终版本仍在验）
+
+CLI唯一窗口已于08:21:33Z用原a164迁移器完成139/140，主库359表、124账本/head140；原17081行至预用户17084仅两账本与一设置新增。83333 API/worker已上线，最初独立60秒零重启不代表后续全程稳定：08:45:41Z监督器cycle-failure触发一次重启，当前仍原83333 source、restartCount=1，CLI修观察失败的有界重读/诊断，历史原因未定。原Run/attempt/账本/身份及245资产双轮SHA保持，派生history_snapshot一旧一新须单独归因，不称逐行全不变。
+
+真实隔离App v5已完成5Task/6generation、父子7Runtime、18次loopback请求、6产物、两finding与两closure；采用仍0，script.save仍0。第六原生script.recheck继承writing pin但预算为3，前端三处曾误当episode.revise六步，现限定任务类型，116专项通过并保原三ID恢复。GET候选资格还错误要求原生finding非空，正在复用data采用的完整proof，不能补造finding或只放宽len=0。新读路径含原FOR UPDATE，需要RW事务但不写业务数据；不能称PG READ ONLY。后端授权/SQL/传输失败不转成普通eligible=false，正式正反与原六Run同schema尾验尚在进行。
+
+R07九源会话保护及四测试已提交5a4afb96，保留作者a98待正常merge；根4656Web通过/三原skip，新增unit Scope缺字段导致一次完整类型失败已按真实零权限字段修，不用cast。R07另有开发者caller在A授权resolve后切B的实证竞态，等待最小增量，最终前端不能先封完。actual已第二轮997全量raw双读稳定，后到两model-management更新单独保留；候选498runtime类型/2841模块构建与36会话、6账户、116业务专项绿，但新增caller及静态采用尾验未完成。原主目录WIP不改。
+
+新主站商业请求仍0，已批准6收费Run/25请求/4096输出/7800积分保持，不再重复申请。最终GET/CLI源码合包、V6观察故障修正和原5173静态冻结部署完成并核身份后才进入真实MiniMax验收。本文保留前序检查点当时时态，不把后到证据反写成当时已完成。
+
+## 10-28 16:18 SGT检查点（仍在主站切换及最终验收）
+
+用户的统一协调与7800积分范围批准已按下文保留。本任务普通push并回读83333f4b5180aef577ced9ef5f11f4b1cf39e4a9，包含主线f932/4564正常合并、窄屏selector及协调累计分配修复249ae、contact4ff安全门；未把task HEAD直接推master，原主目录WIP未动。后续R07九源和四测试正等价接入本任务，后端生产树仍与83333完全相同。
+
+全真页面发现并修两处业务缺口：长专业摘要使select固有宽517px，正文390/320溢出，现仅三条宽约束且完整正文保；四个UI专业工序每次4096后，父累计cap16384误套单Run上限，第五原生准入被拒。新协调专用validator只承认逐次已批分配，保持单Run16384/子八步、总32步、16Tasks/86400原限。真实PG先红再两组5顶层10子例绿，含旧四Run深等、同命令重放、pause/resume/Reconcile、17th任务、错误批准及过期拒，零provider。contact发送context期限门10顶层48子例也零失败/跳过，无真实短信邮件。
+
+最终基础后端在.local/r1026-02-deploy-20261028/candidate-final，seal SHA7f68cc5ccd7118c5395d76aad16237a3bfedd6ec45c217c2a00da208cfdf6a68，2834raw/build零漂移。API e042d32e52d996c0f19c31267e3b465e023d9146c9757db4f00230123ddd664b；worker d75bb6bdd6e068d52996f022efe9d9cb72a7e885a90888830a1e36095eb0da54；migrate3f017c0c8a243cf545c6fdd384664d22920f2eb6c97e20eebb30049394904499。Go1.26.10/net0.62，固定资源12顶层4子例、100.06秒无失败/跳过；fresh扫描51.451秒零可达/已导入包漏洞，未导入OpenPGP模块公告保留。后到Windows Canvas入口另行准备，本包不冒已含或旧ProductVisual v1可在Windows执行。
+
+CLI全备份完成后隔离owned恢复139/140已独立审：原354表17046行、六sequence、17逻辑roles/三membership、旧122账本appliedAt/checksum、三unknown及holds/usage/worker全保；新359表/124，精确139 CHECK及18新schema段，其余DDL/ACL不变，联系双渠道默认false。361件420631858字节独立重hash无漂移；最终83333的124SQL逐文件raw+normalized与预演eec完全同。预演实际工具a164保持，不把新migrate metadata hash冒同字节。
+
+新V5基础plan9f020fc9dfc1566083725c6c73b78a5a895038addd46626f7e94ece1b16e4fd5及5674件stage独立校验通过，根按用户部署授权允许CLI唯一窗口。CLI于08:16:16Z精确停原API91604/worker15520，Web48500保留，复用旧88960未触；停后正在fresh122备份，再同a164迁移/新V5/独立60秒及postupgrade-preusers。此检查点不提前写主库已124/新程序已在线，实际结果须随后回填。
+
+前端由最初995实际源重冻至997，14项后到资源/模型/画布/上传WIP均raw保，原目录没有被覆盖；最终加R07九个会话末门/R08+9c一次性凭据保护/selector以及三处后到代码的真实类型修正，独立候选498runtime类型与2841模块构建已绿。拟由CLI在原localhost:5173改用现有frontend-delivery冻结dist合同、独立新root与原cookie/草稿scope，原开发源码继续保留；旧live-source sidecar不再当新静态运行身份。R07来源runtime.patch472f/manifest2e575、最终tests-r2 713eb保存；根合后4654Web通过/三原skip及Studio通过，完整类型补核中。
+
+旧分段fixture失败不隐藏：初合成密码73B被原门拒；supplier误丢digest而400（旧通用helper已DROP该自有schema，只留日志/IDs）；v2原四成功在新binary同schema/同provider端口真实恢复原admit，但换浏览器context须按真GET回执重建journal，不当普通跨浏览器自动恢复。其后native null键误发被真实schema拒且六步耗尽，夹具退出后旧Run在自有库仍running，不冒Temporal终态。v3只有一setup工程/零Run，元数据断言误读布局字段而红，按真实boardItems修正。现在新v4 schema/ordinary身份从头跑正式六工序全UI，尚未记整链PASS；模型供应商仅loopback，主站获批商业调用仍为0。
+
 ## 2026-10-28 主站部署与整链验收进行中
 
 用户明确要求“部署到主站，保留原有功能和数据，把智能体从方案到原稿采用的整条流程完整验收一遍”，并回复“授权统一协调（推荐）”，授权本聊天直接协调CLI及R07两个现有聊天。此为同目标进度前进，保留下文源码交付及当时未部署的历史范围。当前独立分支codex/deploy-writing-bridge-20261028，从eec2d815b1a4acd006516c8372bda517ed6ef920准备；原主目录78920618及其WIP只读保留。

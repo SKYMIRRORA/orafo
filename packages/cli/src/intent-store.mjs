@@ -1,6 +1,6 @@
 import { constants } from 'node:fs';
 import { mkdir, open, readFile, rename, unlink, lstat, readdir } from 'node:fs/promises';
-import { resolve, join, dirname, parse, sep } from 'node:path';
+import { resolve, join, dirname, parse, sep, toNamespacedPath } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -75,7 +75,7 @@ async function privatePermissions(file, info, protect = false) {
   }
   try {
     const executable = resolve(process.env.SystemRoot || 'C:\\Windows', 'System32/WindowsPowerShell/v1.0/powershell.exe');
-    const result = await execFileAsync(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', WINDOWS_PRIVATE], { windowsHide: true, timeout: 30000, maxBuffer: 1024, env: { ...process.env, ORAFO_INTENT_PRIVATE_PATH: file, ORAFO_INTENT_PRIVATE_MODE: protect ? 'protect' : 'check' } });
+    const result = await execFileAsync(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', WINDOWS_PRIVATE], { windowsHide: true, timeout: 30000, maxBuffer: 1024, env: { ...process.env, ORAFO_INTENT_PRIVATE_PATH: toNamespacedPath(file), ORAFO_INTENT_PRIVATE_MODE: protect ? 'protect' : 'check' } });
     if (result.stdout !== 'private') throw new Error('not private');
   } catch { fail('intent_permissions', 'The local intent owner and private Windows ACL could not be verified.'); }
 }

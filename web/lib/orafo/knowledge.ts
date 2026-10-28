@@ -1,3 +1,4 @@
+import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { api, OrafoApiError, type Http } from './http';
 import type { DramaMemeSelection } from './drama-creative';
 import { z } from 'zod';
@@ -146,9 +147,11 @@ export class KnowledgePermissionClient {
  private readonly current: () => string;
  private readonly slot: string;
  private busy = false;
+ private operationGuard: (() => void) | null = null;
+ private readonly enforceSession: boolean;
  constructor(readonly namespace: string, deps: { http?: Pick<Http, 'request'>; storage?: Pick<Storage, 'getItem' | 'setItem'>; current?: () => string } = {}) {
   if (namespace.split(':').length !== 2 || namespace.split(':').some(value => !permissionUUID.safeParse(value).success)) throw permissionIdentityError();
-  this.http = deps.http ?? api; this.current = deps.current ?? (() => namespace); this.slot = `orafo:knowledge-model-input:v1:${namespace}`;
+  this.enforceSession = !deps.http; this.http = deps.http ?? sessionOperationHttp({workspaceId:namespace.split(':')[0],userId:namespace.split(':')[1]},()=>this.operationGuard); this.current = deps.current ?? (() => namespace); this.slot = `orafo:knowledge-model-input:v1:${namespace}`;
   try { this.storage = deps.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { this.storage = undefined; }
  }
  private assertCurrent() { if (this.current() !== this.namespace) throw permissionIdentityError(); }
@@ -157,6 +160,7 @@ export class KnowledgePermissionClient {
   try { if (!this.storage) throw permissionStorageError(); const raw = this.storage.getItem(this.slot); if (raw === null) return []; const value = permissionJournalSchema.parse(JSON.parse(raw)); if (value.namespace !== this.namespace) throw permissionIdentityError(); return value.operations; } catch { throw permissionStorageError(); }
  }
  private save(operation: KnowledgePermissionOperation) {
+  this.operationGuard?.();
   this.assertCurrent(); const previous = this.operations(), old = previous.find(row => row.commandId === operation.commandId);
   if (old && (old.requestDigest !== operation.requestDigest || old.knowledgeId !== operation.knowledgeId || old.action !== operation.action)) throw permissionIdentityError();
   const operations = [...previous.filter(row => row.commandId !== operation.commandId), permissionOperationSchema.parse(operation)];
@@ -173,14 +177,15 @@ export class KnowledgePermissionClient {
   this.assertCurrent(); if (this.busy || this.operations().some(row => row.state === 'pending')) throw new KnowledgePermissionError('pending', '原许可操作结果待核对，请先查询原 ID；没有发送新操作。');
   if (!permissionUUID.safeParse(meme.id).success || !Number.isSafeInteger(meme.revision) || meme.revision < 1) throw permissionInvalid();
   if (action === 'grant' && (!grant || effectiveMemeStatus(meme) !== 'verified' || !grant.basis.trim() || Array.from(grant.basis.trim()).length > 1000 || grant.basis.includes('\0') || !Number.isFinite(Date.parse(grant.validUntil)) || Date.parse(grant.validUntil) <= Date.now() || Date.parse(grant.validUntil) > Date.parse(meme.expiresAt))) throw new KnowledgePermissionError('invalid', '允许模型输入前，请核验条目，填写不超过1000字的依据及未来有效期；许可不得晚于条目有效期。');
-  this.busy = true;
+  const guard = captureSessionOperation({ workspaceId: this.namespace.split(':')[0], userId: this.namespace.split(':')[1] }, this.enforceSession); guard();
+  this.busy = true; this.operationGuard = guard;
   try {
    const request = { commandId: crypto.randomUUID(), action, expectedRevision: meme.revision, expectedPermissionRevision: meme.modelInputPermission?.revision ?? 0, ...(action === 'grant' ? { basis: grant!.basis.trim(), validUntil: grant!.validUntil } : {}) };
    const op: KnowledgePermissionOperation = { commandId: request.commandId, knowledgeId: meme.id, action, expectedRevision: request.expectedRevision, expectedPermissionRevision: request.expectedPermissionRevision, requestDigest: await permissionDigest(JSON.stringify(request)), state: 'pending', createdAt: new Date().toISOString() };
    this.save(op);
    try { const receipt = this.check(await this.http.request('POST', `/knowledge/memes/${meme.id}/model-input/commands`, request), op); this.assertCurrent(); this.save({ ...op, state: 'accepted', receipt }); return receipt; }
-   catch (error) { if (error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status)) this.save({ ...op, state: 'rejected' }); throw error; }
-  } finally { this.busy = false; }
+   catch (error) { if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status)) this.save({ ...op, state: 'rejected' }); throw error; }
+  } finally { this.busy = false; this.operationGuard = null; }
  }
  async recover(operation: KnowledgePermissionOperation) {
   this.assertCurrent(); const original = this.operations().find(row => row.commandId === operation.commandId); if (!original || JSON.stringify(original) !== JSON.stringify(operation)) throw permissionIdentityError();
