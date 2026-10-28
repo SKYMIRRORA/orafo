@@ -32,8 +32,8 @@ R08/R07本轮源码已正常交付：GitHub master及followup分支双ref精确�
 
 10-27 12:12:34 SGT完成主页统一的受控apply：release5ad26217/source4fb4741f，9份canonical CSS、8份actual CSS。470个TS/TSX字节未动、同682旧清单中674非本轮源保持，均只代表10-27该次验证时点。原六案例最终为5项同包通过加1项contextual-help选择器定向通过，不称单次6项全绿；初始两消息字体真实差异已通过account主题--font-document接主页sans修复，帮助fixture原start页假设改为定位实际article/start-card，私有port旧comment marker失败为0 actual写。上述9CSS、测试和overlay已由主线源码2b121c6820a4ba17e573b285a139579944af71ef纳入；本新树从eec2d815保最新主线，仅补根回执，不重复提交源码。
 
-10-28真实Chrome默认2048×983下六页均已截图，表面computed为rgb(25,29,31)、body字体一致且无整页横溢，dev.errors[]；知识库在qianye当前工作室身份下为空库，10-27另一IAB身份有记录仅是当时历史。账户登录/安全区域存在外部旧API404，本轮CSS未修，不称全功能通过。主站现Vite48500仅监听::1:5173、API91604，本任务0共享启停；旧IAB拒连和[::1]不同origin登录分别留证，自建[::1]登录比较tab已关闭，IAB视口已复位，未搬身份/草稿，用户原tab未动。IPv4按已获授权的CLI维护协调接续，不据Chrome可达推断所有浏览器链路已恢复。
+10-28真实Chrome默认2048×983下六页均已截图，表面computed为rgb(25,29,31)、body字体一致且无整页横溢，dev.errors[]；知识库在qianye当前工作室身份下为空库，10-27另一IAB身份有记录仅是当时历史。账户登录/安全区域存在外部旧API404，本轮CSS未修，不称全功能通过。主站现Vite48500仅监听::1:5173、API91604，本任务0共享启停；旧IAB拒连和[::1]不同origin登录分别留证，自建[::1]登录比较tab已关闭，IAB视口已复位，未搬身份/草稿，用户原tab未动。最终新开同origin localhost知识库标签已正常显示原本地工作室身份和191条目，1280×720面层/字体一致且无整页横溢，已保留为交付预览。未更改监听或启停；已向原CLI维护任务更正旧错误标签不能代表当前IAB连通，独立IPv4探针/监督器维护仍分列。
 
 今日旧682路径漂移审计全部完成读取、0并发变化：额外198 raw变动含154 TS/TSX，拆为14仅EOL、184实质（147 TS/TSX），476条非本轮raw未变；8CSS中7条raw同，knowledge仅CRLF，当前HTTP8/8逐字同actual且LF同原plan。另枚举371条旧web清单外源扩展文件（309 TS），不当本轮全部新建。served main.tsx sourcemap内容与actual SHA前缀2b375c3b相同。不能再称今日仍674源不变，也不能把sidecar5ad当今日整包版本；完整报告留旧任务树.local/home-unity-resume-drift.json。
 
-源码已在main，本轮根记录交付沿所在提交与根最终实际Git回读，不预填自引SHA；用户视觉仍待评阅，外部plan findings与API/运行缺口不冒认本轮已修。详细接续读原R05统一交接。
+源码已在main，本轮首份根记录8517f8f0已正常推master与任务分支并双ref精确回读，后续本回执沿正常Git历史，不自引未来SHA；用户视觉仍待评阅，外部plan findings与API/运行缺口不冒认本轮已修。详细接续读原R05统一交接。

@@ -1624,6 +1624,6 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-28T07:00:22.202Z | R08生命周期正式4红2正控到6绿，生产App19双浏览器与整仓回归过 | docs/handoffs/R-1026-08-user-management.md | fresh8517仅文档正常保留，精确新CI待实查，无共享部署 | 未统计 |
 
-| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
+| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，同origin IAB新页191条目已实看并保留；首份文档8517已推/双ref回读，用户视觉另列 | ~180 |
 
 | 2026-10-28T07:01:44.407Z | R08源9c49与fresh8517文档正常合包，双方记录/排程保留并重生成投影 | docs/handoffs/R-1026-08-user-management.md | 准确新GitHub主线CI待实查，无共享部署 | 未统计 |

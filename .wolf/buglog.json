@@ -22755,8 +22755,8 @@
       "id": "home-unity-resumed-browser-and-drift-boundary-20261028",
       "error_message": "The old IAB page refused the localhost connection on resumption; a new IPv6-origin tab required a separate origin login, while Chrome localhost remained usable.",
       "file": "resumed browser acceptance and actual-source drift audit",
-      "root_cause": "The current Vite PID48500 was listening only on ::1:5173 with API PID91604. Origin identity, browser transport, old transaction metadata and today's evolving actual source are distinct evidence; the CSS task did not establish a single cause for the old IAB failure.",
-      "fix": "Kept the original user tab, identity and drafts untouched; closed the self-created [::1] tab and reset its viewport without copying login or draft state. Six Chrome pages at 2048x983 rendered with matching body fonts/surface and no page overflow, dev.errors[]. Account login/security displayed an external existing API404, not fixed by CSS. Today's audit read all old682 paths with zero concurrent change, found198 extra raw drifts (14 EOL/184 substantive) and476 unchanged raw paths; all eight CSS served bytes matched current actual and normalized original plan, knowledge differing only by CRLF. Enumerated371 source-extension files outside the old list, including309 TS, without treating them as newly created. The sidecar5ad remains old transaction metadata, not a full current bundle version. IPv4 recovery follows the separately authorized CLI maintenance coordination; do not count external plan findings or runtime gaps as fixed by this UI task.",
+      "root_cause": "The current Vite PID48500 was listening only on ::1:5173 with API PID91604. Origin identity, browser transport, old transaction metadata and today's evolving actual source are distinct evidence; the CSS task did not establish a single cause for the old IAB failure. A later fresh same-origin localhost IAB tab rendered successfully, so listening-address probes and retained error pages do not establish that IAB currently cannot connect.",
+      "fix": "Kept the original user tab, identity and drafts untouched; closed the self-created [::1] tab and reset its viewport without copying login or draft state. Six Chrome pages at 2048x983 rendered with matching body fonts/surface and no page overflow, dev.errors[]. Account login/security displayed an external existing API404, not fixed by CSS. Today's audit read all old682 paths with zero concurrent change, found198 extra raw drifts (14 EOL/184 substantive) and476 unchanged raw paths; all eight CSS served bytes matched current actual and normalized original plan, knowledge differing only by CRLF. Enumerated371 source-extension files outside the old list, including309 TS, without treating them as newly created. The sidecar5ad remains old transaction metadata, not a full current bundle version. IPv4 recovery follows the separately authorized CLI maintenance coordination; do not count external plan findings or runtime gaps as fixed by this UI task. Final fresh same-origin IAB knowledge preview succeeded without changing the listener:191 rendered existing entries,1280x720,no page overflow and matching surface/font. Kept it as a deliverable and sent the correction to the authorized runtime-maintenance chat. Independent IPv4 probes and original supervisor maintenance remain separate. Final optional Chrome cleanup returned a native pipe error after the extension browser ID changed; no close success was claimed. Fresh inventory still showed the successful IAB knowledge tab, and a separate IAB markDeliverable call succeeded.",
       "tags": [
         "R-1026-05",
         "homepage-unity",
@@ -22766,7 +22766,7 @@
       ],
       "occurrences": 1,
       "timestamp": "2026-10-28T06:51:28.620Z",
-      "last_seen": "2026-10-28T06:51:28.620Z"
+      "last_seen": "2026-10-28T06:57:08.593Z"
     }
   ]
 }
