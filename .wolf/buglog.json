@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r08-delivery-pointer-precedes-source-record-20261028",
+      "timestamp": "2026-10-28T07:06:42.124Z",
+      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
+      "file": "docs/development/plan.json",
+      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
+      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
+      "tags": [
+        "R-1026-08",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:42.124Z"
+    },
+    {
       "id": "r08-lifecycle-inert-control-fixture-20261028",
       "timestamp": "2026-10-28T07:01:44.407Z",
       "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
