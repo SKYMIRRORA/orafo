@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T03:32:08.141Z",
+  "updatedAt": "2026-10-28T07:07:41.069Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2183,21 +2183,22 @@
       "state": "active",
       "owner": "本次六页UI设计任务",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/account-card-pages-20261027",
+      "branch": "refs/heads/codex/home-style-unity-20261028",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "六页按用途独立设计及知识库文库索引已完成，源码0497da2c正常主线交付并双ref回读；本机1d09d812已实核六页，用户视觉待评阅。文档回执D沿正常Git历史，不把本机兼容overlay当整包API部署。 本轮合后三条只读UI再验已过，随D2登记两机源码接收。",
-      "updatedAt": "2026-10-27T03:46:53.754Z",
-      "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
+      "nextAction": "六页已接主页配色、字体、表面与圆角，布局按用途保留；9CSS/测试/overlay已由主线2b121c68接收。10-28 Chrome默认2048宽六页实看及HTTP8CSS核对完成；当前源已受其他任务推进，5ad仅旧窄发布metadata。同origin IAB新标签已实见191知识条目并保留预览；独立IPv4探针和原监督器维护仍归CLI，用户视觉待评阅；本轮文档8517f8f0已推master与任务分支并双ref回读；用户视觉与双机接收另记，不回覆盖现运行源。",
+      "updatedAt": "2026-10-28T06:57:08.604Z",
+      "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
       "visibility": {
         "required": true,
         "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-        "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
-        "observedAt": "2026-10-27T03:22:12.381Z"
+        "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
+        "observedAt": "2026-10-28T06:57:08.604Z"
       },
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "deliveryCommit": "8517f8f005f37499371b4eb4683bbc03fade9cc1"
     },
     {
       "id": "native-writing-bridge",
@@ -2359,9 +2360,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "R08源757与全量迁移证明源c5e已随D71460578正常atomic交付master/任务分支并精确双ref回读。最后文档回执提交的Source/Features CI待实查；用户管理共享可见、用户评阅与另一实体机ACK仍分列，不能由代码交付推定。 E后端被新x/net公告阻断，PG33尚未执行；本地依赖修复已扫描/构建通过，须等新源码CI33全部真实过。",
-      "updatedAt": "2026-10-28T03:32:08.141Z",
-      "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
+      "nextAction": "生命周期源9c49与正式6项，含新sourceCommit记录的交付检查点48fca6f5，已随f355fabf正常推GitHub master/任务分支并精确双ref回读。G排程真实拒绝同源检查点尚无新编号的错误交付指针，现纠正为48f；不改/跳过验证门。新精确Source/Features/watch须终态核33 PG/0skip、Linux19 App+6组件及contact delivery；本地完整回归/双浏览器通过保原分层，共享可见、用户评阅和另一实体机ACK仍分列。",
+      "updatedAt": "2026-10-28T07:06:42.124Z",
+      "sourceCommit": "9c49f2276859226ee080689cc0833f0138a963c6",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
@@ -2370,7 +2371,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
+      "deliveryCommit": "48fca6f5229005f82749df4f4e7c35753b7b6bc8"
     },
     {
       "id": "email-phone-login",
@@ -2435,6 +2436,20 @@
       "reviewBy": "2026-10-29T03:12:04.594Z",
       "sourceCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a",
       "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
+    },
+    {
+      "id": "script-setter-system-design",
+      "requirement": "R-1028-01",
+      "state": "completed",
+      "owner": "Codex剧本设定器系统设计",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/script-setter-system-design-20261028",
+      "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
+      "nextAction": "仅本轮系统设计完成：逐项标签语义、提示词、前后端版本/保稿/原Run恢复及制作继承已交付；实现按A+B纵向切片接续，v2仍只定规则。原未提交v1、业务WIP与共享服务保持；专业空稿初始化、真实生成语义、部署与用户视觉不冒验。另一机源码接收待其自行核对。",
+      "updatedAt": "2026-10-28T07:07:41.069Z",
+      "reviewBy": "2026-11-04T07:07:41.069Z",
+      "sourceCommit": "333d0c7e9cd1411f0d3a9cd937c5545b672018b1",
+      "deliveryCommit": "27e95a83430d47939ca8afdbb7f88dd7284a1655"
     }
   ]
 }
