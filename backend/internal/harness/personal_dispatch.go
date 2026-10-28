@@ -25,6 +25,15 @@ func validatePersonalDispatchMaterial(run Run, attempt Attempt) error {
 	if checked.Hash != attempt.Render.Hash {
 		return personalError("PERSONAL_CONTEXT_UNPROVABLE", "原个人上下文摘要不一致；已保留原身份，未发送新请求")
 	}
+	if run.PersonalAgent.MemberPersonaID != "" {
+		message, err := memberPrompt(run)
+		if err != nil {
+			return err
+		}
+		if len(attempt.Render.Messages) == 0 || !reflect.DeepEqual(attempt.Render.Messages[0], message) {
+			return personalError("MEMBER_BINDING_INVALID", "原成员提示词与固定配置不一致，未发送请求")
+		}
+	}
 	for id, revision := range attempt.Render.PersonalMemorySources {
 		if !personalID(id) || revision < 1 {
 			return personalError("PERSONAL_CONTEXT_UNPROVABLE", "原个人记忆来源身份或版本无效，未发送旧内容")
@@ -82,6 +91,9 @@ func (r *Repository) checkPersonalDispatch(ctx context.Context, run Run, attempt
 		return err
 	}
 	defer tx.Rollback(ctx)
+	if err = checkMemberConfigurationTx(ctx, tx, run); err != nil {
+		return err
+	}
 	binding := run.PersonalAgent
 	if binding.ProjectID != "" {
 		selected := Scope{WorkspaceID: run.Scope.WorkspaceID, ActorID: run.Scope.ActorID, ProjectID: binding.ProjectID, BranchID: binding.BranchID}

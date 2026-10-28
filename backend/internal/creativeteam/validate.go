@@ -176,6 +176,9 @@ func ValidateDefinition(d Definition) ValidationReport {
 	for _, issue := range ValidateMediaDefinition(d).Issues {
 		r.Add(issue.Code, issue.Path, issue.Message, true)
 	}
+	for _, issue := range validateConversationPolicy(d).Issues {
+		r.Add(issue.Code, issue.Path, issue.Message, true)
+	}
 	return r
 }
 func ValidateRecipe(d Recipe) ValidationReport {

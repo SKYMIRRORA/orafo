@@ -69659,6 +69659,16 @@
                   "contextPolicy": {
                     "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
                   },
+                  "conversationPolicy": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "displayName": {
                     "type": "string"
                   },
@@ -69823,6 +69833,16 @@
                 "properties": {
                   "contextPolicy": {
                     "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+                  },
+                  "conversationPolicy": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "displayName": {
                     "type": "string"
@@ -160870,6 +160890,40 @@
                             ],
                             "type": "object"
                           },
+                          "conversationPolicy": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "maxSteps": {
+                                    "format": "int64",
+                                    "type": "integer"
+                                  },
+                                  "toolIds": {
+                                    "anyOf": [
+                                      {
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "type": "array"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "toolIds",
+                                  "maxSteps"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -178170,6 +178224,434 @@
                       "loopPolicyVersion": {
                         "format": "int64",
                         "type": "integer"
+                      },
+                      "memberDefinition": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "definition": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "contextPolicy": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "includeAcceptedHandoffs": {
+                                            "type": "boolean"
+                                          },
+                                          "includeRequiredInputs": {
+                                            "type": "boolean"
+                                          },
+                                          "mode": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "mode",
+                                          "includeRequiredInputs",
+                                          "includeAcceptedHandoffs"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "conversationPolicy": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "maxSteps": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              },
+                                              "toolIds": {
+                                                "anyOf": [
+                                                  {
+                                                    "items": {
+                                                      "type": "string"
+                                                    },
+                                                    "type": "array"
+                                                  },
+                                                  {
+                                                    "type": "null"
+                                                  }
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "toolIds",
+                                              "maxSteps"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "displayName": {
+                                        "type": "string"
+                                      },
+                                      "knowledgePolicy": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "maxCharacters": {
+                                            "format": "int64",
+                                            "type": "integer"
+                                          },
+                                          "maxEntries": {
+                                            "format": "int64",
+                                            "type": "integer"
+                                          },
+                                          "mode": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "mode"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "limits": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": {
+                                              "format": "int64",
+                                              "type": "integer"
+                                            },
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "mediaLimits": {
+                                        "anyOf": [
+                                          {
+                                            "additionalProperties": false,
+                                            "properties": {
+                                              "maxDurationSeconds": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              },
+                                              "maxImages": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              },
+                                              "maxSpeechCharacters": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              },
+                                              "maxVideoSeconds": {
+                                                "format": "int64",
+                                                "type": "integer"
+                                              }
+                                            },
+                                            "required": [
+                                              "maxImages",
+                                              "maxSpeechCharacters",
+                                              "maxVideoSeconds",
+                                              "maxDurationSeconds"
+                                            ],
+                                            "type": "object"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "memoryPolicy": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "maxCharacters": {
+                                            "format": "int64",
+                                            "type": "integer"
+                                          },
+                                          "maxEntries": {
+                                            "format": "int64",
+                                            "type": "integer"
+                                          },
+                                          "mode": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "mode"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "modelPolicy": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "method": {
+                                            "type": "string"
+                                          },
+                                          "mode": {
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "mode",
+                                          "method"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "operationIds": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "type": "array"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "personaId": {
+                                        "type": "string"
+                                      },
+                                      "professionalPrompt": {
+                                        "type": "string"
+                                      },
+                                      "purpose": {
+                                        "type": "string"
+                                      },
+                                      "qualityChecklist": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "type": "string"
+                                            },
+                                            "type": "array"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "roleId": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "personaId",
+                                      "roleId",
+                                      "displayName",
+                                      "purpose",
+                                      "professionalPrompt",
+                                      "operationIds",
+                                      "limits",
+                                      "modelPolicy",
+                                      "contextPolicy",
+                                      "knowledgePolicy",
+                                      "memoryPolicy",
+                                      "qualityChecklist"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "definitionRef": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "digest": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "type": "string"
+                                      },
+                                      "revision": {
+                                        "format": "int64",
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "id",
+                                      "revision",
+                                      "digest"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "legacy": {
+                                "type": "boolean"
+                              },
+                              "memberName": {
+                                "type": "string"
+                              },
+                              "recipe": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "description": {
+                                        "type": "string"
+                                      },
+                                      "displayName": {
+                                        "type": "string"
+                                      },
+                                      "slots": {
+                                        "anyOf": [
+                                          {
+                                            "items": {
+                                              "additionalProperties": false,
+                                              "properties": {
+                                                "definitionRef": {
+                                                  "additionalProperties": false,
+                                                  "properties": {
+                                                    "digest": {
+                                                      "type": "string"
+                                                    },
+                                                    "id": {
+                                                      "type": "string"
+                                                    },
+                                                    "kind": {
+                                                      "type": "string"
+                                                    },
+                                                    "revision": {
+                                                      "format": "int64",
+                                                      "type": "integer"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "kind",
+                                                    "id",
+                                                    "revision",
+                                                    "digest"
+                                                  ],
+                                                  "type": "object"
+                                                },
+                                                "handoffStrategy": {
+                                                  "type": "string"
+                                                },
+                                                "memberName": {
+                                                  "type": "string"
+                                                },
+                                                "personaId": {
+                                                  "type": "string"
+                                                },
+                                                "slotId": {
+                                                  "type": "string"
+                                                },
+                                                "taskTypes": {
+                                                  "anyOf": [
+                                                    {
+                                                      "items": {
+                                                        "type": "string"
+                                                      },
+                                                      "type": "array"
+                                                    },
+                                                    {
+                                                      "type": "null"
+                                                    }
+                                                  ]
+                                                }
+                                              },
+                                              "required": [
+                                                "slotId",
+                                                "personaId",
+                                                "memberName",
+                                                "definitionRef",
+                                                "taskTypes",
+                                                "handoffStrategy"
+                                              ],
+                                              "type": "object"
+                                            },
+                                            "type": "array"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "workType": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "workType",
+                                      "displayName",
+                                      "description",
+                                      "slots"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "recipeRef": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "digest": {
+                                        "type": "string"
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "kind": {
+                                        "type": "string"
+                                      },
+                                      "revision": {
+                                        "format": "int64",
+                                        "type": "integer"
+                                      }
+                                    },
+                                    "required": [
+                                      "kind",
+                                      "id",
+                                      "revision",
+                                      "digest"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "slotId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "legacy"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "memberPersonaId": {
+                        "type": "string"
                       },
                       "memoryEpoch": {
                         "format": "int64",
@@ -217638,6 +218120,48 @@
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
             "type": "string"
           },
+          "personaId": {
+            "description": "Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant.",
+            "enum": [
+              "producer",
+              "topic_planner",
+              "source_analyst",
+              "head_writer",
+              "episode_writer",
+              "script_reviewer",
+              "director",
+              "storyboard_artist",
+              "performance_director",
+              "art",
+              "scene_designer",
+              "prop_designer",
+              "image_prompt_compiler",
+              "video_prompt_compiler",
+              "continuity",
+              "shot_execution",
+              "sound",
+              "voice_director",
+              "music_supervisor",
+              "edit_delivery",
+              "final_qc",
+              "release",
+              "research_rights",
+              "prose_editor",
+              "comic_layout",
+              "commerce_director",
+              "knowledge_editor",
+              "asset_coordinator",
+              "spatial_previs",
+              "graphic_designer",
+              "animation_designer",
+              "compositor",
+              "colorist",
+              "localization_editor",
+              "accessibility_editor",
+              "audience_researcher"
+            ],
+            "type": "string"
+          },
           "revision": {
             "format": "int64",
             "minimum": 1,
@@ -217708,12 +218232,59 @@
             "maxItems": 100,
             "type": "array"
           },
+          "memberConversationsVersion": {
+            "const": 1,
+            "description": "Required together with matching personaId in a member-filtered response, including empty lists. Clients must verify this capability before member POSTs.",
+            "type": "integer"
+          },
           "nextCursor": {
             "format": "uuid",
             "not": {
               "const": "00000000-0000-0000-0000-000000000000"
             },
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "personaId": {
+            "description": "Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant.",
+            "enum": [
+              "producer",
+              "topic_planner",
+              "source_analyst",
+              "head_writer",
+              "episode_writer",
+              "script_reviewer",
+              "director",
+              "storyboard_artist",
+              "performance_director",
+              "art",
+              "scene_designer",
+              "prop_designer",
+              "image_prompt_compiler",
+              "video_prompt_compiler",
+              "continuity",
+              "shot_execution",
+              "sound",
+              "voice_director",
+              "music_supervisor",
+              "edit_delivery",
+              "final_qc",
+              "release",
+              "research_rights",
+              "prose_editor",
+              "comic_layout",
+              "commerce_director",
+              "knowledge_editor",
+              "asset_coordinator",
+              "spatial_previs",
+              "graphic_designer",
+              "animation_designer",
+              "compositor",
+              "colorist",
+              "localization_editor",
+              "accessibility_editor",
+              "audience_researcher"
+            ],
             "type": "string"
           },
           "q": {
@@ -217757,6 +218328,48 @@
               "const": "00000000-0000-0000-0000-000000000000"
             },
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "personaId": {
+            "description": "Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant.",
+            "enum": [
+              "producer",
+              "topic_planner",
+              "source_analyst",
+              "head_writer",
+              "episode_writer",
+              "script_reviewer",
+              "director",
+              "storyboard_artist",
+              "performance_director",
+              "art",
+              "scene_designer",
+              "prop_designer",
+              "image_prompt_compiler",
+              "video_prompt_compiler",
+              "continuity",
+              "shot_execution",
+              "sound",
+              "voice_director",
+              "music_supervisor",
+              "edit_delivery",
+              "final_qc",
+              "release",
+              "research_rights",
+              "prose_editor",
+              "comic_layout",
+              "commerce_director",
+              "knowledge_editor",
+              "asset_coordinator",
+              "spatial_previs",
+              "graphic_designer",
+              "animation_designer",
+              "compositor",
+              "colorist",
+              "localization_editor",
+              "accessibility_editor",
+              "audience_researcher"
+            ],
             "type": "string"
           },
           "title": {
@@ -233174,6 +233787,68 @@
                   "loopPolicyVersion": {
                     "format": "int64",
                     "type": "integer"
+                  },
+                  "memberDefinitionRef": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "digest": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "revision": {
+                        "format": "int64",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "revision",
+                      "digest"
+                    ],
+                    "type": "object"
+                  },
+                  "memberPersonaId": {
+                    "type": "string"
+                  },
+                  "memberPolicy": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "maxSteps": {
+                        "maximum": 6,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "toolIds": {
+                        "items": {
+                          "enum": [
+                            "project_list",
+                            "current_project_read",
+                            "current_objects_list",
+                            "current_object_read",
+                            "conversation_history_read",
+                            "current_runs_read",
+                            "sandbox_report_read",
+                            "sandbox_inspect",
+                            "image_propose"
+                          ],
+                          "type": "string"
+                        },
+                        "maxItems": 9,
+                        "type": "array",
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "maxSteps",
+                      "toolIds"
+                    ],
+                    "type": "object"
                   },
                   "memoryEpoch": {
                     "format": "int64",
@@ -256578,6 +257253,68 @@
                     "format": "int64",
                     "type": "integer"
                   },
+                  "memberDefinitionRef": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "digest": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string"
+                      },
+                      "revision": {
+                        "format": "int64",
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "revision",
+                      "digest"
+                    ],
+                    "type": "object"
+                  },
+                  "memberPersonaId": {
+                    "type": "string"
+                  },
+                  "memberPolicy": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "maxSteps": {
+                        "maximum": 6,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "toolIds": {
+                        "items": {
+                          "enum": [
+                            "project_list",
+                            "current_project_read",
+                            "current_objects_list",
+                            "current_object_read",
+                            "conversation_history_read",
+                            "current_runs_read",
+                            "sandbox_report_read",
+                            "sandbox_inspect",
+                            "image_propose"
+                          ],
+                          "type": "string"
+                        },
+                        "maxItems": 9,
+                        "type": "array",
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "maxSteps",
+                      "toolIds"
+                    ],
+                    "type": "object"
+                  },
                   "memoryEpoch": {
                     "format": "int64",
                     "type": "integer"
@@ -270247,11 +270984,55 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "maxSteps": {
+            "maximum": 6,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "toolIds": {
+            "items": {
+              "enum": [
+                "project_list",
+                "current_project_read",
+                "current_objects_list",
+                "current_object_read",
+                "conversation_history_read",
+                "current_runs_read",
+                "sandbox_report_read",
+                "sandbox_inspect",
+                "image_propose"
+              ],
+              "type": "string"
+            },
+            "maxItems": 9,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "toolIds",
+          "maxSteps"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_creativeteam_Definition": {
         "additionalProperties": false,
         "properties": {
           "contextPolicy": {
             "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+          },
+          "conversationPolicy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "displayName": {
             "type": "string"
@@ -270906,6 +271687,16 @@
                   "contextPolicy": {
                     "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
                   },
+                  "conversationPolicy": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "displayName": {
                     "type": "string"
                   },
@@ -271136,6 +271927,64 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "definition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Definition"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "definitionRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legacy": {
+            "type": "boolean"
+          },
+          "memberName": {
+            "type": "string"
+          },
+          "recipe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Recipe"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recipeRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slotId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "legacy"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_creativeteam_SaveInput": {
         "additionalProperties": false,
         "properties": {
@@ -271149,6 +271998,16 @@
                 "properties": {
                   "contextPolicy": {
                     "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ContextPolicy"
+                  },
+                  "conversationPolicy": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_ConversationPolicy"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   },
                   "displayName": {
                     "type": "string"
@@ -291262,6 +292121,19 @@
           "loopPolicyVersion": {
             "format": "int64",
             "type": "integer"
+          },
+          "memberDefinition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeBinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberPersonaId": {
+            "type": "string"
           },
           "memoryEpoch": {
             "format": "int64",
@@ -391521,7 +392393,7 @@
     },
     "/runtime/personal/conversations": {
       "get": {
-        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity. Optional q is trimmed Unicode, max 200 code points, no NUL, and matches literal case-insensitive visible title/user text/stored reply substrings. Percent/underscore are literal. Only original-author workspace records and the same private Run bindings may contribute text; prompt/goal/source files are excluded. q is echoed and bound to every cursor. Nonempty no-cursor searches create a new frozen match set; empty q keeps the prior list behavior. A timeout returns 503, preserving previous results and current input.",
+        "description": "Current workspace and current user private; identity comes from authenticated session/bearer and cannot be supplied in JSON. Reads require live membership; mutations require owner/editor role. Cookie mutations require X-CSRF-Token. Strict JSON is bounded to 64 KiB and rejects unknown/duplicate fields and multiple values. Runtime Run remains the sole execution state machine; clients do not author execution facts. A private 15-minute snapshot freezes list identities or an immutable per-conversation turn high-water mark. Each page rechecks current membership and hydrates original current Runs/proposals. Returned pages are not a new model context or execution. List order is updatedAt descending then id ascending; turns use historyOrder within their conversation, with olderCursor for the preceding page. createdAt remains display metadata and may differ from acceptance order. No cursor means a fresh read; expired snapshots fail explicitly without deleting history. Repeated or unknown query parameters are rejected. unavailableCount contains no restricted source identity. Member personaId is immutable, exact, and part of cursor identity. Ordinary lists exclude all member chats. Member replies echo personaId/memberConversationsVersion=1 even when empty; verify before writes. Member messages disable personal memories and freeze the exact active role definition and bounded conversationPolicy; production remains separately approved. Optional q is trimmed Unicode, max 200 code points, no NUL, and matches literal case-insensitive visible title/user text/stored reply substrings. Percent/underscore are literal. Only original-author workspace records and the same private Run bindings may contribute text; prompt/goal/source files are excluded. q is echoed and bound to every cursor. Nonempty no-cursor searches create a new frozen match set; empty q keeps the prior list behavior. A timeout returns 503, preserving previous results and current input.",
         "parameters": [
           {
             "in": "query",
@@ -391551,6 +392423,52 @@
             "name": "q",
             "schema": {
               "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "personaId",
+            "schema": {
+              "description": "Exact built-in member identity. Requires current server developer grant; omitted means the original personal assistant.",
+              "enum": [
+                "producer",
+                "topic_planner",
+                "source_analyst",
+                "head_writer",
+                "episode_writer",
+                "script_reviewer",
+                "director",
+                "storyboard_artist",
+                "performance_director",
+                "art",
+                "scene_designer",
+                "prop_designer",
+                "image_prompt_compiler",
+                "video_prompt_compiler",
+                "continuity",
+                "shot_execution",
+                "sound",
+                "voice_director",
+                "music_supervisor",
+                "edit_delivery",
+                "final_qc",
+                "release",
+                "research_rights",
+                "prose_editor",
+                "comic_layout",
+                "commerce_director",
+                "knowledge_editor",
+                "asset_coordinator",
+                "spatial_previs",
+                "graphic_designer",
+                "animation_designer",
+                "compositor",
+                "colorist",
+                "localization_editor",
+                "accessibility_editor",
+                "audience_researcher"
+              ],
               "type": "string"
             }
           }

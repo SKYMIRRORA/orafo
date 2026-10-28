@@ -25,7 +25,19 @@ const contextSchema = z.object({ mode: z.string(), includeRequiredInputs: z.bool
 export const teamMemoryPolicySchema = z.object({ mode: z.enum(['disabled', 'confirmed_project']), maxEntries: z.number().int().min(1).max(20).optional(), maxCharacters: z.number().int().min(1).max(8000).optional() });
 export const teamKnowledgePolicySchema = z.object({ mode: z.enum(['disabled', 'confirmed_workspace']), maxEntries: z.number().int().min(1).max(3).optional(), maxCharacters: z.number().int().min(1).max(12000).optional() }).strict();
 export const teamMediaLimitsSchema = z.object({ maxImages: z.number().int().min(0).max(1), maxSpeechCharacters: z.number().int().min(0).max(600), maxVideoSeconds: z.number().int().min(0).max(30), maxDurationSeconds: z.number().int().min(0).max(1800) });
-export const teamDefinitionSchema = z.object({ personaId: z.string(), roleId: z.string().nullable(), displayName: z.string(), purpose: z.string(), professionalPrompt: z.string(), operationIds: z.array(z.string()), limits: z.record(z.string(), z.number().int()), mediaLimits: teamMediaLimitsSchema.optional(), modelPolicy: z.object({ mode: z.string(), method: z.string() }), contextPolicy: contextSchema, knowledgePolicy: teamKnowledgePolicySchema, memoryPolicy: teamMemoryPolicySchema, qualityChecklist: z.array(z.string()) });
+export const MEMBER_CONVERSATION_TOOLS = [
+  { id: 'project_list', name: '查找项目', description: '查找当前账号可以访问的项目。' },
+  { id: 'current_project_read', name: '读取项目', description: '核对当前项目资料和版本。' },
+  { id: 'current_objects_list', name: '查找创作内容', description: '查找当前项目里的创作对象。' },
+  { id: 'current_object_read', name: '读取创作内容', description: '读取选定对象的完整内容。' },
+  { id: 'conversation_history_read', name: '读取本次对话历史', description: '补读这段对话前面的内容。' },
+  { id: 'current_runs_read', name: '查看任务进展', description: '核对当前范围内的运行记录。' },
+  { id: 'sandbox_report_read', name: '读取素材检查报告', description: '查看已完成的素材检查结果。' },
+  { id: 'sandbox_inspect', name: '检查素材', description: '按已确认的范围启动素材检查。' },
+  { id: 'image_propose', name: '提出图像制作方案', description: '提出制作方案，用户另行确认输入与精确报价。' },
+] as const;
+export const teamConversationPolicySchema = z.object({ toolIds: z.array(z.enum(MEMBER_CONVERSATION_TOOLS.map(tool => tool.id))).refine(ids => new Set(ids).size === ids.length, '工具不能重复'), maxSteps: z.number().int().min(1).max(6) }).strict();
+export const teamDefinitionSchema = z.object({ personaId: z.string(), roleId: z.string().nullable(), displayName: z.string(), purpose: z.string(), professionalPrompt: z.string(), operationIds: z.array(z.string()), limits: z.record(z.string(), z.number().int()), conversationPolicy: teamConversationPolicySchema.optional(), mediaLimits: teamMediaLimitsSchema.optional(), modelPolicy: z.object({ mode: z.string(), method: z.string() }), contextPolicy: contextSchema, knowledgePolicy: teamKnowledgePolicySchema, memoryPolicy: teamMemoryPolicySchema, qualityChecklist: z.array(z.string()) });
 const slotSchema = z.object({ slotId: z.string(), personaId: z.string(), memberName: z.string(), definitionRef: refSchema, taskTypes: z.array(z.string()), handoffStrategy: z.string() });
 export const teamRecipeSchema = z.object({ workType: z.string(), displayName: z.string(), description: z.string(), slots: z.array(slotSchema) });
 export type TeamDefinition = z.infer<typeof teamDefinitionSchema>;

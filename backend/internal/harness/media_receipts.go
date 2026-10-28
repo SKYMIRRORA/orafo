@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"go.temporal.io/sdk/activity"
+	"orafo/internal/creativeteam"
 	"orafo/internal/gateway"
 	"time"
 )
@@ -86,6 +87,19 @@ func publicRuntimeValue(value any) any {
 	redact = func(v any) {
 		switch x := v.(type) {
 		case map[string]any:
+			if personal, ok := x["personalAgent"].(map[string]any); ok {
+				if member, ok := personal["memberDefinition"].(map[string]any); ok {
+					personal["memberDefinitionRef"] = member["definitionRef"]
+					if def, ok := member["definition"].(map[string]any); ok {
+						policy := def["conversationPolicy"]
+						if policy == nil {
+							policy = map[string]any{"toolIds": creativeteam.MemberConversationTools(), "maxSteps": 6}
+						}
+						personal["memberPolicy"] = policy
+					}
+					delete(personal, "memberDefinition")
+				}
+			}
 			if binding, ok := x["agentMedia"].(map[string]any); ok {
 				metadata := map[string]any{}
 				for _, key := range []string{"schemaVersion", "kind", "personaId", "operationId", "definitionRef", "prepareCommandId", "inputDigest", "sourceDigest", "quoteDigest"} {

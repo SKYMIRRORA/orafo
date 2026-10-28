@@ -1,22 +1,27 @@
 package harness
 
-import "time"
+import (
+	"orafo/internal/creativeteam"
+	"time"
+)
 
 // The conversation is an owner-private message aggregate. Runtime Run remains
 // the sole execution state machine; the browser cannot write execution facts.
 type PersonalAgentBindingV1 struct {
-	SchemaVersion     int              `json:"schemaVersion"`
-	LoopPolicyVersion int              `json:"loopPolicyVersion,omitempty"`
-	ConversationID    string           `json:"conversationId"`
-	MessageID         string           `json:"messageId"`
-	UseMemories       bool             `json:"useMemories"`
-	ProfileRevision   int64            `json:"profileRevision"`
-	MemoryRevisions   map[string]int64 `json:"memoryRevisions"`
-	MemoryEpoch       int64            `json:"memoryEpoch"`
-	ProjectID         string           `json:"projectId,omitempty"`
-	BranchID          string           `json:"branchId,omitempty"`
-	TargetObjectID    string           `json:"targetObjectId,omitempty"`
-	TargetRevision    int64            `json:"targetRevision,omitempty"`
+	SchemaVersion     int                          `json:"schemaVersion"`
+	LoopPolicyVersion int                          `json:"loopPolicyVersion,omitempty"`
+	ConversationID    string                       `json:"conversationId"`
+	MessageID         string                       `json:"messageId"`
+	UseMemories       bool                         `json:"useMemories"`
+	ProfileRevision   int64                        `json:"profileRevision"`
+	MemoryRevisions   map[string]int64             `json:"memoryRevisions"`
+	MemoryEpoch       int64                        `json:"memoryEpoch"`
+	ProjectID         string                       `json:"projectId,omitempty"`
+	BranchID          string                       `json:"branchId,omitempty"`
+	TargetObjectID    string                       `json:"targetObjectId,omitempty"`
+	TargetRevision    int64                        `json:"targetRevision,omitempty"`
+	MemberPersonaID   string                       `json:"memberPersonaId,omitempty"`
+	MemberDefinition  *creativeteam.RuntimeBinding `json:"memberDefinition,omitempty"`
 }
 
 type PersonalConversation struct {
@@ -25,13 +30,16 @@ type PersonalConversation struct {
 	Revision  int64     `json:"revision"`
 	CreatedAt time.Time `json:"createdAt"`
 	UpdatedAt time.Time `json:"updatedAt"`
+	PersonaID string    `json:"personaId,omitempty"`
 }
 type PersonalConversationPage struct {
-	Query             string                 `json:"q"`
-	Conversations     []PersonalConversation `json:"conversations"`
-	NextCursor        string                 `json:"nextCursor,omitempty"`
-	SnapshotExpiresAt time.Time              `json:"snapshotExpiresAt"`
-	UnavailableCount  int                    `json:"unavailableCount,omitempty"`
+	PersonaID                  string                 `json:"personaId,omitempty"`
+	MemberConversationsVersion int                    `json:"memberConversationsVersion,omitempty"`
+	Query                      string                 `json:"q"`
+	Conversations              []PersonalConversation `json:"conversations"`
+	NextCursor                 string                 `json:"nextCursor,omitempty"`
+	SnapshotExpiresAt          time.Time              `json:"snapshotExpiresAt"`
+	UnavailableCount           int                    `json:"unavailableCount,omitempty"`
 }
 type PersonalTurnPage struct {
 	Conversation      PersonalConversation `json:"conversation"`

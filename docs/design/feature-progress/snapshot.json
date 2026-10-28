@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-10-28T10:21:36.072Z",
+  "generatedAt": "2026-10-28T10:42:18.614Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "3f3655c6768fcbe6f294607c9ab8d5ac6c7f2bce61d021c6b0fba25f2119ac7f"
+      "sha256": "95fa519758dc525756f85a9f20068fb62a29e3e9dc91f331e75d5eb5f9af1e52"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "6a393ba3c944d90843a7172e506f5e217e92fe432c38d940269f4e1c88d30019"
+      "sha256": "ee0fcae716dfc967d1fa8b6cfa282e0dd4f9c05c19c5b618d0ffe67a7631841d"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "190a355559b960dc61bda2b13b4090fa300920855e3dd2e5ee206a3a077f4223"
+      "sha256": "416b18d3219cd496c70424e185019d27892e5ad7ebf56791428c9db11327aaba"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "465fee933a5e28ae9dfdbfd0f45df6ceed7bfcfa27a0d9b625730862cadfd096"
+      "sha256": "047e4667d83e0533d4e1892b98ada22192ea191e575c88f32545e4f76213630c"
     },
     {
       "path": "CLAUDE.md",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "08e6dec7f2efbc3deb72577a3f4e0d6c6719e7e878c3ef38695210c2c65b4bc9"
+      "sha256": "6a9abfeac4c82682d188cb07180687bee5f1e6add4a4049845fba01f14a9b437"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -1517,8 +1517,8 @@
       "group": "助手",
       "name": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "now": "正在复用岗位修订、原会话/Run/Harness与专业制作，接团队/智能体共同详情、提示词/工具/参数和按成员隔离的本人历史多轮对话",
-      "boundary": "本轮实施中，源码验证、隔离调用、共享部署和视觉分别待核；工具必须有实际适配器，不开放任意 API、自动收费或自动采用。见设计与交接",
+      "now": "两目录打开同一成员工作台，真实配置提示词/工具/参数、原版本 CAS 与专业制作保持；本人角色会话持久隔离，9 项注册资源可选、默认 7 读，每轮 1–6 步。真实对象选择、刷新项目/目标恢复、失权保稿与原 ID 恢复已接，正常 App→真实 HTTP/PG/工具→三轮续聊已隔离验收",
+      "boundary": "Git 交付与主站 fresh 141/142 兼容窗口分列，当前未据隔离结果冒部署。个人记忆不混入，知识/制作记忆与媒体仍走原专业入口；任意 API/插件、自动收费或采用未开，真实商业品质与视觉仍待评阅。见设计与交接",
       "requirementIds": [
         "R-1028-08"
       ],
@@ -3752,7 +3752,7 @@
       "requirement": "创作团队参考智能体页面重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史和多轮对话、主动调用资源逐步完成复杂任务；智能体页面同步优化",
       "progress": "有边界",
       "review": null,
-      "boundary": "正在独立工作树实施共用成员工作台和不可变 persona 会话；复用原岗位修订、Harness、Run 与专业制作。工具仅按真实适配器和当前授权调用，收费/采用继续明确确认。源码、隔离链路、共享部署和用户视觉分别待核，见设计与交接",
+      "boundary": "已接共用成员工作台、原配置 CAS、不可变 persona 会话、真实项目/对象选择、刷新恢复和失权保稿；9 项注册对话工具默认 7 读，每轮 1–6 步，专业制作沿原知识/制作记忆/媒体入口。正常 App→真实 HTTP/PG/工具→三轮续聊已隔离验收。源码 Git 交付和主站 fresh 141/142 兼容窗口分列，当前不冒部署、任意资源或商业品质已验。收费/采用继续明确确认，视觉待评阅，见设计与交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 149
@@ -33723,8 +33723,8 @@
     {
       "id": "D-MEMBER-001",
       "parentName": "团队成员智能体工作台 R-1028-08",
-      "progress": "只定规则",
-      "basis": "2026-10-28实施中，尚未以验证或部署结果升档。",
+      "progress": "有边界",
+      "basis": "2026-10-28源码已实施；5严格App与真实GoHTTP/PG/工具三轮已隔离验收，主站fresh141/142窗口和视觉另验。",
       "title": "从目录进入独立成员工作台",
       "intent": "两目录指向同一成员能力与真实配置。",
       "inputs": [
@@ -33739,7 +33739,7 @@
       "acceptance": [
         "36岗位卡可搜索筛选并深链打开；返回保目录状态；320/390/1440操作可达。"
       ],
-      "boundary": "本轮实施中；共享部署、用户视觉、真实商业品质分别验收；unknown只GET原ID。",
+      "boundary": "隔离源码验收通过；共享部署、商业品质、用户视觉及另一实体ACK另验。9注册对话工具不当任意API，unknown只GET原ID。",
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
@@ -33753,8 +33753,8 @@
     {
       "id": "D-MEMBER-002",
       "parentName": "团队成员智能体工作台 R-1028-08",
-      "progress": "只定规则",
-      "basis": "2026-10-28实施中，尚未以验证或部署结果升档。",
+      "progress": "有边界",
+      "basis": "2026-10-28源码已实施；5严格App与真实GoHTTP/PG/工具三轮已隔离验收，主站fresh141/142窗口和视觉另验。",
       "title": "保存成员提示词、工具与执行参数",
       "intent": "配置真实进入下一轮冻结输入。",
       "inputs": [
@@ -33770,7 +33770,7 @@
       "acceptance": [
         "双CAS/校验/试装配/明确启用保持；未注册工具拒绝；停用后不得新派。"
       ],
-      "boundary": "本轮实施中；共享部署、用户视觉、真实商业品质分别验收；unknown只GET原ID。",
+      "boundary": "隔离源码验收通过；共享部署、商业品质、用户视觉及另一实体ACK另验。9注册对话工具不当任意API，unknown只GET原ID。",
       "relations": [
         {
           "targetId": "D-MEMBER-001",
@@ -33790,8 +33790,8 @@
     {
       "id": "D-MEMBER-003",
       "parentName": "团队成员智能体工作台 R-1028-08",
-      "progress": "只定规则",
-      "basis": "2026-10-28实施中，尚未以验证或部署结果升档。",
+      "progress": "有边界",
+      "basis": "2026-10-28源码已实施；5严格App与真实GoHTTP/PG/工具三轮已隔离验收，主站fresh141/142窗口和视觉另验。",
       "title": "成员私有多轮对话与分步执行",
       "intent": "按真实成员与当前配置继续同一用户任务。",
       "inputs": [
@@ -33808,7 +33808,7 @@
       "acceptance": [
         "两个成员与小拍历史隔离；刷新续聊原消息；工具循环限制实际生效；配置/来源/撤权阻派发；零隐式付费/采用。"
       ],
-      "boundary": "本轮实施中；共享部署、用户视觉、真实商业品质分别验收；unknown只GET原ID。",
+      "boundary": "隔离源码验收通过；共享部署、商业品质、用户视觉及另一实体ACK另验。9注册对话工具不当任意API，unknown只GET原ID。",
       "relations": [
         {
           "targetId": "D-MEMBER-002",

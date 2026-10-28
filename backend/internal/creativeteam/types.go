@@ -38,20 +38,28 @@ type RetrievalPolicy struct {
 	MaxCharacters int    `json:"maxCharacters,omitempty"`
 }
 
+// ConversationPolicy restricts the existing private discussion loop. It never
+// authorizes professional production operations, memories or external effects.
+type ConversationPolicy struct {
+	ToolIDs  []string `json:"toolIds"`
+	MaxSteps int      `json:"maxSteps"`
+}
+
 type Definition struct {
-	PersonaID          string           `json:"personaId"`
-	RoleID             *string          `json:"roleId"`
-	DisplayName        string           `json:"displayName"`
-	Purpose            string           `json:"purpose"`
-	ProfessionalPrompt string           `json:"professionalPrompt"`
-	OperationIDs       []string         `json:"operationIds"`
-	Limits             map[string]int64 `json:"limits"`
-	MediaLimits        *MediaLimits     `json:"mediaLimits,omitempty"`
-	ModelPolicy        ModelPolicy      `json:"modelPolicy"`
-	ContextPolicy      ContextPolicy    `json:"contextPolicy"`
-	KnowledgePolicy    RetrievalPolicy  `json:"knowledgePolicy"`
-	MemoryPolicy       RetrievalPolicy  `json:"memoryPolicy"`
-	QualityChecklist   []string         `json:"qualityChecklist"`
+	PersonaID          string              `json:"personaId"`
+	RoleID             *string             `json:"roleId"`
+	DisplayName        string              `json:"displayName"`
+	Purpose            string              `json:"purpose"`
+	ProfessionalPrompt string              `json:"professionalPrompt"`
+	ConversationPolicy *ConversationPolicy `json:"conversationPolicy,omitempty"`
+	OperationIDs       []string            `json:"operationIds"`
+	Limits             map[string]int64    `json:"limits"`
+	MediaLimits        *MediaLimits        `json:"mediaLimits,omitempty"`
+	ModelPolicy        ModelPolicy         `json:"modelPolicy"`
+	ContextPolicy      ContextPolicy       `json:"contextPolicy"`
+	KnowledgePolicy    RetrievalPolicy     `json:"knowledgePolicy"`
+	MemoryPolicy       RetrievalPolicy     `json:"memoryPolicy"`
+	QualityChecklist   []string            `json:"qualityChecklist"`
 }
 
 type Slot struct {

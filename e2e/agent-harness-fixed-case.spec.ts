@@ -37,8 +37,8 @@ async function runIds(api: APIRequestContext, f: Fixture) {
   return value.runs.map((row: { id: string }) => row.id).sort();
 }
 async function openOriginalEvaluation(page: Page, f: Fixture) {
-  await page.goto('/#developer/creative-team');
-  await expect(center(page).getByRole('heading', { name: '创作团队', exact: true })).toBeVisible();
+  await page.goto('/#developer/creative-team/manage');
+  await expect(center(page)).toBeVisible();
   await center(page).getByRole('button', { name: '运行与评价', exact: true }).click();
   await center(page).getByRole('textbox', { name: '原工程 ID', exact: true }).fill(f.projectId);
   await center(page).getByRole('textbox', { name: '原分支 ID', exact: true }).fill(f.branchId);

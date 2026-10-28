@@ -1643,3 +1643,5 @@ description: chronological action log per session, consolidated weekly
 | 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
 
 | 02:46 | R09/R03接续：normalmerge f27设定器/登录与e1品牌，R19/帮助保稿及四认证+synthetic门完成，f4D实际推回读；新组合208/385/4810+39App/11fixture及Go通过 | docs/handoffs/2026-10-28-code-document-alignment.md | final CI and physical receipts separate | ~300 |
+
+| 18:42 | R-1028-08 成员工作台、私有角色多轮、工具/范围恢复与子任务撤权整链 | agent-studio/creative-team/member conversations/142 | 4828Web+5严格App+实际3轮6wire及子任务对抗通过，shared另窗 | ~n/a |

@@ -56,7 +56,10 @@ func TestRuntimePersonalOpenAPIWireTypesAndScope(t *testing.T) {
 		}
 		expectedQueries := 2
 		if path == "/runtime/personal/conversations" {
-			expectedQueries = 3
+			expectedQueries = 4
+			if query["personaId"]["type"] != "string" || len(query["personaId"]["enum"].([]string)) != 36 {
+				t.Fatal("member list must restrict exact registered persona identity", query)
+			}
 			if query["q"]["type"] != "string" || query["q"]["maxLength"] != 200 {
 				t.Fatal("search query is not bounded", query)
 			}

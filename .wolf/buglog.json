@@ -2,6 +2,51 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1028-08-generated-merge-projection",
+      "timestamp": "2026-10-28T10:44:00.872Z",
+      "error_message": "Feature generator could not parse a snapshot containing unresolved Git conflict markers",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "Generated outputs conflicted during current main integration and were parsed before regeneration.",
+      "fix": "Preserved both source ledgers/bug records and upstream plan tasks, restored incoming generated snapshot only as generator input, regenerated all projections and verified.",
+      "tags": [
+        "R-1028-08",
+        "validation",
+        "original-failure-retained"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:44:00.872Z"
+    },
+    {
+      "id": "r1028-08-private-compatibility-build-fixture",
+      "timestamp": "2026-10-28T10:44:00.872Z",
+      "error_message": "Sparse private source archive could not resolve workspace Zod or external test fixtures; prompt assertion ran before server readback",
+      "file": "private member-agent-release compatibility fixture",
+      "root_cause": "Archived source has no root test inputs or workspace node_modules; server prompt initially uses catalog before current config arrives.",
+      "fix": "Pinned current Zod4 alias, explicit application-only type program separate from full canonical types/tests, awaited original prompt marker; build and GET-only actual history smoke passed.",
+      "tags": [
+        "R-1028-08",
+        "validation",
+        "original-failure-retained"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:44:00.872Z"
+    },
+    {
+      "id": "r1028-08-owned-pg-regression-fixture",
+      "timestamp": "2026-10-28T10:44:00.872Z",
+      "error_message": "Own PG schema concurrency exceeded lock capacity; new source assertion and image receipt assertions differed from intended persisted state",
+      "file": "backend/internal/harness/member_conversations_test.go; backend/internal/harness/member_children_test.go",
+      "root_cause": "Parallel isolated full migrations exhausted default PG max_locks; stale-source correctly blocked rather than requires_input; images retained a durable spool while DB stayed dispatching.",
+      "fix": "Only owned PG raised max_locks to512 and was serially rerun; exact blocked/spool/one-dispatch assertions passed, with independent original Sink positive control.",
+      "tags": [
+        "R-1028-08",
+        "validation",
+        "original-failure-retained"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:44:00.872Z"
+    },
+    {
       "id": "r1028-08-member-image-final-authority",
       "timestamp": "2026-10-28T10:05:00Z",
       "error_message": "Image child final publication could omit the parent member authority check",

@@ -272,6 +272,14 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 	}
 	var op sandbox.Operation
 	if start {
+		if e = a.guardMemberProvider(ctx, current); e != nil {
+			if err := a.Repo.suppressMemberSandboxSendBeforeStart(ctx, current, hash, frozenProfile); err != nil {
+				return out, err
+			}
+			out.Outcome = "requires_input"
+			out.Reason = "MEMBER_ACCESS_REVOKED: 成员权限或配置已变化，原检查编号保留且未发送"
+			return out, nil
+		}
 		if e = a.Repo.CheckCollaborationChildAdmission(ctx, current); e != nil {
 			// This activity uniquely changed count 0 -> 1 and has not called
 			// Start. Preserve that positive no-send fact, never infer it from
@@ -396,6 +404,9 @@ func (r *Repository) suppressSandboxSendBeforeStart(ctx context.Context, origina
 	return tx.Commit(ctx)
 }
 func (a *Activities) publishSandboxResult(ctx context.Context, run Run, op sandbox.Operation) error {
+	if err := a.guardMemberProvider(ctx, run); err != nil {
+		return err
+	}
 	tx, e := a.Repo.Pool.Begin(ctx)
 	if e != nil {
 		return e

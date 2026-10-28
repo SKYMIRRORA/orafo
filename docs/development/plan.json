@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T10:21:33.899Z",
+  "updatedAt": "2026-10-28T10:42:15.550Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2547,8 +2547,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/team-agent-studio-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "实施共用成员详情及不可变persona会话，验证角色/来源/配置/工具/原ID恢复后正常Git交付；共享运行依新迁移与唯一维护窗口兼容接续，视觉待评阅。",
-      "updatedAt": "2026-10-28T09:48:00.675Z",
+      "nextAction": "源码与隔离整链完成：4828Web/3原skip、5严格App、真实3轮6wire及子任务撤权对抗通过；正常Git交付与三bin/1047基线19项窄兼容候选交唯一CLI维护方。当前窗后fresh备份/恢复/141142兼容部署并核主站；视觉/商业品质/另一实体ACK分别待验。",
+      "updatedAt": "2026-10-28T10:42:15.550Z",
       "reviewBy": "2026-10-29T10:00:00.000Z",
       "requiredReceivers": [
         "current",
