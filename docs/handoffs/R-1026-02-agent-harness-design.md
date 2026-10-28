@@ -1,5 +1,15 @@
 # R-1026-02 智能体优化设计与实施交接
 
+## 10-28 隔离整链收口与最终 API 切换
+
+本轮当前验收入口为[主站发布与整链验收](R-1026-02-main-acceptance.md)。源6d61511698ed0b9fa01aa6c08b863db2a23ec54a已普通push/readback；2846raw/build/三个Go程序/资源和扫描已封存并独审，124SQL与原833逐raw及normalize全同。V6及5ec9精确tuple独审通过，5698件全hash0漂移。根已经按用户部署授权允许CLI在fresh身份/端口/无新增收费在途后单独切API/worker+V6，保旧Web48500，不跑SQL；真实新PID/独立稳定结果仍待CLI，不能把计划批准记作上线。
+
+隔离最终实际1plan/5task/6gen/7Runtime/18attempt及loopback/6artifact/2finding/2closure/1adoption/1script.save。沿原v5 schema和storageState，GET权威修后只继续采用；原命令a315fa7e-53e0-4735-bc84-3291cfa70386丢ACK通过原IDGET恢复，最后59.6秒纯GET重开零mutation/页面错误，原六子Run18wire无增。正文1→2仅action及其contentRevision变，其余3块含空raw、scene、lineage、Entity元数据及整BoardItem保持。三宽及根目视1440/320通过。不是商业质量/共享Temporal或一个单case从头全绿；所有旧红与分段范围保留。自有API/PG/Web均精确停止，PG卷/证据留本机。
+
+R07九源已正常merge作者a98历史；其后3caller首封744被末门独审修订为最终r2 aed080f5（manifest8fe7407a），不把旧hash当最终已过。root前端子代理按immutable最小补丁接入actual997，保14后到WIP与既有类型修/R02pin三行；新静态最终source/type/测试/build仍在收口。实际设定器仍v1、只调用既有/runtime/runs，无v2/141依赖，机器审在frontend/script-setter-v1-dependency-audit.json。新Git f27/51a的A+B/141只保源码历史，另窗发布，不扩本轮124合同。
+
+主站新增两项目和一次Council请求经人类确认本人操作，全部保留。root本轮CUA因当前Windows浏览器URL无法可靠判断而停止；没有切其它UI技术绕过。MCP已连860普通账号与3d05工作室，未新建任何主站内容/Run；该scope专业双岗不可按native Legacy例外直接用，且已安装MCP f777目录缺writingPlanContext/新handoff purpose，均已交唯一CLI操作者核。原人类6Run/25请求/4096/7800积分批准保持，商业请求仍0。root已把同一受限窗口交CLI核原人类答复及正常浏览器可用性，若可用由其唯一执行689/d004新虚构项目，未恢复时不取cookie或借权限。
+
 ## 10-28 17:12 SGT检查点（采用资格与最终版本仍在验）
 
 CLI唯一窗口已于08:21:33Z用原a164迁移器完成139/140，主库359表、124账本/head140；原17081行至预用户17084仅两账本与一设置新增。83333 API/worker已上线，最初独立60秒零重启不代表后续全程稳定：08:45:41Z监督器cycle-failure触发一次重启，当前仍原83333 source、restartCount=1，CLI修观察失败的有界重读/诊断，历史原因未定。原Run/attempt/账本/身份及245资产双轮SHA保持，派生history_snapshot一旧一新须单独归因，不称逐行全不变。

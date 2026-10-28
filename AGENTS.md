@@ -560,3 +560,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 
 - 2026-10-28，R-1023-07会话防丢接续：原岗位配置/双来源/本地工具已合主线，不重放旧682/96包；会话换代不得将原pending误记rejected或用新身份发旧请求。独立最小修复，CLI唯一共享发布，原费用/采用/unknown与后到WIP保持。
+
+- 2026-10-28，R-1026-02主站验收推进：隔离实际六子Run/18请求、一次原稿CAS与丢ACK原IDGET已核，不能冒商业模型或共享Temporal已验。GET资格复用原采用完整proof，行锁需RW但不写业务，不称PG只读；未知沿原ID。CLI唯一按124/head140与冻结actual997发布，保v1/WIP和本人新增作品；Git新v2/141另窗不自动部署。人类已批六收费Run/25请求/4096输出/7800积分，不重复申请、不扩scope，实际失败即停，主站结果按真实证据另记。

@@ -14,6 +14,9 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-28 R02] GET候选资格不要复制一份不完整的采用条件。复用同一data侧完整source/read/review/patch proof并明确错误分类；FOR UPDATE需要RW事务，即使不写业务也不能冒PG READ ONLY。空finding首代桥仍须严格pin、独审、实际全读和CAS，不能编问题。
+- [2026-10-28 R02发布] 并行Git新源码不自动成为已冻结发布的依赖。先核实际原文件/import/POST路径，区分现有v1与私有新v2；保新Git历史但只上线已备份、预演、审tuple的版本，后续迁移另窗。原浏览器state自然恢复modal后沿实际DOM续验，不能为夹具假设清journal或自动重选候选。
+
 - [2026-10-28 R02整链] 拆开的mock App与低token PG回归会漏真实接线：专业UI每工序4096，四工序后父累计cap已16384，原生第5工序被误套单Run16384拒绝。协调分配与单次限制须分别验证，保原32steps/16Tasks/86400及逐工序批准；实际App+实际API/PG六工序、真source读取/完整复验/原CAS/丢ACK仅GET另证。正向fake supplier也先用真实operation schema自检，nullable professional字段不能套native optional string。
 
 - [2026-10-28 R-1026-02] 用户明确部署主站、保原功能数据并验方案到原稿采用整链，已授权直接协调CLI/R07；CLI唯一共享启停/迁移/apply，本聊天负责版本与整链验收。实际writing闭包已语义同主线，不因旧Git HEAD猜缺UI；保actual workbench私有动作。完整fresh备份/恢复与139/140预演先行，隔离真App/API/PG、共享运行及商业质量分列，费用仍精确确认。
