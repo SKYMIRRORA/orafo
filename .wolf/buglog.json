@@ -23822,14 +23822,14 @@
       "error_message": "Remote member studio candidate exposes features to developer in sidebar/new helper while App page remains owner-only.",
       "file": "origin/codex/team-agent-studio-20261028:web/app/page.tsx;studio-sidebar;developer-navigation",
       "root_cause": "New resolveFeaturesRoute is tested but unused; direct setView and old FeatureProgressPage owner guard disagree with the new visible entry.",
-      "fix": "Retain candidate runtime out of main, preserve existing main permissions, register exact role matrix/CI correction before integration; source and requirements received without declaring defect repaired.",
+      "fix": "Retain candidate runtime out of main, preserve existing main permissions, register exact role matrix/CI correction before integration; source and requirements received without declaring defect repaired. Subsequent authorized upstream adoption made it a mainline issue; source244 aligns new sidebar/hash with the existing owner-session backend contract, preserving page/API/OpenAPI. Ordinary-App owner-nondev and nonowner-dev cases plus real HTTP matrices pass; no developer privilege expansion.",
       "tags": [
         "candidate",
         "audit",
         "integration"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T11:02:36.272Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T11:48:37.970Z"
     },
     {
       "id": "r09-studio-diff-powershell-range-20261028",
@@ -23875,6 +23875,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T11:14:37.605Z"
+    },
+    {
+      "id": "member-agent-fixture-history-order-20261028",
+      "timestamp": "2026-10-28T11:48:37.970Z",
+      "error_message": "First merged Web suite passed4860 with one two-turn ordering failure.",
+      "file": "web/lib/orafo/member-agent-runtime.test.ts;e2e/member-agent.spec.ts",
+      "root_cause": "Synthetic turns used the same NOW and random UUIDs but omitted actual current HTTP historyOrder, invoking legacy ID tie-break sorting.",
+      "fix": "Confirm Go PersonalTurnsPage reads NOT NULL monotonic history_order per whole turn; add1/2 to fixtures, preserve original NOW/UUID and order assertion, leave product sort unchanged. Full4861/3original skip and real three-turn HTTP history pass; original red retained.",
+      "tags": [
+        "integration",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:48:37.970Z"
+    },
+    {
+      "id": "r08-help-member-navigation-fixture-20261028",
+      "timestamp": "2026-10-28T11:48:37.970Z",
+      "error_message": "Merged help25 had24pass/1fail at the old developer-center inner agent button and legacy detail article.",
+      "file": "e2e/help-context-navigation.spec.ts;e2e/help-test-fixtures.ts",
+      "root_cause": "Accepted member layout moves six tabs to global developer navigation and replaces the old inline directory detail with a shared member workspace.",
+      "fix": "Use actual topbar/member prompt and explicit registered-data GET fixtures; preserve search/tag values before/after actual member return, same prompt DOM/value on two help returns, transfers/permissions/late navigation and0writes. Full25pass98.291s/19strict ledgers all0.",
+      "tags": [
+        "integration",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:48:37.970Z"
+    },
+    {
+      "id": "r08-local-go-path-preflight-20261028",
+      "timestamp": "2026-10-28T11:48:37.970Z",
+      "error_message": "Local catalogue setup and later real CLI route check could not spawn go.exe from a shell without the configured Go bin.",
+      "file": ".local/tooling",
+      "root_cause": "The command environment omitted the known toolchain bin; the source and generated catalogue were not at fault.",
+      "fix": "Preserve original failure logs, use explicit Go1.26.10 executable/PATH, rerun real command successfully:825registered/750paths/2228schemas,0supplements/unregistered/drift. No product or fingerprint bypass.",
+      "tags": [
+        "integration",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:48:37.970Z"
     }
   ]
 }

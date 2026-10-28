@@ -58,3 +58,13 @@ conversationPolicy 对注册工具做子集配置并限制步数。默认开放�
 ## 验收与剩余
 
 实施和实际结果见 [本轮交接](../handoffs/R-1028-08-team-agent-studio.md)。源码验证、隔离运行、共享部署、商业模型创作质量和用户视觉分别留证；未实际完成的部分保持显式。
+
+## 本轮集成验收与权限边界
+
+功能与进度延续原owner登录会话/空TokenScope的HTTP规范；developer标志单独决定开发者工具与成员能力，不能替代owner。入口、hash路由与原页面统一：owner非developer可进入读取，非owner developer不展示入口、hash退回首页；后端owner与bearer拒绝规则保持。新增实际HTTP矩阵和两普通App正反例，不通过放宽服务端来迎合候选假设。
+
+新硬化源244b61ce保原e1实现与后到7e/R07/R19；独立成员CI包含5纯例、6真实PG顶层及真实普通App/Go HTTP/PG/工具一链，精确包名/次数检查拒绝missing/skip/fail，原33/4/17门不变。浏览器preview禁dotenv、失效API或唯一owned Go；live实际served index/JS/CSS逐SHA匹配冻结包，private cookie不进artifact、provider环境剔除、无外网/真实模型。
+
+本轮同r6生产包member7、反馈14、帮助25、setter恢复2通过；整仓208Node/385CLI+4原skip/4861Web+3原skip/Studio、类型/2857构建与Go全build/825注册接口匹配通过。实际live原1会话/3turn/3Run/6attempt/3工具回执/6loopback请求、0worker错误/0API模拟；它使用真实Activities而非Temporal部署，商业模型作品质量与用户视觉另验。
+
+旧成员fixture同NOW+随机UUID且缺真实historyOrder曾使顺序测试倒置；现在按实际DB每轮1/2序号补fixture，原顺序断言不变。新目录打开详情会卸载列表控件，帮助回返保同成员prompt DOM/值，回真实全部智能体后保搜索/标签值；原零写与未知请求断言不降。独立publish guard到发布事务之间并发停用仍为未验边界，不报已证漏洞或线性化通过。

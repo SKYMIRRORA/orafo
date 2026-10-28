@@ -578,3 +578,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-28，R-1028-01/R-1021-09/R-1024-03：手动恢复apply须在散列、跨窗口锁及认证恢复等待后fresh核同一正文指纹；未保存稿变化时0apply、保原Run/command/accepted与新稿，不把DB CAS当本机未保存保护。真实App两case须保正控一次写回和旧包负红证据，专业/费用/已选维护顺序不扩。
 
 - 2026-10-28，R-1028-08/R-1021-09：e1已由另一端合线，正常保R07/7e/R19；features沿既有owner会话HTTP门修正入口/路由，不将候选developer假设当放权。成员pure/PG/live CI与真实142窗口、视觉/商业/实体ACK各列，原维护顺序保持。
+
+- 2026-10-28，R-1028-08/R-1021-09：features必须沿原owner会话HTTP门，sidebar/hash不能仅看developer；成员pure5/PG6/live1独立必跑，missing/skip/fail不得冒通过，原backend33/4/17不降。historyOrder用实际整轮序号，帮助新详情保原DOM/值与返回筛选；synthetic/live/Temporal/商业/共享/实体ACK分别留证。

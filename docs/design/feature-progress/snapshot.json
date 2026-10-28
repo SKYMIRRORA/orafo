@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T11:14:38.004Z",
+  "generatedAt": "2026-10-28T11:48:38.333Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "2cea3fb7fcfb2c934716c040369f14bb1060d5d78453d00f102ca9383001b74b"
+      "sha256": "36a27f349c92ac0e17f6ef45cafa4fa9cd1fad09d1821cf95f0bcb2f983cb20e"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "5f2adc35c0d7822264d34c3e201f886e4603f399262bf36b1df10b568563e0fa"
+      "sha256": "a9a2a3744c98bbd8ef3c01f062505cda822cf28b1449781fb70af6a60965b7e0"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "7d6b945bcec162b13265357905eb89f00d55018726148d43ae9793e957f1e837"
+      "sha256": "c0d3392d1c554c96fa0044f192c5f403db8ca091f6555afba23aee4becc9cf4c"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "2e0f9b86c85dc494eccb3b1e591763f3511edd0d98c1470fb7d833da35d18405"
+      "sha256": "12c4060cbb0cf667a007cbf24d5267b772fdf76384077232a18228d0bf572c6f"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "b03f936bc78baba448f167273993b15a048746cbd2186f8c868b42ea970b5e02"
+      "sha256": "87ac795d29226b408e13ae7cd1249285b9ef98eaa0083961952e35b8ae3d1f93"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "84ca6daec5c93e0218fa176e7f9b59e03906407831ef17e61463b35deec0d20c"
+      "sha256": "e11549263dbab6e4f87b9664dce19fcce35c11a9fcbebac50fee0b70833cdc8e"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -500,7 +500,7 @@
     {
       "path": "docs/design/2026-10-28-team-agent-studio.md",
       "label": "操作细项引用依据",
-      "sha256": "ee8547bebf19c14e1b4e73008c56357e6ab03143bddbbfe0ed88183dc9374cae"
+      "sha256": "4d5b27045d121d684d06f563a5393f7910e26e3ac3cf85f8d6834897ab164bf0"
     }
   ],
   "templateSha256": "ed5f6c02a435c3887684934b05866e4b87245a90c67b3479d233fc476e7acb0a",
@@ -33730,7 +33730,7 @@
       "id": "D-MEMBER-001",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "e1实际实现已随a8进入主线，作者隔离报告保源；本轮正常合后接权限错位及新必跑验收，最终组合证据另核。",
+      "basis": "原e1作者实现已随a8合入；本轮实际source244独立修owner入口与必跑CI，4861Web/同包7+14+25+2及pure5/PG6/live1通过，作者旧证据和本轮新实跑分列。",
       "title": "从目录进入独立成员工作台",
       "intent": "两目录指向同一成员能力与真实配置。",
       "inputs": [
@@ -33743,24 +33743,25 @@
         "服务端显式developer、当前身份/项目/来源有效；收费必须原报价后明确确认。"
       ],
       "acceptance": [
-        "36岗位卡可搜索筛选并深链打开；返回保目录状态；320/390/1440操作可达。"
+        "36岗位卡可搜索筛选并深链打开；返回保目录状态；320/390/1440操作可达。",
+        "功能进度沿既有owner会话：owner非dev能进入与实际读取、非owner dev无入口/hash拒且0GET；developer标志不替owner或放开bearer。"
       ],
-      "boundary": "共享142/最新页面未由源码推定；features沿既有owner会话门修正，成员pure/PG/App接CI后独立复验。guard→publish并发仅未验非漏洞，费用/采用/unknown与原CLI维护顺序、商业/视觉/实体ACK保持。",
+      "boundary": "共享142/最新页面、Temporal和商业作品品质/用户视觉/另一实体ACK未由本机测试推定；原唯一CLI先当前维护后fresh141/142。guard→publish等待并发仅未验，费用/采用/unknown和原source门保持。",
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 24,
-        "anchor": "## 页面设计"
+        "line": 62,
+        "anchor": "## 本轮集成验收与权限边界"
       },
       "parentKey": "125330a5d501cb99",
-      "sourceExcerpt": "## 页面设计",
+      "sourceExcerpt": "## 本轮集成验收与权限边界",
       "catalogPath": "docs/design/feature-details-production.json"
     },
     {
       "id": "D-MEMBER-002",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "e1实际实现已随a8进入主线，作者隔离报告保源；本轮正常合后接权限错位及新必跑验收，最终组合证据另核。",
+      "basis": "原e1作者实现已随a8合入；本轮实际source244独立修owner入口与必跑CI，4861Web/同包7+14+25+2及pure5/PG6/live1通过，作者旧证据和本轮新实跑分列。",
       "title": "保存成员提示词、工具与执行参数",
       "intent": "配置真实进入下一轮冻结输入。",
       "inputs": [
@@ -33776,7 +33777,7 @@
       "acceptance": [
         "双CAS/校验/试装配/明确启用保持；未注册工具拒绝；停用后不得新派。"
       ],
-      "boundary": "共享142/最新页面未由源码推定；features沿既有owner会话门修正，成员pure/PG/App接CI后独立复验。guard→publish并发仅未验非漏洞，费用/采用/unknown与原CLI维护顺序、商业/视觉/实体ACK保持。",
+      "boundary": "共享142/最新页面、Temporal和商业作品品质/用户视觉/另一实体ACK未由本机测试推定；原唯一CLI先当前维护后fresh141/142。guard→publish等待并发仅未验，费用/采用/unknown和原source门保持。",
       "relations": [
         {
           "targetId": "D-MEMBER-001",
@@ -33786,18 +33787,18 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 34,
-        "anchor": "## 资源与执行"
+        "line": 62,
+        "anchor": "## 本轮集成验收与权限边界"
       },
       "parentKey": "125330a5d501cb99",
-      "sourceExcerpt": "## 资源与执行",
+      "sourceExcerpt": "## 本轮集成验收与权限边界",
       "catalogPath": "docs/design/feature-details-production.json"
     },
     {
       "id": "D-MEMBER-003",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "e1实际实现已随a8进入主线，作者隔离报告保源；本轮正常合后接权限错位及新必跑验收，最终组合证据另核。",
+      "basis": "原e1作者实现已随a8合入；本轮实际source244独立修owner入口与必跑CI，4861Web/同包7+14+25+2及pure5/PG6/live1通过，作者旧证据和本轮新实跑分列。",
       "title": "成员私有多轮对话与分步执行",
       "intent": "按真实成员与当前配置继续同一用户任务。",
       "inputs": [
@@ -33812,9 +33813,10 @@
         "服务端显式developer、当前身份/项目/来源有效；收费必须原报价后明确确认。"
       ],
       "acceptance": [
-        "两个成员与小拍历史隔离；刷新续聊原消息；工具循环限制实际生效；配置/来源/撤权阻派发；零隐式付费/采用。"
+        "两个成员与小拍历史隔离；刷新续聊原消息；工具循环限制实际生效；配置/来源/撤权阻派发；零隐式付费/采用。",
+        "真实GoHTTP/独立PG/loopback三轮后刷新保原persona/project/branch/historyOrder；原3Run/6attempt/3工具回执逐ID回读，0API模拟/外网，served资源hash同冻结包。"
       ],
-      "boundary": "共享142/最新页面未由源码推定；features沿既有owner会话门修正，成员pure/PG/App接CI后独立复验。guard→publish并发仅未验非漏洞，费用/采用/unknown与原CLI维护顺序、商业/视觉/实体ACK保持。",
+      "boundary": "共享142/最新页面、Temporal和商业作品品质/用户视觉/另一实体ACK未由本机测试推定；原唯一CLI先当前维护后fresh141/142。guard→publish等待并发仅未验，费用/采用/unknown和原source门保持。",
       "relations": [
         {
           "targetId": "D-MEMBER-002",
@@ -33824,11 +33826,11 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 34,
-        "anchor": "## 资源与执行"
+        "line": 62,
+        "anchor": "## 本轮集成验收与权限边界"
       },
       "parentKey": "125330a5d501cb99",
-      "sourceExcerpt": "## 资源与执行",
+      "sourceExcerpt": "## 本轮集成验收与权限边界",
       "catalogPath": "docs/design/feature-details-production.json"
     },
     {
@@ -40600,8 +40602,8 @@
       "reason": "成员工作台是配置入口。",
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 34,
-        "anchor": "## 资源与执行"
+        "line": 62,
+        "anchor": "## 本轮集成验收与权限边界"
       }
     },
     {
@@ -40611,8 +40613,8 @@
       "reason": "发送前需要有效生效成员配置。",
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 34,
-        "anchor": "## 资源与执行"
+        "line": 62,
+        "anchor": "## 本轮集成验收与权限边界"
       }
     },
     {

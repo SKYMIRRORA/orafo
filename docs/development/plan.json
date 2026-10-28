@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T11:14:37.605Z",
+  "updatedAt": "2026-10-28T11:48:37.970Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2153,18 +2153,17 @@
       "requirement": "R-1027-01",
       "state": "active",
       "owner": "本轮集成人",
-      "machine": "当前电脑",
-      "branch": "refs/heads/codex/branch-audit-20261027",
+      "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "旧C6/c3bf与D3仅10-27冻结历史；本轮R19/帮助保稿与后到a98、f27设定器/登录、e1品牌已正常审合并以f4d39248实际atomic交master/任务分支、双ref精确回读。新组合208Node/385CLI/4810Web、Go全build、2850包39App和11setter fixture已过。完整源/任务记录继续交付并等最终准确CI；两实体端必须各核同SHA/原plan哈希，当前N1不代签current/E66，旧SSH时点不代当前连接结论。",
-      "updatedAt": "2026-10-28T09:47:05.006Z",
+      "nextAction": "本轮代码文档对齐已将R19/帮助保稿、9fb会话、7e手动恢复与后到成员主线正常保留，并修真实owner入口/测试fixture缺口。当前实际source244与新成员pure/PG/live CI已具可审阅结果；正确C-D交付与最终准确Source/Feature/Plan成功另核。原物理目录384/81/index32b561及R12合并保持，所有private数据/新真实费用/商业视觉/实体ACK独立，不从源码交付推共享部署。",
+      "updatedAt": "2026-10-28T11:48:37.970Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "f4d39248523847df7d46f11200c1a2a49c52d760",
-      "reviewBy": "2026-10-29T09:45:55.443Z",
-      "deliveryCommit": "9bbed4ec944cfb52a53c40813aae245f3451e579"
+      "sourceCommit": "244b61cebf245f7fb4bf974aaa0072b1274cf751",
+      "reviewBy": "2026-10-29T11:48:37.971Z"
     },
     {
       "id": "compact-composer",
@@ -2551,13 +2550,13 @@
       "id": "team-agent-studio",
       "requirement": "R-1028-08",
       "state": "active",
-      "owner": "Codex root with runtime/agent_ui/team_ui",
-      "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/team-agent-studio-20261028",
+      "owner": "原成员工作台实施团队 / 本轮集成与已发现缺陷修复 / CLI唯一发布",
+      "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "源码e1已由原作者随e693/00db/a8进入master，本轮正常保最新主线与7e保稿/R07/R19。原00db虽有真实atomic回读，但其任务未含sourceCommit，旧D不作字段证明；本轮新源码/任务记录另交D。当前修复features入口/路由与既有owner会话HTTP规范一致、补owner非dev正控/非ownerdev拒，不扩developer权限；新增成员pure/PG/真实App必跑CI后按组合SHA验。原guard→publish并发仅未验证，不报已复现漏洞。共享141/142、原CLI先当前维护后新窗口、页面/视觉/商业/实体ACK保持独立。",
-      "updatedAt": "2026-10-28T11:14:37.605Z",
-      "reviewBy": "2026-10-29T10:00:00.000Z",
+      "nextAction": "实现e1与原主线a8已正常保留，本批source244完成owner功能进度入口/hash门一致、member historyOrder真实fixture、旧帮助导航及成员独立CI硬化。4861Web+Studio/208Node/385CLI、完整类型/2857构建与825实际目录通过；同包member7/support14/help25/setter恢复2全过。独立pure5/PG6/真实GoHTTP+PG+工具live1已过，实际3Run/6loopback、0API mock/外网且servedhash一致，自有PG停且保卷。先交含本C任务记录的D再写真实收据、等新5个Source jobs准确成功；原00db缺task C不作完成证据。先原CLI当前维护后fresh141/142/页面，Temporal/商业/视觉/实体ACK、guard→publish并发仅未验各列。",
+      "updatedAt": "2026-10-28T11:48:37.970Z",
+      "reviewBy": "2026-10-29T11:48:37.971Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2565,7 +2564,7 @@
       "visibility": {
         "required": true
       },
-      "sourceCommit": "e1e5543c41d3f1828b148b1dad56084c8812c9cb"
+      "sourceCommit": "244b61cebf245f7fb4bf974aaa0072b1274cf751"
     }
   ]
 }

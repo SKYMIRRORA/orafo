@@ -105,3 +105,9 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 ## 并行主线推进后的正常集成
 
 本地a248需求接收原子push被Git正常拒绝（无任何ref成功），fetch得a8b5d33a：原作者已把85路径成员实现合入main。随即正常merge保主线全部运行源而非回退；前一小节“候选未合”仅11:00接收快照，现行R08为有边界。原owner会话API是现行权限依据，新UI/helper的developer假设需修正而非放权；前后端正反与新成员pure/PG/live CI由独立分工接续。00db真实Git推送不等于字段正确，因当时task缺C，本轮另登记正确交付。
+
+## 成员新主线的缺陷闭环与独立整链
+
+本批新实际C=`244b61cebf245f7fb4bf974aaa0072b1274cf751`已本地提交：原a8运行源全部正常保留，修features sidebar/helper/page沿既有owner登录会话HTTP规范，developer权限不替owner；新增2普通App角色正反与真实HTTP矩阵。原图形/原稿/原Run/报价/采用/unknown边界不变。新增成员pure5、PG6与真实App→GoHTTP→PG→工具live1独立CI jobs，原主backend33/4/17保持。新tracked checker以精确package/name/次数拒绝missing/skip/fail，live不靠ignored启动脚本，cookie仅private、artifact只无凭据evidence，实际served资源hash核冻结包。
+
+当前实际完整npm=208Node/385CLI+4原skip/4861Web+3原skip/Studio；type/2857构建、Go全build与825注册接口/750路径/2228schema零漂移、帮助14过。r6新包7member/14support/25help/2恢复全过，19help ledger全0写/未知/错误/外部导航；旧help24/1布局失配维护与首次member-turn随机排序红原件均保。真实成员live1会话3轮3Run/6attempt/3工具/6loopback，0API mock/外网/worker错误，未验Temporal/商业质量。pure5/12子项与PG6/16子项0skip/fail；ownedPG退出0/仅public/连接和advisory0/保卷，所有自有端口停止，原shared/WIP不动。具体路径与最终新5-job Source终态另按准确交付SHA读取。

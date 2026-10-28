@@ -1831,3 +1831,8 @@
 - `e2e/script-setter-recovery.spec.ts` / `.config.ts` — Real production App/native two-page lock regression: unchanged original recovery applies once; edits during wait block apply and preserve exact original journal/new text, with explicit synthetic edit-save failure accounting.
 
 - `docs/design/2026-10-28-team-agent-studio.md` / `docs/handoffs/R-1028-08-team-agent-studio.md` — Exact e1 remote-candidate requirements/design/author evidence intake; runtime/UI/142 not merged, known navigation/CI and remaining concurrency review are explicit.
+
+- `scripts/check-member-test-receipts.mjs` / `.test.mjs` — Exact member pure/PG/live package-and-test PASS receipts; rejects missing/duplicate/wrong-package/skipped/failed entries.
+- `scripts/member-agent-live-ci.mjs` / `e2e/member-agent-live.server.mjs` — Fresh explicit owned loopback Go/PG/production-App fixture lifecycle, stripped provider env, private credentials and served-asset proof.
+- `web/components/agent-studio.tsx` / `.css` / `assistant/member-target-picker.tsx` — Shared member config/chat/professional surface and explicit project/object picker; main source has142-dependent backend counterpart.
+- `backend/internal/harness/member_conversations.go` / `member_children_test.go` / `backend/internal/creativeteam/conversation.go` — Frozen developer member definition/history/registered-tool policy and original child-parent permission boundaries.
