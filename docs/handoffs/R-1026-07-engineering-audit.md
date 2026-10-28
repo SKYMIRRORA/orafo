@@ -130,3 +130,13 @@ ab3a961e1f31b43c6a92f61a70a4501d34579341已普通atomic推master/工程分支并
 全部媒体验收只用独占PG55885/API8898、随机schema与受控S3拒绝。API已exit0；PG最初10秒stop实际137/OOM=false保原记录，随后同ID/原卷单次恢复ready，确认无其他client后60秒正常stop，最终exit0/OOM=false、两端口无监听。独立卷和红绿证据保留，原shared/R12与共享服务不动。
 
 用户随后明确「好好优化用户管理模块 并提交到主分支」，作为当前继续工作的模块重点；前述已修源码先按明确路径检查点保留，再正常接续fresh主线和用户管理开发，最终共同验证和主线交付，不丢弃已授权成果或冒称当前已经推送。
+
+## 2026-10-27 用户管理合包时的启动迁移核验
+
+R08两修源7573379ab7c70a73377d0ae13c42134492ea7cc4已检查点，正常保后到954的显式迁移启动拆分为6196ffe2749cfedbe11c0dcdca4ecd0857c5e0ca；未推中间检查点或改共享运行。审阅新只读head门发现确定缺口：账本最高140正确但少139实际purpose约束仍放行；同号alpha已执行而beta物理表缺失也放行。owned PG两真红，非仅猜账本可能损坏。
+
+窄修在一次read-only/repeatable-read事务读完整ledger，逐当前完整文件/BOM-CRLF规范checksum复用原decideMigration，只允许migrationSkip。固定knownMigrationAliases只按实际发布hash证明legacy-only，不按数字猜139/140别名；好canonical不能掩盖坏/null legacy，缺checksum/列、未知项、缺完整文件均拒绝并要求操作者明确核历史/迁移。检查不调用会写库的Migrate/ensureLedger/reconcile，不补账、不执行DDL；显式PrepareSchema(true)保原授权行为，AUTO_MIGRATE默认false。这里证明账本与对应SQL，不声称检查任意外部手工破坏的全部物理对象。
+
+pure6顶层/10子9.161s、真实PG1顶层/10子31.561s与Go1.26.10全build17.096s通过、0skip。物理139洞/同号漏文件修复后拒绝且前后ledger全文/hash不变；正常/精确alias只读过，坏hash/null/未知/无checksum列拒，显式迁移可修两种洞后只读过。R08原两后端源及前端冻结值无漂移。原PG仅public/0其他连接/0advisory锁，60秒正常stop/exit0保卷；未共享部署/真实迁移。
+
+CI保所有已有分段PG名单，并追加Ensure PG和邀请expiry，现33必跑顶层、任何缺项/skip失败；5个既有startup纯例和新Verify纯证明已接migration检查。独立逐hunk/哈希与红绿复核无阻断，最末GitHub master/准确CI仍由root实际回读。后到789仅订阅订单卡片保留合入，不用本节Go/PG证据冒其页面验收。

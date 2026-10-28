@@ -26,3 +26,5 @@
 4. 本地：`go test ./internal/data -run '^TestMigrationNumbering' -count=1`（无需 Docker）。
 
 相关实现：`cmd/migrate`、`internal/data/store.go`（`Migrate`）、`migration_ledger.go`（`EnsureMigrated` / `PrepareSchema`）、`migration_aliases.go`、`migration_numbering_test.go`。部署约定见 `deploy/README.md`。
+
+API/worker 默认启动校验只读遍历每个完整文件名与内容证明；账本最高号相同仍可能漏掉中间文件或历史同号的另一文件。只有明确登记且校验和匹配的旧别名可提供等价证明，检查本身不补现行名账本。缺项、空校验和、坏证明或未知项须先由操作者显式执行/核对迁移，不能靠重启自动修改数据库。

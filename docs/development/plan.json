@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T02:56:45.673Z",
+  "updatedAt": "2026-10-28T03:12:04.581Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2356,14 +2356,13 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "用户继续开发完善：从fresh9c7在独立followup树修一次性结果覆盖与邀请最终消费跨到期。旧C/D/E与实际源码CI回执保留；新红绿/合后App/CI及正常master交付待本轮实查，共享部署/真实可见/另一机ACK另列。",
-      "updatedAt": "2026-10-28T02:50:14.398Z",
-      "sourceCommit": "39249097dabb7155a70db5237b54ddb9674364f0",
+      "nextAction": "本轮R08两实证修复源757已冻结：App17/PG16top5sub与统一检查通过；正常保954启动拆分与789订单UI，准确最终master/CI待回读。旧392/2fed/e114回执保原交接，新源未借旧delivery冒已交付；共享可见、另一机ACK与视觉另列。",
+      "updatedAt": "2026-10-28T03:12:04.581Z",
+      "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
       },
-      "deliveryCommit": "2fed49e313d8f9f2a4786724e5de732f96cb631e",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2418,6 +2417,18 @@
       "nextAction": "只窄接现行HelpCenter的站内反馈/本人回执/原requestId恢复/联系分流，复用既有API和数据；保R11阅读检索与新UI，不合旧SupportCenter整页/样式。先固定普通UI接收和当前权限/未知恢复验收，不代旧384历史为本轮已验，不操作共享服务。",
       "updatedAt": "2026-10-28T02:56:45.673Z",
       "reviewBy": "2026-11-04T02:56:45.673Z"
+    },
+    {
+      "id": "migration-readonly-integrity",
+      "requirement": "R-1026-07",
+      "state": "active",
+      "owner": "Codex follow-up integrator",
+      "machine": "DESKTOP-N1GVQUH",
+      "branch": "refs/heads/codex/user-management-followup-20261027",
+      "handoff": "docs/handoffs/R-1026-07-engineering-audit.md",
+      "nextAction": "代码/只读数据库反例及正控已完成，最终准确主线/CI待回读；默认启动不执行DDL，真实运行升级仍接原唯一维护窗口，不为本源码事项新增部署动作。",
+      "updatedAt": "2026-10-28T03:12:04.581Z",
+      "reviewBy": "2026-10-29T03:12:04.594Z"
     }
   ]
 }

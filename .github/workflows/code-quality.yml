@@ -93,9 +93,9 @@ jobs:
       - name: Compile all packages
         working-directory: backend
         run: go build ./...
-      - name: Check migration filename and alias filesystem guards
+      - name: Check migration filenames and startup policy
         working-directory: backend
-        run: go test ./internal/data -run '^TestMigrationNumberingConventions$|^TestKnownMigrationAliasesMatchPublishedSQL$|^TestCandidateMigrationAliasesMatchFrozenSQL$' -count=1
+        run: go test ./internal/data -run '^TestMigrationNumberingConventions$|^TestKnownMigrationAliasesMatchPublishedSQL$|^TestCandidateMigrationAliasesMatchFrozenSQL$|^TestExpectedMigrationHead|^TestAutoMigrateEnabled$|^TestPrepareSchemaEmptyDir|^TestVerifyMigrationLedgerCompleteProofs$' -count=1
       - name: Check actual registered routes and bundled CLI contracts
         run: npm run cli:catalog:check
       - name: Check reachable Go vulnerabilities
@@ -118,6 +118,7 @@ jobs:
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestPrivateAssetFileCommittedHeadersPreserveOriginalHTTPBehavior|TestContactDefaultClosedAndSettingsCAS|TestContactPendingProofsCannotSurviveMembershipChanges|TestContactConcurrentVerificationCreatesOneSession|TestContactAuthPGHTTPAdminBindingLoginShutdownAndRecoveryBoundaries|TestContactAuthMemberDisableRevokesCredentialsAndOriginalProofs"
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestLocalTextQuotaRejectsBeforePublication|TestLocalTextInvalidTargetRejectsBeforePublication|TestLocalTextFullQuotaReplaysOriginalWithoutPublication|TestLocalTextPublicationFailureRetainsOriginalOperation|TestLocalTextsAcrossProjectsShareWorkspaceQuota|TestLocalTextCountsReservedStorageWithoutDoubleChargingResumable|TestLocalTextFenceLeavesOtherRegistrationContractsUnchanged|TestProductionLocalTextQuotaRejectsBeforeArtifactPublication|TestProductionLocalTextFullQuotaReplayKeepsOriginalCandidate"
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestInvitationAcceptanceRechecksExpiryAfterIdentityLock"
+          export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestEnsureMigratedReadOnlyCompleteLedgerPostgres"
           go test ./internal/assets ./internal/data ./internal/httpapi ./internal/harness -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_MANAGEMENT_TESTS})$" | tee "$RUNNER_TEMP/orafo-management-tests.jsonl"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';

@@ -21,7 +21,7 @@ npm run dev
 
 ## 迁移
 
-生产环境把 schema 变更当成独立步骤：先在发布机或迁移 Job 里运行 `go run ./cmd/migrate`（或编译后的 `migrate` 二进制，工作目录能读到 `backend/migrations`，或设置 `ORAFO_MIGRATIONS_DIR`），再启动 API / worker。API 与 worker **默认不再执行迁移**，启动时只读核对账本头是否等于目录里最高号迁移文件；落后或不存在则拒绝启动。
+生产环境把 schema 变更当成独立步骤：先在发布机或迁移 Job 里运行 `go run ./cmd/migrate`（或编译后的 `migrate` 二进制，工作目录能读到 `backend/migrations`，或设置 `ORAFO_MIGRATIONS_DIR`），再启动 API / worker。API 与 worker **默认不再执行迁移**，启动时只读核对目录中每个完整迁移文件的账本与内容证明；最高号相同不能代替完整性。缺项、缺校验和、内容不符或未知账本项均拒绝启动，并要求先由操作者显式核对迁移。只接受代码中固定的已知别名与发布校验和证明，不按数字前缀猜别名，不在启动检查中补账或执行 SQL。
 
 本机 `npm run dev` 会在拉起 API / worker 之前先跑一次 `migrate`。若单独启动二进制、又想保留旧的“启动时自动迁移”，可显式设置 `ORAFO_AUTO_MIGRATE=true`（仅建议本机/开发；生产应保持未设置或 `false`）。
 

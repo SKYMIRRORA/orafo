@@ -528,3 +528,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-27，R-1026-08继续：未明确处理的一次性key/link不得被第二创建覆盖，复制不算保存、确认继续不自动POST；邀请最终消费须真实DB时钟核到期并整事务回滚。保fresh联系人/注册限流、原owner/套餐/费用/unknown；独立树验证正常交主线，不接管共享服务。
 
 - 2026-10-27，R-1021-19恢复登记：384旧反馈/联系前端和原记录未整合，不称主线删除。现帮助R11保持，四项API库里有、普通UI未接；后续只窄接新HelpCenter、沿原requestId/本人范围，不整包合旧样式、外发或新增后端/迁移。
+
+- 2026-10-27，R-1026-07启动核验：head相同不等于每个迁移已证明；默认只读逐完整filename/checksum核账本，精确known alias之外不猜别名，不baseline空hash、不补账/执行DDL。显式migrate与AUTO_MIGRATE默认关闭保持，shared/R12/费用/unknown不动。

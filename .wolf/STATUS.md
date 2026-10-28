@@ -15,3 +15,5 @@
 R39最新用户决定为中文梦绘星图、英文somart；29–31和32–34两组图形待评阅，不换应用UI/品牌母版。详细旧STATUS见[原归档](../docs/handoffs/archive/2026-10-27-status-before-current-entry.md)，本轮分阶段数字留在上述固定交接，不按旧待开发口径重做。
 
 R08本轮候选已冻结：一次性首响覆盖两红→7组件绿/普通App17全绿；邀请锁等待越过到期真实201红→最终DB时钟消费/事务回滚3子绿，邻近共16top5sub0skip。171Node/385CLI4旧skip/4629Web3旧skip+Studio/type/2835build/Go全build/33交付/catalog817及audit0通过。恢复R19真实遗失记录与四项库内能力/queued，不将旧384前端当主线回归或已修。原PG正常exit0及shared/R12保护全过，后到954迁移启动拆分待正常保留合包及精确CI/Git回读。
+
+R07合包追加：已保954为6196ffe2，head-only迁移启动门的真实139/同号遗漏两红已修为全filename/checksum的只读RR证明；pure6top10sub/PG1top10sub/全Go build过，原PG正常exit0/保卷。R08 source757及四源seal不变，CI现33必跑PG及新纯startup门。最后789订阅卡片需正常保留并补合后页面/最终Git与准确CI；未共享部署。

@@ -1504,3 +1504,5 @@ budget_tokens: 2000
 2026-10-27 R-1018-14：部署保护需绑定实际原DSN/资产根、完整旧行/模式/所有原生worker代次和原Git全清单，不能只核数量或可改指针。PG18 nonce按实际原始schema样本精确核outer matching63/64，其余字节保留。失败后须报告UI/控制器/进程各自实际效果，不把needs-review写成已停止；旧监督器丢失根因时只写unknown。
 
 - [2026-10-27 R08继续] 一次性结果的DOM存在/入视野不等于安全交接；必须拦同窗口第二创建覆盖，复制不当保存确认。邀请初验active后还会等名称锁/慢bcrypt，事务now()固定在开始时，真正授权消费须clock_timestamp()条件核expires_at并回滚已做SQL。
+
+- [2026-10-27 R07] Migrate以完整filename记账，startup最高head相同可掩盖物理漏139或同号另一SQL；只读验证须一次RR快照逐current文件/checksum证明。仅实际knownMigrationAliases发布hash可作legacy-only等价证据，不能从历史139/140改号猜新alias；好canonical也不能掩盖坏legacy。unknown须人工核历史，不自动删旧行。

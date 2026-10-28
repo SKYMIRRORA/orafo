@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r07-startup-head-hides-migration-holes-20261027",
+      "timestamp": "2026-10-28T03:12:04.581Z",
+      "error_message": "Head-only startup admitted schemas physically missing migration139 purpose or another same-number SQL despite the highest140/002 ledger head matching.",
+      "file": "backend/internal/data/migration_ledger.go; backend/internal/data/migration_ensure_test.go",
+      "root_cause": "EnsureMigrated compared only the maximal filename instead of proving each complete filename and SQL checksum in a consistent ledger snapshot.",
+      "fix": "Read-only repeatable-read full-ledger proof reuses decideMigration and exact published aliases, rejects missing/null/mismatch/unknown evidence and never writes DDL or repairs ledger. Actual physical-hole reds then pure6top10sub and PG1top10sub greens; full build passes, explicit migration repair remains opt-in.",
+      "tags": [
+        "R-1026-07",
+        "migrations",
+        "startup"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:12:04.581Z"
+    },
+    {
       "id": "r08-followup-baseline-cli-digest-20261027",
       "timestamp": "2026-10-28T03:01:31.465Z",
       "error_message": "Fresh baseline catalog rejected its stale runtime digest.",
