@@ -1,3 +1,4 @@
+import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
 import { teamJSON, teamMediaLimitsSchema } from './creative-team-center';
@@ -42,7 +43,7 @@ export class AgentMediaError extends Error { constructor(readonly code: 'identit
 const invalid = () => new AgentMediaError('invalid', '原媒体回执无法核对，请保留要求并查询原身份。');
 const storageError = () => new AgentMediaError('storage', '媒体原身份暂时无法可靠读写。请保留要求和原编号，恢复浏览器存储后只查询原操作；不会自动重新发送。');
 const pending = () => new AgentMediaError('pending', '原媒体操作结果仍待核对；只查询原身份，没有重新派发。');
-const definite = (error: unknown) => error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
+const definite = (error: unknown) => error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
 export const agentMediaError = (error: unknown) => error instanceof Error ? error.message : '媒体制作暂时无法核对，请保留当前要求。';
 export const mediaFileURL = (file: AgentMediaFile) => `/api/v1/assets/${encodeURIComponent(file.assetId)}/file`;
 export function mediaParameterOptions(capability: AgentMediaCapability, key: string): string[] { return (capability.parameters[key]?.options ?? []).map(String); }
@@ -54,13 +55,15 @@ export class DeveloperAgentMediaClient {
   private readonly storage: Store | undefined;
   private readonly key: string;
   private busy = false;
+  private operationGuard: (() => void) | null = null;
+  private readonly enforceSession: boolean;
   constructor(readonly scope: AgentMediaScope, private readonly options: { current: () => AgentMediaScope | null; authorize: () => Promise<boolean>; onDenied?: () => void; storage?: Store; http?: Pick<Http, 'request'> }) {
     for (const [key, value] of Object.entries(scope)) if (key === 'personaId' ? !/^[a-z][a-z0-9_]*$/.test(value) : !uuid.safeParse(value).success) throw invalid();
-    this.http = options.http ?? api;
+    this.enforceSession = !options.http; this.http = options.http ?? sessionOperationHttp(scope,()=>this.operationGuard);
     try { this.storage = options.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { /* Queries remain possible; writes need reliable storage. */ }
     this.key = `orafo:developer-agent-media:v1:${agentMediaScopeKey(scope)}`;
   }
-  private current() { const current = this.options.current(); if (!current || agentMediaScopeKey(current) !== agentMediaScopeKey(this.scope)) throw new AgentMediaError('identity', '当前账号、岗位或来源已变化，原媒体身份与草稿保留。'); }
+  private current() { this.operationGuard?.(); const current = this.options.current(); if (!current || agentMediaScopeKey(current) !== agentMediaScopeKey(this.scope)) throw new AgentMediaError('identity', '当前账号、岗位或来源已变化，原媒体身份与草稿保留。'); }
   private read(key: string) { try { return this.storage?.getItem(key) ?? null; } catch { throw storageError(); } }
   private write(key: string, value: string) { try { if (!this.storage) throw storageError(); this.storage.setItem(key, value); if (this.storage.getItem(key) !== value) throw storageError(); } catch { throw storageError(); } }
   operations(): AgentMediaOperation[] {
@@ -78,16 +81,18 @@ export class DeveloperAgentMediaClient {
   saveDraft(modality: AgentMediaModality, draft: AgentMediaDraft) { this.current(); this.write(`${this.key}:draft:${modality}`, JSON.stringify(draftSchema.parse(draft))); }
   private query() { return new URLSearchParams({ projectId: this.scope.projectId, branchId: this.scope.branchId }).toString(); }
   private async request(method: 'GET' | 'POST', path: string, body?: unknown) {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     this.current();
-    try { const value = await this.http.request(method, path, body); this.current(); return value; }
-    catch (error) { if (error instanceof OrafoApiError && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
+    try { const value = await this.http.request(method, path, body); guard(); this.current(); return value; }
+    catch (error) { guard(); this.current(); if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
   }
   private async authorize() { this.current(); if (!await this.options.authorize()) throw new AgentMediaError('access', '开发者权限已失效，原媒体身份与草稿已保留。'); this.current(); }
-  private async exclusive<T>(work: () => Promise<T>) { if (this.busy) throw pending(); this.busy = true; try { return await work(); } finally { this.busy = false; } }
+  private async exclusive<T>(work: () => Promise<T>) { if (this.busy) throw pending(); const guard=captureSessionOperation(this.scope,this.enforceSession); guard(); this.operationGuard=guard; this.busy = true; try { return await work(); } finally { this.busy = false; this.operationGuard=null; } }
   async policy(): Promise<AgentMediaPolicy> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     const value = policySchema.safeParse(await this.request('GET', `${AGENT_MEDIA_BASE}/policy?${this.query()}&personaId=${encodeURIComponent(this.scope.personaId)}`));
     if (!value.success || value.data.personaId !== this.scope.personaId || value.data.definitionRef && value.data.definitionRef.id !== this.scope.personaId || new Set(value.data.capabilities.map(row => row.modality)).size !== value.data.capabilities.length) throw invalid();
-    return value.data;
+    guard(); return value.data;
   }
   private prepared(raw: unknown, operation: AgentMediaOperation): AgentMediaPrepared {
     const result = preparedSchema.safeParse(raw); if (!result.success) throw invalid(); const value = result.data, request = value.request, scope = this.scope;
@@ -130,8 +135,9 @@ export class DeveloperAgentMediaClient {
     });
   }
   async readRun(operation: AgentMediaOperation): Promise<AgentMediaExecution> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     const original = this.operations().find(row => row.commandId === operation.commandId && row.runId === operation.runId); if (!original) throw invalid();
-    try { const value = this.execution(await this.request('GET', `${AGENT_MEDIA_BASE}/runs/${original.runId}?${this.query()}`), original); const retrieval = original.retrieval && ['submitting', 'accepted', 'unknown'].includes(original.retrieval.state) ? await this.readRetrieval(original) : original.retrieval; this.save({ ...original, state: 'accepted', runState: value.run.state, fileProduced: value.files.length > 0, ...(retrieval ? { retrieval } : {}) }); return value; }
+    try { const value = this.execution(await this.request('GET', `${AGENT_MEDIA_BASE}/runs/${original.runId}?${this.query()}`), original); const retrieval = original.retrieval && ['submitting', 'accepted', 'unknown'].includes(original.retrieval.state) ? await this.readRetrieval(original) : original.retrieval; guard(); this.save({ ...original, state: 'accepted', runState: value.run.state, fileProduced: value.files.length > 0, ...(retrieval ? { retrieval } : {}) }); return value; }
     catch (error) { if (error instanceof OrafoApiError && error.status === 404) throw pending(); throw error; }
   }
   private async readRetrieval(operation: AgentMediaOperation): Promise<AgentMediaOperation['retrieval']> {

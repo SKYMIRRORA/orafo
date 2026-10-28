@@ -1825,3 +1825,5 @@
 - `backend/cmd/contact-auth-synthetic/main.go` — Separate guarded real HTTP/data synthetic fixture; never a product API mode.
 - `backend/cmd/contact-auth-synthetic/sinks.go` — Ephemeral CA and authenticated local SMTP TLS/HTTPS SMS receipts.
 - `backend/cmd/contact-auth-synthetic/scenario.go` — Fourteen native auth checks through real sessions, CSRF and code consumption.
+
+- `web/lib/orafo/session-runner-recovery.test.ts` — Four default DeveloperAgentRunClient authorization-tail, sent-late-ACK/original-GET and definite403 identity regressions; not proof for every injected HTTP client.

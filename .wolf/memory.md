@@ -1645,3 +1645,7 @@ description: chronological action log per session, consolidated weekly
 | 18:05 | R-1028-01 A+B实现/111专项/17PG/真实完整App两Run与原稿恢复已交master f27；用户指定先当前维护，141/v2实际发布待唯一维护方后续窗口 | script-setter; fixed handoff | 有边界，未冒部署 | ~context |
 
 | 02:46 | R09/R03接续：normalmerge f27设定器/登录与e1品牌，R19/帮助保稿及四认证+synthetic门完成，f4D实际推回读；新组合208/385/4810+39App/11fixture及Go通过 | docs/handoffs/2026-10-28-code-document-alignment.md | final CI and physical receipts separate | ~300 |
+
+| 2026-10-28T09:51:43.475Z | R07实际caller授权尾窗追加三客户端闭环 | 原R07交接/12runtime/5test | 4658Web3原skip、完整类型/build/Studio、61原专项、4独立反例及最终B审通过；主站窗口仍待，旧744不发布 | 未统计 |
+
+| 03:18 | 计划watch捕获另一端新9fb，完整17路径再审正常合；4814Web/4runner/类型/2850构建通过，R02最新9b135候选retain，重新登记C与D | docs/handoffs/2026-10-28-code-document-alignment.md | exact final CI and physical receipts remain independent | ~220 |

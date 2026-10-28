@@ -67,3 +67,13 @@ D=`f4d39248523847df7d46f11200c1a2a49c52d760`已普通atomic推送GitHub master�
 Source quality40666965218的Linux job122744296013整仓回归成功，但知识许可/待输入恢复18/19，unknown撤回等待503超时；本机旧码同红已保留。a98后默认客户端要求真实活动身份，旧隔离组件夹具未activateSessionScope/CSRF，POST被正确本地拦截，不能改产品围栏或把503断言删掉。只修两份e2e合成会话及真实测试账户切换，纯namespace ABA仍独立；原pending/原编号/保稿/零额外写断言全保，新增workspace/actor/CSRF三头精确断言。重建夹具后19/19、11.1秒、0skip/retry/flaky；日志与红绿在.local/ci-6a-knowledge。准确6a后端job122744296407已completed/success，Linux红保持失败，不借后端绿称全Source绿；最终新提交须重新完整CI。
 
 另补实际完整Workbench双Page诊断1/1、4.2秒：2850同包/真实LS和WebLock，首窗口1brief/1node-conversation/1Runtime POST，次窗口恢复同Run、禁止再次写作、核对仅GET同ID；两页未知写/错误均0。此为精确synthetic HTTP的真实UI路径，未证明真实PG/Attempt/apply/provider或所有并发调度；独立21轮application journal证据仍单列。5433/5367与其他本轮owned测试端口均已退出，原件保留，未触共享服务。
+
+## 09:59以后已推增量的再接收
+
+准确3121992b的Source quality40668498561三个job（Linux122749307119、Windows122749307429、backend122749307509）均已completed/success；功能投影成功，但计划watch40668498564如实阻断刚推进的R07分支。此检查发现新成果而非丢失旧审阅，不关闭门禁。重新fetch并审完9fb新增17路径：三个默认开发者client与四新反例为真实修复，已正常保当前主线整合；R02另到9b135含688普通整链PG/browser测试与9fb合入，继续原active候选retain，不拿旧main差异回退文件或冒共享采用。
+
+R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应前阶段；本批D必须含新C任务记录后才能再签delivery。作者4658Web/61+4与旧17App分时点，原root4810/39App及新知识19分别有源。312精确Linux日志已验knowledge19/15.3秒、setter11/19.1秒、support14/约1.1分钟、help25/约3.6分钟；312后端实际summary为33/61子项、4/4、17/59子项，0skip，build/cookie/network/vuln0/contact包全过。新9fb组合另验，最终准确CI链接按交付分支对应SHA实查，不能拿312绿替它。
+
+9fb合后独立r3实测：4814Web通过/3原skip、Studio、新runner4/4、完整类型与2850模块构建通过；三运行及新测试blob逐个精确同9fb。新JS index-p-436A_w SHA256 ca198e53f542f9782d962dff5eb7a76b9533eca109af6b0761b5a9c661c4891a；旧r2/312的39App和Linux各项成绩仍属其源，新组合由最终准确Actions再验。所有owned预览端口已停、源冻结后不再动运行文件。
+
+9fb本批实际D=`04f853d4a10e45fe4ca99e6828da90118ab0dd33`已普通atomic推master和本任务分支，双ref ls-remote精确同SHA；本段其后记录delivery，D已逐对象含新C任务记录与完整handoff。旧a98/f4回执仍在历史。合并后diff检查曾报README/模块表末尾额外空行，现只去冗余空行再检查，不改产品源或改写已推历史。最终准确Source/Feature/Plan均按本交付分支对应的实际Actions终态读取，CI/页面/实体接收和原业务门各自独立。
