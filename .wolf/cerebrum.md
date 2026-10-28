@@ -1506,3 +1506,5 @@ budget_tokens: 2000
 - [2026-10-27 R08继续] 一次性结果的DOM存在/入视野不等于安全交接；必须拦同窗口第二创建覆盖，复制不当保存确认。邀请初验active后还会等名称锁/慢bcrypt，事务now()固定在开始时，真正授权消费须clock_timestamp()条件核expires_at并回滚已做SQL。
 
 - [2026-10-27 R07] Migrate以完整filename记账，startup最高head相同可掩盖物理漏139或同号另一SQL；只读验证须一次RR快照逐current文件/checksum证明。仅实际knownMigrationAliases发布hash可作legacy-only等价证据，不能从历史139/140改号猜新alias；好canonical也不能掩盖坏legacy。unknown须人工核历史，不自动删旧行。
+
+- [2026-10-27 R07新公告] CI扫描结论有时点：GO-2026-6860在原0可达之后发布，当前council两个html.Parse路径使x/net0.60可达。net0.62官方要求crypto.58/sys.49/text.43，text再要求sync.24，都是必要MVS，不是泛-u。未导入OpenPGP模块公告不能伪写成全模块0；旧C4候选须重核，源修复不当共享已更新。

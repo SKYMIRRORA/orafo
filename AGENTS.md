@@ -538,3 +538,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-27，R-1021-19恢复登记：384旧反馈/联系前端和原记录未整合，不称主线删除。现帮助R11保持，四项API库里有、普通UI未接；后续只窄接新HelpCenter、沿原requestId/本人范围，不整包合旧样式、外发或新增后端/迁移。
 
 - 2026-10-27，R-1026-07启动核验：head相同不等于每个迁移已证明；默认只读逐完整filename/checksum核账本，精确known alias之外不猜别名，不baseline空hash、不补账/执行DDL。显式migrate与AUTO_MIGRATE默认关闭保持，shared/R12/费用/unknown不动。
+
+- 2026-10-27，R-1026-07：官方GO-2026-6860新公告使x/net0.60的html.Parse实际可达；按fixed0.62及必要传递依赖修，不跳过govuln门。保Go1.26.10、原六源和共享数据；旧C4通过仅属公告前时点，原唯一维护人另核新候选/实际运行。

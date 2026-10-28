@@ -92,3 +92,7 @@ CI完整保主线govulncheck/Cookie/编译和Linux输入条测试，另接Linux�
 ### 本轮真实Git交付
 
 2026-10-27，普通atomic推GitHub master与codex/user-management-followup-20261027，两个ls-remote均精确回读71460578fb7bce46ff022628b0d04a6aefe47099。R08源757、迁移证明源c5e及后到789均为此D祖先；无force/无Gitee推送/无原shared或R12写入。随后的文档回执沿Git历史保存，不让文件自引未来自身SHA。写此回执时最后Source/Feature CI尚未完成，最终结果必须按最后回执提交逐job/逐step实查；33必跑PG与Linux生产App须success，不借各轮历史通过冒新终态。共享部署、另一机ACK/视觉与R19queued边界保持。
+
+### 首个最终CI被新依赖公告阻断
+
+E=eaf3af1e的后端在govulncheck真实失败（GO-2026-6860、实际council HTML解析路径可达）；PG33和后续步骤因此skipped，不记通过。已窄升x/net0.62及四项必要传递依赖，保Go1.26.10与六源不变，扫描0可达/0已导入包、全build和相关纯/旧密码兼容已过；新精确主线CI仍须重新实跑。官方来源、未导入OpenPGP公告及旧C4候选边界见R07原交接本轮新公告节。未操作共享服务。

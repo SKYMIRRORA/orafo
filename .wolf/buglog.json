@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r07-reachable-xnet-html-GO-2026-6860",
+      "timestamp": "2026-10-28T03:32:08.141Z",
+      "error_message": "Final E backend CI failed govulncheck with reachable GO-2026-6860 in x/net0.60: council.parseExternalHTML calls html.Parse. PG33 and later steps were skipped.",
+      "file": "backend/go.mod; backend/go.sum; backend/internal/council/external.go",
+      "root_cause": "A new official October27 vulnerability report identified quadratic text-node coalescing. Earlier scan receipts predate the advisory and cannot authorize the old candidate now.",
+      "fix": "Upgrade only net0.62 and upstream-required crypto0.58/sys0.49/text0.43/sync0.24, retaining Go1.26.10. Local official scan returns0 reachable/0 imported-package vulnerabilities, full build and network/parser/password compatibility pass. Preserve unimported OpenPGP advisory and failed E; exact new CI including33 must run before final success.",
+      "tags": [
+        "R-1026-07",
+        "dependency",
+        "govulncheck"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:32:08.141Z"
+    },
+    {
       "id": "r08-followup-billing-fixture-context-20261027",
       "timestamp": "2026-10-28T03:18:51.989Z",
       "error_message": "Temporary merged billing cases failed in prepare(editor) while an old billing dialog was still mounted.",

@@ -146,3 +146,13 @@ CI保所有已有分段PG名单，并追加Ensure PG和邀请expiry，现33必�
 ### 本轮真实Git交付
 
 2026-10-27，普通atomic推GitHub master与codex/user-management-followup-20261027，两个ls-remote均精确回读71460578fb7bce46ff022628b0d04a6aefe47099。R08源757、迁移证明源c5e及后到789均为此D祖先；无force/无Gitee推送/无原shared或R12写入。随后的文档回执沿Git历史保存，不让文件自引未来自身SHA。写此回执时最后Source/Feature CI尚未完成，最终结果必须按最后回执提交逐job/逐step实查；33必跑PG与Linux生产App须success，不借各轮历史通过冒新终态。共享部署、另一机ACK/视觉与R19queued边界保持。
+
+## 2026-10-27 新公告阻断与依赖修复
+
+已发布回执E=eaf3af1ef6e5dfd8586bd7a5e13d7c8e7349eeab的Source40626100386真实失败，backend122611623537在govulncheck报告GO-2026-6860/CVE-2026-78661：council/external.go:390的html.Parse可达x/net0.60文本节点二次拼接复杂度。全Go编译/新startup纯例/目录已过，但Cookie、领域网络、PG33和contact delivery均skipped，不能据旧本地绿当E整链已过。Features40626100545与本次plan watch40626100660成功；这些状态与Source失败分别保留。
+
+官方Go漏洞DB记录2026-10-27T21:16:18Z发布，fixed0.62.0（https://vuln.go.dev/ID/GO-2026-6860.json）；官方net0.62.mod要求Go1.26.0与crypto0.58/sys0.49/text0.43，text0.43再要求sync0.24。只改go.mod/go.sum这五项必要版本，Go仍1.26.10，未以-u扩大升级、未跳过或降级漏洞门。新Parse API形状不变；原R08/迁移六源无漂移，不改API/SQL/前端或配置。
+
+本地govulncheck@v1.9.0 -show verbose ./... exit0：43根包/47模块，0可达、0已导入包漏洞；未导入的OpenPGP模块GO-2026-5932公告仍在，未称全模块零公告。全Go build25.974秒、网络策略/网页/实际council HTML路径15top97sub及上游bcrypt/blowfish既有16top全过、0skip；0.57旧静态hash在0.58正确密码通过/错误密码拒绝，两版bcrypt/blowfish目录逐字无差异。未新启PG，先前PG证据仍标各自冻结源，最终新提交必须真实完成PG33及所有后续step，不能重跑旧失败冒新修复。
+
+旧C4源c91f0523也固定x/net0.60并含同一Parse390/467，旧通过只属公告前时点。私有候选/现运行二进制本轮未重采，不冒其已升级；若仍使用该旧候选，必须由原唯一维护窗口重新准备0.62候选/核实际buildinfo和新manifest，不沿旧安全通过标签直接签收。原manifest/数据/unknown保持，不由本源码补丁自动部署。

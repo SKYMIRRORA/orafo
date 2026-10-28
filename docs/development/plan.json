@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T03:20:11.740Z",
+  "updatedAt": "2026-10-28T03:32:08.141Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2153,8 +2153,8 @@
       "machine": "当前电脑/对应部署机",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "P0：签收私有C4候选manifest194bbe65...，Go1.26.10/xnet0.60/API-worker实际C4 buildinfo、CLI805及资源74已核。保现122/head138，不含139/140。跨聊天协调直接授权仍待用户回复；获授权后交唯一维护人以fresh身份/备份/原unknown及数据保护审新计划，再实际切换和回读。旧stable最后仍Go1.26.4。",
-      "updatedAt": "2026-10-27T05:58:31.707Z",
+      "nextAction": "P0：签收私有C4候选manifest194bbe65...，Go1.26.10/xnet0.60/API-worker实际C4 buildinfo、CLI805及资源74已核。保现122/head138，不含139/140。跨聊天协调直接授权仍待用户回复；获授权后交唯一维护人以fresh身份/备份/原unknown及数据保护审新计划，再实际切换和回读。旧stable最后仍Go1.26.4。 2026-10-27新公告补充：C4源码net0.60及html.Parse已被GO-2026-6860证明可达，旧0可达只属当时；不得沿旧候选安全标签签收。原唯一维护人先重备含net0.62与必要依赖的新候选、实际buildinfo/manifest/新扫描，再按既有审批及数据/unknown保护接续，原候选不自动覆盖。",
+      "updatedAt": "2026-10-28T03:32:08.141Z",
       "sourceCommit": "c91f0523382dcd1610515cd3354c8c30a2d5db7e",
       "visibility": {
         "required": true
@@ -2356,8 +2356,8 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "R08源757与全量迁移证明源c5e已随D71460578正常atomic交付master/任务分支并精确双ref回读。最后文档回执提交的Source/Features CI待实查；用户管理共享可见、用户评阅与另一实体机ACK仍分列，不能由代码交付推定。",
-      "updatedAt": "2026-10-28T03:20:11.740Z",
+      "nextAction": "R08源757与全量迁移证明源c5e已随D71460578正常atomic交付master/任务分支并精确双ref回读。最后文档回执提交的Source/Features CI待实查；用户管理共享可见、用户评阅与另一实体机ACK仍分列，不能由代码交付推定。 E后端被新x/net公告阻断，PG33尚未执行；本地依赖修复已扫描/构建通过，须等新源码CI33全部真实过。",
+      "updatedAt": "2026-10-28T03:32:08.141Z",
       "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {

@@ -21,3 +21,5 @@ R07合包追加：已保954为6196ffe2，head-only迁移启动门的真实139/�
 本轮最终候选已验：R08 source757、read-only迁移sourcec5e，正常保954/789；最终App17/35.8s+订单局部3/13.2s、4629Web3旧skip+Studio/type/2835build、dev/release49、Go全build与纯/真PG分层过。自有服务停/原PGexit0保卷，shared81/R12保护全过。123/129/860/379与plan23/236保持，R19库里有/queued。最后正常推GitHub主线与精确33-PG/Source/Feature CI须实际回读，当前尚未推送；不冒共享运行或另一机接收。
 
 R08/R07本轮源码已正常交付：GitHub master及followup分支双ref精确回读71460578fb7bce46ff022628b0d04a6aefe47099；随后仅回执更新。此时最后Source/Features CI尚待终态，须按最终Git提交查询，不报已绿。迁移只读代码队列完成，R08共享可见性/另一机ACK、R19库内待接UI与原运行窗口保持。
+
+新依赖公告导致E=eaf3的backend漏洞门真实失败，PG33/后续skip保原证据。已仅go.mod/sum五项必要升级net.62/crypto.58/sys.49/text.43/sync.24；Go1.26.10不变。扫描0可达/0已导入包，全build/15top97sub网络HTML与上游16密码兼容过，六源无漂移、未启PG/共享服务。最后新主线完整CI仍待实跑。
