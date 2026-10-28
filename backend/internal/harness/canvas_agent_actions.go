@@ -202,7 +202,11 @@ func (a *Activities) executeCanvasActionTool(ctx context.Context, run Run, call 
 		if !canvasActionText(in.Title, 120) || !canvasActionText(in.Prompt, 24000) {
 			return message, canvasSchemaError()
 		}
-		if canvasQuestionPattern.MatchString(run.Goal) || !canvasTextEditIntent.MatchString(run.Goal) {
+		if decided, allow := canvasDecisionAllowPropose(ctx, a.Gateway, run.Goal, "object_text"); decided {
+			if !allow {
+				return message, &RuntimeError{"CANVAS_ACTION_INTENT_REQUIRED", "本轮仅讨论或没有明确文字修改要求，不能准备修改提案"}
+			}
+		} else if canvasQuestionPattern.MatchString(run.Goal) || !canvasTextEditIntent.MatchString(run.Goal) {
 			return message, &RuntimeError{"CANVAS_ACTION_INTENT_REQUIRED", "本轮仅讨论或没有明确文字修改要求，不能准备修改提案"}
 		}
 		proposal := canvasBaseProposal(run, call, "object_text", target)
@@ -223,8 +227,14 @@ func (a *Activities) executeCanvasActionTool(ctx context.Context, run Run, call 
 		if !canvasActionText(in.Prompt, 4000) || !canvasActionText(in.Model, 200) || !canvasActionText(in.Size, 30) {
 			return message, canvasSchemaError()
 		}
-		if name == "canvas.generation.propose" && !personalImageIntent(run.Goal) {
-			return message, &RuntimeError{"CANVAS_IMAGE_INTENT_REQUIRED", "只有本轮明确要求制作一张图片时才能准备生成提案"}
+		if name == "canvas.generation.propose" {
+			if decided, allow := canvasDecisionAllowPropose(ctx, a.Gateway, run.Goal, "image_generation"); decided {
+				if !allow {
+					return message, &RuntimeError{"CANVAS_IMAGE_INTENT_REQUIRED", "只有本轮明确要求制作一张图片时才能准备生成提案"}
+				}
+			} else if !personalImageIntent(run.Goal) {
+				return message, &RuntimeError{"CANVAS_IMAGE_INTENT_REQUIRED", "只有本轮明确要求制作一张图片时才能准备生成提案"}
+			}
 		}
 		if canvasImageEditIntent.MatchString(run.Goal) || canvasImageEditIntent.MatchString(in.Prompt) {
 			return message, &RuntimeError{"CANVAS_IMAGE_REFERENCE_UNSUPPORTED", "本批单图提案不消费参考图，请使用现有参考图或受保护编辑确认流程"}
@@ -584,4 +594,14 @@ func lockCanvasGenerationAdmission(ctx context.Context, tx pgx.Tx, run Run) erro
 		return &RuntimeError{"CANVAS_ACTION_TARGET_CONFLICT", "目标或简报在确认时变化，未提交图片运行"}
 	}
 	return nil
+}
+
+// canvasDecisionAllowPropose asks System One whether to prepare a proposal.
+// decided=false keeps the historical regex / intent path unchanged.
+func canvasDecisionAllowPropose(ctx context.Context, g *gateway.Gateway, goal, kind string) (decided, allow bool) {
+	noul, ok := DecideNoul(ctx, g, map[string]any{"goal": goal, "kind": kind}, "propose", "Should the assistant prepare an immutable reviewable proposal for the current target now? Answer no for discussion-only or unclear requests.")
+	if !ok {
+		return false, false
+	}
+	return true, noul >= 0.55
 }

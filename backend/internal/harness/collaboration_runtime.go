@@ -420,8 +420,9 @@ func (a *Activities) finalizeCollaboration(ctx context.Context, run Run, attempt
 		if len(attempt.Result.ToolCalls) > 8 {
 			return deny(collaborationError("COLLABORATION_TOOL_LIMIT_EXCEEDED", "单步工具量超限"))
 		}
+		toolCalls := PrioritizeToolCalls(toolCtx, a.Gateway, map[string]any{"runId": run.ID, "roleId": c.RoleID, "goal": run.Goal}, attempt.Result.ToolCalls)
 		seen := map[string]bool{}
-		for _, call := range attempt.Result.ToolCalls {
+		for _, call := range toolCalls {
 			if seen[call.ID] {
 				return deny(collaborationError("COLLABORATION_CALL_CONFLICT", "同一步工具调用编号重复"))
 			}

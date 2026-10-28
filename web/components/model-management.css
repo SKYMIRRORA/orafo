@@ -190,3 +190,5 @@
   .model-management-card-foot{justify-content:flex-start;gap:16px}
   .model-management-card-foot button,.model-management-missing li button{min-height:44px}
 }
+
+.model-management-glyph.is-modality.is-decision { color: #7c5cff; }

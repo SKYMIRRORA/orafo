@@ -45,6 +45,9 @@ type Service struct {
 	ObservationAvailable func() bool
 	Development          EvidenceLoader
 	Executor             *DevelopmentExecutor
+	// DecideConfidence optionally scores synthesis readiness via System One.
+	// ok=false keeps the chat synthesis path unchanged.
+	DecideConfidence func(ctx context.Context, state any) (confidence float64, ok bool)
 }
 
 func (s *Service) Generate(ctx context.Context, p data.Principal, id, mode string) (data.CouncilReport, error) {
@@ -412,6 +415,7 @@ func (s *Service) work(ctx context.Context, p data.Principal, report data.Counci
 							report.State, report.Summary = "failed", "汇总未满足严格格式，已保留原讨论与无效综合；未越过修订预算。"
 						}
 					} else {
+						s.applyDecisionConfidence(ctx, &report)
 						if !report.Config.ExecutionEnabled {
 							report.Gaps = uniqueAppend(report.Gaps, "综合报告严格JSON校验通过仍不代表语义全真，发现、异议和验收标准继续等待所有者审阅；未自动实施。")
 						} else {
@@ -683,4 +687,29 @@ func selectedSignals(report data.CouncilReport) []data.CouncilSignal {
 		size += n
 	}
 	return out
+}
+
+
+// applyDecisionConfidence optionally records a System One readiness score after
+// synthesis publish. Missing DecideConfidence or ok=false leaves the report unchanged.
+func (s *Service) applyDecisionConfidence(ctx context.Context, report *data.CouncilReport) {
+	if s == nil || report == nil || s.DecideConfidence == nil {
+		return
+	}
+	confidence, ok := s.DecideConfidence(ctx, map[string]any{
+		"summary":  report.Summary,
+		"findings": len(report.Findings),
+		"actions":  len(report.Actions),
+		"gaps":     report.Gaps,
+		"dissent":  report.Dissent,
+		"state":    report.State,
+	})
+	if !ok {
+		return
+	}
+	note := fmt.Sprintf("System One synthesis readiness score: %.2f (advisory; owner review still required).", confidence)
+	report.Gaps = uniqueAppend(report.Gaps, note)
+	if confidence < 0.45 {
+		report.Gaps = uniqueAppend(report.Gaps, "Decision model marked synthesis readiness as low; treat findings as provisional until owner confirmation.")
+	}
 }

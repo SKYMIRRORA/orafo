@@ -38,3 +38,18 @@
 - [参考协议与恢复](../evidence/reference-production/README.md)：人物整体身份与视频首帧只开放适配器实际支持的组合，Run保存来源版本和配置指纹。真实Temporal worker中止后只恢复GET；人物参考协议测试不冒充实际生成的人物一致性评审。
 - 首帧首次准备阶段的[JPEG拒绝记录](../evidence/real-first-frame/result-initial-refusal.json)保留。修复了把任何EXIF都当旋转图拒绝的过严检查，当前校验真实方向标签、边界和完整解码；首次拒绝未创建Run或供应商任务。
 - 模型生成成功不等于所有参考、局部改图、声音目录、长稿分段或多模态路径已完成；这些仍需各自实现及独立验收。
+
+## 决策模型（System One）
+
+用于可枚举工程决策（choice / noul / score），**不**走 `text.generate`。百炼 / DashScope TypeSafe System One 为默认；`ORAFO_DECISION_PROVIDER=jev` 时走 Jev 兼容 `POST /v1/systemone`。
+
+环境变量（秘钥仅环境，不入仓）：
+
+- `ORAFO_DECISION_ENDPOINT`：百炼根地址或已含 `/compatible-mode/v1/systemone`；Jev 为其 API 根地址
+- `ORAFO_DECISION_MODEL`：默认 `decision-model-preview`
+- `ORAFO_DECISION_API_KEY`：空则回退到 `ORAFO_TTS_API_KEY`（与 qwen image 类似）
+- `ORAFO_DECISION_PROVIDER`：`bailian`（默认）或 `jev`
+- `ORAFO_DECISION_ENABLED`：`false` 可安全关闭；未设时仅在通道配置完整时生效
+
+工程接入：画布提案门禁、戏剧/协作多工具排序、Council 综合置信度；通道缺失或出错时回退原 chat/工具路径。模型管理 modality=`decision` 含百炼与 Jev（typesafe）目录行。
+

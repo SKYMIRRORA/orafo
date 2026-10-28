@@ -9,6 +9,7 @@ import (
 	"orafo/internal/council"
 	"orafo/internal/data"
 	"orafo/internal/domain"
+	"orafo/internal/harness"
 	"orafo/internal/httpapi"
 	"orafo/internal/productdev"
 	"os"
@@ -33,6 +34,14 @@ func configureCouncil(ctx context.Context, api *httpapi.Server, store *data.Stor
 	}
 	repoRoot, workspace := councilDevelopmentBinding(os.Getenv("ORAFO_PROFILE"), os.Getenv("ORAFO_COUNCIL_REPO_ROOT"), os.Getenv("ORAFO_COUNCIL_DEVELOPMENT_WORKSPACE_ID"), filepath.Join("..", ".local", "council-development.json"))
 	svc := &council.Service{Store: store, Runner: api.DomainMethods, Context: ctx, Available: available, ObservationAvailable: available, Development: council.DevelopmentSource(repoRoot, workspace)}
+	svc.DecideConfidence = func(decideCtx context.Context, state any) (float64, bool) {
+		if api.Gateway == nil {
+			return 0, false
+		}
+		noul, ok := harness.DecideNoul(decideCtx, api.Gateway, state, "synthesis_ready", "Is this council synthesis ready for owner review with adequate evidence and no critical unresolved gaps?")
+		return noul, ok
+	}
+
 	svc.Executor = councilExecutionBinding(repoRoot, workspace)
 	api.CouncilExecutionAvailable = svc.Executor.Ready
 	api.CouncilGenerate, api.CouncilAIAvailable, api.CouncilSchedulerSupported = svc.Generate, available, true

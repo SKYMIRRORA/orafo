@@ -238,8 +238,9 @@ func (a *Activities) finalizeDramaAgent(ctx context.Context, run Run, attempt At
 		if len(attempt.Result.ToolCalls) > 8 || len(attempt.Result.ToolCalls) > binding.Limits["maxToolCalls"] {
 			return deny(invocationError("DRAMA_TOOL_LIMIT_EXCEEDED", "本步工具数超出已保存限额"))
 		}
+		toolCalls := PrioritizeToolCalls(ctx, a.Gateway, map[string]any{"runId": run.ID, "taskType": binding.TaskType, "goal": run.Goal}, attempt.Result.ToolCalls)
 		seen := map[string]bool{}
-		for _, call := range attempt.Result.ToolCalls {
+		for _, call := range toolCalls {
 			if seen[call.ID] {
 				return deny(invocationError("DRAMA_CALL_ID_CONFLICT", "同一步不能重复提交工具调用编号"))
 			}
