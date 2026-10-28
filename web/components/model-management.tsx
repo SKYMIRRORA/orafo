@@ -28,6 +28,15 @@ const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
   'audio.tts': { input: '一句台词。', output: '候选配音。' },
 };
 const STATE_LABEL = { ready: '已接入', recorded: '已记录', stopped: '已停用' } as const;
+function billingLabel(row: { activeBilling?: string; billingModes?: string[] }) {
+  if (row.activeBilling === 'subscription') return '订阅优先';
+  if (row.activeBilling === 'paygo') return '按量';
+  if (row.billingModes?.includes('subscription') && row.billingModes?.includes('paygo')) return '双计费';
+  if (row.billingModes?.includes('subscription')) return '订阅';
+  if (row.billingModes?.includes('paygo')) return '按量';
+  return '';
+}
+
 const MODALITY_LABEL: Record<string, string> = { image: '图片', video: '视频', audio: '音频', text: '文本', dictation: '听写', transcription: '转写', decision: '决策' };
 type ModelState = keyof typeof STATE_LABEL;
 type Filters = { vendor: string; modality: string; state: string; tag: string };
@@ -236,7 +245,7 @@ function ModelCard({ row, vendor, vendorId, locked, onOpen, onEdit }: { row: Man
       </dl>
     </button>
     <button type="button" className="model-management-copy" aria-label="复制名称" title="复制名称" onClick={() => void navigator.clipboard.writeText(row.name).catch(() => undefined)}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg></button>
-    <div className="model-management-card-foot"><span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span><button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
+    <div className="model-management-card-foot"><span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>{billingLabel(row) ? <span className="model-management-billing">{billingLabel(row)}</span> : null}<button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
   </li>;
 }
 
@@ -246,7 +255,7 @@ function ModelDetail({ row, vendor, vendorId, locked, onBack, onEdit }: { row: M
   const patterns = row.patterns?.filter(Boolean) ?? [];
   const channels = row.boundChannels?.filter(item => item.name) ?? [];
   const tags = splitTags(row.tags);
-  const statusNote = row.status === 0 ? '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' : row.modality === 'decision' && !row.ready ? row.wait.trim() || '决策 SDK 已在库里；生产调用尚未开放。' : endpoints.length === 0 ? '没有端点。这个名字只留在菜单里，发送时仍会说通道没接上。' : row.ready ? '端点已经对上活着的通道。有没有密钥、能不能报价，还要各自核对。' : '资料还在，但当前通道没有接住这个上游名字。';
+  const statusNote = row.status === 0 ? '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' : row.modality === 'decision' && !row.ready ? row.wait?.trim() || '决策 SDK 已在库里；生产调用尚未开放。' : endpoints.length === 0 ? '没有端点。这个名字只留在菜单里，发送时仍会说通道没接上。' : row.ready ? '端点已经对上活着的通道。有没有密钥、能不能报价，还要各自核对。' : '资料还在，但当前通道没有接住这个上游名字。';
   return <article className={`model-management-detail is-${state}`} aria-label={`${row.name} 的详情`}>
     <div className="model-management-detail-bar"><button type="button" onClick={onBack}>返回列表</button><button type="button" disabled={locked} onClick={onEdit}>编辑资料</button></div>
     <header className="model-management-detail-id">

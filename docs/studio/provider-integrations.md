@@ -39,6 +39,22 @@
 - 首帧首次准备阶段的[JPEG拒绝记录](../evidence/real-first-frame/result-initial-refusal.json)保留。修复了把任何EXIF都当旋转图拒绝的过严检查，当前校验真实方向标签、边界和完整解码；首次拒绝未创建Run或供应商任务。
 - 模型生成成功不等于所有参考、局部改图、声音目录、长稿分段或多模态路径已完成；这些仍需各自实现及独立验收。
 
+## 单通道计费分类与双轨协议库
+
+GitHub 的 f2c0e990 双轨实现已正常保留在提交历史；分类、主机匹配和选择规则保留为协议库。**当前生产仍使用原先明确配置的一组 key / endpoint / model**：没有订阅优先、自动补真实地址或模型、按量回退，也不因新增第二轨环境变量改变现有配置。
+
+模型页的计费标记只读：仅对已就绪的原单通道，用密钥类型推断配置类别；未知类型、停用项和未开放的决策模型不显示。它不是供应商账单、已批准报价或实际结算凭证。API 的可选 billingModes 至多一个值，activeBilling 为同一个原通道类别；不列备用账户，不提供切换按钮，不返回密钥。
+
+| 本地分类规则 | 配置类别 | 边界 |
+| --- | --- | --- |
+| MiniMax 的 sk-cp- / sk-api- 前缀 | subscription / paygo | 只识别原配置；不验证余额、套餐适用性或厂商实际受理 |
+| DashScope 的 sk-sp- / 普通 sk- 前缀 | subscription / paygo | 与 MiniMax 前缀隔离；不自动替换原主机，不承诺配置可调用 |
+| 未知或空密钥、未就绪模型 | 不投影 | 不能由资料行或密钥格式推导就绪 |
+
+双轨辅助环境参数、Preferred 与 fallback 谓词目前不接真实生产派发。仅增加开关不足以开放：第二轨必须接入原 Run / operation、每次 attempt、已批准报价及调用预算、模型停用、fresh 权限、provider usage 和 Meter；票据须冻结实际账户指纹，重启与并发后仍只查询原账户的原票据。未知受理、空音频或丢响应不能当作允许第二次 POST 的证据。
+
+本轮审计发现旧实现会自动补地址/模型、内部第二发送不重走上述准入、修改共享 Gateway 通道且重启无法定位已用 paygo 票据，因此保留原单通道行为。后续双轨接入单独排程；库级 helper 测试通过不等于真实运行、费用或恢复整链通过。没有执行真实供应商请求、修改本机环境或部署共享服务。
+
 ## 决策模型（System One）
 
 库里保留 choice / noul / score 的独立协议 SDK 与只读模型资料。百炼使用 `POST /compatible-mode/v1/systemone`；`ORAFO_DECISION_PROVIDER=jev` 使用兼容的 `POST /v1/systemone`。当前没有生产 Runtime 入口：原画布提案、戏剧/协作工具顺序和 Council 路径保持原有 Run/Meter/权限行为，不额外调用决策模型；编排辅助函数明确 unavailable、零外发。模型目录中的 `decision` 资料不标成运行已就绪。

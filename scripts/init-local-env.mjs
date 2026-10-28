@@ -8,7 +8,7 @@ import { parseEnvFile, serializeEnvFile } from "./lib/env-file.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const envPath = path.join(root, "backend", ".env.local");
 
-const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_"];
+const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_", "ORAFO_DASHSCOPE_", "ORAFO_DICTATION_", "ORAFO_QWEN_IMAGE_", "ORAFO_AUDIO_MINIMAX_"];
 const MODEL_EXTRA = ["ORAFO_ALLOW_HTTP_PROVIDER"];
 
 function containerEnv(name) {
@@ -57,7 +57,14 @@ export function initLocalEnv({ force = false } = {}) {
   }
   // Importing TTS or decision configuration does not authorize decision calls.
   values.ORAFO_DECISION_ENABLED = "false";
-  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n# ORAFO_COOKIE_SECURE=false keeps local HTTP cookies working; set true in production HTTPS / reverse-proxy deployments.\n" + serializeEnvFile(values), { encoding: "utf8" });
+  const billingHints = [
+    "",
+    "# Dual-billing helpers are source-only; production uses the original single channel.",
+    "# A second-track key does not authorize fallback, a new model, or an extra provider request.",
+    "# Keep the explicitly configured original *_API_KEY / *_ENDPOINT / *_MODEL.",
+    "# See docs/studio/provider-integrations.md for the pending Run/quote/receipt admission.",
+  ].join("\n");
+  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n# ORAFO_COOKIE_SECURE=false keeps local HTTP cookies working; set true in production HTTPS / reverse-proxy deployments.\n" + serializeEnvFile(values) + billingHints + "\n", { encoding: "utf8" });
   return { created: true, models };
 }
 

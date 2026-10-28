@@ -114254,6 +114254,9 @@ export interface components {
             verification: string;
         };
         RuntimeCatalogModel: {
+            /** @enum {string} */
+            activeBilling?: "subscription" | "paygo";
+            billingModes?: ("subscription" | "paygo")[];
             capability?: string;
             configuredModel?: string;
             id: string;
@@ -116585,6 +116588,9 @@ export interface components {
             text?: string;
         };
         RuntimeManagedModel: {
+            /** @enum {string} */
+            activeBilling?: "subscription" | "paygo";
+            billingModes?: ("subscription" | "paygo")[];
             boundChannels: components["schemas"]["RuntimeBoundChannel"][];
             endpoints: string[];
             id: string;
@@ -133506,6 +133512,8 @@ export interface components {
             schemaVersion: number;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_ManagedModel: {
+            activeBilling?: string;
+            billingModes?: string[] | null;
             boundChannels: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_BoundChannel"][] | null;
             endpoints: string[] | null;
             id: string;

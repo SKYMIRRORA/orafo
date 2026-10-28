@@ -24470,6 +24470,80 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T13:40:58.873Z"
+    },
+    {
+      "id": "delivery-atomic-remote-advance-20261028",
+      "error_message": "Atomic delivery push of c2c to master and the task branch was rejected because master advanced to f2c0e990.",
+      "file": "GitHub refs/heads/master",
+      "root_cause": "Concurrent authorized source work reached GitHub after the final fetch. Atomic rejection changed neither target ref.",
+      "fix": "Do not force. Saved c2c to the task branch alone with exact remote readback, dispatched pinned CI, fetched and fully audited f2, then normal-merged its history. Master delivery remains pending until the integrated source is verified.",
+      "timestamp": "2026-10-28T13:58:13.152Z",
+      "tags": [
+        "integration",
+        "verification",
+        "R-1021-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:58:13.152Z"
+    },
+    {
+      "id": "dual-billing-unadmitted-second-dispatch-20261028",
+      "error_message": "New f2 factory silently changes legacy channel readiness/selection and internal fallback sends a second provider request outside the original admitted Run attempt.",
+      "file": "backend/internal/gateway/billing_channel.go;backend/internal/gateway/gateway.go;backend/internal/gateway/media_provider.go",
+      "root_cause": "Automatic host/model defaults and Preferred override; second models lack their original quote/model-disable/fresh/Meter attempt admission. Media fallback mutates shared channel and a restarted Gateway cannot locate the actual paygo receipt account. Common transport/5xx unknown already stop, but the helper lacks a hard certainty check and empty audio is not proof of nonacceptance.",
+      "fix": "Retain Git ancestry and the classification/protocol library. Production retains original explicit single-channel factory, dispatch, immutable account fingerprint and original receipt recovery. Read-only billing metadata classifies at most that ready legacy channel. Loopback regressions and strict schema/DTO checks are being verified; dual-track runtime admission remains separate, with no real provider calls.",
+      "timestamp": "2026-10-28T13:58:13.152Z",
+      "tags": [
+        "integration",
+        "verification",
+        "R-1021-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:58:13.152Z"
+    },
+    {
+      "id": "managed-model-real-dto-wait-crash-20261028",
+      "error_message": "Opening decision model details crashes when the real ManagedModel DTO omits wait: Cannot read properties of undefined (reading trim).",
+      "file": "web/components/model-management.tsx;web/lib/orafo/model-catalog.ts;e2e/model-management.spec.ts",
+      "root_cause": "ManagedModel incorrectly inherited required wait/recordedOn from the distinct CatalogModel. Synthetic r9 App data supplied fields absent from the Go management response, masking this real path.",
+      "fix": "Preserve strict old-r9 red with native pageError/trace. Match the two actual DTO contracts, use optional trim and the existing SDK-unavailable fallback, and test real omitted fields plus explicit wait, disabled state and billing metadata without Runtime or billing switch writes. New frozen production r10 validation is pending.",
+      "timestamp": "2026-10-28T13:58:13.152Z",
+      "tags": [
+        "integration",
+        "verification",
+        "R-1021-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:58:13.152Z"
+    },
+    {
+      "id": "f2-review-tool-preflight-20261028",
+      "error_message": "Several read-only preflights used nonexistent filenames or PowerShell-incompatible rg path globs; gofmt was absent from shell PATH; one doc patch failed exact-match verification.",
+      "file": ".local/reconcile-billing-doc.mjs;backend/internal/httpapi/model_billing_openapi_test.go",
+      "root_cause": "Guessed file locations and shell expansion instead of tracked-path inventory; the existing Go toolchain is installed under WorkBuddy rather than PATH. The failed documentation patch contained a misspelled expected line. A remote branch also advanced during an API readback.",
+      "fix": "No failed read or rejected patch mutated project data. Use rg --files/--glob, literal known paths and the verified absolute Go/gofmt path; replace only bounded named headings with an asserted local helper. Fetch the advanced branch and rerun authenticated ref comparison before claiming synchronization.",
+      "timestamp": "2026-10-28T13:58:13.152Z",
+      "tags": [
+        "integration",
+        "verification",
+        "R-1021-09"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:58:13.152Z"
+    },
+    {
+      "id": "billing-ci-regex-replacement-preflight-20261028",
+      "timestamp": "2026-10-28T14:03:53.635Z",
+      "error_message": "Local diff review caught a malformed workflow insertion before commit or dispatch.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "JavaScript String.replace replacement text contained a regex end anchor followed by an apostrophe; its special replacement token injected the remaining workflow tail.",
+      "fix": "Reconstruct from the unchanged HEAD workflow and insert with a replacement callback; require one exact anchor and one live job. Keep all original jobs/33/4/17/member gates intact, add only the independent21-test billing step, then parse and inspect the final workflow before staging.",
+      "tags": [
+        "tooling",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T14:03:53.635Z"
     }
   ]
 }

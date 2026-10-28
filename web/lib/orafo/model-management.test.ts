@@ -14,7 +14,7 @@ describe('model management durable command identity', () => {
     expect(modelSaveKey('a', 'u')).not.toBe(modelSaveKey('a', 'v'));
   });
   it('retains a typed decision metadata command without adding a decision model to ordinary media choices', () => {
-    const decision: ManagedModel = { id: 'decision-model-preview', revision: 3, modality: 'decision', name: '百炼决策模型', summary: 'SDK资料，尚未开放生产执行', wait: '库里有，生产调用未开放', recordedOn: '2026-10-18', tags: 'decision', status: 1, vendor: 'aliyun', ready: false, syncOfficial: 1, endpoints: ['decision.systemone', 'decision.choose', 'decision.score'], patterns: ['decision-model-preview'], boundChannels: [], nameRule: 0, missing: false };
+    const decision: ManagedModel = { id: 'decision-model-preview', revision: 3, modality: 'decision', name: '百炼决策模型', summary: 'SDK资料，尚未开放生产执行', tags: 'decision', status: 1, vendor: 'aliyun', ready: false, syncOfficial: 1, endpoints: ['decision.systemone', 'decision.choose', 'decision.score'], patterns: ['decision-model-preview'], boundChannels: [], nameRule: 0, missing: false };
     const original = { ...request, metadata: editableModel(decision) };
     expect(parsePendingModelSave(JSON.stringify(original))).toEqual(original);
     expect(original.metadata).toMatchObject({ modality: 'decision', endpoint: '', upstream: '', revision: 3 });

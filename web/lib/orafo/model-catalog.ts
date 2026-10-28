@@ -13,6 +13,8 @@ export type CatalogModel = {
   ready: boolean;
   configuredModel?: string;
   recordedOn: string;
+  billingModes?: string[];
+  activeBilling?: string;
 };
 
 export type MediaComposeRequest = {
@@ -188,8 +190,12 @@ export type ModelDesk = {
   missing: string[];
 };
 
-export type ManagedModel = Omit<CatalogModel, 'modality'> & {
+export type ManagedModel = Omit<CatalogModel, 'modality' | 'wait' | 'recordedOn'> & {
   modality: MediaKind | 'text' | 'dictation' | 'transcription' | 'decision';
+  /** Management responses omit catalog-only timing fields. Accept public
+   * explanatory projections when a compatible server supplies them. */
+  wait?: string;
+  recordedOn?: string;
   revision?: number;
   patterns?: string[];
   vendor: string;
@@ -201,6 +207,8 @@ export type ManagedModel = Omit<CatalogModel, 'modality'> & {
   upstream?: string;
   boundChannels: { name: string; type: string }[];
   missing: boolean;
+  billingModes?: string[];
+  activeBilling?: string;
 };
 
 export function readyUpstream(models: CatalogModel[], id?: string) {

@@ -6,15 +6,17 @@ import "strings"
 // an enabled metadata row matches a live channel ability. Credentials never
 // leave the channel.
 type CatalogModel struct {
-	ID              string `json:"id"`
-	Modality        string `json:"modality"`
-	Name            string `json:"name"`
-	Summary         string `json:"summary"`
-	Wait            string `json:"wait"`
-	Capability      string `json:"capability,omitempty"`
-	Ready           bool   `json:"ready"`
-	ConfiguredModel string `json:"configuredModel,omitempty"`
-	RecordedOn      string `json:"recordedOn"`
+	ID              string   `json:"id"`
+	Modality        string   `json:"modality"`
+	Name            string   `json:"name"`
+	Summary         string   `json:"summary"`
+	Wait            string   `json:"wait"`
+	Capability      string   `json:"capability,omitempty"`
+	Ready           bool     `json:"ready"`
+	ConfiguredModel string   `json:"configuredModel,omitempty"`
+	RecordedOn      string   `json:"recordedOn"`
+	BillingModes    []string `json:"billingModes,omitempty"`
+	ActiveBilling   string   `json:"activeBilling,omitempty"`
 }
 
 // Model metadata follows new-api's models table: a row is a name, vendor,
@@ -109,6 +111,8 @@ type ManagedModel struct {
 	Upstream      string         `json:"upstream,omitempty"`
 	BoundChannels []BoundChannel `json:"boundChannels"`
 	Missing       bool           `json:"missing"`
+	BillingModes  []string       `json:"billingModes,omitempty"`
+	ActiveBilling string         `json:"activeBilling,omitempty"`
 }
 
 type CatalogVendor struct {
@@ -181,6 +185,9 @@ func (g *Gateway) ModelDesk() ModelDesk {
 		if item.Ready {
 			row.Upstream = item.ConfiguredModel
 			row.BoundChannels = []BoundChannel{g.boundChannel(item.Capability)}
+		}
+		if row.Ready {
+			row.BillingModes, row.ActiveBilling = g.billingForLegacyChannel(item.Capability)
 		}
 		models = append(models, row)
 	}
@@ -341,7 +348,40 @@ func catalogFrom(g *Gateway, metas []modelMeta) []CatalogModel {
 		}
 		result = insertCatalog(result, CatalogModel{ID: extra.id, Modality: extra.modality, Name: cap.Model, Summary: extra.summary, Capability: extra.capability, Ready: true, ConfiguredModel: cap.Model, RecordedOn: ModelCatalogRecordedOn})
 	}
+	for i := range result {
+		if result[i].Ready {
+			result[i].BillingModes, result[i].ActiveBilling = g.billingForLegacyChannel(result[i].Capability)
+		}
+	}
 	return result
+}
+
+// This is a read-only inference from the one ready legacy adapter. It never
+// selects a channel, reads second-track configuration or represents a bill.
+func (g *Gateway) billingForLegacyChannel(capability string) ([]string, string) {
+	mode := BillingUnknown
+	switch capability {
+	case "image.generate", "image.live":
+		if g.ImageProtocol == "minimax" {
+			mode = ClassifyMiniMaxKey(g.Image.APIKey)
+		}
+	case "video.generate":
+		if g.VideoProtocol == "" || g.VideoProtocol == "minimax" {
+			mode = ClassifyMiniMaxKey(g.Video.APIKey)
+		}
+	case "audio.minimax-hd", "audio.minimax-turbo":
+		mode = ClassifyMiniMaxKey(g.AudioMinimax.APIKey)
+	case "audio.tts":
+		if g.SpeechProtocol == "dashscope" {
+			mode = ClassifyDashScopeKey(g.Speech.APIKey)
+		}
+	case "image.qwen", "image.qwen-pro":
+		mode = ClassifyDashScopeKey(g.QwenImage.APIKey)
+	}
+	if mode == BillingUnknown {
+		return nil, ""
+	}
+	return []string{string(mode)}, string(mode)
 }
 
 func draftAllows(g *Gateway, meta modelMeta) bool {
