@@ -51,3 +51,7 @@ R08/R07本轮源码已正常交付：GitHub master及followup分支双ref精确�
 ## R-1026-09 现行接续：修个人中心登录绑定404（10-28）
 
 用户明确要求修404、验证后更新主页面并交主线。已从27e95a83干净接codex/login-binding-404-20261028：主线contacts/methods与SQL140存在，但actual API496ba2d039b2/PID91604无路由，schema138，直连与5173均404。已有唯一CLI维护窗口负责备份/owned恢复139140与新API切换，当前尚未完成，根不并发启停。新只读canary23/联系人helper13及隔离页面17通过；初次漏构建夹具17导航失败保原，新增明确build-first测试入口。实际只读验收/本人页面/Git仍待；不伪200或空绑定、不发真实验证码、不改绑定或管理员双关，保原数据/Run/unknown。固定入口docs/handoffs/R-1026-09-email-phone-login.md。
+
+R09受控窗口更新：CLI维护方已报告精确停旧API/worker、保Web，停后全库/245素材备份完成并开始139/140迁移；新833组启动、全账本/五表/default-off及60秒稳定尚待ready。root已确认shared source冻结，无actual源码写者；私有树可继续。ready前不刷新修复前IAB#account或发实际探针，不接管窗口、不要盲复活旧组。
+
+R09实际读取恢复已验：唯一CLI维护方已切新API83333f4b5180（Go1.26.10）/worker89220，API34668、Sup44216，Web48500当前保原；140迁移后359表/124ledger，保全报告确认原354表17081行及旧122ledger含applied_at不变。60295ms预热+独立60134ms稳定/restart0已由维护方留证；根已读原报告hash和default-off READ ONLY原始双false/rev1、五表0/0/0/1/0。根直连和5173的两canary均methods200/匿名contacts401；原本人IAB#account刷新与fresh reload均404消失、两未绑定/关闭、两按钮禁用/无横溢。没有抓取本人网络包或Cookie，采用真实DOM+成功路径源码组合验收；旧model-management HMR error保历史，08:37:58Z新加载后errors[]。0注册/真实码/绑定/设置/模型；源码3检查文件eca及准备回执/主线合并0a49已在任务分支，最终main/Git回读待根。不冒R16最终static或R25商业通过。

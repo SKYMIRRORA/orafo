@@ -22786,16 +22786,16 @@
     {
       "id": "contact-auth-live-old-binary-routes-404-20261028",
       "timestamp": "2026-10-28T07:23:36.461Z",
-      "last_seen": "2026-10-28T07:23:36.461Z",
+      "last_seen": "2026-10-28T08:45:18.482Z",
       "error_message": "Personal center GET /api/v1/auth/contacts and /auth/methods return404 through direct API and5173 although source implements them.",
       "file": "runtime API496ba2d039b2 versus backend/internal/httpapi/contact_auth.go and SQL140",
       "root_cause": "Live health/build and exact historical source prove API496 predates contact routes; current source and served frontend already contain them. Live schema head138 is also before required contact tables140. Health200 alone is insufficient proof of feature compatibility.",
-      "fix": "Added bounded anonymous GET readiness canary with local real-HTTP old-build counterexample, DTO/status/privacy/timeout tests; no fake contacts or swallowed404. Actual runtime repair is pending the existing exclusive CLI backup/owned migration139140/provenance window. Direct and web initial canaries fail404 as expected. Channels remain default-off; no real OTP/binding/settings writes. Final running identity and authenticated-page proof must be appended after the actual update.",
+      "fix": "The exclusive CLI maintenance owner completed full backup/owned139140 verification and upgraded API to83333f4b5180, Go1.26.10, schema140/359tables/124ledger. Preservation report verified17081 original rows and122 prior ledger records unchanged; persisted settings were independently read-only false/false revision1. Both actual direct API and5173 proxy canaries now return public methods200 and anonymous contacts401, not404. The original same-user IAB account refresh and fresh reload read real unbound/disabled states with no404 or overflow; authenticated HTTP200 is inferred from the fixed successful handler and real DOM, not claimed as a separate captured network log. Old Vite HMR error is retained; fresh reload new console errors empty. No real code-send, bind/settings/register/model writes by this task. Canary23/helper13/isolated17 pass; original missing-build17 navigation failures retained and explicit build-first runner added. Final static/R25/business and other-machine acceptance remain separate.",
       "tags": [
         "R-1026-09",
         "runtime-source-mismatch",
         "contacts",
-        "pending-live-repair"
+        "verified-live-read"
       ],
       "occurrences": 1
     },
@@ -22873,6 +22873,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T15:07:41+08:00"
+    },
+    {
+      "id": "contact-repair-private-identity-probe-esm-20261028",
+      "timestamp": "2026-10-28T08:50:47.266Z",
+      "last_seen": "2026-10-28T08:50:47.266Z",
+      "error_message": "ERR_AMBIGUOUS_MODULE_SYNTAX in private Node identity collector combining require and top-level await.",
+      "file": "private inline live-after identity capture",
+      "root_cause": "The ad hoc collector mixed CommonJS require with top-level await before making any HTTP request.",
+      "fix": "Used an explicit ES module import; the subsequent real health/version GET succeeded and saved83333f4b/head140 identity. No product source change or relaxed endpoint validation.",
+      "tags": [
+        "R-1026-09",
+        "private-validation-tooling"
+      ],
+      "occurrences": 1
     }
   ]
 }
