@@ -8417,7 +8417,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read owner-only private feature progress projection with source integrity status */
+        /** Read developer-only private feature progress projection with source integrity status */
         get: operations["getFeatureProgress"];
         put?: never;
         post?: never;
@@ -146227,7 +146227,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Owner browser session required; bearer tokens rejected */
+            /** @description Developer browser session required; bearer tokens rejected */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -146278,7 +146278,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Owner browser session or permitted source required */
+            /** @description Developer browser session or permitted source required */
             403: {
                 headers: {
                     [name: string]: unknown;

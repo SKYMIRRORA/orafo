@@ -31,12 +31,12 @@ type featureProjection struct {
 	TemplateSHA256 string          `json:"templateSha256"`
 }
 
-func featureOwner(w http.ResponseWriter, r *http.Request) bool {
+func featureDeveloper(w http.ResponseWriter, r *http.Request) bool {
 	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("Vary", "Cookie, Authorization")
 	ss, ok := Session(r)
-	if !ok || ss.Principal.UserID == "" || ss.Principal.WorkspaceID == "" || ss.Principal.Role != "owner" || ss.Principal.TokenScope != "" {
-		fail(w, r, domain.E("forbidden", "功能与进度仅工作室所有者登录后可读"))
+	if !ok || ss.Principal.UserID == "" || ss.Principal.WorkspaceID == "" || !ss.Developer || ss.Principal.TokenScope != "" {
+		fail(w, r, domain.E("forbidden", "功能与进度仅开发者登录后可读"))
 		return false
 	}
 	return true
@@ -141,7 +141,7 @@ func (s *Server) registerFeatureProgress(r chi.Router) {
 }
 
 func (s *Server) featureProgress(w http.ResponseWriter, r *http.Request) {
-	if !featureOwner(w, r) {
+	if !featureDeveloper(w, r) {
 		return
 	}
 	root, err := featureRoot()
@@ -159,7 +159,7 @@ func (s *Server) featureProgress(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) featureProgressSource(w http.ResponseWriter, r *http.Request) {
-	if !featureOwner(w, r) {
+	if !featureDeveloper(w, r) {
 		return
 	}
 	root, err := featureRoot()

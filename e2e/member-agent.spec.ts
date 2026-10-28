@@ -12,19 +12,19 @@ type Head = { id: string; personaId: string; title: string; revision: number; cr
 type Turn = { id: string; historyOrder: string; text: string; createdAt: string; proposals: []; run: Record<string, unknown> };
 const studio = (page: Page) => page.locator('.agent-studio');
 
-// The feature HTTP contract remains owner-session-only; developer access is independent.
+// Feature progress follows the explicit developer browser-session contract.
 function featureProgressResponse() {
   return { status: 'current', changedSources: [], snapshot: { generatedAt: clock, version: 'owned-feature-permission-fixture', modules: [], requirements: [], advances: [], changes: [], details: [], checks: [], sources: [] } };
 }
 
-test('an owner without developer access can open and read feature progress', async ({ page }) => {
-  const f = await prepare(page, { role: 'owner', developer: false, startPath: '/#home' });
+test('a developer without owner access can open and read feature progress', async ({ page }) => {
+  const f = await prepare(page, { role: 'editor', developer: true, startPath: '/#home' });
   let reads = 0;
   await page.route('**/api/v1/feature-progress', route => {
     expect(route.request().method()).toBe('GET'); reads++;
     return route.fulfill({ json: featureProgressResponse() });
   });
-  await expect(page.getByRole('button', { name: '开发者中心', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '开发者中心', exact: true })).toBeVisible();
   await page.getByRole('button', { name: '功能与进度', exact: true }).click();
   await expect(page).toHaveURL(/#features$/);
   await expect(page.getByRole('region', { name: '功能与进度', exact: true }).getByRole('textbox', { name: '搜索功能、编号或边界', exact: true })).toBeVisible();
@@ -35,14 +35,14 @@ test('an owner without developer access can open and read feature progress', asy
   expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
 });
 
-test('a developer who is not an owner cannot enter feature progress or read its API', async ({ page }) => {
-  const f = await prepare(page, { role: 'editor', developer: true, startPath: '/#home' });
+test('an owner without developer access cannot enter feature progress or read its API', async ({ page }) => {
+  const f = await prepare(page, { role: 'owner', developer: false, startPath: '/#home' });
   let reads = 0;
   await page.route('**/api/v1/feature-progress', route => {
     reads++;
-    return route.fulfill({ status: 403, json: { code: 'forbidden', message: '仅所有者登录会话可读取' } });
+    return route.fulfill({ status: 403, json: { code: 'forbidden', message: '仅开发者登录会话可读取' } });
   });
-  await expect(page.getByRole('button', { name: '开发者中心', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '开发者中心', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '功能与进度', exact: true })).toHaveCount(0);
   await page.goto('/#features');
   await expect(page).toHaveURL(/#home$/);

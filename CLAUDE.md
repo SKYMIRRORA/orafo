@@ -581,10 +581,16 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-28，R-1028-01/R-1021-09/R-1024-03：手动恢复apply须在散列、跨窗口锁及认证恢复等待后fresh核同一正文指纹；未保存稿变化时0apply、保原Run/command/accepted与新稿，不把DB CAS当本机未保存保护。真实App两case须保正控一次写回和旧包负红证据，专业/费用/已选维护顺序不扩。
 
-- 2026-10-28，R-1028-08/R-1021-09：e1已由另一端合线，正常保R07/7e/R19；features沿既有owner会话HTTP门修正入口/路由，不将候选developer假设当放权。成员pure/PG/live CI与真实142窗口、视觉/商业/实体ACK各列，原维护顺序保持。
+- 历史阶段（恢复R-1027-11原要求之前，不作现行权限），2026-10-28，R-1028-08/R-1021-09：e1已由另一端合线，正常保R07/7e/R19；features沿既有owner会话HTTP门修正入口/路由，不将候选developer假设当放权。成员pure/PG/live CI与真实142窗口、视觉/商业/实体ACK各列，原维护顺序保持。
 
-- 2026-10-28，R-1028-08/R-1021-09：features必须沿原owner会话HTTP门，sidebar/hash不能仅看developer；成员pure5/PG6/live1独立必跑，missing/skip/fail不得冒通过，原backend33/4/17不降。historyOrder用实际整轮序号，帮助新详情保原DOM/值与返回筛选；synthetic/live/Temporal/商业/共享/实体ACK分别留证。
+- 历史阶段（恢复R-1027-11原要求之前，不作现行权限），2026-10-28，R-1028-08/R-1021-09：features必须沿原owner会话HTTP门，sidebar/hash不能仅看developer；成员pure5/PG6/live1独立必跑，missing/skip/fail不得冒通过，原backend33/4/17不降。historyOrder用实际整轮序号，帮助新详情保原DOM/值与返回筛选；synthetic/live/Temporal/商业/共享/实体ACK分别留证。
 
 - 2026-10-28，R-1023-07已随固定6d615/f680技术上线：本聊天5GET与操作方DOM正例分列；原名单来源未知不补造批准、不从owner推developer，时点PID不作未来启停授权。源码/实际业务/作品质量与原费用/采用/unknown分别留证。
 
 - 2026-10-28，R-1021-09/R-1028-09：后到页面正常保留，新包要独立验，不能拿244/r6当e510/r7。提取真实topbar后浅树需展开真实组件，完整ARIA名按实际控件维护且保exact/保护断言；64项中已修G04与13缺口/5范围/7待验/38建议分列，不概括全完。原CLI维护顺序和费用/采用/unknown/实体接收不扩。
+
+- 2026-10-28，R-1027-11恢复：功能进度只给服务端显式developer浏览器会话，owner/套餐/Bearer不替代；页面、侧栏/hash、API/OpenAPI和两种身份正反必须一致。本轮不改developer名单或共享进程。旧244沿旧owner API的对齐仅历史，不冒用户改口。
+- 2026-10-28，R-1027-10恢复：首页/项目/灵感只留侧栏当前页帮助，具体功能与面板帮助保留；不能因提取StudioTopbar重新引入重复控件，原文/来源DOM/草稿与返回门保持。
+- 2026-10-28，R-1028-03/R-1028-04/R-1028-05/R-1028-06：旧WIP恢复须逐块保后到R08共享成员/深链与v2/7e保稿，保真正模型筛选/详情和分类上传增量。上传每个新await后核原身份/工程/节点/生命周期，原候选不自动采用；模型不造价目/密钥/延迟，不改原CAS/command回执。
+
+- 2026-10-28，R-1028-07恢复：首页默认本机/其他窗口草稿提示收起，只保失败可见；不得删除持久草稿/候选或改新建Dialog完整状态，读写/恢复仍按原身份与原ID。

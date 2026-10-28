@@ -7,8 +7,8 @@ export const memberTests = Object.freeze({
     'orafo/internal/creativeteam::TestMemberConversationPolicyOnlyRegisteredBoundedTools',
     'orafo/internal/harness::TestMemberBindingCannotExpandToolsMemoryOrReplacePrompt',
     'orafo/internal/harness::TestMemberHTTPRequiresDeveloperBeforeStorage',
-    'orafo/internal/httpapi::TestFeatureProgressOwnerSessionOnly',
-    'orafo/internal/httpapi::TestFeatureProgressDeveloperFlagDoesNotReplaceOwner',
+    'orafo/internal/httpapi::TestFeatureProgressDeveloperSessionOnly',
+    'orafo/internal/httpapi::TestFeatureProgressOwnerRoleDoesNotReplaceDeveloper',
   ],
   postgres: [
     'orafo/internal/harness::TestMemberConversationPGDurableRoleHistoryAndOriginalID',

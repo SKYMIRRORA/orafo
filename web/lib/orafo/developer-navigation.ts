@@ -23,10 +23,10 @@ export function developerHash(tool: DeveloperTool): string {
   return `#developer/${tool}`;
 }
 
-// Feature progress follows the existing owner-session API, independently of developer access.
-export function resolveFeaturesRoute(hash: string, owner: boolean): string | null {
+// Feature progress requires an explicit developer browser session; ownership does not grant it.
+export function resolveFeaturesRoute(hash: string, developer: boolean): string | null {
   if (hash.replace(/^#/, '') !== 'features') return null;
-  return owner ? '#features' : '#home';
+  return developer === true ? '#features' : '#home';
 }
 
 // Old bookmarks use the same gate as the center, including browser back/forward.

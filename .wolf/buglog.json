@@ -2,6 +2,218 @@
   "version": 1,
   "bugs": [
     {
+      "id": "capsule-short-line-skills-restore-20261028",
+      "timestamp": "2026-10-28T07:45:00.000Z",
+      "error_message": "用户说智能体描述太杂，要一句话，并把技能页还原成昨天的样子",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "卡片把岗位目录里的输入、输出和交接整段写了出来。技能页同一天被改成矮胶囊，标签挤到名字那一行。",
+      "fix": "卡片改成一句岗位说明，完整职责留在详情页。技能页卡片和分类栏回到 10-27 已提交的样子。工具和插件的名字同行标签保持。",
+      "tags": [
+        "R-1028-04",
+        "capsule",
+        "skills"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:45:00.000Z"
+    },
+    {
+      "id": "capsule-tags-title-row-20261028",
+      "timestamp": "2026-10-28T07:31:00.000Z",
+      "error_message": "用户说标签还是放胶囊里面，和胶囊名字同一行，放右上角",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "上一版把用途标签移到卡片边框下面，和名字分成了两截。",
+      "fix": "标签回到胶囊里，和名字同一行靠右。详情平时不占位置，划过或键盘焦点进入才出现在这一行最右。技能的使用和收藏仍在最右，标签排在它们左边。",
+      "tags": [
+        "R-1028-04",
+        "capsule",
+        "tags"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:31:00.000Z"
+    },
+    {
+      "id": "script-setter-tags-20261028",
+      "timestamp": "2026-10-28T04:11:00.000Z",
+      "error_message": "设定器的六项写着自动，不能多选",
+      "file": "web/components/canvas/script-setter.tsx",
+      "root_cause": "目标受众、角色、时代、看点、画风和结构只是展示，没有选项含义，也没有写进确认时的说明。",
+      "fix": "六项改成有上限的标签。确认时把含义写进原来的文字说明。集数只记篇幅，这一次仍只写一场分镜。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T04:11:00.000Z"
+    },
+    {
+      "id": "capsule-tags-outside-20261028",
+      "timestamp": "2026-10-28T04:12:00.000Z",
+      "error_message": "用户说详情两个字要鼠标划到卡片上才显示，标签不要在卡片里面，要在卡片外面",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "上一版把用途标签用绝对定位钉在胶囊内部底边，并为这一行留了 36 像素底内边距。详情胶囊一直画在右上角。",
+      "fix": "标签改成卡片下沿外面的同级元素，左对齐，六色保留。详情默认透明，指针停在卡片上或键盘焦点进入才显示。工具接入状态留在卡内。技能的使用和收藏一直显示。",
+      "tags": [
+        "R-1028-04",
+        "capsule",
+        "hover"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T04:12:00.000Z"
+    },
+    {
+      "id": "capsule-tags-20261028",
+      "timestamp": "2026-10-28T03:44:00.000Z",
+      "error_message": "用户说胶囊要优化，标签放左下角，高度合理，底下不要留太多空白，标签要多种颜色，技能页和其他页面一起改，分类间隔不要太大，顶栏要有设计感",
+      "file": "web/components/resource-tags.tsx",
+      "root_cause": "胶囊被最小高度撑到 132 像素，标签跟在说明后面，底下是空的。标签全是同一种灰。顶栏分类被拉得很开。",
+      "fix": "标签钉在胶囊左下角，高度贴住内容。用途标签按文字分成六色。技能、工具、插件和智能体一起改。顶栏收成一条分段轨，当前项用薄荷底。",
+      "tags": [
+        "R-1028-04",
+        "capsule",
+        "topbar"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:44:00.000Z"
+    },
+    {
+      "id": "developer-center-detail-20261028",
+      "timestamp": "2026-10-28T03:27:00.000Z",
+      "error_message": "用户说还没学到精髓，顶部要放类型选择，主内容不要挤在一边，角色和智能体要点进去才有详情页",
+      "file": "web/components/developer-agent-directory.tsx",
+      "root_cause": "顶栏只有一个 124 像素下拉，其余是空的。智能体详情是目录里的一块窄文，点卡片只改本地状态，地址不会留下这个角色。",
+      "fix": "六个类型在顶栏均分宽度。胶囊卡铺满主区域，点角色进入 #developer/agents/岗位，详情按技能详情字号分角色和智能体两栏。",
+      "tags": [
+        "R-1028-03",
+        "developer-center",
+        "detail"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:27:00.000Z"
+    },
+    {
+      "id": "script-setter-photo-20261028",
+      "timestamp": "2026-10-28T03:23:00.000Z",
+      "error_message": "用户说剧本设定器还是不够像",
+      "file": "web/components/canvas/script-setter-art.tsx",
+      "root_cause": "上一版用色块和简笔画面填圆形和卡片，和参考图里的摄影人像差得远。",
+      "fix": "七类各自换上摄影剧照。大圆、左侧卡片右侧和关键词小圆都裁同一张剧照。默认仍是古装国风。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:23:00.000Z"
+    },
+    {
+      "id": "developer-center-home-hero-20261028",
+      "timestamp": "2026-10-28T03:01:00.000Z",
+      "error_message": "用户要求好好看创作资源页面怎么设计的",
+      "file": "web/components/developer-center.tsx",
+      "root_cause": "上一版按首页做了大标题、一句说明和文字下划线。创作资源不是这样：顶栏一个安静下拉，正文直接是三列胶囊卡。",
+      "fix": "开发者工具改到顶栏下拉。智能体目录改成和技能卡同一套三列胶囊，点开才看岗位全文。",
+      "tags": [
+        "R-1028-03",
+        "developer-center",
+        "creation-resources"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:01:00.000Z"
+    },
+    {
+      "id": "developer-center-skin-20261028",
+      "timestamp": "2026-10-28T02:47:00.000Z",
+      "error_message": "开发者中心改完后用户说完全不行",
+      "file": "web/components/developer-center.css",
+      "root_cause": "只在原来的管理后台结构上覆盖颜色。各页仍有自己的标题、侧栏、三栏表和浅色卡片，和首页的一个标题加正文不一样。",
+      "fix": "外壳改成首页结构：当前工具一个标题、一句说明、文字切换。智能体先展示岗位职责，创作团队改为单栏，浅色紫面板从样式源里去掉。",
+      "tags": [
+        "R-1028-03",
+        "developer-center",
+        "layout"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T02:47:00.000Z"
+    },
+    {
+      "id": "script-setter-gap-20261028",
+      "timestamp": "2026-10-28T03:02:00.000Z",
+      "error_message": "剧本设定器和参考图差别太大",
+      "file": "web/components/canvas/script-setter.tsx",
+      "root_cause": "上一版把类型收成色块和文字圆，没有参考图里的预设卡、小圆头像、大圆画面、六枚设定和右下确认。",
+      "fix": "改成左右两张深色面板。左边七类卡片带画面，中间关键词配圆头像，大圆随类型换画面，圆上是融合题材。下面六项设定，左下开关，右下取消和确认。默认古装国风。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:02:00.000Z"
+    },
+    {
+      "id": "script-setter-layout-20261028",
+      "timestamp": "2026-10-28T02:49:00.000Z",
+      "error_message": "剧本生成的类型选择排版很挤，没有照着剧本设定器那张图",
+      "file": "web/components/canvas/script-setter.tsx",
+      "root_cause": "类型被收成脚本卡上的一排小标签，卡片本身又盖住旁边的节点。参考图是左右分栏的大设定面板。",
+      "fix": "空脚本改为打开剧本设定器。左边七类，中间关键词和圆形主区，下面四项设定，取消和确认。没选类型不能确认。不写爆款排行，不放参考图人像。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T02:49:00.000Z"
+    },
+    {
+      "id": "script-generator-type-20261028",
+      "timestamp": "2026-10-28T02:11:00.000Z",
+      "error_message": "剧本生成不能选类型，空脚本卡和输入条叠在一起",
+      "file": "web/components/canvas/node-prompt.tsx",
+      "root_cause": "空脚本只给一块「写下要生成的分镜脚本」，面板按高输入框贴在节点下，会盖住旁边的卡。类型分类只在剧本编辑器里。",
+      "fix": "选中空脚本后先选现有七类之一，再选最多三个关键词。补充收成一行。没选类型不能发送。脚本卡不再用大图标把三条尝试挤出画面。",
+      "tags": [
+        "R-1028-01",
+        "canvas",
+        "script"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T02:11:00.000Z"
+    },
+    {
+      "id": "duplicate-shell-help-20261027",
+      "timestamp": "2026-10-27T10:20:00.000Z",
+      "error_message": "首页、项目和灵感广场同时有侧栏「帮助」和顶栏「帮助」。",
+      "file": "web/app/page.tsx",
+      "root_cause": "外壳顶栏为 home/projects/explore 又放了一个 FunctionHelp，和侧栏 openCurrentHelp 打开同一篇当前说明。",
+      "fix": "去掉这三页顶栏的 FunctionHelp。侧栏「帮助」保留。各功能页对准具体操作的帮助按钮保留。",
+      "tags": [
+        "R-1027-10",
+        "help",
+        "ui",
+        "2026-10-27"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-27T10:20:00.000Z"
+    },
+    {
+      "id": "home-local-draft-notice-20261028",
+      "timestamp": "2026-10-28T09:11:00.000Z",
+      "error_message": "创作空间首页显示「草稿已保存在本机 · 同一浏览器重新打开可继续」和「另有 1 份窗口草稿，均已保留」。",
+      "file": "web/app/page.tsx",
+      "root_cause": "首页在没有保存失败时也挂上了本机草稿状态，另一份窗口草稿会再展开一行。",
+      "fix": "创作空间首页只在保存失败时显示草稿状态。草稿仍写入本机。新建对话框里的状态保留。",
+      "tags": [
+        "R-1028-07",
+        "draft",
+        "ui",
+        "2026-10-28"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:11:00.000Z"
+    },
+    {
       "id": "r1028-08-generated-merge-projection",
       "timestamp": "2026-10-28T10:44:00.872Z",
       "error_message": "Feature generator could not parse a snapshot containing unresolved Git conflict markers",
@@ -24186,6 +24398,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T12:22:49.672Z"
+    },
+    {
+      "id": "restored-requirement-readme-registration-20261028",
+      "timestamp": "2026-10-28T12:32:09.464Z",
+      "error_message": "Feature projection build correctly rejected restored R-1028-07 missing from README.",
+      "file": "README.md;AGENTS.md;CLAUDE.md;docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Seven real requirement rows were restored from14f while the initial text merge summary covered only a subset of their exact IDs.",
+      "fix": "Register every exact original ID and actual behavior in current entry points, preserving safety and deployment boundaries; rerun build/check rather than weaken projection guards. Next guard correctly required module association; bind all7 original requirements to their existing modules and reanchor only current actual table rows without changing operation progress. Preserve existing feature-progress requirement relationships (including R-1020-30) when updating the current permission prose; historical module links must not be dropped.",
+      "tags": [
+        "documentation",
+        "integration"
+      ],
+      "occurrences": 3,
+      "last_seen": "2026-10-28T12:33:41.340Z"
     }
   ]
 }

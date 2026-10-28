@@ -24,7 +24,7 @@ export type ProjectEditRecoveryStatus = {
 
 export type SyncDeps = {
   initial: { project: Project; index: SyncIndex };
-  transport: (command: PlannedCommand, index: SyncIndex) => Promise<CommandResult>;
+  transport: (command: PlannedCommand, index: SyncIndex, assertCurrent?: () => void) => Promise<CommandResult>;
   fetchSnapshot: () => Promise<Snapshot>;
   onRemote: (project: Project) => void;
   onSnapshot?: (snapshot: Snapshot) => void;
@@ -465,16 +465,21 @@ export class ProjectSync {
     }
   }
 
-  async ensureEntity(cardId: string) {
+  async ensureEntity(cardId: string, assertCurrent?: () => void) {
+    assertCurrent?.();
     if (this.recoveryHold) throw new Error("请先核对并明确保存本机恢复稿。");
     await this.flush();
+    assertCurrent?.();
     await this.turn(async () => {
+      assertCurrent?.();
       if (this.needsReload || this.indexIsStale()) await this.reload(false);
+      assertCurrent?.();
       const { virtual } = this.state.index;
       const command = cardId === virtual.script || cardId === virtual.shot ? createEntityCommand(this.state.project, cardId) : null;
       if (!command) return;
       this.needsReload = true;
-      await this.send(command);
+      await this.send(command, assertCurrent);
+      assertCurrent?.();
       await this.reload(false);
     });
   }
@@ -578,8 +583,9 @@ export class ProjectSync {
     return ![project.script, ...project.characters, ...project.scenes, ...project.shots].every((card) => known(card.id));
   }
 
-  private async send(command: PlannedCommand) {
+  private async send(command: PlannedCommand, assertCurrent?: () => void) {
     const assertWritable = () => {
+      assertCurrent?.();
       if (this.disposed) throw new Error("账号或工程范围已离开，未继续提交编辑。");
       if (this.blocked === 'auth') throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '请重新核对当前账号和工程。' });
     };
@@ -587,7 +593,7 @@ export class ProjectSync {
       assertWritable();
       const { index } = this.state;
       const ready = resolveExpected(index, planned);
-      const result = await this.deps.transport(ready, index);
+      const result = assertCurrent ? await this.deps.transport(ready, index, assertCurrent) : await this.deps.transport(ready, index);
       assertWritable();
       applyResult(index, ready, result);
     };

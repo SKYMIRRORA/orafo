@@ -95,7 +95,7 @@ export default function StudioHome(props: StudioHomeProps) {
   { name: '拉片复刻', art: 'timeline' },
  ];
  return <div className="new-studio-home concept-home studio-home-polish home-ia-v2">
-  {props.draftScope && (optionsDraft.snapshot.error || !!optionsDraft.snapshot.alternatives.length) && <EditorDraftStatus snapshot={optionsDraft.snapshot} onRestore={restoreOptions} />}
+  {props.draftScope && optionsDraft.snapshot.error && <EditorDraftStatus snapshot={{ ...optionsDraft.snapshot, alternatives: [] }} />}
   {primaryResume && <section className="home-primary-cta" aria-label="继续创作">
    <div className="home-primary-copy">
     <p className="home-primary-kicker">继续上次</p>

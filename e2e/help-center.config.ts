@@ -12,7 +12,7 @@ const dist = process.env.ORAFO_HELP_DIST ? path.resolve(process.env.ORAFO_HELP_D
 // handled by the browser fixture; unexpected requests are rejected there.
 export default defineConfig({
   testDir: '.',
-  testMatch: ['help-center.spec.ts', 'help-entry-navigation.spec.ts', 'help-context-navigation.spec.ts', 'asset-management-list.spec.ts', 'skill-loading.spec.ts', 'director-page-storage.spec.ts'],
+  testMatch: ['help-center.spec.ts', 'help-entry-navigation.spec.ts', 'help-context-navigation.spec.ts', 'asset-management-list.spec.ts', 'skill-loading.spec.ts', 'director-page-storage.spec.ts', 'canvas-upload-scope.spec.ts'],
   outputDir: `${evidence}/results`,
   reporter: [['line'], ['json', { outputFile: `${evidence}/results.json` }]],
   timeout: 60_000,

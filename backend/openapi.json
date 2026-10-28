@@ -348613,7 +348613,7 @@
             "description": "Authenticated session required"
           },
           "403": {
-            "description": "Owner browser session required; bearer tokens rejected"
+            "description": "Developer browser session required; bearer tokens rejected"
           },
           "503": {
             "description": "Projection unavailable"
@@ -348624,7 +348624,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Read owner-only private feature progress projection with source integrity status"
+        "summary": "Read developer-only private feature progress projection with source integrity status"
       }
     },
     "/feature-progress/source": {
@@ -348692,7 +348692,7 @@
             "description": "Authenticated session required"
           },
           "403": {
-            "description": "Owner browser session or permitted source required"
+            "description": "Developer browser session or permitted source required"
           },
           "404": {
             "description": "Unknown source"
