@@ -7,8 +7,9 @@ import (
 	"orafo/internal/data"
 )
 
-// The operator may force Secure when TLS terminates at a reverse proxy. Do
-// not infer transport security from client-controlled forwarding headers.
+// The operator must set ORAFO_COOKIE_SECURE=true when TLS terminates at a
+// reverse proxy. Do not infer transport security from client-controlled
+// Forwarded / X-Forwarded-Proto headers (there is no trusted-proxy gate).
 // Direct TLS always requires Secure, including in the local compatibility mode.
 func (s *Server) sessionCookie(r *http.Request, token string) *http.Cookie {
 	return &http.Cookie{

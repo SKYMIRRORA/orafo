@@ -42,12 +42,29 @@ func (s *Store) NeedsSetup(ctx context.Context) (bool, error) {
 	return n == 0, e
 }
 func (s *Store) Setup(ctx context.Context, name, password string) (Session, error) {
+	// Already-configured hosts must not pay bcrypt or open a setup transaction.
+	needs, e := s.NeedsSetup(ctx)
+	if e != nil {
+		return Session{}, e
+	}
+	if !needs {
+		return Session{}, domain.E("already_configured", "已完成账户初始化，请登录")
+	}
 	if len(password) < 10 || len(password) > 72 {
 		return Session{}, domain.E("invalid_argument", "密码需要 10–72 字节")
 	}
 	name = strings.TrimSpace(name)
 	if name == "" || len(name) > 100 {
 		return Session{}, domain.E("invalid_argument", "请输入显示名称")
+	}
+	key := strings.ToLower(name)
+	// Same window as login/invite: count before bcrypt so a burst cannot hash together.
+	allowed, e := s.claimLoginAttempt(ctx, key)
+	if e != nil {
+		return Session{}, e
+	}
+	if !allowed {
+		return Session{}, domain.E("rate_limited", "尝试次数太多，请十五分钟后再试")
 	}
 	hash, e := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if e != nil {
@@ -82,6 +99,9 @@ func (s *Store) Setup(ctx context.Context, name, password string) (Session, erro
 	if e != nil {
 		return Session{}, e
 	}
+	if _, e = tx.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key); e != nil {
+		return Session{}, e
+	}
 	if e = tx.Commit(ctx); e != nil {
 		return Session{}, e
 	}
@@ -97,6 +117,15 @@ func (s *Store) Register(ctx context.Context, name, password string) (Session, e
 	name = strings.TrimSpace(name)
 	if name == "" || len(name) > 100 {
 		return Session{}, domain.E("invalid_argument", "请输入显示名称")
+	}
+	key := strings.ToLower(name)
+	// Share the login/invite attempt window. Count before bcrypt.
+	allowed, e := s.claimLoginAttempt(ctx, key)
+	if e != nil {
+		return Session{}, e
+	}
+	if !allowed {
+		return Session{}, domain.E("rate_limited", "尝试次数太多，请十五分钟后再试")
 	}
 	hash, e := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if e != nil {
@@ -125,6 +154,9 @@ func (s *Store) Register(ctx context.Context, name, password string) (Session, e
 		return Session{}, e
 	}
 	if _, e = tx.Exec(ctx, `INSERT INTO memberships(id,workspace_id,user_id,role) VALUES($1,$2,$3,'owner')`, domain.ID(), wid, uid); e != nil {
+		return Session{}, e
+	}
+	if _, e = tx.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key); e != nil {
 		return Session{}, e
 	}
 	if e = tx.Commit(ctx); e != nil {

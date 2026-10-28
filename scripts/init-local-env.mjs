@@ -38,6 +38,9 @@ export function initLocalEnv({ force = false } = {}) {
     ORAFO_API_ADDR: "127.0.0.1:8790",
     ORAFO_ALLOWED_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174",
     ORAFO_DATA_DIR: dataDir,
+    // Local HTTP keeps Secure off. Production behind a TLS-terminating proxy must set true;
+    // the API does not trust client X-Forwarded-Proto / Forwarded headers.
+    ORAFO_COOKIE_SECURE: "false",
   };
   const studio = containerEnv("orafo-studio-api-1");
   const graphic = containerEnv("orafo-private-graphic-v31-20261011-api");
@@ -52,7 +55,7 @@ export function initLocalEnv({ force = false } = {}) {
     values[key] = value;
     models += 1;
   }
-  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n" + serializeEnvFile(values), { encoding: "utf8" });
+  writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n# ORAFO_COOKIE_SECURE=false keeps local HTTP cookies working; set true in production HTTPS / reverse-proxy deployments.\n" + serializeEnvFile(values), { encoding: "utf8" });
   return { created: true, models };
 }
 

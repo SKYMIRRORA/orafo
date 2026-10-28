@@ -13,6 +13,8 @@ npm run dev
 
 界面是 `http://localhost:5173`，接口是 `http://127.0.0.1:8790`。测试档用 `npm run dev:test`，数据库名换成 `orafo_test`，接口在 8791，网页在 5174。
 
+生产环境若由反向代理终止 TLS，宿主上的 API 进程必须设置 `ORAFO_COOKIE_SECURE=true`（本机 compose 仅起 PostgreSQL/Temporal，不代填该变量；也不要根据客户端 `X-Forwarded-Proto` 推断）。
+
 数据库只监听 `127.0.0.1:55432`，队列只监听 `127.0.0.1:7240`。PostgreSQL 18 的数据卷挂在 `/var/lib/postgresql`。素材文件在 `backend/.data/assets`，由 `ORAFO_DATA_DIR` 指向；没有配置 `ORAFO_S3_ENDPOINT` 时不使用对象存储。
 
 `node scripts/check-deploy.mjs` 会在 `npm run dev` 之前检查这份编排、镜像摘要和迁移文件名。它不启动容器。
