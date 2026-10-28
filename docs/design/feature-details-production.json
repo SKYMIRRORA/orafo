@@ -12934,6 +12934,132 @@
           "reason": "预览和工程导航必须保留原记录身份与授权范围。"
         }
       ]
+    },
+    {
+      "id": "D-SETTER-001",
+      "parentName": "剧本设定器语义与系统接线 R-1028-01",
+      "progress": "只定规则",
+      "basis": "2026-10-28 R-1028-01系统设计，尚未实施或部署；当前本地v1与拟议v2分别记录。",
+      "preconditions": [
+        "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
+      ],
+      "boundary": "仅设计；现有2组9项测试不证明本项可用。集数不扩调用，费用/采用/unknown保持。",
+      "title": "多标签语义解析与预览",
+      "intent": "将选择解析为人物/时空/主辅/结构轴约束。",
+      "inputs": [
+        "版本化目录、作者选择、人物与世界引用"
+      ],
+      "outputs": [
+        "零模型预览、字段缺项/冲突与自动来源"
+      ],
+      "acceptance": [
+        "标签不串人物；时代缺关系待补；未知ID/超限拒绝；结构跨轴组合。"
+      ],
+      "relations": [],
+      "source": {
+        "path": "docs/design/2026-10-28-剧本设定器.md",
+        "line": 80,
+        "anchor": "### 2. 多标签采用什么规则"
+      }
+    },
+    {
+      "id": "D-SETTER-002",
+      "parentName": "剧本设定器语义与系统接线 R-1028-01",
+      "progress": "只定规则",
+      "basis": "2026-10-28 R-1028-01系统设计，尚未实施或部署；当前本地v1与拟议v2分别记录。",
+      "preconditions": [
+        "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
+      ],
+      "boundary": "仅设计；现有2组9项测试不证明本项可用。集数不扩调用，费用/采用/unknown保持。",
+      "title": "保存设定版本与恢复私有草稿",
+      "intent": "正式设定可引用，私有草稿不覆盖节点聊天。",
+      "inputs": [
+        "原script范围、expected revision、专用purpose/envelope"
+      ],
+      "outputs": [
+        "一个正式briefRef与独立scope草稿"
+      ],
+      "acceptance": [
+        "立即刷新、多窗口晚ACK不丢新稿；主体隔离；旧修订回读能力实施核证。"
+      ],
+      "relations": [
+        {
+          "targetId": "D-SETTER-001",
+          "type": "required",
+          "reason": "正式设定须通过同目录与当前来源的严格解析。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-28-剧本设定器.md",
+        "line": 273,
+        "anchor": "### 10. 权威对象、版本与存储"
+      }
+    },
+    {
+      "id": "D-SETTER-003",
+      "parentName": "剧本设定器语义与系统接线 R-1028-01",
+      "progress": "只定规则",
+      "basis": "2026-10-28 R-1028-01系统设计，尚未实施或部署；当前本地v1与拟议v2分别记录。",
+      "preconditions": [
+        "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
+      ],
+      "boundary": "仅设计；现有2组9项测试不证明本项可用。集数不扩调用，费用/采用/unknown保持。",
+      "title": "单场写作冻结输入与原任务恢复",
+      "intent": "原单场Runtime固定设定，不用新标签改旧Run。",
+      "inputs": [
+        "原briefRef、来源、原请求ID、单场范围"
+      ],
+      "outputs": [
+        "原Run/Attempt快照、普通文稿或冲突结果"
+      ],
+      "acceptance": [
+        "旧prepare不能代表新设定；失响查原ID；20集仍一次单场；回写核scope/全文/设定。"
+      ],
+      "relations": [
+        {
+          "targetId": "D-SETTER-002",
+          "type": "required",
+          "reason": "执行引用精确正式修订，不依赖页面字符串。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-28-剧本设定器.md",
+        "line": 347,
+        "anchor": "### 11. 从点击到结果使用的完整事务"
+      }
+    },
+    {
+      "id": "D-SETTER-004",
+      "parentName": "剧本设定器语义与系统接线 R-1028-01",
+      "progress": "只定规则",
+      "basis": "2026-10-28 R-1028-01系统设计，尚未实施或部署；当前本地v1与拟议v2分别记录。",
+      "preconditions": [
+        "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
+      ],
+      "boundary": "仅设计；现有2组9项测试不证明本项可用。集数不扩调用，费用/采用/unknown保持。",
+      "title": "专业写作与制作继承设定约束",
+      "intent": "同一人物/世界/揭示约束进入候选、采用和制作。",
+      "inputs": [
+        "结构化原稿或受限初始化、固定设定与完整finding"
+      ],
+      "outputs": [
+        "专业修稿/完整复验/CAS采用与镜头制作来源"
+      ],
+      "acceptance": [
+        "draft不能直接专业采用；真实锚点与语义分验；零隐式媒体；文字不当视听通过。"
+      ],
+      "relations": [
+        {
+          "targetId": "D-SETTER-003",
+          "type": "sequence",
+          "reason": "原单场是先行纵向切片；专业链另需适配和原工序批准，不是必须先调用一次普通生成。"
+        }
+      ],
+      "source": {
+        "path": "docs/design/2026-10-28-剧本设定器.md",
+        "line": 424,
+        "anchor": "### 14. 后端与下游模块各做什么"
+      }
     }
   ]
 }
