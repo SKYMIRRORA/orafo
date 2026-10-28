@@ -77,6 +77,28 @@ jobs:
         run: |
           node e2e/contact-auth.build.mjs
           npx playwright test --config e2e/contact-auth.config.ts
+      - name: Verify original feedback receipts and contact configuration in the ordinary App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_SUPPORT_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_SUPPORT_EVIDENCE: ${{ runner.temp }}/orafo-help-support/feedback
+          ORAFO_SUPPORT_BROWSER: chromium
+        run: npx playwright test --config e2e/support-feedback.config.ts
+      - name: Verify help context return and unsent drafts in the same production App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_HELP_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_HELP_EVIDENCE: ${{ runner.temp }}/orafo-help-support/help
+          ORAFO_HELP_BROWSER: chromium
+        run: npx playwright test --config e2e/help-center.config.ts
+      - name: Preserve failed help and support browser receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: help-support-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-help-support
+          if-no-files-found: ignore
+          retention-days: 7
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20

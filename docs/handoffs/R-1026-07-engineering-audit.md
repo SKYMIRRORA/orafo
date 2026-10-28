@@ -30,7 +30,7 @@
 
 依赖修复依据：[Vite官方Windows路径公告](https://github.com/vitejs/vite/security/advisories/GHSA-fx2h-pf6j-xcff)、[PostCSS官方公告](https://github.com/postcss/postcss/security/advisories/GHSA-fxqj-rqcc-2cmp)、[Zod实际修复](https://github.com/colinhacks/zod/commit/a0ebf97)。使用Zod4正式入口，不能退回未修的v3兼容实现。公告以本轮实时audit为准。
 
-当前分别集成CLI/MCP、G5原结果溯源、专业知识/记忆三条仍缺主线成果；旧professional分支的审核/返工实现不能覆盖最新R02，须保previous_artifact、独审finding及完整返工闭环。交互竞态已复现、修复中。系统设计见[工程质量规则](../design/2026-10-26-engineering-quality.md)。
+首轮调查时CLI/MCP、G5原结果溯源、专业知识/记忆三条尚待整合，现均已有主线交付与后续固定证据，不能继续列成当前缺失。旧professional实现仍不得覆盖R02原问题/完整复验语义；后到迁移/依赖/投递与会话修复按最新交接和实际提交分开核。系统设计见[工程质量规则](../design/2026-10-26-engineering-quality.md)。
 
 ## 历史分支补查
 

@@ -1527,3 +1527,5 @@ budget_tokens: 2000
 
 
 - [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
+
+- [2026-10-28 R09/R19] Activity保留DOM不保留effect；同scope回显不能清dirty设置或偷偷换成最新CAS revision，未完成read才补读。外层HTTP await围栏不足以覆盖内部authRecovery，caller须传window-current给新assertCurrent，未知POST与已明确401拒绝分开。原help25严格保稿/零写断言应随真实bootstrap/target草稿和控件维护，不能为绿忽略PUT或删缺失入口。sourceCommit必须实际含成果，开工祖先另记；并发fetchCAS目标已相同须独立核ref，不删锁/强推。

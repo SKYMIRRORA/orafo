@@ -88,7 +88,7 @@ export class SupportFeedbackJournal {
     });
     this.current();
     let value: unknown;
-    try { value = await this.request().request('POST', '/support/feedback', input); this.current(); }
+    try { value = await this.request().request('POST', '/support/feedback', input, undefined, { assertCurrent: this.current }); this.current(); }
     catch (cause) {
       this.current();
       // These explicit refusals have no business effect. Conflicts, unreadable
@@ -110,7 +110,7 @@ export class SupportFeedbackJournal {
     this.current();
     const id = requestId ?? pending?.input.requestId;
     if (!uuid(id)) throw new Error('请填写原反馈请求编号。');
-    const response = await this.request().request('GET', `/support/feedback/requests/${id.toLowerCase()}`); this.current();
+    const response = await this.request().request('GET', `/support/feedback/requests/${id.toLowerCase()}`, undefined, undefined, { assertCurrent: this.current }); this.current();
     const item = feedback(row(response)?.item, this.session.user.id);
     if (item.requestId !== id.toLowerCase()) throw new Error('查询回执不属于原请求，原编号继续保留。');
     let retained = !readable;
@@ -121,14 +121,14 @@ export class SupportFeedbackJournal {
     this.current(); return { item, retained };
   }
   async list() {
-    this.current(); const value = row(await this.request().request('GET', '/support/feedback')); this.current();
+    this.current(); const value = row(await this.request().request('GET', '/support/feedback', undefined, undefined, { assertCurrent: this.current })); this.current();
     if (!value || !Array.isArray(value.items) || value.items.length > 100 || typeof value.truncated !== 'boolean') throw new Error('本人反馈列表无法核对，请重新读取。');
     const items = value.items.map(item => feedback(item, this.session.user.id));
     if (new Set(items.map(item => item.id)).size !== items.length || new Set(items.map(item => item.requestId)).size !== items.length) throw new Error('本人反馈列表含重复回执，请重新读取。');
     return { items, truncated: value.truncated };
   }
   async contacts() {
-    this.current(); const value = row(await this.request().request('GET', '/support/contact')); this.current();
+    this.current(); const value = row(await this.request().request('GET', '/support/contact', undefined, undefined, { assertCurrent: this.current })); this.current();
     const email = (input: unknown) => typeof input === 'string' && (input === '' || input.length <= 254 && /^[^\s<>?#\r\n]+@[^\s<>?#\r\n]+$/.test(input));
     if (!value || !email(value.email) || !email(value.businessEmail)) throw new Error('联系渠道暂时无法核对，请重新读取。');
     return { email: value.email as string, businessEmail: value.businessEmail as string };

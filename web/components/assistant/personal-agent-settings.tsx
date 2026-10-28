@@ -22,6 +22,7 @@ export type PersonalAgentSettingsProps = { namespace: string | null; projectId?:
 export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }: PersonalAgentSettingsProps) {
  const authoring = usePersonalCommandJournal(namespace);
  const epoch = useRef(0);
+ const initializedScope = useRef<string | null>(null);
  const submittedProfileId = useRef<string | null>(null);
  const submittedMemoryId = useRef<string | null>(null);
  const submittedMemoryEditors = useRef(new Map<string, MemoryEditor>());
@@ -60,9 +61,19 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  };
  useEffect(() => {
   const token = ++epoch.current;
-  submittedProfileId.current = null; submittedMemoryId.current = null; submittedMemoryEditors.current.clear();
-  setProfile(null); setName(''); setInstructions(''); setMemories([]); setMemoryEditor(emptyMemoryEditor()); setForgetting(null); setMemoryError(''); setMemoryReadError(''); setNotice(''); setLegacy(null); setLegacyError(''); setProfileSaving(false); setMemorySaving(false);
-  if (namespace && authoring.scopeKey) { void loadProfile(token, true); void loadMemories(token); }
+  const identity = JSON.stringify([namespace, authoring.scopeKey]), changed = initializedScope.current !== identity;
+  initializedScope.current = identity;
+  // Activity reconnects effects when returning from help. Keep this frame's
+  // unsaved text and its original CAS revision; only a real scope change resets it.
+  if (changed) {
+   submittedProfileId.current = null; submittedMemoryId.current = null; submittedMemoryEditors.current.clear();
+   setProfile(null); setName(''); setInstructions(''); setMemories([]); setMemoryEditor(emptyMemoryEditor()); setForgetting(null); setMemoryError(''); setMemoryReadError(''); setNotice(''); setLegacy(null); setLegacyError('');
+  }
+  setProfileSaving(false); setMemorySaving(false);
+  if (namespace && authoring.scopeKey) {
+   if (changed || !profile || profileLoading) void loadProfile(token, changed || !profile);
+   if (changed || memoriesLoading) void loadMemories(token);
+  }
   else { setProfileLoading(false); setMemoriesLoading(false); }
   return () => { epoch.current++; };
  }, [namespace, authoring.scopeKey]);

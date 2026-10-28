@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T09:03:23.604Z",
+  "updatedAt": "2026-10-28T09:22:56.791Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2056,11 +2056,43 @@
     },
     {
       "ref": "refs/remotes/origin/codex/login-binding-404-20261028",
-      "commit": "eca748b7a4b8f32b0c4ce1f87b04e6f98cbcb5a7",
+      "commit": "0a49c968c240f2861958501b75f0e3546da758b0",
       "disposition": "retain",
-      "reason": "新并行任务仅新增check-contact-auth脚本/夹具及package命令，尚未整合其部署/文档收口。原负责人继续处理；本轮仅确认三文件范围，不冒代码深审/实际API已验、不接管共享服务，不整包合入。后续HEAD前进须重新核。",
-      "reviewedAt": "2026-10-28T07:32:25.539Z",
-      "handoff": "docs/handoffs/R-1026-08-user-management.md"
+      "reason": "Complete candidate reviewed: readonly checker,23 local HTTP tests, package command and documentation; no backend interface fix. Keep active author probe/actual404 followup and original-source473b delivery history separate. Do not infer restored runtime endpoints, real sending or shared acceptance.",
+      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/creative-team-final-check-20261028",
+      "commit": "a98c74f4f12d942859db3fd7bdc19b5323024f13",
+      "disposition": "integrated",
+      "reason": "28-path full increment reviewed against8517: nine runtime Web paths and four tests are real session/HTTP/original-operation fixes, with no new API, migration or private682 dependency. Normal merge preserves later R08/contact fixes. Optional assertCurrent is bound by R19; injected custom HTTP callers retain their separate enforcement boundary. Author4654/17 evidence and new96/39 combination evidence remain separate.",
+      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
+      "commit": "3eeae7bb5262659eaf74cd21e0daa2daa8ffef44",
+      "disposition": "integrated",
+      "reason": "Complete ten documentation/projection paths reviewed againsteec2 and normally merged. Preserve private backup/restore/supervisor/ACL coordination facts and sole lifecycle operator; no public runtime implementation or shared activation is inferred.",
+      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/somart-symbols-20261028",
+      "commit": "50694ea1102ed81d7baa35251c1a44da0f48a556",
+      "disposition": "integrated",
+      "reason": "All39 media/document/projection paths reviewed;18PNG match manifest bytes/SHA/dimensions. Preserve newest feedback on13-15 and16/17 proposals, with all old rounds. Byte evidence is not visual approval, an application brand change or legal clearance.",
+      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/deploy-writing-bridge-20261028",
+      "commit": "83333f4b5180aef577ced9ef5f11f4b1cf39e4a9",
+      "disposition": "retain",
+      "reason": "Full five-commit increment reviewed: two product Go paths, three budget tests and a selector CSS change are real candidates, not deployment-only metadata. Retain249aeaf4/ffcd4022/1cca candidates under the original author active freeze and unique CLI window. Original approved6Run/25requests/4096output/7800points remains scoped; no shared deployment, global cash guard or new budget approval is claimed.",
+      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     }
   ],
   "tasks": [
@@ -2072,10 +2104,10 @@
       "machine": "当前电脑",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/handoffs/R-1027-03-code-standard.md",
-      "nextAction": "推送后另一台 fetch，核对用户价值说明与梦绘星图评阅稿已在 master。图标仍待评阅，不换 UI。",
+      "nextAction": "实际成果C已按Git对象纠正，开工基线另留交接；当前主线已包含文件。后续交付D须真实含同sourceCommit+handoff任务记录，再由两实体端签收，不把本机两标签当两机或把已入库材料重复提交。",
       "updatedAt": "2026-10-27T08:25:00.000Z",
       "reviewBy": "2026-11-03T08:25:00.000Z",
-      "sourceCommit": "a7511c17035f5c048197345d6d54e20172b66fa6",
+      "sourceCommit": "397b8e50ff767a68cba8326489df6415627c1dec",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2089,10 +2121,10 @@
       "machine": "当前电脑",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/handoffs/R-1027-03-code-standard.md",
-      "nextAction": "推送后另一台在独立目录 fetch，核对 master 含代码规范与本交接，再写接收收据。不要把旧脏工作区覆盖到这份主线。",
+      "nextAction": "实际成果C已按Git对象纠正，开工基线另留交接；当前主线已包含文件。后续交付D须真实含同sourceCommit+handoff任务记录，再由两实体端签收，不把本机两标签当两机或把已入库材料重复提交。",
       "updatedAt": "2026-10-27T08:20:00.000Z",
       "reviewBy": "2026-11-03T08:20:00.000Z",
-      "sourceCommit": "4329fba1e4d602b5f3965bab00b71bab251ed344",
+      "sourceCommit": "a7511c17035f5c048197345d6d54e20172b66fa6",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2161,7 +2193,7 @@
       "machine": "当前电脑/对应部署机",
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
-      "nextAction": "P0：签收私有C4候选manifest194bbe65...，Go1.26.10/xnet0.60/API-worker实际C4 buildinfo、CLI805及资源74已核。保现122/head138，不含139/140。跨聊天协调直接授权仍待用户回复；获授权后交唯一维护人以fresh身份/备份/原unknown及数据保护审新计划，再实际切换和回读。旧stable最后仍Go1.26.4。 2026-10-27新公告补充：C4源码net0.60及html.Parse已被GO-2026-6860证明可达，旧0可达只属当时；不得沿旧候选安全标签签收。原唯一维护人先重备含net0.62与必要依赖的新候选、实际buildinfo/manifest/新扫描，再按既有审批及数据/unknown保护接续，原候选不自动覆盖。",
+      "nextAction": "P0沿已获统一协调的唯一CLI窗口接续：旧C4=c91/net0.60只是公告前历史候选，不得按旧安全标签签收。当前公共源含net0.62必要依赖和完整只读filename/checksum证明；按R02/R14最新tuple重备实际二进制/manifest/扫描及139/140恢复预演，保原数据/Run/unknown再切换。原实际运行版本、新候选准备与最终apply/稳定/双身份/业务链分别留证，不由源码绿替代。",
       "updatedAt": "2026-10-28T03:32:08.141Z",
       "sourceCommit": "c91f0523382dcd1610515cd3354c8c30a2d5db7e",
       "visibility": {
@@ -2175,15 +2207,15 @@
       "state": "active",
       "owner": "原CLI/MCP任务",
       "machine": "当前电脑",
-      "branch": "refs/heads/codex/cli-mcp-redesign-20261026",
+      "branch": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "616为当前已装历史；C4私有CLI805包含新短锁/原生ACL竞态与计时上界，待安全窗口升级。全功能主线CLI817与新139/140后端组合分别验，旧安装/握手不冒新包已启用。 已接489的R14维护保护与实际基线前进，616已安装历史/C4安全候选/817全功能组合分别核。唯一维护人先保actualR05最新10源，三方合knowledge-library并补help-url干净发布闭包，重做fresh122/before/还原/新精确计划，统一窗口后至少60秒稳定、双身份/data after与R25两链。旧ed0/6a6a49/b2ec不可复用；v3/Sup3/新账号未启用，private helper回执不当公共Git实现。",
-      "updatedAt": "2026-10-27T05:58:31.707Z",
+      "nextAction": "已审接3ee维护文档，保原616已安装历史；原CLI仍唯一共享生命周期/迁移/apply操作者，按R02/R07当前tuple做fresh备份、隔离恢复139/140和完整新组合，旧监督器计划/旧C4不能复用。准备、实际切换、至少60秒稳定/双身份/业务链分开留证，本任务不接管或凭私有记录推定已上线。",
+      "updatedAt": "2026-10-28T09:22:56.791Z",
       "sourceCommit": "616ea1e96e16b9f87b4fee6beb229ef224897ec8",
       "visibility": {
         "required": true
       },
-      "reviewBy": "2026-10-28T03:22:50.358Z"
+      "reviewBy": "2026-10-29T09:22:56.865Z"
     },
     {
       "id": "personal-menu-delivery",
@@ -2216,7 +2248,7 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "10-28用户授权主站部署、保功能数据及方案到原稿采用整链验收，并授权协调CLI/R07。保原源码交付9b622/D01c8；从eec2d815冻结候选，CLI唯一共享生命周期/139与140显式迁移/apply。先完整备份恢复预演、保实际前端与原Run/unknown/账本，再主站验证；真实App/API/PG隔离测试并行，商业模型须按精确报价确认。另一实体电脑ACK/其他专业媒体/自动调度仍独立待证。",
+      "nextAction": "原9b622/D01c8源码桥已交付。用户已批准本轮新虚构剧本6收费Run/最多25请求/4096输出/7800积分，并授权统一协调CLI/R07；不重复询问同范围。唯一CLI负责共享生命周期/139与140显式迁移/apply，先fresh备份恢复及原数据/unknown保护，再按每个原prepare预算和Run逐笔核验；失败停下不扩费用。83333分支另有249aeaf4累计预算候选/ffcd4022边界测试/1cca选择器，仍由原作者冻结验证、review retain，不冒公共main已采纳或全局金额闸门已实现。另一实体ACK/其他媒体/自动调度仍独立。",
       "updatedAt": "2026-10-28T06:53:20.000Z",
       "sourceCommit": "9b622e9b38a8887ea2c53c3bb0899a87870af28e",
       "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485",
@@ -2384,14 +2416,14 @@
     {
       "id": "email-phone-login",
       "requirement": "R-1026-09",
-      "state": "completed",
+      "state": "active",
       "owner": "本轮登录功能代理",
       "machine": "当前电脑",
-      "branch": "refs/heads/codex/r1026-login-methods",
+      "branch": "refs/remotes/origin/codex/login-binding-404-20261028",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本轮设计、实现、固定树验收与GitHub master交付完成，默认双关闭；正式运行由部署者配置发送服务、受控部署，再由管理员明确启用并验收真实投递。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
-      "updatedAt": "2026-10-27T05:14:49.386Z",
-      "reviewBy": "2026-11-03T04:16:17.768Z",
+      "nextAction": "原473b/D130源码交付保持；当前实际绑定404另由原作者active核查。新0a49只读checker/23测试候选已全面审阅retain，当前没有后端接口修复，不冒绑定通道恢复或真实投递通过；等待唯一CLI兼容窗口与真实API验收，默认双关闭、本人绑定/管理员启用及原未知范围保持。",
+      "updatedAt": "2026-10-28T09:22:56.791Z",
+      "reviewBy": "2026-10-29T09:22:56.865Z",
       "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
       "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f",
       "requiredReceivers": [
@@ -2405,7 +2437,7 @@
       "state": "active",
       "owner": "R07创作团队整合 / CLI唯一发布 / R25业务验收",
       "machine": "当前共享运行机",
-      "branch": "refs/heads/codex/creative-team-final-check-20261028",
+      "branch": "refs/remotes/origin/codex/creative-team-final-check-20261028",
       "handoff": "docs/handoffs/R-1023-07-creative-team-center.md",
       "sourceCommit": "e18925dc5788f2d56f5f4f78f28ca58f4d65724f",
       "requiredReceivers": [
@@ -2415,21 +2447,28 @@
       "visibility": {
         "required": true
       },
-      "updatedAt": "2026-10-28T08:20:28.087Z",
-      "reviewBy": "2026-10-29T07:17:08.144Z",
-      "nextAction": "本轮最终源码验证为全Web4654项通过、0失败、3项原条件跳过，Studio、完整最终类型和标准构建通过；17项隔离认证浏览器回归通过，0跳过/重试/flaky/错误。两个独立复核无剩余阻断；9个运行时路径与4个测试逐SHA冻结，原失败与红例保留。共享主站最终就绪、部署后角色入口及R25/R02业务链仍由统一窗口另验，本聊天0主站业务请求/0数据库动作/0模型调用。 最小补丁交R02逐hunk合actual，原后到WIP保留；CLI唯一apply，R25待explicit frontend-ready后串行验收，尚不填页面就绪。"
+      "updatedAt": "2026-10-28T09:22:56.791Z",
+      "reviewBy": "2026-10-29T09:22:56.865Z",
+      "nextAction": "本轮已正常整合a98九运行源/四测试，原e189普通本地入口与后到R08保持；新增session/auth/HTTP原ID围栏及R19窗口assertCurrent有同组合96单元/39App与完整npm证据。新源码交付指针在最终冻结后登记，原共享CLI发布/R25/R02业务验收仍待，不借作者旧4654或私有682候选冒部署。"
     },
     {
       "id": "support-feedback-current-ui",
       "requirement": "R-1021-19",
-      "state": "queued",
-      "owner": "待认领",
-      "machine": "待认领",
-      "branch": "refs/remotes/origin/master",
+      "state": "active",
+      "owner": "本轮R09/R03集成与R19前端/隔离验收",
+      "machine": "DESKTOP-N1GVQUH独立工作树",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/R-1021-19-help-support.md",
-      "nextAction": "只窄接现行HelpCenter的站内反馈/本人回执/原requestId恢复/联系分流，复用既有API和数据；保R11阅读检索与新UI，不合旧SupportCenter整页/样式。先固定普通UI接收和当前权限/未知恢复验收，不代旧384历史为本轮已验，不操作共享服务。",
-      "updatedAt": "2026-10-28T02:56:45.673Z",
-      "reviewBy": "2026-11-04T02:56:45.673Z"
+      "nextAction": "本轮R19普通UI已窄接并完成同包14反馈/联系+25帮助、16单元及真实PG/HTTP验证；新会话/HTTP guard已合，保原requestId/身份/窗口/草稿，unknown只GET、无外发。待本轮最终源码/文档交付与准确CI后由原唯一CLI窗口做共享兼容发布；实际页面、用户视觉与两机ACK另列。",
+      "updatedAt": "2026-10-28T09:18:01.374Z",
+      "reviewBy": "2026-10-29T09:18:01.375Z",
+      "visibility": {
+        "required": true
+      },
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     },
     {
       "id": "migration-readonly-integrity",
@@ -2467,7 +2506,7 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/somart-symbols-20261028",
       "handoff": "docs/handoffs/R-1020-39-brand-icon.md",
-      "nextAction": "用户评阅本日13–15；选图后再做矢量与实际小尺寸，任务分支待串行整合主线，不换UI。",
+      "nextAction": "已审接完整18PNG及manifest的SHA/尺寸和原话来源。用户最新认为15笔画多、13/14意义不直观；16眼睛镜头、17相机展开待评阅，13–15为历史，不换应用UI或母版，不将字节证明当视觉认可/相似风险结论。",
       "updatedAt": "2026-10-28T08:00:00.000Z",
       "reviewBy": "2026-11-04T08:00:00.000Z",
       "sourceCommit": "43e889f758cbba01b205e4ca53c4e8ec28e39831",

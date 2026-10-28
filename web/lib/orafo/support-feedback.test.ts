@@ -3,7 +3,7 @@ import { SupportFeedbackJournal, emptySupportDraft, normalizeSupportInput, parse
 import { operationSlotFake } from './browser-operation-slots.test-support';
 import { BrowserOperationSlotUnavailable } from './browser-operation-slots';
 import { activateSessionScope, clearSessionScope } from './session-scope';
-import { OrafoApiError } from './http';
+import { createHttp, OrafoApiError } from './http';
 import type { Session } from './types';
 
 const session: Session = { role: 'viewer', user: { id: '11111111-1111-4111-8111-111111111111', name: '本人', role: 'viewer' }, workspace: { id: '22222222-2222-4222-8222-222222222222', name: '当前工作室', role: 'viewer' }, csrfToken: 'fixture' };
@@ -79,10 +79,20 @@ describe('typed original support feedback', () => {
     activateSessionScope({ ...session, user: { ...session.user, id: id } }); activateSessionScope(session);
     release({ item: stored(original) }); await expect(waiting).rejects.toThrow('窗口已变化'); expect(f.values.size).toBe(1); expect(f.request).toHaveBeenCalledTimes(1);
   });
+  it('retiring a feedback window during authentication recovery cannot dispatch another POST', async () => {
+    const fake = operationSlotFake(); let live = true, resume!: (value: boolean) => void, recovering!: () => void;
+    const started = new Promise<void>(resolve => { recovering = resolve; }), recovery = new Promise<boolean>(resolve => { resume = resolve; });
+    const fetcher = vi.fn(async (_path: RequestInfo | URL, init?: RequestInit) => new Response(JSON.stringify(fetcher.mock.calls.length === 1 ? { code: 'unauthorized', message: '本次发送在业务受理前被拒绝' } : { item: stored(JSON.parse(String(init?.body))) }), { status: fetcher.mock.calls.length === 1 ? 401 : 201, headers: { 'Content-Type': 'application/json' } }));
+    const http = createHttp({ guardSessionScope: true, fetchImpl: fetcher, recoverUnauthorized: () => { recovering(); return recovery; } }); http.setCsrf(session.csrfToken);
+    const lock = async <T,>(_name: string, current: () => void, action: () => Promise<T>) => { current(); return action(); };
+    const journal = new SupportFeedbackJournal(session, () => live, { slots: fake.slots, http, lock });
+    const outcome = journal.submit(draft).catch(cause => cause); await started; live = false; resume(true); await outcome;
+    expect(fetcher).toHaveBeenCalledTimes(1); expect(fake.values.size).toBe(1);
+  });
   it('manual original-ID lookup stays read-only even when local persistence is unavailable', async () => {
     const request = vi.fn(async () => ({ item: stored(normalizeSupportInput({ ...draft, requestId: id })) }));
     const journal = new SupportFeedbackJournal(session, () => true, { slots: { read: async () => { throw new BrowserOperationSlotUnavailable(); }, compareAndSet: vi.fn() }, http: { request: request as never } });
-    expect((await journal.recover(id)).retained).toBe(true); expect(request.mock.calls[0]).toEqual(['GET', `/support/feedback/requests/${id}`]);
+    expect((await journal.recover(id)).retained).toBe(true); expect(request.mock.calls[0]).toEqual(['GET', `/support/feedback/requests/${id}`, undefined, undefined, { assertCurrent: expect.any(Function) }]);
   });
   it('rejects foreign-author or repeated list rows and accepts only received status', async () => {
     const item = stored(normalizeSupportInput({ ...draft, requestId: id }));

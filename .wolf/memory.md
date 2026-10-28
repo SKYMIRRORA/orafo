@@ -1635,3 +1635,5 @@ description: chronological action log per session, consolidated weekly
 | 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
 
 | 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
+
+| 09:22 | R09/R03继续：R19普通入口、CI四认证、会话源整合、帮助两产品缺口及现行记录/真实成果C纠错 | docs/handoffs/2026-10-28-code-document-alignment.md; support-feedback; personal-agent-settings; creative-tools | 171Node/385CLI4skip/4670Web3skip+Studio、39App/96专项/8PGHTTP、类型构建通过；共享/ACK另列，准确Git/CI随后 | ~28000 |

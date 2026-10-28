@@ -554,3 +554,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 
 - 2026-10-28，R-1023-07会话防丢接续：原岗位配置/双来源/本地工具已合主线，不重放旧682/96包；会话换代不得将原pending误记rejected或用新身份发旧请求。独立最小修复，CLI唯一共享发布，原费用/采用/unknown与后到WIP保持。
+
+- 2026-10-28，R-1021-09/R-1024-03/R-1021-19继续：当前HelpCenter反馈/联系窄接复用原API，原ID/IDB冻结/CAS、窗口与会话围栏保持，未知只GET、不自动外发。帮助往返保未保存协作偏好和原revision，专用材料帮助入口不丢；四认证PG另接CI保原33/3m。sourceCommit用实际成果，不用开工祖先；同范围6Run/25请求/4096输出/7800积分已批准，不重复询问或扩费用，CLI唯一共享窗口不接管。

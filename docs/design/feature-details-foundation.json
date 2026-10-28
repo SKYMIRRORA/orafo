@@ -9407,14 +9407,15 @@
         "当前owner、原套餐准入，先核同ID规范意图"
       ],
       "acceptance": [
-        "同ID并发仅一份secret，失效不续命，旧链接不能重取"
+        "同ID并发仅一份secret，失效不续命，旧链接不能重取",
+        "邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "backend/internal/data/members.go",
-        "line": 249,
-        "anchor": "func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int, clientRequestID ...string) (domain.Row, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 60,
+        "anchor": "- 邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。"
       },
       "relations": [
         {
@@ -9440,14 +9441,15 @@
         "当前owner且可写凭据，原密钥额度和规范输入一致"
       ],
       "acceptance": [
-        "hash不返回，元数据不是原secret；本人列表不冒工作室总额度"
+        "hash不返回，元数据不是原secret；本人列表不冒工作室总额度",
+        "本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "backend/internal/data/auth.go",
-        "line": 273,
-        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 61,
+        "anchor": "- 本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。"
       },
       "relations": [
         {
@@ -9506,14 +9508,15 @@
         "原密码/尝试限制/席位/一次性邀请均有效"
       ],
       "acceptance": [
-        "existing错名不注册，new已有名不复用，旧不传兼容；密码不持久化"
+        "existing错名不注册，new已有名不复用，旧不传兼容；密码不持久化",
+        "邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "backend/internal/data/members.go",
-        "line": 367,
-        "anchor": "func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, password, accountMode string) (Session, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 62,
+        "anchor": "- 邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。"
       },
       "relations": [
         {
@@ -9566,14 +9569,15 @@
         "当前session scope活动，写互斥且同channel旧读失效"
       ],
       "acceptance": [
-        "不同channel初读不相互取消，retire全失效，旧结果不清新记录"
+        "不同channel初读不相互取消，retire全失效，旧结果不清新记录",
+        "每次打开使用独立frame和Dialog生命周期；旧关闭/保存/初读回调不得关掉或清空后继窗口，当前pending仍可主动关闭。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "每次打开使用独立frame和Dialog生命周期；旧关闭/保存/初读回调不得关掉或清空后继窗口，当前pending仍可主动关闭。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "web/lib/orafo/account-access-state.ts",
-        "line": 53,
-        "anchor": "export class AccountAccessFence {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 63,
+        "anchor": "- 每次打开使用独立frame和Dialog生命周期；旧关闭/保存/初读回调不得关掉或清空后继窗口，当前pending仍可主动关闭。"
       },
       "relations": []
     },
@@ -9789,7 +9793,7 @@
       "id": "D-SUPPORT-003",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "提交站内问题反馈",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "提交站内问题反馈",
       "inputs": [
         "冻结的原requestId、类型/标题/正文与可选联系/工程"
@@ -9798,13 +9802,13 @@
         "同原请求的站内受理记录"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "普通App提交前持久冻结原ID与正文，缺锁/存储时0POST；成员撤权/切号/窗口退休不能迟到派发或清新marker，真实PG/HTTP幂等和同包App通过。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
         "line": 84,
@@ -9816,22 +9820,22 @@
       "id": "D-SUPPORT-004",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "查看本人的反馈回执",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "查看本人的反馈回执",
       "inputs": [
-        "当前成员和本人/owner明确读取范围"
+        "当前工作室和当前本人；owner管理API不作为普通列表入口"
       ],
       "outputs": [
         "限当前授权范围的回执与truncated标记"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "普通App只读本人当前工作室最新100条received回执，truncated明确非全量；未知响应不伪造解决状态，owner管理视图仍未开放。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
         "line": 133,
@@ -9843,7 +9847,7 @@
       "id": "D-SUPPORT-005",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "按原请求核对未知受理结果",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "按原请求核对未知受理结果",
       "inputs": [
         "当前工作室、作者与原requestId"
@@ -9852,13 +9856,13 @@
         "原记录或明确不可核对，不自动重发"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "未知只GET原requestId；404/409保留原marker和正文，不自动换ID或重发，旧身份/窗口回调不能改变后继操作。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
         "line": 168,
@@ -9870,7 +9874,7 @@
       "id": "D-SUPPORT-006",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "按真实配置分流联系",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "按真实配置分流联系",
       "inputs": [
         "当前服务配置的支持/商务邮箱"
@@ -9879,13 +9883,13 @@
         "已配置渠道或明确空配置"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "普通App只呈真实email/businessEmail，空配置不造渠道；mailto仅显式点击，隔离验收0外发，不据此声称真实邮件送达。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/httpapi/support_feedback.go",
         "line": 60,
