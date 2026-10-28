@@ -65,10 +65,13 @@ export default function PersonalCenter(props: Props) {
    <nav className="personal-menu" aria-label="个人中心功能">
     <button type="button" aria-label="个人中心" onClick={()=>go(props.onAccount??props.onSettings)}><UserRound/><span>个人中心</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" onClick={()=>go(props.onManage)}><ReceiptText/><span>订阅与订单</span><ChevronRight className="personal-chevron"/></button>
-    <button type="button" disabled><Gift/><span>权益兑换</span><small>暂未开放</small></button>
     <div className="personal-mode" title="目前仅支持深色外观"><Moon/><span>模式切换</span><div aria-label="当前使用深色外观" className="personal-mode-switch"><Sun/><span><Moon/></span></div></div>
-    <button type="button" disabled><Stamp/><span>AI 水印设置</span><small>暂未接入</small></button>
-    <button type="button" disabled><Plug/><span>ORAFO Plugin</span><small>暂未接入</small></button>
+    <details className="personal-upcoming">
+     <summary>即将推出</summary>
+     <button type="button" disabled><Gift/><span>权益兑换</span><small>暂未开放</small></button>
+     <button type="button" disabled><Stamp/><span>AI 水印设置</span><small>暂未接入</small></button>
+     <button type="button" disabled><Plug/><span>ORAFO Plugin</span><small>暂未接入</small></button>
+    </details>
     <button type="button" aria-label="创作动态" onClick={()=>go(props.onNotifications)}><Activity/><span>创作动态</span><ChevronRight className="personal-chevron"/></button>
     <button type="button" aria-label={props.messageUnread?`消息，${props.messageUnread} 条未读`:'消息'} onClick={()=>go(props.onMessages)}><Mail/><span>消息</span>{(props.messageUnread??0)>0&&<em className="personal-message-count">{props.messageUnread!>99?'99+':props.messageUnread}</em>}<ChevronRight className="personal-chevron"/></button>
     <button type="button" aria-label="帮助与反馈" onClick={()=>go(props.onHelp)}><HelpCircle/><span>帮助与反馈</span><ChevronRight className="personal-chevron"/></button>

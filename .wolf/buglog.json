@@ -23920,6 +23920,78 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T11:48:37.970Z"
+    },
+    {
+      "id": "r1028-09-audit-operation-coverage",
+      "timestamp": "2026-10-28T11:44:18.268Z",
+      "error_message": "模块尚未拆到具体操作：全页面设计完整性核查 R-1028-09",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "Added the audit module before registering its concrete operations.",
+      "fix": "Registered three bounded operations for baseline, per-page audit and progress delivery; regenerate/check projections.",
+      "tags": [
+        "docs",
+        "feature-progress",
+        "audit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:44:18.268Z"
+    },
+    {
+      "id": "r1028-09-review-refinements",
+      "timestamp": "2026-10-28T11:47:07.299Z",
+      "error_message": "Audit report required more than two edits for coverage, exact evidence and a newly fetched UI delta; docs link inventory initially excluded untracked new files.",
+      "file": "docs/design/2026-10-28-page-design-audit.md",
+      "root_cause": "Source and runtime were intentionally separate; peer QA narrowed approximate source claims and a subsequent upstream UI commit changed the homepage.",
+      "fix": "Rechecked b96d delta, changed homepage finding to remaining duplicate optimization, classified canvas button as create-action information architecture, fixed paths/lines/coverage claims, staged new documents and reran docs check to zero links.",
+      "tags": [
+        "audit",
+        "peer-review",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:47:07.299Z"
+    },
+    {
+      "id": "late-main-page-css-eof-20261028",
+      "timestamp": "2026-10-28T11:53:38.423Z",
+      "error_message": "Merged upstream diff whitespace check found extra EOF blank lines in two new CSS files.",
+      "file": "web/components/studio-home-sections.css;web/components/studio-library.css",
+      "root_cause": "New upstream stylesheet extraction retained a redundant final blank line.",
+      "fix": "Preserve every CSS declaration and normalize only the terminal blank line; rerun whitespace and fresh combined UI checks.",
+      "tags": [
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:53:38.423Z"
+    },
+    {
+      "id": "late-main-plan-branch-drift-20261028",
+      "timestamp": "2026-10-28T11:53:38.423Z",
+      "error_message": "Fresh88-head readback succeeded, then dynamic plan check correctly reported own unpushed branch and advanced R07 branch.",
+      "file": "docs/development/plan.json",
+      "root_cause": "Concurrent upstream and R07 delivery moved after the previous reviewed snapshot; local244 source was not yet delivered.",
+      "fix": "Preserve the failure and all pending receiver/visibility warnings. Review actual full increments, normal-merge current main, classify R07 and deliver normally before claiming0block.",
+      "tags": [
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:53:38.423Z"
+    },
+    {
+      "id": "audit-helper-path-preflight-20261028",
+      "timestamp": "2026-10-28T11:53:38.423Z",
+      "error_message": "Read-only inspection referenced a delivery helper in the active tree instead of its recorded frozen-tree path.",
+      "file": ".local/tooling",
+      "root_cause": "Inspection command used the wrong helper location.",
+      "fix": "No files or credentials changed. Use the already recorded absolute frozen-tree helper path for actual GitHub status calls.",
+      "tags": [
+        "integration",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:53:38.423Z"
     }
   ]
 }

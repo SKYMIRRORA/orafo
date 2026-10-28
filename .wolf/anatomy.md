@@ -1836,3 +1836,6 @@
 - `scripts/member-agent-live-ci.mjs` / `e2e/member-agent-live.server.mjs` — Fresh explicit owned loopback Go/PG/production-App fixture lifecycle, stripped provider env, private credentials and served-asset proof.
 - `web/components/agent-studio.tsx` / `.css` / `assistant/member-target-picker.tsx` — Shared member config/chat/professional surface and explicit project/object picker; main source has142-dependent backend counterpart.
 - `backend/internal/harness/member_conversations.go` / `member_children_test.go` / `backend/internal/creativeteam/conversation.go` — Frozen developer member definition/history/registered-tool policy and original child-parent permission boundaries.
+
+- `docs/design/2026-10-28-page-design-audit.md` — R-1028-09全页覆盖、64项设计缺口/建议/待验与18工具审查边界 (~9000 tok)
+- `docs/handoffs/R-1028-09-page-design-audit.md` — 最新源码逐页审计交接、真实验证/Git收据及下一步 (~1000 tok)
