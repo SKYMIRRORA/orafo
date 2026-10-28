@@ -1,3 +1,4 @@
+import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from 'zod';
 import { api, OrafoApiError, type Http } from './http';
 import { parseTeamCatalog, type TeamRef } from './creative-team-center';
@@ -69,7 +70,7 @@ const same = (left: unknown, right: unknown) => JSON.stringify(canonical(left)) 
 const samePin = (left: unknown, right: unknown) => { if (left === undefined || right === undefined) return left === right; const l = projectMemoryPinSchema.safeParse(left), r = projectMemoryPinSchema.safeParse(right); return l.success && r.success && l.data.id === r.data.id && l.data.digest === r.data.digest; };
 function directPinMatches(pin: unknown, selections: { pin: { id: string; digest: string }; inherited: boolean }[] | undefined) { const direct = (selections ?? []).filter(value => !value.inherited); return pin === undefined ? direct.length === 0 : direct.length === 1 && samePin(pin, direct[0].pin); }
 const scopeKey = (scope: AgentRunScope) => [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId, scope.personaId].map(encodeURIComponent).join(':');
-const rejected = (error: unknown) => error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
+const rejected = (error: unknown) => error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status);
 export const agentRunError = (error: unknown) => error instanceof Error ? error.message : '原任务暂时无法读取，请保留当前要求。';
 export function agentExecutionBounds(policy: AgentRunPolicy) {
   const limits = Object.fromEntries(Object.entries(professionalTextLimits).map(([key, value]) => [key, Math.min(value, policy.limits[key as keyof typeof policy.limits])])) as z.infer<typeof limitsSchema>;
@@ -85,13 +86,15 @@ export class DeveloperAgentRunClient {
   private readonly storage: Store | undefined;
   private readonly key: string;
   private busy = false;
+  private operationGuard: (() => void) | null = null;
+  private readonly enforceSession: boolean;
   constructor(readonly scope: AgentRunScope, private readonly options: { current: () => AgentRunScope | null; authorize: () => Promise<boolean>; onDenied?: () => void; http?: Pick<Http, 'request'>; storage?: Store }) {
     for (const [key, value] of Object.entries(scope)) if (key === 'personaId' ? !/^[a-z][a-z0-9_]*$/.test(value) : !uuid.safeParse(value).success) throw invalid();
-    this.http = options.http ?? api;
+    this.enforceSession = !options.http; this.http = options.http ?? sessionOperationHttp(scope,()=>this.operationGuard);
     try { this.storage = options.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { /* Reads remain possible. Dispatch requires a reliable journal. */ }
     this.key = `orafo:developer-agent-run:v1:${scopeKey(scope)}`;
   }
-  private current() { if (!this.options.current() || scopeKey(this.options.current()!) !== scopeKey(this.scope)) throw new AgentRunnerError('identity', '当前账号、工程或岗位已变化，原操作身份与要求保留。'); }
+  private current() { this.operationGuard?.(); if (!this.options.current() || scopeKey(this.options.current()!) !== scopeKey(this.scope)) throw new AgentRunnerError('identity', '当前账号、工程或岗位已变化，原操作身份与要求保留。'); }
   private readLocal(key: string) { try { return this.storage?.getItem(key) ?? null; } catch { throw noStorage(); } }
   private writeLocal(key: string, text: string) { try { if (!this.storage) throw noStorage(); this.storage.setItem(key, text); if (this.storage.getItem(key) !== text) throw noStorage(); } catch { throw noStorage(); } }
   draft() { this.current(); const text = this.readLocal(this.key + ':draft'); if (text === null) return null; try { return draftSchema.parse(JSON.parse(text)); } catch { throw noStorage(); } }
@@ -117,14 +120,15 @@ export class DeveloperAgentRunClient {
     if (!same(this.operations().find(row => row.id === operation.id), operation)) throw noStorage();
   }
   private query() { return new URLSearchParams({ projectId: this.scope.projectId, branchId: this.scope.branchId }).toString(); }
-  private async request<T>(method: 'GET' | 'POST', path: string, body?: unknown, headers?: Record<string, string>, extra?: { keepalive?: boolean }): Promise<T> {
+  private async request<T>(method: 'GET' | 'POST', path: string, body?: unknown, headers?: Record<string, string>, extra?: Parameters<Http['request']>[4]): Promise<T> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     this.current();
-    try { const value = await this.http.request<T>(method, path, body, headers, extra); this.current(); return value; }
-    catch (error) { if (error instanceof OrafoApiError && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
+    try { const value = await this.http.request<T>(method, path, body, headers, extra); guard(); this.current(); return value; }
+    catch (error) { guard(); this.current(); if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
   }
-  private async exclusive<T>(work: () => Promise<T>) { if (this.busy) throw pending(); this.busy = true; try { return await work(); } finally { this.busy = false; } }
+  private async exclusive<T>(work: () => Promise<T>) { if (this.busy) throw pending(); const guard=captureSessionOperation(this.scope,this.enforceSession); guard(); this.operationGuard=guard; this.busy = true; try { return await work(); } finally { this.busy = false; this.operationGuard=null; } }
   private drama() {
-    const http: Pick<Http, 'request'> = { request: async <T>(method: Parameters<Http['request']>[0], path: string, body?: unknown, headers?: Record<string, string>, extra?: { keepalive?: boolean }) => {
+    const http: Pick<Http, 'request'> = { request: async <T>(method: Parameters<Http['request']>[0], path: string, body?: unknown, headers?: Record<string, string>, extra?: Parameters<Http['request']>[4]) => {
       if (method !== 'GET' && method !== 'POST') throw invalid();
       return this.request<T>(method, path, body, headers, extra);
     } };
@@ -144,11 +148,13 @@ export class DeveloperAgentRunClient {
     return raw;
   }
   async createReviewSource(execution: AgentRunExecution, artifactId: string): Promise<AgentRunReviewSource> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     if (this.scope.personaId !== 'episode_writer' || execution.run.state !== 'succeeded' || !execution.results.some(row => row.artifactId === artifactId)) throw invalid();
     const source: AgentRunReviewSource = { projectId: this.scope.projectId, branchId: this.scope.branchId, targetId: this.scope.targetId, planId: execution.admission.planId, artifactId, producerTaskId: execution.admission.taskId, producerGeneration: execution.admission.generation, producerRunId: execution.admission.runId, inputDigest: execution.admission.inputDigest };
-    await this.readReviewPlan(source); return source;
+    await this.readReviewPlan(source); guard(); return source;
   }
   handoffOperations(admission: AgentRunAdmission): DramaOperation[] {
+    this.current();
     return this.drama().operations().filter(row => row.kind === 'handoff' && row.planId === admission.planId && row.request.recipientTaskId === admission.taskId && row.request.recipientGeneration === admission.generation);
   }
   async completeReviewHandoff(admission: AgentRunAdmission, source: AgentRunReviewSource) {
@@ -162,8 +168,9 @@ export class DeveloperAgentRunClient {
     });
   }
   async recoverHandoff(admission: AgentRunAdmission, operation: DramaOperation) {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     if (!this.handoffOperations(admission).some(row => row.id === operation.id && row.request.commandId === operation.id)) throw invalid();
-    return this.drama().recover(operation);
+    const value=await this.drama().recover(operation); guard(); return value;
   }
   private policyValue(raw: unknown): AgentRunPolicy {
     const value = policySchema.safeParse(raw);
@@ -241,6 +248,7 @@ export class DeveloperAgentRunClient {
     });
   }
   async execution(admission: AgentRunAdmission): Promise<AgentRunExecution> {
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard();
     const [planRaw, runRaw] = await Promise.all([this.request('GET', `${AGENT_RUN_BASE}/plans/${admission.planId}`), this.request('GET', `/runtime/runs/${admission.runId}`)]);
     const parsed = planSchema.safeParse(planRaw), run = runSchema.safeParse(runRaw); if (!parsed.success || !run.success) throw invalid();
     const plan = parsed.data, s = this.scope;
@@ -254,6 +262,6 @@ export class DeveloperAgentRunClient {
       if (!result.success || result.data.taskType !== `professional.${s.personaId}` || result.data.inputDigest !== admission.inputDigest) throw invalid();
       results.push({ artifactId: artifact.id, result: result.data });
     }
-    return { admission, run: run.data, task, results, reports };
+    guard(); return { admission, run: run.data, task, results, reports };
   }
 }

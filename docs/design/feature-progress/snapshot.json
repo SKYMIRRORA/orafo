@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-28T09:46:30.548Z",
+  "generatedAt": "2026-10-28T10:06:42.281Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "998859e3de2834dd35bfc207b6a875035b747099967f0770c148c82b0ed59046"
+      "sha256": "135a15c7cee21f547380c76746fcac2497b97ce68681388cc04c1f7ad11fa65a"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "04524cab75e912bd7cd0ff68bc07d723229b815d0ed8ed5b7bfd9883a5874a12"
+      "sha256": "de6e8d5682ba91dca8b759fcd1a383ab6784fae12cbacf9df79054bda980b58d"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "21345beb38b4f5c93a9aa5f428136addb3b00bfa63705438064d01023c6bbd50"
+      "sha256": "65b168581b23985efdbf31d4f51f6581e065e1a67c316ccb4cfbb4ba5a213ed9"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "00c1c10ae3e536931145f97fbb42be4098fdccb5c65881407c5f707ec3a23ca6"
+      "sha256": "dec7ed0e0a596858823d6617b2c00152972a401712c74f9a029a46518eb5a03b"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -2605,10 +2605,10 @@
       "id": "R-1026-02",
       "date": "10-26",
       "group": "范围、文档和交付",
-      "requirement": "认真设计工程智能体优化；沿检查开发、继续、合并更新及10-27继续搞完，10-28明确部署主站、保原功能数据并完整验方案到原稿采用，授权协调CLI/R07",
+      "requirement": "认真设计工程智能体优化；沿检查开发、继续、合并更新及10-27继续搞完，10-28明确部署主站、保原功能数据并完整验方案到原稿采用，授权协调CLI/R07；已批六收费Run/25请求/4096输出/7800积分",
       "progress": "有边界",
       "review": null,
-      "boundary": "17册及实施附册已接循环/来源/补读/恢复、有限计划、事项与固定人评候选。普通文字面板专业方案/独审/原finding返工/完整复验→原生episode.revise→script.recheck→原稿CAS人工采用已源码交付。10-28从eec2d815准备兼容部署，CLI唯一启停/迁移/apply，先冻结actual前端、完整备份和139/140恢复预演，再主站整链；真实App/API/PG隔离证明并行，不冒商业模型品质。新普通流程仍限相容结构化剧本双岗，旧专业守developer；费用、采用、unknown与私有范围保持，商业调用精确确认、其他专业媒体/通用调度/团队Experiment单列。实际结果见固定交接。",
+      "boundary": "17册及实施附册已接循环/来源/补读/恢复、有限计划、事项与固定人评候选。普通文字面板专业方案/独审/原finding返工/完整复验→原生episode.revise→script.recheck→原稿CAS人工采用已源码交付。10-28主库已124/head140，原数据/资产经备份预演和实核；隔离实际App/API/PG六子Run18次loopback、一次采用/原IDGET恢复、空块元数据布局和三宽已过。最终6d615/V6及static997正由唯一CLI窗口上线，真实MiniMax品质/主站整链仍待，隔离不冒商业通过；现有v1保，新v2/141另窗。新普通流程仍限已启用相容结构化双岗，旧专业守developer；费用、采用、unknown与私有范围保持，其他专业媒体/通用调度/团队Experiment单列。实际结果见当前验收。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 39

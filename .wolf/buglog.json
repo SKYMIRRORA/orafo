@@ -2,106 +2,147 @@
   "version": 1,
   "bugs": [
     {
-      "id": "contact-deadline-before-cancellation-callback-20261028",
-      "timestamp": "2026-10-28T07:28:59.415Z",
-      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
-      "file": "backend/internal/contactdelivery/service.go; service_test.go",
-      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
-      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
+      "id": "integration-buglog-buffer-and-shell-continuation-20261028",
+      "timestamp": "2026-10-28T09:20:00.000Z",
+      "error_message": "An unpushed local CLI merge included JSON conflict markers after execFileSync git show exceeded its default buffer and the shell continued to git add/commit.",
+      "file": ".wolf/buglog.json; local merge helper",
+      "root_cause": "The resolver used Node's default one MiB maxBuffer for an expanded buglog and the sequence did not stop on the nonzero native command.",
+      "fix": "Preserve all original Git stages; reconstruct the earlier merge from its two valid parents and merge-base, then merge R07 by stable IDs with explicit simultaneous-edit rejection. Use32MiB and separate dependent commands. Both merges have zero simultaneous ID conflicts;1488 records retained before this entry. Rebuild generated projections, parse JSON, reject markers and validate plan before commit/push. No shared source or deployed artifact used the broken local merge.",
       "tags": [
-        "R-1026-08",
-        "contactdelivery",
-        "deadline",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:28:59.415Z"
-    },
-    {
-      "id": "script-setter-delivery-record-checkpoint-20261028",
-      "timestamp": "2026-10-28T07:12:33.871Z",
-      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
-      "file": "docs/development/plan.json",
-      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
-      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
-      "tags": [
-        "R-1028-01",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:12:33.871Z"
-    },
-    {
-      "id": "r08-delivery-pointer-precedes-source-record-20261028",
-      "timestamp": "2026-10-28T07:06:42.124Z",
-      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
-      "file": "docs/development/plan.json",
-      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
-      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
-      "tags": [
-        "R-1026-08",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:06:42.124Z"
-    },
-    {
-      "id": "r08-lifecycle-inert-control-fixture-20261028",
-      "timestamp": "2026-10-28T07:01:44.407Z",
-      "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
-      "file": "e2e/account-access-lifecycle.spec.ts",
-      "root_cause": "Radix correctly makes the background inert; the fixture control was intentionally outside the real modal.",
-      "fix": "Invoke that fixture button original DOM handler, preserving real modal behavior. Preserve draft failures separately; final fixed F source yields4 actual retired-callback failures and2 passing controls, current source6/6. No product/timeout relaxation.",
-      "tags": [
-        "R-1026-08",
-        "fixture"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:01:44.407Z"
-    },
-    {
-      "id": "r08-generated-merge-read-buffer-20261028",
-      "timestamp": "2026-10-28T07:01:44.407Z",
-      "error_message": "Owned merge resolver exceeded Node default child-process buffer reading the generated HTML; premature generator checks still saw conflict markers.",
-      "file": ".local/user-management-followup/resolve-8517.mjs",
-      "root_cause": "Generated projection exceeds1MiB default maxBuffer; later dependent shell commands were not gated on resolver success.",
-      "fix": "Bound the fixed-path Git read at16MiB, rerun the idempotent resolution and invoke each dependent regeneration/check only after preceding success. No source/remote/shared tree mutation from failed read.",
-      "tags": [
-        "R-1026-08",
+        "R-1026-02",
+        "integration",
         "tooling"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-28T07:01:44.407Z"
+      "last_seen": "2026-10-28T09:20:00.000Z"
     },
     {
-      "id": "r08-retired-dialog-closes-successor-20261027",
-      "timestamp": "2026-10-28T03:49:46.364Z",
-      "error_message": "A captured retired root/saved-close callback can close the successor account window and discard its one-time content.",
-      "file": "web/components/account-access.tsx",
-      "root_cause": "Scope identity alone did not distinguish each open lifetime; old callback could still invoke the parent close handler.",
-      "fix": "Separate every open frame and primitive lifetime, reject retired closes and preserve current pending close. Two actual component red paths become green; frozen F ordinary App12 repeats passed, so this is not proof of the single Linux failure cause.",
+      "id": "writing-bridge-candidate-get-adopt-proof-divergence-20261028",
+      "timestamp": "2026-10-28T09:12:00.000Z",
+      "error_message": "The real ordinary six-stage App completed all six candidates, but GET projected the native independently reviewed candidate ineligible because its original native finding set was empty.",
+      "file": "backend/internal/harness/drama_agents_candidates_http.go; backend/internal/data/drama_candidate_review.go",
+      "root_cause": "GET required len(findingIDs)>0 while the canonical adopter already supports the strictly verified first-generation reviewed-writing-plan implementation without invented native findings.",
+      "fix": "Fixed in6d615: GET reuses the canonical adopter full source/read/review/patch proof in an RW transaction taking original row locks without command reservation or business writes. Fixed knowledge-ref refusals alone preserve the existing ineligible projection; authorization, SQL and transport errors propagate. Final PG2top12sub including6 authority faults passed79.747s with0skip/fail;20 classification controls passed. The same six-success browser schema then committed exactly1adoption/1script.save, recovered its original ID after a lost ACK, and passed a59.6s GET-only reopen with no extra Run or provider request.",
       "tags": [
-        "R-1026-08",
-        "lifecycle"
+        "R-1026-02",
+        "real-app",
+        "canonical-proof",
+        "get"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-28T03:49:46.364Z"
+      "last_seen": "2026-10-28T09:12:00.000Z"
     },
     {
-      "id": "r08-ci-cumulative-httpapi-budget-20261027",
-      "timestamp": "2026-10-28T03:49:46.364Z",
-      "error_message": "F completed32 of33 mandatory PG top-level tests before httpapi hit its unchanged3m package timeout.",
-      "file": ".github/workflows/code-quality.yml",
-      "root_cause": "Real expiry test began149.619s into a cumulative HTTP package run; one subcase passed, the next was interrupted by the package deadline without an assertion failure.",
-      "fix": "Keep3m per invocation and all33 required receipts with zero skips; execute expiry alone and append JSON to the existing final verifier. Preserve F failure and require exact new-head full CI.",
+      "id": "acceptance-candidate-reader-fixture-status-20261028",
+      "timestamp": "2026-10-28T09:10:00.000Z",
+      "error_message": "A new PG negative test tried to inject read status denied and was rejected by CHECK23514 before its intended assertion.",
+      "file": "backend/internal/harness/drama_writing_plan_bridge_pg_test.go",
+      "root_cause": "The fixture used a status outside the real pending/succeeded/failed contract; this was a test construction error, not a production candidate proof bypass.",
+      "fix": "Use the real failed status with a nonempty error, then restore succeeded/null; preserve the table CHECK and original red log. Rerun qualification separately.",
       "tags": [
-        "R-1026-08",
-        "CI"
+        "R-1026-02",
+        "fixture",
+        "pg-check"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-28T03:49:46.364Z"
+      "last_seen": "2026-10-28T09:10:00.000Z"
+    },
+    {
+      "id": "writing-bridge-review-inherited-pin-budget-20261028",
+      "timestamp": "2026-10-28T08:38:49.000Z",
+      "error_message": "The sixth real ordinary UI script.recheck prepare returned a valid HTTP200 snapshot with three steps, but the client classified it unknown and did not show confirmation.",
+      "file": "web/lib/orafo/drama-production.ts",
+      "root_cause": "An independent native review correctly inherits the writing-plan provenance pin. The client treated every nonempty pin as an episode.revise bridge, incorrectly expecting six steps and, after admission, two reviewed_writing_plan_v1 handoffs instead of its original candidate_for_review. This provenance marker never grants another task's budget or tool lane.",
+      "fix": "Qualify the six-step budget, prepared policy comparison and dual-plan handoff selection by episode.revise. Preserve inherited raw pin and safe three-ID journal metadata, existing session guards and native review/adoption requirements. Real snapshot DTO and role cases passed116 tests; the original prepare was recovered through production default session guards and a real ordinary GET only, with no new Run/generation/provider/adoption/save. Final fresh six-stage actual-App validation is separate.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "provenance",
+        "budget",
+        "original-id"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:38:49.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-native-optional-proposal-null-20261028",
+      "timestamp": "2026-10-28T07:54:00.000Z",
+      "error_message": "The first same-schema native tail read all three real sources, then exhausted its six steps after native submit argument rejection.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The positive loopback supplier sent replacesProposalId:null for every submit. Professional tools allow null, while native patch/review tools permit an omitted optional string but reject null. The production schema gate correctly rejected the fixture payload before proposal persistence. The in-process fixture exited on blocked outcome without emulating Temporal's later state transition, leaving that old Run running in its retained schema.",
+      "fix": "Omit the empty optional key only for native fixture submits and validate every positive fixture tool argument through the existing actual operation schema before emitting a reply. Keep Runtime gates and six-step cap unchanged, retain the old four successes and failed native outcome/rows without redispatch, and start a separately identified fresh ordinary full-App chain. Do not describe the failed in-process outcome as a proven Temporal terminal transition.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "native-schema",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:54:00.000Z"
+    },
+    {
+      "id": "drama-coordinator-single-call-limit-applied-to-aggregate-20261028",
+      "timestamp": "2026-10-28T07:38:05.000Z",
+      "error_message": "After four actual App professional generations at 4096 output tokens per call, the same plan rejected native episode.revise admission with DRAMA_PLAN_LIMIT even though the approved call allocation was within32.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "The non-executing drama parent sums the per-call ceilings of explicitly admitted generations, including replaced generations. It incorrectly validated this aggregate through Budget.Validate, whose16384 limit belongs to a single provider call. Old HTTP/PG fixtures used1024 per generation and did not reach the defect; mocked App replies did not execute this parent admission.",
+      "fix": "Use a dedicated drama coordination allocation validator only at existing-plan admission. Keep the original scalar bounds, zero media, total32 steps and bounded aggregate of approved steps times16384; retain Budget.Validate, child eight-step admission and exact per-item approvals. Real PG red then3top10sub green proved fifth/sixth admissions, unchanged four original Runs, idempotent same-command replay, original-child dispatch through pause/resume/Reconcile and rejection past32. Full actual App recovery and fresh six-stage validation are tracked separately.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "budget",
+        "original-identity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:38:05.000Z"
+    },
+    {
+      "id": "writing-bridge-report-selector-mobile-intrinsic-width-20261028",
+      "timestamp": "2026-10-28T07:30:19.000Z",
+      "error_message": "The real ordinary App/API/PG professional review report overflowed its content region at 390 and 320 pixels after the fourth professional generation.",
+      "file": "web/components/canvas/drama-rework-panel.css",
+      "root_cause": "A long real review summary gave the native select an intrinsic width of 517 pixels. The dialog fit the viewport, but its body scrolled to 533 pixels while its available widths were 388 and 318.",
+      "fix": "Constrain only the professional action select with width:100%, min-width:0 and max-width:100%. Preserve complete reports and the original plan/Run identities. Rebuilt actual-source candidate passed body scroll/client width equality at 1440, 390 and 320; screenshots and original geometry red are retained. Native adoption remained blocked by a separate parent allocation bug, so this layout result is not a whole-chain pass.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "responsive",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:30:19.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-supplier-contract-digest-20261028",
+      "timestamp": "2026-10-28T07:06:00.000Z",
+      "error_message": "The first real App/API/PG writing-bridge flow admitted its professional writer, but the isolated supplier rejected the first request with HTTP400 and the fixture exited.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The supplier parser assigned the task type but discarded inputDigest into the blank identifier, so its actual immutable-binding guard always rejected the request. Initial instrumentation counted only successful replies and retained only a sanitized error; the generic testAPI helper correctly dropped its own old schema, limiting the old failed run evidence to logs and frontend IDs.",
+      "fix": "Assign the actual task contract digest, count supplier POSTs on arrival including failures, capture exact local supplier rejection reasons and original Runtime rows, and use a new fixture-only explicitly owned database/schema helper that retains this fixture's schemas after exit. Preserve old red evidence; leave generic testAPI cleanup and all real role/tool/schema/adoption gates unchanged, then retest a new schema rather than relabeling old IDs as recovered.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "supplier",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:00.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-fixture-password-byte-cap-20261028",
+      "timestamp": "2026-10-28T06:56:32.654Z",
+      "error_message": "The first opt-in real HTTP writing-bridge browser fixture failed at auth/setup: password requires 10-72 bytes.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The fixture concatenated two 36-byte UUIDs with a separator, producing 73 bytes and violating the existing password limit before any account or model work was admitted.",
+      "fix": "Generate a 61-byte synthetic fixture password, retain the failed run1 JSONL, and restart the isolated schema through the unchanged actual authentication API. No product password rule was relaxed. A separate ready-only run2 was deliberately stopped with zero Runs/attempts/provider calls before reconfiguring a new evidence directory to match the proposed strict context budget; that incomplete run is not acceptance.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "authentication",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T06:56:32.654Z"
     },
     {
       "id": "r07-reachable-xnet-html-GO-2026-6860",
@@ -22738,6 +22779,77 @@
       "last_seen": "2026-10-27T05:50:35.290Z"
     },
     {
+      "id": "r08-delivery-pointer-precedes-source-record-20261028",
+      "timestamp": "2026-10-28T07:06:42.124Z",
+      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
+      "file": "docs/development/plan.json",
+      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
+      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
+      "tags": [
+        "R-1026-08",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:42.124Z"
+    },
+    {
+      "id": "r08-lifecycle-inert-control-fixture-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
+      "file": "e2e/account-access-lifecycle.spec.ts",
+      "root_cause": "Radix correctly makes the background inert; the fixture control was intentionally outside the real modal.",
+      "fix": "Invoke that fixture button original DOM handler, preserving real modal behavior. Preserve draft failures separately; final fixed F source yields4 actual retired-callback failures and2 passing controls, current source6/6. No product/timeout relaxation.",
+      "tags": [
+        "R-1026-08",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:01:44.407Z"
+    },
+    {
+      "id": "r08-generated-merge-read-buffer-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "Owned merge resolver exceeded Node default child-process buffer reading the generated HTML; premature generator checks still saw conflict markers.",
+      "file": ".local/user-management-followup/resolve-8517.mjs",
+      "root_cause": "Generated projection exceeds1MiB default maxBuffer; later dependent shell commands were not gated on resolver success.",
+      "fix": "Bound the fixed-path Git read at16MiB, rerun the idempotent resolution and invoke each dependent regeneration/check only after preceding success. No source/remote/shared tree mutation from failed read.",
+      "tags": [
+        "R-1026-08",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:01:44.407Z"
+    },
+    {
+      "id": "r08-retired-dialog-closes-successor-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "A captured retired root/saved-close callback can close the successor account window and discard its one-time content.",
+      "file": "web/components/account-access.tsx",
+      "root_cause": "Scope identity alone did not distinguish each open lifetime; old callback could still invoke the parent close handler.",
+      "fix": "Separate every open frame and primitive lifetime, reject retired closes and preserve current pending close. Two actual component red paths become green; frozen F ordinary App12 repeats passed, so this is not proof of the single Linux failure cause.",
+      "tags": [
+        "R-1026-08",
+        "lifecycle"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
+      "id": "r08-ci-cumulative-httpapi-budget-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "F completed32 of33 mandatory PG top-level tests before httpapi hit its unchanged3m package timeout.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "Real expiry test began149.619s into a cumulative HTTP package run; one subcase passed, the next was interrupted by the package deadline without an assertion failure.",
+      "fix": "Keep3m per invocation and all33 required receipts with zero skips; execute expiry alone and append JSON to the existing final verifier. Preserve F failure and require exact new-head full CI.",
+      "tags": [
+        "R-1026-08",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
       "id": "home-unity-theme-distance-feedback-20261027",
       "error_message": "The user found the six independently colored pages too far from the homepage and insufficiently unified.",
       "file": "nine canonical page CSS files and eight compatibility CSS files",
@@ -22843,6 +22955,194 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T15:07:41+08:00"
+    },
+    {
+      "id": "contact-deadline-before-cancellation-callback-20261028",
+      "timestamp": "2026-10-28T07:28:59.415Z",
+      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
+      "file": "backend/internal/contactdelivery/service.go; service_test.go",
+      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
+      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
+      "tags": [
+        "R-1026-08",
+        "contactdelivery",
+        "deadline",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:28:59.415Z"
+    },
+    {
+      "id": "script-setter-delivery-record-checkpoint-20261028",
+      "timestamp": "2026-10-28T07:12:33.871Z",
+      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
+      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
+      "tags": [
+        "R-1028-01",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:12:33.871Z"
+    },
+    {
+      "id": "cli-windows-native-long-path-namespace-20261028",
+      "timestamp": "2026-10-28T07:51:33.162Z",
+      "error_message": "Frozen eec Windows CLI regression at a long task-private TEMP:389 total,356pass/29fail/4skip; intent journal native ACL probes failed before writing.",
+      "file": "packages/cli/src/intent-store.mjs; packages/cli/test/intent-store.test.mjs",
+      "root_cause": "Windows PowerShell .NET GetAttributes cannot address a292-character normal path. With the exact same protected object and no inherited PSModulePath,234 chars succeeded,292 failed with intent_permission_check_failed; diagnostic copy exposed GetAttributes path-not-found. Win32 extended namespace succeeded; AppContext switches did not.",
+      "fix": "Only import node:path.toNamespacedPath and apply it to ORAFO_INTENT_PRIVATE_PATH passed to the unchanged Windows ACL script. Node owner/link/inode/hardlink checks, all native ACL assertions and dispatch/recovery gates remain. New292-character original-request/single-dispatch and public-ACL no-repair/no-dispatch cases had real pre-fix red and now pass. Full391 original-long-TEMP Windows regression387pass/0fail/4 original skips. Package outside offline install preserves21 raw files plus exact npm hashbang-first-CR installation normalization for bin; tar preserves all22 source bytes.",
+      "tags": [
+        "R-1018-14",
+        "Windows",
+        "CLI",
+        "private-intent",
+        "long-path",
+        "2026-10-28"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:51:33.163Z"
+    },
+    {
+      "id": "cli-deploy-native-canvas-0-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "Configured Windows renderer rejected before execution because hardcoded /usr/local/bin/node is not an absolute Windows path.",
+      "file": "backend/internal/harness/product_visual_render_types.go",
+      "root_cause": "Linux-only executable selection was shared by API and worker.",
+      "fix": "Use the explicit bundle/runtime/node.exe on Windows through FixedNodeRenderer, retaining original Linux selection and profile validation. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
+      "tags": [
+        "R-1018-14",
+        "Canvas",
+        "Windows",
+        "renderer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-native-canvas-1-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "Windows cancellation terminated only Node, not necessarily its detached browser descendants.",
+      "file": "backend/internal/artboard/process_other.go",
+      "root_cause": "No native child containment existed outside Linux.",
+      "fix": "Create a non-inheritable kill-on-close Windows JobObject, start primary thread suspended, assign before resume, bounded wait, context termination of the whole job. Real detached-descendant cancellation and abrupt-parent-death tests passed. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
+      "tags": [
+        "R-1018-14",
+        "Canvas",
+        "Windows",
+        "renderer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-canvas-qualification-preparation-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "compiler-image-pull: Docker Hub exact Go1.26.10 digest pull returned EOF; owned-compiler-Dockerfile: FROM sha256:... was interpreted as an image repository instead of an existing local image ID; Windows extra-artboard runtime: TestArtboardActualNetworkProbe MODULE_NOT_FOUND; private-runner network-mode adapter: SyntaxError before any test spawn; JS replacement expanded literal dollar-apostrophe into a duplicated suffix",
+      "file": "owned Canvas compiler/test preparation",
+      "root_cause": "Actual compiler download, Docker image reference, missing formal probe and operator-script quoting prerequisites failed before or separately from the product assertions.",
+      "fix": "Official Go toolchain module v0.0.1-go1.26.10.linux-amd64 verified by Go module sum; new owned compiler image has separately recorded ID, not falsely identified as the unavailable official image. Preserved initial Dockerfile/log; used a unique owned tag with exact ID checked before and after build. Root copied the unchanged formal eec network-probe.mjs into owned bundle; exact failed test alone reran and passed. Original red retained. Preserved invalid bytes; used exact Python line replacement, removed duplicated tail, node --check before execution; final exact probe passed. No product source was involved. Original failure artifacts remain; only the missing network probe case was rerun, not represented as a complete fresh41-case suite.",
+      "tags": [
+        "R-1018-14",
+        "qualification",
+        "original-failures"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-windows-dependency-producer-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "The original dependency producer used Linux dpkg/ldd paths and could not qualify native Windows; first browser download mirror reset and first bundle copy omitted ignored fonts.",
+      "file": "backend/renderer/pin-windows-dependencies.mjs",
+      "root_cause": "Linux system dependency enumeration is not a Windows runtime manifest. Fonts are a pinned dependency-image resource rather than present in this clean source worktree.",
+      "fix": "Added explicit Windows producer with bundle-fixed Node24.16.0, Playwright1.63.0/Chromium153.0.8010.12, actual owned Node/browser loaded PE DLL enumeration, strict existing-manifest verification and minimal child environment. Actual290 browser files/96 loaded DLLs were pinned; formal create-profile and --profile passed. Same immutable manifest was reverified after narrowing child env. Official installer retry succeeded; fonts/probe copied from fixed image/sealed source with hashes. Builder revised more than twice before freeze; no original manifest was rewritten.",
+      "tags": [
+        "R-1018-14",
+        "Windows",
+        "dependency-producer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-deploy-operator-preparation-errors-20261028",
+      "timestamp": "2026-10-28T08:10:39.853Z",
+      "error_message": "Private staging Set-Acl reported missing SeSecurityPrivilege; two atomic patch anchors did not exist; Windows rg path globs were not expanded; a guessed backend/internal/app file did not exist.",
+      "file": "private deployment preparation and operator navigation",
+      "root_cause": "Set-Acl requested unavailable security metadata, and operator assumptions about exact paths, patch anchors and shell glob expansion were wrong.",
+      "fix": "Independently read back the new root owner/protected exact3-SID DACL; only the new private tree was involved. Failed atomic patches wrote nothing. Used actual file discovery, exact anchors, and directory plus rg -g filters. Kept new staging destinations exclusive; a repeated staging attempt correctly refused EEXIST. No shared lifecycle or SQL mutation occurred.",
+      "tags": [
+        "R-1018-14",
+        "operator",
+        "preparation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:10:39.853Z"
+    },
+    {
+      "id": "cli-native-renderer-public-error-boundary-20261028",
+      "timestamp": "2026-10-28T08:45:18.550Z",
+      "last_seen": "2026-10-28T08:45:18.550Z",
+      "occurrences": 1,
+      "file": "backend/internal/artboard/renderer.go; backend/internal/artboard/error_boundary_test.go",
+      "error_message": "The existing Env>0 poster diagnostic branch would expose non-JSON stderr stacks or native spawn paths through the newly enabled Windows Canvas renderer.",
+      "root_cause": "Native Windows initialization now supplies a minimal explicit environment, which unintentionally selects a raw diagnostic branch shared by poster export.",
+      "fix": "Keep controlled JSON error codes, otherwise return the fixed public renderer failure message. Actual Node raw-stack and missing-spawn-path controls first failed; after removing only that raw fallback,8 top-level plus3 child cases passed including environment isolation and process-tree cancellation. The earlier14-file Canvas qualification remains a separate snapshot; only renderer.go and a new focused error test changed afterwards.",
+      "tags": [
+        "R-1018-14",
+        "Canvas",
+        "Windows",
+        "public-errors",
+        "privacy"
+      ]
+    },
+    {
+      "id": "r07-session-http-test-contract-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "Full Web first run:4653PASS,3original conditional skips,1contact-auth mock assertion failed on the new fifth assertCurrent argument.",
+      "file": "web/lib/orafo/contact-auth.test.ts; web/lib/orafo/auth-session-race.test.ts",
+      "root_cause": "Exact legacy test expected two/three request arguments although production now explicitly carries a final-auth assertion callback.",
+      "fix": "Keep exact original method/path/body and one call, require undefined headers and explicit assertCurrent function. No production or authority relaxation; final full4654PASS/3original skips, original failed JSON retained.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r07-session-original-command-scope-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "A preview/permission client could send after a digest wait under actorB while keeping actorA journal; a late auth_scope_changed incorrectly marked original POST rejected.",
+      "file": "web/lib/orafo/session-operation.ts; web/lib/orafo/knowledge.ts; web/lib/orafo/drama-project-memory.ts; web/lib/orafo/drama-project-knowledge.ts; web/lib/orafo/drama-production.ts",
+      "root_cause": "Global HTTP captured identity only at send time and 4xx classifiers treated a client-side changed-scope marker as deterministic server refusal.",
+      "fix": "Bind each explicit operation and request to the original workspace/actor and epoch, retain pending for changed-scope, fresh same-actor recovery only GETs original ID. Independent eight-case current PASS against exact8517 five-red/three-real403-green control, plus full regression.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r07-session-late-auth-fences-20261028",
+      "timestamp": "2026-10-28T08:20:28.087Z",
+      "error_message": "Old CSRF/body/recovery/auth or dev restoration responses could invalidate a replacement session; stale currentSession errors could be interpreted as anonymous.",
+      "file": "web/lib/orafo/http.ts; web/lib/orafo/auth.ts; web/lib/orafo/dev-auth.ts; web/components/auth-gate.tsx",
+      "root_cause": "Public-auth routes and asynchronous parsing had incomplete final ticket checks; currentSession catch swallowed a changed-scope401. A rendered sign-out action was not bound before sending.",
+      "fix": "Check original intent/generation after every wait and before side effects, preserve true current401 behavior, bind sign-out to original rendered frame; GET restoration sends no cross-tab mutation notice. Six baseline red cases, final auth48, independent review and complete current-source regression pass.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "recovery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:20:28.087Z"
     },
     {
       "id": "contact-auth-live-old-binary-routes-404-20261028",
@@ -23250,304 +23550,20 @@
       "last_seen": "2026-10-28T09:21:10.479Z"
     },
     {
-      "id": "integration-buglog-buffer-and-shell-continuation-20261028",
-      "timestamp": "2026-10-28T09:20:00.000Z",
-      "error_message": "An unpushed local CLI merge included JSON conflict markers after execFileSync git show exceeded its default buffer and the shell continued to git add/commit.",
-      "file": ".wolf/buglog.json; local merge helper",
-      "root_cause": "The resolver used Node's default one MiB maxBuffer for an expanded buglog and the sequence did not stop on the nonzero native command.",
-      "fix": "Preserve all original Git stages; reconstruct the earlier merge from its two valid parents and merge-base, then merge R07 by stable IDs with explicit simultaneous-edit rejection. Use32MiB and separate dependent commands. Both merges have zero simultaneous ID conflicts;1488 records retained before this entry. Rebuild generated projections, parse JSON, reject markers and validate plan before commit/push. No shared source or deployed artifact used the broken local merge.",
+      "id": "writing-main-plan-stale-after-second-v5-restart-20261028",
+      "timestamp": "2026-10-28T09:57:10.000Z",
+      "error_message": "Fresh pre-roll identity capture found V5 at restart2/attempt3, so the reviewed5ec plan still named the preceding API97084/worker13804 rather than current79648/16728.",
+      "file": "private main deployment control plan; V5 observer events",
+      "root_cause": "A second old-supervisor cycle failure changed child identities after the static plan audit. Its cause is under investigation and is not asserted to match the first failure.",
+      "fix": "The operator rejected the stale plan before stopping anything. Preserve both prior records; bind a new plan only to fresh complete PID/birth facts, keeping all binaries/source/environment/Web/124 SQL pins unchanged, then pure-validate and audit that exact diff before the unique cut. Runtime/fees/users/entities stayed unchanged; TTL/cache and worker observations are attributed separately. V6 actual boot/stability remain required.",
       "tags": [
         "R-1026-02",
-        "integration",
-        "tooling"
+        "deployment",
+        "fresh-identity",
+        "supervisor"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-28T09:20:00.000Z"
-    },
-    {
-      "id": "writing-bridge-candidate-get-adopt-proof-divergence-20261028",
-      "timestamp": "2026-10-28T09:12:00.000Z",
-      "error_message": "The real ordinary six-stage App completed all six candidates, but GET projected the native independently reviewed candidate ineligible because its original native finding set was empty.",
-      "file": "backend/internal/harness/drama_agents_candidates_http.go; backend/internal/data/drama_candidate_review.go",
-      "root_cause": "GET required len(findingIDs)>0 while the canonical adopter already supports the strictly verified first-generation reviewed-writing-plan implementation without invented native findings.",
-      "fix": "In progress: reuse the canonical adopter full source/read/review/patch proof in GET. It uses original row locks in an RW transaction without reserving a command or mutating business data. Explicit proof refusals alone project false; authorization, SQL and transport errors propagate. Full PG negatives and same-schema six-success tail acceptance remain required.",
-      "tags": [
-        "R-1026-02",
-        "real-app",
-        "canonical-proof",
-        "get"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T09:12:00.000Z"
-    },
-    {
-      "id": "acceptance-candidate-reader-fixture-status-20261028",
-      "timestamp": "2026-10-28T09:10:00.000Z",
-      "error_message": "A new PG negative test tried to inject read status denied and was rejected by CHECK23514 before its intended assertion.",
-      "file": "backend/internal/harness/drama_writing_plan_bridge_pg_test.go",
-      "root_cause": "The fixture used a status outside the real pending/succeeded/failed contract; this was a test construction error, not a production candidate proof bypass.",
-      "fix": "Use the real failed status with a nonempty error, then restore succeeded/null; preserve the table CHECK and original red log. Rerun qualification separately.",
-      "tags": [
-        "R-1026-02",
-        "fixture",
-        "pg-check"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T09:10:00.000Z"
-    },
-    {
-      "id": "writing-bridge-review-inherited-pin-budget-20261028",
-      "timestamp": "2026-10-28T08:38:49.000Z",
-      "error_message": "The sixth real ordinary UI script.recheck prepare returned a valid HTTP200 snapshot with three steps, but the client classified it unknown and did not show confirmation.",
-      "file": "web/lib/orafo/drama-production.ts",
-      "root_cause": "An independent native review correctly inherits the writing-plan provenance pin. The client treated every nonempty pin as an episode.revise bridge, incorrectly expecting six steps and, after admission, two reviewed_writing_plan_v1 handoffs instead of its original candidate_for_review. This provenance marker never grants another task's budget or tool lane.",
-      "fix": "Qualify the six-step budget, prepared policy comparison and dual-plan handoff selection by episode.revise. Preserve inherited raw pin and safe three-ID journal metadata, existing session guards and native review/adoption requirements. Real snapshot DTO and role cases passed116 tests; the original prepare was recovered through production default session guards and a real ordinary GET only, with no new Run/generation/provider/adoption/save. Final fresh six-stage actual-App validation is separate.",
-      "tags": [
-        "R-1026-02",
-        "real-app",
-        "provenance",
-        "budget",
-        "original-id"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:38:49.000Z"
-    },
-    {
-      "id": "writing-bridge-browser-native-optional-proposal-null-20261028",
-      "timestamp": "2026-10-28T07:54:00.000Z",
-      "error_message": "The first same-schema native tail read all three real sources, then exhausted its six steps after native submit argument rejection.",
-      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
-      "root_cause": "The positive loopback supplier sent replacesProposalId:null for every submit. Professional tools allow null, while native patch/review tools permit an omitted optional string but reject null. The production schema gate correctly rejected the fixture payload before proposal persistence. The in-process fixture exited on blocked outcome without emulating Temporal's later state transition, leaving that old Run running in its retained schema.",
-      "fix": "Omit the empty optional key only for native fixture submits and validate every positive fixture tool argument through the existing actual operation schema before emitting a reply. Keep Runtime gates and six-step cap unchanged, retain the old four successes and failed native outcome/rows without redispatch, and start a separately identified fresh ordinary full-App chain. Do not describe the failed in-process outcome as a proven Temporal terminal transition.",
-      "tags": [
-        "R-1026-02",
-        "browser-fixture",
-        "native-schema",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:54:00.000Z"
-    },
-    {
-      "id": "drama-coordinator-single-call-limit-applied-to-aggregate-20261028",
-      "timestamp": "2026-10-28T07:38:05.000Z",
-      "error_message": "After four actual App professional generations at 4096 output tokens per call, the same plan rejected native episode.revise admission with DRAMA_PLAN_LIMIT even though the approved call allocation was within32.",
-      "file": "backend/internal/harness/drama_agents_admission.go",
-      "root_cause": "The non-executing drama parent sums the per-call ceilings of explicitly admitted generations, including replaced generations. It incorrectly validated this aggregate through Budget.Validate, whose16384 limit belongs to a single provider call. Old HTTP/PG fixtures used1024 per generation and did not reach the defect; mocked App replies did not execute this parent admission.",
-      "fix": "Use a dedicated drama coordination allocation validator only at existing-plan admission. Keep the original scalar bounds, zero media, total32 steps and bounded aggregate of approved steps times16384; retain Budget.Validate, child eight-step admission and exact per-item approvals. Real PG red then3top10sub green proved fifth/sixth admissions, unchanged four original Runs, idempotent same-command replay, original-child dispatch through pause/resume/Reconcile and rejection past32. Full actual App recovery and fresh six-stage validation are tracked separately.",
-      "tags": [
-        "R-1026-02",
-        "real-app",
-        "budget",
-        "original-identity"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:38:05.000Z"
-    },
-    {
-      "id": "writing-bridge-report-selector-mobile-intrinsic-width-20261028",
-      "timestamp": "2026-10-28T07:30:19.000Z",
-      "error_message": "The real ordinary App/API/PG professional review report overflowed its content region at 390 and 320 pixels after the fourth professional generation.",
-      "file": "web/components/canvas/drama-rework-panel.css",
-      "root_cause": "A long real review summary gave the native select an intrinsic width of 517 pixels. The dialog fit the viewport, but its body scrolled to 533 pixels while its available widths were 388 and 318.",
-      "fix": "Constrain only the professional action select with width:100%, min-width:0 and max-width:100%. Preserve complete reports and the original plan/Run identities. Rebuilt actual-source candidate passed body scroll/client width equality at 1440, 390 and 320; screenshots and original geometry red are retained. Native adoption remained blocked by a separate parent allocation bug, so this layout result is not a whole-chain pass.",
-      "tags": [
-        "R-1026-02",
-        "real-app",
-        "responsive",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:30:19.000Z"
-    },
-    {
-      "id": "writing-bridge-browser-supplier-contract-digest-20261028",
-      "timestamp": "2026-10-28T07:06:00.000Z",
-      "error_message": "The first real App/API/PG writing-bridge flow admitted its professional writer, but the isolated supplier rejected the first request with HTTP400 and the fixture exited.",
-      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
-      "root_cause": "The supplier parser assigned the task type but discarded inputDigest into the blank identifier, so its actual immutable-binding guard always rejected the request. Initial instrumentation counted only successful replies and retained only a sanitized error; the generic testAPI helper correctly dropped its own old schema, limiting the old failed run evidence to logs and frontend IDs.",
-      "fix": "Assign the actual task contract digest, count supplier POSTs on arrival including failures, capture exact local supplier rejection reasons and original Runtime rows, and use a new fixture-only explicitly owned database/schema helper that retains this fixture's schemas after exit. Preserve old red evidence; leave generic testAPI cleanup and all real role/tool/schema/adoption gates unchanged, then retest a new schema rather than relabeling old IDs as recovered.",
-      "tags": [
-        "R-1026-02",
-        "browser-fixture",
-        "supplier",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:06:00.000Z"
-    },
-    {
-      "id": "writing-bridge-browser-fixture-password-byte-cap-20261028",
-      "timestamp": "2026-10-28T06:56:32.654Z",
-      "error_message": "The first opt-in real HTTP writing-bridge browser fixture failed at auth/setup: password requires 10-72 bytes.",
-      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
-      "root_cause": "The fixture concatenated two 36-byte UUIDs with a separator, producing 73 bytes and violating the existing password limit before any account or model work was admitted.",
-      "fix": "Generate a 61-byte synthetic fixture password, retain the failed run1 JSONL, and restart the isolated schema through the unchanged actual authentication API. No product password rule was relaxed. A separate ready-only run2 was deliberately stopped with zero Runs/attempts/provider calls before reconfiguring a new evidence directory to match the proposed strict context budget; that incomplete run is not acceptance.",
-      "tags": [
-        "R-1026-02",
-        "browser-fixture",
-        "authentication",
-        "evidence"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T06:56:32.654Z"
-    },
-    {
-      "id": "cli-windows-native-long-path-namespace-20261028",
-      "timestamp": "2026-10-28T07:51:33.162Z",
-      "error_message": "Frozen eec Windows CLI regression at a long task-private TEMP:389 total,356pass/29fail/4skip; intent journal native ACL probes failed before writing.",
-      "file": "packages/cli/src/intent-store.mjs; packages/cli/test/intent-store.test.mjs",
-      "root_cause": "Windows PowerShell .NET GetAttributes cannot address a292-character normal path. With the exact same protected object and no inherited PSModulePath,234 chars succeeded,292 failed with intent_permission_check_failed; diagnostic copy exposed GetAttributes path-not-found. Win32 extended namespace succeeded; AppContext switches did not.",
-      "fix": "Only import node:path.toNamespacedPath and apply it to ORAFO_INTENT_PRIVATE_PATH passed to the unchanged Windows ACL script. Node owner/link/inode/hardlink checks, all native ACL assertions and dispatch/recovery gates remain. New292-character original-request/single-dispatch and public-ACL no-repair/no-dispatch cases had real pre-fix red and now pass. Full391 original-long-TEMP Windows regression387pass/0fail/4 original skips. Package outside offline install preserves21 raw files plus exact npm hashbang-first-CR installation normalization for bin; tar preserves all22 source bytes.",
-      "tags": [
-        "R-1018-14",
-        "Windows",
-        "CLI",
-        "private-intent",
-        "long-path",
-        "2026-10-28"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:51:33.163Z"
-    },
-    {
-      "id": "cli-deploy-native-canvas-0-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "Configured Windows renderer rejected before execution because hardcoded /usr/local/bin/node is not an absolute Windows path.",
-      "file": "backend/internal/harness/product_visual_render_types.go",
-      "root_cause": "Linux-only executable selection was shared by API and worker.",
-      "fix": "Use the explicit bundle/runtime/node.exe on Windows through FixedNodeRenderer, retaining original Linux selection and profile validation. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
-      "tags": [
-        "R-1018-14",
-        "Canvas",
-        "Windows",
-        "renderer"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-native-canvas-1-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "Windows cancellation terminated only Node, not necessarily its detached browser descendants.",
-      "file": "backend/internal/artboard/process_other.go",
-      "root_cause": "No native child containment existed outside Linux.",
-      "fix": "Create a non-inheritable kill-on-close Windows JobObject, start primary thread suspended, assign before resume, bounded wait, context termination of the whole job. Real detached-descendant cancellation and abrupt-parent-death tests passed. Windows and Linux original four Canvas gates each passed4/4 with no skips. Existing ProductVisual builtin v1/profile remains unchanged; qualification is not live activation.",
-      "tags": [
-        "R-1018-14",
-        "Canvas",
-        "Windows",
-        "renderer"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-canvas-qualification-preparation-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "compiler-image-pull: Docker Hub exact Go1.26.10 digest pull returned EOF; owned-compiler-Dockerfile: FROM sha256:... was interpreted as an image repository instead of an existing local image ID; Windows extra-artboard runtime: TestArtboardActualNetworkProbe MODULE_NOT_FOUND; private-runner network-mode adapter: SyntaxError before any test spawn; JS replacement expanded literal dollar-apostrophe into a duplicated suffix",
-      "file": "owned Canvas compiler/test preparation",
-      "root_cause": "Actual compiler download, Docker image reference, missing formal probe and operator-script quoting prerequisites failed before or separately from the product assertions.",
-      "fix": "Official Go toolchain module v0.0.1-go1.26.10.linux-amd64 verified by Go module sum; new owned compiler image has separately recorded ID, not falsely identified as the unavailable official image. Preserved initial Dockerfile/log; used a unique owned tag with exact ID checked before and after build. Root copied the unchanged formal eec network-probe.mjs into owned bundle; exact failed test alone reran and passed. Original red retained. Preserved invalid bytes; used exact Python line replacement, removed duplicated tail, node --check before execution; final exact probe passed. No product source was involved. Original failure artifacts remain; only the missing network probe case was rerun, not represented as a complete fresh41-case suite.",
-      "tags": [
-        "R-1018-14",
-        "qualification",
-        "original-failures"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-windows-dependency-producer-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "The original dependency producer used Linux dpkg/ldd paths and could not qualify native Windows; first browser download mirror reset and first bundle copy omitted ignored fonts.",
-      "file": "backend/renderer/pin-windows-dependencies.mjs",
-      "root_cause": "Linux system dependency enumeration is not a Windows runtime manifest. Fonts are a pinned dependency-image resource rather than present in this clean source worktree.",
-      "fix": "Added explicit Windows producer with bundle-fixed Node24.16.0, Playwright1.63.0/Chromium153.0.8010.12, actual owned Node/browser loaded PE DLL enumeration, strict existing-manifest verification and minimal child environment. Actual290 browser files/96 loaded DLLs were pinned; formal create-profile and --profile passed. Same immutable manifest was reverified after narrowing child env. Official installer retry succeeded; fonts/probe copied from fixed image/sealed source with hashes. Builder revised more than twice before freeze; no original manifest was rewritten.",
-      "tags": [
-        "R-1018-14",
-        "Windows",
-        "dependency-producer"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-deploy-operator-preparation-errors-20261028",
-      "timestamp": "2026-10-28T08:10:39.853Z",
-      "error_message": "Private staging Set-Acl reported missing SeSecurityPrivilege; two atomic patch anchors did not exist; Windows rg path globs were not expanded; a guessed backend/internal/app file did not exist.",
-      "file": "private deployment preparation and operator navigation",
-      "root_cause": "Set-Acl requested unavailable security metadata, and operator assumptions about exact paths, patch anchors and shell glob expansion were wrong.",
-      "fix": "Independently read back the new root owner/protected exact3-SID DACL; only the new private tree was involved. Failed atomic patches wrote nothing. Used actual file discovery, exact anchors, and directory plus rg -g filters. Kept new staging destinations exclusive; a repeated staging attempt correctly refused EEXIST. No shared lifecycle or SQL mutation occurred.",
-      "tags": [
-        "R-1018-14",
-        "operator",
-        "preparation"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:10:39.853Z"
-    },
-    {
-      "id": "cli-native-renderer-public-error-boundary-20261028",
-      "timestamp": "2026-10-28T08:45:18.550Z",
-      "last_seen": "2026-10-28T08:45:18.550Z",
-      "occurrences": 1,
-      "file": "backend/internal/artboard/renderer.go; backend/internal/artboard/error_boundary_test.go",
-      "error_message": "The existing Env>0 poster diagnostic branch would expose non-JSON stderr stacks or native spawn paths through the newly enabled Windows Canvas renderer.",
-      "root_cause": "Native Windows initialization now supplies a minimal explicit environment, which unintentionally selects a raw diagnostic branch shared by poster export.",
-      "fix": "Keep controlled JSON error codes, otherwise return the fixed public renderer failure message. Actual Node raw-stack and missing-spawn-path controls first failed; after removing only that raw fallback,8 top-level plus3 child cases passed including environment isolation and process-tree cancellation. The earlier14-file Canvas qualification remains a separate snapshot; only renderer.go and a new focused error test changed afterwards.",
-      "tags": [
-        "R-1018-14",
-        "Canvas",
-        "Windows",
-        "public-errors",
-        "privacy"
-      ]
-    },
-    {
-      "id": "r07-session-http-test-contract-20261028",
-      "timestamp": "2026-10-28T08:20:28.087Z",
-      "error_message": "Full Web first run:4653PASS,3original conditional skips,1contact-auth mock assertion failed on the new fifth assertCurrent argument.",
-      "file": "web/lib/orafo/contact-auth.test.ts; web/lib/orafo/auth-session-race.test.ts",
-      "root_cause": "Exact legacy test expected two/three request arguments although production now explicitly carries a final-auth assertion callback.",
-      "fix": "Keep exact original method/path/body and one call, require undefined headers and explicit assertCurrent function. No production or authority relaxation; final full4654PASS/3original skips, original failed JSON retained.",
-      "tags": [
-        "R-1023-07",
-        "session",
-        "recovery"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:20:28.087Z"
-    },
-    {
-      "id": "r07-session-original-command-scope-20261028",
-      "timestamp": "2026-10-28T08:20:28.087Z",
-      "error_message": "A preview/permission client could send after a digest wait under actorB while keeping actorA journal; a late auth_scope_changed incorrectly marked original POST rejected.",
-      "file": "web/lib/orafo/session-operation.ts; web/lib/orafo/knowledge.ts; web/lib/orafo/drama-project-memory.ts; web/lib/orafo/drama-project-knowledge.ts; web/lib/orafo/drama-production.ts",
-      "root_cause": "Global HTTP captured identity only at send time and 4xx classifiers treated a client-side changed-scope marker as deterministic server refusal.",
-      "fix": "Bind each explicit operation and request to the original workspace/actor and epoch, retain pending for changed-scope, fresh same-actor recovery only GETs original ID. Independent eight-case current PASS against exact8517 five-red/three-real403-green control, plus full regression.",
-      "tags": [
-        "R-1023-07",
-        "session",
-        "recovery"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:20:28.087Z"
-    },
-    {
-      "id": "r07-session-late-auth-fences-20261028",
-      "timestamp": "2026-10-28T08:20:28.087Z",
-      "error_message": "Old CSRF/body/recovery/auth or dev restoration responses could invalidate a replacement session; stale currentSession errors could be interpreted as anonymous.",
-      "file": "web/lib/orafo/http.ts; web/lib/orafo/auth.ts; web/lib/orafo/dev-auth.ts; web/components/auth-gate.tsx",
-      "root_cause": "Public-auth routes and asynchronous parsing had incomplete final ticket checks; currentSession catch swallowed a changed-scope401. A rendered sign-out action was not bound before sending.",
-      "fix": "Check original intent/generation after every wait and before side effects, preserve true current401 behavior, bind sign-out to original rendered frame; GET restoration sends no cross-tab mutation notice. Six baseline red cases, final auth48, independent review and complete current-source regression pass.",
-      "tags": [
-        "R-1023-07",
-        "session",
-        "recovery"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T08:20:28.087Z"
+      "last_seen": "2026-10-28T09:57:10.000Z"
     }
   ]
 }
