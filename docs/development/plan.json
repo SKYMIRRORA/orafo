@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:00:22.202Z",
+  "updatedAt": "2026-10-28T07:01:44.407Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2183,16 +2183,16 @@
       "state": "active",
       "owner": "本次六页UI设计任务",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/account-card-pages-20261027",
+      "branch": "refs/heads/codex/home-style-unity-20261028",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "六页按用途独立设计及知识库文库索引已完成，源码0497da2c正常主线交付并双ref回读；本机1d09d812已实核六页，用户视觉待评阅。文档回执D沿正常Git历史，不把本机兼容overlay当整包API部署。 本轮合后三条只读UI再验已过，随D2登记两机源码接收。",
-      "updatedAt": "2026-10-27T03:46:53.754Z",
-      "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
+      "nextAction": "六页已接主页配色、字体、表面与圆角，布局按用途保留；9CSS/测试/overlay已由主线2b121c68接收。10-28 Chrome默认2048宽六页实看及HTTP8CSS核对完成；当前源已受其他任务推进，5ad仅旧窄发布metadata。内置浏览器IPv4连接恢复由原CLI维护任务协调，用户视觉待评阅；本轮文档正常提交推送及双机接收另记，不回覆盖现运行源。",
+      "updatedAt": "2026-10-28T06:50:07.725Z",
+      "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
       "visibility": {
         "required": true,
         "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-        "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
-        "observedAt": "2026-10-27T03:22:12.381Z"
+        "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
+        "observedAt": "2026-10-28T06:50:07.725Z"
       },
       "requiredReceivers": [
         "current",
@@ -2356,9 +2356,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "原源757/c5e和依赖F已交过主线；F终态App16/17、PG32/33整包3m失败保留。新生命周期真实组件固定F4红/2正控→6绿，root App19双browser及完整npm/type/build通过；CI拆到期专项仍保33/0skip/3m，正式6例已接Linux。fresh8517文档回执正常保留后核投影，最终精确主线Source/Features终态须实查；共享可见、用户评阅与另一实体机ACK仍分列。",
-      "updatedAt": "2026-10-28T07:00:22.202Z",
-      "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
+      "nextAction": "最新生命周期源9c49f227与此前757/c5e/依赖F已冻结；固定F4红2正控到新6绿，root App19双browser与完整npm/type/build过。正常保8517仅文档回执，原R05排程与观察保留，重新生成投影后交GitHub主线并核准确Source/Features，33 PG/0skip、Linux19App+6组件、contact delivery均须真实终态成功。共享可见、用户评阅和另一实体机ACK仍分列。",
+      "updatedAt": "2026-10-28T07:01:44.407Z",
+      "sourceCommit": "9c49f2276859226ee080689cc0833f0138a963c6",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
@@ -2367,7 +2367,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
+      "deliveryCommit": "9c49f2276859226ee080689cc0833f0138a963c6"
     },
     {
       "id": "email-phone-login",

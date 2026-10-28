@@ -112,3 +112,5 @@ PG到期专项在原httpapi包第149.619秒才开始，new_account_expires已过
 新源完整npm再次171工程脚本、385 CLI通过（4旧skip）、4629 Web通过（3旧skip）及Studio通过，类型/2835模块构建过；普通生产App19项分别在bundled Chromium42.5秒、Edge42.2秒全部通过，0skip/retry。目录仍817/744/2159、0补充/未登记；features/docs/plan结构/diff已过。
 
 提交前fresh fetch发现8517f8f0主页统一性的仅文档回执，按正常merge保留其原用户要求、验证和排程，不覆盖别的任务记录；该提交没有产品源码差异。合后再生成/核投影，最终准确GitHub head与Source/Features必须实查终态，不能把此处本地通过当已远程通过。
+
+2026-10-28合后回执：生命周期窄修与正式6例源9c49f2276859226ee080689cc0833f0138a963c6，正常保origin/master的8517f8f005f37499371b4eb4683bbc03fade9cc1仅文档回执。memory追加记录两边均保，plan仅顶层updatedAt冲突取当前时刻，R05任务字段与R08任务独立保留；四份投影按合后原需求/模块/源码重新生成，不任选旧生成物。两后端业务、迁移证明与依赖源均无变化，前端两冻结源与正式五文件hash无漂移，故不借此合文档声称重跑产品或Go；精确新master/任务分支和CI仍在最后交付时实查。
