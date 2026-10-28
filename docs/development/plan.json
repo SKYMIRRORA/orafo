@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T03:32:08.141Z",
+  "updatedAt": "2026-10-28T06:50:07.725Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2183,16 +2183,16 @@
       "state": "active",
       "owner": "本次六页UI设计任务",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/account-card-pages-20261027",
+      "branch": "refs/heads/codex/home-style-unity-20261028",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "六页按用途独立设计及知识库文库索引已完成，源码0497da2c正常主线交付并双ref回读；本机1d09d812已实核六页，用户视觉待评阅。文档回执D沿正常Git历史，不把本机兼容overlay当整包API部署。 本轮合后三条只读UI再验已过，随D2登记两机源码接收。",
-      "updatedAt": "2026-10-27T03:46:53.754Z",
-      "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
+      "nextAction": "六页已接主页配色、字体、表面与圆角，布局按用途保留；9CSS/测试/overlay已由主线2b121c68接收。10-28 Chrome默认2048宽六页实看及HTTP8CSS核对完成；当前源已受其他任务推进，5ad仅旧窄发布metadata。内置浏览器IPv4连接恢复由原CLI维护任务协调，用户视觉待评阅；本轮文档正常提交推送及双机接收另记，不回覆盖现运行源。",
+      "updatedAt": "2026-10-28T06:50:07.725Z",
+      "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
       "visibility": {
         "required": true,
         "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-        "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
-        "observedAt": "2026-10-27T03:22:12.381Z"
+        "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
+        "observedAt": "2026-10-28T06:50:07.725Z"
       },
       "requiredReceivers": [
         "current",

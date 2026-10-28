@@ -22634,6 +22634,83 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-27T05:50:35.290Z"
+    },
+    {
+      "id": "home-unity-theme-distance-feedback-20261027",
+      "error_message": "The user found the six independently colored pages too far from the homepage and insufficiently unified.",
+      "file": "nine canonical page CSS files and eight compatibility CSS files",
+      "root_cause": "Page-specific green and indigo surfaces, separate border/text values and document fonts diverged from the existing homepage system even though the document, team and message layouts served different purposes.",
+      "fix": "Reused homepage bg/surface/text/line/seal tokens while retaining each page layout. The 2026-10-27 12:12:34 SGT apply used release5ad26217/source4fb4741f. Nine canonical CSS files, the page cases and overlay are already included by main source2b121c6820a4ba17e573b285a139579944af71ef. Keep the earlier independent-color design as history without visual acceptance; do not claim the current browser checks are user approval or full business acceptance.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "user-feedback"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-message-document-font-20261027",
+      "error_message": "Two message-font checks found a real computed font mismatch between message reading content and the homepage body.",
+      "file": "web/components/account-card-theme.css and message page typography checks",
+      "root_cause": "The reading surface resolved font-document independently of the home font-sans family.",
+      "fix": "Bound the account-page font-document variable to the homepage sans family and kept existing reading layout and behavior. Preserve the initial failures. Final evidence is five cases passing together plus one contextual-help case passing separately, not a single all-green six-case run; the 2026-10-28 six actual Chrome pages also matched body fonts and homepage surface rgb(25,29,31).",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "typography"
+      ],
+      "occurrences": 2,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-help-context-selector-20261027",
+      "error_message": "The second help verification assumed the start page, while context-aware help correctly opened an article.",
+      "file": "contextual-help browser fixture for homepage-unity acceptance",
+      "root_cause": "The fixture asserted only the start-card destination instead of accepting the actual contextual article surface.",
+      "fix": "Target the visible .help-article or .help-start-card surface without weakening content, draft or write-boundary assertions. Preserve the failed report and record the directed help pass separately from the five same-package passes.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-private-port-marker-20261027",
+      "error_message": "The private compatibility-port preparation helper stopped after its old comment marker no longer matched the current CSS block.",
+      "file": "private compatibility-port preparation helper under .local",
+      "root_cause": "The private helper depended on a previous explanatory comment marker after the CSS presentation block had been consolidated.",
+      "fix": "Updated the reviewed private marker handling and prepared the bounded candidate again. The failed preparation performed zero actual-source writes; preserve that failure instead of reporting it as a deployment or product-source defect.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "private-tooling"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-resumed-browser-and-drift-boundary-20261028",
+      "error_message": "The old IAB page refused the localhost connection on resumption; a new IPv6-origin tab required a separate origin login, while Chrome localhost remained usable.",
+      "file": "resumed browser acceptance and actual-source drift audit",
+      "root_cause": "The current Vite PID48500 was listening only on ::1:5173 with API PID91604. Origin identity, browser transport, old transaction metadata and today's evolving actual source are distinct evidence; the CSS task did not establish a single cause for the old IAB failure.",
+      "fix": "Kept the original user tab, identity and drafts untouched; closed the self-created [::1] tab and reset its viewport without copying login or draft state. Six Chrome pages at 2048x983 rendered with matching body fonts/surface and no page overflow, dev.errors[]. Account login/security displayed an external existing API404, not fixed by CSS. Today's audit read all old682 paths with zero concurrent change, found198 extra raw drifts (14 EOL/184 substantive) and476 unchanged raw paths; all eight CSS served bytes matched current actual and normalized original plan, knowledge differing only by CRLF. Enumerated371 source-extension files outside the old list, including309 TS, without treating them as newly created. The sidecar5ad remains old transaction metadata, not a full current bundle version. IPv4 recovery follows the separately authorized CLI maintenance coordination; do not count external plan findings or runtime gaps as fixed by this UI task.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "browser-boundary",
+        "drift-audit",
+        "external-api-not-fixed"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
     }
   ]
 }
