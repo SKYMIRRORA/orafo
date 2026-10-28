@@ -61,3 +61,9 @@ D=`f4d39248523847df7d46f11200c1a2a49c52d760`已普通atomic推送GitHub master�
 仍停着的工作：唯一CLI在途6d/358候选的采用资格与稳定、141/最新前后端兼容页面；新UI实际可见、商业内容品质及用户视觉；两实体独立源码ACK；G5导航/公开来源撤回与可信来源网络控制原P1待认领；原供应商unknown/支付与94held需可信原回执。现有672条本机证据引用未替另一机核原件，36/26/14历史台账待核项没有改为已完成。
 
 总集成与现行安全源码任务的实际D=`9bbed4ec944cfb52a53c40813aae245f3451e579`已再次普通atomic推GitHub master/任务分支，双ref精确回读一致；D内逐条含同sourceCommit与handoff，随后本F登记deliveryCommit。共享runtime任务只有源码交付，visibility仍required/未签，不冒部署或两个实体接收。最终CI按本F准确SHA另核，早先push触发的取消记录不当失败或成功。原工作区最后实查仍HEAD384f300d/81tracked/index32b561，R12仍e9dcc2e+MERGE_HEAD384f300d，无重置/清理或接管。
+
+## 准确6a CI失败与夹具窄修
+
+Source quality40666965218的Linux job122744296013整仓回归成功，但知识许可/待输入恢复18/19，unknown撤回等待503超时；本机旧码同红已保留。a98后默认客户端要求真实活动身份，旧隔离组件夹具未activateSessionScope/CSRF，POST被正确本地拦截，不能改产品围栏或把503断言删掉。只修两份e2e合成会话及真实测试账户切换，纯namespace ABA仍独立；原pending/原编号/保稿/零额外写断言全保，新增workspace/actor/CSRF三头精确断言。重建夹具后19/19、11.1秒、0skip/retry/flaky；日志与红绿在.local/ci-6a-knowledge。准确6a后端job122744296407已completed/success，Linux红保持失败，不借后端绿称全Source绿；最终新提交须重新完整CI。
+
+另补实际完整Workbench双Page诊断1/1、4.2秒：2850同包/真实LS和WebLock，首窗口1brief/1node-conversation/1Runtime POST，次窗口恢复同Run、禁止再次写作、核对仅GET同ID；两页未知写/错误均0。此为精确synthetic HTTP的真实UI路径，未证明真实PG/Attempt/apply/provider或所有并发调度；独立21轮application journal证据仍单列。5433/5367与其他本轮owned测试端口均已退出，原件保留，未触共享服务。

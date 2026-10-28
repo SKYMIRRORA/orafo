@@ -23509,6 +23509,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:47:05.006Z"
+    },
+    {
+      "id": "r09-knowledge-fixture-active-session-20261028",
+      "timestamp": "2026-10-28T09:59:03.332Z",
+      "error_message": "Exact6a Linux CI knowledge browser suite passed18/19; unknown withdrawal waited for a503 receipt because no POST was dispatched.",
+      "file": "e2e/knowledge-creative-fixture/main.tsx;e2e/knowledge-creative.spec.ts",
+      "root_cause": "The isolated component fixture never activated a session or CSRF. After reviewed a98 identity guards, the default permission client correctly refuses locally before POST. An initial attempt also changed pure namespace ABA controls into auth switches and altered their intended independent semantics.",
+      "fix": "Preserve exact local red and full CI log; initialize synthetic actor/workspace/session/CSRF, synchronize only real test account switches, retain pure namespace ABA behavior. All original pending/original-ID/read-only/no-extra-create assertions remain; add exact actor/workspace/CSRF headers. Final19/19 pass11.1s, no product guard, timeout, retry or skip change.",
+      "tags": [
+        "ci",
+        "fixture",
+        "session",
+        "knowledge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:59:03.332Z"
     }
   ]
 }
