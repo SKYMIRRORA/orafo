@@ -2,6 +2,8 @@
 
 # 当前交接 — 2026-10-28 UTC
 
+08:35Z R14基础部署实进：旧91604/15520精确句柄停后fresh122备份21f2完成，main同a164 migrate实际到359/124/head140；原354表17081行/旧122含appliedAt保持。当前Sup44216/API34668/worker89220实际83333f4b5180，Web48500保；V5plan9f020/base7ca，60s预热+另60s稳定0重启。fresh preusers v3 b46绑定capture e8eb/identityced394已取，登录双false与五新表0/0/0/1/0只读实核；已给R09只读GET/本人DOM窗口。最终static997、CLI最终catalog/封包安装、R16专业链及R25两链尚未完；WindowsNative源码/P2/producer在本树未部署。下段“主库尚未迁移”保早先准备时点，接手以本段及固定R14交接最新进度为准。
+
 R-1018-14统一部署继续：当前独立工作树cli-platform-deploy-20261028从eec2d815接续，CLI唯一操作共享生命周期/迁移/apply，R16/R07/R25按已核人类授权协作。07:23Z fresh354表/17046行/122head138与245素材备份完成，owned139/140预演进行中，主库尚未迁移/启停/apply。旧682/96和v3/v4计划废止；实际API91604/worker15520仍496、Web48500保持。CLI长路径权限、总计划预算误用单Run cap和Canvas LinuxNode硬码三处真实问题正分工修，最终bin/窄UI/CAS/稳定/真实业务链未完，不报新版已部署。每日接续与私有证据摘要见docs/handoffs/R-1018-14-cli-mcp.md最新10-28节，以下10-27正文保来源时点。
 
 先读[统一开发入口](../docs/development/README.md)、[唯一排程](../docs/development/plan.json)、[本轮代码文档对齐](../docs/handoffs/2026-10-26-code-document-alignment.md)与[工程整合原回执](../docs/handoffs/2026-10-27-integration-review.md)。

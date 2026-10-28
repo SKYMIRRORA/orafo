@@ -2,6 +2,18 @@
 
 ## 2026-10-28 统一部署继续中
 
+### 基础API实际切换完成（08:35Z，前端/最终CLI仍待）
+
+唯一CLI操作方于08:16:16Z以固定Windows进程句柄精确停止旧API91604与worker15520，保Web48500。停后fresh122备份于08:18:17Z完成，报告SHA`21f2c2375b9139241416d62c49491d69033ac8f004763a59276d435980494d2d`。同owned预演的Windows migrate工具`a164f9a1…`于08:21:33Z实际exit0；139原文437B与构建LF430B各守自己的封存SHA，并按既有Store规范化checksum核同，不改SQL或旧账本。实际迁移前后原354表17081行的全部PK/整行/逐字段MD5及多重集保持，旧122账本含appliedAt原样，仅新增2账本行与1条默认关闭设置；完整SHA逐字段/DDL资格在独立restore预演另证。不能把07:23快照17046行冒停后17081行。
+
+新版实际API源码`83333f4b5180aef577ced9ef5f11f4b1cf39e4a9`，包括计划总预算及验证码发送前过期检查，尚不含本树Windows Canvas新源码。API34668/worker89220/监督器44216，Web48500保留；新V5计划SHA`9f020fc9dfc1566083725c6c73b78a5a895038addd46626f7e94ece1b16e4fd5`，私有base env`7ca06408…`只增显式关闭自动迁移及固定124迁移路径。实际全账本124/head140、359表，health/ready与source反复核同；60295ms预热后另60134ms稳定、14样本、0重启，报告SHA`af9ca55f8ddf34c48f4ff81014c2d88ef1b8d3bbe7286170d543cf4880004276`。原控制器字节备份后CAS到新监督器，原tracked源码/index未被此生命周期动作修改。
+
+08:32:32Z的fresh postopgrade/preusers v3捕获359表/124账本/17085行（运行后新增1个worker观测），capture SHA`e8ebfea369e4e842adfc7b55a3ee0f71cf59c8ccaf4efc07c666398d216eeeee`，main identity`ced39405…`与独立seat manifest`b46fc079…`闭合；只读snapshot holder正常关闭，不把捕获器的runtimeRunningAttested=false说成其自己验证了服务。实际只读SQL另证`auth_login_settings`双false/revision1，五新表计数0/0/0/1/0，其中限流表准确名为`auth_contact_limits`。已给R09匿名GET/本人DOM只读窗口，未准商业或团队验收。
+
+专项新结果分列：Windows CLI391项387PASS/4原skip；新292字符权限正负例均真过。新833独占API/worker/PG/Temporal的原2真实CLI/MCP用例2/2通过、6个本地mock请求/0外部，资源已精确清理。FFmpeg8.1.2完整media336PASS/27原条件skip，原两ScaleSharing失败本轮均实过。Canvas Windows和Linux四门各4/4、零skip，另Windows41及Linux7有效检查通过；新producer真实依赖闭包/P2错误诊断修复仍在收口，最终源码/catalog/包将重新冻结。上述均不冒最终全局CLI安装、静态前端、全部绘图family、真实作品质量或用户视觉认可。
+
+用户已直接补授权协调其他主站前端作者。R05与script-setter均确认本轮不写原shared源，私有开发继续；R16以实际997输入/14后到原字节及最终会话围栏准备静态发布，R25等最终frontend-ready与R16商业链静止后再串行。script-setter新141迁移尚未封，不混本次139/140基础切换。当前任务继续，不能将基础APIready当完整部署完成。
+
 用户本轮「继续」承接原「部署」「全部做完再结束」，仍沿R-1018-14。唯一共享生命周期、迁移与apply操作方为CLI部署负责人；R16协调后端/专业原稿链，R07提供当前会话围栏窄补，R25在部署验收后串行做新工作室团队两链。新工作树为`codex/cli-platform-deploy-20261028`，从eec2d815独立接续，原共享master与其他任务WIP/index保持。eec原API/worker候选已验证但尚未部署，真实五工序链又暴露总计划预算被单Run上限误拒，R16正窄修；最终bin须绑定修复后源码。
 
 07:23:43Z的新只读一致快照完成：原库354表/17046行、122迁移/head138、3个unknown、7条worker观测和6序列；custom dump 7724605字节，SHA256 `66f07061f78ec2bdd2ea1e24c31fe89369e06f0efc58529292cbb726dd263771`。245份素材107377084字节源前后与副本逐SHA相同。Temporal与visibility各自导出快照，明确跨数据库非原子。私有报告SHA `e88bd3ae0445c16c9a83fa2d8c86a9ed07e652cd353038b776d2da0343e45b5b`；当前只完成备份，owned恢复及139/140迁移预演继续，主库没有迁移、没有新验收账号或模型调用。

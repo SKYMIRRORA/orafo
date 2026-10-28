@@ -1,6 +1,6 @@
 # ORAFO 影像创作平台
 
-2026-10-28，R-1018-14继续统一部署：现有全局`orafo`与Claude/Codex MCP可沿原会话使用，新817契约及团队/专业整链版本正在做fresh备份、独立恢复升级和最终修复；尚未切换新版。Windows长路径私有权限、Canvas运行环境和真实主站两类业务链分别验收，不能用离线目录覆盖数代替。进度见[CLI部署交接](docs/handoffs/R-1018-14-cli-mcp.md#2026-10-28-统一部署继续中)。
+2026-10-28，R-1018-14继续统一部署：基础API/worker已实际升级83333f4b5180，完整124迁移/head140与359表、原数据核对及独立稳定通过，邮箱/手机登录保持关闭；当前可做个人中心接口只读验收。最终静态前端、CLI/MCP重新封包安装及两类主站业务链仍在继续，现有全局`orafo`与Claude/Codex MCP沿原会话使用。Windows长路径、FFmpeg原两失败及双平台Canvas四门均有真实回归，条件跳过单列；进度见[CLI部署交接](docs/handoffs/R-1018-14-cli-mcp.md#2026-10-28-统一部署继续中)。
 
 开发接手先读 [统一开发入口](docs/development/README.md)，功能现况与剩余步骤见 [需求台账](docs/design/2026-10-需求台账.md) 和 [模块进度](docs/design/2026-10-20-module-progress.md)。源码以 GitHub `origin/master` 为准；运行版本、双机接收和用户评阅按各任务的实际回执分别核对。
 
