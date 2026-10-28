@@ -1804,3 +1804,6 @@
 - `web/lib/orafo/local-production.ts` / `local-production.test.ts` — Deterministic text/PNG client, scoped durable original-operation recovery, full byte verification and exact input receipts (~5000 tok).
 - `web/components/local-production-workbench.tsx` / `.css` / `.test.tsx` — Existing project collaboration local tools view with explicit source confirmation, original-plan recovery and per-candidate review/acceptance (~3400 tok).
 - `docs/testing/2026-10-27-recovery-local-tools-and-composer-focus.md` — Reviewed e189 selection, new local-tool App evidence and controlled skill Popover focus red/green; deployment and physical evidence boundaries.
+
+- `e2e/account-access-lifecycle.config.ts` / `.server.mjs` — Isolated loopback5417 real-component lifecycle browser checks with fixed historical source support and synthetic evidence only.
+- `e2e/account-access-lifecycle.fixture.tsx` / `.probe.tsx` / `.spec.ts` — Real StrictMode/Radix tests for retired close and saved-close callbacks, successor one-time content and current pending close.

@@ -2,6 +2,34 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r08-retired-dialog-closes-successor-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "A captured retired root/saved-close callback can close the successor account window and discard its one-time content.",
+      "file": "web/components/account-access.tsx",
+      "root_cause": "Scope identity alone did not distinguish each open lifetime; old callback could still invoke the parent close handler.",
+      "fix": "Separate every open frame and primitive lifetime, reject retired closes and preserve current pending close. Two actual component red paths become green; frozen F ordinary App12 repeats passed, so this is not proof of the single Linux failure cause.",
+      "tags": [
+        "R-1026-08",
+        "lifecycle"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
+      "id": "r08-ci-cumulative-httpapi-budget-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "F completed32 of33 mandatory PG top-level tests before httpapi hit its unchanged3m package timeout.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "Real expiry test began149.619s into a cumulative HTTP package run; one subcase passed, the next was interrupted by the package deadline without an assertion failure.",
+      "fix": "Keep3m per invocation and all33 required receipts with zero skips; execute expiry alone and append JSON to the existing final verifier. Preserve F failure and require exact new-head full CI.",
+      "tags": [
+        "R-1026-08",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
       "id": "r07-reachable-xnet-html-GO-2026-6860",
       "timestamp": "2026-10-28T03:32:08.141Z",
       "error_message": "Final E backend CI failed govulncheck with reachable GO-2026-6860 in x/net0.60: council.parseExternalHTML calls html.Parse. PG33 and later steps were skipped.",

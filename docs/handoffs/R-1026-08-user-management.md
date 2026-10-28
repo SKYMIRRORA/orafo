@@ -96,3 +96,19 @@ CI完整保主线govulncheck/Cookie/编译和Linux输入条测试，另接Linux�
 ### 首个最终CI被新依赖公告阻断
 
 E=eaf3af1e的后端在govulncheck真实失败（GO-2026-6860、实际council HTML解析路径可达）；PG33和后续步骤因此skipped，不记通过。已窄升x/net0.62及四项必要传递依赖，保Go1.26.10与六源不变，扫描0可达/0已导入包、全build和相关纯/旧密码兼容已过；新精确主线CI仍须重新实跑。官方来源、未导入OpenPGP公告及旧C4候选边界见R07原交接本轮新公告节。未操作共享服务。
+
+### F终态失败后的窗口生命周期与CI容量修复
+
+F=eec2d815 的Source40627293989终态失败：Windows成功，Ubuntu生产App16/17（保存后重开窗口不可见），后端33项中32项完成，httpapi包180.053秒整体超时，最后expiry顶层未完成、contact delivery未跑。Features40627294005与最新watch40627294142成功；govuln、Cookie、领域/网络和新Ensure PG确实在F通过。失败日志、Go JSON和分项回执保留，不能称F整链通过。
+
+生产组件稳定复现两种退休回调影响新窗口：A关闭后B重开，A原root-close或已保存关闭回调迟到可关闭B/丢B一次性内容。每次open生命周期现在有独立frame及Dialog primitive，当前pending身份仍能主动关闭，退休回调不能改后继窗口。此受控红绿与Linux自然失败分层：固定F在本机bundled Chromium原1280连跑12次全过，尚未自然复现Linux单次失败，不能声称已确证该次失败根因。
+
+PG到期专项在原httpapi包第149.619秒才开始，new_account_expires已过，existing子例第14秒被包预算终止；没有单独测试断言fail。CI将此真实截止专项独立调用，两个调用仍各保3分钟包上限，原其余32项和该项拼接同一JSON，原33必跑/任何skip失败的检查保持。没有缩短真实截止等待、加重试、放宽断言或增加原超时。Linux浏览器失败时上传合成夹具截图/trace回执7天，便于保留远程失败现场。
+
+本轮新源独立类型/2835模块构建已过，普通App新19项在bundled Chromium全部42.5秒通过，Edge与正式确定性生命周期回归另记实际结果；精确新主线Source/Features仍待推送后实查。共享运行版、另一实体机ACK、视觉评阅与R19 queued边界保持。
+
+最终新增正式生命周期6项已在真实React StrictMode/Radix中核：固定F旧组件4项退休回调反例失败、2项pending关闭正控通过；新源6/6通过，root独立复跑24.0秒亦6/6，0skip/retry。只捕获primitive公开props回调，不在生产加调试入口或镜像guard；两种窗口各测旧root、旧保存关闭及当前pending关闭。正式构建可在仓库外TEMP运行，CI已接独立命令，失败证据归父App目录。首版夹具曾用role查找真实modal遮挡的背景身份控制而失败，改为调用该夹具DOM原handler；该草稿失败保留，不混作产品红。
+
+新源完整npm再次171工程脚本、385 CLI通过（4旧skip）、4629 Web通过（3旧skip）及Studio通过，类型/2835模块构建过；普通生产App19项分别在bundled Chromium42.5秒、Edge42.2秒全部通过，0skip/retry。目录仍817/744/2159、0补充/未登记；features/docs/plan结构/diff已过。
+
+提交前fresh fetch发现8517f8f0主页统一性的仅文档回执，按正常merge保留其原用户要求、验证和排程，不覆盖别的任务记录；该提交没有产品源码差异。合后再生成/核投影，最终准确GitHub head与Source/Features必须实查终态，不能把此处本地通过当已远程通过。

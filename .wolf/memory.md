@@ -1619,3 +1619,7 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-28T03:20:11.740Z | R08/R07三项实证修复普通atomic推主线/分支并精确双回读71460578 | docs/handoffs/R-1026-08-user-management.md | 源码已交付，准确最终CI待完成；无共享部署 | 未统计 |
 
 | 2026-10-28T03:32:08.141Z | 新官方HTML解析漏洞使已推E的后端CI失败，已窄修x/net0.62与必要依赖 | docs/handoffs/R-1026-07-engineering-audit.md | 本地扫描0可达/构建回归过，真实新CI33待跑，旧失败不抹去 | 未统计 |
+
+| 2026-10-28T03:49:46.364Z | F CI失败后补窗口生命周期与PG分段 | docs/handoffs/R-1026-08-user-management.md | 两受控红绿；Linux原失败未自然复现，精确新CI待跑 | 未统计 |
+
+| 2026-10-28T07:00:22.202Z | R08生命周期正式4红2正控到6绿，生产App19双浏览器与整仓回归过 | docs/handoffs/R-1026-08-user-management.md | fresh8517仅文档正常保留，精确新CI待实查，无共享部署 | 未统计 |

@@ -6,6 +6,7 @@ async function openManagement(page: Page, kind: 'members' | 'keys') {
   await page.locator('.account-management-list button').filter({ hasText: kind === 'members' ? '工作室成员' : '访问密钥' }).click();
   const dialog = page.getByRole('dialog', { name: kind === 'members' ? '工作室成员' : '访问密钥', exact: true });
   await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('data-state', 'open');
   return dialog;
 }
 async function closeManagement(page: Page, dialog: Locator, kind: 'members' | 'keys', saved = false) {
@@ -98,6 +99,28 @@ for (const kind of ['keys', 'members'] as const) test(`创建${kind === 'keys' ?
     expect(f.ledger.reads).toContain(`${path}/${id}`);
     expect(requests()).toHaveLength(1);
     await expect(dialog.getByRole('textbox', { name: kind === 'keys' ? '新签发的密钥' : '邀请链接', exact: true })).toHaveCount(0);
+    expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+  } finally { await recordLedger({ page }, info); }
+});
+
+for (const kind of ['keys', 'members'] as const) test(`保存后密集关闭重开${kind === 'keys' ? '密钥' : '成员'}窗口不被旧关闭影响`, async ({ page }, info) => {
+  const f = await managementFixture(page), key = kind === 'keys';
+  try {
+    let dialog = await openManagement(page, kind);
+    if (key) await dialog.getByRole('textbox', { name: '密钥名称', exact: true }).fill('密集重开原密钥');
+    else await dialog.getByRole('tab', { name: '邀请', exact: true }).click();
+    await dialog.getByRole('button', { name: key ? '签发密钥' : '生成邀请链接', exact: true }).click();
+    const content = key ? '新签发的密钥' : '邀请链接';
+    await expect(dialog.getByRole('textbox', { name: content, exact: true })).toHaveValue(key ? /fixture-only-key-/ : /fixture-only-invite-/);
+    await closeManagement(page, dialog, kind, true);
+    for (let count = 0; count < 8; count++) {
+      dialog = await openManagement(page, kind);
+      await expect(dialog.getByRole('textbox', { name: content, exact: true })).toHaveCount(0);
+      await expect(dialog.getByRole('button', { name: key ? '关闭密钥管理' : '关闭成员管理', exact: true })).toBeEnabled();
+      await closeManagement(page, dialog, kind);
+    }
+    expect(f.writes.filter(write => write.method === 'POST')).toHaveLength(1);
+    await assertNoStoredSecret(page, f.oneTimeValues);
     expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
   } finally { await recordLedger({ page }, info); }
 });
