@@ -48,6 +48,10 @@ test('model metadata edit, stop and refreshed readback fit desktop and narrow sc
   await section(page).getByRole('button', { name: '保存资料', exact: true }).click();
   await expect(section(page).locator('.model-management-list')).toContainText(name);
   await expect(section(page).locator('.model-management-list')).toContainText('已停用');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(section(page).getByRole('group', { name: '供应商', exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('list-1280.png') });
+  await page.setViewportSize({ width: 320, height: 568 });
   expect(f.posts).toHaveLength(1);
   expect(f.posts[0].metadata).toMatchObject({ name, summary: '保留说明和标签，停用只阻止新的发送。', tags: '人物,角色,插画', status: 0 });
   await page.reload();
@@ -75,4 +79,29 @@ test('a lost save response survives reload and recovers only the original receip
   await expect(section(page).locator('.model-management-pending')).toHaveCount(0);
   await expect(section(page).locator('.model-management-list')).toContainText('已保存但丢回执');
   expect(f.posts).toHaveLength(1); expect(f.receipts.has(originalID)).toBe(true); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('clicking a model card opens its recorded detail', async ({ page }, info) => {
+  await fixture(page);
+  await section(page).getByRole('button', { name: '查看 image-01 的详情', exact: true }).click();
+  const detail = section(page).getByRole('article', { name: 'image-01 的详情', exact: true });
+  for (const name of ['供应商', '接入状态', '接入方式', '配置信息', '模型参数', '输入输出']) {
+    await expect(detail.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  await expect(detail).toContainText('MiniMax');
+  await expect(detail).toContainText('image.generate');
+  await expect(detail).toContainText('文字。这条端点不接收参考图。');
+  await expect(detail).toContainText('候选图片。');
+  await expect(detail).toContainText('已接入');
+  await expect(detail).toContainText('精确');
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: width === 1280 ? 900 : 568 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    if (width < 600) expect((await detail.getByRole('button', { name: '返回列表', exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.screenshot({ path: info.outputPath(`detail-${width}.png`) });
+  }
+  await detail.getByRole('button', { name: '返回列表', exact: true }).click();
+  await expect(section(page).getByRole('button', { name: '编辑', exact: true })).toBeVisible();
+  await section(page).getByRole('button', { name: '编辑', exact: true }).click();
+  await expect(section(page).getByRole('textbox', { name: '显示名称', exact: true })).toBeVisible();
 });

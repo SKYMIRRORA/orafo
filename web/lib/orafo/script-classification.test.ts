@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrangeScriptForGeneral, chooseKeywords, screenwriterBrief, scriptCategories, scriptIsBlank } from "./script-classification";
+import { arrangeScriptForGeneral, canvasScriptRequest, chooseKeywords, screenwriterBrief, scriptCategories, scriptIsBlank } from "./script-classification";
 import { scriptCanon } from "./script-use";
 
 const long = (label: string) => `${label}里写清谁在场、要做什么、这一下会失去什么，以及下一场从哪里接上。门口的灯还亮着。`;
@@ -12,6 +12,18 @@ describe("script classification", () => {
     expect(picked.error).toBeNull();
     expect(chooseKeywords("female-relation", ["甜宠", "退婚"], "完播率高")).toMatchObject({ error: expect.stringContaining("不写在读或播放量") });
     expect(chooseKeywords("female-relation", [], "")).toMatchObject({ error: "再选至少一个关键词" });
+  });
+
+  it("builds a shot script from the chosen type", () => {
+    const request = canvasScriptRequest("guofeng", ["仙侠", "宅斗", "权谋", "古言"], "灯还没灭");
+    expect(request.error).toBeNull();
+    expect(request.text).toContain("类型：古装国风");
+    expect(request.text).toContain("关键词：仙侠、宅斗、权谋");
+    expect(request.text).toContain("补充：灯还没灭");
+    expect(request.text).toContain("分镜脚本");
+    expect(request.text).not.toContain("古言");
+    expect(canvasScriptRequest("", [], "")).toMatchObject({ text: null, error: "先选一个类型" });
+    expect(canvasScriptRequest("urban", [], "完播率很高")).toMatchObject({ text: null, error: expect.stringContaining("不写在读") });
   });
 
   it("writes a screenwriter request for outline and characters", () => {

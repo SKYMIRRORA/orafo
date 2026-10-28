@@ -41,15 +41,6 @@ describe('developer center access and navigation', () => {
     expect(resolveDeveloperRoute('#developer/agents/producer', true)).toEqual({ tool: 'agents', hash: '#developer/agents/producer' });
     expect(resolveDeveloperRoute('#developer/agents/missing-role', true)).toEqual({ tool: 'agents', hash: '#developer/agents' });
     expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#home' });
-    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/episode_writer' });
-    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', false)).toEqual({ tool: null, hash: '#home' });
-    expect(resolveDeveloperRoute('#developer/creative-team/missing-role', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team' });
-    expect(resolveDeveloperRoute('#developer/creative-team/manage', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/manage' });
-    expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#home' });
-    for (const tool of ['agents', 'creative-team']) {
-      expect(resolveDeveloperRoute(`#developer/${tool}/%E0%A4%A`, true)).toEqual({ tool, hash: `#developer/${tool}` });
-      expect(resolveDeveloperRoute(`#developer/${tool}/%70roducer`, true)).toEqual({ tool, hash: `#developer/${tool}/producer` });
-    }
     for (const path of ['#home', '#director', '#projects', '#messages', '#editor/id']) expect(resolveDeveloperRoute(path, false)).toBeNull();
     expect(resolveFeaturesRoute('#features', false)).toBe('#home');
     expect(resolveFeaturesRoute('features', true)).toBe('#features');

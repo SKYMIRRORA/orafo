@@ -24,6 +24,11 @@ async function expectTopic(page: Page, topicId: string) {
   return { topic: topicId, article: topic.article, heading: topic.heading, actualId };
 }
 
+async function openShellHelp(page: Page, topic: string) {
+  await page.getByRole('button', { name: '帮助', exact: true }).click();
+  return expectTopic(page, topic);
+}
+
 async function openTopic(page: Page, topic: string, scope?: Locator) {
   const trigger = (scope ?? page).locator(`[data-help-topic="${topic}"]:visible`).first();
   await expect(trigger).toHaveRole('button');
@@ -52,23 +57,23 @@ test('fresh function help overrides a previous article across pages and on a rep
   const prepared = await prepare(page);
   const input = page.getByRole('textbox', { name: '你的创作想法', exact: true });
   const draft = await capture(input, homeDraft);
-  const visited = [await openTopic(page, 'home')];
+  const visited = [await openShellHelp(page, 'home')];
   await page.screenshot({ path: `${evidence}/context-home-section.png` });
   await chooseUnrelatedArticle(page);
   await closeHelp(page);
   await expectDraft(input, draft, false);
-  visited.push(await openTopic(page, 'home'));
+  visited.push(await openShellHelp(page, 'home'));
   await closeHelp(page);
   for (const [topic, label] of [['projects', '项目'], ['knowledge', '创作知识库'], ['messages', '消息']] as const) {
     await page.getByRole('button', { name: label, exact: true }).first().click();
-    visited.push(await openTopic(page, topic));
+    visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await chooseUnrelatedArticle(page);
     await closeHelp(page);
-    visited.push(await openTopic(page, topic));
+    visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await closeHelp(page);
   }
   await page.getByRole('button', { name: '首页', exact: true }).click();
-  await openTopic(page, 'home');
+  await openShellHelp(page, 'home');
   const source = await launch(page, 'nav.tools');
   await returnHelp(page).click();
   await expectReading(page, source);

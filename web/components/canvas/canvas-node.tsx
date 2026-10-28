@@ -161,6 +161,7 @@ export function CanvasNode(props: CanvasNodeProps) {
  const scriptEmpty = node.kind === 'script' && scriptNodeSummary(node.prompt) === '还没有内容';
  const picture = !plainText && !audioCard && !editCard && (node.kind === 'character' || node.kind === 'scene' || !!props.poster);
  const adopted = (candidate: Candidate) => props.takeId !== undefined ? props.takeId !== '' && props.takeId === candidate.takeId : candidate.selected;
+ const videoLabel = node.video && candidates.some(candidate => candidate.selected && candidate.url === node.video) ? `已采用视频 ${node.title}` : `已上传视频 ${node.title}，尚未采用`;
  const marks = (candidate: Candidate) => candidateMarks({
   old: props.isOld?.(candidate) ?? false,
   targetUpdated: candidate.targetUpdated,
@@ -227,7 +228,7 @@ export function CanvasNode(props: CanvasNodeProps) {
        onClick={event => { if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, audio, video")) return; props.onSelect(); }}
        aria-label={`选择${nodeLabels[node.kind]} ${node.title}`}
       >
-       {node.kind === 'script' && !scriptEmpty ? <p>{scriptNodeSummary(node.prompt)}</p> : node.video ? <><video src={node.video} muted playsInline preload="metadata" aria-label={`已采用视频 ${node.title}`} /><span className="node-media-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>{props.duration ? <span className="node-duration">{formatDuration(props.duration)}</span> : null}</> : node.image && !plainText ? <img draggable={false} src={node.image} alt={node.title} /> : plainText && node.prompt.trim() ? <p className="node-plain">{node.prompt.trim()}</p> : props.face && !plainText ? <div className="node-face" style={{ fontFamily: props.face.fontFamily }}><strong>{props.face.text}</strong></div> : <div className={`node-empty${compact ? ' is-compact' : ''}`}>
+       {node.kind === 'script' && !scriptEmpty ? <p>{scriptNodeSummary(node.prompt)}</p> : node.video ? <><video src={node.video} muted playsInline preload="metadata" aria-label={videoLabel} /><span className="node-media-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>{props.duration ? <span className="node-duration">{formatDuration(props.duration)}</span> : null}</> : node.image && !plainText ? <img draggable={false} src={node.image} alt={node.title} /> : plainText && node.prompt.trim() ? <p className="node-plain">{node.prompt.trim()}</p> : props.face && !plainText ? <div className="node-face" style={{ fontFamily: props.face.fontFamily }}><strong>{props.face.text}</strong></div> : <div className={`node-empty${compact ? ' is-compact' : ''}`}>
         {audioCard && props.audioClip?.url ? <div className="node-audio-play"><audio src={props.audioClip.url} controls preload="metadata" aria-label={`播放${nodeHeading(node, props.poster)}`} />{props.audioClip.durationMs ? <span>{formatDuration(props.audioClip.durationMs / 1000)}</span> : null}</div> : (!compact || plainText) && <span className="node-empty-mark" aria-hidden="true">{editCard ? <SmartEdit size={36} /> : audioCard ? <Music size={42} /> : scriptEmpty || plainText ? <AlignLeft size={36} /> : node.kind === 'character' ? <UserRound size={36} /> : node.kind === 'scene' ? <MapPin size={36} /> : picture ? <Mountain size={42} /> : <Video size={36} />}</span>}
         <div className="node-tries">
          <p>尝试：</p>

@@ -589,6 +589,8 @@ button svg{stroke-width:1.6}
 .free-node-meta,.canvas-stages,.skill-chips,.studio-greeting,.composer-hint,.discover-heading,.floating-composer-heading{display:none!important}
 .script-frame{min-height:132px;max-height:none;aspect-ratio:auto;padding:16px 14px;align-items:flex-start;justify-content:flex-start;text-align:left;background:#2c2c2c}
 .script-frame.is-generator{padding:0}
+.script-frame.is-generator .node-empty{grid-template-rows:auto;align-content:start;gap:8px;overflow:auto}
+.script-frame.is-generator .node-empty-mark{display:none}
 .script-frame>p,.free-frame.is-doc>p,.node-plain{margin:0;font-size:var(--type-body);font-weight:400;line-height:1.65;letter-spacing:0;color:#c8c8c8;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;text-align:left}
 .node-plain{padding:18px 16px}
 .free-frame.is-doc{min-height:148px;padding:16px 14px;background:#101012;display:flex;align-items:flex-start}

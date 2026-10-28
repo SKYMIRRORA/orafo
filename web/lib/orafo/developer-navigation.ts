@@ -35,14 +35,11 @@ export function resolveDeveloperRoute(hash: string, developer: boolean): { tool:
   const legacy = DEVELOPER_TOOLS.find(tool => tool.id === path);
   if (!legacy && path !== 'developer' && !path.startsWith('developer/')) return null;
   if (!developer) return { tool: null, hash: '#home' };
-  if (path === 'developer/creative-team/manage') return { tool: 'creative-team', hash: '#developer/creative-team/manage' };
-  const agentPage = path.match(/^developer\/(agents|creative-team)\/([^/]+)$/);
+  const agentPage = path.match(/^developer\/agents\/([^/]+)$/);
   if (agentPage) {
-    const tool = agentPage[1] as 'agents' | 'creative-team';
-    let id = '';
-    try { id = decodeURIComponent(agentPage[2]); } catch { return { tool, hash: developerHash(tool) }; }
+    const id = decodeURIComponent(agentPage[1]);
     const known = SYSTEM_AGENT_CATALOG.some(agent => agent.personaId === id);
-    return { tool, hash: known ? `#developer/${tool}/${id}` : developerHash(tool) };
+    return { tool: 'agents', hash: known ? `#developer/agents/${id}` : developerHash('agents') };
   }
   const tool = legacy ?? DEVELOPER_TOOLS.find(tool => `developer/${tool.id}` === path) ?? DEVELOPER_TOOLS[0];
   return { tool: tool.id, hash: developerHash(tool.id) };

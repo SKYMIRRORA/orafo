@@ -1,10 +1,50 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSession } from './auth-gate';
 import { api } from '@/lib/orafo/http';
-import { invalidateModelCatalog } from '@/lib/orafo/model-catalog';
+import { invalidateModelCatalog, type ManagedModel } from '@/lib/orafo/model-catalog';
 import { editableModel, modelManagementError, modelSaveKey, modelSaveRejectedBeforeWrite, parsePendingModelSave, type ModelMetadata, type ModelMetadataSave, type ModelManagementView } from '@/lib/orafo/model-management';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import './model-management.css';
+
+const NAME_RULE = ['精确', '前缀', '包含', '后缀'];
+const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
+  'image.generate': { input: '文字。这条端点不接收参考图。', output: '候选图片。' },
+  'image.live': { input: '文字和参考图。', output: '候选图片。' },
+  'image.multireference': { input: '文字和参考图。', output: '候选图片。' },
+  'image.edit': { input: '要修改的画面。', output: '候选图片。' },
+  'image.qwen-pro': { input: '文字，最多三张参考图。', output: '候选图片。' },
+  'image.qwen': { input: '文字和参考图。', output: '候选图片。' },
+  'image.local': { input: '这台电脑上的文字或图片，长边 1024。', output: '候选图片。' },
+  'video.generate': { input: '镜头说明。要不要首帧写在这条模型的说明里。', output: '候选视频。' },
+  'audio.seed': { input: '音频效果说明。', output: '候选人声、音效或音乐。' },
+  'audio.minimax-hd': { input: '要读出的文字。', output: '候选语音。' },
+  'audio.minimax-turbo': { input: '要读出的文字。', output: '候选语音。' },
+  'audio.eleven': { input: '要读出的文字。', output: '候选语音。' },
+  'audio.eleven-music': { input: '音乐说明。', output: '候选音乐。' },
+  'audio.mureka': { input: '音乐说明。', output: '候选音乐。' },
+  'audio.tts': { input: '一句台词。', output: '候选配音。' },
+};
+const STATE_LABEL = { ready: '已接入', recorded: '已记录', stopped: '已停用' } as const;
+const MODALITY_LABEL: Record<string, string> = { image: '图像', video: '视频', audio: '音频', text: '文字', dictation: '听写', transcription: '转写' };
+type ModelState = keyof typeof STATE_LABEL;
+type Filters = { vendor: string; modality: string; state: string; tag: string };
+const OPEN_FILTERS: Filters = { vendor: 'all', modality: 'all', state: 'all', tag: 'all' };
+
+function splitTags(tags: string) {
+  return [...new Set(tags.split(/[,，、;；\s]+/).map(item => item.trim()).filter(Boolean))];
+}
+
+function modelState(row: { status: number; ready: boolean }): ModelState {
+  if (row.status === 0) return 'stopped';
+  return row.ready ? 'ready' : 'recorded';
+}
+
+function FilterGroup({ title, value, options, onChange, mark }: { title: string; value: string; options: { id: string; label: string; count: number }[]; onChange: (id: string) => void; mark?: (id: string) => ReactNode }) {
+  return <details className="model-management-filter" open>
+    <summary>{title}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5 8 10.5 12 6.5"/></svg></summary>
+    <div role="group" aria-label={title}>{options.map(option => <button key={option.id} type="button" aria-pressed={value === option.id} onClick={() => onChange(option.id)}>{mark?.(option.id)}<span>{option.label}</span><small>{option.count}</small></button>)}</div>
+  </details>;
+}
 
 export default function ModelManagement() {
   const { session, refreshDeveloperAccess } = useSession();
@@ -12,15 +52,35 @@ export default function ModelManagement() {
   const storageKey = modelSaveKey(session.workspace.id, session.user.id);
   const [view, setView] = useState<ModelManagementView | null>(null);
   const [draft, setDraft] = useState<ModelMetadata | null>(null);
+  const [openedId, setOpenedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Filters>(OPEN_FILTERS);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState<ModelMetadataSave | null>(() => { try { return parsePendingModelSave(localStorage.getItem(storageKey)); } catch { return null; } });
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [wideFilters, setWideFilters] = useState(true);
   const locked = useRef(false);
   const alive = useRef(true);
   const epoch = useRef(0);
   useEffect(() => { alive.current = true; return () => { alive.current = false; epoch.current++; }; }, []);
+  useEffect(() => {
+    const apply = () => setWideFilters(window.innerWidth >= 861);
+    apply();
+    window.addEventListener('resize', apply);
+    return () => window.removeEventListener('resize', apply);
+  }, []);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+      const field = document.getElementById('model-management-search');
+      if (!(field instanceof HTMLInputElement)) return;
+      event.preventDefault();
+      field.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
   const current = (initial: ReturnType<typeof getSessionScope>) => alive.current && getSessionScope().generation === initial.generation && getSessionScope().phase === 'active' && getSessionScope().identity === scopeKey;
   async function reload() {
     const ticket = ++epoch.current;
@@ -65,24 +125,171 @@ export default function ModelManagement() {
       setMessage(modelManagementError(error));
     } finally { locked.current = false; if (alive.current) setBusy(false); }
   }
-  const models = view?.desk.models.filter(row => !row.missing && `${row.name} ${row.summary} ${row.tags} ${row.vendor} ${row.upstream ?? ''}`.toLowerCase().includes(query.toLowerCase())) ?? [];
-  return <section className="model-management" aria-label="模型管理">
-    <header><div><h1>模型管理</h1><p>维护模型名称、说明、标签和启停。通道凭据与价目独立管理。</p></div><button type="button" onClick={() => void reload()} disabled={busy}>刷新资料</button></header>
-    <p className="model-management-boundary">启用仅解除资料层的新发送限制，配置、价目和商业连通仍须分别就绪。停用会阻止新的发送。历史任务、已确认报价和未知结果继续保留原ID，查询与结算照常。</p>
-    {message && <p role="status">{message}</p>}
+  const catalog = useMemo(() => view?.desk.models.filter(row => !row.missing) ?? [], [view]);
+  const vendorName = (id: string) => view?.desk.vendors.find(item => item.id === id)?.name || id || '未标供应商';
+  const narrowed = catalog.filter(row => {
+    const hay = [row.name, row.summary, row.tags, vendorName(row.vendor), row.vendor, row.upstream, ...(row.endpoints ?? []), ...(row.boundChannels?.map(item => item.name) ?? [])].join(' ').toLowerCase();
+    if (query.trim() && !hay.includes(query.trim().toLowerCase())) return false;
+    if (filters.vendor !== 'all' && row.vendor !== filters.vendor) return false;
+    if (filters.modality !== 'all' && row.modality !== filters.modality) return false;
+    if (filters.state !== 'all' && modelState(row) !== filters.state) return false;
+    if (filters.tag !== 'all' && !splitTags(row.tags).includes(filters.tag)) return false;
+    return true;
+  });
+  const vendorOptions = filterOptions(catalog, row => row.vendor, id => vendorName(id), view?.desk.vendors.map(item => item.id) ?? []);
+  const modalityOptions = filterOptions(catalog, row => row.modality, id => MODALITY_LABEL[id] ?? id, ['image', 'video', 'audio', 'text', 'dictation', 'transcription']);
+  const tagOptions = filterOptions(catalog.flatMap(row => splitTags(row.tags)), tag => tag, tag => tag, []);
+  const editLocked = busy || !!pending;
+  const filterCount = [filters.vendor, filters.modality, filters.state, filters.tag].filter(value => value !== 'all').length;
+  const stateChoices = (['ready', 'recorded', 'stopped'] as const).map(id => ({ id, label: STATE_LABEL[id], count: catalog.filter(row => modelState(row) === id).length }));
+  const opened = catalog.find(row => row.id === openedId) ?? null;
+  const filterPanel = <>
+    <div className="model-management-filter-head"><div><h2>筛选</h2><p>按供应商、类型、状态和标签收窄。</p></div><button type="button" onClick={() => setFilters(OPEN_FILTERS)} disabled={filterCount === 0}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.4"/><path d="M13.2 2.6V5.2H10.6"/></svg>重置</button></div>
+    <FilterGroup title="供应商" value={filters.vendor} options={[{ id: 'all', label: '全部', count: catalog.length }, ...vendorOptions]} onChange={vendor => setFilters(currentFilters => ({ ...currentFilters, vendor }))} mark={id => id === 'all' ? null : <VendorMark id={id}/>}/>
+    <FilterGroup title="类型" value={filters.modality} options={[{ id: 'all', label: '全部', count: catalog.length }, ...modalityOptions]} onChange={modality => setFilters(currentFilters => ({ ...currentFilters, modality }))} mark={id => id === 'all' ? null : <ModalityMark id={id}/>}/>
+    <FilterGroup title="状态" value={filters.state} options={[{ id: 'all', label: '全部', count: catalog.length }, ...stateChoices]} onChange={state => setFilters(currentFilters => ({ ...currentFilters, state }))} mark={id => id === 'all' ? null : <i className={`model-management-dot is-${id}`}/>}/>
+    {tagOptions.length > 0 && <FilterGroup title="标签" value={filters.tag} options={[{ id: 'all', label: '全部', count: catalog.length }, ...tagOptions]} onChange={tag => setFilters(currentFilters => ({ ...currentFilters, tag }))}/>}
+  </>;
+  return <section className={draft ? 'model-management is-editing' : opened ? 'model-management is-detail' : 'model-management'} aria-label="模型管理">
+    <header className="model-management-hero">
+      <h1>模型管理</h1>
+      {!draft && !opened && <>
+        <p className="model-management-count">{view ? <><strong>{catalog.length}</strong> 个模型</> : '正在读取模型资料'}</p>
+        <p className="model-management-lead">按供应商、类型和状态查看，再改名称、说明、标签和启停。</p>
+        <p className="model-management-rule">启用只放开资料这一层的新发送。通道、单价和商业连通仍要各自就绪。停用会拦住新的发送。已经发出的任务、确认过的报价和未知结果仍按原 ID 查询和结算。</p>
+        <div className="model-management-search">
+          <label>
+            <span>搜索模型</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="M10.5 10.5 14 14"/></svg>
+            <input id="model-management-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索模型名称、供应商、端点或标签"/>
+          </label>
+          {query ? <button type="button" aria-label="清除搜索" onClick={() => setQuery('')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button> : <kbd>Ctrl K</kbd>}
+        </div>
+      </>}
+    </header>
+    {message && <p className="model-management-message" role="status">{message}</p>}
     {pending && <aside className="model-management-pending"><strong>有一笔保存结果待核对</strong><p>原保存ID：<code>{pending.commandId}</code></p><button type="button" disabled={busy} onClick={() => void perform('recover')}>查询原保存结果</button><button type="button" disabled={busy} onClick={() => void perform('retry')}>使用原ID重新提交</button></aside>}
-    {draft ? <form onSubmit={event => { event.preventDefault(); void perform('save', draft); }}>
+    {draft ? <form className="model-management-editor" onSubmit={event => { event.preventDefault(); void perform('save', draft); }}>
       <h2>{draft.revision === 0 ? '登记或修改资料' : `修改资料 · 第 ${draft.revision} 版`}</h2>
       <p className="model-management-identity">{draft.id}{draft.upstream && ` · ${draft.endpoint} · ${draft.upstream}`}</p>
-      <label>显示名称<input value={draft.name} required maxLength={120} disabled={busy || !!pending} onChange={event => setDraft({ ...draft, name: event.target.value })}/></label>
-      <label>说明<textarea value={draft.summary} maxLength={2000} rows={4} disabled={busy || !!pending} onChange={event => setDraft({ ...draft, summary: event.target.value })}/></label>
-      <label>标签<input value={draft.tags} maxLength={300} disabled={busy || !!pending} onChange={event => setDraft({ ...draft, tags: event.target.value })}/></label>
-      <label className="model-management-toggle"><input type="checkbox" checked={draft.status === 1} disabled={busy || !!pending} onChange={event => setDraft({ ...draft, status: event.target.checked ? 1 : 0 })}/>允许新的请求使用此模型</label>
-      <div className="model-management-actions"><button type="submit" disabled={busy || !!pending}>{busy ? '正在保存…' : '保存资料'}</button><button type="button" disabled={busy} onClick={() => setDraft(null)}>返回列表</button></div>
-    </form> : <>
-      <label className="model-management-search">搜索模型<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="名称、供应商或标签"/></label>
-      {!view ? <p role="status">{loading ? '正在读取模型资料…' : '可以刷新后重新读取模型资料。'}</p> : <ul className="model-management-list">{models.map(row => <li key={row.id}><div><h2>{row.name}<span>{row.status === 0 ? '已停用' : row.ready ? '已接入' : '已记录'}</span></h2><p>{row.summary || '暂无说明'}</p><small>{row.vendor} · {row.modality} · {row.syncOfficial ? '内置资料' : `已保存 ${row.revision ?? 0} 版`}{row.tags && ` · ${row.tags}`}</small></div><button type="button" disabled={busy || !!pending} onClick={() => setDraft(editableModel(row))}>编辑</button></li>)}</ul>}
-      {!!view?.missingMetadata.length && <section className="model-management-missing"><h2>通道上还没有资料</h2><p>补资料后仍按原适配器使用。语音输入与转写独立管理，连通和单价分别核对。</p><ul>{view.missingMetadata.map(row => <li key={row.id}><div><strong>{row.upstream}</strong><small>{row.endpoint}</small></div><button type="button" disabled={busy || !!pending} onClick={() => setDraft(row)}>补充资料</button></li>)}</ul></section>}
-    </>}
+      <label>显示名称<input value={draft.name} required maxLength={120} disabled={editLocked} onChange={event => setDraft({ ...draft, name: event.target.value })}/></label>
+      <label>说明<textarea value={draft.summary} maxLength={2000} rows={4} disabled={editLocked} onChange={event => setDraft({ ...draft, summary: event.target.value })}/></label>
+      <label>标签<input value={draft.tags} maxLength={300} disabled={editLocked} onChange={event => setDraft({ ...draft, tags: event.target.value })} placeholder="用逗号分开，最多随资料一起保存"/></label>
+      <label className="model-management-toggle"><input type="checkbox" checked={draft.status === 1} disabled={editLocked} onChange={event => setDraft({ ...draft, status: event.target.checked ? 1 : 0 })}/>允许新的请求使用此模型</label>
+      <div className="model-management-actions"><button type="submit" disabled={editLocked}>{busy ? '正在保存…' : '保存资料'}</button><button type="button" disabled={busy} onClick={() => setDraft(null)}>返回列表</button></div>
+    </form> : opened ? <ModelDetail row={opened} vendor={vendorName(opened.vendor)} vendorId={opened.vendor} locked={editLocked} onBack={() => setOpenedId(null)} onEdit={() => { setOpenedId(null); setDraft(editableModel(opened)); }}/> : <div className="model-management-square">
+      {!view ? <p role="status">{loading ? '正在读取模型资料…' : '可以刷新后重新读取模型资料。'}</p> : <div className="model-management-board">
+        <aside aria-label="筛选模型">
+          {wideFilters ? <div className="model-management-filters is-wide"><div className="model-management-filter-body">{filterPanel}</div></div> : <details className="model-management-filters"><summary><span>筛选</span>{filterCount > 0 && <small>{filterCount}</small>}</summary><div className="model-management-filter-body">{filterPanel}</div></details>}
+        </aside>
+        <div className="model-management-results">
+          <div className="model-management-toolbar"><p><strong>{narrowed.length}</strong> 个模型{narrowed.length !== catalog.length && <span> / {catalog.length}</span>}</p><button type="button" onClick={() => void reload()} disabled={busy}>刷新资料</button></div>
+          {narrowed.length === 0 ? <div className="model-management-empty" role="status"><p>没有符合这些条件的模型。</p></div> : <ul className="model-management-list">{narrowed.map(row => <ModelCard key={row.id} row={row} vendor={vendorName(row.vendor)} vendorId={row.vendor} locked={editLocked} onOpen={() => setOpenedId(row.id)} onEdit={() => setDraft(editableModel(row))}/>)}</ul>}
+          {!!view.missingMetadata.length && <section className="model-management-missing"><h2>通道上还没有资料</h2><p>补上名称和说明后，仍走原来的适配器。语音输入和转写另外管理，连通和单价各自核对。</p><ul>{view.missingMetadata.map(row => <li key={row.id}><div><strong>{row.upstream || row.name}</strong><small>{row.endpoint || '未填写端点'}</small></div><button type="button" disabled={editLocked} onClick={() => setDraft(row)}>补充资料</button></li>)}</ul></section>}
+        </div>
+      </div>}
+    </div>}
   </section>;
 }
+
+function filterOptions<T>(rows: T[], keyOf: (row: T) => string, labelOf: (id: string) => string, order: string[]) {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    if (!key) continue;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const keys = [...order.filter(key => counts.has(key)), ...[...counts.keys()].filter(key => !order.includes(key))];
+  return keys.map(id => ({ id, label: labelOf(id), count: counts.get(id) ?? 0 }));
+}
+
+function listed(items: string[]) {
+  if (items.length === 0) return '未填写';
+  if (items.length <= 2) return items.join('、');
+  return `${items.slice(0, 2).join('、')} +${items.length - 2}`;
+}
+
+function ModelCard({ row, vendor, vendorId, locked, onOpen, onEdit }: { row: ManagedModel; vendor: string; vendorId: string; locked: boolean; onOpen: () => void; onEdit: () => void }) {
+  const state = modelState(row);
+  const tags = splitTags(row.tags);
+  const channels = row.boundChannels?.map(item => item.name).filter(Boolean) ?? [];
+  const endpoints = row.endpoints?.filter(Boolean) ?? [];
+  const upstream = row.upstream && row.upstream !== row.name ? row.upstream : '';
+  return <li className={`model-management-card is-${state}`}>
+    <button type="button" className="model-management-open" aria-label={`查看 ${row.name} 的详情`} onClick={onOpen}>
+      <div className="model-management-card-head">
+        <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">{vendorId ? <VendorMark id={vendorId}/> : Array.from(row.name || '?')[0]}</span>
+        <div><h2 title={row.name}>{row.name}</h2><p title={vendor}>{vendor}{upstream && ` · ${upstream}`}</p></div>
+      </div>
+      <p className="model-management-summary">{row.summary || '暂无说明'}</p>
+      {tags.length > 0 && <p className="model-management-tags"><span>标签</span><b title={tags.join('、')}>{tags.slice(0, 2).join('、')}</b>{tags.length > 2 && <small title={tags.slice(2).join('、')}>+{tags.length - 2}</small>}</p>}
+      <dl className="model-management-facts">
+        <div><dt>类型</dt><dd><ModalityMark id={row.modality}/>{MODALITY_LABEL[row.modality] ?? row.modality}</dd></div>
+        <div><dt>资料</dt><dd>{row.syncOfficial ? '内置资料' : `第 ${row.revision ?? 0} 版`}</dd></div>
+      </dl>
+      <dl className={channels.length > 0 ? 'model-management-meta' : 'model-management-meta is-single'}>
+        <div><dt>端点</dt><dd title={endpoints.join('、') || '未填写'}><b>{listed(endpoints)}</b></dd></div>
+        {channels.length > 0 && <div><dt>通道</dt><dd title={channels.join('、')}><b>{listed(channels)}</b></dd></div>}
+      </dl>
+    </button>
+    <button type="button" className="model-management-copy" aria-label="复制名称" title="复制名称" onClick={() => void navigator.clipboard.writeText(row.name).catch(() => undefined)}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg></button>
+    <div className="model-management-card-foot"><span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span><button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
+  </li>;
+}
+
+function ModelDetail({ row, vendor, vendorId, locked, onBack, onEdit }: { row: ManagedModel; vendor: string; vendorId: string; locked: boolean; onBack: () => void; onEdit: () => void }) {
+  const state = modelState(row);
+  const endpoints = row.endpoints?.filter(Boolean) ?? [];
+  const patterns = row.patterns?.filter(Boolean) ?? [];
+  const channels = row.boundChannels?.filter(item => item.name) ?? [];
+  const tags = splitTags(row.tags);
+  const statusNote = row.status === 0 ? '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' : endpoints.length === 0 ? '没有端点。这个名字只留在菜单里，发送时仍会说通道没接上。' : row.ready ? '端点已经对上活着的通道。有没有密钥、能不能报价，还要各自核对。' : '资料还在，但当前通道没有接住这个上游名字。';
+  return <article className={`model-management-detail is-${state}`} aria-label={`${row.name} 的详情`}>
+    <div className="model-management-detail-bar"><button type="button" onClick={onBack}>返回列表</button><button type="button" disabled={locked} onClick={onEdit}>编辑资料</button></div>
+    <header className="model-management-detail-id">
+      <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">{vendorId ? <VendorMark id={vendorId}/> : Array.from(row.name || '?')[0]}</span>
+      <div><h2>{row.name}</h2><p>{vendor || '未标供应商'} · {MODALITY_LABEL[row.modality] ?? row.modality}</p></div>
+      <span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>
+    </header>
+    <p className="model-management-detail-summary">{row.summary || '暂无说明'}</p>
+    <div className="model-management-detail-grid">
+      <section><h3>供应商</h3><dl><div><dt>名称</dt><dd>{vendor || '未标供应商'}</dd></div><div><dt>编号</dt><dd>{vendorId || '未填写'}</dd></div></dl></section>
+      <section><h3>接入状态</h3><dl><div><dt>当前</dt><dd>{STATE_LABEL[state]}</dd></div><div><dt>含义</dt><dd>{statusNote}</dd></div></dl><p>启用只放开资料这一层的新发送。结果不自动采用。这页不写价目。</p></section>
+      <section><h3>接入方式</h3><dl><div><dt>端点</dt><dd>{endpoints.length ? endpoints.join('、') : '未填写'}</dd></div><div><dt>通道</dt><dd>{channels.length ? channels.map(item => `${item.name}${item.type ? ` · ${item.type}` : ''}`).join('、') : '还没有绑到活着的通道'}</dd></div></dl><p>密钥和地址留在通道上，不出现在这页。</p></section>
+      <section><h3>配置信息</h3><dl><div><dt>菜单编号</dt><dd>{row.id}</dd></div><div><dt>资料</dt><dd>{row.syncOfficial ? '内置资料' : `第 ${row.revision ?? 0} 版`}</dd></div><div><dt>标签</dt><dd>{tags.length ? tags.join('、') : '没有标签'}</dd></div><div><dt>登记</dt><dd>{row.missing ? '通道上有这个名字，资料还没补上' : '资料已登记'}</dd></div></dl></section>
+      <section><h3>模型参数</h3><dl><div><dt>类型</dt><dd>{MODALITY_LABEL[row.modality] ?? row.modality}</dd></div><div><dt>上游模型名</dt><dd>{row.upstream || '未对上'}</dd></div><div><dt>名称规则</dt><dd>{NAME_RULE[row.nameRule] ?? '未填写'}</dd></div><div><dt>匹配名字</dt><dd>{patterns.length ? patterns.join('、') : '未填写'}</dd></div></dl><p>尺寸、步数和单价不记在这张资料上。</p></section>
+      <section className="is-wide"><h3>输入输出</h3>{endpoints.length === 0 ? <p>没有端点，不接收生成请求，也不返回文件。</p> : <ul>{endpoints.map(endpoint => { const io = ENDPOINT_IO[endpoint]; return <li key={endpoint}><strong>{endpoint}</strong><dl><div><dt>输入</dt><dd>{io?.input ?? '这条端点没有单独的输入说明。'}</dd></div><div><dt>输出</dt><dd>{io?.output ?? '未采用的候选结果。'}</dd></div></dl></li>; })}</ul>}<p>候选结果不自动采用。</p></section>
+    </div>
+  </article>;
+}
+
+function VendorMark({ id }: { id: string }) {
+  const shape = VENDOR_SHAPE[id] ?? <path d="M3.5 4.5h9v7h-9z"/>;
+  return <svg className={`model-management-glyph is-vendor is-${id || 'unknown'}`} viewBox="0 0 16 16" aria-hidden="true">{shape}</svg>;
+}
+
+function ModalityMark({ id }: { id: string }) {
+  return <svg className={`model-management-glyph is-modality is-${id || 'unknown'}`} viewBox="0 0 16 16" aria-hidden="true">{MODALITY_SHAPE[id] ?? <path d="M3.5 4.5h9M3.5 8h9M3.5 11.5h6"/>}</svg>;
+}
+
+const VENDOR_SHAPE: Record<string, ReactNode> = {
+  minimax: <><circle cx="6.4" cy="8" r="3.1"/><circle cx="9.8" cy="8" r="3.1"/></>,
+  volcengine: <path d="M2.4 12.4 8 3.2l5.6 9.2M5.6 12.4 8 8.6l2.4 3.8"/>,
+  aliyun: <path d="M4.6 11.4h7a2.3 2.3 0 0 0 .2-4.6 3.1 3.1 0 0 0-5.9-1A2.2 2.2 0 0 0 4.6 11.4Z"/>,
+  vidu: <path d="M5.2 3.6v8.8L12.6 8Z"/>,
+  bytedance: <path d="M4.8 3.4h4.4L12.6 6.8v5.8H4.8Z"/>,
+  eleven: <path d="M4 10.6V6.2M8 12.6V3.4M12 10.2V6.8"/>,
+  mureka: <><path d="M10.4 3.2v7.4M10.4 5.2h2.3"/><circle cx="8" cy="11.2" r="1.7"/></>,
+  lib: <path d="M3 3.6h4.4v8.8H4.2A1.2 1.2 0 0 1 3 11.2ZM8.6 3.6H13v7.6a1.2 1.2 0 0 1-1.2 1.2H8.6Z"/>,
+  general: <path d="M8 2.2 9.1 6.9 13.8 8 9.1 9.1 8 13.8 6.9 9.1 2.2 8 6.9 6.9Z"/>,
+  custom: <rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.6" strokeDasharray="2.2 1.6"/>,
+};
+
+const MODALITY_SHAPE: Record<string, ReactNode> = {
+  image: <><rect x="2.6" y="3.4" width="10.8" height="9.2" rx="1.4"/><path d="m2.8 10.6 3.2-2.8 2.3 1.8 2.2-2.2 2.7 2.4"/></>,
+  video: <><rect x="2.4" y="4" width="8.2" height="8" rx="1.4"/><path d="M10.6 6.4 13.6 5v6l-3-1.4Z"/></>,
+  audio: <path d="M2.2 8h1.1M4.6 5.4v5.2M7.2 3.6v8.8M9.8 5.8v4.4M12.2 4.6v6.8M14 8h-.8"/>,
+  text: <path d="M3.4 4.4h9.2M3.4 8h9.2M3.4 11.6h6"/>,
+  dictation: <><rect x="6" y="2.4" width="4" height="6.6" rx="2"/><path d="M4.4 7.8a3.6 3.6 0 0 0 7.2 0M8 11.4V13.8"/></>,
+  transcription: <path d="M3 4.4h6.6M3 8h6.6M3 11.6h3.6M10.6 10.2 12 11.6 14.4 8.6"/>,
+};
