@@ -1,6 +1,8 @@
 2026-10-27 R08继续开发：用户「继续开发完善」，fresh9c7独立codex/user-management-followup-20261027实施一次性key/link保存继续门（两真实组件红）与邀请最终消费DB真实时钟到期门（PG反例待核）。保联系人默认双关闭/注册限流与最新主线；前端account-access和后端members/专项分工，root中央记录/合包/App/准确CI。原shared81/R12保护全过；不接共享服务或扩费用/unknown/owner。固定R08交接。
 
-# 当前交接 — 2026-10-27 UTC
+# 当前交接 — 2026-10-28 UTC
+
+R-1018-14统一部署继续：当前独立工作树cli-platform-deploy-20261028从eec2d815接续，CLI唯一操作共享生命周期/迁移/apply，R16/R07/R25按已核人类授权协作。07:23Z fresh354表/17046行/122head138与245素材备份完成，owned139/140预演进行中，主库尚未迁移/启停/apply。旧682/96和v3/v4计划废止；实际API91604/worker15520仍496、Web48500保持。CLI长路径权限、总计划预算误用单Run cap和Canvas LinuxNode硬码三处真实问题正分工修，最终bin/窄UI/CAS/稳定/真实业务链未完，不报新版已部署。每日接续与私有证据摘要见docs/handoffs/R-1018-14-cli-mcp.md最新10-28节，以下10-27正文保来源时点。
 
 先读[统一开发入口](../docs/development/README.md)、[唯一排程](../docs/development/plan.json)、[本轮代码文档对齐](../docs/handoffs/2026-10-26-code-document-alignment.md)与[工程整合原回执](../docs/handoffs/2026-10-27-integration-review.md)。
 
