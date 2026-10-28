@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '@/app/page';
 import BillingCenter from '@/components/billing-center';
 import { WorkspaceSessionBoundary } from '@/components/workspace-session-boundary';
+import {AppearanceController} from '@/components/appearance-controller';
+import {StudioTopbar} from '@/components/studio-topbar';
 import type { PersonalCenterActions } from '@/components/personal-center';
 import type { ProjectStore } from './store';
 import { activateSessionScope } from './session-scope';
@@ -44,7 +46,9 @@ function renderPage(): ReactNode {
  page.stateIndex = 0; page.refIndex = 0;
  const bootstrap = Home() as ReactElement<{ children: ReactElement<{children: ReactNode}> }>;
  const children=bootstrap.props.children.props.children;
- const content=(Array.isArray(children)?children:[children]).find(isValidElement) as ReactElement;
+ // Appearance is now a sibling effect, not the workspace whose exit handlers
+ // this effect-free harness exercises. Keep using the real workspace handlers.
+ const content=(Array.isArray(children)?children:[children]).find(element=>isValidElement(element)&&element.type!==AppearanceController) as ReactElement;
  const tree = (content.type as () => ReactNode)();
  expect(page.refs[0].current).not.toBe(page.store);
  expect(page.refs[1]).toBeDefined(); page.refs[1].current = page.store;
@@ -57,6 +61,7 @@ function find(node: ReactNode, matches: (element: ReactElement<Record<string, un
  // Execute the actual authority boundary, as React does, after the harness has
  // established its verified session. A render callback is deliberately lazy.
  if (node.type === WorkspaceSessionBoundary) return find(WorkspaceSessionBoundary(node.props as Parameters<typeof WorkspaceSessionBoundary>[0]), matches);
+ if (node.type === StudioTopbar) return find(StudioTopbar(node.props as Parameters<typeof StudioTopbar>[0]), matches);
  return find(node.props.children as ReactNode, matches);
 }
 function text(node: ReactNode): string { return Array.isArray(node) ? node.map(text).join('') : isValidElement<{ children?: ReactNode }>(node) ? text(node.props.children) : typeof node === 'string' ? node : ''; }

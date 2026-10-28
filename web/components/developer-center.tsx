@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import ModelManagement from './model-management';
 import { useSession } from './auth-gate';
@@ -57,20 +57,7 @@ export function DeveloperToolSelector({ tool, onChange }: { tool: DeveloperTool;
 }
 
 export function DeveloperTypeNav({ tool, onChange }: { tool: DeveloperTool; onChange: (tool: DeveloperTool) => void }) {
-  const navigation = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const reveal = () => {
-      const element = navigation.current, selected = element?.querySelector<HTMLElement>('[aria-current="page"]');
-      if (!element || !selected) return;
-      if (element.scrollWidth <= element.clientWidth) { element.scrollLeft = 0; return; }
-      const nav = element.getBoundingClientRect(), item = selected.getBoundingClientRect();
-      element.scrollLeft += item.left - nav.left - (element.clientWidth - item.width) / 2;
-    };
-    reveal();
-    window.addEventListener('resize', reveal);
-    return () => window.removeEventListener('resize', reveal);
-  }, [tool]);
-  return <nav ref={navigation} className="developer-type-nav" aria-label="开发者工具">{DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" aria-current={tool === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>{item.name}</button>)}</nav>;
+  return <nav className="developer-type-nav" aria-label="开发者工具">{DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" aria-current={tool === item.id ? 'page' : undefined} onClick={() => onChange(item.id)}>{item.name}</button>)}</nav>;
 }
 
 export function DeveloperTools({ tool, onOpenProject, onOpenAssets, onSelect }: Props) {

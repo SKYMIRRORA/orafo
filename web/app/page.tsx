@@ -253,7 +253,7 @@ function HomeContent(){
    else if(hash==='examples'){setActiveSkillId(null);setView('explore');setFilter('all')}
    else if(hash==='tools'||hash.startsWith('tools/')){setActiveSkillId(null);setView('tools');setToolNavigationRequest(hash==='tools'||hash==='tools/connections'?{id:crypto.randomUUID(),target:hash==='tools/connections'?'connections':'tools'}:undefined)}
    else if(hash==='messages'||hash.startsWith('messages/')){setActiveSkillId(null);setView('messages')}
-   else if(hash==='features'){setActiveSkillId(null);if(developerAccess.current&&session.role==='owner')setView('features');else{setView('home');setNavigationNotice('功能与进度仅向具有开发者权限的工作室所有者开放。')}}
+   else if(hash==='features'){setActiveSkillId(null);if(developerAccess.current)setView('features');else{setView('home');setNavigationNotice('功能与进度仅向服务端明确授权的开发者开放。')}}
    else if(['home','projects','explore','skills','knowledge','director'].includes(hash)){setActiveSkillId(null);setView(hash as View)}
    else {setView('home');if(hash)setNavigationNotice('这个页面链接暂时无法识别。可以返回项目列表继续创作。')}
   };

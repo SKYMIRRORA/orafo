@@ -158,7 +158,7 @@ function StudioSidebarBody(props: {
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">
-    {props.developer === true && props.owner && <RailButton label="功能与进度" active={props.view === 'features'} onClick={() => props.onNavigate('features')} tip={tip}><ListChecks size={glyph}/>{wide && <span>功能与进度</span>}</RailButton>}
+    {props.developer === true && <RailButton label="功能与进度" active={props.view === 'features'} onClick={() => props.onNavigate('features')} tip={tip}><ListChecks size={glyph}/>{wide && <span>功能与进度</span>}</RailButton>}
     {props.developer === true && <RailButton label="开发者中心" active={props.view === 'developer'} onClick={() => props.onNavigate('developer')} tip={tip}><Code2 size={glyph}/>{wide && <span>开发者中心</span>}</RailButton>}
     <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip}>
      <Mail size={glyph} />

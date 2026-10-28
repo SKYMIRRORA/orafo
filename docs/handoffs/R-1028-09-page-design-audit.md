@@ -1,3 +1,51 @@
+# R-1028-09 页面与控件实施交付
+
+2026-10-28，沿原审计目标进度前进。用户明确全权授权将审计与WorkBuddy清单认真设计开发，并粘贴完整正文。现行逐项结果看[64项审计与WB47实施对照](../design/2026-10-28-page-completion-implementation.md)，原审计在本文后段保历史。
+
+负责人：Codex主代理，三组并行实施/交叉复核；DESKTOP-N1GVQUH。独立树与分支不变。已实际提交节点`0f819d57`，后到主线`f2c0e99036014fae841ee975cb89a3568fe36b70`已逐hunk审合，最终C/D/Git回读在下方按真实发生补记。原384f脏目录不动，本机5173/8790无监听，不将候选包冒共享部署。
+
+## 当前可用的源码链
+
+- 头像菜单：深/浅外观、真实水印PNG副本、私有技能/声明式工作流JSON、owner兑换/developer兼owner签发；账号页：改密码、本人网页登录、撤销其他会话。CAS/原command、晚到回执后新稿、分窗口草稿及财务v2身份/数据代次均保护。
+- 创作设置：精确项目账本、阈值提醒；单普通图像节点2–4张完整报价后批准有界批次；unknown只原ID查询、不自动采用。
+- 导演台：实际受限OBJ/2:1全景、变换/撤销、JSON备份及背景像素完整截图；本机分域，晚导入/截图不落入新片场。
+- 素材/存储/传输/订单/消息/反馈/知识：真实范围和分页检索、精确对象去向、fresh返回位置、原导入只GET恢复；反馈站内处理/补充和真实渠道配置、会员到期预约均已接。
+- 创作长稿/章节/分集查找、时间线缩放精确选择、原片/候选同步审阅、失败恢复、导航与键盘已补；保后到模型卡、类型上传、developer-only进度门及既有R01/R08真实合同。
+
+## 最终验证与复现
+
+| 验证 | 已发生结果 | 证据/复跑 |
+| --- | --- | --- |
+| 整仓Web | 4928通过/3原条件skip，Studio通过；类型和标准生产构建通过 | `.local/final-web-help-reviewed.log`、`.local/final-standard-build.log` |
+| Node/CLI | Node208通过/0skip；CLI385通过/4原skip | `.local/final-node-tests.log`、`.local/final-cli-tests.log` |
+| 发布工具回归 | frontend delivery25、live8全部通过 | `.local/final-delivery-tests.log`、`.local/final-live-tests.log` |
+| 新关键PG/API | 26顶层/28含子通过，0skip/fail；已接CI缺项/skip阻断 | `.local/final-go-page.jsonl`；`node scripts/check-page-completion-tests.mjs --pattern`列所需测试 |
+| 迁移/接口兼容 | 23顶层/53含子通过，0skip；head146、130编号SQL；OpenAPI当前/确定性与真实route parity、developer-cookie-only和SessionCookie | `.local/backend-compat/report.json` |
+| 域/出站/模型/知识/智囊团 | 396顶层+775子例通过，5原外部/实网条件skip，无fail | `.local/final-go-domain.jsonl`，未用真实provider凭据 |
+| Go与规范 | Go1.26.10全包build、Go contracts、OpenAPI7.13.0双TS同源；CLI849操作/769路径/2251schema，0补充/未注册 | `.local/final-go-*.jsonl`、catalog实际导出及check |
+| 同包App | 13 spec、110通过，0skip/重试/flaky/unexpected，248.1s | `node e2e/page-completion-final.build.mjs` → `npx playwright test -c e2e/page-completion-final.config.ts` → `node e2e/page-completion-final.build.mjs --report` |
+
+初始Node release正确拒绝过期投影、Web旧文案/appearance sibling/已提取topbar测试夹具失败均已真修并重验；没有改产品退出或Markdown安全逻辑以迎合旧断言。App首轮107/109，其余两处是过时可访问名/旧开发者详情IA定位，原失败trace保留；后续中止轮次也不报通过。水印无notice的actor/工作室/同actor新credential、财务旧POST/GET清后继unknown均有修前真实负控和修后反例。
+
+证据/截图/数据库与工具链只留本机ignored目录，不随Git；可入库的测试入口与合成HTTP夹具可复现。App用实际生产组件和浏览器，但API是明示合成回执，不当共享API、实际支付、邮件投递或商业模型品质。
+
+
+最终同包指纹：208输出整体SHA256 `4d36e770f262df62517a81f2857f19027bd4092112570014953ffb5a68bff903`；非e2e编译输入 `6dc702a9545406603e866e439e6660416bbf93c131975b337d48ab0712c9bf14`；测试输入 `29d5ac359a3360fed3bc43c6e68e0641f360bdc40a257589d45adca2a8d59b0d`；全输入 `c07c4ea37296c9a50c789dd4cccde4cd57abee94ab2356700b15a4d93889fa20`。工作树候选在节点0f819d57加后到主线与未提交修复上构建，不能拿包内旧Git标记冒之后的C/D运行版本；本收据用实际源/测试/每输出字节指纹固定。修旧帮助测试定位只更新测试收据，逐文件核非e2e源和208输出不变。最终重建前的旧失败/中止尝试均保留，最后整组110一次完整通过。
+
+逐spec：账号安全7、账单2、创作21、导演/预算/水印20、情绪27、帮助往返6、模型3、账号资源5、财务竞争4、资源草稿竞争6、设定器恢复2、导入恢复1、工作室6；均实际App与明示合成HTTP，不升成真实支付/共享后端。
+
+## 后到分支与停止边界
+
+最后fetch时主线仍284aeb50，新增`origin/cursor/unfinished-controls-addf@ea5a4461cd36077a5adc3cf0c3dbafba30ae73a0`已审全部43路径并登记retain，不整树合入。其全局本机偏好、只提示自动/换档、预览角标不能覆盖当前真实后端、分域原回执和导出；兑换码截断/转大写尤其不得采用。真正额外低余额提醒、连接书签和视频预览角标只记建议，不当用户新决定或当前必做缺口；该来源保留，不删除分支以消提醒。
+
+- 迁移143–146和新HTTP需由原唯一CLI维护方fresh核实际运行版本、完整备份及当前head，再兼容发布API/worker/静态源；不得直接将旧384整树/旧dump覆盖共享。当前没有共享API或主页面切换。
+- 即时会员升降档/折抵、任意可执行插件、无界多模态自动、完整provider统计/span采集和真实找回投递不冒已支持；本轮实际交付是明确入口及有边界的真实链。
+- Billing预约并发GET可能暂时显示较旧快照，保存仍受服务端CAS拒绝，无自动订单/扣费；当前未把这种非阻断读取竞态说成已无所有缺陷。
+- 原付费、人工采用、unknown原ID、原件、用户草稿及他任务WIP保持。用户视觉/商业质量/另一实体ACK独立待验。
+- 专用PG容器已按完整名称核验并停止，卷保留；未动原3个PG、原服务/数据。浏览器测试仅本轮独占loopback。
+
+## 原审计阶段历史
+
 # R-1028-09 最新代码与全页面设计审计
 
 2026-10-28。用户要求同步最新代码、检查所有页面、逐一列设计不全和可优化处，并更新进度文档。

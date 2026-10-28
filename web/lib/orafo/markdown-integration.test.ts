@@ -122,7 +122,9 @@ describe('Markdown reading in existing pages', () => {
       className: 'markdown-embedded', text: skillAuthoringTemplate, title: '创作模板', linkMode: 'inert', copyLabel: '复制模板',
     }]);
     for (const rule of skillAuthoringRules) expect(html).toContain(rule.title);
-    expect(html).toContain('自定义技能保存、文件导入和发布入口尚未接入此页。');
+    expect(html).toContain('保存到当前账号和工作室的私有技能');
+    expect(html).toContain('打开私有技能');
+    expect(html).toContain('导入或打开不会开始生成');
     expect(html).toContain('缺料处理');
   });
 

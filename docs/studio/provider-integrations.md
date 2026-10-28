@@ -38,3 +38,15 @@
 - [参考协议与恢复](../evidence/reference-production/README.md)：人物整体身份与视频首帧只开放适配器实际支持的组合，Run保存来源版本和配置指纹。真实Temporal worker中止后只恢复GET；人物参考协议测试不冒充实际生成的人物一致性评审。
 - 首帧首次准备阶段的[JPEG拒绝记录](../evidence/real-first-frame/result-initial-refusal.json)保留。修复了把任何EXIF都当旋转图拒绝的过严检查，当前校验真实方向标签、边界和完整解码；首次拒绝未创建Run或供应商任务。
 - 模型生成成功不等于所有参考、局部改图、声音目录、长稿分段或多模态路径已完成；这些仍需各自实现及独立验收。
+
+## 决策模型（System One）
+
+当前为「库里有」的协议适配器，支持本地协议验证的 choice / noul / score。普通画布、戏剧/协作工具循环及 Council 没有接入自动决策调用；恢复原任务不会因此新增供应商请求。适配器结果不能替代用户授权、原确定性意图门、报价、人工确认或采用规则。
+
+通道默认禁用。仅显式设置以下独立配置后，适配器才可请求：
+
+- ORAFO_DECISION_ENABLED=true（未设、无法识别或 false 均禁用）
+- ORAFO_DECISION_ENDPOINT、ORAFO_DECISION_MODEL、ORAFO_DECISION_API_KEY 均须明确填写，不继承 TTS 或其他通道的密钥、模型与端点，也不自动补 DashScope 主机
+- ORAFO_DECISION_PROVIDER=bailian|jev，默认 bailian；Jev 适配 POST /v1/systemone
+
+密钥仅保存在本机环境。模型管理中的 decision 目录和通道可用性，只代表协议配置，不能当作普通 Runtime 的收费/执行准入。独立报价、限额、Run/attempt、持久原操作回执、unknown 只查原 ID 及用户明确批准仍未接；完成前不开放上述自动接线。本轮仅使用本地 HTTP 假供应商测试，不代表真实服务或质量已验。

@@ -3,11 +3,12 @@ import { Search, RefreshCw, FileText } from 'lucide-react';
 import { useSession } from './auth-gate';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './ui/dialog';
 import { filterProgressModules, getFeatureProgress, getFeatureSource, PROGRESS_LEVELS, readableFeatureSource, type FeatureProgress, type ProgressSource } from '@/lib/orafo/feature-progress';
+import { isDeveloper } from '@/lib/orafo/developer-navigation';
 import './feature-progress.css';
 
 export default function FeatureProgressPage() {
   const { session } = useSession();
-  if (session.role !== 'owner') return <section className="feature-progress"><h1>功能与进度</h1><p role="status">仅工作室所有者可查看。</p></section>;
+  if (!isDeveloper(session)) return <section className="feature-progress"><h1>功能与进度</h1><p role="status">仅开发者可查看。</p></section>;
   return <FeatureProgressContent key={`${session.workspace.id}:${session.user.id}`}/>;
 }
 

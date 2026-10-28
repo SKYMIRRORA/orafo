@@ -54,7 +54,6 @@ function SystemAgentDirectory({ onOpenProject }: Props) {
   <div className="sad-content">
    {pageAgent && <AgentStudio key={pageAgent.personaId} agent={pageAgent} onBack={leavePage} onOpenProject={onOpenProject} renderConfiguration={(section, onRun) => <CreativeTeamCenter onOpenProject={onOpenProject} selectionRequest={managementRequest} section={section} onRunPersona={onRun} embedded />} />}
    {!pageAgent && <>
-   <p className="sad-intro">选择一位成员，配置职责与工具，或开始一段持续的创作对话。</p>
    <div className="sad-toolbar">
     <label className="sad-search"><Search size={14} aria-hidden="true" /><input ref={search} type="search" aria-label="搜索系统智能体" value={query} placeholder="搜索角色或岗位" onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="清空智能体搜索" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={13} aria-hidden="true" /></button>}</label>
     <ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="智能体用途" />
@@ -68,7 +67,7 @@ function SystemAgentDirectory({ onOpenProject }: Props) {
       <button type="button" className="sad-card-open" aria-label={`${agent.title}，${agent.name}`} onClick={() => openAgentCard(agent)}>
        <span className="sad-card-mark" style={{ background: ground, color: ink }} aria-hidden="true">{agentMark(agent.name)}</span>
        <span className="sad-card-copy">
-        <span className="sad-card-title"><strong>{agent.name}<span>{agent.title}</span></strong><ResourceTags tags={systemAgentTags(agent.personaId)} /><span className="sad-card-action">详情</span></span>
+        <span className="sad-card-title"><strong>{agent.title}</strong><ResourceTags tags={systemAgentTags(agent.personaId)} /><span className="sad-card-action">详情</span></span>
         <small>{agentCardLine(agent.personaId, agent.purpose)}</small>
        </span>
       </button>

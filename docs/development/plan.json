@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T11:48:34.775Z",
+  "updatedAt": "2026-10-28T14:02:03.428Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -1285,14 +1285,6 @@
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
     },
     {
-      "ref": "refs/remotes/origin/master",
-      "commit": "2b18ba789cf671121b59a041fd09ed12c344de01",
-      "disposition": "integrated",
-      "reason": "起始快照为主线祖先，实际实现沿当前主线。",
-      "reviewedAt": "2026-10-27T01:56:36.643Z",
-      "handoff": "docs/handoffs/2026-10-27-integration-review.md"
-    },
-    {
       "ref": "refs/heads/codex/archive-publication-recovery-20261025",
       "commit": "a0e3535fea6556679b6c815a08872e8d80168be8",
       "machine": "DESKTOP-N1GVQUH",
@@ -2110,6 +2102,22 @@
       "reviewedAt": "2026-10-28T11:48:34.775Z",
       "handoff": "docs/handoffs/R-1028-09-page-design-audit.md",
       "machine": "DESKTOP-N1GVQUH"
+    },
+    {
+      "ref": "refs/remotes/origin/cursor/unfinished-controls-addf",
+      "commit": "ea5a4461cd36077a5adc3cf0c3dbafba30ae73a0",
+      "disposition": "retain",
+      "reason": "已审43路径。原R10本机全局偏好/自动提示/预览角标/换档说明与本轮R09真实authoring CAS、财务原回执、完整报价有界出图/项目账本/独立PNG/到期预约重叠，不整树回灌；缺少身份分域且兑换码改大小写/截断会回退。低余额提醒/连接书签/视频预览角标留可选建议，未自动采用。两帮助篇已按现行能力独立校准，CLI从当前Go规范再生。",
+      "reviewedAt": "2026-10-28T13:52:49.147Z",
+      "handoff": "docs/handoffs/R-1028-09-page-design-audit.md"
+    },
+    {
+      "ref": "refs/remotes/origin/master",
+      "commit": "f2c0e99036014fae841ee975cb89a3568fe36b70",
+      "disposition": "integrated",
+      "reason": "已审6后到提交：保新模型卡/详情/类型上传/显式developer进度门，窄修旧stash对已交R01设定器/R08成员和文档回退；新decision默认关闭/独立配置，未计价和无原回执自动调用撤出。最终来源与实际组合验证见同任务交接。",
+      "reviewedAt": "2026-10-28T13:52:49.147Z",
+      "handoff": "docs/handoffs/R-1028-09-page-design-audit.md"
     }
   ],
   "tasks": [
@@ -2573,18 +2581,17 @@
       "id": "page-design-audit-20261028",
       "requirement": "R-1028-09",
       "state": "active",
-      "owner": "Codex主代理；三名只读审计分工",
+      "owner": "Codex主代理；创作/工作室/专业三组实施与集中集成",
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/page-design-audit-20261028",
       "handoff": "docs/handoffs/R-1028-09-page-design-audit.md",
-      "nextAction": "审计C47dfb7b9与含同C计划/交接的D1e553c05已普通atomic推GitHub master和任务分支，两ref精确回读同D。64项/18工具检查及本地文档门禁完成，当前active只保留浏览器通道恢复后同版本1440/390/320/键盘/长内容与用户评阅。最终Actions、共享页面与另一实体ACK未代签；建议未实施，不接管共享窗口。",
-      "updatedAt": "2026-10-28T11:48:34.775Z",
-      "reviewBy": "2026-10-29T11:44:18.278Z",
+      "nextAction": "64项与WB47逐项实施，0f819d57节点后窄合284aeb50已完成；同包13spec/110 App全过，关键PG26top/兼容23top、Web4928、Node208、CLI385、类型/构建/规范均通过。下一步固定最终源码C与含同C交接D，普通atomic推master/任务分支并精确回读、核对应Actions；共享主站需唯一维护方fresh核146兼容发布，用户视觉/商业品质/另一实体ACK分列。",
+      "updatedAt": "2026-10-28T14:02:03.428Z",
+      "reviewBy": "2026-10-29T13:52:49.190Z",
       "visibility": {
         "required": true
       },
-      "sourceCommit": "47dfb7b9e6f043b883528782b8129a2b55a5bbbb",
-      "deliveryCommit": "1e553c05b89010c920d60eac0394e152aeeb810b"
+      "sourceCommit": "0f819d57c48b69800dc95967eb91d5c42671caf9"
     }
   ]
 }

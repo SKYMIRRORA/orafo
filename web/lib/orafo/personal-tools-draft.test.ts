@@ -10,6 +10,7 @@ describe('private authoring draft recovery', () => {
   it('whitelists only authoring fields and rejects credentials and redemption state', () => {
     const value = { schemaVersion: 1, document: defaultAuthoring(), pending: null, composer: { name: '草稿', instruction: '原文\r\n末尾', version: '1', toolId: 'utility-math' } };
     expect(parsePersonalToolsDraft(value)?.composer.instruction).toBe('原文\r\n末尾');
+    const transparent=structuredClone(value);transparent.document.preferences.watermark.opacity=0;expect(parsePersonalToolsDraft(transparent)?.document.preferences.watermark.opacity).toBe(0);
     for (const field of ['password', 'code', 'redemption', 'csrfToken']) expect(parsePersonalToolsDraft({ ...value, [field]: 'secret' })).toBeNull();
     expect(parsePersonalToolsDraft({ ...value, composer: { ...value.composer, code: 'secret' } })).toBeNull();
   });

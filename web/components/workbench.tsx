@@ -99,6 +99,7 @@ import { completedNodeTurnContext, nodeConversationProject, originalNodeRunConte
 import { StudioModules } from '@/components/studio-modules';
 import { type AiAction, type AiJob } from '@/lib/ai-contract';
 import { AiTasks } from '@/lib/ai-jobs';
+import { canvasUploadPlan, canvasUploadText } from '@/lib/orafo/canvas-upload';
 import { prepareImageUpload, prepareReferenceImage, REFERENCE_REJECT_MESSAGE } from '@/lib/orafo/images';
 import type { Candidate } from '@/lib/orafo/mapping';
 import { assertCurrentProjectReferences } from '@/lib/orafo/project-asset-library';
@@ -459,6 +460,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  }, [descriptionActive, workspaceView, auxiliarySelectedId, chatOpen, narrow, chatForm]);
  const stage = useRef<HTMLDivElement>(null);
  const fileRef = useRef<HTMLInputElement>(null);
+ const nodeUploadRef = useRef<HTMLInputElement>(null);
+ const uploadAnchor = useRef<{ at?: Point; sourceId?: string; side?: 'left' | 'right'; isCurrent: () => boolean } | null>(null);
+ const nodeUploadEpoch=useRef(0);
+ useLayoutEffect(()=>{const invalidate=()=>{nodeUploadEpoch.current++;};invalidate();window.addEventListener('hashchange',invalidate);return()=>{invalidate();window.removeEventListener('hashchange',invalidate);};},[traceContextKey,lifetimeSignal]);
  const uploadPictureRef = useRef<(file?: File, targetId?: string) => Promise<void>>(async () => undefined);
  const uploadingRef = useRef(new Set<string>());
  const referenceBusy = useRef(false);
@@ -2791,8 +2796,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   try { await navigator.clipboard.writeText(node.prompt); toast.success('已复制'); }
   catch { toast.error('无法访问剪贴板'); }
  }
- async function uploadPicture(file: File | undefined, targetId?: string) {
+ async function uploadPicture(file: File | undefined, targetId?: string, isCurrent=nodeUploadContext()) {
   if (!file) return;
+  if(!isCurrent())return;
   const meta = targetId ? findNode(projectRef.current, targetId) : null;
   const writing = targetId ? projectRef.current.shots.find(item => item.id === targetId) : undefined;
   if (!targetId || !meta || meta.kind === 'script' || isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) {
@@ -2804,9 +2810,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   try {
    prepared = await prepareImageUpload(file);
   } catch (error) {
-   toast.error(error instanceof Error ? error.message : '上传失败，可以重试');
+   if(isCurrent())toast.error(error instanceof Error ? error.message : '上传失败，可以重试');
    return;
   }
+  if(!isCurrent())return;
   if (!onUpload) {
    toast.error('上传失败，可以重试');
    return;
@@ -2817,6 +2824,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setChooseAsset(false);
   try {
    const uploaded = await onUpload(id, prepared);
+   if(!isCurrent())return;
    const current = findNode(projectRef.current, id);
    if (!current || current.kind === 'script') return;
    if (current.image) toast.success('已加入候选');
@@ -2829,6 +2837,83 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   }
  }
  uploadPictureRef.current = uploadPicture;
+ function nodeUploadContext() {
+  const projectId=projectRef.current.id,generation=getSessionScope().generation,epoch=nodeUploadEpoch.current,cacheKey=batchScopeRef.current?cacheScopeKey(batchScopeRef.current):null,route=typeof location==='undefined'?'':location.hash;
+  return()=>batchViewAlive.current&&nodeUploadEpoch.current===epoch&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)&&getSessionScope().phase==='active'&&getSessionScope().generation===generation&&projectRef.current.id===projectId&&cacheKey===(batchScopeRef.current?cacheScopeKey(batchScopeRef.current):null)&&(typeof location==='undefined'?'':location.hash)===route;
+ }
+ async function uploadNodeMedia(file: File, targetId: string, kind: 'video' | 'audio', isCurrent:()=>boolean) {
+  if(!isCurrent()||!projectRef.current.shots.some(node=>node.id===targetId))return;
+  if (uploadingRef.current.has(targetId)) return;
+  if (!onUpload) {
+   toast.error('上传失败，可以重试');
+   return;
+  }
+  uploadingRef.current.add(targetId);
+  setUploadingIds(ids => ids.includes(targetId) ? ids : [...ids, targetId]);
+  try {
+   const uploaded = await onUpload(targetId, file);
+   if(!isCurrent())return;
+   if (kind === 'video') {
+    const shot = projectRef.current.shots.find(item => item.id === targetId);
+    if (shot && !shot.video) commit(updateNode(projectRef.current, targetId, { takeId: uploaded.takeId, image: '', video: uploaded.url }));
+    else toast.success('已加入候选，尚未采用');
+    return;
+   }
+   toast.success('音频已放进这个节点，尚未采用');
+   try { await onRefresh?.(); } catch { /* 文件已经上传，刷新失败不把这次说成没传上 */ }
+  } catch {
+   if(isCurrent())toast.error('上传失败，可以重试');
+  } finally {
+   uploadingRef.current.delete(targetId);
+   setUploadingIds(ids => ids.filter(item => item !== targetId));
+  }
+ }
+ function uploadedAnchorPoint(kind: 'image' | 'video' | 'audio' | 'text', anchor: { at?: Point; sourceId?: string; side?: 'left' | 'right' } | null) {
+  if (!anchor?.sourceId || !anchor.side) return anchor?.at;
+  const source = currentGraph().find(node => node.id === anchor.sourceId);
+  if (!source) return anchor?.at;
+  const width = shotNodeSize(projectRef.current.ratio).width;
+  const gap = 80;
+  const left = anchor.side === 'right' ? source.position.x + source.width + gap : source.position.x - width - gap;
+  return { x: left + width / 2, y: source.position.y + (kind === 'video' ? 20 : 40) };
+ }
+ function connectUploadedNode(sourceId: string, side: 'left' | 'right' | undefined, created: string) {
+  const forward = side === 'left' ? linkSequence(projectRef.current, created, sourceId) : linkSequence(projectRef.current, sourceId, created);
+  const linked = canLinkNodes(forward, sourceId, created) ? toggleNodeLink(forward, sourceId, created) : forward;
+  if (linked !== projectRef.current) commit(linked);
+ }
+ async function placeUploadedFiles(list: File[]) {
+  const anchor = uploadAnchor.current;
+  uploadAnchor.current = null;
+  const isCurrent=anchor?.isCurrent??nodeUploadContext();
+  if(!isCurrent())return;
+  let placed = false;
+  for (const file of list) {
+   if(!isCurrent())return;
+   const plan = canvasUploadPlan(file);
+   if ('error' in plan) {
+    toast.error(`${file.name}：${plan.error}`);
+    continue;
+   }
+   let written: { text: string; truncated: boolean } | null = null;
+   if (plan.kind === 'text') {
+    const version=automationVersion.current.version;
+    try { written = canvasUploadText(await file.text()); }
+    catch { if(isCurrent())toast.error(`${file.name} 读不出来`); continue; }
+    if(!isCurrent()||automationVersion.current.version!==version)return;
+    if (!written) { toast.error(`${file.name}：文件是空的`); continue; }
+   }
+   const id = addFromMenu(plan.kind, placed ? undefined : uploadedAnchorPoint(plan.kind, anchor));
+   if (typeof id !== 'string') continue;
+   if (!placed && anchor?.sourceId) connectUploadedNode(anchor.sourceId, anchor.side, id);
+   placed = true;
+   if (plan.kind === 'text' && written) {
+    patch(id, { prompt: written.text });
+    toast.success(written.truncated ? '文字已放进文本节点，超出 8000 字的部分没有写入' : '文字已放进文本节点');
+   } else if (plan.kind === 'image') await uploadPicture(file, id, isCurrent);
+   else if (plan.kind === 'video' || plan.kind === 'audio') await uploadNodeMedia(file, id, plan.kind, isCurrent);
+  }
+ }
  async function reusePicture(url: string, targetId?: string) {
   let file: File;
   try {
@@ -2977,12 +3062,11 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (action === 'library') { setAssetDrawer(false); setWorkspaceView('assets'); return; }
   if (action === 'assets') { setAssetDrawer(true); return; }
   if (action === 'history') { setGenerationOpen(true); return; }
-  const id = selectedRef.current.at(-1);
-  const node = id ? findNode(projectRef.current, id) : undefined;
-  const writing = id ? projectRef.current.shots.find(item => item.id === id) : undefined;
-  if (!id || !node || node.kind === 'script' || isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) { toast.info('先点中一张图片或一段视频，再上传画面。'); return; }
-  assetTarget.current = id;
-  setChooseAsset(true);
+  if (action === 'upload') {
+   uploadAnchor.current = { at: at ?? placeMenuRef.current?.world, sourceId: placeMenuRef.current?.fromId, side: placeMenuRef.current?.side, isCurrent: nodeUploadContext() };
+   setPlaceMenu(null);
+   nodeUploadRef.current?.click();
+  }
  }
  function focusNodeComposer(id: string) {
   startCanvas();
@@ -3679,6 +3763,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   </div>
 
   <input className="sr-only" ref={fileRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" tabIndex={-1} onChange={event => { const file = event.target.files?.[0]; const target = assetTarget.current; event.target.value = ''; void uploadPicture(file, target); }} />
+  <input className="sr-only" ref={nodeUploadRef} type="file" multiple aria-label="按文件类型添加节点" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,audio/*,video/*,text/plain,.txt,.md,.wav,.mp3,.m4a,.aac,.ogg,.flac,.mp4,.mov,.webm" tabIndex={-1} {...({ onCancel: () => { uploadAnchor.current = null; } } as object)} onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void placeUploadedFiles(files); }} />
   <input className="sr-only" ref={importRef} type="file" accept="application/json,.json" tabIndex={-1} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ''; }} />
   <Dialog open={preparationOpen} onOpenChange={setPreparationOpen}><DialogContent className="workspace-preparation-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>剧本制作准备</DialogTitle><DialogDescription>先读当前章节，整理人物、场景和道具。核对后再写入已有分镜，这一步不出图。</DialogDescription></DialogHeader><ScriptPreparation project={draft} branchId={branchId ?? ''} section={draft.script.scriptStudio?.section ?? 'outline'} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={id => { setPreparationOpen(false); setScriptOpen(false); focusNode(id); }} onApplyShots={applyPreparedShots} /></DialogContent></Dialog>
   <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace isSuspended={isSuspended} lifetimeSignal={lifetimeSignal} suspended={suspended} project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onOpenPropReference={id => { setNovelOpen(false); setScriptOpen(false); setAnchorSelectionId(id); setAnchorTargetId(selectedMeta.kind === 'shot' && !selectedIsPoster ? selectedNode.id : ''); setWorkspaceView('anchors'); }} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>

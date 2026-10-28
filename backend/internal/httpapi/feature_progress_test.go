@@ -13,12 +13,12 @@ import (
 	"orafo/internal/data"
 )
 
-func featureTestRequest(role, tokenScope, route string) *http.Request {
+func featureTestRequest(role, tokenScope, route string, developer bool) *http.Request {
 	r := httptest.NewRequest(http.MethodGet, route, nil)
 	if role == "" {
 		return r
 	}
-	ss := data.Session{Principal: data.Principal{UserID: "user", WorkspaceID: "workspace", Role: role, TokenScope: tokenScope}, Role: role}
+	ss := data.Session{Principal: data.Principal{UserID: "user", WorkspaceID: "workspace", Role: role, TokenScope: tokenScope}, Role: role, Developer: developer}
 	return r.WithContext(context.WithValue(r.Context(), sessionKey, ss))
 }
 
@@ -49,23 +49,25 @@ func featureFixture(t *testing.T) string {
 	return root
 }
 
-func TestFeatureProgressOwnerSessionOnly(t *testing.T) {
+func TestFeatureProgressDeveloperSessionOnly(t *testing.T) {
 	// A denied request must never touch storage, even without a configured root.
 	for _, role := range []string{"", "viewer", "editor", "owner"} {
 		for _, scope := range []string{"", "read", "write"} {
-			if role == "owner" && scope == "" {
-				continue
-			}
-			for _, source := range []bool{false, true} {
-				rec := httptest.NewRecorder()
-				r := featureTestRequest(role, scope, "/api/v1/feature-progress")
-				if source {
-					(&Server{}).featureProgressSource(rec, r)
-				} else {
-					(&Server{}).featureProgress(rec, r)
+			for _, developer := range []bool{false, true} {
+				if role != "" && developer && scope == "" {
+					continue
 				}
-				if rec.Code != http.StatusForbidden || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
-					t.Fatalf("%s %s source=%v: %d %s", role, scope, source, rec.Code, rec.Body.String())
+				for _, source := range []bool{false, true} {
+					rec := httptest.NewRecorder()
+					r := featureTestRequest(role, scope, "/api/v1/feature-progress", developer)
+					if source {
+						(&Server{}).featureProgressSource(rec, r)
+					} else {
+						(&Server{}).featureProgress(rec, r)
+					}
+					if rec.Code != http.StatusForbidden || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+						t.Fatalf("%s %s developer=%v source=%v: %d %s", role, scope, developer, source, rec.Code, rec.Body.String())
+					}
 				}
 			}
 		}
@@ -78,7 +80,7 @@ func TestFeatureProgressReadsOriginalAndRejectsStaleSources(t *testing.T) {
 	read := func(source bool) *httptest.ResponseRecorder {
 		t.Helper()
 		rec := httptest.NewRecorder()
-		r := featureTestRequest("owner", "", "/api/v1/feature-progress/source?index=0&path=README.md&sha256="+featureHash([]byte("# Real progress\n")))
+		r := featureTestRequest("editor", "", "/api/v1/feature-progress/source?index=0&path=README.md&sha256="+featureHash([]byte("# Real progress\n")), true)
 		if source {
 			s.featureProgressSource(rec, r)
 		} else {
@@ -112,7 +114,7 @@ func TestFeatureProgressCannotBrowseFiles(t *testing.T) {
 	}
 	for _, index := range []string{"-1", "1", "NaN", "../../.env", ""} {
 		rec := httptest.NewRecorder()
-		(&Server{}).featureProgressSource(rec, featureTestRequest("owner", "", "/api/v1/feature-progress/source?index="+index))
+		(&Server{}).featureProgressSource(rec, featureTestRequest("editor", "", "/api/v1/feature-progress/source?index="+index, true))
 		if rec.Code != 404 {
 			t.Fatal(index, rec.Code, rec.Body.String())
 		}
@@ -128,7 +130,7 @@ func TestFeatureProgressCannotBrowseFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	rec := httptest.NewRecorder()
-	(&Server{}).featureProgressSource(rec, featureTestRequest("owner", "", "/api/v1/feature-progress/source?index=0&path=secret.json&sha256="+featureHash([]byte("private"))))
+	(&Server{}).featureProgressSource(rec, featureTestRequest("editor", "", "/api/v1/feature-progress/source?index=0&path=secret.json&sha256="+featureHash([]byte("private")), true))
 	if rec.Code != 403 {
 		t.Fatal(rec.Code, rec.Body.String())
 	}
@@ -137,7 +139,7 @@ func TestFeatureProgressCannotBrowseFiles(t *testing.T) {
 func TestFeatureProgressBindsSourceIdentityAndVersion(t *testing.T) {
 	root := featureFixture(t)
 	rec := httptest.NewRecorder()
-	(&Server{}).featureProgressSource(rec, featureTestRequest("owner", "", "/api/v1/feature-progress/source?index=0&path=OTHER.md&sha256="+featureHash([]byte("# Real progress\n"))))
+	(&Server{}).featureProgressSource(rec, featureTestRequest("editor", "", "/api/v1/feature-progress/source?index=0&path=OTHER.md&sha256="+featureHash([]byte("# Real progress\n")), true))
 	if rec.Code != 409 || strings.Contains(rec.Body.String(), "Real progress") {
 		t.Fatal(rec.Code, rec.Body.String())
 	}

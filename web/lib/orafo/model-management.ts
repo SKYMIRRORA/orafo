@@ -26,7 +26,7 @@ export function parsePendingModelSave(raw: string | null): ModelMetadataSave | n
     const value = JSON.parse(raw) as ModelMetadataSave;
     if (typeof value.commandId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value.commandId) || !Number.isSafeInteger(value.expectedRevision) || value.expectedRevision < 0 || typeof value.statusOnly !== 'boolean' || !value.metadata || value.metadata.revision !== value.expectedRevision) return null;
     const row = value.metadata;
-    if (!['id', 'name', 'summary', 'tags', 'vendor', 'endpoint', 'upstream'].every(field => typeof row[field as keyof ModelMetadata] === 'string') || !row.id || !row.name || !['image', 'video', 'audio', 'text', 'dictation', 'transcription'].includes(row.modality) || ![0, 1].includes(row.status)) return null;
+    if (!['id', 'name', 'summary', 'tags', 'vendor', 'endpoint', 'upstream'].every(field => typeof row[field as keyof ModelMetadata] === 'string') || !row.id || !row.name || !['image', 'video', 'audio', 'text', 'dictation', 'transcription', 'decision'].includes(row.modality) || ![0, 1].includes(row.status)) return null;
     return value;
   } catch { return null; }
 }

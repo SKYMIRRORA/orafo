@@ -1,6 +1,12 @@
+2026-10-28 R-1028-09实施：0f819d57节点后已窄整合后到284aeb50；64项+WB47逐行对照，账号资源/安全/兑换、项目账本提醒/有界出图、OBJ全景、历史检索/原ID恢复实际接通。新26top/28含子真PG零skip、全Go build/contracts与849路线目录通过；分批App已验，最后同包13spec/110case全过0skip，Web4928/Node208/CLI385及类型/生产构建通过，旧fixture已按真实IA修好并完整重验。原384f脏目录和共享服务未改，5173/8790无监听；当前非共享发布。接续看docs/design/2026-10-28-page-completion-implementation.md与docs/handoffs/R-1028-09-page-design-audit.md。
+
 2026-10-28 R-1028-09：最新GitHub32ff61e8→b96d0bcd独立树逐页审计，64项分缺口/建议/范围/待验，18工具列检查深度。原主目录384f脏树和分叉保留，未改业务/共享服务；浏览器与Windows通道超时，未实页三宽验收。接续见docs/handoffs/R-1028-09-page-design-audit.md及docs/design/2026-10-28-page-design-audit.md。64项/18工具与本地features/docs/plan/data检查通过；C47dfb7b9→含同C记录的D1e553c05已普通atomic推master/任务分支并双ref精确回读。最终CI/共享页面/另一实体ACK分列未验。
 
 2026-10-28 R-1028-08（Asia/Singapore）：团队/智能体成员详情、真实配置、不可变persona历史多轮与9项资源工具已实施。合origin3121992b后4828Web/3原skip、类型/构建、5严格App及真实普通App→GoHTTP/PG/工具→3轮/6loopback/刷新原范围通过；子任务撤权3top15sub和旧Sink对照通过。源码Git/三bin/兼容候选交付收口；shared由CLI唯一维护方在原窗后fresh接141/142，不自行生命周期/SQL/apply。详见docs/handoffs/R-1028-08-team-agent-studio.md。视觉/商业品质/另一实体ACK分别待验。下列原任务交接保留。
+# 当前交接 — 2026-10-28
+R-1028-07：创作空间首页不再显示「草稿已保存在本机」和「另有窗口草稿」。草稿仍留在本机，保存失败仍提示。新建对话框里的草稿状态保留。
+R-1028-06：添加节点「上传」按文件类型建图片、视频、音频或文本节点。文字写入节点，最多 8000 字。音视频是候选，不自动采用。空文件和不能识别的类型不建节点。不改生成、费用、采用和 unknown。下面仍是 2026-10-27 的集成交接。
+# 当前交接 — 2026-10-27 UTC
 
 # 当前交接 — 2026-10-28 America/Los_Angeles
 
