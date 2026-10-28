@@ -77,6 +77,8 @@ func officialModels() []modelMeta {
 		{"eleven-music-v3", "audio", "Eleven Music V3", "音乐", "", "eleven", "audio", []string{"audio.eleven-music"}, nameExact, []string{"music_v2_5"}, 1, draftAny},
 		{"mureka-v8", "audio", "Mureka V8", "音乐", "", "mureka", "audio", []string{"audio.mureka"}, nameExact, []string{"mureka-8"}, 1, draftAny},
 		{"qwen3-tts", "audio", "千问配音", "当前配音", "", "aliyun", "audio", []string{"audio.tts"}, nameExact, []string{"qwen3-tts-flash"}, 1, draftAny},
+		{"decision-model-preview", "decision", "百炼决策模型", "System One 协议 SDK 资料；待接入原 Run、费用与恢复闸门", "运行待接入", "aliyun", "decision protocol=bailian-system-one", []string{"decision.systemone", "decision.choose", "decision.score"}, nameExact, []string{"decision-model-preview"}, 1, draftAny},
+		{"jev-system-one", "decision", "Jev System One", "Jev 兼容协议 SDK 资料；待接入原 Run、费用与恢复闸门", "运行待接入", "typesafe", "decision protocol=jev", []string{"decision.systemone", "decision.choose", "decision.score"}, namePrefix, []string{"jev"}, 1, draftAny},
 	}
 	return rows
 }
@@ -214,6 +216,8 @@ func vendorName(id string) string {
 		return "ElevenLabs"
 	case "mureka":
 		return "Mureka"
+	case "typesafe":
+		return "TypeSafe / Jev"
 	default:
 		return id
 	}
@@ -245,6 +249,8 @@ func (g *Gateway) boundChannel(capability string) BoundChannel {
 		return BoundChannel{Name: "Eleven 音乐", Type: "eleven"}
 	case "audio.mureka":
 		return BoundChannel{Name: "Mureka", Type: "mureka"}
+	case "decision.systemone", "decision.choose", "decision.score":
+		return BoundChannel{Name: "决策", Type: channelType(g.DecisionProvider, "bailian")}
 	default:
 		return BoundChannel{Name: "通道", Type: channelType(capability, "channel")}
 	}

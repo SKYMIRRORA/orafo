@@ -44,7 +44,7 @@ func (g *Gateway) ValidateModelMetadata(row ModelMetadata) error {
 	bad := func() error {
 		return &Error{"MODEL_METADATA_INVALID", "模型资料无效；只可修改已登记资料或为当前缺失上游补资料。", "not_dispatched", false}
 	}
-	if row.Modality != "image" && row.Modality != "video" && row.Modality != "audio" && row.Modality != "text" && row.Modality != "dictation" && row.Modality != "transcription" {
+	if row.Modality != "image" && row.Modality != "video" && row.Modality != "audio" && row.Modality != "text" && row.Modality != "dictation" && row.Modality != "transcription" && row.Modality != "decision" {
 		return bad()
 	}
 	if row.Status != 0 && row.Status != 1 || strings.TrimSpace(row.Name) == "" || utf8.RuneCountInString(row.Name) > 120 || utf8.RuneCountInString(row.Summary) > 2000 || utf8.RuneCountInString(row.Tags) > 300 {
@@ -137,7 +137,7 @@ func (g *Gateway) MissingModelMetadata() []ModelMetadata {
 		if modality == "speech" {
 			modality = "audio"
 		}
-		if modality != "image" && modality != "video" && modality != "audio" && modality != "text" && modality != "dictation" && modality != "transcription" {
+		if modality != "image" && modality != "video" && modality != "audio" && modality != "text" && modality != "dictation" && modality != "transcription" && modality != "decision" {
 			continue
 		}
 		out = append(out, ModelMetadata{ID: CustomModelID(cap.ID, cap.Model), Modality: modality, Name: cap.Model, Vendor: "custom", Endpoint: cap.ID, Upstream: cap.Model, Status: 1})
@@ -220,6 +220,8 @@ func (g *Gateway) requestModelIdentity(r Request) (string, string) {
 			}
 		}
 		return "image.generate", g.Image.Model
+	case "decision":
+		return "decision.systemone", g.Decision.Model
 	}
 	return "", ""
 }

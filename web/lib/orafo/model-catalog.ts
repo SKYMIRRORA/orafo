@@ -189,7 +189,7 @@ export type ModelDesk = {
 };
 
 export type ManagedModel = Omit<CatalogModel, 'modality'> & {
-  modality: MediaKind | 'text' | 'dictation' | 'transcription';
+  modality: MediaKind | 'text' | 'dictation' | 'transcription' | 'decision';
   revision?: number;
   patterns?: string[];
   vendor: string;

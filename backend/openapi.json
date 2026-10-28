@@ -217293,7 +217293,8 @@
               "audio",
               "text",
               "dictation",
-              "transcription"
+              "transcription",
+              "decision"
             ],
             "type": "string"
           },

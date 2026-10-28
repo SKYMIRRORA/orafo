@@ -96,6 +96,21 @@ jobs:
           path: ${{ runner.temp }}/orafo-model-search-recovery
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify model details and original save recovery in the production App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_MODEL_UI_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_MODEL_UI_EVIDENCE: ${{ runner.temp }}/orafo-model-management
+          ORAFO_MODEL_UI_BROWSER: chromium
+        run: npx playwright test -c e2e/model-management.config.ts
+      - name: Preserve failed production model browser receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: model-management-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-model-management
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Check user management in the production App
         if: runner.os == 'Linux'
         env:
@@ -323,6 +338,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/orafo-member-agent-backend"
           go test ./internal/creativeteam ./internal/harness ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run '^(TestMemberConversationPolicyOnlyRegisteredBoundedTools|TestMemberBindingCannotExpandToolsMemoryOrReplacePrompt|TestMemberHTTPRequiresDeveloperBeforeStorage|TestFeatureProgressDeveloperSessionOnly|TestFeatureProgressOwnerRoleDoesNotReplaceDeveloper)$' | tee "$RUNNER_TEMP/orafo-member-agent-backend/pure.jsonl"
           node ../scripts/check-member-test-receipts.mjs pure "$RUNNER_TEMP/orafo-member-agent-backend/pure.jsonl"
+      - name: Verify decision SDK isolation and unavailable production orchestration
+        working-directory: backend
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/orafo-member-agent-backend"
+          go test ./internal/gateway ./internal/harness -p 1 -count=1 -timeout=3m -json -run '^(TestSystemOneChoiceNoulScore|TestSystemOneRejectsLocallyAndJevPath|TestDecisionConfigurationRequiresExplicitEnableAndEndpoint|TestChooseHelper|TestDecisionEnabledFlag|TestDecisionDefaultOffAndTTSKeyOnlyNeverDispatch|TestDecisionDisabledMetadataAndRuntimeCapabilitiesNeverDispatch|TestDecideFallsBackWhenUnavailable|TestDecisionOrchestrationUnavailableKeepsOriginalOrderAndZeroWire|TestProductionDecisionCallsitesStayOnOriginalRunPath)$' | tee "$RUNNER_TEMP/orafo-member-agent-backend/decision.jsonl"
+          node ../scripts/check-member-test-receipts.mjs decision "$RUNNER_TEMP/orafo-member-agent-backend/decision.jsonl"
       - name: Verify original member conversations and child ownership with real PostgreSQL
         working-directory: backend
         env:

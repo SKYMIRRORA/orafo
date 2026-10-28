@@ -8,7 +8,7 @@ import { parseEnvFile, serializeEnvFile } from "./lib/env-file.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const envPath = path.join(root, "backend", ".env.local");
 
-const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_"];
+const MODEL_PREFIXES = ["ORAFO_TEXT_", "ORAFO_IMAGE_", "ORAFO_VIDEO_", "ORAFO_TTS_", "ORAFO_ASR_", "ORAFO_DECISION_"];
 const MODEL_EXTRA = ["ORAFO_ALLOW_HTTP_PROVIDER"];
 
 function containerEnv(name) {
@@ -55,6 +55,8 @@ export function initLocalEnv({ force = false } = {}) {
     values[key] = value;
     models += 1;
   }
+  // Importing TTS or decision configuration does not authorize decision calls.
+  values.ORAFO_DECISION_ENABLED = "false";
   writeFileSync(envPath, "# Local secrets for the Go backend. Never commit this file.\n# ORAFO_COOKIE_SECURE=false keeps local HTTP cookies working; set true in production HTTPS / reverse-proxy deployments.\n" + serializeEnvFile(values), { encoding: "utf8" });
   return { created: true, models };
 }

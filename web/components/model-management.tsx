@@ -22,10 +22,13 @@ const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
   'audio.eleven': { input: '要读出的文字。', output: '候选语音。' },
   'audio.eleven-music': { input: '音乐说明。', output: '候选音乐。' },
   'audio.mureka': { input: '音乐说明。', output: '候选音乐。' },
+  'decision.systemone': { input: '结构化 state + choice/noul/score 问题', output: '概率/置信度答案（不生成文本）' },
+  'decision.choose': { input: '结构化 state + 可枚举选项', output: 'choice + probabilities' },
+  'decision.score': { input: '结构化 state + 序数等级', output: 'score + confidence' },
   'audio.tts': { input: '一句台词。', output: '候选配音。' },
 };
 const STATE_LABEL = { ready: '已接入', recorded: '已记录', stopped: '已停用' } as const;
-const MODALITY_LABEL: Record<string, string> = { image: '图像', video: '视频', audio: '音频', text: '文字', dictation: '听写', transcription: '转写' };
+const MODALITY_LABEL: Record<string, string> = { image: '图片', video: '视频', audio: '音频', text: '文本', dictation: '听写', transcription: '转写', decision: '决策' };
 type ModelState = keyof typeof STATE_LABEL;
 type Filters = { vendor: string; modality: string; state: string; tag: string };
 const OPEN_FILTERS: Filters = { vendor: 'all', modality: 'all', state: 'all', tag: 'all' };
@@ -137,7 +140,7 @@ export default function ModelManagement() {
     return true;
   });
   const vendorOptions = filterOptions(catalog, row => row.vendor, id => vendorName(id), view?.desk.vendors.map(item => item.id) ?? []);
-  const modalityOptions = filterOptions(catalog, row => row.modality, id => MODALITY_LABEL[id] ?? id, ['image', 'video', 'audio', 'text', 'dictation', 'transcription']);
+  const modalityOptions = filterOptions(catalog, row => row.modality, id => MODALITY_LABEL[id] ?? id, ['image', 'video', 'audio', 'text', 'dictation', 'transcription', 'decision']);
   const tagOptions = filterOptions(catalog.flatMap(row => splitTags(row.tags)), tag => tag, tag => tag, []);
   const editLocked = busy || !!pending;
   const filterCount = [filters.vendor, filters.modality, filters.state, filters.tag].filter(value => value !== 'all').length;
@@ -243,7 +246,7 @@ function ModelDetail({ row, vendor, vendorId, locked, onBack, onEdit }: { row: M
   const patterns = row.patterns?.filter(Boolean) ?? [];
   const channels = row.boundChannels?.filter(item => item.name) ?? [];
   const tags = splitTags(row.tags);
-  const statusNote = row.status === 0 ? '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' : endpoints.length === 0 ? '没有端点。这个名字只留在菜单里，发送时仍会说通道没接上。' : row.ready ? '端点已经对上活着的通道。有没有密钥、能不能报价，还要各自核对。' : '资料还在，但当前通道没有接住这个上游名字。';
+  const statusNote = row.status === 0 ? '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' : row.modality === 'decision' && !row.ready ? row.wait.trim() || '决策 SDK 已在库里；生产调用尚未开放。' : endpoints.length === 0 ? '没有端点。这个名字只留在菜单里，发送时仍会说通道没接上。' : row.ready ? '端点已经对上活着的通道。有没有密钥、能不能报价，还要各自核对。' : '资料还在，但当前通道没有接住这个上游名字。';
   return <article className={`model-management-detail is-${state}`} aria-label={`${row.name} 的详情`}>
     <div className="model-management-detail-bar"><button type="button" onClick={onBack}>返回列表</button><button type="button" disabled={locked} onClick={onEdit}>编辑资料</button></div>
     <header className="model-management-detail-id">
@@ -282,6 +285,7 @@ const VENDOR_SHAPE: Record<string, ReactNode> = {
   mureka: <><path d="M10.4 3.2v7.4M10.4 5.2h2.3"/><circle cx="8" cy="11.2" r="1.7"/></>,
   lib: <path d="M3 3.6h4.4v8.8H4.2A1.2 1.2 0 0 1 3 11.2ZM8.6 3.6H13v7.6a1.2 1.2 0 0 1-1.2 1.2H8.6Z"/>,
   general: <path d="M8 2.2 9.1 6.9 13.8 8 9.1 9.1 8 13.8 6.9 9.1 2.2 8 6.9 6.9Z"/>,
+  typesafe: <path d="M3.2 8h9.6M8 3.2v9.6M4.8 4.8l6.4 6.4M11.2 4.8 4.8 11.2"/>,
   custom: <rect x="3.2" y="3.2" width="9.6" height="9.6" rx="1.6" strokeDasharray="2.2 1.6"/>,
 };
 
@@ -292,4 +296,5 @@ const MODALITY_SHAPE: Record<string, ReactNode> = {
   text: <path d="M3.4 4.4h9.2M3.4 8h9.2M3.4 11.6h6"/>,
   dictation: <><rect x="6" y="2.4" width="4" height="6.6" rx="2"/><path d="M4.4 7.8a3.6 3.6 0 0 0 7.2 0M8 11.4V13.8"/></>,
   transcription: <path d="M3 4.4h6.6M3 8h6.6M3 11.6h3.6M10.6 10.2 12 11.6 14.4 8.6"/>,
+  decision: <path d="M8 2.8 13.2 12.4H2.8Zm0 3.2v3.2M8 11.2h.01"/>,
 };

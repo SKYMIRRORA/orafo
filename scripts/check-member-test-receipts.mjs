@@ -19,6 +19,18 @@ export const memberTests = Object.freeze({
     'orafo/internal/harness::TestMemberChildPGSandboxRevocationAndOriginalRecovery',
   ],
   live: ['orafo/internal/httpapi::TestMemberAgentBrowserFixturePG'],
+  decision: [
+    'orafo/internal/gateway::TestSystemOneChoiceNoulScore',
+    'orafo/internal/gateway::TestSystemOneRejectsLocallyAndJevPath',
+    'orafo/internal/gateway::TestDecisionConfigurationRequiresExplicitEnableAndEndpoint',
+    'orafo/internal/gateway::TestChooseHelper',
+    'orafo/internal/gateway::TestDecisionEnabledFlag',
+    'orafo/internal/gateway::TestDecisionDefaultOffAndTTSKeyOnlyNeverDispatch',
+    'orafo/internal/gateway::TestDecisionDisabledMetadataAndRuntimeCapabilitiesNeverDispatch',
+    'orafo/internal/harness::TestDecideFallsBackWhenUnavailable',
+    'orafo/internal/harness::TestDecisionOrchestrationUnavailableKeepsOriginalOrderAndZeroWire',
+    'orafo/internal/harness::TestProductionDecisionCallsitesStayOnOriginalRunPath',
+  ],
 });
 
 export function verifyMemberTestReceipts(kind, rows) {

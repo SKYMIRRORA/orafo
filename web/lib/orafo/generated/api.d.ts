@@ -116590,7 +116590,7 @@ export interface components {
             id: string;
             missing: boolean;
             /** @enum {string} */
-            modality: "image" | "video" | "audio" | "text" | "dictation" | "transcription";
+            modality: "image" | "video" | "audio" | "text" | "dictation" | "transcription" | "decision";
             name: string;
             nameRule: number;
             patterns?: string[];

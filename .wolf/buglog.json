@@ -24427,6 +24427,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T13:15:17.661Z"
+    },
+    {
+      "id": "decision-provider-doc-eof-20261028",
+      "timestamp": "2026-10-28T13:30:39.254Z",
+      "error_message": "Pre-commit whitespace check rejected an extra final blank line in the updated provider documentation.",
+      "file": "docs/studio/provider-integrations.md",
+      "root_cause": "Appending the decision SDK boundary retained an extra terminal blank line.",
+      "fix": "Normalize only final blank lines to one LF; keep all protocol/gating content and rerun cached whitespace/data guard before normal merge commit.",
+      "tags": [
+        "documentation",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:30:39.254Z"
     }
   ]
 }

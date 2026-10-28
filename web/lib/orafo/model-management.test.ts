@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { OrafoApiError } from './http';
 import { editableModel, modelManagementError, modelSaveKey, modelSaveRejectedBeforeWrite, parsePendingModelSave, type ModelMetadataSave } from './model-management';
 import type { ManagedModel } from './model-catalog';
+import { applyCatalog } from './model-catalog';
 
 const request: ModelMetadataSave = { commandId: 'd694399e-a0e2-49a9-978f-f73c6ad040fa', expectedRevision: 3, statusOnly: false, metadata: { id: 'image-01', revision: 3, name: '保留名称', summary: '保留说明', tags: '人物', modality: 'image', vendor: 'minimax', status: 0, endpoint: '', upstream: '' } };
 const failure = (status: number) => new OrafoApiError(status, { code: 'fixture', message: 'upstream http://private.test?apiKey=never-display' });
@@ -11,6 +12,17 @@ describe('model management durable command identity', () => {
     expect(parsePendingModelSave(JSON.stringify(request))).toEqual(request);
     expect(modelSaveKey('a', 'u')).not.toBe(modelSaveKey('b', 'u'));
     expect(modelSaveKey('a', 'u')).not.toBe(modelSaveKey('a', 'v'));
+  });
+  it('retains a typed decision metadata command without adding a decision model to ordinary media choices', () => {
+    const decision: ManagedModel = { id: 'decision-model-preview', revision: 3, modality: 'decision', name: '百炼决策模型', summary: 'SDK资料，尚未开放生产执行', wait: '库里有，生产调用未开放', recordedOn: '2026-10-18', tags: 'decision', status: 1, vendor: 'aliyun', ready: false, syncOfficial: 1, endpoints: ['decision.systemone', 'decision.choose', 'decision.score'], patterns: ['decision-model-preview'], boundChannels: [], nameRule: 0, missing: false };
+    const original = { ...request, metadata: editableModel(decision) };
+    expect(parsePendingModelSave(JSON.stringify(original))).toEqual(original);
+    expect(original.metadata).toMatchObject({ modality: 'decision', endpoint: '', upstream: '', revision: 3 });
+    // Runtime JSON may contain additional modalities despite the narrower
+    // media DTO. Its existing runtime whitelist must still exclude them.
+    const choices = applyCatalog(JSON.parse(JSON.stringify([decision])));
+    expect(choices.some(row => row.id === decision.id)).toBe(false);
+    expect(choices.every(row => ['image', 'video', 'audio'].includes(row.modality))).toBe(true);
   });
   it('refuses malformed command IDs, mismatched revisions and incomplete old storage', () => {
     expect(parsePendingModelSave('{')).toBeNull();
