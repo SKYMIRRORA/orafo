@@ -130,3 +130,7 @@ PG到期专项在原httpapi包第149.619秒才开始，new_account_expires已过
 真实机制：SMTP socket deadline可先到，而context取消计时器回调尚未调度，旧Send只看ctx.Err，仍会进入发送transport。两确定性email/phone反例保Err为nil而Deadline已过去，旧源都触transport一次；修复源4ff20972f557ab1f401ba4e2a028fcfecaf492ea在入口及派发前兼核实际deadline，过期一律在发出前拒绝，不改已提交DATA后的unknown/accepted分类、TLS/目的/单次发送或默认关闭规则。原取消测试逐字保持，没有加sleep/重试或放宽超时。
 
 全联系投递包10顶层/48子例、0fail/skip，旧取消与新截止各100次共200顶层/200子例10.617秒均过，Go1.26.10全build成功。测试仅自有loopback/合成配置，不使用真实验证码通道或共享数据。最终新源码/准确CI仍须完整实跑；此前33 PG和Linux通过分别保为I时点证据。
+
+最新源码检查点4ff20972f557ab1f401ba4e2a028fcfecaf492ea之后，完整任务记录提交为4271364dd6fa5530e8d7a23e41151db90c04775f（含source4ff、原需求及固定交接）。本次交付绑定该真实记录提交，未将尚无新source记录的源码检查点当交付；待正常推送并核新精确CI，不自引用未来提交，也不把两机ACK或共享运行当完成。
+
+提交前新见refs/remotes/origin/codex/login-binding-404-20261028@eca748b7a4b8f32b0c4ce1f87b04e6f98cbcb5a7：相对主线仅package.json与check-contact-auth.mjs/.test.mjs三文件，属于另一项正在处理的真实API缺路由检查。现按精确HEAD retain保留由原负责人继续；这里只核分支/文件范围，未冒其脚本已深审、其真实接口已通过，也未执行其主站检查或替其部署。后续HEAD前进继续由原审查门提示，不以本记录自动放行新提交。

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:28:59.415Z",
+  "updatedAt": "2026-10-28T07:32:25.539Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2053,6 +2053,14 @@
       "reviewedAt": "2026-10-27T10:05:00.000Z",
       "reason": "该 tip 相对主线只多出本地文字配额围栏。26fdfa55 已摘进主线；并行提交里的其余文档和合并父本已由更新的主线覆盖，不整包重放。",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/login-binding-404-20261028",
+      "commit": "eca748b7a4b8f32b0c4ce1f87b04e6f98cbcb5a7",
+      "disposition": "retain",
+      "reason": "新并行任务仅新增check-contact-auth脚本/夹具及package命令，尚未整合其部署/文档收口。原负责人继续处理；本轮仅确认三文件范围，不冒代码深审/实际API已验、不接管共享服务，不整包合入。后续HEAD前进须重新核。",
+      "reviewedAt": "2026-10-28T07:32:25.539Z",
+      "handoff": "docs/handoffs/R-1026-08-user-management.md"
     }
   ],
   "tasks": [
@@ -2360,8 +2368,8 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "聚合最新源4ff（含9c49界面/757邀请/c5e迁移/依赖F）已本地冻结；I PG33及Linux19+6实过，最后投递deadline空窗已真红绿修，原取消测试各100次与全Go build过。此记录是新source检查点，先保完整任务记录再绑定真实交付提交；准确新Source/Features/watch需终态，保原用户可见/视觉与另一实体机ACK未证，不共享部署或自动重发。",
-      "updatedAt": "2026-10-28T07:28:59.415Z",
+      "nextAction": "最新聚合源4ff（含9c49/757/c5e/依赖F）与完整任务记录4271364d已本地冻结，正常交GitHub master/任务分支后精确双ref及Source/Features/watch终态实查。I PG33/0skip与Linux19+6实过但末项投递deadline失败，已两确定性红绿修、全投递包10top48sub/关键各100次/Go build/817目录核过。新CI必须完整33及后续投递、双平台与Linux19+6成功，不借I旧绿；共享可见、视觉和另一实体机ACK仍分列。",
+      "updatedAt": "2026-10-28T07:30:56.587Z",
       "sourceCommit": "4ff20972f557ab1f401ba4e2a028fcfecaf492ea",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
@@ -2370,7 +2378,8 @@
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "deliveryCommit": "4271364dd6fa5530e8d7a23e41151db90c04775f"
     },
     {
       "id": "email-phone-login",
