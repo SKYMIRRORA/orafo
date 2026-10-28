@@ -545,3 +545,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 
 - 2026-10-28，R-1023-07会话防丢接续：原岗位配置/双来源/本地工具已合主线，不重放旧682/96包；会话换代不得将原pending误记rejected或用新身份发旧请求。独立最小修复，CLI唯一共享发布，原费用/采用/unknown与后到WIP保持。
+
+- 2026-10-28，R-1023-07已随固定6d615/f680技术上线：本聊天5GET与操作方DOM正例分列；原名单来源未知不补造批准、不从owner推developer，时点PID不作未来启停授权。源码/实际业务/作品质量与原费用/采用/unknown分别留证。
