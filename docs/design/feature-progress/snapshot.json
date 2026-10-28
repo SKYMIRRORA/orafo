@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T08:22:11.868Z",
+  "generatedAt": "2026-10-28T08:43:42.115Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "300a60180cd90e3192178e60585fccbc4f74d124800e0cd13b32c42c65af1b86"
+      "sha256": "27f223e0651d8f19e8387fe867d2c982fdd7cb06ed0d27d41cdc648bff514353"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "fdbab8b196b38031b157bdf270a69f41777ee2dc8c9fa5df7c8cb935b79cbf8d"
+      "sha256": "21afb5e1c25fe963239a4b3d3b59e1e28e409ced239b94eadf2de8ec12546841"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "ec8f4f59cb4128aff134f2aadbd5be32e9354b8036d48c7307f25d8b762f5205"
+      "sha256": "08bb6c8e0a6bcf74114a4d74681041cad8f723f200e1765be2615a25035abffa"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "bf0106deef2d4693aed4df42b34b97760c3185bbcfd7795b2c73f0c7a46ef634"
+      "sha256": "6b13935812f91b51878424cff0262484986488a6a12b9868b95a64932daa59ee"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "dc45be21eccfd6398b16dda5209241fcdbcbb04c8c428180277d7b70709590ba"
+      "sha256": "47ddf38239b8d8245ae047288b2005ecabe5555cc90607467a7ba8e9a76aac14"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "b438668d5b32ad3c9629e2d5ff6448ff5e7185535f5fe2730721e54dd41005a8"
+      "sha256": "800cf7f3580ed6a2a3eecd8c44e5058e366d1072ea49790a2269c5887ece0fa7"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -140,7 +140,7 @@
     {
       "path": "docs/design/2026-10-20-art-film-brand-redesign.md",
       "label": "操作细项引用依据",
-      "sha256": "e8a661fb4c729fd3406d2f3d1c32216c1c690842930fecb17b7235daac15620d"
+      "sha256": "db3cf51774e1ac9e2ce02ec00ee5d8917454920e9e4c6879127c77edd9d8b43a"
     },
     {
       "path": "docs/design/2026-10-21-产品团队.md",
@@ -3117,10 +3117,10 @@
       "id": "R-1020-39",
       "date": "10-20",
       "group": "首页、开口和技能",
-      "requirement": "梦绘星图/somart名称已定；图标少笔画、容易记忆，象征应直接可见，不能只靠解释",
+      "requirement": "名称梦绘星图/somart固定；现有弧面基础上做简笔、可直观看懂、有平台自身特征的图标",
       "progress": "只定规则",
       "review": null,
-      "boundary": "用户反馈13/14意义不直观、15笔画太多；新16眼睛镜头与17相机展开待评阅，旧稿保留，不换UI。见品牌方案。",
+      "boundary": "本日18两笔视野、19展开视野已生成并目视核名；18眼形更直接、19语义仍弱，均待用户评阅。旧稿保留，不换UI；SVG、小尺寸与近似风险未验。见品牌方案。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 85
@@ -14473,13 +14473,13 @@
       "parentName": "首页、作品类型与创作条",
       "title": "评阅已定品牌名称的图形与字标方案",
       "progress": "只定规则",
-      "intent": "梦绘星图/somart图形要少笔画、容易记忆，视觉创作象征直接可见",
+      "intent": "在已有弧面上减笔画，形成可直观看懂的自身视觉特征",
       "inputs": [
         "名称固定；用户要求融合圆润弧面与折面，局部肯定后继续增强象征意义、简笔与记忆点",
         "原口号和历次旧稿、否定与局部肯定来源记录"
       ],
       "outputs": [
-        "16眼睛镜头与17相机展开两款PNG/提示词/SHA，待评阅；13/14意义不直观、15笔画过多的用户反馈保留"
+        "本日18两笔视野、19展开视野及完整提示词/SHA；均待评阅，旧候选与原反馈保留"
       ],
       "preconditions": [
         "图像生成完成后才可作为实际候选交给用户评阅"
@@ -14489,15 +14489,15 @@
         "不把概念PNG当SVG、小尺寸实测、相似风险排除或用户视觉定稿"
       ],
       "boundary": "名称已定，图形待评阅，整体只定规则；不替换UI，不把概念PNG当SVG、实际小尺寸或近似风险验收。",
-      "basis": "10-28用户以摄像联想说明象征须能直接看懂，前轮抽象解释未满足；同目标继续。",
+      "basis": "用户明确要求在现在基础上改、笔画简单且有设计感；眼形为代理提案，非用户定稿。",
       "source": {
         "path": "docs/design/2026-10-20-art-film-brand-redesign.md",
         "line": 7,
-        "anchor": "2026-10-28，R-1020-39现行：名称梦绘星图/somart与原口号固定。用户认为15笔画过多，13/14象征不直观，以LibTV的摄像联想说明需要看得懂的视觉含义。新16眼睛镜头、17相机展开两款待评阅；只定规则，不换UI，旧稿反馈保留。 见[品牌方案](2026-10-27-somart-brand.md)与[固定交接](../handoffs/R-1020-39-brand-icon.md)。下述旧名仅历史。"
+        "anchor": "2026-10-28，R-1020-39现行：名称梦绘星图/somart及原口号固定；用户要求在现有基础上减少笔画、增强设计感，并像其观察到的LibTV摄像联想那样让自身特征看得懂。新18两笔视野、19展开视野保留弧面并引入眼形，待评阅；只定规则，不换UI，不把代理象征解释当用户认可。 见[品牌方案](2026-10-27-somart-brand.md)与[固定交接](../handoffs/R-1020-39-brand-icon.md)。下述旧名仅历史。"
       },
       "relations": [],
       "parentKey": "226578e12bcb0f52",
-      "sourceExcerpt": "2026-10-28，R-1020-39现行：名称梦绘星图/somart与原口号固定。用户认为15笔画过多，13/14象征不直观，以LibTV的摄像联想说明需要看得懂的视觉含义。新16眼睛镜头、17相机展开两款待评阅；只定规则，不换UI，旧稿反馈保留。 见[品牌方案](2026-10-27-somart-brand.md)与[固定交接](../handoffs/R-1020-39-brand-icon.md)。下述旧名仅历史。",
+      "sourceExcerpt": "2026-10-28，R-1020-39现行：名称梦绘星图/somart及原口号固定；用户要求在现有基础上减少笔画、增强设计感，并像其观察到的LibTV摄像联想那样让自身特征看得懂。新18两笔视野、19展开视野保留弧面并引入眼形，待评阅；只定规则，不换UI，不把代理象征解释当用户认可。 见[品牌方案](2026-10-27-somart-brand.md)与[固定交接](../handoffs/R-1020-39-brand-icon.md)。下述旧名仅历史。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {

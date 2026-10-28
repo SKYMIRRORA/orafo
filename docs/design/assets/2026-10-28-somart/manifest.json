@@ -106,5 +106,17 @@
     "width": 1536,
     "height": 1024,
     "sha256": "055231047194c8b4cf521e3367a52ec58d71d411b97ec6550f3031e838c60ef2"
+  },
+  {
+    "file": "18-seeing-stroke.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "4d955e84b4ce4af6cdd78213de8307311758e87ddecae691f1b09e498e5dd03f"
+  },
+  {
+    "file": "19-image-opening.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "b60a665492800df53d2c5c5845a6a655894a1a8277400e155706c17737c5effd"
   }
 ]
