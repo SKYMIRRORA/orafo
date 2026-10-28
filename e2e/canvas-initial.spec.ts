@@ -93,7 +93,7 @@ for (const size of sizes) {
       const projectsLoaded = page.waitForResponse(response => response.request().method() === 'GET' && new URL(response.url()).pathname === '/api/v1/projects/page' && response.ok());
       await signIn(page, { waitForIdle: false });
       await projectsLoaded;
-      await page.getByRole('button', { name: '画布工作台', exact: true }).click();
+      await page.getByRole('button', { name: '画布工作台：打开空白画布开始创作', exact: true }).click();
       await expect(workspace(page)).toHaveClass(/workspace-start/);
       await expect(workspace(page)).toHaveClass(/workspace-dialogue/);
       const projectId = await page.evaluate(() => location.hash.replace('#editor/', ''));

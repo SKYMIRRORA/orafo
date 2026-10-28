@@ -129,7 +129,7 @@ test('knowledge index preserves source reading, search and status filters across
   const matches = (!query || [item.title, item.summary, ...item.tags].some(value => value.includes(query))) && (status === 'all' || status === item.status);
   return route.fulfill({ json: { items: matches ? [item] : [], updatedAt: at, refresh: { state: 'idle', message: '', lastSuccessAt: at }, sources: [], automation: { enabled: false, intervalMinutes: 30 }, truncated: false } });
  });
- await page.getByRole('button', { name: '创作知识库', exact: true }).click();
+ await page.getByRole('button', { name: '创作知识库：方法、规范与参考文档', exact: true }).click();
  const library = page.locator('.knowledge-library-editorial');
  await expect(library).toBeVisible();
  await library.locator('.knowledge-meme-open').click();

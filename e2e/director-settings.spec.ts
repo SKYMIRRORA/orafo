@@ -98,7 +98,7 @@ async function makeProject(page: Page, title: string) {
   isolation.testIdentityConfirmed = identity;
   expect(identity).toBe(true);
   expect(await page.evaluate(async () => (await fetch("/__orafo/dev-session", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status)).toBe(404);
-  await page.getByRole("button", { name: "画布工作台", exact: true }).click();
+  await page.getByRole("button", { name: "画布工作台：打开空白画布开始创作", exact: true }).click();
   await expect(page).toHaveURL(/#editor\/[0-9a-f-]+$/);
   const projectId = await page.evaluate(() => location.hash.replace("#editor/", ""));
   await expect(assistant(page)).toBeVisible();

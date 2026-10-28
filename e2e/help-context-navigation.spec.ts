@@ -59,7 +59,7 @@ test('fresh function help overrides a previous article across pages and on a rep
   await expectDraft(input, draft, false);
   visited.push(await openTopic(page, 'home'));
   await closeHelp(page);
-  for (const [topic, label] of [['projects', '项目'], ['knowledge', '创作知识库'], ['messages', '消息']] as const) {
+  for (const [topic, label] of [['projects', '项目'], ['knowledge', '创作知识库：方法、规范与参考文档'], ['messages', '消息']] as const) {
     await page.getByRole('button', { name: label, exact: true }).first().click();
     visited.push(await openTopic(page, topic));
     await chooseUnrelatedArticle(page);

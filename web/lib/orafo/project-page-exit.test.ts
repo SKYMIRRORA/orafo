@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Home from '@/app/page';
 import BillingCenter from '@/components/billing-center';
+import { StudioTopbar } from '@/components/studio-topbar';
 import { WorkspaceSessionBoundary } from '@/components/workspace-session-boundary';
 import type { PersonalCenterActions } from '@/components/personal-center';
 import type { ProjectStore } from './store';
@@ -57,6 +58,8 @@ function find(node: ReactNode, matches: (element: ReactElement<Record<string, un
  // Execute the actual authority boundary, as React does, after the harness has
  // established its verified session. A render callback is deliberately lazy.
  if (node.type === WorkspaceSessionBoundary) return find(WorkspaceSessionBoundary(node.props as Parameters<typeof WorkspaceSessionBoundary>[0]), matches);
+ // The extracted topbar returns the same real billing/profile handlers.
+ if (node.type === StudioTopbar) return find(StudioTopbar(node.props as Parameters<typeof StudioTopbar>[0]), matches);
  return find(node.props.children as ReactNode, matches);
 }
 function text(node: ReactNode): string { return Array.isArray(node) ? node.map(text).join('') : isValidElement<{ children?: ReactNode }>(node) ? text(node.props.children) : typeof node === 'string' ? node : ''; }

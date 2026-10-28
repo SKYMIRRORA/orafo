@@ -24006,6 +24006,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T11:54:57.504Z"
+    },
+    {
+      "id": "late-topbar-page-exit-fixture-20261028",
+      "timestamp": "2026-10-28T12:01:04.620Z",
+      "error_message": "First new-page combined Web run4858PASS/3FAIL; three existing page-exit cases failed before reaching their assertions.",
+      "file": "web/lib/orafo/project-page-exit.test.ts",
+      "root_cause": "Upstream extracted the real BillingCenter under StudioTopbar. Effect-free shallow fixture expanded HomeContent and authority boundary but not the new hook-free topbar, so actions() read undefined.props.",
+      "fix": "Expand actual StudioTopbar in the existing find traversal, without mocking business handlers. Preserve original save-failure, no-flush, shared-lock, one-save and reject-signout assertions. Full4861PASS/3original skip+Studio and type pass; original red retained.",
+      "tags": [
+        "integration",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:01:04.620Z"
+    },
+    {
+      "id": "late-sidebar-help-exact-label-20261028",
+      "timestamp": "2026-10-28T12:01:04.620Z",
+      "error_message": "New-page help suite24PASS/1FAIL at exact old knowledge accessible name.",
+      "file": "e2e/help-context-navigation.spec.ts",
+      "root_cause": "Upstream appends the actual sidebar purpose to aria-label. Old exact knowledge label no longer identifies the real button.",
+      "fix": "Use the actual complete exact name; keep original help topic, DOM/draft/caret/return/permissions and zero-write assertions. Focused1 and full25PASS on same r7. Also maintain six existing exact sidebar fixtures, without changing product or implying unrun external/dev-login cases were tested.",
+      "tags": [
+        "integration",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:01:04.620Z"
+    },
+    {
+      "id": "windows-rg-literal-glob-preflight-20261028",
+      "timestamp": "2026-10-28T12:01:04.620Z",
+      "error_message": "Read-only search passed shell-like wildcards as literal Windows rg path arguments and received os123.",
+      "file": ".local/tooling",
+      "root_cause": "PowerShell did not expand those rg path globs.",
+      "fix": "Use explicit root directories with rg -g filters; targeted source discovery then succeeded. No product, data or credentials changed.",
+      "tags": [
+        "integration",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T12:01:04.620Z"
     }
   ]
 }
