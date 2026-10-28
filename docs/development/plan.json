@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T13:34:35.328Z",
+  "updatedAt": "2026-10-28T13:40:58.873Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2173,8 +2173,8 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，当前最终Node/CLI再核。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
-      "updatedAt": "2026-10-28T13:34:35.328Z",
+      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，最终完整Node208/CLI385实通过，4原条件skip保持。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
+      "updatedAt": "2026-10-28T13:40:58.873Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2571,8 +2571,8 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，当前最终Node/CLI再核。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
-      "updatedAt": "2026-10-28T13:34:35.328Z",
+      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，最终完整Node208/CLI385实通过，4原条件skip保持。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
+      "updatedAt": "2026-10-28T13:40:58.873Z",
       "reviewBy": "2026-10-29T13:03:32.688Z",
       "requiredReceivers": [
         "current",
@@ -2609,9 +2609,9 @@
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
       "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
-      "updatedAt": "2026-10-28T13:34:35.328Z",
+      "updatedAt": "2026-10-28T13:40:58.873Z",
       "reviewBy": "2026-10-29T13:03:32.688Z",
-      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，当前最终Node/CLI再核。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
+      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，最终完整Node208/CLI385实通过，4原条件skip保持。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"

@@ -24419,14 +24419,14 @@
       "error_message": "New523/cc/284 upstream range auto-enables SystemOne with only a TTS key and inserts direct provider requests into existing production paths.",
       "file": "backend/internal/gateway/decision.go;backend/internal/harness/decide.go;backend/internal/council/service.go",
       "root_cause": "Unset/invalid enable flag defaults true; key and guessed endpoint fallback configure a new client; direct HTTP decision wrappers have no originalRun/Meter/request budget/model-disable admission or durable operation/unknown recovery. Canvas/drama/collaboration/council callers can add unquoted requests.",
-      "fix": "Caught by full19-path audit before merge execution or deployment. Retain protocol source/history but require explicit configuration and keep production call sites on the existing metered path until original admission/recovery is implemented; exact fix and no-wire regressions are being prepared. No real provider request, shared config or fee was changed.",
+      "fix": "Caught by full19-path audit before merge execution or deployment. Retain protocol source/history but require explicit configuration and keep production call sites on the existing metered path until original admission/recovery is implemented; exact fix and no-wire regressions are being prepared. No real provider request, shared config or fee was changed. FinalC082: explicit-only flag/endpoint, named-model admission and unknown Retryable=false; original5 production caller files byte-identical7bef, helpers unavailable and capabilities not-ready. Exact10 top/18including tests0skip/fail, wholeGateway98top+1original live skip, all generation/build/CLI checks pass; library state only, no commercial/shared activation.",
       "tags": [
         "integration",
         "dispatch",
         "provenance"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T13:15:17.661Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T13:40:58.873Z"
     },
     {
       "id": "decision-provider-doc-eof-20261028",
@@ -24441,6 +24441,35 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T13:30:39.254Z"
+    },
+    {
+      "id": "final-receipt-log-encoding-20261028",
+      "timestamp": "2026-10-28T13:40:58.829Z",
+      "error_message": "Final report helper rejected a passed CLI receipt because native PowerShell redirection emitted UTF16LE, and the shell continued to a docs checkpoint after the helper failed.",
+      "file": ".local/seal-final-local-verification.mjs",
+      "root_cause": "The report reader assumed UTF8 for both a Node-written log and a PowerShell-redirected log; the compound command lacked an immediate native exit-code guard after that helper.",
+      "fix": "Preserve original logs and actual exit0 tool results; decode BOM explicitly, retain exact208/385/4skip/fail0 assertions, add immediate exit check, then write the previously untouched final result section. No source/tests were bypassed, no push had happened and the earlier checkpoint still accurately said final local recheck pending.",
+      "tags": [
+        "verification",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:40:58.829Z"
+    },
+    {
+      "id": "r8-upload-positive-fixture-maintenance-20261028",
+      "timestamp": "2026-10-28T13:40:58.873Z",
+      "error_message": "New scoped-upload/Home App regressions initially failed on a hidden profile trigger, an undecodable freshly recorded video, and unmodeled legitimate new-node relation/audio/draft reads.",
+      "file": "e2e/canvas-upload-scope.spec.ts",
+      "root_cause": "Fixture timing and current API coverage diverged from actual editor visibility, native recorder frames and the legitimate cache UserDraft requireTarget=false read contract; no shipped product regression was inferred.",
+      "fix": "Preserve raw first/second/full reports. Use actual auth session event, recorder onstart+new frame/native self-decode, precise location_in_shot relation, exact owned WAV asset and six-parameter current-DOM node draft GET. Keep original videoWidth32,0audio-video take.select, original scope/ID and0unknown/0model assertions. New10 targeted and full47 same-r8 all pass; explicit positive uploads are recorded separately from original19 zero-write help ledgers.",
+      "tags": [
+        "integration",
+        "fixture",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T13:40:58.873Z"
     }
   ]
 }

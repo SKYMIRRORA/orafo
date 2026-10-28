@@ -141,3 +141,7 @@ r8 JS index-CK9eX7te.js SHA25663fc09c089b57584e5d831310f37e384e5797a7367bd5850da
 新r9模型范围包4904Web/3原skip+Studio/type/2863；普通模型4与搜索2全过，1312构建输入无漂移。JS f1a74b713bd485a070ea588c327e669bc83d51c7e29f6dc94345cfb2c609ea70，CSS984cdb8f8ff8219673f085253ae351a24ccd8cee65792b36dea8106e479ce26a。其余未变的r8 47/7/14/2和导演原生9等保原来源，不借r8当r9全页面重跑；最终准确CI会按新提交完整跑。当前最终Node/CLI再核，D/E/准确Actions随后按真实结果登记。
 
 13:04Z原目录只读复查仍384f300d/81tracked、index32b561前后一致；R12仍e9dcc2e+MERGE_HEAD384。无shared/env/DDL/真实provider/费用/采用动作，既有unknown与原运行不接管。
+
+## 最终本机复验与交付前检查
+
+2026-10-28T13:40:58.873Z：C082最终完整Node208/0skip/0fail、CLI385/4原条件skip/0fail均实际exit0，原r8日志保留，最终文件为.local/final-r9-node.log与final-r9-cli.log。4904Web/3原skip+Studio/type/2863、模型4/search2、decision10/Go build/合同/目录与前述r8各组证据分源；无新真实模型请求。新控件/操作台账为126模块/139需求/876操作，历史35/26/14保留。正确D只证明本C任务记录与源交付，实际push/E/最终准确Source5个jobs+Feature/Plan仍在它们真实结束后才判断。
