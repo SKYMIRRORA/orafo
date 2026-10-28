@@ -32,3 +32,7 @@
 实际复验结果：features:build/check通过；docs:check在新文档加入索引后断链0（788 Markdown）；plan:validate结构0阻断/0提醒；data:home:check与Git差异空白检查通过。64项ID去重计数通过。未执行业务套件、未代签全部分支/实体接收或最终Actions。
 
 成果C已实际提交为`47dfb7b9e6f043b883528782b8129a2b55a5bbbb`，本次D补齐固定C的计划/交接。提交前缺user身份，按CONTRIBUTING原已确认身份使用命令级user.name/email完成，未改全局配置。待实际GitHub推送/回读后另登记E，不能以本段冒推送成功。
+
+## GitHub实际回读收据
+
+2026-10-28T11:48:34.775Z：交付D=`1e553c05b89010c920d60eac0394e152aeeb810b` 已以普通atomic push提交GitHub master与codex/page-design-audit-20261028；随后git ls-remote两ref精确同D。D树包含sourceCommit=C47dfb7b9的计划与本交接，未自引未来SHA。本收据E只记录已经发生的D推送。没有另一实体机器签收，也未读取最终Actions终态；无共享页面发布。
