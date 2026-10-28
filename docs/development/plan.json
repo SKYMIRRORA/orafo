@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:26:36.193Z",
+  "updatedAt": "2026-10-28T08:58:36.313Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2053,6 +2053,14 @@
       "reviewedAt": "2026-10-27T10:05:00.000Z",
       "reason": "该 tip 相对主线只多出本地文字配额围栏。26fdfa55 已摘进主线；并行提交里的其余文档和合并父本已由更新的主线覆盖，不整包重放。",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/login-binding-404-20261028",
+      "commit": "eca748b7a4b8f32b0c4ce1f87b04e6f98cbcb5a7",
+      "disposition": "retain",
+      "reason": "新并行任务仅新增check-contact-auth脚本/夹具及package命令，尚未整合其部署/文档收口。原负责人继续处理；本轮仅确认三文件范围，不冒代码深审/实际API已验、不接管共享服务，不整包合入。后续HEAD前进须重新核。",
+      "reviewedAt": "2026-10-28T07:32:25.539Z",
+      "handoff": "docs/handoffs/R-1026-08-user-management.md"
     }
   ],
   "tasks": [
@@ -2203,15 +2211,18 @@
     {
       "id": "native-writing-bridge",
       "requirement": "R-1026-02",
-      "state": "completed",
-      "owner": "本轮智能体闭环开发",
+      "state": "active",
+      "owner": "智能体整链验收，CLI唯一共享发布",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/integrate-writing-plan-20261027",
+      "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "本轮专业方案→原生正文/复验/CAS工程闭环已完成并实际交付GitHub；共享主站兼容部署（含139/相容配置）、商业模型品质、其他专业媒体及通用调度继续按原独立范围处理。源码交付不代表共享页面已生效，不代写另一台电脑已接收。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
-      "updatedAt": "2026-10-27T04:33:59.406Z",
+      "nextAction": "10-28用户授权主站部署、保功能数据及方案到原稿采用整链验收，并授权协调CLI/R07。保原源码交付9b622/D01c8；从eec2d815冻结候选，CLI唯一共享生命周期/139与140显式迁移/apply。先完整备份恢复预演、保实际前端与原Run/unknown/账本，再主站验证；真实App/API/PG隔离测试并行，商业模型须按精确报价确认。另一实体电脑ACK/其他专业媒体/自动调度仍独立待证。",
+      "updatedAt": "2026-10-28T06:53:20.000Z",
       "sourceCommit": "9b622e9b38a8887ea2c53c3bb0899a87870af28e",
       "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485",
+      "visibility": {
+        "required": true
+      },
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2357,9 +2368,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "生命周期源9c49与正式6项，含新sourceCommit记录的交付检查点48fca6f5，已随f355fabf正常推GitHub master/任务分支并精确双ref回读。G排程真实拒绝同源检查点尚无新编号的错误交付指针，现纠正为48f；不改/跳过验证门。新精确Source/Features/watch须终态核33 PG/0skip、Linux19 App+6组件及contact delivery；本地完整回归/双浏览器通过保原分层，共享可见、用户评阅和另一实体机ACK仍分列。",
-      "updatedAt": "2026-10-28T07:06:42.124Z",
-      "sourceCommit": "9c49f2276859226ee080689cc0833f0138a963c6",
+      "nextAction": "最新聚合源4ff（含9c49/757/c5e/依赖F）与完整任务记录4271364d已本地冻结，正常交GitHub master/任务分支后精确双ref及Source/Features/watch终态实查。I PG33/0skip与Linux19+6实过但末项投递deadline失败，已两确定性红绿修、全投递包10top48sub/关键各100次/Go build/817目录核过。新CI必须完整33及后续投递、双平台与Linux19+6成功，不借I旧绿；共享可见、视觉和另一实体机ACK仍分列。",
+      "updatedAt": "2026-10-28T07:30:56.587Z",
+      "sourceCommit": "4ff20972f557ab1f401ba4e2a028fcfecaf492ea",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
@@ -2368,25 +2379,31 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "48fca6f5229005f82749df4f4e7c35753b7b6bc8"
+      "deliveryCommit": "4271364dd6fa5530e8d7a23e41151db90c04775f"
     },
     {
       "id": "email-phone-login",
       "requirement": "R-1026-09",
-      "state": "completed",
-      "owner": "本轮登录功能代理",
-      "machine": "当前电脑",
-      "branch": "refs/heads/codex/r1026-login-methods",
+      "state": "active",
+      "owner": "本轮登录绑定404恢复任务",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/login-binding-404-20261028",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本轮设计、实现、固定树验收与GitHub master交付完成，默认双关闭；正式运行由部署者配置发送服务、受控部署，再由管理员明确启用并验收真实投递。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
-      "updatedAt": "2026-10-27T05:14:49.386Z",
+      "nextAction": "本次个人中心404实际恢复已验：CLI维护方更新API83333f4b5180/head140，359表124ledger，原17081行与旧122ledger保持，持久双开关false/rev1。根两匿名地址methods200/contacts401及原本人IAB刷新和fresh reload恢复真实未绑定/关闭态，0真实码/绑定/配置/注册/模型。工程23/13/17与合入main sender新截止期专项通过；原HMR错误保历史，fresh页面新error[]。本轮最终主分支交付/回读待根，真实外部投递、R16最终static/R25商业与另一机ACK分别保边界。",
+      "updatedAt": "2026-10-28T08:45:18.482Z",
       "reviewBy": "2026-11-03T04:16:17.768Z",
       "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
       "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "visibility": {
+        "required": true,
+        "evidence": "docs/handoffs/R-1026-09-email-phone-login.md",
+        "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
+        "observedAt": "2026-10-28T08:37:58.592Z"
+      }
     },
     {
       "id": "local-production-workbench",
@@ -2443,10 +2460,9 @@
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
       "nextAction": "A+B前后端已接并做单元/真实PG/provider wire；完成普通App两次写作/刷新恢复，合最新GitHub正常交付master，由原唯一CLI维护人从fresh actual83333/139140兼容候选接141与页面。旧设计C/D来源回执保历史，不冒专业/媒体已实现或部署。",
-      "updatedAt": "2026-10-28T08:39:03.342Z",
+      "updatedAt": "2026-10-28T08:58:36.313Z",
       "reviewBy": "2026-10-29T07:26:36.201Z",
-      "sourceCommit": "333d0c7e9cd1411f0d3a9cd937c5545b672018b1",
-      "deliveryCommit": "27e95a83430d47939ca8afdbb7f88dd7284a1655"
+      "sourceCommit": "761a48389d449c20c24d3c87ebdb3810d34d35bc"
     }
   ]
 }

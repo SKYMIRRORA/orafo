@@ -1,5 +1,53 @@
 # R-1026-09 邮箱与手机登录交接
 
+## 2026-10-28 个人中心登录绑定404已恢复主页面（Git待回读）
+
+用户本轮逐字原话：“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。沿原R-1026-09同号继续，不新编号或标被改口。当前GET404已恢复并在本人原工作室主页面验证，解除R-1026-05摘要中的该404边界；旧错误时点和下文10-26源码/隔离验证仍保历史，不倒写旧通过或扩大成全部平台已验。最终main交付仍待实际回读。
+
+本轮工作树为`home-unity-final-20261028/orafo`，分支`codex/login-binding-404-20261028`，从main`27e95a83`接续后正常保留新main`4564ec65`形成`0a49c968`，双方contactdelivery与文档事实保留。CLI唯一维护方执行共享生命周期/迁移，根协调并核实际版本、只读HTTP和本人页面；本次仅补最终记录，不写产品源码或actual。Web相对27e95a83全目录零delta，原17浏览器仍对应同源前端。
+
+### 当前已确认发现
+
+| 层次 | 事实与当前状态 |
+| --- | --- |
+| 主线源码 | 已有contacts/methods真实读取路由与`140_contact_auth.sql`，个人中心UI读取路径正确，不需要以假数据绕过错误。 |
+| 修复前运行快照 | API源码前缀496ba、进程91604，迁移138；直连与5173转发均404，主线已有能力不能冒称正在运行。 |
+| 当前运行接入 | CLI唯一维护方已完成备份、owned恢复预演、139/140迁移与新API/worker切换；actual=`83333f4b5180aef577ced9ef5f11f4b1cf39e4a9`、Go1.26.10，API34668/worker89220/Sup44216，原Web48500保持。根直接GET health/version核commit/head140/dirty=false；当前359表、124ledger。 |
+| 本轮边界 | email/phone继续独立默认false；主站验收不发真实验证码、不改真实绑定或管理员配置，不伪200、不将catch404转换为空contacts/默认已就绪。原本机数据、账户、Run/unknown及费用采用门保持。 |
+
+### 六项系统关联
+
+| 关联 | 本轮安排 |
+| --- | --- |
+| 用处 | 修复原个人中心“登录与安全”的真实GET404，让用户沿原读取看到本人绑定与渠道状态；现在本人原工作室fresh页面已正常显示，未以空绑定或伪200掩盖错误。 |
+| 位置与能力 | 原邮箱/手机登录模块与个人中心，复用已入主线contacts/methods路由、账户会话和SQL140；修实际API/schema接入缺口，不新建第二套绑定、验证码或管理员配置。 |
+| 上游 | 当前登录用户/工作室会话、服务端管理员身份、原账户与schema状态；只依真实接口回执，不从前端fallback伪造已绑定、渠道开关或发送就绪。 |
+| 下游 | 用户在个人中心读本人绑定与可用渠道，未来仍须原密码复核、验证和明确绑定动作；登录页继续按原管理员开关及发送就绪判断，本轮不启用外部渠道。 |
+| 接入 | 沿唯一CLI维护窗口按既有备份、迁移证明、API版本和HTTP回读流程接入当前源码/schema，保前置迁移与本机原数据。主页面继续调用原真实路由，权限、草稿、Run/unknown、绑定CAS及一次性消费规则不变。 |
+| 验收 | 已核actual版本/schema、双地址匿名canary和本人原工作室refresh/fresh DOM，404已消失、渠道双false，未发真实码或写绑定/管理员配置。本人200按源成功分支与真实DOM组合验收，未独立抓认证HTTP或Cookie；早期隔离测试、当前工程回归、维护方保全稳定与本人实页分列。Git、独立static最终前端和商业验收不冒通过。 |
+
+【LOGIN-BINDING-404-QA】23项Node只读canary合同、13项联系人helper及原17浏览器18.8秒通过。`npm run test:contact-auth`明确先build1914模块28.41秒再跑原断言；首次漏build的17导航失败保留于results-missing-build-20261028，原断言未放宽。并入main4ff sender截止期补丁后，根专项Go `TestExpiredDeadlineRejectsBeforeDeliveryTransport`通过2.129秒，不冒全Go。前端web相对27e95a83零delta，原17仍同源。实际API/5173初始methods404日志保修前证据；恢复后两个地址的匿名canary均PASS，详情见下表，不以隔离通过替代实页。
+
+【LOGIN-BINDING-404-LIVE】实际恢复已核。CLI唯一维护方完成备份/owned预演/139140与API切换，原Web保持；根在ready后直接核health/version、双地址匿名canary与本人原工作室页面。维护方提供的保全、两段稳定和default-off只读证明分别保存，不冒根另跑稳定窗口；原本机数据、Run/unknown及费用采用门保持。
+
+| 实际验收 | 结果与证据边界 |
+| --- | --- |
+| 双地址只读HTTP | `127.0.0.1:8790/api/v1`与`localhost:5173/api/v1`均PASS：`/auth/methods`200，password=true/email=false/phone=false；无Cookie的`/auth/contacts`401，已不是404。`authenticatedContacts`和`codeSending`仍为not_checked，属于匿名工具边界。证据为`.local/contact-auth/live-after-api.json`、`live-after-web.json`。 |
+| 本人主页面 | IAB本人原本地工作室`#account`仅刷新及fresh reload，404消失，两行“尚未绑定/管理员暂未开放”，两个绑定按钮禁用，0溢出。本人读取按真实DOM与源内成功200分支组合验收；IAB没有network捕获工具，未伪造本人HTTP日志或取Cookie。08:37:58Z fresh reload后new console errors[]；旧08:26 Vite model-management HMR错误保历史。最终`.local/contact-auth/live-fresh-account.png`及`live-fresh-console.json`，原before图保留。 |
+| 渠道与真实操作 | 维护方08:35:21Z READ ONLY证明emailEnabled=false/phoneEnabled=false/revision1；auth_contact_audit、codes、limits、verified_contacts均0，login_settings为1。未注册、未发真实码、未绑定、未改管理员配置、未调模型；不把匿名canary或DOM恢复当真实投递/绑定写已验。 |
+| 关键源码范围 | 根核本轮6个关键生产路径（HTTP/data/contactdelivery service/139140/server）HEAD与actual API833源码Git逐字同；833另有5个harness预算文件属于维护方，不冒整个API新树均已纳入本分支。 |
+| 保持的独立关口 | 本次GET修复已在主页面正常；R16独立static最终前端、R25商业验收保持原分工与边界，不冒全部平台、生产链或商业质量通过。 |
+
+| 维护方证明 | 实际结果与私有引用 |
+| --- | --- |
+| 迁移数据保全 | SHA256=`b3037a6c58aaa607e33926f54fb8d9ed980fef5f3cd7e8ef078a1396488811d8`，pass=true；报告时点原354表17081行字段/MD5保留，旧122ledger含applied_at不变，当前359表/124ledger，0errors/0paid。根引用保存在`.local/contact-auth/runtime-preservation-reference.json`，不把该时点证明扩为后续任何SQL零写。 |
+| 稳定窗口 | SHA256=`af9ca55f8ddf34c48f4ff81014c2d88ef1b8d3bbe7286170d543cf4880004276`；warmup60295ms，加独立60134ms，restart0，14samples由维护方提供。根仅保存/核摘要，未冒另跑稳定；副本`.local/contact-auth/runtime-stability-proof.json`。 |
+| 默认关闭 | 08:35:21Z真实READ ONLY，双false/revision1及上述五表计数；原报告SHA256=`e26a308b89e953efdefe563ec722fbf17fcaf8930ed59991e884f141699454aa`，副本`.local/contact-auth/runtime-default-off-proof.json`。 |
+
+【LOGIN-BINDING-404-GIT】工程工具eca748b7、准备记录071ba67，以及正常保留main4564ec65的合并0a49c968均已推本任务分支`codex/login-binding-404-20261028`，未据此称本轮已交main。当前实际404已修复；最终main提交、推送及远端回读仍待根完成，不预填最终SHA或提前报成功。
+
+## 2026-10-26 原始实施与验证记录（历史）
+
 2026-10-26，America/Los_Angeles。本轮用户原话：“设计好邮箱登录和手机登录方案 管理员可以配置启用支持邮箱登录和手机登录 默认先不启用 设计好你开发完善 并更新到主分支”；补充：“继续 记得想到周全 开发的周全一点”。本文件是本轮摘要，不冒充完整聊天。
 
 - 目标与设计：[邮箱与手机登录](../design/2026-10-26-email-phone-login.md)，复用原账户/工作室与 30 天会话。

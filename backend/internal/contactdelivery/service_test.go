@@ -517,3 +517,44 @@ func TestSMTPContextCancellationInterruptsConnection(t *testing.T) {
 		t.Fatal("cancelled context dialed again", err)
 	}
 }
+
+// The socket deadline can fire before the context timer callback is scheduled.
+// Model that observable interval without relying on scheduler timing or sleeps.
+type delayedCancellationContext struct {
+	context.Context
+	deadline time.Time
+}
+
+func (c delayedCancellationContext) Deadline() (time.Time, bool) { return c.deadline, true }
+
+type deliveryRoundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (f deliveryRoundTripperFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestExpiredDeadlineRejectsBeforeDeliveryTransport(t *testing.T) {
+	for _, method := range []string{"email", "phone"} {
+		t.Run(method, func(t *testing.T) {
+			s := serviceFor(testConfiguration())
+			var calls atomic.Int32
+			s.dial = func(context.Context, string, string) (net.Conn, error) {
+				calls.Add(1)
+				return nil, errors.New("transport must not start")
+			}
+			s.client = &http.Client{Transport: deliveryRoundTripperFunc(func(*http.Request) (*http.Response, error) {
+				calls.Add(1)
+				return nil, errors.New("transport must not start")
+			})}
+			ctx := delayedCancellationContext{Context: context.Background(), deadline: time.Now().Add(-time.Second)}
+			if ctx.Err() != nil {
+				t.Fatal("fixture must retain the delayed-cancellation interval")
+			}
+			address := "recipient@example.com"
+			if method == "phone" {
+				address = "+8613800138000"
+			}
+			if err := s.Send(ctx, method, address, "123456", "login"); !errors.Is(err, ErrDeliveryFailed) || calls.Load() != 0 {
+				t.Fatalf("expired deadline reached transport: err=%v calls=%d", err, calls.Load())
+			}
+		})
+	}
+}
