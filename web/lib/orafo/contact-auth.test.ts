@@ -62,7 +62,7 @@ describe('OTP session commit fencing', () => {
   it('commits an accepted current login to the ordinary session authority', async () => {
     const request = vi.spyOn(api, 'request').mockResolvedValue(account('A'));
     expect(await loginContactCode('original', '001234')).toEqual(account('A'));
-    expect(request).toHaveBeenCalledExactlyOnceWith('POST', '/auth/code/login', { challengeId: 'original', code: '001234' });
+    expect(request).toHaveBeenCalledExactlyOnceWith('POST', '/auth/code/login', { challengeId: 'original', code: '001234' }, undefined, { assertCurrent: expect.any(Function) });
   });
   it('rejects an OTP result after the login form was closed or replaced', async () => {
     const response = deferred<Session>(); let active = true;

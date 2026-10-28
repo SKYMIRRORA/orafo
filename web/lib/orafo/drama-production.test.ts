@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { DramaProductionClient, dramaAdoptionProblem, dramaAdoptionReadbackMatches, dramaArtifactCurrent, dramaExecutionForPolicy, dramaLimits, dramaPurgedCandidateRoute, dramaScope, dramaShotAdoptionProblem, type DramaArtifact, type DramaCandidateRead, type DramaFinding, type DramaPlan, type DramaPrepared, type DramaPreparePolicy, type DramaScope, type DramaShotCandidate } from "./drama-production";
-import { OrafoApiError } from "./http";
+import { DramaProductionClient, dramaAdoptionProblem, dramaAdoptionReadbackMatches, dramaArtifactCurrent, dramaExecutionForPolicy, dramaTaskBudget, dramaLimits, dramaPurgedCandidateRoute, dramaScope, dramaShotAdoptionProblem, type DramaArtifact, type DramaCandidateRead, type DramaFinding, type DramaPlan, type DramaPrepared, type DramaPreparePolicy, type DramaScope, type DramaShotCandidate } from "./drama-production";
+import { createHttp, OrafoApiError } from "./http";
+import writingPlanRecheckPrepared from './writing-plan-recheck-prepared.fixture.json';
 import { ids, snapshotFixture } from "./fixtures";
 import type { Snapshot } from "./types";
 import { projectMemoryGoalKey } from "./drama-project-memory";
@@ -10,6 +11,33 @@ const id = (n: number) => `91000000-0000-4000-8000-${String(n).padStart(12, "0")
 const sha = (letter: string) => letter.repeat(64);
 const knowledgeRef = { knowledgeId: id(90), revision: 3, documentDigest: sha('a'), permissionRevision: 2, permissionDigest: sha('b') };
 const scope: DramaScope = { workspaceId: id(1), userId: id(2), projectId: ids.project, branchId: ids.branch, targetId: ids.story };
+
+it('keeps a writing plan provenance pin from expanding a reviewer or professional budget', () => {
+  for (const [taskType, expected] of [['episode.revise', 6], ['script.recheck', 3], ['script.audit', 3], ['professional.episode_writer', 4], ['professional.script_reviewer', 4], ['shot.plan', 6]] as const) expect(dramaTaskBudget(taskType, true).maxSteps).toBe(expected);
+});
+
+it('recovers the real ordinary recheck DTO by original GET and keeps its native candidate handoff', async () => {
+  // Captured from the isolated real HTTP/PG loopback chain; contains only fictional
+  // work and immutable scope IDs, without a session, cookie or credentials.
+  const raw = structuredClone(writingPlanRecheckPrepared), localScope = { ...scope, projectId: raw.preparationPolicy.projectId, branchId: raw.preparationPolicy.branchId, targetId: raw.frozen.objectId };
+  const identity = [localScope.workspaceId, localScope.userId, localScope.projectId, localScope.branchId, localScope.targetId].join(':'), values = new Map<string, string>();
+  const original = { id: raw.commandId, kind: 'prepare', state: 'pending', request: raw.request, planId: raw.request.planId, createdAt: '2026-10-28T08:21:28.993Z' };
+  values.set(`orafo:drama-production:v1:${identity}`, JSON.stringify({ version: 1, scope: identity, operations: [original] }));
+  const calls: { method: string; path: string }[] = [];
+  const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => { calls.push({ method: init?.method ?? 'GET', path: String(input) }); return new Response(JSON.stringify(raw), { headers: { 'Content-Type': 'application/json' } }); });
+  const client = new DramaProductionClient(localScope, { http: createHttp({ fetchImpl: fetcher }), storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); } } });
+  const result = await client.recover(client.operations()[0]);
+  expect(result.prepared?.request.budget.maxSteps).toBe(3); expect(result.prepared?.request.limits?.maxModelSteps).toBe(3);
+  expect(result.prepared?.writingPlan).toEqual(raw.writingPlan);
+  expect(calls).toEqual([{ method: 'GET', path: `/api/v1/runtime/drama-agents/v1/prepares/${raw.commandId}?projectId=${localScope.projectId}&branchId=${localScope.branchId}` }]);
+  expect(client.operations()[0].receipt?.writingPlanContext).toEqual({ schemaVersion: 1, artifactId: raw.writingPlan.artifactId, reviewArtifactId: raw.writingPlan.reviewArtifactId });
+  const base = data(), recipient = { ...base.task, id: id(70), generation: 1, state: 'queued', spec: { ...base.task.spec, roleId: 'script_reviewer', localId: 'reviewer', targetObjectId: localScope.targetId } };
+  const plan: DramaPlan = { ...base.plan, id: raw.request.planId, scope: { ...localScope, actorId: localScope.userId, objectIds: [localScope.targetId], allowGeneration: false, allowedTools: [] }, tasks: [recipient], artifacts: [{ ...base.artifact, id: raw.request.candidateArtifactId }] };
+  const admission = { id: id(71), kind: 'admit', state: 'accepted', request: { prepareCommandId: raw.commandId }, planId: plan.id, receipt: { taskId: recipient.id, generation: recipient.generation, planId: plan.id, inputDigest: raw.inputDigest }, createdAt: '2026-10-28T08:22:00.000Z' };
+  values.set(`orafo:drama-production:v1:${identity}`, JSON.stringify({ version: 1, scope: identity, operations: [...client.operations(), admission] }));
+  expect(client.pendingHandoff(plan)).toMatchObject({ purpose: 'candidate_for_review', artifact: { id: raw.request.candidateArtifactId }, recipient: { id: recipient.id } });
+  expect(calls).toHaveLength(1);
+});
 function data() {
   const basis = snapshotFixture();
   basis.scripts = [{ id: id(3), entityId: ids.story, revision: 7, document: { schemaVersion: 1, blocks: [{ id: id(4), kind: "action", text: "原文", contentRevision: 3, metadata: "保留" }], scenes: [] } } as never];
