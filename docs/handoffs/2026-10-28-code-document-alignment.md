@@ -111,3 +111,7 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 本批新实际C=`244b61cebf245f7fb4bf974aaa0072b1274cf751`已本地提交：原a8运行源全部正常保留，修features sidebar/helper/page沿既有owner登录会话HTTP规范，developer权限不替owner；新增2普通App角色正反与真实HTTP矩阵。原图形/原稿/原Run/报价/采用/unknown边界不变。新增成员pure5、PG6与真实App→GoHTTP→PG→工具live1独立CI jobs，原主backend33/4/17保持。新tracked checker以精确package/name/次数拒绝missing/skip/fail，live不靠ignored启动脚本，cookie仅private、artifact只无凭据evidence，实际served资源hash核冻结包。
 
 当前实际完整npm=208Node/385CLI+4原skip/4861Web+3原skip/Studio；type/2857构建、Go全build与825注册接口/750路径/2228schema零漂移、帮助14过。r6新包7member/14support/25help/2恢复全过，19help ledger全0写/未知/错误/外部导航；旧help24/1布局失配维护与首次member-turn随机排序红原件均保。真实成员live1会话3轮3Run/6attempt/3工具/6loopback，0API mock/外网/worker错误，未验Temporal/商业质量。pure5/12子项与PG6/16子项0skip/fail；ownedPG退出0/仅public/连接和advisory0/保卷，所有自有端口停止，原shared/WIP不动。具体路径与最终新5-job Source终态另按准确交付SHA读取。
+
+### 后到页面主线及R07实际部署记录
+
+最终收口前fetch全88heads且API逐SHA匹配；正常合e510保b96d真实首页/侧栏/topbar/会员/个人页与R09全64项审计。244/r6不是新页组合结果，已安排独立r7同源复验；G04 owner错位现已修，其余缺口/建议/待验分列。R07新71fdd为14路径docs-only，保原C9fb/D04且正常合；原维护者API6d615/静态f680技术上线与R07五GET/操作方DOM分源，root未以未读原件声称独立共享验收，rawStrictRowsEqual=false、名单未知与R02/R25后续仍保。

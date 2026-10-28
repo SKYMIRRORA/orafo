@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T11:52:28.718Z",
+  "generatedAt": "2026-10-28T11:54:58.162Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "61c657a11f625a6f901846a8b2256881e243844ad117ca2353bb04006f841463"
+      "sha256": "1dcc3eb2ba145ce75e993fba8ef5e46584cf1876dbc2b3b7cc3ac1cb42e798f7"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "210ddba26c6d60a994538665a0f31a4e7e77d3f73c808d462e43e47be54201ea"
+      "sha256": "cf37b9e135ebc4df72b8e8166f727aee870dce34c3c81e8aed02c9006590f500"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "5b339fb8136c15b48b4d942c1dfd3c7b78cb418160b88dcd75fd65f8ece8d40c"
+      "sha256": "66d5573323b4fa8d05ad79fb0333680f756796b719aa523978e0f7f9c95ad64f"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "4397cd909eb76c65dbf32aac168e83b1095cde793c5f0ea58e1dd31ab8834c11"
+      "sha256": "910f90b87eb7590caac4a6dac78af2dd64834e25db9e281beea31b5fc38bd045"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "def34762c39bf31e5368d11b2d5553c2f0896c572f68ecc024391dc95246f554"
+      "sha256": "e85f19747a6107378b89d3600965a95b6e17d0fbb6d9acc10a618796a54d0e9d"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -305,7 +305,7 @@
     {
       "path": "docs/design/2026-10-28-page-design-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "054bc7a241002820492ce11ae9a2345a6ffa7758d6a289af8a4d69f9fdf07f2a"
+      "sha256": "b4808d6f4b06bf9ef66e50a7f3bd989dd6750fae18ae96f67f3af43aa56a28e2"
     },
     {
       "path": "docs/design/2026-10-21-通用创作平台/spec/04-操作与页面状态.md",
@@ -19420,7 +19420,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 135,
+        "line": 139,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19456,7 +19456,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 135,
+        "line": 139,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19486,7 +19486,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 135,
+        "line": 139,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -39029,7 +39029,7 @@
       "reason": "先冻结最新源码和页面范围，再逐项记录可核对的缺口。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 135,
+        "line": 139,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },
@@ -39040,7 +39040,7 @@
       "reason": "逐项证据登记后再更新权威进度及投影，不凭建议抬高业务进度。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 135,
+        "line": 139,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },

@@ -10,6 +10,10 @@
 - “现存缺口”指源码可定位的缺少行为；“优化建议”是代理提出的改进，尚未成为用户选定实现范围；“待验”表示功能存在，缺当前页面/部署/品质证据。三者不混记为未开发。
 - P1：先处理数据范围、丢稿可见性、核心恢复/识别和关键待验；P2：随后改善检索、信息层次、可访问性与效率。优先级是审计建议，不是已批准排期。本轮只更新文档，不修改业务、共享服务、数据库或付费调用。
 
+## 后续集成状态
+
+本报告原64项及行号仍是b96d审计快照，不回写为当时已验。当前244b61ce已实际关闭G04：侧栏与hash均沿既有owner会话规则，owner非developer可读、非owner developer无入口且0GET，HTTP四组合已验；既有API/OpenAPI不扩权。该项从现行待办移除。其余缺口、建议、待验仍按原性质，不把64项统称漏洞或自动批准的改版。后到e510页面组合在独立r7复验，不能借244/r6旧绿。
+
 ## 页面覆盖表
 
 以 [page.tsx](../../web/app/page.tsx) 的16个View取值为顶级覆盖范围；`tools/skills`为同宿主，不重复算成独立产品。弹窗、子页另列，不能把只查顶级壳说成所有状态已验。
@@ -55,7 +59,7 @@
 | G01 / P2 / 优化 | 未知hash静默显示首页，地址仍保留无效hash，用户不知链接是否失效 | `web/app/page.tsx:249` | 提供轻量无法识别说明、返回入口；后退和原草稿保持 |
 | G02 / P2 / 优化 | 未知开发者子路径落传输台，没有“旧工具已迁移/不存在”的说明 | `web/lib/orafo/developer-navigation.ts:47` | 识别无效工具，给真实六工具入口；旧有效书签仍按原门槛映射 |
 | G03 / P2 / 信息架构建议 | “画布工作台”实际创建新空白工程而非导航；新版已补用途提示，仍需核点击前用户能否理解会新建及与“新建创作”的区别 | `web/components/studio-sidebar.tsx:152`；`web/app/page.tsx:606` | 名称/说明与实际动作一致；不能把缺active当缺陷，也不暗改成复用旧工程 |
-| G04 / P2 / 待核 | 功能进度入口按developer开放，页面再限制owner，developer非owner可能见入口后被拒绝 | `web/lib/orafo/developer-navigation.ts:29`；`web/components/feature-progress.tsx:10` | 核developer×owner四种组合，统一可见性与解释；不直接放宽权限 |
+| G04 / P2 / 冻结待核，现已修复 | 功能进度入口按developer开放，页面再限制owner，developer非owner可能见入口后被拒绝 | `web/lib/orafo/developer-navigation.ts:29`；`web/components/feature-progress.tsx:10` | 核developer×owner四种组合，统一可见性与解释；不直接放宽权限 |
 | G05 / P2 / 优化 | 开发者中心默认直接进入传输台，缺六工具用途的轻量总览 | `web/components/developer-center.tsx:47-55` | 可快速了解每项职责、使用对象和真实入口，不虚构运行统计 |
 
 ### C：创作页面与工作链（18项）

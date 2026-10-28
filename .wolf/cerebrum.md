@@ -1571,3 +1571,5 @@ budget_tokens: 2000
 - [2026-10-28 new suites] Branch author reports do not enroll new PG tests into CI. Keep original gates intact, add independent bounded jobs with exact no-skip receipt checks, tracked owned live lifecycle, no dotenv/shared target, source/served hashes and private-credential artifact separation.
 
 - [2026-10-28] R-1028-09：全页审计先同步最新GitHub并保原脏目录，逐页列不完整与可优化项。源码缺口、代理建议、已知范围和待验分开；旧404/六页主题/音量记忆不得覆盖最新实现与回执，通道超时不能报实页验收。
+
+- [2026-10-28 R-1023-07] 部署证明区分自己实际HTTP/原SDK会话负例、操作方真实DOM正例与保护快照；当前名单来源未知不倒填为旧人类授权。strictHTML逐字命中只证明固定页面，专业质量和跨角色业务另验；GET会话续期不当全库零写。

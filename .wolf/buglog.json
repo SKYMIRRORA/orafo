@@ -23992,6 +23992,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T11:53:38.423Z"
+    },
+    {
+      "id": "late-r07-merge-stale-summary-20261028",
+      "timestamp": "2026-10-28T11:54:57.504Z",
+      "error_message": "Docs-only branch merge brought one semantic task conflict and duplicated older4658/17 combined-test summaries.",
+      "file": "docs/development/plan.json;README.md;docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Author deployment branch inherited older unqualified summaries while integration had already separated9fb from a98 evidence and preserved matchingC/D.",
+      "fix": "Keep actualC9fb/D04, append attributed new deployment nextAction, remove only two redundant stale summaries, retain original handoff evidence and all real unknown/pending boundaries. Update exact71fdd branch review after full14-path inspection.",
+      "tags": [
+        "integration",
+        "provenance"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:54:57.504Z"
     }
   ]
 }
