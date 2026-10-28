@@ -45,3 +45,5 @@ R08/R07本轮源码已正常交付：GitHub master及followup分支双ref精确�
 源码已在main，本轮首份根记录8517f8f0已正常推master与任务分支并双ref精确回读，后续本回执沿正常Git历史，不自引未来SHA；用户视觉仍待评阅，外部plan findings与API/运行缺口不冒认本轮已修。详细接续读原R05统一交接。
 
 2026-10-28 G交付后：master/任务分支双回读f355fabf；watch真拒delivery-missing-task-record。仅将R08 delivery从尚无新source记录的9c49改到已包含记录的48f，source仍9c49，不削门/冒另一机ACK。所有产品与测试hash保持，准确新回执CI仍待完整终态。
+
+2026-10-28 I投递失败续修：I实际PG33/61/0skip及Linux App19+生命周期6过；最后联系投递取消测试失败已查socket deadline先于ctx.Err空窗，源4ff两确定性红绿、全包10top/48sub、两关键各100次/全Go build过。新source记录/准确CI待正常交付，未共享部署。

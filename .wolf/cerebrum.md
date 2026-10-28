@@ -1516,3 +1516,5 @@ budget_tokens: 2000
 - [2026-10-27 R07新公告] CI扫描结论有时点：GO-2026-6860在原0可达之后发布，当前council两个html.Parse路径使x/net0.60可达。net0.62官方要求crypto.58/sys.49/text.43，text再要求sync.24，都是必要MVS，不是泛-u。未导入OpenPGP模块公告不能伪写成全模块0；旧C4候选须重核，源修复不当共享已更新。
 
 - [2026-10-27 R08生命周期] 关闭后重开不能只按账号scope判旧回调；每个open lifetime须独立frame和Dialog primitive。退休root/saved-close不能关后继，当前pending仍可关闭。受控两红绿不等于自然复现Linux失败。PG真实等待专项独立调用保原3m与33/0skip总门，不以扩超时掩容量。
+
+- [2026-10-28 R08投递] ctx.Err()==nil不证明Deadline尚未到。发送入口/派发前核实际deadline，保持发送后unknown，不以sleep、延时等待context回调或重试来修取消测试；真实发送通道默认仍关。

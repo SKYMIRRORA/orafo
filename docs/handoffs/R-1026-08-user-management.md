@@ -122,3 +122,11 @@ PG到期专项在原httpapi包第149.619秒才开始，new_account_expires已过
 2026-10-28，H=0061beae已正常双ref交付；进度CI40648139699成功，watch40648139628因新并行部署文档分支5f94744d未审而失败，未冒全绿。审阅确认5f94744d仅R02协调/边界与排程文档，无产品/Go/SQL/e2e变化，现正常整合其最新进行中记录，保CLI唯一共享维护权和用户原授权来源；本R08集成未启停共享服务、迁移或调用模型。R02与R05/R1028记录按各自现行行同时保留，生成投影重生；产品13源/正式测试hash保持。最后新提交的源码、进度与watch必须完整实查终态。
 
 2026-10-28排程合包核验：后到f932424e仅剧本设定器设计交付记录，产品源码无变；正常合入并保新24项排程。设计source333d0c7e原delivery27e95a83尚无该新增任务记录，改指真实已含source/任务记录且在主线的f932424e；只校正历史交付证据，不改变设计只定规则、原负责人、实现/部署和另一机接收边界。与R08原交付指针问题同门裁决，不弱化检查。
+
+### I投递截止失败与真实修复
+
+2026-10-28，I=3eb1a759已正常推master/任务分支并精确双ref回读。Source40648625550的backend122683630091真实通过PG33顶层/61含子项/0skip和漏洞门，但contact delivery随后TestSMTPContextCancellationInterruptsConnection失败；Linux122683629871整组成功，生产App19与正式生命周期6实过。Windows在发现后端失败时仍在全量回归，按最终官方状态另记，不冒整条Source绿。
+
+真实机制：SMTP socket deadline可先到，而context取消计时器回调尚未调度，旧Send只看ctx.Err，仍会进入发送transport。两确定性email/phone反例保Err为nil而Deadline已过去，旧源都触transport一次；修复源4ff20972f557ab1f401ba4e2a028fcfecaf492ea在入口及派发前兼核实际deadline，过期一律在发出前拒绝，不改已提交DATA后的unknown/accepted分类、TLS/目的/单次发送或默认关闭规则。原取消测试逐字保持，没有加sleep/重试或放宽超时。
+
+全联系投递包10顶层/48子例、0fail/skip，旧取消与新截止各100次共200顶层/200子例10.617秒均过，Go1.26.10全build成功。测试仅自有loopback/合成配置，不使用真实验证码通道或共享数据。最终新源码/准确CI仍须完整实跑；此前33 PG和Linux通过分别保为I时点证据。

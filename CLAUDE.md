@@ -541,3 +541,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-27，R-1026-07：官方GO-2026-6860新公告使x/net0.60的html.Parse实际可达；按fixed0.62及必要传递依赖修，不跳过govuln门。保Go1.26.10、原六源和共享数据；旧C4通过仅属公告前时点，原唯一维护人另核新候选/实际运行。
 
 - 2026-10-27，R-1026-08：每次打开成员/密钥窗口独立生命周期，退休关闭/保存回调不得清新窗口。当前核身份窗口仍可主动关闭。到期PG可独立调用但保33必跑/0skip与原包超时，CI失败现场须留证，不借本地绿色冒远端已过。
+
+- 2026-10-28，R-1026-08投递截止：socket deadline可能先于ctx取消回调，发送前同时核实际deadline/ctx.Err；已传DATA后的unknown和受理分类保持，不自动重发。原取消测试和真实TLS/零外发门不削，源码交付不当共享服务已修。

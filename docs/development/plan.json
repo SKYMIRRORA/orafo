@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:12:33.871Z",
+  "updatedAt": "2026-10-28T07:28:59.415Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2360,9 +2360,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "生命周期源9c49与正式6项，含新sourceCommit记录的交付检查点48fca6f5，已随f355fabf正常推GitHub master/任务分支并精确双ref回读。G排程真实拒绝同源检查点尚无新编号的错误交付指针，现纠正为48f；不改/跳过验证门。新精确Source/Features/watch须终态核33 PG/0skip、Linux19 App+6组件及contact delivery；本地完整回归/双浏览器通过保原分层，共享可见、用户评阅和另一实体机ACK仍分列。",
-      "updatedAt": "2026-10-28T07:06:42.124Z",
-      "sourceCommit": "9c49f2276859226ee080689cc0833f0138a963c6",
+      "nextAction": "聚合最新源4ff（含9c49界面/757邀请/c5e迁移/依赖F）已本地冻结；I PG33及Linux19+6实过，最后投递deadline空窗已真红绿修，原取消测试各100次与全Go build过。此记录是新source检查点，先保完整任务记录再绑定真实交付提交；准确新Source/Features/watch需终态，保原用户可见/视觉与另一实体机ACK未证，不共享部署或自动重发。",
+      "updatedAt": "2026-10-28T07:28:59.415Z",
+      "sourceCommit": "4ff20972f557ab1f401ba4e2a028fcfecaf492ea",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
@@ -2370,8 +2370,7 @@
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ],
-      "deliveryCommit": "48fca6f5229005f82749df4f4e7c35753b7b6bc8"
+      ]
     },
     {
       "id": "email-phone-login",
