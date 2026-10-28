@@ -131,12 +131,13 @@ async function openSettings(page: Page) {
 
 async function assertDisabledCollaboration(page: Page) {
   for (const name of ["自动生成图片/视频/音频/剧本", "积分预算管理"]) {
-    await expect(toggle(page, name)).toBeDisabled();
+    await expect(toggle(page, name)).toBeEnabled();
     await expect(toggle(page, name)).not.toBeChecked();
   }
   await expect(dialog(page)).toContainText("1000");
   await expect(dialog(page).getByRole("button", { name: "编辑积分预算阈值", exact: true })).toBeDisabled();
-  await expect(dialog(page)).toContainText("项目积分预算提醒仍不可用");
+  await expect(dialog(page)).toContainText("可以打开余额提醒");
+  await expect(dialog(page)).not.toContainText("仍不可用");
 }
 
 async function screenshotAndBounds(page: Page, filename: string) {
@@ -184,7 +185,7 @@ function run(projectId: string, branchId: string, suffix: number, state: string,
   return { id: `00000000-0000-4000-8000-${String(suffix).padStart(12, "0")}`, state, modality, goal: PRIVATE_GOAL, planRevision: 1, scope: { projectId, branchId, objectIds: [] }, createdAt: "2026-10-18T00:00:00Z", updatedAt: "2026-10-18T00:00:00Z" };
 }
 
-test("全局设置如实禁用自动生成，显式授权通知并仅提醒观察到的完成或失败", async ({ page }) => {
+test("全局设置可打开自动准备和余额提醒，显式授权通知并仅提醒观察到的完成或失败", async ({ page }) => {
   test.setTimeout(180_000);
   await fakeNotifications(page, "granted");
   await page.setViewportSize({ width: 1685, height: 1226 });
@@ -196,6 +197,11 @@ test("全局设置如实禁用自动生成，显式授权通知并仅提醒观�
 
   await openSettings(page);
   await assertDisabledCollaboration(page);
+  await toggle(page, "自动生成图片/视频/音频/剧本").click();
+  await expect(toggle(page, "自动生成图片/视频/音频/剧本")).toBeChecked();
+  await expect(dialog(page)).toContainText("每次仍先显示报价");
+  await toggle(page, "自动生成图片/视频/音频/剧本").click();
+  await expect(toggle(page, "自动生成图片/视频/音频/剧本")).not.toBeChecked();
   await expect(toggle(page, "浏览器通知")).not.toBeChecked();
   await expect(toggle(page, "通知声音")).toBeDisabled();
   expect((await notices(page)).requests).toBe(0);

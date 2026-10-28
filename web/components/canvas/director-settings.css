@@ -26,7 +26,9 @@
 .director-settings-row.is-unavailable p { color: #929292; }
 .director-settings-threshold { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 58px; padding: 7px 0 5px; }
 .director-settings-threshold > div { display: flex; align-items: center; gap: 6px; color: #a8a8a8; font-size: 15px; font-variant-numeric: tabular-nums; }
-.director-settings-threshold button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #888; cursor: not-allowed; }
+.director-settings-threshold button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: #d7d7d7; cursor: pointer; }
+.director-settings-threshold button:disabled { color: #888; cursor: not-allowed; }
+.director-settings-threshold input { width: 8em; min-height: 36px; padding: 4px 8px; border: 1px solid #ffffff24; border-radius: 8px; background: #181818; color: #f2f2f2; font: inherit; }
 .director-settings-notifications { margin-top: 22px; padding-top: 24px; border-top: 1px solid #ffffff08; }
 .director-settings-feedback { margin: 0; padding: 8px 0 0; color: #c4c4c4; font-size: 13px; line-height: 22px; }
 .director-settings-footer { display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; gap: 20px; min-height: 80px; padding: 18px 28px; border-top: 1px solid #ffffff08; background: var(--canvas-panel, #212121); }

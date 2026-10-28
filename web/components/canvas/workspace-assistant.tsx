@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { StudioCompose } from '@/components/canvas/media-studio';
+import { DEFAULT_ACCOUNT_CONTROLS, readAccountControls, saveAccountControls, subscribeAccountControls, type GenerationPermission } from '@/lib/orafo/account-controls';
 import { composerGeneration, getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
@@ -164,6 +165,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  }, [mentionOpen]);
  const [audioModelId, setAudioModelId] = useState<string>();
  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+ const accountControls = useSyncExternalStore(subscribeAccountControls, readAccountControls, () => DEFAULT_ACCOUNT_CONTROLS);
  const models = useModelCatalog();
  const studioModel = props.studio === 'audio' ? audioModelId : props.studio ? savedModels[props.studio] : undefined;
  useEffect(() => { setAudioModelId(undefined); }, [props.studio]);
@@ -413,11 +415,11 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
        <DropdownMenuItem className="workspace-compose-menu-item" disabled={props.busy} onSelect={() => { composeActionFocus.current = 'skill'; setSkillOpen(true); }}>选择技能</DropdownMenuItem>
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onProgress}>查看制作进度</DropdownMenuItem>
        <DropdownMenuLabel className="workspace-compose-menu-label">生成权限</DropdownMenuLabel>
-       <DropdownMenuRadioGroup value="manual" aria-label="生成权限">
+       <DropdownMenuRadioGroup value={accountControls.generation} aria-label="生成权限" onValueChange={value => { if (props.busy || (value !== 'manual' && value !== 'automatic')) return; saveAccountControls({ ...readAccountControls(), generation: value as GenerationPermission }); }}>
         <DropdownMenuRadioItem value="manual" className="workspace-compose-menu-item" disabled={props.busy}>
          <Hand size={15} /><span><strong>{composerGeneration.manual.title}</strong><small>{composerGeneration.manual.detail}</small></span>
         </DropdownMenuRadioItem>
-        <DropdownMenuRadioItem value="automatic" className="workspace-compose-menu-item" disabled={!composerGeneration.automatic.enabled} title={composerGeneration.automatic.detail}>
+        <DropdownMenuRadioItem value="automatic" className="workspace-compose-menu-item" disabled={props.busy || !composerGeneration.automatic.enabled} title={composerGeneration.automatic.detail}>
          <RefreshCw size={15} /><span><strong>{composerGeneration.automatic.title}</strong><small>{composerGeneration.automatic.detail}</small></span>
         </DropdownMenuRadioItem>
        </DropdownMenuRadioGroup>

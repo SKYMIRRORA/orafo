@@ -31,3 +31,9 @@
   width:100%;
   opacity:.72;
 }
+.personal-control-dialog{width:min(480px,calc(100vw - 32px));color:var(--text,#f2f5f4)}
+.personal-control-dialog p,.personal-control-dialog li p{color:var(--text-2,#ccd2d0);font-size:14px;line-height:1.7}
+.personal-control-list{display:grid;gap:12px;margin:12px 0;padding:0;list-style:none}
+.personal-control-dialog label{display:grid;gap:6px;margin:12px 0;font-size:14px}
+.personal-control-dialog input[type="text"],.personal-control-dialog input:not([type]){min-height:40px;padding:8px 10px;border:1px solid var(--line,#ffffff18);border-radius:8px;background:transparent;color:inherit}
+.personal-control-dialog button{min-height:40px}

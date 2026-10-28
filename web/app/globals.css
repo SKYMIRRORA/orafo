@@ -1759,6 +1759,8 @@ button.poster-layer{display:block;padding:8px;white-space:pre-wrap}
 .creation-path p{font-size:12px;color:var(--text-3);margin:0;white-space:normal}
 .creation-path:hover{border-color:#ffffff2a;background:#1e2426}
 .creation-path:hover img{transform:none}
+html[data-appearance="light"]{color-scheme:light;--bg:#f3f6f4;--bg-elev:#ffffff;--surface:#ffffff;--surface-2:#e7eeea;--surface-3:#dbe4df;--text:#14211c;--text-2:#3d4d47;--text-3:#5d6d67;--text-4:#7b8a84;--line:#14211c14;--line-strong:#14211c2e;--white:#14211c;--seal:#0f8f68;--seal-ink:#f4fff9;--glass:#ffffffee;--background:var(--bg);--foreground:var(--text);--card:var(--surface);--card-foreground:var(--text);--popover:var(--surface);--popover-foreground:var(--text);--primary:var(--seal);--primary-foreground:var(--seal-ink);--secondary:var(--surface-2);--muted:var(--surface-2);--muted-foreground:var(--text-3);--accent:var(--surface-3);--border:var(--line);--input:var(--line-strong);--ring:var(--seal);--sidebar:var(--bg-elev);--sidebar-primary:var(--seal);--sidebar-primary-foreground:var(--seal-ink);--sidebar-accent:var(--surface-2);--sidebar-border:var(--line)}
+html[data-appearance="light"] body,html[data-appearance="light"] .app-main{background:var(--bg);color:var(--text)}
 .creative-tool:hover{border-color:#ffffff24;background:#22282a}
 .creative-tool:hover .tool-arrow{transform:none;color:var(--text-3)}
 .tool-arrow{display:none}

@@ -139,3 +139,5 @@
 }
 .asset-preview-dialog .asset-detail-actions a.secondary-button{min-height:44px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center}
 :is(.asset-preview-dialog,.asset-reuse-dialog,.asset-management-preview,.asset-management-confirm,.asset-trash-dialog) [data-slot="dialog-close"]{min-width:44px;min-height:44px;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center}
+.asset-artwork-frame{position:relative}
+.asset-ai-mark{position:absolute;right:12px;bottom:12px;z-index:1;padding:2px 8px;border-radius:999px;background:#0008;color:#fff;font-size:12px;line-height:18px;pointer-events:none}

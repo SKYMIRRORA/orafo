@@ -5,10 +5,11 @@ import { applySkillInstruction, clearComposerModels, composerGeneration, filterC
 afterEach(() => { clearComposerModels(); });
 
 describe("composer picks", () => {
-  it("keeps manual generation as the only permission that can run", () => {
+  it("offers automatic preparation without skipping the quote confirmation", () => {
     expect(composerGeneration.manual.title).toBe("手动生成");
-    expect(composerGeneration.automatic.enabled).toBe(false);
-    expect(composerGeneration.automatic.detail).toContain("尚未接入");
+    expect(composerGeneration.automatic.enabled).toBe(true);
+    expect(composerGeneration.automatic.detail).toContain("确认后才冻结积分");
+    expect(composerGeneration.automatic.detail).not.toContain("尚未接入");
   });
 
   it("reads image and video choices and drops blank ids", () => {

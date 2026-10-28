@@ -25,8 +25,9 @@ describe('usage meaning in model settings', () => {
   expect(html).toContain('图片额度记录：3 / 80 张');
   expect(html).toContain('可能包含未实际发出的项目');
   expect(html).toContain('不代表实际计费或成功出图');
-  expect(html).toContain('视频：暂未采集');
-  expect(html).toContain('配音：暂未采集');
+  expect(html).toContain('视频：供应商尚未回报');
+  expect(html).toContain('配音：供应商尚未回报');
+  expect(html).toContain('不把缺少的数字写成 0');
   expect(html).toContain('120 tokens（仅供应商已报告）');
   expect(html).toContain('已配置 · image-01');
   expect(html).not.toContain('已出图');

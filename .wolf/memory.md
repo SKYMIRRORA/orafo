@@ -1713,3 +1713,4 @@ description: chronological action log per session, consolidated weekly
 ## Session: 2026-10-28 17:39
 | Time | Action | File(s) | Outcome | ~Tokens |
 |------|--------|---------|---------|--------|
+| 13:10 | R-1028-10 接通未完成控件：外观、消耗顺序、兑换记录、水印、内置连接、余额提醒、换档说明 | web/components/personal-center.tsx, director-settings.tsx, billing-center.tsx | 有边界；不发积分、不跳过报价 | ~n/a |
