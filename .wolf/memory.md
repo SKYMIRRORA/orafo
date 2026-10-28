@@ -1641,3 +1641,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
 
 | 2026-10-28 | R-1026-02独立主线集成：f27d3f98正常merge6d615116，中央stage保全/1517 stable bug IDs/逐任务计划/四投影再生 | writing-main-integration-20261028，ignored integration evidence | 源码保两历史，141仅源码；冻结124候选和共享运行未动，未push | 未统计 |
+
+| 2026-10-28T09:51:43.475Z | R07实际caller授权尾窗追加三客户端闭环 | 原R07交接/12runtime/5test | 4658Web3原skip、完整类型/build/Studio、61原专项、4独立反例及最终B审通过；主站窗口仍待，旧744不发布 | 未统计 |
