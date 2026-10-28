@@ -6,7 +6,7 @@
 
 # 当前交接 — 2026-10-28 Asia/Singapore
 
-R-1028-01现已从设计进入A+B实际开发：typed多标签、独立私有草稿、server编译、原单场Run/Attempt与事务正文写回已接，单元/真实PG/HTTP/provider wire已验；完整App两次写回、Git正常主线交付与本机唯一CLI窗口发布正在收口。固定[实施交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。保原普通/专业功能、数据、费用/采用/unknown。私有树codex/integrate-script-setter-system-design-20261028，0共享目录/启停/迁移；旧设计C/D交付保持历史，专业/媒体不升档。
+R-1028-01 A+B功能已完成：typed多标签/独立草稿/server编译/原单场Run/成功Attempt与事务写回；51a40733完整静态4053源两Run写回2→3→4、普通输入保留/刷新0新POST及320键盘已验。111专项、4769Web/3原skip+Studio、17top/42sub真PG0skip、CLI385/4原skip、Node194、Go全build/类型/2846构建通过。正在正常Git主线交付及唯一CLI窗口发布，不能把隔离验收当本机已更新。[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。保原upload/模型管理WIP、数据、费用/采用/unknown；专业/媒体C/D仍原门。
 
 以下为保留的其他任务历史交接，不能用本轮文档覆盖其运行边界。
 

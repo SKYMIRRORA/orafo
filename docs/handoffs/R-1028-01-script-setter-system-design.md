@@ -76,3 +76,16 @@
 - 本机原CLI负责人已在其聊天收到用户“授权统一协调（推荐）”；root直接回读后才向其发送冻结确认与本功能后续部署请求。仍由其唯一操作共享生命周期/迁移，本任务与子代理只写私有树，不并发apply。其83333/139140基础升级不能当本v2已部署，须fresh actual兼容候选+141与页面同批核证。
 
 2026-10-28排程合包核验：后到f932424e仅剧本设定器设计交付记录，产品源码无变；正常合入并保新24项排程。设计source333d0c7e原delivery27e95a83尚无该新增任务记录，改指真实已含source/任务记录且在主线的f932424e；只校正历史交付证据，不改变设计只定规则、原负责人、实现/部署和另一机接收边界。与R08原交付指针问题同门裁决，不弱化检查。
+
+
+## 最终同源功能验收（51a40733，2026-10-28）
+
+- 已正常合GitHub主线9ebc84e7，保contact发送安全、实际404恢复、新helper与原中央记录；业务源冻结51a40733258a8cd708787dc8488b64fbd69a1c94。阶段checkpoint761a4838不当最终源，主线push/实际页面另外留证。
+- 最终完整静态App从4053个backend/Web/packages/scripts/锁文件/runner构建源冻结，构建前后与测试结束后逐hash一致；没有API mock或替换Workbench回调。真实Auth→原普通草稿→多标签/20集scene预览→brief→原Runtime/Temporal/单次Attempt→本地假供应商→事务apply→刷新读回，连续两次成功，普通脚本revision2→3→4。实际数据库各原Run恰一succeeded Attempt、两个独立apply command/namespace，0tools/媒体。
+- 同一未发送普通输入两次写作及刷新后仍保；已有正文默认不弹，点“剧本设定”重开、关后重开保选择、成功关闭、切节点不误弹；320px Tab/ShiftTab回到74×44按钮，focus-visible/2px环与0新Run POST已验。实际Goal JSON核原briefRef、绑定人物/时代/结构、plannedEpisodes20+outputScope scene，以及第二轮包含首轮完整原文。
+- 首轮真实App在brief保存后被双同scope草稿复制挡住；去重且setter不消费普通draft后前进。随后general带screenwriter task遭原node合同400；只为setter去掉task后首Run成功。第二Run曾被普通outline章保护改为document=null；typed一场保严格原candidate，原普通章保护保持，后端成功Attempt/source/brief CAS不变，最终两Run原子写回通过。以上原失败和旧metadata写入留在独占测试库，不强行改旧来源采用。
+- 最后一个测试断言把预览人话“全剧计划20集”误当实际Goal逐字内容；改为解析真实JSON核20/scene/人物/原文，不改产品、预算、模型输出或原source门。该红证据与之后4053完整冻源通过分列。
+- 六专项111/111；合后完整Web4769通过、3原条件跳过，Studio通过；完整typecheck/2846模块构建、Go全包build通过。精确新增CI命令17top+42sub/0skip在canonical通过（175.634s+3.405s），actual833窄叠候选也17top/0skip通过（176.627s+3.605s）；CLI385通过/4原skip，Node194/0skip，普通App三宽键盘3/3通过。既有11Workspace/StrictMode合同另通过，不将其替代完整App。
+- 新增[e2e/script-setter-full说明](../../e2e/script-setter-full-README.md)和两runner，显式owned loopback DB/namespace/三端口/.local输出，拒共享默认端口、清全部继承模型凭据，完整静态构建后核source/binary/owner，保真实Meter。全部本地假供应商，没有真实收费或作品品质认可；自建API/worker/server均停，独占数据库/namespace/证据保留。
+- complete报告、实际请求/Goal/Run/apply/数据库facts/截图均只留.local/script-setter-v2/full-app-final-complete。共享DB/用户正文/密钥/运行证据没有随源码提交；另一实体端ACK与主站部署不可由上述隔离结果推定。
+- 本机发布仍只交原CLI维护人串行：后端24path actual833+task51a复合源，不冒canonical整树；原124SQL逐pin，141raw/normalized cd41048f58941c04ad80a33b60ad4489373c6ea13e2af98406d2e277ca3f47b7。前端保actual全部canvas-upload等WIP与7JPG；原upload三个类型错误及其他作者模型管理漂移已报协调方，不能用旧review包直接apply，须fresh不可变闭包/版本重新合保。真实124备份恢复预演与本机页面更新在后续发布记录续记。

@@ -1526,3 +1526,5 @@ budget_tokens: 2000
 - [2026-10-28 R-1028-01完整App] 两个UI入口可持有相同canvas草稿scope，迁移/提交须按conversationDraftScopeKey去重；设定器固定指令不能capture或清掉普通输入。typed一场合同不套普通outline章保护，general模式不带screenwriter task。本地auth_scope_changed401和成功2xx坏JSON都可能隐藏已提交写，必须保原ID待核对。
 
 - [2026-10-28 R08投递] ctx.Err()==nil不证明Deadline尚未到。发送入口/派发前核实际deadline，保持发送后unknown，不以sleep、延时等待context回调或重试来修取消测试；真实发送通道默认仍关。
+
+- [2026-10-28 R-1028-01收口] 全App回归必须冻结全部真实构建输入，含packages/cli identity与锁，不能只pin几个组件或静默跳过不存在模块。实际Goal是JSON合同，预览人话不作为逐字证据。合大buglog须预留exec输出缓冲；投影冲突先取最新主线snapshot作ID种子再由合后来源重生，不向已stage的merge再索取stage3。

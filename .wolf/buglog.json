@@ -755,8 +755,8 @@
         "local-tooling",
         "merge"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-26T08:48:27.372Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T09:21:10.479Z"
     },
     {
       "id": "r09-doc-sync-source-anchor-20261026",
@@ -1661,8 +1661,8 @@
         "verification",
         "integration"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T18:02:12.364Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T09:21:10.479Z"
     },
     {
       "id": "project-team-help-activity-replay-20261026",
@@ -23055,6 +23055,34 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-cast-prop-20261028",
+      "timestamp": "2026-10-28T09:21:10.479Z",
+      "error_message": "Existing-cast footer had no Workbench callback after typed UI migration.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "NodePrompt exposed onScriptFromCast but caller omitted actual original intent wiring.",
+      "fix": "Retain actual v1 call to tryNode(scriptId,script-from-cast);same scope/version/cast binding guards remain.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:21:10.479Z"
+    },
+    {
+      "id": "r102801-goal-assertion-20261028",
+      "timestamp": "2026-10-28T09:21:10.479Z",
+      "error_message": "Final full-App test expected a preview human label verbatim in actual Goal.",
+      "file": "e2e/script-setter-full.mjs",
+      "root_cause": "Test confused preview wording with server compiled JSON evidence.",
+      "fix": "Parse actual Goal JSON and assert exact brief/person/era/structure/20-scene/original body;two full real writes and full source freeze pass.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:21:10.479Z"
     }
   ]
 }
