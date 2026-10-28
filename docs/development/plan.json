@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T09:38:33.036Z",
+  "updatedAt": "2026-10-28T09:41:41.391Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2072,18 +2072,18 @@
     },
     {
       "ref": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
-      "commit": "3eeae7bb5262659eaf74cd21e0daa2daa8ffef44",
-      "disposition": "integrated",
-      "reason": "Complete ten documentation/projection paths reviewed againsteec2 and normally merged. Preserve private backup/restore/supervisor/ACL coordination facts and sole lifecycle operator; no public runtime implementation or shared activation is inferred.",
-      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "commit": "358138e0e6f5199eda9d321641d8d7e5b1aa5acf",
+      "disposition": "retain",
+      "reason": "Earlier3ee maintenance docs are already normally integrated. Later source adds real private Windows CLI/path/process cleanup and pinned native Canvas dependencies/tests, overlapping active6d deployment source; preserve original sole operator freeze. No f27/main dependency on new symbols; retain actual candidate instead of treating it as equivalent metadata or replacing current contact/session fixes.",
+      "reviewedAt": "2026-10-28T09:41:41.391Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     },
     {
       "ref": "refs/remotes/origin/codex/somart-symbols-20261028",
-      "commit": "50694ea1102ed81d7baa35251c1a44da0f48a556",
+      "commit": "e1f31af1fed473a125ad5987d973aa9018414737",
       "disposition": "integrated",
-      "reason": "All39 media/document/projection paths reviewed;18PNG match manifest bytes/SHA/dimensions. Preserve newest feedback on13-15 and16/17 proposals, with all old rounds. Byte evidence is not visual approval, an application brand change or legal clearance.",
-      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "reason": "Full19-path18/19 increment reviewed and normally merged preserving16/17 and earlier feedback. All20PNG SHA/dimensions match manifest;18/19 are newest pending review and no application brand adoption is implied.",
+      "reviewedAt": "2026-10-28T09:41:41.391Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     },
     {
@@ -2517,10 +2517,10 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/somart-symbols-20261028",
       "handoff": "docs/handoffs/R-1020-39-brand-icon.md",
-      "nextAction": "已审接完整18PNG及manifest的SHA/尺寸和原话来源。用户最新认为15笔画多、13/14意义不直观；16眼睛镜头、17相机展开待评阅，13–15为历史，不换应用UI或母版，不将字节证明当视觉认可/相似风险结论。",
-      "updatedAt": "2026-10-28T09:38:33.036Z",
+      "nextAction": "已正常审接20PNG与manifest字节/尺寸。最新原话要求现有基础上简笔、有自身特征；18两笔视野与19展开视野待评阅，16/17未被明确选中或否定，旧13–15反馈保持。仅设计候选，不换UI/母版，不将字节证明当视觉或近似风险认可。",
+      "updatedAt": "2026-10-28T09:41:41.391Z",
       "reviewBy": "2026-11-04T08:00:00.000Z",
-      "sourceCommit": "50694ea1102ed81d7baa35251c1a44da0f48a556",
+      "sourceCommit": "e1f31af1fed473a125ad5987d973aa9018414737",
       "requiredReceivers": [
         "current"
       ]
