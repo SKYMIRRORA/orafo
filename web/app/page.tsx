@@ -66,7 +66,7 @@ import { fillPosterPlan } from '@/lib/orafo/poster-run';
 import { getCapabilities, getUsage, listRuns, type Capability, type Usage } from '@/lib/orafo/runtime';
 import DeveloperCenter, { DeveloperTypeNav } from '@/components/developer-center';
 import FeatureProgressPage from '@/components/feature-progress';
-import { developerHash, isDeveloper, resolveDeveloperRoute, type DeveloperTool } from '@/lib/orafo/developer-navigation';
+import { developerHash, isDeveloper, resolveDeveloperRoute, resolveFeaturesRoute, type DeveloperTool } from '@/lib/orafo/developer-navigation';
 import { navigateHash } from '@/lib/orafo/community-routing';
 import PlatformMessages, { useMessageUnread } from '@/components/platform-messages';
 import KnowledgeLibrary from '@/components/knowledge-library';
@@ -121,6 +121,7 @@ function HomeContent(){
  const storeRef=useRef<ProjectStore|null>(null);const [capabilities,setCapabilities]=useState<Capability[]|undefined>();
  const skillCacheRef=useRef(skillCacheScope);skillCacheRef.current=skillCacheScope;
  const developer=isDeveloper(session);const developerAccess=useRef(developer);developerAccess.current=developer;
+ const ownerAccess=useRef(session.role==='owner');ownerAccess.current=session.role==='owner';
  const [developerTool,setDeveloperTool]=useState<DeveloperTool>('transfers');
  const [projects,setProjects]=useState<Project[]>([]);const [archived,setArchived]=useState<Project[]>([]);const [activeList,setActiveList]=useState<'loading'|'error'|'ready'>('loading');const [archivedList,setArchivedList]=useState<'loading'|'error'|'ready'>('loading');const [ready,setReady]=useState(false);const [activeId,setActiveId]=useState('');const [resumeLabels,setResumeLabels]=useState<Record<string,ResumeLabel>>({});
  const resumeVisit=useRef(0);const activeAttempt=useRef(0);const archivedAttempt=useRef(0);
@@ -237,6 +238,8 @@ function HomeContent(){
    const hash=location.hash.slice(1);
    const developerRoute=resolveDeveloperRoute(hash,developerAccess.current);
    if(developerRoute){setActiveSkillId(null);setView(developerRoute.tool?'developer':'home');if(developerRoute.tool)setDeveloperTool(developerRoute.tool);if(location.hash!==developerRoute.hash)history.replaceState(null,'',developerRoute.hash);return}
+   const featuresRoute=resolveFeaturesRoute(hash,ownerAccess.current);
+   if(featuresRoute){setActiveSkillId(null);setView(featuresRoute==='#features'?'features':'home');if(location.hash!==featuresRoute)history.replaceState(null,'',featuresRoute);return}
    if(hash.startsWith('editor/')){const id=hash.slice(7);if(projectRef.current.some(p=>p.id===id)){setActiveId(id);setView('editor')}else if(/^[a-f0-9-]{36}$/i.test(id)){void store.load(id).then(project=>{if(cancelled||turn!==navigation)return;projectRef.current=[project,...projectRef.current.filter(item=>item.id!==id)];setProjects(prev=>[project,...prev.filter(item=>item.id!==id)]);setActiveId(id);setView('editor')}).catch(()=>{if(!cancelled&&turn===navigation){setView('projects');toast.error('项目暂时无法打开，可以重试')}})}else setView('projects')}
    else if(hash.startsWith('skill/')){const id=hash.slice(6);if(skills.some(s=>s.id===id)){setActiveSkillId(id);setView('skill')}else{setActiveSkillId(null);setView('skills')}}
    else if(['assets','asset-management','account','storage'].includes(hash)){setActiveSkillId(null);setView(hash as View)}
@@ -244,7 +247,6 @@ function HomeContent(){
    else if(hash==='examples'){setActiveSkillId(null);setView('explore');setFilter('all')}
    else if(hash==='tools'||hash.startsWith('tools/')){setActiveSkillId(null);setView('tools');setToolNavigationRequest(hash==='tools'||hash==='tools/connections'?{id:crypto.randomUUID(),target:hash==='tools/connections'?'connections':'tools'}:undefined)}
    else if(hash==='messages'||hash.startsWith('messages/')){setActiveSkillId(null);setView('messages')}
-   else if(hash==='features'){setActiveSkillId(null);setView('features')}
    else if(['home','projects','explore','skills','knowledge','director'].includes(hash)){setActiveSkillId(null);setView(hash as View)}
    else setView('home');
   };
@@ -266,7 +268,7 @@ function HomeContent(){
   return()=>{cancelled=true;navigation+=1;activeAttempt.current+=1;archivedAttempt.current+=1;resumeVisit.current+=1;window.removeEventListener('hashchange',handleHash);window.removeEventListener('popstate',handleHash);window.removeEventListener('pagehide',flush);if(storeRef.current===store)storeRef.current=null;store.dispose()};
  },[creationScopeKey]);
  useEffect(()=>{storeRef.current?.resumeAll()},[session]);
- useEffect(()=>{window.dispatchEvent(new PopStateEvent('popstate'))},[developer]);
+ useEffect(()=>{window.dispatchEvent(new PopStateEvent('popstate'))},[developer,session.role]);
  useEffect(()=>{
   let cancelled=false;
   const load=()=>{getCapabilities().then(list=>{if(!cancelled)setCapabilities(list)}).catch(()=>undefined)};

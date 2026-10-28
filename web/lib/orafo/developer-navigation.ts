@@ -23,10 +23,10 @@ export function developerHash(tool: DeveloperTool): string {
   return `#developer/${tool}`;
 }
 
-// Feature progress is a developer tool. Owners, plans and browser depth do not open it.
-export function resolveFeaturesRoute(hash: string, developer: boolean): string | null {
+// Feature progress follows the existing owner-session API, independently of developer access.
+export function resolveFeaturesRoute(hash: string, owner: boolean): string | null {
   if (hash.replace(/^#/, '') !== 'features') return null;
-  return developer ? '#features' : '#home';
+  return owner ? '#features' : '#home';
 }
 
 // Old bookmarks use the same gate as the center, including browser back/forward.

@@ -63,14 +63,14 @@ describe('developer center access and navigation', () => {
     for (const developer of [false, true]) {
       const html = render(developer);
       expect(html.includes('aria-label="开发者中心"')).toBe(developer);
-      expect(html.includes('aria-label="功能与进度"')).toBe(developer);
+      expect(html.includes('aria-label="功能与进度"')).toBe(false);
       for (const label of ['传输台', '智囊团', '参数台']) expect(html).not.toContain(`aria-label="${label}"`);
       expect(html).toContain('aria-label="3D导演台"');
     }
     const ownerOnly = renderToStaticMarkup(createElement(StudioShell, {
       children: createElement(StudioSidebar, { owner: true, developer: false, view: 'home', onNavigate: vi.fn(), onNew: vi.fn(), onHelp: vi.fn(), onAccount: vi.fn(), onAssets: vi.fn(), onCanvas: vi.fn() }),
     }));
-    expect(ownerOnly.includes('aria-label="功能与进度"')).toBe(false);
+    expect(ownerOnly.includes('aria-label="功能与进度"')).toBe(true);
   });
 
   it('never mounts a tool without a true grant and drops it immediately on revocation', () => {

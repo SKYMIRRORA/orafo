@@ -121,6 +121,27 @@ jobs:
           path: ${{ runner.temp }}/orafo-help-support
           if-no-files-found: ignore
           retention-days: 7
+      - uses: actions/setup-go@v5
+        if: runner.os == 'Linux'
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Verify member workspace and owner-only progress routing in the ordinary App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_MEMBER_BROWSER: chromium
+        run: |
+          mkdir -p .local/member-agent-ui
+          go -C backend run ./cmd/member-agent-fixture > .local/member-agent-ui/catalog.json
+          npx playwright test -c e2e/member-agent.config.ts
+      - name: Preserve failed member workspace browser receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: member-agent-ui-${{ github.sha }}-${{ github.run_attempt }}
+          path: .local/member-agent-ui
+          if-no-files-found: ignore
+          retention-days: 7
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -237,3 +258,102 @@ jobs:
       - name: Verify contact delivery against local test servers
         working-directory: backend
         run: go test ./internal/contactdelivery -count=1 -timeout=3m
+  member-agent-backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      member-postgres:
+        image: postgres@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2
+        env:
+          POSTGRES_USER: orafo_member_ci
+          POSTGRES_PASSWORD: orafo-member-ci-fixture-only
+          POSTGRES_DB: orafo_member_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orafo_member_ci -d orafo_member_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact receipt checks reject missing, skipped and failed member tests
+        run: node --test scripts/check-member-test-receipts.test.mjs
+      - name: Verify member policies and original owner-only progress access without PostgreSQL
+        working-directory: backend
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/orafo-member-agent-backend"
+          go test ./internal/creativeteam ./internal/harness ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run '^(TestMemberConversationPolicyOnlyRegisteredBoundedTools|TestMemberBindingCannotExpandToolsMemoryOrReplacePrompt|TestMemberHTTPRequiresDeveloperBeforeStorage|TestFeatureProgressOwnerSessionOnly|TestFeatureProgressDeveloperFlagDoesNotReplaceOwner)$' | tee "$RUNNER_TEMP/orafo-member-agent-backend/pure.jsonl"
+          node ../scripts/check-member-test-receipts.mjs pure "$RUNNER_TEMP/orafo-member-agent-backend/pure.jsonl"
+      - name: Verify original member conversations and child ownership with real PostgreSQL
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_member_ci:orafo-member-ci-fixture-only@127.0.0.1:5432/orafo_member_ci?sslmode=disable
+        run: |
+          set -o pipefail
+          : > "$RUNNER_TEMP/orafo-member-agent-backend/postgres.jsonl"
+          for member_test in TestMemberConversationPGDurableRoleHistoryAndOriginalID TestMemberConversationPGDisableAndDeveloperRevokeDuringMeterWait TestMemberConversationPGUnknownRecoveryOnlyOriginalIdentity TestMemberConversationPGSourceChangeBlocksInheritedRead TestMemberChildPGImageInFlightRevocationDoesNotPublish TestMemberChildPGSandboxRevocationAndOriginalRecovery; do
+            go test ./internal/harness -p 1 -count=1 -timeout=3m -json -run "^${member_test}$" | tee -a "$RUNNER_TEMP/orafo-member-agent-backend/postgres.jsonl"
+          done
+          node ../scripts/check-member-test-receipts.mjs postgres "$RUNNER_TEMP/orafo-member-agent-backend/postgres.jsonl"
+      - name: Preserve member backend test receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: member-agent-backend-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-member-agent-backend
+          if-no-files-found: ignore
+          retention-days: 7
+  member-agent-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      member-postgres:
+        image: postgres@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2
+        env:
+          POSTGRES_USER: orafo_member_ci
+          POSTGRES_PASSWORD: orafo-member-ci-fixture-only
+          POSTGRES_DB: orafo_member_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U orafo_member_ci -d orafo_member_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm run install:ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Verify the ordinary App against an owned Go HTTP, PostgreSQL and tool loop
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_member_ci:orafo-member-ci-fixture-only@127.0.0.1:5432/orafo_member_ci?sslmode=disable
+          ORAFO_MEMBER_AGENT_LIVE_ROOT: ${{ runner.temp }}/orafo-member-agent-live
+          ORAFO_MEMBER_AGENT_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_MEMBER_AGENT_BROWSER: chromium
+        run: node scripts/member-agent-live-ci.mjs
+      - name: Preserve member live proof without fixture session credentials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: member-agent-live-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-member-agent-live/evidence
+          if-no-files-found: ignore
+          retention-days: 7

@@ -72,6 +72,36 @@ func TestFeatureProgressOwnerSessionOnly(t *testing.T) {
 	}
 }
 
+func TestFeatureProgressDeveloperFlagDoesNotReplaceOwner(t *testing.T) {
+	featureFixture(t)
+	for _, role := range []string{"", "viewer", "editor", "owner"} {
+		for _, tokenScope := range []string{"", "read", "write"} {
+			for _, developer := range []bool{false, true} {
+				for _, source := range []bool{false, true} {
+					r := featureTestRequest(role, tokenScope, "/api/v1/feature-progress/source?index=0&path=README.md&sha256="+featureHash([]byte("# Real progress\n")))
+					if ss, ok := Session(r); ok {
+						ss.Developer = developer
+						r = r.WithContext(context.WithValue(r.Context(), sessionKey, ss))
+					}
+					rec := httptest.NewRecorder()
+					if source {
+						(&Server{}).featureProgressSource(rec, r)
+					} else {
+						(&Server{}).featureProgress(rec, r)
+					}
+					want := http.StatusForbidden
+					if role == "owner" && tokenScope == "" {
+						want = http.StatusOK
+					}
+					if rec.Code != want || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+						t.Fatalf("role=%q scope=%q developer=%v source=%v: got %d, want %d", role, tokenScope, developer, source, rec.Code, want)
+					}
+				}
+			}
+		}
+	}
+}
+
 func TestFeatureProgressReadsOriginalAndRejectsStaleSources(t *testing.T) {
 	root := featureFixture(t)
 	s := &Server{}
