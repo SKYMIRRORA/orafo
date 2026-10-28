@@ -23495,6 +23495,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:39:13.502Z"
+    },
+    {
+      "id": "r09-status-helper-exact-sha-20261028",
+      "timestamp": "2026-10-28T09:47:05.006Z",
+      "error_message": "Read-only GitHub status helper rejected an abbreviated commit identity before making an API request.",
+      "file": ".local/github-delivery-status.mjs",
+      "root_cause": "Caller passed a short display SHA although this helper requires an exact40-character identity.",
+      "fix": "Resolve and pass full Git object SHA; no remote state, assertions or credentials changed.",
+      "tags": [
+        "verification",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:47:05.006Z"
     }
   ]
 }

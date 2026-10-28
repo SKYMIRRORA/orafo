@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T09:45:55.443Z",
+  "updatedAt": "2026-10-28T09:47:05.006Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2149,13 +2149,14 @@
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
       "nextAction": "旧C6/c3bf与D3仅10-27冻结历史；本轮R19/帮助保稿与后到a98、f27设定器/登录、e1品牌已正常审合并以f4d39248实际atomic交master/任务分支、双ref精确回读。新组合208Node/385CLI/4810Web、Go全build、2850包39App和11setter fixture已过。完整源/任务记录继续交付并等最终准确CI；两实体端必须各核同SHA/原plan哈希，当前N1不代签current/E66，旧SSH时点不代当前连接结论。",
-      "updatedAt": "2026-10-28T09:45:55.443Z",
+      "updatedAt": "2026-10-28T09:47:05.006Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
       "sourceCommit": "f4d39248523847df7d46f11200c1a2a49c52d760",
-      "reviewBy": "2026-10-29T09:45:55.443Z"
+      "reviewBy": "2026-10-29T09:45:55.443Z",
+      "deliveryCommit": "9bbed4ec944cfb52a53c40813aae245f3451e579"
     },
     {
       "id": "compact-composer",
@@ -2190,13 +2191,14 @@
       "branch": "refs/heads/codex/branch-audit-20261027",
       "handoff": "docs/testing/2026-10-27-security-review.md",
       "nextAction": "旧C4=c91/net0.60只是公告前冻结历史，不能再标现行安全完成；源码C改4564，真实含net0.62必要依赖、完整迁移filename/checksum证明与投递deadline修复，已核该源三类CI成功。本轮继续四认证PG和会话/帮助围栏，最终准确CI分开。共享actual833/head140已有原维护方保全/GET恢复回执，最新二进制扫描、tuple及候选6d仍按唯一CLI完整证明，不从局部通过推出无漏洞或全新部署。",
-      "updatedAt": "2026-10-28T09:45:55.443Z",
+      "updatedAt": "2026-10-28T09:47:05.006Z",
       "sourceCommit": "4564ec652e0e9b427ae7ab1f68f3cfcd315c3122",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "reviewBy": "2026-10-29T09:45:55.443Z"
+      "reviewBy": "2026-10-29T09:45:55.443Z",
+      "deliveryCommit": "9bbed4ec944cfb52a53c40813aae245f3451e579"
     },
     {
       "id": "security-runtime-rollout",
@@ -2207,12 +2209,13 @@
       "branch": "refs/remotes/origin/master",
       "handoff": "docs/testing/2026-10-27-security-review.md",
       "nextAction": "唯一CLI已有actual833/head140上线、原数据保全与GET恢复证据；旧C4/c91不再作为新候选，公共C4564含net0.62和完整迁移证明。后到6d与新141/页面须从fresh冻结的兼容闭包准备/验证/apply，保原WIP/Run/unknown。当前实际binary/manifest/扫描、稳定、双身份与业务链分别核，不要求重复批准原已获窗口，不接管他任务。",
-      "updatedAt": "2026-10-28T09:45:55.443Z",
+      "updatedAt": "2026-10-28T09:47:05.006Z",
       "sourceCommit": "4564ec652e0e9b427ae7ab1f68f3cfcd315c3122",
       "visibility": {
         "required": true
       },
-      "reviewBy": "2026-10-29T09:45:55.443Z"
+      "reviewBy": "2026-10-29T09:45:55.443Z",
+      "deliveryCommit": "9bbed4ec944cfb52a53c40813aae245f3451e579"
     },
     {
       "id": "cli-live-delivery",
