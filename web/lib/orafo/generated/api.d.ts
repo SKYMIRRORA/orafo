@@ -133984,6 +133984,8 @@ export interface components {
             schemaVersion: number;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_ManagedModel: {
+            activeBilling?: string;
+            billingModes?: string[] | null;
             boundChannels: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_BoundChannel"][] | null;
             endpoints: string[] | null;
             id: string;

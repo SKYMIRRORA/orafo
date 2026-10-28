@@ -157,15 +157,15 @@ func (s *Store) SavePlanIntent(ctx context.Context, p Principal, tier, cycle str
 	if _, err = tx.Exec(ctx, `SELECT id FROM workspaces WHERE id=$1 FOR UPDATE`, p.WorkspaceID); err != nil {
 		return nil, err
 	}
-	var current string
-	err = tx.QueryRow(ctx, `SELECT tier FROM billing_subscriptions WHERE workspace_id=$1 AND ends_at>now()`, p.WorkspaceID).Scan(&current)
+	var currentTier, currentCycle string
+	err = tx.QueryRow(ctx, `SELECT tier, cycle FROM billing_subscriptions WHERE workspace_id=$1 AND ends_at>now()`, p.WorkspaceID).Scan(&currentTier, &currentCycle)
 	if err == pgx.ErrNoRows {
 		return nil, domain.E("conflict", "当前没有有效会员，可以直接购买")
 	}
 	if err != nil {
 		return nil, err
 	}
-	if current == tier {
+	if currentTier == tier && currentCycle == cycle {
 		return nil, domain.E("conflict", "这已经是当前方案")
 	}
 	if _, err = tx.Exec(ctx, `INSERT INTO billing_plan_intents(workspace_id,actor_id,tier,cycle) VALUES($1,$2,$3,$4) ON CONFLICT(workspace_id) DO UPDATE SET actor_id=excluded.actor_id,tier=excluded.tier,cycle=excluded.cycle,updated_at=now()`, p.WorkspaceID, p.UserID, tier, cycle); err != nil {
