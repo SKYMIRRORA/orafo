@@ -8,3 +8,26 @@
 .personal-message-count{min-width:18px;padding:0 5px;border-radius:10px;background:#aaf5d9;color:#18352a;font-size:11px;line-height:18px;text-align:center;font-style:normal}
 .personal-trigger:focus-visible{outline:2px solid #77ccd6;outline-offset:3px}
 @media(max-width:600px){.personal-identity-text>div{flex-wrap:wrap;row-gap:4px}.personal-storage-actions{gap:8px}.personal-storage-actions>button{min-height:44px}}
+
+
+.personal-upcoming{
+  margin:4px 0;
+  border-radius:10px;
+  border:1px solid color-mix(in oklab, var(--line) 80%, transparent);
+  background:rgba(255,255,255,.015);
+}
+.personal-upcoming > summary{
+  list-style:none;
+  cursor:pointer;
+  padding:10px 12px;
+  color:var(--text-3);
+  font-size:13px;
+}
+.personal-upcoming > summary::-webkit-details-marker{display:none}
+.personal-upcoming[open] > summary{
+  border-bottom:1px solid color-mix(in oklab, var(--line) 70%, transparent);
+}
+.personal-upcoming > button{
+  width:100%;
+  opacity:.72;
+}

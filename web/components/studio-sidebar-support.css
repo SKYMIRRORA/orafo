@@ -8,3 +8,7 @@
 .studio-sidebar .side-footer button:last-child{margin-top:8px;background:#1f1f1f;border:1px solid #313131;color:#e4e4e7}
 .studio-sidebar .side-footer .side-unread{display:grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:8px;background:#313131;color:#b2e7d3;font-size:12px;line-height:16px}
 @media(prefers-reduced-motion:reduce){.studio-sidebar .side-footer button{transition:none}}
+
+.side-tip{display:flex;flex-direction:column;gap:2px;max-width:220px}
+.side-tip strong{font-weight:600}
+.side-tip span{font-size:12px;opacity:.78;font-weight:400;line-height:1.35}
