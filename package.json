@@ -19,7 +19,7 @@
     "db:migrate": "cd backend && go run ./cmd/migrate",
     "dev:web": "npm run dev -w orafo-web",
     "build": "npm run build -w orafo-web",
-    "test": "node --test scripts/documentation-links.test.mjs scripts/development-plan.test.mjs scripts/git-sync-status.test.mjs scripts/lib/env-file.test.mjs scripts/lib/png.test.mjs scripts/lib/dev-session.test.mjs scripts/mock-providers.test.mjs scripts/renderer-test-env.test.mjs scripts/check-deploy.test.mjs scripts/check-release.test.mjs scripts/seal-film-recovery.test.mjs scripts/capture-film-receipts.test.mjs scripts/creation-storage-guard.test.mjs scripts/home-data.test.mjs && npm run test:cli && npm run test -w orafo-web",
+    "test": "node --test scripts/documentation-links.test.mjs scripts/development-plan.test.mjs scripts/git-sync-status.test.mjs scripts/lib/env-file.test.mjs scripts/lib/png.test.mjs scripts/lib/dev-session.test.mjs scripts/mock-providers.test.mjs scripts/renderer-test-env.test.mjs scripts/check-deploy.test.mjs scripts/check-contact-auth.test.mjs scripts/check-release.test.mjs scripts/seal-film-recovery.test.mjs scripts/capture-film-receipts.test.mjs scripts/creation-storage-guard.test.mjs scripts/home-data.test.mjs scripts/lib/contact-auth-config.test.mjs scripts/verify-contact-auth-synthetic*.test.mjs && npm run test:cli && npm run test -w orafo-web",
     "data:home:check": "node scripts/home-data.mjs check",
     "data:home:place": "node scripts/home-data.mjs place",
     "data:home:install-hook": "node scripts/home-data.mjs install-hook",
@@ -48,7 +48,14 @@
     "frontend:delivery": "node scripts/frontend-delivery.mjs",
     "frontend:live": "node scripts/frontend-live-source.mjs",
     "test:frontend:live": "node --test scripts/frontend-live-source.test.mjs",
-    "test:frontend:delivery": "node --test scripts/frontend-delivery.test.mjs"
+    "test:frontend:delivery": "node --test scripts/frontend-delivery.test.mjs",
+    "auth:contacts:check": "node scripts/check-contact-auth.mjs",
+    "test:auth:contacts:check": "node --test scripts/check-contact-auth.test.mjs",
+    "test:contact-auth": "node e2e/contact-auth.build.mjs && playwright test -c e2e/contact-auth.config.ts",
+    "setup:auth-env": "node scripts/setup-auth-env.mjs",
+    "test:auth-config": "node --test scripts/lib/contact-auth-config.test.mjs",
+    "test:auth-synthetic": "node scripts/verify-contact-auth-synthetic.mjs",
+    "test:auth-synthetic:guard": "node --test scripts/verify-contact-auth-synthetic*.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0"

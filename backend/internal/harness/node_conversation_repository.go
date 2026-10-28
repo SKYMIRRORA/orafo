@@ -200,7 +200,7 @@ func nodeRunDigest(run Run) string {
 		Execution Run
 	}{b, Run{Goal: run.Goal, Scope: run.Scope, Mode: run.Mode, Modality: run.Modality, Budget: run.Budget,
 		Prompt: run.Prompt, SkillRef: run.SkillRef, Text: run.Text, Speech: run.Speech, Video: run.Video, Size: run.Size,
-		CanvasAgent: run.CanvasAgent, ContextPolicy: run.ContextPolicy, ImageEdit: run.ImageEdit,
+		CanvasAgent: run.CanvasAgent, ScriptSetter: run.ScriptSetter, ContextPolicy: run.ContextPolicy, ImageEdit: run.ImageEdit,
 		ReferenceAssetIDs: run.ReferenceAssetIDs, ReferenceFence: run.ReferenceFence, ImageCapabilityID: run.ImageCapabilityID, ImageProvider: run.ImageProvider}})
 }
 func sameNodeConversationRequest(old, next Run) bool {
@@ -234,7 +234,7 @@ func admitNodeConversationTx(ctx context.Context, tx pgx.Tx, run Run) (Run, erro
 	if run.TargetSnapshot == nil || targetRev != run.TargetSnapshot.Revision {
 		return run, nodeError("NODE_CONVERSATION_TARGET_CONFLICT", "目标已变化，原要求仍保留，请重新读取")
 	}
-	if run.CanvasAgent == nil && !nodePosterGoal(run.Goal) && targetKind != "script" {
+	if run.CanvasAgent == nil && !nodePosterGoal(run.Goal) && targetKind != "script" && !(run.ScriptSetter != nil && targetKind == "text") {
 		return run, nodeError("NODE_CONVERSATION_SCOPE_CONFLICT", "剧本对话目标必须是原剧本节点")
 	}
 	var c NodeConversation

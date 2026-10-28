@@ -44,6 +44,21 @@ jobs:
       - name: Check knowledge permission and pending input recovery
         if: runner.os == 'Linux'
         run: npm run test:knowledge
+      - name: Verify script setter scoped drafts and multitag controls
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_SCRIPT_SETTER_EVIDENCE: ${{ runner.temp }}/orafo-script-setter
+        run: |
+          node e2e/script-setter.build.mjs
+          npx playwright test -c e2e/script-setter.config.ts
+      - name: Preserve failed script setter browser receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: script-setter-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-script-setter
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Check user management in the production App
         if: runner.os == 'Linux'
         env:
@@ -128,6 +143,9 @@ jobs:
       - name: Compile all packages
         working-directory: backend
         run: go build ./...
+      - name: Verify synthetic auth ownership and secret-report guards
+        working-directory: backend
+        run: go test ./cmd/contact-auth-synthetic -count=1 -timeout=3m
       - name: Check migration filenames and startup policy
         working-directory: backend
         run: go test ./internal/data -run '^TestMigrationNumberingConventions$|^TestKnownMigrationAliasesMatchPublishedSQL$|^TestCandidateMigrationAliasesMatchFrozenSQL$|^TestExpectedMigrationHead|^TestAutoMigrateEnabled$|^TestPrepareSchemaEmptyDir|^TestVerifyMigrationLedgerCompleteProofs$' -count=1
@@ -190,6 +208,24 @@ jobs:
           const missing = required.filter(name => !passed.some(row => row.Test === name));
           if (required.length !== 4 || passed.length !== 4 || missing.length || skipped.length || failed.length) throw new Error(JSON.stringify({ required, passed: passed.map(row => row.Test), missing, skipped, failed }));
           console.log(JSON.stringify({ requiredTopLevel: 4, passedTopLevel: passed.length, skipped: 0, failed: 0 }));
+          NODE
+      - name: Verify script setter compilation and original Run recovery with real PostgreSQL
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
+        run: |
+          set -o pipefail
+          go test ./internal/harness ./internal/httpapi -p 1 -count=1 -timeout=6m -json -run '^TestScriptSetter' | tee "$RUNNER_TEMP/orafo-script-setter-tests.jsonl"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const rows = fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'orafo-script-setter-tests.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+          const required = [...fs.readFileSync('internal/harness/script_setter_test.go', 'utf8').matchAll(/^func (TestScriptSetter\w+)\(t \*testing.T\)/gm), ...fs.readFileSync('internal/httpapi/script_setter_openapi_test.go', 'utf8').matchAll(/^func (TestScriptSetter\w+)\(t \*testing.T\)/gm)].map(match => match[1]);
+          const passed = new Set(rows.filter(row => row.Test && row.Action === 'pass').map(row => row.Test));
+          const skipped = rows.filter(row => row.Action === 'skip');
+          const missing = required.filter(name => !passed.has(name));
+          if (required.length < 17 || missing.length || skipped.length) throw new Error(JSON.stringify({ required: required.length, missing, skipped }));
+          console.log(JSON.stringify({ requiredTopLevel: required.length, passedIncludingChildren: passed.size, skipped: 0 }));
           NODE
       - name: Verify contact delivery against local test servers
         working-directory: backend

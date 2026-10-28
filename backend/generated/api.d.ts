@@ -59933,6 +59933,745 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/script-setter/v2/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply only the original successful scene text result under one original domain command transaction; current brief/source CAS, plain text scope and exact original Attempt are mandatory */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ScriptSetterV2ScriptSetterApplyRequest"];
+                };
+            };
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            application: components["schemas"]["ScriptSetterV2Application"];
+                        };
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/script-setter/v2/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read current scoped brief; private drafts use a separate actor/authority namespace */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    scriptEntityId: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            brief: components["schemas"]["ScriptSetterV2ScriptCreativeBrief"] | null;
+                        };
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Save an immutable brief revision under original command/CAS; never approve or execute generation */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ScriptSetterV2SetterSaveRequest"];
+                };
+            };
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            brief: components["schemas"]["ScriptSetterV2ScriptCreativeBrief"] | null;
+                        };
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/script-setter/v2/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read versioned deterministic script-setting vocabulary; no metrics or execution */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScriptSetterV2SetterCatalog"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/script-setter/v2/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read current scoped draft; private drafts use a separate actor/authority namespace */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    scriptEntityId: string;
+                    authorityId: string;
+                    dataEpoch: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            draft: components["schemas"]["ScriptSetterV2ScriptCreativeBrief"] | null;
+                        };
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        /** Save an immutable draft revision under original command/CAS; never approve or execute generation */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ScriptSetterV2SetterSaveRequest"];
+                };
+            };
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            draft: components["schemas"]["ScriptSetterV2ScriptCreativeBrief"] | null;
+                        };
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/script-setter/v2/operations/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recover only the original setter save/application receipt by commandId/kind/scope */
+        get: {
+            parameters: {
+                query: {
+                    kind: string;
+                    projectId: string;
+                    branchId: string;
+                    scriptEntityId: string;
+                    authorityId?: string;
+                    dataEpoch?: string;
+                };
+                header?: never;
+                path: {
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            brief: components["schemas"]["ScriptSetterV2ScriptCreativeBrief"];
+                        } | {
+                            draft: components["schemas"]["ScriptSetterV2ScriptCreativeBrief"];
+                        } | {
+                            application: components["schemas"]["ScriptSetterV2Application"];
+                        };
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/script-setter/v2/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate and compile exact scene intent against real current script/character sources without model calls */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ScriptSetterV2SetterPreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description Current scoped result; no provider call. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScriptSetterV2SetterCompiled"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Typed invalid input, authority, original identity, revision, source or dependency failure. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/skills": {
         parameters: {
             query?: never;
@@ -61958,6 +62697,7 @@ export interface components {
             referenceAssetIds?: string[] | null;
             referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
             referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceInputSelection"][] | null;
+            scriptSetter?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunSelection"] | null;
             sessionId: string;
             size: string;
             skillRef: string;
@@ -107760,6 +108500,47 @@ export interface components {
                     projectId: string;
                     workspaceId: string;
                 };
+                scriptSetter?: {
+                    brief: {
+                        actorId: string;
+                        authorityId?: string;
+                        commandId: string;
+                        dataEpoch?: string;
+                        id: string;
+                        /** Format: int64 */
+                        revision: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                    };
+                    briefRef: {
+                        digest: string;
+                        id: string;
+                        /** Format: int64 */
+                        revision: number;
+                    };
+                    compiledGoalDigest: string;
+                    inputDigest: string;
+                    recentMessages: {
+                        role: string;
+                        text: string;
+                    }[] | null;
+                    requestDigest: string;
+                    requestGoal: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    sources: {
+                        content: string;
+                        id: string;
+                        kind: string;
+                        properties: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: int64 */
+                        revision: number;
+                        title: string;
+                    }[] | null;
+                    systemInstructions: string;
+                } | null;
                 seriesSound?: {
                     digest: string;
                     kind: string;
@@ -115504,7 +116285,7 @@ export interface components {
             type?: string;
             unit?: string;
         };
-        /** @description Generic run creation. Defaults follow harness.CreateRunRequest/createRun and Budget.Defaults. contextPolicy uses the strict complete decoder; protected image requests are a distinct schema. */
+        /** @description Ordinary Runtime input. Optional scriptSetter v2 selects a current exact brief for one scene-only text call; server rebuilds the original JSON reply/document/issues goal from real source, freezes the submitted brief on Run, compiles the actual Attempt wire and rechecks brief/source/authority after Meter waits. Same original Run identity is retained. No professional adoption or media permission is added. */
         RuntimeCreateRun: {
             branchId?: string;
             /** @description Omitted fields decode as zero. Zero steps/output tokens/duration default to 6/4096/900; media quantities default to zero. Modality admission and account authorization are enforced separately. */
@@ -115644,6 +116425,7 @@ export interface components {
                 /** Format: int64 */
                 expectedRevision: number;
             }[];
+            scriptSetter?: components["schemas"]["ScriptSetterV2ScriptSetterRunSelection"];
             sessionId?: string;
             size?: string;
             skillRef?: string;
@@ -115677,7 +116459,7 @@ export interface components {
                 ratio: string;
                 resolution: string;
             } | null;
-        } & (unknown & unknown & unknown & unknown);
+        } & (unknown & unknown & unknown & unknown & unknown);
         RuntimeEvent: {
             eventId: string;
             eventType: string;
@@ -121410,6 +122192,7 @@ export interface components {
                 projectId: string;
                 workspaceId: string;
             };
+            scriptSetter?: components["schemas"]["ScriptSetterV2ScriptSetterRunBinding"] | null;
             seriesSound?: {
                 digest: string;
                 kind: string;
@@ -127485,6 +128268,7 @@ export interface components {
                 projectId: string;
                 workspaceId: string;
             };
+            scriptSetter?: components["schemas"]["ScriptSetterV2ScriptSetterRunBinding"] | null;
             seriesSound?: {
                 digest: string;
                 kind: string;
@@ -128859,6 +129643,7 @@ export interface components {
                     revision: number;
                     sandboxInspection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxBinding"] | null;
                     scope: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Scope"];
+                    scriptSetter?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunBinding"] | null;
                     seriesSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesSoundPreviewV1"] | null;
                     seriesTranslation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesTranslationPreviewV1"] | null;
                     sessionId: string;
@@ -132990,6 +133775,7 @@ export interface components {
             referenceAssetIds?: string[] | null;
             referenceFence?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceFence"] | null;
             referenceInputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ReferenceInputSelection"][] | null;
+            scriptSetter?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunSelection"] | null;
             sessionId: string;
             size: string;
             skillRef: string;
@@ -133466,6 +134252,7 @@ export interface components {
                 revision: number;
                 sandboxInspection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxBinding"] | null;
                 scope: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Scope"];
+                scriptSetter?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunBinding"] | null;
                 seriesSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesSoundPreviewV1"] | null;
                 seriesTranslation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesTranslationPreviewV1"] | null;
                 sessionId: string;
@@ -133576,6 +134363,7 @@ export interface components {
                     revision: number;
                     sandboxInspection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxBinding"] | null;
                     scope: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Scope"];
+                    scriptSetter?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunBinding"] | null;
                     seriesSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesSoundPreviewV1"] | null;
                     seriesTranslation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesTranslationPreviewV1"] | null;
                     sessionId: string;
@@ -134599,6 +135387,7 @@ export interface components {
             revision: number;
             sandboxInspection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SandboxBinding"] | null;
             scope: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Scope"];
+            scriptSetter?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunBinding"] | null;
             seriesSound?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesSoundPreviewV1"] | null;
             seriesTranslation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SeriesTranslationPreviewV1"] | null;
             sessionId: string;
@@ -134669,6 +135458,65 @@ export interface components {
             objectIds: string[] | null;
             projectId: string;
             workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ScriptCreativeBrief: {
+            actorId: string;
+            authorityId?: string;
+            branchId: string;
+            commandId: string;
+            compiledText: string;
+            compilerVersion: string;
+            constraints: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterConstraint"][] | null;
+            dataEpoch?: string;
+            digest: string;
+            id: string;
+            projectId: string;
+            /** Format: int64 */
+            revision: number;
+            scriptEntityId: string;
+            selection: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptCreativeSelectionV2"];
+            sourcePins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterSourcePin"][] | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ScriptCreativeSelectionV2: {
+            audience: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterAudience"];
+            catalogVersion: string;
+            characters: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterCharacter"][] | null;
+            creativeIdea?: string;
+            customNotes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterNote"][] | null;
+            hooks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterHook"][] | null;
+            keywords: string[] | null;
+            look: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterLook"];
+            outputScope: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterOutputScope"];
+            /** Format: int64 */
+            plannedEpisodes: number;
+            presetRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterPresetRef"] | null;
+            primaryDirection: string;
+            relationships: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterRelationship"][] | null;
+            /** Format: int64 */
+            schemaVersion: number;
+            secondaryGenres: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterFusion"][] | null;
+            structure: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterStructure"];
+            world: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterWorld"];
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunBinding: {
+            brief: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptCreativeBrief"];
+            briefRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterBriefRef"];
+            compiledGoalDigest: string;
+            inputDigest: string;
+            recentMessages: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CanvasConversationTurnV1"][] | null;
+            requestDigest: string;
+            requestGoal: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            sources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterSource"][] | null;
+            systemInstructions: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_ScriptSetterRunSelection: {
+            briefRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterBriefRef"];
+            /** Format: int64 */
+            schemaVersion: number;
         };
         RuntimeWorkflowSource_orafo_internal_harness_Section: {
             content: string;
@@ -134746,6 +135594,142 @@ export interface components {
             schemaVersion: number;
             sessionId: string;
             variantKey: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterAccent: {
+            dimension: string;
+            id: string;
+            scopeIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterAudience: {
+            market?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterMarket"] | null;
+            primaryPromise?: string;
+            tagIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterBriefRef: {
+            digest: string;
+            id: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterCharacter: {
+            displayName: string;
+            entityRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterEntityRef"] | null;
+            localId: string;
+            tagIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterCompiled: {
+            compiledText: string;
+            compilerVersion: string;
+            constraints: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterConstraint"][] | null;
+            digest: string;
+            selection: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ScriptCreativeSelectionV2"];
+            sourcePins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterSourcePin"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterConstraint: {
+            check: string;
+            id: string;
+            rule: string;
+            scope: string;
+            status: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterEntityRef: {
+            entityId: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterFusion: {
+            id: string;
+            purpose: string;
+            scopeIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterHero: {
+            characterIds: string[] | null;
+            id: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterHook: {
+            id: string;
+            priority: string;
+            scopeIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterLook: {
+            accents: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterAccent"][] | null;
+            primaryId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterMarket: {
+            language: string;
+            localization: string;
+            region: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterNote: {
+            field: string;
+            text: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterOutputScope: {
+            kind: string;
+            targetId?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterPresetRef: {
+            id: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterRelationship: {
+            characterIds: string[] | null;
+            id: string;
+            tagId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterScope: {
+            branchId: string;
+            projectId: string;
+            scriptEntityId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterSource: {
+            content: string;
+            id: string;
+            kind: string;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            properties: unknown;
+            /** Format: int64 */
+            revision: number;
+            title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterSourcePin: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterStructure: {
+            scopes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterStructureScope"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterStructureScope: {
+            characterArc?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterHero"] | null;
+            chronology?: string;
+            closure?: string;
+            plotArc?: string;
+            presentation?: string;
+            scopeId: string;
+            serialization?: string;
+            threadTopology?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterTrack: {
+            attributes: string[] | null;
+            eraId: string;
+            id: string;
+            period?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterTransition: {
+            carryItems: string[] | null;
+            cost: string;
+            from: string;
+            mechanism: string;
+            retainedKnowledge: string[] | null;
+            to: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_SetterWorld: {
+            tracks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterTrack"][] | null;
+            transitions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_SetterTransition"][] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_ShotPropBindingFence: {
             bindingId: string;
@@ -135318,6 +136302,282 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
             workspaceId: string;
+        };
+        ScriptSetterV2Application: {
+            /** Format: uuid */
+            actorId: string;
+            /** Format: uuid */
+            branchId: string;
+            briefRef: components["schemas"]["ScriptSetterV2ScriptSetterBriefRef"];
+            /** Format: uuid */
+            commandId: string;
+            /** Format: uuid */
+            projectId: string;
+            result: components["schemas"]["CommandResult"];
+            /** Format: uuid */
+            runId: string;
+            /** Format: uuid */
+            scriptEntityId: string;
+        };
+        ScriptSetterV2CanvasConversationTurnV1: {
+            role: string;
+            text: string;
+        };
+        ScriptSetterV2ScriptCreativeBrief: {
+            actorId: string;
+            authorityId?: string;
+            branchId: string;
+            commandId: string;
+            compiledText: string;
+            compilerVersion: string;
+            constraints: components["schemas"]["ScriptSetterV2SetterConstraint"][];
+            dataEpoch?: string;
+            digest: string;
+            id: string;
+            projectId: string;
+            revision: number;
+            scriptEntityId: string;
+            selection: components["schemas"]["ScriptSetterV2ScriptCreativeSelectionV2"];
+            sourcePins: components["schemas"]["ScriptSetterV2SetterSourcePin"][];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @description Versioned multitag author intent. Drafts preserve incomplete semantic combinations and original array order. Preview/formal save validate object binding, primary/support intent, scoped worlds, style dimensions and distinct structural axes. outputScope is scene only; plannedEpisodes never expands calls. Unknown IDs/versions, duplicate tags, oversized fields and unknown JSON keys are rejected. */
+        ScriptSetterV2ScriptCreativeSelectionV2: {
+            audience: components["schemas"]["ScriptSetterV2SetterAudience"];
+            /** @constant */
+            catalogVersion: "script-setter-v2-20261028";
+            characters: components["schemas"]["ScriptSetterV2SetterCharacter"][];
+            creativeIdea?: string;
+            customNotes: components["schemas"]["ScriptSetterV2SetterNote"][];
+            hooks: components["schemas"]["ScriptSetterV2SetterHook"][];
+            keywords: string[];
+            look: components["schemas"]["ScriptSetterV2SetterLook"];
+            outputScope: components["schemas"]["ScriptSetterV2SetterOutputScope"];
+            plannedEpisodes: number;
+            presetRef?: components["schemas"]["ScriptSetterV2SetterPresetRef"];
+            primaryDirection: string;
+            relationships: components["schemas"]["ScriptSetterV2SetterRelationship"][];
+            /** @constant */
+            schemaVersion: 2;
+            secondaryGenres: components["schemas"]["ScriptSetterV2SetterFusion"][];
+            structure: components["schemas"]["ScriptSetterV2SetterStructure"];
+            world: components["schemas"]["ScriptSetterV2SetterWorld"];
+        };
+        ScriptSetterV2ScriptSetterApplyRequest: {
+            branchId: string;
+            briefRef: components["schemas"]["ScriptSetterV2ScriptSetterBriefRef"];
+            commandId: string;
+            projectId: string;
+            runId: string;
+            scriptEntityId: string;
+        };
+        ScriptSetterV2ScriptSetterBriefRef: {
+            digest: string;
+            id: string;
+            revision: number;
+        };
+        ScriptSetterV2ScriptSetterRunBinding: {
+            brief: components["schemas"]["ScriptSetterV2ScriptCreativeBrief"];
+            briefRef: components["schemas"]["ScriptSetterV2SetterBriefRef"];
+            compiledGoalDigest: string;
+            inputDigest: string;
+            recentMessages: components["schemas"]["ScriptSetterV2CanvasConversationTurnV1"][];
+            requestDigest: string;
+            requestGoal: string;
+            schemaVersion: number;
+            sources: components["schemas"]["ScriptSetterV2SetterSource"][];
+            systemInstructions: string;
+        };
+        ScriptSetterV2ScriptSetterRunSelection: {
+            briefRef: components["schemas"]["ScriptSetterV2SetterBriefRef"];
+            /** @constant */
+            schemaVersion: 2;
+        };
+        ScriptSetterV2SetterAccent: {
+            dimension: string;
+            id: string;
+            scopeIds: string[];
+        };
+        ScriptSetterV2SetterAudience: {
+            market?: components["schemas"]["ScriptSetterV2SetterMarket"];
+            primaryPromise?: string;
+            tagIds: string[];
+        };
+        ScriptSetterV2SetterBriefRef: {
+            digest: string;
+            id: string;
+            revision: number;
+        };
+        ScriptSetterV2SetterCatalog: {
+            compilerVersion: string;
+            directions: components["schemas"]["ScriptSetterV2SetterDirection"][];
+            groups: components["schemas"]["ScriptSetterV2SetterGroup"][];
+            presets: components["schemas"]["ScriptSetterV2SetterPreset"][];
+            schemaVersion: number;
+            version: string;
+        };
+        ScriptSetterV2SetterCharacter: {
+            displayName: string;
+            entityRef?: components["schemas"]["ScriptSetterV2SetterEntityRef"];
+            localId: string;
+            tagIds: string[];
+        };
+        ScriptSetterV2SetterChoice: {
+            dimension: string;
+            id: string;
+            line: string;
+            name: string;
+            still?: string;
+        };
+        ScriptSetterV2SetterCompiled: {
+            compiledText: string;
+            compilerVersion: string;
+            constraints: components["schemas"]["ScriptSetterV2SetterConstraint"][];
+            digest: string;
+            selection: components["schemas"]["ScriptSetterV2ScriptCreativeSelectionV2"];
+            sourcePins: components["schemas"]["ScriptSetterV2SetterSourcePin"][];
+        };
+        ScriptSetterV2SetterConstraint: {
+            check: string;
+            id: string;
+            rule: string;
+            scope: string;
+            status: string;
+        };
+        ScriptSetterV2SetterDirection: {
+            audience: string;
+            id: string;
+            keywords: string[];
+            name: string;
+            opening: string;
+        };
+        ScriptSetterV2SetterEntityRef: {
+            entityId: string;
+            revision: number;
+        };
+        ScriptSetterV2SetterFusion: {
+            id: string;
+            purpose: string;
+            scopeIds: string[];
+        };
+        ScriptSetterV2SetterGroup: {
+            choices: components["schemas"]["ScriptSetterV2SetterChoice"][];
+            id: string;
+            label: string;
+            limit: number;
+        };
+        ScriptSetterV2SetterHero: {
+            characterIds: string[];
+            id: string;
+        };
+        ScriptSetterV2SetterHook: {
+            id: string;
+            priority: string;
+            scopeIds: string[];
+        };
+        ScriptSetterV2SetterLook: {
+            accents: components["schemas"]["ScriptSetterV2SetterAccent"][];
+            primaryId: string;
+        };
+        ScriptSetterV2SetterMarket: {
+            language: string;
+            localization: string;
+            region: string;
+        };
+        ScriptSetterV2SetterNote: {
+            field: string;
+            text: string;
+        };
+        ScriptSetterV2SetterOutputScope: {
+            /** @constant */
+            kind: "scene";
+            targetId?: string;
+        };
+        ScriptSetterV2SetterPreset: {
+            defaults?: components["schemas"]["ScriptSetterV2ScriptCreativeSelectionV2"];
+            id: string;
+            name: string;
+            primaryDirection: string;
+            revision: number;
+            tagIds: string[];
+        };
+        ScriptSetterV2SetterPresetRef: {
+            id: string;
+            revision: number;
+        };
+        ScriptSetterV2SetterPreviewRequest: {
+            branchId: string;
+            projectId: string;
+            scriptEntityId: string;
+            selection: components["schemas"]["ScriptSetterV2ScriptCreativeSelectionV2"];
+        };
+        ScriptSetterV2SetterRelationship: {
+            characterIds: string[];
+            id: string;
+            tagId: string;
+        };
+        /** @description Stable commandId and scope. Formal brief saves require previewDigest covering the exact normalized selection, compiler and source pins. Drafts require authorityId/dataEpoch and prohibit previewDigest. Same-ID recovery returns the immutable original receipt before checking current source; different body/scope is rejected. expectedRevision zero is initial creation. */
+        ScriptSetterV2SetterSaveRequest: {
+            authorityId?: string;
+            branchId: string;
+            commandId: string;
+            dataEpoch?: string;
+            expectedRevision: number;
+            previewDigest?: string;
+            projectId: string;
+            scriptEntityId: string;
+            selection: components["schemas"]["ScriptSetterV2ScriptCreativeSelectionV2"];
+        };
+        ScriptSetterV2SetterScope: {
+            branchId: string;
+            projectId: string;
+            scriptEntityId: string;
+        };
+        ScriptSetterV2SetterSource: {
+            content: string;
+            id: string;
+            kind: string;
+            properties: components["schemas"]["RuntimeCoreJSONValue"];
+            revision: number;
+            title: string;
+        };
+        ScriptSetterV2SetterSourcePin: {
+            digest: string;
+            id: string;
+            kind: string;
+            revision: number;
+        };
+        ScriptSetterV2SetterStructure: {
+            scopes: components["schemas"]["ScriptSetterV2SetterStructureScope"][];
+        };
+        ScriptSetterV2SetterStructureScope: {
+            characterArc?: components["schemas"]["ScriptSetterV2SetterHero"];
+            chronology?: string;
+            closure?: string;
+            plotArc?: string;
+            presentation?: string;
+            scopeId: string;
+            serialization?: string;
+            threadTopology?: string;
+        };
+        ScriptSetterV2SetterTrack: {
+            attributes: string[];
+            eraId: string;
+            id: string;
+            period?: string;
+        };
+        ScriptSetterV2SetterTransition: {
+            carryItems: string[];
+            cost: string;
+            from: string;
+            mechanism: string;
+            retainedKnowledge: string[];
+            to: string;
+        };
+        ScriptSetterV2SetterWorld: {
+            tracks: components["schemas"]["ScriptSetterV2SetterTrack"][];
+            transitions: components["schemas"]["ScriptSetterV2SetterTransition"][];
         };
         ScriptSubjectReferenceV1: {
             entityId: string;

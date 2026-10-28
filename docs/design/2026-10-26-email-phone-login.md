@@ -2,6 +2,8 @@
 
 2026-10-26，America/Los_Angeles。用户要求：“设计好邮箱登录和手机登录方案 管理员可以配置启用支持邮箱登录和手机登录 默认先不启用 设计好你开发完善 并更新到主分支”；随后要求想到周全、开发周全。源码和隔离整链验收已完成，验证、主线交付与真实渠道启用分别记录在[任务交接](../handoffs/R-1026-09-email-phone-login.md)。
 
+2026-10-28接续：用户明确“配置文件写好示例 使用合成数据打通验证流程 完善交互设计”，沿R-1026-09同目标进度前进。本轮配置示例、专用真实本地TLS投递整链及两阶段交互已完成、有边界；14项默认合成检查、普通App七链和24浏览器通过，先前mock证据另留历史。当前进度见文末同日接续与固定交接。
+
 ## 用处、位置与接线
 
 | 系统关联 | 设计与实际接入 |
@@ -72,3 +74,66 @@
 本轮真实普通页面连接独立API/PostgreSQL，已完成默认关闭、管理员依次启用、密码复核绑定邮箱/大陆手机号、双渠道登录、刷新恢复和停用旧码七组整链；只有发送服务模拟，5次模拟发送、0模型Run，最终两个开关均false。另有17浏览器回归（1280/390/320）及真实本地TLS SMTP/STARTTLS/HTTPS协议专项，详见交接。错误密码/绑定码返回业务400，不把有效会话误作过期；确定未发送的400可立即纠正，网络/供应商未知与限流仍保留等待。修改一个渠道时，另一已开启渠道暂未就绪不阻止停用；只有false到true要求服务就绪。
 
 设计依据：[OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)、[OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)、[NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html)。邮箱与短信验证码不宣称抗钓鱼 MFA 或高保证级别。
+
+## 2026-10-28 配置示例、合成整链与交互接续
+
+本节为同目标接续的完成记录，整体有边界。原源码交付130b0d48与上述mock隔离验收保留历史；本轮真实本地TLS合成14项、普通App七链、24浏览器与固定源码验证已通过，仍不冒真实第三方投递或用户视觉认可。主线另有唯一CLI维护方的404恢复时点证明，当前运行可达性另见交接；本轮不启停共享API、worker或数据库。
+
+### 配置示例与加载路径
+
+仓库提供不含真实凭据的[登录配置示例](../../backend/auth-login.env.example)。所有配置槽为空，注释示例不是已配置服务。`npm run setup:auth-env`仅向已存在的`backend/.env.local`追加缺失的空槽，保原文件内容与既有值；已存在的空值也不改写，不生成密钥，不创建缺失配置文件，不启动或重启服务。配置由原维护入口单负责人编辑，避免并发追加。`npm run test:auth-config`只验证补缺与隔离规则，不代表发送服务已联通。
+
+| 启动方式 | 实际配置来源 | 使用边界 |
+| --- | --- | --- |
+| 普通`npm run dev` | 读取`backend/.env.local`，文件中同名值覆盖父shell，空值也会覆盖 | 修改shell变量不能假定覆盖本地文件；确认需要该开发档后才启动，不能接管正在使用的共享主服务。 |
+| `npm run dev:test` | 在组装普通测试环境后清空全部`ORAFO_AUTH_*` | 不继承shell或本地配置中的真实邮件/短信服务；专用合成验收另建自己的测试发送配置。 |
+| 直接运行Go API或二进制 | 仅接收该进程环境，不自动加载`.env.local` | 部署者通过自己的服务环境注入；复制示例或编辑文件不等于运行进程生效。 |
+| 固定`dev-runtime-controller` | 原维护窗口审核并冻结的私有运行配置入口 | 由唯一CLI维护者做原版本/数据保护后的受控更新；不把普通dev的文件更新当成固定运行配置已更新。 |
+
+密钥由部署者私下生成并保存在服务端，同一数据库的所有API副本使用同一随机OTP密钥，不混用各副本临时密钥。轮换前先关闭两个渠道，等已发验证码过期且所有在途发送/验证结束，再由唯一维护窗口统一更新副本；更换后旧验证码失效，不能把轮换当成清会话或清限流。密钥、SMTP授权密码、relay token不入Git、日志、截图或浏览器持久存储。
+
+SMTP仅465隐式TLS或587强制STARTTLS，证书/主机名校验保持，不能为方便接通关闭验证。短信relay为运营者控制的HTTPS地址，一次POST，固定JSON含`recipient`、六位`code`、`purpose`与`expiresInSeconds:300`，须2xx和`accepted:true`才确认；拒绝重定向、URL查询凭据和自动重发。`ORAFO_AUTH_TRUSTED_PROXY_CIDRS`只填实际可信代理的精确网络，直连留空；不得用`0.0.0.0/0`或`::/0`把任意转发头当真实来源。配置就绪只证明本地格式与必需字段，不证明外部供应商受理、投递或收件箱到达。
+
+### 合成验收与界面完善结果
+
+专用`npm run test:auth-synthetic`已完成并实际通过：独占容器PostgreSQL、实际API、本地TLS SMTP和HTTPS短信接收端使用合成账户/地址，经过原Service、真实证书校验、网络受理与数据库状态。当前工具的SMTP走465隐式TLS；原587强制STARTTLS另有先前55项协议专项，不能将两者合称本次14项覆盖。默认模式与普通App的serve模式均已通过并清理；它们证明本地链路，不冒充真实第三方供应商、手机号或收件箱。命令、信任和证据边界见下文与交接。
+
+| 本轮操作 | 输入 | 输出 | 完成结果与边界 |
+| --- | --- | --- | --- |
+| 补齐配置空槽 | 既有私有`.env.local`与空值示例 | 只追加缺失的空登录项 | 不覆盖旧字节/值、不启服务或渠道；加载方式与固定维护入口写清，正式凭据与受控生效另由部署者完成。 |
+| 合成本地投递整链 | 专用PG/API、本地TLS邮件与HTTPS短信端、合成账户 | 发送受理、验证码消费、原账户会话与隔离验证摘要 | 14项已核默认关闭、权限/CSRF、独立启用、绑定、双登录、未知地址不注册、过期/重放/停用与原会话/密码回退；普通App七链另通过，本地真实TLS而非mock，外部投递另验。 |
+| 两阶段绑定交互 | 当前密码与新地址，再输入该次验证码 | 明确的收件地址、阶段、倒计时和成功/失败反馈 | 发码后固定原challenge与地址；更换地址需新码，旧绑定到成功前保留；两阶段、收件地址、焦点、过期/未知与重发状态经24专用浏览器及普通App七链验证，用户视觉认可另列。 |
+| 管理员当前生效与本页草稿 | 服务器设置快照与尚未保存的选择 | 可区分的已生效/未保存状态及真实就绪原因 | 页面分别显示服务器已生效和本页未保存；CAS冲突保选择、重新读取需明确，24专用浏览器已核；checkbox草稿不冒充服务器启用。 |
+
+实际交互：第一阶段填写地址和当前密码，第二阶段明确显示本次收件地址、验证码输入、五分钟有效期与重发等待。成功发码后焦点进入验证码，返回/取消/完成回到合理入口；不隐式重发、自动提交或采用。已知未发送的400可立即纠正，网络未知/供应商未知/429继续保持等待；验证码过期不可提交，明确重新获取时才发新请求。本轮24项专用浏览器和普通App七链已通过；新视觉仍待用户评阅，旧17项回归保持历史，不混作本轮证据。
+
+### 可重复运行与安全收尾
+
+前置：本机Go1.26.10（匹配`backend/go.mod`）、已启动的本地Docker Engine/默认本地context，以及已缓存的Linux `postgres:18.6-alpine`镜像。工具不自动拉镜像、不使用远端Docker、不继承发送服务凭据或代理/Go overlay；当前实现固定已核的context/endpoint/engine与镜像ID。Go未在常用路径时私下设置`ORAFO_GO_EXECUTABLE`为匹配版本的可执行文件。
+
+从仓库根目录执行：
+
+```powershell
+npm run test:auth-config
+npm run test:auth-synthetic:guard
+npm run test:auth-synthetic
+npm run test:contact-auth
+```
+
+默认合成工具使用internal专有网络，不发布host端口；PG与发送端仅在其自有容器内部，完成后清理自有容器/网络。`test:contact-auth`是已入库可重复执行的24项专用浏览器命令；本轮普通App七链检查脚本在ignored `.local`，不能冒称为已入库普通App E2E命令。
+
+显式UI联调模式只向主机loopback发布API，先确认示例端口空闲：
+
+```powershell
+npm run test:auth-synthetic -- --serve --api-port=8849 --ui-origin=http://contact-auth.localhost:5351
+```
+
+`serve`只启动专有后端，不自动启动Web或打开产品渠道；终端ready提供API与private/report路径。UI需另用隔离Web档连接该API并使用固定`contact-auth.localhost:5351` origin，不能复用共享主台。测试CA只装在该子进程信任池，仍校验完整证书链/名称与TLS；不改系统CA或生产信任、不使用insecure skip verify。
+
+正常在runner终端Ctrl+C，或由持私有control proof的本轮操作者明确stop，让runner验证最终双关闭、四Run账表0并收尾。若中断后确有遗留，保持原本地Docker context与engine，使用ready输出的**本次完整run目录**安全清理：
+
+```powershell
+npm run test:auth-synthetic -- --cleanup="C:\path\to\orafo\.local\auth-synthetic\<runId>"
+```
+
+清理仅检查并操作本工具标签/ID对应的容器与网络；context/engine漂移、目录/文件被换为link或junction时拒绝，不能改用整目录递归删除或删全部Docker对象。`private.json`只保存在ignored `.local/auth-synthetic/<runId>`，报告不含秘密；正常收尾通过持有的文件描述符将private安全截为空文件，保留报告与历史失败。最终本轮默认14项和普通App七链均为前后email/phone=false，`runtime_runs`/`runtime_attempts`/`provider_usage`/`billing_holds`全0，`ownedRuntimeRemoved=true`；不把数据0当共享主站零写证明。

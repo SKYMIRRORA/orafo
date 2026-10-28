@@ -1637,3 +1637,7 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
 
 | 09:22 | R09/R03继续：R19普通入口、CI四认证、会话源整合、帮助两产品缺口及现行记录/真实成果C纠错 | docs/handoffs/2026-10-28-code-document-alignment.md; support-feedback; personal-agent-settings; creative-tools | 171Node/385CLI4skip/4670Web3skip+Studio、39App/96专项/8PGHTTP、类型构建通过；共享/ACK另列，准确Git/CI随后 | ~28000 |
+
+| 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
+
+| 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |

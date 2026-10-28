@@ -27,27 +27,29 @@ import (
 )
 
 type Service struct {
-	WebReadRuntime               *WebReadRuntime
-	CollaborationTools           *CollaborationToolExecutor
-	SandboxClient                sandbox.Client
-	PythonSandboxClient          sandbox.Client
-	PythonSandboxProfileDigest   string
-	Repo                         *Repository
-	Temporal                     client.Client
-	Gateway                      *gateway.Gateway
-	DevImageCap                  int
-	authorize                    func(*http.Request) (string, string, error)
-	projectAccess                ProjectAccess
-	loadAsset                    AssetLoader
-	experimentSink               ArtifactSink
-	textRevisionReauthenticate   func(*http.Request) (string, string, error)
-	storyOutlineReauthenticate   func(*http.Request, bool) (string, string, error)
-	dramaScriptAdopter           DramaScriptAdopter
-	dramaScriptAdoptionReader    DramaScriptAdoptionReader
-	dramaDirectorCandidateReader DramaDirectorCandidateReader
-	dramaDirectorAdopter         DramaDirectorAdopter
-	dramaDirectorAdoptionReader  DramaDirectorAdoptionReader
-	dramaDeveloperAuthorize      func(*http.Request) error
+	WebReadRuntime                *WebReadRuntime
+	CollaborationTools            *CollaborationToolExecutor
+	SandboxClient                 sandbox.Client
+	PythonSandboxClient           sandbox.Client
+	PythonSandboxProfileDigest    string
+	Repo                          *Repository
+	Temporal                      client.Client
+	Gateway                       *gateway.Gateway
+	DevImageCap                   int
+	authorize                     func(*http.Request) (string, string, error)
+	projectAccess                 ProjectAccess
+	loadAsset                     AssetLoader
+	experimentSink                ArtifactSink
+	textRevisionReauthenticate    func(*http.Request) (string, string, error)
+	storyOutlineReauthenticate    func(*http.Request, bool) (string, string, error)
+	dramaScriptAdopter            DramaScriptAdopter
+	dramaScriptAdoptionReader     DramaScriptAdoptionReader
+	dramaDirectorCandidateReader  DramaDirectorCandidateReader
+	dramaDirectorAdopter          DramaDirectorAdopter
+	dramaDirectorAdoptionReader   DramaDirectorAdoptionReader
+	dramaDeveloperAuthorize       func(*http.Request) error
+	scriptSetterApplier           func(*http.Request, data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error)
+	scriptSetterApplicationReader func(*http.Request, data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error)
 }
 
 func NewService(pool *pgxpool.Pool, temporal client.Client, g *gateway.Gateway) *Service {
@@ -260,6 +262,7 @@ func (s *Service) Handler() http.Handler {
 	s.speechRoutes(router)
 	s.productionRoutes(router)
 	s.dramaAgentRoutes(router)
+	s.scriptSetterRoutes(router)
 	s.agentMediaRoutes(router)
 	s.creativeDecisionRoutes(router)
 	s.skillInvocationRoutes(router)
@@ -610,6 +613,7 @@ func (s *Service) Handler() http.Handler {
 }
 
 type CreateRunRequest struct {
+	ScriptSetter           *ScriptSetterRunSelection  `json:"scriptSetter,omitempty"`
 	AgentMedia             *AgentMediaBindingV1       `json:"-"`
 	NodeConversation       *NodeConversationSelection `json:"nodeConversation,omitempty"`
 	CanvasAgent            *CanvasAgentBindingV1      `json:"-"`
@@ -648,6 +652,10 @@ func (s *Service) createRun(w http.ResponseWriter, r *http.Request) {
 	if s.protectedImageDispatch(w, r) {
 		return
 	}
+	if e := validateSetterRunJSON(w, r); e != nil {
+		writeError(w, e)
+		return
+	}
 	var in CreateRunRequest
 	if e := decodeJSON(w, r, &in); e != nil {
 		writeError(w, e)
@@ -657,6 +665,7 @@ func (s *Service) createRun(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in CreateRunRequest) {
+	submittedSessionID := in.SessionID
 	workspace, actor, e := s.access(r, in.ProjectID)
 	if e != nil {
 		writeError(w, e)
@@ -702,6 +711,21 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	if e = in.Budget.Validate(); e != nil {
 		writeError(w, e)
 		return
+	}
+	if e = validateSetterRunRequest(in); e != nil {
+		writeError(w, e)
+		return
+	}
+	if in.ID != "" {
+		old, recovered, err := s.Repo.originalScriptSetter(r.Context(), in, Scope{WorkspaceID: workspace, ActorID: actor, ProjectID: in.ProjectID, BranchID: in.BranchID})
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		if recovered {
+			writeJSON(w, 202, old)
+			return
+		}
 	}
 	if in.Modality == "image" && (in.Mode != "delegate" || in.Budget.MaxImages < 1) {
 		writeError(w, &RuntimeError{"GENERATION_NOT_AUTHORIZED", "Image creation requires delegate mode and maxImages >= 1"})
@@ -881,6 +905,10 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	}
 	if (in.NodeConversation != nil || strings.HasPrefix(in.Goal, "[[script-assistant:v1]]\n") || nodePosterGoal(in.Goal)) && (in.MethodSelection != nil || in.PromptSelection != nil || in.PromptPreviewID != "") {
 		writeError(w, nodeError("NODE_CONVERSATION_SCOPE_CONFLICT", "节点对话沿原文字入口保存，不能混入另一份方法或发布提示词选择"))
+		return
+	}
+	if e = s.freezeScriptSetter(r.Context(), &run, in, submittedSessionID); e != nil {
+		writeError(w, e)
 		return
 	}
 	if e = prepareNodeConversation(&run, in.NodeConversation); e != nil {

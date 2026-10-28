@@ -13,6 +13,9 @@ import { audioSpeechLanguage, DEFAULT_AUDIO_OUTPUT, spokenAudioText, type AudioO
 import { fillNodePrompt, isAudioNode, isEditNode, nodeStudioKind, referenceFacts, type NodeStudio } from "@/lib/orafo/node-studio";
 import { ScriptDocumentCard } from "@/components/canvas/script-document-card";
 import { scriptNodeSummary } from "@/lib/orafo/script-document";
+import { ScriptSetterWorkspace, type ScriptSetterCastIntent, type ScriptSetterContext, type ScriptSetterSubmitResult } from "@/components/canvas/script-setter-workspace";
+import { ScriptSetterWaiting } from "@/components/canvas/script-setter";
+import type { ScriptSetterPreview, ScriptSetterSelectionV2 } from "@/lib/orafo/script-setter-v2";
 import type { NodeKind } from "@/lib/studio";
 import "./node-prompt.css";
 
@@ -93,6 +96,14 @@ export function NodePrompt(props: {
   speechReady?: boolean;
   /** Draft for an empty script generator. Does not write the screenplay until send. */
   scriptAsk?: string;
+  scriptSetterKey?: number;
+  scriptSetterContext?: ScriptSetterContext | null;
+  onScriptSetterPreview?: (selection: ScriptSetterSelectionV2) => Promise<ScriptSetterPreview>;
+  onScriptSetterSubmit?: (selection: ScriptSetterSelectionV2, preview: ScriptSetterPreview) => Promise<ScriptSetterSubmitResult>;
+  scriptSetterCastIntent?: ScriptSetterCastIntent;
+  scriptSetterPendingRunId?: string;
+  onScriptSetterRecover?: (runId: string) => Promise<ScriptSetterSubmitResult>;
+  onScriptFromCast?: () => void;
   scriptBusy?: boolean;
   onScriptAsk?: (text: string) => void;
 }) {
@@ -109,7 +120,16 @@ export function NodePrompt(props: {
   const scriptEmpty = studio === "script" && scriptNodeSummary(props.value) === "还没有内容";
   const shown = lineStudio ? (props.notes ?? "") : props.value;
   const [ask, setAsk] = useState(props.scriptAsk ?? "");
+  const [setterOpen, setSetterOpen] = useState(scriptEmpty);
+  const setterLifecycle = useRef({ nodeId: props.nodeId, intent: props.scriptSetterKey, document: props.value });
   useEffect(() => { setAsk(props.scriptAsk ?? ""); }, [props.nodeId, props.scriptAsk]);
+  useEffect(() => {
+    const previous = setterLifecycle.current;
+    setterLifecycle.current = { nodeId: props.nodeId, intent: props.scriptSetterKey, document: props.value };
+    if (previous.intent !== props.scriptSetterKey) setSetterOpen(true);
+    else if (previous.nodeId !== props.nodeId) setSetterOpen(scriptEmpty);
+    else if (previous.document !== props.value && !scriptEmpty) setSetterOpen(false);
+  }, [props.nodeId, props.scriptSetterKey, scriptEmpty, props.value]);
   const write = (next: string) => { if (lineStudio) props.onNotes?.(next); else props.onChange(next); };
   const [box, setBox] = useState<{ left: number; top: number; width: number; maxHeight?: number; fittedText: number; toolbarLeft: number; toolbarTop: number; toolbarMaxWidth: number; menuWidth: number; menuShift: number; menuAbove: boolean; menuOverlay: boolean; menuMaxHeight: number; menuTop: number; menuBottom: number } | null>(null);
   const [tools, setTools] = useState(false);
@@ -354,6 +374,13 @@ export function NodePrompt(props: {
     const pattern = new RegExp(`@${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`);
     write(shown.replace(pattern, "").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n").trim());
   };
+  if (studio === "script" && props.onScriptSetterSubmit && setterOpen) {
+    const context = props.scriptSetterContext;
+    if (!context || !props.onScriptSetterPreview) return <ScriptSetterWaiting onClose={() => setSetterOpen(false)}><p role="status">正在核对当前账号、工程和设定服务，请稍候。</p></ScriptSetterWaiting>;
+    const scopeKey = JSON.stringify([context.cacheScope.authorityId, context.cacheScope.dataEpoch, context.cacheScope.workspaceId, context.cacheScope.actorId, context.cacheScope.accessEpoch, context.projectId, context.branchId, context.nodeId]);
+    return <ScriptSetterWorkspace key={scopeKey} context={context} seed={props.scriptAsk} busy={props.scriptBusy} onClose={() => setSetterOpen(false)} onPreview={props.onScriptSetterPreview} onSubmit={props.onScriptSetterSubmit} onWrite={() => { setSetterOpen(false); props.onOpenScript(); }} onFromCast={props.onScriptFromCast} canDictate={props.canDictate} castIntent={props.scriptSetterCastIntent} pendingRunId={props.scriptSetterPendingRunId} onRecover={props.onScriptSetterRecover} />;
+  }
+  if (scriptEmpty && props.onScriptSetterSubmit) return null;
   if (!box) return null;
   if (isEditNode({ title: props.title, poster: props.poster })) {
     return <section ref={panel} className="node-prompt canvas-surface is-edit" style={{ left: box.left, top: box.top, width: Math.min(box.width, 420) }} aria-label="智能剪辑">
@@ -443,6 +470,7 @@ export function NodePrompt(props: {
       {(studio === "script" && !scriptEmpty || studio === "video" || lineStudio) && <header>
         {(studio === "video" || lineStudio) && <div className="node-prompt-modes" role="tablist" aria-label="这一镜的输入"><button type="button" role="tab" aria-selected={!lineMode} onClick={() => setLineMode(false)}>画面</button><button type="button" role="tab" aria-selected={lineMode} onClick={() => setLineMode(true)}>台词</button></div>}
         {studio === "script" && <button type="button" className="node-prompt-tools" aria-expanded={tools} aria-label="打开能力菜单" onClick={() => setTools(open => !open)}><LayoutGrid size={15} /></button>}
+        {studio === "script" && props.onScriptSetterSubmit && <button type="button" className="node-prompt-setter" aria-label="打开剧本设定器" onClick={() => setSetterOpen(true)}>剧本设定</button>}
         <button type="button" aria-label={expanded ? "缩小节点对话" : "放大节点对话"} onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
       </header>}
       {studio === "image" && <div className="node-prompt-top">

@@ -164,6 +164,7 @@ func TestOperatorModelsAndWorkspaceReferenceRecordsAreNotProjectDocuments(t *tes
 		"character_identities":      planeRuntime, "character_identity_versions": planeRuntime,
 		"character_identity_bindings": planeRuntime, "character_identity_save_requests": planeRuntime,
 		"drama_knowledge_previews": planeRuntime,
+		"script_setter_records":    planeRuntime,
 	} {
 		if plane, ok := tablePlane(table); !ok || plane != expected {
 			t.Fatalf("%s has unsafe plane %q", table, plane)

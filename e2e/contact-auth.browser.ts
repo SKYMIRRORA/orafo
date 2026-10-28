@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const session = { role: 'owner', developer: true, user: { id: 'actor-a', name: '验收创作者', role: 'owner' }, workspace: { id: 'workspace-a', name: '独立验收工作室', role: 'owner' }, csrfToken: 'synthetic-fixture-csrf' };
-type State = { loggedIn: boolean; email: boolean; phone: boolean; emailReady: boolean; phoneReady: boolean; revision: number; contacts: { method: string; address: string; verifiedAt: string }[]; sent: Record<string, unknown>[]; mutations: string[]; conflict: boolean; methodsFail: boolean };
+type State = { loggedIn: boolean; email: boolean; phone: boolean; emailReady: boolean; phoneReady: boolean; revision: number; timeOffset: number; contacts: { method: string; address: string; verifiedAt: string }[]; sent: Record<string, unknown>[]; mutations: string[]; conflict: boolean; methodsFail: boolean };
 async function fixture(page: Page, mode: 'login' | 'contacts' | 'admin', configure?: (state: State) => void) {
-  const state: State = { loggedIn: mode !== 'login', email: false, phone: false, emailReady: true, phoneReady: true, revision: 1, contacts: [], sent: [], mutations: [], conflict: false, methodsFail: false };
+  const state: State = { loggedIn: mode !== 'login', email: false, phone: false, emailReady: true, phoneReady: true, revision: 1, timeOffset: 0, contacts: [], sent: [], mutations: [], conflict: false, methodsFail: false };
   configure?.(state);
   await page.route('**/api/v1/**', async route => {
     const request = route.request(), endpoint = new URL(request.url()).pathname.replace('/api/v1', ''), method = request.method();
@@ -25,7 +25,7 @@ async function fixture(page: Page, mode: 'login' | 'contacts' | 'admin', configu
       if (endpoint === '/auth/code/request' && data.address === 'rejected@example.com') return reply({ code: 'invalid_argument', message: '邮箱格式不正确' }, 400);
       if (endpoint === '/auth/contacts/code' && data.password === 'wrong-password') return reply({ code: 'contact_verification_failed', message: '当前账户密码不正确' }, 400);
       state.sent.push(data);
-      return reply({ challengeId: `challenge-${state.sent.length}`, expiresAt: new Date(Date.now() + 300_000).toISOString(), retryAfter: 60 });
+      return reply({ challengeId: `challenge-${state.sent.length}`, expiresAt: new Date(Date.now() + state.timeOffset + 300_000).toISOString(), retryAfter: 60 });
     }
     if (endpoint === '/auth/code/login') {
       if (data.code !== '001234') return reply({ code: 'unauthenticated', message: '验证码不正确或已失效' }, 401);
@@ -75,6 +75,8 @@ for (const width of [1280, 390, 320]) {
     await expect(page.getByRole('button', { name: /秒后重发/ })).toBeDisabled();
     expect(state.sent).toEqual([{ method: 'email', address: 'writer+draft@example.com' }]);
     await expect(page.getByText('验证码已发送。请使用已绑定此账号的地址，在五分钟内登录。', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('验证码', { exact: true })).toBeFocused();
+    await expect(page.locator('.auth-code-destination strong')).toHaveText('writer+draft@example.com');
     await page.screenshot({ path: testInfo.outputPath(`email-login-${width}.png`), fullPage: true });
     await page.getByLabel('验证码', { exact: true }).fill('000000');
     await page.getByRole('button', { name: '登录', exact: true }).click();
@@ -86,15 +88,17 @@ for (const width of [1280, 390, 320]) {
   });
 }
 
-test('editing an address discards its old challenge and requires a fresh code', async ({ page }) => {
+test('editing an address explicitly discards its old challenge and keeps the draft without resending', async ({ page }) => {
   await fixture(page, 'login', state => { state.phone = true; });
   await page.getByRole('button', { name: '手机验证码', exact: true }).click();
   await page.getByLabel('已绑定手机号').fill('+8613800138000');
   await page.getByRole('button', { name: '获取验证码', exact: true }).click();
+  await page.getByRole('button', { name: '修改地址', exact: true }).click();
+  await expect(page.getByLabel('已绑定手机号')).toBeFocused();
+  await expect(page.getByLabel('已绑定手机号')).toHaveValue('+8613800138000');
   await page.getByLabel('已绑定手机号').fill('+8613900139000');
-  await expect(page.getByLabel('验证码', { exact: true })).toBeDisabled();
-  await page.getByRole('button', { name: '登录', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveText('请先获取验证码');
+  await expect(page.getByLabel('验证码', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /秒后重发/ })).toBeDisabled();
 });
 
 test('binding checks password, preserves plus address, replaces only after verification, and confirms removal', async ({ page }) => {
@@ -107,11 +111,11 @@ test('binding checks password, preserves plus address, replaces only after verif
   await page.getByLabel('当前账户密码', { exact: true }).fill('synthetic-password');
   await page.getByRole('button', { name: '获取验证码', exact: true }).click();
   expect(state.contacts[0].address).toBe('old@example.com');
-  await expect(page.getByLabel('当前账户密码', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('当前账户密码', { exact: true })).toHaveCount(0);
   await page.getByLabel('验证码', { exact: true }).fill('000000');
   await page.getByRole('button', { name: '验证并绑定', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('验证码不正确或已失效');
-  await expect(page.getByLabel('新邮箱', { exact: true })).toHaveValue('Writer+Draft@example.com');
+  await expect(page.locator('.login-code-destination strong')).toHaveText('Writer+Draft@example.com');
   await expect(page.getByLabel('验证码', { exact: true })).toHaveValue('000000');
   await expect(page.getByRole('heading', { name: '登录与安全' })).toBeVisible();
   await page.getByLabel('验证码', { exact: true }).fill('001234'); await noHorizontalOverflow(page);
@@ -235,9 +239,13 @@ test('resending a binding code requires current password again and follows wall-
   await expect(page.getByText('验证码已发送，请在五分钟内完成验证。', { exact: true })).toBeVisible();
   await page.clock.fastForward(61_000);
   await page.getByRole('button', { name: '重新获取', exact: true }).click();
+  await expect(page.getByLabel('当前账户密码', { exact: true })).toBeFocused();
+  expect(state.sent).toHaveLength(1);
+  await page.getByRole('button', { name: '重新发送验证码', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('请填写当前账户密码'); expect(state.sent).toHaveLength(1);
   await page.getByLabel('当前账户密码', { exact: true }).fill('synthetic-password');
-  await page.getByRole('button', { name: '重新获取', exact: true }).click(); expect(state.sent).toHaveLength(2);
+  await page.getByRole('button', { name: '重新发送验证码', exact: true }).click();
+  await expect(page.getByLabel('验证码', { exact: true })).toBeFocused(); expect(state.sent).toHaveLength(2);
 });
 
 test('admin keeps CAS-conflicted choices until explicit reload and can turn off an unready channel', async ({ page }) => {
@@ -254,4 +262,107 @@ test('admin keeps CAS-conflicted choices until explicit reload and can turn off 
   await expect(phone).toBeEnabled(); await phone.uncheck();
   await page.getByRole('button', { name: '保存登录设置' }).click();
   await expect(page.getByText('登录方式已保存。', { exact: true })).toBeVisible(); expect(state.phone).toBe(false); await noHorizontalOverflow(page);
+});
+
+for (const width of [1280, 390, 320]) {
+  test(`binding stages confirm recipient, support keyboard correction and restore focus at ${width}px`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height: 700 });
+    const state = await fixture(page, 'contacts', value => { value.email = true; });
+    const trigger = page.getByRole('button', { name: '绑定', exact: true }).first();
+    await trigger.focus(); await page.keyboard.press('Enter');
+    await expect(page.getByLabel('新邮箱', { exact: true })).toBeFocused();
+    await page.getByLabel('新邮箱', { exact: true }).fill('writer+verification@example.com');
+    await page.getByLabel('当前账户密码', { exact: true }).fill('synthetic-password');
+    await expect(page.getByLabel('验证码', { exact: true })).toHaveCount(0);
+    await page.screenshot({ path: testInfo.outputPath(`binding-entry-${width}.png`), fullPage: true });
+    await page.getByLabel('当前账户密码', { exact: true }).press('Enter');
+    await expect(page.getByLabel('验证码', { exact: true })).toBeFocused();
+    await expect(page.locator('.login-code-destination strong')).toHaveText('writer+verification@example.com');
+    await expect(page.getByLabel('当前账户密码', { exact: true })).toHaveCount(0);
+    await noHorizontalOverflow(page);
+    await page.screenshot({ path: testInfo.outputPath(`binding-verification-${width}.png`), fullPage: true });
+    await page.getByRole('button', { name: '修改地址', exact: true }).click();
+    await expect(page.getByLabel('新邮箱', { exact: true })).toBeFocused();
+    await expect(page.getByLabel('新邮箱', { exact: true })).toHaveValue('writer+verification@example.com');
+    await expect(page.getByLabel('当前账户密码', { exact: true })).toHaveValue('');
+    await expect(page.getByLabel('验证码', { exact: true })).toHaveCount(0);
+    expect(state.sent).toHaveLength(1); expect(state.mutations).toHaveLength(0);
+    await page.getByRole('button', { name: '取消', exact: true }).click();
+    await expect(trigger).toBeFocused();
+  });
+}
+
+test('expired login code announces recovery and a manual resend clears the old code', async ({ page }) => {
+  await page.clock.install();
+  const state = await fixture(page, 'login', value => { value.email = true; });
+  await page.getByRole('button', { name: '邮箱验证码', exact: true }).click();
+  await page.getByLabel('已绑定邮箱', { exact: true }).fill('writer@example.com');
+  await page.getByLabel('已绑定邮箱', { exact: true }).press('Enter');
+  await expect(page.getByLabel('验证码', { exact: true })).toBeFocused();
+  await page.getByLabel('验证码', { exact: true }).fill('001234');
+  await page.clock.fastForward(301_000);
+  await expect(page.getByText('验证码已过期，请重新获取。', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('验证码', { exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '登录', exact: true })).toBeDisabled();
+  expect(state.loggedIn).toBe(false); expect(state.sent).toHaveLength(1);
+  state.timeOffset = 301_000;
+  await page.getByRole('button', { name: '重新获取', exact: true }).click();
+  await expect(page.getByLabel('验证码', { exact: true })).toBeFocused();
+  await expect(page.getByLabel('验证码', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('button', { name: '登录', exact: true })).toBeEnabled();
+  expect(state.sent).toHaveLength(2);
+});
+
+test('expired binding code preserves recipient and requires a new password proof before a new send', async ({ page }) => {
+  await page.clock.install();
+  const state = await fixture(page, 'contacts', value => { value.phone = true; });
+  await page.getByRole('button', { name: '绑定', exact: true }).last().click();
+  await page.getByLabel('新手机号', { exact: true }).fill('13800138000');
+  await page.getByLabel('当前账户密码', { exact: true }).fill('synthetic-password');
+  await page.getByRole('button', { name: '获取验证码', exact: true }).click();
+  await expect(page.getByLabel('验证码', { exact: true })).toBeFocused();
+  await page.clock.fastForward(301_000);
+  await expect(page.getByText('验证码已过期，请重新获取。', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '验证并绑定', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: '重新获取', exact: true }).click();
+  await expect(page.getByLabel('当前账户密码', { exact: true })).toBeFocused();
+  await expect(page.getByLabel('新手机号', { exact: true })).toHaveValue('13800138000');
+  await expect(page.getByLabel('当前账户密码', { exact: true })).toHaveValue('');
+  expect(state.sent).toHaveLength(1); expect(state.contacts).toHaveLength(0);
+  state.timeOffset = 301_000;
+  await page.getByLabel('当前账户密码', { exact: true }).fill('synthetic-password');
+  await page.getByLabel('当前账户密码', { exact: true }).press('Enter');
+  await expect(page.getByLabel('验证码', { exact: true })).toBeFocused();
+  expect(state.sent).toHaveLength(2);
+});
+
+test('admin distinguishes saved settings from pending changes and can undo without a request', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const state = await fixture(page, 'admin', value => { value.emailReady = false; });
+  const email = page.getByRole('checkbox', { name: /邮箱验证码登录/ }), phone = page.getByRole('checkbox', { name: /手机短信登录/ });
+  await expect(email).toBeDisabled();
+  await phone.check();
+  await expect(page.getByText('有未保存的修改。保存后，登录入口才会更新。', { exact: true })).toBeVisible();
+  await expect(page.getByText('待启用', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '保存登录设置', exact: true })).toBeEnabled();
+  expect(state.phone).toBe(false);
+  await expect(page.locator('.login-security-note')).toContainText('任一登录开关变更都会让所有未使用验证码失效');
+  await page.screenshot({ path: testInfo.outputPath('admin-pending-390.png'), fullPage: true });
+  await page.getByRole('button', { name: '撤销本页修改', exact: true }).click();
+  await expect(page.getByRole('button', { name: '重新读取', exact: true })).toBeFocused();
+  await expect(phone).not.toBeChecked();
+  await expect(page.getByRole('button', { name: '保存登录设置', exact: true })).toBeDisabled();
+  expect(state.mutations).toHaveLength(0); await noHorizontalOverflow(page);
+});
+
+test('already enabled but unready admin state explains effective availability and still permits disabling', async ({ page }) => {
+  const state = await fixture(page, 'admin', value => { value.email = true; value.emailReady = false; });
+  await expect(page.getByText('已保存启用，发送服务未就绪，登录暂不可用', { exact: true })).toBeVisible();
+  const email = page.getByRole('checkbox', { name: /邮箱验证码登录/ });
+  await expect(email).toBeEnabled(); await email.uncheck();
+  await expect(page.getByText('待关闭', { exact: true })).toBeVisible();
+  expect(state.email).toBe(true);
+  await page.getByRole('button', { name: '保存登录设置', exact: true }).click();
+  await expect(page.getByText('登录方式已保存。', { exact: true })).toBeVisible();
+  expect(state.email).toBe(false);
 });

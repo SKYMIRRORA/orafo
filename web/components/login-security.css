@@ -1,6 +1,7 @@
 .login-security{margin-top:24px;padding:24px;border:1px solid var(--line,#3b3b3d);border-radius:16px;background:var(--surface,#1f1f1f);color:var(--text,#ececec);font-family:var(--font-sans,sans-serif);font-size:14px;line-height:20px;min-width:0}
 .login-security *{box-sizing:border-box}
 .login-security header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.login-security header>button{flex:none;white-space:nowrap}
 .login-security h2{margin:0 0 8px;font-size:18px;font-weight:500;line-height:28px;text-wrap:balance}
 .login-security h3{margin:0;font-size:16px;font-weight:500;line-height:24px}
 .login-security p{margin:0;color:var(--text-3,#b2b2b2);text-wrap:pretty;overflow-wrap:anywhere}
@@ -31,4 +32,11 @@
 .login-security-code-row button{flex:none;min-height:48px}
 .login-admin{margin-top:0}
 .login-admin .login-security-actions{margin-top:16px}
-@media(max-width:600px){.login-security{padding:16px}.login-contact-row{align-items:flex-start;flex-direction:column}.login-contact-form{padding:12px}.login-security-code-row{flex-wrap:wrap}.login-security-code-row label{flex-basis:120px}.login-method-setting{padding:12px;gap:8px}.login-method-setting strong{max-width:12em}.login-setting-toggle{gap:4px}}
+.login-security .login-setting-readiness{color:#e4c27a}
+.login-security .login-settings-dirty{margin-top:16px;color:var(--seal,#a9f3d5)}
+.login-code-destination{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0}
+.login-code-destination>div{min-width:0}
+.login-code-destination small{margin:0 0 4px}
+.login-code-destination strong{font-size:16px;line-height:24px;font-weight:500;overflow-wrap:anywhere;user-select:text}
+.login-code-destination>button{flex:none}
+@media(max-width:600px){.login-security{padding:16px}.login-contact-row{align-items:flex-start;flex-direction:column}.login-contact-form{padding:12px}.login-security-code-row{flex-wrap:wrap}.login-security-code-row label{flex-basis:96px}.login-method-setting{padding:12px;gap:8px}.login-method-setting strong{max-width:12em}.login-setting-toggle{gap:4px}.login-code-destination{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.login-code-destination>div{display:contents}.login-code-destination small{grid-column:1;grid-row:1;margin:0}.login-code-destination strong{grid-column:1/-1;grid-row:2}.login-code-destination>button{grid-column:2;grid-row:1}}

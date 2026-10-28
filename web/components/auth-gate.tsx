@@ -99,7 +99,9 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
   const [contactDeadline, setContactDeadline] = useState(0), [contactClock, setContactClock] = useState(Date.now());
   const [contactMessage, setContactMessage] = useState('');
   const contactTurn = useRef(0);
+  const contactAddressInput = useRef<HTMLInputElement>(null), contactCodeInput = useRef<HTMLInputElement>(null);
   const contactSeconds = remainingCodeSeconds(contactDeadline, contactClock);
+  const contactExpired = !!contactReceipt && Date.parse(contactReceipt.expiresAt) <= contactClock;
   const mounted = useRef(true);
   const signature = JSON.stringify([mode, variant, tab, name, password, confirm, token, loginMethod, contactAddress, contactCode, contactReceipt?.challengeId]);
   const target = useRef({ signature });
@@ -143,6 +145,10 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
     return () => { current = false; };
   }, [page, setup, methodsVersion]);
   useEffect(() => { if (!contactDeadline) return; const timer = window.setInterval(() => setContactClock(Date.now()), 1000); return () => window.clearInterval(timer); }, [contactDeadline]);
+  useEffect(() => {
+    if (!contactLogin || busy) return;
+    (contactReceipt ? contactCodeInput.current : contactAddressInput.current)?.focus();
+  }, [contactLogin, contactReceipt?.challengeId, busy]);
   function resetContact(next: 'password' | ContactMethod = loginMethod) {
     changeForm(() => { setLoginMethod(next); setContactReceipt(null); setContactCode(''); setContactAddress(''); setError(''); setContactMessage(''); });
   }
@@ -211,6 +217,7 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy || pending.current) return;
+    if (contactLogin && !contactReceipt) { await sendContactCode(); return; }
     const problem = formProblem();
     if (problem) {
       setError(problem);
@@ -287,8 +294,11 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
       )}
 
       {contactLogin ? <>
-        <div className="auth-field"><label htmlFor={`${ids}-contact`}>{loginMethod === 'email' ? '已绑定邮箱' : '已绑定手机号'}</label><div className="auth-control"><input id={`${ids}-contact`} type={loginMethod === 'email' ? 'email' : 'tel'} autoComplete={loginMethod === 'email' ? 'email' : 'tel'} spellCheck={false} data-voice-ignore autoFocus maxLength={254} value={contactAddress} disabled={busy} placeholder={loginMethod === 'email' ? 'name@example.com' : '+8613800138000'} onChange={event => changeForm(() => { setContactAddress(event.target.value); setContactReceipt(null); setContactCode(''); setError(''); setContactMessage(''); })}/></div></div>
-        <div className="auth-field"><label htmlFor={`${ids}-contact-code`}>验证码</label><div className="auth-code-row"><div className="auth-control"><input id={`${ids}-contact-code`} inputMode="numeric" autoComplete="one-time-code" data-voice-ignore pattern="[0-9]{6}" maxLength={6} value={contactCode} disabled={busy || !contactReceipt} onChange={event => changeForm(() => setContactCode(event.target.value.replace(/\D/g, '')))}/></div><button type="button" className="auth-code-send" disabled={busy || contactSeconds > 0} onClick={() => void sendContactCode()}>{contactSeconds > 0 ? `${contactSeconds} 秒后重发` : contactReceipt ? '重新获取' : '获取验证码'}</button></div></div>
+        {!contactReceipt ? <div className="auth-field"><label htmlFor={`${ids}-contact`}>{loginMethod === 'email' ? '已绑定邮箱' : '已绑定手机号'}</label><div className="auth-control"><input ref={contactAddressInput} id={`${ids}-contact`} type={loginMethod === 'email' ? 'email' : 'tel'} autoComplete={loginMethod === 'email' ? 'email' : 'tel'} spellCheck={false} data-voice-ignore maxLength={254} value={contactAddress} disabled={busy} placeholder={loginMethod === 'email' ? 'name@example.com' : '13800138000 或含国家区号的号码'} onChange={event => changeForm(() => { setContactAddress(event.target.value); setContactCode(''); setError(''); setContactMessage(''); })}/></div></div> : <>
+          <div className="auth-code-destination"><div><span>验证码接收地址</span><strong>{contactAddress.trim()}</strong></div><button type="button" disabled={busy} onClick={() => changeForm(() => { setContactReceipt(null); setContactCode(''); setContactMessage(''); setError(''); })}>修改地址</button></div>
+          <div className="auth-field"><label htmlFor={`${ids}-contact-code`}>验证码</label><div className="auth-code-row"><div className="auth-control"><input ref={contactCodeInput} id={`${ids}-contact-code`} inputMode="numeric" autoComplete="one-time-code" data-voice-ignore pattern="[0-9]{6}" maxLength={6} value={contactCode} disabled={busy || contactExpired} onChange={event => changeForm(() => setContactCode(event.target.value.replace(/\D/g, '')))}/></div><button type="button" className="auth-code-send" disabled={busy || contactSeconds > 0} onClick={() => void sendContactCode()}>{contactSeconds > 0 ? `${contactSeconds} 秒后重发` : '重新获取'}</button></div></div>
+          {contactExpired && <p className="auth-hint auth-hint-warn" role="status">验证码已过期，请重新获取。</p>}
+        </>}
         <p className="auth-hint">仅支持已绑定的账号。首次使用请先注册，再到个人中心绑定邮箱或手机。</p>
         {contactMessage && <p className="auth-hint" role="status">{contactMessage}</p>}
       </> : <><div className="auth-field">
@@ -324,8 +334,8 @@ function AuthForm({ mode, onDone, variant = "page" }: { mode: "setup" | "login";
       </>}
 
       {error && <p className="auth-error" role="alert">{error}</p>}
-      <button type="submit" className="auth-submit" disabled={busy}>
-        {busy ? "请稍候…" : setup ? "创建并进入" : register ? (code ? "创建账号并加入" : "创建账号") : "登录"}
+      <button type="submit" className="auth-submit" disabled={busy || contactLogin && (contactExpired || !contactReceipt && contactSeconds > 0)}>
+        {busy ? contactLogin ? contactReceipt ? '正在登录…' : '正在发送…' : "请稍候…" : setup ? "创建并进入" : register ? (code ? "创建账号并加入" : "创建账号") : contactLogin && !contactReceipt ? contactSeconds > 0 ? `${contactSeconds} 秒后重发` : '获取验证码' : "登录"}
       </button>
       {page && !setup && (
         <p className="auth-switch">

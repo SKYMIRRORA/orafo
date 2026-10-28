@@ -19,6 +19,14 @@ npm run dev
 
 `node scripts/check-deploy.mjs` 会在 `npm run dev` 之前检查这份编排、镜像摘要和迁移文件名。它不启动容器。
 
+## 邮箱与手机登录配置
+
+可填写的配置片段在 [backend/auth-login.env.example](../backend/auth-login.env.example)，所有实际赋值为空，示例放在注释中。已有 `backend/.env.local` 时，先运行 `npm run setup:auth-env`，只补缺失的空配置项，再私下填写；已有密码、数据库、模型配置和主动留空项均保留。不要用示例替换整份本机配置；填写配置不会启用渠道，两个数据库开关默认关闭，由产品管理员在“开发者中心 → 参数台 → 管理员登录设置”分别保存。
+
+普通 `npm run dev` 把 `.env.local` 解析后注入 API，文件值覆盖同名 shell 变量；直接运行 Go/API 二进制必须由进程管理器注入环境。固定运行控制器会转交已审监督器，须由原维护窗口更新实际运行配置，不能以修改 `.env.local` 代替部署。`dev:test` 会清除最终子进程环境中的验证码发送配置，避免继承真实外发渠道。详细加载、密钥轮换、加密端口和短信转发响应合同见[登录设计与配置](../docs/design/2026-10-26-email-phone-login.md#配置示例与加载路径)。
+
+合成验收运行 `npm run test:auth-synthetic`，使用本轮独占 Docker 数据库和本地 TLS 邮件/HTTPS 短信接收器，不需要正式发送凭据；报告留在被忽略的 `.local/auth-synthetic/`。它不会更新主台服务，也不证明真实邮箱或短信到达，运行前置条件和浏览器模式见同一设计文档。
+
 ## 迁移
 
 生产环境把 schema 变更当成独立步骤：先在发布机或迁移 Job 里运行 `go run ./cmd/migrate`（或编译后的 `migrate` 二进制，工作目录能读到 `backend/migrations`，或设置 `ORAFO_MIGRATIONS_DIR`），再启动 API / worker。API 与 worker **默认不再执行迁移**，启动时只读核对目录中每个完整迁移文件的账本与内容证明；最高号相同不能代替完整性。缺项、缺校验和、内容不符或未知账本项均拒绝启动，并要求先由操作者显式核对迁移。只接受代码中固定的已知别名与发布校验和证明，不按数字前缀猜别名，不在启动检查中补账或执行 SQL。

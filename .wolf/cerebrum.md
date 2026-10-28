@@ -14,7 +14,13 @@ budget_tokens: 2000
 
 ## User Preferences
 
-- 2026-10-28，R-1026-05主页统一纠正：用户原话“感觉很主页样式相差太大了 页面统一性做的不够好 怎么办”。六页不能把各有特色做成六套皮肤；现有主页为视觉权威，直接共用bg/surface/text/line/seal、圆角和字体，特色留在目录、阅读、计量、身份和管理结构。会员局部金色和所选个人菜单保持，同号继续、不标被改口。九CSS等源码已在主线2b121c68；10-28实页六页与主页字体/面层一致，仍待用户视觉认可。实际服务和源码已被其他任务推进，旧5ad sidecar只证明10-27八CSS发布，不作当前整包版本；不能用旧674保护或旧IAB另一身份的知识记录覆盖当前qianye空库，不跨origin迁草稿或登录。后来新开同origin localhost标签已正常显示191知识条目，不能由旧错误标签或仅::1监听推断IAB当前必失败；安全区旧API404单列。保原业务、知识许可、权限、费用/采用/unknown，首份文档8517f8f0已正常推送并双ref回读。
+- [2026-10-28] R-1028-01：用户明确要求按方案实际开发，完整接通多标签、保稿、服务端提示词编译与真实生成，认真前后端验证后提交主分支并更新本机页面；不能再只交设计。保原功能数据，actual候选从最新实际运行源窄叠，不拿canonical整包覆盖私有部署。
+
+- [2026-10-28 R-1026-09继续] 用户原话“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。旧496ba/schema138缺路由是修前快照；唯一CLI维护方已接入83333f4b/Go1.26.10/schema140，原UI不改而GET404真实恢复，不能靠伪200/吞404为空。双地址匿名methods200、contacts401；本人refresh/fresh DOM与源成功200分支组合验收，不冒独立认证HTTP抓包、不取Cookie。维护方保全/两段稳定14样本与根直接GET/页面证据分别归因；email/phone仍false，不发真实码或改绑定/管理员配置，保数据/Run/unknown。R05该404边界已解除，旧失败留历史，static最终前端/商业验收和最终main回读另列，不新号或冒全部平台完成。
+
+- [2026-10-28 R-1026-09继续] 用户原话“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。旧496ba/schema138缺路由是修前快照；唯一CLI维护方已接入83333f4b/Go1.26.10/schema140，原UI不改而GET404真实恢复，不能靠伪200/吞404为空。双地址匿名methods200、contacts401；本人refresh/fresh DOM与源成功200分支组合验收，不冒独立认证HTTP抓包、不取Cookie。维护方保全/两段稳定14样本与根直接GET/页面证据分别归因；email/phone仍false，不发真实码或改绑定/管理员配置，保数据/Run/unknown。R05该404边界已解除，旧失败留历史，static最终前端/商业验收另列；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史，不新号或冒全部平台完成。
+
+- 2026-10-28，R-1026-05主页统一纠正：用户原话“感觉很主页样式相差太大了 页面统一性做的不够好 怎么办”。六页不能把各有特色做成六套皮肤；现有主页为视觉权威，直接共用bg/surface/text/line/seal、圆角和字体，特色留在目录、阅读、计量、身份和管理结构。会员局部金色和所选个人菜单保持，同号继续、不标被改口。九CSS等源码已在主线2b121c68；10-28实页六页与主页字体/面层一致，仍待用户视觉认可。实际服务和源码已被其他任务推进，旧5ad sidecar只证明10-27八CSS发布，不作当前整包版本；不能用旧674保护或旧IAB另一身份的知识记录覆盖当前qianye空库，不跨origin迁草稿或登录。后来新开同origin localhost标签已正常显示191知识条目，不能由旧错误标签或仅::1监听推断IAB当前必失败；此前安全区404已由R09后续实际恢复，旧时点保历史。保原业务、知识许可、权限、费用/采用/unknown，首份文档8517f8f0已正常推送并双ref回读。
 
 - [2026-10-28] R-1028-01：设定器多个标签要逐项想清含义、人物/时空/主辅归属、提示词、前后端和下游怎么做；只拼词不算语义实现。普通单场、专业修稿复验、正式采用与媒体制作分列，未接新合同只定规则。
 
@@ -1523,9 +1529,19 @@ budget_tokens: 2000
 
 - [2026-10-27 R08生命周期] 关闭后重开不能只按账号scope判旧回调；每个open lifetime须独立frame和Dialog primitive。退休root/saved-close不能关后继，当前pending仍可关闭。受控两红绿不等于自然复现Linux失败。PG真实等待专项独立调用保原3m与33/0skip总门，不以扩超时掩容量。
 
+- [2026-10-28 R-1028-01实施] 设定器正式编译必须固定完整原稿/人物和真实对话前缀，旧Run保原goal/system不按当前编译器重算。私有草稿与正式brief/Run/采用回执不同平面，不能随项目分支复制；apply的固定revision1必须用原command隔离namespace，另测同脚本连续两次新Run。普通写作旧回调签名/恢复事件保兼容，setter专属扩展不能污染旧链。
+
+- [2026-10-28 R-1028-01完整App] 两个UI入口可持有相同canvas草稿scope，迁移/提交须按conversationDraftScopeKey去重；设定器固定指令不能capture或清掉普通输入。typed一场合同不套普通outline章保护，general模式不带screenwriter task。本地auth_scope_changed401和成功2xx坏JSON都可能隐藏已提交写，必须保原ID待核对。
+
 - [2026-10-28 R08投递] ctx.Err()==nil不证明Deadline尚未到。发送入口/派发前核实际deadline，保持发送后unknown，不以sleep、延时等待context回调或重试来修取消测试；真实发送通道默认仍关。
 
 
 - [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
 
 - [2026-10-28 R09/R19] Activity保留DOM不保留effect；同scope回显不能清dirty设置或偷偷换成最新CAS revision，未完成read才补读。外层HTTP await围栏不足以覆盖内部authRecovery，caller须传window-current给新assertCurrent，未知POST与已明确401拒绝分开。原help25严格保稿/零写断言应随真实bootstrap/target草稿和控件维护，不能为绿忽略PUT或删缺失入口。sourceCommit必须实际含成果，开工祖先另记；并发fetchCAS目标已相同须独立核ref，不删锁/强推。
+
+- [2026-10-28 R-1028-01收口] 全App回归必须冻结全部真实构建输入，含packages/cli identity与锁，不能只pin几个组件或静默跳过不存在模块。实际Goal是JSON合同，预览人话不作为逐字证据。合大buglog须预留exec输出缓冲；投影冲突先取最新主线snapshot作ID种子再由合后来源重生，不向已stage的merge再索取stage3。
+
+- [2026-10-28 R-1026-09] 普通dev读取backend/.env.local后在最终processEnv合并shell，测试AUTH隔离必须放在这一步之后，否则shell渠道可再次进入。固定dev-runtime-controller在env读取前转监督器，改.env.local不代表实际API配置变化；配置空示例只追加缺失项，保原数据库/模型/密码字节与主动空值。
+
+- [2026-10-28 R09 synthetic cleanup] Synthetic resource ownership includes the original Docker context/local endpoint/engine ID plus exact resource IDs and labels. Filesystem containment requires real paths and ordinary inode-checked files; hold the private FD instead of unlinking a replaceable path. Internal Docker networks do not supply host publication; default native checks need no host port, explicit UI serve uses its own bridge and only loopback publication. All sender targets and temporary CA trust stay inside the independent synthetic command, never product flags.

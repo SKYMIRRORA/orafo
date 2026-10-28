@@ -100,6 +100,9 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 	if e = checkProjectProduction(ctx, tx, run.Scope); e != nil {
 		return e
 	}
+	if e = r.checkScriptSetterTx(ctx, tx, run); e != nil {
+		return e
+	}
 	if e = lockReferenceFence(ctx, tx, run); e != nil {
 		return e
 	}
@@ -188,6 +191,7 @@ func scanRun(row rowScanner) (Run, error) {
 		return r, e
 	}
 	r.AgentMedia = saved.AgentMedia
+	r.ScriptSetter = saved.ScriptSetter
 	r.ImageBatch = saved.ImageBatch
 	r.ContextPolicy = saved.ContextPolicy
 	r.CouncilReportID = saved.CouncilReportID
@@ -703,6 +707,12 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	if !reflect.DeepEqual(current.AgentMedia, run.AgentMedia) {
 		return false, agentMediaError("BINDING_CONFLICT", "原岗位媒体绑定不能被替换")
 	}
+	if !reflect.DeepEqual(current.ScriptSetter, run.ScriptSetter) {
+		return false, &RuntimeError{"SCRIPT_SETTER_BINDING_CONFLICT", "原设定绑定不能被替换"}
+	}
+	if e = validateSetterAttempt(current, a); e != nil {
+		return false, e
+	}
 	if !reflect.DeepEqual(current.ImageBatch, run.ImageBatch) {
 		return false, imageBatchError("IMAGE_BATCH_BINDING_CONFLICT", "原批次绑定不能被替换")
 	}
@@ -782,6 +792,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	}
 	// Project aggregate lock precedes entity locks, matching domain commands.
 	if e = checkProjectProduction(ctx, tx, current.Scope); e != nil {
+		return false, e
+	}
+	if e = r.checkScriptSetterTx(ctx, tx, current); e != nil {
 		return false, e
 	}
 	if e = checkFilmContinuityAttemptTx(ctx, tx, current, a); e != nil {

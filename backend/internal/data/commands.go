@@ -108,6 +108,16 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 			return result, e
 		}
 	}
+	// This optional profile guard runs under the ordinary project/command locks,
+	// before generic replay. It prevents a different endpoint's command with the
+	// same UUID being misreported as an atomic setter application.
+	if guard, ok := profile.(interface {
+		guardReplay(context.Context, pgx.Tx, Principal, domain.Command) error
+	}); ok {
+		if e = guard.guardReplay(ctx, tx, p, c); e != nil {
+			return result, e
+		}
+	}
 	semantic := c
 	if isNovelEpisodeCommand(c.Type) {
 		semantic.Payload, e = domain.DecodeNovelEpisodeCommand(c.Type, c.Payload)

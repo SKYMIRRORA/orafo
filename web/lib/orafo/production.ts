@@ -117,6 +117,12 @@ export class ProjectProduction {
     return this.changes;
   }
 
+  scriptSetterCharacters() {
+    if (!this.sourceSnapshot || this.sourceSnapshot.project.id !== this.deps.projectId) return [];
+    return this.sourceSnapshot.entities.filter(row => row.type === "character" && Number.isSafeInteger(row.revision) && row.revision > 0)
+      .map(row => ({ id: row.id, title: row.title, revision: row.revision }));
+  }
+
   setSnapshot(snapshot: Snapshot) {
     if (this.disposed) return;
     this.sourceSnapshot = structuredClone(snapshot);

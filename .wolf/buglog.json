@@ -816,8 +816,8 @@
         "local-tooling",
         "merge"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-26T08:48:27.372Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T09:21:10.479Z"
     },
     {
       "id": "r09-doc-sync-source-anchor-20261026",
@@ -1722,8 +1722,8 @@
         "verification",
         "integration"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-25T18:02:12.364Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T09:21:10.479Z"
     },
     {
       "id": "project-team-help-activity-replay-20261026",
@@ -22678,15 +22678,15 @@
       "error_message": "Incoming1fa Source quality adds contact-auth Playwright without building its isolated HTML bundle; clean CI would serve404 while /ready returns200.",
       "file": ".github/workflows/code-quality.yml",
       "root_cause": "npm build creates web/dist, but contact-auth.server serves .local/contact-auth/build. No preceding workflow step built that separate fixture.",
-      "fix": "Build node e2e/contact-auth.build.mjs immediately before unchanged Playwright command. Verified absent owned output/idle5349 before build; new1914module build, ready200 and actualHTML200/387bytes match fresh file. Original17browser pass8.4s with0skip/retry onWindows Edge; Linux awaits finalCI. No product/assertion/permission changes.",
+      "fix": "Build node e2e/contact-auth.build.mjs immediately before unchanged Playwright command. Verified absent owned output/idle5349 before build; new1914module build, ready200 and actualHTML200/387bytes match fresh file. Original17browser pass8.4s with0skip/retry onWindows Edge; Linux awaits finalCI. No product/assertion/permission changes. 10-28 direct Playwright invocation on a clean worktree repeated the missing fixture build: all17 failed at HTML navigation before product assertions. Preserved results-missing-build-20261028, added npm test:contact-auth with an explicit build-first command; unchanged17 cases passed18.8s. Existing CI build step remains untouched.",
       "tags": [
         "R-1021-09",
         "CI",
         "fixture",
         "contact-auth"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T06:22:39.017Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T07:23:36.461Z"
     },
     {
       "id": "cli-window-guard-pg18-security-nonce-20261027",
@@ -23047,6 +23047,454 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "contact-auth-live-old-binary-routes-404-20261028",
+      "timestamp": "2026-10-28T07:23:36.461Z",
+      "last_seen": "2026-10-28T08:45:18.482Z",
+      "error_message": "Personal center GET /api/v1/auth/contacts and /auth/methods return404 through direct API and5173 although source implements them.",
+      "file": "runtime API496ba2d039b2 versus backend/internal/httpapi/contact_auth.go and SQL140",
+      "root_cause": "Live health/build and exact historical source prove API496 predates contact routes; current source and served frontend already contain them. Live schema head138 is also before required contact tables140. Health200 alone is insufficient proof of feature compatibility.",
+      "fix": "The exclusive CLI maintenance owner completed full backup/owned139140 verification and upgraded API to83333f4b5180, Go1.26.10, schema140/359tables/124ledger. Preservation report verified17081 original rows and122 prior ledger records unchanged; persisted settings were independently read-only false/false revision1. Both actual direct API and5173 proxy canaries now return public methods200 and anonymous contacts401, not404. The original same-user IAB account refresh and fresh reload read real unbound/disabled states with no404 or overflow; authenticated HTTP200 is inferred from the fixed successful handler and real DOM, not claimed as a separate captured network log. Old Vite HMR error is retained; fresh reload new console errors empty. No real code-send, bind/settings/register/model writes by this task. Canary23/helper13/isolated17 pass; original missing-build17 navigation failures retained and explicit build-first runner added. Final static/R25/business and other-machine acceptance remain separate.",
+      "tags": [
+        "R-1026-09",
+        "runtime-source-mismatch",
+        "contacts",
+        "verified-live-read"
+      ],
+      "occurrences": 1
+    },
+    {
+      "id": "contact-repair-document-proof-validation-20261028",
+      "timestamp": "2026-10-28T07:27:51.921Z",
+      "last_seen": "2026-10-28T07:27:51.921Z",
+      "error_message": "features build rejected changed frozen account-row anchor D-BASE-004; plan validation rejected pending visibility missing observedAt.",
+      "file": "docs/design/feature-details-foundation.json and docs/development/plan.json",
+      "root_cause": "Updating the account module row requires synchronizing its exact original-source anchor. A visibility object has a complete observation contract and cannot be used as a future placeholder.",
+      "fix": "Reanchored only D-BASE-004 to the unique current account row, preserving its ID/meaning/progress; removed premature visibility until actual observation. Rebuilt 124 modules/130 requirements/864 details/382 relations and passed features/plan validation without weakening either validator.",
+      "tags": [
+        "R-1026-09",
+        "documentation-validation"
+      ],
+      "occurrences": 1
+    },
+    {
+      "id": "contact-repair-private-identity-probe-esm-20261028",
+      "timestamp": "2026-10-28T08:50:47.266Z",
+      "last_seen": "2026-10-28T08:50:47.266Z",
+      "error_message": "ERR_AMBIGUOUS_MODULE_SYNTAX in private Node identity collector combining require and top-level await.",
+      "file": "private inline live-after identity capture",
+      "root_cause": "The ad hoc collector mixed CommonJS require with top-level await before making any HTTP request.",
+      "fix": "Used an explicit ES module import; the subsequent real health/version GET succeeded and saved83333f4b/head140 identity. No product source change or relaxed endpoint validation.",
+      "tags": [
+        "R-1026-09",
+        "private-validation-tooling"
+      ],
+      "occurrences": 1
+    },
+    {
+      "id": "contact-test-profile-inherited-live-env-20261028",
+      "error_message": "dev:test inherited live ORAFO_AUTH_* from shell and backend/.env.local despite model mocks.",
+      "file": "scripts/dev.mjs; scripts/lib/contact-auth-config.mjs",
+      "root_cause": "Test profile only cleared model-provider variables, and final process.env merge could reintroduce authentication sender settings.",
+      "fix": "Isolate every ORAFO_AUTH_* after final shell/file merge and force empty OTP secret. Config/guard regressions verify inherited current/future variables are blank while source env stays unchanged.",
+      "timestamp": "2026-10-28T08:54:57.980Z",
+      "tags": [
+        "R-1026-09",
+        "config",
+        "synthetic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:54:57.980Z"
+    },
+    {
+      "id": "contact-config-release-projection-pending-20261028",
+      "error_message": "check-release.test.mjs rejected stale feature projections while current R09 documentation was being updated.",
+      "file": "scripts/check-release.test.mjs; docs/design/feature-details-foundation.json",
+      "root_cause": "Source documentation changed during parallel work before the required features build/check step.",
+      "fix": "Keep original red log .local/contact-config-regressions.log. Regenerate projections from final authoritative documents and rerun the unchanged release check; do not relax checker.",
+      "timestamp": "2026-10-28T08:54:57.980Z",
+      "tags": [
+        "R-1026-09",
+        "config",
+        "synthetic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:54:57.980Z"
+    },
+    {
+      "id": "contact-synthetic-cleanup-path-redirection-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Synthetic cleanup could follow a directory junction when clearing private.json.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Lexical path containment did not prove filesystem identity.",
+      "fix": "Validate ordinary real directories/files and bigint inode/device identity; hold a verified file descriptor and clear it only after owned runtime removal. Windows junction tests preserve outside bytes; independent re-review closed P2.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-synthetic-cleanup-docker-authority-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Changing Docker context could falsely report owned runtime removed and discard control credentials.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Resource metadata did not bind context, local endpoint and engine ID; cleanup could inspect another engine.",
+      "fix": "Record and compare original local context/endpoint/engine ID before cleanup; pin all Docker calls including exec to the explicit context. Refuse remote endpoints and identity changes, preserving private control. Three authority regressions pass; independent review closed P2.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-synthetic-docker-initial-probes-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Initial four synthetic runtime probes failed before sending any codes.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Docker internal networks do not expose the requested host publication; the initial temporary executable placement also needed an owned writable layer.",
+      "fix": "Default verification uses internal network without published ports. Explicit browser serve uses one host-loopback publication on its own bridge; both transports still target container loopback. Copy and SHA-check executable in the owned container layer. Preserve all four failed reports, each zero delivery and owned cleanup; final 14 native checks and seven normal App flows pass.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-doc-index-new-template-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "docs:check reported the new configuration example missing before it entered the Git index.",
+      "file": "scripts/check-docs.mjs; backend/auth-login.env.example",
+      "root_cause": "The link validator intentionally checks tracked Git paths; the new example was still untracked.",
+      "fix": "Explicitly stage the reviewed inert example, then rerun unchanged docs:check. Keep index-based contract; no ignore or checker relaxation.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-go-path-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "CLI route compilation initially failed with spawn go.exe ENOENT.",
+      "file": "scripts/lib/cli-route-probe.mjs",
+      "root_cause": "The shell PATH did not include the installed Go1.26.10 toolchain.",
+      "fix": "Set command-local PATH to the existing versioned toolchain; actual registered route/catalog check817, new Go command tests and full Go build pass. Product source unchanged.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-merge-identity-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Normal merge preflight lacked a committer identity.",
+      "file": "Git command",
+      "root_cause": "The isolated worktree has no default identity; command-local identity on the prior commit does not persist.",
+      "fix": "Repeat the authorized normal merge with the existing project identity scoped to that command. Do not modify global config; preserve all incoming records and history.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-shared-anonymous-probe-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Final read-only shared API/web canaries received no response from 127.0.0.1:8790 and localhost:5173.",
+      "file": "scripts/check-contact-auth.mjs; docs/handoffs/R-1026-09-email-phone-login.md",
+      "root_cause": "Current shared runtime connectivity was unavailable in this probe; exact external lifecycle cause is not established.",
+      "fix": "Preserve the incoming maintainer08:37 recovery evidence as its own timestamp and record this current not_received result separately. Do not relabel as404, start/stop shared processes or claim the new UI is deployed. Isolated native14 and normal App7 remain independently proven.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-ui-package-merge-window-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Owned Vite observed temporary package.json conflict markers during the normal mainline merge.",
+      "file": "package.json; .local/contact-auth/real-ui-20261028",
+      "root_cause": "The frontend process started while the root was resolving a package-script merge.",
+      "fix": "Resolve scripts by preserving both sides and all source tests, then keep runtime dependencies frozen for the normal App run. The same run recovered before login and completed all seven checks; preserve Vite diagnostics, no product assertion weakened.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-feature-merge-generated-seed-20261028",
+      "timestamp": "2026-10-28T09:17:56.585Z",
+      "error_message": "features:build cannot parse snapshot.json while that generated file contains normal merge conflict markers.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "Generator reads its previous JSON snapshot before overwriting generated output.",
+      "fix": "Seed only the generated snapshot with complete validated incoming JSON from index stage3, then rebuild all four projections from authoritative merged documents. Keep64MiB explicit output bound and verify process status/error before parsing.",
+      "tags": [
+        "R-1026-09",
+        "merge",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:17:56.585Z"
+    },
+    {
+      "id": "r102801-semantics-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Six typed semantic contract mismatches initially failed independent fixtures.",
+      "file": "web/lib/orafo/script-setter-v2.ts",
+      "root_cause": "Browser and Go normalization or scope rules diverged.",
+      "fix": "Match server semantic sorting, role distinct limits, separate era dimensions and explicit scoped visual accents.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-draft-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "StrictMode dispose/restart, empty-draft saved notice and optional undefined ACK equality failed.",
+      "file": "web/lib/orafo/script-setter-draft.ts",
+      "root_cause": "Client lifetime and semantic ACK rules did not match React dev lifecycle and JSON wire omission.",
+      "fix": "Reactivate start; report empty separately; compare semantic optional object values, retaining array order.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-prepared-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "A failed durable marker could be treated as dispatched before a Run POST.",
+      "file": "web/lib/orafo/script-assistant.ts",
+      "root_cause": "dispatched was set before awaited onRunPrepared persistence.",
+      "fix": "Set dispatched only after durable hook and fresh scope/signal checks.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-legacy-callback-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Full Web regression had seven ordinary writer callback failures.",
+      "file": "web/lib/orafo/script-assistant.ts",
+      "root_cause": "v2 error argument and resume started notification changed old callback contracts.",
+      "fix": "Limit both callback extensions to the explicit scriptSetter branch;85 relevant tests and full4740 passed.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-apply-receipt-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "A response with a mismatched inner result.branchId was accepted.",
+      "file": "web/lib/orafo/script-setter-client.ts",
+      "root_cause": "Outer scope validated but inner canonical command result branch was not checked.",
+      "fix": "Validate optional result.branchId against original branch;retain durable original operation on mismatch.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-temporary-refusal-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "ApplicationJournal permanently refused 401/403/429, nine recovery tests failed.",
+      "file": "web/lib/orafo/script-setter-application.ts",
+      "root_cause": "Temporary known no-write refusals were indistinguishable from permanent source conflicts.",
+      "fix": "Record bounded temporary status;explicit action GET first, only definite404 permits same-ID POST after pending marker;unknown/pending remain GET-only.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-successive-apply-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Second valid Run application failed SQLSTATE23505.",
+      "file": "backend/internal/data/script_setter_apply.go",
+      "root_cause": "All apply records used empty namespace and revision1 within the same scope unique key.",
+      "fix": "Namespace apply receipt by its original command UUID;real PG successive/parallel/original-receipt regressions pass.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-same-document-fixture-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Second apply fixture triggered no changes to submit after unique-key fix.",
+      "file": "backend/internal/harness/script_setter_test.go",
+      "root_cause": "The synthetic provider returned identical documents for both successful Runs.",
+      "fix": "Return distinct real second candidate in the fixture;keep canonical no-op rejection.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-app-draft-copy-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Real App preview and brief succeeded but zero Run POST; new topic draft conflict.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "The canvas and script handles shared the same draft scope; setter instruction was captured twice as ordinary input.",
+      "fix": "Deduplicate migration and ordinary capture by conversationDraftScopeKey;setter never captures or clears ordinary drafts.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-app-general-task-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Real App Run creation returned400 NODE_CONVERSATION_REQUEST_INVALID.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "Setter general mode inherited original screenwriter task.",
+      "fix": "Omit professional task for explicit setter calls;ordinary path retains original task.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-app-second-scene-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Real second scene Run succeeded but no apply; client changed document to null.",
+      "file": "web/lib/orafo/script-assistant.ts",
+      "root_cause": "Old outline chapter protection was applied to the typed whole scene Markdown contract.",
+      "fix": "Typed scene returns the strict parsed candidate;server successful Attempt and source/brief CAS remain authoritative;ordinary section protection unchanged.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-response-certainty-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Session guard synthetic401 and unreadable successful200/202 responses were classed as definite rejections.",
+      "file": "web/lib/orafo/script-setter-client.ts",
+      "root_cause": "HTTP wrapper reports local uncertainty using the original response status or auth_scope_changed.",
+      "fix": "Only actual4xx excluding auth_scope_changed is definite;preserve command/Run pending and GET-only recovery;111 independent tests passed.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-cast-prop-20261028",
+      "timestamp": "2026-10-28T09:21:10.479Z",
+      "error_message": "Existing-cast footer had no Workbench callback after typed UI migration.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "NodePrompt exposed onScriptFromCast but caller omitted actual original intent wiring.",
+      "fix": "Retain actual v1 call to tryNode(scriptId,script-from-cast);same scope/version/cast binding guards remain.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:21:10.479Z"
+    },
+    {
+      "id": "r102801-goal-assertion-20261028",
+      "timestamp": "2026-10-28T09:21:10.479Z",
+      "error_message": "Final full-App test expected a preview human label verbatim in actual Goal.",
+      "file": "e2e/script-setter-full.mjs",
+      "root_cause": "Test confused preview wording with server compiled JSON evidence.",
+      "fix": "Parse actual Goal JSON and assert exact brief/person/era/structure/20-scene/original body;two full real writes and full source freeze pass.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:21:10.479Z"
+    },
+    {
+      "id": "r09-final-detail-loop-key-20261028",
+      "timestamp": "2026-10-28T09:38:33.036Z",
+      "error_message": "Ignored final detail cleanup failed its prewrite stale-text assertion.",
+      "file": ".local/final-current-detail-cleanup.mjs",
+      "root_cause": "Helper iterated operations/details instead of actual items.",
+      "fix": "Read schema key and iterate items; no partial source write before assertion; regenerate projections.",
+      "tags": [
+        "integration",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:38:33.036Z"
+    },
+    {
+      "id": "r09-merge-command-identity-20261028",
+      "timestamp": "2026-10-28T09:38:33.036Z",
+      "error_message": "Normal merge preflight refused missing committer identity.",
+      "file": "git merge",
+      "root_cause": "Commit command used explicit identity but following merge omitted the same -c options.",
+      "fix": "Reran merge with required scoped skymirrora/hrqqianye identity; no global config/history changes.",
+      "tags": [
+        "integration",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:38:33.036Z"
+    },
+    {
+      "id": "r09-merged-ledger-duplicate-20261028",
+      "timestamp": "2026-10-28T09:39:13.502Z",
+      "error_message": "Feature projection rejected duplicate R-1026-09 after normal merge; Node release test also failed on the stale projection.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "Text conflict preservation concatenated old and new current R09/R07 table rows instead of selecting current fields.",
+      "fix": "Keep incoming later R09 runtime/synthetic row and root latest R07 row once; regenerate/check projections, then rerun full npm with original release guard.",
+      "tags": [
+        "integration",
+        "documentation",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:39:13.502Z"
     }
   ]
 }
