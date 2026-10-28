@@ -153,7 +153,7 @@ func (s *Service) Send(ctx context.Context, method, address, code, purpose strin
 	if ctx == nil {
 		return ErrInvalidRequest
 	}
-	if ctx.Err() != nil {
+	if deliveryContextEnded(ctx) {
 		return ErrDeliveryFailed
 	}
 	if ready, _ := s.Ready(method); !ready {
@@ -164,6 +164,9 @@ func (s *Service) Send(ctx context.Context, method, address, code, purpose strin
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
+	if deliveryContextEnded(ctx) {
+		return ErrDeliveryFailed
+	}
 	if method == "phone" {
 		if !phone.MatchString(address) {
 			return ErrInvalidRequest
@@ -175,6 +178,16 @@ func (s *Service) Send(ctx context.Context, method, address, code, purpose strin
 		return ErrInvalidRequest
 	}
 	return s.sendEmail(ctx, address, code, purpose)
+}
+
+func deliveryContextEnded(ctx context.Context) bool {
+	if ctx.Err() != nil {
+		return true
+	}
+	// A socket deadline can expire before the context cancellation callback runs.
+	// Refuse dispatch by the actual deadline even during that scheduling interval.
+	deadline, ok := ctx.Deadline()
+	return ok && !time.Now().Before(deadline)
 }
 
 func (s *Service) sendSMS(ctx context.Context, address, code, purpose string) error {

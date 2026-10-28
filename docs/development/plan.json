@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T03:32:08.141Z",
+  "updatedAt": "2026-10-28T07:32:25.539Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2053,6 +2053,14 @@
       "reviewedAt": "2026-10-27T10:05:00.000Z",
       "reason": "该 tip 相对主线只多出本地文字配额围栏。26fdfa55 已摘进主线；并行提交里的其余文档和合并父本已由更新的主线覆盖，不整包重放。",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/login-binding-404-20261028",
+      "commit": "eca748b7a4b8f32b0c4ce1f87b04e6f98cbcb5a7",
+      "disposition": "retain",
+      "reason": "新并行任务仅新增check-contact-auth脚本/夹具及package命令，尚未整合其部署/文档收口。原负责人继续处理；本轮仅确认三文件范围，不冒代码深审/实际API已验、不接管共享服务，不整包合入。后续HEAD前进须重新核。",
+      "reviewedAt": "2026-10-28T07:32:25.539Z",
+      "handoff": "docs/handoffs/R-1026-08-user-management.md"
     }
   ],
   "tasks": [
@@ -2183,34 +2191,38 @@
       "state": "active",
       "owner": "本次六页UI设计任务",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/account-card-pages-20261027",
+      "branch": "refs/heads/codex/home-style-unity-20261028",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "六页按用途独立设计及知识库文库索引已完成，源码0497da2c正常主线交付并双ref回读；本机1d09d812已实核六页，用户视觉待评阅。文档回执D沿正常Git历史，不把本机兼容overlay当整包API部署。 本轮合后三条只读UI再验已过，随D2登记两机源码接收。",
-      "updatedAt": "2026-10-27T03:46:53.754Z",
-      "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
+      "nextAction": "六页已接主页配色、字体、表面与圆角，布局按用途保留；9CSS/测试/overlay已由主线2b121c68接收。10-28 Chrome默认2048宽六页实看及HTTP8CSS核对完成；当前源已受其他任务推进，5ad仅旧窄发布metadata。同origin IAB新标签已实见191知识条目并保留预览；独立IPv4探针和原监督器维护仍归CLI，用户视觉待评阅；本轮文档8517f8f0已推master与任务分支并双ref回读；用户视觉与双机接收另记，不回覆盖现运行源。",
+      "updatedAt": "2026-10-28T06:57:08.604Z",
+      "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
       "visibility": {
         "required": true,
         "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-        "sourceCommit": "0497da2cb94a3c69ed2394148e4ad19ea48deabf",
-        "observedAt": "2026-10-27T03:22:12.381Z"
+        "sourceCommit": "2b121c6820a4ba17e573b285a139579944af71ef",
+        "observedAt": "2026-10-28T06:57:08.604Z"
       },
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "deliveryCommit": "8517f8f005f37499371b4eb4683bbc03fade9cc1"
     },
     {
       "id": "native-writing-bridge",
       "requirement": "R-1026-02",
-      "state": "completed",
-      "owner": "本轮智能体闭环开发",
+      "state": "active",
+      "owner": "智能体整链验收，CLI唯一共享发布",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/integrate-writing-plan-20261027",
+      "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "本轮专业方案→原生正文/复验/CAS工程闭环已完成并实际交付GitHub；共享主站兼容部署（含139/相容配置）、商业模型品质、其他专业媒体及通用调度继续按原独立范围处理。源码交付不代表共享页面已生效，不代写另一台电脑已接收。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
-      "updatedAt": "2026-10-27T04:33:59.406Z",
+      "nextAction": "10-28用户授权主站部署、保功能数据及方案到原稿采用整链验收，并授权协调CLI/R07。保原源码交付9b622/D01c8；从eec2d815冻结候选，CLI唯一共享生命周期/139与140显式迁移/apply。先完整备份恢复预演、保实际前端与原Run/unknown/账本，再主站验证；真实App/API/PG隔离测试并行，商业模型须按精确报价确认。另一实体电脑ACK/其他专业媒体/自动调度仍独立待证。",
+      "updatedAt": "2026-10-28T06:53:20.000Z",
       "sourceCommit": "9b622e9b38a8887ea2c53c3bb0899a87870af28e",
       "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485",
+      "visibility": {
+        "required": true
+      },
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2356,9 +2368,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "R08源757与全量迁移证明源c5e已随D71460578正常atomic交付master/任务分支并精确双ref回读。最后文档回执提交的Source/Features CI待实查；用户管理共享可见、用户评阅与另一实体机ACK仍分列，不能由代码交付推定。 E后端被新x/net公告阻断，PG33尚未执行；本地依赖修复已扫描/构建通过，须等新源码CI33全部真实过。",
-      "updatedAt": "2026-10-28T03:32:08.141Z",
-      "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
+      "nextAction": "最新聚合源4ff（含9c49/757/c5e/依赖F）与完整任务记录4271364d已本地冻结，正常交GitHub master/任务分支后精确双ref及Source/Features/watch终态实查。I PG33/0skip与Linux19+6实过但末项投递deadline失败，已两确定性红绿修、全投递包10top48sub/关键各100次/Go build/817目录核过。新CI必须完整33及后续投递、双平台与Linux19+6成功，不借I旧绿；共享可见、视觉和另一实体机ACK仍分列。",
+      "updatedAt": "2026-10-28T07:30:56.587Z",
+      "sourceCommit": "4ff20972f557ab1f401ba4e2a028fcfecaf492ea",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
@@ -2367,7 +2379,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
+      "deliveryCommit": "4271364dd6fa5530e8d7a23e41151db90c04775f"
     },
     {
       "id": "email-phone-login",
@@ -2432,6 +2444,20 @@
       "reviewBy": "2026-10-29T03:12:04.594Z",
       "sourceCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a",
       "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
+    },
+    {
+      "id": "script-setter-system-design",
+      "requirement": "R-1028-01",
+      "state": "completed",
+      "owner": "Codex剧本设定器系统设计",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/script-setter-system-design-20261028",
+      "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
+      "nextAction": "仅本轮系统设计完成：逐项标签语义、提示词、前后端版本/保稿/原Run恢复及制作继承已交付；实现按A+B纵向切片接续，v2仍只定规则。原未提交v1、业务WIP与共享服务保持；专业空稿初始化、真实生成语义、部署与用户视觉不冒验。另一机源码接收待其自行核对。",
+      "updatedAt": "2026-10-28T07:12:33.871Z",
+      "reviewBy": "2026-11-04T07:07:41.069Z",
+      "sourceCommit": "333d0c7e9cd1411f0d3a9cd937c5545b672018b1",
+      "deliveryCommit": "f932424e0616222adf00d727008ad329e33fe83f"
     }
   ]
 }

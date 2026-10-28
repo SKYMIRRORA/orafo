@@ -22746,6 +22746,279 @@
         "public-errors",
         "privacy"
       ]
+    },
+    {
+      "id": "drama-coordinator-single-call-limit-applied-to-aggregate-20261028",
+      "timestamp": "2026-10-28T07:38:05.000Z",
+      "error_message": "After four actual App professional generations at 4096 output tokens per call, the same plan rejected native episode.revise admission with DRAMA_PLAN_LIMIT even though the approved call allocation was within32.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "The non-executing drama parent sums the per-call ceilings of explicitly admitted generations, including replaced generations. It incorrectly validated this aggregate through Budget.Validate, whose16384 limit belongs to a single provider call. Old HTTP/PG fixtures used1024 per generation and did not reach the defect; mocked App replies did not execute this parent admission.",
+      "fix": "Use a dedicated drama coordination allocation validator only at existing-plan admission. Keep the original scalar bounds, zero media, total32 steps and bounded aggregate of approved steps times16384; retain Budget.Validate, child eight-step admission and exact per-item approvals. Real PG red then3top10sub green proved fifth/sixth admissions, unchanged four original Runs, idempotent same-command replay, original-child dispatch through pause/resume/Reconcile and rejection past32. Full actual App recovery and fresh six-stage validation are tracked separately.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "budget",
+        "original-identity"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:38:05.000Z"
+    },
+    {
+      "id": "writing-bridge-report-selector-mobile-intrinsic-width-20261028",
+      "timestamp": "2026-10-28T07:30:19.000Z",
+      "error_message": "The real ordinary App/API/PG professional review report overflowed its content region at 390 and 320 pixels after the fourth professional generation.",
+      "file": "web/components/canvas/drama-rework-panel.css",
+      "root_cause": "A long real review summary gave the native select an intrinsic width of 517 pixels. The dialog fit the viewport, but its body scrolled to 533 pixels while its available widths were 388 and 318.",
+      "fix": "Constrain only the professional action select with width:100%, min-width:0 and max-width:100%. Preserve complete reports and the original plan/Run identities. Rebuilt actual-source candidate passed body scroll/client width equality at 1440, 390 and 320; screenshots and original geometry red are retained. Native adoption remained blocked by a separate parent allocation bug, so this layout result is not a whole-chain pass.",
+      "tags": [
+        "R-1026-02",
+        "real-app",
+        "responsive",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:30:19.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-supplier-contract-digest-20261028",
+      "timestamp": "2026-10-28T07:06:00.000Z",
+      "error_message": "The first real App/API/PG writing-bridge flow admitted its professional writer, but the isolated supplier rejected the first request with HTTP400 and the fixture exited.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The supplier parser assigned the task type but discarded inputDigest into the blank identifier, so its actual immutable-binding guard always rejected the request. Initial instrumentation counted only successful replies and retained only a sanitized error; the generic testAPI helper correctly dropped its own old schema, limiting the old failed run evidence to logs and frontend IDs.",
+      "fix": "Assign the actual task contract digest, count supplier POSTs on arrival including failures, capture exact local supplier rejection reasons and original Runtime rows, and use a new fixture-only explicitly owned database/schema helper that retains this fixture's schemas after exit. Preserve old red evidence; leave generic testAPI cleanup and all real role/tool/schema/adoption gates unchanged, then retest a new schema rather than relabeling old IDs as recovered.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "supplier",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:00.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-fixture-password-byte-cap-20261028",
+      "timestamp": "2026-10-28T06:56:32.654Z",
+      "error_message": "The first opt-in real HTTP writing-bridge browser fixture failed at auth/setup: password requires 10-72 bytes.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The fixture concatenated two 36-byte UUIDs with a separator, producing 73 bytes and violating the existing password limit before any account or model work was admitted.",
+      "fix": "Generate a 61-byte synthetic fixture password, retain the failed run1 JSONL, and restart the isolated schema through the unchanged actual authentication API. No product password rule was relaxed. A separate ready-only run2 was deliberately stopped with zero Runs/attempts/provider calls before reconfiguring a new evidence directory to match the proposed strict context budget; that incomplete run is not acceptance.",
+      "tags": [
+        "R-1026-02",
+        "browser-fixture",
+        "authentication",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T06:56:32.654Z"
+    },
+    {
+      "id": "r08-delivery-pointer-precedes-source-record-20261028",
+      "timestamp": "2026-10-28T07:06:42.124Z",
+      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
+      "file": "docs/development/plan.json",
+      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
+      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
+      "tags": [
+        "R-1026-08",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:42.124Z"
+    },
+    {
+      "id": "r08-lifecycle-inert-control-fixture-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
+      "file": "e2e/account-access-lifecycle.spec.ts",
+      "root_cause": "Radix correctly makes the background inert; the fixture control was intentionally outside the real modal.",
+      "fix": "Invoke that fixture button original DOM handler, preserving real modal behavior. Preserve draft failures separately; final fixed F source yields4 actual retired-callback failures and2 passing controls, current source6/6. No product/timeout relaxation.",
+      "tags": [
+        "R-1026-08",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:01:44.407Z"
+    },
+    {
+      "id": "r08-generated-merge-read-buffer-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "Owned merge resolver exceeded Node default child-process buffer reading the generated HTML; premature generator checks still saw conflict markers.",
+      "file": ".local/user-management-followup/resolve-8517.mjs",
+      "root_cause": "Generated projection exceeds1MiB default maxBuffer; later dependent shell commands were not gated on resolver success.",
+      "fix": "Bound the fixed-path Git read at16MiB, rerun the idempotent resolution and invoke each dependent regeneration/check only after preceding success. No source/remote/shared tree mutation from failed read.",
+      "tags": [
+        "R-1026-08",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:01:44.407Z"
+    },
+    {
+      "id": "r08-retired-dialog-closes-successor-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "A captured retired root/saved-close callback can close the successor account window and discard its one-time content.",
+      "file": "web/components/account-access.tsx",
+      "root_cause": "Scope identity alone did not distinguish each open lifetime; old callback could still invoke the parent close handler.",
+      "fix": "Separate every open frame and primitive lifetime, reject retired closes and preserve current pending close. Two actual component red paths become green; frozen F ordinary App12 repeats passed, so this is not proof of the single Linux failure cause.",
+      "tags": [
+        "R-1026-08",
+        "lifecycle"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
+      "id": "r08-ci-cumulative-httpapi-budget-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "F completed32 of33 mandatory PG top-level tests before httpapi hit its unchanged3m package timeout.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "Real expiry test began149.619s into a cumulative HTTP package run; one subcase passed, the next was interrupted by the package deadline without an assertion failure.",
+      "fix": "Keep3m per invocation and all33 required receipts with zero skips; execute expiry alone and append JSON to the existing final verifier. Preserve F failure and require exact new-head full CI.",
+      "tags": [
+        "R-1026-08",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
+      "id": "home-unity-theme-distance-feedback-20261027",
+      "error_message": "The user found the six independently colored pages too far from the homepage and insufficiently unified.",
+      "file": "nine canonical page CSS files and eight compatibility CSS files",
+      "root_cause": "Page-specific green and indigo surfaces, separate border/text values and document fonts diverged from the existing homepage system even though the document, team and message layouts served different purposes.",
+      "fix": "Reused homepage bg/surface/text/line/seal tokens while retaining each page layout. The 2026-10-27 12:12:34 SGT apply used release5ad26217/source4fb4741f. Nine canonical CSS files, the page cases and overlay are already included by main source2b121c6820a4ba17e573b285a139579944af71ef. Keep the earlier independent-color design as history without visual acceptance; do not claim the current browser checks are user approval or full business acceptance.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "user-feedback"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-message-document-font-20261027",
+      "error_message": "Two message-font checks found a real computed font mismatch between message reading content and the homepage body.",
+      "file": "web/components/account-card-theme.css and message page typography checks",
+      "root_cause": "The reading surface resolved font-document independently of the home font-sans family.",
+      "fix": "Bound the account-page font-document variable to the homepage sans family and kept existing reading layout and behavior. Preserve the initial failures. Final evidence is five cases passing together plus one contextual-help case passing separately, not a single all-green six-case run; the 2026-10-28 six actual Chrome pages also matched body fonts and homepage surface rgb(25,29,31).",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "typography"
+      ],
+      "occurrences": 2,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-help-context-selector-20261027",
+      "error_message": "The second help verification assumed the start page, while context-aware help correctly opened an article.",
+      "file": "contextual-help browser fixture for homepage-unity acceptance",
+      "root_cause": "The fixture asserted only the start-card destination instead of accepting the actual contextual article surface.",
+      "fix": "Target the visible .help-article or .help-start-card surface without weakening content, draft or write-boundary assertions. Preserve the failed report and record the directed help pass separately from the five same-package passes.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-private-port-marker-20261027",
+      "error_message": "The private compatibility-port preparation helper stopped after its old comment marker no longer matched the current CSS block.",
+      "file": "private compatibility-port preparation helper under .local",
+      "root_cause": "The private helper depended on a previous explanatory comment marker after the CSS presentation block had been consolidated.",
+      "fix": "Updated the reviewed private marker handling and prepared the bounded candidate again. The failed preparation performed zero actual-source writes; preserve that failure instead of reporting it as a deployment or product-source defect.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "private-tooling"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:51:28.620Z"
+    },
+    {
+      "id": "home-unity-resumed-browser-and-drift-boundary-20261028",
+      "error_message": "The old IAB page refused the localhost connection on resumption; a new IPv6-origin tab required a separate origin login, while Chrome localhost remained usable.",
+      "file": "resumed browser acceptance and actual-source drift audit",
+      "root_cause": "The current Vite PID48500 was listening only on ::1:5173 with API PID91604. Origin identity, browser transport, old transaction metadata and today's evolving actual source are distinct evidence; the CSS task did not establish a single cause for the old IAB failure. A later fresh same-origin localhost IAB tab rendered successfully, so listening-address probes and retained error pages do not establish that IAB currently cannot connect.",
+      "fix": "Kept the original user tab, identity and drafts untouched; closed the self-created [::1] tab and reset its viewport without copying login or draft state. Six Chrome pages at 2048x983 rendered with matching body fonts/surface and no page overflow, dev.errors[]. Account login/security displayed an external existing API404, not fixed by CSS. Today's audit read all old682 paths with zero concurrent change, found198 extra raw drifts (14 EOL/184 substantive) and476 unchanged raw paths; all eight CSS served bytes matched current actual and normalized original plan, knowledge differing only by CRLF. Enumerated371 source-extension files outside the old list, including309 TS, without treating them as newly created. The sidecar5ad remains old transaction metadata, not a full current bundle version. IPv4 recovery follows the separately authorized CLI maintenance coordination; do not count external plan findings or runtime gaps as fixed by this UI task. Final fresh same-origin IAB knowledge preview succeeded without changing the listener:191 rendered existing entries,1280x720,no page overflow and matching surface/font. Kept it as a deliverable and sent the correction to the authorized runtime-maintenance chat. Independent IPv4 probes and original supervisor maintenance remain separate. Final optional Chrome cleanup returned a native pipe error after the extension browser ID changed; no close success was claimed. Fresh inventory still showed the successful IAB knowledge tab, and a separate IAB markDeliverable call succeeded.",
+      "tags": [
+        "R-1026-05",
+        "homepage-unity",
+        "browser-boundary",
+        "drift-audit",
+        "external-api-not-fixed"
+      ],
+      "occurrences": 1,
+      "timestamp": "2026-10-28T06:51:28.620Z",
+      "last_seen": "2026-10-28T06:57:08.593Z"
+    },
+    {
+      "id": "BUG-20261028-SETTER-DESIGN-DETAILS",
+      "timestamp": "2026-10-28T14:58:21+08:00",
+      "error_message": "features:build: 模块尚未拆到具体操作：剧本设定器语义与系统接线 R-1028-01",
+      "file": "docs/design/feature-details-production.json",
+      "root_cause": "新增设计子模块未同时登记操作细项，进度生成器严格拒绝未拆解模块。",
+      "fix": "登记D-SETTER-001至004的输入输出、前置、验收、来源和关系，全部保持只定规则；重新生成校验。",
+      "tags": [
+        "docs",
+        "feature-progress",
+        "script-setter"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T14:58:21+08:00"
+    },
+    {
+      "id": "BUG-20261028-SETTER-PLAN-DATE-PRECISION",
+      "timestamp": "2026-10-28T15:07:41+08:00",
+      "error_message": "plan:validate: updatedAt 必须是包含时区的 ISO 时间",
+      "file": "docs/development/plan.json",
+      "root_cause": "PowerShell DateTime.ToString(o)写7位小数，当前排程时间合同要求毫秒形式；并非缺失Z。",
+      "fix": "本条任务与根updatedAt改为3位毫秒Z，保持原校验器，24项排程验证通过。",
+      "tags": [
+        "docs",
+        "plan",
+        "timestamp"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:07:41+08:00"
+    },
+    {
+      "id": "contact-deadline-before-cancellation-callback-20261028",
+      "timestamp": "2026-10-28T07:28:59.415Z",
+      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
+      "file": "backend/internal/contactdelivery/service.go; service_test.go",
+      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
+      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
+      "tags": [
+        "R-1026-08",
+        "contactdelivery",
+        "deadline",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:28:59.415Z"
+    },
+    {
+      "id": "script-setter-delivery-record-checkpoint-20261028",
+      "timestamp": "2026-10-28T07:12:33.871Z",
+      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
+      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
+      "tags": [
+        "R-1028-01",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:12:33.871Z"
     }
   ]
 }
