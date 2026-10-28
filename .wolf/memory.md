@@ -1620,4 +1620,4 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-28T03:32:08.141Z | 新官方HTML解析漏洞使已推E的后端CI失败，已窄修x/net0.62与必要依赖 | docs/handoffs/R-1026-07-engineering-audit.md | 本地扫描0可达/构建回归过，真实新CI33待跑，旧失败不抹去 | 未统计 |
 
-| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
+| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，同origin IAB新页191条目已实看并保留；首份文档8517已推/双ref回读，用户视觉另列 | ~180 |

@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T06:53:29.518Z",
+  "generatedAt": "2026-10-28T06:57:15.401Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "dc599438e681881818f0b764efff30859db48977db02e155cebe007dff318284"
+      "sha256": "34d343b364421221de46683ae330cba36b836c6ab6f8a27c9224df3549bc7b9a"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "f3e6f6df7b50390a52c88e55d3fda06f005a1dff4206b46a22db2eedc6622b3c"
+      "sha256": "7e8bace64e5d3f06c62de49e4647020c99f62f968fca388fcee2f03599b88dac"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "1e7b344454b9a0c22977a3536a9f2ae92ccdb42f38f8cac74e2a48e30c0d9634"
+      "sha256": "cb2c192762fce42886d186c537b5771f718942a8d0c3f8d75c8464cfbb45c7bd"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "eb709323b92be67244323fcea8c033148ad604d37b7b38585c5cd5e64c42ccae"
+      "sha256": "2b0f51ad072884d44fd8e408e29fce7e36a3bff4beded8f8f71acc6a756d5f4a"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "01ff687438122ad894557072b225b201e8d1cb2da205497a371d9cd854c338cb"
+      "sha256": "cf40b789f14d040adcb5145b31de8d9656e79b6fc02c114970c86a0b2df749a6"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -2548,7 +2548,7 @@
       "requirement": "用新设计技能优化页面并沿原授权交付主分支；保所选个人菜单金色会员卡/Smile头像/独立积分存储旧版。六页以现有主页为视觉权威，共用bg/surface/text/line/seal、圆角与字体；特色体现在功能结构与信息层次，会员仅局部金色",
       "progress": "有边界",
       "review": null,
-      "boundary": "用户指出前版与主页相差太大；沿同R05细化、不新号或标被改口。九CSS、测试和overlay已在主线2b121c68，本次不重复提交源码。10-28 Chrome默认2048×983六页及主页参照已看图，面层/字体一致且无整页横溢；qianye知识实际空库，长文/筛选仍只属夹具。账户安全区旧API404、IPv4同origin可达性与视觉认可单列；文档Git待实际回读，旧1d09/0497/d40、10-27发布及失败均保历史。保其他任务当前源更动、所选菜单、首页订阅、原业务草稿、权限、知识许可和费用/采用/unknown，见统一交接",
+      "boundary": "用户指出前版与主页相差太大；沿同R05细化、不新号或标被改口。九CSS、测试和overlay已在主线2b121c68，本次不重复提交源码。10-28 Chrome默认2048×983六页及主页参照已看图，面层/字体一致且无整页横溢；qianye知识实际空库，长文/筛选仍只属夹具。同origin IAB新标签已实见191条目，安全区旧API404与视觉认可单列；文档8517f8f0已正常推master与任务分支并双ref回读，后续本回执沿正常Git历史；旧1d09/0497/d40、10-27发布及失败均保历史。保其他任务当前源更动、所选菜单、首页订阅、原业务草稿、权限、知识许可和费用/采用/unknown，见统一交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 36
