@@ -33,7 +33,7 @@ func catalogAudio(model string) string {
 	switch model {
 	case "seed-audio-1.0":
 		return "seed"
-	case "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo":
+	case "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo":
 		return "minimax"
 	case "eleven-v3":
 		return "eleven-speech"
@@ -73,6 +73,8 @@ func (g *Gateway) catalogAudioCapabilities() []Capability {
 		one("audio.seed", "seed-audio-1.0", g.AudioSeed),
 		one("audio.minimax-hd", "speech-2.8-hd", g.AudioMinimax),
 		one("audio.minimax-turbo", "speech-2.8-turbo", g.AudioMinimax),
+		one("audio.minimax-2.6-hd", "speech-2.6-hd", g.AudioMinimax),
+		one("audio.minimax-2.6-turbo", "speech-2.6-turbo", g.AudioMinimax),
 		one("audio.eleven", "eleven_v3", g.AudioEleven),
 		one("audio.eleven-music", "music_v2_5", g.AudioEleven),
 		one("audio.mureka", "mureka-8", g.AudioMureka),
@@ -256,8 +258,13 @@ func (g *Gateway) createMinimaxSpeech(ctx context.Context, r Request) (ProviderJ
 		apiFormat = "opus"
 	}
 	apiModel := "speech-2.8-turbo"
-	if r.Speech.Model == "minimax-speech-2.8-hd" {
+	switch r.Speech.Model {
+	case "minimax-speech-2.8-hd":
 		apiModel = "speech-2.8-hd"
+	case "minimax-speech-2.6-hd":
+		apiModel = "speech-2.6-hd"
+	case "minimax-speech-2.6-turbo":
+		apiModel = "speech-2.6-turbo"
 	}
 	language := "auto"
 	if r.Speech.Language == "Chinese" {

@@ -28,6 +28,12 @@ func videoLimits(protocol, model string, draft bool) (videoControl, bool) {
 		if model == "MiniMax-H3" {
 			return videoControl{4, 15, []string{"768P", "2K"}, "768P", standardRatios(), "16:9", "adaptive"}, true
 		}
+		if model == "MiniMax-H3-Highspeed" {
+			return videoControl{4, 15, []string{"768P"}, "768P", standardRatios(), "16:9", "adaptive"}, true
+		}
+		if model == "MiniMax-H3-Lite" {
+			return videoControl{4, 15, []string{"480P", "768P"}, "768P", standardRatios(), "16:9", "adaptive"}, true
+		}
 		if model == "MiniMax-H3-Max" {
 			return videoControl{5, 15, []string{"480P", "768P"}, "768P", standardRatios(), "16:9", "adaptive"}, true
 		}
@@ -73,7 +79,7 @@ type videoState struct {
 func protocolVideoModels(protocol string) []string {
 	switch protocol {
 	case "minimax":
-		return []string{"MiniMax-H3", "MiniMax-H3-Max"}
+		return []string{"MiniMax-H3", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite", "MiniMax-H3-Max"}
 	case "wan":
 		return []string{"wan3.0-video", "wan3.0-video-prime"}
 	case "seedance":
