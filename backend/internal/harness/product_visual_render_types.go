@@ -64,7 +64,11 @@ func (a *Activities) ConfigureProductVisualRuntime(ctx context.Context, store *d
 	if !filepath.IsAbs(directory) || !domain.ValidSHA256(profileDigest) {
 		return productVisualLocalError("本地画板环境必须同时配置绝对目录与固定环境摘要")
 	}
-	candidate := &ProductVisualLocal{Repo: a.Repo, Store: store, Assets: originals, Renderer: artboard.Renderer{NodePath: "/usr/local/bin/node", Directory: directory}}
+	renderer, e := artboard.FixedNodeRenderer(directory)
+	if e != nil {
+		return e
+	}
+	candidate := &ProductVisualLocal{Repo: a.Repo, Store: store, Assets: originals, Renderer: renderer}
 	profile, e := candidate.ready(ctx)
 	if e != nil {
 		return e

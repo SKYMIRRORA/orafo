@@ -16,7 +16,6 @@ import (
 	"io"
 	"os/exec"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"orafo/internal/assets"
@@ -120,8 +119,8 @@ type Result struct {
 }
 
 // Env, when non-empty, is the child process environment. Existing callers leave
-// it empty so the fixed sandbox below stays in place. Poster export on Windows
-// sets a minimal environment that can start the local node executable.
+// it empty so the fixed Linux sandbox below stays in place. Native Windows
+// deployment and poster export use the same minimal Windows environment.
 type Renderer struct {
 	NodePath, Directory string
 	Env                 []string
@@ -148,8 +147,8 @@ func (r Renderer) command(ctx context.Context, input []byte, args ...string) ([]
 	cmd := exec.CommandContext(ctx, r.NodePath, argv...)
 	// The deterministic renderer receives no provider credentials, DB URLs,
 	// proxy settings, NODE_OPTIONS or dynamic-loader options from its worker.
-	// A non-empty Env is only for the poster renderer, which may need a local
-	// node to start; every other caller keeps this sandbox.
+	// A non-empty Env is constructed by the native Windows runtime or poster
+	// adapter; neither inherits the worker's environment.
 	if len(r.Env) == 0 {
 		cmd.Env = []string{"PATH=/usr/local/bin:/usr/bin:/bin", "HOME=/tmp", "TMPDIR=/tmp", "TMP=/tmp", "LANG=C.UTF-8", "LC_ALL=C.UTF-8"}
 	} else {
@@ -160,8 +159,7 @@ func (r Renderer) command(ctx context.Context, input []byte, args ...string) ([]
 	stderr := &limitedOutput{max: 8192}
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
-	configureCancellation(cmd)
-	if e := cmd.Run(); e != nil {
+	if e := runRendererCommand(cmd); e != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
@@ -170,13 +168,6 @@ func (r Renderer) command(ctx context.Context, input []byte, args ...string) ([]
 		}
 		if json.Unmarshal(stderr.Bytes(), &fail) == nil && len(fail.Code) > 0 {
 			return nil, domain.E("artboard_render_failed", fail.Code)
-		}
-		if len(r.Env) > 0 {
-			detail := strings.TrimSpace(stderr.String())
-			if detail == "" {
-				detail = e.Error()
-			}
-			return nil, domain.E("artboard_render_failed", detail)
 		}
 		return nil, domain.E("artboard_render_failed", "固定画板渲染器执行失败")
 	}
