@@ -71,6 +71,13 @@ func decisionFromEnv() (Channel, string) {
 	if key == "" {
 		key = strings.TrimSpace(os.Getenv("ORAFO_TTS_API_KEY"))
 	}
+	if endpoint == "" {
+		endpoint = strings.TrimSpace(os.Getenv("ORAFO_TTS_ENDPOINT"))
+	}
+	if endpoint == "" && (provider == "" || provider == decisionProviderBailian) {
+		// Mirror DashScope TTS / qwen-image key reuse: Bailian System One lives on the compatible-mode host.
+		endpoint = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+	}
 	model := strings.TrimSpace(os.Getenv("ORAFO_DECISION_MODEL"))
 	if model == "" {
 		model = decisionDefaultModel

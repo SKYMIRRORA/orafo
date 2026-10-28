@@ -104,14 +104,21 @@ func TestDecisionChannelFallsBackToTTSKey(t *testing.T) {
 	t.Setenv("ORAFO_DECISION_MODEL", "")
 	t.Setenv("ORAFO_DECISION_PROVIDER", "")
 	t.Setenv("ORAFO_TTS_API_KEY", "tts-fallback-key")
+	t.Setenv("ORAFO_TTS_ENDPOINT", "")
 	t.Setenv("ORAFO_ALLOW_HTTP_PROVIDER", "")
 	channel, provider := decisionFromEnv()
 	if provider != "bailian" || channel.APIKey != "tts-fallback-key" || channel.Model != "decision-model-preview" || !strings.HasSuffix(channel.Endpoint, "/compatible-mode/v1/systemone") {
 		t.Fatal(channel, provider)
 	}
+	t.Setenv("ORAFO_DECISION_ENDPOINT", "")
+	channel, provider = decisionFromEnv()
+	if provider != "bailian" || channel.APIKey != "tts-fallback-key" || !strings.Contains(channel.Endpoint, "dashscope.aliyuncs.com") || !strings.HasSuffix(channel.Endpoint, "/compatible-mode/v1/systemone") {
+		t.Fatal("expected DashScope default host", channel, provider)
+	}
 	t.Setenv("ORAFO_DECISION_PROVIDER", "jev")
 	t.Setenv("ORAFO_DECISION_API_KEY", "jev-key")
 	t.Setenv("ORAFO_DECISION_MODEL", "jev-custom")
+	t.Setenv("ORAFO_DECISION_ENDPOINT", "https://example.com")
 	channel, provider = decisionFromEnv()
 	if provider != "jev" || channel.APIKey != "jev-key" || channel.Model != "jev-custom" || !strings.HasSuffix(channel.Endpoint, "/v1/systemone") {
 		t.Fatal(channel, provider)
