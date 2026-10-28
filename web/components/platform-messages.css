@@ -177,3 +177,9 @@
 .top-actions .message-entry{position:relative}
 .top-actions .message-entry i{position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:#aaf5d9}
 .personal-message-count{margin-left:8px;color:#143028;background:#aaf5d9;border-radius:999px;min-width:18px;height:18px;padding:0 5px;font-size:11px;font-style:normal;line-height:18px;text-align:center}
+.platform-message-more-history,.platform-message-page-error button{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--text);background:var(--surface);font-size:14px;line-height:20px}
+.platform-message-more-history{margin:12px;width:calc(100% - 24px)}
+.platform-message-page-error{padding:12px;font-size:14px;line-height:20px}
+.platform-message-page-error p{margin:0 0 8px;text-wrap:pretty}
+.platform-message-more-history:focus-visible,.platform-message-page-error button:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.platform-message-more-history:disabled,.platform-message-page-error button:disabled{opacity:.45;cursor:default}

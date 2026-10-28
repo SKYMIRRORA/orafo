@@ -605,3 +605,7 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-28，R-1028-09/R-1021-09：片场严格分域/原字节CAS、失败保RAM与原样备份、本页undo不扩项目三维；原件本页选择守2000，技能慢读不提前mount空initialIdea。R11只developer会话，上传图片原填空与音视频候选、原immutable普通保存分别核，旧stash不准回退R08/v2/7e；各准确CI/共享/视觉/实体门独立。
 
 - 2026-10-28，R-1021-09：后到SystemOne协议可保库，未受原Run/Meter/调用数/停用/operation与unknown门保护的生产调用必须关闭；default deny/显式地区endpoint，TTS key不自动授权，不把临时免费当预算或串主业务。decision只读DTO不能进入MediaKind，原5生产路径/普通图片/音视频候选合同保持。
+
+- 2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。
+
+- 2026-10-28，R-1021-09/R-1024-03/R-1028-09/R-1028-10进度前进：当前r12已完成消息续读、键盘、真实Managed DTO与账号/预约原稿和未知恢复对齐；诊断按原Run/attempt/原账本只读核，缺失不变零。4954Web/3原skip、Studio/type/2872与同包89/8/4分列通过；源码、交付、最终准确CI、共享141/142/143、用户视觉与另一实体ACK分别记。固定扣序、原会员/报价、原unknown ID与不新增费用/采用/外发保持。详见docs/handoffs/2026-10-28-code-document-alignment.md。

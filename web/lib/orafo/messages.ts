@@ -266,24 +266,62 @@ export function messageError(error: unknown) {
   return error instanceof OrafoApiError ? error.message : "消息没有保存，可以再试一次";
 }
 
-function list<T>(value: unknown, read: (item: unknown) => T | null) {
-  const items = (value as { items?: unknown })?.items;
-  return Array.isArray(items) ? items.map(read).filter((item): item is T => item !== null) : [];
+export type MessagePageQuery = { q?: string; kind?: MessageKind | 'all'; read?: 'all' | 'read' | 'unread'; status?: ManagedMessage['status'] | 'all'; limit?: number; cursor?: string };
+export type MessagePageScope = { q: string; kind: MessageKind | 'all'; read: 'all' | 'read' | 'unread'; status: ManagedMessage['status'] | 'all'; limit: number };
+export type MessagePage<T> = { items: T[]; truncated: boolean; nextCursor: string; pageScope: MessagePageScope; scopeVerified: boolean };
+export function messagePageScope(query: MessagePageQuery = {}): MessagePageScope {
+  const scope = { q: (query.q ?? '').trim(), kind: query.kind ?? 'all', read: query.read ?? 'all', status: query.status ?? 'all', limit: query.limit ?? 100 };
+  if (Array.from(scope.q).length > 200 || /[\x00-\x1f\x7f]/.test(scope.q) || !['all', ...MESSAGE_KINDS].includes(scope.kind) || !['all', 'read', 'unread'].includes(scope.read) || !['all', 'draft', 'published', 'archived'].includes(scope.status) || !Number.isInteger(scope.limit) || scope.limit < 1 || scope.limit > 100) throw new Error('消息搜索或分页范围无效。');
+  return scope;
+}
+export function messagePagePath(pane: 'inbox' | 'manage', query: MessagePageQuery = {}) {
+  const scope = messagePageScope(query), params = new URLSearchParams();
+  if (pane === 'inbox' && scope.status !== 'all' && scope.status !== 'published') throw new Error('收件箱不能读取管理状态。');
+  if (scope.q) params.set('q', scope.q);
+  if (scope.kind !== 'all') params.set('kind', scope.kind);
+  if (scope.read !== 'all') params.set('read', scope.read);
+  if (scope.status !== 'all') params.set('status', scope.status);
+  if (scope.limit !== 100) params.set('limit', String(scope.limit));
+  if (query.cursor) { if (query.cursor.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(query.cursor)) throw new Error('消息游标无效，请重新读取。'); params.set('cursor', query.cursor); }
+  return (pane === 'inbox' ? '/messages' : '/messages/manage') + (params.size ? '?' + params.toString() : '');
+}
+export function readMessagePage<T>(value: unknown, query: MessagePageQuery, read: (item: unknown) => T | null): MessagePage<T> {
+  const data = value as { items?: unknown; truncated?: unknown; nextCursor?: unknown; pageScope?: unknown } | null;
+  const scope = messagePageScope(query);
+  if (!data || !Array.isArray(data.items) || data.items.length > scope.limit || typeof data.truncated !== 'boolean') throw new Error('消息列表响应无法核对，已保留原列表。');
+  const items = data.items.map(read);
+  if (items.some(item => item === null) || new Set(items.map(item => (item as { id: string }).id)).size !== items.length) throw new Error('消息列表含无法核对或重复的记录，已保留原列表。');
+  const echo = data.pageScope as MessagePageScope | undefined;
+  const scoped = Boolean(query.cursor || scope.q || scope.kind !== 'all' || scope.read !== 'all' || scope.status !== 'all' || scope.limit !== 100);
+  if (echo && (Object.keys(echo).length !== 5 || ['q', 'kind', 'read', 'status', 'limit'].some(key => echo[key as keyof MessagePageScope] !== scope[key as keyof MessagePageScope])) || !echo && scoped) throw new Error('当前消息服务尚未核对完整搜索或续读范围，已保留原列表，请更新服务后重试。');
+  const nextCursor = data.nextCursor === undefined ? '' : data.nextCursor;
+  if (typeof nextCursor !== 'string' || nextCursor.length > 1024 || nextCursor && !/^[A-Za-z0-9_-]+$/.test(nextCursor) || echo && Boolean(nextCursor) !== data.truncated) throw new Error('消息续读位置无法核对，已保留原列表。');
+  return { items: items as T[], truncated: data.truncated, nextCursor, pageScope: scope, scopeVerified: Boolean(echo) };
+}
+export function appendMessagePage<T extends { id: string }>(current: T[], incoming: T[]): T[] {
+  const ids = new Set(current.map(item => item.id));
+  return [...current, ...incoming.filter(item => { if (ids.has(item.id)) return false; ids.add(item.id); return true; })];
 }
 
 export const platformMessages = {
-  inbox: async () => {
-    const data = await api.request<{ items?: unknown; unread?: unknown; truncated?: unknown }>("GET", "/messages");
-    return { items: list(data, readInboxMessage), unread: typeof data.unread === "number" ? data.unread : 0, truncated: data.truncated === true };
+  inbox: async (query: MessagePageQuery = {}, assertCurrent?: () => void) => {
+    assertCurrent?.();
+    const data = await api.request<{ unread?: unknown }>('GET', messagePagePath('inbox', query), undefined, undefined, { assertCurrent });
+    assertCurrent?.();
+    if (!Number.isSafeInteger(data.unread) || (data.unread as number) < 0) throw new Error('消息未读总数无法核对。');
+    return { ...readMessagePage(data, query, readInboxMessage), unread: data.unread as number };
   },
   unread: async () => {
     const data = await api.request<{ count?: unknown }>("GET", "/messages/unread");
     return typeof data.count === "number" ? data.count : 0;
   },
-  read: (ids: string[]) => api.request<{ unread: number }>("POST", "/messages/read", { ids }),
-  manage: async () => {
-    const data = await api.request<{ items?: unknown; readers?: unknown; truncated?: unknown }>("GET", "/messages/manage");
-    return { items: list(data, readManagedMessage), readers: typeof data.readers === "number" ? data.readers : 0, truncated: data.truncated === true };
+  read: (ids: string[], assertCurrent?: () => void) => api.request<{ unread: number }>('POST', '/messages/read', { ids }, undefined, { assertCurrent }),
+  manage: async (query: MessagePageQuery = {}, assertCurrent?: () => void) => {
+    assertCurrent?.();
+    const data = await api.request<{ readers?: unknown }>('GET', messagePagePath('manage', query), undefined, undefined, { assertCurrent });
+    assertCurrent?.();
+    if (!Number.isSafeInteger(data.readers) || (data.readers as number) < 0) throw new Error('消息成员总数无法核对。');
+    return { ...readMessagePage(data, query, readManagedMessage), readers: data.readers as number };
   },
   get: async (id: string) => readManagedMessage(await api.request("GET", `/messages/${id}`)),
   create: async (draft: MessageDraft, clientRequestId?: string) => readManagedMessage(await api.request("POST", "/messages", { ...wireDraft(draft), ...(clientRequestId ? { clientRequestId } : {}) })),

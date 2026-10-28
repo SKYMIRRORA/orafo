@@ -158,6 +158,21 @@ jobs:
           ORAFO_HELP_EVIDENCE: ${{ runner.temp }}/orafo-help-support/help
           ORAFO_HELP_BROWSER: chromium
         run: npx playwright test --config e2e/help-center.config.ts
+      - name: Verify private original Run diagnostics in the production App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_RUN_DIAGNOSTICS_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_RUN_DIAGNOSTICS_BROWSER: chromium
+          ORAFO_RUN_DIAGNOSTICS_EVIDENCE: ${{ runner.temp }}/orafo-run-diagnostics-app
+        run: npx playwright test --config e2e/run-diagnostics.config.ts
+      - name: Preserve original Run diagnostic App receipts
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-diagnostics-app-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-run-diagnostics-app
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Preserve failed help and support browser receipts
         if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
@@ -352,6 +367,33 @@ jobs:
           mkdir -p "$RUNNER_TEMP/orafo-member-agent-backend"
           go test ./internal/gateway ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run '^(TestClassifyAPIKey|TestKeyHostCompatibleDashScope|TestMiniMaxModelSupportsSubscription|TestDualTrackOrderedSubscriptionFirst|TestDualTrackOrderedVideoPreferPaygo|TestDualTrackDashScopeSpeechPrefersTokenPlan|TestFailoverWorthy|TestRunBillingFailoverRetriesPaygo|TestRunBillingFailoverStopsOnNonWorthy|TestResolveMiniMaxTrackClassifiesPrimary|TestResolveDashScopeSpeechTrackKeepsHostsApart|TestBillingReadOnlyClassifiersKeepVendorsSeparate|TestSingleBillingKeyOnlyDoesNotInventEndpointOrModel|TestSingleBillingFactoryPreservesOriginalChannels|TestSingleBillingUnknownNeverDispatchesSecondTrack|TestSingleBillingEmptyAudioNeverDispatchesSecondTrack|TestSingleBillingReceiptRestartsOnOriginalAccount|TestSingleBillingCatalogReportsOnlyReadyLegacyChannel|TestSingleBillingProductionDoesNotCallDualTrackHelpers|TestRuntimeModelProjectionMatchesRealDTO|TestRuntimeModelBillingSchemaIsOptionalSingleChannel)$' | tee "$RUNNER_TEMP/orafo-member-agent-backend/billing.jsonl"
           node ../scripts/check-member-test-receipts.mjs billing "$RUNNER_TEMP/orafo-member-agent-backend/billing.jsonl"
+      - name: Verify account preferences, redemption and plan intent with real PostgreSQL
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_member_ci:orafo-member-ci-fixture-only@127.0.0.1:5432/orafo_member_ci?sslmode=disable
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/orafo-member-agent-backend"
+          go test ./internal/data ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run '^(TestParseRedeemCatalog|TestNormalizeAccountPreferences|TestDocumentCatalogCoversMigrations|TestAccountControlsPGRedemptionOriginalIdentityAndScope|TestAccountControlsPGPreferencesCASAndIsolation|TestAccountControlsPGPreferencesConcurrentCAS|TestAccountControlsPGPlanIntentDoesNotChargeOrChangeSubscription|TestAccountControlsHTTPPGAuthorizationCSRFAndRecovery|TestAccountControlsHTTPPGPreferencesCASBodyAndScope|TestAccountControlsOpenAPIRecoveryAndCAS|TestSupplementalAPIWireContractAndBinaryOutput|TestAccountControlsHTTPPGPlanIntentCASAndCancellationABA)$' | tee "$RUNNER_TEMP/orafo-member-agent-backend/controls.jsonl"
+          node ../scripts/check-member-test-receipts.mjs controls "$RUNNER_TEMP/orafo-member-agent-backend/controls.jsonl"
+      - name: Verify private original Run diagnostics with real cookies and PostgreSQL
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_member_ci:orafo-member-ci-fixture-only@127.0.0.1:5432/orafo_member_ci?sslmode=disable
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/orafo-member-agent-backend"
+          go test ./internal/harness ./internal/httpapi ./cmd/api -p 1 -count=1 -timeout=3m -json -run '^(TestRunDiagnosticsRejectsNonDeveloperBeforeStorage|TestRunDiagnosticsStrictScopeBeforeStorage|TestRunDiagnosticsParametersAreBodyFree|TestRunDiagnosticsPGOriginalAttemptsAndLedgerReadOnly|TestRunDiagnosticsPGBoundedLegacyRows|TestRunDiagnosticsPGPrivateScopeAndReplyFence|TestRunDiagnosticsOpenAPIActualReadOnlyContract|TestRunDiagnosticsFreshCookiePGPositiveAndBearerDenied|TestRunDiagnosticsFreshCookiePGLogoutDuringRead|TestRunDiagnosticsFreshCookiePGStoredScopeChangedDuringRead)$' | tee "$RUNNER_TEMP/orafo-member-agent-backend/diagnostics.jsonl"
+          node ../scripts/check-member-test-receipts.mjs diagnostics "$RUNNER_TEMP/orafo-member-agent-backend/diagnostics.jsonl"
+      - name: Verify message keyset pagination and authorized search with real PostgreSQL
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_member_ci:orafo-member-ci-fixture-only@127.0.0.1:5432/orafo_member_ci?sslmode=disable
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/orafo-member-agent-backend"
+          go test ./internal/data ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run '^(TestPlatformMessagePageCursorContract|TestPlatformMessagePaginationPG|TestPlatformMessageManagedPaginationPG|TestPlatformMessagePaginationFencePG|TestPlatformMessagePageQueryBoundaries|TestPlatformMessagePaginationOpenAPI|TestPlatformMessagePaginationHTTP)$' | tee "$RUNNER_TEMP/orafo-member-agent-backend/message-pagination.jsonl"
+          node ../scripts/check-member-test-receipts.mjs message-pagination "$RUNNER_TEMP/orafo-member-agent-backend/message-pagination.jsonl"
       - name: Verify original member conversations and child ownership with real PostgreSQL
         working-directory: backend
         env:
@@ -408,6 +450,26 @@ jobs:
           ORAFO_MEMBER_AGENT_DIST: ${{ github.workspace }}/web/dist
           ORAFO_MEMBER_AGENT_BROWSER: chromium
         run: node scripts/member-agent-live-ci.mjs
+      - name: Verify message pagination against owned Go HTTP and PostgreSQL
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_member_ci:orafo-member-ci-fixture-only@127.0.0.1:5432/orafo_member_ci?sslmode=disable
+          ORAFO_MESSAGE_PAGINATION_DIST: ${{ github.workspace }}/.local/message-pagination/ci-build
+          ORAFO_MESSAGE_PAGINATION_FIXTURE_DIR: ${{ github.workspace }}/.local/message-pagination/ci-runtime
+          ORAFO_MESSAGE_PAGINATION_BROWSER: chromium
+          ORAFO_MESSAGE_PAGINATION_EVIDENCE: ${{ runner.temp }}/orafo-message-pagination-browser
+        run: |
+          node e2e/message-pagination.build.mjs
+          npx playwright test --config e2e/message-pagination.config.ts
+          node --input-type=module -e "import fs from 'node:fs'; const log = fs.readFileSync(process.env.ORAFO_MESSAGE_PAGINATION_FIXTURE_DIR + '/go.log', 'utf8'); if (!/^ok[ \\t]+orafo\/internal\/httpapi[ \\t]+/m.test(log) || /^FAIL(?:\\s|$)/m.test(log)) throw Error('Owned message fixture Go process did not succeed');"
+      - name: Preserve isolated message pagination browser receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: message-pagination-browser-${{ github.sha }}-${{ github.run_attempt }}
+          # Failure traces use isolated fixture credentials; private runtime cookie files are excluded.
+          path: ${{ runner.temp }}/orafo-message-pagination-browser
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Preserve member live proof without fixture session credentials
         if: always()
         uses: actions/upload-artifact@v4

@@ -1696,3 +1696,7 @@ description: chronological action log per session, consolidated weekly
 | 17:20 | R-1028-07 去掉创作空间首页草稿提示 | web/app/page.tsx, web/components/studio-home.tsx | 成功提示隐藏，失败仍提示，草稿仍保存 | ~400 |
 ## Session: 2026-10-28 17:35
 ## Session: 2026-10-28 17:39
+
+## Session: 2026-10-28 source integration
+
+2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。

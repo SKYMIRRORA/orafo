@@ -180,7 +180,8 @@
       "id": "operations",
       "label": "经营与开放能力",
       "sourceGroups": [
-        "会员、参数台、获客、CLI"
+        "会员、参数台、获客、CLI",
+        "未完成控件接续"
       ],
       "order": 5
     },
@@ -279,6 +280,12 @@
       "priorityId": "out",
       "phaseId": "out",
       "reason": "现行范围明确排除，不排实施时间。"
+    },
+    {
+      "sourceGroup": "未完成控件接续",
+      "priorityId": "P2",
+      "phaseId": "special",
+      "reason": "同原账号与经营专项维护，只记录已实现控件及其原权限/CAS/未知恢复；不代替共享上线或批准新增费用。"
     }
   ],
   "overrides": [

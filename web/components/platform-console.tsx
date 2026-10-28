@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ModelStatus } from "@/components/model-status";
 import { ConsoleObservations } from './console-observations';
+import { RunDiagnosticsPanel } from './run-diagnostics';
 import { getRun } from "@/lib/orafo/runtime";
 import {
   admissionCopy,
@@ -234,6 +235,7 @@ function Preview({ run, depth, checking, onQuery, onOpenProject }: {
         <button type="button" className="primary-button" onClick={() => onOpenProject(run.projectId)}>打开项目</button>
       </div>
       <dl>{previewLines(run, depth).map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}</dl>
+      {depth === 'developer' && <RunDiagnosticsPanel key={run.id} run={run} />}
     </> : <p className="platform-empty">从监控或日志点开一次参数执行。</p>}
   </aside>;
 }

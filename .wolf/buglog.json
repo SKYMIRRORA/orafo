@@ -24544,6 +24544,155 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T14:03:53.635Z"
+    },
+    {
+      "id": "controls-prefs-scope-and-baseline-aba-20261028",
+      "timestamp": "2026-10-28T15:59:53.237Z",
+      "error_message": "原global偏好跨身份复用、迟到GET/PUT覆盖新稿、全部关闭无法表达及baseline ABA",
+      "file": "web/lib/orafo/account-controls.ts",
+      "root_cause": "原global偏好跨身份复用、迟到GET/PUT覆盖新稿、全部关闭无法表达及baseline ABA",
+      "fix": "范围槽/原输入与冻结体分离、fresh检查、CAS与显式pluginsAllDisabled；原global字节保留，纯与App18验证",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "redemption-original-receipt-expiry-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "原回执受当前兑换目录限制，首次与重读截止有时区/精度差异",
+      "file": "backend/internal/data/account_controls.go",
+      "root_cause": "原回执受当前兑换目录限制，首次与重读截止有时区/精度差异",
+      "fix": "先查原workspace摘要回执，目录关闭仍可读；UTC微秒冻结，同码并发只一发，真实PGHTTP验证",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "plan-intent-cas-cancel-aba-and-note-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "原预约缺版本与取消墓碑，未知/忙态和例行GET核对说明丢失",
+      "file": "web/lib/orafo/billing-plan-intent.ts",
+      "root_cause": "原预约缺版本与取消墓碑，未知/忙态和例行GET核对说明丢失",
+      "fix": "保原tier/cycle，CAS版本和active墓碑，未知只GET/显式原请求，例行读取保相同当前值说明；controls12/App12及新增纯用例通过",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "account-controls-document-plane-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "迁移143新表未登记文档平面导致覆盖检查红",
+      "file": "backend/internal/data/document_catalog.go",
+      "root_cause": "迁移143新表未登记文档平面导致覆盖检查红",
+      "fix": "注册account_preferences正确平面，保原失败证据与后续专项",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "w12-current-saved-model-name-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "按运行网关静态模型名搜索漏掉已保存的新模型名称",
+      "file": "backend/internal/httpapi/platform_messages.go",
+      "root_cause": "按运行网关静态模型名搜索漏掉已保存的新模型名称",
+      "fix": "复用当前权限的modelMetadataGateway；查询时目录失败503而非空结果；旧红与新HTTP改名/错误两子例留证，7顶层27含子例全绿",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "diagnostics-fresh-cookie-and-legacy-presence-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "上下文session不代表当前Cookie仍有效；旧参数缺失不能成为零值",
+      "file": "backend/internal/harness/run_diagnostics_http.go",
+      "root_cause": "上下文session不代表当前Cookie仍有效；旧参数缺失不能成为零值",
+      "fix": "独立开发者fresh Cookie核验前后；SQL白名单投影保字段存在性，坏原Run拒绝原样保留；原账整数字符串不丢精度，真实Cookie/注销/scope/单连接10门通过",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "r10-fixtures-and-comparison-note-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "r10同包89中16失败：2身份Dialog夹具、12Radix入组时序夹具、2真实预约说明丢失",
+      "file": "e2e/settings-member-tabs.spec.ts",
+      "root_cause": "r10同包89中16失败：2身份Dialog夹具、12Radix入组时序夹具、2真实预约说明丢失",
+      "fix": "产品修复预约例行GET说明，夹具按真实Tab入组及异步箭头焦点；保草稿/零写断言，r11/r12原89绿",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "settings-identity-mobile-vertical-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "r11实际320姓名宽11.82px高189.17px竖排，普通横滚检查未发现",
+      "file": "web/components/workspace-settings.css",
+      "root_cause": "r11实际320姓名宽11.82px高189.17px竖排，普通横滚检查未发现",
+      "fix": "窄屏identity-main flex-basis100%，身份badge另行；增加三宽/两身份几何，r12实际宽127.19px高23.85px，保红绿截图",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "alignment-fixture-and-tool-preflights-20261028",
+      "timestamp": "2026-10-28T15:59:53.238Z",
+      "error_message": "审查过程出现Git show默认1MiB溢出、SSR旧权限夹具、W12观察器/seed和新诊断坏类型预期、BigInt编译目标等失败",
+      "file": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "root_cause": "审查过程出现Git show默认1MiB溢出、SSR旧权限夹具、W12观察器/seed和新诊断坏类型预期、BigInt编译目标等失败",
+      "fix": "提高只读buffer、按当前session/PageScope构造夹具，修正seed与严格原Run预期、BigInt构造器；原失败日志保留，不当产品故障或删除原安全断言",
+      "tags": [
+        "R-1028-09",
+        "R-1028-10",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:59:53.238Z"
+    },
+    {
+      "id": "controls-feature-map-registration-20261028",
+      "timestamp": "2026-10-28T16:00:59.410Z",
+      "error_message": "新增模块后features:build/check拒绝未登记的脑图分组",
+      "file": "docs/design/feature-progress-plan.json",
+      "root_cause": "模块行先于分组配置录入",
+      "fix": "将原未完成控件接续登记到现有经营组，专项P2沿用已授权范围；不提升业务五档",
+      "tags": [
+        "R-1028-10",
+        "docs"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:00:59.411Z"
     }
   ]
 }

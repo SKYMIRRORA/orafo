@@ -40,6 +40,7 @@
 .platform-preview dl>div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .platform-preview dt{color:var(--text-4);font-size:13px}
 .platform-preview dd{margin:0;line-height:1.55;overflow-wrap:anywhere}
+.platform-run-diagnostics{min-width:0;overflow-wrap:anywhere}
 .platform-preview-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
 .platform-preview-actions button{min-height:44px}
 .platform-empty{margin:8px 0;color:var(--text-3);line-height:1.6}

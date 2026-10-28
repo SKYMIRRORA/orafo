@@ -4,6 +4,174 @@
  */
 
 export interface paths {
+    "/account/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read current workspace/user preferences and revision; missing row is revision zero */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountPreferences"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Compare-and-swap current workspace/user preferences; same normalized current body can recover a lost ACK without another write; conflict preserves the current row */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AccountPreferencesSave"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AccountPreferences"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Preference revision conflict; preserve the local edits and read the current revision */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectID}/story-method/source-preview": {
         parameters: {
             query?: never;
@@ -2439,7 +2607,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability */
+        /** Read workspace subscription, granted balances, latest 50 orders, membership capacity, settled credits, plan intent and checkout availability */
         get: {
             parameters: {
                 query?: never;
@@ -2815,6 +2983,184 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/billing/plan-intent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Schedule the membership tier to buy after the current subscription expires; this does not charge or replace the active plan
+         * @description Owner and non-read authority required. Compare-and-swap expectedRevision against the current workspace version; a matching current tier/cycle with an older or equal version returns current state without writing. Future versions and differing stale bodies conflict. No order, payment, hold or membership change. A GET current-state match is not proof of an earlier request.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BillingPlanIntentRequest"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingPlanIntent"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /**
+         * Cancel the scheduled membership tier using its current revision; retain a monotonic tombstone
+         * @description Owner and non-read authority required. JSON expectedRevision is mandatory. Cancellation retains a new revision; an already inactive matching current state returns without another write. A stale request cannot clear a later active intent. No order, payment, hold or membership change.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BillingPlanIntentCancel"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingPlanIntentCancelled"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/billing/quote": {
         parameters: {
             query?: never;
@@ -2916,6 +3262,204 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Redeem a configured code into top-up credits for the current workspace; the same code is not granted twice */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BillingRedemption"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingRedemptionResult"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Resource is unavailable */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Redeem catalog is not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/redemptions/{codeDigest}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the original current-workspace redemption receipt by SHA-256 of the normalized code; owner and non-read token only; catalogue-independent, no grant or POST
+         * @description The digest is SHA-256 of the trimmed upper-case code, in hexadecimal. A 404 means no original receipt in this workspace and never authorizes automatic POST. It does not reveal the raw code.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    codeDigest: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingRedemptionResult"];
+                    };
+                };
+                /** @description Invalid argument or operation could not complete */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Authentication required */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current role, token scope or project access denied */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No original receipt in the current workspace; never authorizes automatic POST */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Current state conflicts with the request */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Internal operation failure */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9692,10 +10236,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List messages currently visible to this member. Pinned first, then newest. At most 100. */
+        /**
+         * List messages currently visible to this member. Pinned first, then newest. At most 100.
+         * @description Without query parameters, returns the legacy first 100. Search q covers title, summary, body, model and replacement IDs and their current local catalog display names across the authorized list, before pagination. Filters kind/read/status retain their meanings. nextCursor is bounded canonical keyset navigation bound to workspace, actor, pane, filters, resolved model IDs and limit; every page reauthorizes. Inbox keeps pinned/publishedAt/id descending, management updatedAt/id descending. Edits after the initial fence or catalog-name changes require a fresh read. No implicit read receipts.
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    kind?: "all" | "model_update" | "model_retire" | "discount" | "campaign" | "notice";
+                    read?: "all" | "read" | "unread";
+                    status?: "all" | "draft" | "published" | "archived";
+                    limit?: number;
+                    cursor?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -9770,10 +10324,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Owner lists drafts, scheduled, current, expired and archived messages without reader identities */
+        /**
+         * Owner lists drafts, scheduled, current, expired and archived messages without reader identities
+         * @description Without query parameters, returns the legacy first 100. Search q covers title, summary, body, model and replacement IDs and their current local catalog display names across the authorized list, before pagination. Filters kind/read/status retain their meanings. nextCursor is bounded canonical keyset navigation bound to workspace, actor, pane, filters, resolved model IDs and limit; every page reauthorizes. Inbox keeps pinned/publishedAt/id descending, management updatedAt/id descending. Edits after the initial fence or catalog-name changes require a fresh read. No implicit read receipts.
+         */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    q?: string;
+                    kind?: "all" | "model_update" | "model_retire" | "discount" | "campaign" | "notice";
+                    read?: "all" | "read" | "unread";
+                    status?: "all" | "draft" | "published" | "archived";
+                    limit?: number;
+                    cursor?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -57243,6 +57807,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/runs/{runID}/diagnostics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read original Run parameters, attempts, lifecycle events and ledger fee records
+         * @description Private/no-store GET, freshly reauthenticated developer browser cookie plus original author/workspace/project/branch and specialized Run access. Only projectId and branchId, once each; no request body. Bounded readonly repeatable-read projection: at most32 original attempts and200 allowlisted event metadata rows. The original Run is loaded internally for scope/authority. The response has no prompt, conversation, request/result bodies, endpoint or credential. No execution, replay, adoption or ledger writes. Parameters identify original Run snapshot vs original attempt request; configuration-layer provenance and per-HTTP spans currently unrecorded remain explicit omissions. Attempt record timestamps are not provider latency. Quote/version/reservation/settlement/release come only from the original operation's ledger record as exact int64 decimal strings, never current model pricing or inferred zero. A recorded reservation is not an independently proven quote approval or supplier settlement. Unknown preserves original IDs and holds.
+         */
+        get: operations["getRuntimeRunDiagnostics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/runs/{runID}/events": {
         parameters: {
             query?: never;
@@ -62645,6 +63229,44 @@ export interface components {
             /** @enum {string} */
             scope: "read" | "write";
         };
+        AccountPreferenceValues: {
+            /** @enum {string} */
+            appearance: "dark" | "light";
+            budgetEnabled: boolean;
+            budgetThreshold: number;
+            /** @enum {string} */
+            generation: "manual" | "automatic";
+            pluginIds: string[];
+            /**
+             * @description True disables all built-in connections. False with an empty pluginIds preserves the existing all-enabled meaning.
+             * @default false
+             */
+            pluginsAllDisabled: boolean;
+            watermarkShow: boolean;
+            watermarkText: string;
+        };
+        AccountPreferences: {
+            /** @enum {string} */
+            appearance: "dark" | "light";
+            budgetEnabled: boolean;
+            budgetThreshold: number;
+            /** @enum {string} */
+            generation: "manual" | "automatic";
+            pluginIds: string[];
+            /**
+             * @description True disables all built-in connections. False with an empty pluginIds preserves the existing all-enabled meaning.
+             * @default false
+             */
+            pluginsAllDisabled: boolean;
+            /** @description Current workspace/user preference revision; zero means no saved row. */
+            revision: number;
+            watermarkShow: boolean;
+            watermarkText: string;
+        };
+        AccountPreferencesSave: {
+            expectedRevision: number;
+            preferences: components["schemas"]["AccountPreferenceValues"];
+        };
         /** @description Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement. */
         AgentMediaAdmitRequest: {
             inputDigest: string;
@@ -64886,7 +65508,16 @@ export interface components {
             checkoutBase: string;
             orders: components["schemas"]["BillingOrder"][];
             paymentReady: boolean;
+            planIntent: components["schemas"]["BillingPlanIntent"] | null;
+            /**
+             * Format: int64
+             * @description Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.
+             */
+            planIntentRevision: number;
             plans: components["schemas"]["BillingPlan"][];
+            redemptionConfigured: boolean;
+            /** Format: int64 */
+            settledCredits: number;
             subscription: components["schemas"]["BillingSubscription"] | null;
             /** Format: int64 */
             subscriptionCredits: number;
@@ -65012,6 +65643,44 @@ export interface components {
             /** Format: int64 */
             yearFen: number;
         };
+        BillingPlanIntent: {
+            /** @enum {string} */
+            cycle: "month" | "year";
+            /** Format: int64 */
+            revision: number;
+            /** @enum {string} */
+            tier: "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        BillingPlanIntentCancel: {
+            /**
+             * Format: int64
+             * @description Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.
+             */
+            expectedRevision: number;
+        };
+        BillingPlanIntentCancelled: {
+            /** @constant */
+            ok: true;
+            planIntent: null;
+            /**
+             * Format: int64
+             * @description Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.
+             */
+            planIntentRevision: number;
+        };
+        BillingPlanIntentRequest: {
+            /** @enum {string} */
+            cycle: "month" | "year";
+            /**
+             * Format: int64
+             * @description Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.
+             */
+            expectedRevision: number;
+            /** @enum {string} */
+            tier: "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+        };
         /** @description Stable requestKey is workspace-scoped idempotency identity. Subscription ignores credits; topup ignores tier/cycle. Topup price is computed from current membership. Creation never marks an order paid. */
         BillingPurchase: {
             /** Format: int64 */
@@ -65071,6 +65740,16 @@ export interface components {
         };
         BillingQuoteRequest: {
             items: components["schemas"]["BillingQuoteItem"][];
+        };
+        BillingRedemption: {
+            code: string;
+        };
+        BillingRedemptionResult: {
+            alreadyRedeemed: boolean;
+            /** Format: int64 */
+            credits: number;
+            /** Format: date-time */
+            expiresAt: string;
         };
         BillingSubscription: {
             /** @enum {string} */
@@ -94599,6 +95278,8 @@ export interface components {
         };
         PlatformInbox: {
             items: components["schemas"]["PlatformInboxItem"][];
+            nextCursor?: string;
+            pageScope?: components["schemas"]["PlatformMessagePageScope"];
             truncated: boolean;
             unread: number;
         };
@@ -94661,6 +95342,8 @@ export interface components {
         };
         PlatformManagedMessages: {
             items: components["schemas"]["PlatformManagedMessage"][];
+            nextCursor?: string;
+            pageScope?: components["schemas"]["PlatformMessagePageScope"];
             readers: number;
             truncated: boolean;
         };
@@ -94684,6 +95367,16 @@ export interface components {
             subject?: "studio" | "model" | "membership";
             summary: string;
             title: string;
+        };
+        PlatformMessagePageScope: {
+            /** @enum {string} */
+            kind: "all" | "model_update" | "model_retire" | "discount" | "campaign" | "notice";
+            limit: number;
+            q: string;
+            /** @enum {string} */
+            read: "all" | "read" | "unread";
+            /** @enum {string} */
+            status: "all" | "draft" | "published" | "archived";
         };
         PlatformMessagePatch: {
             /** @enum {string} */
@@ -115245,6 +115938,48 @@ export interface components {
             /** Format: int64 */
             revision: number;
         };
+        RuntimeCoreReadHarnessDiagnosticAttempt: {
+            certainty?: string;
+            /** Format: date-time */
+            createdAt: string;
+            dispatchState?: string;
+            failureCode?: string;
+            fee?: components["schemas"]["RuntimeCoreReadHarnessDiagnosticFee"] | null;
+            operationId: string;
+            parameters: components["schemas"]["RuntimeCoreReadHarnessDiagnosticParameter"][] | null;
+            providerAdapter?: string;
+            providerModel?: string;
+            status: string;
+            /** Format: int64 */
+            step: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RuntimeCoreReadHarnessDiagnosticEvent: {
+            /** Format: date-time */
+            occurredAt: string;
+            operationId?: string;
+            /** Format: int64 */
+            seq: number;
+            type: string;
+        };
+        RuntimeCoreReadHarnessDiagnosticFee: {
+            /** Format: date-time */
+            createdAt: string;
+            priceVersion: string;
+            releasedCredits?: string | null;
+            reservedCredits: string;
+            settledCredits?: string | null;
+            sku: string;
+            status: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        RuntimeCoreReadHarnessDiagnosticParameter: {
+            key: string;
+            source: string;
+            value: string;
+        };
         RuntimeCoreReadHarnessDramaKnowledgePreviewPin: {
             digest: string;
             id: string;
@@ -123465,6 +124200,19 @@ export interface components {
                 schemaVersion: number;
                 urls: string[];
             } | null;
+        };
+        RuntimeRunDiagnosticsV1: {
+            attempts: components["schemas"]["RuntimeCoreReadHarnessDiagnosticAttempt"][] | null;
+            events: components["schemas"]["RuntimeCoreReadHarnessDiagnosticEvent"][] | null;
+            identity: components["schemas"]["RuntimeCoreReadHarnessRunTraceIdentity"];
+            omissions: string[] | null;
+            parameters: components["schemas"]["RuntimeCoreReadHarnessDiagnosticParameter"][] | null;
+            run: components["schemas"]["RuntimeCoreReadHarnessRunTraceRun"];
+            /** Format: int64 */
+            schemaVersion: number;
+            sourceAvailable: boolean;
+            /** Format: date-time */
+            updatedAt: string;
         };
         RuntimeRunList: {
             /** @description Opaque keyset cursor pinned to this workspace/project/branch. Omitted when complete. A filtered page may be empty and still have a next cursor. */
@@ -146443,6 +147191,76 @@ export interface operations {
                 content?: never;
             };
             /** @description Original admission/query unavailable or commit acknowledgement unknown; retain original IDs RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeCoreError"];
+                };
+            };
+        };
+    };
+    getRuntimeRunDiagnostics: {
+        parameters: {
+            query: {
+                projectId: string;
+                branchId: string;
+            };
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Original metadata snapshot with explicit collection boundaries */
+            200: {
+                headers: {
+                    "Cache-Control"?: "private, no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuntimeRunDiagnosticsV1"];
+                };
+            };
+            /** @description Invalid scope/body or malformed original ledger */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Current identity required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Developer session or original access required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original author or exact scope mismatch */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Original Run changed during read */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
             503: {
                 headers: {
                     [name: string]: unknown;

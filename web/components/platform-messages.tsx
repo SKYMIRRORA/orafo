@@ -10,11 +10,13 @@ import { canSeeDeveloperAction } from '@/lib/orafo/developer-navigation';
 import { EditorDraftStatus } from './editor-draft-status';
 import { clearMessageComposeDraft, messageComposeDraftForWrite, messageComposeDraftStore, type MessageCompose as Compose, type MessageComposeDraft } from '@/lib/orafo/message-compose-draft';
 import type { EditorDraftSnapshot } from '@/lib/orafo/editor-draft';
+import { getSessionScope, onSessionScope } from '@/lib/orafo/session-scope';
 import {
   MESSAGE_ACTIONS,
   MESSAGE_KINDS,
   MESSAGES_CHANGED,
   attentionMessage,
+  appendMessagePage,
   filterInbox,
   formatMessageWhen,
   fromMessageInputValue,
@@ -24,6 +26,7 @@ import {
   messageError,
   messageFields,
   messageKindLabel,
+  messagePageScope,
   messagePhase,
   messageWriteRecoveryRequired,
   messageWriteUncertain,
@@ -33,6 +36,7 @@ import {
   sameMessageDraft,
   suggestMessageAction,
   toMessageInputValue,
+  type MessagePageQuery,
   validateMessageDraft,
   type InboxMessage,
   type ManagedMessage,
@@ -244,6 +248,9 @@ export function useMessageUnread() {
 }
 
 export default function PlatformMessages({ owner, developer = false, onOpen, assistantTrigger, namespace }: { owner: boolean; developer?: boolean; onOpen: (action: MessageAction) => void; assistantTrigger?: ReactNode; namespace?: string }) {
+  const sessionScope = useSyncExternalStore(listener => onSessionScope(() => listener()), getSessionScope, getSessionScope);
+  const sessionActive = sessionScope.phase === 'active' && (!namespace || sessionScope.identity === namespace);
+  const listSessionKey = `${namespace ?? sessionScope.identity}:${sessionScope.generation}:${sessionScope.phase}`;
   const journalKey = namespace ? `orafo.messages.pending.${namespace}` : "";
   const draftClient = useMemo(() => owner && namespace ? messageComposeDraftStore(namespace) : null, [owner, namespace]);
   const draftSnapshot = useSyncExternalStore(draftClient?.subscribe ?? noDraftSubscription, draftClient?.getSnapshot ?? (() => emptyComposeSnapshot), draftClient?.getSnapshot ?? (() => emptyComposeSnapshot));
@@ -269,7 +276,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [composeState, setComposeState] = useState<{ frame: typeof frame; value: Compose | null }>(() => ({ frame, value: restored.compose }));
-  const compose = owner && composeState.frame === frame ? composeState.value : null;
+  const compose = sessionActive && owner && composeState.frame === frame ? composeState.value : null;
   const setCompose = (value: Compose | null) => { if (isCurrent()) setComposeState({ frame, value }); };
   const [notice, setNotice] = useState(restored.local ? '已恢复本机未提交编辑，尚未保存或发布到工作室。' : '');
   const [busy, setBusy] = useState(false);
@@ -288,6 +295,23 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const setUnresolved = (value: MessagePendingWrite | null) => { if (isCurrent()) setUnresolvedState({ frame, value }); };
   const [directMessage, setDirectMessage] = useState<ManagedMessage | null>(null);
   const request = useRef(0);
+  const pageVersions = useRef({ inbox: 0, sent: 0 });
+  const pageRows = useRef<{ inbox: InboxMessage[]; sent: ManagedMessage[] }>({ inbox: items, sent: managed });
+  pageRows.current = { inbox: items, sent: managed };
+  const dataKeys = useRef({ inbox: '', sent: '' }), pageDepth = useRef({ inbox: 1, sent: 1 });
+  const nextPositions = useRef({ inbox: '', sent: '' });
+  const retryAppend = useRef({ inbox: false, sent: false });
+  const readBatchActive = useRef(false);
+  const pageSupported = useRef({ inbox: false, sent: false });
+  const [pageLoading, setPageLoading] = useState({ inbox: false, sent: false });
+  const [pageErrors, setPageErrors] = useState({ inbox: '', sent: '' });
+  const pageQueries = {
+    inbox: { q: query, kind: filter === 'unread' ? 'all' : filter, read: onlyUnread || filter === 'unread' ? 'unread' : 'all' } as MessagePageQuery,
+    sent: { q: query, kind: filter === 'unread' ? 'all' : filter, read: onlyUnread || filter === 'unread' ? 'unread' : 'all', status: managedFilter } as MessagePageQuery,
+  };
+  const pageKeys = { inbox: listSessionKey + JSON.stringify(messagePageScope(pageQueries.inbox)), sent: listSessionKey + JSON.stringify(messagePageScope(pageQueries.sent)) };
+  const listBinding = useRef({ session: listSessionKey, active: sessionActive, keys: pageKeys, queries: pageQueries });
+  listBinding.current = { session: listSessionKey, active: sessionActive, keys: pageKeys, queries: pageQueries };
   const initialDraft = useRef(JSON.stringify(restored.initialDraft));
   const detailRef = useRef<HTMLDivElement>(null);
   const dirty = Boolean(unresolved || compose && JSON.stringify(compose.draft) !== initialDraft.current);
@@ -318,20 +342,65 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     if (value && value !== before) { initialDraft.current = JSON.stringify(value.initialDraft); setCompose(value.compose); setPane('sent'); setSelectedId(null); setNotice('已恢复本机未提交编辑，仍按原消息版本核对保存。'); }
   }
 
+  const loadPage = useCallback(async (side: 'inbox' | 'sent', append = false) => {
+    const binding = listBinding.current;
+    if (!binding.active || side === 'sent' && !owner) return;
+    const key = binding.keys[side], version = ++pageVersions.current[side], generation = getSessionScope().generation;
+    const identity = getSessionScope().identity;
+    const assertCurrent = () => {
+      const current = getSessionScope(), live = listBinding.current;
+      if (!frame.active || activeFrame.current !== frame || !live.active || live.session !== binding.session || live.keys[side] !== key || current.phase !== 'active' || current.identity !== identity || current.generation !== generation || pageVersions.current[side] !== version) throw new Error('消息读取范围已变化，已停止原请求。');
+    };
+    const prior = dataKeys.current[side] === key;
+    if (append && (!prior || !nextPositions.current[side])) return;
+    retryAppend.current[side] = append;
+    setPageLoading(current => ({ ...current, [side]: true }));
+    setPageErrors(current => ({ ...current, [side]: '' }));
+    if (!prior) { if (side === 'inbox') setState('loading'); else setManagedState('loading'); }
+    const depth = append ? 1 : prior ? pageDepth.current[side] : 1;
+    let cursor = append ? nextPositions.current[side] : '';
+    try {
+      const collected: (InboxMessage | ManagedMessage)[] = [];
+      let last: Awaited<ReturnType<typeof platformMessages.inbox>> | Awaited<ReturnType<typeof platformMessages.manage>> | null = null;
+      let pages = 0;
+      for (let index = 0; index < depth; index++) {
+        assertCurrent();
+        const options = { ...binding.queries[side], ...(cursor ? { cursor } : {}) };
+        last = side === 'inbox' ? await platformMessages.inbox(options, assertCurrent) : await platformMessages.manage(options, assertCurrent);
+        assertCurrent();
+        collected.push(...last.items); pages++;
+        const next = last.nextCursor;
+        if (!next) { cursor = ''; break; }
+        if (next === cursor) throw new Error('消息续读位置没有前进，原列表已保留。');
+        cursor = next;
+      }
+      assertCurrent();
+      if (!last) return;
+      dataKeys.current[side] = key; nextPositions.current[side] = cursor;
+      pageSupported.current[side] = last.scopeVerified;
+      pageDepth.current[side] = append ? pageDepth.current[side] + pages : pages;
+      if (side === 'inbox') {
+        const rows = append ? appendMessagePage(pageRows.current.inbox, collected as InboxMessage[]) : appendMessagePage([], collected as InboxMessage[]);
+        pageRows.current.inbox = rows; setItems(rows); setTotalUnread('unread' in last ? last.unread : 0); setTruncated(last.truncated); setState('ready');
+      } else {
+        const rows = append ? appendMessagePage(pageRows.current.sent, collected as ManagedMessage[]) : appendMessagePage([], collected as ManagedMessage[]);
+        pageRows.current.sent = rows; setManaged(rows); setReaders('readers' in last ? last.readers : 0); setManagedTruncated(last.truncated); setManagedState('ready');
+      }
+    } catch (error) {
+      try { assertCurrent(); } catch { return; }
+      setPageErrors(current => ({ ...current, [side]: error instanceof Error ? error.message : '消息读取失败，原列表已保留，请重试。' }));
+      if (!prior) { if (side === 'inbox') setState('error'); else setManagedState('error'); }
+    } finally {
+      try { assertCurrent(); setPageLoading(current => ({ ...current, [side]: false })); } catch { /* Retired requests do not alter the next scope. */ }
+    }
+  }, [owner, frame, listSessionKey]);
+
   const load = useCallback(async () => {
     const version = ++request.current;
     setRefreshing(true);
-    const inbox = platformMessages.inbox().then(data => {
-      if (version !== request.current) return;
-      setItems(data.items); setTotalUnread(data.unread); setTruncated(data.truncated); setState("ready");
-    }).catch(() => { if (version === request.current) setState("error"); });
-    const sent = owner ? platformMessages.manage().then(data => {
-      if (version !== request.current) return;
-      setManaged(data.items); setReaders(data.readers); setManagedTruncated(data.truncated); setManagedState("ready");
-    }).catch(() => { if (version === request.current) setManagedState("error"); }) : Promise.resolve();
-    await Promise.allSettled([inbox, sent]);
+    await Promise.allSettled([loadPage('inbox'), ...(owner ? [loadPage('sent')] : [])]);
     if (version === request.current) setRefreshing(false);
-  }, [owner, frame]);
+  }, [owner, loadPage]);
 
   useEffect(() => {
     void load();
@@ -339,8 +408,10 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     const timer = window.setInterval(refresh, 60_000);
     window.addEventListener("focus", refresh);
     window.addEventListener(MESSAGES_CHANGED, refresh);
-    return () => { request.current++; window.clearInterval(timer); window.removeEventListener("focus", refresh); window.removeEventListener(MESSAGES_CHANGED, refresh); };
-  }, [load]);
+    return () => { request.current++; pageVersions.current.inbox++; pageVersions.current.sent++; window.clearInterval(timer); window.removeEventListener("focus", refresh); window.removeEventListener(MESSAGES_CHANGED, refresh); };
+  }, [load, pageKeys.inbox, pageKeys.sent]);
+
+  useEffect(() => { if (readBatchActive.current) { readBatchActive.current = false; setBusy(false); } }, [listSessionKey]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -349,11 +420,12 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
 
-  const source = pane === "inbox" || !owner ? items : managed.filter(item => managedFilter === "all" || item.status === managedFilter);
+  const currentPane = pane === 'inbox' || !owner ? 'inbox' : 'sent';
+  const currentData = sessionActive && dataKeys.current[currentPane] === pageKeys[currentPane];
+  const source = currentData ? currentPane === 'inbox' ? items : managed : [];
   const search = query.trim().toLocaleLowerCase();
   const visible = filterInbox(source, filter).filter(item =>
-    (!onlyUnread || item.read === false) &&
-    (!search || [item.title, item.summary, item.body, item.modelId, catalogLabel(item.modelId)].join(" ").toLocaleLowerCase().includes(search))
+    (!onlyUnread || item.read === false)
   );
   const currentState = pane === "inbox" || !owner ? state : managedState;
   const selected = visible.find(item => item.id === selectedId) ?? (owner && !search && filter === "all" && !onlyUnread && managedFilter === "all" && directMessage?.id === selectedId ? directMessage : undefined);
@@ -520,21 +592,27 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   }
 
   async function markRead(ids: string[]) {
-    if (!ids.length || busy) return;
+    if (!ids.length || busy || !sessionActive || !currentData) return;
+    const frozen = [...new Set(ids)], generation = getSessionScope().generation, identity = getSessionScope().identity;
+    const assertCurrent = () => { const current = getSessionScope(); if (!frame.active || activeFrame.current !== frame || current.phase !== 'active' || current.identity !== identity || current.generation !== generation) throw new Error('账号或消息窗口已变化，已停止原已读操作。'); };
+    readBatchActive.current = true;
     setBusy(true); setNotice("");
     let completed = 0;
     try {
-      for (let index = 0; index < ids.length; index += 40) {
-        const batch = ids.slice(index, index + 40);
-        const result = await platformMessages.read(batch);
+      for (let index = 0; index < frozen.length; index += 40) {
+        assertCurrent();
+        const batch = frozen.slice(index, index + 40);
+        const result = await platformMessages.read(batch, assertCurrent);
+        assertCurrent();
         completed += batch.length;
-        setItems(current => current.map(item => batch.includes(item.id) ? { ...item, read: true } : item));
+        const next = pageRows.current.inbox.map(item => batch.includes(item.id) ? { ...item, read: true } : item);
+        pageRows.current.inbox = next; setItems(next);
         setTotalUnread(result.unread);
       }
-      setNotice(ids.length > 1 ? "本页消息已标为已读" : "已标为已读");
+      setNotice(frozen.length > 1 ? "本页已加载消息已标为已读，未包含尚未加载的记录" : "已标为已读");
       notifyMessagesChanged();
-    } catch (error) { setNotice(`${completed ? `已完成 ${completed} 条，剩余消息未确认。` : "本次已读操作未确认。"}${messageError(error)}；请核对收件箱后继续处理剩余未读。`); }
-    finally { await load(); setBusy(false); }
+    } catch (error) { try { assertCurrent(); setNotice(`${completed ? `已完成 ${completed} 条，剩余消息未确认。` : "本次已读操作未确认。"}${messageError(error)}；请核对收件箱后继续处理剩余未读。`); } catch { /* Retired receipt cannot alter the new actor's page. */ } }
+    finally { try { assertCurrent(); readBatchActive.current = false; await load(); assertCurrent(); setBusy(false); } catch { /* Old sessions cannot refresh or clear new busy state. */ } }
   }
 
   function requestPublish(value: Compose | ManagedMessage) {
@@ -548,6 +626,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const empty = currentState === "ready" && !source.length && !restricted;
   const publicationStart = publishing ? "draft" in publishing ? publishing.draft.startsAt : publishing.startsAt : "";
   const publicationScheduled = Boolean(publicationStart && Date.parse(publicationStart) > Date.now());
+  if (!sessionActive) return <section className="platform-messages account-card-surface"><h1>消息中心</h1><p role="status">正在核对当前账号与工作室，原消息读取已暂停。</p></section>;
   return (
     <section className="platform-messages account-card-surface">
       <header className="platform-message-heading account-surface-hero">
@@ -576,14 +655,14 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
         <div className={"platform-message-layout" + (open ? " is-open" : "")}>
           <aside className="platform-message-list account-surface-card" aria-label="消息列表">
             <div className="platform-message-list-controls">
-              <div className="platform-message-search"><Search size={16} /><input aria-label="搜索消息" placeholder="搜索标题、内容或模型" value={query} onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="清空搜索" onClick={() => setQuery("")}><X size={14} /></button>}</div>
+              <div className="platform-message-search"><Search size={16} /><input aria-label="搜索消息" placeholder="搜索标题、正文或模型" maxLength={200} disabled={busy} value={query} onChange={event => setQuery(event.target.value.replace(/[\x00-\x1f\x7f]/g, ' '))} />{query && <button type="button" disabled={busy} aria-label="清空搜索" onClick={() => setQuery("")}><X size={14} /></button>}</div>
               <div className="platform-message-filters" role="group" aria-label="消息类型筛选">
                 {filters.filter(item => item.id !== "unread").map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} disabled={busy} onClick={() => { setFilter(item.id); setSelectedId(null); }}>{item.label}</button>)}
               </div>
               {pane === "sent" && <div className="platform-message-status-filter"><label htmlFor="message-status">发布状态</label><select id="message-status" value={managedFilter} disabled={busy} onChange={event => { setManagedFilter(event.target.value as ManagedFilter); setSelectedId(null); }}><option value="all">全部状态</option><option value="draft">草稿</option><option value="published">已发布 / 定时</option><option value="archived">已归档</option></select></div>}
               <div className="platform-message-list-meta">
                 {pane === "inbox" ? <button type="button" className={"platform-message-unread-toggle" + (onlyUnread ? " is-on" : "")} aria-pressed={onlyUnread} disabled={busy} onClick={() => { setOnlyUnread(value => !value); setSelectedId(null); }}><span className="platform-message-check">{onlyUnread && <Check size={10} />}</span>只看未读</button> : <span>{visible.length} 条消息</span>}
-                {pane === "inbox" && unreadCount > 0 && <button type="button" className="platform-message-quiet" disabled={busy} onClick={() => void markRead(items.filter(item => !item.read).map(item => item.id))} title="将本页已加载的消息标为已读"><CheckCheck size={14} />本页已读</button>}
+                {pane === "inbox" && unreadCount > 0 && <button type="button" className="platform-message-quiet" disabled={busy} onClick={() => void markRead(visible.filter(item => !item.read).map(item => item.id))} title="只处理点击时当前筛选中已加载的消息，不包含未加载记录"><CheckCheck size={14} />本页已读</button>}
               </div>
             </div>
             <div className="platform-message-list-items" aria-busy={currentState === "loading"}>
@@ -597,7 +676,9 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
                   <strong>{item.title}</strong><small>{item.summary}</small><span className="platform-message-row-bottom">{item.subject === "model" && item.modelId ? catalogLabel(item.modelId) : item.subject === "membership" ? "会员与积分" : "ORAFO 工作室"}<ChevronRight size={13} /></span>
                 </button>;
               })}
-              {(pane === "inbox" ? truncated : managedTruncated) && <p className="platform-message-note">仅显示最近消息。还有更早的记录未列出。</p>}
+              {currentData && <p className="platform-message-note">已加载 {source.length} 条。{pageSupported.current[currentPane] ? '搜索覆盖当前授权范围的标题、摘要、正文、模型名称和编号；筛选后再分页。' : '当前为兼容读取，完整搜索与续读需更新消息服务。'}</p>}
+              {pageErrors[currentPane] && <div className="platform-message-page-error" role="alert"><p>{pageErrors[currentPane]} 已加载的消息与编辑仍保留。</p><button type="button" disabled={busy || pageLoading[currentPane]} onClick={() => void loadPage(currentPane, retryAppend.current[currentPane])}>重试读取消息</button></div>}
+              {currentData && (currentPane === 'inbox' ? truncated : managedTruncated) && (nextPositions.current[currentPane] ? <button type="button" className="platform-message-more-history" disabled={busy || pageLoading[currentPane]} onClick={() => void loadPage(currentPane, true)}>{pageLoading[currentPane] ? '正在读取更早消息…' : '继续读取更早消息'}</button> : <p className="platform-message-note">当前服务未提供更早记录的续读位置，尚不能显示全部历史。</p>)}
             </div>
             <div className="platform-message-list-footer"><span className="platform-message-live-dot" />仅工作室内消息<span>每分钟更新</span></div>
           </aside>

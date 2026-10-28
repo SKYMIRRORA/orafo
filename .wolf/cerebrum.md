@@ -558,6 +558,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-28 R-1028-10] 积分消耗顺序以 billing_meter 的 expires_at 再按 daily/trial/subscription/topup 为准，界面只说明，不能做不生效的重排。自动生成不能跳过报价确认。权益兑换在没有兑换目录时只记本机码，不发积分。R-1028-08 已是团队工作台，新控件用 R-1028-10。
+
 - [2026-10-28 R-1028-08] 成员多轮复用个人会话时必须冻结不可变persona和原DefinitionRef，分页快照也要区分persona。旧服务可能忽略过滤参数并返回空列表，不能据空列表允许新POST；成员列表须回显精确personaId/memberConversationsVersion。专业operationIds不等于对话toolIds；图片/沙箱子Run必须沿持久原父任务复核成员权限，既要拦新派发也要拦晚返发布，同时保原ID未知恢复。
 
 - [2026-10-26 R-1026-09] 停用再启用旧码要核原成员ID与单调revision，不用updated_at（事务开始时间可能更早）判断。绑定密码与登录/邀请共用同一失败预算。管理员全站角色仍独立于owner，但保存时必须复核当前工作室主体有效；另一工作室不替旧会话续权。整合时先固定源码再跑CLI；大生成JSON的spawn输出须显式有界maxBuffer并拒绝error/截断。
