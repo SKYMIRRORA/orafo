@@ -57,3 +57,9 @@
 .auth-code-send:hover:not(:disabled){color:var(--seal);border-color:var(--seal)}
 .auth-code-send:disabled,.auth-login-methods button:disabled{opacity:.5;cursor:default}
 .auth-method-reload{min-height:40px;margin-left:8px;padding:4px;color:var(--seal);font:inherit;text-decoration:underline;text-underline-offset:4px}
+.auth-code-destination{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.auth-code-destination>div{min-width:0}
+.auth-code-destination span{display:block;margin-bottom:8px;color:var(--text-3);font-size:12px;line-height:16px}
+.auth-code-destination strong{font-size:16px;line-height:24px;font-weight:500;overflow-wrap:anywhere;user-select:text}
+.auth-code-destination button{flex:none;min-height:44px;padding:8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg-elev);color:var(--text-2);font-size:12px;line-height:16px}
+.auth-code-destination button:focus-visible{outline:2px solid var(--seal);outline-offset:3px}

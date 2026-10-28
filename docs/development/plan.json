@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:32:25.539Z",
+  "updatedAt": "2026-10-28T08:36:53.993Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2384,16 +2384,14 @@
     {
       "id": "email-phone-login",
       "requirement": "R-1026-09",
-      "state": "completed",
+      "state": "active",
       "owner": "本轮登录功能代理",
       "machine": "当前电脑",
       "branch": "refs/heads/codex/r1026-login-methods",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本轮设计、实现、固定树验收与GitHub master交付完成，默认双关闭；正式运行由部署者配置发送服务、受控部署，再由管理员明确启用并验收真实投递。 此completed仅该项源码/固定树交付；requiredReceivers两端原D接收未证，E尚未收口，运行/真实投递另列。不在当前N1上重复把current/N1签作两台。",
-      "updatedAt": "2026-10-27T05:14:49.386Z",
-      "reviewBy": "2026-11-03T04:16:17.768Z",
-      "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
-      "deliveryCommit": "130b0d48f7bd15f865a414d3e97e73d008cd660f",
+      "nextAction": "沿R09完成配置空示例/补缺、独占本地真实TLS邮件与HTTPS短信合成链及两阶段/管理员草稿交互；待实际固定树验证后再交付新source/delivery。既有130b0d48与473b9168收据保留在handoff；共享旧API404由唯一CLI维护窗口负责，不自行启停。",
+      "updatedAt": "2026-10-28T08:36:53.993Z",
+      "reviewBy": "2026-11-04T08:36:54.033Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"

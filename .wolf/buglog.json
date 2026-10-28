@@ -22843,6 +22843,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T15:07:41+08:00"
+    },
+    {
+      "id": "contact-test-profile-inherited-live-env-20261028",
+      "error_message": "dev:test inherited live ORAFO_AUTH_* from shell and backend/.env.local despite model mocks.",
+      "file": "scripts/dev.mjs; scripts/lib/contact-auth-config.mjs",
+      "root_cause": "Test profile only cleared model-provider variables, and final process.env merge could reintroduce authentication sender settings.",
+      "fix": "Isolate every ORAFO_AUTH_* after final shell/file merge and force empty OTP secret. Config/guard regressions verify inherited current/future variables are blank while source env stays unchanged.",
+      "timestamp": "2026-10-28T08:54:57.980Z",
+      "tags": [
+        "R-1026-09",
+        "config",
+        "synthetic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:54:57.980Z"
+    },
+    {
+      "id": "contact-config-release-projection-pending-20261028",
+      "error_message": "check-release.test.mjs rejected stale feature projections while current R09 documentation was being updated.",
+      "file": "scripts/check-release.test.mjs; docs/design/feature-details-foundation.json",
+      "root_cause": "Source documentation changed during parallel work before the required features build/check step.",
+      "fix": "Keep original red log .local/contact-config-regressions.log. Regenerate projections from final authoritative documents and rerun the unchanged release check; do not relax checker.",
+      "timestamp": "2026-10-28T08:54:57.980Z",
+      "tags": [
+        "R-1026-09",
+        "config",
+        "synthetic"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:54:57.980Z"
     }
   ]
 }

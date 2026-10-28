@@ -1518,3 +1518,5 @@ budget_tokens: 2000
 - [2026-10-27 R08生命周期] 关闭后重开不能只按账号scope判旧回调；每个open lifetime须独立frame和Dialog primitive。退休root/saved-close不能关后继，当前pending仍可关闭。受控两红绿不等于自然复现Linux失败。PG真实等待专项独立调用保原3m与33/0skip总门，不以扩超时掩容量。
 
 - [2026-10-28 R08投递] ctx.Err()==nil不证明Deadline尚未到。发送入口/派发前核实际deadline，保持发送后unknown，不以sleep、延时等待context回调或重试来修取消测试；真实发送通道默认仍关。
+
+- [2026-10-28 R-1026-09] 普通dev读取backend/.env.local后在最终processEnv合并shell，测试AUTH隔离必须放在这一步之后，否则shell渠道可再次进入。固定dev-runtime-controller在env读取前转监督器，改.env.local不代表实际API配置变化；配置空示例只追加缺失项，保原数据库/模型/密码字节与主动空值。

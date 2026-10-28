@@ -8,6 +8,7 @@ import { checkDeploy } from "./check-deploy.mjs";
 import { envPath, initLocalEnv, readLocalEnv } from "./init-local-env.mjs";
 import { startMockProviders } from "./mock-providers.mjs";
 import { readDevRuntimeController, startDevRuntimeController } from "./dev-runtime-controller.mjs";
+import { isolateContactAuthTestEnv } from "./lib/contact-auth-config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const backend = path.join(root, "backend");
@@ -178,7 +179,7 @@ async function main() {
     console.log(`[dev] 模拟供应商 ${mockProviders.url}`);
   }
 
-  const processEnv = { ...process.env, ...env };
+  const processEnv = profile === 'test' ? isolateContactAuthTestEnv({ ...process.env, ...env }) : { ...process.env, ...env };
   console.log("[dev] 先执行数据库迁移 …");
   const migrate = spawnSync(path.join(bin, `migrate${exe}`), [], { cwd: backend, env: processEnv, stdio: "inherit" });
   if (migrate.status !== 0) fail("数据库迁移失败。");

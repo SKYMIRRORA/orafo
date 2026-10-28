@@ -97,6 +97,8 @@ R-1021-09 / R-1024-03后到收口：R07/R25本地文稿整理与PNG检查普通�
 R-1021-09 / R-1024-03验收契约收口：后到邮箱/手机登录在个人中心增加两条只读GET，已有用户管理App夹具未同步，导致严格未知请求断言失败。仅补真实default-off/空contacts响应，保权限、写入、原ID和未知URL断言；产品代码/配置/费用不变。[红绿与同包证据](docs/testing/2026-10-27-contact-metadata-fixture-alignment.md)。
 
 R-1026-09 邮箱和手机验证码登录：在个人中心“登录与安全”用当前密码验证后绑定地址；登录页仅显示管理员已启用且发送服务就绪的渠道。两个渠道默认关闭，全站开关在“开发者中心→参数台→管理员登录设置”，只允许服务端授权产品管理员保存。密码与邀请码注册保留；未知地址不自动注册，关闭再开旧码不复活。正常页面到真实隔离PG/HTTP的绑定、双渠道登录、刷新和停用七组整链已验，发送使用测试服务；真实邮箱/短信投递、共享部署与视觉评阅另验，见[设计与部署配置](docs/design/2026-10-26-email-phone-login.md)及[交接](docs/handoffs/R-1026-09-email-phone-login.md)。
+
+2026-10-28 R-1026-09接续：登录配置示例在[backend/auth-login.env.example](backend/auth-login.env.example)，`npm run setup:auth-env`只补既有`.env.local`缺失的空项，保原值且不启停服务、不启用渠道；普通dev文件值覆盖shell，直Go不自动加载，固定controller沿原维护配置入口。专用真实本地TLS合成发送整链及两阶段/焦点/收件地址/过期/管理员草稿交互本轮实施中，不能用旧mock发送七组代替新验收。正式运行与真实外发、主站旧API接续由原维护窗口另验，见[设计](docs/design/2026-10-26-email-phone-login.md)与[交接](docs/handoffs/R-1026-09-email-phone-login.md)。
 R-1021-09 / R-1024-03，本轮按“检查哪里代码和文档还没对齐，好好梳理一遍，完善一遍，更新到主分支”继续核对，修正协作/专业岗位/CLI/帮助的过期说明，恢复遗漏的研究合同并加入文档断链检查。[逐项对齐与真实余项](docs/handoffs/2026-10-26-code-document-alignment.md)记录源码依据、修复和验证；后到已实现的普通写作桥与139待部署、运行安全升级、双机最终签收及作品品质分别记录。
 
 2026-10-27，R-1027-01 / R-1026-07：开发从[统一入口](docs/development/README.md)与单一排程接手，`npm run plan:check`检查实际分支与未接收成果，`npm run plan:validate`供CI防排程损坏，GitHub每日/手动全refs监测和带workflow分支push检测防后到遗漏。原两机脏树保留，最新源码在独立目录接收；源码合入、另一机接收和页面可见分别核验。R-1027-02补回输入条单行及加号中的权限/引用/进度；会话Cookie补HTTPS反代显式Secure配置。检查、工具链安全修复、实际页面与双机回读见[本轮记录](docs/handoffs/2026-10-27-integration-review.md)，视觉与全部业务余项不据此宣称完成。
