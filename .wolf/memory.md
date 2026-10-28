@@ -1628,4 +1628,8 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-28T07:01:44.407Z | R08源9c49与fresh8517文档正常合包，双方记录/排程保留并重生成投影 | docs/handoffs/R-1026-08-user-management.md | 准确新GitHub主线CI待实查，无共享部署 | 未统计 |
 
+| 2026-10-28T07:06:42.124Z | G主线双ref回读，排程门拒错误交付指针，改指包含source记录的48f | docs/handoffs/R-1026-08-user-management.md | 保source9c49和全部真实验证，最后准确新CI待核，无共享部署 | 未统计 |
+
+| 2026-10-28T07:28:59.415Z | I PG33/Linux19+6实过后联系投递期限门失败，源4ff真红绿修 | docs/handoffs/R-1026-08-user-management.md | 全投递包/关键各100次/Go build过，最终新CI待核，未共享部署 | 未统计 |
+
 | 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口备份后预演139140中，实际404尚未解除，不发真实码或改绑定/配置 | ~170 |

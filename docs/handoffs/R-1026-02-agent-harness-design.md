@@ -1,5 +1,39 @@
 # R-1026-02 智能体优化设计与实施交接
 
+## 2026-10-28 主站部署与整链验收进行中
+
+用户明确要求“部署到主站，保留原有功能和数据，把智能体从方案到原稿采用的整条流程完整验收一遍”，并回复“授权统一协调（推荐）”，授权本聊天直接协调CLI及R07两个现有聊天。此为同目标进度前进，保留下文源码交付及当时未部署的历史范围。当前独立分支codex/deploy-writing-bridge-20261028，从eec2d815b1a4acd006516c8372bda517ed6ef920准备；原主目录78920618及其WIP只读保留。
+
+分工已经两个聊天对齐：CLI（01a14d77-d7e4-7af3-83aa-eccbc6507f1e）为唯一共享服务生命周期、DB迁移及apply操作者；本聊天负责版本/保护审查和方案→专业独审→原问题返工→完整复验→原生修稿实际双源读取→script.recheck→原稿CAS人工采用整链；R07（01a166a5-660a-72d2-b453-ccabc049ebda）只准备兼容候选。主库迁移/切换前须对齐最终source/tuple，不并行覆盖。
+
+当前只读核查：旧496ba2d0冻结后端2538份Go/SQL/模块文件无额外私有Go差异，122旧迁移逐字或仅LF等价保持，新候选新增139/140；旧二进制Go1.26.4/net0.58须沿最新eec的Go1.26.10/net0.62重建。实际5173为原目录Vite，5ad26217发布/4fb4741f摘要，writing闭包已语义同新主线；保actual workbench的scriptSetterKey和storyboard-seed动作，不能整包覆盖。旧supervisor因HTML热更新指纹失败，不能复用旧计划；外部短暂API/worker身份由CLI追核，原PID复用者不可按旧记录停止。开发allowlist现值与历史批准不同，授权来源待核，期间不盲改。
+
+候选/日志/清单置本任务.local/r1026-02-deploy-20261028，不入Git。CLI先完整备份与隔离恢复预演139/140，保主库18.6、Temporal原namespace、原Run/unknown/hold/媒体与配置。另由本任务自有PG15592/API8908/Web5348补真实App+实际HTTP服务+PG证明，loopback供应商仅协议验收，不当商业品质或共享Temporal通过。主站使用原M3配置，新增收费仍须本轮范围/模型/精确报价确认，不改共享provider、自动授会员、重派unknown或自动采用。本节为进行中，尚未记录共享迁移、切换或主站整链通过。
+
+### 本轮商业验收范围与批准
+
+只用新建的虚构短剧验收项目，不送已有私有作品；沿当前MiniMax-M3及api.minimaxi.com原通道。6个收费Run上限依次为专业编剧4步、独立审校4步、同编剧Task新generation返工4步、专业完整复验4步、已审方案原生episode.revise 6步、原script.recheck 3步，最多25次供应商请求。协调父Run不调用模型。每次最多4096输出token，新验收定义显式固定maxContextBytes=65536及inputTokenLimit=69632，超限停止不截断。实际prepare及每Run的原批准回执再次核对；若真实审校没有finding，不能伪造问题来凑返工。
+
+站内现行api-cost-2026-10-19：输入2.1积分/千token、输出8.4积分/千token，分别向上取整；QuoteProvider按消息Unicode字符数两倍保守估输入。完整messages+tools上下文最多65536字节，故单次核价输入上界131072、预留输出4096，最多ceil(131072*2100/1000000)+ceil(4096*8400/1000000)=311积分，25次=7775积分。申请总上限7800积分，按站内一积分一厘口径折合7.8元，非现金支付/充值授权。现有余额不足、任何限额或失败即停，不追加Run或换ID重派；unknown只查原ID，费用结算按原Meter。真实token/积分、质量及未完成步骤最终按原回执单列。此处只是待确认方案，目前0新增主站商业调用。
+
+用户随后通过费用问题明确回复“批准该范围，继续完成真实验收（推荐）”。批准只覆盖上述6收费Run/25请求/4096输出/7800积分与新虚构剧本，不扩旧任务、模型、媒体或充值；正式调用须等唯一CLI窗口切换/保护核验通过，实际prepare预算和原Run身份逐笔记录，任何失败停下保原ID。私有测试定义的实际上下文字节帽与原费用核价仍由服务端校验，不把7800写成全局已实现的跨Run预算功能。
+
+### 当前冻结与保护检查点
+
+eec候选已封verified-not-deployed，candidate-seal SHA288545d2a603aad75c4c134c098f49f5555c50497873064ab20e0b41b9dbec23，source-manifest 70822a6832f778700440b2099a232bee78c79d8f84d40c539ce15e685645c139（2830项raw/build双投影均0漂移），migration-manifest 16a4a74376e420feae77587a1fbf085ac1985e556b6c583940d208badfde7bcd（124/head140）。根另读回三个程序与manifest实际SHA一致，程序未执行、未连共享DB。三个实际Go1.26.10，API/worker链接net0.62/crypto0.58；migrate未链接net，不伪造运行版本端点。
+
+| 程序 | SHA256 |
+| --- | --- |
+| api.exe | b38c998e557f189ca23bbb99834f001125c77324dc6b9954ddb65a83dd1d3f1d |
+| worker.exe | 7ad815739856f39bc9f58d26236ddc7796f614be969ef1c02b8de10140d45612 |
+| migrate.exe | a164f9a1611379d39866e81a75c23969dfe6cf23365607e41d6e0eb9d5e98d6a |
+
+固定资源12顶层/4子例、112.739秒、0fail/skip；官方govulncheck1.9.0在冻结源source/symbol扫描72.881秒exit0，0可达/0已导入包漏洞。required module层未导入OpenPGP公告GO-2026-5932保留，不能称全部依赖公告为零。旧805 operations及2150 schemas在新817/2159中无删除，6操作/7直接schema变化仅结构审查，不当805业务全部跑过。
+
+Chrome正常现有qianye会话可见开发者中心，仅查看；对应工作室只读元数据核creative_team_documents=0、runtime_runs=0、在途drama=0，写作岗位UI v0。后续可在此工作室新建验收工程与明确两岗v1，不必改已有定义或新授developer；主站developer身份链与隔离ordinary=false链分列。MCP原860账号现developer=false，与Chrome689身份不混用，不提取其他会话cookie/密码。无主站业务POST/新商业调用。
+
+R07另查到前端await后会话复核/旧401误伤新会话、原知识记忆journal不确定恢复等必要保护，正在独立窄修及deferred反例验证；最终actual前端候选须逐hunk保原995源/私有动作后接入，不能把本轮零前端替换构建当最终发布。隔离App首轮loopback供应商400导致测试根主动退出，原失败日志保留；不称主站崩溃或已通过，修fixture后继续全真流程。
+
 ## 现行源码校准（ed8982e5合后）
 
 本轮先按6dbd3854发现并保留原生正文桥缺口；发布前GitHub已新增176c7a2f实现、9b622e9b整合与01c8bdee验证交付，ed8982e5补真实Git回读，现已正常合入本轮。下文各批次原话、失败与建议保历史，当前第三批已是“有边界”，不能继续写成未实施。
