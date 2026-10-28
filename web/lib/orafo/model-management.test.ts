@@ -1,10 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { OrafoApiError } from './http';
-import { editableModel, modelManagementError, modelSaveKey, modelSaveRejectedBeforeWrite, parsePendingModelSave, type ModelMetadataSave } from './model-management';
+import {
+  billingFilterKey, billingKind, billingLabel, editableModel, emptyFilterMessage,
+  groupModelsByVendorModality, matchesModelFilters, modelDeskStats, modelManagementError,
+  modelSaveKey, modelSaveRejectedBeforeWrite, modelState, modelUpstreamAlias,
+  OPEN_FILTERS, parsePendingModelSave, type ModelMetadataSave,
+} from './model-management';
 import type { ManagedModel } from './model-catalog';
 
-const request: ModelMetadataSave = { commandId: 'd694399e-a0e2-49a9-978f-f73c6ad040fa', expectedRevision: 3, statusOnly: false, metadata: { id: 'image-01', revision: 3, name: '保留名称', summary: '保留说明', tags: '人物', modality: 'image', vendor: 'minimax', status: 0, endpoint: '', upstream: '' } };
+const request: ModelMetadataSave = {
+  commandId: 'd694399e-a0e2-49a9-978f-f73c6ad040fa',
+  expectedRevision: 3,
+  statusOnly: false,
+  metadata: { id: 'image-01', revision: 3, name: '示例图片', summary: '示例说明', tags: '标签', modality: 'image', vendor: 'minimax', status: 0, endpoint: '', upstream: '' },
+};
+
 const failure = (status: number) => new OrafoApiError(status, { code: 'fixture', message: 'upstream http://private.test?apiKey=never-display' });
+
+function row(partial: Partial<ManagedModel> & Pick<ManagedModel, 'id' | 'name'>): ManagedModel {
+  return {
+    modality: 'image',
+    summary: '',
+    wait: '',
+    ready: false,
+    recordedOn: '2026-10-28',
+    revision: 1,
+    patterns: [],
+    vendor: 'minimax',
+    tags: '',
+    nameRule: 0,
+    status: 1,
+    syncOfficial: 1,
+    endpoints: ['image.generate'],
+    boundChannels: [],
+    missing: false,
+    ...partial,
+  };
+}
 
 describe('model management durable command identity', () => {
   it('round-trips the exact request and separates workspace and actor journals', () => {
@@ -14,7 +46,7 @@ describe('model management durable command identity', () => {
   });
   it('refuses malformed command IDs, mismatched revisions and incomplete old storage', () => {
     expect(parsePendingModelSave('{')).toBeNull();
-    for (const value of [{ ...request, commandId: '-'.repeat(36) }, { ...request, expectedRevision: 4 }, { ...request, metadata: { ...request.metadata, tags: null } }, { ...request, metadata: { ...request.metadata, status: 7 } }]) expect(parsePendingModelSave(JSON.stringify(value))).toBeNull();
+    for (const value of [{ ...request, commandId: '-'.repeat(36) }, { ...request, expectedRevision: 4 }, { ...request, metadata: { ...request.metadata, tags: null as unknown as string } }, { ...request, metadata: { ...request.metadata, status: 7 } }]) expect(parsePendingModelSave(JSON.stringify(value))).toBeNull();
   });
   it('only clears a fresh explicitly rejected command; retries and unknown writes retain the original ID', () => {
     for (const status of [400, 401, 403, 409]) {
@@ -31,8 +63,53 @@ describe('model management durable command identity', () => {
     }
   });
   it('edits official presentation without creating a route and pins a custom upstream exactly', () => {
-    const official = { id: 'image-01', revision: 2, modality: 'image', name: '名称', summary: '说明', tags: 'tag', status: 1, vendor: 'minimax', endpoints: ['image.generate'], patterns: ['image-01'] } as ManagedModel;
+    const official = row({ id: 'image-01', name: '图片', summary: '说明', tags: 'tag', vendor: 'minimax', endpoints: ['image.generate'], patterns: ['image-01'], revision: 2 });
     expect(editableModel(official)).toMatchObject({ id: 'image-01', revision: 2, endpoint: '', upstream: '' });
     expect(editableModel({ ...official, id: 'custom', vendor: 'custom', patterns: ['studio-image'] })).toMatchObject({ endpoint: 'image.generate', upstream: 'studio-image' });
+  });
+});
+
+describe('model management desk filters and grouping', () => {
+  const catalog = [
+    row({ id: 'a', name: 'Alpha', vendor: 'minimax', modality: 'image', ready: true, status: 1, billingModes: ['subscription', 'paygo'], activeBilling: 'subscription', upstream: 'up-a', tags: 'fast,pro', boundChannels: [{ name: 'ch-a', type: 'http' }] }),
+    row({ id: 'b', name: 'Beta', vendor: 'volcengine', modality: 'video', ready: false, status: 1, billingModes: ['paygo'], patterns: ['beta-up'], tags: 'draft' }),
+    row({ id: 'c', name: 'Gamma', vendor: 'minimax', modality: 'decision', ready: true, status: 0, endpoints: ['decision.choose'], billingModes: ['subscription'] }),
+  ];
+
+  it('classifies ready / recorded / stopped and billing kinds without leaking keys', () => {
+    expect(modelState(catalog[0])).toBe('ready');
+    expect(modelState(catalog[1])).toBe('recorded');
+    expect(modelState(catalog[2])).toBe('stopped');
+    expect(billingKind(catalog[0])).toBe('subscription-active');
+    expect(billingLabel(catalog[0])).toContain('订阅');
+    expect(billingFilterKey(catalog[0])).toBe('dual');
+    expect(billingFilterKey(catalog[1])).toBe('paygo');
+    expect(billingFilterKey(catalog[2])).toBe('subscription');
+    expect(modelUpstreamAlias(catalog[0])).toBe('up-a');
+    expect(modelUpstreamAlias(catalog[1])).toBe('beta-up');
+  });
+
+  it('filters by vendor, modality, state, billing, tag and free-text including upstream alias', () => {
+    const vendorName = (id: string) => ({ minimax: 'MiniMax', volcengine: '火山' }[id] ?? id);
+    expect(catalog.filter(item => matchesModelFilters(item, { ...OPEN_FILTERS, vendor: 'minimax' }, '', vendorName))).toHaveLength(2);
+    expect(catalog.filter(item => matchesModelFilters(item, { ...OPEN_FILTERS, modality: 'decision' }, '', vendorName))).toHaveLength(1);
+    expect(catalog.filter(item => matchesModelFilters(item, { ...OPEN_FILTERS, state: 'ready' }, '', vendorName))).toHaveLength(1);
+    expect(catalog.filter(item => matchesModelFilters(item, { ...OPEN_FILTERS, billing: 'dual' }, '', vendorName)).map(item => item.id)).toEqual(['a']);
+    expect(catalog.filter(item => matchesModelFilters(item, { ...OPEN_FILTERS, billing: 'paygo' }, '', vendorName)).map(item => item.id)).toEqual(['b']);
+    expect(catalog.filter(item => matchesModelFilters(item, { ...OPEN_FILTERS, tag: 'fast' }, '', vendorName)).map(item => item.id)).toEqual(['a']);
+    expect(catalog.filter(item => matchesModelFilters(item, OPEN_FILTERS, 'beta-up', vendorName)).map(item => item.id)).toEqual(['b']);
+    expect(catalog.filter(item => matchesModelFilters(item, OPEN_FILTERS, 'ch-a', vendorName)).map(item => item.id)).toEqual(['a']);
+  });
+
+  it('groups vendor → modality with ready models first and reports desk stats', () => {
+    const vendorName = (id: string) => ({ minimax: 'MiniMax', volcengine: '火山引擎' }[id] ?? id);
+    const groups = groupModelsByVendorModality(catalog, vendorName, ['minimax', 'volcengine']);
+    expect(groups.map(item => item.vendorId)).toEqual(['minimax', 'volcengine']);
+    expect(groups[0].modalities.map(item => item.modality)).toEqual(['image', 'decision']);
+    expect(groups[0].modalities[0].models.map(item => item.id)).toEqual(['a']);
+    expect(modelDeskStats(catalog)).toEqual({ ready: 1, recorded: 1, stopped: 1, dual: 1, decision: 1, total: 3 });
+    expect(emptyFilterMessage({ ...OPEN_FILTERS, state: 'ready' }, '', false)).toMatch(/筛选/);
+    expect(emptyFilterMessage(OPEN_FILTERS, 'zzz', false)).toMatch(/搜索/);
+    expect(emptyFilterMessage(OPEN_FILTERS, '', true)).toMatch(/还没有/);
   });
 });

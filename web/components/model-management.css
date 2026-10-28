@@ -192,5 +192,39 @@
 }
 
 .model-management-glyph.is-modality.is-decision { color: #7c5cff; }
+/* Vendor → modality grouping (new-api inspired desk IA) */
+.model-management-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none}
+.model-management-stats li{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text-3);font-size:12px}
+.model-management-stats strong{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+.model-management-stats .model-management-glyph{width:14px;height:14px}
+.model-management-groups{display:grid;gap:22px;min-width:0}
+.model-management-vendor{min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:color-mix(in oklab,var(--surface) 92%,transparent)}
+.model-management-vendor-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.model-management-vendor-head h2{font-size:16px;font-weight:700}
+.model-management-vendor-head p{margin-top:4px;color:var(--text-3);font-size:12px}
+.model-management-modality{margin-top:12px}
+.model-management-modality>h3{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--text-2);font-size:13px;font-weight:650}
+.model-management-modality>h3 .model-management-glyph{width:14px;height:14px}
+.model-management-modality>h3 small{min-width:1.4em;padding:1px 6px;border-radius:6px;background:var(--surface-2);color:var(--text-3);font-size:11px;line-height:16px;text-align:center}
+.model-management-empty{display:grid;gap:12px;justify-items:start;padding:36px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface);color:var(--text-3);font-size:14px;line-height:1.7}
+.model-management-empty button{min-height:36px}
+.model-management-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-3)}
+.model-management-card.is-ready .model-management-status,
+.model-management-detail.is-ready .model-management-status{color:var(--seal)}
+.model-management-card.is-stopped .model-management-status,
+.model-management-detail.is-stopped .model-management-status{color:#e5bc62}
+.model-management-card.is-decision{border-color:color-mix(in oklab,#7c5cff 35%,var(--line))}
+.model-management-detail.is-decision{outline:1px solid color-mix(in oklab,#7c5cff 28%,transparent);outline-offset:2px}
+.model-management-billing{display:inline-flex;align-items:center;margin-left:0;font-size:11px;line-height:1;opacity:1;border:1px solid color-mix(in oklab,var(--text) 22%,transparent);border-radius:999px;padding:4px 8px;color:var(--text-2);background:var(--surface-2);white-space:nowrap}
+.model-management-billing.is-dual{border-color:color-mix(in oklab,#7c5cff 45%,transparent);color:#b7a6ff}
+.model-management-billing.is-subscription,
+.model-management-billing.is-subscription-active{border-color:color-mix(in oklab,#5ee0c5 45%,transparent);color:#5ee0c5}
+.model-management-billing.is-paygo,
+.model-management-billing.is-paygo-active{border-color:color-mix(in oklab,#f0a05a 45%,transparent);color:#f0a05a}
+.model-management-card-foot{flex-wrap:wrap}
+.model-management-card-foot .model-management-billing{margin-right:auto}
+.model-management-card-foot>button{margin-left:auto}
+@media(max-width:860px){
+  .model-management-vendor{padding:12px}
+}
 
-.model-management-billing{margin-left:.5rem;font-size:.75rem;opacity:.8;border:1px solid currentColor;border-radius:999px;padding:.1rem .45rem;}

@@ -2,11 +2,17 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSession } from './auth-gate';
 import { api } from '@/lib/orafo/http';
 import { invalidateModelCatalog, type ManagedModel } from '@/lib/orafo/model-catalog';
-import { editableModel, modelManagementError, modelSaveKey, modelSaveRejectedBeforeWrite, parsePendingModelSave, type ModelMetadata, type ModelMetadataSave, type ModelManagementView } from '@/lib/orafo/model-management';
+import {
+  OPEN_FILTERS, STATE_LABEL, MODALITY_LABEL, MODALITY_ORDER, NAME_RULE,
+  billingKind, billingLabel, billingFilterKey, editableModel, emptyFilterMessage,
+  groupModelsByVendorModality, matchesModelFilters, modelDeskStats, modelManagementError,
+  modelSaveKey, modelSaveRejectedBeforeWrite, modelState, modelUpstreamAlias,
+  parsePendingModelSave, splitModelTags,
+  type ModelFilters, type ModelMetadata, type ModelMetadataSave, type ModelManagementView,
+} from '@/lib/orafo/model-management';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import './model-management.css';
 
-const NAME_RULE = ['精确', '前缀', '包含', '后缀'];
 const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
   'image.generate': { input: '文字。这条端点不接收参考图。', output: '候选图片。' },
   'image.live': { input: '文字和参考图。', output: '候选图片。' },
@@ -26,30 +32,10 @@ const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
   'decision.choose': { input: '结构化 state + 可枚举选项', output: 'choice + probabilities' },
   'decision.score': { input: '结构化 state + 序数等级', output: 'score + confidence' },
   'audio.tts': { input: '一句台词。', output: '候选配音。' },
+  'text.generate': { input: '对话或指令文本。', output: '模型回复文本。' },
+  'audio.asr': { input: '音频文件。', output: '转写文本。' },
+  'audio.dictate': { input: '音频流或文件。', output: '听写文本。' },
 };
-const STATE_LABEL = { ready: '已接入', recorded: '已记录', stopped: '已停用' } as const;
-function billingLabel(row: { activeBilling?: string; billingModes?: string[] }) {
-  if (row.activeBilling === 'subscription') return '订阅优先';
-  if (row.activeBilling === 'paygo') return '按量';
-  if (row.billingModes?.includes('subscription') && row.billingModes?.includes('paygo')) return '双计费';
-  if (row.billingModes?.includes('subscription')) return '订阅';
-  if (row.billingModes?.includes('paygo')) return '按量';
-  return '';
-}
-
-const MODALITY_LABEL: Record<string, string> = { image: '图片', video: '视频', audio: '音频', text: '文本', dictation: '听写', transcription: '转写', decision: '决策' };
-type ModelState = keyof typeof STATE_LABEL;
-type Filters = { vendor: string; modality: string; state: string; tag: string };
-const OPEN_FILTERS: Filters = { vendor: 'all', modality: 'all', state: 'all', tag: 'all' };
-
-function splitTags(tags: string) {
-  return [...new Set(tags.split(/[,，、;；\s]+/).map(item => item.trim()).filter(Boolean))];
-}
-
-function modelState(row: { status: number; ready: boolean }): ModelState {
-  if (row.status === 0) return 'stopped';
-  return row.ready ? 'ready' : 'recorded';
-}
 
 function FilterGroup({ title, value, options, onChange, mark }: { title: string; value: string; options: { id: string; label: string; count: number }[]; onChange: (id: string) => void; mark?: (id: string) => ReactNode }) {
   return <details className="model-management-filter" open>
@@ -66,7 +52,7 @@ export default function ModelManagement() {
   const [draft, setDraft] = useState<ModelMetadata | null>(null);
   const [openedId, setOpenedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [filters, setFilters] = useState<Filters>(OPEN_FILTERS);
+  const [filters, setFilters] = useState<ModelFilters>(OPEN_FILTERS);
   const [message, setMessage] = useState('');
   const [pending, setPending] = useState<ModelMetadataSave | null>(() => { try { return parsePendingModelSave(localStorage.getItem(storageKey)); } catch { return null; } });
   const [busy, setBusy] = useState(false);
@@ -139,27 +125,28 @@ export default function ModelManagement() {
   }
   const catalog = useMemo(() => view?.desk.models.filter(row => !row.missing) ?? [], [view]);
   const vendorName = (id: string) => view?.desk.vendors.find(item => item.id === id)?.name || id || '未标供应商';
-  const narrowed = catalog.filter(row => {
-    const hay = [row.name, row.summary, row.tags, vendorName(row.vendor), row.vendor, row.upstream, ...(row.endpoints ?? []), ...(row.boundChannels?.map(item => item.name) ?? [])].join(' ').toLowerCase();
-    if (query.trim() && !hay.includes(query.trim().toLowerCase())) return false;
-    if (filters.vendor !== 'all' && row.vendor !== filters.vendor) return false;
-    if (filters.modality !== 'all' && row.modality !== filters.modality) return false;
-    if (filters.state !== 'all' && modelState(row) !== filters.state) return false;
-    if (filters.tag !== 'all' && !splitTags(row.tags).includes(filters.tag)) return false;
-    return true;
-  });
+  const narrowed = catalog.filter(row => matchesModelFilters(row, filters, query, vendorName));
+  const groups = useMemo(() => groupModelsByVendorModality(narrowed, vendorName, view?.desk.vendors.map(item => item.id) ?? []), [narrowed, view]);
+  const stats = useMemo(() => modelDeskStats(catalog), [catalog]);
   const vendorOptions = filterOptions(catalog, row => row.vendor, id => vendorName(id), view?.desk.vendors.map(item => item.id) ?? []);
-  const modalityOptions = filterOptions(catalog, row => row.modality, id => MODALITY_LABEL[id] ?? id, ['image', 'video', 'audio', 'text', 'dictation', 'transcription', 'decision']);
-  const tagOptions = filterOptions(catalog.flatMap(row => splitTags(row.tags)), tag => tag, tag => tag, []);
+  const modalityOptions = filterOptions(catalog, row => row.modality, id => MODALITY_LABEL[id] ?? id, [...MODALITY_ORDER]);
+  const tagOptions = filterOptions(catalog.flatMap(row => splitModelTags(row.tags)), tag => tag, tag => tag, []);
+  const billingChoices = ([
+    { id: 'dual', label: '双计费' },
+    { id: 'subscription', label: '订阅' },
+    { id: 'paygo', label: '按量' },
+    { id: 'none', label: '未标计费' },
+  ] as const).map(item => ({ ...item, count: catalog.filter(row => billingFilterKey(row) === item.id).length })).filter(item => item.count > 0);
   const editLocked = busy || !!pending;
-  const filterCount = [filters.vendor, filters.modality, filters.state, filters.tag].filter(value => value !== 'all').length;
+  const filterCount = [filters.vendor, filters.modality, filters.state, filters.billing, filters.tag].filter(value => value !== 'all').length;
   const stateChoices = (['ready', 'recorded', 'stopped'] as const).map(id => ({ id, label: STATE_LABEL[id], count: catalog.filter(row => modelState(row) === id).length }));
   const opened = catalog.find(row => row.id === openedId) ?? null;
   const filterPanel = <>
-    <div className="model-management-filter-head"><div><h2>筛选</h2><p>按供应商、类型、状态和标签收窄。</p></div><button type="button" onClick={() => setFilters(OPEN_FILTERS)} disabled={filterCount === 0}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.4"/><path d="M13.2 2.6V5.2H10.6"/></svg>重置</button></div>
+    <div className="model-management-filter-head"><div><h2>筛选</h2><p>按供应商、类型、接入状态、计费和标签收窄。</p></div><button type="button" onClick={() => setFilters(OPEN_FILTERS)} disabled={filterCount === 0}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.4"/><path d="M13.2 2.6V5.2H10.6"/></svg>重置</button></div>
     <FilterGroup title="供应商" value={filters.vendor} options={[{ id: 'all', label: '全部', count: catalog.length }, ...vendorOptions]} onChange={vendor => setFilters(currentFilters => ({ ...currentFilters, vendor }))} mark={id => id === 'all' ? null : <VendorMark id={id}/>}/>
     <FilterGroup title="类型" value={filters.modality} options={[{ id: 'all', label: '全部', count: catalog.length }, ...modalityOptions]} onChange={modality => setFilters(currentFilters => ({ ...currentFilters, modality }))} mark={id => id === 'all' ? null : <ModalityMark id={id}/>}/>
-    <FilterGroup title="状态" value={filters.state} options={[{ id: 'all', label: '全部', count: catalog.length }, ...stateChoices]} onChange={state => setFilters(currentFilters => ({ ...currentFilters, state }))} mark={id => id === 'all' ? null : <i className={`model-management-dot is-${id}`}/>}/>
+    <FilterGroup title="接入状态" value={filters.state} options={[{ id: 'all', label: '全部', count: catalog.length }, ...stateChoices]} onChange={state => setFilters(currentFilters => ({ ...currentFilters, state }))} mark={id => id === 'all' ? null : <i className={`model-management-dot is-${id}`}/>}/>
+    {billingChoices.length > 0 && <FilterGroup title="计费" value={filters.billing} options={[{ id: 'all', label: '全部', count: catalog.length }, ...billingChoices]} onChange={billing => setFilters(currentFilters => ({ ...currentFilters, billing }))}/>}
     {tagOptions.length > 0 && <FilterGroup title="标签" value={filters.tag} options={[{ id: 'all', label: '全部', count: catalog.length }, ...tagOptions]} onChange={tag => setFilters(currentFilters => ({ ...currentFilters, tag }))}/>}
   </>;
   return <section className={draft ? 'model-management is-editing' : opened ? 'model-management is-detail' : 'model-management'} aria-label="模型管理">
@@ -167,13 +154,13 @@ export default function ModelManagement() {
       <h1>模型管理</h1>
       {!draft && !opened && <>
         <p className="model-management-count">{view ? <><strong>{catalog.length}</strong> 个模型</> : '正在读取模型资料'}</p>
-        <p className="model-management-lead">按供应商、类型和状态查看，再改名称、说明、标签和启停。</p>
-        <p className="model-management-rule">启用只放开资料这一层的新发送。通道、单价和商业连通仍要各自就绪。停用会拦住新的发送。已经发出的任务、确认过的报价和未知结果仍按原 ID 查询和结算。</p>
+        <p className="model-management-lead">按供应商 → 类型 → 模型查看。资料启用、通道能力和计费模式分开显示。</p>
+        <p className="model-management-rule">启用只放开资料这一层的新发送。通道、单价和商业连通仍要各自就绪。停用会拦住新的发送。已经发出的任务、确认过的报价和未知结果仍按原 ID 查询和结算。密钥与地址不出现在本页。</p>
         <div className="model-management-search">
           <label>
             <span>搜索模型</span>
             <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="M10.5 10.5 14 14"/></svg>
-            <input id="model-management-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索模型名称、供应商、端点或标签"/>
+            <input id="model-management-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索名称、供应商、上游别名、端点或标签"/>
           </label>
           {query ? <button type="button" aria-label="清除搜索" onClick={() => setQuery('')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button> : <kbd>Ctrl K</kbd>}
         </div>
@@ -195,9 +182,30 @@ export default function ModelManagement() {
           {wideFilters ? <div className="model-management-filters is-wide"><div className="model-management-filter-body">{filterPanel}</div></div> : <details className="model-management-filters"><summary><span>筛选</span>{filterCount > 0 && <small>{filterCount}</small>}</summary><div className="model-management-filter-body">{filterPanel}</div></details>}
         </aside>
         <div className="model-management-results">
-          <div className="model-management-toolbar"><p><strong>{narrowed.length}</strong> 个模型{narrowed.length !== catalog.length && <span> / {catalog.length}</span>}</p><button type="button" onClick={() => void reload()} disabled={busy}>刷新资料</button></div>
-          {narrowed.length === 0 ? <div className="model-management-empty" role="status"><p>没有符合这些条件的模型。</p></div> : <ul className="model-management-list">{narrowed.map(row => <ModelCard key={row.id} row={row} vendor={vendorName(row.vendor)} vendorId={row.vendor} locked={editLocked} onOpen={() => setOpenedId(row.id)} onEdit={() => setDraft(editableModel(row))}/>)}</ul>}
-          {!!view.missingMetadata.length && <section className="model-management-missing"><h2>通道上还没有资料</h2><p>补上名称和说明后，仍走原来的适配器。语音输入和转写另外管理，连通和单价各自核对。</p><ul>{view.missingMetadata.map(row => <li key={row.id}><div><strong>{row.upstream || row.name}</strong><small>{row.endpoint || '未填写端点'}</small></div><button type="button" disabled={editLocked} onClick={() => setDraft(row)}>补充资料</button></li>)}</ul></section>}
+          <div className="model-management-toolbar">
+            <p><strong>{narrowed.length}</strong> 个模型{narrowed.length !== catalog.length && <span> / {catalog.length}</span>}</p>
+            <button type="button" onClick={() => void reload()} disabled={busy}>刷新资料</button>
+          </div>
+          {catalog.length > 0 && <ul className="model-management-stats" aria-label="模型概览">
+            <li><i className="model-management-dot is-ready"/><span>已接入</span><strong>{stats.ready}</strong></li>
+            <li><i className="model-management-dot is-recorded"/><span>已记录</span><strong>{stats.recorded}</strong></li>
+            <li><i className="model-management-dot is-stopped"/><span>已停用</span><strong>{stats.stopped}</strong></li>
+            {stats.dual > 0 && <li><span>双计费</span><strong>{stats.dual}</strong></li>}
+            {stats.decision > 0 && <li><ModalityMark id="decision"/><span>决策</span><strong>{stats.decision}</strong></li>}
+          </ul>}
+          {narrowed.length === 0 ? <div className="model-management-empty" role="status"><p>{emptyFilterMessage(filters, query, catalog.length === 0)}</p>{filterCount > 0 && <button type="button" onClick={() => setFilters(OPEN_FILTERS)}>重置筛选</button>}{query && <button type="button" onClick={() => setQuery('')}>清除搜索</button>}</div> : <div className="model-management-groups">
+            {groups.map(group => <section key={group.vendorId || 'unknown'} className="model-management-vendor" aria-label={group.vendorName}>
+              <header className="model-management-vendor-head">
+                <span className={`model-management-mark${group.vendorId ? ` is-${group.vendorId}` : ''}`} aria-hidden="true">{group.vendorId ? <VendorMark id={group.vendorId}/> : '?'}</span>
+                <div><h2>{group.vendorName}</h2><p>{group.modalities.reduce((n, item) => n + item.models.length, 0)} 个模型 · {group.modalities.map(item => item.label).join('、')}</p></div>
+              </header>
+              {group.modalities.map(bucket => <div key={bucket.modality} className="model-management-modality">
+                <h3><ModalityMark id={bucket.modality}/>{bucket.label}<small>{bucket.models.length}</small></h3>
+                <ul className="model-management-list">{bucket.models.map(row => <ModelCard key={row.id} row={row} vendor={group.vendorName} vendorId={group.vendorId} locked={editLocked} onOpen={() => setOpenedId(row.id)} onEdit={() => setDraft(editableModel(row))}/>)}</ul>
+              </div>)}
+            </section>)}
+          </div>}
+          {!!view.missingMetadata.length && <section className="model-management-missing"><h2>通道上还没有资料</h2><p>这些上游名字已经由活通道公布，但还没有菜单资料。补上名称和说明后，仍走原来的适配器。密钥不在这里填写。</p><ul>{view.missingMetadata.map(row => <li key={row.id}><div><strong>{row.upstream || row.name}</strong><small>{row.endpoint || '未填写端点'}{row.modality ? ` · ${MODALITY_LABEL[row.modality] ?? row.modality}` : ''}</small></div><button type="button" disabled={editLocked} onClick={() => setDraft(row)}>补充资料</button></li>)}</ul></section>}
         </div>
       </div>}
     </div>}
@@ -223,11 +231,13 @@ function listed(items: string[]) {
 
 function ModelCard({ row, vendor, vendorId, locked, onOpen, onEdit }: { row: ManagedModel; vendor: string; vendorId: string; locked: boolean; onOpen: () => void; onEdit: () => void }) {
   const state = modelState(row);
-  const tags = splitTags(row.tags);
+  const tags = splitModelTags(row.tags);
   const channels = row.boundChannels?.map(item => item.name).filter(Boolean) ?? [];
   const endpoints = row.endpoints?.filter(Boolean) ?? [];
-  const upstream = row.upstream && row.upstream !== row.name ? row.upstream : '';
-  return <li className={`model-management-card is-${state}`}>
+  const upstream = modelUpstreamAlias(row);
+  const billing = billingLabel(row);
+  const billKind = billingKind(row);
+  return <li className={`model-management-card is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`}>
     <button type="button" className="model-management-open" aria-label={`查看 ${row.name} 的详情`} onClick={onOpen}>
       <div className="model-management-card-head">
         <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">{vendorId ? <VendorMark id={vendorId}/> : Array.from(row.name || '?')[0]}</span>
@@ -240,12 +250,16 @@ function ModelCard({ row, vendor, vendorId, locked, onOpen, onEdit }: { row: Man
         <div><dt>资料</dt><dd>{row.syncOfficial ? '内置资料' : `第 ${row.revision ?? 0} 版`}</dd></div>
       </dl>
       <dl className={channels.length > 0 ? 'model-management-meta' : 'model-management-meta is-single'}>
-        <div><dt>端点</dt><dd title={endpoints.join('、') || '未填写'}><b>{listed(endpoints)}</b></dd></div>
+        <div><dt>能力端点</dt><dd title={endpoints.join('、') || '未填写'}><b>{listed(endpoints)}</b></dd></div>
         {channels.length > 0 && <div><dt>通道</dt><dd title={channels.join('、')}><b>{listed(channels)}</b></dd></div>}
       </dl>
     </button>
     <button type="button" className="model-management-copy" aria-label="复制名称" title="复制名称" onClick={() => void navigator.clipboard.writeText(row.name).catch(() => undefined)}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg></button>
-    <div className="model-management-card-foot"><span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>{billingLabel(row) ? <span className="model-management-billing">{billingLabel(row)}</span> : null}<button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button></div>
+    <div className="model-management-card-foot">
+      <span className="model-management-status"><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>
+      {billing ? <span className={`model-management-billing is-${billKind}`}>{billing}</span> : null}
+      <button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    </div>
   </li>;
 }
 
@@ -254,22 +268,27 @@ function ModelDetail({ row, vendor, vendorId, locked, onBack, onEdit }: { row: M
   const endpoints = row.endpoints?.filter(Boolean) ?? [];
   const patterns = row.patterns?.filter(Boolean) ?? [];
   const channels = row.boundChannels?.filter(item => item.name) ?? [];
-  const tags = splitTags(row.tags);
+  const tags = splitModelTags(row.tags);
+  const upstream = modelUpstreamAlias(row) || row.upstream || '';
+  const billing = billingLabel(row);
+  const billKind = billingKind(row);
   const statusNote = row.status === 0 ? '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。' : endpoints.length === 0 ? '没有端点。这个名字只留在菜单里，发送时仍会说通道没接上。' : row.ready ? '端点已经对上活着的通道。有没有密钥、能不能报价，还要各自核对。' : '资料还在，但当前通道没有接住这个上游名字。';
-  return <article className={`model-management-detail is-${state}`} aria-label={`${row.name} 的详情`}>
+  const billingNote = !billing ? '这条资料没有登记双计费或按量/订阅模式。' : billKind.includes('active') ? `当前优先走「${billing}」。订阅与按量通道若都配好，会按网关策略切换；本页不展示密钥。` : `资料标明「${billing}」。是否真正可扣费仍取决于通道与价目是否就绪。`;
+  return <article className={`model-management-detail is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`} aria-label={`${row.name} 的详情`}>
     <div className="model-management-detail-bar"><button type="button" onClick={onBack}>返回列表</button><button type="button" disabled={locked} onClick={onEdit}>编辑资料</button></div>
     <header className="model-management-detail-id">
       <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">{vendorId ? <VendorMark id={vendorId}/> : Array.from(row.name || '?')[0]}</span>
-      <div><h2>{row.name}</h2><p>{vendor || '未标供应商'} · {MODALITY_LABEL[row.modality] ?? row.modality}</p></div>
-      <span><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>
+      <div><h2>{row.name}</h2><p>{vendor || '未标供应商'} · {MODALITY_LABEL[row.modality] ?? row.modality}{upstream ? ` · ${upstream}` : ''}</p></div>
+      <span className="model-management-status"><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>
     </header>
     <p className="model-management-detail-summary">{row.summary || '暂无说明'}</p>
     <div className="model-management-detail-grid">
       <section><h3>供应商</h3><dl><div><dt>名称</dt><dd>{vendor || '未标供应商'}</dd></div><div><dt>编号</dt><dd>{vendorId || '未填写'}</dd></div></dl></section>
-      <section><h3>接入状态</h3><dl><div><dt>当前</dt><dd>{STATE_LABEL[state]}</dd></div><div><dt>含义</dt><dd>{statusNote}</dd></div></dl><p>启用只放开资料这一层的新发送。结果不自动采用。这页不写价目。</p></section>
-      <section><h3>接入方式</h3><dl><div><dt>端点</dt><dd>{endpoints.length ? endpoints.join('、') : '未填写'}</dd></div><div><dt>通道</dt><dd>{channels.length ? channels.map(item => `${item.name}${item.type ? ` · ${item.type}` : ''}`).join('、') : '还没有绑到活着的通道'}</dd></div></dl><p>密钥和地址留在通道上，不出现在这页。</p></section>
+      <section><h3>接入状态</h3><dl><div><dt>当前</dt><dd>{STATE_LABEL[state]}</dd></div><div><dt>含义</dt><dd>{statusNote}</dd></div></dl><p>启用只放开资料这一层的新发送。结果不自动采用。这页不写单价金额。</p></section>
+      <section><h3>能力与通道</h3><dl><div><dt>能力端点</dt><dd>{endpoints.length ? endpoints.join('、') : '未填写'}</dd></div><div><dt>绑定通道</dt><dd>{channels.length ? channels.map(item => `${item.name}${item.type ? ` · ${item.type}` : ''}`).join('、') : '还没有绑到活着的通道'}</dd></div></dl><p>密钥和地址留在通道上，不出现在这页。能力对上才算已接入。</p></section>
+      <section><h3>计费模式</h3><dl><div><dt>展示</dt><dd>{billing ? <span className={`model-management-billing is-${billKind}`}>{billing}</span> : '未标计费'}</dd></div><div><dt>登记模式</dt><dd>{(row.billingModes ?? []).length ? (row.billingModes ?? []).map(mode => mode === 'subscription' ? '订阅' : mode === 'paygo' ? '按量' : mode).join('、') : '无'}</dd></div><div><dt>当前优先</dt><dd>{row.activeBilling === 'subscription' ? '订阅' : row.activeBilling === 'paygo' ? '按量' : '未激活'}</dd></div></dl><p>{billingNote}</p></section>
       <section><h3>配置信息</h3><dl><div><dt>菜单编号</dt><dd>{row.id}</dd></div><div><dt>资料</dt><dd>{row.syncOfficial ? '内置资料' : `第 ${row.revision ?? 0} 版`}</dd></div><div><dt>标签</dt><dd>{tags.length ? tags.join('、') : '没有标签'}</dd></div><div><dt>登记</dt><dd>{row.missing ? '通道上有这个名字，资料还没补上' : '资料已登记'}</dd></div></dl></section>
-      <section><h3>模型参数</h3><dl><div><dt>类型</dt><dd>{MODALITY_LABEL[row.modality] ?? row.modality}</dd></div><div><dt>上游模型名</dt><dd>{row.upstream || '未对上'}</dd></div><div><dt>名称规则</dt><dd>{NAME_RULE[row.nameRule] ?? '未填写'}</dd></div><div><dt>匹配名字</dt><dd>{patterns.length ? patterns.join('、') : '未填写'}</dd></div></dl><p>尺寸、步数和单价不记在这张资料上。</p></section>
+      <section><h3>模型参数</h3><dl><div><dt>类型</dt><dd>{MODALITY_LABEL[row.modality] ?? row.modality}</dd></div><div><dt>上游模型名</dt><dd>{upstream || '未对上'}</dd></div><div><dt>名称规则</dt><dd>{NAME_RULE[row.nameRule] ?? '未填写'}</dd></div><div><dt>匹配名字</dt><dd>{patterns.length ? patterns.join('、') : '未填写'}</dd></div></dl><p>尺寸、步数和单价金额不记在这张资料上。</p></section>
       <section className="is-wide"><h3>输入输出</h3>{endpoints.length === 0 ? <p>没有端点，不接收生成请求，也不返回文件。</p> : <ul>{endpoints.map(endpoint => { const io = ENDPOINT_IO[endpoint]; return <li key={endpoint}><strong>{endpoint}</strong><dl><div><dt>输入</dt><dd>{io?.input ?? '这条端点没有单独的输入说明。'}</dd></div><div><dt>输出</dt><dd>{io?.output ?? '未采用的候选结果。'}</dd></div></dl></li>; })}</ul>}<p>候选结果不自动采用。</p></section>
     </div>
   </article>;
