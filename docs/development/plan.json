@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T10:50:29.587Z",
+  "updatedAt": "2026-10-28T10:51:53.650Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2519,7 +2519,8 @@
       "nextAction": "新源码C7e4040含原676/6338范围与草稿围栏、手动恢复等WebLock/认证恢复后原稿再核及两条真实App回归；旧676/6338原交付保历史，本批另交含同C任务记录的D。未改稿正常原apply一次；等待内改未保存正文则0apply并保原Run/command和新稿。4843Web/213邻近/类型/2850构建、r4同测试正绿负红→r5两绿分别留证。遵守用户“先完成当前维护”后独立141/新页面，原维护方解释阶段不作用户逐项原话；真实PG/provider/共享页面/品质/另一实体接收不随合成App升档。",
       "updatedAt": "2026-10-28T10:50:29.587Z",
       "reviewBy": "2026-10-29T07:26:36.201Z",
-      "sourceCommit": "7e4040f02786b0416ac103b275dcd5a420e181c8"
+      "sourceCommit": "7e4040f02786b0416ac103b275dcd5a420e181c8",
+      "deliveryCommit": "2e4e4d809c57eeb53d64e99710baaf3570ed6fd7"
     },
     {
       "id": "somart-symbols-20261028",
