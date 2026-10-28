@@ -1587,3 +1587,5 @@ budget_tokens: 2000
 - [2026-10-28 R-1023-07] 部署证明区分自己实际HTTP/原SDK会话负例、操作方真实DOM正例与保护快照；当前名单来源未知不倒填为旧人类授权。strictHTML逐字命中只证明固定页面，专业质量和跨角色业务另验；GET会话续期不当全库零写。
 
 - [2026-10-28 recovered intent] R-1027-11 explicitly requires feature progress for server-marked developer browser sessions. Owner, subscription and bearer do not grant it. Restoring that original requirement corrects the earlier owner-only API inference; keep old244 evidence historical and align sidebar/hash/page/two GET/OpenAPI and positive/negative matrices. Do not edit developer lists or shared processes as part of source integration.
+
+- [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.

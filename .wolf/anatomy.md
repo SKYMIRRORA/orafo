@@ -1848,7 +1848,7 @@
 
 - `backend/internal/gateway/decision.go` / `.test.go` / `backend/internal/harness/decide.go` / `decision_production_boundary_test.go` — Explicit-only protocol SDK; unavailable production helpers and fixed original caller boundary,10 mandatory local-wire tests.
 
-- `backend/internal/harness/run_diagnostics.go` / `run_diagnostics_http.go` / `run_diagnostics*_test.go`、`backend/internal/httpapi/run_diagnostics_auth.go` / `run_diagnostics_openapi*.go`、`backend/cmd/api/runtime_diagnostics_auth_test.go` — Private original Run metadata/ledger projection with fresh developer Cookie, bounded rows and no execution writes.
+- `backend/internal/harness/run_diagnostics.go` / `run_diagnostics_http.go` / `run_diagnostics*_test.go`、`backend/internal/httpapi/run_diagnostics_authorize.go` / `run_diagnostics_openapi*.go`、`backend/cmd/api/runtime_diagnostics_auth_test.go` — Private original Run metadata/ledger projection with fresh developer Cookie, bounded rows and no execution writes.
 - `web/lib/orafo/run-diagnostics.ts` / `web/components/run-diagnostics.tsx` / `e2e/run-diagnostics.*` — Original-scope read-only diagnostic panel and production App regressions.
 - `backend/internal/data/account_controls.go` / `backend/migrations/143_account_controls.sql`、`web/lib/orafo/account-controls.ts` / `billing-plan-intent.ts` — Account-scoped preferences, original redemption digest receipts and monotonic reservation CAS; no automatic order or generation.
 - `backend/internal/data/platform_messages.go` / `web/lib/orafo/messages.ts`、`e2e/message-pagination.*` — Current-authorized keyset reads, bound search context and explicit loaded-ID read batches.

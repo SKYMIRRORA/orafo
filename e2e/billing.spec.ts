@@ -107,7 +107,7 @@ async function capture(page:Page,path:string) {
 }
 
 async function assertAnnualLayout(page:Page,dialog:Locator) {
- await dialog.getByRole('button',{name:/年付 省/}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:/年付 省/}).click();
  await expect(dialog.locator('.billing-policy')).toContainText('105');
  for(const plan of plans) {
   const column=dialog.locator(`.membership-plan[data-tier="${plan.id}"]`);
@@ -123,8 +123,8 @@ async function assertAnnualLayout(page:Page,dialog:Locator) {
   expect(priceBox.x+priceBox.width,`${plan.name} annual price stays inside the plan right edge`).toBeLessThanOrEqual(cardBox.x+cardBox.width);
  }
  await assertPlanLayout(page,dialog);
- await dialog.getByRole('button',{name:'月付',exact:true}).click();
- await expect(dialog.getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:'月付',exact:true}).click();
+ await expect(dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(dialog.locator('.billing-policy')).toContainText('110');
 }
 
@@ -215,7 +215,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await assertDesktopMatrix(page,dialog);
  await capture(page,`${evidence}/membership-overview-1440.png`);
  await page.setViewportSize({width:1440,height:900});
- await dialog.getByRole('button',{name:/年付 省/}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:/年付 省/}).click();
  const chenghuai=dialog.locator('.membership-plan[data-tier="chenghuai"]');
  await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
  await expect(chenghuai).toHaveAttribute('data-selected','true');
@@ -226,7 +226,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('2,520');
  await expect(chenghuai).toHaveAttribute('data-selected','false');
  expect(state.purchases,'changing plans replaces confirmation without posting an order').toHaveLength(0);
- await dialog.getByRole('button',{name:'月付',exact:true}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:'月付',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
  await expect(chenghuai).toHaveAttribute('data-selected','false');
  await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
@@ -241,7 +241,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
  await expect(dialog.locator('.membership-plan[data-selected="true"]')).toHaveCount(0);
  expect(state.purchases,'period, navigation and close reset pending selection without ordering').toHaveLength(0);
- await dialog.getByRole('button',{name:/年付 省/}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:/年付 省/}).click();
  await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('1,260');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('不会扣款或发放积分');

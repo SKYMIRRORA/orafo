@@ -280,11 +280,23 @@ func TestAccountControlsHTTPPGPlanIntentCASAndCancellationABA(t *testing.T) {
 	if current["planIntentRevision"] != float64(4) || current["planIntent"].(map[string]any)["tier"] != "lingxu" {
 		t.Fatal("unknown acknowledgement could not be checked against current state", current)
 	}
+	// Current membership is yishi/month. Same tier with a different purchase
+	// cycle is a future intent, while the identical active pair still conflicts.
+	asRow(t, request(s, "PUT", path, domain.Row{"expectedRevision": 4, "tier": "yishi", "cycle": "month"}, cookie, ss.CSRFToken), 409)
+	current = asRow(t, request(s, "GET", "/api/v1/billing", nil, cookie, ""), 200)
+	if current["planIntentRevision"] != float64(4) {
+		t.Fatal("same active pair changed intent", current)
+	}
+	cycleIntent := asRow(t, request(s, "PUT", path, domain.Row{"expectedRevision": 4, "tier": "yishi", "cycle": "year"}, cookie, ss.CSRFToken), 200)
+	if cycleIntent["revision"] != float64(5) || cycleIntent["tier"] != "yishi" || cycleIntent["cycle"] != "year" {
+		t.Fatal("same tier different cycle not scheduled", cycleIntent)
+	}
+	asRow(t, request(s, "DELETE", path, domain.Row{"expectedRevision": 4}, cookie, ss.CSRFToken), 409)
 	readToken := controlsReadToken(t, store, ss.Principal)
 	for _, method := range []string{"PUT", "DELETE"} {
-		body := `{"expectedRevision":4}`
+		body := `{"expectedRevision":5}`
 		if method == "PUT" {
-			body = `{"expectedRevision":4,"tier":"lingxu","cycle":"year"}`
+			body = `{"expectedRevision":5,"tier":"lingxu","cycle":"year"}`
 		}
 		req := httptest.NewRequest(method, path, strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+readToken)
@@ -295,8 +307,8 @@ func TestAccountControlsHTTPPGPlanIntentCASAndCancellationABA(t *testing.T) {
 	if _, err = store.Pool.Exec(ctx, `UPDATE memberships SET role='editor' WHERE workspace_id=$1 AND user_id=$2`, ws, second.Principal.UserID); err != nil {
 		t.Fatal(err)
 	}
-	asRow(t, request(s, "PUT", path, domain.Row{"expectedRevision": 4, "tier": "lingxu", "cycle": "year"}, secondCookie, second.CSRFToken), 403)
-	asRow(t, request(s, "DELETE", path, domain.Row{"expectedRevision": 4}, secondCookie, second.CSRFToken), 403)
+	asRow(t, request(s, "PUT", path, domain.Row{"expectedRevision": 5, "tier": "lingxu", "cycle": "year"}, secondCookie, second.CSRFToken), 403)
+	asRow(t, request(s, "DELETE", path, domain.Row{"expectedRevision": 5}, secondCookie, second.CSRFToken), 403)
 	var orders, holds int
 	var tier string
 	if err = store.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM billing_orders WHERE workspace_id=$1),(SELECT count(*) FROM billing_holds WHERE workspace_id=$1),(SELECT tier FROM billing_subscriptions WHERE workspace_id=$1)`, ws).Scan(&orders, &holds, &tier); err != nil || orders != 0 || holds != 0 || tier != "yishi" {

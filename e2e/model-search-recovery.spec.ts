@@ -24,7 +24,7 @@ test('clearing a zero-match query retains the exact pending save and keeps editi
   await expect(page.getByRole('heading', { name: '隔离模型', exact: false })).toBeVisible();
   const { key } = await fixture(page);
   const original = await page.evaluate(key => localStorage.getItem(key), key);
-  const stateFilter = page.getByRole('group', { name: '状态', exact: true }).getByRole('button', { name: /^已接入/ });
+  const stateFilter = page.getByRole('group', { name: '接入状态', exact: true }).getByRole('button', { name: /^已接入/ });
   await stateFilter.click();
   await page.getByRole('searchbox', { name: '搜索模型' }).fill('没有这种模型的查询');
   await expect(page.getByText('没有找到匹配的模型。可以换个关键词，或清除搜索后调整筛选。')).toBeVisible();

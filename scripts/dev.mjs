@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import readline from "node:readline";
@@ -146,10 +146,9 @@ async function main() {
   const deployErrors = checkDeploy(root);
   if (deployErrors.length) fail(deployErrors.join("\n"));
 
-  if (!existsSync(envPath)) {
-    const created = initLocalEnv();
-    console.log(`[dev] 已生成 backend/.env.local，复制了 ${created.models} 个模型变量。`);
-  }
+  const created = initLocalEnv();
+  if (created.created) console.log(`[dev] 已生成 backend/.env.local，复制了 ${created.models} 个模型变量。`);
+  else if (created.added.length) console.log(`[dev] 已把 ${created.added.length} 个示例缺项补进 backend/.env.local，未覆盖已有值。`);
   const { env, webPort } = profileEnv(readLocalEnv());
   const apiAddr = env.ORAFO_API_ADDR || "127.0.0.1:8790";
   mkdirSync(env.ORAFO_DATA_DIR, { recursive: true });

@@ -2,7 +2,9 @@
 
 2026-10-28，R-1028-09。用户原话：“记得同步最新的代码 检查所有页面 看看哪部分还没设计完善 帮我一一列出来不全的地方 可以优化的地方 更新进度文档”。
 
-## 范围与证据
+## 初始静态审计范围与证据
+
+本节及基线行号是最初审计历史；当前实施与实页验证以“本轮源码修复与验收”和末尾接续为准。原建议不自动成为已实施或用户已选方案。
 
 - 初查基线：实际fetch后的GitHub `origin/master`，`32ff61e8205fa7e4d78081d7ce4b1dfa706eb981`；交付前再次fetch并实际快进到 `b96d0bcdb9a10e917b9e3f8cd2315402275ac68b`，已逐文件复核15文件变更中的页面相关增量，本文行号按最终b96d版本。独立工作树 `C:/Users/qianye/.codex/worktrees/page-design-audit-20261028/orafo`，分支 `codex/page-design-audit-20261028`；原主目录 `384f300d` 起始与远端分叉1/569并有大量WIP，完整保留，没有覆盖或强行合并。
 - 本轮逐页核对的是**最新源码、路由及现行任务回执**。三个审计分工覆盖创作链、工作室页面、专业工具；集中核对全局入口和记录。行号固定于上述基线，不能套到后来版本。
@@ -26,7 +28,7 @@
 | E20 | 模型广场无结果区分搜索/筛选/真空；仅清query，保其他筛选、原pendingID/回执 | 上游广场完整保留；同包普通App3与独立组件2通过，不造价目/通道配置 |
 | W02/W03 | 原件按已读取名称检索/排序、每页50、本页选择；显示筛选外选择并守住每批2000，预览仍冻结原集合 | 旧r7实2101DOM行红，新同r8四App通过，三宽及52份精确预览/2000上限正反；不声称已读全工作室 |
 
-至此原64项中10项已有本轮闭环（上列9项及G04），仍有4源码缺口（W12消息续读、W17设置/成员tab键盘、E10参数/费用来源、E11调用跨度）、5范围/已知边界、7待验与38建议。保原分类与用户评阅；原件仅备份而未开放导入、共享141/142、Temporal、商业质量及另一实体ACK另列，不写全项目已完成。
+当前原64项中12项闭环（上列9项、G04及W12/W17）；E10/E11已接原Run参数、attempt、原账及事件的有边界诊断，配置层来源/HTTP细粒度跨度仍未采集。其余5范围/已知边界、7待验与38建议保持。原件仅备份而未开放导入、共享141/142/143、Temporal、商业质量及另一实体ACK另列，不写全项目已完成。
 
 R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028-07首页收默认本机/其他窗口提示但保失败和原草稿，新建Dialog完整状态保持。R06文件分类上传保持图片原显式填空合同，音视频仅候选/原预览，不自动take.select；新异步等待退休后阻新增上传/目标写，已预排普通immutable command沿原actor/原ID保存，不因页面导航丢稿。
 
@@ -118,12 +120,12 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | W09 / P2 / 优化 | 下载仅浏览器交接与回工程，缺原交付/重下直达；项目筛选依赖上传项目列表 | `web/components/transfer-center.tsx:25-26,60,62` | 可核原文件版本与重下，归档项目可筛；不声称浏览器已落盘 |
 | W10 / P1 / 信息维护 | 约可生成数量按组件固定25/2310/4970/12390积分估算，参考日期仍10-16，需与当前价目核对 | `web/components/billing-center.tsx:49,93-94,103` | 同一已发布价目快照出估算，显模型/参数/时间；实际仍按原报价。不直接断言本轮已发生错扣 |
 | W11 / P2 / 优化 | 订单全量渲染，无状态日期检索分页，列表仅ID前8位 | `web/components/billing-center.tsx:110` | 100+订单检索、复制完整ID和查原待付订单；不新建替代订单 |
-| W12 / P2 / 缺口 | 消息到读取上限只提示更早未列，没有继续读取；检索仅已读入数据 | `web/components/platform-messages.tsx:600` | 游标/范围检索，明确搜索口径；批量已读只显式加载范围 |
+| W12 / P2 / 冻结缺口，现已修复 | 原首100兼容，已补服务端范围全文搜索及keyset继续读取，保存模型改名同步检索 | 原基线 `web/components/platform-messages.tsx:600`；当前 `web/lib/orafo/messages.ts` 与后端分页测试 | 真实组件/GoHTTP/PG7及后端7顶层27含子例；批量只显式已加载ID、40/40/20，游标不替权限 |
 | W13 / P2 / 后续建议 | 反馈有真实受理，但处理状态、回复、补充材料未接 | `web/components/help-support.tsx:97,100-109` | 先定状态与操作者权限，保旧回执；不虚构回复时限 |
 | W14 / P2 / 优化 | 本人反馈仅最近100条且全文展开，无检索分页，更早须原请求ID | `web/components/help-support.tsx:66,109` | 标题/编号检索、折叠摘要和继续读取，仍限本人 |
 | W15 / P1 / 范围待设计 | 登录/绑定已有，普通用户找回密码、改密码、会话管理未见对应产品路径 | `web/components/auth-gate.tsx:268-343`；`web/components/login-security.tsx:198-217` | 先补恢复/安全规格及管理员边界；不以验证码登录冒充密码找回 |
 | W16 / P2 / 待评阅 | 会员、个人中心、知识库等已做主页统一，仍缺用户视觉认可 | `docs/design/2026-10-20-module-progress.md`中的R-1026-05现行记录 | 本人比较同一版本主页和各页，评阅用途布局及状态；不是重新造六套皮肤 |
-| W17 / P2 / 无障碍缺口 | 设置/成员自写tab缺完整方向键、游动tabIndex及面板关联 | `web/app/page.tsx:670-672`；`web/components/account-access.tsx:241` | 方向键/Home/End、焦点和读屏正确，保未保存草稿；可复用传输tab |
+| W17 / P2 / 冻结缺口，现已修复 | 设置/成员已复用Radix手动激活tab、游动焦点和真实面板关联 | 原基线 `web/app/page.tsx:670-672`；当前 `e2e/settings-member-tabs.spec.ts` | 普通App三宽/两身份12项完整键盘、草稿与不自动读取；320姓名竖排另已修复并留红绿几何 |
 | W18 / P2 / 视觉优化 | 会员已有结构骨架，资产/存储用旋转图标、传输用文字，加载节奏不一致 | `web/components/billing-center.tsx:88`；`web/components/asset-library.tsx:95`；`web/components/storage-space.tsx:207,213`；`web/components/transfer-center.tsx:66` | 统一对应内容骨架，慢网少跳动，遵守减少动效偏好 |
 
 ### E：专业工具与开发者页面（23项）
@@ -139,8 +141,8 @@ R-1027-10已把首页/项目/灵感重复帮助收为侧栏当前说明；R-1028
 | E07 / P2 / 优化 | 视频增强只有结果播放器和事实，缺原片/候选并排同步对比 | `web/components/creative-video-form.tsx:102-110` | 同一时间对比运动、细节、音轨；仍为未采用候选 |
 | E08 / P2 / 优化 | 口型有双来源检查和结果播放，缺原音频/原片/候选对照审阅 | `web/components/ugc-lipsync-form.tsx:139-147` | 可原音试听和同时间对比，人工核嘴型/延迟/面部稳定 |
 | E09 / P1 / 待验 | 12项专用工具已接，普通完整表单三宽、报价/取消/停止/刷新矩阵仍需按项补验 | `docs/design/2026-10-20-module-progress.md:66`；`web/components/local-tools.tsx:27,66` | 原10项+人物+口型分别实页1440/390/320；商业品质独立，不把小样当交付 |
-| E10 / P2 / 缺口 | 参数台明确尚未分列参数来源和单次费用，元数据不足以追本次实际结算 | `web/lib/orafo/platform-console.ts:356,359` | 从原Run/账本只读显默认/工作室/本次覆盖及报价/冻结/结算/释放，未知不推算 |
-| E11 / P2 / 缺口 | 调用链跨度未采集，诊断记录不是完整时序追踪 | `web/components/platform-console.tsx:217` | 可追Run→attempt→provider→结算并定位失败；旧缺字段留缺口 |
+| E10 / P2 / 已接，有边界 | 已读原Run存在且类型正确的参数、冻结attempt与原operation账本；未采集配置默认/覆盖层 | `backend/internal/harness/run_diagnostics.go`；`web/components/run-diagnostics.tsx` | 费用原int64十进制文本，held/缺账不猜结算；Go真Cookie/PG10与普通App4分列，缺字段不变0 |
+| E11 / P2 / 已接，有边界 | 已接原attempt/事件/provider编号时间线；尚无HTTP细粒度跨度或分布式trace | `backend/internal/harness/run_diagnostics_http.go`；`web/components/run-diagnostics.tsx` | 独立fresh developer Cookie前后核范围，最多32attempt/200events；原unknown只读、不重派，缺跨度明确未采集 |
 | E12 / P2 / 优化 | 仅最近24工程/200运行，虽有口径提示，但无更早记录与服务端日期检索 | `web/lib/orafo/platform-console.ts:7-8,547-576` | 超范围仍能定位指定旧Run，统计不冒全量 |
 | E13 / P2 / 优化 | 知识库最多500匹配，已有诚实提示，API无cursor，大库导航仍受限 | `web/components/knowledge-library.tsx:197`；`web/lib/orafo/knowledge.ts:26-32` | 分页或服务端时间/来源检索，选择版本/许可保持 |
 | E14 / P2 / 优化 | 智囊团历史集中原生下拉，缺日期/引擎/状态筛选与跨日报待办概览 | `web/components/council.tsx:363` | 可定位某日失败/某行动，沿原报告读取，不复制权威正文 |

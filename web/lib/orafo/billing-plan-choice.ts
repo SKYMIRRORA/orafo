@@ -1,6 +1,13 @@
 export type MembershipPlanKind = "current" | "owner" | "hold" | "select";
 export type MembershipPlanChoice = { disabled: boolean; kind: MembershipPlanKind; notice: string };
 
+type PlanCycle = 'month' | 'year';
+export function resolvePlanIntentChoice(input: { plans: readonly { id: string }[]; subscription: { tier: string; cycle: string } | null; intent: { tier: string; cycle: PlanCycle } | null; draftTier: string | null; draftCycle: PlanCycle | null }) {
+  const cycle = input.draftCycle ?? input.intent?.cycle ?? 'month';
+  const tier = input.draftTier ?? input.intent?.tier ?? input.plans.find(plan => plan.id !== input.subscription?.tier || cycle !== input.subscription?.cycle)?.id ?? '';
+  return { tier, cycle, same: tier === input.subscription?.tier && cycle === input.subscription?.cycle };
+}
+
 const ownerNotice = "只有工作室所有者可以购买会员。编辑可以查看方案，不能创建订单。";
 
 export function membershipPlanChoice(input: { owner: boolean; active: boolean; subscribed: boolean; endsAt?: string; busy: boolean }): MembershipPlanChoice {

@@ -8,7 +8,7 @@ import { buyBilling, cancelBilling, checkoutFor, formatCredits as count, formatM
 import { BillingPlanIntentClient, EMPTY_PLAN_INTENT_STATE } from '@/lib/orafo/billing-plan-intent';
 import { useAccountControls } from '@/lib/orafo/use-account-controls';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
-import { membershipPlanChoice } from '@/lib/orafo/billing-plan-choice';
+import { membershipPlanChoice, resolvePlanIntentChoice } from '@/lib/orafo/billing-plan-choice';
 import { FilmMark, LedgerMark, PictureMark, PouchMark, PriceMark, RealmsMark, PlanMark, TierMark, TopupMark } from './billing-marks';
 import './billing-center.css';
 import './billing-membership.css';
@@ -57,21 +57,22 @@ function MembershipPlan({plan,cycle,subscribed,capacity,selected,busy,owner,onCh
   <p className="plan-footer"><Check size={13}/>已标价且已接入的模型均可用</p>
  </article>;
 }
-function SchedulePlan({ account, cycle, owner, busy, client, namespace, captureCurrent, onChanged }: { account: BillingAccount; cycle: 'month' | 'year'; owner: boolean; busy: boolean; client: BillingPlanIntentClient | null; namespace: string; captureCurrent: () => () => void; onChanged: (current: () => void) => Promise<void> }) {
+function SchedulePlan({ account, owner, busy, client, namespace, captureCurrent, onChanged }: { account: BillingAccount; owner: boolean; busy: boolean; client: BillingPlanIntentClient | null; namespace: string; captureCurrent: () => () => void; onChanged: (current: () => void) => Promise<void> }) {
  const sub = account.subscription;
- const choices = account.plans.filter(plan => plan.id !== sub?.tier);
  const draft=useEditorDraft([namespace,'membership-plan-intent-choice'],value=>typeof value==='string'&&/^[a-z][a-z0-9-]{0,63}$/.test(value)?value:null);
- const tier=draft.snapshot.value??account.planIntent?.tier??choices[0]?.id??'';
+ const cycleDraft=useEditorDraft([namespace,'membership-plan-intent-cycle'],value=>value==='month'||value==='year'?value:null);
+ const {tier,cycle:intentCycle,same}=resolvePlanIntentChoice({plans:account.plans,subscription:sub,intent:account.planIntent??null,draftTier:draft.snapshot.value,draftCycle:cycleDraft.snapshot.value});
  const state=useSyncExternalStore(client?.subscribe??(()=>()=>{}),client?.snapshot??(()=>EMPTY_PLAN_INTENT_STATE),()=>EMPTY_PLAN_INTENT_STATE);
  if (!sub) return null;
  const name = account.plans.find(plan => plan.id === account.planIntent?.tier)?.name || account.planIntent?.tier;
  if (!owner) return account.planIntent ? <p className="membership-estimate" role="status">当前预约为到期后购买 {name}。到期前不会换档，也不会扣费。</p> : null;
  const blocked=busy||!client||state.revision===null||state.phase==='saving'||!!state.pending;
- const run=async(action:'save'|'cancel'|'retry')=>{if(!client)return;const current=captureCurrent();try{current();const accepted=action==='save'?await client.save(tier,cycle,current):action==='cancel'?await client.cancel(current):await client.retry(current);current();if(accepted)await onChanged(current);}catch{/* Retired original window; the persistent record remains. */}};
+ const run=async(action:'save'|'cancel'|'retry')=>{if(!client)return;const current=captureCurrent();try{current();const accepted=action==='save'?await client.save(tier,intentCycle,current):action==='cancel'?await client.cancel(current):await client.retry(current);current();if(accepted)await onChanged(current);}catch{/* Retired original window; the persistent record remains. */}};
  return <div className="membership-estimate">
   <p>{account.planIntent ? `当前预约为到期后购买 ${name}（${account.planIntent.cycle === 'year' ? '年付' : '月付'}）。到期前不会扣费，也不会替换当前会员。` : '可以预约到期后的方案。预约不扣费，到期后仍要你确认购买。'}</p>
-  <label>到期后的方案 <select aria-label="到期后的方案" value={tier} onChange={event => draft.client.setValue(event.target.value)}>{choices.map(plan => <option key={plan.id} value={plan.id}>{plan.name}</option>)}</select></label>
-  <button type="button" disabled={blocked || !tier} onClick={() => void run('save')}>预约到期后的方案</button>
+  <label>到期后的方案 <select aria-label="到期后的方案" value={tier} onChange={event => draft.client.setValue(event.target.value)}>{account.plans.map(plan => <option key={plan.id} value={plan.id} disabled={plan.id===sub.tier&&intentCycle===sub.cycle}>{plan.name}</option>)}</select></label>
+  <div className="billing-cycle" role="group" aria-label="预约周期"><button type="button" aria-pressed={intentCycle==='month'} onClick={()=>cycleDraft.client.setValue('month')}>月付</button><button type="button" aria-pressed={intentCycle==='year'} onClick={()=>cycleDraft.client.setValue('year')}>年付</button></div>
+  <button type="button" disabled={blocked || !tier || same} onClick={() => void run('save')}>预约到期后的方案</button>
   {account.planIntent && <button type="button" disabled={blocked} onClick={() => void run('cancel')}>取消预约</button>}
   {state.message&&<p role={state.phase==='error'||state.phase==='conflict'?'alert':'status'}>{state.message}</p>}
   {state.pending&&<p>待核对的原选择：{state.pending.choice?`${account.plans.find(plan=>plan.id===state.pending?.choice?.tier)?.name??state.pending.choice.tier} · ${state.pending.choice.cycle==='year'?'年付':'月付'}`:'取消预约'}。本机新的选择另行保留。</p>}
@@ -92,9 +93,11 @@ export default function BillingCenter({owner,profile,navigationRequest}:{owner:b
  const captureDialog=()=>{const epoch=dialogEpoch.current,current=captureCurrent();return()=>{current();if(!visible.current.open||!visible.current.owner||epoch!==dialogEpoch.current)throw new Error('原预约窗口已关闭或权限已改变。');};};
  const lock=useRef(false),requestKey=useRef(''),confirmRef=useRef<HTMLDivElement>(null);
  const lastHandledId=useRef('');
+ const cyclePrefill=useRef({key:scopeKey,applied:false,edited:false});if(cyclePrefill.current.key!==scopeKey)cyclePrefill.current={key:scopeKey,applied:false,edited:false};
  const refresh=async(current=captureCurrent())=>{if(!intentClient)return;const epoch=++readEpoch.current;try{const value=await intentClient.read(current);current();if(epoch!==readEpoch.current)return;setAccount({key:scopeKey,value});setError(false);window.dispatchEvent(new Event('orafo:billing-updated'))}catch{try{current();if(epoch===readEpoch.current)setError(true);}catch{/* Retired original page. */}}};
  useEffect(()=>{void refresh();const focus=()=>void refresh();const openMembership=()=>{setTab('membership');setOpen(true);void refresh()};window.addEventListener('focus',focus);window.addEventListener('orafo:open-membership',openMembership);return()=>{window.removeEventListener('focus',focus);window.removeEventListener('orafo:open-membership',openMembership)}},[intentClient]);
  useEffect(()=>{if(selection)confirmRef.current?.focus()},[selection]);
+ useEffect(()=>{const original=cyclePrefill.current;if(original.applied||original.edited||!account||account.subscription||!account.planIntent)return;original.applied=true;setCycle(account.planIntent.cycle);},[account]);
  useEffect(()=>{
   if(!navigationRequest?.id||navigationRequest.target==='team'||lastHandledId.current===navigationRequest.id)return;
   lastHandledId.current=navigationRequest.id;
@@ -123,11 +126,11 @@ export default function BillingCenter({owner,profile,navigationRequest}:{owner:b
     {error&&<div className="billing-status" role="status">会员信息暂时无法读取。<button onClick={()=>void refresh()}>重新加载</button></div>}
     {!account&&!error?<div className="billing-loading-state" role="status" aria-live="polite"><p className="billing-loading">正在读取会员与积分…</p><div className="billing-loading-cards" aria-hidden="true">{[0,1,2,3,4].map(item=><div className="billing-loading-card" key={item}><span/><span/><span/><span/></div>)}</div></div>:account&&<>
      {tab==='membership'&&<>
-      <div className="billing-page-heading membership-heading"><div><h2>选择你的创作套餐</h2><p>从第一点灵感，到持续创作。找到适合你的节奏。</p></div><div className="billing-cycle" aria-label="付费周期"><button aria-pressed={cycle==='month'} onClick={()=>{setCycle('month');setSelection(null)}}>月付</button><button aria-pressed={cycle==='year'} onClick={()=>{setCycle('year');setSelection(null)}}>年付 <em>省约 4.5%</em></button></div></div>
+      <div className="billing-page-heading membership-heading"><div><h2>选择你的创作套餐</h2><p>从第一点灵感，到持续创作。找到适合你的节奏。</p></div><div className="billing-cycle" role="group" aria-label="付费周期"><button aria-pressed={cycle==='month'} onClick={()=>{cyclePrefill.current.edited=true;setCycle('month');setSelection(null)}}>月付</button><button aria-pressed={cycle==='year'} onClick={()=>{cyclePrefill.current.edited=true;setCycle('year');setSelection(null)}}>年付 <em>省约 4.5%</em></button></div></div>
       <div className="membership-plans" role="group" aria-label="选择会员方案">{account.plans.map(plan=><MembershipPlan key={plan.id} plan={plan} cycle={cycle} subscribed={sub??null} capacity={account.capacities?.find(cap=>cap.tier===plan.id)} selected={selection?.kind==='subscription'&&selection.tier===plan.id} busy={busy} owner={owner} onNotice={setPlanNotice} onChoose={chosen=>choose({kind:'subscription',tier:chosen.id,cycle,credits:chosen.credits,amount:cycle==='month'?chosen.monthFen:chosen.yearFen,name:`${chosen.name} · ${cycle==='month'?'月付':'年付'}`})}/>)}</div>
       <div className="billing-policy"><span>每 31 天发放，按期清零</span><span>会员加购 <b>¥{money(topupPrice(100000,cycle))}</b> / 10 万积分</span><span>单次购买，无自动续费</span></div>
       <p className="membership-estimate">图片按 image-01、视频按 Seedance 2.0 · 480P · 5 秒分别估算，数量不可相加。{sub?'会员有效期内不会立刻换档。可以预约到期后再购买。':''}</p>{!sub&&account.planIntent&&<p className="membership-estimate" role="status">已预约到期后购买 {account.plans.find(plan=>plan.id===account.planIntent?.tier)?.name||account.planIntent.tier}（{account.planIntent.cycle==='year'?'年付':'月付'}）。当前没有有效会员，选择该方案并确认后才会建单。预约本身不扣费。</p>}{planNotice&&<p className="membership-estimate" role="status">{planNotice}</p>}
-      <SchedulePlan key={scopeKey} account={account} cycle={cycle} owner={owner} busy={busy} client={intentClient} namespace={controls?.namespace??'unverified'} captureCurrent={captureDialog} onChanged={refresh} />
+      <SchedulePlan key={scopeKey} account={account} owner={owner} busy={busy} client={intentClient} namespace={controls?.namespace??'unverified'} captureCurrent={captureDialog} onChanged={refresh} />
       <details className="billing-comparison"><summary>查看完整用量对比<ChevronDown size={14}/></summary><div className="billing-table-scroll" tabIndex={0} role="region" aria-label="各档生成数量对比"><table><thead><tr><th scope="col">模型与参数</th>{account.plans.map(plan=><th scope="col" key={plan.id} className={plan.id==='yufeng'?'comparison-featured':''}>{plan.name}</th>)}</tr></thead><tbody>{[['Seedance 2.0 · 720P · 5 秒',4970],['Seedance 2.0 · 1080P · 5 秒',12390]].map(([label,cost])=><tr key={label}><th scope="row">{label}</th>{account.plans.map(plan=><td key={plan.id}>{count(Math.floor(plan.credits/Number(cost)))} <small>段</small></td>)}</tr>)}{account.capacities&&permissionRows.map(row=><tr key={row.label}><th scope="row">{row.label}</th>{account.plans.map(plan=>{const cap=account.capacities?.find(item=>item.tier===plan.id);return <td key={plan.id}>{cap?row.cell(cap):'—'}</td>})}</tr>)}</tbody></table></div><p>视频按 16:9、无视频输入估算；图片和视频数量不可同时拿满。参考价目 2026-10-16。</p>{account.unsubscribedCapacity&&<p>没有有效会员时，同时生成 {account.unsubscribedCapacity.generationConcurrent} 项，空间 {formatStorage(account.unsubscribedCapacity.storageBytesEffective)}，不能邀请成员，不能签发密钥，不能新建素材检查。加购按零售价。</p>}{account.capacities?.some(cap=>cap.storageBytesEffective<cap.storageBytes)&&<p>本机存储上限低于部分档位，表内空间是当前生效值。</p>}</details>
       <div className="billing-secondary-links">
        <button type="button" className="billing-faq-link" aria-expanded={faqOpen} onClick={()=>setFaqOpen(v=>!v)}>常见问题</button>

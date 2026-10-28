@@ -9,12 +9,12 @@ type Call={method:string;path:string;workspace:string;body?:unknown};
 function gate(){let enter!:()=>void,release!:()=>void;return{started:new Promise<void>(done=>{enter=done;}),wait:new Promise<void>(done=>{release=done;}),enter:()=>enter(),release:()=>release()};}
 const owned=new WeakMap<Page,{calls:Call[];unknown:string[]}>();
 test.afterEach(async({page},info)=>{await recordLedger({page},info);const proof=owned.get(page);if(proof)await writeFile(`${evidence}/plan-intent-${info.testId.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`,JSON.stringify({title:info.title,status:info.status,boundary:'Production App, native IDB/WebLocks/localStorage, verified fake identity and strict synthetic CAS/tombstone HTTP. GET verifies current mutable intent, not original operation history. No orders, payment, provider or shared service.',...proof},null,2));});
-async function fixture(page:Page,options:{role?:'owner'|'editor';shared?:Map<string,State>;intent?:boolean}={}){
+async function fixture(page:Page,options:{role?:'owner'|'editor';shared?:Map<string,State>;intent?:boolean;intentTier?:string;intentCycle?:'month'|'year';subscription?:boolean}={}){
  const f=await prepare(page,{role:options.role}),states=options.shared??new Map<string,State>();let workspace=f.session.workspace.id;
- const fresh=():State=>({revision:options.intent?1:0,intent:options.intent?{tier:'yishi',cycle:'month',updatedAt:'2026-10-28T00:00:00Z',revision:1}:null});
+ const fresh=():State=>({revision:options.intent?1:0,intent:options.intent?{tier:options.intentTier??'yishi',cycle:options.intentCycle??'month',updatedAt:'2026-10-28T00:00:00Z',revision:1}:null});
  if(!states.has(workspace))states.set(workspace,fresh());
  const calls:Call[]=[],unknown:string[]=[];owned.set(page,{calls,unknown});let held:ReturnType<typeof gate>|null=null,lost=false,notReceived=false;
- const billing=(state:State):BillingAccount=>({plans,paymentReady:false,balance:0,subscriptionCredits:0,topupCredits:0,orders:[],redemptionConfigured:false,planIntentRevision:state.revision,planIntent:state.intent,subscription:{tier:'chenghuai',cycle:'month',monthlyCredits:100000,startsAt:'2026-10-01T00:00:00Z',endsAt:'2027-10-01T00:00:00Z'}});
+ const billing=(state:State):BillingAccount=>({plans,paymentReady:false,balance:0,subscriptionCredits:0,topupCredits:0,orders:[],redemptionConfigured:false,planIntentRevision:state.revision,planIntent:state.intent,subscription:options.subscription===false?null:{tier:'chenghuai',cycle:'month',monthlyCredits:100000,startsAt:'2026-10-01T00:00:00Z',endsAt:'2027-10-01T00:00:00Z'}});
  await page.route('**/api/v1/billing**',async route=>{
   const req=route.request(),url=new URL(req.url()),method=req.method(),path=url.pathname,originalWorkspace=req.headers()['x-orafo-workspace-id']??workspace;
   if(path!=='/api/v1/billing'&&path!=='/api/v1/billing/plan-intent')return route.fallback();
@@ -28,7 +28,7 @@ async function fixture(page:Page,options:{role?:'owner'|'editor';shared?:Map<str
   if(notReceived){notReceived=false;return route.abort('failed');}
   const same=method==='DELETE'?state.intent===null:state.intent?.tier===body.tier&&state.intent?.cycle===body.cycle;
   if(body.expectedRevision>state.revision||body.expectedRevision!==state.revision&&!same)return route.fulfill({status:409,json:{code:'revision_conflict',message:'合成跨设备CAS冲突'}});
-  if(method==='PUT'){expect(plans.some(plan=>plan.id===body.tier&&plan.id!=='chenghuai')).toBe(true);expect(['month','year']).toContain(body.cycle);}
+  if(method==='PUT'){expect(plans.some(plan=>plan.id===body.tier)).toBe(true);expect(['month','year']).toContain(body.cycle);if(body.tier==='chenghuai'&&body.cycle==='month')return route.fulfill({status:409,json:{code:'conflict',message:'当前同档同周期不能重复预约'}});}
   if(!same){state.revision++;state.intent=method==='DELETE'?null:{tier:body.tier,cycle:body.cycle,updatedAt:'2026-10-28T00:00:00Z',revision:state.revision};}
   const response=method==='PUT'?structuredClone(state.intent):{ok:true,planIntentRevision:state.revision,planIntent:null},wait=held;held=null;if(wait){wait.enter();await wait.wait;}
   if(lost){lost=false;return route.abort('failed');}return route.fulfill({json:response});
@@ -41,6 +41,24 @@ async function open(page:Page){await page.getByRole('button',{name:'会员中心
 async function pending(page:Page){return page.evaluate(async()=>{const request=indexedDB.open('orafo:browser-operation-slots:v1',1),db=await new Promise<IDBDatabase>((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});try{return await new Promise<{key:string;raw:string|null}[]>((resolve,reject)=>{const tx=db.transaction('slots','readonly'),store=tx.objectStore('slots'),keys=store.getAllKeys(),rows:{key:string;raw:string|null}[]=[];keys.onsuccess=()=>{for(const key of keys.result)if(typeof key==='string'&&key.endsWith(':billing-plan-intent')){const read=store.get(key);read.onsuccess=()=>rows.push({key,raw:read.result?.raw??null});}};tx.oncomplete=()=>resolve(rows);tx.onabort=()=>reject(tx.error);});}finally{db.close();}});}
 function writes(f:Awaited<ReturnType<typeof fixture>>){return f.calls.filter(call=>call.method!=='GET');}
 function clean(f:Awaited<ReturnType<typeof fixture>>){expect(f.unknown).toEqual([]);expect(f.ledger.writes).toEqual([]);expect(f.ledger.unhandled).toEqual([]);expect(f.ledger.pageErrors).toEqual([]);expect(f.ledger.popups).toBe(0);expect(f.ledger.externalNavigation).toEqual([]);}
+
+test('the current tier can reserve a different cycle independently of the purchase controls',async({page})=>{
+ const f=await fixture(page),ui=await open(page),reservation=ui.dialog.getByRole('group',{name:'预约周期',exact:true}),purchase=ui.dialog.getByRole('group',{name:'付费周期',exact:true});
+ await expect(ui.save).toBeEnabled();await reservation.getByRole('button',{name:'年付',exact:true}).click();await ui.choice.selectOption('chenghuai');
+ await expect(purchase.getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');
+ await ui.save.click();await expect(ui.dialog.getByText(/当前预约为到期后购买 澄怀（年付）/)).toBeVisible();
+ expect(writes(f)).toEqual([{method:'PUT',path:'/api/v1/billing/plan-intent',workspace:f.workspace,body:{expectedRevision:0,tier:'chenghuai',cycle:'year'}}]);
+ await reservation.getByRole('button',{name:'月付',exact:true}).click();await expect(ui.choice).toHaveValue('chenghuai');await expect(ui.save).toBeDisabled();
+ await page.keyboard.press('Escape');const restored=await open(page);await expect(restored.choice).toHaveValue('chenghuai');await expect(restored.dialog.getByRole('group',{name:'预约周期',exact:true}).getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');await expect(restored.save).toBeDisabled();expect(writes(f)).toHaveLength(1);clean(f);
+});
+
+test('an expired membership only prefills the saved reservation cycle and never overwrites an explicit purchase choice',async({page})=>{
+ const f=await fixture(page,{intent:true,intentTier:'chenghuai',intentCycle:'year',subscription:false}),ui=await open(page),purchase=ui.dialog.getByRole('group',{name:'付费周期',exact:true});
+ await expect(ui.choice).toHaveCount(0);await expect(purchase.getByRole('button',{name:/年付/})).toHaveAttribute('aria-pressed','true');
+ await expect(ui.dialog.getByRole('region',{name:'确认订单',exact:true})).toHaveCount(0);expect(writes(f)).toEqual([]);
+ await purchase.getByRole('button',{name:'月付',exact:true}).click();const count=f.calls.filter(call=>call.method==='GET').length;await page.evaluate(()=>window.dispatchEvent(new Event('focus')));await expect.poll(()=>f.calls.filter(call=>call.method==='GET').length).toBeGreaterThan(count);
+ await expect(purchase.getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');expect(writes(f)).toEqual([]);clean(f);
+});
 
 for(const width of [1280,390,320])test(`an active membership only schedules its later choice without an order at ${width}`,async({page},info)=>{await page.setViewportSize({width,height:width===1280?900:568});const f=await fixture(page),ui=await open(page);await expect(ui.save).toBeEnabled();await ui.dialog.locator('.tier-yishi .plan-cta').click();await expect(ui.dialog.getByRole('region',{name:'确认订单',exact:true})).toHaveCount(0);await expect(ui.dialog.getByText(/有效期内不会创建换档订单/)).toBeVisible();await ui.choice.selectOption('yishi');await ui.save.click();await expect(ui.dialog.getByText(/当前预约为到期后购买 遗世/)).toBeVisible();expect(writes(f)).toEqual([{method:'PUT',path:'/api/v1/billing/plan-intent',workspace:f.workspace,body:{expectedRevision:0,tier:'yishi',cycle:'month'}}]);expect(f.states.get(f.workspace)?.intent).toMatchObject({tier:'yishi',revision:1});await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await page.screenshot({path:info.outputPath(`plan-intent-${width}.png`)});clean(f);});
 

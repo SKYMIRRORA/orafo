@@ -231,15 +231,15 @@ func (s *Store) SavePlanIntent(ctx context.Context, p Principal, expectedRevisio
 	if expectedRevision != intent.revision {
 		return nil, planIntentConflict(intent.revision)
 	}
-	var current string
-	err = tx.QueryRow(ctx, `SELECT tier FROM billing_subscriptions WHERE workspace_id=$1 AND ends_at>now()`, p.WorkspaceID).Scan(&current)
+	var currentTier, currentCycle string
+	err = tx.QueryRow(ctx, `SELECT tier,cycle FROM billing_subscriptions WHERE workspace_id=$1 AND ends_at>now()`, p.WorkspaceID).Scan(&currentTier, &currentCycle)
 	if err == pgx.ErrNoRows {
 		return nil, domain.E("conflict", "当前没有有效会员，可以直接购买")
 	}
 	if err != nil {
 		return nil, err
 	}
-	if current == tier {
+	if currentTier == tier && currentCycle == cycle {
 		return nil, domain.E("conflict", "这已经是当前方案")
 	}
 	if intent.revision == 0 {

@@ -23,8 +23,17 @@ func TestModelCatalogRecordsThe20261018MenuWithoutCredentials(t *testing.T) {
 			t.Fatal(item)
 		}
 	}
-	for _, id := range []string{"seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"} {
+	for _, id := range []string{"seedance-2.5", "seedance-2.5-sample", "seedance-2.0", "wan-3.0", "wan-3.0-prime", "vidu-q4", "minimax-h3", "minimax-h3-highspeed", "minimax-h3-lite", "minimax-h3-max", "lib-image-2.5-pro", "lib-image-2.5-fast", "lib-image", "general-image-pro", "general-image-v2.1", "general-image-v2", "seedream-5.0-pro", "image-01", "image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1", "seed-audio-1.0", "minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo", "eleven-v3", "eleven-music-v3", "mureka-v8", "qwen3-tts"} {
 		if !ids[id] {
+			t.Fatal(id)
+		}
+	}
+	deskIDs := map[string]bool{}
+	for _, item := range g.ModelDesk().Models {
+		deskIDs[item.ID] = true
+	}
+	for _, id := range []string{"minimax-m3", "minimax-m3.1-flash", "qwen3.8-max", "qwen3.8-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-flash", "minimax-asr-1.0", "qwen3-asr-flash"} {
+		if !deskIDs[id] {
 			t.Fatal(id)
 		}
 	}
@@ -41,7 +50,7 @@ func TestModelCatalogReadyFollowsConfiguredAdapter(t *testing.T) {
 	}
 	video := (&Gateway{Video: Channel{Endpoint: "https://example.test/video", Model: "MiniMax-H3-Max", APIKey: "k", AllowHTTP: false}, VideoProtocol: "minimax"}).ModelCatalog()
 	item := findCatalog(t, video, "minimax-h3-max")
-	if !item.Ready || item.ConfiguredModel != "MiniMax-H3-Max" || item.Capability != "video.generate" || !ready(t, video, "minimax-h3") {
+	if !item.Ready || item.ConfiguredModel != "MiniMax-H3-Max" || item.Capability != "video.generate" || !ready(t, video, "minimax-h3") || !ready(t, video, "minimax-h3-highspeed") || !ready(t, video, "minimax-h3-lite") {
 		t.Fatal(item)
 	}
 	speech := (&Gateway{Speech: Channel{Endpoint: "https://example.test/speech", Model: "qwen3-tts-flash", APIKey: "k", AllowHTTP: false}, SpeechProtocol: "dashscope"}).ModelCatalog()
@@ -97,7 +106,7 @@ func TestCatalogAudioReadyFollowsTheChannelAbility(t *testing.T) {
 		t.Fatal(item)
 	}
 	speech := (&Gateway{AudioMinimax: Channel{Endpoint: "https://example.test/speech", Model: "speech-2.8-hd", APIKey: "k"}}).ModelCatalog()
-	if !ready(t, speech, "minimax-speech-2.8-hd") || !ready(t, speech, "minimax-speech-2.8-turbo") || ready(t, speech, "eleven-v3") {
+	if !ready(t, speech, "minimax-speech-2.8-hd") || !ready(t, speech, "minimax-speech-2.8-turbo") || !ready(t, speech, "minimax-speech-2.6-hd") || !ready(t, speech, "minimax-speech-2.6-turbo") || ready(t, speech, "eleven-v3") {
 		t.Fatal(speech)
 	}
 }

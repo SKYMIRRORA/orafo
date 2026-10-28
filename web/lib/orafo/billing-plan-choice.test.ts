@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { membershipPlanChoice } from "./billing-plan-choice";
+import { membershipPlanChoice, resolvePlanIntentChoice } from "./billing-plan-choice";
 
 describe("membership plan choice", () => {
   it("explains an active membership without creating a tier-change order", () => {
@@ -21,5 +21,20 @@ describe("membership plan choice", () => {
   it("keeps an unsubscribed owner on the existing purchase path", () => {
     expect(membershipPlanChoice({ owner: true, active: false, subscribed: false, busy: false })).toEqual({ disabled: false, kind: "select", notice: "" });
     expect(membershipPlanChoice({ owner: true, active: false, subscribed: false, busy: true }).disabled).toBe(true);
+  });
+});
+
+describe('independent scheduled membership cycle', () => {
+  const base = { plans: [{id:'chenghuai'},{id:'yishi'}], subscription: {tier:'chenghuai',cycle:'month'}, intent:null, draftTier:null, draftCycle:null };
+  it('defaults to a different plan but allows the current tier on a different cycle', () => {
+    expect(resolvePlanIntentChoice(base)).toEqual({tier:'yishi',cycle:'month',same:false});
+    expect(resolvePlanIntentChoice({...base,draftTier:'chenghuai',draftCycle:'year'})).toEqual({tier:'chenghuai',cycle:'year',same:false});
+    expect(resolvePlanIntentChoice({...base,draftTier:'chenghuai',draftCycle:'month'})).toEqual({tier:'chenghuai',cycle:'month',same:true});
+  });
+  it('preserves a newer local tier and cycle over later mutable server reads', () => {
+    expect(resolvePlanIntentChoice({...base,intent:{tier:'chenghuai',cycle:'month'},draftTier:'yishi',draftCycle:'year'})).toEqual({tier:'yishi',cycle:'year',same:false});
+  });
+  it('recovers an existing reservation cycle without inventing a purchase or changing its tier', () => {
+    expect(resolvePlanIntentChoice({...base,intent:{tier:'chenghuai',cycle:'year'}})).toEqual({tier:'chenghuai',cycle:'year',same:false});
   });
 });

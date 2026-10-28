@@ -99,29 +99,46 @@ func TestModelMetadataDraftAndNamedProviderAdmission(t *testing.T) {
 
 func TestModelMetadataDirectSpeechAdaptersAreManagedWithoutAddingMediaMenuChoices(t *testing.T) {
 	g := &Gateway{Dictation: Channel{Endpoint: "https://provider.test", Model: "qwen3-asr-flash", APIKey: "k"}, ASR: Channel{Endpoint: "https://provider.test", Model: "asr-1.0", APIKey: "k"}}
-	rows := g.MissingModelMetadata()
-	found := 0
-	for _, row := range rows {
-		if row.Endpoint != "audio.dictate" && row.Endpoint != "audio.asr" {
-			continue
+	// Official catalog now covers the wired ASR/dictation upstreams for ModelDesk.
+	for _, row := range g.MissingModelMetadata() {
+		if row.Endpoint == "audio.dictate" || row.Endpoint == "audio.asr" {
+			t.Fatal("official speech input still reported missing", row)
 		}
-		found++
-		row.Status = 0
-		if err := g.ValidateModelMetadata(row); err != nil {
-			t.Fatal(err)
+	}
+	for _, choice := range g.ModelCatalog() {
+		if choice.ID == "minimax-asr-1.0" || choice.ID == "qwen3-asr-flash" || choice.Modality == "dictation" || choice.Modality == "transcription" {
+			t.Fatal("speech input/transcription was offered as a media generation route", choice)
 		}
+	}
+	desk := map[string]bool{}
+	for _, item := range g.ModelDesk().Models {
+		desk[item.ID] = true
+	}
+	if !desk["minimax-asr-1.0"] || !desk["qwen3-asr-flash"] {
+		t.Fatal("official speech input missing from ModelDesk", desk)
+	}
+	for _, row := range []ModelMetadata{
+		{ID: "minimax-asr-1.0", Modality: "transcription", Name: "MiniMax ASR 1.0", Vendor: "minimax", Endpoint: "audio.asr", Upstream: "asr-1.0", Status: 0},
+		{ID: "qwen3-asr-flash", Modality: "dictation", Name: "Qwen dictation ASR Flash", Vendor: "aliyun", Endpoint: "audio.dictate", Upstream: "qwen3-asr-flash", Status: 0},
+	} {
 		managed := g.WithModelMetadata([]ModelMetadata{row})
 		if managed.CheckNamedModelAdmission(row.Endpoint, row.Upstream) == nil {
 			t.Fatal("direct adapter bypassed disable", row)
 		}
-		for _, choice := range managed.ModelCatalog() {
-			if choice.ID == row.ID {
-				t.Fatal("speech input/transcription was offered as a media generation route", choice)
-			}
-		}
 	}
-	if found != 2 {
-		t.Fatal("direct adapter metadata missing", rows)
+	// Persisted custom identities from before these official rows were added
+	// still enforce their stop and remain editable as existing registrations.
+	for _, row := range []ModelMetadata{
+		{ID: CustomModelID("audio.asr", "asr-1.0"), Modality: "transcription", Name: "原转写资料", Vendor: "custom", Endpoint: "audio.asr", Upstream: "asr-1.0", Status: 0},
+		{ID: CustomModelID("audio.dictate", "qwen3-asr-flash"), Modality: "dictation", Name: "原听写资料", Vendor: "custom", Endpoint: "audio.dictate", Upstream: "qwen3-asr-flash", Status: 0},
+	} {
+		managed := g.WithModelMetadata([]ModelMetadata{row})
+		if err := managed.ValidateModelMetadata(row); err != nil {
+			t.Fatal("old registration became uneditable", err)
+		}
+		if managed.CheckNamedModelAdmission(row.Endpoint, row.Upstream) == nil {
+			t.Fatal("official name bypassed old custom stop", row.ID)
+		}
 	}
 }
 

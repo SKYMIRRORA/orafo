@@ -24693,6 +24693,81 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T16:00:59.411Z"
+    },
+    {
+      "id": "incoming-env-executable-defaults-20261028",
+      "timestamp": "2026-10-28T16:11:55.910Z",
+      "error_message": "后到环境模板的DEMO兑换码可被真实grant配置解析，旧env启动补项会暗增启用配置",
+      "file": "backend/.env.example",
+      "root_cause": "后到环境模板的DEMO兑换码可被真实grant配置解析，旧env启动补项会暗增启用配置",
+      "fix": "可执行默认置空，格式只注释；旧.env.local保字节不自动补项，新建仅写显式本机配置，真实temp隔离测试通过",
+      "tags": [
+        "R-1021-09",
+        "R-1028-10",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:11:55.910Z"
+    },
+    {
+      "id": "env-layout-windows-file-url-20261028",
+      "timestamp": "2026-10-28T16:11:55.910Z",
+      "error_message": "新环境测试直接URL.pathname/path.resolve在Windows形成C盘重复路径",
+      "file": "scripts/env-layout.test.mjs",
+      "root_cause": "新环境测试直接URL.pathname/path.resolve在Windows形成C盘重复路径",
+      "fix": "改fileURLToPath并在Windows真实temp运行，原布局/优先级/保值/默认惰性断言保持",
+      "tags": [
+        "R-1021-09",
+        "R-1028-10",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:11:55.910Z"
+    },
+    {
+      "id": "controller-cli-fixture-missing-lib-20261028",
+      "timestamp": "2026-10-28T16:11:55.910Z",
+      "error_message": "环境邻近65中16 CLI夹具无法加载现行contact-auth-config静态import",
+      "file": "scripts/dev-runtime-controller.test.mjs",
+      "root_cause": "环境邻近65中16 CLI夹具无法加载现行contact-auth-config静态import",
+      "fix": "临时scripts复制真实contact-auth-config及其env-file依赖；fake进程/禁写env/原固定监督器断言不变，原55全绿并加入强制Node门",
+      "tags": [
+        "R-1021-09",
+        "R-1028-10",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:11:55.910Z"
+    },
+    {
+      "id": "release-projection-order-preflight-20261028",
+      "timestamp": "2026-10-28T16:11:55.910Z",
+      "error_message": "269全Node首次268绿1红，release校验拒绝新文档尚未重建的功能投影",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "269全Node首次268绿1红，release校验拒绝新文档尚未重建的功能投影",
+      "fix": "按实际文档先features:build/check再完整Node复验；原日志保.local/final-node-cli-1793203802005，不改release断言",
+      "tags": [
+        "R-1021-09",
+        "R-1028-10",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:11:55.910Z"
+    },
+    {
+      "id": "new-catalog-expectations-and-name-rule-20261028",
+      "timestamp": "2026-10-28T16:11:55.910Z",
+      "error_message": "后到模型目录增加4个fallback记录/10-28日期使原模型纯测试2红，UI误把Go后缀3写成正则",
+      "file": "web/lib/orafo/model-management.ts",
+      "root_cause": "后到模型目录增加4个fallback记录/10-28日期使原模型纯测试2红，UI误把Go后缀3写成正则",
+      "fix": "保原真实Go后缀语义并验；fallback精确目录期待增加4条/日期，ready/MediaKind/price unavailable与未知结果规则不放宽",
+      "tags": [
+        "R-1021-09",
+        "R-1028-10",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T16:11:55.910Z"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-28T16:00:59.582Z",
+  "generatedAt": "2026-10-28T16:11:07.984Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "f05188a2a3c0671391fd357bb359699dcf32aef782817ad95aebaa8e22b6936b"
+      "sha256": "8f4f4d2fbf41aeff4713050f86651adba0f9f9b32b842c61f503600a391211e2"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "6b3d23c8c56859b9fe6d02f6e125a7b50b0850850f4da94b0ec7a1cb77928a5d"
+      "sha256": "a06ca565fbc691246c8a931b0a51db22eeaa3adb1619df7273009f46bdfa7d1a"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "2d030f18ee79afb0a4e03032ce620d048a7037c10067f4b4bf6adaeb0482227f"
+      "sha256": "6e4cd52964ac2043401c90e7bfd4afbe6e9e25bf11a09233f1b76fb54653d469"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -95,7 +95,7 @@
     {
       "path": "docs/design/2026-10-20-model-management.md",
       "label": "操作细项引用依据",
-      "sha256": "0f65dbf161c026e5d1b44e2a69f43ecc0f058041edc4117b00184a671d12a4c0"
+      "sha256": "a81a915da821b3fb1be5f43c38b51f44f841bab49f6211dc4c523e808e463737"
     },
     {
       "path": "docs/design/2026-10-20-canvas-agent-tools.md",
@@ -305,7 +305,7 @@
     {
       "path": "docs/design/2026-10-28-page-design-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "e0ccdc8f2ba6da41cb6bfc65ab539d222f9cb2e4060789607abd789845e31b8a"
+      "sha256": "9244b74692ba8358703e5af81e7f08789443e58017483803e408d39a6d9ec35b"
     },
     {
       "path": "docs/studio/provider-integrations.md",
@@ -19668,7 +19668,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 157,
+        "line": 159,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19704,7 +19704,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 157,
+        "line": 159,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19734,7 +19734,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 157,
+        "line": 159,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19764,7 +19764,7 @@
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 17,
+        "line": 19,
         "anchor": "## 本轮源码修复与验收"
       },
       "parentKey": "65507fae47143f24",
@@ -19794,7 +19794,7 @@
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 17,
+        "line": 19,
         "anchor": "## 本轮源码修复与验收"
       },
       "parentKey": "65507fae47143f24",
@@ -19824,7 +19824,7 @@
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 17,
+        "line": 19,
         "anchor": "## 本轮源码修复与验收"
       },
       "parentKey": "65507fae47143f24",
@@ -39648,7 +39648,7 @@
       "reason": "先冻结最新源码和页面范围，再逐项记录可核对的缺口。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 157,
+        "line": 159,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },
@@ -39659,7 +39659,7 @@
       "reason": "逐项证据登记后再更新权威进度及投影，不凭建议抬高业务进度。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 157,
+        "line": 159,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },

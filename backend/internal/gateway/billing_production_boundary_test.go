@@ -14,6 +14,9 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+
+	"orafo/internal/domain"
+	"orafo/internal/pricelist"
 )
 
 func singleBillingEnv(t *testing.T) {
@@ -171,10 +174,12 @@ func TestSingleBillingEmptyAudioNeverDispatchesSecondTrack(t *testing.T) {
 	t.Setenv("ORAFO_AUDIO_MINIMAX_PAYGO_API_KEY", "sk-api-second-fixture")
 	g := FromEnv()
 	before := g.AudioMinimax
-	checkpointed := false
-	_, err := g.Generate(context.Background(), Request{OperationID: "original-empty-audio", Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "fixture", Language: "English", Model: "minimax-speech-2.8-hd", SampleRate: 24000, Format: "wav"}, Checkpoint: func(context.Context, ProviderJob) error { checkpointed = true; return nil }})
-	if err == nil || primaryPosts.Load() != 1 || secondPosts.Load() != 0 || checkpointed || g.AudioMinimax != before {
-		t.Fatal("empty audio changed account or dispatched twice", err, primaryPosts.Load(), secondPosts.Load(), checkpointed)
+	for index, model := range []string{"minimax-speech-2.8-hd", "minimax-speech-2.8-turbo", "minimax-speech-2.6-hd", "minimax-speech-2.6-turbo"} {
+		checkpointed := false
+		_, err := g.Generate(context.Background(), Request{OperationID: "original-empty-audio", Modality: "speech", Count: 1, Speech: &SpeechInput{Text: "fixture", Language: "English", Model: model, SampleRate: 24000, Format: "wav"}, Checkpoint: func(context.Context, ProviderJob) error { checkpointed = true; return nil }})
+		if err == nil || primaryPosts.Load() != int32(index+1) || secondPosts.Load() != 0 || checkpointed || g.AudioMinimax != before {
+			t.Fatal("empty audio changed account or dispatched twice", model, err, primaryPosts.Load(), secondPosts.Load(), checkpointed)
+		}
 	}
 }
 
@@ -288,6 +293,34 @@ func TestSingleBillingCatalogReportsOnlyReadyLegacyChannel(t *testing.T) {
 		}
 		if tc.want != "" && !reflect.DeepEqual(row.BillingModes, []string{tc.want}) {
 			t.Fatal("DashScope catalogue lost its original single mode")
+		}
+	}
+	// New menu identities describe the same explicitly configured legacy
+	// channel. They never project a second credential or activate a price.
+	channels := &Gateway{Text: Channel{Endpoint: "https://legacy.fixture.invalid", Model: "MiniMax-M3", APIKey: "sk-api-original-fixture"}, ASR: Channel{Endpoint: "https://legacy.fixture.invalid", Model: "asr-1.0", APIKey: "sk-cp-original-fixture"}, Dictation: Channel{Endpoint: "https://legacy.fixture.invalid", Model: "qwen-audio-3.0-asr-flash", APIKey: "sk-sp-original-fixture"}, AudioMinimax: Channel{Endpoint: "https://legacy.fixture.invalid", Model: "speech-2.8-hd", APIKey: "sk-api-original-fixture"}}
+	for _, tc := range []struct{ id, mode string }{{"minimax-m3", "paygo"}, {"minimax-asr-1.0", "subscription"}, {"qwen3-asr-flash", "subscription"}, {"minimax-speech-2.6-hd", "paygo"}, {"minimax-speech-2.6-turbo", "paygo"}} {
+		row := findManaged(t, channels.ModelDesk(), tc.id)
+		if !row.Ready || row.ActiveBilling != tc.mode || !reflect.DeepEqual(row.BillingModes, []string{tc.mode}) {
+			t.Fatal("new identity did not use its one legacy key", row.ID, row.Ready, row.ActiveBilling)
+		}
+	}
+	for _, id := range []string{"qwen3.8-max", "qwen3.8-flash", "qwen3.7-max", "qwen3.7-plus", "qwen3.6-flash", "decision-model-preview", "jev-system-one"} {
+		row := findManaged(t, channels.ModelDesk(), id)
+		if row.Ready || len(row.BillingModes) != 0 || row.ActiveBilling != "" {
+			t.Fatal("read-only model claimed executable billing", id)
+		}
+	}
+	for _, call := range []pricelist.Call{
+		{Modality: "text", Model: "MiniMax-M3.1-Flash", InputTokens: 100, OutputTokens: 100},
+		{Modality: "speech", Model: "minimax-speech-2.6-hd", Characters: 40}, {Modality: "speech", Model: "minimax-speech-2.6-turbo", Characters: 40},
+		{Modality: "speech", Model: "qwen-audio-3.0-tts-plus", Characters: 40},
+		{Modality: "video", Model: "MiniMax-H3-Highspeed", DurationSeconds: 6, Resolution: "768P"}, {Modality: "video", Model: "MiniMax-H3-Lite", DurationSeconds: 6, Resolution: "480P"},
+		{Modality: "dictation", Model: "qwen-audio-3.0-asr-flash"},
+	} {
+		_, err := pricelist.QuoteCall(call)
+		var denied *domain.Error
+		if !errors.As(err, &denied) || denied.Code != "price_unavailable" {
+			t.Fatal("new catalogue entry activated an unpublished price", call.Model, err)
 		}
 	}
 }

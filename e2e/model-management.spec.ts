@@ -4,7 +4,7 @@ import type { ModelMetadata, ModelMetadataSave } from '../web/lib/orafo/model-ma
 import type { ManagedModel } from '../web/lib/orafo/model-catalog';
 
 const section = (page: Page) => page.getByRole('region', { name: '模型管理', exact: true });
-async function fixture(page: Page, loseFirstSave = false, decision = false, options: Pick<ManagedModel, 'wait' | 'billingModes' | 'activeBilling'> & { status?: 0 | 1 } = {}) {
+async function fixture(page: Page, loseFirstSave = false, decision = false, options: Pick<ManagedModel, 'wait' | 'billingModes' | 'activeBilling'> & { status?: 0 | 1; items?: ManagedModel[] } = {}) {
   const setup = await prepare(page, { developer: true });
   let row: ModelMetadata = decision
     ? { id: 'decision-model-preview', revision: 0, modality: 'decision', name: '百炼决策模型', summary: '决策SDK资料；生产决策调用尚未开放。', tags: 'decision', status: 1, vendor: 'aliyun', endpoint: '', upstream: '' }
@@ -26,8 +26,10 @@ async function fixture(page: Page, loseFirstSave = false, decision = false, opti
       // of the ordinary management response. Do not inherit CatalogModel's
       // extra fields or spread writable metadata into this read-only DTO.
       const model: ManagedModel = { id: row.id, revision: row.revision, modality: decision ? 'decision' : 'image', name: row.name, summary: row.summary, tags: row.tags, status: row.status, vendor: row.vendor, ready: !decision && row.status === 1, syncOfficial: row.revision === 0 ? 1 : 0, endpoints: decision ? ['decision.systemone', 'decision.choose', 'decision.score'] : ['image.generate'], patterns: [row.id], boundChannels: [], nameRule: 0, missing: false, ...(options.wait === undefined ? {} : { wait: options.wait }), ...(options.billingModes ? { billingModes: options.billingModes } : {}), ...(options.activeBilling ? { activeBilling: options.activeBilling } : {}) };
-      models.push(structuredClone(model));
-      return route.fulfill({ json: { desk: { vendors: [{ id: row.vendor, name: decision ? '阿里云百炼' : 'MiniMax', count: 1 }], models: [model], missing: [] }, missingMetadata: [] } });
+      const items=options.items??[model];models.push(...structuredClone(items));
+      const vendorNames:Record<string,string>={minimax:'MiniMax',aliyun:'阿里云百炼',volcengine:'火山引擎'};
+      const vendors=[...new Set(items.map(item=>item.vendor))].map(id=>({id,name:vendorNames[id]??id,count:items.filter(item=>item.vendor===id).length}));
+      return route.fulfill({ json: { desk: { vendors, models: items, missing: [] }, missingMetadata: [] } });
     }
     const request = route.request().postDataJSON() as ModelMetadataSave;
     posts.push(request);
@@ -41,7 +43,7 @@ async function fixture(page: Page, loseFirstSave = false, decision = false, opti
   });
   await page.goto('/#developer/models');
   await expect(section(page).getByRole('heading', { name: '模型管理', exact: true })).toBeVisible();
-  await expect(section(page).getByRole('button', { name: '编辑', exact: true })).toBeEnabled();
+  await expect(section(page).getByRole('button', { name: '编辑', exact: true }).first()).toBeEnabled();
   return { ...setup, posts, receipts, reads, models };
 }
 
@@ -100,7 +102,7 @@ test('clicking a model card opens its recorded detail', async ({ page }, info) =
   await fixture(page);
   await section(page).getByRole('button', { name: '查看 image-01 的详情', exact: true }).click();
   const detail = section(page).getByRole('article', { name: 'image-01 的详情', exact: true });
-  for (const name of ['供应商', '接入状态', '接入方式', '配置信息', '模型参数', '输入输出']) {
+  for (const name of ['供应商', '接入状态', '能力与通道', '配置信息', '模型参数', '输入输出']) {
     await expect(detail.getByRole('heading', { name, exact: true })).toBeVisible();
   }
   await expect(detail).toContainText('MiniMax');
@@ -180,7 +182,7 @@ test('billing classification is read-only at three widths and never grants readi
   const cases = [
     { billingModes: undefined, activeBilling: undefined, label: '' },
     { billingModes: ['subscription', 'paygo'], activeBilling: 'subscription', label: '订阅优先' },
-    { billingModes: ['subscription', 'paygo'], activeBilling: 'paygo', label: '按量' },
+    { billingModes: ['subscription', 'paygo'], activeBilling: 'paygo', label: '按量优先' },
     { billingModes: ['subscription', 'paygo'], activeBilling: undefined, label: '双计费' },
     { billingModes: ['subscription'], activeBilling: undefined, label: '订阅' },
     { billingModes: ['paygo'], activeBilling: undefined, label: '按量' },
@@ -204,4 +206,45 @@ test('billing classification is read-only at three widths and never grants readi
   }
   expect(f.posts).toEqual([]); expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
   expect(f.ledger.popups).toBe(0); expect(f.ledger.externalNavigation).toEqual([]);
+});
+
+test('vendor and modality groups intersect all five filters and recover an empty query without any mutation',async({page},info)=>{
+ const items:ManagedModel[]=[
+  {id:'filter-image-a',revision:1,modality:'image',name:'图片 Alpha',summary:'只读筛选图像',tags:'fast,pro',status:1,vendor:'minimax',ready:true,syncOfficial:1,endpoints:['image.generate'],patterns:['mini-image-a'],upstream:'mini-image-a',boundChannels:[{name:'图像通道',type:'image'}],nameRule:0,missing:false,billingModes:['subscription','paygo'],activeBilling:'subscription'},
+  {id:'filter-audio-b',revision:1,modality:'audio',name:'音频 Beta',summary:'只读筛选音频',tags:'draft',status:1,vendor:'minimax',ready:false,syncOfficial:1,endpoints:['audio.minimax-hd'],patterns:['-audio-b'],upstream:'mini-audio-b',boundChannels:[],nameRule:3,missing:false,billingModes:['paygo']},
+  {id:'filter-decision-c',revision:1,modality:'decision',name:'决策 Gamma',summary:'SDK资料，生产未开放',tags:'decision,pro',status:1,vendor:'aliyun',ready:false,syncOfficial:1,endpoints:['decision.choose'],patterns:['decision-c'],upstream:'decision-c',boundChannels:[],nameRule:0,missing:false,billingModes:['subscription','paygo'],activeBilling:'paygo'},
+  {id:'filter-video-d',revision:1,modality:'video',name:'视频 Delta',summary:'已停用的资料',tags:'archive',status:0,vendor:'volcengine',ready:false,syncOfficial:1,endpoints:['video.generate'],patterns:['video-d'],upstream:'video-d',boundChannels:[],nameRule:0,missing:false,billingModes:['subscription']},
+ ];
+ const f=await fixture(page,false,false,{items}),root=section(page),cards=root.locator('.model-management-list > li');
+ await expect(cards).toHaveCount(4);
+ await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^图片\s*1$/})).toBeVisible();
+ await expect(root.getByRole('region',{name:'MiniMax',exact:true}).getByRole('heading',{name:/^音频\s*1$/})).toBeVisible();
+ await expect(root.locator('.model-management-stats li').filter({hasText:'已接入'}).locator('strong')).toHaveText('1');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'已记录'}).locator('strong')).toHaveText('2');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'已停用'}).locator('strong')).toHaveText('1');
+ await expect(root.locator('.model-management-stats li').filter({hasText:'双计费'}).locator('strong')).toHaveText('2');
+ for(const width of [1280,390,320]){
+  await page.setViewportSize({width,height:width===1280?900:568});
+  const panel=root.locator('.model-management-filters');
+  await expect.poll(()=>panel.evaluate(element=>element.tagName)).toBe(width<=860?'DETAILS':'DIV');
+  if(await panel.evaluate(element=>element instanceof HTMLDetailsElement&&!element.open))await panel.locator(':scope > summary').click();
+  const choose=async(group:string,label:string)=>{await root.getByRole('group',{name:group,exact:true}).getByRole('button',{name:new RegExp(`^${label}\\s+\\d+$`)}).click();};
+  await choose('供应商','MiniMax');await choose('类型','音频');await choose('接入状态','已记录');await choose('计费','按量');await choose('标签','draft');
+  const search=root.getByRole('searchbox',{name:'搜索模型',exact:true});await search.fill('mini-audio-b');
+  await expect(cards).toHaveCount(1);await expect(cards).toContainText('音频 Beta');await expect(cards).toContainText('已记录');
+  await page.screenshot({path:info.outputPath(`filters-intersection-${width}.png`)});
+  await choose('计费','双计费');await expect(cards).toHaveCount(0);
+  await expect(root.getByText('没有找到匹配的模型。可以换个关键词，或清除搜索后调整筛选。',{exact:true})).toBeVisible();
+  await root.getByRole('button',{name:'重置筛选',exact:true}).click();
+  await expect(search).toHaveValue('mini-audio-b');await expect(cards).toHaveCount(1);
+  await expect(root.getByRole('group',{name:'计费',exact:true}).getByRole('button',{name:/^全部\s+4$/})).toHaveAttribute('aria-pressed','true');
+  await root.getByRole('button',{name:'清除搜索',exact:true}).click();await expect(search).toHaveValue('');await expect(cards).toHaveCount(4);
+  await expect.poll(()=>root.evaluate(element=>element.scrollWidth<=element.clientWidth+1)).toBe(true);
+  await root.getByRole('button',{name:'查看 音频 Beta 的详情',exact:true}).click();
+  const detail=root.getByRole('article',{name:'音频 Beta 的详情',exact:true});await expect(detail).toContainText('后缀');
+  await expect(detail).toContainText('不选择通道或触发计费');await expect(detail).not.toContainText('会按网关策略切换');
+  await detail.getByRole('button',{name:'返回列表',exact:true}).click();
+ }
+ expect(f.posts).toEqual([]);expect(f.reads).toEqual(['/api/v1/developer/models']);
+ expect(f.ledger.writes).toEqual([]);expect(f.ledger.unhandled).toEqual([]);expect(f.ledger.pageErrors).toEqual([]);expect(f.ledger.popups).toBe(0);expect(f.ledger.externalNavigation).toEqual([]);
 });
