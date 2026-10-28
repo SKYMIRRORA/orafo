@@ -54,6 +54,18 @@
     "sha256": "7829c0e78254e63875d9859daf48120f4b2c6fda43a7f163dae2360b271b0117"
   },
   {
+    "file": "16-eye-lens.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "30538440c26f6128b3a1d9aaed6cf0c211ea793202bc06edc2e58c6dc40adc50"
+  },
+  {
+    "file": "17-open-screen.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "d761bf1b98753a1b2fda3196038d6b569793ae4f394de652c34336081fe9e01f"
+  },
+  {
     "file": "exec-0d2af6c6-480c-4cbd-b333-b13aa7a3fb19.png",
     "width": 1536,
     "height": 1024,

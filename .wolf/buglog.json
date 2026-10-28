@@ -7,7 +7,7 @@
   "error_message": "AssertionError: inputs; D-BASE-143 source anchor changed",
   "file": "docs/design/feature-details-foundation.json",
   "root_cause": "Helper assumed four-space nested field indentation and failed before writing the contract, after source documentation had advanced.",
-  "fix": "Parse the exact target object with JSONDecoder.raw_decode, replace only that object with its observed indentation, then rebuild and recheck projections. Correct handoff-relative asset links to ../design/assets and stage new files before Git-index link checks.",
+  "fix": "Parse the exact target object with JSONDecoder.raw_decode, replace only that object with its observed indentation, then rebuild and recheck projections. Correct handoff-relative asset links to ../design/assets and stage new files before Git-index link checks. A follow-up diff check caught an extra EOF blank line; normalize appended handoff text to one final newline.",
   "tags": [
     "R-1020-39",
     "docs",
