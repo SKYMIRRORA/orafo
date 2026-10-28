@@ -10,7 +10,8 @@ import type { Session } from "@/lib/orafo/types";
 import "./auth-gate.css";
 import { captureSessionFocus, restoreSessionFocus } from "@/lib/orafo/auth-focus";
 import { createDeveloperSessionRefresh, expiredDeveloperSession, readDeveloperSession } from "@/lib/orafo/developer-session";
-import { activateSessionScope, clearSessionScope, getSessionScope, notifySessionChange, onExternalSessionChange, sessionIdentity } from '@/lib/orafo/session-scope';
+import { activateSessionScope, clearSessionScope, getSessionScope, onExternalSessionChange, sessionIdentity } from '@/lib/orafo/session-scope';
+import { runSessionSignOut, type SessionSignOutFrame } from '@/lib/orafo/session-operation';
 import { contactAddressProblem, contactCodeProblem, getPublicLoginMethods, remainingCodeSeconds, requestLoginCode, type ContactCodeReceipt, type ContactMethod, type PublicLoginMethods } from '@/lib/orafo/contact-auth';
 
 type SessionContextValue = { session: Session; signOut: () => Promise<void>; refreshDeveloperAccess: () => Promise<boolean> };
@@ -414,6 +415,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       setPhase({ kind: status.needsSetup ? "setup" : "login" });
     } catch (failure) {
       if(phaseRef.current.epoch!==epoch)return;
+      if(failure instanceof OrafoApiError && failure.code==='auth_scope_changed')return;
       setPhase({ kind: "offline", message: failure instanceof Error ? failure.message : "无法连接本机服务" });
     }
   }, []);
@@ -423,7 +425,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, [resolve]);
 
   useEffect(() => onUnauthorized(() => setPhase((current) => (current.kind === "ready" ? { kind: "expired", session: current.session } : current))), []);
-  useEffect(() => onDevSession(session => { activateSessionScope(session); notifySessionChange(); setPhase({ kind: 'ready', session }); }), []);
+  useEffect(() => onDevSession(session => { activateSessionScope(session); setPhase({ kind: 'ready', session }); }), []);
   useEffect(()=>onExternalSessionChange(()=>{
     const read=++externalSessionRead.current;
     setPhase(current=>current.kind==='ready'?{kind:'expired',session:current.session}:current);
@@ -442,14 +444,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return () => { window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', visible); };
   }, [refreshDeveloperAccess]);
 
-  const signOut = useCallback(async () => {
-    await logout().catch(() => undefined);
-    if(getSessionScope().phase==='anonymous')setPhase({ kind: "login" });
+  const signOutFrame = (): SessionSignOutFrame => {
+    const current=phaseRef.current, scope=getSessionScope();
+    return { epoch:current.epoch, identity:current.phase.kind==='ready'||current.phase.kind==='expired'?sessionIdentity(current.phase.session):null, generation:scope.generation, anonymous:scope.phase==='anonymous' };
+  };
+  const signOut = useCallback(async (expected: SessionSignOutFrame) => {
+    await runSessionSignOut(expected,signOutFrame,logout,()=>setPhase({kind:'login'}));
   }, []);
 
   if (phase.kind === "ready" || phase.kind === "expired") {
+    const renderedSignOutFrame=signOutFrame();
     return (
-      <SessionContext.Provider key={sessionIdentity(phase.session)} value={{ session: phase.kind === 'expired' ? expiredDeveloperSession(phase.session) : phase.session, signOut, refreshDeveloperAccess }}>
+      <SessionContext.Provider key={sessionIdentity(phase.session)} value={{ session: phase.kind === 'expired' ? expiredDeveloperSession(phase.session) : phase.session, signOut:()=>signOut(renderedSignOutFrame), refreshDeveloperAccess }}>
         <div style={{display:phase.kind==='expired'?'none':'contents'}} aria-hidden={phase.kind==='expired'?true:undefined}>{children}</div>
         {phase.kind === 'expired' && devSessionAccess.enabled && <div role="status" className="auth-dev-recovery" style={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 100, background: '#20352b', color: '#dcf5e8', border: '1px solid #a9f3d533', borderRadius: 8, padding: '12px 16px', fontSize: 12 }}><span>开发账户暂时未连接，当前修改会保留。</span><button type="button" style={{ marginLeft: 12, color: '#a9f3d5' }} onClick={() => { void devSessionAccess.restore(); }}>恢复连接</button></div>}
         {phase.kind === "expired" && !devSessionAccess.enabled && (

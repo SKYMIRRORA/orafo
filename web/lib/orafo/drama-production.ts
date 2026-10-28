@@ -1,3 +1,4 @@
+import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from "zod";
 import type { components } from "./generated/api";
 import { api, OrafoApiError, type Http } from "./http";
@@ -111,7 +112,7 @@ const mismatch = () => new DramaProductionError("scope", "原计划、任务或�
 const invalid = () => new DramaProductionError("invalid", "原服务回执不完整，请核对原任务；当前文稿没有改动。");
 const journalError = () => new DramaProductionError("journal", "原操作身份无法安全保存或读取，没有发送新请求。请恢复浏览器存储后再试。");
 const pendingError = () => new DramaProductionError("pending", "原操作结果仍待核对，可能已经受理。请查询原操作，不要重新提交。");
-function definitelyRejected(error: unknown) { return error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status); }
+function definitelyRejected(error: unknown) { return error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 425, 429].includes(error.status); }
 
 export function dramaTaskLabel(type: string) { return ({ "episode.draft": "草拟全文", "episode.revise": "局部返工", "script.audit": "剧本审校", "script.recheck": "独立复验", "shot.plan": "导演分镜规划", "shot.revise": "导演分镜修订", "professional.episode_writer": "专业写作方案", "professional.script_reviewer": "专业方案独审" } as Record<string, string>)[type] ?? type; }
 export function dramaArtifactType(artifact: DramaArtifact): string { return typeof artifact.report?.taskType === "string" ? artifact.report.taskType : ""; }
@@ -161,11 +162,13 @@ export class DramaProductionClient {
   private readonly identity: string;
   private readonly slot: string;
   private lock = false;
+  private operationGuard: (() => void) | null = null;
+  private readonly enforceSession: boolean;
   private restrictedPlanCount = 0;
   get restrictedProfessionalPlansCount() { return this.restrictedPlanCount; }
   constructor(readonly scope: DramaScope, deps: { http?: Pick<Http, "request">; storage?: Pick<Storage, "getItem" | "setItem"> } = {}) {
     if (Object.values(scope).some(value => !uuid.safeParse(value).success)) throw mismatch();
-    this.http = deps.http ?? api;
+    this.enforceSession = !deps.http; this.http = deps.http ?? sessionOperationHttp(scope,()=>this.operationGuard);
     try { this.storage = deps.storage ?? (typeof localStorage !== "undefined" ? localStorage : undefined); } catch { this.storage = undefined; }
     this.identity = [scope.workspaceId, scope.userId, scope.projectId, scope.branchId, scope.targetId].join(":");
     this.slot = `orafo:drama-production:v1:${this.identity}`;
@@ -186,6 +189,7 @@ export class DramaProductionClient {
     } catch { throw journalError(); }
   }
   private save(operation: DramaOperation) {
+    this.operationGuard?.();
     const operations = this.operations();
     const current = operations.find(value => value.id === operation.id);
     if (current && (current.kind !== operation.kind || JSON.stringify(current.request) !== JSON.stringify(operation.request))) throw mismatch();
@@ -318,8 +322,8 @@ export class DramaProductionClient {
   }
   private async exclusive<T>(action: () => Promise<T>): Promise<T> {
     if (this.lock) throw pendingError();
-    this.lock = true;
-    try { return await action(); } finally { this.lock = false; }
+    const guard=captureSessionOperation(this.scope,this.enforceSession); guard(); this.operationGuard=guard; this.lock = true;
+    try { return await action(); } finally { this.lock = false; this.operationGuard=null; }
   }
   async prepare(input: DramaPrepareInput): Promise<DramaPrepared> {
     return this.exclusive(async () => {

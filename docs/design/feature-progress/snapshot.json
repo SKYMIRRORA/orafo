@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T07:28:59.887Z",
+  "generatedAt": "2026-10-28T09:01:15.944Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "58ffa6ea7a263c63ce24110e007d4054530bb8b1e6e103ce75622744b4a61f53"
+      "sha256": "99b3cd0ac700009948ec6aeee5fc9d7955f7030c26781f4b222ecd57518c654e"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "2326e924fa9a86cd4d9e53fcde30c95ac3510735dace57cf7192fef03728ca38"
+      "sha256": "221fbfc243d3e946235c490a55429ce9f2e8d97e450cd9128f1e7861b2935832"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "8618bea19b385a584bf3a7d160f7669e821015b13f069e5d8d746879f2066327"
+      "sha256": "94461c16bcd800be8b5056121bc862c270278a1bbb2f9d2eae6d23b8d06eaecd"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "82726a6fa2dfece865389bf075979888269c0ac5c8aab34da73020d33392bc4e"
+      "sha256": "614ae21ea32a13a293d5ad6dedee482191d6dd41f122eaae2d3f95e1130c7e60"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "4bb4517ade1439118c37db3ea2fbed205210e9d78209a818ed2872ad24a4fd17"
+      "sha256": "baea11448f082a10345d1d724974ccaf602d44aab3c3bce75ffe41a3ecd66587"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -280,7 +280,7 @@
     {
       "path": "web/lib/orafo/auth.ts",
       "label": "操作细项引用依据",
-      "sha256": "b4655b6a43e946b9450f37de5b11bf165fed5e23cbd3f35ece16d72e06c33802"
+      "sha256": "11baa0c456679608c36c37a2b11d7d20cb3b24ba0ef10c2f7076c7c24b98f90b"
     },
     {
       "path": "docs/design/2026-10-26-email-phone-login.md",
@@ -18862,7 +18862,7 @@
       "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
       "source": {
         "path": "web/lib/orafo/auth.ts",
-        "line": 6,
+        "line": 11,
         "anchor": "function remember(session: Session, intent?: number, isCurrent: () => boolean = () => true) {"
       },
       "relations": [],
