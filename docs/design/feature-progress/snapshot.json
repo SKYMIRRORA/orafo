@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T09:59:03.664Z",
+  "generatedAt": "2026-10-28T10:16:37.743Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "9e6d9984574261eff335ef8e4ffb719158473827573db0a1a2cb2d70973df88a"
+      "sha256": "41c6c812f827c247beacd5b6c03d89804120929fccd63ebdf19b2409f4be5e6c"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "45997723588885d4b41e7219358a6259da223967bcf5c9a4411429bddddc419a"
+      "sha256": "dceba3bdf7be0befd43e36c26e8668322567cee96d9c83d179912cfc04b2dcf1"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "ea4122bd50020d3b33cdf923e9901fb1263b19ee293e7545e97c125a54139465"
+      "sha256": "1d31384fd08cb640a4e90e17d414c13a7f47b2f833e31c593eb51b73652bd17d"
     },
     {
       "path": "CLAUDE.md",

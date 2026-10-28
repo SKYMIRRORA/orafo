@@ -23526,6 +23526,37 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:59:03.332Z"
+    },
+    {
+      "id": "r07-developer-authorize-tail-20261028",
+      "timestamp": "2026-10-28T09:51:43.475Z",
+      "error_message": "Default professional prepare/admit could send under actorB when fresh-A authorize resolved before the caller resumed; a late ACK was marked rejected.",
+      "file": "web/lib/orafo/developer-agent-runner.ts; web/lib/orafo/developer-agent-media.ts; web/lib/orafo/creative-team-center.ts",
+      "root_cause": "The parent default API trusted delayed React current references. Injecting its HTTP adapter disabled the inner default session guard; queued error catches also lacked a method-local final ticket.",
+      "fix": "Reuse original-actor transport and per-operation/current guards in the three existing clients; method-local read/recovery/catch closures protect after-await effects. Preserve offline drafts, exact fees/quotes and accurate original-ID minimal metadata. Same test:a98 three failures/one real403 control, final four pass;61 existing specialized and full4658 pass/3 original skips. Old744 checkpoint preserved but superseded by immutable-r2.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "original-id"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:51:43.475Z"
+    },
+    {
+      "id": "r09-plan-new-session-branch-20261028",
+      "timestamp": "2026-10-28T10:17:16.864Z",
+      "error_message": "Exact312 development-plan watch failed branch-advanced-since-review after a new R07 commit was pushed concurrently.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The watch correctly observed9fb while the last source review was pinned to a98; later R02 also advanced to9b135. These are real source/test increments, not auth or whole-source test failures.",
+      "fix": "Fetch exact two refs, independently review full deltas, normally merge9fb and its four regressions, keep active9b135 runtime candidate retain, update exact review/source pointers and preserve old delivery history. Regenerate/check projections; do not suppress guard or fabricate receiver/runtime acceptance.",
+      "tags": [
+        "integration",
+        "plan",
+        "cross-computer",
+        "ci"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:17:16.864Z"
     }
   ]
 }
