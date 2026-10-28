@@ -132,3 +132,11 @@
 记录时间2026-10-27T05:14:49.386Z。最终登录实现source=473b9168c274646ce6b4fde064485af471ef3207；集成delivery=130b0d48f7bd15f865a414d3e97e73d008cd660f，已正常推送GitHub origin/master，并以git ls-remote精确回读相同SHA。交付含原生写作、用户管理、安全和后到知识/文档主线，未强推或改写历史。计划email-phone-login已按真实source/delivery闭环；本收据作为其后文档提交保留，不自嵌自身SHA。原本机master仍384f300d及原WIP，未代替它完成现场合并。
 
 最终数据：4560Web通过/3原跳过，385CLI通过/4原跳过，45后端通过/0跳过，55投递协议通过，17浏览器及最终普通页面七组通过，tsc/Vite2832与Go完整构建通过；817合同目录、features、docs:check和排程结构通过。所有新测试无跳过；旧条件跳过和默认vet原告警单列不掩盖。自有Vite5351/API8849和专用PG55453已停止，证据/测试卷留本机；共享API/worker/主库与真实外部收信未部署或执行。
+
+## 本轮源码实际推送回执 2026-10-28T09:21:05.332Z
+
+最终实现source=17ff3750c11237e6e97338be06f040064c279753（checkpoint3a4001a0后正常保留2b5ef9ea，含最后GOENV=off构建隔离）。已正常atomic push GitHub master与codex/r1026-login-methods，git ls-remote双ref精确回读同一17ff3750。本收据不自引未来提交号；最终delivery将在包含本source计划记录的收据推送后补记。
+
+最终root Node合同208项通过/零跳过，配置5与synthetic守卫9另通过；新Go cmd4与整仓Go build、实际817注册目录通过，24浏览器/4629Web（3原skip）和2835模块类型/构建及真实普通App七链通过。最后补GOENV=off后default native14再次通过，报告.local/auth-synthetic/2292db9b50111f9b3824af24/report.json：TLS1.3、SMTP5/SMS2、四运行/费用表0、前后双false、ownedRuntimeRemoved=true。features、docs索引零断链、plan结构和data:home:check通过；不据此宣称GitHub Actions全绿。
+
+本轮只读shared两址未收到响应的事实保持，未启停共享服务或修改真实发送配置；自有5351/8849无监听，专用容器与网络已清理，private保空文件、证据留ignored .local。另一实体机器取得新源码与用户视觉认可未代签。
