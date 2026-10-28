@@ -1,4 +1,5 @@
 import { api, OrafoApiError, type Http } from './http';
+import { captureSessionOperation, sessionOperationHttp } from './session-operation';
 import { z } from 'zod';
 
 export const CREATIVE_TEAM_BASE = '/developer/creative-team';
@@ -83,8 +84,10 @@ export class CreativeTeamClient {
   private readonly http: Pick<Http, 'request'>;
   private readonly storage: LocalStore | undefined;
   private readonly prefix: string;
+  private readonly enforceSession: boolean;
   constructor(readonly identity: TeamIdentity, private readonly options: { current: () => TeamIdentity | null; http?: Pick<Http, 'request'>; storage?: LocalStore; onDenied?: () => void }) {
-    this.http = options.http ?? api;
+    this.enforceSession = !options.http;
+    this.http = options.http ?? sessionOperationHttp(identity,()=>null);
     try { this.storage = options.storage ?? (typeof localStorage === 'undefined' ? undefined : localStorage); } catch { /* Reads remain available; mutations require storage. */ }
     this.prefix = `orafo:creative-team:v1:${encodeURIComponent(identity.workspaceId)}:${encodeURIComponent(identity.userId)}`;
   }
@@ -122,26 +125,30 @@ export class CreativeTeamClient {
     if (teamJSON(this.operations().find(row => row.commandId === operation.commandId)) !== teamJSON(operation)) throw noStorage();
   }
   async read<T>(path: string): Promise<T> {
+    const guard=captureSessionOperation(this.identity,this.enforceSession); guard();
     this.assertCurrent();
-    try { const value = await this.http.request<T>('GET', CREATIVE_TEAM_BASE + path); this.assertCurrent(); return value; }
-    catch (error) { if (error instanceof OrafoApiError && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
+    try { const value = await this.http.request<T>('GET', CREATIVE_TEAM_BASE + path); guard(); this.assertCurrent(); return value; }
+    catch (error) { guard(); this.assertCurrent(); if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
   }
   async preview<T>(request: Record<string, unknown>): Promise<T> {
+    const guard=captureSessionOperation(this.identity,this.enforceSession); guard();
     this.assertCurrent();
-    try { const value = await this.http.request<T>('POST', CREATIVE_TEAM_BASE + '/preview', request); this.assertCurrent(); return value; }
-    catch (error) { if (error instanceof OrafoApiError && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
+    try { const value = await this.http.request<T>('POST', CREATIVE_TEAM_BASE + '/preview', request); guard(); this.assertCurrent(); return value; }
+    catch (error) { guard(); this.assertCurrent(); if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && [401, 403].includes(error.status)) this.options.onDenied?.(); throw error; }
   }
   async mutate<T>(kind: TeamOperation['kind'], key: string, path: string, body: Record<string, unknown>): Promise<{ value: T; operation: TeamOperation }> {
+    const guard=captureSessionOperation(this.identity,this.enforceSession); guard();
     this.assertCurrent();
     if (this.operations().some(row => row.kind === kind && row.key === key && ['pending', 'unknown'].includes(row.state))) throw new CreativeTeamError('pending', '原操作仍待核对，请先查询原操作；不会换身份再次提交。');
     const commandId = crypto.randomUUID();
     const operation: TeamOperation = { commandId, kind, key, path: CREATIVE_TEAM_BASE + path, request: { ...body, commandId }, state: 'pending', createdAt: new Date().toISOString() };
     this.storeOperation(operation); this.assertCurrent();
     let value: T;
-    try { value = await this.http.request<T>('POST', operation.path, operation.request); }
+    try { value = await this.http.request<T>('POST', operation.path, operation.request, undefined, {assertCurrent:guard}); guard(); }
     catch (error) {
-      if (error instanceof OrafoApiError && [401, 403].includes(error.status)) this.options.onDenied?.();
-      if (sameIdentity(this.identity, this.options.current())) this.storeOperation({ ...operation, state: error instanceof OrafoApiError && error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status) ? 'rejected' : 'unknown' });
+      guard(); this.assertCurrent();
+      if (error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && [401, 403].includes(error.status)) this.options.onDenied?.();
+      if (sameIdentity(this.identity, this.options.current())) this.storeOperation({ ...operation, state: error instanceof OrafoApiError && error.code !== 'auth_scope_changed' && error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status) ? 'rejected' : 'unknown' });
       throw error;
     }
     this.assertCurrent();
@@ -151,9 +158,11 @@ export class CreativeTeamClient {
     return { value: checked as T, operation: confirmed };
   }
   async recover(operation: TeamOperation): Promise<unknown> {
+    const guard=captureSessionOperation(this.identity,this.enforceSession); guard();
     this.assertCurrent(); const saved = this.operations().find(row => row.commandId === operation.commandId);
     if (!saved || teamJSON(saved.request) !== teamJSON(operation.request) || saved.path !== operation.path) throw invalid();
     const value = await this.read<unknown>(`/commands/${encodeURIComponent(operation.commandId)}`);
+    guard();
     const checked = checkReceipt(value, saved);
     this.storeOperation({ ...saved, state: 'confirmed', receipt: checked }); return checked;
   }
