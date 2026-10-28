@@ -2,6 +2,20 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r08-followup-billing-fixture-context-20261027",
+      "timestamp": "2026-10-28T03:18:51.989Z",
+      "error_message": "Temporary merged billing cases failed in prepare(editor) while an old billing dialog was still mounted.",
+      "file": ".local/user-management-followup/billing-merged.spec.ts",
+      "root_cause": "Root reused one page for a second identity fixture while prepare expected the default home composer and did not retire the existing dialog state.",
+      "fix": "Use a fresh browser context for editor as the original billing suite does; same frozen production bundle passes all three widths/role/cancel/no-order assertions, without product/assertion/timeout/skip changes. Keep failed and successful receipts.",
+      "tags": [
+        "R-1026-08",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:18:51.989Z"
+    },
+    {
       "id": "r07-startup-head-hides-migration-holes-20261027",
       "timestamp": "2026-10-28T03:12:04.581Z",
       "error_message": "Head-only startup admitted schemas physically missing migration139 purpose or another same-number SQL despite the highest140/002 ledger head matching.",

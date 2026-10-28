@@ -80,3 +80,11 @@ CI完整保主线govulncheck/Cookie/编译和Linux输入条测试，另接Linux�
 ### 正常保留启动新合同并补齐只读证明
 
 本轮R08源C=7573379ab7c70a73377d0ae13c42134492ea7cc4，正常合954为6196ffe2；四个R08源码在迁移修复期间保持原seal。合包额外查到head-only门的真实物理139/同号遗漏两红，现只读全filename/checksum与固定alias证明已过pure6top10sub、PG1top10sub和全Go build。不会由启动检查自动修库；完整证据与边界写原R07交接。共享运行/原账户/Run/费用/unknown保持。最后789订阅卡片更新将正常保留，合后新包/检查及最终主线CI按实际记录，不借旧轮绿色冒新合包已验。
+
+### 最终合包本地验收（推送前）
+
+业务源7573379a、启动只读完整性源c5e1cc4637fdef3608de805145f3e6444cd6284a，正常保954/6196及789的订单卡片。后到789产品仅billing两源，原订单map、权限/支付/取消逻辑逐字保留且CSS局部；合后同生产包R08 App17再次35.8秒全过、三宽订单空态/CTA零创建、pending/paid/cancelled、owner取消和editor只读3例13.2秒过。首轮临时billing夹具在同page第二次prepare/editor时错误期待首页，旧弹窗仍在；改用独立browser context隔离身份后，同包原断言全部过，没改产品或放宽断言/时间。两轮失败/通过均保留。
+
+最终4629Web/3旧skip+Studio、完整类型/2835构建过；原full npm171Node/385CLI4旧skip/4629Web通过，后到954开发脚本与release49专项再过。Go1.26.10全build、迁移pure6top10sub/PG1top10sub、原R08 PG16top5sub分层保留；没有按源相同冒重跑全部PG或全CLI。817目录/744路径/2159schema、23任务236审阅结构、123模块129需求860细项379关系与帮助14篇检查过，运行数据未入暂存。所有本任务自有服务已停，原shared81/R12保护全过。
+
+排程保R08可见性/另一机ACK未证，迁移代码核验与旧运行维护窗口分开；R19旧前端缺口库里有/queued没有冒成已开发。源码交付后精确SHA与终态Source/Features CI按本轮真实回读，写此段时尚未执行推送，不能把本地通过称远端CI已绿。

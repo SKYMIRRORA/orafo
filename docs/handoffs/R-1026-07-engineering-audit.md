@@ -140,3 +140,5 @@ R08两修源7573379ab7c70a73377d0ae13c42134492ea7cc4已检查点，正常保后�
 pure6顶层/10子9.161s、真实PG1顶层/10子31.561s与Go1.26.10全build17.096s通过、0skip。物理139洞/同号漏文件修复后拒绝且前后ledger全文/hash不变；正常/精确alias只读过，坏hash/null/未知/无checksum列拒，显式迁移可修两种洞后只读过。R08原两后端源及前端冻结值无漂移。原PG仅public/0其他连接/0advisory锁，60秒正常stop/exit0保卷；未共享部署/真实迁移。
 
 CI保所有已有分段PG名单，并追加Ensure PG和邀请expiry，现33必跑顶层、任何缺项/skip失败；5个既有startup纯例和新Verify纯证明已接migration检查。独立逐hunk/哈希与红绿复核无阻断，最末GitHub master/准确CI仍由root实际回读。后到789仅订阅订单卡片保留合入，不用本节Go/PG证据冒其页面验收。
+
+本轮最终保789的合包：R08 App17/35.8秒与局部账单3三宽/13.2秒、4629Web/3旧skip+Studio/type/2835build已过；后到954脚本/release49检查过。runtime/API共享服务与真实迁移未切换。最终源码c5e及R08源757的GitHub交付、准确33必跑PG/双平台CI以本轮回读为准，写此段时未推送，不冒终态。

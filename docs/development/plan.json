@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T03:12:04.581Z",
+  "updatedAt": "2026-10-28T03:18:51.989Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2356,8 +2356,8 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "本轮R08两实证修复源757已冻结：App17/PG16top5sub与统一检查通过；正常保954启动拆分与789订单UI，准确最终master/CI待回读。旧392/2fed/e114回执保原交接，新源未借旧delivery冒已交付；共享可见、另一机ACK与视觉另列。",
-      "updatedAt": "2026-10-28T03:12:04.581Z",
+      "nextAction": "源757与其交付祖先c5e已冻结，正常保954/789后的App17/账单3/4629Web/type/build及隔离PG专项通过；最终master与精确Source/Features CI待实际回读，共享可见、用户评阅及另一机ACK仍另列，原旧源交付见交接。",
+      "updatedAt": "2026-10-28T03:18:51.989Z",
       "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
@@ -2366,7 +2366,8 @@
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "deliveryCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a"
     },
     {
       "id": "email-phone-login",
@@ -2427,8 +2428,9 @@
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-07-engineering-audit.md",
       "nextAction": "代码/只读数据库反例及正控已完成，最终准确主线/CI待回读；默认启动不执行DDL，真实运行升级仍接原唯一维护窗口，不为本源码事项新增部署动作。",
-      "updatedAt": "2026-10-28T03:12:04.581Z",
-      "reviewBy": "2026-10-29T03:12:04.594Z"
+      "updatedAt": "2026-10-28T03:18:51.989Z",
+      "reviewBy": "2026-10-29T03:12:04.594Z",
+      "sourceCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a"
     }
   ]
 }
