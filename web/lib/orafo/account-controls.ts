@@ -184,7 +184,7 @@ export function recordRedemption(code: string, savedAt = new Date().toISOString(
   const current = readAccountControls();
   const redemptionNotes = [{ code: normalized, savedAt }, ...current.redemptionNotes.filter(item => item.code !== normalized)].slice(0, 8);
   saveAccountControls({ ...current, redemptionNotes });
-  return { ok: true, message: `已记下兑换码 ${normalized}。当前服务没有兑换目录，不会发放积分，也不会改变会员。管理员配置 ORAFO_REDEEM_CODES 后才能由服务端核销。` };
+  return { ok: true, message: `已记下兑换码 ${normalized}。当前没有兑换接口，这个码不会变成积分，也不会改变会员。` };
 }
 
 export function budgetNotice(balance: number | null, limit: number, enabled: boolean) {

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Box, Braces, Calculator, ChartColumn, Check, ChevronRight, Clapperboard, Film, Grid2X2, Image, Layers, Megaphone, Plug, QrCode, RefreshCw, Regex, ScanLine, Search, SlidersHorizontal, Sparkles, TextSelect, UserRound, WandSparkles, X, type LucideIcon } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { FunctionHelp } from './function-help';
+import { DEFAULT_ACCOUNT_CONTROLS, readAccountControls, subscribeAccountControls } from '@/lib/orafo/account-controls';
 import { connectionState, directoryMatches, directoryTags, type DirectoryEngine, type DirectoryTool } from '@/lib/orafo/tool-directory';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
@@ -115,6 +116,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
   embedded?: boolean;
   activePane?: 'tools' | 'connections';
 }) {
+  const notedPlugins = useSyncExternalStore(subscribeAccountControls, readAccountControls, () => DEFAULT_ACCOUNT_CONTROLS).pluginIds;
   const [internalPane, setPane] = useState<'tools' | 'connections'>('tools');
   const pane = activePane ?? internalPane;
   const [category, setCategory] = useState('all');
@@ -189,6 +191,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
               {isEngine && <span className="ctd-connection-type">{isModelConnection(tool) ? '模型' : '引擎'}</span>}
               <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><span className="ctd-card-name"><h3>{isEngine ? engineName(tool) : tool.name}</h3>{embedded && <ResourceTags tags={directoryTags(tool)} />}{embedded && <span className="crh-card-action" aria-hidden="true">详情</span>}</span><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
               <p>{profile?.description || tool.summary}</p>
+              {notedPlugins.includes(tool.id) && <span className="ctd-status" data-state="ready">已在个人中心记下</span>}
               {embedded ? <>
                 {isEngine ? <><span className="sr-only">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></> : <span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '条件未满足' : tool.group === 'video' ? state.label : '内置'}</span>}
               </> : <>

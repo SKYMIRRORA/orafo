@@ -34,8 +34,8 @@ describe("account controls", () => {
     expect(controls.recordRedemption("ab").ok).toBe(false);
     const saved = controls.recordRedemption(" welcome-1 ");
     expect(saved.ok).toBe(true);
-    expect(saved.message).toContain("不会发放积分");
-    expect(saved.message).toContain("ORAFO_REDEEM_CODES");
+    expect(saved.message).toContain("不会变成积分");
+    expect(saved.message).not.toContain("ORAFO_REDEEM_CODES");
     expect(controls.readAccountControls().redemptionNotes.map(item => item.code)).toEqual(["WELCOME-1"]);
     expect(JSON.stringify(controls.readAccountControls())).not.toContain("credits");
   });

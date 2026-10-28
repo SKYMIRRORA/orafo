@@ -47,12 +47,19 @@ export function DirectorSettings({ projectId, branchId, projectTitle }: { projec
   return () => cancelAnimationFrame(frame);
  }, [open]);
  useEffect(() => {
-  if (!open || !controls.budget.enabled) return;
+  if (!controls.budget.enabled) return;
   let current = true;
   setBalanceError(false);
-  void getBilling().then(account => { if (current) setBalance(account.balance); }).catch(() => { if (current) { setBalance(null); setBalanceError(true); } });
+  void getBilling().then(account => {
+    if (!current) return;
+    setBalance(account.balance);
+    if (account.balance > controls.budget.threshold) return;
+    const key = `orafo:budget-notice:${controls.budget.threshold}:${account.balance}`;
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch { /* The toast still appears in this view. */ }
+    toast.message(`工作室余额 ${Math.floor(account.balance).toLocaleString('zh-CN')} 点，已经不高于提醒阈值 ${controls.budget.threshold.toLocaleString('zh-CN')} 点。本次生成仍要单独确认报价。`);
+  }).catch(() => { if (current) { setBalance(null); setBalanceError(true); } });
   return () => { current = false; };
- }, [open, controls.budget.enabled]);
+ }, [controls.budget.enabled, controls.budget.threshold]);
  // A saved sound preference still needs a gesture in a fresh browser page.
  useEffect(() => {
   if (!notificationsOn || !settings.notificationSound) return;

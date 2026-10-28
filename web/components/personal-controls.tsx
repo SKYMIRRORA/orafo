@@ -22,7 +22,7 @@ export function PersonalControlDialog({ panel, onClose }: { panel: AccountPanel 
         <button type="button" onClick={() => { const result = recordRedemption(code); setRedeemMessage(result.message); if (result.ok) setCode(''); }}>记下兑换码</button>
         {redeemMessage && <p role="status">{redeemMessage}</p>}
         {controls.redemptionNotes.length > 0 && <ul>{controls.redemptionNotes.map(item => <li key={item.code}>{item.code}</li>)}</ul>}
-        <p>服务端核销需要环境变量 ORAFO_REDEEM_CODES。配置前，这些记录不会变成积分。</p>
+        <p>这些记录只留在本机，方便你以后核对。现在没有兑换接口，不会核销，也不会发放积分。</p>
       </>}
       {panel === 'watermark' && <>
         <p>打开后，图片和视频预览右下角显示文字。这不改供应商文件，也不代替去水印权益。</p>
