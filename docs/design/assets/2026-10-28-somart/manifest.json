@@ -1,0 +1,98 @@
+[
+  {
+    "file": "01-drawn-star.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "249d6b601eba5cde4a76636f02a2f9be536bde75d29ce6e0f87ef6f0f40241a8"
+  },
+  {
+    "file": "02-star-nib.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "228ab6d284ab10fd91e59d699908965c291a8315c69125acfddbfa8e4f13ccde"
+  },
+  {
+    "file": "03-counterstar.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "30a3a92ac5412e0eebcf603f61d2674064634635f750d1d8bb3c1ad3dd62fdba"
+  },
+  {
+    "file": "04-user-style-reference.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "17ebc6559863f08ac7f61635b84c016a5a67d805d3d6e5d3effa9c5eb6330e7b"
+  },
+  {
+    "file": "08-rounded-reference.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "17ebc6559863f08ac7f61635b84c016a5a67d805d3d6e5d3effa9c5eb6330e7b"
+  },
+  {
+    "file": "09-folded-reference.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "ac5feebdaaa2631ef83fafdd41f51412a0a505b20241bc8a0acf0b93384b5bad"
+  },
+  {
+    "file": "13-open-horizon.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "cf37d89777a94ce54876c153eb33491052d15946be5c8dd91c11645fc6b860dd"
+  },
+  {
+    "file": "14-flowing-s.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "b9b1d9d9a904429c1888bdb2d5b0f0909df66178f03c1b8c4272a84f0a2f73c7"
+  },
+  {
+    "file": "15-light-seam.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "7829c0e78254e63875d9859daf48120f4b2c6fda43a7f163dae2360b271b0117"
+  },
+  {
+    "file": "exec-0d2af6c6-480c-4cbd-b333-b13aa7a3fb19.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "a6bb4c15b4545976726d660c998a63d44a9243a340a237de42a05708914dfbec"
+  },
+  {
+    "file": "exec-2df7adf7-6cf3-484c-a618-829ba7ecb111.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "cc1bce6d9413e500df74b6951f051428dbacf48a40810da5b9e3f85c2e26d22e"
+  },
+  {
+    "file": "exec-4cc164d0-8c30-4e48-baf5-4695ec811787.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c31cae4c861aed7fb8907c25ccffce36352a1d58306fa681e482ecaf1ad4fa48"
+  },
+  {
+    "file": "exec-7ba13b44-3d93-4d4d-a5c6-a6ac617480c0.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "d0aedcbc2b24b1ce26f1d5d3b79922108b4c777ee6a01dfacddfd6d84f8cda3e"
+  },
+  {
+    "file": "exec-9f50a263-8285-46fb-8844-f59b0f6df459.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "7438fd39d3d877d1e423bb9e23b10390a3ccd3bcaebfd79891b00cd59ac2aa85"
+  },
+  {
+    "file": "exec-b948e759-7313-4939-b63f-01d4bfaa94a9.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "64aab976852a6a98c6c69db16f817641ed64f25c869c9a05f0d0360c7a0e9422"
+  },
+  {
+    "file": "exec-dc2d5ae2-769d-4625-bb6d-d48e8032bd14.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "055231047194c8b4cf521e3367a52ec58d71d411b97ec6550f3031e838c60ef2"
+  }
+]
