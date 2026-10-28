@@ -2,6 +2,8 @@
 
 # 当前交接 — 2026-10-28 America/Los_Angeles
 
+R09最新读取回执（2026-10-28 19:10–19:12 Asia/Singapore）：用户要求切换好后再验个人中心并打开首页。正式frontend-ready后，当前静态release f680b9e1/source b86af5fc、API6d61511698ed/head140下本人#account fresh reload+刷新均无404，2未绑定/2管理员未开放/2绑定禁用，无横溢/errors[]；同origin新#home6已visible打开保留、production JS index-D5S_ug_I、无横溢/errors[]。根双地址匿名canary均methods200双false/contacts401，正确health路径为/health/version。本人GET窗11:10:24–11:12:18 UTC已告唯一CLI维护方归因TTL/Touch；未动原Chrome导入dialog/源/服务/迁移/绑定/配置/费用，未抓认证HTTP或Cookie，不冒真实投递/绑定写或商业验收。已快进a8b5d33a保后到R09源码与active排程，当前只补记录，不复跑旧隔离套件或覆盖其范围。详细读docs/handoffs/R-1026-09-email-phone-login.md最上现行节，833/Vite阶段在其下保历史。
+
 先读[完整本轮对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[唯一排程](../docs/development/plan.json)、[R19现行](../docs/handoffs/R-1021-19-help-support.md)。
 
 R09/R03本轮真实完成：R19反馈/本人100回执/原ID恢复/真实联系普通入口，独立Dialog双位移与401遮登录修复，原请求IDB冻结+WebLock/CAS、unknown只GET、本地身份草稿；协作偏好帮助往返保稿与专用工具材料帮助入口。已正常审合f27设定器A+B/登录恢复、a98与后到9fb默认开发者client意图围栏、3ee维护与e1品牌资料。最新R02候选9b135/CLI358保持原作者active冻结，未接管共享窗口。

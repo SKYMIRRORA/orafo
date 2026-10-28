@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T10:59:57.608Z",
+  "updatedAt": "2026-10-28T11:17:15.251Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2439,8 +2439,8 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/r1026-login-methods",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "本轮配置示例/保值补缺、测试档发送隔离、native14/普通App7真实本地TLS与交互24的源码及隔离验收已完成，source17ff3750、delivery c30beedc均已atomic推master/任务分支并双ref精确回读。active仅保留待原维护窗口核当前shared两址not_received与新版交互实际可见、requiredReceivers真实新源码接收；本轮不接管shared，不伪页面已更新。正式外部发送默认关闭，真实供应商配置/明确启用与用户视觉认可分别另验。",
-      "updatedAt": "2026-10-28T09:22:24.349Z",
+      "nextAction": "本轮配置示例/保值补缺、测试档发送隔离、native14/普通App7真实本地TLS与交互24的源码及隔离验收已完成，source17ff3750、delivery c30beedc均已atomic推master/任务分支并双ref精确回读。active仅保留待原维护窗口核当前shared两址not_received与新版交互实际可见、requiredReceivers真实新源码接收；本轮不接管shared，不伪页面已更新。正式外部发送默认关闭，真实供应商配置/明确启用与用户视觉认可分别另验。 19:10–19:12 SGT静态切换后根已窄验本人GET：6d/head140、f680b9e1下fresh个人中心无404/两未绑定关闭禁用，首页已visible打开，均无横溢/errors[]；匿名两端methods200/contacts401。仅此读取/显示已验，未测当前shared的not_received新交互、发码或绑定写，原active/source/delivery及另一机ACK保持，详见原交接最上现行节。",
+      "updatedAt": "2026-10-28T11:17:15.251Z",
       "reviewBy": "2026-11-04T09:21:05.333Z",
       "sourceCommit": "17ff3750c11237e6e97338be06f040064c279753",
       "requiredReceivers": [
