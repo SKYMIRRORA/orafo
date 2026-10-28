@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import { tabListKeyDown } from '@/lib/orafo/tab-keyboard';
 import { toast } from "sonner";
 import { ModelStatus } from "@/components/model-status";
 import { ConsoleObservations } from './console-observations';
+import { feeObservationText, queueObservationText, type RunObservation } from '@/lib/orafo/console-observations';
+import { getSessionScope } from '@/lib/orafo/session-scope';
 import { getRun } from "@/lib/orafo/runtime";
 import {
   admissionCopy,
@@ -56,6 +59,7 @@ function probeLabel(probe: Probe) {
 }
 
 export default function PlatformConsole({ onOpenProject }: { onOpenProject: (projectId: string) => void }) {
+  const tabId = useId();
   const [depth, setDepth] = useState<ConsoleDepth>("admin");
   const [section, setSection] = useState<"ops" | "monitor" | "logs">("ops");
   const [book, setBook] = useState<"audit" | "runs" | "diagnostic">("audit");
@@ -67,6 +71,8 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
   const [modality, setModality] = useState("all");
   const [query, setQuery] = useState("");
   const [checking, setChecking] = useState<string | null>(null);
+  const [originalRunId, setOriginalRunId] = useState(''), [lookupBusy, setLookupBusy] = useState(false), [lookupError, setLookupError] = useState('');
+  const [lookedUp, setLookedUp] = useState<ParameterExecution | null>(null);
 
   useEffect(() => { setDepth(readDepth()); }, []);
 
@@ -81,7 +87,7 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
   const data = snapshot && snapshot !== "error" ? snapshot : null;
   const runs = data?.runs ?? [];
   const visible = useMemo(() => runs.filter((run) => matchesExecution(run, { outcome, modality, query })), [runs, outcome, modality, query]);
-  const selected = runs.find((run) => run.id === selectedId) ?? null;
+  const selected = runs.find((run) => run.id === selectedId) ?? (lookedUp?.id === selectedId ? lookedUp : null);
   const metrics = executionMetrics(runs, Date.now());
   const admission = admissionCopy({ healthReady: data?.healthReady ?? "unread", apiReached: !!data?.capabilities, durableExecution: data?.durableExecution ?? null });
   const release = releaseLines(data?.release ?? null, webRelease);
@@ -103,6 +109,15 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
     setDepth(next);
     try { sessionStorage.setItem(DEPTH_KEY, next); } catch { /* the lens still changes for this view */ }
   }
+  async function lookupOriginal() {
+    if (lookupBusy) return;
+    const id=originalRunId.trim();if (!/^[a-f0-9-]{36}$/i.test(id)) {setLookupError('请输入完整的原运行UUID。');return;}
+    const identity=getSessionScope();setLookupBusy(true);setLookupError('');
+    const current=()=>{const next=getSessionScope();return next.phase==='active'&&next.generation===identity.generation&&next.identity===identity.identity;};
+    try {const value=projectParameterRun(await getRun(id),'原任务所属工程');if(!current())return;if(!value||value.id!==id)throw new Error('unreadable');setLookedUp(value);setSelectedId(id);}
+    catch {if(current())setLookupError('此原任务暂时无法读取，请核对原编号与当前账号权限。没有重发或创建任务。');}
+    finally {if(current())setLookupBusy(false);}
+  }
 
   return <section className="platform-console">
     <header className="platform-head">
@@ -121,16 +136,17 @@ export default function PlatformConsole({ onOpenProject }: { onOpenProject: (pro
     </header>
     {data?.mockEnvironment ? <p className="platform-banner">模型名里有 mock。这些记录按模拟环境看。</p> : null}
     {snapshot === "error" ? <p className="platform-banner">参数台暂时没有读出来，可以再刷新一次。</p> : null}
-    <div className="platform-tabs" role="tablist" aria-label="参数台分区">
-      {([["ops", "运维"], ["monitor", "监控"], ["logs", "日志"]] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={section === id} onClick={() => setSection(id)}>{label}</button>)}
+    <form className="platform-original-lookup" onSubmit={event=>{event.preventDefault();void lookupOriginal();}}><label>按原运行号读取<input aria-label="原运行号" value={originalRunId} maxLength={36} onChange={event=>setOriginalRunId(event.target.value)} placeholder="不受近期采样范围限制，仍须原任务权限" /></label><button type="submit" className="secondary-button" disabled={lookupBusy}>{lookupBusy?'正在读取原任务':'只读取原运行'}</button>{lookupError&&<p role="alert">{lookupError}</p>}</form>
+    <div className="platform-tabs" role="tablist" aria-label="参数台分区" onKeyDown={tabListKeyDown}>
+      {([["ops", "运维"], ["monitor", "监控"], ["logs", "日志"]] as const).map(([id, label]) => <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-controls={`${tabId}-panel`} tabIndex={section === id ? 0 : -1} aria-selected={section === id} onClick={() => setSection(id)}>{label}</button>)}
     </div>
     <div className={selected ? "platform-body is-split" : "platform-body"}>
-      <div className="platform-main">
+      <div className="platform-main" id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${section}`}>
         {section === "ops" && snapshot !== "error" && <Ops data={data} admission={admission} release={release} metrics={metrics} onUnknown={() => { setOutcome("unknown"); setSection("monitor"); }} />}
         {section === "monitor" && <Ledger runs={visible} selectedId={selected?.id ?? null} onSelect={setSelectedId} outcome={outcome} modality={modality} query={query} onOutcome={setOutcome} onModality={setModality} onQuery={setQuery} note={[data?.projectNote, data?.runNote].filter(Boolean).join("。")} loading={loading} empty={snapshot === "error" ? "参数执行暂时没有读出来，可以再刷新一次" : "这一组里还没有参数执行"} />}
         {section === "logs" && (loading ? <p className="platform-empty">正在读取日志</p> : <Logs book={book} onBook={setBook} audits={data?.audits ?? "unread"} runs={visible} depth={depth} selectedId={selected?.id ?? null} onSelect={setSelectedId} />)}
       </div>
-      {selected ? <Preview run={selected} depth={depth} checking={checking === selected.id} onQuery={requery} onOpenProject={onOpenProject} /> : null}
+      {selected ? <Preview observation={data?.observations?.data.runs.find(item=>item.runId===selected.id)} run={selected} depth={depth} checking={checking === selected.id} onQuery={requery} onOpenProject={onOpenProject} /> : null}
     </div>
   </section>;
 }
@@ -207,18 +223,22 @@ function Logs({ book, onBook, audits, runs, depth, selectedId, onSelect }: {
   selectedId: string | null;
   onSelect: (id: string) => void;
 }) {
+  const tabId = useId();
   const diagnostic = runs.filter((run) => run.operationId || run.providerRequestId || run.reasonCode);
   return <div className="platform-logs">
-    <div className="platform-tabs" role="tablist" aria-label="日志账本">
-      {([["audit", "审计"], ["runs", "运行"], ["diagnostic", "诊断"]] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={book === id} onClick={() => onBook(id)}>{label}</button>)}
+    <div className="platform-tabs" role="tablist" aria-label="日志账本" onKeyDown={tabListKeyDown}>
+      {([["audit", "审计"], ["runs", "运行"], ["diagnostic", "诊断"]] as const).map(([id, label]) => <button key={id} type="button" role="tab" id={`${tabId}-${id}`} aria-controls={`${tabId}-panel`} tabIndex={book === id ? 0 : -1} aria-selected={book === id} onClick={() => onBook(id)}>{label}</button>)}
     </div>
+    <div id={`${tabId}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${book}`}>
     {book === "audit" && (audits === "forbidden" ? <p className="platform-empty">只有工作区所有者能看成员审计。</p> : audits === "unread" ? <p className="platform-empty">审计暂时没有读出来，可以再刷新一次。</p> : audits.length === 0 ? <p className="platform-empty">还没有成员或邀请记录。</p> : <ul className="platform-audit">{audits.map((item) => <li key={item.id}><time>{formatConsoleTime(item.at)}</time><strong>{item.label}</strong><span>{item.change}</span></li>)}</ul>)}
     {book === "runs" && (runs.length === 0 ? <p className="platform-empty">运行账里还没有记录。</p> : <ul className="platform-ledger">{runs.map((run) => <li key={run.id}><button type="button" aria-current={selectedId === run.id ? "true" : undefined} onClick={() => onSelect(run.id)}><time>{formatConsoleTime(run.updatedAt)}</time><strong>{run.projectName}</strong><em>{run.stateLabel}</em><span>{run.id}</span></button></li>)}</ul>)}
     {book === "diagnostic" && (depth === "admin" ? <p className="platform-empty">诊断字段在开发人员视图里展开。调用链跨度尚未采集。</p> : diagnostic.length === 0 ? <p className="platform-empty">还没有留下发送记录。调用链跨度尚未采集。</p> : <ul className="platform-ledger">{diagnostic.map((run) => <li key={run.id}><button type="button" aria-current={selectedId === run.id ? "true" : undefined} onClick={() => onSelect(run.id)}><time>{formatConsoleTime(run.updatedAt)}</time><strong>{run.providerModel ?? "模型未记录"}</strong><em>{run.providerAdapter ?? "通道未记录"}</em><span>{run.operationId ?? run.providerRequestId ?? "无操作号"}</span></button></li>)}</ul>)}
+    </div>
   </div>;
 }
 
-function Preview({ run, depth, checking, onQuery, onOpenProject }: {
+function Preview({ observation, run, depth, checking, onQuery, onOpenProject }: {
+  observation?: RunObservation;
   run: ParameterExecution | null;
   depth: ConsoleDepth;
   checking: boolean;
@@ -233,7 +253,8 @@ function Preview({ run, depth, checking, onQuery, onOpenProject }: {
         <button type="button" className="secondary-button" disabled={checking} onClick={() => onQuery(run)}>{checking ? "正在查询" : "查询原任务"}</button>
         <button type="button" className="primary-button" onClick={() => onOpenProject(run.projectId)}>打开项目</button>
       </div>
-      <dl>{previewLines(run, depth).map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}</dl>
+      <dl>{previewLines(run, depth).filter(line=>!(line.label==='费用'&&observation?.attempts.length)).map((line) => <div key={line.label}><dt>{line.label}</dt><dd>{line.value}</dd></div>)}</dl>
+      <section aria-label="原尝试与费用分录"><h3>原尝试与费用分录</h3>{observation?<><p>{queueObservationText(observation)}</p><p>创建 {formatConsoleTime(observation.createdAt)} · 首次运行 {observation.firstRunningAt?formatConsoleTime(observation.firstRunningAt):'未记录'}</p>{observation.attempts.length?<ol>{observation.attempts.map(item=><li key={item.operationId}><strong>第 {item.step} 步 · {item.status}</strong><p>{feeObservationText(item)}</p><small>原操作 {item.operationId}<br/>价目 {item.priceVersion??'未记录'} · SKU {item.sku??'未记录'}<br/>登记 {formatConsoleTime(item.recordedAt)} · 更新 {formatConsoleTime(item.updatedAt)}</small></li>)}</ol>:<p>当前采样未返回原尝试分录。</p>}</>:<p>本次有界观测未返回此运行的尝试与费用，金额未知。</p>}<p>这里只显示原账本与事件。未采集的供应商分阶段耗时、用量和费用不推算，不把登记间隔当供应商耗时。</p></section>
     </> : <p className="platform-empty">从监控或日志点开一次参数执行。</p>}
   </aside>;
 }

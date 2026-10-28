@@ -19,16 +19,21 @@ export type KnowledgeLibrary = {
  sources: { id: string; title: string; url: string; enabled: boolean; intervalMinutes: number; lastAttemptAt?: string; lastSuccessAt?: string; lastError?: string; sourceUpdatedAt?: string; freshness?: 'current' | 'observed_only' | 'stale' | 'unavailable' }[];
  automation: { enabled: boolean; intervalMinutes: number; nextRefreshAt?: string };
  truncated?: boolean;
+ nextCursor?: string;
+ pageSize?: number;
 };
 export type MemeImport = Omit<KnowledgeMeme, 'status' | 'revision' | 'verifiedAt' | 'lastObservedAt' | 'modelInputPermission'>;
 export type MemeFilter = 'all' | 'verified' | 'candidate' | 'expired' | 'archived';
+export type KnowledgeListQuery = { q?: string; status?: MemeFilter; cursor?: string; limit?: number };
 
 export function createKnowledgeClient(http: Http = api) {
  return {
-  list: (query: { q?: string; status?: MemeFilter } = {}) => {
+  list: (query: KnowledgeListQuery = {}) => {
    const params = new URLSearchParams();
    if (query.q?.trim()) params.set('q', query.q.trim());
    if (query.status && query.status !== 'all') params.set('status', query.status);
+   if (query.cursor) params.set('cursor', query.cursor);
+   if (query.limit !== undefined) params.set('limit', String(query.limit));
    return http.request<KnowledgeLibrary>('GET', `/knowledge/memes${params.size ? `?${params}` : ''}`);
   },
   get: (id: string) => http.request<KnowledgeMeme>('GET', `/knowledge/memes/${encodeURIComponent(id)}`),

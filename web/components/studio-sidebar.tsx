@@ -149,7 +149,7 @@ function StudioSidebarBody(props: {
      ))}
      <RailButton label="素材库" active={props.assetView} onClick={props.onAssets} tip={tip} tipDetail="工作室级素材与资产，与画布内「项目素材」不同"><Images size={glyph}/>{wide && <span>素材库</span>}</RailButton>
      {wide && <span className="side-section-label">创作</span>}
-     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开空白画布开始创作"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
+     <RailButton label="新建空白画布" onClick={props.onCanvas} tip={tip} tipDetail="创建一个新的空白项目；已有项目从项目列表打开"><LayoutTemplate size={glyph}/>{wide && <span>新建空白画布</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip}><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
      <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip}><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}
@@ -158,7 +158,7 @@ function StudioSidebarBody(props: {
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">
-    {props.developer === true && <RailButton label="功能与进度" active={props.view === 'features'} onClick={() => props.onNavigate('features')} tip={tip}><ListChecks size={glyph}/>{wide && <span>功能与进度</span>}</RailButton>}
+    {props.developer === true && props.owner && <RailButton label="功能与进度" active={props.view === 'features'} onClick={() => props.onNavigate('features')} tip={tip}><ListChecks size={glyph}/>{wide && <span>功能与进度</span>}</RailButton>}
     {props.developer === true && <RailButton label="开发者中心" active={props.view === 'developer'} onClick={() => props.onNavigate('developer')} tip={tip}><Code2 size={glyph}/>{wide && <span>开发者中心</span>}</RailButton>}
     <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip}>
      <Mail size={glyph} />

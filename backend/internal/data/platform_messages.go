@@ -94,9 +94,10 @@ type PlatformInboxItem struct {
 }
 
 type PlatformInbox struct {
-	Items     []PlatformInboxItem `json:"items"`
-	Unread    int                 `json:"unread"`
-	Truncated bool                `json:"truncated"`
+	Items      []PlatformInboxItem `json:"items"`
+	Unread     int                 `json:"unread"`
+	Truncated  bool                `json:"truncated"`
+	NextCursor string              `json:"nextCursor,omitempty"`
 }
 
 type PlatformManagedMessage struct {
@@ -123,9 +124,10 @@ type PlatformManagedMessage struct {
 }
 
 type PlatformManagedMessages struct {
-	Items     []PlatformManagedMessage `json:"items"`
-	Readers   int                      `json:"readers"`
-	Truncated bool                     `json:"truncated"`
+	Items      []PlatformManagedMessage `json:"items"`
+	Readers    int                      `json:"readers"`
+	Truncated  bool                     `json:"truncated"`
+	NextCursor string                   `json:"nextCursor,omitempty"`
 }
 
 type preparedMessage struct {
@@ -422,7 +424,11 @@ func loadManaged(ctx context.Context, tx pgx.Tx, workspace, user, id string) (Pl
 	return item, e
 }
 
-func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, error) {
+func (s *Store) PlatformInbox(ctx context.Context, p Principal, options ...ReadListQuery) (PlatformInbox, error) {
+	q, err := readListQuery(options)
+	if err != nil {
+		return PlatformInbox{}, err
+	}
 	out := PlatformInbox{Items: []PlatformInboxItem{}}
 	e := s.messageTx(ctx, func(tx pgx.Tx) error {
 		if e := messageMember(ctx, tx, p); e != nil {
@@ -434,7 +440,7 @@ func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, 
 		if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&out.Unread); e != nil {
 			return e
 		}
-		rows, e := tx.Query(ctx, `SELECT m.id, m.kind, m.title, m.summary, m.body, m.model_id, m.replacement_model_id, m.subject, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) ORDER BY m.pinned DESC, m.published_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1)
+		rows, e := tx.Query(ctx, `SELECT m.id, m.kind, m.title, m.summary, m.body, m.model_id, m.replacement_model_id, m.subject, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND ($4::text='' OR (m.pinned,m.published_at,m.id)<(SELECT pinned,published_at,id FROM platform_messages WHERE workspace_id=$1 AND id=NULLIF($4,'')::uuid)) AND ($5::text='' OR strpos(lower(m.title||' '||m.summary||' '||m.body),lower($5))>0) ORDER BY m.pinned DESC, m.published_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1, q.BeforeID, q.Query)
 		if e != nil {
 			return e
 		}
@@ -455,6 +461,7 @@ func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, 
 	if len(out.Items) > platformMessageLimit {
 		out.Truncated = true
 		out.Items = out.Items[:platformMessageLimit]
+		out.NextCursor = out.Items[platformMessageLimit-1].ID
 	}
 	return out, e
 }
@@ -503,7 +510,11 @@ func (s *Store) MarkPlatformMessagesRead(ctx context.Context, p Principal, ids [
 	return unread, e
 }
 
-func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManagedMessages, error) {
+func (s *Store) PlatformManaged(ctx context.Context, p Principal, options ...ReadListQuery) (PlatformManagedMessages, error) {
+	q, err := readListQuery(options)
+	if err != nil {
+		return PlatformManagedMessages{}, err
+	}
 	out := PlatformManagedMessages{Items: []PlatformManagedMessage{}}
 	e := s.messageTx(ctx, func(tx pgx.Tx) error {
 		if e := messageOwner(ctx, tx, p); e != nil {
@@ -512,7 +523,7 @@ func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManag
 		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
-		rows, e := tx.Query(ctx, `SELECT `+managedSelect+` FROM platform_messages m WHERE m.workspace_id=$1 ORDER BY m.updated_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1)
+		rows, e := tx.Query(ctx, `SELECT `+managedSelect+` FROM platform_messages m WHERE m.workspace_id=$1 AND ($4::text='' OR (m.updated_at,m.id)<(SELECT updated_at,id FROM platform_messages WHERE workspace_id=$1 AND id=NULLIF($4,'')::uuid)) AND ($5::text='' OR strpos(lower(m.title||' '||m.summary||' '||m.body),lower($5))>0) ORDER BY m.updated_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1, q.BeforeID, q.Query)
 		if e != nil {
 			return e
 		}
@@ -532,6 +543,7 @@ func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManag
 	if len(out.Items) > platformMessageLimit {
 		out.Truncated = true
 		out.Items = out.Items[:platformMessageLimit]
+		out.NextCursor = out.Items[platformMessageLimit-1].ID
 	}
 	return out, e
 }
@@ -551,6 +563,46 @@ func (s *Store) PlatformManagedMessage(ctx context.Context, p Principal, id stri
 			return e
 		}
 		var e error
+		out, e = loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
+		return e
+	})
+	return out, e
+}
+
+// PlatformMessageOriginal only reads the persisted original status for recovery.
+// Unlike the ordinary management view, it never activates scheduled messages.
+func (s *Store) PlatformMessageOriginal(ctx context.Context, p Principal, id string) (out PlatformManagedMessage, e error) {
+	if !domain.ValidID(id) {
+		return out, messageInvalid("消息编号无效")
+	}
+	e = s.messageTx(ctx, func(tx pgx.Tx) error {
+		if e := messageOwner(ctx, tx, p); e != nil {
+			return e
+		}
+		out, e = loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
+		return e
+	})
+	return out, e
+}
+
+// Recover a lost create receipt by its frozen author/request identity. This
+// never calls CreatePlatformMessage or activates a scheduled publication.
+func (s *Store) PlatformMessageRequest(ctx context.Context, p Principal, requestID string) (out PlatformManagedMessage, e error) {
+	if !domain.ValidID(requestID) {
+		return out, messageInvalid("原消息请求编号无效")
+	}
+	e = s.messageTx(ctx, func(tx pgx.Tx) error {
+		if e := messageOwner(ctx, tx, p); e != nil {
+			return e
+		}
+		var id string
+		e := tx.QueryRow(ctx, `SELECT message_id::text FROM platform_message_requests WHERE workspace_id=$1 AND author_id=$2 AND client_request_id=$3`, p.WorkspaceID, p.UserID, requestID).Scan(&id)
+		if errors.Is(e, pgx.ErrNoRows) {
+			return domain.E("not_found", "原消息请求尚未找到")
+		}
+		if e != nil {
+			return e
+		}
 		out, e = loadManaged(ctx, tx, p.WorkspaceID, p.UserID, id)
 		return e
 	})

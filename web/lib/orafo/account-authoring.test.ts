@@ -1,0 +1,7 @@
+import {describe,it,expect} from 'vitest';
+import {parseAuthoringPackage} from './account-authoring';
+describe('private resource imports',()=>{
+ it('preserves CRLF and protected instructions while assigning copies fresh identities',()=>{const instruction='原文\r\n“这句不能改”\r\n末尾';const raw=JSON.stringify({schemaVersion:1,skills:[{id:'old',name:'本人方法',instruction}],plugins:[]});const first=parseAuthoringPackage(raw),second=parseAuthoringPackage(raw);expect(first.skills[0].instruction).toBe(instruction);expect(first.skills[0].id).not.toBe(second.skills[0].id);expect(first.skills[0].id).not.toBe('old')});
+ it('rejects executable/permission-bearing packages rather than interpreting them',()=>{for(const field of ['code','script','url','permissions'])expect(()=>parseAuthoringPackage(JSON.stringify({schemaVersion:1,plugins:[{name:'bad',version:'1',toolId:'utility-math',instructions:'2+2',[field]:'unsafe'}]}))).toThrow()});
+ it('checks UTF8 byte ceilings independently from character count and bounds package size',()=>{expect(()=>parseAuthoringPackage(JSON.stringify({schemaVersion:1,skills:[{name:'x',instruction:'字'.repeat(22000)}]}))).toThrow();expect(()=>parseAuthoringPackage(JSON.stringify({schemaVersion:1,plugins:[{name:'x',version:'1',toolId:'utility-math',instructions:'字'.repeat(6000)}]}))).toThrow();expect(()=>parseAuthoringPackage(JSON.stringify({schemaVersion:1,skills:Array.from({length:21},()=>({name:'x',instruction:'x'}))}))).toThrow()});
+});

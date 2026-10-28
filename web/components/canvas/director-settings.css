@@ -34,6 +34,17 @@
 .director-settings-footer button { min-width: 80px; min-height: 44px; flex-shrink: 0; padding: 0 20px; border: 0; border-radius: 8px; background: #eeeeec; color: #242424; font-size: 14px; font-weight: 500; cursor: pointer; }
 .director-settings-footer button:hover { background: #fff; }
 .director-settings-dialog button:focus-visible { outline: 2px solid var(--canvas-accent, #b8d8ca); outline-offset: 2px; }
+.director-settings-action,.director-settings-dialog .authoring-actions button { min-height:44px; padding:10px 14px; border:1px solid var(--canvas-line,#ffffff20); border-radius:8px; background:var(--canvas-raised,#292929); color:var(--canvas-text,#e8e8e8); font-size:13px; line-height:20px; cursor:pointer; }
+.director-settings-action { flex-shrink:0; white-space:nowrap; }
+.director-settings-dialog .authoring-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.director-settings-dialog .authoring-actions button:first-child { background:var(--canvas-accent,#b8d8ca); color:var(--canvas-bg,#15241d); border-color:transparent; }
+.director-settings-dialog .authoring-actions button:disabled,.director-settings-action:disabled { opacity:.45; cursor:not-allowed; }
+.director-settings-dialog .project-budget-settings { padding-top:24px; margin-top:12px; border-top:1px solid var(--canvas-line,#ffffff12); }
+.project-budget-settings>p { margin:0 0 12px; color:var(--canvas-muted,#aaa); font-size:13px; line-height:22px; }
+.project-budget-settings>small { display:block; margin-bottom:8px; color:var(--canvas-muted,#aaa); font-size:12px; line-height:20px; }
+.project-budget-settings>label { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:10px; font-size:13px; }
+.project-budget-settings>label input { width:100%; min-height:44px; padding:10px 12px; border:1px solid var(--canvas-line,#ffffff20); border-radius:8px; background:var(--canvas-raised,#292929); color:inherit; font:inherit; }
+.project-budget-settings>p[role=status] { margin-top:14px; padding:10px 12px; border-left:2px solid var(--canvas-accent,#b8d8ca); background:var(--canvas-raised,#292929); }
 @media (max-width: 480px) {
  [data-slot=dialog-content].director-settings-dialog { width: calc(100vw - 24px); max-width: calc(100vw - 24px) !important; max-height: calc(100dvh - 24px); border-radius: 16px !important; }
  .director-settings-heading { gap: 8px; min-height: 66px; padding: 10px 10px 10px 18px; }
@@ -42,6 +53,8 @@
  .director-settings-notice { gap: 10px; padding: 14px; margin-bottom: 22px; }
  .director-settings-notice p { font-size: 13px; line-height: 22px; }
  .director-settings-row { gap: 16px; }
+ .director-settings-row.is-automation { align-items:stretch; flex-direction:column; }
+ .director-settings-row.is-automation .director-settings-action { width:100%; }
  .director-settings-row strong, .director-settings-threshold > strong { font-size: 14px; line-height: 23px; }
  .director-settings-row p { font-size: 13px; line-height: 22px; }
  .director-settings-notifications { margin-top: 16px; padding-top: 22px; }

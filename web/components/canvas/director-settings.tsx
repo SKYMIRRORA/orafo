@@ -7,6 +7,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Dia
 import { getDirectorNotificationPermission, prepareDirectorSound, readDirectorSettings, requestDirectorNotifications, saveDirectorSettings, subscribeDirectorSettings, type DirectorSettings as Settings } from '@/lib/orafo/director-settings';
 import { useDirectorNotifications } from '@/lib/orafo/use-director-notifications';
 import './director-settings.css';
+import {ProjectBudgetSettings,ProjectBudgetMonitor} from './project-budget-settings';
 
 const DEFAULTS: Settings = { browserNotifications: false, notificationSound: false };
 
@@ -14,7 +15,7 @@ function Toggle({ label, description, checked, disabled, onToggle }: { label: st
  return <button type="button" className="director-settings-switch" role="switch" aria-label={label} aria-describedby={description} aria-checked={checked} disabled={disabled} onClick={onToggle}><span className="director-settings-track" aria-hidden="true"><span /></span></button>;
 }
 
-export function DirectorSettings({ projectId, branchId, projectTitle }: { projectId: string; branchId?: string; projectTitle: string }) {
+export function DirectorSettings({ projectId, branchId, projectTitle, onOpenAutomation }: { projectId: string; branchId?: string; projectTitle: string; onOpenAutomation?:()=>void }) {
  const [open, setOpen] = useState(false);
  const settings = useSyncExternalStore(subscribeDirectorSettings, readDirectorSettings, () => DEFAULTS);
  const [permission, setPermission] = useState(getDirectorNotificationPermission);
@@ -70,19 +71,18 @@ export function DirectorSettings({ projectId, branchId, projectTitle }: { projec
   if (current.browserNotifications && getDirectorNotificationPermission() === 'granted') save({ ...current, notificationSound: true });
  };
 
- return <Dialog open={open} onOpenChange={setOpen}>
+ return <><ProjectBudgetMonitor projectId={projectId}/><Dialog open={open} onOpenChange={setOpen}>
   <DialogTrigger asChild><button type="button" className="workspace-director-trigger" aria-label="创作助手全局设置" title="创作助手全局设置"><SlidersHorizontal size={16} /></button></DialogTrigger>
   <DialogContent className="canvas-surface director-settings-dialog" showCloseButton={false} onOpenAutoFocus={event => { event.preventDefault(); close.current?.focus(); }} onKeyDown={event => event.stopPropagation()}>
    <header className="director-settings-heading"><DialogTitle>创作助手全局设置</DialogTitle><DialogClose asChild><button ref={close} type="button" aria-label="关闭全局设置"><X size={21} /></button></DialogClose></header>
    <DialogDescription className="sr-only">创作协作、积分预算及此浏览器的任务通知设置。通知在本工作台页面打开时生效。</DialogDescription>
    <div className="director-settings-body">
-   <div className="director-settings-notice"><Info size={20} aria-hidden="true" /><p>生成已按价目冻结积分。项目积分预算提醒仍不可用。</p></div>
+   <div className="director-settings-notice"><Info size={20} aria-hidden="true" /><p>生成按原报价冻结积分。下方可核对项目账本并设置提醒阈值。</p></div>
    <section className="director-settings-section" aria-labelledby="director-collaboration-heading">
     <h3 id="director-collaboration-heading">协作模式</h3>
-    <div className="director-settings-row"><div><strong>自动生成图片/视频/音频/剧本</strong><p id="director-auto-description">当前生成由输入框与节点工具发起，暂不支持连续自动生成。</p><small>尚未接入</small></div><Toggle label="自动生成图片/视频/音频/剧本" description="director-auto-description" checked={false} disabled /></div>
-    <div className="director-settings-row"><div><strong>积分预算管理</strong><p id="director-budget-description">积分消耗统计尚未接入，暂不能按项目累计消耗提醒。</p></div><Toggle label="积分预算管理" description="director-budget-description" checked={false} disabled /></div>
-    <div className="director-settings-threshold"><strong>提醒阈值设置</strong><div aria-label="积分预算阈值"><span>1000</span><button type="button" aria-label="编辑积分预算阈值" title="积分消耗统计接入后开放" disabled><Pencil size={16} /></button></div></div>
+    <div className="director-settings-row is-automation"><div><strong>有界自动出图计划</strong><p id="director-auto-description">普通分镜或图像卡每批2至4张，核对完整总报价后明确批准。未知暂停，不自动采用；剧本、视频和音频沿原制作入口。</p></div><button className="director-settings-action" type="button" disabled={!onOpenAutomation} onClick={()=>{setOpen(false);onOpenAutomation?.();}}>准备自动出图计划</button></div>
    </section>
+   <ProjectBudgetSettings key={projectId} projectId={projectId}/>
    <section className="director-settings-section director-settings-notifications" aria-labelledby="director-notification-heading">
     <h3 id="director-notification-heading">通知设置</h3>
     <div className="director-settings-row"><div><strong>浏览器通知</strong><p id="director-browser-description">{permission === 'unsupported' ? '当前浏览器不支持系统通知。' : permission === 'denied' ? '通知已被浏览器阻止，可在网站权限中重新允许。' : '开启后申请浏览器通知权限，任务完成或失败时提醒。'}</p></div><Toggle label="浏览器通知" description="director-browser-description" checked={notificationsOn} disabled={pending || permission === 'unsupported'} onToggle={() => { void toggleNotifications(); }} /></div>
@@ -92,5 +92,5 @@ export function DirectorSettings({ projectId, branchId, projectTitle }: { projec
    </div>
    <footer className="director-settings-footer"><span>通知仅在本工作台页面打开时生效</span><DialogClose asChild><button type="button">完成</button></DialogClose></footer>
   </DialogContent>
- </Dialog>;
+ </Dialog></>;
 }

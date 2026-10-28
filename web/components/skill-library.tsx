@@ -6,6 +6,7 @@ import { filterSkills, skillTags, type Skill } from '@/lib/studio';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
 import { FunctionHelp } from './function-help';
+import { ResilientImage } from './resilient-image';
 import './skill-library.css';
 
 type SkillLibraryProps = {
@@ -14,6 +15,7 @@ type SkillLibraryProps = {
  query: string;
  starred: string[];
  embedded?: boolean;
+ onResetFilters?: () => void;
  onOpen: (skill: Skill) => void;
  onTry: (skill: Skill) => void;
  onStar: (id: string) => void;
@@ -32,7 +34,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
     const saved = props.starred.includes(skill.id);
     return <article className="skill-row" key={skill.id}>
      <button type="button" className="skill-row-open" onClick={() => props.onOpen(skill)}>
-      <span className="skill-row-art"><img src={skill.image} alt="" /></span>
+      <span className="skill-row-art"><ResilientImage src={skill.image} alt="" /></span>
       <span className="skill-row-copy">
        <strong>{skill.name}</strong>
        <small>{skill.summary}</small>
@@ -50,7 +52,7 @@ export default function SkillLibrary(props: SkillLibraryProps) {
   </div> : <div className="empty-state">
    {props.filter === 'starred' ? <Heart size={32} /> : props.query ? <Search size={32} /> : <Sparkles size={32} />}
    <h2>{tag || props.query ? '没有匹配的技能' : props.filter === 'starred' ? '还没有收藏的技能' : '这一类还是空的'}</h2>
-   {tag && <button type="button" className="skill-clear-tag" onClick={() => setTag('')}>清除标签筛选</button>}
+   {(tag || props.onResetFilters && (props.query || props.filter !== 'all')) && <button type="button" className="skill-clear-tag" onClick={() => { setTag(''); props.onResetFilters?.(); }}>{props.onResetFilters ? '清除筛选，查看全部技能' : '清除标签筛选'}</button>}
   </div>}
  </div>;
 }

@@ -8,7 +8,7 @@ export const supportCategories = { bug: '功能问题', idea: '改进建议', bi
 export type SupportCategory = keyof typeof supportCategories;
 export type SupportDraft = { category: SupportCategory; title: string; body: string; contact: string; projectId: string };
 export type SupportInput = SupportDraft & { requestId: string };
-export type SupportFeedback = SupportInput & { id: string; userId: string; status: 'received'; createdAt: string };
+export type SupportFeedback = SupportInput & { id: string; userId: string; status: 'received'; createdAt: string;processing?:{operationId:string;feedbackId:string;revision:number;state:'received'|'processing'|'needs_information'|'resolved';reply:string;updatedAt:string} };
 export type SupportPending = { version: 1; workspaceId: string; actorId: string; input: SupportInput };
 export const emptySupportDraft: SupportDraft = { category: 'bug', title: '', body: '', contact: '', projectId: '' };
 const uuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
@@ -37,7 +37,8 @@ function feedback(value: unknown, actorId: string): SupportFeedback {
   if (!item || !uuid(item.id) || item.userId !== actorId || item.status !== 'received' || typeof item.createdAt !== 'string' || !Number.isFinite(Date.parse(item.createdAt)) || typeof item.requestId !== 'string') throw new Error('反馈回执无法核对，原请求编号继续保留。');
   const input = normalizeSupportInput({ ...item, contact: item.contact ?? '', projectId: item.projectId ?? '' } as SupportInput);
   if (!sameSupportContent(input, { ...item, contact: item.contact ?? '', projectId: item.projectId ?? '' } as SupportDraft) || input.requestId !== item.requestId) throw new Error('反馈回执内容无法核对，原请求编号继续保留。');
-  return { ...input, id: item.id, userId: actorId, status: 'received', createdAt: item.createdAt };
+  let processing:SupportFeedback['processing'];if(item.processing!==undefined){const value=row(item.processing);if(!value||!uuid(value.operationId)||value.feedbackId!==item.id||!Number.isSafeInteger(value.revision)||Number(value.revision)<1||!['received','processing','needs_information','resolved'].includes(String(value.state))||typeof value.reply!=='string'||typeof value.updatedAt!=='string')throw new Error('反馈处理记录无法核对');processing=value as SupportFeedback['processing']}
+  return { ...input, id: item.id, userId: actorId, status: 'received', createdAt: item.createdAt,...(processing?{processing}:{}) };
 }
 const pendingKey = (session: Session) => `orafo:support-feedback:v1:${session.workspace.id}:${session.user.id}`;
 type Dependencies = { slots?: BrowserOperationSlots; http?: Pick<typeof api, 'request'>; lock?: <T>(name: string, current: () => void, action: () => Promise<T>) => Promise<T> };
@@ -120,12 +121,13 @@ export class SupportFeedbackJournal {
     }
     this.current(); return { item, retained };
   }
-  async list() {
-    this.current(); const value = row(await this.request().request('GET', '/support/feedback', undefined, undefined, { assertCurrent: this.current })); this.current();
+  async list(options: {before?:string;q?:string} = {}) {
+    const query=new URLSearchParams();if(options.before)query.set('before',options.before);if(options.q)query.set('q',options.q);
+    this.current(); const value = row(await this.request().request('GET', '/support/feedback'+(query.size?'?'+query.toString():''), undefined, undefined, { assertCurrent: this.current })); this.current();
     if (!value || !Array.isArray(value.items) || value.items.length > 100 || typeof value.truncated !== 'boolean') throw new Error('本人反馈列表无法核对，请重新读取。');
     const items = value.items.map(item => feedback(item, this.session.user.id));
     if (new Set(items.map(item => item.id)).size !== items.length || new Set(items.map(item => item.requestId)).size !== items.length) throw new Error('本人反馈列表含重复回执，请重新读取。');
-    return { items, truncated: value.truncated };
+    return { items, truncated: value.truncated, nextCursor:typeof value.nextCursor==='string'&&uuid(value.nextCursor)?value.nextCursor:'' };
   }
   async contacts() {
     this.current(); const value = row(await this.request().request('GET', '/support/contact', undefined, undefined, { assertCurrent: this.current })); this.current();

@@ -239,3 +239,14 @@
  .script-chat-welcome button, .script-document-empty button { min-height: 44px; font-size: 14px; }
  .script-editor-back, .script-edit-toggle, .script-preparation-trigger { font-size: 13px; }
 }
+.script-document-search { display:grid; gap:8px; padding:0 0 16px; margin-bottom:16px; border-bottom:1px solid var(--canvas-line); }
+.script-document-search label { display:grid; gap:8px; color:var(--canvas-muted); font-size:12px; }
+.script-document-search input { width:100%; min-width:0; padding:8px; border:1px solid var(--canvas-line); border-radius:6px; color:var(--canvas-text); background:var(--canvas-raised); font:inherit; }
+.script-document-search > div { display:flex; gap:8px; }
+.script-document-search button { min-height:32px; padding:4px 8px; border-radius:6px; color:var(--canvas-text); background:var(--canvas-raised); font-size:12px; }
+.script-document-search [role=status] { color:var(--canvas-muted); font-size:12px; }
+.script-document-prose .script-search-current { outline:2px solid var(--seal,var(--canvas-text)); outline-offset:4px; border-radius:4px; }
+
+.script-document-search :is(input,button):focus-visible { outline:2px solid var(--seal,var(--canvas-text)); outline-offset:2px; }
+@media (max-width:1000px) { .script-editor-toc { flex-wrap:wrap; } .script-document-search { flex:1 0 100%; display:flex; align-items:flex-end; flex-wrap:wrap; gap:8px; margin:0 0 8px; padding:0 0 8px; } .script-document-search label { flex:1 1 160px; } .script-document-search input { min-height:36px; } }
+@media (max-width:720px) { .script-document-search :is(input,button) { min-height:44px; } .script-toc-group { min-width:0; flex:1 0 auto; } }

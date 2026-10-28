@@ -20,6 +20,7 @@ import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
 import { skills, type ConversationEntry, type Project } from '@/lib/studio';
 import './script-editor.css';
+import { findDocumentMatches } from '@/lib/orafo/creation-page-navigation';
 
 const DOCUMENT_LIMIT = 24000;
 const SECTIONS = [
@@ -148,15 +149,16 @@ function inlineText(text: string): ReactNode[] {
  });
 }
 
-function renderBlocks(blocks: Block[], anchorPrefix?: string): ReactNode[] {
- return blocks.map(block => {
+function renderBlocks(blocks: Block[], anchorPrefix?: string, searchLine?: number): ReactNode[] {
+ return blocks.map((block, index) => {
   const key = `${block.kind}-${block.line}`;
-  if (block.kind === 'heading') return createElement(`h${block.level}`, { key, id: anchorPrefix ? `${anchorPrefix}-${block.line}` : undefined }, inlineText(block.text));
-  if (block.kind === 'rule') return <hr key={key} />;
-  if (block.kind === 'code') return <pre key={key}><code>{block.text}</code></pre>;
-  if (block.kind === 'quote') return <blockquote key={key}>{inlineText(block.text)}</blockquote>;
-  if (block.kind === 'list') return createElement(block.ordered ? 'ol' : 'ul', { key }, block.items.map((item, index) => <li key={index}>{inlineText(item)}</li>));
-  return <p key={key}>{inlineText(block.text)}</p>;
+  const attrs = { 'data-script-line': block.line, className: searchLine !== undefined && searchLine >= block.line && searchLine < (blocks[index + 1]?.line ?? Infinity) ? 'script-search-current' : undefined };
+  if (block.kind === 'heading') return createElement(`h${block.level}`, { key, ...attrs, id: anchorPrefix ? `${anchorPrefix}-${block.line}` : undefined }, inlineText(block.text));
+  if (block.kind === 'rule') return <hr key={key} {...attrs} />;
+  if (block.kind === 'code') return <pre key={key} {...attrs}><code>{block.text}</code></pre>;
+  if (block.kind === 'quote') return <blockquote key={key} {...attrs}>{inlineText(block.text)}</blockquote>;
+  if (block.kind === 'list') return createElement(block.ordered ? 'ol' : 'ul', { key, ...attrs }, block.items.map((item, index) => <li key={index}>{inlineText(item)}</li>));
+  return <p key={key} {...attrs}>{inlineText(block.text)}</p>;
  });
 }
 
@@ -171,6 +173,10 @@ export function ScriptEditor(props: ScriptEditorProps) {
  const [hydratedScope, setHydratedScope] = useState(localKey);
  const [editing, setEditing] = useState(recovered?.editing ?? false);
  const [zoom, setZoom] = useState(recovered?.zoom ?? 100);
+ const [searchQuery, setSearchQuery] = useState(''), [searchIndex, setSearchIndex] = useState(-1);
+ const searchMatches = useMemo(() => findDocumentMatches(document, searchQuery), [document, searchQuery]);
+ const searchOrigin = useRef<{ scroll: number; editorScroll?: number; start?: number; end?: number } | null>(null);
+ useEffect(() => { setSearchQuery(''); setSearchIndex(-1); searchOrigin.current = null; }, [localKey]);
  const [chatCollapsed, setChatCollapsed] = useState(recovered?.chatCollapsed ?? false);
  const hasAssistant = props.assistantSlot != null;
  const assistantActive = hasAssistant && !!props.assistantOpen;
@@ -265,6 +271,30 @@ export function ScriptEditor(props: ScriptEditorProps) {
   else instructionBox.current?.focus();
  }
 
+ function locateSearchMatch(direction: number) {
+  if (!searchMatches.length) return;
+  const index = ((searchIndex + direction) % searchMatches.length + searchMatches.length) % searchMatches.length;
+  const match = searchMatches[index]; setSearchIndex(index);
+  if (editing && editor.current) {
+   const displayed = findDocumentMatches(editor.current.value, searchQuery)[index];
+   if (!displayed) return;
+   editor.current.focus(); editor.current.setSelectionRange(displayed.start, displayed.end);
+   const lineHeight = parseFloat(getComputedStyle(editor.current).lineHeight) || 28;
+   editor.current.scrollTop = Math.max(0, match.line * lineHeight - 40);
+  } else {
+   const target = [...(scroll.current?.querySelectorAll<HTMLElement>('[data-script-line]') ?? [])].reverse().find(element => Number(element.dataset.scriptLine) <= match.line);
+   target?.scrollIntoView({ block: 'center' });
+  }
+ }
+ function returnFromSearch() {
+  const previous = searchOrigin.current;
+  if (previous) {
+   if (editing && editor.current && previous.start !== undefined) { editor.current.focus(); editor.current.setSelectionRange(previous.start, previous.end ?? previous.start); editor.current.scrollTop = previous.editorScroll ?? 0; }
+   if (scroll.current) scroll.current.scrollTop = previous.scroll;
+  }
+  setSearchQuery(''); setSearchIndex(-1); searchOrigin.current = null;
+ }
+
  function format(kind: 'bold' | 'italic' | 'list' | 'heading', prefix = '') {
   const box = editor.current;
   if (!box || !editing) return;
@@ -350,7 +380,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
    {positionError && <p role="alert">{positionError}</p>}
    <div className={`script-editor-workspace${sideCollapsed ? ' is-chat-collapsed' : ''}`}>
     <nav className="script-editor-toc" aria-label="剧本目录">
-     <span className="script-toc-caption">剧本目录</span>
+     <form className="script-document-search" role="search" onSubmit={event => { event.preventDefault(); locateSearchMatch(1); }}><label>查找文稿<input type="search" aria-label="查找剧本文稿" value={searchQuery} onFocus={() => { if (!searchOrigin.current) searchOrigin.current = { scroll: scroll.current?.scrollTop ?? 0, editorScroll: editor.current?.scrollTop, start: editor.current?.selectionStart, end: editor.current?.selectionEnd }; }} onChange={event => { setSearchQuery(event.target.value); setSearchIndex(-1); }} placeholder="人物、台词或原句" /></label>{searchQuery && <><span role="status">{searchMatches.length ? (searchIndex >= 0 ? searchIndex + 1 : 0) + ' / ' + searchMatches.length + ' 处' : '没有匹配内容'}</span><div><button type="button" disabled={!searchMatches.length} onClick={() => locateSearchMatch(-1)}>上一处</button><button type="submit" disabled={!searchMatches.length}>下一处</button></div><button type="button" onClick={returnFromSearch}>结束查找，回原位置</button></>}</form><span className="script-toc-caption">剧本目录</span>
      {SECTIONS.map(item => {
       const exists = headings.some(heading => heading.section === item.key);
       return <div key={item.key} className="script-toc-group"><button type="button" aria-current={section === item.key ? 'location' : undefined} className={section === item.key ? 'is-active' : ''} onClick={() => chooseSection(item.key)}><span>{item.label}</span>{!exists && <span className="script-toc-empty" aria-label="尚未撰写">·</span>}</button>{section === item.key && subheadings.length > 0 && <div className="script-toc-children">{subheadings.map(heading => <button type="button" key={heading.line} onClick={() => jumpTo(heading.line)}>{heading.text}</button>)}</div>}</div>;
@@ -358,7 +388,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <div className="script-toc-foot"><span>{document.length.toLocaleString()} 字</span><span>{editing ? '正在编辑' : '文稿阅读'}</span></div>
     </nav>
     <main data-draft-scroll="script-document" className="script-editor-document" ref={scroll} style={{ '--script-document-font-size': `${15 * zoom / 100}px` } as CSSProperties} aria-label="剧本文稿">
-     {editing ? <div className="script-document-edit"><div className="script-edit-hint"><span>Markdown 文稿</span><span className="script-edit-hint-end"><span>{document.length.toLocaleString()} / {DOCUMENT_LIMIT.toLocaleString()} 字</span><ComposerMic available={!!props.canDictate} onText={spokenDocument} /></span></div><textarea ref={editor} data-draft-field="script-document" data-voice-ignore aria-label="编辑完整剧本文稿" value={document} maxLength={DOCUMENT_LIMIT} spellCheck={false} placeholder="从一个想法开始。可使用 ## 标题、**加粗**和列表组织剧本。" onChange={event => props.onDocument(event.target.value)} /><p className="script-document-limit">可直接编辑完整剧本，最多 24,000 字。更长内容请分集处理。</p></div> : document.trim() ? <article className="script-document-prose">{renderBlocks(blocks, 'script-heading')}</article> : <div className="script-document-empty"><BookOpen size={25} strokeWidth={1.3} /><span className="script-empty-eyebrow">文稿还是空的</span><h1>在这里，写下你的剧本</h1><p>把需求告诉右侧的剧本编导。故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本，会在对话过程中逐步写进这份文稿。点「编辑文稿」可以看详细内容，也可以直接修改。</p></div>}
+     {editing ? <div className="script-document-edit"><div className="script-edit-hint"><span>Markdown 文稿</span><span className="script-edit-hint-end"><span>{document.length.toLocaleString()} / {DOCUMENT_LIMIT.toLocaleString()} 字</span><ComposerMic available={!!props.canDictate} onText={spokenDocument} /></span></div><textarea ref={editor} data-draft-field="script-document" data-voice-ignore aria-label="编辑完整剧本文稿" value={document} maxLength={DOCUMENT_LIMIT} spellCheck={false} placeholder="从一个想法开始。可使用 ## 标题、**加粗**和列表组织剧本。" onChange={event => props.onDocument(event.target.value)} /><p className="script-document-limit">可直接编辑完整剧本，最多 24,000 字。更长内容请分集处理。</p></div> : document.trim() ? <article className="script-document-prose">{renderBlocks(blocks, 'script-heading', searchMatches[searchIndex]?.line)}</article> : <div className="script-document-empty"><BookOpen size={25} strokeWidth={1.3} /><span className="script-empty-eyebrow">文稿还是空的</span><h1>在这里，写下你的剧本</h1><p>把需求告诉右侧的剧本编导。故事大纲、人物设定、背景设计、场景设计、道具设计和分集剧本，会在对话过程中逐步写进这份文稿。点「编辑文稿」可以看详细内容，也可以直接修改。</p></div>}
     </main>
     {sideCollapsed ? <button type="button" className="script-chat-reopen" onClick={() => setChatCollapsed(false)}><Sparkles size={17} />继续创作{busy && <LoaderCircle size={15} className="script-spin" />}</button> : <aside className={`script-editor-chat${hasAssistant ? ' has-page-assistant' : ''}${assistantActive ? ' is-page-assistant-open' : ''}`} aria-label={hasAssistant ? '剧本对话与小拍' : '剧本创作对话'}>
      <header className="script-chat-header">

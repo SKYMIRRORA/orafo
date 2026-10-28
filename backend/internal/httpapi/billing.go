@@ -48,6 +48,44 @@ func (s *Server) registerBilling(r chi.Router) {
 			a["unsubscribedCapacity"] = data.UnsubscribedCapacity()
 			respond(w, 200, a)
 		})
+		r.Get("/billing/orders", func(w http.ResponseWriter, r *http.Request) {
+			p, _ := Principal(r)
+			out, e := s.Store.BillingOrdersPage(r.Context(), p, data.ReadListQuery{BeforeID: r.URL.Query().Get("before"), Query: r.URL.Query().Get("q"), Status: r.URL.Query().Get("status"), From: r.URL.Query().Get("from"), To: r.URL.Query().Get("to")})
+			if e != nil {
+				fail(w, r, e)
+				return
+			}
+			w.Header().Set("Cache-Control", "private, no-store")
+			respond(w, 200, out)
+		})
+		r.Get("/billing/change-schedule", func(w http.ResponseWriter, r *http.Request) {
+			p, _ := Principal(r)
+			out, e := s.Store.BillingChangeSchedule(r.Context(), p)
+			if e != nil {
+				fail(w, r, e)
+				return
+			}
+			w.Header().Set("Cache-Control", "private, no-store")
+			respond(w, 200, domain.Row{"item": out})
+		})
+		change := func(cancel bool) http.HandlerFunc {
+			return func(w http.ResponseWriter, r *http.Request) {
+				var in data.BillingChangeSchedule
+				if !messageDecode(w, r, &in, "revision") {
+					return
+				}
+				p, _ := Principal(r)
+				out, e := s.Store.SaveBillingChangeSchedule(r.Context(), p, in, cancel)
+				if e != nil {
+					fail(w, r, e)
+					return
+				}
+				w.Header().Set("Cache-Control", "private, no-store")
+				respond(w, 200, domain.Row{"item": out})
+			}
+		}
+		r.Post("/billing/change-schedule", change(false))
+		r.Post("/billing/change-schedule/cancel", change(true))
 		r.Post("/billing/orders", func(w http.ResponseWriter, r *http.Request) {
 			p, _ := Principal(r)
 			var in data.BillingPurchase

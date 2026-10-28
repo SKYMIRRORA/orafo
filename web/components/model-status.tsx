@@ -42,7 +42,7 @@ function hasMeasurement(usage: Usage, key: keyof Usage['used'], policy: string, 
 }
 
 function measuredSeconds(usage: Usage, key: 'videoSeconds' | 'speechSeconds') {
- if (usage.measurements?.[key]?.countingPolicy === 'not_collected') return '暂未采集';
+ if (usage.measurements?.[key]?.countingPolicy === 'not_collected') return '暂未采集（供应商用量，不能按 0 计）';
  if (!hasMeasurement(usage, key, 'provider_reported_only', 'second', 'reported')) return '统计口径未提供';
  return key === 'speechSeconds' ? `${speechMinutes(usage.used[key])} 分钟（仅已报告）` : `${usage.used[key]} 秒（仅已报告）`;
 }
@@ -68,7 +68,7 @@ export function ModelStatus({ capabilities, usage }: { capabilities: Capability[
   ? usage.caps.images === null ? `图片额度记录：${used.images} 张（服务端未设限制）` : `开发期图片额度记录：${used.images} / ${usage.caps.images} 张`
   : usage.caps.images === null ? '图片用量：统计口径未提供' : `图片用量：统计口径未提供，开发期上限 ${usage.caps.images} 张`;
  const text = hasMeasurement(usage, 'textTokens', 'provider_reported_only', 'token', 'reported')
-  ? `${used.textTokens} tokens（仅供应商已报告）` : usage.measurements?.textTokens?.countingPolicy === 'not_collected' ? '暂未采集' : '统计口径未提供';
+  ? `${used.textTokens} tokens（仅供应商已报告）` : usage.measurements?.textTokens?.countingPolicy === 'not_collected' ? '暂未采集（供应商 tokens，不能按 0 计）' : '统计口径未提供，无法核实 tokens';
  const total = `视频：${measuredSeconds(usage, 'videoSeconds')} · 配音：${measuredSeconds(usage, 'speechSeconds')} · 文本：${text}`;
  return <section className="model-status">
   <h2 className="model-status-title">模型能力</h2>
@@ -82,6 +82,7 @@ export function ModelStatus({ capabilities, usage }: { capabilities: Capability[
   {imageCallsRecorded ? <p className="model-status-hint">额度在联系模型前计入，可能包含未实际发出的项目，不代表实际计费或成功出图；失败和未知项目也可能计入，未记录的历史调用需另计。</p> : null}
   {usage.caps.images === null ? <p className="model-status-hint">仍按已授权的开发额度执行。</p> : null}
   <p className="model-status-usage">{total}</p>
+  <p className="model-status-hint">供应商用量与本地积分账本分开。未采集表示本服务未保留该类供应商用量；统计口径未提供表示当前回执没有可核验的计数说明。两者均不代表零消耗，也不据此估算 tokens 或实付金额；实际积分须查原任务的冻结、结算及释放记录。</p>
   {desk ? <>
    <h2 className="model-status-title">模型</h2>
    {sections.map(section => <div key={section.id}>

@@ -9321,6 +9321,57 @@
         ],
         "type": "object"
       },
+      "BillingChangeSchedule": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "expectedSubscriptionEndsAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "scheduled",
+              "ready",
+              "needs_review",
+              "cancelled"
+            ],
+            "type": "string"
+          },
+          "targetCycle": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "type": "string"
+          },
+          "targetTier": {
+            "enum": [
+              "chenghuai",
+              "yishi",
+              "yufeng",
+              "lingxu",
+              "yuhua"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedSubscriptionEndsAt",
+          "targetTier",
+          "targetCycle",
+          "active",
+          "revision",
+          "state"
+        ],
+        "type": "object"
+      },
       "BillingOrder": {
         "additionalProperties": false,
         "properties": {
@@ -9390,6 +9441,27 @@
         "required": [
           "id",
           "checkoutUrl"
+        ],
+        "type": "object"
+      },
+      "BillingOrderPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BillingOrder"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "nextCursor": {
+            "maxLength": 36,
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ],
         "type": "object"
       },
@@ -93507,6 +93579,15 @@
             "maxItems": 500,
             "type": "array"
           },
+          "nextCursor": {
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "pageSize": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
           "refresh": {
             "$ref": "#/components/schemas/MemeRefreshStatus"
           },
@@ -125880,6 +125961,10 @@
             "maxItems": 100,
             "type": "array"
           },
+          "nextCursor": {
+            "format": "uuid",
+            "type": "string"
+          },
           "truncated": {
             "type": "boolean"
           },
@@ -126129,6 +126214,10 @@
             },
             "maxItems": 100,
             "type": "array"
+          },
+          "nextCursor": {
+            "format": "uuid",
+            "type": "string"
           },
           "readers": {
             "minimum": 0,
@@ -153664,6 +153753,49 @@
           "displayWidth",
           "displayHeight",
           "orientation"
+        ],
+        "type": "object"
+      },
+      "ProjectSpending": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "heldCredits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "operations": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "releasedCredits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "scope": {
+            "const": "runtime-attempts-and-transcription",
+            "type": "string"
+          },
+          "settledCredits": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "projectId",
+          "settledCredits",
+          "heldCredits",
+          "releasedCredits",
+          "operations",
+          "asOf",
+          "scope"
         ],
         "type": "object"
       },
@@ -272749,6 +272881,83 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_data_AccountSecurityReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "revokedSessions": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requestId",
+          "kind",
+          "revokedSessions"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_AccountSession": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "createdAt",
+          "expiresAt",
+          "current"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_AccountSessions": {
+        "additionalProperties": false,
+        "properties": {
+          "sessions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AccountSession"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sessions",
+          "truncated"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -272848,6 +273057,141 @@
           "authorityId",
           "dataEpoch",
           "workspaceId"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_AuthoringDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "plugins": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "revision",
+          "preferences",
+          "skills",
+          "plugins"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "projectBudgets": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AuthoringProjectBudget"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "theme": {
+            "type": "string"
+          },
+          "watermark": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AuthoringWatermark"
+          }
+        },
+        "required": [
+          "theme",
+          "watermark"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_AuthoringProjectBudget": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "threshold": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "threshold"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_AuthoringWatermark": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "opacity": {
+            "type": "number"
+          },
+          "position": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "text",
+          "position",
+          "opacity"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_ChangeOwnPassword": {
+        "additionalProperties": false,
+        "properties": {
+          "currentPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "currentPassword",
+          "newPassword"
         ],
         "type": "object"
       },
@@ -273296,6 +273640,55 @@
           "gaps",
           "data",
           "contentHash"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_CreditRedemptionReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "credits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "credits",
+          "status"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "toolId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version",
+          "toolId",
+          "instructions"
         ],
         "type": "object"
       },
@@ -273820,6 +274213,33 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_data_IssueRedemptionCode": {
+        "additionalProperties": false,
+        "properties": {
+          "credits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxUses": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "credits",
+          "expiresAt",
+          "maxUses"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference": {
         "additionalProperties": false,
         "properties": {
@@ -273847,6 +274267,26 @@
           "documentDigest",
           "permissionRevision",
           "permissionDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "instruction"
         ],
         "type": "object"
       },
@@ -273925,6 +274365,117 @@
           "sha256",
           "commandId",
           "basisRevisions"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_RedeemCredits": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "code"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_RedemptionCodeReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "credits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "maxUses": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "uses": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requestId",
+          "credits",
+          "expiresAt",
+          "maxUses",
+          "uses"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_RevokeOwnSessions": {
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "targetSessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_data_SaveAuthoringDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "plugins": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "preferences",
+          "skills",
+          "plugins"
         ],
         "type": "object"
       },
@@ -337454,11 +338005,16 @@
             "maxLength": 254,
             "minLength": 0,
             "type": "string"
+          },
+          "revision": {
+            "minimum": 0,
+            "type": "integer"
           }
         },
         "required": [
           "email",
-          "businessEmail"
+          "businessEmail",
+          "revision"
         ],
         "type": "object"
       },
@@ -337492,6 +338048,9 @@
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "processing": {
+            "$ref": "#/components/schemas/SupportProcessing"
           },
           "projectId": {
             "format": "uuid",
@@ -337584,6 +338143,10 @@
             "maxItems": 100,
             "type": "array"
           },
+          "nextCursor": {
+            "format": "uuid",
+            "type": "string"
+          },
           "truncated": {
             "type": "boolean"
           }
@@ -337603,6 +338166,121 @@
         },
         "required": [
           "item"
+        ],
+        "type": "object"
+      },
+      "SupportFollowup": {
+        "additionalProperties": false,
+        "properties": {
+          "actorId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "body": {
+            "maxLength": 6000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "feedbackId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "operationId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "feedbackId",
+          "body",
+          "actorId",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "SupportProcessing": {
+        "additionalProperties": false,
+        "properties": {
+          "feedbackId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "operationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reply": {
+            "maxLength": 6000,
+            "type": "string"
+          },
+          "revision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "received",
+              "processing",
+              "needs_information",
+              "resolved"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "feedbackId",
+          "revision",
+          "state",
+          "reply",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "SupportProcessingInput": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "feedbackId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "operationId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reply": {
+            "maxLength": 6000,
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "received",
+              "processing",
+              "needs_information",
+              "resolved"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "feedbackId",
+          "expectedRevision",
+          "state",
+          "reply"
         ],
         "type": "object"
       },
@@ -339290,6 +339968,163 @@
         ],
         "type": "object"
       },
+      "UploadHistoryItem": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "chunkSize": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "entityId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "errorMessage": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "importBatchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "importBatchItemId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "audio",
+              "video",
+              "text",
+              "brand-svg"
+            ],
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "part": {
+                  "format": "int64",
+                  "type": "integer"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "size": {
+                  "format": "int64",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "part",
+                "size",
+                "sha256"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "projectStatus": {
+            "type": "string"
+          },
+          "receivedBytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "relativePath": {
+            "type": "string"
+          },
+          "result": {
+            "additionalProperties": false,
+            "properties": {
+              "asset": {
+                "$ref": "#/components/schemas/Asset"
+              },
+              "take": {
+                "$ref": "#/components/schemas/Take"
+              }
+            },
+            "required": [
+              "asset",
+              "take"
+            ],
+            "type": "object"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "size": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "state": {
+            "enum": [
+              "uploading",
+              "checking",
+              "completed",
+              "failed",
+              "cancelled",
+              "expired"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "branchId",
+          "name",
+          "kind",
+          "mimeType",
+          "size",
+          "sha256",
+          "chunkSize",
+          "state",
+          "receivedBytes",
+          "parts",
+          "expiresAt",
+          "createdAt",
+          "updatedAt",
+          "projectName",
+          "projectStatus"
+        ],
+        "type": "object"
+      },
       "UploadInput": {
         "additionalProperties": false,
         "properties": {
@@ -340286,6 +341121,63 @@
       },
       "parameters": []
     },
+    "/assets/trash/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "states": {
+                      "items": {
+                        "$ref": "#/components/schemas/AssetTrashState"
+                      },
+                      "maxItems": 100,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "workspaceId": {
+                      "format": "uuid",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "workspaceId",
+                    "states"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read recycle classification for 1 to 100 requested original identities, never scan or mutate unrelated originals"
+      },
+      "parameters": [
+        {
+          "in": "query",
+          "name": "ids",
+          "required": true,
+          "schema": {
+            "maxLength": 3699,
+            "type": "string"
+          }
+        }
+      ]
+    },
     "/assets/{assetID}/file": {
       "get": {
         "responses": {
@@ -340737,6 +341629,204 @@
           }
         }
       ]
+    },
+    "/auth/authoring": {
+      "get": {
+        "description": "Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "plugins": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "preferences": {
+                      "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"
+                    },
+                    "revision": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "skills": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "preferences",
+                    "skills",
+                    "plugins"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private current record or original request receipt"
+          },
+          "400": {
+            "description": "Invalid fields, code or declared limits"
+          },
+          "403": {
+            "description": "Current actor browser authority or owner/developer issuer authority required"
+          },
+          "409": {
+            "description": "Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read personal authoring preferences, private skills and plugin declarations"
+      },
+      "put": {
+        "description": "Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "expectedRevision": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "plugins": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "preferences": {
+                    "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"
+                  },
+                  "skills": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "preferences",
+                  "skills",
+                  "plugins"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "plugins": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "preferences": {
+                      "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"
+                    },
+                    "revision": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "skills": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "preferences",
+                    "skills",
+                    "plugins"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private current record or original request receipt"
+          },
+          "400": {
+            "description": "Invalid fields, code or declared limits"
+          },
+          "403": {
+            "description": "Current actor browser authority or owner/developer issuer authority required"
+          },
+          "409": {
+            "description": "Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Save private authoring document using expectedRevision CAS"
+      }
     },
     "/auth/code/login": {
       "post": {
@@ -341518,6 +342608,299 @@
         "summary": "Create an account and a separate workspace; an invitation is not required"
       }
     },
+    "/auth/security/commands/{requestID}": {
+      "get": {
+        "description": "Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "revokedSessions": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "kind",
+                    "revokedSessions"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private sessions or original security receipt"
+          },
+          "400": {
+            "description": "Invalid body or current password mismatch; no credential change"
+          },
+          "401": {
+            "description": "Current browser session expired"
+          },
+          "403": {
+            "description": "Browser/actor/membership authority required"
+          },
+          "404": {
+            "description": "Original result has not been confirmed; preserve its ID"
+          },
+          "409": {
+            "description": "Original command identity differs; preserve the original ID"
+          },
+          "429": {
+            "description": "Current password check throttled; original GET remains available"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read own original security command receipt without retrying a mutation"
+      },
+      "parameters": []
+    },
+    "/auth/security/password": {
+      "post": {
+        "description": "Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "currentPassword": {
+                    "type": "string"
+                  },
+                  "newPassword": {
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "currentPassword",
+                  "newPassword"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "revokedSessions": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "kind",
+                    "revokedSessions"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private sessions or original security receipt"
+          },
+          "400": {
+            "description": "Invalid body or current password mismatch; no credential change"
+          },
+          "401": {
+            "description": "Current browser session expired"
+          },
+          "403": {
+            "description": "Browser/actor/membership authority required"
+          },
+          "409": {
+            "description": "Original command identity differs; preserve the original ID"
+          },
+          "429": {
+            "description": "Current password check throttled; original GET remains available"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Verify current password, change own credential and revoke other browser sessions atomically"
+      }
+    },
+    "/auth/security/revoke-sessions": {
+      "post": {
+        "description": "Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "targetSessionId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "revokedSessions": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "kind",
+                    "revokedSessions"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private sessions or original security receipt"
+          },
+          "400": {
+            "description": "Invalid body or current password mismatch; no credential change"
+          },
+          "401": {
+            "description": "Current browser session expired"
+          },
+          "403": {
+            "description": "Browser/actor/membership authority required"
+          },
+          "409": {
+            "description": "Original command identity differs; preserve the original ID"
+          },
+          "429": {
+            "description": "Current password check throttled; original GET remains available"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Revoke one or all other own browser sessions with original request ID"
+      }
+    },
+    "/auth/security/sessions": {
+      "get": {
+        "description": "Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "sessions": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_data_AccountSession"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "sessions",
+                    "truncated"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private sessions or original security receipt"
+          },
+          "400": {
+            "description": "Invalid body or current password mismatch; no credential change"
+          },
+          "401": {
+            "description": "Current browser session expired"
+          },
+          "403": {
+            "description": "Browser/actor/membership authority required"
+          },
+          "409": {
+            "description": "Original command identity differs; preserve the original ID"
+          },
+          "429": {
+            "description": "Current password check throttled; original GET remains available"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List at most 100 own active browser sessions, marking current"
+      }
+    },
     "/auth/session": {
       "get": {
         "responses": {
@@ -342161,7 +343544,296 @@
         "summary": "Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability"
       }
     },
+    "/billing/change-schedule": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "item": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/BillingChangeSchedule"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "item"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads a non-billable expiry change plan and whether its original subscription still matches"
+      },
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "expectedSubscriptionEndsAt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "revision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "state": {
+                    "enum": [
+                      "scheduled",
+                      "ready",
+                      "needs_review",
+                      "cancelled"
+                    ],
+                    "type": "string"
+                  },
+                  "targetCycle": {
+                    "enum": [
+                      "month",
+                      "year"
+                    ],
+                    "type": "string"
+                  },
+                  "targetTier": {
+                    "enum": [
+                      "chenghuai",
+                      "yishi",
+                      "yufeng",
+                      "lingxu",
+                      "yuhua"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "expectedSubscriptionEndsAt",
+                  "targetTier",
+                  "targetCycle",
+                  "revision"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "item": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/BillingChangeSchedule"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "item"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner saves or changes an expiry plan with original subscription end and schedule revision CAS. Does not create an order, reserve, renew or charge."
+      }
+    },
+    "/billing/change-schedule/cancel": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "active": {
+                    "type": "boolean"
+                  },
+                  "expectedSubscriptionEndsAt": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "targetCycle": {
+                    "type": "string"
+                  },
+                  "targetTier": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "revision"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "item": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/BillingChangeSchedule"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "item"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner cancels only the saved expiry plan with revision CAS; current subscription and orders remain"
+      }
+    },
     "/billing/orders": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "pending",
+                "paid",
+                "cancelled"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingOrderPage"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read 50 orders in the current workspace, keyset paged and searched by identifier or plan"
+      },
       "post": {
         "description": "Requires owner role and a write token, or a valid session with X-CSRF-Token. JSON decoding is bounded to 4096 bytes. checkoutUrl is empty when payment is not configured; this endpoint can still persist a pending order. An active membership prevents a new subscription purchase.",
         "requestBody": {
@@ -342542,6 +344214,321 @@
         },
         "summary": "Quote the credits a confirmed generation will freeze, without reserving them"
       }
+    },
+    "/billing/redemption-codes": {
+      "post": {
+        "description": "Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "credits": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "expiresAt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "maxUses": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "requestId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "credits",
+                  "expiresAt",
+                  "maxUses"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "credits": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "expiresAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "maxUses": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "uses": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "credits",
+                    "expiresAt",
+                    "maxUses",
+                    "uses"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private current record or original request receipt"
+          },
+          "400": {
+            "description": "Invalid fields, code or declared limits"
+          },
+          "403": {
+            "description": "Current actor browser authority or owner/developer issuer authority required"
+          },
+          "409": {
+            "description": "Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Issue a workspace credit code (developer owner only; raw code once)"
+      }
+    },
+    "/billing/redemption-codes/{requestID}": {
+      "get": {
+        "description": "Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "credits": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "expiresAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "maxUses": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "uses": {
+                      "format": "int64",
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "credits",
+                    "expiresAt",
+                    "maxUses",
+                    "uses"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private current record or original request receipt"
+          },
+          "400": {
+            "description": "Invalid fields, code or declared limits"
+          },
+          "403": {
+            "description": "Current actor browser authority or owner/developer issuer authority required"
+          },
+          "404": {
+            "description": "Original private request is not yet recorded"
+          },
+          "409": {
+            "description": "Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read own original issuance metadata without redisclosing raw code"
+      },
+      "parameters": []
+    },
+    "/billing/redemptions": {
+      "post": {
+        "description": "Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "requestId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "code"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "credits": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "credits",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private current record or original request receipt"
+          },
+          "400": {
+            "description": "Invalid fields, code or declared limits"
+          },
+          "403": {
+            "description": "Current actor browser authority or owner/developer issuer authority required"
+          },
+          "409": {
+            "description": "Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Redeem workspace code as current owner using original request ID"
+      }
+    },
+    "/billing/redemptions/{requestID}": {
+      "get": {
+        "description": "Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "credits": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "credits",
+                    "status"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Private current record or original request receipt"
+          },
+          "400": {
+            "description": "Invalid fields, code or declared limits"
+          },
+          "403": {
+            "description": "Current actor browser authority or owner/developer issuer authority required"
+          },
+          "404": {
+            "description": "Original private request is not yet recorded"
+          },
+          "409": {
+            "description": "Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read own original redemption receipt without new grant"
+      },
+      "parameters": []
     },
     "/cache/bootstrap": {
       "get": {
@@ -349431,6 +351418,23 @@
               "maxLength": 1000,
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "maxLength": 2048,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -349455,7 +351459,7 @@
             "description": "Structured error"
           }
         },
-        "summary": "Search current workspace memes; expiry is evaluated at read time; filters run before the 500-item limit"
+        "summary": "Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit"
       }
     },
     "/knowledge/memes/automation": {
@@ -351082,6 +353086,24 @@
         },
         "summary": "List messages currently visible to this member. Pinned first, then newest. At most 100."
       },
+      "parameters": [
+        {
+          "in": "query",
+          "name": "before",
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "schema": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        }
+      ],
       "post": {
         "requestBody": {
           "content": {
@@ -351143,7 +353165,25 @@
           }
         },
         "summary": "Owner lists drafts, scheduled, current, expired and archived messages without reader identities"
-      }
+      },
+      "parameters": [
+        {
+          "in": "query",
+          "name": "before",
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "schema": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        }
+      ]
     },
     "/messages/read": {
       "post": {
@@ -351181,6 +353221,44 @@
         },
         "summary": "Mark currently visible messages read for this member. Unknown ids are ignored. Read-scoped tokens are refused."
       }
+    },
+    "/messages/requests/{clientRequestId}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformManagedMessage"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads this author original message create receipt by frozen clientRequestId; never recreate or publish"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "clientRequestId",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
     },
     "/messages/unread": {
       "get": {
@@ -351377,6 +353455,44 @@
         },
         "summary": "Owner publishes a draft. Repeating the current revision of an already published message returns it unchanged."
       }
+    },
+    "/messages/{id}/recovery": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformManagedMessage"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads one persisted original message status without scheduled publication reconciliation"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
     },
     "/openapi.json": {
       "get": {
@@ -377485,6 +379601,35 @@
         }
       ]
     },
+    "/projects/{projectID}/spending": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSpending"
+                }
+              }
+            },
+            "description": "Current attributable project ledger totals; held is not settled"
+          }
+        },
+        "summary": "Read exact settled, held and released credits attributed by persisted Runtime attempt and transcription operation IDs; active browser membership only; no estimate, dispatch or ledger write"
+      },
+      "parameters": []
+    },
     "/projects/{projectID}/story-method/admissions/{invocationID}": {
       "get": {
         "parameters": [
@@ -403502,6 +405647,41 @@
           }
         },
         "summary": "Read configured optional support addresses; missing or invalid addresses return empty strings"
+      },
+      "patch": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportContact"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportContact"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner saves workspace contact addresses with revision CAS. Empty values disable links; no email is sent."
       }
     },
     "/support/feedback": {
@@ -403530,6 +405710,24 @@
         },
         "summary": "List own latest 100 feedback requests in this workspace"
       },
+      "parameters": [
+        {
+          "in": "query",
+          "name": "before",
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "schema": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        }
+      ],
       "post": {
         "requestBody": {
           "content": {
@@ -403601,7 +405799,100 @@
           }
         },
         "summary": "Owner reads latest 100 feedback requests within this workspace"
+      },
+      "parameters": [
+        {
+          "in": "query",
+          "name": "before",
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "schema": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "/support/feedback/processing": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupportProcessingInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportProcessing"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner records processing status and an in-product reply. Original receipt body stays immutable. Same operationId replays only identical content."
       }
+    },
+    "/support/feedback/processing/{operationId}": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportProcessing"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Owner reads the original processing receipt, never resubmitting"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "operationId",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ]
     },
     "/support/feedback/requests/{requestId}": {
       "get": {
@@ -403640,6 +405931,129 @@
           }
         }
       ]
+    },
+    "/support/feedback/{feedbackID}/followups": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/SupportFollowup"
+                      },
+                      "maxItems": 100,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Original author or workspace owner reads latest 100 followups, or one exact original operation receipt"
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "feedbackID",
+          "required": true,
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "operationId",
+          "schema": {
+            "format": "uuid",
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "actorId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "body": {
+                    "maxLength": 6000,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "feedbackId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operationId",
+                  "feedbackId",
+                  "body"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupportFollowup"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Original author or owner appends explicit supplementary text. Same original operation and bytes return one receipt; no files or email are sent."
+      }
     },
     "/ugc-lipsync/capabilities": {
       "get": {
@@ -403797,6 +406211,89 @@
           }
         },
         "summary": "Reserve quota and create idempotent frozen upload intent"
+      }
+    },
+    "/uploads/history": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "projectId",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "enum": [
+                "active",
+                "archived",
+                "all"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/UploadHistoryItem"
+                      },
+                      "maxItems": 50,
+                      "type": "array"
+                    },
+                    "nextCursor": {
+                      "maxLength": 36,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current authorized result. No external message or payment is dispatched."
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Structured error"
+          }
+        },
+        "summary": "Read 50 of this member's uploads across current and old branches, optionally archived. Read-only inspection, no completion reconciliation."
       }
     },
     "/uploads/{uploadID}": {

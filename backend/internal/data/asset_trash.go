@@ -299,3 +299,38 @@ func (s *Store) ChangeAssetTrash(ctx context.Context, p Principal, id string, in
 	}
 	return out, nil
 }
+
+// AssetTrashStatuses classifies only the requested originals, avoiding an entire
+// workspace recycle-bin scan before opening a paged asset catalogue.
+func (s *Store) AssetTrashStatuses(ctx context.Context, p Principal, ids []string) ([]AssetTrashState, error) {
+	if len(ids) < 1 || len(ids) > 100 {
+		return nil, domain.E("invalid_argument", "每批须核对1至100个原件")
+	}
+	seen := map[string]bool{}
+	for _, id := range ids {
+		if !domain.ValidID(id) || seen[id] {
+			return nil, domain.E("invalid_argument", "原件编号无效或重复")
+		}
+		seen[id] = true
+	}
+	rows, e := s.Pool.Query(ctx, `SELECT a.id::text,COALESCE(t.trashed,false),COALESCE(t.revision,0),t.updated_at FROM assets a JOIN memberships m ON m.workspace_id=a.workspace_id AND m.user_id=$2 AND m.disabled_at IS NULL LEFT JOIN asset_trash t ON t.asset_id=a.id AND t.workspace_id=a.workspace_id WHERE a.workspace_id=$1 AND a.id=ANY($3::uuid[]) ORDER BY a.id`, p.WorkspaceID, p.UserID, ids)
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	out := []AssetTrashState{}
+	for rows.Next() {
+		var state AssetTrashState
+		if e = rows.Scan(&state.AssetID, &state.Trashed, &state.Revision, &state.UpdatedAt); e != nil {
+			return nil, e
+		}
+		out = append(out, state)
+	}
+	if e = rows.Err(); e != nil {
+		return nil, e
+	}
+	if len(out) != len(ids) {
+		return nil, domain.E("not_found", "部分原件不存在或当前无权访问，请重新读取项目")
+	}
+	return out, nil
+}

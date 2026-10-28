@@ -90,6 +90,9 @@ import { useSyncedConversationDraft as useLocalConversationDraft } from '@/lib/o
 import { cacheScopeKey, cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
 import { sameImageBatchQuote } from '@/lib/orafo/runtime-image-batch';
 import { ImageBatchRecovery } from './canvas/image-batch-recovery';
+import { BoundedImageAutomation } from './canvas/bounded-image-automation';
+import { ImageBatchNotSentError } from '@/lib/orafo/image-batch-journal';
+import type { ImageBatchRequest } from '@/lib/orafo/runtime-image-batch';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import { conversationDraftScopeKey, type LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
 import { completedNodeTurnContext, nodeConversationProject, originalNodeRunContext, scriptConversationFingerprint as scriptContextFingerprint } from '@/lib/orafo/node-conversation-context';
@@ -148,7 +151,7 @@ export function retainedWorkbenchQuote<K>(cache:{current:{key:K;promise:Promise<
  return cache.current!.promise;
 }
 
-export type WorkbenchHelpRequest = { id: string; projectId: string; branchId: string; target: 'workflow'|'storyboard'|'script'|'assets'|'records'|'timeline'|'history'|'progress'|'shortcuts'; timeline?: FilmTimelineView };
+export type WorkbenchHelpRequest = { id: string; projectId: string; branchId: string; target: 'workflow'|'storyboard'|'script'|'assets'|'records'|'timeline'|'history'|'progress'|'shortcuts'; timeline?: FilmTimelineView; entityId?: string; location?: TimelineUsageLocation };
 
 export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly = false, suspended = false, helpNavigationRequest, project, onHelp, onProductVisual, onUseCreationSkill, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject, onImportArchive }: { isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; navigationOnly?: boolean; suspended?: boolean; helpNavigationRequest?: WorkbenchHelpRequest; onHelp?: () => void; onProductVisual?: () => void; project: Project; onUseCreationSkill?: (id:CreationSkillId)=>void; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: (isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[], isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void; onImportArchive?: () => void }) {
  const suspendedRef = useRef(suspended); suspendedRef.current = suspended;
@@ -468,6 +471,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const redoStack = useRef<Project[]>([]);
  const projectRef = useRef(draft);
  projectRef.current = draft;
+ const automationContent=JSON.stringify(draft),automationVersion=useRef({content:automationContent,version:0});
+ if(automationVersion.current.content!==automationContent)automationVersion.current={content:automationContent,version:automationVersion.current.version+1};
  const camera = useRef({ zoom, pan });
  camera.current = { zoom, pan };
  const positionsRef = useRef(positions);
@@ -621,6 +626,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const batchViewAlive = useRef(true);
  useLayoutEffect(() => { batchViewAlive.current = true; return () => { batchViewAlive.current = false; }; }, []);
  const batchScopeKey = verifiedCacheScope ? cacheScopeKey(verifiedCacheScope) : null;
+ const [automationOpen,setAutomationOpen]=useState(false);
  useLayoutEffect(() => {
   const close = () => production?.setImageBatchScope(null);
   if (lifetimeSignal?.aborted) close(); else production?.setImageBatchScope(verifiedCacheScope);
@@ -779,6 +785,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    next = { ...next, script: { ...next.script, scriptStudio: { ...next.script.scriptStudio, canvasStarted: true } } };
   }
   projectRef.current = next;
+  automationVersion.current={content:JSON.stringify(next),version:automationVersion.current.version+1};
   for (const task of [...tasks.current.pending.values()]) {
    const node = findNode(next, task.nodeId);
    if (!node || canvasAssistantFingerprint(conversationContext(next, task.nodeId), task.nodeId) !== task.fingerprint) cancelJob(task.nodeId, '内容已修改，已取消旧请求');
@@ -2280,6 +2287,43 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (ids.some(id => projectRef.current.shots.some(item => item.id === id && item.kind !== 'poster'))) return undefined;
   return capability;
  }
+ function automationCurrent() {
+  return batchViewAlive.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && projectRef.current.id === project.id && getSessionScope().generation === sessionGeneration && !!batchScopeRef.current && batchScopeKey === cacheScopeKey(batchScopeRef.current);
+ }
+ function automationInputs(targetId: string) {
+  const current=projectRef.current,producer=productionRef.current,node=findNode(current,targetId);
+  if(!automationCurrent()||!branchId||!producer||!onSave||!onEnsureCard)throw new Error('当前工程、账号或保存入口尚未核对，没有派发。');
+  if(hasFilmContinuity(current)||!producer.automationTargetIds().includes(targetId)||!node||node.kind!=='shot'||skipsPicture(targetId))throw new Error('本批只支持普通分镜与图像卡，请使用该对象原来的制作入口。');
+  if(blockedRef.current)throw new Error(blockedRef.current);
+  if(filmPlanJobs({session,projectId:current.id,branchId}).some(isActiveFilmPlanJob))throw new Error('原文字方案尚未通过核对与保存，请先在制作面板处理原方案。');
+  const goal=imagePrompt(current,targetId);if(!goal.trim())throw new Error('先填写并保存画面描述，再准备自动出图计划。');
+  const plan=producer.planImageReferences(targetId,node.prompt,true),capability:ImageCapabilityId=plan.assetIds.length?'image.multireference':'image.generate';
+  if(!capabilities?.some(item=>item.id===capability&&item.available))throw new Error('本次所需图片通道尚未就绪，没有派发。');
+  return{current,producer,node,goal,plan,capability};
+ }
+ async function prepareAutomation(targetId:string,n:number) {
+  automationInputs(targetId);await onSave?.();await onEnsureCard?.(targetId);await onRefresh?.();
+  const input=automationInputs(targetId),generation=getSessionScope().generation,version=automationVersion.current.version;
+  await assertCurrentProjectReferences(input.current.id,branchId!,structuredClone(input.producer.references()));
+  const quote=await quoteGeneration(imageReferencePlanQuoteItems({ratio:input.current.ratio,count:n,plans:{[targetId]:input.plan},cards:[{...input.node,id:targetId}]}));
+  if(!automationCurrent()||generation!==getSessionScope().generation||automationVersion.current.version!==version||productionRef.current!==input.producer)throw new Error('描述、工程或账号已变化，请重新准备完整计划。');
+  const latest=automationInputs(targetId);assertSameImageReferencePlan(input.plan,latest.plan);
+  const request=input.producer.freezeAutomationBatch({cardId:targetId,count:n,goal:input.goal,size:imageSize(input.current.ratio,input.node.kind),referenceAssetIds:input.plan.assetIds,referenceSnapshot:input.plan.sourceSnapshot,imageCapabilityId:input.capability,generationQuote:quote});
+  return{request,title:displayTitle(input.node.title)||'未命名图像卡'};
+ }
+ async function executeAutomation(request:ImageBatchRequest) {
+  let producer:ProjectProduction;
+  try{producer=automationInputs(request.targetObjectId).producer;}catch(cause){throw new ImageBatchNotSentError(cause instanceof Error?cause.message:'当前范围尚未核对，没有派发。');}
+  await producer.executeAutomationBatch(request,async()=>{
+   const input=automationInputs(request.targetObjectId),first=request.items[0],version=automationVersion.current.version;
+   if(input.producer!==producer||request.projectId!==input.current.id||request.branchId!==branchId||first.goal!==input.goal||first.size!==imageSize(input.current.ratio,input.node.kind)||first.imageCapabilityId!==input.capability||JSON.stringify(first.referenceAssetIds??[])!==JSON.stringify(input.plan.assetIds))throw new Error('已批准的描述、尺寸或引用已变化，请重新准备计划；本次没有派发。');
+   await assertCurrentProjectReferences(input.current.id,branchId!,structuredClone(producer.references()));
+   const quote=await quoteGeneration(imageReferencePlanQuoteItems({ratio:input.current.ratio,count:request.items.length,plans:{[request.targetObjectId]:input.plan},cards:[{...input.node,id:request.targetObjectId}]}));
+   if(!automationCurrent()||automationVersion.current.version!==version||productionRef.current!==producer)throw new Error('核价期间工程或账号已变化，本次没有派发。');
+   assertSameImageReferencePlan(input.plan,automationInputs(request.targetObjectId).plan);
+   if(!sameImageBatchQuote(request.expectedQuote,quote))throw new Error('完整总报价已变化，请重新准备并批准新报价；原计划没有派发。');
+  });
+ }
  async function runImages(ids: string[], n: number, useReferences = true, imageCapabilityId?: ImageCapabilityId, imageProvider?: ImageProviderId, confirmedReferences?: ProjectReference[], confirmedBasis?: Record<string, string>, confirmedPlans?: Record<string, ImageReferencePlan>, approvedQuote?: GenerationQuote) {
   if (!mediaPlanReady()) return;
   if (hasFilmContinuity(projectRef.current)) {
@@ -3183,7 +3227,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (request.target !== 'progress') setProgressOpen(false);
   if (request.target !== 'shortcuts') setHelp(false);
   if (request.target !== 'timeline' && timelineRef.current) closeTimeline();
-  if (request.target === 'workflow') setWorkspaceView('workflow');
+  if (request.target === 'workflow') {setWorkspaceView('workflow');if(request.entityId)focusNode(request.entityId,()=>projectRef.current.id===request.projectId&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current));}
   else if (request.target === 'storyboard') setWorkspaceView('dialogue');
   else if (request.target === 'assets') setWorkspaceView('assets');
   else if (request.target === 'records') setWorkspaceView('activity');
@@ -3194,6 +3238,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   else if (request.target === 'timeline' && request.timeline) {
    timelineRequest.current += 1; timelineRef.current = true;
    setTimelineView(request.timeline); setTimelineBusy(false); setTimelineOpen(true);
+   if(request.location&&resolveTimelineUsageLocation(request.timeline,request.location))setTimelineLocation({...request.location,requestId:request.id});
    setPreview(false); setPlaying(false);
   }
  }, [helpNavigationRequest]);
@@ -3246,12 +3291,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   try {
    const next = await onReadFilm();
    if (request !== timelineRequest.current) return;
-   if (!next) { timelineRef.current = false; setTimelineOpen(false); setPlayheadShot(null); toast.error('时间线没有读到，请刷新后再试'); return; }
+   if (!next) {setTimelineView(null);setPlayheadShot(null);toast.error('时间线没有读到，可在此重新读取原时间线');return;}
    setTimelineView(next);
   } catch (error) {
    if (request !== timelineRequest.current) return;
-   timelineRef.current = false;
-   setTimelineOpen(false);
    setTimelineView(null);
    setPlayheadShot(null);
    toast.error(error instanceof Film600CoverageError ? error.message : '时间线没有读到，请刷新后再试');
@@ -3472,6 +3515,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   {audioRefFor && <AudioReferenceBanner onAssets={() => setAssetDrawer(true)} onBack={() => { const id = audioRefFor; setAudioRefFor(null); setAssetDrawer(false); focusNode(id); }} onClose={() => { setAudioRefFor(null); setAssetDrawer(false); }} />}
   {filmProductionOpen && branchId && onSave && onRefresh && onAdoptSpeech && <FilmProduction initialSelection={filmProductionSelection} project={draft} branchId={branchId} capabilities={capabilities ?? []} production={production} onClose={() => setFilmProductionOpen(false)} onRecoverFilmPlan={onRecoverFilmPlan} onRetryFilmPlan={onRetryFilmPlan} onContinueFilmPlan={onContinueFilmPlan} onRepairFilmPlan={onRepairFilmPlan} onRebuildFilmPlan={onRebuildFilmPlan} onReviewFilmImage={onReviewFilmImage} onSave={onSave} onRefresh={onRefresh} onAdopt={adoptCandidate} onAdoptSpeech={onAdoptSpeech} onProgress={() => { setFilmProductionOpen(false); setProgressOpen(true); }} onTimeline={() => { setFilmProductionOpen(false); void openTimeline(); }} onFocus={id => { setFilmProductionOpen(false); focusNode(id); }} />}
   {filmExportOpen && branchId && onSave && <FilmExportDialog key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}`} project={draft} branchId={branchId} onSave={onSave} isCurrent={() => !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && projectRef.current.id === project.id} onClose={() => setFilmExportOpen(false)} />}
+  {automationOpen && branchId && <BoundedImageAutomation key={`${batchScopeKey}:${sessionGeneration}:${draft.id}:${branchId}`} open={automationOpen} onClose={()=>setAutomationOpen(false)} projectId={draft.id} branchId={branchId} scope={verifiedCacheScope} targets={hasFilmContinuity(draft)?[]:draft.shots.filter(node=>production?.automationTargetIds().includes(node.id)&&!skipsPicture(node.id)).map(node=>({id:node.id,title:displayTitle(node.title)||'未命名图像卡'}))} initialTargetId={selectedNode.id} isCurrent={automationCurrent} onPrepare={prepareAutomation} onExecute={executeAutomation} onRefresh={async()=>{await onRefresh?.();}} />}
   <ProgressDrawer
    open={progressOpen}
    onOpenChange={setProgressOpen}
@@ -3539,7 +3583,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    onDiscard={() => commit(withWorkspaceSession(projectRef.current, selectedNode.id, { messages: workspaceSession(projectRef.current, selectedNode.id).messages, issues: [] }))}
    onReset={newConversation}
    onEdit={() => openDescription(selectedNode.id)}
-   onOpenScript={openScript} onPrepare={() => openPreparation()} onFocus={() => focusNode(selectedNode.id)} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked}
+   onOpenScript={openScript} onPrepare={() => openPreparation()} onFocus={() => focusNode(selectedNode.id)} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked} onOpenAutomation={production&&branchId&&onSave&&onEnsureCard?()=>setAutomationOpen(true):undefined}
    studio={initialView || workspaceView === 'workflow' ? mediaStudio ?? undefined : undefined} onExitStudio={() => setMediaStudio(null)} onStudioSubmit={submitMedia} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })}
    summary={{ ...summary, items: summary.items.map(item => ({ ...item, title: findNode(draft, item.cardId)?.title })) }} onProgress={() => setProgressOpen(true)} onFocusTask={id => { focusNode(id); productionRef.current?.markSeen(id); }}
    activity={textRecords.length > 0 ? <WorkspaceTextTasks records={textRecords} cardTitle={id => findNode(draft, id)?.title ?? ''} onFocus={focusNode} onReview={reviewTextTask} onCancel={cancelTextTask} onRefresh={() => textTaskHistory.refresh(draft.id)} /> : undefined}

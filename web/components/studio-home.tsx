@@ -19,6 +19,8 @@ import { MessageAttention } from '@/components/platform-messages';
 import type { HotFilter } from '@/lib/orafo/hot-templates';
 import './studio-home-polish.css';
 import './studio-home-ia.css';
+import { ResilientImage } from './resilient-image';
+import { recentProjectsWithoutResume } from '@/lib/orafo/creation-page-navigation';
 interface StudioHomeProps {
  draftScope?: readonly string[];
  mode: Mode; setMode: (m: Mode) => void; prompt: string; setPrompt: (v: string) => void;
@@ -58,7 +60,7 @@ export default function StudioHome(props: StudioHomeProps) {
  const [templateFilter, setTemplateFilter] = useState<HotFilter>('recommend');
  const [discoveryOpen, setDiscoveryOpen] = useState(false);
  const input = useRef<HTMLTextAreaElement>(null);
- const recent = [...props.projects].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4);
+ const recent = recentProjectsWithoutResume(props.projects, props.resumeWork.map(item => item.project.id));
  const primaryResume = props.resumeWork[0] ?? null;
  const fit = (el: HTMLTextAreaElement) => { el.style.height = '0'; el.style.height = `${Math.min(200, Math.max(56, el.scrollHeight))}px`; };
  const choice = { mode: creative, task: scriptTask };
@@ -113,8 +115,8 @@ export default function StudioHome(props: StudioHomeProps) {
    {primaryResume && <h2 className="home-greeting home-greeting-quiet"><span>或者新开一句</span></h2>}
    <div className="studio-composer"><div className="prompt-surface">
     {(props.reference || skill) && <div className="prompt-attachments">
-     {props.reference && <div className="prompt-reference"><img src={props.reference.image} alt="参考图片" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
-     {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><img src={skill.image} alt="" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
+     {props.reference && <div className="prompt-reference"><ResilientImage src={props.reference.image} alt="参考图片" /><span>参考图片 · 工程创建时写入</span><button aria-label="移除参考图片" onClick={props.onRemoveReference}><X size={12} /></button></div>}
+     {skill && <div className="prompt-skill-chip"><button type="button" onClick={() => props.onSkill(skill)}><span className="skill-capsule-art"><ResilientImage src={skill.image} alt="" /></span><span>{skill.name}</span></button><button type="button" aria-label="取消技能" onClick={() => setSkill(null)}><X size={11} /></button></div>}
     </div>}
     <textarea data-draft-field="home-prompt" className="home-idea" data-voice-ignore ref={el => { input.current = el; if (el) fit(el); }} value={props.prompt} onChange={event => { props.setPrompt(event.target.value); fit(event.target); }} onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.nativeEvent.isComposing) { event.preventDefault(); start(); } }} maxLength={4000} aria-label="你的创作想法" placeholder={skill ? skill.example : placeholder} />
     <div className="prompt-dock">
@@ -136,9 +138,9 @@ export default function StudioHome(props: StudioHomeProps) {
     </div>
    </div></div>
   </section>
-  {props.resumeWork.length > 1 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>其他未完成</h2></div><div className="resume-rail">{props.resumeWork.slice(1).map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{item.project.cover ? <img src={item.project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
-  {!primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <img src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
-  {primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <img src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+  {props.resumeWork.length > 1 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>其他未完成</h2></div><div className="resume-rail">{props.resumeWork.slice(1).map(item => <button className="resume-card" key={item.project.id} onClick={() => props.onProject(item.project)}>{item.project.cover ? <ResilientImage src={item.project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(item.project.title)}</strong><small>{item.label}</small></span></button>)}</div></section>}
+  {!primaryResume && recent.length > 0 && <section className="resume-strip"><div className="section-row"><h2>继续创作</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
+  {primaryResume && recent.length > 0 && <section className="resume-strip resume-strip-quiet"><div className="section-row"><h2>最近项目</h2><button onClick={props.onProjects}>所有项目</button></div><div className="resume-rail">{recent.map(project => <button className="resume-card" key={project.id} onClick={() => props.onProject(project)}>{project.cover ? <ResilientImage src={project.cover} alt="" /> : <span className="resume-placeholder" />}<span className="resume-meta"><strong>{displayTitle(project.title)}</strong><small>{modeNames[project.kind]} · {relativeTime(project.updatedAt)}</small></span></button>)}</div></section>}
   <section className={"home-discover-panel" + (discoveryOpen ? " is-open" : "")}>
    <button type="button" className="home-discover-toggle" aria-expanded={discoveryOpen} onClick={() => setDiscoveryOpen(v => !v)}>
     <span>发现更多起点</span>
@@ -147,21 +149,21 @@ export default function StudioHome(props: StudioHomeProps) {
    </button>
    {discoveryOpen && <div className="home-discover-body">
     <section className="creation-paths" aria-label="创作起点">
-     <button className="creation-path path-imagine" onClick={() => { chooseMode('image'); props.setPrompt('一只蓝眼睛的白色小猫，戴着星星吊坠，在发光的森林里寻找一封信。'); }}><img src="/images/reference-v2/imagination-cat.webp" alt="" /><span><h2>图片</h2><p>把这句填进输入框</p></span></button>
-     <button className="creation-path path-product" onClick={() => pickSkill('product-ad')}><img src="/images/reference-v2/spring-perfume.webp" alt="" /><span><h2>商品图</h2><p>用一张参考延展画面</p></span></button>
-     <button className="creation-path path-film" onClick={() => pickSkill('story-short')}><img src="/images/reference-v2/rain-city.webp" alt="" /><span><h2>短片</h2><p>用一个故事做成分镜</p></span></button>
+     <button className="creation-path path-imagine" onClick={() => { chooseMode('image'); props.setPrompt('一只蓝眼睛的白色小猫，戴着星星吊坠，在发光的森林里寻找一封信。'); }}><ResilientImage src="/images/reference-v2/imagination-cat.webp" alt="" /><span><h2>图片</h2><p>把这句填进输入框</p></span></button>
+     <button className="creation-path path-product" onClick={() => pickSkill('product-ad')}><ResilientImage src="/images/reference-v2/spring-perfume.webp" alt="" /><span><h2>商品图</h2><p>用一张参考延展画面</p></span></button>
+     <button className="creation-path path-film" onClick={() => pickSkill('story-short')}><ResilientImage src="/images/reference-v2/rain-city.webp" alt="" /><span><h2>短片</h2><p>用一个故事做成分镜</p></span></button>
     </section>
     <section className="creative-tools" aria-label="创作工具">{tools.map(item => <button className={`creative-tool tool-${item.art}`} key={item.name} onClick={() => { if (item.art === 'prints') chooseMode('image'); else if (item.art === 'video') chooseMode('video'); else if (item.art === 'brand') pickSkill('product-ad'); else if (item.art === 'storyboard') pickSkill('grid'); else props.onRemake(); }}>
      <span className={`tool-visual visual-${item.art}`} aria-hidden="true">
-      {item.art === 'prints' && <><img src="/images/desert.jpg" alt="" /><img src="/images/ocean.jpg" alt="" /><i>+</i></>}
-      {item.art === 'video' && <><img src="/images/reference-v2/rain-city.webp" alt="" /><Play size={18} /></>}
-      {item.art === 'brand' && <><b>Aa</b><img src="/images/reference-v2/spring-perfume.webp" alt="" /><i /><i /><i /></>}
-      {item.art === 'storyboard' && ['rain-city', 'orbital-anime', 'spring-perfume'].map(name => <img key={name} src={`/images/reference-v2/${name}.webp`} alt="" />)}
+      {item.art === 'prints' && <><ResilientImage src="/images/desert.jpg" alt="" /><ResilientImage src="/images/ocean.jpg" alt="" /><i>+</i></>}
+      {item.art === 'video' && <><ResilientImage src="/images/reference-v2/rain-city.webp" alt="" /><Play size={18} /></>}
+      {item.art === 'brand' && <><b>Aa</b><ResilientImage src="/images/reference-v2/spring-perfume.webp" alt="" /><i /><i /><i /></>}
+      {item.art === 'storyboard' && ['rain-city', 'orbital-anime', 'spring-perfume'].map(name => <ResilientImage key={name} src={`/images/reference-v2/${name}.webp`} alt="" />)}
       {item.art === 'timeline' && <><span /><span /><span /><i /></>}
      </span><strong>{item.name}</strong>
     </button>)}</section>
     <section className="studio-discover"><div className="section-row"><div className="discovery-heading"><h2>灵感现场</h2><div className="discovery-filters" aria-label="灵感分类">{[{ id: 'all', name: '推荐' }, { id: 'film', name: '影片' }, { id: 'ad', name: '设计' }, { id: 'fantasy', name: '图像' }].map(item => <button key={item.id} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)}>{item.name}</button>)}</div></div><button onClick={props.onExplore}>查看全部</button></div>
-     <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><img src={idea.image} alt={idea.title} loading="lazy" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}</small></div></button>)}</div>
+     <div className="editorial-gallery">{visibleIdeas.map(idea => <button className="editorial-item" key={idea.id} onClick={() => props.onIdea(idea)}><div className="editorial-image"><ResilientImage src={idea.image} alt={idea.title} loading="lazy" /><span className="idea-category">{idea.label}</span></div><div className="editorial-caption"><h3>{idea.title}</h3><small><span className="creator-initial">{idea.author.slice(0, 1)}</span>{idea.author}</small></div></button>)}</div>
     </section>
     <HotTemplates filter={templateFilter} onFilter={setTemplateFilter} onSkill={id => { const next = props.skills.find(item => item.id === id); if (next) props.onUseSkill(next, ''); }} onDirector={props.onOpenDirector} />
    </div>}

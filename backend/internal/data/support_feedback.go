@@ -22,15 +22,17 @@ type SupportFeedbackInput struct {
 
 type SupportFeedback struct {
 	SupportFeedbackInput
-	ID        string `json:"id"`
-	UserID    string `json:"userId"`
-	Status    string `json:"status"`
-	CreatedAt string `json:"createdAt"`
+	ID         string           `json:"id"`
+	UserID     string           `json:"userId"`
+	Status     string           `json:"status"`
+	CreatedAt  string           `json:"createdAt"`
+	Processing *SupportProgress `json:"processing,omitempty"`
 }
 
 type SupportFeedbackList struct {
-	Items     []SupportFeedback `json:"items"`
-	Truncated bool              `json:"truncated"`
+	Items      []SupportFeedback `json:"items"`
+	Truncated  bool              `json:"truncated"`
+	NextCursor string            `json:"nextCursor,omitempty"`
 }
 
 func normalizeSupportFeedback(in SupportFeedbackInput) (SupportFeedbackInput, error) {
@@ -130,7 +132,11 @@ func (s *Store) CreateSupportFeedback(ctx context.Context, p Principal, input Su
 	return out, true, err
 }
 
-func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool) (out SupportFeedbackList, err error) {
+func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, options ...ReadListQuery) (out SupportFeedbackList, err error) {
+	q, err := readListQuery(options)
+	if err != nil {
+		return out, err
+	}
 	out.Items = []SupportFeedback{}
 	tx, err := s.Pool.Begin(ctx)
 	if err != nil {
@@ -140,7 +146,7 @@ func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage boo
 	if err = supportMember(ctx, tx, p, manage); err != nil {
 		return out, err
 	}
-	rows, err := tx.Query(ctx, `SELECT `+supportFeedbackColumns+` FROM support_feedback WHERE workspace_id=$1 AND ($3::boolean OR user_id=$2::uuid) ORDER BY created_at DESC,id DESC LIMIT 101`, p.WorkspaceID, p.UserID, manage)
+	rows, err := tx.Query(ctx, `SELECT `+supportFeedbackColumns+` FROM support_feedback WHERE workspace_id=$1 AND ($3::boolean OR user_id=$2::uuid) AND ($4::text='' OR (created_at,id)<(SELECT created_at,id FROM support_feedback WHERE workspace_id=$1 AND ($3::boolean OR user_id=$2::uuid) AND id=NULLIF($4,'')::uuid)) AND ($5::text='' OR strpos(lower(title||' '||body||' '||request_id::text),lower($5))>0) ORDER BY created_at DESC,id DESC LIMIT 101`, p.WorkspaceID, p.UserID, manage, q.BeforeID, q.Query)
 	if err != nil {
 		return out, err
 	}
@@ -160,6 +166,10 @@ func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage boo
 	if len(out.Items) > 100 {
 		out.Truncated = true
 		out.Items = out.Items[:100]
+		out.NextCursor = out.Items[99].ID
+	}
+	if err = supportProgressFor(ctx, tx, p.WorkspaceID, out.Items); err != nil {
+		return out, err
 	}
 	err = tx.Commit(ctx)
 	return out, err

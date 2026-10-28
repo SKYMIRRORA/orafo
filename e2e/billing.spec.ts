@@ -21,11 +21,14 @@ const unsubscribedCapacity = capacity('unsubscribed','未订阅',1,10,gib(5),1,0
 type Purchase = { requestKey: string; kind: 'subscription'|'topup'; tier?: string; cycle?: string; credits: number };
 type Order = Purchase & { id: string; status: 'pending'|'cancelled'; amountFen: number; createdAt: string };
 type Subscription = { tier: string; cycle: 'month'|'year'; monthlyCredits: number; startsAt: string; endsAt: string };
-const billingState = () => ({ orders: [] as Order[], purchases: [] as Purchase[], cancelled: [] as string[], subscription: null as Subscription|null });
+const billingState = () => ({ orders: [] as Order[], purchases: [] as Purchase[], cancelled: [] as string[], subscription: null as Subscription|null, schedule:null as null|{expectedSubscriptionEndsAt:string;targetTier:string;targetCycle:string;active:boolean;revision:number;state:string} });
 
 async function mockBilling(page: Page, state: ReturnType<typeof billingState>) {
  await page.route('**/api/v1/billing',route=>route.fulfill({json:{plans,paymentReady:false,balance:0,subscriptionCredits:0,topupCredits:0,subscription:state.subscription,orders:state.orders,capacities,unsubscribedCapacity,capacity:{...unsubscribedCapacity,memberCount:1,editorCount:0,pendingInvites:0,tokenCount:0,storageUsedBytes:0,storageReservedBytes:0,inspectInFlight:0,generationInFlight:0}}}));
- await page.route('**/api/v1/billing/orders',async route=>{
+ await page.route('**/api/v1/billing/change-schedule**',async route=>{if(route.request().method()==='GET')return route.fulfill({json:{item:state.schedule}});const body=route.request().postDataJSON();const cancel=route.request().url().endsWith('/cancel');state.schedule={...body,active:!cancel,revision:(state.schedule?.revision||0)+1,state:cancel?'cancelled':'scheduled'};await route.fulfill({json:{item:state.schedule}})});
+ await page.route('**/api/v1/billing/quote',route=>route.fulfill({json:{version:'api-cost-2026-10-19',credits:19695,estimate:false,lines:[25,2310,4970,12390].map((cost,i)=>({sku:'actual-'+i,model:i===0?'image-01':'Seedance 2.0',calls:1,perCall:cost,credits:cost}))}}));
+ await page.route('**/api/v1/billing/orders*',async route=>{
+  if(route.request().method()==='GET')return route.fulfill({json:{items:state.orders,nextCursor:''}});
   const body=route.request().postDataJSON() as Purchase, plan=plans.find(p=>p.id===body.tier);
   state.purchases.push(body);
   const amountFen=body.kind==='subscription'?Number(body.cycle==='year'?plan!.yearFen:plan!.monthFen):body.credits*120/1000;
@@ -100,7 +103,7 @@ async function assertPlanLayout(page:Page,dialog:Locator) {
 
 async function capture(page:Page,path:string) {
  const heading=page.locator('.billing-scroll h2').first();
- if(await heading.isVisible()) await heading.click();
+ if(await page.locator('.billing-dialog[data-billing-step="confirm"]').count()===0&&await heading.isVisible()) await heading.click();
  await page.mouse.move(1,1);
  await expect(page.locator('[data-sonner-toast]:visible'),'transient notifications clear before capturing the page').toHaveCount(0,{timeout:10000});
  await page.screenshot({animations:'disabled',path});
@@ -123,6 +126,7 @@ async function assertAnnualLayout(page:Page,dialog:Locator) {
   expect(priceBox.x+priceBox.width,`${plan.name} annual price stays inside the plan right edge`).toBeLessThanOrEqual(cardBox.x+cardBox.width);
  }
  await assertPlanLayout(page,dialog);
+ if(await dialog.getByRole('region',{name:'确认订单'}).count())await dialog.getByRole('button',{name:'返回选择',exact:true}).click();
  await dialog.getByRole('button',{name:'月付',exact:true}).click();
  await expect(dialog.getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(dialog.locator('.billing-policy')).toContainText('110');
@@ -221,11 +225,13 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(chenghuai).toHaveAttribute('data-selected','true');
  await expect(chenghuai.getByRole('button',{name:'选择澄怀',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toBeFocused();
+ await dialog.getByRole('button',{name:'返回选择',exact:true}).click();
  await dialog.getByRole('button',{name:'选择遗世',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('遗世 · 年付');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('2,520');
  await expect(chenghuai).toHaveAttribute('data-selected','false');
  expect(state.purchases,'changing plans replaces confirmation without posting an order').toHaveLength(0);
+ if(await dialog.getByRole('region',{name:'确认订单'}).count())await dialog.getByRole('button',{name:'返回选择',exact:true}).click();
  await dialog.getByRole('button',{name:'月付',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
  await expect(chenghuai).toHaveAttribute('data-selected','false');
@@ -246,12 +252,12 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('1,260');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('不会扣款或发放积分');
  await dialog.getByRole('button',{name:'保存待支付订单'}).click();
- await expect(dialog.getByText('待支付',{exact:true})).toBeVisible();
+ await expect(dialog.getByRole('region',{name:'最近订单',exact:true}).getByText('待支付',{exact:true})).toBeVisible();
  expect(state.purchases).toHaveLength(1);
  expect(state.purchases[0]).toMatchObject({kind:'subscription',tier:'chenghuai',cycle:'year',credits:100000});
  expect(state.purchases[0].requestKey).toBeTruthy();
  await dialog.getByRole('button',{name:'取消订单',exact:true}).click();
- await expect(dialog.getByText('已取消',{exact:true})).toBeVisible();
+ await expect(dialog.getByRole('region',{name:'最近订单',exact:true}).getByText('已取消',{exact:true})).toBeVisible();
  expect(state.cancelled).toEqual([state.orders[0].id]);
  await dialog.getByRole('button',{name:'积分加油包',exact:true}).click();
  await expect(dialog.locator('.topup-card')).toHaveCount(7);
@@ -261,14 +267,14 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.locator('.custom .billing-buy')).toBeDisabled();
  await dialog.getByRole('spinbutton',{name:'自定义积分数量'}).fill('100000');
  await dialog.locator('.custom .billing-buy').click();await dialog.getByRole('button',{name:'保存待支付订单'}).click();
- await expect(dialog.getByText('待支付',{exact:true})).toBeVisible();
+ await expect(dialog.getByRole('region',{name:'最近订单',exact:true}).getByText('待支付',{exact:true})).toBeVisible();
  expect(state.purchases).toHaveLength(2);
  expect(state.purchases[1]).toMatchObject({kind:'topup',credits:100000});
  expect(state.purchases[1].requestKey).not.toBe(state.purchases[0].requestKey);
  await page.reload();await page.getByRole('button',{name:'会员中心',exact:true}).click();
  await dialog.getByRole('button',{name:'订阅与订单',exact:true}).click();
- await expect(dialog.getByText('待支付',{exact:true})).toBeVisible();
- await expect(dialog.getByText('已取消',{exact:true})).toBeVisible();
+ await expect(dialog.getByRole('region',{name:'最近订单',exact:true}).getByText('待支付',{exact:true})).toBeVisible();
+ await expect(dialog.getByRole('region',{name:'最近订单',exact:true}).getByText('已取消',{exact:true})).toBeVisible();
  for(const width of [1180,1024,768,699,641]) await captureTabs(page,width);
  for(const size of [{width:1280,height:720},{width:1024,height:640},{width:320,height:568}]) {
   await page.setViewportSize(size);
@@ -313,8 +319,10 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await page.reload();await page.getByRole('button',{name:'会员中心',exact:true}).click();
  await expect(dialog.locator('.membership-plan')).toHaveCount(5);
  await expect(dialog.locator('.membership-plan[data-tier="lingxu"]').getByRole('button',{name:'当前方案',exact:true})).toBeDisabled();
- await expect(dialog.getByRole('button',{name:'暂不可换档',exact:true})).toHaveCount(4);
- for(const button of await dialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeDisabled();
+ await expect(dialog.locator('.membership-plan .plan-cta:enabled')).toHaveCount(4);
+ await dialog.getByRole('button',{name:'预约御风',exact:true}).click();
+ await expect(dialog.getByRole('combobox',{name:'到期后方案',exact:true})).toHaveValue('yufeng');
+ expect(state.purchases).toHaveLength(2);
  await dialog.getByRole('button',{name:'积分加油包',exact:true}).click();
  for(const button of await dialog.locator('.topup-card .billing-buy').all()) await expect(button).toBeEnabled();
  const memberContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
@@ -336,4 +344,11 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  }
  expect(state.purchases).toHaveLength(2);
  expect(errors).toEqual([]);
+});
+
+test('expiry change plan is editable and cancellable without creating an order',async({page})=>{
+ const state=billingState();state.subscription={tier:'chenghuai',cycle:'month',monthlyCredits:100000,startsAt:new Date().toISOString(),endsAt:new Date(Date.now()+86400000).toISOString()};
+ await prepare(page,{savedDraft:''});await mockBilling(page,state);await page.reload();await page.getByRole('button',{name:'会员中心',exact:true}).click();const dialog=page.getByRole('dialog',{name:'会员与积分中心'});
+ await dialog.getByRole('combobox',{name:'到期后方案',exact:true}).selectOption('yufeng');await dialog.getByRole('combobox',{name:'付费周期',exact:true}).selectOption('year');await dialog.getByRole('button',{name:'保存到期预约',exact:true}).click();await expect(dialog).toContainText('已预约到期后更换方案');expect(state.schedule?.targetTier).toBe('yufeng');expect(state.purchases).toHaveLength(0);
+ await dialog.getByRole('combobox',{name:'到期后方案',exact:true}).selectOption('lingxu');await dialog.getByRole('button',{name:'修改到期预约',exact:true}).click();await expect.poll(()=>state.schedule?.targetTier).toBe('lingxu');await dialog.getByRole('button',{name:'取消预约',exact:true}).click();await expect(dialog).toContainText('预约已取消');expect(state.schedule?.active).toBe(false);expect(state.purchases).toHaveLength(0);
 });

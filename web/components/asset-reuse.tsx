@@ -10,6 +10,7 @@ import { assetReuseStorageKey, parseAssetReusePending, readAssetReuse, submitAss
 import { storageBytes, type StorageFile } from "@/lib/orafo/storage-space";
 import type { ProjectRow } from "@/lib/orafo/types";
 import { OrafoApiError } from "@/lib/orafo/http";
+import {useOriginalReadRecovery} from "@/lib/orafo/use-original-read-recovery";
 import "./asset-reuse.css";
 
 export function AssetReuseDialog({ file, open, onOpenChange, onReused }: { file: StorageFile; open: boolean; onOpenChange: (open: boolean) => void; onReused?: (receipt: AssetReuseReceipt) => void }) {
@@ -88,6 +89,7 @@ export function AssetReuseDialog({ file, open, onOpenChange, onReused }: { file:
     } catch (cause) { if (current === epoch.current) { setError(libraryError(cause)); if (fresh && cause instanceof OrafoApiError && cause.status >= 400 && cause.status < 500 && ![408, 429].includes(cause.status)) setCanChangeTarget(true); } }
     finally { if (current === epoch.current) { setBusy(false); lock.current = false; } }
   }
+  useOriginalReadRecovery(open&&pending&&!receipt?key+pending.requestId:null,recover);
   return <Dialog open={open} onOpenChange={next => { if (!busy) onOpenChange(next); }}><DialogContent className="asset-reuse-dialog" onPointerDownOutside={event => event.preventDefault()} onEscapeKeyDown={event => event.preventDefault()}><DialogHeader><DialogTitle>复用到其他项目</DialogTitle><DialogDescription>保存一份有来源的参考原件，供另一个项目继续使用。</DialogDescription></DialogHeader>
     <div className="asset-reuse-source"><strong>{file.name || "未命名原件"}</strong><span>{file.projectName} · {storageBytes(file.size)}</span></div>
     {receipt ? <div className="asset-reuse-success" role="status"><Check size={20} /><div><strong>已复用到目标项目</strong><p>参考对象和候选已保存，尚未采用。来源使用条件保留，已登记声明仍需目标项目确认。没有启动生成。</p><small>原请求 {receipt.requestId}</small></div></div> : <><label className="asset-reuse-target"><span>目标项目</span><select value={projectId} disabled={loading || busy || !!pending || !writable} onChange={event => setProjectId(event.target.value)}><option value="">选择一个活动项目</option>{pending && !selected && <option value={pending.targetProjectId}>原请求的目标项目</option>}{projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}</select></label>

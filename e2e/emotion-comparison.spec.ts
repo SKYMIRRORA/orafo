@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdir,writeFile } from 'node:fs/promises';
+import { mkdir,readFile,writeFile } from 'node:fs/promises';
 import { expect,test,type Page } from '@playwright/test';
 import { prepare,recordLedger,ids,evidence } from './help-test-fixtures';
 import { snapshotFixture } from '../web/lib/orafo/fixtures';
@@ -9,6 +9,29 @@ const raw='邮票🎬\r\n留给你。\r尾声。';
 const region=(p:Page)=>p.getByRole('region',{name:'人工局部改稿比较',exact:true});
 const form=(p:Page)=>p.getByRole('region',{name:'情绪创作工作区',exact:true});
 const ledgers=new WeakMap<Page,Awaited<ReturnType<typeof prepare>>['ledger']>();
+
+test('剪贴板拒绝后人工选择与下载保留原候选的实际CRLF',async({page})=>{
+  await fixture(page);await open(page);await start(page);const r=region(page);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new DOMException('fixture denied','NotAllowedError');}}}));
+  await r.getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(r.getByRole('region',{name:'逐字修改差异'})).toBeVisible();
+  await r.getByRole('button',{name:'复制待审候选',exact:true}).click();await expect(r.getByRole('button',{name:'下载待审候选文本',exact:true})).toBeVisible();
+  await r.getByRole('button',{name:'选择候选并手动复制',exact:true}).click();
+  await expect(r).toHaveAttribute('aria-busy','false');
+  expect(await r.getByLabel('手输待审候选',{exact:true}).evaluate((node:HTMLTextAreaElement)=>node.value.slice(node.selectionStart,node.selectionEnd))).toBe(raw.replace(/\r\n|\r/g,'\n'));
+  const downloaded=page.waitForEvent('download');await r.getByRole('button',{name:'下载待审候选文本',exact:true}).click();const download=await downloaded;
+  expect(await readFile((await download.path())!)).toEqual(Buffer.from(raw,'utf8'));
+  await expect(r.getByLabel('手输待审候选',{exact:true})).toHaveValue(raw.replace(/\r\n|\r/g,'\n'));
+});
+
+test('复制替代下载等待内ABA和撤权均阻断导出且保留候选',async({page})=>{
+  const f=await fixture(page);await open(page);await start(page);const r=region(page),input=r.getByLabel('手输待审候选',{exact:true});await input.fill('候选A');
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new DOMException('fixture denied','NotAllowedError');}}}));
+  async function enableFallback(){await r.getByRole('button',{name:'比较当前修改',exact:true}).click();await expect(r.getByRole('region',{name:'逐字修改差异'})).toBeVisible();await r.getByRole('button',{name:'复制待审候选',exact:true}).click();await expect(r.getByRole('button',{name:'下载待审候选文本',exact:true})).toBeVisible();}
+  await enableFallback();let downloads=0;page.on('download',()=>{downloads++;});
+  const gate=f.delayNextSnapshot();await r.getByRole('button',{name:'下载待审候选文本',exact:true}).click();await gate.started;await input.fill('中途输入B');await input.fill('候选A');gate.release();await gate.completed;
+  await expect(r).toHaveAttribute('aria-busy','false');await expect(input).toHaveValue('候选A');expect(downloads).toBe(0);await expect(r.getByRole('button',{name:'下载待审候选文本',exact:true})).toHaveCount(0);
+  await enableFallback();f.revokeRead();await r.getByRole('button',{name:'下载待审候选文本',exact:true}).click();await expect(r.getByRole('alert')).toBeVisible();await expect(r).toHaveAttribute('aria-busy','false');await expect(input).toHaveValue('候选A');expect(downloads).toBe(0);
+});
 
 for(const action of ['compare','copy','start','locate'] as const)test(`编辑ABA后旧${action}结果不认领新输入`,async({page,context})=>{
   const f=await fixture(page);await context.grantPermissions(['clipboard-read','clipboard-write']);await open(page);await start(page);
@@ -58,6 +81,15 @@ async function fixture(page:Page,kind:'entity'|'raw'|'multi'='entity',sourceText
   snapshot.entities=snapshot.entities.filter(x=>x.id!==note);snapshot.entities.push({id:note,type:'note',title:'创作意图与关键节拍',content:JSON.stringify(design),properties:{tags:['orafo:emotion-design:v1']},revision:3});
   const f=await prepare(page,{snapshot,project:true,savedDraft:''});ledgers.set(page,f.ledger);
   let epoch='1', session=f.session, bootstrapStatus=200, readStatus=200;
+  // This test explicitly changes the authority's data epoch. Its new empty
+  // draft realm must be registered too; every other read/write remains denied.
+  await page.route('**/api/v1/cache/drafts?*',route=>{
+    const url=new URL(route.request().url()),query=url.searchParams,kind=query.get('kind');
+    if(epoch!=='2'||query.get('dataEpoch')!=='2')return route.fallback();
+    const expected=kind==='personal'?['authorityId','dataEpoch','kind']:['authorityId','dataEpoch','kind','projectId','branchId','targetObjectId'];
+    const valid=route.request().method()==='GET'&&query.get('authorityId')==='df417fb5-0d37-482d-851f-991adbf98511'&&[...query.keys()].length===expected.length&&expected.every(key=>query.has(key))&&(kind==='personal'||kind==='node'&&query.get('projectId')===ids.project&&query.get('branchId')===ids.branch&&f.snapshot.entities.some(entity=>entity.id===query.get('targetObjectId')));
+    if(!valid)return route.fallback();f.ledger.reads.push(url.pathname+url.search);return route.fulfill({json:{draft:null}});
+  });
   await page.route(`**/api/v1/projects/${ids.project}*`,route=>{const url=new URL(route.request().url());if(url.pathname!==`/api/v1/projects/${ids.project}` || route.request().method()!=='GET' || readStatus===200)return route.fallback();f.ledger.reads.push(url.pathname+url.search);return route.fulfill({status:readStatus,json:{code:'forbidden',message:'fixture revoked read'}});});
   await page.route('**/api/v1/cache/bootstrap',route=>{f.ledger.reads.push('/api/v1/cache/bootstrap');return route.fulfill({status:bootstrapStatus,json:bootstrapStatus===200?{schemaVersion:1,authorityId:'df417fb5-0d37-482d-851f-991adbf98511',dataEpoch:epoch,accessEpoch:'1',workspaceId:session.workspace.id,actorId:session.user.id,serverTime:'2026-10-25T00:00:00Z'}:{code:'unavailable',message:'test fixture unavailable'}});});
   return {...f,setSession(next:typeof session){session=next;f.setSession(next);},changeEpoch(){epoch='2';},unavailable(){bootstrapStatus=503;},revokeRead(){readStatus=403;},mutateNote(){ const row=f.snapshot.entities.find(x=>x.id===note)!; row.revision++; }};

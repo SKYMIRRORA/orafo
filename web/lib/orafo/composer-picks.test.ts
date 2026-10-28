@@ -5,10 +5,11 @@ import { applySkillInstruction, clearComposerModels, composerGeneration, filterC
 afterEach(() => { clearComposerModels(); });
 
 describe("composer picks", () => {
-  it("keeps manual generation as the only permission that can run", () => {
+  it("offers only an explicitly quoted bounded image plan from automatic mode", () => {
     expect(composerGeneration.manual.title).toBe("手动生成");
-    expect(composerGeneration.automatic.enabled).toBe(false);
-    expect(composerGeneration.automatic.detail).toContain("尚未接入");
+    expect(composerGeneration.automatic.enabled).toBe(true);
+    expect(composerGeneration.automatic.detail).toContain("先批准完整总报价");
+    expect(composerGeneration.automatic.detail).toContain("未知暂停");
   });
 
   it("reads image and video choices and drops blank ids", () => {

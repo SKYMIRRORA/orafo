@@ -568,6 +568,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assets/trash/status": {
+        parameters: {
+            query: {
+                ids: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read recycle classification for 1 to 100 requested original identities, never scan or mutate unrelated originals */
+        get: {
+            parameters: {
+                query: {
+                    ids: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            states: components["schemas"]["AssetTrashState"][];
+                            /** Format: uuid */
+                            workspaceId: string;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assets/{assetID}/file": {
         parameters: {
             query?: never;
@@ -1047,6 +1100,132 @@ export interface paths {
             };
         };
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/authoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read personal authoring preferences, private skills and plugin declarations
+         * @description Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private current record or original request receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            plugins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"][] | null;
+                            preferences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"];
+                            /** Format: int64 */
+                            revision: number;
+                            skills: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"][] | null;
+                        };
+                    };
+                };
+                /** @description Invalid fields, code or declared limits */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current actor browser authority or owner/developer issuer authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /**
+         * Save private authoring document using expectedRevision CAS
+         * @description Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: int64 */
+                        expectedRevision: number;
+                        plugins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"][] | null;
+                        preferences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"];
+                        skills: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"][] | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private current record or original request receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            plugins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"][] | null;
+                            preferences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"];
+                            /** Format: int64 */
+                            revision: number;
+                            skills: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"][] | null;
+                        };
+                    };
+                };
+                /** @description Invalid fields, code or declared limits */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current actor browser authority or owner/developer issuer authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -2036,6 +2215,344 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/security/commands/{requestID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read own original security command receipt without retrying a mutation
+         * @description Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    requestID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private sessions or original security receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            kind: string;
+                            requestId: string;
+                            /** Format: int64 */
+                            revokedSessions: number;
+                        };
+                    };
+                };
+                /** @description Invalid body or current password mismatch; no credential change */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current browser session expired */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/actor/membership authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original result has not been confirmed; preserve its ID */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original command identity differs; preserve the original ID */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current password check throttled; original GET remains available */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/security/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify current password, change own credential and revoke other browser sessions atomically
+         * @description Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        currentPassword: string;
+                        newPassword: string;
+                        requestId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private sessions or original security receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            kind: string;
+                            requestId: string;
+                            /** Format: int64 */
+                            revokedSessions: number;
+                        };
+                    };
+                };
+                /** @description Invalid body or current password mismatch; no credential change */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current browser session expired */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/actor/membership authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original command identity differs; preserve the original ID */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current password check throttled; original GET remains available */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/security/revoke-sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke one or all other own browser sessions with original request ID
+         * @description Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        requestId: string;
+                        targetSessionId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private sessions or original security receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            kind: string;
+                            requestId: string;
+                            /** Format: int64 */
+                            revokedSessions: number;
+                        };
+                    };
+                };
+                /** @description Invalid body or current password mismatch; no credential change */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current browser session expired */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/actor/membership authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original command identity differs; preserve the original ID */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current password check throttled; original GET remains available */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/security/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List at most 100 own active browser sessions, marking current
+         * @description Current authenticated actor and live membership only, never bearer. Cookie writes require CSRF. Password change verifies the current bcrypt credential and keeps only the current browser session; the final password-login gate locks the same user and rechecks its previously verified hash. Passwords are never retained in command receipts. Original command GET is read-only; unknown results do not authorize a new ID. Session metadata has no cookie, CSRF, IP, device or password fields.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private sessions or original security receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            sessions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AccountSession"][] | null;
+                            truncated: boolean;
+                        };
+                    };
+                };
+                /** @description Invalid body or current password mismatch; no credential change */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current browser session expired */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Browser/actor/membership authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original command identity differs; preserve the original ID */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current password check throttled; original GET remains available */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/session": {
         parameters: {
             query?: never;
@@ -2522,7 +3039,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/billing/orders": {
+    "/billing/change-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owner reads a non-billable expiry change plan and whether its original subscription still matches */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            item: components["schemas"]["BillingChangeSchedule"] | null;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Owner saves or changes an expiry plan with original subscription end and schedule revision CAS. Does not create an order, reserve, renew or charge. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        active?: boolean;
+                        /** Format: date-time */
+                        expectedSubscriptionEndsAt: string;
+                        revision: number;
+                        /** @enum {string} */
+                        state?: "scheduled" | "ready" | "needs_review" | "cancelled";
+                        /** @enum {string} */
+                        targetCycle: "month" | "year";
+                        /** @enum {string} */
+                        targetTier: "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+                    };
+                };
+            };
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            item: components["schemas"]["BillingChangeSchedule"] | null;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/change-schedule/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -2530,6 +3140,99 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        put?: never;
+        /** Owner cancels only the saved expiry plan with revision CAS; current subscription and orders remain */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        active?: boolean;
+                        expectedSubscriptionEndsAt?: string;
+                        revision: number;
+                        state?: string;
+                        targetCycle?: string;
+                        targetTier?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            item: components["schemas"]["BillingChangeSchedule"] | null;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read 50 orders in the current workspace, keyset paged and searched by identifier or plan */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    q?: string;
+                    status?: "pending" | "paid" | "cancelled";
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BillingOrderPage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         put?: never;
         /**
          * Create an owner-only pending billing order; stable requestKey replays the original order, never fulfillment
@@ -2916,6 +3619,315 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/redemption-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Issue a workspace credit code (developer owner only; raw code once)
+         * @description Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: int64 */
+                        credits: number;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        /** Format: int64 */
+                        maxUses: number;
+                        requestId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private current record or original request receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            code?: string;
+                            /** Format: int64 */
+                            credits: number;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: int64 */
+                            maxUses: number;
+                            requestId: string;
+                            /** Format: int64 */
+                            uses: number;
+                        };
+                    };
+                };
+                /** @description Invalid fields, code or declared limits */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current actor browser authority or owner/developer issuer authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/redemption-codes/{requestID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read own original issuance metadata without redisclosing raw code
+         * @description Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    requestID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private current record or original request receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            code?: string;
+                            /** Format: int64 */
+                            credits: number;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: int64 */
+                            maxUses: number;
+                            requestId: string;
+                            /** Format: int64 */
+                            uses: number;
+                        };
+                    };
+                };
+                /** @description Invalid fields, code or declared limits */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current actor browser authority or owner/developer issuer authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original private request is not yet recorded */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/redemptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Redeem workspace code as current owner using original request ID
+         * @description Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        code: string;
+                        requestId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Private current record or original request receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: int64 */
+                            credits: number;
+                            requestId: string;
+                            status: string;
+                        };
+                    };
+                };
+                /** @description Invalid fields, code or declared limits */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current actor browser authority or owner/developer issuer authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/billing/redemptions/{requestID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read own original redemption receipt without new grant
+         * @description Private actor/workspace state. Cookie writes require CSRF. Skills and plugins are bounded declarations, not executable code or execution authority. Redemption codes are hashed at rest, workspace bound, expire, and are single-use per actor. Original request IDs are immutable; grants and receipts commit in one transaction. Raw code is returned only on first issuance, never by recovery.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    requestID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Private current record or original request receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** Format: int64 */
+                            credits: number;
+                            requestId: string;
+                            status: string;
+                        };
+                    };
+                };
+                /** @description Invalid fields, code or declared limits */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Current actor browser authority or owner/developer issuer authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original private request is not yet recorded */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Stale revision, mismatched original request, already consumed or expired code; no overwrite or duplicate grant */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9022,13 +10034,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Search current workspace memes; expiry is evaluated at read time; filters run before the 500-item limit */
+        /** Search current workspace memes with query-bound keyset cursor; expiry is evaluated at read time; filters run before the page limit */
         get: {
             parameters: {
                 query?: {
                     q?: string;
                     status?: "candidate" | "verified" | "expired" | "archived";
                     mechanism?: string;
+                    cursor?: string;
+                    limit?: number;
                 };
                 header?: never;
                 path?: never;
@@ -9687,7 +10701,10 @@ export interface paths {
     };
     "/messages": {
         parameters: {
-            query?: never;
+            query?: {
+                before?: string;
+                q?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9695,7 +10712,10 @@ export interface paths {
         /** List messages currently visible to this member. Pinned first, then newest. At most 100. */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    before?: string;
+                    q?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -9726,7 +10746,10 @@ export interface paths {
         /** Owner creates a message. Optional clientRequestId replays the same normalized request and returns the original message; changed content returns idempotency_conflict. */
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    before?: string;
+                    q?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -9765,7 +10788,10 @@ export interface paths {
     };
     "/messages/manage": {
         parameters: {
-            query?: never;
+            query?: {
+                before?: string;
+                q?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -9773,7 +10799,10 @@ export interface paths {
         /** Owner lists drafts, scheduled, current, expired and archived messages without reader identities */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    before?: string;
+                    q?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -9851,6 +10880,55 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/requests/{clientRequestId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clientRequestId: string;
+            };
+            cookie?: never;
+        };
+        /** Owner reads this author original message create receipt by frozen clientRequestId; never recreate or publish */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    clientRequestId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10086,6 +11164,55 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/messages/{id}/recovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** Owner reads one persisted original message status without scheduled publication reconciliation */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PlatformManagedMessage"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -39043,6 +40170,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectID}/spending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read exact settled, held and released credits attributed by persisted Runtime attempt and transcription operation IDs; active browser membership only; no estimate, dispatch or ledger write */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current attributable project ledger totals; held is not settled */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectSpending"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectID}/story-method/admissions/{invocationID}": {
         parameters: {
             query?: never;
@@ -61910,12 +63075,48 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Owner saves workspace contact addresses with revision CAS. Empty values disable links; no email is sent. */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SupportContact"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportContact"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/support/feedback": {
         parameters: {
-            query?: never;
+            query?: {
+                before?: string;
+                q?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -61923,7 +63124,10 @@ export interface paths {
         /** List own latest 100 feedback requests in this workspace */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    before?: string;
+                    q?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -61954,7 +63158,10 @@ export interface paths {
         /** Submit own feedback; same member/requestId and same normalized fields return original receipt. Different fields conflict. Read tokens are refused. */
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    before?: string;
+                    q?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -62002,7 +63209,10 @@ export interface paths {
     };
     "/support/feedback/manage": {
         parameters: {
-            query?: never;
+            query?: {
+                before?: string;
+                q?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -62010,7 +63220,10 @@ export interface paths {
         /** Owner reads latest 100 feedback requests within this workspace */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    before?: string;
+                    q?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -62024,6 +63237,104 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["SupportFeedbackList"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback/processing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Owner records processing status and an in-product reply. Original receipt body stays immutable. Same operationId replays only identical content. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SupportProcessingInput"];
+                };
+            };
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportProcessing"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback/processing/{operationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                operationId: string;
+            };
+            cookie?: never;
+        };
+        /** Owner reads the original processing receipt, never resubmitting */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    operationId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportProcessing"];
                     };
                 };
                 /** @description Structured error */
@@ -62088,6 +63399,108 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/support/feedback/{feedbackID}/followups": {
+        parameters: {
+            query?: {
+                operationId?: string;
+            };
+            header?: never;
+            path: {
+                feedbackID: string;
+            };
+            cookie?: never;
+        };
+        /** Original author or workspace owner reads latest 100 followups, or one exact original operation receipt */
+        get: {
+            parameters: {
+                query?: {
+                    operationId?: string;
+                };
+                header?: never;
+                path: {
+                    feedbackID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["SupportFollowup"][];
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Original author or owner appends explicit supplementary text. Same original operation and bytes return one receipt; no files or email are sent. */
+        post: {
+            parameters: {
+                query?: {
+                    operationId?: string;
+                };
+                header?: never;
+                path: {
+                    feedbackID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        actorId?: string;
+                        body: string;
+                        /** Format: date-time */
+                        createdAt?: string;
+                        /** Format: uuid */
+                        feedbackId: string;
+                        /** Format: uuid */
+                        operationId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupportFollowup"];
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -62253,6 +63666,59 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/uploads/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read 50 of this member's uploads across current and old branches, optionally archived. Read-only inspection, no completion reconciliation. */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                    q?: string;
+                    projectId?: string;
+                    scope?: "active" | "archived" | "all";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Current authorized result. No external message or payment is dispatched. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["UploadHistoryItem"][];
+                            nextCursor: string;
+                        };
+                    };
+                };
+                /** @description Structured error */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -64972,6 +66438,18 @@ export interface components {
             /** Format: int64 */
             transcriptionPer10Min: number;
         };
+        BillingChangeSchedule: {
+            active: boolean;
+            /** Format: date-time */
+            expectedSubscriptionEndsAt: string;
+            revision: number;
+            /** @enum {string} */
+            state: "scheduled" | "ready" | "needs_review" | "cancelled";
+            /** @enum {string} */
+            targetCycle: "month" | "year";
+            /** @enum {string} */
+            targetTier: "chenghuai" | "yishi" | "yufeng" | "lingxu" | "yuhua";
+        };
         BillingOrder: {
             /** Format: int64 */
             amountFen: number;
@@ -64992,6 +66470,10 @@ export interface components {
             checkoutUrl: string;
             /** Format: uuid */
             id: string;
+        };
+        BillingOrderPage: {
+            items: components["schemas"]["BillingOrder"][];
+            nextCursor: string;
         };
         BillingPaymentWebhook: {
             /** Format: int64 */
@@ -86483,6 +87965,8 @@ export interface components {
         KnowledgeMemes: {
             automation: components["schemas"]["MemeAutomation"];
             items: components["schemas"]["KnowledgeMeme"][];
+            nextCursor?: string;
+            pageSize?: number;
             refresh: components["schemas"]["MemeRefreshStatus"];
             sources: components["schemas"]["MemeFeedStatus"][];
             truncated: boolean;
@@ -94599,6 +96083,8 @@ export interface components {
         };
         PlatformInbox: {
             items: components["schemas"]["PlatformInboxItem"][];
+            /** Format: uuid */
+            nextCursor?: string;
             truncated: boolean;
             unread: number;
         };
@@ -94661,6 +96147,8 @@ export interface components {
         };
         PlatformManagedMessages: {
             items: components["schemas"]["PlatformManagedMessage"][];
+            /** Format: uuid */
+            nextCursor?: string;
             readers: number;
             truncated: boolean;
         };
@@ -101241,6 +102729,22 @@ export interface components {
             size: number;
             /** Format: int64 */
             width: number;
+        };
+        ProjectSpending: {
+            /** Format: date-time */
+            asOf: string;
+            /** Format: int64 */
+            heldCredits: number;
+            /** Format: int64 */
+            operations: number;
+            /** Format: uuid */
+            projectId: string;
+            /** Format: int64 */
+            releasedCredits: number;
+            /** @constant */
+            scope: "runtime-attempts-and-transcription";
+            /** Format: int64 */
+            settledCredits: number;
         };
         ProjectTeamCommand: {
             /** @enum {string} */
@@ -130695,6 +132199,25 @@ export interface components {
             issues: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Issue"][] | null;
             valid: boolean;
         };
+        RuntimeWorkflowSource_orafo_internal_data_AccountSecurityReceipt: {
+            kind: string;
+            requestId: string;
+            /** Format: int64 */
+            revokedSessions: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AccountSession: {
+            /** Format: date-time */
+            createdAt: string;
+            current: boolean;
+            /** Format: date-time */
+            expiresAt: string;
+            id: string;
+            workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AccountSessions: {
+            sessions: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AccountSession"][] | null;
+            truncated: boolean;
+        };
         RuntimeWorkflowSource_orafo_internal_data_AssetVerificationReceipt: {
             authorityId: string;
             coverage: string;
@@ -130718,6 +132241,36 @@ export interface components {
             dataEpoch: string;
             receiptId: string;
             workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AuthoringDocument: {
+            plugins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"][] | null;
+            preferences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"];
+            /** Format: int64 */
+            revision: number;
+            skills: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences: {
+            projectBudgets?: {
+                [key: string]: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AuthoringProjectBudget"];
+            } | null;
+            theme: string;
+            watermark: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AuthoringWatermark"];
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AuthoringProjectBudget: {
+            enabled: boolean;
+            /** Format: int64 */
+            threshold: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_AuthoringWatermark: {
+            enabled: boolean;
+            opacity: number;
+            position: string;
+            text: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_ChangeOwnPassword: {
+            currentPassword: string;
+            newPassword: string;
+            requestId: string;
         };
         RuntimeWorkflowSource_orafo_internal_data_CharacterMethodMediaSourceV1: {
             digest: string;
@@ -130812,6 +132365,19 @@ export interface components {
             toolName: string;
             /** Format: int64 */
             toolVersion: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_CreditRedemptionReceipt: {
+            /** Format: int64 */
+            credits: number;
+            requestId: string;
+            status: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin: {
+            id: string;
+            instructions: string;
+            name: string;
+            toolId: string;
+            version: string;
         };
         RuntimeWorkflowSource_orafo_internal_data_DramaDirectorAdoption: {
             commandId: string;
@@ -130908,6 +132474,15 @@ export interface components {
             sourceDigest: string;
             writer: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanArtifactPin"];
         };
+        RuntimeWorkflowSource_orafo_internal_data_IssueRedemptionCode: {
+            /** Format: int64 */
+            credits: number;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: int64 */
+            maxUses: number;
+            requestId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_data_KnowledgeReference: {
             documentDigest: string;
             knowledgeId: string;
@@ -130916,6 +132491,11 @@ export interface components {
             permissionRevision: number;
             /** Format: int64 */
             revision: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill: {
+            id: string;
+            instruction: string;
+            name: string;
         };
         RuntimeWorkflowSource_orafo_internal_data_PropAssetOrigin: {
             assetId: string;
@@ -130937,6 +132517,33 @@ export interface components {
             /** Format: int64 */
             sourceTakeRevision: number;
             sourceTakeStatus: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_RedeemCredits: {
+            code: string;
+            requestId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_RedemptionCodeReceipt: {
+            code?: string;
+            /** Format: int64 */
+            credits: number;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: int64 */
+            maxUses: number;
+            requestId: string;
+            /** Format: int64 */
+            uses: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_RevokeOwnSessions: {
+            requestId: string;
+            targetSessionId?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_data_SaveAuthoringDocument: {
+            /** Format: int64 */
+            expectedRevision: number;
+            plugins: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DeclarativeAuthoringPlugin"][] | null;
+            preferences: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_AuthoringPreferences"];
+            skills: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_PrivateAuthoringSkill"][] | null;
         };
         RuntimeWorkflowSource_orafo_internal_data_SaveModelMetadataInput: {
             commandId: string;
@@ -145580,6 +147187,7 @@ export interface components {
         SupportContact: {
             businessEmail: string;
             email: string;
+            revision: number;
         };
         SupportFeedback: {
             body: string;
@@ -145590,6 +147198,7 @@ export interface components {
             createdAt: string;
             /** Format: uuid */
             id: string;
+            processing?: components["schemas"]["SupportProcessing"];
             /** Format: uuid */
             projectId?: string;
             /** Format: uuid */
@@ -145613,10 +147222,45 @@ export interface components {
         };
         SupportFeedbackList: {
             items: components["schemas"]["SupportFeedback"][];
+            /** Format: uuid */
+            nextCursor?: string;
             truncated: boolean;
         };
         SupportFeedbackReceipt: {
             item: components["schemas"]["SupportFeedback"];
+        };
+        SupportFollowup: {
+            /** Format: uuid */
+            actorId: string;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            feedbackId: string;
+            /** Format: uuid */
+            operationId: string;
+        };
+        SupportProcessing: {
+            /** Format: uuid */
+            feedbackId: string;
+            /** Format: uuid */
+            operationId: string;
+            reply: string;
+            revision: number;
+            /** @enum {string} */
+            state: "received" | "processing" | "needs_information" | "resolved";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupportProcessingInput: {
+            expectedRevision: number;
+            /** Format: uuid */
+            feedbackId: string;
+            /** Format: uuid */
+            operationId: string;
+            reply: string;
+            /** @enum {string} */
+            state: "received" | "processing" | "needs_information" | "resolved";
         };
         Take: {
             /** Format: uuid */
@@ -146081,6 +147725,51 @@ export interface components {
             branchId: string;
             operationId: string;
             videoAssetId: string;
+        };
+        UploadHistoryItem: {
+            /** Format: uuid */
+            branchId: string;
+            /** Format: int64 */
+            chunkSize: number;
+            createdAt: string;
+            /** Format: uuid */
+            entityId?: string;
+            errorCode?: string;
+            errorMessage?: string;
+            expiresAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            importBatchId?: string;
+            /** Format: uuid */
+            importBatchItemId?: string;
+            /** @enum {string} */
+            kind: "image" | "audio" | "video" | "text" | "brand-svg";
+            mimeType: string;
+            name: string;
+            parts: {
+                /** Format: int64 */
+                part: number;
+                sha256: string;
+                /** Format: int64 */
+                size: number;
+            }[];
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            projectStatus: string;
+            /** Format: int64 */
+            receivedBytes: number;
+            relativePath?: string;
+            result?: {
+                asset: components["schemas"]["Asset"];
+                take: components["schemas"]["Take"];
+            };
+            sha256: string;
+            size: number;
+            /** @enum {string} */
+            state: "uploading" | "checking" | "completed" | "failed" | "cancelled" | "expired";
+            updatedAt: string;
         };
         UploadInput: {
             /** Format: uuid */

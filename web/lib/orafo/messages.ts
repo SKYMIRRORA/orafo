@@ -272,19 +272,23 @@ function list<T>(value: unknown, read: (item: unknown) => T | null) {
 }
 
 export const platformMessages = {
-  inbox: async () => {
-    const data = await api.request<{ items?: unknown; unread?: unknown; truncated?: unknown }>("GET", "/messages");
-    return { items: list(data, readInboxMessage), unread: typeof data.unread === "number" ? data.unread : 0, truncated: data.truncated === true };
+  inbox: async (options:{before?:string;q?:string}={}) => {
+    const query=new URLSearchParams();if(options.before)query.set('before',options.before);if(options.q)query.set('q',options.q);
+    const data = await api.request<{ items?: unknown; unread?: unknown; truncated?: unknown;nextCursor?:unknown }>("GET", "/messages"+(query.size?'?'+query.toString():''));
+    return { items: list(data, readInboxMessage), unread: typeof data.unread === "number" ? data.unread : 0, truncated: data.truncated === true, nextCursor: typeof data.nextCursor==='string'?data.nextCursor:'' };
   },
   unread: async () => {
     const data = await api.request<{ count?: unknown }>("GET", "/messages/unread");
     return typeof data.count === "number" ? data.count : 0;
   },
   read: (ids: string[]) => api.request<{ unread: number }>("POST", "/messages/read", { ids }),
-  manage: async () => {
-    const data = await api.request<{ items?: unknown; readers?: unknown; truncated?: unknown }>("GET", "/messages/manage");
-    return { items: list(data, readManagedMessage), readers: typeof data.readers === "number" ? data.readers : 0, truncated: data.truncated === true };
+  manage: async (options:{before?:string;q?:string}={}) => {
+    const query=new URLSearchParams();if(options.before)query.set('before',options.before);if(options.q)query.set('q',options.q);
+    const data = await api.request<{ items?: unknown; readers?: unknown; truncated?: unknown;nextCursor?:unknown }>("GET", "/messages/manage"+(query.size?'?'+query.toString():''));
+    return { items: list(data, readManagedMessage), readers: typeof data.readers === "number" ? data.readers : 0, truncated: data.truncated === true, nextCursor: typeof data.nextCursor==='string'?data.nextCursor:'' };
   },
+  recover: async (clientRequestId:string) => readManagedMessage(await api.request("GET",`/messages/requests/${encodeURIComponent(clientRequestId)}`)),
+  recoverOriginal: async (id:string) => readManagedMessage(await api.request("GET",`/messages/${encodeURIComponent(id)}/recovery`)),
   get: async (id: string) => readManagedMessage(await api.request("GET", `/messages/${id}`)),
   create: async (draft: MessageDraft, clientRequestId?: string) => readManagedMessage(await api.request("POST", "/messages", { ...wireDraft(draft), ...(clientRequestId ? { clientRequestId } : {}) })),
   update: async (id: string, expectedRevision: number, draft: MessageDraft) => {

@@ -1,3 +1,4 @@
+import {useOriginalReadRecovery} from '@/lib/orafo/use-original-read-recovery';
 "use client";
 import { FunctionHelp } from './function-help';
 
@@ -278,6 +279,8 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const [managedFilter, setManagedFilter] = useState<ManagedFilter>("all");
   const [managedState, setManagedState] = useState<"loading" | "ready" | "error">("loading");
   const [managedTruncated, setManagedTruncated] = useState(false);
+  const [inboxCursor,setInboxCursor]=useState(''),[sentCursor,setSentCursor]=useState(''),[moreBusy,setMoreBusy]=useState(false);
+  const [searchQuery,setSearchQuery]=useState('');
   const [totalUnread, setTotalUnread] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [pending, setPending] = useState<(() => void) | null>(null);
@@ -321,17 +324,17 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const load = useCallback(async () => {
     const version = ++request.current;
     setRefreshing(true);
-    const inbox = platformMessages.inbox().then(data => {
+    const inbox = platformMessages.inbox({q:searchQuery}).then(data => {
       if (version !== request.current) return;
-      setItems(data.items); setTotalUnread(data.unread); setTruncated(data.truncated); setState("ready");
+      setItems(data.items); setTotalUnread(data.unread); setTruncated(data.truncated);setInboxCursor(data.nextCursor); setState("ready");
     }).catch(() => { if (version === request.current) setState("error"); });
-    const sent = owner ? platformMessages.manage().then(data => {
+    const sent = owner ? platformMessages.manage({q:searchQuery}).then(data => {
       if (version !== request.current) return;
-      setManaged(data.items); setReaders(data.readers); setManagedTruncated(data.truncated); setManagedState("ready");
+      setManaged(data.items); setReaders(data.readers); setManagedTruncated(data.truncated);setSentCursor(data.nextCursor); setManagedState("ready");
     }).catch(() => { if (version === request.current) setManagedState("error"); }) : Promise.resolve();
     await Promise.allSettled([inbox, sent]);
     if (version === request.current) setRefreshing(false);
-  }, [owner, frame]);
+  }, [owner, frame,searchQuery]);
 
   useEffect(() => {
     void load();
@@ -349,6 +352,11 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
 
+  async function loadEarlier(){
+    const cursor=pane==='inbox'?inboxCursor:sentCursor;if(!cursor||moreBusy)return;
+    const version=request.current;setMoreBusy(true);
+    try{if(pane==='inbox'){const result=await platformMessages.inbox({before:cursor,q:searchQuery});if(version!==request.current)return;setItems(old=>[...old,...result.items.filter(item=>!old.some(row=>row.id===item.id))]);setInboxCursor(result.nextCursor);setTruncated(result.truncated)}else{const result=await platformMessages.manage({before:cursor,q:searchQuery});if(version!==request.current)return;setManaged(old=>[...old,...result.items.filter(item=>!old.some(row=>row.id===item.id))]);setSentCursor(result.nextCursor);setManagedTruncated(result.truncated)}}catch{if(version===request.current)setNotice('更早消息未读到，现有内容保留，请重试。')}finally{setMoreBusy(false)}
+  }
   const source = pane === "inbox" || !owner ? items : managed.filter(item => managedFilter === "all" || item.status === managedFilter);
   const search = query.trim().toLocaleLowerCase();
   const visible = filterInbox(source, filter).filter(item =>
@@ -434,12 +442,12 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
     const submittedDraft = messageComposeDraftForWrite(localDraft, unresolved);
     setBusy(true); setNotice("");
     try {
-      const found = unresolved.kind === "create" ? await platformMessages.create(unresolved.draft, unresolved.clientRequestId) : await platformMessages.get(unresolved.id!);
+      const found = unresolved.kind === "create" ? await platformMessages.recover(unresolved.clientRequestId!) : await platformMessages.recoverOriginal(unresolved.id!);
       if (!isCurrent()) return;
       if (!found) throw new Error("原消息暂时无法核对");
       setDirectMessage(found);
       clearWrite();
-      if (unresolved.kind === "update" && !sameMessageDraft(found, unresolved.draft)) {
+      if ((unresolved.kind === "update"||unresolved.kind === "create") && !sameMessageDraft(found, unresolved.draft)) {
         const draft = { ...unresolved.draft, startsAt: toMessageInputValue(unresolved.draft.startsAt), endsAt: toMessageInputValue(unresolved.draft.endsAt) };
         initialDraft.current = JSON.stringify(draftFrom(found));
         retainCompose({ id: found.id, revision: found.revision, status: found.status, timeLocked: found.status === "published" && Boolean(found.startsAt && Date.parse(found.startsAt) <= Date.now()), draft });
@@ -449,9 +457,10 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
         setCompose(null); afterPublish(found);
         setNotice(unresolved.kind === "create" && found.status === "draft" ? "已找回原草稿。请检查内容，再明确发布。" : unresolved.kind === "publish" && found.status === "draft" ? "原消息仍是草稿，没有重复发布。请检查后再次确认发布。" : "已找回原消息的当前状态，没有再次创建或发布。");
       }
-      notifyMessagesChanged();
+      setManaged(old => old.some(item => item.id === found.id) ? old.map(item => item.id === found.id ? found : item) : [found, ...old]);
+      setItems(old => old.flatMap(item => item.id === found.id ? found.status === "published" ? [found] : [] : [item]));
     } catch (error) { if (isCurrent()) setNotice(`原提交仍待核对：${messageError(error)}。请保留当前页面，恢复连接后再次核对。`); }
-    finally { if (isCurrent()) { await load(); if (isCurrent()) setBusy(false); } }
+    finally { if (isCurrent()) setBusy(false); }
   }
 
   async function save(publish: boolean) {
@@ -548,6 +557,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
   const empty = currentState === "ready" && !source.length && !restricted;
   const publicationStart = publishing ? "draft" in publishing ? publishing.draft.startsAt : publishing.startsAt : "";
   const publicationScheduled = Boolean(publicationStart && Date.parse(publicationStart) > Date.now());
+  useOriginalReadRecovery(unresolved?`${namespace}:${unresolved.clientRequestId||unresolved.id}:${unresolved.kind}`:null,recoverWrite);
   return (
     <section className="platform-messages account-card-surface">
       <header className="platform-message-heading account-surface-hero">
@@ -577,7 +587,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
           <aside className="platform-message-list account-surface-card" aria-label="消息列表">
             <div className="platform-message-list-controls">
               <div className="platform-message-search"><Search size={16} /><input aria-label="搜索消息" placeholder="搜索标题、内容或模型" value={query} onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="清空搜索" onClick={() => setQuery("")}><X size={14} /></button>}</div>
-              <div className="platform-message-filters" role="group" aria-label="消息类型筛选">
+              <form className="platform-message-server-search" onSubmit={event=>{event.preventDefault();setSearchQuery(query.trim())}}><button type="submit">在全部消息中搜索</button>{searchQuery&&<button type="button" onClick={()=>{setSearchQuery('');setQuery('')}}>清除全部搜索</button>}</form><div className="platform-message-filters" role="group" aria-label="消息类型筛选">
                 {filters.filter(item => item.id !== "unread").map(item => <button type="button" key={item.id} aria-pressed={filter === item.id} disabled={busy} onClick={() => { setFilter(item.id); setSelectedId(null); }}>{item.label}</button>)}
               </div>
               {pane === "sent" && <div className="platform-message-status-filter"><label htmlFor="message-status">发布状态</label><select id="message-status" value={managedFilter} disabled={busy} onChange={event => { setManagedFilter(event.target.value as ManagedFilter); setSelectedId(null); }}><option value="all">全部状态</option><option value="draft">草稿</option><option value="published">已发布 / 定时</option><option value="archived">已归档</option></select></div>}
@@ -597,7 +607,7 @@ export default function PlatformMessages({ owner, developer = false, onOpen, ass
                   <strong>{item.title}</strong><small>{item.summary}</small><span className="platform-message-row-bottom">{item.subject === "model" && item.modelId ? catalogLabel(item.modelId) : item.subject === "membership" ? "会员与积分" : "ORAFO 工作室"}<ChevronRight size={13} /></span>
                 </button>;
               })}
-              {(pane === "inbox" ? truncated : managedTruncated) && <p className="platform-message-note">仅显示最近消息。还有更早的记录未列出。</p>}
+              {(pane === "inbox" ? truncated : managedTruncated) && <p className="platform-message-note">还有更早的匹配记录未列出。{(pane==='inbox'?inboxCursor:sentCursor)&&<button type="button" disabled={moreBusy} onClick={()=>void loadEarlier()}>{moreBusy?'正在读取…':'加载更早消息'}</button>}</p>}
             </div>
             <div className="platform-message-list-footer"><span className="platform-message-live-dot" />仅工作室内消息<span>每分钟更新</span></div>
           </aside>

@@ -105,8 +105,12 @@ func FeedStatuses() []data.MemeFeedStatus {
 	return out
 }
 
-func (s *Service) List(ctx context.Context, p data.Principal, q, status, mechanism string) (data.KnowledgeMemes, error) {
-	out, e := s.Store.KnowledgeMemes(ctx, p, q, status, mechanism)
+func (s *Service) List(ctx context.Context, p data.Principal, q, status, mechanism string, paging ...data.KnowledgeMemePage) (data.KnowledgeMemes, error) {
+	page := data.KnowledgeMemePage{Limit: 500}
+	if len(paging) > 0 {
+		page = paging[0]
+	}
+	out, e := s.Store.KnowledgeMemesPage(ctx, p, q, status, mechanism, page)
 	if e != nil {
 		return out, e
 	}

@@ -59,12 +59,88 @@ func supportContactEmail(value string) string {
 func (s *Server) registerSupportFeedback(r chi.Router) {
 	r.Get("/support/contact", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "private, no-store")
-		respond(w, 200, domain.Row{"email": supportContactEmail(os.Getenv("ORAFO_SUPPORT_EMAIL")), "businessEmail": supportContactEmail(os.Getenv("ORAFO_BUSINESS_EMAIL"))})
+		p, _ := Principal(r)
+		channels, e := s.Store.SupportChannels(r.Context(), p)
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		if channels.Revision == 0 {
+			channels.Email = supportContactEmail(os.Getenv("ORAFO_SUPPORT_EMAIL"))
+			channels.BusinessEmail = supportContactEmail(os.Getenv("ORAFO_BUSINESS_EMAIL"))
+		}
+		respond(w, 200, channels)
+	})
+	r.Patch("/support/contact", func(w http.ResponseWriter, r *http.Request) {
+		var in data.SupportChannels
+		if !messageDecode(w, r, &in, "email", "businessEmail", "revision") {
+			return
+		}
+		p, _ := Principal(r)
+		out, e := s.Store.SaveSupportChannels(r.Context(), p, in)
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
+	})
+	r.Post("/support/feedback/processing", func(w http.ResponseWriter, r *http.Request) {
+		var in data.SupportProgressInput
+		if !messageDecode(w, r, &in, "operationId", "feedbackId", "expectedRevision", "state", "reply") {
+			return
+		}
+		p, _ := Principal(r)
+		out, e := s.Store.SaveSupportProgress(r.Context(), p, in)
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
+	})
+	r.Get("/support/feedback/processing/{operationId}", func(w http.ResponseWriter, r *http.Request) {
+		p, _ := Principal(r)
+		out, e := s.Store.ReadSupportProgress(r.Context(), p, chi.URLParam(r, "operationId"))
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
+	})
+	r.Get("/support/feedback/{feedbackID}/followups", func(w http.ResponseWriter, r *http.Request) {
+		p, _ := Principal(r)
+		out, e := s.Store.SupportFollowups(r.Context(), p, chi.URLParam(r, "feedbackID"), r.URL.Query().Get("operationId"))
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, domain.Row{"items": out})
+	})
+	r.Post("/support/feedback/{feedbackID}/followups", func(w http.ResponseWriter, r *http.Request) {
+		var in data.SupportFollowup
+		if !messageDecode(w, r, &in, "operationId", "feedbackId", "body") {
+			return
+		}
+		if in.FeedbackID != chi.URLParam(r, "feedbackID") {
+			fail(w, r, domain.E("invalid_argument", "原反馈身份不一致"))
+			return
+		}
+		p, _ := Principal(r)
+		out, e := s.Store.AddSupportFollowup(r.Context(), p, in)
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
 	})
 	list := func(manage bool) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			p, _ := Principal(r)
-			out, err := s.Store.ListSupportFeedback(r.Context(), p, manage)
+			out, err := s.Store.ListSupportFeedback(r.Context(), p, manage, data.ReadListQuery{BeforeID: r.URL.Query().Get("before"), Query: r.URL.Query().Get("q")})
 			if err != nil {
 				fail(w, r, err)
 				return

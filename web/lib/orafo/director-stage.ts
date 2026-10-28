@@ -1,3 +1,4 @@
+import {parseDirectorMesh,parseDirectorEnvironment,type DirectorMesh,type DirectorEnvironment} from './director-imports';
 export type Vec3 = { x: number; y: number; z: number };
 export type Pose = 'stand' | 'crouch' | 'face' | 'lookback' | 'walk' | 'watch' | 'sit' | 'kneel';
 export type ActorKind = 'figure' | 'box' | 'cylinder' | 'camera' | 'crowd';
@@ -6,6 +7,7 @@ export type DirectorPreset = 'blank' | 'duel' | 'line' | 'multi' | 'push';
 export type StageTool = 'move' | 'rotate' | 'scale' | 'path';
 
 export type Actor = {
+ mesh?:DirectorMesh;
  id: string;
  name: string;
  kind: ActorKind;
@@ -27,6 +29,7 @@ export type StageGroup = { id: string; name: string; hidden: boolean };
 export type Orbit = { yaw: number; pitch: number; distance: number; target: Vec3 };
 
 export type Stage = {
+ environment?:DirectorEnvironment;
  id: string;
  name: string;
  actors: Actor[];
@@ -162,6 +165,7 @@ function actor(partial: Partial<Actor> & Pick<Actor, 'id' | 'name' | 'kind'>): A
   fov: partial.fov ?? 35,
   aim: partial.aim ?? add(position, v(0, 1.1, -2)),
   crowd: partial.crowd ?? (partial.kind === 'crowd' ? 4 : 1),
+  ...(partial.mesh?{mesh:partial.mesh}:{}),
  };
 }
 
@@ -603,9 +607,11 @@ export function selectionPivot(items: Actor[]): Vec3 {
 function parseActor(value: unknown): Actor | null {
  if (!value || typeof value !== 'object') return null;
  const item = value as Partial<Actor>;
+ const mesh=item.mesh===undefined?undefined:parseDirectorMesh(item.mesh);if(item.mesh!==undefined&&!mesh)return null;
  if (typeof item.id !== 'string' || typeof item.name !== 'string' || !kinds.has(item.kind as ActorKind)) return null;
  return actor({
   id: item.id,
+  ...(mesh?{mesh}:{}),
   name: item.name.slice(0, 24),
   kind: item.kind as ActorKind,
   color: typeof item.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(item.color) ? item.color : '#d7b59a',
@@ -625,9 +631,11 @@ function parseActor(value: unknown): Actor | null {
 export function parseStage(value: unknown): Stage | null {
  if (!value || typeof value !== 'object') return null;
  const item = value as Partial<Stage>;
+ const environment=item.environment===undefined?undefined:parseDirectorEnvironment(item.environment);if(item.environment!==undefined&&!environment)return null;
  if (typeof item.id !== 'string' || typeof item.name !== 'string' || !Array.isArray(item.actors)) return null;
  const actors = item.actors.map(parseActor).filter((entry): entry is Actor => !!entry);
- if (!actors.length) return null;
+ if (actors.length !== item.actors.length||actors.reduce((sum,item)=>sum+(item.mesh?.faces.length??0),0)>4000) return null;
+ if (!actors.length && (!Array.isArray(item.groups) || !Array.isArray(item.path) || !item.orbit || !ratios.has(item.ratio as StageRatio))) return null;
  const groups = Array.isArray(item.groups) ? item.groups.flatMap(group => {
   if (!group || typeof group !== 'object') return [];
   const entry = group as Partial<StageGroup>;
@@ -651,6 +659,7 @@ export function parseStage(value: unknown): Stage | null {
    target: vec(orbit.target, v(0, 0.9, 0)),
   },
   updatedAt: finite(item.updatedAt, 0),
+  ...(environment?{environment}:{}),
  };
 }
 

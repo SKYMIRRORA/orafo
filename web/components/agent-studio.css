@@ -1,4 +1,4 @@
-.agent-studio{--as-surface:#181818;--as-panel:#1f1f1f;--as-line:#313131;--as-text:#ededed;--as-muted:#a2a2a2;--as-accent:#b5d5c8;width:100%;min-width:0;padding-bottom:48px;color:var(--as-text);font:400 16px/24px var(--font-document),sans-serif}
+.agent-studio{--as-surface:var(--surface,#181818);--as-panel:var(--surface-2,#1f1f1f);--as-line:var(--line,#313131);--as-text:var(--text,#ededed);--as-muted:var(--text-3,#a2a2a2);--as-accent:var(--seal,#b5d5c8);width:100%;min-width:0;padding-bottom:48px;color:var(--as-text);font:400 16px/24px var(--font-document),sans-serif}
 .agent-studio *{box-sizing:border-box}
 .agent-studio button{font:inherit;cursor:pointer}
 .agent-studio [hidden]{display:none!important}
@@ -38,7 +38,7 @@
 .as-specialties p,.as-specialties ul{margin:0;padding:0 16px 16px;font-size:14px;line-height:24px;color:var(--as-muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .as-specialties ul{padding-left:32px}
 .agent-studio :is(button,summary,input,textarea,select):focus-visible{outline:2px solid var(--as-accent);outline-offset:4px}
-.agent-studio .personal-agent-workspace{--paw-bg:#181818;--paw-panel:#1f1f1f;--paw-line:#313131;--paw-muted:#a2a2a2;--paw-mint:#b5d5c8;border-radius:0;height:min(800px,calc(100dvh - 280px));min-height:520px;font-size:14px;line-height:24px}
+.agent-studio .personal-agent-workspace{--paw-bg:var(--surface,#181818);--paw-panel:var(--surface-2,#1f1f1f);--paw-line:var(--line,#313131);--paw-muted:var(--text-3,#a2a2a2);--paw-mint:var(--seal,#b5d5c8);border-radius:0;height:min(800px,calc(100dvh - 280px));min-height:520px;font-size:14px;line-height:24px}
 .agent-studio .personal-agent-workspace.is-compact{height:680px;min-height:520px}
 .agent-studio .paw-header{padding:16px}
 .agent-studio .paw-identity small{font-size:12px}

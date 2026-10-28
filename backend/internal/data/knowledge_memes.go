@@ -81,6 +81,8 @@ type KnowledgeMemes struct {
 	Automation MemeAutomation    `json:"automation"`
 	Sources    []MemeFeedStatus  `json:"sources"`
 	Truncated  bool              `json:"truncated"`
+	NextCursor string            `json:"nextCursor,omitempty"`
+	PageSize   int               `json:"pageSize"`
 }
 
 func knowledgeInvalid(message string) error { return domain.E("invalid_argument", message) }
@@ -319,12 +321,29 @@ func (s *Store) PatchKnowledgeMeme(ctx context.Context, p Principal, id string, 
 }
 
 func (s *Store) KnowledgeMemes(ctx context.Context, p Principal, query, status, mechanism string) (KnowledgeMemes, error) {
+	return s.KnowledgeMemesPage(ctx, p, query, status, mechanism, KnowledgeMemePage{Limit: 500})
+}
+func (s *Store) KnowledgeMemesPage(ctx context.Context, p Principal, query, status, mechanism string, page KnowledgeMemePage) (KnowledgeMemes, error) {
 	out := KnowledgeMemes{Items: []KnowledgeMeme{}, Sources: []MemeFeedStatus{}, UpdatedAt: time.Now().UTC().Format(time.RFC3339Nano), Refresh: MemeRefreshStatus{State: "idle", Message: "尚未检查公开热榜"}, Automation: MemeAutomation{IntervalMinutes: KnowledgeRefreshMinutes}}
 	if !validMemeText(query, 200) || !validMemeText(mechanism, 1000) {
 		return out, knowledgeInvalid("检索词过长")
 	}
 	if status != "" && status != "candidate" && status != "verified" && status != "expired" && status != "archived" {
 		return out, knowledgeInvalid("知识库筛选状态无效")
+	}
+	if page.Limit < 1 || page.Limit > 500 {
+		return out, knowledgeInvalid("每次读取条数须为1至500")
+	}
+	out.PageSize = page.Limit
+	cursor, e := parseKnowledgeMemeCursor(page.Cursor, knowledgeMemeBinding(p, query, status, mechanism, page.Limit))
+	if e != nil {
+		return out, e
+	}
+	var before *time.Time
+	afterID := "00000000-0000-0000-0000-000000000000"
+	if page.Cursor != "" {
+		before = &cursor.ObservedAt
+		afterID = cursor.ID
 	}
 	tx, e := s.Pool.Begin(ctx)
 	if e != nil {
@@ -362,11 +381,12 @@ func (s *Store) KnowledgeMemes(ctx context.Context, p Principal, query, status, 
 	// verified entry from an exact-title search.
 	query = strings.ToLower(strings.Join(strings.Fields(query), " "))
 	mechanism = strings.ToLower(strings.TrimSpace(mechanism))
-	rows, e := tx.Query(ctx, `SELECT document FROM knowledge_memes WHERE workspace_id=$1
+	rows, e := tx.Query(ctx, `SELECT document,(document->>'observedAt')::timestamptz FROM knowledge_memes WHERE workspace_id=$1
 	AND (($2='' AND document->>'status'<>'archived') OR $2=CASE WHEN document->>'status'='archived' THEN 'archived' WHEN (document->>'expiresAt')::timestamptz<=now() THEN 'expired' ELSE document->>'status' END)
 	AND ($3='' OR NOT EXISTS(SELECT 1 FROM unnest(string_to_array($3,' ')) AS terms(term) WHERE strpos(lower(COALESCE(document->>'title','') || ' ' || COALESCE(document->>'summary','') || ' ' || COALESCE(document->>'mechanism','') || ' ' || COALESCE((document->'tags')::text,'') || ' ' || COALESCE((document->'characters')::text,'') || ' ' || COALESCE((document->'uses')::text,'') || ' ' || COALESCE((document->'pitfalls')::text,'')),term)=0))
 	AND ($4='' OR strpos(lower(COALESCE(document->>'mechanism','')),$4)>0)
-	ORDER BY (document->>'observedAt')::timestamptz DESC,id LIMIT 501`, p.WorkspaceID, status, query, mechanism)
+	AND ($5::timestamptz IS NULL OR (document->>'observedAt')::timestamptz<$5 OR ((document->>'observedAt')::timestamptz=$5 AND id>$6::uuid))
+	ORDER BY (document->>'observedAt')::timestamptz DESC,id LIMIT $7`, p.WorkspaceID, status, query, mechanism, before, afterID, page.Limit+1)
 	if e != nil {
 		return out, e
 	}
@@ -376,17 +396,21 @@ func (s *Store) KnowledgeMemes(ctx context.Context, p Principal, query, status, 
 	for rows.Next() {
 		var raw []byte
 		var m KnowledgeMeme
-		if e = rows.Scan(&raw); e != nil {
+		var observedSort time.Time
+		if e = rows.Scan(&raw, &observedSort); e != nil {
 			return out, e
 		}
 		if e = json.Unmarshal(raw, &m); e != nil {
 			return out, e
 		}
 		count++
-		if count > 500 {
+		if count > page.Limit {
 			out.Truncated = true
+			out.NextCursor = encodeKnowledgeMemeCursor(cursor)
 			break
 		}
+		cursor.ID = m.ID
+		cursor.ObservedAt = observedSort
 		m = effectiveMeme(m, now)
 		if status != "" && m.Status != status {
 			continue

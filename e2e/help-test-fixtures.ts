@@ -122,16 +122,19 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     }
     const bodies: Record<string, unknown> = {
       '/api/v1/auth/status': { needsSetup: false }, '/api/v1/auth/session': currentSession,
+      '/api/v1/auth/authoring': {revision:0,preferences:{theme:'dark',watermark:{enabled:false,text:'',position:'bottom-right',opacity:0.3}},skills:[],plugins:[]},
       '/api/v1/auth/profile': { userId: currentSession.user.id, loginName: currentSession.user.name, displayName: currentSession.user.name, revision: 0, updatedAt: null },
       // The ordinary account page reads contacts even while both code-login channels are off.
       '/api/v1/auth/methods': { password: true, email: false, phone: false },
       '/api/v1/auth/contacts': { items: [] },
+      '/api/v1/auth/security/sessions': { sessions: [], truncated: false },
       '/api/v1/projects/page': { projects: (options.project || options.listedProject) && !options.unavailable ? snapshots.map(value => value.project) : [], hasMore: false },
       '/api/v1/runtime/capabilities': { capabilities: [] },
       // Explicit synthetic receipts for the current tool directory. No engine
       // or real API is used by these read-only help journeys.
       '/api/v1/creative-video/capabilities': { items: [{ id: 'video-smoothing', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }, { id: 'video-upscaler', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }], limits: { maxInputBytes: 104857600, maxDurationMs: 30000, maxInputPixels: 2073600, maxOutputPixels: 8294400, maxOutputFrames: 1800, maxProcessedPixels: 2000000000, wallSeconds: 600, maxOutputBytes: 104857600 }, execution: 'local-media-operation' },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
+      [`/api/v1/projects/${ids.project}/spending`]: {projectId:ids.project,settledCredits:0,heldCredits:0,releasedCredits:0,operations:0,asOf:'2026-10-28T00:00:00Z',scope:'runtime-attempts-and-transcription'},
       '/api/v1/messages/unread': { count: 0 }, '/api/v1/messages': { items: [], unread: 0, truncated: false },
       '/api/v1/messages/manage': { items: options.managedMessages ?? [], readers: 1, truncated: false },
       '/api/v1/runtime/personal/conversations': { conversations: [], nextCursor: null },

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strconv"
 	"unicode/utf8"
 
 	"github.com/go-chi/chi/v5"
@@ -74,7 +75,16 @@ func (s *Server) registerKnowledgeMemes(r chi.Router) {
 	r.Get("/knowledge/memes", func(w http.ResponseWriter, r *http.Request) {
 		p, _ := Principal(r)
 		q := r.URL.Query()
-		out, e := s.Knowledge.List(r.Context(), p, q.Get("q"), q.Get("status"), q.Get("mechanism"))
+		limit := 500
+		if q.Get("limit") != "" {
+			var err error
+			limit, err = strconv.Atoi(q.Get("limit"))
+			if err != nil || limit < 1 || limit > 500 {
+				fail(w, r, domain.E("invalid_argument", "limit须为1至500"))
+				return
+			}
+		}
+		out, e := s.Knowledge.List(r.Context(), p, q.Get("q"), q.Get("status"), q.Get("mechanism"), data.KnowledgeMemePage{Cursor: q.Get("cursor"), Limit: limit})
 		if e != nil {
 			fail(w, r, e)
 			return

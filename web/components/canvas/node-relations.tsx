@@ -21,7 +21,11 @@ function Endpoint({ endpoint }: { endpoint: RelationEndpoint }) {
 }
 function RelationRow({ row, locatableIds, onLocate }: { row: NeighborhoodRelation; locatableIds: readonly string[]; onLocate: (id: string) => void }) {
   const [expanded, setExpanded] = useState(false), id = useId();
-  const locate = (endpoint: RelationEndpoint, side: string) => endpoint.locateId && locatableIds.includes(endpoint.locateId) ? <button type="button" onClick={() => onLocate(endpoint.locateId!)}><ArrowUpRight size={14} />定位{side}</button> : <span className="node-relation-unplaced">{side}{endpoint.kind === 'project' ? '为工程范围' : '未在当前画布显示'}</span>;
+  const locate = (endpoint: RelationEndpoint, side: string) => {
+    const direct = endpoint.locateId && locatableIds.includes(endpoint.locateId) ? endpoint.locateId : undefined;
+    const related = endpoint.entityIds.find(id => locatableIds.includes(id));
+    return direct || related ? <button type="button" onClick={() => onLocate((direct || related)!)}><ArrowUpRight size={14} />{direct ? `定位${side}` : `定位${side}的关联节点`}</button> : <span className="node-relation-unplaced">{side}{endpoint.kind === 'project' ? '为工程范围，无单独画布节点' : '未挂到当前画布，原关联仍保留'}<small>对象编号：{endpoint.id}</small></span>;
+  };
   return <li className="node-relation-row" data-relation-kind={row.kind} data-relation-hop={row.hop ?? 1}>
     <button type="button" className="node-relation-expand" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}>
       <span className="node-relation-meta"><strong>{row.label}</strong><span className={`node-relation-status is-${row.status}`}>{RELATION_STATUS[row.status]}</span><ChevronDown size={15} /></span>

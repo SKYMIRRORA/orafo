@@ -37,3 +37,5 @@
 .help-support-contact{display:grid;gap:24px;margin:24px 0;}
 .help-support-contact a{color:var(--seal,#aaf5d9);overflow-wrap:anywhere;}
 @media(max-width:600px){.help-support[data-slot="dialog-content"]{inset:0;transform:none!important;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;}.help-support-header{padding:16px;}.help-support-tabs{padding:8px 16px;}.help-support-body{padding:16px;}.help-support-pending,.help-support-receipt,.help-support-original,.help-support-history,.help-support-draft-copies{padding:16px;}.help-support-body form>button{width:100%;}}
+
+.help-support-admin{margin-top:32px;padding-top:24px;border-top:1px solid var(--line,#313131)}.help-support-admin>ol{display:grid;gap:8px;margin:16px 0}.help-support-admin>ol button{text-align:left;overflow-wrap:anywhere}.help-support-reply{padding:16px;background:var(--surface,#181818);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.help-support-reply time{font-size:12px;color:var(--text-muted,#aaa)}

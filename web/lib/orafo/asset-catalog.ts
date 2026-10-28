@@ -6,19 +6,15 @@ import type { ProjectRow } from "./types";
 import { filterWorkspaceAssets, snapshotWorkspaceMedia, type WorkspaceAsset } from "./workspace-assets";
 
 export type CatalogEntry = WorkspaceAsset & { key: string; projectId: string; projectName: string; branchId: string };
-export type CatalogProject = { id: string; name: string; branchId: string; count: number };
+export type CatalogProject = { id: string; name: string; branchId: string; count: number; status?: string };
 export type CatalogResult = { items: CatalogEntry[]; projects: CatalogProject[]; failures: { id: string; name: string }[]; recycleUnavailable?: boolean };
-export type CatalogTransport = { list: () => Promise<ProjectRow[]>; read: (id: string) => Promise<LibrarySnapshot>; trashed?: () => Promise<ReadonlySet<string>> };
-async function readTrashedAssetIds(): Promise<ReadonlySet<string>> {
-  const ids = new Set<string>(); let cursor = ''; let pages = 0;
-  do {
-    let page: {items:{assetId:string}[];nextCursor?:string};
-    page = await api.request('GET', `/assets/trash?limit=50&cursor=${encodeURIComponent(cursor)}`);
-    if (!Array.isArray(page.items)) throw new Error('回收站范围无法核对');
-    page.items.forEach(item => ids.add(item.assetId)); cursor = page.nextCursor || '';
-    if (++pages > 200) throw new Error('回收站未完整读取，资产列表暂未更新');
-  } while (cursor);
-  return ids;
+export type CatalogTransport = { list: () => Promise<ProjectRow[]>; read: (id: string) => Promise<LibrarySnapshot>; trashed?: (assetIds:readonly string[]) => Promise<ReadonlySet<string>> };
+export async function readTrashedAssetIds(assetIds:readonly string[]):Promise<ReadonlySet<string>>{
+ const requested=[...new Set(assetIds)],trashed=new Set<string>();let next=0;
+ await Promise.all(Array.from({length:Math.min(4,Math.ceil(requested.length/100))},async()=>{while(next<requested.length){const batch=requested.slice(next,next+=100);let states:{assetId:string;trashed:boolean}[];
+  try{const result=await api.request<{workspaceId:string;states:{assetId:string;trashed:boolean}[]}>('GET','/assets/trash/status?'+new URLSearchParams({ids:batch.join(',')}));states=result.states}catch(error){if(!(error instanceof OrafoApiError)||error.status!==404)throw error;states=[];for(const id of batch)states.push(await api.request('GET',`/assets/${encodeURIComponent(id)}/trash`))}
+  if(!Array.isArray(states)||states.length!==batch.length||new Set(states.map(item=>item.assetId)).size!==batch.length||states.some(item=>!batch.includes(item.assetId)||typeof item.trashed!=='boolean'))throw new Error('回收站原件范围无法核对');for(const item of states)if(item.trashed)trashed.add(item.assetId);
+ }}));return trashed;
 }
 export type CatalogFilter = {
   query?: string;
@@ -31,14 +27,12 @@ export type CatalogFilter = {
 
 /** Read the existing, authorized project records without creating another asset store. */
 export async function loadAssetCatalog(transport: CatalogTransport = {
-  list: () => listProjectRows("active"),
+  list: () => scope === "all" ? Promise.all([listProjectRows("active"),listProjectRows("archived")]).then(groups=>groups.flat()) : listProjectRows(scope),
   read: getSnapshot,
   trashed: readTrashedAssetIds,
-}): Promise<CatalogResult> {
+}, scope: "active" | "archived" | "all" = "active"): Promise<CatalogResult> {
   let recycleUnavailable=false;
-  const [rows, trashed] = await Promise.all([transport.list(), (transport.trashed?.() ?? Promise.resolve(new Set<string>())).catch(reason=>{
-    if(reason instanceof OrafoApiError&&reason.status===404){recycleUnavailable=true;return new Set<string>()}throw reason;
-  })]);
+  const rows=await transport.list();
   const results: ({ project: CatalogProject; items: CatalogEntry[] } | null)[] = rows.map(() => null);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(4, rows.length) }, async () => {
@@ -52,7 +46,6 @@ export async function loadAssetCatalog(transport: CatalogTransport = {
         const items = snapshotWorkspaceMedia(project, snapshotCandidates(snapshot), snapshot)
           // A virtual story card contains the creation brief, not a saved script.
           .filter((asset) => !(asset.kind === "script" && asset.media === "text" && asset.cardId === index.virtual.script))
-          .filter((asset) => !asset.assetId || !trashed.has(asset.assetId))
           .map((asset): CatalogEntry => ({
             ...asset,
             key: `${row.id}:${asset.id}`,
@@ -60,12 +53,15 @@ export async function loadAssetCatalog(transport: CatalogTransport = {
             projectName: snapshot.project.name,
             branchId: snapshot.project.branchId,
           }));
-        results[position] = { project: { id: row.id, name: snapshot.project.name, branchId: snapshot.project.branchId, count: items.length }, items };
+        results[position] = { project: { id: row.id, name: snapshot.project.name, branchId: snapshot.project.branchId, count: items.length, status: row.status }, items };
       } catch {
         // Keep a failed project distinguishable from an empty project.
       }
     }
   }));
+  const assetIds=results.flatMap(result=>result?.items.flatMap(item=>item.assetId?[item.assetId]:[])??[]);
+  const trashed=await (transport.trashed?.(assetIds)??Promise.resolve(new Set<string>())).catch(reason=>{if(reason instanceof OrafoApiError&&reason.status===404){recycleUnavailable=true;return new Set<string>()}throw reason});
+  for(const result of results)if(result){result.items=result.items.filter(item=>!item.assetId||!trashed.has(item.assetId));result.project.count=result.items.length}
   return {
     items: results.flatMap((result) => result?.items ?? []),
     projects: results.flatMap((result) => result ? [result.project] : []),

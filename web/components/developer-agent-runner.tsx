@@ -42,6 +42,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
   const [admission, setAdmission] = useState<AgentRunAdmission | null>(null), [execution, setExecution] = useState<AgentRunExecution | null>(null);
   const [operations, setOperations] = useState<AgentRunOperation[]>([]), [busy, setBusy] = useState(''), [error, setError] = useState('');
   const [denied, setDenied] = useState(false), [refresh, setRefresh] = useState(0), [loadingSource, setLoadingSource] = useState(false);
+  const [catalogRefresh, setCatalogRefresh] = useState(0);
   const alive = useRef(true), deniedRef = useRef(false), actionLock = useRef(false), actionEpoch = useRef(0), projectEpoch = useRef(0), clientEpoch = useRef(0);
   const ramDrafts = useRef(new Map<string, string>()), heading = useRef<HTMLHeadingElement>(null);
   const source = snapshot?.entities.find(row => row.id === targetId);
@@ -81,7 +82,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
       if (live && alive.current && !deniedRef.current) { catalogLoaded.current = true; setCatalog(parseAgentRunCatalog(raw)); setProjects(rows); }
     })().catch(caught => { if (live && alive.current) { if (caught instanceof OrafoApiError && [401, 403].includes(caught.status)) rejectAccess(); else setError(agentRunError(caught)); } });
     return () => { live = false; };
-  }, []);
+  }, [catalogRefresh]);
   useEffect(() => {
     if (!active) { loadedConfiguration.current = ''; return; }
     const queryKey = `${personaId}:${refresh}`; if (loadedConfiguration.current === queryKey) return;
@@ -180,6 +181,7 @@ function AgentRunWorkspace({ selectionRequest, active = true, onManagePersona, o
           {sourceValue && <details className="dar-source"><summary><FileText size={15} />{prepared ? '本次固定的来源快照' : '核对将读取的文字、属性与素材元信息'}</summary><pre>{format(sourceValue)}</pre><p>素材元信息不代表已经看过图像、听过声音或生成媒体。</p></details>}
         </section>
         <section className="dar-section"><h3>本次专业任务</h3><p className="dar-task-name">{task?.displayName || (catalog ? '当前服务尚未接入此岗位的专业文字任务' : '正在读取服务端任务目录…')}</p>{task && <p className="dar-note">{task.available ? '只生成文字分析、方案或审阅，结果需要人工核对。' : task.availabilityReason || '当前任务不可运行。'}</p>}
+          {(!task || !task.available) && <div role="status"><p className="dar-note">当前目录只表示此服务实际提供的能力。重新核验只读目录，保留要求与原操作；不会准备新任务或重发原请求。已有操作仍可在下方原操作记录查询。</p><button type="button" className="dar-secondary" disabled={!!busy} onClick={() => { catalogLoaded.current = false; setCatalogRefresh(value => value + 1); }}>重新核验岗位能力与工程列表</button></div>}
           {activeReviewSource && <section className="dar-review-source" aria-label="本次独立审稿的原候选"><h4>独立审阅原写作候选</h4><p className="dar-note">固定原计划 {activeReviewSource.planId} · 候选 {activeReviewSource.artifactId}。保留原文资料，并另读这份候选；作者的旧确认不转为新岗位批准。</p><button type="button" disabled={!!busy || !!prepared || pending} onClick={() => setReviewSource(null)}>移除本次候选关联</button></section>}
           <label className="dar-field">本次要求<textarea aria-label="智能体运行要求" value={prepared?.request.goal ?? goal} maxLength={4000} rows={7} disabled={!client || !!busy || !!prepared || pending} onChange={event => editGoal(event.target.value)} placeholder="说明希望这个岗位解决什么问题。读取来源以所选工程对象为准。" /></label>
           {!persisted && <p className="dar-error" role="alert">要求仍在当前页面，但原操作身份无法可靠保存；本次不会发送。请先复制保留要求。</p>}

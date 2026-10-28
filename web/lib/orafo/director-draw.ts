@@ -1,3 +1,4 @@
+import {drawDirectorEnvironment} from './director-environment';
 import {
  add, cross, dot, figureParts, fitFrame, normalize, partCorners, placeLocal, projectPoint, scale, sub, visibleActors,
  type Actor, type DrawCamera, type Part, type Stage, type StageTool, type Vec3,
@@ -82,7 +83,7 @@ function cameraCorners(item: Actor): Vec3[] {
 function collect(stage: Stage, camera: DrawCamera, frame: { x: number; y: number; width: number; height: number }): Face[] {
  const faces: Face[] = [];
  for (const item of visibleActors(stage)) {
-  if (item.kind === 'figure' || item.kind === 'crowd') {
+  if(item.mesh){for(const indices of item.mesh.faces){const face=faceFrom(indices.map(index=>placeLocal(item,item.mesh!.vertices[index])),item.color,camera,frame);if(face)faces.push(face)}}else if (item.kind === 'figure' || item.kind === 'crowd') {
    const count = item.kind === 'crowd' ? Math.min(8, Math.max(2, item.crowd)) : 1;
    for (let index = 0; index < count; index += 1) {
     const shift = (index - (count - 1) / 2) * 0.72;
@@ -126,6 +127,7 @@ export function drawStage(
  ctx.fillRect(0, 0, width, height);
  ctx.fillStyle = '#171c1a';
  ctx.fillRect(frame.x, frame.y, frame.width, frame.height);
+ if(stage.environment)drawDirectorEnvironment(ctx,stage.environment,camera,frame);
  ctx.save();
  ctx.beginPath();
  ctx.rect(frame.x, frame.y, frame.width, frame.height);

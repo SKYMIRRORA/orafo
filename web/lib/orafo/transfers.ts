@@ -1,11 +1,12 @@
+import {api} from './http';
 import { getSnapshot, listProjectRows } from './projects';
 import { listLibraryUploads, type LibraryUpload, type LibraryUploadListing } from './media-library';
 import type { ProjectRow } from './types';
 
 export type TransferScope = { workspaceId: string; userId: string };
-export type DownloadHandoff = { id: string; projectId: string; name: string; size?: number; at: string; source: 'asset' | 'film' | 'subtitle'; state: 'handed_to_browser' };
+export type DownloadHandoff = { id: string; projectId: string; name: string; size?: number; at: string; source: 'asset' | 'film' | 'subtitle'; assetId?:string; state: 'handed_to_browser' };
 export type TransferUpload = LibraryUpload & { projectName: string };
-export type TransferUploads = { items: TransferUpload[]; projects: Pick<ProjectRow, 'id' | 'name' | 'branchId'>[]; failures: { id: string; name: string }[]; possiblyTruncated: boolean };
+export type TransferUploads = { items: TransferUpload[]; projects: Pick<ProjectRow, 'id' | 'name' | 'branchId'>[]; failures: { id: string; name: string }[]; possiblyTruncated: boolean;nextCursor?:string };
 export const TRANSFERS_CHANGED = 'orafo:download-handoffs-changed';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const STATES = new Set(['uploading', 'checking', 'completed', 'failed', 'cancelled', 'expired']);
@@ -40,15 +41,15 @@ export function readDownloadHandoffs(scope: TransferScope, storage = browserStor
   try {
     const values: unknown = JSON.parse(storage.getItem(key(scope)) || '[]');
     if (!Array.isArray(values)) return [];
-    return values.filter((value): value is DownloadHandoff => !!value && typeof value === 'object' && UUID.test(value.id) && UUID.test(value.projectId) && typeof value.name === 'string' && value.name.length > 0 && value.name.length <= 300 && Number.isFinite(Date.parse(value.at)) && SOURCES.has(value.source) && value.state === 'handed_to_browser' && (value.size === undefined || (Number.isSafeInteger(value.size) && value.size >= 0))).slice(0, 200);
+    return values.filter((value): value is DownloadHandoff => !!value && typeof value === 'object' && UUID.test(value.id) && UUID.test(value.projectId) && typeof value.name === 'string' && value.name.length > 0 && value.name.length <= 300 && Number.isFinite(Date.parse(value.at)) && SOURCES.has(value.source) && (value.assetId===undefined||UUID.test(value.assetId)) && value.state === 'handed_to_browser' && (value.size === undefined || (Number.isSafeInteger(value.size) && value.size >= 0))).slice(0, 200);
   } catch { return []; }
 }
 
 /** A browser handoff is observable; saving to disk is not. Never store URLs. */
-export function recordDownloadHandoff(scope: TransferScope, value: Pick<DownloadHandoff, 'projectId' | 'name' | 'size' | 'source'>, storage = browserStorage()): boolean {
+export function recordDownloadHandoff(scope: TransferScope, value: Pick<DownloadHandoff, 'projectId' | 'name' | 'size' | 'source' | 'assetId'>, storage = browserStorage()): boolean {
   if (!storage || !UUID.test(scope.workspaceId) || !UUID.test(scope.userId) || !UUID.test(value.projectId) || !SOURCES.has(value.source) || !value.name.trim()) return false;
   try {
-    const entry: DownloadHandoff = { id: crypto.randomUUID(), projectId: value.projectId, name: value.name.trim().slice(0, 300), ...(Number.isSafeInteger(value.size) && value.size! >= 0 ? { size: value.size } : {}), source: value.source, state: 'handed_to_browser', at: new Date().toISOString() };
+    const entry: DownloadHandoff = { id: crypto.randomUUID(), projectId: value.projectId, name: value.name.trim().slice(0, 300), ...(Number.isSafeInteger(value.size) && value.size! >= 0 ? { size: value.size } : {}), source: value.source,...(value.assetId&&UUID.test(value.assetId)?{assetId:value.assetId}:{}), state: 'handed_to_browser', at: new Date().toISOString() };
     storage.setItem(key(scope), JSON.stringify([entry, ...readDownloadHandoffs(scope, storage)].slice(0, 200)));
     if (typeof window !== 'undefined') window.dispatchEvent(new Event(TRANSFERS_CHANGED));
     return true;
@@ -70,3 +71,5 @@ export async function checkTransferProject(item: Pick<TransferUpload, 'projectId
   const snapshot = await read(item.projectId);
   if (snapshot.project.id !== item.projectId || snapshot.project.branchId !== item.branchId) throw new Error('当前方案已变化。请在原项目核对原方案，本页没有继续或重建上传。');
 }
+
+export async function loadTransferHistory(options:{before?:string;projectId?:string;scope?:string;q?:string}={}){const params=new URLSearchParams();for(const[key,value]of Object.entries(options))if(value&&value!=='all')params.set(key,value);const result=await api.request<{items:TransferUpload[];nextCursor:string}>('GET','/uploads/history'+(params.size?'?'+params.toString():''));if(!Array.isArray(result.items)||result.items.length>50||typeof result.nextCursor!=='string'||result.nextCursor!==''&&!UUID.test(result.nextCursor)||result.items.some(item=>!UUID.test(item.id)||!UUID.test(item.projectId)||!UUID.test(item.branchId)||!STATES.has(item.state)||typeof item.projectName!=='string'||!Number.isSafeInteger(item.size)||item.size<=0||!Number.isSafeInteger(item.receivedBytes)||item.receivedBytes<0||item.receivedBytes>item.size))throw Error('传输历史范围无法核对');return {items:result.items,projects:Array.from(new Map(result.items.map(item=>[item.projectId,{id:item.projectId,name:item.projectName,branchId:item.branchId}])).values()),failures:[],possiblyTruncated:!!result.nextCursor,nextCursor:result.nextCursor} satisfies TransferUploads}

@@ -5,6 +5,14 @@ export type ModelMetadata = { id: string; revision: number; modality: string; na
 export type ModelManagementView = { desk: ModelDesk; missingMetadata: ModelMetadata[] };
 export type ModelMetadataSave = { commandId: string; expectedRevision: number; statusOnly: boolean; metadata: ModelMetadata };
 
+export function parseModelMetadataDraft(value: unknown): ModelMetadata | null {
+  if (!value || typeof value !== 'object') return null;
+  const row = value as ModelMetadata;
+  if (!['id', 'modality', 'name', 'summary', 'tags', 'vendor', 'endpoint', 'upstream'].every(key => typeof row[key as keyof ModelMetadata] === 'string') || !row.id || !Number.isSafeInteger(row.revision) || row.revision < 0 || ![0, 1].includes(row.status)) return null;
+  if (row.name.length > 120 || row.summary.length > 2000 || row.tags.length > 300) return null;
+  return { id: row.id, revision: row.revision, modality: row.modality, name: row.name, summary: row.summary, tags: row.tags, status: row.status, vendor: row.vendor, endpoint: row.endpoint, upstream: row.upstream };
+}
+
 export function editableModel(row: ManagedModel): ModelMetadata {
   const custom = row.vendor === 'custom';
   return { id: row.id, revision: row.revision ?? 0, modality: row.modality, name: row.name, summary: row.summary, tags: row.tags, status: row.status, vendor: row.vendor, endpoint: custom ? row.endpoints[0] ?? '' : '', upstream: custom ? row.patterns?.[0] ?? row.upstream ?? '' : '' };

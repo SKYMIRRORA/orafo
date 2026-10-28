@@ -68,6 +68,9 @@ type ExportShot = { id: string; duration: number; kind?: string; notes?: string;
 
 export function FilmTimeline({ view, shots = [], candidates = [], busy: incomingBusy, apiRef, onClose, onEdit, onShot, onSubtitles, onExport, onAssemble, readOnly = false, commandScope, onRecovered, draftScope, locationRequest, lifetimeSignal, isPlaybackCurrent }: { view: FilmTimelineView | null; shots?: ExportShot[]; candidates?: ReplaceCandidate[]; busy: boolean; apiRef: { current: TimelineApi | null }; onClose: () => void; onEdit: (commands: PlannedCommand[]) => Promise<void>; onShot: (shotId: string | null) => void; onSubtitles?: (captionCount: number) => Promise<void>; onExport?: () => void; onAssemble?: () => Promise<void>; readOnly?: boolean; commandScope?: TimelineCommandScope; onRecovered?: () => Promise<unknown>; draftScope?: readonly string[]; locationRequest?: TimelineLocationRequest | null; lifetimeSignal?:AbortSignal; isPlaybackCurrent?:()=>boolean }) {
   const [pendingCommands, setPendingCommands] = useState(0);
+  const [timelineZoom, setTimelineZoom] = useState(1), [locateQuery, setLocateQuery] = useState(''), [rereading, setRereading] = useState(false);
+  const rereadRequest = useRef(0);
+  useEffect(() => { setRereading(false); return () => { rereadRequest.current++; }; }, [draftScope?.join(':'), lifetimeSignal]);
   const busy = incomingBusy || pendingCommands > 0;
   const durableScope = [...(draftScope ?? ['preview']), 'timeline-form'];
   const localDraft = useEditorDraft(durableScope, parseTimelineFormDraft);
@@ -287,6 +290,23 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
   }
 
   const ratio = Math.max(0, Math.min(1, tick / duration));
+  const pickerRows = view ? [...view.picture.map(item => ({ kind: 'picture' as const, item, title: view.titles[item.entityId] || '画面' })), ...view.narration.map(item => ({ kind: 'narration' as const, item, title: view.titles[item.entityId] || '声音' })), ...view.captions.map(item => ({ kind: 'caption' as const, item, title: item.text }))].sort((a,b) => a.item.startTick - b.item.startTick || a.item.id.localeCompare(b.item.id)) : [];
+  const pickerMatches = pickerRows.filter(row => `${row.title} ${row.item.id}`.toLocaleLowerCase().includes(locateQuery.trim().toLocaleLowerCase()));
+  const selectPickerRow = (value: string) => {
+    const row = pickerRows.find(row => `${row.kind}:${row.item.id}` === value);
+    if (!row) return;
+    if (draftScope && !timelineFieldsMatch(form, form.baseline) && !localDraft.client.checkpoint()) { setNotice('原剪辑填写尚未另存，请保留输入后再切换片段。'); return; }
+    selectItem({ kind: row.kind, id: row.item.id }); setTick(row.item.startTick);
+    requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(`[data-timeline-usage="${row.item.id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+  };
+  const rereadTimeline = async () => {
+    if (!onRecovered || rereading) return;
+    const token = ++rereadRequest.current; setRereading(true);
+    const current = () => token === rereadRequest.current && !lifetimeSignal?.aborted && isPlaybackCurrent?.() !== false;
+    try { await onRecovered(); if (current()) setNotice('已重新读取时间线，原有填写保留；如版本变化，请核对后再提交。'); }
+    catch { if (current()) setNotice('时间线仍未读出，原剪辑输入保留。可稍后再次读取，不会重新提交任务。'); }
+    finally { if (current()) setRereading(false); }
+  };
   const lane = (kind: "picture" | "narration") => (kind === "picture" ? view?.picture ?? [] : view?.narration ?? []);
 
   return (
@@ -296,6 +316,7 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
         <span>{clock(tick)} / {clock(duration)}</span>
         <strong>{readOnly ? "历史时间线 · 只读" : "时间线"}</strong>
         <FunctionHelp topic="timeline" compact />
+        {onRecovered && <button type="button" disabled={busy || rereading} onClick={() => { void rereadTimeline(); }}>{rereading ? '正在读取…' : '重新读取时间线'}</button>}
         <label className="film-time-input">播放头<input data-draft-field="timeline-playhead" aria-label="播放头秒数" type="number" min={0} max={duration / 1000} step={0.001} value={Number((tick / 1000).toFixed(3))} onChange={event => setTick(Math.max(0, Math.min(duration, Math.round(Number(event.target.value) * 1000) || 0)))} /></label>
         {!readOnly && onAssemble && <button type="button" disabled={busy} onClick={() => { void onAssemble().catch(() => setNotice("分镜没有补齐，请核对保存状态后再操作。")); }}>按分镜补齐</button>}
         <button type="button" aria-pressed={showPicture} onClick={() => setShowPicture(value => !value)}>预览画面</button>
@@ -326,9 +347,10 @@ export function FilmTimeline({ view, shots = [], candidates = [], busy: incoming
           })}
         </div>
       ) : null}
+      {view && <div className="film-locate-controls"><label>时间轴缩放<select aria-label="时间轴缩放" value={timelineZoom} onChange={event => setTimelineZoom(Number(event.target.value))}>{[1,2,4,8].map(value => <option value={value} key={value}>{value * 100}%</option>)}</select></label><label>查找片段<input type="search" aria-label="查找时间线片段或字幕" placeholder="名称、字幕或编号" value={locateQuery} onChange={event => setLocateQuery(event.target.value)} /></label><label>精确定位<select aria-label="定位时间线片段或字幕" value="" onChange={event => selectPickerRow(event.target.value)}><option value="">{pickerMatches.length ? `${pickerMatches.length} 项，选择后定位` : '没有匹配的片段或字幕'}</option>{pickerMatches.map(row => <option key={`${row.kind}:${row.item.id}`} value={`${row.kind}:${row.item.id}`}>{row.kind === 'caption' ? '字幕' : row.kind === 'picture' ? '画面' : '声音'} · {(row.item.startTick / 1000).toFixed(3)}秒 · {row.title} · {row.item.id.slice(0,8)}</option>)}</select></label>{locateQuery && <button type="button" onClick={() => setLocateQuery('')}>清除查找</button>}</div>}
       <div className="film-timeline-content" data-draft-scroll="timeline-content">
-      {!view ? <p className="film-wait">时间线暂未读出</p> : (
-        <div className="film-lanes">
+      {!view ? <p className="film-wait" role="status">时间线暂未读出，原剪辑输入仍保留。{!onRecovered && '请关闭后重新打开，再核对原时间线。'}</p> : (
+        <div className="film-lanes" style={{ minWidth: `${timelineZoom * 100}%` }}>
           {(view.tracks ?? []).filter(track => track.kind === "video" || track.kind === "audio").map(track => {
             const kind = track.kind === "audio" ? "narration" : "picture";
             const label = track.name || (kind === "picture" ? "画面" : "声音");

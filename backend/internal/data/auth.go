@@ -191,7 +191,7 @@ func (s *Store) LoginWorkspace(ctx context.Context, name, password, workspaceID 
 	if _, e = s.Pool.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key); e != nil {
 		return Session{}, e
 	}
-	return s.newSession(ctx, id, wid)
+	return s.newPasswordSession(ctx, id, wid, hash)
 }
 
 func (s *Store) claimLoginAttempt(ctx context.Context, key string) (bool, error) {

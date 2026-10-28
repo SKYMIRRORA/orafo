@@ -63,7 +63,7 @@ func (s *Server) registerPlatformMessages(r chi.Router) {
 	})
 	r.Get("/messages/manage", func(w http.ResponseWriter, r *http.Request) {
 		p, _ := Principal(r)
-		out, e := s.Store.PlatformManaged(r.Context(), p)
+		out, e := s.Store.PlatformManaged(r.Context(), p, data.ReadListQuery{BeforeID: r.URL.Query().Get("before"), Query: r.URL.Query().Get("q")})
 		if e != nil {
 			fail(w, r, e)
 			return
@@ -73,7 +73,27 @@ func (s *Server) registerPlatformMessages(r chi.Router) {
 	})
 	r.Get("/messages", func(w http.ResponseWriter, r *http.Request) {
 		p, _ := Principal(r)
-		out, e := s.Store.PlatformInbox(r.Context(), p)
+		out, e := s.Store.PlatformInbox(r.Context(), p, data.ReadListQuery{BeforeID: r.URL.Query().Get("before"), Query: r.URL.Query().Get("q")})
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
+	})
+	r.Get("/messages/requests/{clientRequestId}", func(w http.ResponseWriter, r *http.Request) {
+		p, _ := Principal(r)
+		out, e := s.Store.PlatformMessageRequest(r.Context(), p, chi.URLParam(r, "clientRequestId"))
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
+		respond(w, 200, out)
+	})
+	r.Get("/messages/{id}/recovery", func(w http.ResponseWriter, r *http.Request) {
+		p, _ := Principal(r)
+		out, e := s.Store.PlatformMessageOriginal(r.Context(), p, chi.URLParam(r, "id"))
 		if e != nil {
 			fail(w, r, e)
 			return

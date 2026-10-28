@@ -139,3 +139,5 @@
 }
 .asset-preview-dialog .asset-detail-actions a.secondary-button{min-height:44px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center}
 :is(.asset-preview-dialog,.asset-reuse-dialog,.asset-management-preview,.asset-management-confirm,.asset-trash-dialog) [data-slot="dialog-close"]{min-width:44px;min-height:44px;top:8px;right:8px;display:inline-flex;align-items:center;justify-content:center}
+
+.asset-scope-select{display:flex;gap:12px;align-items:center;margin-bottom:24px;font-size:14px;color:var(--text-muted,#aaa)}.asset-scope-select select{min-height:44px;max-width:100%;background:var(--surface,#181818);color:inherit;border:1px solid var(--line,#313131);border-radius:8px;padding:8px 12px}

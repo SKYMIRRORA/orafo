@@ -12,6 +12,7 @@ import { SYSTEM_AGENT_CATALOG } from '@/lib/orafo/developer-agent-catalog';
 import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
 import { navigateHash } from '@/lib/orafo/community-routing';
 import AgentStudio from './agent-studio';
+import { listProjectRows } from '@/lib/orafo/projects';
 import './creative-team-center.css';
 
 export type TeamConfigurationNavigation = { id: string; personaId: string };
@@ -285,7 +286,11 @@ function RecipeEditor({ value, catalog, client, onChange }: { value: TeamRecipe;
 }
 
 type Perform = (label: string, work: () => Promise<void>, mutation?: boolean) => Promise<void>;
-function ScopeFields({ projectId, branchId, onProject, onBranch }: { projectId: string; branchId: string; onProject: (id: string) => void; onBranch: (id: string) => void }) { return <div className="ct-scope-fields"><label className="ct-field">原工程 ID<input value={projectId} onChange={event => onProject(event.target.value.trim())} placeholder="只读取当前作者有权访问的原工程" /></label><label className="ct-field">原分支 ID<input value={branchId} onChange={event => onBranch(event.target.value.trim())} placeholder="固定原分支" /></label></div>; }
+function ScopeFields({ projectId, branchId, onProject, onBranch }: { projectId: string; branchId: string; onProject: (id: string) => void; onBranch: (id: string) => void }) {
+ const [projects, setProjects] = useState<{ id: string; name: string; branchId: string }[]>([]), [readError, setReadError] = useState(''), [refresh, setRefresh] = useState(0);
+ useEffect(() => { let live = true; setReadError(''); listProjectRows('active').then(rows => { if (live) setProjects(rows); }).catch(() => { if (live) setReadError('工程列表暂时未读出，原ID输入仍保留。'); }); return () => { live = false; }; }, [refresh]);
+ return <div><div className="ct-scope-fields"><label className="ct-field">选择可访问工程与当前分支<select aria-label="选择运行追踪工程" value={projects.some(row => row.id === projectId) ? projectId : ''} onChange={event => { const row = projects.find(item => item.id === event.target.value); if (row) { onProject(row.id); onBranch(row.branchId); } }}><option value="">选择已有工程</option>{projects.map(row => <option key={row.id} value={row.id}>{row.name} · {row.branchId.slice(0, 8)}</option>)}</select></label><button type="button" onClick={() => setRefresh(value => value + 1)}>重读工程列表</button></div>{readError && <p className="ct-error" role="status">{readError}</p>}<details open={!!projectId && !projects.some(row => row.id === projectId)}><summary>精确工程与分支ID</summary><div className="ct-scope-fields"><label className="ct-field">原工程 ID<input value={projectId} onChange={event => onProject(event.target.value.trim())} placeholder="只读取当前作者有权访问的原工程" /></label><label className="ct-field">原分支 ID<input value={branchId} onChange={event => onBranch(event.target.value.trim())} placeholder="固定原分支" /></label></div><p className="ct-muted">上方列表只列当前可访问工程的当前分支；核对历史分支时可粘贴原ID，读取仍须原作者权限。</p></details></div>;
+}
 function Coverage({ value }: { value: TeamTraceList['coverage'] }) { return <p className="ct-muted">本页 {value.returned} 条，{value.hasMore ? '仍有后续记录' : value.completeForQuery ? '当前查询范围已读完' : '当前覆盖有限'}。范围限原作者、工程和分支。</p>; }
 function TracePanel({ client, onOpenProject, perform, busy, onOperations, onComparison }: { client: CreativeTeamClient; onOpenProject: Props['onOpenProject']; perform: Perform; busy: boolean; onOperations: () => void; onComparison: (candidate: TeamFixedCase) => void }) {
   const [projectId, setProjectId] = useState(''), [branchId, setBranchId] = useState('');

@@ -20,6 +20,7 @@ function Tool({ label, hint, active, onClick, children }: { label: string; hint?
 
 export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, onTitle, onSettings, onModules, onArrange, onUndo, onRedo, canUndo, canRedo, onGenerateEmpty, onHelp, onTutorial, onImport, onArchiveImport, onExport }: { title: string; onBack: () => void; onHome?: () => void; onCreate?: () => void; onDelete?: () => void; onTitle: (value: string) => void; onSettings: () => void; onModules: () => void; onArrange: () => void; onUndo: () => void; onRedo: () => void; canUndo: boolean; canRedo: boolean; onGenerateEmpty: () => void; onHelp: () => void; onTutorial: () => void; onImport: () => void; onArchiveImport?: () => void; onExport: () => void }) {
  const openTutorial = useFunctionHelp('canvas', onTutorial);
+ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
  return (
   <header className="canvas-project-bar">
    <DropdownMenu>
@@ -50,8 +51,8 @@ export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, on
      <DropdownMenuItem onSelect={onHelp}><Keyboard />快捷键<Kbd>?</Kbd></DropdownMenuItem>
      <DropdownMenuItem aria-label="查看创作帮助" onSelect={openTutorial}><BookOpen />使用教程</DropdownMenuItem>
      <DropdownMenuSeparator />
-     <DropdownMenuItem disabled={!canUndo} onSelect={onUndo}><Undo2 />撤销<Kbd>⌘Z</Kbd></DropdownMenuItem>
-     <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}><Redo2 />重做<Kbd>⇧⌘Z</Kbd></DropdownMenuItem>
+     <DropdownMenuItem disabled={!canUndo} onSelect={onUndo}><Undo2 />撤销<Kbd>{mac ? '⌘Z' : 'Ctrl+Z'}</Kbd></DropdownMenuItem>
+     <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}><Redo2 />重做<Kbd>{mac ? '⇧⌘Z' : 'Ctrl+Shift+Z'}</Kbd></DropdownMenuItem>
      <DropdownMenuSeparator />
      {onArchiveImport && <DropdownMenuItem onSelect={onArchiveImport}><FolderOpen />导入完整工程</DropdownMenuItem>}<DropdownMenuItem onSelect={onImport}><FolderOpen />导入 JSON 草稿</DropdownMenuItem>
      <DropdownMenuItem onSelect={onExport}><Download />导出 JSON 草稿</DropdownMenuItem>

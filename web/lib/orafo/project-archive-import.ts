@@ -61,9 +61,16 @@ export async function importProjectArchive(file: File, intent: ArchiveImportInte
   return { projectId: result.project.id, branchId: result.project.branchId, replayed: result.replayed };
 }
 
+/** Read a storage-selected original operation without requiring or changing a local ZIP journal. */
+export async function readArchiveImportOperationById(operationId:string):Promise<ArchiveImportOperation>{
+ if(!uuid.test(operationId))throw new Error('原导入操作编号无效，没有开始新的导入。');
+ const result:unknown=await api.request('GET',`/projects/import-operations/${encodeURIComponent(operationId)}`);
+ if(!record(result)||result.operationId!==operationId||!validName(result.name)||!['reserved','publishing','awaiting_reconciliation','not_published','committed'].includes(String(result.state))||!Number.isSafeInteger(result.reservedBytes)||Number(result.reservedBytes)<0||(result.projectId!==null&&(typeof result.projectId!=='string'||!uuid.test(result.projectId)))||(result.branchId!==null&&(typeof result.branchId!=='string'||!uuid.test(result.branchId)))||(result.state==='committed'&&(!result.projectId||!result.branchId)))throw new Error('原导入身份或回执无法核对，请保留原记录。');
+ return result as ArchiveImportOperation;
+}
 /** GET only: a missing receipt never authorizes a new operation or another POST. */
 export async function readArchiveImportOperation(intent: ArchiveImportIntent): Promise<ArchiveImportOperation> {
-  const result: unknown = await api.request('GET', `/projects/import-operations/${encodeURIComponent(intent.operationId)}`);
-  if (!record(result) || result.operationId !== intent.operationId || result.name !== intent.name || !['reserved', 'publishing', 'awaiting_reconciliation', 'not_published', 'committed'].includes(String(result.state)) || !Number.isSafeInteger(result.reservedBytes) || Number(result.reservedBytes) < 0 || (result.state === 'committed' && (typeof result.projectId !== 'string' || !uuid.test(result.projectId) || typeof result.branchId !== 'string' || !uuid.test(result.branchId)))) throw new Error('原导入身份或回执无法核对，请保留原记录。');
-  return result as ArchiveImportOperation;
+ const result=await readArchiveImportOperationById(intent.operationId);
+ if(result.name!==intent.name)throw new Error('原导入身份或回执无法核对，请保留原记录。');
+ return result;
 }
