@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T08:36:53.993Z",
+  "updatedAt": "2026-10-28T09:13:52.409Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2389,13 +2389,20 @@
       "machine": "当前电脑",
       "branch": "refs/heads/codex/r1026-login-methods",
       "handoff": "docs/handoffs/R-1026-09-email-phone-login.md",
-      "nextAction": "沿R09完成配置空示例/补缺、独占本地真实TLS邮件与HTTPS短信合成链及两阶段/管理员草稿交互；待实际固定树验证后再交付新source/delivery。既有130b0d48与473b9168收据保留在handoff；共享旧API404由唯一CLI维护窗口负责，不自行启停。",
-      "updatedAt": "2026-10-28T08:36:53.993Z",
-      "reviewBy": "2026-11-04T08:36:54.033Z",
+      "nextAction": "本轮配置/真实本地合成/交互及固定源码验证已完成，等待合并后的文档投影/一致性检查、实际推送回读后补新delivery并关闭。source3a4001a0包含本轮源码；此前404维护方恢复与9ebc84e7收据保留handoff，本轮无共享启停；当前主站两址未收到响应，待维护人核，不写仍404或已部署。外部供应商投递、用户视觉认可与另一机ACK另列。",
+      "updatedAt": "2026-10-28T09:13:52.409Z",
+      "reviewBy": "2026-11-04T09:13:52.410Z",
+      "sourceCommit": "3a4001a0ab500c5337fa6b5fb6e3f552bd75842a",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "visibility": {
+        "required": true,
+        "evidence": "docs/handoffs/R-1026-09-email-phone-login.md",
+        "sourceCommit": "473b9168c274646ce6b4fde064485af471ef3207",
+        "observedAt": "2026-10-28T08:37:58.592Z"
+      }
     },
     {
       "id": "local-production-workbench",

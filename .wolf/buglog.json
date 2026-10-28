@@ -2,52 +2,6 @@
   "version": 1,
   "bugs": [
     {
-      "id": "contact-deadline-before-cancellation-callback-20261028",
-      "timestamp": "2026-10-28T07:28:59.415Z",
-      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
-      "file": "backend/internal/contactdelivery/service.go; service_test.go",
-      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
-      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
-      "tags": [
-        "R-1026-08",
-        "contactdelivery",
-        "deadline",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:28:59.415Z"
-    },
-    {
-      "id": "script-setter-delivery-record-checkpoint-20261028",
-      "timestamp": "2026-10-28T07:12:33.871Z",
-      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
-      "file": "docs/development/plan.json",
-      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
-      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
-      "tags": [
-        "R-1028-01",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:12:33.871Z"
-    },
-    {
-      "id": "r08-delivery-pointer-precedes-source-record-20261028",
-      "timestamp": "2026-10-28T07:06:42.124Z",
-      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
-      "file": "docs/development/plan.json",
-      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
-      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
-      "tags": [
-        "R-1026-08",
-        "delivery",
-        "CI"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-28T07:06:42.124Z"
-    },
-    {
       "id": "r08-lifecycle-inert-control-fixture-20261028",
       "timestamp": "2026-10-28T07:01:44.407Z",
       "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
@@ -22663,15 +22617,15 @@
       "error_message": "Incoming1fa Source quality adds contact-auth Playwright without building its isolated HTML bundle; clean CI would serve404 while /ready returns200.",
       "file": ".github/workflows/code-quality.yml",
       "root_cause": "npm build creates web/dist, but contact-auth.server serves .local/contact-auth/build. No preceding workflow step built that separate fixture.",
-      "fix": "Build node e2e/contact-auth.build.mjs immediately before unchanged Playwright command. Verified absent owned output/idle5349 before build; new1914module build, ready200 and actualHTML200/387bytes match fresh file. Original17browser pass8.4s with0skip/retry onWindows Edge; Linux awaits finalCI. No product/assertion/permission changes.",
+      "fix": "Build node e2e/contact-auth.build.mjs immediately before unchanged Playwright command. Verified absent owned output/idle5349 before build; new1914module build, ready200 and actualHTML200/387bytes match fresh file. Original17browser pass8.4s with0skip/retry onWindows Edge; Linux awaits finalCI. No product/assertion/permission changes. 10-28 direct Playwright invocation on a clean worktree repeated the missing fixture build: all17 failed at HTML navigation before product assertions. Preserved results-missing-build-20261028, added npm test:contact-auth with an explicit build-first command; unchanged17 cases passed18.8s. Existing CI build step remains untouched.",
       "tags": [
         "R-1021-09",
         "CI",
         "fixture",
         "contact-auth"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-27T06:22:39.017Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T07:23:36.461Z"
     },
     {
       "id": "cli-window-guard-pg18-security-nonce-20261027",
@@ -22830,6 +22784,82 @@
       "last_seen": "2026-10-28T14:58:21+08:00"
     },
     {
+      "id": "contact-auth-live-old-binary-routes-404-20261028",
+      "timestamp": "2026-10-28T07:23:36.461Z",
+      "last_seen": "2026-10-28T08:45:18.482Z",
+      "error_message": "Personal center GET /api/v1/auth/contacts and /auth/methods return404 through direct API and5173 although source implements them.",
+      "file": "runtime API496ba2d039b2 versus backend/internal/httpapi/contact_auth.go and SQL140",
+      "root_cause": "Live health/build and exact historical source prove API496 predates contact routes; current source and served frontend already contain them. Live schema head138 is also before required contact tables140. Health200 alone is insufficient proof of feature compatibility.",
+      "fix": "The exclusive CLI maintenance owner completed full backup/owned139140 verification and upgraded API to83333f4b5180, Go1.26.10, schema140/359tables/124ledger. Preservation report verified17081 original rows and122 prior ledger records unchanged; persisted settings were independently read-only false/false revision1. Both actual direct API and5173 proxy canaries now return public methods200 and anonymous contacts401, not404. The original same-user IAB account refresh and fresh reload read real unbound/disabled states with no404 or overflow; authenticated HTTP200 is inferred from the fixed successful handler and real DOM, not claimed as a separate captured network log. Old Vite HMR error is retained; fresh reload new console errors empty. No real code-send, bind/settings/register/model writes by this task. Canary23/helper13/isolated17 pass; original missing-build17 navigation failures retained and explicit build-first runner added. Final static/R25/business and other-machine acceptance remain separate.",
+      "tags": [
+        "R-1026-09",
+        "runtime-source-mismatch",
+        "contacts",
+        "verified-live-read"
+      ],
+      "occurrences": 1
+    },
+    {
+      "id": "contact-repair-document-proof-validation-20261028",
+      "timestamp": "2026-10-28T07:27:51.921Z",
+      "last_seen": "2026-10-28T07:27:51.921Z",
+      "error_message": "features build rejected changed frozen account-row anchor D-BASE-004; plan validation rejected pending visibility missing observedAt.",
+      "file": "docs/design/feature-details-foundation.json and docs/development/plan.json",
+      "root_cause": "Updating the account module row requires synchronizing its exact original-source anchor. A visibility object has a complete observation contract and cannot be used as a future placeholder.",
+      "fix": "Reanchored only D-BASE-004 to the unique current account row, preserving its ID/meaning/progress; removed premature visibility until actual observation. Rebuilt 124 modules/130 requirements/864 details/382 relations and passed features/plan validation without weakening either validator.",
+      "tags": [
+        "R-1026-09",
+        "documentation-validation"
+      ],
+      "occurrences": 1
+    },
+    {
+      "id": "contact-deadline-before-cancellation-callback-20261028",
+      "timestamp": "2026-10-28T07:28:59.415Z",
+      "error_message": "I backend contactdelivery test reached the dial callback again after the SMTP socket deadline; mandatoryPG33 had passed.",
+      "file": "backend/internal/contactdelivery/service.go; service_test.go",
+      "root_cause": "Socket deadlines can elapse before the context cancellation timer callback changes Err; Send only consulted Err. A derived earlier-deadline context can retain that interval.",
+      "fix": "Check actual deadline and Err at entry and before dispatch; deterministic email/phone deadline-with-nil-Err tests fail before and pass after. Existing cancellation test unchanged; full contact package and both critical cases100 times pass. Retain unknown after dispatch and all TLS/default-off/one-attempt boundaries.",
+      "tags": [
+        "R-1026-08",
+        "contactdelivery",
+        "deadline",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:28:59.415Z"
+    },
+    {
+      "id": "script-setter-delivery-record-checkpoint-20261028",
+      "timestamp": "2026-10-28T07:12:33.871Z",
+      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
+      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
+      "tags": [
+        "R-1028-01",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:12:33.871Z"
+    },
+    {
+      "id": "r08-delivery-pointer-precedes-source-record-20261028",
+      "timestamp": "2026-10-28T07:06:42.124Z",
+      "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
+      "file": "docs/development/plan.json",
+      "root_cause": "Root set sourceCommit and deliveryCommit to the same checkpoint, whose historical task still recorded the previous source; structural validation alone cannot prove that historical delivery record.",
+      "fix": "Keep source9c49; point delivery to actual descendant48f that contains the new task record. Full observed-ref plan check must pass before new push, preserving the original guard and G failure. No product, scope or receiver ACK changes.",
+      "tags": [
+        "R-1026-08",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:42.124Z"
+    },
+    {
       "id": "BUG-20261028-SETTER-PLAN-DATE-PRECISION",
       "timestamp": "2026-10-28T15:07:41+08:00",
       "error_message": "plan:validate: updatedAt 必须是包含时区的 ISO 时间",
@@ -22843,6 +22873,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T15:07:41+08:00"
+    },
+    {
+      "id": "contact-repair-private-identity-probe-esm-20261028",
+      "timestamp": "2026-10-28T08:50:47.266Z",
+      "last_seen": "2026-10-28T08:50:47.266Z",
+      "error_message": "ERR_AMBIGUOUS_MODULE_SYNTAX in private Node identity collector combining require and top-level await.",
+      "file": "private inline live-after identity capture",
+      "root_cause": "The ad hoc collector mixed CommonJS require with top-level await before making any HTTP request.",
+      "fix": "Used an explicit ES module import; the subsequent real health/version GET succeeded and saved83333f4b/head140 identity. No product source change or relaxed endpoint validation.",
+      "tags": [
+        "R-1026-09",
+        "private-validation-tooling"
+      ],
+      "occurrences": 1
     },
     {
       "id": "contact-test-profile-inherited-live-env-20261028",
@@ -22873,6 +22917,141 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T08:54:57.980Z"
+    },
+    {
+      "id": "contact-synthetic-cleanup-path-redirection-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Synthetic cleanup could follow a directory junction when clearing private.json.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Lexical path containment did not prove filesystem identity.",
+      "fix": "Validate ordinary real directories/files and bigint inode/device identity; hold a verified file descriptor and clear it only after owned runtime removal. Windows junction tests preserve outside bytes; independent re-review closed P2.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-synthetic-cleanup-docker-authority-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Changing Docker context could falsely report owned runtime removed and discard control credentials.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Resource metadata did not bind context, local endpoint and engine ID; cleanup could inspect another engine.",
+      "fix": "Record and compare original local context/endpoint/engine ID before cleanup; pin all Docker calls including exec to the explicit context. Refuse remote endpoints and identity changes, preserving private control. Three authority regressions pass; independent review closed P2.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-synthetic-docker-initial-probes-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Initial four synthetic runtime probes failed before sending any codes.",
+      "file": "scripts/verify-contact-auth-synthetic.mjs",
+      "root_cause": "Docker internal networks do not expose the requested host publication; the initial temporary executable placement also needed an owned writable layer.",
+      "fix": "Default verification uses internal network without published ports. Explicit browser serve uses one host-loopback publication on its own bridge; both transports still target container loopback. Copy and SHA-check executable in the owned container layer. Preserve all four failed reports, each zero delivery and owned cleanup; final 14 native checks and seven normal App flows pass.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-doc-index-new-template-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "docs:check reported the new configuration example missing before it entered the Git index.",
+      "file": "scripts/check-docs.mjs; backend/auth-login.env.example",
+      "root_cause": "The link validator intentionally checks tracked Git paths; the new example was still untracked.",
+      "fix": "Explicitly stage the reviewed inert example, then rerun unchanged docs:check. Keep index-based contract; no ignore or checker relaxation.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-go-path-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "CLI route compilation initially failed with spawn go.exe ENOENT.",
+      "file": "scripts/lib/cli-route-probe.mjs",
+      "root_cause": "The shell PATH did not include the installed Go1.26.10 toolchain.",
+      "fix": "Set command-local PATH to the existing versioned toolchain; actual registered route/catalog check817, new Go command tests and full Go build pass. Product source unchanged.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-merge-identity-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Normal merge preflight lacked a committer identity.",
+      "file": "Git command",
+      "root_cause": "The isolated worktree has no default identity; command-local identity on the prior commit does not persist.",
+      "fix": "Repeat the authorized normal merge with the existing project identity scoped to that command. Do not modify global config; preserve all incoming records and history.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-shared-anonymous-probe-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Final read-only shared API/web canaries received no response from 127.0.0.1:8790 and localhost:5173.",
+      "file": "scripts/check-contact-auth.mjs; docs/handoffs/R-1026-09-email-phone-login.md",
+      "root_cause": "Current shared runtime connectivity was unavailable in this probe; exact external lifecycle cause is not established.",
+      "fix": "Preserve the incoming maintainer08:37 recovery evidence as its own timestamp and record this current not_received result separately. Do not relabel as404, start/stop shared processes or claim the new UI is deployed. Isolated native14 and normal App7 remain independently proven.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-config-ui-package-merge-window-20261028",
+      "timestamp": "2026-10-28T09:14:32.959Z",
+      "error_message": "Owned Vite observed temporary package.json conflict markers during the normal mainline merge.",
+      "file": "package.json; .local/contact-auth/real-ui-20261028",
+      "root_cause": "The frontend process started while the root was resolving a package-script merge.",
+      "fix": "Resolve scripts by preserving both sides and all source tests, then keep runtime dependencies frozen for the normal App run. The same run recovered before login and completed all seven checks; preserve Vite diagnostics, no product assertion weakened.",
+      "tags": [
+        "R-1026-09",
+        "synthetic",
+        "verification"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:14:32.959Z"
+    },
+    {
+      "id": "contact-feature-merge-generated-seed-20261028",
+      "timestamp": "2026-10-28T09:17:56.585Z",
+      "error_message": "features:build cannot parse snapshot.json while that generated file contains normal merge conflict markers.",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "Generator reads its previous JSON snapshot before overwriting generated output.",
+      "fix": "Seed only the generated snapshot with complete validated incoming JSON from index stage3, then rebuild all four projections from authoritative merged documents. Keep64MiB explicit output bound and verify process status/error before parsing.",
+      "tags": [
+        "R-1026-09",
+        "merge",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:17:56.585Z"
     }
   ]
 }

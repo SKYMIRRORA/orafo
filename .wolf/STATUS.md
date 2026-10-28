@@ -48,4 +48,12 @@ R08/R07本轮源码已正常交付：GitHub master及followup分支双ref精确�
 
 2026-10-28 I投递失败续修：I实际PG33/61/0skip及Linux App19+生命周期6过；最后联系投递取消测试失败已查socket deadline先于ctx.Err空窗，源4ff两确定性红绿、全包10top/48sub、两关键各100次/全Go build过。新source记录/准确CI待正常交付，未共享部署。
 
-2026-10-28 R-1026-09接续进行中：用户要求配置文件写示例、合成数据打通和完善交互。独立orafo-login-methods已fetch/ff到4564ec65；配置空模板与保原值补缺命令完成，dev:test最终子进程env隔离真实AUTH。真实PG/API/nativeTLS本地投递与正常App交互正在验证；不动共享维护窗口/数据，不沿旧10ce回执冒新交付。详见原R09交接本轮章节。
+## R-1026-09 现行接续：修个人中心登录绑定404（10-28）
+
+用户明确要求修404、验证后更新主页面并交主线。已从27e95a83干净接codex/login-binding-404-20261028：主线contacts/methods与SQL140存在，但actual API496ba2d039b2/PID91604无路由，schema138，直连与5173均404。已有唯一CLI维护窗口负责备份/owned恢复139140与新API切换，当前尚未完成，根不并发启停。新只读canary23/联系人helper13及隔离页面17通过；初次漏构建夹具17导航失败保原，新增明确build-first测试入口。实际只读验收/本人页面/Git仍待；不伪200或空绑定、不发真实验证码、不改绑定或管理员双关，保原数据/Run/unknown。固定入口docs/handoffs/R-1026-09-email-phone-login.md。
+
+R09受控窗口更新：CLI维护方已报告精确停旧API/worker、保Web，停后全库/245素材备份完成并开始139/140迁移；新833组启动、全账本/五表/default-off及60秒稳定尚待ready。root已确认shared source冻结，无actual源码写者；私有树可继续。ready前不刷新修复前IAB#account或发实际探针，不接管窗口、不要盲复活旧组。
+
+R09实际读取恢复已验：唯一CLI维护方已切新API83333f4b5180（Go1.26.10）/worker89220，API34668、Sup44216，Web48500当前保原；140迁移后359表/124ledger，保全报告确认原354表17081行及旧122ledger含applied_at不变。60295ms预热+独立60134ms稳定/restart0已由维护方留证；根已读原报告hash和default-off READ ONLY原始双false/rev1、五表0/0/0/1/0。根直连和5173的两canary均methods200/匿名contacts401；原本人IAB#account刷新与fresh reload均404消失、两未绑定/关闭、两按钮禁用/无横溢。没有抓取本人网络包或Cookie，采用真实DOM+成功路径源码组合验收；旧model-management HMR error保历史，08:37:58Z新加载后errors[]。0注册/真实码/绑定/设置/模型；源码3检查文件eca及准备回执/主线合并0a49已在任务分支，9ebc84e7已正常推master与任务分支，双ref回读均为9ebc84e7a60997cdedc858f7ec5a5b9097ab99f8，后续回执沿正常Git历史。不冒R16最终static或R25商业通过。
+
+2026-10-28 R-1026-09配置/合成/交互验收完成：source checkpoint3a4001a0，正常整合后到2b5ef9ea记录中。空配置示例/保值补缺、test-profile隔离、真实PG/API/TLS本地14检查与普通App七链均通过；SMTP5/SMS2及UI3/2、TLS1.3、四运行/费用表0、前后双false，两个清理P2已修且独立复核。24浏览器/4629Web与2835构建通过，4Go与全Go build、817目录通过，自有5351/8849与容器/网络已停清。最新两个shared只读canary not_received，保维护人08:37恢复为其时点，不能据此称当前主站新UI已更新；本轮未接管shared。Git最终推送回读由原R09交接后续补记。

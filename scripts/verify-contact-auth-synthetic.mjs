@@ -184,7 +184,7 @@ async function main() {
   preparePrivateFile(path.join(directory, 'private.json'));
   const binary = path.join(directory, 'contact-auth-synthetic-linux');
   const go = goExecutable(), before = backendDigest();
-  command(go, ['build', '-p', '2', '-trimpath', '-mod=readonly', '-buildvcs=false', '-o', binary, './cmd/contact-auth-synthetic'], { cwd: path.join(root, 'backend'), env: isolatedEnvironment(process.env, { GOOS: 'linux', GOARCH: image.Architecture, CGO_ENABLED: '0', GOTOOLCHAIN: 'local', GOWORK: 'off' }), timeout: 600_000 });
+  command(go, ['build', '-p', '2', '-trimpath', '-mod=readonly', '-buildvcs=false', '-o', binary, './cmd/contact-auth-synthetic'], { cwd: path.join(root, 'backend'), env: isolatedEnvironment(process.env, { GOOS: 'linux', GOARCH: image.Architecture, CGO_ENABLED: '0', GOTOOLCHAIN: 'local', GOENV: 'off', GOWORK: 'off' }), timeout: 600_000 });
   if (before !== backendDigest()) throw Error('Backend source changed while compiling; no runtime was started');
   const source = { commit: command('git', ['rev-parse', 'HEAD']), backendDigest: before, binarySHA256: sha(readFileSync(binary)), goVersion: command(go, ['version']), postgresImageID: image.Id };
   const metadata = { version: 1, runId, docker: pinnedDocker, internalNetwork: !options.serve, networkName: `orafo-auth-synthetic-${runId}`, networkId: '', containerName: `orafo-auth-synthetic-${runId}-pg`, containerId: '' };

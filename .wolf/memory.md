@@ -1631,3 +1631,7 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-28T07:06:42.124Z | G主线双ref回读，排程门拒错误交付指针，改指包含source记录的48f | docs/handoffs/R-1026-08-user-management.md | 保source9c49和全部真实验证，最后准确新CI待核，无共享部署 | 未统计 |
 
 | 2026-10-28T07:28:59.415Z | I PG33/Linux19+6实过后联系投递期限门失败，源4ff真红绿修 | docs/handoffs/R-1026-08-user-management.md | 全投递包/关键各100次/Go build过，最终新CI待核，未共享部署 | 未统计 |
+
+| 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
+
+| 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
