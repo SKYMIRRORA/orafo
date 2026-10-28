@@ -7,6 +7,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"path/filepath"
+	"strconv"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 )
@@ -57,4 +60,69 @@ func (s *Store) MigrationHead(ctx context.Context) (string, error) {
 		return "", nil
 	}
 	return version, err
+}
+
+func ExpectedMigrationHead(dir string) (string, error) {
+	files, err := filepath.Glob(filepath.Join(dir, "*.sql"))
+	if err != nil {
+		return "", err
+	}
+	best, bestN := "", -1
+	for _, path := range files {
+		name := filepath.Base(path)
+		prefix := strings.SplitN(name, "_", 2)[0]
+		number, conv := strconv.Atoi(prefix)
+		if conv != nil {
+			continue
+		}
+		if number > bestN || (number == bestN && name > best) {
+			best, bestN = name, number
+		}
+	}
+	if best == "" {
+		return "", fmt.Errorf("migrations directory has no *.sql files: %s", dir)
+	}
+	return best, nil
+}
+
+// AutoMigrateEnabled parses ORAFO_AUTO_MIGRATE. Empty means false (production
+// default: apply schema with cmd/migrate, then let API/worker only verify).
+func AutoMigrateEnabled(raw string) (bool, error) {
+	if strings.TrimSpace(raw) == "" {
+		return false, nil
+	}
+	enabled, err := strconv.ParseBool(strings.TrimSpace(raw))
+	if err != nil {
+		return false, errors.New("ORAFO_AUTO_MIGRATE must be a boolean")
+	}
+	return enabled, nil
+}
+
+// EnsureMigrated is read-only: the applied ledger head must equal the highest
+// migration filename on disk. It does not create tables or apply SQL.
+func (s *Store) EnsureMigrated(ctx context.Context, dir string) error {
+	expected, err := ExpectedMigrationHead(dir)
+	if err != nil {
+		return err
+	}
+	head, err := s.MigrationHead(ctx)
+	if err != nil {
+		return fmt.Errorf("schema migrations unavailable (run cmd/migrate): %w", err)
+	}
+	if head == "" {
+		return fmt.Errorf("schema not migrated; expected %s (run cmd/migrate)", expected)
+	}
+	if head != expected {
+		return fmt.Errorf("schema behind: applied %s, expected %s (run cmd/migrate)", head, expected)
+	}
+	return nil
+}
+
+// PrepareSchema either applies migrations (local/dev opt-in) or verifies the
+// schema is already at the expected head.
+func (s *Store) PrepareSchema(ctx context.Context, dir string, autoMigrate bool) error {
+	if autoMigrate {
+		return s.Migrate(ctx, dir)
+	}
+	return s.EnsureMigrated(ctx, dir)
 }

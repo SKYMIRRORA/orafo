@@ -16,6 +16,7 @@
     "dev:test": "node scripts/dev.mjs --profile test",
     "setup:env": "node scripts/init-local-env.mjs",
     "migrate:samples": "node scripts/migrate-8089-samples.mjs",
+    "db:migrate": "cd backend && go run ./cmd/migrate",
     "dev:web": "npm run dev -w orafo-web",
     "build": "npm run build -w orafo-web",
     "test": "node --test scripts/documentation-links.test.mjs scripts/development-plan.test.mjs scripts/git-sync-status.test.mjs scripts/lib/env-file.test.mjs scripts/lib/png.test.mjs scripts/lib/dev-session.test.mjs scripts/mock-providers.test.mjs scripts/renderer-test-env.test.mjs scripts/check-deploy.test.mjs scripts/check-release.test.mjs scripts/seal-film-recovery.test.mjs scripts/capture-film-receipts.test.mjs scripts/creation-storage-guard.test.mjs scripts/home-data.test.mjs && npm run test:cli && npm run test -w orafo-web",

@@ -170,7 +170,7 @@ async function main() {
   const bin = path.join(backend, ".bin", profile);
   mkdirSync(bin, { recursive: true });
   console.log("[dev] 编译 Go API 与 worker …");
-  const build = spawnSync("go", ["build", "-o", `${bin}${path.sep}`, "./cmd/api", "./cmd/worker"], { cwd: backend, stdio: "inherit" });
+  const build = spawnSync("go", ["build", "-o", `${bin}${path.sep}`, "./cmd/api", "./cmd/worker", "./cmd/migrate"], { cwd: backend, stdio: "inherit" });
   if (build.status !== 0) fail("Go 编译失败。");
 
   if (profile === "test") {
@@ -179,6 +179,9 @@ async function main() {
   }
 
   const processEnv = { ...process.env, ...env };
+  console.log("[dev] 先执行数据库迁移 …");
+  const migrate = spawnSync(path.join(bin, `migrate${exe}`), [], { cwd: backend, env: processEnv, stdio: "inherit" });
+  if (migrate.status !== 0) fail("数据库迁移失败。");
   supervise("api", path.join(bin, `api${exe}`), [], { cwd: backend, env: processEnv }, true);
   supervise("worker", path.join(bin, `worker${exe}`), [], { cwd: backend, env: processEnv }, true);
   if (!noWeb) {

@@ -1,6 +1,6 @@
 # 数据库迁移约定
 
-`backend/migrations/*.sql` 由 `Store.Migrate` 按**完整文件名**排序并执行。`schema_migrations.version` 存的也是**完整文件名**（例如 `140_contact_auth.sql`），**不是**数字前缀。
+`backend/migrations/*.sql` 由 `Store.Migrate`（`cmd/migrate`，或 `ORAFO_AUTO_MIGRATE=true` 时的 API/worker）按**完整文件名**排序并执行。生产默认由独立迁移步骤执行；API/worker 默认只调用 `EnsureMigrated` 核对账本头。`schema_migrations.version` 存的也是**完整文件名**（例如 `140_contact_auth.sql`），**不是**数字前缀。
 
 因此：
 
@@ -25,4 +25,4 @@
 3. 不要把 `knownMigrationAliases` 里的 **legacy** 文件名重新放回 `migrations/`（已有测试禁止）。
 4. 本地：`go test ./internal/data -run '^TestMigrationNumbering' -count=1`（无需 Docker）。
 
-相关实现：`internal/data/store.go`（`Migrate`）、`migration_aliases.go`、`migration_numbering_test.go`。
+相关实现：`cmd/migrate`、`internal/data/store.go`（`Migrate`）、`migration_ledger.go`（`EnsureMigrated` / `PrepareSchema`）、`migration_aliases.go`、`migration_numbering_test.go`。部署约定见 `deploy/README.md`。
