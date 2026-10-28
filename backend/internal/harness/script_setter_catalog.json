@@ -1,0 +1,1407 @@
+{
+  "schemaVersion": 2,
+  "version": "script-setter-v2-20261028",
+  "compilerVersion": "script-setter-compiler-v2.1",
+  "groups": [
+    {
+      "id": "audience",
+      "label": "目标受众",
+      "limit": 2,
+      "choices": [
+        {
+          "id": "male",
+          "name": "男频",
+          "line": "面向偏好目标推进、能力成长、规则博弈和行动回报的观看习惯；不限制主角或观众性别。",
+          "dimension": "audience"
+        },
+        {
+          "id": "female",
+          "name": "女频",
+          "line": "面向偏好人物主体性、关系变化和情感选择的观看习惯；不限制主角或观众性别。",
+          "dimension": "audience"
+        },
+        {
+          "id": "broad",
+          "name": "泛人群",
+          "line": "用清晰动机、可见行动和可理解因果降低前置知识要求；不能代替明确故事目标。",
+          "dimension": "audience"
+        },
+        {
+          "id": "overseas",
+          "name": "出海",
+          "line": "按明确地区、语言和本地化要求处理称谓、文化前提与表达；不能自动改变人物国籍或世界事实。",
+          "dimension": "audience"
+        },
+        {
+          "id": "senior",
+          "name": "银发",
+          "line": "人物关系、时间线和行动因果交代清楚，减少黑话与不必要的快速信息跳转；不以年龄推定能力。",
+          "dimension": "audience"
+        },
+        {
+          "id": "other",
+          "name": "其他",
+          "line": "按本组作者说明明确观看对象、观看情境与希望获得的体验。",
+          "dimension": "audience"
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "label": "角色设定",
+      "limit": 5,
+      "choices": [
+        {
+          "id": "nobody",
+          "name": "小人物",
+          "line": "社会地位或可调动资源有限的人物处境，靠具体选择与行动争取变化；不自动等同贫困、无能或善良。",
+          "dimension": "identity"
+        },
+        {
+          "id": "worker",
+          "name": "打工人",
+          "line": "有劳动、雇佣或组织义务的人物，明确职业、时间压力与资源关系；不自动替作者设定老板或职场情节。",
+          "dimension": "identity"
+        },
+        {
+          "id": "strong-woman",
+          "name": "女强",
+          "line": "女性角色拥有主动目标、决策与承担后果的能力；不需要通过贬低他人证明主体性。",
+          "dimension": "trait"
+        },
+        {
+          "id": "flawed",
+          "name": "不完美成长型",
+          "line": "人物有具体短处、盲点或不成熟做法，反馈和代价推动变化；成长需前后行动证据，不一场完成整条弧线。",
+          "dimension": "arc"
+        },
+        {
+          "id": "pro",
+          "name": "专业型",
+          "line": "在明确专业领域内凭判断与操作产生作用，能力有适用条件与局限，不能用头衔宣言代替行动。",
+          "dimension": "trait"
+        },
+        {
+          "id": "genius",
+          "name": "天才",
+          "line": "在某个明确领域有显著能力优势，仍受信息、资源和规则限制；不能变成全知全能。",
+          "dimension": "trait"
+        },
+        {
+          "id": "pair",
+          "name": "双强",
+          "line": "关系中的两人分别有目标与优势领域，各自做出有效选择；不要求两人能力相同或互相包办任务。",
+          "dimension": "relationship"
+        },
+        {
+          "id": "sly",
+          "name": "腹黑",
+          "line": "表面表达与实际策略有差异，明确向谁隐藏什么以及动机；不自动把角色写成对所有人恶意。",
+          "dimension": "trait"
+        },
+        {
+          "id": "lotus",
+          "name": "黑莲花",
+          "line": "以无辜表象进行策略性行动，动机、对象与后果可辨；不能用性格标签替伤害行为免责。",
+          "dimension": "trait"
+        },
+        {
+          "id": "loyal",
+          "name": "忠犬",
+          "line": "对明确对象或承诺可靠，同时保留独立目标与边界；忠诚不排除针对其他对象的策略。",
+          "dimension": "trait"
+        },
+        {
+          "id": "obsessed",
+          "name": "病娇",
+          "line": "偏执依恋或控制欲是一项具体戏剧特征，不泛化为现实精神疾病诊断，也不将侵犯边界无条件浪漫化。",
+          "dimension": "trait"
+        },
+        {
+          "id": "blessed",
+          "name": "福宝",
+          "line": "好运或被照顾带来具体影响，来源与限制要清楚；不能用无限好运解决全部冲突。",
+          "dimension": "trait"
+        },
+        {
+          "id": "miss",
+          "name": "大小姐",
+          "line": "家庭身份与资源条件影响处境和他人期待；不默认傲慢、娇弱或没有行动能力。",
+          "dimension": "identity"
+        },
+        {
+          "id": "young-master",
+          "name": "少爷",
+          "line": "家庭身份与资源条件影响处境和责任，个人选择仍可改变结果；不默认纨绔或能力不足。",
+          "dimension": "identity"
+        },
+        {
+          "id": "prince",
+          "name": "王爷",
+          "line": "在明确制度中的贵族身份与权责，称谓、权限和行动受该世界规则约束。",
+          "dimension": "identity"
+        },
+        {
+          "id": "princess",
+          "name": "王妃",
+          "line": "婚姻与制度身份带来具体权利、义务和处境，人物仍有独立目标与选择。",
+          "dimension": "identity"
+        },
+        {
+          "id": "emperor",
+          "name": "皇帝",
+          "line": "统治者身份可影响制度与资源，但命令的执行条件、反作用和责任同样存在。",
+          "dimension": "identity"
+        },
+        {
+          "id": "general",
+          "name": "将军",
+          "line": "军事指挥或军人身份，明确职责、指挥边界与行动代价，不凭称谓获得无限武力。",
+          "dimension": "identity"
+        },
+        {
+          "id": "cultivator",
+          "name": "修士",
+          "line": "处在明确修炼体系中的人物，境界、法术和资源遵循既定规则，不临时新增万能能力。",
+          "dimension": "identity"
+        },
+        {
+          "id": "dragon",
+          "name": "龙王",
+          "line": "请先说明神话龙王还是都市隐藏身份；按作者说明作用于这一个人物，不替作者猜测。",
+          "dimension": "identity"
+        },
+        {
+          "id": "doctor",
+          "name": "医者",
+          "line": "疗治相关专业身份，判断和操作结合所处时代、现有证据与条件；能力有局限，不凭职业称谓保证疗效。",
+          "dimension": "identity"
+        },
+        {
+          "id": "lawyer",
+          "name": "律师",
+          "line": "在明确制度、证据和权限内提出规则判断与行动；不临时编造万能法律或保证结果。",
+          "dimension": "identity"
+        },
+        {
+          "id": "detective",
+          "name": "警探",
+          "line": "通过线索、证据和侦查行动推进判断，遵守人物知情、方法和权限边界，不自动全知。",
+          "dimension": "identity"
+        },
+        {
+          "id": "teacher",
+          "name": "教师",
+          "line": "有教学或引导职责的身份，以具体方法、关系和选择参与事件；不自动增加学生或校园剧情。",
+          "dimension": "identity"
+        },
+        {
+          "id": "model",
+          "name": "模特",
+          "line": "展演或拍摄相关职业身份，工作条件、身体表达与被观看的处境可具体化；不自动增加某种关系或受害情节。",
+          "dimension": "identity"
+        },
+        {
+          "id": "other",
+          "name": "其他",
+          "line": "按本人物槽位的专属说明确定身份、能力或性格，不能用总体补充替代未明确的绑定。",
+          "dimension": "identity"
+        }
+      ]
+    },
+    {
+      "id": "era",
+      "label": "时代背景",
+      "limit": 2,
+      "choices": [
+        {
+          "id": "ancient",
+          "name": "古代",
+          "line": "本轨的服饰、制度与通常可用器物遵循所给古代背景；明确迁移携带的例外单独登记，不外溢为普遍技术。",
+          "dimension": "era"
+        },
+        {
+          "id": "modern",
+          "name": "现代",
+          "line": "本轨使用当代生活、制度和技术条件；不预设城市、室内或特定人际题材。",
+          "dimension": "era"
+        },
+        {
+          "id": "invented",
+          "name": "架空",
+          "line": "这是世界规则属性：可虚构制度、地理与能力体系，但须明确已启用的规则、边界和代价，并保持一致。",
+          "dimension": "world_attribute"
+        },
+        {
+          "id": "apocalypse",
+          "name": "末世",
+          "line": "这是灾变后的世界状态：明确灾变、供给短缺、秩序和生存约束，不能只换废墟布景。",
+          "dimension": "world_attribute"
+        },
+        {
+          "id": "republic",
+          "name": "民国",
+          "line": "本轨服化道、制度和技术以明确民国时期为准；更具体年份或架空偏离须由作者说明。",
+          "dimension": "era"
+        },
+        {
+          "id": "eighties",
+          "name": "年代",
+          "line": "本轨须明确八十或九十年代的具体时期；器物、通讯和生活条件按该时期核对。",
+          "dimension": "era"
+        },
+        {
+          "id": "near-future",
+          "name": "近未来",
+          "line": "在当代基础上延伸技术与生活条件，明确新增技术的可用范围、代价和社会影响，不任意限制为一件器具。",
+          "dimension": "era"
+        },
+        {
+          "id": "parallel",
+          "name": "平行世界",
+          "line": "这是两轨并存关系：明确共同点、分歧和可否互通，单轨不能声称已经展示平行世界。",
+          "dimension": "world_relation"
+        },
+        {
+          "id": "crossing",
+          "name": "多时空穿越",
+          "line": "这是跨时空迁移关系：明确入口、迁移方向、可带物品、保留知识及代价，遵守真实迁移记录。",
+          "dimension": "world_relation"
+        },
+        {
+          "id": "other",
+          "name": "其他",
+          "line": "按本时空轨的专属说明确定时期、制度与可用技术。",
+          "dimension": "era"
+        },
+        {
+          "id": "future",
+          "name": "未来",
+          "line": "本轨使用明确未来制度与技术规则，能力有边界与代价，不用未设定的万能科技临时解围。",
+          "dimension": "era"
+        }
+      ]
+    },
+    {
+      "id": "hooks",
+      "label": "核心看点",
+      "limit": 3,
+      "choices": [
+        {
+          "id": "relic",
+          "name": "器物金手指",
+          "line": "具有特殊能力的器物参与人物行动；明确作用条件、限制、代价与所有权，不能临时增加万能能力。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "collect",
+          "name": "收集升级",
+          "line": "收集、任务或资源变化造成可追踪的能力进展；先明确条件与回报，不靠面板宣布完成。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "build",
+          "name": "基建生存",
+          "line": "从资源、分工和技术条件出发改善供给或居住条件，建设过程、消耗与生存后果可见。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "skill",
+          "name": "专业碾压",
+          "line": "通过可观察的专业判断和行动形成优势；给适用条件与代价，不能用身份宣言或辱骂代替本事。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "mask",
+          "name": "马甲大佬",
+          "line": "表面身份与真实能力存在落差；明确谁知道什么以及何时可揭露，不强制本场掉马。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "marry-first",
+          "name": "先婚后爱",
+          "line": "婚姻或承诺先于感情形成，关系通过双方有主体性的行动逐步变化，不将强迫当作爱情证据。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "revenge",
+          "name": "重生复仇",
+          "line": "重来后的已知旧事影响本次选择，区分前次记忆与新时间线事实，复仇行为须有因果和代价。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "doted",
+          "name": "团宠被爱",
+          "line": "不同人物用各自具体行动支持核心人物；受助者仍能做选择，不能让全员无条件失去动机。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "homage",
+          "name": "IP二创",
+          "line": "依据明确提供的原材料、允许使用的内容与保留边界创作；缺原材料时停下，不用通用熟悉感替代二创。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "save",
+          "name": "双向救赎",
+          "line": "两人分别对对方的困境产生实际帮助，双方保留选择与行动能力，不能只写单向拯救或口头承诺。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "isekai",
+          "name": "穿越异世",
+          "line": "人物在两个世界的规则差异中做选择，明确迁移机制和知识边界；本次可以是到达后的任一阶段。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "underdog",
+          "name": "扮猪吃虎",
+          "line": "外界判断与真实能力有差异，低估有依据，能力在约定揭示范围内通过行动显露，不强制本场全揭。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "trade",
+          "name": "亲历行业细节",
+          "line": "使用有来源的行业流程、器物和操作细节推进冲突；未提供亲历证据时只写行业创作参考，不冒称作者亲历。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "growth",
+          "name": "真实成长",
+          "line": "人物通过代价、反馈和反思改变具体做法，变化有前后行动证据，不用一句自白代替成长。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "rule",
+          "name": "规则禁忌",
+          "line": "明确禁忌的触发条件、后果和已知范围，线索公平；不能临时添加规则替作者解围。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "puzzle",
+          "name": "单元解谜",
+          "line": "在指定单元中建立问题、可核线索和推理结果；当前场只承担所属线索或揭示任务，不强迫每场全解。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "culture",
+          "name": "文化元素新用",
+          "line": "传统器物、工艺、仪式或观念实际参与人物行动与冲突，辨明具体内容，不停留在名称或装饰。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "mix",
+          "name": "风格混搭",
+          "line": "两种表达方式按主辅和作用维度组合，差异服务同一事件；不平均堆砌相冲突风格。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "spectacle",
+          "name": "视觉奇观",
+          "line": "规模、空间或视觉变化服务具体情节与人物后果；只能提出视听意图，不能声称媒体已制作。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "hidden",
+          "name": "隐藏身份",
+          "line": "身份信息在人物与观众之间有明确知情边界，线索和揭示时机受控，本场可以仅埋设线索。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "swapped",
+          "name": "真假千金",
+          "line": "身份误认或替换带来资源、关系和选择差异；区分血缘事实、社会身份与各方知情范围。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "contract",
+          "name": "契约婚姻",
+          "line": "双方明确契约条款、动机、期限和可退出条件，情感变化通过行动发生，不把契约等同强迫。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "child",
+          "name": "萌宝助攻",
+          "line": "儿童以符合年龄与认知的行动影响事件；成年人保留责任，不能让儿童承担不合理的信息或成人关系操控。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "son-in-law",
+          "name": "赘婿逆袭",
+          "line": "入赘身份带来的评价和资源处境进入冲突，主角凭具体行动改变地位，不能只靠羞辱他人制造回报。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "system",
+          "name": "系统傍身",
+          "line": "把任务、反馈、奖励与限制写清楚；系统只在既定边界内辅助，不授予软件权限，也不临时包办剧情。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "bicker",
+          "name": "欢喜冤家",
+          "line": "人物目标、做事方法或表达习惯冲突，同时存在使关系继续推进的共同需求；不以单纯辱骂代替互动。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "ordinary",
+          "name": "普通人的处境",
+          "line": "压力与后果来自现实的资源、工作或关系，核心问题由人物行动承担；若另选系统或器物优势，须先说明辅助边界。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "ensemble",
+          "name": "群像时代切片",
+          "line": "多个有独立目标的人在共同社会条件下形成相互作用，选择与后果能够互相影响，不是每人平均分镜。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "age-gap",
+          "name": "姐弟恋",
+          "line": "两位成年人且无亲属关系的恋爱；年龄差造成具体情境差异，双方保持平等主体性与明确同意。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "book",
+          "name": "穿书",
+          "line": "人物对书中事件的已知范围受到限制，区分原作知识、本世界变化和未知未来；当前不必立即改写原节点。",
+          "dimension": "hooks"
+        },
+        {
+          "id": "loop",
+          "name": "时间循环",
+          "line": "明确循环触发、重置范围、记忆/物件保留条件与代价，通过差异推进事件，不把重复镜头当作新进展。",
+          "dimension": "hooks"
+        }
+      ]
+    },
+    {
+      "id": "look",
+      "label": "画风",
+      "limit": 3,
+      "choices": [
+        {
+          "id": "custom",
+          "name": "自定义",
+          "line": "使用本组明确给出的光线、色彩、材质和镜头参数；不从画风推断人物、地点或剧情。",
+          "dimension": "look"
+        },
+        {
+          "id": "court",
+          "name": "冷峻宫廷权谋",
+          "line": "克制色彩、较强明暗层次、真实衣料与空间质感、稳定构图；不擅自增加宫殿或权谋情节。",
+          "dimension": "look",
+          "still": "/script-setter/guofeng.jpg"
+        },
+        {
+          "id": "suspense",
+          "name": "国产冷调悬疑",
+          "line": "低饱和冷调、方向性光线、清晰暗部层次与受控遮挡；不擅自增加走廊、阴影人物或案件。",
+          "dimension": "look",
+          "still": "/script-setter/suspense.jpg"
+        },
+        {
+          "id": "urban",
+          "name": "都市写实",
+          "line": "自然或合理实景光、可信肤色和真实材质、清楚的空间与动作；不强制夜景、城市或窗边。",
+          "dimension": "look",
+          "still": "/script-setter/urban.jpg"
+        },
+        {
+          "id": "romance",
+          "name": "柔光古装言情",
+          "line": "柔和过渡、细腻肤色与浅淡色彩、重视人物距离和情绪可读性；不擅自改服装年代或关系。",
+          "dimension": "look",
+          "still": "/script-setter/female.jpg"
+        },
+        {
+          "id": "film",
+          "name": "日系青春胶片",
+          "line": "自然光与柔和高光、克制色彩和适度胶片颗粒、留出表演停顿；不改人物年龄、国籍或故事年代。",
+          "dimension": "look",
+          "still": "/script-setter/film.jpg"
+        },
+        {
+          "id": "product",
+          "name": "产品静物",
+          "line": "以主体轮廓、表面材质和细节可读性组织布光与构图；不擅自增加产品、卖点或商业事实。",
+          "dimension": "look",
+          "still": "/script-setter/ad.jpg"
+        },
+        {
+          "id": "mist",
+          "name": "夜雾仙侠",
+          "line": "层次分明的柔散光、冷色空气透视、真实材质与可辨动作轮廓；不擅自增加雾、兵器或仙术。",
+          "dimension": "look",
+          "still": "/script-setter/male.jpg"
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "label": "剧本结构",
+      "limit": 8,
+      "choices": [
+        {
+          "id": "three",
+          "name": "三幕式",
+          "line": "按选定叙事范围安排建置、对抗和收束；标明本场所处位置，不把全剧三幕机械塞进一场。",
+          "dimension": "plotArc"
+        },
+        {
+          "id": "five",
+          "name": "五幕式",
+          "line": "按选定范围安排铺垫、上升、顶点、回落与收束，当前场明确承担哪些节拍，不按镜头数机械均分。",
+          "dimension": "plotArc"
+        },
+        {
+          "id": "hero",
+          "name": "英雄旅程",
+          "line": "人物经历召唤、离开熟悉处境、试炼和带着变化返回的长线；当前只推进对应阶段，不能冒称旅程已完成。",
+          "dimension": "characterArc"
+        },
+        {
+          "id": "parallel",
+          "name": "平行结构",
+          "line": "两条或以上相对独立线在共同主题下推进，明确每线目标与关联；不要求本场结尾会合。",
+          "dimension": "threadTopology"
+        },
+        {
+          "id": "cross",
+          "name": "交叉结构",
+          "line": "在两条或以上行动线间交替呈现，给出切换依据与关系；不等同于同一事件换人视角回放。",
+          "dimension": "presentation"
+        },
+        {
+          "id": "nonlinear",
+          "name": "非线性结构",
+          "line": "将真实事件顺序与呈现顺序分列，回忆、倒叙或插叙可辨，保持因果与人物知情边界清楚。",
+          "dimension": "chronology"
+        },
+        {
+          "id": "ring",
+          "name": "环形结构",
+          "line": "选定范围首尾重现一个动作、物件或台词并改变含义；不能只因回到同一地点就声称完成闭环。",
+          "dimension": "closure"
+        },
+        {
+          "id": "unit",
+          "name": "单元结构",
+          "line": "单元有相对独立目标与阶段结果，同时可延续人物长线；当前一场不必解决整个单元的全部问题。",
+          "dimension": "serialization"
+        }
+      ]
+    }
+  ],
+  "directions": [
+    {
+      "id": "female-relation",
+      "name": "女频关系",
+      "audience": "关注关系中的选择与边界的观众",
+      "opening": "围绕作者给定的关系处境写人物意愿、边界与行动，不预设婚恋结局。",
+      "keywords": [
+        "甜宠",
+        "虐恋",
+        "退婚",
+        "先婚",
+        "重逢",
+        "真假千金"
+      ]
+    },
+    {
+      "id": "male-rule",
+      "name": "男频规则",
+      "audience": "关注规则、能力与行动后果的观众",
+      "opening": "把原稿规则、资源和代价写清，不强制本场完成逆袭或清算。",
+      "keywords": [
+        "玄幻",
+        "脑洞",
+        "战神",
+        "赘婿",
+        "都市",
+        "上交"
+      ]
+    },
+    {
+      "id": "guofeng",
+      "name": "古装国风",
+      "audience": "关注作者指定文化语境与审美的观众",
+      "opening": "沿用已指定时空、礼俗与身份，不虚构朝代、史实或额外器物。",
+      "keywords": [
+        "仙侠",
+        "武侠",
+        "宅斗",
+        "权谋",
+        "古言"
+      ]
+    },
+    {
+      "id": "suspense",
+      "name": "悬疑",
+      "audience": "关注线索、疑问和知情顺序的观众",
+      "opening": "区分事实、人物所知与观众所知，按作者线索顺序推进疑问。",
+      "keywords": [
+        "灵异",
+        "规则",
+        "追查",
+        "反转"
+      ]
+    },
+    {
+      "id": "urban",
+      "name": "都市情感",
+      "audience": "关注具体生活处境与关系后果的观众",
+      "opening": "以具体生活行动推进情绪，不预设地点、职业或婚恋关系。",
+      "keywords": [
+        "离婚",
+        "闪婚",
+        "职场",
+        "家庭"
+      ]
+    },
+    {
+      "id": "ad",
+      "name": "广告短片",
+      "audience": "需要理解作者指定产品与传播目标的观众",
+      "opening": "产品名称、用途与卖点只采用作者或原稿已确认事实，缺事实列问题。",
+      "keywords": [
+        "产品",
+        "品牌",
+        "卖点",
+        "使用"
+      ]
+    },
+    {
+      "id": "film",
+      "name": "电影感短片",
+      "audience": "关注可见动作、画面关系与节奏的观众",
+      "opening": "用动作、光线和节奏表达原事件，不固定对白量、地点数或结尾。",
+      "keywords": [
+        "少对白",
+        "城市",
+        "关系",
+        "离别"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "cultivation",
+      "name": "玄幻修仙逆袭",
+      "revision": 1,
+      "primaryDirection": "male-rule",
+      "tagIds": [
+        "cultivator",
+        "collect",
+        "relic"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "male-rule",
+        "secondaryGenres": [],
+        "keywords": [
+          "玄幻"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "林川",
+            "tagIds": [
+              "cultivator",
+              "flawed"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "许陵",
+            "tagIds": [
+              "genius"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "ancient",
+              "attributes": [
+                "invented"
+              ]
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "collect",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "relic",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "mist",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "修士为完成一项具体任务取得一件器物，力量增长伴随可见代价。",
+        "presetRef": {
+          "id": "cultivation",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "career",
+      "name": "现实职场成长",
+      "revision": 1,
+      "primaryDirection": "urban",
+      "tagIds": [
+        "worker",
+        "growth",
+        "trade"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "urban",
+        "secondaryGenres": [],
+        "keywords": [
+          "职场"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "林晓",
+            "tagIds": [
+              "worker",
+              "pro",
+              "flawed"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "周砚",
+            "tagIds": [
+              "sly"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "modern",
+              "attributes": []
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "growth",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "trade",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "urban",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "一次真实职业动作改变眼前工作决定，短处带来的代价在本场可见。",
+        "presetRef": {
+          "id": "career",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "survival",
+      "name": "末世生存基建",
+      "revision": 1,
+      "primaryDirection": "male-rule",
+      "tagIds": [
+        "build",
+        "ordinary"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "male-rule",
+        "secondaryGenres": [],
+        "keywords": [
+          "脑洞"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "许川",
+            "tagIds": [
+              "worker",
+              "pro"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "沈芸",
+            "tagIds": [
+              "strong-woman"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "modern",
+              "attributes": [
+                "apocalypse"
+              ]
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "build",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "collect",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "urban",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "供给短缺迫使两人协作修复一个生存设施；资源、耗时和风险都要看见。",
+        "presetRef": {
+          "id": "survival",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "culture",
+      "name": "非遗国潮视觉",
+      "revision": 1,
+      "primaryDirection": "guofeng",
+      "tagIds": [
+        "culture",
+        "spectacle"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "guofeng",
+        "secondaryGenres": [],
+        "keywords": [
+          "武侠"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "沈砚",
+            "tagIds": [
+              "pro"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "顾青",
+            "tagIds": [
+              "flawed"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "ancient",
+              "attributes": []
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "culture",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "spectacle",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "court",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three",
+              "closure": "ring"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "一种传统工艺或礼节真正参与解决本场冲突，不能只作为布景。",
+        "presetRef": {
+          "id": "culture",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "sweet",
+      "name": "古代女频甜宠",
+      "revision": 1,
+      "primaryDirection": "female-relation",
+      "tagIds": [
+        "doted",
+        "marry-first"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "female-relation",
+        "secondaryGenres": [],
+        "keywords": [
+          "甜宠",
+          "先婚"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "顾青",
+            "tagIds": [
+              "strong-woman"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "周砚",
+            "tagIds": [
+              "prince"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "ancient",
+              "attributes": []
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "marry-first",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "doted",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "romance",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "已成婚的两名成年人通过一次互相尊重的行动改变关系，不用强迫代替亲近。",
+        "presetRef": {
+          "id": "sweet",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "rules",
+      "name": "规则怪谈悬疑",
+      "revision": 1,
+      "primaryDirection": "suspense",
+      "tagIds": [
+        "rule",
+        "puzzle"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "suspense",
+        "secondaryGenres": [],
+        "keywords": [
+          "规则"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "陈澈",
+            "tagIds": [
+              "nobody",
+              "pro"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "沈芸",
+            "tagIds": [
+              "sly"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "modern",
+              "attributes": [
+                "invented"
+              ]
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "rule",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "puzzle",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "suspense",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three",
+              "chronology": "nonlinear"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "开场给出一条异常规则与可核线索，本场处理一个后果，禁止临时增加万能新规则。",
+        "presetRef": {
+          "id": "rules",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "revenge",
+      "name": "重生复仇爽剧",
+      "revision": 1,
+      "primaryDirection": "female-relation",
+      "tagIds": [
+        "revenge",
+        "hidden"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "female-relation",
+        "secondaryGenres": [],
+        "keywords": [
+          "重逢"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "沈芸",
+            "tagIds": [
+              "strong-woman",
+              "flawed"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "周砚",
+            "tagIds": [
+              "sly"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "ancient",
+              "attributes": []
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "revenge",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "hidden",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "court",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three",
+              "chronology": "nonlinear"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "重来一次的人只改变一个关键决定，前次记忆与本次新事实分开，隐藏身份保持公平线索。",
+        "presetRef": {
+          "id": "revenge",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "daily",
+      "name": "仙门团宠日常",
+      "revision": 1,
+      "primaryDirection": "guofeng",
+      "tagIds": [
+        "cultivator",
+        "doted"
+      ],
+      "defaults": {
+        "schemaVersion": 2,
+        "catalogVersion": "script-setter-v2-20261028",
+        "primaryDirection": "guofeng",
+        "secondaryGenres": [],
+        "keywords": [
+          "仙侠"
+        ],
+        "audience": {
+          "tagIds": []
+        },
+        "characters": [
+          {
+            "localId": "A",
+            "displayName": "林川",
+            "tagIds": [
+              "cultivator",
+              "flawed"
+            ]
+          },
+          {
+            "localId": "B",
+            "displayName": "沈芸",
+            "tagIds": [
+              "loyal"
+            ]
+          }
+        ],
+        "relationships": [],
+        "world": {
+          "tracks": [
+            {
+              "id": "T1",
+              "eraId": "ancient",
+              "attributes": [
+                "invented"
+              ]
+            }
+          ],
+          "transitions": []
+        },
+        "hooks": [
+          {
+            "id": "doted",
+            "priority": "primary",
+            "scopeIds": [
+              "scene"
+            ]
+          },
+          {
+            "id": "growth",
+            "priority": "support",
+            "scopeIds": [
+              "scene"
+            ]
+          }
+        ],
+        "look": {
+          "primaryId": "mist",
+          "accents": []
+        },
+        "structure": {
+          "scopes": [
+            {
+              "scopeId": "scene",
+              "plotArc": "three",
+              "serialization": "unit"
+            }
+          ]
+        },
+        "plannedEpisodes": 20,
+        "outputScope": {
+          "kind": "scene"
+        },
+        "customNotes": [],
+        "creativeIdea": "仙门一次日常差事中，多人的具体照顾帮助主角承认短处并换一种做法。",
+        "presetRef": {
+          "id": "daily",
+          "revision": 1
+        }
+      }
+    }
+  ]
+}

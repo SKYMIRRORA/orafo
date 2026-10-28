@@ -22812,6 +22812,174 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T15:07:41+08:00"
+    },
+    {
+      "id": "r102801-semantics-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Six typed semantic contract mismatches initially failed independent fixtures.",
+      "file": "web/lib/orafo/script-setter-v2.ts",
+      "root_cause": "Browser and Go normalization or scope rules diverged.",
+      "fix": "Match server semantic sorting, role distinct limits, separate era dimensions and explicit scoped visual accents.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-draft-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "StrictMode dispose/restart, empty-draft saved notice and optional undefined ACK equality failed.",
+      "file": "web/lib/orafo/script-setter-draft.ts",
+      "root_cause": "Client lifetime and semantic ACK rules did not match React dev lifecycle and JSON wire omission.",
+      "fix": "Reactivate start; report empty separately; compare semantic optional object values, retaining array order.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-prepared-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "A failed durable marker could be treated as dispatched before a Run POST.",
+      "file": "web/lib/orafo/script-assistant.ts",
+      "root_cause": "dispatched was set before awaited onRunPrepared persistence.",
+      "fix": "Set dispatched only after durable hook and fresh scope/signal checks.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-legacy-callback-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Full Web regression had seven ordinary writer callback failures.",
+      "file": "web/lib/orafo/script-assistant.ts",
+      "root_cause": "v2 error argument and resume started notification changed old callback contracts.",
+      "fix": "Limit both callback extensions to the explicit scriptSetter branch;85 relevant tests and full4740 passed.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-apply-receipt-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "A response with a mismatched inner result.branchId was accepted.",
+      "file": "web/lib/orafo/script-setter-client.ts",
+      "root_cause": "Outer scope validated but inner canonical command result branch was not checked.",
+      "fix": "Validate optional result.branchId against original branch;retain durable original operation on mismatch.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-temporary-refusal-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "ApplicationJournal permanently refused 401/403/429, nine recovery tests failed.",
+      "file": "web/lib/orafo/script-setter-application.ts",
+      "root_cause": "Temporary known no-write refusals were indistinguishable from permanent source conflicts.",
+      "fix": "Record bounded temporary status;explicit action GET first, only definite404 permits same-ID POST after pending marker;unknown/pending remain GET-only.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-successive-apply-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Second valid Run application failed SQLSTATE23505.",
+      "file": "backend/internal/data/script_setter_apply.go",
+      "root_cause": "All apply records used empty namespace and revision1 within the same scope unique key.",
+      "fix": "Namespace apply receipt by its original command UUID;real PG successive/parallel/original-receipt regressions pass.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-same-document-fixture-20261028",
+      "timestamp": "2026-10-28T08:39:03.342Z",
+      "error_message": "Second apply fixture triggered no changes to submit after unique-key fix.",
+      "file": "backend/internal/harness/script_setter_test.go",
+      "root_cause": "The synthetic provider returned identical documents for both successful Runs.",
+      "fix": "Return distinct real second candidate in the fixture;keep canonical no-op rejection.",
+      "tags": [
+        "script-setter",
+        "R-1028-01"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:39:03.342Z"
+    },
+    {
+      "id": "r102801-app-draft-copy-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Real App preview and brief succeeded but zero Run POST; new topic draft conflict.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "The canvas and script handles shared the same draft scope; setter instruction was captured twice as ordinary input.",
+      "fix": "Deduplicate migration and ordinary capture by conversationDraftScopeKey;setter never captures or clears ordinary drafts.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-app-general-task-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Real App Run creation returned400 NODE_CONVERSATION_REQUEST_INVALID.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "Setter general mode inherited original screenwriter task.",
+      "fix": "Omit professional task for explicit setter calls;ordinary path retains original task.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-app-second-scene-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Real second scene Run succeeded but no apply; client changed document to null.",
+      "file": "web/lib/orafo/script-assistant.ts",
+      "root_cause": "Old outline chapter protection was applied to the typed whole scene Markdown contract.",
+      "fix": "Typed scene returns the strict parsed candidate;server successful Attempt and source/brief CAS remain authoritative;ordinary section protection unchanged.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
+    },
+    {
+      "id": "r102801-response-certainty-20261028",
+      "timestamp": "2026-10-28T08:55:07.323Z",
+      "error_message": "Session guard synthetic401 and unreadable successful200/202 responses were classed as definite rejections.",
+      "file": "web/lib/orafo/script-setter-client.ts",
+      "root_cause": "HTTP wrapper reports local uncertainty using the original response status or auth_scope_changed.",
+      "fix": "Only actual4xx excluding auth_scope_changed is definite;preserve command/Run pending and GET-only recovery;111 independent tests passed.",
+      "tags": [
+        "script-setter",
+        "full-app"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T08:55:07.323Z"
     }
   ]
 }

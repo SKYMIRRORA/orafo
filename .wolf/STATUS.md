@@ -4,7 +4,7 @@
 
 # 当前交接 — 2026-10-28 Asia/Singapore
 
-本轮R-1028-01完成[剧本设定器系统设计](../docs/design/2026-10-28-剧本设定器.md#系统设计补充)及[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。仅文档交付，新增合同只定规则；当前原未提交v1四组多选/说明测试2组9项通过，不冒充v2/生成语义/专业闭环/共享部署。独立分支codex/script-setter-system-design-20261028，基线eec2d815；原脏树业务WIP和服务保留。下一步按A+B接typed brief/专用草稿/零模型预览到原单场Run；专业空稿初始化尚缺，不直接套AdoptDramaCandidate。最终Git回读见上述交接后续记录。
+R-1028-01现已从设计进入A+B实际开发：typed多标签、独立私有草稿、server编译、原单场Run/Attempt与事务正文写回已接，单元/真实PG/HTTP/provider wire已验；完整App两次写回、Git正常主线交付与本机唯一CLI窗口发布正在收口。固定[实施交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。保原普通/专业功能、数据、费用/采用/unknown。私有树codex/integrate-script-setter-system-design-20261028，0共享目录/启停/迁移；旧设计C/D交付保持历史，专业/媒体不升档。
 
 以下为保留的其他任务历史交接，不能用本轮文档覆盖其运行边界。
 

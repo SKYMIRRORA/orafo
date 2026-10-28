@@ -10,6 +10,7 @@ import type { Snapshot } from '../web/lib/orafo/types';
 const evidence = process.env.ORAFO_HELP_EVIDENCE ? resolve(process.env.ORAFO_HELP_EVIDENCE) : fileURLToPath(new URL('../.local/help-links-20261024/browser-evidence/', import.meta.url));
 const catalog = JSON.parse(readFileSync(new URL('../docs/help/catalog.json', import.meta.url), 'utf8')) as { id: string; title: string; file: string }[];
 const actions = JSON.parse(readFileSync(new URL('../docs/help/actions.json', import.meta.url), 'utf8')) as Record<string, { label: string; project: boolean }>;
+const scriptSetterCatalog = JSON.parse(readFileSync(new URL('../backend/internal/harness/script_setter_catalog.json', import.meta.url), 'utf8'));
 const homeDraft = '首页尚未发送的构想，返回后继续修改这一句。';
 const projectDraft = '工程里尚未发送的问题，保留人物与镜头。';
 const scriptDraft = '这份剧本创作指令尚未发送，请保留原句和光标。';
@@ -101,6 +102,15 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     if (pathname === '/api/v1/runtime/runs') {
       if (!snapshots.some(value => url.searchParams.get('projectId') === value.project.id && url.searchParams.get('branchId') === value.project.branchId)) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
       return route.fulfill({ json: { runs: [] } });
+    }
+    if (pathname === '/api/v1/runtime/script-setter/v2/catalog' && !url.search) return route.fulfill({ json: scriptSetterCatalog });
+    if (['/api/v1/runtime/script-setter/v2/draft', '/api/v1/runtime/script-setter/v2/brief'].includes(pathname)) {
+      const isDraft = pathname.endsWith('/draft');
+      const keys = isDraft ? ['projectId', 'branchId', 'scriptEntityId', 'authorityId', 'dataEpoch'] : ['projectId', 'branchId', 'scriptEntityId'];
+      const target = snapshots.find(value => value.project.id === url.searchParams.get('projectId') && value.project.branchId === url.searchParams.get('branchId'));
+      const script = target?.entities.find(entity => entity.type === 'script') ?? target?.entities.find(entity => entity.type === 'text');
+      if (!target || !script || script.id !== url.searchParams.get('scriptEntityId') || [...url.searchParams.keys()].length !== keys.length || keys.some(key => !url.searchParams.has(key)) || isDraft && (url.searchParams.get('authorityId') !== 'df417fb5-0d37-482d-851f-991adbf98511' || url.searchParams.get('dataEpoch') !== '1')) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
+      return route.fulfill({ json: isDraft ? { draft: null } : { brief: null } });
     }
     if (pathname === '/api/v1/developer/console/observations' && !currentSession.developer) {
       return route.fulfill({ status: 403, json: { code: 'forbidden', message: '隔离夹具：当前浏览器身份没有开发者观测权限' } });

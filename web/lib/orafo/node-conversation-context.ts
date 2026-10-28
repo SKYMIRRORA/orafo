@@ -11,9 +11,12 @@ function messages(value: unknown): ChatTurn[] | null {
 /** An admitted Run's own immutable prefix, never a refreshed tail containing itself. */
 export function originalNodeRunContext(run: RunRow, kind: 'script' | 'node'): ChatTurn[] | null {
   if (kind === 'node') return messages((run as RunRow & { canvasConversation?: { messages?: unknown } }).canvasConversation?.messages);
-  const marker = run.goal.lastIndexOf(SCRIPT_CONTEXT);
+  if (run.scriptSetter?.schemaVersion === 2 && run.scriptSetter.recentMessages !== undefined) return messages(run.scriptSetter.recentMessages);
+  const originalGoal = run.scriptSetter?.schemaVersion === 2 ? run.scriptSetter.requestGoal : run.goal;
+  if (typeof originalGoal !== 'string') return null;
+  const marker = originalGoal.lastIndexOf(SCRIPT_CONTEXT);
   if (marker < 0) return null;
-  try { return messages(JSON.parse(run.goal.slice(marker + SCRIPT_CONTEXT.length)).recentMessages); } catch { return null; }
+  try { return messages(JSON.parse(originalGoal.slice(marker + SCRIPT_CONTEXT.length)).recentMessages); } catch { return null; }
 }
 /** Canonical prefix through this original turn, independent of later turns or a trimmed UI parser. */
 export function completedNodeTurnContext(before: ChatTurn[], turn: NodeConversationTurn): ChatTurn[] | null {

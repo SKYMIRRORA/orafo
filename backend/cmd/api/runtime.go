@@ -34,6 +34,19 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 		temporalClient = nil
 	}
 	svc := harness.NewService(store.Pool, temporalClient, gateway.FromEnv())
+	svc.SetScriptSetterApplier(func(r *http.Request, in data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error) {
+		p, ok := httpapi.Principal(r)
+		if !ok {
+			return data.ScriptSetterApplication{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.ApplyScriptSetterCandidate(r.Context(), p, in)
+	}, func(r *http.Request, in data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error) {
+		p, ok := httpapi.Principal(r)
+		if !ok {
+			return data.ScriptSetterApplication{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.ReadScriptSetterApplication(r.Context(), p, in)
+	})
 	svc.SetDramaDirectorAdopter(func(r *http.Request, p harness.ProductionPlan, artifact string) (data.DramaDirectorCandidate, error) {
 		principal, ok := httpapi.Principal(r)
 		if !ok {

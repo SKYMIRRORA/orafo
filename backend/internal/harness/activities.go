@@ -11,6 +11,7 @@ import (
 	"orafo/internal/sandbox"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 )
 
@@ -479,6 +480,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			if e != nil {
 				return out, e
 			}
+		} else if run.ScriptSetter != nil {
+			render, e = compileScriptSetterPrompt(run)
+			if e != nil {
+				return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+			}
 		} else if run.FrozenPrompt != nil {
 			render, e = a.frozenPromptRender(run)
 			if e != nil {
@@ -554,8 +560,10 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if e = appendStoryOutlineContext(run, &render); e != nil {
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 		}
-		if e = a.Repo.appendCreativeDecisionContext(ctx, run, &render); e != nil {
-			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+		if run.ScriptSetter == nil {
+			if e = a.Repo.appendCreativeDecisionContext(ctx, run, &render); e != nil {
+				return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+			}
 		}
 		invocationConfiguration, e = a.appendInvocationContext(ctx, run, &render)
 		if e != nil {
@@ -564,7 +572,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if e = appendDomainImageMaterial(run, &render); e != nil {
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 		}
-		if invocation == nil && run.ProductionDomain == nil {
+		if invocation == nil && run.ProductionDomain == nil && run.ScriptSetter == nil {
 			if e = a.Repo.BindHistoryMemoryRetrievals(ctx, run, in.Step, &render); e != nil {
 				if failed, ok := memoryStepFailure(in.Step, e); ok {
 					return failed, nil
@@ -587,7 +595,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 				}
 				return out, e
 			}
-		} else if run.LongVideoMethodStructure == nil && run.InterviewMethodProgram == nil && run.ComicMethodStructure == nil && render.Compiler != researchMethodCompiler && render.Compiler != "orafo-method-image-v1" && render.Compiler != domainVisualImageCompiler && render.Compiler != storyStageVisualCompiler && render.Compiler != storyVisualCompilerV3 && render.Compiler != storyReferenceCompilerV1 && run.ProductVisualBackground == nil && !storyMethodAdmittedGoalEnabled(run) {
+		} else if run.ScriptSetter == nil && run.LongVideoMethodStructure == nil && run.InterviewMethodProgram == nil && run.ComicMethodStructure == nil && render.Compiler != researchMethodCompiler && render.Compiler != "orafo-method-image-v1" && render.Compiler != domainVisualImageCompiler && render.Compiler != storyStageVisualCompiler && render.Compiler != storyVisualCompilerV3 && render.Compiler != storyReferenceCompilerV1 && run.ProductVisualBackground == nil && !storyMethodAdmittedGoalEnabled(run) {
 			// A method's opt-in image material is complete after its verified text
 			// handoff. Session discussion is audit material, not a picture prompt.
 			history, e := a.Repo.HistoryMessages(ctx, run.ID)
@@ -922,6 +930,21 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	}
 	if e = a.Repo.checkPersonalDispatch(ctx, run, attempt); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if run.ScriptSetter != nil {
+		current, err := a.Repo.Get(ctx, run.ID)
+		if err == nil && (current.Control != "" || current.State != Running || current.PlanRevision != run.PlanRevision || !reflect.DeepEqual(current.ScriptSetter, run.ScriptSetter)) {
+			err = &RuntimeError{"CONTROL_PENDING", "原设定任务已暂停、取消或换版"}
+		}
+		if err == nil {
+			err = a.guard(ctx, current)
+		}
+		if err == nil {
+			err = a.Repo.checkScriptSetter(ctx, current)
+		}
+		if err != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(err))
+		}
 	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
 	defer finish()
