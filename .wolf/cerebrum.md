@@ -1513,3 +1513,5 @@ budget_tokens: 2000
 
 
 - [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
+
+- [2026-10-28 R-1023-07] await授权返回与caller恢复之间仍可切号，React.current不能代替全局原身份票据；向Production注入HTTP时也要由父客户端保原actor与operation。catch副作用前同样要复核。准确原A最小ACK可回原A journal，但不等于新权限/正文/派发。

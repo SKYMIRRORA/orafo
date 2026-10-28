@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r07-developer-authorize-tail-20261028",
+      "timestamp": "2026-10-28T09:51:43.475Z",
+      "error_message": "Default professional prepare/admit could send under actorB when fresh-A authorize resolved before the caller resumed; a late ACK was marked rejected.",
+      "file": "web/lib/orafo/developer-agent-runner.ts; web/lib/orafo/developer-agent-media.ts; web/lib/orafo/creative-team-center.ts",
+      "root_cause": "The parent default API trusted delayed React current references. Injecting its HTTP adapter disabled the inner default session guard; queued error catches also lacked a method-local final ticket.",
+      "fix": "Reuse original-actor transport and per-operation/current guards in the three existing clients; method-local read/recovery/catch closures protect after-await effects. Preserve offline drafts, exact fees/quotes and accurate original-ID minimal metadata. Same test:a98 three failures/one real403 control, final four pass;61 existing specialized and full4658 pass/3 original skips. Old744 checkpoint preserved but superseded by immutable-r2.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "original-id"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:51:43.475Z"
+    },
+    {
       "id": "r07-session-http-test-contract-20261028",
       "timestamp": "2026-10-28T08:20:28.087Z",
       "error_message": "Full Web first run:4653PASS,3original conditional skips,1contact-auth mock assertion failed on the new fifth assertCurrent argument.",
