@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T09:01:15.583Z",
+  "updatedAt": "2026-10-28T09:03:23.604Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2458,6 +2458,22 @@
       "reviewBy": "2026-11-04T07:07:41.069Z",
       "sourceCommit": "333d0c7e9cd1411f0d3a9cd937c5545b672018b1",
       "deliveryCommit": "f932424e0616222adf00d727008ad329e33fe83f"
+    },
+    {
+      "id": "somart-symbols-20261028",
+      "requirement": "R-1020-39",
+      "state": "active",
+      "owner": "Codex品牌设计",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/somart-symbols-20261028",
+      "handoff": "docs/handoffs/R-1020-39-brand-icon.md",
+      "nextAction": "用户评阅本日13–15；选图后再做矢量与实际小尺寸，任务分支待串行整合主线，不换UI。",
+      "updatedAt": "2026-10-28T08:00:00.000Z",
+      "reviewBy": "2026-11-04T08:00:00.000Z",
+      "sourceCommit": "43e889f758cbba01b205e4ca53c4e8ec28e39831",
+      "requiredReceivers": [
+        "current"
+      ]
     }
   ]
 }
