@@ -24325,6 +24325,20 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T14:02:03.428Z"
+    },
+    {
+      "id": "r1028-09-explicit-stage-catalog",
+      "timestamp": "2026-10-28T14:04:38.703Z",
+      "error_message": "Final explicit source staging omitted packages and rejected an empty path list; the generated CLI catalog remained unstaged after merge.",
+      "file": ".local/stage-page-final.mjs;packages/cli/src/catalog.mjs",
+      "root_cause": "The final helper allowed web/backend/docs but omitted packages and wrote a NUL even for no selected paths.",
+      "fix": "Add packages and no-op empty inventory, explicitly stage verified current generated catalog and make a normal followup source commit; no force/amend/reset and no artifacts staged. Source C now matches tested working-tree catalog.",
+      "tags": [
+        "R-1028-09",
+        "git-delivery"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T14:04:38.703Z"
     }
   ]
 }
