@@ -94,6 +94,7 @@ test('function help targets the current modal and settings tab without replacing
   await page.keyboard.press('Escape'); await expect(form).toBeHidden();
   await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
   await page.getByRole('button', { name: '个人中心', exact: true }).click();
+  await page.getByRole('main', { name: '个人中心', exact: true }).getByRole('button', { name: '工作室设置', exact: true }).click();
   const settings = page.locator('.account-settings:visible');
   await settings.getByRole('tab', { name: '个人智能体', exact: true }).click();
   const preference = page.getByRole('textbox', { name: '协作偏好', exact: true });
@@ -109,9 +110,11 @@ test('function help targets the current modal and settings tab without replacing
 
 test('Workbench script, novel, timeline, records and progress help land on their actual sections and preserve source drafts', async ({ page }) => {
   test.setTimeout(180_000);
-  const prepared = await prepare(page, { project: true });
+  const assistantText = '工程中的未发送要求保持原来的内容与光标。';
+  const instructionText = '这段剧本创作要求还没有发送，请原样保留。';
+  const prepared = await prepare(page, { project: true, savedDraft: scope => scope.targetObjectId === ids.story ? instructionText : assistantText });
   const assistant = page.getByRole('textbox', { name: '给创作助手的要求', exact: true });
-  const assistantDraft = await capture(assistant, '工程中的未发送要求保持原来的内容与光标。');
+  const assistantDraft = await capture(assistant, assistantText);
   const caretObservations: Record<string, unknown>[] = [];
   const observeCaret = async (phase: string) => {
     const state = await assistantDraft.handle.evaluate(element => {
@@ -128,7 +131,7 @@ test('Workbench script, novel, timeline, records and progress help land on their
   await page.getByRole('button', { name: '故事', exact: true }).click();
   const script = page.locator('.script-editor-dialog:visible');
   const instruction = script.getByRole('textbox', { name: '剧本创作指令', exact: true });
-  const instructionDraft = await capture(instruction, '这段剧本创作要求还没有发送，请原样保留。');
+  const instructionDraft = await capture(instruction, instructionText);
   await observeCaret('after-ordinary-open-script-before-first-help');
   const visited = [await openTopic(page, 'script', script)];
   await page.screenshot({ path: `${evidence}/context-script-section.png` });
@@ -178,7 +181,7 @@ test('tool material and plugin help preserve the current material, tag, search a
   const titleDraft = await capture(title, '未准备工程的动画作品');
   const material = page.getByRole('textbox', { name: /^创作要求/ });
   const materialDraft = await capture(material, '保留已有故事、人物与动画风格，不提交创建。');
-  const ratio = page.getByRole('combobox', { name: '画面比例', exact: true });
+  const ratio = page.getByRole('combobox', { name: '画幅', exact: true });
   await ratio.selectOption('9:16');
   visited.push(await openTopic(page, 'tool-preparation'));
   await page.screenshot({ path: `${evidence}/context-tool-material-section.png` });
