@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T10:42:18.614Z",
+  "generatedAt": "2026-10-28T10:48:07.920Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "95fa519758dc525756f85a9f20068fb62a29e3e9dc91f331e75d5eb5f9af1e52"
+      "sha256": "c89b251a8d1b6c270af05a18a7a2d4c70330f44966c1492929673b283d74b921"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "ee0fcae716dfc967d1fa8b6cfa282e0dd4f9c05c19c5b618d0ffe67a7631841d"
+      "sha256": "23a41bf92c703b43d1fbce417e6fb02a0eb4ab1030b22658f4947093d2bba313"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "047e4667d83e0533d4e1892b98ada22192ea191e575c88f32545e4f76213630c"
+      "sha256": "a20c8dd54ea461a0f784667196227da9293c6e640d6777e0e7928daf9b0edfc4"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "a89c2075b4ff68da3049f5d3dbbcd6f41a6db934f4af7df6502ef69d38110b7e"
+      "sha256": "daaf74a0498241b380bb2ae6beeabf66facd5df17c372b3024d6a3287e3e8716"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "03be838db9d42531da38b3891f2ad3979aa0dc252a597cf2072eeff858cdc55f"
+      "sha256": "3969be4dda0ad45504aac84a02805145afa2965f64f784ea4a5a5e16eaee101a"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -1237,8 +1237,8 @@
       "group": "画布",
       "name": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
-      "now": "typed多标签/角色与双时空绑定、主辅画风和结构多轴、零模型预览、私有草稿CAS、不可变brief、服务端编译与普通单场原Run/Attempt及原子正文写回已接；原operation恢复不重派",
-      "boundary": "前后端单元/真实PG与provider wire已验；完整App、源码交付和本机发布分别见固定交接。专业结构化原稿/制作继承C/D仍只定规则，真实收费作品与视觉未验；原费用/采用/unknown保持",
+      "now": "typed多标签/人物与时空绑定、主辅画风/结构轴、专用draft CAS、不可变brief、server编译、原Run/成功Attempt及事务写回已接；完整静态App同脚本两Run写回与刷新/普通草稿保留已验，源码已交master",
+      "boundary": "用户选择先完成当前维护，再独立141/v2发布；主站当前仍v1。专业/制作C/D仍原门，真实收费作品品质/用户视觉/另一机ACK分列；原费用/采用/unknown保持",
       "requirementIds": [
         "R-1028-01"
       ],

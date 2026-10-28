@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T10:42:15.550Z",
+  "updatedAt": "2026-10-28T10:48:06.534Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2064,10 +2064,10 @@
     },
     {
       "ref": "refs/remotes/origin/codex/creative-team-final-check-20261028",
-      "commit": "a98c74f4f12d942859db3fd7bdc19b5323024f13",
+      "commit": "9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b",
       "disposition": "integrated",
-      "reason": "28-path full increment reviewed against8517: nine runtime Web paths and four tests are real session/HTTP/original-operation fixes, with no new API, migration or private682 dependency. Normal merge preserves later R08/contact fixes. Optional assertCurrent is bound by R19; injected custom HTTP callers retain their separate enforcement boundary. Author4654/17 evidence and new96/39 combination evidence remain separate.",
-      "reviewedAt": "2026-10-28T09:22:56.791Z",
+      "reason": "Full17-path increment reviewed: three actual default developer clients bind original actor/generation across authorization/recovery and four new regressions; no backend/API/migration or R19/help product overlap. Normal merge preserves current main and old a98 fixes. Author4658/61+4 evidence and old17App remain distinct from root final combination; old f4D does not contain newC.",
+      "reviewedAt": "2026-10-28T10:16:37.405Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     },
     {
@@ -2088,18 +2088,18 @@
     },
     {
       "ref": "refs/remotes/origin/codex/deploy-writing-bridge-20261028",
-      "commit": "6d61511698ed0b9fa01aa6c08b863db2a23ec54a",
+      "commit": "9b135bc3b89ff34cebdd237b6a7c46c3724e0b81",
       "disposition": "retain",
-      "reason": "Real active deployment candidate including budget, canonical-adoption eligibility proof and private CLI/native Windows runtime fixes. Shared833/head140 prior restore/GET evidence does not adopt6d or prove141 active. Keep original owner freeze/remaining adoption and stability verification, approved6Run/25requests/4096output/7800points with0new commercial requests; no new deployment ownership.",
-      "reviewedAt": "2026-10-28T09:38:33.036Z",
+      "reason": "Later two-commit increment contains688 ordinary full-writing PG/browser recovery tests and9fb client intent fixes (the latter normally integrated separately via R07). Real active runtime candidate retains prior6d canonical eligibility/budget and Windows/CLI work. Original actual833/head140 and0new commercial requests remain distinct; no candidate9b or migration141 shared activation/finished stability inferred.",
+      "reviewedAt": "2026-10-28T10:16:37.405Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     },
     {
       "ref": "refs/remotes/origin/codex/integrate-script-setter-system-design-20261028",
-      "commit": "f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53",
+      "commit": "6338bbe85454ac25eaa901cbb7aa59071d170399",
       "disposition": "integrated",
-      "reason": "Complete115-path master increment reviewed: typed brief/draft/original Run/CAS application with migration141, generated contracts/catalog and original PG/browser gates; auth configuration/TLS synthetic runner and later UI recovery. Normal merge preserves root R19, a98 session guards,3ee and506. New combination is independently revalidated;141/shared UI activation is not inferred.",
-      "reviewedAt": "2026-10-28T09:38:33.036Z",
+      "reason": "Complete23-path latest-main increment reviewed and safely fast-forwarded, preserving contact readiness fix: five actual Workbench/brief/Run/apply/draft runtime fences plus three tests, no backend/API/SQL or R07/R19 reversion. Respect user-selected current-maintenance-before141 sequence. Restore accidentally deleted unrelated somart task instead of accepting silent loss;676 is actual setter source and6338 contains matching task/handoff.",
+      "reviewedAt": "2026-10-28T10:39:45.798Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
     }
   ],
@@ -2264,8 +2264,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "原9b622/D01c8源码桥已交付。用户已批准本轮新虚构剧本6收费Run/最多25请求/4096输出/7800积分，并授权统一协调CLI/R07；不重复询问同范围。唯一CLI负责共享生命周期/139与140显式迁移/apply，先fresh备份恢复及原数据/unknown保护，再按每个原prepare预算和Run逐笔核验；失败停下不扩费用。原83333已由唯一CLI上线head140并有原数据保全/GET恢复回执；后到6d615116累计预算、资格proof与选择器等候选仍由原作者冻结验证、review retain，不冒公共main已采纳或全局金额闸门已实现。另一实体ACK/其他媒体/自动调度仍独立。",
-      "updatedAt": "2026-10-28T06:53:20.000Z",
+      "nextAction": "原9b622/D01c8源码桥已交付。用户已批准本轮新虚构剧本6收费Run/最多25请求/4096输出/7800积分，并授权统一协调CLI/R07；不重复询问同范围。唯一CLI负责共享生命周期/139与140显式迁移/apply，先fresh备份恢复及原数据/unknown保护，再按每个原prepare预算和Run逐笔核验；失败停下不扩费用。原83333已由唯一CLI上线head140并有原数据保全/GET恢复回执；后到9b135bc3（含6d资格proof、688普通整链PG/browser测试与9fb默认client围栏）累计预算、资格proof与选择器等候选仍由原作者冻结验证、review retain，不冒公共main已采纳或全局金额闸门已实现。另一实体ACK/其他媒体/自动调度仍独立。",
+      "updatedAt": "2026-10-28T10:16:37.405Z",
       "sourceCommit": "9b622e9b38a8887ea2c53c3bb0899a87870af28e",
       "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485",
       "visibility": {
@@ -2460,7 +2460,7 @@
       "machine": "当前共享运行机",
       "branch": "refs/remotes/origin/codex/creative-team-final-check-20261028",
       "handoff": "docs/handoffs/R-1023-07-creative-team-center.md",
-      "sourceCommit": "a98c74f4f12d942859db3fd7bdc19b5323024f13",
+      "sourceCommit": "9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2468,10 +2468,10 @@
       "visibility": {
         "required": true
       },
-      "updatedAt": "2026-10-28T09:45:55.443Z",
+      "updatedAt": "2026-10-28T10:16:37.405Z",
       "reviewBy": "2026-10-29T09:45:55.443Z",
-      "nextAction": "a98九运行/四测试新会话源已正常合入，源C不再误指旧e189，D=f4d39248已atomic推并双ref回读；原e189/682历史另存。新组合208Node/385CLI/4810Web、完整类型/2850构建、39App与原96专项分时点留证。最终准确CI、唯一CLI新部署/R25/R02业务可见及两实体ACK仍待，不把隔离回归或作者旧成绩当共享已验。",
-      "deliveryCommit": "f4d39248523847df7d46f11200c1a2a49c52d760"
+      "nextAction": "已正常保a98与当前f27/R19并审合9fb三默认开发者client尾窗修复；源C=9fb，旧f4D仅含a98阶段，保历史另登记本批D。作者4658Web/61+4与旧a98的17App分列；本轮312组合4810Web/39App、knowledge19及准确Source三job已成功，后到9fb合后独立复验与新CI另记。默认原actor/generation、晚ACK保pending/仅原IDGET保持；注入自定义HTTP仍由其宿主单独约束。唯一CLI/R25/R02新主站/商业验收与两实体ACK保持独立。",
+      "deliveryCommit": "04f853d4a10e45fe4ca99e6828da90118ab0dd33"
     },
     {
       "id": "support-feedback-current-ui",
@@ -2516,11 +2516,11 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "A+B已实现：111专项、4769Web、17top真实PG与4053源完整静态App连续两次Run/apply/保普通稿/刷新恢复已验；正常交付master并远端回读，再由唯一CLI维护人从fresh实际前后端闭包串行接141与页面，保upload/模型管理WIP和全部旧数据。专业C/D及真实收费作品品质另列。",
-      "updatedAt": "2026-10-28T09:45:55.443Z",
-      "reviewBy": "2026-10-29T09:45:55.443Z",
-      "sourceCommit": "51a40733258a8cd708787dc8488b64fbd69a1c94",
-      "deliveryCommit": "f4d39248523847df7d46f11200c1a2a49c52d760"
+      "nextAction": "新676范围/草稿/原文与认证恢复围栏已由6338实际交master/任务并精确回读，旧51a/f27两Run与本批scope/draft证据分时点。用户仅直接选择“先完成当前维护（推荐）”；具体6d/V6/124/R16/R25为原维护方阶段解释。遵守先当前维护后独立141/worker/API/v2的顺序，fresh不可变闭包重基、保全部WIP与原数据；源码交付/私有预演不当页面或收费品质已验，另一实体ACK另列。",
+      "updatedAt": "2026-10-28T10:39:45.798Z",
+      "reviewBy": "2026-10-29T07:26:36.201Z",
+      "sourceCommit": "676fcf6dd80b1461778ee24fa5763c076b4639d2",
+      "deliveryCommit": "6338bbe85454ac25eaa901cbb7aa59071d170399"
     },
     {
       "id": "somart-symbols-20261028",

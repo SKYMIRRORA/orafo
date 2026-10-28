@@ -1552,4 +1552,10 @@ budget_tokens: 2000
 
 - [2026-10-28 R09 synthetic cleanup] Synthetic resource ownership includes the original Docker context/local endpoint/engine ID plus exact resource IDs and labels. Filesystem containment requires real paths and ordinary inode-checked files; hold the private FD instead of unlinking a replaceable path. Internal Docker networks do not supply host publication; default native checks need no host port, explicit UI serve uses its own bridge and only loopback publication. All sender targets and temporary CA trust stay inside the independent synthetic command, never product flags.
 
+- [2026-10-28 R-1028-01发布顺序] 用户直接选择先完成当前维护，v2单列后续141窗口；Git合入绝不自动放大当前124冻结部署。原shared四raw/调用链及整web零v2标识需现场证明，不凭分支名猜功能已上线。实际6d升级后，旧833+24候选只能作历史review，重基时保资格/采用等新修复与最新前端WIP。
+
 - [2026-10-28 CI fixture] New global identity fencing can correctly refuse a legacy component fixture before any mocked POST. Bind its synthetic active session/CSRF and real account switch, retain namespace-only ABA separately; assert exact transmitted actor/workspace/CSRF rather than relaxing the unknown503/original-ID assertion.
+
+- [2026-10-28 R-1028-01认证恢复] 工程/节点切换不同于session身份变更；HTTP认证恢复会重派第一次明确401/CSRF拒绝的请求，每个原写调用须把自己的当前范围guard传到底层重派前。草稿dispatch绑定生命周期，dispose→start不能复活旧请求。原ID不确定后只GET，合法同范围keepalive恢复保留。
+
+- [2026-10-28 R-1023-07] await授权返回与caller恢复之间仍可切号，React.current不能代替全局原身份票据；向Production注入HTTP时也要由父客户端保原actor与operation。catch副作用前同样要复核。准确原A最小ACK可回原A journal，但不等于新权限/正文/派发。

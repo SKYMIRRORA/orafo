@@ -23650,6 +23650,154 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:59:03.332Z"
+    },
+    {
+      "id": "r07-developer-authorize-tail-20261028",
+      "timestamp": "2026-10-28T09:51:43.475Z",
+      "error_message": "Default professional prepare/admit could send under actorB when fresh-A authorize resolved before the caller resumed; a late ACK was marked rejected.",
+      "file": "web/lib/orafo/developer-agent-runner.ts; web/lib/orafo/developer-agent-media.ts; web/lib/orafo/creative-team-center.ts",
+      "root_cause": "The parent default API trusted delayed React current references. Injecting its HTTP adapter disabled the inner default session guard; queued error catches also lacked a method-local final ticket.",
+      "fix": "Reuse original-actor transport and per-operation/current guards in the three existing clients; method-local read/recovery/catch closures protect after-await effects. Preserve offline drafts, exact fees/quotes and accurate original-ID minimal metadata. Same test:a98 three failures/one real403 control, final four pass;61 existing specialized and full4658 pass/3 original skips. Old744 checkpoint preserved but superseded by immutable-r2.",
+      "tags": [
+        "R-1023-07",
+        "session",
+        "original-id"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:51:43.475Z"
+    },
+    {
+      "id": "r09-plan-new-session-branch-20261028",
+      "timestamp": "2026-10-28T10:17:16.864Z",
+      "error_message": "Exact312 development-plan watch failed branch-advanced-since-review after a new R07 commit was pushed concurrently.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The watch correctly observed9fb while the last source review was pinned to a98; later R02 also advanced to9b135. These are real source/test increments, not auth or whole-source test failures.",
+      "fix": "Fetch exact two refs, independently review full deltas, normally merge9fb and its four regressions, keep active9b135 runtime candidate retain, update exact review/source pointers and preserve old delivery history. Regenerate/check projections; do not suppress guard or fabricate receiver/runtime acceptance.",
+      "tags": [
+        "integration",
+        "plan",
+        "cross-computer",
+        "ci"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:17:16.864Z"
+    },
+    {
+      "id": "r09-merge-eof-whitespace-20261028",
+      "timestamp": "2026-10-28T10:17:58.608Z",
+      "error_message": "git diff --cached --check reported an extra blank line at EOF in two merged Markdown files.",
+      "file": "README.md;docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Normal text-preserving conflict resolution and paragraph deduplication retained two trailing newlines; PowerShell subsequently continued to commit.",
+      "fix": "Remove only redundant EOF whitespace in a new commit, retain pushed history, rerun strict diff check and stop on any new check failure.",
+      "tags": [
+        "documentation",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:17:58.608Z"
+    },
+    {
+      "id": "r102801-csrf-current-scope-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Actual HTTP recovery repeated old script requests after same-actor project/node switch.",
+      "file": "web/lib/orafo/script-assistant.ts;web/lib/orafo/script-setter-client.ts;web/lib/orafo/script-setter-application.ts;web/components/workbench.tsx",
+      "root_cause": "R01 checked scope before/after request but did not pass new Http.assertCurrent into its authentication recovery retry.",
+      "fix": "Pass current scope guard to transport only;recheck after lock and before retry pending;preserve original command/Run and GET-only recovery. Runtime4 red then scope21 and ordinary204 green.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-draft-csrf-lifetime-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Six real HTTP draft tests repeated a PUT after scope switch or disposed-client restart.",
+      "file": "web/lib/orafo/script-setter-draft.ts",
+      "root_cause": "A live restarted client made the old authentication recovery dispatch appear current.",
+      "fix": "Bind each PUT to its lifecycle and original context/pending command;dispose retires old dispatch;keep valid same-scope keepalive.25 tests green.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-runtime-guard-options-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Runtime test expected only keepalive after the new transport guard was introduced.",
+      "file": "web/lib/orafo/script-setter-v2-runtime.test.ts",
+      "root_cause": "The exact old transport assertion did not include the intentionally added callback.",
+      "fix": "Expect exactly keepalive plus assertCurrent function;retain exact request body and real recovery negative tests.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-owned-lock-capacity-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Concurrent owned full-schema proof and two PG suites exhausted shared lock memory.",
+      "file": ".local/script-setter-v2/backend-review-20261028",
+      "root_cause": "Separate databases inside one test PG still share its global relation-lock budget.",
+      "fix": "Preserve failure;serialize suites and use a separate owned PG service for real124 restore, no change to main PG or weaker snapshot.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-temporary-record-import-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Temporary final-record helper imported e2e from one parent too high.",
+      "file": ".local/script-setter-v2/final-records.mjs",
+      "root_cause": "Relative path counted three parents instead of two.",
+      "fix": "Resolve the exact repo-root e2e source and verify frozen4053 raw hashes before changing records.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r09-contact-keyboard-ready-20261028",
+      "timestamp": "2026-10-28T10:39:45.798Z",
+      "error_message": "Exact65 Linux contact browser24 had one390 keyboard failure: new-email element was not found after focus and Enter.",
+      "file": "e2e/contact-auth.browser.ts",
+      "root_cause": "Programmatic focus does not auto-wait for the initial contacts request to enable the trigger; disabled focus left no active button.",
+      "fix": "Controlled initial GET delay reproduces red. Add only enabled expectation before original keyboard sequence; all original24 strict assertions remain,24 pass10.875s/no skips/flaky.",
+      "tags": [
+        "integration",
+        "documentation",
+        "ci",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:39:45.798Z"
+    },
+    {
+      "id": "r09-late-main-brand-task-loss-20261028",
+      "timestamp": "2026-10-28T10:39:45.798Z",
+      "error_message": "Latest-main6338 plan merge silently removed the unrelated somart-symbols-20261028 task.",
+      "file": "docs/development/plan.json",
+      "root_cause": "A task-array conflict kept the updated setter row but dropped the adjacent brand task; structural validation alone permits the missing row.",
+      "fix": "Restore complete prior actual brand C/e1,D/f4,latest18/19 and receiver requirements; preserve new setter676/6338 and review the full delta, no history reset.",
+      "tags": [
+        "integration",
+        "documentation",
+        "ci",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:39:45.798Z"
     }
   ]
 }

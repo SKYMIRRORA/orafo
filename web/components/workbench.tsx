@@ -1844,7 +1844,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      const bound = originalRun.scriptSetter?.briefRef;
      if (originalRun.id !== record.runId || originalRun.scope.projectId !== scope.projectId || originalRun.scope.branchId !== scope.branchId || originalRun.scope.objectIds?.length !== 1 || originalRun.scope.objectIds[0] !== scope.scriptEntityId || !bound || bound.id !== record.briefRef?.id || bound.revision !== record.briefRef?.revision || bound.digest !== record.briefRef?.digest) throw new ScriptSetterProtocolError();
      if (selectionDigest !== record.selectionDigest || preview.digest !== record.previewDigest) {
-      const application = new ScriptSetterApplicationJournal(cache, scope, record.runId);
+      const application = new ScriptSetterApplicationJournal(cache, scope, record.runId, { assertCurrent: requireCurrent });
       const applicationState = application.read()?.state;
       if (applicationState === 'pending' && record.briefRef) await application.apply(record.briefRef);
       if (applicationState === 'retryable_refusal') return { accepted: false, runId: record.runId, error: '原结果尚未写回，请先核对原写作结果，再确认新的设定；没有再次生成。' };
@@ -1862,7 +1862,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      const previous = await readScriptSetterBrief(scope); requireCurrent();
      record = activeJournal.write({ schemaVersion: 1, scopeKey: activeJournal.scopeKey, commandId: crypto.randomUUID(), selectionDigest, previewDigest: preview.digest, expectedRevision: previous?.revision ?? 0, ...(previous ? { expectedId: previous.id } : {}), state: 'saving', updatedAt: Date.now() });
      try {
-      const receipt = await saveScriptSetterBrief(scope, { commandId: record.commandId, expectedRevision: record.expectedRevision, selection, previewDigest: preview.digest, expectedId: previous?.id, actorId: cache.actorId }); requireCurrent();
+      const receipt = await saveScriptSetterBrief(scope, { commandId: record.commandId, expectedRevision: record.expectedRevision, selection, previewDigest: preview.digest, expectedId: previous?.id, actorId: cache.actorId, assertCurrent: requireCurrent }); requireCurrent();
       record = activeJournal.patch(record, { state: 'ready', briefRef: { id: receipt.id, revision: receipt.revision, digest: receipt.digest } });
      } catch (error) {
       if (record && isScriptSetterDefiniteRejection(error)) activeJournal.patch(record, { state: 'refused' });
@@ -1928,7 +1928,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     const context = originalNodeRunContext(run, 'script');
     if (!context || !record.sourceHash || record.sourceHash !== await workspaceContextHash(scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context)))) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
     if (!current()) throw new ScriptSetterProtocolError();
-    await new ScriptSetterApplicationJournal(cache, scope, runId).apply(record.briefRef);
+    await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: () => { if (!current()) throw new ScriptSetterProtocolError('账号或工程已变化，原结果仍保留。'); } }).apply(record.briefRef);
     if (current()) await onRefresh?.();
     journal.patch(record, { state: 'resolved' });
     return { accepted: true, runId };
@@ -2017,7 +2017,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     if (result.document != null && result.issues.length === 0 && runId) {
      const cache = batchScopeRef.current;
      if (!cache) throw new ScriptSetterProtocolError('当前账号尚未核对，原结果保留在任务中，没有覆盖正文。');
-     await new ScriptSetterApplicationJournal(cache, { projectId: current.id, branchId, scriptEntityId: current.script.id }, runId).apply(result.scriptSetterRef);
+     const assertApplicationCurrent = () => {
+      if (controller.signal.aborted || scriptTask.current !== controller || !conversationScopeCurrent() || projectRef.current.id !== current.id || projectRef.current.script.id !== current.script.id || binding && !nodeHistory.client.isActiveThread(binding.threadId, current.script.id) || original !== scriptContextFingerprint(conversationContext(projectRef.current, current.script.id, contextMessages), !ignoreShotChanges)) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，结果仍保留；没有覆盖当前稿。');
+     };
+     await new ScriptSetterApplicationJournal(cache, { projectId: current.id, branchId, scriptEntityId: current.script.id }, runId, { assertCurrent: assertApplicationCurrent }).apply(result.scriptSetterRef);
      if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) await onRefresh?.();
      if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) setJob(current.script.id);
      return { accepted: true, runId };

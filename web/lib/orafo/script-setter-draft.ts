@@ -61,6 +61,7 @@ export class ScriptSetterDraftClient {
   private snapshot: ScriptSetterDraftSnapshot;
   private initialized = false;
   private alive = true;
+  private lifecycle = 0;
   private saving = false;
   private readSequence = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -156,6 +157,7 @@ export class ScriptSetterDraftClient {
   flush = async (): Promise<boolean> => {
     this.cancelTimer();
     if (!this.current() || !this.initialized || this.saving || this.record.pending || this.snapshot.conflict || this.snapshot.status === 'restricted' || !this.record.dirty) return !this.record.dirty;
+    const lifecycle = this.lifecycle;
     if (!this.persist()) return false;
     const { projectId, branchId, nodeId, cacheScope } = this.context;
     const body: WriteBody = { commandId: this.uuid(), projectId, branchId, scriptEntityId: nodeId, authorityId: cacheScope.authorityId, dataEpoch: cacheScope.dataEpoch, expectedRevision: this.record.revision, selection: structuredClone(this.record.selection) };
@@ -164,8 +166,11 @@ export class ScriptSetterDraftClient {
     this.record.pending = pending;
     if (!this.persist()) { this.record.pending = null; return false; }
     this.saving = true; this.publish({ status: 'saving', error: null });
+    const assertCurrent = () => {
+      if (!this.current() || this.lifecycle !== lifecycle || !this.belongs(body) || this.record.pending?.body.commandId !== body.commandId) throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '账号、工程或节点已变化，原草稿保存编号仍保留，没有再次发送。' });
+    };
     try {
-      const result = await this.http.request<{ draft: unknown }>('PUT', `${ROOT}/draft`, body, undefined, { keepalive: true });
+      const result = await this.http.request<{ draft: unknown }>('PUT', `${ROOT}/draft`, body, undefined, { keepalive: true, assertCurrent });
       if (!this.current()) return false;
       this.accept(this.receipt(result.draft), pending); return true;
     } catch (error) {
@@ -226,5 +231,5 @@ export class ScriptSetterDraftClient {
     this.record = { ...next.value, revision: oldRevision, baseline: oldBaseline, dirty: true, sequence: this.record.sequence + 1 };
     this.persist(); void this.refresh();
   };
-  dispose = () => { this.cancelTimer(); this.readSequence++; this.alive = false; this.stopSession?.(); this.stopSession = null; };
+  dispose = () => { this.cancelTimer(); this.readSequence++; this.lifecycle++; this.alive = false; this.stopSession?.(); this.stopSession = null; };
 }
