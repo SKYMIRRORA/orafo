@@ -2,6 +2,39 @@
   "version": 1,
   "bugs": [
     {
+      "id": "writing-bridge-report-selector-mobile-intrinsic-width-20261028",
+      "timestamp": "2026-10-28T07:30:19.000Z",
+      "error_message": "The real ordinary App/API/PG professional review report overflowed its content region at 390 and 320 pixels after the fourth professional generation.",
+      "file": "web/components/canvas/drama-rework-panel.css",
+      "root_cause": "A long real review summary gave the native select an intrinsic width of 517 pixels. The dialog fit the viewport, but its body scrolled to 533 pixels while its available widths were 388 and 318.",
+      "fix": "Constrain only the professional action select with width:100%, min-width:0 and max-width:100%. Preserve complete reports and the original plan/Run identities. Rebuilt actual-source candidate passed body scroll/client width equality at 1440, 390 and 320; screenshots and original geometry red are retained. Native adoption remained blocked by a separate parent allocation bug, so this layout result is not a whole-chain pass.",
+      "tags": ["R-1026-02", "real-app", "responsive", "evidence"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:30:19.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-supplier-contract-digest-20261028",
+      "timestamp": "2026-10-28T07:06:00.000Z",
+      "error_message": "The first real App/API/PG writing-bridge flow admitted its professional writer, but the isolated supplier rejected the first request with HTTP400 and the fixture exited.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The supplier parser assigned the task type but discarded inputDigest into the blank identifier, so its actual immutable-binding guard always rejected the request. Initial instrumentation counted only successful replies and retained only a sanitized error; the generic testAPI helper correctly dropped its own old schema, limiting the old failed run evidence to logs and frontend IDs.",
+      "fix": "Assign the actual task contract digest, count supplier POSTs on arrival including failures, capture exact local supplier rejection reasons and original Runtime rows, and use a new fixture-only explicitly owned database/schema helper that retains this fixture's schemas after exit. Preserve old red evidence; leave generic testAPI cleanup and all real role/tool/schema/adoption gates unchanged, then retest a new schema rather than relabeling old IDs as recovered.",
+      "tags": ["R-1026-02", "browser-fixture", "supplier", "evidence"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:06:00.000Z"
+    },
+    {
+      "id": "writing-bridge-browser-fixture-password-byte-cap-20261028",
+      "timestamp": "2026-10-28T06:56:32.654Z",
+      "error_message": "The first opt-in real HTTP writing-bridge browser fixture failed at auth/setup: password requires 10-72 bytes.",
+      "file": "backend/internal/httpapi/drama_writing_plan_bridge_browser_pg_test.go",
+      "root_cause": "The fixture concatenated two 36-byte UUIDs with a separator, producing 73 bytes and violating the existing password limit before any account or model work was admitted.",
+      "fix": "Generate a 61-byte synthetic fixture password, retain the failed run1 JSONL, and restart the isolated schema through the unchanged actual authentication API. No product password rule was relaxed. A separate ready-only run2 was deliberately stopped with zero Runs/attempts/provider calls before reconfiguring a new evidence directory to match the proposed strict context budget; that incomplete run is not acceptance.",
+      "tags": ["R-1026-02", "browser-fixture", "authentication", "evidence"],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T06:56:32.654Z"
+    },
+    {
       "id": "r07-reachable-xnet-html-GO-2026-6860",
       "timestamp": "2026-10-28T03:32:08.141Z",
       "error_message": "Final E backend CI failed govulncheck with reachable GO-2026-6860 in x/net0.60: council.parseExternalHTML calls html.Parse. PG33 and later steps were skipped.",
