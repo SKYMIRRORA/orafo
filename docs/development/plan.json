@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T03:18:51.989Z",
+  "updatedAt": "2026-10-28T03:20:11.740Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2356,8 +2356,8 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "源757与其交付祖先c5e已冻结，正常保954/789后的App17/账单3/4629Web/type/build及隔离PG专项通过；最终master与精确Source/Features CI待实际回读，共享可见、用户评阅及另一机ACK仍另列，原旧源交付见交接。",
-      "updatedAt": "2026-10-28T03:18:51.989Z",
+      "nextAction": "R08源757与全量迁移证明源c5e已随D71460578正常atomic交付master/任务分支并精确双ref回读。最后文档回执提交的Source/Features CI待实查；用户管理共享可见、用户评阅与另一实体机ACK仍分列，不能由代码交付推定。",
+      "updatedAt": "2026-10-28T03:20:11.740Z",
       "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
@@ -2367,7 +2367,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a"
+      "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
     },
     {
       "id": "email-phone-login",
@@ -2422,15 +2422,16 @@
     {
       "id": "migration-readonly-integrity",
       "requirement": "R-1026-07",
-      "state": "active",
+      "state": "completed",
       "owner": "Codex follow-up integrator",
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-07-engineering-audit.md",
-      "nextAction": "代码/只读数据库反例及正控已完成，最终准确主线/CI待回读；默认启动不执行DDL，真实运行升级仍接原唯一维护窗口，不为本源码事项新增部署动作。",
-      "updatedAt": "2026-10-28T03:18:51.989Z",
+      "nextAction": "只读完整迁移证明的源码/纯例/隔离PG与D71460578交付已完成；最后回执提交的准确CI待完成。此completed仅代码队列，真实运行升级仍在原唯一维护窗口及security-runtime-rollout，不声明共享启动或另一机ACK。",
+      "updatedAt": "2026-10-28T03:20:11.740Z",
       "reviewBy": "2026-10-29T03:12:04.594Z",
-      "sourceCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a"
+      "sourceCommit": "c5e1cc4637fdef3608de805145f3e6444cd6284a",
+      "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
     }
   ]
 }

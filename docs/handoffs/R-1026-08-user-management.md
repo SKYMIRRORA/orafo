@@ -88,3 +88,7 @@ CI完整保主线govulncheck/Cookie/编译和Linux输入条测试，另接Linux�
 最终4629Web/3旧skip+Studio、完整类型/2835构建过；原full npm171Node/385CLI4旧skip/4629Web通过，后到954开发脚本与release49专项再过。Go1.26.10全build、迁移pure6top10sub/PG1top10sub、原R08 PG16top5sub分层保留；没有按源相同冒重跑全部PG或全CLI。817目录/744路径/2159schema、23任务236审阅结构、123模块129需求860细项379关系与帮助14篇检查过，运行数据未入暂存。所有本任务自有服务已停，原shared81/R12保护全过。
 
 排程保R08可见性/另一机ACK未证，迁移代码核验与旧运行维护窗口分开；R19旧前端缺口库里有/queued没有冒成已开发。源码交付后精确SHA与终态Source/Features CI按本轮真实回读，写此段时尚未执行推送，不能把本地通过称远端CI已绿。
+
+### 本轮真实Git交付
+
+2026-10-27，普通atomic推GitHub master与codex/user-management-followup-20261027，两个ls-remote均精确回读71460578fb7bce46ff022628b0d04a6aefe47099。R08源757、迁移证明源c5e及后到789均为此D祖先；无force/无Gitee推送/无原shared或R12写入。随后的文档回执沿Git历史保存，不让文件自引未来自身SHA。写此回执时最后Source/Feature CI尚未完成，最终结果必须按最后回执提交逐job/逐step实查；33必跑PG与Linux生产App须success，不借各轮历史通过冒新终态。共享部署、另一机ACK/视觉与R19queued边界保持。

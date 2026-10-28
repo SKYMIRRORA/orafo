@@ -142,3 +142,7 @@ pure6顶层/10子9.161s、真实PG1顶层/10子31.561s与Go1.26.10全build17.096
 CI保所有已有分段PG名单，并追加Ensure PG和邀请expiry，现33必跑顶层、任何缺项/skip失败；5个既有startup纯例和新Verify纯证明已接migration检查。独立逐hunk/哈希与红绿复核无阻断，最末GitHub master/准确CI仍由root实际回读。后到789仅订阅订单卡片保留合入，不用本节Go/PG证据冒其页面验收。
 
 本轮最终保789的合包：R08 App17/35.8秒与局部账单3三宽/13.2秒、4629Web/3旧skip+Studio/type/2835build已过；后到954脚本/release49检查过。runtime/API共享服务与真实迁移未切换。最终源码c5e及R08源757的GitHub交付、准确33必跑PG/双平台CI以本轮回读为准，写此段时未推送，不冒终态。
+
+### 本轮真实Git交付
+
+2026-10-27，普通atomic推GitHub master与codex/user-management-followup-20261027，两个ls-remote均精确回读71460578fb7bce46ff022628b0d04a6aefe47099。R08源757、迁移证明源c5e及后到789均为此D祖先；无force/无Gitee推送/无原shared或R12写入。随后的文档回执沿Git历史保存，不让文件自引未来自身SHA。写此回执时最后Source/Feature CI尚未完成，最终结果必须按最后回执提交逐job/逐step实查；33必跑PG与Linux生产App须success，不借各轮历史通过冒新终态。共享部署、另一机ACK/视觉与R19queued边界保持。

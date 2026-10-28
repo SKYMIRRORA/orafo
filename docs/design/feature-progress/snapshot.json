@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-28T03:18:52.305Z",
+  "generatedAt": "2026-10-28T03:20:12.041Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -260,7 +260,7 @@
     {
       "path": "docs/handoffs/R-1026-07-engineering-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "de2904b4a756aeac261b19eea2fe14e1aa2650eb1782c4d79f4dfb904085c8d9"
+      "sha256": "e10aaf5034ebfc3dcc253c27ee76e8f8e39315362a94fa8a6ef04c0cd936ff0e"
     },
     {
       "path": "web/components/account-access.tsx",
