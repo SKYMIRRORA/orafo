@@ -51,6 +51,13 @@ jobs:
         run: |
           node e2e/script-setter.build.mjs
           npx playwright test -c e2e/script-setter.config.ts
+      - name: Verify original script recovery preserves edits made while waiting for another window
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_SCRIPT_SETTER_RECOVERY_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_SCRIPT_SETTER_RECOVERY_EVIDENCE: ${{ runner.temp }}/orafo-script-setter/recovery
+          ORAFO_SCRIPT_SETTER_RECOVERY_BROWSER: chromium
+        run: npx playwright test -c e2e/script-setter-recovery.config.ts
       - name: Preserve failed script setter browser receipts
         if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
