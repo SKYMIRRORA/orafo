@@ -2,7 +2,7 @@
 
 ## 当前交付范围与结论
 
-当前实际完整源码C=7bef009f9ad2f384413af199f8d4b878dcc8a3ba。截至12:14Z authenticated GitHub89heads逐SHA匹配，e510页面/71部署来源/14f旧WIP已正常保祖先整合；找回R-1027-10/11与R-1028-03/04/05/06/07七条原要求，未标用户改口。保护R08成员台、v2/7e保稿及原反馈/登录/安全/审计细项，拒掉旧stash整文件回退。源码已本地提交，最终D/E、远端readback和准确CI在实际发生后另记。
+当前实际完整源码C=08269cbbb5869a30cdab69f6f726afd3b7eff23d；r8九项修复原冻结为7bef。截至13:04Z authenticated GitHub89heads逐SHA匹配，e510页面/71部署来源/14f旧WIP已正常保祖先整合；找回R-1027-10/11与R-1028-03/04/05/06/07七条原要求，未标用户改口。保护R08成员台、v2/7e保稿及原反馈/登录/安全/审计细项，拒掉旧stash整文件回退。源码已本地提交，最终D/E、远端readback和准确CI在实际发生后另记。
 
 - 已实修：反馈与原ID/联系、窗口/认证退休和帮助保稿、手动恢复等待中未保存新稿保护；本轮再闭环C01/C13/C16/E01/E02/E03/E20/W02/W03九项源码缺口，并按恢复R11的developer全栈合同关闭G04。
 - 新r8实际：208Node/385CLI+4原条件skip、4903Web+3原条件skip/Studio/type/2863构建；同包47帮助与读取/上传、7成员、14反馈、2恢复、3模型全绿。导演26纯/9原生、模型2组件、上传独审155纯分源。原backend33/4/17不变，成员pure5/PG6/live1及新9/2/47已接CI，最终5-job准确终态不可借旧绿。
@@ -131,3 +131,13 @@ R07新成果C=9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b，旧a98与D=f4仅对应�
 ## C7bef最终冻结证据
 
 r8 JS index-CK9eX7te.js SHA25663fc09c089b57584e5d831310f37e384e5797a7367bd5850da21b8baecf0580f；CSS index-rETAaKZP.css SHA2569b84d1d599890e937eb2e41aa0b0aebef67bfcd34ef369acf0111ce7553f336d。1312构建输入与六product prebuild blob匹配。原帮助19ledger全0，新写入正控单独记录精确entity/relation/upload，不称所有case0业务写；本机新所有owned端口已退出。证据根.local/support-feedback/combined-r8/proof.json；Go/模型/目录在.local/backend-audit-20261028/merged14-backend-model-proof.json；独立上传155与普通flush边界在upload-independent-review-proof.json。旧原生IDB空白、2101行、raw{覆盖、错误夹具/DOM/视频录制/合法草稿GET等全部按产品或夹具根因分列保原红，未放宽费用/保稿/0音视频take.select/权限断言。
+
+## 最终C082与后到决策SDK安全整合
+
+13:04Z全89head逐SHA匹配，master14f后含523616fb/cc9328ec/284aeb三笔19路径，不把最后endpoint标题当全部diff。完整审确认default true+TTS key能额外直发SystemOne，无原Run/Meter/调用预算/operation/unknown或停用门；本轮正常保祖先后改默认deny、显式地区endpoint、命名模型停用与unknown不重发，5生产文件逐字节回7bef，辅助unavailable/Capabilities不就绪。协议SDK与只读资料留库，不把新调用混进用户原费用授权。
+
+最终decision10顶层/18含子项0skip/fail；Gateway98顶层/264含子项通过，另1既有TestLiveImage明确未启用跳过。Go全build/合同生成/两TS/825目录零漂移/帮助14过；新SDK10和普通模型App4均加到既有5个Source jobs，原backend33/4/17及member5/6不改。源/日志在.local/backend-audit-20261028/decision-integration-proof.json，5生产caller与7bef逐字相等不是PG商业验收。
+
+新r9模型范围包4904Web/3原skip+Studio/type/2863；普通模型4与搜索2全过，1312构建输入无漂移。JS f1a74b713bd485a070ea588c327e669bc83d51c7e29f6dc94345cfb2c609ea70，CSS984cdb8f8ff8219673f085253ae351a24ccd8cee65792b36dea8106e479ce26a。其余未变的r8 47/7/14/2和导演原生9等保原来源，不借r8当r9全页面重跑；最终准确CI会按新提交完整跑。当前最终Node/CLI再核，D/E/准确Actions随后按真实结果登记。
+
+13:04Z原目录只读复查仍384f300d/81tracked、index32b561前后一致；R12仍e9dcc2e+MERGE_HEAD384。无shared/env/DDL/真实provider/费用/采用动作，既有unknown与原运行不接管。

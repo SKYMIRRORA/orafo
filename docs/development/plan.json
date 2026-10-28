@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T13:03:32.674Z",
+  "updatedAt": "2026-10-28T13:34:35.328Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2173,13 +2173,13 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md",
-      "nextAction": "实际当前源码C7bef已保护全部后到能力并取回7条遗漏要求，R11采用显式developer浏览器合同，244 owner仅历史。4903Web/208Node/385CLI及同r8 47/7/14/2/3、导演26纯+9原生、模型2/上传155独审分源通过；本批先交含同C任务记录的D再写真实E，等准确5-job Source/Feature/Plan终态。原CLI共享141/142/实体ACK/商业视觉与余4源码缺口/范围和建议独立，不冒全项目完工。",
-      "updatedAt": "2026-10-28T13:03:32.674Z",
+      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，当前最终Node/CLI再核。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
+      "updatedAt": "2026-10-28T13:34:35.328Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "7bef009f9ad2f384413af199f8d4b878dcc8a3ba",
+      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
       "reviewBy": "2026-10-29T13:03:32.688Z"
     },
     {
@@ -2571,8 +2571,8 @@
       "machine": "DESKTOP-N1GVQUH本轮源码集成；共享生命周期仍原维护方",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/R-1028-08-team-agent-studio.md",
-      "nextAction": "实际当前源码C7bef已保护全部后到能力并取回7条遗漏要求，R11采用显式developer浏览器合同，244 owner仅历史。4903Web/208Node/385CLI及同r8 47/7/14/2/3、导演26纯+9原生、模型2/上传155独审分源通过；本批先交含同C任务记录的D再写真实E，等准确5-job Source/Feature/Plan终态。原CLI共享141/142/实体ACK/商业视觉与余4源码缺口/范围和建议独立，不冒全项目完工。",
-      "updatedAt": "2026-10-28T13:03:32.674Z",
+      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，当前最终Node/CLI再核。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
+      "updatedAt": "2026-10-28T13:34:35.328Z",
       "reviewBy": "2026-10-29T13:03:32.688Z",
       "requiredReceivers": [
         "current",
@@ -2581,7 +2581,7 @@
       "visibility": {
         "required": true
       },
-      "sourceCommit": "7bef009f9ad2f384413af199f8d4b878dcc8a3ba"
+      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d"
     },
     {
       "id": "page-design-audit-20261028",
@@ -2608,10 +2608,10 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/code-document-alignment-20261028",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "sourceCommit": "7bef009f9ad2f384413af199f8d4b878dcc8a3ba",
-      "updatedAt": "2026-10-28T13:03:32.674Z",
+      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
+      "updatedAt": "2026-10-28T13:34:35.328Z",
       "reviewBy": "2026-10-29T13:03:32.688Z",
-      "nextAction": "原用户要求已恢复，source C7bef统一developer浏览器会话门，owner非dev/非ownerdev/令牌矩阵与两GET/source白名单不扩。含同C任务记录的D/E与准确CI分别实记；当前source不修改名单或共享环境，actual gate可见性与另一实体签收另验。",
+      "nextAction": "最终源码C082已正常保护R08/v2/7e与恢复7原需求，9源码修复+R11合同完成；后到SystemOne SDK只库里有，默认off/显式配置、5生产caller原路径、10协议0wire专门CI。r9完整4904Web/3原skip/type/2863与模型4/组件2已过；r8 47/7/14/2及9原生等分源，当前最终Node/CLI再核。先交含本C任务/handoff的D，再写实际push/readback E并读准确5-job Source/Feature/Plan；原共享141/142/商业视觉/实体ACK/4源码缺口及SDK账本门不冒完成。",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
@@ -2619,6 +2619,19 @@
       "visibility": {
         "required": true
       }
+    },
+    {
+      "id": "decision-library-runtime-admission",
+      "requirement": "R-1021-09",
+      "state": "queued",
+      "owner": "待认领",
+      "machine": "接续运行维护方",
+      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
+      "updatedAt": "2026-10-28T13:34:35.328Z",
+      "reviewBy": "2026-11-04T13:34:35.335Z",
+      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
+      "nextAction": "作者后到SDK已正常保源且安全封闭生产派发；下一步先明确原Run/operation/quote/Meter/调用数/模型停用/unknown回执接入合同，再实施并独立验原账本、默认off与生产准入。不得凭TTS key、当前免费或配置flag自动开原canvas/drama/collab/council；当前不分配额外真实调用或接管共享服务。"
     }
   ]
 }

@@ -1845,3 +1845,5 @@
 - `e2e/director-storage.*` / `e2e/director-page-storage.spec.ts` — Owned native component9 and actual production App legacy-original protection.
 - `e2e/skill-loading.spec.ts` / `e2e/canvas-upload-scope.spec.ts` — Native IDB loading/private-input and async upload/node/identity scope plus quiet home draft regressions.
 - `e2e/model-search-recovery.*` — Independent receipt-preserving search component2; original model-management App3 retained with explicit frozen preview.
+
+- `backend/internal/gateway/decision.go` / `.test.go` / `backend/internal/harness/decide.go` / `decision_production_boundary_test.go` — Explicit-only protocol SDK; unavailable production helpers and fixed original caller boundary,10 mandatory local-wire tests.

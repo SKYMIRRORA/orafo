@@ -1,6 +1,6 @@
 # R-1028-08 创作团队与成员智能体工作台
 
-当前C7bef已按恢复的R-1027-11原要求将功能进度统一为developer浏览器会话；旧244 owner门仅历史证据，未标用户改口。R08共用成员台/深链和全部已交保护均保留，当前新包成员7已验，最终CI/共享142/品质与实体ACK分列。
+当前C082已按恢复的R-1027-11原要求将功能进度统一为developer浏览器会话；旧244 owner门仅历史证据，未标用户改口。R08共用成员台/深链和全部已交保护均保留，当前新包成员7已验，最终CI/共享142/品质与实体ACK分列。
 
 2026-10-28集成接续：实现源e1已由原作者随a8b5d33a进入master，本轮正常保全部新源与7e/R07/R19；当前是有边界的主线源码，不再称候选未合。下方私有验收属于作者与原冻结，成员共享142/页面仍依先当前维护后fresh窗口，不能当本机或共享已验。
 
@@ -92,3 +92,7 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 ## 当前C7bef与R11原需求恢复
 
 实际当前源码C=7bef009f9ad2f384413af199f8d4b878dcc8a3ba；14f恢复R11原话后，featureProgress前后端/入口/hash/OpenAPI均只给服务端developer，owner/套餐/Bearer不替。旧244原矩阵不复用为新合同证据。新普通App七项与Go功能进度六项/member pure5均过，old R08 member backend/PG与r6实际三轮分源；新准确CI live将从新提交重构建并核servedhash。新r8完整4903Web/3原skip/Studio/type/2863与7/14/47/2/3各自通过，原R08共用AgentStudio、manage/成员/异常decode路由与v2/7e均未因stash回退。当前D必须真实含本C任务/handoff，推送后另记E；共享141/142仍先当前维护，私有草稿/模型费用/采用/unknown门保持。
+
+## 当前最终组合C082
+
+源码C=08269cbbb5869a30cdab69f6f726afd3b7eff23d 正常接后到SDK但不开放生产派发，R08 member/backend与v2/7e未改，原成员7及r8整链各守来源。r9模型4/search2和4904Web/type/2863已过；旧C7bef、244及早期e1分别保历史。此批D须真实包含本C任务与本交接；实际push/E与准确5-job CI另记，private共享142/商业/视觉/另一实体ACK不代签。

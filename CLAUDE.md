@@ -596,3 +596,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-28，R-1028-07恢复：首页默认本机/其他窗口草稿提示收起，只保失败可见；不得删除持久草稿/候选或改新建Dialog完整状态，读写/恢复仍按原身份与原ID。
 
 - 2026-10-28，R-1028-09/R-1021-09：片场严格分域/原字节CAS、失败保RAM与原样备份、本页undo不扩项目三维；原件本页选择守2000，技能慢读不提前mount空initialIdea。R11只developer会话，上传图片原填空与音视频候选、原immutable普通保存分别核，旧stash不准回退R08/v2/7e；各准确CI/共享/视觉/实体门独立。
+
+- 2026-10-28，R-1021-09：后到SystemOne协议可保库，未受原Run/Meter/调用数/停用/operation与unknown门保护的生产调用必须关闭；default deny/显式地区endpoint，TTS key不自动授权，不把临时免费当预算或串主业务。decision只读DTO不能进入MediaKind，原5生产路径/普通图片/音视频候选合同保持。

@@ -10160,6 +10160,34 @@
         "line": 17,
         "anchor": "## 本轮源码修复与验收"
       }
+    },
+    {
+      "id": "D-BASE-156",
+      "parentName": "模型选择",
+      "title": "查阅决策模型协议与显式SDK配置",
+      "progress": "库里有",
+      "basis": "后到523/cc/284实际实现正常保Git祖先；C082审合后默认关闭、显式endpoint、停用闸门/unknown禁重试，生产调用回原路径。10顶层协议/零wire与模型r9正反通过；不是生产Runtime能力。",
+      "intent": "保留可验证的choice/noul/score协议和模型资料，待原运行账本合同接入。",
+      "inputs": [
+        "显式启用与对应地区的显式endpoint、匹配凭据和有类型的state/questions"
+      ],
+      "outputs": [
+        "SDK结构化决策结果与只读协议资料；普通页面显示已记录/未开放"
+      ],
+      "preconditions": [
+        "无flag/空/未知flag关闭；仅TTS key不配置新通道；Jev独立key；模型停用阻SDK派发。"
+      ],
+      "acceptance": [
+        "fake-loopback SDK正控与默认off/TTS-only/停用/辅助0wire/原5生产路径相等通过；unknown不可自动重发。",
+        "ManagedModel含decision而MediaKind仍仅图片/视频/音频；卡片筛选/准确wait、原ID丢回执仅GET、metadata1POST/0Runtime，普通App4及组件2通过。"
+      ],
+      "boundary": "原Run/Meter/报价批准/调用预算/provider usage/持久operation和unknown恢复未接前，5生产调用方保原路径，辅助不可执行；临时免费不当调用授权。无真实供应商、共享部署或用户作品质量验收。",
+      "relations": [],
+      "source": {
+        "path": "docs/studio/provider-integrations.md",
+        "line": 42,
+        "anchor": "## 决策模型（System One）"
+      }
     }
   ]
 }
