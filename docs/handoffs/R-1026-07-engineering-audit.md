@@ -168,3 +168,13 @@ PG到期专项在原httpapi包第149.619秒才开始，new_account_expires已过
 窗口正式回归固定F为4失败/2正控通过，新源6/6（root独立24秒）；生产App19项Chromium/Edge均通过，npm171/385CLI/4629Web及type/build再次过。提交前8517f8f0仅文档后到正常保留，Go源/依赖未再变；准确33 PG/后续contact delivery与双平台新CI仍待实查。
 
 2026-10-28合后回执：生命周期窄修与正式6例源9c49f2276859226ee080689cc0833f0138a963c6，正常保origin/master的8517f8f005f37499371b4eb4683bbc03fade9cc1仅文档回执。memory追加记录两边均保，plan仅顶层updatedAt冲突取当前时刻，R05任务字段与R08任务独立保留；四份投影按合后原需求/模块/源码重新生成，不任选旧生成物。两后端业务、迁移证明与依赖源均无变化，前端两冻结源与正式五文件hash无漂移，故不借此合文档声称重跑产品或Go；精确新master/任务分支和CI仍在最后交付时实查。
+
+2026-10-28，H=0061beae已正常双ref交付；进度CI40648139699成功，watch40648139628因新并行部署文档分支5f94744d未审而失败，未冒全绿。审阅确认5f94744d仅R02协调/边界与排程文档，无产品/Go/SQL/e2e变化，现正常整合其最新进行中记录，保CLI唯一共享维护权和用户原授权来源；本R08集成未启停共享服务、迁移或调用模型。R02与R05/R1028记录按各自现行行同时保留，生成投影重生；产品13源/正式测试hash保持。最后新提交的源码、进度与watch必须完整实查终态。
+
+2026-10-28，I=3eb1a759已正常推master/任务分支并精确双ref回读。Source40648625550的backend122683630091真实通过PG33顶层/61含子项/0skip和漏洞门，但contact delivery随后TestSMTPContextCancellationInterruptsConnection失败；Linux122683629871整组成功，生产App19与正式生命周期6实过。Windows在发现后端失败时仍在全量回归，按最终官方状态另记，不冒整条Source绿。
+
+真实机制：SMTP socket deadline可先到，而context取消计时器回调尚未调度，旧Send只看ctx.Err，仍会进入发送transport。两确定性email/phone反例保Err为nil而Deadline已过去，旧源都触transport一次；修复源4ff20972f557ab1f401ba4e2a028fcfecaf492ea在入口及派发前兼核实际deadline，过期一律在发出前拒绝，不改已提交DATA后的unknown/accepted分类、TLS/目的/单次发送或默认关闭规则。原取消测试逐字保持，没有加sleep/重试或放宽超时。
+
+全联系投递包10顶层/48子例、0fail/skip，旧取消与新截止各100次共200顶层/200子例10.617秒均过，Go1.26.10全build成功。测试仅自有loopback/合成配置，不使用真实验证码通道或共享数据。最终新源码/准确CI仍须完整实跑；此前33 PG和Linux通过分别保为I时点证据。
+
+R02准备中的eec候选尚不含此发送截止窄修，本轮没有操作其候选或共享服务，是否纳入统一窗口由原唯一维护人按实际冻结版本复核。

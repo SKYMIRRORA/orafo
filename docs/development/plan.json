@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T07:07:41.069Z",
+  "updatedAt": "2026-10-28T07:32:25.539Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2053,6 +2053,14 @@
       "reviewedAt": "2026-10-27T10:05:00.000Z",
       "reason": "该 tip 相对主线只多出本地文字配额围栏。26fdfa55 已摘进主线；并行提交里的其余文档和合并父本已由更新的主线覆盖，不整包重放。",
       "handoff": "docs/handoffs/2026-10-27-integration-review.md"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/login-binding-404-20261028",
+      "commit": "eca748b7a4b8f32b0c4ce1f87b04e6f98cbcb5a7",
+      "disposition": "retain",
+      "reason": "新并行任务仅新增check-contact-auth脚本/夹具及package命令，尚未整合其部署/文档收口。原负责人继续处理；本轮仅确认三文件范围，不冒代码深审/实际API已验、不接管共享服务，不整包合入。后续HEAD前进须重新核。",
+      "reviewedAt": "2026-10-28T07:32:25.539Z",
+      "handoff": "docs/handoffs/R-1026-08-user-management.md"
     }
   ],
   "tasks": [
@@ -2360,9 +2368,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "生命周期源9c49与正式6项，含新sourceCommit记录的交付检查点48fca6f5，已随f355fabf正常推GitHub master/任务分支并精确双ref回读。G排程真实拒绝同源检查点尚无新编号的错误交付指针，现纠正为48f；不改/跳过验证门。新精确Source/Features/watch须终态核33 PG/0skip、Linux19 App+6组件及contact delivery；本地完整回归/双浏览器通过保原分层，共享可见、用户评阅和另一实体机ACK仍分列。",
-      "updatedAt": "2026-10-28T07:06:42.124Z",
-      "sourceCommit": "9c49f2276859226ee080689cc0833f0138a963c6",
+      "nextAction": "最新聚合源4ff（含9c49/757/c5e/依赖F）与完整任务记录4271364d已本地冻结，正常交GitHub master/任务分支后精确双ref及Source/Features/watch终态实查。I PG33/0skip与Linux19+6实过但末项投递deadline失败，已两确定性红绿修、全投递包10top48sub/关键各100次/Go build/817目录核过。新CI必须完整33及后续投递、双平台与Linux19+6成功，不借I旧绿；共享可见、视觉和另一实体机ACK仍分列。",
+      "updatedAt": "2026-10-28T07:30:56.587Z",
+      "sourceCommit": "4ff20972f557ab1f401ba4e2a028fcfecaf492ea",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
@@ -2371,7 +2379,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "48fca6f5229005f82749df4f4e7c35753b7b6bc8"
+      "deliveryCommit": "4271364dd6fa5530e8d7a23e41151db90c04775f"
     },
     {
       "id": "email-phone-login",
@@ -2446,10 +2454,10 @@
       "branch": "refs/heads/codex/script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
       "nextAction": "仅本轮系统设计完成：逐项标签语义、提示词、前后端版本/保稿/原Run恢复及制作继承已交付；实现按A+B纵向切片接续，v2仍只定规则。原未提交v1、业务WIP与共享服务保持；专业空稿初始化、真实生成语义、部署与用户视觉不冒验。另一机源码接收待其自行核对。",
-      "updatedAt": "2026-10-28T07:07:41.069Z",
+      "updatedAt": "2026-10-28T07:12:33.871Z",
       "reviewBy": "2026-11-04T07:07:41.069Z",
       "sourceCommit": "333d0c7e9cd1411f0d3a9cd937c5545b672018b1",
-      "deliveryCommit": "27e95a83430d47939ca8afdbb7f88dd7284a1655"
+      "deliveryCommit": "f932424e0616222adf00d727008ad329e33fe83f"
     }
   ]
 }
