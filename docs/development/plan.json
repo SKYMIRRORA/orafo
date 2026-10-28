@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T10:16:37.405Z",
+  "updatedAt": "2026-10-28T10:17:58.599Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2470,7 +2470,8 @@
       },
       "updatedAt": "2026-10-28T10:16:37.405Z",
       "reviewBy": "2026-10-29T09:45:55.443Z",
-      "nextAction": "已正常保a98与当前f27/R19并审合9fb三默认开发者client尾窗修复；源C=9fb，旧f4D仅含a98阶段，保历史另登记本批D。作者4658Web/61+4与旧a98的17App分列；本轮312组合4810Web/39App、knowledge19及准确Source三job已成功，后到9fb合后独立复验与新CI另记。默认原actor/generation、晚ACK保pending/仅原IDGET保持；注入自定义HTTP仍由其宿主单独约束。唯一CLI/R25/R02新主站/商业验收与两实体ACK保持独立。"
+      "nextAction": "已正常保a98与当前f27/R19并审合9fb三默认开发者client尾窗修复；源C=9fb，旧f4D仅含a98阶段，保历史另登记本批D。作者4658Web/61+4与旧a98的17App分列；本轮312组合4810Web/39App、knowledge19及准确Source三job已成功，后到9fb合后独立复验与新CI另记。默认原actor/generation、晚ACK保pending/仅原IDGET保持；注入自定义HTTP仍由其宿主单独约束。唯一CLI/R25/R02新主站/商业验收与两实体ACK保持独立。",
+      "deliveryCommit": "04f853d4a10e45fe4ca99e6828da90118ab0dd33"
     },
     {
       "id": "support-feedback-current-ui",

@@ -23557,6 +23557,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T10:17:16.864Z"
+    },
+    {
+      "id": "r09-merge-eof-whitespace-20261028",
+      "timestamp": "2026-10-28T10:17:58.608Z",
+      "error_message": "git diff --cached --check reported an extra blank line at EOF in two merged Markdown files.",
+      "file": "README.md;docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Normal text-preserving conflict resolution and paragraph deduplication retained two trailing newlines; PowerShell subsequently continued to commit.",
+      "fix": "Remove only redundant EOF whitespace in a new commit, retain pushed history, rerun strict diff check and stop on any new check failure.",
+      "tags": [
+        "documentation",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:17:58.608Z"
     }
   ]
 }

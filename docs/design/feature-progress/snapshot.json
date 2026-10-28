@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-10-28T10:16:37.743Z",
+  "generatedAt": "2026-10-28T10:17:58.930Z",
   "version": "0.4.0",
   "sources": [
     {
@@ -10,7 +10,7 @@
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "dceba3bdf7be0befd43e36c26e8668322567cee96d9c83d179912cfc04b2dcf1"
+      "sha256": "201f260f8ca66a1747dc627f11c6973424b59947b9d55c1ff77f5d658bd3248d"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,7 +30,7 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "1d31384fd08cb640a4e90e17d414c13a7f47b2f833e31c593eb51b73652bd17d"
+      "sha256": "d12ab68933f99c34707773ab0df68fc3421cb0d8586062cd53b67a1612445f5b"
     },
     {
       "path": "CLAUDE.md",
