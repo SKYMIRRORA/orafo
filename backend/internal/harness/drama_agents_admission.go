@@ -794,7 +794,7 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 		if horizon > p.Spec.Budget.MaxDurationSeconds {
 			p.Spec.Budget.MaxDurationSeconds = horizon
 		}
-		if e = p.Spec.Budget.Validate(); e != nil {
+		if e = validateDramaCoordinationAllocation(p.Spec.Budget); e != nil {
 			return out, invocationError("DRAMA_PLAN_LIMIT", "首批计划累计调用或输出分配已满，请保留原计划另作安排")
 		}
 		p.Revision++
