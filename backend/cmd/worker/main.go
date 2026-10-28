@@ -42,7 +42,11 @@ func main() {
 		log.Fatal("database connection unavailable; check DATABASE_URL")
 	}
 	defer store.Pool.Close()
-	if e = store.Migrate(ctx, env("ORAFO_MIGRATIONS_DIR", "migrations")); e != nil {
+	autoMigrate, e := data.AutoMigrateEnabled(os.Getenv("ORAFO_AUTO_MIGRATE"))
+	if e != nil {
+		log.Fatal(e)
+	}
+	if e = store.PrepareSchema(ctx, env("ORAFO_MIGRATIONS_DIR", "migrations"), autoMigrate); e != nil {
 		log.Fatal(e)
 	}
 	tc, e := client.Dial(client.Options{HostPort: env("TEMPORAL_ADDRESS", "127.0.0.1:7239"), Namespace: env("TEMPORAL_NAMESPACE", "default")})

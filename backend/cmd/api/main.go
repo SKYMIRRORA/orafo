@@ -37,8 +37,13 @@ func main() {
 	if migrations == "" {
 		migrations = "migrations"
 	}
-	if e = store.Migrate(ctx, migrations); e != nil {
-		slog.Error("migration failed", "error", e)
+	autoMigrate, e := data.AutoMigrateEnabled(os.Getenv("ORAFO_AUTO_MIGRATE"))
+	if e != nil {
+		slog.Error("auto-migrate configuration invalid", "error", e)
+		os.Exit(1)
+	}
+	if e = store.PrepareSchema(ctx, migrations, autoMigrate); e != nil {
+		slog.Error("schema prepare failed", "error", e)
 		os.Exit(1)
 	}
 	configureOnly := len(os.Args) > 1 && os.Args[1] == "--configure-developer-membership"

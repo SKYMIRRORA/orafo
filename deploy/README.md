@@ -21,9 +21,13 @@ npm run dev
 
 ## 迁移
 
-API 和 worker 启动时按文件名顺序执行 `backend/migrations`。版本是完整文件名，所以 `005` 和 `006` 可以各有两份。
+生产环境把 schema 变更当成独立步骤：先在发布机或迁移 Job 里运行 `go run ./cmd/migrate`（或编译后的 `migrate` 二进制，工作目录能读到 `backend/migrations`，或设置 `ORAFO_MIGRATIONS_DIR`），再启动 API / worker。API 与 worker **默认不再执行迁移**，启动时只读核对账本头是否等于目录里最高号迁移文件；落后或不存在则拒绝启动。
 
-已经执行过的文件会记下内容校验。第一次遇到旧记录时，只补记当前文件的校验，不重新执行。之后文件内容若和记录不一致，启动停住，后面的迁移也不再执行。要改结构就新增下一号文件。换行符差异不算内容变化。
+本机 `npm run dev` 会在拉起 API / worker 之前先跑一次 `migrate`。若单独启动二进制、又想保留旧的“启动时自动迁移”，可显式设置 `ORAFO_AUTO_MIGRATE=true`（仅建议本机/开发；生产应保持未设置或 `false`）。
+
+版本仍是完整文件名，所以历史上的 `005` / `006` 等同号文件可以各有两份。已经执行过的文件会记下内容校验；第一次遇到旧记录时只补记当前校验。之后文件内容若和记录不一致，迁移停住。要改结构就新增下一号文件。换行符差异不算内容变化。
+
+Temporal 仍由 `deploy/compose.dev.yaml` 里的 `temporalio/auto-setup` 自行初始化其元数据库；本约定只覆盖 ORAFO 的 `schema_migrations`，不改 Temporal 启动方式。
 
 ## 沙箱
 
