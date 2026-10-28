@@ -19,7 +19,7 @@ export default defineConfig({
   workers: 1,
   use: {
     baseURL: `http://127.0.0.1:${port}`,
-    channel: 'msedge',
+    channel: process.env.ORAFO_HELP_BROWSER ?? (process.platform === 'win32' ? 'msedge' : 'chromium'),
     viewport: { width: 1440, height: 900 },
     actionTimeout: 10_000,
     screenshot: 'only-on-failure',

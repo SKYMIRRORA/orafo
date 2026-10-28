@@ -89,3 +89,24 @@
 - 新增[e2e/script-setter-full说明](../../e2e/script-setter-full-README.md)和两runner，显式owned loopback DB/namespace/三端口/.local输出，拒共享默认端口、清全部继承模型凭据，完整静态构建后核source/binary/owner，保真实Meter。全部本地假供应商，没有真实收费或作品品质认可；自建API/worker/server均停，独占数据库/namespace/证据保留。
 - complete报告、实际请求/Goal/Run/apply/数据库facts/截图均只留.local/script-setter-v2/full-app-final-complete。共享DB/用户正文/密钥/运行证据没有随源码提交；另一实体端ACK与主站部署不可由上述隔离结果推定。
 - 本机发布仍只交原CLI维护人串行：后端24path actual833+task51a复合源，不冒canonical整树；原124SQL逐pin，141raw/normalized cd41048f58941c04ad80a33b60ad4489373c6ea13e2af98406d2e277ca3f47b7。前端保actual全部canvas-upload等WIP与7JPG；原upload三个类型错误及其他作者模型管理漂移已报协调方，不能用旧review包直接apply，须fresh不可变闭包/版本重新合保。真实124备份恢复预演与本机页面更新在后续发布记录续记。
+
+
+## Git交付与用户指定的后续发布顺序
+
+2026-10-28，R-1028-01 发布顺序：设定器代码与本地验证已完成，GitHub master及任务分支已精确回读f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53。用户随后直接选择“先完成当前维护（推荐）”，因此先由唯一CLI维护人完成现有6d615/V6/124/R16/R25阶段，再串行本功能141与v2页面，不因Git合入强行增加当前SQL/按钮。原shared仍v1、7JPG字节保持，新建项目/Council确为用户本人操作并全保；未来窗口须fresh备份，不恢复09:03预演dump。
+
+- 代码核心51a40733已含在交付f27；最后正常合4966b026的联系渠道配置/合成TLS与Auth UI后，Web4769/3原skip+Studio、类型/构建、Go全build、contact-auth-synthetic Go4.908s、CLI825真实路由检查均再过。CI在线结果未由本任务回读，不冒已绿。
+- root直接核实际原目录四个关键raw与旧v1调用链，整个original/web搜索v2路径/客户端/Workspace/SelectionV2为零；只读connected ORAFO catalog404、8790 health83333f4b5180 dirtyfalse。原997无需本v2路由，当前维护可按原124阶段继续，不能因mainf27到达而盲开141。
+- 真实124→141独占恢复：旧359表17086行完整字段、124账本全字段、6序列、776 validated FK和全部旧schema不变；仅空新表/141一行/3FK，repeat同、篡改旧字段拒绝后恢复。80项私有索引SHA06718b44f8586bac14b25190ca1dd88184abc2d376e21b98ed6d4147f4f8241a；833+24复合seal SHA56f7d2516d8a0085238b702c921bd29abf1547e4fab1db6c40d6df1cbc76ea16。仅停自建55683容器，原卷/私证保；main无DDL/激活。
+- 私有后续基线6d615 source-only review已核e1b52aa封存、2846raw/build/33换行投影/124SQL；我方11旧文件三方合保、11新文件，2857预备源中R16的23个变化全保。两派生/编译/17测试待后续阶段，不将source-only审查当已通过新组合。
+- 下一步等唯一维护人通知当前维护结束，取其最终不可变API/Web source+manifest，保最新model-management及caller/upload WIP后重基、重生派生、验证并串行141→兼容新worker→新API→v2前端；再核实际HTTP/原actor只读catalog与页面，不自动发收费模型。旧833 review候选不能盖已升级6d。
+- 等待是用户明确选定的发布顺序；功能开发、源码交付和私有证明保持，页面尚未更新，不将整体目标标为全部完成。
+
+
+## 后到HTTP当前范围围栏（仍仅私有开发/后续发布）
+
+正常保后到main3121992b的原会话操作围栏、帮助反馈与somart文档/图片，未覆盖其新功能；其Http.request新增assertCurrent后，本功能同步用于正式brief保存、原Run创建、普通正文apply及私有draft PUT。认证/CSRF恢复重派前重新核工程/节点/作者/客户端生命周期，apply还核原正文指纹；guard仅在transport options，不进JSON或原journal，不换ID。拿跨页锁后、确定暂拒从原GET404恢复为pending之前亦须fresh核范围。只读原operation恢复不扩大写权限。
+
+真实HTTP原Run4项先红（同actor切工程/节点，原POST被补发成两次）；draft6项先红（含同client销毁后重启使旧dispatch复活）。修后scope21、原v2合计132与原普通72合包204/204，draft25/25，类型通过；同范围401/CSRF合法keepalive恢复正控保持。只为setter的新HTTP参数准确更新Runtime options断言，不放宽body/夹具权限/unknown或写路由。新冻结源11项Workspace/StrictMode页面40.5s全绿、46直接输入前后零漂移；整个Web4839/3原skip与Studio、类型/2850构建通过。
+
+旧51a完整静态App两Run是该冻结业务链的真实证据，不能冒覆盖这轮新增认证交错；本轮以实际HTTP挂起/恢复反例与新UI验证补充。没有新共享API/worker/DB或页面发布动作，仍按用户“先完成当前维护”的优先级，后续取最终不可变source再141上线。

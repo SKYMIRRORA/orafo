@@ -59,7 +59,7 @@ describe('the ordinary script reply keeps the original v2 brief and Run binding'
     await expect(work).resolves.toEqual({ ...answer, scriptSetterRef: briefRef });
     expect(posts()).toHaveLength(1);
     expect(posts()[0][2]).toMatchObject({ id: prepared.mock.calls[0][0], projectId: project.id, branchId, targetObjectId: project.script.id, modality: 'text', scriptSetter: expected, budget: { maxSteps: 1, maxImages: 0, maxVideos: 0, maxAudio: 0 } });
-    expect(posts()[0][4]).toEqual({ keepalive: true });
+    expect(posts()[0][4]).toEqual({ keepalive: true, assertCurrent: expect.any(Function) });
     expect(started).toHaveBeenCalledExactlyOnceWith(originalId);
   });
 

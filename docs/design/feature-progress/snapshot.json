@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T10:09:15.134Z",
+  "generatedAt": "2026-10-28T10:43:12.021Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "6714ce86ef89aa282a7b1b09459e46792b4baba46823f9d736dc55310ad352e8"
+      "sha256": "d1836e05a287d78fdb8b08592d8cb83858c1f1849432ebc17b50aaded7a819a6"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "5727696b2fed6dcd57fced29f3474ea49fedcd0fa72fd3ef2186ee97f5952b4a"
+      "sha256": "8ff8a5f832472db326abe3427e98493028f10e8acf77755908af8058ec0a7d0b"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "595c11a0d1dccb53024579b2a9b9e5a26daccfe9788c4eef28d354df682ddf88"
+      "sha256": "cac1cf0c8bc09f7452bbe365b20f90c4a70145f5e7c98d8cb3ec2fb04f11e974"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "65b168581b23985efdbf31d4f51f6581e065e1a67c316ccb4cfbb4ba5a213ed9"
+      "sha256": "f5ddd5996d16e3394c9b0a497c6672d4662cfc6f21faf3ffe6e8cab21211ea15"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "dec7ed0e0a596858823d6617b2c00152972a401712c74f9a029a46518eb5a03b"
+      "sha256": "2d6f3be1eb254b1e5b52ea3bc0e059a75110f42ea635de4cf0d04858f058e599"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "acc5cc617197667a2ea2944d6bb5c82f1e45d4c3b4fd906df9f377298bb2b14c"
+      "sha256": "9eefcff929283c2af717706e5cba14a8c3c797b45cc08a0b83598f41f9216fbf"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -140,7 +140,7 @@
     {
       "path": "docs/design/2026-10-20-art-film-brand-redesign.md",
       "label": "操作细项引用依据",
-      "sha256": "a2f834fddba2a4a1a4838885b15e4b36f5fb749c5b37ebffa180ea957d100fa0"
+      "sha256": "db3cf51774e1ac9e2ce02ec00ee5d8917454920e9e4c6879127c77edd9d8b43a"
     },
     {
       "path": "docs/design/2026-10-21-产品团队.md",
@@ -260,12 +260,17 @@
     {
       "path": "docs/handoffs/R-1026-07-engineering-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "5fdb07dfc23aee9a95e361c6c5063375d0ee0de8063be644fc113dd1b851e58f"
+      "sha256": "ca76aa570b77d54715675b87d2b6f6b76fd34d054f59a3969f8032c8274d05cf"
     },
     {
       "path": "web/components/account-access.tsx",
       "label": "操作细项引用依据",
       "sha256": "595a74a6cebe61ced6f5ae577a3093ac1331dcb2ee609a494916e73c7237dc34"
+    },
+    {
+      "path": "docs/design/2026-10-26-user-management.md",
+      "label": "操作细项引用依据",
+      "sha256": "f82484849a1ffcb0bdb0cb50d8f38bd46ca72753d64c03e395e0d95bab194cac"
     },
     {
       "path": "backend/internal/data/user_management.go",
@@ -500,8 +505,8 @@
       "group": "账号、项目、版本",
       "name": "工程审查与分支治理 R-1026-07",
       "progress": "有边界",
-      "now": "首轮134引用/fresh整合与2b18准确双平台源码CI通过；用户「继续」深入上传、下载缓存、消息编辑和CLI恢复的新缺陷。R-1027-09：复核本机工作树后，只把尚未进主线的本地文字配额围栏合入；六页主页色样式一并入库。其余已审分支、旧暂存和证据不回灌",
-      "boundary": "第二轮修前实际红与专项分别保留，新增合包/Git/CI待最终回读，不复用首轮通过。原op/unknown、配额与锁序、原版本草稿、共享WIP/R12及数据保持，未共享部署；第二电脑/商业视觉品质单独验收。见交接",
+      "now": "首轮与后到上传/配额/私有缓存/CLI/消息安全修复已进入主线；R-1027-09本地文字配额发布围栏也已合入。4564还含完整迁移只读证明、必要依赖升级与投递deadline尾修，并已有准确Source/Feature/Plan成功回执。本轮补四项认证PG必跑及已审会话恢复源，旧成果不再列待合。",
+      "boundary": "新组合源码、实际运行二进制和共享切换分别核；旧net0.60候选不再贴当前安全标签。原op/unknown、费用/配额、锁序、私有草稿、WIP/R12及数据保持，另一机ACK/商业品质/用户视觉不由CI替代。见交接。",
       "requirementIds": [
         "R-1026-07",
         "R-1027-09"
@@ -532,9 +537,9 @@
       "key": "2252223ced271b6e",
       "group": "账号、项目、版本",
       "name": "问题反馈与联系 R-1021-19",
-      "progress": "库里有",
-      "now": "现行反馈提交、本人回执、原requestId恢复与联系配置API/数据在库，旧384前端未整合",
-      "boundary": "复用新HelpCenter窄接普通入口，保R11帮助/原权限/不外发；本轮未PG/UI/共享部署验收，旧10-21运行回执不冒当前证据。交接",
+      "progress": "有边界",
+      "now": "从现有帮助页点“问题反馈”或“联系我们”，在独立窗口显式提交、查看本人当前工作室最新100条回执、按原requestId只读恢复，或查看真实联系配置；空配置不造渠道。提交前WebLock/IDB冻结正文和编号，未知不换ID、不自动POST；状态仅received，受理不等于解决。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。 见本轮交接。",
       "requirementIds": [
         "R-1021-19"
       ],
@@ -802,7 +807,7 @@
       "name": "首页、作品类型与创作条",
       "progress": "能走",
       "now": "R-1027-02：恢复单行六控件与加号中的引用/进度/权限，保现行草稿和技能链；本轮布局与真实页面分别按审查核验。R-1026-05：按新设计技能整理首页/空画布、个人菜单/工作室设置/动态、消息/帮助与五档订阅；保原回调、账单和真实数据，视觉待评阅，实际主页面收口见统一交接。一句话按图像、多图方案、短剧镜数或四镜视频建项目。空白先是全宽故事板。问候不建项目。R-1026-05 继续：六页改用主页的背景、面层、文字、边框和字体，特色留在各页结构。源码已入主线，主站叠层和视觉评阅另记",
-      "boundary": "并排按参考图量尺寸还没结案。R-1020-39英文命名修订：本轮补回10-23后续讨论，最新仅Lumen/Vellum/Prism候选，用户未选；两个音节、现成词、不像人名、不硬拼且不必贴中文含义继续。长度不再限4–5字母；原Elvo及各轮留作历史，最后检索端点失败，同名/商标/域名未核。11及旧稿保留，品牌仍只定规则，不生图或改产品品牌/正文/UI；共享Git冲突保护见交接",
+      "boundary": "并排参考尺寸与用户视觉仍待。R-1020-39现行名称梦绘星图/somart已定；各轮候选及用户反馈已按来源保留，最新18两笔视野、19展开视野仍待评阅；16/17及早期候选保留，图形整体只定规则，不换应用UI/品牌母版。Lumen/Elvo等只属旧命名历史，不再写最新未选或未生图。见品牌交接。",
       "requirementIds": [
         "R-1027-02",
         "R-1026-05",
@@ -1227,8 +1232,8 @@
       "group": "画布",
       "name": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
-      "now": "typed多标签/角色与双时空绑定、主辅画风和结构多轴、零模型预览、私有草稿CAS、不可变brief、服务端编译与普通单场原Run/Attempt及原子正文写回已接；原operation恢复不重派",
-      "boundary": "前后端单元/真实PG与provider wire已验；完整App、源码交付和本机发布分别见固定交接。专业结构化原稿/制作继承C/D仍只定规则，真实收费作品与视觉未验；原费用/采用/unknown保持",
+      "now": "typed多标签/人物与时空绑定、主辅画风/结构轴、专用draft CAS、不可变brief、server编译、原Run/成功Attempt及事务写回已接；完整静态App同脚本两Run写回与刷新/普通草稿保留已验，源码已交master",
+      "boundary": "用户选择先完成当前维护，再独立141/v2发布；主站当前仍v1。专业/制作C/D仍原门，真实收费作品品质/用户视觉/另一机ACK分列；原费用/采用/unknown保持",
       "requirementIds": [
         "R-1028-01"
       ],
@@ -2485,6 +2490,19 @@
       }
     },
     {
+      "id": "R-1026-07",
+      "date": "10-26",
+      "group": "范围、文档和交付",
+      "requirement": "审核合并各分支，完善系统设计和工程代码管理，排查不合理实现、安全漏洞与交互逻辑并实际修复验证；用户「继续」沿同目标深入",
+      "progress": "有边界",
+      "review": null,
+      "boundary": "前批上传/缓存/CLI/消息修复已交付；4564新增完整迁移证明、必要依赖升级和投递deadline尾修且三类CI已成功，本轮再补认证PG覆盖与后到会话恢复整合。源码/测试与唯一CLI共享部署分开，旧net0.60候选不可复用，原WIP/R12、费用/unknown与实体接收/品质边界保持。见现行对齐。",
+      "source": {
+        "path": "docs/design/2026-10-需求台账.md",
+        "line": 30
+      }
+    },
+    {
       "id": "R-1026-09",
       "date": "10-26；10-28同目标接续",
       "group": "范围、文档和交付",
@@ -2492,19 +2510,6 @@
       "progress": "有边界",
       "review": null,
       "boundary": "此前404恢复：唯一CLI维护方已完成保全/139140与API切换，actual83333f4b/Go1.26.10、schema140/359表124ledger；直连与5173匿名methods200双false、contacts401非404。本人原工作室刷新及fresh DOM已恢复未绑定/管理员未开放两行与禁用按钮、无溢出，fresh errors[]，解除R05当前404边界；本人200为源/DOM组合，认证HTTP与真实发码未独立抓取/执行。维护方保全稳定、本轮23+13+17及定向Go分列；默认双false、绑定/管理员配置与原数据/Run/unknown保持，旧失败留历史，真实外部投递/绑定写及独立static/商业验收不冒通过。9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史，本轮配置/合成/交互已完成：空值示例/保旧补缺，两阶段绑定/焦点/收件地址/过期/管理员草稿；真实本地TLS合成14项与普通App七链、24浏览器、4629Web、2835构建类型、9工具/5配置/4Go命令/817catalog通过，双false、四Run账表0且owned资源清理。本轮无共享启停，外部真实供应商及用户视觉认可另验，新源码checkpoint3a4001a0、主分支新交付待实际回读；见设计与现行交接",
-      "source": {
-        "path": "docs/design/2026-10-需求台账.md",
-        "line": 30
-      }
-    },
-    {
-      "id": "R-1026-07",
-      "date": "10-26",
-      "group": "范围、文档和交付",
-      "requirement": "审核合并各分支，完善系统设计和工程代码管理，排查不合理实现、安全漏洞与交互逻辑并实际修复验证；用户「继续」沿同目标深入",
-      "progress": "有边界",
-      "review": null,
-      "boundary": "首轮134引用与后到主线已整合，2b18准确双平台/后端CI和文档CI通过。第二轮继续修上传暂停、旧直接上传配额、私有原件缓存、CLI等待溢出及消息SPA保稿；实际反例和专项分列，新增最终合包/交付另核，不借首轮绿色冒充。原共享81WIP/R12及数据保持；共享部署、第二电脑/商业视觉品质仍另验，局部审计不当无漏洞保证。见固定交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 31
@@ -2528,9 +2533,9 @@
       "date": "10-21原需求，10-27恢复登记",
       "group": "范围、文档和交付",
       "requirement": "帮助、问题反馈、联系我们参考原指定产品设计开发，并更新主工作台供用户查看",
-      "progress": "库里有",
+      "progress": "有边界",
       "review": null,
-      "boundary": "旧384来源保存原话与当时主台回执；现行帮助阅读/Apifox由R11承接，反馈提交/本人回执/原requestId恢复/联系配置API在库，但普通UI未接且本轮未重验。不称主线删除回归、不合旧整页，后续窄接新HelpCenter；见现行接续",
+      "boundary": "从现有帮助页点“问题反馈”或“联系我们”，在独立窗口显式提交、查看本人当前工作室最新100条回执、按原requestId只读恢复，或查看真实联系配置；空配置不造渠道。提交前WebLock/IDB冻结正文和编号，未知不换ID、不自动POST；状态仅received，受理不等于解决。 本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。 旧384回执只保来源时点。见现行交接。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 33
@@ -3138,10 +3143,10 @@
       "id": "R-1020-39",
       "date": "10-20",
       "group": "首页、开口和技能",
-      "requirement": "用户再次直接要求「星绘创界 起个英文名」，同目标继续、不新编号；两个音节、现成英文词、不像人名、不硬拼两个词、不必贴中文含义继续有效",
+      "requirement": "名称梦绘星图/somart固定；现有弧面基础上做简笔、可直观看懂、有平台自身特征的图标",
       "progress": "只定规则",
       "review": null,
-      "boundary": "2026-10-27，R-1020-39现行：用户已明确后续使用中文“梦绘星图”、英文“somart”，停止把名称写成未选。图形仍只定规则，29–31与32–34是两轮独立候选，原样保留、均待评阅；用户简洁精致、绘星、自有辨识度、参考方法同时避免像LibTV继续有效。名称确定不等于图标定稿、UI换标或商标/域名通过。本轮从原工作区AGENTS同日12条原话/进度接回，旧Lumen等仅10月23日历史；2026-10-27 用户要求合并提交后，29–34 及此前评阅稿已收入 docs/design/assets/2026-10-27-somart/ 与 品牌说明，仍待评阅，不换 UI、不改应用。此前「图稿媒体留创作机」只表示那次源码同步没有搬图。 旧否定/建议与完整历史见固定交接。",
+      "boundary": "本日18两笔视野、19展开视野已生成并目视核名；18眼形更直接、19语义仍弱，均待用户评阅。旧稿保留，不换UI；SVG、小尺寸与近似风险未验。见品牌方案。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 85
@@ -5728,7 +5733,7 @@
             "date": "2026-10-26",
             "source": {
               "path": "docs/design/2026-10-需求台账.md",
-              "line": 31
+              "line": 30
             }
           },
           {
@@ -5863,7 +5868,7 @@
             "date": "2026-10-26；10-28同目标接续",
             "source": {
               "path": "docs/design/2026-10-需求台账.md",
-              "line": 30
+              "line": 31
             }
           },
           {
@@ -14530,13 +14535,13 @@
       "parentName": "首页、作品类型与创作条",
       "title": "评阅已定品牌名称的图形与字标方案",
       "progress": "只定规则",
-      "intent": "围绕用户已定梦绘星图/somart，继续设计简洁精致、可识别的绘星符号与字标",
+      "intent": "在已有弧面上减笔画，形成可直观看懂的自身视觉特征",
       "inputs": [
-        "用户明确采用中文梦绘星图、英文somart作为后续名称；图标继续重设计，保持绘星、自有辨识度及避免太像LibTV",
+        "名称固定；用户要求融合圆润弧面与折面，局部肯定后继续增强象征意义、简笔与记忆点",
         "原口号和历次旧稿、否定与局部肯定来源记录"
       ],
       "outputs": [
-        "29–31与32–34两轮独立概念候选及各自来源，均待用户评阅；名称已定不等于图形/应用UI已经采用"
+        "本日18两笔视野、19展开视野及完整提示词/SHA；均待评阅，旧候选与原反馈保留"
       ],
       "preconditions": [
         "图像生成完成后才可作为实际候选交给用户评阅"
@@ -14545,16 +14550,16 @@
         "名称与口号正确，简洁精致并体现绘星，具体结构保持代理提案与用户决定分开",
         "不把概念PNG当SVG、小尺寸实测、相似风险排除或用户视觉定稿"
       ],
-      "boundary": "现行名称梦绘星图/somart已由用户确定；旧Elvo/Lumen等仅历史候选，不再列待选。两组29–34图形仍待评阅，原图与否定/局部肯定历史保留；不替换应用UI/品牌母版，不扩业务、部署或生成采用权限，SVG/实际小尺寸及商标/域名/近似风险未验。",
-      "basis": "1fa4976b新主线完整保10-27用户12条原话/进度，名字已选、图形继续；本轮直接修旧现行导读和本操作，不以尾追加遮盖旧Elvo未选阶段，也不将只定规则升为产品已换品牌。",
+      "boundary": "名称已定，图形待评阅，整体只定规则；不替换UI，不把概念PNG当SVG、实际小尺寸或近似风险验收。",
+      "basis": "用户明确要求在现在基础上改、笔画简单且有设计感；眼形为代理提案，非用户定稿。",
       "source": {
         "path": "docs/design/2026-10-20-art-film-brand-redesign.md",
         "line": 7,
-        "anchor": "2026-10-27现行，R-1020-39：用户已明确后续使用中文「梦绘星图」、英文「somart」，名称已选；图形29–31和32–34是两轮独立候选，均待用户评阅。简洁精致、绘星、自有辨识度、参考LibTV方法同时避免太像及原口号保持；不替换应用UI/品牌母版，不把概念PNG当SVG、小尺寸或近似风险验收。旧名旧稿及否定/局部肯定历史保留。 当前整体仍「只定规则」；固定原话与图形历史见[R-1020-39品牌图标](../handoffs/R-1020-39-brand-icon.md)，下述Lumen/Elvo及11折窗是旧阶段候选。"
+        "anchor": "2026-10-28，R-1020-39现行：名称梦绘星图/somart及原口号固定；用户要求在现有基础上减少笔画、增强设计感，并像其观察到的LibTV摄像联想那样让自身特征看得懂。新18两笔视野、19展开视野保留弧面并引入眼形，待评阅；只定规则，不换UI，不把代理象征解释当用户认可。 见[品牌方案](2026-10-27-somart-brand.md)与[固定交接](../handoffs/R-1020-39-brand-icon.md)。下述旧名仅历史。"
       },
       "relations": [],
       "parentKey": "226578e12bcb0f52",
-      "sourceExcerpt": "2026-10-27现行，R-1020-39：用户已明确后续使用中文「梦绘星图」、英文「somart」，名称已选；图形29–31和32–34是两轮独立候选，均待用户评阅。简洁精致、绘星、自有辨识度、参考LibTV方法同时避免太像及原口号保持；不替换应用UI/品牌母版，不把概念PNG当SVG、小尺寸或近似风险验收。旧名旧稿及否定/局部肯定历史保留。 当前整体仍「只定规则」；固定原话与图形历史见[R-1020-39品牌图标](../handoffs/R-1020-39-brand-icon.md)，下述Lumen/Elvo及11折窗是旧阶段候选。",
+      "sourceExcerpt": "2026-10-28，R-1020-39现行：名称梦绘星图/somart及原口号固定；用户要求在现有基础上减少笔画、增强设计感，并像其观察到的LibTV摄像联想那样让自身特征看得懂。新18两笔视野、19展开视野保留弧面并引入眼形，待评阅；只定规则，不换UI，不把代理象征解释当用户认可。 见[品牌方案](2026-10-27-somart-brand.md)与[固定交接](../handoffs/R-1020-39-brand-icon.md)。下述旧名仅历史。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -18657,14 +18662,15 @@
         "当前owner、原套餐准入，先核同ID规范意图"
       ],
       "acceptance": [
-        "同ID并发仅一份secret，失效不续命，旧链接不能重取"
+        "同ID并发仅一份secret，失效不续命，旧链接不能重取",
+        "邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "backend/internal/data/members.go",
-        "line": 249,
-        "anchor": "func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int, clientRequestID ...string) (domain.Row, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 60,
+        "anchor": "- 邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。"
       },
       "relations": [
         {
@@ -18674,7 +18680,7 @@
         }
       ],
       "parentKey": "d688e4bba5ff3d26",
-      "sourceExcerpt": "func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int, clientRequestID ...string) (domain.Row, error) {",
+      "sourceExcerpt": "- 邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -18693,14 +18699,15 @@
         "当前owner且可写凭据，原密钥额度和规范输入一致"
       ],
       "acceptance": [
-        "hash不返回，元数据不是原secret；本人列表不冒工作室总额度"
+        "hash不返回，元数据不是原secret；本人列表不冒工作室总额度",
+        "本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "backend/internal/data/auth.go",
-        "line": 305,
-        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 61,
+        "anchor": "- 本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。"
       },
       "relations": [
         {
@@ -18710,7 +18717,7 @@
         }
       ],
       "parentKey": "d688e4bba5ff3d26",
-      "sourceExcerpt": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {",
+      "sourceExcerpt": "- 本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -18765,14 +18772,15 @@
         "原密码/尝试限制/席位/一次性邀请均有效"
       ],
       "acceptance": [
-        "existing错名不注册，new已有名不复用，旧不传兼容；密码不持久化"
+        "existing错名不注册，new已有名不复用，旧不传兼容；密码不持久化",
+        "邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "backend/internal/data/members.go",
-        "line": 367,
-        "anchor": "func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, password, accountMode string) (Session, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 62,
+        "anchor": "- 邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。"
       },
       "relations": [
         {
@@ -18782,7 +18790,7 @@
         }
       ],
       "parentKey": "d688e4bba5ff3d26",
-      "sourceExcerpt": "func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, password, accountMode string) (Session, error) {",
+      "sourceExcerpt": "- 邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -18831,18 +18839,19 @@
         "当前session scope活动，写互斥且同channel旧读失效"
       ],
       "acceptance": [
-        "不同channel初读不相互取消，retire全失效，旧结果不清新记录"
+        "不同channel初读不相互取消，retire全失效，旧结果不清新记录",
+        "每次打开使用独立frame和Dialog生命周期；旧关闭/保存/初读回调不得关掉或清空后继窗口，当前pending仍可主动关闭。"
       ],
-      "boundary": "候选已做针对性PG/HTTP/组件与普通App验证；共享部署、用户视觉与真实外部宿主另验，不扩套餐、费用、原Run或unknown重派。",
-      "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
+      "boundary": "每次打开使用独立frame和Dialog生命周期；旧关闭/保存/初读回调不得关掉或清空后继窗口，当前pending仍可主动关闭。 已交付源码并有针对PG/HTTP/组件/普通App与准确CI证据；共享部署/实际宿主/视觉另验，原权限/套餐/费用/unknown不扩。",
+      "basis": "4564保R08首响、邀请最终时钟、窗口退休与投递修复；本轮按真实实现和既有冻结证据补全原操作，不新造模块或把历史基线当成果。",
       "source": {
-        "path": "web/lib/orafo/account-access-state.ts",
-        "line": 53,
-        "anchor": "export class AccountAccessFence {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 63,
+        "anchor": "- 每次打开使用独立frame和Dialog生命周期；旧关闭/保存/初读回调不得关掉或清空后继窗口，当前pending仍可主动关闭。"
       },
       "relations": [],
       "parentKey": "d688e4bba5ff3d26",
-      "sourceExcerpt": "export class AccountAccessFence {",
+      "sourceExcerpt": "- 每次打开使用独立frame和Dialog生命周期；旧关闭/保存/初读回调不得关掉或清空后继窗口，当前pending仍可主动关闭。",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -19080,7 +19089,7 @@
       "id": "D-SUPPORT-003",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "提交站内问题反馈",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "提交站内问题反馈",
       "inputs": [
         "冻结的原requestId、类型/标题/正文与可选联系/工程"
@@ -19089,13 +19098,13 @@
         "同原请求的站内受理记录"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "普通App提交前持久冻结原ID与正文，缺锁/存储时0POST；成员撤权/切号/窗口退休不能迟到派发或清新marker，真实PG/HTTP幂等和同包App通过。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
         "line": 84,
@@ -19110,22 +19119,22 @@
       "id": "D-SUPPORT-004",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "查看本人的反馈回执",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "查看本人的反馈回执",
       "inputs": [
-        "当前成员和本人/owner明确读取范围"
+        "当前工作室和当前本人；owner管理API不作为普通列表入口"
       ],
       "outputs": [
         "限当前授权范围的回执与truncated标记"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "普通App只读本人当前工作室最新100条received回执，truncated明确非全量；未知响应不伪造解决状态，owner管理视图仍未开放。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
         "line": 133,
@@ -19140,7 +19149,7 @@
       "id": "D-SUPPORT-005",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "按原请求核对未知受理结果",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "按原请求核对未知受理结果",
       "inputs": [
         "当前工作室、作者与原requestId"
@@ -19149,13 +19158,13 @@
         "原记录或明确不可核对，不自动重发"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "未知只GET原requestId；404/409保留原marker和正文，不自动换ID或重发，旧身份/窗口回调不能改变后继操作。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
         "line": 168,
@@ -19170,7 +19179,7 @@
       "id": "D-SUPPORT-006",
       "parentName": "问题反馈与联系 R-1021-19",
       "title": "按真实配置分流联系",
-      "progress": "库里有",
+      "progress": "有边界",
       "intent": "按真实配置分流联系",
       "inputs": [
         "当前服务配置的支持/商务邮箱"
@@ -19179,13 +19188,13 @@
         "已配置渠道或明确空配置"
       ],
       "preconditions": [
-        "当前有效成员及原工作室/作者范围；普通UI尚未接入"
+        "当前有效成员、当前工作室/本人范围与活动会话/窗口；提交另需安全上下文WebLock及可持久化IDB"
       ],
       "acceptance": [
-        "后续认领后沿原接口补实际PG/HTTP及普通App接收、撤权与恢复证据"
+        "普通App只呈真实email/businessEmail，空配置不造渠道；mailto仅显式点击，隔离验收0外发，不据此声称真实邮件送达。"
       ],
-      "boundary": "本轮只恢复被遗漏的需求与实际库内能力；没有提交反馈、发送外部消息或运行此链验收。保当前R11帮助、新设计与原费用/采用/unknown。",
-      "basis": "384原交接保用户原话，现主线与其support五个后端路径逐blob相同；缺普通客户端/入口，不能把原历史主台回执当现行已验。",
+      "boundary": "本轮已完成源码与隔离验证：R19单元16、真实PG/HTTP与纯验证、同一2839产品包14反馈/联系+25帮助流程均通过。共享主站仍由原唯一维护窗口部署，用户视觉与另一实体接收未验；不新增后端/迁移、不合旧384整页、不自动外发、采用或费用调用。",
+      "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/httpapi/support_feedback.go",
         "line": 60,
@@ -38590,9 +38599,9 @@
       "type": "required",
       "reason": "创建前先保可回读的非秘密原请求，失响仅GET该编号。",
       "source": {
-        "path": "backend/internal/data/members.go",
-        "line": 249,
-        "anchor": "func (s *Store) CreateInvitation(ctx context.Context, p Principal, role string, hours int, clientRequestID ...string) (domain.Row, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 60,
+        "anchor": "- 邀请一次性链接未明确保存前不得第二创建覆盖；复制不当保存确认，确认继续仍须再次明确提交，原requestId回读不重造链接。"
       }
     },
     {
@@ -38601,9 +38610,9 @@
       "type": "required",
       "reason": "签发前冻结非秘密原编号，网络不确定时不得暗重新建。",
       "source": {
-        "path": "backend/internal/data/auth.go",
-        "line": 305,
-        "anchor": "func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 61,
+        "anchor": "- 本人key的首响secret未明确保存前不得第二签发覆盖；复制不当保存确认，确认继续不自动POST，metadata GET不重造secret。"
       }
     },
     {
@@ -38623,9 +38632,9 @@
       "type": "sequence",
       "reason": "所有者生成后由被邀请者明确打开原链接加入，不自动外发或自动注册。",
       "source": {
-        "path": "backend/internal/data/members.go",
-        "line": 367,
-        "anchor": "func (s *Store) AcceptInvitationWithMode(ctx context.Context, token, name, password, accountMode string) (Session, error) {"
+        "path": "docs/design/2026-10-26-user-management.md",
+        "line": 62,
+        "anchor": "- 邀请初验后即使等待名称锁/慢hash，最终消费仍用数据库真实clock_timestamp核expires_at；越期整事务回滚，不能以事务开始now()放行。"
       }
     },
     {

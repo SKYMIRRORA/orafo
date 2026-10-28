@@ -7013,15 +7013,15 @@
       "timestamp": "2026-10-24T04:58:12.199Z",
       "error_message": "Activity隐藏回显的effect重放清空局部草稿或恢复媒体错误",
       "file": "web/components/workbench.tsx;web/components/canvas/script-editor.tsx;web/components/canvas/novel-workspace.tsx;web/components/timeline/film-timeline.tsx;web/components/director/director-console.tsx;web/components/assistant/personal-agent-settings.tsx",
-      "root_cause": "保DOM不代表初始化effect不重跑；图像objectURL cleanup亦会失效",
-      "fix": "同身份初始化守卫、原mutation回执门禁及最多6张dataURL截图；媒体隐藏pause。实际可达来源保稿与独立Activity9组通过",
+      "root_cause": "保DOM不代表初始化effect不重跑；图像objectURL cleanup亦会失效 10-28新个人authoring scope初始化Effect在Activity回显再次清name/instructions/memoryEditor，属同类复发。",
+      "fix": "同身份初始化守卫、原mutation回执门禁及最多6张dataURL截图；媒体隐藏pause。实际可达来源保稿与独立Activity9组通过 10-28按同一逻辑scope只初始化一次；未完成read可重读，保dirty内容及原profile CAS revision、epoch与原journal。两次协作偏好原断言红→绿，完整同包25/25通过。",
       "tags": [
         "R-1023-11",
         "help-navigation",
         "draft-preservation"
       ],
-      "occurrences": 1,
-      "last_seen": "2026-10-24T04:58:12.199Z"
+      "occurrences": 2,
+      "last_seen": "2026-10-28T09:22:56.791Z"
     },
     {
       "id": "help-source-focus-loading-r11-20261024",
@@ -23579,6 +23579,340 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:51:43.475Z"
+    },
+    {
+      "id": "r39-json-local-block-indent-20261028",
+      "timestamp": "2026-10-28",
+      "error_message": "AssertionError: inputs; D-BASE-143 source anchor changed",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "Helper assumed four-space nested field indentation and failed before writing the contract, after source documentation had advanced.",
+      "fix": "Parse the exact target object with JSONDecoder.raw_decode, replace only that object with its observed indentation, then rebuild and recheck projections. Correct handoff-relative asset links to ../design/assets and stage new files before Git-index link checks. A follow-up diff check caught an extra EOF blank line; normalize appended handoff text to one final newline.",
+      "tags": [
+        "R-1020-39",
+        "docs",
+        "helper"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28"
+    },
+    {
+      "id": "r19-child-dialog-geometry-auth-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "New support Dialog had a second individual translate and could cover top-level reauthentication.",
+      "file": "web/components/help-support.tsx; help-support.css",
+      "root_cause": "Primitive individual translate combined with explicit centering; suspended session rebuilt a still-open child.",
+      "fix": "Keep new child translate:none and render no support child when session is not active. Preserve negative-bound/unclickable-close and401 red evidence; final14App/threewidths pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "r19-retired-window-auth-recovery-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Retired feedback window could retry an explicitly401-rejected POST after internal recovery awaited.",
+      "file": "web/lib/orafo/support-feedback.ts; support-feedback.test.ts",
+      "root_cause": "Outer before/after request fences did not cover an internal HTTP recovery await. This is distinct from replaying an unknown POST.",
+      "fix": "Pass current window fence into R07 optional assertCurrent on four calls. Actual red fetch2 after retirement -> green fetch1 with original pending marker;16R19/96combined pass.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "creative-material-help-entry-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Project CreativeTools material form no longer exposed the current preparation help entry.",
+      "file": "web/components/creative-tools.tsx",
+      "root_cause": "Old LocalTools help was conditionally hidden after tools moved to the project-specific region; new region lacked FunctionHelp.",
+      "fix": "Add existing tool-preparation FunctionHelp only to project creative material region, preserve actual form/draft and original help return. Original tool red and complete25help green,0writes.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-help-fixtures-current-scope-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Old25help suite7passed18failed; fixture and actual current UI no longer matched.",
+      "file": "e2e/help-test-fixtures.ts; help-context-navigation.spec.ts; help-entry-navigation.spec.ts",
+      "root_cause": "Missing exact cache bootstrap/draft/video capability reads, retired account tab/ratio selectors and old independent-draft assumptions; two genuine product defects were separately proven.",
+      "fix": "Keep strict ledgers and original DOM/caret/text/403/404/late assertions. Seed actual target drafts, use current controls without ignoring PUTs, remove erroneous shot selection/attribute assumption. Same final bundle25pass108.032s,19ledgers all0writes/unhandled/errors/popup/external navigation.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-auth-ci-four-missing-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Four new Setup/Register PG regression tests were not reached by existing source CI.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "Existing33-management exact list excludes the four new authentication attempts tests; other steps compile/pure-test only.",
+      "fix": "Retain original33/3m step byte-equivalent after EOL normalization; add independent exact4PG gate requiring all4pass/no missing/skip/fail. Actual PG18.6 four pass50.536s, plus negative validator controls.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-local-validation-encoding-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Owned CI validator initially compared CRLF raw bytes to Git LF and read PowerShell UTF16 JSON as UTF8.",
+      "file": ".local/backend-audit-20261028",
+      "root_cause": "Local capture encodings differ from CI UTF8; initial R19 browser config also used wrong cwd/menu label and stale renewal expectations.",
+      "fix": "Preserve all original failed logs and hashes; create normalized comparison/UTF8 copies and correct only exact fixture setup. No product/CI assertion, timeout or retry weakened.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-feature-number-retention-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "features:build rejected missing R-1027-09 module association after a current-summary rewrite.",
+      "file": "docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Replacing obsolete R07 current prose accidentally removed the local-text-quota requirement identifier.",
+      "fix": "Restore explicit R-1027-09 local text quota provenance in the existing row, then build/check124modules130requirements864operations382relations with historical36/26/14 gaps retained.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-source-commit-is-artifact-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Code standard and two plan rows used opening ancestors as sourceCommit despite lacking the documented artifacts.",
+      "file": "docs/design/2026-10-27-代码规范.md; docs/development/plan.json",
+      "root_cause": "Baseline and actual deliverable C semantics were conflated; commit existence alone did not prove the files were present.",
+      "fix": "Verify exact git objects, set code-standard C=a751 and recovered-docs C=397b, retain opening baseline in handoff and real D/E receipt contract. Do not fabricate acknowledgements.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "alignment-owned-fetch-deps-20261028",
+      "timestamp": "2026-10-28T09:22:56.791Z",
+      "error_message": "Owned fetch stalled, retry saw concurrent-ref CAS and later Schannel handshake errors; old dependency trees were incomplete.",
+      "file": ".local; Git fetch and owned dependencies",
+      "root_cause": "Network/parallel fetch and retired package trees are environment/provenance conditions, not application failures or a reason to delete old locks/worktrees.",
+      "fix": "Stop only identified own fetch processes, preserve partial packs; verified83GitHub API heads against83tracking refs. Install same locked344packages in fresh owned tree14s instead of dangling junctions; no original81/index/runtime changes.",
+      "tags": [
+        "R-1021-09",
+        "R-1024-03",
+        "R-1021-19",
+        "alignment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:22:56.791Z"
+    },
+    {
+      "id": "r09-final-detail-loop-key-20261028",
+      "timestamp": "2026-10-28T09:38:33.036Z",
+      "error_message": "Ignored final detail cleanup failed its prewrite stale-text assertion.",
+      "file": ".local/final-current-detail-cleanup.mjs",
+      "root_cause": "Helper iterated operations/details instead of actual items.",
+      "fix": "Read schema key and iterate items; no partial source write before assertion; regenerate projections.",
+      "tags": [
+        "integration",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:38:33.036Z"
+    },
+    {
+      "id": "r09-merge-command-identity-20261028",
+      "timestamp": "2026-10-28T09:38:33.036Z",
+      "error_message": "Normal merge preflight refused missing committer identity.",
+      "file": "git merge",
+      "root_cause": "Commit command used explicit identity but following merge omitted the same -c options.",
+      "fix": "Reran merge with required scoped skymirrora/hrqqianye identity; no global config/history changes.",
+      "tags": [
+        "integration",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:38:33.036Z"
+    },
+    {
+      "id": "r09-merged-ledger-duplicate-20261028",
+      "timestamp": "2026-10-28T09:39:13.502Z",
+      "error_message": "Feature projection rejected duplicate R-1026-09 after normal merge; Node release test also failed on the stale projection.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "Text conflict preservation concatenated old and new current R09/R07 table rows instead of selecting current fields.",
+      "fix": "Keep incoming later R09 runtime/synthetic row and root latest R07 row once; regenerate/check projections, then rerun full npm with original release guard.",
+      "tags": [
+        "integration",
+        "documentation",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:39:13.502Z"
+    },
+    {
+      "id": "r09-status-helper-exact-sha-20261028",
+      "timestamp": "2026-10-28T09:47:05.006Z",
+      "error_message": "Read-only GitHub status helper rejected an abbreviated commit identity before making an API request.",
+      "file": ".local/github-delivery-status.mjs",
+      "root_cause": "Caller passed a short display SHA although this helper requires an exact40-character identity.",
+      "fix": "Resolve and pass full Git object SHA; no remote state, assertions or credentials changed.",
+      "tags": [
+        "verification",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:47:05.006Z"
+    },
+    {
+      "id": "r09-knowledge-fixture-active-session-20261028",
+      "timestamp": "2026-10-28T09:59:03.332Z",
+      "error_message": "Exact6a Linux CI knowledge browser suite passed18/19; unknown withdrawal waited for a503 receipt because no POST was dispatched.",
+      "file": "e2e/knowledge-creative-fixture/main.tsx;e2e/knowledge-creative.spec.ts",
+      "root_cause": "The isolated component fixture never activated a session or CSRF. After reviewed a98 identity guards, the default permission client correctly refuses locally before POST. An initial attempt also changed pure namespace ABA controls into auth switches and altered their intended independent semantics.",
+      "fix": "Preserve exact local red and full CI log; initialize synthetic actor/workspace/session/CSRF, synchronize only real test account switches, retain pure namespace ABA behavior. All original pending/original-ID/read-only/no-extra-create assertions remain; add exact actor/workspace/CSRF headers. Final19/19 pass11.1s, no product guard, timeout, retry or skip change.",
+      "tags": [
+        "ci",
+        "fixture",
+        "session",
+        "knowledge",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T09:59:03.332Z"
+    },
+    {
+      "id": "r09-plan-new-session-branch-20261028",
+      "timestamp": "2026-10-28T10:17:16.864Z",
+      "error_message": "Exact312 development-plan watch failed branch-advanced-since-review after a new R07 commit was pushed concurrently.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The watch correctly observed9fb while the last source review was pinned to a98; later R02 also advanced to9b135. These are real source/test increments, not auth or whole-source test failures.",
+      "fix": "Fetch exact two refs, independently review full deltas, normally merge9fb and its four regressions, keep active9b135 runtime candidate retain, update exact review/source pointers and preserve old delivery history. Regenerate/check projections; do not suppress guard or fabricate receiver/runtime acceptance.",
+      "tags": [
+        "integration",
+        "plan",
+        "cross-computer",
+        "ci"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:17:16.864Z"
+    },
+    {
+      "id": "r09-merge-eof-whitespace-20261028",
+      "timestamp": "2026-10-28T10:17:58.608Z",
+      "error_message": "git diff --cached --check reported an extra blank line at EOF in two merged Markdown files.",
+      "file": "README.md;docs/design/2026-10-20-module-progress.md",
+      "root_cause": "Normal text-preserving conflict resolution and paragraph deduplication retained two trailing newlines; PowerShell subsequently continued to commit.",
+      "fix": "Remove only redundant EOF whitespace in a new commit, retain pushed history, rerun strict diff check and stop on any new check failure.",
+      "tags": [
+        "documentation",
+        "integration",
+        "validation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:17:58.608Z"
+    },
+    {
+      "id": "r102801-csrf-current-scope-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Actual HTTP recovery repeated old script requests after same-actor project/node switch.",
+      "file": "web/lib/orafo/script-assistant.ts;web/lib/orafo/script-setter-client.ts;web/lib/orafo/script-setter-application.ts;web/components/workbench.tsx",
+      "root_cause": "R01 checked scope before/after request but did not pass new Http.assertCurrent into its authentication recovery retry.",
+      "fix": "Pass current scope guard to transport only;recheck after lock and before retry pending;preserve original command/Run and GET-only recovery. Runtime4 red then scope21 and ordinary204 green.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-draft-csrf-lifetime-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Six real HTTP draft tests repeated a PUT after scope switch or disposed-client restart.",
+      "file": "web/lib/orafo/script-setter-draft.ts",
+      "root_cause": "A live restarted client made the old authentication recovery dispatch appear current.",
+      "fix": "Bind each PUT to its lifecycle and original context/pending command;dispose retires old dispatch;keep valid same-scope keepalive.25 tests green.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-runtime-guard-options-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Runtime test expected only keepalive after the new transport guard was introduced.",
+      "file": "web/lib/orafo/script-setter-v2-runtime.test.ts",
+      "root_cause": "The exact old transport assertion did not include the intentionally added callback.",
+      "fix": "Expect exactly keepalive plus assertCurrent function;retain exact request body and real recovery negative tests.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-owned-lock-capacity-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Concurrent owned full-schema proof and two PG suites exhausted shared lock memory.",
+      "file": ".local/script-setter-v2/backend-review-20261028",
+      "root_cause": "Separate databases inside one test PG still share its global relation-lock budget.",
+      "fix": "Preserve failure;serialize suites and use a separate owned PG service for real124 restore, no change to main PG or weaker snapshot.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
+    },
+    {
+      "id": "r102801-temporary-record-import-20261028",
+      "timestamp": "2026-10-28T10:24:40.224Z",
+      "error_message": "Temporary final-record helper imported e2e from one parent too high.",
+      "file": ".local/script-setter-v2/final-records.mjs",
+      "root_cause": "Relative path counted three parents instead of two.",
+      "fix": "Resolve the exact repo-root e2e source and verify frozen4053 raw hashes before changing records.",
+      "tags": [
+        "R-1028-01",
+        "scope-fence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:24:40.224Z"
     }
   ]
 }

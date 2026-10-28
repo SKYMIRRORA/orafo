@@ -1635,7 +1635,6 @@ description: chronological action log per session, consolidated weekly
 | 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
 
 | 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
-
 | 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
 
 | 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
@@ -1643,3 +1642,17 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-28 | R-1026-02独立主线集成：f27d3f98正常merge6d615116，中央stage保全/1517 stable bug IDs/逐任务计划/四投影再生 | writing-main-integration-20261028，ignored integration evidence | 源码保两历史，141仅源码；冻结124候选和共享运行未动，未push | 未统计 |
 
 | 2026-10-28T09:51:43.475Z | R07实际caller授权尾窗追加三客户端闭环 | 原R07交接/12runtime/5test | 4658Web3原skip、完整类型/build/Studio、61原专项、4独立反例及最终B审通过；主站窗口仍待，旧744不发布 | 未统计 |
+
+| 09:22 | R09/R03继续：R19普通入口、CI四认证、会话源整合、帮助两产品缺口及现行记录/真实成果C纠错 | docs/handoffs/2026-10-28-code-document-alignment.md; support-feedback; personal-agent-settings; creative-tools | 171Node/385CLI4skip/4670Web3skip+Studio、39App/96专项/8PGHTTP、类型构建通过；共享/ACK另列，准确Git/CI随后 | ~28000 |
+
+| 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
+
+| 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
+
+| 18:05 | R-1028-01 A+B实现/111专项/17PG/真实完整App两Run与原稿恢复已交master f27；用户指定先当前维护，141/v2实际发布待唯一维护方后续窗口 | script-setter; fixed handoff | 有边界，未冒部署 | ~context |
+
+| 02:46 | R09/R03接续：normalmerge f27设定器/登录与e1品牌，R19/帮助保稿及四认证+synthetic门完成，f4D实际推回读；新组合208/385/4810+39App/11fixture及Go通过 | docs/handoffs/2026-10-28-code-document-alignment.md | final CI and physical receipts separate | ~300 |
+
+| 03:18 | 计划watch捕获另一端新9fb，完整17路径再审正常合；4814Web/4runner/类型/2850构建通过，R02最新9b135候选retain，重新登记C与D | docs/handoffs/2026-10-28-code-document-alignment.md | exact final CI and physical receipts remain independent | ~220 |
+
+| 2026-10-28 | R02独立集成树正常合6338上游，三真实base与全部33冲突stage保全 | phase4-master6338 ignored receipts | 1541 stable bug IDs、24task/242review；runtime0冲突，旧4800仅2cf，新source定向另证；不push/部署 | 未统计 |

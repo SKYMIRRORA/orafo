@@ -1808,6 +1808,14 @@
 - `e2e/account-access-lifecycle.config.ts` / `.server.mjs` — Isolated loopback5417 real-component lifecycle browser checks with fixed historical source support and synthetic evidence only.
 - `e2e/account-access-lifecycle.fixture.tsx` / `.probe.tsx` / `.spec.ts` — Real StrictMode/Radix tests for retired close and saved-close callbacks, successor one-time content and current pending close.
 
+## 2026-10-28 R19 ordinary support and current audit
+
+- `web/lib/orafo/support-feedback.ts` / `.test.ts` — Typed original feedback journal, durable ID/body CAS, session/window guards, read-only recovery and16 regressions.
+- `web/components/help-support.tsx` / `.css` — HelpSupport child Dialog for original feedback, own latest receipts and actual configured contact channels.
+- `e2e/support-feedback-fixtures.ts` / `.spec.ts` — Strict synthetic API ledgers and14 ordinary App feedback/contact browser cases.
+- `e2e/support-feedback.config.ts` / `.server.mjs` — Owned loopback support browser harness for the same production App; Linux Chromium/Windows Edge.
+- `docs/handoffs/2026-10-28-code-document-alignment.md` — Reviewed current source/document gaps, actual repairs, isolated evidence and precise delivery boundaries.
+
 ## R-1026-09 configuration and synthetic verification
 
 - `backend/auth-login.env.example` — Inert, commented operator configuration for default-off email/phone login.
@@ -1817,3 +1825,5 @@
 - `backend/cmd/contact-auth-synthetic/main.go` — Separate guarded real HTTP/data synthetic fixture; never a product API mode.
 - `backend/cmd/contact-auth-synthetic/sinks.go` — Ephemeral CA and authenticated local SMTP TLS/HTTPS SMS receipts.
 - `backend/cmd/contact-auth-synthetic/scenario.go` — Fourteen native auth checks through real sessions, CSRF and code consumption.
+
+- `web/lib/orafo/session-runner-recovery.test.ts` — Four default DeveloperAgentRunClient authorization-tail, sent-late-ACK/original-GET and definite403 identity regressions; not proof for every injected HTTP client.

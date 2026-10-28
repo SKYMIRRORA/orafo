@@ -92,6 +92,28 @@ jobs:
         run: |
           node e2e/contact-auth.build.mjs
           npx playwright test --config e2e/contact-auth.config.ts
+      - name: Verify original feedback receipts and contact configuration in the ordinary App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_SUPPORT_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_SUPPORT_EVIDENCE: ${{ runner.temp }}/orafo-help-support/feedback
+          ORAFO_SUPPORT_BROWSER: chromium
+        run: npx playwright test --config e2e/support-feedback.config.ts
+      - name: Verify help context return and unsent drafts in the same production App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_HELP_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_HELP_EVIDENCE: ${{ runner.temp }}/orafo-help-support/help
+          ORAFO_HELP_BROWSER: chromium
+        run: npx playwright test --config e2e/help-center.config.ts
+      - name: Preserve failed help and support browser receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: help-support-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-help-support
+          if-no-files-found: ignore
+          retention-days: 7
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -121,6 +143,9 @@ jobs:
       - name: Compile all packages
         working-directory: backend
         run: go build ./...
+      - name: Verify synthetic auth ownership and secret-report guards
+        working-directory: backend
+        run: go test ./cmd/contact-auth-synthetic -count=1 -timeout=3m
       - name: Check migration filenames and startup policy
         working-directory: backend
         run: go test ./internal/data -run '^TestMigrationNumberingConventions$|^TestKnownMigrationAliasesMatchPublishedSQL$|^TestCandidateMigrationAliasesMatchFrozenSQL$|^TestExpectedMigrationHead|^TestAutoMigrateEnabled$|^TestPrepareSchemaEmptyDir|^TestVerifyMigrationLedgerCompleteProofs$' -count=1
@@ -163,6 +188,26 @@ jobs:
           const missing = process.env.ORAFO_MANAGEMENT_TESTS.split('|').filter(name => !passed.has(name));
           if (missing.length || skipped.length) throw new Error(JSON.stringify({ missing, skipped: skipped.map(row => `${row.Package}:${row.Test ?? '(package)'}`) }));
           console.log(JSON.stringify({ requiredTopLevel: process.env.ORAFO_MANAGEMENT_TESTS.split('|').length, passedIncludingChildren: passed.size, skipped: 0 }));
+          NODE
+      - name: Verify setup and registration attempt limits with real PostgreSQL
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
+          ORAFO_AUTH_TESTS: TestSetupShortCircuitsWhenAlreadyConfigured|TestSetupFailureWindow|TestRegisterSharesLoginAttemptWindow|TestRegisterBurstStopsBeforePasswordHash
+        run: |
+          set -o pipefail
+          go test ./internal/data -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_AUTH_TESTS})$" | tee "$RUNNER_TEMP/orafo-setup-register-tests.jsonl"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const records = fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'orafo-setup-register-tests.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+          const required = process.env.ORAFO_AUTH_TESTS.split('|');
+          const passed = records.filter(row => row.Package === 'orafo/internal/data' && row.Test && !row.Test.includes('/') && row.Action === 'pass');
+          const skipped = records.filter(row => row.Action === 'skip');
+          const failed = records.filter(row => row.Action === 'fail');
+          const missing = required.filter(name => !passed.some(row => row.Test === name));
+          if (required.length !== 4 || passed.length !== 4 || missing.length || skipped.length || failed.length) throw new Error(JSON.stringify({ required, passed: passed.map(row => row.Test), missing, skipped, failed }));
+          console.log(JSON.stringify({ requiredTopLevel: 4, passedTopLevel: passed.length, skipped: 0, failed: 0 }));
           NODE
       - name: Verify script setter compilation and original Run recovery with real PostgreSQL
         working-directory: backend
