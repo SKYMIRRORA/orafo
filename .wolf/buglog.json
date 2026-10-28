@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "script-setter-delivery-record-checkpoint-20261028",
+      "timestamp": "2026-10-28T07:12:33.871Z",
+      "error_message": "Incoming design task declared delivery27e before that historical tree contained its newly added task record.",
+      "file": "docs/development/plan.json",
+      "root_cause": "The design task was added only by later receiptbe4e; its declared source333 was real but the earlier delivery tree could not prove the task record.",
+      "fix": "Keep original source333, task owner and design-only scope; bind delivery to actual masterf932 which includes source and matching task record. Preserve both parallel histories; do not weaken hasTaskRecordAtCommit.",
+      "tags": [
+        "R-1028-01",
+        "delivery",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:12:33.871Z"
+    },
+    {
       "id": "r08-delivery-pointer-precedes-source-record-20261028",
       "timestamp": "2026-10-28T07:06:42.124Z",
       "error_message": "G watch correctly rejected delivery-missing-task-record for R08 at9c49.",
@@ -22797,6 +22812,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T14:58:21+08:00"
+    },
+    {
+      "id": "BUG-20261028-SETTER-PLAN-DATE-PRECISION",
+      "timestamp": "2026-10-28T15:07:41+08:00",
+      "error_message": "plan:validate: updatedAt 必须是包含时区的 ISO 时间",
+      "file": "docs/development/plan.json",
+      "root_cause": "PowerShell DateTime.ToString(o)写7位小数，当前排程时间合同要求毫秒形式；并非缺失Z。",
+      "fix": "本条任务与根updatedAt改为3位毫秒Z，保持原校验器，24项排程验证通过。",
+      "tags": [
+        "docs",
+        "plan",
+        "timestamp"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T15:07:41+08:00"
     }
   ]
 }
