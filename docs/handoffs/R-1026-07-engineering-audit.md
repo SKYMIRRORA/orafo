@@ -156,3 +156,15 @@ CI保所有已有分段PG名单，并追加Ensure PG和邀请expiry，现33必�
 本地govulncheck@v1.9.0 -show verbose ./... exit0：43根包/47模块，0可达、0已导入包漏洞；未导入的OpenPGP模块GO-2026-5932公告仍在，未称全模块零公告。全Go build25.974秒、网络策略/网页/实际council HTML路径15top97sub及上游bcrypt/blowfish既有16top全过、0skip；0.57旧静态hash在0.58正确密码通过/错误密码拒绝，两版bcrypt/blowfish目录逐字无差异。未新启PG，先前PG证据仍标各自冻结源，最终新提交必须真实完成PG33及所有后续step，不能重跑旧失败冒新修复。
 
 旧C4源c91f0523也固定x/net0.60并含同一Parse390/467，旧通过只属公告前时点。私有候选/现运行二进制本轮未重采，不冒其已升级；若仍使用该旧候选，必须由原唯一维护窗口重新准备0.62候选/核实际buildinfo和新manifest，不沿旧安全通过标签直接签收。原manifest/数据/unknown保持，不由本源码补丁自动部署。
+
+### F失败回执与PG分段
+
+F=eec2d815 的Source40627293989终态失败：Windows成功，Ubuntu生产App16/17（保存后重开窗口不可见），后端33项中32项完成，httpapi包180.053秒整体超时，最后expiry顶层未完成、contact delivery未跑。Features40627294005与最新watch40627294142成功；govuln、Cookie、领域/网络和新Ensure PG确实在F通过。失败日志、Go JSON和分项回执保留，不能称F整链通过。
+
+PG到期专项在原httpapi包第149.619秒才开始，new_account_expires已过，existing子例第14秒被包预算终止；没有单独测试断言fail。CI将此真实截止专项独立调用，两个调用仍各保3分钟包上限，原其余32项和该项拼接同一JSON，原33必跑/任何skip失败的检查保持。没有缩短真实截止等待、加重试、放宽断言或增加原超时。Linux浏览器失败时上传合成夹具截图/trace回执7天，便于保留远程失败现场。
+
+此次调整只改验证编排，未改Go邀请截止测试/业务源/依赖，也未重启原PG或共享服务。窗口生命周期源与受控红绿见R08固定交接。最后新head的33项和后续contact delivery须真实完成，不能合并各轮旧结果冒充。
+
+窗口正式回归固定F为4失败/2正控通过，新源6/6（root独立24秒）；生产App19项Chromium/Edge均通过，npm171/385CLI/4629Web及type/build再次过。提交前8517f8f0仅文档后到正常保留，Go源/依赖未再变；准确33 PG/后续contact delivery与双平台新CI仍待实查。
+
+2026-10-28合后回执：生命周期窄修与正式6例源9c49f2276859226ee080689cc0833f0138a963c6，正常保origin/master的8517f8f005f37499371b4eb4683bbc03fade9cc1仅文档回执。memory追加记录两边均保，plan仅顶层updatedAt冲突取当前时刻，R05任务字段与R08任务独立保留；四份投影按合后原需求/模块/源码重新生成，不任选旧生成物。两后端业务、迁移证明与依赖源均无变化，前端两冻结源与正式五文件hash无漂移，故不借此合文档声称重跑产品或Go；精确新master/任务分支和CI仍在最后交付时实查。

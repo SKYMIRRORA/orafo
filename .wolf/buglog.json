@@ -2,6 +2,62 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r08-lifecycle-inert-control-fixture-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "First lifecycle fixture draft could not find its background identity control through an accessible-role locator while a real modal was open.",
+      "file": "e2e/account-access-lifecycle.spec.ts",
+      "root_cause": "Radix correctly makes the background inert; the fixture control was intentionally outside the real modal.",
+      "fix": "Invoke that fixture button original DOM handler, preserving real modal behavior. Preserve draft failures separately; final fixed F source yields4 actual retired-callback failures and2 passing controls, current source6/6. No product/timeout relaxation.",
+      "tags": [
+        "R-1026-08",
+        "fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:01:44.407Z"
+    },
+    {
+      "id": "r08-generated-merge-read-buffer-20261028",
+      "timestamp": "2026-10-28T07:01:44.407Z",
+      "error_message": "Owned merge resolver exceeded Node default child-process buffer reading the generated HTML; premature generator checks still saw conflict markers.",
+      "file": ".local/user-management-followup/resolve-8517.mjs",
+      "root_cause": "Generated projection exceeds1MiB default maxBuffer; later dependent shell commands were not gated on resolver success.",
+      "fix": "Bound the fixed-path Git read at16MiB, rerun the idempotent resolution and invoke each dependent regeneration/check only after preceding success. No source/remote/shared tree mutation from failed read.",
+      "tags": [
+        "R-1026-08",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T07:01:44.407Z"
+    },
+    {
+      "id": "r08-retired-dialog-closes-successor-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "A captured retired root/saved-close callback can close the successor account window and discard its one-time content.",
+      "file": "web/components/account-access.tsx",
+      "root_cause": "Scope identity alone did not distinguish each open lifetime; old callback could still invoke the parent close handler.",
+      "fix": "Separate every open frame and primitive lifetime, reject retired closes and preserve current pending close. Two actual component red paths become green; frozen F ordinary App12 repeats passed, so this is not proof of the single Linux failure cause.",
+      "tags": [
+        "R-1026-08",
+        "lifecycle"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
+      "id": "r08-ci-cumulative-httpapi-budget-20261027",
+      "timestamp": "2026-10-28T03:49:46.364Z",
+      "error_message": "F completed32 of33 mandatory PG top-level tests before httpapi hit its unchanged3m package timeout.",
+      "file": ".github/workflows/code-quality.yml",
+      "root_cause": "Real expiry test began149.619s into a cumulative HTTP package run; one subcase passed, the next was interrupted by the package deadline without an assertion failure.",
+      "fix": "Keep3m per invocation and all33 required receipts with zero skips; execute expiry alone and append JSON to the existing final verifier. Preserve F failure and require exact new-head full CI.",
+      "tags": [
+        "R-1026-08",
+        "CI"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T03:49:46.364Z"
+    },
+    {
       "id": "r07-reachable-xnet-html-GO-2026-6860",
       "timestamp": "2026-10-28T03:32:08.141Z",
       "error_message": "Final E backend CI failed govulncheck with reachable GO-2026-6860 in x/net0.60: council.parseExternalHTML calls html.Parse. PG33 and later steps were skipped.",

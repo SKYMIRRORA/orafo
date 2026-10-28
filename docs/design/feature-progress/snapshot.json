@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-28T07:04:46.181Z",
+  "generatedAt": "2026-10-28T07:06:22.664Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "bc7043e5071f8abe7253d8a00618852d3f10e02ad238160efe7a7c7fd33cf79b"
+      "sha256": "65716bfaa0ca0b59389fe376f392c5ab98e6c9f43b5cd450732548e067dedef1"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "a54b015a979a86382ecc81562b66569c7fdcea5ecfbb526e8fc0bb601ce05065"
+      "sha256": "90fb6d2d2c034db11b97bc4f6773aa0e8ccbc5aea14b417546813325f81b1eb5"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "6e82829517d800649922b50f75465ea8ab7973abbda2f2448124cdf822d2878f"
+      "sha256": "a15851f60a1f7c1a9e3af42ca2516e713ef266ea99f6502fbdcbd6955337decc"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "bc2035600c97bc4d5ba0f1d71463bc073d937849fce3ac8af8484ee3c5ab928e"
+      "sha256": "ac41de85b89f864ac3c4c02cdd15764b3af7dbfcbe09e7d4e02dfac397354b5b"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -260,12 +260,12 @@
     {
       "path": "docs/handoffs/R-1026-07-engineering-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "c9db106f79b8ca823fefe875a4f1815199506bba3440ac5a151be1ce50a71fa2"
+      "sha256": "7aa26bf0bff3774f44e59f5645e2d59339ee2d342165e21fd0bd573f097abccc"
     },
     {
       "path": "web/components/account-access.tsx",
       "label": "操作细项引用依据",
-      "sha256": "6354c690bd89e11629cb934741647c6e9e918beb65deca5d42d41d2eaaf925dd"
+      "sha256": "595a74a6cebe61ced6f5ae577a3093ac1331dcb2ee609a494916e73c7237dc34"
     },
     {
       "path": "backend/internal/data/user_management.go",
@@ -18550,7 +18550,7 @@
       "basis": "R-1026-08用户明确要求优化用户管理并提交主分支，按现有业务对象与实际接线收口。",
       "source": {
         "path": "web/components/account-access.tsx",
-        "line": 155,
+        "line": 158,
         "anchor": "export function WorkspaceTeamDialog(props: Props) {"
       },
       "relations": [
@@ -38476,7 +38476,7 @@
       "reason": "先核当前身份与窗口代次，才能展示并操作该工作室的名单。",
       "source": {
         "path": "web/components/account-access.tsx",
-        "line": 155,
+        "line": 158,
         "anchor": "export function WorkspaceTeamDialog(props: Props) {"
       }
     },

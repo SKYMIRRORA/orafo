@@ -51,6 +51,19 @@ jobs:
           ORAFO_USER_MANAGEMENT_EVIDENCE: ${{ runner.temp }}/orafo-user-management
           ORAFO_USER_MANAGEMENT_BROWSER: chromium
         run: npx playwright test -c e2e/user-management.config.ts
+      - name: Verify retired account dialog callbacks cannot close a new window
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_ACCOUNT_ACCESS_LIFECYCLE_EVIDENCE: ${{ runner.temp }}/orafo-user-management/lifecycle
+        run: npx playwright test -c e2e/account-access-lifecycle.config.ts
+      - name: Preserve failed user management browser receipts
+        if: failure() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: user-management-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-user-management
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Audit locked dependencies
         run: npm audit --audit-level=high --ignore-scripts
       - name: Verify interrupted message drafts on the ordinary App
@@ -119,7 +132,13 @@ jobs:
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestLocalTextQuotaRejectsBeforePublication|TestLocalTextInvalidTargetRejectsBeforePublication|TestLocalTextFullQuotaReplaysOriginalWithoutPublication|TestLocalTextPublicationFailureRetainsOriginalOperation|TestLocalTextsAcrossProjectsShareWorkspaceQuota|TestLocalTextCountsReservedStorageWithoutDoubleChargingResumable|TestLocalTextFenceLeavesOtherRegistrationContractsUnchanged|TestProductionLocalTextQuotaRejectsBeforeArtifactPublication|TestProductionLocalTextFullQuotaReplayKeepsOriginalCandidate"
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestInvitationAcceptanceRechecksExpiryAfterIdentityLock"
           export ORAFO_MANAGEMENT_TESTS="${ORAFO_MANAGEMENT_TESTS}|TestEnsureMigratedReadOnlyCompleteLedgerPostgres"
-          go test ./internal/assets ./internal/data ./internal/httpapi ./internal/harness -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_MANAGEMENT_TESTS})$" | tee "$RUNNER_TEMP/orafo-management-tests.jsonl"
+          export ORAFO_INVITATION_EXPIRY_TEST='TestInvitationAcceptanceRechecksExpiryAfterIdentityLock'
+          ORAFO_MANAGEMENT_BATCH_TESTS="${ORAFO_MANAGEMENT_TESTS/|$ORAFO_INVITATION_EXPIRY_TEST/}"
+          test "$ORAFO_MANAGEMENT_BATCH_TESTS" != "$ORAFO_MANAGEMENT_TESTS"
+          # The expiry regression deliberately waits on real database deadlines. Give it
+          # its own invocation while keeping the existing three-minute package limit.
+          go test ./internal/assets ./internal/data ./internal/httpapi ./internal/harness -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_MANAGEMENT_BATCH_TESTS})$" | tee "$RUNNER_TEMP/orafo-management-tests.jsonl"
+          go test ./internal/httpapi -p 1 -count=1 -timeout=3m -json -run "^(${ORAFO_INVITATION_EXPIRY_TEST})$" | tee -a "$RUNNER_TEMP/orafo-management-tests.jsonl"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';

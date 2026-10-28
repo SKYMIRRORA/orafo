@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T06:57:08.604Z",
+  "updatedAt": "2026-10-28T07:04:00.762Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2357,9 +2357,9 @@
       "machine": "DESKTOP-N1GVQUH",
       "branch": "refs/heads/codex/user-management-followup-20261027",
       "handoff": "docs/handoffs/R-1026-08-user-management.md",
-      "nextAction": "R08源757与全量迁移证明源c5e已随D71460578正常atomic交付master/任务分支并精确双ref回读。最后文档回执提交的Source/Features CI待实查；用户管理共享可见、用户评阅与另一实体机ACK仍分列，不能由代码交付推定。 E后端被新x/net公告阻断，PG33尚未执行；本地依赖修复已扫描/构建通过，须等新源码CI33全部真实过。",
-      "updatedAt": "2026-10-28T03:32:08.141Z",
-      "sourceCommit": "7573379ab7c70a73377d0ae13c42134492ea7cc4",
+      "nextAction": "最新生命周期源9c49f227与此前757/c5e/依赖F已冻结；固定F4红2正控到新6绿，root App19双browser与完整npm/type/build过。正常保8517仅文档回执，原R05排程与观察保留，重新生成投影后交GitHub主线并核准确Source/Features，33 PG/0skip、Linux19App+6组件、contact delivery均须真实终态成功。共享可见、用户评阅和另一实体机ACK仍分列。",
+      "updatedAt": "2026-10-28T07:01:44.407Z",
+      "sourceCommit": "9c49f2276859226ee080689cc0833f0138a963c6",
       "reviewBy": "2026-10-29T02:50:14.403Z",
       "visibility": {
         "required": true
@@ -2368,7 +2368,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "71460578fb7bce46ff022628b0d04a6aefe47099"
+      "deliveryCommit": "9c49f2276859226ee080689cc0833f0138a963c6"
     },
     {
       "id": "email-phone-login",

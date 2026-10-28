@@ -25,14 +25,17 @@ function useAccountDialog(open: boolean, owner: boolean) {
   const scope = useSyncExternalStore(subscribeScope, getSessionScope, getSessionScope), parts = scope.identity?.split(':');
   const ready = open && scope.phase === 'active' && parts?.length === 2;
   const base = ready ? `${scope.identity}:${scope.generation}:${owner}` : null;
-  const frame = useMemo(() => { const key = base ? `${base}:${crypto.randomUUID()}` : null, fence = new AccountAccessFence(); fence.enter(key); return { key, fence }; }, [base]);
+  const frame = useMemo(() => { const id = crypto.randomUUID(), key = base ? `${base}:${id}` : null, fence = new AccountAccessFence(); fence.enter(key); return { id, key, fence, active: true }; }, [base, open]);
   const currentFrame = useRef(frame); currentFrame.current = frame;
-  useEffect(() => { frame.fence.enter(frame.key); return () => frame.fence.retire(); }, [frame]);
+  useEffect(() => { frame.active = true; frame.fence.enter(frame.key); return () => { frame.active = false; frame.fence.retire(); }; }, [frame]);
   const [busy, setBusy] = useScopedValue(frame.key, false);
   const current = (token: ReturnType<AccountAccessFence['capture']>) => currentFrame.current === frame && frame.fence.current(token) && getSessionScope().generation === scope.generation && getSessionScope().phase === 'active';
+  // Closing is also allowed while identity is being checked, but only for this
+  // open lifetime. A retired primitive/confirmation must never close its successor.
+  const live = () => open && frame.active && currentFrame.current === frame && getSessionScope().generation === scope.generation;
   const begin = (channel: string) => { const token = frame.fence.mutate([channel]); if (!token || !current(token)) return null; setBusy(true); return token; };
   const end = (token: ReturnType<AccountAccessFence['capture']>) => { if (current(token)) { frame.fence.finish(token); setBusy(false); } };
-  return { ...frame, ready: Boolean(ready), owner: Boolean(ready && owner), identity: { workspaceId: parts?.[0] ?? '', actorId: parts?.[1] ?? '' }, current, begin, end, busy };
+  return { ...frame, ready: Boolean(ready), owner: Boolean(ready && owner), identity: { workspaceId: parts?.[0] ?? '', actorId: parts?.[1] ?? '' }, live, current, begin, end, busy };
 }
 type Context = ReturnType<typeof useAccountDialog>;
 function useAccountList<T>(context: Context, channel: string, loadRows: () => Promise<T[]>, enabled = true) {
@@ -134,9 +137,9 @@ export function AccessKeyDialog(props: Props) {
     finally { context.end(token); }
   }
   async function copySecret() { if (!issued?.token) return; try { await navigator.clipboard.writeText(issued.token); toast.success('密钥已复制，请妥善保存'); } catch { setError('复制失败，可以选择密钥内容手动保存。'); } }
-  const close = () => { if (context.busy) return; if (issued?.token) setClosing(true); else props.onOpenChange(false); };
+  const close = () => { if (!context.live() || context.busy) return; if (issued?.token) setClosing(true); else props.onOpenChange(false); };
   const rows = (keys.data ?? []).filter(key => (status === 'all' || (status === 'active') === !accountKeyEnded(key)) && (!query.trim() || [key.name, key.id].some(value => value.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))));
-  return <Dialog open={props.open} onOpenChange={next => next ? props.onOpenChange(true) : close()}><DialogContent className="account-access-dialog" showCloseButton={false} onEscapeKeyDown={event => { if (context.busy || issued?.token) { event.preventDefault(); close(); } }} onPointerDownOutside={event => { if (context.busy || issued?.token) { event.preventDefault(); close(); } }}>
+  return <Dialog key={context.id} open={props.open} onOpenChange={next => { if (context.live()) { if (next) props.onOpenChange(true); else close(); } }}><DialogContent className="account-access-dialog" showCloseButton={false} onEscapeKeyDown={event => { if (context.busy || issued?.token) { event.preventDefault(); close(); } }} onPointerDownOutside={event => { if (context.busy || issued?.token) { event.preventDefault(); close(); } }}>
     <DialogHeader className="account-admin-header"><div><DialogTitle>访问密钥</DialogTitle><FunctionHelp topic="access-keys" /><button type="button" className="account-admin-close" aria-label="关闭密钥管理" disabled={context.busy} onClick={close}>关闭</button></div><DialogDescription>这里只显示你本人在当前工作室的密钥。工作室密钥总额度由服务端核对。</DialogDescription></DialogHeader>
     <div className="account-admin-body">
       {!context.ready && <p role="status">正在核对当前账号与工作室…</p>}{error && <p className="account-access-error" role="alert">{error}</p>}{notice && <p className="account-access-notice" role="status">{notice}</p>}{journal.error && <p className="account-access-error" role="alert">{journal.error}</p>}
@@ -146,7 +149,7 @@ export function AccessKeyDialog(props: Props) {
       <form className="account-access-form" onSubmit={event => { event.preventDefault(); void issue(); }}><h3>签发新密钥</h3><p className="account-access-note">密钥以你的身份访问当前工作室，30 天后失效。只读密钥不能写入。</p><label>名称<input aria-label="密钥名称" data-voice-ignore maxLength={40} value={name} onChange={event => setName(event.target.value)} disabled={!context.owner || context.busy || !!journal.pending} /></label><label>权限<select aria-label="密钥权限" value={scope} onChange={event => setScope(event.target.value === 'write' ? 'write' : 'read')} disabled={!context.owner || context.busy || !!journal.pending}><option value="read">只读</option><option value="write">可写</option></select></label><div className="account-access-actions"><button type="submit" className="primary-button" disabled={!context.owner || context.busy || !journal.ready || !!journal.pending || !!journal.error || !!issued?.token}>{context.busy ? '正在处理…' : '签发密钥'}</button></div>{!props.owner && <p className="account-access-note">只有所有者可以签发新密钥。你仍可以停用自己名下的密钥。</p>}</form>
     </div>
     <Confirmation open={context.ready && !!target} title={`停用密钥「${target?.name}」？`} action="确认停用密钥" busy={context.busy} onCancel={() => setTarget(null)} onConfirm={() => void revoke()}><p>使用这把密钥的脚本将不能继续访问当前工作室。原作品、任务和费用记录保留。</p></Confirmation>
-    <Confirmation open={context.ready && closing} title="密钥已经妥善保存？" action="我已保存，关闭" busy={false} onCancel={() => setClosing(false)} onConfirm={() => { setIssued(null); setClosing(false); props.onOpenChange(false); }}><p>关闭后不能再次查看这次密钥。需要更换时，可以停用原密钥后重新签发。</p></Confirmation>
+    <Confirmation open={context.ready && closing} title="密钥已经妥善保存？" action="我已保存，关闭" busy={false} onCancel={() => { if (context.live()) setClosing(false); }} onConfirm={() => { if (!context.live() || !context.current(context.fence.capture()) || !closing || !issued?.token) return; setIssued(null); setClosing(false); props.onOpenChange(false); }}><p>关闭后不能再次查看这次密钥。需要更换时，可以停用原密钥后重新签发。</p></Confirmation>
     <Confirmation open={context.ready && !!issued?.token && continueTarget === issued.id} title="这次密钥已经保存？" action="确认已保存，继续" busy={context.busy} onCancel={() => setContinueTarget(null)} onConfirm={() => { if (!context.current(context.fence.capture()) || !issued?.token || continueTarget !== issued.id) return; setIssued(null); setContinueTarget(null); setNotice('已确认保存这次密钥。新输入已保留，需要再次签发时请明确提交。'); }}><p>确认后只清除此窗口的一次性密钥内容，不会停用原密钥，也不会自动签发下一把。尚未保存请返回检查。</p></Confirmation>
   </DialogContent></Dialog>;
 }
@@ -227,10 +230,10 @@ export function WorkspaceTeamDialog(props: Props) {
     finally { context.end(token); }
   }
   async function copyLink() { if (!created?.acceptPath) return; try { await navigator.clipboard.writeText(new URL(created.acceptPath, location.origin).toString()); toast.success('邀请链接已复制'); } catch { setError('复制失败，可以选择链接手动保存。'); } }
-  const close = () => { if (context.busy) return; if (created?.acceptPath) setClosing(true); else props.onOpenChange(false); };
+  const close = () => { if (!context.live() || context.busy) return; if (created?.acceptPath) setClosing(true); else props.onOpenChange(false); };
   const rows = filterMembers(members.data ?? [], query, memberStatus, roleFilter), inviteRows = (invitations.data ?? []).filter(value => inviteStatus === 'all' || value.status === inviteStatus);
   const title = change?.role ? `将「${change.person.name}」改为${ROLE_LABEL[change.role]}？` : change?.disabled ? `停用成员「${change.person.name}」？` : `恢复成员「${change?.person.name}」？`;
-  return <Dialog open={props.open} onOpenChange={next => next ? props.onOpenChange(true) : close()}><DialogContent className="account-access-dialog account-team-dialog" showCloseButton={false} onEscapeKeyDown={event => { if (context.busy || created?.acceptPath) { event.preventDefault(); close(); } }} onPointerDownOutside={event => { if (context.busy || created?.acceptPath) { event.preventDefault(); close(); } }}>
+  return <Dialog key={context.id} open={props.open} onOpenChange={next => { if (context.live()) { if (next) props.onOpenChange(true); else close(); } }}><DialogContent className="account-access-dialog account-team-dialog" showCloseButton={false} onEscapeKeyDown={event => { if (context.busy || created?.acceptPath) { event.preventDefault(); close(); } }} onPointerDownOutside={event => { if (context.busy || created?.acceptPath) { event.preventDefault(); close(); } }}>
     <DialogHeader className="account-admin-header"><div><DialogTitle>工作室成员</DialogTitle><FunctionHelp topic="team" /><button type="button" className="account-admin-close" aria-label="关闭成员管理" disabled={context.busy} onClick={close}>关闭</button></div><DialogDescription>查看成员身份，按原版本确认角色与访问权限。所有者身份不在此移交。</DialogDescription></DialogHeader>
     <div className="account-admin-body">
       {!context.ready && <p role="status">正在核对当前账号与工作室…</p>}{!props.owner && <p className="account-access-note">你可以查看成员；邀请与成员设置由所有者管理。</p>}
@@ -245,7 +248,7 @@ export function WorkspaceTeamDialog(props: Props) {
     </div>
     <Confirmation open={context.owner && !!change} title={title} action={change?.role ? '确认更改角色' : change?.disabled ? '确认停用成员' : '确认恢复成员'} busy={context.busy} onCancel={() => setChange(null)} onConfirm={() => void saveMember()}>{change?.role ? <p>角色从{ROLE_LABEL[change.person.role]}改为{ROLE_LABEL[change.role]}，按当前读取的成员版本保存。所有者身份保持。</p> : change?.disabled ? <p>该成员将失去当前工作室的访问权限，旧会话和本人在此工作室的密钥会失效。原作品、任务与费用回执保留，不会因此取消生成或退款。</p> : <p>恢复后需要重新登录；先前的密钥不会恢复，需按当前权限重新签发。</p>}</Confirmation>
     <Confirmation open={context.owner && !!withdrawTarget} title={`收回这份${withdrawTarget ? ROLE_LABEL[withdrawTarget.role] : ''}邀请？`} action="确认收回邀请" busy={context.busy} onCancel={() => setWithdrawTarget(null)} onConfirm={() => void withdraw()}><p>旧链接将不能再使用。已经加入的成员不受影响，请在成员列表另行管理。</p></Confirmation>
-    <Confirmation open={context.owner && closing} title="邀请链接已经保存？" action="我已保存，关闭" busy={false} onCancel={() => setClosing(false)} onConfirm={() => { setCreated(null); setClosing(false); props.onOpenChange(false); }}><p>关闭后不能重新读取这次链接。需要新链接时，请先收回原邀请再创建。</p></Confirmation>
+    <Confirmation open={context.owner && closing} title="邀请链接已经保存？" action="我已保存，关闭" busy={false} onCancel={() => { if (context.live()) setClosing(false); }} onConfirm={() => { if (!context.live() || !context.current(context.fence.capture()) || !closing || !created?.acceptPath) return; setCreated(null); setClosing(false); props.onOpenChange(false); }}><p>关闭后不能重新读取这次链接。需要新链接时，请先收回原邀请再创建。</p></Confirmation>
     <Confirmation open={context.owner && !!created?.acceptPath && continueTarget === created.invitation.id} title="这次邀请链接已经保存？" action="确认已保存，继续" busy={context.busy} onCancel={() => setContinueTarget(null)} onConfirm={() => { if (!context.current(context.fence.capture()) || !created?.acceptPath || continueTarget !== created.invitation.id) return; setCreated(null); setContinueTarget(null); setNotice('已确认保存这次邀请链接。角色选择已保留，需要下一份邀请时请明确创建。'); }}><p>确认后只清除此窗口的一次性链接，不会收回原邀请，也不会自动创建下一份。尚未保存请返回检查。</p></Confirmation>
   </DialogContent></Dialog>;
 }

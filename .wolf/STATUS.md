@@ -1,3 +1,5 @@
+2026-10-27 R08继续开发最新：一次性结果防覆盖、邀请真实消费截止、全量迁移只读证明、x/net0.62已修并交过源；F最终CI的App16/17与PG32/33整包3m失败保留。现正式4红/2正控→6绿修退休窗口回调，root App19双浏览器与完整npm/type/build过；CI保33/0skip、3m并独立真实到期专项，失败App/lifecycle轨迹可留。fresh8517仅文档正常保留后再核投影，最新精确主线CI待实际完成，无共享部署/用户视觉/另一机ACK。
+
 2026-10-27 R08继续开发：用户「继续开发完善」，fresh9c7独立codex/user-management-followup-20261027实施一次性key/link保存继续门（两真实组件红）与邀请最终消费DB真实时钟到期门（PG反例待核）。保联系人默认双关闭/注册限流与最新主线；前端account-access和后端members/专项分工，root中央记录/合包/App/准确CI。原shared81/R12保护全过；不接共享服务或扩费用/unknown/owner。固定R08交接。
 
 # 当前交接 — 2026-10-28 Asia/Singapore
