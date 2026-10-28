@@ -1829,3 +1829,6 @@
 - `web/lib/orafo/session-runner-recovery.test.ts` — Four default DeveloperAgentRunClient authorization-tail, sent-late-ACK/original-GET and definite403 identity regressions; not proof for every injected HTTP client.
 
 - `e2e/script-setter-recovery.spec.ts` / `.config.ts` — Real production App/native two-page lock regression: unchanged original recovery applies once; edits during wait block apply and preserve exact original journal/new text, with explicit synthetic edit-save failure accounting.
+
+- `docs/design/2026-10-28-page-design-audit.md` — R-1028-09全页覆盖、64项设计缺口/建议/待验与18工具审查边界 (~9000 tok)
+- `docs/handoffs/R-1028-09-page-design-audit.md` — 最新源码逐页审计交接、真实验证/Git收据及下一步 (~1000 tok)

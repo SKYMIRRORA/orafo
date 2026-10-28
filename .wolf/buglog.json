@@ -23815,6 +23815,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T10:50:29.587Z"
+    },
+    {
+      "id": "r1028-09-audit-operation-coverage",
+      "timestamp": "2026-10-28T11:44:18.268Z",
+      "error_message": "模块尚未拆到具体操作：全页面设计完整性核查 R-1028-09",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "Added the audit module before registering its concrete operations.",
+      "fix": "Registered three bounded operations for baseline, per-page audit and progress delivery; regenerate/check projections.",
+      "tags": [
+        "docs",
+        "feature-progress",
+        "audit"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:44:18.268Z"
+    },
+    {
+      "id": "r1028-09-review-refinements",
+      "timestamp": "2026-10-28T11:47:07.299Z",
+      "error_message": "Audit report required more than two edits for coverage, exact evidence and a newly fetched UI delta; docs link inventory initially excluded untracked new files.",
+      "file": "docs/design/2026-10-28-page-design-audit.md",
+      "root_cause": "Source and runtime were intentionally separate; peer QA narrowed approximate source claims and a subsequent upstream UI commit changed the homepage.",
+      "fix": "Rechecked b96d delta, changed homepage finding to remaining duplicate optimization, classified canvas button as create-action information architecture, fixed paths/lines/coverage claims, staged new documents and reran docs check to zero links.",
+      "tags": [
+        "audit",
+        "peer-review",
+        "documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T11:47:07.299Z"
     }
   ]
 }

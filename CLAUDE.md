@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-28，R-1028-09：同步最新GitHub后逐页核设计，独立树保原WIP/分叉；64项按缺口/建议/已知范围/待验分列，18工具标检查深度。浏览器/Windows通道超时，未当实页视觉/三宽通过，不重报旧已修问题、不扩业务/费用/采用/unknown或接管共享维护。见docs/design/2026-10-28-page-design-audit.md。
+
 - 2026-10-28，R-1026-09静态切换后复验：用户原话“切换好后再验证一下个人中心，打开主页面我看看”。19:10–19:12 SGT实际静态源b86af5fc998/release前缀f680b9e1、API6d61511698ed/head140；本人个人中心fresh reload仅刷新，2未绑定/2管理员未开放/2绑定禁用，404/reading/overflow均false、errors[]。同源主页已可见打开，生产JS index-D5S_ug_I.js及新headline正常；匿名代理/直连methods200双false、contacts401。不取Cookie/抓认证HTTP，不发真实码或写绑定/配置/logout/模型，生命周期仅CLI。首轮833/Vite、既有2b5及synthetic保持各自历史，不新号、不升全平台/真实外发；本次回执未来Git不预填。
 
 - 2026-10-28，R-1028-08：团队和智能体共用成员详情，提示词/工具/参数、历史多轮对话与分步调用接真实岗位和原运行。会话固定 persona，不混小拍记忆；资源必须有适配器和当前授权，收费、采用和 unknown 仍守原门。视觉待评阅。
