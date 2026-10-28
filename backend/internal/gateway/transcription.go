@@ -63,15 +63,27 @@ func (g *Gateway) ValidateTranscription(in TranscriptionInput) error {
 	return nil
 }
 
-// Transcribe sends exactly one POST. Callers must journal before dispatch,
+// Transcribe sends one POST per billing attempt. Callers must journal before dispatch,
 // spool complete responses and reconcile uncertain outcomes without resending.
 func (g *Gateway) Transcribe(ctx context.Context, in TranscriptionInput) (Transcript, error) {
 	if e := g.ValidateTranscription(in); e != nil {
 		return Transcript{}, e
 	}
+	track := g.ASRTrack
+	if len(track.ConfiguredModes()) == 0 {
+		track = DualTrack{Vendor: "minimax"}
+		assignByClassification(&track, g.ASR, false)
+	}
+	model := firstNonEmpty(g.ASR.Model, "asr-1.0")
+	return runBillingFailover(track, model, func(a ChannelAttempt) (Transcript, error) {
+		return g.transcribeOnce(ctx, in, a.Channel)
+	})
+}
+
+func (g *Gateway) transcribeOnce(ctx context.Context, in TranscriptionInput, ch Channel) (Transcript, error) {
 	var body bytes.Buffer
 	form := multipart.NewWriter(&body)
-	for _, pair := range [][2]string{{"model", g.ASR.Model}, {"response_format", "verbose_json"}, {"timestamp_level", in.Granularity}, {"stream", "false"}} {
+	for _, pair := range [][2]string{{"model", ch.Model}, {"response_format", "verbose_json"}, {"timestamp_level", in.Granularity}, {"stream", "false"}} {
 		if err := form.WriteField(pair[0], pair[1]); err != nil {
 			return Transcript{}, err
 		}
@@ -86,11 +98,11 @@ func (g *Gateway) Transcribe(ctx context.Context, in TranscriptionInput) (Transc
 	if e = form.Close(); e != nil {
 		return Transcript{}, e
 	}
-	req, e := http.NewRequestWithContext(ctx, "POST", apiRoot(g.ASR.Endpoint)+"/v1/speech_to_text", &body)
+	req, e := http.NewRequestWithContext(ctx, "POST", apiRoot(ch.Endpoint)+"/v1/speech_to_text", &body)
 	if e != nil {
 		return Transcript{}, &Error{"REQUEST_INVALID", "Invalid transcription endpoint.", "not_dispatched", false}
 	}
-	req.Header.Set("Authorization", "Bearer "+g.ASR.APIKey)
+	req.Header.Set("Authorization", "Bearer "+ch.APIKey)
 	req.Header.Set("Content-Type", form.FormDataContentType())
 	req.Header.Set("X-Client-Request-Id", in.OperationID)
 	if in.Language != "" {

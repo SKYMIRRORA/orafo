@@ -192,3 +192,5 @@
 }
 
 .model-management-glyph.is-modality.is-decision { color: #7c5cff; }
+
+.model-management-billing{margin-left:.5rem;font-size:.75rem;opacity:.8;border:1px solid currentColor;border-radius:999px;padding:.1rem .45rem;}

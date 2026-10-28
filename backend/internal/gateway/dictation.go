@@ -111,7 +111,7 @@ func inspectDictationWAV(data []byte) error {
 	return nil
 }
 
-// Dictate sends one synchronous Qwen3-ASR-Flash request. It does not retry.
+// Dictate sends one synchronous Qwen ASR request per billing attempt. It does not retry the same channel.
 func (g *Gateway) Dictate(ctx context.Context, in DictationInput) (string, error) {
 	if err := inspectDictationWAV(in.Data); err != nil {
 		return "", err
@@ -119,8 +119,20 @@ func (g *Gateway) Dictate(ctx context.Context, in DictationInput) (string, error
 	if !g.dictationCapability().Available {
 		return "", &Error{"PROVIDER_NOT_CONFIGURED", "Qwen dictation is not configured.", "not_dispatched", false}
 	}
+	track := g.DictationTrack
+	if len(track.ConfiguredModes()) == 0 {
+		track = DualTrack{Vendor: "dashscope"}
+		assignByClassification(&track, g.Dictation, false)
+	}
+	model := firstNonEmpty(g.Dictation.Model, dashscopePaygoASRModel)
+	return runBillingFailover(track, model, func(a ChannelAttempt) (string, error) {
+		return g.dictateOnce(ctx, in, a.Channel)
+	})
+}
+
+func (g *Gateway) dictateOnce(ctx context.Context, in DictationInput, ch Channel) (string, error) {
 	body := map[string]any{
-		"model": g.Dictation.Model,
+		"model": ch.Model,
 		"input": map[string]any{"messages": []any{map[string]any{
 			"role":    "user",
 			"content": []any{map[string]any{"audio": "data:audio/wav;base64," + base64.StdEncoding.EncodeToString(in.Data)}},
@@ -131,11 +143,11 @@ func (g *Gateway) Dictate(ctx context.Context, in DictationInput) (string, error
 	if err != nil {
 		return "", err
 	}
-	req, err := http.NewRequestWithContext(ctx, "POST", apiRoot(g.Dictation.Endpoint)+"/api/v1/services/aigc/multimodal-generation/generation", bytes.NewReader(rawBody))
+	req, err := http.NewRequestWithContext(ctx, "POST", apiRoot(ch.Endpoint)+"/api/v1/services/aigc/multimodal-generation/generation", bytes.NewReader(rawBody))
 	if err != nil {
 		return "", &Error{"REQUEST_INVALID", "Invalid dictation endpoint.", "not_dispatched", false}
 	}
-	req.Header.Set("Authorization", "Bearer "+g.Dictation.APIKey)
+	req.Header.Set("Authorization", "Bearer "+ch.APIKey)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-DashScope-SSE", "disable")
 	if in.OperationID != "" {

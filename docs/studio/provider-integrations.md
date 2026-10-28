@@ -39,6 +39,56 @@
 - 首帧首次准备阶段的[JPEG拒绝记录](../evidence/real-first-frame/result-initial-refusal.json)保留。修复了把任何EXIF都当旋转图拒绝的过严检查，当前校验真实方向标签、边界和完整解码；首次拒绝未创建Run或供应商任务。
 - 模型生成成功不等于所有参考、局部改图、声音目录、长稿分段或多模态路径已完成；这些仍需各自实现及独立验收。
 
+## 双计费模式（MiniMax / 百炼 DashScope）
+
+订阅优先、按量回退。密钥前缀自动分类；**绝不**把 `sk-sp-` 发到 `dashscope.aliyuncs.com`，也**绝不**把普通 `sk-` 发到 Token Plan 主机。
+
+### 密钥分类
+
+| 前缀 | 厂商 | 计费模式 |
+|------|------|----------|
+| `sk-cp-` | MiniMax Token Plan | subscription |
+| `sk-api-` | MiniMax 按量 | paygo |
+| `sk-sp-` | 百炼 Token Plan | subscription |
+| `sk-`（其它） | 百炼 / DashScope 按量 | paygo |
+
+### 环境变量（向后兼容现有单密钥）
+
+| 用途 | 现有主密钥 | 可选第二轨 |
+|------|------------|------------|
+| MiniMax 文字 | `ORAFO_TEXT_API_KEY`（`sk-cp-`→订阅） | `ORAFO_TEXT_PAYGO_API_KEY` / `ORAFO_TEXT_SUBSCRIPTION_API_KEY`（及 `_ENDPOINT` / `_MODEL`） |
+| MiniMax 出图 | `ORAFO_IMAGE_API_KEY` | `ORAFO_IMAGE_PAYGO_API_KEY` / `ORAFO_IMAGE_SUBSCRIPTION_API_KEY` |
+| MiniMax ASR | `ORAFO_ASR_API_KEY` | `ORAFO_ASR_PAYGO_API_KEY` / `ORAFO_ASR_SUBSCRIPTION_API_KEY` |
+| MiniMax 视频 | `ORAFO_VIDEO_API_KEY`（`sk-api-`→paygo） | `ORAFO_VIDEO_SUBSCRIPTION_API_KEY`（H3 通常仍走 paygo） |
+| MiniMax 语音节点 | `ORAFO_AUDIO_MINIMAX_API_KEY` | `ORAFO_AUDIO_MINIMAX_PAYGO_API_KEY` / `_SUBSCRIPTION_API_KEY` |
+| DashScope TTS | `ORAFO_TTS_API_KEY`（paygo 主机） | `ORAFO_DASHSCOPE_TOKEN_PLAN_API_KEY` 或 `ORAFO_TTS_SUBSCRIPTION_API_KEY`；主机默认 `https://token-plan.cn-beijing.maas.aliyuncs.com` |
+| DashScope 听写 | `ORAFO_DICTATION_API_KEY`（可回退 TTS） | 同上 Token Plan 密钥；订阅模型默认 `qwen-audio-3.0-asr-flash` |
+| 千问图像 | `ORAFO_QWEN_IMAGE_API_KEY`（可回退 TTS） | Token Plan 密钥；模型 `qwen-image-3.0-pro` |
+| 决策 System One | `ORAFO_DECISION_API_KEY`（可回退 TTS） | **仅 paygo**（兼容主机）；不走 Token Plan |
+
+启用百炼 Token Plan：在 `backend/.env.local` 设置 `ORAFO_DASHSCOPE_TOKEN_PLAN_API_KEY=sk-sp-...`（可选 `ORAFO_DASHSCOPE_TOKEN_PLAN_ENDPOINT`）。设好后，TTS / 听写 / 千问图像在支持的模型上优先走 Token Plan，失败（401/402/403/404/429 等）再回退现有 paygo。
+
+### 选择策略
+
+- **默认**：已配置且模型支持订阅时先试订阅，再试 paygo。
+- **MiniMax-H3 / 视频**：`PreferPaygo`；H3 视为订阅不支持，有 paygo 时只走 paygo。
+- **决策模型**：保持 paygo / System One 兼容 URL。
+- 回退只在确认失败类错误上触发；`unknown_outcome` 不重发。
+
+### 各模式模型
+
+| 模态 | 订阅 / Token Plan | 按量 paygo |
+|------|-------------------|------------|
+| MiniMax 文字 | MiniMax-M3（`sk-cp-`） | 同模型（`sk-api-`） |
+| MiniMax 出图 | image-01 / image-01-live | 同左 |
+| MiniMax ASR | asr-1.0 | 同左 |
+| MiniMax 视频 | 一般不可用（H3） | MiniMax-H3 / H3-Max |
+| MiniMax 语音节点 | speech-2.8-hd / turbo | 同左 |
+| DashScope TTS | `qwen-audio-3.0-tts-plus` @ token-plan 主机 | `qwen3-tts-flash` @ dashscope.aliyuncs.com |
+| DashScope 听写 | `qwen-audio-3.0-asr-flash` | `qwen3-asr-flash` |
+| 千问图像 | `qwen-image-3.0-pro` @ token-plan | 同模型 @ dashscope |
+| 决策 | — | `decision-model-preview` @ compatible-mode |
+
 ## 决策模型（System One）
 
 用于可枚举工程决策（choice / noul / score），**不**走 `text.generate`。百炼 / DashScope TypeSafe System One 为默认；`ORAFO_DECISION_PROVIDER=jev` 时走 Jev 兼容 `POST /v1/systemone`。

@@ -48,27 +48,48 @@ type ProviderJob struct {
 }
 
 func configureMedia(g *Gateway) *Gateway {
-	g.ASR = Channel{os.Getenv("ORAFO_ASR_ENDPOINT"), os.Getenv("ORAFO_ASR_MODEL"), os.Getenv("ORAFO_ASR_API_KEY"), os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}
-	g.Speech = Channel{os.Getenv("ORAFO_TTS_ENDPOINT"), os.Getenv("ORAFO_TTS_MODEL"), os.Getenv("ORAFO_TTS_API_KEY"), os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}
-	g.Video = Channel{os.Getenv("ORAFO_VIDEO_ENDPOINT"), os.Getenv("ORAFO_VIDEO_MODEL"), os.Getenv("ORAFO_VIDEO_API_KEY"), os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}
+	allowHTTP := os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"
+	g.ASRTrack = resolveMiniMaxTrack("ORAFO_ASR", false, minimaxDefaultAPIRoot, "asr-1.0")
+	g.ASR = g.ASRTrack.Preferred(firstNonEmpty(os.Getenv("ORAFO_ASR_MODEL"), "asr-1.0"))
+	if !channelValid(g.ASR) {
+		g.ASR = Channel{os.Getenv("ORAFO_ASR_ENDPOINT"), os.Getenv("ORAFO_ASR_MODEL"), os.Getenv("ORAFO_ASR_API_KEY"), allowHTTP}
+	}
+	// Video / MiniMax-H3: prefer paygo when both tracks exist.
+	g.VideoTrack = resolveMiniMaxTrack("ORAFO_VIDEO", true, minimaxDefaultAPIRoot, "MiniMax-H3")
+	g.Video = g.VideoTrack.Preferred(firstNonEmpty(os.Getenv("ORAFO_VIDEO_MODEL"), "MiniMax-H3"))
+	if !channelValid(g.Video) {
+		g.Video = Channel{os.Getenv("ORAFO_VIDEO_ENDPOINT"), os.Getenv("ORAFO_VIDEO_MODEL"), os.Getenv("ORAFO_VIDEO_API_KEY"), allowHTTP}
+	}
+	g.SpeechTrack = resolveDashScopeSpeechTrack()
+	g.Speech = g.SpeechTrack.Preferred(firstNonEmpty(os.Getenv("ORAFO_TTS_MODEL"), dashscopePaygoTTSModel))
+	if !channelValid(g.Speech) {
+		g.Speech = Channel{os.Getenv("ORAFO_TTS_ENDPOINT"), os.Getenv("ORAFO_TTS_MODEL"), os.Getenv("ORAFO_TTS_API_KEY"), allowHTTP}
+	}
 	// A test fixture may return media from its own literal loopback origin.
 	// This is separate from provider HTTP permission and never enables private
 	// network downloads for ordinary test or production channels.
-	if os.Getenv("ORAFO_PROFILE") == "test" && os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true" {
+	if os.Getenv("ORAFO_PROFILE") == "test" && allowHTTP {
 		g.fixtureMediaDownloadOrigin = os.Getenv("ORAFO_FIXTURE_MEDIA_DOWNLOAD_ORIGIN")
 	}
 	g.SpeechVoice = os.Getenv("ORAFO_TTS_VOICE")
 	g.SpeechProtocol = os.Getenv("ORAFO_TTS_PROVIDER")
 	g.AudioMinimaxVoice = os.Getenv("ORAFO_AUDIO_MINIMAX_VOICE")
 	g.AudioElevenVoice = os.Getenv("ORAFO_AUDIO_ELEVEN_VOICE")
-	allowHTTP := os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"
 	g.AudioSeed = audioChannel(os.Getenv("ORAFO_AUDIO_SEED_ENDPOINT"), "https://openspeech.bytedance.com", "seed-audio-1.0", os.Getenv("ORAFO_AUDIO_SEED_API_KEY"), allowHTTP)
-	g.AudioMinimax = audioChannel(os.Getenv("ORAFO_AUDIO_MINIMAX_ENDPOINT"), "https://api.minimaxi.com", "speech-2.8-hd", os.Getenv("ORAFO_AUDIO_MINIMAX_API_KEY"), allowHTTP)
+	g.AudioMinimaxTrack = resolveMiniMaxTrack("ORAFO_AUDIO_MINIMAX", false, minimaxDefaultAPIRoot, "speech-2.8-hd")
+	g.AudioMinimax = g.AudioMinimaxTrack.Preferred(firstNonEmpty(os.Getenv("ORAFO_AUDIO_MINIMAX_MODEL"), "speech-2.8-hd"))
+	if !channelValid(g.AudioMinimax) {
+		g.AudioMinimax = audioChannel(os.Getenv("ORAFO_AUDIO_MINIMAX_ENDPOINT"), "https://api.minimaxi.com", "speech-2.8-hd", os.Getenv("ORAFO_AUDIO_MINIMAX_API_KEY"), allowHTTP)
+	}
 	g.AudioEleven = audioChannel(os.Getenv("ORAFO_AUDIO_ELEVEN_ENDPOINT"), "https://api.elevenlabs.io", "eleven_v3", os.Getenv("ORAFO_AUDIO_ELEVEN_API_KEY"), allowHTTP)
 	g.AudioMureka = audioChannel(os.Getenv("ORAFO_AUDIO_MUREKA_ENDPOINT"), "https://api.mureka.ai", "mureka-8", os.Getenv("ORAFO_AUDIO_MUREKA_API_KEY"), allowHTTP)
 	g.VideoProtocol = os.Getenv("ORAFO_VIDEO_PROVIDER")
 	g.VideoDraft = os.Getenv("ORAFO_VIDEO_DRAFT") == "true"
-	g.Dictation = dictationChannel()
+	g.DictationTrack = resolveDashScopeDictationTrack(g.SpeechTrack)
+	g.Dictation = g.DictationTrack.Preferred(firstNonEmpty(os.Getenv("ORAFO_DICTATION_MODEL"), dashscopePaygoASRModel))
+	if !channelValid(g.Dictation) {
+		g.Dictation = dictationChannel()
+	}
 	return g
 }
 
@@ -281,29 +302,11 @@ func (g *Gateway) generateMedia(ctx context.Context, r Request) (Result, error) 
 		if voice == "" {
 			voice = g.SpeechVoice
 		}
-		body := map[string]any{"model": g.Speech.Model, "input": map[string]any{"text": r.Speech.Text, "voice": voice, "language_type": r.Speech.Language}}
-		var v struct {
-			RequestID string `json:"request_id"`
-			Code      string `json:"code"`
-			Output    struct {
-				Audio struct {
-					URL string `json:"url"`
-				} `json:"audio"`
-			} `json:"output"`
-			Usage struct {
-				Characters int `json:"characters"`
-			} `json:"usage"`
-		}
-		if err := g.providerJSON(ctx, g.Speech, "POST", apiRoot(g.Speech.Endpoint)+"/api/v1/services/aigc/multimodal-generation/generation", body, r.OperationID, &v); err != nil {
+		created, err := g.createDashScopeSpeech(ctx, r, voice)
+		if err != nil {
 			return Result{}, err
 		}
-		if v.Code != "" {
-			return Result{}, &Error{"PROVIDER_TTS_REJECTED", "Speech provider rejected this request.", "confirmed_failed", false}
-		}
-		if v.RequestID == "" || v.Output.Audio.URL == "" {
-			return Result{}, &Error{"PROVIDER_RESPONSE_INVALID", "Speech provider did not return an audio receipt.", "unknown_outcome", false}
-		}
-		job = ProviderJob{Kind: "dashscope-tts", ID: v.RequestID, DownloadURL: v.Output.Audio.URL, Characters: v.Usage.Characters}
+		job = created
 	} else {
 		created, err := g.createVideo(ctx, r)
 		if err != nil {
@@ -321,6 +324,42 @@ func (g *Gateway) generateMedia(ctx context.Context, r Request) (Result, error) 
 		return receipt, &Error{"PROVIDER_RECEIPT_STORAGE_FAILED", "Provider accepted the request but its durable receipt could not be confirmed. Do not repeat generation.", "unknown_outcome", false}
 	}
 	return g.ResumeProvider(ctx, r, job)
+}
+
+func (g *Gateway) createDashScopeSpeech(ctx context.Context, r Request, voice string) (ProviderJob, error) {
+	model := firstNonEmpty(g.Speech.Model, dashscopePaygoTTSModel)
+	track := g.SpeechTrack
+	if len(track.ConfiguredModes()) == 0 {
+		track = DualTrack{Vendor: "dashscope", Paygo: g.Speech}
+	}
+	return runBillingFailover(track, model, func(a ChannelAttempt) (ProviderJob, error) {
+		ch := a.Channel
+		body := map[string]any{"model": ch.Model, "input": map[string]any{"text": r.Speech.Text, "voice": voice, "language_type": r.Speech.Language}}
+		var v struct {
+			RequestID string `json:"request_id"`
+			Code      string `json:"code"`
+			Output    struct {
+				Audio struct {
+					URL string `json:"url"`
+				} `json:"audio"`
+			} `json:"output"`
+			Usage struct {
+				Characters int `json:"characters"`
+			} `json:"usage"`
+		}
+		if err := g.providerJSON(ctx, ch, "POST", apiRoot(ch.Endpoint)+"/api/v1/services/aigc/multimodal-generation/generation", body, r.OperationID, &v); err != nil {
+			return ProviderJob{}, err
+		}
+		if v.Code != "" {
+			return ProviderJob{}, &Error{"PROVIDER_TTS_REJECTED", "Speech provider rejected this request.", "confirmed_failed", false}
+		}
+		if v.RequestID == "" || v.Output.Audio.URL == "" {
+			return ProviderJob{}, &Error{"PROVIDER_RESPONSE_INVALID", "Speech provider did not return an audio receipt.", "unknown_outcome", false}
+		}
+		// Stick preferred channel to the successful attempt for receipt fingerprinting.
+		g.Speech = ch
+		return ProviderJob{Kind: "dashscope-tts", ID: v.RequestID, DownloadURL: v.Output.Audio.URL, Characters: v.Usage.Characters}, nil
+	})
 }
 
 // ResumeProvider performs GET operations only. A caller may safely recover an

@@ -231,6 +231,18 @@ func (g *Gateway) generateNamedImage(ctx context.Context, r Request) (Result, er
 	if !ok {
 		return Result{}, &Error{"PROVIDER_NOT_CONFIGURED", "这个图像模型还没有配置。", "not_dispatched", false}
 	}
+	if route.Protocol == "qwen" && len(g.QwenImageTrack.ConfiguredModes()) > 1 {
+		return runBillingFailover(g.QwenImageTrack, route.Model, func(a ChannelAttempt) (Result, error) {
+			attempt := route
+			attempt.Channel = a.Channel
+			attempt.Channel.Model = route.Model
+			return g.generateNamedImageOnce(ctx, r, attempt)
+		})
+	}
+	return g.generateNamedImageOnce(ctx, r, route)
+}
+
+func (g *Gateway) generateNamedImageOnce(ctx context.Context, r Request, route imageRoute) (Result, error) {
 	body := namedImageBody(route, r)
 	payload, err := json.Marshal(body)
 	if err != nil {

@@ -13,6 +13,8 @@ export type CatalogModel = {
   ready: boolean;
   configuredModel?: string;
   recordedOn: string;
+  billingModes?: string[];
+  activeBilling?: string;
 };
 
 export type MediaComposeRequest = {
@@ -189,7 +191,7 @@ export type ModelDesk = {
 };
 
 export type ManagedModel = Omit<CatalogModel, 'modality'> & {
-  modality: MediaKind | 'text' | 'dictation' | 'transcription';
+  modality: MediaKind | 'text' | 'dictation' | 'transcription' | 'decision';
   revision?: number;
   patterns?: string[];
   vendor: string;
@@ -201,6 +203,8 @@ export type ManagedModel = Omit<CatalogModel, 'modality'> & {
   upstream?: string;
   boundChannels: { name: string; type: string }[];
   missing: boolean;
+  billingModes?: string[];
+  activeBilling?: string;
 };
 
 export function readyUpstream(models: CatalogModel[], id?: string) {

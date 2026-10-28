@@ -143,26 +143,34 @@ func (g *Gateway) createMinimaxVideo(ctx context.Context, r Request) (ProviderJo
 	if err != nil {
 		return ProviderJob{}, err
 	}
-	body := map[string]any{"model": model, "content": []any{map[string]any{"type": "text", "text": mediaPrompt(r)}}, "duration": r.Video.DurationSeconds, "resolution": r.Video.Resolution, "ratio": r.Video.Ratio}
-	if r.Reference != nil {
-		body["content"] = append(body["content"].([]any), map[string]any{"type": "image_url", "role": "first_frame", "image_url": map[string]string{"url": referenceDataURI(r.Reference)}})
+	track := g.VideoTrack
+	if len(track.ConfiguredModes()) == 0 {
+		track = DualTrack{Vendor: "minimax", PreferPaygo: true, Paygo: g.Video}
 	}
-	var v struct {
-		TaskID   string `json:"task_id"`
-		BaseResp struct {
-			StatusCode int `json:"status_code"`
-		} `json:"base_resp"`
-	}
-	if err := g.providerJSON(ctx, g.Video, "POST", apiRoot(g.Video.Endpoint)+"/v2/video_generation", body, r.OperationID, &v); err != nil {
-		return ProviderJob{}, err
-	}
-	if v.BaseResp.StatusCode != 0 {
-		return ProviderJob{}, &Error{"PROVIDER_VIDEO_REJECTED", "Video provider rejected this request.", "confirmed_failed", false}
-	}
-	if v.TaskID == "" {
-		return ProviderJob{}, &Error{"PROVIDER_RESPONSE_INVALID", "Video provider did not return a task receipt.", "unknown_outcome", false}
-	}
-	return ProviderJob{Kind: "minimax-video-v2", ID: v.TaskID}, nil
+	return runBillingFailover(track, model, func(a ChannelAttempt) (ProviderJob, error) {
+		ch := a.Channel
+		body := map[string]any{"model": model, "content": []any{map[string]any{"type": "text", "text": mediaPrompt(r)}}, "duration": r.Video.DurationSeconds, "resolution": r.Video.Resolution, "ratio": r.Video.Ratio}
+		if r.Reference != nil {
+			body["content"] = append(body["content"].([]any), map[string]any{"type": "image_url", "role": "first_frame", "image_url": map[string]string{"url": referenceDataURI(r.Reference)}})
+		}
+		var v struct {
+			TaskID   string `json:"task_id"`
+			BaseResp struct {
+				StatusCode int `json:"status_code"`
+			} `json:"base_resp"`
+		}
+		if err := g.providerJSON(ctx, ch, "POST", apiRoot(ch.Endpoint)+"/v2/video_generation", body, r.OperationID, &v); err != nil {
+			return ProviderJob{}, err
+		}
+		if v.BaseResp.StatusCode != 0 {
+			return ProviderJob{}, &Error{"PROVIDER_VIDEO_REJECTED", "Video provider rejected this request.", "confirmed_failed", false}
+		}
+		if v.TaskID == "" {
+			return ProviderJob{}, &Error{"PROVIDER_RESPONSE_INVALID", "Video provider did not return a task receipt.", "unknown_outcome", false}
+		}
+		g.Video = ch
+		return ProviderJob{Kind: "minimax-video-v2", ID: v.TaskID}, nil
+	})
 }
 
 func (g *Gateway) createWanVideo(ctx context.Context, r Request) (ProviderJob, error) {

@@ -244,6 +244,11 @@ func (g *Gateway) createSeedAudio(ctx context.Context, r Request) (ProviderJob, 
 	return job, &inlineAudio{Data: raw, MIME: mime, Name: name}, nil
 }
 
+type minimaxSpeechResult struct {
+	job    ProviderJob
+	inline *inlineAudio
+}
+
 func (g *Gateway) createMinimaxSpeech(ctx context.Context, r Request) (ProviderJob, *inlineAudio, error) {
 	rate, format := audioRateFormat(*r.Speech)
 	apiFormat := format
@@ -260,33 +265,46 @@ func (g *Gateway) createMinimaxSpeech(ctx context.Context, r Request) (ProviderJ
 	} else if r.Speech.Language == "English" {
 		language = "English"
 	}
-	body := map[string]any{
-		"model": apiModel, "text": r.Speech.Text, "stream": false, "language_boost": language, "output_format": "hex",
-		"voice_setting": map[string]any{"voice_id": g.AudioMinimaxVoice, "speed": 1, "vol": 1, "pitch": 0},
-		"audio_setting": map[string]any{"sample_rate": rate, "bitrate": 128000, "format": apiFormat, "channel": 1},
+	track := g.AudioMinimaxTrack
+	if len(track.ConfiguredModes()) == 0 {
+		track = DualTrack{Vendor: "minimax"}
+		assignByClassification(&track, g.AudioMinimax, false)
 	}
-	var out struct {
-		BaseResp struct {
-			StatusCode int    `json:"status_code"`
-			StatusMsg  string `json:"status_msg"`
-		} `json:"base_resp"`
-		Data struct {
-			Audio  string `json:"audio"`
-			Status int    `json:"status"`
-		} `json:"data"`
-	}
-	if err := g.providerJSON(ctx, g.AudioMinimax, "POST", apiRoot(g.AudioMinimax.Endpoint)+"/v1/t2a_v2", body, r.OperationID, &out); err != nil {
+	res, err := runBillingFailover(track, apiModel, func(a ChannelAttempt) (minimaxSpeechResult, error) {
+		ch := a.Channel
+		body := map[string]any{
+			"model": apiModel, "text": r.Speech.Text, "stream": false, "language_boost": language, "output_format": "hex",
+			"voice_setting": map[string]any{"voice_id": g.AudioMinimaxVoice, "speed": 1, "vol": 1, "pitch": 0},
+			"audio_setting": map[string]any{"sample_rate": rate, "bitrate": 128000, "format": apiFormat, "channel": 1},
+		}
+		var out struct {
+			BaseResp struct {
+				StatusCode int    `json:"status_code"`
+				StatusMsg  string `json:"status_msg"`
+			} `json:"base_resp"`
+			Data struct {
+				Audio  string `json:"audio"`
+				Status int    `json:"status"`
+			} `json:"data"`
+		}
+		if err := g.providerJSON(ctx, ch, "POST", apiRoot(ch.Endpoint)+"/v1/t2a_v2", body, r.OperationID, &out); err != nil {
+			return minimaxSpeechResult{}, err
+		}
+		if out.BaseResp.StatusCode != 0 || out.Data.Audio == "" {
+			return minimaxSpeechResult{}, &Error{"PROVIDER_AUDIO_FAILED", "MiniMax speech rejected this request.", "confirmed_failed", false}
+		}
+		raw, err := hex.DecodeString(out.Data.Audio)
+		if err != nil || len(raw) == 0 {
+			return minimaxSpeechResult{}, &Error{"PROVIDER_RESPONSE_INVALID", "MiniMax speech returned audio that could not be read.", "unknown_outcome", false}
+		}
+		mime, name := audioMIME(format)
+		g.AudioMinimax = ch
+		return minimaxSpeechResult{job: ProviderJob{Kind: "minimax-speech", ID: r.OperationID}, inline: &inlineAudio{Data: raw, MIME: mime, Name: name}}, nil
+	})
+	if err != nil {
 		return ProviderJob{}, nil, err
 	}
-	if out.BaseResp.StatusCode != 0 || out.Data.Audio == "" {
-		return ProviderJob{}, nil, &Error{"PROVIDER_AUDIO_FAILED", "MiniMax speech rejected this request.", "confirmed_failed", false}
-	}
-	raw, err := hex.DecodeString(out.Data.Audio)
-	if err != nil || len(raw) == 0 {
-		return ProviderJob{}, nil, &Error{"PROVIDER_RESPONSE_INVALID", "MiniMax speech returned audio that could not be read.", "unknown_outcome", false}
-	}
-	mime, name := audioMIME(format)
-	return ProviderJob{Kind: "minimax-speech", ID: r.OperationID}, &inlineAudio{Data: raw, MIME: mime, Name: name}, nil
+	return res.job, res.inline, nil
 }
 
 func (g *Gateway) createElevenSpeech(ctx context.Context, r Request) (ProviderJob, *inlineAudio, error) {
