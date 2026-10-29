@@ -1,5 +1,7 @@
 # R-1023-07 开发者创作团队中心
 
+2026-10-29普通协作入口现况：R25已在实际6d615/head140+b86兼容主站跑通多人分派、接收、原双岗签收关联、固定成果/指定审核，以及单人双岗、本人自检和原ID完整重载恢复；最终359/124保全与245原媒体核验已通过。详细范围、唯一worker observed_at例外及0供应商调用见[R25最终验收](R-1025-03-project-collaboration.md#2026年10月29日两条主站流程最终验收)。下方03:12恢复、03:40修复和更早“未验”均限定于各自历史时点，不覆盖本次普通本地双岗结论，也不把本次结论扩大成R02专业模型品质或另一实体ACK。验收文档修正E6ecbbf1a已正常交付并双ref回读。
+
 2026-10-27源码接续：项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。 本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。
 
 
@@ -358,11 +360,11 @@ R04补门精确范围：原typed双类清理的dramacontext全包另实际3顶�
 
 发布时点control-static-v6-r2/run bd12、Sup61412/API84720/worker70972/Web59928仅为该回执身份，不是日后启停授权。60.244秒暖机及独立60.188秒/14样本零重启由操作方验证；本聊天独立HTTP实核发生在11:05:20Z和11:09:11Z，严格页面摘要为`1ff5eaafba42315a392e2ae1bb08a4705b2106f6d96512304f80ed89b32fa244`。未抽取Chrome Cookie，使用操作方准许的既有普通SDK会话只读。
 
-保护回执SHA为`f09d51adcb601ca09d6197ca57a45cb8b3fe0a695ad67500c5cfb376cce881cc`，本聊天回读命中；scopedProtectionPass=true，rawStrictRowsEqual=false保持原红口径。359表/124完整账本的该次before快照保194原human命令、14原未决任务及245原文件；worker/TTL与已归因人类命令的event/outbox变化分列，不概括全库逐字无变化。其后业务新增不能倒写为该快照事实。精确范围与各源见本机`.local/r07-final-20261028/live-acceptance-summary.json`，源码Git与后续主线整合另按真实回读。
+保护回执SHA为`f09d51adcb601ca09d6197ca57a45cb8b3fe0a695ad67500c5cfb376cce881cc`，本聊天回读命中；scopedProtectionPass=true，rawStrictRowsEqual=false保持原红口径。359表/124完整账本的该次before快照保194条原人工归属记录（跨17表，其中commands为21条）、14原未决任务及245原文件；worker/TTL与已归因人类命令的event/outbox变化分列，不概括全库逐字无变化。其后业务新增不能倒写为该快照事实。精确范围与各源见本机`.local/r07-final-20261028/live-acceptance-summary.json`，源码Git与后续主线整合另按真实回读。
 
-## 2026年10月29日主线回读与运行恢复接续
+## 2026年10月29日主线回读与运行恢复接续（历史阶段）
 
-2026-10-29，R-1023-07同目标继续、有边界：a98/9fb产品修复及71fdd部署文档已正常进入GitHub主线da3ec35c；17项中15逐blob同，后续验证码UI与团队对话工具改动保原身份门。今日03:04Z主站拒连后，由唯一CLI维护者恢复原API6d615116/124/head140及固定HTML1ff；03:12:31Z新60.583秒暖机、60.343秒独立观察/14样本零重启，稳定报告SHA已由本聊天回读命中。原194命令/14未决及Run/调用/费用整表保持，昨后新增3项目19命令1grant也原样保留，新增来源不冒认。本聊天今日0主站HTTP/注册/提权/业务写/数据库/启停/模型。R25首轮Native识别失败仅保历史；其正式Chrome Tab通道现已恢复实际主站URL、DOM与普通菜单操作。当前仍是既有登录会话，隔离匿名状态与fresh before尚未满足，团队双业务链未验；R02专业链仍按其独立回执，不从浏览器修复推定通过。原费用/采用/unknown原ID/WIP保持。
+2026-10-29，R-1023-07运行恢复阶段回执（历史，限R25匿名验证前；最终两流程验收见后续R25回执）：a98/9fb产品修复及71fdd部署文档已正常进入GitHub主线da3ec35c；17项中15逐blob同，后续验证码UI与团队对话工具改动保原身份门。今日03:04Z主站拒连后，由唯一CLI维护者恢复原API6d615116/124/head140及固定HTML1ff；03:12:31Z新60.583秒暖机、60.343秒独立观察/14样本零重启，稳定报告SHA已由本聊天回读命中。原194条人工归属记录（跨17表，其中commands为21条）/14未决及Run/调用/费用整表保持，昨后新增3项目19命令1grant也原样保留，新增来源不冒认。该来源聊天截至这份阶段回执0主站HTTP/注册/提权/业务写/数据库/启停/模型。R25首轮Native识别失败仅保历史；其正式Chrome Tab通道现已恢复实际主站URL、DOM与普通菜单操作。当时仍是既有登录会话，隔离匿名状态与fresh before尚未满足，团队双业务链尚未验收；R02专业链仍按其独立回执，不从浏览器修复推定通过。原费用/采用/unknown原ID/WIP保持。
 
 独立只读审阅确认，a98c74f4f12d942859db3fd7bdc19b5323024f13、9fb6329d27d1fd84dd1f87a9dd155ad8d53fd13b、71fddbc217fb56d70fcd99c1c45f98cf4f8636fa均为本次fresh origin/master da3ec35c6e32bd634a92d701a78d3833d2a6f0f5的祖先，对应普通merge分别为fef23b357c63af119114268d3427178e8a9094fc、04f853d4a10e45fe4ca99e6828da90118ab0dd33、99cf49797a1b16588167d32e21bb7ecf3c6a2452。12运行时与5测试共17路径，15个Git blob完全相同；auth-gate后到验证码UI与creative-team-center后到九项对话工具/schema未改原会话绑定。独立任务树已正常快进该主线，未重放旧发布包；源码签收不能替代当前运行就绪。
 
@@ -370,7 +372,7 @@ R04补门精确范围：原typed双类清理的dramacontext全包另实际3顶�
 
 03:12:31.025Z稳定原件为`C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/audit/static-v7-stability-20261029/report.json`，SHA `240a7b30c6dcc47ddcc2774cbd02bb722c1b3671ea20284cb5561f803c119dab`。本聊天独立读取该文件确认pass=true、restartCount=0、warmupMilliseconds=60583.218、independentStabilityMilliseconds=60343.215、samples=14、planSHA=e3453d1af8acd1df52083e614b21fe7e7855be812b76e72a3c7de0f69800fb92、sourceCommit=6d61511698ed及head140。稳定报告自身paidCalls/businessWrites均为0；后续账号/项目等新业务没有据此批准。今日新旧数据差异核对归维护者，未冒为本聊天执行DB查询。R02最新回执仍0 Run/请求/积分与0新unknown，正常工程导入尚待工具允许的入口；原6Run/25请求/7800积分批准不转借、不追加。
 
-## 2026年10月29日正式Tab恢复与会话隔离关口
+## 2026年10月29日正式Tab恢复与会话隔离关口（03:40历史阶段）
 
 2026-10-29，R-1023-07/R-1025-03同目标进度前进、有边界：R25通过受支持Chrome Tab接口修复了实际主站URL/独立窗口元数据、真实DOM读取和普通菜单操作；旧Native两次硬停止仅保历史，未修改安全策略。03:40:35.729Z的browser-repair-proof.json由R07只读peer核SHA命中，guest=false、registrationAllowed=false，不能据修复报匿名已就绪、已注册或业务通过。当前仍需保护既有共享登录会话，由唯一CLI维护者启动已审隔离QA入口后，再核guest与fresh before；本聊天不操作该入口，也不重复要求用户授权/开窗。R25双链仍未通过，保原请求ID、费用、采用及unknown；修复回执时R25仍0新账号/项目/Run/费用/DB/生命周期，本聊天持续0新增主站/DB/UI/模型。
 
