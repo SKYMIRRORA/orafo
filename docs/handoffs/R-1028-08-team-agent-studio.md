@@ -80,3 +80,5 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 轻量兼容包已封在 `C:/Users/qianye/.orafo/candidates/member-agent-ui-polish-20261029`，父包仍为 `585fca804c3c71166341b2b61a0bbe4e7420595523bdb98d19b0723eef269fba`。新 bundle-manifest SHA `c8f19bd75fba7d9ba03680ea41ab0ff6a25c0c77f495916bff67117a01eb551b`、release SHA `5d7a0ff5c519d22022b821cfed42307721b736849412936a76a6c3c73ef64b1a`。1055源只改8UI、1047父源逐字节保留，原api.d.ts与私有client保持；209 dist文件，整包1274文件。root独立复算manifest内1273项/60,326,151字节全部SHA与长度，另加manifest自身即整包，逐条核1047父源全部相同。兼容应用类型及2848模块独立构建均exit0；这份prepared父源不是未来actual基线，不得绕过维护方fresh比较。无Go/SQL复制或替换。
 
 独立5425直接预览封存的compatibility/dist（configFile:false、无API代理）再跑原严格5流程，5/5通过/13.7秒/0skip与retry；原未知请求、额外写入和pageErrors断言均保持，没有为私有源放宽fixture。日志 `.local/member-agent-ui/compat-browser.log`、JSON `compat-results.json`、截图 `compat-results/` 与canonical结果分列，测试由Playwright仅启停自有preview。sealed包保持原SHA，不为追加测试记录改写旧包。
+
+UI源码C为 `62d4c2048eb6f492955bfd6d198dfd812c638b66`，已正常push到 `refs/heads/codex/team-agent-studio-20261028` 并ls-remote精确同SHA。当前master并未由本任务改写；维护方的R02组合修复/发布继续，收到本UI任务ref与c8f19轻量候选后串行审合。后续回执记录D所在历史，不自引未来SHA；本机source push不等于主站或另一实体接收。

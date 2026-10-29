@@ -21,3 +21,5 @@ R-1028-01前阶段代码与验证已完成，GitHub原交付f27d3f98（核心51a
 最新源码C7e4040：已实际修复手动恢复在锁/认证等待内改未保存正文仍apply的空窗。同一旧r4真实两case正绿负红，新r5两绿/4843Web/213邻近/type/2850构建。改稿0apply且原Run/command/accepted和新稿不变，正控原apply一次；无真实provider/DB覆盖/费用。设计/操作细项与任务C已对齐，最终准确Actions按交付分支SHA读取；新141/页面仍遵守先当前维护的用户顺序。
 
 本批实际源码C7e4040与完整任务/设计/细项交付D=`2e4e4d809c57eeb53d64e99710baaf3570ed6fd7`已普通atomic推GitHub master及本任务分支，随后两ref ls-remote精确同SHA。D逐对象含同sourceCommit/handoff与测试/产品文件；本段其后收据登记delivery，不自引未来SHA。旧676/6338、a98/9fb/04、其他任务C-D和品牌e1/f4各留原历史。最终Source、Feature、Plan按本交付分支准确SHA对应Actions终态核验，未代签另一实体或共享页面，也不新增费用/模型/采用权限。
+
+2026-10-29 R08 UI source C=62d4c2048eb6f492955bfd6d198dfd812c638b66已正常推任务ref并准确回读；master按CLI协调另行串行整合，sealed c8f19包和canonical各5App已验，0本任务主站/数据库操作。
