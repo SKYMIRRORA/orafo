@@ -2,6 +2,66 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1028-08-ui-bundle-windows-path-verifier",
+      "timestamp": "2026-10-29T04:42:29.483Z",
+      "error_message": "Independent UI bundle verification initially rejected every path as outside root.",
+      "file": ".local/member-agent-ui/verify-ui-bundle.mjs",
+      "root_cause": "The helper compared path.resolve Windows backslashes against a slash-delimited literal root.",
+      "fix": "Normalize root and use path.relative traversal checks; rerun independently validates1273 manifest entries and1047 parent sources, all exact. Sealed candidate unchanged.",
+      "tags": [
+        "R-1028-08",
+        "verification",
+        "windows"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:42:29.483Z"
+    },
+    {
+      "id": "r1028-08-studio-command-cwd",
+      "error_message": "Cannot find module orafo/scripts/test-studio.mjs.",
+      "file": "web/scripts/test-studio.mjs",
+      "root_cause": "Root ran the existing workspace test with the repository root instead of web cwd.",
+      "fix": "Rerun the same script from web; corrected invocation passes and the failed original log is retained.",
+      "timestamp": "2026-10-29T04:35:28.281Z",
+      "tags": [
+        "R-1028-08",
+        "ui",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:35:28.281Z"
+    },
+    {
+      "id": "r1028-08-mobile-configuration-toolbar",
+      "error_message": "320px screenshots exposed overlap between the global assistant and Read version; raising the sticky bar to80px then obscured the first prompt lines.",
+      "file": "web/components/creative-team-center.tsx; web/components/creative-team-center.css",
+      "root_cause": "A bottom sticky multirow toolbar and the global floating assistant competed for the same narrow viewport; click geometry alone did not prove readable content.",
+      "fix": "Use compact top configuration actions with secondary operations in a native disclosure on narrow screens; verify real screenshots and exposed save/secondary controls plus readable prompt area.",
+      "timestamp": "2026-10-29T04:35:28.281Z",
+      "tags": [
+        "R-1028-08",
+        "ui",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:35:28.281Z"
+    },
+    {
+      "id": "r1028-08-member-composer-focus",
+      "error_message": "Member composer had no visible keyboard focus after textarea and shell focus styles cleared the native outline.",
+      "file": "web/components/agent-studio.css",
+      "root_cause": "Shared textarea focus removes outline while the member input-shell also removed border and shadow.",
+      "fix": "Add member-scoped focus-within outline, preserving shared personal assistant styles.",
+      "timestamp": "2026-10-29T04:35:28.281Z",
+      "tags": [
+        "R-1028-08",
+        "ui",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:35:28.281Z"
+    },
+    {
       "id": "capsule-short-line-skills-restore-20261028",
       "timestamp": "2026-10-28T07:45:00.000Z",
       "error_message": "用户说智能体描述太杂，要一句话，并把技能页还原成昨天的样子",

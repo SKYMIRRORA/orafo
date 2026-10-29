@@ -13099,7 +13099,7 @@
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 62,
+        "line": 70,
         "anchor": "## 本轮集成验收与权限边界"
       }
     },
@@ -13133,7 +13133,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 62,
+        "line": 70,
         "anchor": "## 本轮集成验收与权限边界"
       }
     },
@@ -13169,7 +13169,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 62,
+        "line": 70,
         "anchor": "## 本轮集成验收与权限边界"
       }
     },

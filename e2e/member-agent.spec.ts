@@ -12,6 +12,19 @@ type Head = { id: string; personaId: string; title: string; revision: number; cr
 type Turn = { id: string; historyOrder: string; text: string; createdAt: string; proposals: []; run: Record<string, unknown> };
 const studio = (page: Page) => page.locator('.agent-studio');
 
+async function exposedControl(page: Page, control: ReturnType<Page['locator']>) {
+  const geometry = await control.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+    return { x: box.x, y: box.y, right: box.right, bottom: box.bottom, width: box.width, height: box.height, viewportWidth: innerWidth, viewportHeight: innerHeight, exposed: at === element || !!at && element.contains(at) };
+  });
+  expect(geometry.x).toBeGreaterThanOrEqual(0);
+  expect(geometry.y).toBeGreaterThanOrEqual(0);
+  expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth + 1);
+  expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewportHeight + 1);
+  expect(geometry.exposed).toBe(true);
+}
+
 // Feature progress follows the explicit developer browser-session contract.
 function featureProgressResponse() {
   return { status: 'current', changedSources: [], snapshot: { generatedAt: clock, version: 'owned-feature-permission-fixture', modules: [], requirements: [], advances: [], changes: [], details: [], checks: [], sources: [] } };
@@ -122,6 +135,16 @@ test('team and agent directories open the same member workspace, with usable res
   expect(Math.max(...desktopNav.buttons) - Math.min(...desktopNav.buttons)).toBeLessThan(1);
   expect(desktopNav.scroll).toBeLessThanOrEqual(desktopNav.width + 1);
   await page.screenshot({ path: info.outputPath('team-directory-1440.png') });
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 760 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    const filters = page.locator('.tmd-filter-row select');
+    const boxes = await filters.evaluateAll(elements => elements.map(element => { const box = element.getBoundingClientRect(); return { y: box.y, height: box.height }; }));
+    expect(boxes).toHaveLength(2); expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2);
+    expect(boxes.every(box => box.height >= 44)).toBe(true);
+    await page.screenshot({ path: info.outputPath(`team-directory-${width}.png`) });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('searchbox', { name: '搜索团队成员', exact: true }).fill('episode_writer');
   await expect(page.locator('.tmd-member')).toHaveCount(1);
   await page.screenshot({ path: info.outputPath('team-directory-filtered-1440.png') });
@@ -131,24 +154,44 @@ test('team and agent directories open the same member workspace, with usable res
   await expect(studio(page).getByRole('textbox', { name: '专业系统提示词', exact: true })).toHaveValue(source.definition.professionalPrompt);
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: width === 1440 ? 1000 : 760 });
+    await studio(page).evaluate(element => { for (let parent = element.parentElement; parent; parent = parent.parentElement) parent.scrollTop = 0; window.scrollTo(0, 0); });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     if (width < 768) {
       const narrowNav = await developerNav.evaluate(element => ({ width: element.clientWidth, scroll: element.scrollWidth }));
       expect(narrowNav.scroll).toBeGreaterThan(narrowNav.width);
     }
     await page.screenshot({ path: info.outputPath(`member-prompt-${width}.png`) });
+    await exposedControl(page, studio(page).getByRole('button', { name: '保存新修订', exact: true }));
+    const more = studio(page).locator('.ct-more-actions > summary');
+    if (width < 601) await more.click();
+    for (const name of ['预览草稿装配', '读取版本']) await exposedControl(page, studio(page).getByRole('button', { name, exact: true }));
+    if (width < 601) await more.click();
+    expect(await studio(page).getByRole('textbox', { name: '专业系统提示词', exact: true }).evaluate(element => getComputedStyle(element).fontWeight)).toBe('400');
+    const promptBox = await studio(page).getByRole('textbox', { name: '专业系统提示词', exact: true }).boundingBox();
+    expect(promptBox!.y).toBeLessThan(width === 1440 ? 480 : 660);
+    expect(await studio(page).getByRole('textbox', { name: '专业系统提示词', exact: true }).evaluate(element => { const box=element.getBoundingClientRect(); const at=document.elementFromPoint(box.x+24,box.y+32); return (at===element || !!at && element.contains(at)) && Math.min(box.bottom,innerHeight)-Math.max(box.y,0)>=100; })).toBe(true);
+    await expect(studio(page).locator('.as-navigation > button[aria-current="page"]')).toHaveCount(1);
     await studio(page).getByRole('navigation', { name: '成员工作区' }).getByRole('button', { name: '工具', exact: true }).click();
     await expect(page.getByRole('checkbox', { name: '查找项目', exact: false })).toBeVisible();
     await page.screenshot({ path: info.outputPath(`member-tools-${width}.png`) });
     await studio(page).getByRole('navigation', { name: '成员工作区' }).getByRole('button', { name: '参数', exact: true }).click();
     await expect(page.getByRole('spinbutton', { name: '成员对话最多执行步数', exact: true })).toBeVisible();
+    await page.screenshot({ path: info.outputPath(`member-parameters-${width}.png`) });
+    await studio(page).getByRole('button', { name: '对话与历史', exact: true }).click();
+    const send = page.getByRole('button', { name: `发送给${source.name}`, exact: true });
+    await send.scrollIntoViewIfNeeded();
+    await exposedControl(page, send);
+    await page.screenshot({ path: info.outputPath(`member-conversation-${width}.png`) });
     await studio(page).getByRole('navigation', { name: '成员工作区' }).getByRole('button', { name: '提示词', exact: true }).click();
+    await studio(page).scrollIntoViewIfNeeded();
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole('button', { name: '全部团队成员', exact: true }).click();
   await expect(page.getByRole('searchbox', { name: '搜索团队成员' })).toHaveValue('episode_writer');
   await page.goto('/#developer/agents/episode_writer');
   await expect(studio(page).getByRole('textbox', { name: '专业系统提示词', exact: true })).toHaveValue(source.definition.professionalPrompt);
+  await page.getByRole('button', { name: '全部智能体', exact: true }).click();
+  await page.screenshot({ path: info.outputPath('agent-directory-1440.png') });
   expect(f.writes).toEqual([]); expect(f.unknown).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
 });
 

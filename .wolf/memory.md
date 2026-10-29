@@ -1732,3 +1732,9 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29 | R-1028-01 全面复核：严格输出/语义/点击源/晚ACK/typed历史先红后修；完整App两Run/PG/最终8时序及5112Web通过，CLI主线窗后交付 | 原R01交接及script setter files | 源码复核有边界；shared/品质/另一机待验 | ~audit |
 
 | 2026-10-29T04:38:44.350Z | R02固定2905最终源码组合3c334333：audio同Chrome原码2红/现5绿，type/Web5062+3oldskip/Studio/生产2874模块均0 | R02-main-acceptance、STATUS、原R1028-10唯一buglog、owned receipts | 历史Go/CLI不重冒，新源未部署/0模型；原CI付款阻断及全部stages保留 | 未统计 |
+
+| 2026-10-29 12:40 SGT | R-1028-08 UI继续，两目录和成员工作台/顶部保存/窄屏导航及焦点 | 8UI源+严格App | 4861Web/3原skip、type/build/Studio与5App及三宽视觉通过，用户认可和shared另验 | ~n/a |
+
+| 2026-10-29 12:52 SGT | R08正常合fresh36主线，保7UI/全局拆分/两项新权限App和同号文档 | R08 UI+main36 | 5062Web/3原skip、type2874/build/Studio及7严格App/三宽真图过；shared另窗 | ~n/a |
+
+| 2026-10-29 12:55 SGT | R08新版UI已normal atomic合main/任务ref并双ref精确回读86a369c232a2b718b792772bfbbfa26238613406 | c647同源UI与69文档 | 5062Web/7App及三宽通过，actual仍soleCLI独立窗 | ~n/a |

@@ -41,6 +41,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 - 2026-10-28，R-1026-09静态切换后复验：用户原话“切换好后再验证一下个人中心，打开主页面我看看”。19:10–19:12 SGT实际静态源b86af5fc998/release前缀f680b9e1、API6d61511698ed/head140；本人个人中心fresh reload仅刷新，2未绑定/2管理员未开放/2绑定禁用，404/reading/overflow均false、errors[]。同源主页已可见打开，生产JS index-D5S_ug_I.js及新headline正常；匿名代理/直连methods200双false、contacts401。不取Cookie/抓认证HTTP，不发真实码或写绑定/配置/logout/模型，生命周期仅CLI。首轮833/Vite、既有2b5及synthetic保持各自历史，不新号、不升全平台/真实外发；本次回执未来Git不预填。
 
+- 2026-10-28，R-1028-08视觉继续：用户要求再认真优化UI。成员工作台强化身份导航、配置与对话分区，两目录统一卡片层次；保原字段、保存/CAS、历史和运行，不改费用、采用或unknown。前版不当视觉已认可，本轮仍待评阅。
+
 - 2026-10-28，R-1028-08：团队和智能体共用成员详情，提示词/工具/参数、历史多轮对话与分步调用接真实岗位和原运行。会话固定 persona，不混小拍记忆；资源必须有适配器和当前授权，收费、采用和 unknown 仍守原门。视觉待评阅。
 
 - 2026-10-28，R-1028-01 发布顺序：设定器代码与本地验证已完成，GitHub master及任务分支已精确回读f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53。用户随后直接选择“先完成当前维护（推荐）”，因此先由唯一CLI维护人完成现有6d615/V6/124/R16/R25阶段，再串行本功能141与v2页面，不因Git合入强行增加当前SQL/按钮。原shared仍v1、7JPG字节保持，新建项目/Council确为用户本人操作并全保；未来窗口须fresh备份，不恢复09:03预演dump。
