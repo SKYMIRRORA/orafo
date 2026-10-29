@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { api, OrafoApiError, type Method } from '@/lib/orafo/http';
-import { archiveFacts, archiveHeadline, correctionLineage, reachLabel, memoryReach } from '@/lib/orafo/personal-archive';
+import { archiveFacts, archiveHeadline, correctionLineage, filterArchiveMemories, reachLabel, memoryReach } from '@/lib/orafo/personal-archive';
 import { memoryWriteConflictMessage } from '@/lib/orafo/personal-memory-write-error';
 import { usePersonalCommandJournal } from '@/lib/orafo/use-personal-command-journal';
 import { PersonalCommandNotSentError } from '@/lib/orafo/personal-command-journal';
@@ -43,6 +43,8 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  const setScope = (scope: MemoryEditor['scope']) => setMemoryEditor(current => ({ ...current, scope }));
  const setEditing = (editing: MemoryEditor['editing']) => setMemoryEditor(current => ({ ...current, editing }));
  const [forgetting, setForgetting] = useState<string | null>(null);
+ const [memoryQuery, setMemoryQuery] = useState('');
+ const [memoryStatus, setMemoryStatus] = useState<'all' | 'active' | 'inactive'>('all');
  const [notice, setNotice] = useState('');
  const [legacy, setLegacy] = useState<LegacyTask[] | null>(null);
  const [legacyError, setLegacyError] = useState('');
@@ -67,7 +69,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
   // unsaved text and its original CAS revision; only a real scope change resets it.
   if (changed) {
    submittedProfileId.current = null; submittedMemoryId.current = null; submittedMemoryEditors.current.clear();
-   setProfile(null); setName(''); setInstructions(''); setMemories([]); setMemoryEditor(emptyMemoryEditor()); setForgetting(null); setMemoryError(''); setMemoryReadError(''); setNotice(''); setLegacy(null); setLegacyError('');
+   setProfile(null); setName(''); setInstructions(''); setMemories([]); setMemoryEditor(emptyMemoryEditor()); setForgetting(null); setMemoryQuery(''); setMemoryStatus('all'); setMemoryError(''); setMemoryReadError(''); setNotice(''); setLegacy(null); setLegacyError('');
   }
   setProfileSaving(false); setMemorySaving(false);
   if (namespace && authoring.scopeKey) {
@@ -132,11 +134,13 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
  const profilePending = !authoring.canWrite;
  const memoryPending = !authoring.canWrite;
  const memoryBusy = memoriesLoading || !!memoryReadError || memorySaving || memoryPending;
+ const filteredMemories = filterArchiveMemories(memories, { query: memoryQuery, status: memoryStatus });
  const memoryGroups = [
-  { key: 'personal', title: '个人通用', items: memories.filter(item => !item.projectId) },
-  { key: 'current', title: '当前项目', items: memories.filter(item => !!item.projectId && item.projectId === projectId) },
-  { key: 'other', title: '指定项目', items: memories.filter(item => !!item.projectId && item.projectId !== projectId) },
+  { key: 'personal', title: '个人通用', items: filteredMemories.filter(item => !item.projectId) },
+  { key: 'current', title: '当前项目', items: filteredMemories.filter(item => !!item.projectId && item.projectId === projectId) },
+  { key: 'other', title: '指定项目', items: filteredMemories.filter(item => !!item.projectId && item.projectId !== projectId) },
  ].filter(group => group.items.length > 0);
+ const memoryFilteredOut = memories.length > 0 && filteredMemories.length === 0;
  const memoryKnown = !memoriesLoading && !memoryReadError;
  const searchableCount = memoryKnown ? memories.filter(item => memoryReach(item, projectId) === 'searchable').length : 0;
  const heldCount = memoryKnown ? memories.filter(item => memoryReach(item, projectId) === 'held').length : 0;
@@ -174,6 +178,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
   </section>
   {profileError && <div className="pa-error" role="alert"><span>{profileError}</span><button type="button" disabled={profileSaving || profileLoading} onClick={() => void loadProfile(epoch.current, profile === null)}><RotateCcw size={14} />重新读取</button></div>}
   <section className="pa-group" aria-label="个人记忆"><div className="pa-section-head"><h4>记下的 <span>{memoryKnown ? memories.length : '待读取'} / 256</span></h4><button type="button" disabled={memoriesLoading || memorySaving} onClick={() => void refreshMemories()}><RotateCcw size={13} />刷新</button></div>
+   {memoryKnown && memories.length > 0 && <div className="pa-memory-filter"><input aria-label="搜索个人记忆" placeholder="按正文搜索" maxLength={200} value={memoryQuery} onChange={event => setMemoryQuery(event.target.value)} disabled={memorySaving} /><select aria-label="记忆启用状态" value={memoryStatus} onChange={event => setMemoryStatus(event.target.value as 'all' | 'active' | 'inactive')} disabled={memorySaving}><option value="all">全部状态</option><option value="active">在用</option><option value="inactive">已停用</option></select></div>}
    <p className="pa-note">每条后面写着下一轮能不能检索到。个人通用跨项目。项目偏好只在打开那个项目时进入检索。</p>
    <form className="pa-memory-add pa-memory-editor" onSubmit={event => { event.preventDefault(); submitMemory(); }}>
     <textarea aria-label={editing ? '修改个人记忆' : '新增个人记忆'} maxLength={500} rows={2} value={memoryText} onChange={event => setMemoryText(event.target.value)} placeholder="例如，我偏好竖屏、自然光和克制的对白" disabled={memoryBusy} />
@@ -182,7 +187,7 @@ export function PersonalAgentSettings({ namespace, projectId, onOpenWorkspace }:
    </form>
    {memoryReadError && <div className="pa-error" role="alert"><span>{memoryReadError}</span><button type="button" disabled={memorySaving || memoriesLoading} onClick={() => void loadMemories(epoch.current)}>重新读取</button></div>}
    {memoryError && <div className="pa-error" role="alert"><span>{memoryError}</span><button type="button" disabled={memorySaving} onClick={() => void refreshMemories()}>重新读取</button></div>}
-   {memoriesLoading ? <p className="pa-empty" role="status">正在读取记忆…</p> : memories.length ? <div className="pa-memory-groups">{memoryGroups.map(group => <section key={group.key} className="pa-memory-group" aria-label={group.title}><h5>{group.title}</h5><ul className="pa-memories">{group.items.map(item => <li key={item.id} className={item.status === 'inactive' ? 'is-inactive' : ''}><div className="pa-memory-content"><p>{item.text}</p><small>{memoryKnown ? reachLabel(item, projectId) : '上次读到 · 当前状态待核对'} · 版本 {item.revision}{item.supersedesId ? ' · 更正记录' : ''}</small><div className="pa-memory-actions"><button type="button" disabled={memoryBusy} onClick={() => { setEditing({ id: item.id, correct: false }); setMemoryText(item.text); }}><Pencil size={13} />编辑</button><button type="button" disabled={memoryBusy || item.status !== 'active'} onClick={() => { setEditing({ id: item.id, correct: true }); setMemoryText(item.text); }}>更正并替代</button><button type="button" disabled={memoryBusy} onClick={() => void writeMemory({ method: 'PATCH', path: `/personal-agent/memories/${item.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: item.revision, status: item.status === 'active' ? 'inactive' : 'active' } })}>{item.status === 'active' ? '停用' : '启用'}</button><button type="button" disabled={memoryBusy} onClick={() => setForgetting(item.id)}><Trash2 size={13} />遗忘</button></div>{forgetting === item.id && <div className="pa-forget-confirm"><p>遗忘后会清除这条记忆，后续请求不再使用。</p><button type="button" disabled={memoryBusy} onClick={() => void writeMemory({ method: 'DELETE', path: `/personal-agent/memories/${item.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: item.revision } })}>确认遗忘</button><button type="button" disabled={memorySaving} onClick={() => setForgetting(null)}>保留</button></div>}</div></li>)}</ul></section>)}</div> : <p className="pa-empty">{memoryReadError ? '当前个人记忆尚未读出，不能判断是否为空。' : '还没有个人记忆。添加一条明确、长期适用的偏好即可。'}</p>}
+   {memoriesLoading ? <p className="pa-empty" role="status">正在读取记忆…</p> : memories.length ? <div className="pa-memory-groups">{memoryFilteredOut ? <p className="pa-empty">没有匹配的记忆。清空搜索或换一个状态再看。</p> : memoryGroups.map(group => <section key={group.key} className="pa-memory-group" aria-label={group.title}><h5>{group.title}</h5><ul className="pa-memories">{group.items.map(item => <li key={item.id} className={item.status === 'inactive' ? 'is-inactive' : ''}><div className="pa-memory-content"><p>{item.text}</p><small>{memoryKnown ? reachLabel(item, projectId) : '上次读到 · 当前状态待核对'} · 版本 {item.revision}{item.supersedesId ? ' · 更正记录' : ''}</small><div className="pa-memory-actions"><button type="button" disabled={memoryBusy} onClick={() => { setEditing({ id: item.id, correct: false }); setMemoryText(item.text); }}><Pencil size={13} />编辑</button><button type="button" disabled={memoryBusy || item.status !== 'active'} onClick={() => { setEditing({ id: item.id, correct: true }); setMemoryText(item.text); }}>更正并替代</button><button type="button" disabled={memoryBusy} onClick={() => void writeMemory({ method: 'PATCH', path: `/personal-agent/memories/${item.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: item.revision, status: item.status === 'active' ? 'inactive' : 'active' } })}>{item.status === 'active' ? '停用' : '启用'}</button><button type="button" disabled={memoryBusy} onClick={() => setForgetting(item.id)}><Trash2 size={13} />遗忘</button></div>{forgetting === item.id && <div className="pa-forget-confirm"><p>遗忘后会清除这条记忆，后续请求不再使用。</p><button type="button" disabled={memoryBusy} onClick={() => void writeMemory({ method: 'DELETE', path: `/personal-agent/memories/${item.id}`, body: { messageId: crypto.randomUUID(), expectedRevision: item.revision } })}>确认遗忘</button><button type="button" disabled={memorySaving} onClick={() => setForgetting(null)}>保留</button></div>}</div></li>)}</ul></section>)}</div> : <p className="pa-empty">{memoryReadError ? '当前个人记忆尚未读出，不能判断是否为空。' : '还没有个人记忆。添加一条明确、长期适用的偏好即可。'}</p>}
   </section>
   <details className="pa-section pa-legacy" onToggle={event => { if (event.currentTarget.open) void readLegacy(); }}><summary>旧版请求记录 · 只读</summary><p className="pa-note">保留先前请求与回复。这些旧记录不代表当前执行状态；新任务请在个人智能体中查看。</p>{legacyError && <p className="pa-note">{legacyError}</p>}{legacy?.length ? <ul className="pa-tasks">{[...legacy].reverse().map(task => <li key={task.id}><small>{task.projectTitle || '工作室'}</small><p className="pa-task-instruction">{task.instruction}</p><p className="pa-task-reply">{task.reply}</p></li>)}</ul> : legacy && <p className="pa-empty">没有旧版记录。</p>}</details>
   {notice && <p className="pa-notice" role="status">{notice}</p>}

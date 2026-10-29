@@ -35,6 +35,21 @@ export function correctionLineage(memories: ArchiveMemory[]) {
   }));
 }
 
+export type ArchiveMemoryFilter = { query?: string; status?: 'all' | 'active' | 'inactive' | 'deleted' };
+
+/** Client-side list filter for the memory panel. The query matches the visible
+ * body text case-insensitively; the status facet keeps the original grouping.
+ * It never changes what the next turn can retrieve. */
+export function filterArchiveMemories(memories: ArchiveMemory[], filter: ArchiveMemoryFilter = {}): ArchiveMemory[] {
+  const query = (filter.query ?? '').trim().toLowerCase();
+  const status = filter.status ?? 'all';
+  return memories.filter(item => {
+    if (status !== 'all' && item.status !== status) return false;
+    if (query && !item.text.toLowerCase().includes(query)) return false;
+    return true;
+  });
+}
+
 export function archiveHeadline(state: 'loading' | 'error' | 'ready', searchable: number) {
   if (state === 'loading') return '正在读取已经记下的内容。';
   if (state === 'error') return '记下的内容还没有读出来。可以重试，不会把它当成没有偏好。';

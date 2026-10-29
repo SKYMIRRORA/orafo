@@ -25,6 +25,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-29，R-1029-03智能体模块全面分析：用户要求把智能体涉及模块全面分析——哪里没实现全、做得不够好、怎么改，并梳理文档。已逐模块盘点并分列「没实现全/实现得不够好」，P0–P2改进路线与后端/前端代码质量清单见[智能体模块全面分析](docs/design/2026-10-29-智能体模块全面分析.md)。文档是只读盘点：不改任何模块五档、不实施改进、不扩权限；共享部署/迁移/发布仍唯一CLI，付费模型、支付渠道、视觉认可与另一机ACK按原门，费用/采用/unknown原ID不改；后续实施任何一条仍先红后绿、隔离验证、同次登记台账并实际Git交付双ref回读。
 
+- 2026-10-29，R-1029-03进度前进（按文档全面开发第一批）：用户要求按分析文档全面开发并更新上线。独立工作树codex/agent-full-dev-20261029逐项先红后绿：后端catalog缓存/独立副本、Session布尔失败关闭、命名常量、记忆意图否定防护、decide显式化+PreserveToolCallOrder、白名单单源+漂移测试、实验CostStatus结算投影、Meter收口事件+worker只读DriftLoop、ReviewerRoleID注明仅目录元数据；前端hooks笔记持久化+助手PreToolUse/PostToolUse、个人记忆筛选、智囊团草稿刷新保留与历史筛选、常青灵感标注。验证全Go构建/受影响包测试、Web5223/3skip+Studio+类型通过。仍停：experiments工作台、/runtime/tools动态目录、import-legacy、member白名单单源；共享部署/迁移/发布、141–145迁移、设定器真实生成仍唯一CLI窗口，付费模型/支付渠道/视觉/另一机ACK按原门，费用/采用/unknown原ID不改；本聊天0主站HTTP/SQL/启停/模型。
+
 - 2026-10-29，R-1029-02全面开发完整：用户要求把缺失、做得不够好的部分全面开发完整。执行队列＝[页面设计审计](docs/design/2026-10-28-page-design-audit.md)64项剩余P1后P2＋[未完成任务总交接](docs/handoffs/2026-10-24-unfinished-tasks.md)32组；逐项先红后绿、隔离验证、同次登记台账并实际Git交付双ref回读；共享部署/迁移/发布仍唯一CLI，付费模型、支付渠道、视觉认可与另一机ACK按原门，费用/采用/unknown原ID不改；不得以文档、检查或静态disabled冒充已开发。
 
 - 2026-10-29，R-1028-01当前入口与兼容边界：soleCLI最新compact快照报告约19:10 SGT当前API又换为954163，已向人类核实际启动入口，尚无启动者归因答案；root未新HTTP/GUI独验，不能称R2自发故障或自动回退。R2 10:58/11:00 durable绿仅属各自历史窗口；a0e637/486e离线候选原字节验证仍有效，但仅针对固定CF124+7fc，不证明当前954兼容、不得直接apply，继续排队等待soleCLI统一入口和fresh配套窗口。本候选Git已正常推送并双ref exact回读a58172c9，本聊天0runtime动作，不重复向用户追问同一题。

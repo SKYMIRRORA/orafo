@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PERSONAL_MEMORY_SEARCH_LIMIT, archiveFacts, archiveHeadline, correctionLineage, memoryReach, reachLabel, turnMemoryNote, type ArchiveMemory } from './personal-archive';
+import { PERSONAL_MEMORY_SEARCH_LIMIT, archiveFacts, archiveHeadline, correctionLineage, filterArchiveMemories, memoryReach, reachLabel, turnMemoryNote, type ArchiveMemory } from './personal-archive';
 
 const memory = (patch: Partial<ArchiveMemory> & Pick<ArchiveMemory, 'id'>): ArchiveMemory => ({
   text: patch.id, status: 'active', revision: 1, ...patch,
@@ -27,6 +27,19 @@ describe('personal archive reach', () => {
     expect(correctionLineage([previous, current])).toEqual([{ current, previous }]);
     expect(correctionLineage([memory({ id: 'orphan', supersedesId: 'missing' })])[0].previous).toBeUndefined();
     expect(correctionLineage([memory({ id: 'plain' })])).toEqual([]);
+  });
+  it('filters the panel list by body text and status without touching retrieval reach', () => {
+    const own = memory({ id: 'own', text: '偏好竖屏与自然光' });
+    const here = memory({ id: 'here', projectId: project, text: '这个项目克制对白' });
+    const paused = memory({ id: 'paused', text: '不再用横屏', status: 'inactive' });
+    const all = [own, here, paused];
+    expect(filterArchiveMemories(all)).toEqual(all);
+    expect(filterArchiveMemories(all, { query: '自然光' })).toEqual([own]);
+    expect(filterArchiveMemories(all, { query: '对白' })).toEqual([here]);
+    expect(filterArchiveMemories(all, { query: '自然光', status: 'inactive' })).toEqual([]);
+    expect(filterArchiveMemories(all, { status: 'inactive' })).toEqual([paused]);
+    expect(filterArchiveMemories(all, { query: '  克制  ' })).toEqual([here]);
+    expect(filterArchiveMemories([], { query: '任意' })).toEqual([]);
   });
   it('states the profile, the eight-item search, and the off switch', () => {
     expect(PERSONAL_MEMORY_SEARCH_LIMIT).toBe(8);

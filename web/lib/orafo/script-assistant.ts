@@ -318,6 +318,7 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       if (signal.aborted) throw abortError();
       dispatched = true;
       try {
+        if (!resuming) noteHook("PreToolUse", "剧本助手 Run", "工具");
         current = await api.request<RunRow>("POST", "/runtime/runs", {
           id, projectId: project.id, ...(input.branchId ? { branchId: input.branchId } : {}), targetObjectId: project.script.id, goal,
           ...(input.nodeConversation ? { nodeConversation: { ...input.nodeConversation, instruction, creativeMode: input.mode, section, ...(input.task ? { task: input.task } : {}) } } : {}),
@@ -352,9 +353,11 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
     if (signal.aborted) throw abortError();
     if (current.state === "cancelled") throw abortError();
     if (current.state !== "succeeded") {
+      noteHook("PostToolUseFailure", "剧本助手 Run", "工具");
       const code = /^([A-Z_0-9]+)(?::|$)/.exec(current.reason ?? "")?.[1] ?? "";
       throw failure(new OrafoApiError(400, { code, message: "" }));
     }
+    noteHook("PostToolUse", "剧本助手 Run", "工具");
     const typedSetter = typedScriptSetterRun(current);
     const reply = parseReply(current.result?.text ?? "", typedSetter);
     const guarded = typedSetter ? reply : requestsDocumentEdit(instruction)

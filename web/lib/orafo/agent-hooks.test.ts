@@ -5,9 +5,11 @@ import { HooksSettings } from "@/components/hooks-settings";
 import {
   ACTIVE_HOOKS,
   DORMANT_HOOKS,
+  getHookSnapshot,
   hookEnablementLabel,
   isHookEnabled,
   noteHook,
+  resyncHooksFromStorage,
   setHookEnabled,
   setHooksDisabled,
   useHookStore,
@@ -74,5 +76,35 @@ describe("hook enablement", () => {
     expect(noteHook("Notification", "agent_needs_input", "对话")).toBe(true);
     expect(() => setHookEnabled("Stop", false)).not.toThrow();
     expect(isHookEnabled("Stop")).toBe(true);
+  });
+
+  it("keeps hook notes after a refresh re-injects the same storage", () => {
+    const values = new Map<string, string>();
+    const store = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); } };
+    useHookStore(store);
+    expect(noteHook("UserPromptSubmit", "刷新前的一条", "对话")).toBe(true);
+    useHookStore(store);
+    expect(getHookSnapshot().notes.some(note => note.detail === "刷新前的一条")).toBe(true);
+  });
+
+  it("rejects corrupt persisted notes without losing enablement", () => {
+    const values = new Map<string, string>();
+    values.set("orafo:hooks:notes", "[{\"broken\":true}]");
+    useHookStore({ getItem: key => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); } });
+    expect(hookEnablementLabel()).toBe("10 项启用");
+    expect(getHookSnapshot().notes).toEqual([]);
+    expect(noteHook("Stop", "正常的一条", "对话")).toBe(true);
+    expect(getHookSnapshot().notes[0].detail).toBe("正常的一条");
+  });
+
+  it("syncs notes and enablement from another tab through the storage event handler", () => {
+    const values = new Map<string, string>();
+    useHookStore({ getItem: key => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); } });
+    setHookEnabled("Stop", false);
+    values.set("orafo:hooks", JSON.stringify({ version: 1, disableAllHooks: false, enabled: { Stop: true } }));
+    values.set("orafo:hooks:notes", JSON.stringify([{ event: "Stop", detail: "另一标签的记录", surface: "对话", at: 1 }]));
+    resyncHooksFromStorage();
+    expect(isHookEnabled("Stop")).toBe(true);
+    expect(getHookSnapshot().notes.some(note => note.detail === "另一标签的记录")).toBe(true);
   });
 });
