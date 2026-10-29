@@ -72,7 +72,7 @@ function bodyFreeDramaOperation(operation: DramaOperation): DramaOperation {
 export const dramaBudget = { maxSteps: 3, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 4096, maxDurationSeconds: 900 } as const;
 export const dramaLimits = { inputTokenLimit: 200000, outputTokenLimit: dramaBudget.maxOutputTokens, maxModelSteps: dramaBudget.maxSteps, maxToolCalls: 8, maxContextBytes: 1000000, maxContextItems: 16, maxObservationFrames: 0, maxAudioSeconds: 0, deadlineMs: dramaBudget.maxDurationSeconds * 1000, maxSchemaRepairRounds: 0, maxSemanticReworkRounds: 1 } as const;
 export const dramaDirectorBudget = { ...dramaBudget, maxSteps: 6 } as const;
-export const dramaTaskBudget = (type: string, writingPlan = false) => type.startsWith("shot.") || writingPlan ? dramaDirectorBudget : type.startsWith('professional.') ? { ...dramaBudget, maxSteps: 4 } : dramaBudget;
+export const dramaTaskBudget = (type: string, writingPlan = false) => type.startsWith("shot.") || type === 'episode.revise' && writingPlan ? dramaDirectorBudget : type.startsWith('professional.') ? { ...dramaBudget, maxSteps: 4 } : dramaBudget;
 const preparePolicyLimitsSchema = z.object({ inputTokenLimit: z.number().int().nonnegative(), outputTokenLimit: z.number().int().nonnegative(), maxModelSteps: z.number().int().nonnegative(), maxToolCalls: z.number().int().nonnegative(), maxContextBytes: z.number().int().nonnegative(), maxContextItems: z.number().int().nonnegative(), maxObservationFrames: z.literal(0), maxAudioSeconds: z.literal(0), deadlineMs: z.number().int().nonnegative(), maxSchemaRepairRounds: z.literal(0), maxSemanticReworkRounds: z.number().int().nonnegative() }).strict();
 const definitionRefSchema = z.object({ kind: z.string(), id: z.string().min(1), revision: z.number().int().positive(), digest });
 const preparePolicySchema = z.object({ projectId: uuid, branchId: uuid, targetObjectId: uuid, taskType: z.enum(["episode.draft", "episode.revise", "script.audit", "script.recheck", "shot.plan", "shot.revise", "professional.episode_writer", "professional.script_reviewer"]), roleId: z.string().min(1), roleRevision: z.number().int().positive(), available: z.boolean(), availabilityReason: z.string().optional(), policyDigest: digest, definitionSource: z.enum(["legacy_builtin", "creative_team"]), definitionRef: definitionRefSchema.optional(), recipeRef: definitionRefSchema.optional(), memberName: z.string().optional(), model: z.string().optional(), configurationId: z.string().optional(), limits: preparePolicyLimitsSchema, memoryPolicy: projectMemoryPolicySchema.optional(), knowledgePolicy: projectKnowledgePolicySchema.optional() }).strict();
@@ -391,7 +391,7 @@ export class DramaProductionClient {
     if (operation.request.expectedPolicyDigest !== undefined) {
       const policy = this.checkPreparePolicy(raw.preparationPolicy, operation.request.taskType as DramaWorkflowTaskType);
       if (policy.policyDigest !== operation.request.expectedPolicyDigest || raw.request.expectedPolicyDigest !== policy.policyDigest || raw.roleId !== policy.roleId) throw mismatch();
-      const execution = dramaExecutionForPolicy(policy, !!writingPlan);
+      const execution = dramaExecutionForPolicy(policy, policy.taskType === 'episode.revise' && !!writingPlan);
       if (Object.entries(execution.limits).some(([key, value]) => !record(raw.request) || !record(raw.request.limits) || raw.request.limits[key] !== value) || Object.entries(execution.budget).some(([key, value]) => !record(raw.request) || !record(raw.request.budget) || raw.request.budget[key] !== value)) throw invalid();
     }
     return { ...raw, ...(memorySelections?.success ? { memorySelections: memorySelections.data } : {}), ...(knowledgeSelections?.success ? { knowledgeSelections: knowledgeSelections.data } : {}) } as unknown as DramaPrepared;
@@ -434,7 +434,7 @@ export class DramaProductionClient {
       if (admission.kind !== "admit" || admission.state !== "accepted" || !admission.receipt || admission.receipt.planId !== plan.id) continue;
       const prepare = operations.find(value => value.id === admission.request.prepareCommandId && value.kind === "prepare");
       if (!prepare) continue;
-      const originalContext = prepare.request.writingPlanContext ?? prepare.receipt?.writingPlanContext;
+      const originalContext = prepare.request.taskType === 'episode.revise' ? prepare.request.writingPlanContext ?? prepare.receipt?.writingPlanContext : undefined;
       const context = originalContext ? writingPlanContextSchema.safeParse(originalContext) : null;
       if (context && !context.success) throw mismatch();
       const purpose = context?.success ? 'reviewed_writing_plan_v1' : 'candidate_for_review';

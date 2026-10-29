@@ -68,6 +68,7 @@
 .drama-professional li { margin: 16px 0; line-height: 1.85; }
 .drama-professional code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .drama-professional-actions > button { margin: 0 8px 8px 0; }
+.drama-professional-actions select { width: 100%; min-width: 0; max-width: 100%; }
 @media (max-width: 740px) {
  .drama-rework-dialog { inset: 0; width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
  .drama-workspace-header, .drama-workspace-toolbar, .drama-operation { padding: 14px 16px; }

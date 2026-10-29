@@ -1,0 +1,13 @@
+import path from 'node:path';
+import { mkdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
+import react from '@vitejs/plugin-react';
+const checkout = fileURLToPath(new URL('..', import.meta.url));
+const allowed = path.join(checkout, '.local/r1026-02-integration/phase11-main-2905');
+const owned = path.resolve(process.env.ORAFO_ASSET_PREVIEW_RETRY_ROOT ?? path.join(allowed, 'audio-retry-red'));
+if (path.dirname(owned) !== allowed || !/^audio-retry-(red|green)$/.test(path.basename(owned))) throw new Error('Asset retry output must be an owned phase11 red/green directory');
+await mkdir(path.join(owned, 'tmp'), { recursive: true });
+process.env.TEMP = process.env.TMP = path.join(owned, 'tmp');
+process.chdir(owned);
+await build({ configFile: false, configLoader: 'runner', envDir: false, root: checkout, cacheDir: path.join(owned, 'vite-cache'), plugins: [react()], resolve: { alias: { '@': path.join(checkout, 'web') } }, css: { postcss: path.join(checkout, 'web') }, define: { 'import.meta.env.VITE_ORAFO_DEV_AUTO_LOGIN': JSON.stringify('false') }, build: { outDir: path.join(owned, 'dist'), emptyOutDir: true, rollupOptions: { input: path.join(checkout, 'e2e/asset-preview-retry.html') } } });
