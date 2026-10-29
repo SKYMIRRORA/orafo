@@ -123,6 +123,34 @@ R-1026-02 源码集成接续：在独立 `writing-main-integration-20261028` 工
 
 03:12Z R14新恢复已实际验稳，下面10-28的R2在线仅属历史：R2在10-28 13:54:45出现process-snapshot已完成exit1/stderr431（仅hash留存，根因unknown），13:55:00 cleanupFailed；今早5173/8790确实拒连。原statecef766/lockbd7db/events628775完整保留，未清锁或重用nonce。新鲜全CIM746/8PS可读、旧五PID及递归子树/监督器helper/5173、5174、8790均空，absence4b466f；03:06:55完整359/124/17426 capturee6aedc，原194条人工归属记录/14未决全字段保持、Run164/Attempt204/Hold182/Slice190/ProviderUsage193整表不变。新增3项目19commands1grant全部保留，操作者用途不冒认。新V7e37c仅数字provider过滤/dense校验/helperPID诊断，111/111/0skip且R02独立peer，无旧exit1根因已修承诺。单次显式新control-static-v7-20261029/plane345/controllercc998，Sup10984/run678bf445/API91356/worker81244/Web68660，产品6d/静态b86/env7ca/124/head140原样；60.583s暖机+独立60.343s/14样本/attempt1 restart0报告240a7b30通过。业务顺序R25先、R02后；R25原生UI因URL不可可靠识别被工具停，用户现已亲自在无痕窗打开匿名登录页，待其工具fresh验证→本root fresh before→两新owner/唯一seat。R02上传仍硬门，现成JSON导入只建text，不能替代四typed块canonical；0导入/定义/收费，不绕安全策略。全局817包保持；6项文档/目录检查exit0，plan:check仍7未审分支阻断/23提醒，不冒治理全绿。
 
+2026-10-29 10:59Z，R-1018-14真实qv3已唯一启动：PowerShell 7 PID86200，birth2026-10-29T10:59:34.4567540Z，run47190ae1；10:59:41实际日志为credential_prompt/safenode awaiting_password，新invite正常verified，accept尚无、paid0。FREEZE为6c200a052636862802a1daf4257961326d3be10dcd19404765bd36c8c3e4de12，41pins/24files，原4592/c102源码保持。此为等待本人正常密码输入的现场，不是登录或加入成功，不读/写认证正文，不以文档加等待闸。
+
+当前受控主站仍为10:53 R2 run73ca/sup89316/API95064/worker99516/Web5996、cfcb/124+固定7fc，8cb3实际独立稳定；root旧MCP缓存4545/min10与新CLI/e9c2分列。专业收费/原稿CAS仍待，后续root沿此真实提示接续，不等待本次文档。
+
+## 10:53及更早检查点（qv3 FREEZE随后已实际建立）
+
+2026-10-29 10:53:26Z，R-1018-14当前已恢复并独立验稳：新V8 r2 run73ca9350-dd22-4266-a9bf-738f6b88cf42，sup89316/API95064/worker99516/Web5996，cfcb67c9/124/head140与固定7fc静态（release723/currentd2ed）。先60.4175秒暖机，再独立60.2293秒/14样本，restartCount0，报告8cb3ff9ea47f289b72313715e0c55518c648ba0a1f7f5236416d5681ffbf5e65；计划eec5ea3f。10:37失败窗口、10:41归因和之前f559均保历史，不能互代。
+
+现有MCP宿主边界已实测：root当前mcp__orafo的orafo_operation_schema full仍给post.auth.login旧inline password.minLength10，compact catalogSourceSHA256为4545eab9cc58332508cc37218bdb7dc8800946007785863dd29fb0ba35cb05d0；这是offline目录缓存证据，不能据此判断当前cfcb API仍旧。94749c新全局文件及e9c2新launcher9/57/817/24边界证明保持，root用新CLI正规登录不受旧宿主合同影响；其他既有连接是否刷新未逐项验；本次离线检查未重连或终止现有宿主。
+
+本检查点paid0，qQA/qv3未FREEZE及实际专业/原稿CAS待接；00aa/129c/e0ef/2f81保护与分项资格保持。只读文档回执没有启停、HTTP、SQL、模型、提交、push或features构建。
+
+## 10:41及更早检查点（后续恢复不覆盖原故障事实）
+
+2026-10-29 10:41Z归因更新（R-1018-14）：用户对call_92a1b3b1abf34f1ab4e5ef23024faa11直接回复“是，我刚手动启动了”，确认18:36的新main进程为本人手动启动。原受控组10:36的非请求退出、V8 failed/restart2和Web清理事实仍保留，不当已证明的V8自发缺陷；其具体退出机制未据此证实。当前8790为旧main.local/sse-bin的6b0baa02cbaa dirty/head140，5173仍空。新control-legacy-auth-v8-r2-20261029只暂存原34文件同字节，pending de637已核、尚0spawn，不提前记在线。
+
+18:36之后fresh capture为10:41:51、359/124/17980行，物理SHA ac58cd75b6f3ccba7485f15a436d684b7dd0d0a968decc43af15a98143f06a71；只读核原件未发HTTP/SQL。paid0/qv3未FREEZE，等待root实际新组回执，不新增等待闸。下条10:37来源待核是当时记录，现已由本人确认前进。
+
+2026-10-29 10:37Z，R-1018-14当前故障：本次cfcb受控组API34744/worker64472于10:36:22非请求退出（exit4294967295、stopRequested=false），V8随后failed/restartCount2并正常清理Web88080，5173为空。后出现的8790 API67032/worker102672来自主目录.local/sse-bin，parent63012已消失，来源仍待root核实，不当本次恢复在线、不接管。10:27的f559零重启只属原稳定窗口；paid=0，新qQA会话/qv3 FREEZE与专业收费链及原稿CAS仍待，原14未决/unknown保持原ID。
+
+本轮分项已完成：94749c全局安装与e9c2原launcher9/57/817/24边界保持，现存host cache未证；cfcb原124/head140的两官方owned live2/2零skip/真实exit0，报告2f81，源09ece前后同，9自有容器/卷独立缺席、4端口free及本次目录进程匹配0行。08:55快照359表/124/17936行/6序列以原bootstrap全角色成员无过滤还原00aa；129c四clone均停止、卷保留，主库0修写/0迁移；e0ef另备1116源/248媒体且原245全同。qQA owner1/editor0/q未加入、原yufeng月600000，qv3未FREEZE、paid0；root继续核新进程来源与恢复，不加新等待闸。旧94749c安装内容及所有红/skip下段保来源时点。
+
+## 09:02及更早检查点（以下在线描述仅原时点）
+
+全局认证兼容包94749c已实际安装（2026-10-29T09:02:15.174Z，R-1018-14）：root已唯一执行安装，15c485ab78d1b08ce1ad08ed7d783956cf529691b614ec5d84245e62f5c89059，22文件核对通过，networkAttempts=actualNetworkCalls=0；fresh备份584文件manifest4d4f8643。安装回执SHA94749c4ceb10b304404dc9695b608eca70da82c7b7b43d4b0d04df8e58faa3f2。独立actual原launcher新stdio已9工具/57工作流/817接口/24认证边界/35响应/EOF0/stderr0，22包/555依赖/7保护文件前后及备份哈希保持，最终报告e9c2e178316c582197ab9ea09956f383c8770779acb9aaeb22d9875c771d45e7。仅新进程证明，既有Claude/Codex宿主缓存未证明刷新。API仍用户手启6d/124，尚未切cfcb；新v8仅34文件持久staging，source46f575/137真过、root审查2abf1025、不冒旧51332原因已查。固定本次窗口cfcb+7fc三auth静态+新CLI+V8，R09 setter普通draft最小补丁放下一窄窗，避免延后专业首writer。fresh dump/owned restore仍在修验，未恢复主库。v3仅离线资格，真实qQA/专业/采用仍零调用并待新build稳定。
+
+合包源码补验：四文件已窄合，本树六份代码Gitblob逐项等于cfcb；合后Web38/38零skip、完整同tsconfig类型检查、Go纯管理OpenAPI1/1零skip、API与worker编译均实际exit0。初次缺web层zod的typecheck exit2保留，只修ignored只读依赖overlay，不改产品tsconfig。合包FINAL SHA804021f9db3bf07d03ea5b479bfde3d3413d2f75f1cef506c095b1f4441df678；原真实PG42与管理13仍属作者同源证据，不冒本树重跑。文档断链检查通过；首features检查因新增进度文字使投影过期而失败，正规重生后检查通过，plan仅结构检查通过不冒动态治理全绿。
+
 合包源码补验：四文件已窄合，本树六份代码Gitblob逐项等于cfcb；合后Web38/38零skip、完整同tsconfig类型检查、Go纯管理OpenAPI1/1零skip、API与worker编译均实际exit0。初次缺web层zod的typecheck exit2保留，只修ignored只读依赖overlay，不改产品tsconfig。合包FINAL SHA804021f9db3bf07d03ea5b479bfde3d3413d2f75f1cef506c095b1f4441df678；原真实PG42与管理13仍属作者同源证据，不冒本树重跑。文档断链检查通过；首features检查因新增进度文字使投影过期而失败，正规重生后检查通过，plan仅结构检查通过不冒动态治理全绿。
 
 08:30Z既有账号兼容与手动恢复接续：2026-10-29，R-1018-14进度前进：用户确认既有qianye密码少于10字符，已有账号邀请兼容缺陷已由原红例证实；existing明确模式允许原1..72 UTF-8字节，新账号及省略模式仍10..72，原bcrypt/限流/事务/席位保持。cfcb候选真实HTTP/PG42与Web38零skip，CLI12专项及399普通通过/4条件skip，817合同仅login/accept两项语义变化；新增auth/invitations token回显防护保业务lease proof。以上尚为源码验收，未冒新全局包/API已上线。原f55邀请已唯一正规DELETE并GET核revoked/q未加入，旧安全终端关闭；实际v2提前退出原因未知，v3合成22项不当真实登录成功。用户另确认16:00由本人手动启动59252/32908/45080，现6d/head140和R09静态49f响应，旧V7 failed仍保；下一新控制窗口重新绑定现行静态，不重启旧HTML1ff计划。原14/费用/人类14:05节点改删保留，专业付费/原稿CAS和新团队UI另验，仍有边界。
