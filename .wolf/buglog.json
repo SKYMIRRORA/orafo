@@ -26000,7 +26000,7 @@
       "error_message": "typed-v2弹窗显示设定服务暂未就绪，配置账号GET设定目录404。",
       "file": "web/components/canvas/script-setter-workspace.tsx / actual platform binding",
       "root_cause": "手启Vite加载新UI，actual6d/head140旧API不存在v2/catalog路由；匿名401来自认证边界，SPAfallback200HTML也非发布metadata。catalog本身无SQL读取，不能单迁141补路由。",
-      "fix": "已交唯一CLI按原窗口保全源码/WIP/媒体后恢复配套固定API/static；本轮只读诊断，未自行发布/启停/迁库或代生成，actual恢复未验。",
+      "fix": "已交唯一CLI按原窗口保全源码/WIP/媒体后恢复配套固定API/static；本轮只读诊断，未自行发布/启停/迁库或代生成，actual恢复未验。 配套CF/7fc曾在10:30–33独立实页通过；后18:36手启实例替换导致控制组失败，当前依新失稳回执，不将旧ready冒当前稳定。",
       "tags": [
         "R-1028-01",
         "runtime-compatibility",
@@ -26010,7 +26010,39 @@
       ],
       "timestamp": "2026-10-29T09:46:10.389Z",
       "occurrences": 1,
-      "last_seen": "2026-10-29T09:46:10.389Z"
+      "last_seen": "2026-10-29T10:48:53.109Z"
+    },
+    {
+      "id": "script-setter-post-ready-developer-replacement-20261029",
+      "error_message": "匹配CF/7fc故障前GUI通过后，API/worker非主动退出、8790端口占用，V8最终failed。",
+      "file": "control-legacy-auth-v8-20261029/supervisor-state.json",
+      "root_cause": "维护方报告用户18:36再次手启开发实例，main.local/sse-bin的6b dirty/head140替换cfcb；不归为V8自发错误。具体启动入口衔接尚待维护方核实。",
+      "fix": "暂停稳定验收/进一步HTTP，由soleCLI保数据与新进程后以同字节CF/7fc新control-dir独立恢复并处理入口；本轮不启停或重派模型，旧f559/GUI通过仅留历史。 后续同字节R2已恢复，代理10:58/根11:00仅durable独核fresh running/attempt1/r0，plan eec5/report8cb3/strictfe303/current7fc全匹配；只签持久证据，不冒新GUI/HTTP或冷启，入口衔接仍跟进。",
+      "tags": [
+        "R-1028-01",
+        "runtime-ownership",
+        "operator-reported-attribution",
+        "restored-durable-evidence",
+        "startup-entry-followup"
+      ],
+      "timestamp": "2026-10-29T10:48:53.109Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:02:47.943Z"
+    },
+    {
+      "id": "script-setter-union-package-metadata-export-20261029",
+      "timestamp": "2026-10-29T11:22:05.801Z",
+      "error_message": "ERR_PACKAGE_PATH_NOT_EXPORTED for @vitejs/plugin-react/package.json during offline finalize metadata read",
+      "file": ".local/script-setter-authfix-submit-20261029/finalize.mjs",
+      "root_cause": "Plugin package exports omits package.json; resolving that subpath fails after successful build.",
+      "fix": "Read metadata from the frozen dependency overlay absolute path. Preserve the identical already-written dist seal and initial exit1; final finalize exit0 without source edit or rebuild.",
+      "tags": [
+        "R-1028-01",
+        "offline-candidate",
+        "metadata-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:22:05.802Z"
     }
   ]
 }

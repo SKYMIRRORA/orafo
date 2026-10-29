@@ -1,3 +1,5 @@
+- [2026-10-29 R01 auth+submit union] Later disjoint auth fixes must be preserved by basing the new static candidate on the current sealed1047 source, then replay only final two submit raw pins. Current223 files means222 nonHTML/115assets; old114 belongs previous release. Recipe support is copied raw; package exports can block package.json resolution, so read metadata only from the sealed dependency overlay. Offline type/build and immutable source/dist closure do not authorize main HTTP or publication.
+
 ---
 description: learned preferences, project conventions, and Do-Not-Repeat rules
 budget_tokens: 2000
@@ -13,6 +15,8 @@ budget_tokens: 2000
 > Last updated: 2026-10-16
 
 ## User Preferences
+
+- [2026-10-29 R01恢复实件] 稳定报告与GUI通过都有时点，手启开发实例替换后不可继续引用旧ready。phase failed/端口占用只证明控制组失稳，退出操作者须独立核；维护方报告人类手启要标来源，不改说V8自发。保旧tab和typed私稿，新tab默认值不当原设置恢复，不在恢复legacy时冒488/141或有效发送已验。
 
 - [2026-10-29 R01目录404] catalog是新binary内置只读目录，不依赖SQL141；旧6d无route时不能靠单迁SQL修。匿名401不证明路由存在，需配置账号GET+实际binary/source核对。Vite SPA未知路径可回200 HTML，必须核content-type/body，不能当固定发布metadata。配套恢复仍soleCLI，保用户源码/草稿。
 

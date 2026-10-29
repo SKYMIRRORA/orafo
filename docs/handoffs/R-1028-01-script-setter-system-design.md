@@ -1,6 +1,26 @@
 # R-1028-01 剧本设定器系统设计交接
 
-## 2026-10-29 新截图目录不可用：已核版本不匹配，仍待配套恢复
+## 2026-10-29 R2固定运行组：仅读durable独核通过（现行，无新GUI/HTTP）
+
+维护方明确新R2 ready，并要求本轮仅核durable文件，避免与qv3资格/账号数据快照交叉。因此本轮不再访问主站、开新GUI或复做普通发送。代理10:58:09.554Z只读5个精确文件：state心跳10:58:07.916Z，running/attempt1/restart0，API95064/worker99516/Web5996均登记PPID89316、exited=false，stopped0/spawnPending与preservedWeb均null。根11:00:41.804Z再只读同计划/报告/state，state心跳11:00:38.848Z仍running/attempt1/r0，未请求HTTP或枚举进程。
+
+新目录control-legacy-auth-v8-r2-20261029，计划control-plan-cfcb67c9-static-7fcadab2-r2.json rawSHA=eec5ea3f42025d8a5c5522a3d260143c6f61b2e8d62c53ad4ef2d9881e61b8e0，与state/lock/report和Run73ca9350-dd22-4266-a9bf-738f6b88cf42/Sup89316一致；strict HTML actual/expected均fe3031cf70778e466aec25adcd138107f12f8b6e0cb409ccf675ed949cbec608、635B、rawStrictMatch/matches=true。audit/authfix-v8-r2-stability-20261029/report.json rawSHA=8cb3ff9ea47f289b72313715e0c55518c648ba0a1f7f5236416d5681ffbf5e65，10:53:26.573Z pass、14样本、60417.5482ms预热+60229.3458ms稳定、0restart，reportchildren与fresh state相同。current仍严格绑定release723fe29d62c985d100dfc63fa71073873036111c9a1b8b7369dcc07a86aee057/source7fcadab2d3449e656f0c621d428af4135c6d759eaf0fd80b2561e4a47ed28fb5/currentDigestd2ed636ea71467586d4c845a5d321f2e7781d20627309c143a00842f286e325f/API08b1c4161535d965574d9651f725507e06b882ea0ea4a26e22b22ab430bd4055、CFcfcb67c9fe79/head140。
+
+只签新R2持久监督合同与稳定报告原字节一致，不冒自己重跑14样本、冷启或R2实页验收。旧10:30–33 GUI及f559只属于前组故障前；同字节来源不能当本轮新GUI。原3tab和草稿均保留未reload，新tab默认设置未迁移。legacy488提交修复、141/typed-v2仍未部署，普通发送/真实生成/付费品质未验，入口衔接由维护方继续处理；此后以新ready/新scope另验。根/代理0主站写/HTTP/控制，文件原件索引.local/script-setter-catalog-20261029/r2-durable-verification.json。
+
+
+## 2026-10-29 配套版曾恢复，手启开发实例替换后暂停稳定验收（旧组历史）
+
+维护方回报并root独立核：10:30Z metadata为真JSON，source7fc/release723/currentd2ed/API08b1；直health为cfcb67c9fe79/dirty=false/head140，rawHTML fe3031cf70778e466aec25adcd138107f12f8b6e0cb409ccf675ed949cbec608，入口BY-6rD8G、无Vite。10:30:50.563Z–10:33:15.627Z仅新开同af32工程tab4、选择原script节点，legacy七类/六组弹窗正常、catalog错误消失、alerts/errors[]/无横溢。新tab为默认国风/自动/分镜，未迁移原选择；原tab1仍D5男频+玄幻/战神/原六组10集完整，tab2旧Vite未由root重载或改选。有效确认0、无主动API写或模型；不能由此推出全系统零写，普通auth/草稿同步窗口已报维护方用于post数据归因。
+
+本地实件独核计划raw b67ee2a75c5328f83ca9ba0ba336e0dd6cf944e2fc19982f088fc2f869b7a982与state/lock相同，rawStrictMatch=true且expected/actual均fe303。f559491fe0a43520e674a1adc04571ad4c606cfd726232e9f965473fa6b9b139真实稳定报告记录14样本/60.808+60.315秒、attempt1/r0；这些只代表故障前。
+
+随后10:36:22 API34744/worker64472均stopRequested=false、exit4294967295；Web88080随后被supervisor主动stop。两次重启因8790端口被占拒绝，10:37:20.492进入failed/attempt3/r2/children[]、cleanupFailed=false。root立即暂停进一步HTTP/GUI验收并通知soleCLI。维护方随后回报用户直接确认18:36再次手启开发实例，当前API已换为main.local/sse-bin的6b0baa02cbaa dirty/head140；这是维护方回报，非root追加HTTP，不将事件归为V8自发故障，具体入口尚由其向用户核实。维护方保数据/精确新进程后，以同字节cfcb/7fc和新control-dir再恢复，并核启动入口衔接；当前不签稳定恢复，后续新窗须另留ready/稳定回执。
+
+原窗口与草稿保留，legacy488提交修复和141/typed-v2均未发布，不做普通发送或收费验证。本轮只有HTTP/GUI故障前读和随后本地artifact审计，root/代理0控制器写、启停、SQL、runtime publish或生成。原件在.local/script-setter-catalog-20261029/restored-gui.json、restored-ready.png和post-ready-failure.json；截图只代表10:33检查时点，不当当前可用证明。下方目录不配套段属此前历史。
+
+
+## 2026-10-29 新截图目录不可用：恢复前历史
 
 用户新图为typed-v2的“设定服务暂未就绪/重新读取设定目录”。本轮只读Cua：tab2已是/@vite/client及/app/main.tsx，原tab1仍D5且旧选择可见，均未由root重载。5173根页200 Vite HTML，/__orafo/frontend-delivery也是200 text/html的SPA fallback，不能当固定版JSON metadata；127.0.0.1:8790 health/version确为6d61511698ed/dirty=false/head140_contact_auth.sql。配置账号正规MCP orafo_read GET /runtime/script-setter/v2/catalog返回404；匿名直连/代理两请求为401，只说明未登录，不能用它证明已注册路由。
 

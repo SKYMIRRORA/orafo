@@ -1,3 +1,9 @@
+2026-10-29 R01离线组合已验：以actual durable7fc的1047源只叠最终488两源2ab7/5912，保1045含全部3auth，new sourcea0e63761。新strict旧生产type47.184s/build2841模块34.13s均exit0，dist486e0111/224保current222非HTML/115assets/q6 CSS，source构建后0漂移；private FINAL2ebf229f，tracked组合清单可交soleCLI下一独立窄窗。0main HTTP/GUI/业务/控制/SQL/模型/发布，qv3不打扰；488/141未部署，普通有效发送/付费品质未验。R2仅durable证据保持如下，不把旧10:30GUI当本轮新验。
+
+2026-10-29 R01现行R2：新control-legacy-auth-v8-r2组持久证据独核通过，10:58及根11:00再读fresh running/attempt1/r0，API95064/worker99516/Web5996归Sup89316；plan eec5/state/lock/run73ca/report8cb3一致，strictfe303/635B、current723/7fc/d2ed/08b/CFhead140匹配。报告14samples60.4175482+60.2293458/r0，仅独核原件不冒自跑/冷启。本轮按soleCLI限制0新GUI/HTTP/主站写/控制，旧10:30GUI仅前组历史、3tab保留；488/141/普通有效发送与付费品质未验，入口衔接待其跟进。旧failed/18:36手启替换及f559真通过都保历史。详R01顶节和private R2核验JSON。
+
+2026-10-29 R01现行：CF/7fc配套曾经恢复，10:30–33 root独立HTTP/新tab legacy GUI通过，原2tab/男频10集选择保留、默认新tab未迁移/有效确认0；随后10:36 API/worker退出、8790占用，10:37 V8 failed/attempt3/r2/children0。维护方回报用户18:36手启main.local/sse-bin开发实例、当前6b dirty/head140已替换cfcb，不能称V8自发故障。root暂停进一步HTTP/验收，soleCLI保数据/新进程后同字节CF/7fc+新control-dir再恢复并核入口；f559/b67/旧GUI均故障前历史，当前未签稳定恢复。488/141未发布，0root runtime publish/lifecycle/SQL/model，原窗口保留。见R01交接顶节与private post-ready-failure.json。
+
 2026-10-29 R01新截图目录不可用已定位环境版本不配套：tab2新Vite，actual API6d/head140；配置账号GET v2/catalog404，匿名401不能证明route，delivery metadata路径只是200 HTML fallback。6d源无route，catalog本身内置不查SQL，单迁141不能修；soleCLI正保用户手启源码/WIP/媒体后配套恢复。root0reload/新publish/lifecycle/SQL/模型/Cookie。原tab1/D5选择仍在，legacy2源435/488与C/D/E交付不变、尚待下一窄窗，typedv2/141仍独立后窗；本轮只诊断，不报环境已恢复。详R01原交接最上catalog节。
 
 2026-10-29 R01源码交付实收：Cebc8bf81/D1983951de17c42b2a083248d1ff2a8b82b4d81cd已normal atomic推master+任务ref且双ref exact回读，保8ea所有作者/新SQL源码，未把它们部署。本聊天工作树D时clean、0新publish/lifecycle/SQL/模型。最终11隔离回放/旧production type/build/raw封包有效；actual由soleCLI先恢复固定auth/专业，再下一窄静态窗接2源，本页仍旧错误，未冒已上线。本E仅登记已发生C/D，详R01顶节。
