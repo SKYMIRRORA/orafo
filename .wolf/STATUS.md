@@ -1,3 +1,7 @@
+# R-1029-01 source delivery preparation - 2026-10-29
+
+Source C58a84ae6 is implemented in the isolated integration worktree. Full Web5148+3 original skips, CLI390+4 original skips, final contract CLI49, full Go build, five final director PG cases65.101s, real decision/animation/App/MP4 receipts passed. GitHub delivery/readback is the remaining current step. Shared lifecycle/SQL/provider calls remain untouched; payment merchant channel, HTTP automatic failover, commercial quality, deployment and other-machine ACK remain separate. See docs/handoffs/R-1029-01-fake-complete-development.md. Preserve all historical and concurrent task receipts below.
+
 # R-1029-01 审计缺口开发接续 — 2026-10-29
 
 当前源码在独立 `C:/Users/qianye/.codex/worktrees/fake-complete-20261029/orafo`，保原主树WIP/审计稿。通道transport-check是真TCP/TLS、无HTTP/密钥/费用；模型偏好沿原账号/工作室CAS真实持久，144新增composer_models，旧客户端漏字段保现值。用户后续明确选“画板分层关键帧动画，可预览并导出视频”，独立v1/145与工具专用路由已接，不改旧V6。实际固定原Canvas包仅读，最终同包6/6 PG/Canvas/FFmpeg/像素反例exit0，10关键源无漂移；配额、运行中取消、渲染后改稿/撤编辑权限均0Asset/Take及0正式文件，原Run/candidate/unknown GET恢复保持同ID。H264128×96/12fps/12帧/1s实际视频与首末红层画面已看。普通App三宽及最终全包/文档/Git仍由根集成接续，不把本切片当全部审计完成或主站部署。本轮0shared生命周期/模型/费用；主站迁移/兼容发布仍唯一CLI。

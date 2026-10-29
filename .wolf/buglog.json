@@ -25852,6 +25852,70 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-director-resource-operation-digest",
+      "timestamp": "2026-10-29T09:02:46.855Z",
+      "error_message": "Prepare omitted candidate Resources from its operationCatalogDigest, while the actual child added director.input.read.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "Prepare omitted candidate Resources from its operationCatalogDigest, while the actual child added director.input.read.",
+      "fix": "Include exact Resources before freezing the digest; a real PG preparation, admitted child and actual candidate input.read now agree.",
+      "tags": [
+        "R-1029-01",
+        "integration",
+        "permission",
+        "original-scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:02:46.855Z"
+    },
+    {
+      "id": "r1029-director-candidate-fixed-definition-permission",
+      "timestamp": "2026-10-29T09:02:46.855Z",
+      "error_message": "A legal old custom director definition without the new optional read could prepare candidate rework it could not complete.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "A legal old custom director definition without the new optional read could prepare candidate rework it could not complete.",
+      "fix": "Reject before preparation/admission when the fixed definition does not explicitly permit candidate input.read; do not add rights automatically.",
+      "tags": [
+        "R-1029-01",
+        "integration",
+        "permission",
+        "original-scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:02:46.855Z"
+    },
+    {
+      "id": "r1029-director-old-prepared-scope-upgrade",
+      "timestamp": "2026-10-29T09:02:46.855Z",
+      "error_message": "A previously persisted prepared record could gain a new tool during new admission.",
+      "file": "backend/internal/harness/drama_agents_admission.go",
+      "root_cause": "A previously persisted prepared record could gain a new tool during new admission.",
+      "fix": "Check frozen definition and full operation digest after original-receipt recovery but before creating a new Run. Keep prepared input, original Scope and unknown identities unchanged.",
+      "tags": [
+        "R-1029-01",
+        "integration",
+        "permission",
+        "original-scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:02:46.855Z"
+    },
+    {
+      "id": "r1029-cli-capability-search-ranking",
+      "timestamp": "2026-10-29T09:04:34.331Z",
+      "error_message": "A newly registered layer capability summary incidentally matched runtime capabilities and alphabetical sorting displaced the actual runtime operation.",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "Broad text search did not rank operation ID/path token matches before description matches.",
+      "fix": "Rank identity-field coverage first, retain broad matches and exact lookup, and test both real capabilities with limit and reversed source order. Full CLI390 and final contract49 passed.",
+      "tags": [
+        "R-1029-01",
+        "cli",
+        "catalog",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:04:34.331Z"
     }
   ]
 }

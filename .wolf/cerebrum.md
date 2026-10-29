@@ -583,6 +583,8 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-29 R-1029-01 integration] When a new tool depends on frozen Resources, Prepare's operation catalog digest must include those exact Resources and the fixed definition must permit the tool before any new preparation/admission. Old prepared snapshots cannot silently gain a tool at Admit. Test actual ExecuteStep before adding another old-Run guard: the existing checkDramaRunTx already blocked a missing-scope candidate with zero provider/new Attempt; preserve original unknown recovery and Scope.
+
 - [2026-10-28 R-1018-14] Windows私有意图长路径必须向原生ACL检查传Win32 namespace路径，不能通过缩短TEMP掩盖故障；保owner/DACL/link/单发门。npm bin首行可能仅删除hashbang的一个CR，source/tar与安装字节按精确变换分列。
 
 - [2026-10-28 R-1018-14] Canvas Linux4门通过不证明Windows入口可用；使用bundle/runtime/node.exe、真实Windows依赖producer及固定profile，并以suspended→JobObject→resume保护完整子树。旧不可变builtin/profile不能偷换。独立环境通过、实际运行启用和创作评阅分别留证。
