@@ -36,6 +36,13 @@ export function resolveDeveloperRoute(hash: string, developer: boolean): { tool:
   if (!legacy && path !== 'developer' && !path.startsWith('developer/')) return null;
   if (!developer) return { tool: null, hash: '#home' };
   if (path === 'developer/creative-team/manage') return { tool: 'creative-team', hash: '#developer/creative-team/manage' };
+  const modelPage = path.match(/^developer\/models\/([^/]+)$/);
+  if (modelPage) {
+    let id = '';
+    try { id = decodeURIComponent(modelPage[1]).trim(); } catch { return { tool: 'models', hash: developerHash('models') }; }
+    if (!id) return { tool: 'models', hash: developerHash('models') };
+    return { tool: 'models', hash: `#developer/models/${encodeURIComponent(id)}` };
+  }
   const agentPage = path.match(/^developer\/(agents|creative-team)\/([^/]+)$/);
   if (agentPage) {
     const tool = agentPage[1] as 'agents' | 'creative-team';
