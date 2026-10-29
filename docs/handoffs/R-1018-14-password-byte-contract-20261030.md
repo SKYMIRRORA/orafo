@@ -30,6 +30,20 @@ Go 的既有密码验证按原字符串 UTF-8 字节计数。旧 OpenAPI 的 `mi
 - 同一 28 文件完整普通 CLI 后继回归真实 exit0：411 tests、407 PASS、0fail、4 条件 skip。首轮因 private runner 的 PATH 为空，两个 icacls.exe 用例及 git 版本观测失败（404pass/3fail/4skip、exit1），原件保留；只为 child 固定 System32 与 Git/cmd 两个已存在工具目录后完整重跑，未改测试或任何全局路径。第二轮 16:53:42–16:58:13Z，报告 SHA256 `3e0bba4ae5f2e470376f340f5a80a9615d197dab27c5380d2b834c4755b3b839`。护栏记录 198 次自有回环连接、6 次已关闭自有端口拒绝，外网/主站端口尝试为0；四 skip 仍是两 POSIX 条件和两 live opt-in，不冒已运行。
 - 严格正式包校验 exit0：22 文件逐源字节核对，精确三 SSE 与全部目录通过，八个 Node 进程网络尝试/实际调用均0。新 `orafo-cli-0.4.0.tgz` 为325,499字节，SHA256 `7cd96ca5b86cbee33934bc27c6ddead832c27ff0fa41094f31abeafee604e7d3`；包验汇总 SHA256 `e70b31281d24b4fa553ab059b575aedb631d973706d076fac7ef42cde0b39cc8`。遵守仓库 VERSION 同步规则，发行基线仍0.4.0，以原包和目录摘要区分补丁，不假称发布了新标签。
 
-独立 candidate `C:/Users/qianye/.orafo/candidates/cli-utf8-bytes-845-20261030-5dbdd03e` 已逐份封存22份包源、原tar、包验、六依赖来源及9份具名元数据源/测试，34文件 staging 摘要 `3be7049772d802969fc06760b89a479f1c9a123e4cf656bd7c7f4feca6df9837`。组件全局安装、实际新 stdio/CLI 字节边界和主线后继860合包仍待独立回执；不将 staging 当安装成功。
+独立 candidate `C:/Users/qianye/.orafo/candidates/cli-utf8-bytes-845-20261030-5dbdd03e` 已逐份封存22份包源、原tar、包验、六依赖来源及9份具名元数据源/测试，34文件 staging 摘要 `3be7049772d802969fc06760b89a479f1c9a123e4cf656bd7c7f4feca6df9837`。正式源码 C 为 `98b4f56efd9170d23aed36c2bace48c9955924a4`，已正常推任务分支并精确回读；qualification 摘要 `2d74f517d0c616c6332a256a8eb835bf3ed55075f1d351ea41a0d884e47c8b21`，原三份服务端密码规则文件与 C2 逐 Git blob 相同。
+
+## 实际组件安装与独立复核
+
+2026-10-29 17:18–17:20 UTC，先对当前全局22包文件、555依赖、七个启动器/配置/会话文件做完整私有备份（584项，manifest `0f7afb7cc06f5572ffe0c23a15c5d429166f14d42e1d1b583b8953fa86481265`），再对新原tar只执行一次离线 npm 安装。npm 实际 exit0、无网络、stderr0；没有真实登录、发送token、生成、模型或数据库操作。
+
+首次安装后检查真实拒绝，原因是私有算子的声明路径比较漏了 `./`：manifest 的 `./bin/orafo.mjs` 未匹配包内 `bin/orafo.mjs`，从而误拒 npm 对声明bin首行 CRLF→LF 的正常投影。实际21文件已是新源原字节，唯bin123→122字节；它精确等于早已通过的正式包校验器投影。其它行、555依赖和七保护文件均一致。原失败、唯一intent、原七算子保持不变，没有重派安装或改写已装文件。
+
+另建只读恢复计划，直接引用正式 K 校验器 `installedPackageBytes`，逐22文件绑定其隔离安装的 installedSHA256，只允许声明bin的首行CRLF投影；不放宽全文换行或其它文件。独立 reconciliation SHA256 `732030bef71c954235a596e9c9501b98d982caadd17b153508045c2ec89b2323`，明确保留 `originalPostcheckPassed=false`。
+
+17:28:06–17:28:13 实际安装后验证 exit0：SDK六入口、八模式、19值共152组（80接收、72拒绝），原body不变；四次真正已安装CLI合成预览/拒绝均0网络，临时session未创建。原launcher新stdio实际读回9工具/845操作/六条新字节契约，登录方式布尔字段保持；一次合法原会话能力GET返回200、27能力/34模型、credentialsExposed=false，EOF0/stderr0。父进程另两次匿名版本GET前后都为原e91 clean/head145，与子进程能力GET分列计数。七保护文件与577安装目录条目前后一致。原件 SHA256 `5e813ca1c6961bbcb6836b4219d4d7cd0cc9afc006769a5fb433b65304bedfc1`。
+
+以上原失败、只读恢复、实际验证及代码共29份具名回执封存在本机 durable 根 `C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/audit/cli-utf8-845-final-a41033a9/FINAL.json`，SHA256 `7ab380f1b5a897d34f94a04724d6f22a033536b7c5e9df67fa87b261cbf360d5`。17:34:12 再核原14/e09全字段/364表129账本/新费用表为空/无active Run的保护门全部通过，报告 `1ab474e80688b32aa1f498b97875fd0d64f43fd6e1e34be48f942198c94441eb`。
+
+本回执完成的是实际 CLI/MCP 组件更新。现网 API/worker/Web 仍为原固定 C2，不宣称已重新编译现网HTTP OpenAPI；正式Go契约源和未来860接口源码另由主线整合验证。既有 Codex MCP 长连接仍待本人重启，不用本次新stdio冒替。
 
 原账号恢复仍仅为 [方案](../design/2026-10-29-local-account-recovery.md)，没有执行密码重置。既有 Codex MCP 长连接是否刷新另验；不以新 stdio 进程替代旧连接。共享 API/worker/Web 与 head145 保持，后到 146–152 不由本组件部署执行。
