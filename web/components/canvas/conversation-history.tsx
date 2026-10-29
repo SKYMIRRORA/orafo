@@ -417,7 +417,7 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
     {matches.length === 0 && !history?.threadsLoading && !history?.threadsError && !history?.searchUnavailableReason && <p className="workspace-history-empty" role="status">{serverSearch ? history?.resultQuery ? '可读历史中没有找到匹配文字' : '还没有对话记录，聊几句就会留在这里' : search ? '已载入的标题中没有找到相关对话' : '还没有对话记录，聊几句就会留在这里'}</p>}
    </div>
    {history&&<ArchiveOperationStatus history={history} active={open} hostKey={String(listOwner.current.epoch)}/>}
-   {history && <div className="workspace-history-footer">{history.hasMoreThreads && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve(history.onMoreThreads?.()).catch(() => undefined); }}>{history.threadsLoading ? '正在读取…' : '加载更多对话'}</button>}{(history.onRefreshThreads || history.onRefresh) && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve((history.onRefreshThreads ?? history.onRefresh)?.()).catch(() => undefined); }}>重新读取列表</button>}</div>}
+   {history && <div className="workspace-history-footer">{history.hasMoreThreads && matches.length > 0 && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve(history.onMoreThreads?.()).catch(() => undefined); }}>{history.threadsLoading ? '正在读取…' : '加载更多对话'}</button>}{(history.onRefreshThreads || history.onRefresh) && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve((history.onRefreshThreads ?? history.onRefresh)?.()).catch(() => undefined); }}>{history.threadsError ? '重试读取列表' : '重新读取列表'}</button>}</div>}
   </PopoverContent>
  </Popover>;
 }

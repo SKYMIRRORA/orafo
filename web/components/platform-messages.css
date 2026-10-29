@@ -183,3 +183,34 @@
 .platform-message-page-error p{margin:0 0 8px;text-wrap:pretty}
 .platform-message-more-history:focus-visible,.platform-message-page-error button:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 .platform-message-more-history:disabled,.platform-message-page-error button:disabled{opacity:.45;cursor:default}
+
+
+/* MS1: connection badge */
+.platform-message-conn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+.platform-message-conn.is-online {
+  background: color-mix(in srgb, #16a34a 16%, transparent);
+  color: #15803d;
+}
+.platform-message-conn.is-syncing {
+  background: color-mix(in srgb, #2563eb 14%, transparent);
+  color: #1d4ed8;
+}
+.platform-message-conn.is-offline,
+.platform-message-live-dot.is-offline {
+  background: color-mix(in srgb, #dc2626 16%, transparent);
+  color: #b91c1c;
+}
+.platform-message-live-dot.is-offline {
+  box-shadow: 0 0 0 0 transparent;
+  animation: none;
+  opacity: 0.85;
+}
