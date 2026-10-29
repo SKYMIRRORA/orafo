@@ -61,6 +61,8 @@ budget_tokens: 2000
 - [2026-10-28 R02] GET候选资格不要复制一份不完整的采用条件。复用同一data侧完整source/read/review/patch proof并明确错误分类；FOR UPDATE需要RW事务，即使不写业务也不能冒PG READ ONLY。空finding首代桥仍须严格pin、独审、实际全读和CAS，不能编问题。
 - [2026-10-28 R02发布] 并行Git新源码不自动成为已冻结发布的依赖。先核实际原文件/import/POST路径，区分现有v1与私有新v2；保新Git历史但只上线已备份、预演、审tuple的版本，后续迁移另窗。原浏览器state自然恢复modal后沿实际DOM续验，不能为夹具假设清journal或自动重选候选。
 
+- [2026-10-29 R14真实席位验收] 私有初始化助手必须以实际数字端口manifest和固定JSON环境组成正例，missing-file负例不证明实际格式兼容。初始化inspect的exit3/passfalse/unattempted是合法未完成状态。正常加入editor/reviewer后，exact-new-owner资格门会先于marker恢复拒绝晚到inspect；保原成功apply和全表时点证据，不重apply、不删marker、不放宽门。菜单3025不能替代账本来源证明。
+
 - [2026-10-28 R02整链] 拆开的mock App与低token PG回归会漏真实接线：专业UI每工序4096，四工序后父累计cap已16384，原生第5工序被误套单Run16384拒绝。协调分配与单次限制须分别验证，保原32steps/16Tasks/86400及逐工序批准；实际App+实际API/PG六工序、真source读取/完整复验/原CAS/丢ACK仅GET另证。正向fake supplier也先用真实operation schema自检，nullable professional字段不能套native optional string。
 
 - [2026-10-28 R-1026-02] 用户明确部署主站、保原功能数据并验方案到原稿采用整链，已授权直接协调CLI/R07；CLI唯一共享启停/迁移/apply，本聊天负责版本与整链验收。实际writing闭包已语义同主线，不因旧Git HEAD猜缺UI；保actual workbench私有动作。完整fresh备份/恢复与139/140预演先行，隔离真App/API/PG、共享运行及商业质量分列，费用仍精确确认。
@@ -598,6 +600,17 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-29 R02身份停点] 人类忘记口令时先精确关闭owned安全窗并撤销未消费邀请，不倒推旧v2原因、不读旧Cookie或SQL加人。已审CF无忘密/免密接受/新建workspace路由，普通owner非developer且无专业active定义不能替完整专业链；缺省4000不冒Legacy自动硬帽。身份阻点非模型失败，旧批准仍有效，主站与源码可独立继续。R2旧稳定后再失败必须把await/ready标为历史，不报全历史0restart。
+
+- [2026-10-29 R02] 合格Windows包的Git原字节、旧资源编译投影和actual迁移目录是不同证据。git archive可能投影CRLF，未改Git blob也可能被全LF改写破坏固定资源hash；raw-source逐blob核，未改源保旧合格bytes，只有真变更源用新原字节，不改旧hash刷绿。JS String.replace的动态替换串含$'会展开后缀，必须用回调或slice拼接保literal。
+- [2026-10-29 R02] 原记录保护用固定旧ID/全字段/重复数及未知新键拒绝；已登记R25六个local Run不能触发旧总数误拒，也不是六个付费额度。358表旧行相同+worker observed_at一改一增不等于全库零变化。R1旧稳定后仍会失败，R2每窗单列；手启动作与退出同窗不证明因果。
+- [2026-10-29 R02源码] 合并旧817部署分支不能整份覆盖新845 CLI目录或OpenAPI。保四新register及catalog非生成搜索排名，从真实contracts再生spec、catalog和两份types。branchReviews身份按machine+完整ref，commit是独立固定水位；两台机器的master不是重复记录，不能以ref全局唯一拒绝。
+- [2026-10-29 R02类型] personal轨迹新类型允许occurredAt缺失，旧time(string)调用需以空字符串沿既有InvalidDate→空白处理；不能编now、断言非空或丢事件。首type红、修后完整type与14现有回归分列，不冒浏览器展开视觉验收。
+
+- 2026-10-29，R-1026-02：normal LoginWorkspace允许非空至72 UTF8字节的原密码，explicit existing邀请必须沿该原凭据门，不能套新账号10字节下限；new/省略模式不放宽。OpenAPI login独立请求与邀请互斥oneOf须同步正规CLI，不能只改data。JSON Schema min/maxLength按Unicode码点，Go len与前端TextEncoder按UTF8字节，不能把两层称完全等价；保留服务端最终byte门，别据字符数或合成负例推断真人密码。
+
+- 2026-10-29，R-1026-02，6d主站QA认证：官方SDK saveSession允许覆盖普通目标，先exists不是原子仅新建。要求新会话隔离时，先核专属新父目录的canonical/逐级no-reparse/用户SID私有ACL，SDK只写私有staging，再以同卷NTFS link原子发布并拒EEXIST。接受响应与同新文件fresh status都须硬验developer===true；PS7 Get-Credential在控制台输入，父窗口必须可见。此私有helper通过不冒真实登录或模型通过，原会话不读不盖。
 
 - [2026-10-29 R-1029-01 integration] When a new tool depends on frozen Resources, Prepare's operation catalog digest must include those exact Resources and the fixed definition must permit the tool before any new preparation/admission. Old prepared snapshots cannot silently gain a tool at Admit. Test actual ExecuteStep before adding another old-Run guard: the existing checkDramaRunTx already blocked a missing-scope candidate with zero provider/new Attempt; preserve original unknown recovery and Scope.
 
@@ -1677,3 +1690,14 @@ budget_tokens: 2000
 
 2026-10-29 R-1023-07 integration: catalog.mjs contains both a generated bundle and handwritten helpers. Do not resolve the whole mixed file as an artifact: preserve both parents' non-generated functions before rebuilding from the merged OpenAPI. Full CLI caught loss of listOperations ranking after a new capabilities endpoint; restore the incoming 17-line helper, retain all 845 actual routes, then verify targeted36 and full390/4 original skips. Protocol probes need explicit JSON Accept: a Vite fallback can return200 HTML for nonexistent metadata paths. Cache authority is distinct from actor identity; local virtual graph nodes are not proof of server entity existence.
 2026-10-29 R-1023-07: A local graph UUID is not a server identity. Respect explicit targetAvailable=false without disabling the same verified namespace local input. Keep real remote restrictions and CAS; never use a synthetic GET fixture as an existence proof. A remote-free draft bridge needs its own original identity/generation subscription so old callbacks cannot revive after logout. Validate real empty-shot edit/reload and virtual-to-real conflict, not only target filtering.
+
+- 08:30Z既有账号兼容与手动恢复接续：existing账号邀请复用已有密码，不能用新注册10字节最小值阻挡正常已有登录；JSON Schema长度按codepoint而Go/Web按UTF-8字节，长度边界须分列。masked终端退出不证明密码错误；root新增-NoExit可能留下无子进程普通shell，下一正常密码窗不加。用户可自行恢复服务；当前HTTP200不代表旧supervisor重新管理，必须核新PID身份并新封现行静态HTML，保原失败。
+
+- [2026-10-29 R07专业品质] 专业writer的RoleResult是方案，不是正文或可采用补丁；首writer审可执行设计，最终文字和越块保护等native候选/完整canonical再审。已有物件的可见新动作与比对不自动是新事实，须引实际句子区分无源断言、冗余和节拍。157字节单场首action案例不能证明整集/视听/36岗或市场品质，所有真实判断须等原件。
+
+- [2026-10-29 R07完整样本] 完整稿human8176与Fountain7e72/typed105块应分别固定来源hash，Parse一次后只读重验不换UUID；尾空raw是生产解析行为，不删来达标。局部技术批次、完整稿本地基线、真实平台商业验收分别记录。工具计算值须实际读取后再发协调消息；本次曾把文稿预估尺寸发出，已立即纠正为实际compact document21516B/Fountain与entity4865B，错误预估不作证据。
+
+
+- [2026-10-29 R-1026-02 source E] 全文查找的偏移必须在原串上产生；整体toLowerCase会因İ等展开改变UTF16下标。字面量RegExp须escape并u+i，Enter定位不可抢查找输入焦点，阅读锚点属于块起始行。通用网络文案必须保caller原unknown-ID恢复指引。旧源真实组件键盘反例与本机夹具工具失败分列，固定C2运行候选不随E源码交付升级。
+
+- [2026-10-29 R-1026-02 E文档首红] main台账出现新增需求不代表原文档已随Git到仓。缺源时保需求、来源SHA与dated历史，当前明确待原件，失踪链接改未入库名称并关联既有模块；不造空文件刷绿，不删除需求或冒改口。

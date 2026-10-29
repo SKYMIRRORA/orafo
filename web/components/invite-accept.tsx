@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { acceptInvitation, accountFormError, inspectInvitation, readInviteToken, ROLE_LABEL, type InvitationPreview } from "@/lib/orafo/account-access";
+import { acceptInvitation, invitationAccountFormError, inspectInvitation, readInviteToken, ROLE_LABEL, type InvitationPreview } from "@/lib/orafo/account-access";
 import { shownError } from "@/lib/orafo/shown-error";
 import { invitationJoinUncertain } from '@/lib/orafo/account-access-state';
 import "./account-access.css";
@@ -44,7 +44,7 @@ export default function InviteAccept() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!preview || preview.status !== 'active' || unknown) return;
-    const invalid = accountFormError(name, password, mode === 'existing' ? password : confirm);
+    const invalid = invitationAccountFormError(name, password, confirm, mode);
     if (invalid || busy || !token) {
       setError(invalid);
       return;

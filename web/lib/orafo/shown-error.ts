@@ -3,7 +3,7 @@ const blocked = /https:\/\/|http:\/\/|localhost|token=|password|secret|api_key|[
 
 export function shownError(error: unknown, fallback: string): string {
   if (error instanceof TypeError || (error instanceof Error && /failed to fetch|networkerror|load failed|network request failed/i.test(error.message))) {
-    return fallback.includes("网络") || fallback.includes("连接") ? fallback : "网络不可用，请检查连接后重试";
+    return fallback;
   }
   if (!(error instanceof Error) || typeof error.message !== "string") return fallback;
   const message = error.message;

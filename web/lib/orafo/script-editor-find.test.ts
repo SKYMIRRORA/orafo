@@ -2,6 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { scriptFindAnchorLine, scriptFindClamp, scriptFindMatches, scriptFindStep } from './script-editor-find';
 
 describe('script-editor document find', () => {
+  it('keeps original UTF-16 offsets when a preceding Unicode letter changes length when lowercased', () => {
+    const document = 'İAB\r\nab A.B A$B';
+    const matches = scriptFindMatches(document, 'ab');
+    expect(matches).toEqual([
+      { start: 1, end: 3, line: 0 },
+      { start: 5, end: 7, line: 1 },
+    ]);
+    expect(matches.map(match => document.slice(match.start, match.end))).toEqual(['AB', 'ab']);
+  });
+
+  it('treats regular-expression punctuation as literal text', () => {
+    expect(scriptFindMatches('A.B A$B A+B', 'a.b')).toEqual([{ start: 0, end: 3, line: 0 }]);
+    expect(scriptFindMatches('A.B A$B A+B', 'a$b')).toEqual([{ start: 4, end: 7, line: 0 }]);
+    expect(scriptFindMatches('A.B A$B A+B', 'a+b')).toEqual([{ start: 8, end: 11, line: 0 }]);
+  });
+
   it('finds literal, case-insensitive hits with raw offsets and raw line numbers', () => {
     const document = '故事大纲\n第一幕：主角登场\n主角叫阿岚。\n阿岚与阿岚告别。';
     const matches = scriptFindMatches(document, '阿岚');

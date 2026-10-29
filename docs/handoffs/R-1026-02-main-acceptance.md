@@ -1,6 +1,44 @@
 # R-1026-02 主站发布与整链验收
 
-本记录随本轮发布更新。隔离整链已收口；10-28 主站 API 与冻结前端曾完成部署、独立稳定和数据保护检查。10-29 11:04 SGT（03:04 UTC）曾复核 5173 与 8790 均拒绝连接；CLI 显式恢复后，11:12:31 SGT 新的预热及独立稳定窗口通过。人类已正常导入新虚构工程，完整 canonical GET 与源包的独立比对通过。专业岗位原为内置/null，新启用后当前 API 无恢复 null 能力，因此没有改原工作室定义；正核已有全新 QA 工作室的隔离方案及实际席位/余额。旧失败和各时点结果均保留。真实 MiniMax-M3 验收尚未开始，整体任务未完成。历史过程见[固定交接](R-1026-02-agent-harness-design.md)。
+2026-10-29，R-1026-02 source E 固定635整合：正常合入635317f9136145d8475c7ff69f5deb954f31b598，保双方作者及C2邀请兼容、时间与未知路由修复；E另含C2冻结后新增的查找、传输筛选及各页功能文案，不是pure-doc或C2同字节候选。四处P2已窄修：错误保持caller的原任务恢复指引、字面查找保原UTF16索引、阅读命中定位最近前置块、Enter保持查找框焦点不改正文。pure16、既有8组78项、studio、完整类型及Vite2899模块/20.82秒均exit0；同一隔离夹具四case原源全部失败（exit1），最终源4/4通过（exit0）：连续Enter保查找焦点/正文0改写，Esc只关查找、保整体与原光标，三类多行块锚均定位；API/程序传输0、原源/夹具零漂移，自有浏览器和服务器均已关闭。 后端/CLI/脚本/锁文件严格同C2，目录845/2289/767及手写排名不变，不重跑Go或重生catalog。C2 e91da7f826ee0ac2597ddc39667e32c142e0517b仍是R08唯一冻结运行候选，E只待主root正常Git发布及双ref回读。
+
+D此前atomic发布被non-FF拒、两个远端ref均未变，旧C0/C2/D证据保原时点。最新已获12:02Z运行回执为actual82017 dirty/head145、364表/129账本，非本源集成/CLI所apply；R3旧稳定后失败，q窗与邀请已关闭撤回，恢复仅方案未授权reset，本轮收费0，后续actual以唯一CLI新回执为准。源码检查不替专业模型、原生修稿/复验/CAS采用、视觉及另一机ACK。
+
+技术C2 e91da7f826ee0ac2597ddc39667e32c142e0517b 已由主root正常推送codex/integrate-writing-main-20261028并ls-remote精确回读；本次D只正常合固定df61的14份文档/投影回执，master仍待root最终正常atomic发布及回读，不重做或改动技术候选。运行最新已获12:02回执为actual82017 dirty/head145、364表/129账本，非本源集成或CLI所apply，原359门真拒0主站写；旧R3稳态后失败、报告仅历史，q窗/邀请已关闭撤回，恢复仅方案未授权reset，本轮收费0。
+
+2026-10-29 12:02Z运行更新：R3的11:49 c3a1稳定后，11:59:21子进程-1、12:00进入failed/r2，该稳定仍只属旧窗口；CLI报告actual已是82017 dirty/head145、364表/129迁移账本（新增5表），CLI未执行这次迁移，原359严格门已拒绝且零主站写，正保现场fresh核原14及费用，不能回滚140或宣称旧基线无变化。原q安全窗已关、邀请已撤、口令不可用，账户恢复仅方案未授权重置，本轮收费仍0；本次C2只有源码正常整合/验证，无共享HTTP、数据库、迁移、控制或发布操作，后续运行以唯一CLI最新回执为准。
+
+R3旧报告c3a1f7546f87aaeea9de3d3572a81c8aacec4cfe1c661dd0060847a9cae8e335只证明当时60.659秒预热、独立60.476秒/14样本/本run0重启。首次checker因首条running心跳仍旧超过45秒而0sample真拒，原失败保留；后续仅等首fresh-running心跳再计预热，45/120/60+60及样本门未放宽，V8源34不改，不能据此抹掉随后失败。
+
+本记录随本轮发布更新。11:32Z最新：原q口令不可用，唯一安全登录窗已关闭，邀请已正规撤销、q未加入，M3/扣费/原稿采用均0；普通owner非developer且无专业定义，不能代替完整专业链。旧R2已失败，实际手启API954/head140、5173暂无服务，由唯一CLI继续恢复。原稳定和隔离成果保留为各自时点，源码交付不冒实际全链完成。原批准额度不扩大、不重问；当前身份/配置、主站、商业与跨机验收分别接续。历史方案见[固定交接](R-1026-02-agent-harness-design.md)。
+
+## 2026-10-29 11:32Z 当前停点
+
+人类在唯一CLI聊天直接说明“密码忘记了”。CLI于11:24:01按完整原生身份关闭ownedPS86200，Node90100收到EOF后自然退出；没有accept-dispatch、没有新q会话，也没有重置口令。新邀请 `c83651c8-452f-41a3-9815-8156aca7669d` 在11:32:40通过显式绑定actual `954163095bb5`/head140的正常owner API唯一DELETE+GET确认revoked、qMember=false；安全回执为CLI耐久audit/auth-qv3-c836-delete-verified-20261029.json。旧CF目标守卫先因TARGET_BUILD mismatch拒绝且零发送，失败证据保留。这次用户遗忘口令不能倒推旧v2发送前退出的具体原因。
+
+旧R2 run73ca9350已在11:10:57进入failed/r2；8cb3的60.417+60.229秒/14样本只属10:53历史窗。用户19:10再次手启后，actual API29644自报954163095bb5/clean/head140，5173暂无服务。唯一CLI继续恢复和定位入口，不以本次源码交付冒主站已恢复；没有证据认定手启来自C7文档或解释退出因果。
+
+目前是合法身份和专业定义的阻点。桥源审在CF确认：专业writer/reviewer必须active+enabled定义，不能fallback内置岗位；普通流程版本1只窄豁免相容结构化双岗和native组合，配置维护仍须developer。普通QAowner developer=false不能冒完整专业首prepare，mixed计划仍需要真实上游方案；handoff/recheck/adopt没有独立dev门也不能跳过来源证据。已审CF无logged-in免密接受、正式forgot/reset或workspace create入口；联系码只有已启用及原verified账号可用，绑定仍核原密码。不能静默换身份/工作室、升权、改allowlist/定义、SQL加成员或借旧Cookie。4000是新定义默认值，不能当Legacy自动硬帽；本轮限制仍按原显式配置。
+
+这不是收费模型失败，也不撤销原批准：六Run/25请求/4096输出/7800积分仍有效；本轮新q会话、定义、M3 Run/请求/积分、native和采用均0。身份/配置沿合法方式恢复后再fresh核配置/余额/来源并继续第一份writer的根+R07停点审阅；当前不能报整链或商业品质完成。源码整合、测试和主站恢复继续独立推进。下列11:00Z前后及更早的await输入/R2ready均为历史记录。
+
+## 2026-10-29 11:00Z 前后 R02 接续
+
+这是10-29 11:00Z前后运行/认证检查点，不能从后续源码合并反推商业链已完成。当前唯一共享操作者仍为CLI；本集成工作没有主站HTTP、SQL、启停、前端切换、全局CLI安装或模型请求。
+
+- 兼容源为CF `cfcb67c9fe7942a003dbde87648f2587db32cd42`，在实际6d基础仅改六份源文件。explicit existing沿正常登录原凭据的1–72 UTF8字节门；new、默认/省略和注册仍守原10–72要求，不重置密码、账户或邀请锁/消费事务。原隔离Go新增42和管理13、Web38及完整类型退出0，仅各属原资格范围；本轮合后单文件account-access为23通过，不能混写成新38。OpenAPI长度仍表达字符数，服务端/前端以UTF8字节核上限，两者边界不冒完全等价。
+- 原始合格包seal `c249a5c4…`、source manifest `19d10741…`、124份SQL/head140。raw-source逐Git blob留原件；编译投影保2844份未改文件的旧合格字节，只有三份新增/变更Go用CF原LF。Windows git archive对VERSION投影CRLF、JS替换串中$'展开、全LF改写导致SKILL.md固定资源panic三次失败均原样归档；修复不改旧资源hash/版本，不部署失败包。actual迁移目录原字节保持，139的已知换行投影另留证，不用新Git迁移覆盖主库。
+- 新V8 R1 run9ec731ed在10:27有60.808秒预热与另60.315秒/14样本稳定（f559）；根10:30四个匿名GET全200（8da76）并核plan/current/HTML/API全文摘要（d15b）。10:36该API/worker仍以-1退出，随后state failed/r2的失败证据保留。这些旧绿只属于原窗口。同窗人类确认手启sse-bin，尚未证明它与退出的因果；正式npm dev本已管理委派，未定位该手启入口。
+- 唯一CLI显式恢复同字节新V8R2，run `73ca9350-dd22-4266-a9bf-738f6b88cf42`、Sup89316、plan eec5/controller25928。10:53报告 `8cb3ff9e…` 为60.417秒预热与独立60.229秒/14样本、本run零重启；根只物理核文件，未重复HTTP/SQL或冒自己的新稳定窗。配套静态source7fc/release723/currentd2ed/HTMLfe303/API08b1保持。
+- 数据后验post b17、round3 row peer9ea28为359表/124迁移账本；358表原行一致，console_worker_heartbeats只有一条原observed_at变化及一条新心跳。原Run/attempt/费用/身份/订阅不变，但allRowsUnchanged=false。原14未决与五账表固定键逐字段/重复次数受保护，未知新键明确拒绝（de637）；旧全局总数误拒已登记R25六个零provider本地Run已修，不能把六本地Run记入本R02六收费Run额度。
+- v3 JS4592/PS c102保持仅RAM/stdin密码、私有目录、SDK原子仅新建会话，以及q/QA/editor/developer双核。最终FREEZE6c200包含24文件、PINS3073包含41项，runtime08f1绑定真实R2/CF/head140。CLI沿原人类授权唯一启动run `47190ae1-16b0-42fc-b74c-03283961ee5b`，10:59:34可见PS7 PID86200，随后到credential_prompt。根最终文件peer `d05412a2…` 在原唯一启动后完成，不声称主根事先签过这次final、不追加第二start。该快照仍等待人类在隐藏终端输入，accept、新q会话及模型均未发生；不读原密码/会话文件，也不重复提同一费用批准。
+- 当前聊天MCP进程仍可能缓存旧认证规则；新启动进程合同检查通过，不等于当前宿主已刷新。本R02私有新CLI/SDK的41pins资格独立，既有MCP/CLI配置与会话保留。
+
+本批仍只用f960全新虚构四块稿，目标action55db及其余空块/元数据/lineage/布局保护不变。新q会话、岗位定义、M3收费Run/请求/积分、native与采用截至上述检查点全部0。继续时先fresh核原q/QA权限、M3真实配置、价目、余额和批次账本，再按原六Run/25请求/4096输出/7800积分逐工序；失败或余额不足停止，unknown只查原ID。首writer必须交完整RoleResult、实际tool-read、配置/usage账本，停根与R07独立审阅；方案不是正文，后续双来源真实读取、原生修稿、完整复验及一次完整文档CAS人工采用仍待实件。
+
+R07后续商业目标为完整短剧，《这一遍别删》完整稿SHA81761387、ZIP SHA6db4e0b1仅完成本地全文审阅和生产格式校验，商业最终仍null，180秒未实演。它不替换当前f960、不增加本批额度；后续完整稿须另核实际上下文/输出可容纳性、范围及费用。
+
+证据原件保在本机ignored目录：根集成树 `.local/r1026-02-integration/root-resume-20261029.md` 与 `auth-v3-final-file-peer-47190ae1.json`；唯一CLI耐久 `C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/audit/` 及CLI任务树的私有操作器。原件、ZIP、密码与会话文件不入Git；根文件peer不冒共享SQL重验。
 
 ## 范围与执行权
 
@@ -111,3 +149,66 @@ CLI 目录检查实际出现 stale 红，逐项比对 833 操作、2244 schemas 
 2026-10-29T04:48:35.271Z：正常 atomic push 成功，随后 `git ls-remote` 独立读取 `refs/heads/master` 与 `refs/heads/codex/integrate-writing-main-20261028`，两者均为 `36c9354fdda43d83813ef0cc6c54fd3ea3f8384c`。该交付包含所有作者与固定主线 2905；最后执行源码为 `3c334333a2392ef8e01134548e9c4206ea76d21d`，delivery 相对它仅三份 Markdown。独立 R07 也已 fetch/核祖先及双 ref，不冒另一实体电脑已接收。
 
 作者短发布窗口已经解除，后续主线可正常前进；此处记录固定交付，不把未来提交包含进本轮验证数字。实际主站产品仍 `6d615116…`/124，真实 MiniMax 与主站采用未完成，原费用批准继续有效。本机没有 gh CLI，当前 Actions 未在本机重新确认，原作者记录的 CI 账户启动限制不写成绿色。
+
+## 10-29 QA前置已完成，真实模型尚待
+
+截至06:24 UTC，R25多人协作与一人多智能体两条主站零模型流程已完成。其独立关闭快照为05:45:34.350668Z，359表/124迁移/17758行；CLI报告306新增、零删除、原17451行精确保持，唯一旧worker observed_at变化，194条跨表人类基线、原326会话、14未决与旧Run费用均保留。whole-DB严格相等为false，不改成全库零变化。根只物理复核报告9f7c6dc7及13个附件的SHA、汇总与新QA文档，没有重新查询共享SQL；后续导入和专业验收不复用该after。
+
+R25结束后，QA owner通过正常CLI/API仅执行一次完整工程导入。工作室a2428026-cb3b-46a3-93fb-9239b6be1526，project7ce25931-b1b3-5244-9825-6bcbc9563db8，entityd4f2d018-0ae5-5417-9773-021209d52091，script13bef8f4-67c0-5283-a2d8-44c156659f6f，均rev1。原operation8cbfbe5d-d133-4a86-969a-a4de35188d3a/command0368db68-c0b8-5805-9a9d-73bcf218e4de；回读证据SHA40a988bce5c2e9e10ed86e916ad149eb3dc377b929452edd3a3dfa41077040c4。四块/空raw/scene/lineage/布局及doc33080ff与f960完整相同，根artifact peer60785956核过；这是owner零模型前置，不借它冒q权限，原d004人类首份工程保留。
+
+原q689须正规加入QA为editor，并取得新的独立会话后，才能在QA启用两岗。原allowlist、d004 activeNull和旧会话不改；浏览器焦点工具超时后，CLI正在准备可见PS7安全输入流程，经正常public invitation existing账户接受、官方SDK保存全新session，再由官方CLI正常GET核q/name/QA/editor/developer。密码只由人类在可见遮罩输入中填写，不入聊天、argv、环境、文件或日志；不得读取旧浏览器Cookie、借MCP860、改密码或SQL加成员。
+
+观察到的首版私有helper JSfdbf7484/PS0686a6ba虽有10项离线通过，根与独立peer仍发现两项P2，尚未批准真实执行：身份检查没有强制顶层developer===true；existsSync加SDK saveSession不能证明原子仅新建，且未先守住专属父目录的canonical/no-reparse/用户SID私有ACL。已要求只修该私有工具、补false/missing身份、目录及真实哨兵竞态的正反例并重冻，不能改SDK core或已有权限来绕过。PS7 Get-Credential使用控制台，所以父进程必须可见；子Node可隐藏。是否已修复及实际执行结果以后续新freeze为准。
+
+本轮仍0新角色定义、0真实模型Run/请求/积分；商业文本品质、native修稿、独立recheck与一次完整原文档CAS采用都未过。默认QA正常余额3025只够保证首步的保守额度，不保证走完25次；继续沿人类原批准6Run/25请求/每次4096输出/总7800，逐步核实际预留/结算，失败或不足立即停，不补币、换工作室续链或重派unknown。源/Git交付36c9354f及纯记录69c4aaab已完成，后续master正常前进不扩大本轮测试与部署范围。
+
+## 10-29 认证停在接受请求发送前
+
+v2两项P2已在JS06b195/PS0686、FREEZE827cd160中闭合，根实际重哈14个文件，独审另核29具名依赖，13项原TAP全部通过；最终独审2c15e9c9仅代表source/离线资格。CLI持唯一新start授权4db638，于06:39:04.5323149Z正常启动可见PS7，创建原editor邀请f55fa935-114b-498a-b6ad-f2cb9ac15e50，06:39:09.354405Z起24小时，token未落盘。根物理核launch677e1ea0及safe invitation6a0a83a4，不读取密码、Cookie或新session文件。
+
+人类答终端输入完成后，原run只有三份邀请前置记录，accept-dispatch及后续verified/stored均不存在；Node子进程已退，NoExit父壳尚活不能作为成功依据。CLI按fresh PID/原生创建时间/固定host精确关闭本次旧壳，未读console、历史或内存，再用新mode=observe授权e178c70经原v2正式执行原邀请GET与现成员读取，exit0、f55仍active、qEditorMembership=false；没有再次start/accept/login或模型。实际停止原因只可记发送前未分型，不能归因用户密码或认定已发送接受。
+
+根另以0686原字节副本、Get-Credential函数override及fake Node跑完整合成输入回路，20秒硬限三组均小于2.8秒结束：ASCII/Unicode driver退出0、EOF完整且无BOM；合成短输入预期退出1，原driver确实吞掉child safeCode。报告1a8f5de5为实际离线证据，零真实提示、SDK、认证、会话访问、主站或模型；它不解释本次真实输入。v3正最小补固定allowlist phase/code与去NoExit，旧freeze不改，未经新冻结审查和root授权不得再次start。
+
+另有独立源码兼容缺口：actual6d普通LoginWorkspace接受1–72个UTF8字节的原密码，现existing邀请路径也套用了新账号10–72下限。正在从6d隔离准备仅existing对齐normal login的窄修与真实红绿，new/默认注册策略、密码验证、邀请消费及全部权限不改；这项源码事实不证明本次密码长度，候选未部署，主站仍6d/124。真实角色定义、M3、原生修稿/recheck和采用仍为零；原预算、失败/不足即停与unknown原ID规则保持。
+
+## 10-29 兼容源码收口与主站新异常
+
+actual6d基础的最小兼容候选已commit/push并远端回读cfcb67c9fe7942a003dbde87648f2587db32cd42，分支codex/fix-existing-invitation-6d615-20261029。仅6文件：data existing门、两项OpenAPI请求、邀请专用前端校验与两份回归；原bcrypt、shared limiter、邀请锁/时钟/消费事务不改，新/省略模式和注册仍守旧要求。根实际ownedPG/HTTP旧码36pass/6fail含parent；修后4top/42pass/0skip；原8top管理回归13pass/0skip。Web旧31pass/4fail后38pass，完整typecheck在该commit退出0；独立source peer未见所审P1/P2。ownedPG c06b790b已精确停止，证据和卷保留，未用共享库。机器摘要FINAL.json SHA ae946f65d7aa0908737b96d77b3d12c31fc27dc44bbb54c01ad6728d67c1e3b8。正规CLI/generated两operation配套由唯一CLI在其树完成；本段不冒已装新CLI或主站已跑此代码。
+
+原f55经正常原ID观察active/qfalse后，唯一CLI使用实际DELETE契约一次撤销并GET确认revoked/q仍未加入，最终safe artifact f2288029d97aad7d38078ec9b5fdd11e590cde1d457acdac87976c577e7e76a9。此前私有caller误猜未注册POST revoke的失败记录保留，不充成功或重派接受；原邀请和原q会话不清除。v3正补固定安全phase/code，运行门在新API与正规CLI pins未齐前仍关闭，无第二start/recover授权。
+
+R09获批的唯一静态例外已于07:18:52.541Z更新actual release6cbe33/current3b9ab6e0/rawHTML49f4797e，API当时仍6d/124；这份真实新静态要保留，旧e345计划的1ff HTML不能用于下一次启动。07:48:45Z根用无Cookie、无重试的匿名4GET复核：127.0.0.1:8790的version/ready连接失败，localhost:5173的主页和frontend-delivery均503、同31字节body SHA6c32a8a4。报告ea0c88549bda08d79d6ee63e20cfd8d88cf54bf14cffcdaad0f6f5dcf0006b97仅是当时点查，不是稳定证明。唯一CLI已暂停认证/生成并核原进程与监督器新失败，后续恢复或补丁切换必须fresh actual静态/元数据/进程、完整数据基线与独立稳定窗，不能清旧失败或重用旧plan。根不共享启停、DB或业务写，仍0真实M3/新定义/原稿采用，原预算不扩大。
+
+
+## 10-29 本次正常源码整合与限定验证
+
+本轮仅在独立integration树正常合固定master95416309、CFcfcb、CLI536/42f0及R0789ab/b3f5，作者parents保留；冲突原Git stages逐字节留ignored，buglog按stable ID、plan按task ID及machine+完整ref/固定commit水位合并。37项任务保留，未把旧817目录或旧计划整份盖回未来主线。最终源码交付由根唯一publisher另记完整SHA；本段不冒actual954进程由本C部署。
+
+真实Go1.26.10 contracts和注册路由构造枚举均exit0，845操作/2289schemas/767路径/未注册0；原四个新注册和catalog手写搜索排名保留。CLI两auth schema已从原作者合入。另发现固定954的生成spec未同步已实现的SSE事件入口，真实Go生成只补该既有操作的stream=1、Last-Event-ID和text/event-stream/说明，无新增路由或后端行为；两份types同时补齐此前主线已存在但旧types未覆盖的接口，按现成openapi-typescript7.13.0生成并字节相同，不借旧types避错。
+
+| 本轮实际检查 | 结果与范围 |
+| --- | --- |
+| account-access单文件 | 23通过、0失败/跳过；四输入摘要前后同。不是原CF组合范围的38，不为凑数扩跑。 |
+| CLI认证/脱敏、catalog、generator三文件 | 12+14+9=35通过、0失败/跳过；477输入摘要前后同，搜索排名通过。纯mock，无真实HTTP/Go/模型；自有Node超时树已清理。 |
+| 完整TypeScript | 首exit2为主线个人轨迹optional occurredAt传time(string)；只改time(event.occurredAt ?? empty string)，修后完整exit0。空时间沿旧InvalidDate显示空，不编now或丢事件。 |
+| 个人workspace/轨迹两现有文件 | 5+9=14通过、0失败/跳过；八输入前后同。无时间戳合成事件、去重/游标/停止语义保留；SSR没有点击展开，不冒真实浏览器视觉验收。 |
+| 生产构建 | 原Vite8.3.5配置、runner loader及自有ignored输出，2898模块、7.85秒、exit0。原大chunk/混合动态import警告保留，无serve或发布。 |
+
+原CF的42+13 Go及38Web、旧source的全Web5062/Go67/CLI387各保原来源，本轮未重跑完整Web、全包Go、PG、浏览器或收费模型。源码CI/跨机接收与actual当前维护均另核，不能把这些限定检查升为全系统无缺陷。生成/测试/构建日志和每命令真实exit保在本树.local/r1026-02-integration/source-delivery-20261029；私有证据、生产构建和原件不入Git。
+
+
+### source E最终限定验证（2026-10-29）
+
+| 检查 | 原红与最终结果 |
+| --- | --- |
+| 新Unicode/原任务恢复回归 | 原源3失败/13通过、exit1；窄修后16/16、exit0。匹配在原串产生UTF16下标，网络和任意TypeError保caller恢复指引。 |
+| 真实组件键盘/阅读 | 同harness原源4/4失败→最终4/4通过，exit1→0。中间green3/4/exit1的Radix Esc余红完整保留。真实连续双Enter不改稿、Esc只关查找并恢复原1..2光标，段落/列表/代码第二行各滚到所属块；API、程序传输、source/harness漂移均0，自有浏览器/静态服务器关闭。 |
+| 既有定向/工作室 | 八现有文件78项全部通过、0跳过、exit0，studio原脚本exit0；未重跑全Web历史5225或5062，也未借原作者全量结果当本E同包证据。 |
+| 最终类型/构建 | Radix窄补后完整TypeScript exit0，原Vite生产配置2899模块/20.82秒、exit0；前一轮6.33秒绿保为历史，新ignored输出不serve不发布。chunk与混合动态import警告保留。 |
+| 合同目录/旧修复 | backend/packages/scripts及锁文件严格同C2，845/2289/767、catalog/runtimeSource/手写排名相同；C2未知路由清理和时间兼容两源无漂移，不机械重跑Go/CLI/导航/个人旧范围。 |
+
+所有原日志、first whitespace exit2、私有夹具原/新源清单与SHA保在本树.local/r1026-02-integration/source-delivery-e-20261029，不入Git。实际主站、专业模型链/原稿采用、用户视觉和实体ACK仍按前述边界另验。
+
+
+固定635带入R-1029-04台账但两份正式文档未入Git，features:build首exit1、docs:check首exit1且仅2断链均保原日志。经主root明确决定，保原需求与10-29来源声称，现行只定规则/待正式正文到仓核对，文件名保未入库文字，窄补README/AGENTS/CLAUDE和既有工具目录模块关联；不造空文档或冒实施。此纯文档修正不重跑产品验证。

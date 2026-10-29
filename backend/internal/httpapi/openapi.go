@@ -228,6 +228,7 @@ func OpenAPI() domain.Row {
 	for _, n := range []string{"setup", "login"} {
 		credentials := domain.Row{"name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}}
 		if n == "login" {
+			credentials["password"] = domain.Row{"type": "string", "format": "password", "minLength": 1, "maxLength": 72}
 			credentials["workspaceId"] = id
 		}
 		op := operation("Authenticate or initialize local owner", obj(credentials, "name", "password"), ref("Session"))
@@ -295,7 +296,12 @@ func OpenAPI() domain.Row {
 	inspectInvite["security"] = []domain.Row{}
 	inspectInvite["parameters"] = []domain.Row{{"name": "token", "in": "query", "required": true, "schema": str}}
 	paths["/invitations/inspect"] = domain.Row{"get": inspectInvite}
-	acceptInvite := operation("Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior", obj(domain.Row{"token": str, "name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 10}, "accountMode": domain.Row{"type": "string", "enum": []string{"existing", "new"}}}, "token", "name", "password"), ref("Session"))
+	acceptInviteRequest := obj(domain.Row{"token": str, "name": str, "password": domain.Row{"type": "string", "format": "password", "minLength": 1, "maxLength": 72}, "accountMode": domain.Row{"type": "string", "enum": []string{"existing", "new"}}}, "token", "name", "password")
+	acceptInviteRequest["oneOf"] = []domain.Row{
+		{"type": "object", "properties": domain.Row{"accountMode": domain.Row{"type": "string", "const": "existing"}}, "required": []string{"accountMode"}},
+		{"type": "object", "properties": domain.Row{"accountMode": domain.Row{"type": "string", "const": "new"}, "password": domain.Row{"type": "string", "minLength": 10}}},
+	}
+	acceptInvite := operation("Atomically consume invitation and create a browser session; existing mode requires an existing account and original password, new mode never reuses an account, omission preserves legacy auto behavior", acceptInviteRequest, ref("Session"))
 	acceptInvite["security"] = []domain.Row{}
 	acceptInvite["responses"].(domain.Row)["201"] = response(ref("Session"))
 	paths["/invitations/accept"] = domain.Row{"post": acceptInvite}

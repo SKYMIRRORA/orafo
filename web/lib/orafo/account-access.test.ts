@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from './http';
-import { acceptInvitation, accessKeyNameError, accountFormError, createInvitation, issueAccessKey, readAccessKeyCreation, readAccessKeys, readCreatedInvitation, readInvitationPreview, readInviteToken, readIssuedAccessKey, readMembers, readOriginalAccessKey, readOriginalInvitation, readOriginalMember } from "./account-access";
+import { acceptInvitation, accessKeyNameError, accountFormError, createInvitation, invitationAccountFormError, issueAccessKey, readAccessKeyCreation, readAccessKeys, readCreatedInvitation, readInvitationPreview, readInviteToken, readIssuedAccessKey, readMembers, readOriginalAccessKey, readOriginalInvitation, readOriginalMember } from "./account-access";
 
 const secret = "plain-token-value";
 afterEach(() => vi.restoreAllMocks());
@@ -57,7 +57,86 @@ describe("account access readers", () => {
   });
 });
 
+describe('invitation account form password policy', () => {
+  it('validates existing credentials by UTF8 bytes without confirming or normalizing the password', () => {
+    for (const password of ['q', 'abcdefghi', '密'.repeat(3), '密'.repeat(24), ' ']) {
+      expect(invitationAccountFormError(' 原登录名 ', password, 'unused-confirmation', 'existing') === '').toBe(true);
+    }
+    for (const password of ['', 'a'.repeat(73), '密'.repeat(25)]) {
+      expect(invitationAccountFormError('原登录名', password, password, 'existing')).toBe('密码需要 1 到 72 字节');
+    }
+  });
+  it('keeps new, omitted and general account forms on the original creation and confirmation policy', () => {
+    for (const mode of ['new', undefined] as const) {
+      expect(invitationAccountFormError('新账号', '密'.repeat(3), '密'.repeat(3), mode)).toBe('密码需要 10 到 72 字节');
+      expect(invitationAccountFormError('新账号', '密密密a', 'different-confirmation', mode)).toBe('两次密码不一致');
+      expect(invitationAccountFormError('新账号', '密密密a', '密密密a', mode)).toBe('');
+    }
+    expect(accountFormError('原登录名', 'q', 'q')).toBe('密码需要 10 到 72 字节');
+  });
+  it('keeps the original trimmed-name byte limit in every invitation mode', () => {
+    for (const mode of ['existing', 'new', undefined] as const) {
+      expect(invitationAccountFormError(' ', 'synthetic-password', 'synthetic-password', mode)).toBe('先写下名称');
+      expect(invitationAccountFormError('名'.repeat(34), 'synthetic-password', 'synthetic-password', mode)).toBe('名称太长了');
+      expect(invitationAccountFormError(` ${'名'.repeat(33)}a `, 'synthetic-password', 'synthetic-password', mode)).toBe('');
+    }
+  });
+});
+
 describe('account access original request wire', () => {
+  for (const fixture of [
+    { name: 'one ASCII byte', password: 'q' },
+    { name: 'nine ASCII bytes', password: 'abcdefghi' },
+    { name: 'nine UTF8 bytes', password: '密'.repeat(3) },
+    { name: 'seventy-two UTF8 bytes', password: '密'.repeat(24) },
+    { name: 'one whitespace byte without normalization', password: ' ' },
+  ]) {
+    it(`passes an existing account's original ${fixture.name} password to invitation acceptance once`, async () => {
+      const request = vi.spyOn(api, 'request').mockResolvedValue({ csrfToken: 'synthetic-csrf', user: { id: 'original-user' } });
+      const setCsrf = vi.spyOn(api, 'setCsrf');
+      const session = await acceptInvitation({ token: 'synthetic-invitation', name: ' 原登录名 ', password: fixture.password, accountMode: 'existing' });
+      expect(request.mock.calls.length).toBe(1);
+      const [method, path, body] = request.mock.calls[0];
+      const submitted = body as Record<string, unknown>;
+      expect(method === 'POST' && path === '/invitations/accept' && submitted.name === '原登录名' && submitted.password === fixture.password && submitted.accountMode === 'existing').toBe(true);
+      expect(session.user.id === 'original-user' && setCsrf.mock.calls.length === 1).toBe(true);
+    });
+  }
+  it('keeps the ten-byte minimum for new and omitted invitation modes before any request', async () => {
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ csrfToken: 'synthetic-csrf', user: { id: 'synthetic-user' } });
+    for (const accountMode of ['new', undefined] as const) {
+      for (const password of [...Array.from({ length: 9 }, (_, index) => 'a'.repeat(index + 1)), '密'.repeat(3)]) {
+        let rejected = false;
+        try { await acceptInvitation({ token: 'synthetic-invitation', name: '新账号', password, accountMode }); }
+        catch (error) { rejected = error instanceof Error && error.message === '密码需要 10 到 72 字节'; }
+        expect(rejected).toBe(true);
+      }
+    }
+    expect(request.mock.calls.length).toBe(0);
+  });
+  it('rejects empty and over-seventy-two-byte passwords in every invitation mode without a request', async () => {
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ csrfToken: 'synthetic-csrf', user: { id: 'synthetic-user' } });
+    for (const accountMode of ['existing', 'new', undefined] as const) {
+      for (const password of ['', 'a'.repeat(73), '密'.repeat(25)]) {
+        let rejected = false;
+        try { await acceptInvitation({ token: 'synthetic-invitation', name: '账号', password, accountMode }); }
+        catch (error) { rejected = error instanceof Error && error.message.includes('密码需要'); }
+        expect(rejected).toBe(true);
+      }
+    }
+    expect(request.mock.calls.length).toBe(0);
+  });
+  it('keeps new and omitted mode creation valid at ten and seventy-two UTF8 bytes', async () => {
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ csrfToken: 'synthetic-csrf', user: { id: 'synthetic-user' } });
+    for (const accountMode of ['new', undefined] as const) {
+      for (const password of ['密密密a', '密'.repeat(24)]) {
+        await acceptInvitation({ token: 'synthetic-invitation', name: '新账号', password, accountMode });
+        const body = request.mock.calls.at(-1)?.[2] as Record<string, unknown>;
+        expect(body.password === password && body.accountMode === accountMode).toBe(true);
+      }
+    }
+    expect(request.mock.calls.length).toBe(4);
+  });
   it('explicitly binds existing or new account mode at acceptance rather than relying on autocomplete', async () => {
     const request = vi.spyOn(api, 'request').mockResolvedValue({ csrfToken: 'test-csrf', user: { id: 'test-user' } });
     for (const accountMode of ['existing', 'new'] as const) await acceptInvitation({ token: 'original-invite', name: ' 原登录名 ', password: 'test-password-only', accountMode });
