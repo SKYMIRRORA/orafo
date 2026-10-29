@@ -1703,3 +1703,8 @@ budget_tokens: 2000
 - [2026-10-29 R-1026-02 source E] 全文查找的偏移必须在原串上产生；整体toLowerCase会因İ等展开改变UTF16下标。字面量RegExp须escape并u+i，Enter定位不可抢查找输入焦点，阅读锚点属于块起始行。通用网络文案必须保caller原unknown-ID恢复指引。旧源真实组件键盘反例与本机夹具工具失败分列，固定C2运行候选不随E源码交付升级。
 
 - [2026-10-29 R-1026-02 E文档首红] main台账出现新增需求不代表原文档已随Git到仓。缺源时保需求、来源SHA与dated历史，当前明确待原件，失踪链接改未入库名称并关联既有模块；不造空文件刷绿，不删除需求或冒改口。
+
+
+- [2026-10-29 R-1026-02 后继源合同] 固定主线7b6的support_feedback DTO/OpenAPI函数已经接before/nextCursor，不代表旧spec/types/catalog已同步；操作数仍845也会漏分页语义。必须正规源生成并decode实际get.support.feedback参数和required字段。catalog parameterList已有path-item/operation合并，不能凭猜测新造修复；手写ranking与生成区分开核。P仅发布原字节/attrs，不重哈希或机械重跑技能Go；新树同锁offlineci无旧树可写junction，C2运行候选不随源码后继升级。
+
+- [2026-10-29 R02 私有审计] 大spec不要塞有限stdout buffer或在异常里dump整对象；用原Git blob流式落ignored再读目标字段。验证器失败与产品失败分开记，输出截断就明确缺完整原stderr，不能重演后冒原首失败已完整保留。

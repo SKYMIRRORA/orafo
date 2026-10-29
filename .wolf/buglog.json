@@ -27176,6 +27176,68 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T13:19:07Z"
+    },
+    {
+      "id": "r1026-02-followup-feedback-generated-contract-drift-20261029",
+      "timestamp": "2026-10-29T14:13:16.525Z",
+      "error_message": "固定7b6 support反馈分页DTO/OpenAPI源已更新，旧spec/types/catalog缺before/nextCursor；845计数不变不能证明合同同步",
+      "file": "backend/internal/data/support_feedback.go; backend/internal/httpapi/support_feedback_openapi.go; backend/openapi.json; packages/cli/src/catalog.mjs; backend/generated/api.d.ts; web/lib/orafo/generated/api.d.ts",
+      "root_cause": "主线提交了分页实现及OpenAPI构造函数，未同步标准派生物；若只核条目数会漏掉同一操作的查询和响应字段",
+      "fix": "Go1.26.10 cmd/contracts实际0，正规catalog及固定7.13.0双types生成0；decode确认get.support.feedback before为optional query string/max256，SupportFeedbackList required nextCursor/max256，双types raw同且手写区对固定7b6恒等。参数path继承原本已实现，无新路由/生成器功能修改",
+      "tags": [
+        "R-1026-02",
+        "source-only",
+        "generated-contract",
+        "support-feedback"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:13:16.525Z"
+    },
+    {
+      "id": "r1026-02-followup-old-spec-audit-buffer-20261029",
+      "timestamp": "2026-10-29T14:16:41.229Z",
+      "error_message": "私有旧spec补充审计的execFileSync git stdout超过8MiB maxBuffer，ENOBUFS/exit1，工具输出被截断",
+      "file": ".local/source-integration-20261029 supplementary old-spec driver",
+      "root_cause": "为补核旧SupportFeedbackList而把完整大spec经过有8MiB上限的stdout缓冲；这是验证器错误，不是产品测试或合同生成失败",
+      "fix": "原首失败按已观察字段/工具截断边界留private receipt，不冒完整原stderr；以原Git blob流式落入ignored文件，再按目标path/schema解析，确认旧before/nextCursor缺而新exact类型域有。未放宽检查或重跑产品测试",
+      "tags": [
+        "R-1026-02",
+        "source-only",
+        "verifier-only",
+        "ENOBUFS"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:16:41.229Z"
+    },
+    {
+      "id": "r1026-02-followup-support-detail-anchor-drift-20261029",
+      "timestamp": "2026-10-29T14:19:58.806Z",
+      "error_message": "features:build首exit1：细项来源原文已改变或定位不唯一，D-SUPPORT-004",
+      "file": "docs/design/feature-details-foundation.json",
+      "root_cause": "固定主线新增SupportFeedbackCursor参数后，D-SUPPORT-004仍固定旧ListSupportFeedback三参签名/133行，生成器正确拒绝陈旧来源",
+      "fix": "核真实当前函数唯一签名后只更新source.line为174及含cursor SupportFeedbackCursor的原文anchor，未改细项进度、接受条件或业务权利；原features生成失败日志保留，最终统一重建投影",
+      "tags": [
+        "R-1026-02",
+        "source-only",
+        "projection-anchor"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:19:58.806Z"
+    },
+    {
+      "id": "r1026-02-followup-plan-nextaction-growth-20261029",
+      "timestamp": "2026-10-29T14:22:47.649Z",
+      "error_message": "plan:validate tasks[8].nextAction 必须是有界的单行文字，2848字符超过2000，exit1",
+      "file": "docs/development/plan.json",
+      "root_cause": "本轮我方把完整新交接和旧历史继续前缀到nextAction，超过既有规范上限；不是主线产品或验证器限制错误",
+      "fix": "不放宽2000上限，将旧2848字符逐字归档R02正式handoff，当前nextAction仅保可执行摘要与固定handoff指向，所有stable ID/ref/SHA其他字段不变；首失败保原日志",
+      "tags": [
+        "R-1026-02",
+        "source-only",
+        "plan-documentation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:22:47.649Z"
     }
   ]
 }

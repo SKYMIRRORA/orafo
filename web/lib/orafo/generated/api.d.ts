@@ -63438,15 +63438,21 @@ export interface paths {
     };
     "/support/feedback": {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Opaque keyset cursor from a previous nextCursor; the same actor/workspace scope still applies */
+                before?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** List own latest 100 feedback requests in this workspace */
+        /** List own latest 100 feedback requests in this workspace; continue older pages with before=nextCursor */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Opaque keyset cursor from a previous nextCursor; the same actor/workspace scope still applies */
+                    before?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -63477,7 +63483,10 @@ export interface paths {
         /** Submit own feedback; same member/requestId and same normalized fields return original receipt. Different fields conflict. Read tokens are refused. */
         post: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Opaque keyset cursor from a previous nextCursor; the same actor/workspace scope still applies */
+                    before?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -149909,6 +149918,8 @@ export interface components {
         };
         SupportFeedbackList: {
             items: components["schemas"]["SupportFeedback"][];
+            /** @description Opaque keyset cursor for the next older page; empty when there is nothing older. Echo it back as the `before` query parameter. */
+            nextCursor: string;
             truncated: boolean;
         };
         SupportFeedbackReceipt: {

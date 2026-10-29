@@ -348755,13 +348755,19 @@
             "maxItems": 100,
             "type": "array"
           },
+          "nextCursor": {
+            "description": "Opaque keyset cursor for the next older page; empty when there is nothing older. Echo it back as the `before` query parameter.",
+            "maxLength": 256,
+            "type": "string"
+          },
           "truncated": {
             "type": "boolean"
           }
         },
         "required": [
           "items",
-          "truncated"
+          "truncated",
+          "nextCursor"
         ],
         "type": "object"
       },
@@ -416710,8 +416716,20 @@
             "description": "Structured error"
           }
         },
-        "summary": "List own latest 100 feedback requests in this workspace"
+        "summary": "List own latest 100 feedback requests in this workspace; continue older pages with before=nextCursor"
       },
+      "parameters": [
+        {
+          "description": "Opaque keyset cursor from a previous nextCursor; the same actor/workspace scope still applies",
+          "in": "query",
+          "name": "before",
+          "required": false,
+          "schema": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        }
+      ],
       "post": {
         "requestBody": {
           "content": {

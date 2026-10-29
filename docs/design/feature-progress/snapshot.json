@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-29T13:10:59.392Z",
+  "generatedAt": "2026-10-29T14:20:01.538Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "461161cd995ca2dc9ed759e8e91d793b9897cc2c9434da5dbd8e5e7af20371a7"
+      "sha256": "edab9c2c2f8a03146d8955f54eac14fe47094e84c00ee06faef6810ba7ca173f"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "f96fa36fa0ef1b56da51f2b2c97b6653ddbe6edf7c427b3f07041de2b99519ec"
+      "sha256": "25ebea428174cc29b385b11ce0ca9a816454aa8ccdb93c176ff2929804a324e8"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "68c2ce920939e69a9034115bfec46bca144a8f52359cafb9c1e0e3c7daaf8ab8"
+      "sha256": "1a26782b6cc2dd518635d14e48e19bca4d13e9c0efe844afb4be88c366257301"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "1538e5a62946914ef2af4b1527e47c5086f6fc6712e55a1f3efbc38d7a551db4"
+      "sha256": "756a3f860aab7860b8911025186139394d751880caf1688d8c8af4e0b1d84218"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -60,7 +60,7 @@
     {
       "path": "docs/design/feature-details-foundation.json",
       "label": "基础、生成、助手与运营操作细项",
-      "sha256": "02f5f9599f02e1acd2e5e2cf7451085d669727841879286378cb5ec9108cddec"
+      "sha256": "87c76ee41b7f0dc0200f4db2de2a644bc49ca4b5ff67cc2ce153b5307fc2bd65"
     },
     {
       "path": "docs/design/feature-details-production.json",
@@ -295,17 +295,17 @@
     {
       "path": "backend/internal/data/support_feedback.go",
       "label": "操作细项引用依据",
-      "sha256": "feac0fbd5df5fa5580eb81920cd02cf57006981de684c8311c578aaf2ff37188"
+      "sha256": "6c91496f806fe06d4611aa3b18d839861e59b18639278aae027a53d27bf8dd66"
     },
     {
       "path": "backend/internal/httpapi/support_feedback.go",
       "label": "操作细项引用依据",
-      "sha256": "46480b629441fbab5c7a4060a1640efdc45442c11e6f15b838e2bf6a3160d1dc"
+      "sha256": "d7f505c72a09e26080b9ea6f8c00d20a0b5f10246be8b985e3752a1c3e985d38"
     },
     {
       "path": "docs/design/2026-10-28-page-design-audit.md",
       "label": "操作细项引用依据",
-      "sha256": "99f7b3438fd88f2f2be1709f0d0566a1d40be2dcf3847cd23d030374d41243ac"
+      "sha256": "bedd1c02504a63f528898859215d2ed0e156bc91abd4d60d71f6f84ebf147b95"
     },
     {
       "path": "docs/studio/provider-integrations.md",
@@ -2877,7 +2877,7 @@
       "requirement": "认真设计工程智能体优化；沿检查开发、继续、合并更新及10-27继续搞完，10-28明确部署主站、保原功能数据并完整验方案到原稿采用，授权协调CLI/R07；已批六收费Run/25请求/4096输出/7800积分",
       "progress": "有边界",
       "review": null,
-      "boundary": "source E正常合固定635并窄修查找/恢复文案四问题，类型/构建与定向检查已过，E与冻结C2运行候选分开，Git发布/actual验收仍分项；12:02Z运行更新：旧R3稳态后失败，actual82017 dirty/head145、364表/129账本，CLI未apply本次迁移、原359门真拒0写，正fresh核原14/费用，不回滚140或报旧基线无变化；q口令不可用、窗关闭/邀请撤回，恢复仅方案未授权reset、本轮收费0。以下保旧时点：最新11:32Z：人类忘记原口令，唯一安全窗已关、0accept/新q会话/reset，新邀请c836已在actual954/head140正规撤销/qfalse；旧R2已failed、5173暂无服务，CLI唯一恢复。当前为身份与专业配置阻点，不是模型失败；普通owner非developer/无专业定义不能替完整链，不免密/SQL加人/升权/借会话。原6/25/4096/7800仍有效，M3/费用/native/采用0，商业全链未验。以下保11:00Z来源时点：17册及实施附册的来源/恢复/有限计划与专业双岗→原生修稿→完整复验→完整文档CAS桥已源码交付；业务仍有边界。11:00Z前后唯一CLI已把existing邀请兼容CF与配套静态部署到原124/head140，未部署Git未来845目录/141+。V8首轮稳定后10:36曾-1退出，原因未证明；新R2仅本run60.417预热+独立60.229/14样本稳定。post359/124中358表原行一致，另表一条observed_at变化+一新心跳，原Run/费用/身份/订阅及14未决保持，不称全库零变化。唯一v3 run47190已到隐藏输入框，截至该点仍等人类输入；0新q会话/定义/M3/积分/native/采用。原6/25/4096/7800不扩，首writer完整RoleResult/真实读取/配置与账本须停根+R07共审；失败/不足停、unknown原ID。完整短剧8176/包6db4仅后续离线基线，商业最终null，另核范围费用。源码/主站/商业/实体ACK分别验；详见当前验收。",
+      "boundary": "后继源码固定7b6正常保E/K/P/CLI作者链，反馈before/nextCursor真实衍生到spec/catalog/双types；K27、Web55、type/build及P140/九manifest176原字节核过。只交源码待任务ref回读，C2候选仍固定/主站当前待CLI最新回执；以下历史保原时点：source E正常合固定635并窄修查找/恢复文案四问题，类型/构建与定向检查已过，E与冻结C2运行候选分开，Git发布/actual验收仍分项；12:02Z运行更新：旧R3稳态后失败，actual82017 dirty/head145、364表/129账本，CLI未apply本次迁移、原359门真拒0写，正fresh核原14/费用，不回滚140或报旧基线无变化；q口令不可用、窗关闭/邀请撤回，恢复仅方案未授权reset、本轮收费0。以下保旧时点：最新11:32Z：人类忘记原口令，唯一安全窗已关、0accept/新q会话/reset，新邀请c836已在actual954/head140正规撤销/qfalse；旧R2已failed、5173暂无服务，CLI唯一恢复。当前为身份与专业配置阻点，不是模型失败；普通owner非developer/无专业定义不能替完整链，不免密/SQL加人/升权/借会话。原6/25/4096/7800仍有效，M3/费用/native/采用0，商业全链未验。以下保11:00Z来源时点：17册及实施附册的来源/恢复/有限计划与专业双岗→原生修稿→完整复验→完整文档CAS桥已源码交付；业务仍有边界。11:00Z前后唯一CLI已把existing邀请兼容CF与配套静态部署到原124/head140，未部署Git未来845目录/141+。V8首轮稳定后10:36曾-1退出，原因未证明；新R2仅本run60.417预热+独立60.229/14样本稳定。post359/124中358表原行一致，另表一条observed_at变化+一新心跳，原Run/费用/身份/订阅及14未决保持，不称全库零变化。唯一v3 run47190已到隐藏输入框，截至该点仍等人类输入；0新q会话/定义/M3/积分/native/采用。原6/25/4096/7800不扩，首writer完整RoleResult/真实读取/配置与账本须停根+R07共审；失败/不足停、unknown原ID。完整短剧8176/包6db4仅后续离线基线，商业最终null，另核范围费用。源码/主站/商业/实体ACK分别验；详见当前验收。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 58
@@ -4278,10 +4278,10 @@
       "id": "R-1018-14",
       "date": "10-18，10-29继续",
       "group": "助手、社区、知识和调用",
-      "requirement": "平台功能经CLI/MCP供Claude、Codex、自有助手调用生成；深入真实项目补全设计与余项，用户明确全部做完再结束并要求部署。CLI复用原平台生成，候选与采用分开",
+      "requirement": "平台功能经CLI/MCP供Claude、Codex、自有助手调用生成；深入项目补齐规范、设计、实现和真实回归，全部做完再结束并部署。账号忘记原密码时先准备保留原数据的恢复方案",
       "progress": "有边界",
       "review": null,
-      "boundary": "817操作/57工作流/9工具、原意图单次发送、精确准入/文件交付/有限SSE已接；94749c全局认证兼容包实际安装并核原配置会话，Windows403项399 PASS/4原条件skip，后2项owned live另实跑2/2零skip，FFmpeg两失败及双平台Canvas四门旧回归分列。359表/124账本原bootstrap所有角色及成员不滤项的owned全还原、1116源/248媒体备份已过。cfcb/124+7fc静态曾于10:27完成60.808+60.315秒/14样本零重启；10:36 owned API/worker异常退出，10:37 V8 failed/restart2并清Web、5173空，18:36新进程已由用户确认手启、health旧main6b0baa02cbaa dirty/head140，Web仍空；新r2已于10:53实际恢复cfcb/124+固定7fc并独立60.4175+60.2293秒/14样本零重启（8cb3），旧故障及退出机制不冒已修因果。root当前MCP旧min10/source4545缓存已实测，新全局CLI不受影响。原14/unknown保原ID，paid0，qv3已FREEZE并唯一启动到正常密码提示、accept暂无；R25两条零provider链已完成，真实qQA会话、专业生成/独审/原生修稿/完整复验/原canonical CAS仍待。预览不锁价，原权限/来源/费用/采用边界保持，不冒商业质量或实体跨机。见设计、交接",
+      "boundary": "已装全局817操作/57工作流/9工具，原配置会话保持；现有Codex宿主旧缓存已实测，不能以新stdio代验。固定C2 e91源845操作/767路径/2289schema仍在整包资格验收，原固定资源字节红已修，三SSE官方检查、C2两live及Canvas资格待签收。post145完整owned还原与原14/e09严格保护通过；原359表全行不变为false，普通实体更新与heartbeat原记录保留。旧R3曾独立稳定后failed，12:33–12:50观察主站为82017dirty/head145+临时Vite，不是C2固定部署；项目页1280有真实控件重叠待修。qv3提示关闭、邀请撤销、新会话无；恢复子项只定规则、没有实际改密授权。R25两条零provider链已过，专业生成/独审/原生修稿/完整复验及原稿CAS仍待，paid0；原Run/费用/采用/unknown保持。见设计、恢复方案、交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 193
@@ -19639,7 +19639,7 @@
       "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
-        "line": 84,
+        "line": 125,
         "anchor": "func (s *Store) CreateSupportFeedback(ctx context.Context, p Principal, input SupportFeedbackInput, now time.Time) (out SupportFeedback, created bool, err error) {"
       },
       "relations": [],
@@ -19669,12 +19669,12 @@
       "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
-        "line": 133,
-        "anchor": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool) (out SupportFeedbackList, err error) {"
+        "line": 174,
+        "anchor": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursor SupportFeedbackCursor) (out SupportFeedbackList, err error) {"
       },
       "relations": [],
       "parentKey": "2252223ced271b6e",
-      "sourceExcerpt": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool) (out SupportFeedbackList, err error) {",
+      "sourceExcerpt": "func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursor SupportFeedbackCursor) (out SupportFeedbackList, err error) {",
       "catalogPath": "docs/design/feature-details-foundation.json"
     },
     {
@@ -19699,7 +19699,7 @@
       "basis": "现行HelpCenter两个入口→独立HelpSupport复用四用户API；IDB/锁/CAS、会话和窗口围栏、Go真实PG/HTTP及同包14+25页面证明分别留证，不借旧384时点升档。",
       "source": {
         "path": "backend/internal/data/support_feedback.go",
-        "line": 168,
+        "line": 221,
         "anchor": "func (s *Store) RecoverSupportFeedback(ctx context.Context, p Principal, requestID string) (out SupportFeedback, err error) {"
       },
       "relations": [],
@@ -19843,7 +19843,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 164,
+        "line": 168,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19879,7 +19879,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 164,
+        "line": 168,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -19909,7 +19909,7 @@
       "basis": "2026-10-28先核32ff61e8，再同步b96d0bcd并复核首页/顶栏/侧栏/会员/个人中心增量；本轮没有新的实际页面验收。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 164,
+        "line": 168,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       },
       "parentKey": "05539bfd3e57ef2b",
@@ -40020,7 +40020,7 @@
       "reason": "先冻结最新源码和页面范围，再逐项记录可核对的缺口。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 164,
+        "line": 168,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },
@@ -40031,7 +40031,7 @@
       "reason": "逐项证据登记后再更新权威进度及投影，不凭建议抬高业务进度。",
       "source": {
         "path": "docs/design/2026-10-28-page-design-audit.md",
-        "line": 164,
+        "line": 168,
         "anchor": "共64项（G5+C18+W18+E23）。其中待验、范围建议与已知边界均保留各自性质，不能把64项统称64个故障。"
       }
     },

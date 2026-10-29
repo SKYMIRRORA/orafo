@@ -1,5 +1,9 @@
 # R-1026-02 主站发布与整链验收
 
+2026-10-29，R-1026-02 后继源码接手（固定7b6）：新独立树正常合固定master7b6bc463f45afeb0d5bd0b7ccc6997840cc86535→E d82c47655414274bcddaa5202afe646e0ce88850→K 7f3355b2e35e53d827789bac1c9ce7333659619f→P dbc4778135360946e90e9a454083350de0904fe0→CLI文档98235e7ac847626da1168bd5d68b8635053f8849，父史和双方正文均保。保主线DOM段落锚/缺锚提示与E的UTF16、原任务恢复、焦点/Esc修复，未纳尚无准确提交的R09 toolbar。真实源合同→packages/cli目录→两types已顺序生成0，反馈before查询及required nextCursor实际进入CLI/type；845/2289/767与手写排名保持。K单文件27、精准Web四文件55、完整type及2901模块/4.88秒生产构建均实际exit0；P仅核140个Git原字节与九manifest的176项资源全部同，不重复已过Go。
+
+本轮是后继Git源码交付，仍待主root唯一发布新任务ref并精确回读，不推master或更新主站。R08运行候选继续固定C2 e91da7f826ee0ac2597ddc39667e32c142e0517b；root另报原8/8恢复与Windows13资格已过并清理，属于独立候选证据，不冒本树重跑、主站或商业通过。原账号恢复仍只方案、未reset/升权/借会话，原收费批准6Run/25请求/4096输出/7800积分不扩；专业原稿CAS仍待合法身份和原件。12:02及12:33–12:50等旧运行观察只保时点，当前API/DB/live一律等唯一CLI最新回执。
+
 2026-10-29，R-1026-02 source E 固定635整合：正常合入635317f9136145d8475c7ff69f5deb954f31b598，保双方作者及C2邀请兼容、时间与未知路由修复；E另含C2冻结后新增的查找、传输筛选及各页功能文案，不是pure-doc或C2同字节候选。四处P2已窄修：错误保持caller的原任务恢复指引、字面查找保原UTF16索引、阅读命中定位最近前置块、Enter保持查找框焦点不改正文。pure16、既有8组78项、studio、完整类型及Vite2899模块/20.82秒均exit0；同一隔离夹具四case原源全部失败（exit1），最终源4/4通过（exit0）：连续Enter保查找焦点/正文0改写，Esc只关查找、保整体与原光标，三类多行块锚均定位；API/程序传输0、原源/夹具零漂移，自有浏览器和服务器均已关闭。 后端/CLI/脚本/锁文件严格同C2，目录845/2289/767及手写排名不变，不重跑Go或重生catalog。C2 e91da7f826ee0ac2597ddc39667e32c142e0517b仍是R08唯一冻结运行候选，E只待主root正常Git发布及双ref回读。
 
 D此前atomic发布被non-FF拒、两个远端ref均未变，旧C0/C2/D证据保原时点。最新已获12:02Z运行回执为actual82017 dirty/head145、364表/129账本，非本源集成/CLI所apply；R3旧稳定后失败，q窗与邀请已关闭撤回，恢复仅方案未授权reset，本轮收费0，后续actual以唯一CLI新回执为准。源码检查不替专业模型、原生修稿/复验/CAS采用、视觉及另一机ACK。
@@ -212,3 +216,27 @@ R09获批的唯一静态例外已于07:18:52.541Z更新actual release6cbe33/curr
 
 
 固定635带入R-1029-04台账但两份正式文档未入Git，features:build首exit1、docs:check首exit1且仅2断链均保原日志。经主root明确决定，保原需求与10-29来源声称，现行只定规则/待正式正文到仓核对，文件名保未入库文字，窄补README/AGENTS/CLAUDE和既有工具目录模块关联；不造空文档或冒实施。此纯文档修正不重跑产品验证。
+
+
+### 固定7b6后继源码实际检查
+
+本树初始detached7b6且clean，一次safe fetch后origin/master仍同该完整SHA，不追后到writer。E仅script-editor一冲突/3原stage：保master的真实DOM data-line锚、最近块及缺锚提示，接E焦点/Esc；K/P干净合，CLI11文档冲突/33原stage保ignored。正文并存，buglog按stable ID为1530base/1746ours/1540theirs→1756union，无双方同id改动冲突；投影用有效seed后统一重生。
+
+| 本树检查 | 实际范围/结果 |
+| --- | --- |
+| 合同/目录/类型 | Go1.26.10、GOMAXPROCS2/-p1的cmd/contracts exit0（100.192秒）；真实路由catalog exit0（16.979秒），845/2289/767、未注册0。固定缓存openapi-typescript7.13.0两次exit0，双types raw8fb46d22相同。源码新增反馈分页已实际衍生，before query/max256与required nextCursor/max256核过，手写区对7b6恒等。 |
+| 同锁依赖 | 只在新树根offlineci/ignore-scripts/UV2/maxsockets1，341包/82.968秒exit0，唯一根锁ec4b0b10前后同；root含web与CLI workspaces，无第二份web锁，不联网、不借旧树可写junction。 |
+| 定向测试 | K指定单文件实际27/27，不借原58组合数；find/shown-error/account-access与state四文件55/55，0skip、exit0，含主线DOM锚pure回归。没有新浏览器风险依据，未重跑旧E四case。 |
+| type/build | 最终完整type71.669秒exit0；原Vite配置2901模块/4.88秒、命令7.189秒exit0，UV2/GOMAX2/RAYON2串行。ignored新输出未serve/发布，chunk及混合import警告保留。重任务结束已即刻release R08，不等轻文档/commit。 |
+| P固定资源 | 140个P Gitblob原字节完全一致，九固定manifest的176项资源bytes/SHA全同；技能loader/runtime Go代码无新增，不重跑原P或R08 Go。 |
+
+新的合同遗漏由标准生成纠正，不冒新增平台功能；本树没有主站HTTP/DB/迁移/控制/模型、账号重置或原稿采用。只给根统一推任务ref，不推master。所有合并原stage、命令exit、独立ignored生产包与最终summary在本树.local/source-integration-20261029，私有证据不入Git。
+
+
+### 后继S计划字段有界摘要与原文归档
+
+本轮追加历史使native-writing-bridge.nextAction达到2848字，超过2000字单行闸，plan:validate首exit1真实保留。仅将现行nextAction整理为有界摘要，原id/branch/sourceCommit/审查水位不变；以下旧字段逐字保为历史，不当当前执行指令。
+
+```text
+2026-10-29，R-1026-02 后继源码接手（固定7b6）：新独立树正常合固定master7b6bc463f45afeb0d5bd0b7ccc6997840cc86535→E d82c47655414274bcddaa5202afe646e0ce88850→K 7f3355b2e35e53d827789bac1c9ce7333659619f→P dbc4778135360946e90e9a454083350de0904fe0→CLI文档98235e7ac847626da1168bd5d68b8635053f8849，父史和双方正文均保。保主线DOM段落锚/缺锚提示与E的UTF16、原任务恢复、焦点/Esc修复，未纳尚无准确提交的R09 toolbar。真实源合同→packages/cli目录→两types已顺序生成0，反馈before查询及required nextCursor实际进入CLI/type；845/2289/767与手写排名保持。K单文件27、精准Web四文件55、完整type及2901模块/4.88秒生产构建均实际exit0；P仅核140个Git原字节与九manifest的176项资源全部同，不重复已过Go。 本轮是后继Git源码交付，仍待主root唯一发布新任务ref并精确回读，不推master或更新主站。R08运行候选继续固定C2 e91da7f826ee0ac2597ddc39667e32c142e0517b；root另报原8/8恢复与Windows13资格已过并清理，属于独立候选证据，不冒本树重跑、主站或商业通过。原账号恢复仍只方案、未reset/升权/借会话，原收费批准6Run/25请求/4096输出/7800积分不扩；专业原稿CAS仍待合法身份和原件。12:02及12:33–12:50等旧运行观察只保时点，当前API/DB/live一律等唯一CLI最新回执。 后继ref为refs/heads/codex/cli-platform-source-delivery-20261029，尚待root回读；以下既有状态按原时点保留：2026-10-29，R-1026-02 source E 固定635整合：正常合入635317f9136145d8475c7ff69f5deb954f31b598，保双方作者及C2邀请兼容、时间与未知路由修复；E另含C2冻结后新增的查找、传输筛选及各页功能文案，不是pure-doc或C2同字节候选。四处P2已窄修：错误保持caller的原任务恢复指引、字面查找保原UTF16索引、阅读命中定位最近前置块、Enter保持查找框焦点不改正文。pure16、既有8组78项、studio、完整类型及Vite2899模块/20.82秒均exit0；同一隔离夹具四case原源全部失败（exit1），最终源4/4通过（exit0）：连续Enter保查找焦点/正文0改写，Esc只关查找、保整体与原光标，三类多行块锚均定位；API/程序传输0、原源/夹具零漂移，自有浏览器和服务器均已关闭。 后端/CLI/脚本/锁文件严格同C2，目录845/2289/767及手写排名不变，不重跑Go或重生catalog。C2 e91da7f826ee0ac2597ddc39667e32c142e0517b仍是R08唯一冻结运行候选，E只待主root正常Git发布及双ref回读。 D此前atomic发布被non-FF拒、两个远端ref均未变，旧C0/C2/D证据保原时点。最新已获12:02Z运行回执为actual82017 dirty/head145、364表/129账本，非本源集成/CLI所apply；R3旧稳定后失败，q窗与邀请已关闭撤回，恢复仅方案未授权reset，本轮收费0，后续actual以唯一CLI新回执为准。源码检查不替专业模型、原生修稿/复验/CAS采用、视觉及另一机ACK。 以下既有记录保时点：技术C2 e91da7f826ee0ac2597ddc39667e32c142e0517b 已由主root正常推送codex/integrate-writing-main-20261028并ls-remote精确回读；本次D只正常合固定df61的14份文档/投影回执，master仍待root最终正常atomic发布及回读，不重做或改动技术候选。运行最新已获12:02回执为actual82017 dirty/head145、364表/129账本，非本源集成或CLI所apply，原359门真拒0主站写；旧R3稳态后失败、报告仅历史，q窗/邀请已关闭撤回，恢复仅方案未授权reset，本轮收费0。 12:02Z运行更新：R3旧稳定后failed/r2，actual82017dirty/head145/364表129账本，CLI未apply此次迁移、原359门拒0写，正fresh核原14/fees，不回滚140/不把旧基线同当当前；q口令不可用且已关安全窗/撤invite，恢复仅方案未授权reset，本批fee0。source C2只正常接新nav/developer overview与时间兼容，修显式pushState导航后旧unknown提示残留；actual恢复与源码交付分列。后续仍守原6/25/4096/7800、合法身份/专业定义与首writer根+R07停审；以下前序内容保历史：最新11:32Z：人类原口令遗忘，唯一PS86200已11:24精确关闭/Node EOF，0accept/session/reset；c836邀请在explicit actual954/head140正常owner DELETE+GET revoked/qfalse。旧R2已11:10:57 failed/r2，8cb仅历史，actualAPI29644=954clean/head140/5173空，CLI唯一恢复与入口排查；手启因果未证。身份+专业定义阻点非模型失败，普通owner developerfalse无active专业定义不能代完整链；CF无忘密/免密接受/workspacecreate，不能SQL加人/升权/换scope/借Cookie。原6/25/4096/7800批准仍有效不重问、M3/费用/native/adopt0。合法身份/配置恢复后fresh核源/模型价目余额，首writer完整RoleResult/toolread/config/账本停根+R07审，后续双读/native/recheck/一次CAS与原IDGET仍待实件。源码继续正常交根唯一publisher，actual未来版本另窗；完整短剧8176/包6db4仅后续离线基线，商业最终null/180s未实演，另核容量范围费用不挤f960。11:00Z以前的await输入/R2ready均历史，不再当当前。
+```
