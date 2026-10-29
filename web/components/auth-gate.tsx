@@ -426,7 +426,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     } catch (failure) {
       if(phaseRef.current.epoch!==epoch)return;
       if(failure instanceof OrafoApiError && failure.code==='auth_scope_changed')return;
-      setPhase({ kind: "offline", message: failure instanceof Error ? failure.message : "无法连接本机服务" });
+      setPhase({ kind: "offline", message: shownError(failure, "无法连接本机服务，请确认 API 已启动后重试") });
     }
   }, []);
 

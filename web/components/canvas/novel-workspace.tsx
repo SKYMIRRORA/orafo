@@ -61,6 +61,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [invalidateConfirm, setInvalidateConfirm] = useState<null | { label: string; detail: string; run: () => void }>(null);
   const [inputTitle, setInputTitle] = useState("");
   const [inputText, setInputText] = useState("");
   const [showPaste, setShowPaste] = useState(false);
@@ -272,7 +273,8 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
   }, true);
   const mutateChapters = (mutate: (value: NovelSource) => NovelSource | Promise<NovelSource>) => {
     if (!source) return;
-    perform("正在保存章界", async signal => {
+    askInvalidate("保存章界", () => {
+      perform("正在保存章界", async signal => {
       const version = sourceEdits.current, originalPreview = preview, assertCurrent = sourceWriteGuard(signal, !preview);
       const next = await mutate(source);
       assertCurrent();
@@ -284,20 +286,26 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       }
       else { await beforeMutation(); assertCurrent(); await updateNovelSource(scope, next, { revision: editBaseline.sourceRevision }, assertCurrent); assertCurrent(); await refresh(true, true, { version, inputVersion: null, preview: originalPreview, saved: next, assertCurrent }); assertCurrent(); }
       setChapterIndex(Math.min(chapterIndex, next.chapters.length - 1)); setNotice("章界已更新，原著字句保留。相关分析按新版本核对。");
-    }, true);
+      }, true);
+    });
   };
   const startAnalysis = () => { if (state.source) perform("正在分析全书", async signal => {
     await beforeMutation(); await analyzeNovelBook(scope, state.source!, report, signal); await refresh(); setNotice("本轮已保存的章节分析和全书资料已重新读取，请逐项核对。");
   }); };
-  const saveCanon = () => { if (canonDraft) perform("正在保存资料修改", async () => {
+  const saveCanon = () => { if (canonDraft) askInvalidate("保存资料修改", () => perform("正在保存资料修改", async () => {
     await beforeMutation(); await saveNovelCanon(scope, canonDraft); await refresh(); setNotice("资料修改已保存，请重新核对这一版。");
-  }); };
+  })); };
+  // R-1029-05 D5-01：保存会改变总纲依据（改编设定/资料/章界）前，先确认
+  // 「总纲与已写分集将失联」，不再出现成功提示后正文整体消失的假空态。
+  const invalidateDetail = "当前总纲与已写分集是按上一版生成的。继续保存后，它们会与新版本失联：正文仍保留在服务器原记录中，但页面不再按旧总纲展示，需要按新版本重新生成总纲与分集。";
+  const askInvalidate = (label: string, run: () => void) => { if (state.outline) { setInvalidateConfirm({ label, detail: invalidateDetail, run }); return; } run(); };
   const confirmCanon = () => perform("正在保存核对决定", async () => {
     await beforeMutation(); await reviewNovelCanon(scope); await refresh(); setNotice("当前资料版本的核对决定已保存，可以设置改编方向。");
   });
-  const saveSettings = () => perform("正在保存改编设定", async () => {
+  const saveSettingsNow = () => perform("正在保存改编设定", async () => {
     await beforeMutation(); await saveNovelSettings(scope, settings, { revision: editBaseline.settingsRevision }); await refresh(); setNotice("改编设定已保存。生成总纲会使用这一版设定。");
   });
+  const saveSettings = () => askInvalidate("保存改编设定", saveSettingsNow);
   const startOutline = () => { if (state.source) perform("正在生成全剧总纲", async signal => {
     await beforeMutation(); await outlineNovelBook(scope, state.source!, state.settings, report, signal); await refresh(); setStage("episodes"); setNotice("全剧总纲已保存，请阅读各集安排与待确认项。");
   }); };
@@ -347,6 +355,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
 
   return <section ref={root} className="novel-workspace canvas-surface" aria-label="小说改编工作区">
     <header className="novel-topbar" style={{ flexWrap: "wrap" }}><div><h1>小说改编</h1><p>{props.project.title} · 从整本原著到全部分集正文</p></div><span className="novel-status">{busy || (loading ? "正在读取" : formReady ? "工程记录" : "尚未恢复")}</span><FunctionHelp topic="novel" compact /><button type="button" disabled={!!busy || loading} onClick={() => perform("正在重新读取", async () => { await refresh(); })}><RefreshCw size={15} /><span>重新读取</span></button><button type="button" onClick={closeWorkspace}><ArrowLeft size={15} /><span>返回画布</span></button></header>
+    {invalidateConfirm && <div className="novel-invalidate-confirm" role="alertdialog" aria-label={invalidateConfirm.label}><p><strong>{invalidateConfirm.label}</strong>{invalidateConfirm.detail}</p><div><button type="button" onClick={() => setInvalidateConfirm(null)}>取消，保持旧设定</button><button type="button" className="novel-primary" onClick={() => { const run = invalidateConfirm.run; setInvalidateConfirm(null); run(); }}>继续保存</button></div></div>}
     <fieldset className="novel-layout" disabled={!formReady} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}><nav className="novel-nav" aria-label="小说改编阶段">{STAGES.map(item => <button type="button" key={item.id} className={stage === item.id ? "is-active" : ""} aria-current={stage === item.id ? "step" : undefined} onClick={() => setStage(item.id)}><item.Icon size={17} /><span className="novel-nav-copy"><span>{item.label}</span><small>{countLabels[item.id]}</small></span></button>)}<p className="novel-nav-note">原著、资料、改编正文分别保存。文字完成后，图片、视频与声音仍在制作项目中逐批确认。</p></nav>
     <main data-draft-scroll={`novel-main-${stage}`} className="novel-main" ref={mainPanel}><div className="novel-content">
       {formReady && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => {
@@ -402,7 +411,7 @@ export function NovelWorkspace(props: NovelWorkspaceProps) {
       </>}
       {stage === "episodes" && <>
         <SectionHeading title="每一集都有完整正文" description="先看全剧总纲，再写全部目标集。已保存的有效集会跳过，手工改过的正文会保留。" />
-        {!state.outline ? <Empty title="还没有全剧总纲" text="先保存改编设定并生成覆盖全部目标集的总纲。" /> : <>
+        {!state.outline ? <Empty title={state.episodes.length ? "总纲与当前设定已失联" : "还没有全剧总纲"} text={state.episodes.length ? "改编设定、资料或章界已保存为新版本。已写正文保留在服务器原记录中，请回「改编设定」按新版本重新生成总纲，再逐集核对正文。" : "先保存改编设定并生成覆盖全部目标集的总纲。"} /> : <>
           <h3>{state.outline.title}</h3><p className="novel-muted" style={{ marginTop: 8 }}>{state.outline.logline}</p><details className="novel-evidence"><summary>查看改编决定和全剧分集</summary><div className="novel-outline">{state.outline.decisions.map((item, index) => <p key={index}>{item}</p>)}{state.outline.episodes.map(item => <article key={item.number} className="novel-episode-bar"><div><h3>第 {item.number} 集 · {item.title}</h3><p className="novel-muted">{item.summary}</p><small className="novel-muted">结尾钩子：{item.hook}</small></div></article>)}</div></details>
           {!!state.outline.questions.length && <p className="novel-alert is-error">总纲仍有待确认项：{state.outline.questions.join("；")}</p>}
           <div className="novel-progress"><span><strong>{validEpisodes.length}</strong> / {totalEpisodes} 集已保存正文</span><span>{validEpisodes.length === totalEpisodes ? "目标集数已齐，仍需逐集审阅" : `还缺 ${Math.max(0, totalEpisodes - validEpisodes.length)} 集正文`}</span></div>

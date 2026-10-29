@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SupportFeedbackJournal, emptySupportDraft, normalizeSupportInput, parseSupportDraft, type SupportDraft, type SupportInput } from './support-feedback';
+import { filterSupportFeedback, SupportFeedbackJournal, emptySupportDraft, normalizeSupportInput, parseSupportDraft, type SupportDraft, type SupportFeedback, type SupportInput } from './support-feedback';
 import { operationSlotFake } from './browser-operation-slots.test-support';
 import { BrowserOperationSlotUnavailable } from './browser-operation-slots';
 import { activateSessionScope, clearSessionScope } from './session-scope';
@@ -98,6 +98,35 @@ describe('typed original support feedback', () => {
     const item = stored(normalizeSupportInput({ ...draft, requestId: id }));
     const f = fixture(() => ({ items: [item], truncated: true })); expect((await f.journal.list()).truncated).toBe(true);
     for (const items of [[{ ...item, userId: id }], [item, item], [{ ...item, status: 'resolved' }]]) { const bad = fixture(() => ({ items, truncated: false })); await expect(bad.journal.list()).rejects.toThrow(); }
+  });
+  it('echoes the opaque cursor for older pages and validates nextCursor', async () => {
+    const item = stored(normalizeSupportInput({ ...draft, requestId: id }));
+    const f = fixture((_method, path) => {
+      expect(String(path).startsWith('/support/feedback')).toBe(true);
+      return { items: [item], truncated: String(path).includes('before='), nextCursor: 'next-page-token' };
+    });
+    const first = await f.journal.list();
+    expect(first.truncated).toBe(false); expect(first.nextCursor).toBe('next-page-token');
+    const second = await f.journal.list(first.nextCursor);
+    expect(second.truncated).toBe(true);
+    expect(f.request.mock.calls[1][1]).toBe(`/support/feedback?before=${encodeURIComponent('next-page-token')}`);
+    // A legacy server without nextCursor stays readable as an empty continuation.
+    const legacy = fixture(() => ({ items: [item], truncated: false }));
+    expect((await legacy.journal.list()).nextCursor).toBe('');
+    const bad = fixture(() => ({ items: [item], truncated: false, nextCursor: 'x'.repeat(300) }));
+    await expect(bad.journal.list()).rejects.toThrow();
+  });
+  it('filters loaded rows by title, receipt id, request id and category', () => {
+    const rows: SupportFeedback[] = [
+      { ...stored(normalizeSupportInput({ ...draft, requestId: id })), id: '44444444-4444-4444-8444-444444444444', title: '画布打不开', category: 'bug' } as SupportFeedback,
+      { ...stored(normalizeSupportInput({ ...draft, requestId: '55555555-5555-4555-8555-555555555555' })), id: '66666666-6666-4666-8666-666666666666', title: '积分疑问', category: 'billing' } as SupportFeedback,
+    ];
+    expect(filterSupportFeedback(rows, '')).toHaveLength(2);
+    expect(filterSupportFeedback(rows, '画布')).toEqual([rows[0]]);
+    expect(filterSupportFeedback(rows, '44444444')).toEqual([rows[0]]);
+    expect(filterSupportFeedback(rows, '5555')).toEqual([rows[1]]);
+    expect(filterSupportFeedback(rows, 'billing')).toEqual([rows[1]]);
+    expect(filterSupportFeedback(rows, '不存在')).toEqual([]);
   });
   it('accepts real optional contact configuration and refuses unsafe mailto fields', async () => {
     expect(await fixture(() => ({ email: '', businessEmail: '' })).journal.contacts()).toEqual({ email: '', businessEmail: '' });

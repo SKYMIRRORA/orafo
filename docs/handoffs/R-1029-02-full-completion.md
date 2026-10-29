@@ -1,0 +1,95 @@
+# R-1029-02 全面开发完整 — 执行交接
+
+2026-10-29 建立。用户原话：把缺失、做的不够好的部分全面开发完整。执行队列＝[页面设计审计](../design/2026-10-28-page-design-audit.md)64项剩余（先P1后P2）＋[未完成任务总交接](2026-10-24-unfinished-tasks.md)32组。台账行 R-1029-02，分支 `codex/full-completion-20261029`。
+
+## 边界（与总交接一致，不重复询问）
+
+- 共享部署/迁移/发布仍唯一 CLI；付费模型、支付渠道、用户视觉与另一实体 ACK 按原门；费用/采用/unknown 原 ID 不改。
+- 每项：先红后绿（vitest/Go 定向/普通 App 可行部分），同次登记台账/README/CLAUDE/AGENTS 清单，实际提交推送并双 ref 回读；不以文档、检查或静态 disabled 冒充已开发。
+
+## 进度
+
+### 已闭环（源码+测试通过，主站共享发布与视觉另验）
+
+1. **G01 未知 hash 提示**：`web/app/page.tsx` 新增 `unknown-route-notice` 轻量说明（「链接 #xxx 无法识别，已回到首页。未发送的草稿和当前内容都保留」＋知道了关闭）。不 replaceState，后退与草稿保持。
+2. **G02 未知开发者入口**：`resolveDeveloperRoute` 对不再匹配的 `developer/*` 返回 `{tool:null,hash:'#developer',unknown:true}`，页面提示「已不存在或已改名」并展示六工具总览；旧书签（`#transfers`、`#developer/agents/<id>` 等）映射不变。
+3. **G05 开发者中心总览**：`DeveloperOverview`（六项名称/用途/真实入口卡片，不虚构运行统计），`#developer` 即总览；工具页保持六工具顶栏。
+
+验证：`developer-navigation.test.ts` 6/6 通过（新增 unknown/总览断言）；全 Web vitest 5218 通过/1 原 skip；web typecheck 通过（顺带修复后到合并带入的 `personal-agent-workspace.tsx` `time(undefined)` 一行类型错误，机械修正）。
+
+### 第二批（C12/W07，源码+测试通过）
+
+4. **C12 剧本编辑器文稿内查找**：新增 `lib/orafo/script-editor-find.ts` 纯函数（字面/大小写、CRLF 原始偏移、上限、循环步进、钳制）＋工具栏查找入口＋查找条（Enter 下一处、Shift+Enter 上一处、Esc 关闭、命中计数）。查找只定位不改稿；编辑态关闭后回到打开前的光标；阅读态给全部块加锚点后可滚动命中。
+5. **W07 传输台刷新保筛选**：`retainTransferProjectFilter` 保留仍在新列表中的项目筛选，仅切换账号/工作室或目标项目离开列表时回退「全部」。
+
+验证：find 6 项与 transfers 筛选断言通过，全 Web vitest 5225 通过/1 原 skip，web typecheck 绿。
+
+### 第三批（W05/W14 闭环＋W10 助手就绪，源码+测试通过）
+
+6. **W05 存储页待核对导入直达核对**：`readArchiveImportOperationById`（GET-only、严格回执校验、不编造文件信息）＋存储页每行「核对原操作」按钮，回显状态/预留/原项目；续传仍须工程菜单重选原 ZIP。
+7. **W14 本人反馈检索/折叠/继续读取**：后端 `/support/feedback?before=` keyset（created_at,id）游标＋`nextCursor`（openapi 同步，数据层 PG 分页/越界/隔离测试先红后绿：游标少返回一行反例已修）；前端 `filterSupportFeedback`＋折叠摘要＋「继续读取更早反馈」。
+8. **W10 估算价目 pin**：`billing-estimate.ts` 固定 `api-cost-2026-10-19` 快照与 25/2310/4970/12390，billing-center 接线待并行会话账单改动落库后补。
+
+验证：web typecheck 绿；support-feedback 18 项、billing-estimate、project-archive-import、transfers、script-editor-find 等定向测试通过；后端纯测试与 PG 定向（幂等/隔离/分页）通过；全 Web 5229 通过/1 原 skip/2 项失败归并行会话 skill-detail 文案改动（非本批引入，随其修复）。
+
+### 第四批（W10 接线＋W11 闭环，源码+测试通过）
+
+9. **W10 页面接线完成**：billing-center 全部估算文案/aria/用量对比表/加油包卡片改用 `billing-estimate.ts` 固定快照（`api-cost-2026-10-19`，发布于 2026-10-19），旧「2026-10-16」参考日期已替换；实际生成仍按原报价。
+10. **W11 订单检索/筛选/完整编号**：订单列表新增完整编号/方案名检索＋状态筛选（待支付/已到账/已取消）＋完整编号显示与一键复制；待支付原订单仍可前往支付/取消，不新建替代订单。
+
+验证：web typecheck 绿；billing/billing-estimate 定向测试通过；全 Web 回归另跑。
+
+### 第五批（对齐并行审计 R-1029-05 的三个 P0，源码+测试通过）
+
+11. **B-01 P0 死路修复**：归档列表点卡片/「继续创作」先 `store.load` 再打开（`projectNeedsLoad` 助手＋测试）；`view==='editor'` 且 active 缺失时渲染「工程未载入或已归档」显式提示＋去已归档恢复入口，不再整块空白。
+12. **D4-01 P0 不响应修复**：设定器「写一场分镜」确认按钮的禁用与提交前置同源——`confirmBlockedReason` 由 workspace 计算（已受理/未解析/预览失效/写作中/本机未确认/权限待核对），按钮 disabled＋`aria-describedby` 指向常驻缺口说明；submit 被拦时写入 error 而非静默 return。
+13. **D5-01 P0 状态不一致修复（前端部分）**：保存改编设定/资料修改/章界前，若已有总纲则先弹确认条「总纲与已写分集将失联，正文保留在服务器原记录」；保存后分集页空态改为「总纲与当前设定已失联」并给回设定重新生成路径，不再谎报「还没有全剧总纲」。服务端保留旧总纲版本/旧集只读回看仍待接（记入剩余）。
+
+验证：web typecheck 绿；`project-open` 测试通过；全 Web 回归另跑。
+
+### 第六批（R-1029-05 首页 A 组三个 P1，源码+测试通过）
+
+14. **A-01**：`resolveCreation` 新增 `explicitKind`——首页「图片/视频」按钮显式选择的类型在句子没有作品关键词时优先（不再静默建出图片工程）；关键词与故事启发仍优先于按钮。测试覆盖「无关键词+显式视频→video」「写短剧/画海报时关键词仍胜出」。
+15. **A-02**：首页两处多窗口草稿恢复入口接线——`page.tsx` 与 `studio-home.tsx` 的 `EditorDraftStatus` 去掉 `snapshot.error &&` 门槛、不再清空 alternatives、传入 `onRestore`（`restoreHomeDraft`/`restoreOptions`），「另有 N 份窗口草稿 · 恢复这份草稿」真正可用。
+16. **A-03**：首页项目列表三态接线——`StudioHome` 接收 `listPhase/onRetryProjects`，loading 显示「正在读取」，error 显示「项目暂时没有读出来 · 再试一次」（直接复用 `retryProjectList`），不再把读取失败渲染成「没有项目」。
+
+验证：web typecheck 绿；creation-brief 测试 10/10；全 Web 回归另跑。
+
+### 第七批（R-1029-05 B-04/B-05/C-01 三个 P1，源码+测试通过）
+
+17. **B-04**：项目素材库接 `listError/onRetryList`——项目列表读取失败显示「项目列表没有读出来 · 重新读取项目」（复用 `retryProjectList`），不再渲染成「先选择一个作品项目」。
+18. **B-05**：创建副本带 per-project pending（菜单项禁用＋「正在复制…」），`duplicateProjectRemote` 把同一副本的 operationId 放进 `Idempotency-Key`（后端 /projects/import 本就按该键去重），失败重试复用同一 key，不再多出同名副本；测试覆盖键复用/新键/缺编号报错。
+19. **C-01**：工具「模型未配置」状态接线——目录卡片对创作工具用 `creativeToolCapabilityGaps(tool, capabilities)` 显示「缺少模型」（title 列缺口），详情「开始之前」与制作表单顶部常驻缺口说明（text.generate/image.generate/video.generate/audio.tts），仍可只建空工程；`capabilities` 经 LocalTools 传入目录。
+
+验证：web typecheck 绿；creative-tools 73 项、projects-duplicate 3 项通过；全 Web 回归另跑。
+
+### 第八批（R-1029-05 C-02 本机侧/C-04/C-05，源码+测试通过）
+
+20. **C-02（本机侧）**：技能收藏 key 改为按 `workspaceId:userId` 分账号（`orafo.skills.starred.v1.<scope>`），换账号不再共用同一份收藏；提示改为如实「已收藏到本机（当前跟随本机浏览器与账号）」。**服务端持久化（ServerPreferences 增字段＋列迁移＋CAS）需要 CLI 迁移窗口，已记为剩余缺口**：迁移后沿用 composerModels 的「旧客户端缺字段保现值」合并语义。
+21. **C-04**：连接详情在状态未就绪/待核对时主按钮禁用并如实标「未就绪，本页不能开通／状态待核对」，侧栏补「开通与配置由本机服务管理员处理，本页不能开通」，不再把「准备创作工程」做成永不触发的假门。
+22. **C-05**：视频引擎能力读取失败不再空 catch——并入 `engineError`，连接页出现「暂时无法读取连接状态 · 重新读取」复用现有错误条。
+
+验证：web typecheck 绿；全 Web 回归另跑。
+
+### 第九批（R-1029-05 B-02/C-03，源码+测试通过）
+
+23. **B-02**：灵感「以此开始创作」现在把静态参考图 fetch 成真实图（data URL 走既有 `commitNew` 参考上传管线：`prepareReferenceImage`→`store.addReference`），创建后工程里有这张参考原件；读取失败时如实提示「将只按文字描述创建」，不再假装带入。
+24. **C-03**：技能详情「需要准备哪些材料」从只读说明改为受控输入——必需项未填时提交禁用并列出缺项，填写后与创作要求合并（合计 600 字校验、计数器同步）一并带入工程。
+
+验证：web typecheck 绿；全 Web 回归 5236 通过/1 原 skip（同 2 项并行 markdown 失败，非本批）。
+
+### 第十批（R-1029-05 D4-02/D4-03，源码+测试通过）
+
+25. **D4-02**：阅读态文稿查找现在定位到所属块——每个块带 `data-line`，`scriptFindAnchorLine` 选 ≤ 命中行的最近锚点，命中落在段落中间也能滚动到位；查找条显示「命中在第 N 行，已定位到所在段落（第 M 行起）」，找不到锚点时如实提示。7 项 find 测试覆盖锚点选择。
+26. **D4-03**：文稿写满 24,000 字后加粗/斜体/列表/标题层级不再静默丢弃——`format()` 超限时 toast「这里已经写满了，格式没有写进去。原输入保持不变。」，与语音写入超限反馈一致。
+
+验证：web typecheck 绿；find 测试 7/7；全 Web 回归 5237 通过/1 原 skip（同 2 项并行 markdown 失败，非本批）。
+
+### 下一项（按队列）
+
+- B-03（素材库三按钮真实定位）、B-06/I4-03（示例数据标注决策）、C-02 服务端持久化（待 CLI 迁移窗口）、D4-04/D4-06/D4-07/D4-08/D4-09、D5-02、E、F、G、H、I1/I4 逐条；D5-01 服务端部分。
+- 旧 64 项审计剩余与 32 组总交接继续。
+
+## 交付记录
+
+- 2026-10-29 第一批（G01/G02/G05）：提交 `21bbc9261429fc221dafd165055039108cfb7856` 已 atomic 推 GitHub master 与 `codex/full-completion-20261029`，两 ref ls-remote 精确回读同 SHA。合包验证：web typecheck 绿、vitest 5218 通过/1 原 skip、features:check 通过（143 现行需求）、plan:validate 0 阻断；docs:check 断链 5 条全部指向并行会话 R-1029-03 尚未入库的[智能体模块全面分析](../design/2026-10-29-智能体模块全面分析.md)，与本批无关，随其登记入库后消除。并行会话在共享清单/台账/README 的 R-1029-03 行按原文保留，未接管其三个新文档。

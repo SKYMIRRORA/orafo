@@ -239,3 +239,15 @@
  .script-chat-welcome button, .script-document-empty button { min-height: 44px; font-size: 14px; }
  .script-editor-back, .script-edit-toggle, .script-preparation-trigger { font-size: 13px; }
 }
+/* R-1029-02 C12 文稿内查找条 */
+.script-editor-tools button.is-active { color: #5eead4; }
+.script-editor-find { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid #262a2c; background: #16191b; }
+.script-editor-find input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid #262a2c; border-radius: 8px; background: transparent; color: inherit; font-size: 13px; }
+.script-editor-find input:focus-visible { outline: 2px solid #5eead4; outline-offset: 1px; }
+.script-find-count { min-width: 72px; text-align: right; font-size: 12px; color: #9aa3ab; }
+.script-editor-find button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid #262a2c; border-radius: 8px; background: transparent; color: inherit; }
+.script-editor-find button:disabled { opacity: .35; cursor: default; }
+.script-editor-find button:not(:disabled):hover { border-color: #5eead4; }
+@media(max-width:767px){ .script-editor-find { gap: 6px; padding: 8px 10px; } .script-find-count { min-width: 60px; } }
+
+/* R-1029-05 D4-02：查找定位说明 */.script-editor-find{flex-wrap:wrap;}.script-find-notice{flex-basis:100%;font-size:12px;color:var(--muted-foreground,#9aa3ab);}

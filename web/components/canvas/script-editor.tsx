@@ -1,7 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { ArrowLeft, ArrowUp, Bold, BookOpen, ChevronDown, Clapperboard, Image, Italic, List, LoaderCircle, MessageCirclePlus, Minus, PanelRightClose, Pencil, Plus, Redo2, Sparkles, Square, Undo2, Video } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Bold, BookOpen, ChevronDown, Clapperboard, Image, Italic, List, LoaderCircle, MessageCirclePlus, Minus, PanelRightClose, Pencil, Plus, Redo2, Search, Sparkles, Square, Undo2, Video, X } from 'lucide-react';
 import { FunctionHelp } from '@/components/function-help';
 import { EditorDraftStatus } from '@/components/editor-draft-status';
 import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
@@ -17,6 +17,7 @@ import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history
 import { planScriptSkills } from '@/lib/orafo/script-skill-recommend';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 import { insertDictationText } from '@/lib/orafo/dictation';
+import { scriptFindAnchorLine, scriptFindClamp, scriptFindMatches, scriptFindStep, type ScriptFindMatch } from '@/lib/orafo/script-editor-find';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
 import { creationLabel } from '@/lib/orafo/creation-brief';
 import { skills, type ConversationEntry, type Project } from '@/lib/studio';
@@ -155,12 +156,13 @@ function inlineText(text: string): ReactNode[] {
 function renderBlocks(blocks: Block[], anchorPrefix?: string): ReactNode[] {
  return blocks.map(block => {
   const key = `${block.kind}-${block.line}`;
-  if (block.kind === 'heading') return createElement(`h${block.level}`, { key, id: anchorPrefix ? `${anchorPrefix}-${block.line}` : undefined }, inlineText(block.text));
-  if (block.kind === 'rule') return <hr key={key} />;
-  if (block.kind === 'code') return <pre key={key}><code>{block.text}</code></pre>;
-  if (block.kind === 'quote') return <blockquote key={key}>{inlineText(block.text)}</blockquote>;
-  if (block.kind === 'list') return createElement(block.ordered ? 'ol' : 'ul', { key }, block.items.map((item, index) => <li key={index}>{inlineText(item)}</li>));
-  return <p key={key}>{inlineText(block.text)}</p>;
+  const id = anchorPrefix ? `${anchorPrefix}-${block.line}` : undefined;
+  if (block.kind === 'heading') return createElement(`h${block.level}`, { key, id, 'data-line': block.line }, inlineText(block.text));
+  if (block.kind === 'rule') return <hr key={key} id={id} data-line={block.line} />;
+  if (block.kind === 'code') return <pre key={key} id={id} data-line={block.line}><code>{block.text}</code></pre>;
+  if (block.kind === 'quote') return <blockquote key={key} id={id} data-line={block.line}>{inlineText(block.text)}</blockquote>;
+  if (block.kind === 'list') return createElement(block.ordered ? 'ol' : 'ul', { key, id, 'data-line': block.line }, block.items.map((item, index) => <li key={index}>{inlineText(item)}</li>));
+  return <p key={key} id={id} data-line={block.line}>{inlineText(block.text)}</p>;
  });
 }
 
@@ -176,6 +178,13 @@ export function ScriptEditor(props: ScriptEditorProps) {
  const [editing, setEditing] = useState(recovered?.editing ?? false);
  const [zoom, setZoom] = useState(recovered?.zoom ?? 100);
  const [chatCollapsed, setChatCollapsed] = useState(recovered?.chatCollapsed ?? false);
+ const [findOpen, setFindOpen] = useState(false);
+ const [findQuery, setFindQuery] = useState('');
+ const [findNotice, setFindNotice] = useState('');
+ const [findIndex, setFindIndex] = useState(-1);
+ const findAnchor = useRef<{ start: number; end: number } | null>(null);
+ const findMatches = useMemo(() => scriptFindMatches(document, findQuery), [document, findQuery]);
+ const findCurrent = scriptFindClamp({ open: findOpen, query: findQuery, index: findIndex }, findMatches.length);
  const record = useNodeRecordView(props.activeConversationId);
  const hasAssistant = props.assistantSlot != null;
  const assistantActive = hasAssistant && !!props.assistantOpen;
@@ -263,6 +272,52 @@ export function ScriptEditor(props: ScriptEditorProps) {
   }
  }
 
+ // R-1029-02 C12：文稿内全文查找。查找只定位、不改稿；编辑态关闭后回到
+ // 打开前的光标位置。
+ function findJump(match: ScriptFindMatch | undefined) {
+  if (!match) return;
+  if (editing) {
+   const box = editor.current;
+   if (!box) return;
+   box.focus();
+   box.setSelectionRange(match.start, match.end);
+   const lineHeight = parseFloat(getComputedStyle(box).lineHeight) || 28;
+   box.scrollTop = Math.max(0, match.line * lineHeight - 40);
+  } else {
+   const root = scroll.current;
+   if (!root) return;
+   // D4-02：命中可能落在段落内部。先定位所属块起点（≤命中行的最近块），
+   // 再滚动到该块；找不到锚点时如实提示，不再静默。
+   const anchors = Array.from(root.querySelectorAll<HTMLElement>('[data-line]')).map(element => Number(element.dataset.line)).filter(line => Number.isFinite(line)).sort((a, b) => a - b);
+   const target = scriptFindAnchorLine(anchors, match.line);
+   if (target === undefined) { setFindNotice('正文暂时没有可定位的锚点，请重新读取文稿。'); return; }
+   root.querySelector<HTMLElement>(`#script-heading-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+   setFindNotice(target === match.line ? '' : `命中在第 ${match.line + 1} 行，已定位到所在段落（第 ${target + 1} 行起）。`);
+  }
+ }
+ function openFind() {
+  if (editing) {
+   const box = editor.current;
+   findAnchor.current = box ? { start: box.selectionStart, end: box.selectionEnd } : null;
+  } else findAnchor.current = null;
+  setFindOpen(true);
+ }
+ function closeFind() {
+  setFindOpen(false); setFindQuery(''); setFindIndex(-1); setFindNotice('');
+  const box = editor.current;
+  if (box && findAnchor.current) { box.focus(); box.setSelectionRange(findAnchor.current.start, findAnchor.current.end); }
+  else box?.focus();
+  findAnchor.current = null;
+ }
+ function stepFind(direction: 1 | -1) {
+  if (!findMatches.length) return;
+  setFindNotice('');
+  const base = findIndex >= 0 ? findIndex : direction === 1 ? -1 : 0;
+  const next = scriptFindStep(findMatches.length, base, direction);
+  setFindIndex(next);
+  findJump(findMatches[next]);
+ }
+
  function chooseSection(key: string) {
   props.onSection(key);
   const heading = sectionHeading(key);
@@ -294,7 +349,7 @@ export function ScriptEditor(props: ScriptEditorProps) {
    nextStart = lineStart;
    nextEnd = lineStart + changed.length;
   }
-  if (next.length > DOCUMENT_LIMIT) return;
+  if (next.length > DOCUMENT_LIMIT) { toast.error('这里已经写满了，格式没有写进去。原输入保持不变。'); return; }
   props.onDocument(next);
   requestAnimationFrame(() => { box.focus(); box.setSelectionRange(nextStart, nextEnd); });
  }
@@ -347,9 +402,12 @@ export function ScriptEditor(props: ScriptEditorProps) {
      <button type="button" aria-label="加粗" title="加粗所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('bold')}><Bold size={16} /></button>
      <button type="button" aria-label="斜体" title="倾斜所选文字" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('italic')}><Italic size={16} /></button>
      <button type="button" aria-label="项目列表" title="切换所选段落为列表" disabled={!editing} onMouseDown={event => event.preventDefault()} onClick={() => format('list')}><List size={17} /></button>
+     <span className="script-tool-divider" />
+     <button type="button" aria-label="在文稿中查找" title="在文稿中查找（不改稿，Enter 下一处，Shift+Enter 上一处，Esc 关闭）" aria-pressed={findOpen} className={findOpen ? 'is-active' : ''} onClick={() => { if (findOpen) closeFind(); else openFind(); }}><Search size={16} /></button>
     </div>
     <div className="script-editor-toolbar-end">{props.storyStateScope && props.draftScope && <StoryStateLauncher projectId={project.id} entityId={project.script.id} branchId={props.storyStateScope.branchId} beforeSave={props.storyStateScope.beforeSave} draftScope={props.draftScope} />}<FunctionHelp topic="script" compact onOpen={props.onHelp} />{props.onDramaRework && <button type="button" className="script-preparation-trigger" onClick={props.onDramaRework}>文字返工</button>}{props.onEmotion && <button type="button" className="script-preparation-trigger" onClick={props.onEmotion} disabled={props.emotionOpening}>{props.emotionOpening ? '正在保存…' : '创作意图'}</button>}{props.onNovel && <button type="button" className="script-preparation-trigger" onClick={props.onNovel}><BookOpen size={14} />小说改编</button>}{props.onPreparation && <button type="button" className="script-preparation-trigger" onClick={props.onPreparation}><Clapperboard size={14} />制作准备</button>}<button type="button" className={`script-edit-toggle${editing ? ' is-active' : ''}`} aria-pressed={editing} onClick={() => { setEditing(value => !value); if (!editing) requestAnimationFrame(() => editor.current?.focus()); }}><Pencil size={14} />{editing ? '阅读文稿' : '编辑文稿'}</button><button type="button" className="script-editor-back" onClick={props.onClose}><ArrowLeft size={15} />返回画布</button></div>
    </header>
+   {findOpen && <div className="script-editor-find" role="search"><Search size={14} aria-hidden="true" /><input aria-label="查找文稿内容" autoFocus value={findQuery} placeholder="查找人物、台词或任何文字…" maxLength={100} onChange={event => { setFindQuery(event.target.value); setFindIndex(-1); }} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); stepFind(event.shiftKey ? -1 : 1); } if (event.key === 'Escape') { event.preventDefault(); closeFind(); } }} /><span className="script-find-count" role="status">{findMatches.length ? `${findCurrent + 1} / ${findMatches.length}` : '没有匹配'}</span>{findNotice && <span className="script-find-notice" role="status">{findNotice}</span>}<button type="button" title="上一处匹配" aria-label="上一处匹配" disabled={!findMatches.length} onClick={() => stepFind(-1)}><ArrowUp size={15} /></button><button type="button" title="下一处匹配" aria-label="下一处匹配" disabled={!findMatches.length} onClick={() => stepFind(1)}><ArrowDown size={15} /></button><button type="button" title="关闭查找" aria-label="关闭查找" onClick={closeFind}><X size={15} /></button></div>}
    {title !== project.script.title && titleBaseline !== project.script.title && <p role="alert">标题已有新版，本机填写仍保留。当前标题：{project.script.title}。<button type="button" onClick={() => { setTitle(project.script.title); setTitleBaseline(project.script.title); }}>使用当前标题</button></p>}
    {props.draftScope && <EditorDraftStatus snapshot={localDraft.snapshot} onRestore={id => { localDraft.client.restore(id); const value = localDraft.client.getSnapshot().value; if (!value) return; const next = restoreScriptEditorDraft(value, project.script.title); setTitle(next.title); setTitleBaseline(next.baselineTitle); setEditing(next.editing); setZoom(next.zoom); setChatCollapsed(next.chatCollapsed); }} />}
    {positionError && <p role="alert">{positionError}</p>}

@@ -17,10 +17,12 @@ import { connectionReceipts, getLocalTool, LOCAL_CONNECTION_TOOLS, LOCAL_TOOLS, 
 import { getCapabilities, type Capability } from '@/lib/orafo/runtime';
 import { prepareReferenceImage } from '@/lib/orafo/images';
 import { shownError } from '@/lib/orafo/shown-error';
+import { api } from '@/lib/orafo/http';
 import type { NewProjectInput } from '@/lib/orafo/store';
 import type { Project } from '@/lib/studio';
 import './local-tools.css';
 import { getCreativeTool, getCreativeVideoCapabilities, type CreativeVideoCapabilities } from '@/lib/orafo/creative-tools';
+import { animationError, type AnimationCapability } from '@/lib/orafo/layer-animation';
 
 type LocalDirectoryEntry = LocalTool | LocalUtility;
 const DIRECTORY_TOOLS: readonly LocalDirectoryEntry[] = [...LOCAL_TOOLS, ...LOCAL_UTILITIES];
@@ -36,6 +38,7 @@ export default function LocalTools({ onCreate, onProjects, navigationRequest, em
   const lastHandledId = useRef('');
   const [capabilities, setCapabilities] = useState<Capability[]>();
   const [videoCapabilities, setVideoCapabilities] = useState<CreativeVideoCapabilities>();
+  const [layerCapability, setLayerCapability] = useState<AnimationCapability | null>(null);
   const [error, setError] = useState('');
   const [refresh, setRefresh] = useState(0);
   const namespace = `${session.workspace.id}:${session.user.id}`;
@@ -54,14 +57,15 @@ export default function LocalTools({ onCreate, onProjects, navigationRequest, em
   }, [navigationRequest?.id]);
   useEffect(() => {
     let active = true;
-    setCapabilities(undefined); setVideoCapabilities(undefined); setError('');
-    void getCreativeVideoCapabilities().then(value => { if (active) setVideoCapabilities(value); }).catch(() => { /* No receipt remains unknown. */ });
+    setCapabilities(undefined); setVideoCapabilities(undefined); setLayerCapability(null); setError('');
+    void getCreativeVideoCapabilities().then(value => { if (active) setVideoCapabilities(value); }).catch(cause => { if (active) setError(shownError(cause, '视频引擎状态暂时无法读取')); });
     void getCapabilities().then(value => { if (active) setCapabilities(value); }).catch(cause => { if (active) setError(shownError(cause, '本机服务能力暂时无法读取')); });
+    void api.request<AnimationCapability>('GET', '/layer-animations/capabilities').then(value => { if (active) setLayerCapability(value); }).catch(cause => { if (active) setLayerCapability({ available: false, reason: animationError(cause), engine: '', execution: '', limits: { maxDurationTick: 0, maxPixels: 0, maxLayers: 0, maxTracks: 0, fps: [] } }); });
     return () => { active = false; };
   }, [namespace, refresh]);
   const choose = (tool?: LocalDirectoryEntry) => { if (tool?.disabledReason) return; history.pushState(null, '', tool ? `#tools/${tool.id}` : pane === 'connections' ? '#tools/connections' : '#tools'); window.dispatchEvent(new HashChangeEvent('hashchange')); setSelected(tool); if (tool) { if (isUtility(tool)) setUtilityTool(tool); else setPreparationTool(tool); } };
   return <div className={embedded ? 'local-tools crh-local-tools' : 'creative-tools-page ctd-host local-tools'}>
-    <div hidden={!!selected}><CreativeToolDirectory tools={DIRECTORY_TOOLS} active={!selected && active} embedded={embedded} activePane={embedded ? pane : undefined} connectionTools={LOCAL_CONNECTION_TOOLS} connectionCategory="服务与引擎" connectionIntro="查看本机模型配置与视频引擎的接入情况。" connectionNote="模型配置由本机服务返回。第三方插件不会从这里下载，可在个人中心记下内置连接。" engines={connectionReceipts(capabilities, videoCapabilities?.items)} engineError={error} onRefresh={() => setRefresh(value => value + 1)} onOpen={choose} navigationRequest={navigationRequest} /></div>
+    <div hidden={!!selected}><CreativeToolDirectory tools={DIRECTORY_TOOLS.map(tool => tool.id === 'layer-animation' && layerCapability && !layerCapability.available ? { ...tool, disabledReason: layerCapability.reason || '图层动画引擎未就绪（需 migration ≥145）' } : tool)} active={!selected && active} embedded={embedded} activePane={embedded ? pane : undefined} connectionTools={LOCAL_CONNECTION_TOOLS} connectionCategory="服务与引擎" connectionIntro="查看本机模型配置与视频引擎的接入情况。" connectionNote="模型配置由本机服务返回。第三方插件 unsupported：不会从这里下载或安装，可在个人中心记下内置连接偏好。" engines={connectionReceipts(capabilities, videoCapabilities?.items)} engineError={error} capabilities={capabilities} onRefresh={() => setRefresh(value => value + 1)} onOpen={choose} navigationRequest={navigationRequest} /></div>
     {utilityTool && <div hidden={!selected || !isUtility(selected)}><button type="button" className="lt-back" onClick={() => choose()}><ArrowLeft size={15} />全部工具</button><div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="local-utility" /></div><header className="lt-heading"><span>本机工具 · {utilityTool.englishName}</span><h1>{utilityTool.name}</h1><p>{utilityTool.summary}</p></header><LocalUtilityWorkbench key={`${namespace}:${utilityTool.id}`} tool={utilityTool} /></div>}
     {selected && isDedicated(selected) && renderCreativeTool?.(selected.id)}
     {preparationTool && !(selected && isDedicated(selected) && renderCreativeTool) && <div hidden={!selected || isUtility(selected)}><button type="button" className="lt-back" onClick={() => choose()}><ArrowLeft size={15} />全部工具</button><div style={{display:'flex',justifyContent:'flex-end',marginBottom:12}}><FunctionHelp topic="tool-preparation" /></div><header className="lt-heading"><span>{preparationTool.englishName}</span><h1>{preparationTool.name}</h1><p>{preparationTool.summary}</p></header><div className="lt-layout"><ToolPreparation key={`${namespace}:${preparationTool.id}`} tool={preparationTool} namespace={namespace} writable={session.role === 'owner' || session.role === 'editor'} onCreate={onCreate} onProjects={onProjects} /><aside className="lt-aside"><h2>接下来怎么做</h2><ol>{preparationTool.steps.map((step, index) => <li key={`${index}:${step}`}><span>{index + 1}</span>{step}</li>)}</ol><div className="lt-result"><Check size={16} /><div><strong>本次准备</strong><p>{preparationTool.result}</p></div></div><p className="lt-side-note">这里先保存材料并打开画布。生成、报价和采用在后续制作时逐项确认。</p></aside></div></div>}

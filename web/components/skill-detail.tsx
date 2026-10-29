@@ -4,7 +4,7 @@ import { FunctionHelp } from './function-help';
 import { useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronDown, Heart, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { skillFilters, skillTags, type Skill } from '@/lib/studio';
+import { isPromptTemplateSkill, skillFilters, skillTags, type Skill } from '@/lib/studio';
 import { ResourceTags } from './resource-tags';
 import { isCreationSkillId } from '@/lib/orafo/creation-skills';
 import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate, skillUseNotice, type SkillGuide } from '@/lib/orafo/skill-content';
@@ -82,6 +82,7 @@ export function SkillDetailLoading({ skill, onBack }: Pick<SkillDetailProps, 'sk
 export default function SkillDetail(props: SkillDetailProps) {
  const [view, setView] = useState<'guide' | 'document' | 'standard'>('guide');
  const [idea, setIdea] = useState(props.initialIdea ?? '');
+ const [materials, setMaterials] = useState<Record<string, string>>({});
  const [using, setUsing] = useState(false);
  const [useOpen, setUseOpen] = useState(false);
  const ideaInput = useRef<HTMLTextAreaElement>(null);
@@ -89,6 +90,10 @@ export default function SkillDetail(props: SkillDetailProps) {
  const integrated = isCreationSkillId(props.skill.id);
  const productMethod = props.skill.id === 'product-ad';
  const guide = getSkillGuide(props.skill);
+ // R-1029-05 C-03：guide.inputs 的「必需」材料真正参与收集与校验。
+ const materialText = guide.inputs.map(input => materials[input.name]?.trim() ? `${input.name}：${materials[input.name]!.trim()}` : '').filter(Boolean).join('\n');
+ const fullIdea = [idea.trim(), materialText].filter(Boolean).join('\n');
+ const missingRequired = guide.inputs.filter(input => input.required && !(materials[input.name] ?? '').trim()).map(input => input.name);
  const document = compileSkillDocument(props.skill);
  const recovering = props.pendingCreation?.() === true;
  const creationUnavailable = !integrated && !productMethod ? props.creationUnavailable : undefined;
@@ -99,9 +104,10 @@ export default function SkillDetail(props: SkillDetailProps) {
  async function use() {
   if (using) return;
   if (creationUnavailable) { toast.error(creationUnavailable); return; }
-  if (Array.from(idea).length > 600) { toast.error('创作要求超过 600 字，请精简后再使用；原输入已保留'); return; }
+  if (missingRequired.length) { toast.error(`还缺必需材料：${missingRequired.join('、')}。填写后会随创作要求一起带入工程。`); return; }
+  if (Array.from(fullIdea).length > 600) { toast.error('创作要求与材料合计超过 600 字，请精简后再使用；原输入已保留'); return; }
   setUsing(true);
-  try { const created = await props.onUse(props.skill, idea); if (created !== false) setUseOpen(false); }
+  try { const created = await props.onUse(props.skill, fullIdea); if (created !== false) setUseOpen(false); }
   finally { setUsing(false); }
  }
  function share() {
@@ -117,6 +123,7 @@ export default function SkillDetail(props: SkillDetailProps) {
   <header className="skill-head">
    <div className="skill-head-copy">
     <h1>{props.skill.name}</h1>
+    {isPromptTemplateSkill(props.skill) && <p className="skill-template-badge" role="note">提示词模板 · 使用后注入创作提示，不是独立工具后端</p>}
     <p className="skill-outcome">{guide.outcome}</p>
     <p className="skill-byline"><span>{category}</span><span>{props.skill.ratio}</span><span>{guide.source.label}</span></p>
     <ResourceTags tags={skillTags(props.skill)} />
@@ -126,7 +133,7 @@ export default function SkillDetail(props: SkillDetailProps) {
     <button type="button" className="skill-utility" aria-label="分享技能" title="分享技能" onClick={share}><Share2 size={16} /></button>
     <button type="button" className="skill-utility" aria-pressed={props.starred} aria-label={props.starred ? '取消收藏技能' : '收藏技能'} title={props.starred ? '取消收藏技能' : '收藏技能'} onClick={props.onStar}><Heart size={16} fill={props.starred ? 'currentColor' : 'none'} /></button>
     {props.assistantTrigger && <span className="xiaopai-inline-launcher">{props.assistantTrigger}</span>}
-   </div><DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use" disabled={!!creationUnavailable}>使用此 Skill</button></DialogTrigger></div>
+   </div><DialogTrigger asChild><button type="button" className="primary-button skill-use skill-open-use" disabled={!!creationUnavailable}>{isPromptTemplateSkill(props.skill) ? "使用此提示词模板" : "使用此 Skill"}</button></DialogTrigger></div>
   </header>
   {creationUnavailable && <p role="status" className="skill-action-note">{creationUnavailable}</p>}
   <section className="skill-showcase" aria-labelledby="skill-example-title">
@@ -155,12 +162,13 @@ export default function SkillDetail(props: SkillDetailProps) {
    <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,paddingRight:32}}><DialogTitle className="skill-use-title">用于你的创作</DialogTitle><FunctionHelp topic="skill-detail" /></div>
    <DialogDescription className="skill-use-description">{props.skill.name}</DialogDescription>
    <div className="skill-use-form">
-   <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{Array.from(idea).length} / 600</span></div>
+   <div className="skill-idea-label"><label htmlFor="skill-idea">这次的创作要求<span>可选</span></label><span>{Array.from(fullIdea).length} / 600</span></div>
    <textarea ref={ideaInput} id="skill-idea" value={idea} aria-invalid={Array.from(idea).length > 600} rows={4} onChange={event => setIdea(event.target.value)} placeholder="你想做什么？写下题材、范围或需要保留的内容。" />
-   {Array.from(idea).length > 600 && <p role="alert">创作要求超过 600 字，原输入已保留；请精简后再创建。</p>}
-   <details className="skill-preparation"><summary>需要准备哪些材料<ChevronDown size={15} /></summary><dl className="skill-inputs">{guide.inputs.map(input => <div key={input.name}><dt>{input.name}<small>{input.required ? '必需' : '可选'}</small></dt><dd>{input.help}</dd></div>)}</dl></details>
-   <button type="button" className="primary-button skill-use" disabled={using||!!creationUnavailable} onClick={() => { void use(); }}>{using ? '正在打开…' : integrated || productMethod ? '选择工程并使用' : recovering ? '查询原创建并打开' : '创建项目并使用'}</button>
+   {Array.from(fullIdea).length > 600 && <p role="alert">创作要求与材料合计超过 600 字，原输入已保留；请精简后再创建。</p>}
+   <details className="skill-preparation"><summary>需要准备哪些材料<ChevronDown size={15} /></summary><dl className="skill-inputs">{guide.inputs.map(input => <div key={input.name}><dt>{input.name}<small>{input.required ? '必需' : '可选'}</small></dt><dd>{input.help}</dd><dd><textarea rows={2} maxLength={600} aria-label={`材料：${input.name}`} value={materials[input.name] ?? ''} placeholder={input.required ? '必需材料，填写后会随创作要求一起带入工程' : '可不填'} onChange={event => setMaterials(previous => ({ ...previous, [input.name]: event.target.value }))} /></dd></div>)}</dl></details>
+   <button type="button" className="primary-button skill-use" disabled={using||!!creationUnavailable||missingRequired.length>0} onClick={() => { void use(); }}>{using ? '正在打开…' : integrated || productMethod ? '选择工程并使用' : recovering ? '查询原创建并打开' : '创建项目并使用'}</button>
    {recovering && <p className="skill-action-note">已保留原创建。再次操作会核对并打开原工程，不会重复创建。</p>}
+    {missingRequired.length > 0 && <p role="status" className="skill-action-note">还缺必需材料：{missingRequired.join('、')}。填写后与创作要求一并带入工程。</p>}
    <p className="skill-action-note">{productMethod ? '选择已有工程，打开商品视觉包。核对原方法版本、商品原图与已确认资料；安装、背景生成、人工检查和打包分别明确操作。' : integrated ? '先选择工程，再明确生成待审文字方案。审阅后采用并保存；图片和视频仍通过原制作入口生成。' : skillUseNotice}</p>
    </div>
   </DialogContent>

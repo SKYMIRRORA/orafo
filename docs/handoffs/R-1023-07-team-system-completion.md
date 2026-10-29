@@ -181,3 +181,11 @@ StorySeries已接新prepare明选、原生产者审阅/返工继承、admit及�
 ### 合包反例接续
 
 首轮最终harness为23顶级/47含子项通过、0skip，但跨稿换版后本地DramaContext仍可读取的断言真实失败，不能把整套报绿。根在admit/每次发送末门之外，为非nil系列的原本地上下文/工具入口补同一完整来源复核；原Run和历史回执读取不新增此门。8配方24个本地wire、6专项及原方法/学习正例、等待后撤回和锁序反例已各自通过，最终换版回归单独重跑。另普通App学习入口发现两个局部Dialog取消transform后仍继承50%定位，正在按实际视口修局部定位；不force点击或放宽超时。
+
+## 最新主线合包候选（冻结源后实际验证中）
+
+本批实现checkpoint fe7f7411067630563041d9a1d60a9e50c7d0f58e及后续f68c64b的跨稿本地源门/方法对话框修复，已在owned集成分支正常合入精确7b6bc463f45afeb0d5bd0b7ccc6997840cc86535。主线88份并行源/说明保留；代码冲突仅time(undefined)同义处理，保明确“未记录时间”，项目复制保主线幂等operationId与本批会话围栏。JSON按stable ID三方合并，不舍原任务/branchReviews/bug记录；派生投影在有效种子上按双方正文重生。
+
+合包暴露既有D-SUPPORT-004锚仍指旧ListSupportFeedback签名，现只更新到真实签名及行号，不提升功能进度。主线台账R-1029-04已引用两份尚未进Git的设计稿，本轮从本机现存稿只读快照补齐（原目录无写/checkout/index动作），raw SHA256为751588ad735b7811c6bcc43365678a5c9fd9519dcdd3a6015f8efa956f13ad99与e17d3273fa747b84b0ce901f4593a8b73a1e9c79561291124107695cc62535f9；仍只定规则，不代重新核验星数/许可/机器资源或接入引擎。原阶段历史原话保持。
+
+首轮harness的跨稿失败已由同原wire回归实际通过（原3次read/submit/final、真实artifact、超限与换版阻准入/本地读取、0额外dispatch）；最终media data4顶级/7含子项及HTTP9项（五条真实浏览器链、三宽/原ID恢复/0真实模型）均退出0、0skip。完整最终main生产包、新增学习App和合后Go/CLI/文档检查继续按下节真实结果记录，不预报通过。

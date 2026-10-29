@@ -1,6 +1,13 @@
 import { api } from './http';
 export type BillingPlan = { id: string; name: string; credits: number; monthFen: number; yearFen: number };
 export type BillingOrder = { id: string; kind: 'subscription'|'topup'; tier: string; cycle: string; credits: number; amountFen: number; status: 'pending'|'paid'|'cancelled'; createdAt: string };
+
+/** R-1029-02 W11：订单检索/状态筛选只在已读取的本人订单上做，不新建或替代订单。 */
+export function filterBillingOrders(orders: BillingOrder[], needle: string, status: BillingOrder['status'] | 'all'): BillingOrder[] {
+  if (!orders) return [];
+  const value = needle.trim().toLocaleLowerCase();
+  return orders.filter(order => (status === 'all' || order.status === status) && (!value || [order.id, order.tier].some(part => part.toLocaleLowerCase().includes(value))));
+}
 export type MembershipCapacity = {
  tier: string; name: string;
  generationConcurrent: number; generationPer10Min: number;

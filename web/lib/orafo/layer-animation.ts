@@ -20,7 +20,16 @@ const same = (a: unknown, b: unknown): boolean => {
 };
 function scope(identity: string) { const now = getSessionScope(); if (now.phase !== 'active' || now.identity !== identity) throw new Error('账号或工作室已变化，请在原账号读取原动画。'); }
 function captureScope(identity: string) { const generation = getSessionScope().generation; const current = () => { scope(identity); if (getSessionScope().generation !== generation) throw new Error('原会话已改变，请在当前会话读取原动画；没有继续原发送。'); }; current(); return current; }
-export function animationError(error: unknown) { if (error instanceof OrafoApiError && error.status === 404) return '当前服务尚未提供动画入口，或原任务暂未找到。请保留原编号并核对部署版本。'; return shownError(error, '动画结果尚未确认，请保留原编号并读取原任务。'); }
+export function animationError(error: unknown) {
+  if (error instanceof OrafoApiError && error.status === 404) return '当前服务尚未提供动画入口，或原任务暂未找到。请保留原编号并核对部署版本（图层动画需 migration ≥145）。';
+  if (error instanceof OrafoApiError && error.status >= 500) {
+    const detail = `${error.code} ${error.message}`.toLowerCase();
+    if (detail.includes('does not exist') || detail.includes('undefined_table') || detail.includes('migration') || detail.includes('relation') || detail.includes('schema')) {
+      return '图层动画数据表尚未迁移完成（需 migration ≥145）。请升级数据库后再进入本页。';
+    }
+  }
+  return shownError(error, '动画结果尚未确认，请保留原编号并读取原任务。');
+}
 export function sampleAnimationFrame(document: NonNullable<AnimationDesign['document']>, request: Pick<LayerAnimationRequest, 'durationTick' | 'fps' | 'tracks'>, frame: number) {
   if (!Number.isInteger(frame) || frame < 0 || frame >= request.durationTick * request.fps / 1000) throw new Error('动画帧序号越界。');
   const tick = frame * 1000 / request.fps;

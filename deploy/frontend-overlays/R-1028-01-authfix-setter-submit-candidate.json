@@ -1,0 +1,241 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1028-01"
+  ],
+  "refinementDate": "2026-10-29",
+  "scope": "Offline authfix parent plus final two-source legacy setter submission candidate; no runtime publication.",
+  "parent": {
+    "sourceDigest": "7fcadab2d3449e656f0c621d428af4135c6d759eaf0fd80b2561e4a47ed28fb5",
+    "sourceCount": 1047,
+    "releaseDigest": "723fe29d62c985d100dfc63fa71073873036111c9a1b8b7369dcc07a86aee057",
+    "distFiles": 223,
+    "parentAssets": 115
+  },
+  "patch": "R-1028-01-legacy-setter-submit-draft.patch",
+  "patchSHA256": "48841cdb36fc88a4069ef86b106de1146a2466ec392156b581e70ac23e0fdb4e",
+  "priorManifest": "R-1028-01-legacy-setter-submit-draft.json",
+  "source": {
+    "digest": "a0e63761150d3e7ad8778fae043016faef5786458f80ad41ff7f2c7bc60f07cb",
+    "count": 1047,
+    "changed": [
+      {
+        "path": "web/components/canvas/node-prompt.tsx",
+        "sha256": "5912d0ff79a588b3c20aae0cd7bceb5262a1c7dae1685231f240875c355359d1",
+        "bytes": 45316,
+        "oldSHA256": "e7e951b85514867caabc0ae2299a99d65731577ccf3c58068c6dcae7d09ce0e5",
+        "oldBytes": 45287
+      },
+      {
+        "path": "web/components/workbench.tsx",
+        "sha256": "2ab7a135acd6fda9537972052060cd32e0e63fec667beee64f681f3748ced289",
+        "bytes": 277181,
+        "oldSHA256": "17bcff6bcc0a66f9919c4897be22da83189c237922c054c2f9491089da44f23a",
+        "oldBytes": 276862
+      }
+    ],
+    "preserved": 1045,
+    "preservedAuth": [
+      {
+        "path": "web/components/invite-accept.tsx",
+        "sha256": "8344ded2fac2fb84dacc61d3800d34acc5bf5db30484a5b3fb73841a3fad4050",
+        "bytes": 6774
+      },
+      {
+        "path": "web/lib/orafo/account-access.test.ts",
+        "sha256": "c8b57485a1d090bb1c1a6850a41b1bc5b9deb26bb386d3521ff7514d3ef7a7e8",
+        "bytes": 13599
+      },
+      {
+        "path": "web/lib/orafo/account-access.ts",
+        "sha256": "ada0273af9b0decbfdb98aebaf8e77545ed7acb1b51da58a860af59bbd74816f",
+        "bytes": 12707
+      }
+    ]
+  },
+  "dist": {
+    "digest": "486e01110544ad0bc003594175d7520913ea90933690a6f87184982fb068058f",
+    "files": 224,
+    "bytes": 78644188,
+    "htmlSHA256": "5f3199854e66d8f8155a912c1dcddd976f4c7c11280544a9622c6841794b362c",
+    "entryJS": "assets/index-pg4m9OSN.js",
+    "staticDiff": {
+      "unchanged": 222,
+      "changed": [
+        "index.html"
+      ],
+      "added": [
+        "assets/index-pg4m9OSN.js"
+      ],
+      "removed": [],
+      "allCurrentNonHTMLBytesPreserved": true
+    },
+    "parentAssetMappingsPreserved": 115,
+    "childAssetFiles": 116
+  },
+  "compatibility": {
+    "requiredAPICommit": "cfcb67c9fe7942a003dbde87648f2587db32cd42",
+    "migrationHead": "140_contact_auth.sql",
+    "ledger": 124,
+    "baselineAPIDigest": "08b1c4161535d965574d9651f725507e06b882ea0ea4a26e22b22ab430bd4055",
+    "basis": "Only final two legacy local submit sources differ from durable authfix parent. API request payload, requestScriptReply, original Run/unknown recovery, permissions, quotas and fee flow are unchanged. No typed-v2/SQL141 source is introduced.",
+    "liveCompatibilityTested": false,
+    "futurePublisherMustFreshVerify": true
+  },
+  "validation": {
+    "productionType": {
+      "exitCode": 0,
+      "durationSeconds": 47.184,
+      "profile": "Original fixed strict legacy production profile; existing old tests/vite support exclusions retained."
+    },
+    "productionBuild": {
+      "exitCode": 0,
+      "modules": 2841,
+      "bundleSeconds": 34.13
+    },
+    "regression": {
+      "reusedUnchangedTwoRawSources": true,
+      "finalCases": 11,
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "oldPass": 4,
+      "oldFail": 7,
+      "scope": "Existing author AST/source-function replay only; not rerun on this auth union and not real browser/API/provider evidence.",
+      "previousRoot": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-submit-20261029",
+      "patchUnchanged": true
+    },
+    "sourceAfterBuild": "1047 raw files verified unchanged from candidate seal",
+    "currentCSS": "assets/index-q6mDaFsT.css remains byte-identical; SHA256 4ffef5d520410b4146f94c9ce500b27fe46846295b748968c92a6a475a8c362d",
+    "warnings": "Existing large-chunk, static/dynamic novel-workflow import and plugin timing warnings retained."
+  },
+  "privateBundle": {
+    "root": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029",
+    "sourceSeal": "source-seal.json",
+    "sourceSealSHA256": "0be178fcd29cddc36539d3315b38baa9244e3a055d82b7945c6f6ac07498b384",
+    "distSeal": "production-dist-seal.json",
+    "distSealSHA256": "1e11afb8f8b2f3101dc4bcf6c99fb843eca77224af08ecea8b513065f2ba751c",
+    "final": "FINAL.json",
+    "finalSHA256": "2ebf229f12ead32f77bf4f6323b8d0781e4c93d3def706e0af23f57a56329de4",
+    "note": "Private bytes are on this computer, not delivered through Git. Source/seal/support/dist remain frozen."
+  },
+  "commands": {
+    "materialize": "node .local/script-setter-authfix-submit-20261029/materialize.mjs",
+    "checks": "node .local/script-setter-authfix-submit-20261029/run-checks.mjs",
+    "finalize": "node .local/script-setter-authfix-submit-20261029/finalize.mjs",
+    "cwd": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo",
+    "results": [
+      {
+        "name": "production-typecheck-fixed",
+        "startedAt": "2026-10-29T11:18:17.287Z",
+        "finishedAt": "2026-10-29T11:19:04.471Z",
+        "exitCode": 0,
+        "signal": null,
+        "command": "C:\\Program Files\\nodejs\\node.exe",
+        "args": [
+          "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\typecheck-fixed.mjs"
+        ],
+        "cwd": "C:/Users/qianye/.codex/worktrees/cli-platform-deploy-20261028/orafo",
+        "dependencies": "C:\\Users\\qianye\\.codex\\worktrees\\cli-platform-deploy-20261028\\orafo\\.local\\legacy-invite-integration-20261029\\web-dependencies\\node_modules",
+        "stdout": {
+          "path": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\production-typecheck-fixed.stdout.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stderr": {
+          "path": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\production-typecheck-fixed.stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "errorsSuppressed": 0,
+        "sourceWrites": 0,
+        "sharedActions": 0
+      },
+      {
+        "name": "production-build",
+        "startedAt": "2026-10-29T11:18:17.297Z",
+        "finishedAt": "2026-10-29T11:19:00.672Z",
+        "exitCode": 0,
+        "signal": null,
+        "command": "C:\\Program Files\\nodejs\\node.exe",
+        "args": [
+          "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\build.mjs"
+        ],
+        "cwd": "C:/Users/qianye/.codex/worktrees/cli-platform-deploy-20261028/orafo",
+        "dependencies": "C:\\Users\\qianye\\.codex\\worktrees\\cli-platform-deploy-20261028\\orafo\\.local\\legacy-invite-integration-20261029\\web-dependencies\\node_modules",
+        "stdout": {
+          "path": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\production-build.stdout.log",
+          "sha256": "3dc558657fe40d461dd701bfcd7ed89c0562c0303658e487139e145cf32b84f0"
+        },
+        "stderr": {
+          "path": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\production-build.stderr.log",
+          "sha256": "4ebfb46446dad9000fed21d92a523828480437cbf1237a9d4f4ace640b90642a"
+        },
+        "errorsSuppressed": 0,
+        "sourceWrites": 0,
+        "sharedActions": 0
+      }
+    ],
+    "recipe": {
+      "path": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\build.mjs",
+      "sha256": "54942e02344bb420af7fb9bc4f3b237e6049738b2205dae2e66ac0a033c13a65",
+      "configFile": false,
+      "envDir": false,
+      "dependencies": "C:\\Users\\qianye\\.codex\\worktrees\\cli-platform-deploy-20261028\\orafo\\.local\\legacy-invite-integration-20261029\\web-dependencies\\node_modules",
+      "define": {
+        "import.meta.env.VITE_ORAFO_DEV_AUTO_LOGIN": "false",
+        "__ORAFO_RELEASE__": "0.4.0",
+        "__ORAFO_COMMIT__": "legacy-auth-setter-submit-48841cdb",
+        "__ORAFO_DIRTY__": "true",
+        "__ORAFO_DISPLAY__": "legacy-auth-and-setter-submit"
+      },
+      "typeProfile": {
+        "path": "C:\\Users\\qianye\\.codex\\worktrees\\home-unity-final-20261028\\orafo\\.local\\script-setter-authfix-submit-20261029\\build-inputs\\tsconfig.production-validation.json",
+        "sha256": "229028fb91dd8124959f0960464050d72e7a34636deb2f87b8e4d0928ca7980a",
+        "parentFixedProfileUnchanged": true
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "vite",
+      "version": "8.3.5",
+      "packageJSONSHA256": "c9586ac07b42763a8a7f6aac6b4a805d70f057bd8c67c43da81c0cc4e5da8293",
+      "path": "C:\\Users\\qianye\\.codex\\worktrees\\cli-platform-deploy-20261028\\orafo\\.local\\legacy-invite-integration-20261029\\web-dependencies\\node_modules\\vite\\package.json"
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "version": "6.0.2",
+      "packageJSONSHA256": "4cd7456c1d01b92b6a983ccec4916d55ae21a512608ea4087d8acf96c5327699",
+      "path": "C:\\Users\\qianye\\.codex\\worktrees\\cli-platform-deploy-20261028\\orafo\\.local\\legacy-invite-integration-20261029\\web-dependencies\\node_modules\\@vitejs\\plugin-react\\package.json"
+    },
+    {
+      "name": "typescript",
+      "version": "5.9.3",
+      "packageJSONSHA256": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6",
+      "path": "C:\\Users\\qianye\\.codex\\worktrees\\cli-platform-deploy-20261028\\orafo\\.local\\legacy-invite-integration-20261029\\web-dependencies\\node_modules\\typescript\\package.json"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.7",
+      "packageJSONSHA256": "c2d190d9ee4e0bdb60332aaa2130a6a98d65ddb903fe1d29248b15de57832c45",
+      "path": "C:\\Users\\qianye\\.codex\\worktrees\\cli-platform-deploy-20261028\\orafo\\.local\\legacy-invite-integration-20261029\\web-dependencies\\node_modules\\zod\\package.json"
+    }
+  ],
+  "boundaries": {
+    "mainHTTP": 0,
+    "mainGUI": 0,
+    "sharedServiceControl": 0,
+    "SQL": 0,
+    "providerCalls": 0,
+    "paidCalls": 0,
+    "runtimePublication": 0,
+    "currentPointerWrites": 0,
+    "sourceDependencyInstalls": 0
+  },
+  "next": "Only sole CLI publisher may copy/seal this candidate into a future independent static window after current professional qualification. Fresh actual API/currentDigest/HTML/controller CAS must be bound there. This receipt does not authorize publication or service control.",
+  "independentAudit": {
+    "path": ".local/script-setter-authfix-submit-20261029/independent-source-audit.json",
+    "sha256": "799d62e230ab7ec5b6c5f6fd3b57a014d703bb8f78a9a238668d5e68f5700660",
+    "finalReadAt": "2026-10-29T11:23:05.750Z",
+    "result": "1047 source, 3 support, 224 dist raw closure; two changes only, 1045 preserved including all 3 auth; 222 nonHTML and 115 current asset mappings preserved; source/dist/FINAL pins match. Read-only offline, no main or Git action."
+  }
+}

@@ -37,7 +37,10 @@ describe('developer center access and navigation', () => {
     }
     expect(resolveDeveloperRoute('#developer', false)?.hash).toBe('#home');
     expect(resolveDeveloperRoute('#developer/unknown', false)?.hash).toBe('#home');
-    expect(resolveDeveloperRoute('#developer', true)?.hash).toBe('#developer/transfers');
+    expect(resolveDeveloperRoute('#developer', true)).toEqual({ tool: null, hash: '#developer' });
+    expect(resolveDeveloperRoute('#developer/', true)).toEqual({ tool: null, hash: '#developer' });
+    expect(resolveDeveloperRoute('#developer/unknown', true)).toEqual({ tool: null, hash: '#developer', unknown: true });
+    expect(resolveDeveloperRoute('#developer/agents/extra/segment', true)).toEqual({ tool: null, hash: '#developer', unknown: true });
     expect(resolveDeveloperRoute('#developer/agents/producer', true)).toEqual({ tool: 'agents', hash: '#developer/agents/producer' });
     expect(resolveDeveloperRoute('#developer/agents/missing-role', true)).toEqual({ tool: 'agents', hash: '#developer/agents' });
     expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#home' });
@@ -115,5 +118,17 @@ describe('developer center access and navigation', () => {
     identity.session.developer = false;
     expect(renderToStaticMarkup(createElement(DeveloperTools, props))).toBe('');
     expect(tools.agents).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the six-tool overview for the center landing and mounts no tool', () => {
+    identity.session.developer = true;
+    const props = { tool: null, onSelect: vi.fn(), onOpenProject: vi.fn(), onOpenAssets: vi.fn() };
+    const html = renderToStaticMarkup(createElement(DeveloperCenter, props));
+    expect(html).toContain('选择一项工具继续');
+    for (const name of ['传输台', '智囊团', '智能体', '创作团队', '模型管理', '参数台']) expect(html).toContain(name);
+    for (const name of ['上传与下载记录', '项目例会日报', '系统智能体岗位', '创作团队成员', '模型资料', '运行、用量']) expect(html).toContain(name);
+    for (const mount of [tools.transfers, tools.council, tools.agents, tools['creative-team'], tools.models, tools.console]) expect(mount).not.toHaveBeenCalled();
+    identity.session.developer = false;
+    expect(renderToStaticMarkup(createElement(DeveloperCenter, props))).toBe('');
   });
 });

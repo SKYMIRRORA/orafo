@@ -306,14 +306,15 @@ export function uploadAsset(projectId: string, input: { branchId: string; entity
     : api.request<{ asset: AssetRow; take: TakeRow | null; entityId: string }>("POST", path, form, headers);
 }
 
-export async function duplicateProjectRemote(id: string, name: string): Promise<{ id: string; idMap: Record<string, string> }> {
+export async function duplicateProjectRemote(id: string, name: string, operationId: string = crypto.randomUUID()): Promise<{ id: string; idMap: Record<string, string> }> {
   const {assertCurrent}=operationScope();
   const archive = await api.requestBlob('GET',`/projects/${encodeURIComponent(id)}/export?format=zip`);
   assertCurrent();
   const form = new FormData();
   form.append("file", archive, "project.zip");
   form.append("name", name);
-  const result = await api.request<{ project?: { id?: string }; projectId?: string; id?: string; idMap?: Record<string, string> }>("POST", "/projects/import", form);
+  // B-05：同一次复制重试复用原 operationId 作为导入幂等键，避免多出一份副本。
+  const result = await api.request<{ project?: { id?: string }; projectId?: string; id?: string; idMap?: Record<string, string> }>("POST", "/projects/import", form, { "Idempotency-Key": operationId });
   assertCurrent();
   const created = result.project?.id ?? result.projectId ?? result.id;
   if (!created) throw new Error("复制完成但没有拿到新项目编号");

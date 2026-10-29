@@ -55,11 +55,16 @@ export type Skill = {
  ratio: string;
  remake?: boolean;
  featured?: boolean;
+ /** 首页/技能库入口实际能力：提示词模板会注入创作提示，不表示独立工具运行时。 */
+ execution?: 'prompt-template' | 'tool';
  needs: string[];
  steps: { title: string; text: string }[];
  pipeline: string[];
  example: string;
 };
+export function isPromptTemplateSkill(skill: Pick<Skill, 'execution' | 'prompt'>): boolean {
+ return skill.execution !== 'tool';
+}
 export const skillFilters = [
  { id: 'all', name: '推荐' },
  { id: 'story', name: '故事短片' },

@@ -155,3 +155,5 @@
  .script-setter-meanings li { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .script-setter button { transition: none; } }
+/* R-1029-05 D4-01：确认按钮的缺口说明 */
+.script-setter-confirm-gap{margin:10px 0 0;padding:8px 10px;border:1px solid var(--line,#262a2c);border-radius:8px;background:var(--surface,#16191b);color:var(--muted-foreground,#9aa3ab);font-size:13px;}

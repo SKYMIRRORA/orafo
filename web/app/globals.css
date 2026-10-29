@@ -1795,4 +1795,15 @@ html[data-appearance="light"] :is(.poster-editor,.poster-repaint){background:var
   .creation-path{min-height:76px}
   .creation-path>img{width:72px;height:54px}
 }
+/* 未知路由提示（R-1029-02 G01/G02）：轻量说明 + 关闭，不影响地址、后退与草稿 */
+.unknown-route-notice{display:flex;align-items:center;gap:10px;max-width:960px;margin:12px auto 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--muted-foreground,#9aa3ab);font-size:13px}
+.unknown-route-notice span{flex:1;min-width:0;overflow-wrap:anywhere}
+.unknown-route-dismiss{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.unknown-route-dismiss:hover{border-color:var(--seal)}
+.unknown-route-dismiss:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+@media(max-width:767px){.unknown-route-notice{margin-left:12px;margin-right:12px;align-items:flex-start}}
+/* R-1029-05 B-01：编辑器打开时工程未载入/已归档的显式提示 */
+.editor-missing{max-width:520px;margin:48px auto 0;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left}
+.editor-missing h2{margin:0 0 8px;font-size:18px}
+.editor-missing p{margin:0 0 16px;color:var(--muted-foreground,#9aa3ab);font-size:14px}
 

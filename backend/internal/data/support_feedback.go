@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"encoding/base64"
 	"errors"
 	"strings"
 	"time"
@@ -29,8 +30,48 @@ type SupportFeedback struct {
 }
 
 type SupportFeedbackList struct {
-	Items     []SupportFeedback `json:"items"`
-	Truncated bool              `json:"truncated"`
+	Items      []SupportFeedback `json:"items"`
+	Truncated  bool              `json:"truncated"`
+	NextCursor string            `json:"nextCursor"`
+}
+
+// SupportFeedbackCursor is an opaque keyset over (created_at, id) descending.
+// R-1029-02 W14: members can keep reading earlier feedback without a skip/offset.
+type SupportFeedbackCursor struct {
+	CreatedAt time.Time
+	ID        string
+}
+
+func (s *Store) encodeSupportFeedbackCursor(c SupportFeedbackCursor) string {
+	if c.CreatedAt.IsZero() || c.ID == "" {
+		return ""
+	}
+	return base64.RawURLEncoding.EncodeToString([]byte(c.CreatedAt.UTC().Format(time.RFC3339Nano) + "|" + c.ID))
+}
+
+func ParseSupportFeedbackCursor(raw string) (SupportFeedbackCursor, error) {
+	var cursor SupportFeedbackCursor
+	if raw == "" {
+		return cursor, nil
+	}
+	if len(raw) > 256 {
+		return cursor, domain.E("invalid_argument", "反馈分页游标无效")
+	}
+	decoded, err := base64.RawURLEncoding.DecodeString(raw)
+	if err != nil {
+		return cursor, domain.E("invalid_argument", "反馈分页游标无效")
+	}
+	parts := strings.SplitN(string(decoded), "|", 2)
+	if len(parts) != 2 || !domain.ValidID(parts[1]) {
+		return cursor, domain.E("invalid_argument", "反馈分页游标无效")
+	}
+	at, err := time.Parse(time.RFC3339Nano, parts[0])
+	if err != nil {
+		return cursor, domain.E("invalid_argument", "反馈分页游标无效")
+	}
+	cursor.CreatedAt = at.UTC()
+	cursor.ID = parts[1]
+	return cursor, nil
 }
 
 func normalizeSupportFeedback(in SupportFeedbackInput) (SupportFeedbackInput, error) {
@@ -130,7 +171,7 @@ func (s *Store) CreateSupportFeedback(ctx context.Context, p Principal, input Su
 	return out, true, err
 }
 
-func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool) (out SupportFeedbackList, err error) {
+func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage bool, cursor SupportFeedbackCursor) (out SupportFeedbackList, err error) {
 	out.Items = []SupportFeedback{}
 	tx, err := s.Pool.Begin(ctx)
 	if err != nil {
@@ -140,7 +181,13 @@ func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage boo
 	if err = supportMember(ctx, tx, p, manage); err != nil {
 		return out, err
 	}
-	rows, err := tx.Query(ctx, `SELECT `+supportFeedbackColumns+` FROM support_feedback WHERE workspace_id=$1 AND ($3::boolean OR user_id=$2::uuid) ORDER BY created_at DESC,id DESC LIMIT 101`, p.WorkspaceID, p.UserID, manage)
+	var beforeAt any
+	var beforeID any
+	if !cursor.CreatedAt.IsZero() {
+		beforeAt = cursor.CreatedAt
+		beforeID = cursor.ID
+	}
+	rows, err := tx.Query(ctx, `SELECT `+supportFeedbackColumns+` FROM support_feedback WHERE workspace_id=$1 AND ($3::boolean OR user_id=$2::uuid) AND ($4::timestamptz IS NULL OR created_at < $4::timestamptz OR (created_at = $4::timestamptz AND id < $5::uuid)) ORDER BY created_at DESC,id DESC LIMIT 101`, p.WorkspaceID, p.UserID, manage, beforeAt, beforeID)
 	if err != nil {
 		return out, err
 	}
@@ -160,6 +207,12 @@ func (s *Store) ListSupportFeedback(ctx context.Context, p Principal, manage boo
 	if len(out.Items) > 100 {
 		out.Truncated = true
 		out.Items = out.Items[:100]
+		// The cursor marks the oldest RETURNED row; the discarded 101st row
+		// must still be older than it or the next page would skip it.
+		last := out.Items[len(out.Items)-1]
+		if at, e := time.Parse(time.RFC3339Nano, last.CreatedAt); e == nil {
+			out.NextCursor = s.encodeSupportFeedbackCursor(SupportFeedbackCursor{CreatedAt: at, ID: last.ID})
+		}
 	}
 	err = tx.Commit(ctx)
 	return out, err
