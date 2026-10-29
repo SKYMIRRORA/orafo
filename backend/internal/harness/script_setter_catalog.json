@@ -873,7 +873,7 @@
       "primaryDirection": "male-rule",
       "tagIds": [
         "build",
-        "ordinary"
+        "collect"
       ],
       "defaults": {
         "schemaVersion": 2,

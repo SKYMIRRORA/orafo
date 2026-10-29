@@ -35,7 +35,11 @@ func TestLongVideoCoverActualCanvasOriginalProductionIndependentRatiosAndImmutab
 	}
 	adopt := longVideoAdoptFixture(t, v)
 	f, ctx := v.f, v.ctx
-	renderer := &longVideoActualCanvas{renderer: artboard.Renderer{NodePath: "/usr/local/bin/node", Directory: directory}}
+	fixed, err := artboard.FixedNodeRenderer(directory)
+	if err != nil {
+		t.Fatal(err)
+	}
+	renderer := &longVideoActualCanvas{renderer: fixed}
 	local := &LongVideoLocal{Repo: f.a.Repo, Store: f.s, Assets: v.files, Renderer: renderer}
 	f.a.LongVideoLocal = local
 	var finished []LongVideoCoverReceiptV1

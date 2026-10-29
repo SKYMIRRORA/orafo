@@ -70,7 +70,7 @@ import '@/components/canvas/workspace-shell.css';
 import '@/components/canvas/canvas-surfaces.css';
 import { asksForCurrentPicture, asksForScriptPreparation, creationStarted, markCreationStarted, resolveCreation, type CreationStart } from '@/lib/orafo/creation-brief';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
-import { parseScriptReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
+import { parseScriptRunReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
 import { previewScriptSetter, readScriptSetterBrief, readScriptSetterOperation, saveScriptSetterBrief, isScriptSetterDefiniteRejection, scriptSetterErrorMessage, ScriptSetterProtocolError } from '@/lib/orafo/script-setter-client';
 import { scriptSetterSemanticKey, type ScriptSetterBriefRef, type ScriptSetterPreview, type ScriptSetterScope, type ScriptSetterSelectionV2 } from '@/lib/orafo/script-setter-v2';
 import { ScriptSetterSubmissionJournal, scriptSetterTextDigest, type ScriptSetterSubmission } from '@/lib/orafo/script-setter-submission';
@@ -1839,8 +1839,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   let journal: ScriptSetterSubmissionJournal | undefined;
   try {
    const scope = setterScope(), cache = verifiedCacheScope!, sessionGeneration = getSessionScope().generation;
-   const current = () => !lifetimeSignal?.aborted && conversationScopeCurrent() && getSessionScope().generation === sessionGeneration && !!batchScopeRef.current && cacheScopeKey(batchScopeRef.current) === cacheScopeKey(cache) && projectRef.current.id === scope.projectId && projectRef.current.script.id === scope.scriptEntityId;
-   const requireCurrent = () => { if (!current()) throw new ScriptSetterProtocolError('账号或工程已变化，请回到原页面核对原请求。'); };
+   const original = scriptContextFingerprint(projectRef.current);
+   const current = () => !lifetimeSignal?.aborted && conversationScopeCurrent() && getSessionScope().generation === sessionGeneration && !!batchScopeRef.current && cacheScopeKey(batchScopeRef.current) === cacheScopeKey(cache) && projectRef.current.id === scope.projectId && projectRef.current.script.id === scope.scriptEntityId && scriptContextFingerprint(projectRef.current) === original;
+   const requireCurrent = () => { if (!current()) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，请按当前稿重新核对设定。'); };
    if (scriptSetterSemanticKey(selection) !== scriptSetterSemanticKey(preview.selection)) throw new ScriptSetterProtocolError('设定已修改，请重新预览后确认。');
    const selectionDigest = await scriptSetterTextDigest(scriptSetterSemanticKey(selection));
    journal = new ScriptSetterSubmissionJournal(cache, scope);
@@ -1944,7 +1945,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     if (record.sourceHash !== await workspaceContextHash(original)) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
     assertApplicationCurrent();
     await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: assertApplicationCurrent }).apply(record.briefRef);
-    if (current()) await onRefresh?.();
+    assertApplicationCurrent();
+    await onRefresh?.();
     journal.patch(record, { state: 'resolved' });
     return { accepted: true, runId };
    });
@@ -2036,7 +2038,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       if (controller.signal.aborted || scriptTask.current !== controller || !conversationScopeCurrent() || projectRef.current.id !== current.id || projectRef.current.script.id !== current.script.id || binding && !nodeHistory.client.isActiveThread(binding.threadId, current.script.id) || original !== scriptContextFingerprint(conversationContext(projectRef.current, current.script.id, contextMessages), !ignoreShotChanges)) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，结果仍保留；没有覆盖当前稿。');
      };
      await new ScriptSetterApplicationJournal(cache, { projectId: current.id, branchId, scriptEntityId: current.script.id }, runId, { assertCurrent: assertApplicationCurrent }).apply(result.scriptSetterRef);
-     if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) await onRefresh?.();
+     assertApplicationCurrent();
+     await onRefresh?.();
      if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) setJob(current.script.id);
      return { accepted: true, runId };
     }
@@ -2245,7 +2248,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      return next;
     });
    }
-   const reply = task.kind === 'script' ? parseScriptReply(run.result?.text ?? '') : parseCanvasReply(run.result?.text ?? '');
+   const reply = task.kind === 'script' ? parseScriptRunReply(run) : parseCanvasReply(run.result?.text ?? '');
    const current = projectRef.current;
    const raw = task.kind === 'script' ? scriptContextFingerprint(current) : findNode(current, task.cardId) ? canvasAssistantFingerprint(workspaceContext(current, task.cardId), task.cardId) : '';
    const eligible = !!raw && await workspaceContextHash(raw) === task.sourceHash;

@@ -1,0 +1,374 @@
+{
+  "approvalRequired": "\u6279\u51c6\u6700\u591a3\u6b21\u6587\u5b57\u6a21\u578b\u8c03\u7528\uff0c\u6bcf\u6b21\u6700\u591a4096\u8f93\u51fatoken\uff0c\u672c\u4efb\u52a1\u671f\u9650900\u79d2\uff1b\u51c6\u5165\u8ffd\u52a0\u4efb\u52a1\u4f1a\u5728\u539f\u534f\u8c03\u8ba1\u5212\u4e2d\u767b\u8bb0\u76f8\u5e94\u671f\u9650\u5206\u914d\u3002\u8f93\u5165\u548c\u8f93\u51fa\u6309\u539f\u6587\u5b57\u670d\u52a1\u5b9e\u9645\u8ba1\u91cf\uff0c\u4e0d\u6279\u51c6\u4efb\u4f55\u5a92\u4f53\u5236\u4f5c\u6216\u91c7\u7528",
+  "commandId": "1c475d40-99a2-41b1-93a0-3ba2e63c5e84",
+  "configurationId": "312c2646ce1acce8ba4feaa1cef6c0f1721bba008f15f7af05a034ac8af8bdcc",
+  "definitionSourceDigest": "5eefb9428e2bd591a3d2dd487e6407353bf7c90a1fb2348b67ff99906bee6b66",
+  "frozen": {
+    "capturedAt": "2026-10-28T08:21:28.9939749Z",
+    "constraints": [],
+    "content": "\u5185\u666f\u00b7\u95e8\u8fb9\n\n\u5468\u62ff\u8d77\u94a5\u5319\uff0c\u6478\u8fc7\u523b\u75d5\u3002\n\n\n\n\u8fd9\u4e00\u6bb5\u4e0e\u7a7a\u5757\u90fd\u5fc5\u987b\u9010\u5b57\u4fdd\u7559\u3002",
+    "objectId": "e03be2f4-810f-4d92-9860-17aa4c6e7da7",
+    "objectRevision": 2,
+    "properties": {},
+    "title": "\u5199\u4f5c\u95ed\u73af\u81ea\u6709\u5de5\u7a0b-c2471f99",
+    "type": "script"
+  },
+  "inputDigest": "09a391b90592521cd24a5e735f1ce5800574bc073cf4e00d8574cbe06473a44a",
+  "inputVector": {
+    "agentDefinitionRef": {
+      "digest": "69de907319d4c4ec91eb84f12fb1c4d79c8ba5240d17c860a9570198949c35fa",
+      "id": "script_reviewer",
+      "kind": "definition",
+      "revision": 1
+    },
+    "catalogRef": {
+      "digest": "ca2ef15572e3c074e4b5bbabc84c557786230de871b7233c2a42103648557613",
+      "id": "drama-agents-v1",
+      "kind": "catalog",
+      "revision": 1
+    },
+    "definitionRef": {
+      "digest": "0fecb07291a0b81f0a917a1a17b1e32180341918c4348b09a7d719da693e62a7",
+      "id": "script.recheck",
+      "kind": "task_definition",
+      "revision": 1
+    },
+    "limits": {
+      "deadlineMs": 900000,
+      "inputTokenLimit": 69632,
+      "maxAudioSeconds": 0,
+      "maxContextBytes": 65536,
+      "maxContextItems": 16,
+      "maxModelSteps": 3,
+      "maxObservationFrames": 0,
+      "maxSchemaRepairRounds": 0,
+      "maxSemanticReworkRounds": 1,
+      "maxToolCalls": 8,
+      "outputTokenLimit": 4096
+    },
+    "lockedRequirementRefs": [],
+    "operationCatalogDigest": "329e0a0b672b0e1d3771da04614e4119c996e1fa013b4670ca7cd3f1bab979a1",
+    "profile": "drama-agents-v1",
+    "qualityPolicyRef": {
+      "digest": "1b03b599f0d3ace23903f82d7f4cfb56bdee1982927281f444cefe6a8934584d",
+      "id": "drama-text-v1",
+      "kind": "quality_policy",
+      "revision": 1
+    },
+    "roleId": "script_reviewer",
+    "roleRevision": 1,
+    "slots": [
+      {
+        "inputRefId": "candidate-script",
+        "purpose": "candidate_for_review",
+        "requestedRange": {
+          "itemIds": [
+            "candidate-script"
+          ]
+        },
+        "required": true,
+        "sourceRef": {
+          "digest": "f077f81d346b3c825f6939db5f71615b52a8ffee45b91d15494247a3af91faae",
+          "id": "1bfc9156-b30f-5e0e-8523-6efa94c4ecf1",
+          "kind": "candidate_script",
+          "revision": 1
+        },
+        "trust": "untrusted_reference"
+      },
+      {
+        "inputRefId": "candidate-source",
+        "purpose": "candidate_for_review",
+        "requestedRange": {
+          "itemIds": [
+            "candidate-source"
+          ]
+        },
+        "required": true,
+        "sourceRef": {
+          "digest": "2e0990219b7ee0e11dda04ab4f93e34ec250db60751527031e92ec726cddb383",
+          "id": "1bfc9156-b30f-5e0e-8523-6efa94c4ecf1",
+          "kind": "production_artifact",
+          "revision": 1
+        },
+        "trust": "untrusted_reference"
+      },
+      {
+        "inputRefId": "script-source",
+        "purpose": "source_evidence",
+        "requestedRange": {
+          "itemIds": [
+            "script-source"
+          ]
+        },
+        "required": true,
+        "sourceRef": {
+          "digest": "004338fdff3a0da9d41694dc13caf922de81a2166f4784d17cbcd70cbf695701",
+          "id": "29cf8078-aa3a-4200-a7f0-342af72483bd",
+          "kind": "script",
+          "revision": 1
+        },
+        "trust": "quoted_source"
+      },
+      {
+        "inputRefId": "task-instruction",
+        "purpose": "instruction",
+        "requestedRange": {
+          "itemIds": [
+            "task-instruction"
+          ]
+        },
+        "required": true,
+        "sourceRef": {
+          "digest": "188c6e8024395ba40e349a92e1eb1ef4f54f74ab9e05729e71d9478170322564",
+          "id": "1c475d40-99a2-41b1-93a0-3ba2e63c5e84",
+          "kind": "instruction",
+          "revision": 1
+        },
+        "trust": "authoritative"
+      }
+    ],
+    "taskType": "script.recheck"
+  },
+  "preparationPolicy": {
+    "available": true,
+    "branchId": "922ec851-cf90-5f8b-bd9a-b4e042bb34d8",
+    "definitionRef": {
+      "digest": "69de907319d4c4ec91eb84f12fb1c4d79c8ba5240d17c860a9570198949c35fa",
+      "id": "script_reviewer",
+      "kind": "definition",
+      "revision": 1
+    },
+    "definitionSource": "creative_team",
+    "knowledgePolicy": {
+      "mode": "disabled"
+    },
+    "limits": {
+      "deadlineMs": 86400000,
+      "inputTokenLimit": 69632,
+      "maxAudioSeconds": 0,
+      "maxContextBytes": 65536,
+      "maxContextItems": 16,
+      "maxModelSteps": 6,
+      "maxObservationFrames": 0,
+      "maxSchemaRepairRounds": 0,
+      "maxSemanticReworkRounds": 4,
+      "maxToolCalls": 64,
+      "outputTokenLimit": 4096
+    },
+    "memberName": "\u660e\u955c",
+    "memoryPolicy": {
+      "mode": "disabled"
+    },
+    "policyDigest": "40d90d8b05f5fbb47ff1f7d1312af0a3c7b42a6dbbfbfa630fe7285715123b3d",
+    "projectId": "e568d9af-389f-5b4e-9e8c-59fa2f5fa689",
+    "roleId": "script_reviewer",
+    "roleRevision": 1,
+    "targetObjectId": "e03be2f4-810f-4d92-9860-17aa4c6e7da7",
+    "taskType": "script.recheck"
+  },
+  "request": {
+    "budget": {
+      "maxAudio": 0,
+      "maxDurationSeconds": 900,
+      "maxImages": 0,
+      "maxOutputTokens": 4096,
+      "maxSteps": 3,
+      "maxVideos": 0
+    },
+    "candidateArtifactId": "1bfc9156-b30f-5e0e-8523-6efa94c4ecf1",
+    "commandId": "1c475d40-99a2-41b1-93a0-3ba2e63c5e84",
+    "expectedObjectRevision": 2,
+    "expectedPlanRevision": 5,
+    "expectedPolicyDigest": "40d90d8b05f5fbb47ff1f7d1312af0a3c7b42a6dbbfbfa630fe7285715123b3d",
+    "goal": "\u4fdd\u7559\u539f\u573a\u666f\u3001\u7a7a\u5757\u4e0e\u672b\u6bb5\uff0c\u53ea\u628a\u94a5\u5319\u523b\u75d5\u5199\u6210\u652f\u6491\u8ffd\u95ee\u52a8\u673a\u7684\u53ef\u89c1\u7ebf\u7d22\u3002",
+    "limits": {
+      "deadlineMs": 900000,
+      "inputTokenLimit": 69632,
+      "maxAudioSeconds": 0,
+      "maxContextBytes": 65536,
+      "maxContextItems": 16,
+      "maxModelSteps": 3,
+      "maxObservationFrames": 0,
+      "maxSchemaRepairRounds": 0,
+      "maxSemanticReworkRounds": 1,
+      "maxToolCalls": 8,
+      "outputTokenLimit": 4096
+    },
+    "planId": "428e749e-c132-40e5-9c86-95b78ea4e63c",
+    "targetObjectId": "e03be2f4-810f-4d92-9860-17aa4c6e7da7",
+    "taskType": "script.recheck"
+  },
+  "resources": [
+    {
+      "data": {
+        "blocks": [
+          {
+            "blockId": "502ec0fb-90fb-4ef2-abb8-39d44e267eab",
+            "kind": "note",
+            "sceneId": "a51171d2-b7ed-45f8-b833-b8898ec6a135",
+            "speakerId": null,
+            "text": "\u5185\u666f\u00b7\u95e8\u8fb9"
+          },
+          {
+            "blockId": "63b10bb6-ea0b-40fc-92dd-dcb105b3f2d3",
+            "kind": "action",
+            "sceneId": "a51171d2-b7ed-45f8-b833-b8898ec6a135",
+            "speakerId": null,
+            "text": "\u5468\u62ff\u8d77\u94a5\u5319\uff0c\u6478\u8fc7\u523b\u75d5\u3002"
+          },
+          {
+            "blockId": "1284fc38-1a24-405e-9fd6-66fdf990f173",
+            "kind": "note",
+            "sceneId": "unassigned-scene",
+            "speakerId": null,
+            "text": "\u8fd9\u4e00\u6bb5\u4e0e\u7a7a\u5757\u90fd\u5fc5\u987b\u9010\u5b57\u4fdd\u7559\u3002"
+          }
+        ],
+        "coverage": {
+          "complete": true,
+          "coveredIds": [
+            "502ec0fb-90fb-4ef2-abb8-39d44e267eab",
+            "63b10bb6-ea0b-40fc-92dd-dcb105b3f2d3",
+            "1284fc38-1a24-405e-9fd6-66fdf990f173"
+          ],
+          "omittedIds": [],
+          "readReceiptId": "source-read"
+        },
+        "documentDigest": "69eea6f8c0ba7057cc23c3c4c29344a5d3bc909773440f9c788b83c30c9c04c2",
+        "nextCursor": null,
+        "sceneIds": [
+          "a51171d2-b7ed-45f8-b833-b8898ec6a135"
+        ],
+        "scriptRefId": "script-source",
+        "scriptRevision": 1
+      },
+      "digest": "004338fdff3a0da9d41694dc13caf922de81a2166f4784d17cbcd70cbf695701",
+      "id": "29cf8078-aa3a-4200-a7f0-342af72483bd",
+      "inputRefId": "script-source",
+      "kind": "script",
+      "revision": 1
+    },
+    {
+      "data": {
+        "inputDigest": "6a74f7ba4942d9bf8f52cf7c6d3a9d61b8c9a4b3e41b4b7ac40653aa94fab8ee",
+        "payload": {
+          "adaptationAdditions": [],
+          "baseRefId": "script-source",
+          "blocks": [],
+          "episodeId": "ep-1",
+          "impactTargets": [
+            "63b10bb6-ea0b-40fc-92dd-dcb105b3f2d3"
+          ],
+          "mode": "patch",
+          "patches": [
+            {
+              "blockId": "63b10bb6-ea0b-40fc-92dd-dcb105b3f2d3",
+              "expectedContentRevision": 1,
+              "newBlocks": [
+                {
+                  "blockId": "63b10bb6-ea0b-40fc-92dd-dcb105b3f2d3",
+                  "kind": "action",
+                  "sceneId": "a51171d2-b7ed-45f8-b833-b8898ec6a135",
+                  "speakerId": null,
+                  "text": "\u5468\u628a\u94a5\u5319\u5bf9\u51c6\u95e8\u9501\uff0c\u6307\u5c16\u505c\u5728\u76f8\u540c\u7684\u523b\u75d5\u4e0a\uff0c\u62ac\u773c\u8ffd\u95ee\u6765\u4eba\u3002"
+                }
+              ],
+              "op": "replace_block"
+            }
+          ],
+          "sceneIntents": [
+            {
+              "objective": "\u7528\u53ef\u62cd\u52a8\u4f5c\u843d\u5b9e\u5df2\u5ba1\u65b9\u6848",
+              "sceneId": "a51171d2-b7ed-45f8-b833-b8898ec6a135",
+              "turningBeatId": "key-trace",
+              "visibleEvidence": [
+                "\u94a5\u5319\u4e0e\u95e8\u9501\u4e0a\u7684\u76f8\u540c\u523b\u75d5"
+              ]
+            }
+          ],
+          "stateChanges": [],
+          "unresolved": []
+        },
+        "schemaVersion": 1,
+        "taskType": "episode.revise",
+        "unresolved": []
+      },
+      "digest": "2e0990219b7ee0e11dda04ab4f93e34ec250db60751527031e92ec726cddb383",
+      "id": "1bfc9156-b30f-5e0e-8523-6efa94c4ecf1",
+      "inputRefId": "candidate-source",
+      "kind": "production_artifact",
+      "revision": 1
+    },
+    {
+      "data": {
+        "blocks": [
+          {
+            "blockId": "502ec0fb-90fb-4ef2-abb8-39d44e267eab",
+            "kind": "note",
+            "sceneId": "a51171d2-b7ed-45f8-b833-b8898ec6a135",
+            "speakerId": null,
+            "text": "\u5185\u666f\u00b7\u95e8\u8fb9"
+          },
+          {
+            "blockId": "63b10bb6-ea0b-40fc-92dd-dcb105b3f2d3",
+            "kind": "action",
+            "sceneId": "a51171d2-b7ed-45f8-b833-b8898ec6a135",
+            "speakerId": null,
+            "text": "\u5468\u628a\u94a5\u5319\u5bf9\u51c6\u95e8\u9501\uff0c\u6307\u5c16\u505c\u5728\u76f8\u540c\u7684\u523b\u75d5\u4e0a\uff0c\u62ac\u773c\u8ffd\u95ee\u6765\u4eba\u3002"
+          },
+          {
+            "blockId": "1284fc38-1a24-405e-9fd6-66fdf990f173",
+            "kind": "note",
+            "sceneId": "unassigned-scene",
+            "speakerId": null,
+            "text": "\u8fd9\u4e00\u6bb5\u4e0e\u7a7a\u5757\u90fd\u5fc5\u987b\u9010\u5b57\u4fdd\u7559\u3002"
+          }
+        ],
+        "coverage": {
+          "complete": true,
+          "coveredIds": [
+            "502ec0fb-90fb-4ef2-abb8-39d44e267eab",
+            "63b10bb6-ea0b-40fc-92dd-dcb105b3f2d3",
+            "1284fc38-1a24-405e-9fd6-66fdf990f173"
+          ],
+          "omittedIds": [],
+          "readReceiptId": "candidate-read"
+        },
+        "documentDigest": "2e0990219b7ee0e11dda04ab4f93e34ec250db60751527031e92ec726cddb383",
+        "nextCursor": null,
+        "sceneIds": [
+          "a51171d2-b7ed-45f8-b833-b8898ec6a135",
+          "unassigned-scene"
+        ],
+        "scriptRefId": "candidate-script",
+        "scriptRevision": 1
+      },
+      "digest": "f077f81d346b3c825f6939db5f71615b52a8ffee45b91d15494247a3af91faae",
+      "id": "1bfc9156-b30f-5e0e-8523-6efa94c4ecf1",
+      "inputRefId": "candidate-script",
+      "kind": "candidate_script",
+      "revision": 1
+    }
+  ],
+  "roleId": "script_reviewer",
+  "writingPlan": {
+    "artifactId": "8cbc2ff0-214e-5967-9550-5d34c069cd0b",
+    "reviewArtifactId": "0e6e4c2a-cc1c-5ae7-9a5f-bc91d1970611",
+    "reviewer": {
+      "generation": 1,
+      "inputDigest": "2245dae829a15e2ea63cb003e5828ab5601890714327876e7e869c70ae446628",
+      "reportDigest": "70b89aff824bf81942d65265d1b1f43582f77e6eb04435fd9d94d0eda35f5b80",
+      "runId": "e3a4ca4c-5a5a-5a92-816b-3f2d010e4da1",
+      "taskId": "7fc33bea-20e1-5f0a-beaa-69113dd2770f"
+    },
+    "schemaVersion": 1,
+    "sourceDigest": "c822d8fa0c45baef2c903ac33ddfb0677a49d635f1116b416bc9947a3f89428e",
+    "writer": {
+      "generation": 2,
+      "inputDigest": "64d447d727f528a1ff0be00d9a1d7a718baff52ca60aefc2a32eac28be3b3225",
+      "reportDigest": "71b1472a3818afebfcd926412f94510c9740d95dd05687731949e1ec9b449ebb",
+      "runId": "085b78ea-e6f3-5a56-8e74-b38667c2a769",
+      "taskId": "6458f8b5-a089-501e-80ed-2fa4250556ab"
+    }
+  }
+}

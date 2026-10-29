@@ -40,14 +40,15 @@ function dimensions(item: DetailEntry) {
 }
 
 type DetailEntry = Omit<CatalogEntry, "adopted" | "media"> & { adopted?: boolean; media: WorkspaceAsset["media"] | "other" };
-function AssetArtwork({ item, large = false }: { item: DetailEntry; large?: boolean }) {
+export function AssetArtwork({ item, large = false }: { item: DetailEntry; large?: boolean }) {
   const [failed, setFailed] = useState(false);
+  const [audioVersion, setAudioVersion] = useState(0);
   const controls = useSyncExternalStore(subscribeAccountControls, readAccountControls, () => DEFAULT_ACCOUNT_CONTROLS);
   const Icon = item.media === "audio" ? AudioLines : item.media === "video" ? Video : item.media === "text" ? FileText : ImageOff;
   const mark = large && controls.watermark.show && (item.media === "image" || item.media === "video") ? <span className="asset-ai-mark">{controls.watermark.text}</span> : null;
   const framed = (node: ReactNode) => mark ? <div className="asset-artwork-frame">{node}{mark}</div> : node;
-  const reread = <button type="button" className="secondary-button" onClick={() => setFailed(false)}>重新读取</button>;
-  if (large && item.media === "audio" && item.url) return <div className="asset-audio-player"><AudioLines size={64} strokeWidth={1} /><audio controls preload="metadata" src={item.url} onError={() => setFailed(true)} />{failed && <div role="status"><p>{largePreviewFailure("audio").message}</p>{reread}</div>}</div>;
+  const reread = <button type="button" className="secondary-button" onClick={() => { setFailed(false); if (item.media === "audio") setAudioVersion(value => value + 1); }}>重新读取</button>;
+  if (large && item.media === "audio" && item.url) return <div className="asset-audio-player"><AudioLines size={64} strokeWidth={1} /><audio key={audioVersion} controls preload="metadata" src={item.url} onError={() => setFailed(true)} />{failed && <div role="status"><p>{largePreviewFailure("audio").message}</p>{reread}</div>}</div>;
   if (large && failed) return <div className="asset-preview-failure" role="status"><ImageOff size={36} strokeWidth={1.2} /><p>{largePreviewFailure(item.media).message}</p>{reread}</div>;
   if (item.media === "image" && item.url && !failed) return framed(<img loading="lazy" src={item.url} alt={item.title} onError={() => setFailed(true)} />);
   if (large && item.media === "video" && item.url) return framed(<video controls preload="metadata" src={item.url} onError={() => setFailed(true)} />);

@@ -1,0 +1,12 @@
+import { defineConfig } from '@playwright/test';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const checkout = fileURLToPath(new URL('..', import.meta.url));
+const allowed = path.join(checkout, '.local/r1026-02-integration/phase11-main-2905');
+const owned = path.resolve(process.env.ORAFO_ASSET_PREVIEW_RETRY_ROOT ?? path.join(allowed, 'audio-retry-red'));
+if (path.dirname(owned) !== allowed || !/^audio-retry-(red|green)$/.test(path.basename(owned))) throw new Error('Asset retry evidence must be an owned phase11 directory');
+const port = Number(process.env.ORAFO_ASSET_PREVIEW_RETRY_PORT ?? 5447);
+if (!Number.isSafeInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid owned fixture port');
+const baseURL = `http://127.0.0.1:${port}`;
+const browser = process.env.ORAFO_ASSET_PREVIEW_RETRY_BROWSER ?? 'msedge';
+export default defineConfig({ testDir: '.', testMatch: 'asset-preview-retry.spec.ts', workers: 1, retries: 0, forbidOnly: true, timeout: 15_000, globalTimeout: 120_000, expect: { timeout: 2500 }, outputDir: path.join(owned, 'browser/results'), reporter: [['list'], ['json', { outputFile: path.join(owned, 'browser/results.json') }]], use: { baseURL, browserName: 'chromium', channel: browser === 'chromium' ? undefined : browser, viewport: { width: 1280, height: 800 }, actionTimeout: 3000, screenshot: 'only-on-failure', trace: 'retain-on-failure' }, webServer: { command: 'node e2e/asset-preview-retry.server.mjs', cwd: checkout, url: baseURL + '/__ready', reuseExistingServer: false, timeout: 15_000, env: { ORAFO_ASSET_PREVIEW_RETRY_ROOT: owned, ORAFO_ASSET_PREVIEW_RETRY_PORT: String(port), TEMP: path.join(owned, 'tmp'), TMP: path.join(owned, 'tmp') } } });

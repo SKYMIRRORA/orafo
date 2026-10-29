@@ -12949,7 +12949,7 @@
       "id": "D-SETTER-001",
       "parentName": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
-      "basis": "2026-10-28 R-1028-01 A+B真实前后端接线，单元/真实PG/HTTP/provider wire验证；完整App及本机发布按固定交接分列。",
+      "basis": "2026-10-29全面复核：前后端正式语义校验对齐，32新增TS反例/正控与纯Go专项通过；草稿解析不收紧。",
       "preconditions": [
         "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
       ],
@@ -12963,12 +12963,13 @@
         "零模型预览、字段缺项/冲突与自动来源"
       ],
       "acceptance": [
-        "标签不串人物；时代缺关系待补；未知ID/超限拒绝；结构跨轴组合。"
+        "标签不串人物；时代缺关系待补；未知ID/超限拒绝；结构跨轴组合。",
+        "双强不得重复绑定同一正式人物；失效/未选范围、自定义辅画风缺说明、同维度跨人物时空交叠均在正式预览前明确阻断。"
       ],
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 80,
+        "line": 84,
         "anchor": "### 2. 多标签采用什么规则"
       }
     },
@@ -13001,7 +13002,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 273,
+        "line": 277,
         "anchor": "### 10. 权威对象、版本与存储"
       }
     },
@@ -13009,7 +13010,7 @@
       "id": "D-SETTER-003",
       "parentName": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
-      "basis": "676/6338普通A+B范围草稿围栏与本轮7e4040手动恢复保稿修复；真实App旧包正控绿/负控红→新包2/2绿，原PG/完整业务链按原冻结分列。",
+      "basis": "原676/6338与7e恢复围栏保持；2026-10-29提交锁内改稿、apply已提交后编辑的真实App反例及manual/auto正负回归通过，严格输出另有真实Run/Attempt/PG证明。",
       "preconditions": [
         "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
       ],
@@ -13024,7 +13025,9 @@
       ],
       "acceptance": [
         "旧prepare不能代表新设定；失响查原ID；20集仍一次单场；回写核scope/全文/设定。",
-        "手动恢复等待WebLock/认证恢复后再次核同一正文指纹；改未保存稿0apply且原Run/command/accepted记录与新稿保留，未改稿正控原apply恰一次。"
+        "手动恢复等待WebLock/认证恢复后再次核同一正文指纹；改未保存稿0apply且原Run/command/accepted记录与新稿保留，未改稿正控原apply恰一次。",
+        "确认时固定正文指纹，提交锁等待内改稿0新Run；晚到成功ACK先保存applied事实，再fresh核稿才刷新，保新本机稿与原command。",
+        "重复reply/document/issues及转义别名、未配对surrogate前后端均拒；Go精确400保原Run/Attempt与正文，合法emoji/字面转义/U+FFFD正常写回。"
       ],
       "relations": [
         {
@@ -13035,7 +13038,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 495,
+        "line": 497,
         "anchor": "## 2026-10-28 A+B 实施与恢复保稿"
       }
     },
@@ -13068,7 +13071,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 424,
+        "line": 428,
         "anchor": "### 14. 后端与下游模块各做什么"
       }
     },
@@ -13096,7 +13099,7 @@
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 62,
+        "line": 70,
         "anchor": "## 本轮集成验收与权限边界"
       }
     },
@@ -13130,7 +13133,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 62,
+        "line": 70,
         "anchor": "## 本轮集成验收与权限边界"
       }
     },
@@ -13166,7 +13169,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 62,
+        "line": 70,
         "anchor": "## 本轮集成验收与权限边界"
       }
     },

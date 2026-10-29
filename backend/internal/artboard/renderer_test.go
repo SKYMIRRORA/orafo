@@ -12,7 +12,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -26,7 +25,10 @@ func runtimeFixture(t *testing.T) (Renderer, Profile) {
 	if dir == "" {
 		t.Skip("fixed Linux Canvas runtime required")
 	}
-	r := Renderer{NodePath: "/usr/local/bin/node", Directory: dir}
+	r, e := FixedNodeRenderer(dir)
+	if e != nil {
+		t.Fatal(e)
+	}
 	p, e := r.Profile(context.Background())
 	if e != nil {
 		t.Fatal(e)
@@ -343,30 +345,6 @@ func TestArtboardCancellation(t *testing.T) {
 		t.Fatal("renderer left running descendants after cancellation", remaining)
 	}
 	saveWire(t, "actual-cancellation", map[string]any{"browserObservedBeforeCancel": true, "observedProcessCount": len(observed), "remainingProcessCount": len(remaining), "returnedWithinGrace": true})
-}
-
-// Only the isolated Linux test container is scanned; no host/service process is queried.
-func rendererProcesses(t *testing.T) []string {
-	t.Helper()
-	entries, e := os.ReadDir("/proc")
-	if e != nil {
-		t.Fatal(e)
-	}
-	out := []string{}
-	for _, entry := range entries {
-		if _, e := strconv.Atoi(entry.Name()); e != nil {
-			continue
-		}
-		b, e := os.ReadFile(filepath.Join("/proc", entry.Name(), "cmdline"))
-		if e != nil || len(b) == 0 {
-			continue
-		}
-		line := string(b)
-		if strings.Contains(line, "/opt/orafo-renderer/cli.mjs") || strings.Contains(line, "/chrome-headless-shell-linux64/chrome-headless-shell") {
-			out = append(out, entry.Name()+":"+strings.ReplaceAll(line, "\x00", " "))
-		}
-	}
-	return out
 }
 
 func TestArtboardFixedRuntimeTamperRejected(t *testing.T) {

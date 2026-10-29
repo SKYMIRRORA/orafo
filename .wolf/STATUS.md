@@ -1,12 +1,125 @@
+# R-1025-03 当前验收 — 2026-10-29
+
+2026-10-29，R-1025-03本轮主站两条实际UI链已验，有边界：多人事项v6完成，editor逐项读取、签收并绑定两个原本地任务，固定提交正式Design文稿v3与原PNG Take v1，由指定reviewer通过；owner正常再登录及子页面完整reload2后仍为同一事项/固定成果。单人事项v6本人自检完成，两原任务均为accepted，对应input回执均已applied；启动后reload3、完成后reload4保持原plan/task/generation/Run和两条签收，不把自检当另一人的独立人评。四项权限边界实核通过：reviewer本人执行列表不含editor计划、同工作室普通plan GET为200、reviewer inputs为403 AUTH_REVOKED、solo跨工作室为404 not_found，不能宣称普通Production全局私有。原父页面424未刷新，原账号Cookie未搬移，原会话未退出。CLI最终逐表报告已通过（SHA前缀9f7c6dc7）：359表/124迁移结构账本同，17452→17758行、306新增全归两QA工作室/4用户/2工程及FK；旧17451行同，0删，仅固定worker的observed_at更新。旧326会话、194条人工记录、14未决及旧Run费用、39grants/3subs同，0新增provider_usage、runtime_attempts及hold/slice/order记录。原245份媒体107377084B一致，新3文件已全归4assets/4未selected Takes；不是全量raw DB相等。本轮main源码合并不当新部署，最终Git交付仍待。项目ACL、文字CRDT、私有候选跨作者、通用自动团队、商业模型品质和实体ACK仍分列，不扩大费用、采用或unknown权限。
+
+固定交接：docs/handoffs/R-1025-03-project-collaboration.md。
+
+## R25 b609阶段记录（历史）
+
 2026-10-29 R-1025-03主站验收进行中：正式Chrome Tab识别及5174临时分区中的真实5173匿名入口/子路由重导航已核，原会话未退出；fresh359表/124迁移/17452行和245媒体before已独审，仅正常注册exact2新owner。冻结731席位helper与原b46实件的port字符串/数值DTO不兼容，严格inspect在写前拒绝、无apply；唯一CLI另候选窄修并回归/独审后再放assets-only和两条实际UI链。双流程、登录后原ID恢复与after保全尚未验，不预写完成。根本owned树已从2905正常合入R07 c950/563文档并保双方历史，其他任务/WIP/服务不接管。固定交接：docs/handoffs/R-1025-03-project-collaboration.md。下方保持其他任务现况。
+
+## 其他任务现行与历史交接（保留main原文）
+
+# 当前交接 — 2026-10-29
+
+R-1028-01 Git交付最新：source40ae、D9ee508b75c0be62fdc5be8a296df78859f51fcb9已真实atomic推master与任务ref、双ref精确回读。已保36c/adba全线，最终Web5114/3原skip/Go21+61/CLI387及8App与完整真实App原切片有效。E登记收据，云CI/实体ACK/视觉仍另验。当前平台v2catalog实测404，唯一CLI已收到D；实际141/v2页面继续用户先当前维护后fresh兼容发布，0本任务shared启停/SQL/收费，原WIP/数据/unknown保持。下列“待交主线/短窗”均为旧时点。
+
+R-1028-01最新合包source 72f8575412bbf212d8526d7c9a7a2fc9783008af：临时master runtime窗已由原CLI明确解除，正常保36c所有写作/renderer/CLI锁与音频成果。合后5114Web/3原skip、Go21顶级61子项0skip、CLI387/4原skip、类型/2875构建/Go全build及8App均通过；原a0/c377完整真实App4166输入/2Run2Attempt2apply仍保原切片，不冒新fullApp。Git D/E实际推送回读续记，云CI/实体ACK另验；live窗未解除，仍CLI6d/124/V7、fresh141/v2按用户先维护后发布，0本任务共享生命周期/业务库/真实模型。下列旧状态保历史。 Asia/Singapore
+
+2026-10-29 R08已实际normal atomic推master+任务ref，双ref精确回读86a369c232a2b718b792772bfbbfa26238613406；同源c647新UI组合5062Web/3原skip、type2874/build/Studio+7App/三宽真图通过。源码交付已完成，实际页面仍soleCLI原窗后fresh兼容发布，c8f19 prepared固定父链不冒actual；0本任务shared/SQL/model。
+
+2026-10-29 R08：CLI解除master临时协调后已正常整合origin/master36c9354f，保其3c/36新源、样式拆分和R11/CI合同。7个成员UI源与C62d4逐字相同；globals保main三CSS导入及R08五行窄scope。合后type/2874构建/Studio、5062Web+3原条件skip/0fail、7严格普通App通过，1440/390/320新截图实看及保存/更多/发送/首区可读全部保持。backend/web-lib/CLI与incoming36差异0，不据本次UI组合冒重验原真实PG或商业模型。准备正常推main和任务ref，shared still soleCLI另窗，c8f19 prepared父链保原SHA。
+
+# 当前交接 — 2026-10-29 Asia/Singapore
+
+2026-10-29 R-1028-08 UI独立批（Asia/Singapore，合36c9354f前来源）：两目录按分类/卡片统一，成员详情三栏/顶部保存/窄屏单行导航与更多操作，保所有字段/CAS/会话/运行。最终4861Web通过/3原skip，类型/2857构建/Studio、5严格普通App及1440/390/320真截图与按钮命中、prompt首区可读通过；独立视觉复核无本轮阻断，仍非用户认可或主站部署。8UI轻量私有兼容增量交唯一CLI串行整合；本轮0shared生命周期/SQL/模型。下列原记录保留。
+
+2026-10-28 R-1028-08（Asia/Singapore）：团队/智能体成员详情、真实配置、不可变persona历史多轮与9项资源工具已实施。合origin3121992b后4828Web/3原skip、类型/构建、5严格App及真实普通App→GoHTTP/PG/工具→3轮/6loopback/刷新原范围通过；子任务撤权3top15sub和旧Sink对照通过。源码Git/三bin/兼容候选交付收口；shared由CLI唯一维护方在原窗后fresh接141/142，不自行生命周期/SQL/apply。详见docs/handoffs/R-1028-08-team-agent-studio.md。视觉/商业品质/另一实体ACK分别待验。下列原任务交接保留。
+2026-10-29T04:48:35.271Z Git交付实收：已normal atomic push且ls-remote双ref回读master与codex/integrate-writing-main-20261028同36c9354fdda43d83813ef0cc6c54fd3ea3f8384c，全部作者历史在，源M3c334333实际type/Web5062+3旧skip/Studio/build2874绿；315stage保。CLI/R07已通知解除短master窗口，后续refs可正常前进，不要为文档回执追做一轮全仓测试或混新SQL进live。原CI启动受限记录保留，本机gh unavailable，没有冒当前CI已绿。
+
+R02任务仍active：actual主站6d615/124/V7固定、q原d004定义0改、模型0费。QA方案只条件审，R25已有2新owner但seat privatehelper shape红正修/0apply，绝不为R02补币/升owner/改allowlist。其原零模型链完成及QA合法空席/隔离cookiejar/正常余额后才真实M3，原6/25/4096/7800不重问不扩大。以下来源时点全保。
+
+# 当前交接 — 2026-10-29 Asia/Singapore
+
+2026-10-29T04:38:44.350Z R02最后固定主线合包：源码3c334333a2392ef8e01134548e9c4206ea76d21d正常保918+2905，原R-1028-10 audio真实同Chrome2红→5绿后窄修；完整type/5062Web+3原skip/Studio及fresh生产2874模块构建均exit0。全仓35084及构建1247输入0漂移、共享依赖cache0变；Go/CLI代码与833目录不变，不重跑/不冒新测，作者CI账户阻断原文全保。此后只文档/投影收口交root正常push，未部署此Git源；本轮0共享/主库/模型，前文actual canonical/QA条件与0paid原记录保持。
+
+2026-10-29T04:10:30.497Z R02最新：actual人类导入e6f2/原commandcd926，GET观察7e196与f960完整doc逐字段同/33080ff，独审3d9df0c9；6真实LF/0slash/39fc，旧钟case与转义误读已收费前校正，目标仅55db首action。专业activeNull必须新启用但无restore-null，disable不能回原builtin，所以原d004配置0改/定义0/paid0；正在条件审R25原链完成后全新QA workspace隔离、editor席位、q原权限/原325session、合法余额，不新grant/充值/借身份。主站仍6d615/124+静态固定，V7新稳定240a窗口已独审，不因Git新141142143而部署。
+
+合后固定source f9ea type/Web4968+Studio/Go build+67纯绿；后续纯docs到e7d88903保各作者，CLI833目录仅指纹重生、387通过/4旧skip，原首红全保。root现接管integration最终纯docs补及正常main push/readback，未收到main回读前不签已交；实际M3/主站采用仍待，任务保持active。
+
+# 当前交接 — 2026-10-29 Asia/Singapore
+
+本树生产代码冻结f9ea836b（正常保da3ec35c与a4d279f3）已验证：完整类型、4968Web通过加3原条件跳过、Studio、API/worker构建与67项pure Go均通过，原raw exit保留、全仓35074文件与backend2901文件前后0漂移。其后只正常合R07 c950/563f、R02 f010与CLI a627纯记录，最终投影按本树来源重生，不借旧结果冒新runtime。CLI11:12:31SGT恢复同产品6d615/124+staticb86，60.583预热及另60.343稳定14样本只属该窗口；V7是独立artifact，不进入Git。R25正规Chrome Tab URL/DOM已恢复，旧Native stop仅历史；Guest隔离与双真实业务仍未过，R02正常ZIP前置/M3仍0，原6/25/4096/7800批准及fresh before保持；Git141/142/143与新model/member/account能力不当已部署。
+
+最终CLI收口另有真实红绿：目录首检stale后按本树833正式操作重生，仅runtimeSources d066→e4e，833操作/2244 schema与权限逐项0变化；新进程目录检查通过，27份原离线测试387通过/4原条件skip/0失败。首轮CLI leaf缺ajv-formats的模块加载红保留，依既有R09QA规则仅给owned树补只读第三方junction，125内部ESM边与10self exports均实际解析integration源码；未安装依赖、未扩live用例。
+
+## 合并保留的10-28来源记录（历史时点）
+
+R02集成树继续仅做源码合并：从2cf207f0正常合入6338bbe8，保f27、R02和R07作者全部历史。三真实merge bases产生的临时stage1不是合法JSON，已原字节保全并按三个真实base的stable ID/字段校对；buglog1541、plan24任务/242审查，业务源码无冲突或手改。原4800Web与完整类型结果仅属于2cf；新帮助反馈、协作偏好保稿和设定器scope fence另做最终类型与现有定向检查。Git新源码与141不冒作本轮已部署，实际CLI维护窗口仍按冻结6d615/124与独立静态候选留证。
+
+先读[完整本轮对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[唯一排程](../docs/development/plan.json)、[R19现行](../docs/handoffs/R-1021-19-help-support.md)。
+
+## R02集成保存的来源交接（历史时点）
+
+R-1026-02 源码集成接续：在独立 `writing-main-integration-20261028` 工作树从 `f27d3f98` 正常合并 `6d615116`，保留两条历史。仅中央记录与四份投影冲突；33份原Git stages已留本机ignored证据，buglog按stable ID三向保1517条，计划保双方各任务字段，投影从合后来源重生。业务源码无冲突或手改，登录组件自动合并已核双方行为；主线设定器A+B与141 SQL源码保留。此项只作Git集成，冻结6d615/V6候选仍124份迁移，不将141自动部署或重建发布；实际主站状态以CLI唯一维护窗口和原固定交接最新回执为准。
+
+## R02恢复与观测原文（03:04、03:12 UTC时点）
+
+11:12:31 SGT新状态优先：CLI原产品6d615/124+staticb86显式恢复，V7source e37/newplan e345、新run678bf445/Sup10984/API91356/worker81244/Web68660，60.583预热+另60.343稳定14samples该run0restart。报告240a7b30/samplesd8adf1f2/collector2e2c55根已物理核；原R2新失败cef766/bd7db/628775原封，旧exit1根因未明。原数据与14未决按CLI今日fresh保护报告保留，新增3projects19commands1grant未冒认。业务不随恢复自动开放，R25/R02串行且每窗fresh before，R02仍0Run/请求/积分，无本轮unknown，正常文件能力前置未过；不得换工具绕安全拒绝。以下03:04和10-28记录保留时点。
+
+# 当前交接 — 2026-10-29 Asia/Singapore
+
+11:04 SGT（03:04 UTC）最新事实优先：CLI复核localhost:5173与8790均拒连，唯一CLI正在核监督器/原进程并处理恢复。R25/R02全部业务和收费暂停，root/子代理仍0共享生命周期/DB/业务；昨晚R2部署、稳定和保护是历史窗口，不可当当前在线。恢复后须fresh身份/状态/数据基线才给新窗口，不重用旧plan/lock授权新进程。R02真实M3仍0Run/0请求/0积分/无本轮unknown，原6/25/4096/7800批准有效；CLI新回合收到用户授权，正常文件入口仍须工具验证，不绕扩展限制。下面10-28记录保时点。
+
+# 当前交接 — 2026-10-28 UTC
+
+# 当前交接 — 2026-10-29 UTC
+
+03:12Z R14新恢复已实际验稳，下面10-28的R2在线仅属历史：R2在10-28 13:54:45出现process-snapshot已完成exit1/stderr431（仅hash留存，根因unknown），13:55:00 cleanupFailed；今早5173/8790确实拒连。原statecef766/lockbd7db/events628775完整保留，未清锁或重用nonce。新鲜全CIM746/8PS可读、旧五PID及递归子树/监督器helper/5173、5174、8790均空，absence4b466f；03:06:55完整359/124/17426 capturee6aedc，原194本人/14未决全字段保持、Run164/Attempt204/Hold182/Slice190/ProviderUsage193整表不变。新增3项目19commands1grant全部保留，操作者用途不冒认。新V7e37c仅数字provider过滤/dense校验/helperPID诊断，111/111/0skip且R02独立peer，无旧exit1根因已修承诺。单次显式新control-static-v7-20261029/plane345/controllercc998，Sup10984/run678bf445/API91356/worker81244/Web68660，产品6d/静态b86/env7ca/124/head140原样；60.583s暖机+独立60.343s/14样本/attempt1 restart0报告240a7b30通过。业务顺序R25先、R02后；R25原生UI因URL不可可靠识别被工具停，用户现已亲自在无痕窗打开匿名登录页，待其工具fresh验证→本root fresh before→两新owner/唯一seat。R02上传仍硬门，现成JSON导入只建text，不能替代四typed块canonical；0导入/定义/收费，不绕安全策略。全局817包保持；6项文档/目录检查exit0，plan:check仍7未审分支阻断/23提醒，不冒治理全绿。
+
+11:05Z当前已恢复并验稳，以下10:43 down为原失败历史：control-static-v6-r2/plan71d1，Sup61412/runbd12cc2e/API84720/worker70972/Web59928，6d615/124/head140。原b57失败保315d/89a/events8f9；helper精确script399f全WinPS6/递归子树/两端口0的e816实际闭合，手动新目录同字节一次恢复，未清旧锁或pending。10:53:23完整60244ms暖机+独立60188ms/14样本0restart，rawHTML1ff5 source=owned/去戳0、currentb106/releasef680/API0e55全部一致，报告c48d。10:54:33 before-paid capturec0b220/359/124/17280，保护summaryf09d具名核过：194human/14未决/canonical/fees原样、245素材一次实际SHA全同、roles不变；worker/TTL逐ID、两序列+21归human命令，rawStrictRowsEqual=false原红保。global832e+真实launcher9/57/817/写作桥和22包/依赖/会话配置全部独立核过。主站Chrome3/tab386373246新刷新真实开发者36岗/8配方/原32项目正常。当前卡正规新虚构ZIP导入：f960 2137B原SHA/生产纯validator过，但Chrome扩展fileChooser.setFiles要求Allow access to file URLs，未写导入/定义/模型；已异步请人类临时开启或手选ZIP（call待答），未自动改安全权限或抽cookie。root收费0，R25仍待串行。继续其余准备，不结束任务。V7诊断helperPid/数字provider筛选候选仅私有，21mock/4实际比对绿但单样未显示提速/原87尚未重跑，不当已上线。
+
+10:43Z紧急实际停点：StageB首次static Sup28684/runb57ddb83已failed，当前8790/5173均空，不能沿用下方StageA stable当当前在线。10:33:32精确停2c74后台组、10:35:26原Web48500以FILETIME.7681546句柄停；10:35:44启动static计划897/controller2dd721。10:36:31 starting-api native process-snapshot 15000ms+1000ms未见helper结束（completionObserved=false），之后Sup主动止唯一API6084，10:37:08failed/children[]/stopped6084但spawnPending.api与lock保。failedstate315dad2a/lock89a03e原样。10:42:25只读CIM1141中相关6PID/28684和6084直接子树及两端口全空；10:41:46原14未决/全部RunAttemptHold计数仍原值，0本轮模型。operator补未登记read helper的精确scriptSHA399f匹配与传递闭包absence，R16同意明确手动裁定后新control-dir/nonce同6d/V6/static一次恢复，不清旧锁、不自动stale恢复、不跑SQL。最终CLI已独立安装/actuallauncher9/57/817及原配置字节核过；static releasef680/currentb106/API0e55/rawHTML1ff5已226预览通过。root在准备same-byte r2，主站仍未ready，R25/R16零业务等候。
+
+10:20Z R14实际前进：10:13:22原14未决硬门后精确marker停V5，10:14:05三个旧PID已gone/lock释放/Web48500保；10:14:44启动V6 b465/planr2 7e275，现Sup29448/API72932/worker94948，实际6d61511698ed/124/head140。60.5秒预热+独立60.1秒稳定14样本/0restart报告9d3c4df0真通过；旧V5两次重启原事件保留。global final832e包已实际npm更新，catalog0f36；安装guard有1次联网尝试被拦/实际0call，root的0attempt断言真红，后误诊重试在原包SHA前置即拒、无第二install。MCP agent正在装后22字节/config/session及actuallauncher独立核，不能冒全局0attempt。最终static sealed8aa6/sourceb86af/dist46707/998web/15授权差分正在私有持久staging，仍未切Web；专业真实收费与R25协作均0本轮执行，任务继续。
+
+09:57Z R14接续：当前V5仍833/124，Sup44216同run已attempt3/restartCount2，现API79648/worker16728；下文08:35的0重启只代表当时独立窗口。旧5ec V6/6d计划gone清单已失效，尚未执行，正仅按fresh原生身份重新封plan。6d API7c489/worker3e99与V6 b465/87项资格已持久化；无141迁移。用户直接确认17:06–17:07 Council/两项目为本人操作，194行父链逐键核对并完整保留。09:46 fresh359/124/17280较09:09净+1实际为新worker、旧worker观测及personal TTL替换，Run/费用/用户/业务对象无变化，未决原ID再核中。CLI最终817/744/2159 catalog0f36及runtimeSources36a已冻结，新Linux391/离线包正在跑；原catalog与容器PID1僵尸两红及精确修后通过分列保留。R07 finalcaller9fb已交R16静态包，原997/v1及后到model-management作者源须保。root已直接核收费人类原话6Run/25请求/4096/7800，主站当前0本轮收费；最终static/stable后唯一root执行，再串行R25两链。全局安装/实际专业采用/团队验收仍待，不报完成。
+
+11:18Z R02现行主站交接（优先于下方历史）：用户已批部署/保功能数据/方案到采用，并批MiniMax-M3新虚构稿六收费Run/25请求/每次4096输出/总7800积分，原收费批准不重问。CLI聊天01a14d77唯一生命周期/共享业务窗口；根本轮Cua因当前URL不能可靠识别停止，不绕过。主站Go6d615+SQL124/head140+静态f680(currentb106/sourceb86/API0e55/rawHTML1ff)已在newrunbd12/Sup61412/API84720/worker70972/Web59928上线，60.244预热+另60.188稳定14sample，该run0restart。旧V5两次重启及首次static失败b57/315dstate/89alock/events8f9原封，后者通过fresh完整native闭包e816后同字节新dir/nonce/plan71d1显式恢复，不能写自动resume或全程0故障。
+
+隔离真实普通App/HTTP/PG六子Run18wire、专业问题返工复验、原生双来源真读、一次CAS/1script.save及丢ACK原IDGET已收，空raw/scene/lineage/metadata/布局/三宽保持；不是商业M3/共享Temporal品质证明。主站before保护f09d摘要及附件/实际c48d稳定报告已独审，rawStrictfalse保留、scope保护通过；245旧资产/14原未决/194本人新增基线及角色精确，TTL/worker只逐key允许无整表豁免。
+
+当前本R02主站模型/收费仍0。合法前置为main-import-fictional/rain-key-structured-fictional.orafo.zip(f960，仅全新虚构4typed块/1scene，无Run/批准)的正式“导入完整工程”；纯production Graph/Script校验已过，尚未主站导入。普通UI手输只建text，不会自动canonical，不能先花模型费再碰桥。CLI Chrome文件选择API被extension file-URL权限拒，已向人类请求临时权限或手动选择，等待真实答复不绕过；期间按原已授权串行合同先R25零provider两owner/团队链，本R02恢复前另取fresh before、核ZIP真实入库/script及两岗resolved reader/caps/M3 quote，再由CLI唯一执行原6/25预算。不要用原6f08当R25之后最新before，不操作旧unknown。固定报告docs/handoffs/R-1026-02-main-acceptance.md与原固定交接。
+
+源码任务branch已push9b135；新integration branch codex/integrate-writing-main-20261028当前6e4df22a正常保f27/6d/9b/9fb/6338所有历史，4800Web(2cf，3旧skip)+Studio/type，末次6338增量375定向及完整type绿，原wrapper缓存等值误判exit1已原样保/0test证owned派生cache。尚待根把当前交接整合推main/readback；新Githelp/v2/141只保源码，不混称live，不覆盖原主目录WIP。冻结前端1271文件/997第三基线/15窄差异独审abbb过，CLI global817新catalog0f36/既有四配置session未改，R07上线后5GET负控/页面1ff成功另单列。
+
+08:35Z R14基础部署实进：旧91604/15520精确句柄停后fresh122备份21f2完成，main同a164 migrate实际到359/124/head140；原354表17081行/旧122含appliedAt保持。当前Sup44216/API34668/worker89220实际83333f4b5180，Web48500保；V5plan9f020/base7ca，60s预热+另60s稳定0重启。fresh preusers v3 b46绑定capture e8eb/identityced394已取，登录双false与五新表0/0/0/1/0只读实核；已给R09只读GET/本人DOM窗口。最终static997、CLI最终catalog/封包安装、R16专业链及R25两链尚未完；WindowsNative源码/P2/producer在本树未部署。下段“主库尚未迁移”保早先准备时点，接手以本段及固定R14交接最新进度为准。
+
+R-1018-14统一部署继续：当前独立工作树cli-platform-deploy-20261028从eec2d815接续，CLI唯一操作共享生命周期/迁移/apply，R16/R07/R25按已核人类授权协作。07:23Z fresh354表/17046行/122head138与245素材备份完成，owned139/140预演进行中，主库尚未迁移/启停/apply。旧682/96和v3/v4计划废止；实际API91604/worker15520仍496、Web48500保持。CLI长路径权限、总计划预算误用单Run cap和Canvas LinuxNode硬码三处真实问题正分工修，最终bin/窄UI/CAS/稳定/真实业务链未完，不报新版已部署。每日接续与私有证据摘要见docs/handoffs/R-1018-14-cli-mcp.md最新10-28节，以下10-27正文保来源时点。
+
+## 合并来源交接时点（83333f4b5180）
+
+以下保留 incoming 分支记录的来源时点；当前运行事实以本文件开头 08:35Z R14 实际部署记录及固定 R14 交接为准。
+
+2026-10-28 R02主站部署验收进行中：用户授权部署保功能数据/方案到原稿采用全链，并授权协调CLI/R07。本任务独立codex/deploy-writing-bridge-20261028基线eec2d815，CLI唯一共享生命周期/迁移/apply，本聊天版本保护审查/整链；先fresh冻结、全备份恢复预演139/140。实际writing UI已同主线，保actual workbench私有动作；新自有PG15592/API8908/Web5348跑实际App/HTTP/PG，不动共享provider。商业模型精确费用确认/共享最终切换仍待，原unknown/hold/资产及原目录WIP保留。固定交接docs/handoffs/R-1026-02-agent-harness-design.md。
+
+2026-10-27 R08继续开发最新：一次性结果防覆盖、邀请真实消费截止、全量迁移只读证明、x/net0.62已修并交过源；F最终CI的App16/17与PG32/33整包3m失败保留。现正式4红/2正控→6绿修退休窗口回调，root App19双浏览器与完整npm/type/build过；CI保33/0skip、3m并独立真实到期专项，失败App/lifecycle轨迹可留。fresh8517仅文档正常保留后再核投影，最新精确主线CI待实际完成，无共享部署/用户视觉/另一机ACK。
+
+2026-10-27 R08继续开发最新：一次性结果防覆盖、邀请真实消费截止、全量迁移只读证明、x/net0.62已修并交过源；F最终CI的App16/17与PG32/33整包3m失败保留。现正式4红/2正控→6绿修退休窗口回调，root App19双浏览器与完整npm/type/build过；CI保33/0skip、3m并独立真实到期专项，失败App/lifecycle轨迹可留。fresh8517仅文档正常保留后再核投影，最新精确主线CI待实际完成，无共享部署/用户视觉/另一机ACK。
+
+2026-10-28 R02主站部署验收进行中：用户授权部署保功能数据/方案到原稿采用全链，并授权协调CLI/R07。本任务独立codex/deploy-writing-bridge-20261028基线eec2d815，CLI唯一共享生命周期/迁移/apply，本聊天版本保护审查/整链；先fresh冻结、全备份恢复预演139/140。实际writing UI已同主线，保actual workbench私有动作；新自有PG15592/API8908/Web5348跑实际App/HTTP/PG，不动共享provider。商业模型精确费用确认/共享最终切换仍待，原unknown/hold/资产及原目录WIP保留。固定交接docs/handoffs/R-1026-02-agent-harness-design.md。
+
+2026-10-28，R-1023-07会话防丢接续：用户继续实施，当前独立codex/creative-team-final-check-20261028正常FF8517f8f0；原共享789及后到WIP保留。团队/专业/本地入口已在主线，旧682/96候选作废。已修HTTP/auth/dev restore迟到响应及知识/记忆/Production原pending恢复；4654Web/3原skip、17隔离浏览器、最终类型/构建/Studio通过，A/B独审无阻断，9runtime+4test冻结。CLI唯一生命周期/迁移/apply，尚无最终新主站ready；R25/R02分别负责就绪后的业务链，费用/采用/unknown不扩。原恢复树及所有私有证据保持。
+
+2026-10-28，R-1023-07会话防丢接续：用户继续实施，当前独立codex/creative-team-final-check-20261028正常FF8517f8f0；原共享789及后到WIP保留。团队/专业/本地入口已在主线，旧682/96候选作废。已修HTTP/auth/dev restore迟到响应及知识/记忆/Production原pending恢复；4658Web/3原skip、17隔离浏览器、最终类型/构建/Studio通过，A/B独审无阻断，12runtime+5test冻结。CLI唯一生命周期/迁移/apply，尚无最终新主站ready；R25/R02分别负责就绪后的业务链，费用/采用/unknown不扩。原恢复树及所有私有证据保持。
+
+R09/R03本轮真实完成：R19反馈/本人100回执/原ID恢复/真实联系普通入口，独立Dialog双位移与401遮登录修复，原请求IDB冻结+WebLock/CAS、unknown只GET、本地身份草稿；协作偏好帮助往返保稿与专用工具材料帮助入口。已正常审合f27设定器A+B/登录恢复、a98与后到9fb默认开发者client意图围栏、3ee维护与e1品牌资料。最新R02候选9b135/CLI358保持原作者active冻结，未接管共享窗口。
+
+# 当前交接 — 2026-10-28 Asia/Singapore
+
+证据逐源：合前2839/4670/r1；合f27后2850/4810与208Node/385CLI+原4/3skip、39App、setter11及Go全build/825目录；准确312 Source三个job全success，真实PG33+4+17/0skip、Linuxknowledge19/support14/help25全过。原6a Linux夹具缺活动会话的红已保并窄修，不曾放宽产品guard。312 plan正确发现新9fb未审，现已重新fetch/审合；后到新组合与最终准确CI按当前交付分支对应SHA的Actions终态核验，不借旧绿。
 
 2026-10-29 R-1018-09/R-1018-10接续：原20秒C3–C6 ZIP已真实产品API/新PG回开、26媒体SHA与再导出核对；四入口长片当前状态与父子冻结/实际首派守卫及本地0POST同ID恢复已实现，257过/1原历史skip、类型及独审通过。源码C=d84cf16731d726c31b4cae55f4b423113931a5bf；文档D=2e159b791f3dd2b99c200a246d29ca787e236036已推任务分支；最终合包257过/1原skip、类型和2874模块构建通过，主线M=61ffc84ad0c93ec511b738ede8bf8a35ac3623c4已正常atomic推送并远端回读；精确Source/Features/Plan因GitHub付款/支出限额未启动，CI未绿，待账号侧处理。此段为M后收据，普通业务与其他交接保持。完整30秒仍缺C1/C2后续可信回执，旧三unknown不重派；CUA未实页验、共享窗口/真实10分钟未验。固定交接：docs/handoffs/R-1018-09-continuity-and-ten-minute.md。下方其他任务交接保留。 最终回执E=669cf252已推master/整合分支并回读；精确E仍因同一账号付款/支出限额未启动。owned API/PG/Vite已停，新容器/命名卷/媒体及独立dump保留，原库与共享服务未动。
 
 # 当前交接 — 2026-10-29
 
+R-1028-01最新：产品a0d56e02、最终验收c3771617已完成5112Web/3原skip、Go21顶级61子项0skip、Node269、CLI385/4原skip；真实静态App两Run/两Attempt/两原子写回、保普通稿/刷新0重派及最后同包8时序通过。typed历史3红已修，完整类型与2875构建分记。当前原CLI约10分钟master runtime串行窗口，先任务ref交付；解除后正常合master并回读，实际fresh141/v2仍在当前维护后。本任务0共享生命周期/业务库/真实模型，catalog只读404；原global记录与下列旧时点保留。完整证据见原R01交接。
+
 R-1028-10 进度前进：对照未完成控件设计和清单，仓库内补上内置连接「未启用」、知识库来源失败「重新读取」、大图预览失败「重新读取」（音频保留播放器）。兑换、水印、浅色、预算提醒和到期预约已接通，清单不再写成不可用。第三方插件、供应商真实用量、支付、有效期内立刻换档、连续自动生成、扣款顺序、共享部署和 not_collected=0 仍不做。未改共享服务。
 
-# 当前交接 — 2026-10-28
+# 当前交接 — 2026-10-29
+
+2026-10-29 R-1028-01前阶段复核：语义/重复正式人物、typed严格JSON、点击源绑定与晚ACK保本机稿已先红后修。da3同包5015Web/3原skip、Node269、CLI385/4原skip、类型/2874构建、Go全build与真实PG21顶级61子项0skip均过；11UI通过。新实际App两Run各1Attempt和连续写回/保普通稿已完成，但最终collector把Run SSE读至EOF挂住，正修验收runner并重跑；旧失败与fixture网络重试/GET计数假设分别保留。下一步整合61ffc后到主线并完成最终真实App/旧新对照、Git交付，原维护顺序与共享服务/数据/费用/采用/unknown保持。详见[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。下列全局交接保留。
 
 先读[完整对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[逐页清单](../docs/design/2026-10-28-page-design-audit.md)和[任务计划](../docs/development/plan.json)。
 
@@ -23,6 +136,10 @@ R25正式Tab修复证明SHA1f78d369…已只读核同，guest=false/registration
 ## 原阶段快照（历史，不能替当前源）
 
 
+以下为保留的其他任务历史交接，不能用本轮文档覆盖其运行边界。
+
+现行任务指针保实际成果C→含同C任务记录的D→其后真实push/readback收据；当前N1不代签current/E66，两实体接收、页面可见、用户视觉及商业品质各自留证。R02原6Run/25请求/4096输出/7800积分已批准，不重复问或扩费用；actual833/head140的GET404恢复是原维护方旧真实回执，9b/141/最新UI并未由本轮冒上线。
+
 先读[完整对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[页面审计](../docs/design/2026-10-28-page-design-audit.md)、[决策协议边界](../docs/studio/provider-integrations.md#决策模型system-one)和[计划](../docs/development/plan.json)。
 
 当前最终源码C=08269cbbb5869a30cdab69f6f726afd3b7eff23d；89heads13:04Z逐SHA匹配，正常保e510/71/14/523/cc/284。恢复7原需求，9源码缺口+R11全栈G04闭环，原R08/v2/7e不回退。新SystemOne仅协议库里有：default deny/显式endpoint，5生产caller逐字保7bef，辅助不可执行，停用/unknown禁止重发有fake-wire反例；未批准新真实调用。
@@ -36,3 +153,11 @@ r9 4904Web/3原skip+Studio/type/2863，模型App4/search2通过；新SDK10顶层
 2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。
 
 f2已正常合为9ab0965c：原7个factory/派发/恢复文件与c2逐字相等，双轨helper仅库里有，21必跑loopback/DTO合同通过；真实Managed DTO缺wait旧包崩溃已复现并修源，新的production App待统一r10。c2c Source40699140870准确5job已全success，仅属旧冻结源；Plan取消、无Feature，不冒充新组合全绿。688当前为正常merge进行态，文档/操作ID碰撞与过期断言集中处理，其他代理仅独占源码，不接管原目录/R12。
+
+2026-10-29 R-1028-01最终复核收齐：产品a0d56e02/验收c3771617，Web5112/3原skip、Go21顶级61子项0skip、Node269、CLI385/4原skip、11UI、完整真实App两Run两Attempt两事务/保普通稿/刷新0新派发及最终同包8时序全绿。严格typed JSON、源锁/晚ACK及实际Run历史合同修复有旧新反例，未证实实际用户丢稿。Git主线当前CLI约10分钟runtime串行窗口，先task ref后正常合主线、D/E与准确CI分记；shared v2catalog404，先维护后fresh141/v2，不冒已上线或另一机ACK/真实收费品质。原shared WIP/原数据及unknown保持；见原R01交接。
+
+本批实际源码C7e4040与完整任务/设计/细项交付D=`2e4e4d809c57eeb53d64e99710baaf3570ed6fd7`已普通atomic推GitHub master及本任务分支，随后两ref ls-remote精确同SHA。D逐对象含同sourceCommit/handoff与测试/产品文件；本段其后收据登记delivery，不自引未来SHA。旧676/6338、a98/9fb/04、其他任务C-D和品牌e1/f4各留原历史。最终Source、Feature、Plan按本交付分支准确SHA对应Actions终态核验，未代签另一实体或共享页面，也不新增费用/模型/采用权限。
+
+2026-10-29 R08 UI source C=62d4c2048eb6f492955bfd6d198dfd812c638b66已正常推任务ref并准确回读；master按CLI协调另行串行整合，sealed c8f19包和canonical各5App已验，0本任务主站/数据库操作。
+
+R-1028-01临门source 40ae310201f5dd200a28552ead224cb9c6b86753：保新adba R08八UI且R01/Go/CLI源码与72f零差，Web5114/3原skip、类型2875与最后8App44.2秒再过。实际Git D/E将正常atomic交master+任务ref并精确回读；live仍唯一CLI，0本任务激活，不冒真实收费/品质/另一机。

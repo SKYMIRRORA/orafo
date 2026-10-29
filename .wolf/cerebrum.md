@@ -18,6 +18,8 @@ budget_tokens: 2000
 
 - [2026-10-28 R-1026-09复验] 用户要求“切换好后再验证一下个人中心，打开主页面我看看”。须等正式frontend-ready，再fresh读取本人页面并打开可见首页；静态版本以`/__orafo/frontend-delivery`为准，旧JSON标记和旧拒连data标签不能代表当前主站。读状态不执行绑定、发码、配置或费用；本人GET时间回给唯一维护方归因TTL/Touch，实页证据不扩大为其他新交互或商业验收。
 
+- [2026-10-28 R-1028-08] 用户在首轮成员详情交付后继续要求“好好优化一遍ui设计”。界面仍待评阅，不能把功能链路或类型测试通过当作视觉已认可；需实际检查目录、配置/对话空间、保存可达和窄屏层次。
+
 - [2026-10-28] R-1028-08：用户要求团队页参考智能体页整体重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史多轮对话并主动逐步调用资源，智能体页同步优化。须绑定真实 persona/配置和原 Harness，不能把所有岗位共用小拍聊天框当成员智能体；仍保授权、报价、人工采用和 unknown 原 ID。
 
 - [2026-10-28] R-1028-01：用户明确要求按方案实际开发，完整接通多标签、保稿、服务端提示词编译与真实生成，认真前后端验证后提交主分支并更新本机页面；不能再只交设计。保原功能数据，actual候选从最新实际运行源窄叠，不拿canonical整包覆盖私有部署。
@@ -27,6 +29,15 @@ budget_tokens: 2000
 - [2026-10-28 R-1026-09继续] 用户原话“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。旧496ba/schema138缺路由是修前快照；唯一CLI维护方已接入83333f4b/Go1.26.10/schema140，原UI不改而GET404真实恢复，不能靠伪200/吞404为空。双地址匿名methods200、contacts401；本人refresh/fresh DOM与源成功200分支组合验收，不冒独立认证HTTP抓包、不取Cookie。维护方保全/两段稳定14样本与根直接GET/页面证据分别归因；email/phone仍false，不发真实码或改绑定/管理员配置，保数据/Run/unknown。R05该404边界已解除，旧失败留历史，static最终前端/商业验收另列；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史，不新号或冒全部平台完成。
 
 - 2026-10-28，R-1026-05主页统一纠正：用户原话“感觉很主页样式相差太大了 页面统一性做的不够好 怎么办”。六页不能把各有特色做成六套皮肤；现有主页为视觉权威，直接共用bg/surface/text/line/seal、圆角和字体，特色留在目录、阅读、计量、身份和管理结构。会员局部金色和所选个人菜单保持，同号继续、不标被改口。九CSS等源码已在主线2b121c68；10-28实页六页与主页字体/面层一致，仍待用户视觉认可。实际服务和源码已被其他任务推进，旧5ad sidecar只证明10-27八CSS发布，不作当前整包版本；不能用旧674保护或旧IAB另一身份的知识记录覆盖当前qianye空库，不跨origin迁草稿或登录。后来新开同origin localhost标签已正常显示191知识条目，不能由旧错误标签或仅::1监听推断IAB当前必失败；此前安全区404已由R09后续实际恢复，旧时点保历史。保原业务、知识许可、权限、费用/采用/unknown，首份文档8517f8f0已正常推送并双ref回读。
+
+- [2026-10-28 R02] GET候选资格不要复制一份不完整的采用条件。复用同一data侧完整source/read/review/patch proof并明确错误分类；FOR UPDATE需要RW事务，即使不写业务也不能冒PG READ ONLY。空finding首代桥仍须严格pin、独审、实际全读和CAS，不能编问题。
+- [2026-10-28 R02发布] 并行Git新源码不自动成为已冻结发布的依赖。先核实际原文件/import/POST路径，区分现有v1与私有新v2；保新Git历史但只上线已备份、预演、审tuple的版本，后续迁移另窗。原浏览器state自然恢复modal后沿实际DOM续验，不能为夹具假设清journal或自动重选候选。
+
+- [2026-10-28 R02整链] 拆开的mock App与低token PG回归会漏真实接线：专业UI每工序4096，四工序后父累计cap已16384，原生第5工序被误套单Run16384拒绝。协调分配与单次限制须分别验证，保原32steps/16Tasks/86400及逐工序批准；实际App+实际API/PG六工序、真source读取/完整复验/原CAS/丢ACK仅GET另证。正向fake supplier也先用真实operation schema自检，nullable professional字段不能套native optional string。
+
+- [2026-10-28 R-1026-02] 用户明确部署主站、保原功能数据并验方案到原稿采用整链，已授权直接协调CLI/R07；CLI唯一共享启停/迁移/apply，本聊天负责版本与整链验收。实际writing闭包已语义同主线，不因旧Git HEAD猜缺UI；保actual workbench私有动作。完整fresh备份/恢复与139/140预演先行，隔离真App/API/PG、共享运行及商业质量分列，费用仍精确确认。
+
+- [2026-10-28] R-1028-01：设定器多个标签要逐项想清含义、人物/时空/主辅归属、提示词、前后端和下游怎么做；只拼词不算语义实现。普通单场、专业修稿复验、正式采用与媒体制作分列，未接新合同只定规则。
 
 - [2026-10-28] R-1028-01：设定器多个标签要逐项想清含义、人物/时空/主辅归属、提示词、前后端和下游怎么做；只拼词不算语义实现。普通单场、专业修稿复验、正式采用与媒体制作分列，未接新合同只定规则。
 
@@ -560,6 +571,12 @@ budget_tokens: 2000
 
 ## Key Learnings
 
+- [2026-10-28 R-1018-14] Windows私有意图长路径必须向原生ACL检查传Win32 namespace路径，不能通过缩短TEMP掩盖故障；保owner/DACL/link/单发门。npm bin首行可能仅删除hashbang的一个CR，source/tar与安装字节按精确变换分列。
+
+- [2026-10-28 R-1018-14] Canvas Linux4门通过不证明Windows入口可用；使用bundle/runtime/node.exe、真实Windows依赖producer及固定profile，并以suspended→JobObject→resume保护完整子树。旧不可变builtin/profile不能偷换。独立环境通过、实际运行启用和创作评阅分别留证。
+
+- [2026-10-28 R-1018-14] 后端源码变化会改变CLI catalog runtimeSources摘要，即使817路由/spec不变；最终合包后重生再核catalog/独立安装。迁移预演、共享实际迁移、fresh post-upgrade/preusers捕获和席位授予不得混作一次通过。
+
 - [2026-10-28 R-1028-10] 积分消耗顺序以 billing_meter 的 expires_at 再按 daily/trial/subscription/topup 为准，界面只说明，不能做不生效的重排。自动生成不能跳过报价确认。权益兑换在没有兑换目录时只记本机码，不发积分。R-1028-08 已是团队工作台，新控件用 R-1028-10。
 
 - [2026-10-28 R-1028-08] 成员多轮复用个人会话时必须冻结不可变persona和原DefinitionRef，分页快照也要区分persona。旧服务可能忽略过滤参数并返回空列表，不能据空列表允许新POST；成员列表须回显精确personaId/memberConversationsVersion。专业operationIds不等于对话toolIds；图片/沙箱子Run必须沿持久原父任务复核成员权限，既要拦新派发也要拦晚返发布，同时保原ID未知恢复。
@@ -1051,6 +1068,10 @@ budget_tokens: 2000
 - **页面入口（2026-10-18）：** 侧栏「素材」和个人中心「管理资产」都进 `#explore` 的「我的」。那是本次会话的 data URL，刷新就没了，顶栏仍写「灵感」。设置里的素材数量用的是同一个内存数组。项目素材库在画布里，读项目快照和 `/uploads`。允许来源只有 `localhost` 和 `127.0.0.1` 的 5173/5174；用 `http://[::1]:5173` 打开时，自动登录的状态检查会 403，页面只显示「开发账户暂时无法连接」。画布「导出」下载当前草稿 JSON，导入时才 `POST /projects` 并用命令重放。复制项目才走 zip 导出再导入。
 
 ## Do-Not-Repeat
+
+- [2026-10-28 R14运维] npm命令已成功但后置资格断言失败时，先读实际失败行与收据，不假定安装未发生。离线global npm仍可触发update-notifier，显式--no-update-notifier；一次blocked尝试与actualNetworkCalls=0、独立MCP探针0attempt分别记录，禁止为刷绿复装。
+- [2026-10-28 R14运维] Windows CIM出生时间截到微秒，单独持有进程句柄读完整FILETIME再精确停止；本次旧Vite .7681540Z对应实际.7681546Z，不补猜第7位。stopped首次状态后还可能有final marker写，原生退出/锁释放后重读最终状态再绑定下一段。
+- [2026-10-28 R14运维] 未见native helper completion不等于已完成timeout，不开自动startup retry或清旧pending。若现场明确无原helper/完整相关子树/端口、原14未决及全计数不变，可保原failed记录并单次手动裁定新目录同字节受控恢复；真实helper script SHA精确搜索补未记录PID的盲点，不能只看Go进程gone。
 
 - [2026-10-29 R-1018-09/10] 十分钟下一段不能只信旧plan边界或对白；须核当前已应用镜头typed状态/关联，并在能力、原回执GET、journal锁等待后紧邻首派同步再核。父source/goal/range/shotIds必须在原GET前冻结，锁内及claim后仍核同份；不得用child.source代替父输入。明确本地0POST许可须先持久清除再同原意图首派，旧prepared/unknown/404不获许可，丢响应只GET。camera-only仍由独立媒体新鲜度守门。
 
@@ -1576,7 +1597,11 @@ budget_tokens: 2000
 
 - [2026-10-28 R-1028-01认证恢复] 工程/节点切换不同于session身份变更；HTTP认证恢复会重派第一次明确401/CSRF拒绝的请求，每个原写调用须把自己的当前范围guard传到底层重派前。草稿dispatch绑定生命周期，dispose→start不能复活旧请求。原ID不确定后只GET，合法同范围keepalive恢复保留。
 
+- [2026-10-28 R02集成] 比较分支与新main须区分双端diff与merge-base上游增量，避免将main尚未含的feature误作回退；源码正常merge保历史后，冻结发布仍按原source/SQL manifest，不因新141已入Git自动部署。中央buglog按stable ID三向，原stages先保；同目标旧404边界用后续实证恢复口径，独立追加全保。
+
 - [2026-10-28 R-1023-07] await授权返回与caller恢复之间仍可切号，React.current不能代替全局原身份票据；向Production注入HTTP时也要由父客户端保原actor与operation。catch副作用前同样要复核。准确原A最小ACK可回原A journal，但不等于新权限/正文/派发。
+
+- [2026-10-28 R02多基线集成] criss-cross合并可有多个真实merge bases，Git合成stage1本身可能带Temporary merge markers而非合法JSON；这不等于任一作者文件损坏。先保所有stage及全部真实base，stable ID/任务字段用真实base值逐项证明，不用任取一个merge-base或HEAD...remote推断上游新源码。原全组测试只属原source，新增source另列有限验证。
 
 - [2026-10-28 recovery source] Server source revision/CAS cannot observe an unsaved local edit. Manual recovery must capture the same original source fingerprint used by sourceHash and recheck it after hash await, native WebLock acquisition and HTTP auth recovery. Scope-only is insufficient; keep original journal/Run on refusal. Same real-App tests prove old1POST negative and new0POST while original positive still applies once.
 
@@ -1594,8 +1619,24 @@ budget_tokens: 2000
 
 - [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.
 
+- [2026-10-29 R-1028-01] 晚到apply成功回执是历史事实，必须先持久applied再对当前本机稿fresh核；原ACK能查询不等于允许刷新新稿，guard不能落入确定拒绝catch。primary submit也须固定点击时正文，ensureEntity.flush不能替代用户确认源绑定。严格结果JSON须在解码前拒重复转义键/未配对surrogate，不能用map+DisallowUnknownFields当严格证据。草稿可不完整，正式语义验证和服务端一致；目录metadata修正不重编译旧Run。
+
+- [2026-10-29 R-1028-01验收] HTTP诊断不能按Run路径一概response.json，SSE须只记元信息，普通诊断body也有界；真实Run/apply回执另严格读取。局部编辑用network abort会触发原自动保存恢复，不能把第二POST归因setter；用精确403保存拒绝隔离时序，负控0刷新读取/0新Run，正控看实际候选和恢复发生，不假定一次refresh等于一个GET。旧新真实包对照保完整失败来源。
+
+- [2026-10-29 R-1028-01恢复] 原typed Run通过普通GET-only历史入口恢复时，输出合同取actual Run binding，不能取本次input是否带brief。raw普通parser保持；未知binding版本拒绝。历史reply显示和实际恢复用同一Run parser，但显示不当正文采用。已有services.json可能过期，就绪须核真实/owner与health端口，不能读旧sidecar冒新进程可用。
+
 - [2026-10-29 R07] 固定包昨日稳定不能替代跨日当前端口就绪；发现拒连后保留原上线证据与原ID，交唯一维护者重核保护并恢复。源码祖先/17路径blob核同只证明源码已交付，不签当前新版部署或真实创作业务。
+
+- [2026-10-29 R14] A bounded stable window is historical once live health refuses. Preserve later completed-exit1/native cleanup failure instead of reusing old ready or clearing locks. Reestablish full native absence and fresh full DB baseline before explicit recovery. Native UI URL safety stop is not released by repeated generic permission; API and UI proof must remain separate.
 
 - [2026-10-29 R07/R25] Native电脑控制硬停须保历史；后续受支持Chrome Tab真实metadata/DOM成功应更新当前状态，不能继续把旧通道失败概括所有UI不可读。repair-proof的guest=false/registrationAllowed=false仍不放行账号与业务；保护同private jar的既有会话，R07仅核最小JSON，不读取原DOM或接管隔离入口。
 
+- [2026-10-29 R02实际验收] 不能凭旧摘要构造新虚构案例目标，收费前须GET原canonical并逐字段核源ZIP；JSON打印转义不能当字面反斜杠差异，应parse后核UTF8 bytes/LF/slash。workspace activeRef=null的专业任务不能legacy fallback，activate后没有reset-null时disable不等于恢复builtin；优先合法新QA workspace隔离，并实核席位/原cookiejar/余额，不用SQL/换身份补。合后catalog stale可能只有runtimeSources摘要，先逐项对照操作/schema/permission，保833来源，不把live817覆盖未来主线。
+
+- [2026-10-29 R-1028-10/R02整合] 媒体失败若保留原audio节点，仅清React错误状态不会重读；显式重试须同可信src触发原生load或新key，不自动播放。用真实组件/原生GET、metadata、paused与0业务写断言验收；切浏览器后须同浏览器原blob对照，启动/teardown错误与业务红分列。
+
+- [2026-10-29 R-1028-08] 浮动保存条即使所有按钮elementFromPoint可点，也可能覆盖窄屏正文。应同时核初始首屏至少100px提示词可读和首行命中，不能靠把bottom抬80px修另一个悬浮入口遮挡。最终字段前顶部操作栏，mobile次动作原生展开推动正文；全局小拍保持原功能。
+
 - [2026-10-29 R25] 冻结manifest的raw pin与DTO兼容是两项检查：原b46端口是JSON number，旧席位DTO string会在359/124/身份门之前严格拒绝。旧pin-proof仅缺文件/错pin负例且未读实件，不能冒实件解码通过。必须保原manifest/失败记录，在新候选按实际严格类型修复并加入实件正反例，不为通过更改manifest或保护门。
+
+- [2026-10-29 R25实际验收] 本轮主站两UI事项v6与原task/generation/Run/input恢复已验，单人本人自检不得写成另一位独立reviewer。本人执行摘要按actor过滤、同工作室普通Production plan GET允许200、reviewer inputs写403和跨工作室404是不同权限边界，不泛化成所有原计划私有。UI完成、媒体核对、DB after逐表报告与Git推送回读分别留证；本轮CLI报告已通过，但有306具名新增和固定worker observed_at例外，不能写全量raw DB相等。原245媒体与新增3文件归因已核，商业/实体ACK及最终Git交付仍待；main源码合并不是新部署。

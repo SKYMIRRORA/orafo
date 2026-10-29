@@ -1,6 +1,6 @@
 # R-1025-03 人与智能体项目协作交接
 
-2026-10-29本机验收接续：正式Chrome Tab识别已恢复，已在保留原会话的临时浏览器分区内读取真实主站匿名登录页，子框架完整路由重导航后仍为匿名。最新数据库before为359表/124迁移/17,452行，245原媒体大小与SHA全部匹配；已按唯一CLI明确放行正常注册两个新owner。当前停在测试席位检查程序的manifest端口类型不兼容，尚未apply、登录测试账号或创建验收工程；多人协作及单人双岗完整业务均未通过。旧Native停止与03:40修复回执保留为历史，不能继续概括为当前所有浏览器通道不可用。原功能、数据、会话、费用/采用与unknown原ID保护继续；本段为进行中节点，最终after与交付另记。
+2026-10-29最终业务验收：浏览器识别已修复。当前真实主站的多人分派、接手、双岗原任务签收关联、固定成果提交、指定评阅，以及单人双岗、原任务恢复、关联提交和本人自检，两条完整UI流程均已通过，事项均为v6完成。完整子页面重载后仍保同一事项、成果、计划/任务/generation/Run和签收。最终359表/124迁移全表保护审查通过，原245份媒体大小与SHA全部一致；旧326会话、194人工记录、14未决项、原Run及费用行保留，仅一个原worker的observed_at正常推进。详细范围、失败历史和证据见文末「2026年10月29日两条主站流程最终验收」。这是本机实际部署后的业务验收，整体仍有边界；商业模型质量、项目ACL、文字实时共编和另一实体电脑未据此验收。Git交付按实际后续回执记录。
 
 2026-10-27源码接续：项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。 本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。
 
@@ -251,3 +251,76 @@ UI后SQL再次证明319原表15063固定行SHA256多重集合无缺失/更改，
 - 实际停点：冻结席位程序读取manifest时，DTO要求字符串port，而原b46 manifest为JSON number，严格解码在保护及写入前拒绝。两次只读inspect失败保留，未执行apply。旧pin-proof只验证文件缺失/错误pin负例，未读取实件，不能作为真实manifest解码通过证明。由CLI在新候选副本窄修强类型端口并补真实实件反例，不改原manifest字节、数据库身份、359/124及费用保护门；待完整回归、独审和唯一apply后再准assets-only准备与两条真实UI链。
 
 原运行技术上线、10-26三计划六任务及收费专业链均保持各自来源与边界，不计入本轮双流程成绩。原项目ACL、实时文字共编、他人私有候选、通用自动整队、商业模型品质和另一实体电脑仍未据此开放或验收。
+
+## 2026年10月29日两条主站流程最终验收
+
+### 本次主站与浏览器边界
+
+用户要求先修浏览器识别，再完整跑通多人共同创作和一个人带多个智能体，保原功能、数据和会话，不重复询问已有授权。本轮沿原R-1025-03推进，没有另起需求号。生命周期、DB和席位仍由唯一CLI维护者操作；本聊天只做正常页面业务与独立验收。
+
+实际主站为localhost:5173，API/worker固定6d61511698ed0b9fa01aa6c08b863db2a23ec54a，DB为359表/124迁移/head140_contact_auth.sql，静态发布为b86兼容源、f680发布组。不是新Git main整包部署，也不是mock验收。正式Chrome Browser Tab接口恢复可靠URL/DOM识别；原Native拒绝保历史，未降低安全设置。由CLI启动的5174静态父页仅以credentialless框架加载真实主站，不代理API或搬移Cookie。扩展重连接回同一父424标签；父页始终未刷新、重建或关闭。只在此临时分区内切换四个新测试账号，原用户会话未被登出。
+
+席位旧程序对manifest数值port/字符串DTO及env格式不兼容，严格写前拒绝的原失败保留。CLI在新冻结副本窄修，15顶层/58子例共73项通过、0fail/skip、121.696秒，独审后仅一次apply，为两个新QA工作室配置席位；原b46 manifest、数据库身份、完整保护门和marker保持。apply报告SHA b6614bcf70615d538e368d2190b2241f29bad9bb73c15cf5d8bebc4cd1c6d597；新增成员后再inspect触发exact-new-owner-required属初始化守卫，不重apply或放宽规则。正常产品读取产生的trial3000/daily25另列，席位程序未加积分。
+
+### 两条实际UI流程
+
+| 流程 | 实际人做的操作与结果 | 完整重载恢复 |
+| --- | --- | --- |
+| 多人共同创作/项目管理 | owner正常分派给editor并仅指定reviewer；editor接收工作，基于owner已保存的普通Design文稿v2启动text.prepare与asset.inspect，逐项完整读取真实结果并签收，沿原input GET恢复并关联两个原task；另手工保存正式文稿v3，固定提交v3及真实PNG Take v1；reviewer实际读取固定正文/图片后通过，事项v6完成 | owner正常再次登录后reload2，仍是同一v6事项、两固定成果、两原执行引用与指定审核结果；旧表单版本变化保原输入，不自动确认 |
+| 一个人带多个智能体 | solo正常接收本人事项，以Design文稿v2及PNG v1显式启动同两岗位；启动后reload3恢复原计划，逐项读取原结果/原PNG、签收并关联原task；固定提交本人正式文稿v2和原PNG Take v1，明确本人自检，事项v6完成 | 完成后reload4仍为同一v6事项；智能体页恢复原plan/task/generation1/Run、两accepted任务和两applied input，没有新启动或换ID |
+
+签收响应显示“记录已收、应用待回读”时，均只点读取原回执，未重新POST、换任务或重派。固定提交和局部review明确不替代项目正式审核或交付，候选Take均未自动selected。两岗位为真实既有Production本地工具，由真实worker执行；0模型/供应商调用。maxConcurrent=2仅是上限，未据此声称任务时间实际重叠；本人自检不冒另一人的独立审校。
+
+| 证据绑定 | 多人工作室 | 单人工作室 |
+| --- | --- | --- |
+| workspace | ee1f4c8b-1e9b-4e8b-bdf6-e1f0040fe6cc | a2428026-cb3b-46a3-93fb-9239b6be1526 |
+| project | 015614c8-326b-58fd-8c08-65b45b3435e1 | 5e4546a6-00ee-5410-a2c1-7d5f8d9da8ea |
+| 原plan / parentRun | 71b5a545-185c-4158-bc44-f089d4b63b68 / 59130ab7-5ae6-4e13-a979-19abd41f01f4 | 8ddda0de-bdd3-4746-a4a9-f28d271fca29 / e4ab37bf-8118-45f6-935b-58cdf6f2ed9f |
+| text task / generation | 8b535165-a1ae-437a-81ed-42326c5ccc92 / 1 | 5064d91e-b245-4921-9c6c-8845690df343 / 1 |
+| asset task / generation | f8e18a14-3209-4f9b-a189-a6912088a927 / 1 | 4d78645e-d329-4046-9d6b-38382845dc45 / 1 |
+| text原input / asset原input | 564086a9-945a-48a0-921d-c7ba8abc0340 / bd642f95-e765-439d-a20d-219f981121b4 | bfb0b686-bc34-4acd-afd2-607f585d0bcb / 93913f55-5c1f-4a37-9bfc-f9339e9fe4cb |
+
+### 权限与原任务独审
+
+四项真实权限检查均通过：reviewer本人team/executions列表为空、不含editor的计划；同工作室普通runtime/plan GET为200（不能把普通Production概括为全私有）；reviewer对实际/runtime/plans/{planID}/inputs的唯一拒绝POST返回403 AUTH_REVOKED，未进入Accept；solo跨工作室执行读取为404 not_found。共享与solo原plan/parentRun、两个task/generation/Run/artifact和input的actor/scope绑定、accepted/applied/appliedAt均与原回执吻合。独审没有捕获UI原始HTTP body，因此不宣称两份原始POST字节全等。
+
+首次离线HTTP包装器的URL对象解析失败保留，当次4个业务请求均未发出；改正包装器后才有真实权限结果。全过程只登录新QA账号，不搬浏览器Cookie。审核列表、读scope及拒绝写的结果各自留证，不用正向结果代替负向授权检查。
+
+### 原功能、数据、媒体和会话保全
+
+最终数据边界为2026-10-29T04:05:38.019872Z before至05:45:34.350668Z after。此后CLI/R02在新工程的导入/认证属于下一窗口，不计入本次快照。四次官方快照的只读持有事务均已关闭。
+
+| 检查 | 最终结果 |
+| --- | --- |
+| 全部DB表/迁移 | 359表结构、124条迁移账本及数据库身份一致；17,452→17,758行，新增306全部精确归两个QA工作室、四个新用户、两个项目或其外键；0删除、0未归类，不整表豁免 |
+| 原行字段 | 原17,451行全部字段摘要相同；唯一原行差异是console_worker_heartbeats固定key 115753effc1deab1a20ae323811d6d2b的observed_at。其余5字段和其它worker行相同，配合同一worker源行为/稳定实例证据归因为心跳推进。rawWholeDatabaseEquality仍为false，不声称原数据库逐字节完全相等 |
+| 原会话与未决 | 原326会话全字段一致，注册后328会话也全字段保留；194人工归属记录、14未决项、原Run及所有费用行相同；不重派或结算unknown |
+| 新执行/费用 | 仅6个本地Run（两parent+四task）；provider_usage193、runtime_attempts204、holds182、slices190、orders0全表不变。旧39grants、3subscriptions不变；另新增2个QA席位subscription和4个正常初始化grant，每工作室trial3000/daily25，非新增收费或席位程序加币 |
+| 实际媒体字节 | before与after均实际流式校验原245份、107,377,084字节，路径、大小及SHA全同，0缺失/改变/不安全路径。after共248份；新增262B、360B文本和209B PNG共3实件精确归4个新asset/4个未selected Take，两PNG注册复用同一物理哈希文件 |
+
+全表审查使用固定逐key/逐字段MD5投影及原ID/外键归因；媒体由本聊天实际读取字节，独审只审报告与DB元数据，不冒再次读取媒体。原功能的当前协作链、正常保存/登录/项目打开/固定提交及审核已实际走通；其它全部旧功能未逐按钮重跑，源码/数据保留不能扩大成全产品无回归或商业质量验收。
+
+最终独审另从13个原件pin逐个核大小与SHA，复算全部359表和642个已知ID摘要：306新增为215条精确QA工作室行、85条显式外键闭合、4用户及2工作室；0未知归因。原1679条commands全部保留（新增27），194为原人类确认的跨17表人工归属记录，其中commands为21，不能称194条commands。原326会话之外新增12个QA会话，原会话字段未改。新媒体总831B，209B PNG两工作室逻辑复用；媒体原报告的additionsAttributed=0保持原值，精确归因只在最终DB报告新增。该独审0HTTP/DB/browser/媒体重读，不将快照审计冒当前运行或作品品质。
+
+### 可追溯回执
+
+原件均保本机ignored验收目录，不将凭据、数据库投影、媒体、截图或执行器二进制入Git。下列SHA指向实际原件，日期均为2026-10-29；UI文件在team-main-acceptance-20261029/ui-evidence，权限文件在同批permission-checks，数据库文件由唯一CLI保存在其platform audit目录。
+
+| 原件 | SHA256 |
+| --- | --- |
+| shared-owner-complete-after-full-reload.txt | c282b494218b2f11c410be2ecdae509931fdf93531fde584fa7944682bbaf585 |
+| solo-complete-after-full-reload.txt | d1065792d87adf5fa0f7b2055e9a1a168569a52ff45116fb3c6756b171ffba73 |
+| solo-original-tasks-after-completion-reload.txt | 8b1fa0764bdf9816b7422353fa6dffb3fe357a985b72266024fd7fbae46e1a18 |
+| permission-checks/report-r2.json | 9ad5ea83482bbdaeac994c00dbbef00a99b97e3768aad0fc52b5d6e67705d2cd |
+| permission-checks/solo-original-receipts.json | c34152be9fb80eb54264435bd9298ec735fcad9a533716eb09fffdacedf4ddd7 |
+| main-before-r25-users-20261029-0405/capture.json | f5229175d8916804d0ba7bbf038040a14cede373f719c7eb728fdd14c6054693 |
+| main-after-r25-ui-20261029-0546/capture.json | e09bf1d0821d92ca557f890e5df857bf0b3bd9e07d4adfd2822a56004bd9521d |
+| r25-final-row-review-20261029/report.json | 9f7c6dc723c0d00fee1f3999cc35d0acbc2c24c65a44ee770f9f4eb54932a209 |
+| original-media-after-20261029-r1.json | b05b6d1564dc5ae6187356e786cfac7b537ae78bb6770a030c39ed8e6df48273 |
+| current-all-media-comparison-20261029-r1.json | ccd457207ca3d479c3a99b22ddf4648a56599a2d9e1c41eef61fa547308c79bf |
+
+本次业务目标已通过，整体能力仍为有边界。项目ACL、实时文字共编、私有候选跨作者、通用全自动团队、商业模型内容品质、手机/跨设备网络和另一实体电脑ACK未由这两条本地工具流程验收；R02收费专业链沿其原授权与下一窗口独立继续。原账号/数据、已选页面、原WIP及主站服务保持，不为本验收回退任何后到源码。
+
+### 本轮文档与源码验证
+
+在正常合入origin/master d13a3e00后，相对该incoming主线的运行源码（backend/web/packages/e2e/scripts/.github）逐路径diff为零；本根增量仅17份规范/验收/生成投影文档。冲突均按两边历史保留，buglog沿main原顺序保1651条原记录逐对象全同，仅新增两条本轮文档合并诊断，不回盖其他任务。features:build及features:check、docs:check、plan:validate、git diff --cached --check均通过；docs检查只核路径、未替代外链/媒体/业务证明。全局计划的分支审查与实体接收状态另按plan:check原输出记录，不抹别人的未完项。实际Git提交、远端交付SHA及回读在产生后追加，不向自身提交预填SHA。

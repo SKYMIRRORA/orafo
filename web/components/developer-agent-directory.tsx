@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronRight, Search, X } from 'lucide-react';
 import { navigateHash } from '@/lib/orafo/community-routing';
 import { useSession } from './auth-gate';
 import CreativeTeamCenter, { type TeamConfigurationNavigation } from './creative-team-center';
 import AgentStudio from './agent-studio';
 import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
-import { ResourceTagFilter, ResourceTags } from './resource-tags';
+import { ResourceTags } from './resource-tags';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { filterSystemAgents, SYSTEM_AGENT_CATALOG, systemAgentTags, type SystemAgentDefinition } from '@/lib/orafo/developer-agent-catalog';
 import './developer-agent-directory.css';
@@ -39,6 +39,7 @@ function SystemAgentDirectory({ onOpenProject }: Props) {
  const searched = filterSystemAgents(SYSTEM_AGENT_CATALOG, query);
  const visible = filterSystemAgents(searched, '', tag);
  const options = resourceTagOptions(searched.map(agent => ({ tags: systemAgentTags(agent.personaId) })));
+ const categories = resourceTagOptions(SYSTEM_AGENT_CATALOG.map(agent => ({ tags: systemAgentTags(agent.personaId) })));
  const pageAgent = SYSTEM_AGENT_CATALOG.find(agent => agent.personaId === personaId) ?? null;
  useEffect(() => {
   const sync = () => { const next = agentPageId(); setPersonaId(next); };
@@ -54,12 +55,12 @@ function SystemAgentDirectory({ onOpenProject }: Props) {
   <div className="sad-content">
    {pageAgent && <AgentStudio key={pageAgent.personaId} agent={pageAgent} onBack={leavePage} onOpenProject={onOpenProject} renderConfiguration={(section, onRun) => <CreativeTeamCenter onOpenProject={onOpenProject} selectionRequest={managementRequest} section={section} onRunPersona={onRun} embedded />} />}
    {!pageAgent && <>
-   <p className="sad-intro">选择一位成员，配置职责与工具，或开始一段持续的创作对话。</p>
-   <div className="sad-toolbar">
+   <header className="sad-heading"><h1>智能体</h1><p>按职责找到成员，进入工作台配置与对话。</p></header>
+   <div className="sad-directory-layout"><aside className="sad-filter-panel" aria-label="智能体职责分类"><h2>职责分类</h2><nav><button type="button" aria-pressed={!tag} onClick={() => setTag('')}><span>全部成员</span><small>{searched.length}</small></button>{categories.map(option => <button type="button" key={option.tag} aria-pressed={tag === option.tag} onClick={() => setTag(option.tag)}><span>{option.tag}</span><small>{options.find(row => row.tag === option.tag)?.count ?? 0}</small></button>)}</nav><p>每位成员有独立的职责、工具和持续对话。</p></aside><div className="sad-directory-main"><div className="sad-toolbar">
     <label className="sad-search"><Search size={14} aria-hidden="true" /><input ref={search} type="search" aria-label="搜索系统智能体" value={query} placeholder="搜索角色或岗位" onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="清空智能体搜索" onClick={() => { setQuery(''); search.current?.focus(); }}><X size={13} aria-hidden="true" /></button>}</label>
-    <ResourceTagFilter options={options} selected={tag} onSelect={setTag} label="智能体用途" />
-    <p className="sad-count" role="status">{visible.length} 个角色</p>
+    <p className="sad-count" role="status">{visible.length} 位成员</p>
    </div>
+   <div className="sad-filter-row"><label className="sad-mobile-type"><span>职责分类</span><select aria-label="智能体用途" value={tag} onChange={event => setTag(event.target.value)}><option value="">全部成员</option>{categories.map(option => <option key={option.tag} value={option.tag}>{option.tag}</option>)}</select></label><p>{tag || '全部职责'}{query && <span>搜索“{query}”</span>}</p>{(tag || query) && <button type="button" onClick={reset}>重置筛选</button>}</div>
    {!visible.length ? <div className="sad-empty" role="status"><h2 ref={listHeading} tabIndex={-1}>没有匹配的智能体</h2><p>换个职责关键词，或清除筛选后继续查看。</p><button type="button" onClick={reset}>清除筛选</button></div> : <div className="sad-grid" aria-label="系统岗位列表">
     <h2 className="sad-grid-label" ref={listHeading} tabIndex={-1}>全部岗位</h2>
     {visible.map(agent => {
@@ -68,14 +69,16 @@ function SystemAgentDirectory({ onOpenProject }: Props) {
       <button type="button" className="sad-card-open" aria-label={`${agent.title}，${agent.name}`} onClick={() => openAgentCard(agent)}>
        <span className="sad-card-mark" style={{ background: ground, color: ink }} aria-hidden="true">{agentMark(agent.name)}</span>
        <span className="sad-card-copy">
-        <span className="sad-card-title"><strong>{agent.name}<span>{agent.title}</span></strong><ResourceTags tags={systemAgentTags(agent.personaId)} /><span className="sad-card-action">详情</span></span>
+        <span className="sad-card-title"><strong>{agent.name}</strong><ResourceTags tags={systemAgentTags(agent.personaId)} /></span>
+        <span className="sad-card-role">{agent.title}</span>
         <small>{agentCardLine(agent.personaId, agent.purpose)}</small>
        </span>
+       <ChevronRight className="sad-card-action" size={15} aria-hidden="true" />
       </button>
      </article>;
     })}
    </div>}
-   </>}
+   </div></div></>}
   </div>
  </section>;
 }

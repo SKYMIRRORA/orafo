@@ -140,24 +140,17 @@ func (r *Repository) dramaCandidateReviewsTx(ctx context.Context, tx pgx.Tx, p P
 		if err != nil {
 			return nil, nil, err
 		}
-		covered := map[string]bool{}
-		for _, id := range report.Payload.Resolved {
-			covered[id] = true
-		}
-		complete := len(ids) > 0
-		for _, id := range ids {
-			if !covered[id] {
-				complete = false
+		if b.TaskType == "script.recheck" && current && sourceCurrent && a.ContractPassed && (a.Disposition == "delivered" || a.Disposition == "accepted") && validateDramaEvidence(b, payload, receipts) == nil && validateDramaRecheckResolution(b, payload, receipts) == nil {
+			// Use the exact canonical adopter proof, including the narrow first
+			// reviewed-writing-plan implementation with no invented native finding.
+			proofErr := data.VerifyDramaCandidateReviewTx(ctx, tx, data.Principal{UserID: p.Scope.ActorID, WorkspaceID: p.Scope.WorkspaceID}, p.Scope.ProjectID, p.Scope.BranchID, p.ID, candidate.ArtifactID, a.ID)
+			if proofErr != nil {
+				if !dramaCandidateReviewProofDenied(proofErr) {
+					return nil, nil, proofErr
+				}
+				out = append(out, v)
+				continue
 			}
-			var closed bool
-			if err = tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM drama_agent_finding_reviews WHERE finding_id=$1 AND artifact_id=$2 AND reviewer_task_id=$3 AND reviewer_generation=$4)`, id, a.ID, a.TaskID, a.Generation).Scan(&closed); err != nil {
-				return nil, nil, err
-			}
-			if !closed {
-				complete = false
-			}
-		}
-		if b.TaskType == "script.recheck" && current && sourceCurrent && complete && a.ContractPassed && (a.Disposition == "delivered" || a.Disposition == "accepted") && validateDramaEvidence(b, payload, receipts) == nil && validateDramaRecheckResolution(b, payload, receipts) == nil {
 			// A reviewer may have explicitly selected additional knowledge which
 			// the writer never used. Natural expiry does not mutate stored flags;
 			// recheck this reviewer's own original refs before offering adoption.
@@ -170,11 +163,31 @@ func (r *Repository) dramaCandidateReviewsTx(ctx context.Context, tx pgx.Tx, p P
 			} else {
 				v.Eligible = true
 				v.Reason = "原返工问题已由此候选的独立复验逐项通过，等待人工采用"
+				if len(ids) == 0 {
+					v.Reason = "本次原生候选已通过完整独立复验，等待人工采用"
+				}
 			}
 		}
 		out = append(out, v)
 	}
 	return out, ids, nil
+}
+
+// Only explicit candidate/review/source proof refusals become an ineligible
+// projection. Authorization, missing storage and SQL/transport errors propagate.
+func dramaCandidateReviewProofDenied(err error) bool {
+	var problem *domain.Error
+	if !errors.As(err, &problem) {
+		return false
+	}
+	switch problem.Code {
+	case "revision_conflict", "drama_plan_changed", "drama_candidate_changed", "drama_candidate_invalid", "drama_original_unknown", "drama_proposal_required", "drama_patch_required", "drama_patch_invalid", "drama_script_document_required", "drama_source_changed", "drama_source_invalid",
+		"drama_review_required", "drama_review_subject_changed", "drama_review_invalid", "drama_review_evidence_invalid", "drama_review_coverage_invalid", "drama_review_coverage_incomplete", "drama_read_invalid", "drama_read_required", "drama_recheck_required", "drama_recheck_invalid",
+		"DRAMA_WRITING_PLAN_INVALID", "DRAMA_WRITING_PLAN_STALE", "DRAMA_WRITING_PLAN_READ_REQUIRED", "drama_memory_invalid", "drama_memory_invalidated", "drama_memory_payload_deleted", "drama_knowledge_invalid", "drama_knowledge_invalidated", "drama_knowledge_payload_deleted", "knowledge_unavailable", "knowledge_permission_unavailable", "knowledge_reference_stale":
+		return true
+	default:
+		return false
+	}
 }
 
 func (s *Service) dramaCandidateRoutes(r chi.Router) {

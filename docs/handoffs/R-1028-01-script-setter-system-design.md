@@ -116,3 +116,51 @@
 来源C7e4040（完整实际对象见plan）继承676/6338并仅补手动恢复的正文fresh围栏。原scope guard已在，但native另一页锁使第一次sourceHash后用户能改尚未入库正文，旧包依旧发apply。现在同一原稿指纹在hash返回后/获锁后/认证重派前核对；改稿保新正文和原Run/command/accepted，不发旧apply，不靠服务端CAS替本机检查。原稿没变仍正常一次恢复。
 
 受管e2e/script-setter-recovery两case真实App/native双Page锁+严格合成HTTP：旧r4一正通过/改稿反例0→1POST红；新r5两绿7.6秒。编辑本身一笔原project command失败如实计数，其他未知/错误/外部导航0；恢复没有新Run/brief。完整4843Web+Studio、213邻近、类型/2850构建通过。真实后端/Attempt/provider/共享发布与作品品质不由该用例冒验，仍遵守用户先当前维护再独立141与新页面。
+
+## 全面复核接续（2026-10-29 Asia/Singapore）
+
+用户要求“检查校验看看有没问题，做的全面一点”，沿R-1028-01继续，不新编号。先在a8b5d33的干净私有树重验：完整Web4861通过、3原条件跳过，真实PostgreSQL的setter与HTTP合同17顶级/42子项全部通过、无跳过；这些基线通过不能代替新增交错与畸形输出反例。随后正常快进至da3ec35c保留后到45笔主线，未覆盖原主目录WIP。
+
+本轮三方交叉审查：人物/时空/主辅范围的前后端语义一致性；保稿、跨页锁、认证恢复以及apply提交之后的编辑；实际Run/Attempt输出合同、身份和事务写回。对重复JSON键、重复正式人物、失效范围和响应延迟等可证伪用例先留红再修。根负责合包与真实App验收；仅用私有55680与本地假供应商，不请求真实模型，不改主库或共享进程。已通知唯一CLI维护人先不激活旧版v2闭包，仍按用户“先完成当前维护”的顺序，待本轮准确源码及fresh实际闭包再串行发布。
+
+### 本轮修复与阶段性验证
+
+- 正式语义：同一正式人物不能以两个local槽位组成双强；前端与Go对齐失效/空范围、画风交叠、自定义辅画风说明、时代属性、融合用途、关键词/目录/市场等检查。草稿parser未收紧，8预设只更正survival的metadata ordinary→collect，typed defaults及旧brief/Run不迁移、不重编译。初始26项16红，新增32语义与邻近136全绿，纯Go8顶级/44子项全绿。
+- 严格输出：旧map/Decoder会把后置issues覆盖前面的未解问题；6个实际供应商→Run/Attempt→PG负例旧版误写正文。新增domain局部typed解码复用原严格JSON合同，前端typed选支同步拒重复转义键与无效Unicode，普通旧parser不变。修后6负精确400/SCRIPT_SETTER_RESULT_REQUIRED、0正文/command/apply，原Run/Attempt逐字保留；3合法Unicode可写回。完整domain及member↔setter原Run ID双向交叉拒绝通过，0新增Attempt/provider。
+- 本机源：确认点击时固定正文指纹，等待primary锁/认证/保存/prepare各边界重核；原Run成功ACK先持久applied事实，再fresh核稿，手动/自动刷新前再次核对。未知仍只GET原command，不假取消已发生写回。实际App改稿负控与正控、真实Http反例留证；第2次project POST也可能来自旧fixture的网络abort后普通2秒恢复，不能仅据此归因setter刷新或声称实际丢稿，最终以精确403编辑拒绝及project GET水位对照核验。
+- da3功能同包：Web5015通过/3原skip与Studio、完整类型/2874构建、Go全包build；完整setter/HTTP21顶级+61子项0skip（318.082s/2.835s）；Node269/0skip、CLI385/4原skip、catalog833真实路由全部注册。原基线Go17/42与Web4861分列，不拿旧绿替本轮。11项StrictMode/窄屏/焦点/草稿UI全过。
+- 真实静态App在owned setterui_audit_20261029/独立Temporal namespace上已完成两Run/各一Attempt、两原子写回revision2→3→4、普通未发送输入保留、刷新0重发与320重开；完整最终回执尚待修复验收采集器后重跑。采集器旧正则把Run SSE也当JSON读到EOF，收尾挂住；已只记录SSE元信息并对诊断正文有界读取，真实Run/apply回执仍另行严格断言。前置另纠正合成actor前缀、复用DB须原合成账号，以及主线侧栏新完整ARIA名称；均不是产品放宽。旧失败/截图/原结果只保.local，不冒最终整链已绿。
+
+
+2026-10-29源码checkpoint：c207292d真实提交上述35文件，随后正常merge后到61ffc84a为03f43caf6156b42e28dfa0d6c3dcbeb0695c1dc1；保连续性与未完成控件13路径608行，backend/packages/cli/scripts与c207逐路径0差，故原21/61、domain、CLI/Node业务源码证明仍同源。新Web/fullApp最终组合与D/E另记，不将本段当最终整链或共享发布。集中冲突保双方正文/bug条目，投影从合后source重建。
+
+
+## 全面复核最终回执（2026-10-29）
+
+- 本轮实现c207292d、正常保主线61ffc的03f43caf，以及typed历史恢复a0d56e02均已审验；最终验收runner来源c3771617cde428193fb0f9ebe4b451b42a2fe219。产品源码a0d56e02，后者仅修验收选点，Go/API与Web功能源码相同。构建记录Git base为a0d56e02（私有文档dirty），实际4166输入raw SHA在构建前后、业务验收末尾均一致；Git提交与原始字节/EOL口径分列，不冒dirty=false。
+- 历史恢复补查3项先红：缺新input brief的原typed Run恢复曾退回普通解析、合法单场被outline保护抹null、未知binding版本被当普通结果。现按实际Run合同统一解析/单场保护，未知版本拒绝；GET-only且原scope/nodeConversation核对不变，普通旧parser保持。工作台历史预览只显示reply，未当正文旁路。最终151邻近与整Web5112通过/3原skip、Studio通过。
+- 最终完整静态App→真实认证/API/PG/Temporal/原Run/Attempt→loopback假供应商→原事务写回→刷新/第二次写回已完整结束，report.passed=true；owner 10263608-b10e-44f4-b7f1-94835d4c0fc8，两个Run各一实际succeeded Attempt、step1、两个独立command和apply record，普通正文revision2→3→4。原普通未发送稿保留，重载0新Run，人物/时代/结构/20集+scene的实际Goal、第二次全文含第一次原稿、zero tools/media均由runner核实。数据库另在READ ONLY事务核原2 Run/2 Attempt/2回执。所有模型仅本地假供应商，不冒创作品质或真实收费验收。
+- 精确当前产品包（2875模块）通过8条实际App时序回归58.8秒/0skip/retry：原锁、primary submit锁、手动/自动apply响应期间改稿与正控；负控0新Run或0额外project GET、新本机稿及applied原成功事实均保。仅两旧文件的独立反事实包6条中3正控绿、3负控如期红；晚ACK旧callback多4个读取，提交锁内改稿旧包仍发1Run。以GET水位证明因果，撤回第2POST必归setter的假设。
+- 后端完整21顶级61子项0skip与domain全包/Go全build、Node269/0skip、CLI385/4原skip、833实际注册路由及11专项UI的原准确日志保持；后到5笔主线已正常合入。最终后端/packages/cli/scripts与c207零差，不重复把旧证据冒新源码。最新Web5112及完整App/类型另按本段实际source核。
+- full-app-v2中两Run完成后诊断采集等EOF挂住；v4旧固定选点被视频浮层遮挡。保原记录后，采集器只记SSE元信息/普通诊断body有界，节点切回先实际Esc关闭浮层，不force click或改产品。最后passed报告与旧失败在各自.local目录/子目录，不混旧成功或覆盖失败。isolated recovery服务对/__orafo/frontend-delivery代理1的预期不可用日志不当业务HTTP成功；主站可见性另验。
+- 用户已选先当前维护。最新只读平台v2 catalog仍404，本任务无共享服务启停、业务库迁移/恢复、真实模型或用户原稿写入；仅停止自建API/worker/浏览器，保所有私有数据库/namespace与证据。主线由原CLI协调约10分钟runtime串行窗口，先交本任务ref，解除后正常合master并回读；实际141/v2发布仍后续fresh闭包，旧833/51a候选及预演dump不得回盖当前6d/124/V7。专业C/D、真实作品品质/用户视觉和另一实体ACK仍各自待验。
+
+
+## 主线窗口解除后的合包（2026-10-29）
+
+原CLI已明确解除临时master runtime推送窗口；live升级窗口仍未解除。先把beb5分支交付与两笔新纯文档2905正常合为464ff5e2，再正常保后到36c9354f（写作预算/候选来源、固定渲染、CLI锁与音频复读）为72f8575412bbf212d8526d7c9a7a2fc9783008af，没有覆盖任何原作者源码。中央记录保两边，冲突CLI只以incoming保手写部分、再从合后真实Go路由重建833操作/0未注册，runtime源指纹d3561a7dcc348f36fac48cab0d2477d4873bcd28a304d93a32a2665d76bca394。
+
+- 合后完整Web5114通过/3原skip与Studio、完整类型和2875模块构建、Go全包build、Go21顶级/61子项0skip、完整CLI387通过/4原skip、13目录合同均真实通过；最后同一新Web包8条App时序全过。原Node269与30交付守卫另有准确日志，不冒新增renderer测试已由本任务全跑。
+- 独立窄审确认新专业预算校验唯一生产callsite在AdmitDrama的专业追加allocation，候选资格/采用仍专业路径；固定renderer只在显式媒体配置启用。R01的共用入口、typed冻结/执行/原command写回、普通单场一步/零媒体均未被后到修改。
+- 完整真实App的4166输入/两Run两Attempt两写回证明仍明确固定在a0/c377原切片；本段新组合以合后Go/类型/完整Web/CLI/8App和调用路径独审补验，不把原全App报告改名成新切片或冒源输入零变化。
+- 当前实现source为72f8575412bbf212d8526d7c9a7a2fc9783008af，D必须含同source/handoff再实际推送回读；另一个实体接收、云CI终态与live均另记。实际主站仍CLI6d/124/V7，本任务0共享启停/SQL/模型；fresh141/v2继续排当前维护后，不借Git合入激活页面或恢复旧dump。
+
+
+临门主线接收：首次atomic发布前fresh发现adba6076新增R08八UI文件与纯文档回执，已安全停止发布并正常合为40ae310201f5dd200a28552ead224cb9c6b86753。保留其新成员/目录界面；全局CSS新增仅.is-developer窄屏，不影响画布。backend/CLI/scripts/R01生产源码与72f合包逐路径0差，例外仅另一任务的member-agent浏览器spec；不重复冒新后端证明。完整Web再5114/3原skip，类型/2875构建再过；最后同一新包8时序44.2秒全过。当前发布source为40ae310201f5dd200a28552ead224cb9c6b86753，实际D与master/任务ref精确回读另记；所有私有QA服务已停，live仍原CLI窗口。
+
+
+### 实际Git交付收据
+
+2026-10-29T05:05:33.449Z：source 40ae310201f5dd200a28552ead224cb9c6b86753与匹配交接/任务记录已由D 9ee508b75c0be62fdc5be8a296df78859f51fcb9真实atomic交GitHub master和任务ref，随后ls-remote两个完整ref精确同D；本段为之后E登记，不反写自身SHA。已保36c/R08 adba及此前全部主线，不force、不改原主目录WIP/index。后端/CLI/前端分切片验证口径同上，准确云CI终态尚未回读，另一实体接收和用户视觉不预签。
+
+登记前再次经实际连接账号只读GET v2catalog仍404；当前仅源码交付，整体任务保持active/有边界。唯一CLI已收到准确D与源/验收范围，当前维护后再取fresh不可变API/Web源、保所有新WIP与用户数据、核141/兼容/稳定，再串行更新本机并核可见性。原发布授权有效，不重复问同一许可，也不借Git合入派发新收费或重派unknown。

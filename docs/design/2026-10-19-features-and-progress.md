@@ -812,6 +812,10 @@ root/候选类型和4文件51helper含新23通过，修后主仓类型、最终2
 
 2026-10-26，R-1025-03主站部署进度前进，有边界。沿实际R07兼容冻结源窄补协作，105条原迁移加126/129/130/131/136，未搭带其它主线迁移。主站原319表逐行保留、39文件hash相等；三真实计划六个ProductionExecuteLocal岗位任务经原accept收口，无生成/采用/收费。普通“项目协作”三项UI通过，研究未配工具明确拒绝且未留prepare/quote/Run。原正式审核purpose/scope、actor/Run/费用与unknown门禁继续有效，详见固定交接。
 
+### R-1025-03 主站两条完整流程验收（2026-10-29）
+
+实际6d615/head140、b86兼容静态主站已跑通：owner分派→editor接收→双本地岗逐项读取/签收→原任务关联→固定Design v3与PNG Take v1提交→指定reviewer通过，事项v6；单人双岗沿同一原plan/task/generation/Run签收、关联、固定提交和本人自检v6，启动及完成后完整重载仍恢复原任务与成果。只用text.prepare/asset.inspect、0供应商调用，不自动采用或代项目正式阶段。四项权限边界及359表/124迁移保护审通过；旧326会话/194人工记录/14未决和原Run费用保留，原245媒体107377084B全SHA同，新增306DB行/3实件全归QA；唯一原行变化为既有worker observed_at。实际全表raw相等仍为false，手机/商业品质/实体ACK、项目ACL/CRDT/通用自动团队另验。详见[R25最终验收](../handoffs/R-1025-03-project-collaboration.md#2026年10月29日两条主站流程最终验收)。
+
 ### R-1023-07 / R-1025-03 本地工作入口接续（2026-10-27）
 
 项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。 原计划保存text.prepare/asset.inspect任务、固定来源、实际产物和逐项input回执；启动先持久化requestId，签收先持久化messageId，丢响应只GET原plan恢复，不重POST。owner/editor与scope/session代次逐请求和逐异步返回核对；完整字节、SHA/MIME及精确原task/generation/run/CAS核同才允许签收。结构化ScriptDocument/domainProfile不进入这条普通本地通道，专业方案改稿仍走R02原生修稿/独审/CAS。本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。
@@ -824,7 +828,7 @@ root/候选类型和4文件51helper含新23通过，修后主仓类型、最终2
 | 私有设定草稿 | script_setter_records的draft，authority/dataEpoch/workspace/actor/project/branch/script独立命名空间；保未完成选择，和节点聊天分开 | 服务端CAS与原command回读，本地独立writer slot/pagehide有界flush；不同主体不混，多窗口不覆盖未确认稿 |
 | 正式设定与预览 | 服务端当前目录/编译版本、标准化选择、来源水位与约束摘要；briefRef固定不可变修订 | 未知/超限/跨人物/缺时空关系或来源已变拒绝；新设定须重新解析，不恢复原费用批准 |
 | 单场Run与Attempt | 原Runtime固定完整正文/绑定人物、真实对话前缀与system/goal；实际成功Attempt仍是供应商证据 | one text step/zero media；Meter等待后重核撤权/来源/brief/control；unknown原ID只查询 |
-| 普通正文写回 | 原Run+成功Attempt严格三字段/零issues，原命令事务内只更新普通脚本text，保metadata/messages | 当前成员、源revision/content/properties及brief CAS，原apply command回执先回读；结构化专业稿拒绝旁路，仍须原修订/完整复验/人工采用 |
+| 普通正文写回 | 原Run+成功Attempt严格三字段/零issues，重复键、转义别名及无效Unicode拒绝；原命令事务内只更新普通脚本text，保metadata/messages | 当前成员、源revision/content/properties及brief CAS；原apply成功ACK先保留，再核本机正文指纹才刷新；结构化专业稿拒绝旁路，仍须原修订/完整复验/人工采用 |
 
 上述A+B代码有边界；完整App、本机发布和源码交付分别见[固定交接](../handoffs/R-1028-01-script-setter-system-design.md)。专业/媒体C/D未据此升档。
 

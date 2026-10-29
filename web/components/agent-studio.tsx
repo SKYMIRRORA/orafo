@@ -80,32 +80,39 @@ function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能�
     return () => { source.clearAccepted(receipt); const current = draftRef.current; if (current?.scope.namespace === source.scope.namespace) current.clearAccepted(receipt); };
   };
 
-  return <article className={`agent-studio${configured ? ' is-configuring' : ''}`} aria-label={`${agent.title}详情`}>
-    <button type="button" className="as-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{backLabel}</button>
-    <header className="as-header">
-      <span className="as-avatar" style={{ background: ground, color: ink }} aria-hidden="true">{agentMark(agent.name)}</span>
-      <div className="as-heading"><div><h1 ref={heading} tabIndex={-1}>{agent.name}</h1><span>{agent.title}</span></div><p>{agentCardLine(agent.personaId, agent.purpose)}</p></div>
-      <span className="as-access"><ShieldCheck size={14} aria-hidden="true" />开发者维护</span>
-    </header>
-    <nav className="as-navigation" aria-label="成员工作区">
-      <button type="button" aria-current={configured && section === 'prompt' ? 'page' : undefined} onClick={() => chooseSection('prompt')}><BookOpen size={16} aria-hidden="true" />提示词</button>
-      <button type="button" aria-current={configured && section === 'tools' ? 'page' : undefined} onClick={() => chooseSection('tools')}><Wrench size={16} aria-hidden="true" />工具</button>
-      <button type="button" aria-current={configured && section === 'parameters' ? 'page' : undefined} onClick={() => chooseSection('parameters')}><Braces size={16} aria-hidden="true" />参数</button>
-      <button type="button" aria-current={tab === 'conversation' ? 'page' : undefined} onClick={() => setTab('conversation')}><MessageSquare size={16} aria-hidden="true" />对话与历史</button>
-      <button type="button" aria-current={tab === 'production' ? 'page' : undefined} onClick={openProduction}><Play size={16} aria-hidden="true" />专业制作</button>
-    </nav>
+  return <article className={`agent-studio${configured ? ' is-configuring' : ''}`} data-studio-view={tab} aria-label={`${agent.title}详情`}>
+    <div className="as-layout">
+      <aside className="as-sidebar" aria-label="成员与工作导航">
+        <button type="button" className="as-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{backLabel}</button>
+        <header className="as-header">
+          <span className="as-avatar" style={{ background: ground, color: ink }} aria-hidden="true">{agentMark(agent.name)}</span>
+          <div className="as-heading"><h1 ref={heading} tabIndex={-1}>{agent.name}</h1><span>{agent.title}</span></div>
+        </header>
+        <p className="as-role-purpose">{agentCardLine(agent.personaId, agent.purpose)}</p>
+        <ResourceTags tags={systemAgentTags(agent.personaId)} />
+        <nav className="as-navigation" aria-label="成员工作区">
+          <button type="button" aria-current={configured && section === 'prompt' ? 'page' : undefined} onClick={() => chooseSection('prompt')}><BookOpen size={16} aria-hidden="true" />提示词</button>
+          <button type="button" aria-current={configured && section === 'tools' ? 'page' : undefined} onClick={() => chooseSection('tools')}><Wrench size={16} aria-hidden="true" />工具</button>
+          <button type="button" aria-current={configured && section === 'parameters' ? 'page' : undefined} onClick={() => chooseSection('parameters')}><Braces size={16} aria-hidden="true" />参数</button>
+          <button type="button" aria-current={tab === 'conversation' ? 'page' : undefined} onClick={() => setTab('conversation')}><MessageSquare size={16} aria-hidden="true" />对话与历史</button>
+          <button type="button" aria-current={tab === 'production' ? 'page' : undefined} onClick={openProduction}><Play size={16} aria-hidden="true" />专业制作</button>
+        </nav>
+        <span className="as-access"><ShieldCheck size={14} aria-hidden="true" />开发者维护</span>
+      </aside>
+      <div className="as-main">
     <div className={`as-workspace${configured ? ' has-preview' : ''}`}>
       <div className="as-configuration" hidden={!configured}>
-        <div className="as-section-heading"><h2>{section === 'tools' ? '工具与资源' : section === 'parameters' ? '运行参数' : '角色提示词'}</h2><ResourceTags tags={systemAgentTags(agent.personaId)} /></div>
+        <header className="as-section-heading"><h2>{section === 'tools' ? '工具与资源' : section === 'parameters' ? '运行参数' : '角色提示词'}</h2><p>{section === 'tools' ? '为成员选择处理任务时可用的工具。' : section === 'parameters' ? '设置任务范围、执行上限和参考来源。' : '写清职责、工作方式和交付标准。'}</p></header>
         {renderConfiguration(section, openProduction)}
         {section === 'prompt' && agent.specialtyProfiles.length > 0 && <section className="as-specialties" aria-label="岗位专项参考"><h2>岗位专项参考</h2>{agent.specialtyProfiles.map(profile => <details key={profile.id}><summary>{profile.title}</summary><p>{profile.professionalPrompt}</p>{profile.qualityChecklist.length > 0 && <ul>{profile.qualityChecklist.map(item => <li key={item}>{item}</li>)}</ul>}</details>)}</section>}
       </div>
       <section className="as-conversation" hidden={tab === 'production'} aria-label="成员对话与执行">
-        {configured && <div className="as-preview-heading"><div><MessageSquare size={16} aria-hidden="true" /><strong>对话预览</strong></div><button type="button" onClick={() => setTab('conversation')}>展开历史</button></div>}
         {projectError && <div className="as-project-error" role="status"><p>{projectError}</p><button type="button" onClick={() => setProjectReload(n => n + 1)}>重新读取项目</button></div>}
-        {!namespace ? <div className="as-unverified" role="status"><Settings2 size={24} aria-hidden="true" /><p>正在核对当前账号与数据服务。</p><p>身份核对后可读取此成员的对话。</p></div> : <PersonalAgentWorkspace controller={runtime} projects={projects} projectsReady={projectsReady} namespace={memberNamespace} name={agent.name} member={{ personaId: agent.personaId, title: agent.title }} compact={configured} sendingUnavailable={runtime.error?.includes('当前服务尚未支持')} draft={localDraft.snapshot.text} onDraftChange={localDraft.client.setText} onDraftSubmit={onDraftSubmit} draftStatus={{ snapshot: localDraft.snapshot, onRestore: localDraft.client.restore, onConfirmSources: localDraft.client.confirmSources }} beforeSend={beforeSend} onOpenProject={onOpenProject} />}
+        {!namespace ? <div className="as-unverified" role="status"><Settings2 size={24} aria-hidden="true" /><p>正在核对当前账号与数据服务。</p><p>身份核对后可读取此成员的对话。</p></div> : <PersonalAgentWorkspace controller={runtime} projects={projects} projectsReady={projectsReady} namespace={memberNamespace} name={agent.name} member={{ personaId: agent.personaId, title: agent.title }} compact={configured} onExpand={configured ? () => setTab('conversation') : undefined} sendingUnavailable={runtime.error?.includes('当前服务尚未支持')} draft={localDraft.snapshot.text} onDraftChange={localDraft.client.setText} onDraftSubmit={onDraftSubmit} draftStatus={{ snapshot: localDraft.snapshot, onRestore: localDraft.client.restore, onConfirmSources: localDraft.client.confirmSources }} beforeSend={beforeSend} onOpenProject={onOpenProject} />}
       </section>
     </div>
     {productionOpened && <div className="as-production" hidden={tab !== 'production'}><DeveloperAgentRunner selectionRequest={runRequest} active={tab === 'production'} onManagePersona={() => chooseSection('prompt')} onOpenProject={onOpenProject} /></div>}
+      </div>
+    </div>
   </article>;
 }

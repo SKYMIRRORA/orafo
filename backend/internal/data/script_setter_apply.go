@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"reflect"
 	"sort"
 	"strings"
@@ -166,23 +165,11 @@ func setterApplyCompileTx(ctx context.Context, tx pgx.Tx, p Principal, in Script
 	if json.Unmarshal(result, &out) != nil || json.Unmarshal(attemptResult, &actual) != nil || out.Text == "" || out.Text != actual.Text {
 		return command, setterApplyError("result_required", "原Run与原成功Attempt的输出不一致")
 	}
-	var reply struct {
-		Reply    string   `json:"reply"`
-		Document *string  `json:"document"`
-		Issues   []string `json:"issues"`
-	}
-	var fields map[string]json.RawMessage
-	if len(out.Text) > 128000 || json.Unmarshal([]byte(out.Text), &fields) != nil || len(fields) != 3 {
+	var reply domain.ScriptSetterCandidate
+	if json.Unmarshal([]byte(out.Text), &reply) != nil {
 		return command, setterApplyError("result_required", "原回复未符合严格三字段文字合同")
 	}
-	for _, field := range []string{"reply", "document", "issues"} {
-		if len(fields[field]) == 0 || bytes.Equal(bytes.TrimSpace(fields[field]), []byte("null")) {
-			return command, setterApplyError("result_required", "原回复缺少必要字段或仍有未解条件")
-		}
-	}
-	decoder := json.NewDecoder(strings.NewReader(out.Text))
-	decoder.DisallowUnknownFields()
-	if decoder.Decode(&reply) != nil || decoder.Decode(&struct{}{}) != io.EOF || strings.TrimSpace(reply.Reply) == "" || utf8.RuneCountInString(reply.Reply) > 4000 || reply.Document == nil || strings.TrimSpace(*reply.Document) == "" || len(reply.Issues) != 0 || !utf8.ValidString(*reply.Document) || utf8.RuneCountInString(*reply.Document) > 24000 || strings.ContainsRune(*reply.Document, 0) {
+	if strings.TrimSpace(reply.Reply) == "" || utf8.RuneCountInString(reply.Reply) > 4000 || reply.Document == nil || strings.TrimSpace(*reply.Document) == "" || len(reply.Issues) != 0 || !utf8.ValidString(*reply.Document) || utf8.RuneCountInString(*reply.Document) > 24000 || strings.ContainsRune(*reply.Document, 0) {
 		return command, setterApplyError("result_required", "原回复未形成无未解问题的完整文字提案")
 	}
 	var currentBrief []byte

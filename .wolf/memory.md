@@ -1642,9 +1642,16 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-28T07:28:59.415Z | I PG33/Linux19+6实过后联系投递期限门失败，源4ff真红绿修 | docs/handoffs/R-1026-08-user-management.md | 全投递包/关键各100次/Go build过，最终新CI待核，未共享部署 | 未统计 |
 
+| 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
+
+| 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
 | 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
 
 | 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
+
+| 2026-10-28 | R-1026-02独立主线集成：f27d3f98正常merge6d615116，中央stage保全/1517 stable bug IDs/逐任务计划/四投影再生 | writing-main-integration-20261028，ignored integration evidence | 源码保两历史，141仅源码；冻结124候选和共享运行未动，未push | 未统计 |
+
+| 2026-10-28T09:51:43.475Z | R07实际caller授权尾窗追加三客户端闭环 | 原R07交接/12runtime/5test | 4658Web3原skip、完整类型/build/Studio、61原专项、4独立反例及最终B审通过；主站窗口仍待，旧744不发布 | 未统计 |
 
 | 09:22 | R09/R03继续：R19普通入口、CI四认证、会话源整合、帮助两产品缺口及现行记录/真实成果C纠错 | docs/handoffs/2026-10-28-code-document-alignment.md; support-feedback; personal-agent-settings; creative-tools | 171Node/385CLI4skip/4670Web3skip+Studio、39App/96专项/8PGHTTP、类型构建通过；共享/ACK另列，准确Git/CI随后 | ~28000 |
 
@@ -1656,11 +1663,13 @@ description: chronological action log per session, consolidated weekly
 
 | 02:46 | R09/R03接续：normalmerge f27设定器/登录与e1品牌，R19/帮助保稿及四认证+synthetic门完成，f4D实际推回读；新组合208/385/4810+39App/11fixture及Go通过 | docs/handoffs/2026-10-28-code-document-alignment.md | final CI and physical receipts separate | ~300 |
 
+| 03:18 | 计划watch捕获另一端新9fb，完整17路径再审正常合；4814Web/4runner/类型/2850构建通过，R02最新9b135候选retain，重新登记C与D | docs/handoffs/2026-10-28-code-document-alignment.md | exact final CI and physical receipts remain independent | ~220 |
+
+| 2026-10-28 | R02独立集成树正常合6338上游，三真实base与全部33冲突stage保全 | phase4-master6338 ignored receipts | 1541 stable bug IDs、24task/242review；runtime0冲突，旧4800仅2cf，新source定向另证；不push/部署 | 未统计 |
+
 | 18:42 | R-1028-08 成员工作台、私有角色多轮、工具/范围恢复与子任务撤权整链 | agent-studio/creative-team/member conversations/142 | 4828Web+5严格App+实际3轮6wire及子任务对抗通过，shared另窗 | ~n/a |
 
 | 2026-10-28T09:51:43.475Z | R07实际caller授权尾窗追加三客户端闭环 | 原R07交接/12runtime/5test | 4658Web3原skip、完整类型/build/Studio、61原专项、4独立反例及最终B审通过；主站窗口仍待，旧744不发布 | 未统计 |
-
-| 03:18 | 计划watch捕获另一端新9fb，完整17路径再审正常合；4814Web/4runner/类型/2850构建通过，R02最新9b135候选retain，重新登记C与D | docs/handoffs/2026-10-28-code-document-alignment.md | exact final CI and physical receipts remain independent | ~220 |
 
 | 03:49 | Confirmed manual recovery original-result write race with unsaved document during native lock; narrow fingerprint guard+durable2 App cases,4843Web/213adjacent/type/build passed | web/components/workbench.tsx;docs/handoffs/2026-10-28-code-document-alignment.md | preserve original Run and local text; no real provider/shared writes | ~220 |
 
@@ -1702,8 +1711,32 @@ description: chronological action log per session, consolidated weekly
 2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。
 
 | 2026-10-28T16:18:20.166Z | Final source ade1cc67fc5caf70a89ec963ea6df4af4e40774f normally preserves 28ba and 68fd; scoped controls/CAS/original receipts, W12/W17 and bounded original-run diagnostics verified independently. D/E and exact final CI pending actual push/readback; shared lifecycle, visual and physical receiver boundaries retained. | R-1021-09/R-1028-09/R-1028-10 |
-| 03:30 | R-1028-10 内置连接标未启用，知识库与大图失败给重新读取 | web/components/creative-tool-directory.tsx, knowledge-library.tsx, asset-library.tsx | 有边界 | ~4k |
+| 2026-10-28T11:18:00Z | R02主站6d615/124+f680静态部署并独立稳定/保护核，隔离六工序一次采用/原ID恢复收口 | docs/handoffs/R-1026-02-main-acceptance.md | 原失败及锁保留后显式同字节新dir恢复；正式虚构ZIP前置已纯校验，Chrome文件访问等人类确认，本R02真实M3仍0，R25先串行零provider；source集成6e4保全部历史待最终push | 未统计 |
+
+| 2026-10-29T03:05:08Z | R02接续发现主站5173/8790拒连，暂停一切业务，CLI唯一核查恢复 | README/台账/入口/验收/plan | 旧发布与稳定记录限定历史；真实M3仍0、原费用批准不重问；离线Git收口继续 | 未统计 |
 
 | 11:17 | R07继续：核主线a98/9fb/71fdd祖先与17路径保护，备份4实核报告；CLI已恢复并新60+60稳定，R25工具停UI/真实业务未验，0新增主站动作 | R07固定交接、进度与计划 | 源码已交付，运行稳定已核；真实业务待验 | ~1500 |
 
+| 2026-10-29T03:17:12.530Z | R02新V7恢复稳定证据收口 | 当前验收/README/台账/plan | 60.583+60.343/14sample，根物理和源码核；原失败保留，R02真实M3和主站采用仍未验/0费 | 未统计 |
+
+| 2026-10-29 | R02固定f9ea合后源码验证闭包：type/Web4968+3oldskip/Studio/rawexit0，Go build与67pure0skip；之后只合c950/f010文档 | newmain-da3ec owned receipts、R02/R07原交接 | 全仓35074和backend2901前后0漂移；source与live6d/124+static/V7分列，R25stopUI0业务、R02仍0付费、无新ACK | 未统计 |
+
+| 2026-10-29 | R02最终CLI目录真实stale红→本树833/e4e元数据重生→fresh check0；27原离线文件387pass/4oldskip/0fail | packages/cli/src/catalog.mjs、buglog、owned原日志 | operations/schema/permissions零变，首缺ajv leaf红保留、3只读junction与内部解析已核；不冒live或付费验收 | 未统计 |
+
 | 11:55 | R07按R25正式Tab成功回执校正旧Native当前停点，peer核repair SHA1f78；当前guest=false/注册未准 | R07/R25交接、台账/模块/计划 | 地址识别恢复，会话隔离/真实业务仍待；0新增主站动作 | ~900 |
+
+| 2026-10-29T04:10:30.497Z | R02 canonical实际导入核对/无损配置门/最终source收口 | 当前验收/README/台账/plan/入口 | actual全文与f960同，旧case与JSON转义误读收费前校正；原d004定义不改/0费，QA条件待证；f9ea源码及833 CLI离线绿、原红/skip分列 | 未统计 |
+
+| 03:30 | R-1028-10 内置连接标未启用，知识库与大图失败给重新读取 | web/components/creative-tool-directory.tsx, knowledge-library.tsx, asset-library.tsx | 有边界 | ~4k |
+
+| 2026-10-29 | R-1028-01 全面复核：严格输出/语义/点击源/晚ACK/typed历史先红后修；完整App两Run/PG/最终8时序及5112Web通过，CLI主线窗后交付 | 原R01交接及script setter files | 源码复核有边界；shared/品质/另一机待验 | ~audit |
+
+| 2026-10-29T04:38:44.350Z | R02固定2905最终源码组合3c334333：audio同Chrome原码2红/现5绿，type/Web5062+3oldskip/Studio/生产2874模块均0 | R02-main-acceptance、STATUS、原R1028-10唯一buglog、owned receipts | 历史Go/CLI不重冒，新源未部署/0模型；原CI付款阻断及全部stages保留 | 未统计 |
+
+| 2026-10-29 12:40 SGT | R-1028-08 UI继续，两目录和成员工作台/顶部保存/窄屏导航及焦点 | 8UI源+严格App | 4861Web/3原skip、type/build/Studio与5App及三宽视觉通过，用户认可和shared另验 | ~n/a |
+
+| 2026-10-29 12:52 SGT | R08正常合fresh36主线，保7UI/全局拆分/两项新权限App和同号文档 | R08 UI+main36 | 5062Web/3原skip、type2874/build/Studio及7严格App/三宽真图过；shared另窗 | ~n/a |
+
+| 2026-10-29 12:55 SGT | R08新版UI已normal atomic合main/任务ref并双ref精确回读86a369c232a2b718b792772bfbbfa26238613406 | c647同源UI与69文档 | 5062Web/7App及三宽通过，actual仍soleCLI独立窗 | ~n/a |
+
+| 2026-10-29 R25 | shared/solo两事项v6、固定提交审核和原ID完整reload恢复实页通过；四项权限与原签收回读通过 | R25固定交接、today/ui-evidence、permission-checks | CLI逐表报告通过，359/124结构账本同、306新增已归因/0删，旧17451同且仅具名worker observed_at更新；原245媒体107377084B同，新3归4assets/4未selected Takes；非raw全库相等，Git交付仍待 | ~n/a |
