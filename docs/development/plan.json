@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T03:55:45.458Z",
+  "updatedAt": "2026-10-29T04:31:07.055Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2763,6 +2763,22 @@
       },
       "sourceCommit": "d84cf16731d726c31b4cae55f4b423113931a5bf",
       "deliveryCommit": "2e159b791f3dd2b99c200a246d29ca787e236036"
+    },
+    {
+      "id": "conversation-history-pr5-review-20261029",
+      "requirement": "R-1021-16",
+      "state": "active",
+      "owner": "本轮PR5集成人",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/conversation-history-wave1",
+      "handoff": "docs/handoffs/R-1021-16-cache-core.md",
+      "nextAction": "D8906d61e已普通推原分支并精确回读，原PR5现ready（draft=false）、mergeable=true，base=current master2905c7e0；七个准确head检查因账号付款/支出限额未启动，不报CI绿。Web268/类型和PG16+5/13+13/45+27全过零skip，原红例保留。下一步人工review；本任务不合master、不共享部署，外部条件/品质/附件跨端与另一实体ACK另验。",
+      "updatedAt": "2026-10-29T04:31:07.055Z",
+      "reviewBy": "2026-10-30T04:13:24.518Z",
+      "visibility": {
+        "required": false
+      },
+      "sourceCommit": "24b5f0b8d10812575f9e1b3200841b61610c2aa6"
     }
   ]
 }
