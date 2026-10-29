@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { DramaCandidatePreview, DramaExecutionSummary, DramaReviewResult, DramaReworkPanel, DramaShotCandidatePreview, dramaAdoptionConfirmed, dramaDefaultInstructions, dramaInstructionForTask, type DramaConfirmedAdoption } from "@/components/canvas/drama-rework-panel";
+import { DramaCandidatePreview, DramaExecutionSummary, DramaReviewResult, DramaReworkPanel, DramaShotCandidatePreview, DramaShotReviseAdoptEvidenceNote, dramaAdoptionConfirmed, dramaDefaultInstructions, dramaInstructionForTask, type DramaConfirmedAdoption } from "@/components/canvas/drama-rework-panel";
 import { createProject } from "@/lib/studio";
 import { api } from "./http";
 import { dramaBudget, dramaLimits, type DramaCandidateRead, type DramaPrepared, type DramaReview, type DramaShotCandidate } from "./drama-production";
@@ -80,6 +80,18 @@ describe("ordinary drama rework panel", () => {
     expect(missing).toContain("drama.director.input.read");
     const planOnly = renderToStaticMarkup(createElement(DramaShotCandidatePreview, { candidate }));
     expect(planOnly).not.toContain("candidate-source 读取软校验");
+  });
+
+  it("reminds again before adopt when shot.revise soft-check failed without blocking", () => {
+    const missing = renderToStaticMarkup(createElement(DramaShotReviseAdoptEvidenceNote, { cites: false }));
+    expect(missing).toContain("shot-revise-adopt-evidence-warning");
+    expect(missing).toContain("采用前提示");
+    expect(missing).toContain("不是服务端门禁");
+    expect(missing).toContain("candidate-source");
+    expect(missing).toContain("drama.director.input.read");
+    expect(missing).toContain("不扩媒体");
+    const ok = renderToStaticMarkup(createElement(DramaShotReviseAdoptEvidenceNote, { cites: true }));
+    expect(ok).toBe("");
   });
 
   it("keeps the original prepared scope visible when an older receipt has no configuration policy", () => {

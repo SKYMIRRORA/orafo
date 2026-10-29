@@ -13,6 +13,7 @@ import {
   dramaShotReviseResultCitesCandidateRead,
   dramaShotReviseResultEvidenceLists,
   dramaShotReviseResultEvidenceNote,
+  dramaShotReviseAdoptEvidenceWarning,
 } from "./drama-shot-revise";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -124,5 +125,15 @@ describe("drama shot.revise candidate-source helpers", () => {
     expect(dramaShotReviseResultEvidenceNote(true)).toContain(DRAMA_DIRECTOR_INPUT_READ);
     expect(dramaShotReviseResultEvidenceNote(false)).toContain("不是已读");
     expect(dramaShotReviseResultEvidenceNote(false)).toContain("不扩媒体");
+  });
+
+  it("reminds at adopt time when soft-check failed without blocking", () => {
+    expect(dramaShotReviseAdoptEvidenceWarning(true)).toBeNull();
+    const warn = dramaShotReviseAdoptEvidenceWarning(false);
+    expect(warn).toContain("采用前提示");
+    expect(warn).toContain("candidate-source");
+    expect(warn).toContain("不是服务端门禁");
+    expect(warn).toContain(DRAMA_DIRECTOR_INPUT_READ);
+    expect(warn).toContain("不扩媒体");
   });
 });

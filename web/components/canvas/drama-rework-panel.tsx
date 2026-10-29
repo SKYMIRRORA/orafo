@@ -25,7 +25,7 @@ import {parseDramaTaskPlanProposal,validateDramaTaskPlan,type DramaTaskPlanChoic
 import { isLegacyContextTask, type ProjectContextTaskType } from '@/lib/orafo/drama-context-task';
 import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, type ProfessionalArtifactRead, type WritingPlanContext } from '@/lib/orafo/drama-professional';
 import { dramaProfessionalReworkReady, dramaReworkFindingsForTask, dramaReworkFindingsNote } from '@/lib/orafo/drama-rework-findings';
-import { dramaShotReviseBindingMatches, dramaShotReviseCandidateSummary, dramaShotReviseFrozenCandidate, dramaShotReviseInputReadGuidance, dramaShotRevisePrepareNote, dramaShotReviseRequiresDirectorInputRead, dramaShotReviseResultCitesCandidateRead, dramaShotReviseResultEvidenceLists, dramaShotReviseResultEvidenceNote } from '@/lib/orafo/drama-shot-revise';
+import { dramaShotReviseBindingMatches, dramaShotReviseCandidateSummary, dramaShotReviseFrozenCandidate, dramaShotReviseInputReadGuidance, dramaShotRevisePrepareNote, dramaShotReviseRequiresDirectorInputRead, dramaShotReviseAdoptEvidenceWarning, dramaShotReviseResultCitesCandidateRead, dramaShotReviseResultEvidenceLists, dramaShotReviseResultEvidenceNote } from '@/lib/orafo/drama-shot-revise';
 import { DramaProfessionalWritingPreview } from './drama-professional-writing';
 
 export type DramaReworkPanelProps = {
@@ -120,6 +120,12 @@ function ReadableDirectorShot({ candidate, shot, index }: { candidate: DramaShot
     <small>规划镜头 {shot.shotId} · 候选 {shot.proposalId}</small>
     <details className="drama-fulltext"><summary>原始镜头记录 · {shot.shotId}</summary><p>{shot.description}</p></details>
   </li>;
+}
+
+export function DramaShotReviseAdoptEvidenceNote({ cites }: { cites: boolean }) {
+  const warn = dramaShotReviseAdoptEvidenceWarning(cites);
+  if (!warn) return null;
+  return <p className="drama-note" role="status" data-testid="shot-revise-adopt-evidence-warning">{warn}</p>;
 }
 
 export function DramaShotCandidatePreview({ candidate, confirmed = false, reviseReport = null }: { candidate: DramaShotCandidate; confirmed?: boolean; reviseReport?: Record<string, unknown> | null }) {
@@ -513,6 +519,14 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
   const currentShotCandidate = !!plan && !!shotRead && !!plan.artifacts?.some(artifact => artifact.id === shotRead.artifactId && dramaArtifactCurrent(plan, artifact));
   const shotAdopted = dramaAdoptionConfirmed(confirmedAdoption, plan?.id, shotRead?.artifactId);
   const shotAdoptionProblem = !basisMatchesCurrent ? "当前编辑稿与已读取原稿不同，请先保存并刷新核对。" : shotRead && basis ? dramaShotAdoptionProblem(scope, basis, shotRead, shotRequirement) : "请先读取原分镜候选。";
+  const shotReviseReport = (() => {
+    if (!plan || !shotRead) return null;
+    const artifact = plan.artifacts?.find(row => row.id === shotRead.artifactId);
+    return artifact && dramaArtifactType(artifact) === "shot.revise" ? (artifact.report as Record<string, unknown> | undefined) ?? null : null;
+  })();
+  const shotReviseSoftCites = shotReviseReport !== null && shotReviseReport !== undefined
+    ? dramaShotReviseResultCitesCandidateRead(shotReviseReport, shotRead?.payload)
+    : true;
   const budget = dramaTaskBudget(effectiveTaskType, !!writingPlanContext);
   const currentProfessional = !!plan && !!professionalRead && professionalArtifactCurrent(plan, professionalRead);
   const professionalReviews = plan && professionalRead?.report.taskType === 'professional.episode_writer' ? professionalReviewChoices(plan, professionalRead.artifact.taskId) : [];
@@ -566,6 +580,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
             <h3>采用到普通镜头编排</h3>
             <label style={{ flexDirection: "column", alignItems: "stretch", minWidth: 0 }}>分镜来源需求<select aria-label="分镜来源需求" style={{ width: "100%", minWidth: 0, maxWidth: "100%" }} value={shotRequirement} disabled={!!busy || !!pending || !currentShotCandidate} onChange={event => { setShotRequirement(event.target.value); setHumanConfirmed(false); }}><option value="">请选择原稿中的有效需求</option>{shotRead.requirementChoices.map(requirement => <option key={requirement.id} value={requirement.id}>{requirement.text} · {requirement.id.slice(0, 8)}</option>)}</select></label>
             {shotAdoptionProblem && <p className="drama-note">{shotAdoptionProblem}</p>}
+            {shotReviseReport !== null && <DramaShotReviseAdoptEvidenceNote cites={shotReviseSoftCites} />}
             <p className="drama-note">仅支持尚未应用镜头的同一场景需求，首次保存 1–6 镜；已有镜头不覆盖、不追加。缺少有效需求时，先回文稿标记分镜来源再重新准备。</p>
             <label><input type="checkbox" checked={humanConfirmed} disabled={!!busy || !!pending || !!shotAdoptionProblem || !currentShotCandidate} onChange={event => setHumanConfirmed(event.target.checked)} />我已核对完整导演规划、来源需求及执行阻塞，明确保存为普通镜头编排。</label>
             <button type="button" className="primary-button" disabled={!!busy || !!pending || !!shotAdoptionProblem || !humanConfirmed || !currentShotCandidate} onClick={() => void perform("采用导演分镜", adoptShotCandidate)}>采用导演分镜并保存</button>
