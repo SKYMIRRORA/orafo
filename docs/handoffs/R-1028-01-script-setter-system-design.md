@@ -1,6 +1,45 @@
 # R-1028-01 剧本设定器系统设计交接
 
-## 2026-10-29 新截图目录不可用：已核版本不匹配，仍待配套恢复
+## 2026-10-29 当前运行版本再次变动：维护方报告，尚未新验
+
+唯一CLI维护方最新compact快照称约19:10SGT API再次换成954163，已向人类询问实际启动入口或工具，目前尚未得到归因答案。根只收到该报告，未追加HTTP/GUI或进程读取，不把它写成root实测、不称R2自发故障或断言是谁启动。R2 10:58/11:00持久合同/8cb3报告及旧10:30GUI各自保留历史，不能继续当当前配套/稳定证明。原件索引.local/script-setter-catalog-20261029/post-r2-version-replacement-report.json。
+
+a0e637/486e离线组合与seal/FINAL/独审原字节不变，Git清单已随a58172c9f0848555a5529be446d968d8888318d5正常交master和任务ref并双ref exact回读。该包目标是固定CF124/head140+7fc父层，不能当954当前API兼容证明或直接apply。保队列等待soleCLI统一真实启动入口、fresh核actual API/currentDigest/HTML/controller并另开独立窗口；当前不重问用户同一题、不重启、不强切、不迁SQL或生成，原3tab和草稿保持。下方R2段仅其当时时点。
+
+
+## 2026-10-29 登录兼容基底上的提交修复：离线组合已验、尚未发布
+
+以当时配套的durable frontend-authfix-7fcadab2封存1047源为基底，只重放最终patch48841cdb36fc88a4069ef86b106de1146a2466ec392156b581e70ac23e0fdb4e，真实git init/apply --unidiff-zero --check/apply均exit0。最终Workbench2ab7a135/277181B与NodePrompt5912d0ff/45316B的CRLF raw匹配；保其余1045源（含3auth修复）及support3。新sourceDigest=a0e63761150d3e7ad8778fae043016faef5786458f80ad41ff7f2c7bc60f07cb，不回灌旧0cf整包或6856/015133中间版。
+
+新组合strict旧生产type exit0/47.184s，完整Vite build exit0/2841模块34.13s；固定strict profile、原旧测试/Vite支持排除、parent封存依赖保持，configFile/envDir=false。构建后1047源raw无漂移。dist224/78644188B，保当前222非HTML和115asset映射/q6 CSS字节，仅HTML改变并新增index-pg4m9OSN.js；distDigest=486e01110544ad0bc003594175d7520913ea90933690a6f87184982fb068058f，HTML5f3199854e66d8f8155a912c1dcddd976f4c7c11280544a9622c6841794b362c。原11case只沿用同最终两源的作者函数回放证据，不冒新auth组合实页或业务验收。
+
+完整[组合候选清单](../../deploy/frontend-overlays/R-1028-01-authfix-setter-submit-candidate.json)已入Git。私有包在.local/script-setter-authfix-submit-20261029；source-seal raw0be178fcd29cddc36539d3315b38baa9244e3a055d82b7945c6f6ac07498b384、dist-seal raw1e11afb8f8b2f3101dc4bcf6c99fb843eca77224af08ecea8b513065f2ba751c、FINAL raw2ebf229f12ead32f77bf4f6323b8d0781e4c93d3def706e0af23f57a56329de4。另一代理11:23:05.750Z逐项实hash source1047/support3/dist224及全部seal/FINAL通过，无links或多缺，独审wx回执raw799d62e230ab7ec5b6c5f6fd3b57a014d703bb8f78a9a238668d5e68f5700660。实际命令在仓库根执行node .local/script-setter-authfix-submit-20261029/materialize.mjs、同目录run-checks.mjs、同目录finalize.mjs；finalize首次metadata package exports阻挡exit1保留，沿封存overlay路径读metadata后exit0，未重跑build/type。
+
+兼容目标CFcfcb67c9fe7942a003dbde87648f2587db32cd42/ledger124/head140，API payload、Run/unknown、权限/配额/费用不改，未引入typed-v2或141。仅追踪宏改为legacy-auth-setter-submit-48841cdb/legacy-auth-and-setter-submit，其余release0.4.0/dirtytrue/autologinfalse保持。0main HTTP/GUI/业务/控制/SQL/模型/发布/指针写，不影响qv3。包已交soleCLI，由其当前技术窗口之后下一独立静态窗fresh核actual API/currentDigest/HTML/controller CAS，根不执行发布。488/141仍未上线，普通有效确认和付费品质尚未验。
+
+实际Git交付C8cb4b8ae，正常合保origin/master954163095bb54b6d0efc3ac83fbe19648abe36cb全部incoming源码后，Dcf0549a36e91a86731b552b25aed6939c569c002及STATUS回执E06af3d109f758d73faeb6d20e2c7a00f8803af5a均已atomic推master与codex/script-setter-confirm-feedback-20261029并双ref exact回读；E时工作树clean。合包product source与incoming完全一致，docs805/6677目标断链0、features127/141/889/392、plan37/247结构和data-home检查通过，不重报全main产品测试。此段仅登记已发生C/D/E，后续SHA沿正常Git历史，另一实体ACK和实际主站发布单列。
+
+## 2026-10-29 R2固定运行组：仅读durable独核通过（此前时点，无新GUI/HTTP）
+
+维护方明确新R2 ready，并要求本轮仅核durable文件，避免与qv3资格/账号数据快照交叉。因此本轮不再访问主站、开新GUI或复做普通发送。代理10:58:09.554Z只读5个精确文件：state心跳10:58:07.916Z，running/attempt1/restart0，API95064/worker99516/Web5996均登记PPID89316、exited=false，stopped0/spawnPending与preservedWeb均null。根11:00:41.804Z再只读同计划/报告/state，state心跳11:00:38.848Z仍running/attempt1/r0，未请求HTTP或枚举进程。
+
+新目录control-legacy-auth-v8-r2-20261029，计划control-plan-cfcb67c9-static-7fcadab2-r2.json rawSHA=eec5ea3f42025d8a5c5522a3d260143c6f61b2e8d62c53ad4ef2d9881e61b8e0，与state/lock/report和Run73ca9350-dd22-4266-a9bf-738f6b88cf42/Sup89316一致；strict HTML actual/expected均fe3031cf70778e466aec25adcd138107f12f8b6e0cb409ccf675ed949cbec608、635B、rawStrictMatch/matches=true。audit/authfix-v8-r2-stability-20261029/report.json rawSHA=8cb3ff9ea47f289b72313715e0c55518c648ba0a1f7f5236416d5681ffbf5e65，10:53:26.573Z pass、14样本、60417.5482ms预热+60229.3458ms稳定、0restart，reportchildren与fresh state相同。current仍严格绑定release723fe29d62c985d100dfc63fa71073873036111c9a1b8b7369dcc07a86aee057/source7fcadab2d3449e656f0c621d428af4135c6d759eaf0fd80b2561e4a47ed28fb5/currentDigestd2ed636ea71467586d4c845a5d321f2e7781d20627309c143a00842f286e325f/API08b1c4161535d965574d9651f725507e06b882ea0ea4a26e22b22ab430bd4055、CFcfcb67c9fe79/head140。
+
+只签新R2持久监督合同与稳定报告原字节一致，不冒自己重跑14样本、冷启或R2实页验收。旧10:30–33 GUI及f559只属于前组故障前；同字节来源不能当本轮新GUI。原3tab和草稿均保留未reload，新tab默认设置未迁移。legacy488提交修复、141/typed-v2仍未部署，普通发送/真实生成/付费品质未验，入口衔接由维护方继续处理；此后以新ready/新scope另验。根/代理0主站写/HTTP/控制，文件原件索引.local/script-setter-catalog-20261029/r2-durable-verification.json。
+
+
+## 2026-10-29 配套版曾恢复，手启开发实例替换后暂停稳定验收（旧组历史）
+
+维护方回报并root独立核：10:30Z metadata为真JSON，source7fc/release723/currentd2ed/API08b1；直health为cfcb67c9fe79/dirty=false/head140，rawHTML fe3031cf70778e466aec25adcd138107f12f8b6e0cb409ccf675ed949cbec608，入口BY-6rD8G、无Vite。10:30:50.563Z–10:33:15.627Z仅新开同af32工程tab4、选择原script节点，legacy七类/六组弹窗正常、catalog错误消失、alerts/errors[]/无横溢。新tab为默认国风/自动/分镜，未迁移原选择；原tab1仍D5男频+玄幻/战神/原六组10集完整，tab2旧Vite未由root重载或改选。有效确认0、无主动API写或模型；不能由此推出全系统零写，普通auth/草稿同步窗口已报维护方用于post数据归因。
+
+本地实件独核计划raw b67ee2a75c5328f83ca9ba0ba336e0dd6cf944e2fc19982f088fc2f869b7a982与state/lock相同，rawStrictMatch=true且expected/actual均fe303。f559491fe0a43520e674a1adc04571ad4c606cfd726232e9f965473fa6b9b139真实稳定报告记录14样本/60.808+60.315秒、attempt1/r0；这些只代表故障前。
+
+随后10:36:22 API34744/worker64472均stopRequested=false、exit4294967295；Web88080随后被supervisor主动stop。两次重启因8790端口被占拒绝，10:37:20.492进入failed/attempt3/r2/children[]、cleanupFailed=false。root立即暂停进一步HTTP/GUI验收并通知soleCLI。维护方随后回报用户直接确认18:36再次手启开发实例，当前API已换为main.local/sse-bin的6b0baa02cbaa dirty/head140；这是维护方回报，非root追加HTTP，不将事件归为V8自发故障，具体入口尚由其向用户核实。维护方保数据/精确新进程后，以同字节cfcb/7fc和新control-dir再恢复，并核启动入口衔接；当前不签稳定恢复，后续新窗须另留ready/稳定回执。
+
+原窗口与草稿保留，legacy488提交修复和141/typed-v2均未发布，不做普通发送或收费验证。本轮只有HTTP/GUI故障前读和随后本地artifact审计，root/代理0控制器写、启停、SQL、runtime publish或生成。原件在.local/script-setter-catalog-20261029/restored-gui.json、restored-ready.png和post-ready-failure.json；截图只代表10:33检查时点，不当当前可用证明。下方目录不配套段属此前历史。
+
+
+## 2026-10-29 新截图目录不可用：恢复前历史
 
 用户新图为typed-v2的“设定服务暂未就绪/重新读取设定目录”。本轮只读Cua：tab2已是/@vite/client及/app/main.tsx，原tab1仍D5且旧选择可见，均未由root重载。5173根页200 Vite HTML，/__orafo/frontend-delivery也是200 text/html的SPA fallback，不能当固定版JSON metadata；127.0.0.1:8790 health/version确为6d61511698ed/dirty=false/head140_contact_auth.sql。配置账号正规MCP orafo_read GET /runtime/script-setter/v2/catalog返回404；匿名直连/代理两请求为401，只说明未登录，不能用它证明已注册路由。
 
