@@ -332,12 +332,12 @@ jobs:
           ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
         run: |
           set -o pipefail
-          go test ./internal/domain ./internal/data ./internal/harness ./internal/httpapi -p 1 -parallel 1 -count=1 -timeout=8m -json -run '^TestStoryState|^TestDrama(Completion|StoryContext|TaskPlan)' | tee "$RUNNER_TEMP/orafo-team-system-tests.jsonl"
+          go test ./internal/domain ./internal/data ./internal/drama ./internal/creativeteam ./internal/harness ./internal/httpapi -p 1 -parallel 1 -count=1 -timeout=8m -json -run '^TestStoryState|^TestDrama(Completion|StoryContext|TaskPlan|DirectorCandidatePG|DirectorInputRead|DirectorEvidenceRequiresActualCandidate)|^TestPinnedContractsParity$|^TestCatalog' | tee "$RUNNER_TEMP/orafo-team-system-tests.jsonl"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';
           const rows = fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'orafo-team-system-tests.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
-          const files = ['internal/domain/story_state_test.go', 'internal/data/story_state_test.go', 'internal/data/story_state_archive_test.go', 'internal/harness/drama_completion_test.go', 'internal/harness/drama_completion_native_test.go', 'internal/harness/drama_story_context_test.go', 'internal/harness/drama_task_plan_director_test.go', 'internal/httpapi/story_state_test.go', 'internal/httpapi/story_state_archive_test.go', 'internal/httpapi/drama_completion_openapi_test.go'];
+          const files = ['internal/domain/story_state_test.go', 'internal/data/story_state_test.go', 'internal/data/story_state_archive_test.go', 'internal/harness/drama_completion_test.go', 'internal/harness/drama_completion_native_test.go', 'internal/harness/drama_story_context_test.go', 'internal/harness/drama_task_plan_director_test.go', 'internal/harness/drama_director_candidate_test.go', 'internal/harness/drama_director_candidate_pg_test.go', 'internal/httpapi/story_state_test.go', 'internal/httpapi/story_state_archive_test.go', 'internal/httpapi/drama_completion_openapi_test.go'];
           const required = files.flatMap(file => [...fs.readFileSync(file, 'utf8').matchAll(/^func (Test\w+)\(t \*testing.T\)/gm)]).map(match => match[1]);
           const passed = new Set(rows.filter(row => row.Test && row.Action === 'pass').map(row => row.Test));
           const skipped = rows.filter(row => row.Action === 'skip');

@@ -6,6 +6,7 @@ import (
 	"reflect"
 
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/drama"
 )
 
 // Completion is a read-only index of original evidence, never a new task ledger
@@ -266,7 +267,80 @@ func dramaCompletionEvidenceTx(ctx context.Context, tx pgx.Tx, planID string, a 
 		return err
 	}
 	a.Consumers = append(a.Consumers, native...)
+	director, err := dramaCompletionDirectorConsumersTx(ctx, tx, planID, a.ArtifactID)
+	if err != nil {
+		return err
+	}
+	a.Consumers = append(a.Consumers, director...)
 	return nil
+}
+
+// Director input.read has an atomic, full-data receipt rather than the native
+// script reader's paginated block contract. Keep its narrower adapter separate.
+func dramaCompletionDirectorReceipt(binding DramaTaskBinding, callID string, raw json.RawMessage) bool {
+	if callID == "" || !dramaDirectorTask(binding) || binding.TaskType != "shot.revise" {
+		return false
+	}
+	resource := dramaDirectorCandidateResource(binding)
+	if resource == nil {
+		return false
+	}
+	var read professionalRead
+	return json.Unmarshal(raw, &read) == nil && read.InputRefID == resource.InputRefID &&
+		read.SourceDigest == resource.Digest && dramaHash(read.Data) == resource.Digest &&
+		read.Coverage.Complete && read.Coverage.ReadReceiptID == callID
+}
+
+func dramaCompletionDirectorConsumersTx(ctx context.Context, tx pgx.Tx, planID, artifactID string) ([]DramaCompletionConsumer, error) {
+	out := []DramaCompletionConsumer{}
+	// The producer report/revision must also match the actual frozen resource;
+	// matching an arbitrary JSON payload to an arbitrary declared hash is not proof.
+	rows, err := tx.Query(ctx, `SELECT DISTINCT b.binding FROM drama_agent_task_bindings b JOIN production_tasks t ON t.id=b.task_id AND t.generation=b.generation CROSS JOIN LATERAL jsonb_array_elements(b.binding->'resources') resource JOIN production_artifacts producer ON producer.id=resource->>'id' AND producer.generation::text=resource->>'revision' AND producer.report=resource->'data' JOIN production_tasks source ON source.id=producer.task_id WHERE source.plan_id=t.plan_id AND t.plan_id=$1 AND resource->>'id'=$2 AND resource->>'inputRefId'='candidate-source' AND resource->>'kind'='production_artifact' AND producer.kind='drama.role.result' AND producer.contract_passed AND producer.disposition IN('delivered','accepted') AND b.task_type='shot.revise' AND b.role_id='director' AND b.input_digest=b.binding->>'inputDigest' AND b.task_id=b.binding->>'taskId' AND b.generation::text=b.binding->>'generation' ORDER BY b.binding`, planID, artifactID)
+	if err != nil {
+		return out, err
+	}
+	bindings := []DramaTaskBinding{}
+	for rows.Next() {
+		var raw []byte
+		var binding DramaTaskBinding
+		if err = rows.Scan(&raw); err != nil {
+			rows.Close()
+			return out, err
+		}
+		if err = json.Unmarshal(raw, &binding); err != nil {
+			rows.Close()
+			return out, err
+		}
+		bindings = append(bindings, binding)
+	}
+	err = rows.Err()
+	rows.Close()
+	if err != nil {
+		return out, err
+	}
+	for _, binding := range bindings {
+		rows, err = tx.Query(ctx, `SELECT call_id,result FROM drama_agent_tool_calls WHERE task_id=$1 AND generation=$2 AND input_digest=$3 AND operation_id=$4 AND status='succeeded' ORDER BY created_at,call_id`, binding.TaskID, binding.Generation, binding.InputDigest, drama.DirectorInputReadOperation)
+		if err != nil {
+			return out, err
+		}
+		for rows.Next() {
+			var callID string
+			var raw []byte
+			if err = rows.Scan(&callID, &raw); err != nil {
+				rows.Close()
+				return out, err
+			}
+			if dramaCompletionDirectorReceipt(binding, callID, raw) {
+				out = append(out, DramaCompletionConsumer{TaskID: binding.TaskID, Generation: binding.Generation, Kind: "read", ReceiptID: callID})
+			}
+		}
+		err = rows.Err()
+		rows.Close()
+		if err != nil {
+			return out, err
+		}
+	}
+	return out, nil
 }
 
 // A selected subset can have complete=true. Only the union of actual returned

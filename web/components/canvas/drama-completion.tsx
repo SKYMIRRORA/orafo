@@ -23,7 +23,7 @@ export function DramaCompletionEvidence({ report }: { report: DramaCompletion })
         <p><strong>人工采用</strong> {!artifact.adoptions.length ? '尚未记录' : ''}</p>
         {artifact.adoptions.map(adoption => <details key={adoption.commandId}><summary>{adoption.kind === 'shots' ? '文字分镜' : '原稿'} · {adoption.state === 'applied' ? '已查到原采用回执' : '原采用回执待核对'}</summary><p>{adoption.commandId}</p><p>这是原采用时的记录，当前正文或镜头可能已继续修改。</p></details>)}
         <p><strong>下游使用</strong> {!artifact.consumers.length ? '尚未记录读取或签收' : ''}</p>
-        {artifact.consumers.map(consumer => <details key={`${consumer.kind}:${consumer.taskId}:${consumer.generation}:${consumer.receiptId}`}><summary>{consumer.kind === 'read' ? '已查到完整读取所用回执' : '仅上下文签收，尚不能据此判断已读'}</summary><p>接收任务 {consumer.taskId} · 第 {consumer.generation} 代<br />回执 {consumer.receiptId}</p><p>同一接收任务的原页回执合并覆盖固定全文。读取不表示已人工采用或已经入片。</p></details>)}
+        {artifact.consumers.map(consumer => <details key={`${consumer.kind}:${consumer.taskId}:${consumer.generation}:${consumer.receiptId}`}><summary>{consumer.kind === 'read' ? '已查到完整读取所用回执' : '仅上下文签收，尚不能据此判断已读'}</summary><p>接收任务 {consumer.taskId} · 第 {consumer.generation} 代<br />回执 {consumer.receiptId}</p><p>这些原回执证明已完整读取这份固定候选。读取不表示已人工采用或已经入片。</p></details>)}
       </section>)}
       {task.gaps.length > 0 && <p className="drama-note">仍需核对：{task.gaps.map(code => gaps[code]).join('；')}。这些是证据缺口，不代表每类任务都需要采用。</p>}
     </article>)}
