@@ -50,6 +50,7 @@ func methodTypeSchemaSeen(t reflect.Type, seen map[reflect.Type]bool) domain.Row
 }
 
 func registerMethodInstallOpenAPI(paths, schemas domain.Row) {
+	schemas["MethodInstallRequestProof"] = methodTypeSchema(reflect.TypeOf(harness.MethodInstallRequestProof{}))
 	schemas["MethodLegacyPage"] = methodTypeSchema(reflect.TypeOf(harness.MethodLegacyPage{}))
 	for name, value := range map[string]any{"MethodSourcePage": harness.MethodSourcePage{}, "MethodInstall": harness.SkillInstall{}, "MethodInstallView": harness.MethodInstallView{}, "MethodInstallPreview": harness.MethodInstallPreview{}, "MethodInstallCommand": harness.MethodInstallCommand{}, "MethodInstallReceipt": harness.MethodInstallReceipt{}, "MethodDependencyLock": harness.MethodDependencyLock{}, "MethodLegacyPreview": harness.MethodLegacyPreview{}, "MethodLegacyCommand": harness.MethodLegacyCommand{}, "MethodSelection": harness.MethodSelection{}, "RuntimeCreateRun": harness.CreateRunRequest{}, "RuntimeRun": harness.Run{}} {
 		schemas[name] = methodTypeSchema(reflect.TypeOf(value))
@@ -70,7 +71,7 @@ func registerMethodInstallOpenAPI(paths, schemas domain.Row) {
 	paths["/runtime/method-installs/sources"] = domain.Row{"get": operation("Read 50 scoped source identities or explicit versions for skillId; nextCursor must be followed, no latest or enable inference", nil, ref("MethodSourcePage"))}
 	paths["/runtime/method-installs/preview"] = domain.Row{"get": operation("Review exact selected version, changes, permissions and configuration fingerprint without provider calls", nil, ref("MethodInstallPreview"))}
 	paths["/runtime/method-installs/commands"] = domain.Row{"post": operation("Commit explicit add, enable, disable, remove or pinned version selection atomically using original command ID and preview digest", ref("MethodInstallCommand"), ref("MethodInstallReceipt"))}
-	paths["/runtime/method-installs/commands/{commandID}"] = domain.Row{"get": operation("GET-only original method receipt; missing receipt does not permit resubmission", nil, ref("MethodInstallReceipt"))}
+	paths["/runtime/method-installs/commands/{commandID}"] = domain.Row{"get": operation("GET-only original author-scoped method receipt with verified typed request/hash; legacy NULL requestProof is metadata only and never permits resubmission", nil, ref("MethodInstallReceipt"))}
 	paths["/runtime/method-installs/legacy/{runID}"] = domain.Row{"get": operation("Review migration-era original Run, true dispatch evidence, original budget ledger and deadline", nil, ref("MethodLegacyPreview"))}
 	paths["/runtime/method-installs/legacy-bindings"] = domain.Row{"post": operation("Bind a quiescent pre-migration Run once to its original fixed method; never resume, extend deadline, reset counts or change budget", ref("MethodLegacyCommand"), ref("MethodInstallReceipt"))}
 	for _, path := range []string{"/runtime/method-installs", "/runtime/method-installs/sources", "/runtime/method-installs/preview", "/runtime/method-installs/commands/{commandID}", "/runtime/method-installs/legacy/{runID}"} {

@@ -152,7 +152,11 @@ func validateDramaKnowledgeRecord(scope Scope, target, taskType, goal string, s 
 	return nil
 }
 
-func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, target, taskType, query string) (DramaKnowledgeSourcePage, error) {
+func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, target, taskType, query string, selection ...*creativeteam.RuntimeSelection) (DramaKnowledgeSourcePage, error) {
+	var selected *creativeteam.RuntimeSelection
+	if len(selection) > 0 {
+		selected = selection[0]
+	}
 	out := DramaKnowledgeSourcePage{ProjectID: scope.ProjectID, BranchID: scope.BranchID, TargetObjectID: target, TaskType: taskType, Sources: []data.KnowledgeSource{}}
 	if err := checkDramaKnowledgeTask(taskType); err != nil {
 		return out, err
@@ -165,11 +169,11 @@ func (r *Repository) DramaKnowledgeSources(ctx context.Context, scope Scope, tar
 	if err = data.LockKnowledgeReferencesTx(ctx, tx, knowledgePrincipal(scope)); err != nil {
 		return out, err
 	}
-	policy, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType)
+	policy, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType, selected)
 	if err != nil {
 		return out, err
 	}
-	team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, taskType)
+	team, err := data.ResolveSelectedCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, taskType, selected)
 	if err != nil {
 		return out, err
 	}
@@ -208,11 +212,11 @@ func (r *Repository) DramaKnowledgePreview(ctx context.Context, scope Scope, in 
 	if err = data.LockKnowledgeReferencesTx(ctx, tx, knowledgePrincipal(scope)); err != nil {
 		return out, err
 	}
-	policy, err := resolveDramaPreparePolicyTx(ctx, tx, scope, in.TargetObjectID, in.TaskType)
+	policy, err := resolveDramaPreparePolicyTx(ctx, tx, scope, in.TargetObjectID, in.TaskType, in.TeamRecipeSelection)
 	if err != nil {
 		return out, err
 	}
-	team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, in.TaskType)
+	team, err := data.ResolveSelectedCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, in.TaskType, in.TeamRecipeSelection)
 	if err != nil {
 		return out, err
 	}
@@ -221,10 +225,7 @@ func (r *Repository) DramaKnowledgePreview(ctx context.Context, scope Scope, in 
 		return out, err
 	}
 	goalDigest := imageHash([]byte(in.Goal))
-	requestHash := dramaHash(struct {
-		ScopeDigest, TaskType, GoalDigest string
-		Entries                           []data.KnowledgeReference
-	}{dramaKnowledgeScopeDigest(scope, in.TargetObjectID), in.TaskType, goalDigest, in.Entries})
+	requestHash := dramaKnowledgeRecipeRequestHash(dramaKnowledgeScopeDigest(scope, in.TargetObjectID), in.TaskType, goalDigest, in.Entries, in.TeamRecipeSelection)
 	v, err := readDramaKnowledgeRecordTx(ctx, tx, scope, in.ID)
 	if err == nil {
 		if v.RequestHash != requestHash {
@@ -288,7 +289,11 @@ func dramaKnowledgePreviewTx(ctx context.Context, tx pgx.Tx, scope Scope, target
 	return out, nil
 }
 
-func (r *Repository) DramaKnowledgePreviewRecord(ctx context.Context, scope Scope, target, taskType, id, queryDigest string) (DramaKnowledgePreview, error) {
+func (r *Repository) DramaKnowledgePreviewRecord(ctx context.Context, scope Scope, target, taskType, id, queryDigest string, selection ...*creativeteam.RuntimeSelection) (DramaKnowledgePreview, error) {
+	var selected *creativeteam.RuntimeSelection
+	if len(selection) > 0 {
+		selected = selection[0]
+	}
 	var out DramaKnowledgePreview
 	if err := checkDramaKnowledgeTask(taskType); err != nil {
 		return out, err
@@ -304,15 +309,32 @@ func (r *Repository) DramaKnowledgePreviewRecord(ctx context.Context, scope Scop
 	if err = data.LockKnowledgeReferencesTx(ctx, tx, knowledgePrincipal(scope)); err != nil {
 		return out, err
 	}
-	policy, err := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType)
-	if err != nil {
-		return out, err
-	}
-	team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, taskType)
-	if err != nil {
-		return out, err
+	policy, policyErr := resolveDramaPreparePolicyTx(ctx, tx, scope, target, taskType, selected)
+	// Source/actor authority is checked before the recipe resolver. Only a
+	// stopped or replaced explicit recipe may recover its original metadata as
+	// blocked; permission, source, transport and schema failures remain errors.
+	if policyErr != nil {
+		var stopped *domain.Error
+		if selected == nil || !errors.As(policyErr, &stopped) || (stopped.Code != "revision_conflict" && stopped.Code != "conflict") {
+			return out, policyErr
+		}
 	}
 	v, err := readDramaKnowledgeRecordTx(ctx, tx, scope, id)
+	if err != nil {
+		return out, err
+	}
+	if dramaKnowledgeRecipeRequestHash(v.ScopeDigest, v.TaskType, v.GoalDigest, v.Entries, selected) != v.RequestHash {
+		return out, knowledgeInvalid("原知识预览的固定团队与槽位不同")
+	}
+	if policyErr != nil {
+		out, err = dramaKnowledgePreviewTx(ctx, tx, scope, target, taskType, queryDigest, v, 0, 0)
+		if err != nil {
+			return out, err
+		}
+		out.BlockingCodes = []string{"TEAM_RECIPE_UNAVAILABLE"}
+		return out, tx.Commit(ctx)
+	}
+	team, err := data.ResolveSelectedCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, policy.RoleID, taskType, selected)
 	if err != nil {
 		return out, err
 	}

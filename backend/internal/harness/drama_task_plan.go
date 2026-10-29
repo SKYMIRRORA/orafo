@@ -259,7 +259,7 @@ func (r *Repository) validateDramaTaskPlanTx(ctx context.Context, tx pgx.Tx, sco
 			out.Steps = append(out.Steps, row)
 			continue
 		}
-		if isProfessionalTask(step.TaskType) {
+		if isPrivateCreativeTextTask(step.TaskType) {
 			row.Status = "unavailable"
 			row.Issues = append(row.Issues, DramaTaskPlanIssue{"DRAMA_PLAN_TASK_UNAVAILABLE", "此计划入口尚未接入专业岗位，请使用原开发者岗位入口"})
 		} else {

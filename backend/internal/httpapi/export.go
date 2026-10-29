@@ -129,6 +129,10 @@ func (s *Server) buildArchiveFileWithPrivateSources(ctx context.Context, p data.
 	if portableErr != nil {
 		return nil, portableErr
 	}
+	audit, portableErr = data.PortableArchiveAudit(audit)
+	if portableErr != nil {
+		return nil, portableErr
+	}
 	// Check actual files before writing headers so missing files produce a recoverable JSON error.
 	files := map[string]string{}
 	usedSupplied := 0

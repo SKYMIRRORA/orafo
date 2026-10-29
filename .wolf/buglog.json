@@ -27315,6 +27315,165 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T14:56:58.630Z"
+    },
+    {
+      "id": "r1023-07-private-portable-archive",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Private StorySeries metadata leaked through audit.commands and nested imported source containers.",
+      "file": "backend/internal/data/private_archive_projection.go",
+      "root_cause": "Public event projection did not cover complete archive audit and encoded import containers.",
+      "fix": "Project only typed history/audit containers, preserve creative JSON and original SQL bytes, bound nested decoding and test real ZIP import/re-export.",
+      "tags": [
+        "R-1023-07",
+        "privacy",
+        "archive"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-learned-preview-and-meter",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Learned method install previews used read-only transactions although exact source checks require locks; provider dispatch needed a fresh post-Meter check.",
+      "file": "backend/internal/harness/method_learning_evidence.go",
+      "root_cause": "A new source-use guard was added behind methodSkillTx without covering read-only preview transactions and the last dispatch gate.",
+      "fix": "Rollback-only lockable previews, original-key try-locks and savepoint rollback, explicit dispatch guard before Gateway.Generate; test blocked lock order and withdrawal during Meter.",
+      "tags": [
+        "R-1023-07",
+        "transactions",
+        "source-use"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-media-review-contract-fixtures",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Actual replacement succeeded but new tests read snake_case fields from camelCase Snapshot, or retained setup editing leases.",
+      "file": "backend/internal/data/media_candidate_review_test.go",
+      "root_cause": "Tests crossed SQL/HTTP DTO contracts and did not release their own lease before changing actors.",
+      "fix": "Assert exact public camelCase fields and original values; release only the original holder proof with public API before independent actor acquires.",
+      "tags": [
+        "R-1023-07",
+        "tests",
+        "leases"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-series-local-hydration",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Half-filled series relationships disappeared on full reload.",
+      "file": "web/components/canvas/story-series.tsx",
+      "root_cause": "The remote effect raced local editor draft hydration.",
+      "fix": "Hydrate synchronously from the namespaced local store and never replace newer local input with a late remote response.",
+      "tags": [
+        "R-1023-07",
+        "draft"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-recheck-player-width",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "Native audio player overflowed the new recheck form at 320px.",
+      "file": "web/components/timeline/media-candidate-recheck.tsx",
+      "root_cause": "New player wrapper did not reuse the existing constrained media preview styles.",
+      "fix": "Reuse existing preview wrapper and verify real WAV playback and three widths.",
+      "tags": [
+        "R-1023-07",
+        "ui"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-root-doc-helper-crlf",
+      "timestamp": "2026-10-29T14:10:27.854Z",
+      "error_message": "A local paragraph-edit helper failed after updating the earlier files.",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "The helper searched LF-only blank lines in a CRLF document.",
+      "fix": "Preserved prior successful edits and ran only the remaining CRLF-aware tail; no blind rerun.",
+      "tags": [
+        "R-1023-07",
+        "tooling"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-series-tool-live-source",
+      "timestamp": "2026-10-29T14:20:32.438Z",
+      "error_message": "A selected cross-script context remained readable after another selected manuscript changed.",
+      "file": "backend/internal/harness/drama_agents_store.go",
+      "root_cause": "Admit and provider-send gates validated the series, but the local DramaContext/tool entry did not revalidate the whole selected set.",
+      "fix": "For nonnil StorySeries bindings, check the same complete current series in dramaContextTx before any runtime local read. Keep Run and historical receipt projections unchanged; rerun the original wire-and-change regression.",
+      "tags": [
+        "R-1023-07",
+        "source-use",
+        "privacy"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:20:32.438Z"
+    },
+    {
+      "id": "r1023-07-method-dialog-offset",
+      "file": "web/components/method-reuse-center.tsx",
+      "error_message": "The real workbench method launcher opened a dialog at half the viewport with its author entry outside the page.",
+      "root_cause": "Local transform:none disabled centering while the inherited DialogContent retained top/left50%.",
+      "fix": "Reset both method dialogs with inset0, margin:auto and fit-content height; real 390/320 bounding boxes, normal clicks, complete reload and original unknown-operation recovery passed.",
+      "timestamp": "2026-10-29T14:41:40.152Z",
+      "tags": [
+        "R-1023-07",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:41:40.152Z"
+    },
+    {
+      "id": "r1023-07-main-source-doc-sync",
+      "file": "docs/design/feature-details-foundation.json",
+      "error_message": "Merged current main failed feature projection at stale support function anchor and incomplete R-1029-04 registrations.",
+      "root_cause": "The upstream support signature and registered requirements advanced without the matching source anchor and two source documents.",
+      "fix": "Update the exact existing anchor, preserve the original local rule-only drafts as read-only snapshots, complete three registrations and module association, then regenerate projections without increasing any capability grade.",
+      "timestamp": "2026-10-29T14:41:40.152Z",
+      "tags": [
+        "R-1023-07",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:41:40.152Z"
+    },
+    {
+      "id": "r1023-07-main-test-expectations",
+      "file": "web/lib/orafo/markdown-integration.test.ts",
+      "error_message": "Main Skill template labeling changed but a closed-dialog assertion expected the old label; a repeated same-hash browser goto retained the prior modal.",
+      "root_cause": "Integration fixtures did not follow the explicit new product label or full-reload intent.",
+      "fix": "Assert the exact prompt-template label and inert boundary; use a real reload before opening a new authoring view, with no force clicks or broader URL allowance.",
+      "timestamp": "2026-10-29T14:41:40.152Z",
+      "tags": [
+        "R-1023-07",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:41:40.152Z"
+    },
+    {
+      "id": "r1023-07-cli-package-stream-coverage",
+      "timestamp": "2026-10-29T14:53:13.897Z",
+      "error_message": "Independent offline package validation expected two event streams but the current registered catalog contains three.",
+      "file": "scripts/check-cli-package.mjs",
+      "root_cause": "The old checker counted only project and Run events and omitted the already registered collaboration event endpoint.",
+      "fix": "Assert the exact three registered operation IDs and bounded:true, retaining the read-only/file-output contracts. Fresh external offline installation passed with860 operations and zero generation requests.",
+      "tags": [
+        "R-1023-07",
+        "packaging",
+        "contracts"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:53:13.897Z"
     }
   ]
 }

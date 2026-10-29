@@ -1758,3 +1758,9 @@ description: chronological action log per session, consolidated weekly
 | 19:06 | 用户选完整剧本；v2全文双审及105块工程/CRC通过，原批次不扩；新正常密码终端已开等待原账号输入 | R07交接/台账/计划与私有整稿/ZIP | 本地基线可用，平台真实链仍待，凭据不进聊天 | ~1800 |
 
 | 19:37 | R02 normal source integration and dated R2/auth-pending checkpoint | CF/CLI/R07 histories, canonical docs, contracts/types/catalog | runtime untouched; paid chain remains pending human credential input | ~6000 |
+
+| 14:10 | R-1023-07 remainder integrated; exact PG/HTTP/App and ordinary main merge in progress | StorySeries, specialty, media recheck, delivery, methods | Source ready; no shared deployment or paid model calls | ~50000 |
+
+| 14:48 | R-1023-07 batch source C a04d514c isolated checks passed; ordinary main delivery pending exact refs | fixed team-system handoff | Web5375/CLI390/App17+2, owned PG removed; no shared/model actions | ~70000 |
+
+| 14:55 | R-1023-07 D 6e85b505 normal atomic main+task push and exact dual readback | team-system handoff/plan | Source and isolated batch delivered; shared/CI/physical ACK/quality separate | ~1000 |

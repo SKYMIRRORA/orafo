@@ -14031,6 +14031,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectID}/change-sets/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read-only typed one-usage ChangeSet proposal with complete original read/write/protect scope; no command or provider dispatch */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ChangeSetRequestV1"];
+                };
+            };
+            responses: {
+                /** @description Original-resource proposal; apply through original clip.replaceTake command and edit lease */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChangeSetPlanV1"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectID}/character-identities/{entityID}": {
         parameters: {
             query?: never;
@@ -23126,6 +23168,174 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/media-candidate-reviews/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read fixed-media human review metadata and actual-byte source identity; never imply AI observation or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Explicit source scope and human declared observation limits */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MediaCandidateReviewCommandReceipt"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/media-candidate-reviews/recheck-source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read exact original human issues and one explicit repair candidate; no AI observation or adoption */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                    reviewId: string;
+                    takeId: string;
+                    reviewRevision: number;
+                    reviewDigest: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Actual-byte original and candidate source identity; independent means distinct actors, never proof of human perception or professional quality */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MediaCandidateRecheckSource"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/media-candidate-reviews/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read fixed-media human review metadata and actual-byte source identity; never imply AI observation or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                    usageId: string;
+                    takeId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Explicit source scope and human declared observation limits */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MediaCandidateSource"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/media-candidate-reviews/{reviewID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read fixed-media human review metadata and actual-byte source identity; never imply AI observation or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    reviewID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Explicit source scope and human declared observation limits */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MediaCandidateReviewView"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -43989,6 +44199,174 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/projects/{projectID}/story-series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read author-private cross-script story metadata and currently permitted fixed source references; never dispatch or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                    cursor?: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current-author source/metadata projection with explicit stale and unknown boundaries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StorySeriesList"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/story-series/commands/{commandID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read author-private cross-script story metadata and currently permitted fixed source references; never dispatch or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    commandID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current-author source/metadata projection with explicit stale and unknown boundaries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StorySeriesCommandReceipt"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/story-series/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read author-private cross-script story metadata and currently permitted fixed source references; never dispatch or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                    sourceProjectId: string;
+                    sourceBranchId: string;
+                    entityId: string;
+                    scriptId: string;
+                    memberId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current-author source/metadata projection with explicit stale and unknown boundaries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StorySeriesSource"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/story-series/{seriesID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read author-private cross-script story metadata and currently permitted fixed source references; never dispatch or adopt */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    seriesID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current-author source/metadata projection with explicit stale and unknown boundaries */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StorySeriesView"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/projects/{projectID}/takes": {
         parameters: {
             query?: never;
@@ -48234,6 +48612,8 @@ export interface paths {
                     targetObjectId: string;
                     taskType: string;
                     queryDigest: string;
+                    /** @description Optional JSON encoding of one exact CreativeTeamRuntimeSelection. Omit for the original standalone/default path; never infer the latest recipe or another slot. */
+                    teamRecipeSelection?: string;
                 };
                 header?: never;
                 path: {
@@ -50388,7 +50768,11 @@ export interface paths {
                     projectId: string;
                     branchId: string;
                     targetObjectId: string;
-                    taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                    taskType: "canon.change_impact" | "canon.knowledge.audit" | "delivery.reopen.review" | "delivery.spec.compile" | "episode.draft" | "episode.revise" | "evaluation.case.design" | "evaluation.version.compare" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+                    /** @description Optional JSON encoding of one exact CreativeTeamRuntimeSelection. Omit for the original standalone/default path; never infer the latest recipe or another slot. */
+                    teamRecipeSelection?: string;
+                    /** @description JSON of the exact selected SpecialtyProfileRef and typed actual source; mutually exclusive with teamRecipeSelection. Required for the six independent specialty tasks, never inferred for a generic role. */
+                    specialtySelection?: string;
                 };
                 header?: never;
                 path?: never;
@@ -50573,6 +50957,56 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["DramaProductionError"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/drama-agents/v1/specialty-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read exact developer-authorized original specialty source choices; no Run, model call or source substitution */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    branchId: string;
+                    targetObjectId: string;
+                    taskType: "canon.knowledge.audit" | "canon.change_impact" | "delivery.spec.compile" | "delivery.reopen.review" | "evaluation.case.design" | "evaluation.version.compare";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Actual scoped choices and precise missing-source boundaries; original author ratings are not an experiment or causal quality proof */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DramaSpecialtySources"];
                     };
                 };
                 /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
@@ -52628,7 +53062,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** GET-only original method receipt; missing receipt does not permit resubmission */
+        /** GET-only original author-scoped method receipt with verified typed request/hash; legacy NULL requestProof is metadata only and never permits resubmission */
         get: {
             parameters: {
                 query: {
@@ -62196,6 +62630,236 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/skill-authoring/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the current author's original authoring receipt pages with source provenance; follow nextCursor */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current-author typed request/hash and fixed-version result; never installs, enables or runs a method */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillAuthoringReceiptPage"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Persist one original authoring operation and its exact typed receipt atomically with original runtime_skill_versions; no automatic install or execution */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SkillAuthoringOperation"];
+                };
+            };
+            responses: {
+                /** @description Exact current-author typed request/hash and fixed-version result; never installs, enables or runs a method */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillAuthoringReceipt"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/skill-authoring/operations/{operationID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET-only original authoring request/hash/result; missing or unverifiable receipt never grants a replacement POST */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                };
+                header?: never;
+                path: {
+                    operationID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current-author typed request/hash and fixed-version result; never installs, enables or runs a method */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillAuthoringReceipt"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/skill-authoring/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deterministically preview explicit fixed-ID new draft/published version, status CAS or currently authorized portable copy; no write or provider call */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SkillAuthoringOperation"];
+                };
+            };
+            responses: {
+                /** @description Exact current-author typed request/hash and fixed-version result; never installs, enables or runs a method */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillAuthoringPreview"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/runtime/skill-authoring/source": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read exact authorized original method definition and server-derived immutable hash with explicit source namespace and project */
+        get: {
+            parameters: {
+                query: {
+                    projectId: string;
+                    namespace: string;
+                    sourceProjectId?: string;
+                    skillId: string;
+                    version: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Exact current-author typed request/hash and fixed-version result; never installs, enables or runs a method */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SkillAuthoringSourceView"];
+                    };
+                };
+                /** @description RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/skills": {
         parameters: {
             query?: never;
@@ -66175,6 +66839,12 @@ export interface components {
                     unit?: string;
                 }[];
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[];
                 requiredInputs: string[];
                 status: string;
@@ -66443,6 +67113,12 @@ export interface components {
                 unit?: string;
             }[];
             instructions: string;
+            learningEvidenceRef?: {
+                digest: string;
+                operationId: string;
+                /** Format: int64 */
+                schemaVersion: number;
+            } | null;
             outputs: string[];
             requiredInputs: string[];
             status: string;
@@ -67305,6 +67981,141 @@ export interface components {
             /** Format: int64 */
             yBP: number;
         };
+        ChangeSetEditV1: {
+            after: {
+                [key: string]: unknown;
+            };
+            before: {
+                [key: string]: unknown;
+            };
+            resourceId: string;
+            resourceType: string;
+            selector: string;
+        };
+        ChangeSetImpactV1: {
+            path: string[];
+            reason: string;
+            resourceId: string;
+            resourceType: string;
+            state: string;
+        };
+        ChangeSetMediaV1: {
+            assetId: string;
+            mimeType: string;
+            sha256: string;
+            sourceRunId?: string;
+            takeId: string;
+        };
+        ChangeSetPlanV1: {
+            digest: string;
+            entityId: string;
+            expectedRevisions: {
+                [key: string]: unknown;
+            };
+            impacts: {
+                path: string[];
+                reason: string;
+                resourceId: string;
+                resourceType: string;
+                state: string;
+            }[];
+            kind: string;
+            membership: string[];
+            newMedia: {
+                assetId: string;
+                mimeType: string;
+                sha256: string;
+                sourceRunId?: string;
+                takeId: string;
+            };
+            oldMedia: {
+                assetId: string;
+                mimeType: string;
+                sha256: string;
+                sourceRunId?: string;
+                takeId: string;
+            };
+            protectSet: {
+                digest: string;
+                resourceId: string;
+                resourceType: string;
+                /** Format: int64 */
+                revision: number;
+                selector: string;
+            }[];
+            readSet: {
+                digest: string;
+                resourceId: string;
+                resourceType: string;
+                /** Format: int64 */
+                revision: number;
+                selector: string;
+            }[];
+            request: {
+                branchId: string;
+                evidence: string;
+                kind: string;
+                newTakeId: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                usageId: string;
+            };
+            /** Format: int64 */
+            schemaVersion: number;
+            scope: {
+                actorId: string;
+                branchId: string;
+                projectId: string;
+                workspaceId: string;
+            };
+            sourceMap: {
+                evidence: string;
+                /** Format: int64 */
+                newEndTick: number;
+                /** Format: int64 */
+                newStartTick: number;
+                /** Format: int64 */
+                oldEndTick: number;
+                /** Format: int64 */
+                oldStartTick: number;
+            };
+            timelineId: string;
+            writeSet: {
+                after: {
+                    [key: string]: unknown;
+                };
+                before: {
+                    [key: string]: unknown;
+                };
+                resourceId: string;
+                resourceType: string;
+                selector: string;
+            }[];
+        };
+        ChangeSetRefV1: {
+            digest: string;
+            resourceId: string;
+            resourceType: string;
+            /** Format: int64 */
+            revision: number;
+            selector: string;
+        };
+        ChangeSetRequestV1: {
+            branchId: string;
+            evidence: string;
+            /** @constant */
+            kind: "timeline_usage_take_replace";
+            newTakeId: string;
+            /** @constant */
+            schemaVersion: 1;
+            usageId: string;
+        };
+        ChangeSetScopeV1: {
+            actorId: string;
+            branchId: string;
+            projectId: string;
+            workspaceId: string;
+        };
         CharacterIdentity: {
             /** Format: uuid */
             id: string;
@@ -67728,6 +68539,12 @@ export interface components {
                             unit?: string;
                         }[] | null;
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[] | null;
                         requiredInputs: string[] | null;
                         status: string;
@@ -70238,6 +71055,12 @@ export interface components {
                         unit?: string;
                     }[] | null;
                     instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
                     outputs: string[] | null;
                     requiredInputs: string[] | null;
                     status: string;
@@ -73247,6 +74070,12 @@ export interface components {
                     unit?: string;
                 }[] | null;
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[] | null;
                 requiredInputs: string[] | null;
                 status: string;
@@ -75562,6 +76391,8 @@ export interface components {
                 [key: string]: number;
             };
             payload: {
+                changeSet?: components["schemas"]["ChangeSetPlanV1"];
+                mediaReview?: components["schemas"]["MediaCandidateReviewUsePin"];
                 /** Format: uuid */
                 newTakeId: string;
                 /** Format: uuid */
@@ -77685,6 +78516,230 @@ export interface components {
             };
             /** @constant */
             type: "graphic.clip.apply";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                document: {
+                    confirmed: boolean;
+                    decision: string;
+                    issues: string[];
+                    picture: {
+                        state: string;
+                        text: string;
+                    };
+                    playback: {
+                        coverage: {
+                            /** Format: int64 */
+                            endTick: number;
+                            /** Format: int64 */
+                            startTick: number;
+                        }[];
+                        ended: boolean;
+                        loaded: boolean;
+                    };
+                    reason: string;
+                    recheck?: {
+                        mapping: {
+                            candidateWindow: {
+                                /** Format: int64 */
+                                endTick: number;
+                                kind: string;
+                                /** Format: int64 */
+                                startTick: number;
+                                /** Format: int64 */
+                                timebase: number;
+                            };
+                            evidence: string;
+                            originalWindow: {
+                                /** Format: int64 */
+                                endTick: number;
+                                kind: string;
+                                /** Format: int64 */
+                                startTick: number;
+                                /** Format: int64 */
+                                timebase: number;
+                            };
+                        };
+                        originalObservation: {
+                            picture: {
+                                state: string;
+                                text: string;
+                            };
+                            playback: {
+                                coverage: {
+                                    /** Format: int64 */
+                                    endTick: number;
+                                    /** Format: int64 */
+                                    startTick: number;
+                                }[];
+                                ended: boolean;
+                                loaded: boolean;
+                            };
+                            sound: {
+                                state: string;
+                                text: string;
+                            };
+                        };
+                        originalReview: {
+                            digest: string;
+                            id: string;
+                            /** Format: int64 */
+                            revision: number;
+                        };
+                        originalSnapshot: {
+                            issues: {
+                                /** Format: int64 */
+                                index: number;
+                                issueId: string;
+                                text: string;
+                            }[];
+                            source: {
+                                assetId: string;
+                                branchId: string;
+                                /** Format: int64 */
+                                durationMs: number;
+                                /** Format: int64 */
+                                durationTick: number;
+                                entityId: string;
+                                /** Format: int64 */
+                                entityRevision: number;
+                                mimeType: string;
+                                oldTakeId: string;
+                                playbackRate: {
+                                    /** Format: int64 */
+                                    denominator: number;
+                                    /** Format: int64 */
+                                    numerator: number;
+                                };
+                                projectId: string;
+                                provenanceSha256: string;
+                                sha256: string;
+                                /** Format: int64 */
+                                size: number;
+                                /** Format: int64 */
+                                sourceInTick: number;
+                                /** Format: int64 */
+                                startTick: number;
+                                takeId: string;
+                                /** Format: int64 */
+                                takeRevision: number;
+                                timelineId: string;
+                                trackId: string;
+                                trackKind: string;
+                                usageId: string;
+                                /** Format: int64 */
+                                usageRevision: number;
+                            };
+                            window: {
+                                /** Format: int64 */
+                                endTick: number;
+                                kind: string;
+                                /** Format: int64 */
+                                startTick: number;
+                                /** Format: int64 */
+                                timebase: number;
+                            };
+                        };
+                        resolutions: {
+                            evidence: string;
+                            issueId: string;
+                            state: string;
+                        }[];
+                    } | null;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    sound: {
+                        state: string;
+                        text: string;
+                    };
+                    source: {
+                        assetId: string;
+                        branchId: string;
+                        /** Format: int64 */
+                        durationMs: number;
+                        /** Format: int64 */
+                        durationTick: number;
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        mimeType: string;
+                        oldTakeId: string;
+                        playbackRate: {
+                            /** Format: int64 */
+                            denominator: number;
+                            /** Format: int64 */
+                            numerator: number;
+                        };
+                        projectId: string;
+                        provenanceSha256: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        size: number;
+                        /** Format: int64 */
+                        sourceInTick: number;
+                        /** Format: int64 */
+                        startTick: number;
+                        takeId: string;
+                        /** Format: int64 */
+                        takeRevision: number;
+                        timelineId: string;
+                        trackId: string;
+                        trackKind: string;
+                        usageId: string;
+                        /** Format: int64 */
+                        usageRevision: number;
+                    };
+                    window: {
+                        /** Format: int64 */
+                        endTick: number;
+                        kind: string;
+                        /** Format: int64 */
+                        startTick: number;
+                        /** Format: int64 */
+                        timebase: number;
+                    };
+                };
+                id: string;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "media.candidate.review.save";
             /** Format: uuid */
             workspaceId: string;
         } | {
@@ -79940,6 +80995,156 @@ export interface components {
             };
             /** @constant */
             type: "speech.voice.create";
+            /** Format: uuid */
+            workspaceId: string;
+        } | {
+            actor: {
+                /** Format: uuid */
+                id: string;
+                /** @constant */
+                kind: "user";
+            };
+            /** Format: uuid */
+            branchId: string;
+            causationId?: string;
+            /** Format: uuid */
+            commandId: string;
+            correlationId: string;
+            editLeases?: {
+                /** Format: uuid */
+                clientId: string;
+                generation: number;
+                /** Format: uuid */
+                resourceId: string;
+                /** @enum {string} */
+                resourceKind: "timeline" | "mask" | "document";
+                /** @description Credential for this authenticated window only; omitted from shared snapshots and audit. */
+                token: string;
+            }[];
+            expectedRevisions: {
+                [key: string]: number;
+            };
+            payload: {
+                document: {
+                    debts: {
+                        disposition: string;
+                        id: string;
+                        obligation: {
+                            memberId: string;
+                            recordId: string;
+                        };
+                        payoff: {
+                            anchor: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId: string;
+                                sourceScriptId: string;
+                                /** Format: int64 */
+                                start: number;
+                            };
+                            memberId: string;
+                        }[];
+                        payoffPlan: string;
+                        reason: string;
+                    }[];
+                    knowledge: {
+                        acquired: {
+                            anchor: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId: string;
+                                sourceScriptId: string;
+                                /** Format: int64 */
+                                start: number;
+                            };
+                            memberId: string;
+                        };
+                        acquiredOrder?: number | null;
+                        fact: {
+                            memberId: string;
+                            recordId: string;
+                        };
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        uses: {
+                            anchor: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId: string;
+                                sourceScriptId: string;
+                                /** Format: int64 */
+                                start: number;
+                            };
+                            memberId: string;
+                            order?: number | null;
+                        }[];
+                    }[];
+                    members: {
+                        branchId: string;
+                        documentSha256: string;
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        /** Format: int64 */
+                        episodeOrder: number;
+                        id: string;
+                        projectId: string;
+                        /** Format: int64 */
+                        revision: number;
+                        scriptId: string;
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    subjects: {
+                        bindings: {
+                            entityId: string;
+                            memberId: string;
+                        }[];
+                        id: string;
+                        name: string;
+                    }[];
+                    title: string;
+                };
+                id: string;
+            };
+            /** Format: uuid */
+            projectId: string;
+            /** @constant */
+            schemaVersion: 1;
+            scope: {
+                assetIds?: string[];
+                boardItemIds?: string[];
+                entityIds: string[];
+                usageIds?: string[];
+            };
+            /** @constant */
+            type: "story.series.save";
             /** Format: uuid */
             workspaceId: string;
         } | {
@@ -82422,6 +83627,18 @@ export interface components {
             kind: string;
             taskType?: string;
         };
+        CreativeTeamRuntimeSelection: {
+            recipeRef: {
+                digest: string;
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                id: string;
+                /** @enum {string} */
+                kind: "recipe";
+                revision: number;
+            };
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            slotId: string;
+        };
         CreativeTeamSaveInput: {
             commandId: string;
             document: {
@@ -83145,7 +84362,7 @@ export interface components {
         };
         DramaCompletionTask: {
             artifacts: components["schemas"]["DramaCompletionArtifact"][];
-            gaps: ("run_not_recorded" | "run_not_succeeded" | "artifact_not_recorded" | "artifact_contract_not_passed" | "independent_review_not_recorded" | "review_has_open_findings" | "review_run_not_succeeded" | "review_contract_not_passed" | "review_eligibility_not_checked" | "adoption_not_recorded" | "downstream_read_not_recorded")[];
+            gaps: ("run_not_recorded" | "run_not_succeeded" | "artifact_not_recorded" | "artifact_contract_not_passed" | "independent_review_not_recorded" | "review_has_open_findings" | "review_run_not_succeeded" | "review_contract_not_passed" | "review_eligibility_not_checked" | "adoption_not_recorded" | "downstream_read_not_recorded" | "specialty_independent_review_not_recorded")[];
             generation: number;
             /** Format: uuid */
             runId: string;
@@ -83345,6 +84562,7 @@ export interface components {
             targetObjectId: string;
             /** @enum {string} */
             taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            teamRecipeSelection?: components["schemas"]["CreativeTeamRuntimeSelection"] | null;
         };
         DramaMemoryUsage: {
             /** Format: int64 */
@@ -83413,10 +84631,13 @@ export interface components {
             roleId: "accessibility_editor" | "animation_designer" | "art" | "asset_coordinator" | "audience_researcher" | "colorist" | "comic_layout" | "commerce_director" | "compositor" | "continuity" | "director" | "edit_delivery" | "episode_writer" | "final_qc" | "graphic_designer" | "head_writer" | "image_prompt_compiler" | "knowledge_editor" | "localization_editor" | "music_supervisor" | "performance_director" | "producer" | "prop_designer" | "prose_editor" | "release" | "research_rights" | "scene_designer" | "script_reviewer" | "shot_execution" | "sound" | "source_analyst" | "spatial_previs" | "storyboard_artist" | "topic_planner" | "video_prompt_compiler" | "voice_director";
             /** @constant */
             roleRevision: 1;
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            slotId?: string;
+            specialtyProfileRef?: components["schemas"]["SpecialtyProfileRef"];
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "canon.change_impact" | "canon.knowledge.audit" | "delivery.reopen.review" | "delivery.spec.compile" | "episode.draft" | "episode.revise" | "evaluation.case.design" | "evaluation.version.compare" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
         };
         DramaProductionAdmissionReceipt: {
             commandId: string;
@@ -83767,10 +84988,13 @@ export interface components {
             recheckFindingIds?: string[] | null;
             replaceTaskId?: (string | "") | null;
             reworkReceiptId?: (string | "") | null;
+            specialtySelection?: components["schemas"]["DramaSpecialtySelection"] | null;
+            storySeriesSelection?: components["schemas"]["DramaStorySeriesSelection"] | null;
             /** Format: uuid */
             targetObjectId: string;
             /** @enum {string} */
-            taskType: "episode.draft" | "episode.revise" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            taskType: "canon.change_impact" | "canon.knowledge.audit" | "delivery.reopen.review" | "delivery.spec.compile" | "episode.draft" | "episode.revise" | "evaluation.case.design" | "evaluation.version.compare" | "professional.accessibility_editor" | "professional.animation_designer" | "professional.art" | "professional.asset_coordinator" | "professional.audience_researcher" | "professional.colorist" | "professional.comic_layout" | "professional.commerce_director" | "professional.compositor" | "professional.continuity" | "professional.director" | "professional.edit_delivery" | "professional.episode_writer" | "professional.final_qc" | "professional.graphic_designer" | "professional.head_writer" | "professional.image_prompt_compiler" | "professional.knowledge_editor" | "professional.localization_editor" | "professional.music_supervisor" | "professional.performance_director" | "professional.producer" | "professional.prop_designer" | "professional.prose_editor" | "professional.release" | "professional.research_rights" | "professional.scene_designer" | "professional.script_reviewer" | "professional.shot_execution" | "professional.sound" | "professional.source_analyst" | "professional.spatial_previs" | "professional.storyboard_artist" | "professional.topic_planner" | "professional.video_prompt_compiler" | "professional.voice_director" | "script.audit" | "script.recheck" | "shot.plan" | "shot.revise";
+            teamRecipeSelection?: components["schemas"]["CreativeTeamRuntimeSelection"] | null;
             writingPlanContext?: components["schemas"]["DramaProductionWritingPlanContext"] | null;
         } & (unknown & unknown & unknown & unknown & unknown);
         DramaProductionPrepared: {
@@ -83795,6 +85019,7 @@ export interface components {
             request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"];
             resources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"][] | null;
             roleId: string;
+            storySeries?: components["schemas"]["DramaStorySeriesSummary"];
             writingPlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"] | null;
         };
         DramaProductionReworkReceipt: {
@@ -83833,6 +85058,127 @@ export interface components {
             reviewArtifactId: string;
             /** @constant */
             schemaVersion: 1;
+        };
+        DramaSpecialtyBlockChoice: {
+            /** Format: uuid */
+            blockId: string;
+            label: string;
+        };
+        DramaSpecialtyCanonChoices: {
+            blocks: components["schemas"]["DramaSpecialtyBlockChoice"][];
+            facts: components["schemas"]["DramaSpecialtyFactChoice"][];
+        };
+        DramaSpecialtyCanonSelection: {
+            factIds: string[];
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            proposedChange?: string;
+            storyPoint: components["schemas"]["DramaSpecialtyStoryPoint"];
+        };
+        DramaSpecialtyDeliveryChoice: {
+            /** Format: uuid */
+            id: string;
+            ordinal: number;
+        };
+        DramaSpecialtyDeliveryChoices: {
+            reopenedProjects: components["schemas"]["DramaSpecialtyReopenChoice"][];
+            revisions: components["schemas"]["DramaSpecialtyDeliveryChoice"][];
+        };
+        DramaSpecialtyDeliverySelection: {
+            /** Format: uuid */
+            deliveryRevisionId: string;
+            /** Format: uuid */
+            reopenedProjectId?: string;
+        };
+        DramaSpecialtyEvaluationChoice: {
+            definitionRef: {
+                digest: string;
+                /** @description The handler also enforces the bound in UTF-8 bytes. */
+                id: string;
+                /** @enum {string} */
+                kind: "definition";
+                revision: number;
+            };
+            /** Format: uuid */
+            evaluationId: string;
+            generation: number;
+            /** Format: uuid */
+            runId: string;
+            score: number;
+            sourceDigest: string;
+            /** Format: uuid */
+            taskId: string;
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            taskType: string;
+            /** @enum {string} */
+            verdict: "pass" | "needs_revision" | "reject";
+        };
+        DramaSpecialtyEvaluationChoices: {
+            items: components["schemas"]["DramaSpecialtyEvaluationChoice"][];
+        };
+        DramaSpecialtyEvaluationSelection: {
+            /** @constant */
+            deidentifiedConfirmed: true;
+            evaluationIds: string[];
+        };
+        DramaSpecialtyFactChoice: {
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            claim: string;
+            /** Format: uuid */
+            id: string;
+        };
+        DramaSpecialtyReopenChoice: {
+            /** Format: uuid */
+            importRecordId: string;
+            /** @description The handler also enforces the bound in UTF-8 bytes. */
+            name: string;
+            /** Format: uuid */
+            projectId: string;
+            sourceRevision: number;
+        };
+        DramaSpecialtySelection: {
+            canon?: components["schemas"]["DramaSpecialtyCanonSelection"];
+            delivery?: components["schemas"]["DramaSpecialtyDeliverySelection"];
+            evaluation?: components["schemas"]["DramaSpecialtyEvaluationSelection"];
+            profileRef: components["schemas"]["SpecialtyProfileRef"];
+        };
+        DramaSpecialtySources: {
+            available: boolean;
+            blockingCodes: string[];
+            /** Format: uuid */
+            branchId: string;
+            canon?: components["schemas"]["DramaSpecialtyCanonChoices"];
+            coverage: {
+                complete: boolean;
+                limit: number;
+                returned: number;
+            };
+            delivery?: components["schemas"]["DramaSpecialtyDeliveryChoices"];
+            evaluation?: components["schemas"]["DramaSpecialtyEvaluationChoices"];
+            profileRef: components["schemas"]["SpecialtyProfileRef"];
+            /** Format: uuid */
+            projectId: string;
+            /** @enum {string} */
+            sourceKind: "canon.v1" | "delivery.v1" | "evaluation.v1";
+            /** Format: uuid */
+            targetObjectId: string;
+            /** @enum {string} */
+            taskType: "canon.knowledge.audit" | "canon.change_impact" | "delivery.spec.compile" | "delivery.reopen.review" | "evaluation.case.design" | "evaluation.version.compare";
+        };
+        DramaSpecialtyStoryPoint: {
+            /** Format: uuid */
+            blockId: string;
+            order: number;
+        };
+        DramaStorySeriesSelection: {
+            digest: string;
+            /** Format: uuid */
+            id: string;
+            revision: number;
+        };
+        DramaStorySeriesSummary: {
+            contextDigest: string;
+            count: number;
+            selection: components["schemas"]["DramaStorySeriesSelection"];
         };
         DramaTaskPlanOutputRef: {
             /** Format: uuid */
@@ -87646,6 +88992,12 @@ export interface components {
                     unit?: string;
                 }[] | null;
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[] | null;
                 requiredInputs: string[] | null;
                 status: string;
@@ -89256,6 +90608,12 @@ export interface components {
                     unit?: string;
                 }[] | null;
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[] | null;
                 requiredInputs: string[] | null;
                 status: string;
@@ -90339,6 +91697,910 @@ export interface components {
                 statusURL: string;
             };
         };
+        MediaCandidateRecheck: {
+            mapping: {
+                candidateWindow: {
+                    /** Format: int64 */
+                    endTick: number;
+                    kind: string;
+                    /** Format: int64 */
+                    startTick: number;
+                    /** Format: int64 */
+                    timebase: number;
+                };
+                evidence: string;
+                originalWindow: {
+                    /** Format: int64 */
+                    endTick: number;
+                    kind: string;
+                    /** Format: int64 */
+                    startTick: number;
+                    /** Format: int64 */
+                    timebase: number;
+                };
+            };
+            originalObservation: {
+                picture: {
+                    state: string;
+                    text: string;
+                };
+                playback: {
+                    coverage: {
+                        /** Format: int64 */
+                        endTick: number;
+                        /** Format: int64 */
+                        startTick: number;
+                    }[];
+                    ended: boolean;
+                    loaded: boolean;
+                };
+                sound: {
+                    state: string;
+                    text: string;
+                };
+            };
+            originalReview: {
+                digest: string;
+                id: string;
+                /** Format: int64 */
+                revision: number;
+            };
+            originalSnapshot: {
+                issues: {
+                    /** Format: int64 */
+                    index: number;
+                    issueId: string;
+                    text: string;
+                }[];
+                source: {
+                    assetId: string;
+                    branchId: string;
+                    /** Format: int64 */
+                    durationMs: number;
+                    /** Format: int64 */
+                    durationTick: number;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    mimeType: string;
+                    oldTakeId: string;
+                    playbackRate: {
+                        /** Format: int64 */
+                        denominator: number;
+                        /** Format: int64 */
+                        numerator: number;
+                    };
+                    projectId: string;
+                    provenanceSha256: string;
+                    sha256: string;
+                    /** Format: int64 */
+                    size: number;
+                    /** Format: int64 */
+                    sourceInTick: number;
+                    /** Format: int64 */
+                    startTick: number;
+                    takeId: string;
+                    /** Format: int64 */
+                    takeRevision: number;
+                    timelineId: string;
+                    trackId: string;
+                    trackKind: string;
+                    usageId: string;
+                    /** Format: int64 */
+                    usageRevision: number;
+                };
+                window: {
+                    /** Format: int64 */
+                    endTick: number;
+                    kind: string;
+                    /** Format: int64 */
+                    startTick: number;
+                    /** Format: int64 */
+                    timebase: number;
+                };
+            };
+            resolutions: {
+                evidence: string;
+                issueId: string;
+                state: string;
+            }[];
+        };
+        MediaCandidateRecheckAssessment: {
+            blockingCodes: string[];
+            candidateCurrent: boolean;
+            independent: boolean;
+            originalCurrent: boolean;
+            status: string;
+        };
+        MediaCandidateRecheckSource: {
+            candidateDigest: string;
+            candidatePin: {
+                assetId: string;
+                branchId: string;
+                /** Format: int64 */
+                durationMs: number;
+                /** Format: int64 */
+                durationTick: number;
+                entityId: string;
+                /** Format: int64 */
+                entityRevision: number;
+                mimeType: string;
+                oldTakeId: string;
+                playbackRate: {
+                    /** Format: int64 */
+                    denominator: number;
+                    /** Format: int64 */
+                    numerator: number;
+                };
+                projectId: string;
+                provenanceSha256: string;
+                sha256: string;
+                /** Format: int64 */
+                size: number;
+                /** Format: int64 */
+                sourceInTick: number;
+                /** Format: int64 */
+                startTick: number;
+                takeId: string;
+                /** Format: int64 */
+                takeRevision: number;
+                timelineId: string;
+                trackId: string;
+                trackKind: string;
+                usageId: string;
+                /** Format: int64 */
+                usageRevision: number;
+            };
+            independent: boolean;
+            original: {
+                digest: string;
+                id: string;
+                /** Format: int64 */
+                revision: number;
+            };
+            originalReviewerId: string;
+            originalSnapshot: {
+                issues: {
+                    /** Format: int64 */
+                    index: number;
+                    issueId: string;
+                    text: string;
+                }[];
+                source: {
+                    assetId: string;
+                    branchId: string;
+                    /** Format: int64 */
+                    durationMs: number;
+                    /** Format: int64 */
+                    durationTick: number;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    mimeType: string;
+                    oldTakeId: string;
+                    playbackRate: {
+                        /** Format: int64 */
+                        denominator: number;
+                        /** Format: int64 */
+                        numerator: number;
+                    };
+                    projectId: string;
+                    provenanceSha256: string;
+                    sha256: string;
+                    /** Format: int64 */
+                    size: number;
+                    /** Format: int64 */
+                    sourceInTick: number;
+                    /** Format: int64 */
+                    startTick: number;
+                    takeId: string;
+                    /** Format: int64 */
+                    takeRevision: number;
+                    timelineId: string;
+                    trackId: string;
+                    trackKind: string;
+                    usageId: string;
+                    /** Format: int64 */
+                    usageRevision: number;
+                };
+                window: {
+                    /** Format: int64 */
+                    endTick: number;
+                    kind: string;
+                    /** Format: int64 */
+                    startTick: number;
+                    /** Format: int64 */
+                    timebase: number;
+                };
+            };
+        };
+        MediaCandidateReview: {
+            confirmed: boolean;
+            decision: string;
+            issues: string[];
+            picture: {
+                state: string;
+                text: string;
+            };
+            playback: {
+                coverage: {
+                    /** Format: int64 */
+                    endTick: number;
+                    /** Format: int64 */
+                    startTick: number;
+                }[];
+                ended: boolean;
+                loaded: boolean;
+            };
+            reason: string;
+            recheck?: {
+                mapping: {
+                    candidateWindow: {
+                        /** Format: int64 */
+                        endTick: number;
+                        kind: string;
+                        /** Format: int64 */
+                        startTick: number;
+                        /** Format: int64 */
+                        timebase: number;
+                    };
+                    evidence: string;
+                    originalWindow: {
+                        /** Format: int64 */
+                        endTick: number;
+                        kind: string;
+                        /** Format: int64 */
+                        startTick: number;
+                        /** Format: int64 */
+                        timebase: number;
+                    };
+                };
+                originalObservation: {
+                    picture: {
+                        state: string;
+                        text: string;
+                    };
+                    playback: {
+                        coverage: {
+                            /** Format: int64 */
+                            endTick: number;
+                            /** Format: int64 */
+                            startTick: number;
+                        }[];
+                        ended: boolean;
+                        loaded: boolean;
+                    };
+                    sound: {
+                        state: string;
+                        text: string;
+                    };
+                };
+                originalReview: {
+                    digest: string;
+                    id: string;
+                    /** Format: int64 */
+                    revision: number;
+                };
+                originalSnapshot: {
+                    issues: {
+                        /** Format: int64 */
+                        index: number;
+                        issueId: string;
+                        text: string;
+                    }[];
+                    source: {
+                        assetId: string;
+                        branchId: string;
+                        /** Format: int64 */
+                        durationMs: number;
+                        /** Format: int64 */
+                        durationTick: number;
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        mimeType: string;
+                        oldTakeId: string;
+                        playbackRate: {
+                            /** Format: int64 */
+                            denominator: number;
+                            /** Format: int64 */
+                            numerator: number;
+                        };
+                        projectId: string;
+                        provenanceSha256: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        size: number;
+                        /** Format: int64 */
+                        sourceInTick: number;
+                        /** Format: int64 */
+                        startTick: number;
+                        takeId: string;
+                        /** Format: int64 */
+                        takeRevision: number;
+                        timelineId: string;
+                        trackId: string;
+                        trackKind: string;
+                        usageId: string;
+                        /** Format: int64 */
+                        usageRevision: number;
+                    };
+                    window: {
+                        /** Format: int64 */
+                        endTick: number;
+                        kind: string;
+                        /** Format: int64 */
+                        startTick: number;
+                        /** Format: int64 */
+                        timebase: number;
+                    };
+                };
+                resolutions: {
+                    evidence: string;
+                    issueId: string;
+                    state: string;
+                }[];
+            } | null;
+            /** Format: int64 */
+            schemaVersion: number;
+            sound: {
+                state: string;
+                text: string;
+            };
+            source: {
+                assetId: string;
+                branchId: string;
+                /** Format: int64 */
+                durationMs: number;
+                /** Format: int64 */
+                durationTick: number;
+                entityId: string;
+                /** Format: int64 */
+                entityRevision: number;
+                mimeType: string;
+                oldTakeId: string;
+                playbackRate: {
+                    /** Format: int64 */
+                    denominator: number;
+                    /** Format: int64 */
+                    numerator: number;
+                };
+                projectId: string;
+                provenanceSha256: string;
+                sha256: string;
+                /** Format: int64 */
+                size: number;
+                /** Format: int64 */
+                sourceInTick: number;
+                /** Format: int64 */
+                startTick: number;
+                takeId: string;
+                /** Format: int64 */
+                takeRevision: number;
+                timelineId: string;
+                trackId: string;
+                trackKind: string;
+                usageId: string;
+                /** Format: int64 */
+                usageRevision: number;
+            };
+            window: {
+                /** Format: int64 */
+                endTick: number;
+                kind: string;
+                /** Format: int64 */
+                startTick: number;
+                /** Format: int64 */
+                timebase: number;
+            };
+        };
+        MediaCandidateReviewCommandReceipt: {
+            request: {
+                actor: {
+                    id: string;
+                    kind: string;
+                };
+                branchId: string;
+                causationId?: string;
+                commandId: string;
+                correlationId: string;
+                editLeases?: {
+                    clientId: string;
+                    /** Format: int64 */
+                    generation: number;
+                    resourceId: string;
+                    resourceKind: string;
+                    token: string;
+                }[];
+                expectedRevisions: {
+                    [key: string]: unknown;
+                };
+                payload: {
+                    [key: string]: unknown;
+                }[];
+                projectId: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                scope: {
+                    assetIds?: string[];
+                    boardItemIds?: string[];
+                    entityIds: string[];
+                    usageIds?: string[];
+                };
+                type: string;
+                workspaceId: string;
+            };
+            requestHash: string;
+            result: {
+                /** Format: int64 */
+                branchHeadRevision?: number;
+                branchId?: string;
+                changes: {
+                    after: {
+                        [key: string]: unknown;
+                    };
+                    before: {
+                        [key: string]: unknown;
+                    };
+                    fields: string[];
+                    resourceId: string;
+                    resourceType: string;
+                }[];
+                commandId: string;
+                /** Format: int64 */
+                eventId: number;
+                /** Format: int64 */
+                projectRevision: number;
+                replayed?: boolean;
+                revisions: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Format: int64 */
+            schemaVersion: number;
+        };
+        MediaCandidateReviewUsePin: {
+            digest: string;
+            id: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        MediaCandidateReviewView: {
+            current: boolean;
+            digest: string;
+            document: {
+                confirmed: boolean;
+                decision: string;
+                issues: string[];
+                picture: {
+                    state: string;
+                    text: string;
+                };
+                playback: {
+                    coverage: {
+                        /** Format: int64 */
+                        endTick: number;
+                        /** Format: int64 */
+                        startTick: number;
+                    }[];
+                    ended: boolean;
+                    loaded: boolean;
+                };
+                reason: string;
+                recheck?: {
+                    mapping: {
+                        candidateWindow: {
+                            /** Format: int64 */
+                            endTick: number;
+                            kind: string;
+                            /** Format: int64 */
+                            startTick: number;
+                            /** Format: int64 */
+                            timebase: number;
+                        };
+                        evidence: string;
+                        originalWindow: {
+                            /** Format: int64 */
+                            endTick: number;
+                            kind: string;
+                            /** Format: int64 */
+                            startTick: number;
+                            /** Format: int64 */
+                            timebase: number;
+                        };
+                    };
+                    originalObservation: {
+                        picture: {
+                            state: string;
+                            text: string;
+                        };
+                        playback: {
+                            coverage: {
+                                /** Format: int64 */
+                                endTick: number;
+                                /** Format: int64 */
+                                startTick: number;
+                            }[];
+                            ended: boolean;
+                            loaded: boolean;
+                        };
+                        sound: {
+                            state: string;
+                            text: string;
+                        };
+                    };
+                    originalReview: {
+                        digest: string;
+                        id: string;
+                        /** Format: int64 */
+                        revision: number;
+                    };
+                    originalSnapshot: {
+                        issues: {
+                            /** Format: int64 */
+                            index: number;
+                            issueId: string;
+                            text: string;
+                        }[];
+                        source: {
+                            assetId: string;
+                            branchId: string;
+                            /** Format: int64 */
+                            durationMs: number;
+                            /** Format: int64 */
+                            durationTick: number;
+                            entityId: string;
+                            /** Format: int64 */
+                            entityRevision: number;
+                            mimeType: string;
+                            oldTakeId: string;
+                            playbackRate: {
+                                /** Format: int64 */
+                                denominator: number;
+                                /** Format: int64 */
+                                numerator: number;
+                            };
+                            projectId: string;
+                            provenanceSha256: string;
+                            sha256: string;
+                            /** Format: int64 */
+                            size: number;
+                            /** Format: int64 */
+                            sourceInTick: number;
+                            /** Format: int64 */
+                            startTick: number;
+                            takeId: string;
+                            /** Format: int64 */
+                            takeRevision: number;
+                            timelineId: string;
+                            trackId: string;
+                            trackKind: string;
+                            usageId: string;
+                            /** Format: int64 */
+                            usageRevision: number;
+                        };
+                        window: {
+                            /** Format: int64 */
+                            endTick: number;
+                            kind: string;
+                            /** Format: int64 */
+                            startTick: number;
+                            /** Format: int64 */
+                            timebase: number;
+                        };
+                    };
+                    resolutions: {
+                        evidence: string;
+                        issueId: string;
+                        state: string;
+                    }[];
+                } | null;
+                /** Format: int64 */
+                schemaVersion: number;
+                sound: {
+                    state: string;
+                    text: string;
+                };
+                source: {
+                    assetId: string;
+                    branchId: string;
+                    /** Format: int64 */
+                    durationMs: number;
+                    /** Format: int64 */
+                    durationTick: number;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    mimeType: string;
+                    oldTakeId: string;
+                    playbackRate: {
+                        /** Format: int64 */
+                        denominator: number;
+                        /** Format: int64 */
+                        numerator: number;
+                    };
+                    projectId: string;
+                    provenanceSha256: string;
+                    sha256: string;
+                    /** Format: int64 */
+                    size: number;
+                    /** Format: int64 */
+                    sourceInTick: number;
+                    /** Format: int64 */
+                    startTick: number;
+                    takeId: string;
+                    /** Format: int64 */
+                    takeRevision: number;
+                    timelineId: string;
+                    trackId: string;
+                    trackKind: string;
+                    usageId: string;
+                    /** Format: int64 */
+                    usageRevision: number;
+                };
+                window: {
+                    /** Format: int64 */
+                    endTick: number;
+                    kind: string;
+                    /** Format: int64 */
+                    startTick: number;
+                    /** Format: int64 */
+                    timebase: number;
+                };
+            };
+            id: string;
+            recheckAssessment?: {
+                blockingCodes: string[];
+                candidateCurrent: boolean;
+                independent: boolean;
+                originalCurrent: boolean;
+                status: string;
+            } | null;
+            reviewerId: string;
+            /** Format: int64 */
+            revision: number;
+        };
+        MediaCandidateSource: {
+            choices: {
+                label: string;
+                mimeType: string;
+                takeId: string;
+            }[];
+            digest: string;
+            moreChoices: boolean;
+            pin: {
+                assetId: string;
+                branchId: string;
+                /** Format: int64 */
+                durationMs: number;
+                /** Format: int64 */
+                durationTick: number;
+                entityId: string;
+                /** Format: int64 */
+                entityRevision: number;
+                mimeType: string;
+                oldTakeId: string;
+                playbackRate: {
+                    /** Format: int64 */
+                    denominator: number;
+                    /** Format: int64 */
+                    numerator: number;
+                };
+                projectId: string;
+                provenanceSha256: string;
+                sha256: string;
+                /** Format: int64 */
+                size: number;
+                /** Format: int64 */
+                sourceInTick: number;
+                /** Format: int64 */
+                startTick: number;
+                takeId: string;
+                /** Format: int64 */
+                takeRevision: number;
+                timelineId: string;
+                trackId: string;
+                trackKind: string;
+                usageId: string;
+                /** Format: int64 */
+                usageRevision: number;
+            };
+            reviews: {
+                current: boolean;
+                digest: string;
+                document: {
+                    confirmed: boolean;
+                    decision: string;
+                    issues: string[];
+                    picture: {
+                        state: string;
+                        text: string;
+                    };
+                    playback: {
+                        coverage: {
+                            /** Format: int64 */
+                            endTick: number;
+                            /** Format: int64 */
+                            startTick: number;
+                        }[];
+                        ended: boolean;
+                        loaded: boolean;
+                    };
+                    reason: string;
+                    recheck?: {
+                        mapping: {
+                            candidateWindow: {
+                                /** Format: int64 */
+                                endTick: number;
+                                kind: string;
+                                /** Format: int64 */
+                                startTick: number;
+                                /** Format: int64 */
+                                timebase: number;
+                            };
+                            evidence: string;
+                            originalWindow: {
+                                /** Format: int64 */
+                                endTick: number;
+                                kind: string;
+                                /** Format: int64 */
+                                startTick: number;
+                                /** Format: int64 */
+                                timebase: number;
+                            };
+                        };
+                        originalObservation: {
+                            picture: {
+                                state: string;
+                                text: string;
+                            };
+                            playback: {
+                                coverage: {
+                                    /** Format: int64 */
+                                    endTick: number;
+                                    /** Format: int64 */
+                                    startTick: number;
+                                }[];
+                                ended: boolean;
+                                loaded: boolean;
+                            };
+                            sound: {
+                                state: string;
+                                text: string;
+                            };
+                        };
+                        originalReview: {
+                            digest: string;
+                            id: string;
+                            /** Format: int64 */
+                            revision: number;
+                        };
+                        originalSnapshot: {
+                            issues: {
+                                /** Format: int64 */
+                                index: number;
+                                issueId: string;
+                                text: string;
+                            }[];
+                            source: {
+                                assetId: string;
+                                branchId: string;
+                                /** Format: int64 */
+                                durationMs: number;
+                                /** Format: int64 */
+                                durationTick: number;
+                                entityId: string;
+                                /** Format: int64 */
+                                entityRevision: number;
+                                mimeType: string;
+                                oldTakeId: string;
+                                playbackRate: {
+                                    /** Format: int64 */
+                                    denominator: number;
+                                    /** Format: int64 */
+                                    numerator: number;
+                                };
+                                projectId: string;
+                                provenanceSha256: string;
+                                sha256: string;
+                                /** Format: int64 */
+                                size: number;
+                                /** Format: int64 */
+                                sourceInTick: number;
+                                /** Format: int64 */
+                                startTick: number;
+                                takeId: string;
+                                /** Format: int64 */
+                                takeRevision: number;
+                                timelineId: string;
+                                trackId: string;
+                                trackKind: string;
+                                usageId: string;
+                                /** Format: int64 */
+                                usageRevision: number;
+                            };
+                            window: {
+                                /** Format: int64 */
+                                endTick: number;
+                                kind: string;
+                                /** Format: int64 */
+                                startTick: number;
+                                /** Format: int64 */
+                                timebase: number;
+                            };
+                        };
+                        resolutions: {
+                            evidence: string;
+                            issueId: string;
+                            state: string;
+                        }[];
+                    } | null;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    sound: {
+                        state: string;
+                        text: string;
+                    };
+                    source: {
+                        assetId: string;
+                        branchId: string;
+                        /** Format: int64 */
+                        durationMs: number;
+                        /** Format: int64 */
+                        durationTick: number;
+                        entityId: string;
+                        /** Format: int64 */
+                        entityRevision: number;
+                        mimeType: string;
+                        oldTakeId: string;
+                        playbackRate: {
+                            /** Format: int64 */
+                            denominator: number;
+                            /** Format: int64 */
+                            numerator: number;
+                        };
+                        projectId: string;
+                        provenanceSha256: string;
+                        sha256: string;
+                        /** Format: int64 */
+                        size: number;
+                        /** Format: int64 */
+                        sourceInTick: number;
+                        /** Format: int64 */
+                        startTick: number;
+                        takeId: string;
+                        /** Format: int64 */
+                        takeRevision: number;
+                        timelineId: string;
+                        trackId: string;
+                        trackKind: string;
+                        usageId: string;
+                        /** Format: int64 */
+                        usageRevision: number;
+                    };
+                    window: {
+                        /** Format: int64 */
+                        endTick: number;
+                        kind: string;
+                        /** Format: int64 */
+                        startTick: number;
+                        /** Format: int64 */
+                        timebase: number;
+                    };
+                };
+                id: string;
+                recheckAssessment?: {
+                    blockingCodes: string[];
+                    candidateCurrent: boolean;
+                    independent: boolean;
+                    originalCurrent: boolean;
+                    status: string;
+                } | null;
+                reviewerId: string;
+                /** Format: int64 */
+                revision: number;
+            }[];
+        };
         Member: {
             /** Format: date-time */
             createdAt: string;
@@ -91015,6 +93277,12 @@ export interface components {
                     unit?: string;
                 }[];
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[];
                 requiredInputs: string[];
                 status: string;
@@ -91433,6 +93701,12 @@ export interface components {
                     unit?: string;
                 }[];
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[];
                 requiredInputs: string[];
                 status: string;
@@ -91462,6 +93736,24 @@ export interface components {
             installId: string;
             kind: string;
             projectId: string;
+            requestProof: {
+                actorId: string;
+                projectId: string;
+                request: {
+                    commandId: string;
+                    /** Format: int64 */
+                    expectedRevision: number;
+                    installId: string;
+                    kind: string;
+                    previewDigest?: string;
+                    projectId: string;
+                    targetRef?: string;
+                };
+                requestHash: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                workspaceId: string;
+            } | null;
             /** Format: int64 */
             revision: number;
             runId?: string;
@@ -91469,6 +93761,24 @@ export interface components {
             runRevision?: number;
             selectedVersion: string;
             status: string;
+        };
+        MethodInstallRequestProof: {
+            actorId: string;
+            projectId: string;
+            request: {
+                commandId: string;
+                /** Format: int64 */
+                expectedRevision: number;
+                installId: string;
+                kind: string;
+                previewDigest?: string;
+                projectId: string;
+                targetRef?: string;
+            };
+            requestHash: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            workspaceId: string;
         };
         MethodInstallView: {
             blockers: string[];
@@ -91825,6 +94135,12 @@ export interface components {
                         unit?: string;
                     }[];
                     instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
                     outputs: string[];
                     requiredInputs: string[];
                     status: string;
@@ -92095,6 +94411,12 @@ export interface components {
                     unit?: string;
                 }[];
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[];
                 requiredInputs: string[];
                 status: string;
@@ -92464,6 +94786,12 @@ export interface components {
                     unit?: string;
                 }[];
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[];
                 requiredInputs: string[];
                 status: string;
@@ -92782,6 +95110,12 @@ export interface components {
                     unit?: string;
                 }[];
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[];
                 requiredInputs: string[];
                 status: string;
@@ -94604,6 +96938,12 @@ export interface components {
                         unit?: string;
                     }[] | null;
                     instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
                     outputs: string[] | null;
                     requiredInputs: string[] | null;
                     status: string;
@@ -98840,6 +101180,12 @@ export interface components {
                         unit?: string;
                     }[] | null;
                     instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
                     outputs: string[] | null;
                     requiredInputs: string[] | null;
                     status: string;
@@ -99641,6 +101987,12 @@ export interface components {
                             unit?: string;
                         }[] | null;
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[] | null;
                         requiredInputs: string[] | null;
                         status: string;
@@ -106037,6 +108389,12 @@ export interface components {
                                 unit?: string;
                             }[] | null;
                             instructions: string;
+                            learningEvidenceRef?: {
+                                digest: string;
+                                operationId: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
                             outputs: string[] | null;
                             requiredInputs: string[] | null;
                             status: string;
@@ -107212,6 +109570,12 @@ export interface components {
                                 unit?: string;
                             }[] | null;
                             instructions: string;
+                            learningEvidenceRef?: {
+                                digest: string;
+                                operationId: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
                             outputs: string[] | null;
                             requiredInputs: string[] | null;
                             status: string;
@@ -107656,6 +110020,12 @@ export interface components {
                                 unit?: string;
                             }[] | null;
                             instructions: string;
+                            learningEvidenceRef?: {
+                                digest: string;
+                                operationId: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
                             outputs: string[] | null;
                             requiredInputs: string[] | null;
                             status: string;
@@ -108172,6 +110542,12 @@ export interface components {
                                 unit?: string;
                             }[] | null;
                             instructions: string;
+                            learningEvidenceRef?: {
+                                digest: string;
+                                operationId: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
                             outputs: string[] | null;
                             requiredInputs: string[] | null;
                             status: string;
@@ -114641,6 +117017,12 @@ export interface components {
                     unit?: string;
                 }[] | null;
                 instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
                 outputs: string[] | null;
                 requiredInputs: string[] | null;
                 status: string;
@@ -117903,6 +120285,12 @@ export interface components {
             stages: components["schemas"]["RuntimeCoreReadHarnessMethodStageV1"][] | null;
             targets: components["schemas"]["RuntimeCoreReadHarnessMethodTargetV1"][] | null;
         };
+        RuntimeCoreReadHarnessMethodLearningEvidenceRef: {
+            digest: string;
+            operationId: string;
+            /** Format: int64 */
+            schemaVersion: number;
+        };
         RuntimeCoreReadHarnessMethodResultV1: {
             key: string;
             output: string;
@@ -118347,6 +120735,7 @@ export interface components {
             id: string;
             inputs?: components["schemas"]["RuntimeCoreReadHarnessVariable"][] | null;
             instructions: string;
+            learningEvidenceRef?: components["schemas"]["RuntimeCoreReadHarnessMethodLearningEvidenceRef"] | null;
             outputs: string[] | null;
             requiredInputs: string[] | null;
             status: string;
@@ -118527,6 +120916,7 @@ export interface components {
                 id?: string;
                 inputs?: components["schemas"]["RuntimeCoreWriteHarnessVariable"][] | null;
                 instructions?: string;
+                learningEvidenceRef?: components["schemas"]["RuntimeCoreWriteHarnessMethodLearningEvidenceRef"] | null;
                 outputs?: string[] | null;
                 requiredInputs?: string[] | null;
                 /** @enum {string} */
@@ -118806,6 +121196,12 @@ export interface components {
             stages?: components["schemas"]["RuntimeCoreWriteHarnessMethodStageV1"][] | null;
             targets?: components["schemas"]["RuntimeCoreWriteHarnessMethodTargetV1"][] | null;
         };
+        RuntimeCoreWriteHarnessMethodLearningEvidenceRef: {
+            digest?: string;
+            operationId?: string;
+            /** Format: int64 */
+            schemaVersion?: number;
+        };
         RuntimeCoreWriteHarnessMethodResultV1: {
             key?: string;
             output?: string;
@@ -118899,6 +121295,7 @@ export interface components {
             id?: string;
             inputs?: components["schemas"]["RuntimeCoreWriteHarnessVariable"][] | null;
             instructions?: string;
+            learningEvidenceRef?: components["schemas"]["RuntimeCoreWriteHarnessMethodLearningEvidenceRef"] | null;
             outputs?: string[] | null;
             requiredInputs?: string[] | null;
             status?: string;
@@ -120441,6 +122838,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -121591,6 +123994,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -122036,6 +124445,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -122553,6 +124968,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -127323,6 +129744,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -128073,6 +130500,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -128518,6 +130951,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -129035,6 +131474,12 @@ export interface components {
                             unit?: string;
                         }[];
                         instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
                         outputs: string[];
                         requiredInputs: string[];
                         status: string;
@@ -133807,6 +136252,10 @@ export interface components {
             recipeRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"] | null;
             slotId?: string;
         };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeSelection: {
+            recipeRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_Ref"];
+            slotId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_creativeteam_SaveInput: {
             commandId: string;
             document: {
@@ -133851,6 +136300,13 @@ export interface components {
             professionalPrompt: string;
             qualityChecklist: string[] | null;
             title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfileRef: {
+            digest: string;
+            id: string;
+            kind: string;
+            /** Format: int64 */
+            revision: number;
         };
         RuntimeWorkflowSource_orafo_internal_creativeteam_TraceCounts: {
             /** Format: int64 */
@@ -133947,6 +136403,7 @@ export interface components {
             roleRevision: number;
             runId: string;
             sourceDigest: string;
+            specialtyProfileRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfileRef"] | null;
             state: string;
             taskId: string;
             /** Format: int64 */
@@ -136735,6 +139192,40 @@ export interface components {
             /** Format: int64 */
             schemaVersion: number;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_StorySeriesIssue: {
+            blockId?: string;
+            code: string;
+            memberId?: string;
+            message: string;
+            recordId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StorySeriesMember: {
+            branchId: string;
+            documentSha256: string;
+            entityId: string;
+            /** Format: int64 */
+            entityRevision: number;
+            /** Format: int64 */
+            episodeOrder: number;
+            id: string;
+            projectId: string;
+            /** Format: int64 */
+            revision: number;
+            scriptId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StorySeriesProjection: {
+            debts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateRecordStatus"][] | null;
+            issues: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StorySeriesIssue"][] | null;
+            knowledge: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateRecordStatus"][] | null;
+            members: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryStateRecordStatus"][] | null;
+            ready: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_StorySeriesSelection: {
+            digest: string;
+            id: string;
+            /** Format: int64 */
+            revision: number;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_StoryState: {
             facts: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryFact"][] | null;
             knowledge: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StoryKnowledge"][] | null;
@@ -137677,6 +140168,8 @@ export interface components {
             roleId: string;
             /** Format: int64 */
             roleRevision: number;
+            slotId?: string;
+            specialtyProfileRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfileRef"] | null;
             targetObjectId: string;
             taskType: string;
         };
@@ -137702,8 +140195,11 @@ export interface components {
             recheckFindingIds?: string[] | null;
             replaceTaskId?: string;
             reworkReceiptId?: string;
+            specialtySelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtySelection"] | null;
+            storySeriesSelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StorySeriesSelection"] | null;
             targetObjectId: string;
             taskType: string;
+            teamRecipeSelection?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_RuntimeSelection"] | null;
             writingPlanContext?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaWritingPlanContext"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_DramaPreparedPublic: {
@@ -137728,6 +140224,7 @@ export interface components {
             request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaPrepareRequest"];
             resources: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaFrozenResource"][] | null;
             roleId: string;
+            storySeries?: components["schemas"]["DramaStorySeriesSummary"];
             writingPlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_data_DramaWritingPlanPin"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_DramaReworkReceipt: {
@@ -137755,6 +140252,51 @@ export interface components {
             expectedContentRevision: number;
             newBlocks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaScriptBlock"][] | null;
             op: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyCanonSelection: {
+            factIds: string[] | null;
+            proposedChange?: string;
+            storyPoint: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyStoryPoint"];
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyDeliverySelection: {
+            deliveryRevisionId: string;
+            reopenedProjectId?: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyEvaluationSelection: {
+            deidentifiedConfirmed: boolean;
+            evaluationIds: string[] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtySelection: {
+            canon?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyCanonSelection"] | null;
+            delivery?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyDeliverySelection"] | null;
+            evaluation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyEvaluationSelection"] | null;
+            profileRef: components["schemas"]["RuntimeWorkflowSource_orafo_internal_creativeteam_SpecialtyProfileRef"];
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaSpecialtyStoryPoint: {
+            blockId: string;
+            order: number | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaStorySeriesContext: {
+            /** Format: int64 */
+            count: number;
+            documents: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaStorySeriesFrozenDocument"][] | null;
+            interpretation: string;
+            manifestJson: string;
+            projection: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StorySeriesProjection"];
+            /** Format: int64 */
+            schemaVersion: number;
+            selection: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StorySeriesSelection"];
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaStorySeriesFrozenDocument: {
+            documentJson: string;
+            memberId: string;
+            pin: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StorySeriesMember"];
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_DramaStorySeriesSummary: {
+            contextDigest: string;
+            /** Format: int64 */
+            count: number;
+            selection: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_StorySeriesSelection"];
         };
         RuntimeWorkflowSource_orafo_internal_harness_DramaTaskPlanOutputRef: {
             artifactId: string;
@@ -138424,6 +140966,12 @@ export interface components {
             schemaVersion: number;
             stages: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MethodStageV1"][] | null;
             targets: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MethodTargetV1"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_harness_MethodLearningEvidenceRef: {
+            digest: string;
+            operationId: string;
+            /** Format: int64 */
+            schemaVersion: number;
         };
         RuntimeWorkflowSource_orafo_internal_harness_MethodResultV1: {
             key: string;
@@ -139454,6 +142002,7 @@ export interface components {
             id: string;
             inputs?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Variable"][] | null;
             instructions: string;
+            learningEvidenceRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_MethodLearningEvidenceRef"] | null;
             outputs: string[] | null;
             requiredInputs: string[] | null;
             status: string;
@@ -139651,6 +142200,7 @@ export interface components {
             scriptRefId: string;
             /** Format: int64 */
             scriptRevision: number;
+            storySeriesContext?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_DramaStorySeriesContext"] | null;
             storyStateContext?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_dramaStoryContext"] | null;
         };
         RuntimeWorkflowSource_orafo_internal_harness_dramaReadCoverage: {
@@ -141126,6 +143676,12 @@ export interface components {
                         unit?: string;
                     }[] | null;
                     instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
                     outputs: string[] | null;
                     requiredInputs: string[] | null;
                     status: string;
@@ -144403,6 +146959,1991 @@ export interface components {
         SetMemeAutomation: {
             enabled: boolean;
         };
+        SkillAuthoringOperation: {
+            actorId: string;
+            copy?: {
+                expectedAbsent: boolean;
+                id: string;
+                source: {
+                    definitionSha256: string;
+                    id: string;
+                    namespace: string;
+                    projectId?: string;
+                    status: string;
+                    version: string;
+                };
+                status: string;
+                version: string;
+            } | null;
+            kind: string;
+            operationId: string;
+            previewDigest?: string;
+            projectId: string;
+            save?: {
+                expectedAbsent: boolean;
+                learningEvidence?: {
+                    authorId: string;
+                    branchId: string;
+                    deidentifiedConfirmed: boolean;
+                    projectId: string;
+                    reuseRightsConfirmed: boolean;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    scope: string;
+                    sources: {
+                        artifactId?: string;
+                        definitionRef: {
+                            digest: string;
+                            id: string;
+                            kind: string;
+                            /** Format: int64 */
+                            revision: number;
+                        };
+                        evaluationId: string;
+                        /** Format: int64 */
+                        generation: number;
+                        inputDigest: string;
+                        runId: string;
+                        sourceDigest: string;
+                        taskId: string;
+                    }[];
+                } | null;
+                skill: {
+                    capabilities: string[];
+                    checks: string[];
+                    description: string;
+                    domainExecution?: {
+                        character?: {
+                            adapter: string;
+                            imageContext?: string;
+                            imageSize: string;
+                            kind: string;
+                            /** Format: int64 */
+                            maxDirections: number;
+                            /** Format: int64 */
+                            maxViews: number;
+                            /** Format: int64 */
+                            minViews: number;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            stages: {
+                                dependsOn: string[];
+                                id: string;
+                                output: string;
+                                requiresReview: boolean;
+                                title: string;
+                            }[];
+                        } | null;
+                        comic?: {
+                            adapter: string;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
+                        interview?: {
+                            adapter: string;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
+                        kind: string;
+                        longVideo?: {
+                            adapter: string;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
+                        narration?: {
+                            adapter: string;
+                            kind: string;
+                            /** Format: int64 */
+                            maxSentences: number;
+                            /** Format: int64 */
+                            maxSourceMilliseconds: number;
+                            outputKind: string;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            stages: {
+                                dependsOn: string[];
+                                id: string;
+                                output: string;
+                                requiresReview: boolean;
+                                title: string;
+                            }[];
+                        } | null;
+                        productVisual?: {
+                            adapter: string;
+                            compiler: string;
+                            imageSize: string;
+                            kind: string;
+                            /** Format: int64 */
+                            maxDirections: number;
+                            /** Format: int64 */
+                            maxRedoImages: number;
+                            outputSizes: string[];
+                            rendererProfileDigest: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
+                        referenceVideo?: {
+                            adapter: string;
+                            kind: string;
+                            /** Format: int64 */
+                            maxRangeSeconds: number;
+                            /** Format: int64 */
+                            maxSegments: number;
+                            /** Format: int64 */
+                            maxWallSeconds: number;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            soundMapping: string;
+                        } | null;
+                        research?: {
+                            adapter: string;
+                            kind: string;
+                            /** Format: int64 */
+                            maxSections: number;
+                            /** Format: int64 */
+                            maxSources: number;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            stages: {
+                                dependsOn: string[];
+                                id: string;
+                                output: string;
+                                requiresReview: boolean;
+                                title: string;
+                            }[];
+                        } | null;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        seriesAdaptation?: {
+                            adapter: string;
+                            kind: string;
+                            /** Format: int64 */
+                            maxSourceMilliseconds: number;
+                            /** Format: int64 */
+                            maxVariants: number;
+                            outputKind: string;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            stages: {
+                                dependsOn: string[];
+                                id: string;
+                                output: string;
+                                requiresReview: boolean;
+                                title: string;
+                            }[];
+                        } | null;
+                        story?: {
+                            adapter: string;
+                            ideaContext?: string;
+                            imageContext?: string;
+                            kind: string;
+                            /** Format: int64 */
+                            maxShots: number;
+                            packageSHA256: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            stages: {
+                                dependsOn: string[];
+                                id: string;
+                                output: string;
+                                requiresReview: boolean;
+                                title: string;
+                            }[];
+                        } | null;
+                    } | null;
+                    examples?: {
+                        bindings: {
+                            [key: string]: {
+                                locked: boolean;
+                                /** Format: int64 */
+                                revision: number;
+                                source: string;
+                                unit?: string;
+                                value: unknown;
+                            };
+                        };
+                        expectValid: boolean;
+                        goal: string;
+                        name: string;
+                    }[];
+                    execution?: {
+                        kind: string;
+                        results: {
+                            key: string;
+                            output: string;
+                            stageId: string;
+                        }[];
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            budget: {
+                                /** Format: int64 */
+                                maxAudio: number;
+                                /** Format: int64 */
+                                maxDurationSeconds: number;
+                                /** Format: int64 */
+                                maxImages: number;
+                                /** Format: int64 */
+                                maxOutputTokens: number;
+                                /** Format: int64 */
+                                maxSteps: number;
+                                /** Format: int64 */
+                                maxVideos: number;
+                            };
+                            dependsOn: string[];
+                            id: string;
+                            imageContext?: string;
+                            instructions: string;
+                            output: string;
+                            recipe: string;
+                            requiresReview: boolean;
+                            roleId: string;
+                            /** Format: int64 */
+                            roleRevision: number;
+                            size?: string;
+                            target: string;
+                            textInputs: {
+                                output: string;
+                                stageId: string;
+                            }[];
+                            title: string;
+                        }[];
+                        targets: {
+                            allowedObjectTypes: string[];
+                            key: string;
+                        }[];
+                    } | null;
+                    id: string;
+                    inputs?: {
+                        default?: {
+                            locked: boolean;
+                            /** Format: int64 */
+                            revision: number;
+                            source: string;
+                            unit?: string;
+                            value: unknown;
+                        } | null;
+                        enum?: string[];
+                        label?: string;
+                        name: string;
+                        required: boolean;
+                        schema?: {
+                            additionalFields?: boolean;
+                            allowEmpty?: boolean;
+                            enum?: string[];
+                            /** @description Recursive source structure; preserved in the immutable runtime snapshot. */
+                            items?: {
+                                [key: string]: unknown;
+                            };
+                            /** Format: int64 */
+                            maxItems?: number;
+                            maximum?: number | null;
+                            minimum?: number | null;
+                            properties?: {
+                                [key: string]: {
+                                    [key: string]: unknown;
+                                };
+                            };
+                            required?: boolean;
+                            type: string;
+                            unit?: string;
+                        } | null;
+                        type: string;
+                        unit?: string;
+                    }[];
+                    instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    outputs: string[];
+                    requiredInputs: string[];
+                    status: string;
+                    steps?: {
+                        dependsOn: string[];
+                        id: string;
+                        kind: string;
+                        required: boolean;
+                        title: string;
+                    }[];
+                    title: string;
+                    tools: string[];
+                    verification: string;
+                    version: string;
+                    whenNotToUse: string[];
+                };
+            } | null;
+            /** Format: int64 */
+            schemaVersion: number;
+            status?: {
+                expectedDefinitionSha256: string;
+                expectedStatus: string;
+                id: string;
+                status: string;
+                version: string;
+            } | null;
+            workspaceId: string;
+        };
+        SkillAuthoringPreview: {
+            beforeStatus: string;
+            blockers: string[];
+            canonicalRequest: string;
+            digest: string;
+            learningCheck?: {
+                evidenceDigest: string;
+                /** Format: int64 */
+                sourceCount: number;
+                validationDigest: string;
+                verification: string;
+            } | null;
+            operation: {
+                actorId: string;
+                copy?: {
+                    expectedAbsent: boolean;
+                    id: string;
+                    source: {
+                        definitionSha256: string;
+                        id: string;
+                        namespace: string;
+                        projectId?: string;
+                        status: string;
+                        version: string;
+                    };
+                    status: string;
+                    version: string;
+                } | null;
+                kind: string;
+                operationId: string;
+                previewDigest?: string;
+                projectId: string;
+                save?: {
+                    expectedAbsent: boolean;
+                    learningEvidence?: {
+                        authorId: string;
+                        branchId: string;
+                        deidentifiedConfirmed: boolean;
+                        projectId: string;
+                        reuseRightsConfirmed: boolean;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        scope: string;
+                        sources: {
+                            artifactId?: string;
+                            definitionRef: {
+                                digest: string;
+                                id: string;
+                                kind: string;
+                                /** Format: int64 */
+                                revision: number;
+                            };
+                            evaluationId: string;
+                            /** Format: int64 */
+                            generation: number;
+                            inputDigest: string;
+                            runId: string;
+                            sourceDigest: string;
+                            taskId: string;
+                        }[];
+                    } | null;
+                    skill: {
+                        capabilities: string[];
+                        checks: string[];
+                        description: string;
+                        domainExecution?: {
+                            character?: {
+                                adapter: string;
+                                imageContext?: string;
+                                imageSize: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxDirections: number;
+                                /** Format: int64 */
+                                maxViews: number;
+                                /** Format: int64 */
+                                minViews: number;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            comic?: {
+                                adapter: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            interview?: {
+                                adapter: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            kind: string;
+                            longVideo?: {
+                                adapter: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            narration?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxSentences: number;
+                                /** Format: int64 */
+                                maxSourceMilliseconds: number;
+                                outputKind: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            productVisual?: {
+                                adapter: string;
+                                compiler: string;
+                                imageSize: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxDirections: number;
+                                /** Format: int64 */
+                                maxRedoImages: number;
+                                outputSizes: string[];
+                                rendererProfileDigest: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            referenceVideo?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxRangeSeconds: number;
+                                /** Format: int64 */
+                                maxSegments: number;
+                                /** Format: int64 */
+                                maxWallSeconds: number;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                soundMapping: string;
+                            } | null;
+                            research?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxSections: number;
+                                /** Format: int64 */
+                                maxSources: number;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            seriesAdaptation?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxSourceMilliseconds: number;
+                                /** Format: int64 */
+                                maxVariants: number;
+                                outputKind: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            story?: {
+                                adapter: string;
+                                ideaContext?: string;
+                                imageContext?: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxShots: number;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                        } | null;
+                        examples?: {
+                            bindings: {
+                                [key: string]: {
+                                    locked: boolean;
+                                    /** Format: int64 */
+                                    revision: number;
+                                    source: string;
+                                    unit?: string;
+                                    value: unknown;
+                                };
+                            };
+                            expectValid: boolean;
+                            goal: string;
+                            name: string;
+                        }[];
+                        execution?: {
+                            kind: string;
+                            results: {
+                                key: string;
+                                output: string;
+                                stageId: string;
+                            }[];
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            stages: {
+                                budget: {
+                                    /** Format: int64 */
+                                    maxAudio: number;
+                                    /** Format: int64 */
+                                    maxDurationSeconds: number;
+                                    /** Format: int64 */
+                                    maxImages: number;
+                                    /** Format: int64 */
+                                    maxOutputTokens: number;
+                                    /** Format: int64 */
+                                    maxSteps: number;
+                                    /** Format: int64 */
+                                    maxVideos: number;
+                                };
+                                dependsOn: string[];
+                                id: string;
+                                imageContext?: string;
+                                instructions: string;
+                                output: string;
+                                recipe: string;
+                                requiresReview: boolean;
+                                roleId: string;
+                                /** Format: int64 */
+                                roleRevision: number;
+                                size?: string;
+                                target: string;
+                                textInputs: {
+                                    output: string;
+                                    stageId: string;
+                                }[];
+                                title: string;
+                            }[];
+                            targets: {
+                                allowedObjectTypes: string[];
+                                key: string;
+                            }[];
+                        } | null;
+                        id: string;
+                        inputs?: {
+                            default?: {
+                                locked: boolean;
+                                /** Format: int64 */
+                                revision: number;
+                                source: string;
+                                unit?: string;
+                                value: unknown;
+                            } | null;
+                            enum?: string[];
+                            label?: string;
+                            name: string;
+                            required: boolean;
+                            schema?: {
+                                additionalFields?: boolean;
+                                allowEmpty?: boolean;
+                                enum?: string[];
+                                /** @description Recursive source structure; preserved in the immutable runtime snapshot. */
+                                items?: {
+                                    [key: string]: unknown;
+                                };
+                                /** Format: int64 */
+                                maxItems?: number;
+                                maximum?: number | null;
+                                minimum?: number | null;
+                                properties?: {
+                                    [key: string]: {
+                                        [key: string]: unknown;
+                                    };
+                                };
+                                required?: boolean;
+                                type: string;
+                                unit?: string;
+                            } | null;
+                            type: string;
+                            unit?: string;
+                        }[];
+                        instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
+                        outputs: string[];
+                        requiredInputs: string[];
+                        status: string;
+                        steps?: {
+                            dependsOn: string[];
+                            id: string;
+                            kind: string;
+                            required: boolean;
+                            title: string;
+                        }[];
+                        title: string;
+                        tools: string[];
+                        verification: string;
+                        version: string;
+                        whenNotToUse: string[];
+                    };
+                } | null;
+                /** Format: int64 */
+                schemaVersion: number;
+                status?: {
+                    expectedDefinitionSha256: string;
+                    expectedStatus: string;
+                    id: string;
+                    status: string;
+                    version: string;
+                } | null;
+                workspaceId: string;
+            };
+            ready: boolean;
+            /** Format: int64 */
+            schemaVersion: number;
+            skill: {
+                capabilities: string[];
+                checks: string[];
+                description: string;
+                domainExecution?: {
+                    character?: {
+                        adapter: string;
+                        imageContext?: string;
+                        imageSize: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxDirections: number;
+                        /** Format: int64 */
+                        maxViews: number;
+                        /** Format: int64 */
+                        minViews: number;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    comic?: {
+                        adapter: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    interview?: {
+                        adapter: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    kind: string;
+                    longVideo?: {
+                        adapter: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    narration?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxSentences: number;
+                        /** Format: int64 */
+                        maxSourceMilliseconds: number;
+                        outputKind: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    productVisual?: {
+                        adapter: string;
+                        compiler: string;
+                        imageSize: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxDirections: number;
+                        /** Format: int64 */
+                        maxRedoImages: number;
+                        outputSizes: string[];
+                        rendererProfileDigest: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    referenceVideo?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxRangeSeconds: number;
+                        /** Format: int64 */
+                        maxSegments: number;
+                        /** Format: int64 */
+                        maxWallSeconds: number;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        soundMapping: string;
+                    } | null;
+                    research?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxSections: number;
+                        /** Format: int64 */
+                        maxSources: number;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    seriesAdaptation?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxSourceMilliseconds: number;
+                        /** Format: int64 */
+                        maxVariants: number;
+                        outputKind: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    story?: {
+                        adapter: string;
+                        ideaContext?: string;
+                        imageContext?: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxShots: number;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                } | null;
+                examples?: {
+                    bindings: {
+                        [key: string]: {
+                            locked: boolean;
+                            /** Format: int64 */
+                            revision: number;
+                            source: string;
+                            unit?: string;
+                            value: unknown;
+                        };
+                    };
+                    expectValid: boolean;
+                    goal: string;
+                    name: string;
+                }[];
+                execution?: {
+                    kind: string;
+                    results: {
+                        key: string;
+                        output: string;
+                        stageId: string;
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    stages: {
+                        budget: {
+                            /** Format: int64 */
+                            maxAudio: number;
+                            /** Format: int64 */
+                            maxDurationSeconds: number;
+                            /** Format: int64 */
+                            maxImages: number;
+                            /** Format: int64 */
+                            maxOutputTokens: number;
+                            /** Format: int64 */
+                            maxSteps: number;
+                            /** Format: int64 */
+                            maxVideos: number;
+                        };
+                        dependsOn: string[];
+                        id: string;
+                        imageContext?: string;
+                        instructions: string;
+                        output: string;
+                        recipe: string;
+                        requiresReview: boolean;
+                        roleId: string;
+                        /** Format: int64 */
+                        roleRevision: number;
+                        size?: string;
+                        target: string;
+                        textInputs: {
+                            output: string;
+                            stageId: string;
+                        }[];
+                        title: string;
+                    }[];
+                    targets: {
+                        allowedObjectTypes: string[];
+                        key: string;
+                    }[];
+                } | null;
+                id: string;
+                inputs?: {
+                    default?: {
+                        locked: boolean;
+                        /** Format: int64 */
+                        revision: number;
+                        source: string;
+                        unit?: string;
+                        value: unknown;
+                    } | null;
+                    enum?: string[];
+                    label?: string;
+                    name: string;
+                    required: boolean;
+                    schema?: {
+                        additionalFields?: boolean;
+                        allowEmpty?: boolean;
+                        enum?: string[];
+                        /** @description Recursive source structure; preserved in the immutable runtime snapshot. */
+                        items?: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: int64 */
+                        maxItems?: number;
+                        maximum?: number | null;
+                        minimum?: number | null;
+                        properties?: {
+                            [key: string]: {
+                                [key: string]: unknown;
+                            };
+                        };
+                        required?: boolean;
+                        type: string;
+                        unit?: string;
+                    } | null;
+                    type: string;
+                    unit?: string;
+                }[];
+                instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
+                outputs: string[];
+                requiredInputs: string[];
+                status: string;
+                steps?: {
+                    dependsOn: string[];
+                    id: string;
+                    kind: string;
+                    required: boolean;
+                    title: string;
+                }[];
+                title: string;
+                tools: string[];
+                verification: string;
+                version: string;
+                whenNotToUse: string[];
+            };
+            source: {
+                definitionSha256: string;
+                id: string;
+                namespace: string;
+                projectId?: string;
+                status: string;
+                version: string;
+            } | null;
+            validation: {
+                checks: {
+                    message: string;
+                    name: string;
+                    passed: boolean;
+                }[];
+                missingCapabilities: string[];
+                /** Format: int64 */
+                providerCalls: number;
+                valid: boolean;
+                verification: string;
+            } | null;
+        };
+        SkillAuthoringReceipt: {
+            canonicalRequest: string;
+            request: {
+                actorId: string;
+                copy?: {
+                    expectedAbsent: boolean;
+                    id: string;
+                    source: {
+                        definitionSha256: string;
+                        id: string;
+                        namespace: string;
+                        projectId?: string;
+                        status: string;
+                        version: string;
+                    };
+                    status: string;
+                    version: string;
+                } | null;
+                kind: string;
+                operationId: string;
+                previewDigest?: string;
+                projectId: string;
+                save?: {
+                    expectedAbsent: boolean;
+                    learningEvidence?: {
+                        authorId: string;
+                        branchId: string;
+                        deidentifiedConfirmed: boolean;
+                        projectId: string;
+                        reuseRightsConfirmed: boolean;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        scope: string;
+                        sources: {
+                            artifactId?: string;
+                            definitionRef: {
+                                digest: string;
+                                id: string;
+                                kind: string;
+                                /** Format: int64 */
+                                revision: number;
+                            };
+                            evaluationId: string;
+                            /** Format: int64 */
+                            generation: number;
+                            inputDigest: string;
+                            runId: string;
+                            sourceDigest: string;
+                            taskId: string;
+                        }[];
+                    } | null;
+                    skill: {
+                        capabilities: string[];
+                        checks: string[];
+                        description: string;
+                        domainExecution?: {
+                            character?: {
+                                adapter: string;
+                                imageContext?: string;
+                                imageSize: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxDirections: number;
+                                /** Format: int64 */
+                                maxViews: number;
+                                /** Format: int64 */
+                                minViews: number;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            comic?: {
+                                adapter: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            interview?: {
+                                adapter: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            kind: string;
+                            longVideo?: {
+                                adapter: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            narration?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxSentences: number;
+                                /** Format: int64 */
+                                maxSourceMilliseconds: number;
+                                outputKind: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            productVisual?: {
+                                adapter: string;
+                                compiler: string;
+                                imageSize: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxDirections: number;
+                                /** Format: int64 */
+                                maxRedoImages: number;
+                                outputSizes: string[];
+                                rendererProfileDigest: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            referenceVideo?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxRangeSeconds: number;
+                                /** Format: int64 */
+                                maxSegments: number;
+                                /** Format: int64 */
+                                maxWallSeconds: number;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                soundMapping: string;
+                            } | null;
+                            research?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxSections: number;
+                                /** Format: int64 */
+                                maxSources: number;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            seriesAdaptation?: {
+                                adapter: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxSourceMilliseconds: number;
+                                /** Format: int64 */
+                                maxVariants: number;
+                                outputKind: string;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                            story?: {
+                                adapter: string;
+                                ideaContext?: string;
+                                imageContext?: string;
+                                kind: string;
+                                /** Format: int64 */
+                                maxShots: number;
+                                packageSHA256: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    dependsOn: string[];
+                                    id: string;
+                                    output: string;
+                                    requiresReview: boolean;
+                                    title: string;
+                                }[];
+                            } | null;
+                        } | null;
+                        examples?: {
+                            bindings: {
+                                [key: string]: {
+                                    locked: boolean;
+                                    /** Format: int64 */
+                                    revision: number;
+                                    source: string;
+                                    unit?: string;
+                                    value: unknown;
+                                };
+                            };
+                            expectValid: boolean;
+                            goal: string;
+                            name: string;
+                        }[];
+                        execution?: {
+                            kind: string;
+                            results: {
+                                key: string;
+                                output: string;
+                                stageId: string;
+                            }[];
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            stages: {
+                                budget: {
+                                    /** Format: int64 */
+                                    maxAudio: number;
+                                    /** Format: int64 */
+                                    maxDurationSeconds: number;
+                                    /** Format: int64 */
+                                    maxImages: number;
+                                    /** Format: int64 */
+                                    maxOutputTokens: number;
+                                    /** Format: int64 */
+                                    maxSteps: number;
+                                    /** Format: int64 */
+                                    maxVideos: number;
+                                };
+                                dependsOn: string[];
+                                id: string;
+                                imageContext?: string;
+                                instructions: string;
+                                output: string;
+                                recipe: string;
+                                requiresReview: boolean;
+                                roleId: string;
+                                /** Format: int64 */
+                                roleRevision: number;
+                                size?: string;
+                                target: string;
+                                textInputs: {
+                                    output: string;
+                                    stageId: string;
+                                }[];
+                                title: string;
+                            }[];
+                            targets: {
+                                allowedObjectTypes: string[];
+                                key: string;
+                            }[];
+                        } | null;
+                        id: string;
+                        inputs?: {
+                            default?: {
+                                locked: boolean;
+                                /** Format: int64 */
+                                revision: number;
+                                source: string;
+                                unit?: string;
+                                value: unknown;
+                            } | null;
+                            enum?: string[];
+                            label?: string;
+                            name: string;
+                            required: boolean;
+                            schema?: {
+                                additionalFields?: boolean;
+                                allowEmpty?: boolean;
+                                enum?: string[];
+                                /** @description Recursive source structure; preserved in the immutable runtime snapshot. */
+                                items?: {
+                                    [key: string]: unknown;
+                                };
+                                /** Format: int64 */
+                                maxItems?: number;
+                                maximum?: number | null;
+                                minimum?: number | null;
+                                properties?: {
+                                    [key: string]: {
+                                        [key: string]: unknown;
+                                    };
+                                };
+                                required?: boolean;
+                                type: string;
+                                unit?: string;
+                            } | null;
+                            type: string;
+                            unit?: string;
+                        }[];
+                        instructions: string;
+                        learningEvidenceRef?: {
+                            digest: string;
+                            operationId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                        } | null;
+                        outputs: string[];
+                        requiredInputs: string[];
+                        status: string;
+                        steps?: {
+                            dependsOn: string[];
+                            id: string;
+                            kind: string;
+                            required: boolean;
+                            title: string;
+                        }[];
+                        title: string;
+                        tools: string[];
+                        verification: string;
+                        version: string;
+                        whenNotToUse: string[];
+                    };
+                } | null;
+                /** Format: int64 */
+                schemaVersion: number;
+                status?: {
+                    expectedDefinitionSha256: string;
+                    expectedStatus: string;
+                    id: string;
+                    status: string;
+                    version: string;
+                } | null;
+                workspaceId: string;
+            };
+            requestHash: string;
+            result: {
+                beforeStatus: string;
+                /** Format: date-time */
+                createdAt: string;
+                kind: string;
+                operationId: string;
+                source: {
+                    definitionSha256: string;
+                    id: string;
+                    namespace: string;
+                    projectId?: string;
+                    status: string;
+                    version: string;
+                } | null;
+                version: {
+                    definitionSha256: string;
+                    id: string;
+                    status: string;
+                    version: string;
+                };
+            };
+            /** Format: int64 */
+            schemaVersion: number;
+        };
+        SkillAuthoringReceiptPage: {
+            items: {
+                canonicalRequest: string;
+                request: {
+                    actorId: string;
+                    copy?: {
+                        expectedAbsent: boolean;
+                        id: string;
+                        source: {
+                            definitionSha256: string;
+                            id: string;
+                            namespace: string;
+                            projectId?: string;
+                            status: string;
+                            version: string;
+                        };
+                        status: string;
+                        version: string;
+                    } | null;
+                    kind: string;
+                    operationId: string;
+                    previewDigest?: string;
+                    projectId: string;
+                    save?: {
+                        expectedAbsent: boolean;
+                        learningEvidence?: {
+                            authorId: string;
+                            branchId: string;
+                            deidentifiedConfirmed: boolean;
+                            projectId: string;
+                            reuseRightsConfirmed: boolean;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            scope: string;
+                            sources: {
+                                artifactId?: string;
+                                definitionRef: {
+                                    digest: string;
+                                    id: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    revision: number;
+                                };
+                                evaluationId: string;
+                                /** Format: int64 */
+                                generation: number;
+                                inputDigest: string;
+                                runId: string;
+                                sourceDigest: string;
+                                taskId: string;
+                            }[];
+                        } | null;
+                        skill: {
+                            capabilities: string[];
+                            checks: string[];
+                            description: string;
+                            domainExecution?: {
+                                character?: {
+                                    adapter: string;
+                                    imageContext?: string;
+                                    imageSize: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    maxDirections: number;
+                                    /** Format: int64 */
+                                    maxViews: number;
+                                    /** Format: int64 */
+                                    minViews: number;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                    stages: {
+                                        dependsOn: string[];
+                                        id: string;
+                                        output: string;
+                                        requiresReview: boolean;
+                                        title: string;
+                                    }[];
+                                } | null;
+                                comic?: {
+                                    adapter: string;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
+                                interview?: {
+                                    adapter: string;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
+                                kind: string;
+                                longVideo?: {
+                                    adapter: string;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
+                                narration?: {
+                                    adapter: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    maxSentences: number;
+                                    /** Format: int64 */
+                                    maxSourceMilliseconds: number;
+                                    outputKind: string;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                    stages: {
+                                        dependsOn: string[];
+                                        id: string;
+                                        output: string;
+                                        requiresReview: boolean;
+                                        title: string;
+                                    }[];
+                                } | null;
+                                productVisual?: {
+                                    adapter: string;
+                                    compiler: string;
+                                    imageSize: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    maxDirections: number;
+                                    /** Format: int64 */
+                                    maxRedoImages: number;
+                                    outputSizes: string[];
+                                    rendererProfileDigest: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                } | null;
+                                referenceVideo?: {
+                                    adapter: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    maxRangeSeconds: number;
+                                    /** Format: int64 */
+                                    maxSegments: number;
+                                    /** Format: int64 */
+                                    maxWallSeconds: number;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                    soundMapping: string;
+                                } | null;
+                                research?: {
+                                    adapter: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    maxSections: number;
+                                    /** Format: int64 */
+                                    maxSources: number;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                    stages: {
+                                        dependsOn: string[];
+                                        id: string;
+                                        output: string;
+                                        requiresReview: boolean;
+                                        title: string;
+                                    }[];
+                                } | null;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                seriesAdaptation?: {
+                                    adapter: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    maxSourceMilliseconds: number;
+                                    /** Format: int64 */
+                                    maxVariants: number;
+                                    outputKind: string;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                    stages: {
+                                        dependsOn: string[];
+                                        id: string;
+                                        output: string;
+                                        requiresReview: boolean;
+                                        title: string;
+                                    }[];
+                                } | null;
+                                story?: {
+                                    adapter: string;
+                                    ideaContext?: string;
+                                    imageContext?: string;
+                                    kind: string;
+                                    /** Format: int64 */
+                                    maxShots: number;
+                                    packageSHA256: string;
+                                    /** Format: int64 */
+                                    schemaVersion: number;
+                                    stages: {
+                                        dependsOn: string[];
+                                        id: string;
+                                        output: string;
+                                        requiresReview: boolean;
+                                        title: string;
+                                    }[];
+                                } | null;
+                            } | null;
+                            examples?: {
+                                bindings: {
+                                    [key: string]: {
+                                        locked: boolean;
+                                        /** Format: int64 */
+                                        revision: number;
+                                        source: string;
+                                        unit?: string;
+                                        value: unknown;
+                                    };
+                                };
+                                expectValid: boolean;
+                                goal: string;
+                                name: string;
+                            }[];
+                            execution?: {
+                                kind: string;
+                                results: {
+                                    key: string;
+                                    output: string;
+                                    stageId: string;
+                                }[];
+                                /** Format: int64 */
+                                schemaVersion: number;
+                                stages: {
+                                    budget: {
+                                        /** Format: int64 */
+                                        maxAudio: number;
+                                        /** Format: int64 */
+                                        maxDurationSeconds: number;
+                                        /** Format: int64 */
+                                        maxImages: number;
+                                        /** Format: int64 */
+                                        maxOutputTokens: number;
+                                        /** Format: int64 */
+                                        maxSteps: number;
+                                        /** Format: int64 */
+                                        maxVideos: number;
+                                    };
+                                    dependsOn: string[];
+                                    id: string;
+                                    imageContext?: string;
+                                    instructions: string;
+                                    output: string;
+                                    recipe: string;
+                                    requiresReview: boolean;
+                                    roleId: string;
+                                    /** Format: int64 */
+                                    roleRevision: number;
+                                    size?: string;
+                                    target: string;
+                                    textInputs: {
+                                        output: string;
+                                        stageId: string;
+                                    }[];
+                                    title: string;
+                                }[];
+                                targets: {
+                                    allowedObjectTypes: string[];
+                                    key: string;
+                                }[];
+                            } | null;
+                            id: string;
+                            inputs?: {
+                                default?: {
+                                    locked: boolean;
+                                    /** Format: int64 */
+                                    revision: number;
+                                    source: string;
+                                    unit?: string;
+                                    value: unknown;
+                                } | null;
+                                enum?: string[];
+                                label?: string;
+                                name: string;
+                                required: boolean;
+                                schema?: {
+                                    additionalFields?: boolean;
+                                    allowEmpty?: boolean;
+                                    enum?: string[];
+                                    /** @description Recursive source structure; preserved in the immutable runtime snapshot. */
+                                    items?: {
+                                        [key: string]: unknown;
+                                    };
+                                    /** Format: int64 */
+                                    maxItems?: number;
+                                    maximum?: number | null;
+                                    minimum?: number | null;
+                                    properties?: {
+                                        [key: string]: {
+                                            [key: string]: unknown;
+                                        };
+                                    };
+                                    required?: boolean;
+                                    type: string;
+                                    unit?: string;
+                                } | null;
+                                type: string;
+                                unit?: string;
+                            }[];
+                            instructions: string;
+                            learningEvidenceRef?: {
+                                digest: string;
+                                operationId: string;
+                                /** Format: int64 */
+                                schemaVersion: number;
+                            } | null;
+                            outputs: string[];
+                            requiredInputs: string[];
+                            status: string;
+                            steps?: {
+                                dependsOn: string[];
+                                id: string;
+                                kind: string;
+                                required: boolean;
+                                title: string;
+                            }[];
+                            title: string;
+                            tools: string[];
+                            verification: string;
+                            version: string;
+                            whenNotToUse: string[];
+                        };
+                    } | null;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    status?: {
+                        expectedDefinitionSha256: string;
+                        expectedStatus: string;
+                        id: string;
+                        status: string;
+                        version: string;
+                    } | null;
+                    workspaceId: string;
+                };
+                requestHash: string;
+                result: {
+                    beforeStatus: string;
+                    /** Format: date-time */
+                    createdAt: string;
+                    kind: string;
+                    operationId: string;
+                    source: {
+                        definitionSha256: string;
+                        id: string;
+                        namespace: string;
+                        projectId?: string;
+                        status: string;
+                        version: string;
+                    } | null;
+                    version: {
+                        definitionSha256: string;
+                        id: string;
+                        status: string;
+                        version: string;
+                    };
+                };
+                /** Format: int64 */
+                schemaVersion: number;
+            }[];
+            nextCursor: string;
+        };
+        SkillAuthoringSourceView: {
+            pin: {
+                definitionSha256: string;
+                id: string;
+                namespace: string;
+                projectId?: string;
+                status: string;
+                version: string;
+            };
+            skill: {
+                capabilities: string[];
+                checks: string[];
+                description: string;
+                domainExecution?: {
+                    character?: {
+                        adapter: string;
+                        imageContext?: string;
+                        imageSize: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxDirections: number;
+                        /** Format: int64 */
+                        maxViews: number;
+                        /** Format: int64 */
+                        minViews: number;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    comic?: {
+                        adapter: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    interview?: {
+                        adapter: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    kind: string;
+                    longVideo?: {
+                        adapter: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    narration?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxSentences: number;
+                        /** Format: int64 */
+                        maxSourceMilliseconds: number;
+                        outputKind: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    productVisual?: {
+                        adapter: string;
+                        compiler: string;
+                        imageSize: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxDirections: number;
+                        /** Format: int64 */
+                        maxRedoImages: number;
+                        outputSizes: string[];
+                        rendererProfileDigest: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    referenceVideo?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxRangeSeconds: number;
+                        /** Format: int64 */
+                        maxSegments: number;
+                        /** Format: int64 */
+                        maxWallSeconds: number;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        soundMapping: string;
+                    } | null;
+                    research?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxSections: number;
+                        /** Format: int64 */
+                        maxSources: number;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    seriesAdaptation?: {
+                        adapter: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxSourceMilliseconds: number;
+                        /** Format: int64 */
+                        maxVariants: number;
+                        outputKind: string;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                    story?: {
+                        adapter: string;
+                        ideaContext?: string;
+                        imageContext?: string;
+                        kind: string;
+                        /** Format: int64 */
+                        maxShots: number;
+                        packageSHA256: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        stages: {
+                            dependsOn: string[];
+                            id: string;
+                            output: string;
+                            requiresReview: boolean;
+                            title: string;
+                        }[];
+                    } | null;
+                } | null;
+                examples?: {
+                    bindings: {
+                        [key: string]: {
+                            locked: boolean;
+                            /** Format: int64 */
+                            revision: number;
+                            source: string;
+                            unit?: string;
+                            value: unknown;
+                        };
+                    };
+                    expectValid: boolean;
+                    goal: string;
+                    name: string;
+                }[];
+                execution?: {
+                    kind: string;
+                    results: {
+                        key: string;
+                        output: string;
+                        stageId: string;
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    stages: {
+                        budget: {
+                            /** Format: int64 */
+                            maxAudio: number;
+                            /** Format: int64 */
+                            maxDurationSeconds: number;
+                            /** Format: int64 */
+                            maxImages: number;
+                            /** Format: int64 */
+                            maxOutputTokens: number;
+                            /** Format: int64 */
+                            maxSteps: number;
+                            /** Format: int64 */
+                            maxVideos: number;
+                        };
+                        dependsOn: string[];
+                        id: string;
+                        imageContext?: string;
+                        instructions: string;
+                        output: string;
+                        recipe: string;
+                        requiresReview: boolean;
+                        roleId: string;
+                        /** Format: int64 */
+                        roleRevision: number;
+                        size?: string;
+                        target: string;
+                        textInputs: {
+                            output: string;
+                            stageId: string;
+                        }[];
+                        title: string;
+                    }[];
+                    targets: {
+                        allowedObjectTypes: string[];
+                        key: string;
+                    }[];
+                } | null;
+                id: string;
+                inputs?: {
+                    default?: {
+                        locked: boolean;
+                        /** Format: int64 */
+                        revision: number;
+                        source: string;
+                        unit?: string;
+                        value: unknown;
+                    } | null;
+                    enum?: string[];
+                    label?: string;
+                    name: string;
+                    required: boolean;
+                    schema?: {
+                        additionalFields?: boolean;
+                        allowEmpty?: boolean;
+                        enum?: string[];
+                        /** @description Recursive source structure; preserved in the immutable runtime snapshot. */
+                        items?: {
+                            [key: string]: unknown;
+                        };
+                        /** Format: int64 */
+                        maxItems?: number;
+                        maximum?: number | null;
+                        minimum?: number | null;
+                        properties?: {
+                            [key: string]: {
+                                [key: string]: unknown;
+                            };
+                        };
+                        required?: boolean;
+                        type: string;
+                        unit?: string;
+                    } | null;
+                    type: string;
+                    unit?: string;
+                }[];
+                instructions: string;
+                learningEvidenceRef?: {
+                    digest: string;
+                    operationId: string;
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
+                outputs: string[];
+                requiredInputs: string[];
+                status: string;
+                steps?: {
+                    dependsOn: string[];
+                    id: string;
+                    kind: string;
+                    required: boolean;
+                    title: string;
+                }[];
+                title: string;
+                tools: string[];
+                verification: string;
+                version: string;
+                whenNotToUse: string[];
+            };
+        };
         SkillInvocationAdmissionV1: {
             canonicalRequest: string;
             /** @constant */
@@ -145089,6 +149630,12 @@ export interface components {
                         unit?: string;
                     }[] | null;
                     instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
                     outputs: string[] | null;
                     requiredInputs: string[] | null;
                     status: string;
@@ -145692,6 +150239,15 @@ export interface components {
             transcripts?: {
                 [key: string]: unknown;
             }[];
+        };
+        SpecialtyProfileRef: {
+            digest: string;
+            /** @enum {string} */
+            id: "continuity/canon_epistemic" | "edit_delivery/delivery_technical" | "final_qc/capability_evaluation";
+            /** @enum {string} */
+            kind: "specialty_profile";
+            /** @constant */
+            revision: 1;
         };
         SpeechRevisionTarget: {
             /** Format: uuid */
@@ -147534,6 +152090,12 @@ export interface components {
                         unit?: string;
                     }[] | null;
                     instructions: string;
+                    learningEvidenceRef?: {
+                        digest: string;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
                     outputs: string[] | null;
                     requiredInputs: string[] | null;
                     status: string;
@@ -149608,6 +154170,840 @@ export interface components {
             images: components["schemas"]["StoryReferenceImageV1"][];
             /** @constant */
             schemaVersion: 1;
+        };
+        StorySeries: {
+            debts: {
+                disposition: string;
+                id: string;
+                obligation: {
+                    memberId: string;
+                    recordId: string;
+                };
+                payoff: {
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId: string;
+                        sourceScriptId: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    memberId: string;
+                }[];
+                payoffPlan: string;
+                reason: string;
+            }[];
+            knowledge: {
+                acquired: {
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId: string;
+                        sourceScriptId: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    memberId: string;
+                };
+                acquiredOrder?: number | null;
+                fact: {
+                    memberId: string;
+                    recordId: string;
+                };
+                id: string;
+                state: string;
+                subjectId?: string;
+                subjectKind: string;
+                uses: {
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId: string;
+                        sourceScriptId: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    memberId: string;
+                    order?: number | null;
+                }[];
+            }[];
+            members: {
+                branchId: string;
+                documentSha256: string;
+                entityId: string;
+                /** Format: int64 */
+                entityRevision: number;
+                /** Format: int64 */
+                episodeOrder: number;
+                id: string;
+                projectId: string;
+                /** Format: int64 */
+                revision: number;
+                scriptId: string;
+            }[];
+            /** Format: int64 */
+            schemaVersion: number;
+            subjects: {
+                bindings: {
+                    entityId: string;
+                    memberId: string;
+                }[];
+                id: string;
+                name: string;
+            }[];
+            title: string;
+        };
+        StorySeriesCommandReceipt: {
+            request: {
+                actor: {
+                    id: string;
+                    kind: string;
+                };
+                branchId: string;
+                causationId?: string;
+                commandId: string;
+                correlationId: string;
+                editLeases?: {
+                    clientId: string;
+                    /** Format: int64 */
+                    generation: number;
+                    resourceId: string;
+                    resourceKind: string;
+                    token: string;
+                }[];
+                expectedRevisions: {
+                    [key: string]: unknown;
+                };
+                payload: {
+                    [key: string]: unknown;
+                }[];
+                projectId: string;
+                /** Format: int64 */
+                schemaVersion: number;
+                scope: {
+                    assetIds?: string[];
+                    boardItemIds?: string[];
+                    entityIds: string[];
+                    usageIds?: string[];
+                };
+                type: string;
+                workspaceId: string;
+            };
+            requestHash: string;
+            result: {
+                /** Format: int64 */
+                branchHeadRevision?: number;
+                branchId?: string;
+                changes: {
+                    after: {
+                        [key: string]: unknown;
+                    };
+                    before: {
+                        [key: string]: unknown;
+                    };
+                    fields: string[];
+                    resourceId: string;
+                    resourceType: string;
+                }[];
+                commandId: string;
+                /** Format: int64 */
+                eventId: number;
+                /** Format: int64 */
+                projectRevision: number;
+                replayed?: boolean;
+                revisions: {
+                    [key: string]: unknown;
+                };
+            };
+            /** Format: int64 */
+            schemaVersion: number;
+        };
+        StorySeriesList: {
+            items: {
+                digest: string;
+                id: string;
+                /** Format: int64 */
+                revision: number;
+                title: string;
+            }[];
+            nextCursor: string;
+        };
+        StorySeriesSource: {
+            available: boolean;
+            characters: {
+                id: string;
+                name: string;
+            }[];
+            code?: string;
+            document?: {
+                blocks: {
+                    /** Format: int64 */
+                    contentRevision: number;
+                    cueBlockId?: string;
+                    id: string;
+                    kind: string;
+                    lineage?: string[];
+                    sceneId?: string;
+                    speakerEntityId?: string;
+                    text: string;
+                }[];
+                confirmations: {
+                    actorId: string;
+                    adoptedTakeId: string;
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    assetId: string;
+                    id: string;
+                    linkId: string;
+                    /** Format: int64 */
+                    linkRevision: number;
+                    needsReview?: boolean;
+                    reason: string;
+                    requirementId: string;
+                    /** Format: int64 */
+                    requirementRevision: number;
+                    sha256: string;
+                    takeId: string;
+                }[];
+                links: {
+                    deleted?: boolean;
+                    id: string;
+                    requirementId: string;
+                    /** Format: int64 */
+                    revision: number;
+                    takeId?: string;
+                    targetEntityId: string;
+                    targetTitle: string;
+                }[];
+                proposals: {
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    appliedCommandId?: string;
+                    description: string;
+                    durationSeconds: number;
+                    id: string;
+                    linkId: string;
+                    requirementId: string;
+                    /** Format: int64 */
+                    requirementRevision: number;
+                    state: string;
+                    targetEntityId: string;
+                    title: string;
+                }[];
+                requirements: {
+                    anchor: {
+                        /** Format: int64 */
+                        blockContentRevision: number;
+                        blockId: string;
+                        blockSha256?: string;
+                        /** Format: int64 */
+                        end: number;
+                        offsetUnit: string;
+                        quote: string;
+                        /** Format: int64 */
+                        scriptRevision: number;
+                        sha256: string;
+                        sourceBranchId?: string;
+                        sourceScriptId?: string;
+                        /** Format: int64 */
+                        start: number;
+                    };
+                    disposition: string;
+                    id: string;
+                    reason?: string;
+                    /** Format: int64 */
+                    revision: number;
+                    text: string;
+                }[];
+                retiredBlockIds?: string[];
+                scenes: {
+                    headingBlockId: string;
+                    id: string;
+                    locationEntityId?: string;
+                    number: string;
+                }[];
+                /** Format: int64 */
+                schemaVersion: number;
+                storyState?: {
+                    facts: {
+                        claim: string;
+                        evidence: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        id: string;
+                    }[];
+                    knowledge: {
+                        acquiredAt: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        acquiredOrder?: number | null;
+                        factId: string;
+                        id: string;
+                        state: string;
+                        subjectId?: string;
+                        subjectKind: string;
+                        useOrders?: number[];
+                        uses: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    obligations: {
+                        disposition: string;
+                        id: string;
+                        payoff: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                        payoffPlan: string;
+                        promise: string;
+                        reason: string;
+                        setup: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        }[];
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                } | null;
+                subjectReferences?: {
+                    entityId: string;
+                    id: string;
+                    kind: string;
+                    requirementIds: string[];
+                }[];
+            } | null;
+            memberId: string;
+            pin: {
+                branchId: string;
+                documentSha256: string;
+                entityId: string;
+                /** Format: int64 */
+                entityRevision: number;
+                /** Format: int64 */
+                episodeOrder: number;
+                id: string;
+                projectId: string;
+                /** Format: int64 */
+                revision: number;
+                scriptId: string;
+            };
+        };
+        StorySeriesView: {
+            branchId: string;
+            digest: string;
+            document: {
+                debts: {
+                    disposition: string;
+                    id: string;
+                    obligation: {
+                        memberId: string;
+                        recordId: string;
+                    };
+                    payoff: {
+                        anchor: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId: string;
+                            sourceScriptId: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        memberId: string;
+                    }[];
+                    payoffPlan: string;
+                    reason: string;
+                }[];
+                knowledge: {
+                    acquired: {
+                        anchor: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId: string;
+                            sourceScriptId: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        memberId: string;
+                    };
+                    acquiredOrder?: number | null;
+                    fact: {
+                        memberId: string;
+                        recordId: string;
+                    };
+                    id: string;
+                    state: string;
+                    subjectId?: string;
+                    subjectKind: string;
+                    uses: {
+                        anchor: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId: string;
+                            sourceScriptId: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        memberId: string;
+                        order?: number | null;
+                    }[];
+                }[];
+                members: {
+                    branchId: string;
+                    documentSha256: string;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    /** Format: int64 */
+                    episodeOrder: number;
+                    id: string;
+                    projectId: string;
+                    /** Format: int64 */
+                    revision: number;
+                    scriptId: string;
+                }[];
+                /** Format: int64 */
+                schemaVersion: number;
+                subjects: {
+                    bindings: {
+                        entityId: string;
+                        memberId: string;
+                    }[];
+                    id: string;
+                    name: string;
+                }[];
+                title: string;
+            };
+            id: string;
+            ownerActorId: string;
+            projectId: string;
+            projection: {
+                debts: {
+                    id: string;
+                    state: string;
+                }[];
+                issues: {
+                    blockId?: string;
+                    code: string;
+                    memberId?: string;
+                    message: string;
+                    recordId: string;
+                }[];
+                knowledge: {
+                    id: string;
+                    state: string;
+                }[];
+                members: {
+                    id: string;
+                    state: string;
+                }[];
+                ready: boolean;
+            };
+            /** Format: int64 */
+            revision: number;
+            sources: {
+                available: boolean;
+                characters: {
+                    id: string;
+                    name: string;
+                }[];
+                code?: string;
+                document?: {
+                    blocks: {
+                        /** Format: int64 */
+                        contentRevision: number;
+                        cueBlockId?: string;
+                        id: string;
+                        kind: string;
+                        lineage?: string[];
+                        sceneId?: string;
+                        speakerEntityId?: string;
+                        text: string;
+                    }[];
+                    confirmations: {
+                        actorId: string;
+                        adoptedTakeId: string;
+                        anchor: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        assetId: string;
+                        id: string;
+                        linkId: string;
+                        /** Format: int64 */
+                        linkRevision: number;
+                        needsReview?: boolean;
+                        reason: string;
+                        requirementId: string;
+                        /** Format: int64 */
+                        requirementRevision: number;
+                        sha256: string;
+                        takeId: string;
+                    }[];
+                    links: {
+                        deleted?: boolean;
+                        id: string;
+                        requirementId: string;
+                        /** Format: int64 */
+                        revision: number;
+                        takeId?: string;
+                        targetEntityId: string;
+                        targetTitle: string;
+                    }[];
+                    proposals: {
+                        anchor: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        appliedCommandId?: string;
+                        description: string;
+                        durationSeconds: number;
+                        id: string;
+                        linkId: string;
+                        requirementId: string;
+                        /** Format: int64 */
+                        requirementRevision: number;
+                        state: string;
+                        targetEntityId: string;
+                        title: string;
+                    }[];
+                    requirements: {
+                        anchor: {
+                            /** Format: int64 */
+                            blockContentRevision: number;
+                            blockId: string;
+                            blockSha256?: string;
+                            /** Format: int64 */
+                            end: number;
+                            offsetUnit: string;
+                            quote: string;
+                            /** Format: int64 */
+                            scriptRevision: number;
+                            sha256: string;
+                            sourceBranchId?: string;
+                            sourceScriptId?: string;
+                            /** Format: int64 */
+                            start: number;
+                        };
+                        disposition: string;
+                        id: string;
+                        reason?: string;
+                        /** Format: int64 */
+                        revision: number;
+                        text: string;
+                    }[];
+                    retiredBlockIds?: string[];
+                    scenes: {
+                        headingBlockId: string;
+                        id: string;
+                        locationEntityId?: string;
+                        number: string;
+                    }[];
+                    /** Format: int64 */
+                    schemaVersion: number;
+                    storyState?: {
+                        facts: {
+                            claim: string;
+                            evidence: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256?: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                quote: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId?: string;
+                                sourceScriptId?: string;
+                                /** Format: int64 */
+                                start: number;
+                            }[];
+                            id: string;
+                        }[];
+                        knowledge: {
+                            acquiredAt: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256?: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                quote: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId?: string;
+                                sourceScriptId?: string;
+                                /** Format: int64 */
+                                start: number;
+                            };
+                            acquiredOrder?: number | null;
+                            factId: string;
+                            id: string;
+                            state: string;
+                            subjectId?: string;
+                            subjectKind: string;
+                            useOrders?: number[];
+                            uses: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256?: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                quote: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId?: string;
+                                sourceScriptId?: string;
+                                /** Format: int64 */
+                                start: number;
+                            }[];
+                        }[];
+                        obligations: {
+                            disposition: string;
+                            id: string;
+                            payoff: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256?: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                quote: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId?: string;
+                                sourceScriptId?: string;
+                                /** Format: int64 */
+                                start: number;
+                            }[];
+                            payoffPlan: string;
+                            promise: string;
+                            reason: string;
+                            setup: {
+                                /** Format: int64 */
+                                blockContentRevision: number;
+                                blockId: string;
+                                blockSha256?: string;
+                                /** Format: int64 */
+                                end: number;
+                                offsetUnit: string;
+                                quote: string;
+                                /** Format: int64 */
+                                scriptRevision: number;
+                                sha256: string;
+                                sourceBranchId?: string;
+                                sourceScriptId?: string;
+                                /** Format: int64 */
+                                start: number;
+                            }[];
+                        }[];
+                        /** Format: int64 */
+                        schemaVersion: number;
+                    } | null;
+                    subjectReferences?: {
+                        entityId: string;
+                        id: string;
+                        kind: string;
+                        requirementIds: string[];
+                    }[];
+                } | null;
+                memberId: string;
+                pin: {
+                    branchId: string;
+                    documentSha256: string;
+                    entityId: string;
+                    /** Format: int64 */
+                    entityRevision: number;
+                    /** Format: int64 */
+                    episodeOrder: number;
+                    id: string;
+                    projectId: string;
+                    /** Format: int64 */
+                    revision: number;
+                    scriptId: string;
+                };
+            }[];
         };
         StoryStateContext: {
             branchId: string;

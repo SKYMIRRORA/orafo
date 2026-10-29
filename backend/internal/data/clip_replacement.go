@@ -51,7 +51,7 @@ func (x *commandTx) sourceBounds(takeID string, in, duration int64, rate domain.
 	return nil
 }
 func (x *commandTx) replaceTake() error {
-	r, e := payload(x.c, "usageId", "oldTakeId", "newTakeId", "sourceMap")
+	r, e := payload(x.c, "usageId", "oldTakeId", "newTakeId", "sourceMap", "mediaReview")
 	if e != nil {
 		return e
 	}
@@ -160,6 +160,9 @@ func (x *commandTx) replaceTake() error {
 		if e = x.probeAudioFadesUse(next); e != nil {
 			return e
 		}
+	}
+	if e = x.guardMediaCandidateReviewUse(r, clip, newIn.Num().Int64(), duration, rate); e != nil {
+		return e
 	}
 	if e = x.update("clip", clip, domain.Row{"take_id": r["newTakeId"], "source_in_tick": newIn.Num().Int64(), "playback_rate": rate}); e != nil {
 		return e

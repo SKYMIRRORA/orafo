@@ -90,6 +90,13 @@ type RuntimeBinding struct {
 	MemberName    string      `json:"memberName,omitempty"`
 }
 
+// RuntimeSelection is an explicit request to use one slot of an immutable
+// published recipe. It never starts the other slots or grants a new task.
+type RuntimeSelection struct {
+	RecipeRef Ref    `json:"recipeRef"`
+	SlotID    string `json:"slotId"`
+}
+
 type DocumentRevision struct {
 	Kind      DocumentKind    `json:"kind"`
 	Key       string          `json:"key"`

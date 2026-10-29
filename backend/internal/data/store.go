@@ -27,7 +27,10 @@ type Principal struct {
 	Role        string
 	TokenScope  string
 }
-type Store struct{ Pool *pgxpool.Pool }
+type Store struct {
+	Pool                   *pgxpool.Pool
+	MediaCandidateVerifier func(context.Context, domain.Row) error
+}
 
 func Open(ctx context.Context, url string) (*Store, error) {
 	p, e := pgxpool.New(ctx, url)
@@ -40,6 +43,7 @@ func Open(ctx context.Context, url string) (*Store, error) {
 	}
 	return &Store{Pool: p}, nil
 }
+
 // Migrate applies every *.sql file in dir. The ledger key is the full base
 // filename (filepath.Base), never the numeric prefix alone. sort.Strings order
 // is lexicographic on that full name. See migrations/README.md and
@@ -387,7 +391,7 @@ func snapshotWithUseRecords(ctx context.Context, q querier, id string, includeUs
 			*dest = API(rr[0])
 		}
 	}
-	rr, e := rows(ctx, q, `SELECT jsonb_build_object('commandId',id,'branchId',branch_id,'type',type,'actorId',actor_id,'createdAt',created_at,'undoneBy',undone_by,'changes',changes) FROM commands WHERE project_id=$1 AND branch_id=$2 ORDER BY created_at DESC LIMIT 50`, id, branchID)
+	rr, e := rows(ctx, q, `SELECT jsonb_build_object('commandId',id,'branchId',branch_id,'type',type,'actorId',actor_id,'createdAt',created_at,'undoneBy',undone_by,'changes',changes) FROM commands WHERE project_id=$1 AND branch_id=$2 AND type<>'story.series.save' ORDER BY created_at DESC LIMIT 50`, id, branchID)
 	v.History = rr
 	for _, script := range v.Scripts {
 		d, err := decodeScript(fromAPI(script))
@@ -550,5 +554,15 @@ func (s *Store) Events(ctx context.Context, projectID string, cursor int64) ([]s
 	if e != nil {
 		return nil, domain.E("invalid_argument", "项目 ID 必须为 UUID")
 	}
-	return sqlc.New(s.Pool).ProjectEvents(ctx, sqlc.ProjectEventsParams{ProjectID: pgtype.UUID{Bytes: id, Valid: true}, Seq: cursor})
+	events, err := sqlc.New(s.Pool).ProjectEvents(ctx, sqlc.ProjectEventsParams{ProjectID: pgtype.UUID{Bytes: id, Valid: true}, Seq: cursor})
+	if err != nil {
+		return nil, err
+	}
+	for i := range events {
+		events[i].Payload, err = publicProjectEventPayload(events[i].Payload)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return events, nil
 }

@@ -103,6 +103,7 @@ func (s *Service) methodInstallRoutes(router chi.Router) {
 		writeJSON(w, 200, preview)
 	})
 	router.Get("/method-installs/commands/{commandID}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
 		project := r.URL.Query().Get("projectId")
 		ws, actor, e := s.access(r, project)
 		if e != nil {

@@ -18,6 +18,8 @@ import (
 // DramaTaskBinding is immutable admission metadata, not a second task state.
 // Revision fields are snapshots; current control commands use Production CAS.
 type DramaTaskBinding struct {
+	Specialty               *DramaSpecialtyContext       `json:"specialty,omitempty"`
+	StorySeries             *DramaStorySeriesContext     `json:"storySeries,omitempty"`
 	WritingPlan             *data.DramaWritingPlanPin    `json:"writingPlan,omitempty"`
 	OrdinaryWritingWorkflow int                          `json:"ordinaryWritingWorkflow,omitempty"`
 	TaskID                  string                       `json:"taskId"`
@@ -176,6 +178,14 @@ func (r *Repository) dramaContextTx(ctx context.Context, tx pgx.Tx, run Run) (Dr
 	if e = CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); e != nil {
 		return b, e
 	}
+	// Cross-project frozen prose is available only while the complete selected
+	// set is still current and authorized, including local tool reads between
+	// provider calls. Historical Run/receipt projections remain unchanged.
+	if b.StorySeries != nil {
+		if e = r.checkStorySeriesContextTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], b.StorySeries); e != nil {
+			return b, e
+		}
+	}
 	return b, nil
 }
 
@@ -323,7 +333,7 @@ func (r *Repository) SaveDramaFinalResult(ctx context.Context, run Run, step int
 	if !exists {
 		return "", dramaStoreError("DRAMA_MODEL_RECEIPT_MISSING", "最终回复缺少真实模型步")
 	}
-	if isProfessionalTask(b.TaskType) {
+	if isPrivateCreativeTextTask(b.TaskType) {
 		var final drama.RoleResult
 		if e = drama.StrictDecode(raw, &final); e != nil {
 			return "", e
@@ -334,7 +344,12 @@ func (r *Repository) SaveDramaFinalResult(ctx context.Context, run Run, step int
 		if e = drama.ValidatePayload(b.TaskType, raw); e != nil {
 			return "", e
 		}
-		if e = validateProfessionalFinalTx(ctx, tx, b, final.Payload); e != nil {
+		if isSpecialtyTask(b.TaskType) {
+			e = validateDramaSpecialtyFinalTx(ctx, tx, b, final.Payload)
+		} else {
+			e = validateProfessionalFinalTx(ctx, tx, b, final.Payload)
+		}
+		if e != nil {
 			return "", e
 		}
 	}

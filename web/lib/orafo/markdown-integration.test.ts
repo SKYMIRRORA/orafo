@@ -69,7 +69,8 @@ function renderSkill(item = skill) {
 }
 
 function expectClosedSkillUseEntry(html: string) {
-  expect(html).toContain('>使用此 Skill</button>');
+  expect(html).toContain('>使用此提示词模板</button>');
+  expect(html).toContain('提示词模板 · 使用后注入创作提示，不是独立工具后端');
   expect(html).toContain('aria-haspopup="dialog"');
   expect(html).toContain('aria-expanded="false"');
   expect(html).not.toContain('role="dialog"');

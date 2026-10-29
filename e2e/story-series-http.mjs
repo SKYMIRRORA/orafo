@@ -1,0 +1,30 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {build} from 'vite';
+import react from '@vitejs/plugin-react';
+import {chromium} from 'playwright';
+const root=fileURLToPath(new URL('..',import.meta.url)),input=JSON.parse(await new Promise(resolve=>{let raw='';process.stdin.setEncoding('utf8');process.stdin.on('data',v=>raw+=v);process.stdin.on('end',()=>resolve(raw))}));
+if(input.action==='build'){
+  await build({configFile:false,envDir:false,root,plugins:[react()],resolve:{alias:{'@':path.join(root,'web')}},logLevel:'error',define:{'import.meta.env.VITE_ORAFO_DEV_AUTO_LOGIN':'"false"'},build:{outDir:input.directory,emptyOutDir:false,rollupOptions:{input:path.join(root,'e2e/story-series-http.html')}}});
+  await fs.copyFile(path.join(input.directory,'e2e/story-series-http.html'),path.join(input.directory,'index.html'));process.stdout.write('story-series browser bundle built\n');
+}else{
+  const browser=await chromium.launch({...(process.platform==='win32'?{channel:'msedge'}:{}),headless:true});let page;const errors=[];
+  try{
+    const context=await browser.newContext({viewport:{width:1440,height:1100}});context.setDefaultTimeout(20000);context.setDefaultNavigationTimeout(20000);await context.addCookies([{name:input.cookie.name,value:input.cookie.value,url:input.baseURL,httpOnly:true,sameSite:'Lax'}]);await context.addInitScript(config=>{window.__STORY_SERIES_TEST__=config},{session:input.session,scope:input.scope});page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(input.baseURL);await page.getByRole('button',{name:'跨稿联合核对',exact:true}).click();await page.getByLabel('联合核对名称',{exact:true}).fill(input.title);
+    for(let i=0;i<input.members.length;i++){
+      const m=input.members[i],details=page.locator('.series-source-chooser');if(!await details.evaluate(d=>d.open))await details.locator('summary').click();
+      await page.getByLabel('来源工程',{exact:true}).selectOption(m.projectId);await page.getByLabel('来源分支',{exact:true}).selectOption(m.branchId);await page.getByLabel('结构化原稿',{exact:true}).selectOption(m.scriptId);await page.getByRole('button',{name:'读取这份原稿供核对',exact:true}).click();await page.getByLabel('新增成员展示集序',{exact:true}).fill(String(i+1));await page.getByRole('button',{name:'明确加入此固定原稿',exact:true}).click();
+    }
+    await page.getByLabel('跨稿事实来源',{exact:true}).selectOption({label:'第1份原稿 · 母亲来过'});await page.getByLabel('知情发生原稿',{exact:true}).selectOption({label:'第2份原稿'});await page.getByLabel('跨稿知情依据',{exact:true}).selectOption(input.members[1].blocks[0]);await page.getByLabel('共享故事知情时点',{exact:true}).fill('20');await page.getByLabel('信息使用原稿',{exact:true}).selectOption({label:'第3份原稿'});await page.getByLabel('跨稿信息使用依据',{exact:true}).selectOption(input.members[2].blocks[0]);await page.getByLabel('共享故事使用时点',{exact:true}).fill('10');await page.getByRole('button',{name:'加入关系草稿',exact:true}).click();
+    await page.getByLabel('关系类型',{exact:true}).selectOption('debt');await page.getByLabel('跨稿伏笔来源',{exact:true}).selectOption({label:'第1份原稿 · 解释纸包'});await page.getByLabel('联合回收计划',{exact:true}).fill('第三集实际回收');await page.getByLabel('实际回收原稿',{exact:true}).selectOption({label:'第3份原稿'});await page.getByLabel('跨稿实际回收依据',{exact:true}).selectOption(input.members[2].blocks[1]);await page.getByLabel('联合回收处置',{exact:true}).selectOption('completed');await page.getByLabel('联合处置依据',{exact:true}).fill('已核原文');await page.getByRole('button',{name:'加入关系草稿',exact:true}).click();
+    await page.getByRole('button',{name:'保存联合核对到工程',exact:true}).click();await page.getByText('联合核对已保存，各份原稿均未改写。',{exact:true}).waitFor();await page.getByText('这里已使用跨集信息，却早于明确登记的知情时点',{exact:true}).waitFor();
+    await page.getByLabel('关系类型',{exact:true}).selectOption('knowledge');await page.getByLabel('共享故事使用时点',{exact:true}).fill('35');if(await page.getByRole('button',{name:'保存联合核对到工程',exact:true}).isEnabled())throw new Error('unfinished relation form allowed save');
+    await page.reload();await page.getByRole('button',{name:'跨稿联合核对',exact:true}).click();await page.getByLabel('共享故事使用时点',{exact:true}).waitFor();if(await page.getByLabel('共享故事使用时点',{exact:true}).inputValue()!=='35')throw new Error('relation draft lost after reload');await page.getByRole('button',{name:'取消当前关系编辑',exact:true}).click();
+    await page.getByLabel('已保存联合记录',{exact:true}).selectOption({label:`${input.title} · v1`});await page.getByRole('button',{name:'读取所选联合记录',exact:true}).click();await page.getByText('这里已使用跨集信息，却早于明确登记的知情时点',{exact:true}).waitFor();
+    if(await page.evaluate(text=>Object.keys(localStorage).filter(k=>k.startsWith('orafo:editor-draft:')).some(k=>(localStorage.getItem(k)??'').includes(text)),input.uniqueSourceText))throw new Error('source prose copied into persistent series draft');
+    for(const width of [1440,390,320]){await page.setViewportSize({width,height:1100});await page.screenshot({path:path.join(input.directory,`story-series-${width}.png`),fullPage:true});if(await page.locator('.story-series-dialog').evaluate(d=>d.scrollWidth>d.clientWidth+2))throw new Error(`series dialog overflow ${width}`)}
+    if(errors.length)throw new Error(errors.join('\n'));process.stdout.write('actual three-project UI -> source pins -> private original-command hash -> PG -> reload/draft and 1440/390/320 passed\n');
+  }catch(error){if(page&&!page.isClosed())await Promise.allSettled([page.screenshot({path:path.join(input.directory,'story-series-failure.png'),fullPage:true}),page.content().then(v=>fs.writeFile(path.join(input.directory,'story-series-failure.html'),v)),page.evaluate(()=>({url:location.origin+location.pathname,alerts:[...document.querySelectorAll('[role=alert],[role=status]')].map(v=>v.textContent),controls:[...document.querySelectorAll('input,select,textarea')].map(v=>({label:v.getAttribute('aria-label'),disabled:v.disabled}))})).then(dom=>fs.writeFile(path.join(input.directory,'story-series-failure.json'),JSON.stringify({error:String(error),pageErrors:errors,dom},null,2)))]);throw error}finally{await browser.close()}
+}

@@ -168,7 +168,8 @@ func registerProfessionalTasks(compiler *jsonschema.Compiler, roles *[]RoleDefin
 	read.InputSchema = closedObject(map[string]any{"inputRefId": ref("ID")}, []string{"inputRefId"})
 	read.OutputSchema = closedObject(map[string]any{
 		"inputRefId": ref("ID"), "sourceDigest": ref("Digest"), "data": true,
-		"coverage": closedObject(map[string]any{"readReceiptId": ref("ID"), "complete": map[string]any{"const": true}}, []string{"readReceiptId", "complete"}),
+		"storySeriesContext": map[string]any{"$ref": schemaBase + "roles.schema.json#/$defs/CreativeStorySeriesContext"},
+		"coverage":           closedObject(map[string]any{"readReceiptId": ref("ID"), "complete": map[string]any{"const": true}}, []string{"readReceiptId", "complete"}),
 	}, []string{"inputRefId", "sourceDigest", "data", "coverage"})
 	if err := registerProfessionalOperation(compiler, read, ops); err != nil {
 		return err

@@ -32,6 +32,9 @@ func PrepareDramaKnowledgeSelectionTx(ctx context.Context, tx pgx.Tx, scope Scop
 	if v.Digest != pin.Digest {
 		return nil, knowledgeUnavailable("原知识预览摘要不同")
 	}
+	if err = checkDramaKnowledgeRecipe(v, taskType, team); err != nil {
+		return nil, err
+	}
 	if err = validateDramaKnowledgeRecord(scope, target, taskType, goal, nil, v, e, c, true); err != nil {
 		return nil, err
 	}
@@ -71,6 +74,11 @@ func loadDramaKnowledgeTextsTx(ctx context.Context, tx pgx.Tx, scope Scope, targ
 		v, err := readDramaKnowledgeRecordTx(ctx, tx, scope, s.Pin.ID)
 		if err != nil {
 			return nil, err
+		}
+		if !s.Inherited {
+			if err = checkDramaKnowledgeRecipe(v, taskType, team); err != nil {
+				return nil, err
+			}
 		}
 		if err = validateDramaKnowledgeRecord(scope, target, taskType, goal, &s, v, e, c, !s.Inherited); err != nil {
 			return nil, err

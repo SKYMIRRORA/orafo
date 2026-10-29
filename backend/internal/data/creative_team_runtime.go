@@ -118,7 +118,17 @@ func resolveProfessionalRuntimeTx(ctx context.Context, tx pgx.Tx, workspace, rol
 // Runtime execution must use CheckEnabled instead: a later active pointer must
 // never replace the professional section frozen in an admitted original Run.
 func VerifyCreativeTeamRuntimeTx(ctx context.Context, tx pgx.Tx, workspace, roleID, taskType string, binding creativeteam.RuntimeBinding) error {
-	current, err := ResolveCreativeTeamRuntimeTx(ctx, tx, workspace, roleID, taskType)
+	var selection *creativeteam.RuntimeSelection
+	if _, professional := drama.ProfessionalTask(taskType); professional && binding.RecipeRef != nil {
+		selection = &creativeteam.RuntimeSelection{RecipeRef: *binding.RecipeRef, SlotID: binding.SlotID}
+	}
+	var current creativeteam.RuntimeBinding
+	var err error
+	if _, specialty := drama.SpecialtyTask(taskType); specialty {
+		current, err = ResolveSpecialtyCreativeTeamRuntimeTx(ctx, tx, workspace, roleID, taskType)
+	} else {
+		current, err = ResolveSelectedCreativeTeamRuntimeTx(ctx, tx, workspace, roleID, taskType, selection)
+	}
 	if err != nil {
 		return err
 	}

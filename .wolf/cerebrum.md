@@ -1715,3 +1715,9 @@ budget_tokens: 2000
 
 
 - [2026-10-29 R02/R05 T组合] 不能用旧C2短aria测试回退新主线paymentReady=false文案；原断言先真红，再按当前精确可访问名/DOM文案补测试，同冻结新T产品包七尺寸跑。普通TS checkout可为CRLF，与Git LF比较须保双raw并核canonical文本；P等已发布固定资源始终核raw，不能混用。T源class/CSS与独立C2 overlay资格分列，payload/账本严格0写且metadata拒127:1不算零网络尝试。
+
+- [2026-10-29 R-1023-07] 私有元数据不仅要从History/SSE投影，还要递归处理ZIP audit与旧import编码容器；只能在类型化历史位置过滤，用户正文/富文本中的JSON教程示例不得按关键词删。原SQL source_audit/source_snapshot字节不改。
+- [2026-10-29 R-1023-07] 方法新来源门可能进入只读preview和project锁之后；须用rollback-only可加锁tx、原workspace keys try-lock与partial savepoint，并在Meter等待后Gateway.Generate前重核；nil旧Run保持零新增锁/查询。
+- [2026-10-29 R-1023-07] 新功能的真实PG/浏览器夹具也须沿公开camel DTO及本人确切lease释放，不用snake SQL字段、force takeover或放宽unknown URL救绿。
+
+- [2026-10-29 R-1023-07] 局部Dialog关掉transform后要同时重置top/left定位；真实Workbench两层modal和320px普通点击才能暴露，不以standalone组件布局代整个App。重复同hash goto不会关闭原modal，测试完整重开须真实reload，保原草稿/ID。

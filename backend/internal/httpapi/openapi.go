@@ -81,6 +81,14 @@ func CommandPayloadSchemas() map[string]domain.Row {
 	for kind, schema := range scriptCommandPayloadSchemas() {
 		m[kind] = schema
 	}
+	for kind, schema := range mediaCandidateReviewCommandPayloadSchemas() {
+		m[kind] = schema
+	}
+	for kind, schema := range storySeriesCommandPayloadSchemas() {
+		m[kind] = schema
+	}
+	m["clip.replaceTake"]["properties"].(domain.Row)["changeSet"] = ref("ChangeSetPlanV1")
+	m["clip.replaceTake"]["properties"].(domain.Row)["mediaReview"] = ref("MediaCandidateReviewUsePin")
 	for kind, schema := range deliveryCommandPayloadSchemas() {
 		m[kind] = schema
 	}
@@ -362,6 +370,9 @@ func OpenAPI() domain.Row {
 	}
 	paths["/mcp"] = domain.Row{"post": operation("MCP 2025-11-25 stateless JSON-RPC tools endpoint", obj(domain.Row{"jsonrpc": domain.Row{"type": "string", "const": "2.0"}, "id": domain.Row{"oneOf": []domain.Row{str, integer}}, "method": str, "params": anyObj}, "jsonrpc", "method"), anyObj)}
 	registerDeliveryOpenAPI(paths, schemas)
+	registerStorySeriesOpenAPI(paths, schemas)
+	registerMediaCandidateReviewsOpenAPI(paths, schemas)
+	registerChangeSetOpenAPI(paths, schemas)
 	registerLifecycleOpenAPI(paths, schemas)
 	registerProjectTeamOpenAPI(paths, schemas)
 	registerBriefOpenAPI(paths, schemas)
@@ -400,6 +411,7 @@ func OpenAPI() domain.Row {
 	registerCollaborationOpenAPI(paths, schemas)
 	registerUploadsOpenAPI(paths, schemas)
 	registerMethodInstallOpenAPI(paths, schemas)
+	registerSkillAuthoringOperationsOpenAPI(paths, schemas)
 	registerMCPReadOpenAPI(paths, schemas)
 	registerTextRevisionOpenAPI(paths, schemas)
 	registerProjectRecipeOpenAPI(paths, schemas)
