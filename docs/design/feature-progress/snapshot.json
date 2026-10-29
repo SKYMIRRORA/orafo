@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-29T06:02:24.609Z",
+  "generatedAt": "2026-10-29T06:10:16.035Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "9f28dab6d6c0095b16da4941498d47bc0320d1353eedd4a15b8cc4a05d3449ca"
+      "sha256": "18c4a5068472f62b285235b18dd50030906b8049a29d0f890ac94af364ba7de0"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "d64a2e91318d713ec59cee97dfe53fd468a256a644dfb22a564805d0f922b2a8"
+      "sha256": "050b2ff24ff96351cb41a22864b094aa934a59789db4ddf88e0739632dc83176"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "521cfa46c8c89cad0ada28d3e97424ab92ae29219606cd2cd990f6d28a2a4424"
+      "sha256": "ef452a55e655e3a3c34ac387aae14e4d30d6a71597bc939330c01c85ce6c0da7"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "4fd51834187d9e1fe01e5c68b4cf0f1da3e36584c55eac4d3912f36ce7e00528"
+      "sha256": "669259eec8e357eb2af143e6325d4c217603b20b55c04abfe8504e3a60c2fada"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "74c7b0764cabfda741cf70253ed2bd61c4713060be67b8f8cd44def940d260c6"
+      "sha256": "a8e48812b2fa78427f90c6a36da306d7d2ceea22bd79029e2d3e0fe59fe19f7d"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -95,7 +95,7 @@
     {
       "path": "docs/design/2026-10-20-model-management.md",
       "label": "操作细项引用依据",
-      "sha256": "a81a915da821b3fb1be5f43c38b51f44f841bab49f6211dc4c523e808e463737"
+      "sha256": "de0ec9fa1c47e29ac841a41e6107b3a347e237198d3b1da8161da87082cdfd7f"
     },
     {
       "path": "docs/design/2026-10-20-canvas-agent-tools.md",
@@ -591,7 +591,7 @@
       "name": "项目团队协作 R-1025-03",
       "progress": "有边界",
       "now": "10-29主站两条实际UI链已验：多人分派/接手，签收并关联两个原任务，固定提交Design文稿v3与原PNG Take v1，由指定reviewer通过；单人事项本人自检完成。两事项均v6，正常再登录及完整reload保持原plan/task/generation/Run、固定成果和各自两条applied签收。",
-      "boundary": "单人自检不冒独立人评，局部审核不替代正式项目/交付；签收不采用，unknown沿原ID。reviewer本人摘要不扩读他人计划，同工作室普通plan GET为200，reviewer inputs写403、solo跨工作室404。原父页面与原用户Cookie未动；CLI逐表报告通过，359/124结构账本同，17452→17758行/306新增全归两QA/4用户/2工程及FK；旧17451行同、仅固定worker observed_at更新/0删，旧326会话/194人工记录/14未决、旧Run费用/39grants/3subs同，0新增provider_usage/attempt/hold/slice/order。原245媒体107377084B同，新3文件已归4assets/4未selected Takes，不称全raw DB相等。本轮main源码合并非新部署，最终Git交付仍待。项目ACL、文字CRDT、私有候选跨作者、通用自动团队、商业品质与实体ACK仍未放开；原R2三计划六任务与503拒绝是10-26来源回执。见实施与固定交接。",
+      "boundary": "单人自检不冒独立人评，局部审核不替代正式项目/交付；签收不采用，unknown沿原ID。reviewer本人摘要不扩读他人计划，同工作室普通plan GET为200，reviewer inputs写403、solo跨工作室404。原父页面与原用户Cookie未动；CLI逐表报告通过，359/124结构账本同，17452→17758行/306新增全归两QA/4用户/2工程及FK；旧17451行同、仅固定worker observed_at更新/0删，旧326会话/194人工记录/14未决、旧Run费用/39grants/3subs同，0新增provider_usage/attempt/hold/slice/order。原245媒体107377084B同，新3文件已归4assets/4未selected Takes，不称全raw DB相等。本轮main源码合并非新部署，验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。项目ACL、文字CRDT、私有候选跨作者、通用自动团队、商业品质与实体ACK仍未放开；原R2三计划六任务与503拒绝是10-26来源回执。见实施与固定交接。",
       "requirementIds": [
         "R-1025-03"
       ],
@@ -2846,7 +2846,7 @@
       "requirement": "深入理解工程设计多人共同创作和项目管理，同时支持一个人带多个智能体；实际接入并部署主站，保原功能数据会话、验证后提交推送；10-29先修浏览器识别，不重复询问既有授权，完整验收两流程",
       "progress": "有边界",
       "review": null,
-      "boundary": "当前主站两完整UI链已实跑：多人分派/编辑接收/双岗原计划/逐项签收与原ID恢复/关联/固定文稿v3及PNG Take v1提交/指定reviewer通过，事项v6完成且负责人完整重载后保留；单人双岗逐项签收/关联/固定文稿v2与PNG Take v1/本人自检事项v6完成，启动后及完成后完整子文档重载均恢复同一Plan/task/gen/Run与两签收。四项真实权限检查通过：同WS普通计划可GET，但跨作者签收403、跨WS读取404。最终359/124全表保护审通过：17452→17758，306新增全归QA、0删除；旧17451行完全相同，仅原worker单key observed_at推进；原326会话/194人工记录/14未决与旧Run费用保留。原245媒体107377084B全大小/SHA相同，新增3实件精确归4assets/4未selected Takes。实际Git提交推送正收口，不预签。原用户会话未退出、Cookie未搬；0供应商调用，签收不自动采用，局部审核不代项目阶段。ACL/实时共编/私有候选跨作者采用/通用自动整队、商业品质与实体ACK仍未开或另验。交接。",
+      "boundary": "当前主站两完整UI链已实跑：多人分派/编辑接收/双岗原计划/逐项签收与原ID恢复/关联/固定文稿v3及PNG Take v1提交/指定reviewer通过，事项v6完成且负责人完整重载后保留；单人双岗逐项签收/关联/固定文稿v2与PNG Take v1/本人自检事项v6完成，启动后及完成后完整子文档重载均恢复同一Plan/task/gen/Run与两签收。四项真实权限检查通过：同WS普通计划可GET，但跨作者签收403、跨WS读取404。最终359/124全表保护审通过：17452→17758，306新增全归QA、0删除；旧17451行完全相同，仅原worker单key observed_at推进；原326会话/194人工记录/14未决与旧Run费用保留。原245媒体107377084B全大小/SHA相同，新增3实件精确归4assets/4未selected Takes。验收C已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期首红保留，重生复验后沿正常历史补交修正。原用户会话未退出、Cookie未搬；0供应商调用，签收不自动采用，局部审核不代项目阶段。ACL/实时共编/私有候选跨作者采用/通用自动整队、商业品质与实体ACK仍未开或另验。交接。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 51

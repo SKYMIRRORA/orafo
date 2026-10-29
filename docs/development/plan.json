@@ -2514,10 +2514,10 @@
         "observedAt": "2026-10-29T05:41:35.538Z",
         "reason": "R07逻辑源码C的普通本地工作入口已在当前6d615/head140+b86兼容部署实际验收，两完整UI及原ID重载恢复见R25；不声明运行树等于C或最新main整包部署。"
       },
-      "updatedAt": "2026-10-29T06:01:51.762Z",
+      "updatedAt": "2026-10-29T06:09:24.965Z",
       "reviewBy": "2026-10-30T03:30:00.000Z",
-      "nextAction": "R25双主站UI链已通过：多人分派接收/两本地岗读签关联/固定成果/指定reviewer，单人双岗与本人自检，事项均v6、完整重载保原plan/task/gen/Run和签收；四权限与359/124保护审、245媒体字节SHA同及306新行/3新实件精确归因已核。旧326会话/194人工记录/14未决与Run费用保，唯一worker observed_at正常推进，0provider。验收文档按正常merge/提交推送，实际D回读另记；原R07 C9fb/D04f保来源。商业品质、项目ACL/CRDT/通用自动团队与requiredReceivers实体ACK仍分列，不将兼容actual树冒最新main整包；R02后续另窗。",
-      "deliveryCommit": "04f853d4a10e45fe4ca99e6828da90118ab0dd33"
+      "nextAction": "R25双主站UI链已通过：多人分派接收/两本地岗读签关联/固定成果/指定reviewer，单人双岗与本人自检，事项均v6、完整重载保原plan/task/gen/Run和签收；四权限与359/124保护审、245媒体字节SHA同及306新行/3新实件精确归因已核。旧326会话/194人工记录/14未决与Run费用保，唯一worker observed_at正常推进，0provider。验收C=d49ce2aa已随D23924e27正常atomic交master与任务ref并双ref回读；合入202756c4后发现投影过期，首红保留，本轮重生/复验后补交修正。原R07 C9fb/历史D04f保来源。商业品质、项目ACL/CRDT/通用自动团队与requiredReceivers实体ACK仍分列，不将兼容actual树冒最新main整包；R02后续另窗。",
+      "deliveryCommit": "23924e2734569b4b2ae8ebde177ac71b38aab73b"
     },
     {
       "id": "support-feedback-current-ui",

@@ -323,4 +323,10 @@ UI后SQL再次证明319原表15063固定行SHA256多重集合无缺失/更改，
 
 ### 本轮文档与源码验证
 
-在正常合入origin/master d13a3e00后，相对该incoming主线的运行源码（backend/web/packages/e2e/scripts/.github）逐路径diff为零；本根增量仅17份规范/验收/生成投影文档。冲突均按两边历史保留，buglog沿main原顺序保1651条原记录逐对象全同，仅新增两条本轮文档合并诊断，不回盖其他任务。features:build及features:check、docs:check、plan:validate、git diff --cached --check均通过；docs检查只核路径、未替代外链/媒体/业务证明。全局计划的分支审查与实体接收状态另按plan:check原输出记录，不抹别人的未完项。实际Git提交、远端交付SHA及回读在产生后追加，不向自身提交预填SHA。
+在正常合入origin/master d13a3e00后，相对该incoming主线的运行源码（backend/web/packages/e2e/scripts/.github）逐路径diff为零；本根增量仅17份规范/验收/生成投影文档。冲突均按两边历史保留，buglog沿main原顺序保1651条原记录逐对象全同，仅新增两条本轮文档合并诊断（后续另追加一次投影门禁诊断），不回盖其他任务。features:build及features:check、docs:check、plan:validate、git diff --cached --check均通过；docs检查只核路径、未替代外链/媒体/业务证明。全局计划的分支审查与实体接收状态另按plan:check原输出记录，不抹别人的未完项。实际Git提交、远端交付SHA及回读在产生后追加，不向自身提交预填SHA。
+
+### 实际交付与合后投影修正
+
+验收成果C为d49ce2aa26df191f781857dafb9bb1871cd5e26a；正常合入后到main 202756c4的D为23924e2734569b4b2ae8ebde177ac71b38aab73b，已atomic推GitHub master及codex/team-main-acceptance-20261029，随后git ls-remote双ref完整SHA均为D。源9fb/R07历史D04f保来源，current工作台任务交付D按实际239更新，未填造两实体ACK。
+
+必须保留的原失败：合后features:check报告投影过期；root当次编排没有按非零exit挡住随后push，导致首轮D带旧投影。这是执行编排疏漏，不能把首轮D列成所有门禁绿。现按后到主线重新features:build，只有features:check、docs:check、plan:validate和diff检查逐个确认exit0才允许正常补交；不重写已推D。两条主站UI及05:45:34的数据/媒体保全原件均独立、未受这次文档投影错误影响；当前运行源也未因Git更新而部署。修正提交准确SHA以本节之后真实Git历史与最终远端回读为准，避免向自身提交预填SHA。

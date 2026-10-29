@@ -1639,4 +1639,4 @@ budget_tokens: 2000
 
 - [2026-10-29 R25] 冻结manifest的raw pin与DTO兼容是两项检查：原b46端口是JSON number，旧席位DTO string会在359/124/身份门之前严格拒绝。旧pin-proof仅缺文件/错pin负例且未读实件，不能冒实件解码通过。必须保原manifest/失败记录，在新候选按实际严格类型修复并加入实件正反例，不为通过更改manifest或保护门。
 
-- [2026-10-29 R25实际验收] 本轮主站两UI事项v6与原task/generation/Run/input恢复已验，单人本人自检不得写成另一位独立reviewer。本人执行摘要按actor过滤、同工作室普通Production plan GET允许200、reviewer inputs写403和跨工作室404是不同权限边界，不泛化成所有原计划私有。UI完成、媒体核对、DB after逐表报告与Git推送回读分别留证；本轮CLI报告已通过，但有306具名新增和固定worker observed_at例外，不能写全量raw DB相等。原245媒体与新增3文件归因已核，商业/实体ACK及最终Git交付仍待；main源码合并不是新部署。
+- [2026-10-29 R25实际验收] 本轮主站两UI事项v6与原task/generation/Run/input恢复已验，单人本人自检不得写成另一位独立reviewer。本人执行摘要按actor过滤、同工作室普通Production plan GET允许200、reviewer inputs写403和跨工作室404是不同权限边界，不泛化成所有原计划私有。UI完成、媒体核对、DB after逐表报告与Git推送回读分别留证；本轮CLI报告已通过，但有306具名新增和固定worker observed_at例外，不能写全量raw DB相等。原245媒体与新增3文件归因已核，商业/实体ACK仍待；验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。main源码合并不是新部署。
