@@ -24810,6 +24810,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T16:23:28.795Z"
+    },
+    {
+      "id": "r07-browser-repair-feature-projection-after-final-doc-edit-20261029",
+      "timestamp": "2026-10-29T03:57:24.075Z",
+      "error_message": "features:check reported 功能预览已过期 after the final AGENTS/CLAUDE historical-label edit",
+      "file": "AGENTS.md; CLAUDE.md; docs/design/feature-progress/snapshot.json",
+      "root_cause": "The final historical label was edited after features:build, so the generated source digest no longer matched. This is a documentation generation ordering failure, not a product or live-browser failure.",
+      "fix": "Finish all canonical documentation and log updates before regenerating features:build and running features:check. Preserve the original failed result and do not relax the digest check.",
+      "tags": [
+        "R-1023-07",
+        "R-1025-03",
+        "documentation",
+        "projection"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:57:24.075Z"
     }
   ]
 }

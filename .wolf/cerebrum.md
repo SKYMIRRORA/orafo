@@ -1591,3 +1591,5 @@ budget_tokens: 2000
 - [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.
 
 - [2026-10-29 R07] 固定包昨日稳定不能替代跨日当前端口就绪；发现拒连后保留原上线证据与原ID，交唯一维护者重核保护并恢复。源码祖先/17路径blob核同只证明源码已交付，不签当前新版部署或真实创作业务。
+
+- [2026-10-29 R07/R25] Native电脑控制硬停须保历史；后续受支持Chrome Tab真实metadata/DOM成功应更新当前状态，不能继续把旧通道失败概括所有UI不可读。repair-proof的guest=false/registrationAllowed=false仍不放行账号与业务；保护同private jar的既有会话，R07仅核最小JSON，不读取原DOM或接管隔离入口。
