@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-29T14:32:44.325Z",
+  "generatedAt": "2026-10-29T16:00:11.914Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "6014e8b266d9edd985dd75e0ac7396d2f3d4820e765eb5b96cf067414ad389c4"
+      "sha256": "8ee00c7f51f33f85d2c8c424895a167d2bb90a2111cffc984839fc3e60bd4cc6"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "b2b3ece674fa384fbb51e954c1bde95b6990d84e779168e539da03a60c0770d8"
+      "sha256": "3e7be9b74344444c35bf4e2f600d04609b141b1ca010f134d315a3b4b5ce76b6"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "6d5450748f68231c721e67b011d579347556d3b9c7ea364743e51c17c1fb99ca"
+      "sha256": "f9098507750ea7b3b0f66edabbd12e4cf143d2af6e4d7b62705473abb1ee1949"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "8f24f7e59ae2315e6c7efe7cb7cb83144cc267f02ba925fd8693cc74785b8fd5"
+      "sha256": "761d1038fc1a200b9adbecffa66851721db894ee13f8f36d879624cbaacad60f"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -2824,7 +2824,7 @@
       "requirement": "用新设计技能优化页面并沿原授权交付主分支；保所选个人菜单金色会员卡/Smile头像/独立积分存储旧版。六页以现有主页为视觉权威，共用bg/surface/text/line/seal、圆角与字体；特色体现在功能结构与信息层次，会员仅局部金色",
       "progress": "有边界",
       "review": null,
-      "boundary": "10-29任务ref交付及私有file-stage：source209e913任务ref已正常pub/exact回读并交root→R16独立审merge；本聊天未推master，不推定全局合入状态。获明确单次授权后，仅向durable私有frontend-layer做file-stage，copy实际exit0：286payload（2src+226dist+58小证据）另3controls共289，manifest fd2a9ff5/receipt c06e1884。复制者逐path前后byte/hash全核；独立后审核新layer289 regular/286payload逐path/byte/hash，0extra/symlink/hardlink、nlink全部1，原base5003/5003实际后bytes/hash与原1eb manifest全同0变，1eb/990/0e三metadata不变。固定362a PS7实读父/子ACL：owner=current，仅user/SYSTEM/Admin三条Allow FullControl，继承true、Protected=false；owned proof前缀9540872d，stage manifestfd2a/receiptc06e/intent3920仍原件。首WinPS5 ACL模块autoload失败在mkdir前copy0，原日志保；正确PS7只读同ACL exit0后root明确授权单次继续，固定PS7 hash362a/helper6ed4执行exit0，不改global modulePath或ACL、不盲循环。仅私有file-stage，published=false/deploymentReady=false，0actual prepare/publish/HTTP/API或产品bin执行/服务/SQL/control/model/账号操作，不称发布完成。官方旧prepare的source只是opaque字符串，full4857摘要不等于官方frontend closure；未来root exact8790 e91/dirtyfalse/head145外门通过后才用209 label prepare，当前820dirty不调用。原最终7PASS/27.80构建/dist226及raw父保护保持。source完整SHA=209e91300e8a98e53734effd2cbf46a23de28acf；payload-manifest SHA256=fd2a9ff5e9b685235ebd4bc27bab41753ec1f57b7f1214929a2b842b40034b99；receipt SHA256=c06e1884dd12c1d44a5c610666d073c569f45740e63f31a41c9eb7fcfe994c57。独立后审proof SHA256=9540872d26148d3be4fccb08d4d4941a9682f73f78fd9a3612a00910b34ba199。10-29最终layer验收（源码交付前历史）：最终qualified父raw封layer已隔离7PASS/0skip/0retry、25.154325秒，核7tabs键盘/按钮完整hit、search、import open-Escape及strict writes/unknown/pageErrors[]。同7测试原C2全红：1280/短屏搜索宽0、1220盒子重叠32.625px、1440/1600导入文字越框、390/320侧栏触点被filters盖；原C2的1280盒子重叠仍为0，不混main WIP反例。root已目视1280/短屏/320图，用户视觉单列。最终owned复制4857文件保4855、只改2LF（Web1135保1133），不把managed CRLF与qualified父raw写成整树同raw；新sourceDigest前缀ffa66064，最终完整Vite27.80秒exit0且source构建后无漂移。dist226/asset119、digest前缀b4009faa，父207非HTML+16extras共223路径原bytes全保，实际新增retention18。初版20.26构建/7pass原件另保历史，当前以最终layer27.80/25.154325为准。父目录/main WIP/共享服务/SQL/模型/账号/发布0写，masterhold仍不推；下一步仅任务ref交付，再由root独立合C2/安排发布，不动R08旧封技术包；同R05有边界、不升档，不报上线。最终sourceDigest=ffa660649ee8da406b6a2286917952c4d0e5076c39e4637a4042809421677dc1；distDigest=b4009faa7a21217327fccf7ed59c0e6d91f052332943279fa45d025e3208cf88。10-29初版阶段（历史时点）：项目工具栏窄修仍在隔离C2候选，绿验待CPU释放：临时main WIP的1280归档tab与导入按钮曾重叠27.825px；固定C2e91的隔离真实App红例在1280盒子重叠为0，但44px导入按钮文字超右边14.5px、搜索输入宽0。原始证据留.local/project-toolbar/red。两处BillingCenter输入不同：main WIP paymentReady=false显示长“积分（未开通支付）”，固定C2为短“积分加油包”；五个布局文件同源不等于完整渲染输入同源。私有候选只加projects专属class及局部CSS宽约束/重排，全部原handler/DTO/配色字体保持；baseline28.56秒与candidate20.26秒构建均exit0，绿验尚未运行，CPU正让给R08原8门，待释放后继续。master push仍冻结，待绿验及正常任务分支交付，不能报完成或上线；未改actual/共享sourceWIP，0共享发布/服务/SQL/模型/账户修改。同R05继续、不新号、不升档。用户指出前版与主页相差太大；沿同R05细化、不新号或标被改口。九CSS、测试和overlay已在主线2b121c68，本次不重复提交源码。10-28 Chrome默认2048×983六页及主页参照已看图，面层/字体一致且无整页横溢；qianye知识实际空库，长文/筛选仍只属夹具。同origin IAB新标签已实见191条目，此前安全区404已由R09后续实际恢复，视觉认可仍单列；文档8517f8f0已正常推master与任务分支并双ref回读，后续本回执沿正常Git历史；旧1d09/0497/d40、10-27发布及失败均保历史。保其他任务当前源更动、所选菜单、首页订阅、原业务草稿、权限、知识许可和费用/采用/unknown，见统一交接",
+      "boundary": "10-29同号实际前进：soleCLI新C2 e91 clean/head145、source209e/release6a506/current895/HTML8db已实际发布；root真正Chrome 23:45–23:50 SGT七尺寸7操作hit/零重叠横溢，搜索清除、七tab键盘、侧栏/个人菜单Escape已验，warn/error[]。新run42d0独审35项及23:51:48 SGT末读15项通过、未漂移；本窗60.421+60.269秒/14样本/r0，不借旧R3。原editor未刷新、草稿保持，CLI正规现存会话catalog v2 GET成功另列，不冒q原tab或生成通过。用户视觉、另一机ACK及全业务/收费另验；本聊天masterhold保持，仅任务ref补回执。10-29此前任务ref交付及私有file-stage（历史）：source209e913任务ref已正常pub/exact回读并交root→R16独立审merge；本聊天未推master，不推定全局合入状态。获明确单次授权后，仅向durable私有frontend-layer做file-stage，copy实际exit0：286payload（2src+226dist+58小证据）另3controls共289，manifest fd2a9ff5/receipt c06e1884。复制者逐path前后byte/hash全核；独立后审核新layer289 regular/286payload逐path/byte/hash，0extra/symlink/hardlink、nlink全部1，原base5003/5003实际后bytes/hash与原1eb manifest全同0变，1eb/990/0e三metadata不变。固定362a PS7实读父/子ACL：owner=current，仅user/SYSTEM/Admin三条Allow FullControl，继承true、Protected=false；owned proof前缀9540872d，stage manifestfd2a/receiptc06e/intent3920仍原件。首WinPS5 ACL模块autoload失败在mkdir前copy0，原日志保；正确PS7只读同ACL exit0后root明确授权单次继续，固定PS7 hash362a/helper6ed4执行exit0，不改global modulePath或ACL、不盲循环。仅私有file-stage，published=false/deploymentReady=false，0actual prepare/publish/HTTP/API或产品bin执行/服务/SQL/control/model/账号操作，不称发布完成。官方旧prepare的source只是opaque字符串，full4857摘要不等于官方frontend closure；未来root exact8790 e91/dirtyfalse/head145外门通过后才用209 label prepare，当前820dirty不调用。原最终7PASS/27.80构建/dist226及raw父保护保持。source完整SHA=209e91300e8a98e53734effd2cbf46a23de28acf；payload-manifest SHA256=fd2a9ff5e9b685235ebd4bc27bab41753ec1f57b7f1214929a2b842b40034b99；receipt SHA256=c06e1884dd12c1d44a5c610666d073c569f45740e63f31a41c9eb7fcfe994c57。独立后审proof SHA256=9540872d26148d3be4fccb08d4d4941a9682f73f78fd9a3612a00910b34ba199。10-29最终layer验收（源码交付前历史）：最终qualified父raw封layer已隔离7PASS/0skip/0retry、25.154325秒，核7tabs键盘/按钮完整hit、search、import open-Escape及strict writes/unknown/pageErrors[]。同7测试原C2全红：1280/短屏搜索宽0、1220盒子重叠32.625px、1440/1600导入文字越框、390/320侧栏触点被filters盖；原C2的1280盒子重叠仍为0，不混main WIP反例。root已目视1280/短屏/320图，用户视觉单列。最终owned复制4857文件保4855、只改2LF（Web1135保1133），不把managed CRLF与qualified父raw写成整树同raw；新sourceDigest前缀ffa66064，最终完整Vite27.80秒exit0且source构建后无漂移。dist226/asset119、digest前缀b4009faa，父207非HTML+16extras共223路径原bytes全保，实际新增retention18。初版20.26构建/7pass原件另保历史，当前以最终layer27.80/25.154325为准。父目录/main WIP/共享服务/SQL/模型/账号/发布0写，masterhold仍不推；下一步仅任务ref交付，再由root独立合C2/安排发布，不动R08旧封技术包；同R05有边界、不升档，不报上线。最终sourceDigest=ffa660649ee8da406b6a2286917952c4d0e5076c39e4637a4042809421677dc1；distDigest=b4009faa7a21217327fccf7ed59c0e6d91f052332943279fa45d025e3208cf88。10-29初版阶段（历史时点）：项目工具栏窄修仍在隔离C2候选，绿验待CPU释放：临时main WIP的1280归档tab与导入按钮曾重叠27.825px；固定C2e91的隔离真实App红例在1280盒子重叠为0，但44px导入按钮文字超右边14.5px、搜索输入宽0。原始证据留.local/project-toolbar/red。两处BillingCenter输入不同：main WIP paymentReady=false显示长“积分（未开通支付）”，固定C2为短“积分加油包”；五个布局文件同源不等于完整渲染输入同源。私有候选只加projects专属class及局部CSS宽约束/重排，全部原handler/DTO/配色字体保持；baseline28.56秒与candidate20.26秒构建均exit0，绿验尚未运行，CPU正让给R08原8门，待释放后继续。master push仍冻结，待绿验及正常任务分支交付，不能报完成或上线；未改actual/共享sourceWIP，0共享发布/服务/SQL/模型/账户修改。同R05继续、不新号、不升档。用户指出前版与主页相差太大；沿同R05细化、不新号或标被改口。九CSS、测试和overlay已在主线2b121c68，本次不重复提交源码。10-28 Chrome默认2048×983六页及主页参照已看图，面层/字体一致且无整页横溢；qianye知识实际空库，长文/筛选仍只属夹具。同origin IAB新标签已实见191条目，此前安全区404已由R09后续实际恢复，视觉认可仍单列；文档8517f8f0已正常推master与任务分支并双ref回读，后续本回执沿正常Git历史；旧1d09/0497/d40、10-27发布及失败均保历史。保其他任务当前源更动、所选菜单、首页订阅、原业务草稿、权限、知识许可和费用/采用/unknown，见统一交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 53
@@ -4681,7 +4681,7 @@
       "boundary": "仍有边界，创作验收未通过。音频输入不支持，未听审；两镜重做当前共5680积分未批准。原27 Run/旧unknown held340保持，未开放普通门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 329
+        "line": 331
       }
     },
     {
@@ -4691,7 +4691,7 @@
       "boundary": "非共享部署/完整图/全库备份/实体手机或用户品质；EPUB与小说保存竞态独立继续，费用/采用/unknown不扩",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 330
+        "line": 332
       }
     },
     {
@@ -4701,7 +4701,7 @@
       "boundary": "仅文档与投影发布，业务五档不变。家里实际接续/跨机恢复未因此验收；最终提交、GitHub master回读和保护核对以本轮实际结果为准",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 354
+        "line": 356
       }
     },
     {
@@ -4711,7 +4711,7 @@
       "boundary": "交接文档已形成；各业务五档不变，新机接续与数据迁移仍未实测。本文不授权接管既有合并、起停服务、增加费用或重派unknown；提交与推送以本轮真实Git回读为准",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 355
+        "line": 357
       }
     },
     {
@@ -4721,7 +4721,7 @@
       "boundary": "有边界；只在同浏览器同地址，正式工程仍须原保存/CAS，不自动恢复批准或unknown；未部署的新商品视觉表单仍原RAM边界。Git交付与范围见固定R02交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 449
+        "line": 451
       }
     },
     {
@@ -4731,7 +4731,7 @@
       "boundary": "不改变全局 Git 配置，Gitee 和 GitHub 的最终推送结果分别回读；原目录未提交修改与运行部署边界保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 450
+        "line": 452
       }
     },
     {
@@ -4741,7 +4741,7 @@
       "boundary": "进度前进，模块仍有边界；原5173既有登录/实体手机/窄屏编辑器未复验，85批量失败仅无DB组件；原额度全保留，测试工作室两笔既有allowance新增单独归因，原comparison=false不改。见消息交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 451
+        "line": 453
       }
     },
     {
@@ -4751,7 +4751,7 @@
       "boundary": "进度前进，仍有边界；本轮专用ScriptDocument主台未复验，语义/视听/观众效果及后八项不升档；消息实际有界专项已完成，原5173既有登录/手机编辑器等未验边界另列，94库维护重启/开机恢复未实现，不复用旧pin或一次升级plan。见主台交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 452
+        "line": 454
       }
     },
     {
@@ -4761,7 +4761,7 @@
       "boundary": "仍有边界；45settled/32held分开、原unknown不重派，无自主开发差异交付。随后主机重启，R12单人按新维护合同先恢复229，旧工作室恢复及商业判断质量未验；实证交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 453
+        "line": 455
       }
     },
     {
@@ -4771,7 +4771,7 @@
       "boundary": "进度前进；新增后端库里有、模块仍有边界。完整CLI166过/4条件skip。主机重启后R12唯一操作人先恢复原229与现行共享UI，再升级验收；03:33原unknown/held是历史快照，不重派或清账。见兼容交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 454
+        "line": 456
       }
     },
     {
@@ -4781,7 +4781,7 @@
       "boundary": "进度前进，仍有边界。R06最终29保护路径和master价目保持；兼容整合不当新功能实施。新源码测试/最终SHA/再次部署和主台值日27保存回读待根，AI/日程未由本轮开启，旧任务恢复与新收费批准分开；交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 455
+        "line": 457
       }
     },
     {
@@ -4791,7 +4791,7 @@
       "boundary": "进度前进，仍有边界。当前准备中、未部署未保存；真实浏览器离线控件不代主API回读，新收费待真实价目与一次范围批准，不以空库冒充旧工作室或以调用/token数当金额硬上限；本轮交接",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 456
+        "line": 458
       }
     },
     {
@@ -4801,7 +4801,7 @@
       "boundary": "有边界；新锚/重绑严格，旧锚过期保留；所选节拍仅确定性结构审校，不调用模型或证明情绪/观众效果。主站未部署、视觉待评阅，后八项仍只定规则，原门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 457
+        "line": 459
       }
     },
     {
@@ -4811,7 +4811,7 @@
       "boundary": "独立任务最终9文件134项回归（24项情绪/草稿）、类型/2485模块构建和4条真实Edge整组通过；早期等待失败另留，不当根集成复验或视觉认可。仅当前页面内存，确认整页离开不保留，不承诺持久/跨机，无模型/收费/共享部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 458
+        "line": 460
       }
     },
     {
@@ -4821,7 +4821,7 @@
       "boundary": "有边界；主服务未部署、视觉待评阅。只读固定对象和步骤，公开方法复制/R16派生删除未接，离线已下载副本不可召回，原门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 459
+        "line": 461
       }
     },
     {
@@ -4831,7 +4831,7 @@
       "boundary": "有边界；毫秒原速，不自动跨轨字幕随动/JL，智能模型提案及新固定导出协议未接；普通交付/跨机实操/主部署不冒充已验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 460
+        "line": 462
       }
     },
     {
@@ -4841,7 +4841,7 @@
       "boundary": "draftRetentionFollowUp（29874228）的“仅重新鉴权恢复/无重试入口”为已替代中间记录，非用户改口。最新6文件101专项、全Web2194项/原3跳过及类型构建；组件+Store+独立HTTP入口、类型守卫后data/HTTP回归通过。旧完整PG/页面/媒体仍对应15c690e3；793不含后续普通ZIP UI验收，无模型/费用/主部署，不承诺强制关页持久恢复",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 461
+        "line": 463
       }
     },
     {
@@ -4851,7 +4851,7 @@
       "boundary": "新执行链库里有，主工作室新额度/共享部署/实际浏览器与商业模型质量未验；原Run/费用/采用/首帧/unknown/交付门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 462
+        "line": 464
       }
     },
     {
@@ -4861,7 +4861,7 @@
       "boundary": "Elvo及「星绘创界｜Elvo」只是代理提案，用户未选；4–5字母是落实方式不是用户硬要求，不编词源/直译，不作空闲/商标域名保证。11及旧名旧稿保留，不生图、不更名产品，不触Git/memory",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 463
+        "line": 465
       }
     },
     {
@@ -4871,7 +4871,7 @@
       "boundary": "英文及中文组合均未获用户选择，不改11图或产品品牌；SkyEtch有限组合检索未见明确同名不当可注册/域名可用证明；11仍待视觉评阅，同目标不新编号",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 464
+        "line": 466
       }
     },
     {
@@ -4881,7 +4881,7 @@
       "boundary": "11只是本轮候选、待用户评阅，百分比未量测不当实测；同目标不新编号，不改产品品牌/正文/UI或业务权限。共享memory UU阻断提交同步，保留现场，Git起止快照在交接中记录",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 465
+        "line": 467
       }
     },
     {
@@ -4891,7 +4891,7 @@
       "boundary": "只定规则、待评阅；公开证据深度与未实看/实听范围逐项保留，不把模型评价当观众反应，无收费制作或部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 466
+        "line": 468
       }
     },
     {
@@ -4901,7 +4901,7 @@
       "boundary": "新增只定规则、待评阅；原基础剪辑档与费用/采用/首帧/unknown/实际交付门禁不变，未发布分享或部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 467
+        "line": 469
       }
     },
     {
@@ -4911,7 +4911,7 @@
       "boundary": "新增只定规则、待评阅；原基础剪辑档与费用/采用/首帧/unknown/实际交付门禁不变，未发布分享或部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 468
+        "line": 470
       }
     },
     {
@@ -4921,7 +4921,7 @@
       "boundary": "同目标进度前进；仍只定规则、待评阅，不新增需求号、实施/部署/收费制作或采用授权",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 469
+        "line": 471
       }
     },
     {
@@ -4931,7 +4931,7 @@
       "boundary": "只定规则、待评阅；编号仅消除并行碰撞，合同/离线案例通过不当业务接线、运行可用、费用/内容或五场景交付通过",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 470
+        "line": 472
       }
     },
     {
@@ -4941,7 +4941,7 @@
       "boundary": "只调整可移植文档检查，历史原件未恢复或核验，数据未移动、家里实放未验，不替代业务验收",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 471
+        "line": 473
       }
     },
     {
@@ -4951,7 +4951,7 @@
       "boundary": "本轮只保存核查及最小入口，未实施八项或分配负责人；其他工具仍开发，公共文件与Git须串行协调，文档不当自动锁。交接尚未提交/推送，跨机读取与接手开发未验；不改业务五档或费用/采用/unknown/部署门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 472
+        "line": 474
       }
     },
     {
@@ -4961,7 +4961,7 @@
       "boundary": "前版未认可，新规格只定规则、待评阅；不另造编号或标被改口，不把规范检查当真实实施/效果通过",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 473
+        "line": 475
       }
     },
     {
@@ -4971,7 +4971,7 @@
       "boundary": "只定规则、待评阅；关联R-1021-02和R-1021-07，不覆盖旧要求或升普通入口，无收费制作/部署",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 474
+        "line": 476
       }
     },
     {
@@ -4981,7 +4981,7 @@
       "boundary": "原入口有边界，新增设计只定规则、待评阅；424项未逐条核验或导入，无制作/收费/部署，原闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 475
+        "line": 477
       }
     },
     {
@@ -4991,7 +4991,7 @@
       "boundary": "家里目录未配置，现有数据未移动，家里电脑未实放。已推送历史中的大文件仍在 Gitee",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 476
+        "line": 478
       }
     },
     {
@@ -5001,7 +5001,7 @@
       "boundary": "外部资料只供查阅，未导入知识库、未接产品入口；8 段视频号视频因匿名接口不给播放地址而没有 mp4，只留标题与封面；整页快照未入库。不改代码、价目与生成/采用/成片门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 477
+        "line": 479
       }
     },
     {
@@ -5011,7 +5011,7 @@
       "boundary": "仍只定规则。摘要标来源/覆盖范围，用户决定与代理建议分开；无完整聊天导出、原生跨账号迁移、实时后台同步或分享链接发布，新机读取接续未验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 478
+        "line": 480
       }
     },
     {
@@ -5021,7 +5021,7 @@
       "boundary": "仍只定规则。允许检查后纳入已有相关源码/文档，秘密、运行数据、产物和独立仓库排除；新机未执行，权限/环境/接续/提交推送未实测，不扩产品、收费或部署授权",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 479
+        "line": 481
       }
     },
     {
@@ -5031,7 +5031,7 @@
       "boundary": "仍只定规则。文档与静态检查不当新机、其他工具或并行操作已验；轮流沿用 R-1020-40，并行方案未启用，不改共享服务、凭据、运行数据或原业务门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 480
+        "line": 482
       }
     },
     {
@@ -5041,7 +5041,7 @@
       "boundary": "库里有，普通 UI、共享主服务部署和真实商业模型内容质量未验；后续角色/音视频明确不可用。接线、隔离验收、创意判断和用户采用分别记录，旧三角色与原费用/采用/首帧/unknown/交付门禁不扩",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 481
+        "line": 483
       }
     },
     {
@@ -5051,7 +5051,7 @@
       "boundary": "仍只定规则、待评阅。规格和静态合同检查不当业务已实现；旧三角色/单图不扩权，人接管不冒充角色交接，context/audio/video 缺口仍待开发。没有新增收费运行、制作或部署，原确认、采用、首帧与交付门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 482
+        "line": 484
       }
     },
     {
@@ -5061,7 +5061,7 @@
       "boundary": "仍只定规则。前版未认可，新稿待评阅；目录数量、机械检查和代理审阅不当真实成片质量，不新增收费制作或扩原确认、采用、首帧与交付权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 483
+        "line": 485
       }
     },
     {
@@ -5071,7 +5071,7 @@
       "boundary": "仍只定规则。现有15画布工具仅有限文字和图片能力，不当整套生产工具；未实施角色编排、视频声音检查或普通成片入口，不新增调用费用，不扩人工确认、采用、首帧和整季交付权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 484
+        "line": 486
       }
     },
     {
@@ -5081,7 +5081,7 @@
       "boundary": "未保存的工作室仍是七人观察团。模型不提交代码、不跑检查、不新开需求编号。付费、采用、成片、未知重派、价目和共享主服务部署仍要所有者确认",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 485
+        "line": 487
       }
     },
     {
@@ -5091,7 +5091,7 @@
       "boundary": "未接入界面，未选定样式。Hugeicons Pro 不在免费许可内。Lucide 仍不收入",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 486
+        "line": 488
       }
     },
     {
@@ -5101,7 +5101,7 @@
       "boundary": "登录后的页面还没点过。不点名，不推送，不改价目和模型能否选用",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 487
+        "line": 489
       }
     },
     {
@@ -5111,7 +5111,7 @@
       "boundary": "页面仍没有单独评分按钮。不预测热度或播完之后的效果",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 488
+        "line": 490
       }
     },
     {
@@ -5121,7 +5121,7 @@
       "boundary": "浏览器transport关闭，消息长文实页目视及最后inline单入口/开合/手机几何未完成；不称两处均已核，不以48自动检查替代UI，整体视觉待评阅。原同源安全、600字/manual及收费/生成/采用门禁保持",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 489
+        "line": 491
       }
     },
     {
@@ -5131,7 +5131,7 @@
       "boundary": "有边界，前五版均未认可，第六版待用户评阅；fixture未接API，不当HTTP建工程/无Run、主壳手机或复制逐字。只调整阅读与使用界面，不扩大模型/媒体/采用/发布权限，R38阅读器/安全/目录未改",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 490
+        "line": 492
       }
     },
     {
@@ -5141,7 +5141,7 @@
       "boundary": "前两版均未获视觉认可，第三版待用户评阅；本轮尝试剪贴板回读未完成，复制源码未改，首版复制仅历史，消息HTTP/主壳手机未验。不改全站字体或原解析/复制/路由与费用/生成/采用门禁，不造新编号或回改旧快照",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 491
+        "line": 493
       }
     },
     {
@@ -5151,7 +5151,7 @@
       "boundary": "09仅过程、10仅本轮候选，用户未认可；折边/厚框/空窗仍属同类视觉语言，不称已明显摆脱LibTV或相似风险排除；字体精修仅品牌，不改产品正文，只定规则，不改业务权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 492
+        "line": 494
       }
     },
     {
@@ -5161,7 +5161,7 @@
       "boundary": "08仅本轮候选、未获用户评阅，不称逐像素不变或法律/相似风险已排除；同目标继续不新增编号，只定规则，不改产品品牌或业务权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 493
+        "line": 495
       }
     },
     {
@@ -5171,7 +5171,7 @@
       "boundary": "局部偏好不当整案或名字认可，不倒改R-1020-37旧否定历史；07仍待用户评阅，不称逐像素保持或已排除法律/相似风险；只定规则，不改产品品牌或业务权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 494
+        "line": 496
       }
     },
     {
@@ -5181,7 +5181,7 @@
       "boundary": "首版未获视觉认可，新稿仍待用户评阅。首版剪贴板结果仅为历史，不作本轮重测，不造新编号或标被改口；消息HTTP/主壳手机及原业务闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 495
+        "line": 497
       }
     },
     {
@@ -5191,7 +5191,7 @@
       "boundary": "有边界，固定源和真实/回环供应商分别留证，重复预检不加数。共享主部署及商业创作质量未由本任务验收；普通ASR、自动采用与交付闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 496
+        "line": 498
       }
     },
     {
@@ -5201,7 +5201,7 @@
       "boundary": "最后纯CSS修正后构建已通过，视觉仍待用户评阅；平台消息HTTP读取、主壳整页手机未实测。剧本行号定位与小说原文证据保留专用组件，不扩原生成、费用、采用或发布权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 497
+        "line": 499
       }
     },
     {
@@ -5211,7 +5211,7 @@
       "boundary": "不称逐像素不变，代理目视判断不当用户认可；新两候选仍待用户评阅，五档只定规则，PNG不当SVG或实际小尺寸验收，不替换产品品牌",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 498
+        "line": 500
       }
     },
     {
@@ -5221,7 +5221,7 @@
       "boundary": "两个名字仅代理候选，待用户评阅；品牌设计只定规则，PNG不当SVG或实际小尺寸验收，不替换产品品牌，不改变现有正文中文黑体及黑灰薄荷UI规范",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 499
+        "line": 501
       }
     },
     {
@@ -5231,7 +5231,7 @@
       "boundary": "后续「三个都不行」已推翻本行的方向设定，三案及任何首案方向精修均未认可；不再视作当前已选，最新以现行行及变更为准",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 500
+        "line": 502
       }
     },
     {
@@ -5241,7 +5241,7 @@
       "boundary": "品牌设计只定规则，三案待用户评阅；推荐瞳影只是代理判断。说明性应用不当SVG交付或16/24px实际适配，名称与商标未核验，不替换产品品牌",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 501
+        "line": 503
       }
     },
     {
@@ -5251,7 +5251,7 @@
       "boundary": "有边界，前四版均未获认可，第五版待用户评阅；离线夹具不当HTTP落库/无Run、主外壳整页手机或复制逐字。编号/同源内容/600字/manual及原权限不变，不冒充Miora登录详情实测或真实媒体质量",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 502
+        "line": 504
       }
     },
     {
@@ -5261,7 +5261,7 @@
       "boundary": "仍有边界。主观听感与用户创意/视觉认可待确认；原S6未知340仍held。没有把本轮专项、回归或观众效果推广为普通成片入口已放开",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 503
+        "line": 505
       }
     },
     {
@@ -5271,7 +5271,7 @@
       "boundary": "有边界，前三版均未认可，第四版仍待用户评阅；离线夹具不当实际HTTP落库/无Run、整壳手机或复制逐字。沿用原编号，不标旧目标被改口，不扩模型、生成、采用或发布权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 504
+        "line": 506
       }
     },
     {
@@ -5281,7 +5281,7 @@
       "boundary": "有边界，沿用R33不新编号。前两版已被用户否定，不把代理评审或历史测试当认可；新稿仍待评阅。复制逐字、实际HTTP落库/无Run及主外壳整页手机未验，无真实模型/媒体，不开放作者发布、SkillInvocation或生成采用权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 505
+        "line": 507
       }
     },
     {
@@ -5291,7 +5291,7 @@
       "boundary": "完整21/23模型步与28回执是隔离PG+HTTP回环，真实付费专项仅隔离单Run两步/四回执、reported3121输入/406输出tokens且未接主积分Meter；观点有重复现有机制及缩写引用错误，未获质量认可。明日09真实新日报尚未发生，不把目录当全源采集、读取器观测当持续外部轮询或全网搜索；无自动改码/采用",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 506
+        "line": 508
       }
     },
     {
@@ -5301,7 +5301,7 @@
       "boundary": "不等于完整七人v2日报、主工程已观察或建议有价值；未接主积分Meter，不推算供应商金额。旧主日报16Run/272及原任务费用不变，主新版本/未来v2与23额度/实际新页面及最终专项仍待核",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 507
+        "line": 509
       }
     },
     {
@@ -5311,7 +5311,7 @@
       "boundary": "当前进行中；官方源无凭据只读探测不当采集器或模型工具已实现。旧无工具16Run/272日报冻结不改，工具服务端限权、互盲、预算与未知原ID规则继续守住，真实链路与主动修正权限不因设计放开",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 508
+        "line": 510
       }
     },
     {
@@ -5321,7 +5321,7 @@
       "boundary": "主要8项错误已删除或纠正，但摘要缺记录只指冻结观察未采集；不把结构通过写成全内容或用户认可。未来09:00新加坡AI保持开启、16调用/4000tokens，不新增第三次修订；两项行动尚未接受实施验证，跨日报回访、外采、推送和金额硬预算仍缺",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 509
+        "line": 511
       }
     },
     {
@@ -5331,7 +5331,7 @@
       "boundary": "最终第2修订原文、费用与主UI/同日去重待验；新稿仅显示已生成·待审，原授权不扩第三次。结构过不代替语义或用户认可，unknown保原ID，行动处置期间不得修订替换",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 510
+        "line": 512
       }
     },
     {
@@ -5341,7 +5341,7 @@
       "boundary": "综合结构与语义未通过，不能称日报完成；保留原14稿及冻结材料，正在实施有追加授权、最多2次原ID合成修订，费用另计；主界面完整报告和最终日程去重仍待验",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 511
+        "line": 513
       }
     },
     {
@@ -5351,7 +5351,7 @@
       "boundary": "有边界，未新编号、未把旧目标标被改口。首轮1992项回归是历史，本轮未重跑全量；复制逐字、实际HTTP落库/无Run及主外壳整页手机未验。第一轮未获视觉认可，新稿仍待评阅；无真实模型/媒体，不把样本当实测、步骤当运行进度，不开放作者发布、SkillInvocation或生成采用权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 512
+        "line": 514
       }
     },
     {
@@ -5361,7 +5361,7 @@
       "boundary": "尚未写成本轮通过；待报告、十四个原Run、实际扣费、分歧与来源、行动及09:00新加坡日程持久化/到期去重证据。保留其他任务身份和费用，不凭旧隔离检查或开关文字认定已开启",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 513
+        "line": 515
       }
     },
     {
@@ -5371,7 +5371,7 @@
       "boundary": "旧 S6 未知、340 仍冻结，不释放或重发；S2/S3 待修，0 视频、0 配音，无本轮成片。主服务二次失联后已同库恢复，停止者与原因未确证。本目标仍有边界，普通成片门禁不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 514
+        "line": 516
       }
     },
     {
@@ -5381,7 +5381,7 @@
       "boundary": "有边界。复制仅见成功反馈，剪贴板未逐字比对；实际HTTP落库/无Run、主外壳整页手机仍未验，组件夹具不冒充接口，视觉待用户评阅。未跑真实模型、媒体或成片，不开放作者发布或普通SkillInvocation",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 515
+        "line": 517
       }
     },
     {
@@ -5391,7 +5391,7 @@
       "boundary": "共享主API与092迁移尚未更新，真实付费模型质量未验；同一模型多角色不当七个独立模型，调用/tokens非金额预算；无联网市场自动采集、主动推送或自动生产修正",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 516
+        "line": 518
       }
     },
     {
@@ -5401,7 +5401,7 @@
       "boundary": "未向LibTV上传，未消费积分；真实模型事实与创作质量、媒体、道具参考贯通、连续三集和整季尚未验收。原权限与生成门禁不改",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 517
+        "line": 519
       }
     },
     {
@@ -5411,7 +5411,7 @@
       "boundary": "18项进度仍待逐项核对，完成标准不表示通过。阶段/重要度仍是编排建议，不自动算业务已实现或解除交付门禁",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 518
+        "line": 520
       }
     },
     {
@@ -5421,7 +5421,7 @@
       "boundary": "有边界。新参考图结果、视觉连续性、完整30秒、仅第三镜重做、两版文件和最终工程回开仍待本轮真实验收；旧三个未知请求保留待核账，新项目不改判旧单，也不放开普通成片按钮",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 519
+        "line": 521
       }
     },
     {
@@ -5431,7 +5431,7 @@
       "boundary": "只定规则。10分钟真实作品本轮未跑，既有600秒合成媒体专项不证明创作质量；旧30秒三个未知原单与新项目的新收费任务分别记账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 520
+        "line": 522
       }
     },
     {
@@ -5441,7 +5441,7 @@
       "boundary": "30秒仍有边界，首帧在途不当作画面通过。完整六镜视频、三句配音、C3局部重做、两版MP4/终ZIP未通过；10分钟仍只定规则，旧三未知单仍待核账。本轮记录见 docs/testing/2026-10-20-continuity-reverification.md",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 521
+        "line": 523
       }
     },
     {
@@ -5451,7 +5451,7 @@
       "boundary": "有边界。S3新候选未审阅、S4修复在途；视频/配音均0，无新MP4，C3及终包未验。状态CAS曾误整体替换properties，已按原快照完整恢复并核30秒，无关属性深等；专项24小时developer额度不当现金充值或扩档，旧三未知保留待核账。10分钟真实作品未跑，档位不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 522
+        "line": 524
       }
     },
     {
@@ -5461,7 +5461,7 @@
       "boundary": "有边界。S5首帧已返回待正式审阅、S6未生成，配音0/无新MP4，完整30秒/C3/终包未过；数值构图与终态手姿限制如实保留。两笔24小时developer fixture共20000不当现金支付或会员扩档，七段H3报价17500不当全部已结算。10分钟真实作品未跑，旧三未知仍待核账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 523
+        "line": 525
       }
     },
     {
@@ -5471,7 +5471,7 @@
       "boundary": "有边界。S1原ticket一次GET证实1026内容审核失败，触发项未明、2500冻结退回且未重派；动作或原生静态运镜选择待答，S5视频继续原单在途。三句采用保存未先记完成，ASR有差异不当听感通过；无30秒/v1/v2/SRT/ZIP，10分钟真实质量未过。v4磁盘包并发覆盖如实保留，旧三未知待核账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 524
+        "line": 526
       }
     },
     {
@@ -5481,7 +5481,7 @@
       "boundary": "有边界。用户选择S1保留原动作等复核，但尚未申诉/无受理；S1/S2原票据1026确认失败不改词/换模型/重派。web-v6仅HTTP核部署、CUA未视觉核，三句离线ASR差异/人工听感未验。独立20秒C3–C6产品审阅版本准备中，canonical分支重映射仍修，不当完整30秒或仅C3通过；无v1/v2/MP4/SRT/ZIP，10分钟真实质量未过，旧三unknown待核账",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 525
+        "line": 527
       }
     },
     {
@@ -5491,7 +5491,7 @@
       "boundary": "有边界。消失原因未确证，不当旧tmpfs库恢复或完整备份产品；worker/web及独立20秒版本仍待后续实证，完整30秒/C3/终包未过。余额日切allowance另增25，不将全部变化归两测试grant",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 526
+        "line": 528
       }
     },
     {
@@ -5501,7 +5501,7 @@
       "boundary": "R09仍有边界、R10仍只定规则。分支及历史参考顺序修复89专项/fresh GET准备通过，v7仅HTTP核、CUA未视觉核；私有比较/ZIP核查不当普通按钮，未实际import、不恢复原Runtime/Render。完整30秒仍缺S1/S2，未申诉/无受理，不改词/换模型/重派；主观听感/T-07小字/精确踏步及旧三unknown保持，普通闸门和10分钟不升档",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 527
+        "line": 529
       }
     },
     {
@@ -5511,7 +5511,7 @@
       "boundary": "遵守用户不上传、不耗积分，未执行小说解析、新文本改编或媒体生成；公开前端不当后台保证，ORAFO 业务仍只定规则",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 528
+        "line": 530
       }
     },
     {
@@ -5521,7 +5521,7 @@
       "boundary": "小说业务仍只定规则；长书完整解析、全部目标集正文与整季交付尚未实施，参考站单集不当本项目交付",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 529
+        "line": 531
       }
     },
     {
@@ -5531,7 +5531,7 @@
       "boundary": "未关联需求的功能不猜提出日；没有日期承诺，已显示的依赖不表示全部源码依赖已盘清。五档、正式入口与发布门禁不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 530
+        "line": 532
       }
     },
     {
@@ -5541,7 +5541,7 @@
       "boundary": "完整媒体内容矩阵未逐项通过，视觉待用户评阅；不把样式验收当作业务能力放开",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 531
+        "line": 533
       }
     },
     {
@@ -5551,7 +5551,7 @@
       "boundary": "尚未接 CI；历史关联仍待补，不能自动识别没有登记的聊天原话",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 532
+        "line": 534
       }
     },
     {
@@ -5561,7 +5561,7 @@
       "boundary": "研究完成不等于工具已接入，扩展仍只定规则，未变更现行不做范围",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 533
+        "line": 535
       }
     },
     {
@@ -5571,7 +5571,7 @@
       "boundary": "隔离数据库、工人和页面验证不等于共享主服务已更新；真实视觉、跨卡写入、媒体执行和交付继续后续实施，原生成与采用闸门保留",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 534
+        "line": 536
       }
     },
     {
@@ -5581,7 +5581,7 @@
       "boundary": "有边界。最新独立工人四项专项通过，七次回环文字请求加一次回环图片请求、零付费调用；旧版原十工具不扩权，未知保原 child ID 只 GET。视频分段、音频内容、参考编辑、跨卡、自动采用与普通交付继续未开，共享主服务未更新、主任务保持。本轮页面验收待完成",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 535
+        "line": 537
       }
     },
     {
@@ -5591,7 +5591,7 @@
       "boundary": "进度前进，仍有边界。本机回环零付费，不当真实模型质量；新候选未采用，刷新不重复派发或结算，共享主服务未更新，提交状态以Git记录为准。十五工具与旧版权限分别固定，未知保原 ID，不放开视频音频、参考编辑、跨卡、自动采用或普通交付",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 536
+        "line": 538
       }
     },
     {
@@ -5601,7 +5601,7 @@
       "boundary": "进度前进，仍有边界。更新和主台验收正在准备，尚未部署，未把独立回环通过写成主服务成功。真实文字/图片须先列实际范围和当前报价、获得对应确认；不为更新取消或重派原Run，不处理未知费用，不自动采用，原权限和交付门禁不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 537
+        "line": 539
       }
     },
     {
@@ -5611,7 +5611,7 @@
       "boundary": "进度前进，仍有边界。确认生成、候选回读和刷新恢复进行中，尚无本轮整链通过结论；授权限两任务/一张，不能扩第三Run或第二张，文字按量结算使25图片积分不等整轮总价。旧未知原ID及held保持，不重派、不自动采用、不扩普通交付权限",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 538
+        "line": 540
       }
     },
     {
@@ -5621,7 +5621,7 @@
       "boundary": "进度前进，仍有边界。确认、候选工具回读与刷新通过不冒充最终视觉回复完成或整链全过；修复尚未部署。两文字父和单图共121积分、本轮held0，不追加第三文字父或第二图；旧held340与原记录保持、其他工程新增另记，不自动采用",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 539
+        "line": 541
       }
     },
     {
@@ -5631,7 +5631,7 @@
       "boundary": "进度前进，仍有边界。不得当整bin冻结同或本轮受控部署；API七并发函数及工人Canvas53–56/视觉/报价/权限/执行路径精确同已验，00:25:24 PID/路径/摘要不变；00:27独立ready200及原状态全深等、五旧Workflow零活动。同主库/env，旧557实体/242关系/66Run/44holds及本轮121积分不变，ownheld0、旧S6 held340不动；原failed保留，最后真实视觉回复未完成，仅一个追加只读M3已问用户待答、尚未增费，不加第二图。工作树features build/check已过100模块/71需求/454细项/158关系，隔离HEAD+R15三锚点失败仍留历史，混有他人需求的工作树投影不得纳入本轮提交",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 540
+        "line": 542
       }
     },
     {
@@ -5641,7 +5641,7 @@
       "boundary": "当时按钮还没写出本次积分",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 541
+        "line": 543
       }
     },
     {
@@ -5651,7 +5651,7 @@
       "boundary": "音视频用量仍未按秒、按句进项目用量",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 542
+        "line": 544
       }
     },
     {
@@ -5661,7 +5661,7 @@
       "boundary": "旧的开发进程重启前仍是旧行为",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 543
+        "line": 545
       }
     },
     {
@@ -5671,7 +5671,7 @@
       "boundary": "有目录不等于每条都做过真实写入",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 544
+        "line": 546
       }
     },
     {
@@ -5681,7 +5681,7 @@
       "boundary": "没有标签。脏工作区带 .dirty",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 545
+        "line": 547
       }
     },
     {
@@ -5691,7 +5691,7 @@
       "boundary": "停用和补资料还没有写入接口。本机千问图像要等开发 API 重启后画布才选得到",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 546
+        "line": 548
       }
     },
     {
@@ -5701,7 +5701,7 @@
       "boundary": "没有在浏览器里把 10 月 20 日的节点参考再点一遍",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 547
+        "line": 549
       }
     },
     {
@@ -5711,7 +5711,7 @@
       "boundary": "社区权重未改。插件市场仍不做",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 548
+        "line": 550
       }
     },
     {
@@ -5721,7 +5721,7 @@
       "boundary": "登录后的编辑器还没点过。社区权重未改。插件市场仍不做",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 549
+        "line": 551
       }
     },
     {
@@ -5731,7 +5731,7 @@
       "boundary": "登录后的编辑器还没点过。社区权重未改。插件市场仍不做",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 550
+        "line": 552
       }
     },
     {
@@ -5741,7 +5741,7 @@
       "boundary": "登录后还没点过。整理不补情节。不出图。付费、采用、成片闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 551
+        "line": 553
       }
     },
     {
@@ -5751,7 +5751,7 @@
       "boundary": "登录后的编辑器还没点过。文字模型本轮未调用。不出图。付费、采用、成片闸门不变",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 552
+        "line": 554
       }
     },
     {
@@ -5761,7 +5761,7 @@
       "boundary": "本轮验收进行中，尚无本轮完成结论。旧 30 秒授权链不代替这次结果，普通成片按钮仍不因此升档",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 553
+        "line": 555
       }
     },
     {
@@ -5771,7 +5771,7 @@
       "boundary": "同目标进度前进，有边界；f3cbaed2/3749纯回执，源任务证据按其时点保留；根集成窄修/复验与SHA见R13交接，不当部署或物理跨机。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 554
+        "line": 556
       }
     },
     {
@@ -5781,7 +5781,7 @@
       "boundary": "仍有边界；准入后发布/Commit失败的孤儿对象、共享部署、跨机和新补修实页未验。详见R13/R14回开交接，不新造需求编号。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 555
+        "line": 557
       }
     },
     {
@@ -5791,7 +5791,7 @@
       "boundary": "R09仍有边界、R10仍只定规则。ZIP不恢复旧执行或批准，CUA超时未实页核；C1/C2本轮未查上游、不重派，旧三unknown和真实10分钟品质不升档；分段来源漂移修复继续中",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 556
+        "line": 558
       }
     },
     {
@@ -5801,7 +5801,7 @@
       "boundary": "相关257过/1原历史skip（74首派子集）、类型与独审通过；源码C本地提交，最终构建/主线交付另记，不当真实30秒/10分钟、服务端多端冻结或共享页面通过",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
-        "line": 557
+        "line": 559
       }
     }
   ],

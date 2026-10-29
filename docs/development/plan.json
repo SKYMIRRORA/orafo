@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T14:32:40.473Z",
+  "updatedAt": "2026-10-29T15:55:37.596Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2929,13 +2929,19 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/project-toolbar-c2-20261029",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "源码209e9130任务ref已正常pub/exact回读并交root→R16审合；仅两产品源与必要测试/索引，不推本聊天master。final2898构建27.80s/同7case绿25.154325s/226层与69项独核有效；另私有frontend-layer286payload/289总单次copy exit0，manifestfd2a/receiptc06e/intent3920/后审9540872d已实际核289及原5003全部raw不变、私有ACL三trusted/nlink1。首WinPS5前置失败copy0保原，固定PS7获明确单次继续后0，不改全局modulePath/权限。仅file-stage/publishedfalse/deploymentReadyfalse、无prepare/HTTP/API/bin/SQL/控制/model；旧frontend-delivery source为opaque209，不把full4857作官方front closure。等soleCLI fresh actual8790e91dirtyfalse/head145外门后新store兼容发布；主线/视觉/实体ACK分别看后续回执，不覆盖R08/base/WIP。",
-      "updatedAt": "2026-10-29T14:32:40.473Z",
+      "nextAction": "10-29同号实际前进：soleCLI新C2 e91 clean/head145、source209e/release6a506/current895/HTML8db已实际发布；root真正Chrome 23:45–23:50 SGT七尺寸7操作hit/零重叠横溢，搜索清除、七tab键盘、侧栏/个人菜单Escape已验，warn/error[]。新run42d0独审35项及23:51:48 SGT末读15项通过、未漂移；本窗60.421+60.269秒/14样本/r0，不借旧R3。原editor未刷新、草稿保持，CLI正规现存会话catalog v2 GET成功另列，不冒q原tab或生成通过。用户视觉、另一机ACK及全业务/收费另验；本聊天masterhold保持，仅任务ref补回执。 source209e与docs6a2原Git交付不改；本次新回执待正常任务ref提交/回读，不能预填未来GitSHA，不追新U/C2或apply146–152。",
+      "updatedAt": "2026-10-29T15:55:37.596Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf"
+      "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf",
+      "visibility": {
+        "required": true,
+        "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+        "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf",
+        "observedAt": "2026-10-29T15:50:04.445Z"
+      }
     }
   ]
 }
