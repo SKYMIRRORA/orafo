@@ -610,3 +610,5 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 - 2026-10-28，R-1021-09/R-1028-10进度前进：最终全源C改c9c68cba，已补入现有env启动不写保护；Web同ade1cc67的1339输入不变，环境16文件与C逐对象一致。真实D/E及准确最终CI仍按后续实际回读，不冒其他机或共享签收。
 
 - 2026-10-28，R-1021-09/R-1024-03/R-1028-09/R-1028-10进度前进：全源C9c68cba与同C任务/交接已由实际D81bc8065普通atomic交付GitHub master/任务分支，随后两ref精确回读；本条是之后E登记，准确Source五job/Feature/Plan待读终态。共享141/142/143、用户视觉/商业与实体ACK仍分别保留。
+
+- 2026-10-29，R-1018-09、R-1018-10同目标继续：原20秒局部ZIP已真实API导入/刷新/26媒体SHA及再导出核对，新lineage不恢复旧Run、费用或批准；原卷不动，CUA未实页验。长段当前状态及四类实际首派入口已同步复核，父输入在原GET前冻结、锁内/claim后再核；本地0POST同意图恢复先持久清许可，旧unknown仅GET，257过/1原条件skip及类型/独审通过；只改运镜不得误挡，原unknown/1026不重派、真实30秒/10分钟及普通门禁不升档。固定交接`docs/handoffs/R-1018-09-continuity-and-ten-minute.md`。

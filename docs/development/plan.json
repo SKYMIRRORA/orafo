@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T16:25:07.652Z",
+  "updatedAt": "2026-10-29T03:29:04.315Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2746,6 +2746,22 @@
       "reviewBy": "2026-10-29T16:18:20.166Z",
       "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。",
       "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
+    },
+    {
+      "id": "film-continuity-reopen-20261029",
+      "requirement": "R-1018-09",
+      "state": "active",
+      "owner": "本轮连续性主代理；子代理修长片段与核导入图",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/continuity-reopen-20261029",
+      "handoff": "docs/handoffs/R-1018-09-continuity-and-ten-minute.md",
+      "nextAction": "源码C已完成：旧20秒ZIP真实API/PG导入回开与再导出、四入口长片状态/父子冻结/首派守卫及同ID0POST恢复，257过/1历史skip与类型/独审已核。完成最终构建/投影和Git整合后回读D；共享实页、真实30秒C1/C2回执、旧unknown和真实10分钟品质各保原关口，不新增收费或重派。",
+      "updatedAt": "2026-10-29T03:29:04.315Z",
+      "reviewBy": "2026-10-30T02:56:33.300Z",
+      "visibility": {
+        "required": true
+      },
+      "sourceCommit": "d84cf16731d726c31b4cae55f4b423113931a5bf"
     }
   ]
 }
