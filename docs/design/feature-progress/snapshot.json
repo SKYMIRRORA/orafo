@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-28T10:54:38.698Z",
+  "generatedAt": "2026-10-29T04:39:59.727Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "76264085165eadf2f42fb5f7fc58f7a59ddb3a682733deb1a24ce67d2298920f"
+      "sha256": "b239dd092d66c5b0e87baa343ee2f977f47d99ee83d512ea89eefe2e24addd4a"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "435221df677053d3b81eeac40aa01ea9978ab14ad4e02448e5d4065f394cf4b3"
+      "sha256": "58e2a50b918c38f43cc6f6f525f5b32a148303538525b7a1476d8642c84720e2"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "5fd1b6e023583856d8f4353de5626822a837f9370c8e2279088055ae00710d56"
+      "sha256": "342a9edf916c93b3a1f77f813d12a32e32e112f660081a10bf78f0be3473a248"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "57f77c321cf25d5ffddf77541932447c12829a9428bcb5f8e42c7101828b83d3"
+      "sha256": "f71762040ff5b7fd0cf0472bf8ff67ccd0b332bd476f46321f4fdd3d2cb9e737"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "eba129df8576aea1f05bb6e135627e90eca50268edb49d9fcf62db4840641053"
+      "sha256": "b673012dd3ce9ca657bb562bfafd4266c2fab15e72d1e814e0a5d4787e8db9b3"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "d9db4c0acfb0741559531e7c9c351502ceca656d534170af64d565637e4caadd"
+      "sha256": "efdaadbaa8d0d5ad91d18452393ed1cb363fd8de551095596bda78a6722b3ea4"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -500,7 +500,7 @@
     {
       "path": "docs/design/2026-10-28-team-agent-studio.md",
       "label": "操作细项引用依据",
-      "sha256": "e288f159c27b6b2784e43635caa82f975dd7102432af6ffcf985b810fd8661f0"
+      "sha256": "b820b32338ba4be1fd4d492bf56d7d57dade70a57e1a0ec0407429e0368a5c86"
     }
   ],
   "templateSha256": "ed5f6c02a435c3887684934b05866e4b87245a90c67b3479d233fc476e7acb0a",
@@ -1517,7 +1517,7 @@
       "group": "助手",
       "name": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "now": "两目录打开同一成员工作台，真实配置提示词/工具/参数、原版本 CAS 与专业制作保持；本人角色会话持久隔离，9 项注册资源可选、默认 7 读，每轮 1–6 步。真实对象选择、刷新项目/目标恢复、失权保稿与原 ID 恢复已接，正常 App→真实 HTTP/PG/工具→三轮续聊已隔离验收",
+      "now": "2026-10-29继续优化两目录卡片、成员导航/配置/对话布局、工具和参数分组及窄屏操作；两目录打开同一成员工作台，真实配置提示词/工具/参数、原版本 CAS 与专业制作保持；本人角色会话持久隔离，9 项注册资源可选、默认 7 读，每轮 1–6 步。真实对象选择、刷新项目/目标恢复、失权保稿与原 ID 恢复已接，正常 App→真实 HTTP/PG/工具→三轮续聊已隔离验收",
       "boundary": "Git 交付与主站 fresh 141/142 兼容窗口分列，当前未据隔离结果冒部署。个人记忆不混入，知识/制作记忆与媒体仍走原专业入口；任意 API/插件、自动收费或采用未开，真实商业品质与视觉仍待评阅。见设计与交接",
       "requirementIds": [
         "R-1028-08"
@@ -3752,7 +3752,7 @@
       "requirement": "创作团队参考智能体页面重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史和多轮对话、主动调用资源逐步完成复杂任务；智能体页面同步优化",
       "progress": "有边界",
       "review": null,
-      "boundary": "已接共用成员工作台、原配置 CAS、不可变 persona 会话、真实项目/对象选择、刷新恢复和失权保稿；9 项注册对话工具默认 7 读，每轮 1–6 步，专业制作沿原知识/制作记忆/媒体入口。正常 App→真实 HTTP/PG/工具→三轮续聊已隔离验收。源码 Git 交付和主站 fresh 141/142 兼容窗口分列，当前不冒部署、任意资源或商业品质已验。收费/采用继续明确确认，视觉待评阅，见设计与交接",
+      "boundary": "已接共用成员工作台、原配置 CAS、不可变 persona 会话、真实项目/对象选择、刷新恢复和失权保稿；9 项注册对话工具默认 7 读，每轮 1–6 步，专业制作沿原知识/制作记忆/媒体入口。正常 App→真实 HTTP/PG/工具→三轮续聊已隔离验收。源码 Git 交付和主站 fresh 141/142 兼容窗口分列，当前不冒部署、任意资源或商业品质已验。收费/采用继续明确确认，视觉待评阅，见设计与交接 10-28用户继续要求认真优化UI；10-29已重排成员工作台、两目录卡片、工具/参数与对话层次，三宽截图与操作已隔离验收，新视觉待用户评阅及唯一维护方整合发布，旧功能/权限/费用/采用/unknown保持。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 149
@@ -33781,7 +33781,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 32,
+        "line": 40,
         "anchor": "## 资源与执行"
       },
       "parentKey": "4151d3dab16b452d",
@@ -33819,7 +33819,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 32,
+        "line": 40,
         "anchor": "## 资源与执行"
       },
       "parentKey": "4151d3dab16b452d",
@@ -40595,7 +40595,7 @@
       "reason": "成员工作台是配置入口。",
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 32,
+        "line": 40,
         "anchor": "## 资源与执行"
       }
     },
@@ -40606,7 +40606,7 @@
       "reason": "发送前需要有效生效成员配置。",
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
-        "line": 32,
+        "line": 40,
         "anchor": "## 资源与执行"
       }
     },

@@ -60,3 +60,23 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 可恢复闭包已逐字节回读复制到工作树外 `C:/Users/qianye/.orafo/candidates/member-agent-studio-20261028-e6935b0e`，1411文件/318019185字节，不含数据库凭据或浏览器cookie。`bundle-manifest.json` SHA `585fca804c3c71166341b2b61a0bbe4e7420595523bdb98d19b0723eef269fba`，`release.json` SHA `dec32315cdc8494ffe2df2652623241fe218507d8ce0e49f1213dc8be80f5760`，含三bin、126份原SQL/head142及raw/Migrate校验、2853源hash、19项私有窄Web与完整保留源/dist、实际三轮证明。目录名e693表示封包时来源；最后00dbb的Go/SQL与本任务成员源无漂移，新增普通保稿恢复在Git另保。
 
 上述完整ref/SHA、三bin/hash、SQLmanifest、私有窄Web/原基线hash、实际失败/skip/清理证据已发送主站唯一维护方「将平台生成功能全面接入CLI」，由其安排原窗后的fresh141/142兼容窗口。该收据不代主站已更新、另一实体已接收或用户认可视觉。
+
+## 2026-10-28 UI继续优化
+
+用户原话“好好优化一遍ui设计”，同号继续。当前基线a8b5d33a，原目录干净；sync:fetch完成、plan:check原4阻断28提醒按原任务保留。root负责截图/回归/文档/交付，agent_ui负责成员工作台及仅成员对话样式，team_ui负责两目录和配置编辑器，runtime只读独立视觉评阅。仅UI，不改客户端、后端、服务、数据库和费用；新视觉与主站部署另验。已通知唯一维护方等待最终UI增量，旧585f候选仍保历史不当视觉认可。
+
+## 2026-10-29 UI验收与串行交付
+
+本轮8个UI文件统一目录卡片/侧栏筛选、成员身份/配置/对话预览，工具分对话读取、检查/提案和专业制作；参数按模型/上下文/期限分组。桌面三栏；窄屏成员导航单行横滚44px、两筛选同排44px、顶部保存与原生更多操作。原字段、维护handlers、CAS、角色/草稿/会话与Run位置保留，本轮backend、web/lib、CLI差异为0。
+
+原bottom80保存条虽然按钮可点，却盖住首行提示词，已留截图反例并撤回，改字段前顶部栏；输入区补独立焦点环，返回独占一行。严格App最后5/5通过、0retry/skip，原unknown请求/写入次数/身份与原ID断言保持；新增三宽初始prompt至少100px可读和首行命中、实际400字重、保存/预览/读取/发送命中、320两筛选同排/44px、唯一当前成员导航。5流程仍包括两轮+未发稿刷新/另一角色隔离、旧API禁写、配置修订不启用、项目对象范围恢复与失权重选。
+
+最终当前源：类型/2857模块构建通过，完整Web4861pass/3原条件skip/0fail，Studio通过。构建时间晚于最终8UI源修改；完整日志为 .local/member-agent-ui/ui-polish-layout-final-build.log、ui-polish-readable-web-tests.json、ui-polish-readable-browser.log、ui-polish-studio-corrected.log。最初从根目录执行Studio找错路径的非零日志保留，改web cwd的同脚本实际exit0，不能混旧红为绿。
+
+截图在 .local/member-agent-ui/results/member-agent-team-and-agen-d411a-le-responsive-configuration/：两目录1440、团队390/320与成员prompt/tools/parameters/conversation三宽。root逐图与独立visual_audit复核无本轮局部阻断；全局小拍仍是保留的浮层，主保存/发送已分离，不能把截图通过写成用户认可。这里只是真实正常App+严格API夹具UI回归，原真实PG/三轮工具证据仍归上一实现批，本轮不重启服务或新发模型。
+
+维护方要求R02最终组合窗口暂不直接推master；当前在任务ref交付，发准确SHA和轻量Web候选供唯一CLI串行整合，旧585f封包原件/Go/SQL保持。主站仍按维护方原窗口、fresh备份/141142与兼容核验另行执行，不把UI截图或任务分支push冒已上线。
+
+轻量兼容包已封在 `C:/Users/qianye/.orafo/candidates/member-agent-ui-polish-20261029`，父包仍为 `585fca804c3c71166341b2b61a0bbe4e7420595523bdb98d19b0723eef269fba`。新 bundle-manifest SHA `c8f19bd75fba7d9ba03680ea41ab0ff6a25c0c77f495916bff67117a01eb551b`、release SHA `5d7a0ff5c519d22022b821cfed42307721b736849412936a76a6c3c73ef64b1a`。1055源只改8UI、1047父源逐字节保留，原api.d.ts与私有client保持；209 dist文件，整包1274文件。root独立复算manifest内1273项/60,326,151字节全部SHA与长度，另加manifest自身即整包，逐条核1047父源全部相同。兼容应用类型及2848模块独立构建均exit0；这份prepared父源不是未来actual基线，不得绕过维护方fresh比较。无Go/SQL复制或替换。
+
+独立5425直接预览封存的compatibility/dist（configFile:false、无API代理）再跑原严格5流程，5/5通过/13.7秒/0skip与retry；原未知请求、额外写入和pageErrors断言均保持，没有为私有源放宽fixture。日志 `.local/member-agent-ui/compat-browser.log`、JSON `compat-results.json`、截图 `compat-results/` 与canonical结果分列，测试由Playwright仅启停自有preview。sealed包保持原SHA，不为追加测试记录改写旧包。

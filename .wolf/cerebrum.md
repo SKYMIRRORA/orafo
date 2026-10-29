@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- [2026-10-28 R-1028-08] 用户在首轮成员详情交付后继续要求“好好优化一遍ui设计”。界面仍待评阅，不能把功能链路或类型测试通过当作视觉已认可；需实际检查目录、配置/对话空间、保存可达和窄屏层次。
+
 - [2026-10-28] R-1028-08：用户要求团队页参考智能体页整体重做，每个成员有参考 Dify App 的详情，能配置提示词/工具/参数、保留历史多轮对话并主动逐步调用资源，智能体页同步优化。须绑定真实 persona/配置和原 Harness，不能把所有岗位共用小拍聊天框当成员智能体；仍保授权、报价、人工采用和 unknown 原 ID。
 
 - [2026-10-28] R-1028-01：用户明确要求按方案实际开发，完整接通多标签、保稿、服务端提示词编译与真实生成，认真前后端验证后提交主分支并更新本机页面；不能再只交设计。保原功能数据，actual候选从最新实际运行源窄叠，不拿canonical整包覆盖私有部署。
@@ -1561,3 +1563,5 @@ budget_tokens: 2000
 - [2026-10-28 R-1023-07] await授权返回与caller恢复之间仍可切号，React.current不能代替全局原身份票据；向Production注入HTTP时也要由父客户端保原actor与operation。catch副作用前同样要复核。准确原A最小ACK可回原A journal，但不等于新权限/正文/派发。
 
 - [2026-10-28 recovery source] Server source revision/CAS cannot observe an unsaved local edit. Manual recovery must capture the same original source fingerprint used by sourceHash and recheck it after hash await, native WebLock acquisition and HTTP auth recovery. Scope-only is insufficient; keep original journal/Run on refusal. Same real-App tests prove old1POST negative and new0POST while original positive still applies once.
+
+- [2026-10-29 R-1028-08] 浮动保存条即使所有按钮elementFromPoint可点，也可能覆盖窄屏正文。应同时核初始首屏至少100px提示词可读和首行命中，不能靠把bottom抬80px修另一个悬浮入口遮挡。最终字段前顶部操作栏，mobile次动作原生展开推动正文；全局小拍保持原功能。

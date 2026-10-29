@@ -2303,6 +2303,11 @@ button:focus-visible,a:focus-visible{outline-color:var(--seal)}
 .side-footer{border-top:1px solid var(--line);padding-top:12px!important}
 .home-breadcrumb{display:flex;align-items:center;gap:12px;color:#e0e6e3;font-size:13px}.home-breadcrumb i{height:15px;width:1px;background:var(--line-strong)}.home-breadcrumb>svg:last-child{color:#89958e}
 .is-home .topbar-start:after{display:none}.is-home .topbar{height:58px}
+@media(max-width:480px){
+  .is-developer>.app-main>.topbar{column-gap:8px}
+  .is-developer>.app-main>.topbar .topbar-start{min-width:0}
+  .is-developer>.app-main>.topbar .topbar-start>strong{display:none}
+}
 .top-profile{width:32px;height:32px!important;margin-left:10px}.top-profile>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(145deg,#e3e9e3,#809f90);color:#193228;font-size:12px;border:2px solid #ffffff66}
 .concept-home{padding-top:16px}.concept-home .studio-start{max-width:calc(100% - 160px)}
 .concept-home .home-greeting{font-size:29px;font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:0 0 8px}

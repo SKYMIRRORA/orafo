@@ -1653,3 +1653,5 @@ description: chronological action log per session, consolidated weekly
 | 03:18 | 计划watch捕获另一端新9fb，完整17路径再审正常合；4814Web/4runner/类型/2850构建通过，R02最新9b135候选retain，重新登记C与D | docs/handoffs/2026-10-28-code-document-alignment.md | exact final CI and physical receipts remain independent | ~220 |
 
 | 03:49 | Confirmed manual recovery original-result write race with unsaved document during native lock; narrow fingerprint guard+durable2 App cases,4843Web/213adjacent/type/build passed | web/components/workbench.tsx;docs/handoffs/2026-10-28-code-document-alignment.md | preserve original Run and local text; no real provider/shared writes | ~220 |
+
+| 2026-10-29 12:40 SGT | R-1028-08 UI继续，两目录和成员工作台/顶部保存/窄屏导航及焦点 | 8UI源+严格App | 4861Web/3原skip、type/build/Studio与5App及三宽视觉通过，用户认可和shared另验 | ~n/a |
