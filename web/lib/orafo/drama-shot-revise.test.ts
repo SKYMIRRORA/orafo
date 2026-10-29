@@ -10,6 +10,9 @@ import {
   dramaShotRevisePrepareNote,
   dramaShotReviseReportCitesCandidateRead,
   dramaShotReviseRequiresDirectorInputRead,
+  dramaShotReviseResultCitesCandidateRead,
+  dramaShotReviseResultEvidenceLists,
+  dramaShotReviseResultEvidenceNote,
 } from "./drama-shot-revise";
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -103,5 +106,23 @@ describe("drama shot.revise candidate-source helpers", () => {
       payload: { evidence: { sourceRefIds: ["script-source"], readReceiptIds: ["read-1"] } },
     })).toBe(false);
     expect(dramaShotReviseReportCitesCandidateRead({ payload: { kind: "shot_plan" } })).toBe(false);
+  });
+
+  it("soft-checks completed revise results for candidate-source read receipts", () => {
+    const report = {
+      payload: { evidence: { sourceRefIds: ["candidate-source"], readReceiptIds: ["read-1"] } },
+    };
+    expect(dramaShotReviseResultCitesCandidateRead(report)).toBe(true);
+    expect(dramaShotReviseResultCitesCandidateRead({ payload: { kind: "shot_plan" } }, {
+      evidence: { sourceRefIds: ["candidate-source"], readReceiptIds: ["read-2"] },
+    })).toBe(true);
+    expect(dramaShotReviseResultCitesCandidateRead({ payload: { kind: "shot_plan" } })).toBe(false);
+    expect(dramaShotReviseResultEvidenceLists(report)).toEqual({
+      sourceRefIds: ["candidate-source"],
+      readReceiptIds: ["read-1"],
+    });
+    expect(dramaShotReviseResultEvidenceNote(true)).toContain(DRAMA_DIRECTOR_INPUT_READ);
+    expect(dramaShotReviseResultEvidenceNote(false)).toContain("不是已读");
+    expect(dramaShotReviseResultEvidenceNote(false)).toContain("不扩媒体");
   });
 });
