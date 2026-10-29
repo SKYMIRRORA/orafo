@@ -147,6 +147,7 @@ func classifySlotKey(vendor, key string) BillingMode {
 func ListChannelKeySlots() []ChannelKeySlot {
 	out := make([]ChannelKeySlot, 0, len(channelKeySlotCatalog))
 	for _, def := range channelKeySlotCatalog {
+		def = resolvedChannelKeySlot(def)
 		raw := strings.TrimSpace(os.Getenv(def.EnvVar))
 		slot := ChannelKeySlot{
 			ID:         def.ID,
@@ -196,6 +197,7 @@ func validateChannelKeyValue(envVar, value string) error {
 		return errors.New("密钥过长")
 	}
 	for _, def := range channelKeySlotCatalog {
+		def = resolvedChannelKeySlot(def)
 		if def.EnvVar != envVar {
 			continue
 		}
@@ -333,12 +335,34 @@ func upsertEnvAssignment(text, key, value string) string {
 	return out
 }
 
-// ReloadChannelKeysFromEnv copies primary env keys into the live Gateway
-// channel structs used by the catalogue. Dual-track second keys stay in env
-// only; production dispatch remains single-channel.
+// ReloadChannelKeysFromEnv refreshes credentials and chooses one complete
+// account before a new Run is admitted. Existing receipts retain their original
+// account fingerprint; no dispatched request is retried on another track.
 func (g *Gateway) ReloadChannelKeysFromEnv() {
 	if g == nil {
 		return
+	}
+	// Restore the startup primary endpoint/model before applying keys. A prior
+	// selection of a secondary must not turn its endpoint into the primary.
+	for capability, primary := range g.billingPrimaries {
+		switch capability {
+		case "text.generate":
+			g.Text = primary
+		case "image.generate":
+			g.Image = primary
+		case "audio.asr":
+			g.ASR = primary
+		case "audio.dictate":
+			g.Dictation = primary
+		case "video.generate":
+			g.Video = primary
+		case "audio.tts":
+			g.Speech = primary
+		case "image.qwen":
+			g.QwenImage = primary
+		case "audio.minimax-hd":
+			g.AudioMinimax = primary
+		}
 	}
 	g.Text.APIKey = strings.TrimSpace(os.Getenv("ORAFO_TEXT_API_KEY"))
 	g.Image.APIKey = strings.TrimSpace(os.Getenv("ORAFO_IMAGE_API_KEY"))
@@ -354,4 +378,23 @@ func (g *Gateway) ReloadChannelKeysFromEnv() {
 	g.QwenImage.APIKey = strings.TrimSpace(firstNonEmpty(os.Getenv("ORAFO_QWEN_IMAGE_API_KEY"), os.Getenv("ORAFO_TTS_API_KEY")))
 	g.LocalImage.APIKey = strings.TrimSpace(os.Getenv("ORAFO_LOCAL_IMAGE_API_KEY"))
 	g.Decision.APIKey = strings.TrimSpace(os.Getenv("ORAFO_DECISION_API_KEY"))
+	configureBillingChannels(g)
+}
+
+func resolvedChannelKeySlot(def channelKeySlotDef) channelKeySlotDef {
+	if def.Channel != "text" {
+		return def
+	}
+	def.Vendor = textChannelVendor(Channel{Endpoint: os.Getenv("ORAFO_TEXT_ENDPOINT"), Model: os.Getenv("ORAFO_TEXT_MODEL")})
+	if def.Vendor == "dashscope" {
+		switch def.Side {
+		case "primary":
+			def.PrefixHint = "sk- 或 sk-sp-"
+		case "paygo":
+			def.PrefixHint = "sk-（非 sk-sp-）"
+		case "subscription":
+			def.PrefixHint = "sk-sp-"
+		}
+	}
+	return def
 }

@@ -37,13 +37,13 @@ func TestRuntimeModelProjectionMatchesRealDTO(t *testing.T) {
 	}
 }
 
-func TestRuntimeModelBillingSchemaIsOptionalSingleChannel(t *testing.T) {
+func TestRuntimeModelBillingSchemaIsOptionalPreDispatchTracks(t *testing.T) {
 	schemas := OpenAPI()["components"].(domain.Row)["schemas"].(domain.Row)
 	for _, name := range []string{"RuntimeCatalogModel", "RuntimeManagedModel"} {
 		schema := schemas[name].(domain.Row)
 		props := schema["properties"].(domain.Row)
-		if props["billingModes"].(domain.Row)["maxItems"] != 1 {
-			t.Fatal(name, "must not advertise backup channels")
+		if props["billingModes"].(domain.Row)["maxItems"] != 2 || props["billingModes"].(domain.Row)["uniqueItems"] != true {
+			t.Fatal(name, "must bound unique configured pre-dispatch tracks")
 		}
 		want := []string{"subscription", "paygo"}
 		if !reflect.DeepEqual(props["billingModes"].(domain.Row)["items"].(domain.Row)["enum"], want) || !reflect.DeepEqual(props["activeBilling"].(domain.Row)["enum"], want) {

@@ -81,6 +81,7 @@ export function GenerateCountDialog({ open, cards, count, quote, pending, blocke
     <AlertDialogHeader>
      <AlertDialogTitle>确认生成数量</AlertDialogTitle>
      <AlertDialogDescription>将为 {cards} 张卡片各生成 {count} 张，共 {total} 张图片。{quote ? ` ${quote}` : pending ? " 正在核对本次积分。" : ""}</AlertDialogDescription>
+     {count > 1 && <p>本批按上面的总额上限确认，支持同一卡片 2–4 张顺序生成。前一张完成后才开始下一张；取消、失败或结果未知时停止后续派发。刷新后只跟踪原批次，不创建新批次。</p>}
     </AlertDialogHeader>
     {blocked && <p role="alert">{blocked}</p>}
     <AlertDialogFooter>

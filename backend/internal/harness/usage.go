@@ -64,13 +64,27 @@ func currentUsageMeasurements() UsageMeasurements {
 	}
 }
 
+func measurementsForUsage(totals usageTotals) UsageMeasurements {
+	measurements := currentUsageMeasurements()
+	// A positive receipt total is evidence only for this particular scope.
+	// An empty project cannot inherit another project's collection status.
+	if totals.VideoSeconds > 0 {
+		measurements.VideoSeconds = UsageMeasurement{Unit: "second", CountingPolicy: "provider_reported_only", Certainty: "reported"}
+	}
+	if totals.SpeechSeconds > 0 {
+		measurements.SpeechSeconds = UsageMeasurement{Unit: "second", CountingPolicy: "provider_reported_only", Certainty: "reported"}
+	}
+	return measurements
+}
+
 type usageView struct {
 	Caps struct {
 		Images *int `json:"images"`
 	} `json:"caps"`
-	Used         usageTotals       `json:"used"`
-	Project      *usageTotals      `json:"project"`
-	Measurements UsageMeasurements `json:"measurements"`
+	Used                usageTotals        `json:"used"`
+	Project             *usageTotals       `json:"project"`
+	Measurements        UsageMeasurements  `json:"measurements"`
+	ProjectMeasurements *UsageMeasurements `json:"projectMeasurements"`
 }
 
 func (s *Service) usage(w http.ResponseWriter, r *http.Request) {
@@ -84,7 +98,7 @@ func (s *Service) usage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err)
 		return
 	}
-	view := usageView{Used: used, Measurements: currentUsageMeasurements()}
+	view := usageView{Used: used, Measurements: measurementsForUsage(used)}
 	if s.DevImageCap > 0 {
 		cap := s.DevImageCap
 		view.Caps.Images = &cap
@@ -100,6 +114,8 @@ func (s *Service) usage(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		view.Project = &totals
+		measurements := measurementsForUsage(totals)
+		view.ProjectMeasurements = &measurements
 	}
 	writeJSON(w, http.StatusOK, view)
 }
@@ -160,6 +176,9 @@ func (a *Activities) reserveDevImageCall(ctx context.Context, run Run) error {
 }
 
 func (a *Activities) recordReportedTextUsage(ctx context.Context, run Run, attempt Attempt) error {
+	if run.Modality == "video" || run.Modality == "speech" {
+		return a.recordReportedMediaUsage(ctx, run, attempt)
+	}
 	if run.Modality != "text" || attempt.Result.UsageCertainty != "reported" || !usageScopeReady(run) {
 		return nil
 	}
@@ -169,6 +188,22 @@ func (a *Activities) recordReportedTextUsage(ctx context.Context, run Run, attem
 	}
 	id := uuid.NewSHA1(uuid.NameSpaceOID, []byte("provider-usage:text:"+attempt.OperationID))
 	_, err := a.Repo.Pool.Exec(ctx, `INSERT INTO provider_usage(id,workspace_id,project_id,run_id,modality,units) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,'text',$5) ON CONFLICT (id) DO NOTHING`, id.String(), run.Scope.WorkspaceID, run.Scope.ProjectID, run.ID, units)
+	return err
+}
+
+// Record only duration carried by the original successful provider receipt.
+// Requested duration, a character count or a missing response is not usage.
+// The operation-derived key makes response/spool replay idempotent.
+func (a *Activities) recordReportedMediaUsage(ctx context.Context, run Run, attempt Attempt) error {
+	job := attempt.Result.ProviderJob
+	if !usageScopeReady(run) || attempt.RunID != run.ID || attempt.Step < 1 || attempt.Step > 32 || attempt.OperationID != fmt.Sprintf("%s-step-%04d", run.ID, attempt.Step) || attempt.Request.OperationID != attempt.OperationID || attempt.Request.Modality != run.Modality || attempt.Result.Outcome != "confirmed_succeeded" || job == nil || strings.TrimSpace(job.ID) == "" || strings.TrimSpace(job.ConfigurationID) == "" || strings.TrimSpace(job.Kind) == "" || job.ID != attempt.Result.ProviderRequestID || job.OutputSeconds <= 0 {
+		return nil
+	}
+	if run.Modality != "video" && run.Modality != "speech" {
+		return nil
+	}
+	id := uuid.NewSHA1(uuid.NameSpaceOID, []byte("provider-usage:"+run.Modality+":"+attempt.OperationID))
+	_, err := a.Repo.Pool.Exec(ctx, `INSERT INTO provider_usage(id,workspace_id,project_id,run_id,modality,units) VALUES($1::uuid,$2::uuid,$3::uuid,$4::uuid,$5,$6) ON CONFLICT (id) DO NOTHING`, id.String(), run.Scope.WorkspaceID, run.Scope.ProjectID, run.ID, run.Modality, job.OutputSeconds)
 	return err
 }
 

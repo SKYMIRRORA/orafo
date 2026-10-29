@@ -14,6 +14,7 @@ import type { CatalogModel } from "@/lib/orafo/model-catalog";
 import { ModelMark } from "@/components/canvas/model-mark";
 import { visualStyles } from "@/lib/studio";
 import "./node-look.css";
+import { ModelPreferenceSync } from "./model-preference-sync";
 
 const STYLE_NAMES = new Set<string>(visualStyles);
 const MOVEMENT_NAMES = new Set(MOVEMENTS.map(item => item.label));
@@ -84,6 +85,7 @@ export function ModelMenu({ models, selectedId, onSelect, mark, quiet }: { model
           </button>;
         })}
       </div>
+      <ModelPreferenceSync />
     </PopoverContent>
   </Popover>;
 }

@@ -218,6 +218,28 @@ function reopenedProduction(h: ReturnType<typeof productionHarness>) {
   const production = new ProjectProduction({ projectId: id(5), branchId: id(6), journalOwner: { userId: scope.actorId, workspaceId: scope.workspaceId }, storage: h.storage, batchAtomicSlot: h.atomicSlot, api: h.api, ensure: h.ensure, refresh: async () => {} });
   production.setSnapshot(h.snapshot); production.setImageBatchScope(scope); return production;
 }
+it('new bounded batches freeze sequential dispatch and the approved total in their durable original request', async () => {
+  const h = productionHarness();
+  try {
+    await h.production.generate(h.input);
+    const sent = h.api.createImageBatch.mock.calls[0][0];
+    expect(sent.executionPolicy).toBe('sequential-v1');
+    expect(sent.expectedQuote).toEqual(h.input.generationQuote);
+    const tracked = (await h.journal.snapshot()).tracked[0];
+    expect(tracked.request.executionPolicy).toBe('sequential-v1');
+    expect(tracked.requestDigest).toBe(await imageBatchRequestDigest(sent));
+    const tampered = structuredClone(tracked); delete tampered.request.executionPolicy;
+    await expect(validateImageBatchReceipt(tampered, sent)).rejects.toThrow();
+    expect(h.api.createImageBatch).toHaveBeenCalledTimes(1);
+    expect(h.api.createImageRun).not.toHaveBeenCalled();
+  } finally { h.production.dispose(); }
+});
+it('legacy scheduling omission remains valid while invalid sequential policy values are rejected', async () => {
+  const legacy = request(); expect(validateImageBatchRequest(legacy).executionPolicy).toBeUndefined();
+  const sequential = { ...legacy, executionPolicy: 'sequential-v1' as const };
+  expect(await imageBatchRequestDigest(sequential)).not.toBe(await imageBatchRequestDigest(legacy));
+  for (const executionPolicy of [null, 'parallel-v2', true]) expect(() => validateImageBatchRequest({ ...legacy, executionPolicy })).toThrow();
+});
 it('startup synchronously retains an old single pointer and refuses count2 without starting any legacy lookup', async () => {
   const h = productionHarness(); let reopened: ProjectProduction | undefined;
   try {

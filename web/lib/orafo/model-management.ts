@@ -87,10 +87,10 @@ export function modelStateExplanation(row: ModelStateInput): string {
       return '资料已启用，且端点已对上活着的通道。有没有密钥、能不能报价，还要各自核对。';
     case 'partial':
       if (row.ready) {
-        return '通道能力已对上，但计费模式尚未登记完整。单价与密钥不在本页；连通性测试只在通道/设置里。';
+        return '通道能力已对上，但计费模式尚未登记完整。可在通道钥匙中检查网络；鉴权、报价和实际生成仍需分别核对。';
       }
       if (row.modality === 'decision') {
-        return row.wait?.trim() || '决策 SDK 已在库里；生产调用尚未开放。资料启用不等于能力或计费就绪。';
+        return row.wait?.trim() || '独立决策需配置通道和版本化价格，再核对本次报价。资料启用不等于当前服务已可派发。';
       }
       return '资料已启用并声明了端点，但当前通道还没有接住这个上游名字。';
     case 'recorded':

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { ComposerMic } from "@/components/canvas/composer-mic";
 import { AudioOutputMenu, CameraButton, CiteButton, LookAdvanced, LookSettings, LookTries, ModelMenu, MovementPicker, RecipeButton, VideoModeMenu } from "@/components/canvas/node-look";
 import { insertDictationText } from "@/lib/orafo/dictation";
-import { getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from "@/lib/orafo/composer-picks";
+import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels, writeComposerModel } from "@/lib/orafo/composer-picks";
 import { generationQuoteLabel, quoteError, quoteGeneration, type GenerationQuote } from "@/lib/orafo/generation-quote";
 import { audioCardModels, pickModel, STUDIO_LIMIT, studioHint, toggleIntent, useModelCatalog, type MediaComposeRequest } from "@/lib/orafo/model-catalog";
 import { audioSpeechLanguage, DEFAULT_AUDIO_OUTPUT, spokenAudioText, type AudioOutput } from "@/lib/orafo/node-look";
@@ -136,7 +136,7 @@ export function NodePrompt(props: {
   const [expanded, setExpanded] = useState(false);
   const [textHeight, setTextHeight] = useState(96);
   const [audioModelId, setAudioModelId] = useState<string>();
-  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
   const panel = useRef<HTMLElement>(null);
   const editbar = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
