@@ -172,6 +172,9 @@ func load() error {
 	if err := registerWritingPlanOperation(compiler, &ops); err != nil {
 		return err
 	}
+	if err := registerDirectorInputReadOperation(compiler, &ops); err != nil {
+		return err
+	}
 	var routes []struct {
 		Code       string `json:"code"`
 		FromRoleID string `json:"fromRoleId"`
@@ -220,6 +223,15 @@ func load() error {
 				return err
 			}
 			h.Write([]byte("writing-plan-read-v1\x00"))
+			h.Write(raw)
+			h.Write([]byte{0})
+		}
+		if op.OperationID == DirectorInputReadOperation {
+			raw, err := json.Marshal(op)
+			if err != nil {
+				return err
+			}
+			h.Write([]byte("director-input-read-v1\x00"))
 			h.Write(raw)
 			h.Write([]byte{0})
 		}
