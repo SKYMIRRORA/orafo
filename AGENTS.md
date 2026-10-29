@@ -29,6 +29,12 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-30，R-1028-08新版已实际主站发布，正常Chrome两目录/成员配置读取与320/390可达已核；原配置0写。主站独立QA写scope缺时保saveCAS/失权/有字稿未验，不借原q/owner/Bearer改allowlist；视觉待评阅，master仍唯一协调方统一接收。
+
+- 2026-10-29，R-1028-08完整技术候选已封5f7d95eb，源码/owned各门分源全过并清理；保module-only5932与历史边界，不当主站/付费/视觉通过。actual仍唯一CLI fresh145备份与新稳定，不因新Git146–152盲迁；主站QA写scope缺时不改原q/allowlist，实际验收展示后才删除心跳。
+
+- 2026-10-29，R-1028-08完整候选：统一C2源e91da7f8的离线层验收不代actual发布；raw140技能资源固定原字节、3SSE官方checker、原Run恢复及CLI官方live资格须逐项收口。master push hold仅CLI明确解除；actual reported145不能回退140/复用旧备份，完成主站验收后展示并删除心跳。
+
 - 2026-10-29，R-1026-02运行12:02Z：旧R3稳态后来失败；actual82017 dirty/head145、364表/129账本的新现场非本源集成/唯一CLI所迁，fresh原14/费用待核，不回滚140或称旧基线零变化。q窗/邀请已关闭撤回，恢复仅方案未授权reset、收费0；source C2正常保新nav与时间兼容，不替实际部署。
 
 - 2026-10-29，R-1026-02最新11:32Z：人类说明忘记原密码，唯一安全窗已精确关闭，0accept/新q会话/reset；c836邀请经实际954/head140正规DELETE+GET revoked/qfalse。旧R2已failed、8cb稳定仅历史，5173暂无服务由唯一CLI恢复。身份与专业配置阻点不冒模型失败；普通owner非developer/无专业定义不能替完整链，不免密/SQL加人/升权/改默认，原6/25/4096/7800有效不重问，M3/采用仍0。

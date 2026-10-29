@@ -1758,3 +1758,9 @@ description: chronological action log per session, consolidated weekly
 | 19:06 | 用户选完整剧本；v2全文双审及105块工程/CRC通过，原批次不扩；新正常密码终端已开等待原账号输入 | R07交接/台账/计划与私有整稿/ZIP | 本地基线可用，平台真实链仍待，凭据不进聊天 | ~1800 |
 
 | 19:37 | R02 normal source integration and dated R2/auth-pending checkpoint | CF/CLI/R07 histories, canonical docs, contracts/types/catalog | runtime untouched; paid chain remains pending human credential input | ~6000 |
+
+| 21:00 | R08统一C2离线Web/CLI/成员实际自有链/PG分层验，140固定技能字节与SSE校验及recovery保持红；qualified后继和CLI2live准备 | R08原交接/计划/台账、.local/r08-full-candidate、外部raw/qualified候选 | 0actual/付费，master push hold，真实主站展示仍待 | ~6500 |
+
+| 23:41 | R08完整技术候选5f7d95eb正式封存，Govuln7/Win13/Linux4/CookieCAS1/real145严格0齐且owned全清；交唯一CLI fresh切换 | 原R08交接/台账/计划、qualified final-seal | 0本任务actual/付费，主站验收/写scope/视觉独立 | ~6500 |
+
+| 00:07 | R08实际主站C2/145与226静态已发布，Chrome正常原会话两目录/配置/空历史及320390实页已核并保留；open_in_codex queued | 原R08交接/台账/计划、main-readonly报告/截图 | 原配置0写/模型0，主站独立QA写范围缺，saveCAS等仍待，master hold | ~5000 |

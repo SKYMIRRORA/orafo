@@ -1,3 +1,29 @@
+# R-1028-08 2026-10-29T16:07:13.629Z 新版已主站发布，只读与UI验收通过，写入专项待合法范围
+
+actual API/worker e91C2/head145、最终226静态已soleCLI发布并正式60+60稳定；fresh18002行备份、全库保全/原分页过期清理报告460772fa分列，绝不冒全行零变化或恢复旧17999dump。Chrome既有正常developer会话新tab实读36成员双目录/episode_writer双深链、内置提示词/工具/参数、本人空历史/项目范围、节点资源、reload原内置与空态，320/390保存和滚动发送可达、无root横溢出、error计数0；实际截图9件逐SHA见.local/r08-main-acceptance/report.json，actual226匿名资源已独核226/226/86587686B精确、metadata/health前后同，report24b92366；UI2cb60a45/DB安全摘要536ea56a共同final-index固定。两个Chrome目录已deliverable，open_in_codex两URL queued，IAB原860owner无developer只能回home，不搬认证。原tab/配置/草稿未改，0本任务登录/配置save/启用/模型/采用；主站独立QA写scope仍缺，saveCAS/动态失权禁发/有字稿refresh/非空历史回放未验，保源owned实证而不冒actual。actualReadOnlyUIAcceptance=true/fullWrite=false/userVisual=false，模块有边界。master hold仍须唯一CLI明确解除，taskref可正常push；当前文档待正常交付。未完成不删除automation-2，后续仅实变/完成/失败/需要输入才通知。完整原交接有本时点新节；以下全保历史。
+
+# R-1028-08 2026-10-29T15:41Z 完整技术候选已封，等待actual正式ready
+
+final-seal5f7d95eb/pass=true，qualified4857+bin3+208Web+原tar1共5069组件/419MB、177safe refs逐SHA；source/owned全部必要门齐（Go321/1049/Web5227/3历史skip/CLI402+2live+Linux2/原8/Win13/Linux4/CookieCAS1/指定真实145clone strict0/Govuln7）。Govuln11e8aa3f的0called/imported与唯一module-only5932边界保留，不冒全291requires安全；15:27:34所有11PID/后代gone。migrations14历次owned容器及所有PG/vol/network/native/端口全清，原工程不变。最终safe index d0586bfe、components28851db7，详原R08交接本时点新节。已交唯一CLI立即fresh cutover，不等docs；它新current18002行备份不同于旧clone17999，绝不恢复旧52dc/盲迁新Git146–152。main/参考卷0本任务写、0模型/原q配置改动；actualDeployed/actualAcceptance/mainQAwriteScope/paid/userVisual均false。主站正常developer独立QA写scope仍缺，正式ready先实际read-only/版本/历史范围/保稿/窄屏，saveCAS不得借owner/Bearer/改allowlist；展示与删automation-2仍原用户门。master push hold未明确解除，当前规范文档WIP待正常同步。下方全部保历史时点。
+
+# R-1028-08 后继资格窗口更新，actual仍未发布
+
+Windows13已全部PASS/0fail/skip且精确清PG559463b0…/匿名卷/15693/own native与children；summary8bb163a8、manifest7493418d，65artifact含9PNG/1MP4。原4Canvas与media2/5boundary/原HTTP2各组分源，不再把最初HTTP两SKIP当当前；主站已测试过Win bundle/Node/profile08a9/dependencyeba8及具名private FFmpeg8.1.2输入已交soleCLI仅stage，测试keys排除main。R16源窗offlineci/type/build2901全部完已release，其后继source不替本C2runtime或重build。本侧Linux4 START后首bsdtar打包exit1（0资源/Go），已保原红并换Node PAX；PAX后继4857逐entry SHA全同、tar58d7da19，offlineproxy仅go.sum白名单206文件/84MB、缺项空/0network，现compiler-ready但0容器/PG/network/Go，等待Govuln9释放再启动。14:16:46Z full_backend Govuln9已真launch PID92860，首api-symbol PID14548；其他扫描按3cmd×3层顺序，同tool v1.9/Go1.26.10/新DB时点，不动锁。real145新clone尚0DB，v2freeze d957/runner67f9及新空PGPASSFILE/PGSERVICEFILE隐读防护已独立静审补充098ed28b/87130278通过，不import原actualenv helper、不读原凭据；待Linux4后真正执行，不能拿静审冒成功。新增原Cookie配置CAS管理1PG只核源码，后继新dummyPG，不在真实145clone上跑。full_contract完成此静审现idle，新任务须followup触发。
+
+CLI845组件已由soleCLI唯一安装/freshstdio独立通过（只CLI scope），人类正常MCP单服务器Restart仍待，实际宿主缓存旧min10不冒已刷新；main实际q独立QA写scope仍不存在，正式frontend-ready先只读实际页/版本/保稿/范围，save/CAS与专业身份未过如实分列，不改allowlist/原q配置/借owner或Bearer，不阻一般部署。候选及main接受仍分层，master push hold未解除。下列阶段均保各自时点。
+
+# R-1028-08 2026-10-29 13:48Z离线资格进度，actual未发布
+
+统一C2 e91da7f8代码+具名140published投影的qualified4857/558edb5c输入已过3bin/fullbuild/Go321top1049含子例0fail/skip；Pdbc477 canonical140blob逐件与qualified固定SHA相同，未重构Web/CLI。原tar086b72已由7f3355正式校验器真过22文件/845/3精确SSE；原CLI2live同qualified三bin新PG/Temporal/mock实际2pass并全清；Windows余2POSIX已在独有Linux Node24.16真实2pass/0skip并全清，原Windows skip保历史。协调CPU窗只一次原完整recovery8真8pass/0fail/skip/retry且原5s/60s不改，原7/1红与单例观测保持；5476/9476/browser/runner清，原5433/PID83332保持。新C2原FFmpeg2实际2pass/0skip，源/二进制/固定exe前后同。上节各原红不再当当前待修源码；不能倒推旧调度根因或冒raw C2 byteexact。
+
+当前Windows新ownedPG 15693、container559463b0…/controller97840，13:40:06Z真启动13门：精确原4Canvas已4pass/0skip并先封，正media2→boundary5→原HTTP2补原两SKIP，全部原args/固定Win profile08a9/依赖eba8/私有FFmpeg8.1.2artifact。其结束清理后另新Linux owned source4857白名单tar/PG/network补原4Canvas，不测旧image bakedsource或旧native cwd。full_backend Govuln3cmd和real145指定dump新clone仅静态prep，等所有渲染CPU槽释放再启；full_contract独立轻量审real145 runner，不能把旧capture-library top-level actual DSN或旧worker/session允差带入，不读出private原数据。全部未封final/未交actual，0本任务主站/共享SQL/付费/原q配置，master push hold仍需唯一CLI明确解除。最新本地索引coordinator-window.json、外部qualified/evidence/*与原R08交接13:35节。发布仍唯一CLI fresh真实baseline/备份兼容/稳定；通过实际主站零模型验收后才打开两目录，最终删除心跳。下方保原阶段时点。
+
+# R-1028-08 2026-10-29 13:00Z完整候选接续
+
+用户维护后发布/验证/展示授权仍有效，唯一CLI为actual操作者，本聊天仅离线准备。已收C2 e91da7f826ee0ac2597ddc39667e32c142e0517b并保CF6/CLI536/R09 typed-v2与后到全部源。master push hold未解除。actual82017 dirty/head145/364表129账本仅CLI报告，不回退140、不复用旧备份、不重复盲迁。raw4802源manifest4b7b1b64、Web5227/3原skip/type/build、严格成员7/配方1、正常App→真实自有GoHTTP/PG/工具三轮及PG32top/107含子例全过；自有PG精确容器/匿名卷已清/15692=0，18791/5421闭合。CLI402/4条件skip、845目录/离线tar/SDK过，但旧2SSE官方checker仍红待R16精确3SSE校验补证；两opt-in官方live需用qualified三bin新ownedPG/Temporal/mock实际跑。raw140技能资源不符fixed published SHA，按CF qualified物理原件逐件校准，独立qualified4857源manifest558edb5c正重build三bin/Go；Web/CLI不重构。recovery8中7过/1原Run自动闭合红保留，正trace和原门最窄观测，不放宽等待。未签完整包、未发布或开主站，0actual/共享SQL/真实provider/原q定义。固定交接R-1028-08-team-agent-studio.md、.local/r08-full-candidate/coordinator-window.json与外部r08-c2候选为入口；下一步收资源/校验器/恢复/CLI2live资格，再由唯一CLI fresh发布及本任务实际主站零模型验收后打开两目录；最终完成删除automation-2。
+
+下列R02运行记录及旧源码阶段均保各自来源时点。
+
 # R-1026-02 2026-10-29 12:02Z运行更新：R3的11:49 c3a1稳定后，11:59:21子进程-1、12:00进入failed/r2，该稳定仍只属旧窗口；CLI报告actual已是82017 dirty/head145、364表/129迁移账本（新增5表），CLI未执行这次迁移，原359严格门已拒绝且零主站写，正保现场fresh核原14及费用，不能回滚140或宣称旧基线无变化。原q安全窗已关、邀请已撤、口令不可用，账户恢复仅方案未授权重置，本轮收费仍0；本次C2只有源码正常整合/验证，无共享HTTP、数据库、迁移、控制或发布操作，后续运行以唯一CLI最新回执为准。
 
 下列11:49、11:32与更早状态保持来源时点，不当当前在线或全库零变化证明。
