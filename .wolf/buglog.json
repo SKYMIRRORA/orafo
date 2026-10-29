@@ -25814,6 +25814,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T07:37:54.150Z"
+    },
+    {
+      "id": "r1023-07-team-completion-cli-isolated-dependency",
+      "timestamp": "2026-10-29T08:23:15.577Z",
+      "error_message": "The first complete isolated CLI run failed to load ajv-formats.",
+      "file": "packages/cli/src/contracts.mjs",
+      "root_cause": "The root and Web dependency junctions did not include the CLI leaf dependency from the same lock.",
+      "fix": "Add an owned read-only ajv-formats dependency junction only; leave source, lock and shared dependencies unchanged. Full CLI rerun passed387 with4 original skips; offline package verification passed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:23:15.577Z"
+    },
+    {
+      "id": "r1023-07-team-completion-story-form-accessible-label",
+      "timestamp": "2026-10-29T08:23:15.577Z",
+      "error_message": "Exact browser labels included select options or the issue block identifier.",
+      "file": "web/components/canvas/story-state.tsx",
+      "root_cause": "Nested label/option content made the accessible name differ from the visible caption; an issue and block metadata shared one text node.",
+      "fix": "Give each form control an explicit aria-label and the issue an independent text span. Preserve exact locators and original save/reload assertions; real HTTP/PG browser and three widths passed.",
+      "tags": [
+        "R-1023-07",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:23:15.577Z"
     }
   ]
 }
