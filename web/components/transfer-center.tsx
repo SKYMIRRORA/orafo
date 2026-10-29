@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, ArrowUpRight, Check, FileText, FolderOpen, RefreshCw, Search } from 'lucide-react';
 import { useSession } from './auth-gate';
-import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, transferBytes, TRANSFERS_CHANGED, uploadTransferLabel, type DownloadHandoff, type TransferUpload, type TransferUploads } from '../lib/orafo/transfers';
+import { checkTransferProject, loadTransferUploads, readDownloadHandoffs, retainTransferProjectFilter, transferBytes, TRANSFERS_CHANGED, uploadTransferLabel, type DownloadHandoff, type TransferUpload, type TransferUploads } from '../lib/orafo/transfers';
 import './transfer-center.css';
 
 export function UploadTransferRow({ item, onOpenProject }: { item: TransferUpload; onOpenProject: (id: string) => void }) {
@@ -39,10 +39,14 @@ export default function TransferCenter({ onOpenProject, onOpenAssets, assistantT
   const [query, setQuery] = useState('');
   const [projectId, setProjectId] = useState('all');
   const [state, setState] = useState('all');
+  // W07：刷新保留仍有效的项目筛选，仅在账号/工作室切换或目标项目离开
+  // 新列表时回退到「全部」。
+  const projectFilterIdentity = useRef(identity);
   useEffect(() => {
     let current = true;
-    setLoading(true); setError(false); setStoredData(null); setProjectId('all');
-    loadTransferUploads().then(value => { if (current) setStoredData({ identity, value }); }).catch(() => { if (current) setError(true); }).finally(() => { if (current) setLoading(false); });
+    setLoading(true); setError(false); setStoredData(null);
+    if (projectFilterIdentity.current !== identity) { projectFilterIdentity.current = identity; setProjectId('all'); }
+    loadTransferUploads().then(value => { if (current) { setStoredData({ identity, value }); setProjectId(previous => retainTransferProjectFilter(previous, value.projects)); } }).catch(() => { if (current) setError(true); }).finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
   }, [session.workspace.id, session.user.id, version]);
   useEffect(() => {
