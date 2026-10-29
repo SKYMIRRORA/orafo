@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-29T03:37:30.913Z",
+  "generatedAt": "2026-10-29T04:29:47.083Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "17cf7157abf015e9b0c07e36a76a3044e95c99e1fa0ca5b4f10c07c1c0f22692"
+      "sha256": "adf2bf7b87fe4f76857f18b3f01810faf2d459af0b07dee4798018449fc70c48"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "08fc0583935cbcb551ccd017025e161c45e76261b991ef13ba1a4bb070e0fbdb"
+      "sha256": "410d77041bdb05077077a3c34d79504dd14fe364cf24fa12dcde42406861d27b"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "36e35bf365fa0073dd0546fd59d4b1dc1a03db1d426a8b3e03b3cb156a3941ff"
+      "sha256": "f44f30d2d266d92bb7d84cbddaf93e7f486cf9ce935a2684964def35c22c24ed"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "15e53783bbe0e405bfdfb1d799306a58482a4fb4dc2a10e2bd137c30a06df16b"
+      "sha256": "4de167fa3ada0fcb459b3593bac95e5b3470c7d76c3de784c946b902ef6ff155"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "a9a7a13888cedcaa8d8f9b6eb5c0fdc0021a70a1566a5ba15bcc0304f36726f1"
+      "sha256": "79fefc910ffb91664ad161d3549fbcfa2cf6b8c6df24b391a1c18aa53b334586"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -591,7 +591,7 @@
       "name": "项目团队协作 R-1025-03",
       "progress": "有边界",
       "now": "多人责任/固定提交/指定审核和单人关联原多岗任务已有；项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。",
-      "boundary": "本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。 原R2三计划六任务的真实worker/人工验收是10-26来源回执；研究网页/Python执行器未配置时503保原ID/草稿，原Run/Meter/CAS及正式审核用途隔离保持。见实施与固定交接。",
+      "boundary": "2026-10-29原6d615/124/head140固定主站已由唯一CLI恢复并新60+60稳定；R25正式Chrome Tab已恢复实际URL/DOM与普通菜单，旧Native失败仅历史；R07修复回执时仍是共享既有登录，隔离guest与fresh before未满足且0注册/seat/项目/Run/费用/DB；本根随后已核guest，完成359表/124条迁移/17452行及245份媒体的fresh before，并正常注册两个独立owner账号及各自工作室。当前账号保留，席位配置仍待唯一CLI处理helper实件的端口DTO兼容，两条实际业务UI链尚未跑，不预写通过。不退出原会话、搬Cookie、绕工具限制或重复要求用户开窗。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开，商业品质/两机ACK单列。原R2三计划六任务的真实worker/人工验收是10-26来源回执；研究网页/Python执行器未配置时503保原ID/草稿，原Run/Meter/CAS及正式审核用途隔离保持。见实施与固定交接。",
       "requirementIds": [
         "R-1025-03"
       ],
@@ -2846,7 +2846,7 @@
       "requirement": "深入理解工程设计多人共同创作和项目管理，同时支持一个人带多个智能体；10-26要求实际接入、部署主站、保原功能数据，验证后提交推送",
       "progress": "有边界",
       "review": null,
-      "boundary": "项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。 本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。 10-26来源主站R2已部署并实测多人分派/接收/固定成果审核、单人关联原多岗任务；原ID/CAS/草稿/正式项目审核用途隔离保持。真实worker完成三计划六本地任务且人工验收，零新增provider attempt/usage/hold。研究网页/Python执行器未配置，准备会明确503拒绝且保稿，不报未知；项目ACL、文字实时共编、私有候选跨作者和通用自动整队/费用预授权未开，商业模型内容质量及跨设备网络未验。 实施设计与交接。",
+      "boundary": "10-29现行：正式Tab识别、真实主站匿名分区及子框架重导航已核；fresh before359表/124迁移/17,452行与245原媒体已封，按CLI明确放行仅正常注册两个新owner。席位helper严格解码发现port类型与实件不兼容，inspect在写前拒绝、尚无apply；CLI另候选窄修回归中，两完整UI链及after保全未验。原请求/费用/采用/unknown与原会话保持。以下为原阶段实现和历史回执，不能替本轮成绩。 项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。 本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。 10-26来源主站R2已部署并实测多人分派/接收/固定成果审核、单人关联原多岗任务；原ID/CAS/草稿/正式项目审核用途隔离保持。真实worker完成三计划六本地任务且人工验收，零新增provider attempt/usage/hold。研究网页/Python执行器未配置，准备会明确503拒绝且保稿，不报未知；项目ACL、文字实时共编、私有候选跨作者和通用自动整队/费用预授权未开，商业模型内容质量及跨设备网络未验。 实施设计与交接。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 51

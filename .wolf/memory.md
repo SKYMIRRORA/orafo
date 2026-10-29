@@ -1703,3 +1703,7 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-28T16:18:20.166Z | Final source ade1cc67fc5caf70a89ec963ea6df4af4e40774f normally preserves 28ba and 68fd; scoped controls/CAS/original receipts, W12/W17 and bounded original-run diagnostics verified independently. D/E and exact final CI pending actual push/readback; shared lifecycle, visual and physical receiver boundaries retained. | R-1021-09/R-1028-09/R-1028-10 |
 | 03:30 | R-1028-10 内置连接标未启用，知识库与大图失败给重新读取 | web/components/creative-tool-directory.tsx, knowledge-library.tsx, asset-library.tsx | 有边界 | ~4k |
+
+| 11:17 | R07继续：核主线a98/9fb/71fdd祖先与17路径保护，备份4实核报告；CLI已恢复并新60+60稳定，R25工具停UI/真实业务未验，0新增主站动作 | R07固定交接、进度与计划 | 源码已交付，运行稳定已核；真实业务待验 | ~1500 |
+
+| 11:55 | R07按R25正式Tab成功回执校正旧Native当前停点，peer核repair SHA1f78；当前guest=false/注册未准 | R07/R25交接、台账/模块/计划 | 地址识别恢复，会话隔离/真实业务仍待；0新增主站动作 | ~900 |
