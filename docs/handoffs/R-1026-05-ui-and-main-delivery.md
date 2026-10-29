@@ -1,6 +1,36 @@
 # R-1026-05 / R-1026-06 页面整理与主页面交付
 
-现行阅读顺序：先看下节「2026-10-28 主页样式统一续行回执」，再按日期查早期设计与部署证据。旧独立色系、统一金色、主页面源数和进程均保留历史，不以旧sidecar概括当前整包。2026-10-26在主线`6dbd3854`所做入口/帮助对齐与知识许可修复仍完整保留在末节，其当时源码候选/未部署边界不冒当前全量部署结论；各自后续接入按实际回执，用户视觉认可仍单列。
+2026-10-29，R-1026-02 / R-1026-05 后继T（固定209e）：在已收绿S430441e4b492feee55bd9230ce750766005610c4上正常合209e91300e8a98e53734effd2cbf46a23de28acf，保原作者与全部新主线支付语义；生产只增项目页header class及19行局部CSS，BillingCenter/邀请/查找/后端CLI合同相S不变。T完整type与新2901模块/4.50秒原Vite构建均exit0；原incoming短按钮名1280实败保留，仅测试按paymentReady=false精确校正aria和DOM文案后，同208文件/27039822B冻结Tdist真实七尺寸7通过、0重试/跳过（34.592秒），非S/C2旧包。
+
+七份账本与21组几何/截图均核过，195次API读取为严格合成夹具，写/未知API/pageError/外部导航/弹窗均0；14次源码metadata请求由独立preview拒至127:1，不声称零网络尝试。新msedge与preview退出、5479监听0，已立即CPUrelease。root只读核320×600及1280×480截图未见顶栏裁切叠压，仍非主站/用户视觉认可。C2 e91运行及原R09 C2 overlay原字节资格继续独立，未把T回灌旧候选、未apply；本树只待root发布任务ref精确回读、CLI最后实读diff/SUMMARY后再明确ordinary atomic master授权，当前未push/master/main/SQL/模型/费用/账号恢复或采用。
+
+## 2026-10-29 项目工具栏最终窄层：隔离验收通过，未合master或共享发布
+
+原C2 e91da7f826ee0ac2597ddc39667e32c142e0517b的最终同7case全红，候选最终交付目录7PASS/0skip/0retry（25.154325s）：1280/短屏原搜索宽0，1220原归档/导入box重叠32.625px，1440/1600原导入文字超44px按钮14.5px，390/320原侧栏触点被筛选盖。原C2的1280 box重叠仍为0，临时mainWIP长支付label才是27.825px，不混写。最终7tabs End/Home/Arrow、必有动作完整露出/hit、桌面搜索、导入打开/Escape不选文件和strict writes/unhandled/pageErrors[]全通过。根目视最终1280×720、1280×480、320×600图，手机新建已收标题右侧44px；用户视觉仍单列。
+
+最终构建以qualified父source-manifest558edb5c…/artifact reusead9512a8…原字节为准：managed Web有1033项仅CRLF投影差异，未整树覆盖。owned4857源保4855，Web1135保1133，仅2LF变更；newsourceDigest ffa660649ee8da406b6a2286917952c4d0e5076c39e4637a4042809421677dc1。实际该层Vite2898模块27.80s/exit0、后全raw核无漂移。两new LF pins为topbar b913e12c388d76deefad8e93e9a1083f98857566d31dc7add9c2b87bbe8b5f71/5152B、CSS68b8c13e859fbd49dc9a35c48d24210af7fdd517b849ae40a3d2f13dea0cc1d4/11506B；仅projects class和局部排布，无handler/DTO/配色字体或WIP BillingCenter/payment语义变化。
+
+交付输入恰two-source-overlay两LF源＋delivery-dist＋asset-manifest，4857全源只作私有构建输入。dist226文件/119 assets路径/86587686B，digest b4009faa7a21217327fccf7ed59c0e6d91f052332943279fa45d025e3208cf88，HTML8db25c437ad05a8ee9fd7ad16a37f9ad6b8be1be8633f391d4ecea8823b99835，入口index-BP79ZcYw.js/index-DCjI9bdl.css。父207非HTML＋16具名旧资源=223路径原bytes全保，newdist208外实际retention18（含旧C2两主assets）；16名/15对象按路径保别名，异hash拒绝，不写死208＋16=224。seal的addedProtectedFiles0仅第二次实际copy计数，第一轮已拷，最终retainedOnly18另列。
+
+完整私有包在本树.local/project-toolbar，FINAL rawb99837639c94eea5e59a2dd7fe96304770b629a527bb45e47f1e4862c7c709bc，asset-manifest raw98a293c1b35a71835b5780ba7649a67d5db23e8eb34a134cba6340f56c01c0ca，source-seal82300fb4…/dist-seal3676ac30…，独审2ff40691…已核原父/层/资源/patch。LF补丁raw257041a0c5fc437476acdefeca307c2937cd7993e69d59e3a59a2e64b4d2be60；私有git以core.autocrlf=false/core.eol=lf check/apply命中new2pins。初构建缺Zod、初sealer全局CRLF投影、独审receipt装配ReferenceError等metadata失败保原；没有挪用旧绿或修改父/global设置。原初版、手机优化版及当前父raw版各自留证。
+
+[窄层索引](../../deploy/frontend-overlays/R-1026-05-C2-project-toolbar.json)与[LF补丁](../../deploy/frontend-overlays/R-1026-05-C2-project-toolbar.patch)供source integrator/soleCLI读取。master source hold继续，先正常任务ref提交推送回读；主线独立合并和实际兼容发布由维护方安排。0主目录WIP/父qualified/raw目录写，0共享服务/SQL/模型/账号/费用/采用/unknown改变，不覆盖R08旧封技术包、不冒实际主站/旧标签业务/全产品资格或用户视觉验收。下节CPU等待等准备记录均保历史。
+
+
+## 2026-10-29 项目工具栏C2准备期（历史，最终结果见上）
+
+本次是原R-1026-05页面统一与可用性目标补验，不新编号或标改口。用户授权的soleCLI协调先给临时源码前端只读窗口：20:45:10.603–20:50:35.387SGT只在新tab5读取#projects，原标签/草稿未reload；1280×720实图178项目、console warn/error[]、无整页横溢，但归档tab与导入按钮盒子重叠27.825px。它是会HMR的mainWIP，不是fixed C2或正式release；普通会话/cache/auth同步可能写，不能称全系统0write。原截图和完整时段在原home-unity树.local/script-setter-catalog-20261029/temporary-source-projects-*，新ready澄清回执1a446016只核记录，不当实际发布。
+
+按维护方后续要求在本任务独立managed worktree project-toolbar-c2-20261029/orafo固定C2 e91da7f826ee0ac2597ddc39667e32c142e0517b复验，不碰原main WIP。完整未改C2 build28.56s/exit0，1280×720真实App+严格隔离GET夹具的原红例exit1：归档盒子612..671、导入698.375..742.375，盒子重叠0；但导入文字右至756.875、超44px按钮14.5px，搜索input宽0。不可把WIP的27.825px盒子重叠写成该C2 1280结果。该次原始geometry/截图/runner保private red，测试随后加强，最终同一套红绿尚待跑。
+
+来源差异已只读查明：C2 BillingCenter.tsx114固定短label/aria积分加油包（raw98da5338d09cae40548c02cdef405de0e82328be80001ef4160df694c7263019/30525B）；mainWIP该次119在paymentReady=false（含读取中）时显示积分（未开通支付）、aria积分加油包，支付未开通（rawbf61ffe6ddfeac1f787b0080471cf412718d109fa5886b1832bd4bb6b5c9f403/34143B），原show(topup)不变。该长label增加横向压力；同源结论仅限先比较的topbar/shell/library/import/tabs五布局文件，不能扩大成全部渲染输入相同。billing CSS语义差异仅新增订单区8行，与header无关。未复制WIP BillingCenter或改付款状态文案。
+
+候选只改StudioTopbar的projects专属header class与studio-shell.css项目局部约束：内部Tabs可缩、actions防缩、导入宽随内容，空间不足时重排为独立筛选行，手机只局部横滚tabs并让actions/billing换行；原callbacks/props/DTO、业务数据和现有配色字体保持。candidate完整build20.26s/exit0；独立代码审查未见产品阻断，不把审查当页面绿。测试用现有真实App help夹具与死API端口1、精确synthetic七位余额GET，拒全部写/未知API；覆盖1220、1280、1280短屏480高、1440、1600、390、320，量盒子交叠、必有动作完整可见/点击框、桌面搜索、七tabs End/Home/Arrow键与导入打开/Escape，绝不选文件或真正导入/新建。
+
+唯一CLI为R08原8门验收要求CPU暂让，本任务已完成的两构建及原红例都退出，通知后未启动新Go/TS/Vite或浏览器测试。master push仍冻结；下一步等其明确释放CPU后重跑最终同suite C2红与候选全矩阵绿、实看1280/短屏截图，才在任务分支正常交付。当前未commit/push/共享发布、未启停API/worker/DB、未迁SQL或执行模型/账户动作，不冒已上线、用户视觉认可或C2/R08封包已接本补丁。阶段manifest在本树.local/project-toolbar/preliminary.json，所有未完成门保持显式。
+
+
+现行阅读顺序：先看上方「2026-10-29 项目工具栏C2隔离修复」，再看「2026-10-28 主页样式统一续行回执」，再按日期查早期设计与部署证据。旧独立色系、统一金色、主页面源数和进程均保留历史，不以旧sidecar概括当前整包。2026-10-26在主线`6dbd3854`所做入口/帮助对齐与知识许可修复仍完整保留在末节，其当时源码候选/未部署边界不冒当前全量部署结论；各自后续接入按实际回执，用户视觉认可仍单列。
 
 2026-10-28后续边界更新：本章此前实页发现的个人中心登录绑定404，已按用户后续明确要求沿R-1026-09受控升级恢复；两实际地址和原本人IAB刷新/重新加载均已核，邮箱/手机持久开关仍关闭。具体API833/head140、保全及有限读取证据见[登录绑定修复](R-1026-09-email-phone-login.md)。本章旧404和旧PID仍属之前时点，不改写旧图；最终static/商业与视觉评阅各自分列。
 
@@ -245,3 +275,10 @@ Windows默认CRLF检出会破坏固定overlay的patchSHA256。两份原blob保�
 另发现并修复知识库旧灵感入口绕过原卡模型输入许可、自动认领新版本以及等待期间旧输入继续创建的真实契约缺陷。候选/unknown 保读保选，使用前须当前核验与许可有效且原条目/许可版本一致；fresh 回读拒绝改版或撤回，输入/作用域变化不创建。普通 prompt 没有 R07 持久 source binding，派发后的跨进程原子撤回不在本次修复范围。
 
 原码七例 0 次预期/实际 1 次 `onCreate` 的业务反例保留；当前 `6dbd3854` 检查点 19 真实组件 UI、122 邻近/帮助单元（57+65）、4 导出测试、14 篇帮助检查及完整类型均通过。许可原 ID 未决即使刷新再创建仍阻，内容编辑未知仅保当前实例阻断，两者不混写。首次 13 UI 的 8 个定位错误、后续扩展未知刷新时 1 个状态容器定位错误及 14/15/17 PASS 阶段单列保留。此前 canonical 2825 模块构建只属未含最后编辑保存通知的阶段；验收中主线前进到 `01c8bdee`，正常合入后的最终整包构建由主代理补，不借旧包宣称新主线已验。具体输入、产物摘要、失败与自有环境见 [知识灵感许可回归](../testing/2026-10-26-knowledge-inspiration-permission.md)。这不是共享部署、真实付费/PG业务或新增视觉认可；本代理未暂存、提交、推送或更新实际主页面，主代理统一集成。
+
+
+### 后继T接续前的C2任务nextAction原文（历史）
+
+```text
+固定C2e91两产品源局部修，qualified父raw4857保4855，sourceffa660/delivery226(b4009f)保223旧路径；实际最终构建2898/27.80s与同7case绿25.154325s/0retry、69项独核通过，原7红/中间版均保留。仅正常推任务ref后精确回读，给soleCLI/source integrator独立合C2及fresh兼容发布；master source hold仍不推，未实际部署/用户视觉或另一机ACK。0原父/mainWIP/服务/SQL/模型/账号/费用/采用/unknown改变，不带WIPbilling语义或覆盖R08封技术包。
+```

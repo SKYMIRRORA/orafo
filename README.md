@@ -82,6 +82,10 @@ R-1023-04 G3a已有边界：在剧本编辑器点「文字返工」，沿原计�
 
 ## 当前边界
 
+2026-10-29，R-1026-02 / R-1026-05 后继T（固定209e）：在已收绿S430441e4b492feee55bd9230ce750766005610c4上正常合209e91300e8a98e53734effd2cbf46a23de28acf，保原作者与全部新主线支付语义；生产只增项目页header class及19行局部CSS，BillingCenter/邀请/查找/后端CLI合同相S不变。T完整type与新2901模块/4.50秒原Vite构建均exit0；原incoming短按钮名1280实败保留，仅测试按paymentReady=false精确校正aria和DOM文案后，同208文件/27039822B冻结Tdist真实七尺寸7通过、0重试/跳过（34.592秒），非S/C2旧包。
+
+七份账本与21组几何/截图均核过，195次API读取为严格合成夹具，写/未知API/pageError/外部导航/弹窗均0；14次源码metadata请求由独立preview拒至127:1，不声称零网络尝试。新msedge与preview退出、5479监听0，已立即CPUrelease。root只读核320×600及1280×480截图未见顶栏裁切叠压，仍非主站/用户视觉认可。C2 e91运行及原R09 C2 overlay原字节资格继续独立，未把T回灌旧候选、未apply；本树只待root发布任务ref精确回读、CLI最后实读diff/SUMMARY后再明确ordinary atomic master授权，当前未push/master/main/SQL/模型/费用/账号恢复或采用。
+
 2026-10-29，R-1026-02 后继源码接手（固定7b6）：新独立树正常合固定master7b6bc463f45afeb0d5bd0b7ccc6997840cc86535→E d82c47655414274bcddaa5202afe646e0ce88850→K 7f3355b2e35e53d827789bac1c9ce7333659619f→P dbc4778135360946e90e9a454083350de0904fe0→CLI文档98235e7ac847626da1168bd5d68b8635053f8849，父史和双方正文均保。保主线DOM段落锚/缺锚提示与E的UTF16、原任务恢复、焦点/Esc修复，未纳尚无准确提交的R09 toolbar。真实源合同→packages/cli目录→两types已顺序生成0，反馈before查询及required nextCursor实际进入CLI/type；845/2289/767与手写排名保持。K单文件27、精准Web四文件55、完整type及2901模块/4.88秒生产构建均实际exit0；P仅核140个Git原字节与九manifest的176项资源全部同，不重复已过Go。
 
 本轮是后继Git源码交付，仍待主root唯一发布新任务ref并精确回读，不推master或更新主站。R08运行候选继续固定C2 e91da7f826ee0ac2597ddc39667e32c142e0517b；root另报原8/8恢复与Windows13资格已过并清理，属于独立候选证据，不冒本树重跑、主站或商业通过。原账号恢复仍只方案、未reset/升权/借会话，原收费批准6Run/25请求/4096输出/7800积分不扩；专业原稿CAS仍待合法身份和原件。12:02及12:33–12:50等旧运行观察只保时点，当前API/DB/live一律等唯一CLI最新回执。
@@ -176,6 +180,10 @@ R-1026-07 已完成本轮分支审查和源码整合：逐项核初始134引用�
 R-1026-07 用户「继续」沿同一工程审查深入修复：上传暂停写前检查、CLI等待上限已补专项；旧直接上传配额、鉴权原件缓存和消息站内切页保稿已按原操作ID、实际文件与账号隔离完成专项。第二轮源码随R08合包，Git与准确CI沿同一交接补记，不把首轮绿色CI当新增修复已验；本轮仍不更新共享运行服务或增加商业调用。
 
 R-1026-08 用户管理已优化并正常交付GitHub主线（D2fed49e3）：个人中心和原个人菜单可管理成员/邀请与本人key，角色/停用/撤销先明确确认，支持搜索筛选、独立错误重读与短屏滚动；首响丢失只查原ID，不重复创建或重取一次性内容。后端保当前权限、原版本、owner与套餐，新旧账号加入意图明确。真实PG/HTTP与普通App11场景分别核过，统一检查/主线交付按[用户管理交接](docs/handoffs/R-1026-08-user-management.md)实际回读，本轮未共享部署。
+
+R-1026-05项目工具栏最终layer（10-29，有边界）：最终qualified父raw封layer已隔离7PASS/0skip/0retry、25.154325秒，核7tabs键盘/按钮完整hit、search、import open-Escape及strict writes/unknown/pageErrors[]。同7测试原C2全红：1280/短屏搜索宽0、1220盒子重叠32.625px、1440/1600导入文字越框、390/320侧栏触点被filters盖；原C2的1280盒子重叠仍为0，不混main WIP反例。root已目视1280/短屏/320图，用户视觉单列。最终owned复制4857文件保4855、只改2LF（Web1135保1133），不把managed CRLF与qualified父raw写成整树同raw；新sourceDigest前缀ffa66064，最终完整Vite27.80秒exit0且source构建后无漂移。dist226/asset119、digest前缀b4009faa，父207非HTML+16extras共223路径原bytes全保，实际新增retention18。初版20.26构建/7pass原件另保历史，当前以最终layer27.80/25.154325为准。父目录/main WIP/共享服务/SQL/模型/账号/发布0写，masterhold仍不推；下一步仅任务ref交付，再由root独立合C2/安排发布，不动R08旧封技术包；同R05有边界、不升档，不报上线。
+
+R-1026-05项目工具栏初版阶段（10-29历史时点）：项目工具栏窄修仍在隔离C2候选，绿验待CPU释放：临时main WIP的1280归档tab与导入按钮曾重叠27.825px；固定C2e91的隔离真实App红例在1280盒子重叠为0，但44px导入按钮文字超右边14.5px、搜索输入宽0。原始证据留.local/project-toolbar/red。两处BillingCenter输入不同：main WIP paymentReady=false显示长“积分（未开通支付）”，固定C2为短“积分加油包”；五个布局文件同源不等于完整渲染输入同源。私有候选只加projects专属class及局部CSS宽约束/重排，全部原handler/DTO/配色字体保持；baseline28.56秒与candidate20.26秒构建均exit0，绿验尚未运行，CPU正让给R08原8门，待释放后继续。master push仍冻结，待绿验及正常任务分支交付，不能报完成或上线；未改actual/共享sourceWIP，0共享发布/服务/SQL/模型/账户修改。同R05继续、不新号、不升档。
 
 R-1026-05/R-1026-06：个人菜单已于10-27 09:44 SGT按用户选定的本机旧版恢复到 `http://localhost:5173`，可见原金色会员卡、Smile头像及独立积分/存储卡片；不以Git340px横行版代替。兼容与canonical类型/构建、3项菜单相关回归通过，主站Chrome实见及390/320无横溢、滚动退出可达已核，用户视觉仍待评阅。工作室设置/动态、消息/帮助、首页/空画布和五档订阅保持。开发聊天继续共用 `frontend:live` 的基线校验、备份、锁和实际版本回读；页面发现新版只提示，保存后再明确刷新。新后端能力仍单独兼容，见[统一交接](docs/handoffs/R-1026-05-ui-and-main-delivery.md)。
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T12:21:44.477Z",
+  "updatedAt": "2026-10-29T14:03:08.753Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2358,8 +2358,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "2026-10-29后继源码S：固定master7b6bc463及E d82c4765/K7f3355b2/Pdbc47781/CLI98235e7正常保作者合并，保DOM锚及E原任务恢复、Unicode与焦点/Esc；真实contracts→packages/cli目录→双types已同步反馈before/required nextCursor，845/2289/767和手写排名不变。K单文件27、精准Web55、type/2901模块生产build均0；P140修复raw+九manifest/176资源精确，185固定文件口径分列，不重技能Go。当前待root唯一推refs/heads/codex/cli-platform-source-delivery-20261029并回读，不推master/主站；R08仍固定C2e91，独立资格非主站商业通过。q只恢复方案、无reset，原6/25/4096/7800有效，专业首writer仍停根+R07审、后续native/recheck/CAS待真实原件。当前API/DB/live等唯一CLI新回执，旧12:02/12:33–12:50均历史。完整refs/SHA、阶段证据和此前nextAction原文见docs/handoffs/R-1026-02-main-acceptance.md。",
-      "updatedAt": "2026-10-29T14:22:47.649Z",
+      "nextAction": "2026-10-29后继T：S430441e4正常保7b6/E/K/P/CLI作者与反馈分页contracts/catalog/双types，新增固定R09 209e只项目页class/CSS；T完整type/build0、新208文件immutable dist真7尺寸7PASS/0retry/skip，原短名1280红保后仅精确false测试期望。S后端/CLI/邀请/查找/付款语义严格不变，K27/Web55等S证据只沿未变范围。当前只待root推refs/heads/codex/cli-platform-source-delivery-20261029并回读供CLI最后diff/SUMMARY审，再明确ordinary atomic master，不由预告代批准；C2e91与原C2 toolbar overlay资格独立，未部署/回灌。q恢复仅方案无reset，原6/25/4096/7800有效，专业首writer停根+R07共审，native/recheck/CAS仍待。当前live/API/DB看唯一CLI新回执；完整refs/SHA及S/T分项看R02正式handoff。",
+      "updatedAt": "2026-10-29T14:56:58.630Z",
       "sourceCommit": "9b135bc3b89ff34cebdd237b6a7c46c3724e0b81",
       "visibility": {
         "required": true
@@ -2920,6 +2920,21 @@
         "required": true
       },
       "nextAction": "按页面设计审计64项剩余P1后P2逐项红绿：G01/G02/G05导航反馈、C12剧本内查找、W05/W07/W10/W11/W14、E05/E09等＋32组总交接；每项同次登记台账并实际提交推送双ref回读。共享部署/迁移/付费模型/支付渠道/视觉认可与另一实体ACK按原门，费用/采用/unknown原ID不改。"
+    },
+    {
+      "id": "project-toolbar-c2-layout",
+      "requirement": "R-1026-05",
+      "state": "active",
+      "owner": "项目工具栏C2隔离窄修",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/project-toolbar-c2-20261029",
+      "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+      "nextAction": "2026-10-29后继源码T：正常合原任务209e到S430441e4，保最新版BillingCenter支付未开通语义，只项目页class/CSS。新T type/build0，原短按钮名1280实败；仅e2e按paymentReady=false精确aria/DOM后，同208文件Tdist七尺寸7PASS/0retry/skip、21几何/截图与7账本0写/未知/pageError。原C2 overlay4857/4855保全与226包资格仅原时点，未用来冒T通过，不apply或覆盖C2。待root新任务ref回读及CLI最终diff/SUMMARY授权后续master，主站/用户认可/另一机ACK仍待；完整历史和旧nextAction保R05交接。",
+      "updatedAt": "2026-10-29T14:56:58.630Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     }
   ]
 }

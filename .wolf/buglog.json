@@ -27238,6 +27238,83 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T14:22:47.649Z"
+    },
+    {
+      "id": "project-toolbar-c2-text-hitarea-20261029",
+      "timestamp": "2026-10-29T13:32:41.772Z",
+      "error_message": "C2 1280px project toolbar import label extends14.5px beyond its44px button and desktop search collapses to zero width; temporary mainWIP long billing label additionally overlaps archive tab27.825px",
+      "file": "web/components/studio-shell.css; web/components/studio-topbar.tsx",
+      "root_cause": "Shrinking middle toolbar retains intrinsic tab width; actions width pressure and generic direct-button32px versus import min44px constrain a text button. MainWIP longer billing label differs from C2 and increases pressure.",
+      "fix": "Projects-only class/width/reflow; mobile New in title row. Qualified-parent4857 raw preserved except2 LF sources. Final layer Vite2898/27.80s exit0 and actual226-file delivery7PASS/0skip/0retry25.154325s; keyboard/import/hit/search strict fixture and1280/short/320 images verified. Parent223 protected paths unchanged, master held, no actual publication.",
+      "tags": [
+        "R-1026-05",
+        "toolbar",
+        "C2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:00:18.539Z"
+    },
+    {
+      "id": "project-toolbar-build-missing-zod-20261029",
+      "timestamp": "2026-10-29T13:32:41.772Z",
+      "error_message": "Initial isolated toolbar build cannot resolve zod/package.json in shared dependencies",
+      "file": ".local/project-toolbar/build.mjs",
+      "root_cause": "Existing dependency tree omits Zod package; lockfile pins4.6.7.",
+      "fix": "Bind the already-owned matching4.6.7 dependency overlay via build-only alias, preserve initial failure logs, install nothing. Baseline and candidate full builds subsequently passed.",
+      "tags": [
+        "R-1026-05",
+        "isolated-build",
+        "dependency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:32:41.772Z"
+    },
+    {
+      "id": "project-toolbar-patch-replay-crlf-20261029",
+      "timestamp": "2026-10-29T14:00:18.540Z",
+      "error_message": "Private patch replay raw hashes differed while LF content matched",
+      "file": ".local/project-toolbar/seal-layer.mjs",
+      "root_cause": "Private git apply inherited core.autocrlf and projected CRLF against qualified LF contract.",
+      "fix": "Retain first replay; new private replay uses per-command core.autocrlf=false/core.eol=lf and both after pins match. Existing copied dist verified, not overwritten; no global, parent or product change.",
+      "tags": [
+        "R-1026-05",
+        "raw-source",
+        "metadata-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:00:18.540Z"
+    },
+    {
+      "id": "r1026-02-t-toolbar-payment-false-oracle-20261029",
+      "timestamp": "2026-10-29T14:56:58.630Z",
+      "error_message": "incoming toolbar test1280 required project action 积分加油包 length0，真实exit1",
+      "file": "e2e/project-toolbar-layout.spec.ts",
+      "root_cause": "incoming测试固定旧C2短aria名，而保留的新主线BillingCenter在paymentReady=false时有精确未开通aria和DOM文案；合并产品不应倒退付款语义",
+      "fix": "保原1FAIL/results/trace/geometry与ledger，仅测试将required name精确改积分加油包，支付未开通并assert可见+DOM积分（未开通支付）；不改product/fixture，T208-file同immutable dist真实7PASS/0retry/skip/34.592秒，原S/C2不冒T",
+      "tags": [
+        "R-1026-02",
+        "R-1026-05",
+        "test-compatibility",
+        "source-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:56:58.630Z"
+    },
+    {
+      "id": "r1026-02-t-freeze-text-checkout-eol-20261029",
+      "timestamp": "2026-10-29T14:56:58.630Z",
+      "error_message": "私有freeze预检Original incoming test already changed误拒，exit1且未启动browser",
+      "file": ".local/source-integration-20261029/t-toolbar-209e freeze verifier",
+      "root_cause": "把普通TS的Git LF blob与Windows CRLF checkout作raw相等比较，混用了发布资源的严格raw门",
+      "fix": "保first-failure metadata及原Git/working两raw，核普通代码canonical CRLF-to-LF完全同，不改原测试；随后原断言1280真实执行红保留。P140发布资源仍raw严格，不用normalize绕过",
+      "tags": [
+        "R-1026-02",
+        "R-1026-05",
+        "verifier-only",
+        "EOL"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:56:58.630Z"
     }
   ]
 }

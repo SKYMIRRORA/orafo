@@ -29,6 +29,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-29，R-1026-02/R-1026-05后继T：固定209e正常保S及R09父史，仅项目页class/CSS；保最新支付未开通文案，不取旧BillingCenter。原测试短名真红后精确false期望，新T同包7尺寸真过，源/S/C2/主站分项；原C2 overlay资格不改写、不apply，taskref及master按唯一root/CLI最终diff授权，不扩费用、账号重置或采用。
+
 - 2026-10-29，R-1026-02后继源码：固定7b6正常保E/K/P/CLI作者链，保DOM锚与E四P2/Esc；反馈分页真实contract/catalog/双types同步，不以845计数代before/nextCursor实核。P发布字节不重哈希，源码与固定C2运行分列；账号恢复仅方案，actual等CLI新回执，不推master/不扩费用或采用。
 
 - 2026-10-29，R-1029-04仍只定规则：固定635台账已登记开源创作工作流收集和智能体集成梳理，但两份正式文档未随Git到仓，本轮不造空文档或冒原件已核；待原作者正文入仓、核内容/许可/适配器与费用门后再按同号推进。未实施任何开源引擎集成，不改模块原五档。
@@ -113,6 +115,10 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-28，R-1026-09配置/合成/交互接续已完成、有边界：空示例和补缺保原字节/值且不启停；普通dev文件覆盖shell、直Go不加载、固定运行仍走唯一维护入口。真实本地TLS合成14项及普通App七链通过，24浏览器/4629Web/2835构建与类型、9工具守卫/5配置/4Go命令/817catalog通过；双false、四Run账表0，owned容器网络已清理。404维护方恢复时点证据单列，本轮无共享启停；真实供应商投递和用户视觉认可另验。见docs/handoffs/R-1026-09-email-phone-login.md。
 
 - 2026-10-28，R-1026-09首轮833/Vite恢复历史：用户原话“把个人中心登录绑定接口的404也修好，验证后更新到主页面并提交主分支”。actual当时由唯一CLI维护方切至83333f4b/Go1.26.10/schema140，直连与5173匿名methods200、contacts401非404，本人原工作室刷新/fresh DOM显示未绑定/管理员未开放且禁绑定；本人200是源成功分支与DOM组合，未抓认证HTTP/Cookie。email/phone仍false，真实码/绑定/管理员配置/模型均未执行，原354表与122旧ledger保全及稳定证明按维护方报告分列。23+13+17隔离及定向Go通过不冒全仓；R05当前404边界已解除，旧失败/HMR留历史，9ebc84e7已正常推master与任务分支并双ref回读，后续回执沿正常Git历史，不新号或扩费用/采用/unknown。
+
+- 2026-10-29，R-1026-05项目工具栏最终layer：最终qualified父raw封layer已隔离7PASS/0skip/0retry、25.154325秒，核7tabs键盘/按钮完整hit、search、import open-Escape及strict writes/unknown/pageErrors[]。同7测试原C2全红：1280/短屏搜索宽0、1220盒子重叠32.625px、1440/1600导入文字越框、390/320侧栏触点被filters盖；原C2的1280盒子重叠仍为0，不混main WIP反例。root已目视1280/短屏/320图，用户视觉单列。最终owned复制4857文件保4855、只改2LF（Web1135保1133），不把managed CRLF与qualified父raw写成整树同raw；新sourceDigest前缀ffa66064，最终完整Vite27.80秒exit0且source构建后无漂移。dist226/asset119、digest前缀b4009faa，父207非HTML+16extras共223路径原bytes全保，实际新增retention18。初版20.26构建/7pass原件另保历史，当前以最终layer27.80/25.154325为准。父目录/main WIP/共享服务/SQL/模型/账号/发布0写，masterhold仍不推；下一步仅任务ref交付，再由root独立合C2/安排发布，不动R08旧封技术包；同R05有边界、不升档，不报上线。
+
+- 2026-10-29，R-1026-05项目工具栏初版阶段（历史时点）：项目工具栏窄修仍在隔离C2候选，绿验待CPU释放：临时main WIP的1280归档tab与导入按钮曾重叠27.825px；固定C2e91的隔离真实App红例在1280盒子重叠为0，但44px导入按钮文字超右边14.5px、搜索输入宽0。原始证据留.local/project-toolbar/red。两处BillingCenter输入不同：main WIP paymentReady=false显示长“积分（未开通支付）”，固定C2为短“积分加油包”；五个布局文件同源不等于完整渲染输入同源。私有候选只加projects专属class及局部CSS宽约束/重排，全部原handler/DTO/配色字体保持；baseline28.56秒与candidate20.26秒构建均exit0，绿验尚未运行，CPU正让给R08原8门，待释放后继续。master push仍冻结，待绿验及正常任务分支交付，不能报完成或上线；未改actual/共享sourceWIP，0共享发布/服务/SQL/模型/账户修改。同R05继续、不新号、不升档。
 
 - 2026-10-28，R-1026-05主页统一接续：用户指出六页与主页差异过大；以现有主页为视觉权威，共用bg/surface/text/line/seal、圆角和字体，特色由功能结构与信息层次承担，保会员局部金色和所选个人菜单。同号继续，不新号或标被改口；九CSS/测试/overlay已在主线2b121c68，不重复提交。10-28 Chrome默认2048×983六页与主页样式已核，知识qianye实际空库；同origin IAB新标签已显示知识库，旧错误标签不当当前故障；此前安全区404已由R09后续实际恢复，用户视觉仍单列。旧674保护及sidecar只属历史，保当前其他任务漂移与原业务、草稿、权限、知识许可、费用/采用/unknown；文档回执8517f8f0已推master与任务分支并双ref回读，后续记录沿正常Git历史。
 

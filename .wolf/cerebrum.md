@@ -1,5 +1,9 @@
 - [2026-10-29 R01 R3 handoff] A short controller digest must be matched to its exact object/path before calling it source drift; process commandLine digest and script raw SHA are different contracts. Independent account qualification and UI deployment gates stay distinct; preparing recovery is not password-change authorization. Preserve narrow legacy raw candidates without overwriting full newer source.
 
+- [2026-10-29 R05 exact layer] Managed CRLF is not qualified-parent raw equality:1033 Web files differed only by EOL. Copy parent4857 raw and replace only2 LF sources; private patch replay needs per-command core.autocrlf=false/core.eol=lf. Preserve old resource paths and aliases; derive226/119 from actual union, not208+16. Check true controls/hit/text, desktop search and keyboard, not only document overflow.
+
+- [2026-10-29 R05] 2026-10-29 R-1026-05项目工具栏补验：临时mainWIP1280归档tab/导入27.825px盒子重叠；固定C2e91真实App 1280盒子重叠0，但导入44px按钮文字超右14.5px、搜索输入宽0，已保原红。WIP BillingCenter长支付未开通label与C2短积分加油包为实际来源差异，五布局文件同源不冒全渲染输入相同。隔离project-toolbar-c2-20261029仅2产品源projects专属class+局部CSS宽约束/重排，原handlers/DTO/颜色字体不改；两完整包build28.56/20.26秒exit0，7尺寸最终同suite红绿待CLI释放CPU，master推送冻结/0actual。详R05固定交接最上节与private preliminary.json。
+
 - [2026-10-29 R01 auth+submit union] Later disjoint auth fixes must be preserved by basing the new static candidate on the current sealed1047 source, then replay only final two submit raw pins. Current223 files means222 nonHTML/115assets; old114 belongs previous release. Recipe support is copied raw; package exports can block package.json resolution, so read metadata only from the sealed dependency overlay. Offline type/build and immutable source/dist closure do not authorize main HTTP or publication.
 
 ---
@@ -1708,3 +1712,6 @@ budget_tokens: 2000
 - [2026-10-29 R-1026-02 后继源合同] 固定主线7b6的support_feedback DTO/OpenAPI函数已经接before/nextCursor，不代表旧spec/types/catalog已同步；操作数仍845也会漏分页语义。必须正规源生成并decode实际get.support.feedback参数和required字段。catalog parameterList已有path-item/operation合并，不能凭猜测新造修复；手写ranking与生成区分开核。P仅发布原字节/attrs，不重哈希或机械重跑技能Go；新树同锁offlineci无旧树可写junction，C2运行候选不随源码后继升级。
 
 - [2026-10-29 R02 私有审计] 大spec不要塞有限stdout buffer或在异常里dump整对象；用原Git blob流式落ignored再读目标字段。验证器失败与产品失败分开记，输出截断就明确缺完整原stderr，不能重演后冒原首失败已完整保留。
+
+
+- [2026-10-29 R02/R05 T组合] 不能用旧C2短aria测试回退新主线paymentReady=false文案；原断言先真红，再按当前精确可访问名/DOM文案补测试，同冻结新T产品包七尺寸跑。普通TS checkout可为CRLF，与Git LF比较须保双raw并核canonical文本；P等已发布固定资源始终核raw，不能混用。T源class/CSS与独立C2 overlay资格分列，payload/账本严格0写且metadata拒127:1不算零网络尝试。
