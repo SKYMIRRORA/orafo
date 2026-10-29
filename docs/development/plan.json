@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T04:58:12.019Z",
+  "updatedAt": "2026-10-29T05:03:13.966Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2137,10 +2137,10 @@
     },
     {
       "ref": "refs/heads/codex/integrate-script-setter-system-design-20261028",
-      "commit": "72f8575412bbf212d8526d7c9a7a2fc9783008af",
+      "commit": "40ae310201f5dd200a28552ead224cb9c6b86753",
       "disposition": "active",
-      "reason": "已保双方源码正常合到36c主线；后到专业/渲染与R01路径独审、合后真实Go21/61与完整Web/CLI/8App通过，源待本次D实际交主线。",
-      "reviewedAt": "2026-10-29T04:58:12.019Z",
+      "reason": "临门正常保adba成员UI，原Go/CLI与R01源码不变；完整Web/类型构建和当前8App复核通过，等实际D正常交main回读。",
+      "reviewedAt": "2026-10-29T05:03:13.966Z",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
       "machine": "DESKTOP-E66ZZ2F"
     }
@@ -2558,10 +2558,10 @@
       "machine": "DESKTOP-E66ZZ2F私有审计；共享发布仍原CLI唯一窗口",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "CLI已解除临时master runtime窗；实际合包source 72f85754正常保R01/36c最新写作、renderer、CLI锁与音频。完整Web5114/3原skip、类型/2875构建、Go全build及21top61sub0skip、CLI387/4原skip、最后同包8App通过；833目录按合后Go重建。原4166输入完整真实App两Run证明仍绑定a0/c377原切片，后到只按独审/同包补验，不冒新fullApp。下一步实际D/master+任务ref推送双读/E及云CI终态；live仍6d/124/V7，先当前维护后fresh141/v2，不新增收费/采用或重派unknown。",
-      "updatedAt": "2026-10-29T04:58:12.019Z",
-      "reviewBy": "2026-10-30T04:58:12.039Z",
-      "sourceCommit": "72f8575412bbf212d8526d7c9a7a2fc9783008af"
+      "nextAction": "最终发布source 40ae3102保R01/36c及adba成员UI。临门safe-stop后正常merge，R01及全部backend/CLI/scripts与72f零差；Web5114/3原skip、类型/2875构建、最后新包8App44.2秒再过，Go21/61零skip、CLI387/4原skip和完整真实App原切片均分列有效。下一步实际D原子交master+任务分支、双ref回读/E；云CI/实体ACK另验。master临时窗已解除，live仍6d/124/V7，用户先当前维护再fresh141/v2，不新收费/采用或unknown重派。",
+      "updatedAt": "2026-10-29T05:03:13.966Z",
+      "reviewBy": "2026-10-30T05:03:13.972Z",
+      "sourceCommit": "40ae310201f5dd200a28552ead224cb9c6b86753"
     },
     {
       "id": "somart-symbols-20261028",

@@ -154,3 +154,6 @@
 - 独立窄审确认新专业预算校验唯一生产callsite在AdmitDrama的专业追加allocation，候选资格/采用仍专业路径；固定renderer只在显式媒体配置启用。R01的共用入口、typed冻结/执行/原command写回、普通单场一步/零媒体均未被后到修改。
 - 完整真实App的4166输入/两Run两Attempt两写回证明仍明确固定在a0/c377原切片；本段新组合以合后Go/类型/完整Web/CLI/8App和调用路径独审补验，不把原全App报告改名成新切片或冒源输入零变化。
 - 当前实现source为72f8575412bbf212d8526d7c9a7a2fc9783008af，D必须含同source/handoff再实际推送回读；另一个实体接收、云CI终态与live均另记。实际主站仍CLI6d/124/V7，本任务0共享启停/SQL/模型；fresh141/v2继续排当前维护后，不借Git合入激活页面或恢复旧dump。
+
+
+临门主线接收：首次atomic发布前fresh发现adba6076新增R08八UI文件与纯文档回执，已安全停止发布并正常合为40ae310201f5dd200a28552ead224cb9c6b86753。保留其新成员/目录界面；全局CSS新增仅.is-developer窄屏，不影响画布。backend/CLI/scripts/R01生产源码与72f合包逐路径0差，例外仅另一任务的member-agent浏览器spec；不重复冒新后端证明。完整Web再5114/3原skip，类型/2875构建再过；最后同一新包8时序44.2秒全过。当前发布source为40ae310201f5dd200a28552ead224cb9c6b86753，实际D与master/任务ref精确回读另记；所有私有QA服务已停，live仍原CLI窗口。
