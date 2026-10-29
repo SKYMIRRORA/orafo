@@ -14,6 +14,8 @@ budget_tokens: 2000
 
 ## User Preferences
 
+- 2026-10-29，R-1018-14：用户忘记原密码后明确选择“准备账号恢复方案”。只交保留原身份/工作室/作品的方案，不把该选择当真实重置、撤销会话或角色变更批准；不重复开原密码提示、不借另一MCP身份或QA owner越专业门。实际部署仍独立推进，临时开发Web与固定发布、旧稳定窗口与后续失败分开。
+
 - [2026-10-29 R14真实席位验收] 私有初始化助手必须以实际数字端口manifest和固定JSON环境组成正例，missing-file负例不证明实际格式兼容。初始化inspect的exit3/passfalse/unattempted是合法未完成状态。正常加入editor/reviewer后，exact-new-owner资格门会先于marker恢复拒绝晚到inspect；保原成功apply和全表时点证据，不重apply、不删marker、不放宽门。菜单3025不能替代账本来源证明。
 
 - [2026-10-28 R02整链] 拆开的mock App与低token PG回归会漏真实接线：专业UI每工序4096，四工序后父累计cap已16384，原生第5工序被误套单Run16384拒绝。协调分配与单次限制须分别验证，保原32steps/16Tasks/86400及逐工序批准；实际App+实际API/PG六工序、真source读取/完整复验/原CAS/丢ACK仅GET另证。正向fake supplier也先用真实operation schema自检，nullable professional字段不能套native optional string。

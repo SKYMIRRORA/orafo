@@ -23,6 +23,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-29，R-1018-14进度前进：现行观察82017dirty/145+临时Vite与旧R3失败、固定C2资格分列；post145完整owned还原与严格原14/e09保护通过不冒全业务不变。qv3已关闭撤邀、新会话无；用户只要账号恢复方案，未授权重置，不借860/QA owner越专业门。保WIP/原ID/费用/unknown，不回滚140；845整包、真实MCP刷新、项目页重叠及专业CAS待验。
+
 - 2026-10-29，R-1018-14进度前进：10:59真实qv3唯一start为PowerShell 7 PID86200/run47190ae1，FREEZE6c200a05/41pins24files，已到credential_prompt/awaiting_password但accept暂无、paid0；保原4592/c102及外层wx意图格式纠正记录，不重launch、不读authbody、不把提示当登录成功。R2在线8cb3与旧宿主缓存分列，专业及原稿CAS待实际。
 
 - 2026-10-29，R-1018-14进度前进：新V8 r2（run73ca/sup89316/API95064/worker99516/Web5996）cfcb/124+固定7fc已真实60.4175+60.2293秒/14样本零重启，物理回执8cb3；旧故障/人类手启与具体退出机制分列，不回写f559。root现有MCP已实测旧login min10/source4545缓存，新全局CLI/e9c2仍有效；paid0/qQA及专业CAS继续，不增等待闸。

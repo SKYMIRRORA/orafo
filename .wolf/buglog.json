@@ -23786,6 +23786,143 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T11:13:15.917772+00:00"
+    },
+    {
+      "id": "r14-v8-r3-first-running-stale-heartbeat-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "R3 independent stability first check failed before its first sample because running state still carried a startup heartbeat older than45s.",
+      "file": "private authfix-v8-r3-stability-20261029 checker",
+      "root_cause": "State transitioned to running before the first fresh running heartbeat was persisted. This was a checker-start ordering problem, not proof of a process restart.",
+      "fix": "Preserve zero-sample failure. A fresh-heartbeat successor checker waited for the first current heartbeat before the same60+60 second/14-sample test, without changing V8, timeout or restart bounds; it passedc3a1f754. R3 later failed at11:59 and the pass remains historical.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-v8-r3-later-takeover-failed-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "After the independent pass, R3 API and worker exited4294967295 at11:59:03 with stopRequested=false; supervisor later failed/restart2.",
+      "file": "control-legacy-auth-v8-r3-20261029",
+      "root_cause": "A later API82017dirty/head145 was observed and the prior Web was cleaned up. The preceding shared145 upgrade and new runtime origin are not yet attributed; earlier human19:10 confirmation does not establish this later cause.",
+      "fix": "Preserve original state/lock/events, historical stability and new observations. Do not restore140 or restart the old CF cohort. Continue from fresh145 backup/strict guards and a qualified fixed candidate; original paid0/Run/fee boundaries remain.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-temporary-web-cache-denial-assumption-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "Root stopped its own temporary Web47568 after assuming an optimized dependency under.local would be denied, although the actual probe returned200 JavaScript.",
+      "file": "temporary-web-observed-145-20261029.mjs",
+      "root_cause": "An unverified fs.deny assumption was used in a stop decision. The actual successful response did not support the assumed403.",
+      "fix": "Preserve original probe, stop record and explicit assumption-correction metadata. A new owned temporary Web was started; no API/worker/DB/WIP change and no fabricated403.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-temporary-web-stdin-eof-close-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "The second temporary Vite exited0 after its wrapper started flowing stdin from a tool pipe.",
+      "file": "temporary-web-observed-145-r2-20261029.mjs",
+      "root_cause": "Vite already registers process.stdin end handling; consuming stdin allowed the closed tool pipe to emit EOF and close the server.",
+      "fix": "Preserve the exit. Third helper does not consume stdin and uses a private exact-instance PID stop request; entry and dependencies were really probed. This remains mutable development recovery, not a final fixed deployment.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-post145-old359-guard-refusal-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "The old exact359-table/schema140 guard refused a newly observed364-table/129-ledger schema145 database.",
+      "file": "private upgrade145 backup/guard preparation",
+      "root_cause": "The shared database was advanced outside this task; the old frozen guard correctly rejected an unexpected catalog.",
+      "fix": "Preserve refusal and old sources. Take fresh post145 backup and exact owned restore; freeze a separately versioned145 guard with full catalog/ledger, original14/e09 strict rows and new runtime/fee empty-set boundaries.14/14 tests and real read-only report38d0856b passed; no claim that all359 business rows stayed unchanged.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-c2-cli-checker-stale-sse-count-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "Official CLI package check expected two streaming operations, but fixed C2 catalog contains three actual SSE operations.",
+      "file": "scripts/check-cli-package.mjs",
+      "root_cause": "The checker count predates the additional runtime.runs.events stream; it must verify all actual stream IDs and their contract boundaries rather than weaken the assertion.",
+      "fix": "Keep original C2 red. Coordinator is preparing the narrow exact-three checker correction against the original archive; complete package qualification is still pending, with no repack or>=waiver recorded here.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-c2-fixed-published-resource-bytes-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "Raw C2 Go resource gates failed fixed SKILL/README/manifest/narration byte hashes.",
+      "file": "private r08-full-candidate raw published resources",
+      "root_cause": "Raw Git LF bytes differed from the originally qualified published resource bytes; changing expected hashes or broadly covering the code would hide provenance.",
+      "fix": "Preserve raw failures/binaries. Qualified successor restores140 individually matched fixed published resources and55 same-C2 test-document inputs, keeping C2 execution code unchanged. Author receiptbca945ad reports bin/full builds plus280 catalog/domain and7 fixed-release top tests passed0fail/skip. Root still needs the complete final qualification and remaining renderer/live gates.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-project-header-1280-real-overlap-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "Actual1280 project page archived tab overlaps the complete-project import button by27.825px.",
+      "file": "web project page at localhost5173; R09 temporary-source observation",
+      "root_cause": "Real read-only browser measurement and screenshot show intersecting control bounds despite no whole-page overflow. The precise source-level cause and whether fixed C2 shares it still require isolated comparison.",
+      "fix": "Open: preserve screenshot and original session. Compare/reproduce against C2 before a narrow fix; do not mark visual pass from overflow/console checks or blindly apply an old overlay.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-checkpoint-writer-crlf-paragraph-split-20261029",
+      "timestamp": "2026-10-29T13:16:02.451488+00:00",
+      "error_message": "Documentation helper IndexError after splitting a CRLF README using LF-only blank paragraphs.",
+      "file": "private documentation-only checkpoint helper",
+      "root_cause": "The helper decoded bytes without first normalizing CRLF; STATUS had already been prepended before README paragraph lookup failed.",
+      "fix": "Preserve failed tool output; normalize read text to LF, retain original per-file BOM/EOL on writes, continue only pending edits, and keep one STATUS checkpoint. No product code, service, SQL or credential action occurred.",
+      "tags": [
+        "R-1018-14",
+        "checkpoint-20261029"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:16:02.451488+00:00"
+    },
+    {
+      "id": "r14-recovery-plan-index-link-first-check-20261029",
+      "timestamp": "2026-10-29T13:19:07Z",
+      "error_message": "docs:check first returned four links to the new account recovery document as missing from the Git index.",
+      "file": "docs/design/2026-10-29-local-account-recovery.md",
+      "root_cause": "The intentional index-only documentation checker was run before the new document was explicitly staged.",
+      "fix": "Preserve the exit1 result, stage only the authored recovery document, then rerun the unchanged checker:779 Markdown files,6452 targets,0 broken links. Feature checks and plan structure validation also passed; no product or service mutation.",
+      "tags": ["R-1018-14", "docs-index", "checkpoint-20261029"],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:19:07Z"
     }
   ]
 }
