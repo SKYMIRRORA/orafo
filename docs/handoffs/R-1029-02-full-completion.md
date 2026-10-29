@@ -47,11 +47,18 @@
 
 验证：web typecheck 绿；`project-open` 测试通过；全 Web 回归另跑。
 
+### 第六批（R-1029-05 首页 A 组三个 P1，源码+测试通过）
+
+14. **A-01**：`resolveCreation` 新增 `explicitKind`——首页「图片/视频」按钮显式选择的类型在句子没有作品关键词时优先（不再静默建出图片工程）；关键词与故事启发仍优先于按钮。测试覆盖「无关键词+显式视频→video」「写短剧/画海报时关键词仍胜出」。
+15. **A-02**：首页两处多窗口草稿恢复入口接线——`page.tsx` 与 `studio-home.tsx` 的 `EditorDraftStatus` 去掉 `snapshot.error &&` 门槛、不再清空 alternatives、传入 `onRestore`（`restoreHomeDraft`/`restoreOptions`），「另有 N 份窗口草稿 · 恢复这份草稿」真正可用。
+16. **A-03**：首页项目列表三态接线——`StudioHome` 接收 `listPhase/onRetryProjects`，loading 显示「正在读取」，error 显示「项目暂时没有读出来 · 再试一次」（直接复用 `retryProjectList`），不再把读取失败渲染成「没有项目」。
+
+验证：web typecheck 绿；creation-brief 测试 10/10；全 Web 回归另跑。
+
 ### 下一项（按队列）
 
-- D5-01 服务端部分：旧总纲版本保留与旧集只读回看、集数按服务端记录计数。
-- R-1029-05 剩余 P1（按 A→I 顺序：A-01/A-02/A-03、B-02…B-06、C-01…C-03、D1/D2/D3/D4/D5、E、F、G、H、I1/I3/I4 逐条）。
-- E05/E09 与旧 64 项审计剩余、32 组总交接继续。
+- R-1029-05 剩余 P1（B-02…B-06、C-01…C-03、D1/D2/D3/D4/D5、E、F、G、H、I1/I3/I4 逐条）；D5-01 服务端部分。
+- 旧 64 项审计剩余与 32 组总交接继续。
 
 ## 交付记录
 

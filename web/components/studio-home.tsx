@@ -30,6 +30,7 @@ interface StudioHomeProps {
  skills: Skill[]; onSkill: (s: Skill) => void; onSkills: () => void;
  onOpenDirector: (preset: string) => void;
  onOpenMessage?: (id: string) => void;
+ listPhase: 'loading' | 'error' | 'ready'; onRetryProjects: () => void;
 }
 export default function StudioHome(props: StudioHomeProps) {
  type HomeOptions = { style: string; ratio: string; count: PosterCount; duration: 30 | 60 | 90 | 600; creative: CreativeMode; scriptTask?: ScriptTask; skillId?: string };
@@ -55,6 +56,7 @@ export default function StudioHome(props: StudioHomeProps) {
  useLayoutEffect(() => { if (optionsFirst.current) { optionsFirst.current = false; return; } if (props.draftScope) optionsDraft.client.setValue({ style, ratio, count, duration, creative, scriptTask, skillId: skill?.id }); }, [style, ratio, count, duration, creative, scriptTask, skill?.id, optionsDraft.client]);
  const restoreOptions = (id: string) => { optionsDraft.client.restore(id); const value = optionsDraft.client.getSnapshot().value; if (value) { setStyle(value.style); setRatio(value.ratio); setCount(value.count); setDuration(value.duration); setCreative(value.creative); setScriptTask(value.scriptTask); setSkill(props.skills.find(item => item.id === value.skillId) ?? null); } };
  const [filter, setFilter] = useState('all');
+ const [modeExplicit, setModeExplicit] = useState(false);
  const [templateFilter, setTemplateFilter] = useState<HotFilter>('recommend');
  const [discoveryOpen, setDiscoveryOpen] = useState(false);
  const input = useRef<HTMLTextAreaElement>(null);
@@ -62,9 +64,9 @@ export default function StudioHome(props: StudioHomeProps) {
  const primaryResume = props.resumeWork[0] ?? null;
  const fit = (el: HTMLTextAreaElement) => { el.style.height = '0'; el.style.height = `${Math.min(200, Math.max(56, el.scrollHeight))}px`; };
  const choice = { mode: creative, task: scriptTask };
- const preview = props.prompt.trim() ? resolveCreation({ text: props.prompt, choice, style, ratio, count, duration }) : null;
+ const preview = props.prompt.trim() ? resolveCreation({ text: props.prompt, choice, style, ratio, count, duration, explicitKind: modeExplicit ? props.mode : undefined }) : null;
  const kindHint = preview && !preview.hold ? preview.kind : props.mode === 'video' || props.mode === 'agent' || props.mode === 'image' ? props.mode : 'agent';
- const chooseMode = (mode: Mode) => { setSkill(null); props.setMode(mode); if (mode !== 'image' && ratio === '3:4') setRatio('16:9'); input.current?.focus(); };
+ const chooseMode = (mode: Mode) => { setSkill(null); setModeExplicit(true); props.setMode(mode); if (mode !== 'image' && ratio === '3:4') setRatio('16:9'); input.current?.focus(); };
  const pickSkill = (id: string) => {
   const next = props.skills.find(item => item.id === id);
   if (!next) { props.onSkills(); return; }
@@ -74,7 +76,7 @@ export default function StudioHome(props: StudioHomeProps) {
  const posterCounts: PosterCount[] = [1, 4, 6, 9];
  const start = (text = props.prompt) => {
   if (skill) { props.onUseSkill(skill, text.trim() || skill.example); return; }
-  const brief = resolveCreation({ text, choice, style, ratio, count, duration });
+  const brief = resolveCreation({ text, choice, style, ratio, count, duration, explicitKind: modeExplicit ? props.mode : undefined });
   if (!brief) return;
   if (brief.hold) { toast.message(brief.notice); return; }
   props.onStart({ ...brief, cover: props.reference?.image });
@@ -95,8 +97,8 @@ export default function StudioHome(props: StudioHomeProps) {
   { name: '拉片复刻', art: 'timeline' },
  ];
  return <div className="new-studio-home concept-home studio-home-polish home-ia-v2">
-  {props.draftScope && optionsDraft.snapshot.error && <EditorDraftStatus snapshot={{ ...optionsDraft.snapshot, alternatives: [] }} />}
-  {primaryResume && <section className="home-primary-cta" aria-label="继续创作">
+  {props.draftScope && <EditorDraftStatus snapshot={optionsDraft.snapshot} onRestore={restoreOptions} />}
+  {props.listPhase === 'loading' ? <section className="home-primary-cta" aria-label="正在读取项目"><div className="home-primary-copy"><p className="home-primary-kicker">正在读取</p><h1>继续创作</h1><p>项目列表正在读取，稍候就会显示继续创作与最近项目。</p></div></section> : props.listPhase === 'error' ? <section className="home-primary-cta" aria-label="项目读取失败"><div className="home-primary-copy"><p className="home-primary-kicker">项目暂时没有读出来</p><h1>继续创作</h1><p>继续创作与最近项目暂时不可用，你的工程都还在。</p></div><div className="home-primary-actions"><button type="button" className="secondary-button" onClick={props.onRetryProjects}>再试一次</button></div></section> : primaryResume && <section className="home-primary-cta" aria-label="继续创作">
    <div className="home-primary-copy">
     <p className="home-primary-kicker">继续上次</p>
     <h1>{displayTitle(primaryResume.project.title)}</h1>
