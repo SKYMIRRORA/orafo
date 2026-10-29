@@ -25680,6 +25680,69 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T07:02:22.712Z"
+    },
+    {
+      "id": "legacy-setter-fixed-instruction-draft-20261029",
+      "error_message": "确认后显示“这次创作没有完成，剧本没有改动，可以重试。”；新话题head0但原工程无Run。",
+      "file": "web/components/workbench.tsx (published legacy v1 overlay)",
+      "root_cause": "真实旧源码回放证明固定setter指令误捕普通script/canvas草稿：同scope双复制冲突，或prepare后新current桥未ready在onRunPrepared拒绝，后者topic1/RunPOST0且被failure兜底。与本人现场head0/Run空吻合，确切本次异常无原码，不冒provider/费用结论。",
+      "fix": "最终两源2ab7/5912显式setter origin不capture/ACK普通draft，scope复制去重；中间capture去重造成7/8普通ACK回归已撤，普通input保原各view receipt/guard。11项最终全绿1.562s（完整截图配方两模式只各一场，原9项保历史），strict旧生产type/完整2841构建22.28s/raw replay通过，未发布，交CLI下一静态窄窗。",
+      "tags": [
+        "R-1028-01",
+        "legacy-v1",
+        "submission",
+        "draft-preservation",
+        "verified-candidate",
+        "not-yet-published"
+      ],
+      "timestamp": "2026-10-29T08:47:33.585Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:17:02.294Z"
+    },
+    {
+      "id": "legacy-submit-fixture-bundler-20261029",
+      "error_message": "隔离回放首启动依赖esbuild未在顶层安装，尚未进入产品断言。",
+      "file": ".local/script-setter-submit-20261029/",
+      "root_cause": "fixture初版假定esbuild可从当前Vite依赖解析，实际当前Vite使用rolldown。",
+      "fix": "改用已装Vite SSR与TypeScript提取真实源码，原准备失败与真实产品红分列，不装共享依赖；最终固定32源与raw pins通过。",
+      "tags": [
+        "R-1028-01",
+        "engineering-validation",
+        "preserved-failure"
+      ],
+      "timestamp": "2026-10-29T09:13:37.235Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:13:37.235Z"
+    },
+    {
+      "id": "legacy-submit-intermediate-ack-regression-20261029",
+      "error_message": "中间6856候选9扩展前8case有1个普通双view ACK失败。",
+      "file": ".local/script-setter-submit-20261029/",
+      "root_cause": "普通capture按scope去重后只存一份receipt，另一独立view缺原ACK回执。",
+      "fix": "恢复普通input原本双view独立capture/receipt/clear，只对setter不capture/clear；最终9case全绿，旧7/8原件保留。",
+      "tags": [
+        "R-1028-01",
+        "engineering-validation",
+        "preserved-failure"
+      ],
+      "timestamp": "2026-10-29T09:13:37.235Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:13:37.235Z"
+    },
+    {
+      "id": "legacy-submit-css-retention-compare-20261029",
+      "error_message": "私有构建校验曾误报CSS漂移，final输出覆盖后历史资产保留指向旧目录。",
+      "file": ".local/script-setter-submit-20261029/",
+      "root_cause": "误拿保留历史BDx而非HTML当前q6比较；recipe outDir字符串仅替首处、保留循环仍旧路径。",
+      "fix": "按当前HTML和raw manifest核q6三份相同；只修私有recipe并以原SHA补14历史asset，final223保221非HTML/0删，源和生成JS/CSS不变，无actual发布。",
+      "tags": [
+        "R-1028-01",
+        "engineering-validation",
+        "preserved-failure"
+      ],
+      "timestamp": "2026-10-29T09:13:37.235Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T09:13:37.235Z"
     }
   ]
 }
