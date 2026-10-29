@@ -2,6 +2,53 @@
   "version": 1,
   "bugs": [
     {
+      "id": "pr5-late-settled-node-test-recovery-entry-20261029",
+      "timestamp": "2026-10-29T04:21:59.690Z",
+      "error_message": "TestNodeConversationLateSettledResultSurvivesTargetRemoval expected blocked,nil after Settle but received AGENT_RECEIPT_CONFLICT",
+      "file": "backend/internal/harness/node_conversation_adversarial_test.go",
+      "root_cause": "Legacy test directly reentered internal finalize after the original attempt was already succeeded; newer durable-loop intentionally refuses settled reply/tool reexecution.",
+      "fix": "Keep production receipt guard unchanged. Assert exact terminal reentry refusal and unchanged original attempt, then use ExecuteStep recovery entry expecting blocked on deleted target; retain original Run full text GET and revoked403 assertions.",
+      "tags": [
+        "test-fixture",
+        "durable-reply",
+        "node-history",
+        "pr5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:21:59.690Z"
+    },
+    {
+      "id": "pr5-native-test-flags-powershell-20261029",
+      "timestamp": "2026-10-29T04:18:30.351Z",
+      "error_message": "flag provided but not defined: -test; initial data binary invocation exit1 with zero tests",
+      "file": ".local/pr5-validation/backend-validation-commands.ps1",
+      "root_cause": "PowerShell split unquoted dotted native flags -test.v/-test.count/-test.timeout into -test and suffix.",
+      "fix": "Quote each entire native test flag; preserve data-flag-failure logs and use final test2json receipt with package exit0 and zero skip.",
+      "tags": [
+        "powershell",
+        "validation",
+        "pr5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:18:30.351Z"
+    },
+    {
+      "id": "pr5-powershell-node-stdin-utf8-20261029",
+      "timestamp": "2026-10-29T04:13:24.517Z",
+      "error_message": "Node stdin received Chinese paths as question marks and ENOENT on documentation edit",
+      "file": "docs/design/2026-10-需求台账.md",
+      "root_cause": "Windows PowerShell pipeline OutputEncoding defaults to ASCII independently from Console.OutputEncoding; CRLF files also do not match literal LF insertion anchors.",
+      "fix": "Set OutputEncoding explicitly to UTF8 before node stdin, use apply_patch for literal document insertion; confirm actual diff before generation.",
+      "tags": [
+        "tooling",
+        "powershell",
+        "utf8",
+        "pr5"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:13:24.517Z"
+    },
+    {
       "id": "capsule-short-line-skills-restore-20261028",
       "timestamp": "2026-10-28T07:45:00.000Z",
       "error_message": "用户说智能体描述太杂，要一句话，并把技能页还原成昨天的样子",

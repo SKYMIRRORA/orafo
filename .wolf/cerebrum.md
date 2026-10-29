@@ -1593,3 +1593,5 @@ budget_tokens: 2000
 - [2026-10-28 recovered intent] R-1027-11 explicitly requires feature progress for server-marked developer browser sessions. Owner, subscription and bearer do not grant it. Restoring that original requirement corrects the earlier owner-only API inference; keep old244 evidence historical and align sidebar/hash/page/two GET/OpenAPI and positive/negative matrices. Do not edit developer lists or shared processes as part of source integration.
 
 - [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.
+
+- [2026-10-29 R16 PR5] 已发布旧分支追上master用普通merge；主线已等价整合的草稿代码和测试保后续安全补强，不还原旧123迁移（现规范126，123已用于产品回执）。仅推进PR ready，不合主线/共享部署或载主env。

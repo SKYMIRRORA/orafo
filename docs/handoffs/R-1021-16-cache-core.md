@@ -1,5 +1,78 @@
 # R-1021-16 缓存核心接线与主线整合
 
+## 2026-10-29 PR #5 对齐当前 master
+
+用户要求继续原草稿PR [#5](https://github.com/SKYMIRRORA/orafo/pull/5)，分支`codex/conversation-history-wave1`，自己处理冲突、跑本地定向验证、更新说明并取消draft；不合入master、不共享部署、不加载主env或真实模型钥匙。沿R-1021-16进度前进，整体仍有边界。
+
+独立树`C:/Users/qianye/.codex/worktrees/pr5-master-integration/orafo`，起始远端head=`64500fbeddbe91e080000abba2c17b0df3a850a5`；先fetch，再普通merge `669cf252e0bbdb6574639f4a92006becb59792e5`，期间主线前进后再普通merge `2905c7e0cf5c32a481399c2ad6de07c596e2f5c4`。本地整合提交`3cf4c1a5`、`8f18b754`；已发布分支采用普通merge避免重写原PR历史，没有rebase/force-push，原主目录WIP及其他工作树保持。
+
+冲突涉及认证/HTTP、个人与节点恢复、ProjectSync/Store/退出保护、草稿同步、迁移别名与文档目录、生成合同、工程说明/台账/投影/OpenWolf记录。当前master已经由后续任务整合PR5的草稿能力：逐项比较旧分支全部Go/Web测试名称均仍保留；草稿API、expected-principal、session-scope等核心两端相同。冲突采用后续主线实现，保留新增登录操作票据、多步请求每次await后及POST前身份复核、同实例Store检查、persona隔离、草稿未核验时canEdit门、来源确认、多窗口修订及退出前保存。生成合同保当前主线，未按旧分支再生回退。冲突刚收口时`git diff --exit-code origin/master -- backend web packages`为0；随后定向验证仅修改下述一项过时测试，生产代码仍与当前主线一致。
+
+PR6–8的兑换、水印预览、浅色、项目已结算积分、内置连接「未启用」、知识库来源与大图「重新读取」及音频播放器均保留。not_collected不写0，自动准备偏好不变成连续派发，不安装第三方插件、不改billing_holds扣款顺序或有效期内立即换档、不接新checkout/webhook。unknown只GET原requestId，不自动重派/采用/清理。
+
+迁移以当前主线完整名及归一SQL SHA-256为准；不保留重复`123_cache_drafts.sql`（当前123已用于产品回执），不新执行旧编号：
+
+| 当前文件 | 兼容旧完整文件名 | SQL checksum |
+| --- | --- | --- |
+| `114_personal_history.sql` | `095_personal_history.sql` | `5096e11bdd29082319f42b08d58bdac2a9103d1cc237d10787ae63508c6e38f4` |
+| `115_node_conversations.sql` | `096_node_conversations.sql` | `6da13c05490bc884eaad0053d653050c0ec0aa8268e99fc214ea05deb6148ff9` |
+| `126_cache_drafts.sql` | `123_cache_drafts.sql`、`114_cache_drafts.sql` | `98ff085d8cc59d0197f68b730b2cda333b44b76867fd0e88defbbbc06e405b3d` |
+
+master的旧名校验、双草稿旧名共存、坏校验拒绝及原行/最早应用时间保全继续有效。规范化按migrate去BOM/CRLF→LF，原文件字节与SQL checksum不混称。
+
+本轮验证命令（根目录；后端独占测试PG，不调用读取主env的`test:backend:db`）：
+
+```powershell
+npm ci --ignore-scripts --no-audit --no-fund
+npm exec -w orafo-web -- vitest run lib/orafo/cache lib/orafo/auth-session-race.test.ts lib/orafo/session-scope.test.ts lib/orafo/projects-session-scope.test.ts lib/orafo/local-conversation-draft.test.ts lib/orafo/personal-agent-runtime.test.ts lib/orafo/node-conversation-history.test.ts lib/orafo/project-page-exit.test.ts lib/orafo/project-page-scope.test.ts lib/orafo/account-controls.test.ts lib/orafo/control-surface-copy.test.ts lib/orafo/billing-plan-choice.test.ts lib/orafo/usage-display.test.ts lib/orafo/composer-picks.test.ts
+npm run typecheck
+npm run features:build
+npm run features:check
+npm run docs:check
+node docs/design/2026-10-22-cache-architecture/validate.mjs
+git diff --exit-code origin/master -- backend web packages ':(exclude)backend/internal/harness/node_conversation_adversarial_test.go'
+```
+
+前端定向15文件268项PASS、0skip、exit0；`npm run typecheck`实际exit0。本轮独立按锁安装341包，不修改共享node_modules/锁文件。features结构127模块/140需求/887操作检查通过；docs检查源码/文档断链0（275本机及397历史本机证据未核）；cache架构20适配器/6策略/9阶段/30 NOT-RUN结构检查通过，不当运行验收。后端命令及远端实际结果在本段后续补实收据，未完成前不预签。
+
+后端使用专有`postgres:18.6-alpine`、loopback56585、tmpfs、`max_locks_per_transaction=512`，容器完整ID `0a83f2e086be05ca38558f6eb7d3ffd812432de49310cf8bc4a777ed37b437f0`。仅设`ORAFO_TEST_DATABASE_URL=postgres://pr5test:pr5-local-validation-only@127.0.0.1:56585/orafo_pr5?sslmode=disable`，不读dotenv/共享PG，执行前清本进程继承的ORAFO/供应商模型环境。Go1.26.10；持久测试二进制构建（均exit0）避免旧Windows临时exe清理问题，HTTP/harness仅并行编译，三个包实际测试串行：
+
+```powershell
+go -C backend test -c -o ../.local/pr5-validation/data.test.exe ./internal/data
+go -C backend test -c -o ../.local/pr5-validation/httpapi.test.exe ./internal/httpapi
+go -C backend test -c -o ../.local/pr5-validation/harness.test.exe ./internal/harness
+Push-Location backend/internal/data
+go tool test2json -t -p orafo/internal/data ../../../.local/pr5-validation/data.test.exe '-test.v' '-test.count=1' '-test.run=^Test(CacheDraft|KnownMigrationAliases|MigrationLedgerDecision|DocumentCatalog|NodeConversationHistoryStaysPrivateOutsideProjectCopies|PrivateDraftAndConversationTablesStayOutsideProjectDocuments|ParseRedeemCatalog|NormalizeAccountPreferences|ProjectSettledCreditsRejectsBadID)' '-test.timeout=20m'
+Pop-Location
+Push-Location backend/internal/httpapi
+go tool test2json -t -p orafo/internal/httpapi ../../../.local/pr5-validation/httpapi.test.exe '-test.v' '-test.count=1' '-test.run=^Test(CacheDraft|ExpectedPrincipal|RuntimeNodeConversation|RuntimePersonalOpenAPI)' '-test.timeout=20m'
+Pop-Location
+Push-Location backend/internal/harness
+go tool test2json -t -p orafo/internal/harness ../../../.local/pr5-validation/harness.test.exe '-test.v' '-test.count=1' '-test.run=^Test(PersonalHistory|NodeConversation)' '-test.timeout=20m'
+Pop-Location
+```
+
+data最终16顶层+5子例PASS、191.533秒、exit0、0skip/0fail。首次启动的PowerShell未逐个引用完整`-test.*`旗标，被拆为`-test`导致exit1且零测试，原日志`data-flag-failure.jsonl`保留；修正旗标引号后最终日志`data-final.jsonl`及exit/summary分别留在`.local/pr5-validation`，不把初轮算PASS。完整复现脚本`backend-validation-commands.ps1`同目录，仅本机证据，不入Git。
+
+HTTP最终13顶层+13子例PASS、33.510秒、exit0、0skip/0fail，含expected-principal跨Cookie账号拒读/拒写及现行个人/节点OpenAPI合同；实际日志`httpapi-final.jsonl`及exit/summary同目录。
+
+Harness首轮真实失败：`TestNodeConversationLateSettledResultSurvivesTargetRemoval`的旧fixture先`Repo.Settle`将attempt置为succeeded，再直接调用内部`finalize`期望blocked,nil。后到durable-loop在`persistAgentReply`故意拒绝已终态步骤重入，实得`AGENT_RECEIPT_CONFLICT`，不能放宽此生产围栏。仅更新`node_conversation_adversarial_test.go`：直接finalize必须精确拒绝且无Outcome、回读原attempt仍succeeded/原文字节不变；正式`ExecuteStep`恢复入口必须blocked,nil；保留后续原Run全文GET、原ID和撤权后403/不泄露正文断言。没有改Settle顺序、缩短正文断言、跳过用例或修改生产行为。旧红日志保留，修正后二进制与原件分开；同组及相邻6项AgentReplyPG重验结果后补。
+
+原Harness整包38顶层+27子例PASS、1顶层FAIL、0skip，247.125秒、exit1，不算通过；日志`harness-original-failure.jsonl`/exit/summary保留。测试修正独立提交`24b5f0b8d10812575f9e1b3200841b61610c2aa6`，独立只读审核通过。修正后完整重验命令：
+
+```powershell
+go -C backend test -c -o ../.local/pr5-validation/harness-fixed.test.exe ./internal/harness
+Push-Location backend/internal/harness
+go tool test2json -t -p orafo/internal/harness ../../../.local/pr5-validation/harness-fixed.test.exe '-test.v' '-test.count=1' '-test.run=^Test(PersonalHistory|NodeConversation|AgentReplyPG)' '-test.timeout=20m'
+Pop-Location
+```
+
+最终Harness45顶层+27子例PASS、301.414秒、exit0、0skip/0fail；原PersonalHistory/NodeConversation组39顶层+27子例全过，新增6项AgentReplyPG邻近全过。最终`harness-final.jsonl`、`harness-final-exit.txt`、`harness-summary.json`与原失败分开。三包合计74顶层+45子例，均真实独立PG执行，无条件数据库跳过；不把初轮失败计作通过。Web268与类型不受仅Go测试修改影响，未无故重复整仓测试。
+
+专有PG按完整ID核对后已于2026-10-29 04:29:07 UTC正常停止，状态exited、Running=false，未remove；共享服务/主库/worker未动。最终业务源码相对master仅上述一个测试文件有差异；生产源码/生成合同保持主线，旧功能和所有故意闸门不回退。`plan:validate`36排程/246审阅、features/docs/cache结构检查均exit0；这不等于GitHub CI或共享运行验收。
+
+共享部署、真实模型品质、附件跨端、完整工程检索/固定轮分支/删除/GC未在本轮实施或验收。主线已有私有正文列表搜索及节点/剧本归档/限额导出，不能退写为完全没有；尚缺范围仍读各原交接。320首页顶栏30px横溢为旧已知证据，本轮未重测、不宣称已修复或仍实测复现。未重跑旧55+55轮完整浏览器链，旧证据只属原时点；当前只做源码/PG/HTTP定向验收。
+
 ## 2026-10-25 普通工程渲染身份与切账号续验
 
 从集中集成人冻结 `4e1ae407` 另建 `codex/unfinished-project-key-20261025`，树 `C:/Users/qianye/.codex/worktrees/unfinished-project-key/orafo`。只接上一批实见的重复key警告及同链账号隔离反例，原134/Go/Store权限源码不改。集中账本与生成物仍由根统一，下面原10条警告的历史收据保留。
