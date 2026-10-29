@@ -43,6 +43,13 @@ async function expectSaved(scope: Page | Locator) {
   await expect(scope.locator('.editor-draft-status [role="status"]').filter({ hasText: /草稿已保存在本机|已恢复本机草稿/ }).first()).toBeVisible();
 }
 
+async function expectHomeDraftQuiet(page: Page, sample: string) {
+  await expect.poll(() => page.evaluate(text => Object.keys(localStorage).some(key => key.startsWith('orafo:editor-draft:v1:') && (localStorage.getItem(key) ?? '').includes(text)), sample)).toBe(true);
+  await expect(page.getByText('草稿已保存在本机')).toHaveCount(0);
+  await expect(page.getByText('已恢复本机草稿')).toHaveCount(0);
+  await expect(page.getByText(/另有 \d+ 份窗口草稿，均已保留/)).toHaveCount(0);
+}
+
 async function record(name: string, actors: Actor[], extra: Record<string, unknown> = {}, expectedWrites: string[] = []) {
   for (const { prepared } of actors) {
     expect(prepared.ledger.writes).toEqual(expectedWrites);
@@ -83,10 +90,11 @@ test('home creation text and editing position survive a real reload without subm
   const prepared = await prepare(page);
   const input = page.getByRole('textbox', { name: '你的创作想法', exact: true });
   const before = await position(input, longIdea);
-  await expectSaved(page);
+  await expectHomeDraftQuiet(page, '第1段：保留雨夜');
   const originalIdentity = prepared.identity;
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expectRestored(page.getByRole('textbox', { name: '你的创作想法', exact: true }), before);
+  await expectHomeDraftQuiet(page, '第1段：保留雨夜');
   const reloadedIdentity = await page.evaluate(() => (window as Window & { __helpEntryPageIdentity: string }).__helpEntryPageIdentity);
   expect(reloadedIdentity).not.toBe(originalIdentity);
   await page.screenshot({ path: `${evidence}/durable-home-reloaded.png` });
@@ -169,11 +177,10 @@ test('two live windows retain distinct unsent drafts instead of replacing each o
   const rightInput = right.getByRole('textbox', { name: '你的创作想法', exact: true });
   await leftInput.fill('窗口甲尚未发送，保留原来的雨声。');
   await rightInput.fill('窗口乙独立未发送，保留另一份结尾。');
-  await expectSaved(page); await expectSaved(right);
+  await expectHomeDraftQuiet(page, '窗口甲尚未发送');
+  await expectHomeDraftQuiet(right, '窗口乙独立未发送');
   await expect(leftInput).toHaveValue('窗口甲尚未发送，保留原来的雨声。');
   await expect(rightInput).toHaveValue('窗口乙独立未发送，保留另一份结尾。');
-  await expect(page.locator('.editor-draft-status summary').filter({ hasText: /另有.*份窗口草稿/ }).first()).toBeVisible();
-  await expect(right.locator('.editor-draft-status summary').filter({ hasText: /另有.*份窗口草稿/ }).first()).toBeVisible();
   await record('durable-concurrent-windows', [{ page, prepared }, { page: right, prepared: next }]);
   await recordLedger({ page: right }, test.info(), 'second-window');
 });
@@ -332,7 +339,7 @@ test('editing text while a real stored image is still reading does not erase its
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect.poll(() => page.evaluate(() => (window as Window & { __durableImageReadHeld?: boolean }).__durableImageReadHeld)).toBe(true);
   await input.fill('图片读取还没回来时，先继续修改这份文字。');
-  await expectSaved(page);
+  await expectHomeDraftQuiet(page, '图片读取还没回来时');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(input).toHaveValue('图片读取还没回来时，先继续修改这份文字。');
   await expect(image).toHaveAttribute('src', originalBytes!);

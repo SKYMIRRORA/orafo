@@ -23,12 +23,14 @@ func registerPlatformMessagesOpenAPI(paths, schemas domain.Row) {
 		"publishedAt": stamp, "read": boolSchema(), "revision": revision,
 	}
 	schemas["PlatformInboxItem"] = obj(item, "id", "kind", "title", "summary", "body", "modelId", "replacementModelId", "subject", "action", "pinned", "publishedAt", "read", "revision")
-	schemas["PlatformInbox"] = obj(domain.Row{"items": domain.Row{"type": "array", "maxItems": 100, "items": ref("PlatformInboxItem")}, "unread": domain.Row{"type": "integer", "minimum": 0}, "truncated": boolSchema()}, "items", "unread", "truncated")
+	schemas["PlatformMessagePageScope"] = obj(domain.Row{"q": text(200), "kind": domain.Row{"type": "string", "enum": []string{"all", "model_update", "model_retire", "discount", "campaign", "notice"}}, "read": domain.Row{"type": "string", "enum": []string{"all", "read", "unread"}}, "status": domain.Row{"type": "string", "enum": []string{"all", "draft", "published", "archived"}}, "limit": domain.Row{"type": "integer", "minimum": 1, "maximum": 100}}, "q", "kind", "read", "status", "limit")
+	pageFields := domain.Row{"nextCursor": text(1024), "pageScope": ref("PlatformMessagePageScope")}
+	schemas["PlatformInbox"] = obj(mergeRows(domain.Row{"items": domain.Row{"type": "array", "maxItems": 100, "items": ref("PlatformInboxItem")}, "unread": domain.Row{"type": "integer", "minimum": 0}, "truncated": boolSchema()}, pageFields), "items", "unread", "truncated")
 	schemas["PlatformUnread"] = obj(domain.Row{"count": domain.Row{"type": "integer", "minimum": 0}}, "count")
 	schemas["PlatformReadResult"] = obj(domain.Row{"unread": domain.Row{"type": "integer", "minimum": 0}}, "unread")
 	managed := mergeRows(item, domain.Row{"status": domain.Row{"type": "string", "enum": []string{"draft", "published", "archived"}}, "supersededBy": UUIDSchema(), "readCount": domain.Row{"type": "integer", "minimum": 0}, "createdAt": stamp, "updatedAt": stamp})
 	schemas["PlatformManagedMessage"] = obj(managed, "id", "kind", "title", "summary", "body", "status", "modelId", "replacementModelId", "subject", "action", "pinned", "read", "readCount", "revision", "createdAt", "updatedAt")
-	schemas["PlatformManagedMessages"] = obj(domain.Row{"items": domain.Row{"type": "array", "maxItems": 100, "items": ref("PlatformManagedMessage")}, "readers": domain.Row{"type": "integer", "minimum": 0}, "truncated": boolSchema()}, "items", "readers", "truncated")
+	schemas["PlatformManagedMessages"] = obj(mergeRows(domain.Row{"items": domain.Row{"type": "array", "maxItems": 100, "items": ref("PlatformManagedMessage")}, "readers": domain.Row{"type": "integer", "minimum": 0}, "truncated": boolSchema()}, pageFields), "items", "readers", "truncated")
 	operation := func(summary, input, output, code string) domain.Row {
 		content := func(name string) domain.Row {
 			return domain.Row{"application/json": domain.Row{"schema": ref(name)}}
@@ -43,6 +45,22 @@ func registerPlatformMessagesOpenAPI(paths, schemas domain.Row) {
 	paths["/messages"] = domain.Row{"get": operation("List messages currently visible to this member. Pinned first, then newest. At most 100.", "", "PlatformInbox", "200")}
 	paths["/messages/unread"] = domain.Row{"get": operation("Count visible messages this member has not marked read", "", "PlatformUnread", "200")}
 	paths["/messages/manage"] = domain.Row{"get": operation("Owner lists drafts, scheduled, current, expired and archived messages without reader identities", "", "PlatformManagedMessages", "200")}
+	for _, path := range []string{"/messages", "/messages/manage"} {
+		params := []domain.Row{}
+		for _, name := range []string{"q", "kind", "read", "status", "limit", "cursor"} {
+			var schema any
+			switch name {
+			case "cursor":
+				schema = text(1024)
+			default:
+				schema = domain.DecodeRow(domain.DecodeRow(schemas["PlatformMessagePageScope"])["properties"])[name]
+			}
+			params = append(params, domain.Row{"name": name, "in": "query", "schema": schema})
+		}
+		get := paths[path].(domain.Row)["get"].(domain.Row)
+		get["parameters"] = params
+		get["description"] = "Without query parameters, returns the legacy first 100. Search q covers title, summary, body, model and replacement IDs and their current local catalog display names across the authorized list, before pagination. Filters kind/read/status retain their meanings. nextCursor is bounded canonical keyset navigation bound to workspace, actor, pane, filters, resolved model IDs and limit; every page reauthorizes. Inbox keeps pinned/publishedAt/id descending, management updatedAt/id descending. Edits after the initial fence or catalog-name changes require a fresh read. No implicit read receipts."
+	}
 	paths["/messages/read"] = domain.Row{"post": operation("Mark currently visible messages read for this member. Unknown ids are ignored. Read-scoped tokens are refused.", "PlatformMessageRead", "PlatformReadResult", "200")}
 	create := operation("Owner creates a message. Optional clientRequestId replays the same normalized request and returns the original message; changed content returns idempotency_conflict.", "PlatformMessageInput", "PlatformManagedMessage", "201")
 	paths["/messages"].(domain.Row)["post"] = create

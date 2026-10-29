@@ -1829,3 +1829,26 @@
 - `web/lib/orafo/session-runner-recovery.test.ts` — Four default DeveloperAgentRunClient authorization-tail, sent-late-ACK/original-GET and definite403 identity regressions; not proof for every injected HTTP client.
 
 - `e2e/script-setter-recovery.spec.ts` / `.config.ts` — Real production App/native two-page lock regression: unchanged original recovery applies once; edits during wait block apply and preserve exact original journal/new text, with explicit synthetic edit-save failure accounting.
+
+- `docs/design/2026-10-28-team-agent-studio.md` / `docs/handoffs/R-1028-08-team-agent-studio.md` — Exact e1 remote-candidate requirements/design/author evidence intake; runtime/UI/142 not merged, known navigation/CI and remaining concurrency review are explicit.
+
+- `scripts/check-member-test-receipts.mjs` / `.test.mjs` — Exact member pure/PG/live package-and-test PASS receipts; rejects missing/duplicate/wrong-package/skipped/failed entries.
+- `scripts/member-agent-live-ci.mjs` / `e2e/member-agent-live.server.mjs` — Fresh explicit owned loopback Go/PG/production-App fixture lifecycle, stripped provider env, private credentials and served-asset proof.
+- `web/components/agent-studio.tsx` / `.css` / `assistant/member-target-picker.tsx` — Shared member config/chat/professional surface and explicit project/object picker; main source has142-dependent backend counterpart.
+- `backend/internal/harness/member_conversations.go` / `member_children_test.go` / `backend/internal/creativeteam/conversation.go` — Frozen developer member definition/history/registered-tool policy and original child-parent permission boundaries.
+
+- `docs/design/2026-10-28-page-design-audit.md` — R-1028-09全页覆盖、64项设计缺口/建议/待验与18工具审查边界 (~9000 tok)
+- `docs/handoffs/R-1028-09-page-design-audit.md` — 最新源码逐页审计交接、真实验证/Git收据及下一步 (~1000 tok)
+
+- `web/lib/orafo/director-store.ts` / `.test.ts` / `director-undo.ts` / `.test.ts` — Verified local stage namespace/exact-byte CAS/raw backups and conflict-safe last-delete inverse; no backend or legacy auto-import.
+- `web/components/asset-organization-files.tsx` / `e2e/asset-management-list.spec.ts` — Search/sort/50-row page/explicit selection with unchanged2000 batch and frozen preview regressions.
+- `e2e/director-storage.*` / `e2e/director-page-storage.spec.ts` — Owned native component9 and actual production App legacy-original protection.
+- `e2e/skill-loading.spec.ts` / `e2e/canvas-upload-scope.spec.ts` — Native IDB loading/private-input and async upload/node/identity scope plus quiet home draft regressions.
+- `e2e/model-search-recovery.*` — Independent receipt-preserving search component2; original model-management App3 retained with explicit frozen preview.
+
+- `backend/internal/gateway/decision.go` / `.test.go` / `backend/internal/harness/decide.go` / `decision_production_boundary_test.go` — Explicit-only protocol SDK; unavailable production helpers and fixed original caller boundary,10 mandatory local-wire tests.
+
+- `backend/internal/harness/run_diagnostics.go` / `run_diagnostics_http.go` / `run_diagnostics*_test.go`、`backend/internal/httpapi/run_diagnostics_authorize.go` / `run_diagnostics_openapi*.go`、`backend/cmd/api/runtime_diagnostics_auth_test.go` — Private original Run metadata/ledger projection with fresh developer Cookie, bounded rows and no execution writes.
+- `web/lib/orafo/run-diagnostics.ts` / `web/components/run-diagnostics.tsx` / `e2e/run-diagnostics.*` — Original-scope read-only diagnostic panel and production App regressions.
+- `backend/internal/data/account_controls.go` / `backend/migrations/143_account_controls.sql`、`web/lib/orafo/account-controls.ts` / `billing-plan-intent.ts` — Account-scoped preferences, original redemption digest receipts and monotonic reservation CAS; no automatic order or generation.
+- `backend/internal/data/platform_messages.go` / `web/lib/orafo/messages.ts`、`e2e/message-pagination.*` — Current-authorized keyset reads, bound search context and explicit loaded-ID read batches.

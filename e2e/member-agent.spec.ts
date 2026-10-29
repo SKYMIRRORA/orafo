@@ -9,7 +9,7 @@ const clock = '2026-10-28T09:50:00Z', digest = 'a'.repeat(64);
 const base = '/api/v1/developer/creative-team';
 const root = '/api/v1/runtime/personal/conversations';
 type Head = { id: string; personaId: string; title: string; revision: number; createdAt: string; updatedAt: string };
-type Turn = { id: string; text: string; createdAt: string; proposals: []; run: Record<string, unknown> };
+type Turn = { id: string; historyOrder: string; text: string; createdAt: string; proposals: []; run: Record<string, unknown> };
 const studio = (page: Page) => page.locator('.agent-studio');
 
 async function exposedControl(page: Page, control: ReturnType<Page['locator']>) {
@@ -24,6 +24,46 @@ async function exposedControl(page: Page, control: ReturnType<Page['locator']>) 
   expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewportHeight + 1);
   expect(geometry.exposed).toBe(true);
 }
+
+// Feature progress follows the explicit developer browser-session contract.
+function featureProgressResponse() {
+  return { status: 'current', changedSources: [], snapshot: { generatedAt: clock, version: 'owned-feature-permission-fixture', modules: [], requirements: [], advances: [], changes: [], details: [], checks: [], sources: [] } };
+}
+
+test('a developer without owner access can open and read feature progress', async ({ page }) => {
+  const f = await prepare(page, { role: 'editor', developer: true, startPath: '/#home' });
+  let reads = 0;
+  await page.route('**/api/v1/feature-progress', route => {
+    expect(route.request().method()).toBe('GET'); reads++;
+    return route.fulfill({ json: featureProgressResponse() });
+  });
+  await expect(page.getByRole('button', { name: '开发者中心', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '功能与进度', exact: true }).click();
+  await expect(page).toHaveURL(/#features$/);
+  await expect(page.getByRole('region', { name: '功能与进度', exact: true }).getByRole('textbox', { name: '搜索功能、编号或边界', exact: true })).toBeVisible();
+  expect(reads).toBe(1);
+  await page.reload();
+  await expect(page.getByRole('region', { name: '功能与进度', exact: true })).toContainText('owned-feature-permission-fixture');
+  expect(reads).toBe(2);
+  expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
+
+test('an owner without developer access cannot enter feature progress or read its API', async ({ page }) => {
+  const f = await prepare(page, { role: 'owner', developer: false, startPath: '/#home' });
+  let reads = 0;
+  await page.route('**/api/v1/feature-progress', route => {
+    reads++;
+    return route.fulfill({ status: 403, json: { code: 'forbidden', message: '仅开发者登录会话可读取' } });
+  });
+  await expect(page.getByRole('button', { name: '开发者中心', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '功能与进度', exact: true })).toHaveCount(0);
+  await page.goto('/#features');
+  await expect(page).toHaveURL(/#home$/);
+  await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: '功能与进度', exact: true })).toHaveCount(0);
+  expect(reads).toBe(0);
+  expect(f.ledger.writes).toEqual([]); expect(f.ledger.unhandled).toEqual([]); expect(f.ledger.pageErrors).toEqual([]);
+});
 
 async function fixture(page: Page, oldService = false, listedProject = false) {
   const setup = await prepare(page, { developer: true, savedDraft: '', startPath: '/#home', listedProject });
@@ -74,7 +114,7 @@ async function fixture(page: Page, oldService = false, listedProject = false) {
     if (req.method() === 'POST' && match![2]) {
       writes.push({ method: req.method(), path: url.pathname, body }); expect(body.useMemories).toBe(false);
       expect(chat.turns.some(row => row.id === body.id)).toBe(false);
-      chat.turns.push({ id: body.id, text: body.text, createdAt: clock, proposals: [], run: { id: body.runId, state: 'succeeded', planRevision: 1, scope: { projectId: body.projectId }, createdAt: clock, updatedAt: clock, personalAgent: { useMemories: false, profileRevision: 0, memoryRevisions: {}, ...(body.projectId ? { projectId: body.projectId, branchId: body.branchId ?? setup.snapshot.project.branchId, ...(body.targetObjectId ? { targetObjectId: body.targetObjectId } : {}) } : {}), memberPersonaId: chat.conversation.personaId, memberDefinitionRef: { kind: 'definition', id: chat.conversation.personaId, revision: 1, digest }, memberPolicy: { toolIds: ['project_list'], maxSteps: 6 } }, result: { text: `已核对第${chat.turns.length + 1}轮，保留人物意图与原有事实。` } } });
+      chat.turns.push({ id: body.id, historyOrder: String(chat.turns.length + 1), text: body.text, createdAt: clock, proposals: [], run: { id: body.runId, state: 'succeeded', planRevision: 1, scope: { projectId: body.projectId }, createdAt: clock, updatedAt: clock, personalAgent: { useMemories: false, profileRevision: 0, memoryRevisions: {}, ...(body.projectId ? { projectId: body.projectId, branchId: body.branchId ?? setup.snapshot.project.branchId, ...(body.targetObjectId ? { targetObjectId: body.targetObjectId } : {}) } : {}), memberPersonaId: chat.conversation.personaId, memberDefinitionRef: { kind: 'definition', id: chat.conversation.personaId, revision: 1, digest }, memberPolicy: { toolIds: ['project_list'], maxSteps: 6 } }, result: { text: `已核对第${chat.turns.length + 1}轮，保留人物意图与原有事实。` } } });
       return route.fulfill({ json: { turn: chat.turns.at(-1) } });
     }
     return fail(route);

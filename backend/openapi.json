@@ -108,6 +108,145 @@
         ],
         "type": "object"
       },
+      "AccountPreferenceValues": {
+        "additionalProperties": false,
+        "properties": {
+          "appearance": {
+            "enum": [
+              "dark",
+              "light"
+            ],
+            "type": "string"
+          },
+          "budgetEnabled": {
+            "type": "boolean"
+          },
+          "budgetThreshold": {
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "generation": {
+            "enum": [
+              "manual",
+              "automatic"
+            ],
+            "type": "string"
+          },
+          "pluginIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "pluginsAllDisabled": {
+            "default": false,
+            "description": "True disables all built-in connections. False with an empty pluginIds preserves the existing all-enabled meaning.",
+            "type": "boolean"
+          },
+          "watermarkShow": {
+            "type": "boolean"
+          },
+          "watermarkText": {
+            "maxLength": 8,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "appearance",
+          "watermarkShow",
+          "watermarkText",
+          "pluginIds",
+          "pluginsAllDisabled",
+          "budgetEnabled",
+          "budgetThreshold",
+          "generation"
+        ],
+        "type": "object"
+      },
+      "AccountPreferences": {
+        "additionalProperties": false,
+        "properties": {
+          "appearance": {
+            "enum": [
+              "dark",
+              "light"
+            ],
+            "type": "string"
+          },
+          "budgetEnabled": {
+            "type": "boolean"
+          },
+          "budgetThreshold": {
+            "maximum": 10000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "generation": {
+            "enum": [
+              "manual",
+              "automatic"
+            ],
+            "type": "string"
+          },
+          "pluginIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "pluginsAllDisabled": {
+            "default": false,
+            "description": "True disables all built-in connections. False with an empty pluginIds preserves the existing all-enabled meaning.",
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "Current workspace/user preference revision; zero means no saved row.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "watermarkShow": {
+            "type": "boolean"
+          },
+          "watermarkText": {
+            "maxLength": 8,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "appearance",
+          "watermarkShow",
+          "watermarkText",
+          "pluginIds",
+          "pluginsAllDisabled",
+          "budgetEnabled",
+          "budgetThreshold",
+          "generation",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "AccountPreferencesSave": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/AccountPreferenceValues"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "preferences"
+        ],
+        "type": "object"
+      },
       "AgentMediaAdmitRequest": {
         "additionalProperties": false,
         "description": "Explicit confirmation of the original stored preparation and exact quote. The server supplies the immutable private binding and rechecks developer/project authority, enabled definition, target and references, actual route/configuration and price. Replaying an admitted original identity returns its original Run; unknown never creates a replacement.",
@@ -9018,11 +9157,35 @@
           "paymentReady": {
             "type": "boolean"
           },
+          "planIntent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BillingPlanIntent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "planIntentRevision": {
+            "description": "Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
           "plans": {
             "items": {
               "$ref": "#/components/schemas/BillingPlan"
             },
             "type": "array"
+          },
+          "redemptionConfigured": {
+            "type": "boolean"
+          },
+          "settledCredits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
           },
           "subscription": {
             "anyOf": [
@@ -9059,7 +9222,11 @@
           "checkoutBase",
           "capacity",
           "capacities",
-          "unsubscribedCapacity"
+          "unsubscribedCapacity",
+          "planIntent",
+          "planIntentRevision",
+          "settledCredits",
+          "redemptionConfigured"
         ],
         "type": "object"
       },
@@ -9460,6 +9627,117 @@
         ],
         "type": "object"
       },
+      "BillingPlanIntent": {
+        "additionalProperties": false,
+        "properties": {
+          "cycle": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tier": {
+            "enum": [
+              "chenghuai",
+              "yishi",
+              "yufeng",
+              "lingxu",
+              "yuhua"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tier",
+          "cycle",
+          "updatedAt",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "BillingPlanIntentCancel": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "description": "Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "BillingPlanIntentCancelled": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "const": true,
+            "type": "boolean"
+          },
+          "planIntent": {
+            "type": "null"
+          },
+          "planIntentRevision": {
+            "description": "Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ok",
+          "planIntent",
+          "planIntentRevision"
+        ],
+        "type": "object"
+      },
+      "BillingPlanIntentRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cycle": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "type": "string"
+          },
+          "expectedRevision": {
+            "description": "Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt.",
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tier": {
+            "enum": [
+              "chenghuai",
+              "yishi",
+              "yufeng",
+              "lingxu",
+              "yuhua"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "tier",
+          "cycle"
+        ],
+        "type": "object"
+      },
       "BillingPurchase": {
         "description": "Stable requestKey is workspace-scoped idempotency identity. Subscription ignores credits; topup ignores tier/cycle. Topup price is computed from current membership. Creation never marks an order paid.",
         "oneOf": [
@@ -9686,6 +9964,43 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "BillingRedemption": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "maxLength": 32,
+            "minLength": 4,
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "BillingRedemptionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "alreadyRedeemed": {
+            "type": "boolean"
+          },
+          "credits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "credits",
+          "expiresAt",
+          "alreadyRedeemed"
         ],
         "type": "object"
       },
@@ -125880,6 +126195,13 @@
             "maxItems": 100,
             "type": "array"
           },
+          "nextCursor": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "pageScope": {
+            "$ref": "#/components/schemas/PlatformMessagePageScope"
+          },
           "truncated": {
             "type": "boolean"
           },
@@ -126130,6 +126452,13 @@
             "maxItems": 100,
             "type": "array"
           },
+          "nextCursor": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "pageScope": {
+            "$ref": "#/components/schemas/PlatformMessagePageScope"
+          },
           "readers": {
             "minimum": 0,
             "type": "integer"
@@ -126224,6 +126553,56 @@
           "title",
           "summary",
           "body"
+        ],
+        "type": "object"
+      },
+      "PlatformMessagePageScope": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "all",
+              "model_update",
+              "model_retire",
+              "discount",
+              "campaign",
+              "notice"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "q": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "read": {
+            "enum": [
+              "all",
+              "read",
+              "unread"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "all",
+              "draft",
+              "published",
+              "archived"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "q",
+          "kind",
+          "read",
+          "status",
+          "limit"
         ],
         "type": "object"
       },
@@ -153664,6 +154043,30 @@
           "displayWidth",
           "displayHeight",
           "orientation"
+        ],
+        "type": "object"
+      },
+      "ProjectSettledCredits": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "const": "runtime_attempt",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "settledCredits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "projectId",
+          "settledCredits",
+          "coverage"
         ],
         "type": "object"
       },
@@ -206416,6 +206819,24 @@
       "RuntimeCatalogModel": {
         "additionalProperties": false,
         "properties": {
+          "activeBilling": {
+            "enum": [
+              "subscription",
+              "paygo"
+            ],
+            "type": "string"
+          },
+          "billingModes": {
+            "items": {
+              "enum": [
+                "subscription",
+                "paygo"
+              ],
+              "type": "string"
+            },
+            "maxItems": 1,
+            "type": "array"
+          },
           "capability": {
             "type": "string"
           },
@@ -211091,6 +211512,175 @@
           "optionId",
           "digest",
           "content"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadHarnessDiagnosticAttempt": {
+        "additionalProperties": false,
+        "properties": {
+          "certainty": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dispatchState": {
+            "type": "string"
+          },
+          "failureCode": {
+            "type": "string"
+          },
+          "fee": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeCoreReadHarnessDiagnosticFee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessDiagnosticParameter"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providerAdapter": {
+            "type": "string"
+          },
+          "providerModel": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "step": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "step",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "parameters"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadHarnessDiagnosticEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "occurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "seq": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "type",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadHarnessDiagnosticFee": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "priceVersion": {
+            "type": "string"
+          },
+          "releasedCredits": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reservedCredits": {
+            "type": "string"
+          },
+          "settledCredits": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sku": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "priceVersion",
+          "sku",
+          "reservedCredits",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadHarnessDiagnosticParameter": {
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "value",
+          "source"
         ],
         "type": "object"
       },
@@ -217268,6 +217858,24 @@
       "RuntimeManagedModel": {
         "additionalProperties": false,
         "properties": {
+          "activeBilling": {
+            "enum": [
+              "subscription",
+              "paygo"
+            ],
+            "type": "string"
+          },
+          "billingModes": {
+            "items": {
+              "enum": [
+                "subscription",
+                "paygo"
+              ],
+              "type": "string"
+            },
+            "maxItems": 1,
+            "type": "array"
+          },
           "boundChannels": {
             "items": {
               "$ref": "#/components/schemas/RuntimeBoundChannel"
@@ -217293,7 +217901,8 @@
               "audio",
               "text",
               "dictation",
-              "transcription"
+              "transcription",
+              "decision"
             ],
             "type": "string"
           },
@@ -244028,6 +244637,92 @@
           "createdAt",
           "updatedAt",
           "prompt"
+        ],
+        "type": "object"
+      },
+      "RuntimeRunDiagnosticsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "attempts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessDiagnosticAttempt"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessDiagnosticEvent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identity": {
+            "$ref": "#/components/schemas/RuntimeCoreReadHarnessRunTraceIdentity"
+          },
+          "omissions": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parameters": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadHarnessDiagnosticParameter"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "run": {
+            "$ref": "#/components/schemas/RuntimeCoreReadHarnessRunTraceRun"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sourceAvailable": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "identity",
+          "run",
+          "updatedAt",
+          "sourceAvailable",
+          "parameters",
+          "attempts",
+          "events",
+          "omissions"
         ],
         "type": "object"
       },
@@ -284971,6 +285666,22 @@
       "RuntimeWorkflowSource_orafo_internal_gateway_ManagedModel": {
         "additionalProperties": false,
         "properties": {
+          "activeBilling": {
+            "type": "string"
+          },
+          "billingModes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "boundChannels": {
             "anyOf": [
               {
@@ -339724,6 +340435,168 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/account/preferences": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPreferences"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Read current workspace/user preferences and revision; missing row is revision zero"
+      },
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountPreferencesSave"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountPreferences"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Preference revision conflict; preserve the local edits and read the current revision"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Compare-and-swap current workspace/user preferences; same normalized current body can recover a lost ACK without another write; conflict preserves the current row"
+      }
+    },
     "/api/v1/projects/{projectID}/story-method/source-preview": {
       "parameters": [],
       "post": {
@@ -342158,7 +343031,7 @@
             "description": "Internal operation failure"
           }
         },
-        "summary": "Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability"
+        "summary": "Read workspace subscription, granted balances, latest 50 orders, membership capacity, settled credits, plan intent and checkout availability"
       }
     },
     "/billing/orders": {
@@ -342447,6 +343320,269 @@
         "summary": "Fulfill a pending order after payment-service HMAC verification"
       }
     },
+    "/billing/plan-intent": {
+      "delete": {
+        "description": "Owner and non-read authority required. JSON expectedRevision is mandatory. Cancellation retains a new revision; an already inactive matching current state returns without another write. A stale request cannot clear a later active intent. No order, payment, hold or membership change.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingPlanIntentCancel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPlanIntentCancelled"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Cancel the scheduled membership tier using its current revision; retain a monotonic tombstone"
+      },
+      "put": {
+        "description": "Owner and non-read authority required. Compare-and-swap expectedRevision against the current workspace version; a matching current tier/cycle with an older or equal version returns current state without writing. Future versions and differing stale bodies conflict. No order, payment, hold or membership change. A GET current-state match is not proof of an earlier request.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingPlanIntentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPlanIntent"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Schedule the membership tier to buy after the current subscription expires; this does not charge or replace the active plan"
+      }
+    },
+    "/billing/projects/{projectID}/settled": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSettledCredits"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Read settled credits linked to one project through original runtime attempts; this does not change the ledger spend order"
+      },
+      "parameters": []
+    },
     "/billing/quote": {
       "post": {
         "description": "Uses the configured provider models and the published price list. Speech credits are an estimate of one billing unit per character. This call does not create a hold. Session writes require X-CSRF-Token. An unpriced model returns price_unavailable and must not be sent.",
@@ -342542,6 +343678,195 @@
         },
         "summary": "Quote the credits a confirmed generation will freeze, without reserving them"
       }
+    },
+    "/billing/redemptions": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingRedemption"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRedemptionResult"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Redeem catalog is not configured"
+          }
+        },
+        "summary": "Redeem a configured code into top-up credits for the current workspace; the same code is not granted twice"
+      }
+    },
+    "/billing/redemptions/{codeDigest}": {
+      "get": {
+        "description": "The digest is SHA-256 of the trimmed upper-case code, in hexadecimal. A 404 means no original receipt in this workspace and never authorizes automatic POST. It does not reveal the raw code.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "codeDigest",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 64,
+              "pattern": "^[0-9a-fA-F]{64}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingRedemptionResult"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "No original receipt in the current workspace; never authorizes automatic POST"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Read the original current-workspace redemption receipt by SHA-256 of the normalized code; owner and non-read token only; catalogue-independent, no grant or POST"
+      },
+      "parameters": []
     },
     "/cache/bootstrap": {
       "get": {
@@ -348613,7 +349938,7 @@
             "description": "Authenticated session required"
           },
           "403": {
-            "description": "Owner browser session required; bearer tokens rejected"
+            "description": "Developer browser session required; bearer tokens rejected"
           },
           "503": {
             "description": "Projection unavailable"
@@ -348624,7 +349949,7 @@
             "sessionCookie": []
           }
         ],
-        "summary": "Read owner-only private feature progress projection with source integrity status"
+        "summary": "Read developer-only private feature progress projection with source integrity status"
       }
     },
     "/feature-progress/source": {
@@ -348692,7 +350017,7 @@
             "description": "Authenticated session required"
           },
           "403": {
-            "description": "Owner browser session or permitted source required"
+            "description": "Developer browser session or permitted source required"
           },
           "404": {
             "description": "Unknown source"
@@ -351058,6 +352383,74 @@
     },
     "/messages": {
       "get": {
+        "description": "Without query parameters, returns the legacy first 100. Search q covers title, summary, body, model and replacement IDs and their current local catalog display names across the authorized list, before pagination. Filters kind/read/status retain their meanings. nextCursor is bounded canonical keyset navigation bound to workspace, actor, pane, filters, resolved model IDs and limit; every page reauthorizes. Inbox keeps pinned/publishedAt/id descending, management updatedAt/id descending. Edits after the initial fence or catalog-name changes require a fresh read. No implicit read receipts.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "all",
+                "model_update",
+                "model_retire",
+                "discount",
+                "campaign",
+                "notice"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "read",
+            "schema": {
+              "enum": [
+                "all",
+                "read",
+                "unread"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "all",
+                "draft",
+                "published",
+                "archived"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "maxLength": 1024,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -351120,6 +352513,74 @@
     },
     "/messages/manage": {
       "get": {
+        "description": "Without query parameters, returns the legacy first 100. Search q covers title, summary, body, model and replacement IDs and their current local catalog display names across the authorized list, before pagination. Filters kind/read/status retain their meanings. nextCursor is bounded canonical keyset navigation bound to workspace, actor, pane, filters, resolved model IDs and limit; every page reauthorizes. Inbox keeps pinned/publishedAt/id descending, management updatedAt/id descending. Edits after the initial fence or catalog-name changes require a fresh read. No implicit read receipts.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "enum": [
+                "all",
+                "model_update",
+                "model_retire",
+                "discount",
+                "campaign",
+                "notice"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "read",
+            "schema": {
+              "enum": [
+                "all",
+                "read",
+                "unread"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "schema": {
+              "enum": [
+                "all",
+                "draft",
+                "published",
+                "archived"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "maxLength": 1024,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -398064,6 +399525,96 @@
           }
         },
         "summary": "Read the original actor-scoped context projection or original tool-result page; never recompile, retrieve fresh memory or dispatch a model"
+      },
+      "parameters": []
+    },
+    "/runtime/runs/{runID}/diagnostics": {
+      "get": {
+        "description": "Private/no-store GET, freshly reauthenticated developer browser cookie plus original author/workspace/project/branch and specialized Run access. Only projectId and branchId, once each; no request body. Bounded readonly repeatable-read projection: at most32 original attempts and200 allowlisted event metadata rows. The original Run is loaded internally for scope/authority. The response has no prompt, conversation, request/result bodies, endpoint or credential. No execution, replay, adoption or ledger writes. Parameters identify original Run snapshot vs original attempt request; configuration-layer provenance and per-HTTP spans currently unrecorded remain explicit omissions. Attempt record timestamps are not provider latency. Quote/version/reservation/settlement/release come only from the original operation's ledger record as exact int64 decimal strings, never current model pricing or inferred zero. A recorded reservation is not an independently proven quote approval or supplier settlement. Unknown preserves original IDs and holds.",
+        "operationId": "getRuntimeRunDiagnostics",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "runID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "projectId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeRunDiagnosticsV1"
+                }
+              }
+            },
+            "description": "Original metadata snapshot with explicit collection boundaries",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "private, no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid scope/body or malformed original ledger"
+          },
+          "401": {
+            "description": "Current identity required"
+          },
+          "403": {
+            "description": "Developer session or original access required"
+          },
+          "404": {
+            "description": "Original author or exact scope mismatch"
+          },
+          "409": {
+            "description": "Original Run changed during read"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read original Run parameters, attempts, lifecycle events and ledger fee records",
+        "tags": [
+          "Runtime"
+        ]
       },
       "parameters": []
     },

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { actions, capture, catalog, entry, evidence, expectDraft, expectReading, help, homeDraft, ids, launch, openWorkbenchHelp, original, prepare, proof, reader, recordLedger, returnHelp, settle } from './help-test-fixtures';
+import { actions, capture, catalog, entry, evidence, expectDraft, expectReading, help, helpMember, homeDraft, ids, launch, openWorkbenchHelp, original, prepare, proof, reader, recordLedger, returnHelp, settle } from './help-test-fixtures';
 
 type Topic = { label: string; article: string; heading: string };
 const topics = JSON.parse(readFileSync(new URL('../docs/help/topics.json', import.meta.url), 'utf8')) as Record<string, Topic>;
@@ -22,6 +22,11 @@ async function expectTopic(page: Page, topicId: string) {
   await page.evaluate(async () => { await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); });
   await expect(heading).toBeFocused();
   return { topic: topicId, article: topic.article, heading: topic.heading, actualId };
+}
+
+async function openShellHelp(page: Page, topic: string) {
+  await page.getByRole('button', { name: '帮助', exact: true }).click();
+  return expectTopic(page, topic);
 }
 
 async function openTopic(page: Page, topic: string, scope?: Locator) {
@@ -52,23 +57,23 @@ test('fresh function help overrides a previous article across pages and on a rep
   const prepared = await prepare(page);
   const input = page.getByRole('textbox', { name: '你的创作想法', exact: true });
   const draft = await capture(input, homeDraft);
-  const visited = [await openTopic(page, 'home')];
+  const visited = [await openShellHelp(page, 'home')];
   await page.screenshot({ path: `${evidence}/context-home-section.png` });
   await chooseUnrelatedArticle(page);
   await closeHelp(page);
   await expectDraft(input, draft, false);
-  visited.push(await openTopic(page, 'home'));
+  visited.push(await openShellHelp(page, 'home'));
   await closeHelp(page);
-  for (const [topic, label] of [['projects', '项目'], ['knowledge', '创作知识库'], ['messages', '消息']] as const) {
+  for (const [topic, label] of [['projects', '项目'], ['knowledge', '创作知识库：方法、规范与参考文档'], ['messages', '消息']] as const) {
     await page.getByRole('button', { name: label, exact: true }).first().click();
-    visited.push(await openTopic(page, topic));
+    visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await chooseUnrelatedArticle(page);
     await closeHelp(page);
-    visited.push(await openTopic(page, topic));
+    visited.push(topic === 'projects' ? await openShellHelp(page, topic) : await openTopic(page, topic));
     await closeHelp(page);
   }
   await page.getByRole('button', { name: '首页', exact: true }).click();
-  await openTopic(page, 'home');
+  await openShellHelp(page, 'home');
   const source = await launch(page, 'nav.tools');
   await returnHelp(page).click();
   await expectReading(page, source);
@@ -248,9 +253,10 @@ test('developer function help preserves transfer filters while non-developers ca
   const prepared = await prepare(page, { developer: true });
   await page.getByRole('button', { name: '开发者中心', exact: true }).click();
   const center = page.getByRole('region', { name: '开发者中心', exact: true });
-  await center.getByRole('button', { name: '智能体', exact: true }).click();
+  const navigation = page.getByRole('navigation', { name: '开发者工具', exact: true });
+  await navigation.getByRole('button', { name: '智能体', exact: true }).click();
   const directory = center.getByRole('region', { name: '系统智能体目录', exact: true });
-  await expect(directory.getByRole('heading', { name: '系统智能体', exact: true })).toBeVisible();
+  await expect(directory.getByRole('heading', { name: '全部岗位', exact: true })).toBeVisible();
   const agentQuery = directory.getByRole('searchbox', { name: '搜索系统智能体', exact: true });
   const agentDraft = await capture(agentQuery, '主导演');
   const agentTags = directory.getByRole('combobox', { name: '智能体用途', exact: true });
@@ -259,24 +265,34 @@ test('developer function help preserves transfer filters while non-developers ca
   const agentTag = await agentRole.locator('.resource-tag').first().innerText();
   expect(agentTag).not.toBe(''); await agentTags.selectOption(agentTag);
   await agentRole.click();
-  const agentDetail = directory.getByRole('article', { name: '主导演岗位详情', exact: true });
-  await expect(agentDetail.getByRole('heading', { name: '主导演', exact: true })).toBeVisible();
+  const agentDetail = directory.getByRole('article', { name: `${helpMember.title}详情`, exact: true });
+  await expect(agentDetail.getByRole('heading', { name: helpMember.name, exact: true })).toBeVisible();
+  const prompt = agentDetail.getByRole('textbox', { name: '专业系统提示词', exact: true });
+  await expect(prompt).toHaveValue(helpMember.professionalPrompt);
+  const promptDraft = await capture(prompt, helpMember.professionalPrompt);
+  // Member navigation now unmounts the directory controls. Help must preserve
+  // the actual member editor; returning to the directory must restore its values.
+  await expect(agentQuery).toHaveCount(0); await expect(agentTags).toHaveCount(0);
+  expect(await agentDraft.handle.evaluate(element => element.isConnected)).toBe(false);
   const agentDetailDOM = await agentDetail.elementHandle();
   const visited = [await openTopic(page, 'developer-agents', center)];
   await page.screenshot({ path: `${evidence}/context-developer-agent-section.png` });
   await closeHelp(page);
-  await expectDraft(agentQuery, agentDraft, false); await expect(agentTags).toHaveValue(agentTag!);
+  await expectDraft(prompt, promptDraft, false);
   await expect(agentDetail).toBeVisible();
   expect(await agentDetail.evaluate((element, previous) => element === previous, agentDetailDOM)).toBe(true);
   await page.screenshot({ path: `${evidence}/context-developer-agent-source.png` });
   await page.getByRole('button', { name: '帮助', exact: true }).click();
   visited.push(await expectTopic(page, 'developer-agents'));
   await closeHelp(page);
-  await expectDraft(agentQuery, agentDraft, false); await expect(agentTags).toHaveValue(agentTag!);
+  await expectDraft(prompt, promptDraft, false);
   await expect(agentDetail).toBeVisible();
   expect(await agentDetail.evaluate((element, previous) => element === previous, agentDetailDOM)).toBe(true);
-  await center.getByRole('button', { name: '传输台', exact: true }).click();
-  await expect(center.getByRole('heading', { name: '传输台', exact: true })).toBeVisible();
+  await agentDetail.getByRole('button', { name: '全部智能体', exact: true }).click();
+  await expect(agentQuery).toHaveValue(agentDraft.value); await expect(agentTags).toHaveValue(agentTag!);
+  await expect(agentRole).toBeVisible();
+  await navigation.getByRole('button', { name: '传输台', exact: true }).click();
+  await expect(navigation.getByRole('button', { name: '传输台', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(center.getByRole('button', { name: '刷新记录', exact: true })).toBeEnabled();
   const query = center.getByRole('searchbox', { name: '搜索传输文件', exact: true });
   const draft = await capture(query, '未完成的镜头原件');
@@ -292,7 +308,7 @@ test('developer function help preserves transfer filters while non-developers ca
   expect(await state.evaluate((element, previous) => element === previous, stateDOM)).toBe(true);
   expect(prepared.ledger.reads.filter(value => value.startsWith('/api/v1/projects/page')).length).toBe(projectReadsBeforeHelp);
   await page.screenshot({ path: `${evidence}/context-developer-source.png` });
-  await proof(page, 'context-developer-draft', prepared, { visited, preservedState: 'pending', projectReadsBeforeHelp, preservedAgentQuery: '主导演', preservedAgentTag: agentTag, preservedAgentDetailDOM: true, agentHelpSources: ['header', 'sidebar'] });
+  await proof(page, 'context-developer-draft', prepared, { visited, preservedState: 'pending', projectReadsBeforeHelp, preservedAgentQuery: '主导演', preservedAgentTag: agentTag, directoryControlsRemountForMemberNavigation: true, preservedAgentDetailDOM: true, preservedMemberPromptDOM: true, memberDTO: 'explicit synthetic GET shape with tracked director text; no runtime or writes', agentHelpSources: ['header', 'sidebar'] });
 
   const denied = await page.context().newPage();
   try {

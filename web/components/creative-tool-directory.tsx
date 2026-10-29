@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, Box, Braces, Calculator, ChartColumn, Check, ChevronRight, Clapperboard, Film, Grid2X2, Image, Layers, Megaphone, Plug, QrCode, RefreshCw, Regex, ScanLine, Search, SlidersHorizontal, Sparkles, TextSelect, UserRound, WandSparkles, X, type LucideIcon } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { FunctionHelp } from './function-help';
+import { builtinDirectoryLabel } from '@/lib/orafo/account-controls';
+import { useAccountControls } from '@/lib/orafo/use-account-controls';
 import { connectionState, directoryMatches, directoryTags, type DirectoryEngine, type DirectoryTool } from '@/lib/orafo/tool-directory';
 import { resourceTagOptions } from '@/lib/orafo/resource-tags';
 import { ResourceTagFilter, ResourceTags } from './resource-tags';
@@ -59,18 +61,19 @@ function ToolIcon({ tool, large = false }: { tool: DirectoryTool; large?: boolea
   return <span className={`ctd-icon${large ? ' is-large' : ''}`} data-tool={tool.id} data-group={tool.group}><Icon size={large ? 24 : 21} strokeWidth={1.8} aria-hidden="true" /></span>;
 }
 
-function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: {
+function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare, preferenceOff = false }: {
   tool: DirectoryTool;
   engine?: DirectoryEngine;
   state: ReturnType<typeof connectionState>;
   onRefresh?: () => void;
   onPrepare: () => void;
+  preferenceOff?: boolean;
 }) {
   const profile = connectionProfiles[tool.id];
   const material = 'promptHint' in tool && typeof tool.promptHint === 'string' ? tool.promptHint : tool.steps[0];
   const modelConnection = isModelConnection(tool);
   const modelName = engine?.engine && engine.engine !== '当前服务' ? engine.engine : undefined;
-  const prepareButton = (className: string) => <button type="button" className={className} disabled={!!tool.disabledReason} onClick={() => { if (!tool.disabledReason) onPrepare(); }}>{tool.disabledReason ? '本机暂未接入' : '准备创作工程'}<ArrowRight size={16} aria-hidden="true" /></button>;
+  const prepareButton = (className: string) => <button type="button" className={className} disabled={!!tool.disabledReason} title={tool.disabledReason} onClick={() => { if (!tool.disabledReason) onPrepare(); }}>{tool.disabledReason ? '条件未满足' : '准备创作工程'}<ArrowRight size={16} aria-hidden="true" /></button>;
   return <>
     <div className="cpd-topbar"><DialogClose className="cpd-back"><ArrowLeft size={15} aria-hidden="true" />插件与连接</DialogClose><FunctionHelp topic="connection-detail" /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
     <div className="cpd-content">
@@ -90,6 +93,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: 
           <section className="cpd-state" data-state={state.kind}><h3>连接状态</h3><span className="cpd-state-label"><span aria-hidden="true" />{state.label}</span><p>{state.description}</p>{onRefresh && <button type="button" onClick={onRefresh}><RefreshCw size={13} aria-hidden="true" />刷新状态</button>}</section>
           <section className="cpd-facts"><h3>配置范围</h3><p>当前工作室</p>{modelName && <><h3>{state.kind === 'unknown' ? '上次读取的配置' : modelConnection ? '当前模型' : '处理引擎'}</h3><p className="cpd-model-name">{modelName}</p></>}<h3>接入方式</h3><p>{modelConnection ? '工作室模型配置' : '本地视频处理引擎'}</p></section>
           <p className="cpd-side-note">{tool.disabledReason || tool.entryHint || '先准备材料，再在工程中确认模型、报价与生成。'}</p>
+          {preferenceOff && <p className="cpd-side-note">此内置连接在个人偏好里标为未启用。仍可查看详情，不表示已安装第三方插件。</p>}
         </aside>
       </div>
     </div>
@@ -100,7 +104,7 @@ function ConnectionDetailContent({ tool, engine, state, onRefresh, onPrepare }: 
 export type ToolDirectoryNavigationRequest = { id: string; target: 'tools' | 'connections' };
 
 /** The host supplies authoritative definitions and capability receipts. Browsing never starts work. */
-export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines, engineError = '', onRefresh, onOpen, active = true, connectionTools, connectionCategory = '本地引擎', connectionIntro = '查看视频工具依赖的引擎和使用条件。', connectionNote = '这里只展示现有引擎连接，暂不支持安装第三方插件。', navigationRequest, embedded = false, activePane }: {
+export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines, engineError = '', onRefresh, onOpen, active = true, connectionTools, connectionCategory = '本地引擎', connectionIntro = '查看视频工具依赖的引擎和使用条件。', connectionNote = '这里只展示现有引擎连接。第三方插件不会从外部安装，可在个人中心记下内置连接。', navigationRequest, embedded = false, activePane }: {
   tools: readonly T[];
   engines?: readonly DirectoryEngine[];
   engineError?: string;
@@ -115,6 +119,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
   embedded?: boolean;
   activePane?: 'tools' | 'connections';
 }) {
+  const {controls:pluginPreferences}=useAccountControls();
   const [internalPane, setPane] = useState<'tools' | 'connections'>('tools');
   const pane = activePane ?? internalPane;
   const [category, setCategory] = useState('all');
@@ -187,17 +192,14 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
             const profile = isEngine ? connectionProfiles[tool.id] : undefined;
             return <button type="button" className={`ctd-card${isEngine ? ' ctd-connection-card' : ''}`} key={tool.id} aria-label={`查看${isEngine ? engineName(tool) : tool.name}详情`} onClick={event => { lastCard.current = event.currentTarget; setDetail(tool); }}>
               {isEngine && <span className="ctd-connection-type">{isModelConnection(tool) ? '模型' : '引擎'}</span>}
-              <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><h3>{isEngine ? engineName(tool) : tool.name}</h3><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
+              <div className="ctd-card-top">{isEngine ? <ConnectionIcon tool={tool} /> : <ToolIcon tool={tool} />}<div className="ctd-card-identity"><span className="ctd-card-name"><h3>{isEngine ? engineName(tool) : tool.name}</h3>{embedded && <ResourceTags tags={directoryTags(tool)} />}{embedded && <span className="crh-card-action" aria-hidden="true">详情</span>}</span><span className="ctd-card-publisher">{tool.englishName}</span></div>{!isEngine && <span className="ctd-card-kind" title="ORAFO 内置工具"><Box size={15} aria-hidden="true" /></span>}</div>
               <p>{profile?.description || tool.summary}</p>
+              {builtinDirectoryLabel(pluginPreferences, tool.id) && <span className="ctd-status" data-state="unavailable">未启用</span>}
               {embedded ? <>
-                <span className="crh-card-action" aria-hidden="true">详情</span>
-                <div className="crh-card-meta">
-                  <div className="ctd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div>
-                  {isEngine ? <><span className="sr-only">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></> : <span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '待接入' : tool.group === 'video' ? state.label : '内置'}</span>}
-                </div>
+                {isEngine ? <><span className="sr-only">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></> : <span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '条件未满足' : tool.group === 'video' ? state.label : '内置'}</span>}
               </> : <>
                 <div className="ctd-use-tags"><ResourceTags tags={directoryTags(tool)} /></div>
-                {isEngine ? <><div className="ctd-card-footer"><span className="ctd-connection-origin">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></div></> : <div className="ctd-card-footer"><div className="ctd-card-tags"><span className="ctd-tag">{groupName(tool.group)}</span><span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '待接入' : tool.group === 'video' ? state.label : '内置'}</span></div><span>查看详情<ChevronRight size={13} aria-hidden="true" /></span></div>}
+                {isEngine ? <><div className="ctd-card-footer"><span className="ctd-connection-origin">{isModelConnection(tool) ? '工作室模型' : '本地视频处理'}</span><span className="ctd-status" data-state={state.kind}>{state.label}</span></div></> : <div className="ctd-card-footer"><div className="ctd-card-tags"><span className="ctd-tag">{groupName(tool.group)}</span><span className={tool.group === 'video' || tool.disabledReason ? 'ctd-status' : 'ctd-builtin'} data-state={tool.disabledReason ? 'unavailable' : state.kind}>{tool.disabledReason ? '条件未满足' : tool.group === 'video' ? state.label : '内置'}</span></div><span>查看详情<ChevronRight size={13} aria-hidden="true" /></span></div>}
               </>}
             </button>;
           })}
@@ -208,7 +210,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
     </div>
     <Dialog open={!!detail} onOpenChange={open => { if (!open) setDetail(undefined); }}>
       <DialogContent className={`ctd-detail${pane === 'connections' ? ' ctd-plugin-detail' : ''}${embedded ? ' resource-theme' : ''}`} showCloseButton={false} onCloseAutoFocus={event => { event.preventDefault(); restoreFocus(); }}>
-        {detail && (pane === 'connections' ? <ConnectionDetailContent tool={detail} engine={detailEngine} state={detailState} onRefresh={onRefresh} onPrepare={() => { if (detail.disabledReason) return; const next = detail; setDetail(undefined); onOpen(next); }} /> : <>
+        {detail && (pane === 'connections' ? <ConnectionDetailContent tool={detail} engine={detailEngine} state={detailState} preferenceOff={builtinDirectoryLabel(pluginPreferences, detail.id) === '未启用'} onRefresh={onRefresh} onPrepare={() => { if (detail.disabledReason) return; const next = detail; setDetail(undefined); onOpen(next); }} /> : <>
           <div className="ctd-detail-top"><span>工具详情</span><FunctionHelp topic={detail.group === 'utilities' ? 'local-utility' : 'tool-detail'} /><DialogClose className="ctd-close" aria-label="关闭详情"><X size={19} /></DialogClose></div>
           <div className="ctd-detail-scroll">
             <div className="ctd-detail-identity"><ToolIcon tool={detail} large /><div><DialogTitle className="ctd-detail-title">{detail.name}</DialogTitle><span className="ctd-detail-subtitle">{detail.englishName}</span></div></div>
@@ -220,7 +222,7 @@ export function CreativeToolDirectory<T extends DirectoryTool>({ tools, engines,
             <section className="ctd-detail-section"><h3>使用流程</h3><ol className="ctd-steps">{detail.steps.map((step, index) => <li key={`${index}:${step}`}><span>{index + 1}</span><p>{step}</p></li>)}</ol></section>
             <section className="ctd-detail-section"><h3>开始之前</h3><ul className="ctd-boundaries">{detail.boundaries.map((boundary, index) => <li key={index}>{boundary}</li>)}</ul></section>
           </div>
-          <footer className="ctd-detail-actions"><p>{detail.disabledReason || detail.entryHint || (detail.group === 'video' ? '先选取视频，再核对处理条件。' : '先填写材料，创建制作工程。')}</p><button type="button" disabled={!!detail.disabledReason} onClick={() => { if (detail.disabledReason) return; const next = detail; setDetail(undefined); onOpen(next); }}>{detail.disabledReason ? '本机暂未接入' : '打开工具'}<ArrowRight size={16} aria-hidden="true" /></button></footer>
+          <footer className="ctd-detail-actions"><p>{detail.disabledReason || detail.entryHint || (detail.group === 'video' ? '先选取视频，再核对处理条件。' : '先填写材料，创建制作工程。')}</p><button type="button" disabled={!!detail.disabledReason} onClick={() => { if (detail.disabledReason) return; const next = detail; setDetail(undefined); onOpen(next); }}>{detail.disabledReason ? '条件未满足' : '打开工具'}<ArrowRight size={16} aria-hidden="true" /></button></footer>
         </>)}
       </DialogContent>
     </Dialog>

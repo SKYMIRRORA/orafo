@@ -7,7 +7,10 @@ import InviteAccept from "@/components/invite-accept";
 import CommunityEntry from "@/components/community-entry";
 import { communityRoute } from "@/lib/orafo/community-routing";
 import App from "./page";
+import { applyStoredAppearance } from "@/lib/orafo/account-controls";
 import "./globals.css";
+
+applyStoredAppearance();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("缺少挂载节点 #root");

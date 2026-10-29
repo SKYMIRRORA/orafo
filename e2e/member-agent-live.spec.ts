@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
@@ -10,7 +11,8 @@ type Fixture = {
 };
 type Turn = { id: string; text: string; run: { id: string; state: string; result?: { text?: string }; personalAgent?: { projectId?: string; branchId?: string; memberPersonaId: string; memberDefinitionRef: { id: string; revision: number }; memberPolicy: { toolIds: string[]; maxSteps: number } } } };
 type Conversation = { conversation: { id: string; personaId: string }; turns: Turn[] };
-const fixture = () => JSON.parse(readFileSync(resolve('.local/member-agent-live/fixture.json'), 'utf8')) as Fixture;
+const fixtureDirectory = resolve(process.env.ORAFO_MEMBER_AGENT_FIXTURE_DIR ?? '.local/member-agent-live');
+const fixture = () => JSON.parse(readFileSync(resolve(fixtureDirectory, 'fixture.json'), 'utf8')) as Fixture;
 const studio = (page: Page) => page.locator('.agent-studio');
 async function get<T>(request: APIRequestContext, path: string): Promise<T> {
   const response = await request.get(`/api/v1${path}`);
@@ -18,12 +20,32 @@ async function get<T>(request: APIRequestContext, path: string): Promise<T> {
   return response.json();
 }
 
-test('normal App runs two real member turns through HTTP, PG and tools, then restores the same history after reload', async ({ page, context }, info) => {
+test('normal App restores two real member turns after reload and continues the same history through HTTP, PG and tools', async ({ page, context }, info) => {
   const f = fixture();
   expect(f.api).toBe('http://127.0.0.1:18791'); expect(f.isolatedSchema).toBe(true);
   expect(f.schema).toBeTruthy(); expect(f.promptMarker).toBeTruthy(); expect(f.replyMarker).toBeTruthy();
   await context.addCookies([f.cookie]);
+  const dist = process.env.ORAFO_MEMBER_AGENT_DIST;
+  expect(dist, 'explicit frozen production build').toBeTruthy();
+  const sha256 = (raw: Buffer) => createHash('sha256').update(raw).digest('hex');
+  const indexResponse = await context.request.get('/');
+  expect(indexResponse.ok()).toBe(true);
+  const index = await indexResponse.body();
+  const indexSha256 = sha256(index);
+  expect(indexSha256).toBe(sha256(readFileSync(resolve(dist!, 'index.html'))));
+  const assetPaths = [...new Set([...index.toString('utf8').matchAll(/\b(?:src|href)="(\/assets\/[^"?]+)"/g)].map(match => match[1]))];
+  expect(assetPaths.length).toBeGreaterThan(0);
+  const assets: { path: string; sha256: string }[] = [];
+  for (const path of assetPaths) {
+    expect(path).not.toContain('..');
+    const response = await context.request.get(path);
+    expect(response.ok(), path).toBe(true);
+    const hash = sha256(await response.body());
+    expect(hash, path).toBe(sha256(readFileSync(resolve(dist!, path.slice(1)))));
+    assets.push({ path, sha256: hash });
+  }
   const errors: string[] = [], requests: { method: string; path: string; body?: Record<string, unknown> }[] = [], foreign: string[] = [];
+  await context.route(url => ['http:', 'https:'].includes(url.protocol) && url.origin !== 'http://127.0.0.1:5421', route => route.abort('blockedbyclient'));
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => {
     const url = new URL(request.url());
@@ -112,7 +134,7 @@ test('normal App runs two real member turns through HTTP, PG and tools, then res
   expect(creates).toHaveLength(1); expect(sends).toHaveLength(3);
   expect(creates[0].body?.personaId).toBe(f.personaId); expect(sends.every(request => request.body?.useMemories === false)).toBe(true);
   expect(errors).toEqual([]); expect(foreign).toEqual([]);
-  writeFileSync(resolve('.local/member-agent-live/browser-proof.json'), JSON.stringify({
+  writeFileSync(resolve(fixtureDirectory, 'browser-proof.json'), JSON.stringify({
     scope: 'normal App → real Go HTTP → isolated PG → member tool loop → real reply → reload',
     api: f.api, preview: 'http://127.0.0.1:5421', isolatedSchema: f.isolatedSchema, schema: f.schema,
     workspaceId: f.workspaceId, userId: f.userId, personaId: f.personaId, conversationId,
@@ -120,5 +142,6 @@ test('normal App runs two real member turns through HTTP, PG and tools, then res
     turns: continued.turns.map(turn => ({ turnId: turn.id, runId: turn.run.id, state: turn.run.state, definitionRef: turn.run.personalAgent?.memberDefinitionRef })),
     events, creates: creates.length, sends: sends.length, draftRestored: true, sameHistoryInBothDirectories: true,
     otherMemberHistoryEmpty: true, reloadCreatedNoRun: true, apiRouteMocks: 0, errors, foreign,
+    servedApp: { indexSha256, assets },
   }, null, 2));
 });

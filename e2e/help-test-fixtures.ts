@@ -11,6 +11,23 @@ const evidence = process.env.ORAFO_HELP_EVIDENCE ? resolve(process.env.ORAFO_HEL
 const catalog = JSON.parse(readFileSync(new URL('../docs/help/catalog.json', import.meta.url), 'utf8')) as { id: string; title: string; file: string }[];
 const actions = JSON.parse(readFileSync(new URL('../docs/help/actions.json', import.meta.url), 'utf8')) as Record<string, { label: string; project: boolean }>;
 const scriptSetterCatalog = JSON.parse(readFileSync(new URL('../backend/internal/harness/script_setter_catalog.json', import.meta.url), 'utf8'));
+const memberSource = JSON.parse(readFileSync(new URL('../backend/internal/creativeteam/catalog.json', import.meta.url), 'utf8')) as { personas: { personaId: string; name: string; title: string; purpose: string; professionalPrompt: string }[] };
+const helpMember = memberSource.personas.find(member => member.personaId === 'director')!;
+if (!helpMember) throw new Error('The tracked director source is required for the read-only member help fixture.');
+// Explicit synthetic DTOs for viewing one existing role. Names and professional
+// text come from tracked source; these receipts grant no runtime or write path.
+// Do not depend on an ignored Go-export file left by another browser suite.
+const helpMemberCatalog = {
+  personas: [{ personaId: helpMember.personaId, name: helpMember.name, title: helpMember.title, available: false, availabilityReason: '隔离帮助只读夹具：未开放岗位执行', definition: {
+    personaId: helpMember.personaId, roleId: helpMember.personaId, displayName: helpMember.name, purpose: helpMember.purpose, professionalPrompt: helpMember.professionalPrompt,
+    operationIds: [], limits: { inputTokenLimit: 200000, outputTokenLimit: 4000, maxModelSteps: 8, maxToolCalls: 32, maxContextBytes: 131072, maxContextItems: 16, maxObservationFrames: 0, maxAudioSeconds: 0, deadlineMs: 600000, maxSchemaRepairRounds: 0, maxSemanticReworkRounds: 4 },
+    modelPolicy: { mode: 'workspace_default', method: 'text.generate' }, contextPolicy: { mode: 'frozen_inputs', includeRequiredInputs: true, includeAcceptedHandoffs: true },
+    knowledgePolicy: { mode: 'disabled' }, memoryPolicy: { mode: 'disabled' }, qualityChecklist: [],
+  } }],
+  specialtyProfiles: [], recipeTemplates: [],
+  runtime: { profile: 'synthetic-read-only-help', revision: 1, digest: 'a'.repeat(64), roles: [{ roleId: helpMember.personaId, roleRevision: 1, available: false, availabilityReason: '隔离帮助只读夹具' }], tasks: [], operations: [] },
+  policy: '隔离帮助只读夹具：只有精确GET，无执行、启用、保存或模型能力。',
+};
 const homeDraft = '首页尚未发送的构想，返回后继续修改这一句。';
 const projectDraft = '工程里尚未发送的问题，保留人物与镜头。';
 const scriptDraft = '这份剧本创作指令尚未发送，请保留原句和光标。';
@@ -117,6 +134,19 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       if (!target || !script || script.id !== url.searchParams.get('scriptEntityId') || [...url.searchParams.keys()].length !== keys.length || keys.some(key => !url.searchParams.has(key)) || isDraft && (url.searchParams.get('authorityId') !== 'df417fb5-0d37-482d-851f-991adbf98511' || url.searchParams.get('dataEpoch') !== '1')) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
       return route.fulfill({ json: isDraft ? { draft: null } : { brief: null } });
     }
+    if (pathname === '/api/v1/developer/creative-team/catalog' || pathname === '/api/v1/developer/creative-team/documents') {
+      if (!currentSession.developer) return route.fulfill({ status: 403, json: { code: 'forbidden', message: '隔离帮助夹具：当前身份没有开发者权限' } });
+      if (pathname.endsWith('/catalog') && !url.search) return route.fulfill({ json: helpMemberCatalog });
+      const expected = { kind: 'definition', key: helpMember.personaId, limit: '20' };
+      if (pathname.endsWith('/documents') && [...url.searchParams.keys()].length === 3 && Object.entries(expected).every(([key, value]) => url.searchParams.get(key) === value)) {
+        return route.fulfill({ json: { kind: 'definition', key: helpMember.personaId, workspaceId: currentSession.workspace.id, headRevision: 0, activationRevision: 0, activeRef: null, enabled: false, versions: [], coverage: 'synthetic read-only help; no saved or active revision' } });
+      }
+      ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient');
+    }
+    if (pathname === '/api/v1/runtime/personal/conversations' && url.searchParams.has('personaId')) {
+      if (!currentSession.developer || [...url.searchParams.keys()].length !== 1 || url.searchParams.get('personaId') !== helpMember.personaId) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
+      return route.fulfill({ json: { personaId: helpMember.personaId, memberConversationsVersion: 1, conversations: [], nextCursor: null } });
+    }
     if (pathname === '/api/v1/developer/console/observations' && !currentSession.developer) {
       return route.fulfill({ status: 403, json: { code: 'forbidden', message: '隔离夹具：当前浏览器身份没有开发者观测权限' } });
     }
@@ -135,7 +165,8 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       '/api/v1/messages/unread': { count: 0 }, '/api/v1/messages': { items: [], unread: 0, truncated: false },
       '/api/v1/messages/manage': { items: options.managedMessages ?? [], readers: 1, truncated: false },
       '/api/v1/runtime/personal/conversations': { conversations: [], nextCursor: null },
-      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [] },
+      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [], planIntent: null, planIntentRevision: 0, settledCredits: 0, redemptionConfigured: false },
+      '/api/v1/account/preferences': { revision: 0, appearance: 'dark', watermarkShow: true, watermarkText: 'AI生成', pluginIds: [], pluginsAllDisabled: false, budgetEnabled: false, budgetThreshold: 1000, generation: 'manual' },
       '/api/v1/personal-agent/profile': { name: '小拍', instructions: '', revision: 1 },
       '/api/v1/personal-agent/memories': { memories: [] },
       '/api/v1/runtime/node-conversations': { conversations: [], nextCursor: null },
@@ -310,7 +341,7 @@ async function newProjectReturnLayout(page: Page) {
   return { controls: bar, cta, dialog: modal, overlap };
 }
 
-export { evidence, catalog, actions, homeDraft, projectDraft, scriptDraft, secondProjectId, ids, prepare, help, reader, original, returnHelp, settle, openHelp, entry, launch, expectReading, capture, expectDraft, proof, expectDestination, newProjectReturnLayout };
+export { evidence, catalog, actions, homeDraft, projectDraft, scriptDraft, secondProjectId, ids, helpMember, prepare, help, reader, original, returnHelp, settle, openHelp, entry, launch, expectReading, capture, expectDraft, proof, expectDestination, newProjectReturnLayout };
 export async function openWorkbenchHelp(page: Page) {
   const trigger = page.locator('.free-workspace:visible [data-help-topic]:visible').first();
   await expect(trigger).toHaveRole('button');

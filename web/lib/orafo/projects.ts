@@ -213,9 +213,11 @@ async function presenceClient(index: Pick<SyncIndex, "projectId" | "branchId">, 
 }
 
 // keepalive lets a command that is already on its way finish even if the page is reloaded or closed.
-export function sendCommand(session: Session, index: SyncIndex, command: PlannedCommand) {
-  const {assertCurrent} = operationScope(session);
-  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, commandBody({ workspaceId: session.workspace.id, actorId: session.user.id }, index, command, crypto.randomUUID(), crypto.randomUUID()), {}, { keepalive: true }).then(result => { assertCurrent(); return result; });
+export function sendCommand(session: Session, index: SyncIndex, command: PlannedCommand, assertViewCurrent?: () => void) {
+  const {assertCurrent: assertSessionCurrent} = operationScope(session);
+  const assertCurrent = () => { assertSessionCurrent(); assertViewCurrent?.(); };
+  assertCurrent();
+  return api.request<CommandResult>("POST", `/projects/${index.projectId}/commands`, commandBody({ workspaceId: session.workspace.id, actorId: session.user.id }, index, command, crypto.randomUUID(), crypto.randomUUID()), {}, { keepalive: true, ...(assertViewCurrent ? { assertCurrent } : {}) }).then(result => { assertCurrent(); return result; });
 }
 
 type LeaseProof = { resourceKind: string; resourceId: string; clientId: string; token: string; generation: number };
@@ -287,7 +289,8 @@ export async function sendLeasedCommand(session: Session, index: SyncIndex, comm
   catch (error) { if (error instanceof Error && notDispatchedCauses.has(error)) throw notDispatchedCauses.get(error); throw error; }
 }
 
-export function uploadAsset(projectId: string, input: { branchId: string; entityId?: string; file: Blob; name: string; purpose?: "mask"; sourceAssetId?: string }) {
+export function uploadAsset(projectId: string, input: { branchId: string; entityId?: string; file: Blob; name: string; purpose?: "mask"; sourceAssetId?: string; assertCurrent?: () => void }) {
+  input.assertCurrent?.();
   const form = new FormData();
   form.append("file", input.file, input.name);
   form.append("branchId", input.branchId);
@@ -295,7 +298,10 @@ export function uploadAsset(projectId: string, input: { branchId: string; entity
     form.append("purpose", "mask");
     form.append("sourceAssetId", input.sourceAssetId ?? "");
   } else if (input.entityId) form.append("entityId", input.entityId);
-  return api.request<{ asset: AssetRow; take: TakeRow | null; entityId: string }>("POST", `/projects/${encodeURIComponent(projectId)}/assets`, form, { "Idempotency-Key": crypto.randomUUID() });
+  const path = `/projects/${encodeURIComponent(projectId)}/assets`, headers = { "Idempotency-Key": crypto.randomUUID() };
+  return input.assertCurrent
+    ? api.request<{ asset: AssetRow; take: TakeRow | null; entityId: string }>("POST", path, form, headers, { assertCurrent: input.assertCurrent })
+    : api.request<{ asset: AssetRow; take: TakeRow | null; entityId: string }>("POST", path, form, headers);
 }
 
 export async function duplicateProjectRemote(id: string, name: string): Promise<{ id: string; idMap: Record<string, string> }> {

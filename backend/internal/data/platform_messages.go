@@ -3,10 +3,13 @@ package data
 import (
 	"context"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"io"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -94,9 +97,11 @@ type PlatformInboxItem struct {
 }
 
 type PlatformInbox struct {
-	Items     []PlatformInboxItem `json:"items"`
-	Unread    int                 `json:"unread"`
-	Truncated bool                `json:"truncated"`
+	Items      []PlatformInboxItem      `json:"items"`
+	Unread     int                      `json:"unread"`
+	Truncated  bool                     `json:"truncated"`
+	NextCursor string                   `json:"nextCursor,omitempty"`
+	PageScope  PlatformMessagePageScope `json:"pageScope"`
 }
 
 type PlatformManagedMessage struct {
@@ -123,10 +128,152 @@ type PlatformManagedMessage struct {
 }
 
 type PlatformManagedMessages struct {
-	Items     []PlatformManagedMessage `json:"items"`
-	Readers   int                      `json:"readers"`
-	Truncated bool                     `json:"truncated"`
+	Items      []PlatformManagedMessage `json:"items"`
+	Readers    int                      `json:"readers"`
+	Truncated  bool                     `json:"truncated"`
+	NextCursor string                   `json:"nextCursor,omitempty"`
+	PageScope  PlatformMessagePageScope `json:"pageScope"`
 }
+
+// Page positions are untrusted navigation, never authorization. Every page
+// rechecks current membership/owner rights and scopes its SQL to the principal.
+type PlatformMessagePageQuery struct {
+	Cursor string
+	Limit  int
+	Query  string
+	Kind   string
+	Read   string
+	Status string
+	// ModelIDs is resolved from the server's current local catalog, never a wire parameter.
+	ModelIDs []string
+}
+
+type PlatformMessagePageScope struct {
+	Query  string `json:"q"`
+	Kind   string `json:"kind"`
+	Read   string `json:"read"`
+	Status string `json:"status"`
+	Limit  int    `json:"limit"`
+}
+
+type platformMessageCursor struct {
+	Version   int    `json:"v"`
+	Workspace string `json:"w"`
+	User      string `json:"u"`
+	Pane      string `json:"p"`
+	Filter    string `json:"f"`
+	At        string `json:"at"`
+	Pinned    bool   `json:"pin"`
+	Before    string `json:"before"`
+	ID        string `json:"id"`
+}
+
+type platformMessagePage struct {
+	Scope  PlatformMessagePageScope
+	Cursor *platformMessageCursor
+	Filter string
+	Models []string
+}
+
+func preparePlatformMessagePage(p Principal, pane string, queries []PlatformMessagePageQuery) (platformMessagePage, error) {
+	var input PlatformMessagePageQuery
+	if len(queries) > 1 {
+		return platformMessagePage{}, messageInvalid("消息分页参数无效")
+	}
+	if len(queries) == 1 {
+		input = queries[0]
+	}
+	if input.Limit == 0 {
+		input.Limit = platformMessageLimit
+	}
+	input.Query = strings.TrimSpace(input.Query)
+	if input.Kind == "" {
+		input.Kind = "all"
+	}
+	if input.Read == "" {
+		input.Read = "all"
+	}
+	if input.Status == "" {
+		input.Status = "all"
+	}
+	if input.Limit < 1 || input.Limit > platformMessageLimit || !utf8.ValidString(input.Query) || utf8.RuneCountInString(input.Query) > 200 || messageControls(input.Query, false) {
+		return platformMessagePage{}, messageInvalid("消息搜索最多200字，每页1到100条")
+	}
+	if input.Kind != "all" && !platformKinds[input.Kind] || input.Read != "all" && input.Read != "read" && input.Read != "unread" || input.Status != "all" && input.Status != "draft" && input.Status != "published" && input.Status != "archived" {
+		return platformMessagePage{}, messageInvalid("消息筛选无效")
+	}
+	if pane != "inbox" && pane != "manage" || pane == "inbox" && input.Status != "all" && input.Status != "published" {
+		return platformMessagePage{}, messageInvalid("收件箱不能读取管理状态")
+	}
+	out := platformMessagePage{Scope: PlatformMessagePageScope{input.Query, input.Kind, input.Read, input.Status, input.Limit}}
+	if len(input.ModelIDs) > 512 {
+		return out, messageInvalid("模型搜索范围过大")
+	}
+	models := map[string]bool{}
+	for _, id := range input.ModelIDs {
+		if !platformModelID.MatchString(id) {
+			return out, messageInvalid("模型搜索编号无效")
+		}
+		models[id] = true
+	}
+	for id := range models {
+		out.Models = append(out.Models, id)
+	}
+	sort.Strings(out.Models)
+	encoded, _ := json.Marshal(struct {
+		Scope  PlatformMessagePageScope
+		Models []string
+	}{out.Scope, out.Models})
+	hash := sha256.Sum256(encoded)
+	out.Filter = hex.EncodeToString(hash[:])
+	if input.Cursor == "" {
+		return out, nil
+	}
+	if len(input.Cursor) > 1024 {
+		return out, messageInvalid("消息游标过长，请重新读取")
+	}
+	raw, e := base64.RawURLEncoding.DecodeString(input.Cursor)
+	if e != nil {
+		return out, messageInvalid("消息游标无效，请重新读取")
+	}
+	var cursor platformMessageCursor
+	decoder := json.NewDecoder(strings.NewReader(string(raw)))
+	decoder.DisallowUnknownFields()
+	if decoder.Decode(&cursor) != nil || decoder.Decode(&struct{}{}) != io.EOF {
+		return out, messageInvalid("消息游标无效，请重新读取")
+	}
+	canonical, _ := json.Marshal(cursor)
+	at, atError := time.Parse(time.RFC3339Nano, cursor.At)
+	before, beforeError := time.Parse(time.RFC3339Nano, cursor.Before)
+	if base64.RawURLEncoding.EncodeToString(canonical) != input.Cursor || cursor.Version != 1 || cursor.Workspace != p.WorkspaceID || cursor.User != p.UserID || cursor.Pane != pane || cursor.Filter != out.Filter || !domain.ValidID(cursor.ID) || atError != nil || beforeError != nil || at.IsZero() || before.IsZero() || cursor.At != at.UTC().Format(time.RFC3339Nano) || cursor.Before != before.UTC().Format(time.RFC3339Nano) || before.After(at) || pane == "manage" && cursor.Pinned {
+		return out, messageInvalid("消息游标与当前账号、列表或搜索范围不一致，请重新读取")
+	}
+	out.Cursor = &cursor
+	return out, nil
+}
+
+func (page platformMessagePage) position(ctx context.Context, tx pgx.Tx) (time.Time, any, any, bool, error) {
+	var now time.Time
+	if e := tx.QueryRow(ctx, `SELECT now()`).Scan(&now); e != nil {
+		return now, nil, nil, false, e
+	}
+	if page.Cursor == nil {
+		return now, nil, nil, false, nil
+	}
+	at, _ := time.Parse(time.RFC3339Nano, page.Cursor.At)
+	before, _ := time.Parse(time.RFC3339Nano, page.Cursor.Before)
+	if at.After(now) {
+		return now, nil, nil, false, messageInvalid("消息游标时间无效，请重新读取")
+	}
+	return at, before, page.Cursor.ID, page.Cursor.Pinned, nil
+}
+
+func (page platformMessagePage) next(p Principal, pane string, at time.Time, before, id string, pinned bool) string {
+	raw, _ := json.Marshal(platformMessageCursor{1, p.WorkspaceID, p.UserID, pane, page.Filter, at.UTC().Format(time.RFC3339Nano), pinned, before, id})
+	return base64.RawURLEncoding.EncodeToString(raw)
+}
+
+const platformMessagePageFilter = ` AND ($3='' OR strpos(lower(concat_ws(' ',m.title,m.summary,m.body,m.model_id,m.replacement_model_id)),lower($3))>0 OR m.model_id=ANY($8::text[]) OR m.replacement_model_id=ANY($8::text[])) AND ($4='all' OR m.kind=$4) AND ($5='all' OR EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)=($5='read')) AND ($6='all' OR m.status=$6) AND m.updated_at<=$7`
 
 type preparedMessage struct {
 	Kind          string
@@ -422,9 +569,15 @@ func loadManaged(ctx context.Context, tx pgx.Tx, workspace, user, id string) (Pl
 	return item, e
 }
 
-func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, error) {
+func (s *Store) PlatformInbox(ctx context.Context, p Principal, queries ...PlatformMessagePageQuery) (PlatformInbox, error) {
 	out := PlatformInbox{Items: []PlatformInboxItem{}}
-	e := s.messageTx(ctx, func(tx pgx.Tx) error {
+	page, e := preparePlatformMessagePage(p, "inbox", queries)
+	if e != nil {
+		return out, e
+	}
+	out.PageScope = page.Scope
+	var pageAt time.Time
+	e = s.messageTx(ctx, func(tx pgx.Tx) error {
 		if e := messageMember(ctx, tx, p); e != nil {
 			return e
 		}
@@ -434,7 +587,12 @@ func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, 
 		if e := tx.QueryRow(ctx, `SELECT count(*) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) AND NOT EXISTS (SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2)`, p.WorkspaceID, p.UserID).Scan(&out.Unread); e != nil {
 			return e
 		}
-		rows, e := tx.Query(ctx, `SELECT m.id, m.kind, m.title, m.summary, m.body, m.model_id, m.replacement_model_id, m.subject, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now()) ORDER BY m.pinned DESC, m.published_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1)
+		at, before, beforeID, pinned, e := page.position(ctx, tx)
+		if e != nil {
+			return e
+		}
+		pageAt = at
+		rows, e := tx.Query(ctx, `SELECT m.id, m.kind, m.title, m.summary, m.body, m.model_id, m.replacement_model_id, m.subject, m.action, m.pinned, m.starts_at, m.ends_at, m.published_at, m.revision, EXISTS(SELECT 1 FROM platform_message_reads r WHERE r.message_id=m.id AND r.user_id=$2) FROM platform_messages m WHERE m.workspace_id=$1 AND m.status='published' AND m.superseded_by IS NULL AND m.starts_at<=now() AND (m.ends_at IS NULL OR m.ends_at>now())`+platformMessagePageFilter+` AND ($9::timestamptz IS NULL OR (m.pinned,m.published_at,m.id)<($11::boolean,$9::timestamptz,$10::uuid)) ORDER BY m.pinned DESC, m.published_at DESC, m.id DESC LIMIT $12`, p.WorkspaceID, p.UserID, page.Scope.Query, page.Scope.Kind, page.Scope.Read, page.Scope.Status, at, page.Models, before, beforeID, pinned, page.Scope.Limit+1)
 		if e != nil {
 			return e
 		}
@@ -452,9 +610,11 @@ func (s *Store) PlatformInbox(ctx context.Context, p Principal) (PlatformInbox, 
 		}
 		return rows.Err()
 	})
-	if len(out.Items) > platformMessageLimit {
+	if e == nil && len(out.Items) > page.Scope.Limit {
 		out.Truncated = true
-		out.Items = out.Items[:platformMessageLimit]
+		out.Items = out.Items[:page.Scope.Limit]
+		last := out.Items[len(out.Items)-1]
+		out.NextCursor = page.next(p, "inbox", pageAt, last.PublishedAt, last.ID, last.Pinned)
 	}
 	return out, e
 }
@@ -503,16 +663,27 @@ func (s *Store) MarkPlatformMessagesRead(ctx context.Context, p Principal, ids [
 	return unread, e
 }
 
-func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManagedMessages, error) {
+func (s *Store) PlatformManaged(ctx context.Context, p Principal, queries ...PlatformMessagePageQuery) (PlatformManagedMessages, error) {
 	out := PlatformManagedMessages{Items: []PlatformManagedMessage{}}
-	e := s.messageTx(ctx, func(tx pgx.Tx) error {
+	page, e := preparePlatformMessagePage(p, "manage", queries)
+	if e != nil {
+		return out, e
+	}
+	out.PageScope = page.Scope
+	var pageAt time.Time
+	e = s.messageTx(ctx, func(tx pgx.Tx) error {
 		if e := messageOwner(ctx, tx, p); e != nil {
 			return e
 		}
 		if e := messageCurrent(ctx, tx, p.WorkspaceID); e != nil {
 			return e
 		}
-		rows, e := tx.Query(ctx, `SELECT `+managedSelect+` FROM platform_messages m WHERE m.workspace_id=$1 ORDER BY m.updated_at DESC, m.id DESC LIMIT $3`, p.WorkspaceID, p.UserID, platformMessageLimit+1)
+		at, before, beforeID, _, e := page.position(ctx, tx)
+		if e != nil {
+			return e
+		}
+		pageAt = at
+		rows, e := tx.Query(ctx, `SELECT `+managedSelect+` FROM platform_messages m WHERE m.workspace_id=$1`+platformMessagePageFilter+` AND ($9::timestamptz IS NULL OR (m.updated_at,m.id)<($9::timestamptz,$10::uuid)) ORDER BY m.updated_at DESC, m.id DESC LIMIT $11`, p.WorkspaceID, p.UserID, page.Scope.Query, page.Scope.Kind, page.Scope.Read, page.Scope.Status, at, page.Models, before, beforeID, page.Scope.Limit+1)
 		if e != nil {
 			return e
 		}
@@ -529,9 +700,11 @@ func (s *Store) PlatformManaged(ctx context.Context, p Principal) (PlatformManag
 		}
 		return tx.QueryRow(ctx, `SELECT count(*) FROM memberships WHERE workspace_id=$1 AND disabled_at IS NULL`, p.WorkspaceID).Scan(&out.Readers)
 	})
-	if len(out.Items) > platformMessageLimit {
+	if e == nil && len(out.Items) > page.Scope.Limit {
 		out.Truncated = true
-		out.Items = out.Items[:platformMessageLimit]
+		out.Items = out.Items[:page.Scope.Limit]
+		last := out.Items[len(out.Items)-1]
+		out.NextCursor = page.next(p, "manage", pageAt, last.UpdatedAt, last.ID, false)
 	}
 	return out, e
 }

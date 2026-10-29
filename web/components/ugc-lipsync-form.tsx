@@ -9,6 +9,7 @@ import { shownError } from '@/lib/orafo/shown-error';
 import { OrafoApiError } from '@/lib/orafo/http';
 import type { Project } from '@/lib/studio';
 import { CreativeMediaSourcePicker, type CreativeMediaSelection } from './creative-media-source';
+import { AiPreviewFrame } from '@/components/ai-preview-mark';
 import './ugc-lipsync-form.css';
 
 const uuid = z.string().uuid();
@@ -144,7 +145,7 @@ export function UgcLipsyncForm({ namespace, projects, writable, capabilities, ca
       <dl className="ct-facts"><div><dt>原人物视频</dt><dd>{receipt.videoFacts.width} × {receipt.videoFacts.height} · {(receipt.videoFacts.durationMs / 1000).toFixed(2)} 秒</dd></div><div><dt>原口播音频</dt><dd>{(receipt.audioFacts.durationMs / 1000).toFixed(2)} 秒 · {receipt.audioFacts.sampleRate} Hz</dd></div><div><dt>处理引擎</dt><dd>{receipt.engine}</dd></div><div><dt>保存位置</dt><dd>原工程的新候选</dd></div></dl>
       {receipt.state === 'prepared' && <p className="ct-note">已固定这两份原件。开始后会修改人物口部，请在完成后实看嘴型、声音和面部稳定性。</p>}
       {receipt.error && <p className="ct-error" role="alert">{receipt.error}</p>}
-      {receipt.output && <><video controls playsInline preload="metadata" src={receipt.output.url} aria-label="口型同步候选视频" /><p className="ct-note">新视频尚未采用。请先检查嘴型、音画同步和原人物特征。</p><div className="ct-actions"><a href={receipt.output.url} download className="secondary-button">下载新视频</a><button type="button" className="primary-button" onClick={() => onOpenProject(receipt.projectId)}>回工程检查候选</button></div></>}
+      {receipt.output && <><AiPreviewFrame media="video"><video controls playsInline preload="metadata" src={receipt.output.url} aria-label="口型同步候选视频" /></AiPreviewFrame><p className="ct-note">新视频尚未采用。请先检查嘴型、音画同步和原人物特征。</p><div className="ct-actions"><a href={receipt.output.url} download className="secondary-button">下载新视频</a><button type="button" className="primary-button" onClick={() => onOpenProject(receipt.projectId)}>回工程检查候选</button></div></>}
       <div className="ct-actions">
         {receipt.state === 'prepared' && !attempted && <button type="button" className="primary-button" disabled={busy || executing || !writable} onClick={() => { void execute(); }}>开始口型同步</button>}
         {!terminal(receipt.state) && <button type="button" className="secondary-button" disabled={busy || !writable} onClick={() => { void cancel(); }}>停止原处理</button>}

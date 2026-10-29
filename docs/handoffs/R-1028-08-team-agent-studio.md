@@ -1,5 +1,9 @@
 # R-1028-08 创作团队与成员智能体工作台
 
+当前集成源码C=ade1cc67fc5caf70a89ec963ea6df4af4e40774f，普通成员台与原R08/v2/7e/R19完整保持。旧C082仅原阶段；功能进度按developer浏览器会话不因owner/套餐/Bearer开放。当前源码验收与后续准确CI、共享142、用户视觉/品质和另一实体ACK分列。
+
+2026-10-28集成接续：实现源e1已由原作者随a8b5d33a进入master，本轮正常保全部新源与7e/R07/R19；当前是有边界的主线源码，不再称候选未合。下方私有验收属于作者与原冻结，成员共享142/页面仍依先当前维护后fresh窗口，不能当本机或共享已验。
+
 ## 任务与分工
 
 - 2026-10-28，Asia/Singapore，用户要求团队和智能体页面同步优化，每成员具备 Dify App 风格详情、提示词/工具/参数、历史多轮对话及分步资源调用。
@@ -12,7 +16,7 @@
 
 [设计与六项检查](../design/2026-10-28-team-agent-studio.md)。绑定角色会话复用原消息/Run/Harness，不复制执行账；专业制作沿原 Production/报价/采用。对话工具只开放实际注册适配器，原费用、权限、来源与 unknown 原 ID 规则保持。
 
-## 当前进展与验证
+## 原作者首轮进展与验证（历史）
 
 2026-10-28：共享成员详情、团队目录、配置分区与绑定 persona 的持久多轮已实现。首轮独立源码验收已完成下表；当前继续补刷新后的项目/对象选择与真实正常 App 整链，最终源尚未冻结。未发真实收费调用，未变共享数据库/运行进程。
 
@@ -61,6 +65,38 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 
 上述完整ref/SHA、三bin/hash、SQLmanifest、私有窄Web/原基线hash、实际失败/skip/清理证据已发送主站唯一维护方「将平台生成功能全面接入CLI」，由其安排原窗后的fresh141/142兼容窗口。该收据不代主站已更新、另一实体已接收或用户认可视觉。
 
+## 本轮集成复核与交付字段校正
+
+实现C=e1e5543c41d3f1828b148b1dad56084c8812c9cb，e693为合后组合；e1→e693→00db→a8祖先已核。00db虽真实推送回读且含任务/handoff，但任务当时无sourceCommit，a8才补C=e1与D=00db；因此本轮不把00db当满足同C任务记录的D，保原Git事实后另交当前C/任务记录。
+
+11:00曾仅接候选需求、保留库里有的本地收据；原子推送遇另一端已合实现，现已正常合最新主线并更正当前有边界。当时静态问题为：入口/新helper按developer而页面和真实HTTP/OpenAPI均owner-only。沿既有owner登录会话/非bearer规范修正UI入口/路由，不扩大developer权限；需owner非dev可用、非ownerdev不见入口且hash/HTTP拒的正反例。成员pure/PG与跨平台普通App/live接入必跑CI后验实际组合；guard→publish等待并发仍仅未验，不报漏洞。原作者私证未由本机取回，当前复验独立记录，维护/费用/采用/unknown边界不变。
+
+## 本轮独立硬化与可审阅源码
+
+新source C=`244b61cebf245f7fb4bf974aaa0072b1274cf751`包含原e1成员全部运行源以及本轮已证缺陷修复/CI：功能进度入口与hash沿原owner会话API规范，原页面/HTTP/OpenAPI不放权，owner非developer正控及非owner developer拒绝均有实际HTTP和普通App对照；成员对话historyOrder fixture按真实单调整轮序号补齐，未改产品排序；两preview不载dotenv或真实API fallback，新增tracked live启动/receipt checker而不依赖ignored runner。
+
+新组合完整npm退出0：208Node、385CLI/4原skip、4861Web/3原skip及Studio。完整类型/2857模块生产构建、Go全build、825operations/750paths/2228schemas/0漏项目录、14帮助正文均过。原catalog首跑仅Go未在shell PATH，补明确工具链环境后原命令通过，源与原失败保持。
+
+同r6 JS793e85ef9884a73863f6474174084050577dd425422ded7267a75111e00155f8/CSS0e82f93e930ab59afe290ce4c1eb2504d6ae34dbf87d10eafab57009c045ae7f：member7/10.391秒、support14/25.6秒、setter恢复2/8.9秒、帮助25/98.291秒均0skip/flaky；19help ledger写/未知/错误/外部导航全0。旧help24/1因新topbar/详情布局已保红，原搜索/tag与详情DOM/值、返回及传输/权限/迟回断言保留。原4860/1成员unit红因同NOW随机UUID缺order，现fixture用真实historyOrder，顺序断言原样。
+
+独立后端pure5/12含子项、PG6/16含子项全0skip/fail；原backend33/4/17段逐字保持。新live tracked helper最终fresh验证：Go fixture1/1与Chromium1/1，原1会话/3turn/3Run/6attempt/3工具回执/6本地provider，0API路由模拟/外网/worker错误，实际index/JS/CSS逐SHA同冻结包。provider继承环境清除、private cookie不入artifact、证据泄露哨兵0；它是Activities+loopback，不替Temporal/商业质量。owned8c370容器正常stop/exited0、15678/18791/5421无监听、仅public/0别的连接/0advisory，卷与全部原件保留，无shared动作。
+
+新2个独立Source jobs（member-backend与member-live）须在最终准确SHA实际成功，旧Source绿/本机绿不替它。原未验证guard→publish并发边界保留，未冒漏洞或已验证线性化；旧作者e1/e693/00db/a8与本批C-D/E按阶段保留，下一次D必须真实含本C任务记录。仍按用户先当前维护后fresh141/142共享窗口，视觉/作品/另一实体接收独立。
+
+## 后到页面组合冻结
+
+成员硬化C244与本轮完整组合C5fde035cf6535ec53740232567707ad11e20e845分列；D将包含前者的同C任务记录与本交接。后到e510首页/顶栏等及71部署文档均保留；新r7实际type、2859模块构建、4861Web/3原skip+Studio，以及member7/13.1秒、反馈14/25.8秒、原稿恢复2/9.8秒、帮助25全部通过。r7 JS9424e7b910e9e24464deba9b6ef8308a2d7cea6d6bc36aeb36848d4b0cea2a7e、CSS06f46079bd323856ee6fa797ee906bc19c62dd22317ad49a5472c5a8bbd09ee3。原r6真实GoHTTP三轮未套到r7；最终新CI live将按新build再核servedhash。
+
+新页面首次Web4858/3失败因浅层夹具未展开实际StudioTopbar，3原退出/同步锁断言保留后全4861绿；帮助24/1因新知识按钮完整ARIA名不同，维护原exact后原1及完整25绿。另6个旧exact侧栏夹具只对齐实际全名，其未跑的真实登录/共享用例不冒已验。原红和r7源清单/报告/清理留.local/support-feedback/combined-r7，全部证据只属自有夹具。
+
+## 当前C7bef与R11原需求恢复
+
+实际当前源码C=7bef009f9ad2f384413af199f8d4b878dcc8a3ba；14f恢复R11原话后，featureProgress前后端/入口/hash/OpenAPI均只给服务端developer，owner/套餐/Bearer不替。旧244原矩阵不复用为新合同证据。新普通App七项与Go功能进度六项/member pure5均过，old R08 member backend/PG与r6实际三轮分源；新准确CI live将从新提交重构建并核servedhash。新r8完整4903Web/3原skip/Studio/type/2863与7/14/47/2/3各自通过，原R08共用AgentStudio、manage/成员/异常decode路由与v2/7e均未因stash回退。当前D必须真实含本C任务/handoff，推送后另记E；共享141/142仍先当前维护，私有草稿/模型费用/采用/unknown门保持。
+
+## 当前最终组合C082
+
+源码C=08269cbbb5869a30cdab69f6f726afd3b7eff23d 正常接后到SDK但不开放生产派发，R08 member/backend与v2/7e未改，原成员7及r8整链各守来源。r9模型4/search2和4904Web/type/2863已过；旧C7bef、244及早期e1分别保历史。此批D须真实包含本C任务与本交接；实际push/E与准确5-job CI另记，private共享142/商业/视觉/另一实体ACK不代签。
+
 ## 2026-10-28 UI继续优化
 
 用户原话“好好优化一遍ui设计”，同号继续。当前基线a8b5d33a，原目录干净；sync:fetch完成、plan:check原4阻断28提醒按原任务保留。root负责截图/回归/文档/交付，agent_ui负责成员工作台及仅成员对话样式，team_ui负责两目录和配置编辑器，runtime只读独立视觉评阅。仅UI，不改客户端、后端、服务、数据库和费用；新视觉与主站部署另验。已通知唯一维护方等待最终UI增量，旧585f候选仍保历史不当视觉认可。
@@ -82,3 +118,11 @@ OpenAPI、两份 TS 合同与 CLI catalog 已同步，后者按真实注册路�
 独立5425直接预览封存的compatibility/dist（configFile:false、无API代理）再跑原严格5流程，5/5通过/13.7秒/0skip与retry；原未知请求、额外写入和pageErrors断言均保持，没有为私有源放宽fixture。日志 `.local/member-agent-ui/compat-browser.log`、JSON `compat-results.json`、截图 `compat-results/` 与canonical结果分列，测试由Playwright仅启停自有preview。sealed包保持原SHA，不为追加测试记录改写旧包。
 
 UI源码C为 `62d4c2048eb6f492955bfd6d198dfd812c638b66`，已正常push到 `refs/heads/codex/team-agent-studio-20261028` 并ls-remote精确同SHA。当前master并未由本任务改写；维护方的R02组合修复/发布继续，收到本UI任务ref与c8f19轻量候选后串行审合。后续回执记录D所在历史，不自引未来SHA；本机source push不等于主站或另一实体接收。
+
+## 2026-10-29 合最新主线的同包验证
+
+CLI已明确解除临时master推送协调；按正常merge整合fresh origin/master `36c9354fdda43d83813ef0cc6c54fd3ea3f8384c`，保 `3c334333` 的音频恢复及后续证据、全部main任务/bug与新143源码。7个成员/目录UI源与C62d4逐字节相同；globals完整保main拆分到studio-shell/studio-home-sections/studio-library的导入和R08五行窄屏标题scope，新StudioTopbar DOM仍匹配。backend、web/lib、CLI与incoming36的diff为0，不修改其运行语义。
+
+JSON按原id和共同祖先a8b5合并，所有incoming任务保留，D-MEMBER来源锚点按当前实际原文重新定位；Markdown合R08当前唯一台账/模块row，保原作者/主线/本轮UI分批来源。生成投影后docs/features/plan/data暂存守卫均exit0。合后当前完整Web5062pass/3原skip/0fail、类型/2874模块构建、Studio及7严格普通App全过（0skip/retry）；新两项沿R11现行developer浏览器门，原5项UI/历史/配置/范围及unknown断言保持，新增截图和几何首区100px/命中亦保持。root再实看1440 prompt、320 prompt和chat，与前版设计一致。普通preview元数据探针到封闭127.0.0.1:1产生预期连接拒绝日志，业务API仍全部严格夹具、pageErrors/unknown断言未降低；不当真实主站/API证据。
+
+本段日志为.local/member-agent-ui/ui-main-merge-{build,web-tests.json,browser,studio,features-build,docs,features,plan,data}.log（Web JSON实际后缀为web-tests.json），归此新组合，不挪用旧4861、原r6真实PG或c8f19兼容5App当新结果。c8f19封包仍由C62八源和旧585f父字节固定，未因main样式拆分或143重封，prepared不当future actual；主站live/141+兼容发布、用户视觉、商业及实体ACK仍由原方分验。

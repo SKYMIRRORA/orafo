@@ -402,7 +402,7 @@ R-1026-09 邮箱/手机验证码登录沿原 user、workspace、membership 和 a
 
 空间取档位上限和本机 `ORAFO_UPLOAD_WORKSPACE_BYTES` 的较小值。缺省天花板 100 GiB。羽化同时生成仍是 6 路、60 次 / 10 分钟。批量提交前的整批拦截还没做，超额的后续受理会被拒绝。
 
-个人中心可以看会员、积分和订单。权益兑换、AI 水印、插件保持停用。去水印、商用授权、加速和团队积分池不在档位里。会员页的视觉还等你看过再说。
+个人中心可以看会员、积分和订单。R-1028-10：已完成账号范围偏好、固定消耗顺序只读、原账本兑换/摘要回执、预览水印和内置连接全关表达；版本CAS、原unknown恢复与同档异周期到期预约已在隔离真实PG/HTTP及同包App验收，预约不建订单。共享143与实际页面发布仍原唯一CLI。兑换仅沿配置目录和原账本一次入账，不因查询重发；水印不改供应商文件，插件不下载第三方包。去水印、商用授权、加速和团队积分池不在档位里。会员页的视觉还等你看过再说。
 
 R-1021-17 套餐页按2026-10-25用户“边框再精致一点，要有王者荣耀那种质感，五档的区别明显些，但整体别太花哨 重新设计”完成本轮实体金属切面/五独立剪影及轮廓厚度重设计，白底克制，具体材质/原创造型为代理落实，旧80469不当认可，同目标进度前进不新ID不轻率标改口。本轮905源候选保903仅窄补两视觉源，类型23.255秒/价格2项5.929秒通过，v4纯CSS后TS/测试输入逐字不变，最终Vite4.717秒/201产物、8态及原UI1项20.6秒/suite23.647秒零skip/retry通过；原TSX仅MembershipFrame整段/useId import/tier prop呈现变化可严格剥回旧TSX，13 navigationRequest和2 FunctionHelp保持，布局仅修新frame inset为0及继承宿主窄屏间距，<=379余额收文字但按钮/钱包保，390高值完整、四billing按钮44×44。10-25 15:02:49 SGT真实发布251Web/3411nonWeb，248旧assets及18份frontend+3份backend provenance保留，仅新增frontendSubscriptionMaterialUpdate；独立Chrome已刷新读取新ELys98jn/DNpJhUld，实见实体金属切面/五档剪影与厚度差异、白底克制，羽化唯一current且五按钮禁购，用户视觉仍待评阅。最新实际agent-media-production动态运行组为5PID16872/16908/51144/74520/80200，原2041 WIP46+25/status/index及程序配置保持；HTTP新JS index-ELys98jn.js/CSS index-DNpJhUld.css exact hash、ready200。独立Chrome tab386372909核5框/20角/5独立嵌饰、15 gradient IDs唯一且引用全有效、真实顶部/底角已目视并回顶留可看，羽化唯一当前、4暂不可换档+1当前均disabled、确认0，无凭据/交易/模型/服务文件变更；无可导出本地主站PNG路径，候选shots-v4不冒实拍，不声称用户IAB自动刷新。最新后续前端窄更新源为.local/subscription-material-20261025/candidate-v4/source（905），不得回用旧agentMedia905或887；本轮未改launcher/guard/active/running或重启，旧cutover启动seal只为历史，后续重启须fresh兼容核对。原五档/价目权益/积分/有效容量/角色与会员门禁/明确确认才建单保持，无DB命令/启停/真单模型，整体有边界，交付提交及远程回读按本段提交/正常集成历史为准。 本轮最新续做：用户说「再之前那版上改做的有特色一点 有设计感一点」，版本询问未回复，根已说明按80469f67轻框代理假设继续，非用户已选，也不是必须等澄清。最终v2每卡仅原48px PlanMark+档名/原purpose身份组、独立description和轻角刻线，去厚金属/顶钻/重复饰及首稿竖线/积分彩底，原业务不变。905窄补保903，类型35.897秒，v2仅CSS且其他904输入hash不变复用类型，最终Vite1.795秒/201产物、8态errors/writes为空、原UI1项20.7秒/suite24.122359秒零skip/retry及5图审阅通过。10-25 15:28:09.540 SGT真实发布253Web/3411nonWeb，保250assets与19旧frontend+3backend provenance，仅增frontendSubscriptionIdentityUpdate；独立Chrome已刷新新RdhD7Hp2/CrxhToKD，实核5个48原印记/唯一glyph/原h3标签、四角和透明积分区、羽化唯一当前且五按钮disabled/确认0，回顶部markDeliverable。无主站本地PNG导出路径、shots-v2不冒实拍、不称用户IAB自动刷新；原5PID程序配置/2041 WIP46+25/index保持，主运行组0启停，自有只读预览已精确停止，无DB/真单模型。最新后续源Identity candidate-v2/source905，不回旧Material源/盲用旧seal；用户视觉待评阅，Git按本段提交及正常历史回读。 随后版本澄清与完成：用户明确选「更早的 Codex 简洁彩边版」，是对此前80469f67轻框代理假设的澄清，非用户改口、不新ID，不倒写未回复期间为早已选定；1d54025a提交只是根对版本描述的实现映射。最终恢复原24 prop/桌面30px小PlanMark、原purpose/description编排，去所有刻角/厚框/大印记，精修48×2上沿色签、padding12/22px数值积分块及hover细彩边/极轻柔影且无位移。最新Identity905源窄补2保903，TSX剥呈现与HEAD逐字同、13nav/2help和手机CSS suffix保；类型18.797秒/Vite2.254秒/201产物、8态errors/writes为空、原UI1项21.0秒/suite24.571394秒零skip/retry及独立5图审阅通过。10-25 15:38:49.789 SGT真实发布255Web/3411nonWeb，保252旧assets及20旧frontend+3backend provenance，仅增frontendSubscriptionCodexColorUpdate，HTTP新BcHkQm6-/DsjTeA3_ exact hash、ready200；5原PID程序配置/共享2041 WIP46+25/status/index保持。独立Chrome已刷新新资源核5个桌面30×30小印记/唯一glyph/原h3 ARIA、48×2色签无背景图、plan-frame/plan-identity为0、5积分块浅底，实见无刻角顶钻厚角且底部圆角完整，羽化唯一当前/五按钮disabled/确认0，回顶markDeliverable。无主站PNG导出路径，不称用户IAB刷新、不把候选shots当live；主运行组0启停/DB/真单模型，自有71208@5315只读预览已精确停止。最新窄更新源CodexColor candidate/source905，不回旧Identity/Material，旧seal只历史；原五档/价格权益/容量/权限确认和先前两次真实发布保持，视觉待用户评阅，Git按本段提交及正常集成历史回读。
 
@@ -793,6 +793,8 @@ root/候选类型和4文件51helper含新23通过，修后主仓类型、最终2
 
 2026-10-25，R-1025-02：原正式工程/正文/CAS保持权威，本机未提交草稿与编辑位置独立持久恢复，不能因此恢复费用批准、采用或重发 unknown。已更新本机5173，兼容20草稿+25帮助与真实主站刷新/关页重开通过；仍限同浏览器同地址，原数据/WIP与服务保持。实际范围与验证见[交接](../handoffs/R-1025-02-durable-creation-drafts.md)。
 
+2026-10-28，R-1028-07：创作空间首页不再显示本机草稿已保存和另有窗口草稿。草稿仍留在本机，保存失败仍提示。新建对话框里的草稿状态保留。不改生成、费用、采用和 unknown。
+
 ## 人与智能体项目协作 R-1025-03
 
 2026-10-28，R-1028-08成员工作台已实施，[设计与系统接入](2026-10-28-team-agent-studio.md)。成员详情复用现有版本化定义，私有会话固定 personaId；每轮冻结当前生效岗位、提示词与对话工具限制，历史按本人/成员隔离。原 Run/Attempt、来源检查与权限守卫继续权威；图片和素材检查子任务沿持久原父任务在启动及发布时复核成员权限。刷新恢复原项目/目标，缺失或失权先明确重选。正常 App→真实 HTTP/隔离PG/工具→三轮及原历史已验；专业制作沿原 Production/报价/准入/人工采用，unknown只查原ID。Git、主站 fresh141/142兼容窗口和用户品质各自验收；不增加任意插件、自动收费/采用或多人项目权限。
@@ -825,3 +827,18 @@ root/候选类型和4文件51helper含新23通过，修后主仓类型、最终2
 | 普通正文写回 | 原Run+成功Attempt严格三字段/零issues，原命令事务内只更新普通脚本text，保metadata/messages | 当前成员、源revision/content/properties及brief CAS，原apply command回执先回读；结构化专业稿拒绝旁路，仍须原修订/完整复验/人工采用 |
 
 上述A+B代码有边界；完整App、本机发布和源码交付分别见[固定交接](../handoffs/R-1028-01-script-setter-system-design.md)。专业/媒体C/D未据此升档。
+
+## 2026-10-29 连续性工程包回开
+
+沿R-1018-09、R-1018-10同目标继续，不修改原专项/普通门禁。通用ZIP回开此前已有实现，本轮实证这份旧连续性包，不另造导入系统。
+
+| 操作 | 输入与权威对象 | 当前门禁 | 本轮实际结果与缺口 |
+| --- | --- | --- | --- |
+| 回开连续性专项工程并核对原件 | 原20秒局部ZIP、唯一导入operation、新工程/分支和原快照 | 新lineage；人物/场景/动作/固定首帧typed映射，brief/绑定不自动确认；原Run/费用不复活 | 真HTTP/PG导入、26媒体GET SHA、169映射与再导出图通过；CUA未实页验，不当完整30秒或真实10分钟通过 |
+
+已应用长片段终态被改后继续消费旧boundary，以及能力/锁等待中的首派空窗，均有真实调用层反例并已修复；补查父本体等待中漂移的11个错误调用反例也已转绿。相关13文件258项中257通过、0失败、1原历史回执缺失按条件跳过；其中实际film-run首派74/74、原长段35/35、journal40/40，TypeScript及独审通过。当前客户端输入与原journal守卫不当服务端多端事务冻结或真实作品质量证明。完整记录见[固定交接](../handoffs/R-1018-09-continuity-and-ten-minute.md)。
+
+| 操作 | 输入与权威对象 | 当前门禁 | 本轮实际结果与缺口 |
+| --- | --- | --- | --- |
+| 继续十分钟分段前核对当前来源 | 当前Project、已应用六镜plan、固定范围、实际角色场景关联与原候选父链 | 状态/动作/方向/时长漂移停住，camera-only允许；能力/原GET/锁等待后在实际createRun前同步重核 | 257项通过、1原历史skip，含74真实首派反例/正控；共享页面与真实600秒创作未验 |
+| 恢复因状态变化而未发送的原意图 | 新prepared本地0POST回执、同Run/完整goal/range及已冻结父输入 | 同键锁内持久清许可后首次同ID发送；旧prepared/unknown/404不获许可，缺父快照只原GET | 继续与三类新候选均核同子恢复、丢响应后仅GET；原稿/父子历史不覆盖，不新造第三Run |

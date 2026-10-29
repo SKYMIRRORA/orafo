@@ -3,6 +3,7 @@ package harness
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,6 +13,8 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"orafo/internal/data"
 	"orafo/internal/domain"
 	"orafo/internal/drama"
@@ -812,12 +815,83 @@ func writingPlanBridgePG(t *testing.T, numericSourceOnly bool) {
 	if candidateHTTP.Code != http.StatusOK || json.Unmarshal(candidateHTTP.Body.Bytes(), &candidateRead) != nil || !domain.ValidSHA256(candidateRead.Candidate.BaseDocumentDigest) {
 		t.Fatal("original candidate HTTP did not provide its exact canonical baseline", candidateHTTP.Code, candidateHTTP.Body.String())
 	}
+	assertReviewEligibility := func(want bool) {
+		t.Helper()
+		effects := func() [7]int64 {
+			var result [7]int64
+			if err := store.Pool.QueryRow(ctx, `SELECT (SELECT count(*) FROM commands),(SELECT count(*) FROM drama_script_adoptions),(SELECT count(*) FROM commands WHERE type='script.save'),(SELECT count(*) FROM production_task_runs),(SELECT count(*) FROM runtime_attempts),(SELECT COALESCE(sum(revision),0) FROM script_documents),(SELECT COALESCE(sum(revision),0) FROM creative_entities)`).Scan(&result[0], &result[1], &result[2], &result[3], &result[4], &result[5], &result[6]); err != nil {
+				t.Fatal(err)
+			}
+			return result
+		}
+		before := effects()
+		response := httpCall("GET", adoptPath, nil)
+		if after := effects(); before != after {
+			t.Fatal("candidate GET created a command, reservation, run, attempt or canonical revision", before, after)
+		}
+		var result struct {
+			Reviews []struct {
+				ArtifactID string `json:"artifactId"`
+				Eligible   bool   `json:"eligible"`
+			} `json:"reviews"`
+		}
+		if response.Code != http.StatusOK || json.Unmarshal(response.Body.Bytes(), &result) != nil {
+			t.Fatal("candidate eligibility GET failed", response.Code, response.Body.String())
+		}
+		for _, review := range result.Reviews {
+			if review.ArtifactID == nativeReview.ID {
+				if review.Eligible != want {
+					t.Fatalf("actual candidate GET eligibility=%t, want %t; %s", review.Eligible, want, response.Body.String())
+				}
+				return
+			}
+		}
+		t.Fatal("candidate GET omitted the actual independent native review")
+	}
+	assertReviewEligibility(true)
+	assertDramaCandidateReviewAuthorityPG(t, a, nativeWriter.PlanID, nativeCandidate.ID, nativeReview.ID)
+	readOnly, err := store.Pool.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly})
+	if err != nil {
+		t.Fatal(err)
+	}
+	verifyErr := data.VerifyDramaCandidateReviewTx(ctx, readOnly, principal, project.ID, scope.BranchID, plan.ID, nativeCandidate.ID, nativeReview.ID)
+	var readOnlyError *pgconn.PgError
+	if !errors.As(verifyErr, &readOnlyError) || readOnlyError.Code != "25006" {
+		_ = readOnly.Rollback(ctx)
+		t.Fatal("non-mutating eligibility proof must retain adoption row locks and require a read-write transaction", verifyErr)
+	}
+	if err = readOnly.Rollback(ctx); err != nil {
+		t.Fatal(err)
+	}
 	adopt := data.DramaScriptAdoptionRequest{CommandID: uuid.NewString(), ReviewArtifactID: nativeReview.ID, ExpectedEntityRevision: entityRevision, ExpectedDocumentRevision: documentRevision, ExpectedDocumentDigest: candidateRead.Candidate.BaseDocumentDigest}
+	// Explicit isolated fault injection: a stored proposal alone is not proof
+	// that the independent reviewer actually read the complete candidate.
+	changed, err := store.Pool.Exec(ctx, `UPDATE drama_agent_tool_calls SET status='failed',error=jsonb_build_object('code','FIXTURE_READ_UNAVAILABLE') WHERE task_id=$1 AND generation=$2 AND call_id='review-read-candidate-script' AND status='succeeded'`, nativeReviewer.TaskID, nativeReviewer.Generation)
+	if err != nil || changed.RowsAffected() != 1 {
+		t.Fatal("candidate-read fixture receipt missing", err)
+	}
+	assertReviewEligibility(false)
+	if _, err = store.Pool.Exec(ctx, `UPDATE drama_agent_tool_calls SET status='succeeded',error=NULL WHERE task_id=$1 AND generation=$2 AND call_id='review-read-candidate-script'`, nativeReviewer.TaskID, nativeReviewer.Generation); err != nil {
+		t.Fatal(err)
+	}
+	var nativeReviewReport json.RawMessage
+	if err = store.Pool.QueryRow(ctx, `SELECT report FROM production_artifacts WHERE id=$1`, nativeReview.ID).Scan(&nativeReviewReport); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.Pool.Exec(ctx, `UPDATE production_artifacts SET report=jsonb_set(report,'{payload,criteria}','[]'::jsonb) WHERE id=$1`, nativeReview.ID); err != nil {
+		t.Fatal(err)
+	}
+	assertReviewEligibility(false)
+	if _, err = store.Pool.Exec(ctx, `UPDATE production_artifacts SET report=$2 WHERE id=$1`, nativeReview.ID, nativeReviewReport); err != nil {
+		t.Fatal(err)
+	}
+	assertReviewEligibility(true)
 	lateNativeID := uuid.NewString()
 	lateNative := dramaStoredFinding{FindingID: "late-native-filmability", Code: "EPISODE_UNFILMABLE_ACTION", Classification: "semantic", Severity: "required", AnchorIDs: []string{block}, EvidenceIDs: []string{"review-read-candidate-script"}, ExpectedChange: "必须复核新发现的原生问题", OwnerTaskType: "episode.revise", RecheckRule: "沿原任务返工后再核同一动作"}
 	if _, err = store.Pool.Exec(ctx, `INSERT INTO drama_agent_findings(id,task_id,generation,artifact_id,local_id,finding,finding_digest) VALUES($1,$2,$3,$4,$5,$6,$7)`, lateNativeID, nativeReviewer.TaskID, nativeReviewer.Generation, nativeReview.ID, lateNative.FindingID, marshal(lateNative), dramaStoreDigest(lateNative)); err != nil {
 		t.Fatal(err)
 	}
+	assertReviewEligibility(false)
 	withLateNative := httpCall("POST", adoptPath+"/adopt", adopt)
 	if withLateNative.Code != http.StatusConflict || !strings.Contains(withLateNative.Body.String(), "DRAMA_RECHECK_REQUIRED") {
 		t.Fatal("native first-pass exception ignored a later persisted native finding", withLateNative.Code, withLateNative.Body.String())
@@ -850,6 +924,7 @@ func writingPlanBridgePG(t *testing.T, numericSourceOnly bool) {
 			t.Fatal(err)
 		}
 	}
+	assertReviewEligibility(false)
 	withoutBridge := httpCall("POST", adoptPath+"/adopt", adopt)
 	if withoutBridge.Code != http.StatusConflict || !strings.Contains(withoutBridge.Body.String(), "DRAMA_RECHECK_REQUIRED") {
 		t.Fatal("first-pass bridge exception expanded to an unbridged native task", withoutBridge.Code, withoutBridge.Body.String())
@@ -866,6 +941,7 @@ func writingPlanBridgePG(t *testing.T, numericSourceOnly bool) {
 	if _, err = store.Pool.Exec(ctx, `UPDATE drama_agent_tool_calls SET result=jsonb_set(result,'{coverage,complete}','false'::jsonb) WHERE task_id=$1 AND generation=$2 AND call_id='review-read-writing-plan-review'`, nativeWriter.TaskID, nativeWriter.Generation); err != nil {
 		t.Fatal(err)
 	}
+	assertReviewEligibility(false)
 	withoutRead := httpCall("POST", adoptPath+"/adopt", adopt)
 	if withoutRead.Code != http.StatusConflict || !strings.Contains(withoutRead.Body.String(), "DRAMA_WRITING_PLAN_READ_REQUIRED") {
 		t.Fatal("adopter ignored missing current native advisory read proof", withoutRead.Code, withoutRead.Body.String())
@@ -873,6 +949,7 @@ func writingPlanBridgePG(t *testing.T, numericSourceOnly bool) {
 	if _, err = store.Pool.Exec(ctx, `UPDATE drama_agent_tool_calls SET result=$3 WHERE task_id=$1 AND generation=$2 AND call_id='review-read-writing-plan-review'`, nativeWriter.TaskID, nativeWriter.Generation, bridgeRead); err != nil {
 		t.Fatal(err)
 	}
+	assertReviewEligibility(true)
 	// Simulate the storage-visible revision of a concurrent edit. Failed CAS
 	// must leave no adoption reservation; this isolated fault is then restored.
 	if _, err = store.Pool.Exec(ctx, `UPDATE script_documents SET revision=revision+1 WHERE id=$1`, document); err != nil {

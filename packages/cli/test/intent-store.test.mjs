@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdtemp, readdir, readFile, writeFile, rm, mkdir, lstat, link, symlink, unlink, chmod, truncate } from 'node:fs/promises';
-import { join, resolve, basename } from 'node:path';
+import { join, resolve, basename, toNamespacedPath } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -277,6 +277,41 @@ test('real filesystem permissions reject publicly readable record ACLs or modes'
     try { await assert.rejects(f.store.inspect({ intentId: ids.intent }), error => error.code === 'intent_permissions'); }
     finally { await chmod(file, 0o600); }
   }
+});
+
+function longPrivateDirectory(root) {
+  assert.ok(root.length < 290);
+  let directory = root;
+  while (directory.length + 65 < 292) directory = join(directory, 'p'.repeat(63));
+  const rest = 292 - directory.length - 1;
+  directory = rest ? join(directory, 'p'.repeat(rest)) : directory + 'p';
+  assert.equal(directory.length, 292);
+  assert.ok(directory.startsWith(root + '\\'));
+  return directory;
+}
+test('Windows 292-character private directory preserves the original durable request and one explicit dispatch', { skip: process.platform !== 'win32' }, async t => {
+  const f = await fixture(t), directory = longPrivateDirectory(f.root), store = createIntentStore({ client: f.client, directory });
+  const prepared = await store.prepare({ intentId: ids.intent, request });
+  assert.equal(prepared.record.intentId, ids.intent); assert.deepEqual(prepared.record.request, request);
+  const first = await store.submit({ intentId: ids.intent, expectedRequestDigest: prepared.record.requestDigest });
+  assert.equal(first.run.id, ids.run); assert.equal(f.state.posts, 1);
+  await store.inspect({ intentId: ids.intent });
+  await assert.rejects(store.submit({ intentId: ids.intent, expectedRequestDigest: prepared.record.requestDigest }), error => error.code === 'intent_read_only_recovery');
+  assert.equal(f.state.posts, 1);
+});
+test('Windows 292-character private directory still rejects a real public record ACL without repair or dispatch', { skip: process.platform !== 'win32' }, async t => {
+  const f = await fixture(t), directory = longPrivateDirectory(f.root), store = createIntentStore({ client: f.client, directory });
+  await store.prepare({ intentId: ids.intent, request });
+  const file = join(directory, (await readdir(directory))[0], `${ids.intent}.json`), original = await readFile(file);
+  const executable = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const execute = promisify(execFile), native = toNamespacedPath(file);
+  const change = `$ErrorActionPreference='Stop';$p=$env:ORAFO_TEST_LONG_RECORD;$a=[IO.File]::GetAccessControl($p);$s=[Security.Principal.SecurityIdentifier]::new('S-1-1-0');$r=[Security.AccessControl.FileSystemAccessRule]::new($s,'Read','Allow');$a.AddAccessRule($r);[IO.File]::SetAccessControl($p,$a);[Console]::Out.Write('public-added');`;
+  const options = { windowsHide: true, env: { ...process.env, ORAFO_TEST_LONG_RECORD: native } };
+  assert.equal((await execute(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', change], options)).stdout, 'public-added');
+  await assert.rejects(store.inspect({ intentId: ids.intent }), error => error.code === 'intent_permissions');
+  const observe = `$ErrorActionPreference='Stop';$a=[IO.File]::GetAccessControl($env:ORAFO_TEST_LONG_RECORD);if(-not @($a.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])|Where-Object{$_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -eq 'S-1-1-0'}).Count){throw 'public rule was repaired'};[Console]::Out.Write('public-present');`;
+  assert.equal((await execute(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', observe], options)).stdout, 'public-present');
+  assert.deepEqual(await readFile(file), original); assert.equal(f.state.posts, 0);
 });
 
 test('bounded local listing pages remain account-bound and never mutate or restore approval', async t => {
