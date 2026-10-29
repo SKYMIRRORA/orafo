@@ -37,3 +37,12 @@ export function scriptFindClamp(state: ScriptFindState, count: number): number {
   if (count <= 0) return 0;
   return state.index >= 0 && state.index < count ? state.index : 0;
 }
+
+// R-1029-05 D4-02：阅读态命中可能落在段落内部。选择 ≤ 命中行的最近块锚点；
+// 命中行在所有块之前时退回第一个块；没有锚点时返回 undefined（由调用方提示）。
+export function scriptFindAnchorLine(anchors: readonly number[], line: number): number | undefined {
+  if (!anchors.length) return undefined;
+  let target: number | undefined;
+  for (const anchor of anchors) { if (anchor <= line) target = anchor; else break; }
+  return target ?? anchors[0];
+}

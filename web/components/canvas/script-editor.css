@@ -249,3 +249,5 @@
 .script-editor-find button:disabled { opacity: .35; cursor: default; }
 .script-editor-find button:not(:disabled):hover { border-color: #5eead4; }
 @media(max-width:767px){ .script-editor-find { gap: 6px; padding: 8px 10px; } .script-find-count { min-width: 60px; } }
+
+/* R-1029-05 D4-02：查找定位说明 */.script-editor-find{flex-wrap:wrap;}.script-find-notice{flex-basis:100%;font-size:12px;color:var(--muted-foreground,#9aa3ab);}

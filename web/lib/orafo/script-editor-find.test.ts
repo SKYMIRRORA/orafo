@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scriptFindClamp, scriptFindMatches, scriptFindStep } from './script-editor-find';
+import { scriptFindAnchorLine, scriptFindClamp, scriptFindMatches, scriptFindStep } from './script-editor-find';
 
 describe('script-editor document find', () => {
   it('finds literal, case-insensitive hits with raw offsets and raw line numbers', () => {
@@ -47,5 +47,15 @@ describe('script-editor document find', () => {
     expect(scriptFindClamp({ open: true, query: 'a', index: 4 }, 3)).toBe(0);
     expect(scriptFindClamp({ open: true, query: 'a', index: 2 }, 3)).toBe(2);
     expect(scriptFindClamp({ open: true, query: 'a', index: 1 }, 0)).toBe(0);
+  });
+
+  it('picks the block anchor at or before the hit line (D4-02)', () => {
+    const anchors = [0, 3, 7, 12];
+    expect(scriptFindAnchorLine(anchors, 0)).toBe(0);
+    expect(scriptFindAnchorLine(anchors, 5)).toBe(3);
+    expect(scriptFindAnchorLine(anchors, 7)).toBe(7);
+    expect(scriptFindAnchorLine(anchors, 11)).toBe(7);
+    expect(scriptFindAnchorLine(anchors, -2)).toBe(0);
+    expect(scriptFindAnchorLine([], 4)).toBeUndefined();
   });
 });
