@@ -98,3 +98,23 @@ export function professionalWritingAdoptEvidenceWarning(cites: boolean): string 
   if (cites) return null;
   return `选入前提示：面板软校验未同时引用所需来源与 readReceiptIds。这不是服务端门禁，仍可选入修稿上下文；正式结果以实际 ${DRAMA_PROFESSIONAL_INPUT_READ} 为准。不扩媒体或 DAG。`;
 }
+
+
+/** Prepare UX: professional freeze is not yet an actual professional.input.read. */
+export function professionalWritingPrepareNote(taskType: ProfessionalWritingTask | string): string {
+  if (taskType === 'professional.script_reviewer') {
+    return `准备专业方案独审时会冻结 ${DRAMA_PROFESSIONAL_SOURCE_REF} 与 ${DRAMA_PROFESSIONAL_CANDIDATE_SOURCE_REF}。绑定不等于实际读取——执行中须通过 ${DRAMA_PROFESSIONAL_INPUT_READ} 真实读取；签收、打开摘要或仅可提交采用都不是证据。不扩媒体、DAG 或交接。`;
+  }
+  return `准备专业写作方案时会冻结 ${DRAMA_PROFESSIONAL_SOURCE_REF}。绑定不等于实际读取——执行中须通过 ${DRAMA_PROFESSIONAL_INPUT_READ} 真实读取；打开摘要或仅可提交采用都不是证据。不扩媒体、DAG 或交接。`;
+}
+
+/** Prepare/confirm reminder: binding is not a read; server tool receipts remain authoritative. */
+export function professionalWritingInputReadGuidance(taskType: ProfessionalWritingTask | string): string {
+  const required = professionalWritingRequiredSources(taskType).join(' + ');
+  return `准备绑定不等于实际读取。执行中须通过 ${DRAMA_PROFESSIONAL_INPUT_READ} 真实读取冻结的 ${required}；签收、打开摘要或仅可提交采用都不是证据。不扩媒体、DAG 或交接。`;
+}
+
+export function professionalWritingRequiresInputRead(prepared: { request?: { taskType?: string } } | null | undefined): boolean {
+  const taskType = prepared?.request?.taskType;
+  return !!taskType && (professionalWritingTasks as readonly string[]).includes(taskType);
+}

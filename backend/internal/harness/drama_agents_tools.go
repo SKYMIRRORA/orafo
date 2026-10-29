@@ -28,13 +28,14 @@ type dramaReadCoverage struct {
 	OmittedIDs    []string `json:"omittedIds"`
 }
 type dramaBlockRead struct {
-	ScriptRefID    string             `json:"scriptRefId"`
-	ScriptRevision int64              `json:"scriptRevision"`
-	DocumentDigest string             `json:"documentDigest"`
-	Blocks         []dramaScriptBlock `json:"blocks"`
-	SceneIDs       []string           `json:"sceneIds"`
-	Coverage       dramaReadCoverage  `json:"coverage"`
-	NextCursor     *string            `json:"nextCursor"`
+	StoryStateContext *dramaStoryContext `json:"storyStateContext,omitempty"`
+	ScriptRefID       string             `json:"scriptRefId"`
+	ScriptRevision    int64              `json:"scriptRevision"`
+	DocumentDigest    string             `json:"documentDigest"`
+	Blocks            []dramaScriptBlock `json:"blocks"`
+	SceneIDs          []string           `json:"sceneIds"`
+	Coverage          dramaReadCoverage  `json:"coverage"`
+	NextCursor        *string            `json:"nextCursor"`
 }
 type dramaReadArgs struct {
 	InputRefID string   `json:"inputRefId"`

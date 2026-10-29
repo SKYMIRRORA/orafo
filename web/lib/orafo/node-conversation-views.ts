@@ -1,20 +1,19 @@
 import type { NodeConversationDetail, NodeConversationMessage, NodeConversationTurn } from './node-conversation-history';
 import { nodeConversationMessages } from './node-conversation-history';
+import {
+  assembleTrajectoryChildren,
+  formatTrajectoryLatency,
+  type TrajectoryChild,
+  type TrajectoryEnrichment,
+} from './node-trajectory-harness';
+
+export type { TrajectoryChild, TrajectoryEnrichment } from './node-trajectory-harness';
 
 export type ChatViewItem = {
   key: string;
   kind: 'message';
   id: string;
   message: NodeConversationMessage;
-};
-
-export type TrajectoryChild = {
-  key: string;
-  kind: 'step' | 'tool' | 'io' | 'execution';
-  title: string;
-  summary: string;
-  status?: string;
-  statusLabel?: string;
 };
 
 export type TrajectoryViewItem = {
@@ -94,78 +93,29 @@ function latencyMs(createdAt?: string, updatedAt?: string) {
   return end - start;
 }
 
-function formatLatency(ms: number | undefined) {
-  if (ms === undefined) return undefined;
-  if (ms < 1000) return `${ms} ms`;
-  if (ms < 60_000) return `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)} s`;
-  const minutes = Math.floor(ms / 60_000);
-  const seconds = Math.round((ms % 60_000) / 1000);
-  return seconds ? `${minutes} m ${seconds} s` : `${minutes} m`;
-}
-
-function runChildren(turn: NodeConversationTurn, reply: string): TrajectoryChild[] {
+function runChildren(turn: NodeConversationTurn, reply: string, enrichment?: TrajectoryEnrichment): TrajectoryChild[] {
   const run = turn.run;
   if (!run) return [];
-  const children: TrajectoryChild[] = [];
-  if (typeof run.step === 'number' && run.step > 0) {
-    children.push({
-      key: `step:${turn.id}:${run.step}`,
-      kind: 'step',
-      title: `执行步骤 ${run.step}`,
-      summary: run.state ? (RUN_STATES[run.state] ?? run.state) : '步骤记录',
-      status: run.state,
-      statusLabel: run.state ? (RUN_STATES[run.state] ?? run.state) : undefined,
-    });
-  }
-  const execution = run.result?.execution;
-  if (execution) {
-    children.push({
-      key: `execution:${turn.id}:${execution.operationId}`,
-      kind: 'execution',
-      title: execution.providerModel || '执行回执',
-      summary: clip([execution.providerAdapter, execution.modality, execution.dispatchState].filter(Boolean).join(' · ')) || '原执行回执',
-      status: execution.dispatchState,
-      statusLabel: execution.dispatchState === 'attempted' ? '已派发' : execution.dispatchState,
-    });
-  }
-  const input = clip(turn.instruction || run.goal || '');
-  if (input) {
-    children.push({
-      key: `io:in:${turn.id}`,
-      kind: 'io',
-      title: '输入摘要',
-      summary: input,
-    });
-  }
-  const output = clip(reply || (run.state === 'succeeded' ? run.result?.text || '' : '') || '');
-  if (output) {
-    children.push({
-      key: `io:out:${turn.id}`,
-      kind: 'io',
-      title: '输出摘要',
-      summary: output,
-    });
-  }
-  const artifacts = run.result?.artifactRefs?.filter(Boolean) ?? [];
-  if (artifacts.length) {
-    children.push({
-      key: `tool:artifacts:${turn.id}`,
-      kind: 'tool',
-      title: `产物 ${artifacts.length} 项`,
-      summary: clip(artifacts.map(ref => ref.replace(/^asset:/, '素材 ')).join(' · ')),
-    });
-  }
-  if (run.reason?.trim()) {
-    children.push({
-      key: `tool:reason:${turn.id}`,
-      kind: 'tool',
-      title: '原因说明',
-      summary: clip(run.reason),
-      status: run.state,
-      statusLabel: run.state ? (RUN_STATES[run.state] ?? run.state) : undefined,
-    });
-  }
-  return children;
+  const runId = turn.runId || run.id;
+  const state = run.state;
+  return assembleTrajectoryChildren({
+    turn: {
+      turnId: turn.id,
+      step: typeof run.step === 'number' && run.step > 0 ? run.step : undefined,
+      state,
+      stateLabel: state ? (RUN_STATES[state] ?? state) : undefined,
+      instruction: turn.instruction,
+      goal: run.goal,
+      reply,
+      resultText: state === 'succeeded' ? run.result?.text || '' : '',
+      reason: run.reason,
+      artifactRefs: run.result?.artifactRefs,
+      execution: run.result?.execution,
+    },
+    run,
+    attempts: runId ? enrichment?.attemptsByRunId?.[runId] : undefined,
+    events: runId ? enrichment?.eventsByRunId?.[runId] : undefined,
+  });
 }
 
 /** Stable chat timeline over the same turns; keys are (kind,id). */
@@ -178,8 +128,11 @@ export function buildChatView(detail: NodeConversationDetail | null | undefined)
   }));
 }
 
-/** Execution / trajectory rows for 节点记录; keys are (kind,id). */
-export function buildTrajectoryView(turns: NodeConversationTurn[] | null | undefined): TrajectoryViewItem[] {
+/** Execution / trajectory rows for 节点记录; keys are (kind,id). Optional enrichment folds GET attempts/events. */
+export function buildTrajectoryView(
+  turns: NodeConversationTurn[] | null | undefined,
+  enrichment?: TrajectoryEnrichment | null,
+): TrajectoryViewItem[] {
   const rows: TrajectoryViewItem[] = [];
   for (const turn of turns ?? []) {
     if (turn.kind === 'legacy') {
@@ -238,30 +191,31 @@ export function buildTrajectoryView(turns: NodeConversationTurn[] | null | undef
       modality,
       modalityLabel: modality ? (MODALITY_LABELS[modality] ?? modality) : undefined,
       latencyMs: latency,
-      latencyLabel: formatLatency(latency),
+      latencyLabel: formatTrajectoryLatency(latency),
       threadId: turn.conversationId,
       nodeId,
       inputSummary,
       outputSummary,
       step: typeof turn.run?.step === 'number' && turn.run.step > 0 ? turn.run.step : undefined,
-      children: runChildren(turn, reply),
+      children: runChildren(turn, reply, enrichment ?? undefined),
     });
   }
   return rows;
 }
 
 /** Filter trajectory rows client-side from turns' runs — no new event store. */
-export function filterTrajectoryView(rows: TrajectoryViewItem[], filter: TrajectoryFilter | null | undefined): TrajectoryViewItem[] {
-  if (!filter) return rows;
+export function filterTrajectoryView(rows: TrajectoryViewItem[] | null | undefined, filter: TrajectoryFilter | null | undefined): TrajectoryViewItem[] {
+  const list = rows ?? [];
+  if (!filter) return list;
   const query = filter.query?.trim().toLocaleLowerCase();
-  return rows.filter(row => {
+  return list.filter(row => {
     if (filter.kind && row.kind !== filter.kind) return false;
     if (filter.state && row.status !== filter.state) return false;
     if (filter.modality && row.modality !== filter.modality) return false;
     if (filter.threadId && row.threadId !== filter.threadId) return false;
     if (filter.nodeId && row.nodeId !== filter.nodeId) return false;
     if (query) {
-      const hay = [row.title, row.summary, row.inputSummary, row.outputSummary, row.statusLabel, row.modalityLabel, ...row.children.map(child => `${child.title} ${child.summary}`)]
+      const hay = [row.title, row.summary, row.inputSummary, row.outputSummary, row.statusLabel, row.modalityLabel, ...row.children.map(child => `${child.title} ${child.summary} ${child.error ?? ''}`)]
         .filter(Boolean)
         .join('\n')
         .toLocaleLowerCase();
@@ -271,13 +225,13 @@ export function filterTrajectoryView(rows: TrajectoryViewItem[], filter: Traject
   });
 }
 
-export function trajectoryFilterOptions(rows: TrajectoryViewItem[]) {
+export function trajectoryFilterOptions(rows: TrajectoryViewItem[] | null | undefined) {
   const states = new Set<string>();
   const modalities = new Set<string>();
   const kinds = new Set<TrajectoryViewItem['kind']>();
   const threads = new Set<string>();
   const nodes = new Set<string>();
-  for (const row of rows) {
+  for (const row of rows ?? []) {
     kinds.add(row.kind);
     if (row.status) states.add(row.status);
     if (row.modality) modalities.add(row.modality);
@@ -294,13 +248,43 @@ export function trajectoryFilterOptions(rows: TrajectoryViewItem[]) {
 }
 
 /** Map a run id to the trajectory row key used for focus (turn-scoped). */
-export function trajectoryKeyForRun(rows: TrajectoryViewItem[], runId: string | null | undefined) {
+export function trajectoryKeyForRun(rows: TrajectoryViewItem[] | null | undefined, runId: string | null | undefined) {
   if (!runId) return null;
-  return rows.find(row => row.runId === runId)?.key ?? null;
+  return (rows ?? []).find(row => row.runId === runId)?.key ?? null;
 }
 
 export function trajectoryFocusKey(runId: string | null | undefined) {
   return runId ? `focus-run:${runId}` : null;
+}
+
+/** True when the focused run exists in the unfiltered trajectory. */
+export function trajectoryFocusPresent(rows: TrajectoryViewItem[] | null | undefined, runId: string | null | undefined) {
+  return trajectoryKeyForRun(rows, runId) != null;
+}
+
+/**
+ * Whether the focused run is visible under the current filter.
+ * Missing focusRunId is treated as not visible (no banner).
+ */
+export function trajectoryFocusVisible(
+  rows: TrajectoryViewItem[] | null | undefined,
+  filtered: TrajectoryViewItem[] | null | undefined,
+  runId: string | null | undefined,
+) {
+  if (!runId) return false;
+  return (filtered ?? []).some(row => row.runId === runId);
+}
+
+/** Classify focus against empty / filtered / present rows for UI banners. */
+export function trajectoryFocusState(
+  rows: TrajectoryViewItem[] | null | undefined,
+  filtered: TrajectoryViewItem[] | null | undefined,
+  runId: string | null | undefined,
+): 'none' | 'missing' | 'filtered' | 'visible' {
+  if (!runId) return 'none';
+  if (!trajectoryFocusPresent(rows, runId)) return 'missing';
+  if (!trajectoryFocusVisible(rows, filtered, runId)) return 'filtered';
+  return 'visible';
 }
 
 export function runStateLabel(state: string | null | undefined) {

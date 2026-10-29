@@ -13,6 +13,7 @@ import (
 	"orafo/internal/gateway"
 	"reflect"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -35,13 +36,22 @@ type Repository struct {
 	ReadTextRevisionReceipt    TextRevisionReceiptReader
 	LoadStoryOutlineBrief      StoryOutlineBriefLoader
 	LoadFilmSource             FilmSourceLoader
+	runEvents                  *runEventBroker
+	runEventOnce               sync.Once
 }
 
-func NewRepository(pool *pgxpool.Pool) *Repository { return &Repository{Pool: pool} }
+func NewRepository(pool *pgxpool.Pool) *Repository {
+	return &Repository{Pool: pool, runEvents: newRunEventBroker()}
+}
 func marshal(v any) []byte                         { b, _ := json.Marshal(v); return b }
 func appendEvent(ctx context.Context, tx pgx.Tx, runID, kind string, payload any) error {
 	// Callers lock runtime_runs first: seq allocation is serialized per stream.
 	_, err := tx.Exec(ctx, `INSERT INTO runtime_events(event_id,run_id,seq,event_type,payload) SELECT $1,$2,COALESCE(MAX(seq),0)+1,$3,$4 FROM runtime_events WHERE run_id=$2`, uuid.NewString(), runID, kind, marshal(payload))
+	if err != nil {
+		return err
+	}
+	// Delivered after COMMIT; wakes SSE listeners in this or other processes.
+	_, err = tx.Exec(ctx, `SELECT pg_notify($1, $2)`, runtimeEventNotifyChannel, runID)
 	return err
 }
 func (r *Repository) Create(ctx context.Context, run Run) error {

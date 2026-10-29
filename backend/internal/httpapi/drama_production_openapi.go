@@ -236,5 +236,6 @@ func registerDramaProductionOpenAPI(paths, schemas domain.Row) {
 	set("/plans/{planID}/shot-candidates/{artifactID}/adoptions/{commandID}", "get", operation("Recover the original director adoption receipt", "Returns the original domain result for the same actor, plan, artifact and command even if the source later changes. It never creates another shot, Run or request.", "200", "AdoptionResult", "", []domain.Row{parameter("planID", "path", true), parameter("artifactID", "path", true), parameter("commandID", "path", true)}, nil))
 	registerCreativeTeamPreparePolicyOpenAPI(paths, schemas)
 	registerDramaTaskPlanOpenAPI(paths, schemas)
+	registerDramaCompletionOpenAPI(paths, schemas)
 	registerDramaMemoryOpenAPI(paths, schemas)
 }

@@ -153,4 +153,3 @@ export function dramaShotReviseAdoptEvidenceWarning(cites: boolean): string | nu
   if (cites) return null;
   return `采用前提示：面板软校验未同时引用 ${DRAMA_CANDIDATE_SOURCE_REF} 与 readReceiptIds。这不是服务端门禁，仍可继续采用；正式结果以实际 ${DRAMA_DIRECTOR_INPUT_READ} 为准。不扩媒体或 DAG。`;
 }
-

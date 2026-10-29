@@ -453,12 +453,22 @@ func (s *Service) Handler() http.Handler {
 			return
 		}
 		after, _ := strconv.ParseInt(r.URL.Query().Get("after"), 10, 64)
-		events, e := s.Repo.Events(r.Context(), run.ID, after)
-		if e != nil {
-			writeError(w, e)
+		if last := strings.TrimSpace(r.Header.Get("Last-Event-ID")); last != "" {
+			if n, err := strconv.ParseInt(last, 10, 64); err == nil && n >= 0 {
+				after = n
+			}
+		}
+		stream := strings.Contains(r.Header.Get("Accept"), "text/event-stream") || r.URL.Query().Get("stream") == "1"
+		if !stream {
+			events, e := s.Repo.Events(r.Context(), run.ID, after)
+			if e != nil {
+				writeError(w, e)
+				return
+			}
+			writeJSON(w, 200, map[string]any{"events": events, "after": after})
 			return
 		}
-		writeJSON(w, 200, map[string]any{"events": events, "after": after})
+		s.streamRunEvents(w, r, run.ID, after)
 	})
 	router.Get("/runs/{runID}/inputs", func(w http.ResponseWriter, r *http.Request) {
 		run, e := s.accessibleRun(r)
@@ -661,6 +671,75 @@ type CreateRunRequest struct {
 	Text                   *gateway.TextInput            `json:"text,omitempty"`
 	Speech                 *gateway.SpeechInput          `json:"speech,omitempty"`
 	Video                  *gateway.VideoInput           `json:"video,omitempty"`
+}
+
+
+func (s *Service) streamRunEvents(w http.ResponseWriter, r *http.Request, runID string, after int64) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		writeError(w, &RuntimeError{"INTERNAL_ERROR", "SSE is not supported"})
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "private, no-store")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+	w.WriteHeader(200)
+	if _, e := fmt.Fprint(w, ": connected\n\n"); e != nil {
+		return
+	}
+	flusher.Flush()
+	seq := after
+	wake, cancelWake := s.Repo.SubscribeRunEvents(runID)
+	defer cancelWake()
+	// Safety poll covers missed notifies / listener reconnect gaps; writer-side
+	// pg_notify + in-process broker wake the loop immediately on new events.
+	fallback := time.NewTicker(5 * time.Second)
+	defer fallback.Stop()
+	heartbeat := time.NewTicker(15 * time.Second)
+	defer heartbeat.Stop()
+	for {
+		run, e := s.accessibleRun(r)
+		if e != nil {
+			return
+		}
+		events, e := s.Repo.Events(r.Context(), runID, seq)
+		if e != nil {
+			return
+		}
+		for _, event := range events {
+			raw, e := json.Marshal(publicRuntimeValue(event))
+			if e != nil {
+				return
+			}
+			if _, e = fmt.Fprintf(w, "id: %d\nevent: runtime\ndata: %s\n\n", event.Seq, raw); e != nil {
+				return
+			}
+			seq = event.Seq
+		}
+		flusher.Flush()
+		if len(events) > 0 {
+			continue
+		}
+		if run.State.Terminal() {
+			if _, e := fmt.Fprint(w, "event: done\ndata: {\"reason\":\"terminal\"}\n\n"); e != nil {
+				return
+			}
+			flusher.Flush()
+			return
+		}
+		select {
+		case <-r.Context().Done():
+			return
+		case <-wake:
+		case <-fallback.C:
+		case <-heartbeat.C:
+			if _, e := fmt.Fprint(w, ": heartbeat\n\n"); e != nil {
+				return
+			}
+			flusher.Flush()
+		}
+	}
 }
 
 func (s *Service) createRun(w http.ResponseWriter, r *http.Request) {

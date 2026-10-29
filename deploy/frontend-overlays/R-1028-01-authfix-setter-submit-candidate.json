@@ -231,5 +231,11 @@
     "currentPointerWrites": 0,
     "sourceDependencyInstalls": 0
   },
-  "next": "Only sole CLI publisher may copy/seal this candidate into a future independent static window after current professional qualification. Fresh actual API/currentDigest/HTML/controller CAS must be bound there. This receipt does not authorize publication or service control."
+  "next": "Only sole CLI publisher may copy/seal this candidate into a future independent static window after current professional qualification. Fresh actual API/currentDigest/HTML/controller CAS must be bound there. This receipt does not authorize publication or service control.",
+  "independentAudit": {
+    "path": ".local/script-setter-authfix-submit-20261029/independent-source-audit.json",
+    "sha256": "799d62e230ab7ec5b6c5f6fd3b57a014d703bb8f78a9a238668d5e68f5700660",
+    "finalReadAt": "2026-10-29T11:23:05.750Z",
+    "result": "1047 source, 3 support, 224 dist raw closure; two changes only, 1045 preserved including all 3 auth; 222 nonHTML and 115 current asset mappings preserved; source/dist/FINAL pins match. Read-only offline, no main or Git action."
+  }
 }

@@ -194,6 +194,16 @@ jobs:
           mkdir -p .local/member-agent-ui
           go -C backend run ./cmd/member-agent-fixture > .local/member-agent-ui/catalog.json
           npx playwright test -c e2e/member-agent.config.ts
+      - name: Verify recipe save, completion evidence and local-only node drafts in the ordinary App
+        if: runner.os == 'Linux'
+        env:
+          ORAFO_TEAM_RECIPE_DIST: ${{ github.workspace }}/web/dist
+          ORAFO_HELP_DIST: ${{ github.workspace }}/web/dist
+        run: |
+          mkdir -p .local/team-recipe-ui
+          go -C backend run ./cmd/member-agent-fixture > .local/team-recipe-ui/catalog.json
+          npx playwright test -c e2e/team-recipe.config.ts
+          npx playwright test -c e2e/drama-completion.config.ts
       - name: Preserve failed member workspace browser receipts
         if: failure() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
@@ -315,6 +325,25 @@ jobs:
           const missing = required.filter(name => !passed.has(name));
           if (required.length < 17 || missing.length || skipped.length) throw new Error(JSON.stringify({ required: required.length, missing, skipped }));
           console.log(JSON.stringify({ requiredTopLevel: required.length, passedIncludingChildren: passed.size, skipped: 0 }));
+          NODE
+      - name: Verify story state, original completion evidence and director plan integration
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
+        run: |
+          set -o pipefail
+          go test ./internal/domain ./internal/data ./internal/drama ./internal/creativeteam ./internal/harness ./internal/httpapi -p 1 -parallel 1 -count=1 -timeout=8m -json -run '^TestStoryState|^TestDrama(Completion|StoryContext|TaskPlan|DirectorCandidatePG|DirectorInputRead|DirectorEvidenceRequiresActualCandidate)|^TestPinnedContractsParity$|^TestCatalog' | tee "$RUNNER_TEMP/orafo-team-system-tests.jsonl"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const rows = fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'orafo-team-system-tests.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
+          const files = ['internal/domain/story_state_test.go', 'internal/data/story_state_test.go', 'internal/data/story_state_archive_test.go', 'internal/harness/drama_completion_test.go', 'internal/harness/drama_completion_native_test.go', 'internal/harness/drama_story_context_test.go', 'internal/harness/drama_task_plan_director_test.go', 'internal/harness/drama_director_candidate_test.go', 'internal/harness/drama_director_candidate_pg_test.go', 'internal/httpapi/story_state_test.go', 'internal/httpapi/story_state_archive_test.go', 'internal/httpapi/drama_completion_openapi_test.go'];
+          const required = files.flatMap(file => [...fs.readFileSync(file, 'utf8').matchAll(/^func (Test\w+)\(t \*testing.T\)/gm)]).map(match => match[1]);
+          const passed = new Set(rows.filter(row => row.Test && row.Action === 'pass').map(row => row.Test));
+          const skipped = rows.filter(row => row.Action === 'skip');
+          const missing = required.filter(name => !passed.has(name));
+          if (required.length < 10 || missing.length || skipped.length) throw new Error(JSON.stringify({required: required.length, missing, skipped}));
+          console.log(JSON.stringify({requiredTopLevel: required.length, passedIncludingChildren: passed.size, skipped: 0}));
           NODE
       - name: Verify contact delivery against local test servers
         working-directory: backend
@@ -462,6 +491,21 @@ jobs:
           node e2e/message-pagination.build.mjs
           npx playwright test --config e2e/message-pagination.config.ts
           node --input-type=module -e "import fs from 'node:fs'; const log = fs.readFileSync(process.env.ORAFO_MESSAGE_PAGINATION_FIXTURE_DIR + '/go.log', 'utf8'); if (!/^ok[ \\t]+orafo\/internal\/httpapi[ \\t]+/m.test(log) || /^FAIL(?:\\s|$)/m.test(log)) throw Error('Owned message fixture Go process did not succeed');"
+      - name: Verify story-state forms against the actual Go HTTP and PostgreSQL DTO
+        working-directory: backend
+        env:
+          ORAFO_TEST_DATABASE_URL: postgres://orafo_member_ci:orafo-member-ci-fixture-only@127.0.0.1:5432/orafo_member_ci?sslmode=disable
+          ORAFO_STORY_STATE_BROWSER_TEST: '1'
+          ORAFO_STORY_STATE_BROWSER_OUTPUT: ${{ runner.temp }}/orafo-story-state-browser
+        run: go test ./internal/httpapi -p 1 -parallel 1 -count=1 -timeout=8m -run '^TestStoryStateHTTPNativeDTOAndOptionalBrowser$' -v
+      - name: Preserve story-state browser receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-state-browser-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/orafo-story-state-browser/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Preserve isolated message pagination browser receipts
         if: always()
         uses: actions/upload-artifact@v4

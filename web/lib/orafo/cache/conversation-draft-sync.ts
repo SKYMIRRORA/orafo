@@ -1,6 +1,6 @@
 import { TEXT_ONLY_DRAFT, type ConversationDraftManifest } from '../conversation-draft-source';
 import type { LocalConversationDraftStore, LocalDraftSnapshot, LocalDraftSubmission } from '../local-conversation-draft';
-import { getSessionScope } from '../session-scope';
+import { getSessionScope, onSessionScope } from '../session-scope';
 import { disabledInputDraftSnapshot, inputDraftStatusLabel, type DraftProvenance, type InputDraftClient, type InputDraftSnapshot } from './input-draft';
 
 /** A digest binds the complete ordered source manifest without truncating it to
@@ -30,8 +30,9 @@ export class ConversationDraftSyncBridge {
   private knownRevision: string | null = null;
   private metadataError: string | null = null;
   private readonly sessionGeneration = getSessionScope().generation;
+  private readonly sessionIdentity = getSessionScope().identity;
   private snapshot: SyncedDraftSnapshot;
-  constructor(readonly local: LocalConversationDraftStore, readonly remote: InputDraftClient | null, private readonly enabled: boolean) { this.snapshot = this.build(); }
+  constructor(readonly local: LocalConversationDraftStore, readonly remote: InputDraftClient | null, private readonly enabled: boolean, private readonly localOnly = false) { this.snapshot = this.build(); }
   get scope() { return this.local.scope; }
   getState = () => this.snapshot;
   getSnapshot = () => this.snapshot.snapshot;
@@ -41,17 +42,31 @@ export class ConversationDraftSyncBridge {
     if (!this.stop.length) {
       this.stop.push(this.local.subscribe(this.changed));
       if (this.remote) this.stop.push(this.remote.subscribe(this.changed));
+      else if (this.localOnly) this.stop.push(onSessionScope(this.changed));
     }
     this.changed();
   };
   dispose = () => { this.active = false; this.sequence++; this.metadataPending = false; this.initialized = false; this.stop.splice(0).forEach(stop => stop()); };
   private remoteSnapshot() { return this.remote?.getSnapshot() ?? disabledInputDraftSnapshot; }
-  private hidden(server = this.remoteSnapshot()) { return !this.enabled || ['loading', 'disabled', 'restricted'].includes(server.status) || !this.initialized && server.status === 'error'; }
+  private localSessionActive() {
+    const current = getSessionScope();
+    return this.enabled && current.phase === 'active' && current.generation === this.sessionGeneration && !!this.sessionIdentity && current.identity === this.sessionIdentity;
+  }
+  private hidden(server = this.remoteSnapshot()) {
+    if (this.localOnly && !this.remote) return !this.localSessionActive();
+    return !this.enabled || ['loading', 'disabled', 'restricted'].includes(server.status) || !this.initialized && server.status === 'error';
+  }
   private conflict(server = this.remoteSnapshot()) {
     const local = this.local.getSnapshot();
     return !this.metadataPending && !!local.text && !!server.draft && server.draft.text !== local.text && server.text !== local.text && this.chosenRevision !== server.draft.revision && this.knownRevision !== server.draft.revision;
   }
   private build(): SyncedDraftSnapshot {
+    if (this.localOnly && !this.remote && this.localSessionActive()) {
+      const local = this.local.getSnapshot();
+      // A verified local input is editable before its node exists remotely.
+      // It grants neither a server-save receipt nor permission to submit work.
+      return { snapshot: local, server: { ...disabledInputDraftSnapshot, text: local.text, status: local.saved ? 'local' : 'error', storageReady: local.saved, dirty: !!local.text, error: local.error, canEdit: true, canSubmit: false, refresh: this.refresh, chooseLocal: this.chooseLocal, chooseRemote: this.chooseRemote } };
+    }
     const local = this.local.getSnapshot(), server = this.remoteSnapshot(), hidden = this.hidden(server), conflict = this.conflict(server);
     const canSubmit = !hidden && !conflict && !this.metadataPending && !this.metadataError && server.canSubmit;
     const error = this.metadataError || (!canSubmit ? server.error || (conflict ? '本机与服务器各有一份草稿，请明确选择后继续。' : this.metadataPending ? '正在核对草稿来源。' : inputDraftStatusLabel(server.status) || '正在核对当前账号和草稿来源。') : null);

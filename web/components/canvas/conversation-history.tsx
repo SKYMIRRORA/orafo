@@ -5,7 +5,10 @@ import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
 import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
-import { buildTrajectoryView, filterTrajectoryView, modalityLabel, runStateLabel, trajectoryFilterOptions, type TrajectoryFilter } from '@/lib/orafo/node-conversation-views';
+import { buildTrajectoryView, filterTrajectoryView, modalityLabel, runStateLabel, trajectoryFilterOptions, type TrajectoryEnrichment, type TrajectoryFilter,
+  trajectoryFocusState} from '@/lib/orafo/node-conversation-views';
+import { fetchRunAttempts, fetchRunEvents, mergeTrajectoryEvents, subscribeRunEvents } from '@/lib/orafo/node-trajectory-harness';
+import { TERMINAL_STATES } from '@/lib/orafo/runtime';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from './conversation-draft-status';
 import './conversation-history.css';
 
@@ -138,7 +141,12 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
  onFocusRun?: (runId: string | null) => void;
  onShowChat?: (runId: string) => void;
 }) {
- const rows = buildTrajectoryView(turns);
+ const [enrichment, setEnrichment] = useState<TrajectoryEnrichment>({});
+ const [enrichStatus, setEnrichStatus] = useState<Record<string, 'loading' | 'ready' | 'error'>>({});
+ const [liveStatus, setLiveStatus] = useState<Record<string, 'connecting' | 'open' | 'reconnecting' | 'closed'>>({});
+ const enrichmentRef = useRef(enrichment);
+ enrichmentRef.current = enrichment;
+ const rows = buildTrajectoryView(turns, enrichment);
  const options = trajectoryFilterOptions(rows);
  const [filter, setFilter] = useState<TrajectoryFilter>({});
  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
@@ -154,7 +162,89 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
   const match = rows.find(row => row.runId === focusRunId);
   if (match) setExpanded(prev => (prev[match.key] ? prev : { ...prev, [match.key]: true }));
  }, [focusRunId, rowKeys]);
+
+ const loadEnrichment = (runId: string, force = false) => {
+  if (!runId || (!force && (enrichStatus[runId] === 'loading' || enrichStatus[runId] === 'ready'))) return;
+  setEnrichStatus(prev => ({ ...prev, [runId]: 'loading' }));
+  void Promise.allSettled([fetchRunAttempts(runId), fetchRunEvents(runId)]).then(([attemptsResult, eventsResult]) => {
+   const attempts = attemptsResult.status === 'fulfilled' ? attemptsResult.value : [];
+   const events = eventsResult.status === 'fulfilled' ? eventsResult.value : [];
+   setEnrichment(prev => ({
+    attemptsByRunId: { ...(prev.attemptsByRunId ?? {}), [runId]: attempts },
+    eventsByRunId: {
+     ...(prev.eventsByRunId ?? {}),
+     [runId]: mergeTrajectoryEvents(prev.eventsByRunId?.[runId] ?? [], events),
+    },
+   }));
+   setEnrichStatus(prev => ({
+    ...prev,
+    [runId]: attemptsResult.status === 'rejected' && eventsResult.status === 'rejected' ? 'error' : 'ready',
+   }));
+  });
+ };
+
+ const expandedOpen = Object.keys(expanded).filter(key => expanded[key]).join('|');
+ useEffect(() => {
+  for (const row of rows) {
+   if (!row.runId || row.kind !== 'run') continue;
+   if (!(expanded[row.key] || (focusRunId && row.runId === focusRunId))) continue;
+   loadEnrichment(row.runId);
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: open rows + focus only
+ }, [rowKeys, expandedOpen, focusRunId]);
+
+ const liveRunKey = rows
+  .filter(row => {
+   if (!row.runId || row.kind !== 'run') return false;
+   const inFlight = !!row.status && !(TERMINAL_STATES as readonly string[]).includes(row.status);
+   const open = !!expanded[row.key] || (!!focusRunId && row.runId === focusRunId);
+   return inFlight || open;
+  })
+  .map(row => row.runId!)
+  .sort()
+  .join('|');
+
+ useEffect(() => {
+  if (!liveRunKey) return;
+  const runIds = liveRunKey.split('|').filter(Boolean);
+  const stops: Array<() => void> = [];
+  for (const runId of runIds) {
+   loadEnrichment(runId);
+   const after = enrichmentRef.current.eventsByRunId?.[runId]?.at(-1)?.seq ?? 0;
+   const stop = subscribeRunEvents(runId, {
+    after,
+    onStatus: status => setLiveStatus(prev => (prev[runId] === status ? prev : { ...prev, [runId]: status })),
+    onEvents: batch => {
+     setEnrichment(prev => ({
+      ...prev,
+      eventsByRunId: {
+       ...(prev.eventsByRunId ?? {}),
+       [runId]: mergeTrajectoryEvents(prev.eventsByRunId?.[runId] ?? [], batch),
+      },
+     }));
+     setEnrichStatus(prev => (prev[runId] === 'ready' ? prev : { ...prev, [runId]: 'ready' }));
+     if (batch.some(event => event.eventType.startsWith('attempt.') || event.eventType.startsWith('tool.') || event.eventType.startsWith('step.') || event.eventType.startsWith('run.'))) {
+      void fetchRunAttempts(runId).then(attempts => {
+       setEnrichment(prev => ({
+        ...prev,
+        attemptsByRunId: { ...(prev.attemptsByRunId ?? {}), [runId]: attempts },
+       }));
+      }).catch(() => undefined);
+     }
+    },
+   });
+   stops.push(stop);
+  }
+  return () => { for (const stop of stops) stop(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribe set membership only
+ }, [liveRunKey]);
+
  const hasFilters = !!(filter.state || filter.modality || filter.kind || filter.query?.trim() || filter.nodeId || filter.threadId);
+ const focusState = trajectoryFocusState(rows, filtered, focusRunId);
+ useEffect(() => {
+  if (focusState !== 'missing' || !focusRunId) return;
+  onFocusRun?.(null);
+ }, [focusState, focusRunId, onFocusRun]);
  const setPart = (part: Partial<TrajectoryFilter>) => setFilter(prev => ({ ...prev, ...part }));
  return <div className="node-trajectory-panel">
   {rows.length > 0 && <div className="node-trajectory-filters" aria-label="节点记录筛选">
@@ -163,9 +253,11 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
    <label className="node-trajectory-filter"><span>类型</span><select aria-label="按类型筛选" value={filter.kind ?? ''} onChange={event => setPart({ kind: (event.target.value || undefined) as TrajectoryFilter['kind'] })}><option value="">全部类型</option>{options.kinds.map(kind => <option key={kind} value={kind}>{kind === 'run' ? '运行' : kind === 'notice' ? '提示' : '旧版'}</option>)}</select></label>
    {options.nodes.length > 1 && <label className="node-trajectory-filter"><span>节点</span><select aria-label="按节点筛选" value={filter.nodeId ?? ''} onChange={event => setPart({ nodeId: event.target.value || undefined })}><option value="">全部节点</option>{options.nodes.map(nodeId => <option key={nodeId} value={nodeId}>{nodeId.slice(0, 8)}</option>)}</select></label>}
    {options.threads.length > 1 && <label className="node-trajectory-filter"><span>话题</span><select aria-label="按话题筛选" value={filter.threadId ?? ''} onChange={event => setPart({ threadId: event.target.value || undefined })}><option value="">全部话题</option>{options.threads.map(threadId => <option key={threadId} value={threadId}>{threadId.slice(0, 8)}</option>)}</select></label>}
-   <label className="node-trajectory-filter is-search"><span>搜索</span><input type="search" aria-label="搜索节点记录" placeholder="步骤、输入输出、原因" value={filter.query ?? ''} onChange={event => setPart({ query: event.target.value })} /></label>
+   <label className="node-trajectory-filter is-search"><span>搜索</span><input type="search" aria-label="搜索节点记录" placeholder="步骤、工具、输入输出、原因" value={filter.query ?? ''} onChange={event => setPart({ query: event.target.value })} /></label>
    {hasFilters && <button type="button" className="node-trajectory-filter-clear" onClick={() => setFilter({})}>清除筛选</button>}
   </div>}
+  {focusState === 'filtered' && <p className="node-trajectory-focus-note" role="status">焦点运行被当前筛选隐藏。<button type="button" className="node-trajectory-filter-clear" onClick={() => setFilter({})}>清除筛选</button></p>}
+  {focusState === 'missing' && <p className="node-trajectory-focus-note" role="status">焦点运行不在本话题轨迹中。</p>}
   {!rows.length ? <p className="node-trajectory-empty" role="status">本话题暂无节点运行记录。发送后，步骤会按轨迹列在这里。</p>
    : !filtered.length ? <p className="node-trajectory-empty" role="status">没有匹配当前筛选的节点记录。</p>
    : <div className="node-trajectory-list" role="list" aria-label="节点记录">
@@ -173,9 +265,13 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
    const focused = !!(focusRunId && row.runId && row.runId === focusRunId);
    const open = !!expanded[row.key] || focused;
    const childCount = row.children.length;
+   const status = row.runId ? enrichStatus[row.runId] : undefined;
    return <article key={row.key} role="listitem" className={`node-trajectory-row${focused ? ' is-focused' : ''}${open ? ' is-expanded' : ''}`} data-trajectory-key={row.key} ref={focused ? (node => { focusRef.current = node; }) : undefined}>
     <button type="button" className="node-trajectory-main" aria-pressed={focused} onClick={() => {
-     if (row.runId) onFocusRun?.(row.runId);
+     if (row.runId) {
+      onFocusRun?.(row.runId);
+      loadEnrichment(row.runId);
+     }
      setExpanded(prev => ({ ...prev, [row.key]: !open }));
     }}>
      <div className="node-trajectory-copy">
@@ -188,6 +284,7 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
        {typeof row.step === 'number' && <span>步骤 {row.step}</span>}
        <time dateTime={row.createdAt}>{formatTrajectoryTime(row.createdAt)}</time>
        {childCount > 0 && <span className="node-trajectory-child-count">{open ? '收起' : '展开'} {childCount} 项</span>}
+       {row.runId && liveStatus[row.runId] && liveStatus[row.runId] !== 'closed' && <span data-live={liveStatus[row.runId]} className="node-trajectory-live" aria-label="实时事件流">live {liveStatus[row.runId]}</span>}
       </div>
      </div>
     </button>
@@ -195,8 +292,11 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
      {row.runId && onShowChat && <button type="button" className="node-trajectory-chat" onClick={() => onShowChat(row.runId!)}>对话</button>}
      {row.runId && onReadRun && <button type="button" className="node-trajectory-proof" onClick={() => { void Promise.resolve(onReadRun(row.runId!)).catch(() => undefined); }}>查看证明</button>}
     </div>
-    {open && childCount > 0 && <ul className="node-trajectory-children" aria-label="步骤与工具轨迹">
-     {row.children.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}</li>)}
+    {open && (childCount > 0 || status === 'loading' || status === 'error') && <ul className="node-trajectory-children" aria-label="步骤与工具轨迹">
+     {row.children.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.latencyLabel && <em data-latency="">{child.latencyLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}
+     {status === 'loading' && <li data-child-kind="event"><strong>正在读取尝试与事件</strong><span>折叠原运行的 attempts / events</span></li>}
+     {status === 'error' && childCount === 0 && <li data-child-kind="event"><strong>补充轨迹暂不可读</strong><span>已保留页面上的字段摘要；可稍后展开重试</span></li>}
+     {row.runId && (liveStatus[row.runId] === 'connecting' || liveStatus[row.runId] === 'reconnecting') && <li data-child-kind="event" data-live={liveStatus[row.runId]}><strong>连接实时事件流</strong><span>GET /runtime/runs/.../events SSE</span></li>}
     </ul>}
    </article>;
   })}

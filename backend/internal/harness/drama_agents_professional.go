@@ -228,6 +228,21 @@ func dramaTaskSourceResourcesTx(ctx context.Context, tx pgx.Tx, scope Scope, tar
 	err = tx.QueryRow(ctx, `SELECT document FROM script_documents WHERE entity_id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND branch_id::text=$4 FOR SHARE`, target, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&document)
 	if err == nil {
 		data["scriptDocumentJson"] = string(document)
+		var doc domain.ScriptDocument
+		if err = json.Unmarshal(document, &doc); err != nil {
+			return frozen, nil, err
+		}
+		var scriptID string
+		if err = tx.QueryRow(ctx, `SELECT id::text FROM script_documents WHERE entity_id::text=$1 AND workspace_id::text=$2 AND project_id::text=$3 AND branch_id::text=$4`, target, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&scriptID); err != nil {
+			return frozen, nil, err
+		}
+		storyContext, contextErr := dramaStoryContextTx(ctx, tx, scope, doc, scriptID)
+		if contextErr != nil {
+			return frozen, nil, contextErr
+		}
+		if storyContext != nil {
+			data["storyStateContext"] = storyContext
+		}
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return frozen, nil, err
 	}

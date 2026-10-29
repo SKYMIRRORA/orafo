@@ -3,6 +3,7 @@ package harness
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http/httptest"
 	"strconv"
 	"strings"
@@ -173,11 +174,23 @@ func TestNodeConversationLateSettledResultSurvivesTargetRemoval(t *testing.T) {
 	if err = a.Repo.Settle(ctx, attempt); err != nil {
 		t.Fatal("late real Settle", err)
 	}
-	// Finalization cannot apply to the deleted target, but its real settled
-	// output remains on the same Run for authorized read-only recovery.
+	// This attempt has already settled. The durable loop must reject a second
+	// finalization before interpreting tools, while retaining its original
+	// output for authorized read-only recovery even after target removal.
 	step, err := a.finalize(ctx, run, attempt)
+	var receiptErr *RuntimeError
+	if !errors.As(err, &receiptErr) || receiptErr.Code != "AGENT_RECEIPT_CONFLICT" || step.Outcome != "" {
+		t.Fatal("settled attempt accepted repeated finalization", step, err)
+	}
+	saved, err := a.Repo.Attempt(ctx, attempt.OperationID)
+	if err != nil || saved.Status != "succeeded" || saved.Result.Text != attempt.Result.Text {
+		t.Fatal("repeated finalization changed the original settled receipt", saved, err)
+	}
+	// Recovery uses the public activity entry point, whose current target
+	// guard must still block execution without replaying the settled operation.
+	step, err = a.ExecuteStep(ctx, StepInput{RunID: id, Step: attempt.Step})
 	if err != nil || step.Outcome != "blocked" {
-		t.Fatal("deleted target accepted late mutation", step, err)
+		t.Fatal("deleted target accepted recovered execution", step, err)
 	}
 	w = personalHTTP(t, s, "GET", "/node-conversations/"+c.ID+"/turns/by-run/"+id, nil, "")
 	var original struct {

@@ -39,7 +39,7 @@ describe("ordinary drama rework panel", () => {
     for (const value of ["本次冻结团队", "林墨&lt;script&gt;私有&lt;/script&gt;", "合同修订 2", "episode_writer v3", "short_drama v4", "4,000", "600 秒", "131,072", "original-gateway", "准备不派发模型"]) expect(html).toContain(value);
     expect(html).not.toContain("不得渲染的私有专业提示词"); expect(html).not.toContain("<script>"); expect(html).not.toContain("4,096"); expect(html).toContain("overflow-wrap:anywhere");
   });
-  
+
   it("shows frozen candidate-source summary and input.read guidance for shot.revise prepare", () => {
     const artifactId = id(2);
     const digest = "c".repeat(64);
@@ -54,20 +54,62 @@ describe("ordinary drama rework panel", () => {
         budget: dramaBudget,
         limits: dramaLimits,
       },
-      resources: [{ inputRefId: "candidate-source", kind: "production_artifact", id: artifactId, revision: 1, digest, data: {} }],
+      resources: [
+        { inputRefId: "candidate-source", kind: "production_artifact", id: artifactId, revision: 1, digest, data: {} },
+        { inputRefId: "script-source", kind: "script", id: id(9), revision: 1, digest: sha, data: {} },
+      ],
       frozen: { objectId: id(5), objectRevision: 1 },
     } as unknown as DramaPrepared;
     const html = renderToStaticMarkup(createElement(DramaExecutionSummary, { prepared }));
-    for (const value of ["先验 candidate-source", "冻结候选 " + artifactId, "digest " + digest.slice(0, 12), "production_artifact", "drama.director.input.read", "candidate-source", "不是证据", "不扩媒体"]) expect(html).toContain(value);
+    for (const value of ["先验 candidate-source", "冻结候选 " + artifactId, "digest " + digest.slice(0, 12), "production_artifact", "drama.director.input.read", "candidate-source", "不是证据", "不扩媒体", "script-source-input-read-guidance", "drama.script.revision.read"]) expect(html).toContain(value);
     expect(html).not.toContain("回执未附资源明细");
     const missing = { ...prepared, resources: [] } as unknown as DramaPrepared;
     const missingHtml = renderToStaticMarkup(createElement(DramaExecutionSummary, { prepared: missing }));
     expect(missingHtml).toContain("回执未附资源明细");
     expect(missingHtml).toContain("drama.director.input.read");
-    const planOnly = { ...prepared, request: { ...prepared.request, taskType: "shot.plan", candidateArtifactId: undefined } } as unknown as DramaPrepared;
+    const planOnly = { ...prepared, request: { ...prepared.request, taskType: "shot.plan", candidateArtifactId: undefined }, resources: [{ inputRefId: "script-source", kind: "script", id: id(9), revision: 1, digest: sha, data: {} }] } as unknown as DramaPrepared;
     const planHtml = renderToStaticMarkup(createElement(DramaExecutionSummary, { prepared: planOnly }));
     expect(planHtml).not.toContain("先验 candidate-source");
     expect(planHtml).not.toContain("drama.director.input.read");
+    expect(planHtml).toContain("script-source-input-read-guidance");
+    expect(planHtml).toContain("drama.script.revision.read");
+    expect(planHtml).toContain("script-source");
+    expect(planHtml).toContain("不是证据");
+  });
+
+  it("guides episode.draft / episode.revise prepare receipts to actually read script-source", () => {
+    for (const taskType of ["episode.draft", "episode.revise"] as const) {
+      const prepared = {
+        commandId: id(31),
+        roleId: "episode_writer",
+        configurationId: "original-gateway",
+        inputDigest: sha,
+        request: { taskType, budget: dramaBudget, limits: dramaLimits },
+        resources: [{ inputRefId: "script-source", kind: "script", id: id(9), revision: 1, digest: sha, data: {} }],
+        frozen: { objectId: id(5), objectRevision: 1 },
+      } as unknown as DramaPrepared;
+      const html = renderToStaticMarkup(createElement(DramaExecutionSummary, { prepared }));
+      expect(html).toContain("script-source-input-read-guidance");
+      expect(html).toContain("drama.script.revision.read");
+      expect(html).toContain("script-source");
+      expect(html).not.toContain("先验 candidate-source");
+    }
+  });
+
+  it("guides professional prepare receipts to actually read professional sources", () => {
+    const prepared = {
+      commandId: id(31),
+      roleId: "episode_writer",
+      configurationId: "original-gateway",
+      inputDigest: sha,
+      request: { taskType: "professional.episode_writer", budget: dramaBudget, limits: dramaLimits },
+      frozen: { objectId: id(5), objectRevision: 1 },
+    } as unknown as DramaPrepared;
+    const html = renderToStaticMarkup(createElement(DramaExecutionSummary, { prepared }));
+    expect(html).toContain("professional-input-read-guidance");
+    expect(html).toContain("drama.professional.input.read");
+    expect(html).toContain("professional-source");
+    expect(html).not.toContain("script-source-input-read-guidance");
   });
   it("soft-checks shot.revise result evidence on the director candidate preview", () => {
     const candidate = { generation: 2, expectedDocumentRevision: 7, shots: [{ shotId: "local-1", proposalId: id(51), title: "封口特写", description: "停顿", durationSeconds: 4 }], payload: { kind: "shot_plan", shots: [{ shotId: "local-1", executionBlockers: [] }], openDecisions: [], evidence: { sourceRefIds: ["candidate-source"], readReceiptIds: ["read-shot-1"] } }, blockers: [], adoption: null } as unknown as DramaShotCandidate;

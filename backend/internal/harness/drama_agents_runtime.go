@@ -91,7 +91,7 @@ func compileDramaAgentPromptWithKnowledge(run Run, binding DramaTaskBinding, his
 			}
 		}
 	}
-	system := professional + "\n" + policy
+	system := professional + "\n" + policy + dramaStoryContextInstructions(binding)
 	resources := []map[string]any{}
 	for _, source := range binding.Resources {
 		resources = append(resources, map[string]any{"inputRefId": source.InputRefID, "kind": source.Kind, "id": source.ID, "revision": source.Revision, "digest": source.Digest})
