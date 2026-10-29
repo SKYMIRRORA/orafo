@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T12:11:46.309Z",
+  "updatedAt": "2026-10-29T14:03:08.753Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2920,6 +2920,21 @@
         "required": true
       },
       "nextAction": "按页面设计审计64项剩余P1后P2逐项红绿：G01/G02/G05导航反馈、C12剧本内查找、W05/W07/W10/W11/W14、E05/E09等＋32组总交接；每项同次登记台账并实际提交推送双ref回读。共享部署/迁移/付费模型/支付渠道/视觉认可与另一实体ACK按原门，费用/采用/unknown原ID不改。"
+    },
+    {
+      "id": "project-toolbar-c2-layout",
+      "requirement": "R-1026-05",
+      "state": "active",
+      "owner": "项目工具栏C2隔离窄修",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/project-toolbar-c2-20261029",
+      "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+      "nextAction": "固定C2e91两产品源局部修，qualified父raw4857保4855，sourceffa660/delivery226(b4009f)保223旧路径；实际最终构建2898/27.80s与同7case绿25.154325s/0retry、69项独核通过，原7红/中间版均保留。仅正常推任务ref后精确回读，给soleCLI/source integrator独立合C2及fresh兼容发布；master source hold仍不推，未实际部署/用户视觉或另一机ACK。0原父/mainWIP/服务/SQL/模型/账号/费用/采用/unknown改变，不带WIPbilling语义或覆盖R08封技术包。",
+      "updatedAt": "2026-10-29T14:03:08.753Z",
+      "requiredReceivers": [
+        "current",
+        "DESKTOP-N1GVQUH"
+      ]
     }
   ]
 }

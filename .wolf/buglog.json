@@ -26928,6 +26928,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T12:11:46.309Z"
+    },
+    {
+      "id": "project-toolbar-c2-text-hitarea-20261029",
+      "timestamp": "2026-10-29T13:32:41.772Z",
+      "error_message": "C2 1280px project toolbar import label extends14.5px beyond its44px button and desktop search collapses to zero width; temporary mainWIP long billing label additionally overlaps archive tab27.825px",
+      "file": "web/components/studio-shell.css; web/components/studio-topbar.tsx",
+      "root_cause": "Shrinking middle toolbar retains intrinsic tab width; actions width pressure and generic direct-button32px versus import min44px constrain a text button. MainWIP longer billing label differs from C2 and increases pressure.",
+      "fix": "Projects-only class/width/reflow; mobile New in title row. Qualified-parent4857 raw preserved except2 LF sources. Final layer Vite2898/27.80s exit0 and actual226-file delivery7PASS/0skip/0retry25.154325s; keyboard/import/hit/search strict fixture and1280/short/320 images verified. Parent223 protected paths unchanged, master held, no actual publication.",
+      "tags": [
+        "R-1026-05",
+        "toolbar",
+        "C2"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:00:18.539Z"
+    },
+    {
+      "id": "project-toolbar-build-missing-zod-20261029",
+      "timestamp": "2026-10-29T13:32:41.772Z",
+      "error_message": "Initial isolated toolbar build cannot resolve zod/package.json in shared dependencies",
+      "file": ".local/project-toolbar/build.mjs",
+      "root_cause": "Existing dependency tree omits Zod package; lockfile pins4.6.7.",
+      "fix": "Bind the already-owned matching4.6.7 dependency overlay via build-only alias, preserve initial failure logs, install nothing. Baseline and candidate full builds subsequently passed.",
+      "tags": [
+        "R-1026-05",
+        "isolated-build",
+        "dependency"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T13:32:41.772Z"
+    },
+    {
+      "id": "project-toolbar-patch-replay-crlf-20261029",
+      "timestamp": "2026-10-29T14:00:18.540Z",
+      "error_message": "Private patch replay raw hashes differed while LF content matched",
+      "file": ".local/project-toolbar/seal-layer.mjs",
+      "root_cause": "Private git apply inherited core.autocrlf and projected CRLF against qualified LF contract.",
+      "fix": "Retain first replay; new private replay uses per-command core.autocrlf=false/core.eol=lf and both after pins match. Existing copied dist verified, not overwritten; no global, parent or product change.",
+      "tags": [
+        "R-1026-05",
+        "raw-source",
+        "metadata-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:00:18.540Z"
     }
   ]
 }

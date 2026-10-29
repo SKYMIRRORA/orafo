@@ -1,3 +1,7 @@
+- [2026-10-29 R05 exact layer] Managed CRLF is not qualified-parent raw equality:1033 Web files differed only by EOL. Copy parent4857 raw and replace only2 LF sources; private patch replay needs per-command core.autocrlf=false/core.eol=lf. Preserve old resource paths and aliases; derive226/119 from actual union, not208+16. Check true controls/hit/text, desktop search and keyboard, not only document overflow.
+
+- [2026-10-29 R05] 2026-10-29 R-1026-05项目工具栏补验：临时mainWIP1280归档tab/导入27.825px盒子重叠；固定C2e91真实App 1280盒子重叠0，但导入44px按钮文字超右14.5px、搜索输入宽0，已保原红。WIP BillingCenter长支付未开通label与C2短积分加油包为实际来源差异，五布局文件同源不冒全渲染输入相同。隔离project-toolbar-c2-20261029仅2产品源projects专属class+局部CSS宽约束/重排，原handlers/DTO/颜色字体不改；两完整包build28.56/20.26秒exit0，7尺寸最终同suite红绿待CLI释放CPU，master推送冻结/0actual。详R05固定交接最上节与private preliminary.json。
+
 - [2026-10-29 R01 auth+submit union] Later disjoint auth fixes must be preserved by basing the new static candidate on the current sealed1047 source, then replay only final two submit raw pins. Current223 files means222 nonHTML/115assets; old114 belongs previous release. Recipe support is copied raw; package exports can block package.json resolution, so read metadata only from the sealed dependency overlay. Offline type/build and immutable source/dist closure do not authorize main HTTP or publication.
 
 ---
