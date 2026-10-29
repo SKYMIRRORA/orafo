@@ -128,3 +128,7 @@ JSON按原id和共同祖先a8b5合并，所有incoming任务保留，D-MEMBER来
 本段日志为.local/member-agent-ui/ui-main-merge-{build,web-tests.json,browser,studio,features-build,docs,features,plan,data}.log（Web JSON实际后缀为web-tests.json），归此新组合，不挪用旧4861、原r6真实PG或c8f19兼容5App当新结果。c8f19封包仍由C62八源和旧585f父字节固定，未因main样式拆分或143重封，prepared不当future actual；主站live/141+兼容发布、用户视觉、商业及实体ACK仍由原方分验。
 
 最后fresh发现69c4aaab只新增R02三份文档收据，正常合入并保其完整nextAction/deliveryCommit；runtime/UI/e2e未变，c647同源5062/7App结果不挪给不同代码。第一次fresh因schannel握手短暂失败，重试已成功，未force或冒失败为成功。
+
+## 2026-10-29 主线实际交付回读
+
+同源合包C=`c6470b954cd0483901f666aa9eaa1986bf9e953f`；随后正常保69纯文档到D=`86a369c232a2b718b792772bfbbfa26238613406`，runtime/UI/e2e逐字不变。已normal atomic push GitHub master与`refs/heads/codex/team-agent-studio-20261028`，两ref ls-remote精确同D。原C62、D337任务分支时点和旧c8f19封包原SHA都保留，不倒写其当时已合main。此后纯记录沿正常历史，不自引未来SHA。新准确CI当前未核，本机gh不可用且上游账户启动限制原记录保留，不借旧绿。主站仍唯一CLI固定源/原维护后fresh141+窗口，本任务0shared写；源码已交不当actual、用户视觉、商业品质或另一实体ACK。

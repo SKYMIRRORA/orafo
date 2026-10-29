@@ -1734,3 +1734,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29 12:40 SGT | R-1028-08 UI继续，两目录和成员工作台/顶部保存/窄屏导航及焦点 | 8UI源+严格App | 4861Web/3原skip、type/build/Studio与5App及三宽视觉通过，用户认可和shared另验 | ~n/a |
 
 | 2026-10-29 12:52 SGT | R08正常合fresh36主线，保7UI/全局拆分/两项新权限App和同号文档 | R08 UI+main36 | 5062Web/3原skip、type2874/build/Studio及7严格App/三宽真图过；shared另窗 | ~n/a |
+
+| 2026-10-29 12:55 SGT | R08新版UI已normal atomic合main/任务ref并双ref精确回读86a369c232a2b718b792772bfbbfa26238613406 | c647同源UI与69文档 | 5062Web/7App及三宽通过，actual仍soleCLI独立窗 | ~n/a |
