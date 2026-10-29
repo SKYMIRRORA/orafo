@@ -60,7 +60,7 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; managedMessages?: unknown[]; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor' | 'viewer'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; managedMessages?: unknown[]; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
   await mkdir(evidence, { recursive: true });
   const snapshot = options.snapshot ? structuredClone(options.snapshot) : projectFixture();
   options.mutateSnapshot?.(snapshot);

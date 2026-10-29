@@ -181,6 +181,8 @@ describe("speech runs", () => {
 
 describe("video request helpers", () => {
   it("keeps MiniMax-H3 inside 4 to 15 seconds and the ratios it accepts", () => {
+    expect(videoControls("16:9", 7, "MiniMax-Hailuo-2.3")).toMatchObject({ durationSeconds: 6, resolution: "768P", ratio: "adaptive", adjustedDuration: true, adjustedRatio: true });
+    expect(videoControls("adaptive", 10, "MiniMax-Hailuo-02")).toMatchObject({ durationSeconds: 10, ratio: "adaptive", adjustedDuration: false, adjustedRatio: false });
     expect(videoControls("16:9", 5, "MiniMax-H3")).toEqual({ durationSeconds: 5, resolution: "768P", ratio: "16:9", adjustedRatio: false, adjustedDuration: false });
     expect(videoControls("2.35:1", 2, "MiniMax-H3")).toMatchObject({ durationSeconds: 4, ratio: "16:9", adjustedRatio: true, adjustedDuration: true });
     expect(videoControls("9:16", 30, "MiniMax-H3-Max")).toMatchObject({ durationSeconds: 5, ratio: "9:16", adjustedDuration: true });

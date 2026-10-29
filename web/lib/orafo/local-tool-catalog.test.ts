@@ -11,13 +11,13 @@ describe("local tool project preparation", () => {
     }
     expect(getLocalTool("video-smoothing")?.tags).toContain("视频处理");
     expect(getLocalTool("service-audio")?.tags).toContain("声音");
-    expect(LOCAL_TOOLS.filter(tool => !tool.disabledReason)).toHaveLength(12);
+    expect(LOCAL_TOOLS.filter(tool => !tool.disabledReason)).toHaveLength(13);
   });
 
   it("routes source-bound tools to dedicated forms instead of generic project preparation", () => {
-    expect(new Set(LOCAL_TOOLS.map(tool => tool.id)).size).toBe(12);
+    expect(new Set(LOCAL_TOOLS.map(tool => tool.id)).size).toBe(13);
     expect(LOCAL_TOOLS.filter(tool => !tool.requiresDedicatedFlow)).toHaveLength(8);
-    for (const id of ["video-smoothing", "video-upscaler", "characters", "ugc-lipsync"]) {
+    for (const id of ["video-smoothing", "video-upscaler", "characters", "ugc-lipsync", "layer-animation"]) {
       const tool = getLocalTool(id)!;
       expect(tool.disabledReason).toBeUndefined();
       expect(tool.requiresDedicatedFlow).toBe(true);

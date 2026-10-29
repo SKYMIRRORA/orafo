@@ -59,6 +59,15 @@ func TestQuotePreviewMatchesProviderHold(t *testing.T) {
 	}
 }
 
+func TestQuotePreviewCarriesActualCatalogVersions(t *testing.T) {
+	g := &gateway.Gateway{Video: gateway.Channel{Endpoint: "https://example.invalid", Model: "MiniMax-Hailuo-2.3", APIKey: "fixture"}, VideoProtocol: "minimax-hailuo", Image: gateway.Channel{Model: "image-01"}}
+	video := QuoteItem{Modality: "video", Model: "MiniMax-Hailuo-2.3", Calls: 1, DurationSeconds: 6, Resolution: "768P"}
+	one, err := QuotePreview(g, []QuoteItem{video})
+	if err != nil || one.Version != "hailuo-video-list-2026-10-29" || one.Credits != 2000 { t.Fatalf("actual version lost: %+v %v", one, err) }
+	mixed, err := QuotePreview(g, []QuoteItem{video, {Modality: "image", Calls: 1}})
+	if err != nil || mixed.Version != pricelist.Version+"+hailuo-video-list-2026-10-29" || mixed.Credits != 2025 { t.Fatalf("mixed version lost: %+v %v", mixed, err) }
+}
+
 func errorAs(err error, target **domain.Error) bool {
 	if err == nil {
 		return false

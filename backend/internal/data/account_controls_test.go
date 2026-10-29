@@ -32,6 +32,22 @@ func TestNormalizeAccountPreferences(t *testing.T) {
 	}
 }
 
+func TestNormalizeComposerModelPreferences(t *testing.T) {
+	for _, id := range []string{"bad id", " bad", "bad\tmodel", strings.Repeat("x", 81)} {
+		prefs := DefaultAccountPreferences()
+		prefs.ComposerModels = &ComposerModelPreferences{Image: id}
+		if _, err := NormalizeAccountPreferences(prefs); err == nil {
+			t.Fatalf("invalid model ID accepted: %q", id)
+		}
+	}
+	prefs := DefaultAccountPreferences()
+	prefs.ComposerModels = &ComposerModelPreferences{Image: "qwen-image-2.0", Audio: "seed-audio-1.0"}
+	got, err := NormalizeAccountPreferences(prefs)
+	if err != nil || got.ComposerModels == nil || got.ComposerModels.Image != "qwen-image-2.0" {
+		t.Fatal(got, err)
+	}
+}
+
 func TestProjectSettledCreditsRejectsBadID(t *testing.T) {
 	_, err := (&Store{}).ProjectSettledCredits(context.Background(), "workspace", "not-a-uuid")
 	if err == nil || !strings.Contains(err.Error(), "项目编号无效") {

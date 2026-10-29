@@ -167,6 +167,29 @@ test('stdio MCP preserves an exact prepared quote when admission rejects a chang
   assert.equal(f.state.batch, undefined);
 });
 
+test('stdio MCP freezes sequential-v1 with the approved total and recovers the same batch after a lost submit acknowledgement', async t => {
+  const f = await platform(t), mcp = await session(t, f.client), input = { ...batch(), executionPolicy: 'sequential-v1' };
+  const plan = data(await mcp.workflow('image-batches prepare', { data: input }));
+  assert.equal(plan.request.executionPolicy, 'sequential-v1');
+  assert.equal(plan.request.expectedQuote.credits, 50);
+  assert.equal(posts(f, '/runtime/image-batches').length, 0);
+  f.state.dropBatch = true;
+  error(await mcp.workflow('image-batches submit', { data: plan }, true), 'unknown_outcome');
+  const original = data(await mcp.workflow('image-batches get', scope, false, [batchId]));
+  assert.equal(original.request.executionPolicy, 'sequential-v1');
+  assert.equal(original.requestDigest, plan.requestDigest);
+  assert.deepEqual(original.children.map(child => child.runId), [runId, secondRunId]);
+  assert.deepEqual(posts(f, '/runtime/image-batches').map(call => call.body), [plan.request]);
+});
+
+test('stdio MCP rejects unknown/null scheduling policies without any provider or runtime write', async t => {
+  const f = await platform(t), mcp = await session(t, f.client);
+  for (const executionPolicy of [null, 'parallel-v2', 'sequential-v1 ', true]) {
+    error(await mcp.workflow('image-batches prepare', { data: { ...batch(), executionPolicy } }), 'invalid_argument');
+  }
+  assert.equal(posts(f, '/runtime/image-batches').length, 0);
+});
+
 test('stdio MCP recovers lost professional preparation through its original command ID before exact admission and original Run/file reads', async t => {
   const f = await platform(t), mcp = await session(t, f.client); f.state.dropPrepare = true;
   const unknown = error(await mcp.workflow('developer-media prepare', { data: intent() }, true), 'unknown_outcome');

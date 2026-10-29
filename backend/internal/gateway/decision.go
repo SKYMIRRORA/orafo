@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"strings"
@@ -45,11 +47,12 @@ type DecisionRequest struct {
 
 // DecisionResult is the structured System One response.
 type DecisionResult struct {
-	Model       string                    `json:"model"`
-	RequestID   string                    `json:"request_id"`
-	Answers     map[string]DecisionAnswer `json:"answers"`
-	InputTokens int                       `json:"input_tokens"`
-	LatencyMS   float64                   `json:"latency_ms"`
+	UsageReported bool                      `json:"usage_reported"`
+	Model         string                    `json:"model"`
+	RequestID     string                    `json:"request_id"`
+	Answers       map[string]DecisionAnswer `json:"answers"`
+	InputTokens   int                       `json:"input_tokens"`
+	LatencyMS     float64                   `json:"latency_ms"`
 }
 
 func decisionProviderOK(provider string) bool {
@@ -122,9 +125,9 @@ func (g *Gateway) decisionCapability() Capability {
 		ID:           "decision.systemone",
 		Modality:     "decision",
 		Model:        g.Decision.Model,
-		Available:    false,
-		Verification: "sdk_only_runtime_unavailable",
-		Reason:       "决策协议 SDK 库里有；尚未接入原 Run、报价、Meter、调用限额和 unknown 原ID恢复，当前运行不可用。",
+		Available:    g.DecisionAvailable() && g.DecisionPriceVersion != "" && len(g.DecisionPriceVersion) <= 128 && g.DecisionInputCreditsPerMillion > 0 && g.DecisionInputCreditsPerMillion <= 1_000_000_000,
+		Verification: "runtime_requires_explicit_quote",
+		Reason:       "决策单独运行需明确启用、配置通道与版本化价格，并确认原报价；不会在既有智能体中额外派发。",
 		MaxOutputs:   1,
 		Cancellation: "local_request_only_remote_outcome_may_be_unknown",
 		Controls:     []string{"state", "questions"},
@@ -244,13 +247,18 @@ func (g *Gateway) SystemOne(ctx context.Context, in DecisionRequest) (DecisionRe
 	if client == nil {
 		client = &http.Client{Timeout: 60 * time.Second}
 	}
+	copyClient := *client
+	copyClient.CheckRedirect = func(*http.Request, []*http.Request) error {
+		return errors.New("decision provider redirects are disabled")
+	}
+	client = &copyClient
 	res, err := client.Do(req)
 	if err != nil {
 		return empty, &Error{"PROVIDER_UNREACHABLE", "Decision provider request failed; reconcile the original operation before any resend.", "unknown_outcome", false}
 	}
 	defer res.Body.Close()
-	payload, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
-	if err != nil {
+	payload, err := io.ReadAll(io.LimitReader(res.Body, (1<<20)+1))
+	if err != nil || len(payload) > 1<<20 {
 		return empty, &Error{"PROVIDER_RESPONSE_INVALID", "Decision provider response could not be read.", "unknown_outcome", false}
 	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
@@ -265,24 +273,38 @@ func (g *Gateway) SystemOne(ctx context.Context, in DecisionRequest) (DecisionRe
 		RequestID string                    `json:"request_id"`
 		Answers   map[string]DecisionAnswer `json:"answers"`
 		Usage     struct {
-			InputTokens int `json:"input_tokens"`
+			InputTokens *int `json:"input_tokens"`
 		} `json:"usage"`
 		LatencyMS float64 `json:"latency_ms"`
 	}
 	if err := json.Unmarshal(payload, &parsed); err != nil || len(parsed.Answers) == 0 {
 		return empty, &Error{"PROVIDER_RESPONSE_INVALID", "Decision provider returned an unusable body.", "confirmed_failed", false}
 	}
-	for id := range in.Questions {
-		if _, ok := parsed.Answers[id]; !ok {
+	if len(parsed.Answers) != len(in.Questions) || parsed.Model != "" && parsed.Model != g.Decision.Model || parsed.Usage.InputTokens != nil && *parsed.Usage.InputTokens < 0 {
+		return empty, &Error{"PROVIDER_RESPONSE_INVALID", "Decision response identity, questions or usage do not match the original request.", "confirmed_failed", false}
+	}
+	for id, question := range in.Questions {
+		if answer, ok := parsed.Answers[id]; !ok || !validDecisionAnswer(question, answer) {
 			return empty, &Error{"PROVIDER_RESPONSE_INVALID", "Decision provider omitted an answer.", "confirmed_failed", false}
 		}
 	}
+	tokens := 0
+	if parsed.Usage.InputTokens != nil {
+		tokens = *parsed.Usage.InputTokens
+	}
+	if parsed.Model == "" {
+		parsed.Model = g.Decision.Model
+	}
+	if parsed.RequestID == "" {
+		parsed.RequestID = res.Header.Get("x-request-id")
+	}
 	return DecisionResult{
-		Model:       parsed.Model,
-		RequestID:   parsed.RequestID,
-		Answers:     parsed.Answers,
-		InputTokens: parsed.Usage.InputTokens,
-		LatencyMS:   parsed.LatencyMS,
+		UsageReported: parsed.Usage.InputTokens != nil,
+		Model:         parsed.Model,
+		RequestID:     parsed.RequestID,
+		Answers:       parsed.Answers,
+		InputTokens:   tokens,
+		LatencyMS:     parsed.LatencyMS,
 	}, nil
 }
 
@@ -318,4 +340,32 @@ func (g *Gateway) Score(ctx context.Context, state any, id, instructions string,
 		return DecisionAnswer{}, err
 	}
 	return result.Answers[id], nil
+}
+
+func validDecisionAnswer(q DecisionQuestion, a DecisionAnswer) bool {
+	if a.Type != q.Type || math.IsNaN(a.Confidence) || math.IsInf(a.Confidence, 0) || a.Confidence < 0 || a.Confidence > 1 {
+		return false
+	}
+	for _, prob := range a.Probabilities {
+		if math.IsNaN(prob) || math.IsInf(prob, 0) || prob < 0 || prob > 1 {
+			return false
+		}
+	}
+	switch q.Type {
+	case "choice":
+		switch options := q.Criteria.(type) {
+		case map[string]string:
+			_, ok := options[a.Choice]
+			return ok
+		case map[string]any:
+			_, ok := options[a.Choice]
+			return ok
+		}
+		return false
+	case "noul":
+		return !math.IsNaN(a.Noul) && !math.IsInf(a.Noul, 0) && a.Noul >= 0 && a.Noul <= 1
+	case "score":
+		return !math.IsNaN(a.Score) && !math.IsInf(a.Score, 0) && a.Score >= 0
+	}
+	return false
 }

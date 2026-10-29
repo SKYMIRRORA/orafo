@@ -1,3 +1,4 @@
+import { ModelPreferenceSync } from "./model-preference-sync";
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -7,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { ComposerMic } from "@/components/canvas/composer-mic";
 import { insertDictationText } from "@/lib/orafo/dictation";
 import { RATIOS } from "@/lib/orafo/mapping";
-import { getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from "@/lib/orafo/composer-picks";
+import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels, writeComposerModel } from "@/lib/orafo/composer-picks";
 import { activeIntents, IMAGE_INTENTS, pickModel, STUDIO_LIMIT, studioHint, toggleIntent, useModelCatalog, VIDEO_INTENTS, type CatalogModel, type MediaComposeRequest, type MediaKind } from "@/lib/orafo/model-catalog";
 import type { WorkspaceAssetReference } from "@/lib/orafo/workspace-assets";
 import { AiPreviewFrame } from "@/components/ai-preview-mark";
@@ -35,6 +36,7 @@ function ModelMenu({ models, selected, onSelect }: { models: CatalogModel[]; sel
         <em>{model.ready ? "已接入" : model.wait}</em>
         {selected?.id === model.id && <Check className="media-model-check" size={15} />}
       </DropdownMenuItem>)}
+      <ModelPreferenceSync />
     </DropdownMenuContent>
   </DropdownMenu>;
 }
@@ -150,7 +152,7 @@ export function MediaStudio({ kind, title, url, prompt, mediaError, references, 
   onMeasure?: (image: HTMLImageElement) => void; onBroken: () => void; docked?: boolean; children?: ReactNode; readOnly?: boolean;
 }) {
   const models = useModelCatalog();
-  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
   const [draft, setDraft] = useState(prompt);
   const [audioModelId, setAudioModelId] = useState<string>();
   const draftSource = useRef<{ url: string; prompt: string } | null>(null);

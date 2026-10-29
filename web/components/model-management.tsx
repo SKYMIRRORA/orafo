@@ -14,6 +14,7 @@ import {
 } from '@/lib/orafo/model-management';
 import { getSessionScope } from '@/lib/orafo/session-scope';
 import './model-management.css';
+import DecisionWorkbench from './decision-workbench';
 
 const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
   'image.generate': { input: '文字。这条端点不接收参考图。', output: '候选图片。' },
@@ -93,6 +94,8 @@ export default function ModelManagement() {
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
   const [keysLoading, setKeysLoading] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [checkingChannel, setCheckingChannel] = useState<string | null>(null);
+  const [channelChecks, setChannelChecks] = useState<Record<string, string>>({});
   const locked = useRef(false);
   const alive = useRef(true);
   const epoch = useRef(0);
@@ -176,7 +179,18 @@ export default function ModelManagement() {
     setKeysOpen(true);
     await loadKeys();
   }
-
+  async function checkChannel(channel: string) {
+    if (checkingChannel || busy) return;
+    const initial = getSessionScope();
+    setCheckingChannel(channel);
+    try {
+      const result = await api.request<{ channel: string; message: string; verification: string }>('GET', `/developer/models/channels/${encodeURIComponent(channel)}/transport-check`);
+      if (!current(initial)) return;
+      if (result.channel !== channel || result.verification !== 'transport_only_no_provider_request') throw new Error('网络检查回执无法核对');
+      setChannelChecks(value => ({ ...value, [channel]: result.message }));
+    } catch (error) { if (current(initial)) setChannelChecks(value => ({ ...value, [channel]: channelKeyError(error) })); }
+    finally { if (alive.current) setCheckingChannel(null); }
+  }
   function remember(value: ModelMetadataSave | null) {
     if (value) localStorage.setItem(storageKey, JSON.stringify(value)); else localStorage.removeItem(storageKey);
     setPending(value);
@@ -525,7 +539,7 @@ export default function ModelManagement() {
             <header>
               <div>
                 <h2>通道钥匙</h2>
-                <p>列表只显示掩码。保存写入 backend/.env.local 与进程环境。连通性测试不在模型台。</p>
+                <p>列表只显示掩码。网络检查仅建立 TCP/TLS 连接，不发送钥匙或生成请求，不验证鉴权、余额或模型可用性。</p>
               </div>
               <button type="button" onClick={() => setKeysOpen(false)}>关闭</button>
             </header>
@@ -542,6 +556,7 @@ export default function ModelManagement() {
                         {slot.billingMode ? ` · ${slot.billingMode === 'subscription' ? '订阅' : slot.billingMode === 'paygo' ? '按量' : slot.billingMode}` : ''}
                       </small>
                       <p>{slot.configured ? <code title="掩码">{slot.mask}</code> : <em>未配置</em>} · 提示 {slot.prefixHint}</p>
+                      {slot.side === 'primary' && ['text', 'image', 'video', 'tts', 'asr', 'audio-minimax', 'qwen-image', 'decision'].includes(slot.channel) && <><button type="button" disabled={busy || checkingChannel !== null} onClick={() => void checkChannel(slot.channel)}>{checkingChannel === slot.channel ? '正在检查网络…' : '检查运行通道网络'}</button>{channelChecks[slot.channel] && <p role="status">{channelChecks[slot.channel]}</p>}</>}
                     </div>
                     <label>
                       新值（留空表示不改）
@@ -728,6 +743,7 @@ function ModelDetail({
           <dl>
             <div><dt>当前</dt><dd>{STATE_LABEL[state]}</dd></div>
             <div><dt>含义</dt><dd>{statusNote}</dd></div>
+            {row.verification && <div><dt>验证范围</dt><dd>{row.verification === 'adapter_implemented_live_unverified' ? '适配器已实现；真实供应商执行和作品质量尚未在此确认。' : row.verification}</dd></div>}
           </dl>
           <p>启用只放开资料这一层的新发送。结果不自动采用。这页不写单价金额。</p>
         </section>
@@ -804,6 +820,7 @@ function ModelDetail({
           <p>候选结果不自动采用。</p>
         </section>
       </div>
+      {row.modality === 'decision' && <DecisionWorkbench model={row} />}
     </article>
   );
 }

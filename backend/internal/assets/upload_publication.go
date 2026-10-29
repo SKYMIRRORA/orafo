@@ -15,6 +15,14 @@ import (
 
 type uploadPublicationKey struct{}
 
+// RegisterLocalOperationInBranchWithProvenance admits deterministic local
+// output through the existing workspace quota -> project -> CAS publication
+// transaction. It preserves the original operation and server-issued proof.
+func (s *Service) RegisterLocalOperationInBranchWithProvenance(ctx context.Context, p data.Principal, projectID, branchID, entityID, operationID, name, mime string, reader io.Reader, provenance domain.Row) (domain.Asset, domain.Take, error) {
+	ctx = context.WithValue(ctx, uploadPublicationKey{}, true)
+	return s.RegisterOperationInBranchWithProvenance(ctx, p, projectID, branchID, entityID, operationID, name, mime, reader, provenance)
+}
+
 // Unreserved browser uploads and deterministic local text output opt into
 // quota-gated publication. The local recipe is selected at registration.
 // Provider and resumable registration retain their original admission contracts.

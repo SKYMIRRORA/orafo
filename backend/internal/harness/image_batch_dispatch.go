@@ -35,6 +35,21 @@ func checkImageBatchBindingTx(ctx context.Context, tx pgx.Tx, run Run, operation
 	if json.Unmarshal(receipt.Request, &request) != nil || b.Ordinal >= len(request.Items) || request.Items[b.Ordinal].ID != run.ID || len(run.Scope.ObjectIDs) != 1 || run.Scope.ObjectIDs[0] != request.TargetObjectID {
 		return imageBatchUnavailable()
 	}
+	if b.ExecutionPolicy != request.ExecutionPolicy {
+		return imageBatchUnavailable()
+	}
+	if b.ExecutionPolicy == "sequential-v1" {
+		previous := []string{}
+		for ordinal := 0; ordinal < b.Ordinal; ordinal++ {
+			previous = append(previous, request.Items[ordinal].ID)
+		}
+		if len(previous) != len(b.PreviousRunIDs) || len(previous) > 0 && !reflect.DeepEqual(previous, b.PreviousRunIDs) {
+			return imageBatchUnavailable()
+		}
+		if err := checkSequentialImageBatchPredecessors(ctx, tx, b); err != nil {
+			return err
+		}
+	}
 	in := request.Items[b.Ordinal]
 	in.Budget.Defaults()
 	if in.SessionID == "" {
@@ -111,6 +126,9 @@ func lockImageBatchFirstAttempt(ctx context.Context, tx pgx.Tx, run Run, a Attem
 	if run.ImageBatch == nil {
 		return nil
 	}
+	if a.Request.Decision != nil {
+		return imageBatchError("IMAGE_BATCH_QUOTE_CONFLICT", "图片批次不能混入决策派发")
+	}
 	var exists bool
 	if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM runtime_attempts WHERE operation_id=$1)`, a.OperationID).Scan(&exists); err != nil {
 		return err
@@ -140,6 +158,9 @@ func (r *Repository) checkImageBatchReservation(ctx context.Context, run Run, op
 func (a *Activities) guardImageBatchProvider(ctx context.Context, run Run, req gateway.Request) error {
 	if run.ImageBatch == nil {
 		return nil
+	}
+	if req.Decision != nil {
+		return imageBatchError("IMAGE_BATCH_QUOTE_CONFLICT", "图片批次不能混入决策派发")
 	}
 	if err := a.guard(ctx, run); err != nil {
 		return err

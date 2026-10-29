@@ -200,7 +200,7 @@ func (a *Activities) Execute(ctx context.Context, id string) error {
 		}
 		_, model := a.transcriptionModelIdentity()
 		var err error
-		quoted, err = pricelist.QuoteCall(pricelist.Call{Modality: "asr", Model: model})
+		quoted, err = pricelist.QuoteCall(pricelist.Call{Modality: "asr", Model: model, DurationSeconds: int((input.DurationMillis + 999) / 1000)})
 		if err != nil {
 			_ = a.Meter.EndProvider(ctx, j.WorkspaceID, "transcription", j.ID)
 			return a.setFailure(ctx, id, "failed", "PRICE_UNAVAILABLE", "识别还没有公开单价，这次不会发给供应商")

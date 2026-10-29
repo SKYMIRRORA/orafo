@@ -36,6 +36,9 @@ func QuoteCall(c Call) (Quote, error) {
 	unavailable := domain.E("price_unavailable", "这个模型还没有公开单价，这次不会发给供应商")
 	switch c.Modality {
 	case "text":
+		if quote, matched, err := qwenTextQuote(c); matched {
+			return quote, err
+		}
 		if c.Model != "MiniMax-M3" {
 			return Quote{}, unavailable
 		}
@@ -77,9 +80,21 @@ func QuoteCall(c Call) (Quote, error) {
 			return Quote{}, domain.E("price_unavailable", "配音还没有可计费的文字")
 		}
 		return item("speech.qwen3.flash", c.Model, rounded(int64(c.Characters), 800, 10_000), true)
+	case "asr":
+		// MiniMax public CNY list, 2026-10-29: 2.50 yuan/hour.
+		// Quote a verified source duration rounded up to whole seconds.
+		if c.Model != "asr-1.0" || c.DurationSeconds < 1 || c.DurationSeconds > 500 {
+			return Quote{}, unavailable
+		}
+		q, err := item("asr.minimax.1", c.Model, (int64(c.DurationSeconds)*2500+3599)/3600, true)
+		q.Version = "minimax-asr-list-2026-10-29"
+		return q, err
 	case "video":
 		if c.DurationSeconds < 1 {
 			return Quote{}, domain.E("price_unavailable", "视频时长还不能报价")
+		}
+		if strings.HasPrefix(c.Model, "MiniMax-Hailuo-") {
+			return hailuoQuote(c)
 		}
 		sku, each, imagesFrom, imageLi, ok := videoRate(c.Model, c.Resolution)
 		if !ok {
