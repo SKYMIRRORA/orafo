@@ -29,9 +29,12 @@ function fixture(t, withExample = true) {
     assert.equal(result.status, 0, result.stderr); return JSON.parse(result.stdout);
   } };
 }
-test('startup examples leave grants, contacts, payment and decision execution unconfigured', () => {
+test('startup examples leave payment and decision execution unconfigured and publish only fake local redeem and mail', () => {
   const values = parseEnvFile(example);
-  for (const key of ['ORAFO_REDEEM_CODES', 'ORAFO_SUPPORT_EMAIL', 'ORAFO_BUSINESS_EMAIL', 'ORAFO_BILLING_CHECKOUT_URL', 'ORAFO_BILLING_WEBHOOK_SECRET']) assert.equal(values[key], '');
+  assert.equal(values.ORAFO_REDEEM_CODES, 'DEMO-GIFT=1000:30,DEMO-WEEK=500:7');
+  assert.equal(values.ORAFO_SUPPORT_EMAIL, 'support@example.invalid');
+  assert.equal(values.ORAFO_BUSINESS_EMAIL, 'business@example.invalid');
+  for (const key of ['ORAFO_BILLING_CHECKOUT_URL', 'ORAFO_BILLING_WEBHOOK_SECRET']) assert.equal(values[key], '');
   assert.equal(values.POSTGRES_PASSWORD, 'change-me-local-only');
   const provider = parseEnvFile(readFileSync(path.join(root, 'backend/envs/providers.env.example'), 'utf8'));
   assert.equal(provider.ORAFO_DECISION_ENABLED, 'false');
@@ -50,7 +53,9 @@ test('new setup generates local secrets, keeps dollar paths literal and defaults
   assert.equal(new URL(values.DATABASE_URL).password, values.POSTGRES_PASSWORD);
   assert.equal(values.ORAFO_DATA_DIR, path.join(f.dir, 'backend/.data/assets'));
   assert.equal(values.ORAFO_DECISION_ENABLED, 'false');
-  for (const key of ['ORAFO_REDEEM_CODES', 'ORAFO_SUPPORT_EMAIL', 'ORAFO_BUSINESS_EMAIL']) assert.equal(values[key], '');
+  assert.equal(values.ORAFO_REDEEM_CODES, 'DEMO-GIFT=1000:30,DEMO-WEEK=500:7');
+  assert.equal(values.ORAFO_SUPPORT_EMAIL, 'support@example.invalid');
+  assert.equal(values.ORAFO_BUSINESS_EMAIL, 'business@example.invalid');
 });
 test('fragment reads are lexical and local values win without shell evaluation or env writes', t => {
   const f = fixture(t), local = 'ORAFO_TEXT_MODEL=local-model\n'; writeFileSync(f.local, local);

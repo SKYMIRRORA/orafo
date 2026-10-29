@@ -6,6 +6,7 @@ import { cancelCreativeVideo, claimCreativeToolOperation, releaseCreativeToolOpe
 import { shownError } from '@/lib/orafo/shown-error';
 import type { Project } from '@/lib/studio';
 import { CreativeSourcePicker } from './creative-tools';
+import { AiPreviewFrame } from '@/components/ai-preview-mark';
 
 const states = { prepared: '已检查原片，等待开始', running: '正在处理', succeeded: '新视频已保存为候选', failed: '处理失败', cancelled: '已停止', unknown: '处理结果待核对' };
 export function CreativeVideoForm({ id, namespace, projects, writable, capabilities, capabilityError, onRefreshCapabilities, onOpenProject, onAssets }: { id: 'video-smoothing' | 'video-upscaler'; namespace: string; projects: Project[]; writable: boolean; capabilities?: CreativeVideoCapabilities; capabilityError: string; onRefreshCapabilities: () => void; onOpenProject: (id: string) => void; onAssets: () => void }) {
@@ -105,7 +106,7 @@ export function CreativeVideoForm({ id, namespace, projects, writable, capabilit
     </fieldset><p className="ct-note">先检查真实帧率、尺寸、音轨和处理上限，再开始处理。</p><button className="primary-button" type="submit" disabled={busy || blocked || !writable || !engine?.available || !source.assetId}>{busy && <LoaderCircle size={16} className="ct-spin" />}检查原片</button></form>}
     {receipt && <section className="ct-video-receipt" aria-live="polite"><h2>{receipt.state === 'succeeded' && <Check size={18} />}{states[receipt.state]}</h2><dl className="ct-facts"><div><dt>原片</dt><dd>{receipt.sourceFacts.width} × {receipt.sourceFacts.height}</dd></div><div><dt>帧率</dt><dd>{(receipt.sourceFacts.fpsNumerator / receipt.sourceFacts.fpsDenominator).toFixed(2)} 帧/秒</dd></div><div><dt>时长</dt><dd>{(receipt.sourceFacts.durationMs / 1000).toFixed(2)} 秒</dd></div><div><dt>处理目标</dt><dd>{receipt.targetFps ? `${receipt.targetFps} 帧/秒` : `${receipt.scale} 倍`}</dd></div></dl>
       {receipt.error && <p role="alert" className="ct-error">{receipt.error}</p>}
-      {receipt.output && <><video controls preload="metadata" src={receipt.output.url} aria-label="处理后视频" /><p>{receipt.output.facts.width} × {receipt.output.facts.height}，保留为新候选，请检查画面与声音。</p><div className="ct-actions"><a className="secondary-button" href={receipt.output.url} download>下载新视频</a><button type="button" className="primary-button" onClick={() => onOpenProject(receipt.projectId)}>回工程检查</button></div></>}
+      {receipt.output && <><AiPreviewFrame media="video"><video controls preload="metadata" src={receipt.output.url} aria-label="处理后视频" /></AiPreviewFrame><p>{receipt.output.facts.width} × {receipt.output.facts.height}，保留为新候选，请检查画面与声音。</p><div className="ct-actions"><a className="secondary-button" href={receipt.output.url} download>下载新视频</a><button type="button" className="primary-button" onClick={() => onOpenProject(receipt.projectId)}>回工程检查</button></div></>}
       {receipt.state === 'prepared' && !attempted && <button className="primary-button" type="button" disabled={busy || executing || !writable} onClick={() => { void execute(); }}>开始本地 AI 处理</button>}
       {executing && <p role="status">处理请求已发送，可读取进度或停止。</p>}
       {(receipt.state === 'running' || receipt.state === 'prepared') && <button type="button" className="ct-text-button" disabled={busy || !writable} onClick={() => { void cancel(); }}>停止处理</button>}

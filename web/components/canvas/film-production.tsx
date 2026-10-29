@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/auth-gate";
 import { FunctionHelp } from "@/components/function-help";
+import { AiPreviewFrame } from "@/components/ai-preview-mark";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { Project } from "@/lib/studio";
 import { filmBatchFingerprint, filmProductionItems, filmProductionTargets, filmVideoPrompt, requireFilmBatchReady, type FilmProductionItem } from "@/lib/orafo/film-production";
@@ -312,7 +313,7 @@ export function FilmProduction(props: FilmProductionProps) {
         {kind === "keyframe" && <p>实际参考：{item.references.map(ref => ref.title).join("、") || "无"}{item.missingReferences.length ? `；缺少 ${item.missingReferences.join("、")}` : ""}</p>}
         <div className="film-production-candidates">{item.candidates.map(candidate => <div key={candidate.takeId} data-film-take={candidate.takeId} className={`film-production-candidate${chosen[`${kind}:${item.id}`] === candidate.takeId ? " is-chosen" : ""}`}>
           <input type="radio" disabled={!canAdopt(candidate)} name={`${kind}:${item.id}`} aria-label={`选择${item.title}候选 ${candidate.takeId}`} checked={chosen[`${kind}:${item.id}`] === candidate.takeId} onChange={() => setChosen(value => ({ ...value, [`${kind}:${item.id}`]: candidate.takeId }))} />
-          {kind === "video" ? <video src={candidate.url} controls playsInline preload="metadata" /> : kind === "speech" ? <audio src={candidate.url} controls preload="metadata" /> : <img src={candidate.url} alt={`${item.title}候选`} loading="lazy" />}
+          {kind === "video" ? <AiPreviewFrame media="video"><video src={candidate.url} controls playsInline preload="metadata" /></AiPreviewFrame> : kind === "speech" ? <audio src={candidate.url} controls preload="metadata" /> : <AiPreviewFrame media="image"><img src={candidate.url} alt={`${item.title}候选`} loading="lazy" /></AiPreviewFrame>}
           <span>{candidate.stale ? "旧设计候选 · 需重做" : candidate.takeId === item.adoptedTakeId ? "已采用" : "候选"}{candidate.durationMs ? ` · ${(candidate.durationMs / 1000).toFixed(2)}秒` : ""}</span>
           {candidate.imageReview && <div className="film-production-review-status"><p>{candidate.imageReviewReason}</p>{props.onReviewFilmImage && <div><button type="button" disabled={busy || !candidate.imageSourceFresh || candidate.imageReview === "approved"} onClick={event => { reviewTrigger.current = event.currentTarget; setReview({ title: item.title, candidate, decision: "approved" }); }}>通过画面审阅</button><button type="button" disabled={busy || candidate.imageReview === "rejected" && !candidate.selected} onClick={event => { reviewTrigger.current = event.currentTarget; setReview({ title: item.title, candidate, decision: "rejected" }); }}>退回修复</button></div>}</div>}
         </div>)}</div>

@@ -28,6 +28,7 @@ func (s *Server) registerBilling(r chi.Router) {
 	r.Post("/billing/payment-webhook", s.billingWebhook)
 	r.Group(func(r chi.Router) {
 		r.Use(s.authenticate)
+		r.Get("/billing/projects/{projectID}/settled", s.projectSettledCredits)
 		r.Get("/billing", func(w http.ResponseWriter, r *http.Request) {
 			p, _ := Principal(r)
 			a, err := s.Store.BillingAccount(r.Context(), p)
