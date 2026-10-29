@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-10-29T03:15:40.111Z",
+  "generatedAt": "2026-10-29T03:27:56.548Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "ef3f7ba523325b8aefbd57a124e0653b2b2d33168bbe5d3ed53eed8c83c275b6"
+      "sha256": "5e661425e2c3cdc5d3fe2aef0a02ed7edbea39c420028685f7d69c116b77e735"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "f8c10e2690624039713a99b583a4a3a511e70c59e01ad7fa5cf6d3fb60544a5c"
+      "sha256": "36b3248a91962917f7f9561f5051515ff2f71110b6b00b58c84144ad58e66def"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "9245b7c84e18d641e494a02d4dd847c72ed5fc40a800fd56fa5e80c798fd7ac0"
+      "sha256": "ceec7d7af47b4e3a73c68ad87dcf8c97eec4a41838d62bcd6652e477e9565086"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "c5fad0108aa55294c058ca392abbdd77479061489a9c4a8faa694b1a3b6eac87"
+      "sha256": "9a90507b36a4b63124a98a8993dd5919f06f4fab81dff1a1711553312f2ba517"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "d3c1ebeaefb0de51010014b74fabb21a18cb094027b384cfa9e85708ce765c2a"
+      "sha256": "a3a5f257bf8fe951c3c5af4a25b23338c16b2d1dc98e4e3032c059161bbd5006"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -591,7 +591,7 @@
       "name": "项目团队协作 R-1025-03",
       "progress": "有边界",
       "now": "多人责任/固定提交/指定审核和单人关联原多岗任务已有；项目协作→智能体协助→整理文稿与检查素材，可用已保存普通文字和真实PNG明确创建原Production本地计划；逐项实际读取结果后另点签收。unknown只查原ID，签收不采用正文或素材，不派供应商。",
-      "boundary": "本轮仅canonical源码集成和隔离验收，actual682兼容候选、v3白名单、共享主站新窗口及真实业务验收沿原唯一CLI维护人接续；不推定部署、商业品质或两机ACK。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开。 原R2三计划六任务的真实worker/人工验收是10-26来源回执；研究网页/Python执行器未配置时503保原ID/草稿，原Run/Meter/CAS及正式审核用途隔离保持。见实施与固定交接。",
+      "boundary": "2026-10-29原6d615/124/head140固定主站已由唯一CLI恢复并新60+60稳定；R25电脑控制因URL不可可靠识别要求停本轮UI，0注册/seat/项目/Run/费用/DB，fresh匿名与before未满足，两条真实业务链仍未验。不绕工具限制或重复要求用户开窗。项目ACL、文字实时共编、私有候选跨作者和通用自动整队仍未开，商业品质/两机ACK单列。原R2三计划六任务的真实worker/人工验收是10-26来源回执；研究网页/Python执行器未配置时503保原ID/草稿，原Run/Meter/CAS及正式审核用途隔离保持。见实施与固定交接。",
       "requirementIds": [
         "R-1025-03"
       ],
