@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DramaReviewResult, DramaScriptRecheckAdoptEvidenceNote } from '@/components/canvas/drama-rework-panel';
-import type { DramaReview } from './drama-production';
+import type { DramaPrepared, DramaReview } from './drama-production';
 import {
   DRAMA_CANDIDATE_SCRIPT_REF,
   DRAMA_SCRIPT_AUDIT_TASK,
@@ -13,6 +13,9 @@ import {
   dramaScriptRecheckResultEvidenceLists,
   dramaScriptRecheckResultEvidenceNote,
   dramaScriptRecheckReviewIsRecheck,
+  dramaScriptReviewInputReadGuidance,
+  dramaScriptReviewPrepareNote,
+  dramaScriptReviewRequiresCandidateRead,
   dramaScriptReviewSoftApplies,
   dramaScriptReviewSoftAppliesToReview,
   dramaScriptReviewSoftTasks,
@@ -163,4 +166,30 @@ describe('drama script.recheck candidate-script soft-check helpers', () => {
     expect(warn).toContain('不是服务端门禁');
     expect(renderToStaticMarkup(createElement(DramaScriptRecheckAdoptEvidenceNote, { cites: true }))).toBe('');
   });
+
+
+  it('guides prepare and confirm that opened candidate is not yet a revision read', () => {
+    expect(dramaScriptReviewPrepareNote(false)).toContain(DRAMA_SCRIPT_REVISION_READ);
+    expect(dramaScriptReviewPrepareNote(false)).toContain(DRAMA_CANDIDATE_SCRIPT_REF);
+    expect(dramaScriptReviewPrepareNote(true)).toContain('不等于实际读取');
+    expect(dramaScriptReviewPrepareNote(true)).toContain(DRAMA_SCRIPT_REVISION_READ);
+    expect(dramaScriptReviewPrepareNote(true)).toContain('不扩媒体');
+    expect(dramaScriptReviewInputReadGuidance()).toContain(DRAMA_SCRIPT_REVISION_READ);
+    expect(dramaScriptReviewInputReadGuidance()).toContain(DRAMA_CANDIDATE_SCRIPT_REF);
+    expect(dramaScriptReviewInputReadGuidance()).toContain('不扩媒体');
+    const prepared = {
+      request: { taskType: 'script.recheck', candidateArtifactId: id(1) },
+    } as unknown as DramaPrepared;
+    expect(dramaScriptReviewRequiresCandidateRead(prepared)).toBe(true);
+    expect(dramaScriptReviewRequiresCandidateRead({
+      request: { taskType: 'script.audit', candidateArtifactId: id(2) },
+    } as unknown as DramaPrepared)).toBe(true);
+    expect(dramaScriptReviewRequiresCandidateRead({
+      request: { taskType: 'script.recheck' },
+    } as unknown as DramaPrepared)).toBe(false);
+    expect(dramaScriptReviewRequiresCandidateRead({
+      request: { taskType: 'episode.revise', candidateArtifactId: id(3) },
+    } as unknown as DramaPrepared)).toBe(false);
+  });
+
 });

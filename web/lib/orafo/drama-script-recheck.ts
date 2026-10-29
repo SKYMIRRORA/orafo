@@ -1,4 +1,4 @@
-import type { DramaReview } from './drama-production';
+import type { DramaPrepared, DramaReview } from './drama-production';
 
 export const DRAMA_SCRIPT_REVISION_READ = 'drama.script.revision.read';
 export const DRAMA_CANDIDATE_SCRIPT_REF = 'candidate-script';
@@ -85,4 +85,25 @@ export function dramaScriptRecheckResultEvidenceNote(cites: boolean): string {
 export function dramaScriptRecheckAdoptEvidenceWarning(cites: boolean): string | null {
   if (cites) return null;
   return `采用前提示（script.audit / script.recheck）：面板软校验未同时标示 reviewedRefId=${DRAMA_CANDIDATE_SCRIPT_REF} 与 coverage.readReceiptIds。这不是服务端门禁，仍可继续采用；正式结果以实际 ${DRAMA_SCRIPT_REVISION_READ} 为准。不扩媒体或 DAG。`;
+}
+
+
+/** Prepare UX: opened candidate pin ≠ actual revision read. */
+export function dramaScriptReviewPrepareNote(hasOpenedCandidate: boolean): string {
+  if (!hasOpenedCandidate) {
+    return `请先打开受审候选，再准备 script.audit / script.recheck；没有打开固定候选不能按候选复验准备。绑定后执行中须实际调用 ${DRAMA_SCRIPT_REVISION_READ} 读取 ${DRAMA_CANDIDATE_SCRIPT_REF}。`;
+  }
+  return `受审对象为已打开的固定候选。打开或选入不等于实际读取——执行中须通过 ${DRAMA_SCRIPT_REVISION_READ} 真实读取冻结的 ${DRAMA_CANDIDATE_SCRIPT_REF}；不扩媒体、DAG 或交接。`;
+}
+
+/** Prepare/confirm reminder: binding ≠ read; server tool receipts remain authoritative. */
+export function dramaScriptReviewInputReadGuidance(): string {
+  return `准备绑定不等于实际读取。执行中须通过 ${DRAMA_SCRIPT_REVISION_READ} 真实读取冻结的 ${DRAMA_CANDIDATE_SCRIPT_REF}；选入、打开摘要或仅可提交采用都不是证据。不扩媒体、DAG 或交接。`;
+}
+
+/** True when prepare receipt is script.audit / script.recheck with a candidate pin. */
+export function dramaScriptReviewRequiresCandidateRead(prepared: DramaPrepared | null | undefined): boolean {
+  if (!prepared) return false;
+  if (!dramaScriptReviewSoftApplies({ taskType: prepared.request.taskType })) return false;
+  return typeof prepared.request.candidateArtifactId === 'string' && prepared.request.candidateArtifactId.length > 0;
 }
