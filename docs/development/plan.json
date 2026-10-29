@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T16:29:19.450Z",
+  "updatedAt": "2026-10-29T16:35:55.989Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2162,15 +2162,6 @@
       "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
     },
     {
-      "ref": "refs/heads/codex/cli-platform-deploy-20261028",
-      "commit": "42f0b7298a241d98d0213cf4e523fc78854284b9",
-      "machine": "DESKTOP-E66ZZ2F",
-      "disposition": "retain",
-      "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
-      "reviewedAt": "2026-10-29T11:37:44.275Z",
-      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
-    },
-    {
       "ref": "refs/heads/codex/creative-team-final-check-20261028",
       "commit": "b3f5458b1c8af0eb892e07aa95778b12eb559b9a",
       "machine": "DESKTOP-E66ZZ2F",
@@ -2194,6 +2185,42 @@
       "disposition": "retain",
       "reason": "本轮固定来源已按完整Git祖先与差异审阅并正常合入独立integration，原作者保留；尚待根唯一最终publish，不预填master已含本次C或actual已部署未来源码。CF/CLI两认证契约与redaction、R07纯文档边界及旧主站817/124分列。",
       "reviewedAt": "2026-10-29T11:37:44.275Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/project-toolbar-c2-20261029",
+      "commit": "b00b4430eb8f36be6e3e27c58de4203a6b2fe47d",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/team-main-acceptance-20261029",
+      "commit": "fea96b501f1daeaa7eaf42fde4b8e096815178f7",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/cli-platform-deploy-20261028",
+      "commit": "7a2be9cba121651960b59665328f9e03ce8f0d3c",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。 同机此fullref原审阅为42f0b7298a241d98d0213cf4e523fc78854284b9（2026-10-29T11:37:44.275Z，retain）；原正文/父史留Git，本次按现行machine+fullref唯一键前进到7a2，不改变原旧时点。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
+    },
+    {
+      "ref": "refs/heads/codex/team-agent-studio-20261028",
+      "commit": "4d5e94a074d7f04e5aa2530a0a55bf0f9a57f2f4",
+      "machine": "DESKTOP-E66ZZ2F",
+      "disposition": "integrated",
+      "reason": "已核完整祖先与整branch delta，只文档/派生投影/具名非执行回执；正常保双父史合入后产品相U1严格0差。当前U产品仍有新UTF8密码字节契约P2待唯一writer修复，不能以本courier或旧U1绿批准master/部署152。",
+      "reviewedAt": "2026-10-29T16:34:58.591Z",
       "handoff": "docs/handoffs/R-1026-02-main-acceptance.md"
     }
   ],
@@ -2319,13 +2346,13 @@
       "machine": "当前电脑",
       "branch": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "历史616已安装、3ee维护记录已合；后到358真实Windows私有路径/原生Canvas pin及生命周期候选已审retain，归6d原维护方。actual833/head140曾真实备份恢复、切换/稳定并恢复登录GET；新6d和141/142/143及最新UI须fresh兼容tuple及独立稳定业务证据。唯一CLI维护人继续串行，不复用旧C4/监督器计划或由私有文档冒最新候选已上线。",
-      "updatedAt": "2026-10-28T09:45:55.443Z",
+      "nextAction": "维护方10-29 15:45:52 UTC正式C2 e91 clean/head145发布与60+60/14/a1r0已过；362表正文原行、364目录/129账本/角色/序列精确，心跳及过期分页元数据差异保留。global845/freshstdio845实读9RPC/唯一capabilities GET过，既有connected817仍待人类重启；default860非q。原Win13/Linux4/FFmpeg2/recovery8/CookieCAS1/145clone/govuln有效scope独立，module-only GO-2026-5932保留。账号恢复仅方案0reset，q和主站独立developer写scope/专业付费CAS仍待。新密码字符/UTF8契约P2由唯一writer正式修复，最终master暂停，后继U860/146–152仅Git不冒本C2部署。实际固定handoff7a2及19份归档见C2部署交接，不重测/重派/还原旧库。",
+      "updatedAt": "2026-10-29T16:34:58.591Z",
       "sourceCommit": "616ea1e96e16b9f87b4fee6beb229ef224897ec8",
       "visibility": {
         "required": true
       },
-      "reviewBy": "2026-10-29T09:45:55.443Z"
+      "reviewBy": "2026-10-30T16:34:58.616Z"
     },
     {
       "id": "personal-menu-delivery",
@@ -2356,11 +2383,11 @@
       "state": "active",
       "owner": "智能体整链验收，CLI唯一共享发布",
       "machine": "DESKTOP-E66ZZ2F",
-      "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
-      "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "2026-10-29后继T：S430441e4正常保7b6/E/K/P/CLI作者与反馈分页contracts/catalog/双types，新增固定R09 209e只项目页class/CSS；T完整type/build0、新208文件immutable dist真7尺寸7PASS/0retry/skip，原短名1280红保后仅精确false测试期望。S后端/CLI/邀请/查找/付款语义严格不变，K27/Web55等S证据只沿未变范围。当前只待root推refs/heads/codex/cli-platform-source-delivery-20261029并回读供CLI最后diff/SUMMARY审，再明确ordinary atomic master，不由预告代批准；C2e91与原C2 toolbar overlay资格独立，未部署/回灌。q恢复仅方案无reset，原6/25/4096/7800有效，专业首writer停根+R07共审，native/recheck/CAS仍待。当前live/API/DB看唯一CLI新回执；完整refs/SHA及S/T分项看R02正式handoff。",
-      "updatedAt": "2026-10-29T14:56:58.630Z",
-      "sourceCommit": "9b135bc3b89ff34cebdd237b6a7c46c3724e0b81",
+      "branch": "refs/heads/codex/cli-platform-source-latest-20261029",
+      "handoff": "docs/handoffs/R-1026-02-main-acceptance.md",
+      "nextAction": "2026-10-30后继U1正常合固定d24与T，保双方作者及E/K/P；860/781/2350合同、CLI纯53/无DB Go4/Web183/Studio/type/build均实际0。四固定courier正常保史合入，产品相U1严格0差。新真实P2：密码JSON Schema字符数不等UTF8字节，中文短chars误拒及超72bytes误放保原红；根指定独立writer正式byte元数据/CLI-MCP修复，本树不并改auth/contracts/validator，准确SHA到后正常接新门，最终master暂停。R14维护方C2e91/head145已正式发布，新845 stdio实际只读不冒旧817连接刷新；U146–152未激活。q恢复仅方案/无reset，独立写scope及专业M3/native/recheck/CAS仍待，原6/25/4096/7800有效。root仅推新任务ref/exact供review，不能据旧T/U1绿放master；原source/delivery完整SHA保R02交接/Git。",
+      "updatedAt": "2026-10-29T16:34:58.591Z",
+      "sourceCommit": "09aa54e4b2b007e7d7132bad80b4d6f3f0efc97e",
       "visibility": {
         "required": true
       },
@@ -2368,8 +2395,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "deliveryCommit": "36c9354fdda43d83813ef0cc6c54fd3ea3f8384c",
-      "reviewBy": "2026-10-30T11:43:31.041Z"
+      "reviewBy": "2026-10-30T16:34:58.616Z"
     },
     {
       "id": "g5-process-revocation",

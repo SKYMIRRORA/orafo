@@ -1,5 +1,29 @@
 # R-1026-02 主站发布与整链验收
 
+## 2026-10-30 后继U1源码、已知P2与C2实际发布（按来源分项）
+
+2026-10-30（新加坡；源码检查为10-29 UTC），R-1026-02后继U1已在独立树正常合固定master d24f0ee122026fd48c266c5c4cdcc45059a3ac7b与T父史，产品提交为09aa54e4b2b007e7d7132bad80b4d6f3f0efc97e。合后正规生成OpenAPI、packages/cli目录与双types：860操作/781路径/2350schema，保手写排名与反馈分页；CLI纯53、无DB Go精确4、Web八组183、Studio、完整类型及独立2930模块生产构建实际exit0。没有把主线作者Web5375/3skip、CLI390/4skip、首Runtime23/47失败或S/T旧绿当U新实跑；U未跑PG/Ensure/146–152迁移、新浏览器、全Go/Web或模型。
+
+本轮CLI维护根又离线确认真实P2：正式JSON Schema字符长度与服务端UTF-8字节密码门不等价。合成4个“密”（12字节）在new/省略mode被旧CLI拒绝、existing通过；25个“密”（75字节）在existing被旧schema放过但服务端应拒。短ASCII省略mode仍须10字节，没有放宽。该反例未修，根已指定独立唯一writer补正式byte元数据及CLI/MCP验证；本树不并发改auth/contracts/validator，不以原绿掩盖新红，最终master暂停，待准确修复SHA正常合入并验新组合。
+
+四个正常courier保作者与双父史：`b00b4430eb8f36be6e3e27c58de4203a6b2fe47d`（R09，13文档/投影加1份非执行live JSON）、`fea96b501f1daeaa7eaf42fde4b8e096815178f7`（R25，3文档）、`7a2be9cba121651960b59665328f9e03ce8f0d3c`（R14，包含3433，仅新增部署交接）、`4d5e94a074d7f04e5aa2530a0a55bf0f9a57f2f4`（R08，包含4159，16文档/投影/功能元数据）。合前逐份核全branch delta及祖先，无额外产品/SQL/锁；合后产品相U1严格0差，旧投影仅用有效U种子，最终从合后正文统一重建。R09首次提交因四个与HEAD相同的有效投影未显式resolve而exit128，原失败及Git原stages留ignored；补显式stage后正常hook/merge通过，无强推/丢WIP。
+
+R-1018-14维护方实报：10-29 15:45:52 UTC正式C2 e91 clean/head145已发布，warm60421.2786ms+另60269.0781ms/14样本/本run a1r0；226静态HTTP逐件同SHA，R09真Chrome七尺寸与R08正常会话只读成员UI通过。全库362表17941行精确、364目录/129账本/角色和6序列精确，heartbeat与分页快照元数据真实变化，allTablesAllRowsUnchanged=false；不恢复已过期缓存。全局CLI845及新独立845 stdio实际只读通过，现有连接817仍待人类重启，default860不是q。账号恢复仅方案、未reset；q/独立developer写scope、专业M3/native/recheck/原稿CAS与非空历史/有字稿保存仍缺门，原6/25/4096/7800有效且本轮收费0。 维护方原件与完整报告见[C2实际部署回执](R-1018-14-c2-deployment-20261029.md)，本集成没有执行这些主站HTTP/SQL/GUI/启停。
+
+- C2正式稳定报告SHA256 `75ccc589ab861b5201ae6a8193740baffd02b7a447d8075450e2e2fda545506b`，run `42d0bd2f-aa57-415a-ab2a-0a6d04c0f933`，Sup/API/worker/Web为82352/17052/92156/77052。只签本run零重启，旧R3失败完整保留。
+- before15:34:38共18002行、after15:47:01共17998行；full对比SHA256 `460772fa6b682ee330e6a358ba59e4a9a03124cb59ce0007d520bf91673645c8`：heartbeat24→25(+1/改1)，snapshots37→32(-6/+1)，正文snapshot_items全表精确；六删除key在原before dump已过期>1天。选表decoder只另核六key/expiry与dumpcomplete，没有额外37总数断言；counts另来自完整对比。旧12:20克隆17999行、15:13:49备份18002行各保来源，不混时点。
+- 新实际stdio桥16:07:42–48报告SHA256 `e937290b1eea7b3dc1dfd45898caa63d58e9aac5e51e68dd1763026f965f40d4`：9RPC/9tools/845catalog，唯一runtime capabilities GET 200/34911B，27能力34模型、credentialsExposed=false；1HTTP/1TCP/正常ACL检查，577installed+7protected字节同，0login/token/POST/model/费用。合法default860不是q；既有817连接未刷新。
+- 最后16:08:53 guard SHA256 `611f71101430f9624d3c9883ff91d306dbc05fec53875f88f2c923c200bd0927`保原14/e09/364表129账本/新表空/noactive；19份具名回执归档manifest SHA256 `86ed3dd4cbcb49da3b74a9a8273f6a24ef331690b126dad3c211dbb25b9507dc`，封存时同tuple/a1r0再核，原QA5174已自有清理。
+- C2 govuln 15:24:31报告SHA256 `11e8aa3f4e89f526fd34322bd487dac143c31a9342e2609caa4bd3514196432b`完成原symbol/package及module scope，reachable/imported为空，但module-only `GO-2026-5932`仍保；不是全系统零漏洞，也不是U152扫描。Win13/Linux原4/FFmpeg2/recovery8/CookieCAS1/真实145clone分别沿原回执，不借它们冒U新实跑。
+
+R-1029-04两份正式工作流说明已随d24到仓：固定635/7b6的missing-doc首红保历史；本轮只核Git正文存在，未重查外部星数/许可、GPU/价格或实施适配器，仍只定规则。P计数为185fixedfiles=9manifest+176引用资源，其中140为精确恢复、45原已canonical；不把176写成少核9项。
+
+当前source U1已知P2等待根指定writer固定修复提交，源码review taskref可先交，master仍禁止。原plan的R02 source `9b135bc3b89ff34cebdd237b6a7c46c3724e0b81`/delivery `36c9354fdda43d83813ef0cc6c54fd3ea3f8384c`保此前Git历史，不用旧交付为U签收；本轮只绑定已知U1产品SHA，不预填未来最终提交自身SHA。私有S/T/U检查、冲突stages与失败原件在本树ignored `.local/source-integration-20261029/`，不入Git。
+
+以下旧快照按原来源时点保留。
+
+
+
 2026-10-29，R-1026-02 / R-1026-05 后继T（固定209e）：在已收绿S430441e4b492feee55bd9230ce750766005610c4上正常合209e91300e8a98e53734effd2cbf46a23de28acf，保原作者与全部新主线支付语义；生产只增项目页header class及19行局部CSS，BillingCenter/邀请/查找/后端CLI合同相S不变。T完整type与新2901模块/4.50秒原Vite构建均exit0；原incoming短按钮名1280实败保留，仅测试按paymentReady=false精确校正aria和DOM文案后，同208文件/27039822B冻结Tdist真实七尺寸7通过、0重试/跳过（34.592秒），非S/C2旧包。
 
 七份账本与21组几何/截图均核过，195次API读取为严格合成夹具，写/未知API/pageError/外部导航/弹窗均0；14次源码metadata请求由独立preview拒至127:1，不声称零网络尝试。新msedge与preview退出、5479监听0，已立即CPUrelease。root只读核320×600及1280×480截图未见顶栏裁切叠压，仍非主站/用户视觉认可。C2 e91运行及原R09 C2 overlay原字节资格继续独立，未把T回灌旧候选、未apply；本树只待root发布任务ref精确回读、CLI最后实读diff/SUMMARY后再明确ordinary atomic master授权，当前未push/master/main/SQL/模型/费用/账号恢复或采用。

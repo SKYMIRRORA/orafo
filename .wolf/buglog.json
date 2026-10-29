@@ -27714,6 +27714,96 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T15:55:58.021Z"
+    },
+    {
+      "id": "r1026-02-password-utf8-byte-contract-open",
+      "timestamp": "2026-10-29T16:34:58.591Z",
+      "error_message": "CLI根离线发现：4个密12UTF8bytes在new/省略被schema拒绝，25个密75bytes在existing被schema放过",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "JSON Schema字符长度被当作服务端UTF8字节密码门；existing1–72/new与省略10–72bytes并不等价",
+      "fix": "仍未修；根已指定独立唯一writer正式byte元数据与CLI/MCP验证，本树0auth/contracts/validator修改；保U1旧绿与新红，暂停最终master",
+      "tags": [
+        "R-1026-02",
+        "source-integration",
+        "attributed-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:34:58.591Z"
+    },
+    {
+      "id": "r1018-14-private-bootstrap-owned-cleanup-reported",
+      "timestamp": "2026-10-29T16:34:58.591Z",
+      "error_message": "维护方private bootstrap在CIM/owned证明失败时可能漏停原spawn API且无界await",
+      "file": ".local/private-operator/bootstrap",
+      "root_cause": "旧路径只在owned/CIM证明成功后kill，有await无界风险",
+      "fix": "维护方已改原spawn ChildProcess句柄单次kill+15s有界close，失证保红不取消owned清理；peer a8b24287为前缀。root仅负例/源码审0服务执行，本树未跑生命周期",
+      "tags": [
+        "R-1018-14",
+        "source-integration",
+        "attributed-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:34:58.591Z"
+    },
+    {
+      "id": "r1018-14-system32-dll-nlink-seal-reported",
+      "timestamp": "2026-10-29T16:34:58.591Z",
+      "error_message": "维护方seal通用nlink1误拒advapi32.dll既有WinSxS硬链接",
+      "file": ".local/private-operator/seal",
+      "root_cause": "系统具名runtime DLL与private payload使用同一nlink1规则",
+      "fix": "首target未建/0runtimewrite保红；维护方只允许显式pinned regular C:/Windows/System32/*.dll系统多链接，size/SHA仍exact、privatepayload仍nlink1；正式seal273226d9通过，本树未执行seal",
+      "tags": [
+        "R-1018-14",
+        "source-integration",
+        "attributed-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:34:58.591Z"
+    },
+    {
+      "id": "r1018-14-dump-eof-wrapper-reported",
+      "timestamp": "2026-10-29T16:34:58.591Z",
+      "error_message": "pg_restore自身exit0且dumpcomplete后stdin提前关闭，execFileSync wrapper抛EOF exit1",
+      "file": ".local/private-operator/dump-decoder",
+      "root_cause": "Node同步wrapper将stdin EOF提升为整体失败且Error可能附私有stdout",
+      "fix": "原wrapper1保留；维护方spawnSync显式status0/signalnull/stderrempty，仅许可EOF+dumpcomplete+六deletedkey/expiry，不另断言37总行；只读0DB连接/SQLwrite，full对比460772fa通过，本树未跑decoder",
+      "tags": [
+        "R-1018-14",
+        "source-integration",
+        "attributed-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:34:58.591Z"
+    },
+    {
+      "id": "r1026-02-doc-merge-equal-projection-index",
+      "timestamp": "2026-10-29T16:34:58.591Z",
+      "error_message": "第一次R09文档merge commit被unmerged四投影拒绝exit128",
+      "file": "docs/design/feature-progress/snapshot.json",
+      "root_cause": "有效U投影种子恰等HEAD，被git diff HEAD路径清单省去，但索引仍3stage未resolve",
+      "fix": "原commit失败/各raw stage留ignored；显式合并ls-files-u路径stage后正常commit/hook0，后继产品strict0差，不绕检查",
+      "tags": [
+        "R-1026-02",
+        "source-integration",
+        "attributed-evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:34:58.591Z"
+    },
+    {
+      "id": "r1026-02-plan-review-current-ref-duplicate",
+      "timestamp": "2026-10-29T16:35:55.989Z",
+      "error_message": "plan:validate首次拒 branchReviews[255].ref 在同一机器范围内重复",
+      "file": "docs/development/plan.json",
+      "root_cause": "误以machine+ref+commit作审阅唯一键，实际正式schema是machine+fullref，R14新7a2与旧42f0同机重复",
+      "fix": "不改validator；同机同fullref当前审阅前进到7a2，reason保旧42f0完整SHA与11:37时点，旧Git/私有首红完整保留；后继仅重投影/docs/plan轻检",
+      "tags": [
+        "R-1026-02",
+        "docs",
+        "plan"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:35:55.989Z"
     }
   ]
 }

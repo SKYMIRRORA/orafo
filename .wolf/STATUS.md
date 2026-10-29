@@ -1,3 +1,13 @@
+# R-1026-02 后继U源码与R14实际发布分项 — 2026-10-29T16:34:58.591Z（Asia/Singapore 2026-10-30）
+
+2026-10-30（新加坡；源码检查为10-29 UTC），R-1026-02后继U1已在独立树正常合固定master d24f0ee122026fd48c266c5c4cdcc45059a3ac7b与T父史，产品提交为09aa54e4b2b007e7d7132bad80b4d6f3f0efc97e。合后正规生成OpenAPI、packages/cli目录与双types：860操作/781路径/2350schema，保手写排名与反馈分页；CLI纯53、无DB Go精确4、Web八组183、Studio、完整类型及独立2930模块生产构建实际exit0。没有把主线作者Web5375/3skip、CLI390/4skip、首Runtime23/47失败或S/T旧绿当U新实跑；U未跑PG/Ensure/146–152迁移、新浏览器、全Go/Web或模型。
+
+本轮CLI维护根又离线确认真实P2：正式JSON Schema字符长度与服务端UTF-8字节密码门不等价。合成4个“密”（12字节）在new/省略mode被旧CLI拒绝、existing通过；25个“密”（75字节）在existing被旧schema放过但服务端应拒。短ASCII省略mode仍须10字节，没有放宽。该反例未修，根已指定独立唯一writer补正式byte元数据及CLI/MCP验证；本树不并发改auth/contracts/validator，不以原绿掩盖新红，最终master暂停，待准确修复SHA正常合入并验新组合。
+
+R-1018-14维护方实报：10-29 15:45:52 UTC正式C2 e91 clean/head145已发布，warm60421.2786ms+另60269.0781ms/14样本/本run a1r0；226静态HTTP逐件同SHA，R09真Chrome七尺寸与R08正常会话只读成员UI通过。全库362表17941行精确、364目录/129账本/角色和6序列精确，heartbeat与分页快照元数据真实变化，allTablesAllRowsUnchanged=false；不恢复已过期缓存。全局CLI845及新独立845 stdio实际只读通过，现有连接817仍待人类重启，default860不是q。账号恢复仅方案、未reset；q/独立developer写scope、专业M3/native/recheck/原稿CAS与非空历史/有字稿保存仍缺门，原6/25/4096/7800有效且本轮收费0。 详见[C2实际部署回执](../docs/handoffs/R-1018-14-c2-deployment-20261029.md)。
+
+四份固定courier（R09 b00b4430、R25 fea96b50、R14 7a2be9cb含3433、R08 4d5e94a0含4159）已正常保父史合入；产品相U1严格0差，39任务/253侧向review的既有记录未覆盖，最终投影/doc/plan轻检另记实际退出。只由root正常发布新任务ref并精确回读供最后review，不推master；下方S/T及旧运行记录保其时点。R-1029-04两正式文档现已到仓，仍只定规则。
+
 # R-1026-02 / R-1026-05 后继T（固定209e） 2026-10-29T14:56:58.630Z
 
 2026-10-29，R-1026-02 / R-1026-05 后继T（固定209e）：在已收绿S430441e4b492feee55bd9230ce750766005610c4上正常合209e91300e8a98e53734effd2cbf46a23de28acf，保原作者与全部新主线支付语义；生产只增项目页header class及19行局部CSS，BillingCenter/邀请/查找/后端CLI合同相S不变。T完整type与新2901模块/4.50秒原Vite构建均exit0；原incoming短按钮名1280实败保留，仅测试按paymentReady=false精确校正aria和DOM文案后，同208文件/27039822B冻结Tdist真实七尺寸7通过、0重试/跳过（34.592秒），非S/C2旧包。

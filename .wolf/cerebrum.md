@@ -1,3 +1,8 @@
+- [2026-10-30 R02已知P2] JSON Schema minLength/maxLength按字符计，不能代替Go/UI UTF8字节门。合成4密12bytes/new误拒与25密75bytes/existing误放均是CLI根离线实证，本树尚未修；必须正式byte元数据+CLI/MCP实现与中文/emoji/ASCII边界，不能改原门或用解释掩红。
+- [2026-10-30 R14维护回执归因] 185fixedfiles=9manifest+176resource=140修复+45原canonical；C2主站845/head145和U源码860/152不同。全库362表精确不等全364行精确；过期分页六key由原dump只读校核，不增加不存在的37-total断言。
+- [2026-10-30 R14私有operator] old bootstrap须始终按原spawn ChildProcess句柄一次kill并15s有界close；CIM失证保红不取消owned清理。具名System32 regular DLL可有WinSxS硬链但size/SHA仍exact，privatepayload仍nlink1。pg_restore自身exit0+dumpcomplete但execFileSync stdin EOF的wrapper1必须单列；spawnSync只显式核六deletedkey/expiry，不外显Error附stdout。均归维护方修复/peer回执，本源码集成人0服务/DB执行。
+- [2026-10-30 R02文档merge] 有效派生投影选U种子后内容可等HEAD，但索引仍unmerged；git diff HEAD路径不足以resolve，须并入ls-files -u显式stage。首次commit128拒保留后再正常提交，不改旧失败。
+
 - [2026-10-29 R01 R3 handoff] A short controller digest must be matched to its exact object/path before calling it source drift; process commandLine digest and script raw SHA are different contracts. Independent account qualification and UI deployment gates stay distinct; preparing recovery is not password-change authorization. Preserve narrow legacy raw candidates without overwriting full newer source.
 - 2026-10-29 R05：实际浏览器验收与候选、发布执行及人类认可分列。真正Chrome七尺寸布局/菜单/搜索/键盘通过后，须以结束后的fresh state/current确认同run；本窗35+15独审与60.421+60.269s/14样本/r0有效，不冒未来稳定。viewport恢复原2048×983，原editor不刷新。截图字节实际为JPEG且截图区域尺寸与CSS viewport不同，manifest如实分列；首次尚未paint的宽屏捕获排除，不能只凭文件名宣称尺寸。catalog GET正常仅其合法会话，不能顶替原q UI/真实生成。
 
@@ -1732,3 +1737,5 @@ budget_tokens: 2000
 - [2026-10-29 R-1023-07] 局部Dialog关掉transform后要同时重置top/left定位；真实Workbench两层modal和320px普通点击才能暴露，不以standalone组件布局代整个App。重复同hash goto不会关闭原modal，测试完整重开须真实reload，保原草稿/ID。
 - [2026-10-29 R25只读会话] credentialless父页URL相同不证明nonce/actor连续。原tab/原session材料都不可访问时，新同URL标签不能冒原QA；没有401也不能声称服务器会话已删除。只读窗口禁止login/token时必须记缺门，既不从旧UI或HTTP0报新版通过，也不以新空稿替代未核原稿。
 - [2026-10-30 R-1028-08实页] IAB和Chrome现有身份可不同，owner/套餐不授developer；正常原Chrome成功不准搬Cookie。Chrome viewport override按当前selected标签生效，旧目标tab不一定改变；截图必须核实际DOM宽及stable帧，reset恢复默认，queued open_in_codex不冒用户已看到。空历史/空态reload不冒非空回放或有字稿保稿，原用户配置不可借做CAS。
+
+- [2026-10-30 R02 plan首红] branchReviews正式唯一键为machine+fullref，不含commit；同分支向前审阅须更新当前条并在reason/交接保原完整SHA/时点。首次新增7a2与旧42f0同机重条被plan:validate真实拒绝，原日志保留后再窄合，不能改validator或假写全绿。
