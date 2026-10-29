@@ -55,9 +55,17 @@
 
 验证：web typecheck 绿；creation-brief 测试 10/10；全 Web 回归另跑。
 
+### 第七批（R-1029-05 B-04/B-05/C-01 三个 P1，源码+测试通过）
+
+17. **B-04**：项目素材库接 `listError/onRetryList`——项目列表读取失败显示「项目列表没有读出来 · 重新读取项目」（复用 `retryProjectList`），不再渲染成「先选择一个作品项目」。
+18. **B-05**：创建副本带 per-project pending（菜单项禁用＋「正在复制…」），`duplicateProjectRemote` 把同一副本的 operationId 放进 `Idempotency-Key`（后端 /projects/import 本就按该键去重），失败重试复用同一 key，不再多出同名副本；测试覆盖键复用/新键/缺编号报错。
+19. **C-01**：工具「模型未配置」状态接线——目录卡片对创作工具用 `creativeToolCapabilityGaps(tool, capabilities)` 显示「缺少模型」（title 列缺口），详情「开始之前」与制作表单顶部常驻缺口说明（text.generate/image.generate/video.generate/audio.tts），仍可只建空工程；`capabilities` 经 LocalTools 传入目录。
+
+验证：web typecheck 绿；creative-tools 73 项、projects-duplicate 3 项通过；全 Web 回归另跑。
+
 ### 下一项（按队列）
 
-- R-1029-05 剩余 P1（B-02…B-06、C-01…C-03、D1/D2/D3/D4/D5、E、F、G、H、I1/I3/I4 逐条）；D5-01 服务端部分。
+- R-1029-05 剩余 P1（B-02/B-03/B-06、C-02/C-03、D1/D2/D3/D4/D5、E、F、G、H、I1/I3/I4 逐条）；D5-01 服务端部分。
 - 旧 64 项审计剩余与 32 组总交接继续。
 
 ## 交付记录

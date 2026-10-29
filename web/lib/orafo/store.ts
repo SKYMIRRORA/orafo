@@ -475,11 +475,11 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
       await sendCommand(deps.session, index, { type: "project.archive", payload: { archived }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false });
       release(id);
     },
-    async duplicate(id: string) {
+    async duplicate(id: string, operationId?: string) {
       const sync = syncs.get(id);
       await sync?.flush();
       const title = sync?.project.title ?? "项目";
-      const copy = await duplicateProjectRemote(id, `${title} 副本`.slice(0, 60));
+      const copy = await duplicateProjectRemote(id, `${title} 副本`.slice(0, 60), operationId);
       const project = await load(copy.id);
       if (!project.script.scriptStudio || !Object.keys(copy.idMap).length) return project;
       const restored = remapProjectConversations(project, new Map(Object.entries(copy.idMap)));
