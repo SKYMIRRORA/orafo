@@ -1,5 +1,17 @@
 # R-1028-01 剧本设定器系统设计交接
 
+## 2026-10-29 登录兼容基底上的提交修复：离线组合已验、尚未发布
+
+以当前durable frontend-authfix-7fcadab2的1047源为基底，只重放最终patch48841cdb36fc88a4069ef86b106de1146a2466ec392156b581e70ac23e0fdb4e，真实git init/apply --unidiff-zero --check/apply均exit0。最终Workbench2ab7a135/277181B与NodePrompt5912d0ff/45316B的CRLF raw匹配；保其余1045源（含3auth修复）及support3。新sourceDigest=a0e63761150d3e7ad8778fae043016faef5786458f80ad41ff7f2c7bc60f07cb，不回灌旧0cf整包或6856/015133中间版。
+
+新组合strict旧生产type exit0/47.184s，完整Vite build exit0/2841模块34.13s；固定strict profile、原旧测试/Vite支持排除、parent封存依赖保持，configFile/envDir=false。构建后1047源raw无漂移。dist224/78644188B，保当前222非HTML和115asset映射/q6 CSS字节，仅HTML改变并新增index-pg4m9OSN.js；distDigest=486e01110544ad0bc003594175d7520913ea90933690a6f87184982fb068058f，HTML5f3199854e66d8f8155a912c1dcddd976f4c7c11280544a9622c6841794b362c。原11case只沿用同最终两源的作者函数回放证据，不冒新auth组合实页或业务验收。
+
+完整[组合候选清单](../../deploy/frontend-overlays/R-1028-01-authfix-setter-submit-candidate.json)已入Git。私有包在.local/script-setter-authfix-submit-20261029；source-seal raw0be178fcd29cddc36539d3315b38baa9244e3a055d82b7945c6f6ac07498b384、dist-seal raw1e11afb8f8b2f3101dc4bcf6c99fb843eca77224af08ecea8b513065f2ba751c、FINAL raw2ebf229f12ead32f77bf4f6323b8d0781e4c93d3def706e0af23f57a56329de4。另一代理11:23:05.750Z逐项实hash source1047/support3/dist224及全部seal/FINAL通过，无links或多缺，独审wx回执raw799d62e230ab7ec5b6c5f6fd3b57a014d703bb8f78a9a238668d5e68f5700660。实际命令在仓库根执行node .local/script-setter-authfix-submit-20261029/materialize.mjs、同目录run-checks.mjs、同目录finalize.mjs；finalize首次metadata package exports阻挡exit1保留，沿封存overlay路径读metadata后exit0，未重跑build/type。
+
+兼容目标CFcfcb67c9fe7942a003dbde87648f2587db32cd42/ledger124/head140，API payload、Run/unknown、权限/配额/费用不改，未引入typed-v2或141。仅追踪宏改为legacy-auth-setter-submit-48841cdb/legacy-auth-and-setter-submit，其余release0.4.0/dirtytrue/autologinfalse保持。0main HTTP/GUI/业务/控制/SQL/模型/发布/指针写，不影响qv3。包已交soleCLI，由其当前技术窗口之后下一独立静态窗fresh核actual API/currentDigest/HTML/controller CAS，根不执行发布。488/141仍未上线，普通有效确认和付费品质尚未验。
+
+实际Git交付C8cb4b8ae，正常合保origin/master954163095bb54b6d0efc3ac83fbe19648abe36cb全部incoming源码后，Dcf0549a36e91a86731b552b25aed6939c569c002及STATUS回执E06af3d109f758d73faeb6d20e2c7a00f8803af5a均已atomic推master与codex/script-setter-confirm-feedback-20261029并双ref exact回读；E时工作树clean。合包product source与incoming完全一致，docs805/6677目标断链0、features127/141/889/392、plan37/247结构和data-home检查通过，不重报全main产品测试。此段仅登记已发生C/D/E，后续SHA沿正常Git历史，另一实体ACK和实际主站发布单列。
+
 ## 2026-10-29 R2固定运行组：仅读durable独核通过（现行，无新GUI/HTTP）
 
 维护方明确新R2 ready，并要求本轮仅核durable文件，避免与qv3资格/账号数据快照交叉。因此本轮不再访问主站、开新GUI或复做普通发送。代理10:58:09.554Z只读5个精确文件：state心跳10:58:07.916Z，running/attempt1/restart0，API95064/worker99516/Web5996均登记PPID89316、exited=false，stopped0/spawnPending与preservedWeb均null。根11:00:41.804Z再只读同计划/报告/state，state心跳11:00:38.848Z仍running/attempt1/r0，未请求HTTP或枚举进程。
