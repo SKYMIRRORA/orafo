@@ -26912,6 +26912,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T11:22:05.802Z"
+    },
+    {
+      "id": "r1026-02-c2-unknown-notice-explicit-navigation-20261029",
+      "timestamp": "2026-10-29T12:11:46.309Z",
+      "error_message": "Source review found unknown-route notice could remain after an explicit internal pushState navigation.",
+      "file": "web/app/page.tsx",
+      "root_cause": "The notice cleared on hashchange/popstate or dismiss, but sidebar/project/resource navigation uses pushState and setView without those events.",
+      "fix": "Clear only the old notice in existing centralized clearHelpNavigation. Unknown handleHash branches do not call that helper, so their initial message remains. Preserve URL/history/drafts and no view effect; this is source-detected, not an actual browser reproduction.",
+      "tags": [
+        "R-1026-02",
+        "R-1029-02",
+        "navigation",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T12:11:46.309Z"
     }
   ]
 }

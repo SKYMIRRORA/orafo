@@ -216,7 +216,7 @@ function HomeContent(){
   }return false;
  };
  function returnToCreation(){helpAttempt.current+=1;const current=journeyRef.current;if(!current)return;if(current.active==='origin'){setHelpOpen(false);return}if(showJourneyFrame('origin',false))history.replaceState({...history.state,orafoHelpJourney:{id:current.id,side:'origin'}},'',current.origin.hash)}
- const clearHelpNavigation=()=>{setFrameNavigationOnly(false);setWorkbenchNavigationRequest(undefined);setToolNavigationRequest(undefined);setBillingNavigationRequest(undefined)};
+ const clearHelpNavigation=()=>{setUnknownRoute(null);setFrameNavigationOnly(false);setWorkbenchNavigationRequest(undefined);setToolNavigationRequest(undefined);setBillingNavigationRequest(undefined)};
  const openAssets=()=>{clearHelpNavigation();setView('assets');setQuery('');history.pushState(null,'','#assets');window.dispatchEvent(new PopStateEvent('popstate'))};
  const selectLibraryProject=useCallback((id:string)=>{setLibraryProjectId(id);history.replaceState(null,'',projectLibraryHash(id))},[]);
  const refreshLibraryProject=useCallback(async(id:string)=>{const store=storeRef.current;if(!store)throw new Error('项目尚未就绪');await store.refresh(id)},[]);
