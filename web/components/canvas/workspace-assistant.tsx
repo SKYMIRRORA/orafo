@@ -9,7 +9,7 @@ import { ComposerMic } from '@/components/canvas/composer-mic';
 import { StudioCompose } from '@/components/canvas/media-studio';
 import { useAccountControls } from '@/lib/orafo/use-account-controls';
 import { AccountControlsStatus } from '../account-controls-status';
-import { composerGeneration, getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
+import { composerGeneration, getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
@@ -165,7 +165,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   return () => document.removeEventListener("pointerdown", close, true);
  }, [mentionOpen]);
  const [audioModelId, setAudioModelId] = useState<string>();
- const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+ const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
  const {controls:accountControls,client:controlsClient,state:controlsState,captureCurrent: captureControls}=useAccountControls();
  const models = useModelCatalog();
  const studioModel = props.studio === 'audio' ? audioModelId : props.studio ? savedModels[props.studio] : undefined;

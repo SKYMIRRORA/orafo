@@ -17,6 +17,21 @@ type channelKeysView struct {
 }
 
 func (s *Server) registerChannelKeys(r chi.Router) {
+	r.Get("/developer/models/channels/{channelID}/transport-check", func(w http.ResponseWriter, req *http.Request) {
+		if _, ok := modelMetadataPrincipal(w, req); !ok {
+			return
+		}
+		if _, err := creativeTeamQuery(req); err != nil {
+			fail(w, req, err)
+			return
+		}
+		check, err := s.Gateway.CheckChannelTransport(req.Context(), chi.URLParam(req, "channelID"))
+		if err != nil {
+			fail(w, req, domain.E("invalid_argument", err.Error()))
+			return
+		}
+		respond(w, 200, check)
+	})
 	r.Get("/developer/models/channel-keys", func(w http.ResponseWriter, req *http.Request) {
 		if _, ok := modelMetadataPrincipal(w, req); !ok {
 			return

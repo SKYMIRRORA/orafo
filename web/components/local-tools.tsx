@@ -24,7 +24,7 @@ import { getCreativeTool, getCreativeVideoCapabilities, type CreativeVideoCapabi
 
 type LocalDirectoryEntry = LocalTool | LocalUtility;
 const DIRECTORY_TOOLS: readonly LocalDirectoryEntry[] = [...LOCAL_TOOLS, ...LOCAL_UTILITIES];
-function isDedicated(tool: LocalDirectoryEntry) { return !!getCreativeTool(tool.id) || tool.id === 'characters' || tool.id === 'ugc-lipsync'; }
+function isDedicated(tool: LocalDirectoryEntry) { return !!getCreativeTool(tool.id) || tool.id === 'characters' || tool.id === 'ugc-lipsync' || tool.id === 'layer-animation'; }
 function isUtility(tool: LocalDirectoryEntry): tool is LocalUtility { return 'mode' in tool && tool.mode === 'utility'; }
 function readTool() { if (typeof window === 'undefined' || window.location.hash.slice(1).split('/')[0] !== 'tools') return undefined; const id = window.location.hash.slice(1).split('?')[0].split('/')[1] || ''; return getLocalTool(id) ?? getLocalUtility(id); }
 

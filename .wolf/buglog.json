@@ -25631,6 +25631,178 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T06:17:28.688Z"
+    },
+    {
+      "id": "layer-animation-local-quota-publication-20261029",
+      "timestamp": "2026-10-29T07:45:32.301458Z",
+      "error_message": "Local animation used provider registration and published CAS bytes before source and quota guards.",
+      "file": "backend/internal/media/layer_animation_service.go;backend/internal/assets/upload_publication.go",
+      "root_cause": "RegisterOperationInBranchWithProvenance only opted text.prepare into unreserved publication.",
+      "fix": "Added explicit RegisterLocalOperationInBranchWithProvenance and used it for animation. Actual quota, cancellation, source-edit and role-revocation PG cases verify zero candidate rows and zero files.",
+      "tags": [
+        "animation",
+        "quota",
+        "publication"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:45:32.301458Z"
+    },
+    {
+      "id": "layer-animation-dedicated-route-catalog-20261029",
+      "timestamp": "2026-10-29T07:45:32.301458Z",
+      "error_message": "App route tools/layer-animation returned the unified tool directory.",
+      "file": "web/components/creative-tools.tsx;web/components/local-tools.tsx;web/lib/orafo/local-tool-catalog.ts",
+      "root_cause": "The inner form knew the route but the outer local tool allowlist did not.",
+      "fix": "Registered the exact dedicated local tool and dedicated-flow predicate; unknown tools remain excluded. Ordinary App validation reruns on the fixed production build.",
+      "tags": [
+        "animation",
+        "routing",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:45:32.301458Z"
+    },
+    {
+      "id": "audit-powershell-python-unicode-20261029",
+      "timestamp": "2026-10-29T07:45:32.301458Z",
+      "error_message": "New transport UI test selectors and one validation error became question marks.",
+      "file": "e2e/model-search-recovery.spec.ts;e2e/model-search-recovery.fixture-state.ts;backend/internal/data/account_controls.go",
+      "root_cause": "PowerShell pipe encoding lost Chinese literals passed to Python.",
+      "fix": "Replaced affected lines using apply_patch, scanned touched files, and reran four Chrome tests with real global styles. Use ASCII unicode escapes when a Python pipe is needed.",
+      "tags": [
+        "windows",
+        "utf8",
+        "test-fixture"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:45:32.301458Z"
+    },
+    {
+      "id": "composer-model-preferences-legacy-write-20261029",
+      "timestamp": "2026-10-29T07:45:32.301458Z",
+      "error_message": "An older preference client could erase newer composer model choices by omitting the new field.",
+      "file": "backend/internal/data/account_controls.go",
+      "root_cause": "Full preference replacement treated an omitted newly-added field as explicit empty.",
+      "fix": "Omission now keeps current composerModels inside the original CAS transaction. Explicit empty object clears under CAS. Actual owned PG compatibility test passed.",
+      "tags": [
+        "preferences",
+        "compatibility",
+        "cas"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T07:45:32.301458Z"
+    },
+    {
+      "id": "r1029-secondary-reload-primary-endpoint",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "Reload could send the restored primary key to a previously selected secondary endpoint.",
+      "file": "backend/internal/gateway/billing_selection.go",
+      "root_cause": "Reload could send the restored primary key to a previously selected secondary endpoint.",
+      "fix": "Retain immutable primary channel templates and reselect before admission; loopback key/endpoint and original-fingerprint recovery tests pass.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-unsupported-video-subscription-last-resort",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "DualTrack.Ordered returned an unsupported subscription track as a last resort for H3.",
+      "file": "backend/internal/gateway/billing_channel.go",
+      "root_cause": "DualTrack.Ordered returned an unsupported subscription track as a last resort for H3.",
+      "fix": "Remove unsupported subscription last-resort; both orderings must return no valid track without paygo.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-sequential-batch-sql-id-types",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "New sequence guard joined uuid and text run identities without explicit casts.",
+      "file": "backend/internal/harness/image_batch_sequential.go",
+      "root_cause": "New sequence guard joined uuid and text run identities without explicit casts.",
+      "fix": "Use the original ID types and explicit casts; real PG success, unknown, cancellation and old-dispatch regression passed.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-media-usage-project-scope",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "Workspace-reported seconds could mark an empty project as measured.",
+      "file": "backend/internal/harness/usage.go",
+      "root_cause": "Workspace-reported seconds could mark an empty project as measured.",
+      "fix": "Return independent projectMeasurements and validate original Run/Attempt/request/provider receipt before idempotent usage insertion.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-quote-preview-fixed-version",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "Media quote preview always returned the legacy price version after adding independent catalogs.",
+      "file": "backend/internal/harness/quote_preview.go",
+      "root_cause": "Media quote preview always returned the legacy price version after adding independent catalogs.",
+      "fix": "Aggregate actual quote versions in stable order while preserving the original single legacy version; test pure and mixed Hailuo quote previews.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-decision-runtime-held-malformed",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "SDK availability alone bypasses real Run/Meter admission; malformed HTTP200 does not prove zero provider charge.",
+      "file": "backend/internal/harness/decision_runtime.go",
+      "root_cause": "SDK availability alone bypasses real Run/Meter admission; malformed HTTP200 does not prove zero provider charge.",
+      "fix": "Use an explicit independent decision Run and frozen price/configuration; preserve original unknown/held and recover without a second POST.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-parallel-frontend-test-contention",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "First combined Web test run during concurrent Go compilation timed out in five-second cases; later cases observed unfinished async fixture state.",
+      "file": ".local/audit-final/web-test.log",
+      "root_cause": "First combined Web test run during concurrent Go compilation timed out in five-second cases; later cases observed unfinished async fixture state.",
+      "fix": "Preserve the seven-failure first log. After compilation settled, the unchanged full suite passed 5131 tests with three original conditional skips; no assertions or timeout limits were relaxed.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
+    },
+    {
+      "id": "r1029-powershell-python-utf8-pipe",
+      "timestamp": "2026-10-29T08:00:37.586Z",
+      "error_message": "Chinese literals sent through a default PowerShell Python pipe became question marks.",
+      "file": "backend/internal/gateway/model_catalog.go",
+      "root_cause": "Chinese literals sent through a default PowerShell Python pipe became question marks.",
+      "fix": "Use apply_patch or ASCII Unicode escapes; scan changed product files for long question-mark runs and retain the first failure evidence.",
+      "tags": [
+        "R-1029-01",
+        "audit-remediation"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T08:00:37.586Z"
     }
   ]
 }

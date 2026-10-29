@@ -1,3 +1,9 @@
+# R-1029-01 审计缺口开发接续 — 2026-10-29
+
+当前源码在独立 `C:/Users/qianye/.codex/worktrees/fake-complete-20261029/orafo`，保原主树WIP/审计稿。通道transport-check是真TCP/TLS、无HTTP/密钥/费用；模型偏好沿原账号/工作室CAS真实持久，144新增composer_models，旧客户端漏字段保现值。用户后续明确选“画板分层关键帧动画，可预览并导出视频”，独立v1/145与工具专用路由已接，不改旧V6。实际固定原Canvas包仅读，最终同包6/6 PG/Canvas/FFmpeg/像素反例exit0，10关键源无漂移；配额、运行中取消、渲染后改稿/撤编辑权限均0Asset/Take及0正式文件，原Run/candidate/unknown GET恢复保持同ID。H264128×96/12fps/12帧/1s实际视频与首末红层画面已看。普通App三宽及最终全包/文档/Git仍由根集成接续，不把本切片当全部审计完成或主站部署。本轮0shared生命周期/模型/费用；主站迁移/兼容发布仍唯一CLI。
+
+固定交接：`docs/handoffs/R-1029-01-fake-complete-development.md`，本切片范围/失败/回执在 `R-1029-audit-ui-implementation.md` 与 `R-1029-audit-layer-animation.md`。原R25和其他任务状态如下完整保留。
+
 # R-1025-03 当前验收 — 2026-10-29
 
 2026-10-29，R-1025-03本轮主站两条实际UI链已验，有边界：多人事项v6完成，editor逐项读取、签收并绑定两个原本地任务，固定提交正式Design文稿v3与原PNG Take v1，由指定reviewer通过；owner正常再登录及子页面完整reload2后仍为同一事项/固定成果。单人事项v6本人自检完成，两原任务均为accepted，对应input回执均已applied；启动后reload3、完成后reload4保持原plan/task/generation/Run和两条签收，不把自检当另一人的独立人评。四项权限边界实核通过：reviewer本人执行列表不含editor计划、同工作室普通plan GET为200、reviewer inputs为403 AUTH_REVOKED、solo跨工作室为404 not_found，不能宣称普通Production全局私有。原父页面424未刷新，原账号Cookie未搬移，原会话未退出。CLI最终逐表报告已通过（SHA前缀9f7c6dc7）：359表/124迁移结构账本同，17452→17758行、306新增全归两QA工作室/4用户/2工程及FK；旧17451行同，0删，仅固定worker的observed_at更新。旧326会话、194条人工记录、14未决及旧Run费用、39grants/3subs同，0新增provider_usage、runtime_attempts及hold/slice/order记录。原245份媒体107377084B一致，新3文件已全归4assets/4未selected Takes；不是全量raw DB相等。本轮main源码合并不当新部署，验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。项目ACL、文字CRDT、私有候选跨作者、通用自动团队、商业模型品质和实体ACK仍分列，不扩大费用、采用或unknown权限。

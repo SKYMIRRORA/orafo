@@ -16,13 +16,14 @@ import { CharacterIdentityPanel } from './character-identity-panel';
 import { UgcLipsyncForm } from './ugc-lipsync-form';
 import { getUgcLipsyncCapabilities, type UgcLipsyncCapabilities } from '@/lib/orafo/ugc-lipsync';
 import './creative-tools.css';
+import LayerAnimationWorkbench from './layer-animation-workbench';
 
 const groups = [{ id: 'animation', name: '动画与人物', Icon: Image }, { id: 'marketing', name: '内容与营销', Icon: Clapperboard }, { id: 'video', name: '视频增强', Icon: ScanLine }] as const;
-type CreativeToolPage = CreativeToolId | 'characters' | 'ugc-lipsync';
+type CreativeToolPage = CreativeToolId | 'characters' | 'ugc-lipsync' | 'layer-animation';
 const readToolLocation = (): { selected: CreativeToolPage | null; projectId?: string } => {
   const [path, query] = location.hash.slice(1).split('?');
   const value = path.split('/')[1];
-  const selected = value === 'characters' || value === 'ugc-lipsync' ? value : getCreativeTool(value ?? '')?.id ?? null;
+  const selected = value === 'characters' || value === 'ugc-lipsync' || value === 'layer-animation' ? value : getCreativeTool(value ?? '')?.id ?? null;
   const projectId = new URLSearchParams(query).get('project') ?? '';
   return { selected, projectId: /^[a-f0-9-]{36}$/i.test(projectId) ? projectId : undefined };
 };
@@ -58,7 +59,7 @@ export default function CreativeTools({ projects, capabilities, onOpenProject, o
     setToolLocation({ selected: id, projectId });
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   };
-  const support = selected === 'characters' ? { name: '长期人物', summary: '把核对过的人物基准保存下来，为每个工程固定使用的版本。', steps: ['选择基准原图与人物识别点', '人工核对并保存人物版本', '为工程人物固定版本', '生成后逐张检查，确认后再采用'] } : selected === 'ugc-lipsync' ? { name: 'UGC 口型同步', summary: '选择同一工程的真实视频和声音，检查材料后处理人物口型。', steps: ['选择同工程原视频与音频', '检查双来源与处理范围', '明确开始并保留原任务', '预览新候选，核对口型后再采用'] } : undefined;
+  const support = selected === 'layer-animation' ? { name: '画板分层关键帧动画', summary: '为原画板的图层设置关键帧，预览后本地渲染视频候选。', steps: ['读取完整原画板与服务端版本摘要','逐层设置线性关键帧并预览','冻结原任务并明确开始本地渲染','查看视频候选，保留原稿并人工采用'] } : selected === 'characters' ? { name: '长期人物', summary: '把核对过的人物基准保存下来，为每个工程固定使用的版本。', steps: ['选择基准原图与人物识别点', '人工核对并保存人物版本', '为工程人物固定版本', '生成后逐张检查，确认后再采用'] } : selected === 'ugc-lipsync' ? { name: 'UGC 口型同步', summary: '选择同一工程的真实视频和声音，检查材料后处理人物口型。', steps: ['选择同工程原视频与音频', '检查双来源与处理范围', '明确开始并保留原任务', '预览新候选，核对口型后再采用'] } : undefined;
   const tool = selected && !support ? getCreativeTool(selected) : undefined;
   return <div className="creative-workflow-page">
     {!tool && !support ? <>
@@ -67,13 +68,13 @@ export default function CreativeTools({ projects, capabilities, onOpenProject, o
         const video = videoCapabilities?.items.find(capability => capability.id === item.id);
         return <button type="button" key={item.id} className="ct-tool" onClick={() => choose(item.id)}><span><strong>{item.name}</strong><small>{item.englishName}</small><p>{item.summary}</p>{id === 'video' && <em>{video ? video.available ? '本地引擎已就绪' : video.reason : capabilityError ? '服务待连接' : '正在检查引擎'}</em>}</span><ArrowUpRight size={17} /></button>;
       })}</div></section>)}</div>
-      <section className="ct-support-tools" aria-label="人物与口型"><button type="button" onClick={() => choose('characters')}><Users size={19} /><span><strong>长期人物</strong><small>保存基准版本，在不同作品中复用。</small></span><ArrowUpRight size={17} /></button><button type="button" onClick={() => choose('ugc-lipsync')}><Mic size={19} /><span><strong>UGC 口型同步</strong><small>用已有视频与声音制作对嘴候选。</small></span><ArrowUpRight size={17} /></button></section>
+      <section className="ct-support-tools" aria-label="人物与动画"><button type="button" onClick={() => choose('characters')}><Users size={19} /><span><strong>长期人物</strong><small>保存基准版本，在不同作品中复用。</small></span><ArrowUpRight size={17} /></button><button type="button" onClick={() => choose('ugc-lipsync')}><Mic size={19} /><span><strong>UGC 口型同步</strong><small>用已有视频与声音制作对嘴候选。</small></span><ArrowUpRight size={17} /></button><button type="button" onClick={() => choose('layer-animation')}><Clapperboard size={19}/><span><strong>画板分层关键帧动画</strong><small>预览图层运动，本地导出视频候选。</small></span><ArrowUpRight size={17}/></button></section>
     </> : <>
       <button type="button" className="ct-back" onClick={() => choose(null)}><ArrowLeft size={15} />全部工具</button>
       <div className="ct-tool-heading">{tool && <small>{tool.englishName}</small>}<h1>{support?.name ?? tool!.name}</h1><p>{support?.summary ?? tool!.summary}</p></div>
       <div className="ct-workspace"><section className="ct-form-region" aria-label={`${support?.name ?? tool!.name}制作材料`}>
         {tool && isProjectCreativeTool(tool.id) && <FunctionHelp topic="tool-preparation" />}
-        {selected === 'characters' ? <CharacterIdentityPanel key={`${namespace}:${initialProjectId ?? ''}`} namespace={namespace} projects={projects} writable={writable} initialProjectId={initialProjectId} onOpenProject={onOpenProject} onAssets={onAssets} /> : selected === 'ugc-lipsync' ? <UgcLipsyncForm key={`${namespace}:${initialProjectId ?? ''}`} namespace={namespace} projects={projects} writable={writable} initialProjectId={initialProjectId} capabilities={lipsyncCapabilities} capabilityError={lipsyncCapabilityError} onRefreshCapabilities={() => setLipsyncRefresh(value => value + 1)} onOpenProject={onOpenProject} onAssets={onAssets} /> : tool && (isProjectCreativeTool(tool.id) ? <CreativeProjectForm key={`${namespace}:${tool.id}`} id={tool.id} namespace={namespace} projects={projects} writable={writable} capabilities={capabilities} onSupport={choose} onOpenProject={onOpenProject} onAssets={onAssets} /> : <CreativeVideoForm key={`${namespace}:${tool.id}`} id={tool.id} namespace={namespace} projects={projects} writable={writable} capabilities={videoCapabilities} capabilityError={capabilityError} onRefreshCapabilities={() => setRefresh(value => value + 1)} onOpenProject={onOpenProject} onAssets={onAssets} />)}
+        {selected === 'layer-animation' ? <LayerAnimationWorkbench key={namespace}/> : selected === 'characters' ? <CharacterIdentityPanel key={`${namespace}:${initialProjectId ?? ''}`} namespace={namespace} projects={projects} writable={writable} initialProjectId={initialProjectId} onOpenProject={onOpenProject} onAssets={onAssets} /> : selected === 'ugc-lipsync' ? <UgcLipsyncForm key={`${namespace}:${initialProjectId ?? ''}`} namespace={namespace} projects={projects} writable={writable} initialProjectId={initialProjectId} capabilities={lipsyncCapabilities} capabilityError={lipsyncCapabilityError} onRefreshCapabilities={() => setLipsyncRefresh(value => value + 1)} onOpenProject={onOpenProject} onAssets={onAssets} /> : tool && (isProjectCreativeTool(tool.id) ? <CreativeProjectForm key={`${namespace}:${tool.id}`} id={tool.id} namespace={namespace} projects={projects} writable={writable} capabilities={capabilities} onSupport={choose} onOpenProject={onOpenProject} onAssets={onAssets} /> : <CreativeVideoForm key={`${namespace}:${tool.id}`} id={tool.id} namespace={namespace} projects={projects} writable={writable} capabilities={videoCapabilities} capabilityError={capabilityError} onRefreshCapabilities={() => setRefresh(value => value + 1)} onOpenProject={onOpenProject} onAssets={onAssets} />)}
       </section><aside className="ct-process"><h2>制作过程</h2><ol>{(support?.steps ?? tool!.steps).map(step => <li key={step}>{step}</li>)}</ol>{tool && <details><summary>制作说明</summary>{tool.boundaries.map(text => <p key={text}>{text}</p>)}</details>}</aside></div>
     </>}
   </div>;

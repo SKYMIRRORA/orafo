@@ -126,6 +126,31 @@
             "minimum": 1,
             "type": "integer"
           },
+          "composerModels": {
+            "additionalProperties": false,
+            "properties": {
+              "audio": {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              "image": {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              "video": {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
+          },
           "generation": {
             "enum": [
               "manual",
@@ -183,6 +208,31 @@
             "maximum": 10000000,
             "minimum": 1,
             "type": "integer"
+          },
+          "composerModels": {
+            "additionalProperties": false,
+            "properties": {
+              "audio": {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              "image": {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              },
+              "video": {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^\\S+$",
+                "type": "string"
+              }
+            },
+            "required": [],
+            "type": "object"
           },
           "generation": {
             "enum": [
@@ -376,6 +426,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"
               },
               {
                 "type": "null"
@@ -30758,6 +30818,103 @@
                                                 },
                                                 "required": [
                                                   "role"
+                                                ],
+                                                "type": "object"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "decision": {
+                                            "anyOf": [
+                                              {
+                                                "additionalProperties": false,
+                                                "properties": {
+                                                  "answers": {
+                                                    "anyOf": [
+                                                      {
+                                                        "additionalProperties": {
+                                                          "additionalProperties": false,
+                                                          "properties": {
+                                                            "choice": {
+                                                              "type": "string"
+                                                            },
+                                                            "confidence": {
+                                                              "type": "number"
+                                                            },
+                                                            "legend": {
+                                                              "anyOf": [
+                                                                {
+                                                                  "additionalProperties": {
+                                                                    "type": "string"
+                                                                  },
+                                                                  "type": "object"
+                                                                },
+                                                                {
+                                                                  "type": "null"
+                                                                }
+                                                              ]
+                                                            },
+                                                            "noul": {
+                                                              "type": "number"
+                                                            },
+                                                            "probabilities": {
+                                                              "anyOf": [
+                                                                {
+                                                                  "additionalProperties": {
+                                                                    "type": "number"
+                                                                  },
+                                                                  "type": "object"
+                                                                },
+                                                                {
+                                                                  "type": "null"
+                                                                }
+                                                              ]
+                                                            },
+                                                            "score": {
+                                                              "type": "number"
+                                                            },
+                                                            "type": {
+                                                              "type": "string"
+                                                            }
+                                                          },
+                                                          "required": [
+                                                            "type"
+                                                          ],
+                                                          "type": "object"
+                                                        },
+                                                        "type": "object"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "input_tokens": {
+                                                    "format": "int64",
+                                                    "type": "integer"
+                                                  },
+                                                  "latency_ms": {
+                                                    "type": "number"
+                                                  },
+                                                  "model": {
+                                                    "type": "string"
+                                                  },
+                                                  "request_id": {
+                                                    "type": "string"
+                                                  },
+                                                  "usage_reported": {
+                                                    "type": "boolean"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "usage_reported",
+                                                  "model",
+                                                  "request_id",
+                                                  "answers",
+                                                  "input_tokens",
+                                                  "latency_ms"
                                                 ],
                                                 "type": "object"
                                               },
@@ -70889,6 +71046,197 @@
         ],
         "type": "object"
       },
+      "DecisionRuntimeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationId": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "questions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DecisionRuntimeQuestion"
+            },
+            "maxProperties": 16,
+            "minProperties": 1,
+            "type": "object"
+          },
+          "quoteCredits": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RuntimeCoreJSONValue"
+          }
+        },
+        "required": [
+          "state",
+          "questions",
+          "configurationId",
+          "quoteCredits"
+        ],
+        "type": "object"
+      },
+      "DecisionRuntimeQuestion": {
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "choice"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "criteria": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "maxProperties": 255,
+                  "minProperties": 1,
+                  "type": "object"
+                }
+              },
+              "required": [
+                "criteria"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "score"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "criteria": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 255,
+                  "minItems": 2,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "criteria"
+              ]
+            }
+          }
+        ],
+        "properties": {
+          "criteria": {
+            "$ref": "#/components/schemas/RuntimeCoreJSONValue"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "choice",
+              "noul",
+              "score"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "DecisionRuntimeQuote": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationId": {
+            "type": "string"
+          },
+          "credits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputCreditsPerMillion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputTokenBound": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inputCreditsPerMillion",
+          "configurationId",
+          "version",
+          "model",
+          "credits",
+          "inputTokenBound"
+        ],
+        "type": "object"
+      },
+      "DecisionRuntimeQuoteInput": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationId": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "questions": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DecisionRuntimeQuestion"
+            },
+            "maxProperties": 16,
+            "minProperties": 1,
+            "type": "object"
+          },
+          "quoteCredits": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RuntimeCoreJSONValue"
+          }
+        },
+        "required": [
+          "state",
+          "questions"
+        ],
+        "type": "object"
+      },
+      "DecisionRuntimeQuoteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "input": {
+            "$ref": "#/components/schemas/DecisionRuntimeQuoteInput"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "input"
+        ],
+        "type": "object"
+      },
       "DeletePersonalMemory": {
         "additionalProperties": false,
         "properties": {
@@ -87853,7 +88201,7 @@
       },
       "ImageBatchCreateRequest": {
         "additionalProperties": false,
-        "description": "Only ordinary same-card 2–4 image calls with complete original child IDs; items differ only by id/sessionId. Singles and specialized profiles keep their original routes. Closed JSON preserves field presence/null semantics in the digest (null item fields are rejected); no arbitrary prompt/map, private binding or parent Run. Digest is SHA-256 of recursively UTF-16-key-sorted JSON with ordered arrays, JSON.stringify strings (literal HTML/U+2028/U+2029) and safe integers only. Duplicate keys and trailing values are invalid. The full expected quote including ordered lines must match actual frozen route and request.",
+        "description": "Only ordinary same-card 2–4 image calls with complete original child IDs; items differ only by id/sessionId. Singles and specialized profiles keep their original routes. Closed JSON preserves field presence/null semantics in the digest (null item fields are rejected); no arbitrary prompt/map, private binding or parent Run. Digest is SHA-256 of recursively UTF-16-key-sorted JSON with ordered arrays, JSON.stringify strings (literal HTML/U+2028/U+2029) and safe integers only. Duplicate keys and trailing values are invalid. The full expected quote including ordered lines must match actual frozen route and request. Optional executionPolicy=sequential-v1 fixes original child order: each predecessor must finish successfully with its original settled credit hold before another provider call. Failure, unknown, pause, cancellation or revocation stops never-dispatched tails. Omission preserves legacy concurrent scheduling; policy presence is included in the exact request digest. No unlimited loop or automatic retry.",
         "properties": {
           "batchId": {
             "format": "uuid",
@@ -87861,6 +88209,12 @@
           },
           "branchId": {
             "format": "uuid",
+            "type": "string"
+          },
+          "executionPolicy": {
+            "enum": [
+              "sequential-v1"
+            ],
             "type": "string"
           },
           "expectedQuote": {
@@ -120970,6 +121324,103 @@
                     },
                     "required": [
                       "role"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decision": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "answers": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "choice": {
+                                  "type": "string"
+                                },
+                                "confidence": {
+                                  "type": "number"
+                                },
+                                "legend": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": {
+                                        "type": "string"
+                                      },
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "noul": {
+                                  "type": "number"
+                                },
+                                "probabilities": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": {
+                                        "type": "number"
+                                      },
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "score": {
+                                  "type": "number"
+                                },
+                                "type": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "input_tokens": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "latency_ms": {
+                        "type": "number"
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "request_id": {
+                        "type": "string"
+                      },
+                      "usage_reported": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "usage_reported",
+                      "model",
+                      "request_id",
+                      "answers",
+                      "input_tokens",
+                      "latency_ms"
                     ],
                     "type": "object"
                   },
@@ -166307,6 +166758,104 @@
                 "format": "date-time",
                 "type": "string"
               },
+              "decision": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "configurationId": {
+                        "type": "string"
+                      },
+                      "questions": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "criteria": {},
+                                "instructions": {
+                                  "type": "string"
+                                },
+                                "type": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "quoteCredits": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "state": {
+                        "additionalProperties": true,
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "questions",
+                      "configurationId",
+                      "quoteCredits"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decisionQuote": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "configurationId": {
+                        "type": "string"
+                      },
+                      "credits": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "inputCreditsPerMillion": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "inputTokenBound": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "inputCreditsPerMillion",
+                      "configurationId",
+                      "version",
+                      "model",
+                      "credits",
+                      "inputTokenBound"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "displayGoal": {
                 "type": "string"
               },
@@ -169182,12 +169731,28 @@
                       "batchId": {
                         "type": "string"
                       },
+                      "executionPolicy": {
+                        "type": "string"
+                      },
                       "operationId": {
                         "type": "string"
                       },
                       "ordinal": {
                         "format": "int64",
                         "type": "integer"
+                      },
+                      "previousRunIds": {
+                        "anyOf": [
+                          {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       },
                       "quote": {
                         "additionalProperties": false,
@@ -185143,6 +185708,103 @@
                         },
                         "required": [
                           "role"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "decision": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "answers": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "choice": {
+                                      "type": "string"
+                                    },
+                                    "confidence": {
+                                      "type": "number"
+                                    },
+                                    "legend": {
+                                      "anyOf": [
+                                        {
+                                          "additionalProperties": {
+                                            "type": "string"
+                                          },
+                                          "type": "object"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "noul": {
+                                      "type": "number"
+                                    },
+                                    "probabilities": {
+                                      "anyOf": [
+                                        {
+                                          "additionalProperties": {
+                                            "type": "number"
+                                          },
+                                          "type": "object"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    },
+                                    "score": {
+                                      "type": "number"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "type": "object"
+                                },
+                                "type": "object"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "input_tokens": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "latency_ms": {
+                            "type": "number"
+                          },
+                          "model": {
+                            "type": "string"
+                          },
+                          "request_id": {
+                            "type": "string"
+                          },
+                          "usage_reported": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "usage_reported",
+                          "model",
+                          "request_id",
+                          "answers",
+                          "input_tokens",
+                          "latency_ms"
                         ],
                         "type": "object"
                       },
@@ -206834,8 +207496,9 @@
               ],
               "type": "string"
             },
-            "maxItems": 1,
-            "type": "array"
+            "maxItems": 2,
+            "type": "array",
+            "uniqueItems": true
           },
           "capability": {
             "type": "string"
@@ -206864,6 +207527,9 @@
             "type": "string"
           },
           "summary": {
+            "type": "string"
+          },
+          "verification": {
             "type": "string"
           },
           "wait": {
@@ -210159,6 +210825,152 @@
         ],
         "type": "object"
       },
+      "RuntimeCoreReadGatewayDecisionAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "legend": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "noul": {
+            "type": "number"
+          },
+          "probabilities": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadGatewayDecisionQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "criteria": {
+            "$ref": "#/components/schemas/RuntimeCoreJSONValue"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadGatewayDecisionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadGatewayDecisionAnswer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "latency_ms": {
+            "type": "number"
+          },
+          "model": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "usage_reported": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "usage_reported",
+          "model",
+          "request_id",
+          "answers",
+          "input_tokens",
+          "latency_ms"
+        ],
+        "type": "object"
+      },
+      "RuntimeCoreReadGatewayDecisionRuntimeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationId": {
+            "type": "string"
+          },
+          "questions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/RuntimeCoreReadGatewayDecisionQuestion"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quoteCredits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RuntimeCoreJSONValue"
+          }
+        },
+        "required": [
+          "state",
+          "questions",
+          "configurationId",
+          "quoteCredits"
+        ],
+        "type": "object"
+      },
       "RuntimeCoreReadGatewayError": {
         "additionalProperties": false,
         "properties": {
@@ -210483,6 +211295,16 @@
             "format": "int64",
             "type": "integer"
           },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeCoreReadGatewayDecisionRuntimeInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "imageEdit": {
             "anyOf": [
               {
@@ -210621,6 +211443,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/RuntimeCoreReadGatewayMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeCoreReadGatewayDecisionResult"
               },
               {
                 "type": "null"
@@ -217083,6 +217915,82 @@
                 "budget"
               ]
             }
+          },
+          {
+            "else": {
+              "properties": {
+                "decision": {
+                  "type": "null"
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "modality": {
+                  "const": "decision"
+                }
+              },
+              "required": [
+                "modality"
+              ]
+            },
+            "then": {
+              "properties": {
+                "budget": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "maxAudio": {
+                      "const": 0
+                    },
+                    "maxDurationSeconds": {
+                      "maximum": 86400,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "maxImages": {
+                      "const": 0
+                    },
+                    "maxOutputTokens": {
+                      "maximum": 16384,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "maxSteps": {
+                      "const": 1
+                    },
+                    "maxVideos": {
+                      "const": 0
+                    }
+                  },
+                  "required": [
+                    "maxSteps"
+                  ],
+                  "type": "object"
+                },
+                "decision": {
+                  "$ref": "#/components/schemas/DecisionRuntimeInput"
+                },
+                "id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "mode": {
+                  "const": "delegate"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "sessionId",
+                "goal",
+                "decision",
+                "mode",
+                "budget"
+              ]
+            }
           }
         ],
         "description": "Ordinary Runtime input. Optional scriptSetter v2 selects a current exact brief for one scene-only text call; server rebuilds the original JSON reply/document/issues goal from real source, freezes the submitted brief on Run, compiles the actual Attempt wire and rechecks brief/source/authority after Meter waits. Same original Run identity is retained. No professional adoption or media permission is added.",
@@ -217130,6 +218038,16 @@
           },
           "contextPolicy": {
             "$ref": "#/components/schemas/ContextPolicyV1"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRuntimeInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "expectedBriefDigest": {
             "type": "string"
@@ -217219,13 +218137,13 @@
             ]
           },
           "modality": {
-            "description": "Omitted or empty defaults to text.",
             "enum": [
               "",
               "text",
               "image",
               "speech",
-              "video"
+              "video",
+              "decision"
             ],
             "type": "string"
           },
@@ -217873,8 +218791,9 @@
               ],
               "type": "string"
             },
-            "maxItems": 1,
-            "type": "array"
+            "maxItems": 2,
+            "type": "array",
+            "uniqueItems": true
           },
           "boundChannels": {
             "items": {
@@ -217945,6 +218864,9 @@
             "type": "string"
           },
           "vendor": {
+            "type": "string"
+          },
+          "verification": {
             "type": "string"
           }
         },
@@ -223712,6 +224634,26 @@
             "format": "date-time",
             "type": "string"
           },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRuntimeInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decisionQuote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionRuntimeQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "displayGoal": {
             "description": "GET-only original invocation goal, with author wording preserved. Does not replace the raw execution goal or affect generation. Omitted for ordinary Runs.",
             "type": "string"
@@ -226347,12 +227289,21 @@
                   "batchId": {
                     "type": "string"
                   },
+                  "executionPolicy": {
+                    "type": "string"
+                  },
                   "operationId": {
                     "type": "string"
                   },
                   "ordinal": {
                     "format": "int64",
                     "type": "integer"
+                  },
+                  "previousRunIds": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "quote": {
                     "additionalProperties": false,
@@ -239818,6 +240769,82 @@
                   }
                 ]
               },
+              "decision": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "answers": {
+                        "additionalProperties": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "choice": {
+                              "type": "string"
+                            },
+                            "confidence": {
+                              "type": "number"
+                            },
+                            "legend": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "noul": {
+                              "type": "number"
+                            },
+                            "probabilities": {
+                              "additionalProperties": {
+                                "type": "number"
+                              },
+                              "type": "object"
+                            },
+                            "score": {
+                              "type": "number"
+                            },
+                            "type": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "object"
+                      },
+                      "input_tokens": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "latency_ms": {
+                        "type": "number"
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "request_id": {
+                        "type": "string"
+                      },
+                      "usage_reported": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "usage_reported",
+                      "model",
+                      "request_id",
+                      "answers",
+                      "input_tokens",
+                      "latency_ms"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "execution": {
                 "anyOf": [
                   {
@@ -248931,6 +249958,100 @@
             "format": "date-time",
             "type": "string"
           },
+          "decision": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "configurationId": {
+                    "type": "string"
+                  },
+                  "questions": {
+                    "additionalProperties": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "criteria": {},
+                        "instructions": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "object"
+                  },
+                  "quoteCredits": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "state": {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "state",
+                  "questions",
+                  "configurationId",
+                  "quoteCredits"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decisionQuote": {
+            "anyOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "configurationId": {
+                    "type": "string"
+                  },
+                  "credits": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "inputCreditsPerMillion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "inputTokenBound": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "inputCreditsPerMillion",
+                  "configurationId",
+                  "version",
+                  "model",
+                  "credits",
+                  "inputTokenBound"
+                ],
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "displayGoal": {
             "description": "GET-only original invocation goal, with author wording preserved. Does not replace the raw execution goal or affect generation. Omitted for ordinary Runs.",
             "type": "string"
@@ -249887,12 +251008,21 @@
                   "batchId": {
                     "type": "string"
                   },
+                  "executionPolicy": {
+                    "type": "string"
+                  },
                   "operationId": {
                     "type": "string"
                   },
                   "ordinal": {
                     "format": "int64",
                     "type": "integer"
+                  },
+                  "previousRunIds": {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
                   },
                   "quote": {
                     "additionalProperties": false,
@@ -263366,6 +264496,82 @@
                   }
                 ]
               },
+              "decision": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "answers": {
+                        "additionalProperties": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "choice": {
+                              "type": "string"
+                            },
+                            "confidence": {
+                              "type": "number"
+                            },
+                            "legend": {
+                              "additionalProperties": {
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "noul": {
+                              "type": "number"
+                            },
+                            "probabilities": {
+                              "additionalProperties": {
+                                "type": "number"
+                              },
+                              "type": "object"
+                            },
+                            "score": {
+                              "type": "number"
+                            },
+                            "type": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "object"
+                      },
+                      "input_tokens": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "latency_ms": {
+                        "type": "number"
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "request_id": {
+                        "type": "string"
+                      },
+                      "usage_reported": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "usage_reported",
+                      "model",
+                      "request_id",
+                      "answers",
+                      "input_tokens",
+                      "latency_ms"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "execution": {
                 "anyOf": [
                   {
@@ -267983,6 +269189,16 @@
               }
             ]
           },
+          "projectMeasurements": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeUsageMeasurements"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "used": {
             "additionalProperties": false,
             "properties": {
@@ -268017,7 +269233,7 @@
       },
       "RuntimeUsageMeasurements": {
         "additionalProperties": false,
-        "description": "Recording policies for both workspace and project totals. Image reservations include failed or unknown outcomes; provider-reported tokens are partial. Uncollected audio/video totals do not imply zero actual usage.",
+        "description": "Recording policies for one exact scope. measurements describes workspace used; projectMeasurements separately describes project totals and is null without projectId. A measured workspace does not imply media measurement in every project. Image reservations include failed or unknown outcomes; provider-reported tokens are partial. Uncollected audio/video totals do not imply zero actual usage.",
         "properties": {
           "images": {
             "additionalProperties": false,
@@ -268994,6 +270210,26 @@
                         "createdAt": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "decision": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "decisionQuote": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "displayGoal": {
                           "type": "string"
@@ -275413,6 +276649,42 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_domain_BrandLayerRef": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "kitId": {
+            "type": "string"
+          },
+          "revisionHash": {
+            "type": "string"
+          },
+          "revisionId": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "sourceAssetId": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kitId",
+          "revisionId",
+          "revisionHash",
+          "variantId",
+          "sourceAssetId",
+          "assetId",
+          "sha256"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_domain_BrandLocalAsset": {
         "additionalProperties": false,
         "properties": {
@@ -277215,6 +278487,203 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1": {
+        "additionalProperties": false,
+        "properties": {
+          "background": {
+            "type": "string"
+          },
+          "elements": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_DesignLayerV1"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "background",
+          "elements"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_DesignLayerV1": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "brandRef": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_BrandLayerRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fontFamily": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fontSize": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fontWeight": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "height": {
+            "type": "number"
+          },
+          "hidden": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "letterSpacing": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lineHeight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opacity": {
+            "type": "number"
+          },
+          "rotation": {
+            "type": "number"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "textAlign": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "width": {
+            "type": "number"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "x",
+          "y",
+          "width",
+          "height",
+          "opacity",
+          "rotation"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_domain_DetailBody": {
         "additionalProperties": false,
         "properties": {
@@ -278150,6 +279619,327 @@
           "document",
           "originalDocument",
           "digest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationAssetPinV1": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "size": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetId",
+          "sha256",
+          "mimeType",
+          "size"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationDesignV1": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityId",
+          "title",
+          "revision",
+          "available",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationKeyframeV1": {
+        "additionalProperties": false,
+        "properties": {
+          "opacity": {
+            "type": "number"
+          },
+          "rotation": {
+            "type": "number"
+          },
+          "tick": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "tick",
+          "x",
+          "y",
+          "rotation",
+          "opacity"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1": {
+        "additionalProperties": false,
+        "properties": {
+          "assetId": {
+            "type": "string"
+          },
+          "bytes": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "fps": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "frames": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "height": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "takeId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assetId",
+          "takeId",
+          "sha256",
+          "bytes",
+          "url",
+          "width",
+          "height",
+          "frames",
+          "fps"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationRequestV1": {
+        "additionalProperties": false,
+        "properties": {
+          "branchId": {
+            "type": "string"
+          },
+          "designDigest": {
+            "type": "string"
+          },
+          "designEntityId": {
+            "type": "string"
+          },
+          "designRevision": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "durationTick": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "fps": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tracks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationTrackV1"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "operationId",
+          "branchId",
+          "designEntityId",
+          "designRevision",
+          "designDigest",
+          "durationTick",
+          "fps",
+          "tracks"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationRunV1": {
+        "additionalProperties": false,
+        "properties": {
+          "actorId": {
+            "type": "string"
+          },
+          "branchId": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "output": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "schemaVersion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"
+          },
+          "state": {
+            "type": "string"
+          },
+          "workspaceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "id",
+          "projectId",
+          "branchId",
+          "workspaceId",
+          "actorId",
+          "state",
+          "digest",
+          "spec"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1": {
+        "additionalProperties": false,
+        "properties": {
+          "assets": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationAssetPinV1"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "design": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1"
+          },
+          "profileDigest": {
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationRequestV1"
+          }
+        },
+        "required": [
+          "request",
+          "design",
+          "assets",
+          "profileDigest"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationTrackV1": {
+        "additionalProperties": false,
+        "properties": {
+          "keyframes": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationKeyframeV1"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "layerId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "layerId",
+          "keyframes"
         ],
         "type": "object"
       },
@@ -285461,6 +287251,277 @@
         ],
         "type": "object"
       },
+      "RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot": {
+        "additionalProperties": false,
+        "properties": {
+          "billingMode": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "envVar": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "mask": {
+            "type": "string"
+          },
+          "prefixHint": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "label",
+          "envVar",
+          "side",
+          "vendor",
+          "prefixHint",
+          "configured"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeyUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "envVar": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "envVar",
+          "value"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_gateway_ChannelTransportCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "verification": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "status",
+          "message",
+          "checkedAt",
+          "verification"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_gateway_DecisionAnswer": {
+        "additionalProperties": false,
+        "properties": {
+          "choice": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number"
+          },
+          "legend": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "noul": {
+            "type": "number"
+          },
+          "probabilities": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "score": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_gateway_DecisionQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "criteria": {
+            "description": "Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract."
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_gateway_DecisionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionAnswer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_tokens": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "latency_ms": {
+            "type": "number"
+          },
+          "model": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "usage_reported": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "usage_reported",
+          "model",
+          "request_id",
+          "answers",
+          "input_tokens",
+          "latency_ms"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationId": {
+            "type": "string"
+          },
+          "questions": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionQuestion"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quoteCredits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "state": {
+            "description": "Arbitrary JSON value persisted by the runtime, not an executable schema."
+          }
+        },
+        "required": [
+          "state",
+          "questions",
+          "configurationId",
+          "quoteCredits"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote": {
+        "additionalProperties": false,
+        "properties": {
+          "configurationId": {
+            "type": "string"
+          },
+          "credits": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputCreditsPerMillion": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "inputTokenBound": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "inputCreditsPerMillion",
+          "configurationId",
+          "version",
+          "model",
+          "credits",
+          "inputTokenBound"
+        ],
+        "type": "object"
+      },
       "RuntimeWorkflowSource_orafo_internal_gateway_Error": {
         "additionalProperties": false,
         "properties": {
@@ -285763,6 +287824,9 @@
           },
           "vendor": {
             "type": "string"
+          },
+          "verification": {
+            "type": "string"
           }
         },
         "required": [
@@ -285956,6 +288020,16 @@
             "format": "int64",
             "type": "integer"
           },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "imageEdit": {
             "anyOf": [
               {
@@ -286094,6 +288168,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_Message"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionResult"
               },
               {
                 "type": "null"
@@ -287384,6 +289468,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"
               },
               {
                 "type": "null"
@@ -289494,6 +291588,26 @@
                     "format": "date-time",
                     "type": "string"
                   },
+                  "decision": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "decisionQuote": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "displayGoal": {
                     "type": "string"
                   },
@@ -290211,6 +292325,26 @@
                         "createdAt": {
                           "format": "date-time",
                           "type": "string"
+                        },
+                        "decision": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "decisionQuote": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         },
                         "displayGoal": {
                           "type": "string"
@@ -291215,12 +293349,28 @@
           "batchId": {
             "type": "string"
           },
+          "executionPolicy": {
+            "type": "string"
+          },
           "operationId": {
             "type": "string"
           },
           "ordinal": {
             "format": "int64",
             "type": "integer"
+          },
+          "previousRunIds": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "quote": {
             "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_pricelist_Quote"
@@ -295114,6 +297264,26 @@
             "format": "date-time",
             "type": "string"
           },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decisionQuote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "displayGoal": {
             "type": "string"
           },
@@ -298381,6 +300551,50 @@
         "required": [
           "desk",
           "missingMetadata"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_httpapi_channelKeysPutBody": {
+        "additionalProperties": false,
+        "properties": {
+          "updates": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeyUpdate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "updates"
+        ],
+        "type": "object"
+      },
+      "RuntimeWorkflowSource_orafo_internal_httpapi_channelKeysView": {
+        "additionalProperties": false,
+        "properties": {
+          "slots": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "slots"
         ],
         "type": "object"
       },
@@ -310495,6 +312709,103 @@
                   }
                 ]
               },
+              "decision": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "answers": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "choice": {
+                                  "type": "string"
+                                },
+                                "confidence": {
+                                  "type": "number"
+                                },
+                                "legend": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": {
+                                        "type": "string"
+                                      },
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "noul": {
+                                  "type": "number"
+                                },
+                                "probabilities": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": {
+                                        "type": "number"
+                                      },
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "score": {
+                                  "type": "number"
+                                },
+                                "type": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "input_tokens": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "latency_ms": {
+                        "type": "number"
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "request_id": {
+                        "type": "string"
+                      },
+                      "usage_reported": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "usage_reported",
+                      "model",
+                      "request_id",
+                      "answers",
+                      "input_tokens",
+                      "latency_ms"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "execution": {
                 "anyOf": [
                   {
@@ -314214,6 +316525,103 @@
                     },
                     "required": [
                       "role"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decision": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "answers": {
+                        "anyOf": [
+                          {
+                            "additionalProperties": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "choice": {
+                                  "type": "string"
+                                },
+                                "confidence": {
+                                  "type": "number"
+                                },
+                                "legend": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": {
+                                        "type": "string"
+                                      },
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "noul": {
+                                  "type": "number"
+                                },
+                                "probabilities": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": {
+                                        "type": "number"
+                                      },
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "score": {
+                                  "type": "number"
+                                },
+                                "type": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "type": "object"
+                            },
+                            "type": "object"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "input_tokens": {
+                        "format": "int64",
+                        "type": "integer"
+                      },
+                      "latency_ms": {
+                        "type": "number"
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "request_id": {
+                        "type": "string"
+                      },
+                      "usage_reported": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "usage_reported",
+                      "model",
+                      "request_id",
+                      "answers",
+                      "input_tokens",
+                      "latency_ms"
                     ],
                     "type": "object"
                   },
@@ -349775,6 +352183,204 @@
         "summary": "Save model metadata with original command ID and revision CAS (explicit developer session only)"
       }
     },
+    "/developer/models/channel-keys": {
+      "get": {
+        "description": "Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. The dedicated channel transport-check route performs TCP/TLS only, never provider authentication or generation.",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "slots": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "slots"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Masked channel key slots; raw secrets never appear"
+          },
+          "400": {
+            "description": "Unknown slot, wrong key prefix, or env file conflict"
+          },
+          "403": {
+            "description": "Current developer browser authority is required"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "List masked channel API key slots (explicit developer session only)"
+      },
+      "put": {
+        "description": "Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. The dedicated channel transport-check route performs TCP/TLS only, never provider authentication or generation.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "updates": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeyUpdate"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "updates"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "slots": {
+                      "anyOf": [
+                        {
+                          "items": {
+                            "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_gateway_ChannelKeySlot"
+                          },
+                          "type": "array"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "slots"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Updated masked slots"
+          },
+          "400": {
+            "description": "Unknown slot, wrong key prefix, or env file conflict"
+          },
+          "403": {
+            "description": "Current developer browser authority is required"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Update channel API keys in backend/.env.local and process env (explicit developer session only)"
+      }
+    },
+    "/developer/models/channels/{channelID}/transport-check": {
+      "get": {
+        "description": "Developer browser session required. No provider request, authentication check, generation or billing. Network reachability does not prove model readiness.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "channelID",
+            "required": true,
+            "schema": {
+              "enum": [
+                "text",
+                "image",
+                "video",
+                "tts",
+                "asr",
+                "audio-minimax",
+                "qwen-image",
+                "decision"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "channel": {
+                      "type": "string"
+                    },
+                    "checkedAt": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "verification": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "channel",
+                    "status",
+                    "message",
+                    "checkedAt",
+                    "verification"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Transport-only result"
+          },
+          "400": {
+            "description": "Unknown channel or unsupported query"
+          },
+          "403": {
+            "description": "Developer authority required"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Check configured channel TCP/TLS reachability without HTTP or credentials"
+      },
+      "parameters": []
+    },
     "/developer/models/commands/{commandID}": {
       "get": {
         "description": "Current server-allowlisted developer browser session and active workspace membership are required. Owner, subscription and bearer scopes do not grant developer access. Cookie writes require CSRF. Metadata is global to this deployment; enablement does not grant provider configuration, pricing or commercial readiness. Status applies only to new provider sending. Original attempts, unknown outcomes, confirmed quotes and settlements keep their identities. Save uses original command receipts and row revision CAS; it never changes routes, credentials or price lists.",
@@ -351182,6 +353788,60 @@
         "summary": "Recover the original permission command metadata without replaying its mutation"
       },
       "parameters": []
+    },
+    "/layer-animations/capabilities": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "engine": {
+                      "type": "string"
+                    },
+                    "execution": {
+                      "type": "string"
+                    },
+                    "limits": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "available",
+                    "reason",
+                    "engine",
+                    "execution",
+                    "limits"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Original scoped local animation receipt"
+          },
+          "403": {
+            "description": "Current project/workspace authority required"
+          },
+          "404": {
+            "description": "Original scoped identity not found"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read actual fixed local layer-animation runtime availability"
+      }
     },
     "/mcp": {
       "post": {
@@ -362947,6 +365607,638 @@
           }
         },
         "summary": "Read original transcript SHA and verify actual recording bytes/audio range; no write or provider"
+      }
+    },
+    "/projects/{projectID}/layer-animation-designs": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "designs": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "available": {
+                            "type": "boolean"
+                          },
+                          "digest": {
+                            "type": "string"
+                          },
+                          "document": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "entityId": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "format": "int64",
+                            "type": "integer"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "entityId",
+                          "title",
+                          "revision",
+                          "available",
+                          "reason"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "designs"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Original scoped local animation receipt"
+          },
+          "403": {
+            "description": "Current project/workspace authority required"
+          },
+          "404": {
+            "description": "Original scoped identity not found"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Read current design layer documents with server-computed complete revision digests"
+      },
+      "parameters": []
+    },
+    "/projects/{projectID}/layer-animations": {
+      "parameters": [],
+      "post": {
+        "description": "Deterministic local layer animation only, no model/provider request. Fresh editor authority, original operation ID, design revision/digest, original asset hashes and fixed runtime profile are required. Prepare records immutable input. Execute consumes prepared state at most once. Unknown only recovers original output; no automatic re-render. Published Take is an unselected candidate; original design and manual CAS adoption remain separate.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "branchId": {
+                    "type": "string"
+                  },
+                  "designDigest": {
+                    "type": "string"
+                  },
+                  "designEntityId": {
+                    "type": "string"
+                  },
+                  "designRevision": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "durationTick": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "fps": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "operationId": {
+                    "type": "string"
+                  },
+                  "schemaVersion": {
+                    "format": "int64",
+                    "type": "integer"
+                  },
+                  "tracks": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationTrackV1"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "schemaVersion",
+                  "operationId",
+                  "branchId",
+                  "designEntityId",
+                  "designRevision",
+                  "designDigest",
+                  "durationTick",
+                  "fps",
+                  "tracks"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "actorId": {
+                      "type": "string"
+                    },
+                    "branchId": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "spec": {
+                      "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "id",
+                    "projectId",
+                    "branchId",
+                    "workspaceId",
+                    "actorId",
+                    "state",
+                    "digest",
+                    "spec"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Original scoped local animation receipt"
+          },
+          "403": {
+            "description": "Current project/workspace authority required"
+          },
+          "404": {
+            "description": "Original scoped identity not found"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Prepare one immutable local animation operation without rendering"
+      }
+    },
+    "/projects/{projectID}/layer-animations/{operationID}": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "actorId": {
+                      "type": "string"
+                    },
+                    "branchId": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "spec": {
+                      "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "id",
+                    "projectId",
+                    "branchId",
+                    "workspaceId",
+                    "actorId",
+                    "state",
+                    "digest",
+                    "spec"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Original scoped local animation receipt"
+          },
+          "403": {
+            "description": "Current project/workspace authority required"
+          },
+          "404": {
+            "description": "Original scoped identity not found"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Recover only the original local animation operation"
+      },
+      "parameters": []
+    },
+    "/projects/{projectID}/layer-animations/{operationID}/cancel": {
+      "parameters": [],
+      "post": {
+        "description": "Deterministic local layer animation only, no model/provider request. Fresh editor authority, original operation ID, design revision/digest, original asset hashes and fixed runtime profile are required. Prepare records immutable input. Execute consumes prepared state at most once. Unknown only recovers original output; no automatic re-render. Published Take is an unselected candidate; original design and manual CAS adoption remain separate.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "branchId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "expectedDigest": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "branchId"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "actorId": {
+                      "type": "string"
+                    },
+                    "branchId": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "spec": {
+                      "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "id",
+                    "projectId",
+                    "branchId",
+                    "workspaceId",
+                    "actorId",
+                    "state",
+                    "digest",
+                    "spec"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Original scoped local animation receipt"
+          },
+          "403": {
+            "description": "Current project/workspace authority required"
+          },
+          "404": {
+            "description": "Original scoped identity not found"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Cancel an original prepared/running local animation"
+      }
+    },
+    "/projects/{projectID}/layer-animations/{operationID}/execute": {
+      "parameters": [],
+      "post": {
+        "description": "Deterministic local layer animation only, no model/provider request. Fresh editor authority, original operation ID, design revision/digest, original asset hashes and fixed runtime profile are required. Prepare records immutable input. Execute consumes prepared state at most once. Unknown only recovers original output; no automatic re-render. Published Take is an unselected candidate; original design and manual CAS adoption remain separate.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "operationID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "branchId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "expectedDigest": {
+                    "pattern": "^[a-f0-9]{64}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "branchId",
+                  "expectedDigest"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "actorId": {
+                      "type": "string"
+                    },
+                    "branchId": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "output": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "schemaVersion": {
+                      "format": "int64",
+                      "type": "integer"
+                    },
+                    "spec": {
+                      "$ref": "#/components/schemas/RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "schemaVersion",
+                    "id",
+                    "projectId",
+                    "branchId",
+                    "workspaceId",
+                    "actorId",
+                    "state",
+                    "digest",
+                    "spec"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Original scoped local animation receipt"
+          },
+          "403": {
+            "description": "Current project/workspace authority required"
+          },
+          "404": {
+            "description": "Original scoped identity not found"
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Execute the original prepared animation once"
       }
     },
     "/projects/{projectID}/lifecycle/commands/{commandID}": {
@@ -385314,6 +388606,93 @@
           }
         },
         "summary": "Freeze researcher, analyst and reviewer input, source, code, budget and catalog quote"
+      }
+    },
+    "/runtime/decision-quotes": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionRuntimeQuoteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionRuntimeQuote"
+                }
+              }
+            },
+            "description": "Explicit versioned quote only; no Run, provider request or reservation."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuntimeCoreError"
+                }
+              }
+            },
+            "description": "Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
+          }
+        },
+        "summary": "Quote an explicit standalone SystemOne decision under current project authority; never auto-enable existing agent or Council requests"
       }
     },
     "/runtime/developer-agent-media/v1/admit": {

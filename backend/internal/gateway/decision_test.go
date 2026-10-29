@@ -217,7 +217,7 @@ func TestDecisionDisabledMetadataAndRuntimeCapabilitiesNeverDispatch(t *testing.
 	g := &Gateway{Decision: Channel{server.URL, decisionDefaultModel, "fixture-key", true}, DecisionProvider: "bailian", Client: server.Client()}
 	_, runtimeErr := g.Generate(context.Background(), Request{Modality: "decision", Count: 1, MaxOutputTokens: 128})
 	var runtimeGE *Error
-	if !errors.As(runtimeErr, &runtimeGE) || runtimeGE.Code != "CAPABILITY_UNSUPPORTED" || runtimeGE.Certainty != "not_dispatched" || calls.Load() != 0 {
+	if !errors.As(runtimeErr, &runtimeGE) || runtimeGE.Code != "DECISION_INPUT_INVALID" || runtimeGE.Certainty != "not_dispatched" || calls.Load() != 0 {
 		t.Fatal("SDK enabled an unsupported Runtime modality", runtimeErr, calls.Load())
 	}
 	row, ok := OfficialModelMetadata("decision-model-preview")
@@ -235,7 +235,7 @@ func TestDecisionDisabledMetadataAndRuntimeCapabilitiesNeverDispatch(t *testing.
 	for _, cap := range g.Capabilities() {
 		if cap.Modality == "decision" {
 			decisionCaps++
-			if cap.Available || cap.Verification != "sdk_only_runtime_unavailable" || cap.Reason == "" {
+			if cap.Available || cap.Verification != "runtime_requires_explicit_quote" || cap.Reason == "" {
 				t.Fatal("SDK advertised as Runtime ready", cap)
 			}
 		}

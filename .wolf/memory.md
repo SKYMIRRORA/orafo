@@ -1740,3 +1740,4 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29 12:55 SGT | R08新版UI已normal atomic合main/任务ref并双ref精确回读86a369c232a2b718b792772bfbbfa26238613406 | c647同源UI与69文档 | 5062Web/7App及三宽通过，actual仍soleCLI独立窗 | ~n/a |
 
 | 2026-10-29 R25 | shared/solo两事项v6、固定提交审核和原ID完整reload恢复实页通过；四项权限与原签收回读通过 | R25固定交接、today/ui-evidence、permission-checks | CLI逐表报告通过，359/124结构账本同、306新增已归因/0删，旧17451同且仅具名worker observed_at更新；原245媒体107377084B同，新3归4assets/4未selected Takes；非raw全库相等，验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。 | ~n/a |
+| 15:42 | R-1029审计子切片：通道网络检查/模型偏好CAS与画板关键帧动画真实隔离实现，6项动画PG/MP4/像素和发布拒绝反例通过；原主站保持、最终整合待接 | docs/handoffs/R-1029-audit-ui-implementation.md; docs/handoffs/R-1029-audit-layer-animation.md | candidate verified; no shared rollout | ~25000 |

@@ -19,7 +19,7 @@ import (
 func billingCheckout() string {
 	raw := os.Getenv("ORAFO_BILLING_CHECKOUT_URL")
 	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "https" || u.Host == "" || len(os.Getenv("ORAFO_BILLING_WEBHOOK_SECRET")) < 32 {
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil || u.Fragment != "" || len(os.Getenv("ORAFO_BILLING_WEBHOOK_SECRET")) < 32 {
 		return ""
 	}
 	return raw

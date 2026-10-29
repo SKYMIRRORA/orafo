@@ -54,3 +54,13 @@ test('clearing a zero-match query preserves the successful save receipt without 
   expect(state.calls).toEqual([{ method: 'GET', path: '/developer/models' }, { method: 'POST', path: '/developer/models' }, { method: 'GET', path: '/developer/models' }]);
   expect(await page.evaluate(key => localStorage.getItem(key), state.key)).toBeNull();
 });
+
+for(const width of [1440,390])test(`channel network check shows transport scope and performs only one read at ${width}px`,async({page},testInfo)=>{
+ await page.setViewportSize({width,height:900});await page.goto('/');
+ await page.getByRole('button',{name:'通道钥匙',exact:true}).click();
+ await expect(page.getByText('sk-api-••••0001',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'检查运行通道网络',exact:true}).click();
+ await expect(page.getByText('网络连接正常。未发送钥匙或模型请求；鉴权、报价和实际生成仍需分别核对。',{exact:true})).toBeVisible();
+ expect((await fixture(page)).calls).toEqual([{method:'GET',path:'/developer/models'},{method:'GET',path:'/developer/models/channel-keys'},{method:'GET',path:'/developer/models/channels/text/transport-check'}]);
+ await page.screenshot({path:testInfo.outputPath(`channel-network-${width}.png`),fullPage:true});
+});

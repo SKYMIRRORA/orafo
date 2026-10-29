@@ -1,4 +1,6 @@
 import { composeSkillPrompt, filterSkills, type Skill } from "@/lib/studio";
+import { readAccountControlsState, saveAccountControls, subscribeAccountControls } from './account-controls';
+import { getSessionScope, onSessionScope } from './session-scope';
 
 export type ComposerSkillTab = "general" | "starred" | "mine";
 export type ComposerModels = { image?: string; video?: string; audio?: string };
@@ -50,6 +52,11 @@ export function readComposerModels(): ComposerModels {
 }
 
 export function getComposerModels() {
+  const account = readAccountControlsState();
+  // Authenticated choices belong to this actor/workspace, including an empty
+  // server preference. Never import the old unscoped localStorage bytes.
+  if (account.phase !== 'unavailable') return account.value.composerModels ?? EMPTY;
+  if (getSessionScope().phase !== 'unknown') return EMPTY;
   if (!loaded) {
     cache = readComposerModels();
     loaded = true;
@@ -57,13 +64,16 @@ export function getComposerModels() {
   return cache;
 }
 
-export function getServerComposerModels() {
+/** Stable SSR hydration snapshot; remote persistence is /account/preferences. */
+export function getComposerModelsServerSnapshot() {
   return EMPTY;
 }
 
 export function subscribeComposerModels(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  const unsubscribe = subscribeAccountControls(listener);
+  const unsubscribeSession = onSessionScope(listener);
+  return () => { listeners.delete(listener); unsubscribe(); unsubscribeSession(); };
 }
 
 function packModels(next: ComposerModels): ComposerModels {
@@ -83,6 +93,11 @@ function publish(next: ComposerModels) {
 export function writeComposerModel(modality: "image" | "video" | "audio", id: string) {
   const clean = cleanId(id);
   if (!clean) return false;
+  const account = readAccountControlsState();
+  if (account.phase !== 'unavailable') {
+    return saveAccountControls({ ...account.value, composerModels:packModels({ ...account.value.composerModels, [modality]:clean }) });
+  }
+  if (getSessionScope().phase !== 'unknown') return false;
   const current = loaded ? cache : readComposerModels();
   const next = packModels({ ...current, [modality]: clean });
   try { globalThis.localStorage?.setItem(MODEL_KEY, JSON.stringify(next)); } catch { /* this page still keeps the choice */ }

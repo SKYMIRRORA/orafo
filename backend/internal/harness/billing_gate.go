@@ -20,6 +20,9 @@ type ProviderMeter interface {
 
 func (a *Activities) gateProvider(ctx context.Context, run Run, operation string, req gateway.Request) error {
 	if a.Meter == nil {
+		if run.Decision != nil {
+			return &RuntimeError{"DECISION_METER_REQUIRED", "决策派发必须使用工作区账本。"}
+		}
 		if run.ImageBatch != nil {
 			return imageBatchUnavailable()
 		}
@@ -31,6 +34,11 @@ func (a *Activities) gateProvider(ctx context.Context, run Run, operation string
 	quote, err := QuoteProvider(a.Gateway, req)
 	if err != nil {
 		return meterFailure(err)
+	}
+	if run.Decision != nil {
+		if run.DecisionQuote == nil || quote != decisionPricelistQuote(*run.DecisionQuote) {
+			return &RuntimeError{"DECISION_QUOTE_CONFLICT", "原决策报价不一致，未新冻结积分。"}
+		}
 	}
 	if run.ImageBatch != nil {
 		if quote != run.ImageBatch.Quote {
@@ -70,7 +78,12 @@ func (a *Activities) finishMeter(ctx context.Context, run Run, req gateway.Reque
 		}
 	} else {
 		outcome = "settled"
-		if run.ImageBatch != nil {
+		if run.Decision != nil && run.DecisionQuote != nil {
+			actual = run.DecisionQuote.Credits
+			if result.UsageCertainty == "reported" && result.InputTokens >= 0 && result.InputTokens <= run.DecisionQuote.InputTokenBound {
+				actual = (int64(result.InputTokens)*run.DecisionQuote.InputCreditsPerMillion + 999999) / 1000000
+			}
+		} else if run.ImageBatch != nil {
 			actual = run.ImageBatch.Quote.Credits
 		} else if run.AgentMedia != nil {
 			// Retrieval settles the originally approved media price even when
@@ -129,6 +142,18 @@ func QuoteProvider(g *gateway.Gateway, req gateway.Request) (pricelist.Quote, er
 	}
 	call := pricelist.Call{Modality: req.Modality}
 	switch req.Modality {
+	case "decision":
+		if req.Decision == nil {
+			return pricelist.Quote{}, decisionInvalid()
+		}
+		q, err := g.DecisionQuote(*req.Decision)
+		if err != nil {
+			return pricelist.Quote{}, err
+		}
+		if req.Decision.ConfigurationID != q.ConfigurationID || req.Decision.QuoteCredits != q.Credits {
+			return pricelist.Quote{}, &RuntimeError{"DECISION_QUOTE_CONFLICT", "原决策报价不一致。"}
+		}
+		return decisionPricelistQuote(q), nil
 	case "text":
 		call.Model = g.Text.Model
 		for _, message := range req.Messages {

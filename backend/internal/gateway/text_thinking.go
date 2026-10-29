@@ -10,8 +10,8 @@ func (g *Gateway) ValidateTextInput(modality string, input *TextInput) error {
 	if input == nil {
 		return nil
 	}
-	if modality != "text" || g == nil || g.Text.Model != "MiniMax-M3" || input.Thinking != "disabled" {
-		return &Error{"CONTROL_UNSUPPORTED", "text.thinking 仅支持精确模型 MiniMax-M3 的文字生成，且只能显式设为 disabled。", "not_dispatched", false}
+	if modality != "text" || g == nil || (g.Text.Model != "MiniMax-M3" && !isQwenText(g.Text.Model)) || input.Thinking != "disabled" {
+		return &Error{"CONTROL_UNSUPPORTED", "text.thinking 的逐任务控制仅支持 MiniMax-M3 或千问文字模型，且只能显式设为 disabled。", "not_dispatched", false}
 	}
 	return nil
 }
@@ -21,8 +21,11 @@ func (g *Gateway) validateTextThinking() error {
 	if g.TextThinking == "" {
 		return nil
 	}
+	if isQwenText(g.Text.Model) && g.TextThinking == "disabled" {
+		return nil
+	}
 	if g.Text.Model != "MiniMax-M3" || (g.TextThinking != "adaptive" && g.TextThinking != "disabled") {
-		return &Error{"TEXT_THINKING_INVALID", "ORAFO_TEXT_THINKING 仅支持 adaptive 或 disabled，且仅用于精确模型 MiniMax-M3；请显式核对服务配置。", "not_dispatched", false}
+		return &Error{"TEXT_THINKING_INVALID", "ORAFO_TEXT_THINKING 在精确模型 MiniMax-M3 上支持 adaptive 或 disabled，千问文字模型仅支持 disabled；请显式核对服务配置。", "not_dispatched", false}
 	}
 	return nil
 }
@@ -33,7 +36,7 @@ func (g *Gateway) describeTextThinking(cap *Capability) {
 		cap.Reason = err.(*Error).Message
 		return
 	}
-	if cap.Available && g.Text.Model == "MiniMax-M3" {
+	if cap.Available && (g.Text.Model == "MiniMax-M3" || isQwenText(g.Text.Model)) {
 		cap.Controls = append(cap.Controls, "thinking")
 		if cap.Parameters == nil {
 			cap.Parameters = map[string]Parameter{}

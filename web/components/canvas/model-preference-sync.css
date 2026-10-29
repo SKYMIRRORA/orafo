@@ -1,0 +1,4 @@
+.composer-model-sync{padding:12px;border-top:1px solid var(--line);color:var(--text-3);font-size:12px;line-height:1.5}
+.composer-model-sync p{margin:0 0 8px;overflow-wrap:anywhere}
+.composer-model-sync button{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:0 8px 4px 0;font:inherit;cursor:pointer}
+.composer-model-sync button:disabled{opacity:.5;cursor:default}

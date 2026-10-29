@@ -13,7 +13,7 @@ export type CapabilityParameter = { type?: string; default?: string | number; mi
 export type Capability = { id: string; modality?: string; model?: string; available: boolean; parameters?: Record<string, CapabilityParameter> };
 export type UsageTotals = { images: number; videoSeconds: number; speechSeconds: number; textTokens: number };
 export type UsageMeasurement = { unit: string; countingPolicy: string; certainty: string };
-export type Usage = { caps: { images: number | null }; used: UsageTotals; project: UsageTotals | null; measurements?: Partial<Record<keyof UsageTotals, UsageMeasurement>> };
+export type Usage = { caps: { images: number | null }; used: UsageTotals; project: UsageTotals | null; measurements?: Partial<Record<keyof UsageTotals, UsageMeasurement>>; projectMeasurements?: Partial<Record<keyof UsageTotals, UsageMeasurement>> | null };
 
 export const TERMINAL_STATES = ["succeeded", "failed", "cancelled", "interrupted"];
 
@@ -220,9 +220,12 @@ export function videoBlocked(capabilities: Capability[] | undefined): string | n
   return "视频模型还没有配置：在 backend/.env.local 填好 ORAFO_VIDEO_* 后重新运行 npm run dev";
 }
 
-const VIDEO_MODEL_SPECS: Record<string, { min: number; max: number; resolution: string }> = {
+const VIDEO_MODEL_SPECS: Record<string, { min: number; max: number; resolution: string; durations?: number[]; ratio?: string }> = {
   "MiniMax-H3": { min: 4, max: 15, resolution: "768P" },
   "MiniMax-H3-Max": { min: 5, max: 15, resolution: "768P" },
+  "MiniMax-Hailuo-2.3": { min: 6, max: 10, resolution: "768P", durations: [6, 10], ratio: "adaptive" },
+  "MiniMax-Hailuo-02": { min: 6, max: 10, resolution: "768P", durations: [6, 10], ratio: "adaptive" },
+  "MiniMax-Hailuo-2.3-Fast": { min: 6, max: 10, resolution: "768P", durations: [6, 10], ratio: "adaptive" },
   "wan3.0-video": { min: 2, max: 30, resolution: "720P" },
   "wan3.0-video-prime": { min: 2, max: 30, resolution: "720P" },
   "doubao-seedance-2-5-260628": { min: 4, max: 30, resolution: "720p" },
@@ -233,8 +236,8 @@ const VIDEO_MODEL_SPECS: Record<string, { min: number; max: number; resolution: 
 export function videoControls(ratio: string, duration: number, model?: string) {
   const spec = VIDEO_MODEL_SPECS[model ?? ""] ?? VIDEO_MODEL_SPECS["MiniMax-H3"];
   const seconds = Math.round(duration);
-  const durationSeconds = seconds >= spec.min && seconds <= spec.max ? seconds : spec.min;
-  const safeRatio = VIDEO_RATIOS.includes(ratio) ? ratio : "16:9";
+  const durationSeconds = seconds >= spec.min && seconds <= spec.max && (!spec.durations || spec.durations.includes(seconds)) ? seconds : spec.min;
+  const safeRatio = spec.ratio ?? (VIDEO_RATIOS.includes(ratio) ? ratio : "16:9");
   return { durationSeconds, resolution: spec.resolution, ratio: safeRatio, adjustedRatio: safeRatio !== ratio, adjustedDuration: durationSeconds !== seconds };
 }
 

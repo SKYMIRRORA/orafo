@@ -333,16 +333,23 @@ func (s *Store) ProjectSettledCredits(ctx context.Context, workspace, project st
 	return credits, err
 }
 
+type ComposerModelPreferences struct {
+	Image string `json:"image,omitempty"`
+	Video string `json:"video,omitempty"`
+	Audio string `json:"audio,omitempty"`
+}
+
 type AccountPreferences struct {
-	Revision           int64    `json:"revision"`
-	Appearance         string   `json:"appearance"`
-	WatermarkShow      bool     `json:"watermarkShow"`
-	WatermarkText      string   `json:"watermarkText"`
-	PluginIDs          []string `json:"pluginIds"`
-	PluginsAllDisabled bool     `json:"pluginsAllDisabled"`
-	BudgetEnabled      bool     `json:"budgetEnabled"`
-	BudgetThreshold    int64    `json:"budgetThreshold"`
-	Generation         string   `json:"generation"`
+	ComposerModels     *ComposerModelPreferences `json:"composerModels,omitempty"`
+	Revision           int64                     `json:"revision"`
+	Appearance         string                    `json:"appearance"`
+	WatermarkShow      bool                      `json:"watermarkShow"`
+	WatermarkText      string                    `json:"watermarkText"`
+	PluginIDs          []string                  `json:"pluginIds"`
+	PluginsAllDisabled bool                      `json:"pluginsAllDisabled"`
+	BudgetEnabled      bool                      `json:"budgetEnabled"`
+	BudgetThreshold    int64                     `json:"budgetThreshold"`
+	Generation         string                    `json:"generation"`
 }
 
 func DefaultAccountPreferences() AccountPreferences {
@@ -351,6 +358,17 @@ func DefaultAccountPreferences() AccountPreferences {
 
 func NormalizeAccountPreferences(in AccountPreferences) (AccountPreferences, error) {
 	out := DefaultAccountPreferences()
+	if in.ComposerModels != nil {
+		models := *in.ComposerModels
+		for _, id := range []string{models.Image, models.Video, models.Audio} {
+			if len(id) > 80 || strings.TrimSpace(id) != id || strings.ContainsAny(id, " \t\r\n") {
+				return out, domain.E("invalid_argument", "模型偏好ID无效")
+			}
+		}
+		if models.Image != "" || models.Video != "" || models.Audio != "" {
+			out.ComposerModels = &models
+		}
+	}
 	if in.Appearance == "light" {
 		out.Appearance = "light"
 	}
@@ -399,7 +417,7 @@ type accountPreferencesReader interface {
 
 func readAccountPreferences(ctx context.Context, reader accountPreferencesReader, p Principal) (AccountPreferences, error) {
 	var raw []byte
-	err := reader.QueryRow(ctx, `SELECT jsonb_build_object('revision',revision,'appearance',appearance,'watermarkShow',watermark_show,'watermarkText',watermark_text,'pluginIds',plugin_ids,'pluginsAllDisabled',plugins_all_disabled,'budgetEnabled',budget_enabled,'budgetThreshold',budget_threshold,'generation',generation) FROM account_preferences WHERE workspace_id=$1 AND user_id=$2`, p.WorkspaceID, p.UserID).Scan(&raw)
+	err := reader.QueryRow(ctx, `SELECT jsonb_build_object('revision',revision,'appearance',appearance,'watermarkShow',watermark_show,'watermarkText',watermark_text,'pluginIds',plugin_ids,'pluginsAllDisabled',plugins_all_disabled,'budgetEnabled',budget_enabled,'budgetThreshold',budget_threshold,'generation',generation,'composerModels',composer_models) FROM account_preferences WHERE workspace_id=$1 AND user_id=$2`, p.WorkspaceID, p.UserID).Scan(&raw)
 	if err == pgx.ErrNoRows {
 		return DefaultAccountPreferences(), nil
 	}
@@ -425,6 +443,13 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 	prefs, err := NormalizeAccountPreferences(in)
 	if err != nil {
 		return AccountPreferences{}, err
+	}
+	models := []byte("{}")
+	if prefs.ComposerModels != nil {
+		models, err = json.Marshal(prefs.ComposerModels)
+		if err != nil {
+			return AccountPreferences{}, err
+		}
 	}
 	encoded, err := json.Marshal(prefs.PluginIDs)
 	if err != nil {
@@ -452,6 +477,17 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 	if err != nil {
 		return AccountPreferences{}, err
 	}
+	// Older clients do not know composerModels. Omission keeps that newer
+	// preference; an explicit empty object can clear it under the same CAS.
+	if in.ComposerModels == nil {
+		prefs.ComposerModels = current.ComposerModels
+		if prefs.ComposerModels != nil {
+			models, err = json.Marshal(prefs.ComposerModels)
+			if err != nil {
+				return AccountPreferences{}, err
+			}
+		}
+	}
 	currentValues := current
 	currentValues.Revision = 0
 	// A lost acknowledgement may be reconciled only against the same normalized
@@ -466,7 +502,7 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 		return AccountPreferences{}, domain.E("revision_conflict", "偏好已在另一处更新，请先读取当前版本并保留本次修改")
 	}
 	if current.Revision == 0 {
-		tag, insertErr := tx.Exec(ctx, `INSERT INTO account_preferences(workspace_id,user_id,appearance,watermark_show,watermark_text,plugin_ids,plugins_all_disabled,budget_enabled,budget_threshold,generation,revision) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,1) ON CONFLICT(workspace_id,user_id) DO NOTHING`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation)
+		tag, insertErr := tx.Exec(ctx, `INSERT INTO account_preferences(workspace_id,user_id,appearance,watermark_show,watermark_text,plugin_ids,plugins_all_disabled,budget_enabled,budget_threshold,generation,composer_models,revision) VALUES($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11::jsonb,1) ON CONFLICT(workspace_id,user_id) DO NOTHING`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation, string(models))
 		if insertErr != nil {
 			return AccountPreferences{}, insertErr
 		}
@@ -474,7 +510,7 @@ func (s *Store) SaveAccountPreferences(ctx context.Context, p Principal, expecte
 			return AccountPreferences{}, domain.E("revision_conflict", "偏好已在另一处创建，请先读取当前版本")
 		}
 	} else {
-		tag, updateErr := tx.Exec(ctx, `UPDATE account_preferences SET appearance=$3,watermark_show=$4,watermark_text=$5,plugin_ids=$6::jsonb,plugins_all_disabled=$7,budget_enabled=$8,budget_threshold=$9,generation=$10,revision=revision+1,updated_at=now() WHERE workspace_id=$1 AND user_id=$2 AND revision=$11`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation, expectedRevision)
+		tag, updateErr := tx.Exec(ctx, `UPDATE account_preferences SET appearance=$3,watermark_show=$4,watermark_text=$5,plugin_ids=$6::jsonb,plugins_all_disabled=$7,budget_enabled=$8,budget_threshold=$9,generation=$10,composer_models=$12::jsonb,revision=revision+1,updated_at=now() WHERE workspace_id=$1 AND user_id=$2 AND revision=$11`, p.WorkspaceID, p.UserID, prefs.Appearance, prefs.WatermarkShow, prefs.WatermarkText, string(encoded), prefs.PluginsAllDisabled, prefs.BudgetEnabled, prefs.BudgetThreshold, prefs.Generation, expectedRevision, string(models))
 		if updateErr != nil {
 			return AccountPreferences{}, updateErr
 		}

@@ -184,6 +184,14 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return settled, nil
 		}
 	}
+	if run.Decision != nil {
+		if e = validateDecisionRun(run); e != nil {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+		}
+		if in.Step != 1 {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: "DECISION_SINGLE_STEP: 本次只授权一个明确决策请求。"}, nil
+		}
+	}
 	if run.Control != "" {
 		out.Outcome = "controlled"
 		return out, nil
@@ -408,7 +416,10 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	var render PromptRender
 	var invocationConfiguration string
 	dedicatedEdit := run.ImageEdit != nil && run.ImageEdit.ProviderPlan != nil
-	if run.AgentMedia != nil {
+	if run.Decision != nil {
+		render = PromptRender{Compiler: "decision-systemone-v1", Messages: []gateway.Message{}, Sources: []SourceMap{}, MemoryIDs: []string{}, Excluded: []string{}}
+		RefreshRenderHash(&render)
+	} else if run.AgentMedia != nil {
 		render = compileAgentMediaPrompt(run)
 	} else if isCollaborationRun(run) {
 		render, e = a.compileCollaboration(ctx, run, in.Step)
@@ -623,6 +634,10 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 	}
 	req := gateway.Request{OperationID: op, Modality: run.Modality, Messages: render.Messages, Count: 1, Size: run.Size, MaxOutputTokens: run.Budget.MaxOutputTokens, Text: run.Text, Speech: run.Speech, Video: run.Video}
+	if run.Decision != nil {
+		req.Decision = run.Decision
+		req.Messages = nil
+	}
 	if IsCreationSkillRun(run) && a.Gateway != nil && a.Gateway.Text.Model == "MiniMax-M3" {
 		// A bounded creation skill needs the proposal within its single output
 		// allowance. Freeze this supported control in the attempt request only;
@@ -938,6 +953,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	}
 	if e = a.guardMemberProvider(ctx, run); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if run.Decision != nil {
+		if e = a.guardDecisionDispatch(ctx, run, attempt); e != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
 	}
 	if e = a.Repo.checkPersonalDispatch(ctx, run, attempt); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
