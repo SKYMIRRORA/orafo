@@ -1,3 +1,9 @@
+# R-1028-08 2026-10-29T18:09:46.710Z 维护/主线接收已闭合，写入专项待人工范围；定时跟进已停止
+
+维护协调聊天已idle完成，主线f492e323已fresh fetch；D415971b1及D4d5e94a0均经merge-base --is-ancestor exit0确认在该主线，源码/验收记录接收成立，未更新本树运行源或推master。actual仍C2/head145/226固定发布；不将新的源码主线当再次部署。主站完整写入验收仍false，未执行账号恢复或借原q配置试写。唯一剩余可行动前置是人工落实合法独立developer QA写范围；此范围未提供时持续轮询不会使其出现。automation-2已由automation_update明确deleteStatus=deleted，停止重复空查；这是停止无效自动跟进，不是把save/CAS、失权、有字稿、非空历史或付费/视觉改为通过。条件落实后接原任务继续，不重问已获发布及跨聊天授权。master hold未收到明确解除，仍不自行解除。
+
+当前R08完整依据仍为原固定交接、.local/r08-main-acceptance/report.json与final-index；所有费用/采用/unknown边界保持。下方为历史时点，不把历史active心跳当当前自动化。
+
 # R-1028-08 2026-10-29T16:07:13.629Z 新版已主站发布，只读与UI验收通过，写入专项待合法范围
 
 actual API/worker e91C2/head145、最终226静态已soleCLI发布并正式60+60稳定；fresh18002行备份、全库保全/原分页过期清理报告460772fa分列，绝不冒全行零变化或恢复旧17999dump。Chrome既有正常developer会话新tab实读36成员双目录/episode_writer双深链、内置提示词/工具/参数、本人空历史/项目范围、节点资源、reload原内置与空态，320/390保存和滚动发送可达、无root横溢出、error计数0；实际截图9件逐SHA见.local/r08-main-acceptance/report.json，actual226匿名资源已独核226/226/86587686B精确、metadata/health前后同，report24b92366；UI2cb60a45/DB安全摘要536ea56a共同final-index固定。两个Chrome目录已deliverable，open_in_codex两URL queued，IAB原860owner无developer只能回home，不搬认证。原tab/配置/草稿未改，0本任务登录/配置save/启用/模型/采用；主站独立QA写scope仍缺，saveCAS/动态失权禁发/有字稿refresh/非空历史回放未验，保源owned实证而不冒actual。actualReadOnlyUIAcceptance=true/fullWrite=false/userVisual=false，模块有边界。master hold仍须唯一CLI明确解除，taskref可正常push；本轮16docs已随D415971b1db40b44e3bd22833453a5d71dbec5287正常推任务ref并精确远端回读，tree clean；统一master接收仍待协调方。未完成不删除automation-2，后续仅实变/完成/失败/需要输入才通知。完整原交接有本时点新节；以下全保历史。
