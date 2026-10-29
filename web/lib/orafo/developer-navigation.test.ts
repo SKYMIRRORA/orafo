@@ -46,6 +46,11 @@ describe('developer center access and navigation', () => {
     expect(resolveDeveloperRoute('#developer/creative-team/missing-role', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team' });
     expect(resolveDeveloperRoute('#developer/creative-team/manage', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/manage' });
     expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/models/image-01', true)).toEqual({ tool: 'models', hash: '#developer/models/image-01' });
+    expect(resolveDeveloperRoute('#developer/models/image-01', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/models/%20', true)).toEqual({ tool: 'models', hash: '#developer/models' });
+    expect(resolveDeveloperRoute('#developer/models/%E0%A4%A', true)).toEqual({ tool: 'models', hash: '#developer/models' });
+    expect(resolveDeveloperRoute('#developer/models/%70review', true)).toEqual({ tool: 'models', hash: '#developer/models/preview' });
     for (const tool of ['agents', 'creative-team']) {
       expect(resolveDeveloperRoute(`#developer/${tool}/%E0%A4%A`, true)).toEqual({ tool, hash: `#developer/${tool}` });
       expect(resolveDeveloperRoute(`#developer/${tool}/%70roducer`, true)).toEqual({ tool, hash: `#developer/${tool}/producer` });

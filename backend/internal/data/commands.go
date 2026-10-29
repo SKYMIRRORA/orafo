@@ -1403,6 +1403,9 @@ func (x *commandTx) importAsset() error {
 	if e = x.guardUgcLipsyncPublication(take); e != nil {
 		return e
 	}
+	if e = x.guardLayerAnimationPublication(take); e != nil {
+		return e
+	}
 	if e = x.guardImportBatch(asset); e != nil {
 		return e
 	}

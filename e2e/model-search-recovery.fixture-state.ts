@@ -17,6 +17,8 @@ let row = { ...pending.metadata, ready: true, syncOfficial: true, missing: false
 /** Only the actual component's explicit reads and one reviewed save are simulated. */
 export const api = { request: async (method: string, path: string, body?: ModelMetadataSave) => {
   calls.push({ method, path });
+  if (method === 'GET' && path === '/developer/models/channel-keys') return { slots:[{ id:'text-primary',channel:'text',label:'文字主钥匙',envVar:'ORAFO_TEXT_API_KEY',side:'primary',vendor:'minimax',prefixHint:'sk-api-',configured:true,mask:'sk-api-••••0001' }] };
+  if (method === 'GET' && path === '/developer/models/channels/text/transport-check') return {channel:'text',status:'reachable',message:'网络连接正常。未发送钥匙或模型请求；鉴权、报价和实际生成仍需分别核对。',verification:'transport_only_no_provider_request',checkedAt:'2026-10-29T07:00:00Z'};
   if (method === 'GET' && path === '/developer/models') return { desk: { vendors: [{ id: 'fixture', name: '隔离供应商', count: 1 }], models: [row], missing: [] }, missingMetadata: [] };
   if (method === 'POST' && path === '/developer/models' && body?.metadata.id === row.id && body.expectedRevision === row.revision) {
     row = { ...row, ...body.metadata, revision: row.revision + 1 };

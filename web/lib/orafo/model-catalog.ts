@@ -12,6 +12,7 @@ export type CatalogModel = {
   capability?: string;
   ready: boolean;
   configuredModel?: string;
+  verification?: string;
   recordedOn: string;
   billingModes?: string[];
   activeBilling?: string;

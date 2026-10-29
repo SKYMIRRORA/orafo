@@ -8,7 +8,9 @@ export type Appearance = "dark" | "light";
 export type GenerationPermission = "manual" | "automatic";
 export type AccountPanel = "order" | "redeem" | "watermark" | "plugin";
 export type RedemptionNote = { code: string; savedAt: string };
+export type ComposerModelPreferences = { image?: string; video?: string; audio?: string };
 export type AccountControls = {
+  composerModels?: ComposerModelPreferences;
   appearance: Appearance;
   watermark: { show: boolean; text: string };
   pluginIds: string[];
@@ -83,12 +85,19 @@ export function normalizeRedeemCode(value: string) {
   return /^[A-Z0-9-]{4,32}$/.test(code) ? code : null;
 }
 
+export function normalizeComposerModelPreferences(value: unknown): ComposerModelPreferences | undefined {
+ if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+ const out:ComposerModelPreferences={};
+ for (const kind of ['image','video','audio'] as const) { const id=(value as Record<string,unknown>)[kind]; if(typeof id==='string'&&id.length>0&&id.length<=80&&!/\s/.test(id))out[kind]=id; }
+ return Object.keys(out).length ? out : undefined;
+}
 function sanitized(value: unknown): AccountControls {
   if (!value || typeof value !== "object" || Array.isArray(value)) return DEFAULT_ACCOUNT_CONTROLS;
   const raw = value as Record<string, unknown>;
   const watermark = raw.watermark && typeof raw.watermark === "object" ? raw.watermark as Record<string, unknown> : {};
   const budget = raw.budget && typeof raw.budget === "object" ? raw.budget as Record<string, unknown> : {};
   return {
+    ...(normalizeComposerModelPreferences(raw.composerModels) ? { composerModels:normalizeComposerModelPreferences(raw.composerModels) } : {}),
     appearance: raw.appearance === "light" ? "light" : "dark",
     watermark: { show: watermark.show !== false, text: watermarkText(watermark.text) },
     pluginIds: raw.pluginsAllDisabled === true ? [] : pluginIds(raw.pluginIds),
@@ -124,24 +133,24 @@ export function budgetNotice(spent: number | null, limit: number, enabled: boole
   return `本周期已结算 ${amount} 点，尚未达到提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。${projectNote}`;
 }
 
-export type ServerPreferences = { appearance: Appearance; watermarkShow: boolean; watermarkText: string; pluginIds: string[]; pluginsAllDisabled: boolean; budgetEnabled: boolean; budgetThreshold: number; generation: GenerationPermission };
+export type ServerPreferences = { composerModels?:ComposerModelPreferences; appearance: Appearance; watermarkShow: boolean; watermarkText: string; pluginIds: string[]; pluginsAllDisabled: boolean; budgetEnabled: boolean; budgetThreshold: number; generation: GenerationPermission };
 export type PreferencesReceipt = ServerPreferences & { revision: number };
 export type PreferencePending = { version: 1; expectedRevision: number; preferences: ServerPreferences };
 export type ControlsState = { value: AccountControls; revision: number | null; phase: 'unavailable' | 'loading' | 'ready' | 'draft' | 'saving' | 'unknown' | 'conflict' | 'error'; message: string; pending: PreferencePending | null; dirty: boolean; hasConflict:boolean };
 export const EMPTY_CONTROLS_STATE: ControlsState = { value: DEFAULT_ACCOUNT_CONTROLS, revision: null, phase: 'unavailable', message: '正在核对当前账号和本机偏好范围。', pending: null, dirty: false,hasConflict:false };
 const same = (a: unknown,b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 export function toServerPreferences(value: AccountControls): ServerPreferences {
- const next=sanitized(value); return { appearance:next.appearance,watermarkShow:next.watermark.show,watermarkText:next.watermark.text,pluginIds:next.pluginIds,pluginsAllDisabled:next.pluginsAllDisabled,budgetEnabled:next.budget.enabled,budgetThreshold:next.budget.threshold,generation:next.generation };
+ const next=sanitized(value); return { ...(next.composerModels ? {composerModels:next.composerModels}:{}), appearance:next.appearance,watermarkShow:next.watermark.show,watermarkText:next.watermark.text,pluginIds:next.pluginIds,pluginsAllDisabled:next.pluginsAllDisabled,budgetEnabled:next.budget.enabled,budgetThreshold:next.budget.threshold,generation:next.generation };
 }
 export function parsePreferencesReceipt(value: unknown): PreferencesReceipt {
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('偏好回执无法核对。');
  const row=value as Record<string,unknown>;
  if(!Number.isSafeInteger(row.revision)||Number(row.revision)<0||!['dark','light'].includes(String(row.appearance))||typeof row.watermarkShow!=='boolean'||typeof row.watermarkText!=='string'||typeof row.pluginsAllDisabled!=='boolean'||!Array.isArray(row.pluginIds)||typeof row.budgetEnabled!=='boolean'||!Number.isSafeInteger(row.budgetThreshold)||Number(row.budgetThreshold)<1||Number(row.budgetThreshold)>10000000||!['manual','automatic'].includes(String(row.generation)))throw new Error('偏好回执缺少原版本或有效字段，请重新核对。');
- const normalized=toServerPreferences({ appearance:row.appearance as Appearance,watermark:{show:row.watermarkShow,text:row.watermarkText},pluginIds:row.pluginIds as string[],pluginsAllDisabled:row.pluginsAllDisabled,budget:{enabled:row.budgetEnabled,threshold:Number(row.budgetThreshold)},generation:row.generation as GenerationPermission,redemptionNotes:[] });
- if(normalized.watermarkText!==row.watermarkText||!same(normalized.pluginIds,row.pluginIds))throw new Error('偏好回执内容无法核对。');
+ const normalized=toServerPreferences({ ...(row.composerModels ? {composerModels:normalizeComposerModelPreferences(row.composerModels)}:{}), appearance:row.appearance as Appearance,watermark:{show:row.watermarkShow,text:row.watermarkText},pluginIds:row.pluginIds as string[],pluginsAllDisabled:row.pluginsAllDisabled,budget:{enabled:row.budgetEnabled,threshold:Number(row.budgetThreshold)},generation:row.generation as GenerationPermission,redemptionNotes:[] });
+ if(normalized.watermarkText!==row.watermarkText||!same(normalized.pluginIds,row.pluginIds)||(row.composerModels!==undefined&&!same(normalized.composerModels,row.composerModels)))throw new Error('偏好回执内容无法核对。');
  return {...normalized,revision:Number(row.revision)};
 }
-function controlsFrom(value: ServerPreferences): AccountControls { return { appearance:value.appearance,watermark:{show:value.watermarkShow,text:value.watermarkText},pluginIds:value.pluginIds,pluginsAllDisabled:value.pluginsAllDisabled,budget:{enabled:value.budgetEnabled,threshold:value.budgetThreshold},generation:value.generation,redemptionNotes:[] }; }
+function controlsFrom(value: ServerPreferences): AccountControls { return { ...(value.composerModels?{composerModels:value.composerModels}:{}), appearance:value.appearance,watermark:{show:value.watermarkShow,text:value.watermarkText},pluginIds:value.pluginIds,pluginsAllDisabled:value.pluginsAllDisabled,budget:{enabled:value.budgetEnabled,threshold:value.budgetThreshold},generation:value.generation,redemptionNotes:[] }; }
 function preferencesOf(value: PreferencesReceipt): ServerPreferences { const {revision:_revision,...preferences}=value;return preferences; }
 export function accountControlsNamespace(scope: CacheScope) { return 'orafo:account-controls:v2:'+cacheScopeNamespace(scope); }
 function pendingValue(raw:string|null):PreferencePending|null {

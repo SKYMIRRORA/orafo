@@ -1,3 +1,17 @@
+## R-1029-01 新增对象与闸门（源码，未据此部署）
+
+2026-10-29，沿[审计实施交接](../handoffs/R-1029-01-fake-complete-development.md)与原权限、费用和人工采用规则补接以下真实对象；后续历史段落保留来源时点。
+
+| 操作 | 权威记录 | 会拦住的关 | 下游 |
+| --- | --- | --- | --- |
+| 保存账号模型偏好 | 原account_preferences CAS版本，144的composer_models字段及原mutation收据 | 撤权、跨账号/工作室、旧版本拒写；旧客户端省略字段保现值，失响只查原命令 | 各模型菜单共用；SSR快照不是偏好HTTP源 |
+| 明确提交结构化决策 | 原Run/Attempt/operation，持久Decision输入与冻结报价；复用原Meter | 默认关闭；须实际通道、模型许可、版本化正价目、明确确认及真实Meter；会话或配置变化阻新发送 | 原答案只读展示；旧画布/Council编排不自动增加决策请求 |
+| 按确认总额顺序出图 | 原runtime_image_batch_admissions/items与原子Run，executionPolicy=sequential-v1 | 每项原报价与预算；前序Run/Attempt成功且已结算才发下一项；unknown/失败/取消/暂停/撤权停止未发后序 | 2–4张同卡候选；原批次GET恢复，不能改正文或换ID重派 |
+| 画板逐层关键帧导出 | 145的layer_animation_runs v1，固定Design版本/digest、素材hash、数值关键帧与实际运行包摘要 | prepared只允许一次明确execute；取消、陈旧稿、撤权、配额及变动素材在正式发布前拒绝。busy明确未开始才保prepared重确认，unknown不再渲染 | 原Design新增未selected MP4 Take候选，源画板不改；原CAS人工选用仍独立 |
+| 统计已回报时长 | 原provider_usage按Run/Attempt/request及原供应商回执身份写入，稳定operation去重 | 只认成功回执的明确时长，禁止拿请求时长补数；工作室与projectMeasurements独立 | 未采集仍unknown/not_collected，不能显示实际用量0或当供应商扣款账单 |
+
+以下保持其他任务原记录。
+
 2026-10-26 R-1023-07恢复接续：多个本机工作树被清理，原ignored发布源、二进制和验收日志已无法从旧路径回读；d4a9175e完整实现已普通推送任务分支并回读，源码在Git未丢失。新独立工作树为原仓.local/creative-team-recovery-20261026/source，正常合211864保多人协作，不改原2041/WIP。三私有兼容Go已从原工具回执逐字恢复并命中原SHA；旧2558/975全闭包仍不能据此冒称恢复。主站目前停止、两中央指针是历史身份，禁止盲启旧seal。当前337表/110ledger/150Run/183attempt/172usage/3held已重新全备份并在独立库337完整摘要与110ledger逐行恢复核同，0主库写入。新源与兼容包须重新构建和实测；原R3通过为历史事实，物理证据缺失已单列，不能当新包通过。
 
 2026-10-26 R-1023-07第五批：36个精确注册的专业文字岗位已接工作室知识与项目制作记忆的明选固定预览，默认关闭；专业读取逐次复核当前开发者与项目权限，原六任务保持。独立审稿仅开放同作者、同计划、同目标的professional.episode_writer→professional.script_reviewer：原候选offer/validate/accept_for_context后仍须两源实际读取，签收不当读取或采用，另一次制作须原费用确认。来源变化、停用、撤权在Meter等待后阻新发送；知识与记忆两种撤回次序均清正文并保两类墓碑、原ID与费用元信息。隔离同候选真实页面R3全链22.1秒通过：双pin、四次帮助往返、丢回执原ID恢复、独立交审、撤权保稿及1440/390/320；精确1个协调Run零attempt与2个文字Run各3attempt/共6wire。兼容后端77 pure与39含子例PG、前端204专项/类型/构建分别通过，canonical3975前端通过/3原skip；商业模型质量未验。本批发布准备中，原f9主站保持；不从专项推定全Go仓或完整设计完成。媒体知识输入、跨人项目交接、任意岗位配对、岗位私人知识/向量全文检索和自动质量灰度仍待接；已有媒体独立授权、真实文件、人工采用和unknown原ID门禁保持。

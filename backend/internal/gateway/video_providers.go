@@ -24,6 +24,13 @@ func standardRatios() []string {
 
 func videoLimits(protocol, model string, draft bool) (videoControl, bool) {
 	switch protocol {
+	case "minimax-hailuo":
+		if model == "MiniMax-Hailuo-2.3" || model == "MiniMax-Hailuo-02" {
+			return videoControl{6, 10, []string{"768P", "1080P"}, "768P", []string{"adaptive"}, "adaptive", "adaptive"}, true
+		}
+		if model == "MiniMax-Hailuo-2.3-Fast" {
+			return videoControl{6, 10, []string{"768P", "1080P"}, "768P", []string{"adaptive"}, "adaptive", "required"}, true
+		}
 	case "minimax":
 		if model == "MiniMax-H3" {
 			return videoControl{4, 15, []string{"768P", "2K"}, "768P", standardRatios(), "16:9", "adaptive"}, true
@@ -62,7 +69,7 @@ func videoLimits(protocol, model string, draft bool) (videoControl, bool) {
 }
 
 func videoReceipt(kind string) bool {
-	return kind == "minimax-video-v2" || kind == "wan-video" || kind == "seedance-video" || kind == "vidu-video"
+	return kind == "minimax-video-v2" || kind == "minimax-hailuo-video-v1" || kind == "wan-video" || kind == "seedance-video" || kind == "vidu-video"
 }
 
 func videoReferenceModel(protocol, model string) bool {
@@ -78,6 +85,8 @@ type videoState struct {
 
 func protocolVideoModels(protocol string) []string {
 	switch protocol {
+	case "minimax-hailuo":
+		return []string{"MiniMax-Hailuo-2.3", "MiniMax-Hailuo-02", "MiniMax-Hailuo-2.3-Fast"}
 	case "minimax":
 		return []string{"MiniMax-H3", "MiniMax-H3-Highspeed", "MiniMax-H3-Lite", "MiniMax-H3-Max"}
 	case "wan":
@@ -131,6 +140,8 @@ func (g *Gateway) SelectedVideoModel(r Request) (string, error) {
 
 func (g *Gateway) createVideo(ctx context.Context, r Request) (ProviderJob, error) {
 	switch g.VideoProtocol {
+	case "minimax-hailuo":
+		return g.createHailuoVideo(ctx, r)
 	case "minimax":
 		return g.createMinimaxVideo(ctx, r)
 	case "wan":
@@ -254,6 +265,8 @@ func (g *Gateway) createViduVideo(ctx context.Context, r Request) (ProviderJob, 
 
 func (g *Gateway) queryVideo(ctx context.Context, r Request, job ProviderJob) (videoState, error) {
 	switch job.Kind {
+	case "minimax-hailuo-video-v1":
+		return g.queryHailuoVideo(ctx, r, job)
 	case "minimax-video-v2":
 		var v struct {
 			Task struct {

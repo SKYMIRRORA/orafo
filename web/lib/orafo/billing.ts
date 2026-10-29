@@ -34,4 +34,4 @@ export const clearPlanIntent = (expectedRevision: number, options?: BillingReque
 export const formatCredits = (n:number) => n.toLocaleString('zh-CN');
 export const formatMoney = (fen:number) => (fen/100).toLocaleString('zh-CN',{maximumFractionDigits:2});
 export function topupPrice(credits:number, cycle?:string) { return credits*(cycle==='year'?105:cycle==='month'?110:120)/1000; }
-export function checkoutFor(base:string|undefined,id:string) { if(!base)return undefined;try{const url=new URL(base);if(url.protocol!=='https:')return undefined;url.searchParams.set('order_id',id);return url.toString()}catch{return undefined} }
+export function checkoutFor(base:string|undefined,id:string) { if(!base)return undefined;try{const url=new URL(base);if(url.protocol!=='https:'||url.username||url.password||url.hash)return undefined;url.searchParams.set('order_id',id);return url.toString()}catch{return undefined} }

@@ -45,6 +45,9 @@ func appendEvent(ctx context.Context, tx pgx.Tx, runID, kind string, payload any
 	return err
 }
 func (r *Repository) Create(ctx context.Context, run Run) error {
+	if e := validateDecisionRun(run); e != nil {
+		return e
+	}
 	if run.ImageBatch != nil {
 		return imageBatchError("IMAGE_BATCH_ADMISSION_REQUIRED", "批次子任务必须从原整批准入入口创建")
 	}
@@ -190,6 +193,7 @@ func scanRun(row rowScanner) (Run, error) {
 	if e = json.Unmarshal(data, &saved); e != nil {
 		return r, e
 	}
+	r.Decision, r.DecisionQuote = saved.Decision, saved.DecisionQuote
 	r.AgentMedia = saved.AgentMedia
 	r.ScriptSetter = saved.ScriptSetter
 	r.ImageBatch = saved.ImageBatch
@@ -417,7 +421,7 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	if (in.Kind == "steer" || in.Kind == "material") && strings.TrimSpace(in.Text) == "" {
 		return in, &RuntimeError{"INPUT_REQUIRED", "Input text is required"}
 	}
-	if (run.ImageBatch != nil || run.AgentMedia != nil || run.ProtectedImageAdmissionVersion != 0 || run.FilmSelection != nil || run.Modality == "speech" || run.Modality == "video" || run.SpeechAssembly != nil || len(run.ReferenceInputs) > 0) && (in.Kind == "steer" || in.Kind == "material") {
+	if (run.ImageBatch != nil || run.AgentMedia != nil || run.ProtectedImageAdmissionVersion != 0 || run.FilmSelection != nil || run.Modality == "speech" || run.Modality == "video" || run.Decision != nil || run.SpeechAssembly != nil || len(run.ReferenceInputs) > 0) && (in.Kind == "steer" || in.Kind == "material") {
 		return in, &RuntimeError{"MEDIA_INPUT_IMMUTABLE", "引用制作、语音和视频按冻结输入与参数执行；修改内容请明确创建新制作，原票据只用于取回原结果"}
 	}
 	if in.Kind == "resume" || in.Kind == "material" || in.Kind == "steer" {
@@ -773,6 +777,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	}
 	if !reflect.DeepEqual(current.LongVideoMethodStructure, run.LongVideoMethodStructure) || !reflect.DeepEqual(current.InterviewMethodProgram, run.InterviewMethodProgram) || !reflect.DeepEqual(current.ComicMethodStructure, run.ComicMethodStructure) || !reflect.DeepEqual(current.ResearchMethodModel, run.ResearchMethodModel) || !reflect.DeepEqual(current.NarrationMethodSound, run.NarrationMethodSound) || !reflect.DeepEqual(current.ProductVisualBackground, run.ProductVisualBackground) || !reflect.DeepEqual(current.ProductionDomain, run.ProductionDomain) || !reflect.DeepEqual(current.CharacterMethodMedia, run.CharacterMethodMedia) || !reflect.DeepEqual(current.StoryMethodMedia, run.StoryMethodMedia) || !reflect.DeepEqual(current.StoryMethodSound, run.StoryMethodSound) || !reflect.DeepEqual(current.StoryMethodIdea, run.StoryMethodIdea) {
 		return false, invocationError("PRODUCTION_DOMAIN_UNVERIFIABLE", "原领域运行资料不允许替换")
+	}
+	if e = validateDecisionAttempt(current, run, a); e != nil {
+		return false, e
 	}
 	if !reflect.DeepEqual(current.ContextPolicy, run.ContextPolicy) {
 		return false, contextError("CONTEXT_POLICY_INVALID", "原运行策略不允许替换")

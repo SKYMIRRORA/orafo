@@ -62,6 +62,7 @@ type ToolCall struct {
 	} `json:"function"`
 }
 type Request struct {
+	Decision           *DecisionRuntimeInput                    `json:"decision,omitempty"`
 	ImageReferencePlan *ImageReferenceProviderPlanV1            `json:"imageReferencePlan,omitempty"`
 	ImageReferences    *ImageReferenceInputV1                   `json:"-"`
 	ReferenceAssetIDs  []string                                 `json:"referenceAssetIds,omitempty"`
@@ -88,6 +89,7 @@ type Artifact struct {
 	Provenance map[string]any `json:"provenance,omitempty"`
 }
 type Result struct {
+	Decision          *DecisionResult   `json:"decision,omitempty"`
 	Execution         *ExecutionSummary `json:"execution,omitempty"`
 	Text              string            `json:"text,omitempty"`
 	Continuation      *Message          `json:"continuation,omitempty"`
@@ -117,6 +119,10 @@ type Channel struct {
 	AllowHTTP               bool
 }
 type Gateway struct {
+	billingTracks                                      map[string]DualTrack
+	billingPrimaries                                   map[string]Channel
+	DecisionPriceVersion                               string
+	DecisionInputCreditsPerMillion                     int64
 	modelMetadata                                      []ModelMetadata
 	ASR, Dictation                                     Channel
 	Text, Image                                        Channel
@@ -149,6 +155,8 @@ func gatewayFromEnv() *Gateway {
 	g.QwenImage = qwenImageFromEnv()
 	g.LocalImage = localImageFromEnv()
 	g.Decision, g.DecisionProvider = decisionFromEnv()
+	configureDecisionPrice(g)
+	configureBillingChannels(g)
 	return g
 }
 func channelValid(c Channel) bool {
@@ -210,6 +218,12 @@ func ImageSizeAllowed(protocol, size string) bool {
 	return false
 }
 func (g *Gateway) Validate(r Request) error {
+	if r.Modality == "decision" {
+		return g.validateDecisionRuntime(r)
+	}
+	if r.Decision != nil {
+		return &Error{"DECISION_INPUT_INVALID", "Decision inputs require their own explicit modality.", "not_dispatched", false}
+	}
 	if r.Modality == "image" {
 		if _, err := g.imageRequestTimeout(); err != nil {
 			return err
@@ -285,6 +299,9 @@ func (g *Gateway) Generate(ctx context.Context, r Request) (Result, error) {
 	if err := g.Validate(r); err != nil {
 		return Result{}, err
 	}
+	if r.Modality == "decision" {
+		return g.generateDecisionRuntime(ctx, r)
+	}
 	if r.ImageReferencePlan != nil {
 		return g.generateSeedreamReference(ctx, r)
 	}
@@ -303,22 +320,13 @@ func (g *Gateway) Generate(ctx context.Context, r Request) (Result, error) {
 	if r.Modality == "text" && HasVisionImages(r.Messages) {
 		body["messages"] = visionWireMessages(r.Messages)
 	}
-	if g.TextTokenParameter == "max_tokens" {
-		delete(body, "max_completion_tokens")
-		body["max_tokens"] = r.MaxOutputTokens
+	if r.Modality == "text" {
+		g.configureTextBody(body, r)
 	}
 	if len(r.Tools) > 0 {
 		body["tools"] = r.Tools
 	}
-	if r.Modality == "text" {
-		thinking := g.TextThinking
-		if r.Text != nil {
-			thinking = r.Text.Thinking
-		}
-		if thinking != "" {
-			body["thinking"] = map[string]string{"type": thinking}
-		}
-	}
+
 	if r.Modality == "image" {
 		c = g.Image
 		imageAdapter = imageGenerationsAdapter

@@ -163,6 +163,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerNovelSourcePreview(r)
 			s.registerVideoEnhancements(r)
 			s.registerUgcLipsync(r)
+			s.registerLayerAnimations(r)
 			s.registerKnowledgeMemes(r)
 			s.registerKnowledgeModelInput(r)
 			s.registerPlatformMessages(r)
@@ -494,7 +495,7 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 		status = 404
 	case "redeem_unconfigured":
 		status = http.StatusServiceUnavailable
-	case "cache_authority_changed", "lease_required", "lease_lost", "lease_conflict", "lease_held", "lease_reserved", "presence_unavailable", "presence_conflict", "merge_conflict", "track_locked", "revision_conflict", "idempotency_conflict", "undo_conflict", "asset_metadata_preview_changed", "asset_metadata_undo_conflict", "constraint_violation", "resource_in_use", "conflict", "already_configured", "project_archived", "checksum_mismatch", "immutable_conflict", "last_owner", "already_member", "invitation_used", "invitation_revoked", "invitation_expired":
+	case "cache_authority_changed", "lease_required", "lease_lost", "lease_conflict", "lease_held", "lease_reserved", "presence_unavailable", "presence_conflict", "merge_conflict", "track_locked", "revision_conflict", "idempotency_conflict", "undo_conflict", "asset_metadata_preview_changed", "asset_metadata_undo_conflict", "constraint_violation", "resource_in_use", "conflict", "animation_busy", "already_configured", "project_archived", "checksum_mismatch", "immutable_conflict", "last_owner", "already_member", "invitation_used", "invitation_revoked", "invitation_expired":
 		status = 409
 	case "asset_reference_response_limit", "asset_use_limit", "file_too_large":
 		status = 413

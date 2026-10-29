@@ -109,6 +109,9 @@ func (g *Gateway) mediaCapabilities() []Capability {
 		"resolution":      {Type: "enum", Required: true, Options: limits.resolutions, Default: limits.defaultResolution},
 		"ratio":           {Type: "enum", Required: true, Options: limits.ratios, Default: limits.defaultRatio},
 	}
+	if g.VideoProtocol == "minimax-hailuo" && supported {
+		video.Parameters["durationSeconds"] = Parameter{Type: "integer", Required: true, Minimum: 6, Maximum: 10, Default: 6, Options: []string{"6", "10"}}
+	}
 	for _, c := range []*Capability{&speech, &video} {
 		if !c.Available {
 			c.Reason = "Configure a supported provider, endpoint, model and key in backend environment settings."
@@ -161,6 +164,9 @@ func (g *Gateway) validateMedia(r Request) error {
 			return bad("Video requires duration, resolution and aspect ratio.")
 		}
 		v := r.Video
+		if g.VideoProtocol == "minimax-hailuo" && (v.DurationSeconds != 6 && v.DurationSeconds != 10 || v.Resolution == "1080P" && v.DurationSeconds != 6) {
+			return bad("Hailuo supports 6 or 10 seconds; 1080P supports only 6 seconds.")
+		}
 		model, modelErr := g.selectedVideoModel(r)
 		if modelErr != nil {
 			return modelErr
@@ -338,6 +344,9 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 		channel = g.speechChannel(r.Speech.Model)
 	}
 	if job.ConfigurationID != channelFingerprint(channel) {
+		if original := g.billingReceiptGateway(r, job.ConfigurationID); original != nil {
+			return original.ResumeProvider(ctx, r, job)
+		}
 		return pending("The configured provider account or model changed; restore the original configuration to retrieve this receipt.")
 	}
 	retrievalCtx := ctx
@@ -428,7 +437,10 @@ func (g *Gateway) ResumeProvider(ctx context.Context, r Request, job ProviderJob
 		result.UsageCertainty = "characters_known_price_unknown"
 	} else {
 		provenance["outputSeconds"] = job.OutputSeconds
-		result.UsageCertainty = "duration_known_price_unknown"
+		result.UsageCertainty = "unreported"
+		if job.OutputSeconds > 0 {
+			result.UsageCertainty = "duration_known_price_unknown"
+		}
 	}
 	result.Artifacts = []Artifact{{MIME: mime, Data: data, Name: name, Provenance: provenance}}
 	result.Outcome = "confirmed_succeeded"

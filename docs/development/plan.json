@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T08:54:49.971Z",
+  "updatedAt": "2026-10-29T09:24:11.998Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2647,16 +2647,15 @@
     {
       "id": "decision-library-runtime-admission",
       "requirement": "R-1021-09",
-      "state": "queued",
-      "owner": "待认领",
+      "state": "active",
+      "owner": "Codex R-1029-01 source implementation; shared deployment remains sole CLI",
       "machine": "接续运行维护方",
-      "branch": "refs/heads/codex/code-document-alignment-20261028",
+      "branch": "refs/heads/codex/fake-complete-20261029",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md",
-      "updatedAt": "2026-10-28T16:25:07.652Z",
-      "reviewBy": "2026-11-04T13:34:35.335Z",
-      "sourceCommit": "08269cbbb5869a30cdab69f6f726afd3b7eff23d",
-      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。作者后到SDK已正常保源且安全封闭生产派发；下一步先明确原Run/operation/quote/Meter/调用数/模型停用/unknown回执接入合同，再实施并独立验原账本、默认off与生产准入。不得凭TTS key、当前免费或配置flag自动开原canvas/drama/collab/council；当前不分配额外真实调用或接管共享服务。",
-      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
+      "updatedAt": "2026-10-29T09:17:10.082Z",
+      "reviewBy": "2026-10-30T09:17:10.082Z",
+      "sourceCommit": "a5cc26c5f3936306d76ece71e2fe011bc9763672",
+      "nextAction": "R-1029-01 adds the explicit decision Run/quote/Meter/original-ID recovery workbench, with real PG and ordinary App evidence. Existing automatic canvas/Council helpers remain closed; shared deployment and commercial quality await separate acceptance. See docs/handoffs/R-1029-01-fake-complete-development.md; prior D81bc receipt remains historical."
     },
     {
       "id": "controls-source-20261028",
@@ -2754,11 +2753,10 @@
         "current",
         "other-computer"
       ],
-      "sourceCommit": "c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52",
-      "updatedAt": "2026-10-28T16:25:07.652Z",
-      "reviewBy": "2026-10-29T16:18:20.166Z",
-      "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。",
-      "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
+      "sourceCommit": "a5cc26c5f3936306d76ece71e2fe011bc9763672",
+      "updatedAt": "2026-10-29T09:17:10.082Z",
+      "reviewBy": "2026-10-30T09:17:10.082Z",
+      "nextAction": "R-1029-01 connects explicit same-model tracks before quotation/admission, real secondary-key dispatch and original-account GET recovery. HTTP post-dispatch automatic failover is still queued and must not bypass per-attempt Meter, quotes or unknown receipts. See docs/handoffs/R-1029-01-fake-complete-development.md; prior D81bc receipt remains historical."
     },
     {
       "id": "film-continuity-reopen-20261029",
@@ -2776,6 +2774,26 @@
       },
       "sourceCommit": "d84cf16731d726c31b4cae55f4b423113931a5bf",
       "deliveryCommit": "2e159b791f3dd2b99c200a246d29ca787e236036"
+    },
+    {
+      "id": "fake-complete-audit-20261029",
+      "requirement": "R-1029-01",
+      "state": "active",
+      "owner": "Codex audit implementation",
+      "machine": "DESKTOP-E66ZZ2F isolated worktree",
+      "branch": "refs/heads/codex/fake-complete-20261029",
+      "handoff": "docs/handoffs/R-1029-01-fake-complete-development.md",
+      "requiredReceivers": [
+        "current",
+        "other-computer"
+      ],
+      "visibility": {
+        "required": true
+      },
+      "updatedAt": "2026-10-29T09:17:10.082Z",
+      "reviewBy": "2026-10-30T09:17:10.082Z",
+      "nextAction": "Source C implemented and validated: final Web5158+3 original skips, typecheck/build2885, CLI390+4 original skips and final49 contracts, full Go build and real PG/App/MP4 receipts. Latest capsule UI and shot source soft checks preserved by normal merges. Await normal GitHub delivery/readback, sole-maintainer compatible deployment and other physical-machine ACK. Merchant channel, commercial quality and HTTP post-dispatch automatic failover remain open boundaries.",
+      "sourceCommit": "a5cc26c5f3936306d76ece71e2fe011bc9763672"
     },
     {
       "id": "creative-team-system-completion",

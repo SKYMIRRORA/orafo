@@ -116,7 +116,7 @@ import { legacyCanvasStartInput } from '@/lib/orafo/canvas-start-draft';
 import { filmPlanJobs, isActiveFilmPlanJob } from '@/lib/orafo/film-run';
 import { createCanvasLog, runCanvasAction, type CanvasLog, type CanvasStep } from '@/lib/orafo/canvas-log';
 import { audioNote, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-look';
-import { getComposerModels, getServerComposerModels, subscribeComposerModels } from '@/lib/orafo/composer-picks';
+import { getComposerModels, getComposerModelsServerSnapshot, subscribeComposerModels } from '@/lib/orafo/composer-picks';
 import { cancelRun, createSpeechRun, getRun, generationBlocker, getUsage, imageCandidateReadiness, imageEditBlocked, IMAGE_PROVIDER_IDS, imagePrompt, imageSize, speechBlocked, TERMINAL_STATES, type Capability, type ImageCapabilityId, type ImageProviderId, type UsageTotals } from '@/lib/orafo/runtime';
 import { useProductionVersion } from '@/lib/orafo/use-production';
 import { downloadFilmSubtitles } from '@/lib/orafo/film-export';
@@ -403,7 +403,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [historyTick, setHistoryTick] = useState(0);
  const [count, setCount] = useState(2);
  const [pendingGenerate, setPendingGenerate] = useState<PendingImageGeneration | null>(null);
- const savedComposerModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+ const savedComposerModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getComposerModelsServerSnapshot);
  const quotedImageModel = IMAGE_PROVIDER_IDS.find(id => id === savedComposerModels.image);
  const [pendingQuote, setPendingQuote] = useState<GenerationQuote | null>(null);
  const [pendingQuoteError, setPendingQuoteError] = useState<string | null>(null);

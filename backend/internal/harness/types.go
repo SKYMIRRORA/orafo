@@ -97,6 +97,8 @@ func (b Budget) Validate() error {
 }
 
 type Run struct {
+	Decision                       *gateway.DecisionRuntimeInput         `json:"decision,omitempty"`
+	DecisionQuote                  *gateway.DecisionRuntimeQuote         `json:"decisionQuote,omitempty"`
 	ScriptSetter                   *ScriptSetterRunBinding               `json:"scriptSetter,omitempty"`
 	ImageBatch                     *ImageBatchBinding                    `json:"imageBatch,omitempty"`
 	CharacterIdentity              *domain.CharacterIdentityBinding      `json:"characterIdentity,omitempty"`

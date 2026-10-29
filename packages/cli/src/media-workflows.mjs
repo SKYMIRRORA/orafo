@@ -71,8 +71,9 @@ async function write(context, path, input, recovery) {
 }
 
 function checkBatch(request, withQuote = false) {
-  exactKeys(request, ['schemaVersion', 'batchId', 'projectId', 'branchId', 'targetObjectId', 'items', 'expectedQuote'], 'Image batch');
+  exactKeys(request, ['schemaVersion', 'batchId', 'projectId', 'branchId', 'targetObjectId', 'items', 'expectedQuote', 'executionPolicy'], 'Image batch');
   if (request.schemaVersion !== 1) bad('Image batch schemaVersion must be 1.');
+  if (Object.hasOwn(request, 'executionPolicy') && request.executionPolicy !== 'sequential-v1') bad('Image batch executionPolicy must be sequential-v1 when present.');
   for (const field of ['batchId', 'projectId', 'branchId', 'targetObjectId']) id(request[field], field);
   if (!Array.isArray(request.items) || request.items.length < 2 || request.items.length > 4) bad('The actual image batch protocol requires 2 to 4 same-card images.');
   const identities = new Set(); let common;

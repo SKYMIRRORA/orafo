@@ -13,7 +13,21 @@ import {
   type ModelMetadataSave, type ModelManagementView,
 } from '@/lib/orafo/model-management';
 import { getSessionScope } from '@/lib/orafo/session-scope';
+import { navigateHash } from '@/lib/orafo/community-routing';
+import { ResourceTags } from './resource-tags';
 import './model-management.css';
+import DecisionWorkbench from './decision-workbench';
+
+function modelPageId() {
+  const match = location.hash.match(/^#developer\/models\/([^/]+)$/);
+  if (!match) return null;
+  try {
+    const id = decodeURIComponent(match[1]).trim();
+    return id || null;
+  } catch {
+    return null;
+  }
+}
 
 const ENDPOINT_IO: Record<string, { input: string; output: string }> = {
   'image.generate': { input: '文字。这条端点不接收参考图。', output: '候选图片。' },
@@ -77,7 +91,7 @@ export default function ModelManagement() {
   const storageKey = modelSaveKey(session.workspace.id, session.user.id);
   const [view, setView] = useState<ModelManagementView | null>(null);
   const [draft, setDraft] = useState<ModelMetadata | null>(null);
-  const [openedId, setOpenedId] = useState<string | null>(null);
+  const [openedId, setOpenedId] = useState<string | null>(() => modelPageId());
   const [query, setQuery] = useState('');
   const [filters, setFilters] = useState<ModelFilters>(OPEN_FILTERS);
   const [message, setMessage] = useState('');
@@ -93,6 +107,8 @@ export default function ModelManagement() {
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
   const [keysLoading, setKeysLoading] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [checkingChannel, setCheckingChannel] = useState<string | null>(null);
+  const [channelChecks, setChannelChecks] = useState<Record<string, string>>({});
   const locked = useRef(false);
   const alive = useRef(true);
   const epoch = useRef(0);
@@ -109,6 +125,25 @@ export default function ModelManagement() {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    const sync = () => setOpenedId(modelPageId());
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!openedId || !view) return;
+    const known = (view.desk?.models ?? []).some(row => row.id === openedId && !row.missing);
+    if (!known) {
+      setOpenedId(null);
+      navigateHash('developer/models');
+    }
+  }, [openedId, view]);
 
   const current = (initial: ReturnType<typeof getSessionScope>) =>
     alive.current
@@ -176,7 +211,18 @@ export default function ModelManagement() {
     setKeysOpen(true);
     await loadKeys();
   }
-
+  async function checkChannel(channel: string) {
+    if (checkingChannel || busy) return;
+    const initial = getSessionScope();
+    setCheckingChannel(channel);
+    try {
+      const result = await api.request<{ channel: string; message: string; verification: string }>('GET', `/developer/models/channels/${encodeURIComponent(channel)}/transport-check`);
+      if (!current(initial)) return;
+      if (result.channel !== channel || result.verification !== 'transport_only_no_provider_request') throw new Error('网络检查回执无法核对');
+      setChannelChecks(value => ({ ...value, [channel]: result.message }));
+    } catch (error) { if (current(initial)) setChannelChecks(value => ({ ...value, [channel]: channelKeyError(error) })); }
+    finally { if (alive.current) setCheckingChannel(null); }
+  }
   function remember(value: ModelMetadataSave | null) {
     if (value) localStorage.setItem(storageKey, JSON.stringify(value)); else localStorage.removeItem(storageKey);
     setPending(value);
@@ -229,6 +275,28 @@ export default function ModelManagement() {
     id, label: STATE_LABEL[id], count: catalog.filter(row => modelState(row) === id).length,
   }));
   const opened = catalog.find(row => row.id === openedId) ?? null;
+
+  function openModel(id: string) {
+    setOpenedId(id);
+    navigateHash(`developer/models/${encodeURIComponent(id)}`);
+  }
+
+  function closeModel() {
+    setOpenedId(null);
+    navigateHash('developer/models');
+  }
+
+  function beginEdit(row: ManagedModel) {
+    setOpenedId(null);
+    setDraft(editableModel(row));
+    navigateHash('developer/models');
+  }
+
+  function beginMissingEdit(row: ModelMetadata) {
+    setOpenedId(null);
+    setDraft(row);
+    navigateHash('developer/models');
+  }
   const missingRows = view?.missingMetadata ?? [];
   const filteredMissing = missingRows.filter(row => {
     const needle = missingQuery.trim().toLowerCase();
@@ -374,9 +442,9 @@ export default function ModelManagement() {
           vendorId={opened.vendor}
           locked={editLocked}
           missing={view?.missingMetadata ?? []}
-          onBack={() => setOpenedId(null)}
-          onEdit={() => { setOpenedId(null); setDraft(editableModel(opened)); }}
-          onLinkMissing={row => { setOpenedId(null); setDraft(row); }}
+          onBack={closeModel}
+          onEdit={() => beginEdit(opened)}
+          onLinkMissing={row => beginMissingEdit(row)}
         />
       ) : (
         <div className="model-management-square">
@@ -450,33 +518,18 @@ export default function ModelManagement() {
                   </div>
                 </div>
               ) : (
-                <div className="model-management-table-wrap">
-                  <table className="model-management-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">模型</th>
-                        <th scope="col">供应商</th>
-                        <th scope="col">类型</th>
-                        <th scope="col">状态</th>
-                        <th scope="col">计费</th>
-                        <th scope="col">标签</th>
-                        <th scope="col" className="is-ops">操作</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {narrowed.map(row => (
-                        <ModelRow
-                          key={row.id}
-                          row={row}
-                          vendor={vendorName(row.vendor)}
-                          vendorId={row.vendor}
-                          locked={editLocked}
-                          onOpen={() => setOpenedId(row.id)}
-                          onEdit={() => setDraft(editableModel(row))}
-                        />
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="model-management-capsules skill-capsules" role="list">
+                  {narrowed.map(row => (
+                    <ModelCapsule
+                      key={row.id}
+                      row={row}
+                      vendor={vendorName(row.vendor)}
+                      vendorId={row.vendor}
+                      locked={editLocked}
+                      onOpen={() => openModel(row.id)}
+                      onEdit={() => beginEdit(row)}
+                    />
+                  ))}
                 </div>
               )}
             </div>
@@ -525,7 +578,7 @@ export default function ModelManagement() {
             <header>
               <div>
                 <h2>通道钥匙</h2>
-                <p>列表只显示掩码。保存写入 backend/.env.local 与进程环境。连通性测试不在模型台。</p>
+                <p>列表只显示掩码。网络检查仅建立 TCP/TLS 连接，不发送钥匙或生成请求，不验证鉴权、余额或模型可用性。</p>
               </div>
               <button type="button" onClick={() => setKeysOpen(false)}>关闭</button>
             </header>
@@ -542,6 +595,7 @@ export default function ModelManagement() {
                         {slot.billingMode ? ` · ${slot.billingMode === 'subscription' ? '订阅' : slot.billingMode === 'paygo' ? '按量' : slot.billingMode}` : ''}
                       </small>
                       <p>{slot.configured ? <code title="掩码">{slot.mask}</code> : <em>未配置</em>} · 提示 {slot.prefixHint}</p>
+                      {slot.side === 'primary' && ['text', 'image', 'video', 'tts', 'asr', 'audio-minimax', 'qwen-image', 'decision'].includes(slot.channel) && <><button type="button" disabled={busy || checkingChannel !== null} onClick={() => void checkChannel(slot.channel)}>{checkingChannel === slot.channel ? '正在检查网络…' : '检查运行通道网络'}</button>{channelChecks[slot.channel] && <p role="status">{channelChecks[slot.channel]}</p>}</>}
                     </div>
                     <label>
                       新值（留空表示不改）
@@ -581,7 +635,7 @@ function filterOptions<T>(rows: T[], keyOf: (row: T) => string, labelOf: (id: st
   return keys.map(id => ({ id, label: labelOf(id), count: counts.get(id) ?? 0 }));
 }
 
-function ModelRow({
+function ModelCapsule({
   row, vendor, vendorId, locked, onOpen, onEdit,
 }: {
   row: ManagedModel;
@@ -597,72 +651,47 @@ function ModelRow({
   const billing = billingLabel(row);
   const billKind = billingKind(row);
   const statusNote = modelStateExplanation(row);
-  const summary = (row.summary || '').trim();
+  const summary = (row.summary || '').trim() || '暂无说明';
+  const summaryLine = upstream ? `${summary} · ${upstream}` : summary;
 
   return (
-    <tr className={`model-management-row is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`}>
-      <td className="model-management-col-model">
-        <div className="model-management-identity-cell">
-          <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">
-            {vendorId ? <VendorMark id={vendorId}/> : Array.from(row.name || '?')[0]}
+    <article className={`skill-row model-management-capsule is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`} role="listitem">
+      <button type="button" className="skill-row-open" onClick={onOpen} aria-label={`${row.name}，查看模型详情`}>
+        <span className={`skill-row-art model-management-capsule-art${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">
+          {vendorId ? <VendorMark id={vendorId}/> : Array.from(row.name || '?')[0]}
+        </span>
+        <span className="skill-row-copy">
+          <strong title={row.name}>{row.name}</strong>
+          <small title={summaryLine}>{summaryLine}</small>
+          <span className="model-management-capsule-meta">
+            <span className="model-management-modality-chip">
+              <ModalityMark id={row.modality}/>
+              {MODALITY_LABEL[row.modality] ?? row.modality}
+            </span>
+            <span className={`model-management-status is-${state}`} title={statusNote}>
+              <i className={`model-management-dot is-${state}`} aria-hidden="true"/>
+              {STATE_LABEL[state]}
+            </span>
+            {billing
+              ? <span className={`model-management-billing is-${billKind}`}>{billing}</span>
+              : null}
           </span>
-          <div className="model-management-identity-text">
-            <div className="model-management-identity-line">
-              <button type="button" className="model-management-name-link" onClick={onOpen} title={row.name}>
-                {row.name}
-              </button>
-              <button
-                type="button"
-                className="model-management-copy"
-                aria-label="复制模型编号"
-                title={row.id}
-                onClick={() => void navigator.clipboard.writeText(row.id).catch(() => undefined)}
-              >
-                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg>
-              </button>
-            </div>
-            <code className="model-management-mono-id" title={row.id}>{row.id}</code>
-            <p className="model-management-summary" title={summary || undefined}>
-              {summary || '暂无说明'}
-              {upstream ? ` · ${upstream}` : ''}
-            </p>
-          </div>
-        </div>
-      </td>
-      <td className="model-management-col-vendor">
-        <span className="model-management-cell-main" title={vendor}>{vendor}</span>
-      </td>
-      <td className="model-management-col-modality">
-        <span className="model-management-modality-chip">
-          <ModalityMark id={row.modality}/>
-          {MODALITY_LABEL[row.modality] ?? row.modality}
+          <ResourceTags tags={tags} />
         </span>
-      </td>
-      <td className="model-management-col-status">
-        <span className={`model-management-status is-${state}`} title={statusNote}>
-          <i className={`model-management-dot is-${state}`} aria-hidden="true"/>
-          {STATE_LABEL[state]}
-        </span>
-      </td>
-      <td className="model-management-col-billing">
-        {billing
-          ? <span className={`model-management-billing is-${billKind}`}>{billing}</span>
-          : <span className="model-management-muted">—</span>}
-      </td>
-      <td className="model-management-col-tags">
-        {tags.length === 0 ? (
-          <span className="model-management-muted">—</span>
-        ) : (
-          <ul className="model-management-taglist" aria-label="标签">
-            {tags.slice(0, 2).map(tag => <li key={tag}>{tag}</li>)}
-            {tags.length > 2 && <li className="is-more" title={tags.slice(2).join('、')}>+{tags.length - 2}</li>}
-          </ul>
-        )}
-      </td>
-      <td className="model-management-col-ops">
-        <button type="button" className="model-management-edit" disabled={locked} onClick={onEdit}>编辑</button>
-      </td>
-    </tr>
+      </button>
+      <span className="skill-row-actions">
+        <button
+          type="button"
+          className="model-management-copy"
+          aria-label="复制模型编号"
+          title={row.id}
+          onClick={() => void navigator.clipboard.writeText(row.id).catch(() => undefined)}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg>
+        </button>
+        <button type="button" className="skill-try" disabled={locked} onClick={onEdit}>编辑</button>
+      </span>
+    </article>
   );
 }
 
@@ -698,8 +727,8 @@ function ModelDetail({
   return (
     <article className={`model-management-detail is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`} aria-label={`${row.name} 的详情`}>
       <div className="model-management-detail-bar">
-        <button type="button" onClick={onBack}>返回列表</button>
-        <button type="button" disabled={locked} onClick={onEdit}>编辑资料</button>
+        <button type="button" className="skill-back" onClick={onBack}>返回列表</button>
+        <button type="button" className="skill-try" disabled={locked} onClick={onEdit}>编辑资料</button>
       </div>
       <header className="model-management-detail-id">
         <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">
@@ -728,6 +757,7 @@ function ModelDetail({
           <dl>
             <div><dt>当前</dt><dd>{STATE_LABEL[state]}</dd></div>
             <div><dt>含义</dt><dd>{statusNote}</dd></div>
+            {row.verification && <div><dt>验证范围</dt><dd>{row.verification === 'adapter_implemented_live_unverified' ? '适配器已实现；真实供应商执行和作品质量尚未在此确认。' : row.verification}</dd></div>}
           </dl>
           <p>启用只放开资料这一层的新发送。结果不自动采用。这页不写单价金额。</p>
         </section>
@@ -804,6 +834,7 @@ function ModelDetail({
           <p>候选结果不自动采用。</p>
         </section>
       </div>
+      {row.modality === 'decision' && <DecisionWorkbench model={row} />}
     </article>
   );
 }

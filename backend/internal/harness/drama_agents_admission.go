@@ -446,7 +446,7 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	if task.RoleID == "director" && !isProfessionalTask(in.TaskType) {
 		out.Resources = append(out.Resources, dramaDirectorCapabilityResource())
 	}
-	operations, e := dramaBindingOperations(DramaTaskBinding{TaskType: in.TaskType, WritingPlan: out.WritingPlan})
+	operations, e := dramaBindingOperations(DramaTaskBinding{TaskType: in.TaskType, WritingPlan: out.WritingPlan, Resources: out.Resources})
 	if e != nil {
 		return out, e
 	}
@@ -483,6 +483,9 @@ func (r *Repository) PrepareDrama(ctx context.Context, scope Scope, in DramaPrep
 	out.CreativeTeam = &team
 	if out.WritingPlan != nil && in.TaskType == "episode.revise" && !creativeTeamAllows(out.CreativeTeam, drama.WritingPlanReadOperation) {
 		return out, invocationError("DRAMA_WRITING_PLAN_CAPABILITY_UNAVAILABLE", "当前原生编剧定义未明确许可方案读取工具，请先配置后再准备")
+	}
+	if in.TaskType == "shot.revise" && in.CandidateArtifactID != "" && !creativeTeamAllows(out.CreativeTeam, drama.DirectorInputReadOperation) {
+		return out, invocationError("DRAMA_DIRECTOR_CANDIDATE_CAPABILITY_UNAVAILABLE", "当前固定导演定义未许可候选读取工具，不能准备此候选返工；请明确配置工具权限后再准备")
 	}
 	policy, err := assembleDramaPreparePolicy(scope, in.TargetObjectID, task, team)
 	if err != nil {
@@ -733,6 +736,22 @@ func (r *Repository) AdmitDrama(ctx context.Context, scope Scope, in DramaAdmitR
 		}
 	} else if e = data.CheckCreativeTeamRuntimeEnabledTx(ctx, tx, scope.WorkspaceID, prepared.RoleID, creativeteam.RuntimeBinding{Legacy: true}); e != nil {
 		return out, e
+	}
+	if request.TaskType == "shot.revise" && request.CandidateArtifactID != "" {
+		if !creativeTeamAllows(prepared.CreativeTeam, drama.DirectorInputReadOperation) {
+			return out, invocationError("DRAMA_DIRECTOR_CANDIDATE_CAPABILITY_UNAVAILABLE", "原固定导演定义未许可候选读取工具，未新建运行或补充权限")
+		}
+		operations, err := dramaBindingOperations(DramaTaskBinding{TaskType: request.TaskType, WritingPlan: prepared.WritingPlan, Resources: prepared.Resources})
+		if err != nil {
+			return out, err
+		}
+		operationIDs := []string{}
+		for _, operation := range operations {
+			operationIDs = append(operationIDs, operation.OperationID)
+		}
+		if prepared.InputVector["operationCatalogDigest"] != dramaHash(operationIDs) {
+			return out, invocationError("DRAMA_DIRECTOR_CANDIDATE_CATALOG_CHANGED", "原准备未覆盖当前候选读取工具；原准备与输入保持，请明确重新准备并批准新意图，不会扩展原运行权限")
+		}
 	}
 	fresh, resources, e := dramaTaskSourceResourcesTx(ctx, tx, scope, request.TargetObjectID, request.ExpectedObjectRevision, request.TaskType)
 	if e == nil && prepared.WritingPlan != nil {

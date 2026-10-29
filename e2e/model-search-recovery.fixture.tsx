@@ -1,4 +1,5 @@
 import React from 'react';
+import '../web/app/globals.css';
 import { createRoot } from 'react-dom/client';
 import ModelManagement from '../web/components/model-management';
 import { activateSessionScope } from '../web/lib/orafo/session-scope';

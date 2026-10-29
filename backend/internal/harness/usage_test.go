@@ -210,9 +210,10 @@ type usageBody struct {
 	Caps struct {
 		Images *float64 `json:"images"`
 	} `json:"caps"`
-	Used         usageNumbers      `json:"used"`
-	Project      *usageNumbers     `json:"project"`
-	Measurements UsageMeasurements `json:"measurements"`
+	Used                usageNumbers       `json:"used"`
+	Project             *usageNumbers      `json:"project"`
+	Measurements        UsageMeasurements  `json:"measurements"`
+	ProjectMeasurements *UsageMeasurements `json:"projectMeasurements"`
 }
 
 type usageNumbers struct {

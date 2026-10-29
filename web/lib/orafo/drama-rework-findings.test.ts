@@ -55,7 +55,7 @@ function professionalRead(taskId: string, generation = 2): ProfessionalArtifactR
       },
       unresolved: [],
     },
-  } as ProfessionalArtifactRead;
+  };
 }
 
 describe("drama rework findings boundaries", () => {

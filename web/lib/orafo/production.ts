@@ -440,7 +440,7 @@ export class ProjectProduction {
     if (count > 1) {
       if (request.imageEdit || !request.generationQuote) throw new Error('整批完整报价尚未核对，没有发送请求。');
       const { projectId, branchId } = this.deps;
-      const batch: ImageBatchRequest = { schemaVersion: 1, batchId: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, items: Array.from({ length: count }, () => buildImageGenerationRequest({ id: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, ...request })), expectedQuote: structuredClone(request.generationQuote) };
+      const batch: ImageBatchRequest = { schemaVersion: 1, batchId: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, items: Array.from({ length: count }, () => buildImageGenerationRequest({ id: crypto.randomUUID(), projectId, branchId, targetObjectId: cardId, ...request })), expectedQuote: structuredClone(request.generationQuote), executionPolicy: 'sequential-v1' };
       const epoch = this.batchEpoch, generation = getSessionScope().generation;
       this.batchNotices.delete(cardId);
       try { return await this.finishBatch(cardId, await this.batchJournal(cardId).execute(batch, async () => { this.assertNoPendingSingleImage(cardId); await this.deps.ensure(cardId); this.assertNoPendingSingleImage(cardId); })); }

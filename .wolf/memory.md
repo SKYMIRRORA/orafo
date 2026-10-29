@@ -1744,3 +1744,7 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29 | R08明确维护后主站发布、先验证后打开两目录，CLI已接单；设置automation-2同聊天自动接续 | R08台账/交接/计划 | actual待soleCLI完成当前业务，0shared/model/原定义修改 | ~n/a |
 
 | 16:21:17 | R-1023-07本批实现故事状态/完成证据/配方保存/导演计划及ZIP保全，保main双方历史 | docs/handoffs/R-1023-07-team-system-completion.md | 代码与分层验收通过，整包active；共享/商业另验，GitD/E待真实续记 | ~18000 |
+
+| 15:42 | R-1029审计子切片：通道网络检查/模型偏好CAS与画板关键帧动画真实隔离实现，6项动画PG/MP4/像素和发布拒绝反例通过；原主站保持、最终整合待接 | docs/handoffs/R-1029-audit-ui-implementation.md; docs/handoffs/R-1029-audit-layer-animation.md | candidate verified; no shared rollout | ~25000 |
+
+| 2026-10-29T09:04:34.331Z | R-1029-01 audited runtime, capped sequential image batch, receipt usage, preference CAS and actual layer-keyframe MP4 implemented; latest main preserved; Web5148/CLI390 plus final49 and real PG/App passed; payment/deployment/HTTP failover boundaries retained | docs/handoffs/R-1029-01-fake-complete-development.md | source58a84ae6; delivery pending actual readback | ~scope |

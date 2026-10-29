@@ -121,6 +121,12 @@ func (s *Service) createImageBatch(w http.ResponseWriter, r *http.Request) {
 		runs[i].ImageBatch.RequestDigest = digest
 		runs[i].ImageBatch.BatchID = in.BatchID
 		runs[i].ImageBatch.Ordinal = i
+		runs[i].ImageBatch.ExecutionPolicy = in.ExecutionPolicy
+		if in.ExecutionPolicy == "sequential-v1" {
+			for previous := 0; previous < i; previous++ {
+				runs[i].ImageBatch.PreviousRunIDs = append(runs[i].ImageBatch.PreviousRunIDs, runs[previous].ID)
+			}
+		}
 	}
 	receipt, err = s.Repo.admitImageBatch(r.Context(), scope, receipt, runs)
 	if err != nil {
@@ -160,8 +166,14 @@ func validateImageBatchRequest(in ImageBatchCreateRequest) error {
 		return bad()
 	}
 	seen := map[string]bool{}
+	if in.ExecutionPolicy != "" && in.ExecutionPolicy != "sequential-v1" {
+		return bad()
+	}
 	var common []byte
 	for _, item := range in.Items {
+		if item.Decision != nil {
+			return bad()
+		}
 		if !domain.ValidID(item.ID) || seen[item.ID] || item.ProjectID != in.ProjectID || item.BranchID != in.BranchID || item.TargetObjectID != in.TargetObjectID || item.SessionID != "" && !domain.ValidID(item.SessionID) {
 			return bad()
 		}
@@ -201,6 +213,9 @@ func validateImageBatchWire(raw []byte) error {
 	}
 	if !require(body, "schemaVersion", "batchId", "projectId", "branchId", "targetObjectId", "items", "expectedQuote") {
 		return imageBatchError("IMAGE_BATCH_INVALID", "批次原请求字段不完整")
+	}
+	if policy, exists := body["executionPolicy"]; exists && bytes.Equal(policy, []byte("null")) {
+		return imageBatchError("IMAGE_BATCH_INVALID", "批次执行顺序不能为 null")
 	}
 	var items []map[string]json.RawMessage
 	if json.Unmarshal(body["items"], &items) != nil {
