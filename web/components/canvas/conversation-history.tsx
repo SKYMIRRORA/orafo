@@ -5,7 +5,8 @@ import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
 import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
-import { buildTrajectoryView, filterTrajectoryView, modalityLabel, runStateLabel, trajectoryFilterOptions, type TrajectoryEnrichment, type TrajectoryFilter } from '@/lib/orafo/node-conversation-views';
+import { buildTrajectoryView, filterTrajectoryView, modalityLabel, runStateLabel, trajectoryFilterOptions, type TrajectoryEnrichment, type TrajectoryFilter,
+  trajectoryFocusState} from '@/lib/orafo/node-conversation-views';
 import { fetchRunAttempts, fetchRunEvents, mergeTrajectoryEvents, subscribeRunEvents } from '@/lib/orafo/node-trajectory-harness';
 import { TERMINAL_STATES } from '@/lib/orafo/runtime';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from './conversation-draft-status';
@@ -239,6 +240,11 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
  }, [liveRunKey]);
 
  const hasFilters = !!(filter.state || filter.modality || filter.kind || filter.query?.trim() || filter.nodeId || filter.threadId);
+ const focusState = trajectoryFocusState(rows, filtered, focusRunId);
+ useEffect(() => {
+  if (focusState !== 'missing' || !focusRunId) return;
+  onFocusRun?.(null);
+ }, [focusState, focusRunId, onFocusRun]);
  const setPart = (part: Partial<TrajectoryFilter>) => setFilter(prev => ({ ...prev, ...part }));
  return <div className="node-trajectory-panel">
   {rows.length > 0 && <div className="node-trajectory-filters" aria-label="节点记录筛选">
@@ -250,6 +256,8 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
    <label className="node-trajectory-filter is-search"><span>搜索</span><input type="search" aria-label="搜索节点记录" placeholder="步骤、工具、输入输出、原因" value={filter.query ?? ''} onChange={event => setPart({ query: event.target.value })} /></label>
    {hasFilters && <button type="button" className="node-trajectory-filter-clear" onClick={() => setFilter({})}>清除筛选</button>}
   </div>}
+  {focusState === 'filtered' && <p className="node-trajectory-focus-note" role="status">焦点运行被当前筛选隐藏。<button type="button" className="node-trajectory-filter-clear" onClick={() => setFilter({})}>清除筛选</button></p>}
+  {focusState === 'missing' && <p className="node-trajectory-focus-note" role="status">焦点运行不在本话题轨迹中。</p>}
   {!rows.length ? <p className="node-trajectory-empty" role="status">本话题暂无节点运行记录。发送后，步骤会按轨迹列在这里。</p>
    : !filtered.length ? <p className="node-trajectory-empty" role="status">没有匹配当前筛选的节点记录。</p>
    : <div className="node-trajectory-list" role="list" aria-label="节点记录">

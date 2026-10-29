@@ -204,10 +204,11 @@ export function buildTrajectoryView(
 }
 
 /** Filter trajectory rows client-side from turns' runs — no new event store. */
-export function filterTrajectoryView(rows: TrajectoryViewItem[], filter: TrajectoryFilter | null | undefined): TrajectoryViewItem[] {
-  if (!filter) return rows;
+export function filterTrajectoryView(rows: TrajectoryViewItem[] | null | undefined, filter: TrajectoryFilter | null | undefined): TrajectoryViewItem[] {
+  const list = rows ?? [];
+  if (!filter) return list;
   const query = filter.query?.trim().toLocaleLowerCase();
-  return rows.filter(row => {
+  return list.filter(row => {
     if (filter.kind && row.kind !== filter.kind) return false;
     if (filter.state && row.status !== filter.state) return false;
     if (filter.modality && row.modality !== filter.modality) return false;
@@ -224,13 +225,13 @@ export function filterTrajectoryView(rows: TrajectoryViewItem[], filter: Traject
   });
 }
 
-export function trajectoryFilterOptions(rows: TrajectoryViewItem[]) {
+export function trajectoryFilterOptions(rows: TrajectoryViewItem[] | null | undefined) {
   const states = new Set<string>();
   const modalities = new Set<string>();
   const kinds = new Set<TrajectoryViewItem['kind']>();
   const threads = new Set<string>();
   const nodes = new Set<string>();
-  for (const row of rows) {
+  for (const row of rows ?? []) {
     kinds.add(row.kind);
     if (row.status) states.add(row.status);
     if (row.modality) modalities.add(row.modality);
@@ -247,13 +248,43 @@ export function trajectoryFilterOptions(rows: TrajectoryViewItem[]) {
 }
 
 /** Map a run id to the trajectory row key used for focus (turn-scoped). */
-export function trajectoryKeyForRun(rows: TrajectoryViewItem[], runId: string | null | undefined) {
+export function trajectoryKeyForRun(rows: TrajectoryViewItem[] | null | undefined, runId: string | null | undefined) {
   if (!runId) return null;
-  return rows.find(row => row.runId === runId)?.key ?? null;
+  return (rows ?? []).find(row => row.runId === runId)?.key ?? null;
 }
 
 export function trajectoryFocusKey(runId: string | null | undefined) {
   return runId ? `focus-run:${runId}` : null;
+}
+
+/** True when the focused run exists in the unfiltered trajectory. */
+export function trajectoryFocusPresent(rows: TrajectoryViewItem[] | null | undefined, runId: string | null | undefined) {
+  return trajectoryKeyForRun(rows, runId) != null;
+}
+
+/**
+ * Whether the focused run is visible under the current filter.
+ * Missing focusRunId is treated as not visible (no banner).
+ */
+export function trajectoryFocusVisible(
+  rows: TrajectoryViewItem[] | null | undefined,
+  filtered: TrajectoryViewItem[] | null | undefined,
+  runId: string | null | undefined,
+) {
+  if (!runId) return false;
+  return (filtered ?? []).some(row => row.runId === runId);
+}
+
+/** Classify focus against empty / filtered / present rows for UI banners. */
+export function trajectoryFocusState(
+  rows: TrajectoryViewItem[] | null | undefined,
+  filtered: TrajectoryViewItem[] | null | undefined,
+  runId: string | null | undefined,
+): 'none' | 'missing' | 'filtered' | 'visible' {
+  if (!runId) return 'none';
+  if (!trajectoryFocusPresent(rows, runId)) return 'missing';
+  if (!trajectoryFocusVisible(rows, filtered, runId)) return 'filtered';
+  return 'visible';
 }
 
 export function runStateLabel(state: string | null | undefined) {
