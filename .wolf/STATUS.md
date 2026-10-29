@@ -2,11 +2,13 @@
 
 # 当前交接 — 2026-10-29
 
+R-1028-01最新：产品a0d56e02、最终验收c3771617已完成5112Web/3原skip、Go21顶级61子项0skip、Node269、CLI385/4原skip；真实静态App两Run/两Attempt/两原子写回、保普通稿/刷新0重派及最后同包8时序通过。typed历史3红已修，完整类型与2875构建分记。当前原CLI约10分钟master runtime串行窗口，先任务ref交付；解除后正常合master并回读，实际fresh141/v2仍在当前维护后。本任务0共享生命周期/业务库/真实模型，catalog只读404；原global记录与下列旧时点保留。完整证据见原R01交接。
+
 R-1028-10 进度前进：对照未完成控件设计和清单，仓库内补上内置连接「未启用」、知识库来源失败「重新读取」、大图预览失败「重新读取」（音频保留播放器）。兑换、水印、浅色、预算提醒和到期预约已接通，清单不再写成不可用。第三方插件、供应商真实用量、支付、有效期内立刻换档、连续自动生成、扣款顺序、共享部署和 not_collected=0 仍不做。未改共享服务。
 
-# 当前交接 — 2026-10-28
+# 当前交接 — 2026-10-29
 
-2026-10-29 R-1028-01全面复核：语义/重复正式人物、typed严格JSON、点击源绑定与晚ACK保本机稿已先红后修。da3同包5015Web/3原skip、Node269、CLI385/4原skip、类型/2874构建、Go全build与真实PG21顶级61子项0skip均过；11UI通过。新实际App两Run各1Attempt和连续写回/保普通稿已完成，但最终collector把Run SSE读至EOF挂住，正修验收runner并重跑；旧失败与fixture网络重试/GET计数假设分别保留。下一步整合61ffc后到主线并完成最终真实App/旧新对照、Git交付，原维护顺序与共享服务/数据/费用/采用/unknown保持。详见[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。下列全局交接保留。
+2026-10-29 R-1028-01前阶段复核：语义/重复正式人物、typed严格JSON、点击源绑定与晚ACK保本机稿已先红后修。da3同包5015Web/3原skip、Node269、CLI385/4原skip、类型/2874构建、Go全build与真实PG21顶级61子项0skip均过；11UI通过。新实际App两Run各1Attempt和连续写回/保普通稿已完成，但最终collector把Run SSE读至EOF挂住，正修验收runner并重跑；旧失败与fixture网络重试/GET计数假设分别保留。下一步整合61ffc后到主线并完成最终真实App/旧新对照、Git交付，原维护顺序与共享服务/数据/费用/采用/unknown保持。详见[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。下列全局交接保留。
 
 先读[完整对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[逐页清单](../docs/design/2026-10-28-page-design-audit.md)和[任务计划](../docs/development/plan.json)。
 
@@ -30,3 +32,5 @@ r9 4904Web/3原skip+Studio/type/2863，模型App4/search2通过；新SDK10顶层
 2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。
 
 f2已正常合为9ab0965c：原7个factory/派发/恢复文件与c2逐字相等，双轨helper仅库里有，21必跑loopback/DTO合同通过；真实Managed DTO缺wait旧包崩溃已复现并修源，新的production App待统一r10。c2c Source40699140870准确5job已全success，仅属旧冻结源；Plan取消、无Feature，不冒充新组合全绿。688当前为正常merge进行态，文档/操作ID碰撞与过期断言集中处理，其他代理仅独占源码，不接管原目录/R12。
+
+2026-10-29 R-1028-01最终复核收齐：产品a0d56e02/验收c3771617，Web5112/3原skip、Go21顶级61子项0skip、Node269、CLI385/4原skip、11UI、完整真实App两Run两Attempt两事务/保普通稿/刷新0新派发及最终同包8时序全绿。严格typed JSON、源锁/晚ACK及实际Run历史合同修复有旧新反例，未证实实际用户丢稿。Git主线当前CLI约10分钟runtime串行窗口，先task ref后正常合主线、D/E与准确CI分记；shared v2catalog404，先维护后fresh141/v2，不冒已上线或另一机ACK/真实收费品质。原shared WIP/原数据及unknown保持；见原R01交接。

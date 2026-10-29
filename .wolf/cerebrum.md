@@ -1595,3 +1595,7 @@ budget_tokens: 2000
 - [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.
 
 - [2026-10-29 R-1028-01] 晚到apply成功回执是历史事实，必须先持久applied再对当前本机稿fresh核；原ACK能查询不等于允许刷新新稿，guard不能落入确定拒绝catch。primary submit也须固定点击时正文，ensureEntity.flush不能替代用户确认源绑定。严格结果JSON须在解码前拒重复转义键/未配对surrogate，不能用map+DisallowUnknownFields当严格证据。草稿可不完整，正式语义验证和服务端一致；目录metadata修正不重编译旧Run。
+
+- [2026-10-29 R-1028-01验收] HTTP诊断不能按Run路径一概response.json，SSE须只记元信息，普通诊断body也有界；真实Run/apply回执另严格读取。局部编辑用network abort会触发原自动保存恢复，不能把第二POST归因setter；用精确403保存拒绝隔离时序，负控0刷新读取/0新Run，正控看实际候选和恢复发生，不假定一次refresh等于一个GET。旧新真实包对照保完整失败来源。
+
+- [2026-10-29 R-1028-01恢复] 原typed Run通过普通GET-only历史入口恢复时，输出合同取actual Run binding，不能取本次input是否带brief。raw普通parser保持；未知binding版本拒绝。历史reply显示和实际恢复用同一Run parser，但显示不当正文采用。已有services.json可能过期，就绪须核真实/owner与health端口，不能读旧sidecar冒新进程可用。

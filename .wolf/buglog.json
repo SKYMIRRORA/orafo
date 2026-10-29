@@ -24965,6 +24965,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T03:28:53.103Z"
+    },
+    {
+      "id": "r102801-full-app-receipt-collector-20261029",
+      "timestamp": "2026-10-29T03:55:00.528Z",
+      "error_message": "Owned full-App business assertions completed, but diagnostic Promise.all waited on Run SSE EOF.",
+      "file": "e2e/script-setter-full.mjs",
+      "root_cause": "A path regex also matched Run event streams; diagnostic body capture had no lifetime bound.",
+      "fix": "Record SSE metadata only, bound ordinary diagnostic body collection, and keep explicit Run/apply assertions unchanged. Stop only owned services/browser; preserve partial evidence and rerun a fresh fake provider.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "test-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:55:00.528Z"
+    },
+    {
+      "id": "r102801-audit-app-fixture-readiness-20261029",
+      "timestamp": "2026-10-29T03:55:00.528Z",
+      "error_message": "Audit App test assumptions caused unrelated setup and positive-control failures.",
+      "file": "e2e/script-setter-recovery.spec.ts; e2e/script-setter-full.mjs",
+      "root_cause": "Parallel load exposed a 5s precondition; aborting a local edit triggered the ordinary 2s save recovery; a refresh callback can cause multiple project GETs. The full runner used an old ARIA label and a new login name in an already bootstrapped test database.",
+      "fix": "Keep exact negative writes/GET=0/new-source/Run assertions; make only the exact user edit a definite403, use positive refresh existence plus the actual candidate, and run old/current copies. Correct only test ARIA/owned actor configuration; preserve all failed traces. Dismiss the real node prompt with Escape before clicking a covered return target; retain both pointer failure and final passed receipt.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "test-harness"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:55:00.528Z"
+    },
+    {
+      "id": "r102801-typed-history-recovery-20261029",
+      "timestamp": "2026-10-29T04:29:38.016Z",
+      "error_message": "GET-only recovery of a typed Run without new setter input used legacy parsing and section protection.",
+      "file": "web/lib/orafo/script-assistant.ts; web/components/workbench.tsx",
+      "root_cause": "The output contract was selected from the new request instead of the original admitted Run; the read-only history display also used the raw parser.",
+      "fix": "Derive strict JSON and one-scene behavior from actual v2 binding, reject unknown versions, share parser with historical reply display. Three real-shape GET-only counterexamples red then green; scope and thread/turn validation stay unchanged.",
+      "tags": [
+        "R-1028-01",
+        "recovery",
+        "contract"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T04:29:38.016Z"
     }
   ]
 }

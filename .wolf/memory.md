@@ -1703,3 +1703,5 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-28T16:18:20.166Z | Final source ade1cc67fc5caf70a89ec963ea6df4af4e40774f normally preserves 28ba and 68fd; scoped controls/CAS/original receipts, W12/W17 and bounded original-run diagnostics verified independently. D/E and exact final CI pending actual push/readback; shared lifecycle, visual and physical receiver boundaries retained. | R-1021-09/R-1028-09/R-1028-10 |
 | 03:30 | R-1028-10 内置连接标未启用，知识库与大图失败给重新读取 | web/components/creative-tool-directory.tsx, knowledge-library.tsx, asset-library.tsx | 有边界 | ~4k |
+
+| 2026-10-29 | R-1028-01 全面复核：严格输出/语义/点击源/晚ACK/typed历史先红后修；完整App两Run/PG/最终8时序及5112Web通过，CLI主线窗后交付 | 原R01交接及script setter files | 源码复核有边界；shared/品质/另一机待验 | ~audit |

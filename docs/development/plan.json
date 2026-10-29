@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T03:46:18.894Z",
+  "updatedAt": "2026-10-29T04:29:38.016Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2134,6 +2134,15 @@
       "reason": "正常merge实际保祖先，逐文件审后到模型/环境/周期与R10；保原单通道/SDK生产边界、CAS/unknown/草稿。r12检查点28ba与本次新组合分别留证，未恢复旧WIP回退或伪共享部署。",
       "reviewedAt": "2026-10-28T16:18:20.166Z",
       "handoff": "docs/handoffs/2026-10-28-code-document-alignment.md"
+    },
+    {
+      "ref": "refs/heads/codex/integrate-script-setter-system-design-20261028",
+      "commit": "c3771617cde428193fb0f9ebe4b451b42a2fe219",
+      "disposition": "active",
+      "reason": "本轮独立审查和真实合包已完成，源码已保最新已审61ffc主线；等待CLI主线runtime串行窗口，先任务ref交付。",
+      "reviewedAt": "2026-10-29T04:29:38.016Z",
+      "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
+      "machine": "DESKTOP-E66ZZ2F"
     }
   ],
   "tasks": [
@@ -2545,15 +2554,14 @@
       "id": "script-setter-system-design",
       "requirement": "R-1028-01",
       "state": "active",
-      "owner": "Codex设定器实施root与三代理分工",
-      "machine": "DESKTOP-N1GVQUH源码集成；共享发布仍由原维护窗口",
+      "owner": "Codex设定器实施root与三方交叉审查",
+      "machine": "DESKTOP-E66ZZ2F私有审计；共享发布仍原CLI唯一窗口",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "新源码C7e4040含原676/6338范围与草稿围栏、手动恢复等WebLock/认证恢复后原稿再核及两条真实App回归；旧676/6338原交付保历史，本批另交含同C任务记录的D。未改稿正常原apply一次；等待内改未保存正文则0apply并保原Run/command和新稿。4843Web/213邻近/类型/2850构建、r4同测试正绿负红→r5两绿分别留证。遵守用户“先完成当前维护”后独立141/新页面，原维护方解释阶段不作用户逐项原话；真实PG/provider/共享页面/品质/另一实体接收不随合成App升档。",
-      "updatedAt": "2026-10-28T10:50:29.587Z",
-      "reviewBy": "2026-10-29T07:26:36.201Z",
-      "sourceCommit": "7e4040f02786b0416ac103b275dcd5a420e181c8",
-      "deliveryCommit": "2e4e4d809c57eeb53d64e99710baaf3570ed6fd7"
+      "nextAction": "全面审计最终source c3771617含c207/03f43/a0d56及验收runner；最终Web5112/3原skip、Go21顶级61子项0skip、Node269、CLI385/4原skip，真实完整App两Run/两Attempt/两apply与保普通稿/刷新0重派、最后同包8时序全过。旧两文件反事实三负红、新八条绿，语义/严格JSON/点击源/晚ACK/typed历史解析已修。当前CLI约10分钟master runtime串行窗，先交task ref后正常合主线并双ref回读，D/E和准确CI另记；仍先当前维护后fresh141/v2发布，实际catalog404，不预签品质/另一机或扩大费用/采用/unknown。",
+      "updatedAt": "2026-10-29T04:29:38.016Z",
+      "reviewBy": "2026-10-30T04:29:38.032Z",
+      "sourceCommit": "c3771617cde428193fb0f9ebe4b451b42a2fe219"
     },
     {
       "id": "somart-symbols-20261028",

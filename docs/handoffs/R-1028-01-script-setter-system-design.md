@@ -130,3 +130,17 @@
 - 本机源：确认点击时固定正文指纹，等待primary锁/认证/保存/prepare各边界重核；原Run成功ACK先持久applied事实，再fresh核稿，手动/自动刷新前再次核对。未知仍只GET原command，不假取消已发生写回。实际App改稿负控与正控、真实Http反例留证；第2次project POST也可能来自旧fixture的网络abort后普通2秒恢复，不能仅据此归因setter刷新或声称实际丢稿，最终以精确403编辑拒绝及project GET水位对照核验。
 - da3功能同包：Web5015通过/3原skip与Studio、完整类型/2874构建、Go全包build；完整setter/HTTP21顶级+61子项0skip（318.082s/2.835s）；Node269/0skip、CLI385/4原skip、catalog833真实路由全部注册。原基线Go17/42与Web4861分列，不拿旧绿替本轮。11项StrictMode/窄屏/焦点/草稿UI全过。
 - 真实静态App在owned setterui_audit_20261029/独立Temporal namespace上已完成两Run/各一Attempt、两原子写回revision2→3→4、普通未发送输入保留、刷新0重发与320重开；完整最终回执尚待修复验收采集器后重跑。采集器旧正则把Run SSE也当JSON读到EOF，收尾挂住；已只记录SSE元信息并对诊断正文有界读取，真实Run/apply回执仍另行严格断言。前置另纠正合成actor前缀、复用DB须原合成账号，以及主线侧栏新完整ARIA名称；均不是产品放宽。旧失败/截图/原结果只保.local，不冒最终整链已绿。
+
+
+2026-10-29源码checkpoint：c207292d真实提交上述35文件，随后正常merge后到61ffc84a为03f43caf6156b42e28dfa0d6c3dcbeb0695c1dc1；保连续性与未完成控件13路径608行，backend/packages/cli/scripts与c207逐路径0差，故原21/61、domain、CLI/Node业务源码证明仍同源。新Web/fullApp最终组合与D/E另记，不将本段当最终整链或共享发布。集中冲突保双方正文/bug条目，投影从合后source重建。
+
+
+## 全面复核最终回执（2026-10-29）
+
+- 本轮实现c207292d、正常保主线61ffc的03f43caf，以及typed历史恢复a0d56e02均已审验；最终验收runner来源c3771617cde428193fb0f9ebe4b451b42a2fe219。产品源码a0d56e02，后者仅修验收选点，Go/API与Web功能源码相同。构建记录Git base为a0d56e02（私有文档dirty），实际4166输入raw SHA在构建前后、业务验收末尾均一致；Git提交与原始字节/EOL口径分列，不冒dirty=false。
+- 历史恢复补查3项先红：缺新input brief的原typed Run恢复曾退回普通解析、合法单场被outline保护抹null、未知binding版本被当普通结果。现按实际Run合同统一解析/单场保护，未知版本拒绝；GET-only且原scope/nodeConversation核对不变，普通旧parser保持。工作台历史预览只显示reply，未当正文旁路。最终151邻近与整Web5112通过/3原skip、Studio通过。
+- 最终完整静态App→真实认证/API/PG/Temporal/原Run/Attempt→loopback假供应商→原事务写回→刷新/第二次写回已完整结束，report.passed=true；owner 10263608-b10e-44f4-b7f1-94835d4c0fc8，两个Run各一实际succeeded Attempt、step1、两个独立command和apply record，普通正文revision2→3→4。原普通未发送稿保留，重载0新Run，人物/时代/结构/20集+scene的实际Goal、第二次全文含第一次原稿、zero tools/media均由runner核实。数据库另在READ ONLY事务核原2 Run/2 Attempt/2回执。所有模型仅本地假供应商，不冒创作品质或真实收费验收。
+- 精确当前产品包（2875模块）通过8条实际App时序回归58.8秒/0skip/retry：原锁、primary submit锁、手动/自动apply响应期间改稿与正控；负控0新Run或0额外project GET、新本机稿及applied原成功事实均保。仅两旧文件的独立反事实包6条中3正控绿、3负控如期红；晚ACK旧callback多4个读取，提交锁内改稿旧包仍发1Run。以GET水位证明因果，撤回第2POST必归setter的假设。
+- 后端完整21顶级61子项0skip与domain全包/Go全build、Node269/0skip、CLI385/4原skip、833实际注册路由及11专项UI的原准确日志保持；后到5笔主线已正常合入。最终后端/packages/cli/scripts与c207零差，不重复把旧证据冒新源码。最新Web5112及完整App/类型另按本段实际source核。
+- full-app-v2中两Run完成后诊断采集等EOF挂住；v4旧固定选点被视频浮层遮挡。保原记录后，采集器只记SSE元信息/普通诊断body有界，节点切回先实际Esc关闭浮层，不force click或改产品。最后passed报告与旧失败在各自.local目录/子目录，不混旧成功或覆盖失败。isolated recovery服务对/__orafo/frontend-delivery代理1的预期不可用日志不当业务HTTP成功；主站可见性另验。
+- 用户已选先当前维护。最新只读平台v2 catalog仍404，本任务无共享服务启停、业务库迁移/恢复、真实模型或用户原稿写入；仅停止自建API/worker/浏览器，保所有私有数据库/namespace与证据。主线由原CLI协调约10分钟runtime串行窗口，先交本任务ref，解除后正常合master并回读；实际141/v2发布仍后续fresh闭包，旧833/51a候选及预演dump不得回盖当前6d/124/V7。专业C/D、真实作品品质/用户视觉和另一实体ACK仍各自待验。
