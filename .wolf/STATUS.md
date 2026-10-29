@@ -1,4 +1,10 @@
-2026-10-29 R-1028-01旧v1反馈修复：用户报“确认”无响应，immutable b86中busy只有disabled/title、scriptError留在modal后方已证；三源窄候选补inline alert/status与原no-send guard反馈，不改发送/Run/费用/unknown。真实UI3红+正控、前置4红→桌面4/窄屏2/前置5绿，strict旧生产type与完整构建已验。实际发布待唯一CLI窄窗，main-v2/141仍后续；原用户弹窗未重载、所有代理0shared/业务/DB/服务/模型写。详见R01原交接最上现行节；本分支codex/script-setter-confirm-feedback-20261029。
+2026-10-29 R-1028-01恢复后复验：08:10:19.100Z–08:11:19.471Z连续60.312秒13样本metadata/API health/version/rawHTML全200，source0cf/release6cbe/current3b9ab/API6d/head140/HTML49f逐项吻合。08:12后新tab本地custom空输入确认立即modal alert；08:15:43新开tab实际加载DLjb，editor正常、errors[]/无横溢，原tab和原选项保持，0模型。只读当前Web45080/API59252，旧helper51332/orphan94220均已不存在；独核共同PPID99616已无；随后CLI回报用户明确16:00本人手动启动，正式新监督state/严格HTML证明及监督重封仍待其独立窗口，因此只签恢复后HTTP/新加载和反馈。根0追加publish/lifecycle/SQL，单次授权已用完。下段运行中断保留历史。
+
+2026-10-29 R-1028-01运行中断（历史时点）：15:37最终查5173 meta/root为503 FRONTEND_UNAVAILABLE、8790无监听，新孤儿Web94220/PPID27012已无。只读V7state证明15:26:11 native snapshot helper51332 deadline且kill未确认，监督器主动停原Web68660/worker81244/API91356；两次重试后15:35:10 failed/children0/cleanupFailed=false，HTML49f与旧pin1ff5不匹配、另有Web非主动exit不能单归pin。CLI已确认异常暂停认证/生成并获精确原state/新HTML；根0第二publisher/lifecycle/SQL/回滚，保两tab与原选项。当前目标不能报验收完成，等其真实ready后回读；细节见R01原交接顶节。下段是15:18–26热发布/实际本地反馈已验的时点事实。
+
+2026-10-29 R-1028-01实际热发布：用户明确“授权这次静态发布（推荐）”作为soleCLI apply单次例外，CLI接受不并发；15:18:52SGT根仅既有store按b106 CAS发布6cbe/source0cf/current3b9ab，222files/114retained assets，0源/controller/服务启停/SQL/模型费用。API6d/head140/0e55保持，Web68660/API91356前后同。15:20–15:26同工程新tab本地custom留空确认立即modal alert、errors[]/无横溢；随后原男频+玄幻/战神与六组/10集已逐字段复制一致，原tab未reload。明确V7 e345旧HTML硬pin1ff5未跟新49f，未来bounded restart会拒绝，CLI承接独立控制闭包，不能冒整体restart/真实收费品质通过；本次例外已用完。根已保ee425新main，详细看R01交接最上actual节。
+
+2026-10-29 R-1028-01发布前候选历史：用户报“确认”无响应，immutable b86中busy只有disabled/title、scriptError留在modal后方已证；三源窄候选补inline alert/status与原no-send guard反馈，不改发送/Run/费用/unknown。真实UI3红+正控、前置4红→桌面4/窄屏2/前置5绿，strict旧生产type与完整构建已验。实际发布待唯一CLI窄窗，main-v2/141仍后续；原用户弹窗未重载、所有代理0shared/业务/DB/服务/模型写。详见R01原交接最上现行节；本分支codex/script-setter-confirm-feedback-20261029。
 
 2026-10-29 R08用户直接要求“维护完成后更新团队/智能体主站，验证好再打开页面”；CLI已确认排当前维护后独立fresh兼容窗，automation-2本聊天每10分钟接续。当前只准备验收/记录排程，0shared/SQL/model/q原定义；实际页面未报更新。发布/验证通过再展示，完成暂停心跳。详见R08固定交接末段。
 

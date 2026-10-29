@@ -1,6 +1,27 @@
 # R-1028-01 剧本设定器系统设计交接
 
-## 2026-10-29 当前旧版“确认”无反馈修复（候选已验，实际发布待唯一窗口）
+## 2026-10-29 旧v1反馈已发布并恢复后复验（现行；监督合同待维护方证明）
+
+**恢复后实测**：08:10:19.100Z–08:11:19.471Z连续60.312秒13样本同源metadata、API health/version及rawHTML均200，source0cf/release6cbe/current3b9ab/API6d/head140/HTML49f保持。08:12后tab2本地自定义留空点击确认立即显示modal alert；08:15:43新建tab3真实加载index-DLjbnepQ.js、editor正常，errors[]/无整页横溢；临时tab3已关闭，原tab1未动、tab2原选择保持并保留预览。只读当前Web45080/API59252；旧helper51332、orphan94220均已不存在，但共同父PID99616已不存在，已知平台最新监督状态仍旧V7 failed，尚未取得对应新plan/state及严格49f证明。随后CLI回报用户直接确认16:00本人手动启动（原call_f034200ef32e4a17b8e9dd9a44875a0c）；来源依维护方回报分列，正式监督重封仍其独立窗口，HTTP恢复不等于监督合同闭合。本聊天0追加publish/启停/SQL/模型。私有recovery-watch.json、post-recovery-confirm.png/json、post-recovery-fresh-load.json分别为HTTP、缓存页面本地反馈及新加载证据。 唯一CLI维护方随后明确静态效果可如实先交付，正式监督重封由其独立承接，不要求本聊天继续等待或重做发布；root再次确认全部子代理0starts/生命周期操作，后续仍原CLI窗口。
+
+**后续运行中断（历史时点）**：15:37 SGT最终复查metadata及根页已503 `FRONTEND_UNAVAILABLE`、8790无监听；新孤儿Web94220/PPID27012已不存在，不把此前实页通过冒当前服务就绪。只读核V7 state：15:26:11.841 native process-snapshot helper51332超时且终止未确认，监督器主动停止原Web68660/worker81244/API91356；两次有界重启后15:35:10.978进入failed/children0/cleanupFailed=false。webHTMLProof实读49f而expected旧1ff5，确有pin不匹配，另有Web86804非主动退出4294967295，不能只以pin解释该退出。维护方已确认异常并暂停后续认证/生成，收到精确状态和新HTML；由其优先恢复/重封。根未追加publish、重启、复活旧进程或回滚，保两tab和全部数据；本目标最终可用性仍未完成，待真实ready再回读。私有`final-maintenance-transition.json`与只读原state分列，不能将进程采样/监督故障归为用户实体命令。
+
+完成候选、正式私有prepare及主线交付后，用户直接回答“授权这次静态发布（推荐）”，题目明确仅本聊天这一次localhost:5173静态补丁、保原服务/数据库/计费。根先告CLI暂停并发publisher，CLI明确接受此次单次例外；其他生命周期权限没有移交，根已用完这一次apply授权。原维护优先顺序与后续141/v2范围保持，不把旧v1反馈修复当作完整typed v2已上线。
+
+| 实际回执 | 事实与证据 |
+| --- | --- |
+| 静态交易 | 07:18:52.541Z按fresh expected `b106e9db5a2e25f051b2b198a04551eab961e0e09e7c96c562c0f0025740e2cc`成功CAS；new release=`6cbe33ddda5fd9aed5f65c9ed3d716ede390cd565980a4dff64c852e32cb7c66`、source=`0cfb72a3205b4983071eb441d4a90fa325cef077332cff64c120218ebe4310eb`、currentDigest=`3b9ab6e03f95477aadabe8259f3ba7be711f8a684af2639f3bd0c2e10b7553ae`。222文件、114个保留asset索引、previousAssetsPreserved=true；原f680/b106留history。根只写现有delivery store，未写shared/immutable源或controller，未启停进程、迁库或调模型。 |
+| 版本与HTTP | 同源metadata/health、rawHTML及新旧JS均实际读取。API仍6d61511698ed/dirty=false/head140、apiDigest原0e55；Web68660与API91356的监听PID发布前后相同。635B rawHTML SHA256=`49f4797eb10a2260abf8e3f09dfc6bd0b2314ba168aa582b2b780b4b1721fb1c`；新JS index-DLjbnepQ.js及旧D5S均200且字节对各自manifest。 |
+| 本人实际页 | 原tab1完全未reload或改选。新tab2在同一原工程，仅选自定义并留空后点确认，实际同modal立即出现“选了其他或自定义，再补一句”；这是canvasSetterRequest本地拒绝，不进入onScriptAsk、Run或模型。新JS确为DLjb，errors[]、无整页横溢；截图`actual-validation-error.png`，不把此本地校验当真实服务端拒绝/收费生成品质已验。 |
+| 原选择与时间 | 新tab随后把男频/玄幻/战神、原六项及三幕式10集逐项恢复；selected、chips、extra三个有序字段与原tab逐项完全相同，空补充保持空。首次helper整对象stringify受键序影响曾报false，逐字段复核均true，已记录比较方法而未改原tab。GET/本地UI窗07:20:27.990Z–07:26:55.768Z已告维护方用于会话TTL/Touch归因。新预览保留并请求在Codex打开；未点击有效收费确认。 |
+| 明确未闭合的运行边界 | CLI已指出V7 immutable control-plan-e345仍硬pin旧HTML 1ff5eaaf前缀；当前steady loop只查PID/监听，所以此热发布没有停服，但未来bounded restart会因新rawHTML不匹配拒绝。根未改controller/原计划，不能称完整监督/自动重启合同已匹配或已验。CLI明确承接其独立新API/HTML控制窗口，需保本次新静态source0cf/HTML49f，不可重绑旧b86/f680丢掉修复；闭合结果由维护方后续原回执负责。 |
+| 交付与证据 | 核心兼容补丁/7测试入口源码1ef9c0d0，正常保留3ca1回执后d4dfcdb6已master/task双ref实际回读；本次再快进保ee425开发者表与R07文档，不把新Git页面整包塞进旧API主站。最终实际回执沿正常历史续交，不预填自身SHA。原6UI/5前置、旧生产strict类型/完整构建与本次实页分列，原费用/采用/unknown/未决与他人正常创作保持。 |
+
+实际私有原件在`.local/script-setter-confirm-20261029/`：`human-static-authorization.json`、`private-prepare.json`（prepared=true/published=false，仅根自有store）、`actual-publication-intent.json`、`actual-current-before.json`、`actual-prepare.json`、`actual-publish.json`、`actual-http-after.json`、`supervisor-pin-boundary.json`、`actual-validation-error.png/json`及`actual-restored.png/json`。本次只证明已授权热发布与当前PID下的反馈；后续控制闭包/真实收费品质仍按上表边界，不假报平台全部完成。
+
+本次actual回执收口已正常快进保留主线69048cba的两项专业返工源码，未将其加入旧v1静态发布。最终features重生/检查127模块、140现行需求、887细项、392关系通过；plan结构35项/247审查0阻断；docs为793份Markdown/6612目标、源码与文档断链0。原动态10阻断49提醒与本机/历史证据未核范围仍保，未借这次纯文档收口重报全仓或新模型品质。实际代码修复已随d4df交付，当前文档回执正常提交/推送后以真实Git历史为准，不预填自身SHA。
+
+## 2026-10-29 发布前旧v1反馈修复与验证（历史）
 
 用户本轮原话：“点击这个确认 一点响应都没有 功能还没开发完整”。沿R-1028-01同目标继续，不新号、不标被改口。当前主站是不可变b86旧v1、API6d61511698ed/head140；main已有40ae的完整typed v2仍是另一条待141兼容发布的成果，不能用其未部署解释旧v1的静默行为。本轮从main6ecbbf1a私有分支`codex/script-setter-confirm-feedback-20261029`处理旧界面反馈，不把v1覆盖回canonical，也不插队升级141。
 
