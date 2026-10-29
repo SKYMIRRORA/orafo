@@ -62,7 +62,7 @@ import { shownError } from '@/lib/orafo/shown-error';
 import { FILM_PLAN_REJECT } from '@/lib/orafo/film';
 import type { CreationStart } from '@/lib/orafo/creation-brief';
 import { fillFilmPlan, filmPlanJobs, isActiveFilmPlanJob, markFilmPlanApplied, recoverFilmPlan, retryFilmPlanAfterConfirmedFailure, repairInvalidFilmPlan, rebuildFilmPlanAfterPreDispatchFailure } from '@/lib/orafo/film-run';
-import { fillLongFilm, isLongFilm, longFilmProgress } from '@/lib/orafo/film-long';
+import { createLongFilmFreshGuard, fillLongFilm, isLongFilm, longFilmProgress } from '@/lib/orafo/film-long';
 import { POSTER_PLAN_REJECT } from '@/lib/orafo/poster';
 import { fillPosterPlan } from '@/lib/orafo/poster-run';
 import { getCapabilities, getUsage, listRuns, type Capability, type Usage } from '@/lib/orafo/runtime';
@@ -415,7 +415,7 @@ function HomeContent(){
   const job=filmPlanJobs({session,projectId,branchId}).find(job=>isActiveFilmPlanJob(job)&&job.state==='rejected'&&job.failure?.code==='OUTPUT_INCOMPLETE'&&job.failure.finishReason==='length');
   if(!job)throw new Error('尚未核实原文字方案截断失败，请先核对原任务。');
   if(isLongFilm(current))longFilmProgress(current,filmPlanJobs({session,projectId,branchId}));
-  const outcome=await retryFilmPlanAfterConfirmedFailure({session,project:current,branchId,range:job.range,failedRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current});
+  const outcome=await retryFilmPlanAfterConfirmedFailure({session,project:current,branchId,range:job.range,failedRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current,assertFreshBeforeCreate:isLongFilm(current)?createLongFilmFreshGuard({project:current,branchId,journal:{session},latest:()=>projectRef.current.find(item=>item.id===projectId)??current},job.range):undefined});
   if(outcome.wrote||(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length)){updateProject(outcome.project);await store.flushAll();await store.refresh(projectId)}
   if(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length){markFilmPlanApplied({session,projectId,branchId},outcome.runId);return '新的文字方案已生成并保存，原失败记录保留。'}
   return outcome.notice||'新文字方案已保留原任务身份，请核对原运行。';
@@ -430,7 +430,7 @@ function HomeContent(){
   const job=jobs.find(job=>isActiveFilmPlanJob(job)&&!job.failure);
   if(!job)throw new Error('没有可核对的原文字输出');
   if(isLongFilm(current))longFilmProgress(current,jobs);
-  const outcome=await repairInvalidFilmPlan({session,project:current,branchId,range:job.range,originalRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current});
+  const outcome=await repairInvalidFilmPlan({session,project:current,branchId,range:job.range,originalRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current,assertFreshBeforeCreate:isLongFilm(current)?createLongFilmFreshGuard({project:current,branchId,journal:{session},latest:()=>projectRef.current.find(item=>item.id===projectId)??current},job.range):undefined});
   if(outcome.wrote||(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length)){updateProject(outcome.project);await store.flushAll();await store.refresh(projectId)}
   if(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length){markFilmPlanApplied({session,projectId,branchId},outcome.runId);return '修复方案已保存，原文字输出和用量记录保留。'}
   return outcome.notice||'修复方案已保留原任务身份，请核对原运行。';
@@ -445,7 +445,7 @@ function HomeContent(){
   const job=jobs.find(isActiveFilmPlanJob);
   if(!job)throw new Error('没有可核对的原文字任务');
   if(isLongFilm(current))longFilmProgress(current,jobs);
-  const outcome=await rebuildFilmPlanAfterPreDispatchFailure({session,project:current,branchId,range:job.range,originalRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current});
+  const outcome=await rebuildFilmPlanAfterPreDispatchFailure({session,project:current,branchId,range:job.range,originalRunId:job.runId,confirmNewPlan:true,latest:()=>projectRef.current.find(item=>item.id===projectId)??current,assertFreshBeforeCreate:isLongFilm(current)?createLongFilmFreshGuard({project:current,branchId,journal:{session},latest:()=>projectRef.current.find(item=>item.id===projectId)??current},job.range):undefined});
   if(outcome.wrote||(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length)){updateProject(outcome.project);await store.flushAll();await store.refresh(projectId)}
   if(outcome.runId&&outcome.job?.state==='ready'&&!outcome.notice&&!outcome.conflicts?.length){markFilmPlanApplied({session,projectId,branchId},outcome.runId);return '文字方案已保存，原派发前失败记录保留。'}
   return outcome.notice||'新候选已保留原任务身份，请核对原运行。';

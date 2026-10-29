@@ -24810,6 +24810,56 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T16:23:28.795Z"
+    },
+    {
+      "id": "long-film-applied-boundary-fresh-dispatch-20261029",
+      "timestamp": "2026-10-29T03:03:25.083Z",
+      "error_message": "A completed long-film segment could be manually changed while continuation still planned from its frozen old boundary; capability/journal-lock awaits also allowed edits after an upper-level check and before createRun.",
+      "file": "web/app/page.tsx; web/lib/orafo/film-long.ts; web/lib/orafo/film-long.test.ts; web/lib/orafo/film-run.ts; web/lib/orafo/film-plan-journal.ts; web/lib/orafo/film-long-dispatch.test.ts",
+      "root_cause": "Continuation validated original plan and current dialogue/Bible, but consumed the frozen shot endState without comparing current applied shot typed state and relationships. The upper-level check alone did not cross asynchronous capability/intent-lock waits. A generic prepared-to-unknown catch could not represent proven zero transport invocation.",
+      "fix": "Compare current applied typed continuity/references/duration before continuing, excluding camera-only edits from cross-segment state. Recheck synchronously after all pre-create awaits for normal continuation and all three explicit candidate paths. Only a proven zero-invocation new intent/child may store localNotDispatched; validate its original source, single review and parent chain, durably consume its permit, then fresh-check immediately before the first same-ID/goal/range call. Lost responses and unproven children remain original-ID GET-only. Related final regression:257 passed,1 original missing-history skip; TypeScript and diff-check exit0. These code tests used no real HTTP/provider calls; independent core HTTP/PostgreSQL archive acceptance is recorded separately. Owned files required multiple iterations for asynchronous and replacement cases.",
+      "tags": [
+        "film-long",
+        "continuity",
+        "pre-dispatch",
+        "journal",
+        "unknown",
+        "camera-only",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:24:28.461Z"
+    },
+    {
+      "id": "continuity-private-document-template-literal-20261029",
+      "timestamp": "2026-10-29T03:42:47.289Z",
+      "error_message": "ReferenceError in private document script before reaching the report append",
+      "file": ".local/continuity-reopen-20261029/update-archive-records.mjs",
+      "root_cause": "Unescaped Markdown template backticks inside a JavaScript template literal were interpreted as code.",
+      "fix": "Root used idempotent append and retained already completed hunks; no source/product edit and no lost document body.",
+      "tags": [
+        "tooling",
+        "document-literal",
+        "idempotent-append"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:42:47.290Z"
+    },
+    {
+      "id": "continuity-generated-merge-node-buffer-20261029",
+      "timestamp": "2026-10-29T03:45:06.140Z",
+      "error_message": "spawnSync git ENOBUFS reading the generated feature-progress HTML during private merge resolution",
+      "file": "private Node merge-resolution command; docs/design/feature-progress/index.html",
+      "root_cause": "execFileSync default one-MiB output buffer was smaller than the generated HTML; the command stopped after preserving the task status paragraph and before staging resolution.",
+      "fix": "Preserved the five exact merge conflicts, raised the private command maxBuffer to64MiB, retained the complete current-main status plus the task paragraph, then rebuilt all four projections from merged sources. No product source was replaced.",
+      "tags": [
+        "tooling",
+        "git-merge",
+        "generated-docs",
+        "node-buffer"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:45:06.141Z"
     }
   ]
 }

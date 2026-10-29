@@ -6,6 +6,7 @@ import type { FilmPlan, FilmPlanRange } from "./film";
 import { applyFilmPlanObjects } from "./film";
 import { filmPlanJobs, markFilmPlanApplied, prepareFilmPlanJob, recordFilmPlanResult, updateFilmPlanJob, type FilmPlanJournalContext, type FilmPlanJob } from "./film-plan-journal";
 import type { FilmFillInput, FilmFillOutcome } from "./film-run";
+import type { FilmShotContinuity } from "./film-continuity";
 
 const functions = vi.hoisted(() => ({ fill: vi.fn(), recover: vi.fn() }));
 vi.mock("./film-run", () => ({ fillFilmPlan: functions.fill, recoverFilmPlan: functions.recover }));
@@ -46,6 +47,29 @@ async function produce(input: FilmFillInput): Promise<FilmFillOutcome> {
 function input(persist = vi.fn(async (project: Project) => { current = project; })) {
   return { project: current, latest: () => current, branchId: ids.branch, journal: { session }, persist };
 }
+async function acknowledgedLampSegment() {
+  const range = longFilmProgress(current, []).next!, plan = fixturePlan();
+  plan.scenes[0].filmContinuity = {
+    ...plan.scenes[0].filmContinuity!, kind: "scene", schemaVersion: 1, visualStyle: style,
+    layout: "门左灯右", lighting: "阴天柔光", landmarks: ["右侧木柱"],
+    fixtures: [
+      { id: "lamp", description: "固定壁灯", placement: "门右墙面", movable: false, initialState: "灭", allowedStates: ["灭", "亮"] },
+      { id: "parcel", description: "小包裹", placement: "台阶上", movable: true, initialState: "台阶上", allowedStates: ["台阶上", "手中"] },
+    ],
+  };
+  for (const row of plan.shots) for (const frame of [row.filmContinuity!.startState, row.filmContinuity!.endState]) frame.fixtures = [{ fixtureId: "lamp", state: "灭" }, { fixtureId: "parcel", state: "台阶上" }];
+  const last = plan.shots[5].filmContinuity!;
+  last.action = { actorId: "阿禾", verb: "按键点灯", hand: "right", phase: "perform", target: { kind: "fixture", id: "lamp" } };
+  last.endState.fixtures[0].state = "亮";
+  const { job } = await prepareFilmPlanJob(ctx, current, "acknowledged original lamp segment", undefined, range);
+  recordFilmPlanResult(ctx, job.runId, plan);
+  const result = applyFilmPlanObjects(current, plan, { source: current, shotIds: range.shotIds });
+  expect(result.conflicts).toEqual([]);
+  current = result.project;
+  markFilmPlanApplied(ctx, job.runId);
+  expect(longFilmProgress(current, filmPlanJobs(ctx)).next?.previousState?.state.fixtures[0].state).toBe("亮");
+  return { job, range };
+}
 beforeEach(() => {
   storage = new Map(); results = new Map();
   vi.stubGlobal("localStorage", { getItem: (key: string) => storage.get(key) ?? null, setItem: (key: string, value: string) => storage.set(key, value) });
@@ -62,6 +86,63 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("ten-minute segmented planning journal, without model or backend calls", () => {
+  it.each(["end-fixture", "start-fixture", "end-position", "start-pose", "held-fixture", "action", "screen-direction", "time-jump", "character-link", "scene-link", "scene-identity", "earlier-action", "duration", "missing-design"] as const)("blocks applied continuity drift %s before another planner and preserves the original acknowledgement", async variation => {
+    const { range } = await acknowledgedLampSegment();
+    const last = current.shots.find(shot => shot.id === range.shotIds![5])!, design = last.filmContinuity as FilmShotContinuity;
+    if (variation === "end-fixture") { design.endState.fixtures[0].state = "灭"; design.action.verb = "保留灯灭"; }
+    if (variation === "start-fixture") design.startState.fixtures[0].state = "亮";
+    if (variation === "end-position") design.endState.actors[0].position = "门右";
+    if (variation === "start-pose") design.startState.actors[0].pose = "半蹲";
+    if (variation === "held-fixture") design.endState.actors[0].heldFixtureIds = ["parcel"];
+    if (variation === "action") design.action.verb = "离开门廊";
+    if (variation === "screen-direction") design.screenDirection = "向左";
+    if (variation === "time-jump") { design.timeJump = true; design.timeJumpReason = "作者明确改了时间线"; }
+    if (variation === "character-link") last.characters = [];
+    if (variation === "scene-link") last.scenes = [];
+    if (variation === "scene-identity") design.sceneId = uuid(999);
+    if (variation === "earlier-action") (current.shots.find(shot => shot.id === range.shotIds![2])!.filmContinuity as FilmShotContinuity).action.verb = "等候另一人";
+    if (variation === "duration") last.duration = 9;
+    if (variation === "missing-design") delete last.filmContinuity;
+    const originalJournal = JSON.stringify(filmPlanJobs(ctx)), editedProject = JSON.stringify(current), persist = vi.fn();
+    functions.fill.mockResolvedValue({ project: current, wrote: false, notice: "test stops before any dispatch" });
+    await expect(fillLongFilm(input(persist))).rejects.toThrow();
+    expect(functions.fill).not.toHaveBeenCalled(); expect(functions.recover).not.toHaveBeenCalled(); expect(persist).not.toHaveBeenCalled();
+    expect(JSON.stringify(filmPlanJobs(ctx))).toBe(originalJournal); expect(JSON.stringify(current)).toBe(editedProject);
+  });
+  it("blocks pending original recovery after applied continuity drift without changing the pending Run", async () => {
+    const { range } = await acknowledgedLampSegment();
+    const next = longFilmProgress(current, filmPlanJobs(ctx)).next!;
+    const { job } = await prepareFilmPlanJob(ctx, current, "original second segment awaiting response", undefined, next);
+    updateFilmPlanJob(ctx, job.runId, "unknown");
+    const design = current.shots.find(shot => shot.id === range.shotIds![5])!.filmContinuity as FilmShotContinuity;
+    design.endState.fixtures[0].state = "灭";
+    const before = JSON.stringify(filmPlanJobs(ctx)), persist = vi.fn();
+    functions.recover.mockResolvedValue({ project: current, wrote: false, notice: "test stops before any read or apply", runId: job.runId, job });
+    await expect(fillLongFilm({ ...input(persist), recoveryOnly: true })).rejects.toThrow();
+    expect(functions.fill).not.toHaveBeenCalled(); expect(functions.recover).not.toHaveBeenCalled(); expect(persist).not.toHaveBeenCalled();
+    expect(JSON.stringify(filmPlanJobs(ctx))).toBe(before);
+  });
+  it("keeps keyed frame collections and omitted empty held lists independent of their display order", async () => {
+    const { range } = await acknowledgedLampSegment();
+    const design = current.shots.find(shot => shot.id === range.shotIds![5])!.filmContinuity as FilmShotContinuity;
+    for (const frame of [design.startState, design.endState]) { frame.fixtures.reverse(); frame.actors[0].heldFixtureIds = []; }
+    const before = JSON.stringify(filmPlanJobs(ctx)), edited = JSON.stringify(current);
+    expect(longFilmProgress(current, filmPlanJobs(ctx))).toMatchObject({ completed: 1, next: { start: 6 } });
+    expect(JSON.stringify(filmPlanJobs(ctx))).toBe(before); expect(JSON.stringify(current)).toBe(edited);
+  });
+  it("allows camera-only edits to an applied third shot and continues the remaining nine original ranges", async () => {
+    const first = await produce({ ...input(), range: longFilmProgress(current, []).next });
+    current = first.project; markFilmPlanApplied(ctx, first.runId!);
+    const camera = (current.shots[2].filmContinuity as FilmShotContinuity).camera;
+    camera.movement = "缓慢同侧横移，保持原首帧、人物动作、行进方向与五秒时长。";
+    camera.framing = "拉远景别，保持相同连续性状态";
+    const originalId = first.runId, originalAcknowledgement = JSON.stringify(filmPlanJobs(ctx).find(job => job.runId === originalId));
+    const result = await fillLongFilm(input());
+    expect(result.notice).toBeNull(); expect(functions.fill).toHaveBeenCalledTimes(9); expect(functions.recover).not.toHaveBeenCalled();
+    expect(longFilmProgress(current, filmPlanJobs(ctx)).completed).toBe(10);
+    expect(JSON.stringify(filmPlanJobs(ctx).find(job => job.runId === originalId))).toBe(originalAcknowledgement);
+    expect((current.shots[2].filmContinuity as FilmShotContinuity).camera).toEqual(camera);
+  });
   it.each(["added-line", "deleted-line", "changed-line", "changed-speaker", "missing-speaker", "narration-drift"])("stops before any next-segment request when an applied segment has %s", async variation => {
     current = { ...current, prompt: "一个人等家人回家，无旁白，仅三句对白" };
     const range = longFilmProgress(current, []).next!, plan = fixturePlan();

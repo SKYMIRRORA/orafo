@@ -1052,6 +1052,8 @@ budget_tokens: 2000
 
 ## Do-Not-Repeat
 
+- [2026-10-29 R-1018-09/10] 十分钟下一段不能只信旧plan边界或对白；须核当前已应用镜头typed状态/关联，并在能力、原回执GET、journal锁等待后紧邻首派同步再核。父source/goal/range/shotIds必须在原GET前冻结，锁内及claim后仍核同份；不得用child.source代替父输入。明确本地0POST许可须先持久清除再同原意图首派，旧prepared/unknown/404不获许可，丢响应只GET。camera-only仍由独立媒体新鲜度守门。
+
 - [2026-10-27 R-1026-02] 专业方案落实正文须沿新native修稿/独审/原CAS，不伪造native finding迎合旧返工采用门。ProductionTask完成是delivered/accepted，Run才succeeded；DependsOn存producer.spec.localId，mock必须消费真实PG DTO作正控。旧专业普通标记缺失为SQL NULL，必须coalesce为旧0；generic list/detail/control/Run与旧POST prepare原snapshot重放同守旧门，确定需developer与全局撤权/SQL分开。精确PG JSON字符串中的大数/小数不经safeInteger摘要，不能比较两个失败空digest；新bridge submit/final/adopt必须有本代两份真实建议读取。完整Web与重Go/浏览器并行可触既有5秒journal测试超时，保原红、限制worker再以原阈值实跑，不扩超时或skip。
 
 - [2026-10-26 R04/G5] 不用可写provenance、当前selected、同实体/同时间或可读Run推断产物/采用/usage归属；不把原登记证据当完整执行回执，不用旧snapshot/新scope改写原输入。trace与定位只GET同原ID，权限/来源失效不留可操作旧指针，unknown不重派。

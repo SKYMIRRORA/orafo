@@ -318,3 +318,23 @@ v2产品工程ZIP为114,285,386B，SHA`2000cc74b7e3e93bc822933930285b25f1546f53d
 提交候选以原HEAD加本任务局部改动构造，不使用共享工作区混合生成的脑图文件。严格构建发现HEAD本来已有三处断锚；本任务D-PROD-174由本轮真实记录校正，其余D-CNL-024、D-MDV-005独立记录最小来源校正，不导入其他会话未提交实现，不改它们的功能、五档或权限，也不新建需求编号。
 
 D-CNL-024仅定位到HEAD既有费用/用量等义表行。D-MDV-005定位到HEAD README的“全文/代码复制”整段高层现状，同时明确补上：该来源不能证明并发迟到回执条件已验收，完成标准不等于全部已通过；首版检查仅保留其历史范围。本次没有新增或复验R38实现，没有补造规范表行、删除细项或放宽生成器校验。四份投影从此隔离来源集合重新生成；文档机械检查不作为真实媒体、用户视觉认可或普通能力升档的证据。
+
+## 10. 2026-10-29接续：原工程包实际回开
+
+本轮用户“继续”，按[固定交接](../handoffs/R-1018-09-continuity-and-ten-minute.md)接续R-1018-09/10。10月21日的未import是当时事实；现在这份原v2 ZIP经唯一operation首次POST201，建立新项目898e52da-95dc-5db9-ac71-e6ca8e9f6c73/分支7a876360-2e85-5f8c-9199-626d63d18a06，正式GET刷新完整snapshot相同。26媒体经产品GET核大小/SHA，169项typed身份映射、人物/场景/起止状态/动作fixture及4画面+2声音+2字幕保持；六首帧binding回到proposed，不伪造当前批准或复活旧Run。
+
+再次原生GET导出120,261,551B ZIP，SHA15d315350405c4f3455e77eb69a724b2a46095d3f18ac212d5db16aad5ada68c；CRC、26媒体和包内图与fresh GET全同。新PG只有1工程/1导入，Run/attempt/hold/admit/order/media_export均0；旧原卷未启动，原备份仍原SHA，本轮没有模型或供应商调用。离线导入图比较0差异/七项测试与HTTP/DB证据分列，不把私有helper当普通产品质检。
+
+本机证据位于新独立工作树的.local/continuity-reopen-20261029/：import-intent/receipt/after/source、imported-media-byte-proof、import-graph-verification-002及reexport-download-proof/verification；不随Git传送。CUA导航/Runtime.evaluate超时，未取得实页或主观视听证据。十分钟分段的当前状态、四类实际首派入口与同原意图未发送恢复已经补齐；相关13文件258项中257通过、0失败、1原历史回执缺失按条件跳过；其中实际film-run首派74/74、原长段35/35、journal40/40，TypeScript及独审通过。完整30秒仍缺C1/C2新可信结果，未查今日上游，不自动改动作/词/模型或重派；旧unknown和真实10分钟边界保持。
+
+### 10.1 长片当前状态、异步首派与父意图冻结
+
+已应用段核当前typed起终态、动作主体/目标/手/阶段、站位姿态持物、方向跳时、实际关联及镜长，不能只信旧plan或对白。camera framing/movement与展示摘要不作下一段状态，仍由原图像/视频新鲜度判断。数组关联按集合核，不因无创作意义的关系顺序误拦。
+
+继续、明确截断后新方案、格式修复和派发前重建四入口，均在能力读取、原回执GET、journal锁与同子认领等待之后，紧邻实际createRun同步重核。明确0调用的新prepared意图可保存localNotDispatched；恢复先持久清许可，再核同Run/goal/range/来源。响应丢失后无许可，只GET原任务；不能由旧prepared、unknown或404推断未发送。
+
+独审发现父source/goal/range/shotIds在claim等待中变化仍可进入实际调用，原15变体中11个产品错误调用得到证实；另两处夹具修正与已有成功拦截分别保历史，不混算成漏洞。最终父输入在原GET前深拷贝，prepare锁内先核同份才存子replacementParent，claim后最终同步再核；父正常状态/时间/替代链接更新仍允许。父source与child.source不要求相等，合法camera-only三路正控通过。旧子无新父快照时仅清本地许可后原GET，不猜快照。
+
+相关13文件258项中257通过、0失败、1原历史回执缺失按条件跳过；其中实际film-run首派74/74、原长段35/35、journal40/40，TypeScript及独审通过。这258项包含上述子集，不能叠加计数；七项私有导入图工具测试另列。唯一skip为缺evidence/continuity-chain-20261018/live/pre-dispatch-memory-failure.json的旧可选回执例，通用派发前合同35/35通过。新最终verification SHA050150a4f3792b2c2d56771f971cfa098888e60535a7203a0765a241f14677c8；较早197/217轮结果保留为历史，不当最终组合。
+
+源码C=d84cf16731d726c31b4cae55f4b423113931a5bf，本轮后续文档D与主线交付按固定交接记录。新工作树的当前客户端守卫和隔离API回开不当服务端多端事务冻结、共享页面部署、付费质量或用户认可。
