@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T17:30:08.326Z",
+  "updatedAt": "2026-10-29T17:41:44.340Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2225,11 +2225,11 @@
     },
     {
       "ref": "refs/heads/codex/cli-utf8-contract-20261030",
-      "commit": "98b4f56efd9170d23aed36c2bace48c9955924a4",
+      "commit": "f026e85d81ec95038395cd8ea5596d7399556b8d",
       "machine": "DESKTOP-E66ZZ2F",
       "disposition": "integrated",
-      "reason": "固定对象14路径/单父4da（P/K正常史）先读审，正常merge仅catalog生成区冲突；保U860与所有M15新增操作，正规Go/catalog/双types后新Go5/CLI92+完整407pass4skip/type/build0。UTF8 P2源码解除，组件原845资格/实际运行/主站145/未来152各分列；无全file旧C覆盖。",
-      "reviewedAt": "2026-10-29T17:30:08.326Z",
+      "reason": "原代码C98b4f56efd9170d23aed36c2bace48c9955924a4已正常合U860且新union gates0，原审阅2026-10-29T17:30:08.326Z保历史；本D仅1Byte handoff15+/1-，正常合055无冲突、保U source-only段。维护方845安装/postverify事实与源码分列，产品相1d91/055严格0差，仅docs/features/plan轻检，不重产品。原UTF8 red/oracle误拒/唯一install保原件，不冒旧817刷新、专业/q恢复或152部署。",
+      "reviewedAt": "2026-10-29T17:41:44.340Z",
       "handoff": "docs/handoffs/R-1018-14-password-byte-contract-20261030.md"
     }
   ],
@@ -2355,13 +2355,13 @@
       "machine": "当前电脑",
       "branch": "refs/remotes/origin/codex/cli-platform-deploy-20261028",
       "handoff": "docs/handoffs/R-1018-14-cli-mcp.md",
-      "nextAction": "维护方原C2e91/head145正式发布及数据差异、fresh845stdio与connected817待刷新保原回执。Byte C98b4组件已独立qualification/push/readback，后继U860正常合后formal generation/Go5/CLI92+普通full407pass4skip/type/build全部新实跑0，密码UTF8字节P2源码闭合；全球组件安装/postverify与既有长连接刷新由唯一维护方另回，不将U860 source或845 staging冒已安装。原API/worker/Web与head145本轮0替换/迁移，146–152仅Git。q恢复0reset、合法独立写scope/专业paid/CAS仍待，原GO-2026-5932 module-only边界保；master等最后actual diff/summary明确审阅。",
-      "updatedAt": "2026-10-29T17:30:08.326Z",
+      "nextAction": "维护方Byte C98b4正式845组件已一次离线npm0/network0，21raw+bin合法hashbang投影、555deps/7protected精确；SDK152(80accept72reject)/CLI4无真实auth，新launcher9tools845/六字节schema及bool保持、1capGET200/另2health e91 clean145/EOF0通过。原oracle ./bin漏normalize拒绝保留，只读K installedPackageBytes7320恢复，不重装或改原intent/七算子。postverify5e813/最终29durable7ab380/17:34原14-e09-364129守卫1ab474通过；均归维护方非本源码SQL。existingHostRefreshfalse，专业q/CAS/费用/账号恢复原门；D f026纯doc正常交源，U860/152未激活，master待CLI最终明确审。",
+      "updatedAt": "2026-10-29T17:41:44.340Z",
       "sourceCommit": "616ea1e96e16b9f87b4fee6beb229ef224897ec8",
       "visibility": {
         "required": true
       },
-      "reviewBy": "2026-10-30T17:30:08.466Z"
+      "reviewBy": "2026-10-30T17:41:44.408Z"
     },
     {
       "id": "personal-menu-delivery",
@@ -2394,8 +2394,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/cli-platform-source-latest-20261029",
       "handoff": "docs/handoffs/R-1026-02-main-acceptance.md",
-      "nextAction": "2026-10-30正式Byte C98b4正常合U3abe，技术merge1d91e12f双父保全；六入口vendor UTF8字节/三AJV按原串不改mode，U860/781/2350与排名/分页保全。新Go5顶11含、定向92、全CLI411=407pass/0fail/4原skip、完整type26.223s和独立2930模块build8.640s实际0，源码P2已闭合；作者原red2六选5fail/PATH3红及旧U1 green保各时点。只有13来源路径，业务auth Go/SQL/UI/K/锁不变，0PG/Ensure/146–152/actual/global/模型/reset。root唯一正常pub新任务ref精确回读供CLI最后diff/summary审，当前不由旧批准推master；运行C2e91/head145/global组件和既有MCP分别验，不冒源码已上线。专业本人/QA写scope、M3/native/recheck/原稿CAS仍待，原6/25/4096/7800不扩；账号恢复仅方案。",
-      "updatedAt": "2026-10-29T17:30:08.326Z",
+      "nextAction": "最后固定D f026只Byte handoff15+/1-，正常合055后产品相1d91/055严格0差，U860新Go5/CLI92+完整407pass4skip/type/build原实测不重跑。维护方845字节组件唯一npm安装0及SDK152/CLI4/新launcher实际1capGET+另2health已通过；bin路径oracle误拒仅只读K projection闭合，无重装，原红/intent/7ops保。既有817 MCP host仍待本人刷新；C2live e91/head145不变，U146–152仅Git。专业本人/合法独立写scope、M3/native/recheck/原稿CAS仍未过，恢复0reset/原6-25-4096-7800不扩。只正常任务ref pub/exact后CLI最后actual diff/summary审再定master；冻结SUMMARY452，另DOCCLOSE，不假借新宿主代旧会话。",
+      "updatedAt": "2026-10-29T17:41:44.340Z",
       "sourceCommit": "1d91e12f81d2c0cb0b5a556ba3b241a2bf428cd2",
       "visibility": {
         "required": true
@@ -2404,7 +2404,7 @@
         "current",
         "DESKTOP-N1GVQUH"
       ],
-      "reviewBy": "2026-10-30T17:30:08.466Z"
+      "reviewBy": "2026-10-30T17:41:44.408Z"
     },
     {
       "id": "g5-process-revocation",

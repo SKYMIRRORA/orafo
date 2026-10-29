@@ -27807,6 +27807,23 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T16:35:55.989Z"
+    },
+    {
+      "id": "r1018-14-private-installed-bin-normalize-oracle",
+      "timestamp": "2026-10-29T17:41:44.340Z",
+      "error_message": "维护方首轮组件postcheck误拒合法npm declared-bin123→122字节投影，originalPostcheckPassed=false",
+      "file": ".local/private-operator/installed-package-oracle",
+      "root_cause": "私有oracle漏normalize manifest声明./bin/orafo.mjs到包内bin/orafo.mjs，未进入已有K installedPackageBytes的hashbang首行CRLF→LF分支；实际21raw新files与bin正式投影均正确",
+      "fix": "原红/intent/七算子和唯一安装不改、不重装或改已装文件；只读正式K installedPackageBytes22文件reconcile732030…通过，555deps/7protected same；维护方postverify5e813 SDK152/CLI4/launcher与1capGET+2health实际过，existingHostRefreshfalse。此为归因文档，本source agent0安装/HTTP/SQL/重产品测试",
+      "tags": [
+        "R-1018-14",
+        "R-1026-02",
+        "private-operator",
+        "attributed-evidence",
+        "resolved-read-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T17:41:44.340Z"
     }
   ]
 }

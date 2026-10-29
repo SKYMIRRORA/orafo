@@ -90,6 +90,8 @@ R-1023-04 G3a已有边界：在剧本编辑器点「文字返工」，沿原计�
 
 ## 当前边界
 
+2026-10-30，R-1018-14/R-1026-02：维护方845字节契约组件已实际一次离线安装并通过SDK152/CLI4/新launcher验证；原bin路径oracle误拒仅只读按正式K投影校正，未重装/改旧红。C2 e91/head145不变，既有817 MCP连接仍未刷新，U860/146–152未部署；专业/账号恢复/费用原门保持。 详见[组件实际安装与独立复核](docs/handoffs/R-1018-14-password-byte-contract-20261030.md#实际组件安装与独立复核)。
+
 2026-10-30，R-1026-02/R-1018-14：固定Byte C98b4已正常合入U，原UTF8字节契约P2在新860源码经Go5、定向92、全CLI407pass/4原skip、type/build实际闭合。formal vendor元数据与三校验器保原串/原mode，U15新增register、强K、分页与全部UI不回退；source146–152未激活。运行C2 API/head145、全局组件、旧MCP及专业/账号恢复分项验，master仍待最终review，非已全面上线。 详见[字节合同及U860合包](docs/handoffs/R-1018-14-password-byte-contract-20261030.md)。
 
 2026-10-30 U1阶段历史（10-29 16:34Z），R-1026-02：当时后继U1正常保T+d24父史，860源码契约与定向/完整type/build已实过；维护方正式C2主站e91/head145回执另列，U的146–152仅Git未激活。新发现密码字符数/UTF-8字节契约P2仍待唯一writer正式修复，旧绿不结案，暂停最终master。专业本人/QA写scope及M3→原稿CAS仍未过，恢复仅方案、收费0。 详见[源码与专业验收](docs/handoffs/R-1026-02-main-acceptance.md)。

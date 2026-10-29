@@ -1,3 +1,5 @@
+- [2026-10-30 R14实际组件oracle] manifest的./bin路径必须normalize后再认声明bin。npm仅hashbang CRLF→LF的123→122合法投影复用正式K installedPackageBytes；21raw files/555deps/7protected exact，不能为私有oracle误拒重装或改旧intent/七算子。原postcheck=false保留，只读reconcile与实际postverify5e813分列；SDK152/CLI4合成0HTTP不等整轮0HTTP（另1capGET+2health），新launcher不刷新旧817 host。维护方29durable与17:34PG guard归其执行，本source仅docs0SQL。
+
 - [2026-10-30 R02 Byte源码闭合] 正式vendor UTF8字节限制必须随真实Go source→catalog→双types完整生成；C845不得整包盖U860，保15新register/排名/分页。单一AJV工厂覆盖JSON/multipart/raw，以原串Buffer.byteLength验证，粗char1–72只作外壳；Boolean password非凭据。新Go5、CLI92+全CLI407/4skip/type/build已闭合源码P2，actual/API/global/旧宿主/专业独立验，旧红原件不改。
 - [2026-10-30 R02 fullCLI守卫] 复用父根同SHA owned-loopback guard，OS allowlist清ORAFO/NODE_OPTIONS/proxy并显式PATH System32+Git/cmd；同进程listen登记端口close即撤。198自有loopback与6closed-own拒是实际网络动作，不说networkAttempts0；原四skip与外网/主站0分别记。
 
