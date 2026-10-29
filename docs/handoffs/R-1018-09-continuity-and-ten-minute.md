@@ -97,3 +97,11 @@ ZIP建立新lineage，原snapshot/audit只作为import-source历史；不恢复�
 精确M的GitHub检查已查询：Source运行40814235564、Feature validate运行40814235567、Plan inspect运行40814235818的代表任务均明确未启动，GitHub annotation说明最近账户付款失败或支出限额需处理。CI不能记通过，也不是代码测试已执行失败；未改付款/额度或自动重复启动。实际检查URL分别为https://github.com/SKYMIRRORA/orafo/actions/runs/40814235564 、https://github.com/SKYMIRRORA/orafo/actions/runs/40814235567 、https://github.com/SKYMIRRORA/orafo/actions/runs/40814235818 。本地257过/1skip、类型与2874构建独立保留，不用本地结果冒CI绿。
 
 下一步是账号侧解除CI启动阻碍后核对应确切源码检查，并由原维护窗口接当前兼容页面；完整30秒C1/C2、旧三unknown、视听品质、另一实体和真实10分钟仍保各自停点。本轮没有新模型调用。
+
+## 隔离验收环境封存与回执E
+
+回执E=669cf252e0bbdb6574639f4a92006becb59792e5已正常推送到master与整合分支，并逐ref回读一致；原任务分支仍D。精确E的Source运行40814923837、Feature运行40814923879、Plan运行40814923917代表任务也仍因GitHub账号付款/支出限额未启动，不报CI绿。实际API查询的无凭据回执保存在本机evidence/continuity-reopen-20261029/github-ci-669cf252.json。
+
+本轮owned API 8807与owned PG 55458已在核对二进制SHA、容器ID/owner和媒体回开证据后停止，Vite 5197此前已停；仅本轮验收进程收口，不接管共享服务。新容器与命名卷orafo-continuity-reopen-20261029-pg保留，原10月20日容器仍保持原停止状态、ID/结束时间不变。另保存新库custom dump 2,318,805字节，SHA`78bb371bfcab596cba028576568f8b23ebb2e842e34a42a98460d85d9a5c2ed1`，按文件实际pg_restore --list核目录；没有执行全库恢复，不把目录核验冒恢复演练。该私有备份保存在本工作树.local/continuity-reopen-20261029/reopened-project-before-owned-stop.dump，不随Git或公开证据复制。重启须沿原private.json及原命名卷核身份，不创建替代项目或重跑导入POST。
+
+公开本机证据qa-runtime-closed.json记录最终projects=1/imports=1，Run、attempt、冻结、准入、订单及新渲染导出均0。原20秒MP4与新ZIP保留；封存不扩大完整30秒、真实10分钟、听感、实页或另一实体ACK的验收结论。
