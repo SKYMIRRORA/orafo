@@ -564,3 +564,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-28，R-1026-02主站验收推进：隔离实际六子Run/18请求、一次原稿CAS与丢ACK原IDGET已核，不能冒商业模型或共享Temporal已验。GET资格复用原采用完整proof，行锁需RW但不写业务，不称PG只读；未知沿原ID。CLI唯一按124/head140与冻结actual997发布，保v1/WIP和本人新增作品；Git新v2/141另窗不自动部署。人类已批六收费Run/25请求/4096输出/7800积分，不重复申请、不扩scope，实际失败即停，主站结果按真实证据另记。
 
 - 2026-10-29，R-1026-02同号接续：10-28隔离真实App/HTTP/PG六子Run18次loopback、一次CAS与原IDGET恢复已过；主站6d615/124及静态f680仅当时稳定。10-29 11:04 SGT双端口拒连，CLI唯一恢复及业务操作方，恢复和fresh基线前暂停R25/R02业务。真实M3仍0，沿已批六Run/25请求/4096输出/7800积分，正式新虚构ZIP入库核canonical后才收费；原失败、unknown、数据与WIP保持，未完成不报全链通过。
+
+- 2026-10-29，R-1026-02进度前进：双端口拒连后CLI唯一显式恢复，11:12:31 SGT新60+60秒稳定14样本通过，产品6d615/124与静态不换；原失败和unknown保留。R02仍0主站模型/积分，正式ZIP与fresh基线/串行窗口未过不执行费用，真实模型与主站采用未验。

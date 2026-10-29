@@ -1,5 +1,9 @@
 # 当前交接 — 2026-10-29 Asia/Singapore
 
+11:12:31 SGT新状态优先：CLI原产品6d615/124+staticb86显式恢复，V7source e37/newplan e345、新run678bf445/Sup10984/API91356/worker81244/Web68660，60.583预热+另60.343稳定14samples该run0restart。报告240a7b30/samplesd8adf1f2/collector2e2c55根已物理核；原R2新失败cef766/bd7db/628775原封，旧exit1根因未明。原数据与14未决按CLI今日fresh保护报告保留，新增3projects19commands1grant未冒认。业务不随恢复自动开放，R25/R02串行且每窗fresh before，R02仍0Run/请求/积分，无本轮unknown，正常文件能力前置未过；不得换工具绕安全拒绝。以下03:04和10-28记录保留时点。
+
+# 当前交接 — 2026-10-29 Asia/Singapore
+
 11:04 SGT（03:04 UTC）最新事实优先：CLI复核localhost:5173与8790均拒连，唯一CLI正在核监督器/原进程并处理恢复。R25/R02全部业务和收费暂停，root/子代理仍0共享生命周期/DB/业务；昨晚R2部署、稳定和保护是历史窗口，不可当当前在线。恢复后须fresh身份/状态/数据基线才给新窗口，不重用旧plan/lock授权新进程。R02真实M3仍0Run/0请求/0积分/无本轮unknown，原6/25/4096/7800批准有效；CLI新回合收到用户授权，正常文件入口仍须工具验证，不绕扩展限制。下面10-28记录保时点。
 
 # 当前交接 — 2026-10-28 UTC
