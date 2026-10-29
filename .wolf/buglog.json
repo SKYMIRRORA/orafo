@@ -27245,14 +27245,14 @@
       "error_message": "C2 1280px project toolbar import label extends14.5px beyond its44px button and desktop search collapses to zero width; temporary mainWIP long billing label additionally overlaps archive tab27.825px",
       "file": "web/components/studio-shell.css; web/components/studio-topbar.tsx",
       "root_cause": "Shrinking middle toolbar retains intrinsic tab width; actions width pressure and generic direct-button32px versus import min44px constrain a text button. MainWIP longer billing label differs from C2 and increases pressure.",
-      "fix": "Projects-only class/width/reflow; mobile New in title row. Qualified-parent4857 raw preserved except2 LF sources. Final layer Vite2898/27.80s exit0 and actual226-file delivery7PASS/0skip/0retry25.154325s; keyboard/import/hit/search strict fixture and1280/short/320 images verified. Parent223 protected paths unchanged, master held, no actual publication.",
+      "fix": "Projects-only class/width/reflow; mobile New in title row. Qualified-parent4857 raw preserved except2 LF sources. Final layer Vite2898/27.80s exit0 and actual226-file delivery7PASS/0skip/0retry25.154325s; keyboard/import/hit/search strict fixture and1280/short/320 images verified. Parent223 protected paths unchanged, master held, no actual publication. Actual C2 was subsequently published by sole CLI. Root real Chrome7 viewports/7 actions/search/keyboard/menu checks pass; UI ends15:50:04Z, fresh tuple closing15:51:48Z unchanged. Candidate failure and no-publication claim above retain their earlier scope. Human approval, second-device ACK and generation remain separate.",
       "tags": [
         "R-1026-05",
         "toolbar",
         "C2"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-29T14:00:18.539Z"
+      "last_seen": "2026-10-29T15:55:37.596Z"
     },
     {
       "id": "project-toolbar-build-missing-zod-20261029",
@@ -27474,6 +27474,36 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T14:53:13.897Z"
+    },
+    {
+      "id": "project-toolbar-private-acl-legacy-powershell-20261029",
+      "timestamp": "2026-10-29T14:32:40.460Z",
+      "error_message": "Get-Acl module autoload fails under legacy powershell.exe before private staging directory creation",
+      "file": ".local/project-toolbar/stage-durable.mjs",
+      "root_cause": "The script selected Windows PowerShell5 while this tool environment uses bundled PowerShell7 modules.",
+      "fix": "Preserve original helper/log/exit1 and verify beforemkdir/copy0/base unchanged. Read-only approved PS7 ACL succeeded; sole operator explicitly authorized one corrected run, pinning executable362a/helper6ed4. Single copy exit0 then independent289/5003 raw+ACL review passed; no global modulePath/permissions or actual operations.",
+      "tags": [
+        "R-1026-05",
+        "private-staging",
+        "metadata-environment"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:32:40.460Z"
+    },
+    {
+      "id": "r05-actual-receipt-progress-anchor-20261029",
+      "timestamp": "2026-10-29T15:55:58.021Z",
+      "error_message": "Actual receipt updater stopped because the expected R05 progress heading was absent",
+      "file": ".local/project-toolbar/update-actual-receipts.mjs",
+      "root_cause": "The helper used a paraphrased history heading instead of its exact existing text.",
+      "fix": "Retain the first created receipt, inspect the exact narrow heading, validate the existing receipt source and UI hash, then run the corrected update once. No product, sealed payload or runtime changes.",
+      "tags": [
+        "R-1026-05",
+        "documentation",
+        "metadata-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T15:55:58.021Z"
     }
   ]
 }

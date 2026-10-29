@@ -1,0 +1,554 @@
+{
+  "schemaVersion": 1,
+  "requirementId": "R-1026-05",
+  "kind": "bounded-actual-chrome-and-runtime-receipt",
+  "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf",
+  "createdAt": "2026-10-29T15:55:04.823Z",
+  "operatorPerformedDeployment": true,
+  "rootPerformedDeployment": false,
+  "runtimeExpected": {
+    "run": "42d0bd2f-aa57-415a-ab2a-0a6d04c0f933",
+    "api": "e91da7f826ee0ac2597ddc39667e32c142e0517b",
+    "schemaHead": 145,
+    "source": "209e91300e8a98e53734effd2cbf46a23de28acf",
+    "release": "6a5064426b3aa95c0fea8651b25cba1d65563dca650dfe8258fd5e9679b98f58",
+    "current": "89564af49bdae70b2947e18550cde902c21f6b6257be13abb019cfaf6c6f30d2"
+  },
+  "ui": {
+    "browser": {
+      "family": "Chrome",
+      "type": "extension",
+      "browserId": "3",
+      "tabId": "386373516"
+    },
+    "startedUtc": "2026-10-29T15:45:09.547Z",
+    "endedUtc": "2026-10-29T15:50:04.445Z",
+    "startedSGT": "2026-10-29T23:45:09.547+08:00",
+    "endedSGT": "2026-10-29T23:50:04.445+08:00",
+    "checks": [
+      {
+        "viewport": {
+          "height": 720,
+          "width": 1280
+        },
+        "actions": [
+          {
+            "label": "导入完整工程",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "消息",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "积分加油包",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "会员中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "查看积分余额",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "打开个人中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "新建",
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "overlaps": 0,
+        "pageHorizontalOverflow": false,
+        "searchWidth": 155.40000915527344
+      },
+      {
+        "viewport": {
+          "height": 720,
+          "width": 1220
+        },
+        "actions": [
+          {
+            "label": "导入完整工程",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "消息",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "积分加油包",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "会员中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "查看积分余额",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "打开个人中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "新建",
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "overlaps": 0,
+        "pageHorizontalOverflow": false,
+        "searchWidth": 155.40000915527344
+      },
+      {
+        "viewport": {
+          "height": 480,
+          "width": 1280
+        },
+        "actions": [
+          {
+            "label": "导入完整工程",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "消息",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "积分加油包",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "会员中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "查看积分余额",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "打开个人中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "新建",
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "overlaps": 0,
+        "pageHorizontalOverflow": false,
+        "searchWidth": 155.40000915527344
+      },
+      {
+        "viewport": {
+          "height": 900,
+          "width": 1440
+        },
+        "actions": [
+          {
+            "label": "导入完整工程",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "消息",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "积分加油包",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "会员中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "查看积分余额",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "打开个人中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "新建",
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "overlaps": 0,
+        "pageHorizontalOverflow": false,
+        "searchWidth": 155.40000915527344
+      },
+      {
+        "viewport": {
+          "height": 900,
+          "width": 1600
+        },
+        "actions": [
+          {
+            "label": "导入完整工程",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "消息",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "积分加油包",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "会员中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "查看积分余额",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "打开个人中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "新建",
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "overlaps": 0,
+        "pageHorizontalOverflow": false,
+        "searchWidth": 155.40000915527344
+      },
+      {
+        "viewport": {
+          "height": 720,
+          "width": 390
+        },
+        "actions": [
+          {
+            "label": "导入完整工程",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "消息",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "积分加油包",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "会员中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "查看积分余额",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "打开个人中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "新建",
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "overlaps": 0,
+        "pageHorizontalOverflow": false,
+        "searchWidth": 0
+      },
+      {
+        "viewport": {
+          "height": 600,
+          "width": 320
+        },
+        "actions": [
+          {
+            "label": "导入完整工程",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "消息",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "积分加油包",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "会员中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "查看积分余额",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "打开个人中心",
+            "visible": true,
+            "hit": true
+          },
+          {
+            "label": "新建",
+            "visible": true,
+            "hit": true
+          }
+        ],
+        "overlaps": 0,
+        "pageHorizontalOverflow": false,
+        "searchWidth": 0
+      }
+    ],
+    "keyboard": [
+      {
+        "expected": "收藏",
+        "selected": [
+          {
+            "text": "收藏",
+            "hit": true
+          }
+        ]
+      },
+      {
+        "expected": "故事",
+        "selected": [
+          {
+            "text": "故事",
+            "hit": true
+          }
+        ]
+      },
+      {
+        "expected": "图像",
+        "selected": [
+          {
+            "text": "图像",
+            "hit": true
+          }
+        ]
+      },
+      {
+        "expected": "视频",
+        "selected": [
+          {
+            "text": "视频",
+            "hit": true
+          }
+        ]
+      },
+      {
+        "expected": "声音",
+        "selected": [
+          {
+            "text": "声音",
+            "hit": true
+          }
+        ]
+      },
+      {
+        "expected": "已归档",
+        "selected": [
+          {
+            "text": "已归档",
+            "hit": true
+          }
+        ]
+      }
+    ],
+    "search": {
+      "at": "2026-10-29T15:46:57.007Z",
+      "headings": [
+        "没有找到匹配的项目"
+      ],
+      "projectCount": 0,
+      "query": "__orafo_toolbar_readonly_no_match_20261029__"
+    },
+    "personalMenu": {
+      "at": "2026-10-29T15:49:15.883Z",
+      "expanded": "true",
+      "hasPersonalNavigation": true
+    },
+    "capturedWarnErrors": [],
+    "restoredViewport": {
+      "height": 983,
+      "width": 2048
+    },
+    "screenshots": [
+      {
+        "path": "1280x720.jpg",
+        "bytes": 67615,
+        "sha256": "38a030fe6f0b8908a556693fd5ff602fc99368530e3e4f7764fb7d1a14f0dc41",
+        "format": "jpeg",
+        "width": 1275,
+        "height": 717
+      },
+      {
+        "path": "1220x720.jpg",
+        "bytes": 59438,
+        "sha256": "6b4c2aee9c7bf8b8b970d7b973131456f2e0d6b081bfb2f9014088272ccd0ddc",
+        "format": "jpeg",
+        "width": 1215,
+        "height": 717
+      },
+      {
+        "path": "1280x480.jpg",
+        "bytes": 43303,
+        "sha256": "685a487176508da0afc3220aded44f9166dd412751093c0e5758eb5406d77921",
+        "format": "jpeg",
+        "width": 1275,
+        "height": 478
+      },
+      {
+        "path": "1440x900.jpg",
+        "bytes": 83265,
+        "sha256": "0c0e78047d1b49048000633bfbbe7463b94250fc0eb8ff18e4991688d3bd6a0a",
+        "format": "jpeg",
+        "width": 1435,
+        "height": 897
+      },
+      {
+        "path": "1600x900.jpg",
+        "bytes": 80786,
+        "sha256": "4a20a9a852037dd4c21f13bbfdeeff023209dfbb6d61e339054cc07578b40386",
+        "format": "jpeg",
+        "width": 1595,
+        "height": 897
+      },
+      {
+        "path": "390x720.jpg",
+        "bytes": 29223,
+        "sha256": "7c23c9aba6f3853b2296183a04317fe8683728645ec908abc7c443b56d953e75",
+        "format": "jpeg",
+        "width": 386,
+        "height": 712
+      },
+      {
+        "path": "320x600.jpg",
+        "bytes": 22481,
+        "sha256": "0780e06c0e303dfd684f5561064256e3a226c5c0097ef34f9fb6402e6eee26ba",
+        "format": "jpeg",
+        "width": 315,
+        "height": 591
+      },
+      {
+        "path": "default-restored.jpg",
+        "bytes": 86653,
+        "sha256": "df20862d61c25325d7bba02752cebad09db1fef0b03ace2f208fb3ffeac50d17",
+        "format": "jpeg",
+        "width": 2043,
+        "height": 981
+      }
+    ],
+    "fullRecord": {
+      "localPath": ".local/project-toolbar/actual-chrome-c2-20261029/ui-observation.json",
+      "sha256": "9e0655755ab81181b5e851fdea622ac1a87ade2156c2d97d5eaaab91548a602d"
+    }
+  },
+  "runtimeIndependentEvidence": [
+    {
+      "localPath": ".local/project-toolbar/c2-managed-tuple-verification.json",
+      "sha256": "7e9b60430c8618cca9cca3cca7dbabdf158a24f45030fb13b440fa2bfcae435a",
+      "checks": 35,
+      "verifiedAt": "2026-10-29T15:50:11.138Z"
+    },
+    {
+      "localPath": ".local/project-toolbar/c2-post-ui-closing-proof.json",
+      "sha256": "1c7b7723969491812e331235b83b20e805b1d6e5ba4a6ba2c489727917f6e1bd",
+      "checks": 15,
+      "verifiedAt": "2026-10-29T15:51:48.371Z"
+    }
+  ],
+  "stability": {
+    "reportSha256": "75ccc589ab861b5201ae6a8193740baffd02b7a447d8075450e2e2fda545506b",
+    "reportedAt": "2026-10-29T15:45:52.861Z",
+    "samples": 14,
+    "warmupSeconds": 60.4212786,
+    "independentSeconds": 60.2690781,
+    "restarts": 0
+  },
+  "servedPayloads": {
+    "operatorHttpProofSha256": "ac235fa9ed888330b84d1c387ea74477238bf2b7d939b8f0680c97c1bba886db",
+    "files": 226,
+    "independentFileProofComparison": true,
+    "independentReviewerSentHttp": false
+  },
+  "catalog": {
+    "evidenceSource": "sole CLI maintainer report; not re-read by this root",
+    "command": "orafo api call get.runtime.script-setter.v2.catalog",
+    "exitCode": 0,
+    "ok": true,
+    "schemaVersion": 2,
+    "rawReceiptSha256": "787e806e9a2d8ff55356a822d8acdbce5986745ff7ffdf83cf193982c584e9de",
+    "existingAuthorizedSession": true,
+    "originalUserEditorTested": false
+  },
+  "boundaries": {
+    "oldTabsNavigatedOrRefreshed": 0,
+    "businessWritesClicked": 0,
+    "generationOrNewRun": 0,
+    "importDialogOrFileChooserOpened": 0,
+    "payments": 0,
+    "credentialReads": 0,
+    "serviceOrSqlOrPublish": 0,
+    "normalPageReadCacheOrAuthSyncNotClaimedZero": true,
+    "viewportReset": true,
+    "actualBalanceWasNotSynthetic": true,
+    "sourceAndIsolatedAndActualEvidenceSeparate": true,
+    "humanVisualApproval": false,
+    "secondComputerAck": false,
+    "paidGenerationTested": false,
+    "coldStartTestedByThisRoot": false,
+    "masterPushedByThisRoot": false,
+    "masterHoldStillRespected": true
+  }
+}

@@ -23,6 +23,9 @@ D此前atomic发布被non-FF拒、两个远端ref均未变，旧C0/C2/D证据保
 以下D与更早交接保持原时点。
 
 技术C2 e91da7f826ee0ac2597ddc39667e32c142e0517b 已由主root正常推送codex/integrate-writing-main-20261028并ls-remote精确回读；本次D只正常合固定df61的14份文档/投影回执，master仍待root最终正常atomic发布及回读，不重做或改动技术候选。运行最新已获12:02回执为actual82017 dirty/head145、364表/129账本，非本源集成或CLI所apply，原359门真拒0主站写；旧R3稳态后失败、报告仅历史，q窗/邀请已关闭撤回，恢复仅方案未授权reset，本轮收费0。
+2026-10-29 R05实际验收接续：10-29同号实际前进：soleCLI新C2 e91 clean/head145、source209e/release6a506/current895/HTML8db已实际发布；root真正Chrome 23:45–23:50 SGT七尺寸7操作hit/零重叠横溢，搜索清除、七tab键盘、侧栏/个人菜单Escape已验，warn/error[]。新run42d0独审35项及23:51:48 SGT末读15项通过、未漂移；本窗60.421+60.269秒/14样本/r0，不借旧R3。原editor未刷新、草稿保持，CLI正规现存会话catalog v2 GET成功另列，不冒q原tab或生成通过。用户视觉、另一机ACK及全业务/收费另验；本聊天masterhold保持，仅任务ref补回执。 UI原件9e065575、独审7e9b6043、末读1c7b7723；完整小回执deploy/frontend-overlays/R-1026-05-C2-project-toolbar-live-20261029.json。以下private-stage与此前运行记录均保来源时点，不冒现行未发布。
+
+2026-10-29 R05实际交付续收：C209e91300e8a98e53734effd2cbf46a23de28acf已正常taskref pub/exact读回交root→R16，本聊天master未推。获明确单次copy授权后durablebase新frontend-layer286payload/289总exit0，manifestfd2a/receiptc06e/intent3920；独审9540872d实际逐289及原5003后raw全核/零改/nlink1/父子私有ACL3trusted。首WinPS5失败beforemkdir copy0保原，固定PS7 362a/helper6ed4后获准一次执行0；0global权限/modulePath改动。只私有file-stage，publishedfalse/deploymentReadyfalse，0prepare/HTTP/API/bin/SQL/control/model。官方source仅opaque209，full4857不是官方front closure；future actualC2外门与发布归soleCLI。原source/binary/sql/support不改，详R05顶节。
 
 2026-10-29 R05最终窄层已验：仅projects2产品源，qualified父raw4857保4855/2LF，sourceffa660；实际2898模块27.80s与交付226/119assets的同7case绿25.154325s/0retry通过，原C2全7红/WIP长label差异保留。1280/短屏/320图已目视，用户视觉另评；保护223路径全原bytes/retention18，distb4009f/HTML8db/FINALb998/独审2ff。master hold不推，仅任务ref交source integrator/soleCLI，0actual/父源/WIP/服务/SQL/模型/账号/发布，R08旧包不改。
 

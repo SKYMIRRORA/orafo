@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T14:26:07.908Z",
+  "updatedAt": "2026-10-29T16:29:19.450Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2929,12 +2929,19 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/project-toolbar-c2-20261029",
       "handoff": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
-      "nextAction": "2026-10-29后继源码T：正常合原任务209e到S430441e4，保最新版BillingCenter支付未开通语义，只项目页class/CSS。新T type/build0，原短按钮名1280实败；仅e2e按paymentReady=false精确aria/DOM后，同208文件Tdist七尺寸7PASS/0retry/skip、21几何/截图与7账本0写/未知/pageError。原C2 overlay4857/4855保全与226包资格仅原时点，未用来冒T通过，不apply或覆盖C2。待root新任务ref回读及CLI最终diff/SUMMARY授权后续master，主站/用户认可/另一机ACK仍待；完整历史和旧nextAction保R05交接。",
-      "updatedAt": "2026-10-29T14:56:58.630Z",
+      "nextAction": "2026-10-29后继T源码正常合209e到S430441e4，保最新BillingCenter支付未开通语义；T type/build0，原短按钮名1280实败后仅精确false aria/DOM修测试，同新Tdist7PASS/0retry/skip。原C2 overlay4857/4855与226包资格另列。soleCLI本窗已实际发布C2 e91 clean/head145/source209e；root真Chrome七尺寸7操作hit/零重叠横溢/搜索清除/键盘及Escape通过，独审35+15与60.421+60.269秒/14/r0仅本窗。用户视觉、另一机ACK和专业收费/CAS仍待，0借q身份。仅任务ref补回执/master hold；source后继U独立交付不回灌C2、不apply146–152。完整原阶段与nextAction保R05交接/Git历史。",
+      "updatedAt": "2026-10-29T15:55:37.596Z",
       "requiredReceivers": [
         "current",
         "DESKTOP-N1GVQUH"
-      ]
+      ],
+      "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf",
+      "visibility": {
+        "required": true,
+        "evidence": "docs/handoffs/R-1026-05-ui-and-main-delivery.md",
+        "sourceCommit": "209e91300e8a98e53734effd2cbf46a23de28acf",
+        "observedAt": "2026-10-29T15:50:04.445Z"
+      }
     }
   ]
 }
