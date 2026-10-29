@@ -690,8 +690,12 @@ func (s *Service) streamRunEvents(w http.ResponseWriter, r *http.Request, runID 
 	}
 	flusher.Flush()
 	seq := after
-	ticker := time.NewTicker(700 * time.Millisecond)
-	defer ticker.Stop()
+	wake, cancelWake := s.Repo.SubscribeRunEvents(runID)
+	defer cancelWake()
+	// Safety poll covers missed notifies / listener reconnect gaps; writer-side
+	// pg_notify + in-process broker wake the loop immediately on new events.
+	fallback := time.NewTicker(5 * time.Second)
+	defer fallback.Stop()
 	heartbeat := time.NewTicker(15 * time.Second)
 	defer heartbeat.Stop()
 	for {
@@ -727,7 +731,8 @@ func (s *Service) streamRunEvents(w http.ResponseWriter, r *http.Request, runID 
 		select {
 		case <-r.Context().Done():
 			return
-		case <-ticker.C:
+		case <-wake:
+		case <-fallback.C:
 		case <-heartbeat.C:
 			if _, e := fmt.Fprint(w, ": heartbeat\n\n"); e != nil {
 				return
