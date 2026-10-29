@@ -24,7 +24,7 @@
 | F-015 | 校正审计理解：已有按岗位/任务/操作显示的执行矩阵。 | `creative-team-center` 依服务器 `available/availabilityReason` 呈现，runner对不可用policy拒派。本轮复核此既有实现，没有把它当新开发成果。[UI审计校正](../handoffs/R-1029-audit-ui-implementation.md)。 | 36岗目录齐全不等于36岗主站商业全验；完整专业跨岗、制作记忆与导演采用等沿原任务实际回执分别验，未自动升级。 |
 | F-016 | 真正补齐账号范围的模型偏好CAS与第二客户端读取。 | 恒空函数原是React SSR hydration快照，已按实际作用更名；跨设备偏好另接 `/account/preferences` 与 `144_account_composer_models.sql`。模型菜单主动初始化账号范围，明确保存/读取、revision CAS、失响只核原保存；旧客户端省略新字段保原值，空对象才明确清除。[UI回执](../handoffs/R-1029-audit-ui-implementation.md)。 | 已验第二客户端及真实PG，不冒另一实体机器已ACK。新SQL/API/Web须兼容发布；旧无归属global localStorage字节保留而不自动导入账号。 |
 | F-017 | 下载资源存档，不是一个缺失功能按钮。 | 四套图标作为资源库保留。没有用户选定其中一套替换当前系统，本轮不为消除“未使用”字样强行换皮。[UI审计校正](../handoffs/R-1029-audit-ui-implementation.md)。 | 没有宣称已换新图标，也不删除资源。未来明确的图标方案选择是独立视觉采用决定。 |
-| F-018 | 已新增真实画板分层关键帧动画竖切，品质范围保持明确。 | 专用工具读取服务端完整Design原版本/digest，逐层线性位置/旋转/透明度预览；冻结后明确execute，经实际固定Canvas/FFmpeg/FFprobe、quota→project→CAS发布未selected候选。真实HTTP/PG/MP4证明见[后端回执](../handoffs/R-1029-audit-layer-animation.md)；普通App三宽、播放器实际播放、失响/reload/换版保稿见[UI回执](../handoffs/R-1029-audit-layer-animation-ui.md)。 | 仅画板逐层动画，不冒角色骨骼或自动口型；UGC商业口型品质仍未验。新145迁移和实际运行包须发布。后到独审发现同步execute期间同页cancel被禁，及session generation/原图403边界，正按原红例补修复验；不能沿前三项UI绿色签新增组合完成。 |
+| F-018 | 已新增真实画板分层关键帧动画竖切，后到组合反例已修验。 | 专用工具读取服务端完整Design原版本/digest，逐层线性位置/旋转/透明度预览；冻结后明确execute，经实际固定Canvas/FFmpeg/FFprobe、quota→project→CAS发布未selected候选。真实HTTP/PG/MP4、取消与busy原ID重确认见[后端回执](../handoffs/R-1029-audit-layer-animation.md)。合后同一最终包普通App8/8通过：三宽/真实播放器、失响/reload/换版保稿、held执行中取消和晚到状态、viewer/404、原图403即时清除/明确重读、busy只准再次明确确认；原取消/403/busy首红保留，见[UI回执](../handoffs/R-1029-audit-layer-animation-ui.md)。 | 仅画板逐层动画，不冒角色骨骼或自动口型；UGC商业口型品质仍未验。新145迁移和实际固定运行包须兼容发布。来源阶段实际Canvas导出、浏览器合成媒体与用户作品品质分别记录，不把隔离绿色升级为主站商业全验。 |
 | F-019 | 千问文字独立通道和钥匙槽已接，不再借用MiniMax文字槽。 | 五款模型的目录、通道配置、钥匙保存/Reload及公开定版报价与F-002同一真实文字链对齐，按当前配置匹配对应模型；[供应商集成](../studio/provider-integrations.md)、[UI回执](../handoffs/R-1029-audit-ui-implementation.md)记录端点及实际控制。 | 有钥匙槽不代表鉴权或商业输出已验，缺配置模型仍不可派发。地区/账户与正式通道须匹配，真实供应商请求和主站部署另验。 |
 | F-020 | 保持原产品边界。 | 模型管理不展示或编辑单价金额；价目、报价与原确认仍沿现有独立入口。 | 不因本轮加适配器而把模型台变成价格管理台，缺价仍拒发。 |
 | F-021 | 保持模型台职责，补齐通道传输检查。 | 模型台资料编辑与通道钥匙检查分开；新增检查的真实含义见F-007。 | 不将“网络可达”升级为鉴权/收费/作品验收。 |
@@ -42,4 +42,6 @@
 
 各切片的原红例、实际测试命令、结果和仍未验部分，统一见[根交接](../handoffs/R-1029-01-fake-complete-development.md)、[双轨](../handoffs/R-1029-audit-dual-billing-implementation.md)、[顺序批次](../handoffs/R-1029-audit-sequential-batch-implementation.md)、[通道/偏好/付款UI](../handoffs/R-1029-audit-ui-implementation.md)、[独立决策](../handoffs/R-1029-audit-decisions-implementation.md)、[分层动画后端](../handoffs/R-1029-audit-layer-animation.md)、[分层动画普通页面](../handoffs/R-1029-audit-layer-animation-ui.md)。来源测试不拼成一个不存在的主站商业全链。
 
-根最终回执还须补全最终同包source、正式contracts/catalog与文档投影检查、Git主线交付/推送回读、实际兼容部署与另一实体接收。当前明确未关闭的是F-001的HTTP后自动failover、F-010真实支付外部渠道、真实供应商/商业作品品质，以及尚在新增组合复验中的动画取消/会话/原图失败边界。任何一项只有来源阶段绿色时，不把它升级成全部完成。
+合后决策2/2与动画8/8已在同一冻结最终包通过，决策dense样式32px首红和动画旧取消/403/busy首红均保留，10份相关生产源SHA前后不变，具体来源与时长见上述两份UI回执。它们是源码与隔离普通App证明，不代替实际主站和商业作品。
+
+根最终回执还须补全正式contracts/catalog与文档投影检查、Git主线交付/推送回读、实际兼容部署与另一实体接收。当前明确未关闭的是F-001的HTTP后自动failover、F-010真实支付外部渠道及真实供应商/商业作品品质。任何一项只有来源阶段绿色时，不把它升级成全部完成。

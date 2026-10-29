@@ -365860,6 +365860,9 @@
           },
           "404": {
             "description": "Original scoped identity not found"
+          },
+          "409": {
+            "description": "Original request conflicts, or animation_busy explicitly confirms the local slot refused this operation before it started; only that busy refusal permits a later explicit confirmation of the same prepared original"
           }
         },
         "security": [
@@ -366101,6 +366104,9 @@
           },
           "404": {
             "description": "Original scoped identity not found"
+          },
+          "409": {
+            "description": "Original request conflicts, or animation_busy explicitly confirms the local slot refused this operation before it started; only that busy refusal permits a later explicit confirmation of the same prepared original"
           }
         },
         "security": [
@@ -366231,6 +366237,9 @@
           },
           "404": {
             "description": "Original scoped identity not found"
+          },
+          "409": {
+            "description": "Original request conflicts, or animation_busy explicitly confirms the local slot refused this operation before it started; only that busy refusal permits a later explicit confirmation of the same prepared original"
           }
         },
         "security": [

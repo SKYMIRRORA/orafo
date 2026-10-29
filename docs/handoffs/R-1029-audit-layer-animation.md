@@ -57,4 +57,6 @@
 - 原会话注销后同账号再次登录，等待native lock的旧操作不能继承新会话。动画客户端捕获generation贯穿锁、HTTP与GET恢复；同一账号的新视图独立锁，旧完成回调不能重置新视图。原图换源先清空Canvas；仅同源原Asset URL可读取，失败可用“重新读取原图”。JSON-only/空proof与完整内部proof仍selected=true的发布请求均在SQL前拒绝，3项定向data边界通过。
 - 本地全局slot忙时，原任务尚未开始却卡在executing。专用HTTP409 `animation_busy` 证明未开始，客户端只为此明确拒绝在原journal锁内恢复prepared，并保留并发cancel标记；未知与网络失响不重发。客户端新增反例先红，修后动画12项/决策9项合21项通过。`TestLayerAnimationPGBusyRefusalKeepsOriginalPreparedUntilExplicitExecute` 实际PG核忙拒绝仍原prepared/digest、0素材/候选/文件，释放实际slot后单独明确execute同ID实际MP4，再GET同output，31.68s、包35.183s exit0。
 
+合后HTTP映射另由 `TestLayerAnimationBusyRefusalIsExplicitHTTPConflict` 实核409与精确 `animation_busy` code，0.01s、httpapi包5.217s exit0；不只在客户端fixture假设该状态。
+
 普通App旧v4另外真实复现取消禁用、原图403等待时仍见旧红帧，首红分别保存在 `.local/audit-layers-cancel-first-red/`、`.local/audit-layers-new-boundaries-old-v4/`。修后完整App新包三宽、只读/旧API、取消晚回执及原图权限回归由UI验收方写入 `R-1029-audit-layer-animation-ui.md`。此处仅记录已经实际完成的客户端/PG/HTTP边界，仍不冒共享部署。

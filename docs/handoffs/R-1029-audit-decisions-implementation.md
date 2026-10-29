@@ -48,6 +48,18 @@
 
 最新结算说明文案随 `.local/audit-decision-build-final` 完整类型/2880模块构建重验，完整App Chrome再次2/2通过，22.5秒；其证据在 `.local/audit-decisions-ui-final-v2`。后到分层动画同包为2883模块，另按对应交接验收，不用前述2880构建冒全部后到源码已验。
 
+## 最新主线合并后的补验
+
+合入10-29后到的dense模型表后，决策入口沿真实模型row中的名称按钮打开，不依赖已删除的卡片详情aria名称。第一轮完整App复验1通过/1失败、36.6秒、exit 1：新的模型表基础样式把工作台报价按钮压成32px，原44px断言实际报红，保留 `.local/audit-decisions-merged-final`。只在工作台作用域提高按钮、下拉与材料框样式优先级，保44px点击高度和216px材料框，没有放宽测试。
+
+另由 `ui_completion` 复核出同账号logout/login的generation ABA，补充“等原生锁期间换会话”和“POST失响后换会话不得用新会话发fallback GET”两个首红后绿单测；该代理报告决策库最终9/9通过。操作从调用时捕获generation，贯穿锁、每次HTTP与组件viewKey，未修改公共HTTP权限或旧辅助函数的收费边界。
+
+最终冻结 `.local/audit-merged-ui-final-v2` 为2884模块，Vite构建exit 0；本人独立完整类型检查exit 0。初次完整build曾因合后另一份专业artifact测试夹具缺required DTO字段中止，原错误保留；根补全实际字段后另报告完整build通过，不将先前Vite单项冒充当时类型已绿。10个相关生产源SHA保存在 `.local/audit-merged-ui-final-v2-source.json`，最终浏览器前后0变化。
+
+同一最终包完整App决策2/2通过，8.8秒、exit 0，证据 `.local/audit-decisions-merged-final-v2`。三宽保持无横向溢出及报价动作至少44px；准确上限确认后仅一次POST，失响、完整reload和手动读取均沿原Run/Attempt恢复，结构化答案及旧API404边界保持。1440输入与320原结果截图已亲自实看。动画在此同一包8/8通过，另见[对应回执](R-1029-audit-layer-animation-ui.md)；不混为真实供应商商业结果。
+
+合后模型管理组件4/4也由本人运行通过，29.5秒、exit 0，证据 `.local/audit-models-merged-final-msedge`，两宽传输检查截图实看。原pending字节与编辑锁、原保存回执且不重POST、两宽只有原三个GET的断言未减。首轮测试宿主缺Playwright预下载Chromium可执行文件，4项均未启动浏览器，保留 `.local/audit-models-merged-final`；后续使用本机已有Edge通道完成，没有下载安装或真实供应商请求。
+
 ## 当前边界与交付
 
 新 API/OpenAPI 投影、最终同包验证、集中需求/模块记录与 Git 交付由根集成人串行维护。尚无本轮共享部署、真实商用价格、真实供应商请求或商业答案品质验证；`DecisionEnabled` 默认off保持。该实现已从SDK推进为完整独立 Runtime 和普通页面，但实际主站是否具备此源、通道及价格须由原唯一维护方的 fresh 兼容窗口另核。
