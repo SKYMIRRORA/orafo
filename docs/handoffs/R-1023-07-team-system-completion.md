@@ -115,3 +115,11 @@
 先红后绿：域/桥初始2红、旧会话回调1红均留.local/empty-shot-draft；最终三个定向文件65/65、0skip。旧生产包实际empty-shot App在输入框disabled处红（virtual-app-red-selected）；新生产包6项全部通过，包括原完成证据5项和真实无镜头/无美工图工程的本机输入edit→立即reload→再edit/reload，精确空格/换行/Unicode保持、0虚构draft请求、真实script远端draft GET仍在、0写/未知URL/页面错/外跳。full Web5179/3原skip、完整类型与2893模块构建退出0。首个red命令因grep短语未命中而无tests，不算反例；真实选中后的红才作为App对照，原日志均留存。CI沿同config纳入新增第6例。
 
 已验证中间检查点72559c50902255eb156411e3f70453304e12fc0a已推任务分支并精确回读；它代表当时Source709及尚未关空项目缺口，不代表最终主线交付。当前最终源469102b8、最新D/E随后正常集成/回读再记。整包仍active，八域表未完成项不因本次窄修消失。
+
+## 冻结主线合包最终验收 2026-10-29T10:16:10.530Z
+
+实际集成分支codex/integrate-creative-team-complete-20261029，从精确main6e39facbcd828a86789220e1cbd03d0a44274c33正常合并本批Dfdf0b9e0a115a8e47e1f8ac833abe5d7717a7a30，产生当前合包源码C=ba351b9cb3df22ee3f9f3f7a19c8ae1df9ce3eb4。保Wave B/C节点轨迹、设定器诊断与episode.revise/script.recheck提醒；集中记录按stable ID/base保两方，四份投影由合后正文重生，原stages留本机。未直接将任务HEAD当主线覆盖。
+
+同一合包新跑：完整Web5196通过/3原skip，完整类型与2896模块生产构建退出0；该生产包普通App6项（原证据3宽、两项自述/原读取对照、空项目两次reload保稿）30.3秒通过，配方实际保存/reload与三宽18.1秒通过。0fixture写/未知URL/页面错/外跳边界保留，配方唯一保存按其原专用断言；不把目录GET的fixture ECONNREFUSED127.0.0.1:1当主站故障。backend Git树0de806049bdd80769fccc86026d5f850083fb254且CLI整个树逐Git对象仍同469102b8，原Go31/97/1opt-in skip与全build、CLI390/4原skip/845发现/独立包证据可归同一后端及CLI源，没有混用已变化代码的旧绿。
+
+功能、源输入与隔离验证已经可审；本批源码下一步正常atomic推GitHub master与任务ref、精确回读后登记D/E。云CI、另一实体ACK、主站新接口和真实商业品质均未冒通过。整包八域仍active，剩余开发及持续规则仍按上表。
