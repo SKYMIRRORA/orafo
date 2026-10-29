@@ -39,7 +39,7 @@ function planWithTasks(tasks: Array<{ id: string; recipe: string; generation?: n
 
 function professionalRead(taskId: string, generation = 2): ProfessionalArtifactRead {
   return {
-    artifact: { id: id(40), taskId, generation, runId: id(41), kind: "drama.role.result", contractPassed: true, disposition: "delivered" },
+    artifact: { id: id(40), taskId, generation, runId: id(41), kind: "drama.role.result", contractPassed: true, disposition: "delivered", checks: [], refs: [], report: null, sourceRevision: 1, createdAt: "2026-10-29T00:00:00Z" },
     report: {
       schemaVersion: 1,
       taskType: "professional.episode_writer",
