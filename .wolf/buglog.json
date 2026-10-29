@@ -8,7 +8,12 @@
       "file": "private main deployment control plan; V5 observer events",
       "root_cause": "A second old-supervisor cycle failure changed child identities after the static plan audit. Its cause is under investigation and is not asserted to match the first failure.",
       "fix": "The operator rejected the stale plan before stopping anything. Preserve both prior records; bind a new plan only to fresh complete PID/birth facts, keeping all binaries/source/environment/Web/124 SQL pins unchanged, then pure-validate and audit that exact diff before the unique cut. Runtime/fees/users/entities stayed unchanged; TTL/cache and worker observations are attributed separately. V6 actual boot/stability remain required.",
-      "tags": ["R-1026-02", "deployment", "fresh-identity", "supervisor"],
+      "tags": [
+        "R-1026-02",
+        "deployment",
+        "fresh-identity",
+        "supervisor"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:57:10.000Z"
     },
@@ -19,7 +24,11 @@
       "file": ".wolf/buglog.json; local merge helper",
       "root_cause": "The resolver used Node's default one MiB maxBuffer for an expanded buglog and the sequence did not stop on the nonzero native command.",
       "fix": "Preserve all original Git stages; reconstruct the earlier merge from its two valid parents and merge-base, then merge R07 by stable IDs with explicit simultaneous-edit rejection. Use32MiB and separate dependent commands. Both merges have zero simultaneous ID conflicts;1488 records retained before this entry. Rebuild generated projections, parse JSON, reject markers and validate plan before commit/push. No shared source or deployed artifact used the broken local merge.",
-      "tags": ["R-1026-02", "integration", "tooling"],
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "tooling"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:20:00.000Z"
     },
@@ -23150,6 +23159,51 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r02-static-startup-observer-unclosed-20261028",
+      "error_message": "First frozen static Stage B failed after the old Web stopped: process observer completion was unconfirmed and spawnPending.api remained non-null.",
+      "file": "scripts/lib/dev-runtime-supervisor.mjs",
+      "root_cause": "A startup observer exceeded the observation deadline without a confirmed completion. This is outside the narrowly allowed steady-state retry case; prior supervisor restarts have separately unproven causes.",
+      "fix": "Preserved failed state/lock/events unchanged. CLI certified the original native process and observer closure plus empty target ports, then explicitly recovered the same bytes in a new control directory/nonce. The later 60+60 second R2 result applies only to that window; the new 10-29 outage is unresolved and recorded separately.",
+      "tags": [
+        "R-1026-02",
+        "deployment",
+        "recovery"
+      ],
+      "timestamp": "2026-10-29T03:05:08.000Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:05:08.000Z"
+    },
+    {
+      "id": "r02-plain-text-is-not-canonical-script-20261028",
+      "error_message": "Frozen v1 ordinary text editing cannot create the typed four-block ScriptDocument required by the native adoption bridge.",
+      "file": "web/lib/orafo/structured-script-save.ts",
+      "root_cause": "New text nodes remain type=text. Multiline content is not a structural-script creation contract and the frozen UI has no structural conversion entry.",
+      "fix": "Prepared a wholly fictional full project ZIP through the existing archive contract and ran actual production graph/script validators. Main import and remapped canonical GET remain required before any paid run; no SQL conversion or implicit adoption.",
+      "tags": [
+        "R-1026-02",
+        "acceptance",
+        "prerequisite"
+      ],
+      "timestamp": "2026-10-29T03:05:08.000Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:05:08.000Z"
+    },
+    {
+      "id": "r02-integration-vitest-cache-wrapper-check-20261028",
+      "error_message": "Private integration wrapper exited1 after 4800 Web tests passed because an extra exact cacheDir assertion rejected Vitest5 child-cache derivation.",
+      "file": ".local/r1026-02-integration/final-validation-summary.json",
+      "root_cause": "The evidence wrapper assumed the resolved cache directory must equal the configured root rather than an owned child. Earlier type loading also lacked a nested dependency in this new worktree.",
+      "fix": "Retained the original nonzero wrapper and logs; a same-config zero-test probe independently proved the derived cache remains under the owned directory. Corrected only the new worktree dependency junction. Full tests belong to source2cf; later6e4 has separate complete typecheck and375 changed-domain tests.",
+      "tags": [
+        "R-1026-02",
+        "verification",
+        "tooling"
+      ],
+      "timestamp": "2026-10-29T03:05:08.000Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:05:08.000Z"
     }
   ]
 }

@@ -1635,3 +1635,7 @@ description: chronological action log per session, consolidated weekly
 | 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
 
 | 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
+
+| 2026-10-28T11:18:00Z | R02主站6d615/124+f680静态部署并独立稳定/保护核，隔离六工序一次采用/原ID恢复收口 | docs/handoffs/R-1026-02-main-acceptance.md | 原失败及锁保留后显式同字节新dir恢复；正式虚构ZIP前置已纯校验，Chrome文件访问等人类确认，本R02真实M3仍0，R25先串行零provider；source集成6e4保全部历史待最终push | 未统计 |
+
+| 2026-10-29T03:05:08Z | R02接续发现主站5173/8790拒连，暂停一切业务，CLI唯一核查恢复 | README/台账/入口/验收/plan | 旧发布与稳定记录限定历史；真实M3仍0、原费用批准不重问；离线Git收口继续 | 未统计 |
