@@ -1852,3 +1852,8 @@
 - `web/lib/orafo/run-diagnostics.ts` / `web/components/run-diagnostics.tsx` / `e2e/run-diagnostics.*` — Original-scope read-only diagnostic panel and production App regressions.
 - `backend/internal/data/account_controls.go` / `backend/migrations/143_account_controls.sql`、`web/lib/orafo/account-controls.ts` / `billing-plan-intent.ts` — Account-scoped preferences, original redemption digest receipts and monotonic reservation CAS; no automatic order or generation.
 - `backend/internal/data/platform_messages.go` / `web/lib/orafo/messages.ts`、`e2e/message-pagination.*` — Current-authorized keyset reads, bound search context and explicit loaded-ID read batches.
+
+
+## docs/handoffs/（2026-10-29 R15补记）
+
+- `R-1020-15-canvas-agent-wave2.md` — 已批准追加M3真实回执、主台刷新与原任务回读、188积分及旧340保护，Git与旧会话边界（约1600 tokens）

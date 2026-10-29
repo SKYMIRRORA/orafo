@@ -24810,6 +24810,37 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T16:23:28.795Z"
+    },
+    {
+      "id": "canvas-main-acceptance-local-utf8-helper-20261029",
+      "timestamp": "2026-10-29T02:46:48.220Z",
+      "error_message": "PowerShell5中文here-string管道给Node后锚点变为问号；带UTF8 BOM的本机JSON直接JSON.parse也失败",
+      "file": "本机忽略的R15文档/证据读取helper",
+      "root_cause": "Windows PowerShell5默认管道编码与UTF8 BOM文件，和Node直接解析假设不同；均在实际写入前断言/解析失败",
+      "fix": "文档helper写为UTF8文件再由Node执行；本机JSON读取显式去单个前导BOM后解析，原证据不改；未影响业务/服务/模型",
+      "tags": [
+        "R-1020-15",
+        "local-tooling",
+        "utf8",
+        "powershell"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T02:46:48.220Z"
+    },
+    {
+      "id": "canvas-acceptance-docs-index-20261029",
+      "timestamp": "2026-10-29T02:48:16.592Z",
+      "error_message": "docs:check initially reported the new R15 handoff as a broken target before staging",
+      "file": "docs/handoffs/R-1020-15-canvas-agent-wave2.md",
+      "root_cause": "The checker intentionally resolves Markdown targets from the Git index; the new file existed only in the worktree",
+      "fix": "Stage the explicit new handoff with the reviewed documentation allowlist, then rerun unchanged checker; zero broken targets. No checker or product guard changed.",
+      "tags": [
+        "R-1020-15",
+        "docs",
+        "git-index"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T02:48:16.592Z"
     }
   ]
 }

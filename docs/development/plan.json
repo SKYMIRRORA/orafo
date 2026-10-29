@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T16:25:07.652Z",
+  "updatedAt": "2026-10-29T02:46:48.220Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2746,6 +2746,18 @@
       "reviewBy": "2026-10-29T16:18:20.166Z",
       "nextAction": "源码与同C任务/交接已随D81bc8065实际atomic推master和任务分支并双ref精确回读。双计费库已正常保作者祖先、分类与helper，生产仍原就绪单通道；需原Run/quote/Meter/operation/调用预算/停用/unknown原回执合同接齐并独立验后才能连接策略。不得凭新目录、key或标签开启自动第二POST或追加费用。",
       "deliveryCommit": "81bc8065969bf4ea7c34a7bed489e75f76812e7a"
+    },
+    {
+      "id": "canvas-agent-main-acceptance",
+      "requirement": "R-1020-15",
+      "state": "active",
+      "owner": "Codex本轮验收与文档收口",
+      "machine": "DESKTOP-E66ZZ2F",
+      "branch": "refs/heads/codex/canvas-agent-acceptance-20261029",
+      "handoff": "docs/handoffs/R-1020-15-canvas-agent-wave2.md",
+      "nextAction": "真实回复/刷新/原任务只读回读已核，本轮0新调用。当前只补文档交付与真实Git回读；不再调用已用完的唯一补充M3，不接管CLI部署，不导入旧版会话。",
+      "updatedAt": "2026-10-29T02:46:48.220Z",
+      "reviewBy": "2026-10-30T02:00:00.000Z"
     }
   ]
 }
