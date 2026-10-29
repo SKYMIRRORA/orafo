@@ -210,17 +210,9 @@ export default function ModelManagement() {
     <header className="model-management-hero">
       <h1>模型管理</h1>
       {!draft && !opened && <>
-        <p className="model-management-count">{view ? <><strong>{catalog.length}</strong> 个模型</> : '正在读取模型资料'}</p>
-        <p className="model-management-lead">按供应商 → 类型 → 模型查看。资料启用、通道能力和计费模式分开显示。</p>
-        <p className="model-management-rule">启用只放开资料这一层的新发送。通道、单价和商业连通仍要各自就绪。停用会拦住新的发送。已经发出的任务、确认过的报价和未知结果仍按原 ID 查询和结算。密钥与地址不出现在本页。</p>
-        <div className="model-management-search">
-          <label>
-            <span>搜索模型</span>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="M10.5 10.5 14 14"/></svg>
-            <input id="model-management-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索名称、供应商、上游别名、端点或标签"/>
-          </label>
-          {query ? <button type="button" aria-label="清除搜索" onClick={() => setQuery('')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button> : <kbd>Ctrl K</kbd>}
-        </div>
+        <p className="model-management-count">{view ? <><strong>{catalog.length}</strong> 个模型</> : loading ? '正在读取模型资料…' : '模型资料待读取'}</p>
+        <p className="model-management-lead">按供应商、类型与接入状态查看；可改名称、说明、标签并开关启用。停用会拦住新的发送。</p>
+        <p className="model-management-rule">启用只放开资料这一层。通道、单价和商业连通仍要各自就绪。已发出任务与报价仍按原 ID 查询结算。密钥与地址不出现在本页。</p>
       </>}
     </header>
     {message && <p className="model-management-message" role="status">{message}</p>}
@@ -234,19 +226,33 @@ export default function ModelManagement() {
       <label className="model-management-toggle"><input type="checkbox" checked={draft.status === 1} disabled={editLocked} onChange={event => setDraft({ ...draft, status: event.target.checked ? 1 : 0 })}/>允许新的请求使用此模型</label>
       <div className="model-management-actions"><button type="submit" disabled={editLocked}>{busy ? '正在保存…' : '保存资料'}</button><button type="button" disabled={busy} onClick={() => setDraft(null)}>返回列表</button></div>
     </form> : opened ? <ModelDetail row={opened} desk={view!.desk} vendor={vendorName(opened.vendor)} vendorId={opened.vendor} locked={editLocked} missing={view?.missingMetadata ?? []} onBack={() => setOpenedId(null)} onEdit={() => { setOpenedId(null); setDraft(editableModel(opened)); }} onLinkMissing={row => { setOpenedId(null); setDraft(row); }}/> : <div className="model-management-square">
-      {!view ? <p role="status">{loading ? '正在读取模型资料…' : '可以刷新后重新读取模型资料。'}</p> : <div className="model-management-board">
+      {!view ? <div className="model-management-loading" role="status">
+        <div className="model-management-loading-pulse" aria-hidden="true"/>
+        <p>{loading ? '正在读取模型资料…' : '可以刷新后重新读取模型资料。'}</p>
+        {!loading && <button type="button" onClick={() => void reload()}>刷新资料</button>}
+      </div> : <div className="model-management-board">
         <aside aria-label="筛选模型">
           {wideFilters ? <div className="model-management-filters is-wide"><div className="model-management-filter-body">{filterPanel}</div></div> : <details className="model-management-filters"><summary><span>筛选</span>{filterCount > 0 && <small>{filterCount}</small>}</summary><div className="model-management-filter-body">{filterPanel}</div></details>}
         </aside>
         <div className="model-management-results">
           <div className="model-management-toolbar">
-            <p><strong>{narrowed.length}</strong> 个模型{narrowed.length !== catalog.length && <span> / {catalog.length}</span>}</p>
-            <div className="model-management-toolbar-actions">
-              {missingRows.length > 0 && <button type="button" className="model-management-missing-trigger" onClick={() => { setMissingOpen(true); setMissingQuery(''); }} disabled={busy}>
-                缺失模型{missingRows.length > 0 && <small>{missingRows.length}</small>}
-              </button>}
-              <button type="button" onClick={() => void openKeys()} disabled={busy}>通道钥匙</button>
-              <button type="button" onClick={() => void reload()} disabled={busy}>刷新资料</button>
+            <div className="model-management-search">
+              <label>
+                <span>搜索模型</span>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="M10.5 10.5 14 14"/></svg>
+                <input id="model-management-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="搜索名称、供应商、上游别名、端点或标签"/>
+              </label>
+              {query ? <button type="button" aria-label="清除搜索" onClick={() => setQuery('')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button> : <kbd>Ctrl K</kbd>}
+            </div>
+            <div className="model-management-toolbar-side">
+              <p className="model-management-toolbar-count"><strong>{narrowed.length}</strong> 个模型{narrowed.length !== catalog.length && <span> / {catalog.length}</span>}</p>
+              <div className="model-management-toolbar-actions">
+                {missingRows.length > 0 && <button type="button" className="model-management-missing-trigger" onClick={() => { setMissingOpen(true); setMissingQuery(''); }} disabled={busy}>
+                  缺失模型{missingRows.length > 0 && <small>{missingRows.length}</small>}
+                </button>}
+                <button type="button" onClick={() => void openKeys()} disabled={busy}>通道钥匙</button>
+                <button type="button" onClick={() => void reload()} disabled={busy || loading}>{loading ? '刷新中…' : '刷新资料'}</button>
+              </div>
             </div>
           </div>
           {catalog.length > 0 && <ul className="model-management-stats" aria-label="模型概览">
@@ -257,7 +263,7 @@ export default function ModelManagement() {
             {stats.dual > 0 && <li><span>双计费</span><strong>{stats.dual}</strong></li>}
             {stats.decision > 0 && <li><ModalityMark id="decision"/><span>决策</span><strong>{stats.decision}</strong></li>}
           </ul>}
-          {narrowed.length === 0 ? <div className="model-management-empty" role="status"><p>{catalog.length === 0 ? view.missingMetadata.length ? '当前还没有可显示的模型资料。可以为下方已有通道补充资料。' : '当前还没有可显示的模型资料，可以刷新后重新读取。' : emptyFilterMessage(filters,query,false)}</p>{filterCount > 0 && <button type="button" onClick={() => setFilters(OPEN_FILTERS)}>重置筛选</button>}</div> : <div className="model-management-groups">
+          {narrowed.length === 0 ? <div className="model-management-empty" role="status"><p>{catalog.length === 0 ? view.missingMetadata.length ? '当前还没有可显示的模型资料。可以为下方已有通道补充资料。' : '当前还没有可显示的模型资料，可以刷新后重新读取。' : emptyFilterMessage(filters,query,false)}</p>{(filterCount > 0 || query) && <div className="model-management-empty-actions">{filterCount > 0 && <button type="button" onClick={() => setFilters(OPEN_FILTERS)}>重置筛选</button>}{query && <button type="button" onClick={() => setQuery('')}>清除搜索</button>}</div>}</div> : <div className="model-management-groups">
             {groups.map(group => <section key={group.vendorId || 'unknown'} className="model-management-vendor" aria-label={group.vendorName}>
               <header className="model-management-vendor-head">
                 <span className={`model-management-mark${group.vendorId ? ` is-${group.vendorId}` : ''}`} aria-hidden="true">{group.vendorId ? <VendorMark id={group.vendorId}/> : '?'}</span>
@@ -321,29 +327,32 @@ function ModelCard({ row, vendor, vendorId, locked, onOpen, onEdit }: { row: Man
   const upstream = modelUpstreamAlias(row);
   const billing = billingLabel(row);
   const billKind = billingKind(row);
+  const statusNote = modelStateExplanation(row);
+  const material = row.syncOfficial ? '内置资料' : `第 ${row.revision ?? 0} 版`;
+  const secondaryBits = [
+    material,
+    endpoints.length ? listed(endpoints) : '',
+    channels.length ? listed(channels) : '',
+  ].filter(Boolean);
+  const secondaryTitle = [material, endpoints.join('、') || '', channels.join('、') || ''].filter(Boolean).join(' · ');
   return <li className={`model-management-card is-${state}${row.modality === 'decision' ? ' is-decision' : ''}`}>
     <button type="button" className="model-management-open" aria-label={`查看 ${row.name} 的详情`} onClick={onOpen}>
       <div className="model-management-card-head">
         <span className={`model-management-mark${vendorId ? ` is-${vendorId}` : ''}`} aria-hidden="true">{vendorId ? <VendorMark id={vendorId}/> : Array.from(row.name || '?')[0]}</span>
-        <div><h2 title={row.name}>{row.name}</h2><p title={vendor}>{vendor}{upstream && ` · ${upstream}`}</p></div>
+        <div>
+          <h2 title={row.name}>{row.name}</h2>
+          <p title={upstream ? `${vendor} · ${upstream}` : vendor}>{upstream || vendor}</p>
+        </div>
       </div>
       <p className="model-management-summary">{row.summary || '暂无说明'}</p>
-      {tags.length > 0 && <p className="model-management-tags"><span>标签</span><b title={tags.join('、')}>{tags.slice(0, 2).join('、')}</b>{tags.length > 2 && <small title={tags.slice(2).join('、')}>+{tags.length - 2}</small>}</p>}
-      <dl className="model-management-facts">
-        <div><dt>类型</dt><dd><ModalityMark id={row.modality}/>{MODALITY_LABEL[row.modality] ?? row.modality}</dd></div>
-        <div><dt>资料</dt><dd>{row.syncOfficial ? '内置资料' : `第 ${row.revision ?? 0} 版`}</dd></div>
-      </dl>
-      <dl className={channels.length > 0 ? 'model-management-meta' : 'model-management-meta is-single'}>
-        <div><dt>能力端点</dt><dd title={endpoints.join('、') || '未填写'}><b>{listed(endpoints)}</b></dd></div>
-        {channels.length > 0 && <div><dt>通道</dt><dd title={channels.join('、')}><b>{listed(channels)}</b></dd></div>}
-      </dl>
+      {tags.length > 0 && <ul className="model-management-taglist" aria-label="标签">{tags.slice(0, 3).map(tag => <li key={tag}>{tag}</li>)}{tags.length > 3 && <li className="is-more" title={tags.slice(3).join('、')}>+{tags.length - 3}</li>}</ul>}
+      <p className="model-management-secondary" title={secondaryTitle}>{secondaryBits.join(' · ')}</p>
     </button>
-    <button type="button" className="model-management-copy" aria-label="复制名称" title="复制名称" onClick={() => void navigator.clipboard.writeText(row.name).catch(() => undefined)}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg></button>
-    <p className="model-management-state-note" title={modelStateExplanation(row)}>{modelStateExplanation(row)}</p>
+    <button type="button" className="model-management-copy" aria-label="复制模型编号" title="复制模型编号" onClick={() => void navigator.clipboard.writeText(row.id).catch(() => undefined)}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9A1.5 1.5 0 0 0 3.5 10.5H5.5"/></svg></button>
     <div className="model-management-card-foot">
-      <span className="model-management-status"><i className={`model-management-dot is-${state}`}/>{STATE_LABEL[state]}</span>
+      <span className="model-management-status" title={statusNote}><i className={`model-management-dot is-${state}`} aria-hidden="true"/>{STATE_LABEL[state]}</span>
       {billing ? <span className={`model-management-billing is-${billKind}`}>{billing}</span> : null}
-      <button type="button" disabled={locked} onClick={onEdit}>编辑<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      <button type="button" className="model-management-edit" disabled={locked} onClick={onEdit}>编辑</button>
     </div>
   </li>;
 }
