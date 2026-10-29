@@ -24,10 +24,19 @@
 
 验证：find 6 项与 transfers 筛选断言通过，全 Web vitest 5225 通过/1 原 skip，web typecheck 绿。
 
+### 第三批（W05/W14 闭环＋W10 助手就绪，源码+测试通过）
+
+6. **W05 存储页待核对导入直达核对**：`readArchiveImportOperationById`（GET-only、严格回执校验、不编造文件信息）＋存储页每行「核对原操作」按钮，回显状态/预留/原项目；续传仍须工程菜单重选原 ZIP。
+7. **W14 本人反馈检索/折叠/继续读取**：后端 `/support/feedback?before=` keyset（created_at,id）游标＋`nextCursor`（openapi 同步，数据层 PG 分页/越界/隔离测试先红后绿：游标少返回一行反例已修）；前端 `filterSupportFeedback`＋折叠摘要＋「继续读取更早反馈」。
+8. **W10 估算价目 pin**：`billing-estimate.ts` 固定 `api-cost-2026-10-19` 快照与 25/2310/4970/12390，billing-center 接线待并行会话账单改动落库后补。
+
+验证：web typecheck 绿；support-feedback 18 项、billing-estimate、project-archive-import、transfers、script-editor-find 等定向测试通过；后端纯测试与 PG 定向（幂等/隔离/分页）通过；全 Web 5229 通过/1 原 skip/2 项失败归并行会话 skill-detail 文案改动（非本批引入，随其修复）。
+
 ### 下一项（按队列）
 
-- W05 待核对导入直达原操作核对；W10 约可生成数量按当前价目快照；W11 订单检索/分页/完整 ID；W14 本人反馈检索分页。
-- E09 十二项专用工具普通完整表单三宽矩阵（按项补验）；E05 片场键盘路径。
+- W10 页面接线（billing-center 并行改动落库后）、W11 订单检索/分页/完整 ID。
+- E05 片场键盘路径；E09 十二项专用工具普通完整表单三宽矩阵（按项补验）。
+- 并行会话 R-1029-05 页面交互缺口审计 135 条（P0 3/P1 57/P2 75）落地后并入队列逐条对齐。
 - 其余 P2 按审计表顺序，32 组总交接按原执行清单接续。
 
 ## 交付记录

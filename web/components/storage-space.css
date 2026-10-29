@@ -163,3 +163,7 @@
  .storage-space.account-card-surface .storage-file-row { padding-inline:4px; }
 }
 @media(max-width:650px){.storage-space{padding:24px 16px 40px}.storage-heading{flex-wrap:wrap}.storage-heading>div:last-child{gap:12px}.storage-capacity,.storage-files,.storage-uploads{padding:16px}.storage-numbers>div{padding:12px}.storage-numbers>div:last-child{border:1px solid var(--line,#ffffff11);padding-top:12px}.storage-file-toolbar{margin-top:0}.storage-file-columns{display:none}.storage-file-row{padding:16px 0}.storage-upload-heading{margin-top:0}.storage-upload-row{padding:12px}.storage-error{gap:8px;padding:12px}.storage-tabs{margin-top:24px}.storage-upload-actions{padding-left:0;flex-wrap:wrap}}
+/* R-1029-02 W05：待核对导入的直达只读核对行 */
+.storage-import-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start;margin-top:10px}
+.storage-import-row p{flex:1;min-width:220px;margin:0}
+.storage-import-row .storage-text-button{margin-left:auto;min-height:32px}

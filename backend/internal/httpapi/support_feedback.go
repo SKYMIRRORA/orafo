@@ -64,7 +64,12 @@ func (s *Server) registerSupportFeedback(r chi.Router) {
 	list := func(manage bool) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
 			p, _ := Principal(r)
-			out, err := s.Store.ListSupportFeedback(r.Context(), p, manage)
+			cursor, err := data.ParseSupportFeedbackCursor(r.URL.Query().Get("before"))
+			if err != nil {
+				fail(w, r, err)
+				return
+			}
+			out, err := s.Store.ListSupportFeedback(r.Context(), p, manage, cursor)
 			if err != nil {
 				fail(w, r, err)
 				return

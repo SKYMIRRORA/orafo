@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, OrafoApiError } from './http';
 import { ids } from './fixtures';
-import { createArchiveImportIntent, forgetArchiveImportIntent, importProjectArchive, isDefinitiveArchiveImportRefusal, readArchiveImportIntent, rememberArchiveImportIntent } from './project-archive-import';
+import { createArchiveImportIntent, forgetArchiveImportIntent, importProjectArchive, isDefinitiveArchiveImportRefusal, readArchiveImportIntent, readArchiveImportOperationById, rememberArchiveImportIntent } from './project-archive-import';
 
 const file = () => new File(['archive fixture bytes'], '粗剪.zip', { type: 'application/zip' });
 function storage() {
@@ -64,5 +64,22 @@ describe('editable project ZIP import', () => {
     expect(() => createArchiveImportIntent(file(), ' '.repeat(2))).toThrow('1–80');
     for (const status of [400, 401, 403, 409, 422]) expect(isDefinitiveArchiveImportRefusal(new OrafoApiError(status, { code: 'refused', message: '拒绝' }))).toBe(true);
     for (const status of [0, 408, 500]) expect(isDefinitiveArchiveImportRefusal(new OrafoApiError(status, { code: 'unknown', message: '未知' }))).toBe(false);
+  });
+
+  it('reads the original import operation from a storage row with GET only and never fabricates file metadata', async () => {
+    const operationId = ids.project, name = '原工程';
+    const request = vi.spyOn(api, 'request').mockResolvedValue({ operationId, name, state: 'awaiting_reconciliation', reservedBytes: 2048, projectId: null, branchId: null });
+    await expect(readArchiveImportOperationById(operationId, name)).resolves.toMatchObject({ operationId, name, state: 'awaiting_reconciliation', reservedBytes: 2048 });
+    expect(request).toHaveBeenCalledOnce();
+    expect(request.mock.calls[0][0]).toBe('GET');
+    expect(request.mock.calls[0][1]).toBe(`/projects/import-operations/${operationId}`);
+  });
+
+  it('refuses a mismatched or malformed import receipt and a committed row without a project', async () => {
+    const operationId = ids.project;
+    const request = vi.spyOn(api, 'request').mockResolvedValueOnce({ operationId, name: '别人', state: 'reserved', reservedBytes: 0 }).mockResolvedValueOnce({ operationId, name: '原工程', state: 'committed', reservedBytes: 0 });
+    await expect(readArchiveImportOperationById(operationId, '原工程')).rejects.toThrow('无法核对');
+    await expect(readArchiveImportOperationById(operationId, '原工程')).rejects.toThrow('无法核对');
+    expect(request).toHaveBeenCalledTimes(2);
   });
 });

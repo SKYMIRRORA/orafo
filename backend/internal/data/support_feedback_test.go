@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"encoding/base64"
 	"strings"
 	"sync"
 	"testing"
@@ -22,6 +23,75 @@ func TestSupportFeedbackValidation(t *testing.T) {
 		if _, err := normalizeSupportFeedback(next); errorCode(err) != "invalid_argument" {
 			t.Fatal("accepted invalid input", next, err)
 		}
+	}
+}
+
+func TestSupportFeedbackCursorRoundTrip(t *testing.T) {
+	at := time.Now().UTC().Truncate(time.Microsecond)
+	encoded := (&Store{}).encodeSupportFeedbackCursor(SupportFeedbackCursor{CreatedAt: at, ID: domain.ID()})
+	if encoded == "" {
+		t.Fatal("cursor not encoded")
+	}
+	decoded, err := ParseSupportFeedbackCursor(encoded)
+	if err != nil || !decoded.CreatedAt.Equal(at) {
+		t.Fatal(decoded, err)
+	}
+	if _, err := ParseSupportFeedbackCursor(""); err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"%%%", strings.Repeat("a", 300), base64.RawURLEncoding.EncodeToString([]byte("nope")), base64.RawURLEncoding.EncodeToString([]byte(at.Format(time.RFC3339Nano) + "|bad-id"))} {
+		if _, err := ParseSupportFeedbackCursor(bad); errorCode(err) != "invalid_argument" {
+			t.Fatal("accepted bad cursor", bad, err)
+		}
+	}
+}
+
+func TestSupportFeedbackPaginationIsStableAndScoped(t *testing.T) {
+	s, p, project := fixture(t)
+	ctx := context.Background()
+	base := time.Now().UTC().Add(-2 * time.Hour)
+	for i := 0; i < 105; i++ {
+		input := SupportFeedbackInput{RequestID: domain.ID(), Category: "bug", Title: "分页反馈", Body: "第" + string(rune('一'+i%10)) + "条", ProjectID: project.ID}
+		if _, created, err := s.CreateSupportFeedback(ctx, p, input, base.Add(time.Duration(i)*time.Millisecond)); err != nil || !created {
+			t.Fatal("insert", i, err)
+		}
+	}
+	first, err := s.ListSupportFeedback(ctx, p, false, SupportFeedbackCursor{})
+	if err != nil || len(first.Items) != 100 || !first.Truncated || first.NextCursor == "" {
+		t.Fatal("first page", len(first.Items), first.Truncated, first.NextCursor, err)
+	}
+	cursor, err := ParseSupportFeedbackCursor(first.NextCursor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := s.ListSupportFeedback(ctx, p, false, cursor)
+	if err != nil || len(second.Items) != 5 || second.Truncated || second.NextCursor != "" {
+		t.Fatal("second page", len(second.Items), second.Truncated, second.NextCursor, err)
+	}
+	seen := map[string]bool{}
+	for _, page := range [][]SupportFeedback{first.Items, second.Items} {
+		for _, item := range page {
+			if seen[item.ID] {
+				t.Fatal("duplicate across pages", item.ID)
+			}
+			seen[item.ID] = true
+		}
+	}
+	if len(seen) != 105 {
+		t.Fatal("pages missed rows", len(seen))
+	}
+	// The cursor is opaque; another member's list still applies their own scope.
+	strangerID := domain.ID()
+	if _, err = s.Pool.Exec(ctx, `INSERT INTO users(id,name,password_hash) VALUES($1,'another2','unused')`, strangerID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = s.Pool.Exec(ctx, `INSERT INTO memberships(id,workspace_id,user_id,role) VALUES($1,$2,$3,'viewer')`, domain.ID(), p.WorkspaceID, strangerID); err != nil {
+		t.Fatal(err)
+	}
+	stranger := Principal{UserID: strangerID, WorkspaceID: p.WorkspaceID, Role: "viewer"}
+	stale, err := s.ListSupportFeedback(ctx, stranger, false, cursor)
+	if err != nil || len(stale.Items) != 0 {
+		t.Fatal("cursor leaked another member's rows", stale, err)
 	}
 }
 
@@ -47,7 +117,7 @@ func TestSupportFeedbackPGIdempotencyIsolationAndRevocation(t *testing.T) {
 	if err != nil || recovered != original {
 		t.Fatal(recovered, err)
 	}
-	list, err := s.ListSupportFeedback(ctx, p, false)
+	list, err := s.ListSupportFeedback(ctx, p, false, SupportFeedbackCursor{})
 	if err != nil || len(list.Items) != 1 || list.Truncated {
 		t.Fatal(list, err)
 	}
@@ -79,10 +149,10 @@ func TestSupportFeedbackPGIdempotencyIsolationAndRevocation(t *testing.T) {
 	if _, err = s.RecoverSupportFeedback(ctx, stranger, input.RequestID); errorCode(err) != "not_found" {
 		t.Fatal("cross-member leak", err)
 	}
-	if _, err = s.ListSupportFeedback(ctx, stranger, true); errorCode(err) != "forbidden" {
+	if _, err = s.ListSupportFeedback(ctx, stranger, true, SupportFeedbackCursor{}); errorCode(err) != "forbidden" {
 		t.Fatal("spoofed owner", err)
 	}
-	strangerList, err := s.ListSupportFeedback(ctx, stranger, false)
+	strangerList, err := s.ListSupportFeedback(ctx, stranger, false, SupportFeedbackCursor{})
 	if err != nil || len(strangerList.Items) != 0 {
 		t.Fatal("cross-member list", strangerList, err)
 	}
@@ -90,7 +160,7 @@ func TestSupportFeedbackPGIdempotencyIsolationAndRevocation(t *testing.T) {
 	if err != nil || !created || strangerReceipt.ID == original.ID {
 		t.Fatal("requestId must be member scoped", strangerReceipt, err)
 	}
-	ownerList, err := s.ListSupportFeedback(ctx, p, true)
+	ownerList, err := s.ListSupportFeedback(ctx, p, true, SupportFeedbackCursor{})
 	if err != nil || len(ownerList.Items) != 2 {
 		t.Fatal("owner list", ownerList, err)
 	}
