@@ -23,6 +23,10 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 ### 清单
 
+- 2026-10-29，R-1026-02最新11:32Z：人类说明忘记原密码，唯一安全窗已精确关闭，0accept/新q会话/reset；c836邀请经实际954/head140正规DELETE+GET revoked/qfalse。旧R2已failed、8cb稳定仅历史，5173暂无服务由唯一CLI恢复。身份与专业配置阻点不冒模型失败；普通owner非developer/无专业定义不能替完整链，不免密/SQL加人/升权/改默认，原6/25/4096/7800有效不重问，M3/采用仍0。
+
+- 2026-10-29，R-1026-02接续：CF邀请existing兼容已由唯一CLI部署，new/省略/注册仍守旧门；原124/head140和数据保持。V8首轮稳定后失败留证，新R2仅本窗60+60/14样本通过，不报全历史零重启。唯一v3 run47190已到隐藏credential_prompt，11:00Z前后仍等人类输入，0新q会话/定义/M3/费用/采用；首writer完整RoleResult/真实读取/配置/账本须停根与R07共审。原6/25/4096/7800不扩大，不重复start、不取密码/Cookie，不将Git未来845目录/141+或完整短剧离线稿冒已部署和商业验收。
+
 - 2026-10-29，R-1026-02兼容与恢复：explicit existing邀请沿正常登录原凭据门，new/省略/注册不放宽，原密码与身份不重置；cfcb67c9隔离验证不冒已部署。主站新异常由唯一CLI恢复，保R09实际49f静态、原数据与失败证据，fresh plan不用1ff/e345，0模型阶段不盲重邀/accept。
 
 - 2026-10-29，R-1026-02接续：R25主站零模型链及QA owner正规导入完成，不冒商业验收；q正常邀请/新会话须核editor及developer真，私有目录与原子仅新建守住旧会话，密码仅人类可见安全框输入。原d004配置/工程与原Run费用保留，原6/25/4096/7800不扩大，真实模型/采用仍待。

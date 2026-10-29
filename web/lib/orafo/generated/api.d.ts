@@ -8933,7 +8933,7 @@ export interface paths {
         };
         /**
          * List masked channel API key slots (explicit developer session only)
-         * @description Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. Connectivity tests stay off the model desk.
+         * @description Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. The dedicated channel transport-check route performs TCP/TLS only, never provider authentication or generation.
          */
         get: {
             parameters: {
@@ -8973,7 +8973,7 @@ export interface paths {
         };
         /**
          * Update channel API keys in backend/.env.local and process env (explicit developer session only)
-         * @description Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. Connectivity tests stay off the model desk.
+         * @description Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. The dedicated channel transport-check route performs TCP/TLS only, never provider authentication or generation.
          */
         put: {
             parameters: {
@@ -9017,6 +9017,67 @@ export interface paths {
                 };
             };
         };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/developer/models/channels/{channelID}/transport-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check configured channel TCP/TLS reachability without HTTP or credentials
+         * @description Developer browser session required. No provider request, authentication check, generation or billing. Network reachability does not prove model readiness.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    channelID: "text" | "image" | "video" | "tts" | "asr" | "audio-minimax" | "qwen-image" | "decision";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Transport-only result */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            channel: string;
+                            checkedAt: string;
+                            message: string;
+                            status: string;
+                            verification: string;
+                        };
+                    };
+                };
+                /** @description Unknown channel or unsupported query */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Developer authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -9578,7 +9639,14 @@ export interface paths {
                         /** Format: password */
                         password: string;
                         token: string;
-                    };
+                    } & ({
+                        /** @constant */
+                        accountMode: "existing";
+                    } | {
+                        /** @constant */
+                        accountMode?: "new";
+                        password?: string;
+                    });
                 };
             };
             responses: {
@@ -10215,6 +10283,64 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["Error"];
                     };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/layer-animations/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read actual fixed local layer-animation runtime availability */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped local animation receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            available: boolean;
+                            engine: string;
+                            execution: string;
+                            limits: {
+                                [key: string]: unknown;
+                            };
+                            reason: string;
+                        };
+                    };
+                };
+                /** @description Current project/workspace authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original scoped identity not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -21198,6 +21324,400 @@ export interface paths {
                     content?: never;
                 };
                 /** @description Original source, draft, checks, method or graph changed */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/layer-animation-designs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read current design layer documents with server-computed complete revision digests */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped local animation receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            designs: {
+                                available: boolean;
+                                digest?: string;
+                                document?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1"] | null;
+                                entityId: string;
+                                reason: string;
+                                /** Format: int64 */
+                                revision: number;
+                                title: string;
+                            }[];
+                        };
+                    };
+                };
+                /** @description Current project/workspace authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original scoped identity not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/layer-animations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare one immutable local animation operation without rendering
+         * @description Deterministic local layer animation only, no model/provider request. Fresh editor authority, original operation ID, design revision/digest, original asset hashes and fixed runtime profile are required. Prepare records immutable input. Execute consumes prepared state at most once. Unknown only recovers original output; no automatic re-render. Published Take is an unselected candidate; original design and manual CAS adoption remain separate.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        branchId: string;
+                        designDigest: string;
+                        designEntityId: string;
+                        /** Format: int64 */
+                        designRevision: number;
+                        /** Format: int64 */
+                        durationTick: number;
+                        /** Format: int64 */
+                        fps: number;
+                        operationId: string;
+                        /** Format: int64 */
+                        schemaVersion: number;
+                        tracks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationTrackV1"][] | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Original scoped local animation receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            actorId: string;
+                            branchId: string;
+                            digest: string;
+                            error?: string;
+                            id: string;
+                            output?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"] | null;
+                            projectId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            spec: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"];
+                            state: string;
+                            workspaceId: string;
+                        };
+                    };
+                };
+                /** @description Current project/workspace authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original scoped identity not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original request conflicts, or animation_busy explicitly confirms the local slot refused this operation before it started; only that busy refusal permits a later explicit confirmation of the same prepared original */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/layer-animations/{operationID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recover only the original local animation operation */
+        get: {
+            parameters: {
+                query: {
+                    branchId: string;
+                };
+                header?: never;
+                path: {
+                    projectID: string;
+                    operationID: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Original scoped local animation receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            actorId: string;
+                            branchId: string;
+                            digest: string;
+                            error?: string;
+                            id: string;
+                            output?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"] | null;
+                            projectId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            spec: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"];
+                            state: string;
+                            workspaceId: string;
+                        };
+                    };
+                };
+                /** @description Current project/workspace authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original scoped identity not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/layer-animations/{operationID}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel an original prepared/running local animation
+         * @description Deterministic local layer animation only, no model/provider request. Fresh editor authority, original operation ID, design revision/digest, original asset hashes and fixed runtime profile are required. Prepare records immutable input. Execute consumes prepared state at most once. Unknown only recovers original output; no automatic re-render. Published Take is an unselected candidate; original design and manual CAS adoption remain separate.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    operationID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        branchId: string;
+                        expectedDigest?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Original scoped local animation receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            actorId: string;
+                            branchId: string;
+                            digest: string;
+                            error?: string;
+                            id: string;
+                            output?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"] | null;
+                            projectId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            spec: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"];
+                            state: string;
+                            workspaceId: string;
+                        };
+                    };
+                };
+                /** @description Current project/workspace authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original scoped identity not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original request conflicts, or animation_busy explicitly confirms the local slot refused this operation before it started; only that busy refusal permits a later explicit confirmation of the same prepared original */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/projects/{projectID}/layer-animations/{operationID}/execute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Execute the original prepared animation once
+         * @description Deterministic local layer animation only, no model/provider request. Fresh editor authority, original operation ID, design revision/digest, original asset hashes and fixed runtime profile are required. Prepare records immutable input. Execute consumes prepared state at most once. Unknown only recovers original output; no automatic re-render. Published Take is an unselected candidate; original design and manual CAS adoption remain separate.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectID: string;
+                    operationID: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        branchId: string;
+                        expectedDigest: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Original scoped local animation receipt */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            actorId: string;
+                            branchId: string;
+                            digest: string;
+                            error?: string;
+                            id: string;
+                            output?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"] | null;
+                            projectId: string;
+                            /** Format: int64 */
+                            schemaVersion: number;
+                            spec: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"];
+                            state: string;
+                            workspaceId: string;
+                        };
+                    };
+                };
+                /** @description Current project/workspace authority required */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original scoped identity not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Original request conflicts, or animation_busy explicitly confirms the local slot refused this operation before it started; only that busy refusal permits a later explicit confirmation of the same prepared original */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -46041,6 +46561,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/runtime/decision-quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Quote an explicit standalone SystemOne decision under current project authority; never auto-enable existing agent or Council requests */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DecisionRuntimeQuoteRequest"];
+                };
+            };
+            responses: {
+                /** @description Explicit versioned quote only; no Run, provider request or reservation. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DecisionRuntimeQuote"];
+                    };
+                };
+                /** @description Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities. */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+                /** @description Current identity, model, explicit tariff or configuration unavailable. Preserve original request identities. RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RuntimeCoreError"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/runtime/developer-agent-media/v1/admit": {
         parameters: {
             query?: never;
@@ -58155,13 +58769,17 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Read durable run events after an optional sequence cursor */
+        /** Read durable run events after an optional sequence cursor; Accept text/event-stream (or stream=1) keeps a continuous SSE connection woken by writer-side notify with Last-Event-ID/after */
         get: {
             parameters: {
                 query?: {
                     after?: number;
+                    stream?: "1";
                 };
-                header?: never;
+                header?: {
+                    /** @description Exact nonnegative event seq; takes precedence over after for SSE resume */
+                    "Last-Event-ID"?: number;
+                };
                 path: {
                     runID: string;
                 };
@@ -58180,6 +58798,8 @@ export interface paths {
                             after: number;
                             events: components["schemas"]["RuntimeEvent"][];
                         };
+                        /** @description SSE runtime events: id=seq, event=runtime|done, data=RuntimeEvent JSON; heartbeats are comment lines */
+                        "text/event-stream": string;
                     };
                 };
                 /** @description The current session is unavailable. */
@@ -63553,6 +64173,11 @@ export interface components {
             appearance: "dark" | "light";
             budgetEnabled: boolean;
             budgetThreshold: number;
+            composerModels?: {
+                audio?: string;
+                image?: string;
+                video?: string;
+            };
             /** @enum {string} */
             generation: "manual" | "automatic";
             pluginIds: string[];
@@ -63569,6 +64194,11 @@ export interface components {
             appearance: "dark" | "light";
             budgetEnabled: boolean;
             budgetThreshold: number;
+            composerModels?: {
+                audio?: string;
+                image?: string;
+                video?: string;
+            };
             /** @enum {string} */
             generation: "manual" | "automatic";
             pluginIds: string[];
@@ -63621,6 +64251,7 @@ export interface components {
             branchId?: string;
             budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
             contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
+            decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"] | null;
             expectedBriefDigest?: string;
             expectedReferenceModel?: string;
             goal: string;
@@ -71317,6 +71948,29 @@ export interface components {
                                     id: string;
                                     type: string;
                                 }[] | null;
+                            } | null;
+                            decision?: {
+                                answers: {
+                                    [key: string]: {
+                                        choice?: string;
+                                        confidence?: number;
+                                        legend?: {
+                                            [key: string]: string;
+                                        } | null;
+                                        noul?: number;
+                                        probabilities?: {
+                                            [key: string]: number;
+                                        } | null;
+                                        score?: number;
+                                        type: string;
+                                    };
+                                } | null;
+                                /** Format: int64 */
+                                input_tokens: number;
+                                latency_ms: number;
+                                model: string;
+                                request_id: string;
+                                usage_reported: boolean;
                             } | null;
                             execution?: {
                                 dispatchState: string;
@@ -81948,6 +82602,46 @@ export interface components {
             /** @enum {integer} */
             targetFps?: 30 | 60;
         };
+        DecisionRuntimeInput: {
+            configurationId: string;
+            questions: {
+                [key: string]: components["schemas"]["DecisionRuntimeQuestion"];
+            };
+            quoteCredits: number;
+            state: components["schemas"]["RuntimeCoreJSONValue"];
+        };
+        DecisionRuntimeQuestion: {
+            criteria?: components["schemas"]["RuntimeCoreJSONValue"];
+            instructions?: string;
+            /** @enum {string} */
+            type: "choice" | "noul" | "score";
+        } & (unknown & unknown);
+        DecisionRuntimeQuote: {
+            configurationId: string;
+            /** Format: int64 */
+            credits: number;
+            /** Format: int64 */
+            inputCreditsPerMillion: number;
+            /** Format: int64 */
+            inputTokenBound: number;
+            model: string;
+            version: string;
+        };
+        DecisionRuntimeQuoteInput: {
+            configurationId?: string;
+            questions: {
+                [key: string]: components["schemas"]["DecisionRuntimeQuestion"];
+            };
+            quoteCredits?: number;
+            state: components["schemas"]["RuntimeCoreJSONValue"];
+        };
+        DecisionRuntimeQuoteRequest: {
+            /** Format: uuid */
+            branchId?: string;
+            input: components["schemas"]["DecisionRuntimeQuoteInput"];
+            /** Format: uuid */
+            projectId: string;
+        };
         DeletePersonalMemory: {
             expectedRevision: number;
             /** Format: uuid */
@@ -86085,12 +86779,14 @@ export interface components {
             revision: number;
             target: components["schemas"]["SpeechRevisionTarget"];
         };
-        /** @description Only ordinary same-card 2–4 image calls with complete original child IDs; items differ only by id/sessionId. Singles and specialized profiles keep their original routes. Closed JSON preserves field presence/null semantics in the digest (null item fields are rejected); no arbitrary prompt/map, private binding or parent Run. Digest is SHA-256 of recursively UTF-16-key-sorted JSON with ordered arrays, JSON.stringify strings (literal HTML/U+2028/U+2029) and safe integers only. Duplicate keys and trailing values are invalid. The full expected quote including ordered lines must match actual frozen route and request. */
+        /** @description Only ordinary same-card 2–4 image calls with complete original child IDs; items differ only by id/sessionId. Singles and specialized profiles keep their original routes. Closed JSON preserves field presence/null semantics in the digest (null item fields are rejected); no arbitrary prompt/map, private binding or parent Run. Digest is SHA-256 of recursively UTF-16-key-sorted JSON with ordered arrays, JSON.stringify strings (literal HTML/U+2028/U+2029) and safe integers only. Duplicate keys and trailing values are invalid. The full expected quote including ordered lines must match actual frozen route and request. Optional executionPolicy=sequential-v1 fixes original child order: each predecessor must finish successfully with its original settled credit hold before another provider call. Failure, unknown, pause, cancellation or revocation stops never-dispatched tails. Omission preserves legacy concurrent scheduling; policy presence is included in the exact request digest. No unlimited loop or automatic retry. */
         ImageBatchCreateRequest: {
             /** Format: uuid */
             batchId: string;
             /** Format: uuid */
             branchId: string;
+            /** @enum {string} */
+            executionPolicy?: "sequential-v1";
             expectedQuote: components["schemas"]["ImageBatchQuote"];
             items: components["schemas"]["ImageBatchItemRequest"][];
             /** Format: uuid */
@@ -94540,6 +95236,29 @@ export interface components {
                         id: string;
                         type: string;
                     }[] | null;
+                } | null;
+                decision?: {
+                    answers: {
+                        [key: string]: {
+                            choice?: string;
+                            confidence?: number;
+                            legend?: {
+                                [key: string]: string;
+                            } | null;
+                            noul?: number;
+                            probabilities?: {
+                                [key: string]: number;
+                            } | null;
+                            score?: number;
+                            type: string;
+                        };
+                    } | null;
+                    /** Format: int64 */
+                    input_tokens: number;
+                    latency_ms: number;
+                    model: string;
+                    request_id: string;
+                    usage_reported: boolean;
                 } | null;
                 execution?: {
                     dispatchState: string;
@@ -105436,6 +106155,32 @@ export interface components {
                 } | null;
                 /** Format: date-time */
                 createdAt: string;
+                decision?: {
+                    configurationId: string;
+                    questions: {
+                        [key: string]: {
+                            criteria?: unknown;
+                            instructions?: string;
+                            type: string;
+                        };
+                    } | null;
+                    /** Format: int64 */
+                    quoteCredits: number;
+                    state: {
+                        [key: string]: unknown;
+                    };
+                } | null;
+                decisionQuote?: {
+                    configurationId: string;
+                    /** Format: int64 */
+                    credits: number;
+                    /** Format: int64 */
+                    inputCreditsPerMillion: number;
+                    /** Format: int64 */
+                    inputTokenBound: number;
+                    model: string;
+                    version: string;
+                } | null;
                 displayGoal?: string;
                 displayTitle?: string;
                 expectedBriefDigest?: string;
@@ -106115,9 +106860,11 @@ export interface components {
                 id: string;
                 imageBatch?: {
                     batchId: string;
+                    executionPolicy?: string;
                     operationId: string;
                     /** Format: int64 */
                     ordinal: number;
+                    previousRunIds?: string[] | null;
                     quote: Record<string, never>;
                     requestDigest: string;
                     routeConfigurationId: string;
@@ -110041,6 +110788,29 @@ export interface components {
                             id: string;
                             type: string;
                         }[] | null;
+                    } | null;
+                    decision?: {
+                        answers: {
+                            [key: string]: {
+                                choice?: string;
+                                confidence?: number;
+                                legend?: {
+                                    [key: string]: string;
+                                } | null;
+                                noul?: number;
+                                probabilities?: {
+                                    [key: string]: number;
+                                } | null;
+                                score?: number;
+                                type: string;
+                            };
+                        } | null;
+                        /** Format: int64 */
+                        input_tokens: number;
+                        latency_ms: number;
+                        model: string;
+                        request_id: string;
+                        usage_reported: boolean;
                     } | null;
                     execution?: {
                         dispatchState: string;
@@ -115938,6 +116708,7 @@ export interface components {
             ready: boolean;
             recordedOn: string;
             summary: string;
+            verification?: string;
             wait: string;
         };
         RuntimeCatalogVendor: {
@@ -116582,6 +117353,44 @@ export interface components {
             tools: boolean;
             verification: string;
         };
+        RuntimeCoreReadGatewayDecisionAnswer: {
+            choice?: string;
+            confidence?: number;
+            legend?: {
+                [key: string]: string;
+            } | null;
+            noul?: number;
+            probabilities?: {
+                [key: string]: number;
+            } | null;
+            score?: number;
+            type: string;
+        };
+        RuntimeCoreReadGatewayDecisionQuestion: {
+            criteria?: components["schemas"]["RuntimeCoreJSONValue"];
+            instructions?: string;
+            type: string;
+        };
+        RuntimeCoreReadGatewayDecisionResult: {
+            answers: {
+                [key: string]: components["schemas"]["RuntimeCoreReadGatewayDecisionAnswer"];
+            } | null;
+            /** Format: int64 */
+            input_tokens: number;
+            latency_ms: number;
+            model: string;
+            request_id: string;
+            usage_reported: boolean;
+        };
+        RuntimeCoreReadGatewayDecisionRuntimeInput: {
+            configurationId: string;
+            questions: {
+                [key: string]: components["schemas"]["RuntimeCoreReadGatewayDecisionQuestion"];
+            } | null;
+            /** Format: int64 */
+            quoteCredits: number;
+            state: components["schemas"]["RuntimeCoreJSONValue"];
+        };
         RuntimeCoreReadGatewayError: {
             certainty: string;
             code: string;
@@ -116669,6 +117478,7 @@ export interface components {
         RuntimeCoreReadGatewayRequest: {
             /** Format: int64 */
             count: number;
+            decision?: components["schemas"]["RuntimeCoreReadGatewayDecisionRuntimeInput"] | null;
             imageEdit?: components["schemas"]["RuntimeCoreReadGatewayImageEditInput"] | null;
             imageProvider?: string;
             imageReferencePlan?: components["schemas"]["RuntimeCoreReadGatewayImageReferenceProviderPlanV1"] | null;
@@ -116688,6 +117498,7 @@ export interface components {
         RuntimeCoreReadGatewayResult: {
             artifactRefs?: string[] | null;
             continuation?: components["schemas"]["RuntimeCoreReadGatewayMessage"] | null;
+            decision?: components["schemas"]["RuntimeCoreReadGatewayDecisionResult"] | null;
             execution?: components["schemas"]["RuntimeCoreReadGatewayExecutionSummary"] | null;
             finishReason?: string;
             /** Format: int64 */
@@ -118112,6 +118923,7 @@ export interface components {
                 maxVideos?: number;
             };
             contextPolicy?: components["schemas"]["ContextPolicyV1"];
+            decision?: components["schemas"]["DecisionRuntimeInput"] | null;
             expectedBriefDigest?: string;
             expectedReferenceModel?: string;
             /** @description Non-blank goal. The handler additionally enforces at most 32000 UTF-8 bytes. */
@@ -118138,11 +118950,8 @@ export interface components {
                 expectedRevision: number;
                 installId: string;
             } | null;
-            /**
-             * @description Omitted or empty defaults to text.
-             * @enum {string}
-             */
-            modality?: "" | "text" | "image" | "speech" | "video";
+            /** @enum {string} */
+            modality?: "" | "text" | "image" | "speech" | "video" | "decision";
             /**
              * @description Omitted or empty defaults to discuss.
              * @enum {string}
@@ -118273,7 +119082,7 @@ export interface components {
                 ratio: string;
                 resolution: string;
             } | null;
-        } & (unknown & unknown & unknown & unknown & unknown);
+        } & (unknown & unknown & unknown & unknown & unknown & unknown);
         RuntimeEvent: {
             eventId: string;
             eventType: string;
@@ -118325,6 +119134,7 @@ export interface components {
             tags: string;
             upstream?: string;
             vendor: string;
+            verification?: string;
         };
         RuntimeModelDesk: {
             missing: string[];
@@ -119745,6 +120555,8 @@ export interface components {
             } | null;
             /** Format: date-time */
             createdAt: string;
+            decision?: components["schemas"]["DecisionRuntimeInput"] | null;
+            decisionQuote?: components["schemas"]["DecisionRuntimeQuote"] | null;
             /** @description GET-only original invocation goal, with author wording preserved. Does not replace the raw execution goal or affect generation. Omitted for ordinary Runs. */
             displayGoal?: string;
             /** @description GET-only stage title from the original admitted method version and this Run's exact production task generation. Omitted for ordinary Runs. */
@@ -120426,9 +121238,11 @@ export interface components {
             id: string;
             imageBatch?: {
                 batchId: string;
+                executionPolicy?: string;
                 operationId: string;
                 /** Format: int64 */
                 ordinal: number;
+                previousRunIds?: string[];
                 quote: Record<string, never>;
                 requestDigest: string;
                 routeConfigurationId: string;
@@ -124251,6 +125065,29 @@ export interface components {
                         type: string;
                     }[];
                 } | null;
+                decision?: {
+                    answers: {
+                        [key: string]: {
+                            choice?: string;
+                            confidence?: number;
+                            legend?: {
+                                [key: string]: string;
+                            };
+                            noul?: number;
+                            probabilities?: {
+                                [key: string]: number;
+                            };
+                            score?: number;
+                            type: string;
+                        };
+                    };
+                    /** Format: int64 */
+                    input_tokens: number;
+                    latency_ms: number;
+                    model: string;
+                    request_id: string;
+                    usage_reported: boolean;
+                } | null;
                 execution?: {
                     dispatchState: string;
                     modality: string;
@@ -126600,6 +127437,32 @@ export interface components {
             } | null;
             /** Format: date-time */
             createdAt: string;
+            decision?: {
+                configurationId: string;
+                questions: {
+                    [key: string]: {
+                        criteria?: unknown;
+                        instructions?: string;
+                        type: string;
+                    };
+                };
+                /** Format: int64 */
+                quoteCredits: number;
+                state: {
+                    [key: string]: unknown;
+                }[];
+            } | null;
+            decisionQuote?: {
+                configurationId: string;
+                /** Format: int64 */
+                credits: number;
+                /** Format: int64 */
+                inputCreditsPerMillion: number;
+                /** Format: int64 */
+                inputTokenBound: number;
+                model: string;
+                version: string;
+            } | null;
             /** @description GET-only original invocation goal, with author wording preserved. Does not replace the raw execution goal or affect generation. Omitted for ordinary Runs. */
             displayGoal?: string;
             /** @description GET-only stage title from the original admitted method version and this Run's exact production task generation. Omitted for ordinary Runs. */
@@ -126854,9 +127717,11 @@ export interface components {
             id: string;
             imageBatch?: {
                 batchId: string;
+                executionPolicy?: string;
                 operationId: string;
                 /** Format: int64 */
                 ordinal: number;
+                previousRunIds?: string[];
                 quote: Record<string, never>;
                 requestDigest: string;
                 routeConfigurationId: string;
@@ -130681,6 +131546,29 @@ export interface components {
                         type: string;
                     }[];
                 } | null;
+                decision?: {
+                    answers: {
+                        [key: string]: {
+                            choice?: string;
+                            confidence?: number;
+                            legend?: {
+                                [key: string]: string;
+                            };
+                            noul?: number;
+                            probabilities?: {
+                                [key: string]: number;
+                            };
+                            score?: number;
+                            type: string;
+                        };
+                    };
+                    /** Format: int64 */
+                    input_tokens: number;
+                    latency_ms: number;
+                    model: string;
+                    request_id: string;
+                    usage_reported: boolean;
+                } | null;
                 execution?: {
                     dispatchState: string;
                     modality: string;
@@ -131867,6 +132755,7 @@ export interface components {
                 textTokens: number;
                 videoSeconds: number;
             } | null;
+            projectMeasurements?: components["schemas"]["RuntimeUsageMeasurements"] | null;
             used: {
                 images: number;
                 speechSeconds: number;
@@ -131874,7 +132763,7 @@ export interface components {
                 videoSeconds: number;
             };
         };
-        /** @description Recording policies for both workspace and project totals. Image reservations include failed or unknown outcomes; provider-reported tokens are partial. Uncollected audio/video totals do not imply zero actual usage. */
+        /** @description Recording policies for one exact scope. measurements describes workspace used; projectMeasurements separately describes project totals and is null without projectId. A measured workspace does not imply media measurement in every project. Image reservations include failed or unknown outcomes; provider-reported tokens are partial. Uncollected audio/video totals do not imply zero actual usage. */
         RuntimeUsageMeasurements: {
             images: {
                 certainty: string;
@@ -132123,6 +133012,8 @@ export interface components {
                     councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
                     /** Format: date-time */
                     createdAt: string;
+                    decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"] | null;
+                    decisionQuote?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"] | null;
                     displayGoal?: string;
                     displayTitle?: string;
                     expectedBriefDigest?: string;
@@ -133507,6 +134398,15 @@ export interface components {
             sha256?: string;
             sourceUrl: string;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_BrandLayerRef: {
+            assetId: string;
+            kitId: string;
+            revisionHash: string;
+            revisionId: string;
+            sha256: string;
+            sourceAssetId: string;
+            variantId: string;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_BrandLocalAsset: {
             assetId: string;
             sha256: string;
@@ -133974,6 +134874,36 @@ export interface components {
             /** Format: int64 */
             width?: number;
         };
+        RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1: {
+            background: string;
+            elements: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_DesignLayerV1"][] | null;
+            /** Format: int64 */
+            height: number;
+            /** Format: int64 */
+            width: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_DesignLayerV1: {
+            assetId?: string | null;
+            brandRef?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_BrandLayerRef"] | null;
+            color?: string | null;
+            fontFamily?: string | null;
+            fontSize?: number | null;
+            fontWeight?: number | null;
+            height: number;
+            hidden?: boolean | null;
+            id: string;
+            letterSpacing?: number | null;
+            lineHeight?: number | null;
+            opacity: number;
+            rotation: number;
+            text?: string | null;
+            textAlign?: string | null;
+            type: string;
+            url?: string | null;
+            width: number;
+            x: number;
+            y: number;
+        };
         RuntimeWorkflowSource_orafo_internal_domain_DetailBody: {
             fields: {
                 [key: string]: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_DetailValue"];
@@ -134187,6 +135117,86 @@ export interface components {
             /** Format: int64 */
             takeRevision: number;
             title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationAssetPinV1: {
+            assetId: string;
+            mimeType: string;
+            sha256: string;
+            /** Format: int64 */
+            size: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationDesignV1: {
+            available: boolean;
+            digest?: string;
+            document?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1"] | null;
+            entityId: string;
+            reason: string;
+            /** Format: int64 */
+            revision: number;
+            title: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationKeyframeV1: {
+            opacity: number;
+            rotation: number;
+            /** Format: int64 */
+            tick: number;
+            x: number;
+            y: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1: {
+            assetId: string;
+            /** Format: int64 */
+            bytes: number;
+            /** Format: int64 */
+            fps: number;
+            /** Format: int64 */
+            frames: number;
+            /** Format: int64 */
+            height: number;
+            sha256: string;
+            takeId: string;
+            url: string;
+            /** Format: int64 */
+            width: number;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationRequestV1: {
+            branchId: string;
+            designDigest: string;
+            designEntityId: string;
+            /** Format: int64 */
+            designRevision: number;
+            /** Format: int64 */
+            durationTick: number;
+            /** Format: int64 */
+            fps: number;
+            operationId: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            tracks: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationTrackV1"][] | null;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationRunV1: {
+            actorId: string;
+            branchId: string;
+            digest: string;
+            error?: string;
+            id: string;
+            output?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationOutputV1"] | null;
+            projectId: string;
+            /** Format: int64 */
+            schemaVersion: number;
+            spec: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1"];
+            state: string;
+            workspaceId: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationSpecV1: {
+            assets: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationAssetPinV1"][] | null;
+            design: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_DesignDocumentV1"];
+            profileDigest: string;
+            request: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationRequestV1"];
+        };
+        RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationTrackV1: {
+            keyframes: components["schemas"]["RuntimeWorkflowSource_orafo_internal_domain_LayerAnimationKeyframeV1"][] | null;
+            layerId: string;
         };
         RuntimeWorkflowSource_orafo_internal_domain_LongVideoMethodExecutionV1: {
             adapter: string;
@@ -135901,6 +136911,64 @@ export interface components {
             envVar: string;
             value: string;
         };
+        RuntimeWorkflowSource_orafo_internal_gateway_ChannelTransportCheck: {
+            channel: string;
+            checkedAt: string;
+            message: string;
+            status: string;
+            verification: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_DecisionAnswer: {
+            choice?: string;
+            confidence?: number;
+            legend?: {
+                [key: string]: string;
+            } | null;
+            noul?: number;
+            probabilities?: {
+                [key: string]: number;
+            } | null;
+            score?: number;
+            type: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_DecisionQuestion: {
+            /** @description Typed domain extension JSON value; keys and values are supplied by the referenced runtime contract. */
+            criteria?: unknown;
+            instructions?: string;
+            type: string;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_DecisionResult: {
+            answers: {
+                [key: string]: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionAnswer"];
+            } | null;
+            /** Format: int64 */
+            input_tokens: number;
+            latency_ms: number;
+            model: string;
+            request_id: string;
+            usage_reported: boolean;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput: {
+            configurationId: string;
+            questions: {
+                [key: string]: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionQuestion"];
+            } | null;
+            /** Format: int64 */
+            quoteCredits: number;
+            /** @description Arbitrary JSON value persisted by the runtime, not an executable schema. */
+            state: unknown;
+        };
+        RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote: {
+            configurationId: string;
+            /** Format: int64 */
+            credits: number;
+            /** Format: int64 */
+            inputCreditsPerMillion: number;
+            /** Format: int64 */
+            inputTokenBound: number;
+            model: string;
+            version: string;
+        };
         RuntimeWorkflowSource_orafo_internal_gateway_Error: {
             certainty: string;
             code: string;
@@ -135980,6 +137048,7 @@ export interface components {
             tags: string;
             upstream?: string;
             vendor: string;
+            verification?: string;
         };
         RuntimeWorkflowSource_orafo_internal_gateway_Message: {
             content?: string;
@@ -136019,6 +137088,7 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_gateway_Request: {
             /** Format: int64 */
             count: number;
+            decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"] | null;
             imageEdit?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageEditInput"] | null;
             imageProvider?: string;
             imageReferencePlan?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ImageReferenceProviderPlanV1"] | null;
@@ -136038,6 +137108,7 @@ export interface components {
         RuntimeWorkflowSource_orafo_internal_gateway_Result: {
             artifactRefs?: string[] | null;
             continuation?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_Message"] | null;
+            decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionResult"] | null;
             execution?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_ExecutionSummary"] | null;
             finishReason?: string;
             /** Format: int64 */
@@ -136368,6 +137439,7 @@ export interface components {
             branchId?: string;
             budget: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_Budget"];
             contextPolicy?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_ContextPolicyV1"] | null;
+            decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"] | null;
             expectedBriefDigest?: string;
             expectedReferenceModel?: string;
             goal: string;
@@ -136815,6 +137887,8 @@ export interface components {
                 councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
                 /** Format: date-time */
                 createdAt: string;
+                decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"] | null;
+                decisionQuote?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"] | null;
                 displayGoal?: string;
                 displayTitle?: string;
                 expectedBriefDigest?: string;
@@ -136926,6 +138000,8 @@ export interface components {
                     councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
                     /** Format: date-time */
                     createdAt: string;
+                    decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"] | null;
+                    decisionQuote?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"] | null;
                     displayGoal?: string;
                     displayTitle?: string;
                     expectedBriefDigest?: string;
@@ -137115,9 +138191,11 @@ export interface components {
         };
         RuntimeWorkflowSource_orafo_internal_harness_ImageBatchBinding: {
             batchId: string;
+            executionPolicy?: string;
             operationId: string;
             /** Format: int64 */
             ordinal: number;
+            previousRunIds?: string[] | null;
             quote: components["schemas"]["RuntimeWorkflowSource_orafo_internal_pricelist_Quote"];
             requestDigest: string;
             routeConfigurationId: string;
@@ -137952,6 +139030,8 @@ export interface components {
             councilTools?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_harness_CouncilToolsBindingV2"] | null;
             /** Format: date-time */
             createdAt: string;
+            decision?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeInput"] | null;
+            decisionQuote?: components["schemas"]["RuntimeWorkflowSource_orafo_internal_gateway_DecisionRuntimeQuote"] | null;
             displayGoal?: string;
             displayTitle?: string;
             expectedBriefDigest?: string;
@@ -141701,6 +142781,29 @@ export interface components {
                         type: string;
                     }[] | null;
                 } | null;
+                decision?: {
+                    answers: {
+                        [key: string]: {
+                            choice?: string;
+                            confidence?: number;
+                            legend?: {
+                                [key: string]: string;
+                            } | null;
+                            noul?: number;
+                            probabilities?: {
+                                [key: string]: number;
+                            } | null;
+                            score?: number;
+                            type: string;
+                        };
+                    } | null;
+                    /** Format: int64 */
+                    input_tokens: number;
+                    latency_ms: number;
+                    model: string;
+                    request_id: string;
+                    usage_reported: boolean;
+                } | null;
                 execution?: {
                     dispatchState: string;
                     modality: string;
@@ -142577,6 +143680,29 @@ export interface components {
                         id: string;
                         type: string;
                     }[] | null;
+                } | null;
+                decision?: {
+                    answers: {
+                        [key: string]: {
+                            choice?: string;
+                            confidence?: number;
+                            legend?: {
+                                [key: string]: string;
+                            } | null;
+                            noul?: number;
+                            probabilities?: {
+                                [key: string]: number;
+                            } | null;
+                            score?: number;
+                            type: string;
+                        };
+                    } | null;
+                    /** Format: int64 */
+                    input_tokens: number;
+                    latency_ms: number;
+                    model: string;
+                    request_id: string;
+                    usage_reported: boolean;
                 } | null;
                 execution?: {
                     dispatchState: string;

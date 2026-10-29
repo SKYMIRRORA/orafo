@@ -1,6 +1,34 @@
 # R-1026-02 主站发布与整链验收
 
-本记录随本轮发布更新。隔离整链已收口；10-28 主站 API 与冻结前端曾完成部署、独立稳定和数据保护检查。10-29 11:04 SGT（03:04 UTC）曾复核 5173 与 8790 均拒绝连接；CLI 显式恢复后，11:12:31 SGT 新的预热及独立稳定窗口通过。人类已正常导入新虚构工程，完整 canonical GET 与源包的独立比对通过。专业岗位原为内置/null，新启用后当前 API 无恢复 null 能力，因此没有改原工作室定义；正核已有全新 QA 工作室的隔离方案及实际席位/余额。旧失败和各时点结果均保留。真实 MiniMax-M3 验收尚未开始，整体任务未完成。历史过程见[固定交接](R-1026-02-agent-harness-design.md)。
+本记录随本轮发布更新。11:32Z最新：原q口令不可用，唯一安全登录窗已关闭，邀请已正规撤销、q未加入，M3/扣费/原稿采用均0；普通owner非developer且无专业定义，不能代替完整专业链。旧R2已失败，实际手启API954/head140、5173暂无服务，由唯一CLI继续恢复。原稳定和隔离成果保留为各自时点，源码交付不冒实际全链完成。原批准额度不扩大、不重问；当前身份/配置、主站、商业与跨机验收分别接续。历史方案见[固定交接](R-1026-02-agent-harness-design.md)。
+
+## 2026-10-29 11:32Z 当前停点
+
+人类在唯一CLI聊天直接说明“密码忘记了”。CLI于11:24:01按完整原生身份关闭ownedPS86200，Node90100收到EOF后自然退出；没有accept-dispatch、没有新q会话，也没有重置口令。新邀请 `c83651c8-452f-41a3-9815-8156aca7669d` 在11:32:40通过显式绑定actual `954163095bb5`/head140的正常owner API唯一DELETE+GET确认revoked、qMember=false；安全回执为CLI耐久audit/auth-qv3-c836-delete-verified-20261029.json。旧CF目标守卫先因TARGET_BUILD mismatch拒绝且零发送，失败证据保留。这次用户遗忘口令不能倒推旧v2发送前退出的具体原因。
+
+旧R2 run73ca9350已在11:10:57进入failed/r2；8cb3的60.417+60.229秒/14样本只属10:53历史窗。用户19:10再次手启后，actual API29644自报954163095bb5/clean/head140，5173暂无服务。唯一CLI继续恢复和定位入口，不以本次源码交付冒主站已恢复；没有证据认定手启来自C7文档或解释退出因果。
+
+目前是合法身份和专业定义的阻点。桥源审在CF确认：专业writer/reviewer必须active+enabled定义，不能fallback内置岗位；普通流程版本1只窄豁免相容结构化双岗和native组合，配置维护仍须developer。普通QAowner developer=false不能冒完整专业首prepare，mixed计划仍需要真实上游方案；handoff/recheck/adopt没有独立dev门也不能跳过来源证据。已审CF无logged-in免密接受、正式forgot/reset或workspace create入口；联系码只有已启用及原verified账号可用，绑定仍核原密码。不能静默换身份/工作室、升权、改allowlist/定义、SQL加成员或借旧Cookie。4000是新定义默认值，不能当Legacy自动硬帽；本轮限制仍按原显式配置。
+
+这不是收费模型失败，也不撤销原批准：六Run/25请求/4096输出/7800积分仍有效；本轮新q会话、定义、M3 Run/请求/积分、native和采用均0。身份/配置沿合法方式恢复后再fresh核配置/余额/来源并继续第一份writer的根+R07停点审阅；当前不能报整链或商业品质完成。源码整合、测试和主站恢复继续独立推进。下列11:00Z前后及更早的await输入/R2ready均为历史记录。
+
+## 2026-10-29 11:00Z 前后 R02 接续
+
+这是10-29 11:00Z前后运行/认证检查点，不能从后续源码合并反推商业链已完成。当前唯一共享操作者仍为CLI；本集成工作没有主站HTTP、SQL、启停、前端切换、全局CLI安装或模型请求。
+
+- 兼容源为CF `cfcb67c9fe7942a003dbde87648f2587db32cd42`，在实际6d基础仅改六份源文件。explicit existing沿正常登录原凭据的1–72 UTF8字节门；new、默认/省略和注册仍守原10–72要求，不重置密码、账户或邀请锁/消费事务。原隔离Go新增42和管理13、Web38及完整类型退出0，仅各属原资格范围；本轮合后单文件account-access为23通过，不能混写成新38。OpenAPI长度仍表达字符数，服务端/前端以UTF8字节核上限，两者边界不冒完全等价。
+- 原始合格包seal `c249a5c4…`、source manifest `19d10741…`、124份SQL/head140。raw-source逐Git blob留原件；编译投影保2844份未改文件的旧合格字节，只有三份新增/变更Go用CF原LF。Windows git archive对VERSION投影CRLF、JS替换串中$'展开、全LF改写导致SKILL.md固定资源panic三次失败均原样归档；修复不改旧资源hash/版本，不部署失败包。actual迁移目录原字节保持，139的已知换行投影另留证，不用新Git迁移覆盖主库。
+- 新V8 R1 run9ec731ed在10:27有60.808秒预热与另60.315秒/14样本稳定（f559）；根10:30四个匿名GET全200（8da76）并核plan/current/HTML/API全文摘要（d15b）。10:36该API/worker仍以-1退出，随后state failed/r2的失败证据保留。这些旧绿只属于原窗口。同窗人类确认手启sse-bin，尚未证明它与退出的因果；正式npm dev本已管理委派，未定位该手启入口。
+- 唯一CLI显式恢复同字节新V8R2，run `73ca9350-dd22-4266-a9bf-738f6b88cf42`、Sup89316、plan eec5/controller25928。10:53报告 `8cb3ff9e…` 为60.417秒预热与独立60.229秒/14样本、本run零重启；根只物理核文件，未重复HTTP/SQL或冒自己的新稳定窗。配套静态source7fc/release723/currentd2ed/HTMLfe303/API08b1保持。
+- 数据后验post b17、round3 row peer9ea28为359表/124迁移账本；358表原行一致，console_worker_heartbeats只有一条原observed_at变化及一条新心跳。原Run/attempt/费用/身份/订阅不变，但allRowsUnchanged=false。原14未决与五账表固定键逐字段/重复次数受保护，未知新键明确拒绝（de637）；旧全局总数误拒已登记R25六个零provider本地Run已修，不能把六本地Run记入本R02六收费Run额度。
+- v3 JS4592/PS c102保持仅RAM/stdin密码、私有目录、SDK原子仅新建会话，以及q/QA/editor/developer双核。最终FREEZE6c200包含24文件、PINS3073包含41项，runtime08f1绑定真实R2/CF/head140。CLI沿原人类授权唯一启动run `47190ae1-16b0-42fc-b74c-03283961ee5b`，10:59:34可见PS7 PID86200，随后到credential_prompt。根最终文件peer `d05412a2…` 在原唯一启动后完成，不声称主根事先签过这次final、不追加第二start。该快照仍等待人类在隐藏终端输入，accept、新q会话及模型均未发生；不读原密码/会话文件，也不重复提同一费用批准。
+- 当前聊天MCP进程仍可能缓存旧认证规则；新启动进程合同检查通过，不等于当前宿主已刷新。本R02私有新CLI/SDK的41pins资格独立，既有MCP/CLI配置与会话保留。
+
+本批仍只用f960全新虚构四块稿，目标action55db及其余空块/元数据/lineage/布局保护不变。新q会话、岗位定义、M3收费Run/请求/积分、native与采用截至上述检查点全部0。继续时先fresh核原q/QA权限、M3真实配置、价目、余额和批次账本，再按原六Run/25请求/4096输出/7800积分逐工序；失败或余额不足停止，unknown只查原ID。首writer必须交完整RoleResult、实际tool-read、配置/usage账本，停根与R07独立审阅；方案不是正文，后续双来源真实读取、原生修稿、完整复验及一次完整文档CAS人工采用仍待实件。
+
+R07后续商业目标为完整短剧，《这一遍别删》完整稿SHA81761387、ZIP SHA6db4e0b1仅完成本地全文审阅和生产格式校验，商业最终仍null，180秒未实演。它不替换当前f960、不增加本批额度；后续完整稿须另核实际上下文/输出可容纳性、范围及费用。
+
+证据原件保在本机ignored目录：根集成树 `.local/r1026-02-integration/root-resume-20261029.md` 与 `auth-v3-final-file-peer-47190ae1.json`；唯一CLI耐久 `C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815/audit/` 及CLI任务树的私有操作器。原件、ZIP、密码与会话文件不入Git；根文件peer不冒共享SQL重验。
 
 ## 范围与执行权
 
@@ -141,3 +169,20 @@ actual6d基础的最小兼容候选已commit/push并远端回读cfcb67c9fe7942a0
 原f55经正常原ID观察active/qfalse后，唯一CLI使用实际DELETE契约一次撤销并GET确认revoked/q仍未加入，最终safe artifact f2288029d97aad7d38078ec9b5fdd11e590cde1d457acdac87976c577e7e76a9。此前私有caller误猜未注册POST revoke的失败记录保留，不充成功或重派接受；原邀请和原q会话不清除。v3正补固定安全phase/code，运行门在新API与正规CLI pins未齐前仍关闭，无第二start/recover授权。
 
 R09获批的唯一静态例外已于07:18:52.541Z更新actual release6cbe33/current3b9ab6e0/rawHTML49f4797e，API当时仍6d/124；这份真实新静态要保留，旧e345计划的1ff HTML不能用于下一次启动。07:48:45Z根用无Cookie、无重试的匿名4GET复核：127.0.0.1:8790的version/ready连接失败，localhost:5173的主页和frontend-delivery均503、同31字节body SHA6c32a8a4。报告ea0c88549bda08d79d6ee63e20cfd8d88cf54bf14cffcdaad0f6f5dcf0006b97仅是当时点查，不是稳定证明。唯一CLI已暂停认证/生成并核原进程与监督器新失败，后续恢复或补丁切换必须fresh actual静态/元数据/进程、完整数据基线与独立稳定窗，不能清旧失败或重用旧plan。根不共享启停、DB或业务写，仍0真实M3/新定义/原稿采用，原预算不扩大。
+
+
+## 10-29 本次正常源码整合与限定验证
+
+本轮仅在独立integration树正常合固定master95416309、CFcfcb、CLI536/42f0及R0789ab/b3f5，作者parents保留；冲突原Git stages逐字节留ignored，buglog按stable ID、plan按task ID及machine+完整ref/固定commit水位合并。37项任务保留，未把旧817目录或旧计划整份盖回未来主线。最终源码交付由根唯一publisher另记完整SHA；本段不冒actual954进程由本C部署。
+
+真实Go1.26.10 contracts和注册路由构造枚举均exit0，845操作/2289schemas/767路径/未注册0；原四个新注册和catalog手写搜索排名保留。CLI两auth schema已从原作者合入。另发现固定954的生成spec未同步已实现的SSE事件入口，真实Go生成只补该既有操作的stream=1、Last-Event-ID和text/event-stream/说明，无新增路由或后端行为；两份types同时补齐此前主线已存在但旧types未覆盖的接口，按现成openapi-typescript7.13.0生成并字节相同，不借旧types避错。
+
+| 本轮实际检查 | 结果与范围 |
+| --- | --- |
+| account-access单文件 | 23通过、0失败/跳过；四输入摘要前后同。不是原CF组合范围的38，不为凑数扩跑。 |
+| CLI认证/脱敏、catalog、generator三文件 | 12+14+9=35通过、0失败/跳过；477输入摘要前后同，搜索排名通过。纯mock，无真实HTTP/Go/模型；自有Node超时树已清理。 |
+| 完整TypeScript | 首exit2为主线个人轨迹optional occurredAt传time(string)；只改time(event.occurredAt ?? empty string)，修后完整exit0。空时间沿旧InvalidDate显示空，不编now或丢事件。 |
+| 个人workspace/轨迹两现有文件 | 5+9=14通过、0失败/跳过；八输入前后同。无时间戳合成事件、去重/游标/停止语义保留；SSR没有点击展开，不冒真实浏览器视觉验收。 |
+| 生产构建 | 原Vite8.3.5配置、runner loader及自有ignored输出，2898模块、7.85秒、exit0。原大chunk/混合动态import警告保留，无serve或发布。 |
+
+原CF的42+13 Go及38Web、旧source的全Web5062/Go67/CLI387各保原来源，本轮未重跑完整Web、全包Go、PG、浏览器或收费模型。源码CI/跨机接收与actual当前维护均另核，不能把这些限定检查升为全系统无缺陷。生成/测试/构建日志和每命令真实exit保在本树.local/r1026-02-integration/source-delivery-20261029；私有证据、生产构建和原件不入Git。

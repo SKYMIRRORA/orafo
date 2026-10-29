@@ -26759,6 +26759,127 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T11:13:15.917772+00:00"
+    },
+    {
+      "id": "r1026-02-authfix-windows-archive-eol-20261029",
+      "timestamp": "2026-10-29T11:37:44.275Z",
+      "error_message": "Windows git archive projected VERSION as CRLF instead of exact Git blob LF during the private authfix package preparation.",
+      "file": "qualified-prepare-candidate.mjs",
+      "root_cause": "Archive checkout filters changed bytes before the raw Git-source gate.",
+      "fix": "Preserve failed R1 package; extract git cat-file --batch blobs and independently verify Git object identities before creating the raw archive. Actual final seal c249/source19d qualified; no failed package deployed.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:37:44.275Z"
+    },
+    {
+      "id": "r1026-02-authfix-script-replacement-expansion-20261029",
+      "timestamp": "2026-10-29T11:37:44.275Z",
+      "error_message": "Private candidate script derivation corrupted PowerShell source when a replacement string contained literal $'.",
+      "file": "derive-qualified-scripts.mjs",
+      "root_cause": "JavaScript String.replace interpreted the replacement suffix token instead of inserting literal PowerShell source.",
+      "fix": "Preserve the original failed derivative scripts; use callback literal replacement and PowerShell Parser.ParseFile before qualification. Original qualified scripts stayed unchanged.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:37:44.275Z"
+    },
+    {
+      "id": "r1026-02-authfix-resource-line-endings-20261029",
+      "timestamp": "2026-10-29T11:37:44.275Z",
+      "error_message": "A fully LF-normalized private candidate panicked at the frozen SKILL.md resource hash check.",
+      "file": "qualified build-source resource projection",
+      "root_cause": "Unchanged embedded resource versions bind legacy qualified mixed Windows bytes; semantic Git equality did not imply runtime byte identity.",
+      "fix": "Preserve failed R2/relocations; retain2844 unchanged qualified source bytes, apply CF raw LF only to three changed/new Go files, keep raw Git archive separately, and re-run actual resource/build/scan/seal qualification without changing old resource hashes.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:37:44.275Z"
+    },
+    {
+      "id": "r1026-02-scoped-guard-unknown-additional-20261029",
+      "timestamp": "2026-10-29T11:37:44.275Z",
+      "error_message": "Initial scoped original-record checker reported additional runtime or fee keys but did not reject them.",
+      "file": "check-original-pending-scoped.mjs",
+      "root_cause": "The protected-subset comparison guarded old fields but pass ignored the additional-key observation, allowing an unknown terminal/new provider key.",
+      "fix": "Include explicit unapproved-additional-runtime-or-fee-key differences for all five protected tables; fixed E09 already contains R25 six audited local Runs. Source de637 with actual seven checks passed, original14/full old fields and multiplicities retained.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:37:44.275Z"
+    },
+    {
+      "id": "r1026-02-source-merge-review-machine-identity-20261029",
+      "timestamp": "2026-10-29T11:37:44.275Z",
+      "error_message": "The private merge resolver rejected historical master reviews as duplicate refs; the first shell also continued to a later zero-exit diff.",
+      "file": "local source merge helper / docs/development/plan.json",
+      "root_cause": "Ref-only uniqueness ignored per-machine local-head scope; raw native exit had not been captured before the next command.",
+      "fix": "Preserve original helper/source/stages/failed log and separately observed exit1; compare machine+full ref identity with explicit commit watermark, capture every native exit immediately, and stop dependent mutations on nonzero. Original review records and all author histories retained.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:37:44.275Z"
+    },
+    {
+      "id": "r1026-02-personal-trajectory-optional-time-20261029",
+      "timestamp": "2026-10-29T11:37:44.275Z",
+      "error_message": "Complete merged TypeScript failed TS2345 at personal-agent-workspace.tsx:215 because occurredAt is optional.",
+      "file": "web/components/assistant/personal-agent-workspace.tsx",
+      "root_cause": "54f71c88 introduced TrajectoryRunEvent arrays that intentionally preserve events without timestamps, while the existing time(string) call remained.",
+      "fix": "Use time(event.occurredAt ?? empty string) at that single call, retaining existing invalid-time blank display without fabricating now or dropping the event. First type exit2 retained; complete type exit0, existing personal/trajectory14 and production Vite build exit0 passed.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:37:44.275Z"
+    },
+    {
+      "id": "r1026-02-v8-r2-after-window-exit-20261029",
+      "timestamp": "2026-10-29T11:43:30.988Z",
+      "error_message": "V8 R2 entered failed/r2 after its earlier independent stability window; the previous ready and awaiting-password states are no longer current.",
+      "file": "actual V8 R2 supervisor state / current runtime alignment",
+      "root_cause": "Not established. A human manual startup was confirmed in the same period, but its launcher and causal relation to the managed process exits remain unproven.",
+      "fix": "Preserve R2 state and the historical8cb stability receipt; sole CLI continues exact-identity recovery and entry diagnosis. Close the unique password prompt after human declared forgotten credentials; revoke the original invitation normally. Do not report resolved runtime causality or complete professional acceptance.",
+      "tags": [
+        "R-1026-02",
+        "runtime",
+        "open",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:43:30.988Z"
+    },
+    {
+      "id": "r1026-02-generated-sse-contract-drift-20261029",
+      "timestamp": "2026-10-29T11:46:42.064Z",
+      "error_message": "Fixed954 Go already implements SSE event metadata while its generated OpenAPI and type/catalog artifacts were not fully synchronized.",
+      "file": "backend/openapi.json; backend/generated/api.d.ts; web/lib/orafo/generated/api.d.ts; packages/cli/src/catalog.mjs",
+      "root_cause": "Writer-side SSE source changes reached main after older generated contracts, leaving existing event stream query/header/content types and previously added API types stale.",
+      "fix": "Generate OpenAPI from actual merged httpapi.OpenAPI, regenerate catalog from actual registered constructors, and generate both types with the existing pinned local7.13 tool. Preserve845 operations/2289 schemas and handwritten ranking; actual source type/build and targeted CLI checks passed. No new runtime route or shared deployment was introduced by this regeneration.",
+      "tags": [
+        "R-1026-02",
+        "contract-generation",
+        "2026-10-29"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:46:42.064Z"
     }
   ]
 }
