@@ -48,3 +48,7 @@
 .paw-history-search{display:flex;flex-wrap:wrap;gap:6px}.paw-history-search input{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:8px 10px;background:#252628;border:1px solid #ffffff08;border-radius:9px;color:var(--paw-text);font-size:12px}.paw-history-search button{padding:6px 10px;color:var(--paw-text);font-size:12px;border:1px solid var(--paw-line);border-radius:7px}.paw-history-search button:focus-visible{outline:2px solid #94a99e;outline-offset:2px}
 
 .paw-history .paw-subtle{overflow-wrap:anywhere}@media(max-width:760px){.paw-history-search input{min-height:44px;font-size:16px}}
+
+.paw-history-list > button.paw-history-capsule{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:transparent;text-align:left}
+.paw-history-list > button.paw-history-capsule.is-current{border-color:#94a99e55;background:#ffffff0f}
+.paw-history-list > button.paw-history-capsule:hover{background:#ffffff0a}

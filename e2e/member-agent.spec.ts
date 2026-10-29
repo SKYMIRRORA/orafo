@@ -212,7 +212,7 @@ test('two member turns and an unsent draft survive reload, with separate history
   await studio(page).getByRole('button', { name: '对话与历史', exact: true }).click();
   await expect(page.locator('.paw-turn')).toHaveCount(2);
   await expect(input()).toHaveValue('第三轮还没发送的请求。');
-  await page.getByRole('button', { name: '打开对话历史', exact: true }).click();
+  await page.getByRole('button', { name: '打开对话记录', exact: true }).click();
   await expect(page.getByText('药铺对峙的对白', { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: info.outputPath('member-history-1440.png') });
   await page.goto('/#developer/agents/script_reviewer');

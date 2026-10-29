@@ -11,7 +11,7 @@ type Script = { text: string; messages: { role: string; text: string }[]; studio
 
 const evidence = fileURLToPath(new URL("../evidence/conversation-history-20261018/", import.meta.url));
 const assistant = (page: Page) => page.getByRole("complementary", { name: "创作助手", exact: true });
-const history = (page: Page) => page.getByRole("dialog", { name: "历史对话", exact: true });
+const history = (page: Page) => page.getByRole("dialog", { name: "对话记录", exact: true });
 const items = (page: Page) => history(page).locator("button.workspace-history-item");
 const TOPIC_A = "讨论雨巷的光线，不要修改节点";
 const TOPIC_B = "讨论渡口的声音，不要修改节点";
@@ -78,9 +78,9 @@ async function send(page: Page, instruction: string) {
 }
 
 async function openHistory(page: Page) {
-  await assistant(page).getByRole("button", { name: "历史对话", exact: true }).click();
+  await assistant(page).getByRole("button", { name: "对话记录", exact: true }).click();
   await expect(history(page)).toBeVisible();
-  await expect(history(page).getByPlaceholder("搜索历史对话")).toBeFocused();
+  await expect(history(page).getByPlaceholder("搜索对话记录")).toBeFocused();
   return history(page);
 }
 
@@ -103,7 +103,7 @@ async function assertHistoryGeometry(page: Page, filename: string) {
   expect(horizontalOverflow).toBe(false);
 }
 
-test("历史对话保留节点与剧本主题，搜索恢复和刷新不丢消息或改原稿", async ({ page }) => {
+test("对话记录保留节点与剧本主题，搜索恢复和刷新不丢消息或改原稿", async ({ page }) => {
   test.setTimeout(180_000);
   let release!: () => void;
   const gate = new Promise<void>(resolve => { release = resolve; });
@@ -115,7 +115,7 @@ test("历史对话保留节点与剧本主题，搜索恢复和刷新不丢消�
     { kind: "canvas", answer: { reply: "新主题的雨声讨论已经完成。", proposal: null, issues: [] }, wait: gate },
   ]);
   try {
-    const { projectId, id, scriptId } = await makeProject(page, `[验收] 历史对话 ${Date.now()}`);
+    const { projectId, id, scriptId } = await makeProject(page, `[验收] 对话记录 ${Date.now()}`);
     const original = await savedEntity(page, projectId, id);
     const originalScript = (await savedScript(page, projectId, scriptId)).text;
 
@@ -145,7 +145,7 @@ test("历史对话保留节点与剧本主题，搜索恢复和刷新不丢消�
     await expect(items(page).filter({ hasText: TOPIC_B })).toHaveAttribute("aria-current", "true");
     await expect(items(page).filter({ hasText: SCRIPT_TOPIC })).toContainText("剧本");
     await assertHistoryGeometry(page, "desktop-history.png");
-    const search = history(page).getByPlaceholder("搜索历史对话");
+    const search = history(page).getByPlaceholder("搜索对话记录");
     await search.fill("铜灯");
     await expect(items(page)).toHaveCount(1);
     await expect(items(page)).toContainText(TOPIC_A);
@@ -156,10 +156,10 @@ test("历史对话保留节点与剧本主题，搜索恢复和刷新不丢消�
     await expect(items(page)).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(history(page)).toHaveCount(0);
-    await expect(assistant(page).getByRole("button", { name: "历史对话", exact: true })).toBeFocused();
+    await expect(assistant(page).getByRole("button", { name: "对话记录", exact: true })).toBeFocused();
 
     await openHistory(page);
-    await expect(history(page).getByPlaceholder("搜索历史对话")).toHaveValue("");
+    await expect(history(page).getByPlaceholder("搜索对话记录")).toHaveValue("");
     await items(page).filter({ hasText: TOPIC_A }).click();
     await expect(history(page)).toHaveCount(0);
     await expect(assistant(page).getByRole("log")).toContainText("铜灯的层次留待现场核对");
@@ -210,7 +210,7 @@ test("历史对话保留节点与剧本主题，搜索恢复和刷新不丢消�
   } finally { release(); }
 });
 
-test.describe("历史对话窄屏触控", () => {
+test.describe("对话记录窄屏触控", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
   test("390 和 320 宽度搜索浮层不溢出，历史行保留 44px 点击高度", async ({ page }) => {
@@ -225,7 +225,7 @@ test.describe("历史对话窄屏触控", () => {
     await expect(assistant(page).getByRole("log")).toContainText("手机主题只讨论光线");
     for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 640 }]) {
       await page.setViewportSize(viewport);
-      const trigger = assistant(page).getByRole("button", { name: "历史对话", exact: true });
+      const trigger = assistant(page).getByRole("button", { name: "对话记录", exact: true });
       const triggerBounds = await trigger.boundingBox();
       expect(triggerBounds).not.toBeNull();
       expect(triggerBounds!.width).toBeGreaterThanOrEqual(44);
@@ -238,7 +238,7 @@ test.describe("历史对话窄屏触控", () => {
       await expect(items(page)).toHaveCount(1);
       await expect(items(page)).toHaveAttribute("aria-current", "true");
       await assertHistoryGeometry(page, `touch-${viewport.width}-history.png`);
-      await history(page).getByPlaceholder("搜索历史对话").fill("手机主题");
+      await history(page).getByPlaceholder("搜索对话记录").fill("手机主题");
       await expect(items(page)).toHaveCount(1);
       await items(page).click();
       await expect(history(page)).toHaveCount(0);
