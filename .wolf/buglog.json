@@ -25126,6 +25126,21 @@
       "timestamp": "2026-10-29T03:05:08.000Z",
       "occurrences": 1,
       "last_seen": "2026-10-29T03:05:08.000Z"
+    },
+    {
+      "id": "r02-integrated-runtime-cli-catalog-stale-20261029",
+      "timestamp": "2026-10-29T03:54:40.879Z",
+      "error_message": "Final integrated-source cli:catalog:check exited1: CLI catalog is stale.",
+      "file": "packages/cli/src/catalog.mjs",
+      "root_cause": "The bundled 833-operation catalog retained runtimeSourcesSha256 d066667c after normal source integration; the registered routes, all 833 operation contracts, 2244 schemas and permissions were unchanged.",
+      "fix": "Regenerated through the current source generator. Only info.runtimeSourcesSha256 changed to e4e39297; no operation was added, removed or changed. Fresh catalog check exited0 and all 27 original CLI offline files completed: 387 pass, 4 existing conditional skips, 0 failures. The first missing-ajv-formats module-load failure is retained and the owned CLI dependency junction follows the existing 2026-10-27 R09QA cerebrum gotcha; no dependency installation or assertion change.",
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "cli-catalog"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:54:40.879Z"
     }
   ]
 }

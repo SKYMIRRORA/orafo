@@ -635,3 +635,5 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 - 2026-10-28，R-1021-09/R-1024-03/R-1028-09/R-1028-10进度前进：全源C9c68cba与同C任务/交接已由实际D81bc8065普通atomic交付GitHub master/任务分支，随后两ref精确回读；本条是之后E登记，准确Source五job/Feature/Plan待读终态。共享141/142/143、用户视觉/商业与实体ACK仍分别保留。
 
 - 2026-10-29，R-1026-02同号接续：10-28隔离真实App/HTTP/PG六子Run18次loopback、一次CAS与原IDGET恢复已过；主站6d615/124及静态f680仅当时稳定。10-29 11:04 SGT双端口拒连，CLI唯一恢复及业务操作方，恢复和fresh基线前暂停R25/R02业务。真实M3仍0，沿已批六Run/25请求/4096输出/7800积分，正式新虚构ZIP入库核canonical后才收费；原失败、unknown、数据与WIP保持，未完成不报全链通过。
+
+- 2026-10-29，R-1026-02进度前进：双端口拒连后CLI唯一显式恢复，11:12:31 SGT新60+60秒稳定14样本通过，产品6d615/124与静态不换；原失败和unknown保留。R02仍0主站模型/积分，正式ZIP与fresh基线/串行窗口未过不执行费用，真实模型与主站采用未验。

@@ -1717,3 +1717,9 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29T03:05:08Z | R02接续发现主站5173/8790拒连，暂停一切业务，CLI唯一核查恢复 | README/台账/入口/验收/plan | 旧发布与稳定记录限定历史；真实M3仍0、原费用批准不重问；离线Git收口继续 | 未统计 |
 
 | 11:17 | R07继续：核主线a98/9fb/71fdd祖先与17路径保护，备份4实核报告；CLI已恢复并新60+60稳定，R25工具停UI/真实业务未验，0新增主站动作 | R07固定交接、进度与计划 | 源码已交付，运行稳定已核；真实业务待验 | ~1500 |
+
+| 2026-10-29T03:17:12.530Z | R02新V7恢复稳定证据收口 | 当前验收/README/台账/plan | 60.583+60.343/14sample，根物理和源码核；原失败保留，R02真实M3和主站采用仍未验/0费 | 未统计 |
+
+| 2026-10-29 | R02固定f9ea合后源码验证闭包：type/Web4968+3oldskip/Studio/rawexit0，Go build与67pure0skip；之后只合c950/f010文档 | newmain-da3ec owned receipts、R02/R07原交接 | 全仓35074和backend2901前后0漂移；source与live6d/124+static/V7分列，R25stopUI0业务、R02仍0付费、无新ACK | 未统计 |
+
+| 2026-10-29 | R02最终CLI目录真实stale红→本树833/e4e元数据重生→fresh check0；27原离线文件387pass/4oldskip/0fail | packages/cli/src/catalog.mjs、buglog、owned原日志 | operations/schema/permissions零变，首缺ajv leaf红保留、3只读junction与内部解析已核；不冒live或付费验收 | 未统计 |
