@@ -824,6 +824,6 @@ root/候选类型和4文件51helper含新23通过，修后主仓类型、最终2
 | 私有设定草稿 | script_setter_records的draft，authority/dataEpoch/workspace/actor/project/branch/script独立命名空间；保未完成选择，和节点聊天分开 | 服务端CAS与原command回读，本地独立writer slot/pagehide有界flush；不同主体不混，多窗口不覆盖未确认稿 |
 | 正式设定与预览 | 服务端当前目录/编译版本、标准化选择、来源水位与约束摘要；briefRef固定不可变修订 | 未知/超限/跨人物/缺时空关系或来源已变拒绝；新设定须重新解析，不恢复原费用批准 |
 | 单场Run与Attempt | 原Runtime固定完整正文/绑定人物、真实对话前缀与system/goal；实际成功Attempt仍是供应商证据 | one text step/zero media；Meter等待后重核撤权/来源/brief/control；unknown原ID只查询 |
-| 普通正文写回 | 原Run+成功Attempt严格三字段/零issues，原命令事务内只更新普通脚本text，保metadata/messages | 当前成员、源revision/content/properties及brief CAS，原apply command回执先回读；结构化专业稿拒绝旁路，仍须原修订/完整复验/人工采用 |
+| 普通正文写回 | 原Run+成功Attempt严格三字段/零issues，重复键、转义别名及无效Unicode拒绝；原命令事务内只更新普通脚本text，保metadata/messages | 当前成员、源revision/content/properties及brief CAS；原apply成功ACK先保留，再核本机正文指纹才刷新；结构化专业稿拒绝旁路，仍须原修订/完整复验/人工采用 |
 
 上述A+B代码有边界；完整App、本机发布和源码交付分别见[固定交接](../handoffs/R-1028-01-script-setter-system-design.md)。专业/媒体C/D未据此升档。

@@ -46,6 +46,14 @@ export class ScriptSetterApplicationJournal {
     try { this.storage.setItem(this.key, raw); if (this.storage.getItem(this.key) !== raw) throw new Error("unconfirmed"); }
     catch { throw new ScriptSetterProtocolError("写回记录尚未保存，生成结果仍在原任务中；没有覆盖正文。"); }
   }
+  private complete(record: ApplicationRecord, receipt: ScriptSetterApplication): ScriptSetterApplication {
+    // A server ACK is historical fact even if the user edited while it was in
+    // flight. Persist it before rejecting this stale consumer; recovery must
+    // query the original command, while the caller must not refresh new text.
+    this.write({ ...record, state: "applied", rejectionStatus: undefined });
+    this.assertCurrent?.();
+    return receipt;
+  }
   async apply(briefRef: ScriptSetterBriefRef): Promise<ScriptSetterApplication> {
     if (!this.locks) throw new ScriptSetterProtocolError("当前浏览器无法核对跨窗口写回，生成结果仍在原任务中；没有覆盖正文。");
     return this.locks.request(`orafo:script-setter-application:${this.namespace}`, async () => {
@@ -58,27 +66,26 @@ export class ScriptSetterApplicationJournal {
       }
       if (record.request.briefRef.id !== briefRef.id || record.request.briefRef.revision !== briefRef.revision || record.request.briefRef.digest !== briefRef.digest) throw new ScriptSetterProtocolError();
       if (record.state === "refused" || record.state === "retryable_refusal") {
+        let receipt: ScriptSetterApplication | undefined;
         try {
-          const receipt = await readScriptSetterApplication(record.request, this.cache.actorId, this.http);
-          this.write({ ...record, state: "applied", rejectionStatus: undefined });
-          return receipt;
+          receipt = await readScriptSetterApplication(record.request, this.cache.actorId, this.http);
         } catch (error) {
           // Only a recorded, definite temporary refusal plus an explicit 404
           // permits this user action to retry the exact same operation. Lost
           // writes, old refusals, and uncertain GETs can never re-POST.
           if (record.state !== "retryable_refusal" || !(error instanceof OrafoApiError) || error.status !== 404) throw error;
         }
+        if (receipt) return this.complete(record, receipt);
         this.assertCurrent?.();
         record = { ...record, state: "pending", rejectionStatus: undefined };
         this.write(record);
         newOperation = true;
       }
+      let receipt: ScriptSetterApplication;
       try {
-        const receipt = newOperation
+        receipt = newOperation
           ? await applyScriptSetterDocument(record.request, this.cache.actorId, this.http, this.assertCurrent)
           : await readScriptSetterApplication(record.request, this.cache.actorId, this.http);
-        this.write({ ...record, state: "applied", rejectionStatus: undefined });
-        return receipt;
       } catch (error) {
         if (newOperation && isScriptSetterDefiniteRejection(error)) {
           const rejectionStatus = [401, 403, 429].includes(error.status) ? error.status as 401 | 403 | 429 : undefined;
@@ -86,6 +93,7 @@ export class ScriptSetterApplicationJournal {
         }
         throw error;
       }
+      return this.complete(record, receipt);
     });
   }
 }

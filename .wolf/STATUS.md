@@ -1,5 +1,7 @@
 # 当前交接 — 2026-10-28
 
+2026-10-29 R-1028-01全面复核：语义/重复正式人物、typed严格JSON、点击源绑定与晚ACK保本机稿已先红后修。da3同包5015Web/3原skip、Node269、CLI385/4原skip、类型/2874构建、Go全build与真实PG21顶级61子项0skip均过；11UI通过。新实际App两Run各1Attempt和连续写回/保普通稿已完成，但最终collector把Run SSE读至EOF挂住，正修验收runner并重跑；旧失败与fixture网络重试/GET计数假设分别保留。下一步整合61ffc后到主线并完成最终真实App/旧新对照、Git交付，原维护顺序与共享服务/数据/费用/采用/unknown保持。详见[固定交接](../docs/handoffs/R-1028-01-script-setter-system-design.md)。下列全局交接保留。
+
 先读[完整对齐](../docs/handoffs/2026-10-28-code-document-alignment.md)、[逐页清单](../docs/design/2026-10-28-page-design-audit.md)和[任务计划](../docs/development/plan.json)。
 
 当前源码C=c9c68cbaf51c0ec1a96bef1f80494147fc6d9c52，正常保28ba/r12与68fd新主线祖先，R08/v2/7e/R19/原数据与unknown保持。12审计闭环、2有边界诊断、账号偏好/兑换/预约CAS、消息续读与模型查询实际接线；38建议/7待验/5范围仍分列。新模型精确名称保留，SDK/双计费库不自动连接生产第二派发。原环境字节不自动补项、可执行模板默认不启兑换/联系/决策。

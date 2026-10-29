@@ -303,12 +303,13 @@ jobs:
           ORAFO_TEST_DATABASE_URL: postgres://orafo_audit:orafo-ci-fixture-only@127.0.0.1:5432/orafo_audit?sslmode=disable
         run: |
           set -o pipefail
-          go test ./internal/harness ./internal/httpapi -p 1 -count=1 -timeout=6m -json -run '^TestScriptSetter' | tee "$RUNNER_TEMP/orafo-script-setter-tests.jsonl"
+          go test ./internal/harness ./internal/httpapi -p 1 -count=1 -timeout=8m -json -run '^TestScriptSetter' | tee "$RUNNER_TEMP/orafo-script-setter-tests.jsonl"
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import path from 'node:path';
           const rows = fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'orafo-script-setter-tests.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
-          const required = [...fs.readFileSync('internal/harness/script_setter_test.go', 'utf8').matchAll(/^func (TestScriptSetter\w+)\(t \*testing.T\)/gm), ...fs.readFileSync('internal/httpapi/script_setter_openapi_test.go', 'utf8').matchAll(/^func (TestScriptSetter\w+)\(t \*testing.T\)/gm)].map(match => match[1]);
+          const files = ['internal/harness/script_setter_test.go', 'internal/harness/script_setter_audit_test.go', 'internal/harness/script_setter_semantic_audit_test.go', 'internal/httpapi/script_setter_openapi_test.go'];
+          const required = files.flatMap(file => [...fs.readFileSync(file, 'utf8').matchAll(/^func (TestScriptSetter\w+)\(t \*testing.T\)/gm)]).map(match => match[1]);
           const passed = new Set(rows.filter(row => row.Test && row.Action === 'pass').map(row => row.Test));
           const skipped = rows.filter(row => row.Action === 'skip');
           const missing = required.filter(name => !passed.has(name));

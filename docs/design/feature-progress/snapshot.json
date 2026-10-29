@@ -1,21 +1,21 @@
 {
-  "generatedAt": "2026-10-29T02:38:44.734Z",
+  "generatedAt": "2026-10-29T03:35:08.769Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "9f4c181d85b84ca253661d7aa6f2f89ff96cd4a4e31986df5ec5ae601637cc5b"
+      "sha256": "1f901cf9214a312d4d55a22f468db5b90c72b2af0ae3647ad218e1b9c41846c2"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
       "label": "各模块五档进度",
-      "sha256": "f8c10e2690624039713a99b583a4a3a511e70c59e01ad7fa5cf6d3fb60544a5c"
+      "sha256": "a83d4b9874eb04f94a349107524920f90815b2164060620621bbd721175b2456"
     },
     {
       "path": "docs/design/2026-10-19-features-and-progress.md",
       "label": "对象、记录与闸门",
-      "sha256": "9a1456bdb4f366ad7e1a082f169990812fb1130dfefa386671fe84ad865478d1"
+      "sha256": "6355416332cf926108f5a531af439768442cd819f8729995c2290bdde1ebddca"
     },
     {
       "path": "docs/design/需求与进度规范.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "13d4b52a5de509b5f6327ae9cdae9f249f6ad7fb1467942fa7160bdcdb4e330d"
+      "sha256": "a5e30918e4fe130ee06236c74b862f68599faa6f57dd59abe8748bd527e3d5f7"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "064b109eebedbdd8ebe87fe3d9f9653cf094bb9dd0716b221fac18b4de33b992"
+      "sha256": "94a40b9f1b25b522ca08603908036c51bc798dd28be1b2e6a065d2baac288c78"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "23431fbeb7f984154256412f18afa4c537efee40ab2a84c01b81a877dc3e3e48"
+      "sha256": "bd4cffe6dc0ea034c93b38162d0f231deadedef19b660c7c59f04cc4bca06406"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -65,7 +65,7 @@
     {
       "path": "docs/design/feature-details-production.json",
       "label": "图文、短剧、画布与素材操作细项",
-      "sha256": "688e9817b746e97331f350321ae1e05b71e9fc9fd5f06953926d946a678b5055"
+      "sha256": "1f1b9d1f868d6964eea5e5b27b6c2e6d67a282a7ea3a45fb6389110f35b40b0f"
     },
     {
       "path": "docs/design/feature-details-future.json",
@@ -510,7 +510,7 @@
     {
       "path": "docs/design/2026-10-28-剧本设定器.md",
       "label": "操作细项引用依据",
-      "sha256": "e118d8d1150ca3bc7f3678cea73bcf2f5db7730130d9f1a2131301aeda369810"
+      "sha256": "be7d12fde25e418a6fda85b0bcc62a83c5bd4809343e74e646e69578124de9f9"
     },
     {
       "path": "docs/design/2026-10-28-team-agent-studio.md",
@@ -34364,7 +34364,7 @@
       "id": "D-SETTER-001",
       "parentName": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
-      "basis": "2026-10-28 R-1028-01 A+B真实前后端接线，单元/真实PG/HTTP/provider wire验证；完整App及本机发布按固定交接分列。",
+      "basis": "2026-10-29全面复核：前后端正式语义校验对齐，32新增TS反例/正控与纯Go专项通过；草稿解析不收紧。",
       "preconditions": [
         "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
       ],
@@ -34378,12 +34378,13 @@
         "零模型预览、字段缺项/冲突与自动来源"
       ],
       "acceptance": [
-        "标签不串人物；时代缺关系待补；未知ID/超限拒绝；结构跨轴组合。"
+        "标签不串人物；时代缺关系待补；未知ID/超限拒绝；结构跨轴组合。",
+        "双强不得重复绑定同一正式人物；失效/未选范围、自定义辅画风缺说明、同维度跨人物时空交叠均在正式预览前明确阻断。"
       ],
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 82,
+        "line": 84,
         "anchor": "### 2. 多标签采用什么规则"
       },
       "parentKey": "f5f85e420cc3e2ba",
@@ -34419,7 +34420,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 275,
+        "line": 277,
         "anchor": "### 10. 权威对象、版本与存储"
       },
       "parentKey": "f5f85e420cc3e2ba",
@@ -34430,7 +34431,7 @@
       "id": "D-SETTER-003",
       "parentName": "剧本设定器语义与系统接线 R-1028-01",
       "progress": "有边界",
-      "basis": "676/6338普通A+B范围草稿围栏与本轮7e4040手动恢复保稿修复；真实App旧包正控绿/负控红→新包2/2绿，原PG/完整业务链按原冻结分列。",
+      "basis": "原676/6338与7e恢复围栏保持；2026-10-29提交锁内改稿、apply已提交后编辑的真实App反例及manual/auto正负回归通过，严格输出另有真实Run/Attempt/PG证明。",
       "preconditions": [
         "原script权限、当前scope与来源有效；单场/专业工序沿原合同，不恢复费用批准。"
       ],
@@ -34445,7 +34446,9 @@
       ],
       "acceptance": [
         "旧prepare不能代表新设定；失响查原ID；20集仍一次单场；回写核scope/全文/设定。",
-        "手动恢复等待WebLock/认证恢复后再次核同一正文指纹；改未保存稿0apply且原Run/command/accepted记录与新稿保留，未改稿正控原apply恰一次。"
+        "手动恢复等待WebLock/认证恢复后再次核同一正文指纹；改未保存稿0apply且原Run/command/accepted记录与新稿保留，未改稿正控原apply恰一次。",
+        "确认时固定正文指纹，提交锁等待内改稿0新Run；晚到成功ACK先保存applied事实，再fresh核稿才刷新，保新本机稿与原command。",
+        "重复reply/document/issues及转义别名、未配对surrogate前后端均拒；Go精确400保原Run/Attempt与正文，合法emoji/字面转义/U+FFFD正常写回。"
       ],
       "relations": [
         {
@@ -34456,7 +34459,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 495,
+        "line": 497,
         "anchor": "## 2026-10-28 A+B 实施与恢复保稿"
       },
       "parentKey": "f5f85e420cc3e2ba",
@@ -34492,7 +34495,7 @@
       ],
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 426,
+        "line": 428,
         "anchor": "### 14. 后端与下游模块各做什么"
       },
       "parentKey": "f5f85e420cc3e2ba",
@@ -41364,7 +41367,7 @@
       "reason": "正式设定须通过同目录与当前来源的严格解析。",
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 275,
+        "line": 277,
         "anchor": "### 10. 权威对象、版本与存储"
       }
     },
@@ -41375,7 +41378,7 @@
       "reason": "执行引用精确正式修订，不依赖页面字符串。",
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 495,
+        "line": 497,
         "anchor": "## 2026-10-28 A+B 实施与恢复保稿"
       }
     },
@@ -41386,7 +41389,7 @@
       "reason": "原单场是先行纵向切片；专业链另需适配和原工序批准，不是必须先调用一次普通生成。",
       "source": {
         "path": "docs/design/2026-10-28-剧本设定器.md",
-        "line": 426,
+        "line": 428,
         "anchor": "### 14. 后端与下游模块各做什么"
       }
     },

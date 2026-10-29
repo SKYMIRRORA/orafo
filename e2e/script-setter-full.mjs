@@ -16,6 +16,13 @@ const initialCalls = await providerCalls(); if (initialCalls.length) throw new E
 const browser = await chromium.launch({ channel: process.env.ORAFO_FULLTEST_BROWSER || 'msedge', headless: true }), context = await browser.newContext({ viewport: { width: 1440, height: 1000 } }), page = await context.newPage();
 const trace = [], pending = [], errors = [], results = [];
 const flush = () => writeFileSync(path.join(output, 'http-trace.json'), JSON.stringify(trace, null, 2));
+// Diagnostic collection must not wait forever for an unloaded response body.
+// Run and apply acknowledgements are read and asserted separately below.
+const captureJSON = async response => {
+  let timer;
+  try { return await Promise.race([response.json().then(body => ({ body })).catch(() => ({ bodyUnavailable: 'response_unavailable' })), new Promise(resolve => { timer = setTimeout(() => resolve({ bodyUnavailable: 'capture_timeout' }), 10000); })]); }
+  finally { clearTimeout(timer); }
+};
 page.on('pageerror', error => errors.push(error.message));
 page.on('request', request => {
   if (!request.url().startsWith(config.base + '/api/v1/')) return;
@@ -24,7 +31,7 @@ page.on('request', request => {
 });
 page.on('response', response => {
   if (!response.url().startsWith(config.base + '/api/v1/')) return;
-  pending.push((async () => { const url = new URL(response.url()), entry = { kind: 'response', method: response.request().method(), path: url.pathname + url.search, status: response.status() }; if (/runtime\/runs|script-setter\/v2|\/projects\/[^/]+$/.test(url.pathname)) entry.body = await response.json().catch(() => null); trace.push(entry); flush(); })());
+  pending.push((async () => { const url = new URL(response.url()), entry = { kind: 'response', method: response.request().method(), path: url.pathname + url.search, status: response.status() }; const stream = /text\/event-stream/i.test(response.headers()['content-type'] ?? ''); if (stream) entry.streamBodyCollected = false; else if (/runtime\/runs|script-setter\/v2|\/projects\/[^/]+$/.test(url.pathname)) Object.assign(entry, await captureJSON(response)); trace.push(entry); flush(); })());
 });
 const dialog = () => page.getByRole('dialog', { name: '剧本设定器', exact: true }), story = () => dialog().getByRole('textbox', { name: '补充故事', exact: true });
 const ordinary = () => page.getByRole('textbox', { name: '给创作助手的要求', exact: true });
@@ -57,7 +64,7 @@ try {
   const grant = spawnSync(path.join(output, 'bin/api.exe'), ['--configure-developer-membership'], { cwd: path.join(fullRoot, 'backend'), env: { ...systemEnvironment(), DATABASE_URL: config.databaseUrl, ORAFO_PROFILE: 'dev', ORAFO_DEV_MEMBERSHIP_USER: name, ORAFO_MIGRATIONS_DIR: path.join(fullRoot, 'backend/migrations') }, encoding: 'utf8', windowsHide: true });
   if (grant.status !== 0) throw new Error('Owned complimentary membership fixture failed');
   await page.goto(config.base); await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible({ timeout: 60000 });
-  await page.getByRole('button', { name: '画布工作台', exact: true }).click(); await page.waitForURL(/#editor\//);
+  await page.getByRole('button', { name: '画布工作台：打开空白画布开始创作', exact: true }).click(); await page.waitForURL(/#editor\//);
   await page.getByRole('button', { name: '从灵感开始剧本原创', exact: true }).click(); await page.getByRole('button', { name: '返回画布', exact: true }).click();
   await ordinary().fill(sentinel); await page.getByRole('tab', { name: '工作流', exact: true }).click(); await expect(dialog()).toBeVisible();
   await story().fill('林岚在古代药铺识破被篡改的货单，周衡交出原账，两人靠专业判断保住药铺。只写本场三镜，规划二十集不增加调用次数。');

@@ -116,3 +116,17 @@
 来源C7e4040（完整实际对象见plan）继承676/6338并仅补手动恢复的正文fresh围栏。原scope guard已在，但native另一页锁使第一次sourceHash后用户能改尚未入库正文，旧包依旧发apply。现在同一原稿指纹在hash返回后/获锁后/认证重派前核对；改稿保新正文和原Run/command/accepted，不发旧apply，不靠服务端CAS替本机检查。原稿没变仍正常一次恢复。
 
 受管e2e/script-setter-recovery两case真实App/native双Page锁+严格合成HTTP：旧r4一正通过/改稿反例0→1POST红；新r5两绿7.6秒。编辑本身一笔原project command失败如实计数，其他未知/错误/外部导航0；恢复没有新Run/brief。完整4843Web+Studio、213邻近、类型/2850构建通过。真实后端/Attempt/provider/共享发布与作品品质不由该用例冒验，仍遵守用户先当前维护再独立141与新页面。
+
+## 全面复核接续（2026-10-29 Asia/Singapore）
+
+用户要求“检查校验看看有没问题，做的全面一点”，沿R-1028-01继续，不新编号。先在a8b5d33的干净私有树重验：完整Web4861通过、3原条件跳过，真实PostgreSQL的setter与HTTP合同17顶级/42子项全部通过、无跳过；这些基线通过不能代替新增交错与畸形输出反例。随后正常快进至da3ec35c保留后到45笔主线，未覆盖原主目录WIP。
+
+本轮三方交叉审查：人物/时空/主辅范围的前后端语义一致性；保稿、跨页锁、认证恢复以及apply提交之后的编辑；实际Run/Attempt输出合同、身份和事务写回。对重复JSON键、重复正式人物、失效范围和响应延迟等可证伪用例先留红再修。根负责合包与真实App验收；仅用私有55680与本地假供应商，不请求真实模型，不改主库或共享进程。已通知唯一CLI维护人先不激活旧版v2闭包，仍按用户“先完成当前维护”的顺序，待本轮准确源码及fresh实际闭包再串行发布。
+
+### 本轮修复与阶段性验证
+
+- 正式语义：同一正式人物不能以两个local槽位组成双强；前端与Go对齐失效/空范围、画风交叠、自定义辅画风说明、时代属性、融合用途、关键词/目录/市场等检查。草稿parser未收紧，8预设只更正survival的metadata ordinary→collect，typed defaults及旧brief/Run不迁移、不重编译。初始26项16红，新增32语义与邻近136全绿，纯Go8顶级/44子项全绿。
+- 严格输出：旧map/Decoder会把后置issues覆盖前面的未解问题；6个实际供应商→Run/Attempt→PG负例旧版误写正文。新增domain局部typed解码复用原严格JSON合同，前端typed选支同步拒重复转义键与无效Unicode，普通旧parser不变。修后6负精确400/SCRIPT_SETTER_RESULT_REQUIRED、0正文/command/apply，原Run/Attempt逐字保留；3合法Unicode可写回。完整domain及member↔setter原Run ID双向交叉拒绝通过，0新增Attempt/provider。
+- 本机源：确认点击时固定正文指纹，等待primary锁/认证/保存/prepare各边界重核；原Run成功ACK先持久applied事实，再fresh核稿，手动/自动刷新前再次核对。未知仍只GET原command，不假取消已发生写回。实际App改稿负控与正控、真实Http反例留证；第2次project POST也可能来自旧fixture的网络abort后普通2秒恢复，不能仅据此归因setter刷新或声称实际丢稿，最终以精确403编辑拒绝及project GET水位对照核验。
+- da3功能同包：Web5015通过/3原skip与Studio、完整类型/2874构建、Go全包build；完整setter/HTTP21顶级+61子项0skip（318.082s/2.835s）；Node269/0skip、CLI385/4原skip、catalog833真实路由全部注册。原基线Go17/42与Web4861分列，不拿旧绿替本轮。11项StrictMode/窄屏/焦点/草稿UI全过。
+- 真实静态App在owned setterui_audit_20261029/独立Temporal namespace上已完成两Run/各一Attempt、两原子写回revision2→3→4、普通未发送输入保留、刷新0重发与320重开；完整最终回执尚待修复验收采集器后重跑。采集器旧正则把Run SSE也当JSON读到EOF，收尾挂住；已只记录SSE元信息并对诊断正文有界读取，真实Run/apply回执仍另行严格断言。前置另纠正合成actor前缀、复用DB须原合成账号，以及主线侧栏新完整ARIA名称；均不是产品放宽。旧失败/截图/原结果只保.local，不冒最终整链已绿。

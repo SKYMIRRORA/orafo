@@ -48,6 +48,42 @@ beforeEach(() => {
 });
 
 describe('the ordinary script reply keeps the original v2 brief and Run binding', () => {
+  it.each([
+    '{"reply":"候选","document":"正文","issues":["矛盾未解决"],"issues":[]}',
+    '{"reply":"候选","document":"正文","issues":["矛盾未解决"],"iss\\u0075es":[]}',
+    '{"reply":"初稿","reply":"候选","document":"正文","issues":[]}',
+    '{"reply":"候选","document":"旧文","document":"正文","issues":[]}',
+    '{"reply":"候选","document":"旧文","doc\\u0075ment":"正文","issues":[]}',
+    '{"reply":"候选","document":"\\ud800","issues":[]}',
+    '{"reply":"候选","document":"\\udc00","issues":[]}',
+    '{"reply":"\\ud800","document":"正文","issues":[]}',
+    '{"reply":"候选","document":null,"issues":["\\udc00"]}',
+    `{"reply":"候选","document":"${String.fromCharCode(0xd800)}","issues":[]}`,
+  ])('rejects ambiguous v2 model output before presenting a document: %s', async raw => {
+    request.mockImplementation((async (method: string, path: string, body?: unknown) => {
+      if (path === '/runtime/capabilities') return { capabilities: [{ id: 'text.generate', available: true }] };
+      if (method === 'POST' && path === '/runtime/runs') { originalId = String((body as { id: string }).id); originalGoal = String((body as { goal: string }).goal); }
+      return row({ result: { text: raw } });
+    }) as typeof api.request);
+    await expect(requestScriptReply(input())).rejects.toThrow('助手返回的内容无法核对');
+    expect(posts()).toHaveLength(1);
+  });
+
+  it.each([
+    { reply: '候选', document: '🙂真实字符和字面\\ud800均保留。', issues: [] },
+    { reply: '候选', document: '�是原有合法替代字符，保留。', issues: [] },
+    { reply: '标点是正文。', document: '{"issues":["字面字段"]}、逗号, 引号"和反斜杠\\均为正文。', issues: [] },
+    { reply: '有待作者选择。', document: null, issues: ['两处设定冲突'] },
+  ])('keeps valid v2 Unicode and an explicit unresolved null document', async value => {
+    request.mockImplementation((async (method: string, path: string, body?: unknown) => {
+      if (path === '/runtime/capabilities') return { capabilities: [{ id: 'text.generate', available: true }] };
+      if (method === 'POST' && path === '/runtime/runs') { originalId = String((body as { id: string }).id); originalGoal = String((body as { goal: string }).goal); }
+      return row({ result: { text: JSON.stringify(value) } });
+    }) as typeof api.request);
+    await expect(requestScriptReply(input())).resolves.toMatchObject({ ...value, scriptSetterRef: briefRef });
+    expect(posts()).toHaveLength(1);
+  });
+
   it('awaits a durable original-id marker before one text-only POST and acknowledges only its exact binding', async () => {
     let markerResolve!: () => void;
     const marker = new Promise<void>(resolve => { markerResolve = resolve; });

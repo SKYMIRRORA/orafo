@@ -24810,6 +24810,111 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T16:23:28.795Z"
+    },
+    {
+      "id": "r102801-audit-semantic-formal-validation-20261029",
+      "timestamp": "2026-10-29T03:28:53.103Z",
+      "error_message": "Formal client validation missed stale/overlapping scopes, custom accents, world dimensions and repeated bound people.",
+      "file": "web/lib/orafo/script-setter-v2.ts; backend/internal/harness/script_setter_types.go",
+      "root_cause": "Draft parsing and formal validation were conflated in some client checks; double-strong compared local slots rather than formal identity.",
+      "fix": "Keep editable draft parsing unchanged; align formal validation with Go and require two independent formal people. Initial semantic suite 16 red; new positive and negative contracts pass.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:28:53.103Z"
+    },
+    {
+      "id": "r102801-audit-preset-metadata-20261029",
+      "timestamp": "2026-10-29T03:28:53.103Z",
+      "error_message": "Survival preset metadata declared ordinary while typed defaults contained build and collect.",
+      "file": "backend/internal/harness/script_setter_catalog.json",
+      "root_cause": "Recipe metadata was not checked against the authoritative typed default.",
+      "fix": "Correct metadata only to build/collect; retain typed defaults, existing briefs and frozen Runs; test all eight recipes.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:28:53.103Z"
+    },
+    {
+      "id": "r102801-audit-candidate-json-20261029",
+      "timestamp": "2026-10-29T03:28:53.103Z",
+      "error_message": "Duplicate issues keys and unpaired Unicode surrogates crossed the atomic ordinary script apply boundary.",
+      "file": "backend/internal/domain/script_setter_candidate.go; backend/internal/data/script_setter_apply.go",
+      "root_cause": "encoding/json map and Decoder accepted last-key-wins and repaired invalid Unicode before validation.",
+      "fix": "Use a dedicated typed candidate with the existing strict JSON decoder. Reject ambiguous bytes without changing the original successful Run/Attempt or canonical document. Six actual provider/PG negative cases were red before the fix. Typed v2 client also rejects duplicate root key tokens and non-scalar Unicode before proposing a document; legacy parser remains unchanged.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:28:53.103Z"
+    },
+    {
+      "id": "r102801-audit-apply-response-local-edit-20261029",
+      "timestamp": "2026-10-29T03:28:53.103Z",
+      "error_message": "An apply ACK received after a local edit authorized a stale consumer refresh.",
+      "file": "web/lib/orafo/script-setter-application.ts; web/components/workbench.tsx",
+      "root_cause": "The original ACK fallback returned without a final local-source guard; Workbench checked only scope before refreshing.",
+      "fix": "Persist the historical applied ACK first, then assert the original fingerprint outside refusal handling; recheck before manual and automatic refresh. Old actual App reproduced an extra project command, not proven lost user data.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:28:53.103Z"
+    },
+    {
+      "id": "r102801-audit-submit-lock-local-edit-20261029",
+      "timestamp": "2026-10-29T03:28:53.103Z",
+      "error_message": "A local edit while waiting for the primary setter submission lock still created a new Run.",
+      "file": "web/components/workbench.tsx",
+      "root_cause": "The submission lock guarded actor/project/node but did not freeze the source fingerprint from the confirm click; ensureEntity.flush did not replace this guard.",
+      "fix": "Bind the click-time source fingerprint across digest, lock acquisition, brief save and Run preparation; preserve the new draft and original journal without generating.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:28:53.103Z"
+    },
+    {
+      "id": "r102801-audit-audit-fixtures-20261029",
+      "timestamp": "2026-10-29T03:28:53.103Z",
+      "error_message": "Audit fixture and assertion errors occurred while adding counterexamples.",
+      "file": "backend/internal/harness/script_setter_semantic_audit_test.go; backend/internal/harness/script_setter_audit_test.go; e2e/script-setter-recovery.spec.ts",
+      "root_cause": "A Go fixture assumed uppercase UUID was a valid persisted identity; bad-candidate HTTP expectation used 409 instead of the existing exact 400 code; an automatic positive-control assertion read the marker before completion.",
+      "fix": "Keep the production identity/status rules. Test canonical identity at differing revisions, exact 400/SCRIPT_SETTER_RESULT_REQUIRED, and wait for the actual resolved marker. Preserve initial logs; do not present these test corrections as product bugs.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:28:53.103Z"
+    },
+    {
+      "id": "r102801-audit-derived-source-20261029",
+      "timestamp": "2026-10-29T03:28:53.103Z",
+      "error_message": "Full CLI and Node verification initially failed after source and documentation edits.",
+      "file": "packages/cli/src/catalog.mjs; docs/design/feature-progress/snapshot.json",
+      "root_cause": "The runtime source fingerprint and feature projection still described the previous source; a concurrent mid-edit Go build also saw the new candidate type before its file was written.",
+      "fix": "Rebuild generated catalog/projections from stable merged source; rerun the failed checks. Wait for production file ownership to finish before final package compilation.",
+      "tags": [
+        "R-1028-01",
+        "audit",
+        "regression"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:28:53.103Z"
     }
   ]
 }
