@@ -1662,3 +1662,5 @@ budget_tokens: 2000
 - [2026-10-29 R25历史回执] 新验收通过后，旧恢复/浏览器修复段里的“当前”“未验”须就段明确历史时点并指向最终回执。跨表人工归属记录数不能写成commands条数；本次194行跨17表，其中commands21条，既不删历史停点，也不让它覆盖当前结果。
 
 - [2026-10-29 R-1023-07] 新故事元数据须贯通旧script.save保全、原稿锚/故事时点与人物失效、原任务冻结读取、完整ZIP/分支人物映射；接收方保原锚为历史，不自动重绑成当前绿色。完成证据中native正文分页按固定来源和全部块聚合，单页complete或交接签收不当全文已读；合包PG迁移与全Web不要重压并行，保失败后串行原阈值复验。
+
+2026-10-29 R-1023-07 integration: catalog.mjs contains both a generated bundle and handwritten helpers. Do not resolve the whole mixed file as an artifact: preserve both parents' non-generated functions before rebuilding from the merged OpenAPI. Full CLI caught loss of listOperations ranking after a new capabilities endpoint; restore the incoming 17-line helper, retain all 845 actual routes, then verify targeted36 and full390/4 original skips. Protocol probes need explicit JSON Accept: a Vite fallback can return200 HTML for nonexistent metadata paths. Cache authority is distinct from actor identity; local virtual graph nodes are not proof of server entity existence.
