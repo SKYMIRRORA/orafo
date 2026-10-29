@@ -16,8 +16,8 @@ func registerContactAuthOpenAPI(paths, schemas domain.Row) {
 	schemas["VerifiedLoginContact"] = object(domain.Row{"method": method, "address": str, "verifiedAt": domain.Row{"type": "string", "format": "date-time"}}, "method", "address", "verifiedAt")
 	verify := object(domain.Row{"challengeId": domain.Row{"type": "string", "format": "uuid"}, "code": domain.Row{"type": "string", "pattern": "^[0-9]{6}$"}}, "challengeId", "code")
 	codeInput := object(domain.Row{"method": method, "address": domain.Row{"type": "string", "maxLength": 254}}, "method", "address")
-	bindInput := object(domain.Row{"method": method, "address": domain.Row{"type": "string", "maxLength": 254}, "password": domain.Row{"type": "string", "minLength": 1, "maxLength": 72, "writeOnly": true}}, "method", "address", "password")
-	password := object(domain.Row{"password": domain.Row{"type": "string", "minLength": 1, "maxLength": 72, "writeOnly": true}}, "password")
+	bindInput := object(domain.Row{"method": method, "address": domain.Row{"type": "string", "maxLength": 254}, "password": passwordByteSchema(1)}, "method", "address", "password")
+	password := object(domain.Row{"password": passwordByteSchema(1)}, "password")
 	ref := func(name string) domain.Row { return domain.Row{"$ref": "#/components/schemas/" + name} }
 	op := func(summary string, public bool, input, output domain.Row) domain.Row {
 		security := []domain.Row{{"sessionCookie": []string{}}}
