@@ -6,7 +6,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
 import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
 import { buildTrajectoryView, filterTrajectoryView, modalityLabel, runStateLabel, trajectoryFilterOptions, type TrajectoryEnrichment, type TrajectoryFilter } from '@/lib/orafo/node-conversation-views';
-import { fetchRunAttempts, fetchRunEvents } from '@/lib/orafo/node-trajectory-harness';
+import { fetchRunAttempts, fetchRunEvents, mergeTrajectoryEvents, subscribeRunEvents } from '@/lib/orafo/node-trajectory-harness';
+import { TERMINAL_STATES } from '@/lib/orafo/runtime';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from './conversation-draft-status';
 import './conversation-history.css';
 
@@ -141,6 +142,9 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
 }) {
  const [enrichment, setEnrichment] = useState<TrajectoryEnrichment>({});
  const [enrichStatus, setEnrichStatus] = useState<Record<string, 'loading' | 'ready' | 'error'>>({});
+ const [liveStatus, setLiveStatus] = useState<Record<string, 'connecting' | 'open' | 'reconnecting' | 'closed'>>({});
+ const enrichmentRef = useRef(enrichment);
+ enrichmentRef.current = enrichment;
  const rows = buildTrajectoryView(turns, enrichment);
  const options = trajectoryFilterOptions(rows);
  const [filter, setFilter] = useState<TrajectoryFilter>({});
@@ -158,15 +162,18 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
   if (match) setExpanded(prev => (prev[match.key] ? prev : { ...prev, [match.key]: true }));
  }, [focusRunId, rowKeys]);
 
- const loadEnrichment = (runId: string) => {
-  if (!runId || enrichStatus[runId] === 'loading' || enrichStatus[runId] === 'ready') return;
+ const loadEnrichment = (runId: string, force = false) => {
+  if (!runId || (!force && (enrichStatus[runId] === 'loading' || enrichStatus[runId] === 'ready'))) return;
   setEnrichStatus(prev => ({ ...prev, [runId]: 'loading' }));
   void Promise.allSettled([fetchRunAttempts(runId), fetchRunEvents(runId)]).then(([attemptsResult, eventsResult]) => {
    const attempts = attemptsResult.status === 'fulfilled' ? attemptsResult.value : [];
    const events = eventsResult.status === 'fulfilled' ? eventsResult.value : [];
    setEnrichment(prev => ({
     attemptsByRunId: { ...(prev.attemptsByRunId ?? {}), [runId]: attempts },
-    eventsByRunId: { ...(prev.eventsByRunId ?? {}), [runId]: events },
+    eventsByRunId: {
+     ...(prev.eventsByRunId ?? {}),
+     [runId]: mergeTrajectoryEvents(prev.eventsByRunId?.[runId] ?? [], events),
+    },
    }));
    setEnrichStatus(prev => ({
     ...prev,
@@ -180,12 +187,56 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
   for (const row of rows) {
    if (!row.runId || row.kind !== 'run') continue;
    if (!(expanded[row.key] || (focusRunId && row.runId === focusRunId))) continue;
-   // Canvas tool progress already on the turn is enough for first paint; still fold attempts/events when opened.
    loadEnrichment(row.runId);
   }
-  // enrichStatus gates loadEnrichment; rows rebuild when enrichment arrives.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: open rows + focus only
  }, [rowKeys, expandedOpen, focusRunId]);
+
+ const liveRunKey = rows
+  .filter(row => {
+   if (!row.runId || row.kind !== 'run') return false;
+   const inFlight = !!row.status && !(TERMINAL_STATES as readonly string[]).includes(row.status);
+   const open = !!expanded[row.key] || (!!focusRunId && row.runId === focusRunId);
+   return inFlight || open;
+  })
+  .map(row => row.runId!)
+  .sort()
+  .join('|');
+
+ useEffect(() => {
+  if (!liveRunKey) return;
+  const runIds = liveRunKey.split('|').filter(Boolean);
+  const stops: Array<() => void> = [];
+  for (const runId of runIds) {
+   loadEnrichment(runId);
+   const after = enrichmentRef.current.eventsByRunId?.[runId]?.at(-1)?.seq ?? 0;
+   const stop = subscribeRunEvents(runId, {
+    after,
+    onStatus: status => setLiveStatus(prev => (prev[runId] === status ? prev : { ...prev, [runId]: status })),
+    onEvents: batch => {
+     setEnrichment(prev => ({
+      ...prev,
+      eventsByRunId: {
+       ...(prev.eventsByRunId ?? {}),
+       [runId]: mergeTrajectoryEvents(prev.eventsByRunId?.[runId] ?? [], batch),
+      },
+     }));
+     setEnrichStatus(prev => (prev[runId] === 'ready' ? prev : { ...prev, [runId]: 'ready' }));
+     if (batch.some(event => event.eventType.startsWith('attempt.') || event.eventType.startsWith('tool.') || event.eventType.startsWith('step.') || event.eventType.startsWith('run.'))) {
+      void fetchRunAttempts(runId).then(attempts => {
+       setEnrichment(prev => ({
+        ...prev,
+        attemptsByRunId: { ...(prev.attemptsByRunId ?? {}), [runId]: attempts },
+       }));
+      }).catch(() => undefined);
+     }
+    },
+   });
+   stops.push(stop);
+  }
+  return () => { for (const stop of stops) stop(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- subscribe set membership only
+ }, [liveRunKey]);
 
  const hasFilters = !!(filter.state || filter.modality || filter.kind || filter.query?.trim() || filter.nodeId || filter.threadId);
  const setPart = (part: Partial<TrajectoryFilter>) => setFilter(prev => ({ ...prev, ...part }));
@@ -225,6 +276,7 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
        {typeof row.step === 'number' && <span>步骤 {row.step}</span>}
        <time dateTime={row.createdAt}>{formatTrajectoryTime(row.createdAt)}</time>
        {childCount > 0 && <span className="node-trajectory-child-count">{open ? '收起' : '展开'} {childCount} 项</span>}
+       {row.runId && liveStatus[row.runId] && liveStatus[row.runId] !== 'closed' && <span data-live={liveStatus[row.runId]} className="node-trajectory-live" aria-label="实时事件流">live {liveStatus[row.runId]}</span>}
       </div>
      </div>
     </button>
@@ -236,6 +288,7 @@ export function NodeTrajectoryList({ turns, focusRunId, onReadRun, onFocusRun, o
      {row.children.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.latencyLabel && <em data-latency="">{child.latencyLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}
      {status === 'loading' && <li data-child-kind="event"><strong>正在读取尝试与事件</strong><span>折叠原运行的 attempts / events</span></li>}
      {status === 'error' && childCount === 0 && <li data-child-kind="event"><strong>补充轨迹暂不可读</strong><span>已保留页面上的字段摘要；可稍后展开重试</span></li>}
+     {row.runId && (liveStatus[row.runId] === 'connecting' || liveStatus[row.runId] === 'reconnecting') && <li data-child-kind="event" data-live={liveStatus[row.runId]}><strong>连接实时事件流</strong><span>GET /runtime/runs/.../events SSE</span></li>}
     </ul>}
    </article>;
   })}

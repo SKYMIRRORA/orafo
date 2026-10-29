@@ -3,7 +3,8 @@
  * Match by stable (kind,id); start or update; buildViewNode → TrajectoryChild.
  * Prefer backend-exposed canvasToolProgress / attempts / events; fall back to turn.run fields.
  */
-import { api } from './http';
+import { api, OrafoApiError } from './http';
+import { getSessionScope } from './session-scope';
 import { canvasToolProgressFromRun, type CanvasToolProgress } from './canvas-assistant';
 
 export type TrajectoryChildKind = 'step' | 'tool' | 'io' | 'execution' | 'attempt' | 'event';
@@ -588,4 +589,161 @@ export async function fetchRunEvents(runId: string, after = 0): Promise<Trajecto
   const query = after > 0 ? `?after=${after}` : '';
   const body = await api.request<unknown>('GET', `/runtime/runs/${encodeURIComponent(runId)}/events${query}`);
   return parseTrajectoryEvents(body);
+}
+
+export function mergeTrajectoryEvents(previous: readonly TrajectoryRunEvent[], incoming: readonly TrajectoryRunEvent[]): TrajectoryRunEvent[] {
+  const bySeq = new Map<number, TrajectoryRunEvent>();
+  for (const event of previous) bySeq.set(event.seq, event);
+  for (const event of incoming) bySeq.set(event.seq, event);
+  return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
+}
+
+export function parseSseBlocks(buffer: string): { frames: Array<{ id?: string; event?: string; data: string }>; rest: string } {
+  const normalized = buffer.replace(/\r\n/g, '\n');
+  const parts = normalized.split('\n\n');
+  const rest = parts.pop() ?? '';
+  const frames: Array<{ id?: string; event?: string; data: string }> = [];
+  for (const part of parts) {
+    if (!part.trim() || part.startsWith(':')) continue;
+    let id: string | undefined;
+    let event: string | undefined;
+    const dataLines: string[] = [];
+    for (const line of part.split('\n')) {
+      if (line.startsWith('id:')) id = line.slice(3).trimStart();
+      else if (line.startsWith('event:')) event = line.slice(6).trimStart();
+      else if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+    }
+    if (dataLines.length) frames.push({ id, event, data: dataLines.join('\n') });
+  }
+  return { frames, rest };
+}
+
+export function eventsFromSseData(data: string): TrajectoryRunEvent[] {
+  try {
+    const parsed = JSON.parse(data) as unknown;
+    if (Array.isArray(parsed)) return parseTrajectoryEvents({ events: parsed });
+    const row = parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
+    if (row && Array.isArray(row.events)) return parseTrajectoryEvents(parsed);
+    if (row && typeof row.eventType === 'string') return parseTrajectoryEvents({ events: [parsed] });
+  } catch {
+    return [];
+  }
+  return [];
+}
+
+function principalHeaders(): Record<string, string> {
+  const scope = getSessionScope();
+  const parts = scope.identity?.split(':');
+  if (scope.phase === 'active' && parts?.length === 2) {
+    return { 'X-ORAFO-Workspace-ID': parts[0]!, 'X-ORAFO-Actor-ID': parts[1]! };
+  }
+  return {};
+}
+
+export type SubscribeRunEventsOptions = {
+  after?: number;
+  signal?: AbortSignal;
+  onEvents: (events: TrajectoryRunEvent[]) => void;
+  onStatus?: (status: 'connecting' | 'open' | 'reconnecting' | 'closed') => void;
+  onError?: (error: unknown) => void;
+  /** Base delay before first reconnect; doubles up to 15s. */
+  backoffMs?: number;
+};
+
+/** Live durable events for one run via existing GET /runtime/runs/{id}/events SSE. */
+export function subscribeRunEvents(runId: string, options: SubscribeRunEventsOptions): () => void {
+  const controller = new AbortController();
+  const onAbort = () => controller.abort();
+  options.signal?.addEventListener('abort', onAbort, { once: true });
+  let closed = false;
+  let after = Math.max(0, options.after ?? 0);
+  let attempt = 0;
+  const baseDelay = options.backoffMs ?? 800;
+
+  const stop = () => {
+    if (closed) return;
+    closed = true;
+    controller.abort();
+    options.signal?.removeEventListener('abort', onAbort);
+    options.onStatus?.('closed');
+  };
+
+  const sleep = (ms: number) => new Promise<void>((resolve, reject) => {
+    if (controller.signal.aborted) {
+      reject(new DOMException('aborted', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(() => resolve(), ms);
+    controller.signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      reject(new DOMException('aborted', 'AbortError'));
+    }, { once: true });
+  });
+
+  const runLoop = async () => {
+    while (!closed && !controller.signal.aborted) {
+      options.onStatus?.(attempt === 0 ? 'connecting' : 'reconnecting');
+      try {
+        const query = after > 0 ? `?after=${after}&stream=1` : '?stream=1';
+        const response = await fetch(`/api/v1/runtime/runs/${encodeURIComponent(runId)}/events${query}`, {
+          method: 'GET',
+          credentials: 'same-origin',
+          headers: {
+            Accept: 'text/event-stream',
+            ...(after > 0 ? { 'Last-Event-ID': String(after) } : {}),
+            ...principalHeaders(),
+          },
+          signal: controller.signal,
+        });
+        if (!response.ok || !response.body) {
+          const isJson = (response.headers.get('content-type') ?? '').includes('application/json');
+          const body = isJson ? await response.json().catch(() => undefined) : undefined;
+          throw new OrafoApiError(response.status, body && typeof body === 'object' && 'code' in (body as object)
+            ? (body as { code: string; message: string })
+            : { code: `http_${response.status}`, message: `SSE failed (${response.status})` });
+        }
+        options.onStatus?.('open');
+        attempt = 0;
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (!closed) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const { frames, rest } = parseSseBlocks(buffer);
+          buffer = rest;
+          const batch: TrajectoryRunEvent[] = [];
+          let streamDone = false;
+          for (const frame of frames) {
+            if (frame.event === 'done') {
+              streamDone = true;
+              continue;
+            }
+            const parsed = eventsFromSseData(frame.data);
+            for (const event of parsed) batch.push(event);
+          }
+          if (batch.length) {
+            after = Math.max(after, ...batch.map(event => event.seq));
+            options.onEvents(batch);
+          }
+          if (streamDone) {
+            closed = true;
+            break;
+          }
+        }
+      } catch (error) {
+        if (closed || controller.signal.aborted) break;
+        options.onError?.(error);
+      }
+      if (closed || controller.signal.aborted) break;
+      attempt += 1;
+      const delay = Math.min(15_000, baseDelay * 2 ** Math.min(attempt - 1, 4));
+      try { await sleep(delay); } catch { break; }
+    }
+    options.onStatus?.('closed');
+  };
+
+  void runLoop();
+  return stop;
 }

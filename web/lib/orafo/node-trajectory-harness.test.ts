@@ -3,6 +3,9 @@ import {
   TrajectoryEventAssembler,
   assembleTrajectoryChildren,
   buildViewNode,
+  eventsFromSseData,
+  mergeTrajectoryEvents,
+  parseSseBlocks,
   parseTrajectoryAttempts,
   parseTrajectoryEvents,
   type EventDefinition,
@@ -125,4 +128,31 @@ describe('node-trajectory-harness', () => {
     expect(row?.children.some(child => child.kind === 'tool' && child.title.includes('sandbox'))).toBe(true);
     expect(row?.children.some(child => child.kind === 'event')).toBe(true);
   });
+
+  it('merges SSE event frames by seq without duplicates', () => {
+    const first = parseTrajectoryEvents({ events: [{ eventId: 'e1', eventType: 'run.started', seq: 1 }] });
+    const second = parseTrajectoryEvents({
+      events: [
+        { eventId: 'e2', eventType: 'run.succeeded', seq: 2 },
+        { eventId: 'e1b', eventType: 'run.started', seq: 1 },
+      ],
+    });
+    const merged = mergeTrajectoryEvents(first, second);
+    expect(merged.map(event => event.seq)).toEqual([1, 2]);
+    expect(merged[0]?.eventId).toBe('e1b');
+  });
+
+  it('parses SSE blocks and runtime event payloads', () => {
+    const block =
+      'id: 3\nevent: runtime\ndata: {"eventId":"e3","eventType":"tool.started","seq":3,"payload":{"toolName":"x"}}\n\n' +
+      ': heartbeat\n\n' +
+      'id: 4\ndata: {"eventId":"e4","eventType":"tool.completed","seq":4}\n\n' +
+      'partial';
+    const { frames, rest } = parseSseBlocks(block);
+    expect(rest).toBe('partial');
+    expect(frames).toHaveLength(2);
+    expect(eventsFromSseData(frames[0]!.data)[0]?.eventType).toBe('tool.started');
+    expect(eventsFromSseData(frames[1]!.data)[0]?.seq).toBe(4);
+  });
+
 });
