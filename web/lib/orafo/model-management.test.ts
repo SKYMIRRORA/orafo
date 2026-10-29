@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { OrafoApiError } from './http';
 import {
-  billingFilterKey, billingKind, billingLabel, editableModel, emptyFilterMessage,
-  groupModelsByVendorModality, matchesModelFilters, modelDeskStats, modelManagementError,
-  modelSaveKey, modelSaveRejectedBeforeWrite, modelState, modelUpstreamAlias,
-  NAME_RULE, OPEN_FILTERS, parsePendingModelSave, type ModelMetadataSave,
+  billingFilterKey, billingKind, billingLabel, channelKeyError, editableModel, emptyFilterMessage,
+  groupModelsByVendorModality, linkableMissingNames, maskPreview, matchedLiveUpstreams,
+  matchesModelFilters, modelDeskStats, modelManagementError, modelSaveKey,
+  modelSaveRejectedBeforeWrite, modelState, modelStateExplanation, modelUpstreamAlias,
+  nameRuleMatches, NAME_RULE, OPEN_FILTERS, parsePendingModelSave, type ModelMetadataSave,
 } from './model-management';
 import type { ManagedModel } from './model-catalog';
 import { applyCatalog } from './model-catalog';
@@ -94,10 +95,14 @@ describe('model management desk filters and grouping', () => {
     row({ id: 'c', name: 'Gamma', vendor: 'minimax', modality: 'decision', ready: true, status: 0, endpoints: ['decision.choose'], billingModes: ['subscription'] }),
   ];
 
-  it('classifies ready / recorded / stopped and billing kinds without leaking keys', () => {
+  it('classifies ready / partial / recorded / stopped and billing kinds without leaking keys', () => {
     expect(modelState(catalog[0])).toBe('ready');
-    expect(modelState(catalog[1])).toBe('recorded');
+    // Enabled + endpoints but not ready → partial readiness
+    expect(modelState(catalog[1])).toBe('partial');
     expect(modelState(catalog[2])).toBe('stopped');
+    expect(modelState(row({ id: 'lib', name: 'Lib', ready: false, status: 1, endpoints: [] }))).toBe('recorded');
+    expect(modelState(row({ id: 'bill-gap', name: 'Gap', ready: true, status: 1, boundChannels: [{ name: 'ch', type: 'image' }], billingModes: [] }))).toBe('partial');
+    expect(modelStateExplanation(catalog[1])).toMatch(/还没有接住/);
     expect(billingKind(catalog[0])).toBe('subscription-active');
     expect(billingLabel(catalog[0])).toContain('订阅');
     expect(billingFilterKey(catalog[0])).toBe('dual');
@@ -125,7 +130,7 @@ describe('model management desk filters and grouping', () => {
     expect(groups.map(item => item.vendorId)).toEqual(['minimax', 'volcengine']);
     expect(groups[0].modalities.map(item => item.modality)).toEqual(['image', 'decision']);
     expect(groups[0].modalities[0].models.map(item => item.id)).toEqual(['a']);
-    expect(modelDeskStats(catalog)).toEqual({ ready: 1, recorded: 1, stopped: 1, dual: 1, decision: 1, total: 3 });
+    expect(modelDeskStats(catalog)).toEqual({ ready: 1, partial: 1, recorded: 0, stopped: 1, dual: 1, decision: 1, total: 3 });
     expect(emptyFilterMessage({ ...OPEN_FILTERS, state: 'ready' }, '', false)).toMatch(/筛选/);
     expect(emptyFilterMessage(OPEN_FILTERS, 'zzz', false)).toMatch(/搜索/);
     expect(emptyFilterMessage(OPEN_FILTERS, '', true)).toMatch(/还没有/);
