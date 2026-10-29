@@ -1,8 +1,15 @@
 # R-1028-01 剧本设定器系统设计交接
 
+## 2026-10-29 当前运行版本再次变动：维护方报告，尚未新验
+
+唯一CLI维护方最新compact快照称约19:10SGT API再次换成954163，已向人类询问实际启动入口或工具，目前尚未得到归因答案。根只收到该报告，未追加HTTP/GUI或进程读取，不把它写成root实测、不称R2自发故障或断言是谁启动。R2 10:58/11:00持久合同/8cb3报告及旧10:30GUI各自保留历史，不能继续当当前配套/稳定证明。原件索引.local/script-setter-catalog-20261029/post-r2-version-replacement-report.json。
+
+a0e637/486e离线组合与seal/FINAL/独审原字节不变，Git清单已随a58172c9f0848555a5529be446d968d8888318d5正常交master和任务ref并双ref exact回读。该包目标是固定CF124/head140+7fc父层，不能当954当前API兼容证明或直接apply。保队列等待soleCLI统一真实启动入口、fresh核actual API/currentDigest/HTML/controller并另开独立窗口；当前不重问用户同一题、不重启、不强切、不迁SQL或生成，原3tab和草稿保持。下方R2段仅其当时时点。
+
+
 ## 2026-10-29 登录兼容基底上的提交修复：离线组合已验、尚未发布
 
-以当前durable frontend-authfix-7fcadab2的1047源为基底，只重放最终patch48841cdb36fc88a4069ef86b106de1146a2466ec392156b581e70ac23e0fdb4e，真实git init/apply --unidiff-zero --check/apply均exit0。最终Workbench2ab7a135/277181B与NodePrompt5912d0ff/45316B的CRLF raw匹配；保其余1045源（含3auth修复）及support3。新sourceDigest=a0e63761150d3e7ad8778fae043016faef5786458f80ad41ff7f2c7bc60f07cb，不回灌旧0cf整包或6856/015133中间版。
+以当时配套的durable frontend-authfix-7fcadab2封存1047源为基底，只重放最终patch48841cdb36fc88a4069ef86b106de1146a2466ec392156b581e70ac23e0fdb4e，真实git init/apply --unidiff-zero --check/apply均exit0。最终Workbench2ab7a135/277181B与NodePrompt5912d0ff/45316B的CRLF raw匹配；保其余1045源（含3auth修复）及support3。新sourceDigest=a0e63761150d3e7ad8778fae043016faef5786458f80ad41ff7f2c7bc60f07cb，不回灌旧0cf整包或6856/015133中间版。
 
 新组合strict旧生产type exit0/47.184s，完整Vite build exit0/2841模块34.13s；固定strict profile、原旧测试/Vite支持排除、parent封存依赖保持，configFile/envDir=false。构建后1047源raw无漂移。dist224/78644188B，保当前222非HTML和115asset映射/q6 CSS字节，仅HTML改变并新增index-pg4m9OSN.js；distDigest=486e01110544ad0bc003594175d7520913ea90933690a6f87184982fb068058f，HTML5f3199854e66d8f8155a912c1dcddd976f4c7c11280544a9622c6841794b362c。原11case只沿用同最终两源的作者函数回放证据，不冒新auth组合实页或业务验收。
 
@@ -12,7 +19,7 @@
 
 实际Git交付C8cb4b8ae，正常合保origin/master954163095bb54b6d0efc3ac83fbe19648abe36cb全部incoming源码后，Dcf0549a36e91a86731b552b25aed6939c569c002及STATUS回执E06af3d109f758d73faeb6d20e2c7a00f8803af5a均已atomic推master与codex/script-setter-confirm-feedback-20261029并双ref exact回读；E时工作树clean。合包product source与incoming完全一致，docs805/6677目标断链0、features127/141/889/392、plan37/247结构和data-home检查通过，不重报全main产品测试。此段仅登记已发生C/D/E，后续SHA沿正常Git历史，另一实体ACK和实际主站发布单列。
 
-## 2026-10-29 R2固定运行组：仅读durable独核通过（现行，无新GUI/HTTP）
+## 2026-10-29 R2固定运行组：仅读durable独核通过（此前时点，无新GUI/HTTP）
 
 维护方明确新R2 ready，并要求本轮仅核durable文件，避免与qv3资格/账号数据快照交叉。因此本轮不再访问主站、开新GUI或复做普通发送。代理10:58:09.554Z只读5个精确文件：state心跳10:58:07.916Z，running/attempt1/restart0，API95064/worker99516/Web5996均登记PPID89316、exited=false，stopped0/spawnPending与preservedWeb均null。根11:00:41.804Z再只读同计划/报告/state，state心跳11:00:38.848Z仍running/attempt1/r0，未请求HTTP或枚举进程。
 

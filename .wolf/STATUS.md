@@ -1,3 +1,5 @@
+2026-10-29 R01最新维护方报告：约19:10SGT API再次换为954163，soleCLI已向用户核实际启动入口，归因未定；根仅compact收报，0新HTTP/GUI/控制。R2 10:58/11:00 durable绿降为各自时点历史，不冒当前稳定或自发故障。a0e637/486e候选离线原字节仍有效但仅CF124+7fc目标，不可当954兼容或对新current直接apply；保队列待统一入口/fresh配套窗口。a58172c9主线交付与原草稿/tab保持，0发布/SQL/模型。
+
 2026-10-29 R01组合Git实收：C8cb4b8ae/Dcf0549a36e91a86731b552b25aed6939c569c002已normal atomic交master+任务ref并exact双ref回读，合保954所有incoming源码；805docs/889细项/37计划结构等通过，私有a0e637未变，0runtime发布。当前E仅登记C/D；主站切换仍soleCLI下一独立窗口。
 
 2026-10-29 R01离线组合已验：以actual durable7fc的1047源只叠最终488两源2ab7/5912，保1045含全部3auth，new sourcea0e63761。新strict旧生产type47.184s/build2841模块34.13s均exit0，dist486e0111/224保current222非HTML/115assets/q6 CSS，source构建后0漂移；private FINAL2ebf229f，tracked组合清单可交soleCLI下一独立窄窗。0main HTTP/GUI/业务/控制/SQL/模型/发布，qv3不打扰；488/141未部署，普通有效发送/付费品质未验。R2仅durable证据保持如下，不把旧10:30GUI当本轮新验。
