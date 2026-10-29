@@ -1703,3 +1703,5 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-28T16:18:20.166Z | Final source ade1cc67fc5caf70a89ec963ea6df4af4e40774f normally preserves 28ba and 68fd; scoped controls/CAS/original receipts, W12/W17 and bounded original-run diagnostics verified independently. D/E and exact final CI pending actual push/readback; shared lifecycle, visual and physical receiver boundaries retained. | R-1021-09/R-1028-09/R-1028-10 |
 | 03:30 | R-1028-10 内置连接标未启用，知识库与大图失败给重新读取 | web/components/creative-tool-directory.tsx, knowledge-library.tsx, asset-library.tsx | 有边界 | ~4k |
+
+| 12:31 | R-1021-16 PR5普通合并master2905，修旧终态重入测试并实际PG/HTTP/Harness/Web验证，原PR ready且mergeable，D8906已推回读，CI仅账号付款阻碍 | R16-cache-core/PR5 | 无共享部署或真实模型，下一步人工review | ~1800 |

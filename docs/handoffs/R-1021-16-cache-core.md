@@ -71,6 +71,12 @@ Pop-Location
 
 专有PG按完整ID核对后已于2026-10-29 04:29:07 UTC正常停止，状态exited、Running=false，未remove；共享服务/主库/worker未动。最终业务源码相对master仅上述一个测试文件有差异；生产源码/生成合同保持主线，旧功能和所有故意闸门不回退。`plan:validate`36排程/246审阅、features/docs/cache结构检查均exit0；这不等于GitHub CI或共享运行验收。
 
+### 本轮 GitHub 实收回执
+
+验证文档交付`8906d61ec797495617b94788cb2927a5c3eefa69`已普通推至`origin/codex/conversation-history-wave1`并`git ls-remote`精确回读。原PR #5说明已更新，GraphQL取消draft成功；随后REST实际回读：open、draft=false、merged=false、autoMerge=false、mergeable=true、mergeable_state=unstable；baseRef=master，base与当时最新master均为`2905c7e0cf5c32a481399c2ad6de07c596e2f5c4`。没有创建接替PR、force-push或合入master。
+
+该准确head的7个检查均在04:29:57–04:30:00 UTC内完成failure，注释明确为GitHub账号付款失败或支出限额，job未启动，非源码测试失败；例如[Source quality](https://github.com/SKYMIRRORA/orafo/actions/runs/40818073307)、[Feature progress](https://github.com/SKYMIRRORA/orafo/actions/runs/40818073370)、[Plan](https://github.com/SKYMIRRORA/orafo/actions/runs/40818075820)。不可称CI全绿；账号条件恢复后按当时PR实际head重跑。此回执随正常后续提交留在同一PR，代码来源仍为`24b5f0b8`，本机完整JSON为`.local/pr5-validation/github-first-ready.json`，不替共享运行或第二实体电脑签收。
+
 共享部署、真实模型品质、附件跨端、完整工程检索/固定轮分支/删除/GC未在本轮实施或验收。主线已有私有正文列表搜索及节点/剧本归档/限额导出，不能退写为完全没有；尚缺范围仍读各原交接。320首页顶栏30px横溢为旧已知证据，本轮未重测、不宣称已修复或仍实测复现。未重跑旧55+55轮完整浏览器链，旧证据只属原时点；当前只做源码/PG/HTTP定向验收。
 
 ## 2026-10-25 普通工程渲染身份与切账号续验

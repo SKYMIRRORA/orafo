@@ -1595,3 +1595,5 @@ budget_tokens: 2000
 - [2026-10-28 R-1028-10 integration] Preferences and plan intents freeze expectedRevision and original scope before writes; cancellation retains a monotonic tombstone. Matching current values never prove an earlier PUT executed. Redemption recovery uses the original workspace digest receipt even if the catalog changes. Environment examples must be inert in executable defaults; existing local bytes must not be auto-enabled on startup. New model names do not enroll dual dispatch or decision helpers into production.
 
 - [2026-10-29 R16 PR5] 已发布旧分支追上master用普通merge；主线已等价整合的草稿代码和测试保后续安全补强，不还原旧123迁移（现规范126，123已用于产品回执）。仅推进PR ready，不合主线/共享部署或载主env。
+
+- [2026-10-29 R16] 已Settle的durable attempt不能直接再次finalize；测试应锁定AGENT_RECEIPT_CONFLICT并从ExecuteStep实际恢复，保原Run全文GET/撤权断言，不为旧blocked断言放宽生产终态围栏。

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T04:29:39.260Z",
+  "updatedAt": "2026-10-29T04:31:07.055Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2772,8 +2772,8 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/conversation-history-wave1",
       "handoff": "docs/handoffs/R-1021-16-cache-core.md",
-      "nextAction": "本地Web268/类型、PG data16+5/HTTP13+13/Harness45+27均通过，0skip；唯一旧断言已对齐durable receipt围栏并保原GET/撤权。普通推原PR5分支并ready for review后回读；不合master、不共享部署、不加载主env/真实模型key，原失败收据保留。",
-      "updatedAt": "2026-10-29T04:29:39.260Z",
+      "nextAction": "D8906d61e已普通推原分支并精确回读，原PR5现ready（draft=false）、mergeable=true，base=current master2905c7e0；七个准确head检查因账号付款/支出限额未启动，不报CI绿。Web268/类型和PG16+5/13+13/45+27全过零skip，原红例保留。下一步人工review；本任务不合master、不共享部署，外部条件/品质/附件跨端与另一实体ACK另验。",
+      "updatedAt": "2026-10-29T04:31:07.055Z",
       "reviewBy": "2026-10-30T04:13:24.518Z",
       "visibility": {
         "required": false
