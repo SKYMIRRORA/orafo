@@ -2630,6 +2630,23 @@ export function listOperations({ search = '', method, tag, limit } = {}, source 
     const text = [operation.operationId, operation.method, operation.path, operation.summary, operation.description, ...operation.tags].join(' ').toLocaleLowerCase('en');
     return words.every((word) => text.includes(word));
   });
+  if (words.length) {
+    // A new endpoint's prose can mention another runtime without owning its
+    // identity. Prefer matches in the actual operation/path, then tags, while
+    // retaining broad summary/description matches for discovery. Sort before
+    // limiting so an unrelated alphabetical predecessor cannot hide the route.
+    const exact = findOperation(String(search), source);
+    const rank = operation => {
+      const identity = [operation.operationId, operation.method, operation.path].join(' ').toLocaleLowerCase('en');
+      const tags = operation.tags.join(' ').toLocaleLowerCase('en');
+      return [operation === exact ? 1 : 0, words.filter(word => identity.includes(word)).length, words.filter(word => tags.includes(word)).length];
+    };
+    const ranked = new Map(result.map(operation => [operation, rank(operation)]));
+    result.sort((left, right) => {
+      const a = ranked.get(left), b = ranked.get(right);
+      return b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
+    });
+  }
   if (limit !== undefined) {
     if (!Number.isSafeInteger(Number(limit)) || Number(limit) < 0) throw new TypeError('Operation limit must be a non-negative integer.');
     result = result.slice(0, Number(limit));
