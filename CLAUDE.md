@@ -108,6 +108,8 @@ For the full operating protocol (session handoff, memory discipline, bug logging
 
 - 2026-10-28，R-1026-05主页统一接续：用户指出六页与主页差异过大；以现有主页为视觉权威，共用bg/surface/text/line/seal、圆角和字体，特色由功能结构与信息层次承担，保会员局部金色和所选个人菜单。同号继续，不新号或标被改口；九CSS/测试/overlay已在主线2b121c68，不重复提交。10-28 Chrome默认2048×983六页与主页样式已核，知识qianye实际空库；同origin IAB新标签已显示知识库，旧错误标签不当当前故障；此前安全区404已由R09后续实际恢复，用户视觉仍单列。旧674保护及sidecar只属历史，保当前其他任务漂移与原业务、草稿、权限、知识许可、费用/采用/unknown；文档回执8517f8f0已推master与任务分支并双ref回读，后续记录沿正常Git历史。
 
+- 2026-10-29，R-1018-14进度前进：现行观察82017dirty/145+临时Vite与旧R3失败、固定C2资格分列；post145完整owned还原与严格原14/e09保护通过不冒全业务不变。qv3已关闭撤邀、新会话无；用户只要账号恢复方案，未授权重置，不借860/QA owner越专业门。保WIP/原ID/费用/unknown，不回滚140；845整包、真实MCP刷新、项目页重叠及专业CAS待验。
+
 - 2026-10-29，R-1018-14进度前进：10:59真实qv3唯一start为PowerShell 7 PID86200/run47190ae1，FREEZE6c200a05/41pins24files，已到credential_prompt/awaiting_password但accept暂无、paid0；保原4592/c102及外层wx意图格式纠正记录，不重launch、不读authbody、不把提示当登录成功。R2在线8cb3与旧宿主缓存分列，专业及原稿CAS待实际。
 
 - 2026-10-29，R-1018-14进度前进：新V8 r2（run73ca/sup89316/API95064/worker99516/Web5996）cfcb/124+固定7fc已真实60.4175+60.2293秒/14样本零重启，物理回执8cb3；旧故障/人类手启与具体退出机制分列，不回写f559。root现有MCP已实测旧login min10/source4545缓存，新全局CLI/e9c2仍有效；paid0/qQA及专业CAS继续，不增等待闸。

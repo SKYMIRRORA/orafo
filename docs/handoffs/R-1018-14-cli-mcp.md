@@ -2,6 +2,50 @@
 
 ## 2026-10-29 恢复与业务验收继续
 
+### post145接续检查点：完整还原和保护已过，固定发布仍待
+
+本节取代下方10:59的“等待输入密码/R2在线”作为现行接手点，旧记录保留原时点。用户直接确认19:10曾手动启动；该确认不覆盖11:57Z数据库升级与11:59Z新运行组的来源。当前仍沿原“部署、全部完成”任务，不新增编号或扩大费用、采用、unknown重派范围。
+
+**当前观察与生命周期。** R2在11:10被替换后failed。新R3 run84d67a18的同字节V8于11:49完成60.659+60.476秒/14样本零重启，报告c3a1f754；首轮因running状态与旧心跳交错而0样本失败也保留，补验只等待首个fresh running heartbeat，不延长原门或修改监督器。11:59:03原API/worker非请求退出，监督器清理Web后于12:00 failed/restart2；不能继续用11:49稳定证明当前在线。12:02/12:16健康观察为82017bb7b35c dirty/head145，实际启动入口、活动迁移目录及11:57/11:59来源尚未核实，未读取进程环境或猜测归因。
+
+root没有把数据库退回140或恢复旧CF组，只恢复前端可访问性。临时Vite r3于12:33:02Z启动（PID44992），从原主目录保留的WIP读取，automaticLogin=false；真实入口及两个依赖返回JavaScript。12:45–12:50新IAB标签正常显示原178项目；这是可变开发源恢复，不能当固定C2发布或同包证明，当前PID/资源需root在切换前fresh核实。安全元数据位于根任务树`.local/temporary-web-observed-145-r3-20261029/ready.json`，不要误到主目录`.local`寻找。临时实例可由其精确PID的私有stop-request关闭，不能按node进程名批量停止。
+
+两个前置临时Web问题保留：首轮误以为`.local`优化依赖会被fs.deny拒绝，实际探针是200，root仍停止了自己的Web47568；纠正文件保留，不伪造403。第二轮加入stdin读取后，工具管道EOF触发Vite已有end处理而自然退出；第三轮移除stdin流读取、改精确实例的私有标记停止。均未改API/worker/数据库或覆盖WIP。
+
+**post145保护与恢复。** 5条新迁移观察为11:57:40–42Z，现364表/129账本；旧124 checksum及appliedAt完整保持。新增`account_preferences`、`billing_plan_intents`、`billing_redemptions`、`layer_animation_runs`、`script_setter_records`。原环境7ca与发布124原始字节保持，但活动外来进程的env/migrationsDir未证明，不能把主目录129文件当其实际目录。root未执行共享升级；旧359闸门正确拒绝新结构，原失败保留，不放宽旧源。
+
+12:20:07Z fresh完整快照364表/129迁移/17999行/6序列，7,889,603字节custom dump；owned按原orafo bootstrap还原，9项完整比较实际exit0，覆盖字段/多重集、全schema/owner/ACL/default privileges、角色成员grantor、数据库属性与序列。仅跳过唯一原角色CREATE行，四个NOT NULL名称只在owned归一，不过滤角色/授权者。owned容器已精确移除并独立核not-found、端口释放，命名卷保留。该还原不是C2同源或C2迁移幂等证明，也不追认前述升级已由本部署方批准/执行。
+
+原359表“全部行完全不变”明确为false：350表完全同，旧key未删除；branches/project revision、实体content/revision/updatedAt及heartbeat观察时间变化保留。唯一新业务链为19:44:01 SGT的`entity.update`，command9e69a2fd-ed38-4bbb-8f24-3dea3fe2d0cf，项目af32f515、实体revision2→3；仅核安全元数据，没有复制正文。actor860…不能证明操作来自本人、AI或哪个页面；14:05用户确认不延伸到本条，来源仍待归因，数据不回滚。
+
+新的post145独立保护器绑定完整364 catalog/129 ledger（含appliedAt），原14与e09五表每字段、原key和multiplicity严格保持，并拒绝三个新执行/费用表出现未知key。14/14测试及12:51真实只读PG均exit0/pass，原14及170 Run/204 Attempt/182 hold/190 slice/193 usage精确，新增未知key0，三个新表为空；不把这项保护提升为所有业务行不变、共享升级来源已核或全部验收完成。
+
+| 当前证据 | 私有原件位置 | SHA256 |
+| --- | --- | --- |
+| R3历史稳定，随后failed | durable/audit/authfix-v8-r3-stability-fresh-heartbeat-20261029/report.json | c3a1f7546f87aaeea9de3d3572a81c8aacec4cfe1c661dd0060847a9cae8e335 |
+| post145完整备份与还原汇总 | .local/upgrade-145-full-restore-20261029/FINAL.json | c6ebfcffc59d7cdabefbecd29385642132adff143f2c344cd26a425b6b48d214 |
+| 原业务差异，strict=false保留 | .local/upgrade-145-full-restore-20261029/post145-original-data-comparison.json | 508674191a360a2ae9108af3ce495e237f2318452816ff8e95905d80d1ee8442 |
+| post145保护器冻结清单 | .local/post145-pending-guard-20261029/FREEZE.json | 4559e6e3647f143fbdc872c2fd81c135d503cda2856a91bc70859fcdf5a3710f |
+| post145真实只读保护结果 | .local/post145-pending-guard-20261029/scoped-recheck-final-post145.json | 38d0856b54434effa0a3164cfc7e00da001a90ec8631e33cc5e16804a7579c74 |
+
+durable仍指`C:/Users/qianye/.orafo/platform/20261028-cli-mcp-eec2d815`；`.local`指本任务树。私有dump、行级capture和密码材料不进Git。原备份、失败样本与恢复目录均保留。
+
+**原账号恢复仅交方案。** 用户对原qv3回复“密码忘记了”，随后明确选择“准备账号恢复方案”，没有批准真实重置。11:24 root以精确父子身份关闭PS86200/Node90100，Node自然EOF退出；accept-dispatch不存在、新session不存在、passwordReads/passwordResets/platformServiceSignals均0。11:32唯一正规DELETE后GET证明c836邀请revoked、q未加入，action59b15ee8；第一次cleanup因运行版本变化而在登录前严格拒绝，原拒绝保留，未重复邀请/accept。
+
+原账号无verified联系方式，现有普通Cookie不能代替接受邀请所需的原密码。规范方案见[原账号本机维护恢复](../design/2026-10-29-local-account-recovery.md)，子项进度只定规则。方案保原账号/全部工作室/角色/作品/Run和费用，建议按明确预览撤销q旧会话，key另选范围；正式凭据修订、所有签发路径的并发围栏、无秘密维护收据与唯一操作恢复均需先实现/隔离验收。禁止直接SQL改hash冒安全恢复，禁止借860或QA owner越专业定义门。原专业收费仍0，新q专属身份与writer→独审→原生修稿→完整复验→一次原稿CAS未据此通过。
+
+**唯一完整候选C2与实际MCP待接。** 技术源固定`e91da7f826ee0ac2597ddc39667e32c142e0517b`、任务ref`refs/heads/codex/integrate-writing-main-20261028`，845操作/767路径/2289schema，不能追后到产品/文档再造同名候选。raw C2完整Web5227 PASS/3条件skip、CLI402 PASS/4条件skip；Web三项分别缺私有历史证据或未启用本机部署合同，CLI仍有2 POSIX与2 opt-in live，均不能计pass。旧CF两项真实live不代替新C2。
+
+raw Git源的固定发布资源换行/字节失败保留；qualified后继只覆盖140个逐项固定发布资源、另补55个同C2测试文档输入，Go执行代码保持C2。后继完整Go321 top/1049含子例均PASS、0fail/skip，三bin及全build实际exit0；原Web与CLI原包逐字节复用。资源receipt bca945ad，API f6ee93b8、worker6a736ac4，backend报告b83aba7e、binary manifest ebd34757。正式checker修复另正常提交7f3355b2，对原086b安装包实际22项/845操作/767路径/2289schema/精确3SSE通过，报告87193308，0重新打包，源和tar前后同。新C2两项官方CLI/MCP live在新129/head145 owned PG/Temporal/mock上实际2 PASS/0skip/exit0，6次supplier均本地，资源独立清理通过；保留旧普通402/4skip统计，另两POSIX skip不冒Windows通过。尚需真实Canvas/FFmpeg平台资格及真实145 clone+C2幂等。setter恢复原8例7绿1红与同字节单例观察绿都保留，调度根因未证，不据此签整体。最终包尚未实际发布。
+
+全局817已安装/新launcher e9c2证明保持，root当前连接MCP仍给旧login minLength10/source4545缓存；后续845安装后须刷新并在实际宿主读取新目录，不能以fresh stdio代替现有Claude/Codex宿主。各源作者已协调暂停master发布，离线开发与WIP保留；源合主线、实体接收、实际发布与业务验收分别记。
+
+**实际页面红项。** 12:45–12:50新IAB在1280×720显示178项目、无整页横溢/alert/捕获console错误，但“已归档”tab与“导入完整工程”按钮真实重叠27.825px，视觉验收未过。截图与安全摘要保留于R09树`.local/script-setter-catalog-20261029/temporary-source-projects-20261029.png`及同名observation JSON；该页来自主目录可变WIP，修复前先与C2隔离复现核对，不能盲叠旧overlay或以无横溢冒布局通过。
+
+下一步由root串行接收候选与剩余资格、fresh原生当前组身份及post145保护、owned C2幂等后切固定发布/CLI，保原环境provider/后台暂停与WIP；临时Web单独收尾。实际账号恢复须先交可审阅实施结果与明确执行批准，原paid范围不借用扩大；专业原稿验收继续保持真实未过。
+
+### 10:59Z及更早历史检查点
+
 ### 10:59Z真实qv3已到正常密码提示，尚无accept
 
 2026-10-29 10:59Z，R-1018-14真实qv3已唯一启动：PowerShell 7 PID86200，birth2026-10-29T10:59:34.4567540Z，run47190ae1；10:59:41实际日志为credential_prompt/safenode awaiting_password，新invite正常verified，accept尚无、paid0。FREEZE为6c200a052636862802a1daf4257961326d3be10dcd19404765bd36c8c3e4de12，41pins/24files，原4592/c102源码保持。此为等待本人正常密码输入的现场，不是登录或加入成功，不读/写认证正文，不以文档加等待闸。

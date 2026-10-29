@@ -171,6 +171,21 @@ R-1026-02 源码集成接续：在独立 `writing-main-integration-20261028` 工
 
 03:12Z R14新恢复已实际验稳，下面10-28的R2在线仅属历史：R2在10-28 13:54:45出现process-snapshot已完成exit1/stderr431（仅hash留存，根因unknown），13:55:00 cleanupFailed；今早5173/8790确实拒连。原statecef766/lockbd7db/events628775完整保留，未清锁或重用nonce。新鲜全CIM746/8PS可读、旧五PID及递归子树/监督器helper/5173、5174、8790均空，absence4b466f；03:06:55完整359/124/17426 capturee6aedc，原194条人工归属记录/14未决全字段保持、Run164/Attempt204/Hold182/Slice190/ProviderUsage193整表不变。新增3项目19commands1grant全部保留，操作者用途不冒认。新V7e37c仅数字provider过滤/dense校验/helperPID诊断，111/111/0skip且R02独立peer，无旧exit1根因已修承诺。单次显式新control-static-v7-20261029/plane345/controllercc998，Sup10984/run678bf445/API91356/worker81244/Web68660，产品6d/静态b86/env7ca/124/head140原样；60.583s暖机+独立60.343s/14样本/attempt1 restart0报告240a7b30通过。业务顺序R25先、R02后；R25原生UI因URL不可可靠识别被工具停，用户现已亲自在无痕窗打开匿名登录页，待其工具fresh验证→本root fresh before→两新owner/唯一seat。R02上传仍硬门，现成JSON导入只建text，不能替代四typed块canonical；0导入/定义/收费，不绕安全策略。全局817包保持；6项文档/目录检查exit0，plan:check仍7未审分支阻断/23提醒，不冒治理全绿。
 
+## post145接续检查点：保护与还原已过，固定发布及原账号恢复仍待
+
+2026-10-29，R-1018-14进度前进：12:33–12:50Z观察的主站API为82017bb7b35c dirty/head145，前端仅为保留主目录WIP的临时Vite，不是固定C2发布。旧R3虽曾独立60+60秒通过，随后11:59退出并failed；不沿用旧零重启。post145完整备份/owned还原364表、129迁移、17999行、6序列已过；原359表全部行不变为false，19:44实体更新及heartbeat保留且来源未归因，原14/e09费用严格保持。qv3提示已关闭、邀请已正规撤销、新会话未创建；用户忘记密码，仅要求[准备原账号恢复方案](../docs/design/2026-10-29-local-account-recovery.md)，该子项只定规则、未批准或执行重置。C2固定e91源845接口仍在整包资格验收，现有MCP旧缓存及1280项目页重叠待修；专业收费/原稿CAS未通过，paid0。
+
+当前接手以[固定交接](../docs/handoffs/R-1018-14-cli-mcp.md#2026-10-29-恢复与业务验收继续)为准。数据库145由此前另一运行组引入，本部署方未执行该升级；不回滚140、不覆盖主目录WIP，不把11:10用户手启确认延伸为11:57升级/11:59替换的来源证明。主站临时Web ready仅证明12:33启动，PID44992及后续存活须root fresh核实。
+
+post145 guard源码23ab1675、policy f06e8cf4、FREEZE4559e6e3；14/14测试与12:51真实只读PG报告38d0856b通过，完整364结构/129账本、原14与e09五表每字段/原key/multiplicity严格，三个新执行/费用表保持空。不等于全部业务行未变或最终候选C2已同源。完整还原汇总c6ebfcff；所有首轮拒绝及失败保留。
+
+C2e91固定源不追后到主线：845操作/767路径/2289schema；原固定资源字节失败在qualified后继实修，Go321 top/1049含子例、三bin及全build已实际通过，原raw失败保留。新正式checker对原086b安装包22项/精确三SSE已实际通过（87193308）；新C2两项官方CLI/MCP live也已2 PASS/0skip，旧普通统计中的两项opt-in skip不倒改为pass，另两项POSIX条件skip保持。原8项浏览器恢复仍7绿1红，完整复验与真实Canvas/FFmpeg平台资格及真实145 clone幂等尚待。原全局817新stdio证明与现存Codex宿主旧min10缓存分列，尚未刷新实际宿主。
+
+qv3于11:24精确关闭本人提示父子进程，accept-dispatch absent/new session absent；11:32唯一正规DELETE/GET核c836邀请revoked、q未加入。账号无verified联系方式，恢复方案不借用860或QA owner，不改密码/角色/积分/Run/费用。专业链仍待合法q专属身份，原MiniMax-M3限额不扩。
+
+## 10:59Z及更早检查点（以下在线/提示描述仅属原时点）
+
+
 2026-10-29 10:59Z，R-1018-14真实qv3已唯一启动：PowerShell 7 PID86200，birth2026-10-29T10:59:34.4567540Z，run47190ae1；10:59:41实际日志为credential_prompt/safenode awaiting_password，新invite正常verified，accept尚无、paid0。FREEZE为6c200a052636862802a1daf4257961326d3be10dcd19404765bd36c8c3e4de12，41pins/24files，原4592/c102源码保持。此为等待本人正常密码输入的现场，不是登录或加入成功，不读/写认证正文，不以文档加等待闸。
 
 当前受控主站仍为10:53 R2 run73ca/sup89316/API95064/worker99516/Web5996、cfcb/124+固定7fc，8cb3实际独立稳定；root旧MCP缓存4545/min10与新CLI/e9c2分列。专业收费/原稿CAS仍待，后续root沿此真实提示接续，不等待本次文档。
