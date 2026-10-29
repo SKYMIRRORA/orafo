@@ -8,7 +8,11 @@
       "file": ".wolf/buglog.json; local merge helper",
       "root_cause": "The resolver used Node's default one MiB maxBuffer for an expanded buglog and the sequence did not stop on the nonzero native command.",
       "fix": "Preserve all original Git stages; reconstruct the earlier merge from its two valid parents and merge-base, then merge R07 by stable IDs with explicit simultaneous-edit rejection. Use32MiB and separate dependent commands. Both merges have zero simultaneous ID conflicts;1488 records retained before this entry. Rebuild generated projections, parse JSON, reject markers and validate plan before commit/push. No shared source or deployed artifact used the broken local merge.",
-      "tags": ["R-1026-02", "integration", "tooling"],
+      "tags": [
+        "R-1026-02",
+        "integration",
+        "tooling"
+      ],
       "occurrences": 1,
       "last_seen": "2026-10-28T09:20:00.000Z"
     },
@@ -23139,6 +23143,127 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-28T08:20:28.087Z"
+    },
+    {
+      "id": "r14-global-npm-blocked-notifier-20261028",
+      "timestamp": "2026-10-28T10:53:44.512Z",
+      "error_message": "Global install completed, then the zero-attempt assertion observed attempted1/blocked1/actualNetworkCalls0.",
+      "file": "Private global install wrapper",
+      "root_cause": "Global npm update notification was not explicitly disabled. An owned awaited notifier reproduced the signature; the original counter did not record a historical callsite.",
+      "fix": "Retain original red, do not reinstall; verify installed22/555dependency bytes and saved launcher independently. Both passed. Use --no-update-notifier on future offline npm commands.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:53:44.512Z"
+    },
+    {
+      "id": "r14-install-error-line-misdiagnosis-20261028",
+      "timestamp": "2026-10-28T10:53:44.512Z",
+      "error_message": "A second install attempt was refused by the original package SHA gate after the first npm install had already completed.",
+      "file": "Private global install wrapper",
+      "root_cause": "The root misread the failed assertion line as an empty npmrc check instead of reading line32/network receipt first.",
+      "fix": "Read the actual failure line and npm logs; preserve both attempts, classify second as zero installation, and independently qualify the already installed package.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:53:44.512Z"
+    },
+    {
+      "id": "r14-stop-final-state-receipt-race-20261028",
+      "timestamp": "2026-10-28T10:53:44.512Z",
+      "error_message": "A stopped state captured before final marker bookkeeping could differ from the final stopped state.",
+      "file": "Private two-stage lifecycle scripts",
+      "root_cause": "The supervisor writes updatedAt during final marker processing after the first stopped state is written. Static review caught the race before live execution.",
+      "fix": "After lock release and native process disappearance, reread final stopped state and keep the next-stage strict equality check.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:53:44.512Z"
+    },
+    {
+      "id": "r14-seal-bytes-binding-20261028",
+      "timestamp": "2026-10-28T10:53:44.512Z",
+      "error_message": "Static start parsed a first manifest read and hashed a second manifest read.",
+      "file": "Private static startup script",
+      "root_cause": "Parsed support entries were not bound to the same bytes as the reviewed manifest digest. Static review caught this before live execution.",
+      "fix": "Read sealRaw once, verify its digest, then parse those exact bytes and verify all three support files.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:53:44.512Z"
+    },
+    {
+      "id": "r14-startup-native-read-incomplete-20261028",
+      "timestamp": "2026-10-28T10:53:44.512Z",
+      "error_message": "First static startup failed during API identity capture: process-snapshot deadline15000ms, elapsed16112ms, completionObservedfalse; pending marker and lock retained.",
+      "file": "Private supervisor b465, first static control directory",
+      "root_cause": "The native read did not report completion after its deadline. The original helper PID was not persisted; pending clears only after successful capture and cleanupFailed is sticky. No API/provider failure or safe completed timeout was proved.",
+      "fix": "Keep original failed state315d/lock89a/events8f9 unchanged. Prove exact native helper hash, all related processes and ports absent, recheck original14 full rows/counts, then perform one explicitly adjudicated same-byte deployment in a new directory. Cold query cost and helper PID diagnostics remain a separate narrow candidate.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:53:44.512Z"
+    },
+    {
+      "id": "r14-private-pending-output-contract-20261028",
+      "timestamp": "2026-10-28T10:53:44.512Z",
+      "error_message": "A proposed pending-check output path was outside the helper own nonce directory.",
+      "file": "Private stop/start scripts",
+      "root_cause": "The caller assumed it could choose any private output path; the fixed helper accepts only its own pending-recheck names. Static review refused it before live execution.",
+      "fix": "Use the unchanged helper stdout, verify its bound receipt, and let the root script save that receipt in its own private audit directory.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:53:44.512Z"
+    },
+    {
+      "id": "r14-private-script-source-collision-20261028",
+      "timestamp": "2026-10-28T10:53:44.512Z",
+      "error_message": "Operator draft and root stop script initially used the same private filename.",
+      "file": "Private request-v5-stop scripts",
+      "root_cause": "A queued agent file write raced with the switch from authoring to review-only ownership. Neither draft was executed.",
+      "fix": "Preserve the operator draft, give the root script a distinct filename, freeze exact hashes, and explicitly restrict reviewers to read-only access.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "evidence"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-28T10:53:44.512Z"
+    },
+    {
+      "id": "r14-native-snapshot-exit1-live-down-20261029",
+      "timestamp": "2026-10-29T03:22:13.614Z",
+      "error_message": "Previously stable static R2 later failed process-snapshot with completed exit1/stderr431, then cleanupFailed; next-day actual5173/8790 refused connection.",
+      "file": "private control-static-v6-r2/supervisor.mjs b465",
+      "root_cause": "Unknown: original native stderr retained only as hash. LastBootUpTime excludes an intervening OS reboot; stability was only an earlier bounded window.",
+      "fix": "Preserved original failed state/lock/events; new full native absence and359/124 capture, exact14 pending recheck. Qualified narrow V7 numeric provider filters/helper diagnostics111/111 and independent peer. One explicit new control/plan with unchanged6d product/static/env restored service; new60583ms+60343ms/14sample stability0restart. No assertion of permanent CIM failure repair; UI and real business still pending.",
+      "tags": [
+        "R-1018-14",
+        "deployment",
+        "native-observation",
+        "unknown-root-cause"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T03:12:31.025Z"
     }
   ]
 }

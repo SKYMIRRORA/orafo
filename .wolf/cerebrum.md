@@ -1032,6 +1032,10 @@ budget_tokens: 2000
 
 ## Do-Not-Repeat
 
+- [2026-10-28 R14运维] npm命令已成功但后置资格断言失败时，先读实际失败行与收据，不假定安装未发生。离线global npm仍可触发update-notifier，显式--no-update-notifier；一次blocked尝试与actualNetworkCalls=0、独立MCP探针0attempt分别记录，禁止为刷绿复装。
+- [2026-10-28 R14运维] Windows CIM出生时间截到微秒，单独持有进程句柄读完整FILETIME再精确停止；本次旧Vite .7681540Z对应实际.7681546Z，不补猜第7位。stopped首次状态后还可能有final marker写，原生退出/锁释放后重读最终状态再绑定下一段。
+- [2026-10-28 R14运维] 未见native helper completion不等于已完成timeout，不开自动startup retry或清旧pending。若现场明确无原helper/完整相关子树/端口、原14未决及全计数不变，可保原failed记录并单次手动裁定新目录同字节受控恢复；真实helper script SHA精确搜索补未记录PID的盲点，不能只看Go进程gone。
+
 - [2026-10-27 R-1026-02] 专业方案落实正文须沿新native修稿/独审/原CAS，不伪造native finding迎合旧返工采用门。ProductionTask完成是delivered/accepted，Run才succeeded；DependsOn存producer.spec.localId，mock必须消费真实PG DTO作正控。旧专业普通标记缺失为SQL NULL，必须coalesce为旧0；generic list/detail/control/Run与旧POST prepare原snapshot重放同守旧门，确定需developer与全局撤权/SQL分开。精确PG JSON字符串中的大数/小数不经safeInteger摘要，不能比较两个失败空digest；新bridge submit/final/adopt必须有本代两份真实建议读取。完整Web与重Go/浏览器并行可触既有5秒journal测试超时，保原红、限制worker再以原阈值实跑，不扩超时或skip。
 
 - [2026-10-26 R04/G5] 不用可写provenance、当前selected、同实体/同时间或可读Run推断产物/采用/usage归属；不把原登记证据当完整执行回执，不用旧snapshot/新scope改写原输入。trace与定位只GET同原ID，权限/来源失效不留可操作旧指针，unknown不重派。
@@ -1535,3 +1539,5 @@ budget_tokens: 2000
 
 
 - [2026-10-28，R-1023-07会话防丢接续] 全局HTTP会话门在send时抓取身份仍不足以保护先前创建的client：异步digest后可能已换人，必须绑定原namespace身份；auth_scope_changed不证明原POST未受理，journal保持原pending，回原身份仅GET。旧682兼容包不能覆盖后来正常合入的源码与WIP。
+
+- [2026-10-29 R14] A bounded stable window is historical once live health refuses. Preserve later completed-exit1/native cleanup failure instead of reusing old ready or clearing locks. Reestablish full native absence and fresh full DB baseline before explicit recovery. Native UI URL safety stop is not released by repeated generic permission; API and UI proof must remain separate.
