@@ -144,3 +144,13 @@
 - 后端完整21顶级61子项0skip与domain全包/Go全build、Node269/0skip、CLI385/4原skip、833实际注册路由及11专项UI的原准确日志保持；后到5笔主线已正常合入。最终后端/packages/cli/scripts与c207零差，不重复把旧证据冒新源码。最新Web5112及完整App/类型另按本段实际source核。
 - full-app-v2中两Run完成后诊断采集等EOF挂住；v4旧固定选点被视频浮层遮挡。保原记录后，采集器只记SSE元信息/普通诊断body有界，节点切回先实际Esc关闭浮层，不force click或改产品。最后passed报告与旧失败在各自.local目录/子目录，不混旧成功或覆盖失败。isolated recovery服务对/__orafo/frontend-delivery代理1的预期不可用日志不当业务HTTP成功；主站可见性另验。
 - 用户已选先当前维护。最新只读平台v2 catalog仍404，本任务无共享服务启停、业务库迁移/恢复、真实模型或用户原稿写入；仅停止自建API/worker/浏览器，保所有私有数据库/namespace与证据。主线由原CLI协调约10分钟runtime串行窗口，先交本任务ref，解除后正常合master并回读；实际141/v2发布仍后续fresh闭包，旧833/51a候选及预演dump不得回盖当前6d/124/V7。专业C/D、真实作品品质/用户视觉和另一实体ACK仍各自待验。
+
+
+## 主线窗口解除后的合包（2026-10-29）
+
+原CLI已明确解除临时master runtime推送窗口；live升级窗口仍未解除。先把beb5分支交付与两笔新纯文档2905正常合为464ff5e2，再正常保后到36c9354f（写作预算/候选来源、固定渲染、CLI锁与音频复读）为72f8575412bbf212d8526d7c9a7a2fc9783008af，没有覆盖任何原作者源码。中央记录保两边，冲突CLI只以incoming保手写部分、再从合后真实Go路由重建833操作/0未注册，runtime源指纹d3561a7dcc348f36fac48cab0d2477d4873bcd28a304d93a32a2665d76bca394。
+
+- 合后完整Web5114通过/3原skip与Studio、完整类型和2875模块构建、Go全包build、Go21顶级/61子项0skip、完整CLI387通过/4原skip、13目录合同均真实通过；最后同一新Web包8条App时序全过。原Node269与30交付守卫另有准确日志，不冒新增renderer测试已由本任务全跑。
+- 独立窄审确认新专业预算校验唯一生产callsite在AdmitDrama的专业追加allocation，候选资格/采用仍专业路径；固定renderer只在显式媒体配置启用。R01的共用入口、typed冻结/执行/原command写回、普通单场一步/零媒体均未被后到修改。
+- 完整真实App的4166输入/两Run两Attempt两写回证明仍明确固定在a0/c377原切片；本段新组合以合后Go/类型/完整Web/CLI/8App和调用路径独审补验，不把原全App报告改名成新切片或冒源输入零变化。
+- 当前实现source为72f8575412bbf212d8526d7c9a7a2fc9783008af，D必须含同source/handoff再实际推送回读；另一个实体接收、云CI终态与live均另记。实际主站仍CLI6d/124/V7，本任务0共享启停/SQL/模型；fresh141/v2继续排当前维护后，不借Git合入激活页面或恢复旧dump。

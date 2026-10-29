@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T04:29:38.016Z",
+  "updatedAt": "2026-10-29T04:58:12.019Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2137,10 +2137,10 @@
     },
     {
       "ref": "refs/heads/codex/integrate-script-setter-system-design-20261028",
-      "commit": "c3771617cde428193fb0f9ebe4b451b42a2fe219",
+      "commit": "72f8575412bbf212d8526d7c9a7a2fc9783008af",
       "disposition": "active",
-      "reason": "本轮独立审查和真实合包已完成，源码已保最新已审61ffc主线；等待CLI主线runtime串行窗口，先任务ref交付。",
-      "reviewedAt": "2026-10-29T04:29:38.016Z",
+      "reason": "已保双方源码正常合到36c主线；后到专业/渲染与R01路径独审、合后真实Go21/61与完整Web/CLI/8App通过，源待本次D实际交主线。",
+      "reviewedAt": "2026-10-29T04:58:12.019Z",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
       "machine": "DESKTOP-E66ZZ2F"
     }
@@ -2557,10 +2557,10 @@
       "machine": "DESKTOP-E66ZZ2F私有审计；共享发布仍原CLI唯一窗口",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "全面审计最终source c3771617含c207/03f43/a0d56及验收runner；最终Web5112/3原skip、Go21顶级61子项0skip、Node269、CLI385/4原skip，真实完整App两Run/两Attempt/两apply与保普通稿/刷新0重派、最后同包8时序全过。旧两文件反事实三负红、新八条绿，语义/严格JSON/点击源/晚ACK/typed历史解析已修。当前CLI约10分钟master runtime串行窗，先交task ref后正常合主线并双ref回读，D/E和准确CI另记；仍先当前维护后fresh141/v2发布，实际catalog404，不预签品质/另一机或扩大费用/采用/unknown。",
-      "updatedAt": "2026-10-29T04:29:38.016Z",
-      "reviewBy": "2026-10-30T04:29:38.032Z",
-      "sourceCommit": "c3771617cde428193fb0f9ebe4b451b42a2fe219"
+      "nextAction": "CLI已解除临时master runtime窗；实际合包source 72f85754正常保R01/36c最新写作、renderer、CLI锁与音频。完整Web5114/3原skip、类型/2875构建、Go全build及21top61sub0skip、CLI387/4原skip、最后同包8App通过；833目录按合后Go重建。原4166输入完整真实App两Run证明仍绑定a0/c377原切片，后到只按独审/同包补验，不冒新fullApp。下一步实际D/master+任务ref推送双读/E及云CI终态；live仍6d/124/V7，先当前维护后fresh141/v2，不新增收费/采用或重派unknown。",
+      "updatedAt": "2026-10-29T04:58:12.019Z",
+      "reviewBy": "2026-10-30T04:58:12.039Z",
+      "sourceCommit": "72f8575412bbf212d8526d7c9a7a2fc9783008af"
     },
     {
       "id": "somart-symbols-20261028",
