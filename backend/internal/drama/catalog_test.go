@@ -14,7 +14,7 @@ import (
 
 func TestExecutableRegistryKeepsUnavailableCapabilitiesClosed(t *testing.T) {
 	catalog := Catalog()
-	if catalog.Profile != Profile || catalog.Revision != 1 || len(catalog.Digest) != 64 || len(catalog.Roles) != 36 || len(catalog.Tasks) != 73 || len(catalog.Operations) != 95 {
+	if catalog.Profile != Profile || catalog.Revision != 1 || len(catalog.Digest) != 64 || len(catalog.Roles) != 36 || len(catalog.Tasks) != 73 || len(catalog.Operations) != 96 {
 		t.Fatalf("incomplete catalog: %+v", catalog)
 	}
 	availableRoles, availableTasks, availableOperations := 0, 0, 0
@@ -35,7 +35,7 @@ func TestExecutableRegistryKeepsUnavailableCapabilitiesClosed(t *testing.T) {
 			availableOperations++
 		}
 	}
-	if availableRoles != 36 || availableTasks != 42 || availableOperations != 49 {
+	if availableRoles != 36 || availableTasks != 42 || availableOperations != 50 {
 		t.Fatalf("unexpected enabled surface %d/%d/%d", availableRoles, availableTasks, availableOperations)
 	}
 	if _, err := Task("final_qc.evidence_review"); Code(err) != "DRAMA_TASK_UNAVAILABLE" {

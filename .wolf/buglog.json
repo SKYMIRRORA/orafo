@@ -25622,17 +25622,18 @@
       "error_message": "用户点击旧剧本设定器确认无可见响应；真实组件缺busy status和modal内error，前置拒绝可静默return。",
       "file": "deploy/frontend-overlays/R-1028-01-legacy-confirm-feedback.patch",
       "root_cause": "b86 v1只disabled/title；NodePrompt未透传父scriptError，错误渲染在被modal遮住的composer/editor，部分原no-send guard未给可见错误。",
-      "fix": "基于精确b86三源补弹窗status/alert、本地validation和原guard错误；同组件3红及前置4红有正控，隔离回归通过。候选已验而actual尚待唯一CLI发布，不重派/改费用或覆盖main-v2。",
+      "fix": "基于精确b86三源补弹窗status/alert、本地validation和原guard错误；同组件3红及前置4红有正控，隔离回归通过。候选阶段未部署记录保历史，不重派/改费用或覆盖main-v2。人类单次静态例外授权后已actual发布6cbe/source0cf，实页本地validation立即modal alert，新预览字段恢复与原tab一致，0真实模型；监督故障停服保历史，恢复后60.312秒13样本HTTP及新tab加载DLjb/本地alert已验；据CLI回报本次为用户手动启动，新plan/state和49f严格监督证明仍交CLI，不冒自动重启已验。",
       "tags": [
         "R-1028-01",
         "legacy-v1",
         "feedback",
         "verified-candidate",
-        "not-yet-published"
+        "verified-live-local-validation",
+        "supervisor-reseal-pending"
       ],
       "timestamp": "2026-10-29T06:44:24.467Z",
       "occurrences": 1,
-      "last_seen": "2026-10-29T06:44:24.467Z"
+      "last_seen": "2026-10-29T08:19:39.529Z"
     },
     {
       "id": "legacy-feedback-validation-closure-20261029",
