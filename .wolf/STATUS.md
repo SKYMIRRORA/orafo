@@ -1,3 +1,5 @@
+2026-10-29 R08用户直接要求“维护完成后更新团队/智能体主站，验证好再打开页面”；CLI已确认排当前维护后独立fresh兼容窗，automation-2本聊天每10分钟接续。当前只准备验收/记录排程，0shared/SQL/model/q原定义；实际页面未报更新。发布/验证通过再展示，完成暂停心跳。详见R08固定交接末段。
+
 # R-1025-03 当前验收 — 2026-10-29
 
 2026-10-29，R-1025-03本轮主站两条实际UI链已验，有边界：多人事项v6完成，editor逐项读取、签收并绑定两个原本地任务，固定提交正式Design文稿v3与原PNG Take v1，由指定reviewer通过；owner正常再登录及子页面完整reload2后仍为同一事项/固定成果。单人事项v6本人自检完成，两原任务均为accepted，对应input回执均已applied；启动后reload3、完成后reload4保持原plan/task/generation/Run和两条签收，不把自检当另一人的独立人评。四项权限边界实核通过：reviewer本人执行列表不含editor计划、同工作室普通plan GET为200、reviewer inputs为403 AUTH_REVOKED、solo跨工作室为404 not_found，不能宣称普通Production全局私有。原父页面424未刷新，原账号Cookie未搬移，原会话未退出。CLI最终逐表报告已通过（SHA前缀9f7c6dc7）：359表/124迁移结构账本同，17452→17758行、306新增全归两QA工作室/4用户/2工程及FK；旧17451行同，0删，仅固定worker的observed_at更新。旧326会话、194条人工记录、14未决及旧Run费用、39grants/3subs同，0新增provider_usage、runtime_attempts及hold/slice/order记录。原245份媒体107377084B一致，新3文件已全归4assets/4未selected Takes；不是全量raw DB相等。本轮main源码合并不当新部署，验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。项目ACL、文字CRDT、私有候选跨作者、通用自动团队、商业模型品质和实体ACK仍分列，不扩大费用、采用或unknown权限。

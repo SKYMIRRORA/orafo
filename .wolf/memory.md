@@ -1740,3 +1740,5 @@ description: chronological action log per session, consolidated weekly
 | 2026-10-29 12:55 SGT | R08新版UI已normal atomic合main/任务ref并双ref精确回读86a369c232a2b718b792772bfbbfa26238613406 | c647同源UI与69文档 | 5062Web/7App及三宽通过，actual仍soleCLI独立窗 | ~n/a |
 
 | 2026-10-29 R25 | shared/solo两事项v6、固定提交审核和原ID完整reload恢复实页通过；四项权限与原签收回读通过 | R25固定交接、today/ui-evidence、permission-checks | CLI逐表报告通过，359/124结构账本同、306新增已归因/0删，旧17451同且仅具名worker observed_at更新；原245媒体107377084B同，新3归4assets/4未selected Takes；非raw全库相等，验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。 | ~n/a |
+
+| 2026-10-29 | R08明确维护后主站发布、先验证后打开两目录，CLI已接单；设置automation-2同聊天自动接续 | R08台账/交接/计划 | actual待soleCLI完成当前业务，0shared/model/原定义修改 | ~n/a |

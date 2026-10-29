@@ -132,3 +132,13 @@ JSON按原id和共同祖先a8b5合并，所有incoming任务保留，D-MEMBER来
 ## 2026-10-29 主线实际交付回读
 
 同源合包C=`c6470b954cd0483901f666aa9eaa1986bf9e953f`；随后正常保69纯文档到D=`86a369c232a2b718b792772bfbbfa26238613406`，runtime/UI/e2e逐字不变。已normal atomic push GitHub master与`refs/heads/codex/team-agent-studio-20261028`，两ref ls-remote精确同D。原C62、D337任务分支时点和旧c8f19封包原SHA都保留，不倒写其当时已合main。此后纯记录沿正常历史，不自引未来SHA。新准确CI当前未核，本机gh不可用且上游账户启动限制原记录保留，不借旧绿。主站仍唯一CLI固定源/原维护后fresh141+窗口，本任务0shared写；源码已交不当actual、用户视觉、商业品质或另一实体ACK。
+
+## 2026-10-29 用户明确维护后发布与展示
+
+用户明确要求“维护完成后把创作团队和智能体新版更新到主站，验证好再打开页面我看看”，同目标继续，不新编号。已按直接授权联系原唯一维护聊天，其核人类原话后确认正式列入当前业务维护后的独立新发布窗。其本轮报告actual仍固定6d/V7/head140，R25两UI与原数据保全已闭合、R02安全认证/专业链仍继续；这些是维护方回信来源，本聊天未把它当自身actual验收，也不抢当前维护。
+
+旧adba源码已实际交master，当前工作树只fresh fetch并安全快进到069a01f2，保后续17提交；本轮sync:fetch仅因behind17返回2，plan:check现10阻断50提醒保原独立任务，未以清提醒删除记录。当前没有shared启停、SQL、provider、真实模型或q默认定义修改。c8f19/585f仍不可变prepared证据，不整包覆盖future actual。CLI会独立fresh核source closure/APIworker/schema和141142143取舍、备份恢复与稳定，再交合法验收scope及精确回执；用户此前的发布/协调授权继续有效，无须重问同一许可。
+
+已创建当前聊天心跳automation-2“维护后发布团队与智能体新版”，每10分钟检查维护状态；无变化不反复打扰，完成后接续协调发布、真实验收与打开页面，最终完成即暂停心跳。不是另建聊天，不把排程当发布完成。只读/零模型验收准备：catalog与definition真实读取，成员conversation列表必须echo personaId且memberConversationsVersion=1；配置draft保存/零模型preview只在合法独立scope，不activate用户原定义。发送消息会启动Run且可能收费，不将其当免费UI探针，不借用R02既批额度。
+
+待正式frontend-ready和backend能力实际通过、读取served index/JS/CSS与source/dist manifest一致，两个目录及成员深链、提示词/工具/参数、合法scope内原CAS保存/历史刷新/失权禁发/未发稿及窄屏操作验收后，再打开http://localhost:5173/#developer/creative-team与http://localhost:5173/#developer/agents。未完成验证前不向用户展示旧主站冒新版。
