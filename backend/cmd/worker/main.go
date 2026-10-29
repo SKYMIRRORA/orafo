@@ -331,6 +331,7 @@ func main() {
 	go dispatcher.ProductionDispatchLoop(ctx)
 	go act.PurgeLoop(ctx)
 	go act.SandboxStopRecoveryLoop(ctx)
+	go act.MeterDriftLoop(ctx)
 	go media.DispatchLoop(ctx, store, tc)
 	go transcription.DispatchLoop(ctx, store, tc)
 	log.Print("ORAFO durable creative worker ready; provider readiness is available through the capability endpoint")

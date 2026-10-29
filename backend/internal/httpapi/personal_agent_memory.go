@@ -181,7 +181,10 @@ func personalResponse(w http.ResponseWriter, r *http.Request, status int, out an
 	respond(w, status, out)
 }
 func (s *Server) personalProfile(w http.ResponseWriter, r *http.Request) {
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	out, e := s.Store.PersonalProfile(r.Context(), ss.Principal)
 	personalResponse(w, r, 200, out, e)
 }
@@ -190,7 +193,10 @@ func (s *Server) patchPersonalProfile(w http.ResponseWriter, r *http.Request) {
 	if !personalDecode(w, r, &in) {
 		return
 	}
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	out, e := s.Store.SavePersonalProfile(r.Context(), ss.Principal, in)
 	personalResponse(w, r, 200, out, e)
 }
@@ -210,7 +216,10 @@ func (s *Server) personalMemories(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, domain.E("invalid_argument", "项目编号不能为空"))
 		return
 	}
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	out, e := s.Store.PersonalMemories(r.Context(), ss.Principal, q.Get("projectId"), q.Has("projectId"), q.Get("active") == "true")
 	personalResponse(w, r, 200, domain.Row{"memories": out}, e)
 }
@@ -219,7 +228,10 @@ func (s *Server) createPersonalMemory(w http.ResponseWriter, r *http.Request) {
 	if !personalDecode(w, r, &in) {
 		return
 	}
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	out, e := s.Store.CreatePersonalMemory(r.Context(), ss.Principal, in)
 	personalResponse(w, r, 201, out, e)
 }
@@ -228,7 +240,10 @@ func (s *Server) patchPersonalMemory(w http.ResponseWriter, r *http.Request) {
 	if !personalDecode(w, r, &in) {
 		return
 	}
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	out, e := s.Store.UpdatePersonalMemory(r.Context(), ss.Principal, chi.URLParam(r, "id"), in)
 	personalResponse(w, r, 200, out, e)
 }
@@ -237,7 +252,10 @@ func (s *Server) deletePersonalMemory(w http.ResponseWriter, r *http.Request) {
 	if !personalDecode(w, r, &in) {
 		return
 	}
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	out, e := s.Store.DeletePersonalMemory(r.Context(), ss.Principal, chi.URLParam(r, "id"), in)
 	personalResponse(w, r, 200, out, e)
 }

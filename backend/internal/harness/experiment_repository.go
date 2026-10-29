@@ -160,6 +160,35 @@ func (s *Service) AcceptExperiment(ctx context.Context, scope Scope, in Experime
 	return out, tx.Commit(ctx)
 }
 
+// experimentCostStatusFromCounts mirrors the settlement projection used for
+// professional traces: held operations stay pending, settled operations are
+// reported, released ones are released, and the absence of any billing row
+// stays unreported (never invent a zero cost).
+func experimentCostStatusFromCounts(held, settled, released int) string {
+	if held > 0 {
+		return "pending"
+	}
+	if settled > 0 {
+		return "reported"
+	}
+	if released > 0 {
+		return "released"
+	}
+	return "unreported"
+}
+
+// experimentCostStatus reads the billing holds joined through original attempt
+// operations for this experiment's sample runs. The stored payload keeps its
+// original status; this is a fresh read-only projection.
+func (r *Repository) experimentCostStatus(ctx context.Context, experimentID, workspace string) (string, error) {
+	var held, settled, released int
+	e := r.Pool.QueryRow(ctx, `SELECT count(*) FILTER (WHERE h.status='held'), count(*) FILTER (WHERE h.status='settled'), count(*) FILTER (WHERE h.status='released') FROM billing_holds h JOIN runtime_attempts a ON a.operation_id=h.operation_id JOIN runtime_prompt_experiment_samples s ON s.run_id=a.run_id WHERE s.experiment_id=$1 AND h.workspace_id::text=$2`, experimentID, workspace).Scan(&held, &settled, &released)
+	if e != nil {
+		return "", e
+	}
+	return experimentCostStatusFromCounts(held, settled, released), nil
+}
+
 func scanExperiment(row rowScanner) (PromptExperiment, error) {
 	var out PromptExperiment
 	var raw []byte
@@ -193,7 +222,13 @@ func (r *Repository) Experiment(ctx context.Context, scope Scope, id string) (Pr
 		}
 		out.Samples = append(out.Samples, sample)
 	}
-	return out, rows.Err()
+	if e = rows.Err(); e != nil {
+		return out, e
+	}
+	if out.CostStatus, e = r.experimentCostStatus(ctx, id, scope.WorkspaceID); e != nil {
+		return out, e
+	}
+	return out, nil
 }
 func (r *Repository) Experiments(ctx context.Context, scope Scope) ([]PromptExperiment, error) {
 	rows, e := r.Pool.Query(ctx, `SELECT payload,revision,stopped,created_at FROM runtime_prompt_experiments WHERE workspace_id=$1 AND project_id=$2 ORDER BY created_at DESC,id LIMIT 100`, scope.WorkspaceID, scope.ProjectID)
@@ -209,6 +244,39 @@ func (r *Repository) Experiments(ctx context.Context, scope Scope) ([]PromptExpe
 		}
 		p.Samples = nil
 		out = append(out, p)
+	}
+	if e = rows.Err(); e != nil {
+		return nil, e
+	}
+	statuses, e := r.experimentCostStatuses(ctx, scope.WorkspaceID, scope.ProjectID)
+	if e != nil {
+		return nil, e
+	}
+	for i := range out {
+		if status, ok := statuses[out[i].ID]; ok {
+			out[i].CostStatus = status
+		}
+	}
+	return out, nil
+}
+
+// experimentCostStatuses returns one projection row per experiment of this
+// workspace/project that has at least one billing row. Experiments without any
+// billing activity keep their stored "unreported" status.
+func (r *Repository) experimentCostStatuses(ctx context.Context, workspace, project string) (map[string]string, error) {
+	rows, e := r.Pool.Query(ctx, `SELECT s.experiment_id, count(*) FILTER (WHERE h.status='held'), count(*) FILTER (WHERE h.status='settled'), count(*) FILTER (WHERE h.status='released') FROM billing_holds h JOIN runtime_attempts a ON a.operation_id=h.operation_id JOIN runtime_prompt_experiment_samples s ON s.run_id=a.run_id WHERE h.workspace_id::text=$1 AND EXISTS(SELECT 1 FROM runtime_prompt_experiments x WHERE x.id=s.experiment_id AND x.workspace_id=$1 AND x.project_id=$2) GROUP BY s.experiment_id`, workspace, project)
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	out := map[string]string{}
+	for rows.Next() {
+		var id string
+		var held, settled, released int
+		if e = rows.Scan(&id, &held, &settled, &released); e != nil {
+			return nil, e
+		}
+		out[id] = experimentCostStatusFromCounts(held, settled, released)
 	}
 	return out, rows.Err()
 }

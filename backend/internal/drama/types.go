@@ -116,6 +116,10 @@ type TaskDefinition struct {
 	RequiredInputs     []string `json:"requiredInputs,omitempty"`
 	RoleID             string   `json:"roleId"`
 	OutputType         string   `json:"outputType"`
+	// ReviewerRoleID is catalog metadata only. The runtime review pairing is
+	// the explicit professionalHandoffProducer/professionalHandoffRecipient
+	// contract in harness/drama_agents_professional.go; the runtime never
+	// consumes this field to authorize a review handoff.
 	ReviewerRoleID     string   `json:"reviewerRoleId"`
 	ValidatorIDs       []string `json:"validatorIds"`
 	OperationIDs       []string `json:"operationIds"`

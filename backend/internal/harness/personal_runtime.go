@@ -11,6 +11,16 @@ import (
 	"strings"
 )
 
+// Named bounds for the private conversation compiler. The recent-turn window
+// and byte caps are a fallback assembly; unbounded history is retrieved through
+// the bounded read tools, never silently truncated.
+const (
+	personalRecentTurnLimit        = 12
+	personalRecentHistoryByteLimit = 16000
+	personalCompiledContextByteMax = 96000
+	personalToolResultByteMax      = 24000
+)
+
 func personalToolDefinitions() []ToolDefinition {
 	empty := map[string]any{"type": "object", "properties": map[string]any{}, "additionalProperties": false}
 	query := map[string]any{"type": "object", "properties": map[string]any{"query": map[string]any{"type": "string", "maxLength": 200}}, "required": []string{"query"}, "additionalProperties": false}
@@ -75,11 +85,11 @@ func (r *Repository) compilePersonal(ctx context.Context, run Run) (PromptRender
 	}
 	// Preserve the user's discussion across ordinary preference edits. Only old
 	// assistant answers depending on withdrawn memory are excluded.
-	historyQuery := `SELECT t.id,r.data,r.result FROM personal_agent_turns t JOIN runtime_runs r ON r.id=t.run_id WHERE t.conversation_id=$1 AND t.run_id<>$2 AND r.state='succeeded' ORDER BY t.created_at DESC,t.id DESC LIMIT 12`
+	historyQuery := `SELECT t.id,r.data,r.result FROM personal_agent_turns t JOIN runtime_runs r ON r.id=t.run_id WHERE t.conversation_id=$1 AND t.run_id<>$2 AND r.state='succeeded' ORDER BY t.created_at DESC,t.id DESC LIMIT $3`
 	if b.LoopPolicyVersion == 1 {
-		historyQuery = `SELECT t.id,r.data,r.result FROM personal_agent_turns t JOIN runtime_runs r ON r.id=t.run_id WHERE t.conversation_id=$1 AND t.history_order<(SELECT history_order FROM personal_agent_turns WHERE conversation_id=$1 AND run_id=$2) AND r.state='succeeded' ORDER BY t.history_order DESC LIMIT 12`
+		historyQuery = `SELECT t.id,r.data,r.result FROM personal_agent_turns t JOIN runtime_runs r ON r.id=t.run_id WHERE t.conversation_id=$1 AND t.history_order<(SELECT history_order FROM personal_agent_turns WHERE conversation_id=$1 AND run_id=$2) AND r.state='succeeded' ORDER BY t.history_order DESC LIMIT $3`
 	}
-	rows, e := r.Pool.Query(ctx, historyQuery, b.ConversationID, run.ID)
+	rows, e := r.Pool.Query(ctx, historyQuery, b.ConversationID, run.ID, personalRecentTurnLimit)
 	if e != nil {
 		return render, e
 	}
@@ -120,7 +130,7 @@ func (r *Repository) compilePersonal(ctx context.Context, run Run) (PromptRender
 			completeRecent = false
 			continue
 		}
-		if bytes+len(old.Goal)+len(out.Text) > 16000 {
+		if bytes+len(old.Goal)+len(out.Text) > personalRecentHistoryByteLimit {
 			completeRecent = false
 			break
 		}
@@ -269,16 +279,44 @@ func (r *Repository) compilePersonal(ctx context.Context, run Run) (PromptRender
 			appendPersonalContextObjectSources(&render, pin.MessageIndex, map[string]personalContextObjectPin{id: pin}, false)
 		}
 	}
-	if len(marshal(render.Messages)) > 96000 {
+	if len(marshal(render.Messages)) > personalCompiledContextByteMax {
 		return render, personalError("CONTEXT_TOO_LARGE", "这段对话超出处理范围，请新建对话或缩小请求")
 	}
 	RefreshRenderHash(&render)
 	return render, nil
 }
 
+var personalMemoryMutationKeywords = []string{"记住", "记下来", "记着", "忘记", "忘掉", "遗忘", "删除记忆", "保存偏好", "更新偏好"}
+var personalMemoryMutationNegations = []string{"别", "不要", "不用", "不必", "无须", "无需", "莫", "勿", "没有", "没", "不"}
+
+// personalMemoryMutationIntent reports whether the user statement asks to
+// mutate private memory. Each clause is inspected on its own: a negation that
+// precedes the keyword inside the same clause ("别忘记"、"不用记下来"、"没有说要
+// 删除记忆") does not count. Double negations are intentionally not resolved.
 func personalMemoryMutationIntent(text string) bool {
-	for _, word := range []string{"记住", "记下来", "记着", "忘记", "忘掉", "遗忘", "删除记忆", "保存偏好", "更新偏好"} {
-		if strings.Contains(text, word) {
+	for _, clause := range strings.FieldsFunc(text, func(r rune) bool {
+		switch r {
+		case '。', '！', '？', '；', '，', ',', '!', '?', ';', '.', '\n', '\r', ' ', '\t':
+			return true
+		}
+		return false
+	}) {
+		for _, word := range personalMemoryMutationKeywords {
+			index := strings.Index(clause, word)
+			if index < 0 {
+				continue
+			}
+			before := clause[:index]
+			negated := false
+			for _, negation := range personalMemoryMutationNegations {
+				if strings.Contains(before, negation) {
+					negated = true
+					break
+				}
+			}
+			if negated {
+				continue
+			}
 			return true
 		}
 	}
@@ -541,7 +579,7 @@ func (a *Activities) executePersonalTool(ctx context.Context, run Run, call gate
 		value.(map[string]any)["contextReadKind"] = "current_project_read"
 	}
 	raw := marshal(value)
-	if len(raw) > 24000 {
+	if len(raw) > personalToolResultByteMax {
 		return result, personalError("TOOL_OUTPUT_TOO_LARGE", "工具结果过长，请缩小读取范围")
 	}
 	result.Content = string(raw)

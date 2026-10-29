@@ -13,7 +13,7 @@ import (
 // This source boundary complements the configured-SDK zero-wire helper test;
 // it does not claim to exercise PostgreSQL-backed production execution.
 func TestProductionDecisionCallsitesStayOnOriginalRunPath(t *testing.T) {
-	blocked := map[string]bool{"SystemOne": true, "Choose": true, "Noul": true, "Score": true, "Decide": true, "DecideChoice": true, "DecideNoul": true, "PrioritizeToolCalls": true, "DecideConfidence": true}
+	blocked := map[string]bool{"SystemOne": true, "Choose": true, "Noul": true, "Score": true, "Decide": true, "DecideChoice": true, "DecideNoul": true, "PreserveToolCallOrder": true, "DecideConfidence": true}
 	for _, file := range []string{"canvas_agent_actions.go", "collaboration_runtime.go", "drama_agents_runtime.go", "../council/service.go", "../../cmd/api/council.go"} {
 		t.Run(filepath.ToSlash(file), func(t *testing.T) {
 			fset := token.NewFileSet()

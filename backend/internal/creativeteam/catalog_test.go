@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"orafo/internal/drama"
@@ -76,6 +77,38 @@ func TestCatalogKeepsProfessionalSourceAndActualRuntimeAvailability(t *testing.T
 	if Catalog().Personas[0].Definition.Limits["maxModelSteps"] == 999 {
 		t.Fatal("catalog shared mutation")
 	}
+}
+func TestCatalogCachedRegistryIsImmutableAndConcurrencySafe(t *testing.T) {
+	// PersonaByID returns isolated copies; mutating them never corrupts the
+	// cached registry consumed by validation and HTTP paths.
+	p, ok := PersonaByID("episode_writer")
+	if !ok {
+		t.Fatal("episode_writer")
+	}
+	p.Definition.OperationIDs = append(p.Definition.OperationIDs, "drama.review.findings.submit")
+	p.Definition.Limits["maxModelSteps"] = 999
+	again, _ := PersonaByID("episode_writer")
+	for _, id := range again.Definition.OperationIDs {
+		if id == "drama.review.findings.submit" {
+			t.Fatal("persona lookup shared mutation")
+		}
+	}
+	if again.Definition.Limits["maxModelSteps"] == 999 {
+		t.Fatal("persona lookup shared limits mutation")
+	}
+	// The lazy loader must be safe under concurrent first use.
+	var wg sync.WaitGroup
+	for i := 0; i < 32; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			c := Catalog()
+			if len(c.Personas) != 36 || len(c.RecipeTemplates) != 8 {
+				t.Error("concurrent catalog sizes", len(c.Personas), len(c.RecipeTemplates))
+			}
+		}()
+	}
+	wg.Wait()
 }
 func TestDefinitionValidationCannotExpandAuthority(t *testing.T) {
 	for _, tc := range []struct {

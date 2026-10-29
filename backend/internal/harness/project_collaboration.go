@@ -3,6 +3,7 @@ package harness
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"orafo/internal/data"
@@ -39,7 +40,22 @@ type ProjectCollaborationPlanList struct {
 
 // Professional text tasks retain their separate developer-only entry points.
 // A project assignment does not create a metadata-sharing exception for them.
-const projectCollaborationUnsupportedDramaTaskSQL = `EXISTS(SELECT 1 FROM production_tasks dt LEFT JOIN drama_agent_task_bindings db ON db.task_id=dt.id AND db.generation=dt.generation WHERE dt.plan_id=p.id AND (db.task_type IS NULL OR db.task_type NOT IN ('episode.draft','episode.revise','script.audit','script.recheck','shot.plan','shot.revise') OR db.role_id NOT IN ('episode_writer','script_reviewer','director')))`
+// The unsupported set is derived from drama.InitialTaskTypes/InitialRoleIDs so
+// there is exactly one first-batch allowlist; a second hand-written copy would
+// silently drift when the executable contract widens.
+func projectCollaborationUnsupportedDramaTaskSQL() string {
+	return `EXISTS(SELECT 1 FROM production_tasks dt LEFT JOIN drama_agent_task_bindings db ON db.task_id=dt.id AND db.generation=dt.generation WHERE dt.plan_id=p.id AND (db.task_type IS NULL OR db.task_type NOT IN (` + sqlIdentifiers(drama.InitialTaskTypes()) + `) OR db.role_id NOT IN (` + sqlIdentifiers(drama.InitialRoleIDs()) + `)))`
+}
+
+// sqlIdentifiers quotes fixed catalog identifiers as SQL string literals. The
+// inputs are compile-time reviewed contract values, never user input.
+func sqlIdentifiers(items []string) string {
+	quoted := make([]string, len(items))
+	for i, item := range items {
+		quoted[i] = "'" + strings.ReplaceAll(item, "'", "''") + "'"
+	}
+	return strings.Join(quoted, ",")
+}
 
 func projectCollaborationScopeValid(scope Scope) bool {
 	return domain.ValidID(scope.WorkspaceID) && domain.ValidID(scope.ActorID) && domain.ValidID(scope.ProjectID) && domain.ValidID(scope.BranchID)
@@ -91,7 +107,7 @@ func projectCollaborationPlanMetaTx(ctx context.Context, tx pgx.Tx, scope Scope,
 	if !domain.ValidID(planID) {
 		return out, pgx.ErrNoRows
 	}
-	query := `SELECT p.id,p.actor_id,COALESCE(p.spec#>>'{domainProfile,kind}','production-v1'),r.state FROM production_plans p JOIN runtime_runs r ON r.id=p.run_id AND r.workspace_id=p.workspace_id AND r.project_id=p.project_id AND r.actor_id=p.actor_id WHERE p.id=$1 AND p.workspace_id=$2 AND p.actor_id=$3 AND p.project_id=$4 AND p.branch_id=$5 AND EXISTS(SELECT 1 FROM projects ap WHERE ap.id::text=p.project_id AND ap.workspace_id::text=p.workspace_id AND ap.status<>'archived') AND (COALESCE(p.spec#>>'{domainProfile,kind}','production-v1')<>'drama-agents-v1' OR NOT ` + projectCollaborationUnsupportedDramaTaskSQL + `)`
+	query := `SELECT p.id,p.actor_id,COALESCE(p.spec#>>'{domainProfile,kind}','production-v1'),r.state FROM production_plans p JOIN runtime_runs r ON r.id=p.run_id AND r.workspace_id=p.workspace_id AND r.project_id=p.project_id AND r.actor_id=p.actor_id WHERE p.id=$1 AND p.workspace_id=$2 AND p.actor_id=$3 AND p.project_id=$4 AND p.branch_id=$5 AND EXISTS(SELECT 1 FROM projects ap WHERE ap.id::text=p.project_id AND ap.workspace_id::text=p.workspace_id AND ap.status<>'archived') AND (COALESCE(p.spec#>>'{domainProfile,kind}','production-v1')<>'drama-agents-v1' OR NOT ` + projectCollaborationUnsupportedDramaTaskSQL() + `)`
 	if lock {
 		query += ` FOR SHARE OF p,r`
 	}
@@ -141,7 +157,7 @@ func (r *Repository) ListProjectCollaborationPlans(ctx context.Context, scope Sc
 	if err = projectCollaborationAuthorityTx(ctx, tx, scope, true); err != nil {
 		return out, err
 	}
-	rows, err := tx.Query(ctx, `SELECT p.id FROM production_plans p JOIN runtime_runs r ON r.id=p.run_id AND r.workspace_id=p.workspace_id AND r.project_id=p.project_id AND r.actor_id=p.actor_id WHERE p.workspace_id=$1 AND p.actor_id=$2 AND p.project_id=$3 AND p.branch_id=$4 AND COALESCE(p.spec#>>'{domainProfile,kind}','production-v1') IN ('production-v1','sandbox-research-v1','drama-agents-v1') AND (COALESCE(p.spec#>>'{domainProfile,kind}','production-v1')<>'drama-agents-v1' OR NOT `+projectCollaborationUnsupportedDramaTaskSQL+`) ORDER BY p.created_at DESC,p.id DESC LIMIT $5`, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, limit+1)
+	rows, err := tx.Query(ctx, `SELECT p.id FROM production_plans p JOIN runtime_runs r ON r.id=p.run_id AND r.workspace_id=p.workspace_id AND r.project_id=p.project_id AND r.actor_id=p.actor_id WHERE p.workspace_id=$1 AND p.actor_id=$2 AND p.project_id=$3 AND p.branch_id=$4 AND COALESCE(p.spec#>>'{domainProfile,kind}','production-v1') IN ('production-v1','sandbox-research-v1','drama-agents-v1') AND (COALESCE(p.spec#>>'{domainProfile,kind}','production-v1')<>'drama-agents-v1' OR NOT `+projectCollaborationUnsupportedDramaTaskSQL()+`) ORDER BY p.created_at DESC,p.id DESC LIMIT $5`, scope.WorkspaceID, scope.ActorID, scope.ProjectID, scope.BranchID, limit+1)
 	if err != nil {
 		return out, err
 	}

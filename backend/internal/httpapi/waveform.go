@@ -83,7 +83,11 @@ func (s *Server) assetWaveform(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p, _ := Principal(r)
-	session, _ := Session(r)
+	session, ok := Session(r)
+	if !ok {
+		fail(w, r, domain.E("authentication_required", "未登录或会话已过期"))
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
 	v, e := s.Waveforms.Read(ctx, p, q)

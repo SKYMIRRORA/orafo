@@ -411204,6 +411204,27 @@
               "format": "int64",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "stream",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact nonnegative event seq; takes precedence over after for SSE resume",
+            "in": "header",
+            "name": "Last-Event-ID",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -411229,6 +411250,12 @@
                     "after"
                   ],
                   "type": "object"
+                }
+              },
+              "text/event-stream": {
+                "description": "SSE runtime events: id=seq, event=runtime|done, data=RuntimeEvent JSON; heartbeats are comment lines",
+                "schema": {
+                  "type": "string"
                 }
               }
             },
@@ -411257,7 +411284,7 @@
             "description": "RUNTIME_UNAVAILABLE: a dependency is unavailable or the original operation outcome has not been verified. This does not establish that a write was refused or never occurred. Preserve original operation IDs and query original records; do not automatically resubmit or redispatch."
           }
         },
-        "summary": "Read durable run events after an optional sequence cursor"
+        "summary": "Read durable run events after an optional sequence cursor; Accept text/event-stream (or stream=1) keeps a continuous SSE connection woken by writer-side notify with Last-Event-ID/after"
       },
       "parameters": [
         {

@@ -55,7 +55,11 @@ func (a *Activities) gateProvider(ctx context.Context, run Run, operation string
 		return meterFailure(err)
 	}
 	if err = a.Meter.ReserveProvider(ctx, run.Scope.WorkspaceID, operation, quote); err != nil {
-		_ = a.Meter.EndProvider(ctx, run.Scope.WorkspaceID, "generation", operation)
+		if endErr := a.Meter.EndProvider(ctx, run.Scope.WorkspaceID, "generation", operation); endErr != nil {
+			// The reservation failed AND its rollback failed: the admitted slot
+			// may stay occupied. Surface both facts instead of dropping one.
+			slog.Error("provider slot rollback failed after reserve error", "workspace", run.Scope.WorkspaceID, "operation", operation, "reserve_error", err, "rollback_error", endErr)
+		}
 		return meterFailure(err)
 	}
 	return nil
@@ -101,7 +105,12 @@ func (a *Activities) finishMeter(ctx context.Context, run Run, req gateway.Reque
 		}
 	}
 	if finishErr := a.Meter.FinishProvider(ctx, run.Scope.WorkspaceID, req.OperationID, outcome, actual); finishErr != nil {
-		slog.Error("provider credit finish failed", "operation", req.OperationID, "error", finishErr)
+		// A failed finish can leave the hold dangling while the run already
+		// carries its terminal state. Log with full context and record a run
+		// event so the drift is visible in the run's own history, not only in
+		// process logs. The run's settlement semantics do not change.
+		slog.Error("provider credit finish failed", "workspace", run.Scope.WorkspaceID, "run", run.ID, "operation", req.OperationID, "outcome", outcome, "credits", actual, "error", finishErr)
+		a.recordMeterEvent(ctx, run.ID, "meter.finish_failed", map[string]any{"operation": req.OperationID, "outcome": outcome, "credits": actual, "error": finishErr.Error()})
 		if run.ImageBatch != nil {
 			return
 		}
@@ -110,7 +119,27 @@ func (a *Activities) finishMeter(ctx context.Context, run Run, req gateway.Reque
 		return
 	}
 	if endErr := a.Meter.EndProvider(ctx, run.Scope.WorkspaceID, "generation", req.OperationID); endErr != nil {
-		slog.Error("provider slot release failed", "operation", req.OperationID, "error", endErr)
+		slog.Error("provider slot release failed", "workspace", run.Scope.WorkspaceID, "run", run.ID, "operation", req.OperationID, "error", endErr)
+		a.recordMeterEvent(ctx, run.ID, "meter.end_failed", map[string]any{"operation": req.OperationID, "error": endErr.Error()})
+	}
+}
+
+// recordMeterEvent appends one observability event in a short isolated
+// transaction. It never changes settlement or the run's terminal state, and a
+// failed write only logs; billing failure handling must not depend on it.
+func (a *Activities) recordMeterEvent(ctx context.Context, runID, kind string, payload any) {
+	tx, e := a.Repo.Pool.Begin(ctx)
+	if e != nil {
+		slog.Error("meter event transaction failed", "run", runID, "kind", kind, "error", e)
+		return
+	}
+	defer tx.Rollback(ctx)
+	if e = appendEvent(ctx, tx, runID, kind, payload); e != nil {
+		slog.Error("meter event append failed", "run", runID, "kind", kind, "error", e)
+		return
+	}
+	if e = tx.Commit(ctx); e != nil {
+		slog.Error("meter event commit failed", "run", runID, "kind", kind, "error", e)
 	}
 }
 

@@ -25,7 +25,10 @@ func (s *Server) registerPersonalAgent(r chi.Router) {
 }
 
 func (s *Server) personalAgent(w http.ResponseWriter, r *http.Request) {
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	state, e := s.Store.PersonalAgent(r.Context(), ss.Principal)
 	if e != nil {
 		fail(w, r, e)
@@ -36,7 +39,10 @@ func (s *Server) personalAgent(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) savePersonalAgent(w http.ResponseWriter, r *http.Request) {
-	ss, _ := Session(r)
+	ss, ok := requireSession(w, r)
+	if !ok {
+		return
+	}
 	if ss.Principal.TokenScope == "read" {
 		fail(w, r, domain.E("forbidden", "只读凭据不能修改个人智能体"))
 		return
