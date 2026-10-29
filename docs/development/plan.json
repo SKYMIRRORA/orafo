@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-28T16:25:07.652Z",
+  "updatedAt": "2026-10-29T03:05:08.000Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2297,10 +2297,9 @@
       "machine": "DESKTOP-E66ZZ2F",
       "branch": "refs/heads/codex/deploy-writing-bridge-20261028",
       "handoff": "docs/handoffs/R-1026-02-agent-harness-design.md",
-      "nextAction": "原9b622/D01c8源码桥已交付。用户已批准本轮新虚构剧本6收费Run/最多25请求/4096输出/7800积分，并授权统一协调CLI/R07；不重复询问同范围。唯一CLI负责共享生命周期/139与140显式迁移/apply，先fresh备份恢复及原数据/unknown保护，再按每个原prepare预算和Run逐笔核验；失败停下不扩费用。原83333已由唯一CLI上线head140并有原数据保全/GET恢复回执；后到9b135bc3（含6d资格proof、688普通整链PG/browser测试与9fb默认client围栏）累计预算、资格proof与选择器等候选仍由原作者冻结验证、review retain，不冒公共main已采纳或全局金额闸门已实现。另一实体ACK/其他媒体/自动调度仍独立。",
-      "updatedAt": "2026-10-28T10:16:37.405Z",
-      "sourceCommit": "9b622e9b38a8887ea2c53c3bb0899a87870af28e",
-      "deliveryCommit": "01c8bdeec812d811b72356a7dd2ffc2126e99485",
+      "nextAction": "10-28主站6d615/124+staticf680完成发布及当时独立稳定/保护；10-29 11:04 SGT端口5173/8790均拒连，CLI唯一核查原监督器/进程并恢复，所有业务暂停，不重用旧plan。隔离普通App/HTTP/PG六子Run18wire/一次CAS与原IDGET已过。真实M3仍0，原六Run/25请求/4096/7800批准有效；恢复后fresh baseline、正规虚构ZIP f960导入GET核canonical、两岗真实reader/caps/quote才收费，R25零provider与R02串行，unknown不重派。根离线整合全部source/记录正常push main/readback，真实品质与另一机ACK仍待，保持active。",
+      "updatedAt": "2026-10-29T03:05:08.000Z",
+      "sourceCommit": "9b135bc3b89ff34cebdd237b6a7c46c3724e0b81",
       "visibility": {
         "required": true
       },

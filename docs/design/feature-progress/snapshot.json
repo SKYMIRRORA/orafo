@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-10-29T03:11:51.176Z",
+  "generatedAt": "2026-10-29T03:15:40.111Z",
   "version": "0.4.0",
   "sources": [
     {
       "path": "docs/design/2026-10-需求台账.md",
       "label": "现行需求、改口与进度前进",
-      "sha256": "a27c6782f8d9e5b10e1bd5689075d8d92ce087f293a5c4d1c63953b5662d3a97"
+      "sha256": "ef3f7ba523325b8aefbd57a124e0653b2b2d33168bbe5d3ed53eed8c83c275b6"
     },
     {
       "path": "docs/design/2026-10-20-module-progress.md",
@@ -30,17 +30,17 @@
     {
       "path": "README.md",
       "label": "工程使用说明",
-      "sha256": "aac35ae3df0719d64cb21424b3d61254ea611139c806c4ee3fa22b09a2ad8b51"
+      "sha256": "9245b7c84e18d641e494a02d4dd847c72ed5fc40a800fd56fa5e80c798fd7ac0"
     },
     {
       "path": "CLAUDE.md",
       "label": "协作要求",
-      "sha256": "f9f750d56b05e94c1af3f5f0f8f5b438a8c3b5bd9c386317228a9446b960dfd6"
+      "sha256": "c5fad0108aa55294c058ca392abbdd77479061489a9c4a8faa694b1a3b6eac87"
     },
     {
       "path": "AGENTS.md",
       "label": "代理协作要求",
-      "sha256": "2028f021087ee024b9c999ada937a30d92a346402dee689fab431026f51740e1"
+      "sha256": "d3c1ebeaefb0de51010014b74fabb21a18cb094027b384cfa9e85708ce765c2a"
     },
     {
       "path": "docs/design/feature-progress-plan.json",
@@ -2807,7 +2807,7 @@
       "requirement": "认真设计工程智能体优化；沿检查开发、继续、合并更新及10-27继续搞完，10-28明确部署主站、保原功能数据并完整验方案到原稿采用，授权协调CLI/R07；已批六收费Run/25请求/4096输出/7800积分",
       "progress": "有边界",
       "review": null,
-      "boundary": "17册及实施附册已接循环/来源/补读/恢复、有限计划、事项与固定人评候选。普通文字面板专业方案/独审/原finding返工/完整复验→原生episode.revise→script.recheck→原稿CAS人工采用已源码交付。10-28主库已124/head140，原数据/资产经备份预演和实核；隔离实际App/API/PG六子Run18次loopback、一次采用/原IDGET恢复、空块元数据布局和三宽已过。最终6d615/V6及static997正由唯一CLI窗口上线，真实MiniMax品质/主站整链仍待，隔离不冒商业通过；现有v1保，新v2/141另窗。新普通流程仍限已启用相容结构化双岗，旧专业守developer；费用、采用、unknown与私有范围保持，其他专业媒体/通用调度/团队Experiment单列。实际结果见当前验收。",
+      "boundary": "17册及实施附册已接循环/来源/补读/恢复、有限计划、事项与固定人评候选。普通文字面板专业方案/独审/原finding返工/完整复验→原生episode.revise→script.recheck→原稿CAS人工采用已源码交付。10-28主库已124/head140，原数据/资产经备份预演和实核；隔离实际App/API/PG六子Run18次loopback、一次采用/原IDGET恢复、空块元数据布局和三宽已过。10-28主站6d615/V6及静态f680完成部署、当时稳定与保护检查；10-29 11:04 SGT双端口拒连，CLI唯一核查恢复，业务暂停。真实MiniMax仍0，恢复/fresh基线/正规虚构ZIP导入后才验，隔离不冒商业通过；现有v1保，新v2/141另窗。新普通流程仍限已启用相容结构化双岗，旧专业守developer；费用、采用、unknown与私有范围保持，其他专业媒体/通用调度/团队Experiment单列。实际结果见当前验收。",
       "source": {
         "path": "docs/design/2026-10-需求台账.md",
         "line": 48
