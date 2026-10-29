@@ -31,7 +31,10 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
-- 2026-10-30，R-1026-02：后继U1正常保T+d24父史，860源码契约与定向/完整type/build已实过；维护方正式C2主站e91/head145回执另列，U的146–152仅Git未激活。新发现密码字符数/UTF-8字节契约P2仍待唯一writer正式修复，旧绿不结案，暂停最终master。专业本人/QA写scope及M3→原稿CAS仍未过，恢复仅方案、收费0。
+- 2026-10-30，R-1026-02/R-1018-14：固定Byte C98b4已正常合入U，原UTF8字节契约P2在新860源码经Go5、定向92、全CLI407pass/4原skip、type/build实际闭合。formal vendor元数据与三校验器保原串/原mode，U15新增register、强K、分页与全部UI不回退；source146–152未激活。运行C2 API/head145、全局组件、旧MCP及专业/账号恢复分项验，master仍待最终review，非已全面上线。 [字节合同交接](docs/handoffs/R-1018-14-password-byte-contract-20261030.md)。
+
+
+- 2026-10-30 U1阶段历史（10-29 16:34Z），R-1026-02：当时后继U1正常保T+d24父史，860源码契约与定向/完整type/build已实过；维护方正式C2主站e91/head145回执另列，U的146–152仅Git未激活。新发现密码字符数/UTF-8字节契约P2仍待唯一writer正式修复，旧绿不结案，暂停最终master。专业本人/QA写scope及M3→原稿CAS仍未过，恢复仅方案、收费0。
 
 - 2026-10-30，R-1018-14：按[C2实际部署与数据保护回执](docs/handoffs/R-1018-14-c2-deployment-20261029.md)核维护方10-29正式发布、真实元数据差异与19份归档；新845 stdio不冒旧817宿主已刷新，C2/head145不冒U152已部署，不借会话/重置/升级权限。
 

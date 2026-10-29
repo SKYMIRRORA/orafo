@@ -1,3 +1,11 @@
+# R-1026-02 新U字节契约源码闭合 — 2026-10-29T17:30:08.326Z（Asia/Singapore 2026-10-30）
+
+2026-10-30（新加坡；实跑10-29 UTC），R-1026-02/R-1018-14密码UTF-8字节契约已在新U源码闭合：正常合固定98b4f56efd9170d23aed36c2bace48c9955924a4，产品提交1d91e12f81d2c0cb0b5a556ba3b241a2bf428cd2，保U860及七份146–152 SQL来源、强K与全部既有UI。六入口及邀请new/省略分支采用正式vendor byte元数据，三AJV实例按原串Buffer.byteLength校验，existing/login原1–72、新建/setup/new/省略原10–72字节不改，Boolean登录方式password不变。正规Go→catalog→双types均实际0，860/781/2350、全部原860 ID/手写排名/反馈分页保持；Go5顶11含/0skip、定向92/0skip、全CLI411=407pass/0fail/4原skip、完整type26.223秒与新2930模块生产build8.640秒均exit0。
+
+此为新U源代码验收：主站API仍C2 e91/head145，本工作没有安装全局CLI、替换运行Go API/Web、执行PG/Ensure/146–152、发模型/费用或改账号。C作者原845组件资格、原red2六选5fail与PATH三项infra红各保时点；本U不借旧C2/U1绿色。独立全局组件安装/新stdio及既有817宿主刷新由唯一维护方另据回执，不能从本源码推定成功；专业本人/独立QA写scope、M3→native/recheck→原稿CAS仍缺门，恢复仅方案/0reset，原6/25/4096/7800不扩。最终只待root任务ref精确回读与CLI最后实读新diff/summary后决定master，未据源码自行发布。 完整源边界见[U源码与专业验收](../docs/handoffs/R-1026-02-main-acceptance.md)，组件原资格见[Byte合同交接](../docs/handoffs/R-1018-14-password-byte-contract-20261030.md)，主站旧发布仍见[C2实际部署](../docs/handoffs/R-1018-14-c2-deployment-20261029.md)。
+
+以下3abe/U1的“P2未修”是16:34Z来源历史，旧红不删除；本段只解除源码P2，不解除运行/专业缺门。
+
 # R-1026-02 后继U源码与R14实际发布分项 — 2026-10-29T16:34:58.591Z（Asia/Singapore 2026-10-30）
 
 2026-10-30（新加坡；源码检查为10-29 UTC），R-1026-02后继U1已在独立树正常合固定master d24f0ee122026fd48c266c5c4cdcc45059a3ac7b与T父史，产品提交为09aa54e4b2b007e7d7132bad80b4d6f3f0efc97e。合后正规生成OpenAPI、packages/cli目录与双types：860操作/781路径/2350schema，保手写排名与反馈分页；CLI纯53、无DB Go精确4、Web八组183、Studio、完整类型及独立2930模块生产构建实际exit0。没有把主线作者Web5375/3skip、CLI390/4skip、首Runtime23/47失败或S/T旧绿当U新实跑；U未跑PG/Ensure/146–152迁移、新浏览器、全Go/Web或模型。

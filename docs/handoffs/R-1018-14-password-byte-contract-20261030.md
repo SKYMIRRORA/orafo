@@ -33,3 +33,9 @@ Go 的既有密码验证按原字符串 UTF-8 字节计数。旧 OpenAPI 的 `mi
 独立 candidate `C:/Users/qianye/.orafo/candidates/cli-utf8-bytes-845-20261030-5dbdd03e` 已逐份封存22份包源、原tar、包验、六依赖来源及9份具名元数据源/测试，34文件 staging 摘要 `3be7049772d802969fc06760b89a479f1c9a123e4cf656bd7c7f4feca6df9837`。组件全局安装、实际新 stdio/CLI 字节边界和主线后继860合包仍待独立回执；不将 staging 当安装成功。
 
 原账号恢复仍仅为 [方案](../design/2026-10-29-local-account-recovery.md)，没有执行密码重置。既有 Codex MCP 长连接是否刷新另验；不以新 stdio 进程替代旧连接。共享 API/worker/Web 与 head145 保持，后到 146–152 不由本组件部署执行。
+
+## 2026-10-30 后继U860源码组合验收
+
+2026-10-30（新加坡；实跑10-29 UTC），R-1026-02/R-1018-14密码UTF-8字节契约已在新U源码闭合：正常合固定98b4f56efd9170d23aed36c2bace48c9955924a4，产品提交1d91e12f81d2c0cb0b5a556ba3b241a2bf428cd2，保U860及七份146–152 SQL来源、强K与全部既有UI。六入口及邀请new/省略分支采用正式vendor byte元数据，三AJV实例按原串Buffer.byteLength校验，existing/login原1–72、新建/setup/new/省略原10–72字节不改，Boolean登录方式password不变。正规Go→catalog→双types均实际0，860/781/2350、全部原860 ID/手写排名/反馈分页保持；Go5顶11含/0skip、定向92/0skip、全CLI411=407pass/0fail/4原skip、完整type26.223秒与新2930模块生产build8.640秒均exit0。
+
+此为新U源代码验收：主站API仍C2 e91/head145，本工作没有安装全局CLI、替换运行Go API/Web、执行PG/Ensure/146–152、发模型/费用或改账号。C作者原845组件资格、原red2六选5fail与PATH三项infra红各保时点；本U不借旧C2/U1绿色。独立全局组件安装/新stdio及既有817宿主刷新由唯一维护方另据回执，不能从本源码推定成功；专业本人/独立QA写scope、M3→native/recheck→原稿CAS仍缺门，恢复仅方案/0reset，原6/25/4096/7800不扩。最终只待root任务ref精确回读与CLI最后实读新diff/summary后决定master，未据源码自行发布。 新组合完整CLI报告SHA256 `1e46478c58f17d39a703bc9ec48273dfeb62b29f56a6f8c5d663e85edec8bff0`，28网络回执/198自有连接/6关闭自有端口拒、主站与外网0；与上文C845同数仍为不同源实跑，旧red2六选5fail及PATH3infra红保原件。详细完整SHA/来源见[R02新U段](R-1026-02-main-acceptance.md)。

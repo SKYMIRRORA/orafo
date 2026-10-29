@@ -1,3 +1,6 @@
+- [2026-10-30 R02 Byte源码闭合] 正式vendor UTF8字节限制必须随真实Go source→catalog→双types完整生成；C845不得整包盖U860，保15新register/排名/分页。单一AJV工厂覆盖JSON/multipart/raw，以原串Buffer.byteLength验证，粗char1–72只作外壳；Boolean password非凭据。新Go5、CLI92+全CLI407/4skip/type/build已闭合源码P2，actual/API/global/旧宿主/专业独立验，旧红原件不改。
+- [2026-10-30 R02 fullCLI守卫] 复用父根同SHA owned-loopback guard，OS allowlist清ORAFO/NODE_OPTIONS/proxy并显式PATH System32+Git/cmd；同进程listen登记端口close即撤。198自有loopback与6closed-own拒是实际网络动作，不说networkAttempts0；原四skip与外网/主站0分别记。
+
 - [2026-10-30 R02已知P2] JSON Schema minLength/maxLength按字符计，不能代替Go/UI UTF8字节门。合成4密12bytes/new误拒与25密75bytes/existing误放均是CLI根离线实证，本树尚未修；必须正式byte元数据+CLI/MCP实现与中文/emoji/ASCII边界，不能改原门或用解释掩红。
 - [2026-10-30 R14维护回执归因] 185fixedfiles=9manifest+176resource=140修复+45原canonical；C2主站845/head145和U源码860/152不同。全库362表精确不等全364行精确；过期分页六key由原dump只读校核，不增加不存在的37-total断言。
 - [2026-10-30 R14私有operator] old bootstrap须始终按原spawn ChildProcess句柄一次kill并15s有界close；CIM失证保红不取消owned清理。具名System32 regular DLL可有WinSxS硬链但size/SHA仍exact，privatepayload仍nlink1。pg_restore自身exit0+dumpcomplete但execFileSync stdin EOF的wrapper1必须单列；spawnSync只显式核六deletedkey/expiry，不外显Error附stdout。均归维护方修复/peer回执，本源码集成人0服务/DB执行。

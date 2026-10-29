@@ -27721,14 +27721,17 @@
       "error_message": "CLI根离线发现：4个密12UTF8bytes在new/省略被schema拒绝，25个密75bytes在existing被schema放过",
       "file": "packages/cli/src/catalog.mjs",
       "root_cause": "JSON Schema字符长度被当作服务端UTF8字节密码门；existing1–72/new与省略10–72bytes并不等价",
-      "fix": "仍未修；根已指定独立唯一writer正式byte元数据与CLI/MCP验证，本树0auth/contracts/validator修改；保U1旧绿与新红，暂停最终master",
+      "fix": "正式C98b4引入六入口+邀请new/省略branch vendor字节元数据，三AJV按Buffer.byteLength执行原UTF8规则，不trim/normalize/放宽mode；正常merge到U860后Go5顶11含、定向92和全CLI407pass/4原skip/type/build新实跑0，source产品1d91e12f。原root red2六选5fail及PATH3 infra红留历史，本U no PG/actual/global/model/reset，源码闭合不冒组件安装或运行API/MCP已更新。",
       "tags": [
         "R-1026-02",
         "source-integration",
-        "attributed-evidence"
+        "attributed-evidence",
+        "resolved-source-only",
+        "utf8",
+        "R-1018-14"
       ],
       "occurrences": 1,
-      "last_seen": "2026-10-29T16:34:58.591Z"
+      "last_seen": "2026-10-29T17:30:08.326Z"
     },
     {
       "id": "r1018-14-private-bootstrap-owned-cleanup-reported",

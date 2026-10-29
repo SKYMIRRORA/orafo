@@ -1,5 +1,26 @@
 # R-1026-02 主站发布与整链验收
 
+## 2026-10-30 新U860+Byte源验收闭合（10-29 UTC实跑）
+
+2026-10-30（新加坡；实跑10-29 UTC），R-1026-02/R-1018-14密码UTF-8字节契约已在新U源码闭合：正常合固定98b4f56efd9170d23aed36c2bace48c9955924a4，产品提交1d91e12f81d2c0cb0b5a556ba3b241a2bf428cd2，保U860及七份146–152 SQL来源、强K与全部既有UI。六入口及邀请new/省略分支采用正式vendor byte元数据，三AJV实例按原串Buffer.byteLength校验，existing/login原1–72、新建/setup/new/省略原10–72字节不改，Boolean登录方式password不变。正规Go→catalog→双types均实际0，860/781/2350、全部原860 ID/手写排名/反馈分页保持；Go5顶11含/0skip、定向92/0skip、全CLI411=407pass/0fail/4原skip、完整type26.223秒与新2930模块生产build8.640秒均exit0。
+
+此为新U源代码验收：主站API仍C2 e91/head145，本工作没有安装全局CLI、替换运行Go API/Web、执行PG/Ensure/146–152、发模型/费用或改账号。C作者原845组件资格、原red2六选5fail与PATH三项infra红各保时点；本U不借旧C2/U1绿色。独立全局组件安装/新stdio及既有817宿主刷新由唯一维护方另据回执，不能从本源码推定成功；专业本人/独立QA写scope、M3→native/recheck→原稿CAS仍缺门，恢复仅方案/0reset，原6/25/4096/7800不扩。最终只待root任务ref精确回读与CLI最后实读新diff/summary后决定master，未据源码自行发布。
+
+正常代码merge双父为`3abe4a3f6539bf435b2d7372efefe3f390357c2c`与`98b4f56efd9170d23aed36c2bace48c9955924a4`。实际只13路径变化（C14路径中的R14部署handoff已同7a2），唯一冲突是catalog生成区；原三stage留ignored，手写模板两侧相同，只用U860有效种子后从真实Go源码重建，未用C845生成物覆盖U。Go业务auth/data、七份SQL、strong K、main/MCP脱敏实现、Web UI、锁和attrs相3abe严格不变；源P/K作者史保全。两types固定7.13.0 raw均为`c0929919a349444bb1164e39d480f6f73d0425af8062d1fac8caad570f0a95d9`。
+
+本轮自身新证据：
+
+- Go1.26.10/GOMAX2/-p1 contracts 170.463秒exit0，source SHA256 `229d36a9133518d000f1df04e822f860521fb790fdd9cf81d65d09a081ff87c6`；catalog registered860/unregistered0，原route/runtime摘要不变。六入口writeOnly及min/max字节元数据、显式existing及new/省略10byte分支、Boolean password、全部860 ID与required nextCursor/继承before已逐项核。
+- 精确无DB Go5顶/11含子例全部PASS/0skip；CLI定向六文件92PASS/0skip含原新两文件30边界及全schema/K/SSE。共用validator影响所有CLI，另一次普通完整28文件运行17:19:25.520–17:23:50.430Z真实411tests/407PASS/0fail/4skip，四项仍为两POSIX和两live opt-in，不冒运行。
+- 全CLI原守卫同SHA复用、只改private runner root/限并发；28网络回执/198自有loopback连接/6已关闭自有端口拒，外网/共享主站/UDP尝试0，默认session未建、stderr0、30份源码pin未变。报告SHA256 `1e46478c58f17d39a703bc9ec48273dfeb62b29f56a6f8c5d663e85edec8bff0`；不写all networkAttempts0。
+- 17:25:03完整type exit0/26.223秒；17:25:11独立原config新生产build exit0/8.640秒（2930模块，Vite5.34秒），没有复用旧U/C2dist。所有重任务结束已立即CPUrelease，后续只docs/features/plan轻检。
+
+C组件原845/767/2289、原source2c5486c3与34文件stage/qualification属作者独立资格；新U860证明单独如上。组件普通push/readback由维护方报告，修复C资格SHA256为`2d74f517d0c616c6332a256a8eb835bf3ed55075f1d351ea41a0d884e47c8b21`；此source集成人未新操作actual/global/CLI安装或账号。原8模式×19边界、中文/emoji/NFD/ASCII与JSON/multipart/raw原串/脱敏/0真实认证保护均沿实际新U测试，不把未来152发布或q恢复夹进来。
+
+源码P2解除与最终master授权分开；完整私有新证据在本树ignored `.local/source-integration-20261029/u-byte-98b4/`。下方3abe/U1的open P2仍是修复前来源历史。
+
+
+
 ## 2026-10-30 后继U1源码、已知P2与C2实际发布（按来源分项）
 
 2026-10-30（新加坡；源码检查为10-29 UTC），R-1026-02后继U1已在独立树正常合固定master d24f0ee122026fd48c266c5c4cdcc45059a3ac7b与T父史，产品提交为09aa54e4b2b007e7d7132bad80b4d6f3f0efc97e。合后正规生成OpenAPI、packages/cli目录与双types：860操作/781路径/2350schema，保手写排名与反馈分页；CLI纯53、无DB Go精确4、Web八组183、Studio、完整类型及独立2930模块生产构建实际exit0。没有把主线作者Web5375/3skip、CLI390/4skip、首Runtime23/47失败或S/T旧绿当U新实跑；U未跑PG/Ensure/146–152迁移、新浏览器、全Go/Web或模型。
