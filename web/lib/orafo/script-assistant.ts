@@ -40,6 +40,15 @@ const replySchema = z.object({
 export function parseScriptReply(raw: string): ScriptReply {
   return parseReply(raw, false);
 }
+function typedScriptSetterRun(run: Pick<RunRow, 'scriptSetter'>): boolean {
+  if (run.scriptSetter && run.scriptSetter.schemaVersion !== 2) throw new ScriptAssistantError(RESUME_MISMATCH);
+  return run.scriptSetter?.schemaVersion === 2;
+}
+/** Historical displays and generic history recovery use the admitted Run's
+ * actual contract, even when the caller has no new setter input. */
+export function parseScriptRunReply(run: Pick<RunRow, 'scriptSetter' | 'result'>): ScriptReply {
+  return parseReply(run.result?.text ?? '', typedScriptSetterRun(run));
+}
 function parseReply(raw: string, typedSetter: boolean): ScriptReply {
   try {
     if (typeof raw !== "string" || encoder.encode(raw).length > 128_000) throw new Error();
@@ -346,8 +355,9 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       const code = /^([A-Z_0-9]+)(?::|$)/.exec(current.reason ?? "")?.[1] ?? "";
       throw failure(new OrafoApiError(400, { code, message: "" }));
     }
-    const reply = parseReply(current.result?.text ?? "", !!input.scriptSetter);
-    const guarded = input.scriptSetter ? reply : requestsDocumentEdit(instruction)
+    const typedSetter = typedScriptSetterRun(current);
+    const reply = parseReply(current.result?.text ?? "", typedSetter);
+    const guarded = typedSetter ? reply : requestsDocumentEdit(instruction)
       ? protectUnselectedSections(project.script.prompt, reply, section)
       : { ...reply, document: null };
     return { ...guarded, ...(current.scriptSetter?.schemaVersion === 2 ? { scriptSetterRef: current.scriptSetter.briefRef } : {}) };

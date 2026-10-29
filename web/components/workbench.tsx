@@ -70,7 +70,7 @@ import '@/components/canvas/workspace-shell.css';
 import '@/components/canvas/canvas-surfaces.css';
 import { asksForCurrentPicture, asksForScriptPreparation, creationStarted, markCreationStarted, resolveCreation, type CreationStart } from '@/lib/orafo/creation-brief';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
-import { parseScriptReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
+import { parseScriptRunReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
 import { previewScriptSetter, readScriptSetterBrief, readScriptSetterOperation, saveScriptSetterBrief, isScriptSetterDefiniteRejection, scriptSetterErrorMessage, ScriptSetterProtocolError } from '@/lib/orafo/script-setter-client';
 import { scriptSetterSemanticKey, type ScriptSetterBriefRef, type ScriptSetterPreview, type ScriptSetterScope, type ScriptSetterSelectionV2 } from '@/lib/orafo/script-setter-v2';
 import { ScriptSetterSubmissionJournal, scriptSetterTextDigest, type ScriptSetterSubmission } from '@/lib/orafo/script-setter-submission';
@@ -2248,7 +2248,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      return next;
     });
    }
-   const reply = task.kind === 'script' ? parseScriptReply(run.result?.text ?? '') : parseCanvasReply(run.result?.text ?? '');
+   const reply = task.kind === 'script' ? parseScriptRunReply(run) : parseCanvasReply(run.result?.text ?? '');
    const current = projectRef.current;
    const raw = task.kind === 'script' ? scriptContextFingerprint(current) : findNode(current, task.cardId) ? canvasAssistantFingerprint(workspaceContext(current, task.cardId), task.cardId) : '';
    const eligible = !!raw && await workspaceContextHash(raw) === task.sourceHash;

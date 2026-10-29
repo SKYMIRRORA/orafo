@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Project } from '@/lib/studio';
 import { api, OrafoApiError } from './http';
-import { requestScriptReply, type ScriptReplyInput } from './script-assistant';
+import { parseScriptRunReply, requestScriptReply, type ScriptReplyInput } from './script-assistant';
 import { emptyScriptSetterSelection, type ScriptSetterRunBinding } from './script-setter-v2';
 import type { RunRow } from './runtime';
 
@@ -48,6 +48,39 @@ beforeEach(() => {
 });
 
 describe('the ordinary script reply keeps the original v2 brief and Run binding', () => {
+  it('also rejects ambiguous output when generic history recovers an actual v2 Run using only GET', async () => {
+    originalId = 'ffffffff-ffff-4fff-8fff-fffffffffff1';
+    const threadId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2';
+    const raw = '{"reply":"候选","document":"正文","issues":["矛盾未解决"],"issues":[]}';
+    const original = { ...row({ result: { text: raw } }), nodeConversation: { threadId, turnId: originalId, baseHead: '0', creativeMode: 'general', section: 'outline' } };
+    request.mockResolvedValue(original);
+    expect(() => parseScriptRunReply(original)).toThrow('助手返回的内容无法核对');
+    await expect(requestScriptReply(input({ resumeId: originalId, scriptSetter: undefined, nodeConversation: { threadId, baseHead: '0' } }))).rejects.toThrow('助手返回的内容无法核对');
+    expect(posts()).toHaveLength(0);
+    expect(request.mock.calls.every(([method]) => method === 'GET')).toBe(true);
+    expect(request.mock.calls.some(([method, path]) => method === 'GET' && path === `/runtime/runs/${originalId}`)).toBe(true);
+  });
+
+  it('returns an actual v2 scene from GET-only generic history without applying the old outline guard', async () => {
+    originalId = 'ffffffff-ffff-4fff-8fff-fffffffffff1';
+    const threadId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2';
+    const previousScene = '# 第一场 药铺柜台\n\n## 镜头一\n药匣合上。阿宁递出旧药单。';
+    const nextScene = '# 第二场 药铺门口\n\n## 镜头一\n阿宁发现药单背面的新印记。';
+    const proposed = { reply: '原一场候选。', document: nextScene, issues: [] };
+    request.mockResolvedValue({ ...row({ result: { text: JSON.stringify(proposed) } }), nodeConversation: { threadId, turnId: originalId, baseHead: '0', creativeMode: 'general', section: 'outline' } });
+    const existing = { ...project, script: { ...project.script, prompt: previousScene } };
+    await expect(requestScriptReply(input({ resumeId: originalId, scriptSetter: undefined, nodeConversation: { threadId, baseHead: '0' }, project: existing, mode: 'general', section: 'outline' }))).resolves.toEqual({ ...proposed, scriptSetterRef: briefRef });
+    expect(posts()).toHaveLength(0);
+    expect(existing.script.prompt).toBe(previousScene);
+  });
+
+  it('does not interpret an unknown setter version as an ordinary historical Run', async () => {
+    originalId = 'ffffffff-ffff-4fff-8fff-fffffffffff1';
+    request.mockResolvedValue(row({ scriptSetter: { ...binding(), schemaVersion: 999 } as unknown as ScriptSetterRunBinding }));
+    await expect(requestScriptReply(input({ resumeId: originalId, scriptSetter: undefined }))).rejects.toBeDefined();
+    expect(posts()).toHaveLength(0);
+  });
+
   it.each([
     '{"reply":"候选","document":"正文","issues":["矛盾未解决"],"issues":[]}',
     '{"reply":"候选","document":"正文","issues":["矛盾未解决"],"iss\\u0075es":[]}',
