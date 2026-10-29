@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DramaProfessionalAdoptEvidenceNote, DramaProfessionalWritingPreview } from '@/components/canvas/drama-professional-writing';
 import { DramaProductionClient, dramaLimits, type DramaArtifact, type DramaPlan, type DramaPrepared, type DramaScope } from './drama-production';
-import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, professionalWritingAdoptEvidenceWarning, professionalWritingRequiredSources, professionalWritingResultCitesSources, professionalWritingResultEvidenceNote, DRAMA_PROFESSIONAL_INPUT_READ, DRAMA_PROFESSIONAL_SOURCE_REF, type WritingPlanContext } from './drama-professional';
+import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, professionalWritingAdoptEvidenceWarning, professionalWritingInputReadGuidance, professionalWritingPrepareNote, professionalWritingRequiredSources, professionalWritingRequiresInputRead, professionalWritingResultCitesSources, professionalWritingResultEvidenceNote, DRAMA_PROFESSIONAL_CANDIDATE_SOURCE_REF, DRAMA_PROFESSIONAL_INPUT_READ, DRAMA_PROFESSIONAL_SOURCE_REF, type WritingPlanContext } from './drama-professional';
 import { parseDramaEditorDraft } from './drama-editor-draft';
 import { ids, snapshotFixture } from './fixtures';
 import { OrafoApiError } from './http';
@@ -219,4 +219,16 @@ describe('professional writing workflow boundaries', () => {
     const handoffs = f.requests.filter(request => request.path.endsWith('/handoffs'));
     expect(handoffs).toHaveLength(6); expect(handoffs.every(request => request.body?.purpose === 'reviewed_writing_plan_v1')).toBe(true);
   });
+
+  it('guides professional prepare that freeze is not yet an input read', () => {
+    expect(professionalWritingPrepareNote('professional.episode_writer')).toContain(DRAMA_PROFESSIONAL_SOURCE_REF);
+    expect(professionalWritingPrepareNote('professional.episode_writer')).toContain(DRAMA_PROFESSIONAL_INPUT_READ);
+    expect(professionalWritingPrepareNote('professional.episode_writer')).toContain('不等于实际读取');
+    expect(professionalWritingPrepareNote('professional.script_reviewer')).toContain(DRAMA_PROFESSIONAL_CANDIDATE_SOURCE_REF);
+    expect(professionalWritingInputReadGuidance('professional.episode_writer')).toContain(DRAMA_PROFESSIONAL_INPUT_READ);
+    expect(professionalWritingInputReadGuidance('professional.script_reviewer')).toContain(DRAMA_PROFESSIONAL_CANDIDATE_SOURCE_REF);
+    expect(professionalWritingRequiresInputRead({ request: { taskType: 'professional.episode_writer' } })).toBe(true);
+    expect(professionalWritingRequiresInputRead({ request: { taskType: 'shot.plan' } })).toBe(false);
+  });
+
 });
