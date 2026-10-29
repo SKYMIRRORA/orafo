@@ -26308,6 +26308,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T14:10:27.854Z"
+    },
+    {
+      "id": "r1023-07-series-tool-live-source",
+      "timestamp": "2026-10-29T14:20:32.438Z",
+      "error_message": "A selected cross-script context remained readable after another selected manuscript changed.",
+      "file": "backend/internal/harness/drama_agents_store.go",
+      "root_cause": "Admit and provider-send gates validated the series, but the local DramaContext/tool entry did not revalidate the whole selected set.",
+      "fix": "For nonnil StorySeries bindings, check the same complete current series in dramaContextTx before any runtime local read. Keep Run and historical receipt projections unchanged; rerun the original wire-and-change regression.",
+      "tags": [
+        "R-1023-07",
+        "source-use",
+        "privacy"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:20:32.438Z"
     }
   ]
 }

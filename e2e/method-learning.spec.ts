@@ -60,7 +60,31 @@ test('ordinary method authorship preserves private learning pins, original unkno
     return reject(route);
   }
   await page.route('**/api/v1/runtime/skill-authoring/**', handler); await page.route('**/api/v1/runtime/skills/catalog?**', handler); await page.route('**/api/v1/runtime/method-installs**', handler);
-  async function open() { await page.goto(`/#editor/${ids.project}`, { waitUntil: 'networkidle' }); await page.getByRole('button', { name: '项目方法复用', exact: true }).click(); await page.getByRole('button', { name: '编写与发布方法版本', exact: true }).click(); return page.getByRole('dialog', { name: '编写与发布固定方法版本', exact: true }); }
+  async function assertDialogFits(dialog: ReturnType<typeof page.getByRole>) {
+    await expect(dialog).toBeVisible();
+    await expect.poll(() => dialog.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return rect.left >= 0 && rect.top >= 0 && rect.right <= innerWidth + 1 && rect.bottom <= innerHeight + 1 && element.scrollWidth <= element.clientWidth + 2;
+    })).toBe(true);
+  }
+  async function open() {
+    await page.goto(`/#editor/${ids.project}`, { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '项目方法复用', exact: true }).click();
+    const reuse = page.getByRole('dialog', { name: '项目方法复用', exact: true });
+    await assertDialogFits(reuse);
+    const authorEntry = reuse.getByRole('button', { name: '编写与发布方法版本', exact: true });
+    await expect(authorEntry).toBeInViewport();
+    await authorEntry.click();
+    const author = page.getByRole('dialog', { name: '编写与发布固定方法版本', exact: true });
+    await assertDialogFits(author);
+    return author;
+  }
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open();
+    await page.screenshot({ animations: 'disabled', path: info.outputPath(`learning-author-entry-${width}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   let dialog = await open(); await dialog.getByRole('textbox', { name: '新方法固定ID', exact: true }).fill('project.learning-app'); await dialog.getByRole('textbox', { name: '新方法版本号', exact: true }).fill('1.0.0'); await dialog.getByRole('textbox', { name: '新方法名称', exact: true }).fill('有原例边界的私有方法'); await dialog.getByRole('textbox', { name: '新方法用途', exact: true }).fill('仅在本次明确资料与目标内形成候选'); await dialog.getByRole('textbox', { name: '新方法说明', exact: true }).fill('先核对已经提供的材料，缺证据时保留未定项，不臆造来源。'); await dialog.getByRole('textbox', { name: '新方法不适用情形', exact: true }).fill('没有获准材料时不作确定判断'); await dialog.getByRole('combobox', { name: '新方法保存状态', exact: true }).selectOption('published');
   await dialog.getByRole('textbox', { name: '方法学习候选元数据', exact: true }).fill(JSON.stringify(candidate)); await dialog.getByRole('button', { name: '明确选入此原评价引用', exact: true }).click(); await expect(dialog).toContainText('已明确选择 1 份原评价'); expect(writes).toHaveLength(0);
   const deidentified = '我已去除方法说明和样例中的私密信息，不将原客户素材或原评论带入方法。', rights = '我有权将这份新写的方法说明和样例在本项目内复用，确认原来源仍可用于本次目的。';

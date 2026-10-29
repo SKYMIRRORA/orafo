@@ -178,6 +178,14 @@ func (r *Repository) dramaContextTx(ctx context.Context, tx pgx.Tx, run Run) (Dr
 	if e = CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); e != nil {
 		return b, e
 	}
+	// Cross-project frozen prose is available only while the complete selected
+	// set is still current and authorized, including local tool reads between
+	// provider calls. Historical Run/receipt projections remain unchanged.
+	if b.StorySeries != nil {
+		if e = r.checkStorySeriesContextTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], b.StorySeries); e != nil {
+			return b, e
+		}
+	}
 	return b, nil
 }
 
