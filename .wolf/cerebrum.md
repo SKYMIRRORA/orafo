@@ -1,3 +1,5 @@
+- [2026-10-29 R01 R3 handoff] A short controller digest must be matched to its exact object/path before calling it source drift; process commandLine digest and script raw SHA are different contracts. Independent account qualification and UI deployment gates stay distinct; preparing recovery is not password-change authorization. Preserve narrow legacy raw candidates without overwriting full newer source.
+
 - [2026-10-29 R01 auth+submit union] Later disjoint auth fixes must be preserved by basing the new static candidate on the current sealed1047 source, then replay only final two submit raw pins. Current223 files means222 nonHTML/115assets; old114 belongs previous release. Recipe support is copied raw; package exports can block package.json resolution, so read metadata only from the sealed dependency overlay. Offline type/build and immutable source/dist closure do not authorize main HTTP or publication.
 
 ---

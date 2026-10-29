@@ -26223,6 +26223,38 @@
       "last_seen": "2026-10-29T10:48:53.109Z"
     },
     {
+      "id": "script-setter-post-ready-developer-replacement-20261029",
+      "error_message": "匹配CF/7fc故障前GUI通过后，API/worker非主动退出、8790端口占用，V8最终failed。",
+      "file": "control-legacy-auth-v8-20261029/supervisor-state.json",
+      "root_cause": "维护方报告用户18:36再次手启开发实例，main.local/sse-bin的6b dirty/head140替换cfcb；不归为V8自发错误。具体启动入口衔接尚待维护方核实。",
+      "fix": "暂停稳定验收/进一步HTTP，由soleCLI保数据与新进程后以同字节CF/7fc新control-dir独立恢复并处理入口；本轮不启停或重派模型，旧f559/GUI通过仅留历史。 后续同字节R2已恢复，代理10:58/根11:00仅durable独核fresh running/attempt1/r0，plan eec5/report8cb3/strictfe303/current7fc全匹配；只签持久证据，不冒新GUI/HTTP或冷启，入口衔接仍跟进。",
+      "tags": [
+        "R-1028-01",
+        "runtime-ownership",
+        "operator-reported-attribution",
+        "restored-durable-evidence",
+        "startup-entry-followup"
+      ],
+      "timestamp": "2026-10-29T10:48:53.109Z",
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:02:47.943Z"
+    },
+    {
+      "id": "script-setter-union-package-metadata-export-20261029",
+      "timestamp": "2026-10-29T11:22:05.801Z",
+      "error_message": "ERR_PACKAGE_PATH_NOT_EXPORTED for @vitejs/plugin-react/package.json during offline finalize metadata read",
+      "file": ".local/script-setter-authfix-submit-20261029/finalize.mjs",
+      "root_cause": "Plugin package exports omits package.json; resolving that subpath fails after successful build.",
+      "fix": "Read metadata from the frozen dependency overlay absolute path. Preserve the identical already-written dist seal and initial exit1; final finalize exit0 without source edit or rebuild.",
+      "tags": [
+        "R-1028-01",
+        "offline-candidate",
+        "metadata-only"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:22:05.802Z"
+    },
+    {
       "id": "existing-invitation-legacy-password-compat-20261029",
       "timestamp": "2026-10-29T07:33:00.562Z",
       "error_message": "A synthetic legacy account can log in with its original 1-9 UTF8-byte password, but explicit existing invitation acceptance returns HTTP400 before checking that password; public login and invitation schemas also impose a false minimum10 on existing credentials.",
@@ -26882,38 +26914,6 @@
       "last_seen": "2026-10-29T11:46:42.064Z"
     },
     {
-      "id": "script-setter-post-ready-developer-replacement-20261029",
-      "error_message": "匹配CF/7fc故障前GUI通过后，API/worker非主动退出、8790端口占用，V8最终failed。",
-      "file": "control-legacy-auth-v8-20261029/supervisor-state.json",
-      "root_cause": "维护方报告用户18:36再次手启开发实例，main.local/sse-bin的6b dirty/head140替换cfcb；不归为V8自发错误。具体启动入口衔接尚待维护方核实。",
-      "fix": "暂停稳定验收/进一步HTTP，由soleCLI保数据与新进程后以同字节CF/7fc新control-dir独立恢复并处理入口；本轮不启停或重派模型，旧f559/GUI通过仅留历史。 后续同字节R2已恢复，代理10:58/根11:00仅durable独核fresh running/attempt1/r0，plan eec5/report8cb3/strictfe303/current7fc全匹配；只签持久证据，不冒新GUI/HTTP或冷启，入口衔接仍跟进。",
-      "tags": [
-        "R-1028-01",
-        "runtime-ownership",
-        "operator-reported-attribution",
-        "restored-durable-evidence",
-        "startup-entry-followup"
-      ],
-      "timestamp": "2026-10-29T10:48:53.109Z",
-      "occurrences": 1,
-      "last_seen": "2026-10-29T11:02:47.943Z"
-    },
-    {
-      "id": "script-setter-union-package-metadata-export-20261029",
-      "timestamp": "2026-10-29T11:22:05.801Z",
-      "error_message": "ERR_PACKAGE_PATH_NOT_EXPORTED for @vitejs/plugin-react/package.json during offline finalize metadata read",
-      "file": ".local/script-setter-authfix-submit-20261029/finalize.mjs",
-      "root_cause": "Plugin package exports omits package.json; resolving that subpath fails after successful build.",
-      "fix": "Read metadata from the frozen dependency overlay absolute path. Preserve the identical already-written dist seal and initial exit1; final finalize exit0 without source edit or rebuild.",
-      "tags": [
-        "R-1028-01",
-        "offline-candidate",
-        "metadata-only"
-      ],
-      "occurrences": 1,
-      "last_seen": "2026-10-29T11:22:05.802Z"
-    },
-    {
       "id": "r1026-02-c2-unknown-notice-explicit-navigation-20261029",
       "timestamp": "2026-10-29T12:11:46.309Z",
       "error_message": "Source review found unknown-route notice could remain after an explicit internal pushState navigation.",
@@ -26928,6 +26928,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T12:11:46.309Z"
+    },
+    {
+      "id": "r3-controller-config-versus-script-digest-20261029",
+      "timestamp": "2026-10-29T11:56:52.293Z",
+      "error_message": "Initial R3 file audit could not map short controller455689 to supervisor.mjs raw46f575",
+      "file": ".local/script-setter-catalog-20261029/r3-durable-verification.json",
+      "root_cause": "A short controller digest named the startup configuration JSON, while supervisor.mjs has a separate entrypoint program digest. This was an object-mapping ambiguity, not proven runtime source drift.",
+      "fix": "Operator supplied exact config/entrypoint/plan paths. Independent raw verification matches455689/46f575/36cf and33 checks; keep initial audit unchanged. New14-sample fresh-HB report passes same45-second/60+60 gates; original samples0 stale-HB checker failure remains preserved. No HTTP/GUI/lifecycle or account action.",
+      "tags": [
+        "R-1028-01",
+        "R3",
+        "durable-verification",
+        "digest-object"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:56:52.293Z"
     }
   ]
 }
