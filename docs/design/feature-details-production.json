@@ -13079,7 +13079,7 @@
       "id": "D-MEMBER-001",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "e1/a8实现正常保留，C244为早期硬化；本轮C7bef保R08/v2/R19/7e并依恢复R11统一developer合同。同r8成员7与完整4903Web、真实后端证据分别留源。",
+      "basis": "原e1/a8、C244/C7bef/r8/4903均保其历史来源；当前C2完整source/owned已封5f7d95eb，唯一CLI实际API/worker e91/head145与226静态已发布。2026-10-30正常Chrome两目录36成员/双深链/原配置读取与320390可达实页已验，详细证据与未过门见原R08固定交接。",
       "title": "从目录进入独立成员工作台",
       "intent": "两目录指向同一成员能力与真实配置。",
       "inputs": [
@@ -13095,7 +13095,7 @@
         "36岗位卡可搜索筛选并深链打开；返回保目录状态；320/390/1440操作可达。",
         "功能进度按R-1027-11显式developer浏览器会话：developer非owner可读，owner非developer无入口/hash拒且0GET；Bearer仍拒。"
       ],
-      "boundary": "共享142/最新页面、Temporal、商业品质/用户视觉和另一实体ACK不从本机通过推定；原唯一CLI先当前维护后fresh141/142。guard→publish并发仅未验，原费用/来源/采用/unknown保持。",
+      "boundary": "主站只读UI已验，原用户配置未改。合法独立developer QA写范围仍缺，主站save/CAS、动态失权禁发、有字稿刷新和非空历史回放待验；Temporal真实制作、guard→publish并发、商业品质/用户视觉及另一实体ACK仍未专项通过。隔离CookieCAS/工具三轮不冒actual，不借owner/Bearer改allowlist；原费用/来源/采用/unknown保持，actual145不再待141/142或盲迁后继Git。",
       "relations": [],
       "source": {
         "path": "docs/design/2026-10-28-team-agent-studio.md",
@@ -13107,7 +13107,7 @@
       "id": "D-MEMBER-002",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "e1/a8实现正常保留，C244为早期硬化；本轮C7bef保R08/v2/R19/7e并依恢复R11统一developer合同。同r8成员7与完整4903Web、真实后端证据分别留源。",
+      "basis": "原e1/a8、C244/C7bef/r8/4903均保其历史来源；当前C2完整source/owned已封5f7d95eb，唯一CLI实际API/worker e91/head145与226静态已发布。2026-10-30正常Chrome两目录36成员/双深链/原配置读取与320390可达实页已验，详细证据与未过门见原R08固定交接。",
       "title": "保存成员提示词、工具与执行参数",
       "intent": "配置真实进入下一轮冻结输入。",
       "inputs": [
@@ -13123,7 +13123,7 @@
       "acceptance": [
         "双CAS/校验/试装配/明确启用保持；未注册工具拒绝；停用后不得新派。"
       ],
-      "boundary": "共享142/最新页面、Temporal、商业品质/用户视觉和另一实体ACK不从本机通过推定；原唯一CLI先当前维护后fresh141/142。guard→publish并发仅未验，原费用/来源/采用/unknown保持。",
+      "boundary": "主站只读UI已验，原用户配置未改。合法独立developer QA写范围仍缺，主站save/CAS、动态失权禁发、有字稿刷新和非空历史回放待验；Temporal真实制作、guard→publish并发、商业品质/用户视觉及另一实体ACK仍未专项通过。隔离CookieCAS/工具三轮不冒actual，不借owner/Bearer改allowlist；原费用/来源/采用/unknown保持，actual145不再待141/142或盲迁后继Git。",
       "relations": [
         {
           "targetId": "D-MEMBER-001",
@@ -13141,7 +13141,7 @@
       "id": "D-MEMBER-003",
       "parentName": "团队成员智能体工作台 R-1028-08",
       "progress": "有边界",
-      "basis": "e1/a8实现正常保留，C244为早期硬化；本轮C7bef保R08/v2/R19/7e并依恢复R11统一developer合同。同r8成员7与完整4903Web、真实后端证据分别留源。",
+      "basis": "原e1/a8、C244/C7bef/r8/4903均保其历史来源；当前C2完整source/owned已封5f7d95eb，唯一CLI实际API/worker e91/head145与226静态已发布。2026-10-30正常Chrome两目录36成员/双深链/原配置读取与320390可达实页已验，详细证据与未过门见原R08固定交接。",
       "title": "成员私有多轮对话与分步执行",
       "intent": "按真实成员与当前配置继续同一用户任务。",
       "inputs": [
@@ -13159,7 +13159,7 @@
         "两个成员与小拍历史隔离；刷新续聊原消息；工具循环限制实际生效；配置/来源/撤权阻派发；零隐式付费/采用。",
         "真实GoHTTP/独立PG/loopback三轮后刷新保原persona/project/branch/historyOrder；原3Run/6attempt/3工具回执逐ID回读，0API模拟/外网，served资源hash同冻结包。"
       ],
-      "boundary": "共享142/最新页面、Temporal、商业品质/用户视觉和另一实体ACK不从本机通过推定；原唯一CLI先当前维护后fresh141/142。guard→publish并发仅未验，原费用/来源/采用/unknown保持。",
+      "boundary": "主站只读UI已验，原用户配置未改。合法独立developer QA写范围仍缺，主站save/CAS、动态失权禁发、有字稿刷新和非空历史回放待验；Temporal真实制作、guard→publish并发、商业品质/用户视觉及另一实体ACK仍未专项通过。隔离CookieCAS/工具三轮不冒actual，不借owner/Bearer改allowlist；原费用/来源/采用/unknown保持，actual145不再待141/142或盲迁后继Git。",
       "relations": [
         {
           "targetId": "D-MEMBER-002",

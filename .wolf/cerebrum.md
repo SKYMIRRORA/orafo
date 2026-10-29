@@ -1,4 +1,21 @@
+- [2026-10-30 R14实际组件oracle] manifest的./bin路径必须normalize后再认声明bin。npm仅hashbang CRLF→LF的123→122合法投影复用正式K installedPackageBytes；21raw files/555deps/7protected exact，不能为私有oracle误拒重装或改旧intent/七算子。原postcheck=false保留，只读reconcile与实际postverify5e813分列；SDK152/CLI4合成0HTTP不等整轮0HTTP（另1capGET+2health），新launcher不刷新旧817 host。维护方29durable与17:34PG guard归其执行，本source仅docs0SQL。
+
+- [2026-10-30 R02 Byte源码闭合] 正式vendor UTF8字节限制必须随真实Go source→catalog→双types完整生成；C845不得整包盖U860，保15新register/排名/分页。单一AJV工厂覆盖JSON/multipart/raw，以原串Buffer.byteLength验证，粗char1–72只作外壳；Boolean password非凭据。新Go5、CLI92+全CLI407/4skip/type/build已闭合源码P2，actual/API/global/旧宿主/专业独立验，旧红原件不改。
+- [2026-10-30 R02 fullCLI守卫] 复用父根同SHA owned-loopback guard，OS allowlist清ORAFO/NODE_OPTIONS/proxy并显式PATH System32+Git/cmd；同进程listen登记端口close即撤。198自有loopback与6closed-own拒是实际网络动作，不说networkAttempts0；原四skip与外网/主站0分别记。
+
+- [2026-10-30 R02已知P2] JSON Schema minLength/maxLength按字符计，不能代替Go/UI UTF8字节门。合成4密12bytes/new误拒与25密75bytes/existing误放均是CLI根离线实证，本树尚未修；必须正式byte元数据+CLI/MCP实现与中文/emoji/ASCII边界，不能改原门或用解释掩红。
+- [2026-10-30 R14维护回执归因] 185fixedfiles=9manifest+176resource=140修复+45原canonical；C2主站845/head145和U源码860/152不同。全库362表精确不等全364行精确；过期分页六key由原dump只读校核，不增加不存在的37-total断言。
+- [2026-10-30 R14私有operator] old bootstrap须始终按原spawn ChildProcess句柄一次kill并15s有界close；CIM失证保红不取消owned清理。具名System32 regular DLL可有WinSxS硬链但size/SHA仍exact，privatepayload仍nlink1。pg_restore自身exit0+dumpcomplete但execFileSync stdin EOF的wrapper1必须单列；spawnSync只显式核六deletedkey/expiry，不外显Error附stdout。均归维护方修复/peer回执，本源码集成人0服务/DB执行。
+- [2026-10-30 R02文档merge] 有效派生投影选U种子后内容可等HEAD，但索引仍unmerged；git diff HEAD路径不足以resolve，须并入ls-files -u显式stage。首次commit128拒保留后再正常提交，不改旧失败。
+
 - [2026-10-29 R01 R3 handoff] A short controller digest must be matched to its exact object/path before calling it source drift; process commandLine digest and script raw SHA are different contracts. Independent account qualification and UI deployment gates stay distinct; preparing recovery is not password-change authorization. Preserve narrow legacy raw candidates without overwriting full newer source.
+- 2026-10-29 R05：实际浏览器验收与候选、发布执行及人类认可分列。真正Chrome七尺寸布局/菜单/搜索/键盘通过后，须以结束后的fresh state/current确认同run；本窗35+15独审与60.421+60.269s/14样本/r0有效，不冒未来稳定。viewport恢复原2048×983，原editor不刷新。截图字节实际为JPEG且截图区域尺寸与CSS viewport不同，manifest如实分列；首次尚未paint的宽屏捕获排除，不能只凭文件名宣称尺寸。catalog GET正常仅其合法会话，不能顶替原q UI/真实生成。
+
+- [2026-10-29 R05 private stage] Under the bundled PS7 module environment, spawning legacy powershell.exe can fail Get-Acl module autoload. Bind the observed PS7 executable and approved raw hash, prove ACL read-only first, retain beforemkdir/copy0 failure, and resume only the authorized single file copy. Preserve original5003 baseline and layer289 separately; no candidate execution. Exact C2 frontend-delivery source is opaque and accepts dirty APIs: only the sole operator fresh target gate can authorize future prepare, and full4857 sourceDigest is not an official frontend closure.
+
+- [2026-10-29 R05 exact layer] Managed CRLF is not qualified-parent raw equality:1033 Web files differed only by EOL. Copy parent4857 raw and replace only2 LF sources; private patch replay needs per-command core.autocrlf=false/core.eol=lf. Preserve old resource paths and aliases; derive226/119 from actual union, not208+16. Check true controls/hit/text, desktop search and keyboard, not only document overflow.
+
+- [2026-10-29 R05] 2026-10-29 R-1026-05项目工具栏补验：临时mainWIP1280归档tab/导入27.825px盒子重叠；固定C2e91真实App 1280盒子重叠0，但导入44px按钮文字超右14.5px、搜索输入宽0，已保原红。WIP BillingCenter长支付未开通label与C2短积分加油包为实际来源差异，五布局文件同源不冒全渲染输入相同。隔离project-toolbar-c2-20261029仅2产品源projects专属class+局部CSS宽约束/重排，原handlers/DTO/颜色字体不改；两完整包build28.56/20.26秒exit0，7尺寸最终同suite红绿待CLI释放CPU，master推送冻结/0actual。详R05固定交接最上节与private preliminary.json。
 
 - [2026-10-29 R01 auth+submit union] Later disjoint auth fixes must be preserved by basing the new static candidate on the current sealed1047 source, then replay only final two submit raw pins. Current223 files means222 nonHTML/115assets; old114 belongs previous release. Recipe support is copied raw; package exports can block package.json resolution, so read metadata only from the sealed dependency overlay. Offline type/build and immutable source/dist closure do not authorize main HTTP or publication.
 
@@ -17,6 +34,12 @@ budget_tokens: 2000
 > Last updated: 2026-10-16
 
 ## User Preferences
+
+- [2026-10-29 R08资格收口] govuln v1.9的module scan既不能带pattern，也需有实际Go包cwd；先读固定工具帮助/源码，保正确API父证据，按同输入/tool/DB严格继承，实际module闭包与全部declaredrequires不同，不说全系统无漏洞。Go SDK工具用官方go tool -n定位，先export已证ELF再做易失败封装。Docker自动IPAM耗尽不删他网/改daemon，核所有IPAM与hostroutes后用新owned internal小CIDR。交接必须发当前真实group/PID/deadline，不能把失败旧report当仍跑，源窗结束不等纯docs。finalseal的外部已审metadata用单文件path+hash白名单，不泛化放行private。
+
+- [2026-10-29 R08派发] 子agent已completed时send_message只排队不启动；后续执行必须followup_task，并取真实launch startedAt/PID/独有端口回执再向协调方报已开始。不能把工具发消息成功当测试已运行。PowerShell下rg的文件参数通配符不会按shell展开，使用目录参数加-g筛选。
+
+- [2026-10-29 R08完整包] Git raw字节和固定发布资源原件不是同一权威：先核每个published expected SHA及同源规范内容，再用合格物理原件逐件manifest overlay；不能全量CRLF转换、改pin或把raw编译成功当资源资格。冻结C2代码与Web/CLI，纯校验器/文档补证不重构第二runtime；raw红和qualified后继独立保存。Windows Path/PATH合并须大小写不敏感，缺System32/Git的CLI失败属runner条件，修环境后同源原门重验。exact dummy DB名安全guard失败不能放宽guard。
 
 - [2026-10-29 R-1029-03] 用户要求把智能体相关模块全面分析并梳理成文档：缺口要分「没实现全」和「实现得不够好」两层，改进按 P0/P1/P2 排。分析文档是只读盘点，不改模块五档、不实施；后续任何实施仍先红后绿、隔离验证、同次登记台账并实际 Git 交付双 ref 回读；共享部署/迁移/发布仍唯一 CLI，付费模型、支付渠道、视觉认可与另一机 ACK 按原门，费用/采用/unknown 原 ID 不改。
 
@@ -60,6 +83,10 @@ budget_tokens: 2000
 
 - [2026-10-28 R02] GET候选资格不要复制一份不完整的采用条件。复用同一data侧完整source/read/review/patch proof并明确错误分类；FOR UPDATE需要RW事务，即使不写业务也不能冒PG READ ONLY。空finding首代桥仍须严格pin、独审、实际全读和CAS，不能编问题。
 - [2026-10-28 R02发布] 并行Git新源码不自动成为已冻结发布的依赖。先核实际原文件/import/POST路径，区分现有v1与私有新v2；保新Git历史但只上线已备份、预演、审tuple的版本，后续迁移另窗。原浏览器state自然恢复modal后沿实际DOM续验，不能为夹具假设清journal或自动重选候选。
+
+- 2026-10-29，R-1018-14：用户忘记原密码后明确选择“准备账号恢复方案”。只交保留原身份/工作室/作品的方案，不把该选择当真实重置、撤销会话或角色变更批准；不重复开原密码提示、不借另一MCP身份或QA owner越专业门。实际部署仍独立推进，临时开发Web与固定发布、旧稳定窗口与后续失败分开。
+
+- [2026-10-29 R14真实席位验收] 私有初始化助手必须以实际数字端口manifest和固定JSON环境组成正例，missing-file负例不证明实际格式兼容。初始化inspect的exit3/passfalse/unattempted是合法未完成状态。正常加入editor/reviewer后，exact-new-owner资格门会先于marker恢复拒绝晚到inspect；保原成功apply和全表时点证据，不重apply、不删marker、不放宽门。菜单3025不能替代账本来源证明。
 
 - [2026-10-28 R02整链] 拆开的mock App与低token PG回归会漏真实接线：专业UI每工序4096，四工序后父累计cap已16384，原生第5工序被误套单Run16384拒绝。协调分配与单次限制须分别验证，保原32steps/16Tasks/86400及逐工序批准；实际App+实际API/PG六工序、真source读取/完整复验/原CAS/丢ACK仅GET另证。正向fake supplier也先用真实operation schema自检，nullable professional字段不能套native optional string。
 
@@ -598,6 +625,17 @@ budget_tokens: 2000
 - [2026-10-20] 续做原连续性作品沿R-1018-09、R-1018-10记同目标进度前进。旧tmpfs验收库丢失，残存18份匹配媒体/22成功spool但缺一份最终文字响应，不能伪称完整工程恢复。用户明确授权新持久化项目重跑并接受新增模型费用，旧三个未知请求仍待核账，不把新任务冒充旧单重试。新环境真实停启/备份还原通过也不等于完整备份产品，专项与普通按钮、收费确认、审阅/采用/固定首帧/入片/文件各关继续分开。
 
 ## Key Learnings
+
+- [2026-10-29 R02身份停点] 人类忘记口令时先精确关闭owned安全窗并撤销未消费邀请，不倒推旧v2原因、不读旧Cookie或SQL加人。已审CF无忘密/免密接受/新建workspace路由，普通owner非developer且无专业active定义不能替完整专业链；缺省4000不冒Legacy自动硬帽。身份阻点非模型失败，旧批准仍有效，主站与源码可独立继续。R2旧稳定后再失败必须把await/ready标为历史，不报全历史0restart。
+
+- [2026-10-29 R02] 合格Windows包的Git原字节、旧资源编译投影和actual迁移目录是不同证据。git archive可能投影CRLF，未改Git blob也可能被全LF改写破坏固定资源hash；raw-source逐blob核，未改源保旧合格bytes，只有真变更源用新原字节，不改旧hash刷绿。JS String.replace的动态替换串含$'会展开后缀，必须用回调或slice拼接保literal。
+- [2026-10-29 R02] 原记录保护用固定旧ID/全字段/重复数及未知新键拒绝；已登记R25六个local Run不能触发旧总数误拒，也不是六个付费额度。358表旧行相同+worker observed_at一改一增不等于全库零变化。R1旧稳定后仍会失败，R2每窗单列；手启动作与退出同窗不证明因果。
+- [2026-10-29 R02源码] 合并旧817部署分支不能整份覆盖新845 CLI目录或OpenAPI。保四新register及catalog非生成搜索排名，从真实contracts再生spec、catalog和两份types。branchReviews身份按machine+完整ref，commit是独立固定水位；两台机器的master不是重复记录，不能以ref全局唯一拒绝。
+- [2026-10-29 R02类型] personal轨迹新类型允许occurredAt缺失，旧time(string)调用需以空字符串沿既有InvalidDate→空白处理；不能编now、断言非空或丢事件。首type红、修后完整type与14现有回归分列，不冒浏览器展开视觉验收。
+
+- 2026-10-29，R-1026-02：normal LoginWorkspace允许非空至72 UTF8字节的原密码，explicit existing邀请必须沿该原凭据门，不能套新账号10字节下限；new/省略模式不放宽。OpenAPI login独立请求与邀请互斥oneOf须同步正规CLI，不能只改data。JSON Schema min/maxLength按Unicode码点，Go len与前端TextEncoder按UTF8字节，不能把两层称完全等价；保留服务端最终byte门，别据字符数或合成负例推断真人密码。
+
+- 2026-10-29，R-1026-02，6d主站QA认证：官方SDK saveSession允许覆盖普通目标，先exists不是原子仅新建。要求新会话隔离时，先核专属新父目录的canonical/逐级no-reparse/用户SID私有ACL，SDK只写私有staging，再以同卷NTFS link原子发布并拒EEXIST。接受响应与同新文件fresh status都须硬验developer===true；PS7 Get-Credential在控制台输入，父窗口必须可见。此私有helper通过不冒真实登录或模型通过，原会话不读不盖。
 
 - [2026-10-29 R-1029-01 integration] When a new tool depends on frozen Resources, Prepare's operation catalog digest must include those exact Resources and the fixed definition must permit the tool before any new preparation/admission. Old prepared snapshots cannot silently gain a tool at Admit. Test actual ExecuteStep before adding another old-Run guard: the existing checkDramaRunTx already blocked a missing-scope candidate with zero provider/new Attempt; preserve original unknown recovery and Scope.
 
@@ -1678,8 +1716,31 @@ budget_tokens: 2000
 2026-10-29 R-1023-07 integration: catalog.mjs contains both a generated bundle and handwritten helpers. Do not resolve the whole mixed file as an artifact: preserve both parents' non-generated functions before rebuilding from the merged OpenAPI. Full CLI caught loss of listOperations ranking after a new capabilities endpoint; restore the incoming 17-line helper, retain all 845 actual routes, then verify targeted36 and full390/4 original skips. Protocol probes need explicit JSON Accept: a Vite fallback can return200 HTML for nonexistent metadata paths. Cache authority is distinct from actor identity; local virtual graph nodes are not proof of server entity existence.
 2026-10-29 R-1023-07: A local graph UUID is not a server identity. Respect explicit targetAvailable=false without disabling the same verified namespace local input. Keep real remote restrictions and CAS; never use a synthetic GET fixture as an existence proof. A remote-free draft bridge needs its own original identity/generation subscription so old callbacks cannot revive after logout. Validate real empty-shot edit/reload and virtual-to-real conflict, not only target filtering.
 
+- 08:30Z既有账号兼容与手动恢复接续：existing账号邀请复用已有密码，不能用新注册10字节最小值阻挡正常已有登录；JSON Schema长度按codepoint而Go/Web按UTF-8字节，长度边界须分列。masked终端退出不证明密码错误；root新增-NoExit可能留下无子进程普通shell，下一正常密码窗不加。用户可自行恢复服务；当前HTTP200不代表旧supervisor重新管理，必须核新PID身份并新封现行静态HTML，保原失败。
+
+- [2026-10-29 R07专业品质] 专业writer的RoleResult是方案，不是正文或可采用补丁；首writer审可执行设计，最终文字和越块保护等native候选/完整canonical再审。已有物件的可见新动作与比对不自动是新事实，须引实际句子区分无源断言、冗余和节拍。157字节单场首action案例不能证明整集/视听/36岗或市场品质，所有真实判断须等原件。
+
+- [2026-10-29 R07完整样本] 完整稿human8176与Fountain7e72/typed105块应分别固定来源hash，Parse一次后只读重验不换UUID；尾空raw是生产解析行为，不删来达标。局部技术批次、完整稿本地基线、真实平台商业验收分别记录。工具计算值须实际读取后再发协调消息；本次曾把文稿预估尺寸发出，已立即纠正为实际compact document21516B/Fountain与entity4865B，错误预估不作证据。
+
+
+- [2026-10-29 R-1026-02 source E] 全文查找的偏移必须在原串上产生；整体toLowerCase会因İ等展开改变UTF16下标。字面量RegExp须escape并u+i，Enter定位不可抢查找输入焦点，阅读锚点属于块起始行。通用网络文案必须保caller原unknown-ID恢复指引。旧源真实组件键盘反例与本机夹具工具失败分列，固定C2运行候选不随E源码交付升级。
+
+- [2026-10-29 R-1026-02 E文档首红] main台账出现新增需求不代表原文档已随Git到仓。缺源时保需求、来源SHA与dated历史，当前明确待原件，失踪链接改未入库名称并关联既有模块；不造空文件刷绿，不删除需求或冒改口。
+
+
+- [2026-10-29 R-1026-02 后继源合同] 固定主线7b6的support_feedback DTO/OpenAPI函数已经接before/nextCursor，不代表旧spec/types/catalog已同步；操作数仍845也会漏分页语义。必须正规源生成并decode实际get.support.feedback参数和required字段。catalog parameterList已有path-item/operation合并，不能凭猜测新造修复；手写ranking与生成区分开核。P仅发布原字节/attrs，不重哈希或机械重跑技能Go；新树同锁offlineci无旧树可写junction，C2运行候选不随源码后继升级。
+
+- [2026-10-29 R02 私有审计] 大spec不要塞有限stdout buffer或在异常里dump整对象；用原Git blob流式落ignored再读目标字段。验证器失败与产品失败分开记，输出截断就明确缺完整原stderr，不能重演后冒原首失败已完整保留。
+
+
+- [2026-10-29 R02/R05 T组合] 不能用旧C2短aria测试回退新主线paymentReady=false文案；原断言先真红，再按当前精确可访问名/DOM文案补测试，同冻结新T产品包七尺寸跑。普通TS checkout可为CRLF，与Git LF比较须保双raw并核canonical文本；P等已发布固定资源始终核raw，不能混用。T源class/CSS与独立C2 overlay资格分列，payload/账本严格0写且metadata拒127:1不算零网络尝试。
+
 - [2026-10-29 R-1023-07] 私有元数据不仅要从History/SSE投影，还要递归处理ZIP audit与旧import编码容器；只能在类型化历史位置过滤，用户正文/富文本中的JSON教程示例不得按关键词删。原SQL source_audit/source_snapshot字节不改。
 - [2026-10-29 R-1023-07] 方法新来源门可能进入只读preview和project锁之后；须用rollback-only可加锁tx、原workspace keys try-lock与partial savepoint，并在Meter等待后Gateway.Generate前重核；nil旧Run保持零新增锁/查询。
 - [2026-10-29 R-1023-07] 新功能的真实PG/浏览器夹具也须沿公开camel DTO及本人确切lease释放，不用snake SQL字段、force takeover或放宽unknown URL救绿。
 
 - [2026-10-29 R-1023-07] 局部Dialog关掉transform后要同时重置top/left定位；真实Workbench两层modal和320px普通点击才能暴露，不以standalone组件布局代整个App。重复同hash goto不会关闭原modal，测试完整重开须真实reload，保原草稿/ID。
+- [2026-10-29 R25只读会话] credentialless父页URL相同不证明nonce/actor连续。原tab/原session材料都不可访问时，新同URL标签不能冒原QA；没有401也不能声称服务器会话已删除。只读窗口禁止login/token时必须记缺门，既不从旧UI或HTTP0报新版通过，也不以新空稿替代未核原稿。
+- [2026-10-30 R-1028-08实页] IAB和Chrome现有身份可不同，owner/套餐不授developer；正常原Chrome成功不准搬Cookie。Chrome viewport override按当前selected标签生效，旧目标tab不一定改变；截图必须核实际DOM宽及stable帧，reset恢复默认，queued open_in_codex不冒用户已看到。空历史/空态reload不冒非空回放或有字稿保稿，原用户配置不可借做CAS。
+
+- [2026-10-30 R02 plan首红] branchReviews正式唯一键为machine+fullref，不含commit；同分支向前审阅须更新当前条并在reason/交接保原完整SHA/时点。首次新增7a2与旧42f0同机重条被plan:validate真实拒绝，原日志保留后再窄合，不能改validator或假写全绿。
