@@ -21,7 +21,7 @@ vi.mock('@/components/canvas/media-studio', () => ({ StudioCompose: () => null }
 vi.mock('@/components/canvas/script-classification-panel', () => ({ ScriptClassificationPanel: () => null }));
 vi.mock('@/lib/orafo/model-catalog', () => ({ useModelCatalog: () => [] }));
 
-import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, ReadOnlyNodeConversation } from '@/components/canvas/conversation-history';
+import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, NodeTrajectoryList, ReadOnlyNodeConversation } from '@/components/canvas/conversation-history';
 import { WorkspaceAssistant, type WorkspaceAssistantProps } from '@/components/canvas/workspace-assistant';
 import { ScriptEditor } from '@/components/canvas/script-editor';
 import { snapshotFixture } from './fixtures';
@@ -103,6 +103,25 @@ describe('node conversation history UI', () => {
   const legacy = renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { role: 'user', text: '旧话', source: 'legacy' } }));
   const failed = renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { role: 'agent', text: '', source: 'model', status: 'failed' } }));
   expect(notice).toContain('客户端提示'); expect(legacy).toContain('旧版记录 · 作者未知'); expect(failed).toContain('本轮未完成');
+ });
+
+ it('renders filterable trajectory rows with expandable children', () => {
+  const html = renderToStaticMarkup(createElement(NodeTrajectoryList, {
+   turns: [{
+    id: 't1', conversationId: 'c1', historyOrder: 't1', kind: 'run', instruction: '做一个镜头', instructionSource: 'submitted', createdAt: '2026-01-01T00:00:00.000Z', runId: 'run-1',
+    run: { id: 'run-1', state: 'succeeded', step: 1, modality: 'text', goal: '镜头', planRevision: 1, scope: { projectId: 'p', branchId: 'b', objectIds: ['n1'] }, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:01.200Z', result: { text: JSON.stringify({ reply: '写好了' }) } },
+   }],
+   focusRunId: 'run-1',
+   onReadRun: noOp,
+   onFocusRun: noOp,
+   onShowChat: noOp,
+  }));
+  expect(html).toContain('节点记录筛选');
+  expect(html).toContain('按状态筛选');
+  expect(html).toContain('查看证明');
+  expect(html).toContain('对话');
+  expect(html).toContain('执行步骤 1');
+  expect(html).toContain('is-focused');
  });
 
  it('offers original-task reads only for model replies and never treats notices or legacy rows as Run authority', () => {

@@ -117,7 +117,7 @@ function citedMentions<T extends { id: string; title: string }>(text: string, it
  return found;
 }
 
-function Message({ turn, mentions, onLocate, onReadRun, onShowNodeRecord }: { turn: NodeConversationMessage; mentions: { id: string; title: string }[]; onLocate?: (id: string) => void; onReadRun?: (runId: string) => void | Promise<void>; onShowNodeRecord?: (runId: string) => void }) {
+function Message({ turn, mentions, onLocate, onReadRun, onShowNodeRecord, focused }: { turn: NodeConversationMessage; mentions: { id: string; title: string }[]; onLocate?: (id: string) => void; onReadRun?: (runId: string) => void | Promise<void>; onShowNodeRecord?: (runId: string) => void; focused?: boolean }) {
  const user = turn.role === 'user';
  const parts = citedMentions(turn.text, mentions);
  let rest = turn.text;
@@ -131,7 +131,7 @@ function Message({ turn, mentions, onLocate, onReadRun, onShowNodeRecord }: { tu
   rest = rest.slice(at + token.length);
  });
  if (rest) pieces.push({ key: 'tail', text: rest });
- return <article className={`workspace-message ${user ? 'is-user' : 'is-agent'}`} data-message-id={turn.id}>
+ return <article className={`workspace-message ${user ? 'is-user' : 'is-agent'}${focused ? ' is-focused' : ''}`} data-message-id={turn.id}>
   <ConversationMessageOrigin message={turn} onReadRun={onReadRun} onShowNodeRecord={onShowNodeRecord} />
   <div className="workspace-message-copy">{pieces.map(piece => piece.id ? <button type="button" key={piece.key} className="workspace-mention-link" onClick={() => onLocate?.(piece.id!)}>{piece.text}</button> : <span key={piece.key}>{piece.text}</span>)}</div>
  </article>;
@@ -142,6 +142,11 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const record = useNodeRecordView(props.activeConversationId);
  const composeActionFocus = useRef<'input' | 'skill' | null>(null);
  const log = useRef<HTMLDivElement>(null);
+ useEffect(() => { /* wave-b-focus-scroll */
+  if (record.view !== 'chat' || !record.focusRunId || !log.current) return;
+  const match = Array.from(log.current.querySelectorAll('[data-message-id]')).find(el => el.classList.contains('is-focused'));
+  match?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+ }, [record.view, record.focusRunId, props.messages.length]);
  const box = useRef<HTMLTextAreaElement>(null);
  useEffect(() => { if (props.focusToken) box.current?.focus(); }, [props.focusToken]);
  const composing = useRef(false);
@@ -338,7 +343,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
     {!props.documents?.length && props.prompt.trim() && <blockquote>{props.prompt}</blockquote>}
     <div className="workspace-starter-prompts">{prompts.map(prompt => <button type="button" key={prompt} onClick={() => suggest(prompt)}>{prompt}<ArrowUp size={12} /></button>)}</div>
    </div>}
-   {record.view === 'chat' ? <div role="tabpanel" aria-label="对话记录">{props.messages.map((turn, index) => <Message key={turn.id ?? `${index}-${turn.role}`} turn={turn} mentions={props.mentions ?? []} onLocate={props.onMention} onReadRun={props.onReadRun} onShowNodeRecord={record.showNodeRecord} />)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={props.conversationTurns} focusRunId={record.focusRunId} onReadRun={props.onReadRun} /></div>}
+   {record.view === 'chat' ? <div role="tabpanel" aria-label="对话记录">{props.messages.map((turn, index) => <Message key={turn.id ?? `${index}-${turn.role}`} turn={turn} mentions={props.mentions ?? []} onLocate={props.onMention} onReadRun={props.onReadRun} onShowNodeRecord={record.showNodeRecord} focused={!!(record.focusRunId && turn.runId === record.focusRunId)} />)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={props.conversationTurns} focusRunId={record.focusRunId} onReadRun={props.onReadRun} onFocusRun={record.focusRun} onShowChat={record.showChatRecord} /></div>}
    {props.busy && <div className="workspace-assistant-thinking" role="status"><LoaderCircle size={14} className="animate-spin" /><span>正在看当前节点</span></div>}
    {!!props.toolProgress?.calls.length && <details className="workspace-production canvas-agent-tools">
     <summary><span className="workspace-production-title"><ListTodo size={14} />本轮工具记录</span><span className="workspace-production-counts">{props.toolProgress.calls.length} 次<ChevronDown size={12} /></span></summary>

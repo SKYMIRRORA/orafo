@@ -265,7 +265,20 @@ export function PersonalAgentWorkspace({ controller, projects, projectsReady = t
         {controller.accessRevoked && <p className="paw-subtle" role="alert">历史权限已失效。返回原对话，恢复登录或权限并重新读取后再搜索。</p>}
         <nav>
           {controller.unresolvedSubmissions.filter(pending => !controller.conversations.some(row => row.id === pending.conversationId)).map(pending => <button key={pending.conversationId} type="button" disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); void controller.openConversation(pending.conversationId); }}><span>待核对的原请求</span><small>接收结果尚未核实</small></button>)}
-          {histories.length ? histories.map(row => <button type="button" key={row.id} className={`paw-history-capsule${row.id === controller.currentConversationId ? ' is-current' : ''}`} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : !controller.conversationsError && !controller.accessRevoked && <p className="paw-subtle">{controller.loading || controller.loadingConversations ? '正在读取…' : controller.conversationResultQuery ? '可读历史中没有找到匹配文字。' : '你的对话会保存在这里。'}</p>}
+          {histories.length ? <div className="paw-history-list skill-capsules" role="list">{histories.map(row => {
+            const pending = controller.unresolvedSubmissions.some(item => item.conversationId === row.id);
+            const current = row.id === controller.currentConversationId;
+            return <div role="listitem" key={row.id} className={`paw-history-capsule skill-row${current ? ' is-current' : ''}`}>
+              <button type="button" className="skill-row-open" aria-current={current ? 'true' : undefined} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}>
+                <span className="skill-row-art" aria-hidden="true"><span>{member ? '成' : '个'}</span></span>
+                <span className="skill-row-copy">
+                  <strong>{row.title || '未命名对话'}</strong>
+                  <small>{pending ? '有请求待核对' : time(row.updatedAt)}</small>
+                  {(pending || current) && <span className="paw-history-tags">{current && <span>当前</span>}{pending && <span>待核对</span>}</span>}
+                </span>
+              </button>
+            </div>;
+          })}</div> : !controller.conversationsError && !controller.accessRevoked && <p className="paw-subtle">{controller.loading || controller.loadingConversations ? '正在读取…' : controller.conversationResultQuery ? '可读历史中没有找到匹配文字。' : '你的对话会保存在这里。'}</p>}
           {controller.nextConversationsCursor && !controller.conversationsCursorExpired && <button type="button" disabled={controller.loadingMoreConversations || controller.loadingConversations} onClick={() => void controller.loadMoreConversations()}><span>{controller.loadingMoreConversations ? '正在读取更多对话…' : '加载更多对话'}</span></button>}
         </nav>
       </aside>

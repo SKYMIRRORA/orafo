@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { NodeConversationDetail, NodeConversationTurn } from './node-conversation-history';
-import { buildChatView, buildTrajectoryView } from './node-conversation-views';
+import { buildChatView, buildTrajectoryView, filterTrajectoryView, trajectoryFilterOptions, trajectoryKeyForRun } from './node-conversation-views';
 
 function turn(partial: Partial<NodeConversationTurn> & Pick<NodeConversationTurn, 'id' | 'kind' | 'createdAt'>): NodeConversationTurn {
   return {
     instruction: '',
-    instructionSource: 'user',
+    instructionSource: 'submitted',
+    conversationId: 'c1',
+    historyOrder: partial.id,
     ...partial,
   } as NodeConversationTurn;
 }
@@ -37,14 +39,14 @@ describe('node-conversation-views', () => {
         kind: 'run',
         createdAt: '2026-01-01T00:00:00.000Z',
         runId: 'r1',
-        instruction: '写一场戏',
-        run: { id: 'r1', state: 'succeeded', result: { text: JSON.stringify({ reply: '完成' }) } } as NodeConversationTurn['run'],
+        instruction: '写一镜',
+        run: { id: 'r1', state: 'succeeded', result: { text: JSON.stringify({ reply: '成了' }) } } as NodeConversationTurn['run'],
       }),
       turn({
         id: 't-notice',
         kind: 'client_notice',
         createdAt: '2026-01-01T00:01:00.000Z',
-        notice: { kind: 'general_prerequisite', text: '本地规则提示', issues: [] },
+        notice: { kind: 'general_prerequisite', text: '先补资料', issues: [] },
       }),
       turn({
         id: 't-legacy',
@@ -59,5 +61,85 @@ describe('node-conversation-views', () => {
     expect(rows[0]?.runId).toBe('r1');
     expect(rows[1]?.statusLabel).toBe('提示');
     expect(rows[2]?.statusLabel).toBe('旧版');
+  });
+
+  it('buildTrajectoryView expands step/tool/io children with latency and modality', () => {
+    const turns: NodeConversationTurn[] = [
+      turn({
+        id: 't-deep',
+        kind: 'run',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        conversationId: 'thread-a',
+        runId: 'run-deep',
+        instruction: '生成一张参考图',
+        run: {
+          id: 'run-deep',
+          state: 'succeeded',
+          step: 2,
+          modality: 'image',
+          goal: '参考图',
+          scope: { projectId: 'p1', branchId: 'b1', objectIds: ['node-9'] },
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:02.500Z',
+          result: {
+            text: JSON.stringify({ reply: '已生成' }),
+            artifactRefs: ['asset:img-1'],
+            execution: {
+              schemaVersion: 1,
+              operationId: 'op-1',
+              modality: 'image',
+              providerModel: 'demo-model',
+              providerAdapter: 'demo-adapter',
+              dispatchState: 'attempted',
+            },
+          },
+        } as NodeConversationTurn['run'],
+      }),
+    ];
+    const [row] = buildTrajectoryView(turns);
+    expect(row?.modalityLabel).toBe('图片');
+    expect(row?.latencyLabel).toBe('2.5 s');
+    expect(row?.nodeId).toBe('node-9');
+    expect(row?.children.map(child => child.kind)).toEqual(expect.arrayContaining(['step', 'execution', 'io', 'tool']));
+    expect(row?.children.some(child => child.title.includes('执行步骤 2'))).toBe(true);
+    expect(row?.children.some(child => child.title === '产物 1 项')).toBe(true);
+    expect(trajectoryKeyForRun([row!], 'run-deep')).toBe('run:t-deep');
+  });
+
+  it('filterTrajectoryView composes client-side filters without a new event store', () => {
+    const rows = buildTrajectoryView([
+      turn({
+        id: 'ok',
+        kind: 'run',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        conversationId: 't1',
+        runId: 'r-ok',
+        instruction: '文本任务',
+        run: { id: 'r-ok', state: 'succeeded', modality: 'text', scope: { projectId: 'p', objectIds: ['n1'] }, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:01.000Z', result: { text: JSON.stringify({ reply: '好' }) } } as NodeConversationTurn['run'],
+      }),
+      turn({
+        id: 'bad',
+        kind: 'run',
+        createdAt: '2026-01-01T00:01:00.000Z',
+        conversationId: 't1',
+        runId: 'r-bad',
+        instruction: '图片任务',
+        run: { id: 'r-bad', state: 'failed', modality: 'image', reason: '超时', scope: { projectId: 'p', objectIds: ['n2'] }, createdAt: '2026-01-01T00:01:00.000Z', updatedAt: '2026-01-01T00:01:03.000Z' } as NodeConversationTurn['run'],
+      }),
+      turn({
+        id: 'note',
+        kind: 'client_notice',
+        createdAt: '2026-01-01T00:02:00.000Z',
+        notice: { kind: 'general_prerequisite', text: '提示一下', issues: ['缺资料'] },
+      }),
+    ]);
+    expect(filterTrajectoryView(rows, { state: 'failed' }).map(r => r.id)).toEqual(['bad']);
+    expect(filterTrajectoryView(rows, { modality: 'image' }).map(r => r.id)).toEqual(['bad']);
+    expect(filterTrajectoryView(rows, { kind: 'notice' }).map(r => r.id)).toEqual(['note']);
+    expect(filterTrajectoryView(rows, { nodeId: 'n1' }).map(r => r.id)).toEqual(['ok']);
+    expect(filterTrajectoryView(rows, { query: '超时' }).map(r => r.id)).toEqual(['bad']);
+    const options = trajectoryFilterOptions(rows);
+    expect(options.states).toEqual(expect.arrayContaining(['succeeded', 'failed']));
+    expect(options.modalities).toEqual(expect.arrayContaining(['text', 'image']));
   });
 });
