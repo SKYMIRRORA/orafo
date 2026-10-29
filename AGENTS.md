@@ -31,6 +31,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 ### 清单
 
+- 2026-10-29，R-1023-07 / R-1021-13本批隔离已验：跨稿源在准入/发送/本地读取均重核，私有源不进公共ZIP；媒体双源原问题复验与自检分开，学习方法等待后仍重核来源。八配方/六专项及交付/方法入口沿原Run/回执/人工确认，不扩费用、采用、unknown或唯一共享维护窗；源码、主站、商业品质及实体ACK分别留证。
+
 - 2026-10-29，R-1023-07 / R-1021-13其余任务接续：跨稿、八配方、六专项、有限变更保护、媒体原问题复验、交付和方法版本/学习沿原权威与回执；作者私有源不进公共历史或ZIP。学习只保opaque引用，使用及Meter等待后重核来源；媒体复验须原件和候选实际文件/区间，独立与自检分开。保原Run、费用、人工采用、unknown及唯一共享维护窗；隔离验证不当主站发布。
 
 - 2026-10-29，R-1028-01环境诊断：当前typed-v2“设定服务暂未就绪/重新读取目录”为新版UI与旧binary不匹配：root只读tab2命中/@vite/client及/app/main.tsx，tab1原D5/选项未动；8790仍6d61511698ed/dirtyfalse/head140。5173 metadata路径返回200 text/html的Vite SPA fallback HTML，不能当JSON metadata；配置账号MCP GET /runtime/script-setter/v2/catalog为404，匿名两端401仅说明未登录、不能证明路由。6d源码无此route；新版catalog内置、只需verified identity且不依赖DB，141用于后续draft/brief/apply，不能单迁SQL补路由。soleCLI已确认用户本人手启，拟备份源/WIP/媒体后受控恢复配套固定auth/static，当前尚未恢复；本轮仅诊断，不直接升141、不覆盖WIP或自动legacy降级，不抓Cookie/发生成。legacy两源source435/patch488及Cebc8/D198/Ec927已交仍待下一窄窗，旧成果与权限保持。

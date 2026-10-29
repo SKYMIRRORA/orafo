@@ -26413,6 +26413,21 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T14:41:40.152Z"
+    },
+    {
+      "id": "r1023-07-cli-package-stream-coverage",
+      "timestamp": "2026-10-29T14:53:13.897Z",
+      "error_message": "Independent offline package validation expected two event streams but the current registered catalog contains three.",
+      "file": "scripts/check-cli-package.mjs",
+      "root_cause": "The old checker counted only project and Run events and omitted the already registered collaboration event endpoint.",
+      "fix": "Assert the exact three registered operation IDs and bounded:true, retaining the read-only/file-output contracts. Fresh external offline installation passed with860 operations and zero generation requests.",
+      "tags": [
+        "R-1023-07",
+        "packaging",
+        "contracts"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:53:13.897Z"
     }
   ]
 }

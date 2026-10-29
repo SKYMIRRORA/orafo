@@ -35,7 +35,12 @@ try {
   for (const command of ['tasks prepare', 'tasks submit', 'image-batches prepare', 'image-batches submit', 'developer-media admit', 'uploads resume', 'assets download', 'exports create', 'exports download', 'events read']) assert.ok(workflows.data.items.some(item => item.command === command), command);
   const registry = JSON.parse((await invoke(['--input-type=module', '-e', "import {createIntentStore,defaultIntentDirectory} from '@orafo/cli/intent-store';import {discoverWorkflows,workflowCoverage} from '@orafo/cli/workflow-registry';console.log(JSON.stringify({sdk:[createIntentStore,defaultIntentDirectory,discoverWorkflows,workflowCoverage].every(value=>typeof value==='function'),coverage:workflowCoverage()}));"])).stdout);
   assert.equal(registry.sdk, true);
-  assert.equal(registry.coverage.streaming.operations.length, 2);
+  assert.deepEqual([...registry.coverage.streaming.operations].sort(), [
+    'get.projects.by-projectID.collaboration.events',
+    'get.projects.by-projectID.events',
+    'get.runtime.runs.by-runID.events',
+  ].sort());
+  assert.equal(registry.coverage.streaming.bounded, true);
   const dryRun = JSON.parse((await invoke([bin, 'api', 'call', 'post.billing.orders', '--data', '{"requestKey":"11111111-1111-4111-8111-111111111111","kind":"subscription","tier":"chenghuai","cycle":"month"}', '--dry-run'])).stdout);
   assert.equal(dryRun.data.dryRun, true);
   assert.equal(dryRun.data.request.path, '/api/v1/billing/orders');
@@ -47,7 +52,7 @@ try {
   assert.equal(exports.allOpenAPI, true);
   assert.equal(exports.fileArguments, true);
   assert.equal(exports.readOnly, true);
-  const result = { package: manifest.name, version: manifest.version, archive, bytes: manifest.size, entries: manifest.entryCount, installedOutsideWorkspace: true, offlineInstall: true, generationRequests: 0, catalog: exports.catalogInfo, checks: ['version', 'complete offline catalog', 'formerly undocumented billing schema dry-run', 'MCP file-transfer contract', 'read-only tool has no local output', 'nine MCP tools and shared workflow SDK exports', 'durable intent and workflow registry SDK imports', 'advanced domain commands and both bounded event streams'], result: 'passed' };
+  const result = { package: manifest.name, version: manifest.version, archive, bytes: manifest.size, entries: manifest.entryCount, installedOutsideWorkspace: true, offlineInstall: true, generationRequests: 0, catalog: exports.catalogInfo, checks: ['version', 'complete offline catalog', 'formerly undocumented billing schema dry-run', 'MCP file-transfer contract', 'read-only tool has no local output', 'nine MCP tools and shared workflow SDK exports', 'durable intent and workflow registry SDK imports', 'advanced domain commands and all three exact bounded event streams'], result: 'passed' };
   const evidence = join(root, 'evidence/cli-complete-20261018');
   await mkdir(evidence, { recursive: true });
   await writeFile(join(evidence, 'package-verification.json'), `${JSON.stringify(result, null, 2)}\n`);
