@@ -123,3 +123,15 @@ new-api 是把多家聊天接口收成一种调用格式的中转站。本工程
 - 筛选补上 **计费**（双计费/订阅/按量/未标），搜索覆盖上游别名、能力端点与绑定通道名；空态可一键重置。
 - 卡片与详情显式区分 **资料启用 / 通道能力就绪 / 计费模式**；双计费与决策模型有独立标记。密钥与上游地址仍不出现在本页。
 - 保存、冲突恢复与 admission 流程未改；后端 `modelDesk` 已有 `billingModes`/`activeBilling`/`boundChannels`，本次以前端呈现为主。
+
+
+## 2026-10-29 模型台状态说明、连接与通道钥匙
+
+接续云端 `cursor/model-desk-keys-ux-c7ec` 未推送的中断工作。本页补齐：
+
+1. **状态**：`ready` 已接入 / `partial` 部分就绪 / `recorded` 已记录 / `stopped` 已停用。资料启用但计费未齐、或端点已声明但能力未对上时显示「部分就绪」，卡片与详情给出分层说明。资料 ≠ 通道 ≠ 能力。
+2. **连接（只读）**：详情展示绑定通道、端点、按 `nameRule`/patterns 匹配到的活上游；可关联的缺失名字可一键进入原有「补充资料」保存路径。不改选路、优先级或权重。
+3. **缺失模型工具栏**：角标计数 + 可搜索对话框；仍走现有补充资料/CAS 保存。
+4. **通道钥匙**：`GET/PUT /api/v1/developer/models/channel-keys`。列表只回掩码；保存写入 `backend/.env.local` 与进程环境，并 `ReloadChannelKeysFromEnv`。双计费前缀：MiniMax `sk-cp-`/`sk-api-`，DashScope `sk-`/`sk-sp-`。卡片不倾倒原文密钥；连通性测试仍只在通道/设置。
+
+不做：单价、从 metadata 发明适配器、改 admission/`commandId`/CAS 语义、优先级/权重分组选路、从 new-api 聊天清单同步。

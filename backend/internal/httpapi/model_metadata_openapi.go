@@ -23,4 +23,19 @@ func registerModelMetadataOpenAPI(paths, schemas domain.Row) {
 		}
 	}
 	paths["/developer/models"].(domain.Row)["post"].(domain.Row)["responses"].(domain.Row)["409"] = domain.Row{"description": "Stale revision or original command identity conflict; preserve the original request"}
+
+	paths["/developer/models/channel-keys"] = domain.Row{
+		"get": domain.Row{"summary": "List masked channel API key slots (explicit developer session only)", "responses": domain.Row{"200": domain.Row{"description": "Masked channel key slots; raw secrets never appear", "content": domain.Row{"application/json": domain.Row{"schema": rwfResponse(schemas, channelKeysView{})}}}}},
+		"put": domain.Row{"summary": "Update channel API keys in backend/.env.local and process env (explicit developer session only)", "requestBody": domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": rwfResponse(schemas, channelKeysPutBody{})}}}, "responses": domain.Row{"200": domain.Row{"description": "Updated masked slots", "content": domain.Row{"application/json": domain.Row{"schema": rwfResponse(schemas, channelKeysView{})}}}}},
+	}
+	for _, path := range []string{"/developer/models/channel-keys"} {
+		for _, operation := range paths[path].(domain.Row) {
+			op := operation.(domain.Row)
+			op["security"] = []domain.Row{{"sessionCookie": []string{}}}
+			op["description"] = "Current server-allowlisted developer browser session required. Keys remain in backend/.env.local and process environment. Responses expose masks only. Connectivity tests stay off the model desk."
+			responses := op["responses"].(domain.Row)
+			responses["403"] = domain.Row{"description": "Current developer browser authority is required"}
+			responses["400"] = domain.Row{"description": "Unknown slot, wrong key prefix, or env file conflict"}
+		}
+	}
 }

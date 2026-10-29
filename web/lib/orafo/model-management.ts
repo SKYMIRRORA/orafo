@@ -5,11 +5,11 @@ export type ModelMetadata = { id: string; revision: number; modality: string; na
 export type ModelManagementView = { desk: ModelDesk; missingMetadata: ModelMetadata[] };
 export type ModelMetadataSave = { commandId: string; expectedRevision: number; statusOnly: boolean; metadata: ModelMetadata };
 
-export type ModelState = 'ready' | 'recorded' | 'stopped';
+export type ModelState = 'ready' | 'partial' | 'recorded' | 'stopped';
 export type BillingKind = 'subscription' | 'paygo' | 'dual' | 'subscription-active' | 'paygo-active' | '';
 export type ModelFilters = { vendor: string; modality: string; state: string; billing: string; tag: string };
 
-export const STATE_LABEL = { ready: '已接入', recorded: '已记录', stopped: '已停用' } as const;
+export const STATE_LABEL = { ready: '已接入', partial: '部分就绪', recorded: '已记录', stopped: '已停用' } as const;
 export const MODALITY_LABEL: Record<string, string> = { image: '图片', video: '视频', audio: '音频', text: '文本', dictation: '听写', transcription: '转写', decision: '决策' };
 export const MODALITY_ORDER = ['image', 'video', 'audio', 'text', 'dictation', 'transcription', 'decision'] as const;
 export const OPEN_FILTERS: ModelFilters = { vendor: 'all', modality: 'all', state: 'all', billing: 'all', tag: 'all' };
@@ -53,9 +53,146 @@ export function splitModelTags(tags: string) {
   return [...new Set(tags.split(/[,，、;；\s]+/).map(item => item.trim()).filter(Boolean))];
 }
 
-export function modelState(row: { status: number; ready: boolean }): ModelState {
+export type ModelStateInput = {
+  status: number;
+  ready: boolean;
+  endpoints?: string[];
+  boundChannels?: { name: string; type: string }[];
+  billingModes?: string[];
+  modality?: string;
+  wait?: string;
+};
+
+export function modelState(row: ModelStateInput): ModelState {
   if (row.status === 0) return 'stopped';
-  return row.ready ? 'ready' : 'recorded';
+  if (row.ready) {
+    const bound = row.boundChannels?.length ?? 0;
+    const modes = row.billingModes?.length ?? 0;
+    // Metadata enabled and capability matched, but billing modes missing on a bound channel.
+    if (bound > 0 && modes === 0) return 'partial';
+    return 'ready';
+  }
+  const endpoints = row.endpoints?.filter(Boolean).length ?? 0;
+  // Enabled metadata with declared endpoints, but live capability has not matched yet.
+  if (endpoints > 0) return 'partial';
+  return 'recorded';
+}
+
+/** Card / detail explanation. Never invents adapters, prices, or routing. */
+export function modelStateExplanation(row: ModelStateInput): string {
+  switch (modelState(row)) {
+    case 'stopped':
+      return '资料已停用。新的发送会被拦住。已经发出的任务和未知结果仍按原编号查询。';
+    case 'ready':
+      return '资料已启用，且端点已对上活着的通道。有没有密钥、能不能报价，还要各自核对。';
+    case 'partial':
+      if (row.ready) {
+        return '通道能力已对上，但计费模式尚未登记完整。单价与密钥不在本页；连通性测试只在通道/设置里。';
+      }
+      if (row.modality === 'decision') {
+        return row.wait?.trim() || '决策 SDK 已在库里；生产调用尚未开放。资料启用不等于能力或计费就绪。';
+      }
+      return '资料已启用并声明了端点，但当前通道还没有接住这个上游名字。';
+    case 'recorded':
+      return '资料已登记。没有端点或只作记录，发送时仍会说通道没接上。';
+  }
+}
+
+export function nameRuleMatches(rule: number, pattern: string, model: string): boolean {
+  const p = pattern.trim();
+  const m = model.trim();
+  if (!p || !m) return false;
+  switch (rule) {
+    case 1: return m.startsWith(p);
+    case 2: return m.includes(p);
+    case 3: return m.endsWith(p);
+    default: return m === p;
+  }
+}
+
+function rowPatterns(row: Pick<ManagedModel, 'upstream' | 'patterns'>): string[] {
+  const out: string[] = [];
+  for (const item of row.patterns ?? []) {
+    const value = item?.trim();
+    if (value && !out.includes(value)) out.push(value);
+  }
+  const upstream = (row.upstream || '').trim();
+  if (upstream && !out.includes(upstream)) out.push(upstream);
+  return out;
+}
+
+/** Live upstream names (desk.missing + ready models) covered by this row's nameRule/patterns. */
+export function matchedLiveUpstreams(row: ManagedModel, desk: ModelDesk): string[] {
+  const candidates = new Set<string>();
+  for (const name of desk.missing ?? []) {
+    const value = name?.trim();
+    if (value) candidates.add(value);
+  }
+  for (const model of desk.models ?? []) {
+    if (!model.ready) continue;
+    const upstream = (model.upstream || model.configuredModel || '').trim();
+    if (upstream) candidates.add(upstream);
+    for (const pattern of model.patterns ?? []) {
+      const value = pattern?.trim();
+      if (value) candidates.add(value);
+    }
+  }
+  const patterns = rowPatterns(row);
+  const out: string[] = [];
+  for (const name of candidates) {
+    if (patterns.some(pattern => nameRuleMatches(row.nameRule, pattern, name)) && !out.includes(name)) {
+      out.push(name);
+    }
+  }
+  return out.sort((a, b) => a.localeCompare(b, 'zh'));
+}
+
+/** Missing desk names this row's patterns would cover — useful for linking「补充资料」. */
+export function linkableMissingNames(row: ManagedModel, desk: ModelDesk): string[] {
+  const patterns = rowPatterns(row);
+  const out: string[] = [];
+  for (const name of desk.missing ?? []) {
+    const value = name?.trim();
+    if (!value) continue;
+    if (patterns.some(pattern => nameRuleMatches(row.nameRule, pattern, value)) && !out.includes(value)) {
+      out.push(value);
+    }
+  }
+  return out.sort((a, b) => a.localeCompare(b, 'zh'));
+}
+
+export type ChannelKeySlot = {
+  id: string;
+  channel: string;
+  label: string;
+  envVar: string;
+  side: string;
+  vendor: string;
+  prefixHint: string;
+  configured: boolean;
+  mask?: string;
+  billingMode?: string;
+};
+
+export type ChannelKeysView = { slots: ChannelKeySlot[] };
+export type ChannelKeyUpdate = { envVar: string; value: string };
+
+export function channelKeyError(error: unknown): string {
+  if (error instanceof OrafoApiError) {
+    if (error.status === 409) return 'backend/.env.local 已在其他位置修改，请刷新后重试。';
+    if (error.status === 401 || error.status === 403) return '当前开发者权限暂不可用，请先核对登录身份。';
+    if (error.status === 400) return '钥匙槽无效、前缀不符或文件不可写，请核对后再保存。';
+  }
+  return '通道钥匙暂时无法确认，请稍后重试。原始密钥不会出现在本页。';
+}
+
+export function maskPreview(value: string): string {
+  const key = value.trim();
+  if (!key) return '';
+  const prefixes = ['sk-cp-', 'sk-api-', 'sk-sp-', 'sk-'];
+  const prefix = prefixes.find(item => key.startsWith(item)) ?? '';
+  if (key.length <= 4) return `${prefix}••••`;
+  return `${prefix}••••${key.slice(-4)}`;
 }
 
 export function billingKind(row: { activeBilling?: string; billingModes?: string[] }): BillingKind {
@@ -115,16 +252,17 @@ export function matchesModelFilters(
 }
 
 export function modelDeskStats(rows: ManagedModel[]) {
-  let ready = 0, recorded = 0, stopped = 0, dual = 0, decision = 0;
+  let ready = 0, partial = 0, recorded = 0, stopped = 0, dual = 0, decision = 0;
   for (const row of rows) {
     const state = modelState(row);
     if (state === 'ready') ready++;
+    else if (state === 'partial') partial++;
     else if (state === 'recorded') recorded++;
     else stopped++;
     if (billingFilterKey(row) === 'dual') dual++;
     if (row.modality === 'decision') decision++;
   }
-  return { ready, recorded, stopped, dual, decision, total: rows.length };
+  return { ready, partial, recorded, stopped, dual, decision, total: rows.length };
 }
 
 export type VendorModalityGroup = {
@@ -166,7 +304,7 @@ export function groupModelsByVendorModality(
       models: (byModality.get(modality) ?? []).slice().sort((a, b) => {
         const sa = modelState(a);
         const sb = modelState(b);
-        const rank = { ready: 0, recorded: 1, stopped: 2 } as const;
+        const rank = { ready: 0, partial: 1, recorded: 2, stopped: 3 } as const;
         if (rank[sa] !== rank[sb]) return rank[sa] - rank[sb];
         return a.name.localeCompare(b.name, 'zh');
       }),
