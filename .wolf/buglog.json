@@ -2,6 +2,21 @@
   "version": 1,
   "bugs": [
     {
+      "id": "r1028-08-doc-receipt-inline-ps-escaping",
+      "timestamp": "2026-10-29T16:15:17.204Z",
+      "error_message": "Node inline receipt script SyntaxError Invalid string escape before evaluation.",
+      "file": ".local/r08-full-candidate/record-git-receipt.mjs",
+      "root_cause": "PowerShell quoting altered nested JavaScript quote escapes in node -e. Entire script failed parsing before filesystem mutations.",
+      "fix": "Used an ignored literal .mjs written by apply_patch, then invoked node with only its file path. Normal receipt writes succeeded without shell interpolation or runtime changes.",
+      "tags": [
+        "R-1028-08",
+        "docs-receipt",
+        "shell-quoting"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T16:15:17.204Z"
+    },
+    {
       "id": "r1028-08-main-current-detail-boundary",
       "timestamp": "2026-10-29T16:13:26.669Z",
       "error_message": "Current detailed member progress retained old pending141/142 publication and main handoff named a report before physical completion.",
