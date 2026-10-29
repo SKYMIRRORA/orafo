@@ -2,7 +2,7 @@ import { inputDraftStatusLabel, type InputDraftSnapshot } from '@/lib/orafo/cach
 import './input-draft-status.css';
 
 export type InputDraftControls = InputDraftSnapshot & {
-  refresh: () => Promise<void>; chooseLocal: () => void; chooseRemote: () => void;
+  canEdit?: boolean; refresh: () => Promise<void>; chooseLocal: () => void; chooseRemote: () => void;
 };
 export function InputDraftStatus({ draft }: { draft: InputDraftControls }) {
   return <div className="input-draft-status" aria-label="未发送草稿状态">

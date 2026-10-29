@@ -47,8 +47,34 @@ func (a *StagedArchive) Discard() error {
 	return err
 }
 
-// Publish is called only after the importer admits the complete SQL graph and
-// its workspace quota. It is idempotent for this stage, and keeps old CAS bytes.
+// Inspect is read-only. A missing local cache does not disprove a remote write.
+func (a *StagedArchive) Inspect(ctx context.Context) (bool, error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	path, err := a.service.Path(a.key)
+	if err != nil {
+		return false, err
+	}
+	sum, size, err := objectstore.HashFileContext(ctx, path)
+	local := err == nil
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return false, err
+	}
+	if local && (sum != a.hash || size != a.size) {
+		return false, domain.E("checksum_mismatch", "已有缓存损坏，保留故障现场")
+	}
+	remote, err := a.service.remote()
+	if err != nil {
+		return false, err
+	}
+	if remote != nil {
+		return remote.InspectImmutable(ctx, objectstore.Key(a.workspaceID, a.key), a.hash, a.size)
+	}
+	return local, nil
+}
+
+// ZIP import calls Publish only after durable intent and workspace quota
+// admission. It is idempotent for this stage, and keeps old CAS bytes.
 func (a *StagedArchive) Publish(ctx context.Context) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -72,17 +98,19 @@ func (a *StagedArchive) Publish(ctx context.Context) error {
 	}
 	lock, _ := s.cacheLocks.LoadOrStore(a.key, &sync.Mutex{})
 	mu := lock.(*sync.Mutex)
-	mu.Lock()
+	if e = lockCacheContext(ctx, mu); e != nil {
+		return e
+	}
 	defer mu.Unlock()
 	if e = os.MkdirAll(filepath.Dir(dest), 0700); e != nil {
 		return e
 	}
-	existing, size, err := objectstore.HashFile(dest)
+	existing, size, err := objectstore.HashFileContext(ctx, dest)
 	if err == nil && (existing != a.hash || size != a.size) {
 		return domain.E("checksum_mismatch", "已有缓存损坏，导入停止以保留故障现场")
 	}
 	if errors.Is(err, os.ErrNotExist) {
-		stagedHash, stagedSize, verifyErr := objectstore.HashFile(a.temp)
+		stagedHash, stagedSize, verifyErr := objectstore.HashFileContext(ctx, a.temp)
 		if verifyErr != nil {
 			return verifyErr
 		}

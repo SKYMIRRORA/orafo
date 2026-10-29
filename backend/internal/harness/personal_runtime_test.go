@@ -259,7 +259,11 @@ func TestPersonalMemoryHistoryAndInFlightWithdrawal(t *testing.T) {
 	memoryCall.Function.Name = "personal_memory_search"
 	memoryCall.Function.Arguments = `{"query":""}`
 	result := gateway.Result{Text: "旧助手秘密标记紫色自然光", ToolMessages: toolMessages, ToolCalls: []gateway.ToolCall{memoryCall}}
-	if _, e = store.Pool.Exec(ctx, `INSERT INTO runtime_attempts(operation_id,run_id,step,status,request,render,result) VALUES($1,$2,1,'succeeded','{}','{}',$3)`, old.ID+"-step-0001", old.ID, marshal(result)); e != nil {
+	originalRender, e := a.Repo.compilePersonal(ctx, old)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = store.Pool.Exec(ctx, `INSERT INTO runtime_attempts(operation_id,run_id,step,status,request,render,result) VALUES($1,$2,1,'succeeded','{}',$3,$4)`, old.ID+"-step-0001", old.ID, marshal(originalRender), marshal(result)); e != nil {
 		t.Fatal(e)
 	}
 	if _, e = store.Pool.Exec(ctx, `UPDATE runtime_runs SET result=$2 WHERE id=$1`, old.ID, marshal(gateway.Result{Text: result.Text})); e != nil {

@@ -25,6 +25,7 @@ import (
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
 	"orafo/internal/harness"
+	"orafo/internal/netpolicy"
 )
 
 const externalMaxBytes = 2 << 20
@@ -505,16 +506,7 @@ func councilPublicAddress(ip net.IP, tunnel bool) bool {
 	if v4 := ip.To4(); v4 != nil && tunnel && v4[0] == 198 && (v4[1] == 18 || v4[1] == 19) {
 		return true
 	}
-	if !ip.IsGlobalUnicast() || ip.IsPrivate() || ip.IsLoopback() || ip.IsUnspecified() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() {
-		return false
-	}
-	for _, cidr := range []string{"100.64.0.0/10", "192.0.0.0/24", "192.0.2.0/24", "198.18.0.0/15", "198.51.100.0/24", "203.0.113.0/24", "240.0.0.0/4", "2001:db8::/32", "64:ff9b::/96", "2002::/16"} {
-		_, block, _ := net.ParseCIDR(cidr)
-		if block.Contains(ip) {
-			return false
-		}
-	}
-	return true
+	return netpolicy.IsPublicIP(ip)
 }
 
 func councilPublicClient(allowTunnel bool) *http.Client {

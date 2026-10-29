@@ -12,7 +12,7 @@
 
 ## 设计准入与冻结
 
-官方参考、12轮生成、自审及 Root 根审见 [设计合同](../design/asset-collections-management-contract.md)、[评审记录](../design/asset-collections-management-review.md)和[生成源映射](../design/asset-collections-generation-record.json)。Root 已批准最终5主图、6补图；实际 AppShell 沿用现有产品。
+官方参考、12轮生成、自审及 Root 根审见 [设计合同](../design/studio/asset-collections-management-contract.md)、[评审记录](../design/studio/asset-collections-management-review.md)和[生成源映射](../design/studio/asset-collections-generation-record.json)。Root 已批准最终5主图、6补图；实际 AppShell 沿用现有产品。
 
 6产品文件、2测试及脚本精确 SHA 与副本见 [冻结清单](../evidence/asset-collections-frozen-20260921/manifest.json)。后端候选为 `.local/backend-build-2026-09-21T08-45-26-794Z`，341文件，未新增迁移。后续 Root 网关改动不混称本轮集合源。
 

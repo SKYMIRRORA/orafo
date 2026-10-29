@@ -76,7 +76,7 @@ for (const size of [{ width: 2048, height: 983 }, { width: 1440, height: 900 }, 
       });
       await page.setViewportSize({ width: 1440, height: 900 });
       await signIn(page);
-      await page.getByRole('button', { name: '画布工作台', exact: true }).click();
+      await page.getByRole('button', { name: '画布工作台：打开空白画布开始创作', exact: true }).click();
       await expect(page.locator('.free-workspace')).toHaveClass(/workspace-start/);
       const projectId = await page.evaluate(() => location.hash.slice('#editor/'.length));
       const projectTitle = `[验收] 素材与教程 ${size.width} ${Date.now()}`;

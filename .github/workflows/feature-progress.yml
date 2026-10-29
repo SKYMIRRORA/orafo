@@ -1,0 +1,26 @@
+name: Feature progress integrity
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reject stale projections, invalid progress, duplicate IDs and broken sources
+        run: npm run features:check
+      - name: Check Git Markdown document and source targets
+        run: npm run docs:check
+      - name: Verify documentation guard regressions
+        run: node --test scripts/documentation-links.test.mjs
+      - name: Check local deployment contracts
+        run: node scripts/check-deploy.mjs
+      - name: Validate shared development plan and handoff paths
+        run: npm run plan:validate

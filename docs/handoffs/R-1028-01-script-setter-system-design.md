@@ -1,0 +1,118 @@
+# R-1028-01 剧本设定器系统设计交接
+
+## 10月28日实施接续
+
+用户在设计交付后明确要求实际开发多标签、保稿、服务端编译和真实生成链，验证后提交master并更新本机页面，保原功能数据。此后沿同一R-1028-01接A+B普通单场，不重做现有专业C/D或扩大费用/采用/unknown。当前开发基线f932424e，独立工作树仍为本设计树；无.codegraph，未创建索引。
+
+分工：后端代理独占backend typed目录/编译/版本/私有草稿/原Runtime及独立PG测试；前端代理独占设定器/NodePrompt/保稿hook；验收代理独占新e2e/语义专项和只读发布现场；root负责TS契约/原script-assistant与workbench/中央记录、完整合包及实际发布。固定shared496/122现场由root仅只读核对，候选未完成前不启停或迁主库。各阶段真实证据在下文接续追加，旧设计验收与交付事实保持。
+
+## 以下为已交付设计阶段历史
+
+后续实际功能以本文件顶部实施记录及末尾实施证据为准，以下“待实施/无业务源码”等仅指设计阶段。
+
+## 任务与分工
+
+| 字段 | 本轮记录 |
+| --- | --- |
+| 现行要求 | 用户六张参考图，要求支持多个标签，深入每个选项含义、提示词、系统前后端各模块怎么做；同一目标继续，不另编号 |
+| 交付范围 | [原设计的系统补充](../design/2026-10-28-剧本设定器.md#系统设计补充)第1–15节；逐项语义、组合、权威对象、接入、恢复、下游和可证伪验收 |
+| 系统位置/六项检查 | 同一设计第1/10/11/14/15节，围绕原script/Run/Attempt/Production/正式正文串接 |
+| 负责人/工具 | 本轮Codex主代理与三个只读审查子代理；当前电脑，Asia/Singapore，2026-10-28 |
+| 文件归属 | 仅设计、台账/入口/模块、操作细项及生成投影、工程交接；原目录业务源码与共享服务保留 |
+| 源码核对现场 | 原目录78920618ef3a3cd351d9a85fae84c69c4da35183加未提交WIP；v1四组多选不能据此宣称GitHub已包含 |
+| 设计交付基线/分支 | 独立工作树基于origin/master eec2d815b1a4acd006516c8372bda517ed6ef920；codex/script-setter-system-design-20261028 |
+| 主仓 | GitHub origin；已有Gitee仅保留，未使用 |
+| 排程 | 设计交付回执后登记script-setter-system-design，下一步按阶段A+B实施；设计完成不表示功能完成 |
+
+## 已核实的关键边界
+
+- 当前设定器只把选择拼进普通文字指令；四数组多选、画风/结构单值，切节点/刷新不保留设定。
+- 融合按钮实际追加本类关键词，不是跨题材融合；七类入口不是截图Top8热度榜。
+- 普通单场沿sendScriptInstruction/requestScriptReply/原Runtime，在原scope和全文指纹一致、无issues时写文稿，未接独立Drama审校。
+- 专业采用只接受已有结构化原稿上的episode.revise patch与独立script.recheck；空稿draft/专业方案不能直接采用。
+- 服务器普通输入草稿只有text，v2必须新增setter专用purpose/严格envelope；不能覆盖同节点聊天草稿。
+- brief持久对象、目录/编译版本、原Attempt冻结、人物/时空绑定、语义报告均为待实施规格，普通单场与专业/媒体分开。
+
+## 实际验证
+
+| 检查 | 环境/证据 | 范围 |
+| --- | --- | --- |
+| 设定器与分类Vitest | 原未提交工作区，2文件9项通过 | 只证明v1上限与说明拼接，未跑模型/页面或v2 |
+| 多人只读审校 | 分别核选项语义、前端保稿、后端写作/采用；修正一场跨场示例、草稿键、锁序未核和普通coverage身份 | 设计审查，不当业务验证 |
+| features构建/检查 | 补D-SETTER-001至004，124/124模块操作覆盖，864项操作细项 | 初次因新模块缺细项拒绝；补齐后通过，不放宽检查 |
+| 文档链接/提交差异 | stage后778份Markdown/6435目标、0断链；git diff --cached --check通过 | 首次新设计未入index导致8条目标缺失，stage后通过；本机证据/外链/锚点不在检查范围 |
+| 开发计划结构 | 当前设计基线23项排程/236审查快照，0阻断0提醒 | 仅离线结构检查，最终设计排程在后续回执登记 |
+
+## 从哪里继续
+
+1. 先做A：typed目录与人物/世界/主辅结构，零模型预览，正式brief修订和独立私有草稿，完成真实刷新/多窗口/主体隔离。
+2. 再做B：原普通单场Runtime固定brief快照，实际Attempt输入与回写/失响GET恢复；不自动增加审校或媒体调用。
+3. C须补空稿受限初始化或使用已有真实结构化稿，才接原专业修稿、完整复验、原CAS采用；D再接正式稿到分镜/媒体/时间线。
+4. 新增锁序须核所有保存/发送/撤回/采用路径后实施并做并发反例；当前设计没有承诺未经证实的全局锁顺序。
+
+## 交付与限制
+
+设计、需求入口、操作细项与生成脑图同批交付。实际提交/推送/回读在后续回执记录，不要求提交引用自身SHA。另一台电脑源码接收待其自行核对。本轮无新业务源码、数据库迁移、模型/媒体调用或共享部署；新增部分保持只定规则，原费用、采用和unknown不变。
+
+设计来源C为333d0c7e9cd1411f0d3a9cd937c5545b672018b1。交付前主线推进到af462b41（六页样式验收回执）；已保双方正文/偏好/bug记录，生成投影从合后源码重建。合后docs检查778份Markdown/6436目标0断链，features为124/124模块与864细项，plan结构23项/236审查0阻断；暂存无backend/web/packages/scripts改动。最终推送与远端回读另记。
+
+首次atomic推送因并行主线已推进而正常拒绝，两ref均未写入。再次fetch取f355fabf（账户生命周期与CI回执），按正常merge保新主线，四份生成投影重建；合后再次docs/features及diff检查通过，相对f355的backend/web/packages/scripts/.github/e2e均零差异。后到源的业务验证沿其作者回执，本轮未重复运行或冒称通过。
+
+2026-10-28 Asia/Singapore交付回执：第二次atomic推送成功，GitHub master实际回读27e95a83430d47939ca8afdbb7f88dd7284a1655，任务分支实际回读333d0c7e9cd1411f0d3a9cd937c5545b672018b1。两者包含设计C，当前回执后续提交只登记排程与证据，不反写其自身SHA。plan条目script-setter-system-design的completed仅指本轮设计交付；阶段A–D功能仍待实施/验证，另一实体端ACK与共享部署未做。
+
+登记后排程结构24项/236审查0阻断0提醒。初次时间值由PowerShell写成7位小数，被现有合同拒绝；按3位毫秒修正通过，未放宽校验。最终回执前docs仍778份/6436目标0断链、features检查通过；只补排程和回执，无新业务改动。
+
+## A+B源码与隔离验证（2026-10-28实施）
+
+- 已接前端typed多标签、真实人物引用、双时空转换、主辅看点、画风按光线/色彩/质感/镜头作用域修饰、scene/episode/series结构轴；八预设提供完整typed配方，只填空组并可撤销。七方向不塞固定旧剧情，广告仅使用作者提供事实。
+- 独立draft CAS与原操作回读，未完成选择也保存；StrictMode生命周期、空草稿不假报已保存、多窗口writer与晚ACK、主体/权限代次、scope切换、pagehide有界保存均有反例。
+- 服务端目录版本script-setter-v2-20261028，编译版本v2.1；预览不调用模型，正式brief固定来源。原Runtime只接引用，服务器重建完整goal/system和真实近期对话，不能信浏览器compiledText；Meter等待后重核来源/撤权/当前brief/control。
+- 单场原Run/Attempt沿真实Meter和MiniMax适配器，本地loopback测试供应商固定输出严格reply/document/issues；没有调用收费模型。新写回端点核真正成功Attempt，原command事务保正文外metadata/messages、并发/失响原回执；结构化原稿拒绝绕过专业采用。
+- PostgreSQL18独占容器55680/独立schema，完整15顶级setter107.196s、httpapi3项含旧node合同6.233s、data5项含原采用锁序/目录/迁移1.437s，0skip。之后补“同脚本连续两新Run/command”真实唯一键红例，namespace按原command隔离；原回执、连续两次及4并发专项25.455s通过，修后API/worker构建通过。不能把两轮拼成一次16项全跑。
+- 全Web首轮7红来自普通写作回调签名/恢复时机被v2扩展改变；限制仅setter分支后85项相邻/新runtime绿，完整Web4740通过/3原条件跳过，Studio通过。其后新ApplicationJournal20项按401/403/429暂拒可显式同ID恢复补9红→20绿，pending/unknown后续仍只GET，永久/旧refused不重POST；最后合包另验。
+- OpenAPI从Go实际生成，openapi-typescript7.13.0生成两份相同类型；CLI825实际/文档操作、750路径、2226schema，0未注册，catalog check通过。完整类型、2846模块构建通过。新17顶级PG合同与真实Workspace浏览器合同已接CI独立门，保旧33项management及其原3m限制。
+- 后端apply连续测试的第二次供应商初版返回相同正文，触发原domain no-op拒绝；只修fixture为不同真实候选，不放宽正式写回。旧provider中文材料anchor、方向fixture残留urban关键词等先红事实保留，未抹除。
+- 真实完整App使用专用setterui数据库、Temporal namespace script-setter-full-app-20261028、API18871/Web5188/假供应商18879；当前正在做预览→原Run→实际写回→刷新→第二次写回，未挂API mock或替换Workbench回调，结果续记。共享原目录/服务未动。
+- 本机原CLI负责人已在其聊天收到用户“授权统一协调（推荐）”；root直接回读后才向其发送冻结确认与本功能后续部署请求。仍由其唯一操作共享生命周期/迁移，本任务与子代理只写私有树，不并发apply。其83333/139140基础升级不能当本v2已部署，须fresh actual兼容候选+141与页面同批核证。
+
+2026-10-28排程合包核验：后到f932424e仅剧本设定器设计交付记录，产品源码无变；正常合入并保新24项排程。设计source333d0c7e原delivery27e95a83尚无该新增任务记录，改指真实已含source/任务记录且在主线的f932424e；只校正历史交付证据，不改变设计只定规则、原负责人、实现/部署和另一机接收边界。与R08原交付指针问题同门裁决，不弱化检查。
+
+
+## 最终同源功能验收（51a40733，2026-10-28）
+
+- 已正常合GitHub主线9ebc84e7，保contact发送安全、实际404恢复、新helper与原中央记录；业务源冻结51a40733258a8cd708787dc8488b64fbd69a1c94。阶段checkpoint761a4838不当最终源，主线push/实际页面另外留证。
+- 最终完整静态App从4053个backend/Web/packages/scripts/锁文件/runner构建源冻结，构建前后与测试结束后逐hash一致；没有API mock或替换Workbench回调。真实Auth→原普通草稿→多标签/20集scene预览→brief→原Runtime/Temporal/单次Attempt→本地假供应商→事务apply→刷新读回，连续两次成功，普通脚本revision2→3→4。实际数据库各原Run恰一succeeded Attempt、两个独立apply command/namespace，0tools/媒体。
+- 同一未发送普通输入两次写作及刷新后仍保；已有正文默认不弹，点“剧本设定”重开、关后重开保选择、成功关闭、切节点不误弹；320px Tab/ShiftTab回到74×44按钮，focus-visible/2px环与0新Run POST已验。实际Goal JSON核原briefRef、绑定人物/时代/结构、plannedEpisodes20+outputScope scene，以及第二轮包含首轮完整原文。
+- 首轮真实App在brief保存后被双同scope草稿复制挡住；去重且setter不消费普通draft后前进。随后general带screenwriter task遭原node合同400；只为setter去掉task后首Run成功。第二Run曾被普通outline章保护改为document=null；typed一场保严格原candidate，原普通章保护保持，后端成功Attempt/source/brief CAS不变，最终两Run原子写回通过。以上原失败和旧metadata写入留在独占测试库，不强行改旧来源采用。
+- 最后一个测试断言把预览人话“全剧计划20集”误当实际Goal逐字内容；改为解析真实JSON核20/scene/人物/原文，不改产品、预算、模型输出或原source门。该红证据与之后4053完整冻源通过分列。
+- 六专项111/111；合后完整Web4769通过、3原条件跳过，Studio通过；完整typecheck/2846模块构建、Go全包build通过。精确新增CI命令17top+42sub/0skip在canonical通过（175.634s+3.405s），actual833窄叠候选也17top/0skip通过（176.627s+3.605s）；CLI385通过/4原skip，Node194/0skip，普通App三宽键盘3/3通过。既有11Workspace/StrictMode合同另通过，不将其替代完整App。
+- 新增[e2e/script-setter-full说明](../../e2e/script-setter-full-README.md)和两runner，显式owned loopback DB/namespace/三端口/.local输出，拒共享默认端口、清全部继承模型凭据，完整静态构建后核source/binary/owner，保真实Meter。全部本地假供应商，没有真实收费或作品品质认可；自建API/worker/server均停，独占数据库/namespace/证据保留。
+- complete报告、实际请求/Goal/Run/apply/数据库facts/截图均只留.local/script-setter-v2/full-app-final-complete。共享DB/用户正文/密钥/运行证据没有随源码提交；另一实体端ACK与主站部署不可由上述隔离结果推定。
+- 本机发布仍只交原CLI维护人串行：后端24path actual833+task51a复合源，不冒canonical整树；原124SQL逐pin，141raw/normalized cd41048f58941c04ad80a33b60ad4489373c6ea13e2af98406d2e277ca3f47b7。前端保actual全部canvas-upload等WIP与7JPG；原upload三个类型错误及其他作者模型管理漂移已报协调方，不能用旧review包直接apply，须fresh不可变闭包/版本重新合保。真实124备份恢复预演与本机页面更新在后续发布记录续记。
+
+
+## Git交付与用户指定的后续发布顺序
+
+2026-10-28，R-1028-01 发布顺序：设定器代码与本地验证已完成，GitHub master及任务分支已精确回读f27d3f98bd2f668c9d14e7df2facb5b5c05e1a53。用户随后直接选择“先完成当前维护（推荐）”，因此先由唯一CLI维护人完成现有6d615/V6/124/R16/R25阶段，再串行本功能141与v2页面，不因Git合入强行增加当前SQL/按钮。原shared仍v1、7JPG字节保持，新建项目/Council确为用户本人操作并全保；未来窗口须fresh备份，不恢复09:03预演dump。
+
+- 代码核心51a40733已含在交付f27；最后正常合4966b026的联系渠道配置/合成TLS与Auth UI后，Web4769/3原skip+Studio、类型/构建、Go全build、contact-auth-synthetic Go4.908s、CLI825真实路由检查均再过。CI在线结果未由本任务回读，不冒已绿。
+- root直接核实际原目录四个关键raw与旧v1调用链，整个original/web搜索v2路径/客户端/Workspace/SelectionV2为零；只读connected ORAFO catalog404、8790 health83333f4b5180 dirtyfalse。原997无需本v2路由，当前维护可按原124阶段继续，不能因mainf27到达而盲开141。
+- 真实124→141独占恢复：旧359表17086行完整字段、124账本全字段、6序列、776 validated FK和全部旧schema不变；仅空新表/141一行/3FK，repeat同、篡改旧字段拒绝后恢复。80项私有索引SHA06718b44f8586bac14b25190ca1dd88184abc2d376e21b98ed6d4147f4f8241a；833+24复合seal SHA56f7d2516d8a0085238b702c921bd29abf1547e4fab1db6c40d6df1cbc76ea16。仅停自建55683容器，原卷/私证保；main无DDL/激活。
+- 私有后续基线6d615 source-only review已核e1b52aa封存、2846raw/build/33换行投影/124SQL；我方11旧文件三方合保、11新文件，2857预备源中R16的23个变化全保。两派生/编译/17测试待后续阶段，不将source-only审查当已通过新组合。
+- 下一步等唯一维护人通知当前维护结束，取其最终不可变API/Web source+manifest，保最新model-management及caller/upload WIP后重基、重生派生、验证并串行141→兼容新worker→新API→v2前端；再核实际HTTP/原actor只读catalog与页面，不自动发收费模型。旧833 review候选不能盖已升级6d。
+- 等待是用户明确选定的发布顺序；功能开发、源码交付和私有证明保持，页面尚未更新，不将整体目标标为全部完成。
+
+
+## 后到HTTP当前范围围栏（仍仅私有开发/后续发布）
+
+正常保后到main3121992b的原会话操作围栏、帮助反馈与somart文档/图片，未覆盖其新功能；其Http.request新增assertCurrent后，本功能同步用于正式brief保存、原Run创建、普通正文apply及私有draft PUT。认证/CSRF恢复重派前重新核工程/节点/作者/客户端生命周期，apply还核原正文指纹；guard仅在transport options，不进JSON或原journal，不换ID。拿跨页锁后、确定暂拒从原GET404恢复为pending之前亦须fresh核范围。只读原operation恢复不扩大写权限。
+
+真实HTTP原Run4项先红（同actor切工程/节点，原POST被补发成两次）；draft6项先红（含同client销毁后重启使旧dispatch复活）。修后scope21、原v2合计132与原普通72合包204/204，draft25/25，类型通过；同范围401/CSRF合法keepalive恢复正控保持。只为setter的新HTTP参数准确更新Runtime options断言，不放宽body/夹具权限/unknown或写路由。新冻结源11项Workspace/StrictMode页面40.5s全绿、46直接输入前后零漂移；整个Web4839/3原skip与Studio、类型/2850构建通过。
+
+旧51a完整静态App两Run是该冻结业务链的真实证据，不能冒覆盖这轮新增认证交错；本轮以实际HTTP挂起/恢复反例与新UI验证补充。没有新共享API/worker/DB或页面发布动作，仍按用户“先完成当前维护”的优先级，后续取最终不可变source再141上线。
+
+## 本轮原稿恢复保稿窄修
+
+来源C7e4040（完整实际对象见plan）继承676/6338并仅补手动恢复的正文fresh围栏。原scope guard已在，但native另一页锁使第一次sourceHash后用户能改尚未入库正文，旧包依旧发apply。现在同一原稿指纹在hash返回后/获锁后/认证重派前核对；改稿保新正文和原Run/command/accepted，不发旧apply，不靠服务端CAS替本机检查。原稿没变仍正常一次恢复。
+
+受管e2e/script-setter-recovery两case真实App/native双Page锁+严格合成HTTP：旧r4一正通过/改稿反例0→1POST红；新r5两绿7.6秒。编辑本身一笔原project command失败如实计数，其他未知/错误/外部导航0；恢复没有新Run/brief。完整4843Web+Studio、213邻近、类型/2850构建通过。真实后端/Attempt/provider/共享发布与作品品质不由该用例冒验，仍遵守用户先当前维护再独立141与新页面。

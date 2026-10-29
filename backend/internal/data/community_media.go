@@ -42,7 +42,7 @@ func (s *Store) CommunitySaveMedia(ctx context.Context, p Principal, in Communit
 		if old != digest {
 			return nil, domain.E("idempotency_conflict", "上传动作编号已用于不同文件")
 		}
-		return domain.DecodeRow(raw), nil
+		return communityDecodeJSON(raw), nil
 	}
 	if !errors.Is(e, pgx.ErrNoRows) {
 		return nil, e
@@ -91,7 +91,7 @@ func (s *Store) CommunityMediaInfo(ctx context.Context, p Principal, id string) 
 	if e != nil {
 		return nil, domain.E("not_found", "展示文件不存在")
 	}
-	out := domain.DecodeRow(raw)
+	out := communityDecodeJSON(raw)
 	out["url"] = "/api/v1/community/me/media/" + id
 	return out, nil
 }

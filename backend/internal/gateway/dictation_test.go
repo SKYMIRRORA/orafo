@@ -35,6 +35,7 @@ func pcmWAV(samples, rate int) []byte {
 
 func TestDictateUsesQwenFlashWithoutLanguage(t *testing.T) {
 	audio := pcmWAV(8000, 16000)
+	wantModel := "qwen3-asr-flash"
 	var calls atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls.Add(1)
@@ -42,7 +43,7 @@ func TestDictateUsesQwenFlashWithoutLanguage(t *testing.T) {
 			t.Error("qwen request shape mismatch")
 		}
 		var body map[string]any
-		if json.NewDecoder(r.Body).Decode(&body) != nil || body["model"] != "qwen3-asr-flash" {
+		if json.NewDecoder(r.Body).Decode(&body) != nil || body["model"] != wantModel {
 			t.Error("model mismatch")
 			return
 		}
@@ -66,12 +67,18 @@ func TestDictateUsesQwenFlashWithoutLanguage(t *testing.T) {
 	if err != nil || text != "夜色里的港口" || calls.Load() != 1 {
 		t.Fatal(text, err)
 	}
+	wantModel = "qwen-audio-3.0-asr-flash"
+	g.Dictation.Model = wantModel
+	text, err = g.Dictate(context.Background(), DictationInput{OperationID: "op-2", Data: audio})
+	if err != nil || text != "夜色里的港口" || calls.Load() != 2 {
+		t.Fatal("explicit second model did not keep original channel", text, err)
+	}
 	raw, _ := json.Marshal(g.Capabilities())
 	if strings.Contains(string(raw), "test-only") || strings.Contains(string(raw), server.URL) {
 		t.Fatal("capability disclosed the dictation credential")
 	}
 	g.Dictation.Model = "asr-1.0"
-	if _, err = g.Dictate(context.Background(), DictationInput{Data: audio}); err == nil || calls.Load() != 1 {
+	if _, err = g.Dictate(context.Background(), DictationInput{Data: audio}); err == nil || calls.Load() != 2 {
 		t.Fatal("non-qwen model was dispatched", err)
 	}
 }

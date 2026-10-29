@@ -97,7 +97,15 @@ func assertSearchHTTP(t *testing.T, w *httptest.ResponseRecorder, status int, co
 	if code != "" && domain.String(v, "code") != code {
 		t.Fatalf("wrong error contract: %s", w.Body.String())
 	}
-	if w.Header().Get("Cache-Control") != "no-store" {
+	noStore := false
+	for _, value := range w.Header().Values("Cache-Control") {
+		for _, directive := range strings.Split(value, ",") {
+			if strings.EqualFold(strings.TrimSpace(directive), "no-store") {
+				noStore = true
+			}
+		}
+	}
+	if !noStore {
 		t.Fatalf("search response HTTP %d must not be cached: %v", status, w.Header())
 	}
 }

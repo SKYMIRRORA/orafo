@@ -11,10 +11,12 @@ import (
 	"orafo/internal/sandbox"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 )
 
 type Activities struct {
+	CollaborationTools         *CollaborationToolExecutor
 	CouncilExternalRead        func(context.Context, Run, gateway.ToolCall) (gateway.Message, error)
 	SandboxClient              sandbox.Client
 	SandboxLoadAsset           SandboxLoader
@@ -30,6 +32,7 @@ type Activities struct {
 	Meter                      ProviderMeter
 	DevImageCap                int
 	Authorize                  ProjectAccess
+	DramaDeveloperAuthorize    ProjectAccess
 	Sink                       ArtifactSink
 	LoadAsset                  AssetLoader
 	SeriesLocal                *SeriesLocal
@@ -133,6 +136,11 @@ func (a *Activities) loadSpool(op string) (gateway.Result, error) {
 	return result, nil
 }
 func (a *Activities) guard(ctx context.Context, run Run) error {
+	if run.PersonalImageProposalID != "" {
+		if e := a.guardMemberProvider(ctx, run); e != nil {
+			return e
+		}
+	}
 	if run.CouncilReportID != "" {
 		if e := validateCouncilRun(run); e != nil {
 			return e
@@ -142,6 +150,9 @@ func (a *Activities) guard(ctx context.Context, run Run) error {
 		}
 	}
 	if run.PersonalAgent != nil {
+		if e := a.guardMemberProvider(ctx, run); e != nil {
+			return e
+		}
 		if e := a.Repo.personalRunOwner(ctx, run.Scope, run); e != nil {
 			return e
 		}
@@ -229,6 +240,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 		if old.Status == "failed" {
 			return attemptStep(old), nil
+		}
+		if (isCollaborationRun(run) || agentDurableLoop(run)) && old.Status == "response_received" {
+			// The original model reply is durable even if the worker's local
+			// spool disappeared. Resume only finalizes its original tool intents.
+			return a.finalize(ctx, run, old)
 		}
 		if saved, se := a.loadSpool(op); se == nil {
 			old.Result = saved
@@ -392,7 +408,14 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	var render PromptRender
 	var invocationConfiguration string
 	dedicatedEdit := run.ImageEdit != nil && run.ImageEdit.ProviderPlan != nil
-	if isDramaAgentRun(run) {
+	if run.AgentMedia != nil {
+		render = compileAgentMediaPrompt(run)
+	} else if isCollaborationRun(run) {
+		render, e = a.compileCollaboration(ctx, run, in.Step)
+		if e != nil {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+		}
+	} else if isDramaAgentRun(run) {
 		render, e = a.compileDramaAgent(ctx, run, in.Step)
 		if e != nil {
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
@@ -464,6 +487,11 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			render, _, e = compileProductVisualBackground(*run.ProductVisualBackground)
 			if e != nil {
 				return out, e
+			}
+		} else if run.ScriptSetter != nil {
+			render, e = compileScriptSetterPrompt(run)
+			if e != nil {
+				return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 			}
 		} else if run.FrozenPrompt != nil {
 			render, e = a.frozenPromptRender(run)
@@ -540,8 +568,10 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if e = appendStoryOutlineContext(run, &render); e != nil {
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 		}
-		if e = a.Repo.appendCreativeDecisionContext(ctx, run, &render); e != nil {
-			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+		if run.ScriptSetter == nil {
+			if e = a.Repo.appendCreativeDecisionContext(ctx, run, &render); e != nil {
+				return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+			}
 		}
 		invocationConfiguration, e = a.appendInvocationContext(ctx, run, &render)
 		if e != nil {
@@ -550,7 +580,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		if e = appendDomainImageMaterial(run, &render); e != nil {
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 		}
-		if invocation == nil && run.ProductionDomain == nil {
+		if invocation == nil && run.ProductionDomain == nil && run.ScriptSetter == nil {
 			if e = a.Repo.BindHistoryMemoryRetrievals(ctx, run, in.Step, &render); e != nil {
 				if failed, ok := memoryStepFailure(in.Step, e); ok {
 					return failed, nil
@@ -573,7 +603,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 				}
 				return out, e
 			}
-		} else if run.LongVideoMethodStructure == nil && run.InterviewMethodProgram == nil && run.ComicMethodStructure == nil && render.Compiler != researchMethodCompiler && render.Compiler != "orafo-method-image-v1" && render.Compiler != domainVisualImageCompiler && render.Compiler != storyStageVisualCompiler && render.Compiler != storyVisualCompilerV3 && render.Compiler != storyReferenceCompilerV1 && run.ProductVisualBackground == nil && !storyMethodAdmittedGoalEnabled(run) {
+		} else if run.ScriptSetter == nil && run.LongVideoMethodStructure == nil && run.InterviewMethodProgram == nil && run.ComicMethodStructure == nil && render.Compiler != researchMethodCompiler && render.Compiler != "orafo-method-image-v1" && render.Compiler != domainVisualImageCompiler && render.Compiler != storyStageVisualCompiler && render.Compiler != storyVisualCompilerV3 && render.Compiler != storyReferenceCompilerV1 && run.ProductVisualBackground == nil && !storyMethodAdmittedGoalEnabled(run) {
 			// A method's opt-in image material is complete after its verified text
 			// handoff. Session discussion is audit material, not a picture prompt.
 			history, e := a.Repo.HistoryMessages(ctx, run.ID)
@@ -711,6 +741,10 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			// This does not rewrite or restart any original Run.
 			req.Tools = nil
 		}
+		if isCollaborationRun(run) {
+			req.Tools = collaborationSchemas(run.Scope)
+		}
+		req.Tools = agentToolsForStep(run, in.Step, req.Tools)
 	}
 	if run.Modality == "image" && !run.Scope.AllowGeneration {
 		out.Outcome = "blocked"
@@ -727,13 +761,28 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
 		}
 	}
+	if e = a.prepareCharacterIdentity(ctx, run, &req); e != nil {
+		return StepResult{Step: in.Step, Outcome: "requires_input", Reason: e.Error()}, nil
+	}
 	if e = a.Gateway.Validate(req); e != nil {
+		out.Outcome = "requires_input"
+		out.Reason = e.Error()
+		return out, nil
+	}
+	if e = a.checkModelAdmission(ctx, req); e != nil {
 		out.Outcome = "requires_input"
 		out.Reason = e.Error()
 		return out, nil
 	}
 	attempt := Attempt{OperationID: op, RunID: run.ID, Step: in.Step, Status: "dispatching", Request: req, Render: render}
 	attempt.MethodConfigurationID = invocationConfiguration
+	if isCollaborationRun(run) {
+		binding, err := a.Repo.CollaborationContext(ctx, run)
+		if err != nil {
+			return StepResult{Step: in.Step, Outcome: "requires_input", Reason: err.Error()}, nil
+		}
+		attempt.MethodConfigurationID = binding.Prepared.ConfigurationID
+	}
 	if isDramaAgentRun(run) {
 		binding, err := a.Repo.DramaContext(ctx, run)
 		if err != nil {
@@ -781,6 +830,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 		}
 		attempt.MethodConfigurationID = configuration
 	}
+	if run.AgentMedia != nil {
+		attempt.MethodConfigurationID = run.AgentMedia.ModelConfigurationID
+	}
 	owned, e := a.Repo.PrepareAttempt(ctx, run, attempt)
 	if e != nil {
 		if failed, ok := memoryStepFailure(in.Step, e); ok {
@@ -818,6 +870,9 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 	if e = a.checkCanvasGenerationQuote(ctx, run, req); e != nil {
 		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 	}
+	if e = a.guardAgentMediaProvider(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
 	if run.CouncilReportID != "" {
 		if e = a.guard(ctx, run); e != nil {
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
@@ -833,7 +888,7 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
 		}
 	}
-	if run.ReferenceFence != nil || run.FilmContinuity != nil {
+	if run.ReferenceFence != nil || run.FilmContinuity != nil || storyReferenceEnabled(run) {
 		// Provider admission may wait after PrepareAttempt committed. Recheck
 		// this original fence and current access at the last local send gate;
 		// do not hold database locks across Meter or the provider request.
@@ -852,10 +907,54 @@ func (a *Activities) executeStep(ctx context.Context, in StepInput) (StepResult,
 			e = a.Repo.checkDramaRun(ctx, run)
 		}
 		if e == nil {
+			e = a.guardProfessionalProvider(ctx, run)
+		}
+		if e == nil {
 			e = a.Repo.CheckDramaMemoryAttempt(ctx, run, op)
+		}
+		if e == nil {
+			e = a.Repo.CheckDramaKnowledgeAttempt(ctx, run, op)
 		}
 		if e != nil {
 			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
+	}
+	if e = a.guardAgentMediaProvider(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if e = a.checkModelAdmission(ctx, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if isCollaborationRun(run) {
+		// Meter may wait while the owner pauses/cancels or withdraws a source.
+		// Recheck the frozen collaboration at the last local send gate; no SQL
+		// transaction is held across billing or provider I/O.
+		if e = a.guardCollaborationProvider(ctx, run, attempt); e != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+		}
+	}
+	if e = a.guardImageBatchProvider(ctx, run, req); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if e = a.guardMemberProvider(ctx, run); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if e = a.Repo.checkPersonalDispatch(ctx, run, attempt); e != nil {
+		return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(e))
+	}
+	if run.ScriptSetter != nil {
+		current, err := a.Repo.Get(ctx, run.ID)
+		if err == nil && (current.Control != "" || current.State != Running || current.PlanRevision != run.PlanRevision || !reflect.DeepEqual(current.ScriptSetter, run.ScriptSetter)) {
+			err = &RuntimeError{"CONTROL_PENDING", "原设定任务已暂停、取消或换版"}
+		}
+		if err == nil {
+			err = a.guard(ctx, current)
+		}
+		if err == nil {
+			err = a.Repo.checkScriptSetter(ctx, current)
+		}
+		if err != nil {
+			return a.finishProviderResponse(ctx, run, attempt, gateway.Result{Outcome: "not_dispatched", UsageCertainty: "not_dispatched"}, gateDenied(err))
 		}
 	}
 	callCtx, finish := a.providerContext(ctx, run.ID, op)
@@ -895,6 +994,30 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 	if e = a.recordReportedTextUsage(ctx, current, attempt); e != nil {
 		return StepResult{}, e
 	}
+	// Spool recovery bypasses compilation and dispatch. Keep the received reply
+	// and usage, but never interpret an unsupported policy as legacy execution.
+	if current.PersonalAgent != nil {
+		if e = validatePersonalLoopPolicy(current); e != nil {
+			return StepResult{Outcome: "requires_input", Reason: e.Error(), Step: attempt.Step}, nil
+		}
+	}
+	if current.CanvasAgent != nil {
+		if e = validateCanvasAgentRun(current); e != nil {
+			return StepResult{Outcome: "requires_input", Reason: e.Error(), Step: attempt.Step}, nil
+		}
+	}
+	if rejectAgentDirectArtifacts(current, &attempt) {
+		if e := a.Repo.Settle(ctx, attempt); e != nil {
+			return StepResult{}, e
+		}
+		return attemptStep(attempt), nil
+	}
+	if agentDurableLoop(current) {
+		attempt, e = a.Repo.persistAgentReply(ctx, current, attempt)
+		if e != nil {
+			return StepResult{}, e
+		}
+	}
 	if current.ResearchMethodModel != nil {
 		ending, err := a.Repo.researchMethodIsEnding(ctx, current)
 		if err != nil {
@@ -920,6 +1043,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			return StepResult{}, e
 		}
 		return attemptStep(attempt), nil
+	}
+	if isCollaborationRun(current) {
+		return a.finalizeCollaboration(ctx, current, attempt)
 	}
 	if isDramaAgentRun(current) {
 		return a.finalizeDramaAgent(ctx, current, attempt)
@@ -948,6 +1074,12 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 		attempt.Error = &gateway.Error{Code: "COUNCIL_REPLY_INVALID", Message: "智囊团只接收文字意见，原运行已保留", Certainty: "confirmed_failed"}
 		if err := a.Repo.Settle(ctx, attempt); err != nil {
 			return StepResult{}, err
+		}
+		return attemptStep(attempt), nil
+	}
+	if rejectAgentToolCallShape(current, &attempt) || rejectAgentFinalTools(current, &attempt) {
+		if e := a.Repo.Settle(ctx, attempt); e != nil {
+			return StepResult{}, e
 		}
 		return attemptStep(attempt), nil
 	}
@@ -983,7 +1115,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 		for _, call := range attempt.Result.ToolCalls {
 			var message gateway.Message
 			var e error
-			if current.CouncilReportID != "" {
+			if agentDurableLoop(current) {
+				message, e = a.executeDurableAgentTool(ctx, current, attempt, call)
+			} else if current.CouncilReportID != "" {
 				message, e = a.executeCouncilReadTool(ctx, current, attempt.Step, call)
 			} else if current.PersonalAgent != nil {
 				message, e = a.executePersonalTool(ctx, current, call)
@@ -996,6 +1130,12 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			} else {
 				message, e = a.Repo.ExecuteReadTool(ctx, current, call)
 			}
+			if e != nil && agentDurableLoop(current) {
+				// The durable handler already persists known tool denials. A
+				// remaining error is an interrupted read/receipt write, not proof
+				// of denial: retain response_received for original-call recovery.
+				return StepResult{}, e
+			}
 			if e != nil {
 				reason := e.Error()
 				if current.CanvasAgent != nil {
@@ -1006,7 +1146,11 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 				}
 				message = gateway.Message{Role: "tool", ToolCallID: call.ID, Content: string(marshal(map[string]any{"outcome": "denied", "reason": reason}))}
 			}
-			attempt.Result.ToolMessages = append(attempt.Result.ToolMessages, message)
+			if agentDurableLoop(current) {
+				attempt.Result.ToolMessages = upsertAgentToolMessage(attempt.Result.ToolMessages, message)
+			} else {
+				attempt.Result.ToolMessages = append(attempt.Result.ToolMessages, message)
+			}
 		}
 		outputs := attempt.Result.Artifacts
 		if attempt.Result.Text != "" && len(attempt.Result.ToolCalls) == 0 && keepTextDraft(current) {
@@ -1072,6 +1216,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 			}
 			var ref string
 			f.Provenance = filmContinuityProvenance(current, f.Provenance)
+			if current.AgentMedia != nil {
+				f.Provenance = map[string]any(ArtifactProvenance(current, f.Provenance))
+			}
 			if current.Experiment != nil {
 				ref, e = a.Repo.SaveExperimentArtifact(ctx, current, fmt.Sprintf("%s-output-%d", attempt.OperationID, i), f)
 			} else {
@@ -1090,6 +1237,9 @@ func (a *Activities) finalize(ctx context.Context, run Run, attempt Attempt) (St
 	return attemptStep(attempt), nil
 }
 func attemptStep(attempt Attempt) StepResult {
+	if attempt.Result.Outcome == "collaboration_candidate" && attempt.Status == "succeeded" {
+		return StepResult{Outcome: "completed", Result: attempt.Result, Step: attempt.Step, Reason: "协作岗位候选已保存，仍待独立审阅与作者采用"}
+	}
 	if attempt.Result.Outcome == "drama_agent_candidate" && attempt.Status == "succeeded" {
 		return StepResult{Outcome: "completed", Result: attempt.Result, Step: attempt.Step, Reason: "岗位候选已保存；专业判断、用户采用与正式正文分别审阅"}
 	}

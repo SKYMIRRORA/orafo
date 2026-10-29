@@ -18,13 +18,13 @@ func TestDramaMemoryPurgeRedactsDerivedBodiesKeepsIdentity(t *testing.T) {
 		t.Fatal(string(out))
 	}
 	for _, deleted := range []bool{false, true} {
-		tx := &directorEvidenceTestTx{rows: []pgx.Row{directorEvidenceValues(false, deleted)}}
+		tx := &directorEvidenceTestTx{rows: []pgx.Row{directorEvidenceValues(false, deleted, false, false)}}
 		e := CheckDramaMemoryStateTx(context.Background(), tx, "task", 2)
 		if deleted && e == nil || !deleted && e != nil {
 			t.Fatal("current tombstone was ignored", e)
 		}
 	}
-	tx := &directorEvidenceTestTx{rows: []pgx.Row{directorEvidenceValues(true, "original-run")}}
+	tx := &directorEvidenceTestTx{rows: []pgx.Row{directorEvidenceValues(true, false, "original-run")}}
 	meta, deleted, e := DramaMemoryTombstoneReportTx(context.Background(), tx, "task", 2)
 	if e != nil || !deleted || meta["runId"] != "original-run" || strings.Contains(string(marshal(meta)), "SECRET") {
 		t.Fatal(meta, e)

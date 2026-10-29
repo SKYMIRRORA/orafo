@@ -1,8 +1,11 @@
+import { SYSTEM_AGENT_CATALOG } from './developer-agent-catalog';
+
 export const DEVELOPER_TOOLS = [
   { id: 'transfers', name: '传输台' },
   { id: 'council', name: '智囊团' },
   { id: 'agents', name: '智能体' },
   { id: 'creative-team', name: '创作团队' },
+  { id: 'models', name: '模型管理' },
   { id: 'console', name: '参数台' },
 ] as const;
 
@@ -20,12 +23,27 @@ export function developerHash(tool: DeveloperTool): string {
   return `#developer/${tool}`;
 }
 
+// Feature progress requires an explicit developer browser session; ownership does not grant it.
+export function resolveFeaturesRoute(hash: string, developer: boolean): string | null {
+  if (hash.replace(/^#/, '') !== 'features') return null;
+  return developer === true ? '#features' : '#home';
+}
+
 // Old bookmarks use the same gate as the center, including browser back/forward.
 export function resolveDeveloperRoute(hash: string, developer: boolean): { tool: DeveloperTool | null; hash: string } | null {
   const path = hash.replace(/^#/, '');
   const legacy = DEVELOPER_TOOLS.find(tool => tool.id === path);
   if (!legacy && path !== 'developer' && !path.startsWith('developer/')) return null;
   if (!developer) return { tool: null, hash: '#home' };
+  if (path === 'developer/creative-team/manage') return { tool: 'creative-team', hash: '#developer/creative-team/manage' };
+  const agentPage = path.match(/^developer\/(agents|creative-team)\/([^/]+)$/);
+  if (agentPage) {
+    const tool = agentPage[1] as 'agents' | 'creative-team';
+    let id = '';
+    try { id = decodeURIComponent(agentPage[2]); } catch { return { tool, hash: developerHash(tool) }; }
+    const known = SYSTEM_AGENT_CATALOG.some(agent => agent.personaId === id);
+    return { tool, hash: known ? `#developer/${tool}/${id}` : developerHash(tool) };
+  }
   const tool = legacy ?? DEVELOPER_TOOLS.find(tool => `developer/${tool.id}` === path) ?? DEVELOPER_TOOLS[0];
   return { tool: tool.id, hash: developerHash(tool.id) };
 }

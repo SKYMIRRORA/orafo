@@ -1,0 +1,29 @@
+[
+  {
+    "file": "08-eccentric-lens.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1101051,
+    "sha256": "823b35ef53b5774de703bb86f85d22c52f0259ca09017c2cdd3083ae4783b87a"
+  },
+  {
+    "file": "09-singleline-glyph.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1181573,
+    "sha256": "9e09c2f8a209cd945f18a60537695ad6b959a85ef36bdd1b0a8d147d60ee5e92"
+  },
+  {
+    "file": "10-intersecting-planes.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1110176,
+    "sha256": "f3a11e34ce917d2709ef4b9c8117f12587546ac2fc76d0be0576f23b24364d68"
+  }
+]

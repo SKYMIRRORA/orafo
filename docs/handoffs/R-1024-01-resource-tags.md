@@ -1,5 +1,11 @@
 # R-1024-01 资源用途标签
 
+## 历史实施起点（2026-10-25 SGT，已由文末主站发布回执接续）
+
+用户原话“把其他智能体也接上，不要只能保存草案，让开发者能真正配置、启停和运行，做好后更新到主页面给我看”。沿R01/R07同目标进度前进，不另编号。基线e9dcc2e2，自有codex/all-agents-runtime-20261024；实施起点保留原脏master与当时63524服务组。36岗位逐岗接专业文字任务、真实源读取、独立结构化结果、原Production/Run/Meter与原命令ID恢复；新增岗位必须显式启用本岗专业配置，不回退legacy，也不借无关short_drama配方授权。专业文字设计/分析不冒充已生成或实见媒体。沿原费用/采用/unknown规则，验证仅隔离loopback，不新增商业模型调用。当时计划完成验证后再受控更新本机主站，仅旧2岗4任务上线；现行36岗和32804服务组以文末发布回执为准。
+
+分工：根接harness固定输入/工具/证据/最终结果、HTTP权限和兼容发布；audit代理接36岗位任务/严格schema/目录；skill代理接同岗运行UI和原ID恢复；tool代理接配置Runtime分流和独立55643 PG验证。复用原主页面目录与管理中心、项目/分支/实体、原准备/确认/派发与产物链，无新执行状态机或数据库迁移。验收需逐岗真实Run/读取/提交/最终结果、显式启停与源/权限冲突、手机与刷新恢复；不能只验配置保存或available标记。
+
 ## 2026-10-24 主页面更新接续
 
 用户明确说「更新到主页面，我看下实际效果」，沿同目标推进，授权更新本机localhost:5173真实前端。当前主站已由其他任务更新到Dify R5及下载修复，候选从实际883输入闭包与两项已登记修复冻结，保留现行18工具、插件详情、帮助往返和套餐。仅叠加标签所需前端差异，发布与实页结果在本段后续追加；不沿旧12工具整包覆盖。
@@ -114,3 +120,89 @@ Git实际回执：任务提交84997c69e4b0d44c66f3cb580b77fae344e2ff05已推任�
 合并后再次完整TypeScript通过，115/102/767/312投影build/check通过，825项bug唯一且双方记录保留；主站HTTP200与本轮index hash仍一致。订阅框和智能体目录源码同时保留，实际运行未再改动。
 
 Git最终回执：任务73044e6e867a02f71deffadb38c4ada33ff41d5e已推任务分支；正常合并dea1eb6cdfe438480917df7d38cb24841c995494已推GitHub master并ls-remote回读一致。当前自有树干净；本段为随后文档回执，不改已验业务或实际静态资源。
+
+## 真实配置修改与启停上线接续
+
+2026-10-24 SGT，用户原话“把配置修改和启停也接上，让开发者能真正管理智能体，做好后更新到主页面给我看”。沿R01发现入口接R07真实管理链，不新造需求或把此前实施边界标为用户改口。本轮已获必要本机API/worker、精确新增管理表及前端升级授权，无新增模型/媒体调用授权。基线cb33c604，干净自有树新分支codex/agent-management-live-20261024，原脏master不动。
+
+系统关联：开发者从现有#developer/agents按标签选岗位进入管理；复用R07完整不可变修订/CAS、原commandID可靠journal、validate/stage/activate/disable与固定Runtime引用，输出仅作用未来新派发。现行backend116无控制接口，按首批83785兼容移植保旧二岗/Thinking/费用末门，不借本轮上未部署的新导演/道具/采用路由；必要117原空表与120管理DDL保持原字节，缺口与升级后迁移文件集合明确。主站源沿最新上下文帮助/标签/订阅框冻结，不整包回退。先全备份、独立PG恢复/迁移及旧行摘要核对，匹配原PID/程序/配置后受控串行换组，保会话、unknown、账本和Temporal；实际状态未核不报部署成功。
+
+分工：根统筹集中记录、实际升级与Git；audit代理只在ignored后端candidate准备首批兼容源/编译和审查，不动live；skill代理只改目录/团队中心四UI文件，复用原client；tool代理只新增真实PG/HTTP门禁与生命周期测试，独占55641容器，其rehearsal数据库供根做备份预演，与测试schema分开。
+
+### 真实管理已发布回执（2026-10-24 14:59:13Z / 22:59 SGT）
+
+本机主站已完成受控串行换组，当前 \#developer/agents 提供职责目录和配置管理；选岗位后“管理此岗位”固定同一personaId，不退到别岗。复用原R07 client/命令journal、不可变修订/CAS、校验、零模型试装配、明确启用/停止/退役。保存不启用；停用保active_revision且enabled=false，新准备和Meter后发送都拒绝，不回退legacy，不取消旧Run、不重派unknown。首次未覆盖仍明确显示“内置原定义”。当前只旧编剧/审校2岗4任务可执行；36目录/8配方可维护，其余未接适配器岗位可存草案但前后端禁启用。
+
+兼容后端以实际116冻结2336文件为基线，首批83785ea5控制链窄移植，2363原生产/测试源加2份目录合同和1个HTTP测试支持共2366封表；2327旧文件原样、9旧文件窄改/27新增。使用窄creativeTeamQuerier避免借119道具合同，保旧Thinking、DefaultLimits和原鉴权/会话；发送末门补团队启停复核。API SHA256 5bcd67215821e499ca3758c6a7ef07dc53c2dbad1181dd73a0c72f49425440c5；worker9905a90c13870eadc10e7d0660fb6a4d38aa36b0fddf57cb262b7f2618afea74。实际health commit e1a94a6d49d3/dirty、migrationHead120；不能将兼容程序冒作完整cb33c604或最新canonical。迁移严格原97文件加原字节117/120共99，非连续最新版本；118/119/121与新导演/道具/采用路由未部署，117仅原空出处表供trace复用。
+
+前端沿主站最新help-r5的896输入冻结，只6路径叠加为899输入，893旧源逐hash保持，全部15旧provenance保留，新增管理两份provenance。新Web245文件，旧242非index资源同路径同hash；不整包部署Git较新功能。release manifest SHA256 a020cd687baa97584fed828bed7e8e341735424e3180b6c0cb90f8444da4f655，3611封表文件。
+
+部署/保护：全备份→独立命名卷PG恢复原308表逐摘要一致→精确迁移和真实HTTP预演→fresh全备份/0running/Temporal8原ID零pending→v7精确停原Web触原controller退出→stopped全表锚→新API/worker/Web依次ready。主机原脏master2041f1a5未切分支/合并；HEAD/index字节、全tracked status、46modified+26untracked业务源共72及全部旧冻结源/配置保持。先前33281全tracked逐hash只属早一版capture，最终按本轮实际写入风险范围保护，不称最终全树逐字节。系统PG/Temporal未启停。原5进程全部退出，新controller63524，常驻子进程api 74580 / worker 82304 / web 11200；原backgroundJobs与12条general worker队列保持，无新增模型密钥/费用授权。
+
+实际运行根在本任务工作树.local/agent-management-live/release，冻结source在backend-candidate/source及frontend-candidate/source；ops-v7保存计划/预检/停组/启动证据。**本工作树和旧116 release/source/scripts/env解析器仍为运行依赖，不可归档、清理或套旧wx launcher重启。** 原central active-deployment/background-current已备份后原子指向本release/ops-v7，旧116目录补successor；不改旧manifest/running。兼容回退脚本rollback-prepared已审/语法与模块检查但未运行，只能新目录旧116程序+当前99迁移，不DBrestore/删配置/自动retry；不是再次启动方案。
+
+验证分列：canonical隔离PG43身份/29顶层、兼容24顶层均0fail/skip；兼容纯4包17顶层/30含子项与两程序构建、canonical和899源完整类型/Vite通过。隔离真实UI一项6.3秒，7维护命令/2定义2修订、0Run/attempt：保存/CAS/原回执、validate/stage/activate/disable/re-enable/刷新回读、目录返回保草稿、未接岗禁启用、撤权403保草稿；1440/390/320无横溢。真实主站独立headless读取6.2秒，136真实GET/0客户端mutation/0pageerror；同岗位documents200且编辑器可用后实拍三宽，根目视1440和320，截图main-ui/main-agents-management-*.png，不是离线mock。CUA kernel仍缺路径；open_in_codex真实链接请求queued，不能称当前用户tab已显示，视觉待用户评阅。
+
+数据后验：313表（原308+5新增）逐表/明确派生投影核对，Run113、attempt141、held3、providerUsage130及8原workflow身份保持，5新增管理/出处表无此次配置写，零新模型调用。原auth_session只有本批准Cookie expires_at续期，其他session投影不动。固定原日报仅5心跳路径和旧lease过期后的合法token换手，4ID/原正文/状态/Run和另外3报告全hash守住，非整表豁免。既有GET /runtime/personal/conversations会清空派生缓存：精确18旧cache=14逐row原样+4本owner过期>1day且无items/cursors的空cache删除，再加1本owner空15min快照；源history/conversation/turn/Run等表全不动，不能称全库零写或append-only。证明audit/personal-history-cache-proof-1792854261388.json与main-ui-after.json。
+
+最终只读运行证明final-runtime-proof.json：新程序hash/120 health/完整worker ready+原12队列/HTTP index及3个JS/CSS含utility worker逐hash/旧242资源/原Git及配置/Temporal8全部通过。running启动采样含瞬时CIM observer51460，原raw深等为false；仅精确排除此已退出采样进程后5常驻进程+2监听全等，保原running不改。主站当前指针正确，root shadow8896和独立PG55643均已精确关闭，卷/失败现场/备份保留，原主库/Temporal无启停。
+
+失败与修正留原证据：Windows bind PG WAL PANIC改独立Linux命名卷；隔离schema并发锁不足只在测试PG调512/串行重跑并清自有schema；helper ESM/PowerShell/测试searchbox与缺UUID分别修；初pack额外3支持文件经显式封表。长暂停后原日报租约合法换手经2536叶业务三方核同重锚；知识30min失败刷新仅调度时间变化，选择本轮结束后fresh全表备份，未加知识表豁免。停组脚本full-file读取耗尽60s则未停服务，改初始receipt资格+最近DB/Temporal60s单调截止，实际held handle Kill前Windows Stopwatch亦核截止；Node/Windows同单调时钟域已实测。Windows脚本执行策略拒.ps1启动后，沿同一授权直接Start-Process -WindowStyle Hidden启动，不改策略。Git交付随后记录；私有运行证据/凭据/数据库/媒体/二进制不入Git。
+
+源码交付继续：本轮任务394aa391已推origin/codex/agent-management-live-20261024；随后从fresh origin/master89f49163建立codex/integrate-agent-management-live-20261024正常合入。保远端R07项目制作记忆、R13新设计与R09家里接手指令，明确这些122/新memory chain不随本次117+120兼容程序部署。Markdown逐段保双方记录，buglog按ID做base-aware三方合并，原886合并ID全部保留，再补一项私有辅助脚本失误；四投影从权威重建。自有工作树分支切换不动实际运行candidate/release或原脏master。合后检查和最终Git回读随后记。
+
+合后实际检查：完整Web TypeScript通过，6文件101专项全通过，Vite2616模块/7.81秒构建成功；httpapi全部测试编译通过（-run ^$，不冒充重跑PG业务测试）。远端独有路径逐Git blob保留、本任务独有业务源逐blob保留，中心自动合并经独立审阅保完整记忆/入口与本次导航/启停。投影115模块/102需求/768细项/314关系build/check和数据留家检查随后最终核；887项bug唯一，双方ID保持。当前真实主站仍原a020兼容release，不把合后2616构建当第二次上线。
+
+Git实际回执：任务394aa391已推独立任务分支；正常合并ec57f1a55a11bc31bd00844cf3541e90c8051ab5已推GitHub master并ls-remote回读同SHA。合后完整类型/101专项/2616构建/httpapi编译、投影build/check和数据留家检查通过；888项日志唯一，84远端独有路径及8本任务独有业务源逐blob保持。以下为随后普通文档回执，不再部署、不改main运行或原脏master。
+
+## 36岗真实运行已更新本机主站（2026-10-25）
+
+用户要求其他智能体真正配置、启停和运行，沿R01/R07进度前进。现从#developer/agents选同一岗位，配置管理编辑/保存不可变修订、校验、零模型试装配与明确启用；运行岗位选已有工程/分支/实体，固定实际正文和原JSON资料、要求、配置与预算，准备后明确确认，沿原Production/Run/Meter/原artifact执行。36项独立schema、实际读→本代typed submit→完全相同final；所有嵌套sourceRef只能引用实际读source。专业文字方案/分析/审校/翻译不当媒体制作、实见观察或自动采用。新岗无显式启用即拒，不fallback，不借无关短剧配方；HTTP及Meter后新派发均核developer，旧unknown原attempt保持。
+
+发布基线为实际管理冻结2366源，窄叠加后2388文件=24旧变+2342原样+22新增；旧99迁移逐字节保持，无新增DDL，118/119/121/122及新记忆/导演采用未部署。主站36岗、40可用任务/41工具=旧4/4+专业36/37；发现目录保73/91（其余33/50仍不可用）。canonical为原6/8加36/37=42/45。API c88082b410fcc056f3e17f5e8b45a2f61ea101ce8cc7f0a55d324f0c35ddd536，worker28eec46dc173ca7fe841ba7ef1d3c457bc7bee3ff950d6635e1b6e3023123be3；health stamp e9dcc2e26825/dirty，不当完整canonical部署。前端沿实际899输入，仅3旧文件窄patch+3新文件为902，896旧源全hash保留；247Web文件，244旧非index资源同路径同hash。manifest3638行，SHA62d8d122fee6f35a24ea28e949f720b4062f0e7b3a41b03e65c03fa04a569a13，所有旧provenance保留。
+
+实际新controller32804/API83540/worker71928/Web16884，原63524组精确退出；PG/Temporal不启停。新worker保持12原队列，developer allowlist仅沿同批准账号下发，未新增身份或媒体密钥。主站index/JS/CSS/utility worker HTTP与磁盘hash、程序与5驻留进程/2listener、原脏master2041f1a5的HEAD/index/status和72修改/未跟踪业务文件全部保持。当前active-deployment与background-current已备份后原子指向release/ops-v2，旧release补successor而原manifest/running不改。实际运行依赖本工作树.local/professional-runtime的release、backend-candidate/source、frontend-candidate/source及旧116 env/parser目录，不能归档或清理；旧wx计划不是重启命令。
+
+数据保护：fresh全备份6149251 bytes/313表，0running/8原workflow零pending；旧知识刷新在首备份后按原30分钟计时更新元信息，ops-v1留存不使用，以新fresh/ops-v2重新锚定，不加知识表豁免。原运行期间新增第五日报在cutover前已成功，恰14Run/21attempt/21usage/21hold（independent7/14/14，challenge6/6/6，synthesis1/1/1），旧113/141/130及旧hold逐行hash保持；配置同原hash，ID符合daily公式，但无独立触发者字段，不能排除同ID HTTP发起，不能称全期间零调用。新第五日报整行hash冻结，旧3静态报告全hash、6ad仅5个心跳路径及合法过期claim守住。切换及main读验后127Run/162attempt/151usage/held3保持，所有5报告业务保持，8workflow原ID/零pending。313表仅council_reports与personal_history_snapshots变化，其余311表全hash一致；无新模型调用由本轮验证或launcher发起。
+
+主站GET派生cache精确16→15=14原hash保留+2同owner过期空行删除+1同owner conversations空快照TTL900；items/cursors均0，源历史不动。第二删除项在两次验收间刚跨24h（资格02:55:24.633600，成功UI02:56:49在后，before02:52:53在前），初始以before截止的证明误拒，已按成功UI开始时间更严格复核，独立归因无整表豁免。auth整表保持。证据main-history-readonly-attribution.json/main-ui-after.json；不把GET声称全库零写。
+
+验证：目录/配置纯测试27顶层198含子例；兼容真实PG合并29顶层120含子例最终0skip/未解决失败，含36三步108loopback请求/交付、producer原artifact pause/resume/accept、旧Runtime/Production/HTTP/Guard、11真实Meter门、6负例、2数值原文。canonical最终51项4顶层0skip、821源/合同/迁移逐hash稳定；data49项0skip。曾用未标价fixture导致负例在price preflight先拒，已撤回旧末门结论，改已定价MiniMax-M3但仍loopback endpoint，明确Meter已触发/释放/结束和精确停用/撤权码重验通过。元数据0.125/1.2300/9007199254740993原文保留，变化在Admit和Meter后均阻派发。
+
+前端26专项/完整类型、canonical2619与实际兼容2607模块构建通过。最终隔离7组真实PG/HTTP页面为2plan/6wire/2artifact，包含delivered与完整RoleResult逐项等于原artifact，丢真实admit回执刷新只GET原ID、无第二POST，401/403保原稿/journal，操作journal不存源正文；1440/390/320/0pageerror。实际main186GET/0mutation/0pageerror/三宽9帧通过，producer仍head0/enabledfalse/activeRefnull，页面提示配置后明确启用，真实同岗专业prompt可编辑但未填改/保存。root目视main1440运行页与320管理页；应用打开真实URL返回queued，不当当前用户tab已显示。截图及proof在main-ui，视觉待用户评阅。
+
+失败均保现场：审校按role误入旧finding、JCS小数空digest风险、metadata新旧投影结算冲突、嵌套来源漏验和worker发送developer末门已修；新client原依赖未部署模块导致兼容构建失败，改同值专业缺省并与服务端取min。测试缺nullable必填键/错误fixture字段、hash导航未reload、total40误当all73等仅修验收夹具。启动PowerShell等待30秒超时后，已有唯一controller receipt且组实际ready，按PID/创建时间/程序/manifest核验，不重复启动。5报告guard旧4行夹具已保留并修成7项真实正负例全过。
+
+清理：隔离API8897/前端5299/自有Edge关闭，所有自有schema零残留；独占验证PG55643按精确ID/命名卷/端口核停，卷/备份/证据保留，主PG/Temporal仍运行。所有凭据/运行数据/二进制/证据留.local且不入Git。Git提交、推送及最终回读随后追加。
+
+最终源码检查补记：完整Web TypeScript通过；CLI目录按最新后端源码再生且check通过，721操作/660路径/1948schema。CLI初轮因本工作树未安装已声明ajv-formats失败，未改共享根依赖或源码/lock，在本任务.local安装并仅给本工作树CLI建junction后重验169通过/0失败/4平台或live条件跳过。进度四投影按现行记录重建；提交前再核投影一致、差异和暂存数据留家。交接开篇的实施中状态已明确为历史起点，现行以上方36岗发布回执为准。
+
+2026-10-25 Git实际交付：任务7aacf3d11d3152e02ffcf1d4e3faf3f69e604a32已推origin/codex/all-agents-runtime-20261024；fresh origin/master仍e9dcc2e2682598ed202024515681363bf9c27181，独立codex/integrate-professional-runtime-20261025正常merge为1be091fe943b85511987a248cb55285a64e78265并推GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新增业务差异，不重复部署或重跑PG。完整类型、CLI169通过/4条件跳过、721目录check、进度build/check、暂存差异检查与data:home:check均通过；911日志ID唯一。原脏master与本机运行冻结目录保持，凭据/数据库/证据/二进制不入Git。此后仅普通文档回执提交及进度投影再生，不二次部署。
+
+## 图像、音频、视频实际制作继续（2026-10-25，实施中）
+
+R-1024-01进度前进，关联R-1023-07/R-1021-07：用户要求“把图像、音频、视频智能体的实际制作也接上，不要只输出文字方案，做好后更新到主页面给我看”。在已交付36岗文字运行上继续接真实媒体制作、原件/Take回看与原ID恢复；沿已有MiniMax/千问等供应商配置、精确报价与明确费用确认，停用阻新派发，unknown不补发，结果不自动采用。当前开始实施，媒体新增链路/真实文件/页面与兼容发布待验，不把旧文字验收当媒体通过。
+
+已有供应商复用授权见docs/studio/provider-integrations.md：MiniMax图片/视频、DashScope千问配音及各自独立音频通道；本轮不引入OpenAI供应商或新密钥。必要接入沿本机实际冻结源码窄叠加，真实媒体费用测试须在具体模型/数量/参数/报价可审后按原确认规则处理；隔离loopback只能证明技术链，不冒充商业质量。
+
+## 同岗媒体制作实际发布（2026-10-25，现行）
+
+2026-10-25 06:01Z，R-1024-01同岗媒体实际制作已更新本机#developer/agents。9岗10通道接image-01图像、Qwen准确正文配音、MiniMax视频；沿原修订/CAS明确媒体授权和独立限额→校验/试装配/启用→固定来源和精确报价→明确确认→原Run/Meter→真实Asset/Take预览播放下载。旧定义不自动开媒体，停用阻新发送，unknown原ID/有票据才GET找回，结果不自动采用。 本机配置完整不等于商业连通或质量已验。音乐、音效、专业动画/绑定/合成/调色未借配音/视频生成宣称完成。供应商复用授权沿既有provider-integrations，主站验证无新增商业制作调用；实际原件和恢复验收使用loopback供应商，不冒充真实付费供应商内容效果。视觉仍待用户评阅。
+
+本机release为本工作树.local/agent-media-production/release，ops-v1，controller74520，startedAt=2026-10-25T06:01:27.948Z。manifest SHA256 1d19464aff2e72d47054b93a5be0bfd786beacd845e1038b464582b806062fd7；API60210ec309060a3de62cf975a820377639cf246c668c9ef5ce3f38a7991da4e9，worker6d18f5265e5bed8ff87d4bc0565f7a6a025aabe301cdf34921e2049139c19af8。旧2388后端仅13修改/17新增/2375保持为2405；前端902→905为3旧改/3新增/899保持，旧246非index资源逐hash保留。99迁移不变、未部署118/119/121/122或新记忆导演采用，12worker队列相同。总目录73任务/94操作，主站40可用任务/44操作、canonical42/48；3项媒体仅user_confirmed_media授权元数据，不是模型自行调用工具。
+
+切换前fresh全库备份6,149,282字节，313表、Runtime运行中0、162attempt/151usage/held3、8原Temporal无pending；冻结原脏master HEAD/index/状态和72项脏/未跟踪业务源。preflight/stop-old通过后仅held-handle精确停旧Web16884，由旧controller32804结束原组，主PG55432和Temporal7240未启停。Start-Process包装器30秒ETIMEDOUT而唯一controller-start与实际ready存在；核PID/创建时间/程序/监听/健康后继续，未重复启动或虚报包装器exit0。不可变plan及initial/V2/final均保留，不能当重启命令。中央两个active指针已按新actual proof原子更新，旧professional release只追加successor，未覆旧receipt。
+
+主站实际202个API GET、0mutation/blocked/pageerror，36岗和三媒体实际模型/参数、旧配置未自动授权、同岗真实配置编辑器已核；1440/390/320几何无横溢。root目视主站1440媒体区、320授权/限额管理页和隔离实际图片/配音/视频结果图。主站320媒体参数截图仅露标题，不能单凭该帧声称参数完整可见；DOM/三宽几何和同bundle隔离参数/结果截图另有通过证据。应用打开URL返回queued，不当当前用户标签页显示已确认。
+
+主站前后313表保护结果：{"protectedTables":313,"changedTables":["council_reports","personal_history_snapshots"],"cache":{"retained":12,"removedExpiredEmpty":2,"addedEmpty15min":1,"sourceUnchanged":true},"heartbeat":{"phase":"startup","reportId":"6ad69099-4737-55e0-9044-794b8648dea4","allowedPaths":["/revision","/updated_at","/lease_until","/document/revision","/document/updatedAt"],"tokenTransition":"expired-lease-claim","protectedRows":5,"anchorObservedMicros":"1792908143569836","currentObservedMicros":"1792908304798360"},"temporal":{"runningWorkflows":8,"pendingActivities":0,"pendingWorkflowTasks":0},"commercialModelCalls":0,"clientMutationRequests":0}。311表逐行hash完全相同；另外5报告只允许既定5心跳路径及到期租约claim，派生空cache14→13为12旧行原样、2过期空行删除、1当前actor空900秒快照新增。item/cursor/source历史和原Run/attempt/held/usage未变，8原workflow仍无pending；无整表豁免。
+
+canonical最终51项真实PG、兼容候选三媒体4项均0失败/跳过；Web44专项、完整类型及兼容Vite，OpenAPI5接口/503/实际路由、双TS与CLI726目录check/169PASS4平台或live条件skip通过。真实PG/HTTP沿加载绑定的原Run→Store Meter→原PNG/WAV/MP4→原Sink→Take/Asset→fileGET及SHA/完整解码，并核真实firstframe字节；页面实核三媒体预览播放、丢真实commit回执reload仅GET、真定义停启、无票据unknown、有原票speech查询找回、导航保稿与401403保journal。中途过早的无绑定负例通过结论已撤回，scanRun补绑定后按真实Meter重验。多轮失败/修复保原证据并入buglog，不能抹成首轮全过。
+
+完整系统关联、9岗10通道、prepare/admit/原件与限额见2026-10-25-professional-agent-runtime.md新增媒体节。当前工作树及.local/agent-media-production两候选/运行目录、原env/parser均是运行依赖，勿归档或删除。数据库、秘密、备份、原件、二进制和测试证据留本机.local不入Git。8898/schema及5300/自有Edge已核清；独占PG55643精确停机回执随后补。源码Git交付随后追加，提交不等于再次部署。
+
+2026-10-25本轮自有清理收口：8898/5300及自有Edge均正常关闭，所有自有production/http/test namespace清零；PG55643精确核full容器ID/name/codex.task/loopback端口/命名卷并检查8个DB后仅停本容器，state exited/exit0、55643 listener0，原卷/备份/证据保留。主PG55432/Temporal7240及新主组74520保持；实际回执见本机.local/agent-media-runtime/validation/postgres-cleanup-receipt.json。
+
+2026-10-25源码提交前核对：媒体51项canonical PG/兼容4项、Web44/类型/构建、真实隔离文件/页面与主站202GET/0mutation通过；CLI726目录check/169PASS4条件skip、进度115模块/102需求/769细项/315关系build/check均通过。940条buglog ID唯一。自有验证服务/PG/schema已清，保卷与证据；原脏master和新主组74520保持。随后仅Git交付与文档回执，不重启或重复制作。
+
+2026-10-25媒体Git实际交付：任务57f66ae3cd2a94326b1eb2af97f3ef352f753bb7已推origin/codex/agent-media-production-20261025；fresh origin/master53460967后从独立codex/integrate-agent-media-production-20261025正常merge为6107e1f1c01284621d443882227b3e41316936fb并普通推送GitHub master，ls-remote两引用逐SHA回读一致。合并树与已验任务树git diff严格为空，无新业务差异，不重复部署/PG/模型测试。数据留家、差异和940唯一buglog检查通过；自有验证服务/PG/schema清理完成，主组74520及原脏master保留。此后仅本文档回执和进度投影提交，不二次部署。

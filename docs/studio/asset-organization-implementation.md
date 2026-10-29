@@ -4,7 +4,7 @@
 
 ## 设计来源
 
-[合同与官方参考](../design/asset-organization-contract.md)、[图稿评审](../design/asset-organization-review.md)和[生成记录](../design/asset-organization-generation-record.json)分别保留来源、语义裁决、12 张原件与 SHA。六张最终图先自审和根审再实施；mobile-flow-v1 由根审，其余五张另有 Canvas 独审。11 份原始提示词存在，desktop-v1 原始提示词未保留，不补写成原文。
+[合同与官方参考](../design/studio/asset-organization-contract.md)、[图稿评审](../design/studio/asset-organization-review.md)和[生成记录](../design/studio/asset-organization-generation-record.json)分别保留来源、语义裁决、12 张原件与 SHA。六张最终图先自审和根审再实施；mobile-flow-v1 由根审，其余五张另有 Canvas 独审。11 份原始提示词存在，desktop-v1 原始提示词未保留，不补写成原文。
 
 ## 当前可执行行为
 

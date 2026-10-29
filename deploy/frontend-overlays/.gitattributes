@@ -1,0 +1,15 @@
+# Immutable deployment receipts bind exact original bytes.
+R-1026-03-legacy-ui.patch -text
+R-1026-03-legacy-ui.json -text
+R-1026-05-legacy-ui.patch -text
+R-1026-05-legacy-ui.json -text
+R-1026-05-personal-menu-restore.patch -text
+R-1026-05-personal-menu-restore.json -text
+R-1026-05-account-card-pages.patch -text
+R-1026-05-account-card-pages.json -text
+R-1026-05-account-card-pages-reading.patch -text
+R-1026-05-account-card-pages-reading.json -text
+R-1026-05-page-identities-20261027.patch -text
+R-1026-05-page-identities-20261027.json -text
+R-1026-05-home-style-unity-20261027.patch -text
+R-1026-05-home-style-unity-20261027.json -text

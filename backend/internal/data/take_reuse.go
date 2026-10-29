@@ -218,8 +218,8 @@ func (x *commandTx) reuseTake() error {
 			return err
 		}
 	}
-	if domain.String(target, "type") != "prop" {
-		return domain.E("scope_mismatch", "素材复用的目标必须是当前方案的真实道具")
+	if kind := domain.String(target, "type"); kind != "prop" && kind != "product" {
+		return domain.E("scope_mismatch", "素材复用的目标必须是当前方案的真实道具或商品")
 	}
 	take, err := x.load("take", in.SourceTakeID, true)
 	if err != nil {

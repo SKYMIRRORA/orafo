@@ -17,6 +17,11 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	secureSessionCookies, e := sessionCookieSecureSetting(os.Getenv("ORAFO_COOKIE_SECURE"))
+	if e != nil {
+		slog.Error("session cookie configuration invalid", "error", e)
+		os.Exit(1)
+	}
 	url := os.Getenv("DATABASE_URL")
 	if url == "" {
 		slog.Error("DATABASE_URL is required; see rebuild deployment configuration")
@@ -32,8 +37,13 @@ func main() {
 	if migrations == "" {
 		migrations = "migrations"
 	}
-	if e = store.Migrate(ctx, migrations); e != nil {
-		slog.Error("migration failed", "error", e)
+	autoMigrate, e := data.AutoMigrateEnabled(os.Getenv("ORAFO_AUTO_MIGRATE"))
+	if e != nil {
+		slog.Error("auto-migrate configuration invalid", "error", e)
+		os.Exit(1)
+	}
+	if e = store.PrepareSchema(ctx, migrations, autoMigrate); e != nil {
+		slog.Error("schema prepare failed", "error", e)
 		os.Exit(1)
 	}
 	configureOnly := len(os.Args) > 1 && os.Args[1] == "--configure-developer-membership"
@@ -61,6 +71,7 @@ func main() {
 	}
 	assetService := &assets.Service{Store: store, Root: root}
 	api := httpapi.New(store, assetService)
+	api.SecureSessionCookies = secureSessionCookies
 	if !startBackgroundJob(ctx, api.Knowledge.Run) {
 		slog.Info("API background jobs disabled by operator")
 	}

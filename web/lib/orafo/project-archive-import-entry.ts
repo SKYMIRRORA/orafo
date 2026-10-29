@@ -1,10 +1,12 @@
 import {
   createArchiveImportIntent, forgetArchiveImportIntent, importProjectArchive, isDefinitiveArchiveImportRefusal,
   readArchiveImportIntent, rememberArchiveImportIntent, type ArchiveImportIntent, type ArchiveImportReceipt,
+  readArchiveImportOperation, type ArchiveImportOperation,
 } from './project-archive-import';
 
 export type ArchiveImportEntryState = {
   ready: boolean; pending: ArchiveImportIntent | null; receipt: ArchiveImportReceipt | null; cleanupWarning: boolean;
+  operation?: ArchiveImportOperation | null;
 };
 
 /** The dialog uses this exact entry for uploads; restoring metadata never uploads. */
@@ -14,14 +16,33 @@ export class ProjectArchiveImportEntry {
   private receipt: ArchiveImportReceipt | null = null;
   private cleanupWarning = false;
   private owner: symbol | null = null;
+  private operation: ArchiveImportOperation | null = null;
 
   constructor(private readonly scopeKey: string) {}
   get state(): ArchiveImportEntryState {
-    return { ready: this.ready, pending: this.pending ? { ...this.pending } : null, receipt: this.receipt ? { ...this.receipt } : null, cleanupWarning: this.cleanupWarning };
+    return { ready: this.ready, pending: this.pending ? { ...this.pending } : null, receipt: this.receipt ? { ...this.receipt } : null, cleanupWarning: this.cleanupWarning, operation: this.operation ? { ...this.operation } : null };
+  }
+
+  async inspect(isCurrent: () => boolean, onChange: (state: ArchiveImportEntryState) => void): Promise<void> {
+    if (this.owner || !this.pending || !isCurrent()) return;
+    const owner = Symbol('archive-read'); this.owner = owner;
+    const intent = { ...this.pending };
+    try {
+      const observation = await readArchiveImportOperation(intent);
+      if (!isCurrent() || this.pending?.operationId !== intent.operationId) return;
+      this.operation = observation;
+      if (observation.state === 'committed') {
+        this.receipt = { projectId: observation.projectId!, branchId: observation.branchId!, replayed: true };
+        this.pending = null;
+        try { forgetArchiveImportIntent(this.scopeKey, intent); } catch { this.cleanupWarning = true; }
+      }
+      onChange(this.state);
+    } finally { if (this.owner === owner) this.owner = null; }
   }
   restore(): ArchiveImportEntryState {
     this.ready = false;
     this.pending = readArchiveImportIntent(this.scopeKey);
+    this.operation = null;
     this.ready = true;
     return this.state;
   }

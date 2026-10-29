@@ -14,6 +14,9 @@ import (
 )
 
 func lockProduction(ctx context.Context, tx pgx.Tx, id string) (ProductionPlan, error) {
+	if e := lockDramaKnowledgePlanTx(ctx, tx, id); e != nil {
+		return ProductionPlan{}, e
+	}
 	if _, e := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,0))`, "production:"+id); e != nil {
 		return ProductionPlan{}, e
 	}
@@ -79,6 +82,9 @@ func (r *Repository) acceptProductionInputTx(ctx context.Context, tx pgx.Tx, in 
 	p, e := lockProduction(ctx, tx, in.PlanID)
 	if e != nil {
 		return p, e
+	}
+	if p.DomainProfile != nil && p.DomainProfile.Kind == CollaborationProfile {
+		return p, collaborationError("COLLABORATION_INPUT_REQUIRED", "请从原协作入口提交固定控制，不开放通用采用或改稿")
 	}
 	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" && !invocation {
 		return p, invocationError("DRAMA_INPUT_REQUIRED", "请从原专业制作入口提交固定输入")
@@ -340,7 +346,7 @@ func (r *Repository) applyProductionInput(ctx context.Context, tx pgx.Tx, p *Pro
 				if !passed {
 					return errors.New("TASK_CORRECTION_REQUIRED: previous output failed contract")
 				}
-				fresh, e := r.freezeProduction(ctx, tx, p.Scope, t.Spec)
+				fresh, e := r.freezeProfessionalControlTx(ctx, tx, *p, t)
 				if e != nil {
 					return e
 				}
@@ -408,7 +414,7 @@ func (r *Repository) applyProductionInput(ctx context.Context, tx pgx.Tx, p *Pro
 			if t.State != "delivered" {
 				return errors.New("TASK_ARTIFACT_NOT_DELIVERED")
 			}
-			fresh, e := r.freezeProduction(ctx, tx, p.Scope, t.Spec)
+			fresh, e := r.freezeProfessionalControlTx(ctx, tx, *p, t)
 			if e != nil {
 				return e
 			}

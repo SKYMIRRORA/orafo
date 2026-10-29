@@ -1,13 +1,13 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canSeeDeveloperAction, developerHash, isDeveloper, resolveDeveloperRoute } from './developer-navigation';
+import { canSeeDeveloperAction, developerHash, isDeveloper, resolveDeveloperRoute, resolveFeaturesRoute } from './developer-navigation';
 import { StudioShell, StudioSidebar } from '@/components/studio-sidebar';
 import DeveloperCenter, { DeveloperTools } from '@/components/developer-center';
 
 const { identity, tools } = vi.hoisted(() => ({
   identity: { session: { developer: false as unknown, role: 'owner', workspace: { id: 'workspace' }, user: { id: 'user' } } },
-  tools: { transfers: vi.fn(() => 'transfer-content'), council: vi.fn(() => 'council-content'), agents: vi.fn(() => 'agent-directory-content'), 'creative-team': vi.fn(() => 'creative-team-content'), console: vi.fn(() => 'console-content') },
+  tools: { transfers: vi.fn(() => 'transfer-content'), council: vi.fn(() => 'council-content'), agents: vi.fn(() => 'agent-directory-content'), 'creative-team': vi.fn(() => 'creative-team-content'), models: vi.fn(() => 'model-management-content'), console: vi.fn(() => 'console-content') },
 }));
 vi.mock('@/components/auth-gate', () => ({ useSession: () => identity }));
 vi.mock('@/components/transfer-center', () => ({ default: tools.transfers }));
@@ -15,6 +15,7 @@ vi.mock('@/components/council', () => ({ default: tools.council }));
 vi.mock('@/components/platform-console', () => ({ default: tools.console }));
 vi.mock('@/components/creative-team-center', () => ({ default: tools['creative-team'] }));
 vi.mock('@/components/developer-agent-directory', () => ({ default: tools.agents }));
+vi.mock('@/components/model-management', () => ({ default: tools.models }));
 
 afterEach(() => { identity.session.developer = false; vi.clearAllMocks(); });
 
@@ -28,7 +29,7 @@ describe('developer center access and navigation', () => {
   });
 
   it('guards every legacy bookmark and center tab with the same server grant', () => {
-    for (const tool of ['transfers', 'council', 'agents', 'creative-team', 'console'] as const) {
+    for (const tool of ['transfers', 'council', 'agents', 'creative-team', 'models', 'console'] as const) {
       for (const path of [`#${tool}`, developerHash(tool)]) {
         expect(resolveDeveloperRoute(path, false)).toEqual({ tool: null, hash: '#home' });
         expect(resolveDeveloperRoute(path, true)).toEqual({ tool, hash: developerHash(tool) });
@@ -37,7 +38,22 @@ describe('developer center access and navigation', () => {
     expect(resolveDeveloperRoute('#developer', false)?.hash).toBe('#home');
     expect(resolveDeveloperRoute('#developer/unknown', false)?.hash).toBe('#home');
     expect(resolveDeveloperRoute('#developer', true)?.hash).toBe('#developer/transfers');
+    expect(resolveDeveloperRoute('#developer/agents/producer', true)).toEqual({ tool: 'agents', hash: '#developer/agents/producer' });
+    expect(resolveDeveloperRoute('#developer/agents/missing-role', true)).toEqual({ tool: 'agents', hash: '#developer/agents' });
+    expect(resolveDeveloperRoute('#developer/agents/producer', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/episode_writer' });
+    expect(resolveDeveloperRoute('#developer/creative-team/episode_writer', false)).toEqual({ tool: null, hash: '#home' });
+    expect(resolveDeveloperRoute('#developer/creative-team/missing-role', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team' });
+    expect(resolveDeveloperRoute('#developer/creative-team/manage', true)).toEqual({ tool: 'creative-team', hash: '#developer/creative-team/manage' });
+    expect(resolveDeveloperRoute('#developer/creative-team/manage', false)).toEqual({ tool: null, hash: '#home' });
+    for (const tool of ['agents', 'creative-team']) {
+      expect(resolveDeveloperRoute(`#developer/${tool}/%E0%A4%A`, true)).toEqual({ tool, hash: `#developer/${tool}` });
+      expect(resolveDeveloperRoute(`#developer/${tool}/%70roducer`, true)).toEqual({ tool, hash: `#developer/${tool}/producer` });
+    }
     for (const path of ['#home', '#director', '#projects', '#messages', '#editor/id']) expect(resolveDeveloperRoute(path, false)).toBeNull();
+    expect(resolveFeaturesRoute('#features', false)).toBe('#home');
+    expect(resolveFeaturesRoute('features', true)).toBe('#features');
+    expect(resolveFeaturesRoute('#home', true)).toBeNull();
   });
 
   it('renders only one developer entry and keeps the director in creator navigation', () => {
@@ -47,9 +63,14 @@ describe('developer center access and navigation', () => {
     for (const developer of [false, true]) {
       const html = render(developer);
       expect(html.includes('aria-label="开发者中心"')).toBe(developer);
+      expect(html.includes('aria-label="功能与进度"')).toBe(developer);
       for (const label of ['传输台', '智囊团', '参数台']) expect(html).not.toContain(`aria-label="${label}"`);
       expect(html).toContain('aria-label="3D导演台"');
     }
+    const ownerOnly = renderToStaticMarkup(createElement(StudioShell, {
+      children: createElement(StudioSidebar, { owner: true, developer: false, view: 'home', onNavigate: vi.fn(), onNew: vi.fn(), onHelp: vi.fn(), onAccount: vi.fn(), onAssets: vi.fn(), onCanvas: vi.fn() }),
+    }));
+    expect(ownerOnly.includes('aria-label="功能与进度"')).toBe(false);
   });
 
   it('never mounts a tool without a true grant and drops it immediately on revocation', () => {

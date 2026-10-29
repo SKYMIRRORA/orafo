@@ -1,8 +1,17 @@
 # 给家里电脑开发工具的接手指令
 
+2026-10-27，R-1027-01：接手先读[当前开发入口](../development/README.md)与plan.json，取最新独立源码后运行sync:fetch、plan:check；认领原任务、写下一步/复核时间，收尾核主线交付与接收SHA，涉及界面另核实际版本。旧部署脏树保留，不整树覆盖；下方既有七节指令与费用/unknown边界继续有效。
+
+2026-10-26接收续读：[另一电脑GitHub已推需求总汇](R-1021-09-requirements-from-other-computer.md)同时覆盖原任务分支原话/确认、编号碰撞、后到R05/R06界面交付及实际代码接收，不能只看缺编号或旧32组；最终基线仍取当次fresh origin/master，本机未提交内容和另一机实际接收另记。
+
+
+2026-10-26现行核对：[双机同步与32组剩余执行清单](2026-10-26-sync-and-remaining-work.md)区分已入主线、原活跃尾修、当前部署与真实未完。下方旧时点保留历史；DOCX/EPUB、多图准入、#features/CI及多项修复已有新证，不再从旧列表重复开发。
+
 R-1021-09 / R-1023-02，更新于 2026-10-24（America/Los_Angeles）。这是家里电脑开发工具的长期最新接手入口。以后先从 [GitHub 主分支读取本文件](https://github.com/SKYMIRRORA/orafo/blob/master/docs/handoffs/home-development-prompt.md)，再按下列指令检查现场、`git fetch origin`，以当时的 `origin/master` 和最新交接为基线，不把旧聊天或历史交付 SHA 当成永久最新版本。
 
 下面整段可以直接复制。新克隆无需新增 Gitee 远程；原副本保留已有 Gitee 远程、旧引用和任务上游，不删除历史。仓库中的执行回执仅说明对应机器和时点的结果，不代表家里电脑已完成配置或验证。
+
+未完成工作统一从 [GitHub 主线总交接](https://github.com/SKYMIRRORA/orafo/blob/master/docs/handoffs/2026-10-24-unfinished-tasks.md) 读取。先确认本文与总交接来自当次最新 master，再按认领事项读取固定任务交接；总交接合入源码不等于功能部署或运行数据迁移。
 
 ```text
 请在这台电脑实际接手 ORAFO 项目，完成切换 GitHub、取得最新代码、读取交接、继续开发、验证、提交和推送，不要只给操作建议。
@@ -68,6 +77,7 @@ git merge --ff-only origin/master
 - README.md
 - .wolf/OPENWOLF.md、.wolf/STATUS.md
 - docs/handoffs/home-development-prompt.md
+- docs/handoffs/2026-10-24-unfinished-tasks.md
 - docs/handoffs/R-1021-09-development-collaboration.md
 - docs/handoffs/R-1021-09-conversation-context.md
 - docs/handoffs/R-1023-03-local-consolidation.md
@@ -139,5 +149,7 @@ remote.pushDefault=origin 配合 push.default=simple，会将旧任务的默认�
 ```
 
 本指令的提交授权覆盖接手任务中经审阅的相关源码和文档，不把尚未明确的产品建议、收费或部署操作一并授权。Gitee 停止日常使用不等于删除仓库、分支、备份或本地数据；远程迁移也不迁移数据库、媒体、凭据或现有部署。
+
+2026-10-26，R-1021-09补充：接手与续做时一并读取[文档及时更新与同步规则](../../CONTRIBUTING.md#文档及时更新与同步)，按变化同次更新、长任务节点记录和推送回读执行；拉取后在原任务交接填写本机实际取得的提交与时间。上文七节指令继续有效，接收回执由实际接手端填写。
 
 相关入口：[共同协作规范](../../CONTRIBUTING.md)、[多电脑开发协作](R-1021-09-development-collaboration.md)、[对话上下文](R-1021-09-conversation-context.md)、[GitHub 默认远程交接](R-1023-02-github-default.md)、[本地修改集中收口](R-1023-03-local-consolidation.md)。实际接续任务以 GitHub 最新交接为准。

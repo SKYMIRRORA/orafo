@@ -1,6 +1,7 @@
 import { preparationHash } from "./script-source";
+import { validateNovelImportOrigin } from './novel-import-origin';
 import { buildNovelChunks, parseNovelSource, verifyNovelCoverage, type NovelSource } from "./novel-source";
-import { loadNovelRecords, saveNovelRecord, type NovelScope, type NovelRecord } from "./novel-store";
+import { confirmNovelRecordProjection, loadNovelRecords, saveNovelRecord, type NovelScope, type NovelRecord, type NovelWriteGuard } from "./novel-store";
 import { runNovelText, resumeNovelText, cancelNovelText, loadNovelJobs, type NovelTextJob } from "./novel-runtime";
 import { ensureNovelEpisodeProject } from "./novel-episode-handoff";
 import { writeNovelEpisodeDocument, readNovelEpisodeDocument, resolveNovelEpisodeDocument } from "./novel-episode-document";
@@ -8,7 +9,9 @@ import { DEFAULT_NOVEL_SETTINGS, buildNovelCanon, validateNovelCanon, novelSetti
 
 export type NovelJobView = { key: string; runId: string; state: string; stage: string };
 export type NovelEpisodeView = NovelEpisode & { documentStatus?: "read-only" | "unavailable" };
-export type NovelWorkspaceState = { source: NovelSource | null; settings: NovelSettings; analyses: NovelAnalysis[]; canon: NovelCanon | null; canonReviewed: boolean; canonBasisRevisions?: Record<string, number>; outline: NovelOutline | null; episodes: NovelEpisodeView[]; jobs: NovelJobView[] };
+export type NovelEditBaseline = { sourceRevision: number | null; settingsRevision: number | null };
+export type NovelWorkspaceState = { source: NovelSource | null; settings: NovelSettings; analyses: NovelAnalysis[]; canon: NovelCanon | null; canonReviewed: boolean; canonBasisRevisions?: Record<string, number>; editBaseline?: NovelEditBaseline; outline: NovelOutline | null; episodes: NovelEpisodeView[]; jobs: NovelJobView[] };
+export type NovelExpectedBaseline = { revision: number | null };
 type Progress = (text: string) => void;
 const encoder = new TextEncoder();
 const chunkBudget = { maxScalars: 1800, maxUtf8Bytes: 7500 };
@@ -18,22 +21,34 @@ const cleanCanon = (canon: NovelCanon): NovelCanon => { const { basisHash: _basi
 const hash = (value: unknown) => preparationHash(JSON.stringify(value));
 const read = <T>(records: NovelRecord[], kind: string, key = "active"): NovelRecord<T> | undefined => records.find(x => x.kind === kind && x.key === key) as NovelRecord<T> | undefined;
 
-async function put<T>(scope: NovelScope, kind: string, key: string, value: T): Promise<NovelRecord<T>> {
+async function put<T>(scope: NovelScope, kind: string, key: string, value: T, expected?: NovelExpectedBaseline, assertCurrent?: NovelWriteGuard): Promise<NovelRecord<T>> {
+  assertCurrent?.();
   const records = await loadNovelRecords(scope), old = read<T>(records, kind, key);
-  if (old && JSON.stringify(old.value) === JSON.stringify(value)) return old;
-  return saveNovelRecord(scope, kind, key, value, old?.revision ?? null);
+  assertCurrent?.();
+  if (expected && (old?.revision ?? null) !== expected.revision) throw new Error("小说记录已由其他操作更新，本机填写和原版本已保留，请重新读取后核对。");
+  if (old && JSON.stringify(old.value) === JSON.stringify(value)) return assertCurrent ? confirmNovelRecordProjection(scope, old, assertCurrent) : old;
+  return saveNovelRecord(scope, kind, key, value, old?.revision ?? null, assertCurrent);
 }
 type BlobManifest = { version: 1; digest: string; parts: { key: string; digest: string }[] };
 // Split the serialized value, measuring the escaped JSON that crosses HTTP.
 // A manifest becomes active only after every immutable part is confirmed.
-async function saveBlob<T>(scope: NovelScope, kind: string, value: T): Promise<NovelRecord<BlobManifest>> {
+async function saveBlob<T>(scope: NovelScope, kind: string, value: T, expected?: NovelExpectedBaseline, assertCurrent?: NovelWriteGuard): Promise<NovelRecord<BlobManifest>> {
+  assertCurrent?.();
+  if (expected) {
+    const old = read(await loadNovelRecords(scope), kind);
+    assertCurrent?.();
+    if ((old?.revision ?? null) !== expected.revision) throw new Error("原著已由其他操作更新，本机填写和原版本已保留，请重新读取后核对。");
+  }
   const serialized = JSON.stringify(value), digest = await preparationHash(serialized);
+  assertCurrent?.();
   const parts: BlobManifest["parts"] = [];
   let text = "", cost = 0;
   async function flush() {
     if (!text) return;
     const key = `${kind}:${digest}:${parts.length}`, partHash = await preparationHash(text);
-    await put(scope, "blob-part", key, { text, digest: partHash });
+    assertCurrent?.();
+    await put(scope, "blob-part", key, { text, digest: partHash }, undefined, assertCurrent);
+    assertCurrent?.();
     parts.push({ key, digest: partHash }); text = ""; cost = 0;
   }
   const values: string[] = [];
@@ -43,7 +58,7 @@ async function saveBlob<T>(scope: NovelScope, kind: string, value: T): Promise<N
     values.push(point); cost += size;
   }
   text = values.join(""); await flush();
-  return put(scope, kind, "active", { version: 1, digest, parts });
+  return put(scope, kind, "active", { version: 1, digest, parts }, expected, assertCurrent);
 }
 async function loadBlob<T>(records: NovelRecord[], kind: string): Promise<T | null> {
   const manifest = read<BlobManifest>(records, kind)?.value;
@@ -64,6 +79,7 @@ async function sourceFrom(records: NovelRecord[]): Promise<NovelSource | null> {
   if (!source) return null;
   if (source.schemaVersion !== 1 || source.offsetUnit !== "unicode_scalar" || typeof source.rawText !== "string" || typeof source.normalizedText !== "string" || await preparationHash(source.rawText) !== source.rawHash || await preparationHash(source.normalizedText) !== source.normalizedHash) throw new Error("原著版本无法核对，请重新读取来源。");
   verifyNovelCoverage(source);
+  validateNovelImportOrigin(source.importOrigin, source.rawText, source.rawHash);
   return source;
 }
 async function requireCurrentSource(scope: NovelScope, source: NovelSource) {
@@ -108,17 +124,21 @@ export async function loadNovelWorkspace(scope: NovelScope): Promise<NovelWorksp
   const outlineHash = outline ? await hash(outline) : undefined;
   const jobs = (await loadNovelJobs(scope)).map(job => ({ key: job.key, runId: job.runId, state: job.state, stage: job.key.split(":")[0] }));
   const canonBasisRevisions = Object.fromEntries(records.filter(record => ["source", "canon", "canon-review"].includes(record.kind) && record.key === "active").map(record => [record.id, record.revision]));
-  return { source, settings, analyses, canon, canonReviewed, canonBasisRevisions, outline, episodes: await matchingEpisodes(records, outline, outlineHash), jobs };
+  const editBaseline = { sourceRevision: read(records, "source")?.revision ?? null, settingsRevision: read(records, "settings")?.revision ?? null };
+  return { source, settings, analyses, canon, canonReviewed, canonBasisRevisions, editBaseline, outline, episodes: await matchingEpisodes(records, outline, outlineHash), jobs };
 }
-export async function importNovelSource(scope: NovelScope, source: NovelSource): Promise<void> {
+export async function importNovelSource(scope: NovelScope, source: NovelSource, expected?: NovelExpectedBaseline, assertCurrent?: NovelWriteGuard): Promise<void> {
+  assertCurrent?.();
   // Re-validate local text/hash before making it an authoritative source.
   const parsed = await parseNovelSource(source.rawText, { fileName: source.fileName });
+  assertCurrent?.();
   if (parsed.rawHash !== source.rawHash || parsed.normalizedHash !== source.normalizedHash || source.normalizedText !== parsed.normalizedText || source.scalarLength !== parsed.scalarLength || source.rawByteLength !== parsed.rawByteLength || source.rawScalarLength !== parsed.rawScalarLength || source.normalizedByteLength !== parsed.normalizedByteLength || JSON.stringify(source.normalization) !== JSON.stringify(parsed.normalization)) throw new Error("来源与原始文件或规范化映射不一致，没有保存。");
   verifyNovelCoverage(source);
-  await saveBlob(scope, "source", source);
+  validateNovelImportOrigin(source.importOrigin, source.rawText, source.rawHash);
+  await saveBlob(scope, "source", source, expected, assertCurrent);
 }
 export const updateNovelSource = importNovelSource;
-export async function saveNovelSettings(scope: NovelScope, settings: NovelSettings): Promise<void> { await put(scope, "settings", "active", novelSettings(settings)); }
+export async function saveNovelSettings(scope: NovelScope, settings: NovelSettings, expected?: NovelExpectedBaseline): Promise<void> { await put(scope, "settings", "active", novelSettings(settings), expected); }
 
 async function checkedRun<T>(scope: NovelScope, stage: string, source: NovelSource, goal: string, parse: (text: string) => T | Promise<T>, signal: AbortSignal): Promise<{ value: T; runId: string }> {
   abort(signal); await requireCurrentSource(scope, source);

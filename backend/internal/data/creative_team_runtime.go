@@ -4,17 +4,24 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
+
 	"github.com/jackc/pgx/v5"
 	"orafo/internal/creativeteam"
 	"orafo/internal/domain"
+	"orafo/internal/drama"
 )
 
-// Current first-wave tasks are short-drama tasks. An unrelated draft recipe
-// cannot become their controller simply because it contains a matching role.
+// Standalone professional tasks require an explicitly enabled definition for
+// their exact persona. The original six tasks retain their short-drama recipe
+// and legacy behavior; no unrelated recipe can become their controller.
 func ResolveCreativeTeamRuntimeTx(ctx context.Context, tx pgx.Tx, workspace, roleID, taskType string) (creativeteam.RuntimeBinding, error) {
 	var out creativeteam.RuntimeBinding
 	if err := creativeTeamRuntimeLock(ctx, tx, workspace); err != nil {
 		return out, err
+	}
+	if strings.HasPrefix(taskType, "professional.") {
+		return resolveProfessionalRuntimeTx(ctx, tx, workspace, roleID, taskType)
 	}
 	ref, raw, present, enabled, err := creativeTeamActive(ctx, tx, workspace, creativeteam.RecipeKind, "short_drama")
 	if err != nil {
@@ -78,6 +85,33 @@ func ResolveCreativeTeamRuntimeTx(ctx context.Context, tx pgx.Tx, workspace, rol
 		return out, domain.E("conflict", err.Error())
 	}
 	return creativeteam.RuntimeBinding{DefinitionRef: ref, Definition: &def, MemberName: def.DisplayName}, nil
+}
+
+func resolveProfessionalRuntimeTx(ctx context.Context, tx pgx.Tx, workspace, roleID, taskType string) (creativeteam.RuntimeBinding, error) {
+	var out creativeteam.RuntimeBinding
+	task, err := drama.Task(taskType)
+	if err != nil || task.RoleID != roleID || taskType != "professional."+roleID {
+		return out, domain.E("conflict", "专业任务与注册岗位不匹配")
+	}
+	ref, raw, present, enabled, err := creativeTeamActive(ctx, tx, workspace, creativeteam.DefinitionKind, roleID)
+	if err != nil {
+		return out, err
+	}
+	if !present || !enabled {
+		return out, domain.E("conflict", "专业任务需要该岗位明确启用的专业定义")
+	}
+	var def creativeteam.Definition
+	if json.Unmarshal(raw, &def) != nil || def.PersonaID != roleID || def.RoleID == nil || *def.RoleID != roleID {
+		return out, creativeTeamRuntimeError()
+	}
+	if err = creativeteam.CheckTask(def, taskType); err != nil {
+		return out, domain.E("conflict", err.Error())
+	}
+	out = creativeteam.RuntimeBinding{DefinitionRef: ref, Definition: &def, MemberName: def.DisplayName}
+	if err = CheckCreativeTeamRuntimeEnabledTx(ctx, tx, workspace, roleID, out); err != nil {
+		return creativeteam.RuntimeBinding{}, err
+	}
+	return out, nil
 }
 
 // Admission compares the originally prepared binding with current preparation.

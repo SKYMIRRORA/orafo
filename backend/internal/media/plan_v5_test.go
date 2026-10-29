@@ -223,7 +223,12 @@ func motionV5Raw(t *testing.T, ctx context.Context, p domain.RenderPlanV5, resol
 	if e = os.WriteFile(file, []byte(script), 0600); e != nil {
 		t.Fatal(e)
 	}
-	args = append(args, "-filter_complex_script", file, "-map", "[vout]", "-frames:v", fmt.Sprint(p.Output.FrameCount), "-pix_fmt", "rgba", "-f", "rawvideo", "-")
+	filterFileArgs, filterFileErr := ffmpegFilterFileArgs(ctx, file)
+	if filterFileErr != nil {
+		t.Fatal(filterFileErr)
+	}
+	args = append(args, filterFileArgs...)
+	args = append(args, "-map", "[vout]", "-frames:v", fmt.Sprint(p.Output.FrameCount), "-pix_fmt", "rgba", "-f", "rawvideo", "-")
 	return parityCommand(t, ctx, env("ORAFO_FFMPEG", "ffmpeg"), args...)
 }
 

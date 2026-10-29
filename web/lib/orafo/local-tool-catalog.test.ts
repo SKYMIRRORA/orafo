@@ -3,7 +3,7 @@ import { connectionReceipts, getLocalTool, LOCAL_CONNECTION_TOOLS, LOCAL_TOOLS, 
 import { createProject } from "@/lib/studio";
 
 describe("local tool project preparation", () => {
-  it("gives every real tool and connection purpose tags without changing preparation availability", () => {
+  it("gives every real tool and connection purpose tags", () => {
     for (const tool of [...LOCAL_TOOLS, ...LOCAL_CONNECTION_TOOLS]) {
       expect(tool.tags?.length, tool.id).toBeGreaterThan(0);
       expect(new Set(tool.tags).size, tool.id).toBe(tool.tags?.length);
@@ -11,16 +11,17 @@ describe("local tool project preparation", () => {
     }
     expect(getLocalTool("video-smoothing")?.tags).toContain("视频处理");
     expect(getLocalTool("service-audio")?.tags).toContain("声音");
-    expect(LOCAL_TOOLS.filter(tool => !tool.disabledReason)).toHaveLength(8);
+    expect(LOCAL_TOOLS.filter(tool => !tool.disabledReason)).toHaveLength(12);
   });
 
-  it("retains all twelve tool identities while exposing only eight preparation flows", () => {
+  it("routes source-bound tools to dedicated forms instead of generic project preparation", () => {
     expect(new Set(LOCAL_TOOLS.map(tool => tool.id)).size).toBe(12);
-    expect(LOCAL_TOOLS.filter(tool => !tool.disabledReason)).toHaveLength(8);
+    expect(LOCAL_TOOLS.filter(tool => !tool.requiresDedicatedFlow)).toHaveLength(8);
     for (const id of ["video-smoothing", "video-upscaler", "characters", "ugc-lipsync"]) {
       const tool = getLocalTool(id)!;
-      expect(tool.disabledReason).toBeTruthy();
-      expect(() => localToolInput(tool, { title: "测试", prompt: "材料" })).toThrow(tool.disabledReason);
+      expect(tool.disabledReason).toBeUndefined();
+      expect(tool.requiresDedicatedFlow).toBe(true);
+      expect(() => localToolInput(tool, { title: "测试", prompt: "材料" })).toThrow("专用表单");
     }
     expect(getLocalTool("missing")).toBeUndefined();
   });
@@ -91,10 +92,17 @@ describe("local connection capability receipts", () => {
     expect(LOCAL_CONNECTION_TOOLS.filter(tool => tool.connectionKind === "本地引擎").map(tool => tool.id)).toEqual(["video-smoothing", "video-upscaler"]);
   });
 
-  it("keeps missing model receipts unknown and records only the known engine implementation gap", () => {
+  it("keeps missing model and engine receipts unknown", () => {
     expect(connectionReceipts()).toEqual(connectionReceipts([]));
-    expect(connectionReceipts().map(item => item.id)).toEqual(["video-smoothing", "video-upscaler"]);
-    expect(connectionReceipts().every(item => !item.available && item.reason.includes("专用接口"))).toBe(true);
+    expect(connectionReceipts()).toEqual([]);
+  });
+
+  it("uses only exact live processing receipts for ready and unavailable engines", () => {
+    const live = [
+      { id: "video-smoothing" as const, available: true, engine: "RIFE", reason: "ready" },
+      { id: "video-upscaler" as const, available: false, engine: "Real-ESRGAN", reason: "weights unavailable" },
+    ];
+    expect(connectionReceipts([], live)).toEqual(live);
   });
 
   it("maps each exact model capability and distinguishes configuration from actual model verification", () => {

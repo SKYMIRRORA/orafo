@@ -1,6 +1,6 @@
 import type { Project } from "@/lib/studio";
 import { parseFilmPlan, filmPlanBibleIssues, filmPlanRequirements, type FilmPlan, type FilmPlanRange } from "./film";
-import { filmPlanRanges, type FilmContinuityBoundary } from "./film-continuity";
+import { filmPlanRanges, parseFilmContinuity, type FilmContinuityBoundary, type FilmFrameState, type FilmShotContinuity } from "./film-continuity";
 import { filmPlanJobs, markFilmPlanApplied, type FilmPlanJournalContext, type FilmPlanJob } from "./film-plan-journal";
 import { fillFilmPlan, recoverFilmPlan, type FilmFillInput, type FilmFillOutcome } from "./film-run";
 
@@ -10,6 +10,38 @@ export function isLongFilm(project: Project) {
   return project.kind === "agent" && shots.length === 60 && shots.every(shot => shot.duration === 10);
 }
 export type LongFilmProgress = { completed: number; total: 10; pending?: FilmPlanJob; next?: FilmPlanRange };
+function boundarySource(design: FilmShotContinuity) {
+  const frame = (state: FilmFrameState) => ({
+    actors: state.actors.map(actor => ({ ...actor, heldFixtureIds: [...(actor.heldFixtureIds ?? [])].sort() })).sort((a, b) => a.actorId.localeCompare(b.actorId)),
+    fixtures: [...state.fixtures].sort((a, b) => a.fixtureId.localeCompare(b.fixtureId)),
+  });
+  // Camera and display text do not feed the next segment's continuity boundary.
+  // Their own image/video source-freshness gates still apply independently.
+  return JSON.stringify({ visualStyle: design.visualStyle, sceneId: design.sceneId,
+    startState: frame(design.startState), endState: frame(design.endState),
+    action: { actorId: design.action.actorId ?? null, verb: design.action.verb, target: design.action.target ?? null, hand: design.action.hand, phase: design.action.phase },
+    screenDirection: design.screenDirection, timeJump: design.timeJump, timeJumpReason: design.timeJumpReason ?? null });
+}
+function assertSavedSegmentContinuity(project: Project, job: FilmPlanJob, plan: FilmPlan): void {
+  const actorIds = new Map(plan.characters.map(card => [card.name, project.characters.filter(current => current.title === card.name)]));
+  const sceneIds = new Map(plan.scenes.map(card => [card.name, project.scenes.filter(current => current.title === card.name)]));
+  const sameIds = (actual: readonly string[] | undefined, expected: readonly string[]) => JSON.stringify([...(actual ?? [])].sort()) === JSON.stringify([...expected].sort());
+  for (const [index, row] of plan.shots.entries()) {
+    const changed = () => new Error(`第${job.range!.start + index + 1}镜的连续性状态、角色/场景关联或时长已变化；请先核对原方案，没有继续付费规划。`);
+    const actorId = (name: string) => { const cards = actorIds.get(name); if (cards?.length !== 1) throw changed(); return cards[0].id; };
+    const sceneId = (name: string) => { const cards = sceneIds.get(name); if (cards?.length !== 1) throw changed(); return cards[0].id; };
+    try {
+      const shot = project.shots.find(shot => shot.id === job.shotIds?.[index]), design = row.filmContinuity;
+      if (!shot || !design || shot.duration !== row.duration || !sameIds(shot.characters, (row.characters ?? []).map(actorId)) || !sameIds(shot.scenes, (row.scenes ?? []).map(sceneId))) throw changed();
+      const remap = (state: FilmFrameState) => ({ ...state, actors: state.actors.map(actor => ({ ...actor, actorId: actorId(actor.actorId) })) });
+      const expected: FilmShotContinuity = { ...design, sceneId: sceneId(design.sceneId), startState: remap(design.startState), endState: remap(design.endState),
+        action: { ...design.action, ...(design.action.actorId ? { actorId: actorId(design.action.actorId) } : {}),
+          ...(design.action.target?.kind === "actor" ? { target: { kind: "actor", id: actorId(design.action.target.id) } } : {}) } };
+      const actual = parseFilmContinuity(shot.filmContinuity, "shot");
+      if (actual.kind !== "shot" || boundarySource(actual) !== boundarySource(expected)) throw changed();
+    } catch { throw changed(); }
+  }
+}
 function savedSegmentDialogue(project: Project, job: FilmPlanJob, plan: FilmPlan): number {
   let count = 0;
   const requirements = filmPlanRequirements(project.prompt);
@@ -47,6 +79,7 @@ export function longFilmProgress(project: Project, jobs: readonly FilmPlanJob[])
     if (range.start !== index * 6 || range.count !== 6 || range.total !== 60 || range.seconds !== 10 || JSON.stringify(job.shotIds) !== JSON.stringify(originalIds.slice(range.start, range.start + 6)) || !job.plan) throw new Error("分段结果有缺口或镜头身份变化，请核对原方案。");
     if (index > 0 && (JSON.stringify(range.bible) !== JSON.stringify(bible) || JSON.stringify(range.previousState) !== JSON.stringify(previousState) || JSON.stringify(range.previousStates) !== JSON.stringify(previousStates))) throw new Error("分段设定或前段结束状态已改变，请核对原方案。");
     const plan = parseFilmPlan(JSON.stringify(job.plan), { count: 6, seconds: 10 }, range, filmPlanRequirements(project.prompt));
+    assertSavedSegmentContinuity(project, job, plan);
     priorDialogueCount += savedSegmentDialogue(project, job, plan);
     if (index === 0) {
       if (plan.schemaVersion !== 2 || plan.outline?.length !== 10 || !plan.visualStyle) throw new Error("第一段缺少整剧设定与十段大纲。");
@@ -80,6 +113,18 @@ export function longFilmProgress(project: Project, jobs: readonly FilmPlanJob[])
 
 /** Every segment is flushed before acknowledgement. Unknown work is only read by its original ID. */
 type LongFilmInput = FilmFillInput & { journal: NonNullable<FilmFillInput["journal"]>; persist: (project: Project) => Promise<void>; onSegment?: (completed: number) => void; recoveryOnly?: boolean };
+/** Share the same fresh boundary check with explicit long-film replacement flows. */
+export function createLongFilmFreshGuard(input: Pick<LongFilmInput, "project" | "latest" | "journal" | "branchId" | "assertFreshBeforeCreate">, range?: FilmPlanRange): NonNullable<FilmFillInput["assertFreshBeforeCreate"]> {
+  const ctx: FilmPlanJournalContext = { session: input.journal.session, projectId: input.project.id, branchId: input.branchId };
+  const initial = longFilmProgress(input.latest?.() ?? input.project, filmPlanJobs(ctx));
+  const expectedRange = initial.pending?.range ?? initial.next;
+  if (!expectedRange || range && JSON.stringify(range) !== JSON.stringify(expectedRange)) throw new Error("长片原分段范围已变化，没有发送新请求。");
+  return job => {
+    input.assertFreshBeforeCreate?.(job);
+    const fresh = longFilmProgress(input.latest?.() ?? input.project, filmPlanJobs(ctx));
+    if (JSON.stringify(fresh.pending?.range ?? fresh.next) !== JSON.stringify(expectedRange) || fresh.pending && fresh.pending.runId !== job?.runId) throw new Error("长片原分段边界或意图已变化，没有发送新请求。");
+  };
+}
 const active = new Map<string, Promise<FilmFillOutcome>>();
 export function fillLongFilm(input: LongFilmInput): Promise<FilmFillOutcome> {
   const key = `orafo:long-film:${input.journal.session.workspace.id}:${input.journal.session.user.id}:${input.project.id}:${input.branchId}`;
@@ -95,9 +140,11 @@ async function executeLongFilm(input: LongFilmInput): Promise<FilmFillOutcome> {
     const progress = longFilmProgress(current, filmPlanJobs(ctx));
     if (!progress.pending && !progress.next) return { ...outcome, project: current, notice: null };
     if (input.recoveryOnly && !progress.pending) return { ...outcome, project: current, notice: "没有待核对的原分段；未提交新方案。" };
-    outcome = progress.pending
+    const range = progress.pending?.range ?? progress.next;
+    const assertFreshBeforeCreate = createLongFilmFreshGuard({ ...input, project: current }, range);
+    outcome = progress.pending && (!progress.pending.localNotDispatched || input.recoveryOnly)
       ? await recoverFilmPlan({ ...input, project: current, session: input.journal.session, job: progress.pending })
-      : await fillFilmPlan({ ...input, project: current, range: progress.next });
+      : await fillFilmPlan({ ...input, project: current, range, assertFreshBeforeCreate });
     if (!outcome.runId || outcome.job?.state !== "ready" || outcome.notice || outcome.conflicts?.length) {
       if (outcome.wrote) await input.persist(outcome.project);
       return outcome;

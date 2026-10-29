@@ -163,6 +163,15 @@ func load() error {
 		}
 		state.taskSchemas[taskType] = inlined.(map[string]any)
 	}
+	if err := registerProfessionalTasks(compiler, &roles, &tasks, &ops); err != nil {
+		return err
+	}
+	if err := registerAgentMediaOperations(compiler, &ops); err != nil {
+		return err
+	}
+	if err := registerWritingPlanOperation(compiler, &ops); err != nil {
+		return err
+	}
 	var routes []struct {
 		Code       string `json:"code"`
 		FromRoleID string `json:"fromRoleId"`
@@ -186,6 +195,34 @@ func load() error {
 		h.Write([]byte{0})
 		h.Write(raw)
 		h.Write([]byte{0})
+	}
+	for _, name := range []string{"professional_catalog.json", "professional.schema.json"} {
+		raw, err := professionalFS.ReadFile(name)
+		if err != nil {
+			return err
+		}
+		h.Write([]byte(name))
+		h.Write([]byte{0})
+		h.Write(raw)
+		h.Write([]byte{0})
+	}
+	mediaRaw, err := json.Marshal(AgentMediaOperations())
+	if err != nil {
+		return err
+	}
+	h.Write([]byte("agent-media-operations-v1\x00"))
+	h.Write(mediaRaw)
+	h.Write([]byte{0})
+	for _, op := range ops {
+		if op.OperationID == WritingPlanReadOperation {
+			raw, err := json.Marshal(op)
+			if err != nil {
+				return err
+			}
+			h.Write([]byte("writing-plan-read-v1\x00"))
+			h.Write(raw)
+			h.Write([]byte{0})
+		}
 	}
 	state.catalog = CatalogSnapshot{Profile: Profile, Revision: 1, Digest: hex.EncodeToString(h.Sum(nil)), Roles: roles, Tasks: tasks, Operations: ops}
 	return nil
@@ -225,6 +262,8 @@ func Task(taskType string) (TaskDefinition, error) {
 	}
 	task.OperationIDs = append([]string{}, task.OperationIDs...)
 	task.ValidatorIDs = append([]string{}, task.ValidatorIDs...)
+	task.TargetKinds = append([]string{}, task.TargetKinds...)
+	task.RequiredInputs = append([]string{}, task.RequiredInputs...)
 	return task, nil
 }
 func OperationsForTask(taskType string) ([]OperationDefinition, error) {
@@ -236,7 +275,13 @@ func OperationsForTask(taskType string) ([]OperationDefinition, error) {
 	for _, id := range task.OperationIDs {
 		op, ok := state.ops[id]
 		if !ok || !op.Available {
+			if task.ExecutionKind == ProfessionalTextExecution {
+				return nil, invalid("DRAMA_TOOL_UNAVAILABLE", "required professional operation is not executable")
+			}
 			continue
+		}
+		if task.ExecutionKind == ProfessionalTextExecution && !AllowsOperation(taskType, id) {
+			return nil, invalid("DRAMA_TOOL_UNAVAILABLE", "required professional operation does not allow this role")
 		}
 		op.InputSchema, err = SchemaForOperation(id, "input")
 		if err != nil {

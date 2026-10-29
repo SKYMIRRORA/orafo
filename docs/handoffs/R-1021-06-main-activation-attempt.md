@@ -3,7 +3,7 @@
 本文件来源：R06已推送提交c4d0e0e912941c35b7eeece46d0eb5398a2b94f5，原历史回执按原时点保留。此后OS重启及R12单人恢复、新兼容候选见[当前批次](R-1021-04-12-compatible-release.md)；不以旧五PID和旧03:33快照当当前在线或静默证明。
 
 
-2026-10-21本机日期，以下运行时间为2026-10-22 UTC。本文件接续同一R06，记录当前结果、两次失败及第三次接入；原实现见[执行交接](R-1021-06-product-team-execution.md)，早期目标核查见[运行准备](R-1021-06-runtime-readiness.md)。历史快照不冒充当前状态，原件在本机忽略目录，不随Git同步。
+2026-10-21本机日期，以下运行时间为2026-10-22 UTC。本文件接续同一R06，记录当前结果、两次失败及第三次接入；原实现见[执行交接](R-1021-06-product-team-execution.md)，早期目标核查见[早期准备及后续状态](R-1021-06-main-activation.md)。历史快照不冒充当前状态，原件在本机忽略目录，不随Git同步。
 
 当前结论：固定版本主台接入、设置回读及电脑重启后的恢复已完成；一次获批M3在原529未知处保留，AI已关闭、日程false，execution配置保留true。真实商业自主改码/检查本次尚未进入，旧任务恢复另列未验。最新现场见末尾“电脑重启后恢复”；前文PID和维护状态只对应各自时点。
 
@@ -85,3 +85,11 @@
 ## 本次文档工作
 
 子代理只在原task树维护本轮21项文档/OpenWolf和features投影，业务源码、固定runtime229及服务不改；不新增模型、DB写入、测试或Git提交。root负责最终串行实页与费用回执、显式stage/commit/push。features生成检查与文档差异检查按本轮实际结果收口。
+
+## 2026-10-25 原529与账本只读复核
+
+R-1024-03根按原来源给定后缀/工作室定位，未另建任务。通过现存`orafo-v1-postgres-1`的`orafo/public`、强制`PGOPTIONS default_transaction_read_only=on`与显式`BEGIN READ ONLY`查询；helper调用3次actual exit0，只取已知Run/operation、错误code、固定结果键存在与原账本关联，不读prompt/render/request/供应商正文或凭据。没有启动API/worker、供应商查询/POST、迁移、结算、释放、取消、reconcile或refund。
+
+2026-10-25T13:07:40.754841Z，同工作室`48dfc4bb-9125-4c8f-be80-465fff13ea9d`、原报告`3b34c930-a5dc-4cb2-b278-cc74d2ff8e77`仍为4Run（3succeeded/1waiting_external）、6attempt（5succeeded/1unknown）、6hold（5settled/1held）、5provider_usage。已结算45，另预留32，不能合称最终费用77。原Run `1af9ef37-6a30-531b-8ef5-26d9cad0d68f` / operation同ID`-step-0001`仍waiting_external/unknown_outcome、`PROVIDER_HTTP_529`；结果没有text/providerJobID/providerRequestID键。原hold `5a2b988f-3c93-46b5-9f13-eae8dc4bb3b3`仍held、reserved32、settledNULL，该Run关联usage0。无reported用量不等于可确认供应商未计费，不能自动退款或重派。
+
+完整SQL/只读原件仅根独立树`.local/original-known-holds-models-20261025.sql/.log`（日志SHA256 `9a435cb3e672c45450bbc29cac853f62cfea4a01a2ebb781e5aeeb18566496ee`）及`.local/original-r06-report-known-metadata-20261025.sql/.log`（`35f8fb1e8779d6c2d313dccd5548535ebc0949d49ae797125d529dfc2b86b3ab`）。只记录原冻结现状，不证明真实自主改码/检查已发生或unknown已解决；仍无text job GET可凭原票据回取的实现证据。

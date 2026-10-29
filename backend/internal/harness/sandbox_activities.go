@@ -8,6 +8,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"image/png"
 	"orafo/internal/sandbox"
+	"reflect"
 	"time"
 )
 
@@ -198,6 +199,12 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 			return out, nil
 		}
 		req.Profile, req.Program, req.Outputs = sandbox.PythonProfile, program, append([]sandbox.PythonOutputSpec{}, run.SandboxInspection.Python.Outputs...)
+		req.ContextFiles, err = a.Repo.WorkspaceContextForRun(ctx, run)
+		if err != nil {
+			out.Outcome = "requires_input"
+			out.Reason = "SANDBOX_SOURCE_REVOKED: 原工作区文件无法核对，未执行"
+			return out, nil
+		}
 	}
 	for _, source := range run.SandboxInspection.Sources {
 		b, err := a.SandboxLoadAsset(ctx, run.Scope, source.AssetID)
@@ -242,6 +249,11 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 		return out, nil
 	}
 	if start {
+		if e = a.Repo.workspaceWriteFenceTx(ctx, tx, current); e != nil {
+			out.Outcome = "requires_input"
+			out.Reason = "WORKSPACE_LEASE_STALE: 原租约或版本已失效，未发送"
+			return out, nil
+		}
 		frozenProfile = configuredProfile
 		if run.SandboxInspection.Purpose == SandboxPythonPurpose && configuredProfile != run.SandboxInspection.Python.ProfileDigest {
 			out.Outcome = "requires_input"
@@ -260,6 +272,25 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 	}
 	var op sandbox.Operation
 	if start {
+		if e = a.guardMemberProvider(ctx, current); e != nil {
+			if err := a.Repo.suppressMemberSandboxSendBeforeStart(ctx, current, hash, frozenProfile); err != nil {
+				return out, err
+			}
+			out.Outcome = "requires_input"
+			out.Reason = "MEMBER_ACCESS_REVOKED: 成员权限或配置已变化，原检查编号保留且未发送"
+			return out, nil
+		}
+		if e = a.Repo.CheckCollaborationChildAdmission(ctx, current); e != nil {
+			// This activity uniquely changed count 0 -> 1 and has not called
+			// Start. Preserve that positive no-send fact, never infer it from
+			// a daemon 404 or reset a request whose network outcome is unknown.
+			if err := a.Repo.suppressSandboxSendBeforeStart(ctx, current, hash, frozenProfile); err != nil {
+				return out, err
+			}
+			out.Outcome = "requires_input"
+			out.Reason = "COLLABORATION_BARRIER: 原父任务已停止新执行，原操作编号保留"
+			return out, nil
+		}
 		op, e = client.Start(ctx, req)
 	} else {
 		op, e = client.Get(ctx, req.OperationID)
@@ -329,7 +360,53 @@ func (a *Activities) SandboxStep(ctx context.Context, id string) (StepResult, er
 	out.Outcome = "completed"
 	return out, nil
 }
+
+// Called only by the winning first-send activity, before invoking Client.Start.
+// The parent barrier locks before the child; the exact committed binding and
+// CAS prevent a different execution or a later observation from being reset.
+func (r *Repository) suppressSandboxSendBeforeStart(ctx context.Context, original Run, hash, profile string) error {
+	tx, err := r.Pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback(ctx)
+	var parentID string
+	if err = tx.QueryRow(ctx, `SELECT parent_run_id FROM collaboration_tool_admission_outbox WHERE child_run_id=$1`, original.ID).Scan(&parentID); err != nil {
+		return err
+	}
+	parent, err := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1`, parentID))
+	if err != nil {
+		return err
+	}
+	if !isCollaborationRun(parent) || !collaborationSameScope(parent.Scope, original.Scope) {
+		return sandboxError("COLLABORATION_CHILD_BINDING_INVALID", "原父子范围无法核对，保留发送承诺")
+	}
+	if _, err = lockProduction(ctx, tx, parent.ProductionDomain.InvocationID); err != nil {
+		return err
+	}
+	current, err := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, original.ID))
+	if err != nil {
+		return err
+	}
+	if current.PlanRevision != original.PlanRevision || current.Modality != original.Modality || current.Mode != original.Mode || !collaborationSameScope(current.Scope, original.Scope) || !reflect.DeepEqual(current.SandboxInspection, original.SandboxInspection) || current.SandboxInspection == nil {
+		return sandboxError("SANDBOX_REQUEST_CONFLICT", "原未发送检查绑定已变化")
+	}
+	changed, err := tx.Exec(ctx, `UPDATE sandbox_inspections SET dispatch_count=0,state='prepared',updated_at=now() WHERE run_id=$1 AND dispatch_count=1 AND state='committed' AND exec_hash=$2 AND profile_digest=$3`, original.ID, hash, profile)
+	if err != nil {
+		return err
+	}
+	if changed.RowsAffected() != 1 {
+		return sandboxError("SANDBOX_REQUEST_CONFLICT", "原发送承诺已变化，不能推断未发送")
+	}
+	if err = appendEvent(ctx, tx, original.ID, "sandbox.send_suppressed", map[string]any{"operationId": original.SandboxInspection.OperationID, "requestHash": hash, "profileDigest": profile, "parentRunId": parentID, "beforeStart": true, "certainty": "not_dispatched"}); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
 func (a *Activities) publishSandboxResult(ctx context.Context, run Run, op sandbox.Operation) error {
+	if err := a.guardMemberProvider(ctx, run); err != nil {
+		return err
+	}
 	tx, e := a.Repo.Pool.Begin(ctx)
 	if e != nil {
 		return e
@@ -341,6 +418,9 @@ func (a *Activities) publishSandboxResult(ctx context.Context, run Run, op sandb
 	}
 	if current.Control != "" || current.State != Running {
 		return sandboxError("CONTROL_PENDING", "原检查已停止新结果发布")
+	}
+	if e = a.Repo.workspaceWriteFenceTx(ctx, tx, current); e != nil {
+		return e
 	}
 	files := []struct {
 		slot, mime string

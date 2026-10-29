@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1026-05",
+    "R-1026-06"
+  ],
+  "refinementDate": "2026-10-27",
+  "selectedLayout": "original local gold membership card, smile avatar and separate credits/storage cards",
+  "baselineCommit": "2041f1a5f3b4b7ee8b3d8c606bda5ed28b358214",
+  "baselineFileCount": 677,
+  "untouchedBaselineFiles": 675,
+  "previousLiveRelease": "cdadaacee1b0acab8239a7416cfc40d5ba73a80128738cfad7d68efd38ec0c72",
+  "liveRelease": "2dda3fe3e1da1b06f7ff2577294d78e5203e9b556f0ad0fffd16536909fad5c1",
+  "patch": "R-1026-05-personal-menu-restore.patch",
+  "patchSHA256": "407cc522bf5490a3119cdd083ad44f7364f65dc847461dfa4dbdf9b53cc0f159",
+  "patchLineEndings": "LF",
+  "patchContext": 0,
+  "directApplyRequires": "--unidiff-zero against the exact reviewed normalized baseline; normal runtime delivery uses frontend:live CAS with fresh original bytes",
+  "files": [
+    {
+      "path": "web/components/personal-center.tsx",
+      "oldSHA256": "5a05bf10ce801129e8221985bce75122dfae42fd4b7c6fc5ee912ce20993bacb",
+      "newSHA256": "7b7211b9579d6350cad5863ba584265bffb61c9acb70ad761b48e271fa5a2890"
+    },
+    {
+      "path": "web/components/personal-center.css",
+      "oldSHA256": "fb9e8d2b24d64bf39869ea31ada7f68346761a9bb72274610fa822b5e190af4e",
+      "newSHA256": "27f52e1277086ec7fa3157dff13cec9ea5eb952fcb59d4042f4921c67fb9474f"
+    }
+  ]
+}

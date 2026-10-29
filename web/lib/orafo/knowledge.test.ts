@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHttp, OrafoApiError } from './http';
-import { createKnowledgeClient, effectiveMemeStatus, filterKnowledgeMemes, isCertainKnowledgeRejection, knowledgeContentMatches, knowledgeMemeSelection, knowledgeSingleLineList, mergeKnowledgeCatalog, parseKnowledgeSingleLineList, safeKnowledgeSourceUrl, validateKnowledgeInput, type KnowledgeMeme, type MemeImport } from './knowledge';
+import { createKnowledgeClient, effectiveMemeStatus, filterKnowledgeMemes, isCertainKnowledgeRejection, knowledgeContentMatches, knowledgeMemeSelection, knowledgeMemeModelSelection, knowledgeSingleLineList, mergeKnowledgeCatalog, parseKnowledgeSingleLineList, safeKnowledgeSourceUrl, validateKnowledgeInput, type KnowledgeMeme, type MemeImport } from './knowledge';
 
 const now = Date.parse('2026-10-18T12:00:00Z');
 const meme: KnowledgeMeme = { id: 'meme-1', title: '职场误会', summary: '上司和新人都理解错了任务', status: 'verified', observedAt: '2026-10-17T10:00:00Z', expiresAt: '2026-10-25T10:00:00Z', revision: 2, tags: ['职场'], mechanism: '信息差', characters: ['新人'], uses: ['让误解推动行动'], pitfalls: ['避免重复台词'], sources: [{ title: '原始出处', url: 'https://example.com/source' }] };
@@ -57,6 +57,22 @@ describe('knowledge freshness and creative selection', () => {
  it('accepts normal source links and rejects executable or credential-bearing URLs', () => {
   expect(safeKnowledgeSourceUrl('https://example.com/story')).toBe('https://example.com/story');
   for (const value of ['javascript:alert(1)', 'data:text/html,a', 'https://user:secret@example.com/', '/relative']) expect(safeKnowledgeSourceUrl(value)).toBeUndefined();
+ });
+ it('keeps readable inspiration separate from verified, currently permitted model input', () => {
+  const allowed: KnowledgeMeme = { ...meme, modelInputPermission: { status: 'allowed', revision: 1, validUntil: '2026-10-19T12:00:00Z' } };
+  expect(knowledgeMemeModelSelection(allowed, now)).toEqual(knowledgeMemeSelection(allowed, now));
+  for (const item of [meme, { ...allowed, status: 'candidate' as const }, { ...allowed, status: 'archived' as const }, { ...allowed, modelInputPermission: { ...allowed.modelInputPermission!, status: 'revoked' as const } }, { ...allowed, modelInputPermission: { ...allowed.modelInputPermission!, status: 'unknown' as const } }]) {
+   expect(knowledgeMemeModelSelection(item, now)).toBeNull();
+  }
+  expect(knowledgeMemeSelection(meme, now)).not.toBeNull();
+  expect(knowledgeMemeSelection({ ...meme, status: 'candidate' }, now)).not.toBeNull();
+ });
+ it('rechecks both knowledge and permission deadlines, including exact expiry and invalid or missing dates', () => {
+  const permission = { status: 'allowed' as const, revision: 1, validUntil: new Date(now + 1).toISOString() };
+  expect(knowledgeMemeModelSelection({ ...meme, modelInputPermission: permission }, now)).not.toBeNull();
+  expect(knowledgeMemeModelSelection({ ...meme, modelInputPermission: permission }, now + 1)).toBeNull();
+  for (const validUntil of [undefined, null, 'bad', new Date(now).toISOString()]) expect(knowledgeMemeModelSelection({ ...meme, modelInputPermission: { ...permission, validUntil } }, now)).toBeNull();
+  expect(knowledgeMemeModelSelection({ ...meme, expiresAt: new Date(now).toISOString(), modelInputPermission: permission }, now)).toBeNull();
  });
  it('sends an authenticated refresh exactly once after an ambiguous network error', async () => {
   const sent: { url: string; init: RequestInit }[] = [];

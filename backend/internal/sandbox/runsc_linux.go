@@ -141,6 +141,11 @@ func (d *RunscDriver) Execute(ctx context.Context, r Request) (out Operation, er
 	if e = os.Mkdir(input, 0755); e != nil {
 		return out, e
 	}
+	// The daemon may inherit a private umask from credential preparation.
+	// Only this newly created guest input tree is traversable by uid 65532.
+	if e = os.Chmod(input, 0755); e != nil {
+		return out, e
+	}
 	if e = os.Mkdir(output, 0777); e != nil {
 		return out, e
 	}
@@ -151,21 +156,36 @@ func (d *RunscDriver) Execute(ctx context.Context, r Request) (out Operation, er
 	m := wireManifest{SchemaVersion: 1, Files: []wireInput{}}
 	for i, f := range r.Manifest.Files {
 		name := fmt.Sprintf("asset-%02d", i)
-		if e = os.WriteFile(filepath.Join(input, name), f.Data, 0444); e != nil {
+		if e = writeGuestInput(filepath.Join(input, name), f.Data); e != nil {
 			return out, e
 		}
 		m.Files = append(m.Files, wireInput{AssetID: f.AssetID, SHA256: f.SHA256, MediaType: f.MediaType, Bytes: len(f.Data), Path: "/input/" + name})
 	}
+	if len(r.ContextFiles) > 0 {
+		if e = os.Mkdir(filepath.Join(input, "workspace"), 0755); e != nil {
+			return out, e
+		}
+		if e = os.Chmod(filepath.Join(input, "workspace"), 0755); e != nil {
+			return out, e
+		}
+		for _, f := range r.ContextFiles {
+			name, _ := PythonOutputFilename(PythonOutputSpec{Slot: f.Slot, MediaType: f.MediaType})
+			if e = writeGuestInput(filepath.Join(input, "workspace", name), f.Data); e != nil {
+				return out, e
+			}
+			m.ContextFiles = append(m.ContextFiles, wireContextInput{Slot: f.Slot, MediaType: f.MediaType, SHA256: f.SHA256, Bytes: len(f.Data), Path: "/input/workspace/" + name})
+		}
+	}
 	b, _ := json.Marshal(m)
-	if e = os.WriteFile(filepath.Join(input, "manifest.json"), b, 0444); e != nil {
+	if e = writeGuestInput(filepath.Join(input, "manifest.json"), b); e != nil {
 		return out, e
 	}
 	if r.Profile == PythonProfile {
-		if e = os.WriteFile(filepath.Join(input, "program.py"), []byte(r.Program.Code), 0444); e != nil {
+		if e = writeGuestInput(filepath.Join(input, "program.py"), []byte(r.Program.Code)); e != nil {
 			return out, e
 		}
 		b, _ = json.Marshal(pythonGuestPlan{CodeSHA256: r.Program.SHA256, Outputs: r.Outputs})
-		if e = os.WriteFile(filepath.Join(input, "python.json"), b, 0444); e != nil {
+		if e = writeGuestInput(filepath.Join(input, "python.json"), b); e != nil {
 			return out, e
 		}
 	}
@@ -310,6 +330,20 @@ func (d *RunscDriver) Execute(ctx context.Context, r Request) (out Operation, er
 	return out, nil
 }
 
+// Set permissions on the opened, exclusively created file; changing the
+// process umask would race unrelated private credential and journal writes.
+func writeGuestInput(path string, data []byte) error {
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	if _, err = file.Write(data); err != nil {
+		return err
+	}
+	return file.Chmod(0444)
+}
+
 func RunWatchdog(c DriverConfig, id string, deadline int64, parentPID int) error {
 	if !ValidateID(id) || deadline < time.Now().Add(-10*time.Second).Unix() || deadline > time.Now().Add(130*time.Second).Unix() || parentPID < 1 {
 		return failure("input_invalid")
@@ -323,6 +357,7 @@ func RunWatchdog(c DriverConfig, id string, deadline int64, parentPID int) error
 		if _, e := os.Stat(done); e == nil {
 			return nil
 		}
+
 		if time.Now().Unix() >= deadline || syscall.Kill(parentPID, 0) != nil {
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			e := d.Stop(ctx, id)

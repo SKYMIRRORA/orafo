@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useDraftPosition } from '@/lib/orafo/use-draft-position';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/components/canvas/conversation-draft-status';
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
 import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
@@ -6,6 +7,8 @@ import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
 import { turnMemoryNote } from '@/lib/orafo/personal-archive';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
+import { MemberConversationScope, type MemberScopeState } from '@/lib/orafo/member-conversation-scope';
+import MemberTargetPicker from './member-target-picker';
 import { XiaopaiAvatar } from './xiaopai-avatar';
 import { SandboxInspection } from './sandbox-inspection';
 import './personal-agent-workspace.css';
@@ -13,9 +16,12 @@ import { ResourceTags } from '../resource-tags';
 
 export type PersonalAgentWorkspaceProps = {
   controller: PersonalAgentRuntimeController; projects: { id: string; title: string }[];
+  projectsReady?: boolean;
   namespace?: string | null;
   inspectionRequest?: number;
   name?: string;
+  member?: { personaId: string; title: string };
+  sendingUnavailable?: boolean;
   context?: PersonalRuntimeScope; compact?: boolean;
   beforeSend?: (scope?: PersonalRuntimeScope) => Promise<void>;
   onMemoryIntent?: (text: string, scope?: PersonalRuntimeScope) => boolean;
@@ -107,9 +113,9 @@ function WorkSheetNote({ text }: { text: string }) {
   </section>;
 }
 
-function Turn({ turn, controller, projects, taskView, onOpenProject }: {
+function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
   turn: PersonalTurn; controller: PersonalAgentRuntimeController; projects: { id: string; title: string }[];
-  taskView: boolean; onOpenProject?: (projectId: string) => void;
+  taskView: boolean; onOpenProject?: (projectId: string) => void; member?: PersonalAgentWorkspaceProps['member'];
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const projectId = turn.run.personalAgent?.projectId || turn.run.scope.projectId;
@@ -120,9 +126,10 @@ function Turn({ turn, controller, projects, taskView, onOpenProject }: {
   return <article className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
     <div className="paw-turn-meta"><span>{projectTitle}{turn.run.personalAgent?.targetObjectId || turn.run.scope.objectIds?.length ? ' · 指定对象' : ''}</span><time dateTime={turn.createdAt}>{time(turn.createdAt)}</time></div>
     <div className="paw-user-message">{turn.text}</div>
-    <WorkSheetNote text={turn.text} />
+    {!member && <WorkSheetNote text={turn.text} />}
     <div className="paw-reply">
       <div className="paw-task-status" role={active ? 'status' : undefined}>{active ? <LoaderCircle className="paw-spin" size={14} /> : (delivered?.deliveryState === 'candidate_ready' || !delivered && turn.run.state === 'succeeded') ? <Check size={14} /> : <span className="paw-state-dot" />}<span>{statusLabel}</span>{turn.run.step ? <small>执行步骤 {turn.run.step}</small> : null}</div>
+      {member && turn.run.personalAgent?.memberDefinitionRef && <p className="paw-subtle">本轮使用配置 v{turn.run.personalAgent.memberDefinitionRef.revision}{turn.run.personalAgent.memberPolicy ? `，最多 ${turn.run.personalAgent.memberPolicy.maxSteps} 步` : ''}。</p>}
       {turn.run.result?.text && <p className="paw-reply-text">{turn.run.result.text}</p>}
       {!turn.run.result?.text && ['queued', 'running'].includes(turn.run.state) && <p className="paw-subtle">正在整理上下文并处理请求，离开页面后仍可回来看进度。</p>}
       {turn.run.state === 'waiting_external' && <p className="paw-subtle">请求已发出，结果尚未核实。先查询原运行。</p>}
@@ -137,7 +144,9 @@ function Turn({ turn, controller, projects, taskView, onOpenProject }: {
   </article>;
 }
 
-export function PersonalAgentWorkspace({ controller, projects, namespace = null, inspectionRequest = 0, name = '小拍', context, compact = false, beforeSend, onMemoryIntent, draft, onDraftChange, draftStatus, onDraftSubmit, onExpand, onOpenProject, onClose, onSettings }: PersonalAgentWorkspaceProps) {
+export function PersonalAgentWorkspace({ controller, projects, projectsReady = true, namespace = null, inspectionRequest = 0, name = '小拍', member, sendingUnavailable = false, context, compact = false, beforeSend, onMemoryIntent, draft, onDraftChange, draftStatus, onDraftSubmit, onExpand, onOpenProject, onClose, onSettings }: PersonalAgentWorkspaceProps) {
+  const root=useRef<HTMLElement>(null);
+  const positionError=useDraftPosition([namespace||'inactive','personal',controller.currentConversationId||'new'],root,!!namespace&&!controller.loading);
   const [tab, setTab] = useState<'chat' | 'tasks'>('chat');
   const [inspectionOpen, setInspectionOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(() => !compact && typeof window !== 'undefined' && window.innerWidth > 760);
@@ -151,9 +160,23 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
     if (onDraftChange) onDraftChange(next); else setLocalInput(next);
   };
   const [chosenScope, setChosenScope] = useState<PersonalRuntimeScope | undefined>(() => context ? { ...context } : undefined);
+  const memberScope = useRef<MemberConversationScope | null>(null);
+  if (!memberScope.current && member) memberScope.current = new MemberConversationScope(member.personaId);
+  const [memberRange, setMemberRange] = useState<MemberScopeState>({ conversationId: null, ready: !member });
+  const [memberTargetError, setMemberTargetError] = useState<string | null>(null);
+  const chooseScope = (scope?: PersonalRuntimeScope) => {
+    setChosenScope(scope); setMemberTargetError(null);
+    if (member && memberScope.current) setMemberRange(memberScope.current.choose(controller.currentConversationId, scope));
+  };
+  useEffect(() => {
+    if (!member || !memberScope.current) return;
+    const next = memberScope.current.restore({ conversationId: controller.currentConversationId, detail: controller.detail, loading: controller.loading, working: controller.working, projectsReady, projectIds: projects.map(project => project.id) });
+    setMemberRange(next);
+    setChosenScope(previous => previous?.projectId === next.scope?.projectId && previous?.branchId === next.scope?.branchId && previous?.targetObjectId === next.scope?.targetObjectId ? previous : next.scope);
+  }, [member?.personaId, controller.currentConversationId, controller.detail, controller.loading, controller.working, projects, projectsReady]);
   useEffect(() => { if (inspectionRequest > 0) { setTab('tasks'); setInspectionOpen(true); if (context) setChosenScope({ ...context }); } }, [inspectionRequest]);
   useEffect(() => {
-    if (!namespace) return;
+    if (!namespace || member) return;
     try {
       const saved = JSON.parse(localStorage.getItem(`orafo:inspection-view:v1:${namespace}`) || 'null');
       if (saved && projects.some(project => project.id === saved.projectId)) {
@@ -161,7 +184,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
         if (saved.open) { setTab('tasks'); setInspectionOpen(true); }
       }
     } catch { /* Server history can still be opened by selecting its project. */ }
-  }, [namespace]);
+  }, [namespace, member?.personaId]);
   useEffect(() => {
     if (!namespace || !chosenScope?.projectId || !inspectionOpen) return;
     try { localStorage.setItem(`orafo:inspection-view:v1:${namespace}`, JSON.stringify({ projectId: chosenScope.projectId, branchId: chosenScope.branchId, open: tab === 'tasks' })); } catch { /* View preferences are optional. */ }
@@ -169,7 +192,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
   const scopeId = chosenScope?.projectId ?? '';
   const [preparing, setPreparing] = useState(false);
   const preparingRef = useRef(false);
-  const [useMemories, setUseMemories] = useState(true);
+  const [useMemories, setUseMemories] = useState(!member);
   const [localNotice, setLocalNotice] = useState('');
   const scroll = useRef<HTMLDivElement>(null);
   const viewedConversation = useRef<string | undefined>(undefined);
@@ -180,10 +203,11 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
   const turns = controller.detail?.turns ?? [];
   const active = turns.some(personalTurnActive);
   const unknown = controller.unknownSubmission?.conversationId === controller.currentConversationId;
-  const disabled = preparing || controller.working || controller.loading || controller.accessRevoked || active || unknown || controller.pendingRunIds.length > 0 || !!draftStatus?.server && !draftStatus.server.canSubmit;
+  const memberRangeUnresolved = !!member && (!memberRange.ready || memberRange.conversationId !== controller.currentConversationId || !!memberRange.error);
+  const disabled = sendingUnavailable || memberRangeUnresolved || !!memberTargetError || preparing || controller.working || controller.loading || controller.accessRevoked || active || unknown || controller.pendingRunIds.length > 0 || !!draftStatus?.server && !draftStatus.server.canSubmit;
   const reread = () => { void (controller.accessRevoked ? controller.initialize() : controller.refresh()); };
   const currentTitle = controller.detail?.conversation.title || '新的对话';
-  const histories = controller.conversations.filter(row => !search.trim() || row.title.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const histories = controller.conversations;
   useLayoutEffect(() => {
     const anchor = olderReadAnchor.current, element = scroll.current;
     if (!anchor || !element) return;
@@ -219,7 +243,7 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
     if (onMemoryIntent?.(text, scope)) return;
     followLatest.current = true;
     preparingRef.current = true; setPreparing(true);
-    try { const acknowledge = onDraftSubmit?.(text); await controller.send({ text, scope, useMemories }, () => beforeSend?.(scope) ?? Promise.resolve()); if (acknowledge) acknowledge(); else setInput(value => value.trim() === text ? '' : value); }
+    try { const acknowledge = onDraftSubmit?.(text); await controller.send({ text, scope, useMemories: !member && useMemories }, () => beforeSend?.(scope) ?? Promise.resolve()); if (acknowledge) acknowledge(); else setInput(value => value.trim() === text ? '' : value); }
     catch { setLocalNotice('请求内容已保留。请查看上方状态，再决定下一步。'); }
     finally { preparingRef.current = false; setPreparing(false); }
   };
@@ -228,36 +252,41 @@ export function PersonalAgentWorkspace({ controller, projects, namespace = null,
     try { await controller.newConversation(); setHistoryOpen(false); setTab('chat'); field.current?.focus(); }
     catch { /* The shared controller presents the verified failure. */ }
   };
-  return <section className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}`} aria-label="小拍个人智能体工作区" onKeyDown={event => event.stopPropagation()}>
-    {!compact && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
-    <header className="paw-header"><div className="paw-identity"><XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} /><div><strong>{name}</strong><small>一起把想法做成作品</small></div></div><div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话历史' : '打开对话历史'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label="新建个人对话" title="新建对话" disabled={controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label="打开个人智能体工作区" title="打开完整工作区" onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
+  return <section ref={root} className={`personal-agent-workspace${compact ? ' is-compact' : ''}${historyOpen ? ' is-history-open' : ''}${member ? ' is-member-agent' : ''}`} data-view={tab} aria-label={member ? `${name}的对话工作区` : '小拍个人智能体工作区'} onKeyDown={event => event.stopPropagation()}>
+    {positionError&&<p role="alert">{positionError}</p>}
+    {!compact && !member && <div style={{ padding: '12px 16px 0' }}><ResourceTags tags={['自由讨论', '个人记忆', '图像提案']} /></div>}
+    <header className="paw-header"><div className="paw-identity">{member ? <span className="paw-member-avatar" aria-hidden="true">{name.slice(0, 2)}</span> : <XiaopaiAvatar size={32} state={active ? 'working' : unknown ? 'attention' : 'idle'} />}<div><strong>{name}</strong><small>{member ? member.title : '一起把想法做成作品'}</small></div></div><div className="paw-header-actions"><button type="button" aria-label={historyOpen ? '关闭对话历史' : '打开对话历史'} aria-expanded={historyOpen} onClick={() => setHistoryOpen(value => !value)}><History size={17} /></button><button type="button" aria-label={member ? '新建成员对话' : '新建个人对话'} title="新建对话" disabled={sendingUnavailable || controller.working || controller.loading || preparing} onClick={() => void newConversation()}><Plus size={18} /></button>{onSettings && !(compact && onExpand) && <button type="button" aria-label="个人资料与记忆" onClick={onSettings}><Brain size={17} /></button>}{compact && onExpand && <button type="button" aria-label="打开个人智能体工作区" title="打开完整工作区" onClick={onExpand}><Expand size={17} /></button>}{onClose && <button type="button" aria-label="收起个人智能体" onClick={onClose}><X size={17} /></button>}</div></header>
     <div className="paw-body">
-      <aside className="paw-history" aria-label="个人对话历史">
+      <aside className="paw-history" aria-label={member ? `${name}的对话历史` : '个人对话历史'}>
         <div className="paw-history-title"><strong>对话历史</strong><button type="button" className="paw-history-back" onClick={() => setHistoryOpen(false)}><ChevronLeft size={15} />返回</button></div>
-        <input type="search" aria-label="筛选已载入的对话标题" placeholder="筛选已载入标题" value={search} onChange={event => setSearch(event.target.value)} />
-        <p className="paw-subtle">仅筛选已载入的对话标题</p>
+        <form className="paw-history-search" onSubmit={event => { event.preventDefault(); event.stopPropagation(); if (!controller.loading && !controller.accessRevoked) void controller.searchConversations(search); }}><input type="search" disabled={controller.loading || controller.accessRevoked} aria-label={member ? '搜索成员对话全文' : '搜索个人对话全文'} placeholder="搜索原话与已保存回复" value={search} onChange={event => setSearch(event.target.value)} /><button type="submit" disabled={controller.loading || controller.accessRevoked}>搜索</button>{(search || controller.conversationQuery) && <button type="button" disabled={controller.loading || controller.accessRevoked} onClick={() => { setSearch(''); void controller.searchConversations(''); }}>清除</button>}</form>
+        <p className="paw-subtle">{controller.conversationQuery !== controller.conversationResultQuery ? controller.loadingConversations ? '正在核对新的搜索条件，下方暂保留上次列表。' : '本次搜索未完成，下方保留上次列表。' : controller.conversationResultQuery ? `当前全文搜索：${controller.conversationResultQuery} · 仅本人可读历史` : '搜索本人可读历史的原话和已保存回复，最多 200 字。'}</p>
         {controller.conversationsError && <div role="alert" className="paw-error"><p>{controller.conversationsError}</p><button type="button" disabled={controller.loadingConversations} onClick={() => void controller.refreshConversations()}>重新读取对话列表</button></div>}
+        {controller.accessRevoked && <p className="paw-subtle" role="alert">历史权限已失效。返回原对话，恢复登录或权限并重新读取后再搜索。</p>}
         <nav>
           {controller.unresolvedSubmissions.filter(pending => !controller.conversations.some(row => row.id === pending.conversationId)).map(pending => <button key={pending.conversationId} type="button" disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); void controller.openConversation(pending.conversationId); }}><span>待核对的原请求</span><small>接收结果尚未核实</small></button>)}
-          {histories.length ? histories.map(row => <button type="button" key={row.id} className={row.id === controller.currentConversationId ? 'is-current' : ''} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : <p className="paw-subtle">{search ? '已载入的对话中没有匹配标题。' : controller.loading || controller.loadingConversations ? '正在读取…' : '你的对话会保存在这里。'}</p>}
+          {histories.length ? histories.map(row => <button type="button" key={row.id} className={row.id === controller.currentConversationId ? 'is-current' : ''} disabled={controller.working || preparing} onClick={() => { setHistoryOpen(false); setLocalNotice(''); void controller.openConversation(row.id); }}><span>{row.title || '未命名对话'}</span><small>{controller.unresolvedSubmissions.some(pending => pending.conversationId === row.id) ? '有请求待核对' : time(row.updatedAt)}</small></button>) : !controller.conversationsError && !controller.accessRevoked && <p className="paw-subtle">{controller.loading || controller.loadingConversations ? '正在读取…' : controller.conversationResultQuery ? '可读历史中没有找到匹配文字。' : '你的对话会保存在这里。'}</p>}
           {controller.nextConversationsCursor && !controller.conversationsCursorExpired && <button type="button" disabled={controller.loadingMoreConversations || controller.loadingConversations} onClick={() => void controller.loadMoreConversations()}><span>{controller.loadingMoreConversations ? '正在读取更多对话…' : '加载更多对话'}</span></button>}
         </nav>
       </aside>
-      <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" aria-label="个人智能体视图"><button id={`paw-chat-${compact ? 'compact' : 'full'}`} type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button type="button" role="tab" aria-selected={tab === 'tasks'} onClick={() => setTab('tasks')}><Workflow size={14} />任务{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
-        <div ref={scroll} className="paw-thread" role="tabpanel" aria-label={tab === 'chat' ? '个人对话' : '原任务进度'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
+      <main className="paw-main"><div className="paw-toolbar"><div className="paw-tabs" role="tablist" aria-label={member ? '成员智能体视图' : '个人智能体视图'}><button id={`paw-chat-${compact ? 'compact' : 'full'}`} type="button" role="tab" aria-selected={tab === 'chat'} onClick={() => setTab('chat')}><MessageSquare size={14} />对话</button><button type="button" role="tab" aria-selected={tab === 'tasks'} onClick={() => setTab('tasks')}><Workflow size={14} />任务{active && <i />}</button></div><button type="button" className="paw-refresh" aria-label="检查项目素材" title="检查项目素材" onClick={() => { setTab('tasks'); setInspectionOpen(true); }}><FileCheck2 size={16} /></button><button className="paw-refresh" type="button" aria-label="重新读取原对话与运行" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw className={controller.refreshing ? 'paw-spin' : ''} size={14} /></button></div>
+        <div data-draft-scroll="personal-thread" data-draft-scroll-basis={controller.detail?.turns.map(turn=>turn.id).join(",")} ref={scroll} className="paw-thread" role="tabpanel" aria-label={tab === 'chat' ? member ? '成员对话' : '个人对话' : '原任务进度'} onScroll={event => { const element = event.currentTarget; followLatest.current = tab === 'tasks' ? element.scrollTop < 200 : element.scrollHeight - element.scrollTop - element.clientHeight < 200; }}>
           {!compact && <h2 className="paw-conversation-title">{currentTitle}</h2>}
           {controller.olderTurnsError && <div role="alert" className="paw-error"><p>{controller.olderTurnsError}</p><button type="button" disabled={controller.refreshing} onClick={() => void controller.refresh()}>重新读取历史范围</button></div>}
           {controller.olderTurnsCursor && !controller.turnsCursorExpired && <div className="paw-run-actions"><button type="button" disabled={controller.loadingOlderTurns || controller.loading} onClick={loadOlder}>{controller.loadingOlderTurns ? '正在读取更早记录…' : '查看更早记录'}</button></div>}
-          {tab === 'tasks' && <SandboxInspection key={`${namespace}:${chosenScope?.projectId ?? ''}:${chosenScope?.branchId ?? ''}`} namespace={namespace} scope={chosenScope} projectTitle={projects.find(project => project.id === scopeId)?.title} open={inspectionOpen} onToggle={() => setInspectionOpen(value => !value)} beforePrepare={beforeSend} />}
+          {tab === 'tasks' && <SandboxInspection draftScope={['personal-task', controller.currentConversationId ?? 'new', chosenScope?.targetObjectId ?? 'project']} key={`${namespace}:${chosenScope?.projectId ?? ''}:${chosenScope?.branchId ?? ''}`} namespace={namespace} scope={chosenScope} projectTitle={projects.find(project => project.id === scopeId)?.title} open={inspectionOpen} onToggle={() => setInspectionOpen(value => !value)} beforePrepare={beforeSend} />}
           {controller.error && <div role="alert" className="paw-error"><p>{controller.error}</p><button type="button" disabled={controller.refreshing || controller.loading} onClick={reread}><RefreshCw size={13} />{controller.accessRevoked ? '登录后重新读取' : unknown ? '核对原请求' : '重新读取'}</button></div>}
           {unknown && !controller.error && <div role="status" className="paw-error"><p>上一次请求的接收结果还需核对。原编号已保留。</p><button type="button" onClick={() => void controller.refresh()}>核对原请求</button></div>}
-          {controller.loading && !turns.length ? <div className="paw-loading" role="status"><LoaderCircle className="paw-spin" size={18} />正在读取对话</div> : turns.length ? (tab === 'tasks' ? [...turns].reverse() : turns).map(row => <Turn key={row.id} turn={row} controller={controller} projects={projects} taskView={tab === 'tasks'} onOpenProject={onOpenProject} />) : <div className="paw-welcome"><XiaopaiAvatar size={56} state="idle" /><h3>从一个想法开始。</h3><p>聊聊创作方向，或选一个项目一起推进。对话与执行进度会保存在这里。</p><div><button type="button" disabled={disabled} onClick={() => { setInput('帮我梳理一个创作想法，先和我讨论。'); field.current?.focus(); }}>一起理清想法</button><button type="button" disabled={disabled} onClick={() => { setInput('先看看当前项目，告诉我下一步可以做什么。'); field.current?.focus(); }}>看看下一步</button></div></div>}
+          {controller.loading && !turns.length ? <div className="paw-loading" role="status"><LoaderCircle className="paw-spin" size={18} />正在读取对话</div> : turns.length ? (tab === 'tasks' ? [...turns].reverse() : turns).map(row => <Turn key={row.id} turn={row} controller={controller} projects={projects} taskView={tab === 'tasks'} member={member} onOpenProject={onOpenProject} />) : <div className="paw-welcome">{member ? <span className="paw-member-avatar is-large" aria-hidden="true">{name.slice(0, 2)}</span> : <XiaopaiAvatar size={56} state="idle" />}<h3>{member ? `和${name}一起推进创作` : '从一个想法开始。'}</h3><p>{member ? '说明目标，选择项目。成员会根据已启用的提示词和工具逐步处理，并保留每轮对话与执行经过。' : '聊聊创作方向，或选一个项目一起推进。对话与执行进度会保存在这里。'}</p><div><button type="button" disabled={disabled} onClick={() => { setInput('帮我梳理一个创作想法，先和我讨论。'); field.current?.focus(); }}>一起理清想法</button><button type="button" disabled={disabled} onClick={() => { setInput('先看看当前项目，告诉我下一步可以做什么。'); field.current?.focus(); }}>看看下一步</button></div></div>}
         </div>
         <form className="paw-compose" onSubmit={event => { event.preventDefault(); void send(); }}>
-          <div className="paw-scope-row"><label><span>本次范围</span><select aria-label="个人智能体本次范围" value={scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; setChosenScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}><option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label><label className="paw-memory-toggle"><input type="checkbox" checked={useMemories} disabled={controller.working || preparing} onChange={event => setUseMemories(event.target.checked)} /><span>使用个人记忆</span></label></div>
-          <p className="paw-memory-note">{turnMemoryNote(useMemories)}</p>
-          {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => setChosenScope({ ...context })}>使用当前项目与选中对象</button>}
-          <div className="paw-input-shell"><textarea ref={field} aria-label="给个人智能体的请求" disabled={controller.loading} placeholder={active ? '这轮正在处理，可以查看任务进度' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label="发送给个人智能体" disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
+          <div className="paw-scope-row"><label><span>本次范围</span><select aria-label={member ? '成员智能体本次范围' : '个人智能体本次范围'} value={memberRangeUnresolved ? "__unresolved__" : scopeId} disabled={controller.working || preparing} onChange={event => { const projectId = event.target.value; chooseScope(projectId ? currentContext.current?.projectId === projectId ? { ...currentContext.current } : { projectId } : undefined); }}>{memberRangeUnresolved && <option value="__unresolved__" disabled>请选择本次范围</option>}<option value="">工作室 · 自由讨论</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title}{chosenScope?.projectId === project.id && chosenScope.targetObjectId ? ' · 已选对象' : ''}</option>)}</select></label>{!member && <label className="paw-memory-toggle"><input type="checkbox" checked={useMemories} disabled={controller.working || preparing} onChange={event => setUseMemories(event.target.checked)} /><span>使用个人记忆</span></label>}<button type="button" className="paw-task-chat-return" onClick={() => setTab('chat')}>回到对话</button></div>
+          {member && memberRange.error && <p className="paw-compose-notice" role="status">{memberRange.error}</p>}
+          {member && !memberRange.error && memberRangeUnresolved && <p className="paw-compose-notice" role="status">正在核对原对话的项目范围。</p>}
+          {member && !memberRangeUnresolved && <MemberTargetPicker namespace={namespace} conversationId={controller.currentConversationId} scope={chosenScope} disabled={controller.working || preparing} onChange={chooseScope} onBlocked={setMemberTargetError} />}
+          {!member && <p className="paw-memory-note">{turnMemoryNote(useMemories)}</p>}
+          {context && (context.projectId !== chosenScope?.projectId || context.branchId !== chosenScope?.branchId || context.targetObjectId !== chosenScope?.targetObjectId) && <button className="paw-use-context" type="button" disabled={controller.working || preparing} onClick={() => chooseScope({ ...context })}>使用当前项目与选中对象</button>}
+          <div className="paw-input-shell"><textarea data-draft-field="personal-input" ref={field} aria-label={member ? `给${name}的请求` : '给个人智能体的请求'} disabled={controller.loading || draftStatus?.server?.canEdit === false} placeholder={active ? '这轮正在处理，可以查看任务进度' : unknown ? '先核对上一条请求的接收结果' : '想一起完成什么？'} rows={2} maxLength={4000} value={input} onChange={event => setInput(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.preventDefault(); void send(); } }} /><div className="paw-compose-bottom"><small>{preparing ? '正在保存并核对项目内容' : member ? '成员对话自动保留，制作提案由你确认' : !useMemories ? '本次不读取个人资料和记忆' : scopeId ? '使用已保存的项目内容' : '个人对话 · 自动保留'}</small><button type="submit" className="paw-send" aria-label={member ? `发送给${name}` : '发送给个人智能体'} disabled={disabled || !input.trim()}>{controller.working || preparing ? <LoaderCircle className="paw-spin" size={16} /> : <ArrowUp size={17} />}</button></div></div>
           {draftStatus && <ConversationDraftStatus {...draftStatus} />}
           {localNotice && <p className="paw-compose-notice" role="status">{localNotice}</p>}
         </form>

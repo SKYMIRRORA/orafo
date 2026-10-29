@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -9,6 +10,24 @@ import type { Snapshot } from '../web/lib/orafo/types';
 const evidence = process.env.ORAFO_HELP_EVIDENCE ? resolve(process.env.ORAFO_HELP_EVIDENCE) : fileURLToPath(new URL('../.local/help-links-20261024/browser-evidence/', import.meta.url));
 const catalog = JSON.parse(readFileSync(new URL('../docs/help/catalog.json', import.meta.url), 'utf8')) as { id: string; title: string; file: string }[];
 const actions = JSON.parse(readFileSync(new URL('../docs/help/actions.json', import.meta.url), 'utf8')) as Record<string, { label: string; project: boolean }>;
+const scriptSetterCatalog = JSON.parse(readFileSync(new URL('../backend/internal/harness/script_setter_catalog.json', import.meta.url), 'utf8'));
+const memberSource = JSON.parse(readFileSync(new URL('../backend/internal/creativeteam/catalog.json', import.meta.url), 'utf8')) as { personas: { personaId: string; name: string; title: string; purpose: string; professionalPrompt: string }[] };
+const helpMember = memberSource.personas.find(member => member.personaId === 'director')!;
+if (!helpMember) throw new Error('The tracked director source is required for the read-only member help fixture.');
+// Explicit synthetic DTOs for viewing one existing role. Names and professional
+// text come from tracked source; these receipts grant no runtime or write path.
+// Do not depend on an ignored Go-export file left by another browser suite.
+const helpMemberCatalog = {
+  personas: [{ personaId: helpMember.personaId, name: helpMember.name, title: helpMember.title, available: false, availabilityReason: '隔离帮助只读夹具：未开放岗位执行', definition: {
+    personaId: helpMember.personaId, roleId: helpMember.personaId, displayName: helpMember.name, purpose: helpMember.purpose, professionalPrompt: helpMember.professionalPrompt,
+    operationIds: [], limits: { inputTokenLimit: 200000, outputTokenLimit: 4000, maxModelSteps: 8, maxToolCalls: 32, maxContextBytes: 131072, maxContextItems: 16, maxObservationFrames: 0, maxAudioSeconds: 0, deadlineMs: 600000, maxSchemaRepairRounds: 0, maxSemanticReworkRounds: 4 },
+    modelPolicy: { mode: 'workspace_default', method: 'text.generate' }, contextPolicy: { mode: 'frozen_inputs', includeRequiredInputs: true, includeAcceptedHandoffs: true },
+    knowledgePolicy: { mode: 'disabled' }, memoryPolicy: { mode: 'disabled' }, qualityChecklist: [],
+  } }],
+  specialtyProfiles: [], recipeTemplates: [],
+  runtime: { profile: 'synthetic-read-only-help', revision: 1, digest: 'a'.repeat(64), roles: [{ roleId: helpMember.personaId, roleRevision: 1, available: false, availabilityReason: '隔离帮助只读夹具' }], tasks: [], operations: [] },
+  policy: '隔离帮助只读夹具：只有精确GET，无执行、启用、保存或模型能力。',
+};
 const homeDraft = '首页尚未发送的构想，返回后继续修改这一句。';
 const projectDraft = '工程里尚未发送的问题，保留人物与镜头。';
 const scriptDraft = '这份剧本创作指令尚未发送，请保留原句和光标。';
@@ -41,11 +60,12 @@ function projectFixture(): Snapshot {
   return snapshot;
 }
 
-async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean } = {}) {
+async function prepare(page: Page, options: { project?: boolean; listedProject?: boolean; twoProjects?: boolean; unavailable?: 403 | 404; role?: 'owner' | 'editor'; developer?: boolean; startPath?: string; snapshot?: Snapshot; mutateSnapshot?: (snapshot: Snapshot) => void; managedMessages?: unknown[]; savedDraft?: string | ((scope: Record<string, string | null>) => string) } = {}) {
   await mkdir(evidence, { recursive: true });
-  const snapshot = projectFixture();
+  const snapshot = options.snapshot ? structuredClone(options.snapshot) : projectFixture();
+  options.mutateSnapshot?.(snapshot);
   const role = options.role ?? 'owner';
-  const currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
+  let currentSession = { ...session, role, developer: options.developer === true, user: { ...session.user, role }, workspace: { ...session.workspace, role } };
   const remap = new Map([[ids.project, secondProjectId], [ids.branch, secondBranchId]]);
   const second = JSON.parse(JSON.stringify(snapshot).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, value => {
     if (!remap.has(value)) remap.set(value, (0xe0000000 + remap.size).toString(16) + value.slice(8));
@@ -69,7 +89,7 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
   if (typeof configuredBaseURL !== 'string') throw new Error('A loopback test baseURL is required.');
   const allowedOrigin = new URL(configuredBaseURL).origin;
   ledgers.set(page, ledger);
-  await page.addInitScript(() => { Object.defineProperty(window, '__helpEntryPageIdentity', { value: crypto.randomUUID() }); });
+  await page.addInitScript(identity => { Object.defineProperty(window, '__helpEntryPageIdentity', { value: identity }); }, randomUUID());
   page.on('popup', popup => { ledger.popups++; void popup.close(); });
   page.on('pageerror', error => ledger.pageErrors.push(error.message));
   page.on('framenavigated', frame => { if (frame === page.mainFrame() && frame.url() !== 'about:blank' && new URL(frame.url()).origin !== allowedOrigin) ledger.externalNavigation.push(frame.url()); });
@@ -79,6 +99,20 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     const request = route.request(), url = new URL(request.url()), pathname = url.pathname;
     if (request.method() !== 'GET') { ledger.writes.push(`${request.method()} ${pathname}`); return route.abort('blockedbyclient'); }
     ledger.reads.push(pathname + url.search);
+    if (pathname === '/api/v1/cache/bootstrap' || pathname === '/api/v1/cache/drafts') {
+      const scope = { schemaVersion: 1, authorityId: 'df417fb5-0d37-482d-851f-991adbf98511', dataEpoch: '1', accessEpoch: '1', workspaceId: currentSession.workspace.id, actorId: currentSession.user.id, serverTime: '2026-10-25T00:00:00Z' };
+      if (pathname === '/api/v1/cache/bootstrap') return route.fulfill({ json: scope });
+      if (pathname === '/api/v1/cache/drafts') {
+        const target = Object.fromEntries(['kind', 'projectId', 'branchId', 'targetObjectId', 'threadId'].flatMap(key => url.searchParams.has(key) ? [[key, url.searchParams.get(key)]] : []));
+        const project = snapshots.find(value => value.project.id === target.projectId && value.project.branchId === target.branchId);
+        if (![...url.searchParams.keys()].every(key => ['authorityId', 'dataEpoch', 'kind', 'projectId', 'branchId', 'targetObjectId', 'threadId'].includes(key)) || url.searchParams.get('authorityId') !== scope.authorityId || url.searchParams.get('dataEpoch') !== scope.dataEpoch || target.kind !== 'personal' && target.kind !== 'node' || target.kind === 'node' && (!project || !project.entities.some(entity => entity.id === target.targetObjectId))) {
+          ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient');
+        }
+        if (options.savedDraft === undefined) return route.fulfill({ json: { draft: null } });
+        const text = typeof options.savedDraft === 'function' ? options.savedDraft(target) : options.savedDraft;
+        return route.fulfill({ json: { draft: { ...scope, id: 'cf417fb5-0d37-482d-851f-991adbf98511', deviceId: 'af417fb5-0d37-482d-851f-991adbf98511', revision: '1', scope: target, text, classification: 'user_input', sourceRefs: [], updatedAt: scope.serverTime } } });
+      }
+    }
     const project = snapshots.find(value => pathname === `/api/v1/projects/${value.project.id}`);
     if (project) {
       if (options.unavailable && project === snapshot) return route.fulfill({ status: options.unavailable, json: { code: options.unavailable === 403 ? 'forbidden' : 'not_found', message: '隔离夹具：工程不可读取' } });
@@ -91,15 +125,48 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       if (!snapshots.some(value => url.searchParams.get('projectId') === value.project.id && url.searchParams.get('branchId') === value.project.branchId)) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
       return route.fulfill({ json: { runs: [] } });
     }
+    if (pathname === '/api/v1/runtime/script-setter/v2/catalog' && !url.search) return route.fulfill({ json: scriptSetterCatalog });
+    if (['/api/v1/runtime/script-setter/v2/draft', '/api/v1/runtime/script-setter/v2/brief'].includes(pathname)) {
+      const isDraft = pathname.endsWith('/draft');
+      const keys = isDraft ? ['projectId', 'branchId', 'scriptEntityId', 'authorityId', 'dataEpoch'] : ['projectId', 'branchId', 'scriptEntityId'];
+      const target = snapshots.find(value => value.project.id === url.searchParams.get('projectId') && value.project.branchId === url.searchParams.get('branchId'));
+      const script = target?.entities.find(entity => entity.type === 'script') ?? target?.entities.find(entity => entity.type === 'text');
+      if (!target || !script || script.id !== url.searchParams.get('scriptEntityId') || [...url.searchParams.keys()].length !== keys.length || keys.some(key => !url.searchParams.has(key)) || isDraft && (url.searchParams.get('authorityId') !== 'df417fb5-0d37-482d-851f-991adbf98511' || url.searchParams.get('dataEpoch') !== '1')) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
+      return route.fulfill({ json: isDraft ? { draft: null } : { brief: null } });
+    }
+    if (pathname === '/api/v1/developer/creative-team/catalog' || pathname === '/api/v1/developer/creative-team/documents') {
+      if (!currentSession.developer) return route.fulfill({ status: 403, json: { code: 'forbidden', message: '隔离帮助夹具：当前身份没有开发者权限' } });
+      if (pathname.endsWith('/catalog') && !url.search) return route.fulfill({ json: helpMemberCatalog });
+      const expected = { kind: 'definition', key: helpMember.personaId, limit: '20' };
+      if (pathname.endsWith('/documents') && [...url.searchParams.keys()].length === 3 && Object.entries(expected).every(([key, value]) => url.searchParams.get(key) === value)) {
+        return route.fulfill({ json: { kind: 'definition', key: helpMember.personaId, workspaceId: currentSession.workspace.id, headRevision: 0, activationRevision: 0, activeRef: null, enabled: false, versions: [], coverage: 'synthetic read-only help; no saved or active revision' } });
+      }
+      ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient');
+    }
+    if (pathname === '/api/v1/runtime/personal/conversations' && url.searchParams.has('personaId')) {
+      if (!currentSession.developer || [...url.searchParams.keys()].length !== 1 || url.searchParams.get('personaId') !== helpMember.personaId) { ledger.unhandled.push(pathname + url.search); return route.abort('blockedbyclient'); }
+      return route.fulfill({ json: { personaId: helpMember.personaId, memberConversationsVersion: 1, conversations: [], nextCursor: null } });
+    }
+    if (pathname === '/api/v1/developer/console/observations' && !currentSession.developer) {
+      return route.fulfill({ status: 403, json: { code: 'forbidden', message: '隔离夹具：当前浏览器身份没有开发者观测权限' } });
+    }
     const bodies: Record<string, unknown> = {
       '/api/v1/auth/status': { needsSetup: false }, '/api/v1/auth/session': currentSession,
+      '/api/v1/auth/profile': { userId: currentSession.user.id, loginName: currentSession.user.name, displayName: currentSession.user.name, revision: 0, updatedAt: null },
+      // The ordinary account page reads contacts even while both code-login channels are off.
+      '/api/v1/auth/methods': { password: true, email: false, phone: false },
+      '/api/v1/auth/contacts': { items: [] },
       '/api/v1/projects/page': { projects: (options.project || options.listedProject) && !options.unavailable ? snapshots.map(value => value.project) : [], hasMore: false },
       '/api/v1/runtime/capabilities': { capabilities: [] },
+      // Explicit synthetic receipts for the current tool directory. No engine
+      // or real API is used by these read-only help journeys.
+      '/api/v1/creative-video/capabilities': { items: [{ id: 'video-smoothing', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }, { id: 'video-upscaler', available: false, reason: '隔离帮助夹具：未配置专用引擎', engine: '' }], limits: { maxInputBytes: 104857600, maxDurationMs: 30000, maxInputPixels: 2073600, maxOutputPixels: 8294400, maxOutputFrames: 1800, maxProcessedPixels: 2000000000, wallSeconds: 600, maxOutputBytes: 104857600 }, execution: 'local-media-operation' },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
       '/api/v1/messages/unread': { count: 0 }, '/api/v1/messages': { items: [], unread: 0, truncated: false },
-      '/api/v1/messages/manage': { items: [], readers: 1, truncated: false },
+      '/api/v1/messages/manage': { items: options.managedMessages ?? [], readers: 1, truncated: false },
       '/api/v1/runtime/personal/conversations': { conversations: [], nextCursor: null },
-      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [] },
+      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [], planIntent: null, planIntentRevision: 0, settledCredits: 0, redemptionConfigured: false },
+      '/api/v1/account/preferences': { revision: 0, appearance: 'dark', watermarkShow: true, watermarkText: 'AI生成', pluginIds: [], pluginsAllDisabled: false, budgetEnabled: false, budgetThreshold: 1000, generation: 'manual' },
       '/api/v1/personal-agent/profile': { name: '小拍', instructions: '', revision: 1 },
       '/api/v1/personal-agent/memories': { memories: [] },
       '/api/v1/runtime/node-conversations': { conversations: [], nextCursor: null },
@@ -108,6 +175,9 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
       '/api/v1/members': { items: [{ id: currentSession.user.id, name: currentSession.user.name, role, revision: 1, disabled: false }] },
       '/api/v1/invitations': { items: [] },
       '/api/v1/workspace/audit': { items: [] },
+      // ActivityNotices also loads the console snapshot. This is one explicit
+      // known GET, not an unhandled-request exception or a live API fallback.
+      '/api/v1/developer/console/observations': { coverage: 'bounded_sample', serverObservedAt: new Date().toISOString(), heartbeatStaleSeconds: 60, runLimit: 100, attemptLimit: 1000, runs: [], workers: [], backupStatus: 'uncollected' },
       [`/api/v1/projects/${ids.project}/creation-process`]: { items: [], watermark: { asOf: '2026-10-24T00:00:00Z', projectRevision: snapshot.project.revision, commandCount: 0, runCount: 0, eventCount: 0, attemptCount: 0, privateScope: 'current-author', complete: true, omissions: [], runSequences: {} } },
       [`/api/v1/projects/${ids.project}/creation-versions`]: { items: [] },
       [`/api/v1/projects/${ids.project}/creation-shares`]: { items: [] },
@@ -116,11 +186,14 @@ async function prepare(page: Page, options: { project?: boolean; listedProject?:
     ledger.unhandled.push(pathname + url.search);
     return route.abort('blockedbyclient');
   });
-  await page.goto(options.project ? `/#editor/${ids.project}` : '/#home', { waitUntil: 'domcontentloaded' });
-  if (options.project && !options.unavailable) await expect(page.locator('.free-workspace:visible')).toBeVisible();
-  else if (!options.unavailable) await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible();
+  if (options.startPath !== undefined && (!options.startPath.startsWith('/') || new URL(options.startPath, allowedOrigin).origin !== allowedOrigin)) throw new Error('startPath must stay on the isolated test origin.');
+  await page.goto(options.startPath ?? (options.project ? `/#editor/${ids.project}` : '/#home'), { waitUntil: 'domcontentloaded' });
+  if (options.startPath === undefined) {
+    if (options.project && !options.unavailable) await expect(page.locator('.free-workspace:visible')).toBeVisible();
+    else if (!options.unavailable) await expect(page.getByRole('textbox', { name: '你的创作想法', exact: true })).toBeVisible();
+  }
   const identity = await page.evaluate(() => (window as Window & { __helpEntryPageIdentity: string }).__helpEntryPageIdentity);
-  return { ledger, snapshot, identity, delayNextSnapshot };
+  return { ledger, snapshot, identity, delayNextSnapshot, session: currentSession, setSession(next: typeof currentSession) { currentSession = next; } };
 }
 
 export async function recordLedger({ page }: { page: Page }, testInfo: TestInfo, suffix = '') {
@@ -147,7 +220,7 @@ async function settle(dialog: Locator) {
 
 async function openHelp(page: Page) {
   await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
-  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助', exact: true }).click();
+  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助与反馈', exact: true }).click();
   await settle(help(page));
 }
 
@@ -183,7 +256,10 @@ async function expectReading(page: Page, source: Awaited<ReturnType<typeof entry
 }
 
 async function capture(field: Locator, value: string): Promise<Draft> {
-  await field.fill(value);
+  // A server-backed unsent draft can already hold this exact text. Capturing
+  // its DOM/caret must not manufacture a new edit and automatic draft PUT.
+  await expect(field).toBeEditable();
+  if (await field.inputValue() !== value) await field.fill(value);
   await field.focus();
   const start = Math.min(3, value.length), end = Math.min(9, value.length);
   await field.evaluate((element, range) => { (element as HTMLInputElement).setSelectionRange(...range); }, [start, end] as [number, number]);
@@ -265,7 +341,7 @@ async function newProjectReturnLayout(page: Page) {
   return { controls: bar, cta, dialog: modal, overlap };
 }
 
-export { evidence, catalog, actions, homeDraft, projectDraft, scriptDraft, secondProjectId, ids, prepare, help, reader, original, returnHelp, settle, openHelp, entry, launch, expectReading, capture, expectDraft, proof, expectDestination, newProjectReturnLayout };
+export { evidence, catalog, actions, homeDraft, projectDraft, scriptDraft, secondProjectId, ids, helpMember, prepare, help, reader, original, returnHelp, settle, openHelp, entry, launch, expectReading, capture, expectDraft, proof, expectDestination, newProjectReturnLayout };
 export async function openWorkbenchHelp(page: Page) {
   const trigger = page.locator('.free-workspace:visible [data-help-topic]:visible').first();
   await expect(trigger).toHaveRole('button');

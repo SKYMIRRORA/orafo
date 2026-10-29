@@ -120,7 +120,7 @@ export async function finishLibraryUpload(id: string, transport: Transport = api
 }
 
 export async function uploadLibraryFile(input: {
-  file: File; projectId: string; branchId: string; session: Session; resume?: LibraryUpload; signal?: AbortSignal;
+  file: File; projectId: string; branchId: string; session: Session; entityId?: string; resume?: LibraryUpload; signal?: AbortSignal;
   onProgress?: (progress: LibraryUploadProgress) => void; transport?: Transport;
 }): Promise<LibraryUpload> {
   const { file, projectId, branchId, signal, onProgress } = input;
@@ -135,18 +135,22 @@ export async function uploadLibraryFile(input: {
   let current: LibraryUpload;
   if (input.resume) {
     current = await readLibraryUpload(input.resume.id, transport);
-    if (current.projectId !== projectId || current.branchId !== branchId || current.sha256 !== sha256 || current.size !== file.size || current.name !== file.name || current.kind !== media.kind) throw new Error("文件与这项上传的原件不一致，请重新选择同一个文件");
+    if (current.projectId !== projectId || current.branchId !== branchId || input.entityId !== undefined && current.entityId !== input.entityId || current.sha256 !== sha256 || current.size !== file.size || current.name !== file.name || current.kind !== media.kind) throw new Error("文件与这项上传的原件不一致，请重新选择同一个文件");
   } else {
     const id = crypto.randomUUID();
-    let entityId: string | undefined;
+    let entityId = input.entityId;
     // Plain imported text is a reference document, not a replacement story script.
-    if (media.kind === "text") {
+    if (media.kind === "text" && !entityId) {
       const snapshot = await loadLibrarySnapshot(projectId);
+      checkAbort(signal);
       if (snapshot.project.branchId !== branchId) throw new Error("当前方案已变化，请刷新后重新上传");
       entityId = crypto.randomUUID();
       const right = Math.max(0, ...snapshot.boardItems.filter((item) => Number.isFinite(item.x) && Math.abs(item.x) < 10000).map((item) => item.x + (item.width || 280)));
       await sendCommand(input.session, snapshotToProject(snapshot).index, { type: "entity.create", payload: { id: entityId, type: "reference", title: file.name, properties: { tags: [TAG.reference] }, x: right + 80, y: 120 }, entityIds: [entityId], expected: {}, refetchAfter: true });
     }
+    // A dispatched reference command keeps its original result. Pausing only
+    // prevents the next write; it never rolls that command back or replays it.
+    checkAbort(signal);
     const body = { id, projectId, branchId, ...(entityId ? { entityId } : {}), name: file.name, ...media, size: file.size, sha256 };
     try { current = await transport.request<LibraryUpload>("POST", "/uploads", body); }
     catch (error) {
@@ -184,6 +188,7 @@ export async function uploadLibraryFile(input: {
   }
   checkAbort(signal);
   onProgress?.({ phase: "checking", bytes: file.size, total: file.size, session: current });
+  checkAbort(signal);
   current = await finishLibraryUpload(current.id, transport);
   if (current.state !== "completed" || !current.result?.asset?.id || !current.result.take?.id) throw new Error("素材仍在校验，请刷新上传状态后继续");
   return current;

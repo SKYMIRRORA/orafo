@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "date": "2026-10-24",
-  "purpose": "帮助正文与本机冻结前端功能对照，供内容维护时核入口、效果、成功回读和停止边界。",
+  "purpose": "保留首次功能内容核查的历史来源，并分期登记后续帮助与源码增量；每期验证范围独立，不把历史计数当现行全量验收。",
   "baseline": {
     "name": "plugin-detail-dify-20261024-r4",
     "manifestSha256": "1f218701970d2e98053cc2450d025ff17c9df689734239d702c106f652d22879",
-    "kind": "本机兼容冻结前端来源",
+    "kind": "历史首轮本机兼容冻结前端来源",
     "scope": "仅此本机组合前端基线，不代表全部Git提交均已上线；不由源码核对推断API、供应商、支付或渲染已就绪。",
     "previous": {
       "name": "plugins-dify-20261024-r3",
@@ -2218,26 +2218,17 @@
       "id": "blank-smart-edit-node-entry-gap",
       "articleId": "editing-and-delivery",
       "entry": "空白画布 → 智能剪辑 → 智能剪辑节点上的打开时间线",
-      "capability": "空白画布入口创建 kind=poster 的智能剪辑节点；NodePrompt 显示打开时间线按钮，但 Workbench 只给非 poster 传 onOpenTimeline，故这条按钮未接动作。正文明确此边界并提供添加菜单逐帧拉片/默认模式作为已接通替代入口。",
-      "successReadback": [],
+      "capability": "智能剪辑poster节点的底部“打开时间线”已传入原只读openTimeline；与添加菜单入口一样打开既有时间线，不自动assemble、生成或采用。",
+      "successReadback": [
+        "时间线面板实际可见，原未发送输入与快照保留；1280/390/320三宽真实页面通过"
+      ],
       "boundaries": [
-        "不能把新节点上的按钮当成可用剪辑入口。",
-        "新增节点不生成视频。"
+        "仅识别为智能剪辑的poster和原非poster路径可用；普通图片不借此增加时间线入口。",
+        "打开和添加节点不生成视频、不自动编排素材或采用。",
+        "隔离普通App真实组件专项，不当共享部署/真实媒体剪辑或用户视觉验收。"
       ],
       "effects": [],
       "sources": [
-        {
-          "path": "web/components/canvas/canvas-start.tsx",
-          "line": 20
-        },
-        {
-          "path": "web/components/workbench.tsx",
-          "line": 1459
-        },
-        {
-          "path": "web/components/workbench.tsx",
-          "line": 2583
-        },
         {
           "path": "web/lib/orafo/node-studio.ts",
           "line": 20
@@ -2247,12 +2238,8 @@
           "line": 358
         },
         {
-          "path": "web/components/canvas/node-prompt.tsx",
-          "line": 362
-        },
-        {
           "path": "web/components/workbench.tsx",
-          "line": 3008
+          "line": 3146
         }
       ],
       "evidence": {
@@ -2261,12 +2248,16 @@
           "delivery"
         ],
         "sourceVerified": true,
-        "sourceVerification": "relative source paths and line bounds checked; each source file hash matches the frozen candidate input manifest",
-        "uiReadOnlyObserved": false,
-        "uiObservationIds": [],
+        "sourceVerification": "2026-10-26 canonical窄修；旧三宽真实红与新同包三宽只读绿分别保留，范围见R-1021-15-edit-node-timeline固定交接。",
+        "uiReadOnlyObserved": true,
+        "uiObservationIds": [
+          "e2e/edit-node-timeline.spec.ts:1280",
+          "e2e/edit-node-timeline.spec.ts:390",
+          "e2e/edit-node-timeline.spec.ts:320"
+        ],
         "businessWriteTested": false,
         "unverified": [
-          "空白画布新建节点及按钮无动作尚未在真实页面复现；父代理已获源码断点。"
+          "共享部署、实际媒体精剪持久化与作品质量未随入口专项通过。"
         ]
       }
     },
@@ -6681,5 +6672,600 @@
         ]
       }
     }
-  ]
+  ],
+  "durableDraftCoverage": {
+    "requirement": "R-1025-02",
+    "relatedRequirements": [
+      "R-1023-11",
+      "R-1021-16"
+    ],
+    "date": "2026-10-25",
+    "sourceBasis": {
+      "kind": "本轮独立任务工作树增量源码核对",
+      "scope": "只描述本机草稿新增范围；不替换原 131 项历史功能核查的冻结来源，也不把源码核对当作主站已部署。"
+    },
+    "status": "源码增量已核；首轮页面验收保留失败证据，完整末次候选待验",
+    "evidence": {
+      "testFile": "e2e/durable-drafts.spec.ts",
+      "configFile": "e2e/durable-drafts.config.ts",
+      "uiExecuted": true,
+      "uiAllPassed": false,
+      "plannedCases": 20,
+      "preliminaryRuns": [
+        {
+          "kind": "独立canonical-r2隔离页面",
+          "total": 15,
+          "passed": 13,
+          "failed": 2,
+          "skipped": 0,
+          "flaky": 0,
+          "limitations": [
+            "一项工具参考图因私有PNG低于原有最小尺寸失败，换成合法64像素后定向1项通过。",
+            "一项剧本重开旧会话位置失败；原失败证据保留。"
+          ]
+        },
+        {
+          "kind": "合法工具图片定向复验",
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0
+        },
+        {
+          "kind": "独立canonical-r3隔离页面",
+          "total": 16,
+          "passed": 15,
+          "failed": 1,
+          "skipped": 0,
+          "flaky": 0,
+          "limitations": [
+            "旧讨论恢复，剧本指令选区未恢复；原失败证据保留。"
+          ]
+        },
+        {
+          "kind": "独立canonical-r4隔离页面",
+          "total": 17,
+          "passed": 16,
+          "failed": 1,
+          "skipped": 0,
+          "flaky": 0,
+          "limitations": [
+            "选区恢复，旧讨论阅读位置仍被跟随最新逻辑覆盖；原失败证据保留。"
+          ]
+        },
+        {
+          "kind": "canonical-r5剧本原断言定向复验",
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0
+        },
+        {
+          "kind": "canonical-r6新增三组诊断",
+          "total": 3,
+          "passed": 2,
+          "failed": 1,
+          "skipped": 0,
+          "flaky": 0,
+          "limitations": [
+            "时间线与工程多窗口选择通过；文字返工内容、选区与滚动恢复，但首次读取后焦点丢失。"
+          ]
+        },
+        {
+          "kind": "canonical-r6文字返工焦点诊断",
+          "total": 1,
+          "passed": 0,
+          "failed": 1,
+          "skipped": 0,
+          "flaky": 0,
+          "limitations": [
+            "证实恢复焦点后首次异步读取将字段禁用；最终候选仍需修复后复验。"
+          ]
+        }
+      ],
+      "apiBoundary": "所有API写拒绝；工程恢复组首次明确拒绝1次私有autosave单列，恢复阶段必须零mutation。工程多窗口组仅用实际Journal编解码建立历史前提，之后两窗口内容通过真实输入创建，API零写。",
+      "livePublished": false
+    },
+    "entries": [
+      {
+        "id": "durable-home-new",
+        "articleIds": [
+          "getting-started",
+          "preferences-and-shortcuts"
+        ],
+        "entry": "首页创作想法／新建创作表单",
+        "capability": "同一账号与工作室的本机文字、模式、表单开合、风格和比例；只恢复允许的普通创作地址。",
+        "successReadback": [
+          "草稿已保存在本机",
+          "已恢复本机草稿"
+        ],
+        "boundaries": [
+          "恢复不创建工程、不提交模型任务。",
+          "普通页面地址按白名单恢复，不恢复执行或批准状态。"
+        ],
+        "sources": [
+          {
+            "path": "web/app/page.tsx",
+            "line": 107,
+            "sha256": "803db1940e441f30066f0bf61b50d76ac288532b70bf06e59809a8e777316712",
+            "anchor": "const homeDraft=useEditorDraft"
+          },
+          {
+            "path": "web/lib/orafo/home-creation-draft.ts",
+            "line": 6,
+            "sha256": "e5b51147a239e9d4e7911f65a30bfa8d40231762fe98b621d31d57ec1dc4fa6e",
+            "anchor": "isDraftResumeRoute"
+          }
+        ]
+      },
+      {
+        "id": "durable-home-images",
+        "articleIds": [
+          "getting-started",
+          "preferences-and-shortcuts",
+          "recovery"
+        ],
+        "entry": "首页与新建表单参考图片",
+        "capability": "文字记录仅保存带作用域的图片标识；实际图片内容另存当前浏览器 IndexedDB，事务完成后才报告成功。",
+        "successReadback": [
+          "参考图片已保存到本机草稿",
+          "重新打开后的实际参考图预览"
+        ],
+        "boundaries": [
+          "图片读取中继续修改文字不能清掉未完成的图片关联。",
+          "缺失或保存失败需重新选择原文件，不假装只凭文件名恢复。",
+          "不自动上传到服务端，不承诺其他附件或跨设备恢复。"
+        ],
+        "sources": [
+          {
+            "path": "web/lib/orafo/draft-images.ts",
+            "line": 12,
+            "sha256": "6ab5bf822501fd82aaf393fcc55d2c0e0265d36338808f247ea3bfc3e655f8c0",
+            "anchor": "export async function saveDraftImage"
+          },
+          {
+            "path": "web/lib/orafo/draft-images.ts",
+            "line": 18,
+            "sha256": "6ab5bf822501fd82aaf393fcc55d2c0e0265d36338808f247ea3bfc3e655f8c0",
+            "anchor": "export async function readDraftImage"
+          },
+          {
+            "path": "web/app/page.tsx",
+            "line": 504,
+            "sha256": "803db1940e441f30066f0bf61b50d76ac288532b70bf06e59809a8e777316712",
+            "anchor": "参考图片已保存到本机草稿"
+          }
+        ]
+      },
+      {
+        "id": "durable-tool-preparation",
+        "articleIds": [
+          "tools-and-plugins"
+        ],
+        "entry": "八项工具材料页",
+        "capability": "各工具分别保留未提交的作品名称、要求、风格、比例、编辑位置和已写入本机的参考图片。",
+        "successReadback": [
+          "草稿已保存在本机",
+          "恢复的文字与实际图片预览"
+        ],
+        "boundaries": [
+          "恢复不点击准备工程，不解开原创建结果待核对门禁。",
+          "图片缺失时保文字并提示重选。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/local-tools.tsx",
+            "line": 68,
+            "sha256": "efb935c7e02a54fe45ef0a074336e66f6a10c57e34ff5cfe229ff5f877719c4c",
+            "anchor": "const persistent = useEditorDraft"
+          },
+          {
+            "path": "web/components/local-tools.tsx",
+            "line": 135,
+            "sha256": "efb935c7e02a54fe45ef0a074336e66f6a10c57e34ff5cfe229ff5f877719c4c",
+            "anchor": "data-draft-scroll=\"preparation-panel\""
+          }
+        ]
+      },
+      {
+        "id": "durable-local-utility",
+        "articleIds": [
+          "tools-and-plugins"
+        ],
+        "entry": "六项本机文本与数据处理工具",
+        "capability": "保留输入、参数、已完成结果与对应编辑位置，包括实际正则 Worker 结果和已完成二维码 PNG。",
+        "successReadback": [
+          "已恢复本机草稿",
+          "恢复后的结果文本或实际预览"
+        ],
+        "boundaries": [
+          "恢复不自动运行 Worker 或重新执行处理。",
+          "未完成的 busy 状态不是可恢复结果；改动输入后需明确处理。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/local-utility-workbench.tsx",
+            "line": 20,
+            "sha256": "e49ca22a8fdb43e438182b08524d97d91e7f32fce49dc8f06e4b7442dab9a87c",
+            "anchor": "const persistent = useEditorDraft"
+          },
+          {
+            "path": "web/components/local-utility-workbench.tsx",
+            "line": 110,
+            "sha256": "e49ca22a8fdb43e438182b08524d97d91e7f32fce49dc8f06e4b7442dab9a87c",
+            "anchor": "data-draft-field=\"utility-output\""
+          }
+        ]
+      },
+      {
+        "id": "durable-canvas-chat",
+        "articleIds": [
+          "canvas",
+          "preferences-and-shortcuts"
+        ],
+        "entry": "已有工程的创作助手与原对话",
+        "capability": "按原工程、分支与对话恢复未发送文字，保留允许的工作区视图和输入位置。",
+        "successReadback": [
+          "恢复的原对话输入",
+          "恢复后的工作区视图"
+        ],
+        "boundaries": [
+          "本机输入不是长期完整会话存档，不自动发送。",
+          "引用、权限与服务端历史仍按原来源核对。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/workbench.tsx",
+            "line": 138,
+            "sha256": "3de1465d52436a2147225bb6de06c65d14d470e758e49ad234bfd51ac6b30b34",
+            "anchor": "const viewDraft=useEditorDraft"
+          },
+          {
+            "path": "web/components/workbench.tsx",
+            "line": 388,
+            "sha256": "3de1465d52436a2147225bb6de06c65d14d470e758e49ad234bfd51ac6b30b34",
+            "anchor": "useDraftPosition([...viewScope"
+          }
+        ]
+      },
+      {
+        "id": "durable-script",
+        "articleIds": [
+          "scripts-and-skills"
+        ],
+        "entry": "剧本编辑器",
+        "capability": "保留标题、未发送指令、编辑状态和对应文稿／旧讨论的滚动与选区；工程正文未确认改动沿工程恢复机制核对。",
+        "successReadback": [
+          "已恢复本机草稿",
+          "原讨论与未发送指令仍可读"
+        ],
+        "boundaries": [
+          "不新建对话、不发送指令、不恢复旧批准。",
+          "服务端正文变化时保留原保存基线，不用旧位置或恢复稿盲目覆盖。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/canvas/script-editor.tsx",
+            "line": 194,
+            "sha256": "30a115d13f7154567f5a9a6729cc6b3234ff4fd80715603111e28a03f2d98f79",
+            "anchor": "useDraftPosition(durableScope"
+          },
+          {
+            "path": "web/components/canvas/script-editor.tsx",
+            "line": 379,
+            "sha256": "30a115d13f7154567f5a9a6729cc6b3234ff4fd80715603111e28a03f2d98f79",
+            "anchor": "data-draft-scroll={`script-chat-"
+          }
+        ]
+      },
+      {
+        "id": "durable-novel",
+        "articleIds": [
+          "scripts-and-skills"
+        ],
+        "entry": "小说改编工作区",
+        "capability": "保留原著粘贴、阶段、章节、改编设置、资料修改、未保存分集和编辑位置。",
+        "successReadback": [
+          "已恢复本机草稿",
+          "重开后的原著或分集编辑内容"
+        ],
+        "boundaries": [
+          "先读当前工程与任务记录，不自动分析、写分集或保存。",
+          "原著／资料版本变化仍执行原 CAS 门禁。",
+          "核对勾选、执行中状态和旧批准不恢复；长原著存储失败可见。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/canvas/novel-workspace.tsx",
+            "line": 78,
+            "sha256": "5fec3049405de5b65e76072aad624b0aee0c1631cbdc32eac685945c8421e60c",
+            "anchor": "useDraftPosition([...durableScope"
+          },
+          {
+            "path": "web/components/canvas/novel-workspace.tsx",
+            "line": 285,
+            "sha256": "5fec3049405de5b65e76072aad624b0aee0c1631cbdc32eac685945c8421e60c",
+            "anchor": "data-draft-field=\"novel-input-text\""
+          }
+        ]
+      },
+      {
+        "id": "durable-emotion",
+        "articleIds": [
+          "scripts-and-skills"
+        ],
+        "entry": "创作意图与情绪编辑区",
+        "capability": "保留未保存意图、感受、所选原文区和对应编辑位置。",
+        "successReadback": [
+          "已恢复本机草稿",
+          "恢复后的意图字段"
+        ],
+        "boundaries": [
+          "重新核对身份、权限与原文，403 不因本机稿绕过。",
+          "不自动保存、结构审校、重新绑定或批准。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/canvas/emotion-workspace.tsx",
+            "line": 34,
+            "sha256": "c797458710c21e18e89a905756df5e4a06fe45827b2948e1106169ba5152a814",
+            "anchor": "const localDraft = useEditorDraft"
+          },
+          {
+            "path": "web/components/canvas/emotion-workspace.tsx",
+            "line": 39,
+            "sha256": "c797458710c21e18e89a905756df5e4a06fe45827b2948e1106169ba5152a814",
+            "anchor": "useDraftPosition(durableScope"
+          }
+        ]
+      },
+      {
+        "id": "durable-timeline",
+        "articleIds": [
+          "editing-and-delivery",
+          "preferences-and-shortcuts"
+        ],
+        "entry": "已有工程时间线与剪辑表单",
+        "capability": "保留播放头、所选片段或字幕、未提交字幕及时间填写、工具材料／移动／滑移填写和编辑位置。",
+        "successReadback": [
+          "已恢复本机草稿",
+          "重开后的字幕填写与播放头"
+        ],
+        "boundaries": [
+          "恢复只读取已有时间线，不播放、不装配、不保存字幕或执行剪辑命令。",
+          "源片段或字幕版本变化时保留旧填写并阻断旧基线保存。",
+          "剪辑预览和批准不作为可恢复执行许可。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/timeline/film-timeline.tsx",
+            "line": 76,
+            "sha256": "b099dc44f9ca3a79da1b1f01c026ff00786051da4750a4e356de599be966ffd3",
+            "anchor": "export function FilmTimeline"
+          },
+          {
+            "path": "web/components/timeline/timeline-edit-tools.tsx",
+            "line": 12,
+            "sha256": "6c552b61e16874bbfa2baf13e9ade7ce71068c31b089c38a9ce16fcba279da6a",
+            "anchor": "export function TimelineEditTools"
+          },
+          {
+            "path": "web/lib/orafo/timeline-editor-draft.ts",
+            "line": 51,
+            "sha256": "0fdadb8b77037c3bbca34f1655f081a69acc513dc070558c2baf15e47bdc1e8e",
+            "anchor": "export function parseTimelineFormDraft"
+          }
+        ]
+      },
+      {
+        "id": "durable-text-rework",
+        "articleIds": [
+          "scripts-and-skills"
+        ],
+        "entry": "剧本文字返工与审校",
+        "capability": "保留工作类型、未发送要求、编辑位置，并回到原工程的表单。",
+        "successReadback": [
+          "已恢复本机草稿",
+          "重开后原工作类型和要求"
+        ],
+        "boundaries": [
+          "不准备新任务、不确认执行、不采用候选。",
+          "原任务与原准备回执仍由服务端查询，草稿不能替代原身份或批准。",
+          "制作记忆整组确认与人工采用勾选不作为本机草稿恢复。"
+        ],
+        "sources": [
+          {
+            "path": "web/components/canvas/drama-rework-panel.tsx",
+            "line": 128,
+            "sha256": "04eeb2cbf7eef1cfa95254ff0c076c63ec033aeed22f925f015baf3754193b95",
+            "anchor": "export function DramaReworkPanel"
+          }
+        ]
+      },
+      {
+        "id": "durable-position",
+        "articleIds": [
+          "preferences-and-shortcuts"
+        ],
+        "entry": "已标记的本机编辑字段与滚动区",
+        "capability": "按稳定字段标识与内容指纹恢复焦点、选区和滚动；只在相同作用域和匹配内容上恢复。",
+        "successReadback": [
+          "重开后的相同选区、焦点和滚动位置"
+        ],
+        "boundaries": [
+          "不把旧选区强套到新正文，不覆盖用户已经开始的新操作。",
+          "密码、文件与隐藏输入不纳入位置记录；位置记录不复制字段正文。"
+        ],
+        "sources": [
+          {
+            "path": "web/lib/orafo/use-draft-position.ts",
+            "line": 14,
+            "sha256": "65140de630acbe0a0bedb4731d407e6dd0b64c1272684c9015b3fe792d3fb7fc",
+            "anchor": "export function useDraftPosition"
+          }
+        ]
+      },
+      {
+        "id": "durable-project-recovery",
+        "articleIds": [
+          "projects-and-reopen",
+          "recovery",
+          "canvas"
+        ],
+        "entry": "已有工程未确认保存的文字与布局改动",
+        "capability": "刷新后先读服务器快照，再展示限定字段的本机恢复稿；双方版本可切换查看，明确确认后才保存。",
+        "successReadback": [
+          "已恢复本机未保存编辑",
+          "查看服务器版本",
+          "返回本机编辑",
+          "继续保存恢复稿",
+          "核对后保存本机编辑"
+        ],
+        "boundaries": [
+          "恢复与只读切换零重发，首次被拒保存不等于已保存。",
+          "明确保存前再次核版本，不覆写新服务器稿；晚回执只清自己确认的修订。",
+          "素材、执行状态、任务、批准和生成结果仍使用服务器权威状态。"
+        ],
+        "sources": [
+          {
+            "path": "web/lib/orafo/project-edit-draft.ts",
+            "line": 198,
+            "sha256": "ab6cc93754ca31ac27be7a7957a1aa1451272fd29272818d2fd46b581c772eb0",
+            "anchor": "export class ProjectEditDraftJournal"
+          },
+          {
+            "path": "web/lib/orafo/sync.ts",
+            "line": 281,
+            "sha256": "8672e67d6f433633fd09e6cc711abe849f55200b96d81ba4bf0a3e6dbc81bb21",
+            "anchor": "async saveRecoveredEdits"
+          },
+          {
+            "path": "web/components/project-draft-recovery.tsx",
+            "line": 5,
+            "sha256": "928a08d81374398da9fa2bbf4b3639b4b44d443f79cf5ae01e072a776f83c9a1",
+            "anchor": "export function ProjectDraftRecovery"
+          }
+        ]
+      },
+      {
+        "id": "durable-concurrency-failure",
+        "articleIds": [
+          "preferences-and-shortcuts",
+          "recovery"
+        ],
+        "entry": "双窗口草稿与浏览器存储失败",
+        "capability": "每窗口独立写入；其他窗口版本显式保留并可选择恢复；存储异常保当前 RAM 内容并显示失败。",
+        "successReadback": [
+          "另有窗口草稿，均已保留",
+          "恢复这份草稿",
+          "本机草稿尚未保存"
+        ],
+        "boundaries": [
+          "不静默用另一窗口覆盖正在编辑的内容。",
+          "未得到实际存储成功时不得提示已保存；清站点数据、换浏览器、换地址或跨机不保证恢复。"
+        ],
+        "sources": [
+          {
+            "path": "web/lib/orafo/editor-draft.ts",
+            "line": 18,
+            "sha256": "349abb4cf8654e4572febbe56c1ba14006b8017f532959b8b6188f2a5e05af56",
+            "anchor": "export class LocalEditorDraftStore"
+          },
+          {
+            "path": "web/components/editor-draft-status.tsx",
+            "line": 3,
+            "sha256": "85dff11ebd8c4daf2713c7d7bf2378231b953e0a451ca779a770f365b1ce9ee8",
+            "anchor": "export function EditorDraftStatus"
+          }
+        ]
+      }
+    ]
+  },
+  "projectCollaborationCoverage": {
+    "requirement": "R-1025-03",
+    "relatedRequirements": [
+      "R-1023-11"
+    ],
+    "date": "2026-10-26",
+    "articleIds": [
+      "canvas"
+    ],
+    "topic": "project-collaboration",
+    "heading": "项目协作与智能体分工",
+    "sourceBasis": {
+      "kind": "本轮项目协作候选源码与帮助增量核对",
+      "scope": "只登记本轮入口、说明及检查；不改写旧131项或本机草稿验收，不代表主站已经部署。"
+    },
+    "entry": "当前工程顶部项目协作内的紧凑帮助按钮",
+    "capabilities": [
+      "多人分派、接收、正式成果固定提交与指定人审核",
+      "单人沿原文字返工或研究员/分析员/审阅者三岗流程执行",
+      "关联本人原计划和精确任务代次，只显示安全执行摘要",
+      "待核操作沿原编号读取回执，帮助往返不重发"
+    ],
+    "boundaries": [
+      "当前工作室共享不等于项目成员ACL或私人运行详情共享。",
+      "分派、接收、关联与打开帮助不启动模型；实际模型执行仍须原报价和明确确认。",
+      "没有任意团队自动连续制作的通用开关，智能体成功不等于事项完成或结果已采用。",
+      "新版重新审核；取消事项不自动取消原执行或退款，未知结果不另建任务替代。",
+      "完整工程导入不激活原团队指派、在途执行或批准。"
+    ],
+    "evidence": {
+      "sourceVerified": true,
+      "uiExecuted": true,
+      "sharedDeploymentVerified": false,
+      "helpContextAndNavigation": {
+        "files": 5,
+        "testsPassed": 98,
+        "failed": 0
+      },
+      "helpExport": {
+        "testsPassed": 4,
+        "failed": 0,
+        "catalogCheckPassed": true,
+        "articles": 14
+      },
+      "limitations": "帮助对应标题、返回后同一协作DOM/意见/选择已实际验证；原工作室共享主站未部署，商业模型和用户创作质量未验。",
+      "actualUI": {
+        "cases": 2,
+        "failed": 0,
+        "retries": 0,
+        "skipped": 0,
+        "widths": [
+          1440,
+          390,
+          320
+        ],
+        "source": "本轮隔离HTTP/PG真实主应用，browser-r11"
+      }
+    },
+    "sources": [
+      {
+        "path": "web/components/project-collaboration.tsx",
+        "line": 104,
+        "sha256": "a069460860873c7a87640fceabd96733a88d5558a09f66523b94a079a904d13f",
+        "anchor": "<FunctionHelp topic=\"project-collaboration\" compact />"
+      },
+      {
+        "path": "web/components/project-collaboration.tsx",
+        "line": 101,
+        "sha256": "a069460860873c7a87640fceabd96733a88d5558a09f66523b94a079a904d13f",
+        "anchor": "const taskChoices = plans.flatMap"
+      },
+      {
+        "path": "web/lib/orafo/project-collaboration.ts",
+        "line": 91,
+        "sha256": "8c99d1e954e4e1bb3cf34d56de449612b3405c6e193ba7ed05488ebbf17838a1",
+        "anchor": "export class TeamCommandJournal"
+      },
+      {
+        "path": "web/components/function-help.tsx",
+        "line": 33,
+        "sha256": "ceceeaf6f164845f4fbcf0023640d3be67939175455bae5e5dbb6b30977fd190",
+        "anchor": "export function FunctionHelp({ topic"
+      }
+    ]
+  }
 }

@@ -1,0 +1,30 @@
+[
+  {
+    "file": "14-notch-seal.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1090967,
+    "sha256": "9a6c6444c41afeb9c31b410efcf6e91d29a892b99957c9113e59f5c5e6988b95"
+  },
+  {
+    "file": "15-unfurl-v1.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1147515,
+    "sha256": "9f479c415016c0f75892d820f2c7df883c0b2bbb0315adb3dd6af8d89c45dc80"
+  },
+  {
+    "file": "15-unfurl.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1367763,
+    "sha256": "7d049b41975a63216237ae011a924f059cde6ec72d9bcacc5e0e281abe95174f"
+  },
+  {
+    "file": "16-twinseed.png",
+    "width": 1536,
+    "height": 1024,
+    "bytes": 1149381,
+    "sha256": "061f872b9c70eae0921f27d484050b9b270098d995ef540ec6fe305e7bdbe8ce"
+  }
+]

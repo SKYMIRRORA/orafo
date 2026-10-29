@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"github.com/jackc/pgx/v5"
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/client"
 	"go.temporal.io/sdk/temporal"
@@ -22,6 +23,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 )
@@ -40,7 +42,11 @@ func main() {
 		log.Fatal("database connection unavailable; check DATABASE_URL")
 	}
 	defer store.Pool.Close()
-	if e = store.Migrate(ctx, env("ORAFO_MIGRATIONS_DIR", "migrations")); e != nil {
+	autoMigrate, e := data.AutoMigrateEnabled(os.Getenv("ORAFO_AUTO_MIGRATE"))
+	if e != nil {
+		log.Fatal(e)
+	}
+	if e = store.PrepareSchema(ctx, env("ORAFO_MIGRATIONS_DIR", "migrations"), autoMigrate); e != nil {
 		log.Fatal(e)
 	}
 	tc, e := client.Dial(client.Options{HostPort: env("TEMPORAL_ADDRESS", "127.0.0.1:7239"), Namespace: env("TEMPORAL_NAMESPACE", "default")})
@@ -68,11 +74,24 @@ func main() {
 	}
 	act := &harness.Activities{Repo: harness.NewRepository(store.Pool), Gateway: gw, Meter: store, SpoolRoot: filepath.Join(root, "runtime-spool"), DevImageCap: imageCap}
 	act.CouncilExternalRead = council.NewExternalObserver().ReadTool
+	act.DramaDeveloperAuthorize = func(_ context.Context, _, actor, _ string) error {
+		for _, id := range strings.FieldsFunc(os.Getenv("ORAFO_DEVELOPER_USER_IDS"), func(r rune) bool { return r == ',' || r == ' ' || r == '\n' || r == '\r' || r == '\t' }) {
+			if domain.ValidID(actor) && strings.ToLower(strings.TrimSpace(id)) == actor {
+				return nil
+			}
+		}
+		return &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "专业岗位派发需要当前开发者授权"}
+	}
 	act.SandboxClient = harness.SandboxClientFromEnv()
 	act.SandboxLoadAsset = harness.SandboxAssetLoader(store, assetStore)
 	act.SandboxProfileDigest = os.Getenv("ORAFO_SANDBOX_PROFILE_DIGEST")
 	act.PythonSandboxClient = harness.PythonSandboxClientFromEnv()
 	act.PythonSandboxProfileDigest = os.Getenv("ORAFO_PYTHON_SANDBOX_PROFILE_DIGEST")
+	webReadRuntime, e := harness.NewWebReadRuntimeFromEnv(act.Repo)
+	if e != nil {
+		log.Fatal("public web reader configuration is unavailable or incomplete")
+	}
+	act.CollaborationTools = harness.NewExecutionCollaborationTools(act.Repo, webReadRuntime, act.PythonSandboxProfileDigest)
 	if e = act.ConfigureProductVisualRuntime(ctx, store, assetStore, os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_DIR"), os.Getenv("ORAFO_PRODUCT_VISUAL_RENDERER_PROFILE_DIGEST")); e != nil {
 		log.Fatal("fixed product visual renderer configuration is unavailable or does not match its declared digest")
 	}
@@ -160,9 +179,12 @@ func main() {
 		return "asset:" + asset.ID, nil
 	})
 	w := worker.New(tc, workflows.TaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 4, MaxConcurrentWorkflowTaskExecutionSize: 8, WorkerStopTimeout: 20 * time.Second})
-	act.Repo.LoadBrief = func(c context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
+	act.Repo.SetBriefLoader(func(c context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
 		return store.ResolveBriefInputs(c, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
-	}
+	})
+	act.Repo.SetBriefLoaderTx(func(c context.Context, tx pgx.Tx, scope harness.Scope) (domain.BriefInputSnapshot, error) {
+		return data.ResolveBriefInputsAuthorizedTx(c, tx, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
+	})
 	w.RegisterWorkflowWithOptions(workflows.Creative, workflow.RegisterOptions{Name: workflows.WorkflowName})
 	w.RegisterActivityWithOptions(act.Inspect, activity.RegisterOptions{Name: "RuntimeInspect"})
 	w.RegisterActivityWithOptions(act.SetState, activity.RegisterOptions{Name: "RuntimeSetState"})
@@ -208,6 +230,16 @@ func main() {
 	sandboxExecute := worker.New(tc, workflows.SandboxExecuteQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 2, WorkerStopTimeout: 10 * time.Second})
 	sandboxExecute.RegisterActivityWithOptions(act.SandboxStep, activity.RegisterOptions{Name: "SandboxStep"})
 	sandboxExecute.RegisterActivityWithOptions(act.SandboxStop, activity.RegisterOptions{Name: "SandboxStop"})
+	var webReadControl, webReadExecute worker.Worker
+	if webReadRuntime != nil && webReadRuntime.Available() {
+		webReadControl = worker.New(tc, harness.WebReadTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 4, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 10 * time.Second})
+		webReadControl.RegisterWorkflowWithOptions(harness.WebReadWorkflow, workflow.RegisterOptions{Name: harness.WebReadWorkflowName})
+		webReadControl.RegisterActivityWithOptions(act.Inspect, activity.RegisterOptions{Name: "RuntimeInspect"})
+		webReadControl.RegisterActivityWithOptions(act.SetState, activity.RegisterOptions{Name: "RuntimeSetState"})
+		webReadExecute = worker.New(tc, harness.WebReadExecuteQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 2, WorkerStopTimeout: 10 * time.Second})
+		webReadExecute.RegisterActivityWithOptions(webReadRuntime.Step, activity.RegisterOptions{Name: "WebReadStep"})
+		webReadExecute.RegisterActivityWithOptions(webReadRuntime.Stop, activity.RegisterOptions{Name: "WebReadStop"})
+	}
 	mediaWorker := worker.New(tc, media.TaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 20 * time.Second})
 	media.Register(mediaWorker, store, assetStore)
 	planWorker := worker.New(tc, media.PlanTaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 20 * time.Second})
@@ -225,54 +257,75 @@ func main() {
 	transcriptionWorker := worker.New(tc, transcription.TaskQueue, worker.Options{MaxConcurrentActivityExecutionSize: 2, MaxConcurrentWorkflowTaskExecutionSize: 4, WorkerStopTimeout: 20 * time.Second})
 	transcription.UseMeter(store)
 	transcription.Register(transcriptionWorker, store, assetStore, gw)
+	queues := []string{workflows.TaskQueue, harness.CreationSkillTaskQueue, harness.SandboxTaskQueue, workflows.SandboxExecuteQueue, media.TaskQueue, media.PlanTaskQueue, media.PlanTaskQueueV3, media.PlanTaskQueueV4, media.PlanTaskQueueV5, media.PlanTaskQueueV6, media.AudioDeliveryTaskQueueV1, transcription.TaskQueue}
+	if webReadControl != nil {
+		queues = append(queues, harness.WebReadTaskQueue, harness.WebReadExecuteQueue)
+	}
+	observation := newWorkerObservation(store, queues)
+	// Registered before the Stop defers: stopped is observed only after every
+	// successfully started worker has returned from Stop.
+	defer observation.record("stopped")
 	if e = w.Start(); e != nil {
-		log.Fatal("worker startup failed")
+		observation.startupFailed("worker startup failed")
 	}
 	defer w.Stop()
 	if e = creationSkillWorker.Start(); e != nil {
-		log.Fatal("creation skill worker startup failed")
+		observation.startupFailed("creation skill worker startup failed")
 	}
 	defer creationSkillWorker.Stop()
 	if e = sandboxControl.Start(); e != nil {
-		log.Fatal("sandbox control worker startup failed")
+		observation.startupFailed("sandbox control worker startup failed")
 	}
 	defer sandboxControl.Stop()
 	if e = sandboxExecute.Start(); e != nil {
-		log.Fatal("sandbox execution worker startup failed")
+		observation.startupFailed("sandbox execution worker startup failed")
 	}
 	defer sandboxExecute.Stop()
+	if webReadControl != nil {
+		if e = webReadControl.Start(); e != nil {
+			observation.startupFailed("public web reader control worker startup failed")
+		}
+		defer webReadControl.Stop()
+		if e = webReadExecute.Start(); e != nil {
+			observation.startupFailed("public web reader execution worker startup failed")
+		}
+		defer webReadExecute.Stop()
+		go webReadRuntime.StopRecoveryLoop(ctx)
+	}
 	if e = mediaWorker.Start(); e != nil {
-		log.Fatal("media worker startup failed")
+		observation.startupFailed("media worker startup failed")
 	}
 	defer mediaWorker.Stop()
 	if e = planWorker.Start(); e != nil {
-		log.Fatal("v2 media plan worker startup failed")
+		observation.startupFailed("v2 media plan worker startup failed")
 	}
 	defer planWorker.Stop()
 	if e = planWorkerV3.Start(); e != nil {
-		log.Fatal("v3 media plan worker startup failed")
+		observation.startupFailed("v3 media plan worker startup failed")
 	}
 	defer planWorkerV3.Stop()
 	if e = planWorkerV4.Start(); e != nil {
-		log.Fatal("v4 media plan worker startup failed")
+		observation.startupFailed("v4 media plan worker startup failed")
 	}
 	defer planWorkerV4.Stop()
 	if e = planWorkerV5.Start(); e != nil {
-		log.Fatal("v5 media plan worker startup failed")
+		observation.startupFailed("v5 media plan worker startup failed")
 	}
 	defer planWorkerV5.Stop()
 	if e = planWorkerV6.Start(); e != nil {
-		log.Fatal("v6 media plan worker startup failed")
+		observation.startupFailed("v6 media plan worker startup failed")
 	}
 	defer planWorkerV6.Stop()
 	if e = audioDeliveryWorker.Start(); e != nil {
-		log.Fatal("audio delivery worker startup failed")
+		observation.startupFailed("audio delivery worker startup failed")
 	}
 	defer audioDeliveryWorker.Stop()
 	if e = transcriptionWorker.Start(); e != nil {
-		log.Fatal("transcription worker startup failed")
+		observation.startupFailed("transcription worker startup failed")
 	}
 	defer transcriptionWorker.Stop()
+	finishObservation := observation.ready(ctx)
+	defer finishObservation()
 	dispatcher := harness.NewService(store.Pool, tc, gw)
 	go dispatcher.DispatchLoop(ctx)
 	go dispatcher.ProductionDispatchLoop(ctx)

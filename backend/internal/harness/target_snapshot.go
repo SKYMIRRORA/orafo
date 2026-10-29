@@ -20,6 +20,9 @@ func ArtifactProvenance(run Run, source map[string]any) domain.Row {
 		out[key] = value
 	}
 	out["runId"], out["branchId"] = run.ID, run.Scope.BranchID
+	if binding := run.AgentMedia; binding != nil {
+		out["agentMedia"] = map[string]any{"schemaVersion": 1, "kind": AgentMediaKindV1, "personaId": binding.PersonaID, "operationId": binding.OperationID, "definitionRef": binding.DefinitionRef, "prepareCommandId": binding.PrepareCommandID, "inputDigest": binding.InputDigest, "sourceDigest": binding.SourceDigest, "quoteDigest": binding.QuoteDigest}
+	}
 	// The admitted caller goal and the provider's actual compiled prompt can
 	// differ. Preserve both: imports have no runtime history to recover Goal.
 	out["requestGoal"] = run.Goal
@@ -41,5 +44,5 @@ func ArtifactProvenance(run Run, source map[string]any) domain.Row {
 	if target := run.TargetSnapshot; target != nil && target.SchemaVersion == 1 && target.Revision > 0 && len(run.Scope.ObjectIDs) == 1 && target.EntityID == run.Scope.ObjectIDs[0] {
 		out["targetSnapshot"] = *target
 	}
-	return out
+	return domain.Row(characterIdentityProvenance(run, out))
 }

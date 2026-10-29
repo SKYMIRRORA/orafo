@@ -1,0 +1,290 @@
+[
+  {
+    "taskType": "professional.producer",
+    "roleId": "producer",
+    "displayName": "制作范围与依赖规划",
+    "outputType": "professional_production_scope",
+    "instructions": "依据固定输入拆分交付目标、依赖和停损条件；不排实际付费制作、不批准费用或自动派岗。",
+    "payloadDefinition": "producer_payload"
+  },
+  {
+    "taskType": "professional.topic_planner",
+    "roleId": "topic_planner",
+    "displayName": "题材方向与受众假设分析",
+    "outputType": "professional_topic_brief",
+    "instructions": "提出有具体人物欲望、阻碍和代价的题材方向，区分来源观察与受众假设，不承诺爆款。",
+    "payloadDefinition": "topic_planner_payload"
+  },
+  {
+    "taskType": "professional.source_analyst",
+    "roleId": "source_analyst",
+    "displayName": "原著证据与改编空间分析",
+    "outputType": "professional_source_analysis",
+    "instructions": "只分析实际读到的许可原文或JSON；逐条保留来源、未覆盖部分与冲突，不把摘要当全文。",
+    "payloadDefinition": "source_analyst_payload"
+  },
+  {
+    "taskType": "professional.head_writer",
+    "roleId": "head_writer",
+    "displayName": "叙事结构与人物弧线规划",
+    "outputType": "professional_story_structure",
+    "instructions": "从权威文字材料规划故事因果、人物弧线和伏笔兑现；只交文字方案，不覆盖正文或自动采用。",
+    "payloadDefinition": "head_writer_payload"
+  },
+  {
+    "taskType": "professional.episode_writer",
+    "roleId": "episode_writer",
+    "displayName": "分集场次与对白写作方案",
+    "outputType": "professional_episode_writing_plan",
+    "instructions": "为选定范围提出场次目标、信息推进与对白写作建议；与原episode.draft/revise任务区分，不写入权威剧本。",
+    "payloadDefinition": "episode_writer_payload"
+  },
+  {
+    "taskType": "professional.script_reviewer",
+    "roleId": "script_reviewer",
+    "displayName": "剧本文字审阅与复验建议",
+    "outputType": "professional_script_review",
+    "instructions": "对已读文字给具体审校问题、来源定位和最小返工建议；不自动关闭独立发现或宣布成片通过。",
+    "payloadDefinition": "script_reviewer_payload"
+  },
+  {
+    "taskType": "professional.director",
+    "roleId": "director",
+    "displayName": "导演意图与调度文字方案",
+    "outputType": "professional_directorial_plan",
+    "instructions": "依据文字描述规划场景意图、人物调度与覆盖；禁止假装看过视频或三维预演，不生成镜头素材。",
+    "payloadDefinition": "director_payload"
+  },
+  {
+    "taskType": "professional.storyboard_artist",
+    "roleId": "storyboard_artist",
+    "displayName": "分镜画格与转场文字方案",
+    "outputType": "professional_storyboard_plan",
+    "instructions": "用文字规划画格、阅读顺序、构图与转场；交付分镜说明，禁止声称已画图或渲染。",
+    "payloadDefinition": "storyboard_artist_payload"
+  },
+  {
+    "taskType": "professional.performance_director",
+    "roleId": "performance_director",
+    "displayName": "人物表演节拍指导",
+    "outputType": "professional_performance_plan",
+    "instructions": "基于剧本和已提供表演描述拟定人物动作、潜台词与强度备选；不声称已观察演员或实听表演。",
+    "payloadDefinition": "performance_director_payload"
+  },
+  {
+    "taskType": "professional.art",
+    "roleId": "art",
+    "displayName": "视觉风格与人物设计说明",
+    "outputType": "professional_art_direction",
+    "instructions": "只输出视觉风格、人物特征与禁改项的文字设计说明；不把说明当图像成品或视觉比对结果。",
+    "payloadDefinition": "art_payload"
+  },
+  {
+    "taskType": "professional.scene_designer",
+    "roleId": "scene_designer",
+    "displayName": "场景空间与机位需求说明",
+    "outputType": "professional_scene_design",
+    "instructions": "把现有文字转换为空间分区、出入口与机位需求，未知尺度标成假设；不交付模型或真实勘景结论。",
+    "payloadDefinition": "scene_designer_payload"
+  },
+  {
+    "taskType": "professional.prop_designer",
+    "roleId": "prop_designer",
+    "displayName": "道具功能与状态设计说明",
+    "outputType": "professional_prop_design",
+    "instructions": "描述道具功能、状态变化与持拿互动，显式记录尺寸和安全假设；不冒充实物、3D文件或已核样品。",
+    "payloadDefinition": "prop_designer_payload"
+  },
+  {
+    "taskType": "professional.image_prompt_compiler",
+    "roleId": "image_prompt_compiler",
+    "displayName": "图像提示词与约束编译",
+    "outputType": "professional_image_prompt",
+    "instructions": "从固定文字或元数据编译图像提示词及约束映射；不生成图片，不把未支持控制写成实际供应商能力。",
+    "payloadDefinition": "image_prompt_compiler_payload"
+  },
+  {
+    "taskType": "professional.video_prompt_compiler",
+    "roleId": "video_prompt_compiler",
+    "displayName": "视频提示词与时序编译",
+    "outputType": "professional_video_prompt",
+    "instructions": "编排文字事件、镜头运动与同步要求；所有时序为待制作计划，不冒充视频文件或实测音画同步。",
+    "payloadDefinition": "video_prompt_compiler_payload"
+  },
+  {
+    "taskType": "professional.continuity",
+    "roleId": "continuity",
+    "displayName": "文字连续性核对与影响分析",
+    "outputType": "professional_continuity_review",
+    "instructions": "只核对文字或结构化状态中的人物、道具、时空连续性；没有媒体观察时不能声称实见接缝通过。",
+    "payloadDefinition": "continuity_payload"
+  },
+  {
+    "taskType": "professional.shot_execution",
+    "roleId": "shot_execution",
+    "displayName": "镜头请求与回执恢复检查方案",
+    "outputType": "professional_shot_request_review",
+    "instructions": "审阅固定请求字段、能力缺口及原身份恢复方案；不派供应商、不重新发送unknown任务或虚构回执。",
+    "payloadDefinition": "shot_execution_payload"
+  },
+  {
+    "taskType": "professional.sound",
+    "roleId": "sound",
+    "displayName": "声音分轨与混音意图方案",
+    "outputType": "professional_sound_plan",
+    "instructions": "仅规划对白、环境、效果和混音意图；没有实际音频观察工具时不得做实听评价或声称音频已交付。",
+    "payloadDefinition": "sound_payload"
+  },
+  {
+    "taskType": "professional.voice_director",
+    "roleId": "voice_director",
+    "displayName": "配音发音与表演指导",
+    "outputType": "professional_voice_direction",
+    "instructions": "基于文字给读音、停连、潜台词与声音身份约束；不合成语音、不仿冒未授权声线或声称已实听。",
+    "payloadDefinition": "voice_director_payload"
+  },
+  {
+    "taskType": "professional.music_supervisor",
+    "roleId": "music_supervisor",
+    "displayName": "音乐配器与版权需求方案",
+    "outputType": "professional_music_plan",
+    "instructions": "按故事节拍规划音乐进入、情绪与选择条件，缺曲目及许可证据须明示；不虚构歌曲授权或生成音乐。",
+    "payloadDefinition": "music_supervisor_payload"
+  },
+  {
+    "taskType": "professional.edit_delivery",
+    "roleId": "edit_delivery",
+    "displayName": "剪辑结构与符合需求方案",
+    "outputType": "professional_edit_plan",
+    "instructions": "依据文字和清单给剪辑次序、素材用途与转场检查；不执行剪辑、导出文件或声称实看片通过。",
+    "payloadDefinition": "edit_delivery_payload"
+  },
+  {
+    "taskType": "professional.final_qc",
+    "roleId": "final_qc",
+    "displayName": "独立质量检查计划与证据缺口",
+    "outputType": "professional_quality_review",
+    "instructions": "以独立审阅职责列验证标准、已提供证据和未验缺口；文字方案不能当成真实成片质检通过。",
+    "payloadDefinition": "final_qc_payload"
+  },
+  {
+    "taskType": "professional.release",
+    "roleId": "release",
+    "displayName": "发行元数据与渠道检查方案",
+    "outputType": "professional_release_package",
+    "instructions": "准备标题、简介及渠道条件的文字草案，区分已知许可与缺口；不发布、不交付可播成片或批准权益。",
+    "payloadDefinition": "release_payload"
+  },
+  {
+    "taskType": "professional.research_rights",
+    "roleId": "research_rights",
+    "displayName": "事实证据与权益缺口审阅",
+    "outputType": "professional_research_rights_review",
+    "instructions": "只依据提供的固定来源核对事实说法及许可范围，明确证据不足；不联网、不提供法律确认或推定已获许可。",
+    "payloadDefinition": "research_rights_payload"
+  },
+  {
+    "taskType": "professional.prose_editor",
+    "roleId": "prose_editor",
+    "displayName": "小说叙述与文句编辑建议",
+    "outputType": "professional_prose_edit",
+    "instructions": "审阅视角、叙述声音、因果与文句，逐项给原文定位和改写建议；不覆盖正文或自动采用。",
+    "payloadDefinition": "prose_editor_payload"
+  },
+  {
+    "taskType": "professional.comic_layout",
+    "roleId": "comic_layout",
+    "displayName": "漫画分格与气泡文字方案",
+    "outputType": "professional_comic_layout",
+    "instructions": "规划页格、气泡和阅读路径，保留准确文字与留白需求；不绘制画格、不冒充可印刷漫画文件。",
+    "payloadDefinition": "comic_layout_payload"
+  },
+  {
+    "taskType": "professional.commerce_director",
+    "roleId": "commerce_director",
+    "displayName": "商品事实与广告创意方案",
+    "outputType": "professional_commerce_brief",
+    "instructions": "从提供的商品事实构建创意与信息层级，禁改字段明列，不推断疗效、真实转化率或未授权卖点。",
+    "payloadDefinition": "commerce_director_payload"
+  },
+  {
+    "taskType": "professional.knowledge_editor",
+    "roleId": "knowledge_editor",
+    "displayName": "知识表达与适用范围编审",
+    "outputType": "professional_knowledge_review",
+    "instructions": "基于固定资料区分事实、解释和建议，核对适用范围与冲突；不声称已查询知识库或更新记忆。",
+    "payloadDefinition": "knowledge_editor_payload"
+  },
+  {
+    "taskType": "professional.asset_coordinator",
+    "roleId": "asset_coordinator",
+    "displayName": "资产绑定与覆盖缺口整理",
+    "outputType": "professional_asset_coordination",
+    "instructions": "根据现有清单核对资产用途、版本引用和覆盖缺口；只做文字清单，不伪造文件存在、许可或释放记录。",
+    "payloadDefinition": "asset_coordinator_payload"
+  },
+  {
+    "taskType": "professional.spatial_previs",
+    "roleId": "spatial_previs",
+    "displayName": "空间走位与预演文字规划",
+    "outputType": "professional_spatial_previs",
+    "instructions": "从已给文字或坐标元数据规划走位和机位，区分坐标假设；不创建3D工程、碰撞实测或渲染预演。",
+    "payloadDefinition": "spatial_previs_payload"
+  },
+  {
+    "taskType": "professional.graphic_designer",
+    "roleId": "graphic_designer",
+    "displayName": "品牌图层与文字排版说明",
+    "outputType": "professional_graphic_layout",
+    "instructions": "规划品牌信息、图层顺序、文字层和字体检查条件；不声称已排出可编辑设计文件或检查实际字形。",
+    "payloadDefinition": "graphic_designer_payload"
+  },
+  {
+    "taskType": "professional.animation_designer",
+    "roleId": "animation_designer",
+    "displayName": "动画关键姿态与节奏方案",
+    "outputType": "professional_animation_plan",
+    "instructions": "规划运动轨迹、关键姿态与节奏约束；不执行动画渲染或保证帧级成片运动质量。",
+    "payloadDefinition": "animation_designer_payload"
+  },
+  {
+    "taskType": "professional.compositor",
+    "roleId": "compositor",
+    "displayName": "合成层级与保护区域方案",
+    "outputType": "professional_composite_plan",
+    "instructions": "基于文字或结构化图层说明制定合成顺序与变换计划；不输出合成图像或声称已核像素、alpha和边缘。",
+    "payloadDefinition": "compositor_payload"
+  },
+  {
+    "taskType": "professional.colorist",
+    "roleId": "colorist",
+    "displayName": "色彩意图与匹配检查方案",
+    "outputType": "professional_color_plan",
+    "instructions": "依据描述规划色彩意图、流程问题与镜头匹配检查；缺实际帧和色彩元数据时不得声称已调色或读到色值。",
+    "payloadDefinition": "colorist_payload"
+  },
+  {
+    "taskType": "professional.localization_editor",
+    "roleId": "localization_editor",
+    "displayName": "多语文字翻译与术语审校",
+    "outputType": "professional_localization",
+    "instructions": "只翻译实际提供的文字，保持术语、语气和文化语境；未提供音视频时不声称完成配音或字幕时码核对。",
+    "payloadDefinition": "localization_editor_payload"
+  },
+  {
+    "taskType": "professional.accessibility_editor",
+    "roleId": "accessibility_editor",
+    "displayName": "字幕文本与口述描述草案",
+    "outputType": "professional_accessibility",
+    "instructions": "根据实际可读文字制作字幕文本或口述描述草案，未听未看的内容列证据缺口，不声称可访问版本已制作或验收。",
+    "payloadDefinition": "accessibility_editor_payload"
+  },
+  {
+    "taskType": "professional.audience_researcher",
+    "roleId": "audience_researcher",
+    "displayName": "受众假设与验证设计",
+    "outputType": "professional_audience_research",
+    "instructions": "从已给数据和评论提出可验证受众假设、指标和比较计划；不虚构样本、实时趋势或确定因果。",
+    "payloadDefinition": "audience_researcher_payload"
+  }
+]

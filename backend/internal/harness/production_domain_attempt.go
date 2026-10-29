@@ -29,6 +29,12 @@ func lockProductionDomainState(ctx context.Context, tx pgx.Tx, run Run, retainPa
 	if d == nil {
 		return nil
 	}
+	if d.Kind == CollaborationProfile {
+		if retainPaused {
+			return collaborationError("COLLABORATION_CONTROL_PENDING", "协作岗位不能越过停止意图")
+		}
+		return (&Repository{}).checkCollaborationRunTx(ctx, tx, run)
+	}
 	if run.InterviewMethodProgram != nil && d.Kind != domain.InterviewMethodProfileV1 {
 		return invocationError("INTERVIEW_MODEL_UNVERIFIABLE", "访谈输入不能借用另一领域运行")
 	}

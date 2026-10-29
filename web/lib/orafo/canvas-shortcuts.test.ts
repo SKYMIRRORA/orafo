@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { CanvasProjectBar } from "@/components/canvas/canvas-chrome";
 import { createProject } from "@/lib/studio";
 import type { WorkspaceAsset } from "@/lib/orafo/workspace-assets";
 import {
@@ -8,6 +11,14 @@ import {
   generationHistoryCounts,
   generationHistoryGroups,
 } from "@/lib/orafo/canvas-shortcuts";
+
+vi.mock("@/components/ui/dropdown-menu", async () => {
+  const { createElement } = await import("react");
+  const content = ({ children }: { children?: ReactNode }) => createElement("div", null, children);
+  return Object.fromEntries(["DropdownMenu", "DropdownMenuContent", "DropdownMenuItem", "DropdownMenuSeparator", "DropdownMenuTrigger"].map(name => [name, content]));
+});
+
+afterEach(() => vi.unstubAllGlobals());
 
 function asset(partial: Partial<WorkspaceAsset> & Pick<WorkspaceAsset, "id" | "media">): WorkspaceAsset {
   return {
@@ -21,6 +32,23 @@ function asset(partial: Partial<WorkspaceAsset> & Pick<WorkspaceAsset, "id" | "m
 }
 
 describe("canvas shortcuts", () => {
+  it.each([
+    ["Win32", "Ctrl+Z", "Ctrl+Shift+Z"],
+    ["Linux x86_64", "Ctrl+Z", "Ctrl+Shift+Z"],
+    ["MacIntel", "⌘Z", "⇧⌘Z"],
+  ])("labels the actual project menu undo and redo chords on %s", (platform, undo, redo) => {
+    vi.stubGlobal("navigator", { platform });
+    const noop = () => {};
+    const html = renderToStaticMarkup(createElement(CanvasProjectBar, {
+      title: "当前项目", onBack: noop, onTitle: noop, onSettings: noop, onModules: noop, onArrange: noop,
+      onUndo: noop, onRedo: noop, canUndo: true, canRedo: true, onGenerateEmpty: noop,
+      onHelp: noop, onTutorial: noop, onImport: noop, onExport: noop,
+    }));
+    expect(html).toContain(undo);
+    expect(html).toContain(redo);
+    expect(html.includes("⌘Z")).toBe(platform === "MacIntel");
+  });
+
   it("lists the chords the canvas handles, once each", () => {
     const ids = canvasShortcutGroups.flatMap((group) => group.items.map((item) => item.id));
     expect(new Set(ids).size).toBe(ids.length);

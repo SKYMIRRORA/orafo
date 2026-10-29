@@ -17,6 +17,7 @@ import (
 )
 
 type Repository struct {
+	imageBatchCommit           func(context.Context, pgx.Tx) error
 	SeriesAssetVerifier        data.SeriesAssetVerifierV1
 	SeriesFontVerifier         data.SeriesFontVerifierV1
 	InterviewMediaVerifier     data.InterviewMethodMediaVerifier
@@ -28,6 +29,7 @@ type Repository struct {
 	ProductVisualAssetVerifier data.ProductVisualAssetVerifier
 	Pool                       *pgxpool.Pool
 	LoadBrief                  BriefLoader
+	LoadBriefTx                BriefTxLoader
 	LoadTextRevisionSources    TextRevisionSourceLoader
 	PreviewTextRevision        TextRevisionPreviewer
 	ReadTextRevisionReceipt    TextRevisionReceiptReader
@@ -43,6 +45,9 @@ func appendEvent(ctx context.Context, tx pgx.Tx, runID, kind string, payload any
 	return err
 }
 func (r *Repository) Create(ctx context.Context, run Run) error {
+	if run.ImageBatch != nil {
+		return imageBatchError("IMAGE_BATCH_ADMISSION_REQUIRED", "批次子任务必须从原整批准入入口创建")
+	}
 	if run.SeriesTranslation != nil || run.SeriesSound != nil {
 		return invocationError("PRODUCTION_DOMAIN_ADMISSION_REQUIRED", "译稿只能从原系列适配的完整准入创建")
 	}
@@ -80,6 +85,9 @@ func (r *Repository) Create(ctx context.Context, run Run) error {
 // an approved-without-child gap nor a separate scheduler can arise.
 func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error {
 	var e error
+	if e = r.lockAgentMediaAdmission(ctx, tx, run); e != nil {
+		return e
+	}
 	if e = lockCanvasAgentAdmission(ctx, tx, run); e != nil {
 		return e
 	}
@@ -90,6 +98,9 @@ func (r *Repository) createRunTx(ctx context.Context, tx pgx.Tx, run Run) error 
 		return e
 	}
 	if e = checkProjectProduction(ctx, tx, run.Scope); e != nil {
+		return e
+	}
+	if e = r.checkScriptSetterTx(ctx, tx, run); e != nil {
 		return e
 	}
 	if e = lockReferenceFence(ctx, tx, run); e != nil {
@@ -179,6 +190,9 @@ func scanRun(row rowScanner) (Run, error) {
 	if e = json.Unmarshal(data, &saved); e != nil {
 		return r, e
 	}
+	r.AgentMedia = saved.AgentMedia
+	r.ScriptSetter = saved.ScriptSetter
+	r.ImageBatch = saved.ImageBatch
 	r.ContextPolicy = saved.ContextPolicy
 	r.CouncilReportID = saved.CouncilReportID
 	r.CouncilTools = saved.CouncilTools
@@ -187,6 +201,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.NodeConversation = saved.NodeConversation
 	r.CanvasGeneration = saved.CanvasGeneration
 	r.SandboxInspection = saved.SandboxInspection
+	r.WebRead = saved.WebRead
 	r.PersonalAgent = saved.PersonalAgent
 	r.PersonalImageProposalID = saved.PersonalImageProposalID
 	r.ProductionDomain = saved.ProductionDomain
@@ -194,6 +209,7 @@ func scanRun(row rowScanner) (Run, error) {
 	r.SeriesSound = saved.SeriesSound
 	r.ProductVisualBackground = saved.ProductVisualBackground
 	r.CharacterMethodMedia = saved.CharacterMethodMedia
+	r.CharacterIdentity = saved.CharacterIdentity
 	r.SessionID = saved.SessionID
 	r.Scope = saved.Scope
 	r.Goal = saved.Goal
@@ -274,6 +290,10 @@ func (r *Repository) Transition(ctx context.Context, id string, to State, reason
 		return run, e
 	}
 	if run.State == to && run.Reason == reason {
+		if run.ImageBatch != nil && to.Terminal() {
+			_ = tx.Rollback(ctx)
+			return run, r.releaseImageBatchStopped(ctx, run)
+		}
 		return run, nil
 	}
 	if !TransitionAllowed(run.State, to) {
@@ -323,6 +343,11 @@ func (r *Repository) Transition(ctx context.Context, id string, to State, reason
 	if e = tx.Commit(ctx); e != nil {
 		return run, e
 	}
+	if run.ImageBatch != nil && to.Terminal() {
+		if e = r.releaseImageBatchStopped(ctx, run); e != nil {
+			return run, e
+		}
+	}
 	return r.Get(ctx, id)
 }
 func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
@@ -352,6 +377,14 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	if e == nil {
 		if existingRun != in.RunID || kind != in.Kind || text != in.Text || expected != in.ExpectedPlanRevision {
 			return in, &RuntimeError{"IDEMPOTENCY_CONFLICT", "Message id was already used with another payload"}
+		}
+		if run.ImageBatch != nil {
+			_ = tx.Rollback(ctx)
+			if kind == "cancel" {
+				if err := r.releaseImageBatchStopped(ctx, run); err != nil {
+					return in, err
+				}
+			}
 		}
 		return r.Input(ctx, in.MessageID)
 	}
@@ -384,7 +417,7 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	if (in.Kind == "steer" || in.Kind == "material") && strings.TrimSpace(in.Text) == "" {
 		return in, &RuntimeError{"INPUT_REQUIRED", "Input text is required"}
 	}
-	if (run.ProtectedImageAdmissionVersion != 0 || run.FilmSelection != nil || run.Modality == "speech" || run.Modality == "video" || run.SpeechAssembly != nil || len(run.ReferenceInputs) > 0) && (in.Kind == "steer" || in.Kind == "material") {
+	if (run.ImageBatch != nil || run.AgentMedia != nil || run.ProtectedImageAdmissionVersion != 0 || run.FilmSelection != nil || run.Modality == "speech" || run.Modality == "video" || run.SpeechAssembly != nil || len(run.ReferenceInputs) > 0) && (in.Kind == "steer" || in.Kind == "material") {
 		return in, &RuntimeError{"MEDIA_INPUT_IMMUTABLE", "引用制作、语音和视频按冻结输入与参数执行；修改内容请明确创建新制作，原票据只用于取回原结果"}
 	}
 	if in.Kind == "resume" || in.Kind == "material" || in.Kind == "steer" {
@@ -432,6 +465,11 @@ func (r *Repository) AcceptInput(ctx context.Context, in Input) (Input, error) {
 	}
 	if e = tx.Commit(ctx); e != nil {
 		return in, e
+	}
+	if run.ImageBatch != nil && in.Kind == "cancel" {
+		if e = r.releaseImageBatchStopped(ctx, run); e != nil {
+			return in, e
+		}
 	}
 	return r.Input(ctx, in.MessageID)
 }
@@ -506,6 +544,10 @@ func applyRuntimeInputsTx(ctx context.Context, tx pgx.Tx, id string) (Run, error
 			receipt, reason = "rejected", "CANVAS_AGENT_INPUT_IMMUTABLE: 原画布任务输入已经固定"
 		} else if run.SandboxInspection != nil && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "SANDBOX_INPUT_IMMUTABLE: 检查来源已固定，请明确新建检查"
+		} else if run.AgentMedia != nil && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "MEDIA_INPUT_IMMUTABLE: 原岗位媒体制作输入已经固定"
+		} else if run.ImageBatch != nil && (in.Kind == "steer" || in.Kind == "material") {
+			receipt, reason = "rejected", "IMAGE_BATCH_INPUT_IMMUTABLE: 原批次图片请求已经固定"
 		} else if run.ProtectedImageAdmissionVersion != 0 && (in.Kind == "steer" || in.Kind == "material") {
 			receipt, reason = "rejected", "MEDIA_INPUT_IMMUTABLE: 原局部修图请求已经固定"
 		} else if run.StoryOutlineSelection != nil && (in.Kind == "resume" || in.Kind == "material" || in.Kind == "steer") && (in.Kind != "resume" || storyOutlineReviewFence(ctx, tx, run) != nil) {
@@ -598,6 +640,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	}
 	defer tx.Rollback(ctx)
 	// Freeze the user's original reference versions again at the first dispatch
+	if e = lockImageBatchFirstAttempt(ctx, tx, run, a); e != nil {
+		return false, e
+	}
 	// admission, before any attempt/budget record. Existing attempt identities
 	// remain receipt/reconciliation paths and must never become a new dispatch.
 	if run.ReferenceFence != nil || run.FilmContinuity != nil {
@@ -636,6 +681,14 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	if e = lockCreativeAttempt(ctx, tx, run); e != nil {
 		return false, e
 	}
+	if run.Brief != nil && r.LoadBriefTx != nil {
+		// Existing receipts are recovered by Activities before PrepareAttempt.
+		// Every caller reaching this write path locks project/member before Run,
+		// including a concurrent same-operation PrepareAttempt race.
+		if e = data.CheckProjectTx(ctx, tx, data.Principal{WorkspaceID: run.Scope.WorkspaceID, UserID: run.Scope.ActorID}, run.Scope.ProjectID); e != nil {
+			return false, e
+		}
+	}
 	// Match memory mutation lock order before locking the Run; forgetting also
 	// purges Run payloads in the same transaction.
 	if run.ContextPolicy != nil || a.Render.MemoryRetrieval != nil || len(a.Render.MemoryHistoryRetrievals) > 0 {
@@ -649,6 +702,21 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 
 	current, e := scanRun(tx.QueryRow(ctx, `SELECT `+runColumns+` FROM runtime_runs WHERE id=$1 FOR UPDATE`, run.ID))
 	if e != nil {
+		return false, e
+	}
+	if !reflect.DeepEqual(current.AgentMedia, run.AgentMedia) {
+		return false, agentMediaError("BINDING_CONFLICT", "原岗位媒体绑定不能被替换")
+	}
+	if !reflect.DeepEqual(current.ScriptSetter, run.ScriptSetter) {
+		return false, &RuntimeError{"SCRIPT_SETTER_BINDING_CONFLICT", "原设定绑定不能被替换"}
+	}
+	if e = validateSetterAttempt(current, a); e != nil {
+		return false, e
+	}
+	if !reflect.DeepEqual(current.ImageBatch, run.ImageBatch) {
+		return false, imageBatchError("IMAGE_BATCH_BINDING_CONFLICT", "原批次绑定不能被替换")
+	}
+	if e = r.lockAgentMediaAttempt(ctx, tx, current, a); e != nil {
 		return false, e
 	}
 	if !reflect.DeepEqual(current.ReferenceFence, run.ReferenceFence) || current.ReferenceFence != nil && (!reflect.DeepEqual(current.Scope, run.Scope) || !reflect.DeepEqual(current.ReferenceAssetIDs, run.ReferenceAssetIDs)) {
@@ -724,6 +792,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 	}
 	// Project aggregate lock precedes entity locks, matching domain commands.
 	if e = checkProjectProduction(ctx, tx, current.Scope); e != nil {
+		return false, e
+	}
+	if e = r.checkScriptSetterTx(ctx, tx, current); e != nil {
 		return false, e
 	}
 	if e = checkFilmContinuityAttemptTx(ctx, tx, current, a); e != nil {
@@ -882,11 +953,20 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 		if e = tx.QueryRow(ctx, `SELECT id FROM projects WHERE id::text=$1 AND workspace_id::text=$2 FOR SHARE`, current.Scope.ProjectID, current.Scope.WorkspaceID).Scan(&projectID); e != nil {
 			return false, e
 		}
-		if e = r.checkBrief(ctx, current); e != nil {
+		if current.ImageBatch != nil && r.LoadBriefTx == nil {
+			e = checkImageBatchBriefTx(ctx, tx, current)
+		} else {
+			e = r.checkBriefTx(ctx, tx, current)
+		}
+		if e != nil {
 			return false, e
 		}
 	}
-	if isDramaAgentRun(current) {
+	if isCollaborationRun(current) {
+		if e = r.reserveCollaborationAttemptTx(ctx, tx, current, a); e != nil {
+			return false, e
+		}
+	} else if isDramaAgentRun(current) {
 		// PrepareAttempt already owns the Production lock. Re-enter the gate
 		// using this transaction instead of waiting on ourselves via the pool.
 		if e = r.checkDramaRunTx(ctx, tx, current); e != nil {
@@ -954,6 +1034,9 @@ func (r *Repository) PrepareAttempt(ctx context.Context, run Run, a Attempt) (bo
 		}
 	}
 	if e = validateAttemptMemoryRetrievalTx(ctx, tx, current, a); e != nil {
+		return false, e
+	}
+	if e = validateDramaKnowledgeAttemptPinsTx(ctx, tx, current, a.Render); e != nil {
 		return false, e
 	}
 	if e = validateCreativeAttempt(ctx, tx, current, a); e != nil {

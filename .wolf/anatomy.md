@@ -1,8 +1,9 @@
 # anatomy.md
 
 > Auto-maintained by OpenWolf. Last scanned: 2026-10-21T22:22:37.085Z
-> Task delta indexed: 2026-10-24T13:58:30.039318+00:00; preserved existing records; not a full scan.
-> Files: 959 tracked | Anatomy hits: 0 | Misses: 0
+> Task delta indexed: 2026-10-26T09:16:46.299Z; bounded code/document deltas only; existing records preserved; not a full scan.
+> Files: 1023 tracked | Anatomy hits: 0 | Misses: 0
+> R-1024-01 merge delta: four management test paths and the directory configuration entry; remote memory/design entries preserved, not a full scan.
 
 > Project structure index. Auto-maintained by OpenWolf hooks and daemon.
 > Run `openwolf scan` to generate, or wait for the first Claude Code session.
@@ -11,13 +12,13 @@
 ## ./
 
 - `.gitignore` — Git ignore rules (~289 tok)
-- `AGENTS.md` — OpenWolf (~10502 tok)
+- `AGENTS.md` — OpenWolf (~13395 tok)
 - `CHANGELOG.md` — Change log (~108 tok)
 - `Claude-Fable-5.1.md` — Declares model (~68652 tok)
-- `CLAUDE.md` — OpenWolf (~10550 tok)
+- `CLAUDE.md` — OpenWolf (~13418 tok)
 - `ORAFO-完全重构开发命令.md` — ORAFO 完全重构开发命令 (~35866 tok)
 - `package.json` — Node.js package manifest (~504 tok)
-- `README.md` — Project documentation (~9014 tok)
+- `README.md` — Project documentation (~11296 tok)
 - `skills-lock.json` (~80 tok)
 - `VERSION` (~2 tok)
 
@@ -893,7 +894,7 @@
 
 ## backend/
 
-- `openapi.json` (~3517972 tok)
+- `openapi.json` — Generated implemented API contract, including original Run trace discovery; regenerate from server schemas rather than hand-editing. (~3424316 tok)
 
 ## backend/cmd/api/
 
@@ -952,7 +953,7 @@
 - `council_tools.go` — Struct: CouncilToolsBindingV2 (~3372 tok)
 - `repository.go` — Interface: rowScanner (~11694 tok)
 - `activities.go` — Struct: Activities (~11194 tok)
-- `http.go` — HTTP handlers: writeJSON, writeError, decodeJSON (~8725 tok)
+- `http.go` — Existing Runtime HTTP authorities and routes, including the narrow private original Run trace GET mount. (~10687 tok)
 - `method_execution_diff.go` — methodExecutionDifferences (~1215 tok)
 - `sandbox_activities.go` — Struct: sandboxTechnicalReport (~3830 tok)
 - `sandbox_http.go` — HTTP handlers: writeSandboxArtifactError (~1085 tok)
@@ -980,7 +981,7 @@
 - `drama_production_openapi.go` — registerDramaProductionOpenAPI (~3752 tok)
 - `drama_production_openapi_test.go` — dramaProductionOpenAPIFixture (~5001 tok)
 - `emotion_design_test.go` — emotionHTTPSnapshot (~3814 tok)
-- `openapi.go` — StringSchema (~9024 tok)
+- `openapi.go` — Central implemented API schema/route registry including the metadata-only original Run trace contract. (~9909 tok)
 - `archive_media_publication_test.go` — archivePhysicalFiles (~1773 tok)
 - `archive_storage_quota_test.go` — archiveHTTPQuotaFixture (~1928 tok)
 - `archive_unreviewed_import_test.go` — TestCreationVersionUnreviewedArchiveRoundTripKeepsReviewGate (~3208 tok)
@@ -1006,27 +1007,27 @@
 
 ## docs/design/
 
-- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~13517 tok)
-- `2026-10-20-module-progress.md` — 各模块进度 (~6210 tok)
+- `2026-10-19-features-and-progress.md` — ORAFO 功能与进度 (~17208 tok)
+- `2026-10-20-module-progress.md` — 各模块进度 (~8631 tok)
 - `2026-10-21-product-team-execution.md` — 产品团队真实开发执行 (~994 tok)
 - `2026-10-21-产品团队.md` — 产品团队 (~1660 tok)
-- `2026-10-需求台账.md` — 2026-10 需求台账 (~18035 tok)
-- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~47680 tok)
+- `2026-10-需求台账.md` — 2026-10 需求台账 (~23715 tok)
+- `feature-details-foundation.json` — Task source or contract for integrated creation workflow (~68138 tok)
 - `2026-10-21-drama-production-wave1.md` — 短剧智能体 Production 第一批实施
  (~2019 tok)
  (~2019 tok)
  (~2019 tok)
 - `2026-10-21-emotion-creation-wave1.md` — 情绪创作第一批实施 (~1108 tok)
-- `feature-details-production.json` — Task source or contract for integrated creation workflow (~88373 tok)
+- `feature-details-production.json` — Task source or contract for integrated creation workflow (~92369 tok)
 - `feature-progress-plan.json` — Task source or contract for integrated creation workflow (~5962 tok)
 
 
 ## docs/design/feature-progress/
 
-- `index.html` — 功能与进度 · ORAFO (~226288 tok)
-- `snapshot.json` (~272103 tok)
-- `功能细项.md` — ORAFO 功能操作细项 (~82414 tok)
-- `工程脑图.md` — ORAFO 工程脑图 (~14659 tok)
+- `index.html` — 功能与进度 · ORAFO (~266553 tok)
+- `snapshot.json` (~322776 tok)
+- `功能细项.md` — ORAFO 功能操作细项 (~113925 tok)
+- `工程脑图.md` — ORAFO 工程脑图 (~17280 tok)
 
 ## docs/handoffs/
 - `R-1023-11-help-apifox.md` — Help center integration, evidence, and unpublished Apifox handoff (~2000 tok)
@@ -1063,7 +1064,7 @@
 
 - `council-observation.tsx` — SourceLink (~2119 tok)
 - `council.tsx` — panes (~12349 tok)
-- `workbench.tsx` — Task source or contract for integrated creation workflow (~53208 tok)
+- `workbench.tsx` — Existing creation workbench with scoped original Run/Take trace entry points and fresh session/focus guarded entity and usage navigation. (~65667 tok)
 - `project-archive-import.css` — Task source or contract for integrated creation workflow (~1260 tok)
 - `project-archive-import.tsx` — Task source or contract for integrated creation workflow (~1976 tok)
 - `council.css` — Styles: 122 rules (~5331 tok)
@@ -1128,9 +1129,13 @@
 - `098_platform_message_requests.sql` — Task source or contract for integrated creation workflow (~315 tok)
 - `113_platform_message_archive_time.sql` — Task source or contract for integrated creation workflow (~111 tok)
 
+
 ## docs/design/2026-10-21-creation-process/
 
 - `README.md` — 创作过程、保存版本与分享设计
+ (~2345 tok)
+ (~2345 tok)
+ (~2345 tok)
  (~2345 tok)
 - `implementation-integration.json` — Task source or contract for integrated creation workflow (~4025 tok)
 - `implementation.md` — R14 / R15 真实流程实施记录 (~1726 tok)
@@ -1140,6 +1145,9 @@
 ## docs/design/2026-10-21-情绪创作系统/
 
 - `README.md` — 情绪怎样成为作品：跨平台调研与 ORAFO 设计方案
+ (~1989 tok)
+ (~1989 tok)
+ (~1989 tok)
  (~1989 tok)
 
 ## e2e/
@@ -1161,6 +1169,7 @@
 - `page.tsx` — Task source or contract for integrated creation workflow (~14998 tok)
 - `workspace-reading.css` — Task source or contract for integrated creation workflow (~102 tok)
 
+
 ## web/components/canvas/
 
 - `asset-use-editor.css` — Task source or contract for integrated creation workflow (~971 tok)
@@ -1170,15 +1179,15 @@
 - `script-editor.css` — Task source or contract for integrated creation workflow (~6515 tok)
 - `script-editor.tsx` — Task source or contract for integrated creation workflow (~6556 tok)
 - `workspace-activity.css` — Task source or contract for integrated creation workflow (~4898 tok)
-- `workspace-activity.tsx` — Task source or contract for integrated creation workflow (~7395 tok)
+- `workspace-activity.tsx` — Project creation process/version/share view with original Run trace links; frozen history stays read-only and current navigation is independently verified. (~7695 tok)
 - `workspace-shell.css` — Task source or contract for integrated creation workflow (~12421 tok)
 - `canvas-chrome.tsx` — Task source or contract for integrated creation workflow (~3700 tok)
 
 ## web/components/timeline/
 
 - `film-timeline.css` — Task source or contract for integrated creation workflow (~2186 tok)
-- `film-timeline.tsx` — Task source or contract for integrated creation workflow (~5445 tok)
-- `timeline-edit-tools.tsx` — Task source or contract for integrated creation workflow (~2121 tok)
+- `film-timeline.tsx` — Existing real editing timeline with exact current usage location from fresh Run proof; locating stays separate from node adoption and editing. (~7683 tok)
+- `timeline-edit-tools.tsx` — Existing precision timeline tools with original usage/input binding, quota-safe checkpointing and fresh explicit reread guards. (~3637 tok)
 
 ## backend/internal/assets/
 
@@ -1299,7 +1308,7 @@
 - `web/components/billing-center.css` — 原黑灰薄荷订阅页字号/间距/分区/状态细修与320px宿主适配。
 - `e2e/billing.spec.ts` — 原选购/权限/模拟订单全流程，补短桌面与选中语义核对。
 
-- `web/components/billing-membership.css` — 会员五卡独立视觉规范，Codex白底/五色原创分层框体与角饰、价→选择→额度、响应式/状态与全宽表/双列FAQ。
+- `web/components/billing-membership.css` — Codex会员五卡白底/简洁彩边与短色签、小标记、浅积分块及彩色权益图标、响应式/状态/比较FAQ；保首页账单宿主窄屏间距与余额数字适配。
 - `web/dev/subscription-review/` — A/B/C完整设计研究、冻结原版与正式精修的本机只读对照，源码含合成fixture，无真实API代理。
 
 ## R-1023-04 G3a 文字返工接线（2026-10-23任务增量）
@@ -1467,16 +1476,20 @@
 - `web/components/canvas/drama-project-memory.tsx` — Author project-note management, preview confirmation, original retrieval and actual usage inside the existing text production dialog.
 - `e2e/drama-memory.spec.ts` — Real author create/confirm/whole-preview/prepare/admit/use/forget and original-ID recovery; viewport evidence.
 
-- ackend/internal/harness/drama_memory_scope_race_test.go — Controlled actual-PG lock waits proving project-wide invalidation blocks admission and bound contexts.
-- ackend/internal/harness/drama_memory_lineage_race_test.go — Real producer tools/artifact and zero-direct inherited preparation race; no replacement prepare or Run.
+- `backend/internal/harness/drama_memory_scope_race_test.go` — Controlled actual-PG lock waits proving project-wide invalidation blocks admission and bound contexts.
+- `backend/internal/harness/drama_memory_lineage_race_test.go` — Real producer tools/artifact and zero-direct inherited preparation race; no replacement prepare or Run.
 
 - `docs/help/topics.json` — Fixed function-to-article/real-heading map, no executable URL or dynamic project data (~1500 tok)
 - `web/components/function-help.tsx` / `.css` — Unified help control/provider and frame-owned local-operation lifetime (~1100 tok)
 - `web/lib/orafo/help-context.ts` / `help-context.test.ts` — Typed direct-open requests, route mapping and all real target validation (~1000 tok)
 - `e2e/help-context-navigation.spec.ts` / `help-test-fixtures.ts` — Actual app direct chapters, origin draft/DOM/caret, utility and developer access/no-write validation (~6000 tok)
 
-- `web/components/developer-agent-directory.tsx`, `.css` — 开发者只读系统智能体目录；用途交集、岗位规则、窄屏定位。
+- `web/components/developer-agent-directory.tsx`, `.css` — 开发者系统智能体目录与同岗位真实配置管理入口；用途交集、规则、窄屏定位、草稿保留。
 - `web/lib/orafo/developer-agent-catalog.ts`, `.test.ts` — 36权威岗位/3专项静态定义及LF源版本；防漂移与搜索标签检查。
+
+- `backend/internal/httpapi/creative_team_management_pg_test.go` — real Cookie developer management lifecycle/CAS/ordinary denial/unavailable activation tests (~3000 tok)
+- `backend/internal/httpapi/agent_management_browser_pg_test.go` — opt-in isolated real-server browser fixture, no provider/runtime execution (~1900 tok)
+- `e2e/agent-management.spec.ts`, `e2e/agent-management.config.ts` — actual PG/HTTP UI lifecycle, fixed-role navigation, responsive layout and revoked grant draft protection (~3200 tok)
 
 ## docs/design/2026-10-21-通用创作平台/
 
@@ -1485,62 +1498,357 @@
 - `05-编排与质量.md` — 05 编排、质量、费用与恢复 (~1051 tok)
 - `research-2026-10-24.md` — 2026-10-24 公开一手资料复核与设计取舍 (~591 tok)
 
+
 ## docs/design/2026-10-21-通用创作平台/spec/
 
 - `00-索引与合同约定.md` — 开发规格：范围、合同及阅读顺序 (~1099 tok)
-- `04-操作与页面状态.md` — 页面、按钮与状态开发规格 (~2214 tok)
+- `04-操作与页面状态.md` — 页面、按钮与状态开发规格
+ (~2214 tok)
 - `06-实现落点与迁移顺序.md` — 06 实现落点、数据迁移与可合入工作包 (~7077 tok)
 - `07-实施任务与验收追踪.md` — 07 实施任务与验收追踪 (~9156 tok)
 - `08-源码差距与职责边界.md` — 08 源码差距、唯一权威与接入职责 (~3356 tok)
 - `09-计划编译与增量返工开发规格.md` — 09 计划编译、范围保护与增量返工 (~2714 tok)
 - `10-五场景交付与实施决策.md` — 10 五场景交付合同与实施决策 (~5024 tok)
 
-## R16节点完整存档（2026-10-21，无OpenWolf CLI/hooks时手动补索引）
+- `backend/internal/drama/professional_catalog.go`, `professional_catalog.json`, `professional.schema.json` — 36独立专业文字任务、唯一结果类型、严格schema与读取/提交操作注册。
+- `backend/internal/drama/testdata/professional_payloads.json` — 逐岗手写有效结果，用于严格合同及真实运行验证。
+- `backend/internal/harness/drama_agents_professional.go`, `drama_professional_http.go` — 实体原JSON固定源、原读取/提案/final证据、统一结算控制投影和developer发送/HTTP闸。
+- `backend/internal/data/professional_runtime_pg_test.go`, `backend/internal/harness/drama_professional_runtime_pg_test.go`, `drama_professional_metadata_pg_test.go` — 全岗显式启用、真实Run/原artifact、Meter/unknown和数值元数据专项。
+- `web/components/developer-agent-runner.tsx`, `developer-agent-runner.css`, `web/lib/orafo/developer-agent-runner.ts` — 同岗运行/固定来源与配置、明确确认、原ID journal/完整产物；操作journal不存来源正文。
+- `backend/internal/httpapi/drama_professional_browser_pg_test.go` — opt-in隔离真实PG/HTTP/loopback长驻UI验收。
+- `docs/design/2026-10-25-professional-agent-runtime.md` — 36任务映射/系统接线/当前执行边界。
 
-- `backend/internal/harness/node_conversation_types.go` — 私有节点线程/turn/选择与绑定DTO
-- `backend/internal/harness/node_conversation_repository.go` — 原子受理、权限、线程busy和精确原Run归集
-- `backend/internal/harness/node_conversation_http.go` — 节点历史私有HTTP入口与严格校验
-- `backend/internal/harness/node_conversation_history.go` — 固定快照、索引分页与原turn回读
-- `backend/internal/harness/node_conversation_legacy.go` — 真实服务端旧来源导入及客户端提示存档
-- `backend/internal/harness/node_conversation_test.go` — 节点日志PG与HTTP专项
-- `backend/internal/harness/node_conversation_adversarial_test.go` — 中断恢复与不可变输入独立反例
-- `backend/migrations/096_node_conversations.sql` — 私有线程/turn/顺序/游标/来源映射与保护
-- `backend/internal/httpapi/runtime_node_conversation_openapi.go` — 节点历史6路径7操作合同
-- `backend/internal/httpapi/runtime_node_conversation_openapi_test.go` — 节点真实DTO与分页合同专项
-- `web/lib/orafo/node-conversation-history.ts` — 服务端历史controller/分页/权限代次/原ID恢复
-- `web/lib/orafo/node-conversation-history.test.ts` — controller撤权/分页/notice/恢复回归
-- `web/lib/orafo/node-conversation-context.ts` — 原Run冻结prefix及原轮proposal上下文
-- `web/lib/orafo/node-conversation-context.test.ts` — 失响应原Run恢复/原始空白指纹反例
-- `web/lib/orafo/use-node-conversation-history.ts` — 按账号/工程/方案隔离React历史Hook
-- `web/lib/orafo/node-conversation-ui.test.ts` — 真实历史与助手组件SSR专项
-- `docs/design/2026-10-21-conversation-cache/implementation-node-history.md` — R16节点批实施与五项用户操作
-- `docs/handoffs/R-1021-16-node-history.md` — 节点批范围/验证/边界/交付回执
+## R07 workspace knowledge integration (2026-10-25)
+- `backend/internal/data/knowledge_model_input.go` — Original knowledge model-input grant/withdraw CAS and metadata-only command recovery.
+- `backend/internal/data/knowledge_reference.go` — Exact source/permission digest references, scope locks, bounded current original reads.
+- `backend/internal/dramacontext/purge.go` — Pure transactional direct/inherited context erasure preserving original IDs, accounting and canonical receipts.
+- `backend/internal/harness/drama_knowledge_types.go` — Typed fixed knowledge previews, selections and actual per-attempt use metadata.
+- `backend/internal/harness/drama_knowledge_preview.go` — Original metadata-only previews, scope/goal/caps binding and six-task capability gate.
+- `backend/internal/harness/drama_knowledge.go` — Original fixed reference compilation, no reinjection on inheritance, final dispatch gate.
+- `backend/internal/harness/drama_knowledge_lineage.go` — Original producer provenance inherited by artifact/finding/rework paths.
+- `backend/internal/harness/drama_knowledge_http.go` — Authenticated original source/preview/recovery/usage routes without model calls.
+- `backend/internal/harness/production_drama_context_lock.go` — Central knowledge-before-plan lock ordering without denying metadata settlement.
+- `backend/internal/harness/production_knowledge_projection.go` — Read-only current knowledge expiry blocking for original candidate/reviewer projection.
+- `backend/internal/httpapi/drama_knowledge_openapi.go` — Closed typed contracts for the four knowledge runtime routes.
+- `backend/internal/httpapi/knowledge_model_input.go` — Explicit original-card permission maintenance and original command recovery HTTP.
+- `backend/internal/httpapi/knowledge_model_input_openapi.go` — Permission request/receipt schemas and routes.
+- `backend/internal/httpapi/drama_knowledge_browser_pg_test.go` — Opt-in real ordinary-author source curation, double-context Runtime browser fixture.
+- `backend/migrations/124_knowledge_model_input.sql` — Permission-command and frozen-preview metadata stores; no knowledge body copy.
+- `web/lib/orafo/drama-project-knowledge.ts` — Scoped fixed-preview journal and exact original run/step use recovery.
+- `web/components/canvas/drama-project-knowledge.tsx` — Independent full knowledge selection and original usage/history UI.
+- `e2e/drama-knowledge.spec.ts` — Real source/permission/recovery, independent memory, actual double-pin input and withdrawal end-to-end regression.
+## R-1024-01 同岗媒体制作增量（2026-10-25，窄路径索引）
 
-## R16全工程缓存架构（2026-10-22）
+- `backend/internal/drama/media_catalog.go`, `backend/internal/creativeteam/media.go` — 三个显式媒体授权元数据、9岗10通道、独立限额与旧配置兼容。
+- `backend/internal/gateway/agent_media.go` — 实际适配器/参数/账户配置指纹，未接通道不公布ready。
+- `backend/internal/data/agent_media_runtime.go` — 原准备表媒体kind、固定请求/源/定义/报价回读，无新迁移。
+- `backend/internal/harness/agent_media_types.go`, `agent_media_repository.go`, `agent_media_execution.go`, `agent_media_http.go` — 同岗媒体固定绑定、原Run/Meter末门、明确准入与原件GET/unknown恢复。
+- `backend/internal/data/agent_media_runtime_pg_test.go`, `backend/internal/harness/agent_media_pg_test.go` — 真实PG/Store Meter、三媒体原件/引用和冻结输入/停用/未知专项。
+- `backend/internal/httpapi/agent_media_openapi.go`, `agent_media_openapi_test.go`, `agent_media_browser_pg_test.go` — 5公开媒体接口与opt-in隔离真实HTTP/媒体UI验收。
+- `web/components/developer-agent-media.tsx`, `developer-agent-media.css`, `web/lib/orafo/developer-agent-media.ts`, `developer-agent-media.test.ts` — 同岗准备/精确报价/制作/原文件播放下载和原ID journal。
+- `docs/handoffs/2026-10-24-unfinished-tasks.md` — 32组未完任务统一交接，区分待集成/功能/实测/评阅，含下一步、完成标准及已关闭旧缺口。
 
-- `docs/design/2026-10-22-cache-architecture/01-contracts.md` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/02-integration-flows.md` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/03-lifecycle.md` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/04-delivery.md` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/contracts.json` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/README.md` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/source-audit-backend.md` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/source-audit-frontend.md` — 缓存架构设计/源码证据/合同结构；非运行能力
-- `docs/design/2026-10-22-cache-architecture/validate.mjs` — 缓存架构设计/源码证据/合同结构；非运行能力
 
-## R-1021-16 cache core — 2026-10-24 (manual incremental index)
-- `backend/internal/data/cache_drafts.go` — Verified cache bootstrap and private author-scoped draft CAS with exact original-request receipts
-- `backend/internal/data/migration_aliases.go` — Exact published SQL checksum aliases preserving legacy ledger and source identities
-- `backend/internal/httpapi/cache_drafts.go` — Strict authenticated draft routes; duplicate and malformed Unicode rejection
-- `backend/internal/httpapi/cache_drafts_openapi.go` — Private bootstrap/draft/receipt OpenAPI contracts without execution authority
-- `backend/internal/httpapi/expected_principal.go` — Optional strict expected actor/workspace headers narrow authenticated session authority
-- `backend/migrations/123_cache_drafts.sql` — Durable authority/data epoch, private draft revision and idempotent save receipts
-- `web/lib/orafo/session-scope.ts` — Synchronous login generation and secret-free cross-tab invalidation notices
-- `web/lib/orafo/cache/scope.ts` — Verified service/data/account scope identity and canonical decimal revisions
-- `web/lib/orafo/cache/protected-storage.ts` — Readback-verified protected operation identity storage, never silent deletion
-- `web/lib/orafo/cache/input-draft.ts` — Exact input local/server CAS, unknown-save reconciliation and conflict choices
-- `web/lib/orafo/cache/use-input-draft.tsx` — Verified scope provider and generation-bound draft client lifecycle
-- `web/lib/orafo/cache/conversation-draft-sync.ts` — Source-reviewed per-writer local drafts bridged to private server draft tier
-- `web/lib/orafo/cache/use-synced-conversation-draft.ts` — Personal/node/script draft scope adapter retaining mainline local behavior
-- `web/components/input-draft-status.tsx` — Saved/local/restricted/uncertain states and explicit two-version conflict choices
-- `docs/handoffs/R-1021-16-cache-core.md` — Cache core implementation, current validation receipts and delivery boundaries
+- `web/components/creation-resource-hub.tsx` — 统一技能/工具/连接页面与页内筛选
+
+- `web/components/creation-resource-hub.css` — 沿技能页深色卡片与响应式资源主题
+
+- `docs/handoffs/R-1025-01-creation-resources.md` — R-1025-01创作资源合页接线、验证与交付
+
+## R-1023-04 G4 商品视觉领域方法接线（2026-10-25，任务增量）
+
+> Checkpoint 80d953d3 added paths only; metadata from the current worktree, not a full scan.
+
+- `backend/internal/harness/product_visual_method_authoring.go` — Fixed renderer readiness, required review checks and frozen-plan initial design templates; no dispatch authority. (~2148 tok)
+- `backend/internal/harness/product_visual_method_authoring_test.go` — Renderer privacy and stable design templates tests; preserves saved designs and rejects unverifiable layout seeds. (~1384 tok)
+- `backend/internal/httpapi/product_visual_authoring_contract_pg_test.go` — Real PG HTTP source/readiness and original design/review projection contracts, including transaction-bound Asset MIME reads. (~2166 tok)
+- `backend/internal/httpapi/product_visual_browser_pg_test.go` — Opt-in isolated PG/HTTP/Activities browser fixture with real fixed rendering and loopback background supplier; no Temporal claim. (~3224 tok)
+- `backend/internal/httpapi/product_visual_method_readiness.go` — Branch-scoped renderer readiness GET and logical source-preview read; execution gates remain separate. (~327 tok)
+- `backend/internal/httpapi/product_visual_method_readiness_test.go` — Public readiness/source-preview contract tests separating observations from execution permission. (~406 tok)
+- `backend/internal/httpapi/product_visual_source_receipt.go` — Native product creation and detail-command complete original receipt GET routes and OpenAPI schemas. (~607 tok)
+- `backend/internal/httpapi/product_visual_source_receipt_pg_test.go` — Real PG HTTP original product-source receipt, actor/token/revocation and unknown strict-read regressions. (~2750 tok)
+- `backend/migrations/123_product_detail_receipts.sql` — Forward narrow complete-request receipt whitelist for native product creation and detail save/confirm; retains prior command kinds. (~941 tok)
+- `e2e/product-visual.integration.config.ts` — Dedicated Edge product-visual integration config with per-run preserved evidence, isolated port 5278 and zero retries. (~233 tok)
+- `e2e/product-visual.integration.spec.ts` — Ordinary creator product-source reuse, explicit facts/method installation, backgrounds, three PNG sizes, manual review/ZIP and original-ID recovery browser scenarios. (~8878 tok)
+- `web/components/product-visual-source-panel.tsx` — Native product originals, same-project same-Asset candidate reuse, separate adoption/fact save-confirm and scoped original receipt recovery UI. (~4158 tok)
+- `web/components/product-visual-workspace.tsx` — Original product-visual method workspace from install/source/plan previews through explicit background, design, render, manual review and package actions. (~8097 tok)
+- `web/components/product-visual.css` — Scoped bounded product-method dialog, source/candidate/layer/review layouts and responsive scroll styling. (~1381 tok)
+- `web/lib/orafo/product-visual-intent.test.ts` — Deferred real intent-continuation regressions preventing writes or refresh after leaving the original scope. (~344 tok)
+- `web/lib/orafo/product-visual-intent.ts` — Shared mutation preparation continuation with current-scope checks before and after asynchronous work. (~110 tok)
+- `web/lib/orafo/product-visual-library.test.ts` — Same-project original selection, foreign/stale source rejection, same-Asset candidate and deferred continuation regressions. (~1105 tok)
+- `web/lib/orafo/product-visual-library.ts` — Read-only same-project PNG/JPEG Take choices and explicit reuse-only continuation; adoption stays a separate action. (~740 tok)
+- `web/lib/orafo/product-visual-source-recovery.test.ts` — Original product operation recovery preserves drafts and rejects stale selection continuations. (~632 tok)
+- `web/lib/orafo/product-visual-source-recovery.ts` — Draft-preserving original receipt recovery and exact product selection under scope/epoch guards. (~143 tok)
+- `web/lib/orafo/product-visual-source.test.ts` — Native product/source command and upload/reuse journals, strict receipts, CAS, storage-failure and original-ID recovery regressions. (~5543 tok)
+- `web/lib/orafo/product-visual-source.ts` — Native product/source snapshot, create/upload/reuse/adopt/detail save-confirm client with scoped durable original command recovery. (~4977 tok)
+- `web/lib/orafo/product-visual-state.ts` — Derived product-method stages, server initial-design selection, write gates and exact domain review-ID derivation. (~829 tok)
+- `web/lib/orafo/product-visual.test.ts` — Product-method original intent/receipt, private journal, dependency-model quote and unknown GET-only recovery contract tests. (~3612 tok)
+- `web/lib/orafo/product-visual.ts` — Scoped original product-method HTTP client, durable request journal, strict receipts, fixed quote model and edit-lease helpers. (~5737 tok)
+
+## R-1025-02 durable creation drafts (2026-10-25)
+
+- `docs/handoffs/R-1025-02-durable-creation-drafts.md` — Current task requirement, integration boundaries and actual delivery evidence (~1222 tok)
+- `e2e/durable-drafts.config.ts` — Isolated real-app reload/reopen and draft position acceptance (~446 tok)
+- `e2e/durable-drafts.spec.ts` — Isolated real-app reload/reopen and draft position acceptance (~11742 tok)
+- `web/components/draft-position-boundary.tsx` — Content-matched focus/caret/scroll restoration with Portal readiness (~143 tok)
+- `web/components/editor-draft-status.tsx` — Scoped durable creation form state and explicit recovery presentation (~265 tok)
+- `web/components/project-draft-recovery.tsx` — Scoped durable creation form state and explicit recovery presentation (~1008 tok)
+- `web/lib/orafo/draft-images.ts` — Transaction-confirmed local image bytes with scoped opaque references (~597 tok)
+- `web/lib/orafo/drama-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~328 tok)
+- `web/lib/orafo/drama-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~157 tok)
+- `web/lib/orafo/editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3348 tok)
+- `web/lib/orafo/editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2378 tok)
+- `web/lib/orafo/home-creation-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~763 tok)
+- `web/lib/orafo/home-creation-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~627 tok)
+- `web/lib/orafo/large-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~3881 tok)
+- `web/lib/orafo/large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~3598 tok)
+- `web/lib/orafo/novel-page-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1393 tok)
+- `web/lib/orafo/novel-page-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~1809 tok)
+- `web/lib/orafo/project-edit-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~6743 tok)
+- `web/lib/orafo/project-edit-draft.ts` — Scoped original-base/local-intent journal and three-way project edit recovery (~5612 tok)
+- `web/lib/orafo/script-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~550 tok)
+- `web/lib/orafo/script-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~363 tok)
+- `web/lib/orafo/timeline-editor-draft.test.ts` — Deterministic draft preservation, scope, failure and recovery regressions (~1757 tok)
+- `web/lib/orafo/timeline-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~2058 tok)
+- `web/lib/orafo/use-draft-position.ts` — Content-matched focus/caret/scroll restoration with Portal readiness (~2040 tok)
+- `web/lib/orafo/use-editor-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~292 tok)
+- `web/lib/orafo/use-large-editor-draft.ts` — Large prose IndexedDB transaction acknowledgements and version alternatives (~428 tok)
+- `web/lib/orafo/workbench-view-draft.ts` — Scoped durable creation form state and explicit recovery presentation (~442 tok)
+
+## R-1023-04 ordinary timeline editing delta — 2026-10-25
+
+> Only these 14 newly added task paths were indexed. Existing remote records, lastScanned and rootHash are preserved; this is not a full repository scan.
+
+- `backend/internal/data/timeline_command_receipt.go` — Seven-kind ordinary timeline receipt allowlist, limited undo family and immutable clip/caption/track mutation-proof validation. (~1190 tok)
+- `backend/internal/data/timeline_command_receipt_test.go` — Pure tests for the exact timeline receipt allowlist, permitted changes and invalid proof rejection. (~431 tok)
+- `backend/internal/data/timeline_command_receipt_pg_test.go` — Real PostgreSQL original receipt, seven editing kinds, undo, deletion, CAS, concurrency, actor, tamper and single-connection receipt-read tests. (~3791 tok)
+- `backend/internal/httpapi/timeline_command_receipt_pg_test.go` — Real HTTP/PostgreSQL lost-ACK original receipt recovery, undo, rejection, same-actor read token, revocation and strict GET contract tests. (~2473 tok)
+- `backend/internal/httpapi/timeline_editing_browser_pg_test.go` — Opt-in isolated PostgreSQL/HTTP/Temporal local-supplier candidate, real film rendering/archive test and browser fixture. (~7300 tok)
+- `backend/migrations/125_timeline_command_receipts.sql` — Forward complete-command and rejected-admission receipt CHECK additions for seven timeline kinds; preserves the full prior 123 whitelist. (~1059 tok)
+- `web/lib/orafo/film-export-entry.ts` — Scoped durable original film-export identity, concurrent pointer guards, pending-edit last gate and private live not-sent proof. (~1230 tok)
+- `web/lib/orafo/film-export-entry.test.ts` — Film-export navigation, competing prepare, pending-before-POST, lost-ACK identity and genuine zero-POST recovery regressions. (~1998 tok)
+- `web/lib/orafo/timeline-command-journal.ts` — Scoped durable original timeline command journal, exact immutable receipt verification, GET-only unknown recovery and explicit undo construction. (~3427 tok)
+- `web/lib/orafo/timeline-command-journal.test.ts` — Timeline semantic request identity, canonical SHA/receipt, storage, unknown recovery, undo and prepared leased-sender contract tests. (~4808 tok)
+- `web/lib/orafo/timeline-recovery-render.test.ts` — Rendered timeline recovery, original undo evidence and pending editing/export boundary regressions. (~1580 tok)
+- `web/components/timeline/timeline-recovery.tsx` — Ordinary timeline operation history with original-ID GET recovery, pending state and explicit guarded undo. (~1450 tok)
+- `e2e/timeline-editing.integration.config.ts` — Isolated ordinary timeline browser acceptance configuration; uses the task-owned real API/renderer environment. (~215 tok)
+- `e2e/timeline-editing.integration.spec.ts` — Real-page image/video candidate handoff, usage-local editing, 1080p film/archive reopening and lost editing ACK original-ID recovery acceptance. (~8768 tok)
+
+- `web/lib/orafo/skill-manual-project.ts` — Verified cache namespace and full permission-scoped original manual Skill creation journal; no redispatch on missing receipts.
+- `web/components/workspace-session-boundary.tsx` — Lazily evaluates workspace render only for its active session identity; preserves Store permission guards.
+- `web/lib/orafo/history-search.ts` — Unicode-scalar literal history query normalization shared by private list clients.
+- `backend/internal/harness/history_search.go` — Bounded original-author visible history search, query-bound snapshots and exact read authority.
+- `backend/migrations/134_history_search.sql` — Forward query binding for stable private personal/node history snapshots; old empty queries remain valid.
+- `backend/internal/httpapi/console_observations.go` — Developer cookie-only bounded original-operation, queue and worker observation reads without prompt or secrets.
+- `backend/migrations/133_console_observations.sql` — System-plane worker lifecycle heartbeat observations excluded from project copies.
+- `web/lib/orafo/console-observations.ts` — Current-session monotonic observation freshness; repeated or old frames cannot renew heartbeats.
+- `e2e/project-identity.spec.ts` — Ordinary App duplicate sibling identity, out-of-order project list and A/B late-response draft-isolation regression.
+- `e2e/legacy-selection.spec.ts` — Real native canvas selection isolates explicit legacy topics and preserves detached server read-only history.
+- `e2e/skill-manual.spec.ts` — Ordinary App manual creation, original-ID recovery,600Unicode, realm/access boundaries and zero model dispatch.
+- `e2e/assistant-scroll.spec.ts` — Actual assistant semantic scroll/document callbacks, prepend anchor and editor caret regressions.
+
+- `web/lib/orafo/browser-slot-lock.ts` — Native short locks restricted to personal-command and manual-Skill original-operation slots; no HTTP under lock.
+- `web/lib/orafo/personal-command-journal.ts` — No-plaintext private command pointer, typed request digest and original metadata-only GET recovery.
+- `web/lib/orafo/use-personal-command-journal.ts` — Current verified scope and mounted-owner lifecycle binding for private command recovery.
+- `backend/internal/media/ffmpeg_filter_file.go` — Actual FFmpeg file-option capability, per-file-identity inflight cache and independently cancellable waiters.
+- `e2e/skill-manual-cross-tab.spec.ts` — Real two-tab manual creation, held prepare/clear locks and unsupported browser gate regression.
+- `e2e/personal-command-cross-tab.spec.ts` — Real two-tab private command slot race, unsupported gate and close-while-waiting regression.
+- `web/lib/orafo/browser-operation-slots.ts` — 提交后生效的IndexedDB事务槽，严格CAS/超时/墓碑，无HTTP。
+- `web/lib/orafo/node-conversation-export.ts` — 当前保存话题连续分页导出与可见生命周期/硬时限。
+- `backend/internal/novelimport/docx.go` — 纯正文DOCX限额提取与明确拒绝复杂结构。
+- `backend/internal/harness/image_batch.go` — 普通同卡图片全批准入及原回执，资金仍原worker逐项冻结。
+- `docs/handoffs/R-1024-03-runtime-dependency-status.md` — 依赖失败503保原ID，旧业务分类与真实红绿边界。
+
+- e2e/canvas-header.spec.ts — 三宽双视图原生Tab/真实命中/草稿保留及顶栏轨道回归。
+- e2e/canvas-header.config.ts — 显式冻结包/静态5318，零自动登录与真实API/worker启动。
+- docs/handoffs/R-1024-03-canvas-header-reachability.md — 320裁切及焦点挤出原红例、窄修与3UI实际回执。
+
+## R-1025-03 人与智能体项目协作（2026-10-26）
+
+- `backend/internal/domain/project_collaboration.go` — Typed organization commands, fixed references, safe execution bindings and receipts (~1200 tok)
+- `backend/internal/data/project_collaboration.go` — Transactional team responsibility, submission, scoped review, source/CAS and derived usage (~8000 tok)
+- `backend/internal/data/project_collaboration_test.go` / `project_collaboration_upgrade_test.go` / `project_team_archive_test.go` — Real PG team boundaries,135→136 preservation and nonactivating archive import (~6500 tok)
+- `backend/migrations/136_project_collaboration.sql` — Additive team metadata and original review purpose/scope (~700 tok)
+- `backend/internal/harness/project_collaboration.go` / `project_collaboration_test.go` — Original author/target checked task summaries without dispatch (~2500 tok)
+- `backend/internal/httpapi/project_team.go` / `project_team_openapi.go` — Authenticated strict team HTTP routes and generated contract schemas (~1800 tok)
+- `backend/internal/httpapi/project_team_test.go` / `project_team_openapi_test.go` / `project_team_browser_test.go` — HTTP roles/receipts/contracts and opt-in owned real browser fixture (~3300 tok)
+- `web/components/project-collaboration.tsx` / `project-collaboration.css` — Original canvas project collaboration and one-person multi-agent entry (~6000 tok)
+- `web/lib/orafo/project-collaboration.ts` / `project-collaboration.test.ts` — Typed references, pinned form/CAS and committed IDB original-operation journal (~4200 tok)
+- `e2e/project-team.integration.spec.ts` — Real three-account and true solo team flow, original ACK recovery, help return and three-width evidence (~3000 tok)
+
+- `backend/internal/data/migration_candidate_aliases_test.go` — 旧归档/核验候选完整名与校验的真实升级、原行/unknown保留及拒绝预检。
+- `e2e/project-team-shell.spec.ts` — 三宽静态真实App协作入口/Dialog焦点与原助手输入保持，无API写入。
+
+- `backend/internal/data/board_item_entity_cas_test.go` — board删除可选真实entity水位、原拒绝/成功receipt重放和旧item-only兼容的真实PG。
+- `web/lib/orafo/novel-store.ts` — source显式同值恢复仅核并整理projection，已确认note正文/ID/revision不重写。
+- `docs/handoffs/R-1020-08-novel-epub-import.md` — 严格文字EPUB、异步保稿、显式停止/重存与分阶段真实证据。
+
+- `scripts/git-sync-status.mjs` — GitHub-only fetch and read-only repository/worktree synchronization report with WIP, operations and bounded safe-forward advice.
+- `scripts/git-sync-status.test.mjs` — Real temporary Git regressions for sync safety, divergence, merge/marker state and credential redaction.
+- `docs/handoffs/2026-10-26-sync-and-remaining-work.md` — Current32-group task audit, sync commands, protected active work and exact completion conditions.
+- `web/lib/orafo/timeline-audio-preview.ts` — Scoped0–4 same-origin preview gain and Activity/StrictMode media lifecycle.
+
+## R-1026-02 第二批新增文件（无hooks，手工增量）
+
+- `backend/internal/harness/drama_task_plan.go` — 有限DAG、当前策略、真实原产物证明及prepare/admit同Tx复核。
+- `backend/internal/harness/drama_task_plan_http.go` — 已鉴权只读校验POST，严格256KiB。
+- `backend/internal/harness/drama_task_plan_test.go` / `drama_task_plan_pg_test.go` — 图/边界与真实PG、原HTTP准备回执、未知/来源/原身份验证。
+- `backend/internal/harness/drama_professional_review.go` — opt-in专业文字candidateReview、JSON Pointer、局部返工和完整closure派生。
+- `backend/internal/harness/drama_professional_review_test.go` / `drama_professional_review_pg_test.go` — 新专业协议与原Run/Task代次/回执闭环。
+- `backend/internal/httpapi/drama_task_plan_openapi.go` / `drama_task_plan_openapi_test.go` — 只读proposal公开合同与原prepare接线。
+- `web/lib/orafo/drama-task-plan.ts` / `drama-task-plan.test.ts` — typed有限计划/作用域与草稿、API校验和显式选择。
+- `web/components/canvas/drama-task-plan.tsx` — 原文字任务内计划保稿/依赖/报告与明确选择，不自动执行。
+- `e2e/agent-task-plan.spec.ts` / `agent-task-plan.config.ts` — 自有5311真App+mockAPI三宽与原prepare恢复。
+
+- `docs/handoffs/2026-10-26-document-review.md` — Full project text-document coverage inventory, topic audit and source defects with explicit review scope.
+- `docs/handoffs/R-1024-03-doc-review-completion.md` — Current GitHub-source reconciliation, actual fixes and exact integration/testing boundaries.
+- `docs/handoffs/R-1024-03-media-probe-policy.md` — Three local media command input-policy fixes, official references and21 real format/network regressions.
+- `docs/handoffs/R-1020-39-optical-11-history.md` — Preserved older optical11 image/prompt, separate from current Elvo and fold-gap candidate.
+- `e2e/webmcp-create.spec.ts` — Ordinary App registered create-only tool regression with no Runtime dispatch.
+- `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
+- `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
+- `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.
+
+- `backend/internal/netpolicy/public.go` — Shared conservative public-origin address policy for four outbound clients.
+- `backend/internal/netpolicy/public_test.go` — Reserved/mapped/translation address and boundary regression matrix.
+- `.github/workflows/code-quality.yml` — Linux/Windows Node/Web/CLI plus Go compilation/network source checks.
+- `docs/design/2026-10-26-engineering-quality.md` — Branch ownership, network policy, asynchronous authority and validation contract.
+- `docs/handoffs/R-1026-07-engineering-audit.md` — Current scoped branch/security/interaction audit and delivery evidence.
+
+
+## R-1023-04 G5 original-record links delta — 2026-10-26
+
+> Bounded merged-source delta only: 19 new paths and 5 changed existing paths. Peer entries, lastScanned and rootHash remain; this is not a repository-wide scan.
+
+- `backend/internal/data/run_trace_proof.go` — Read-only original asset.import mutation/event and complete take.select canonical proof reader; never a new execution receipt or admission. (~1047 tok)
+- `backend/internal/harness/run_trace.go` — Current-author Run trace resolver with actual-attempt/Sink proof, current Take/clip usage, original node/Production pointers, total row budget and fresh reply fences. (~4341 tok)
+- `backend/internal/harness/run_trace_http.go` — Strict private GET of one original Run trace, exact project/branch/author identity and post-read original authority/header checks. (~548 tok)
+- `backend/internal/harness/run_trace_types.go` — Body-free typed Run trace metadata, proven registration/adoption pointers and actual clip tick/timebase/rate fields. (~760 tok)
+- `backend/internal/harness/run_trace_test.go` — Strict scope/body-free projection, actual output identity and shared 5000-row trace budget boundary tests. (~731 tok)
+- `backend/internal/harness/run_trace_pg_test.go` — Real PostgreSQL registration/private-author proof, tamper and source/node/Production/Take/clip reply-fence negatives plus one-connection trace checks. (~2975 tok)
+- `backend/internal/httpapi/run_trace_openapi.go` — Public contract for the private read-only Run trace GET; no conversation, prompt, execution request or media URL projection. (~614 tok)
+- `backend/internal/httpapi/run_trace_openapi_test.go` — Exact Run trace JSON/OpenAPI fields, GET-only route and absence of private or invented fields. (~242 tok)
+- `backend/internal/httpapi/creation_trace_browser_pg_test.go` — Isolated actual Runtime/Activities/Meter/Sink image candidate, explicit adoption/current usage, read-only trace and browser fixture acceptance. (~4483 tok)
+- `e2e/creation-trace.integration.config.ts` — Task-owned isolated browser acceptance configuration for original Run, candidate and current timeline trace navigation. (~208 tok)
+- `e2e/creation-trace.integration.spec.ts` — Real-page original Run/Take/current usage navigation; two original GET response losses expose a genuine read error before explicit same-ID recovery, with no creative redispatch. (~4181 tok)
+- `web/lib/orafo/run-trace.ts` — Strict scoped metadata-only Run trace GET client, safe int64 event IDs, expected Take proofs and fresh original usage/entity navigation. (~1984 tok)
+- `web/lib/orafo/run-trace.test.ts` — Exact identity/proof, safe event sequence, unavailable source, fresh usage and no-dispatch unknown navigation regressions. (~3375 tok)
+- `web/lib/orafo/run-trace-render.test.ts` — Read-only trace presentation tests keeping registration, historical adoption, current selection and real usage distinct. (~1025 tok)
+- `web/components/run-trace-dialog.tsx` — Private metadata-only original Run trace dialog with explicit fresh navigation and no generation, adoption or replay controls. (~2386 tok)
+- `web/components/run-trace-dialog.css` — Scoped readable layout for original Run trace metadata, current use and unavailable-source presentation. (~826 tok)
+- `web/lib/orafo/run-trace-context.ts` — Synchronous session and captured scope/focus generation guards for late original Run navigation, including dialog-clear continuations. (~336 tok)
+- `web/lib/orafo/run-trace-context.test.ts` — Session, route, dialog-clear and competing focus continuation regressions for original Run navigation. (~1381 tok)
+- `web/lib/orafo/timeline-tools-binding.test.ts` — Real draft quota/checkpoint failures retain A, refuse stale B previews/confirmation and require explicit successful reread before rebinding. (~1948 tok)
+
+## R-1023-04 G5 bounded 32-file completion — 2026-10-26
+
+> Completion of the same task-source delta only; six previously unindexed source paths and changed generated contract, timeline and final acceptance-spec entries. No repository-wide scan.
+
+- `web/components/canvas/candidate-preview.tsx` — Existing candidate media preview with original Take trace entry; viewing provenance never adopts or redispatches a result. (~631 tok)
+- `web/components/canvas/canvas-node.tsx` — Existing canvas node rendering and action plumbing, including scoped original candidate/Run trace navigation. (~4891 tok)
+- `web/components/canvas/generation-history.css` — Existing generation-history presentation with scoped original-source trace controls. (~3773 tok)
+- `web/components/canvas/generation-history.tsx` — Existing generation history with original Run/Take source entry points, preserving private scope and current selection boundaries. (~2902 tok)
+- `web/lib/orafo/timeline-location.ts` — Exact read-only current clip locator requiring the original usage ID, Take and revision; never substitutes a same-entity clip. (~311 tok)
+- `web/lib/orafo/timeline-location.test.ts` — Exact usage/Take/revision location and changed or removed clip rejection regressions. (~585 tok)
+
+
+## R-1026-02 第二批新增文件（无hooks，手工增量）
+
+- `backend/internal/harness/drama_task_plan.go` — 有限DAG、当前策略、真实原产物证明及prepare/admit同Tx复核。
+- `backend/internal/harness/drama_task_plan_http.go` — 已鉴权只读校验POST，严格256KiB。
+- `backend/internal/harness/drama_task_plan_test.go` / `drama_task_plan_pg_test.go` — 图/边界与真实PG、原HTTP准备回执、未知/来源/原身份验证。
+- `backend/internal/harness/drama_professional_review.go` — opt-in专业文字candidateReview、JSON Pointer、局部返工和完整closure派生。
+- `backend/internal/harness/drama_professional_review_test.go` / `drama_professional_review_pg_test.go` — 新专业协议与原Run/Task代次/回执闭环。
+- `backend/internal/httpapi/drama_task_plan_openapi.go` / `drama_task_plan_openapi_test.go` — 只读proposal公开合同与原prepare接线。
+- `web/lib/orafo/drama-task-plan.ts` / `drama-task-plan.test.ts` — typed有限计划/作用域与草稿、API校验和显式选择。
+- `web/components/canvas/drama-task-plan.tsx` — 原文字任务内计划保稿/依赖/报告与明确选择，不自动执行。
+- `e2e/agent-task-plan.spec.ts` / `agent-task-plan.config.ts` — 自有5311真App+mockAPI三宽与原prepare恢复。
+
+- `docs/handoffs/2026-10-26-document-review.md` — Full project text-document coverage inventory, topic audit and source defects with explicit review scope.
+- `docs/handoffs/R-1024-03-doc-review-completion.md` — Current GitHub-source reconciliation, actual fixes and exact integration/testing boundaries.
+- `docs/handoffs/R-1024-03-media-probe-policy.md` — Three local media command input-policy fixes, official references and21 real format/network regressions.
+- `docs/handoffs/R-1020-39-optical-11-history.md` — Preserved older optical11 image/prompt, separate from current Elvo and fold-gap candidate.
+- `e2e/webmcp-create.spec.ts` — Ordinary App registered create-only tool regression with no Runtime dispatch.
+- `e2e/edit-node-timeline.spec.ts` — Three-viewport edit-node timeline access with exact scoped draft ACK and no unrelated mutation.
+- `backend/internal/assets/local_media_policy_test.go` — Local-file probe bounds,12 real formats and external-playlist0-request checks.
+- `backend/internal/httpapi/community_media_policy_test.go` — Real restricted MP4 stream-copy/probe and network-playlist refusal.
+- `web/lib/browser-crypto.ts` — Secure UUIDv4 startup fallback for HTTP LAN origins, native randomUUID retained.
+- `web/lib/browser-crypto.test.ts` — Native/randomness/version/variant/fail-closed UUID regressions.
+- `docs/handoffs/2026-10-26-branch-review.md` — Initial134-reference source-level dispositions, historical mappings and repaired omissions.
+- `docs/design/2026-10-22-cache-architecture/README.md` — Recovered frozen cache architecture with explicit10-26 current-state boundary.
+- `docs/design/2026-10-22-cache-architecture/contracts.json` — Frozen20-adapter/6-policy/9-stage/30-NOT-RUN cache design contracts.
+- `docs/design/2026-10-22-cache-architecture/validate.mjs` — Structure-only cache contract checks, no runtime acceptance.
+- `deploy/frontend-overlays/.gitattributes` — Preserve exact old/current fixed overlay receipt bytes on Windows checkout.
+- `e2e/reading-hosts.spec.ts` — 720px Skill header, sticky message anchors and complete same-source clipboard regression.
+
+## R-1018-14 late complete CLI workflows integrated with R07
+
+- `packages/cli/src/intent-store.mjs` / `intent-workflows.mjs` — Private durable original-request intent, unique Run index, single dispatch and read-only uncertain recovery.
+- `packages/cli/src/media-workflows.mjs` — Original batch quote and professional prepare/admit wrappers without automatic adoption.
+- `packages/cli/src/delivery-workflows.mjs` — Scoped chunk upload recovery and immutable asset/frozen export byte verification.
+- `packages/cli/src/event-workflows.mjs` — Bounded original-cursor project/collaboration event windows.
+- `packages/cli/src/workflow-registry.mjs` — Shared exact CLI/MCP workflow families, option typing and stable caller identity.
+- `packages/cli/test/intent-*.test.mjs`, `advanced-mcp-workflows.test.mjs`, `delivery-workflows.test.mjs`, `event-*.test.mjs`, `media-workflows.test.mjs`, `workflow-registry.test.mjs` — Process death/concurrency, original identity, admission, bytes, bounded SSE and public stdio regressions.
+
+## R-1026-09 登录扩展
+
+- `backend/internal/data/contact_auth.go` — Verified contacts, revision-gated OTP challenges, durable throttles and atomic original-user sessions.
+- `backend/migrations/140_contact_auth.sql` — Default-off global switches, unique verified contacts, challenge/limit/audit tables;139 reserved by incoming writing workflow.
+- `backend/internal/httpapi/contact_auth.go` — Browser/admin/CSRF contact routes, trusted peer capture and private proof error boundary.
+- `backend/internal/contactdelivery/service.go` — Operator-configured TLS SMTP and HTTPS SMS relay, one bounded attempt.
+- `web/components/login-security.tsx` — Personal verified contacts and server-allowlisted administrator channel controls.
+- `web/lib/orafo/contact-auth.ts` — Contact auth contracts and canonical phone/email input guards.
+- `e2e/contact-auth.browser.ts` — Default-off/login/bind/settings and responsive isolated browser regressions, run by contact-auth.config.ts only.
+- `docs/design/2026-10-26-email-phone-login.md` — Login object, authority, I/O, configuration and acceptance design.
+- `docs/handoffs/R-1026-09-email-phone-login.md` — Actual validation evidence, delivery and remaining deployment boundaries.
+- `web/lib/orafo/local-production.ts` / `local-production.test.ts` — Deterministic text/PNG client, scoped durable original-operation recovery, full byte verification and exact input receipts (~5000 tok).
+- `web/components/local-production-workbench.tsx` / `.css` / `.test.tsx` — Existing project collaboration local tools view with explicit source confirmation, original-plan recovery and per-candidate review/acceptance (~3400 tok).
+- `docs/testing/2026-10-27-recovery-local-tools-and-composer-focus.md` — Reviewed e189 selection, new local-tool App evidence and controlled skill Popover focus red/green; deployment and physical evidence boundaries.
+
+- `e2e/account-access-lifecycle.config.ts` / `.server.mjs` — Isolated loopback5417 real-component lifecycle browser checks with fixed historical source support and synthetic evidence only.
+- `e2e/account-access-lifecycle.fixture.tsx` / `.probe.tsx` / `.spec.ts` — Real StrictMode/Radix tests for retired close and saved-close callbacks, successor one-time content and current pending close.
+
+## 2026-10-28 R19 ordinary support and current audit
+
+- `web/lib/orafo/support-feedback.ts` / `.test.ts` — Typed original feedback journal, durable ID/body CAS, session/window guards, read-only recovery and16 regressions.
+- `web/components/help-support.tsx` / `.css` — HelpSupport child Dialog for original feedback, own latest receipts and actual configured contact channels.
+- `e2e/support-feedback-fixtures.ts` / `.spec.ts` — Strict synthetic API ledgers and14 ordinary App feedback/contact browser cases.
+- `e2e/support-feedback.config.ts` / `.server.mjs` — Owned loopback support browser harness for the same production App; Linux Chromium/Windows Edge.
+- `docs/handoffs/2026-10-28-code-document-alignment.md` — Reviewed current source/document gaps, actual repairs, isolated evidence and precise delivery boundaries.
+
+## R-1026-09 configuration and synthetic verification
+
+- `backend/auth-login.env.example` — Inert, commented operator configuration for default-off email/phone login.
+- `scripts/setup-auth-env.mjs` — Append missing empty auth slots without replacing existing private configuration.
+- `scripts/lib/contact-auth-config.mjs` — Byte-preserving config append and final test-profile sender isolation.
+- `scripts/verify-contact-auth-synthetic.mjs` — Owned local Docker/PostgreSQL/TLS verification and guarded cleanup.
+- `backend/cmd/contact-auth-synthetic/main.go` — Separate guarded real HTTP/data synthetic fixture; never a product API mode.
+- `backend/cmd/contact-auth-synthetic/sinks.go` — Ephemeral CA and authenticated local SMTP TLS/HTTPS SMS receipts.
+- `backend/cmd/contact-auth-synthetic/scenario.go` — Fourteen native auth checks through real sessions, CSRF and code consumption.
+
+- `web/lib/orafo/session-runner-recovery.test.ts` — Four default DeveloperAgentRunClient authorization-tail, sent-late-ACK/original-GET and definite403 identity regressions; not proof for every injected HTTP client.
+
+- `e2e/script-setter-recovery.spec.ts` / `.config.ts` — Real production App/native two-page lock regression: unchanged original recovery applies once; edits during wait block apply and preserve exact original journal/new text, with explicit synthetic edit-save failure accounting.
+
+- `docs/design/2026-10-28-team-agent-studio.md` / `docs/handoffs/R-1028-08-team-agent-studio.md` — Exact e1 remote-candidate requirements/design/author evidence intake; runtime/UI/142 not merged, known navigation/CI and remaining concurrency review are explicit.
+
+- `scripts/check-member-test-receipts.mjs` / `.test.mjs` — Exact member pure/PG/live package-and-test PASS receipts; rejects missing/duplicate/wrong-package/skipped/failed entries.
+- `scripts/member-agent-live-ci.mjs` / `e2e/member-agent-live.server.mjs` — Fresh explicit owned loopback Go/PG/production-App fixture lifecycle, stripped provider env, private credentials and served-asset proof.
+- `web/components/agent-studio.tsx` / `.css` / `assistant/member-target-picker.tsx` — Shared member config/chat/professional surface and explicit project/object picker; main source has142-dependent backend counterpart.
+- `backend/internal/harness/member_conversations.go` / `member_children_test.go` / `backend/internal/creativeteam/conversation.go` — Frozen developer member definition/history/registered-tool policy and original child-parent permission boundaries.
+
+- `docs/design/2026-10-28-page-design-audit.md` — R-1028-09全页覆盖、64项设计缺口/建议/待验与18工具审查边界 (~9000 tok)
+- `docs/handoffs/R-1028-09-page-design-audit.md` — 最新源码逐页审计交接、真实验证/Git收据及下一步 (~1000 tok)
+
+- `web/lib/orafo/director-store.ts` / `.test.ts` / `director-undo.ts` / `.test.ts` — Verified local stage namespace/exact-byte CAS/raw backups and conflict-safe last-delete inverse; no backend or legacy auto-import.
+- `web/components/asset-organization-files.tsx` / `e2e/asset-management-list.spec.ts` — Search/sort/50-row page/explicit selection with unchanged2000 batch and frozen preview regressions.
+- `e2e/director-storage.*` / `e2e/director-page-storage.spec.ts` — Owned native component9 and actual production App legacy-original protection.
+- `e2e/skill-loading.spec.ts` / `e2e/canvas-upload-scope.spec.ts` — Native IDB loading/private-input and async upload/node/identity scope plus quiet home draft regressions.
+- `e2e/model-search-recovery.*` — Independent receipt-preserving search component2; original model-management App3 retained with explicit frozen preview.
+
+- `backend/internal/gateway/decision.go` / `.test.go` / `backend/internal/harness/decide.go` / `decision_production_boundary_test.go` — Explicit-only protocol SDK; unavailable production helpers and fixed original caller boundary,10 mandatory local-wire tests.
+
+- `backend/internal/harness/run_diagnostics.go` / `run_diagnostics_http.go` / `run_diagnostics*_test.go`、`backend/internal/httpapi/run_diagnostics_authorize.go` / `run_diagnostics_openapi*.go`、`backend/cmd/api/runtime_diagnostics_auth_test.go` — Private original Run metadata/ledger projection with fresh developer Cookie, bounded rows and no execution writes.
+- `web/lib/orafo/run-diagnostics.ts` / `web/components/run-diagnostics.tsx` / `e2e/run-diagnostics.*` — Original-scope read-only diagnostic panel and production App regressions.
+- `backend/internal/data/account_controls.go` / `backend/migrations/143_account_controls.sql`、`web/lib/orafo/account-controls.ts` / `billing-plan-intent.ts` — Account-scoped preferences, original redemption digest receipts and monotonic reservation CAS; no automatic order or generation.
+- `backend/internal/data/platform_messages.go` / `web/lib/orafo/messages.ts`、`e2e/message-pagination.*` — Current-authorized keyset reads, bound search context and explicit loaded-ID read batches.

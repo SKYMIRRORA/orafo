@@ -58,12 +58,13 @@ function HistoryPreview({ asset }: { asset: WorkspaceAsset }) {
   </span>;
 }
 
-export function GenerationHistoryDialog({ open, onOpenChange, project, candidates, onOpenAsset }: {
+export function GenerationHistoryDialog({ open, onOpenChange, project, candidates, onOpenAsset, onOpenRun }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   project: Project;
   candidates: Record<string, Candidate[]>;
   onOpenAsset: (asset: WorkspaceAsset) => void;
+  onOpenRun?: (runId: string, takeId?: string) => void;
 }) {
   const [media, setMedia] = useState<HistoryMedia>("all");
   const [order, setOrder] = useState<HistoryOrder>("desc");
@@ -142,7 +143,7 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
         </label>
         <DialogClose asChild><button type="button" className="generation-history-close" aria-label="关闭生成历史"><X size={21} strokeWidth={1.5} /></button></DialogClose>
       </div>
-      <DialogDescription className="sr-only">当前项目的图片、视频和音频记录。调整网格密度、按媒体筛选或搜索，点击素材定位所属画布节点。</DialogDescription>
+      <DialogDescription className="sr-only">当前项目的图片、视频和音频记录。可调整网格密度、按媒体筛选或搜索。已挂节点的素材可点击定位；未挂节点的记录仍可在此回看，有原任务入口时可另行查看。</DialogDescription>
       <div className="generation-history-toolbar">
         <span className="generation-history-scope">本画布</span>
         <div className="generation-history-media" role="group" aria-label="媒体类型">
@@ -176,16 +177,16 @@ export function GenerationHistoryDialog({ open, onOpenChange, project, candidate
             : groups.map(group => <section className="generation-history-group" key={group.date} aria-label={group.date}>
               <h3><span>{group.date}</span><small>{group.items.length} 项</small></h3>
               <div className="generation-history-grid">
-                {group.items.map(asset => <button type="button" className="generation-history-card" key={asset.id}
+                {group.items.map(asset => <div className="generation-history-entry" key={asset.id}><button type="button" className="generation-history-card"
                   aria-label={`${asset.title || "未命名素材"} · ${mediaNames[asset.media]}${asset.adopted ? " · 已采用" : ""}${asset.canFocus !== false && asset.cardId ? " · 定位画布节点" : " · 未挂到画布节点"}`}
                   title={`${asset.title || "未命名素材"} · ${mediaNames[asset.media]}`}
                   onClick={() => { locating.current = asset.canFocus !== false && Boolean(asset.cardId); onOpenAsset(asset); }}>
                   <HistoryPreview asset={asset} />
-                </button>)}
+                </button>{asset.runId && asset.takeId && onOpenRun && <button type="button" className="generation-history-trace" data-trace-run={asset.runId} data-trace-take={asset.takeId} onClick={() => onOpenRun(asset.runId!, asset.takeId)}>查看原任务去向</button>}</div>)}
               </div>
             </section>)}
       </div>
-      <div className="generation-history-footer"><span>{hasFilters ? `显示 ${visibleCount} / ${total} 项` : `共 ${total} 项`}<i />仅本画布</span><span>{loading && total > 0 ? "正在更新记录…" : "点击素材，回到所属节点"}</span></div>
+      <div className="generation-history-footer"><span>{hasFilters ? `显示 ${visibleCount} / ${total} 项` : `共 ${total} 项`}<i />仅本画布</span><span>{loading && total > 0 ? "正在更新记录…" : "已挂节点可点击定位，原任务请点记录下方入口"}</span></div>
     </DialogContent>
   </Dialog>;
 }

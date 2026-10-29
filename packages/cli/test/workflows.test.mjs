@@ -38,7 +38,8 @@ function fixture(options = {}, respond) {
       if (path === '/runtime/capabilities') return capabilities;
       if (path === `/projects/${project}`) return structuredClone(snapshot);
       if (path === '/auth/session') return { workspace: { id: 'workspace' }, user: { id: 'actor' } };
-      if (path === '/runtime/runs' && method === 'POST') return { ...input.body, scope: { projectId: input.body.projectId, branchId: input.body.branchId }, state: 'queued', planRevision: 1 };
+      if (path === '/runtime/runs' && method === 'POST') return { ...input.body, scope: { projectId: input.body.projectId, branchId: input.body.branchId, ...(input.body.targetObjectId ? { objectIds: [input.body.targetObjectId] } : {}) }, state: 'queued', planRevision: 1 };
+      if (path === '/runtime/runs' && method === 'GET') return { runs: [] };
       return { recorded: true };
     } },
   };
@@ -181,6 +182,22 @@ test('wait polls GET only and returns the original run with text and artifacts',
   assert.ok(context.calls.every(call => call.method === 'GET' && call.path === `/runtime/runs/${run}`));
 });
 
+test('timer-overflow wait controls reject before any original Run request', async () => {
+  for (const settings of [{ 'wait-timeout': 2147483648 }, { 'poll-interval': 2147483648 }, { 'wait-timeout': Number.MAX_SAFE_INTEGER, 'poll-interval': Number.MAX_SAFE_INTEGER }]) {
+    const context = fixture(settings, () => ({ id: run, state: 'succeeded' }));
+    await assert.rejects(handleWorkflow(['runtime', 'wait', run], context), error => error.code === 'INVALID_ARGUMENT');
+    assert.equal(context.calls.length, 0);
+  }
+});
+
+test('largest timer-safe wait controls preserve the exact original Run', async () => {
+  const context = fixture({ 'wait-timeout': 2147483647, 'poll-interval': 2147483647 }, () => ({ id: run, state: 'succeeded' }));
+  const out = await handleWorkflow(['runtime', 'wait', run], context);
+  assert.equal(out.data.complete, true);
+  assert.equal(out.data.run.id, run);
+  assert.deepEqual(context.calls.map(({ method, path }) => ({ method, path })), [{ method: 'GET', path: `/runtime/runs/${run}` }]);
+});
+
 test('wait timeout and unknown external outcome remain recoverable without writes', async () => {
   const context = fixture({ 'wait-timeout': '0' }, () => ({ id: run, state: 'running' }));
   await assert.rejects(handleWorkflow(['runtime', 'wait', run], context), error => error.code === 'RUN_WAIT_TIMEOUT' && error.details.runId === run);
@@ -193,7 +210,7 @@ test('wait timeout and unknown external outcome remain recoverable without write
 });
 
 test('cancel fetches current plan revision and writes one stable input', async () => {
-  const context = fixture({ 'message-id': run }, call => call.method === 'GET' ? { planRevision: 12 } : { accepted: true });
+  const context = fixture({ 'message-id': run }, call => call.method === 'GET' ? { id: run, state: 'running', planRevision: 12 } : { accepted: true });
   await handleWorkflow(['runtime', 'cancel', run], context);
   assert.deepEqual(context.calls[1].body, { messageId: run, kind: 'cancel', expectedPlanRevision: 12 });
   assert.equal(context.calls[1].path, `/runtime/runs/${run}/inputs`);
@@ -387,7 +404,7 @@ test('image edit keeps its recovery recipe stable and refuses ignored custom bud
 });
 
 test('invalid wait settings fail before generation can create a paid run', async () => {
-  for (const settings of [{ 'wait-timeout': '-1' }, { 'poll-interval': '0' }, { 'wait-timeout': 'forever' }]) {
+  for (const settings of [{ 'wait-timeout': '-1' }, { 'poll-interval': '0' }, { 'wait-timeout': 'forever' }, { 'wait-timeout': '2147483648' }, { 'poll-interval': '2147483648' }]) {
     const context = fixture({ project, branch, prompt: 'Draft', wait: true, ...settings });
     await assert.rejects(handleWorkflow(['generate', 'text'], context), error => error.code === 'INVALID_ARGUMENT');
     assert.equal(context.calls.length, 0);

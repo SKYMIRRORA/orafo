@@ -1,5 +1,7 @@
 # PF18.1 · 素材集合完整管理提案
 
+> 路径校准（R-1021-09）：下文标出的历史来源路径未随当前源码交付，保留其原出处；不把旧宿主组件、私有任务记录或外部参考仓库当作现行可用入口。当前入口见 [项目说明](../../README.md)。
+
 2026-09-21。**只读审计；根代理已批准下述方案级 v2 管理范围，尚未实施、未申请迁移号。** 本文补齐已存在的 v2 AssetCollection 管理入口，保留 PF18.1 原始范围；不能以本子集完成关闭 PF18.1/PF18/PX18。后续新增页面和控件必须先参考、生成 UI 图、自审及根审，再写页面。根代理负责首轮官方参考、桌面主稿及生成记录；其余图稿和实施待交接。
 
 本轮裁决保留当前方案 scope，不迁移为项目共享；成员批次保持既有精确撤销，管理改名/排序采用 revision 守卫的条件逆操作，通用撤销不得绕过此守卫。该裁决批准实现方向，不等于新页面设计或验收已通过。
@@ -8,7 +10,7 @@
 
 - [主规格 §27.18](../../ORAFO-完全重构开发命令.md) 的 PF18.1 要求文件/文件夹导入后的处理进度、疑似重复、重命名、标签、用途、集合、中断后继续和可撤销批量修改。PX18 另要求 100 混合原件、证据搜索及两个项目的替换影响，不能被集合管理替代。
 - 主规格 §27.8 PF08.2 还保留动态、手动、混合、顺序、排除、状态筛选和添加到当前视图。当前 v1 作品集合已有部分能力；不能据此声称 v2 素材动态集合已完成。
-- [已批准素材整理合同](../design/asset-organization-contract.md) §19/§34/§61 约定素材集合创建、归档/恢复、固定成员管理；v1 表示作品对象，v2 显式 `memberKind=asset`；集合仍归属于当前方案。资料的全方案共享与集合的方案归属是不同事实。
+- [已批准素材整理合同](../design/studio/asset-organization-contract.md) §19/§34/§61 约定素材集合创建、归档/恢复、固定成员管理；v1 表示作品对象，v2 显式 `memberKind=asset`；集合仍归属于当前方案。资料的全方案共享与集合的方案归属是不同事实。
 - [实施计划 §1/§7](asset-organization-implementation-plan.md) 已明确 v2 暂为固定手动成员，不暗称动态规则；此实现顺序不删除完整素材动态集合的后续范围。
 
 **本轮建议保留方案级集合，不迁移为项目共享。** 根代理已要求先以既有合同为准，把项目共享作为独立取舍评估。下文的最小贯通实现按此范围设计。
@@ -17,13 +19,13 @@
 
 | 层 | 现有事实 | 尚缺 |
 | --- | --- | --- |
-| 身份/表 | [032](../backend/migrations/032_creative_collections.sql) 的 `creative_collections` 含非空 `project_id/branch_id`、definition、status、revision；[036](../backend/migrations/036_asset_organization.sql) 添加项目级 `asset_metadata`、批次历史与 `collection_asset_member_versions`。 | 无须为了显示管理入口就新建另一张成员表或抢新迁移。 |
-| 严格定义 | [domain/collection.go](../backend/internal/domain/collection.go) 接受 v1 或 v2。v1 不带 memberKind；v2 必须 asset/manual/all，rules/excludedIds 为空，成员不重复，order 只能引用 pinnedIds。 | 前端管理必须采用 v2 类型，不能拿 v1 草稿断言为 v2。 |
-| 管理命令 | [data/collections.go](../backend/internal/data/collections.go) 已有 `collection.create/save/archive`；save 可改名字、说明、成员与 order；保存时不允许转换版本/成员类型。归档集合须先恢复。 | 素材 UI 没有重命名、说明编辑、查看完整成员、排序、归档/恢复入口；后端可执行不等于产品流程成立。 |
-| 查询/核验 | [httpapi/collections.go](../backend/internal/httpapi/collections.go) 有当前方案列表、已保存版本 GET preview、草稿 POST preview、原 command GET receipt。 | 列表包含两种定义，管理界面必须过滤并严格解析；归档集合不能因为被活动筛选排除而无法找回。 |
-| 素材入口 | [AssetOrganization.tsx](../studio/src/AssetOrganization.tsx) 只支持新建空集合及整理批次中加入/移出活动集合；[AssetsStudio.tsx](../studio/src/AssetsStudio.tsx) 尚无独立素材集合管理入口。 | 未选中素材时也应能管理集合；不能要求先造一个整理批次才能找回归档集合。 |
-| 作品集合 UI | [CollectionsStudio.tsx](../studio/src/CollectionsStudio.tsx) 列表只保留 `definition.version===1`，并有对象选择、动态条件、画布摆放。 | 不能简单取消过滤来“支持 v2”，否则显示错误对象、规则、版本字段并开放错误的画布命令。 |
-| 成员保护 | [asset_organization.go](../backend/internal/data/asset_organization.go) 的所有 collection change 钩子记录新增、移除、幸存成员相对排序变更；[专属撤销](../backend/internal/data/asset_organization_undo.go) 用 member command 与邻接锚拒绝 ABA/排序冲突。 | 新入口需证明 save/archive/恢复不绕过这条链，特别是排序后不能让旧批次强行撤回。 |
+| 身份/表 | [032](../../backend/migrations/032_creative_collections.sql) 的 `creative_collections` 含非空 `project_id/branch_id`、definition、status、revision；[036](../../backend/migrations/036_asset_organization.sql) 添加项目级 `asset_metadata`、批次历史与 `collection_asset_member_versions`。 | 无须为了显示管理入口就新建另一张成员表或抢新迁移。 |
+| 严格定义 | [domain/collection.go](../../backend/internal/domain/collection.go) 接受 v1 或 v2。v1 不带 memberKind；v2 必须 asset/manual/all，rules/excludedIds 为空，成员不重复，order 只能引用 pinnedIds。 | 前端管理必须采用 v2 类型，不能拿 v1 草稿断言为 v2。 |
+| 管理命令 | [data/collections.go](../../backend/internal/data/collections.go) 已有 `collection.create/save/archive`；save 可改名字、说明、成员与 order；保存时不允许转换版本/成员类型。归档集合须先恢复。 | 素材 UI 没有重命名、说明编辑、查看完整成员、排序、归档/恢复入口；后端可执行不等于产品流程成立。 |
+| 查询/核验 | [httpapi/collections.go](../../backend/internal/httpapi/collections.go) 有当前方案列表、已保存版本 GET preview、草稿 POST preview、原 command GET receipt。 | 列表包含两种定义，管理界面必须过滤并严格解析；归档集合不能因为被活动筛选排除而无法找回。 |
+| 素材入口 | AssetOrganization.tsx（历史来源路径：`../studio/src/AssetOrganization.tsx`） 只支持新建空集合及整理批次中加入/移出活动集合；AssetsStudio.tsx（历史来源路径：`../studio/src/AssetsStudio.tsx`） 尚无独立素材集合管理入口。 | 未选中素材时也应能管理集合；不能要求先造一个整理批次才能找回归档集合。 |
+| 作品集合 UI | CollectionsStudio.tsx（历史来源路径：`../studio/src/CollectionsStudio.tsx`） 列表只保留 `definition.version===1`，并有对象选择、动态条件、画布摆放。 | 不能简单取消过滤来“支持 v2”，否则显示错误对象、规则、版本字段并开放错误的画布命令。 |
+| 成员保护 | [asset_organization.go](../../backend/internal/data/asset_organization.go) 的所有 collection change 钩子记录新增、移除、幸存成员相对排序变更；[专属撤销](../../backend/internal/data/asset_organization_undo.go) 用 member command 与邻接锚拒绝 ABA/排序冲突。 | 新入口需证明 save/archive/恢复不绕过这条链，特别是排序后不能让旧批次强行撤回。 |
 | 复制/工程包 | 方案克隆会建立新的集合物理 ID，但 v2 成员保留同项目 AssetID；项目包导入重映射素材和集合身份。 | 新 UI 要验证能读写克隆集合，不能误把两个独立集合当作实时共享；已有后端测试不代替这次 UI 验收。 |
 
 现有“创建素材集合”提示写“仅收纳本方案素材”不够准确：**集合属于本方案，但可选择成员是本项目合法原件，不只限本方案已有对象所用素材。** 建议统一为“集合属于当前方案；成员来自本项目素材库”。

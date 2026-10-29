@@ -22,7 +22,7 @@
 | 设计器撤销/重做 | 服务端支持条件撤销自己的命令；没有通用 redo 命令。图层编辑本机 undo 若存在，须清楚其作用范围。 |
 | 审核人多选 | 只能选当前工作区未禁用的 owner/editor/reviewer，不能选 viewer 或纯示例头像。 |
 
-当前核心合同见 [OpenAPI](../backend/openapi.json)，生成类型见 [api.d.ts](../backend/generated/api.d.ts)。运行与媒体模块另外有自己的接口，不能把 OpenAPI 的核心覆盖范围写成全系统已完整覆盖。
+当前核心合同见 [OpenAPI](../../../backend/openapi.json)，生成类型见 [api.d.ts](../../../backend/generated/api.d.ts)。运行与媒体模块另外有自己的接口，不能把 OpenAPI 的核心覆盖范围写成全系统已完整覆盖。
 
 ## 2. 所有写入共同规则
 

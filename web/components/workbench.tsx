@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
-import { Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, Package, PanelsTopLeft, Pause, Play, Sparkles, UserRound, Workflow } from 'lucide-react';
+import { canvasRenderIndex, canvasEdgePartition, removableCanvasCount } from '@/lib/orafo/canvas-render-index';
+
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from 'react';
+import { Clapperboard, History, Image as ImageIcon, Images, Keyboard, Layers3, Package, PanelsTopLeft, Pause, Play, Scissors, Sparkles, UserRound, Users, Workflow } from 'lucide-react';
 import { FunctionHelp } from '@/components/function-help';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -17,10 +19,13 @@ import DirectorConsole from '@/components/director/director-console';
 import { CanvasTutorialDialog, type CanvasTutorialAction } from '@/components/canvas/canvas-tutorial';
 import { ProgressDrawer, ProgressPill } from '@/components/canvas/canvas-progress';
 import { CanvasNode, type NodeTry } from '@/components/canvas/canvas-node';
+import { NodeRelationsButton, NodeRelationsPanel } from '@/components/canvas/node-relations';
 import { PosterEditor } from '@/components/canvas/poster-editor';
 import { PosterRepaint } from '@/components/canvas/poster-repaint';
 import { ScriptEditor } from '@/components/canvas/script-editor';
 import { DramaReworkPanel } from '@/components/canvas/drama-rework-panel';
+import { ProjectCollaboration } from '@/components/project-collaboration';
+import type { TeamCreativeNavigation, TeamCreativeReturn } from '@/lib/orafo/project-team-creative';
 import { WorkspaceAssistant } from '@/components/canvas/workspace-assistant';
 import { CanvasAgentActions, CanvasMediaObservations, type CanvasAgentActionReceipt } from '@/components/canvas/canvas-agent-actions';
 import type { MediaComposeRequest, MediaKind } from '@/lib/orafo/model-catalog';
@@ -48,6 +53,10 @@ import { CandidatePreview } from '@/components/canvas/candidate-preview';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { WorkspaceAssets } from '@/components/canvas/workspace-assets';
 import { WorkspaceActivity } from '@/components/canvas/workspace-activity';
+import { RunTraceDialog } from '@/components/run-trace-dialog';
+import type { RunTraceScope } from '@/lib/orafo/run-trace';
+import { readRunTraceFocus, runTraceFocusIsCurrent, runTraceSessionIsCurrent } from '@/lib/orafo/run-trace-context';
+import { resolveTimelineUsageLocation, type TimelineLocationRequest, type TimelineUsageLocation } from '@/lib/orafo/timeline-location';
 import { WorkspaceAnchors } from '@/components/canvas/workspace-anchors';
 import { ScriptPreparation } from '@/components/canvas/script-preparation';
 import { NovelWorkspace } from '@/components/canvas/novel-workspace';
@@ -62,6 +71,12 @@ import '@/components/canvas/canvas-surfaces.css';
 import { asksForCurrentPicture, asksForScriptPreparation, creationStarted, markCreationStarted, resolveCreation, type CreationStart } from '@/lib/orafo/creation-brief';
 import { creationSkillIds, creationSkillName, isCreationSkillId, type CreationSkillId } from '@/lib/orafo/creation-skills';
 import { parseScriptReply, requestScriptReply, type CreativeMode, type ScriptTask } from '@/lib/orafo/script-assistant';
+import { previewScriptSetter, readScriptSetterBrief, readScriptSetterOperation, saveScriptSetterBrief, isScriptSetterDefiniteRejection, scriptSetterErrorMessage, ScriptSetterProtocolError } from '@/lib/orafo/script-setter-client';
+import { scriptSetterSemanticKey, type ScriptSetterBriefRef, type ScriptSetterPreview, type ScriptSetterScope, type ScriptSetterSelectionV2 } from '@/lib/orafo/script-setter-v2';
+import { ScriptSetterSubmissionJournal, scriptSetterTextDigest, type ScriptSetterSubmission } from '@/lib/orafo/script-setter-submission';
+import { OrafoApiError } from '@/lib/orafo/http';
+import { ScriptSetterApplicationJournal } from '@/lib/orafo/script-setter-application';
+import { scriptSetterDraftScope } from '@/lib/orafo/script-setter-draft';
 import { extractScriptSection } from '@/lib/orafo/script-source';
 import { canvasAssistantFingerprint, canvasToolProgressFromRun, parseCanvasReply, requestCanvasReply, type CanvasToolProgress } from '@/lib/orafo/canvas-assistant';
 import { canvasAgentActionsFromRun, canvasMediaObservationsFromRun, type CanvasAgentAction, type CanvasImageGenerationAction, type CanvasMediaObservation } from '@/lib/orafo/canvas-agent-actions';
@@ -72,13 +87,16 @@ import { nodeConversationContext, nodeConversationMessages, type NodeConversatio
 import { ReadOnlyNodeConversation } from '@/components/canvas/conversation-history';
 import { useNodeConversationHistory } from '@/lib/orafo/use-node-conversation-history';
 import { useSyncedConversationDraft as useLocalConversationDraft } from '@/lib/orafo/cache/use-synced-conversation-draft';
-import { cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
+import { cacheScopeKey, cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
+import { sameImageBatchQuote } from '@/lib/orafo/runtime-image-batch';
+import { ImageBatchRecovery } from './canvas/image-batch-recovery';
 import { getSessionScope } from '@/lib/orafo/session-scope';
-import type { LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
+import { conversationDraftScopeKey, type LocalDraftSubmission } from '@/lib/orafo/local-conversation-draft';
 import { completedNodeTurnContext, nodeConversationProject, originalNodeRunContext, scriptConversationFingerprint as scriptContextFingerprint } from '@/lib/orafo/node-conversation-context';
 import { StudioModules } from '@/components/studio-modules';
 import { type AiAction, type AiJob } from '@/lib/ai-contract';
 import { AiTasks } from '@/lib/ai-jobs';
+import { CanvasUploadScopeFence, canvasUploadPlan, canvasUploadText } from '@/lib/orafo/canvas-upload';
 import { prepareImageUpload, prepareReferenceImage, REFERENCE_REJECT_MESSAGE } from '@/lib/orafo/images';
 import type { Candidate } from '@/lib/orafo/mapping';
 import { assertCurrentProjectReferences } from '@/lib/orafo/project-asset-library';
@@ -91,6 +109,10 @@ import { FilmTimeline } from '@/components/timeline/film-timeline';
 import { FilmProduction, type FilmProductionSelection } from '@/components/canvas/film-production';
 import { FilmExportDialog } from '@/components/timeline/film-export-dialog';
 import { useSession } from '@/components/auth-gate';
+import { useEditorDraft } from '@/lib/orafo/use-editor-draft';
+import { useDraftPosition } from '@/lib/orafo/use-draft-position';
+import { parseWorkbenchViewDraft } from '@/lib/orafo/workbench-view-draft';
+import { legacyCanvasStartInput } from '@/lib/orafo/canvas-start-draft';
 import { filmPlanJobs, isActiveFilmPlanJob } from '@/lib/orafo/film-run';
 import { createCanvasLog, runCanvasAction, type CanvasLog, type CanvasStep } from '@/lib/orafo/canvas-log';
 import { audioNote, spokenAudioText, writeAudioNote } from '@/lib/orafo/node-look';
@@ -129,17 +151,42 @@ export function retainedWorkbenchQuote<K>(cache:{current:{key:K;promise:Promise<
 
 export type WorkbenchHelpRequest = { id: string; projectId: string; branchId: string; target: 'workflow'|'storyboard'|'script'|'assets'|'records'|'timeline'|'history'|'progress'|'shortcuts'; timeline?: FilmTimelineView };
 
-export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly = false, suspended = false, helpNavigationRequest, project, onHelp, onUseCreationSkill, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject, onImportArchive }: { isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; navigationOnly?: boolean; suspended?: boolean; helpNavigationRequest?: WorkbenchHelpRequest; onHelp?: () => void; project: Project; onUseCreationSkill?: (id:CreationSkillId)=>void; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: () => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[]) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void; onImportArchive?: () => void }) {
+export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly = false, suspended = false, helpNavigationRequest, project, onHelp, onProductVisual, onUseCreationSkill, onUpdate, onBack, onHome, onCreateProject, onDeleteProject, assets, onSkills, onImport, production, capabilities, onNewWork, onUpload, onUploadMask, onAddReference, onRemoveReference, onEnsureCard, onSave, onStillFrame, onAdoptSpeech, onEditCaption, onRefresh, onRecoverFilmPlan, onRetryFilmPlan, onContinueFilmPlan, onRepairFilmPlan, onRebuildFilmPlan, onReviewFilmImage, branchId, onAssembleFilm, onEditFilm, onReadFilm, onSaveCreationBasis, onOpenCreationProject, onImportArchive }: { isSuspended?: () => boolean; lifetimeSignal?: AbortSignal; navigationOnly?: boolean; suspended?: boolean; helpNavigationRequest?: WorkbenchHelpRequest; onHelp?: () => void; onProductVisual?: () => void; project: Project; onUseCreationSkill?: (id:CreationSkillId)=>void; onUpdate: (p: Project) => void; onBack: () => void; onHome?: () => void; onCreateProject?: () => void; onDeleteProject?: () => void; assets: Asset[]; onAddAsset?: (asset: Asset) => void; onSkills?: () => void; onImport?: (project: Project) => void; production?: ProjectProduction; capabilities?: Capability[]; onNewWork?: (brief: CreationStart) => void; onUpload?: (cardId: string, file: File, assertCurrent?: () => void) => Promise<{ takeId: string; url: string }>; onUploadMask?: (sourceAssetId: string, file: File) => Promise<{ assetId: string }>; onAddReference?: (file: File) => Promise<void>; onRemoveReference?: (entityId: string) => Promise<void>; onEnsureCard?: (cardId: string) => Promise<void>; onSave?: () => Promise<Project>; onStillFrame?: (shotId: string, capabilities?: Capability[]) => Promise<boolean>; onAdoptSpeech?: (shotId: string, takeId: string) => Promise<"caption" | "written" | "no-duration" | "unwritten" | "missing" | "unsent" | "caption-failed">; onEditCaption?: (shotId: string, next: { text: string; startTick: number; endTick: number }) => Promise<boolean>; onRefresh?: () => Promise<void>; onRecoverFilmPlan?: () => Promise<string>; onRetryFilmPlan?: () => Promise<string>; onContinueFilmPlan?: () => Promise<string>; onRepairFilmPlan?: () => Promise<string>; onRebuildFilmPlan?: () => Promise<string>; onReviewFilmImage?: (takeId: string, decision: "approved" | "rejected", issues: string[]) => Promise<void>; branchId?: string; onAssembleFilm?: (isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onEditFilm?: (commands: PlannedCommand[], isCurrent?: () => boolean) => Promise<FilmTimelineView | null>; onReadFilm?: () => Promise<FilmTimelineView | null>; onSaveCreationBasis?: (options?: { retryRefusedEdits?: boolean }) => Promise<Snapshot>; onOpenCreationProject?: (id: string) => void; onImportArchive?: () => void }) {
  const suspendedRef = useRef(suspended); suspendedRef.current = suspended;
  const draft = normalizeProject(project);
  const { session } = useSession();
+ const viewScope=[session.workspace.id,session.user.id,project.id,branchId||'local','workbench-view'];
+ const traceSessionGeneration = getSessionScope().generation;
+ const traceContextKey = JSON.stringify([...viewScope, traceSessionGeneration]);
+ const traceContextRef = useRef(traceContextKey); traceContextRef.current = traceContextKey;
+ const traceAlive = useRef(true);
+ const nodeFocusEpoch = useRef(0);
+ const [runTrace, setRunTrace] = useState<{ scope: RunTraceScope; contextKey: string; sessionGeneration: number; expectedTakeId?: string } | null>(null);
+ const runTraceRef = useRef(runTrace); runTraceRef.current = runTrace;
+ const [timelineLocation, setTimelineLocation] = useState<TimelineLocationRequest | null>(null);
+ useEffect(() => { traceAlive.current = true; return () => { traceAlive.current = false; }; }, []);
+ useEffect(() => { setRunTrace(null); setTimelineLocation(null); }, [traceContextKey]);
+ const traceIsCurrent = (value: typeof runTrace) => !!value && runTraceRef.current === value && traceAlive.current && traceContextRef.current === value.contextKey && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && runTraceSessionIsCurrent(value.scope, value.sessionGeneration, getSessionScope());
+ function openRunTrace(runId: string, expectedTakeId?: string) {
+  if (!branchId || !runId || traceContextRef.current !== traceContextKey || !traceAlive.current || lifetimeSignal?.aborted || (isSuspended?.() ?? suspendedRef.current) || !runTraceSessionIsCurrent({ workspaceId: session.workspace.id, actorId: session.user.id }, traceSessionGeneration, getSessionScope())) return;
+  nodeFocusEpoch.current += 1;
+  setRunTrace({ scope: { workspaceId: session.workspace.id, actorId: session.user.id, projectId: project.id, branchId, runId }, contextKey: traceContextKey, sessionGeneration: traceSessionGeneration, expectedTakeId });
+ }
+ const viewDraft=useEditorDraft(viewScope,parseWorkbenchViewDraft);const initialViewDraft=viewDraft.snapshot.value;
  const [filmProductionOpen, setFilmProductionOpen] = useState(false);
- const [dramaReworkOpen, setDramaReworkOpen] = useState(false);
+ const [teamOpen, setTeamOpen] = useState(false);
+ const [teamNavigation, setTeamNavigation] = useState<TeamCreativeNavigation>();
+ const [teamReturnRequest, setTeamReturnRequest] = useState<TeamCreativeReturn>();
+ const teamScope = `${session.workspace.id}:${session.user.id}:${project.id}:${branchId ?? ''}`, teamScopeRef = useRef(teamScope);
+ // Help hides this Activity and later re-runs its effects. Only a real scope
+ // change closes the original collaboration form and its pinned revision.
+ useEffect(() => { if (teamScopeRef.current !== teamScope) { teamScopeRef.current = teamScope; setTeamOpen(false); setTeamNavigation(undefined); setTeamReturnRequest(undefined); } }, [teamScope]);
+ const [dramaReworkOpen, setDramaReworkOpen] = useState(initialViewDraft?.dramaReworkOpen??false);
  const [filmProductionSelection, setFilmProductionSelection] = useState<FilmProductionSelection>();
  const [filmExportOpen, setFilmExportOpen] = useState(false);
- const [selectedIds, setSelectedIds] = useState<string[]>([draft.shots[0]?.id ?? draft.script.id]);
- const [zoom, setZoom] = useState(72);
- const [pan, setPan] = useState<Point>({ x: 80, y: 90 });
+ const [selectedIds, setSelectedIds] = useState<string[]>(()=>{const available=new Set([draft.script,...draft.characters,...draft.scenes,...draft.shots].map(card=>card.id));return initialViewDraft?.scriptOpen?[draft.script.id]:initialViewDraft?.selectedIds.filter(id=>available.has(id))??[draft.shots[0]?.id??draft.script.id]});
+ const [zoom, setZoom] = useState(initialViewDraft?.zoom??72);
+ const [pan, setPan] = useState<Point>(initialViewDraft?.pan??{ x: 80, y: 90 });
  const [tool, setTool] = useState<'select' | 'hand'>('select');
  const [space, setSpace] = useState(false);
  const [positions, setPositions] = useState<Record<string, Point>>({});
@@ -152,7 +199,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   } catch { /* 私密浏览不保留视图 */ }
   return 'dialogue';
  };
- const [workspaceView, setWorkspaceViewState] = useState<WorkspaceView>('dialogue');
+ const [workspaceView, setWorkspaceViewState] = useState<WorkspaceView>(initialViewDraft?.view??'dialogue');
  const [assistantFocus, setAssistantFocus] = useState(0);
  const workspaceViewRef = useRef(workspaceView);
  workspaceViewRef.current = workspaceView;
@@ -185,9 +232,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [assetPreview, setAssetPreview] = useState(false);
  const [narrow, setNarrow] = useState(false);
  const [mobilePane, setMobilePane] = useState<'chat' | 'assets'>('chat');
- const [preparationOpen, setPreparationOpen] = useState(false);
- const [novelOpen, setNovelOpen] = useState(false);
- const [emotionOpen, setEmotionOpen] = useState(false);
+ const [preparationOpen, setPreparationOpen] = useState(initialViewDraft?.preparationOpen??false);
+ const [novelOpen, setNovelOpen] = useState(initialViewDraft?.novelOpen??false);
+ const [emotionOpen, setEmotionOpen] = useState(initialViewDraft?.emotionOpen??false);
  const [emotionOpening, setEmotionOpening] = useState(false);
  const emotionOpeningRef = useRef(false);
  const emotionScopeRef = useRef('');
@@ -226,9 +273,13 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
 	const [canvasActionBusy, setCanvasActionBusy] = useState(false);
 	const canvasActionLock = useRef(false);
  const [locatedId, setLocatedId] = useState('');
+ const [relationEntityId, setRelationEntityId] = useState<string | null>(null);
+ const [relationNeighbors, setRelationNeighbors] = useState<string[]>([]);
+ useEffect(() => { setRelationEntityId(null); setRelationNeighbors([]); }, [project.id, branchId, workspaceView]);
  const locateTimer = useRef(0);
  const assistantDrafts = useRef<Record<string, string>>({});
  const assistantDraftStores = useRef(new Map<string, ReturnType<typeof useLocalConversationDraft>['client']>());
+ const restoredLegacyCanvasInputs = useRef(new Set<string>());
  const scriptDraftStore = useRef<ReturnType<typeof useLocalConversationDraft>['client'] | null>(null);
  const draftThreadSelections = useRef(new Map<string, string>());
  const assistantNodeRef = useRef(draft.shots[0]?.id ?? draft.script.id);
@@ -244,16 +295,20 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [textTaskVersion, setTextTaskVersion] = useState(0);
  const [textReview, setTextReview] = useState<{ task: TextTaskRecord; reply: string; eligible: boolean } | null>(null);
  useEffect(() => textTaskHistory.subscribe(() => setTextTaskVersion(value => value + 1)), []);
- const initializedWorkspace = useRef('');
+ const initializedWorkspace = useRef('');const [viewHydrated,setViewHydrated]=useState('');
  useEffect(() => {
-  if (initializedWorkspace.current === project.id) return;
-  initializedWorkspace.current = project.id;
-  const view = storedWorkspaceView(project.id);
+  const identity=JSON.stringify(viewScope);if (initializedWorkspace.current === identity) return;
+  initializedWorkspace.current = identity;
+  const saved=viewDraft.client.getSnapshot().value;
+  timelineRequest.current += 1; timelineRef.current = false;
+  setTimelineView(null); setPlayheadShot(null); setTimelineBusy(false);
+  const view = saved?.view??storedWorkspaceView(project.id);setViewHydrated(identity);
+  if(saved){setZoom(saved.zoom);setPan(saved.pan);const ids=new Set([project.script,...project.characters,...project.scenes,...project.shots].map(card=>card.id));setSelectedIds(saved.scriptOpen?[project.script.id]:saved.selectedIds.filter(id=>ids.has(id)));setScriptOpen(saved.scriptOpen);setNovelOpen(saved.novelOpen);setEmotionOpen(saved.emotionOpen);setPreparationOpen(saved.preparationOpen);setDramaReworkOpen(saved.dramaReworkOpen);setTimelineOpen(saved.timelineOpen);setChatOpen(saved.chatOpen);setChatForm(saved.chatForm)}
+  else {setZoom(72);setPan({x:80,y:90});setSelectedIds([project.shots[0]?.id??project.script.id]);setScriptOpen(false);setNovelOpen(false);setEmotionOpen(false);setPreparationOpen(false);setDramaReworkOpen(false);setTimelineOpen(false);const chat=storedChatLayout(project);setChatOpen(chat.open);setChatForm(chat.form)}
   workspaceViewRef.current = view;
   setWorkspaceViewState(view);
   try { sessionStorage.setItem(`orafo.workspace.view.${project.id}`, view); } catch { /* 当前视图仍可使用 */ }
-
- }, [project.id]);
+ }, [project.id,branchId,viewDraft.client]);
  useEffect(() => {
   const query = window.matchMedia('(max-width: 800px)');
   const apply = () => setNarrow(query.matches);
@@ -268,12 +323,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   return () => clearInterval(timer);
  }, [project.id]);
  const [preview, setPreview] = useState(false);
- const [timelineOpen, setTimelineOpen] = useState(false);
- const [timelineView, setTimelineView] = useState<FilmTimelineView | null>(null);
+ const [timelineOpen, setTimelineOpen] = useState(initialViewDraft?.timelineOpen??false);
+ const timelineScopeKey = JSON.stringify(viewScope);
+ const [ownedTimelineView, setOwnedTimelineView] = useState<{scope:string;view:FilmTimelineView}|null>(null);
+ const timelineView = ownedTimelineView?.scope === timelineScopeKey ? ownedTimelineView.view : null;
+ function setTimelineView(view: FilmTimelineView | null) { setOwnedTimelineView(view ? {scope:timelineScopeKey,view} : null); }
  const [timelineBusy, setTimelineBusy] = useState(false);
  const [playheadShot, setPlayheadShot] = useState<string | null>(null);
  const timelineRef = useRef(false);
  const timelineRequest = useRef(0);
+ const restoredTimelineScope = useRef('');
  const timelineApi = useRef<{ toggle: () => void; seek: (delta: number) => void } | null>(null);
  const closeTimelineRef = useRef<() => void>(() => {});
  const [playing, setPlaying] = useState(false);
@@ -295,7 +354,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const [modules, setModules] = useState(false);
  const [showComposer, setShowComposer] = useState(true);
  const [posterEditId, setPosterEditId] = useState<string | null>(null);
- const [scriptOpen, setScriptOpen] = useState(false);
+ const [scriptOpen, setScriptOpen] = useState(initialViewDraft?.scriptOpen??false);
  const scriptOpenRef = useRef(scriptOpen);
  scriptOpenRef.current = scriptOpen;
  const scriptReturn = useRef<{ projectId: string; view: WorkspaceView; selectedIds: string[]; auxiliaryId: string } | null>(null);
@@ -305,6 +364,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   scriptDraftStore.current?.setText(next); setScriptInstructionState(next);
  }
  const [scriptSeed, setScriptSeed] = useState('');
+ const [scriptSetterKey, setScriptSetterKey] = useState(0);
+ const [scriptSetterCastIntent, setScriptSetterCastIntent] = useState<{ key: string; scopeKey: string }>();
  const [scriptBusy, setScriptBusy] = useState(false);
  const [scriptError, setScriptError] = useState('');
  const scriptTask = useRef<AbortController | null>(null);
@@ -362,6 +423,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const videoWatch = useRef(0);
  useEffect(() => () => { speechWatch.current += 1; videoWatch.current += 1; }, []);
  const workspaceRoot = useRef<HTMLElement>(null);
+ const positionError=useDraftPosition([...viewScope,'editor-position'],workspaceRoot,!suspended&&viewHydrated===JSON.stringify(viewScope));
+ const viewSaveFirst=useRef(true);
+ useLayoutEffect(()=>{if(initializedWorkspace.current!==JSON.stringify(viewScope)||viewHydrated!==JSON.stringify(viewScope))return;if(viewSaveFirst.current){viewSaveFirst.current=false;return}viewDraft.client.setValue({view:workspaceView,zoom,pan,selectedIds,scriptOpen,novelOpen,emotionOpen,preparationOpen,timelineOpen,dramaReworkOpen,chatOpen,chatForm})},[workspaceView,zoom,pan,selectedIds,scriptOpen,novelOpen,emotionOpen,preparationOpen,timelineOpen,dramaReworkOpen,chatOpen,chatForm,viewHydrated,viewDraft.client]);
  const [assistantInsets, setAssistantInsets] = useState({ bottom: 0, right: 0 });
  useEffect(() => {
   const root = workspaceRoot.current;
@@ -393,6 +457,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  }, [descriptionActive, workspaceView, auxiliarySelectedId, chatOpen, narrow, chatForm]);
  const stage = useRef<HTMLDivElement>(null);
  const fileRef = useRef<HTMLInputElement>(null);
+ const nodeUploadRef = useRef<HTMLInputElement>(null);
+ const uploadFence = useRef(new CanvasUploadScopeFence());
+ const uploadAnchor = useRef<{ at?: Point; sourceId?: string; side?: 'left' | 'right'; intent: ReturnType<CanvasUploadScopeFence['begin']> } | null>(null);
  const uploadPictureRef = useRef<(file?: File, targetId?: string) => Promise<void>>(async () => undefined);
  const uploadingRef = useRef(new Set<string>());
  const referenceBusy = useRef(false);
@@ -492,14 +559,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  blockedRef.current = generateBlocked;
  const previewRef = useRef(preview);
  previewRef.current = preview;
- const graph = collectGraph(draft).map(node => ({ ...node, position: positions[node.id] ?? node.position }));
- const shown = graph.filter(node => {
+ const graph = useMemo(() => collectGraph(draft).map(node => ({ ...node, position: positions[node.id] ?? node.position })), [draft, positions]);
+ const renderIndex = useMemo(() => canvasRenderIndex(draft, graph), [draft, graph]);
+ const shown = useMemo(() => graph.filter(node => {
   if (node.kind === 'script') return scriptCardVisible(draft) && nodeOnCanvas(draft, node.id);
   const shot = draft.shots.find(item => item.id === node.id);
   if (shot && hiddenBlankShot(draft, shot)) return false;
   return nodeOnCanvas(draft, node.id);
- });
- const liveIds = selectedIds.filter(id => shown.some(node => node.id === id));
+ }), [graph, draft]);
+ const shownById = useMemo(() => new Map(shown.map(node => [node.id, node])), [shown]);
+ const liveIds = useMemo(() => selectedIds.filter(id => shownById.has(id)), [selectedIds, shownById]);
  const directImageCards = liveIds.flatMap(id => {
   const node = findNode(draft, id);
   if (!node || node.kind === 'script' || skipsPicture(id)) return [];
@@ -552,12 +621,26 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const nodeStudio = nodeStudioKind({ kind: selectedMeta.kind, poster: selectedShot?.kind === 'poster', title: selectedMeta.title });
  const selectedSession = workspaceSession(draft, selectedNode.id);
  const verifiedCacheScope = useCacheScope();
+ const batchScopeRef = useRef(verifiedCacheScope); batchScopeRef.current = verifiedCacheScope;
+ const batchViewAlive = useRef(true);
+ useLayoutEffect(() => { batchViewAlive.current = true; return () => { batchViewAlive.current = false; }; }, []);
+ const batchScopeKey = verifiedCacheScope ? cacheScopeKey(verifiedCacheScope) : null;
+ useLayoutEffect(() => {
+  const close = () => production?.setImageBatchScope(null);
+  if (lifetimeSignal?.aborted) close(); else production?.setImageBatchScope(verifiedCacheScope);
+  lifetimeSignal?.addEventListener('abort', close, { once: true });
+  return () => { lifetimeSignal?.removeEventListener('abort', close); close(); };
+ }, [production, batchScopeKey, lifetimeSignal]);
  const cacheNamespace = verifiedCacheScope ? cacheScopeNamespace(verifiedCacheScope) : null;
  const sessionGeneration = getSessionScope().generation;
  const nodeHistory = useNodeConversationHistory(cacheNamespace, draft.id, branchId ?? '', selectedNode.id, (threadId, targetId) => {
   const scopes = [assistantDraftStores.current.get(targetId), targetId === draft.script.id ? scriptDraftStore.current : null];
-  for (const store of scopes) if (store?.scope.threadId === 'new' && store.scope.namespace === cacheNamespace && store.scope.projectId === draft.id && store.scope.branchId === (branchId ?? '') && store.scope.targetId === targetId) store.copyToThread(threadId);
- });
+  const copied = new Set<string>();
+  for (const store of scopes) if (store?.scope.threadId === 'new' && store.scope.namespace === cacheNamespace && store.scope.projectId === draft.id && store.scope.branchId === (branchId ?? '') && store.scope.targetId === targetId) {
+   const key = conversationDraftScopeKey(store.scope);
+   if (!copied.has(key)) { store.copyToThread(threadId); copied.add(key); }
+  }
+ }, verifiedCacheScope);
  const frozenConversationMessages = useRef(new Map<string, { threadId: string; messages: { role: 'user' | 'agent'; text: string }[] }>());
  const cachedConversationThreads = useRef(new Map<string, string>());
  const conversationIdentity = `${cacheNamespace ?? 'unverified'}:${sessionGeneration}:${draft.id}:${branchId ?? ''}`;
@@ -568,15 +651,22 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   assistantDraftStores.current.clear(); draftThreadSelections.current.clear(); assistantDrafts.current = {};
  }
  const conversationScopeCurrent = () => !!cacheNamespace && conversationIdentityRef.current === conversationIdentity && getSessionScope().generation === sessionGeneration && getSessionScope().phase === 'active';
+ uploadFence.current.observe({ key: `${conversationIdentity}:${batchScopeKey ?? ''}`, nodeId: selectedNode.id, enabled: !!cacheNamespace && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) });
+ useLayoutEffect(() => {
+  const retire = () => uploadFence.current.retire();
+  lifetimeSignal?.addEventListener('abort', retire, { once: true });
+  return () => { retire(); lifetimeSignal?.removeEventListener('abort', retire); };
+ }, [lifetimeSignal]);
  const initializedConversation = useRef('');
  useEffect(() => {
   if (initializedConversation.current === conversationIdentity) return;
   initializedConversation.current = conversationIdentity;
   setCanvasAgentDetails({}); setCanvasToolProgress({}); setCanvasActionReceipts({}); setTextReview(null);
  }, [conversationIdentity]);
- const [legacySelection, setLegacySelection] = useState<string | null>(null);
- const legacyConversations = listConversations(draft);
- const selectedLegacy = legacySelection?.startsWith('legacy:') ? legacyConversations.find(entry => `legacy:${entry.id}` === legacySelection) : !nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && !nodeHistory.snapshot.loadingList ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined;
+ const [legacySelection, setLegacySelection] = useState<{ projectId: string; branchId: string; targetId: string; entryId: string } | null>(null);
+ const legacyConversations = useMemo(() => listConversations(draft), [draft]);
+ const explicitLegacy = legacySelection?.projectId === draft.id && legacySelection.branchId === (branchId ?? '') && legacySelection.targetId === selectedNode.id ? legacyConversations.find(entry => entry.cardId === legacySelection.targetId && `legacy:${entry.id}` === legacySelection.entryId) : undefined;
+ const selectedLegacy = explicitLegacy ?? (!nodeHistory.snapshot.detail && !nodeHistory.snapshot.loading && (!nodeHistory.snapshot.loadingList || nodeHistory.snapshot.listOnlyRead) ? legacyConversations.find(entry => entry.cardId === selectedNode.id && entry.id === currentConversationId(draft, selectedNode.id)) : undefined);
  const serverDetail = nodeHistory.snapshot.detail && (nodeHistory.snapshot.detail.conversation.targetObjectId === selectedNode.id || !findNode(draft, nodeHistory.snapshot.detail.conversation.targetObjectId)) ? nodeHistory.snapshot.detail : null;
  const historyDetached = !!serverDetail && (serverDetail.conversation.targetObjectId !== selectedNode.id || serverDetail.conversation.readOnly || !serverDetail.conversation.sourceAvailable || !findNode(draft, serverDetail.conversation.targetObjectId));
  const conversationTargetId = serverDetail?.conversation.targetObjectId ?? primaryId;
@@ -587,24 +677,45 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  const localScriptDraft = useLocalConversationDraft({ namespace: cacheNamespace ?? 'unverified', projectId: draft.id, branchId: branchId ?? '', targetId: draft.script.id, threadId: draftThreadSelections.current.get(draft.script.id) ?? 'new', surface: 'canvas' }, production?.conversationReferenceManifest(draft.script.id) ?? { kind: 'node', targetId: draft.script.id, targetAvailable: false, references: [], attachments: [] });
  assistantNodeRef.current = conversationTargetId;
  assistantDraftStores.current.set(conversationTargetId, localCanvasDraft.client); scriptDraftStore.current = localScriptDraft.client;
+ useEffect(() => {
+  if (!conversationScopeCurrent() || !canvasStart || !localCanvasDraft.server.canSubmit) return;
+  const key = `orafo.canvas.startDraft.${session.workspace.id}:${session.user.id}:${draft.id}:${branchId ?? ''}`;
+  if (restoredLegacyCanvasInputs.current.has(key)) return;
+  try {
+   const value = legacyCanvasStartInput({ legacyValue: sessionStorage.getItem(key), ready: localCanvasDraft.server.canSubmit, canvasStart, newThread: !nodeHistory.snapshot.detail && !draftThreadSelections.current.get(conversationTargetId), localText: localCanvasDraft.snapshot.text, serverText: localCanvasDraft.server.draft?.text, serverRevision: localCanvasDraft.server.revision, serverHasDraft: localCanvasDraft.server.draft !== null, dirty: localCanvasDraft.server.dirty });
+   if (value !== null) { restoredLegacyCanvasInputs.current.add(key); localCanvasDraft.client.setText(value); }
+  } catch { /* The verified local/server draft remains available. */ }
+ }, [canvasStart, conversationIdentity, localCanvasDraft.client, localCanvasDraft.server.canSubmit, localCanvasDraft.snapshot.text, localCanvasDraft.server.draft?.text, localCanvasDraft.server.revision, localCanvasDraft.server.dirty, nodeHistory.snapshot.detail, conversationTargetId, branchId, session.workspace.id, session.user.id, draft.id]);
  assistantRef.current = localCanvasDraft.snapshot.text;
  useEffect(() => { const value = localCanvasDraft.snapshot.text; assistantDrafts.current[conversationTargetId] = value; if (assistantNodeRef.current === conversationTargetId) { assistantRef.current = value; setAssistantState(value); } }, [localCanvasDraft.client, localCanvasDraft.snapshot.text, conversationTargetId]);
  useEffect(() => { setScriptInstructionState(localScriptDraft.snapshot.text); }, [localScriptDraft.client, localScriptDraft.snapshot.text]);
  const hasCurrentConversationCache = !!serverDetail && cachedConversationThreads.current.get(selectedNode.id) === serverDetail.conversation.id;
- const historyMessages = selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail);
+ const historyMessages = useMemo(() => selectedLegacy ? selectedLegacy.messages.map((message, index) => ({ ...message, id: `legacy:${selectedLegacy.id}:${index}`, source: 'legacy' as const })) : nodeConversationMessages(serverDetail), [selectedLegacy, serverDetail]);
  const conversationEntries = [...nodeHistory.snapshot.conversations.map(head => ({ id: head.id, cardId: head.targetObjectId, title: head.title || head.targetTitle, messages: [], updatedAt: Date.parse(head.updatedAt) || undefined })), ...legacyConversations.map(entry => ({ ...entry, id: `legacy:${entry.id}`, title: `旧版 · ${entry.title}` }))];
  const nodeHistoryControls = {
+  archiveSupported:nodeHistory.snapshot.archiveSupported,archivedList:nodeHistory.snapshot.archivedList,resultArchivedList:nodeHistory.snapshot.resultArchivedList,
+  onArchiveFilter:(archived:boolean)=>nodeHistory.client.setArchiveFilter(archived),
+  threadArchiveStates:Object.fromEntries(nodeHistory.snapshot.conversations.filter(head=>typeof head.archived==='boolean'&&!!head.metadataRevision).map(head=>[head.id,{archived:!!head.archived,canChange:!!cacheNamespace&&!nodeHistory.snapshot.accessRevoked}])),
+  archiveSelection:!selectedLegacy&&serverDetail&&typeof serverDetail.conversation.archived==='boolean'&&serverDetail.conversation.metadataRevision?{threadId:serverDetail.conversation.id,archived:serverDetail.conversation.archived,canChange:!!cacheNamespace&&!nodeHistory.snapshot.accessRevoked}:undefined,
+  archivePending:nodeHistory.snapshot.archivePending?{threadId:nodeHistory.snapshot.archivePending.threadId,operationId:nodeHistory.snapshot.archivePending.request.operationId,archived:nodeHistory.snapshot.archivePending.request.archived}:null,
+  archiveBusy:nodeHistory.snapshot.archiveBusy,archiveError:nodeHistory.snapshot.archiveError,archiveNotice:nodeHistory.snapshot.archiveNotice,
+  onSetThreadArchived:(threadId:string,archived:boolean,isCurrent:()=>boolean)=>nodeHistory.client.setThreadArchived(threadId,archived,()=>isCurrent()&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)),
+  onRecoverArchive:(isCurrent:()=>boolean)=>nodeHistory.client.recoverArchive(()=>isCurrent()&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)),
   draft: { snapshot: localCanvasDraft.snapshot, server: localCanvasDraft.server, onRestore: localCanvasDraft.client.restore, onConfirmSources: localCanvasDraft.client.confirmSources },
-  loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList,
+  loading: nodeHistory.snapshot.loading || nodeHistory.snapshot.loadingList && !nodeHistory.snapshot.listOnlyRead,
   error: nodeHistory.snapshot.error, loadingOlder: nodeHistory.snapshot.loadingOlder, olderError: nodeHistory.snapshot.olderError,
   hasOlder: !!nodeHistory.snapshot.olderCursor && !nodeHistory.snapshot.olderExpired && !selectedLegacy,
   onLoadOlder: () => nodeHistory.client.loadOlder(), onRefresh: () => nodeHistory.snapshot.accessRevoked ? nodeHistory.client.initialize(selectedNode.id) : nodeHistory.client.refresh().catch(() => undefined),
   legacyAvailable: !!selectedLegacy, onImportLegacy: () => importLegacyConversation(), importing: nodeHistory.snapshot.working,
   coverage: selectedLegacy ? 'legacy_partial' as const : serverDetail?.conversation.coverage,
+  onExport: selectedLegacy || !verifiedCacheScope || !serverDetail || nodeHistory.snapshot.accessRevoked ? undefined : (format: 'json' | 'markdown', isCurrent: () => boolean, signal: AbortSignal) => nodeHistory.client.exportTranscript(format,()=>isCurrent()&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current),undefined,{signal}),
+  exportKey: verifiedCacheScope && serverDetail ? `${cacheScopeKey(verifiedCacheScope)}:${serverDetail.conversation.id}` : undefined,
   threadsLoading: nodeHistory.snapshot.loadingList || nodeHistory.snapshot.loadingMore, threadsError: nodeHistory.snapshot.listError,
   hasMoreThreads: !!nodeHistory.snapshot.nextCursor && !nodeHistory.snapshot.listExpired,
   onMoreThreads: () => nodeHistory.client.loadMore(), onRefreshThreads: () => nodeHistory.client.refreshList(),
-  readOnlyReason: !cacheNamespace ? '正在核对当前存档服务与账号。' : selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : historyDetached ? '原节点已不可用，可阅读原对话。' : localCanvasDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : undefined,
+  searchQuery: nodeHistory.snapshot.listQuery, resultQuery: nodeHistory.snapshot.resultQuery, onSearchThreads: (query: string) => nodeHistory.client.searchList(query),
+  searchUnavailableReason: !cacheNamespace || !branchId ? '正在核对当前账号、工程和方案，暂不能搜索。' : nodeHistory.snapshot.accessRevoked ? '原历史访问权限已失效，请恢复权限后重新读取列表。' : undefined,
+  readOnlyReason: !cacheNamespace ? '正在核对当前存档服务与账号。' : selectedLegacy ? '这段旧版记录尚未存档，请先保存并读取，再继续对话。' : nodeHistory.snapshot.accessRevoked ? '访问权限已失效，请恢复登录后重新读取。' : serverDetail?.conversation.archived ? '话题已归档，只读查看原记录；明确恢复后才可继续发送。' : historyDetached ? '原节点已不可用，可阅读原对话。' : localCanvasDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : undefined,
  };
  function conversationContext(current: Project, cardId: string, messages = frozenConversationMessages.current.get(cardId)?.messages ?? (nodeHistory.client.getSnapshot().detail?.conversation.targetObjectId === cardId ? nodeConversationContext(nodeHistory.client.getSnapshot().detail) : undefined)): Project {
   if (!messages) return workspaceContext(current, cardId);
@@ -630,23 +741,22 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (!conversationScopeCurrent() || !nodeHistory.client.isActiveThread(detail.conversation.id, detail.conversation.targetObjectId) || run.id !== runId || run.scope.projectId !== draft.id || run.scope.branchId !== branchId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== detail.conversation.targetObjectId || binding?.threadId !== detail.conversation.id || binding.turnId !== original.id) throw new Error('scope');
    if (detail.conversation.targetObjectId !== draft.script.id) restoreCanvasAgentDetails(run, `${draft.id}:${detail.conversation.targetObjectId}`);
    await nodeHistory.client.refresh();
-   toast.info('已读取原任务，记录和费用沿原编号保留。');
+   if (conversationScopeCurrent() && nodeHistory.client.isActiveThread(detail.conversation.id, detail.conversation.targetObjectId)) openRunTrace(runId);
   } catch { toast.info('原任务暂未核实，已保留原编号，没有重新发送。'); }
  }
  const selectedJob = jobs[selectedNode.id];
  const textRecords = textTaskVersion >= 0 ? textTaskHistory.list(draft.id) : [];
  const activeText = textRecords.find(task => task.cardId === selectedNode.id && isTextTaskActive(task));
  const blockedConversationCards = [...new Set([...textRecords.filter(isTextTaskActive).map(task => task.cardId), ...Object.entries(jobs).filter(([, job]) => job.status === 'running').map(([id]) => id), ...(scriptBusy ? [draft.script.id] : [])])];
- const readOnlyConversation = serverDetail && historyDetached ? <ReadOnlyNodeConversation title={serverDetail.conversation.targetTitle} kind={serverDetail.conversation.targetKind} messages={historyMessages} history={nodeHistoryControls} entries={conversationEntries} activeId={serverDetail.conversation.id} scriptId={draft.script.id} blockedCardIds={blockedConversationCards} onSelect={openConversation} onReadRun={readConversationRun} /> : null;
+ const canvasHistoryControls = { ...nodeHistoryControls, exportHostKey: 'canvas', exportActive: !suspended&&!navigationOnly&&!scriptOpen&&(workspaceView==='workflow'||workspaceView==='dialogue')&&(workspaceView!=='workflow'||!selectedAuxiliary&&chatOpen) };
+ const readOnlyConversation = serverDetail && historyDetached ? <ReadOnlyNodeConversation title={serverDetail.conversation.targetTitle} kind={serverDetail.conversation.targetKind} messages={historyMessages} history={canvasHistoryControls} entries={conversationEntries} activeId={serverDetail.conversation.id} scriptId={draft.script.id} blockedCardIds={blockedConversationCards} onSelect={openConversation} onReadRun={readConversationRun} /> : null;
  const shot = draft.shots.find(item => item.id === selectedNode.id) ?? draft.shots.at(0);
  const posterCard = posterEditId ? draft.shots.find(item => item.id === posterEditId && item.kind === 'poster') : undefined;
  const repaintCard = repaintId ? draft.shots.find(item => item.id === repaintId && item.kind === 'poster') : undefined;
  const selectedIsPoster = !!shot && shot.kind === 'poster' && shot.id === selectedNode.id;
  const total = draft.shots.reduce((sum, item) => sum + item.duration, 0);
- const visibleEdge = (edge: { from: string; to: string }) => shown.some(node => node.id === edge.from) && shown.some(node => node.id === edge.to);
- const boardEdges = graphEdges(draft).filter(visibleEdge);
- const edges = liveIds.length ? boardEdges.filter(edge => liveIds.includes(edge.from) || liveIds.includes(edge.to)) : [];
- const restingEdges = boardEdges.filter(edge => !edges.some(active => active.from === edge.from && active.to === edge.to));
+ const boardEdges = useMemo(() => graphEdges(draft), [draft]);
+ const { edges, restingEdges } = useMemo(() => canvasEdgePartition(boardEdges, shown, liveIds), [boardEdges, shown, liveIds]);
 
  function locate(node: GraphNode) { return positions[node.id] ?? node.position; }
  function currentGraph() {
@@ -677,8 +787,6 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  function publish(next: Project) {
   if (next.script.scriptStudio?.canvasStarted === false && !isCanvasStart(next)) {
    next = { ...next, script: { ...next.script, scriptStudio: { ...next.script.scriptStudio, canvasStarted: true } } };
-  }
-  if (projectRef.current.script.scriptStudio?.canvasStarted === false && next.script.scriptStudio?.canvasStarted === true) {
   }
   projectRef.current = next;
   for (const task of [...tasks.current.pending.values()]) {
@@ -1129,13 +1237,13 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const from = nodeAnchor(node, side);
   const cursor = toWorld(event.clientX, event.clientY);
   drag.current = { kind: 'link', id: node.id, side, start: { x: event.clientX, y: event.clientY }, origin: from, current: cursor, scale: zoom / 100 };
-  setLinkLine({ from, to: cursor });
-  event.currentTarget.closest('.free-node')?.setPointerCapture(event.pointerId);
+  event.currentTarget.setPointerCapture(event.pointerId);
  }
  function movePointer(event: ReactPointerEvent<HTMLElement>) {
   const current = drag.current;
   if (!current) return;
   if (current.kind === 'link') {
+   if (!movedFar(current.start, { x: event.clientX, y: event.clientY }, 12)) return;
    const next = toWorld(event.clientX, event.clientY);
    current.current = next;
    setLinkLine({ from: current.origin, to: next });
@@ -1241,7 +1349,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (!current) return;
   if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   if (current.kind === 'link' && current.id) {
-   const tapped = !movedFar(current.start, { x: event.clientX, y: event.clientY }, 8);
+   const tapped = !movedFar(current.start, { x: event.clientX, y: event.clientY }, 12);
    if (tapped && current.side) openPlaceMenu(event.clientX, event.clientY, { id: current.id, side: current.side });
    const target = tapped ? null : portNodeAt(event.clientX, event.clientY, current.id);
    if (target && current.side) {
@@ -1285,13 +1393,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setPan({ x: centre.x - (centre.x - pan.x) * next / zoom, y: centre.y - (centre.y - pan.y) * next / zoom });
   setZoom(next);
  }
- function focusNode(id: string) {
+ function focusNode(id: string, isCurrent: () => boolean = () => true) {
+  if (!isCurrent()) return;
+  const epoch = ++nodeFocusEpoch.current;
+  const current = () => nodeFocusEpoch.current === epoch && isCurrent();
   setWorkspaceView('workflow');
   const node = currentGraph().find(item => item.id === id);
   if (!node) {
    const projectId = projectRef.current.id;
    const locate = (nodes: AuxiliaryNode[]) => {
-    if (projectRef.current.id !== projectId) return;
+    if (!current() || projectRef.current.id !== projectId) return;
     const auxiliary = nodes.find(item => item.id === id);
     if (!auxiliary) { setAnchorSelectionId(id); setWorkspaceView('anchors'); return; }
     receiveAuxiliaryNodes(nodes);
@@ -1302,7 +1413,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    };
    const saved = auxiliaryNodesRef.current.find(item => item.id === id);
    if (saved) locate(auxiliaryNodesRef.current);
-   else void getSnapshot(projectId).then(snapshot => locate(collectAuxiliaryNodes(snapshot))).catch(() => toast.error('节点暂时无法定位，请刷新后再试。'));
+   else void readRunTraceFocus(() => getSnapshot(projectId), current, snapshot => locate(collectAuxiliaryNodes(snapshot))).catch(() => { if (current()) toast.error('节点暂时无法定位，请刷新后再试。'); });
    return;
   }
   setAuxiliarySelectedId('');
@@ -1311,6 +1422,16 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setComposerFocus(value => value + 1);
   if (!node) return;
   frameAt(positionsRef.current[id] ?? node.position, node.width, node.height);
+ }
+ function focusTraceEntity(id: string) {
+  const origin = runTrace;
+  if (!origin || !traceIsCurrent(origin)) return;
+  // Keep an independent identity: closing the dialog must not invalidate a
+  // legitimate pending focus, while leaving its workspace must invalidate it.
+  const context = { identity: { workspaceId: origin.scope.workspaceId, actorId: origin.scope.actorId }, contextKey: origin.contextKey, sessionGeneration: origin.sessionGeneration, route: typeof location === 'undefined' ? '' : location.hash };
+  const current = () => runTraceFocusIsCurrent(context, { contextKey: traceContextRef.current, session: getSessionScope(), route: typeof location === 'undefined' ? '' : location.hash, enabled: traceAlive.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) });
+  setRunTrace(null);
+  focusNode(id, current);
  }
  function conversationBlocked(cardId: string) {
   return tasks.current.pending.has(cardId) || cardId === projectRef.current.script.id && !!scriptTask.current || textTaskHistory.list(projectRef.current.id).some(task => task.cardId === cardId && isTextTaskActive(task));
@@ -1329,7 +1450,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const current = projectRef.current;
   const entry = conversationEntries.find(item => item.id === entryId);
   if (!entry || conversationBlocked(entry.cardId)) return false;
-  if (entryId.startsWith('legacy:')) setLegacySelection(entryId);
+  if (entryId.startsWith('legacy:')) setLegacySelection({ projectId: current.id, branchId: branchId ?? '', targetId: entry.cardId, entryId });
   else { if (!await nodeHistory.client.open(entryId, entry.cardId)) return false; setLegacySelection(null); }
   setJob(entry.cardId);
   if (entry.cardId === current.script.id) setScriptError('');
@@ -1699,7 +1820,137 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setScriptError('已停止等待，这次结果不会写入正文');
   setJob(projectRef.current.script.id);
  }
- async function sendScriptInstruction(instruction: string, requestedMode?: CreativeMode, resumedTask?: TextTaskRecord, ignoreShotChanges = false) {
+ function setterScope() {
+  if (!verifiedCacheScope || !branchId) throw new ScriptSetterProtocolError('当前账号、工程和方案尚未核对，请先保存再试。');
+  return { projectId: projectRef.current.id, branchId, scriptEntityId: projectRef.current.script.id };
+ }
+ async function previewScriptSetterForNode(selection: ScriptSetterSelectionV2) {
+  const scope = setterScope(), cache = verifiedCacheScope!, sessionGeneration = getSessionScope().generation;
+  const original = scriptContextFingerprint(projectRef.current);
+  const requireCurrent = () => { if (lifetimeSignal?.aborted || !conversationScopeCurrent() || getSessionScope().generation !== sessionGeneration || !batchScopeRef.current || cacheScopeKey(batchScopeRef.current) !== cacheScopeKey(cache) || projectRef.current.id !== scope.projectId || projectRef.current.script.id !== scope.scriptEntityId || scriptContextFingerprint(projectRef.current) !== original) throw new ScriptSetterProtocolError('内容或账号已变化，请按当前稿重新核对设定。'); };
+  await onEnsureCard?.(scope.scriptEntityId);
+  requireCurrent();
+  if (onSaveCreationBasis) await onSaveCreationBasis();
+  else await onSave?.();
+  requireCurrent();
+  return previewScriptSetter(scope, selection);
+ }
+ async function submitScriptSetterForNode(selection: ScriptSetterSelectionV2, preview: ScriptSetterPreview): Promise<{ accepted: boolean; runId?: string; error?: string }> {
+  let journal: ScriptSetterSubmissionJournal | undefined;
+  try {
+   const scope = setterScope(), cache = verifiedCacheScope!, sessionGeneration = getSessionScope().generation;
+   const current = () => !lifetimeSignal?.aborted && conversationScopeCurrent() && getSessionScope().generation === sessionGeneration && !!batchScopeRef.current && cacheScopeKey(batchScopeRef.current) === cacheScopeKey(cache) && projectRef.current.id === scope.projectId && projectRef.current.script.id === scope.scriptEntityId;
+   const requireCurrent = () => { if (!current()) throw new ScriptSetterProtocolError('账号或工程已变化，请回到原页面核对原请求。'); };
+   if (scriptSetterSemanticKey(selection) !== scriptSetterSemanticKey(preview.selection)) throw new ScriptSetterProtocolError('设定已修改，请重新预览后确认。');
+   const selectionDigest = await scriptSetterTextDigest(scriptSetterSemanticKey(selection));
+   journal = new ScriptSetterSubmissionJournal(cache, scope);
+   const activeJournal = journal;
+   return await activeJournal.withLock(async () => {
+    requireCurrent();
+    let record = activeJournal.read();
+    const unresolved = record && record.state !== 'resolved' && record.state !== 'refused';
+    if (record && unresolved && record.runId) {
+     const originalRun = await getRun(record.runId).catch(() => { throw new ScriptSetterProtocolError('原任务暂不可读取，已保留原编号和输入；请继续查询原任务，没有再次生成。'); }); requireCurrent();
+     const bound = originalRun.scriptSetter?.briefRef;
+     if (originalRun.id !== record.runId || originalRun.scope.projectId !== scope.projectId || originalRun.scope.branchId !== scope.branchId || originalRun.scope.objectIds?.length !== 1 || originalRun.scope.objectIds[0] !== scope.scriptEntityId || !bound || bound.id !== record.briefRef?.id || bound.revision !== record.briefRef?.revision || bound.digest !== record.briefRef?.digest) throw new ScriptSetterProtocolError();
+     if (selectionDigest !== record.selectionDigest || preview.digest !== record.previewDigest) {
+      const application = new ScriptSetterApplicationJournal(cache, scope, record.runId, { assertCurrent: requireCurrent });
+      const applicationState = application.read()?.state;
+      if (applicationState === 'pending' && record.briefRef) await application.apply(record.briefRef);
+      if (applicationState === 'retryable_refusal') return { accepted: false, runId: record.runId, error: '原结果尚未写回，请先核对原写作结果，再确认新的设定；没有再次生成。' };
+      if (['succeeded', 'failed', 'cancelled'].includes(originalRun.state) && !/UNKNOWN|RECONCILE/.test(originalRun.reason ?? '')) activeJournal.patch(record, { state: 'resolved' });
+      return { accepted: false, runId: record.runId, error: '已查询原生成任务，请先核对原结果，再明确确认新的设定。没有再次生成。' };
+     }
+    } else if (record && unresolved && record.state === 'saving') {
+     const receipt = await readScriptSetterOperation(scope, record.commandId); requireCurrent();
+     if (receipt.commandId !== record.commandId || record.expectedId && receipt.id !== record.expectedId || receipt.revision !== record.expectedRevision + 1 || receipt.digest !== record.previewDigest || receipt.actorId !== cache.actorId || await scriptSetterTextDigest(scriptSetterSemanticKey(receipt.selection)) !== record.selectionDigest) throw new ScriptSetterProtocolError();
+     record = activeJournal.patch(record, { state: 'ready', briefRef: { id: receipt.id, revision: receipt.revision, digest: receipt.digest } });
+     if (!record) throw new ScriptSetterProtocolError();
+    }
+    if (record && record.state !== 'resolved' && record.state !== 'refused' && record.selectionDigest !== selectionDigest) return { accepted: false, error: '原设定保存结果已核对，输入仍保留。请重新预览并确认这份新设定。' };
+    if (!record || record.state === 'resolved' || record.state === 'refused') {
+     const previous = await readScriptSetterBrief(scope); requireCurrent();
+     record = activeJournal.write({ schemaVersion: 1, scopeKey: activeJournal.scopeKey, commandId: crypto.randomUUID(), selectionDigest, previewDigest: preview.digest, expectedRevision: previous?.revision ?? 0, ...(previous ? { expectedId: previous.id } : {}), state: 'saving', updatedAt: Date.now() });
+     try {
+      const receipt = await saveScriptSetterBrief(scope, { commandId: record.commandId, expectedRevision: record.expectedRevision, selection, previewDigest: preview.digest, expectedId: previous?.id, actorId: cache.actorId, assertCurrent: requireCurrent }); requireCurrent();
+      record = activeJournal.patch(record, { state: 'ready', briefRef: { id: receipt.id, revision: receipt.revision, digest: receipt.digest } });
+     } catch (error) {
+      if (record && isScriptSetterDefiniteRejection(error)) activeJournal.patch(record, { state: 'refused' });
+      throw error;
+     }
+    }
+    if (!record?.briefRef) throw new ScriptSetterProtocolError();
+    const submitted = { ...record, briefRef: record.briefRef };
+    const instruction = '按已经确认的剧本设定，写一场可拍摄的分镜脚本。';
+    let resolveStarted!: (result: { accepted: boolean; runId?: string; error?: string }) => void;
+    let started = false;
+    const startedPromise = new Promise<{ accepted: boolean; runId?: string; error?: string }>(resolve => { resolveStarted = resolve; });
+    const resumed: TextTaskRecord | undefined = submitted.runId && submitted.sourceHash ? { runId: submitted.runId, projectId: scope.projectId, cardId: scope.scriptEntityId, kind: 'script', instruction, mode: 'general', section: projectRef.current.script.scriptStudio?.section ?? 'outline', sourceHash: submitted.sourceHash, createdAt: submitted.updatedAt, state: 'queued' } : undefined;
+    const execution = sendScriptInstruction(instruction, 'general', resumed, false, {
+     briefRef: submitted.briefRef,
+     onPrepared: (runId, sourceHash) => { requireCurrent(); if (!activeJournal.patch(submitted, { runId, sourceHash, state: 'submitting' })) throw new ScriptSetterProtocolError(); },
+     onStarted: runId => {
+      started = true;
+      try { activeJournal.patch(submitted, { runId, state: 'accepted' }); }
+      finally { resolveStarted({ accepted: true, runId }); }
+     },
+     onRejected: (_id, error) => { if (error?.status !== 409 || error.code.startsWith('SCRIPT_SETTER_')) activeJournal.patch(submitted, { state: 'refused' }); },
+    });
+    void execution.then(async outcome => {
+     if (!started) resolveStarted(outcome ?? { accepted: false, error: '这次生成尚未受理，设定与原请求记录仍保留。请查看文字创作记录。' });
+     // Completion is outside the submission lock. An old callback can only
+     // retire its own original marker and can never clear a successor's record.
+     try {
+      const latest = activeJournal.read();
+      if (!latest?.runId || latest.commandId !== submitted.commandId) return;
+      const applicationState = new ScriptSetterApplicationJournal(cache, scope, latest.runId).read()?.state;
+      if (applicationState === 'pending' || applicationState === 'retryable_refusal') return;
+      const run = await getRun(latest.runId);
+      if (['succeeded', 'failed', 'cancelled'].includes(run.state) && !/UNKNOWN|RECONCILE/.test(run.reason ?? '')) await activeJournal.withLock(async () => { activeJournal.patch(latest, { state: 'resolved' }); });
+     } catch { /* Keep the original marker for read-only recovery. */ }
+    }).catch(error => { if (!started) resolveStarted({ accepted: false, error: scriptSetterErrorMessage(error) }); });
+    return startedPromise;
+   });
+  } catch (error) { return { accepted: false, error: scriptSetterErrorMessage(error) }; }
+ }
+ function pendingScriptSetterRun() {
+  try {
+   if (!verifiedCacheScope || !branchId) return undefined;
+   const record = new ScriptSetterSubmissionJournal(verifiedCacheScope, setterScope()).read();
+   return record && record.state !== 'resolved' && record.state !== 'refused' ? record.runId : undefined;
+  } catch { return undefined; }
+ }
+ async function recoverScriptSetterForNode(runId: string): Promise<{ accepted: boolean; runId?: string; error?: string }> {
+  try {
+   const scope = setterScope(), cache = verifiedCacheScope!, generation = getSessionScope().generation;
+   const current = () => !lifetimeSignal?.aborted && conversationScopeCurrent() && getSessionScope().generation === generation && !!batchScopeRef.current && cacheScopeKey(batchScopeRef.current) === cacheScopeKey(cache) && projectRef.current.id === scope.projectId && projectRef.current.script.id === scope.scriptEntityId;
+   const journal = new ScriptSetterSubmissionJournal(cache, scope);
+   return await journal.withLock(async () => {
+    const record = journal.read();
+    if (!record?.runId || record.runId !== runId || !record.briefRef) throw new ScriptSetterProtocolError('原任务编号无法核对，请从文字创作记录读取；没有创建新任务。');
+    const run = await getRun(runId).catch(() => { throw new ScriptSetterProtocolError('原任务暂不可读取，原编号仍保留；没有再次生成。'); });
+    const ref = run.scriptSetter?.briefRef;
+    if (!current() || run.id !== runId || run.scope.projectId !== scope.projectId || run.scope.branchId !== scope.branchId || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== scope.scriptEntityId || ref?.id !== record.briefRef.id || ref.revision !== record.briefRef.revision || ref.digest !== record.briefRef.digest) throw new ScriptSetterProtocolError();
+    if (run.state !== 'succeeded') {
+     if (['failed', 'cancelled'].includes(run.state) && !/UNKNOWN|RECONCILE/.test(run.reason ?? '')) journal.patch(record, { state: 'resolved' });
+     return { accepted: true, runId };
+    }
+    const context = originalNodeRunContext(run, 'script');
+    if (!context || !record.sourceHash) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
+    const original = scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context));
+    const assertApplicationCurrent = () => {
+     if (!current() || original !== scriptContextFingerprint(conversationContext(projectRef.current, scope.scriptEntityId, context))) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，原结果仍保留；没有覆盖当前稿。');
+    };
+    if (record.sourceHash !== await workspaceContextHash(original)) throw new ScriptSetterProtocolError('当前稿已变化，原结果仍在文字创作记录中，没有覆盖当前稿。');
+    assertApplicationCurrent();
+    await new ScriptSetterApplicationJournal(cache, scope, runId, { assertCurrent: assertApplicationCurrent }).apply(record.briefRef);
+    if (current()) await onRefresh?.();
+    journal.patch(record, { state: 'resolved' });
+    return { accepted: true, runId };
+   });
+  } catch (error) { return { accepted: false, runId, error: scriptSetterErrorMessage(error) }; }
+ }
+ async function sendScriptInstruction(instruction: string, requestedMode?: CreativeMode, resumedTask?: TextTaskRecord, ignoreShotChanges = false, setter?: { briefRef: ScriptSetterBriefRef; onPrepared: (id: string, sourceHash: string) => void; onStarted: (id: string) => void; onRejected: (id: string, error?: OrafoApiError) => void }): Promise<{ accepted: boolean; runId?: string; error?: string } | undefined> {
   if (!instruction.trim() || scriptTask.current || lifetimeSignal?.aborted) return;
   if (selectedLegacy && !resumedTask) { setScriptError('请先保存并读取旧版记录，再继续这段对话。'); return; }
   const current = projectRef.current;
@@ -1728,7 +1979,10 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (canvasSubmission && currentCanvas && sentCanvasDraft && currentCanvas.scope.namespace === sentCanvasDraft.scope.namespace && currentCanvas.scope.threadId === binding?.threadId) currentCanvas.clearAccepted(canvasSubmission);
   };
   try {
-   if (!resumedTask) { scriptSubmission = sentScriptDraft?.captureSubmission(instruction); canvasSubmission = sentCanvasDraft?.captureSubmission(instruction); }
+   if (!resumedTask && !setter) {
+    scriptSubmission = sentScriptDraft?.captureSubmission(instruction);
+    if (sentCanvasDraft && (!sentScriptDraft || conversationDraftScopeKey(sentCanvasDraft.scope) !== conversationDraftScopeKey(sentScriptDraft.scope))) canvasSubmission = sentCanvasDraft.captureSubmission(instruction);
+   }
    await onEnsureCard?.(current.script.id);
    if (controller.signal.aborted || !conversationScopeCurrent()) return;
    if (!resumedTask) binding = await nodeHistory.client.prepare(current.script.id);
@@ -1744,16 +1998,18 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    const sourceHash = await workspaceContextHash(original);
    if (controller.signal.aborted) return;
    if (resumedTask && sourceHash !== resumedTask.sourceHash) { setScriptError('相关内容已修改，原回复保留在文字创作记录中'); setJob(current.script.id); return; }
-   const result = await requestScriptReply({ project: contextual, branchId, nodeConversation: binding, stillCurrent: () => !lifetimeSignal?.aborted && conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, current.script.id)), instruction, mode, section, task: current.script.scriptStudio?.task, signal: controller.signal, resumeId: resumedTask?.runId, onRunPrepared: id => {
+   const result = await requestScriptReply({ project: contextual, branchId, nodeConversation: binding, stillCurrent: () => !lifetimeSignal?.aborted && conversationScopeCurrent() && (!binding || nodeHistory.client.isActiveThread(binding.threadId, current.script.id)), instruction, mode, section, ...(setter ? { scriptSetter: { schemaVersion: 2 as const, briefRef: setter.briefRef } } : { task: current.script.scriptStudio?.task }), signal: controller.signal, resumeId: resumedTask?.runId, onRunPrepared: id => {
     runId = id;
     if (scriptSubmission) scriptDraftStore.current?.assertSubmissionSources(scriptSubmission);
     if (canvasSubmission) assistantDraftStores.current.get(current.script.id)?.assertSubmissionSources(canvasSubmission);
     if (binding) nodeHistory.client.noteRun(binding.threadId, id);
     if (!binding) textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'submitting' });
-   }, onRunRejected: id => { textTaskHistory.update(id, { state: 'failed' }); nodeHistory.client.rejectRun(id); }, onRunStarted: id => {
+    setter?.onPrepared(id, sourceHash);
+   }, onRunRejected: (id, error) => { textTaskHistory.update(id, { state: 'failed' }); nodeHistory.client.rejectRun(id); setter?.onRejected(id, error); }, onRunStarted: id => {
     runId = id;
     acknowledgeDraft();
     if (!binding) textTaskHistory.put({ runId: id, projectId: current.id, cardId: current.script.id, kind: 'script', instruction, mode, section, sourceHash, createdAt: Date.now(), state: 'queued' });
+    setter?.onStarted(id);
    } });
    if (result.notice) {
     if (!binding) throw new Error('notice binding');
@@ -1768,7 +2024,24 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     setJob(current.script.id);
     return;
    }
-   commit({ ...latest, script: {
+   if (result.scriptSetterRef && branchId) {
+    const formal = await readScriptSetterBrief({ projectId: current.id, branchId, scriptEntityId: current.script.id });
+    if (formal?.id !== result.scriptSetterRef.id || formal.revision !== result.scriptSetterRef.revision || formal.digest !== result.scriptSetterRef.digest || controller.signal.aborted || !conversationScopeCurrent() || original !== scriptContextFingerprint(conversationContext(projectRef.current, current.script.id, contextMessages), !ignoreShotChanges)) {
+     setScriptError('设定或正文已在别处变化，原生成结果保留在文字创作记录中，没有覆盖当前稿。'); setJob(current.script.id); return { accepted: true, runId };
+    }
+    if (result.document != null && result.issues.length === 0 && runId) {
+     const cache = batchScopeRef.current;
+     if (!cache) throw new ScriptSetterProtocolError('当前账号尚未核对，原结果保留在任务中，没有覆盖正文。');
+     const assertApplicationCurrent = () => {
+      if (controller.signal.aborted || scriptTask.current !== controller || !conversationScopeCurrent() || projectRef.current.id !== current.id || projectRef.current.script.id !== current.script.id || binding && !nodeHistory.client.isActiveThread(binding.threadId, current.script.id) || original !== scriptContextFingerprint(conversationContext(projectRef.current, current.script.id, contextMessages), !ignoreShotChanges)) throw new ScriptSetterProtocolError('原稿、账号或工程已变化，结果仍保留；没有覆盖当前稿。');
+     };
+     await new ScriptSetterApplicationJournal(cache, { projectId: current.id, branchId, scriptEntityId: current.script.id }, runId, { assertCurrent: assertApplicationCurrent }).apply(result.scriptSetterRef);
+     if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) await onRefresh?.();
+     if (!controller.signal.aborted && conversationScopeCurrent() && projectRef.current.id === current.id) setJob(current.script.id);
+     return { accepted: true, runId };
+    }
+   }
+   commit({ ...projectRef.current, script: {
     ...latest.script,
     prompt: result.document != null && result.issues.length === 0 ? result.document : latest.script.prompt,
     messages: latest.script.messages,
@@ -1776,15 +2049,17 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    }, updatedAt: Date.now() });
    if (binding && conversationScopeCurrent()) cachedConversationThreads.current.set(current.script.id, binding.threadId);
    setJob(current.script.id);
+   return { accepted: !!runId, ...(runId ? { runId } : {}) };
   } catch (error) {
    if (controller.signal.aborted || scriptTask.current !== controller || !conversationScopeCurrent()) {
     if (conversationScopeCurrent() && error instanceof Error && error.name === 'ScriptAssistantError' && error.message === '取消没有发出，可以再试一次') setScriptError(error.message);
     return;
    }
    // Only our assistant's fixed messages are suitable for the interface.
-   const message = error instanceof Error && error.name === 'ScriptAssistantError' ? error.message : '创作没有完成，可以再试一次';
+   const message = error instanceof ScriptSetterProtocolError || setter && error instanceof OrafoApiError ? scriptSetterErrorMessage(error) : error instanceof Error && error.name === 'ScriptAssistantError' ? error.message : '创作没有完成，可以再试一次';
    setScriptError(message);
    setJob(current.script.id, { status: 'failed', message, instruction, action: 'node' });
+   return { accepted: false, ...(runId ? { runId } : {}), error: message };
   } finally {
    releaseLifetime();
    if (scriptTask.current === controller) { scriptTask.current = null; setScriptBusy(false); }
@@ -1953,7 +2228,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (!action) return;
   const receipt = await readCanvasGeneration(action);
   setCanvasActionReceipts(previous => ({ ...previous, [action.id]: { state: receipt.state === 'submitted' ? 'submitted' : receipt.state === 'rejected' ? 'rejected' : 'unknown', runId: receipt.runId } }));
-  if (receipt.run) { await productionRef.current?.start(); if (TERMINAL_STATES.includes(receipt.run.state)) await onRefresh?.(); toast.info(TERMINAL_STATES.includes(receipt.run.state) ? '已核对原任务，请在候选与生成历史查看结果' : '原任务仍在进行，未重复提交'); }
+  if (receipt.run) { await productionRef.current?.start(); if (TERMINAL_STATES.includes(receipt.run.state)) await onRefresh?.(); openRunTrace(receipt.run.id); }
   else toast.info('原任务结果仍待核对，没有重新生成');
  }
  async function reviewTextTask(task: TextTaskRecord) {
@@ -2015,7 +2290,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (ids.some(id => projectRef.current.shots.some(item => item.id === id && item.kind !== 'poster'))) return undefined;
   return capability;
  }
- async function runImages(ids: string[], n: number, useReferences = true, imageCapabilityId?: ImageCapabilityId, imageProvider?: ImageProviderId, confirmedReferences?: ProjectReference[], confirmedBasis?: Record<string, string>, confirmedPlans?: Record<string, ImageReferencePlan>) {
+ async function runImages(ids: string[], n: number, useReferences = true, imageCapabilityId?: ImageCapabilityId, imageProvider?: ImageProviderId, confirmedReferences?: ProjectReference[], confirmedBasis?: Record<string, string>, confirmedPlans?: Record<string, ImageReferencePlan>, approvedQuote?: GenerationQuote) {
   if (!mediaPlanReady()) return;
   if (hasFilmContinuity(projectRef.current)) {
    const first = ids[0]; if (!first) return;
@@ -2029,6 +2304,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   const currentProduction = productionRef.current;
   if (!currentProduction) return;
   const current = projectRef.current;
+  const generation = getSessionScope().generation, cacheKey = batchScopeRef.current ? cacheScopeKey(batchScopeRef.current) : null;
+  const isSameView = () => batchViewAlive.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && productionRef.current === currentProduction && projectRef.current.id === current.id && generation === getSessionScope().generation && cacheKey === (batchScopeRef.current ? cacheScopeKey(batchScopeRef.current) : null);
+  const isCurrent = () => isSameView() && projectRef.current === current;
   const referenceSnapshot = useReferences ? structuredClone(confirmedReferences ?? currentProduction.references()) : [];
   const sourceVersion = currentProduction.version;
   let referencePlans: Record<string, ImageReferencePlan>;
@@ -2046,6 +2324,23 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    traceCanvas('node.generate', ids[0], step => step.refuse({ code: 'LOCAL', shown }));
    return;
   }
+  const batchQuotes: Record<string, GenerationQuote> = {};
+  if (n > 1) {
+   if (!Number.isSafeInteger(n) || n > 4) { toast.info('普通单卡整批准入只支持2至4张；本次没有提交，不能改为逐项发送。'); return; }
+   const cards = ids.flatMap(id => { const node = findNode(current, id); return node && node.kind !== 'script' ? [{ ...node, id }] : []; });
+   const visibleQuote = directQuoteCache.current?.key === directQuoteKey && !imageQuoteLoading && !imageQuoteError && JSON.stringify(directImageCards.map(card => card.id)) === JSON.stringify(ids) && count === n ? imageQuote : null;
+   const expected = approvedQuote ?? visibleQuote;
+   try {
+    const fresh = await quoteGeneration(imageReferencePlanQuoteItems({ ratio: current.ratio, count: n, plans: referencePlans, cards, ...(imageProvider ? { model: imageProvider } : {}) }));
+    if (!isCurrent()) return;
+    if (currentProduction.version !== sourceVersion) throw new Error('工程或参考已改变，请重新核对完整报价；本次没有发送。');
+    if (!expected || !sameImageBatchQuote(expected, fresh)) {
+     const pending = pendingImageGeneration(ids, n, useReferences, imageCapabilityId, imageProvider); pendingRef.current = pending; setPendingGenerate(pending); setPendingQuote(fresh); toast.info('请核对本次全部图片的完整报价后确认。'); return;
+    }
+    if (fresh.lines.length !== cards.length) throw new Error('各卡完整报价尚未核对，没有提交请求。');
+    cards.forEach((card, i) => { const line = fresh.lines[i]; batchQuotes[card.id] = { version: fresh.version, credits: line.credits, estimate: fresh.estimate, lines: [line] }; });
+   } catch (cause) { if (isCurrent()) toast.info(quoteError(cause)); return; }
+  }
   for (const id of ids) {
    const node = findNode(current, id);
    if (!node || node.kind === 'script') continue;
@@ -2054,13 +2349,14 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (!goal) { toast.info('先写画面描述'); traceCanvas('node.generate', id, step => step.refuse({ code: 'LOCAL', shown: '先写画面描述' })); continue; }
    const plan = referencePlans[id];
    const sentReferences = plan.assetIds;
-   void currentProduction.generate({ cardId: id, goal, size: imageSize(current.ratio, node.kind), referenceAssetIds: sentReferences, referenceSnapshot: plan.sourceSnapshot, count: n, ...(imageProvider ? { imageProvider } : capability ? { imageCapabilityId: capability } : {}) }).then(() => {
-    toast.success(sentReferences.length ? `已开始用参考图生成 ${n} 张` : `已开始生成 ${n} 张`);
+   void currentProduction.generate({ cardId: id, goal, size: imageSize(current.ratio, node.kind), referenceAssetIds: sentReferences, referenceSnapshot: plan.sourceSnapshot, count: n, ...(batchQuotes[id] ? { generationQuote: batchQuotes[id] } : {}), ...(imageProvider ? { imageProvider } : capability ? { imageCapabilityId: capability } : {}) }).then(() => {
+    if (!isSameView()) return;
+    toast.success(n > 1 ? `已整批接单 ${n} 张，请跟踪原任务；结果仍待审阅。` : sentReferences.length ? `已开始用参考图生成 ${n} 张` : `已开始生成 ${n} 张`);
    }, error => {
-    toast.info(error instanceof Error && error.message ? error.message : '这次没有提交出图');
+    if (isSameView()) toast.info(error instanceof Error && error.message ? error.message : '这次没有提交出图');
    });
    traceCanvas('node.generate', id, step => {
-    step.accept({ count: n, references: sentReferences.length });
+    step.decide({ count: n, references: sentReferences.length });
     step.command({ command: 'runtime.run', fields: { route: imageProvider ?? capability ?? (sentReferences.length ? 'image.multireference' : 'image.generate') } });
    });
   }
@@ -2198,12 +2494,12 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    const currentPlans = imageReferencePlans(pending.ids, pending.useReferences !== false);
    for (const id of pending.ids) assertSameImageReferencePlan(pending.referencePlans[id], currentPlans[id]);
    const fresh = await quoteGeneration(imageReferencePlanQuoteItems({ ratio: projectRef.current.ratio, count: pending.count, plans: pending.referencePlans, cards, ...(pending.imageProvider ? { model: pending.imageProvider } : {}) }));
-   if (!sameGenerationQuote(pendingQuote, fresh)) { setPendingQuote(fresh); toast.info('价目已更新，请再看一次积分后确认'); return; }
+   if (!(pending.count > 1 ? sameImageBatchQuote(pendingQuote, fresh) : sameGenerationQuote(pendingQuote, fresh))) { setPendingQuote(fresh); toast.info('价目已更新，请再看一次积分后确认'); return; }
   } catch (error) { setPendingQuoteError(quoteError(error)); return; }
   confirming.current = true;
   pendingRef.current = null;
   setPendingGenerate(null);
-  await runImages(pending.ids, pending.count, pending.useReferences !== false, pending.imageCapabilityId, pending.imageProvider, pending.referenceSnapshot, pending.referenceBasis, pending.referencePlans);
+  await runImages(pending.ids, pending.count, pending.useReferences !== false, pending.imageCapabilityId, pending.imageProvider, pending.referenceSnapshot, pending.referenceBasis, pending.referencePlans, pendingQuote);
  }
  function generate(id: string) {
   const node = findNode(projectRef.current, id);
@@ -2428,7 +2724,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   void productionRef.current?.cancel(cardId).catch(() => { toast.error('取消没有发出，可以再试一次'); });
  }
  function cardTakeId(id: string) {
-  return [draft.script, ...draft.characters, ...draft.scenes, ...draft.shots].find(card => card.id === id)?.takeId ?? '';
+  return renderIndex.cards.get(id)?.takeId ?? '';
  }
  function dropFiles(event: React.DragEvent<HTMLDivElement>) {
   event.preventDefault();
@@ -2461,7 +2757,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   try { await navigator.clipboard.writeText(node.prompt); toast.success('已复制'); }
   catch { toast.error('无法访问剪贴板'); }
  }
- async function uploadPicture(file: File | undefined, targetId?: string) {
+ async function uploadPicture(file: File | undefined, targetId?: string, assertCurrent?: () => void) {
   if (!file) return;
   const meta = targetId ? findNode(projectRef.current, targetId) : null;
   const writing = targetId ? projectRef.current.shots.find(item => item.id === targetId) : undefined;
@@ -2472,8 +2768,11 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   if (uploadingRef.current.has(targetId)) return;
   let prepared: File;
   try {
+   assertCurrent?.();
    prepared = await prepareImageUpload(file);
+   assertCurrent?.();
   } catch (error) {
+   if (assertCurrent && !uploadStillCurrent(assertCurrent)) return;
    toast.error(error instanceof Error ? error.message : '上传失败，可以重试');
    return;
   }
@@ -2486,12 +2785,15 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   setUploadingIds(ids => ids.includes(id) ? ids : [...ids, id]);
   setChooseAsset(false);
   try {
-   const uploaded = await onUpload(id, prepared);
+   assertCurrent?.();
+   const uploaded = assertCurrent ? await onUpload(id, prepared, assertCurrent) : await onUpload(id, prepared);
+   assertCurrent?.();
    const current = findNode(projectRef.current, id);
    if (!current || current.kind === 'script') return;
    if (current.image) toast.success('已加入候选');
    else commit(updateNode(projectRef.current, id, { takeId: uploaded.takeId, image: uploaded.url }));
   } catch {
+   if (assertCurrent && !uploadStillCurrent(assertCurrent)) return;
    toast.error('上传失败，可以重试');
   } finally {
    uploadingRef.current.delete(id);
@@ -2499,6 +2801,83 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   }
  }
  uploadPictureRef.current = uploadPicture;
+ function uploadStillCurrent(assertCurrent: () => void) {
+  try { assertCurrent(); return true; } catch { return false; }
+ }
+ async function uploadNodeMedia(file: File, targetId: string, kind: 'video' | 'audio', assertCurrent: () => void) {
+  assertCurrent();
+  if (uploadingRef.current.has(targetId)) return;
+  if (!onUpload) { toast.error('上传失败，可以重试'); return; }
+  uploadingRef.current.add(targetId);
+  setUploadingIds(ids => ids.includes(targetId) ? ids : [...ids, targetId]);
+  try {
+   const uploaded = await onUpload(targetId, file, assertCurrent);
+   assertCurrent();
+   // An uploaded audio/video Take remains a candidate. Only the existing
+   // explicit adoption action may write takeId (and thus take.select).
+   await onRefresh?.();
+   assertCurrent();
+   const candidate = productionRef.current?.card(targetId).candidates.find(item => item.takeId === uploaded.takeId);
+   if (kind === 'video' && candidate) setXiaopaiCandidate(candidate);
+   toast.success(kind === 'video' ? '视频已加入候选，尚未采用' : '音频已加入候选，尚未采用');
+  } catch {
+   if (uploadStillCurrent(assertCurrent)) toast.error('上传结果尚未确认，请在原节点核对候选');
+  } finally {
+   uploadingRef.current.delete(targetId);
+   setUploadingIds(ids => ids.filter(id => id !== targetId));
+  }
+ }
+ function uploadedAnchorPoint(anchor: { at?: Point; sourceId?: string; side?: 'left' | 'right' }) {
+  if (!anchor.sourceId || !anchor.side) return anchor.at;
+  const source = currentGraph().find(node => node.id === anchor.sourceId);
+  if (!source) return anchor.at;
+  const width = shotNodeSize(projectRef.current.ratio).width;
+  return { x: source.position.x + (anchor.side === 'left' ? -width - 80 : width + 80) + width / 2, y: source.position.y + 40 };
+ }
+ function connectUploadedNode(sourceId: string, side: 'left' | 'right' | undefined, created: string) {
+  const forward = side === 'left' ? linkSequence(projectRef.current, created, sourceId) : linkSequence(projectRef.current, sourceId, created);
+  const linked = canLinkNodes(forward, sourceId, created) ? toggleNodeLink(forward, sourceId, created) : forward;
+  if (linked !== projectRef.current) commit(linked);
+ }
+ async function placeUploadedFiles(list: File[]) {
+  const anchor = uploadAnchor.current;
+  uploadAnchor.current = null;
+  if (!anchor) return;
+  const { intent } = anchor;
+  let placed = false;
+  try {
+   for (const file of list) {
+    intent.assertCurrent();
+    const plan = canvasUploadPlan(file);
+    if ('error' in plan) { toast.error(plan.error); continue; }
+    let written: ReturnType<typeof canvasUploadText> = null;
+    if (plan.kind === 'text') {
+     const raw = await file.text();
+     intent.assertCurrent();
+     written = canvasUploadText(raw);
+     if (!written) { toast.info('文件是空的，没有添加节点'); continue; }
+    }
+    intent.assertCurrent();
+    const id = addFromMenu(plan.kind, placed ? undefined : uploadedAnchorPoint(anchor));
+    if (typeof id !== 'string') continue;
+    intent.createdNode(id);
+    const assertTarget = () => { intent.assertCurrent(); if (!findNode(projectRef.current, id)) throw new Error('原上传节点已不存在'); };
+    assertTarget();
+    if (!placed && anchor.sourceId) connectUploadedNode(anchor.sourceId, anchor.side, id);
+    placed = true;
+    if (plan.kind === 'text' && written) {
+     assertTarget(); patch(id, { prompt: written.text });
+     if (written.truncated) toast.info('已写入前 8000 字，原文件没有改变');
+    } else if (plan.kind === 'image') await uploadPicture(file, id, assertTarget);
+    else if (plan.kind === 'video' || plan.kind === 'audio') await uploadNodeMedia(file, id, plan.kind, assertTarget);
+    intent.assertCurrent();
+   }
+  } catch {
+   // Retirement leaves the file, any already-created node, and any server
+   // candidate intact; it grants no retry, adoption, or write in a new view.
+   if (uploadStillCurrent(intent.assertCurrent)) toast.error('文件暂时无法读取，可以重新选择');
+  }
+ }
  async function reusePicture(url: string, targetId?: string) {
   let file: File;
   try {
@@ -2570,10 +2949,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   return list;
  }
  function linkedCards(node: GraphNode) {
-  if (node.kind !== 'shot') return [];
-  const item = draft.shots.find(shotItem => shotItem.id === node.id);
-  if (!item) return [];
-  return [...draft.characters.filter(card => item.characters?.includes(card.id)), ...draft.scenes.filter(card => item.scenes?.includes(card.id))];
+  return node.kind === 'shot' ? renderIndex.linked.get(node.id) ?? [] : [];
  }
  function openPlaceMenu(clientX: number, clientY: number, from?: { id: string; side: 'left' | 'right' }) {
   const bounds = stage.current?.getBoundingClientRect();
@@ -2645,18 +3021,22 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    const point = at ?? placeMenuRef.current?.world;
    const cardW = shotNodeSize(projectRef.current.ratio).width;
    const count = projectRef.current.shots.filter(item => isAudioNode({ title: item.title, poster: item.kind === 'poster' })).length + 1;
-   addBoard(`音频节点 ${count}`, '', emptyPictureLayout(), point ? { x: Math.round(point.x - cardW / 2), y: Math.round(point.y - 40) } : undefined);
-   return;
+   return addBoard(`音频节点 ${count}`, '', emptyPictureLayout(), point ? { x: Math.round(point.x - cardW / 2), y: Math.round(point.y - 40) } : undefined);
   }
   if (action === 'library') { setAssetDrawer(false); setWorkspaceView('assets'); return; }
   if (action === 'assets') { setAssetDrawer(true); return; }
   if (action === 'history') { setGenerationOpen(true); return; }
-  const id = selectedRef.current.at(-1);
-  const node = id ? findNode(projectRef.current, id) : undefined;
-  const writing = id ? projectRef.current.shots.find(item => item.id === id) : undefined;
-  if (!id || !node || node.kind === 'script' || isTextNode({ title: writing?.title, poster: writing?.kind === 'poster' })) { toast.info('先点中一张图片或一段视频，再上传画面。'); return; }
-  assetTarget.current = id;
-  setChooseAsset(true);
+  if (action === 'upload') {
+   const sourceId = placeMenuRef.current?.fromId;
+   try {
+    const intent = uploadFence.current.begin(() => {
+     if (!conversationScopeCurrent() || lifetimeSignal?.aborted || (isSuspended?.() ?? suspendedRef.current) || sourceId && !findNode(projectRef.current, sourceId)) throw new Error('原上传页面已改变');
+    });
+    uploadAnchor.current = { at: at ?? placeMenuRef.current?.world, sourceId, side: placeMenuRef.current?.side, intent };
+    setPlaceMenu(null);
+    nodeUploadRef.current?.click();
+   } catch { toast.info('上传页面尚未就绪，请稍后重新选择文件'); }
+  }
  }
  function focusNodeComposer(id: string) {
   startCanvas();
@@ -2759,14 +3139,27 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  if (intent === 'script-write') { setSelectedIds([id]); openScript(); return; }
  if (intent === 'script-from-play') {
   focusNodeComposer(id);
+  setScriptSetterKey(value => value + 1);
   setScriptSeed('把这段故事写成可拍的分镜脚本。每一镜写清景别、人物、动作和台词。\n');
-  toast.info('在下面补上故事，再发送。结果会写进文稿。');
+  toast.info('补充故事，解析设定后确认写一场。');
   return;
  }
  if (intent === 'script-from-cast') {
   focusNodeComposer(id);
   const names = projectRef.current.characters.map(item => item.title.trim()).filter(Boolean);
   if (!names.length) { toast.info('还没有角色。先添加角色，再按角色写分镜脚本。'); return; }
+  const cache = batchScopeRef.current;
+  if (!cache || !branchId) { toast.info('正在核对当前账号和方案，请稍后再按角色写。'); return; }
+  const projectId = projectRef.current.id, scriptId = projectRef.current.script.id, generation = getSessionScope().generation;
+  const scopeKey = JSON.stringify(scriptSetterDraftScope({ cacheScope: cache, projectId, branchId, nodeId: scriptId }));
+  const current = () => !lifetimeSignal?.aborted && conversationScopeCurrent() && generation === getSessionScope().generation && !!batchScopeRef.current && cacheScopeKey(batchScopeRef.current) === cacheScopeKey(cache) && projectRef.current.id === projectId && projectRef.current.script.id === scriptId;
+  void (async () => {
+   await onEnsureCard?.(scriptId); if (!current()) return;
+   if (onSaveCreationBasis) await onSaveCreationBasis(); else await onSave?.();
+   if (!current()) return;
+   setScriptSetterCastIntent({ key: crypto.randomUUID(), scopeKey });
+   setScriptSetterKey(value => value + 1);
+  })().catch(() => { if (current()) toast.info('角色还没有保存完成，原输入仍保留，请稍后再试。'); });
   setScriptSeed(`根据角色${names.join('、')}，写成可拍的分镜脚本。每一镜写清谁在场、景别、动作和台词。`);
   return;
  }
@@ -2864,7 +3257,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    }
    if(blockedRef.current||!productionRef.current)throw new Error('unavailable');
    const goal=imagePrompt(current,proposal.cardId);if(!goal)throw new Error('empty');
-   if(proposal.count>4) {
+   if(proposal.count>1) {
     const pending=pendingImageGeneration([proposal.cardId],proposal.count);
     xiaopaiGenerateBasis.current=JSON.stringify({count:pending.count,source:xiaopaiSource(proposal.cardId)});
     setScriptOpen(false);pendingRef.current=pending;setPendingGenerate(pending);return {message:'已打开原有数量确认，确认后才开始制作。'};
@@ -2905,18 +3298,32 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
  function closeTimeline() {
   timelineRequest.current += 1;
   timelineRef.current = false;
+  setTimelineLocation(null);
   setTimelineOpen(false);
   setTimelineView(null);
   setPlayheadShot(null);
   setTimelineBusy(false);
  }
  closeTimelineRef.current = closeTimeline;
+ async function locateTraceUsage(location: TimelineUsageLocation) {
+  const origin = runTrace;
+  const current = () => runTraceRef.current === origin && traceIsCurrent(origin);
+  if (!current() || !onReadFilm) throw new Error('原任务范围已改变，请重新读取关联。');
+  const next = await onReadFilm();
+  if (!current()) throw new Error('已离开原任务，没有切换剪辑位置。');
+  if (!next || !resolveTimelineUsageLocation(next, location)) throw new Error('此片段已变化，请刷新原任务关联后重新定位。');
+  timelineRequest.current += 1;
+  timelineRef.current = true;
+  setTimelineView(next); setTimelineBusy(false); setWorkspaceView('workflow'); setTimelineOpen(true); setPreview(false); setPlaying(false);
+  setTimelineLocation({ ...location, requestId: crypto.randomUUID() });
+  setRunTrace(null);
+ }
  async function assembleTimeline() {
   if (!onAssembleFilm || timelineBusy) return;
   const request = timelineRequest.current;
   setTimelineBusy(true);
   try {
-   const next = await onAssembleFilm();
+   const next = await onAssembleFilm(() => request === timelineRequest.current && timelineRef.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current));
    if (request !== timelineRequest.current) return;
    if (!next) { toast.error('时间线没有写上，可以再试一次'); return; }
    setTimelineView(next);
@@ -2925,7 +3332,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   } finally { if (request === timelineRequest.current) setTimelineBusy(false); }
  }
  async function openTimeline() {
-  if (timelineRef.current) { closeTimeline(); return; }
+  if (timelineRef.current) return;
   if (!onReadFilm) { toast.error('时间线暂时无法读取，请刷新后再试'); return; }
   const request = timelineRequest.current + 1;
   timelineRequest.current = request;
@@ -2950,22 +3357,31 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    if (request === timelineRequest.current) setTimelineBusy(false);
   }
  }
- return <main ref={workspaceRoot} data-view={workspaceView} className={`free-workspace workspace-v2${initialView ? ' workspace-start' : ''}${workspaceView === 'workflow' && !narrow ? (chatDocked ? ' chat-dock' : ' chat-float') : ''}${workspaceView === 'dialogue' ? ' workspace-dialogue' : ''}${workspaceView === 'workflow' ? ' workspace-workflow' : ''}${workspaceView === 'workflow' && !chatOpen ? ' chat-collapsed' : ''}${narrow && workspaceView === 'dialogue' ? ` is-mobile-${canvasStart ? 'chat' : mobilePane}` : ''}${workspaceView === 'dialogue' && !canvasStart && !narrow && assetsCollapsed ? ' assets-collapsed' : ''}${assetPreview && workspaceView === 'dialogue' && !canvasStart ? ' asset-preview' : ''}${descriptionActive ? ' workspace-description-active' : ''}${timelineOpen ? ' timeline-open' : ''}${assetDrawer ? ' asset-drawer-open' : ''}`}>
+ useEffect(() => {
+  const scope = JSON.stringify(viewScope);
+  if (viewHydrated !== scope || restoredTimelineScope.current === scope) return;
+  restoredTimelineScope.current = scope;
+  if (viewDraft.client.getSnapshot().value?.timelineOpen && !timelineRef.current) void openTimeline();
+ }, [viewHydrated, viewDraft.client]);
+ useEffect(() => () => { timelineRequest.current += 1; timelineRef.current = false; restoredTimelineScope.current = ''; }, [project.id, branchId]);
+ return <main ref={workspaceRoot} data-draft-scroll="workbench" data-view={workspaceView} className={`free-workspace workspace-v2${initialView ? ' workspace-start' : ''}${workspaceView === 'workflow' && !narrow ? (chatDocked ? ' chat-dock' : ' chat-float') : ''}${workspaceView === 'dialogue' ? ' workspace-dialogue' : ''}${workspaceView === 'workflow' ? ' workspace-workflow' : ''}${workspaceView === 'workflow' && !chatOpen ? ' chat-collapsed' : ''}${narrow && workspaceView === 'dialogue' ? ` is-mobile-${canvasStart ? 'chat' : mobilePane}` : ''}${workspaceView === 'dialogue' && !canvasStart && !narrow && assetsCollapsed ? ' assets-collapsed' : ''}${assetPreview && workspaceView === 'dialogue' && !canvasStart ? ' asset-preview' : ''}${descriptionActive ? ' workspace-description-active' : ''}${timelineOpen ? ' timeline-open' : ''}${assetDrawer ? ' asset-drawer-open' : ''}`}>
+  {(viewDraft.snapshot.error||positionError)&&<p role="alert" style={{position:"absolute",top:8,left:16,zIndex:40}}>{viewDraft.snapshot.error||positionError}</p>}
+  <ImageBatchRecovery key={`${draft.id}:${branchId ?? ''}:${batchScopeKey ?? 'unverified'}`} production={production} />
   <div className="workspace-main">
   <div ref={stage} style={{ visibility: workspaceView === 'workflow' ? 'visible' : 'hidden' }} aria-hidden={workspaceView !== 'workflow'} className={`free-stage ${tool === 'hand' || space ? 'pan-mode' : ''}${linkLine ? ' is-linking' : ''}${gesture === 'pan' ? ' is-panning' : ''}${gesture === 'node' ? ' is-dragging' : ''}${gesture === 'marquee' ? ' is-selecting' : ''}`} onPointerDown={beginPan} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onDoubleClick={onStageDoubleClick} onContextMenu={onStageContextMenu} onDragOver={event => event.preventDefault()} onDrop={dropFiles}>
    <CanvasDotField pan={pan} zoom={zoom} active={workspaceView === 'workflow'} tone={canvasStart && !descriptionActive ? 'start' : 'work'} />
    <div className="canvas-world" aria-hidden={canvasStart || undefined} style={{ visibility: canvasStart ? 'hidden' : undefined, transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom / 100})` }}>
     <svg className="graph-edges" aria-hidden="true">
      {restingEdges.map(edge => {
-      const from = shown.find(node => node.id === edge.from);
-      const to = shown.find(node => node.id === edge.to);
+      const from = shownById.get(edge.from);
+      const to = shownById.get(edge.to);
       if (!from || !to) return null;
       const anchors = facingAnchors(from, to);
       return <path key={`rest-${edge.from}-${edge.to}`} className="is-resting" d={edgePath(anchors.start, anchors.end)} />;
      })}
      {edges.map(edge => {
-      const from = shown.find(node => node.id === edge.from);
-      const to = shown.find(node => node.id === edge.to);
+      const from = shownById.get(edge.from);
+      const to = shownById.get(edge.to);
       if (!from || !to) return null;
       const anchors = facingAnchors(from, to);
       return <path key={`${edge.from}-${edge.to}`} d={edgePath(anchors.start, anchors.end)} />;
@@ -2977,9 +3393,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      ? <div key={`x-${guide.at}`} className="canvas-align-x" style={{ left: guide.at, top: guide.from, height: Math.max(1, guide.to - guide.from) }} />
      : <div key={`y-${guide.at}`} className="canvas-align-y" style={{ top: guide.at, left: guide.from, width: Math.max(1, guide.to - guide.from) }} />)}
     {shown.map(node => {
-     const item = draft.shots.find(shotItem => shotItem.id === node.id);
+     const item = renderIndex.shots.get(node.id);
      const actionIds = idsFor(node.id);
-     const batchCount = canvasNodeIds(draft, actionIds).length;
+     const batchCount = removableCanvasCount(renderIndex.removable, actionIds);
      return <CanvasNode
       key={node.id}
       node={node}
@@ -3021,6 +3437,8 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       onStillFrame={() => { void placeStill(node.id); }}
       onAgent={() => { setSelectedIds([node.id]); setAuxiliarySelectedId(''); setComposeTab('agent'); setDescriptionActive(false); setChatOpen(true); setAssistantFocus(value => value + 1); setShowComposer(true); setComposerFocus(value => value + 1); }}
       onPrompt={() => openDescription(node.id)}
+      onRelations={() => setRelationEntityId(node.id)}
+      relationRelated={relationNeighbors.includes(node.id)}
       onReference={() => { assetTarget.current = node.id; setSelectedIds([node.id]); setChooseAsset(true); }}
       onDuplicate={() => duplicateNode(node.id)}
       onCopyNodes={() => copySelection(actionIds)}
@@ -3032,7 +3450,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       wires={(draft.script.scriptStudio?.sequence ?? []).flatMap(link => {
        const other = link.from === node.id ? link.to : link.to === node.id ? link.from : '';
        if (!other) return [];
-       return [{ id: other, title: displayTitle(graph.find(item => item.id === other)?.title ?? '') || '节点' }];
+       return [{ id: other, title: displayTitle(renderIndex.graph.get(other)?.title ?? '') || '节点' }];
       })}
       onUnwire={otherId => { const next = unlinkSequence(projectRef.current, node.id, otherId); if (next !== projectRef.current) { commit(next); toast.success('已断开连线'); } }}
       onTry={intent => tryNode(node.id, intent)}
@@ -3040,6 +3458,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
       takeId={cardTakeId(node.id)}
       isOld={candidate => imageCandidateReadiness(draft, node.id, candidate.prompt).old}
       onAdopt={adoptCandidate}
+      onOpenRun={openRunTrace}
       onRetryFailed={() => retryFailed(node.id)}
       onCancelRuns={() => cancelRuns(node.id)}
       generateBlocked={generateBlocked}
@@ -3051,9 +3470,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    </div>
   </div>
   {(workspaceView === 'assets' || (workspaceView === 'dialogue' && !canvasStart)) && <WorkspaceAssets variant={workspaceView === 'dialogue' ? 'rail' : 'page'} railCollapsed={workspaceView === 'dialogue' && !narrow && assetsCollapsed} onToggleRail={workspaceView === 'dialogue' && !narrow ? () => setAssetsCollapsed(value => !value) : undefined} project={draft} candidates={candidateGroups} cancelledRunIds={Object.fromEntries(Object.keys(candidateGroups).map(id => [id, production?.card(id).cancelledRunIds ?? []]))} selectedId={selectedNode.id} locatedId={locatedId} onFocus={focusNode} onAdopt={adoptCandidate} onOpenScript={openScript} onOpenPoster={setPosterEditId} onRefresh={onRefresh} onPreviewChange={setAssetPreview} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} onCompose={submitMedia} canDictate={canDictate} />}
-  {workspaceView === 'workflow' && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !descriptionActive && !assetDrawer && (!narrow || !chatOpen) && <NodePrompt nodeId={selectedNode.id} title={selectedMeta.title} kind={selectedMeta.kind} onLocate={locateMention} canDictate={canDictate} layoutToken={`${pan.x}:${pan.y}:${zoom}:${positions[selectedNode.id]?.x ?? ''}:${positions[selectedNode.id]?.y ?? ''}`} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked} quoteLabel={directQuoteKey && imageQuote ? generationQuoteLabel(imageQuote) : null} quotePending={!!directQuoteKey && imageQuoteLoading} quoteBlocked={directQuoteKey ? imageQuoteError : null} onOpenScript={openScript} updatedAt={draft.updatedAt} onUpload={selectedMeta.kind === 'script' ? undefined : () => { assetTarget.current = selectedNode.id; setChooseAsset(true); }} onDuplicate={() => duplicateNode(selectedNode.id)} onCopy={() => { void copyPrompt(selectedNode.id); }} onClear={selectedMeta.image && selectedMeta.kind !== 'script' ? () => clearPicture(selectedNode.id) : undefined} onStill={shot && shot.id === selectedNode.id && stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities }) ? () => { void placeStill(selectedNode.id); } : undefined} onRepaint={selectedIsPoster && nodeStudio === 'image' ? () => openRepaint(selectedNode.id) : undefined} repaintBlocked={selectedIsPoster && nodeStudio === 'image' ? editBlocked : null} onOpenStoryboard={() => setWorkspaceView('dialogue')} poster={selectedShot?.kind === 'poster'} text={isTextNode({ title: selectedShot?.title, poster: selectedShot?.kind === 'poster' })} textModel={capabilities?.find(item => item.id === 'text.generate' && item.available)?.model} scriptAsk={scriptSeed} scriptBusy={scriptBusy} onScriptAsk={text => { void sendScriptInstruction(text); }} image={selectedMeta.image} links={nodeLinks} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} count={count} onCount={chooseCount} projectStyle={draft.style} onProjectStyle={style => commit({ ...projectRef.current, style, updatedAt: Date.now() })} styleLocked={!!selectedContinuity} movement={nodeStudio === 'video' ? selectedShot?.filmContinuity?.kind === 'shot' ? selectedShot.filmContinuity.camera.movement : selectedShot?.movement : undefined} onMovement={nodeStudio === 'video' && selectedShot ? value => patchFilmMovement(selectedShot.id, value) : undefined} duration={nodeStudio === 'video' ? selectedShot?.duration : undefined} onDuration={nodeStudio === 'video' && selectedShot ? seconds => patch(selectedShot.id, { duration: seconds }) : undefined} suggestion={selectedSession.proposal?.prompt} onUseSuggestion={() => { void applyWorkspaceProposal(selectedNode.id); }} onOpenTimeline={selectedShot && selectedShot.kind !== 'poster' ? () => { void openTimeline(); } : undefined} notes={selectedShot?.notes ?? ''} onNotes={selectedShot ? value => patch(selectedShot.id, { notes: value }, false) : undefined} referencePicking={audioRefFor === selectedNode.id} onReferencePick={() => setAudioRefFor(current => current === selectedNode.id ? null : selectedNode.id)} mentions={shown.filter(node => node.id !== selectedNode.id).map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: nodeLabels[node.kind] }))} audioOutput={audioNote(selectedShot?.notes)} onAudioOutput={next => { if (selectedShot && isAudioNode({ title: selectedShot.title, poster: selectedShot.kind === 'poster' })) patch(selectedShot.id, { notes: writeAudioNote(selectedShot.notes, next) }, false); }} speechReady={!speechBlocked(capabilities)} onDispatch={submitMedia} valueLimit={selectedContinuity?.kind === "shot" ? 160 : selectedContinuity ? 180 : undefined} valueHint={selectedContinuity?.kind === "shot" ? "此处只改运镜；角色、动作和起止状态在镜头连续性中编辑。" : selectedContinuity?.kind === "character" ? "此处修改角色身份与材质；轮廓、脸眼和配色在角色造型约束中编辑。" : selectedContinuity?.kind === "scene" ? "此处修改空间布局；灯具位置与状态在场景布局约束中编辑。" : undefined} continuity={(() => { const card = [...draft.characters, ...draft.scenes, ...draft.shots].find(item => item.id === selectedNode.id); return card?.filmContinuity ? <FilmContinuityEditor nodeId={card.id} value={card.filmContinuity} project={draft} onSave={(value, metadata) => patch(card.id, { ...metadata, filmContinuity: value })} /> : undefined; })()} value={selectedContinuity?.kind === 'shot' ? selectedContinuity.camera.movement : selectedContinuity?.kind === 'character' ? selectedContinuity.identity : selectedContinuity?.kind === 'scene' ? selectedContinuity.layout : selectedMeta.prompt} onChange={value => patchFilmText(selectedNode.id, value)} />}
+  {workspaceView === 'workflow' && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !descriptionActive && !assetDrawer && (!narrow || !chatOpen) && <NodePrompt nodeId={selectedNode.id} title={selectedMeta.title} kind={selectedMeta.kind} onLocate={locateMention} canDictate={canDictate} layoutToken={`${pan.x}:${pan.y}:${zoom}:${positions[selectedNode.id]?.x ?? ''}:${positions[selectedNode.id]?.y ?? ''}`} onGenerate={() => generate(selectedNode.id)} generateBlocked={generateBlocked} quoteLabel={directQuoteKey && imageQuote ? generationQuoteLabel(imageQuote) : null} quotePending={!!directQuoteKey && imageQuoteLoading} quoteBlocked={directQuoteKey ? imageQuoteError : null} onOpenScript={openScript} updatedAt={draft.updatedAt} onUpload={selectedMeta.kind === 'script' ? undefined : () => { assetTarget.current = selectedNode.id; setChooseAsset(true); }} onDuplicate={() => duplicateNode(selectedNode.id)} onCopy={() => { void copyPrompt(selectedNode.id); }} onClear={selectedMeta.image && selectedMeta.kind !== 'script' ? () => clearPicture(selectedNode.id) : undefined} onStill={shot && shot.id === selectedNode.id && stillFrameOffered({ poster: shot.kind === 'poster', takeId: shot.takeId, capabilities }) ? () => { void placeStill(selectedNode.id); } : undefined} onRepaint={selectedIsPoster && nodeStudio === 'image' ? () => openRepaint(selectedNode.id) : undefined} repaintBlocked={selectedIsPoster && nodeStudio === 'image' ? editBlocked : null} onOpenStoryboard={() => setWorkspaceView('dialogue')} poster={selectedShot?.kind === 'poster'} text={isTextNode({ title: selectedShot?.title, poster: selectedShot?.kind === 'poster' })} textModel={capabilities?.find(item => item.id === 'text.generate' && item.available)?.model} scriptAsk={scriptSeed} scriptBusy={scriptBusy} scriptSetterKey={scriptSetterKey} scriptSetterCastIntent={scriptSetterCastIntent} scriptSetterPendingRunId={pendingScriptSetterRun()} onScriptSetterRecover={recoverScriptSetterForNode} onScriptFromCast={() => tryNode(draft.script.id, 'script-from-cast')} scriptSetterContext={verifiedCacheScope && branchId ? { cacheScope: verifiedCacheScope, projectId: draft.id, branchId, nodeId: draft.script.id, characters: production?.scriptSetterCharacters?.() ?? [] } : null} onScriptSetterPreview={previewScriptSetterForNode} onScriptSetterSubmit={submitScriptSetterForNode} onScriptAsk={text => { void sendScriptInstruction(text); }} image={selectedMeta.image} links={nodeLinks} ratio={draft.ratio} onRatio={ratio => commit({ ...projectRef.current, ratio, updatedAt: Date.now() })} count={count} onCount={chooseCount} projectStyle={draft.style} onProjectStyle={style => commit({ ...projectRef.current, style, updatedAt: Date.now() })} styleLocked={!!selectedContinuity} movement={nodeStudio === 'video' ? selectedShot?.filmContinuity?.kind === 'shot' ? selectedShot.filmContinuity.camera.movement : selectedShot?.movement : undefined} onMovement={nodeStudio === 'video' && selectedShot ? value => patchFilmMovement(selectedShot.id, value) : undefined} duration={nodeStudio === 'video' ? selectedShot?.duration : undefined} onDuration={nodeStudio === 'video' && selectedShot ? seconds => patch(selectedShot.id, { duration: seconds }) : undefined} suggestion={selectedSession.proposal?.prompt} onUseSuggestion={() => { void applyWorkspaceProposal(selectedNode.id); }} onOpenTimeline={selectedShot && (selectedShot.kind !== 'poster' || isEditNode({ title: selectedShot.title, poster: selectedShot.kind === 'poster' })) ? () => { void openTimeline(); } : undefined} notes={selectedShot?.notes ?? ''} onNotes={selectedShot ? value => patch(selectedShot.id, { notes: value }, false) : undefined} referencePicking={audioRefFor === selectedNode.id} onReferencePick={() => setAudioRefFor(current => current === selectedNode.id ? null : selectedNode.id)} mentions={shown.filter(node => node.id !== selectedNode.id).map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: nodeLabels[node.kind] }))} audioOutput={audioNote(selectedShot?.notes)} onAudioOutput={next => { if (selectedShot && isAudioNode({ title: selectedShot.title, poster: selectedShot.kind === 'poster' })) patch(selectedShot.id, { notes: writeAudioNote(selectedShot.notes, next) }, false); }} speechReady={!speechBlocked(capabilities)} onDispatch={submitMedia} valueLimit={selectedContinuity?.kind === "shot" ? 160 : selectedContinuity ? 180 : undefined} valueHint={selectedContinuity?.kind === "shot" ? "此处只改运镜；角色、动作和起止状态在镜头连续性中编辑。" : selectedContinuity?.kind === "character" ? "此处修改角色身份与材质；轮廓、脸眼和配色在角色造型约束中编辑。" : selectedContinuity?.kind === "scene" ? "此处修改空间布局；灯具位置与状态在场景布局约束中编辑。" : undefined} continuity={(() => { const card = [...draft.characters, ...draft.scenes, ...draft.shots].find(item => item.id === selectedNode.id); return card?.filmContinuity ? <FilmContinuityEditor nodeId={card.id} value={card.filmContinuity} project={draft} onSave={(value, metadata) => patch(card.id, { ...metadata, filmContinuity: value })} /> : undefined; })()} value={selectedContinuity?.kind === 'shot' ? selectedContinuity.camera.movement : selectedContinuity?.kind === 'character' ? selectedContinuity.identity : selectedContinuity?.kind === 'scene' ? selectedContinuity.layout : selectedMeta.prompt} onChange={value => patchFilmText(selectedNode.id, value)} />}
   {workspaceView === 'anchors' && <WorkspaceAnchors project={draft} selectedId={anchorSelectionId || selectedNode.id} initialTargetId={anchorTargetId || selectedNode.id} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={focusNode} />}
-  {workspaceView === 'activity' && <WorkspaceActivity projectId={draft.id} branchId={branchId ?? ''} onFocus={focusNode} onSave={onSaveCreationBasis} onOpenProject={onOpenCreationProject} />}
+  {workspaceView === 'activity' && <WorkspaceActivity projectId={draft.id} branchId={branchId ?? ''} onOpenRun={openRunTrace} onFocus={focusNode} onSave={onSaveCreationBasis} onOpenProject={onOpenCreationProject} />}
   {workspaceView === 'workflow' && <>
    {canvasStart && <CanvasStart onImage={() => placeStartNode('image')} onVideo={() => placeStartNode('video')} onAudio={() => placeStartNode('audio')} onScript={() => placeStartNode('script')} onEdit={() => placeStartNode('edit')} />}
    <button type="button" className="canvas-asset-toggle" aria-pressed={assetDrawer} aria-label="资产管理" onClick={() => setAssetDrawer(open => !open)}><Images size={16} /><span className="canvas-asset-toggle-label">资产管理</span></button>
@@ -3074,12 +3493,13 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     const menu = placeMenu;
     setPlaceMenu(null);
     const source = menu.fromId ? currentGraph().find(node => node.id === menu.fromId) : undefined;
+    const beside = action === 'image' || action === 'text' || action === 'video' || action === 'scene' || action === 'audio';
     let at = menu.world;
-    if (source && menu.side && (action === 'image' || action === 'text' || action === 'video' || action === 'scene')) {
+    if (source && menu.side && beside) {
      const width = action === 'scene' ? NODE_SIZE.scene.width : shotNodeSize(projectRef.current.ratio).width;
      const gap = 80;
      const left = menu.side === 'right' ? source.position.x + source.width + gap : source.position.x - width - gap;
-     at = { x: left + width / 2, y: source.position.y + (action === 'image' || action === 'text' ? 40 : 20) };
+     at = { x: left + width / 2, y: source.position.y + (action === 'image' || action === 'text' || action === 'audio' ? 40 : 20) };
     }
     const created = addFromMenu(action, at);
     if (created && source) {
@@ -3089,12 +3509,12 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     }
    }} onClose={() => setPlaceMenu(null)} />}
   </>}
-  {timelineOpen && <FilmTimeline view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} onAssemble={onAssembleFilm ? assembleTimeline : undefined} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }); }} onEdit={async commands => {
+  {timelineOpen && <FilmTimeline key={timelineScopeKey} locationRequest={timelineLocation} lifetimeSignal={lifetimeSignal} isPlaybackCurrent={()=>timelineRef.current&&!lifetimeSignal?.aborted&&!(isSuspended?.()??suspendedRef.current)&&projectRef.current.id===project.id} draftScope={[session.workspace.id,session.user.id,draft.id,branchId||'local','timeline']} view={timelineView} shots={draft.shots} candidates={timelineCandidates} busy={timelineBusy} commandScope={branchId ? { workspaceId: session.workspace.id, actorId: session.user.id, projectId: draft.id, branchId } : undefined} onRecovered={async () => { const request = timelineRequest.current; const next = await onReadFilm?.(); if (request === timelineRequest.current && next) setTimelineView(next); }} onAssemble={onAssembleFilm ? assembleTimeline : undefined} apiRef={timelineApi} onClose={closeTimeline} onShot={setPlayheadShot} onExport={() => setFilmExportOpen(true)} onSubtitles={async captionCount => { if (!branchId) return; const request = timelineRequest.current; await downloadFilmSubtitles({ projectId: projectRef.current.id, branchId, captionCount }, () => request === timelineRequest.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current)); }} onEdit={async commands => {
    if (!onEditFilm) throw new Error('时间线暂时无法保存，请刷新后再试');
    const request = timelineRequest.current;
    setTimelineBusy(true);
    try {
-    const next = await onEditFilm(commands);
+    const next = await onEditFilm(commands, () => request === timelineRequest.current && timelineRef.current && !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current));
     if (request !== timelineRequest.current) throw new Error('时间线已关闭或切换，请重新打开核对');
     if (!next) throw new Error('时间线没有回读到，请刷新核对原修改');
     setTimelineView(next);
@@ -3143,11 +3563,13 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    onArchiveImport={onImportArchive}
    onExport={exportProject}
   />
-  <CanvasTopActions progress={<><FunctionHelp topic={workspaceView === 'assets' ? 'project-assets' : workspaceView === 'anchors' ? 'references' : workspaceView === 'activity' ? 'creation-records' : workspaceView === 'dialogue' ? 'storyboard' : 'canvas'} compact className="personal-agent-canvas-entry" onOpen={onHelp} />{onUseCreationSkill&&<Select value="" onValueChange={id=>{if(isCreationSkillId(id))onUseCreationSkill(id)}}><SelectTrigger aria-label="运行创作技能" className="secondary-button" style={{width:'auto',fontSize:12}}><SelectValue placeholder="创作技能"/></SelectTrigger><SelectContent className="canvas-menu">{creationSkillIds.map(id=><SelectItem key={id} value={id}>{creationSkillName(id)}</SelectItem>)}</SelectContent></Select>}{(draft.kind === 'agent' || draft.kind === 'video') && <button type="button" className="personal-agent-canvas-entry" aria-label="制作短剧" title="制作短剧 · 首帧、视频、配音与交付" onClick={() => { setFilmProductionSelection(undefined); setFilmProductionOpen(true); }}><Clapperboard size={17} /></button>}<button type="button" className="personal-agent-canvas-entry" aria-label="打开个人智能体工作区" title="小拍 · 当前项目与选中对象" onClick={() => xiaopai.openPersonal()}><Sparkles size={17} /></button><ProgressPill summary={summary} onOpen={() => setProgressOpen(true)} /></>} onPreview={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } setPreview(true); setPlaying(false); setElapsed(0); }} onExport={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } exportProject(); }} />
+  <CanvasTopActions progress={<>{branchId && <button type="button" className="personal-agent-canvas-entry" aria-label="项目协作" title="项目协作 · 分工、固定成果与智能体协助" onClick={() => setTeamOpen(true)}><Users size={17} /></button>}{onReadFilm && <button type="button" className="personal-agent-canvas-entry" aria-label="剪辑时间线" title="剪辑时间线 · 原制作素材、片段与成片" onClick={() => { void openTimeline(); }}><Scissors size={17} /></button>}{draft.kind === 'image' && onProductVisual && <button type="button" className="personal-agent-canvas-entry" aria-label="商品视觉包" title="商品视觉包 · 原图、背景比较、逐张检查与工程包" onClick={onProductVisual}><Package size={17} /></button>}<FunctionHelp topic={workspaceView === 'assets' ? 'project-assets' : workspaceView === 'anchors' ? 'references' : workspaceView === 'activity' ? 'creation-records' : workspaceView === 'dialogue' ? 'storyboard' : 'canvas'} compact className="personal-agent-canvas-entry" onOpen={onHelp} />{onUseCreationSkill&&<Select value="" onValueChange={id=>{if(isCreationSkillId(id))onUseCreationSkill(id)}}><SelectTrigger aria-label="运行创作技能" className="secondary-button" style={{width:'auto',fontSize:12}}><SelectValue placeholder="创作技能"/></SelectTrigger><SelectContent className="canvas-menu">{creationSkillIds.map(id=><SelectItem key={id} value={id}>{creationSkillName(id)}</SelectItem>)}</SelectContent></Select>}{(draft.kind === 'agent' || draft.kind === 'video') && <button type="button" className="personal-agent-canvas-entry" aria-label="制作短剧" title="制作短剧 · 首帧、视频、配音与交付" onClick={() => { setFilmProductionSelection(undefined); setFilmProductionOpen(true); }}><Clapperboard size={17} /></button>}<button type="button" className="personal-agent-canvas-entry" aria-label="打开个人智能体工作区" title="小拍 · 当前项目与选中对象" onClick={() => xiaopai.openPersonal()}><Sparkles size={17} /></button><ProgressPill summary={summary} onOpen={() => setProgressOpen(true)} /></>} onPreview={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } setPreview(true); setPlaying(false); setElapsed(0); }} onExport={() => { if (draft.kind === 'video' || draft.kind === 'agent') { void openTimeline(); return; } exportProject(); }} />
   </div>
+  {!suspended && !navigationOnly && (workspaceView === 'workflow' || workspaceView === 'dialogue') && liveIds.length > 0 && !canvasStart && !selectedAuxiliary && !assetDrawer && !descriptionActive && <NodeRelationsButton title={selectedMeta.title} onClick={() => { if (!isSuspended?.()) setRelationEntityId(selectedNode.id); }} />}
+  {!suspended && !navigationOnly && relationEntityId && <NodeRelationsPanel key={`${draft.id}:${branchId ?? ''}:${relationEntityId}`} projectId={draft.id} branchId={branchId ?? ''} entityId={relationEntityId} locatableIds={shown.map(node => node.id)} onLocate={locateMention} onRelatedIds={setRelationNeighbors} isSuspended={() => isSuspended?.() ?? suspendedRef.current} onClose={() => { setRelationEntityId(null); setRelationNeighbors([]); }} />}
   {audioRefFor && <AudioReferenceBanner onAssets={() => setAssetDrawer(true)} onBack={() => { const id = audioRefFor; setAudioRefFor(null); setAssetDrawer(false); focusNode(id); }} onClose={() => { setAudioRefFor(null); setAssetDrawer(false); }} />}
   {filmProductionOpen && branchId && onSave && onRefresh && onAdoptSpeech && <FilmProduction initialSelection={filmProductionSelection} project={draft} branchId={branchId} capabilities={capabilities ?? []} production={production} onClose={() => setFilmProductionOpen(false)} onRecoverFilmPlan={onRecoverFilmPlan} onRetryFilmPlan={onRetryFilmPlan} onContinueFilmPlan={onContinueFilmPlan} onRepairFilmPlan={onRepairFilmPlan} onRebuildFilmPlan={onRebuildFilmPlan} onReviewFilmImage={onReviewFilmImage} onSave={onSave} onRefresh={onRefresh} onAdopt={adoptCandidate} onAdoptSpeech={onAdoptSpeech} onProgress={() => { setFilmProductionOpen(false); setProgressOpen(true); }} onTimeline={() => { setFilmProductionOpen(false); void openTimeline(); }} onFocus={id => { setFilmProductionOpen(false); focusNode(id); }} />}
-  {filmExportOpen && branchId && onSave && <FilmExportDialog project={draft} branchId={branchId} onSave={onSave} onClose={() => setFilmExportOpen(false)} />}
+  {filmExportOpen && branchId && onSave && <FilmExportDialog key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}`} project={draft} branchId={branchId} onSave={onSave} isCurrent={() => !lifetimeSignal?.aborted && !(isSuspended?.() ?? suspendedRef.current) && projectRef.current.id === project.id} onClose={() => setFilmExportOpen(false)} />}
   <ProgressDrawer
    open={progressOpen}
    onOpenChange={setProgressOpen}
@@ -3168,8 +3590,9 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    onCreationSkill={onUseCreationSkill}
    onStartScript={startScript}
    projectTitle={draft.title}
-   projectId={draft.id} branchId={branchId}
+   projectId={draft.id} branchId={branchId} targetId={conversationTargetId}
    documents={[{ id: draft.script.id, title: draft.script.title || '剧本文稿', onOpen: openScript }]}
+   documentsVersion={draft.script.prompt}
    mentions={canvasStart ? [] : graph.map(node => ({ id: node.id, title: displayTitle(node.title) || '未命名', kind: node.kind }))}
    references={selectedLinks}
    onMention={locateMention}
@@ -3182,7 +3605,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    mode={draft.script.scriptStudio?.mode ?? 'general'} task={draft.script.scriptStudio?.task} canDictate={canDictate} onMode={(mode, task) => scriptSettings({ mode, task: mode === 'screenwriter' ? task ?? 'original' : null })}
    instruction={localCanvasDraft.snapshot.text} onInstruction={value => { assistantRef.current = value; setAssistant(value); }}
    messages={historyMessages}
-   history={nodeHistoryControls} onReadRun={readConversationRun}
+   history={canvasHistoryControls} onReadRun={readConversationRun}
    conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} scriptId={draft.script.id} blockedConversationCards={blockedConversationCards} onConversation={openConversation}
    busy={!!activeText || (selectedMeta.kind === 'script' ? scriptBusy : jobs[selectedNode.id]?.status === 'running')}
    toolProgress={selectedMeta.kind === 'script' || !hasCurrentConversationCache ? undefined : canvasToolProgress[`${draft.id}:${selectedNode.id}`]}
@@ -3310,12 +3733,14 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
   </div>
 
   <input className="sr-only" ref={fileRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" tabIndex={-1} onChange={event => { const file = event.target.files?.[0]; const target = assetTarget.current; event.target.value = ''; void uploadPicture(file, target); }} />
+  <input className="sr-only" ref={nodeUploadRef} type="file" multiple aria-label="按文件类型添加节点" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,audio/*,video/*,text/plain,.txt,.md,.wav,.mp3,.m4a,.aac,.ogg,.flac,.mp4,.mov,.webm" tabIndex={-1} {...({ onCancel: () => { uploadAnchor.current = null; } } as object)} onChange={event => { const files = Array.from(event.target.files ?? []); event.target.value = ''; void placeUploadedFiles(files); }} />
   <input className="sr-only" ref={importRef} type="file" accept="application/json,.json" tabIndex={-1} onChange={event => { void importProject(event.target.files?.[0]); event.target.value = ''; }} />
   <Dialog open={preparationOpen} onOpenChange={setPreparationOpen}><DialogContent className="workspace-preparation-dialog canvas-surface" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>剧本制作准备</DialogTitle><DialogDescription>先读当前章节，整理人物、场景和道具。核对后再写入已有分镜，这一步不出图。</DialogDescription></DialogHeader><ScriptPreparation project={draft} branchId={branchId ?? ''} section={draft.script.scriptStudio?.section ?? 'outline'} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onFocus={id => { setPreparationOpen(false); setScriptOpen(false); focusNode(id); }} onApplyShots={applyPreparedShots} /></DialogContent></Dialog>
   <Dialog open={novelOpen} onOpenChange={open => { setNovelOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="novel-workspace-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">小说改编工作区</DialogTitle><DialogDescription className="sr-only">核对原著章节、梳理全书资料、设置改编目标、编排并编辑全部分集，逐集交给制作。</DialogDescription>{novelOpen && <NovelWorkspace isSuspended={isSuspended} lifetimeSignal={lifetimeSignal} suspended={suspended} project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { await onSave?.(); }} onRefresh={onRefresh} onOpenPropReference={id => { setNovelOpen(false); setScriptOpen(false); setAnchorSelectionId(id); setAnchorTargetId(selectedMeta.kind === 'shot' && !selectedIsPoster ? selectedNode.id : ''); setWorkspaceView('anchors'); }} onClose={() => { setNovelOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <Dialog open={emotionOpen} onOpenChange={open => { setEmotionOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="emotion-workspace-dialog canvas-surface" showCloseButton={false} onEscapeKeyDown={event => event.preventDefault()} onPointerDownOutside={event => event.preventDefault()} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">创作意图与关键节拍</DialogTitle><DialogDescription className="sr-only">保存情绪意图，引用原文标记关键节拍，安排信息揭示，并对选中节拍做结构审校。</DialogDescription>{emotionOpen && <EmotionWorkspace project={draft} branchId={branchId ?? ''} onBeforeMutation={async () => { const scope = emotionScopeRef.current; const subjectId = projectRef.current.script.id; if (!onSave || !branchId) return false; const saved = await onSave(); return emotionScopeRef.current === scope && saved.id === projectRef.current.id && saved.script.id === subjectId; }} onRefresh={onRefresh} onClose={() => { setEmotionOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
-  <Dialog open={dramaReworkOpen} onOpenChange={open => { setDramaReworkOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="drama-rework-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">文字返工与审校</DialogTitle><DialogDescription className="sr-only">沿原计划和任务核对文字差异、独立复验，并明确采用到当前原稿。</DialogDescription>{dramaReworkOpen && branchId && onSaveCreationBasis && onRefresh && <DramaReworkPanel key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}:${draft.script.id}`} project={draft} branchId={branchId} session={session} onBeforeMutation={onSaveCreationBasis} onRefresh={onRefresh} onClose={() => { setDramaReworkOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
+  <Dialog open={dramaReworkOpen} onOpenChange={open => { setDramaReworkOpen(open); if (!open) setScriptOpen(true); }}><DialogContent className="drama-rework-dialog canvas-surface" showCloseButton={false} style={{ translate: 'none', transform: 'none' }}><DialogTitle className="sr-only">文字返工与审校</DialogTitle><DialogDescription className="sr-only">沿原计划和任务核对文字差异、独立复验，并明确采用到当前原稿。</DialogDescription>{dramaReworkOpen && branchId && onSaveCreationBasis && onRefresh && <DramaReworkPanel key={`${session.workspace.id}:${session.user.id}:${draft.id}:${branchId}:${draft.script.id}`} project={draft} branchId={branchId} session={session} navigation={teamNavigation} onReturnToTeam={request => { setTeamReturnRequest({ id: crypto.randomUUID(), ...request }); setTeamNavigation(undefined); setDramaReworkOpen(false); setScriptOpen(false); setTeamOpen(true); }} onBeforeMutation={onSaveCreationBasis} onRefresh={onRefresh} onClose={() => { setTeamNavigation(undefined); setDramaReworkOpen(false); setScriptOpen(true); }} />}</DialogContent></Dialog>
   <ScriptEditor
+   draftScope={[session.workspace.id,session.user.id,draft.id,branchId||'local',draft.script.id,'script']}
    onHelp={onHelp}
    onDramaRework={branchId && onSaveCreationBasis && onRefresh ? () => { setScriptOpen(false); setDramaReworkOpen(true); } : undefined}
    onCreationSkill={onUseCreationSkill ? id=>{setScriptOpen(false);onUseCreationSkill(id)} : undefined}
@@ -3359,7 +3784,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    instruction={localScriptDraft.snapshot.text}
    onInstruction={setScriptInstruction}
    messages={historyMessages}
-   history={{ ...nodeHistoryControls, readOnlyReason: localScriptDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : nodeHistoryControls.readOnlyReason, draft: { snapshot: localScriptDraft.snapshot, server: localScriptDraft.server, onRestore: localScriptDraft.client.restore, onConfirmSources: localScriptDraft.client.confirmSources } }} onReadRun={readConversationRun}
+   history={{ ...nodeHistoryControls, exportHostKey: 'script', exportActive: scriptOpen&&!suspended&&!navigationOnly, readOnlyReason: localScriptDraft.snapshot.sourceChanged ? '草稿来源已变化，请先核对当前素材。' : nodeHistoryControls.readOnlyReason, draft: { snapshot: localScriptDraft.snapshot, server: localScriptDraft.server, onRestore: localScriptDraft.client.restore, onConfirmSources: localScriptDraft.client.confirmSources } }} onReadRun={readConversationRun}
    conversations={conversationEntries} activeConversationId={selectedLegacy ? `legacy:${selectedLegacy.id}` : serverDetail?.conversation.id ?? ''} blockedConversationCards={blockedConversationCards} onConversation={openConversation} onReset={newConversation}
    busy={scriptBusy || textRecords.some(task => task.cardId === draft.script.id && isTextTaskActive(task))}
    error={scriptError}
@@ -3387,7 +3812,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
     if (kind === 'video') toast.info('选中分镜后继续制作视频');
    }}
   />
-  {xiaopaiCandidate && <CandidatePreview candidate={production?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId)??xiaopaiCandidate} adopted={cardTakeId(xiaopaiCandidate.entityId)===xiaopaiCandidate.takeId} old={imageCandidateReadiness(draft,xiaopaiCandidate.entityId,xiaopaiCandidate.prompt).old} cancelled={Boolean(xiaopaiCandidate.runId&&production?.card(xiaopaiCandidate.entityId).cancelledRunIds.includes(xiaopaiCandidate.runId))} onOpenChange={open=>{if(!open)setXiaopaiCandidate(null)}} onAdopt={()=>{const candidate=productionRef.current?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId);if(candidate)adoptCandidate(candidate);setXiaopaiCandidate(null)}} />}
+  {xiaopaiCandidate && <CandidatePreview onOpenRun={(id, takeId) => { setXiaopaiCandidate(null); openRunTrace(id, takeId); }} candidate={production?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId)??xiaopaiCandidate} adopted={cardTakeId(xiaopaiCandidate.entityId)===xiaopaiCandidate.takeId} old={imageCandidateReadiness(draft,xiaopaiCandidate.entityId,xiaopaiCandidate.prompt).old} cancelled={Boolean(xiaopaiCandidate.runId&&production?.card(xiaopaiCandidate.entityId).cancelledRunIds.includes(xiaopaiCandidate.runId))} onOpenChange={open=>{if(!open)setXiaopaiCandidate(null)}} onAdopt={()=>{const candidate=productionRef.current?.card(xiaopaiCandidate.entityId).candidates.find(item=>item.takeId===xiaopaiCandidate.takeId);if(candidate)adoptCandidate(candidate);setXiaopaiCandidate(null)}} />}
   <AlertDialog open={xiaopaiDelete!==null} onOpenChange={open=>{if(!open)setXiaopaiDelete(null)}}><AlertDialogContent className="canvas-surface canvas-modal canvas-confirm-dialog"><AlertDialogHeader><AlertDialogTitle>删除这张卡？</AlertDialogTitle><AlertDialogDescription>将删除「{xiaopaiDelete&&findNode(draft,xiaopaiDelete)?.title}」。这一步需要你自己确认。</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>保留</AlertDialogCancel><AlertDialogAction className="canvas-danger" onClick={()=>{if(xiaopaiDelete)deleteSelection([xiaopaiDelete]);setXiaopaiDelete(null)}}>确认删除</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
   <Dialog open={xiaopaiScriptDraft!==null} onOpenChange={open=>{if(!open)setXiaopaiScriptDraft(null)}}><DialogContent className="canvas-surface canvas-modal"><DialogHeader><DialogTitle>已有未发送的写作问题</DialogTitle><DialogDescription>原问题已保留，选择替换或追加后仍需在原创作入口发送。</DialogDescription></DialogHeader><p className="canvas-draft-copy">{xiaopaiScriptDraft?.after}</p><div className="canvas-modal-actions"><button className="primary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(xiaopaiScriptDraft.after);setXiaopaiScriptDraft(null)}}>替换草稿</button><button className="secondary-button" onClick={()=>{if(xiaopaiScriptDraft&&scriptInstruction===xiaopaiScriptDraft.before)setScriptInstruction(`${xiaopaiScriptDraft.before}\n${xiaopaiScriptDraft.after}`);setXiaopaiScriptDraft(null)}}>追加草稿</button></div></DialogContent></Dialog>
   <Dialog open={textReview !== null} onOpenChange={open => { if (!open) setTextReview(null); }}><DialogContent className="canvas-settings-dialog canvas-surface canvas-modal" style={{ zIndex: 110 }}><DialogHeader><DialogTitle>文字创作回复</DialogTitle><DialogDescription>{textReview?.task.instruction}</DialogDescription></DialogHeader><p style={{ whiteSpace: 'pre-wrap', maxHeight: '50dvh', overflow: 'auto', lineHeight: 1.8 }}>{textReview?.reply}</p>{textReview?.eligible ? <button type="button" className="primary-button" onClick={() => {
@@ -3404,7 +3829,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
      <DialogTitle className="settings-title">制作</DialogTitle>
      <DialogDescription>{displayTitle(draft.title)}</DialogDescription>
     </DialogHeader>
-    <div className="canvas-modal-body"><StudioModules project={draft} assets={assets} onChange={commit} /></div>
+    <div className="canvas-modal-body"><StudioModules project={draft} assets={assets} onChange={commit} onOpenTimeline={() => { setModules(false); void openTimeline(); }} /></div>
    </DialogContent>
   </Dialog>
   <Dialog open={settings} onOpenChange={open => { setSettings(open); if (open) setProjectUsage(null); }}>
@@ -3447,6 +3872,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    </DialogContent>
   </Dialog>
   <Dialog open={chooseAsset} onOpenChange={open => { setChooseAsset(open); if (!open) assetTarget.current = undefined; }}><DialogContent className="asset-picker-dialog canvas-surface"><DialogHeader><DialogTitle>画面</DialogTitle><DialogDescription>{selectedMeta.title}</DialogDescription></DialogHeader><div className="asset-picker-toolbar"><button className="secondary-button" onClick={() => fileRef.current?.click()}>上传图片</button></div><div className="asset-picker-grid">{pictureChoices().length === 0 && <div className="canvas-picker-empty"><ImageIcon size={30} strokeWidth={1.2} /><p>还没有可选的画面</p><span>上传图片后，即可在这里复用</span></div>}{pictureChoices().map((picture, index) => <button type="button" aria-label={`选用画面 ${index + 1}`} key={picture.assetId} onClick={() => { const target = assetTarget.current; void reusePicture(picture.url, target); }}><img src={picture.url} alt="" /></button>)}</div></DialogContent></Dialog>
+  <Dialog open={teamOpen} onOpenChange={open => { if (!(isSuspended?.() ?? suspendedRef.current)) setTeamOpen(open); }}><DialogContent className="project-collaboration-dialog" style={{ translate: 'none', transform: 'none' }}><DialogHeader><DialogTitle>项目协作</DialogTitle><DialogDescription>分清谁负责、交哪一版，以及下一步需要谁处理。</DialogDescription></DialogHeader>{teamOpen && branchId && <ProjectCollaboration projectId={draft.id} branchId={branchId} projectName={draft.title} scriptTargetId={draft.script.id} returnRequest={teamReturnRequest} onFocus={id => { setTeamOpen(false); focusNode(id); }} beforePrepare={onSaveCreationBasis ? async () => { await onSaveCreationBasis(); } : undefined} onOpenCreative={onSaveCreationBasis && onRefresh ? navigation => { setTeamNavigation(navigation); setTeamOpen(false); setScriptOpen(false); setDramaReworkOpen(true); } : undefined} />}</DialogContent></Dialog>
   <Dialog open={preview} onOpenChange={open => { setPreview(open); if (!open) setPlaying(false); }}><DialogContent className="preview-dialog canvas-surface"><DialogHeader><DialogTitle>{draft.title}</DialogTitle><DialogDescription>按分镜顺序播放参考静帧</DialogDescription></DialogHeader><div className="preview-stage" style={{ aspectRatio: draft.ratio.replace(':', '/') }}>{draft.shots[playIndex]?.image ? <img src={draft.shots[playIndex].image} alt={draft.shots[playIndex].title} /> : <div className="empty-preview"><Clapperboard size={40} /><p>为这个镜头添加参考画面</p></div>}<span>{draft.shots[playIndex]?.title}</span></div><div className="preview-controls"><button aria-label={playing ? '暂停序列' : '播放序列'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={20} /> : <Play size={20} />}</button><span>{formatDuration(elapsed)} / {formatDuration(total)}</span><Slider aria-label="分镜预览进度" value={[elapsed]} min={0} max={Math.max(1, total - 1)} step={1} onValueChange={([value]) => setElapsed(value)} /><small>{playIndex + 1} / {draft.shots.length}</small></div></DialogContent></Dialog>
   <GenerateCountDialog open={pendingGenerate !== null} cards={pendingGenerate?.ids.length ?? 0} count={pendingGenerate?.count ?? count} quote={pendingQuote ? generationQuoteDetail(pendingQuote) : null} pending={pendingQuoteLoading} blocked={pendingQuoteError} onOpenChange={open => { if (open) return; setPendingGenerate(null); if (!confirming.current) { pendingRef.current = null; xiaopaiGenerateBasis.current = null; } confirming.current = false; }} onConfirm={() => { void confirmGenerate(); }} />
   {posterCard && <PosterEditor key={`${project.id}:${posterCard.id}`} canDictate={canDictate} typeface={draft.workbook?.typeface} assistantTarget={{ projectId: project.id, cardId: posterCard.id }} assistantSlot={xiaopai.surface} title={posterCard.title} image={posterCard.image} layout={posterCard.layout ?? { width: 1080, height: 1080, background: '#141414', elements: [] }} layouts={posterCard.layouts} onApply={({ layout, layouts }) => patch(posterCard.id, { layout, layouts })} onExport={layout => { void exportPoster(layout); }} exporting={exportingPoster} onClose={() => setPosterEditId(null)} />}
@@ -3461,7 +3887,7 @@ export default function Workbench({ isSuspended, lifetimeSignal, navigationOnly 
    else if (action === 'characters') setLooksOpen(true);
    else if (action === 'shortcuts') setHelp(true);
   }} />
-  <GenerationHistoryDialog open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
+  <RunTraceDialog open={!!runTrace && traceIsCurrent(runTrace)} scope={runTrace?.scope ?? null} expectedTakeId={runTrace?.expectedTakeId} isCurrent={() => traceIsCurrent(runTrace)} onOpenChange={open => { if (!open) setRunTrace(null); }} onOpenUsage={locateTraceUsage} onFocusEntity={focusTraceEntity} /><GenerationHistoryDialog onOpenRun={(id, takeId) => { setGenerationOpen(false); openRunTrace(id, takeId); }} open={generationOpen} onOpenChange={setGenerationOpen} project={draft} candidates={candidateGroups} onOpenAsset={asset => { if (asset.canFocus === false || !asset.cardId) { toast.info('这条结果还没挂在画布节点上'); return; } setGenerationOpen(false); focusNode(asset.cardId); }} />
   <CharacterLookDialog open={looksOpen} onOpenChange={setLooksOpen} project={draft} candidates={candidateGroups} shotId={!canvasStart && selectedMeta.kind === 'shot' ? selectedNode.id : undefined} onFocus={id => { setLooksOpen(false); focusNode(id); }} onCreate={() => { setLooksOpen(false); addCard('character'); }} onUse={id => { if (selectedMeta.kind !== 'shot') return; const linked = shot?.characters?.includes(id); toggleLink('characters', id); toast.success(linked ? '已从当前镜头拿下' : '已放进当前镜头'); }} />
   {directorOpen && <DirectorConsole overlay launch="latest" onClose={() => setDirectorOpen(false)} onAddReference={onAddReference} />}
   <SmartEditDialog open={smartEditOpen} shotCount={draft.shots.filter(shot => shot.kind !== 'poster').length} videoCount={draft.shots.filter(shot => shot.kind !== 'poster' && (shot.video || shot.image)).length} selectedTitle={draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.title ?? ''} canBatch={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').filled > 0} batchReason={batchAdOpenings(draft.shots.map(shot => ({ id: shot.id, prompt: shot.prompt, kind: shot.kind })), draft.shots.find(shot => shot.id === selectedNode.id && shot.kind !== 'poster')?.id ?? draft.shots.find(shot => shot.kind !== 'poster' && shot.prompt.trim())?.id ?? '').reason} onOpenChange={setSmartEditOpen} onMode={runSmartEdit} onBatch={writeAdOpenings} />

@@ -94,7 +94,7 @@ PF14.1/14.2继续partial，正式8089仅前端小补已补真实原件导入三�
 
 保留原 106 条 / 46 类别，追加 EntityDetails 六条，现 112 条 / 47 类别。六张生成最终稿已先审后实现；实际原生 7 组主链、2 组补充与最后的 390 未保存稿/1920 引用差异补拍分别登记。root 亲看本机稿撤回对象与精确选择，要求去除差异正文的内部路径；已复用中文字段定义，冻结正文与摘要保持。
 
-PF06.2 登记 partial。仅当前项目方案的明确 Binding 更新，身份/状态/确认/采用分开；真实固定 Take、原回执只 GET、Brief/字段锁/CAS 和旧引用保持有证据。完整 Canon/剧情时间/跨项目升级、动态详情跟随、全部维度/设备/辅助技术及同实体多标签草稿并发矩阵仍待完成。原生截图不冒充 8089 发布验收；高 1900px 同屏图明确为补充，普通 1080px 图按滚动读取。所有本轮补拍无供应商调用， fixture 重归档。详见 [评审](entity-details-review.md)、[证据](../evidence/entity-details/README.md) 与 [实现边界](../docs/entity-details-implementation.md)。
+PF06.2 登记 partial。仅当前项目方案的明确 Binding 更新，身份/状态/确认/采用分开；真实固定 Take、原回执只 GET、Brief/字段锁/CAS 和旧引用保持有证据。完整 Canon/剧情时间/跨项目升级、动态详情跟随、全部维度/设备/辅助技术及同实体多标签草稿并发矩阵仍待完成。原生截图不冒充 8089 发布验收；高 1900px 同屏图明确为补充，普通 1080px 图按滚动读取。所有本轮补拍无供应商调用， fixture 重归档。详见 [评审](entity-details-review.md)、[证据](../evidence/entity-details/README.md) 与 [实现边界](../../studio/entity-details-implementation.md)。
 
 ## 画布关系缩放与只读记录增量（2026-09-21）
 
@@ -107,7 +107,7 @@ PF06.2 登记 partial。仅当前项目方案的明确 Binding 更新，身份/�
 
 保留此前114条，新增PromptAuthoring五条，现119条/48类别。五张最终生成图经过作者自审与根代理亲看；真实桌面、390定位、确认、原回执及最终Runtime来源/完整候选名再次独审通过。初版手机焦点被底栏挡住、英文网络异常、draft-UUID候选标题均经过实际修复再评审，不把淘汰状态当通过。
 
-AI01/AI03/PF19.2/PF19.3均partial；PF19.3仅项目版本/default子集，安装来源/依赖/权限/启停/升级管理没有实现。原生4组作者UI与8项Go、隔离3组实际Temporal执行分别登记；后者仅2次loopback HTTP mock，不加载供应商配置，不代表真人模型质量。生产部署验收另有独立目录，不把原生图冒充生产。参见[设计评审](prompt-authoring-review.md)、[作者验收](../evidence/prompt-authoring/README.md)、[实际执行链](../evidence/prompt-authoring-live-runtime/README.md)与[实现边界](../docs/prompt-authoring-implementation.md)。
+AI01/AI03/PF19.2/PF19.3均partial；PF19.3仅项目版本/default子集，安装来源/依赖/权限/启停/升级管理没有实现。原生4组作者UI与8项Go、隔离3组实际Temporal执行分别登记；后者仅2次loopback HTTP mock，不加载供应商配置，不代表真人模型质量。生产部署验收另有独立目录，不把原生图冒充生产。参见[设计评审](prompt-authoring-review.md)、[作者验收](../evidence/prompt-authoring/README.md)、[实际执行链](../evidence/prompt-authoring-live-runtime/README.md)与[实现边界](../../studio/prompt-authoring-implementation.md)。
 
 
 ## 2026-09-21 EntityDetails 8089 生产复验
@@ -126,7 +126,7 @@ AI02登记partial。同一定义两个文字发布版、固定输入、隔离产
 
 PF18.1保持partial。资料/集合真实PG12项、导入真实PG8项、native六原件主链及100文件5组/手机补充2组分开登记。原件及作品结构保持、字段/成员ABA、整批冲突、跨方案刷新、未知回执/撤权有限证据有效；100文件的一次hash错误显式恢复如实保留。旧黄底白字失效徽章不算通过，新的7.4997对比及桌面/390中文未知回执均已根亲审。
 
-导入新版8089另有[四文件四组定点PASS](../evidence/import-batch-layout-production-2026-09-21T06-06-31-740Z/README.md)，画廊两条导入主图取自此生产目录；native100文件长链继续标明原环境。生产重载先关闭默认检查器再打开更多，前三轮脚本入口/就绪失败保留且项目归档；无force/付费模型或产品源码变更。basename直接API边界已验，不冒充Windows文件picker。完整收件箱、动态素材规则、OCR/代理/波形/跨项目替换影响及完整设备/无障碍继续待完成，不增加verified。参见[实施边界](../docs/asset-organization-implementation.md)和[设计来源](asset-organization-generation-record.json)。
+导入新版8089另有[四文件四组定点PASS](../evidence/import-batch-layout-production-2026-09-21T06-06-31-740Z/README.md)，画廊两条导入主图取自此生产目录；native100文件长链继续标明原环境。生产重载先关闭默认检查器再打开更多，前三轮脚本入口/就绪失败保留且项目归档；无force/付费模型或产品源码变更。basename直接API边界已验，不冒充Windows文件picker。完整收件箱、动态素材规则、OCR/代理/波形/跨项目替换影响及完整设备/无障碍继续待完成，不增加verified。参见[实施边界](../../studio/asset-organization-implementation.md)和[设计来源](asset-organization-generation-record.json)。
 
 ## AI02 8089无模型调用生产复验（2026-09-21）
 

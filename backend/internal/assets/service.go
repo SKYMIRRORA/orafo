@@ -1,6 +1,7 @@
 package assets
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -38,11 +39,16 @@ type Service struct {
 }
 
 func (s *Service) Path(key string) (string, error) {
+	// Stored keys can originate on Windows even when this reader runs on Linux.
+	key = strings.ReplaceAll(key, "\\", "/")
+	if key == "" || strings.ContainsRune(key, 0) || strings.HasPrefix(key, "/") || filepath.IsAbs(key) || filepath.VolumeName(key) != "" || len(key) >= 2 && key[1] == ':' {
+		return "", domain.E("invalid_path", "素材存储路径无效")
+	}
 	root, e := filepath.Abs(s.Root)
 	if e != nil {
 		return "", e
 	}
-	p, e := filepath.Abs(filepath.Join(root, key))
+	p, e := filepath.Abs(filepath.Join(root, filepath.FromSlash(key)))
 	if e != nil {
 		return "", e
 	}
@@ -65,6 +71,12 @@ func (s *Service) RegisterOperationInBranch(ctx context.Context, p data.Principa
 	return s.RegisterOperationInBranchWithProvenance(ctx, p, projectID, branchID, entityID, operationID, name, mime, reader, nil)
 }
 func (s *Service) RegisterOperationInBranchWithProvenance(ctx context.Context, p data.Principal, projectID, branchID, entityID, operationID, name, mime string, reader io.Reader, provenance domain.Row) (domain.Asset, domain.Take, error) {
+	// The local text recipe has no upload reservation or paid-provider admission.
+	// Its server-issued provenance selects the stricter unreserved publication
+	// fence; it grants no authority and preserves the original operation bytes.
+	if domain.String(provenance, "execution") == "deterministic_local_tool" && domain.String(provenance, "recipe") == "text.prepare" {
+		ctx = context.WithValue(ctx, uploadPublicationKey{}, true)
+	}
 	return s.registerBounded(ctx, p, projectID, branchID, entityID, operationID, name, mime, reader, provenance, MaxUpload, "", "")
 }
 
@@ -184,46 +196,12 @@ func (s *Service) registerBounded(ctx context.Context, p data.Principal, project
 	if e != nil {
 		return asset, take, e
 	}
-	key := filepath.Join(sum[:2], sum)
-	dest, e := s.Path(key)
-	if e != nil {
-		return asset, take, e
+	key := filepath.ToSlash(filepath.Join(sum[:2], sum))
+	publish := func(ctx context.Context) error {
+		return s.publishVerifiedUpload(ctx, p, temp, key, sum, n, mime, name)
 	}
-	if e = os.MkdirAll(filepath.Dir(dest), 0700); e != nil {
-		return asset, take, e
-	}
-	cacheLock, _ := s.cacheLocks.LoadOrStore(key, &sync.Mutex{})
-	cacheMu := cacheLock.(*sync.Mutex)
-	if e = lockCacheContext(ctx, cacheMu); e != nil {
-		return asset, take, e
-	}
-	defer cacheMu.Unlock()
-	existing, existingSize, existingErr := objectstore.HashFileContext(ctx, dest)
-	if existingErr == nil && (existing != sum || existingSize != n) {
-		if e = os.Rename(dest, dest+".corrupt-"+domain.ID()); e != nil {
-			return asset, take, e
-		}
-		existingErr = os.ErrNotExist
-	}
-	if errors.Is(existingErr, os.ErrNotExist) {
-		if e = os.Rename(temp, dest); e != nil {
-			// Another process may have published this same content-addressed file.
-			if hash, size, check := objectstore.HashFileContext(ctx, dest); check != nil || hash != sum || size != n {
-				if ctx.Err() != nil {
-					return asset, take, ctx.Err()
-				}
-				return asset, take, e
-			}
-		}
-	} else if existingErr != nil {
-		return asset, take, existingErr
-	}
-	remote, e := s.remote()
-	if e != nil {
-		return asset, take, e
-	}
-	if remote != nil {
-		if e = remote.PutFile(ctx, objectstore.Key(p.WorkspaceID, key), dest, mime, name, sum); e != nil {
+	if !quotaPublication(ctx) {
+		if e = publish(ctx); e != nil {
 			return asset, take, e
 		}
 	}
@@ -284,7 +262,12 @@ func (s *Service) registerBounded(ctx context.Context, p data.Principal, project
 	}
 	pb, _ := json.Marshal(payload)
 	c := domain.Command{CommandID: commandID, Type: "asset.import", SchemaVersion: 1, WorkspaceID: p.WorkspaceID, ProjectID: projectID, BranchID: snap.Project.BranchID, Actor: domain.Actor{Kind: "user", ID: p.UserID}, Scope: domain.Scope{EntityIDs: []string{entityID}}, ExpectedRevisions: map[string]int64{}, Payload: pb, CorrelationID: operationID}
-	if _, e = s.Store.Execute(ctx, p, c); e != nil {
+	if quotaPublication(ctx) {
+		_, e = s.Store.ExecuteAssetUploadWithPublisher(ctx, p, c, publish)
+	} else {
+		_, e = s.Store.Execute(ctx, p, c)
+	}
+	if e != nil {
 		return asset, take, e
 	}
 	stored, e := s.Store.Asset(ctx, p, assetID)
@@ -310,17 +293,72 @@ type probeInfo struct {
 	metadata      domain.Row
 }
 
-func probe(ctx context.Context, path string) (probeInfo, error) {
-	out := probeInfo{}
+// LocalMediaInputArgs accepts one existing regular file. Sequence/playlist
+// demuxers and every network protocol are deliberately excluded. MOV external
+// tracks stay disabled, including when a caller forces the MP4-only subset.
+// These are input options: append them before output/probe options.
+func LocalMediaInputArgs(file string, mp4Only bool) ([]string, error) {
+	absolute, err := filepath.Abs(file)
+	if err != nil {
+		return nil, domain.E("unsupported_format", "媒体输入必须是本地完整文件")
+	}
+	info, err := os.Lstat(absolute)
+	if err != nil || !info.Mode().IsRegular() {
+		return nil, domain.E("unsupported_format", "媒体输入必须是本地完整文件")
+	}
+	formats := "mov,matroska,webm,wav,mp3,aac,flac,ogg,aiff,au,w64,ape,wv,png_pipe,jpeg_pipe,webp_pipe,gif,apng"
+	if mp4Only {
+		formats = "mov"
+	}
+	args := []string{"-max_alloc", "134217728", "-threads", "1", "-protocol_whitelist", "file", "-format_whitelist", formats, "-enable_drefs", "0", "-use_absolute_path", "0"}
+	if mp4Only {
+		args = append(args, "-f", "mov")
+	}
+	return append(args, "-i", absolute), nil
+}
+
+type mediaProbeOutput struct {
+	bytes.Buffer
+	limit int
+}
+
+func (b *mediaProbeOutput) Write(p []byte) (int, error) {
+	if len(p) > b.limit-b.Len() {
+		return 0, errors.New("media probe output limit exceeded")
+	}
+	return b.Buffer.Write(p)
+}
+
+// ReadLocalMediaProbe shares the fixed-file policy with public-copy probing.
+// The caller owns its existing deadline; diagnostics are bounded and never
+// returned to the browser (they can contain private paths or container tags).
+func ReadLocalMediaProbe(ctx context.Context, file string, mp4Only bool) ([]byte, error) {
+	args, err := LocalMediaInputArgs(file, mp4Only)
+	if err != nil {
+		return nil, err
+	}
 	bin := os.Getenv("FFPROBE_PATH")
 	if bin == "" {
 		bin = "ffprobe"
 	}
+	args = append([]string{"-v", "error"}, args...)
+	args = append(args, "-show_format", "-show_streams", "-of", "json")
+	cmd := exec.CommandContext(ctx, bin, args...)
+	out, diagnostics := &mediaProbeOutput{limit: 1 << 20}, &mediaProbeOutput{limit: 32 << 10}
+	cmd.Stdout, cmd.Stderr = out, diagnostics
+	if err = cmd.Run(); err != nil {
+		return nil, domain.E("media_probe_failed", "媒体探测失败：请使用完整本地文件及支持的图片、音视频容器；不支持播放清单或外部资源")
+	}
+	return out.Bytes(), nil
+}
+
+func probe(ctx context.Context, path string) (probeInfo, error) {
+	out := probeInfo{}
 	probeCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
-	b, e := exec.CommandContext(probeCtx, bin, "-v", "error", "-show_format", "-show_streams", "-of", "json", path).Output()
+	b, e := ReadLocalMediaProbe(probeCtx, path, false)
 	if e != nil {
-		return out, domain.E("media_probe_failed", "音视频探测失败，请安装 FFmpeg/ffprobe 或检查文件是否损坏")
+		return out, e
 	}
 	var doc struct {
 		Streams []struct {

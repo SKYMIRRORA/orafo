@@ -50,12 +50,19 @@ func writeDramaError(w http.ResponseWriter, err error) {
 		writeError(w, pgx.ErrNoRows)
 		return
 	}
+	if errors.As(err, &scopeError) && strings.HasPrefix(scopeError.Code, "DRAMA_WRITING_PLAN_") {
+		err = &RuntimeError{Code: scopeError.Code, Message: scopeError.Message}
+	}
 	var de *drama.Error
 	if errors.As(err, &de) {
 		err = &RuntimeError{de.Code, de.Message}
 	}
 	var re *RuntimeError
 	if errors.As(err, &re) {
+		if re.Code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" {
+			writeJSON(w, http.StatusForbidden, map[string]any{"error": map[string]any{"code": re.Code, "message": re.Message}})
+			return
+		}
 		if re.Code == "DRAMA_SCOPE_DENIED" {
 			writeError(w, pgx.ErrNoRows)
 			return
@@ -100,6 +107,21 @@ func (s *Service) dramaHTTPPlan(r *http.Request) (ProductionPlan, Scope, error) 
 	if err := dramaPlanOwner(p, scope); err != nil {
 		return p, scope, pgx.ErrNoRows
 	}
+	// An old generation can still contain professional context after a newer
+	// generation changes task type. Current-task checks alone do not protect
+	// original generation/usage and handoff history.
+	if err = s.authorizeProfessionalPlanHTTP(r, p.ID); err != nil {
+		return p, scope, err
+	}
+	for _, task := range p.Tasks {
+		var taskType string
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT task_type FROM drama_agent_task_bindings WHERE task_id=$1 AND generation=$2`, task.ID, task.Generation).Scan(&taskType); err != nil {
+			return p, scope, err
+		}
+		if err = s.authorizeProfessionalHTTP(r, taskType); err != nil {
+			return p, scope, err
+		}
+	}
 	return p, scope, nil
 }
 
@@ -131,6 +153,8 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 		s.dramaDirectorRoutes(r)
 		s.dramaMemoryRoutes(r)
 		s.dramaMemoryCommandRoutes(r)
+		s.dramaKnowledgeRoutes(r)
+		s.dramaTaskPlanRoutes(r)
 		r.Post("/plans/prepare", func(w http.ResponseWriter, r *http.Request) {
 			var input dramaPrepareHTTP
 			if err := decodeDramaHTTP(w, r, &input); err != nil {
@@ -139,6 +163,10 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			}
 			scope, err := s.dramaHTTPScope(r, input.ProjectID, input.BranchID)
 			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			if err := s.authorizeProfessionalRequestHTTP(r, scope, input.DramaPrepareRequest); err != nil {
 				writeDramaError(w, err)
 				return
 			}
@@ -151,6 +179,14 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			if err != nil {
 				writeDramaError(w, err)
 				return
+			}
+			// Replaying an old command returns its original versioned snapshot.
+			// A newly eligible same-name task must not expose legacy preparation.
+			if isProfessionalTask(prepared.Request.TaskType) && prepared.OrdinaryWritingWorkflow != 1 {
+				if err = s.requireProfessionalDeveloperHTTP(r); err != nil {
+					writeDramaError(w, err)
+					return
+				}
 			}
 			writeJSON(w, http.StatusOK, dramaPreparedPublic(prepared))
 		})
@@ -167,6 +203,10 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			}
 			configuration, err := s.dramaHTTPConfiguration()
 			if err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			if err = s.authorizeProfessionalPrepareHTTP(r, scope, input.PrepareCommandID); err != nil {
 				writeDramaError(w, err)
 				return
 			}
@@ -191,6 +231,10 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 			}
 			var original DramaPrepared
 			if err = json.Unmarshal(raw, &original); err != nil {
+				writeDramaError(w, err)
+				return
+			}
+			if err = s.authorizeProfessionalPrepareHTTP(r, scope, original.CommandID); err != nil {
 				writeDramaError(w, err)
 				return
 			}
@@ -291,13 +335,16 @@ func (s *Service) dramaAgentRoutes(r chi.Router) {
 	})
 }
 
-// A parent coordination Run has no task binding. Resolve its original private
+// A private parent coordination Run has no task binding. Resolve its original
 // plan association from authoritative Production rows instead of trusting a
 // model-visible marker or exposing the parent's private goal to teammates.
 func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
-	private := isDramaAgentRun(run)
+	if s.Repo == nil || s.Repo.Pool == nil {
+		return invocationError("DRAMA_CAPABILITY_UNAVAILABLE", "运行权限存储暂不可用")
+	}
+	private := isDramaAgentRun(run) || isCollaborationRun(run)
 	if !private {
-		if err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p WHERE p.run_id=$1 AND p.spec->'domainProfile'->>'kind'='drama-agents-v1')`, run.ID).Scan(&private); err != nil {
+		if err := s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p WHERE p.run_id=$1 AND p.spec->'domainProfile'->>'kind' IN ('drama-agents-v1',$2))`, run.ID, CollaborationProfile).Scan(&private); err != nil {
 			return err
 		}
 	}
@@ -310,6 +357,19 @@ func (s *Service) dramaRunAccess(r *http.Request, run Run) error {
 	}
 	if workspace != run.Scope.WorkspaceID || actor != run.Scope.ActorID {
 		return pgx.ErrNoRows
+	}
+	var professional bool
+	if run.ProductionTaskID != "" {
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_tasks t JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE t.plan_id=(SELECT plan_id FROM production_tasks WHERE id=$1) AND b.task_type LIKE 'professional.%' AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, run.ProductionTaskID).Scan(&professional); err != nil {
+			return err
+		}
+	} else {
+		if err = s.Repo.Pool.QueryRow(r.Context(), `SELECT EXISTS(SELECT 1 FROM production_plans p JOIN production_tasks t ON t.plan_id=p.id JOIN drama_agent_task_bindings b ON b.task_id=t.id WHERE p.run_id=$1 AND b.task_type LIKE 'professional.%' AND NOT(b.task_type IN('professional.episode_writer','professional.script_reviewer') AND COALESCE(b.binding->>'ordinaryWritingWorkflow','0')='1'))`, run.ID).Scan(&professional); err != nil {
+			return err
+		}
+	}
+	if professional {
+		return s.requireProfessionalDeveloperHTTP(r)
 	}
 	return nil
 }

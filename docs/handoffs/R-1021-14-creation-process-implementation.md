@@ -1,5 +1,26 @@
 # R14 / R15 真实流程实施交接
 
+## 2026-10-25：FFmpeg 9.0.2 文件参数窄兼容
+
+接总交接第 11 项，从 `09432317` 建独立 `unfinished-ffmpeg902/orafo`、`codex/ffmpeg902-file-filters-20261025`。仅修 7 个生产渲染入口的滤镜文件参数选择及 4 个直调/参数捕获测试，新增共用能力选择与真实回归；以下旧记录保原时点。没有修改滤镜图、时基、映射、编码参数、计划身份或冻结协议，未启动 API/业务 worker、派收费、恢复 unknown 或使用用户原件。
+
+真实红例是既有 `TestRealFFmpegRespectsIndependentUsageReferences` 的自制 PNG→短 MP4：指定 9.0.2 下报 `Unrecognized option 'filter_complex_script'` / `Option not found`，0.06 秒失败，原日志 `.local/r15-ffmpeg902/red-existing-render-r2.log` 保留。旧 10-21 记录已指出该问题；本轮没有找到其旧失败日志文件，未把新复现冒称旧原件。
+
+官方 [弃用提交](https://ffmpeg.org/pipermail/ffmpeg-cvslog/2024-January/140522.html) 明确新文件形式为 `-/filter_complex`。但不能全局替换：`deploy/sandbox/Dockerfile` 的 Ubuntu 22.04 apt 线路仍对应 [Jammy 4.4](https://packages.ubuntu.com/jammy/ffmpeg)，`deploy/ugc-lipsync/Dockerfile` 的 bookworm 线路对应 [Debian 5.1](https://packages.debian.org/bookworm/ffmpeg)，不能仅据曾验 7.1/8.1 推断最低部署版本。
+
+共用选择器先读取本地工具 full-help：仍广告旧文件选项时沿原参数；没有旧选项时，再以无业务输入、单帧 null 输出的有界探针确认新文件形式。成功能力按工具路径/文件大小/修改时间缓存；同工具并发只探测一次，工具身份变化重查，失败/取消不缓存，也不会在真实媒体渲染失败后换参数重渲染。始终传文件路径，不把大图拼入 argv；完整媒体源和计划仍走原验证。
+
+实际工具与结果：
+
+- Windows 固定 `C:/Users/qianye/.workbuddy/binaries/ffmpeg/ffmpeg-9.0.2-essentials_build/bin`，ffmpeg/ffprobe 均实读 `9.0.2-essentials_build-www.gyan.dev`。最终 **10 顶层 / 含子例 23 项通过，0 失败/跳过**：原独立 usage、样式字幕与预览/冻结快照、13 音频混合/静音/增益/源窗口/尾部子例、V3/V4/V5 真实图像/声音、能力缓存反例，以及新短 WAV 交付。
+- 新长图含 1000 个命名 null 节点、40,029 字节，路径含中文与空格；真实 argv 选择 `-/filter_complex`，文件前后 SHA 不变，输出可解码 2 帧/3840 PCM 样本。WAV 直接调用既有 `RenderAudioDeliveryV1`，1001ms 为 48048 样本，双声道 PCM 与自制原件逐样本核对、延迟/填充均 0、原件字节保持。此为库函数合成测试，不当听感、普通 Runtime 或成片验收。
+- 已存在的固定 image `8c2454b59ca9` 实读 FFmpeg 7.1.5，使用 `--network none --read-only`、只读测试二进制及自有 `/tmp`，入口仅为测试程序；同图/能力/WAV **4 项通过**，实际 argv 保留 `-filter_complex_script`。Linux 原逐输入解码线程参数捕获另 **1 项通过**；首轮 tmpfs 不可执行造成 shell helper permission denied，原失败保留，随后仅给自有测试 tmpfs 明确 exec 后通过。
+- 现存 sandbox 扩展 image `eaa7babbed3a` 未安装 ffmpeg，不能按 tag 宣称版本或通过。本轮没有实测 4.4/5.1 或另找 8.1.2 二进制，不改 Dockerfile/镜像；旧环境仅在实际广告原选项时保持原传输，不宣称所有旧版本的全部滤镜都可用。不同 FFmpeg 构建的原执行 profile 与输出摘要仍独立，不能把文件形式等价写成跨版本输出字节相同。
+
+证据、版本、完整 argv、滤镜文件 SHA、PCM/帧数及日志摘要均留本树 `.local/r15-ffmpeg902/`。Native Windows/交叉 Linux 媒体测试包均编译通过；没有补跑固定 Graphic Canvas 外部闭包，不能把通用文件加载证明冒充 V6 全链验收。帧准确/重采样、跨轨字幕/JL、新冻结协议、共享部署、用户作品/听感/品质与实体跨机仍按原关口分别处理。最终正常提交 SHA 随 Git 回执给集成人，不自指写入本提交。
+
+---
+
 2026-10-21，America/Los_Angeles。后续实施记录；[研究交接](R-1021-14-creation-process.md)保留原时点。
 
 用户授权：“按这个方案开始实现，创作过程记录、保存分享和剪辑都要接到真实流程里，和其他工具协调好，验证通过后提交推送。”沿R14/R15进度前进，不另编号或标改口。
@@ -91,3 +112,17 @@ R06上批已实际push master `f979a2e255c4316a431a42adc4cbdc6621dac511`并远�
 
 
 最后状态码窄修后的实际复验：Go15顶层/84子例（含五动作成功码精确集合）0失败0跳过，API/worker按最后源码重建成功；Go规范/双TS/CLI顺序再生，676/676、620路径/1809schema，最终CLI29/29及全web类型exit0。规范SHA256 e3ff2a3ba82ba1981b971fd5c34d87d7ab18f4205a565484bc94a4a705935cc7，双TS同hash ff67a7de（完整值见本机日志）。生成尚未结束时首跑CLI28过1失败，来源hash旧c30与新e3不一致；原工具失败保留，等待生成check完成后原29项全过，不降低校验。features build/check与暂存data-home按实际执行通过。
+
+## 2026-10-25 原工程 ZIP 发布与 SQL 故障恢复（R-1024-03 第 10 组，进度前进）
+
+独立树 `archive-publication-recovery/orafo` 从 `e531a05b` 接续。普通 ZIP 导入已改用持久发布协议；旧聚合 Go helper 保持兼容。新增 `132_archive_publication_journal.sql` 的 operation/object 两表归 runtime，不进入项目快照或分支复制。全局六账、Wolf、合同生成由唯一集成人统一处理。
+
+- 以工作室、原作者和原 operation 派生原 command ID，绑定原 ZIP SHA、名称和便携素材身份。先在原 Upload 工作室锁下预留完整新增素材字节，再逐件持久记录 `publishing` 意图、核验本机/远端实际 SHA 并发布；同原 operation 的 session 锁覆盖全过程。探测不可用不能当作未写；明确重选原 ZIP、按原 ID 提交才能继续。平台探测元数据和 Windows 分隔符不改变便携对象绑定。
+- 素材、命令、事件、来源资料仍由原导入器处理；graph/commands 与 journal `committed`、预留归零位于同一 SQL 事务。Commit 错误先观察同原 ID 的 journal/commands；已经提交则回原工程。任何发布意图或外部结果未知均保留完整预留；确知尚未进入任何意图的失败可记 `not_published` 并释放本次预留。原合法回放先于新配额检查。
+- 原件占用、普通 Upload、复用及其他 ZIP 准入和存储汇总均计入未结工程导入预留。既有共享 SHA 不删、不覆盖，临时文件清理仍只清本次 stage；没有补偿物理删除、到期自动释放或后台重新派发。
+- `GET /projects/import-operations/{operationID}` 仅当前原作者且仍有编辑权限可读，`private, no-store`；也能从旧 `project_imports/commands` 读取迁移前成功回执，不伪造新 journal。POST 返回 `X-Archive-Operation-Id`，发布未知返回 503 `archive_import_unconfirmed`。对话框保留原 sessionStorage 元数据并提供独立 GET 查询，确认已提交可直接打开原工程；404/撤权/过期观察不会清掉原 ID 或自动 POST。存储页显示完整预留汇总及本人最近 50 条待核对导入的名称、原 ID、预留和下一步。
+- 当前最小闭环是查询原操作、核对真实对象、明确重传同一 ZIP 后恢复原导入。原包或本浏览器核对记录丢失、对象永久不可核对或需要物理回收时仍须单独人工处理；本轮未实施安全回收，不宣称 PostgreSQL/S3 跨系统原子事务，也不改变源项目正文、Run、费用、采用或外部效果权限。
+
+独立 PostgreSQL 数据库 `orafo_archive_recovery`、逐专项自有 schema，`-p 1 -parallel 1`。真实故障覆盖第 N 件素材失败、改变 ZIP/素材计划、同原 ID 并发、共享对象、撤权、SQL Commit 前失败、真实 Commit 后丢 ACK、单连接池和 unlock 时连接失效；本机 S3 HTTP 回环实际接收 PUT 字节后故意丢确认并阻断 HEAD，确认无 SQL 挂账但 CAS 存在且普通 Upload 被配额拦住，恢复后只核验不重复 PUT、DELETE 为 0，旧原件可读。前端 4 文件 39 项、完整类型和 2706 模块生产构建通过；SSR 仅界面结构与原 ID 入口核对，不冒充共享主台或用户视觉验收。最终 Go 数量、冻结源码与提交 SHA 随下一条实际回执追加。未启动 API 持久服务、未部署共享库或执行物理清理，原 8916 自动审批拒绝保持。
+
+冻结实现后的实际专项为 data/HTTP **13 顶层、含子例 32 项通过，0 失败、0 跳过**（31.606/28.508 秒）；含实际 PG trigger 在预留事务提交时撤权，正数预留确知尚未进入意图后释放，恢复权限仍沿原 ID 完成。证据留本机 `.local/archive-recovery/summary.json`、`go-final.jsonl`、`web-build.log`。更早宽回归的 data 全过；HTTP 宽筛额外选入媒体/发布例，漏配 FFmpeg PATH 导致失败、Linux/Temporal 依赖例跳过，另有原资产测试强求精确 `no-store` 而收到合法 `private, no-store` 的基线断言失败，旧日志 `go-archive.jsonl` 保留，不冒充整包通过。最后专项已补正确 FFmpeg PATH，旧未审字幕 ZIP 回开也真实通过。132 两表的非快照/非分支复制专项通过；全表分类曾检出基线其他 9 表缺口，已交唯一集成人统一修复，合后须再跑完整 catalog 与最终生成合同。按路径暂存与 `data:home:check` 均通过；本批源码提交 SHA 以 Git 实际回读为准，不自指写入当前提交。

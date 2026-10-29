@@ -40,6 +40,7 @@
 .novel-source-input { min-height:280px!important; }
 .novel-file-input { position:absolute; width:1px!important; height:1px!important; overflow:hidden; opacity:0; pointer-events:none; }
 .novel-source-meta { display:flex; flex-wrap:wrap; gap:12px 24px; margin:20px 0; color:var(--canvas-muted); font-size:12px; }
+.novel-source-meta > span:first-child { min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .novel-split { display:grid; grid-template-columns:240px minmax(0,1fr); gap:28px; margin-top:28px; }
 .novel-chapters { display:grid; align-content:start; gap:2px; max-height:620px; overflow:auto; padding-right:8px; scrollbar-width:thin; }
 .novel-chapters button { align-items:flex-start; justify-content:space-between; padding:10px; background:transparent; text-align:left; }

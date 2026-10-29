@@ -140,6 +140,113 @@ func TestSessionLastsThirtyDaysAcrossRestart(t *testing.T) {
 	}
 }
 
+
+func TestSetupShortCircuitsWhenAlreadyConfigured(t *testing.T) {
+	s, _, _ := fixture(t)
+	ctx := context.Background()
+	if _, err := s.Setup(ctx, "late-owner", "late-password-1234"); errorCode(err) != "already_configured" {
+		t.Fatal(err)
+	}
+	var hits int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM auth_login_failures WHERE name_key='late-owner'`).Scan(&hits); err != nil || hits != 0 {
+		t.Fatal("already-configured setup must not burn the attempt window", hits, err)
+	}
+}
+
+func TestSetupFailureWindow(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO auth_login_failures(name_key,hits,window_start) VALUES('setup-owner',8,now())`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Setup(ctx, "Setup-Owner", "setup-password-1234"); errorCode(err) != "rate_limited" {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key='setup-owner'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Setup(ctx, "setup-owner", "setup-password-1234"); err != nil {
+		t.Fatal(err)
+	}
+	var hits int
+	if err := s.Pool.QueryRow(ctx, `SELECT count(*) FROM auth_login_failures WHERE name_key='setup-owner'`).Scan(&hits); err != nil || hits != 0 {
+		t.Fatal("successful setup must clear the attempt window", hits, err)
+	}
+}
+
+func TestRegisterSharesLoginAttemptWindow(t *testing.T) {
+	s, _, _ := fixture(t)
+	ctx := context.Background()
+	if _, err := s.Register(ctx, "test-owner", "register-password-1234"); errorCode(err) != "conflict" {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(ctx, `UPDATE auth_login_failures SET hits=8 WHERE name_key='test-owner'`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Register(ctx, "Test-Owner", "register-password-1234"); errorCode(err) != "rate_limited" {
+		t.Fatal(err)
+	}
+	if _, err := s.Login(ctx, "test-owner", "test-password-1234"); errorCode(err) != "rate_limited" {
+		t.Fatal(err)
+	}
+	if _, err := s.Pool.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key='test-owner'`); err != nil {
+		t.Fatal(err)
+	}
+	ss, err := s.Register(ctx, "window-register", "register-password-1234")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ss.Role != "owner" {
+		t.Fatal(ss.Role)
+	}
+	var hits int
+	if err = s.Pool.QueryRow(ctx, `SELECT count(*) FROM auth_login_failures WHERE name_key='window-register'`).Scan(&hits); err != nil || hits != 0 {
+		t.Fatal("successful register must clear the attempt window", hits, err)
+	}
+}
+
+func TestRegisterBurstStopsBeforePasswordHash(t *testing.T) {
+	s, _, _ := fixture(t)
+	ctx := context.Background()
+	const n = 16
+	codes := make([]string, n)
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	wg.Add(n)
+	for i := 0; i < n; i++ {
+		go func(i int) {
+			defer wg.Done()
+			<-start
+			_, err := s.Register(ctx, "burst-register", "register-password-1234")
+			if err == nil {
+				codes[i] = "ok"
+				return
+			}
+			codes[i] = errorCode(err)
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+	ok, limited, conflict := 0, 0, 0
+	for _, code := range codes {
+		switch code {
+		case "ok":
+			ok++
+		case "rate_limited":
+			limited++
+		case "conflict":
+			conflict++
+		default:
+			t.Fatal(codes)
+		}
+	}
+	// Eight claims pass the shared window; one creates the account and clears hits,
+	// the other allowed callers hit conflict after hashing, and the rest are limited.
+	if ok != 1 || conflict != 7 || limited != 8 {
+		t.Fatal(ok, conflict, limited, codes)
+	}
+}
+
 func TestRegisterWithoutInvitationGetsOwnWorkspace(t *testing.T) {
 	s, _, _ := fixture(t)
 	ctx := context.Background()

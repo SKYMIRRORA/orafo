@@ -13,6 +13,8 @@ export type CatalogModel = {
   ready: boolean;
   configuredModel?: string;
   recordedOn: string;
+  billingModes?: string[];
+  activeBilling?: string;
 };
 
 export type MediaComposeRequest = {
@@ -29,7 +31,7 @@ export type MediaComposeRequest = {
   audio?: { language: "Chinese" | "English"; speech: boolean; model?: string; sampleRate?: number; format?: string };
 };
 
-export const MODEL_CATALOG_RECORDED_ON = "2026-10-18";
+export const MODEL_CATALOG_RECORDED_ON = "2026-10-28";
 
 export const STUDIO_LIMIT: Record<MediaKind, number> = { image: 2000, video: 2000, audio: 600 };
 
@@ -54,6 +56,8 @@ const FALLBACK: CatalogModel[] = [
   ["wan-3.0-prime", "video", "Wan 3.0 Prime", "视频生成", "1min"],
   ["vidu-q4", "video", "Vidu Q4 Preview", "预览通道", "3min"],
   ["minimax-h3", "video", "Minimax H3", "当前视频通道", "2min"],
+  ["minimax-h3-highspeed", "video", "Minimax H3 Highspeed", "质量与速度平衡，仅 768P", "2min"],
+  ["minimax-h3-lite", "video", "Minimax H3 Lite", "轻量视频，480P/768P", "2min"],
   ["minimax-h3-max", "video", "Minimax H3 Max", "更长的动作和 480P", "2min"],
   ["lib-image-2.5-pro", "image", "Lib Image 2.5 Pro", "精准生成与编辑，复杂指令稳定还原", "30s"],
   ["lib-image-2.5-fast", "image", "Lib Image 2.5 Fast", "更快的出图", "20s"],
@@ -70,6 +74,8 @@ const FALLBACK: CatalogModel[] = [
   ["seed-audio-1.0", "audio", "Seed Audio 1.0", "多模态音频生成，支持人声、音效、音乐一体化创作", ""],
   ["minimax-speech-2.8-hd", "audio", "Minimax-speech-2.8-hd", "语音", ""],
   ["minimax-speech-2.8-turbo", "audio", "Minimax-speech-2.8-turbo", "语音", ""],
+  ["minimax-speech-2.6-hd", "audio", "Minimax-speech-2.6-hd", "语音 2.6 HD", ""],
+  ["minimax-speech-2.6-turbo", "audio", "Minimax-speech-2.6-turbo", "语音 2.6 Turbo", ""],
   ["eleven-v3", "audio", "Eleven V3", "语音", ""],
   ["eleven-music-v3", "audio", "Eleven Music V3", "音乐", ""],
   ["mureka-v8", "audio", "Mureka V8", "音乐", ""],
@@ -89,6 +95,8 @@ const WIRED: Record<string, { capability: string; models: string[] }[]> = {
   "qwen-image-3.0": [{ capability: "image.qwen", models: ["qwen-image-3.0"] }],
   "qwen-image-2.1": [{ capability: "image.local", models: ["qwen-image-2.1"] }],
   "minimax-h3": [{ capability: "video.generate", models: ["MiniMax-H3"] }],
+  "minimax-h3-highspeed": [{ capability: "video.generate", models: ["MiniMax-H3-Highspeed"] }],
+  "minimax-h3-lite": [{ capability: "video.generate", models: ["MiniMax-H3-Lite"] }],
   "minimax-h3-max": [{ capability: "video.generate", models: ["MiniMax-H3-Max"] }],
   "wan-3.0": [{ capability: "video.generate", models: ["wan3.0-video"] }],
   "wan-3.0-prime": [{ capability: "video.generate", models: ["wan3.0-video-prime"] }],
@@ -96,10 +104,12 @@ const WIRED: Record<string, { capability: string; models: string[] }[]> = {
   "seedance-2.0": [{ capability: "video.generate", models: ["doubao-seedance-2-0-260128"] }],
   "vidu-q4": [{ capability: "video.generate", models: ["viduq4-preview"] }],
   "seedream-5.0-pro": [{ capability: "image.multireference", models: ["doubao-seedream-5-0-pro-260628"] }, { capability: "image.edit", models: ["doubao-seedream-5-0-pro-260628"] }],
-  "qwen3-tts": [{ capability: "audio.tts", models: ["qwen3-tts-flash"] }],
+  "qwen3-tts": [{ capability: "audio.tts", models: ["qwen3-tts-flash", "qwen-audio-3.0-tts-plus"] }],
   "seed-audio-1.0": [{ capability: "audio.seed", models: ["seed-audio-1.0"] }],
   "minimax-speech-2.8-hd": [{ capability: "audio.minimax-hd", models: ["speech-2.8-hd"] }],
   "minimax-speech-2.8-turbo": [{ capability: "audio.minimax-turbo", models: ["speech-2.8-turbo"] }],
+  "minimax-speech-2.6-hd": [{ capability: "audio.minimax-2.6-hd", models: ["speech-2.6-hd"] }],
+  "minimax-speech-2.6-turbo": [{ capability: "audio.minimax-2.6-turbo", models: ["speech-2.6-turbo"] }],
   "eleven-v3": [{ capability: "audio.eleven", models: ["eleven_v3"] }],
   "eleven-music-v3": [{ capability: "audio.eleven-music", models: ["music_v2_5"] }],
   "mureka-v8": [{ capability: "audio.mureka", models: ["mureka-8"] }],
@@ -107,7 +117,9 @@ const WIRED: Record<string, { capability: string; models: string[] }[]> = {
 
 export function applyCatalog(remote: CatalogModel[] | undefined | null, capabilities?: { id?: string; model?: string; available?: boolean }[]): CatalogModel[] {
   const list = (remote ?? []).filter(item => item?.id && (item.modality === "image" || item.modality === "video" || item.modality === "audio"));
-  const base = (list.length ? list : fallbackCatalog()).map(item => ({ ...item, summary: item.summary ?? "", wait: item.wait ?? "", ready: !!item.ready, recordedOn: item.recordedOn || MODEL_CATALOG_RECORDED_ON }));
+  const authoritative = Array.isArray(remote) && (remote.length === 0 || remote.some(item => typeof item?.ready === 'boolean'));
+  const base = (authoritative ? list : list.length ? list : fallbackCatalog()).map(item => ({ ...item, summary: item.summary ?? "", wait: item.wait ?? "", ready: !!item.ready, recordedOn: item.recordedOn || MODEL_CATALOG_RECORDED_ON }));
+  if (authoritative) return base;
   if (base.some(item => item.ready) || !capabilities?.length) return base;
   const next = base.map(item => {
     for (const check of WIRED[item.id] ?? []) {
@@ -139,10 +151,9 @@ const AUDIO_CARD_SUMMARY: Record<string, string> = {
 
 /** The six names on an audio card. Wired speech stays on the shot line, not in this menu. */
 export function audioCardModels(models: CatalogModel[]) {
-  const fallback = new Map(fallbackCatalog().filter(item => item.modality === "audio").map(item => [item.id, item]));
   const live = new Map(models.filter(item => item.modality === "audio").map(item => [item.id, item]));
   return AUDIO_CARD_IDS.flatMap(id => {
-    const item = live.get(id) ?? fallback.get(id);
+    const item = live.get(id);
     if (!item) return [];
     const summary = AUDIO_CARD_SUMMARY[id] ?? item.summary;
     return [summary === item.summary ? item : { ...item, summary }];
@@ -187,7 +198,14 @@ export type ModelDesk = {
   missing: string[];
 };
 
-export type ManagedModel = CatalogModel & {
+export type ManagedModel = Omit<CatalogModel, 'modality' | 'wait' | 'recordedOn'> & {
+  modality: MediaKind | 'text' | 'dictation' | 'transcription' | 'decision';
+  /** Management responses omit catalog-only timing fields. Accept public
+   * explanatory projections when a compatible server supplies them. */
+  wait?: string;
+  recordedOn?: string;
+  revision?: number;
+  patterns?: string[];
   vendor: string;
   tags: string;
   nameRule: number;
@@ -197,6 +215,8 @@ export type ManagedModel = CatalogModel & {
   upstream?: string;
   boundChannels: { name: string; type: string }[];
   missing: boolean;
+  billingModes?: string[];
+  activeBilling?: string;
 };
 
 export function readyUpstream(models: CatalogModel[], id?: string) {
@@ -211,15 +231,27 @@ export function useModelCatalog() {
   const [models, setModels] = useState<CatalogModel[]>([]);
   useEffect(() => {
     let alive = true;
-    void loadModelCatalog().then(list => { if (alive) setModels(list); });
-    return () => { alive = false; };
+    let turn = 0;
+    const refresh = () => { const ticket = ++turn; void loadModelCatalog().then(list => { if (alive && ticket === turn) setModels(list); }); };
+    refresh();
+    window.addEventListener('orafo:model-catalog-change', refresh);
+    window.addEventListener('focus', refresh);
+    return () => { alive = false; window.removeEventListener('orafo:model-catalog-change', refresh); window.removeEventListener('focus', refresh); };
   }, []);
   return models;
 }
 
 let capabilitiesRequest: Promise<{ models?: CatalogModel[]; capabilities?: { id?: string; model?: string; available?: boolean }[]; modelDesk?: ModelDesk }> | null = null;
+let capabilitiesAt = 0;
+
+export function invalidateModelCatalog() {
+  capabilitiesRequest = null;
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('orafo:model-catalog-change'));
+}
 
 export function loadCapabilitiesPayload() {
+  if (Date.now() - capabilitiesAt > 5000) capabilitiesRequest = null;
+  if (!capabilitiesRequest) capabilitiesAt = Date.now();
   capabilitiesRequest ??= api.request<{ models?: CatalogModel[]; capabilities?: { id?: string; model?: string; available?: boolean }[]; modelDesk?: ModelDesk }>("GET", "/runtime/capabilities").then(body => body ?? {}, () => ({}));
   return capabilitiesRequest;
 }
@@ -232,8 +264,12 @@ export function useModelDesk() {
   const [desk, setDesk] = useState<ModelDesk | null>(null);
   useEffect(() => {
     let alive = true;
-    void loadCapabilitiesPayload().then(body => { if (alive) setDesk(body.modelDesk ?? null); });
-    return () => { alive = false; };
+    let turn = 0;
+    const refresh = () => { const ticket = ++turn; void loadCapabilitiesPayload().then(body => { if (alive && ticket === turn) setDesk(body.modelDesk ?? null); }); };
+    refresh();
+    window.addEventListener('orafo:model-catalog-change', refresh);
+    window.addEventListener('focus', refresh);
+    return () => { alive = false; window.removeEventListener('orafo:model-catalog-change', refresh); window.removeEventListener('focus', refresh); };
   }, []);
   return desk;
 }

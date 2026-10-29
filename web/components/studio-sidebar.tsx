@@ -1,7 +1,8 @@
 "use client";
+import './studio-sidebar-support.css';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Wrench, Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, LayoutDashboard, Mail, PanelLeft, Plus, Settings2, Sparkles, Layers } from 'lucide-react';
+import { Code2, BookOpen, Box, Compass, FolderOpen, HelpCircle, Images, LayoutDashboard, LayoutTemplate, Mail, PanelLeft, Plus, Settings2, Sparkles, ListChecks } from 'lucide-react';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, useSidebar } from '@/components/ui/sidebar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -11,11 +12,10 @@ const SIDEBAR_COOKIE = 'sidebar_state';
 const NAV = [
  { id: 'home', name: '首页', icon: LayoutDashboard },
  { id: 'projects', name: '项目', icon: FolderOpen },
- { id: 'skills', name: '创作技能', icon: Sparkles },
  { id: 'explore', name: '灵感广场', icon: Compass },
 ] as const;
 
-type StudioView = 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'knowledge' | 'director' | 'messages';
+type StudioView = 'assets' | 'asset-management' | 'account' | 'storage' | 'home' | 'projects' | 'explore' | 'editor' | 'tools' | 'skills' | 'skill' | 'developer' | 'features' | 'knowledge' | 'director' | 'messages';
 
 function readSidebarPreference() {
  if (typeof document === 'undefined') return true;
@@ -63,6 +63,7 @@ export function StudioSidebar(props: {
  workspaceName?: string;
  unreadMessages?: number;
  developer?: boolean;
+ owner?: boolean;
 }) {
  return (
   <Sidebar className="studio-sidebar" collapsible="icon">
@@ -83,6 +84,7 @@ function StudioSidebarBody(props: {
  workspaceName?: string;
  unreadMessages?: number;
  developer?: boolean;
+ owner?: boolean;
 }) {
  const { state, toggleSidebar, isMobile } = useSidebar();
  const collapsed = !isMobile && state === 'collapsed';
@@ -137,7 +139,7 @@ function StudioSidebarBody(props: {
       <RailButton
        key={item.id}
        label={item.name}
-       active={props.view === item.id || (item.id === 'skills' && props.view === 'skill')}
+       active={props.view === item.id}
        onClick={() => props.onNavigate(item.id)}
        tip={tip}
       >
@@ -145,18 +147,18 @@ function StudioSidebarBody(props: {
        {wide && <span>{item.name}</span>}
       </RailButton>
      ))}
-     <RailButton label="素材" active={props.assetView} onClick={props.onAssets} tip={tip}><Layers size={glyph}/>{wide && <span>素材</span>}</RailButton>
+     <RailButton label="素材库" active={props.assetView} onClick={props.onAssets} tip={tip} tipDetail="工作室级素材与资产，与画布内「项目素材」不同"><Images size={glyph}/>{wide && <span>素材库</span>}</RailButton>
      {wide && <span className="side-section-label">创作</span>}
-     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip}><Layers size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
+     <RailButton label="画布工作台" onClick={props.onCanvas} tip={tip} tipDetail="打开空白画布开始创作"><LayoutTemplate size={glyph}/>{wide && <span>画布工作台</span>}</RailButton>
      <RailButton label="3D导演台" active={props.view === 'director'} onClick={() => props.onNavigate('director')} tip={tip}><Box size={glyph}/>{wide && <span>3D导演台</span>}</RailButton>
-     <RailButton label="工具与插件" active={props.view === 'tools'} onClick={() => props.onNavigate('tools')} tip={tip}><Wrench size={glyph}/>{wide && <span>工具与插件</span>}</RailButton>
-     <RailButton label="创作技能" active={props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip}><Sparkles size={glyph}/>{wide && <span>创作技能</span>}</RailButton>
+     <RailButton label="创作资源" active={props.view === 'tools' || props.view === 'skills' || props.view === 'skill'} onClick={() => props.onNavigate('skills')} tip={tip}><Sparkles size={glyph}/>{wide && <span>创作资源</span>}</RailButton>
      {wide && <span className="side-section-label">探索</span>}
-     <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip}><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
-     <RailButton label="灵感广场" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip}><Compass size={glyph}/>{wide && <span>灵感广场</span>}</RailButton>
+     <RailButton label="创作知识库" active={props.view === 'knowledge'} onClick={() => props.onNavigate('knowledge')} tip={tip} tipDetail="方法、规范与参考文档"><BookOpen size={glyph}/>{wide && <span>创作知识库</span>}</RailButton>
+     <RailButton label="灵感广场" active={props.view === 'explore' && !props.assetView} onClick={() => props.onNavigate('explore')} tip={tip} tipDetail="浏览案例与灵感，不等于知识库"><Compass size={glyph}/>{wide && <span>灵感广场</span>}</RailButton>
     </nav>
    </SidebarContent>
    <SidebarFooter className="side-footer">
+    {props.developer === true && <RailButton label="功能与进度" active={props.view === 'features'} onClick={() => props.onNavigate('features')} tip={tip}><ListChecks size={glyph}/>{wide && <span>功能与进度</span>}</RailButton>}
     {props.developer === true && <RailButton label="开发者中心" active={props.view === 'developer'} onClick={() => props.onNavigate('developer')} tip={tip}><Code2 size={glyph}/>{wide && <span>开发者中心</span>}</RailButton>}
     <RailButton label={props.unreadMessages ? `消息，${props.unreadMessages} 条未读` : '消息'} active={props.view === 'messages'} onClick={() => props.onNavigate('messages')} tip={tip}>
      <Mail size={glyph} />
@@ -179,6 +181,7 @@ function StudioSidebarBody(props: {
 function RailButton({
  className,
  label,
+ tipDetail,
  active,
  expanded,
  onClick,
@@ -187,6 +190,7 @@ function RailButton({
 }: {
  className?: string;
  label: string;
+ tipDetail?: string;
  active?: boolean;
  expanded?: boolean;
  onClick: () => void;
@@ -197,7 +201,8 @@ function RailButton({
   <button
    type="button"
    className={[className, active ? 'active' : ''].filter(Boolean).join(' ') || undefined}
-   aria-label={label}
+   aria-label={tipDetail ? `${label}：${tipDetail}` : label}
+   title={!tip ? tipDetail : undefined}
    aria-current={active ? 'page' : undefined}
    aria-expanded={expanded}
    onClick={onClick}
@@ -209,7 +214,12 @@ function RailButton({
  return (
   <Tooltip delayDuration={180}>
    <TooltipTrigger asChild>{button}</TooltipTrigger>
-   <TooltipContent side="right" sideOffset={10}>{label}</TooltipContent>
+   <TooltipContent side="right" sideOffset={10}>
+    <div className="side-tip">
+     <strong>{label}</strong>
+     {tipDetail && <span>{tipDetail}</span>}
+    </div>
+   </TooltipContent>
   </Tooltip>
  );
 }

@@ -20,6 +20,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"orafo/internal/assets"
 	"orafo/internal/buildinfo"
+	"orafo/internal/contactdelivery"
 	"orafo/internal/data"
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
@@ -35,6 +36,9 @@ type contextKey string
 const sessionKey contextKey = "orafo.session"
 
 type Server struct {
+	ContactDelivery             ContactCodeSender
+	contactTrustedProxies       []string
+	novelPreviewGate            novelPreviewGate
 	LongVideoMethods            *harness.LongVideoLocal
 	ComicRenderer               *comicRuntime
 	ProductVisualMethods        *harness.ProductVisualLocal
@@ -56,6 +60,7 @@ type Server struct {
 	RenderV5Ready               func(context.Context) error
 	RenderV6Ready               func(context.Context) error
 	AllowedOrigins              map[string]bool
+	SecureSessionCookies        bool
 	developerUserIDs            map[string]bool
 	Gateway                     *gateway.Gateway
 	Knowledge                   *knowledge.Service
@@ -78,7 +83,7 @@ func Session(r *http.Request) (data.Session, bool) {
 	return s, ok
 }
 func New(store *data.Store, assetService *assets.Service) *Server {
-	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}, developerUserIDs: parseDeveloperUserIDs(os.Getenv("ORAFO_DEVELOPER_USER_IDS"))}
+	s := &Server{Store: store, Assets: assetService, AllowedOrigins: map[string]bool{}, developerUserIDs: parseDeveloperUserIDs(os.Getenv("ORAFO_DEVELOPER_USER_IDS")), ContactDelivery: contactdelivery.NewFromEnv(), contactTrustedProxies: strings.Split(os.Getenv("ORAFO_AUTH_TRUSTED_PROXY_CIDRS"), ",")}
 	s.Knowledge = knowledge.New(store)
 	s.Uploads = &uploads.Service{Store: store, Assets: assetService}
 	s.Media = media.NewPlanService(store, assetService)
@@ -93,7 +98,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 	}
 	r := chi.NewRouter()
 	s.Router = r
-	r.Use(middleware.RequestID, middleware.RealIP, middleware.Recoverer, s.cors)
+	r.Use(middleware.RequestID, s.preserveContactPeer, middleware.RealIP, middleware.Recoverer, s.cors)
 	r.Get("/health/live", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, domain.Row{"status": "alive"}) })
 	r.Get("/health/ready", func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
@@ -121,6 +126,7 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		r.Post("/auth/setup", s.setup)
 		r.Post("/auth/register", s.register)
 		r.Post("/auth/login", s.login)
+		s.registerPublicContactAuth(r)
 		r.Get("/invitations/inspect", s.inspectInvitation)
 		r.Post("/invitations/accept", s.acceptInvitation)
 		r.Get("/openapi.json", func(w http.ResponseWriter, r *http.Request) { respond(w, 200, OpenAPI()) })
@@ -129,6 +135,11 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerCommunity(r)
 		s.registerBilling(r)
 		s.registerStorageSpace(r)
+		s.registerUserProfile(r)
+		s.registerAssetTrash(r)
+		s.registerAssetReuse(r)
+		s.registerCreativeTools(r)
+		s.registerCharacterIdentities(r)
 		s.registerAssetUsageImpact(r)
 		s.registerAssetReferenceScan(r)
 		s.registerAssetUseRecords(r)
@@ -142,27 +153,36 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 		s.registerProgramPreviewV6(r)
 		r.Group(func(r chi.Router) {
 			r.Use(s.authenticate, s.developerOnlyRoutes)
+			s.registerPrivateContactAuth(r)
 			r.Get("/auth/session", func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Cache-Control", "private, no-store")
 				ss, _ := Session(r)
 				respond(w, 200, ss)
 			})
 			s.registerPersonalAgent(r)
+			s.registerNovelSourcePreview(r)
+			s.registerVideoEnhancements(r)
+			s.registerUgcLipsync(r)
 			s.registerKnowledgeMemes(r)
+			s.registerKnowledgeModelInput(r)
 			s.registerPlatformMessages(r)
 			s.registerSupportFeedback(r)
 			s.registerCacheDrafts(r)
 			s.registerCouncil(r)
+			s.registerFeatureProgress(r)
 			r.Post("/auth/logout", s.logout)
 			r.Get("/auth/tokens", s.tokens)
 			r.Post("/auth/tokens", s.issueToken)
+			r.Get("/auth/tokens/{tokenID}", s.token)
 			r.Delete("/auth/tokens/{tokenID}", s.revokeToken)
 			r.Get("/workspaces", s.workspaces)
 			r.Post("/workspaces/{workspaceID}/switch", s.switchWorkspace)
 			r.Get("/members", s.members)
+			r.Get("/members/{memberID}", s.member)
 			r.Patch("/members/{memberID}", s.updateMember)
 			r.Get("/invitations", s.invitations)
 			r.Post("/invitations", s.createInvitation)
+			r.Get("/invitations/{invitationID}", s.invitation)
 			r.Delete("/invitations/{invitationID}", s.revokeInvitation)
 			r.Get("/workspace/audit", s.workspaceAudit)
 			r.Get("/projects", s.projects)
@@ -188,11 +208,13 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerBrandKits(r)
 			s.registerDelivery(r)
 			s.registerProjectLifecycle(r)
+			s.registerProjectTeam(r)
 			s.registerUploads(r)
 			r.Post("/dictation", s.dictate)
 			r.Post("/projects", s.createProject)
 			r.Get("/project-creation-requests/{operationID}", s.projectCreationReceipt)
 			r.Post("/projects/import", s.importProject)
+			r.Get("/projects/import-operations/{operationID}", s.archiveImportOperation)
 			r.Get("/projects/{projectID}", s.project)
 			r.Get("/projects/{projectID}/import-source", s.importSource)
 			r.Post("/mcp", s.mcp)
@@ -211,6 +233,8 @@ func New(store *data.Store, assetService *assets.Service) *Server {
 			s.registerNarrationMethod(r)
 			s.registerCommandReceipts(r)
 			s.registerNovelEpisodeProps(r)
+			s.registerModelMetadata(r)
+			s.registerConsoleObservations(r)
 			r.Route("/developer/creative-team", func(r chi.Router) {
 				s.registerCreativeTeamAdministration(r)
 				s.registerCreativeTeamInsights(r)
@@ -292,6 +316,10 @@ func (s *Server) cors(next http.Handler) http.Handler {
 }
 func (s *Server) authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Account metadata and one-time creation responses must not survive an
+		// identity change in browser/proxy caches. Dedicated streams/files keep
+		// their explicitly reviewed response policies.
+		w.Header().Set("Cache-Control", "private, no-store")
 		bearer := false
 		token := ""
 		if auth := r.Header.Get("Authorization"); strings.HasPrefix(auth, "Bearer ") {
@@ -317,7 +345,7 @@ func (s *Server) authenticate(next http.Handler) http.Handler {
 			// Renewing the stored row and the browser cookie keeps a login for 30 days
 			// across API restarts. A renewal failure must not turn a valid login into a logout.
 			_ = s.Store.TouchSession(r.Context(), token)
-			setCookie(w, r, token)
+			s.setCookie(w, r, token)
 		}
 		if !bearer && r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
 			if subtle.ConstantTimeCompare([]byte(ss.CSRFToken), []byte(r.Header.Get("X-CSRF-Token"))) != 1 {
@@ -464,6 +492,8 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 		status = 403
 	case "not_found", "asset_missing":
 		status = 404
+	case "redeem_unconfigured":
+		status = http.StatusServiceUnavailable
 	case "cache_authority_changed", "lease_required", "lease_lost", "lease_conflict", "lease_held", "lease_reserved", "presence_unavailable", "presence_conflict", "merge_conflict", "track_locked", "revision_conflict", "idempotency_conflict", "undo_conflict", "asset_metadata_preview_changed", "asset_metadata_undo_conflict", "constraint_violation", "resource_in_use", "conflict", "already_configured", "project_archived", "checksum_mismatch", "immutable_conflict", "last_owner", "already_member", "invitation_used", "invitation_revoked", "invitation_expired":
 		status = 409
 	case "asset_reference_response_limit", "asset_use_limit", "file_too_large":
@@ -475,6 +505,8 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	case "rate_limited":
 		status = 429
 	case "research_source_unverified", "character_method_unavailable", "method_configuration_unavailable", "asset_reference_scan_unavailable", "project_list_unavailable", "delivery_use_unavailable", "asset_use_unavailable", "usage_impact_unavailable", "search_source_unavailable", "capability_unavailable", "dependency_unavailable", "media_probe_failed", "storage_unavailable", "storage_credentials", "storage_config":
+		status = 503
+	case "archive_import_unconfirmed":
 		status = 503
 	case "internal_error", "creation_receipt_invalid":
 		status = 500
@@ -497,7 +529,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) register(w http.ResponseWriter, r *http.Request) {
@@ -514,7 +546,7 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	respond(w, 201, s.projectSession(ss, false))
 }
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
@@ -532,17 +564,14 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, e)
 		return
 	}
-	setCookie(w, r, ss.Token)
+	s.setCookie(w, r, ss.Token)
 	respond(w, 200, s.projectSession(ss, false))
-}
-func setCookie(w http.ResponseWriter, r *http.Request, t string) {
-	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Value: t, Path: "/", HttpOnly: true, Secure: r.TLS != nil, SameSite: http.SameSiteLaxMode, MaxAge: int(data.SessionLifetime / time.Second)})
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if c, e := r.Cookie("orafo_session"); e == nil {
 		s.Store.Logout(r.Context(), c.Value)
 	}
-	http.SetCookie(w, &http.Cookie{Name: "orafo_session", Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: -1})
+	s.clearCookie(w, r)
 	respond(w, 200, domain.Row{"signedOut": true})
 }
 func (s *Server) projects(w http.ResponseWriter, r *http.Request) {
@@ -641,7 +670,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 			fail(w, r, domain.E("invalid_argument", "辅助上传只接受 purpose=mask、sourceAssetId，不接受 entityId"))
 			return
 		}
-		asset, e := s.Assets.RegisterAuxiliaryInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("sourceAssetId"), op, h.Filename, f)
+		asset, e := s.Assets.RegisterUploadAuxiliaryInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("sourceAssetId"), op, h.Filename, f)
 		if e != nil {
 			fail(w, r, e)
 			return
@@ -649,7 +678,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 		respond(w, 201, domain.Row{"asset": asset, "take": nil, "entityId": nil})
 		return
 	}
-	asset, take, e := s.Assets.RegisterOperationInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("entityId"), op, h.Filename, h.Header.Get("Content-Type"), f)
+	asset, take, e := s.Assets.RegisterUploadOperationInBranch(r.Context(), p, project, r.FormValue("branchId"), r.FormValue("entityId"), op, h.Filename, h.Header.Get("Content-Type"), f)
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -657,6 +686,7 @@ func (s *Server) upload(w http.ResponseWriter, r *http.Request) {
 	respond(w, 201, domain.Row{"asset": asset, "take": take, "entityId": take.EntityID})
 }
 func (s *Server) assetFile(w http.ResponseWriter, r *http.Request) {
+	w = &privateAssetFileWriter{ResponseWriter: w}
 	p, _ := Principal(r)
 	a, e := s.Store.Asset(r.Context(), p, chi.URLParam(r, "assetID"))
 	if e != nil {
@@ -688,7 +718,7 @@ func (s *Server) assetFile(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": domain.String(a, "name")}))
 		w.Header().Set("Content-Security-Policy", "sandbox")
 	}
-	w.Header().Set("Cache-Control", "private, max-age=3600")
+	w.Header().Set("Cache-Control", "private, no-store")
 	w.Header().Set("ETag", "\""+domain.String(a, "sha256")+"\"")
 	http.ServeContent(w, r, domain.String(a, "name"), stat.ModTime(), f)
 }
@@ -719,7 +749,7 @@ func (s *Server) assetUsages(w http.ResponseWriter, r *http.Request) {
 }
 func (s *Server) tokens(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
-	rr, e := s.Store.Pool.Query(r.Context(), `SELECT id,name,scope,expires_at,revoked_at FROM access_tokens WHERE user_id=$1 AND workspace_id=$2 ORDER BY created_at DESC`, p.UserID, p.WorkspaceID)
+	rr, e := s.Store.Pool.Query(r.Context(), `SELECT id,name,scope,expires_at,revoked_at,created_at FROM access_tokens WHERE user_id=$1 AND workspace_id=$2 ORDER BY created_at DESC`, p.UserID, p.WorkspaceID)
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -729,23 +759,37 @@ func (s *Server) tokens(w http.ResponseWriter, r *http.Request) {
 	for rr.Next() {
 		var id, name, scope string
 		var expires time.Time
+		var created time.Time
 		var revoked *time.Time
-		rr.Scan(&id, &name, &scope, &expires, &revoked)
-		items = append(items, domain.Row{"id": id, "name": name, "scope": scope, "expiresAt": expires, "revokedAt": revoked})
+		if e = rr.Scan(&id, &name, &scope, &expires, &revoked, &created); e != nil {
+			fail(w, r, e)
+			return
+		}
+		items = append(items, domain.Row{"id": id, "name": name, "scope": scope, "expiresAt": expires, "revokedAt": revoked, "createdAt": created})
+	}
+	if e = rr.Err(); e != nil {
+		fail(w, r, e)
+		return
 	}
 	respond(w, 200, domain.Row{"items": items})
 }
 func (s *Server) issueToken(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
 	var b struct {
-		Name  string `json:"name"`
-		Scope string `json:"scope"`
+		Name            string          `json:"name"`
+		Scope           string          `json:"scope"`
+		ClientRequestID json.RawMessage `json:"clientRequestId"`
 	}
 	if e := decode(w, r, &b); e != nil {
 		fail(w, r, e)
 		return
 	}
-	v, e := s.Store.IssueToken(r.Context(), p, b.Name, b.Scope)
+	ids, e := managementClientRequestIDs(b.ClientRequestID)
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	v, e := s.Store.IssueToken(r.Context(), p, b.Name, b.Scope, ids...)
 	if e != nil {
 		fail(w, r, e)
 		return
@@ -754,12 +798,21 @@ func (s *Server) issueToken(w http.ResponseWriter, r *http.Request) {
 }
 func (s *Server) revokeToken(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
-	tag, e := s.Store.Pool.Exec(r.Context(), `UPDATE access_tokens SET revoked_at=now() WHERE id=$1 AND user_id=$2 AND workspace_id=$3`, chi.URLParam(r, "tokenID"), p.UserID, p.WorkspaceID)
+	revoked, e := s.Store.RevokeToken(r.Context(), p, chi.URLParam(r, "tokenID"))
 	if e != nil {
 		fail(w, r, e)
 		return
 	}
-	respond(w, 200, domain.Row{"revoked": tag.RowsAffected() > 0})
+	respond(w, 200, domain.Row{"revoked": revoked})
+}
+func (s *Server) token(w http.ResponseWriter, r *http.Request) {
+	p, _ := Principal(r)
+	v, e := s.Store.AccessToken(r.Context(), p, chi.URLParam(r, "tokenID"))
+	if e != nil {
+		fail(w, r, e)
+		return
+	}
+	respond(w, 200, v)
 }
 func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)

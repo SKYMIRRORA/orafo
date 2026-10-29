@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { signIn } from './helpers';
+import { prepare } from './help-test-fixtures';
 const evidence = 'evidence/billing-cards-20261021';
 const plans=[['chenghuai','澄怀',100000,11000,126000],['yishi','遗世',200000,22000,252000],['yufeng','御风',600000,66000,756000],['lingxu','凌虚',1200000,132000,1512000],['yuhua','羽化',2400000,264000,3024000]].map(([id,name,credits,monthFen,yearFen])=>({id:String(id),name:String(name),credits:Number(credits),monthFen:Number(monthFen),yearFen:Number(yearFen)}));
 const gib = (n: number) => n * 1024 * 1024 * 1024;
@@ -24,7 +24,7 @@ type Subscription = { tier: string; cycle: 'month'|'year'; monthlyCredits: numbe
 const billingState = () => ({ orders: [] as Order[], purchases: [] as Purchase[], cancelled: [] as string[], subscription: null as Subscription|null });
 
 async function mockBilling(page: Page, state: ReturnType<typeof billingState>) {
- await page.route('**/api/v1/billing',route=>route.fulfill({json:{plans,paymentReady:false,balance:0,subscriptionCredits:0,topupCredits:0,subscription:state.subscription,orders:state.orders,capacities,unsubscribedCapacity,capacity:{...unsubscribedCapacity,memberCount:1,editorCount:0,pendingInvites:0,tokenCount:0,storageUsedBytes:0,storageReservedBytes:0,inspectInFlight:0,generationInFlight:0}}}));
+ await page.route('**/api/v1/billing',route=>route.fulfill({json:{plans,paymentReady:false,balance:0,subscriptionCredits:0,topupCredits:0,subscription:state.subscription,orders:state.orders,planIntent:null,planIntentRevision:0,capacities,unsubscribedCapacity,capacity:{...unsubscribedCapacity,memberCount:1,editorCount:0,pendingInvites:0,tokenCount:0,storageUsedBytes:0,storageReservedBytes:0,inspectInFlight:0,generationInFlight:0}}}));
  await page.route('**/api/v1/billing/orders',async route=>{
   const body=route.request().postDataJSON() as Purchase, plan=plans.find(p=>p.id===body.tier);
   state.purchases.push(body);
@@ -107,7 +107,7 @@ async function capture(page:Page,path:string) {
 }
 
 async function assertAnnualLayout(page:Page,dialog:Locator) {
- await dialog.getByRole('button',{name:/年付 省/}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:/年付 省/}).click();
  await expect(dialog.locator('.billing-policy')).toContainText('105');
  for(const plan of plans) {
   const column=dialog.locator(`.membership-plan[data-tier="${plan.id}"]`);
@@ -123,8 +123,8 @@ async function assertAnnualLayout(page:Page,dialog:Locator) {
   expect(priceBox.x+priceBox.width,`${plan.name} annual price stays inside the plan right edge`).toBeLessThanOrEqual(cardBox.x+cardBox.width);
  }
  await assertPlanLayout(page,dialog);
- await dialog.getByRole('button',{name:'月付',exact:true}).click();
- await expect(dialog.getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:'月付',exact:true}).click();
+ await expect(dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:'月付',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(dialog.locator('.billing-policy')).toContainText('110');
 }
 
@@ -150,8 +150,9 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  expect(baseURL,'browser contexts use the configured isolated test origin').toBeTruthy();
  await mkdir(evidence,{recursive:true});
  const state=billingState(),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await prepare(page, { savedDraft: '' });
  await mockBilling(page,state);
- await signIn(page);
+ await page.reload();
  await page.getByRole('button',{name:'会员中心',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'会员与积分中心'});
  await expect(dialog.locator('.membership-heading h2')).toBeVisible();
@@ -214,7 +215,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await assertDesktopMatrix(page,dialog);
  await capture(page,`${evidence}/membership-overview-1440.png`);
  await page.setViewportSize({width:1440,height:900});
- await dialog.getByRole('button',{name:/年付 省/}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:/年付 省/}).click();
  const chenghuai=dialog.locator('.membership-plan[data-tier="chenghuai"]');
  await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
  await expect(chenghuai).toHaveAttribute('data-selected','true');
@@ -225,7 +226,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('2,520');
  await expect(chenghuai).toHaveAttribute('data-selected','false');
  expect(state.purchases,'changing plans replaces confirmation without posting an order').toHaveLength(0);
- await dialog.getByRole('button',{name:'月付',exact:true}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:'月付',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
  await expect(chenghuai).toHaveAttribute('data-selected','false');
  await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
@@ -240,7 +241,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await expect(dialog.getByRole('region',{name:'确认订单'})).toHaveCount(0);
  await expect(dialog.locator('.membership-plan[data-selected="true"]')).toHaveCount(0);
  expect(state.purchases,'period, navigation and close reset pending selection without ordering').toHaveLength(0);
- await dialog.getByRole('button',{name:/年付 省/}).click();
+ await dialog.getByRole('group',{name:'付费周期',exact:true}).getByRole('button',{name:/年付 省/}).click();
  await chenghuai.getByRole('button',{name:'选择澄怀',exact:true}).click();
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('1,260');
  await expect(dialog.getByRole('region',{name:'确认订单'})).toContainText('不会扣款或发放积分');
@@ -291,7 +292,7 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  const mobileContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
  try {
   const mobile=await mobileContext.newPage(),mobileState=billingState();mobile.on('pageerror',e=>errors.push(e.message));
-  await mockBilling(mobile,mobileState);await signIn(mobile);
+  await prepare(mobile, { savedDraft: '' });await mockBilling(mobile,mobileState);await mobile.reload();
   expect(await mobile.evaluate(()=>navigator.maxTouchPoints)).toBeGreaterThan(0);
   for(const width of [390,320]) {
    await mobile.setViewportSize({width,height:844});
@@ -312,25 +313,25 @@ test('membership and topup checkout, cancellation and responsive layout',async({
  await page.reload();await page.getByRole('button',{name:'会员中心',exact:true}).click();
  await expect(dialog.locator('.membership-plan')).toHaveCount(5);
  await expect(dialog.locator('.membership-plan[data-tier="lingxu"]').getByRole('button',{name:'当前方案',exact:true})).toBeDisabled();
- await expect(dialog.getByRole('button',{name:'暂不可换档',exact:true})).toHaveCount(4);
- for(const button of await dialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeDisabled();
+ await expect(dialog.getByRole('button',{name:'查看换档说明',exact:true})).toHaveCount(4);
+ const purchasesBeforeHold=state.purchases.length;
+ await dialog.getByRole('button',{name:'查看换档说明',exact:true}).first().click();
+ await expect(dialog).toContainText('不会创建换档订单');
+ expect(state.purchases).toHaveLength(purchasesBeforeHold);
  await dialog.getByRole('button',{name:'积分加油包',exact:true}).click();
  for(const button of await dialog.locator('.topup-card .billing-buy').all()) await expect(button).toBeEnabled();
  const memberContext=await browser.newContext({baseURL,viewport:{width:390,height:844},hasTouch:true,storageState:await page.context().storageState()});
  try {
   const member=await memberContext.newPage(),memberState=billingState();member.on('pageerror',e=>errors.push(e.message));
-  await member.route('**/api/v1/auth/session',async route=>{
-   const response=await route.fetch();
-   expect(response.ok(),'reuse the signed-in test account').toBe(true);
-   const session=await response.json();
-   await route.fulfill({response,json:{...session,role:'member',workspace:{...session.workspace,role:'member'}}});
-  });
-  await mockBilling(member,memberState);await signIn(member);
+  await prepare(member, { role: 'editor', savedDraft: '' });
+  await mockBilling(member,memberState);await member.reload();
   await member.getByRole('button',{name:'会员中心',exact:true}).click();
   const memberDialog=member.getByRole('dialog',{name:'会员与积分中心'});
   await expect(memberDialog.locator('.membership-plan')).toHaveCount(5);
   await expect(memberDialog.getByRole('button',{name:'由所有者购买',exact:true})).toHaveCount(5);
-  for(const button of await memberDialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeDisabled();
+  for(const button of await memberDialog.locator('.membership-plan .plan-cta').all()) await expect(button).toBeEnabled();
+  await memberDialog.getByRole('button',{name:'由所有者购买',exact:true}).first().click();
+  await expect(memberDialog).toContainText('只有工作室所有者可以购买会员');
   await memberDialog.getByRole('button',{name:'积分加油包',exact:true}).click();
   await expect(memberDialog.locator('.topup-card')).toHaveCount(7);
   for(const button of await memberDialog.locator('.topup-card .billing-buy').all()) await expect(button).toBeDisabled();

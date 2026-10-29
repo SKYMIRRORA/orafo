@@ -1,14 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { parseNovelSource, reviseNovelChapters, type NovelSource } from "./novel-source";
 import { preparationHash } from "./script-source";
+import type { NovelImportOrigin } from './novel-import-origin';
 import { DEFAULT_NOVEL_SETTINGS } from "./novel-adaptation";
-import { loadNovelRecords, saveNovelRecord, type NovelRecord, type NovelScope } from "./novel-store";
+import { confirmNovelRecordProjection, loadNovelRecords, saveNovelRecord, type NovelRecord, type NovelScope } from "./novel-store";
 import { loadNovelJobs, runNovelText, type NovelTextInput } from "./novel-runtime";
 import { ensureNovelEpisodeProject } from "./novel-episode-handoff";
 import { readNovelEpisodeDocument, resolveNovelEpisodeDocument, writeNovelEpisodeDocument, type EpisodeDocRef } from "./novel-episode-document";
 import { analyzeNovelBook, handoffNovelEpisode, importNovelSource, loadNovelWorkspace, outlineNovelBook, reviewCanon, saveNovelCanon, saveNovelEpisode, saveNovelSettings, updateNovelSource, writeNovelEpisodes } from "./novel-workflow";
 
-vi.mock("./novel-store", async (original) => ({ ...await original<typeof import("./novel-store")>(), loadNovelRecords: vi.fn(), saveNovelRecord: vi.fn() }));
+vi.mock("./novel-store", async (original) => ({ ...await original<typeof import("./novel-store")>(), loadNovelRecords: vi.fn(), saveNovelRecord: vi.fn(), confirmNovelRecordProjection: vi.fn() }));
 vi.mock("./novel-runtime", () => ({ loadNovelJobs: vi.fn(), runNovelText: vi.fn(), resumeNovelText: vi.fn(), cancelNovelText: vi.fn() }));
 vi.mock("./novel-episode-handoff", () => ({ ensureNovelEpisodeProject: vi.fn() }));
 vi.mock("./novel-episode-document", () => ({ readNovelEpisodeDocument: vi.fn(), resolveNovelEpisodeDocument: vi.fn(), writeNovelEpisodeDocument: vi.fn() }));
@@ -20,6 +21,7 @@ const signal = () => new AbortController().signal;
 const saved = new Map<string, NovelRecord>();
 const documents = new Map<string, { body: string; ref: EpisodeDocRef; readOnly?: true }>();
 const load = vi.mocked(loadNovelRecords), save = vi.mocked(saveNovelRecord), run = vi.mocked(runNovelText);
+const confirmProjection = vi.mocked(confirmNovelRecordProjection);
 const readDocument = vi.mocked(readNovelEpisodeDocument), writeDocument = vi.mocked(writeNovelEpisodeDocument);
 let writes: number, failWrite: number, duringRun: ((input: NovelTextInput) => Promise<void>) | undefined;
 const get = (kind: string, key = "active") => saved.get(`${kind}|${key}`);
@@ -35,6 +37,7 @@ beforeEach(() => {
   saved.clear(); documents.clear(); writes = 0; failWrite = -1; duringRun = undefined;
   vi.clearAllMocks();
   load.mockImplementation(async () => structuredClone([...saved.values()]));
+  confirmProjection.mockImplementation(async (_scope, record, guard) => { guard(); return structuredClone(record) as never; });
   save.mockImplementation(async (_scope, kind, key, value, expectedRevision) => {
     writes++;
     if (writes === failWrite) throw new Error("Injected persistence failure");
@@ -89,7 +92,116 @@ async function prepare(source?: NovelSource) {
 async function reviewed(source: NovelSource) { await analyzeNovelBook(scope, source, () => {}, signal()); await reviewCanon(scope); }
 async function outlined(source: NovelSource) { await reviewed(source); await outlineNovelBook(scope, source, settings, () => {}, signal()); }
 
+async function wordSource() {
+  const source = await parseNovelSource('第一章 雨🎬\n\n原句与空白。', { fileName: '原书.txt' });
+  const start = Array.from('第一章 雨🎬').length + 2;
+  const origin: NovelImportOrigin = { schemaVersion: 1, format: 'docx_main_text', originalName: '原书.docx', originalByteLength: 1230, binarySHA256: 'f'.repeat(64), textSHA256: source.rawHash, extractorVersion: 'docx-main-text-v1', part: 'word/document.xml', originalStored: false, paragraphs: [{ ordinal: 1, start: 0, end: start - 2 }, { ordinal: 2, start, end: source.rawScalarLength }] };
+  return { ...source, importOrigin: origin };
+}
+it('saves and reloads DOCX provenance in the one immutable source manifest, preserving rawHash and pins', async () => {
+  const source = await wordSource(); await importNovelSource(scope, source, { revision: null });
+  const loaded = await loadNovelWorkspace(scope); expect(loaded.source).toEqual(source); expect(loaded.source?.rawHash).not.toBe(source.importOrigin.binarySHA256);
+  const revised = await reviseNovelChapters(loaded.source!, [{ type: 'rename', chapterId: loaded.source!.chapters[0].id, title: '重新命名' }]);
+  expect(revised.chapters[0].title).toBe('重新命名'); expect(revised.chapterRevision).toBeGreaterThan(source.chapterRevision);
+  await updateNovelSource(scope, revised, { revision: loaded.editBaseline!.sourceRevision });
+  expect((await loadNovelWorkspace(scope)).source?.importOrigin).toEqual(source.importOrigin); expect(run).not.toHaveBeenCalled(); expect(ensureNovelEpisodeProject).not.toHaveBeenCalled();
+  expect(JSON.stringify([...saved.values()])).not.toMatch(/base64|storageKey|assetId/);
+});
+it('rejects corrupt DOCX provenance before any source write and preserves an existing source on CAS failure', async () => {
+  const source = await wordSource(); await importNovelSource(scope, source, { revision: null }); const before = structuredClone([...saved.values()]);
+  await expect(importNovelSource(scope, { ...source, importOrigin: { ...source.importOrigin, textSHA256: 'a'.repeat(64) } }, { revision: 1 })).rejects.toThrow('指纹'); expect([...saved.values()]).toEqual(before);
+  await expect(importNovelSource(scope, { ...source, importOrigin: { ...source.importOrigin, originalStored: true as false } }, { revision: 1 })).rejects.toThrow('范围'); expect([...saved.values()]).toEqual(before);
+  await expect(importNovelSource(scope, source, { revision: null })).rejects.toThrow('原著已由其他操作更新'); expect([...saved.values()]).toEqual(before);
+});
+it('rejects a persisted DOCX origin with invalid scalar coverage even if its outer manifest digest was updated', async () => {
+  const source = await wordSource(); await importNovelSource(scope, source);
+  const part = [...saved.values()].find(record => record.kind === 'blob-part')!, value = part.value as { text: string; digest: string };
+  const corrupt = JSON.parse(value.text); corrupt.importOrigin.paragraphs[1].start++;
+  value.text = JSON.stringify(corrupt); value.digest = await preparationHash(value.text);
+  const manifest = get('source')!.value as { digest: string; parts: { key: string; digest: string }[] }; manifest.digest = value.digest; manifest.parts[0].digest = value.digest;
+  await expect(loadNovelWorkspace(scope)).rejects.toThrow('出处'); expect(run).not.toHaveBeenCalled();
+});
+
+it('saves, reloads and revises EPUB text with its complete spine evidence in the original CAS manifest', async () => {
+  const word = await wordSource(), ranges = word.importOrigin.paragraphs;
+  const source: NovelSource = { ...word, importOrigin: { ...word.importOrigin, format: 'epub_spine_text', originalName: '原书.epub', extractorVersion: 'epub-spine-text-v1', part: 'EPUB/book.opf', excludedNavigation: ['EPUB/nav.xhtml'], spine: ranges.map((range, index) => ({ ordinal: index + 1, idref: `chapter${index}`, part: `EPUB/${index}.xhtml`, linear: index === 0, start: range.start, end: range.end, firstParagraph: index + 1, lastParagraph: index + 1 })) } };
+  await importNovelSource(scope, source, { revision: null }); const loaded = await loadNovelWorkspace(scope);
+  expect(loaded.source).toEqual(source);
+  const revised = await reviseNovelChapters(loaded.source!, [{ type: 'rename', chapterId: source.chapters[0].id, title: '改章名保原文字' }]);
+  await updateNovelSource(scope, revised, { revision: loaded.editBaseline!.sourceRevision });
+  expect((await loadNovelWorkspace(scope)).source?.importOrigin).toEqual(source.importOrigin);
+  await expect(importNovelSource(scope, source, { revision: null })).rejects.toThrow('原著已由其他操作更新');
+  const part = [...saved.values()].filter(record => record.kind === 'blob-part').at(-1)!, value = part.value as { text: string; digest: string };
+  const corrupt = JSON.parse(value.text); corrupt.importOrigin.spine[1].start++;
+  value.text = JSON.stringify(corrupt); value.digest = await preparationHash(value.text);
+  const manifest = get('source')!.value as { digest: string; parts: { key: string; digest: string }[] }; manifest.digest = value.digest; manifest.parts[0].digest = value.digest;
+  await expect(loadNovelWorkspace(scope)).rejects.toThrow('spine'); expect(run).not.toHaveBeenCalled(); expect(ensureNovelEpisodeProject).not.toHaveBeenCalled();
+});
+
+it('source save guard stops preparation after the raw-text hash without writing a part or manifest', async () => {
+  const source = await wordSource(), original = crypto.subtle.digest.bind(crypto.subtle);
+  let release!: () => void, started!: () => void, current = true, hold = true;
+  const pending = new Promise<void>(resolve => { release = resolve; }), reached = new Promise<void>(resolve => { started = resolve; });
+  const spy = vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (algorithm, bytes) => {
+    const raw = ArrayBuffer.isView(bytes) ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength) : new Uint8Array(bytes);
+    if (hold && new TextDecoder().decode(raw) === source.rawText) { hold = false; started(); await pending; }
+    return original(algorithm, bytes);
+  });
+  const guard = () => { if (!current) throw new DOMException('original source scope cancelled', 'AbortError'); };
+  try {
+    const result = importNovelSource(scope, source, { revision: null }, guard);
+    await reached; current = false; release(); await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    expect(writes).toBe(0); expect(saved.size).toBe(0);
+  } finally { release(); spy.mockRestore(); }
+});
+
 describe("novel workflow uses confirmed persistence and current source versions", () => {
+  it('only the explicit guarded same-value source save opts into projection confirmation', async () => {
+    const source = await prepare(), revision = get('source')!.revision, before = writes;
+    await importNovelSource(scope, source, { revision }, () => {});
+    expect(confirmProjection.mock.calls.map(([, record]) => record.kind)).toEqual(['blob-part', 'source']);
+    expect(writes).toBe(before);
+    confirmProjection.mockClear();
+    await importNovelSource(scope, source, { revision });
+    expect(confirmProjection).not.toHaveBeenCalled(); expect(writes).toBe(before);
+  });
+  it('an unknown equal-part cleanup cannot continue to the active source manifest', async () => {
+    const source = await parseNovelSource('第一章 原A\n原回执之后显式重存。'), original = save.getMockImplementation()!;
+    save.mockImplementation(async (...args) => { const result = await original(...args); if (args[1] === 'blob-part') throw new DOMException('stopped after original part ACK', 'AbortError'); return result; });
+    await expect(importNovelSource(scope, source, { revision: null }, () => {})).rejects.toMatchObject({ name: 'AbortError' });
+    expect(get('source')).toBeUndefined(); const before = writes;
+    save.mockImplementation(original); confirmProjection.mockRejectedValueOnce(new Error('cleanup ACK unknown'));
+    await expect(importNovelSource(scope, source, { revision: null }, () => {})).rejects.toThrow('cleanup ACK unknown');
+    expect(writes).toBe(before); expect(get('source')).toBeUndefined(); expect(run).not.toHaveBeenCalled();
+  });
+  it("keeps a reopened settings draft on its originally read revision", async () => {
+    await prepare(); const baseline = (await loadNovelWorkspace(scope)).editBaseline!;
+    await saveNovelSettings(scope, { ...settings, audience: "另一窗口的新受众" });
+    const before = writes;
+    await expect(saveNovelSettings(scope, { ...settings, audience: "重新打开的旧草稿" }, { revision: baseline.settingsRevision })).rejects.toThrow(/原版本|更新/);
+    expect(writes).toBe(before); expect((await loadNovelWorkspace(scope)).settings.audience).toBe("另一窗口的新受众"); expect(run).not.toHaveBeenCalled();
+  });
+  it("rejects an old original-source baseline before writing any blob parts", async () => {
+    const source = await prepare(), baseline = (await loadNovelWorkspace(scope)).editBaseline!;
+    await updateNovelSource(scope, await reviseNovelChapters(source, [{ type: "rename", chapterId: source.chapters[0].id, title: "其他窗口的新章名" }]));
+    const before = writes;
+    await expect(importNovelSource(scope, source, { revision: baseline.sourceRevision })).rejects.toThrow(/原版本|更新/);
+    expect(writes).toBe(before); expect((await loadNovelWorkspace(scope)).source?.chapters[0].title).toBe("其他窗口的新章名"); expect(run).not.toHaveBeenCalled();
+  });
+  it("does not advance the source CAS baseline while immutable parts are being saved", async () => {
+    const source = await prepare(), baseline = (await loadNovelWorkspace(scope)).editBaseline!;
+    const originalSave = save.getMockImplementation()!, originalManifest = structuredClone(get("source")!);
+    let raced = false;
+    save.mockImplementation(async (...args) => {
+      const result = await originalSave(...args);
+      if (!raced && args[1] === "blob-part") { raced = true; saved.set("source|active", { ...structuredClone(originalManifest), revision: originalManifest.revision + 1 }); }
+      return result;
+    });
+    const next = await parseNovelSource("第一章 新\n不同原著字句。\n第二章 续\n新的结尾。");
+    await expect(importNovelSource(scope, next, { revision: baseline.sourceRevision })).rejects.toThrow(/原版本|更新/);
+    expect(raced).toBe(true); expect(get("source")?.value).toEqual(originalManifest.value); expect(get("source")?.revision).toBe(originalManifest.revision + 1);
+    expect((await loadNovelWorkspace(scope)).source?.normalizedHash).toBe(source.normalizedHash); expect(run).not.toHaveBeenCalled();
+  });
   it("reloads the whole source and completes all target bodies separately from the outline", async () => {
     const source = await prepare();
     expect((await loadNovelWorkspace(scope)).source?.rawText).toBe(source.rawText);

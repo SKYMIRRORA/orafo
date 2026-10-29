@@ -1,0 +1,29 @@
+[
+  {
+    "file": "11-astral-seal.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1059576,
+    "sha256": "edbf14a3236478c1199164f3343c96c07bc2b41f95c8a3ab87b6b84af368310d"
+  },
+  {
+    "file": "12-ink-gesture.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1054546,
+    "sha256": "a93a727929331e7e7d1ba4342e447c06bcb14fe90715e1f53e9542d8d5466f01"
+  },
+  {
+    "file": "13-constellation-glyph.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1038129,
+    "sha256": "67c5a120efc5412b4d3533b5c3bcd5afc3c475a770b646045b2121ebc0345038"
+  }
+]

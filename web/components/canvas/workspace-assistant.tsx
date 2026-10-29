@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { ArrowDown, ArrowUp, BookOpen, Box, Check, ChevronDown, CircleAlert, Clapperboard, Clock3, FileText, ImageIcon, ListTodo, LoaderCircle, LocateFixed, MessageCirclePlus, Minus, PanelsTopLeft, Plus, Sparkles, Square, Workflow } from 'lucide-react';
+import { ArrowDown, ArrowUp, BookOpen, Check, ChevronDown, CircleAlert, Clapperboard, FileText, ImageIcon, ListTodo, LoaderCircle, LocateFixed, MessageCirclePlus, Minus, PanelsTopLeft, Plus, Sparkles, Square, Workflow } from 'lucide-react';
+import { Hand, RefreshCw } from './canvas-icons';
 import { toast } from 'sonner';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { ComposerMic } from '@/components/canvas/composer-mic';
 import { StudioCompose } from '@/components/canvas/media-studio';
-import { getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
+import { useAccountControls } from '@/lib/orafo/use-account-controls';
+import { AccountControlsStatus } from '../account-controls-status';
+import { composerGeneration, getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from '@/lib/orafo/composer-picks';
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
@@ -36,7 +39,10 @@ export type WorkspaceAssistantProps = {
  projectTitle?: string;
  projectId: string;
  branchId?: string;
+ targetId: string;
  documents?: { id: string; title: string; onOpen: () => void }[];
+ /** Exact source revision/content; callbacks stay live and are not scroll input. */
+ documentsVersion?: string | number;
  mentions?: { id: string; title: string; kind: NodeKind }[];
  references?: { id: string; title: string; kind: NodeKind }[];
  onMention?: (id: string) => void;
@@ -131,6 +137,7 @@ function Message({ turn, mentions, onLocate, onReadRun }: { turn: NodeConversati
 
 export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const frame = useRef<HTMLElement>(null);
+ const composeActionFocus = useRef<'input' | 'skill' | null>(null);
  const log = useRef<HTMLDivElement>(null);
  const box = useRef<HTMLTextAreaElement>(null);
  useEffect(() => { if (props.focusToken) box.current?.focus(); }, [props.focusToken]);
@@ -159,6 +166,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  }, [mentionOpen]);
  const [audioModelId, setAudioModelId] = useState<string>();
  const savedModels = useSyncExternalStore(subscribeComposerModels, getComposerModels, getServerComposerModels);
+ const {controls:accountControls,client:controlsClient,state:controlsState,captureCurrent: captureControls}=useAccountControls();
  const models = useModelCatalog();
  const studioModel = props.studio === 'audio' ? audioModelId : props.studio ? savedModels[props.studio] : undefined;
  useEffect(() => { setAudioModelId(undefined); }, [props.studio]);
@@ -221,12 +229,13 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
   olderAnchor.current = null;
  }, [props.messages, props.activeConversationId]);
 
+ const documentTitles = JSON.stringify((props.documents ?? []).map(({ id, title }) => [id, title]));
  useEffect(() => {
   const element = log.current;
   if (element && !props.messages.length && !props.busy && !props.proposal && !props.error) element.scrollTop = 0;
   else if (element && stick.current) element.scrollTop = element.scrollHeight;
   syncScroll();
- }, [props.messages, props.busy, props.proposal, props.error, props.documents, props.initial]);
+ }, [props.messages, props.busy, props.proposal, props.error, documentTitles, props.documentsVersion, props.initial, props.projectId, props.branchId, props.targetId, props.scriptId, props.activeConversationId]);
 
  useEffect(() => {
   const element = box.current;
@@ -305,7 +314,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
    </div>
   </header>
 
-  <div ref={log} className="workspace-chat" role="log" aria-label="创作对话" aria-live="polite" aria-relevant="additions text" onScroll={syncScroll}>
+  <div ref={log} data-draft-scroll={`assistant-log-${props.activeConversationId||props.scriptId}`} data-draft-scroll-basis={props.messages.map(message=>message.id).join(",")} className="workspace-chat" role="log" aria-label="创作对话" aria-live="polite" aria-relevant="additions text" onScroll={syncScroll}>
    <ConversationRecordControls history={props.history} onLoadOlder={loadOlder} />
    {!props.floating && props.image && !pictureBroken && props.kind !== 'script' && <button type="button" className="workspace-picture" aria-label={`查看${props.title || '当前节点'}的画面`} onClick={() => setPictureOpen(true)}><img src={props.image} alt="" onError={() => setPictureBroken(true)} /></button>}
    {pictureOpen && props.image && <div className="workspace-picture-dialog" role="dialog" aria-label={`${props.title || '当前节点'}的画面`} onClick={event => { if (event.currentTarget === event.target) setPictureOpen(false); }}><div><img src={props.image} alt="" /><div><button type="button" onClick={() => { setPictureOpen(false); props.onFocus(); }}>定位到画布</button><button type="button" onClick={() => setPictureOpen(false)}>关闭</button></div></div></div>}
@@ -377,12 +386,14 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
    {references.length > 0 && <div className="workspace-cited" aria-label="节点引用">{references.map(item => <button type="button" key={item.id} onClick={() => props.onMention?.(item.id)}><small>{nodeLabels[item.kind]}</small><span>{item.title}</span></button>)}</div>}
   </div>}
   {!props.initial && props.kind !== 'script' && props.generateBlocked && <p className="workspace-capability-note">{props.generateBlocked}</p>}
+  {accountControls.generation === 'automatic' && <p className="workspace-capability-note" role="status">自动准备偏好已选择，以偏好保存状态为准。不会自动派发；发送仍需确认报价，没有连续运行。</p>}
+  {['saving','unknown','error','conflict'].includes(controlsState.phase)&&<AccountControlsStatus captureCurrent={captureControls}/>}
   {props.studio ? <StudioCompose kind={props.studio} value={props.instruction} onChange={props.onInstruction} onSubmit={request => props.onStudioSubmit?.(request)} ratio={props.ratio} onRatio={props.onRatio} canDictate={props.canDictate} busy={props.busy} models={models} modelId={studioModel} onModel={id => { if (props.studio === 'image' || props.studio === 'video') writeComposerModel(props.studio, id); else setAudioModelId(id); }} focusToken={props.focusToken} /> : <form className="workspace-chat-compose" onSubmit={event => { event.preventDefault(); if (mentionOpen) return; if (ready) props.onSend(); }}>
    {mentionOpen && <div id="workspace-mentions" className="workspace-mention" role="listbox" aria-label="引用节点">
     {mentions.length === 0 ? <p>没有名称相符的节点</p> : mentions.map((item, index) => <button type="button" role="option" aria-selected={index === Math.min(mentionIndex, mentions.length - 1)} key={item.id} onMouseDown={event => event.preventDefault()} onClick={() => pickMention(item)}><small>{nodeLabels[item.kind]}</small><span>{item.title || '未命名'}</span></button>)}
    </div>}
    <div className="workspace-compose-surface">
-    <textarea ref={box} data-voice-ignore aria-label="给创作助手的要求" aria-expanded={mentionOpen} aria-controls="workspace-mentions" placeholder={props.initial ? '开始你的创作，或者 @ 引用工作流 / 节点 / 资源' : props.mode === 'general' ? '说一句话：短剧、广告、图片、视频或电影' : '开始你的创作，或者 @ 引用工作流 / 节点 / 资源'} maxLength={2000} value={props.instruction} onChange={event => { props.onInstruction(event.target.value); watchMention(event.target.value, event.target.selectionStart ?? event.target.value.length); }} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }} onKeyDown={event => {
+    <textarea data-draft-field={`assistant-input-${props.activeConversationId||props.scriptId}`} ref={box} disabled={props.history?.draft?.server?.canEdit === false} data-voice-ignore aria-label="给创作助手的要求" aria-expanded={mentionOpen} aria-controls="workspace-mentions" placeholder={props.initial ? '开始你的创作，或者 @ 引用工作流 / 节点 / 资源' : props.mode === 'general' ? '说一句话：短剧、广告、图片、视频或电影' : '开始你的创作，或者 @ 引用工作流 / 节点 / 资源'} maxLength={2000} value={props.instruction} onChange={event => { props.onInstruction(event.target.value); watchMention(event.target.value, event.target.selectionStart ?? event.target.value.length); }} onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }} onKeyDown={event => {
      if (mentionOpen && mentions.length > 0 && !event.nativeEvent.isComposing && !composing.current) {
       const index = Math.min(mentionIndex, mentions.length - 1);
       if (event.key === 'ArrowDown') { event.preventDefault(); setMentionIndex((index + 1) % mentions.length); return; }
@@ -398,19 +409,28 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
     <div className="workspace-compose-controls">
      <DropdownMenu>
       <DropdownMenuTrigger className="workspace-compose-icon" aria-label="更多创作入口"><Plus size={16} /></DropdownMenuTrigger>
-      <DropdownMenuContent className="workspace-mode-menu canvas-menu" side="top" align="start" sideOffset={10}>
-       <DropdownMenuItem className="workspace-compose-menu-item" onSelect={openMentions}>引用节点</DropdownMenuItem>
+      <DropdownMenuContent className="workspace-mode-menu canvas-menu" side="top" align="start" sideOffset={10} onCloseAutoFocus={event => { const target = composeActionFocus.current; composeActionFocus.current = null; if (target) { event.preventDefault(); if (target === 'input') box.current?.focus(); } }}>
+       <DropdownMenuItem className="workspace-compose-menu-item" onSelect={() => { composeActionFocus.current = 'input'; openMentions(); }}>引用节点</DropdownMenuItem>
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onOpenScript}>打开剧本</DropdownMenuItem>
        {props.onPrepare && <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onPrepare}>按当前章节做制作准备</DropdownMenuItem>}
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onFocus}>定位当前节点</DropdownMenuItem>
        <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onEdit}>编辑描述</DropdownMenuItem>
+       <DropdownMenuItem className="workspace-compose-menu-item" disabled={props.busy} onSelect={() => { composeActionFocus.current = 'skill'; setSkillOpen(true); }}>选择技能</DropdownMenuItem>
+       <DropdownMenuItem className="workspace-compose-menu-item" onSelect={props.onProgress}>查看制作进度</DropdownMenuItem>
+       <DropdownMenuLabel className="workspace-compose-menu-label">准备偏好</DropdownMenuLabel>
+       <DropdownMenuRadioGroup value={accountControls.generation} aria-label="准备偏好" onValueChange={value => { if (props.busy || !controlsClient || controlsState.revision===null || controlsState.pending || controlsState.phase==='saving' || (value !== 'manual' && value !== 'automatic')) return; void controlsClient.save({ ...accountControls, generation: value },captureControls()); }}>
+        <DropdownMenuRadioItem value="manual" className="workspace-compose-menu-item" disabled={props.busy || !controlsClient || controlsState.revision===null || !!controlsState.pending || controlsState.phase==='saving'}>
+         <Hand size={15} /><span><strong>{composerGeneration.manual.title}</strong><small>{composerGeneration.manual.detail}</small></span>
+        </DropdownMenuRadioItem>
+        <DropdownMenuRadioItem value="automatic" className="workspace-compose-menu-item" disabled={props.busy || !controlsClient || controlsState.revision===null || !!controlsState.pending || controlsState.phase==='saving' || !composerGeneration.automatic.enabled} title={composerGeneration.automatic.detail}>
+         <RefreshCw size={15} /><span><strong>{composerGeneration.automatic.title}</strong><small>{composerGeneration.automatic.detail}</small></span>
+        </DropdownMenuRadioItem>
+       </DropdownMenuRadioGroup><AccountControlsStatus captureCurrent={captureControls}/>
       </DropdownMenuContent>
      </DropdownMenu>
      <CreationModeMenu menuClassName="canvas-menu" mode={props.mode} task={props.task} disabled={props.busy} onChange={props.onMode} />
      <ComposerPicks models={models} disabled={props.busy} instruction={props.instruction} onInstruction={props.onInstruction} skillOpen={skillOpen} onSkillOpen={setSkillOpen} onLibrary={props.onSkills} onCreationSkill={props.onCreationSkill} onUsed={() => box.current?.focus()} />
-     <ComposerMic available={!!props.canDictate} disabled={props.busy} onText={spoken} />
-     <button type="button" className="workspace-compose-icon" aria-label="引用节点" title="引用节点" onClick={openMentions}><Box size={15} /></button>
-     <button type="button" className="workspace-compose-icon" aria-label="查看制作进度" title="制作进度" onClick={props.onProgress}><Clock3 size={15} /></button>
+     <ComposerMic available={!!props.canDictate} disabled={props.busy || props.history?.draft?.server?.canEdit === false} onText={spoken} />
      <span className="workspace-compose-count">{props.instruction.length > 1600 ? `${props.instruction.length}/2000` : ''}</span>
      {props.busy ? <button type="button" className="workspace-send is-stop" onClick={props.onCancel} aria-label="停止创作"><Square size={12} fill="currentColor" /></button> : <button type="submit" className="workspace-send" disabled={!ready} aria-label="发送创作要求"><ArrowUp size={18} /></button>}
     </div>

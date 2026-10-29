@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { AudioLines, BookOpen, ChevronDown, ChevronRight, CircleHelp, Clapperboard, Copy, Download, Film, FolderOpen, Hand, History, Image as ImageIcon, Keyboard, Layers, Maximize2, Minus, MoreHorizontal, MousePointer2, Play, Plus, Redo2, Scissors, ScrollText, Search, Settings2, Sparkles, SquarePlay, Trash2, Type, Undo2, Upload, X } from 'lucide-react';
+import { Arrange, Assets, Modules, SmartEdit, AudioLines, BookOpen, ChevronDown, ChevronRight, CircleHelp, Clapperboard, Copy, Download, Film, FolderOpen, Hand, History, Image as ImageIcon, Keyboard, Layers, Maximize2, Minus, MoreHorizontal, MousePointer2, Play, Plus, Redo2, Scissors, ScrollText, Search, Settings2, Sparkles, SquarePlay, Trash2, Type, Undo2, Upload, X } from './canvas-icons';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Kbd } from '@/components/ui/kbd';
@@ -20,6 +20,7 @@ function Tool({ label, hint, active, onClick, children }: { label: string; hint?
 
 export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, onTitle, onSettings, onModules, onArrange, onUndo, onRedo, canUndo, canRedo, onGenerateEmpty, onHelp, onTutorial, onImport, onArchiveImport, onExport }: { title: string; onBack: () => void; onHome?: () => void; onCreate?: () => void; onDelete?: () => void; onTitle: (value: string) => void; onSettings: () => void; onModules: () => void; onArrange: () => void; onUndo: () => void; onRedo: () => void; canUndo: boolean; canRedo: boolean; onGenerateEmpty: () => void; onHelp: () => void; onTutorial: () => void; onImport: () => void; onArchiveImport?: () => void; onExport: () => void }) {
  const openTutorial = useFunctionHelp('canvas', onTutorial);
+ const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.platform);
  return (
   <header className="canvas-project-bar">
    <DropdownMenu>
@@ -44,14 +45,14 @@ export function CanvasProjectBar({ title, onBack, onHome, onCreate, onDelete, on
     <DropdownMenuTrigger className="canvas-more" aria-label="项目更多操作"><MoreHorizontal size={16} /></DropdownMenuTrigger>
     <DropdownMenuContent align="start" className="canvas-menu canvas-chrome-menu">
      <DropdownMenuItem onSelect={onSettings}><Settings2 />设置</DropdownMenuItem>
-     <DropdownMenuItem onSelect={onModules}><Layers />制作</DropdownMenuItem>
-     <DropdownMenuItem onSelect={onArrange}><Layers />整理</DropdownMenuItem>
+     <DropdownMenuItem onSelect={onModules}><Modules />制作</DropdownMenuItem>
+     <DropdownMenuItem onSelect={onArrange}><Arrange />整理</DropdownMenuItem>
      <DropdownMenuItem onSelect={onGenerateEmpty}><Sparkles />生成空画面</DropdownMenuItem>
      <DropdownMenuItem onSelect={onHelp}><Keyboard />快捷键<Kbd>?</Kbd></DropdownMenuItem>
      <DropdownMenuItem aria-label="查看创作帮助" onSelect={openTutorial}><BookOpen />使用教程</DropdownMenuItem>
      <DropdownMenuSeparator />
-     <DropdownMenuItem disabled={!canUndo} onSelect={onUndo}><Undo2 />撤销<Kbd>⌘Z</Kbd></DropdownMenuItem>
-     <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}><Redo2 />重做<Kbd>⇧⌘Z</Kbd></DropdownMenuItem>
+     <DropdownMenuItem disabled={!canUndo} onSelect={onUndo}><Undo2 />撤销<Kbd>{mac ? '⌘Z' : 'Ctrl+Z'}</Kbd></DropdownMenuItem>
+     <DropdownMenuItem disabled={!canRedo} onSelect={onRedo}><Redo2 />重做<Kbd>{mac ? '⇧⌘Z' : 'Ctrl+Shift+Z'}</Kbd></DropdownMenuItem>
      <DropdownMenuSeparator />
      {onArchiveImport && <DropdownMenuItem onSelect={onArchiveImport}><FolderOpen />导入完整工程</DropdownMenuItem>}<DropdownMenuItem onSelect={onImport}><FolderOpen />导入 JSON 草稿</DropdownMenuItem>
      <DropdownMenuItem onSelect={onExport}><Download />导出 JSON 草稿</DropdownMenuItem>
@@ -87,7 +88,22 @@ export function CanvasHelpMenu({ onTutorial, onShortcuts, onActivity }: { onTuto
 
 export function CanvasTopActions({ progress, onPreview, onExport }: { progress?: ReactNode; onPreview: () => void; onExport: () => void }) {
  return (
-  <div className="canvas-top-actions">
+  <div className="canvas-top-actions" onFocusCapture={event => {
+   const rail = event.currentTarget, target = event.target;
+   if (!(target instanceof HTMLElement)) return;
+   const reveal = () => {
+    if (!rail.isConnected || !target.isConnected || document.activeElement !== target || !rail.contains(target) || rail.scrollWidth <= rail.clientWidth) return;
+    const frame = rail.getBoundingClientRect(), control = target.getBoundingClientRect();
+    if (!frame.width || !control.width) return;
+    const left = frame.left + rail.clientLeft, right = left + rail.clientWidth;
+    if (control.left < left) rail.scrollLeft += control.left - left - 4;
+    else if (control.right > right) rail.scrollLeft += control.right - right + 4;
+   };
+   reveal();
+   // Native focus scrolling may finish after focusin. Keep its target fully
+   // inside this rail without scrolling the surrounding project or page.
+   queueMicrotask(reveal);
+  }}>
    {progress}
    <Tooltip delayDuration={180}><TooltipTrigger asChild><button className="canvas-preview" onClick={onPreview}><Play size={14} />预览</button></TooltipTrigger><TooltipContent>预览分镜</TooltipContent></Tooltip>
    <Tooltip delayDuration={180}><TooltipTrigger asChild><button className="canvas-export" aria-label="导出" onClick={onExport}><Download size={15} /><span>导出</span></button></TooltipTrigger><TooltipContent>导出项目备份</TooltipContent></Tooltip>
@@ -120,7 +136,7 @@ export function CanvasAddMenu({ onPick, onClose }: { onPick: (action: CanvasAddA
    {item('text', '文本', Type)}
    {item('image', '图片', ImageIcon)}
    {item('video', '视频', SquarePlay)}
-   {item('edit', '智能剪辑', Scissors, 'beta')}
+   {item('edit', '智能剪辑', SmartEdit, 'beta')}
    {item('director', '导演台', Clapperboard, 'new')}
    {item('frames', '逐帧拉片', Film, 'sd')}
    {item('audio', '音频', AudioLines)}
@@ -133,7 +149,7 @@ export function CanvasAddMenu({ onPick, onClose }: { onPick: (action: CanvasAddA
    {(show('素材库') || libraryOpen) && <button type="button" role="menuitem" aria-expanded={libraryOpen} onClick={() => setSection(value => value === 'library' ? null : 'library')}><FolderOpen size={18} strokeWidth={1.6} /><span>素材库</span><ChevronRight className="canvas-add-chevron" size={16} /></button>}
    {libraryOpen && <div className="canvas-add-sub">
     {item('library', '打开素材库', FolderOpen)}
-    {item('assets', '画布资产', Layers)}
+    {item('assets', '画布资产', Assets)}
    </div>}
    {(show('上传') || show('从生成历史选择') || !q) && <p>添加资源</p>}
    {item('upload', '上传', Upload)}

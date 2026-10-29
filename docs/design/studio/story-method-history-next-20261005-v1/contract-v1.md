@@ -2,12 +2,14 @@
 
 状态：提交 Root 设计和接口审阅；不修改已封 30 文件，不写本批产品实现。
 
+路径校准（R-1021-09）：下列四份源码来自原本机隔离工作树，未随Git交付；保留历史路径作来源记录，不能据链接推定当前机器可回读或这些旧行为仍为现行实现。
+
 ## 1. 已有事实与缺项
 
-- [Production 历史](../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/production_http.go) 的 `GET /api/v1/runtime/plans?projectId&branchId` 只返回当前分支最近 100 项、包含所有类型，无游标与方法过滤。不能充当完整 Story 历史。
-- [Story 投影](../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/story_method_projection.go) 已按当前项目/分支访问权返回真实六组、来源和结果包。原 actor 获得完整 admission，其他 actor 为 null；本包保留这个区别。
-- [原控制](../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/story_method_controls.go) 只控制一个 item/Run。`cancel` 不是整片终止。
-- [父协调器](../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/story_method_activities.go) 目前只有 waiting_input/running/succeeded，没有 Story 父 cancelled 出口。新片不能只凭某子项 cancelled 或 GET 失败放行。
+- Production 历史（原隔离树路径：`../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/production_http.go`）的 `GET /api/v1/runtime/plans?projectId&branchId` 只返回当前分支最近 100 项、包含所有类型，无游标与方法过滤。不能充当完整 Story 历史。
+- Story 投影（原隔离树路径：`../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/story_method_projection.go`）已按当前项目/分支访问权返回真实六组、来源和结果包。原 actor 获得完整 admission，其他 actor 为 null；本包保留这个区别。
+- 原控制（原隔离树路径：`../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/story_method_controls.go`）只控制一个 item/Run。`cancel` 不是整片终止。
+- 父协调器（原隔离树路径：`../../.local/backend-work-method-story-character-image-union-20261005-v1/internal/harness/story_method_activities.go`）目前只有 waiting_input/running/succeeded，没有 Story 父 cancelled 出口。新片不能只凭某子项 cancelled 或 GET 失败放行。
 - 当前 FE 已有完整原意图、canonical/hash 回执、手动 GET 恢复、终态归档与跨标签页锁。本包复用这些原语，不新建 scheduler、不改六组制作能力、不改已发布包哈希。
 
 ## 2. 用户路径

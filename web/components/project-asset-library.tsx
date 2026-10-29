@@ -118,7 +118,7 @@ export function ProjectAssetLibrary({ projects, projectId, loadingProjects, onSe
 
   return <section className="project-asset-library" aria-label="工作室项目素材">
     <header className="project-asset-scope">
-      <div><h1>素材</h1><p>选择项目，查看与画布共用的真实原件、版本和使用位置。</p></div>
+      <div><h1>项目素材</h1><p>选择项目，查看与画布共用的真实原件、版本和使用位置。</p></div>
       <div className="project-asset-scope-actions"><FunctionHelp topic="assets" compact /><label>来源项目<select aria-label="素材来源项目" value={selected ? projectId : ""} disabled={loadingProjects || pending} onChange={event => onSelectProject(event.target.value)}><option value="" disabled>{loadingProjects ? "正在读取项目" : "选择项目"}</option>{projects.map(project => <option key={project.id} value={project.id}>{project.title || "未命名项目"}</option>)}</select></label>{loaded && <button type="button" disabled={opening || pending} onClick={() => { void openProject(); }}><FolderOpen size={15}/>{opening ? "正在打开" : "进入项目画布"}</button>}</div>
     </header>
     {error && <p className="project-asset-error" role="alert">{error}</p>}

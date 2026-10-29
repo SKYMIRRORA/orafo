@@ -1,6 +1,8 @@
 import { api, OrafoApiError } from "./http";
 import { readExecutionSummary, readTargetSnapshot, recordedString } from "./generation-source";
 import type { Capability, Usage } from "./runtime";
+import { readConsoleObservations, type ConsoleObservationPacket } from './console-observations';
+import { getSessionScope } from './session-scope';
 
 export const CONSOLE_PROJECT_LIMIT = 24;
 export const CONSOLE_RUN_LIMIT = 200;
@@ -54,6 +56,9 @@ export type ParameterBudget = {
 export type ParameterExecution = {
   id: string;
   projectId: string;
+  workspaceId?: string;
+  actorId?: string;
+  branchId?: string;
   projectName: string;
   objectId?: string;
   modality: string;
@@ -121,6 +126,7 @@ export type ReleaseRecord = {
 };
 
 export type ConsoleSnapshot = {
+  observations?: ConsoleObservationPacket | null;
   healthLive: Probe;
   healthReady: Probe;
   release: ReleaseRecord | null;
@@ -309,6 +315,10 @@ export function projectParameterRun(raw: unknown, projectName: string): Paramete
   return {
     id,
     projectId,
+    ...Object.fromEntries(['workspaceId', 'actorId', 'branchId'].flatMap(key => {
+      const value = recordedString(own(raw, 'scope'), key);
+      return value && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value) ? [[key, value]] : [];
+    })),
     projectName: Array.from(projectName.trim() || "未命名项目").slice(0, 40).join(""),
     ...(objectId ? { objectId } : {}),
     modality,
@@ -350,10 +360,10 @@ export function previewLines(run: ParameterExecution, depth: ConsoleDepth): Prev
     { label: "对象", value: run.objectId ?? "未绑定单个对象" },
     { label: "能力", value: run.modalityLabel },
     { label: "参数档", value: run.grade },
-    { label: "参数来源", value: "未分列。这里只显示提交时记下的档位。" },
+    { label: "参数来源", value: "此处为原 Run 快照；开发人员视图可读取原尝试的冻结请求。默认与覆盖层未分别记录。" },
     { label: "状态", value: `${run.stateLabel} · ${run.reasonLabel}` },
     { label: "结果", value: `${result}。是否采用要回项目里看。` },
-    { label: "费用", value: "单次费用未分录。" },
+    { label: "费用", value: "开发人员视图按原操作号读取账本，不按当前价格估算。" },
     { label: "运行号", value: run.id },
     { label: "更新", value: formatConsoleTime(run.updatedAt) },
     { label: "下一步", value: run.nextAction },
@@ -484,7 +494,7 @@ export function releaseLines(api: ReleaseRecord | null, web: { release: string; 
 }
 
 export function admissionCopy(input: { healthReady: Probe; apiReached: boolean; durableExecution: boolean | null }): { title: string; detail: string } {
-  if (input.healthReady === "ready" && input.durableExecution === true) return { title: "可以接新的制作", detail: "数据库和对象存储已应答，持久执行已就绪。" };
+  if (input.healthReady === "ready" && input.durableExecution === true) return { title: "可以接新的制作", detail: "数据库、对象存储和持久执行接口已应答。是否有工作进程新采样另看下方；受理不代表已经开始执行。" };
   if (input.healthReady === "ready" && input.durableExecution === false) return { title: "对象存储已应答，持久执行没有就绪", detail: "新的长任务可能接不上。先恢复执行服务，再提交制作。" };
   if (input.healthReady === "ready") return { title: "数据库和对象存储已应答", detail: "持久执行状态未提供。" };
   if (input.healthReady === "down") return { title: "数据库或对象存储没有就绪", detail: "先不要提交新的制作。确认本机依赖在运行后刷新。" };
@@ -525,6 +535,15 @@ async function readRelease(): Promise<ReleaseRecord | null> {
 }
 
 export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
+  const initial = getSessionScope();
+  const assertOriginalScope = () => {
+    const current = getSessionScope();
+    if (initial.phase !== 'active' || current.phase !== 'active' || current.generation !== initial.generation || current.identity !== initial.identity) {
+      throw new OrafoApiError(401, { code: 'auth_scope_changed', message: '账号或工作室已变化，请在当前身份重新读取观测。' });
+    }
+  };
+  assertOriginalScope();
+  const observations = readConsoleObservations();
   const healthLive = readProbe("/health/live", (body) => own(body, "status") === "alive");
   const healthReady = readProbe("/health/ready", (body) => own(body, "status") === "ready" && own(body, "database") === "postgresql");
   const platform = api.request<{ capabilities?: Capability[]; durableExecutionAvailable?: unknown }>("GET", "/runtime/capabilities").then(
@@ -537,6 +556,7 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
     () => null,
   );
   const [live, ready, caps, used, heads, release] = await Promise.all([healthLive, healthReady, platform, usage, projects, readRelease()]);
+  assertOriginalScope();
   let runs: ParameterExecution[] = [];
   let runNote: string | null = null;
   let projectNote: string | null = null;
@@ -555,6 +575,7 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
         return { ok: false as const, runs: [] as ParameterExecution[] };
       }
     }));
+    assertOriginalScope();
     if (settled.some((item) => !item.ok)) runNote = "有的项目暂时没有读出运行";
     runs = settled.flatMap((item) => item.runs).sort((a, b) => Date.parse(b.updatedAt || "0") - Date.parse(a.updatedAt || "0"));
     if (runs.length > CONSOLE_RUN_LIMIT) {
@@ -563,13 +584,17 @@ export async function loadPlatformConsole(): Promise<ConsoleSnapshot> {
     }
   }
   let audits: ConsoleSnapshot["audits"] = "unread";
+  assertOriginalScope();
   try {
     const body = await api.request<{ items?: unknown[] }>("GET", "/workspace/audit");
     audits = (body.items ?? []).flatMap((item) => { const entry = projectAudit(item); return entry ? [entry] : []; });
   } catch (error) {
     audits = error instanceof OrafoApiError && (error.status === 403 || error.code === "forbidden") ? "forbidden" : "unread";
   }
+  const observationPacket = await observations;
+  assertOriginalScope();
   return {
+    observations: observationPacket,
     healthLive: live,
     healthReady: ready,
     release,

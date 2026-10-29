@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -41,12 +42,29 @@ func (s *Store) NeedsSetup(ctx context.Context) (bool, error) {
 	return n == 0, e
 }
 func (s *Store) Setup(ctx context.Context, name, password string) (Session, error) {
+	// Already-configured hosts must not pay bcrypt or open a setup transaction.
+	needs, e := s.NeedsSetup(ctx)
+	if e != nil {
+		return Session{}, e
+	}
+	if !needs {
+		return Session{}, domain.E("already_configured", "已完成账户初始化，请登录")
+	}
 	if len(password) < 10 || len(password) > 72 {
 		return Session{}, domain.E("invalid_argument", "密码需要 10–72 字节")
 	}
 	name = strings.TrimSpace(name)
 	if name == "" || len(name) > 100 {
 		return Session{}, domain.E("invalid_argument", "请输入显示名称")
+	}
+	key := strings.ToLower(name)
+	// Same window as login/invite: count before bcrypt so a burst cannot hash together.
+	allowed, e := s.claimLoginAttempt(ctx, key)
+	if e != nil {
+		return Session{}, e
+	}
+	if !allowed {
+		return Session{}, domain.E("rate_limited", "尝试次数太多，请十五分钟后再试")
 	}
 	hash, e := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if e != nil {
@@ -81,6 +99,9 @@ func (s *Store) Setup(ctx context.Context, name, password string) (Session, erro
 	if e != nil {
 		return Session{}, e
 	}
+	if _, e = tx.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key); e != nil {
+		return Session{}, e
+	}
 	if e = tx.Commit(ctx); e != nil {
 		return Session{}, e
 	}
@@ -96,6 +117,15 @@ func (s *Store) Register(ctx context.Context, name, password string) (Session, e
 	name = strings.TrimSpace(name)
 	if name == "" || len(name) > 100 {
 		return Session{}, domain.E("invalid_argument", "请输入显示名称")
+	}
+	key := strings.ToLower(name)
+	// Share the login/invite attempt window. Count before bcrypt.
+	allowed, e := s.claimLoginAttempt(ctx, key)
+	if e != nil {
+		return Session{}, e
+	}
+	if !allowed {
+		return Session{}, domain.E("rate_limited", "尝试次数太多，请十五分钟后再试")
 	}
 	hash, e := bcrypt.GenerateFromPassword([]byte(password), 12)
 	if e != nil {
@@ -124,6 +154,9 @@ func (s *Store) Register(ctx context.Context, name, password string) (Session, e
 		return Session{}, e
 	}
 	if _, e = tx.Exec(ctx, `INSERT INTO memberships(id,workspace_id,user_id,role) VALUES($1,$2,$3,'owner')`, domain.ID(), wid, uid); e != nil {
+		return Session{}, e
+	}
+	if _, e = tx.Exec(ctx, `DELETE FROM auth_login_failures WHERE name_key=$1`, key); e != nil {
 		return Session{}, e
 	}
 	if e = tx.Commit(ctx); e != nil {
@@ -269,36 +302,52 @@ func (s *Store) TouchSession(ctx context.Context, token string) error {
 	_, e := s.Pool.Exec(ctx, `UPDATE auth_sessions SET expires_at=$2::timestamptz WHERE token_hash=$1 AND expires_at>now() AND expires_at < $2::timestamptz - interval '1 day'`, Hash(token), deadline)
 	return e
 }
-func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string) (domain.Row, error) {
-	if p.Role != "owner" || p.TokenScope == "read" {
-		return nil, domain.E("forbidden", "仅 owner 可以签发 API token")
-	}
+func (s *Store) IssueToken(ctx context.Context, p Principal, name, scope string, clientRequestID ...string) (domain.Row, error) {
 	if scope != "read" && scope != "write" {
 		return nil, domain.E("invalid_argument", "scope 必须为 read 或 write")
 	}
-	token, id := randomToken(), domain.ID()
-	expires := time.Now().Add(30 * 24 * time.Hour)
-	tx, e := s.Pool.Begin(ctx)
+	id, e := managementRequestID(clientRequestID)
+	if e != nil {
+		return nil, e
+	}
+	tx, e := s.ownerTransaction(ctx, p)
 	if e != nil {
 		return nil, e
 	}
 	defer tx.Rollback(ctx)
-	var workspace string
-	if e = tx.QueryRow(ctx, `SELECT id FROM workspaces WHERE id=$1 FOR NO KEY UPDATE`, p.WorkspaceID).Scan(&workspace); e != nil {
-		if errors.Is(e, pgx.ErrNoRows) {
-			return nil, domain.E("not_found", "工作区不存在")
-		}
+	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtextextended($1,812944))`, id); e != nil {
 		return nil, e
 	}
-	if e = ownerInTx(ctx, tx, p); e != nil {
+	var b []byte
+	e = tx.QueryRow(ctx, `SELECT to_jsonb(t)-'token_hash' FROM access_tokens t WHERE id=$1`, id).Scan(&b)
+	if e == nil {
+		row := domain.Row{}
+		if e = json.Unmarshal(b, &row); e != nil {
+			return nil, e
+		}
+		if row["workspace_id"] != p.WorkspaceID || row["user_id"] != p.UserID || row["name"] != name || row["scope"] != scope {
+			return nil, domain.E("conflict", "原请求编号已用于其他密钥参数或范围")
+		}
+		delete(row, "user_id")
+		delete(row, "workspace_id")
+		v := API(row)
+		v["replayed"] = true
+		return v, nil
+	}
+	if !errors.Is(e, pgx.ErrNoRows) {
 		return nil, e
 	}
 	if e = assertTokenSeat(ctx, tx, p.WorkspaceID, scope); e != nil {
 		return nil, e
 	}
-	_, e = tx.Exec(ctx, `INSERT INTO access_tokens(id,user_id,workspace_id,name,token_hash,scope,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7)`, id, p.UserID, p.WorkspaceID, name, Hash(token), scope, expires)
-	if e == nil {
-		e = tx.Commit(ctx)
+	token := randomToken()
+	created := time.Now().UTC().Truncate(time.Microsecond)
+	expires := created.Add(30 * 24 * time.Hour)
+	if _, e = tx.Exec(ctx, `INSERT INTO access_tokens(id,user_id,workspace_id,name,token_hash,scope,expires_at,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`, id, p.UserID, p.WorkspaceID, name, Hash(token), scope, expires, created); e != nil {
+		return nil, e
 	}
-	return domain.Row{"id": id, "token": token, "name": name, "scope": scope, "expiresAt": expires}, e
+	if e = tx.Commit(ctx); e != nil {
+		return nil, e
+	}
+	return domain.Row{"id": id, "token": token, "name": name, "scope": scope, "expiresAt": expires, "createdAt": created, "revokedAt": nil, "replayed": false}, nil
 }

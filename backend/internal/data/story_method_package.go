@@ -56,7 +56,7 @@ func StoryMethodDeliveryProofTx(ctx context.Context, tx pgx.Tx, p Principal, pro
 	if e != nil {
 		return out, e
 	}
-	if domain.String(round, "status") != "approved" {
+	if domain.String(round, "purpose") != "project" || domain.String(round, "status") != "approved" {
 		return out, storyActionConflict("原固定交付尚未获指定作者审核")
 	}
 	// Pin the real full semantic seal command, not a fifty-row recent-history guess.

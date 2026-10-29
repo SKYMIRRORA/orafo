@@ -49,16 +49,21 @@ async function prepare(page: Page): Promise<Requests> {
   await page.route('**/api/v1/**', async route => {
     const req = route.request(), path = new URL(req.url()).pathname;
     if (req.method() !== 'GET') { writes.push(`${req.method()} ${path}`); await route.abort('blockedbyclient'); return; }
+    // This help fixture deliberately exercises local draft retention while
+    // server draft persistence is unavailable; no write fallback is allowed.
+    if (path === '/api/v1/cache/bootstrap') { await route.fulfill({ status: 503, json: { code: 'temporarily_unavailable', message: '隔离帮助夹具：服务端草稿暂不可用' } }); return; }
     const bodies: Record<string, unknown> = {
       '/api/v1/auth/status': { needsSetup: false },
       '/api/v1/auth/session': session,
+      '/api/v1/auth/profile': { userId: session.user.id, loginName: session.user.name, displayName: session.user.name, revision: 0, updatedAt: null },
       '/api/v1/projects/page': { projects: [], hasMore: false },
       '/api/v1/runtime/capabilities': { capabilities: [] },
       '/api/v1/runtime/usage': { caps: { images: null }, used: { images: 0, videoSeconds: 0, speechSeconds: 0, textTokens: 0 }, project: null },
       '/api/v1/messages/unread': { count: 0 },
       '/api/v1/messages': { items: [], unread: 0, truncated: false },
       '/api/v1/runtime/personal/conversations': { conversations: [], nextCursor: null },
-      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [] },
+      '/api/v1/billing': { plans: [], paymentReady: false, balance: 0, subscriptionCredits: 0, topupCredits: 0, subscription: null, orders: [], planIntent: null, planIntentRevision: 0, settledCredits: 0, redemptionConfigured: false },
+      '/api/v1/account/preferences': { revision: 0, appearance: 'dark', watermarkShow: true, watermarkText: 'AI生成', pluginIds: [], pluginsAllDisabled: false, budgetEnabled: false, budgetThreshold: 1000, generation: 'manual' },
       '/api/v1/personal-agent/profile': { name: '小拍', instructions: '', revision: 1 },
     };
     if (Object.hasOwn(bodies, path)) await route.fulfill({ json: bodies[path] });
@@ -86,7 +91,7 @@ async function settle(dialog: Locator) {
 
 async function openFromProfile(page: Page) {
   await page.getByRole('button', { name: '打开个人中心', exact: true }).click();
-  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助', exact: true }).click();
+  await page.getByRole('dialog', { name: '个人中心菜单', exact: true }).getByRole('button', { name: '帮助与反馈', exact: true }).click();
   await settle(help(page));
   await expect(reader(page).getByRole('heading', { level: 1, name: articleById(homeTopic.article).title, exact: true })).toBeAttached();
   const heading = reader(page).getByRole('heading', { name: homeTopic.heading, exact: true });

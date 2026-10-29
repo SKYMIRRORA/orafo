@@ -14,7 +14,7 @@
 
 ## 已取得证据
 
-- [设计合同](../design/asset-search-contract.md)、[七轮生图记录](../design/asset-search-generation-record.json)、[自审及根审](../design/asset-search-review.md)。桌面、390、初始/零结果/覆盖不足/503/409/离线/撤权均先经生图与 Root 亲看。
+- [设计合同](../design/studio/asset-search-contract.md)、[七轮生图记录](../design/studio/asset-search-generation-record.json)、[自审及根审](../design/studio/asset-search-review.md)。桌面、390、初始/零结果/覆盖不足/503/409/离线/撤权均先经生图与 Root 亲看。
 - 7 个模型测试覆盖绝对窗口 Unicode/emoji/CRLF/组合字符、合法重叠区间、不合法范围、同名原件、字面参数和源时间。单次 typecheck 通过。
 - [隔离组件 Chrome 验收](../evidence/asset-search-ui-2026-09-21T11-32-03-046Z/result.json)：11 组状态/生命周期检查。HTTP DTO 明确由脚本拦截，不冒充真实权限事务；真实本地合成 MP4 解码。
 - [100 原件来源夹具](../evidence/asset-search-fixture-2026-09-21T11-20-51-442Z/fixture-allow.json)：普通工程 ZIP 导入，24 图、8 声音、4 视频、64 文字，100 个 SHA 全部不同；2 份明确合成保存转录，无 ASR 请求。种子和导入项目均已归档；2 个方案独立保存转录。

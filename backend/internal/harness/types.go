@@ -46,13 +46,15 @@ func TransitionAllowed(from, to State) bool {
 }
 
 type Scope struct {
-	WorkspaceID     string   `json:"workspaceId"`
-	ProjectID       string   `json:"projectId"`
-	BranchID        string   `json:"branchId,omitempty"`
-	ActorID         string   `json:"actorId"`
-	ObjectIDs       []string `json:"objectIds"`
-	AllowedTools    []string `json:"allowedTools"`
-	AllowGeneration bool     `json:"allowGeneration"`
+	// Only an internal list discriminator; never serialized into execution scope.
+	conversationPersonaID string
+	WorkspaceID           string   `json:"workspaceId"`
+	ProjectID             string   `json:"projectId"`
+	BranchID              string   `json:"branchId,omitempty"`
+	ActorID               string   `json:"actorId"`
+	ObjectIDs             []string `json:"objectIds"`
+	AllowedTools          []string `json:"allowedTools"`
+	AllowGeneration       bool     `json:"allowGeneration"`
 }
 
 func (s Scope) AllowsTool(name string) bool {
@@ -95,6 +97,10 @@ func (b Budget) Validate() error {
 }
 
 type Run struct {
+	ScriptSetter                   *ScriptSetterRunBinding               `json:"scriptSetter,omitempty"`
+	ImageBatch                     *ImageBatchBinding                    `json:"imageBatch,omitempty"`
+	CharacterIdentity              *domain.CharacterIdentityBinding      `json:"characterIdentity,omitempty"`
+	AgentMedia                     *AgentMediaBindingV1                  `json:"agentMedia,omitempty"`
 	CouncilReportID                string                                `json:"councilReportId,omitempty"`
 	CouncilTools                   *CouncilToolsBindingV2                `json:"councilTools,omitempty"`
 	CouncilObservations            []data.CouncilObservationReceipt      `json:"councilObservations,omitempty"`
@@ -106,6 +112,7 @@ type Run struct {
 	CanvasMediaObservations        []CanvasMediaObservationV1            `json:"canvasMediaObservations,omitempty"`
 	CanvasGeneration               *CanvasGenerationBindingV1            `json:"canvasGeneration,omitempty"`
 	SandboxInspection              *SandboxBinding                       `json:"sandboxInspection,omitempty"`
+	WebRead                        *WebReadBindingV1                     `json:"webRead,omitempty"`
 	PersonalAgent                  *PersonalAgentBindingV1               `json:"personalAgent,omitempty"`
 	PersonalImageProposalID        string                                `json:"personalImageProposalId,omitempty"`
 	InterviewMethodProgram         *InterviewMethodSelectionV1           `json:"interviewMethodProgram,omitempty"`

@@ -12,7 +12,7 @@
 .canvas-start-hint { position: absolute; left: 50%; bottom: calc(100% + 52px); display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; color: #c4c4c4; font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1; white-space: nowrap; transform: translateX(-50%); }
 .canvas-start-pointer { position: relative; display: grid; place-items: center; width: 24px; height: 24px; color: #f7f7f7; }
 .canvas-start-pointer::before { position: absolute; top: 1px; left: 1px; width: 15px; height: 15px; border: 1px solid #ffffff73; border-radius: 50%; content: ''; }
-.canvas-start-pointer > svg { position: relative; width: 18px; height: 18px; margin: 4px 0 0 4px; fill: #f7f7f7; stroke: #f7f7f7; }
+.canvas-start-pointer > svg { position: relative; width: 18px; height: 18px; margin: 4px 0 0 4px; fill: none; stroke: currentColor; }
 .canvas-start-entries { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; width: 100%; }
 .canvas-start-entries > button { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-width: 0; height: 56px; padding: 0 16px; border: 1px solid #ffffff2e; border-radius: 12px; background: #303030; color: #f4f4f4; font-family: inherit; font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1; text-align: center; white-space: nowrap; cursor: pointer; }
 .canvas-start-entries > button:hover { border-color: #ffffff52; background: #3a3a3a; color: #fff; }
@@ -183,4 +183,83 @@
 
 @media (pointer: coarse) {
  .workspace-v2.workspace-start.workspace-dialogue .workspace-start-suggestions > button { min-height: 44px; }
+}
+
+/* A clear starting point inside the existing canvas, with the same five actions. */
+.canvas-start.canvas-start-polish .canvas-start-hint {
+ position: static;
+ justify-content: center;
+ margin: 0 0 24px;
+ gap: 12px;
+ color: #a3a3a3;
+ font-size: 14px;
+ line-height: 20px;
+ transform: none;
+}
+.canvas-start.canvas-start-polish .canvas-start-pointer {
+ width: 24px;
+ height: 24px;
+ color: #d4d4d4;
+}
+.canvas-start.canvas-start-polish .canvas-start-entries {
+ grid-template-columns: repeat(5, minmax(0, 1fr));
+ gap: 12px;
+}
+.canvas-start.canvas-start-polish .canvas-start-entries > button {
+ display: flex;
+ flex-direction: column;
+ justify-content: flex-start;
+ align-items: flex-start;
+ gap: 16px;
+ width: 100%;
+ height: auto;
+ min-height: 128px;
+ padding: 16px;
+ border: 1px solid #ffffff1a;
+ border-radius: 16px;
+ background: #1f1f1f;
+ color: #ededed;
+ text-align: left;
+ white-space: normal;
+ transition: background-color 300ms cubic-bezier(.22,1,.36,1), border-color 300ms cubic-bezier(.22,1,.36,1);
+}
+.canvas-start.canvas-start-polish .canvas-start-icon {
+ width: 32px;
+ height: 32px;
+ border: 1px solid #ffffff12;
+ border-radius: 8px;
+ background: #272727;
+}
+.canvas-start.canvas-start-polish .canvas-start-label {
+ display: grid;
+ gap: 4px;
+ min-width: 0;
+ font-size: 14px;
+ line-height: 20px;
+}
+.canvas-start.canvas-start-polish .canvas-start-label small {
+ color: #a3a3a3;
+ font-size: 12px;
+ line-height: 16px;
+}
+.canvas-start.canvas-start-polish .canvas-start-entries > button:hover {
+ border-color: #ffffff38;
+ background: #272727;
+}
+.canvas-start.canvas-start-polish .canvas-start-entries > button:focus-visible {
+ outline: 2px solid var(--canvas-accent, #a8e8d6);
+ outline-offset: 4px;
+}
+.canvas-start.canvas-start-polish .canvas-start-entries > button:last-child {
+ grid-column: auto;
+ justify-self: stretch;
+ width: 100%;
+}
+@container (max-width: 640px) {
+ .canvas-start.canvas-start-polish .canvas-start-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .canvas-start.canvas-start-polish .canvas-start-entries > button { min-height: 96px; gap: 12px; }
+ .canvas-start.canvas-start-polish .canvas-start-entries > button:last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; min-height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .canvas-start.canvas-start-polish .canvas-start-entries > button { transition: none; }
 }

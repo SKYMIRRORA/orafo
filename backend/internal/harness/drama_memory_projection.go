@@ -20,13 +20,33 @@ func dramaMemoryArtifactMetadata(ctx context.Context, q dramaMemoryMetadataQuery
 		return nil, false, false, e
 	}
 	var state struct {
-		MemoryInvalidated    bool `json:"memoryInvalidated"`
-		MemoryPayloadDeleted bool `json:"memoryPayloadDeleted"`
+		MemoryInvalidated       bool `json:"memoryInvalidated"`
+		MemoryPayloadDeleted    bool `json:"memoryPayloadDeleted"`
+		KnowledgeInvalidated    bool `json:"knowledgeInvalidated"`
+		KnowledgePayloadDeleted bool `json:"knowledgePayloadDeleted"`
 	}
 	if e = json.Unmarshal(raw, &state); e != nil {
 		return nil, false, false, e
 	}
-	return map[string]any{"artifactId": artifact, "taskId": task, "generation": generation, "runId": run, "sourceEntityId": target, "memoryInvalidated": state.MemoryInvalidated, "memoryPayloadDeleted": state.MemoryPayloadDeleted}, state.MemoryInvalidated, state.MemoryPayloadDeleted, nil
+	return map[string]any{"artifactId": artifact, "taskId": task, "generation": generation, "runId": run, "sourceEntityId": target, "memoryInvalidated": state.MemoryInvalidated, "memoryPayloadDeleted": state.MemoryPayloadDeleted, "knowledgeInvalidated": state.KnowledgeInvalidated, "knowledgePayloadDeleted": state.KnowledgePayloadDeleted}, state.MemoryInvalidated || state.KnowledgeInvalidated, state.MemoryPayloadDeleted || state.KnowledgePayloadDeleted, nil
+}
+
+func dramaContextResultProjection(result domain.Result, meta map[string]any) any {
+	memoryDeleted, _ := meta["memoryPayloadDeleted"].(bool)
+	knowledgeDeleted, _ := meta["knowledgePayloadDeleted"].(bool)
+	if !memoryDeleted && !knowledgeDeleted {
+		return result
+	}
+	result.Changes = []domain.Change{}
+	var out map[string]any
+	_ = json.Unmarshal(marshal(result), &out)
+	if memoryDeleted {
+		out["memoryPayloadDeleted"] = true
+	}
+	if knowledgeDeleted {
+		out["knowledgePayloadDeleted"] = true
+	}
+	return out
 }
 func dramaMemoryResultProjection(result domain.Result, deleted bool) any {
 	if !deleted {

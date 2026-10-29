@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
@@ -15,22 +15,92 @@ export type NodeConversationHistoryControls = {
  onLoadOlder?: HistoryCallback; onRefresh?: HistoryCallback; legacyAvailable?: boolean; onImportLegacy?: HistoryCallback; importing?: boolean;
  coverage?: 'complete' | 'legacy_partial'; threadsLoading?: boolean; threadsError?: string | null; hasMoreThreads?: boolean;
  onMoreThreads?: HistoryCallback; onRefreshThreads?: HistoryCallback; readOnlyReason?: string | null;
+ searchQuery?: string; resultQuery?: string; onSearchThreads?: (query: string) => void | Promise<void>;
+ searchUnavailableReason?: string | null;
+ exportKey?: string;
+ exportActive?: boolean; exportHostKey?: string;
+ onExport?: (format: 'json' | 'markdown', isCurrent: () => boolean, signal: AbortSignal) => Promise<void>;
+ archiveSupported?:boolean; archivedList?:boolean; resultArchivedList?:boolean;
+ onArchiveFilter?:(archived:boolean)=>void|Promise<void>;
+ threadArchiveStates?:Record<string,{archived:boolean;canChange:boolean}>;
+ archiveSelection?:{threadId:string;archived:boolean;canChange:boolean};
+ archivePending?:{threadId:string;operationId:string;archived:boolean}|null;
+ archiveBusy?:boolean;archiveError?:string|null;archiveNotice?:string|null;
+ onSetThreadArchived?:(threadId:string,archived:boolean,isCurrent:()=>boolean)=>Promise<void>;
+ onRecoverArchive?:(isCurrent:()=>boolean)=>Promise<void>;
 };
 
+function ArchiveThreadAction({history,threadId,archived,canChange,active=true,hostKey='current',compact=false}:{history:NodeConversationHistoryControls;threadId:string;archived:boolean;canChange:boolean;active?:boolean;hostKey?:string;compact?:boolean}){
+ const root=useRef<HTMLButtonElement>(null),generation=useRef(0),binding=useRef({threadId,active,hostKey});
+ if(binding.current.threadId!==threadId||binding.current.active!==active||binding.current.hostKey!==hostKey){binding.current={threadId,active,hostKey};generation.current++;}
+ useEffect(()=>()=>{generation.current++;},[]);
+ if(!history.onSetThreadArchived)return null;
+ const run=async()=>{const epoch=generation.current,current=()=>generation.current===epoch&&binding.current.active&&binding.current.threadId===threadId&&root.current?.isConnected===true;try{await history.onSetThreadArchived!(threadId,!archived,current);}catch{/* current client owns the scoped error; draft and original ID remain */}};
+ return <button ref={root} type="button" className={compact?'workspace-history-archive-action':undefined} aria-label={compact?`${archived?'恢复':'归档'}话题 ${threadId}`:undefined} disabled={!active||!canChange||history.archiveBusy||!!history.archivePending} onClick={()=>{void run();}}>{archived?compact?'恢复':'恢复话题':compact?'归档':'归档话题'}</button>;
+}
+function ArchiveOperationStatus({history,active=true,hostKey='current'}:{history:NodeConversationHistoryControls;active?:boolean;hostKey?:string}){
+ const root=useRef<HTMLDivElement>(null),generation=useRef(0),binding=useRef({active,hostKey});
+ if(binding.current.active!==active||binding.current.hostKey!==hostKey){binding.current={active,hostKey};generation.current++;}
+ useEffect(()=>()=>{generation.current++;},[]);
+ if(!history.archiveSupported&&!history.archivePending)return null;
+ const recover=async()=>{const epoch=generation.current,current=()=>generation.current===epoch&&binding.current.active&&root.current?.isConnected===true;try{await history.onRecoverArchive?.(current);}catch{/* preserve pending; the client supplies a scope-bound explanation */}};
+ return <div ref={root} className="node-conversation-archive-status">
+  {history.archivePending&&<section aria-label="原话题收纳操作"><p>原{history.archivePending.archived?'归档':'恢复'}操作尚待核对，只查询原编号，不会重新发送。</p><p>原编号 {history.archivePending.operationId}</p><button type="button" disabled={!active||history.archiveBusy} onClick={()=>{void recover();}}>查询原收纳操作</button></section>}
+  {history.archiveError&&<p role="alert">{history.archiveError}</p>}{history.archiveNotice&&<p role="status">{history.archiveNotice}</p>}
+ </div>;
+}
+
+const quietDraftStatuses = new Set(['saved', 'local', 'syncing', 'loading', 'disabled']);
+function draftIsQuiet(draft: ConversationDraftStatusProps | undefined) {
+ if (!draft) return true;
+ const { snapshot, server } = draft;
+ if (snapshot.error || snapshot.alternatives.length || snapshot.sourceChanged) return false;
+ if ((snapshot.text || server?.text || '').trim()) return false;
+ if (server?.error || server?.conflict) return false;
+ return !server || quietDraftStatuses.has(server.status);
+}
 export function ConversationRecordControls({ history, onLoadOlder }: { history?: NodeConversationHistoryControls; onLoadOlder?: HistoryCallback }) {
+ const exportRoot=useRef<HTMLDivElement>(null),exportVersion=useRef(0),exportKey=useRef(history?.exportKey);
+ const exportController=useRef<AbortController|null>(null);
+ const active=history?.exportActive!==false,hostKey=history?.exportHostKey??'current-host';
+ const owner=useRef({active,hostKey,epoch:0});
+ if(owner.current.active!==active||owner.current.hostKey!==hostKey)owner.current={active,hostKey,epoch:owner.current.epoch+1};
+ const [exporting,setExporting]=useState<'json'|'markdown'|null>(null),[exportError,setExportError]=useState(''),[exportNotice,setExportNotice]=useState('');
+ exportKey.current=history?.exportKey;
+ useLayoutEffect(()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;setExporting(null);setExportError('');setExportNotice('');},[history?.exportKey,active,hostKey]);
+ useEffect(()=>()=>{exportVersion.current++;exportController.current?.abort();exportController.current=null;},[]);
  if (!history) return null;
+ const quiet = draftIsQuiet(history.draft);
+ const showRefresh = !!history.onRefresh && (!quiet || !!history.error || !!history.olderError || !!history.hasOlder || !!history.readOnlyReason || history.coverage === 'legacy_partial');
+ const idle = quiet && !showRefresh && !history.loading && !history.loadingOlder && !history.error && !history.olderError && !history.hasOlder && !history.readOnlyReason && history.coverage !== 'legacy_partial' && !history.legacyAvailable && !history.onExport && !history.archiveSelection && !history.archivePending && !history.archiveError && !history.archiveNotice;
+ if (idle) return null;
+ const exportMessages=async(format:'json'|'markdown')=>{
+  if(!history.onExport||!history.exportKey||exporting||!active)return;
+  const version=++exportVersion.current,key=history.exportKey,epoch=owner.current.epoch,controller=new AbortController();exportController.current=controller;
+  const current=()=>!controller.signal.aborted&&owner.current.active&&owner.current.epoch===epoch&&version===exportVersion.current&&key===exportKey.current&&exportRoot.current?.isConnected===true;
+  setExporting(format);setExportError('');setExportNotice('');
+  try{await history.onExport(format,current,controller.signal);if(current())setExportNotice('文件已准备，请查看浏览器下载；未发送草稿和媒体原件未包含。');}
+  catch{if(current())setExportError('本次导出未完成，没有生成完整文件。当前对话和草稿保留，请重新核对后再试。');}
+  finally{if(current())setExporting(null);if(exportController.current===controller)exportController.current=null;}
+ };
  const refresh = () => { void Promise.resolve(history.onRefresh?.()).catch(() => undefined); };
- return <div className="node-conversation-record-controls">
-  {history.draft && <ConversationDraftStatus {...history.draft} />}
+ return <div ref={exportRoot} className="node-conversation-record-controls">
+  {history.draft && !quiet && <ConversationDraftStatus {...history.draft} />}
   {history.loading && <p role="status"><LoaderCircle size={13} className="animate-spin" />正在读取原对话…</p>}
   {history.coverage === 'legacy_partial' && <p className="node-conversation-coverage">旧版记录可能不完整，早期缺失内容无法还原。作者未知的记录已单独标明。</p>}
   {history.readOnlyReason && <p role="status">{history.readOnlyReason}</p>}
   {history.error && <p role="alert">{history.error}</p>}
   <div className="node-conversation-record-actions">
    {history.hasOlder && <button type="button" disabled={history.loading || history.loadingOlder} onClick={() => { void Promise.resolve((onLoadOlder ?? history.onLoadOlder)?.()).catch(() => undefined); }}>{history.loadingOlder ? '正在读取更早记录…' : '查看更早记录'}</button>}
-   {history.onRefresh && <button type="button" disabled={history.loading || history.importing} onClick={refresh}>重新读取</button>}
+   {showRefresh && <button type="button" disabled={history.loading || history.importing} onClick={refresh}>重新读取</button>}
    {history.legacyAvailable && history.onImportLegacy && <button type="button" disabled={history.importing || history.loading} onClick={() => { void Promise.resolve(history.onImportLegacy?.()).catch(() => undefined); }}>{history.importing ? '正在保存旧版记录…' : '保存并读取旧版记录'}</button>}
+   {history.onExport&&<><button type="button" disabled={!history.exportKey||history.loading||history.importing||!!exporting} onClick={()=>{void exportMessages('json');}}>{exporting==='json'?'正在核对导出…':'导出消息 JSON'}</button><button type="button" disabled={!history.exportKey||history.loading||history.importing||!!exporting} onClick={()=>{void exportMessages('markdown');}}>{exporting==='markdown'?'正在核对导出…':'导出消息 Markdown'}</button></>}
+   {history.archiveSelection&&<ArchiveThreadAction history={history} {...history.archiveSelection} active={active} hostKey={hostKey}/>}
   </div>
+  {history.archiveSelection&&<p className="node-conversation-export-scope">归档只收起活跃列表，消息与原任务继续保留；运行中的任务不会取消。打开归档只读取，恢复后才可继续发送。</p>}
+  <ArchiveOperationStatus history={history} active={active} hostKey={hostKey}/>
+  {history.onExport&&<p className="node-conversation-export-scope">仅当前话题已保存的消息，文件内含覆盖说明与原任务编号；不含未发草稿、媒体原件及隐藏工具正文。</p>}
+  {exportError&&<p role="alert">{exportError}</p>}{exportNotice&&<p role="status">{exportNotice}</p>}
   {history.olderError && <p role="alert">{history.olderError}</p>}
  </div>;
 }
@@ -74,13 +144,16 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
  const [selectionError, setSelectionError] = useState('');
  const selectionVersion = useRef(0);
  const searchInput = useRef<HTMLInputElement>(null);
+ const listOwner=useRef({open,epoch:0});if(listOwner.current.open!==open)listOwner.current={open,epoch:listOwner.current.epoch+1};
  useEffect(() => {
   if (!open) return;
   const frame = requestAnimationFrame(() => searchInput.current?.focus());
   return () => cancelAnimationFrame(frame);
  }, [open]);
  const search = query.trim().toLocaleLowerCase();
- const matches = entries.filter(entry => !search || entry.title.toLocaleLowerCase().includes(search));
+ const serverSearch = !!history?.onSearchThreads;
+ const matches = (serverSearch ? entries.filter(entry => !history?.resultQuery || !entry.id.startsWith('legacy:')) : entries.filter(entry => !search || entry.title.toLocaleLowerCase().includes(search))).filter(entry=>!history?.resultArchivedList||!entry.id.startsWith('legacy:'));
+ const submitSearch = (value: string) => { if (!history?.searchUnavailableReason) void Promise.resolve(history?.onSearchThreads?.(value)).catch(() => undefined); };
  async function select(entryId: string) {
   const version = ++selectionVersion.current;
   setSelecting(entryId); setSelectionError('');
@@ -88,21 +161,26 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
   catch { if (version === selectionVersion.current) setSelectionError('这次对话未能读取，请重试。'); }
   finally { if (version === selectionVersion.current) setSelecting(null); }
  }
- return <Popover open={open} onOpenChange={value => { selectionVersion.current++; setSelecting(null); setSelectionError(''); setOpen(value); setQuery(''); }}>
+ return <Popover open={open} onOpenChange={value => { selectionVersion.current++; setSelecting(null); setSelectionError(''); setOpen(value); setQuery(serverSearch ? history?.searchQuery ?? '' : ''); if (value && serverSearch) submitSearch(history?.searchQuery ?? ''); }}>
   <PopoverTrigger asChild><button type="button" className="workspace-history-trigger" aria-label="历史对话" title="历史对话"><Clock3 size={16} /></button></PopoverTrigger>
   <PopoverContent className="canvas-surface workspace-history" align="end" sideOffset={10} collisionPadding={12} aria-label="历史对话" onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onKeyDown={event => event.stopPropagation()}>
    <h2>历史对话</h2>
-   <label className="workspace-history-search"><Search size={21} aria-hidden="true" /><input ref={searchInput} data-voice-ignore type="search" aria-label="搜索已载入的对话标题" placeholder="搜索已载入的对话标题" value={query} onChange={event => setQuery(event.target.value)} /></label>
-   <p className="workspace-history-scope">仅筛选已载入的对话标题</p>
+   {history?.onArchiveFilter&&<div role="tablist" aria-label="话题收纳筛选" className="workspace-history-archive-filters"><button type="button" role="tab" aria-selected={!history.archivedList} disabled={!history.archiveSupported} onClick={()=>{void Promise.resolve(history.onArchiveFilter?.(false)).catch(()=>undefined);}}>活跃话题</button><button type="button" role="tab" aria-selected={!!history.archivedList} disabled={!history.archiveSupported} onClick={()=>{void Promise.resolve(history.onArchiveFilter?.(true)).catch(()=>undefined);}}>已归档</button></div>}
+   {history?.onArchiveFilter&&<p className="workspace-history-scope">{history.archivedList!==history.resultArchivedList?`本次筛选尚待读取，下方保留上次${history.resultArchivedList?'归档':'活跃'}列表。`:history.resultArchivedList?'归档列表 · 打开只读取原消息和任务。':'活跃列表 · 归档后可从“已归档”找回。'}</p>}
+   <form className="workspace-history-search" onSubmit={event => { event.preventDefault(); event.stopPropagation(); if (serverSearch) submitSearch(query); }}><Search size={21} aria-hidden="true" /><input ref={searchInput} data-voice-ignore type="search" disabled={!!history?.searchUnavailableReason} aria-label={serverSearch ? '搜索对话全文' : '搜索已载入的对话标题'} placeholder={serverSearch ? '搜索原话与已保存回复' : '搜索已载入的对话标题'} value={query} onChange={event => setQuery(event.target.value)} />{serverSearch && <><button type="submit" disabled={!!selecting || !!history?.searchUnavailableReason}>搜索</button>{(query || history?.searchQuery) && <button type="button" disabled={!!selecting || !!history?.searchUnavailableReason} onClick={() => { setQuery(''); submitSearch(''); }}>清除</button>}</>}</form>
+   <p className="workspace-history-scope">{serverSearch ? history?.searchQuery !== history?.resultQuery ? history?.threadsLoading ? '正在核对新的搜索条件，下方暂保留上次列表。' : '本次搜索未完成，下方保留上次列表。' : history?.resultQuery ? `当前全文搜索：${history.resultQuery} · 仅服务端本人可读历史` : '搜索服务端本人可读历史的原话和已保存回复，最多 200 字。' : '仅筛选已载入的对话标题'}</p>
+   {serverSearch && entries.some(entry => entry.id.startsWith('legacy:')) && <p className="workspace-history-scope">未保存的本机旧记录不计入全文结果；清除关键词后可保存，再明确搜索。</p>}
    {history?.threadsLoading && <p className="workspace-history-feedback" role="status">正在读取对话列表…</p>}
    {(selectionError || history?.threadsError) && <p className="workspace-history-feedback" role="alert">{selectionError || history?.threadsError}</p>}
+   {history?.searchUnavailableReason && <p className="workspace-history-feedback" role="alert">{history.searchUnavailableReason}</p>}
    <div className="workspace-history-list" role="list" aria-label="对话列表">
     {matches.map(entry => <div role="listitem" key={entry.id}><button type="button" className="workspace-history-item" aria-current={entry.id === activeId ? 'true' : undefined} disabled={!!selecting || blockedCardIds.includes(entry.cardId)} title={blockedCardIds.includes(entry.cardId) ? '这个节点正在回复，完成后可切换对话' : entry.title} onClick={() => { void select(entry.id); }}>
      <span className="workspace-history-name"><span>{entry.title}</span>{entry.cardId === scriptId && <small>剧本</small>}</span>
      {entry.updatedAt && <time dateTime={new Date(entry.updatedAt).toISOString()} title={new Date(entry.updatedAt).toLocaleString('zh-CN')}>{new Date(entry.updatedAt).getMonth() + 1}/{new Date(entry.updatedAt).getDate()}</time>}
-    </button></div>)}
-    {matches.length === 0 && !history?.threadsLoading && !history?.threadsError && <p className="workspace-history-empty" role="status">{search ? '已载入的标题中没有找到相关对话' : '还没有历史对话，聊几句就会留在这里'}</p>}
+    </button>{history?.threadArchiveStates?.[entry.id]&&<ArchiveThreadAction history={history} threadId={entry.id} {...history.threadArchiveStates[entry.id]} active={open&&history.archivedList===history.resultArchivedList} hostKey={String(listOwner.current.epoch)} compact/>}</div>)}
+    {matches.length === 0 && !history?.threadsLoading && !history?.threadsError && !history?.searchUnavailableReason && <p className="workspace-history-empty" role="status">{serverSearch ? history?.resultQuery ? '可读历史中没有找到匹配文字' : '还没有历史对话，聊几句就会留在这里' : search ? '已载入的标题中没有找到相关对话' : '还没有历史对话，聊几句就会留在这里'}</p>}
    </div>
+   {history&&<ArchiveOperationStatus history={history} active={open} hostKey={String(listOwner.current.epoch)}/>}
    {history && <div className="workspace-history-footer">{history.hasMoreThreads && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve(history.onMoreThreads?.()).catch(() => undefined); }}>{history.threadsLoading ? '正在读取…' : '加载更多对话'}</button>}{(history.onRefreshThreads || history.onRefresh) && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve((history.onRefreshThreads ?? history.onRefresh)?.()).catch(() => undefined); }}>重新读取列表</button>}</div>}
   </PopoverContent>
  </Popover>;

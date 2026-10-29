@@ -66,6 +66,11 @@ func (a *Activities) ProductionChildFailed(ctx context.Context, in ProductionDis
 
 func (a *Activities) ProductionReconcile(ctx context.Context, in ProductionTickInput) (ProductionTick, error) {
 	out := ProductionTick{Dispatch: []ProductionDispatch{}}
+	// Stop collection calls original child controls without a coordinator lock.
+	// Admission itself is fenced inside each child's local transaction.
+	if e := a.reconcileCollaborationChildStops(ctx, in.PlanID); e != nil {
+		return out, e
+	}
 	tx, e := a.Repo.Pool.Begin(ctx)
 	if e != nil {
 		return out, e
@@ -445,7 +450,9 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 		}
 	}
 	var fresh ProductionFrozen
-	if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
+	if specialized, handled, err := professionalTaskFrozenTx(ctx, tx, p, t); handled {
+		fresh, e = specialized, err
+	} else if p.DomainProfile != nil && p.DomainProfile.Kind == "drama-agents-v1" {
 		fresh, e = freezeProduction(ctx, tx, p.Scope, t.Spec)
 	} else {
 		fresh, e = a.Repo.freezeProduction(ctx, tx, p.Scope, t.Spec)
@@ -461,10 +468,14 @@ func (a *Activities) settleProduction(ctx context.Context, t ProductionTask, art
 		if deleted {
 			artifact.Report = metadata
 			artifact.Refs = nil
-			artifact.Checks = []string{"MEMORY_FORGOTTEN"}
+			code := "KNOWLEDGE_PAYLOAD_DELETED"
+			if memoryDeleted, _ := metadata["memoryPayloadDeleted"].(bool); memoryDeleted {
+				code = "MEMORY_FORGOTTEN"
+			}
+			artifact.Checks = []string{code}
 			artifact.ContractPassed = false
 			artifact.Disposition = "retained_previous_direction"
-			reason = "MEMORY_FORGOTTEN: 原制作记忆已遗忘，仅保留操作身份与费用回执"
+			reason = code + ": 原上下文已撤回，仅保留操作身份与费用回执"
 		}
 	}
 	if e = insertProductionArtifact(ctx, tx, t, artifact); e != nil {

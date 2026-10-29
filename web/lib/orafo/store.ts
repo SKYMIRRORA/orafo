@@ -11,12 +11,15 @@ import { assetUrl, snapshotToProject, TAG } from "./mapping";
 import { ProjectProduction } from "./production";
 import { createProjectRow as remoteCreateProjectRow, duplicateProjectRemote as remoteDuplicateProject, getSnapshot as remoteSnapshot, listProjectRows as remoteListProjects, sendCommand as remoteCommand, sendLeasedCommand as remoteLeasedCommand, stillFrameCommands, uploadAsset as remoteUpload } from "./projects";
 import { cancelRun, createImageRun, getRun, listRuns, resumeRun } from "./runtime";
+import { createImageBatch, getImageBatch } from './runtime-image-batch';
 import { applyResult, ProjectSync } from "./sync";
+import { ProjectEditDraftJournal } from "./project-edit-draft";
 import { OrafoApiError } from "./http";
 import { withoutImportedLaunchIntent } from "./project-import-safety";
 import { creationSkillFingerprint } from "./creation-skills";
 import type { CaptionRow, ClipRow, Session, Snapshot } from "./types";
 import { getSessionScope, onSessionScope, sessionIdentity, sessionScopeMatches } from './session-scope';
+import { TimelineCommandJournal } from "./timeline-command-journal";
 
 export type NewProjectInput = Parameters<typeof createProject>[0];
 
@@ -217,9 +220,10 @@ function timelineInput(snapshot: Snapshot) {
     media,
     materials: snapshot.takes.flatMap(take => {
       const asset = assets.get(take.assetId);
-      if (!take.selected || take.status === "rejected" || !asset?.mimeType || !/^(image|video|audio)\//.test(asset.mimeType)) return [];
+      if (take.status === "rejected" || !asset?.mimeType || !/^(image|video|audio)\//.test(asset.mimeType)) return [];
       const entity = snapshot.entities.find(item => item.id === take.entityId);
-      return [{ takeId: take.id, entityId: take.entityId, mimeType: asset.mimeType, durationMs: asset.durationMs, title: entity?.title || asset.name || "已采用素材" }];
+      if (!entity) return [];
+      return [{ takeId: take.id, entityId: take.entityId, assetId: asset.id, selected: take.selected, mimeType: asset.mimeType, durationMs: asset.durationMs, title: entity.title || asset.name || "制作素材", ...(typeof take.provenance?.runId === "string" ? { sourceRunId: take.provenance.runId } : {}) }];
     }),
   };
 }
@@ -240,6 +244,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
   const syncs = new Map<string, ProjectSync>();
   const snapshots = new Map<string, Snapshot>();
   const productions = new Map<string, ProjectProduction>();
+  const timelineJournals = new Map<string, TimelineCommandJournal>();
   const saveFailures = new WeakMap<ProjectSync, number>();
   const markSaveFailure = (sync: ProjectSync) => saveFailures.set(sync, (saveFailures.get(sync) ?? 0) + 1);
   const remember = (id: string, snapshot: Snapshot) => {
@@ -268,8 +273,9 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     release(id);
     const sync: ProjectSync = new ProjectSync({
       initial: mapped,
-      transport: async (command, index) => {
-        try { return await sendCommand(deps.session, index, command); }
+      editJournal: new ProjectEditDraftJournal({ workspaceId: deps.session.workspace.id, userId: deps.session.user.id, projectId: id, branchId: mapped.index.branchId }),
+      transport: async (command, index, assertViewCurrent) => {
+        try { return await (assertViewCurrent ? sendCommand(deps.session, index, command, assertViewCurrent) : sendCommand(deps.session, index, command)); }
         catch (error) {
           // ProjectSync retains edits after an authentication refusal without
           // calling onError. A save receipt must not treat that as an ACK.
@@ -278,7 +284,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
         }
       },
       fetchSnapshot: () => getSnapshot(id),
-      onRemote: (project) => { if (!disposed && sessionScopeMatches(deps.session)) deps.onRemote(scopedChats(project)); },
+      onRemote: (project) => { if (!disposed && syncs.get(id) === sync && sessionScopeMatches(deps.session)) deps.onRemote(scopedChats(project)); },
       onSnapshot: (next) => {
         if (syncs.get(id) === sync) remember(id, next);
       },
@@ -286,7 +292,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     });
     syncs.set(id, sync);
     remember(id, snapshot);
-    return scopedChats(mapped.project);
+    return scopedChats(sync.project);
   };
   const syncOf = (id: string) => {
     assertCurrent();
@@ -327,6 +333,7 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
 
   async function save(projectId: string, options?: { retryRefusedEdits?: boolean }): Promise<Project> {
     const sync = syncOf(projectId), failuresBefore = saveFailures.get(sync) ?? 0;
+    if (sync.editRecovery?.kind === "recovered" || sync.editRecovery?.kind === "conflict") throw new Error("请核对本机恢复稿，并明确选择保存恢复稿。");
     try {
       if (options?.retryRefusedEdits) {
         await sync.retryRefusedEdits();
@@ -389,25 +396,30 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     return out.filter((project): project is Project => project !== null);
   }
 
-  async function build(seed: Project, kind: string, shape: (template: ReturnType<typeof snapshotToProject>) => Project) {
-    const row = await createProjectRow({ name: seed.title, kind, description: seed.prompt });
+  async function build(seed: Project, kind: string, shape: (template: ReturnType<typeof snapshotToProject>) => Project, operationId?: string, isCurrent?: () => boolean) {
+    const assertCurrent = () => { if (isCurrent && !isCurrent()) throw new Error('已离开原 Skill，创建标识已保留，没有继续准备。'); };
+    assertCurrent();
+    const row = await createProjectRow({ name: seed.title, kind, description: seed.prompt }, operationId ? { operationId, actorId: deps.session.user.id, workspaceId: deps.session.workspace.id } : undefined);
+    assertCurrent();
     const template = snapshotToProject(await getSnapshot(row.id));
+    assertCurrent();
     const desired = shape(template);
     try {
       for (const command of planCommands(template.project, desired, template.index)) {
+        assertCurrent();
         applyResult(template.index, command, await sendCommand(deps.session, template.index, command));
       }
     } catch (error) {
       const index = template.index;
-      await sendCommand(deps.session, index, { type: "project.archive", payload: { archived: true }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false }).catch(() => undefined);
+      if (!isCurrent || isCurrent()) await sendCommand(deps.session, index, { type: "project.archive", payload: { archived: true }, entityIds: [], expected: { [index.projectId]: index.projectRevision }, refetchAfter: false }).catch(() => undefined);
       throw error;
     }
     return load(row.id);
   }
 
-  function create(input: NewProjectInput): Promise<Project> {
+  function create(input: NewProjectInput, operationId?: string, isCurrent?: () => boolean): Promise<Project> {
     const seed = seedWithUuids(createProject(input));
-    return build(seed, input.blank ? "blank" : GO_KIND[input.kind], (template) => desiredFrom(template.project, template.index, seed, input));
+    return build(seed, input.blank ? "blank" : GO_KIND[input.kind], (template) => desiredFrom(template.project, template.index, seed, input), operationId, isCurrent);
   }
 
   function importProject(project: Project): Promise<Project> {
@@ -415,10 +427,14 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     return build(seed, "blank", (template) => ({ ...seed, id: template.project.id, favorite: false }));
   }
 
-  async function sendTimeline(index: Parameters<typeof sendLeasedCommand>[1], commands: PlannedCommand[]) {
+  async function sendTimeline(index: Parameters<typeof sendLeasedCommand>[1], commands: PlannedCommand[], isCurrent: () => boolean = () => true) {
+    const key = `${index.projectId}:${index.branchId}`;
+    let journal = timelineJournals.get(key);
+    if (!journal) { journal = new TimelineCommandJournal({ workspaceId: deps.session.workspace.id, actorId: deps.session.user.id, projectId: index.projectId, branchId: index.branchId }); timelineJournals.set(key, journal); }
+    const current = () => !disposed && isCurrent() && snapshots.get(index.projectId)?.project.branchId === index.branchId;
     let pending = commands.slice();
     for (let cursor = 0; cursor < pending.length; cursor += 1) {
-      const result = await sendLeasedCommand(deps.session, index, pending[cursor]);
+      const result = await journal.execute(index, pending[cursor], current);
       const revisions = result.revisions ?? {};
       pending = pending.map((command, commandIndex) => {
         if (commandIndex <= cursor) return command;
@@ -440,6 +456,11 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     list,
     load,
     openImported,
+    editRecovery(projectId: string) { return syncOf(projectId).editRecovery; },
+    async selectRecoveredDraft(projectId: string, revision: string) { return scopedChats(await syncOf(projectId).selectRecoveredDraft(revision)); },
+    async saveRecoveredEdits(projectId: string, options?: { expectedServerVersion?: string }) { return scopedChats(await syncOf(projectId).saveRecoveredEdits(options)); },
+    async viewServerVersion(projectId: string) { return scopedChats(await syncOf(projectId).viewServerVersion()); },
+    viewRecoveredEdits(projectId: string) { return scopedChats(syncOf(projectId).viewRecoveredEdits()); },
     create,
     importProject,
     update(project: Project) {
@@ -499,19 +520,23 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
     production(projectId: string) {
       let production = productions.get(projectId);
       if (!production) {
-        production = new ProjectProduction({ projectId, branchId: syncOf(projectId).index.branchId, journalOwner: { userId: deps.session.user.id, workspaceId: deps.session.workspace.id }, api: { createImageRun, getRun, listRuns, cancelRun, resumeRun }, refresh: () => refresh(projectId), ensure: (cardId) => ensureCard(projectId, cardId) });
+        production = new ProjectProduction({ projectId, branchId: syncOf(projectId).index.branchId, journalOwner: { userId: deps.session.user.id, workspaceId: deps.session.workspace.id }, api: { createImageRun, createImageBatch, getImageBatch, getRun, listRuns, cancelRun, resumeRun }, refresh: () => refresh(projectId), ensure: (cardId) => ensureCard(projectId, cardId) });
         const latest = snapshots.get(projectId);
         if (latest) production.setSnapshot(latest);
         productions.set(projectId, production);
       }
       return production;
     },
-    async uploadToCard(projectId: string, cardId: string, file: File) {
+    async uploadToCard(projectId: string, cardId: string, file: File, assertCurrent?: () => void) {
+      assertCurrent?.();
       const sync = syncOf(projectId);
-      await sync.ensureEntity(cardId);
-      const { asset, take } = await uploadAsset(projectId, { branchId: sync.index.branchId, entityId: cardId, file, name: file.name });
+      await sync.ensureEntity(cardId, assertCurrent);
+      assertCurrent?.();
+      const { asset, take } = await uploadAsset(projectId, { branchId: sync.index.branchId, entityId: cardId, file, name: file.name, ...(assertCurrent ? { assertCurrent } : {}) });
+      assertCurrent?.();
       if (!take) throw new Error("上传完成但没有生成候选");
       await sync.refresh();
+      assertCurrent?.();
       return { takeId: take.id, url: assetUrl(asset.id) };
     },
     async uploadMask(projectId: string, sourceAssetId: string, file: File) {
@@ -656,23 +681,26 @@ export function createStore(deps: { session: Session; namespace?: string; onRemo
       // clips the author deliberately removed. Assembly is an explicit action.
       return presentFilmTimeline(timelineInput(source));
     },
-    async assembleFilm(projectId: string) {
+    async assembleFilm(projectId: string, isCurrent: () => boolean = () => true) {
       const sync = syncOf(projectId);
       await sync.flush();
+      if (!isCurrent() || disposed) throw new Error("已离开原剪辑，没有继续组接。");
       await refresh(projectId);
+      if (!isCurrent() || disposed) throw new Error("已离开原剪辑，没有继续组接。");
       let snapshot = snapshots.get(projectId);
       if (!snapshot) return null;
       const planned = filmAssemblyCommands(timelineInput(snapshot));
       if (!planned) return null;
-      if (planned.length) await sendTimeline(sync.index, planned);
+      if (planned.length) await sendTimeline(sync.index, planned, isCurrent);
       await refresh(projectId);
       snapshot = snapshots.get(projectId);
       return snapshot ? presentFilmTimeline(timelineInput(snapshot)) : null;
     },
-    async editFilm(projectId: string, commands: PlannedCommand[]) {
+    async editFilm(projectId: string, commands: PlannedCommand[], isCurrent: () => boolean = () => true) {
       const sync = syncOf(projectId);
       await sync.flush();
-      if (commands.length) await sendTimeline(sync.index, commands);
+      if (!isCurrent() || disposed) throw new Error("已离开原剪辑，没有继续提交。");
+      if (commands.length) await sendTimeline(sync.index, commands, isCurrent);
       await refresh(projectId);
       const snapshot = snapshots.get(projectId);
       return snapshot ? presentFilmTimeline(timelineInput(snapshot)) : null;

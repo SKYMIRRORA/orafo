@@ -117,6 +117,7 @@ type Channel struct {
 	AllowHTTP               bool
 }
 type Gateway struct {
+	modelMetadata                                      []ModelMetadata
 	ASR, Dictation                                     Channel
 	Text, Image                                        Channel
 	Speech, Video                                      Channel
@@ -139,12 +140,15 @@ type Gateway struct {
 	ImageEditAllowHTTP                                 bool
 	ImageProtocol                                      string
 	QwenImage, LocalImage                              Channel
+	Decision                                           Channel
+	DecisionProvider                                   string
 }
 
 func gatewayFromEnv() *Gateway {
 	g := configureMedia(&Gateway{Text: Channel{Endpoint: os.Getenv("ORAFO_TEXT_ENDPOINT"), Model: os.Getenv("ORAFO_TEXT_MODEL"), APIKey: os.Getenv("ORAFO_TEXT_API_KEY"), AllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}, Image: Channel{Endpoint: os.Getenv("ORAFO_IMAGE_ENDPOINT"), Model: os.Getenv("ORAFO_IMAGE_MODEL"), APIKey: os.Getenv("ORAFO_IMAGE_API_KEY"), AllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true"}, Client: &http.Client{Timeout: 180 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("provider redirects are disabled") }}, ImageResponseFormat: os.Getenv("ORAFO_IMAGE_RESPONSE_FORMAT"), TextTokenParameter: os.Getenv("ORAFO_TEXT_TOKEN_PARAMETER"), TextThinking: os.Getenv("ORAFO_TEXT_THINKING"), ImageEditEndpoint: os.Getenv("ORAFO_IMAGE_EDIT_ENDPOINT"), ImageEditAllowHTTP: os.Getenv("ORAFO_ALLOW_HTTP_PROVIDER") == "true", ImageEditProtocol: os.Getenv("ORAFO_IMAGE_EDIT_PROTOCOL"), ImageEditModel: os.Getenv("ORAFO_IMAGE_EDIT_MODEL"), ImageEditAPIKey: os.Getenv("ORAFO_IMAGE_EDIT_API_KEY"), ImageProtocol: os.Getenv("ORAFO_IMAGE_PROTOCOL")})
 	g.QwenImage = qwenImageFromEnv()
 	g.LocalImage = localImageFromEnv()
+	g.Decision, g.DecisionProvider = decisionFromEnv()
 	return g
 }
 func channelValid(c Channel) bool {
@@ -182,6 +186,9 @@ func (g *Gateway) Capabilities() []Capability {
 	result = append(result, g.imageReferenceCapability())
 	result = append(result, g.transcriptionCapability())
 	result = append(result, g.dictationCapability())
+	result = append(result, g.decisionCapability())
+	result = append(result, g.decisionChooseCapability())
+	result = append(result, g.decisionScoreCapability())
 	result = append(result, g.visionCapability())
 	result = append(result, g.namedImageCapabilities()...)
 	for _, id := range []string{"music.generate"} {

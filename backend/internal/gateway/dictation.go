@@ -26,7 +26,8 @@ type DictationInput struct {
 }
 
 func qwenDictationModel(model string) bool {
-	if model == "qwen3-asr-flash" {
+	switch model {
+	case "qwen3-asr-flash", "qwen-audio-3.0-asr-flash":
 		return true
 	}
 	rest, ok := strings.CutPrefix(model, "qwen3-asr-flash-")
@@ -49,7 +50,9 @@ func qwenDictationModel(model string) bool {
 }
 
 func (g *Gateway) dictationCapability() Capability {
-	c := Capability{ID: "audio.dictate", Modality: "dictation", Model: g.Dictation.Model, Available: channelValid(g.Dictation) && qwenDictationModel(g.Dictation.Model), MaxOutputs: 1, Verification: "adapter_implemented_live_unverified", Cancellation: "local_only_remote_outcome_may_be_unknown", Controls: []string{"audio"}}
+	model := g.Dictation.Model
+	available := channelValid(g.Dictation) && qwenDictationModel(model)
+	c := Capability{ID: "audio.dictate", Modality: "dictation", Model: model, Available: available, MaxOutputs: 1, Verification: "adapter_implemented_live_unverified", Cancellation: "local_only_remote_outcome_may_be_unknown", Controls: []string{"audio"}}
 	if !c.Available {
 		c.Reason = "Configure DashScope Qwen ASR through ORAFO_TTS_* or ORAFO_DICTATION_*."
 	}

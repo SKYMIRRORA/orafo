@@ -1,0 +1,29 @@
+[
+  {
+    "file": "26-compact-twinarc.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1167854,
+    "sha256": "5ab09ace8c7b421e73fc00fc0f3da0a33bed86f16ceabfb382cea20cfd39f901"
+  },
+  {
+    "file": "27-unfurling-twinarc.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1082912,
+    "sha256": "836236431b4e643fb4f14678a48fe5e8fd4c2edb1a69e279fc3a91aa48cb3ad0"
+  },
+  {
+    "file": "28-starlight-counter.png",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1148995,
+    "sha256": "2202ca50268da913d309f48508415f62de03d356d1fcb7e932dcc88e7435f3cc"
+  }
+]

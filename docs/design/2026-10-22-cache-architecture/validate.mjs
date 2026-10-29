@@ -44,7 +44,12 @@ const catalog=JSON.parse(fs.readFileSync(path.join(root,'docs/design/feature-det
 unique(spec.operations);
 for(const row of spec.operations){
   const item=catalog.items.find(item=>item.id===row.id);assert.ok(item,`unregistered operation ${row.id}`);
-  assert.equal(row.progress,'只定规则');assert.equal(item.progress,row.progress);assert.equal(item.title,row.title);
+  // The specification is the original design snapshot. Later catalog progress
+  // belongs to the current authoritative ledger and must not be forced back to
+  // design-only to make this structural check pass. Scenarios stay NOT-RUN.
+  assert.equal(row.progress,'只定规则');
+  assert.ok(['只定规则','库里有','有边界','能走'].includes(item.progress),`invalid current progress ${row.id}`);
+  assert.equal(item.title,row.title);
   assert.equal(item.source.path,row.source.path);assert.equal(item.source.anchor,row.source.anchor);
 }
 const delivery=fs.readFileSync(path.join(dir,'04-delivery.md'),'utf8');

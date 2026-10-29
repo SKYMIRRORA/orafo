@@ -108,7 +108,7 @@ func (r *Repository) dramaCandidateReviewsTx(ctx context.Context, tx pgx.Tx, p P
 			return nil, nil, err
 		}
 		var b DramaTaskBinding
-		if json.Unmarshal(raw, &b) != nil || b.RoleID != "script_reviewer" {
+		if json.Unmarshal(raw, &b) != nil || b.RoleID != "script_reviewer" || (b.TaskType != "script.audit" && b.TaskType != "script.recheck") {
 			continue
 		}
 		var report struct {
@@ -158,8 +158,19 @@ func (r *Repository) dramaCandidateReviewsTx(ctx context.Context, tx pgx.Tx, p P
 			}
 		}
 		if b.TaskType == "script.recheck" && current && sourceCurrent && complete && a.ContractPassed && (a.Disposition == "delivered" || a.Disposition == "accepted") && validateDramaEvidence(b, payload, receipts) == nil && validateDramaRecheckResolution(b, payload, receipts) == nil {
-			v.Eligible = true
-			v.Reason = "原返工问题已由此候选的独立复验逐项通过，等待人工采用"
+			// A reviewer may have explicitly selected additional knowledge which
+			// the writer never used. Natural expiry does not mutate stored flags;
+			// recheck this reviewer's own original refs before offering adoption.
+			blocked, err := dramaKnowledgeCandidateBlockerTx(ctx, tx, map[string]any{"taskId": a.TaskID, "generation": a.Generation, "runId": a.RunID})
+			if err != nil {
+				return nil, nil, err
+			}
+			if blocked {
+				v.Reason = "此独立复验引用的知识或模型输入许可已失效，需重新核对；原候选及其他复验状态保留"
+			} else {
+				v.Eligible = true
+				v.Reason = "原返工问题已由此候选的独立复验逐项通过，等待人工采用"
+			}
 		}
 		out = append(out, v)
 	}
@@ -193,11 +204,15 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			var b DramaTaskBinding
 			var report struct {
 				Payload struct {
-					ReviewedRefID string `json:"reviewedRefId"`
+					ReviewedRefID   string                       `json:"reviewedRefId"`
+					CandidateReview *professionalCandidateReview `json:"candidateReview"`
 				} `json:"payload"`
 			}
 			_ = json.Unmarshal(binding, &b)
 			_ = json.Unmarshal(reportRaw, &report)
+			if b.TaskType == professionalReviewerTask && report.Payload.CandidateReview != nil {
+				report.Payload.ReviewedRefID = report.Payload.CandidateReview.ReviewedRefID
+			}
 			targetRef := ""
 			for _, res := range b.Resources {
 				if res.InputRefID == report.Payload.ReviewedRefID && (res.Kind == "candidate_script" || res.Kind == "production_artifact") {
@@ -238,6 +253,10 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 		var method, planID string
 		err = s.Repo.Pool.QueryRow(r.Context(), `SELECT c.method,c.receipt,c.plan_id FROM drama_agent_commands c JOIN production_plans p ON p.id=c.plan_id WHERE c.command_id=$1 AND c.actor_id=$2 AND p.workspace_id=$3 AND p.project_id=$4 AND p.branch_id=$5`, chi.URLParam(r, "commandID"), scope.ActorID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&method, &receipt, &planID)
 		if err != nil {
+			writeDramaError(w, err)
+			return
+		}
+		if err = s.authorizeProfessionalPlanHTTP(r, planID); err != nil {
 			writeDramaError(w, err)
 			return
 		}
@@ -284,7 +303,7 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			if adoption != nil {
 				adoption.Result.Changes = []domain.Change{}
 			}
-			writeJSON(w, 200, map[string]any{"candidate": meta, "reviews": []any{}, "findingIds": []string{}, "adoption": adoption, "memoryPayloadDeleted": true})
+			writeJSON(w, 200, map[string]any{"candidate": meta, "reviews": []any{}, "findingIds": []string{}, "adoption": adoption, "memoryPayloadDeleted": meta["memoryPayloadDeleted"], "knowledgePayloadDeleted": meta["knowledgePayloadDeleted"]})
 			return
 		}
 		candidate, err := s.Repo.MaterializeDramaCandidateTx(r.Context(), tx, p, chi.URLParam(r, "artifactID"))
@@ -305,11 +324,18 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 		}
 		var candidateProjection map[string]any
 		_ = json.Unmarshal(marshal(candidate), &candidateProjection)
-		candidateProjection["memoryInvalidated"] = memoryInvalidated
-		if memoryInvalidated {
+		knowledgeBlocked, err := dramaKnowledgeCandidateBlockerTx(r.Context(), tx, meta)
+		if err != nil {
+			writeDramaError(w, err)
+			return
+		}
+		candidateProjection["memoryInvalidated"] = meta["memoryInvalidated"]
+		candidateProjection["knowledgeInvalidated"] = meta["knowledgeInvalidated"]
+		candidateProjection["knowledgeSourceUnavailable"] = knowledgeBlocked
+		if memoryInvalidated || knowledgeBlocked {
 			for i := range reviews {
 				reviews[i].Eligible = false
-				reviews[i].Reason = "制作记忆已变化，旧检索失效"
+				reviews[i].Reason = "原任务引用的制作记忆或知识已变化，旧上下文失效"
 			}
 		}
 		writeJSON(w, 200, map[string]any{"candidate": candidateProjection, "reviews": reviews, "findingIds": findings, "adoption": adoption})
@@ -334,12 +360,12 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			writeDramaAdoptionError(w, err)
 			return
 		}
-		_, _, deleted, readErr := dramaMemoryArtifactMetadata(r.Context(), s.Repo.Pool, p.ID, chi.URLParam(r, "artifactID"))
+		meta, _, _, readErr := dramaMemoryArtifactMetadata(r.Context(), s.Repo.Pool, p.ID, chi.URLParam(r, "artifactID"))
 		if readErr != nil {
 			writeDramaError(w, readErr)
 			return
 		}
-		writeJSON(w, 200, dramaMemoryResultProjection(result, deleted))
+		writeJSON(w, 200, dramaContextResultProjection(result, meta))
 	})
 	r.Get("/plans/{planID}/candidates/{artifactID}/adoptions/{commandID}", func(w http.ResponseWriter, r *http.Request) {
 		p, _, err := s.dramaHTTPPlan(r)
@@ -356,12 +382,12 @@ func (s *Service) dramaCandidateRoutes(r chi.Router) {
 			writeDramaAdoptionError(w, err)
 			return
 		}
-		_, _, deleted, readErr := dramaMemoryArtifactMetadata(r.Context(), s.Repo.Pool, p.ID, chi.URLParam(r, "artifactID"))
+		meta, _, _, readErr := dramaMemoryArtifactMetadata(r.Context(), s.Repo.Pool, p.ID, chi.URLParam(r, "artifactID"))
 		if readErr != nil {
 			writeDramaError(w, readErr)
 			return
 		}
-		writeJSON(w, 200, dramaMemoryResultProjection(result, deleted))
+		writeJSON(w, 200, dramaContextResultProjection(result, meta))
 	})
 }
 

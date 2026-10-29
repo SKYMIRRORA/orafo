@@ -240,9 +240,9 @@ func TestInterviewCoverActualCanvasOriginalProductionConcurrentAdmissionAndIndep
 	if e != nil {
 		t.Fatal(e)
 	}
-	child := *f
+	child := &promptFixture{a: f.a, s: f.s, p: f.p, project: f.project, scope: f.scope, svc: f.svc}
 	child.scope.BranchID = plan.ProgramBranchID
-	edit.EditLeases = storyEditLeaseProofs(t, &child, edit.CommandID, needs.Required)
+	edit.EditLeases = storyEditLeaseProofs(t, child, edit.CommandID, needs.Required)
 	if _, e = f.s.Execute(ctx, f.p, edit); e != nil {
 		t.Fatal("original saved design edit", e)
 	}

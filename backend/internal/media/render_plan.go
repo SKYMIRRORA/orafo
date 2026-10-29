@@ -275,7 +275,11 @@ func renderV2(ctx context.Context, p domain.RenderPlan, resolve PlanResolver, ou
 			return report, domain.E("render_preview_budget", "预览字体和临时文件超过预留预算")
 		}
 	}
-	args = append(args, "-filter_complex_script", "filter.txt")
+	filterFileArgs, filterFileErr := ffmpegFilterFileArgs(ctx, "filter.txt")
+	if filterFileErr != nil {
+		return report, filterFileErr
+	}
+	args = append(args, filterFileArgs...)
 	if !audioOnly {
 		args = append(args, "-map", "[vout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "25")
 	}

@@ -1,0 +1,42 @@
+body{background:#171717}
+.icon-review.workspace-v2::before{display:none}
+.icon-review.workspace-v2{position:static;display:block;width:100%;height:auto;min-height:100vh;overflow:visible;padding:64px max(24px,calc((100vw - 1120px)/2));color:#ededed;background:#171717;font-family:"PingFang SC","Microsoft YaHei UI",sans-serif;letter-spacing:0}
+.review-heading>p{font-size:13px;color:#999}
+.review-heading h1{font-size:32px;line-height:1.4;font-weight:400;margin:18px 0 12px}
+.review-heading>p:nth-of-type(2){font-size:16px;max-width:650px;line-height:1.8}
+.review-heading>a{display:inline-block;margin-top:16px;color:#c9c9c9;font-size:13px;text-decoration:underline;text-underline-offset:5px}
+.review-start{position:relative;height:300px;border-bottom:1px solid #ffffff16;margin-bottom:40px}
+.review-start .canvas-start{width:100%;max-width:none;top:60%}
+.review-context{display:grid;grid-template-columns:280px minmax(0,1fr);gap:64px}
+.icon-review h2{font-size:16px;font-weight:400;margin:0 0 20px;color:#bcbcbc}
+.review-menu>.canvas-add-menu{position:relative;inset:auto;transform:none;z-index:1;width:280px;max-height:none}
+.review-menu>.canvas-add-menu>header{display:none}
+.review-project{position:relative;height:60px}
+.review-project .canvas-project-bar{position:relative;inset:auto;width:100%;max-width:100%;transform:none}
+.review-dock{display:flex;gap:24px;min-height:72px;align-items:flex-start}
+.review-dock .canvas-tool-dock{position:relative;inset:auto;transform:none;display:flex;flex-direction:row;width:auto}
+.review-dock .canvas-tool-dock>span{width:1px;height:20px}
+.review-dock .canvas-zoom{position:relative;inset:auto;transform:none;flex-shrink:0}
+.review-detail>h2:not(:first-child){margin-top:32px}
+.review-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}
+.review-tools>div{display:flex;gap:12px;align-items:center;min-height:52px;font-size:13px;color:#d0d0d0;border-bottom:1px solid #ffffff0d}
+.review-photography{display:flex;align-items:center;gap:16px}
+.review-note{font-size:12px;color:#888;line-height:1.8;overflow-wrap:anywhere}
+.review-motions{border-top:1px solid #ffffff16;margin-top:48px;padding-top:32px}
+.review-motions>div{display:grid;grid-template-columns:repeat(8,1fr);gap:32px 24px;margin:28px 0}
+.review-motions figure{display:flex;flex-direction:column;align-items:center;gap:16px;margin:0}
+.review-motions figcaption{font-size:13px;color:#a9a9a9}
+.icon-review>output{display:block;margin:40px 0 0;padding:16px 0;border-top:1px solid #ffffff16;color:#999;font-size:13px}
+@media(max-width:760px){.icon-review.workspace-v2{padding:32px 20px}
+.review-heading h1{font-size:26px}
+.review-start{height:350px}
+.review-context{grid-template-columns:1fr;gap:40px}
+.review-menu>.canvas-add-menu{width:100%;max-width:100%}
+.review-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.review-dock{gap:12px;flex-wrap:wrap}
+.review-project .canvas-project-bar input{min-width:0;max-width:120px}
+.review-photography{gap:12px;flex-wrap:wrap}
+.review-motions>div{grid-template-columns:repeat(4,1fr);gap:28px 12px}
+.review-motions figcaption{font-size:12px}
+.review-start .canvas-start{max-width:100%;width:100%}
+}

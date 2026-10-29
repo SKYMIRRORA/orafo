@@ -65,6 +65,19 @@ describe('conversation draft provenance', () => {
 });
 
 describe('mainline local draft and private server integration', () => {
+  it('keeps inputs read-only until their server scope is verified, then allows editing during a conflict', async () => {
+    const f = fixture(row('服务器稿'), '本机稿');
+    expect(f.bridge.getState().server.canEdit).toBe(false);
+    f.bridge.setText('尚未核对时的输入');
+    expect(f.local.getSnapshot().text).toBe('本机稿');
+    await f.initialize();
+    expect(f.bridge.getState().server).toMatchObject({ status: 'conflict', canEdit: true, canSubmit: false });
+    f.bridge.setText('保留并继续编辑本机稿');
+    expect(f.local.getSnapshot().text).toBe('保留并继续编辑本机稿');
+    clearSessionScope();
+    expect(f.bridge.getState().server.canEdit).toBe(false);
+    expect(f.bridge.getSnapshot().text).toBe('');
+  });
   it('uploads an existing local draft with its original manifest and performs no subscription write loop', async () => {
     const f = fixture(null, '本机原输入\r\n  '); await f.initialize(); await settle();
     expect(f.remote.getSnapshot().text).toBe('本机原输入\r\n  '); await f.remote.flush(); await settle();

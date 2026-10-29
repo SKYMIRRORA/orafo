@@ -6,11 +6,13 @@ import { noteHook } from "./agent-hooks";
 import { asksForScriptScore, scoreScript } from "./script-score";
 import { generalNeedsScript, materialLines, readInspirations, scriptCanon } from "./script-use";
 import type { NodeConversationBinding, NodeNotice } from './node-conversation-history';
+import type { ScriptSetterBriefRef } from './script-setter-v2';
+import { isScriptSetterDefiniteRejection } from './script-setter-client';
 
 export type CreativeMode = "general" | "screenwriter" | "director";
 export type ScriptTask = "original" | "adaptation";
-export type ScriptReply = { reply: string; document: string | null; issues: string[]; notice?: NodeNotice };
-export type ScriptReplyInput = { project: Project; branchId?: string; nodeConversation?: NodeConversationBinding; stillCurrent?: () => boolean; instruction: string; mode: CreativeMode; section: string; task?: ScriptTask; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string) => void };
+export type ScriptReply = { reply: string; document: string | null; issues: string[]; notice?: NodeNotice; scriptSetterRef?: ScriptSetterBriefRef };
+export type ScriptReplyInput = { project: Project; branchId?: string; nodeConversation?: NodeConversationBinding; stillCurrent?: () => boolean; instruction: string; mode: CreativeMode; section: string; task?: ScriptTask; scriptSetter?: { schemaVersion: 2; briefRef: ScriptSetterBriefRef }; signal: AbortSignal; resumeId?: string; onRunPrepared?: (runId: string) => void; onRunStarted?: (runId: string) => void; onRunRejected?: (runId: string, error?: OrafoApiError) => void };
 
 const INVALID_REPLY = "助手返回的内容无法核对，剧本没有改动，可以重试。";
 const TEXT_UNAVAILABLE = "文字模型还没有配置，在 backend/.env.local 填好 ORAFO_TEXT_* 后重新运行 npm run dev。";
@@ -238,6 +240,7 @@ function failure(error: unknown): ScriptAssistantError {
   if (code === "PROVIDER_OUTCOME_UNKNOWN" || code === "PROVIDER_RECONCILE_REQUIRED") return new ScriptAssistantError(UNKNOWN_RESULT);
   if (code === "network") return new ScriptAssistantError("暂时连不上本机服务，确认 npm run dev 在运行后重试。");
   if (code === "TARGET_UNAVAILABLE" || code === "TARGET_ID_INVALID") return new ScriptAssistantError("剧本还没有保存到项目，请保存完成后再试。");
+  if (code.startsWith("SCRIPT_SETTER_")) return new ScriptAssistantError("剧本设定或来源已经变化，请重新核对设定；原稿没有改动。");
   return new ScriptAssistantError("这次创作没有完成，剧本没有改动，可以重试。");
 }
 
@@ -257,11 +260,11 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
     return { reply: score.reply, document: null, issues: score.issues, notice: { kind: 'score', text: score.reply, issues: score.issues } };
   }
   const goal = input.resumeId ? '' : buildGoal(input);
-  if (!input.resumeId && input.mode === "general") {
+  if (!input.resumeId && !input.scriptSetter && input.mode === "general") {
     const blocked = generalNeedsScript(instruction, project.script.prompt);
     if (blocked.length) { const reply = "画面要等剧本里的故事大纲和人物小传写完。现在还不能按一句话做成片方案。"; return { reply, document: null, issues: blocked, notice: { kind: 'general_prerequisite', text: reply, issues: blocked } }; }
   }
-  if (!input.resumeId && isEpisodeDraft(instruction, section, input.mode)) {
+  if (!input.resumeId && !input.scriptSetter && isEpisodeDraft(instruction, section, input.mode)) {
     const issues = prerequisiteIssues(project.script.prompt);
     if (issues.length) { const reply = "写分集正文前，需要先把背景、人物和故事大纲确定下来。可以先补齐这些内容，再继续写这一集。"; return { reply, document: null, issues, notice: { kind: 'episode_prerequisite', text: reply, issues } }; }
   }
@@ -271,6 +274,11 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
   const validateResume = (run: RunRow) => {
     if (!run || run.id !== id || run.modality !== "text" || run.scope?.projectId !== project.id || run.scope.objectIds?.length !== 1 || run.scope.objectIds[0] !== project.script.id) throw new ScriptAssistantError(RESUME_MISMATCH);
     if (input.branchId && run.scope.branchId !== input.branchId) throw new ScriptAssistantError(RESUME_MISMATCH);
+    if (input.scriptSetter) {
+      const actual = run.scriptSetter;
+      const expected = input.scriptSetter.briefRef;
+      if (actual?.schemaVersion !== 2 || actual.briefRef?.id !== expected.id || actual.briefRef?.revision !== expected.revision || actual.briefRef?.digest !== expected.digest) throw new ScriptAssistantError(RESUME_MISMATCH);
+    }
     const binding = (run as RunRow & { nodeConversation?: { threadId?: string; turnId?: string } }).nodeConversation;
     if (input.nodeConversation && (binding?.threadId !== input.nodeConversation.threadId || binding.turnId !== id)) throw new ScriptAssistantError(RESUME_MISMATCH);
   };
@@ -282,31 +290,38 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       checkCurrent();
       validateResume(current);
       dispatched = true;
+      if (input.scriptSetter) notifyRun(input.onRunStarted, current.id);
     } else {
       const capabilities = await abortable(getCapabilities(), signal);
       checkCurrent();
       if (!capabilities.some((capability) => capability.id === "text.generate" && capability.available)) throw new ScriptAssistantError(TEXT_UNAVAILABLE);
       if (signal.aborted) throw abortError();
-      dispatched = true;
       // A target keeps the worker's Markdown candidate attached to this script.
       // Creation is deliberately awaited before cancelling: cancelling an ID that
       // has not yet been accepted could leave the later paid run alive.
       await input.onRunPrepared?.(id);
+      checkCurrent();
+      if (signal.aborted) throw abortError();
+      dispatched = true;
       try {
         current = await api.request<RunRow>("POST", "/runtime/runs", {
           id, projectId: project.id, ...(input.branchId ? { branchId: input.branchId } : {}), targetObjectId: project.script.id, goal,
           ...(input.nodeConversation ? { nodeConversation: { ...input.nodeConversation, instruction, creativeMode: input.mode, section, ...(input.task ? { task: input.task } : {}) } } : {}),
           modality: "text", mode: "delegate",
+          ...(input.scriptSetter ? { scriptSetter: input.scriptSetter } : {}),
           budget: { maxSteps: 1, maxImages: 0, maxAudio: 0, maxVideos: 0, maxOutputTokens: 12_000, maxDurationSeconds: 300 },
-        }, {}, { keepalive: true });
+        }, {}, { keepalive: true, ...(input.scriptSetter ? { assertCurrent: checkCurrent } : {}) });
       } catch (error) {
         // A lost response or a 5xx may hide an accepted, billable task. Its
         // prepared id stays available for GET recovery; never submit it again.
-        if (error instanceof OrafoApiError && [400, 401, 403, 404, 409, 422].includes(error.status)) notifyRun(input.onRunRejected, id);
+        if (error instanceof OrafoApiError && [400, 401, 403, 404, 409, 422].includes(error.status)) {
+          if (input.scriptSetter) { if (isScriptSetterDefiniteRejection(error)) notifyRun(runId => input.onRunRejected?.(runId, error), id); }
+          else notifyRun(input.onRunRejected, id);
+        }
         throw error;
       }
       checkCurrent();
-      if (input.nodeConversation) validateResume(current);
+      if (input.nodeConversation || input.scriptSetter) validateResume(current);
       notifyRun(input.onRunStarted, current.id);
     }
     const started = Date.now();
@@ -318,7 +333,7 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       await sleep(signal);
       current = await abortable(getRun(id), signal);
       checkCurrent();
-      if (resuming || input.nodeConversation) validateResume(current);
+      if (resuming || input.nodeConversation || input.scriptSetter) validateResume(current);
     }
     if (signal.aborted) throw abortError();
     if (current.state === "cancelled") throw abortError();
@@ -327,9 +342,10 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       throw failure(new OrafoApiError(400, { code, message: "" }));
     }
     const reply = parseScriptReply(current.result?.text ?? "");
-    return requestsDocumentEdit(instruction)
+    const guarded = input.scriptSetter ? reply : requestsDocumentEdit(instruction)
       ? protectUnselectedSections(project.script.prompt, reply, section)
       : { ...reply, document: null };
+    return { ...guarded, ...(current.scriptSetter?.schemaVersion === 2 ? { scriptSetterRef: current.scriptSetter.briefRef } : {}) };
   } catch (error) {
     if (input.stillCurrent && !input.stillCurrent()) throw abortError();
     if (signal.aborted) {
@@ -345,6 +361,7 @@ export async function requestScriptReply(input: ScriptReplyInput): Promise<Scrip
       throw abortError();
     }
     if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (input.scriptSetter && dispatched && error instanceof OrafoApiError && (error.status === 0 || error.status >= 500)) throw new ScriptAssistantError("这次生成的结果待核对。已保留原任务编号，请查询原任务；没有再次生成。");
     throw failure(error);
   }
 }

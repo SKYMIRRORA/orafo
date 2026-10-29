@@ -60,6 +60,9 @@ func dramaProductionJSON(t *testing.T, value any) any {
 
 func TestDramaProductionOpenAPIRoutesMatchAuthenticatedHandlers(t *testing.T) {
 	paths, _ := dramaProductionOpenAPIFixture()
+	// The source/preview/usage family is registered beside the original drama
+	// contract in the real API and shares the same authenticated route prefix.
+	registerDramaKnowledgeOpenAPI(paths, domain.Row{})
 	service := harness.NewService(nil, nil, nil)
 	actual := map[string]bool{}
 	if err := chi.Walk(service.Handler().(chi.Routes), func(method, route string, _ http.Handler, _ ...func(http.Handler) http.Handler) error {
@@ -209,6 +212,8 @@ func TestDramaProductionOpenAPIRequestExamplesAndAuthorityBoundary(t *testing.T)
 			}
 			var dest any
 			switch {
+			case strings.HasSuffix(path, "/plan-proposals/validate"):
+				dest = &harness.DramaTaskPlanProposal{}
 			case strings.HasSuffix(path, "/memory-commands"):
 				dest = &harness.DramaMemoryCommandRequest{}
 			case strings.HasSuffix(path, "/memory-preview"):
@@ -264,6 +269,15 @@ func TestDramaProductionOpenAPIRequestExamplesAndAuthorityBoundary(t *testing.T)
 			delete(missing, "commandId")
 			delete(missing, "messageId")
 			delete(missing, "id")
+			if strings.HasSuffix(path, "/plan-proposals/validate") {
+				// This POST only validates a proposal; a command identity would
+				// falsely turn its report into a recoverable business operation.
+				missing["commandId"] = "11111111-1111-4111-8111-111111111111"
+				if validator.Validate(missing) == nil {
+					t.Fatal("read-only proposal admitted a business command")
+				}
+				return
+			}
 			if validator.Validate(missing) == nil {
 				t.Fatal("stable original command identity must be required")
 			}

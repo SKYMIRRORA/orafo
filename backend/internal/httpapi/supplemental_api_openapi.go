@@ -57,11 +57,36 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 		"generationInFlightSlots": domain.Row{"type": "array", "items": domain.Row{"type": "string", "minLength": 1}, "uniqueItems": true, "description": "Current workspace generation operation IDs only; count equals generationInFlight in the same database observation. Not a reservation or permission to resend an original Run."},
 	}
 	schemas["BillingCapacityUsage"] = obj(usageProps, "tier", "name", "generationConcurrent", "generationPer10Min", "dictationConcurrent", "dictationPer10Min", "transcriptionConcurrent", "transcriptionPer10Min", "storageBytes", "storageBytesEffective", "members", "editors", "tokens", "tokenWrite", "inspectConcurrent", "memberCount", "editorCount", "pendingInvites", "tokenCount", "storageUsedBytes", "storageReservedBytes", "inspectInFlight", "generationInFlight", "generationInFlightSlots")
+	intentRevision := domain.Row{"type": "integer", "format": "int64", "minimum": 0, "description": "Current workspace plan-intent version, including cancellation tombstones. Zero means no saved row. This is current state, not a historical request receipt."}
+	schemas["BillingPlanIntentRequest"] = obj(domain.Row{"expectedRevision": intentRevision, "tier": tier, "cycle": cycle}, "expectedRevision", "tier", "cycle")
+	schemas["BillingPlanIntentCancel"] = obj(domain.Row{"expectedRevision": intentRevision}, "expectedRevision")
+	schemas["BillingPlanIntent"] = obj(domain.Row{"tier": tier, "cycle": cycle, "updatedAt": stamp, "revision": domain.Row{"type": "integer", "format": "int64", "minimum": 1}}, "tier", "cycle", "updatedAt", "revision")
+	schemas["BillingPlanIntentCancelled"] = obj(domain.Row{"ok": domain.Row{"type": "boolean", "const": true}, "planIntent": domain.Row{"type": "null"}, "planIntentRevision": intentRevision}, "ok", "planIntent", "planIntentRevision")
 	schemas["BillingAccount"] = obj(domain.Row{
 		"subscription": nullable(ref("BillingSubscription")), "subscriptionCredits": credits, "topupCredits": credits, "balance": credits,
 		"orders": domain.Row{"type": "array", "items": ref("BillingOrder"), "maxItems": 50}, "plans": arr(ref("BillingPlan")), "paymentReady": boolSchema(), "checkoutBase": StringSchema(),
 		"capacity": ref("BillingCapacityUsage"), "capacities": arr(ref("BillingCapacity")), "unsubscribedCapacity": ref("BillingCapacity"),
-	}, "subscription", "subscriptionCredits", "topupCredits", "balance", "orders", "plans", "paymentReady", "checkoutBase", "capacity", "capacities", "unsubscribedCapacity")
+		"planIntent": nullable(ref("BillingPlanIntent")), "planIntentRevision": intentRevision, "settledCredits": credits, "redemptionConfigured": boolSchema(),
+	}, "subscription", "subscriptionCredits", "topupCredits", "balance", "orders", "plans", "paymentReady", "checkoutBase", "capacity", "capacities", "unsubscribedCapacity", "planIntent", "planIntentRevision", "settledCredits", "redemptionConfigured")
+	schemas["BillingRedemption"] = obj(domain.Row{"code": domain.Row{"type": "string", "minLength": 4, "maxLength": 32}}, "code")
+	schemas["BillingRedemptionResult"] = obj(domain.Row{"credits": credits, "expiresAt": stamp, "alreadyRedeemed": boolSchema()}, "credits", "expiresAt", "alreadyRedeemed")
+	prefsProperties := domain.Row{
+		"appearance":    domain.Row{"type": "string", "enum": []string{"dark", "light"}},
+		"watermarkShow": boolSchema(), "watermarkText": domain.Row{"type": "string", "minLength": 1, "maxLength": 8},
+		"pluginIds":          domain.Row{"type": "array", "items": domain.Row{"type": "string"}, "uniqueItems": true},
+		"pluginsAllDisabled": domain.Row{"type": "boolean", "default": false, "description": "True disables all built-in connections. False with an empty pluginIds preserves the existing all-enabled meaning."},
+		"budgetEnabled":      boolSchema(), "budgetThreshold": domain.Row{"type": "integer", "minimum": 1, "maximum": 10000000},
+		"generation": domain.Row{"type": "string", "enum": []string{"manual", "automatic"}},
+	}
+	prefsRequired := []string{"appearance", "watermarkShow", "watermarkText", "pluginIds", "pluginsAllDisabled", "budgetEnabled", "budgetThreshold", "generation"}
+	schemas["AccountPreferenceValues"] = obj(prefsProperties, prefsRequired...)
+	prefsResponse := domain.Row{}
+	for key, value := range prefsProperties {
+		prefsResponse[key] = value
+	}
+	prefsResponse["revision"] = domain.Row{"type": "integer", "minimum": 0, "description": "Current workspace/user preference revision; zero means no saved row."}
+	schemas["AccountPreferences"] = obj(prefsResponse, append(prefsRequired, "revision")...)
+	schemas["AccountPreferencesSave"] = obj(domain.Row{"expectedRevision": domain.Row{"type": "integer", "minimum": 0}, "preferences": ref("AccountPreferenceValues")}, "expectedRevision", "preferences")
 	subscription := obj(domain.Row{"requestKey": UUIDSchema(), "kind": domain.Row{"const": "subscription", "type": "string"}, "tier": tier, "cycle": cycle, "credits": intSchema()}, "requestKey", "kind", "tier", "cycle")
 	topup := obj(domain.Row{"requestKey": UUIDSchema(), "kind": domain.Row{"const": "topup", "type": "string"}, "tier": StringSchema(), "cycle": StringSchema(), "credits": domain.Row{"type": "integer", "minimum": 10000, "maximum": 5000000, "multipleOf": 1000}}, "requestKey", "kind", "credits")
 	schemas["BillingPurchase"] = domain.Row{"oneOf": []domain.Row{subscription, topup}, "description": "Stable requestKey is workspace-scoped idempotency identity. Subscription ignores credits; topup ignores tier/cycle. Topup price is computed from current membership. Creation never marks an order paid."}
@@ -72,10 +97,10 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 		"modality": domain.Row{"type": "string", "enum": []string{"image", "video", "speech"}},
 		"calls":    domain.Row{"type": "integer", "minimum": 1, "maximum": 8},
 		"size":     StringSchema(), "referenceImages": domain.Row{"type": "integer", "minimum": 0, "maximum": 3},
-		"edit": boolSchema(), "durationSeconds": domain.Row{"type": "integer", "minimum": 1, "maximum": 15},
-		"resolution": domain.Row{"type": "string", "enum": []string{"768P", "2K"}},
-		"characters": domain.Row{"type": "integer", "minimum": 1, "maximum": 600}, "firstFrame": boolSchema(),
-		"model": domain.Row{"type": "string", "enum": []string{"image-01-live", "qwen-image-3.0-pro", "qwen-image-3.0", "qwen-image-2.1"}, "description": "Optional image model. Omission quotes the configured image.generate or edit channel."},
+		"edit": boolSchema(), "durationSeconds": domain.Row{"type": "integer", "minimum": 1, "maximum": 30},
+		"resolution": domain.Row{"type": "string", "enum": []string{"480p", "480P", "540p", "540P", "720p", "720P", "768p", "768P", "1080p", "1080P", "2k", "2K", "4k", "4K"}, "description": "QuotePreview accepts these case variants; the selected configured model must still have a published price and support the requested controls."},
+		"characters": domain.Row{"type": "integer", "minimum": 1, "maximum": 2000, "description": "Structural maximum is 2000 for catalog audio selectors. Default speech remains limited to 600 characters; the handler rejects longer default speech. Passing this schema never supplies a price for an unpriced model."}, "firstFrame": boolSchema(),
+		"model": domain.Row{"type": "string", "description": "Optional configured model or supported image-provider route selector, interpreted by QuotePreview for the selected modality. Supports the configured image.generate model, the configured Seedream reference model, named image-provider routes, speech and video models. Omission uses the configured modality channel (or edit channel). Availability, configuration, valid controls and published pricing remain server checks; an arbitrary string does not make a model callable or priced."},
 	}, "modality", "calls")
 	schemas["BillingQuoteLine"] = obj(domain.Row{
 		"sku": StringSchema(), "model": StringSchema(), "calls": domain.Row{"type": "integer", "minimum": 1},
@@ -86,7 +111,34 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 		"credits": credits, "estimate": boolSchema(), "lines": arr(ref("BillingQuoteLine")),
 	}, "version", "credits", "estimate", "lines")
 	schemas["BillingQuoteRequest"] = obj(domain.Row{"items": domain.Row{"type": "array", "minItems": 1, "maxItems": 200, "items": ref("BillingQuoteItem")}}, "items")
-	paths["/billing"] = domain.Row{"get": operation("Read workspace subscription, granted balances, latest 50 orders, membership capacity and configured checkout availability", "BillingAccount")}
+	paths["/billing"] = domain.Row{"get": operation("Read workspace subscription, granted balances, latest 50 orders, membership capacity, settled credits, plan intent and checkout availability", "BillingAccount")}
+	projectSettled := operation("Read settled credits linked to one project through original runtime attempts; this does not change the ledger spend order", "ProjectSettledCredits")
+	projectSettled["parameters"] = []domain.Row{{"in": "path", "name": "projectID", "required": true, "schema": UUIDSchema()}}
+	paths["/billing/projects/{projectID}/settled"] = domain.Row{"get": projectSettled}
+	schemas["ProjectSettledCredits"] = obj(domain.Row{
+		"projectId": UUIDSchema(), "settledCredits": credits, "coverage": domain.Row{"type": "string", "const": "runtime_attempt"},
+	}, "projectId", "settledCredits", "coverage")
+	redeem := operation("Redeem a configured code into top-up credits for the current workspace; the same code is not granted twice", "BillingRedemptionResult")
+	redeem["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingRedemption")}}}
+	redeemResponses := redeem["responses"].(domain.Row)
+	redeemResponses["503"] = response("Redeem catalog is not configured", ref("Error"))
+	paths["/billing/redemptions"] = domain.Row{"post": redeem}
+	receipt := operation("Read the original current-workspace redemption receipt by SHA-256 of the normalized code; owner and non-read token only; catalogue-independent, no grant or POST", "BillingRedemptionResult")
+	receipt["description"] = "The digest is SHA-256 of the trimmed upper-case code, in hexadecimal. A 404 means no original receipt in this workspace and never authorizes automatic POST. It does not reveal the raw code."
+	receipt["parameters"] = []domain.Row{{"name": "codeDigest", "in": "path", "required": true, "schema": domain.Row{"type": "string", "pattern": "^[0-9a-fA-F]{64}$", "minLength": 64, "maxLength": 64}}}
+	receipt["responses"].(domain.Row)["404"] = response("No original receipt in the current workspace; never authorizes automatic POST", ref("Error"))
+	paths["/billing/redemptions/{codeDigest}"] = domain.Row{"get": receipt}
+	intent := operation("Schedule the membership tier to buy after the current subscription expires; this does not charge or replace the active plan", "BillingPlanIntent")
+	intent["description"] = "Owner and non-read authority required. Compare-and-swap expectedRevision against the current workspace version; a matching current tier/cycle with an older or equal version returns current state without writing. Future versions and differing stale bodies conflict. No order, payment, hold or membership change. A GET current-state match is not proof of an earlier request."
+	intent["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingPlanIntentRequest")}}}
+	clearIntent := operation("Cancel the scheduled membership tier using its current revision; retain a monotonic tombstone", "BillingPlanIntentCancelled")
+	clearIntent["description"] = "Owner and non-read authority required. JSON expectedRevision is mandatory. Cancellation retains a new revision; an already inactive matching current state returns without another write. A stale request cannot clear a later active intent. No order, payment, hold or membership change."
+	clearIntent["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingPlanIntentCancel")}}}
+	paths["/billing/plan-intent"] = domain.Row{"put": intent, "delete": clearIntent}
+	paths["/account/preferences"] = domain.Row{"get": operation("Read current workspace/user preferences and revision; missing row is revision zero", "AccountPreferences"), "put": operation("Compare-and-swap current workspace/user preferences; same normalized current body can recover a lost ACK without another write; conflict preserves the current row", "AccountPreferences")}
+	putPrefs := paths["/account/preferences"].(domain.Row)["put"].(domain.Row)
+	putPrefs["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("AccountPreferencesSave")}}}
+	putPrefs["responses"].(domain.Row)["409"] = response("Preference revision conflict; preserve the local edits and read the current revision", ref("Error"))
 	quote := operation("Quote the credits a confirmed generation will freeze, without reserving them", "BillingQuote")
 	quote["description"] = "Uses the configured provider models and the published price list. Speech credits are an estimate of one billing unit per character. This call does not create a hold. Session writes require X-CSRF-Token. An unpriced model returns price_unavailable and must not be sent."
 	quote["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingQuoteRequest"), "example": domain.Row{"items": []domain.Row{{"modality": "image", "calls": 2}}}}}}

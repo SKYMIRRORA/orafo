@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"orafo/internal/domain"
 	"orafo/internal/gateway"
 )
@@ -93,16 +94,30 @@ func referenceContract(modality, model string, ref FrozenReferenceInput) error {
 // Initial adapter intentionally supports exactly one image, a product limit
 // rather than an invented provider-wide limit.
 func (r *Repository) PinReferenceInputs(ctx context.Context, scope Scope, selections []ReferenceInputSelection, modality, model string) ([]FrozenReferenceInput, error) {
+	return pinReferenceInputsWith(ctx, r.Pool, r.LoadBrief, scope, selections, modality, model)
+}
+
+// Only an explicitly paired transaction loader opts into caller-transaction
+// pinning. Legacy/custom pool callbacks retain their original behavior.
+func (r *Repository) pinReferenceInputsTx(ctx context.Context, tx pgx.Tx, scope Scope, selections []ReferenceInputSelection, modality, model string) ([]FrozenReferenceInput, error) {
+	loadTx := r.LoadBriefTx
+	if loadTx == nil {
+		return r.PinReferenceInputs(ctx, scope, selections, modality, model)
+	}
+	return pinReferenceInputsWith(ctx, tx, func(c context.Context, s Scope) (domain.BriefInputSnapshot, error) { return loadTx(c, tx, s) }, scope, selections, modality, model)
+}
+
+func pinReferenceInputsWith(ctx context.Context, query branchQuery, load BriefLoader, scope Scope, selections []ReferenceInputSelection, modality, model string) ([]FrozenReferenceInput, error) {
 	if len(selections) != 1 {
 		return nil, &RuntimeError{"REFERENCE_COUNT_UNSUPPORTED", "本次适配只接受一张明确角色的参考图"}
 	}
-	if r.LoadBrief == nil {
+	if load == nil {
 		return nil, &RuntimeError{"BRIEF_LOADER_UNAVAILABLE", "参考来源核对不可用"}
 	}
-	if e := validateBranch(ctx, r.Pool, scope, false); e != nil {
+	if e := validateBranch(ctx, query, scope, false); e != nil {
 		return nil, e
 	}
-	brief, e := r.LoadBrief(ctx, scope)
+	brief, e := load(ctx, scope)
 	if e != nil {
 		return nil, e
 	}
@@ -140,7 +155,7 @@ func (r *Repository) PinReferenceInputs(ctx context.Context, scope Scope, select
 	var actualHash, mime, entityType string
 	var size int64
 	var width, height int
-	e = r.Pool.QueryRow(ctx, `SELECT a.sha256,a.mime_type,a.size,a.width,a.height,e.type FROM assets a JOIN takes t ON t.asset_id=a.id JOIN creative_entities e ON e.id=t.entity_id WHERE a.id::text=$1 AND t.id::text=$2 AND e.id::text=$3 AND a.workspace_id::text=$4 AND a.project_id::text=$5 AND e.branch_id::text=$6`, out.AssetID, out.TakeID, out.SourceEntityID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&actualHash, &mime, &size, &width, &height, &entityType)
+	e = query.QueryRow(ctx, `SELECT a.sha256,a.mime_type,a.size,a.width,a.height,e.type FROM assets a JOIN takes t ON t.asset_id=a.id JOIN creative_entities e ON e.id=t.entity_id WHERE a.id::text=$1 AND t.id::text=$2 AND e.id::text=$3 AND a.workspace_id::text=$4 AND a.project_id::text=$5 AND e.branch_id::text=$6`, out.AssetID, out.TakeID, out.SourceEntityID, scope.WorkspaceID, scope.ProjectID, scope.BranchID).Scan(&actualHash, &mime, &size, &width, &height, &entityType)
 	if e != nil {
 		return nil, &RuntimeError{"REFERENCE_UNAVAILABLE", "原件、Take或源对象不在当前可访问方案中"}
 	}

@@ -119,7 +119,7 @@ func TestDocumentCatalogCoversMigrations(t *testing.T) {
 }
 
 func TestNodeConversationHistoryStaysPrivateOutsideProjectCopies(t *testing.T) {
-	for _, name := range []string{"node_conversations", "node_conversation_turns", "node_conversation_scope_versions", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors"} {
+	for _, name := range []string{"node_conversations", "node_conversation_turns", "node_conversation_scope_versions", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors", "node_conversation_archive_operations"} {
 		if plane, ok := tablePlane(name); !ok || plane != planePersonal {
 			t.Fatalf("private transcript table %s has plane %q (known=%v)", name, plane, ok)
 		}
@@ -137,7 +137,7 @@ func TestNodeConversationHistoryStaysPrivateOutsideProjectCopies(t *testing.T) {
 }
 
 func TestPrivateDraftAndConversationTablesStayOutsideProjectDocuments(t *testing.T) {
-	for _, name := range []string{"user_drafts", "user_draft_requests", "node_conversations", "node_conversation_turns", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors", "node_conversation_scope_versions"} {
+	for _, name := range []string{"user_drafts", "user_draft_requests", "node_conversations", "node_conversation_turns", "node_conversation_snapshots", "node_conversation_snapshot_items", "node_conversation_cursors", "node_conversation_archive_operations", "node_conversation_scope_versions"} {
 		if plane, ok := tablePlane(name); !ok || plane != planePersonal {
 			t.Fatalf("private conversation table %s classified as %q", name, plane)
 		}
@@ -154,6 +154,31 @@ func TestPrivateDraftAndConversationTablesStayOutsideProjectDocuments(t *testing
 	}
 	if plane, ok := tablePlane("cache_authority"); !ok || plane != planeSystem {
 		t.Fatalf("cache authority classified as %q", plane)
+	}
+}
+
+func TestOperatorModelsAndWorkspaceReferenceRecordsAreNotProjectDocuments(t *testing.T) {
+	for table, expected := range map[string]string{
+		"model_metadata": planeSystem, "model_metadata_commands": planeSystem,
+		"console_worker_heartbeats": planeSystem,
+		"character_identities":      planeRuntime, "character_identity_versions": planeRuntime,
+		"character_identity_bindings": planeRuntime, "character_identity_save_requests": planeRuntime,
+		"drama_knowledge_previews": planeRuntime,
+		"script_setter_records":    planeRuntime,
+	} {
+		if plane, ok := tablePlane(table); !ok || plane != expected {
+			t.Fatalf("%s has unsafe plane %q", table, plane)
+		}
+		for _, entry := range snapshotDocumentTables {
+			if entry.Name == table {
+				t.Fatalf("%s entered project snapshot", table)
+			}
+		}
+		for _, copied := range branchResourceTables {
+			if copied == table {
+				t.Fatalf("%s entered branch copy", table)
+			}
+		}
 	}
 }
 

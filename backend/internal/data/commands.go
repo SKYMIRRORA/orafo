@@ -17,6 +17,7 @@ import (
 var tableNames = map[string]string{"projectLifecycleEvent": "project_lifecycle_events", "paperEdit": "paper_edits", "scriptDocument": "script_documents", "deliveryDraft": "delivery_drafts", "deliveryRevision": "delivery_revisions", "deliveryPackage": "delivery_packages", "transcriptionJob": "transcription_jobs", "transcript": "transcripts", "project": "projects", "entity": "creative_entities", "boardItem": "board_items", "relation": "relations", "brief": "briefs", "briefRevision": "brief_revisions", "requirementChange": "requirement_changes", "referenceBinding": "reference_bindings", "take": "takes", "clip": "clips", "clipReplacement": "clip_replacement_plans", "caption": "captions", "constraint": "constraints", "comment": "review_comments", "checkpoint": "checkpoints", "review": "review_rounds", "reviewDecision": "review_decisions", "reviewRequirement": "reviewer_requirements", "asset": "assets", "track": "tracks", "branch": "branches", "board": "boards", "timeline": "timelines"}
 
 type commandTx struct {
+	teamReviewWrite           bool
 	emotionDesignWrite        bool
 	emotionChangesAuthorized  bool
 	emotionProvenanceImport   bool
@@ -104,6 +105,16 @@ func (s *Store) execute(ctx context.Context, p Principal, c domain.Command, prof
 	}
 	if profile == nil {
 		if e = rejectReservedDomainCommand(ctx, tx, c.CommandID); e != nil {
+			return result, e
+		}
+	}
+	// This optional profile guard runs under the ordinary project/command locks,
+	// before generic replay. It prevents a different endpoint's command with the
+	// same UUID being misreported as an atomic setter application.
+	if guard, ok := profile.(interface {
+		guardReplay(context.Context, pgx.Tx, Principal, domain.Command) error
+	}); ok {
+		if e = guard.guardReplay(ctx, tx, p, c); e != nil {
 			return result, e
 		}
 	}
@@ -807,6 +818,8 @@ func (x *commandTx) apply() error {
 		return x.revokeDeliveryUseDecision()
 	}
 	switch x.c.Type {
+	case domain.CreativeToolPrepare:
+		return x.prepareCreativeTool()
 	case domain.InterviewProgramCommandV1:
 		return x.applyInterviewProgram()
 	case domain.ComicCommand:
@@ -1107,6 +1120,16 @@ func (x *commandTx) apply() error {
 		if e = x.scoped(domain.String(b, "entity_id")); e != nil {
 			return e
 		}
+		if kind == "boardItem" {
+			entityID := domain.String(b, "entity_id")
+			if _, hasEntityRevision := x.c.ExpectedRevisions[entityID]; hasEntityRevision {
+				// Source-record recovery may pin both the placement and its body.
+				// The original project lock and receipt replay already precede this.
+				if _, e = x.load("entity", entityID, true); e != nil {
+					return e
+				}
+			}
+		}
 		if kind == "clip" {
 			if e = x.assertTrackUnlocked(domain.String(b, "track_id")); e != nil {
 				return e
@@ -1375,6 +1398,9 @@ func (x *commandTx) importAsset() error {
 	}
 	asset := domain.DecodeRow(r["asset"])
 	take := domain.DecodeRow(r["take"])
+	if e = x.guardUgcLipsyncPublication(take); e != nil {
+		return e
+	}
 	if e = x.guardImportBatch(asset); e != nil {
 		return e
 	}
@@ -1618,7 +1644,7 @@ func (x *commandTx) undoCommand() error {
 	if isNovelEpisodeCommand(kind) {
 		return domain.E("not_undoable", "原著来源保留审计事实；解除本镜引用或另选候选，不回滚原工程或来源记录")
 	}
-	if undone != nil || strings.HasPrefix(kind, "content.revision.") || strings.HasPrefix(kind, "brandKit.") || strings.HasPrefix(kind, "project.lifecycle.") || strings.HasPrefix(kind, "speech.") || strings.HasPrefix(kind, "pronunciation.") || strings.HasPrefix(kind, "script.") || strings.HasPrefix(kind, "coverage.") || kind == "delivery.freeze" || kind == "delivery.seal" || kind == "transcript.start" || kind == "command.undo" || kind == "project.create" || kind == "project.import" || kind == "branch.create" || kind == "branch.merge" || strings.HasPrefix(kind, "asset.") || kind == "checkpoint.create" || kind == "review.openRound" || kind == "review.decide" {
+	if undone != nil || strings.HasPrefix(kind, "project.team.") || strings.HasPrefix(kind, "content.revision.") || strings.HasPrefix(kind, "brandKit.") || strings.HasPrefix(kind, "project.lifecycle.") || strings.HasPrefix(kind, "speech.") || strings.HasPrefix(kind, "pronunciation.") || strings.HasPrefix(kind, "script.") || strings.HasPrefix(kind, "coverage.") || kind == "delivery.freeze" || kind == "delivery.seal" || kind == "transcript.start" || kind == "command.undo" || kind == "project.create" || kind == "project.import" || kind == "branch.create" || kind == "branch.merge" || strings.HasPrefix(kind, "asset.") || kind == "checkpoint.create" || kind == "review.openRound" || kind == "review.decide" {
 		return domain.E("not_undoable", "该操作不能撤销或已经撤销")
 	}
 	var cc []domain.Change

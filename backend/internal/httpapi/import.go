@@ -3,7 +3,6 @@ package httpapi
 import (
 	"archive/zip"
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"github.com/go-chi/chi/v5"
@@ -326,14 +325,12 @@ func (s *Server) importProject(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, domain.E("invalid_argument", "Idempotency-Key 过长"))
 		return
 	}
-	result, e := s.Store.ImportProjectWithMediaPublisher(r.Context(), p, operation, hash, r.FormValue("name"), v, prepared, audit, func(ctx context.Context) error {
-		for _, stage := range stages {
-			if err := stage.Publish(ctx); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
+	w.Header().Set("X-Archive-Operation-Id", operation)
+	publisher := archivePublisher{}
+	for index, a := range manifest.Assets {
+		publisher[a.ID] = stages[index]
+	}
+	result, e := s.Store.ImportProjectWithDurableMediaPublisher(r.Context(), p, operation, hash, r.FormValue("name"), v, prepared, audit, publisher)
 	if e != nil {
 		fail(w, r, e)
 		return

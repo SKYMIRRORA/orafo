@@ -130,6 +130,11 @@ describe("server compiled film delivery", () => {
       await expect(downloadFilmExport(prepared, "拒绝的文件.mp4", http)).rejects.toMatchObject({ code: "render_file_mismatch" });
       expect(readDownloadHandoffs(scope, storage)).toHaveLength(2);
       expect(click).toHaveBeenCalledTimes(2);
+      completed.report.output.sha256 = hash;
+      await expect(downloadFilmExport(prepared, "离页后不下载.mp4", http, () => false)).rejects.toThrow("页面已切换");
+      await expect(downloadFixedFilmSubtitles(prepared, "离页后不下载.srt", http, () => false)).rejects.toThrow("页面已切换");
+      expect(click).toHaveBeenCalledTimes(2);
+      expect(readDownloadHandoffs(scope, storage)).toHaveLength(2);
       expect([...values.values()].join("")).not.toContain("blob:");
     } finally {
       vi.runOnlyPendingTimers();

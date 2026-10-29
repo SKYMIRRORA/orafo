@@ -1,15 +1,21 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SkillDetail, { SkillMarkdown } from '../../components/skill-detail';
 import PlatformMessages from '../../components/platform-messages';
 import { skills } from '../studio';
 import { compileSkillDocument, getSkillGuide, skillAuthoringRules, skillAuthoringTemplate } from './skill-content';
+import { activateSessionScope, clearSessionScope, getSessionScope, sessionIdentity } from './session-scope';
+import { messagePageScope } from './messages';
+import { api } from './http';
+import type { Session } from './types';
 
 const reading = vi.hoisted(() => ({
   panel: 'guide' as 'guide' | 'document' | 'standard',
   state: null as unknown[] | null,
   hook: 0,
+  loadedPageKey: '',
+  seedLoadedPage: false,
   viewers: [] as Array<{ text: string; title?: string; linkMode?: string; copyLabel?: string }>,
 }));
 
@@ -19,9 +25,24 @@ vi.mock('react', async importOriginal => {
   const react = await importOriginal<typeof import('react')>();
   return {
     ...react,
+    useRef: (initial: unknown) => {
+      if (reading.seedLoadedPage && initial && typeof initial === 'object' && 'inbox' in initial && 'sent' in initial && initial.inbox === '' && initial.sent === '') {
+        reading.seedLoadedPage = false;
+        // The original SSR fixture represents an already-read page. Seed its
+        // actual identity/query receipt, never disable the production guard.
+        return react.useRef({ inbox: reading.loadedPageKey, sent: reading.loadedPageKey });
+      }
+      return react.useRef(initial);
+    },
     useState: (initial: unknown) => {
       const index = reading.hook++;
       const seeded = reading.state && index < reading.state.length ? reading.state[index] : initial;
+      if (reading.state && index < reading.state.length && typeof initial === 'function') {
+        const original = initial();
+        // Preserve the real compose identity frame while supplying only the
+        // original page content inspected by these Markdown rendering checks.
+        if (original && typeof original === 'object' && 'frame' in original && 'value' in original) return react.useState({ ...original, value: seeded });
+      }
       return react.useState(initial === 'guide' ? reading.panel : seeded);
     },
   };
@@ -62,8 +83,24 @@ beforeEach(() => {
   reading.panel = 'guide';
   reading.state = null;
   reading.hook = 0;
+  reading.loadedPageKey = '';
+  reading.seedLoadedPage = false;
   reading.viewers.length = 0;
 });
+afterEach(() => { clearSessionScope(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+function activeMessagePage() {
+  const session: Session = { role: 'owner', developer: false, user: { id: 'fa417fb5-0d37-482d-851f-991adbf98511', name: 'Markdown fixture', role: 'owner' }, workspace: { id: 'be5a394e-780c-4c2a-b8c1-c96ddf2b9459', name: 'Isolated Markdown', role: 'owner' }, csrfToken: 'synthetic-markdown-only' };
+  vi.stubGlobal('location', new URL('http://markdown-fixture.invalid'));
+  activateSessionScope(session);
+  const scope = getSessionScope(), namespace = sessionIdentity(session);
+  reading.loadedPageKey = `${namespace}:${scope.generation}:${scope.phase}` + JSON.stringify(messagePageScope({ kind: 'all', read: 'unread' }));
+  reading.seedLoadedPage = true;
+  // Server rendering performs no effects or HTTP. Live scoped pagination is
+  // verified separately; these assertions exercise the real Markdown branch.
+  const request = vi.spyOn(api, 'request');
+  return { namespace, request };
+}
 
 describe('Markdown reading in existing pages', () => {
   it('shows every story direction and its full static premise together before use', () => {
@@ -131,6 +168,7 @@ describe('Markdown reading in existing pages', () => {
   });
 
   it('renders the selected platform message as safe Markdown without viewer chrome', () => {
+    const fixture = activeMessagePage();
     const item = {
       id: '3f66f608-4638-4c20-884e-470713a734d2', kind: 'notice', title: '平台公告', summary: '正文阅读验证',
       body: '## 公告正文\n\n**新功能** [使用说明](https://example.com/docs) [危险链接](javascript:alert%281%29)\n\n| 功能 | 状态 |\n| --- | --- |\n| Markdown | 可阅读 |',
@@ -138,7 +176,7 @@ describe('Markdown reading in existing pages', () => {
     };
     // PlatformMessages stores the reader count before its truncation flag.
     reading.state = ['inbox', 'unread', [item], [], 0, false, 'ready', item.id, null, '', false];
-    const html = renderToStaticMarkup(createElement(PlatformMessages, { owner: false, onOpen: vi.fn() }));
+    const html = renderToStaticMarkup(createElement(PlatformMessages, { owner: false, namespace: fixture.namespace, onOpen: vi.fn() }));
     expect(html).toContain('platform-message-body');
     expect(html).toContain('公告正文');
     expect(html).toContain('<strong>新功能</strong>');
@@ -146,19 +184,22 @@ describe('Markdown reading in existing pages', () => {
     expect(html).toContain('href="https://example.com/docs"');
     expect(html).not.toContain('href="javascript:');
     expect(reading.viewers).toHaveLength(0);
+    expect(fixture.request).not.toHaveBeenCalled();
   });
 
   it('explains Markdown at the original message editor while keeping the body limit', () => {
+    const fixture = activeMessagePage();
     reading.state = ['inbox', 'unread', [], [], 0, false, 'ready', null, {
       revision: 1, status: 'draft', draft: {
         kind: 'notice', title: '', summary: '', body: '## 公告', modelId: '', replacementModelId: '', subject: 'studio', action: 'none', pinned: false,
         startsAt: '', endsAt: '', publish: false,
       },
     }, '', false];
-    const html = renderToStaticMarkup(createElement(PlatformMessages, { owner: true, onOpen: vi.fn() }));
+    const html = renderToStaticMarkup(createElement(PlatformMessages, { owner: true, namespace: fixture.namespace, onOpen: vi.fn() }));
     expect(html).toContain('支持 Markdown 标题、列表、表格和链接。');
     expect(html).toContain('aria-describedby="platform-message-markdown-hint"');
     expect(html).toMatch(/maxlength="4000"/i);
     expect(html).toContain('## 公告');
+    expect(fixture.request).not.toHaveBeenCalled();
   });
 });

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/creativeteam"
 	"orafo/internal/data"
 	"reflect"
 	"strings"
@@ -35,12 +36,12 @@ func personalAuthority(ctx context.Context, q branchQuery, scope Scope, write bo
 	return nil
 }
 func scanPersonalConversation(row rowScanner) (v PersonalConversation, e error) {
-	e = row.Scan(&v.ID, &v.Title, &v.Revision, &v.CreatedAt, &v.UpdatedAt)
+	e = row.Scan(&v.ID, &v.Title, &v.Revision, &v.CreatedAt, &v.UpdatedAt, &v.PersonaID)
 	return
 }
 
-const personalConversationColumns = `id,title,revision,created_at,updated_at`
-const personalConversationProjection = `id,CASE WHEN title='新对话' THEN COALESCE((SELECT left(t.text,30) FROM personal_agent_turns t WHERE t.conversation_id=personal_agent_conversations.id ORDER BY t.created_at,t.id LIMIT 1),title) ELSE title END,revision,created_at,updated_at`
+const personalConversationColumns = `id,title,revision,created_at,updated_at,persona_id`
+const personalConversationProjection = `id,CASE WHEN title='新对话' THEN COALESCE((SELECT left(t.text,30) FROM personal_agent_turns t WHERE t.conversation_id=personal_agent_conversations.id ORDER BY t.created_at,t.id LIMIT 1),title) ELSE title END,revision,created_at,updated_at,persona_id`
 
 func (r *Repository) PersonalConversation(ctx context.Context, scope Scope, id string) (PersonalConversation, error) {
 	if e := personalAuthority(ctx, r.Pool, scope, false); e != nil {
@@ -52,7 +53,7 @@ func (r *Repository) PersonalConversations(ctx context.Context, scope Scope) ([]
 	if e := personalAuthority(ctx, r.Pool, scope, false); e != nil {
 		return nil, e
 	}
-	rows, e := r.Pool.Query(ctx, `SELECT `+personalConversationProjection+` FROM personal_agent_conversations WHERE workspace_id=$1 AND actor_id=$2 ORDER BY updated_at DESC,id LIMIT 100`, scope.WorkspaceID, scope.ActorID)
+	rows, e := r.Pool.Query(ctx, `SELECT `+personalConversationProjection+` FROM personal_agent_conversations WHERE workspace_id=$1 AND actor_id=$2 AND persona_id='' ORDER BY updated_at DESC,id LIMIT 100`, scope.WorkspaceID, scope.ActorID)
 	if e != nil {
 		return nil, e
 	}
@@ -67,8 +68,12 @@ func (r *Repository) PersonalConversations(ctx context.Context, scope Scope) ([]
 	}
 	return out, rows.Err()
 }
-func (r *Repository) CreatePersonalConversation(ctx context.Context, scope Scope, id, title string) (PersonalConversation, bool, error) {
-	if !personalID(id) || !personalText(title, 100) {
+func (r *Repository) CreatePersonalConversation(ctx context.Context, scope Scope, id, title string, personaIDs ...string) (PersonalConversation, bool, error) {
+	persona := ""
+	if len(personaIDs) == 1 {
+		persona = personaIDs[0]
+	}
+	if !personalID(id) || !personalText(title, 100) || len(personaIDs) > 1 || persona != "" && !memberPersonaValid(persona) {
 		return PersonalConversation{}, false, personalError("PERSONAL_INPUT_INVALID", "请提供有效对话身份与不超过100字的名称")
 	}
 	tx, e := r.Pool.Begin(ctx)
@@ -79,7 +84,7 @@ func (r *Repository) CreatePersonalConversation(ctx context.Context, scope Scope
 	if e = personalAuthority(ctx, tx, scope, true); e != nil {
 		return PersonalConversation{}, false, e
 	}
-	tag, e := tx.Exec(ctx, `INSERT INTO personal_agent_conversations(id,workspace_id,actor_id,title) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING`, id, scope.WorkspaceID, scope.ActorID, title)
+	tag, e := tx.Exec(ctx, `INSERT INTO personal_agent_conversations(id,workspace_id,actor_id,title,persona_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`, id, scope.WorkspaceID, scope.ActorID, title, persona)
 	if e != nil {
 		return PersonalConversation{}, false, e
 	}
@@ -87,7 +92,7 @@ func (r *Repository) CreatePersonalConversation(ctx context.Context, scope Scope
 	if e != nil {
 		return v, false, e
 	}
-	if v.Title != title {
+	if v.Title != title || !sameMemberPersona(v, personaIDs) {
 		return v, false, personalError("IDEMPOTENCY_CONFLICT", "原对话身份已用于另一名称")
 	}
 	return v, tag.RowsAffected() == 1, tx.Commit(ctx)
@@ -107,8 +112,8 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 	if e = personalAuthority(ctx, tx, scope, true); e != nil {
 		return Run{}, false, e
 	}
-	var found string
-	if e = tx.QueryRow(ctx, `SELECT id FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3 FOR UPDATE`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&found); e != nil {
+	var found, persona string
+	if e = tx.QueryRow(ctx, `SELECT id,persona_id FROM personal_agent_conversations WHERE id=$1 AND workspace_id=$2 AND actor_id=$3 FOR UPDATE`, conversation, scope.WorkspaceID, scope.ActorID).Scan(&found, &persona); e != nil {
 		return Run{}, false, e
 	}
 	var original []byte
@@ -133,7 +138,21 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 	if busy {
 		return Run{}, false, personalError("PERSONAL_CONVERSATION_BUSY", "这段对话还有未结束的请求，请先继续或停止原运行")
 	}
-	binding := &PersonalAgentBindingV1{SchemaVersion: 1, ConversationID: conversation, MessageID: in.ID, UseMemories: in.UseMemories == nil || *in.UseMemories, MemoryRevisions: map[string]int64{}, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID}
+	binding := &PersonalAgentBindingV1{SchemaVersion: 1, LoopPolicyVersion: 1, ConversationID: conversation, MessageID: in.ID, UseMemories: in.UseMemories == nil || *in.UseMemories, MemoryRevisions: map[string]int64{}, ProjectID: in.ProjectID, BranchID: in.BranchID, TargetObjectID: in.TargetObjectID}
+	var memberPolicy creativeteam.ConversationPolicy
+	if persona != "" {
+		if in.UseMemories != nil && *in.UseMemories {
+			return Run{}, false, personalError("PERSONAL_SCOPE_INVALID", "成员对话不读取小拍个人资料和记忆")
+		}
+		binding.UseMemories = false
+		binding.MemberPersonaID = persona
+		team, err := data.ResolveCreativeTeamRuntimeTx(ctx, tx, scope.WorkspaceID, persona, "professional."+persona)
+		if err != nil {
+			return Run{}, false, runtimeDomainError(err)
+		}
+		binding.MemberDefinition = &team
+		memberPolicy = creativeteam.EffectiveConversationPolicy(*team.Definition)
+	}
 	if in.ProjectID != "" {
 		var projectBranch string
 		if e = tx.QueryRow(ctx, `SELECT branch_id::text FROM projects WHERE id::text=$1 AND workspace_id::text=$2 FOR SHARE`, in.ProjectID, scope.WorkspaceID).Scan(&projectBranch); e != nil {
@@ -166,7 +185,7 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 	scope.BranchID = ""
 	scope.ObjectIDs = []string{}
 	scope.AllowGeneration = false
-	scope.AllowedTools = []string{"project_list", "current_project_read", "current_runs_read", "image_propose"}
+	scope.AllowedTools = []string{"project_list", "current_project_read", "current_objects_list", "current_object_read", "conversation_history_read", "current_runs_read", "image_propose"}
 	if binding.ProjectID != "" {
 		scope.AllowedTools = append(scope.AllowedTools, "sandbox_report_read")
 	}
@@ -177,6 +196,19 @@ func (r *Repository) CreatePersonalTurn(ctx context.Context, scope Scope, conver
 		scope.AllowedTools = append(scope.AllowedTools, "personal_memory_search")
 	}
 	run := Run{ID: in.RunID, SessionID: conversation, Scope: scope, Goal: in.Text, Modality: "text", Mode: "discuss", State: Queued, Revision: 1, PlanRevision: 1, PersonalAgent: binding, Budget: Budget{MaxSteps: 6, MaxOutputTokens: 4000, MaxDurationSeconds: 900}}
+	if persona != "" {
+		run.Scope.AllowedTools = []string{}
+		for _, name := range memberPolicy.ToolIDs {
+			if name == "sandbox_report_read" && binding.ProjectID == "" || name == "sandbox_inspect" && (binding.ProjectID == "" || !sandboxInspectIntent(in.Text)) {
+				continue
+			}
+			run.Scope.AllowedTools = append(run.Scope.AllowedTools, name)
+		}
+		run.Budget.MaxSteps = memberPolicy.MaxSteps
+		if _, err := memberBindingPolicy(run); err != nil {
+			return Run{}, false, err
+		}
+	}
 	if e = r.insertRun(ctx, tx, run); e != nil {
 		return Run{}, false, e
 	}
@@ -238,7 +270,7 @@ func (r *Repository) personalRunOwner(ctx context.Context, scope Scope, run Run)
 	}
 	if run.PersonalAgent != nil {
 		var ok bool
-		e := r.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM personal_agent_turns t JOIN personal_agent_conversations c ON c.id=t.conversation_id WHERE t.run_id=$1 AND t.id=$2 AND c.id=$3 AND c.workspace_id=$4 AND c.actor_id=$5)`, run.ID, run.PersonalAgent.MessageID, run.PersonalAgent.ConversationID, scope.WorkspaceID, scope.ActorID).Scan(&ok)
+		e := r.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM personal_agent_turns t JOIN personal_agent_conversations c ON c.id=t.conversation_id WHERE t.run_id=$1 AND t.id=$2 AND c.id=$3 AND c.workspace_id=$4 AND c.actor_id=$5 AND c.persona_id=$6)`, run.ID, run.PersonalAgent.MessageID, run.PersonalAgent.ConversationID, scope.WorkspaceID, scope.ActorID, run.PersonalAgent.MemberPersonaID).Scan(&ok)
 		if e != nil {
 			return e
 		}
@@ -249,11 +281,17 @@ func (r *Repository) personalRunOwner(ctx context.Context, scope Scope, run Run)
 	return nil
 }
 func (r *Repository) preparePersonalAttempt(ctx context.Context, run Run, a Attempt) (bool, error) {
+	if e := validatePersonalLoopPolicy(run); e != nil {
+		return false, e
+	}
 	tx, e := r.Pool.Begin(ctx)
 	if e != nil {
 		return false, e
 	}
 	defer tx.Rollback(ctx)
+	if e = checkMemberConfigurationTx(ctx, tx, run); e != nil {
+		return false, e
+	}
 	if e = personalAuthority(ctx, tx, run.Scope, true); e != nil {
 		return false, e
 	}
@@ -275,6 +313,9 @@ func (r *Repository) preparePersonalAttempt(ctx context.Context, run Run, a Atte
 				return false, personalError("PERSONAL_MEMORY_REVOKED", "本轮引用的记忆已被撤回，不会继续发送旧内容")
 			}
 		}
+	}
+	if e = r.lockPersonalContextObjectSourcesTx(ctx, tx, run, a.Render.Messages, a.Render.Sources); e != nil {
+		return false, e
 	}
 	if e = r.lockPersonalSandboxReportsTx(ctx, tx, run, a.Render.PersonalSandboxReports); e != nil {
 		return false, e

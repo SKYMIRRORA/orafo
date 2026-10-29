@@ -1,0 +1,116 @@
+.platform-messages.account-card-surface {
+ width: min(1200px, 100%);
+ max-width: 1200px;
+ padding: 8px 0 48px;
+ color: var(--text,#f2f5f4);
+}
+.platform-messages.account-card-surface .platform-message-heading {
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 16px 24px;
+ margin-bottom: 12px;
+ padding: 8px 0 20px;
+ border: 0;
+ border-bottom: 1px solid var(--line,#ffffff11);
+ border-radius: 0;
+ background: transparent;
+}
+.platform-messages.account-card-surface .platform-message-heading > div:first-child { flex: 1 1 240px; }
+.platform-messages.account-card-surface .platform-message-heading h1 { color: var(--text,#f2f5f4); font-size: 24px; line-height: 32px; font-weight: 600; gap: 12px; }
+.platform-messages.account-card-surface .platform-message-heading p { max-width: 680px; color: var(--text-2,#ccd2d0); font-size: 14px; line-height: 20px; margin-top: 8px; }
+.platform-messages.account-card-surface .platform-message-total { color: var(--seal,#aaf5d9); border: 1px solid var(--line-strong,#ffffff20); background: var(--surface-2,#22272a); padding: 2px 8px; border-radius: 8px; font-size: 12px; line-height: 16px; }
+.platform-messages.account-card-surface .platform-message-header-actions { flex-wrap: wrap; gap: 8px; }
+.platform-messages.account-card-surface .platform-message-refresh { border: 1px solid var(--line,#ffffff11); border-radius: 10px; color: var(--text-2,#ccd2d0) !important; background: var(--surface-2,#22272a); }
+.platform-messages.account-card-surface .platform-message-write { border: 1px solid var(--seal,#aaf5d9); border-radius: 10px; background: var(--seal,#aaf5d9); color: var(--seal-ink,#0e1011); font-size: 14px; line-height: 20px; font-weight: 500; }
+.platform-messages.account-card-surface .platform-message-write:hover { background: var(--seal,#aaf5d9); }
+.platform-messages.account-card-surface .platform-message-workspace { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.platform-messages.account-card-surface .platform-message-workspace-head { min-height: 56px; padding: 0 20px; gap: 16px; }
+.platform-messages.account-card-surface .platform-message-switch { gap: 24px; }
+.platform-messages.account-card-surface .platform-message-switch button { min-height: 56px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-switch button[aria-pressed=true] { color: var(--seal,#aaf5d9); }
+.platform-messages.account-card-surface .platform-message-switch button[aria-pressed=true]:after { bottom: 8px; height: 2px; background: var(--seal,#aaf5d9); border-radius: 2px; }
+.platform-messages.account-card-surface .platform-message-switch button > span { background: var(--surface-2,#22272a); color: var(--text-2,#ccd2d0); padding: 0 6px; border-radius: 8px; }
+.platform-messages.account-card-surface .platform-message-workspace-caption { color: var(--text-3,#9da7a3); }
+.platform-messages.account-card-surface .platform-message-notice { gap: 12px; margin-top: 12px; padding: 12px 16px; border: 1px solid var(--line-strong,#ffffff20); border-radius: 10px; background: var(--surface-2,#22272a); color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-notice > span { min-width: 0; overflow-wrap: anywhere; }
+.platform-messages.account-card-surface .platform-message-notice button { flex-shrink: 0; color: var(--seal,#aaf5d9); }
+.platform-messages.account-card-surface .platform-message-layout { grid-template-columns: 304px minmax(0, 1fr); gap: 16px; margin-top: 16px; background: transparent; height: calc(100dvh - 300px); min-height: 480px; }
+.platform-messages.account-card-surface :is(.platform-message-list, .platform-message-reading) { min-width: 0; border: 1px solid var(--line,#ffffff11); border-radius: 16px; background: var(--surface,#191d1f); }
+.platform-messages.account-card-surface .platform-message-list { background: var(--surface,#191d1f); }
+.platform-messages.account-card-surface .platform-message-reading { background: var(--surface,#191d1f); }
+.platform-messages.account-card-surface .platform-message-list-controls { padding: 16px 16px 0; border-bottom: 1px solid var(--line,#ffffff11); background: var(--bg-elev,#151819); }
+.platform-messages.account-card-surface .platform-message-search { height: 44px; border-color: var(--line,#ffffff11); border-radius: 10px; background: var(--bg,#0e1011); color: var(--text-3,#9da7a3); }
+.platform-messages.account-card-surface .platform-message-search:focus-within { border-color: var(--seal,#aaf5d9); }
+.platform-messages.account-card-surface .platform-message-search input { color: var(--text,#f2f5f4); font-size: 14px; line-height: 20px; }
+.platform-messages.account-card-surface .platform-message-search input::placeholder { color: var(--text-3,#9da7a3); }
+.platform-messages.account-card-surface .platform-message-filters { gap: 4px; margin: 9px -4px 4px; padding: 3px 4px 4px; }
+.platform-messages.account-card-surface .platform-message-filters button { min-height: 40px; padding: 0 10px; color: var(--text-2,#ccd2d0); font-size: 12px; line-height: 16px; border-radius: 10px; }
+.platform-messages.account-card-surface .platform-message-filters button[aria-pressed=true] { color: var(--text,#f2f5f4); background: var(--surface-3,#2c3335); box-shadow: none; }
+.platform-messages.account-card-surface :is(.platform-message-list-meta, .platform-message-status-filter) { color: var(--text-3,#9da7a3); }
+.platform-messages.account-card-surface .platform-message-status-filter select { border-color: var(--line,#ffffff11); border-radius: 10px; background: var(--bg-elev,#151819); color: var(--text,#f2f5f4); }
+.platform-messages.account-card-surface .platform-message-list-items { display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.platform-messages.account-card-surface .platform-message-row { flex: none; gap: 8px; margin: 0; padding: 16px; border: 1px solid transparent; border-radius: 10px; background: transparent; }
+.platform-messages.account-card-surface .platform-message-row:hover { border-color: var(--line-strong,#ffffff20); background: var(--surface-2,#22272a); }
+.platform-messages.account-card-surface .platform-message-row.is-selected { border: 1px solid var(--line-strong,#ffffff20); border-radius: 10px; background: var(--surface-2,#22272a); box-shadow: inset 3px 0 var(--seal,#aaf5d9); }
+.platform-messages.account-card-surface .platform-message-row.is-selected:before { display: none; }
+.platform-messages.account-card-surface .platform-message-row strong { color: var(--text,#f2f5f4); font-size: 14px; line-height: 20px; }
+.platform-messages.account-card-surface .platform-message-row :is(small, time, .platform-message-row-bottom) { color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-row-top { flex-wrap: wrap; gap: 4px 8px; }
+.platform-messages.account-card-surface .platform-message-row-top time { margin-left: auto; }
+.platform-messages.account-card-surface .platform-message-list-footer { padding: 12px 16px; gap: 8px; color: var(--text-3,#9da7a3); border-top-color: var(--line,#ffffff11); }
+.platform-messages.account-card-surface .platform-message-reading-toolbar { min-height: 56px; padding: 0 24px; gap: 12px; background: var(--surface,#191d1f); border-bottom-color: var(--line,#ffffff11); color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-article-content { max-width: 736px; padding: 32px; }
+.platform-messages.account-card-surface :is(.platform-message-article-content > h2, .platform-message-preview > h2) { color: var(--text,#f2f5f4); font-size: 24px; line-height: 32px; }
+.platform-messages.account-card-surface :is(.platform-message-summary, .platform-message-kicker, .platform-message-article-footer, .platform-message-sender, .platform-message-model) { color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-context { gap: 16px 24px; padding: 16px; border: 1px solid var(--line,#ffffff11); border-radius: 10px; background: var(--bg-elev,#151819); }
+.platform-messages.account-card-surface .platform-message-context > span { min-width: 0; color: var(--text-3,#9da7a3); }
+.platform-messages.account-card-surface .platform-message-context strong { color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-body { color: var(--text,#f2f5f4); font-size: 16px; line-height: 28px; }
+.platform-messages.account-card-surface .platform-message-body [id] { scroll-margin-block-start: 68px; }
+.platform-messages.account-card-surface .platform-message-article-footer { border-top-color: var(--line,#ffffff11); }
+.platform-messages.account-card-surface :is(.platform-message-destination, .platform-message-actions button) { border-color: var(--line,#ffffff11); border-radius: 10px; color: var(--text,#f2f5f4); background: var(--surface-2,#22272a); }
+.platform-messages.account-card-surface :is(.platform-message-destination, .platform-message-actions button):hover { background: var(--surface-3,#2c3335); }
+.platform-messages.account-card-surface .platform-message-sender > span { border-color: var(--line-strong,#ffffff20); background: var(--surface-2,#22272a); color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-form { max-width: 736px; padding: 24px 32px; }
+.platform-messages.account-card-surface .platform-message-form-head { border-bottom-color: var(--line,#ffffff11); }
+.platform-messages.account-card-surface .platform-message-form :is(input, select, textarea) { border-color: var(--line,#ffffff11); border-radius: 10px; background: var(--bg,#0e1011); color: var(--text,#f2f5f4); }
+.platform-messages.account-card-surface .platform-message-form > .platform-message-actions { background: var(--surface,#191d1f); border-top-color: var(--line,#ffffff11); }
+.platform-messages.account-card-surface .platform-message-welcome { padding: 40px 24px; }
+.platform-messages.account-card-surface .platform-message-welcome > svg { padding: 16px; box-sizing: content-box; border: 1px solid var(--line,#ffffff11); border-radius: 16px; color: var(--seal,#aaf5d9); background: var(--surface-2,#22272a); }
+.platform-messages.account-card-surface .platform-message-welcome h2 { color: var(--text,#f2f5f4); font-size: 24px; line-height: 32px; }
+.platform-messages.account-card-surface .platform-message-welcome > p { color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-welcome-topics { gap: 8px; margin-top: 24px; }
+.platform-messages.account-card-surface .platform-message-welcome-topics button { min-height: 44px; padding: 0 12px; border: 1px solid var(--line,#ffffff11); border-radius: 10px; background: var(--surface-2,#22272a); color: var(--text-2,#ccd2d0); }
+.platform-messages.account-card-surface .platform-message-welcome-topics button:hover { background: var(--surface-3,#2c3335); color: var(--text,#f2f5f4); }
+.platform-messages.account-card-surface :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--seal,#aaf5d9); outline-offset: 3px; }
+.platform-messages.account-card-surface button { transition: background-color 300ms cubic-bezier(.22, 1, .36, 1), border-color 300ms cubic-bezier(.22, 1, .36, 1), color 300ms cubic-bezier(.22, 1, .36, 1); }
+@media (min-width:1500px) {
+ .platform-messages.account-card-surface .platform-message-layout { grid-template-columns: 320px minmax(0, 1fr); }
+}
+@media (max-width:1100px) {
+ .platform-messages.account-card-surface .platform-message-layout { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 440px; }
+ .platform-messages.account-card-surface .platform-message-list { min-height: 440px; }
+ .platform-messages.account-card-surface .platform-message-list-items { overflow: visible; }
+ .platform-messages.account-card-surface .platform-message-article-content { padding: 24px; }
+ .platform-messages.account-card-surface .platform-message-form { padding: 24px; }
+ .platform-messages.account-card-surface .platform-message-list-footer { margin-top: auto; }
+}
+@media (max-width:640px) {
+ .platform-messages.account-card-surface { padding-top: 4px; }
+ .platform-messages.account-card-surface .platform-message-heading { padding: 4px 0 16px; gap: 16px; }
+ .platform-messages.account-card-surface .platform-message-heading > div:first-child { flex-basis: 100%; }
+ .platform-messages.account-card-surface .platform-message-heading h1 { font-size: 24px; line-height: 32px; }
+ .platform-messages.account-card-surface .platform-message-heading p { font-size: 14px; line-height: 20px; }
+ .platform-messages.account-card-surface .platform-message-header-actions { width: 100%; }
+ .platform-messages.account-card-surface .platform-message-workspace-head { padding: 0 16px; gap: 8px; }
+ .platform-messages.account-card-surface .platform-message-switch { gap: 20px; }
+ .platform-messages.account-card-surface .platform-message-reading-toolbar { padding: 0 16px; }
+ .platform-messages.account-card-surface .platform-message-article-content { padding: 24px 16px; }
+ .platform-messages.account-card-surface .platform-message-form { padding: 20px 16px; gap: 24px; }
+ .platform-messages.account-card-surface .platform-message-form-head { align-items: flex-start; flex-wrap: wrap; }
+ .platform-messages.account-card-surface .platform-message-context { gap: 12px 16px; padding: 12px; }
+ .platform-messages.account-card-surface .platform-message-welcome { padding: 32px 16px; }
+}
+@media (prefers-reduced-motion:reduce) {
+ .platform-messages.account-card-surface button { transition: none; }
+}

@@ -14,6 +14,43 @@ const CHILD = '88888888-8888-4888-8888-888888888888';
 const QUOTE = 'a'.repeat(64);
 const NOW = '2026-10-18T00:00:00Z';
 const ROOT = '/runtime/personal/conversations';
+
+describe('private server history search', () => {
+  it('switches query generations without changing the selected conversation, original pointers or issuing writes', async () => {
+    const backend = server({ conversation: head(), turns: [turn('succeeded')] }), fallback = backend.request.getMockImplementation()!, slow = deferred<unknown>(), pointers = storage();
+    backend.request.mockImplementation((method, path, body) => {
+      const q = path.includes('?') ? new URL(path, 'http://local').searchParams.get('q') : null;
+      if (q === 'old') return slow.promise;
+      if (q === 'body match') return Promise.resolve({ q, conversations: [head(Q)], nextCursor: path.includes('cursor=') ? null : 'search-next' });
+      return fallback(method, path, body);
+    });
+    const agent = client(backend, { storage: pointers }); await agent.initialize(); const selected = agent.getSnapshot().detail, originalPointers = [...pointers.data];
+    const old = agent.searchConversations('old'); await agent.searchConversations(' body match '); await agent.loadMoreConversations();
+    expect(backend.request.mock.calls.at(-1)?.[1]).toContain('cursor=search-next&q=body%20match');
+    slow.resolve({ q: 'old', conversations: [], nextCursor: 'stale' }); await old;
+    expect(agent.getSnapshot()).toMatchObject({ conversationQuery: 'body match', conversationResultQuery: 'body match', currentConversationId: C, nextConversationsCursor: null });
+    expect(agent.getSnapshot().detail).toBe(selected); expect(agent.getSnapshot().conversations.map(row => row.id)).toEqual([Q]);
+    await agent.refresh(); expect(agent.getSnapshot().conversations.map(row => row.id)).toEqual([Q]);
+    expect([...pointers.data]).toEqual(originalPointers); expect(backend.request.mock.calls.every(([method]) => method === 'GET')).toBe(true); agent.dispose();
+  });
+
+  it('retains old results and current input scope after timeout, rejects a wrong q echo and clears via a fresh GET', async () => {
+    const backend = server({ conversation: head(), turns: [turn('succeeded')] }), fallback = backend.request.getMockImplementation()!;
+    backend.request.mockImplementation((method, path, body) => path.includes('q=wrong') ? Promise.resolve({ q: 'different', conversations: [] }) : path.includes('q=missing') ? Promise.resolve({ conversations: [] }) : path.includes('q=') ? Promise.reject(new OrafoApiError(503, { code: 'HISTORY_SEARCH_UNAVAILABLE', message: '搜索暂不可用' })) : fallback(method, path, body));
+    const agent = client(backend); await agent.initialize(); const selected = agent.getSnapshot().detail;
+    await agent.searchConversations('slow'); expect(agent.getSnapshot().conversations).toHaveLength(1); expect(agent.getSnapshot().conversationsError).toContain('搜索暂不可用'); expect(agent.getSnapshot().nextConversationsCursor).toBeNull();
+    await agent.searchConversations('wrong'); expect(agent.getSnapshot().conversationsError).toContain('搜索范围'); expect(agent.getSnapshot().detail).toBe(selected);
+    await agent.searchConversations('missing'); expect(agent.getSnapshot().conversationsError).toContain('搜索范围'); expect(agent.getSnapshot().conversations).toHaveLength(1); expect(agent.getSnapshot().conversationResultQuery).toBe('');
+    await agent.searchConversations(''); expect(agent.getSnapshot()).toMatchObject({ conversationQuery: '', conversationResultQuery: '', currentConversationId: C, conversationsError: null }); agent.dispose();
+  });
+
+  it('rejects late successful search data after permission loss', async () => {
+    const backend = server({ conversation: head(), turns: [turn('succeeded')] }), fallback = backend.request.getMockImplementation()!, slow = deferred<unknown>();
+    backend.request.mockImplementation((method, path, body) => path.includes('q=slow') ? slow.promise : path.includes('q=revoked') ? Promise.reject(new OrafoApiError(403, { code: 'AUTH_REVOKED', message: '撤权' })) : fallback(method, path, body));
+    const agent = client(backend); await agent.initialize(); const old = agent.searchConversations('slow'); await agent.searchConversations('revoked'); slow.resolve({ q: 'slow', conversations: [head()] }); await old;
+    expect(agent.getSnapshot()).toMatchObject({ accessRevoked: true, conversations: [], detail: null, nextConversationsCursor: null }); agent.dispose();
+  });
+});
 const head = (id = C): PersonalConversation => ({ id, title: '创作想法', revision: 1, createdAt: NOW, updatedAt: NOW });
 const run = (state = 'running'): PersonalRun => ({ id: R, state, planRevision: 3, scope: {}, createdAt: NOW, updatedAt: NOW });
 const turn = (state = 'running'): PersonalTurn => ({ id: T, text: '讨论一个创作想法', run: run(state), createdAt: NOW, proposals: [] });

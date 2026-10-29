@@ -23,7 +23,7 @@ type NarrationControlV1 struct {
 }
 
 func (v NarrationControlV1) Validate() error {
-	if (domain.NarrationPackageRequestV1{v.SchemaVersion, v.InvocationID, v.BranchID, v.ExpectedRevision, v.SourceDigest}).Validate() != nil || !domain.ValidProjectRecipeID(v.MessageID) || (v.Kind != "pause" && v.Kind != "resume" && v.Kind != "end") || strings.TrimSpace(v.Reason) == "" || len([]rune(v.Reason)) > 1000 {
+	if (domain.NarrationPackageRequestV1{SchemaVersion: v.SchemaVersion, InvocationID: v.InvocationID, BranchID: v.BranchID, ExpectedRevision: v.ExpectedRevision, SourceDigest: v.SourceDigest}).Validate() != nil || !domain.ValidProjectRecipeID(v.MessageID) || (v.Kind != "pause" && v.Kind != "resume" && v.Kind != "end") || strings.TrimSpace(v.Reason) == "" || len([]rune(v.Reason)) > 1000 {
 		return invocationError("NARRATION_CONTROL_INVALID", "请选择暂停、继续原任务或结束本次制作，并写明理由")
 	}
 	return nil

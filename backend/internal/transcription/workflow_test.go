@@ -28,6 +28,7 @@ type fakeASR struct {
 }
 
 func (f *fakeASR) ValidateTranscription(gateway.TranscriptionInput) error { return nil }
+func (f *fakeASR) TranscriptionModelIdentity() (string, string)           { return "audio.asr", "asr-1.0" }
 func (f *fakeASR) Transcribe(_ context.Context, in gateway.TranscriptionInput) (gateway.Transcript, error) {
 	f.calls.Add(1)
 	f.input = in

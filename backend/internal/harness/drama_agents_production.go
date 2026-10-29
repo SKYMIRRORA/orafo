@@ -67,9 +67,20 @@ func (s dramaProductionAdapter) finishRun(ctx context.Context, in ProductionDisp
 	if e = json.Unmarshal(rawBinding, &b); e != nil {
 		return ProductionTick{}, e
 	}
-	if b.MemoryPayloadDeleted {
-		artifact := ProductionArtifact{ID: dramaStoreID(in.TaskID, "artifact", in.RunID), Kind: "drama.role.result", Report: map[string]any{"taskId": in.TaskID, "generation": in.Generation, "runId": in.RunID, "payloadDeleted": true, "memoryPayloadDeleted": true}, Checks: []string{"MEMORY_FORGOTTEN"}, ContractPassed: false, SourceRevision: old.Frozen.ObjectRevision, Disposition: "retained_previous_direction"}
-		return s.a.settleProduction(ctx, old, artifact, "MEMORY_FORGOTTEN: 原任务只保留身份与费用记录")
+	if b.MemoryPayloadDeleted || b.KnowledgePayloadDeleted {
+		metadata := map[string]any{"taskId": in.TaskID, "generation": in.Generation, "runId": in.RunID, "payloadDeleted": true}
+		if b.MemoryPayloadDeleted {
+			metadata["memoryPayloadDeleted"] = true
+		}
+		if b.KnowledgePayloadDeleted {
+			metadata["knowledgePayloadDeleted"] = true
+		}
+		code := "KNOWLEDGE_PAYLOAD_DELETED"
+		if b.MemoryPayloadDeleted {
+			code = "MEMORY_FORGOTTEN"
+		}
+		artifact := ProductionArtifact{ID: dramaStoreID(in.TaskID, "artifact", in.RunID), Kind: "drama.role.result", Report: metadata, Checks: []string{code}, ContractPassed: false, SourceRevision: old.Frozen.ObjectRevision, Disposition: "retained_previous_direction"}
+		return s.a.settleProduction(ctx, old, artifact, code+": 原任务只保留身份与费用记录")
 	}
 	var report map[string]any
 	passed := !failed && run.State == Succeeded && drama.ValidatePayload(b.TaskType, []byte(run.Result.Text)) == nil
@@ -98,6 +109,14 @@ func (s dramaProductionAdapter) finishRun(ctx context.Context, in ProductionDisp
 }
 
 func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run, b DramaTaskBinding) error {
+	if b.WritingPlan != nil {
+		if len(run.Scope.ObjectIDs) != 1 {
+			return invocationError("DRAMA_SCOPE_DENIED", "方案上下文须对应原唯一目标")
+		}
+		if err := validateWritingPlanPinTx(ctx, tx, run.Scope, run.ProductionDomain.InvocationID, run.Scope.ObjectIDs[0], b.WritingPlan); err != nil {
+			return err
+		}
+	}
 	if err := CheckDramaMemoryStateTx(ctx, tx, b.TaskID, b.Generation); err != nil {
 		return err
 	}
@@ -107,6 +126,12 @@ func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run
 	if err := ValidateDramaMemorySelectionsTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], run.Goal, b.MemorySelections, b.CreativeTeam); err != nil {
 		return err
 	}
+	if err := ValidateDramaKnowledgeSelectionsTx(ctx, tx, run.Scope, run.Scope.ObjectIDs[0], b.TaskType, run.Goal, b.KnowledgeSelections, b.CreativeTeam); err != nil {
+		return err
+	}
+	if err := CheckDramaKnowledgeStateTx(ctx, tx, b.TaskID, b.Generation); err != nil {
+		return err
+	}
 	if e := checkCreativeTeamBindingTx(ctx, tx, run.Scope.WorkspaceID, b); e != nil {
 		return e
 	}
@@ -114,7 +139,7 @@ func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run
 	if e != nil {
 		return e
 	}
-	fresh, resources, e := dramaSourceResourcesTx(ctx, tx, run.Scope, task.Spec.TargetObjectID, task.Frozen.ObjectRevision)
+	fresh, resources, e := dramaTaskSourceResourcesTx(ctx, tx, run.Scope, task.Spec.TargetObjectID, task.Frozen.ObjectRevision, b.TaskType)
 	if e != nil {
 		return e
 	}
@@ -125,6 +150,11 @@ func (r *Repository) checkDramaSourcesTx(ctx context.Context, tx pgx.Tx, run Run
 		return invocationError("DRAMA_SOURCE_CONFLICT", "固定正文或结构化剧本已换版")
 	}
 	for _, res := range b.Resources {
+		if res.Kind == "professional_previous" {
+			if err := professionalPreviousSourceTx(ctx, tx, run.ProductionDomain.InvocationID, b, res); err != nil {
+				return err
+			}
+		}
 		if res.Kind == "drama_finding" {
 			var raw []byte
 			var resolved bool

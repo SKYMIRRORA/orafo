@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { AlignLeft, AudioLines, Clock, Copy, FileText, Film, Image as ImageIcon, ImageOff, ImagePlus, LoaderCircle, MapPin, MessageSquare, Mountain, Music, Play, RefreshCw, ScanLine, Scissors, ScrollText, SlidersHorizontal, Sparkles, Square, Trash2, Type, Upload, UserRound } from 'lucide-react';
+import { AlignLeft, AudioLines, Clock, Copy, ExtractFrame, FileText, FirstLastFrame, Image as ImageIcon, ImageOff, ImagePlus, ImageTransform, ImageUpscale, InsertSubject, LoaderCircle, MapPin, MessageSquare, Mountain, Music, Play, Reference, RefreshCw, Repaint, ScrollText, SlidersHorizontal, SmartEdit, Sparkles, Square, Timeline, Trash2, Type, Upload, UserRound, Video, VideoGenerate } from './canvas-icons';
 import { CandidatePreview, candidateMarks } from '@/components/canvas/candidate-preview';
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, ContextMenuTrigger } from '@/components/ui/context-menu';
 import type { AiJob } from '@/lib/ai-contract';
@@ -38,6 +38,8 @@ type CanvasNodeProps = {
  onGenerate: () => void;
  onAgent: () => void;
  onPrompt: () => void;
+ onRelations?: () => void;
+ relationRelated?: boolean;
  onReference: () => void;
  onDuplicate: () => void;
  onCopyNodes: () => void;
@@ -53,6 +55,7 @@ type CanvasNodeProps = {
  onUnwire?: (otherId: string) => void;
  onTry?: (intent: NodeTry) => void;
  view?: CardView;
+ onOpenRun?: (runId: string, takeId?: string) => void;
  takeId?: string;
  isOld?: (candidate: Candidate) => boolean;
  onAdopt?: (candidate: Candidate) => void;
@@ -124,11 +127,11 @@ function TitleIcon({ node, poster }: { node: GraphNode; poster?: boolean }) {
  if (node.kind === 'script') return <ScrollText size={14} />;
  if (node.kind === 'character') return <UserRound size={14} />;
  if (node.kind === 'scene') return <MapPin size={14} />;
- if (isAudioNode({ title: node.title, poster })) return <Music size={14} />;
- if (isEditNode({ title: node.title, poster })) return <Scissors size={14} />;
+ if (isAudioNode({ title: node.title, poster })) return <AudioLines size={14} />;
+ if (isEditNode({ title: node.title, poster })) return <SmartEdit size={14} />;
  if (isTextNode({ title: node.title, poster })) return <Type size={14} />;
  if (poster) return <ImageIcon size={14} />;
- return <Play size={14} />;
+ return <Video size={14} />;
 }
 
 export function CanvasNode(props: CanvasNodeProps) {
@@ -158,6 +161,7 @@ export function CanvasNode(props: CanvasNodeProps) {
  const scriptEmpty = node.kind === 'script' && scriptNodeSummary(node.prompt) === '还没有内容';
  const picture = !plainText && !audioCard && !editCard && (node.kind === 'character' || node.kind === 'scene' || !!props.poster);
  const adopted = (candidate: Candidate) => props.takeId !== undefined ? props.takeId !== '' && props.takeId === candidate.takeId : candidate.selected;
+ const videoLabel = node.video && candidates.some(candidate => candidate.selected && candidate.url === node.video) ? `已采用视频 ${node.title}` : `已上传视频 ${node.title}，尚未采用`;
  const marks = (candidate: Candidate) => candidateMarks({
   old: props.isOld?.(candidate) ?? false,
   targetUpdated: candidate.targetUpdated,
@@ -177,14 +181,14 @@ export function CanvasNode(props: CanvasNodeProps) {
  const tries: { intent: NodeTry; label: string; icon: typeof Play }[] = node.kind === 'script'
   ? [{ intent: 'script-from-play', label: '剧本生成分镜脚本', icon: AlignLeft }, { intent: 'script-from-cast', label: '角色生成分镜脚本', icon: UserRound }, { intent: 'script-write', label: '自己编写分镜脚本', icon: FileText }]
    : editCard
-   ? [{ intent: 'edit-timeline', label: '打开时间线', icon: Film }, { intent: 'edit-talk', label: '写台词', icon: MessageSquare }, { intent: 'edit-ads', label: '写入空镜', icon: Scissors }]
+   ? [{ intent: 'edit-timeline', label: '打开时间线', icon: Timeline }, { intent: 'edit-talk', label: '写台词', icon: MessageSquare }, { intent: 'edit-ads', label: '写入空镜', icon: InsertSubject }]
    : plainText
-   ? [{ intent: 'write-text', label: '自己编写内容', icon: Type }, { intent: 'text-video', label: '文生视频', icon: Play }, { intent: 'reverse-prompt', label: '图片反推提示词', icon: ImageIcon }, { intent: 'text-music', label: '文字生音乐', icon: AudioLines }]
+   ? [{ intent: 'write-text', label: '自己编写内容', icon: Type }, { intent: 'text-video', label: '文生视频', icon: VideoGenerate }, { intent: 'reverse-prompt', label: '图片反推提示词', icon: ImageIcon }, { intent: 'text-music', label: '文字生音乐', icon: AudioLines }]
    : audioCard
-   ? [{ intent: 'audio-video', label: '音频生视频', icon: Play }]
+   ? [{ intent: 'audio-video', label: '音频生视频', icon: VideoGenerate }]
    : picture
-   ? [{ intent: 'edit-image', label: '图生图', icon: Upload }, { intent: 'hd-image', label: '图片高清', icon: Sparkles }]
-   : [{ intent: 'long-video', label: '超长', icon: Clock }, { intent: 'bridge-video', label: '首尾帧', icon: Film }, { intent: 'basic-video', label: '基础生成', icon: Sparkles }, { intent: 'smart-edit', label: '剪辑', icon: Scissors }];
+   ? [{ intent: 'edit-image', label: '图生图', icon: ImageTransform }, { intent: 'hd-image', label: '图片高清', icon: ImageUpscale }]
+   : [{ intent: 'long-video', label: '超长', icon: Clock }, { intent: 'bridge-video', label: '首尾帧', icon: FirstLastFrame }, { intent: 'basic-video', label: '基础生成', icon: VideoGenerate }, { intent: 'smart-edit', label: '剪辑', icon: SmartEdit }];
  return (
   <>
   <ContextMenu>
@@ -193,6 +197,7 @@ export function CanvasNode(props: CanvasNodeProps) {
      ref={root}
      className={`free-node graph-node graph-${node.kind}${active ? ' free-node-selected' : ''}${props.located ? ' is-located' : ''}${props.picked ? ' is-picked' : ''}${props.dropTarget ? ' is-drop' : ''}${props.reject ? ' is-reject' : ''}${props.dragging ? ' is-dragging' : ''}${props.timelineActive ? ' is-timeline' : ''}`}
      data-node={node.id}
+     data-relation-related={props.relationRelated || undefined}
      tabIndex={0}
      role="button"
      aria-selected={active}
@@ -223,11 +228,11 @@ export function CanvasNode(props: CanvasNodeProps) {
        onClick={event => { if (event.target instanceof Element && event.target.closest("button, a, input, textarea, select, audio, video")) return; props.onSelect(); }}
        aria-label={`选择${nodeLabels[node.kind]} ${node.title}`}
       >
-       {node.kind === 'script' && !scriptEmpty ? <p>{scriptNodeSummary(node.prompt)}</p> : node.video ? <><video src={node.video} muted playsInline preload="metadata" aria-label={`已采用视频 ${node.title}`} /><span className="node-media-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>{props.duration ? <span className="node-duration">{formatDuration(props.duration)}</span> : null}</> : node.image && !plainText ? <img draggable={false} src={node.image} alt={node.title} /> : plainText && node.prompt.trim() ? <p className="node-plain">{node.prompt.trim()}</p> : props.face && !plainText ? <div className="node-face" style={{ fontFamily: props.face.fontFamily }}><strong>{props.face.text}</strong></div> : <div className={`node-empty${compact ? ' is-compact' : ''}`}>
-        {audioCard && props.audioClip?.url ? <div className="node-audio-play"><audio src={props.audioClip.url} controls preload="metadata" aria-label={`播放${nodeHeading(node, props.poster)}`} />{props.audioClip.durationMs ? <span>{formatDuration(props.audioClip.durationMs / 1000)}</span> : null}</div> : (!compact || plainText) && <span className="node-empty-mark" aria-hidden="true">{editCard ? <Scissors size={36} strokeWidth={1.3} /> : audioCard ? <Music size={42} strokeWidth={1.3} /> : scriptEmpty || plainText ? <AlignLeft size={36} strokeWidth={1.4} /> : node.kind === 'character' ? <UserRound size={36} strokeWidth={1.3} /> : node.kind === 'scene' ? <MapPin size={36} strokeWidth={1.3} /> : picture ? <Mountain size={42} strokeWidth={1.3} /> : <Play size={36} strokeWidth={1.3} />}</span>}
+       {node.kind === 'script' && !scriptEmpty ? <p>{scriptNodeSummary(node.prompt)}</p> : node.video ? <><video src={node.video} muted playsInline preload="metadata" aria-label={videoLabel} /><span className="node-media-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>{props.duration ? <span className="node-duration">{formatDuration(props.duration)}</span> : null}</> : node.image && !plainText ? <img draggable={false} src={node.image} alt={node.title} /> : plainText && node.prompt.trim() ? <p className="node-plain">{node.prompt.trim()}</p> : props.face && !plainText ? <div className="node-face" style={{ fontFamily: props.face.fontFamily }}><strong>{props.face.text}</strong></div> : <div className={`node-empty${compact ? ' is-compact' : ''}`}>
+        {audioCard && props.audioClip?.url ? <div className="node-audio-play"><audio src={props.audioClip.url} controls preload="metadata" aria-label={`播放${nodeHeading(node, props.poster)}`} />{props.audioClip.durationMs ? <span>{formatDuration(props.audioClip.durationMs / 1000)}</span> : null}</div> : (!compact || plainText) && <span className="node-empty-mark" aria-hidden="true">{editCard ? <SmartEdit size={36} /> : audioCard ? <Music size={42} /> : scriptEmpty || plainText ? <AlignLeft size={36} /> : node.kind === 'character' ? <UserRound size={36} /> : node.kind === 'scene' ? <MapPin size={36} /> : picture ? <Mountain size={42} /> : <Video size={36} />}</span>}
         <div className="node-tries">
          <p>尝试：</p>
-         {tries.map(item => <button type="button" key={item.intent} className="node-try" onDoubleClick={event => event.stopPropagation()} onClick={() => runTry(item.intent)}>{item.intent === 'hd-image' ? <span className="node-try-hd">HD</span> : item.intent === 'audio-video' ? <span className="node-try-play"><Play size={11} fill="currentColor" /></span> : <item.icon size={14} />}{item.label}</button>)}
+         {tries.map(item => <button type="button" key={item.intent} className="node-try" onDoubleClick={event => event.stopPropagation()} onClick={() => runTry(item.intent)}><item.icon size={14} />{item.label}</button>)}
         </div>
        </div>}
        {props.job?.status === 'running' && <span className="node-job" role="status"><LoaderCircle size={16} className="animate-spin" /></span>}
@@ -245,7 +250,10 @@ export function CanvasNode(props: CanvasNodeProps) {
         type="button"
         className={`node-port is-${side}`}
         aria-label={side === 'left' ? '在左侧添加节点，或拖到另一张卡上连接' : '在右侧添加节点，或拖到另一张卡上连接'}
-        onPointerDown={event => props.onLinkStart?.(event, node, side)}
+        onPointerDown={event => { event.stopPropagation(); props.onLinkStart?.(event, node, side); }}
+        onPointerMove={event => { event.stopPropagation(); props.onPointerMove?.(event); }}
+        onPointerUp={event => { event.stopPropagation(); props.onPointerUp?.(event); }}
+        onPointerCancel={event => { event.stopPropagation(); props.onPointerUp?.(event); }}
        />
       ))}
      </div>
@@ -268,23 +276,24 @@ export function CanvasNode(props: CanvasNodeProps) {
    <ContextMenuContent className="canvas-menu canvas-node-menu" aria-label="节点操作">
     {node.kind === 'script' && jobActive && <ContextMenuItem onSelect={props.onGenerate}><ScrollText />打开剧本</ContextMenuItem>}
     {runsActive || jobActive ? <ContextMenuItem onSelect={() => { if (jobActive) props.onCancel(); if (runsActive) props.onCancelRuns?.(); }}><Square />取消生成</ContextMenuItem> : !plainText && !audioCard && <ContextMenuItem onSelect={props.onGenerate}>{node.kind === 'script' ? <ScrollText /> : <Sparkles />}{node.kind === 'script' ? '打开剧本' : '生成'}</ContextMenuItem>}
-    {props.stillFrame && <ContextMenuItem onSelect={() => props.onStillFrame?.()}><ScanLine />静帧</ContextMenuItem>}
-    {props.poster && !plainText && !audioCard && <ContextMenuItem className={props.editBlocked ? 'node-edit-item' : undefined} disabled={!!props.editBlocked} onSelect={() => props.onRepaint?.()}><ScanLine />局部重绘{props.editBlocked ? <span className="node-edit-hint">{props.editBlocked}</span> : null}</ContextMenuItem>}
+    {props.stillFrame && <ContextMenuItem onSelect={() => props.onStillFrame?.()}><ExtractFrame />静帧</ContextMenuItem>}
+    {props.poster && !plainText && !audioCard && <ContextMenuItem className={props.editBlocked ? 'node-edit-item' : undefined} disabled={!!props.editBlocked} onSelect={() => props.onRepaint?.()}><Repaint />局部重绘{props.editBlocked ? <span className="node-edit-hint">{props.editBlocked}</span> : null}</ContextMenuItem>}
     {imageCard && (props.view?.failures.length ?? 0) > 0 && <ContextMenuItem onSelect={() => props.onRetryFailed?.()}><RefreshCw />重试失败的</ContextMenuItem>}
     {!!props.wires?.length && <ContextMenuSub>
-     <ContextMenuSubTrigger><Scissors />连线</ContextMenuSubTrigger>
+     <ContextMenuSubTrigger><Reference />连线</ContextMenuSubTrigger>
      <ContextMenuSubContent className="canvas-menu">
       {props.wires.map(wire => <ContextMenuItem key={wire.id} onSelect={() => props.onUnwire?.(wire.id)}><span className="node-unlink-title">{wire.title}</span><span className="node-unlink-hint">断开</span></ContextMenuItem>)}
      </ContextMenuSubContent>
     </ContextMenuSub>}
     {props.onUnlink && node.kind === 'shot' && props.linked.length > 0 && <ContextMenuSub>
-     <ContextMenuSubTrigger><Scissors />关联的人物与场地</ContextMenuSubTrigger>
+     <ContextMenuSubTrigger><Reference />关联的人物与场地</ContextMenuSubTrigger>
      <ContextMenuSubContent className="canvas-menu">
       {props.linked.map(card => <ContextMenuItem key={card.id} onSelect={() => props.onUnlink?.(card.id)}><span className="node-unlink-title">{card.title}</span><span className="node-unlink-hint">解除</span></ContextMenuItem>)}
      </ContextMenuSubContent>
     </ContextMenuSub>}
     {!plainText && <ContextMenuItem onSelect={props.onAgent}><MessageSquare />Agent</ContextMenuItem>}
     {!plainText && <ContextMenuItem onSelect={props.onPrompt}><SlidersHorizontal />Prompt</ContextMenuItem>}
+    {props.onRelations && <ContextMenuItem onSelect={props.onRelations}><Reference />查看关系</ContextMenuItem>}
     {node.kind !== 'script' && !plainText && !audioCard && <ContextMenuItem onSelect={props.onReference}><Upload />上传画面</ContextMenuItem>}
     <ContextMenuSeparator />
     <ContextMenuItem onSelect={props.onCopyPrompt}><Copy />{plainText ? '复制文字' : '复制提示词'}</ContextMenuItem>
@@ -296,7 +305,7 @@ export function CanvasNode(props: CanvasNodeProps) {
     <ContextMenuItem variant="destructive" disabled={!props.canDelete} onSelect={props.onDelete}><Trash2 />{props.deleteLabel}<ContextMenuShortcut>⌫</ContextMenuShortcut></ContextMenuItem>
    </ContextMenuContent>
   </ContextMenu>
-  {preview && <CandidatePreview candidate={preview} adopted={adopted(preview)} old={props.isOld?.(preview) ?? false} cancelled={!!preview.runId && (props.view?.cancelledRunIds.includes(preview.runId) ?? false)} onAdopt={() => props.onAdopt?.(preview)} onOpenChange={open => { if (!open) setPreviewId(null); }} />}
+  {preview && <CandidatePreview candidate={preview} adopted={adopted(preview)} old={props.isOld?.(preview) ?? false} cancelled={!!preview.runId && (props.view?.cancelledRunIds.includes(preview.runId) ?? false)} onAdopt={() => props.onAdopt?.(preview)} onOpenRun={props.onOpenRun ? (id, takeId) => { setPreviewId(null); props.onOpenRun?.(id, takeId); } : undefined} onOpenChange={open => { if (!open) setPreviewId(null); }} />}
   </>
  );
 }

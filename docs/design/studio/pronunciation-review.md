@@ -4,7 +4,7 @@
 
 ## 官方参考与能力
 
-能力合同及来源见 [研究文档](../docs/pronunciation-dictionary-research.md)。参考 Adobe Firefly 的目标词/读法/出现位置/试听分离；当前 Qwen Flash 只接普通送读文字，不照搬音素、SSML、指令或情绪控制。读音说明可选且不发送模型。没有静默切换模型或声线。
+能力合同及来源见 [研究文档](../../studio/pronunciation-dictionary-research.md)。参考 Adobe Firefly 的目标词/读法/出现位置/试听分离；当前 Qwen Flash 只接普通送读文字，不照搬音素、SSML、指令或情绪控制。读音说明可选且不发送模型。没有静默切换模型或声线。
 
 ## 图稿与审查状态
 

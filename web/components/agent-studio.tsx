@@ -1,0 +1,111 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowLeft, BookOpen, Braces, MessageSquare, Play, Settings2, ShieldCheck, Wrench } from 'lucide-react';
+import { useSession } from './auth-gate';
+import DeveloperAgentRunner from './developer-agent-runner';
+import { PersonalAgentWorkspace } from './assistant/personal-agent-workspace';
+import { usePersonalAgentRuntime } from '@/lib/orafo/use-personal-agent-runtime';
+import { useLocalConversationDraft } from '@/lib/orafo/use-local-conversation-draft';
+import { cacheScopeNamespace, useCacheScope } from '@/lib/orafo/cache';
+import { listProjectRows } from '@/lib/orafo/projects';
+import { agentCardLine, agentMark, agentTone } from '@/lib/orafo/agent-presentation';
+import { systemAgentTags, type SystemAgentDefinition } from '@/lib/orafo/developer-agent-catalog';
+import { ResourceTags } from './resource-tags';
+import './agent-studio.css';
+
+export type AgentConfigurationSection = 'prompt' | 'tools' | 'parameters' | 'all';
+type StudioTab = 'configuration' | 'conversation' | 'production';
+export type AgentStudioProps = {
+  agent: SystemAgentDefinition;
+  onBack: () => void;
+  onOpenProject: (id: string) => void;
+  backLabel?: string;
+  initialTab?: StudioTab;
+  renderConfiguration: (section: AgentConfigurationSection, onRun: () => void) => ReactNode;
+};
+
+/** Both directories open this same persona workspace; private history remains actor scoped. */
+export default function AgentStudio(props: AgentStudioProps) {
+  const { session } = useSession();
+  if (session.developer !== true) return null;
+  return <MemberStudio key={`${session.workspace.id}:${session.user.id}:${props.agent.personaId}`} {...props} />;
+}
+
+function MemberStudio({ agent, onBack, onOpenProject, backLabel = '全部智能体', initialTab = 'configuration', renderConfiguration }: AgentStudioProps) {
+  const { refreshDeveloperAccess } = useSession();
+  const verifiedScope = useCacheScope();
+  const namespace = verifiedScope ? cacheScopeNamespace(verifiedScope) : null;
+  const memberNamespace = namespace ? `${namespace}:member:${agent.personaId}` : null;
+  const [tab, setTab] = useState<StudioTab>(initialTab);
+  const [section, setSection] = useState<AgentConfigurationSection>('prompt');
+  const [productionOpened, setProductionOpened] = useState(initialTab === 'production');
+  const [projects, setProjects] = useState<{ id: string; title: string }[]>([]);
+  const [projectsReady, setProjectsReady] = useState(false);
+  const [projectError, setProjectError] = useState('');
+  const [projectReload, setProjectReload] = useState(0);
+  const draftRef = useRef<ReturnType<typeof useLocalConversationDraft>['client'] | null>(null);
+  const runtime = usePersonalAgentRuntime(namespace, id => {
+    const store = draftRef.current;
+    if (store?.scope.namespace === memberNamespace && store.scope.threadId === 'new') store.copyToThread(id);
+  }, agent.personaId);
+  const localDraft = useLocalConversationDraft({ namespace: memberNamespace ?? 'unverified', threadId: runtime.currentConversationId ?? 'new', surface: 'personal' }, undefined, !!memberNamespace);
+  draftRef.current = localDraft.client;
+  const runRequest = useMemo(() => ({ id: crypto.randomUUID(), personaId: agent.personaId }), [agent.personaId]);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [ground, ink] = agentTone(agent.personaId);
+  const configured = tab === 'configuration';
+
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { runtime.setPolling(tab !== 'production'); }, [tab, runtime.setPolling]);
+  useEffect(() => {
+    if (!namespace) return;
+    let alive = true;
+    setProjectError(''); setProjectsReady(false);
+    listProjectRows('active').then(rows => { if (alive) { setProjects(rows.map(row => ({ id: row.id, title: row.name }))); setProjectsReady(true); } }).catch(() => {
+      if (alive) { setProjects([]); setProjectsReady(true); setProjectError('项目列表暂时没有读出来。可先讨论，或重新读取后选择项目。'); }
+    });
+    return () => { alive = false; };
+  }, [namespace, projectReload]);
+
+  const openProduction = () => { setProductionOpened(true); setTab('production'); };
+  const chooseSection = (next: AgentConfigurationSection) => { setSection(next); setTab('configuration'); };
+  const beforeSend = async () => {
+    localDraft.client.flush();
+    if (!localDraft.client.getSnapshot().saved) throw new Error('请求草稿尚未保存，请保留原文后重试。');
+    if (!await refreshDeveloperAccess()) throw new Error('开发者权限已失效，请恢复权限后重新读取。');
+  };
+  const onDraftSubmit = (text: string) => {
+    const source = localDraft.client, receipt = source.captureSubmission(text);
+    return () => { source.clearAccepted(receipt); const current = draftRef.current; if (current?.scope.namespace === source.scope.namespace) current.clearAccepted(receipt); };
+  };
+
+  return <article className={`agent-studio${configured ? ' is-configuring' : ''}`} aria-label={`${agent.title}详情`}>
+    <button type="button" className="as-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" />{backLabel}</button>
+    <header className="as-header">
+      <span className="as-avatar" style={{ background: ground, color: ink }} aria-hidden="true">{agentMark(agent.name)}</span>
+      <div className="as-heading"><div><h1 ref={heading} tabIndex={-1}>{agent.name}</h1><span>{agent.title}</span></div><p>{agentCardLine(agent.personaId, agent.purpose)}</p></div>
+      <span className="as-access"><ShieldCheck size={14} aria-hidden="true" />开发者维护</span>
+    </header>
+    <nav className="as-navigation" aria-label="成员工作区">
+      <button type="button" aria-current={configured && section === 'prompt' ? 'page' : undefined} onClick={() => chooseSection('prompt')}><BookOpen size={16} aria-hidden="true" />提示词</button>
+      <button type="button" aria-current={configured && section === 'tools' ? 'page' : undefined} onClick={() => chooseSection('tools')}><Wrench size={16} aria-hidden="true" />工具</button>
+      <button type="button" aria-current={configured && section === 'parameters' ? 'page' : undefined} onClick={() => chooseSection('parameters')}><Braces size={16} aria-hidden="true" />参数</button>
+      <button type="button" aria-current={tab === 'conversation' ? 'page' : undefined} onClick={() => setTab('conversation')}><MessageSquare size={16} aria-hidden="true" />对话与历史</button>
+      <button type="button" aria-current={tab === 'production' ? 'page' : undefined} onClick={openProduction}><Play size={16} aria-hidden="true" />专业制作</button>
+    </nav>
+    <div className={`as-workspace${configured ? ' has-preview' : ''}`}>
+      <div className="as-configuration" hidden={!configured}>
+        <div className="as-section-heading"><h2>{section === 'tools' ? '工具与资源' : section === 'parameters' ? '运行参数' : '角色提示词'}</h2><ResourceTags tags={systemAgentTags(agent.personaId)} /></div>
+        {renderConfiguration(section, openProduction)}
+        {section === 'prompt' && agent.specialtyProfiles.length > 0 && <section className="as-specialties" aria-label="岗位专项参考"><h2>岗位专项参考</h2>{agent.specialtyProfiles.map(profile => <details key={profile.id}><summary>{profile.title}</summary><p>{profile.professionalPrompt}</p>{profile.qualityChecklist.length > 0 && <ul>{profile.qualityChecklist.map(item => <li key={item}>{item}</li>)}</ul>}</details>)}</section>}
+      </div>
+      <section className="as-conversation" hidden={tab === 'production'} aria-label="成员对话与执行">
+        {configured && <div className="as-preview-heading"><div><MessageSquare size={16} aria-hidden="true" /><strong>对话预览</strong></div><button type="button" onClick={() => setTab('conversation')}>展开历史</button></div>}
+        {projectError && <div className="as-project-error" role="status"><p>{projectError}</p><button type="button" onClick={() => setProjectReload(n => n + 1)}>重新读取项目</button></div>}
+        {!namespace ? <div className="as-unverified" role="status"><Settings2 size={24} aria-hidden="true" /><p>正在核对当前账号与数据服务。</p><p>身份核对后可读取此成员的对话。</p></div> : <PersonalAgentWorkspace controller={runtime} projects={projects} projectsReady={projectsReady} namespace={memberNamespace} name={agent.name} member={{ personaId: agent.personaId, title: agent.title }} compact={configured} sendingUnavailable={runtime.error?.includes('当前服务尚未支持')} draft={localDraft.snapshot.text} onDraftChange={localDraft.client.setText} onDraftSubmit={onDraftSubmit} draftStatus={{ snapshot: localDraft.snapshot, onRestore: localDraft.client.restore, onConfirmSources: localDraft.client.confirmSources }} beforeSend={beforeSend} onOpenProject={onOpenProject} />}
+      </section>
+    </div>
+    {productionOpened && <div className="as-production" hidden={tab !== 'production'}><DeveloperAgentRunner selectionRequest={runRequest} active={tab === 'production'} onManagePersona={() => chooseSection('prompt')} onOpenProject={onOpenProject} /></div>}
+  </article>;
+}

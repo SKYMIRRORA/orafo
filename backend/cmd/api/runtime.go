@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"context"
+	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
 	"go.temporal.io/sdk/client"
 	"io"
 	"net/http"
@@ -32,6 +34,19 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 		temporalClient = nil
 	}
 	svc := harness.NewService(store.Pool, temporalClient, gateway.FromEnv())
+	svc.SetScriptSetterApplier(func(r *http.Request, in data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error) {
+		p, ok := httpapi.Principal(r)
+		if !ok {
+			return data.ScriptSetterApplication{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.ApplyScriptSetterCandidate(r.Context(), p, in)
+	}, func(r *http.Request, in data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error) {
+		p, ok := httpapi.Principal(r)
+		if !ok {
+			return data.ScriptSetterApplication{}, domain.E("forbidden", "需要当前登录身份")
+		}
+		return store.ReadScriptSetterApplication(r.Context(), p, in)
+	})
 	svc.SetDramaDirectorAdopter(func(r *http.Request, p harness.ProductionPlan, artifact string) (data.DramaDirectorCandidate, error) {
 		principal, ok := httpapi.Principal(r)
 		if !ok {
@@ -67,6 +82,11 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	svc.SandboxClient = harness.SandboxClientFromEnv()
 	svc.PythonSandboxClient = harness.PythonSandboxClientFromEnv()
 	svc.PythonSandboxProfileDigest = os.Getenv("ORAFO_PYTHON_SANDBOX_PROFILE_DIGEST")
+	svc.WebReadRuntime, err = harness.NewWebReadRuntimeFromEnv(svc.Repo)
+	if err != nil {
+		return err
+	}
+	svc.CollaborationTools = harness.NewExecutionCollaborationTools(svc.Repo, svc.WebReadRuntime, svc.PythonSandboxProfileDigest)
 	imageCap, err := harness.ParseDevImageCap(os.Getenv("ORAFO_DEV_CAP_IMAGES"))
 	if err != nil {
 		return err
@@ -124,20 +144,17 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 	svc.SetBriefLoader(func(c context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
 		return store.ResolveBriefInputs(c, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
 	})
-	svc.SetAuthorize(func(r *http.Request) (string, string, error) {
-		p, ok := httpapi.Principal(r)
-		if !ok {
-			return "", "", &harness.RuntimeError{Code: "UNAUTHORIZED", Message: "Verified session required"}
-		}
-		if (p.Role != "owner" && p.Role != "editor") || p.TokenScope == "read" {
-			if r.Method != http.MethodGet {
-				return "", "", &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "Read-only access cannot start production or alter memories"}
-			}
-		}
-		return p.WorkspaceID, p.UserID, nil
+	svc.SetBriefLoaderTx(func(c context.Context, tx pgx.Tx, scope harness.Scope) (domain.BriefInputSnapshot, error) {
+		return data.ResolveBriefInputsAuthorizedTx(c, tx, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
 	})
-	svc.SetProjectAccess(func(c context.Context, workspace, actor, project string) error {
-		return store.CheckProject(c, data.Principal{WorkspaceID: workspace, UserID: actor}, project)
+	configureHarnessAccess(svc, store)
+	configureRunDiagnosticsAccess(svc, api)
+	svc.SetDramaDeveloperAuthorize(func(r *http.Request) error {
+		ss, ok := httpapi.Session(r)
+		if !ok || !ss.Developer || ss.Principal.TokenScope != "" {
+			return &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "专业岗位运行仅向当前登录的开发者开放"}
+		}
+		return nil
 	})
 	svc.SetAssetLoader(func(c context.Context, scope harness.Scope, assetID string) ([]byte, error) {
 		p := data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}
@@ -183,4 +200,34 @@ func configureRuntime(ctx context.Context, api *httpapi.Server, store *data.Stor
 		go func() { <-ctx.Done(); temporalClient.Close() }()
 	}
 	return nil
+}
+
+// Kept apart from process/dispatch lifecycle so the exact production gates can
+// be exercised through authenticated HTTP and the real inner chi router.
+func configureHarnessAccess(svc *harness.Service, store *data.Store) {
+	svc.SetAuthorize(func(r *http.Request) (string, string, error) {
+		p, ok := httpapi.Principal(r)
+		if !ok {
+			return "", "", &harness.RuntimeError{Code: "UNAUTHORIZED", Message: "Verified session required"}
+		}
+		if (p.Role != "owner" && p.Role != "editor") || p.TokenScope == "read" {
+			// Only the already-matched private metadata endpoint may proceed
+			// under read authority. Never infer this exception from raw URL text.
+			route := chi.RouteContext(r.Context())
+			privateArchive := p.TokenScope == "" && r.Header.Get("Authorization") == "" && r.Method == http.MethodPost && route != nil && route.RoutePattern() == "/node-conversations/{threadID}/archive-operations"
+			if r.Method != http.MethodGet && !privateArchive {
+				return "", "", &harness.RuntimeError{Code: "AUTH_REVOKED", Message: "Read-only access cannot start production or alter memories"}
+			}
+		}
+		return p.WorkspaceID, p.UserID, nil
+	})
+	svc.SetProjectAccess(func(c context.Context, workspace, actor, project string) error {
+		return store.CheckProject(c, data.Principal{WorkspaceID: workspace, UserID: actor}, project)
+	})
+}
+
+// Only original diagnostics uses this fresh cookie authority. Existing
+// professional routes keep their separately reviewed authorization contract.
+func configureRunDiagnosticsAccess(svc *harness.Service, api *httpapi.Server) {
+	svc.SetRunDiagnosticsAuthorize(api.AuthorizeRunDiagnostics)
 }

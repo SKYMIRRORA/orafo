@@ -30,6 +30,13 @@ func registerCreativeTeamOpenAPI(paths, schemas domain.Row) {
 	for _, n := range []string{"SaveInput", "PreviewInput"} {
 		schemas[prefix+n].(domain.Row)["properties"].(domain.Row)["document"] = domain.Row{"oneOf": []domain.Row{rwfResponse(schemas, creativeteam.Definition{}), rwfResponse(schemas, creativeteam.Recipe{})}}
 	}
+	conversationPolicy := rwfResponse(schemas, creativeteam.ConversationPolicy{})
+	if reference, ok := conversationPolicy["$ref"].(string); ok {
+		conversationPolicy = schemas[strings.TrimPrefix(reference, "#/components/schemas/")].(domain.Row)
+	}
+	policyProps := conversationPolicy["properties"].(domain.Row)
+	policyProps["toolIds"] = domain.Row{"type": "array", "maxItems": 9, "uniqueItems": true, "items": domain.Row{"type": "string", "enum": creativeteam.AllowedMemberConversationTools()}}
+	policyProps["maxSteps"] = rwfInt(1, 6)
 	q := func(name string, required bool, schema domain.Row) domain.Row {
 		return domain.Row{"name": name, "in": "query", "required": required, "schema": schema}
 	}

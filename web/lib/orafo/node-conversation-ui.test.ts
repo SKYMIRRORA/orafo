@@ -26,11 +26,12 @@ import { WorkspaceAssistant, type WorkspaceAssistantProps } from '@/components/c
 import { ScriptEditor } from '@/components/canvas/script-editor';
 import { snapshotFixture } from './fixtures';
 import { snapshotToProject } from './mapping';
+import { disabledInputDraftSnapshot } from './cache/input-draft';
 
 const noOp = () => undefined;
 const project = snapshotToProject(snapshotFixture()).project;
 const workspaceProps: WorkspaceAssistantProps = {
- projectId: project.id, title: '原节点', kind: 'shot', prompt: '', image: '', mode: 'general', instruction: '保留的未发草稿',
+ projectId: project.id, targetId: project.shots[0].id, title: '原节点', kind: 'shot', prompt: '', image: '', mode: 'general', instruction: '保留的未发草稿',
  messages: [{ id: 'stable-user', role: 'user', text: '原问题' }, { id: 'stable-notice', role: 'agent', text: '先补齐资料', source: 'client_notice' }],
  conversations: [], activeConversationId: 'original-thread', scriptId: project.script.id, blockedConversationCards: [], onConversation: async () => true,
  busy: false, issues: [], onMode: noOp, onInstruction: noOp, onSend: noOp, onCancel: noOp, onApply: noOp, onDiscard: noOp,
@@ -45,6 +46,17 @@ const scriptProps: ComponentProps<typeof ScriptEditor> = {
 };
 
 describe('node conversation history UI', () => {
+ it('disables unsent inputs only while their private draft scope cannot accept edits', () => {
+  for (const canEdit of [false, true]) {
+   const history = { draft: { snapshot: { text: '保留的输入', saved: true, error: null, alternatives: [] }, onRestore: noOp, server: { ...disabledInputDraftSnapshot, canEdit, refresh: async () => undefined, chooseLocal: noOp, chooseRemote: noOp } } };
+   const workspace = renderToStaticMarkup(createElement(WorkspaceAssistant, { ...workspaceProps, history }));
+   const script = renderToStaticMarkup(createElement(ScriptEditor, { ...scriptProps, history }));
+   const disabledWorkspace = /<textarea(?=[^>]*aria-label="给创作助手的要求")(?=[^>]*disabled="")[^>]*>/;
+   const disabledScript = /<textarea(?=[^>]*aria-label="剧本创作指令")(?=[^>]*disabled="")[^>]*>/;
+   expect(disabledWorkspace.test(workspace)).toBe(!canEdit);
+   expect(disabledScript.test(script)).toBe(!canEdit);
+  }
+ });
  it('renders a deleted B source from its own title and kind without A images, links, proposals or write actions', () => {
   const mutate = vi.fn(), currentSelection = { title: 'A_PRIVATE_TITLE', image: '/A_PRIVATE_IMAGE.png', references: [{ id: 'A', title: 'A_PRIVATE_LINK' }], proposal: { title: 'A_PRIVATE_PROPOSAL', prompt: 'A_PRIVATE_PROMPT' }, onGenerate: mutate, onApply: mutate };
   const html = renderToStaticMarkup(createElement(ReadOnlyNodeConversation, { ...currentSelection,
@@ -74,6 +86,16 @@ describe('node conversation history UI', () => {
   const html = renderToStaticMarkup(createElement(ConversationRecordControls, { history: { hasOlder: true, loadingOlder: true, olderError: '历史范围已过期，原内容保留', error: '原任务待核对', onLoadOlder: read, onRefresh: read } }));
   expect(html).toMatch(/<button[^>]*disabled=""[^>]*>正在读取更早记录…/);
   expect(html).toContain('重新读取'); expect(html).toContain('历史范围已过期'); expect(html).toContain('原任务待核对'); expect(read).not.toHaveBeenCalled();
+ });
+
+ it('keeps a saved empty draft quiet until there is text or something to recover', () => {
+  const refresh = vi.fn();
+  const empty = renderToStaticMarkup(createElement(ConversationRecordControls, { history: { onRefresh: refresh, draft: { snapshot: { text: '', saved: true, error: null, alternatives: [] }, onRestore: noOp, server: { ...disabledInputDraftSnapshot, status: 'saved', text: '', refresh: async () => undefined, chooseLocal: noOp, chooseRemote: noOp } } } }));
+  expect(empty).toBe('');
+  expect(refresh).not.toHaveBeenCalled();
+  const written = renderToStaticMarkup(createElement(ConversationRecordControls, { history: { onRefresh: refresh, draft: { snapshot: { text: '还没发送', saved: true, error: null, alternatives: [] }, onRestore: noOp, server: { ...disabledInputDraftSnapshot, status: 'saved', text: '还没发送', refresh: async () => undefined, chooseLocal: noOp, chooseRemote: noOp } } } }));
+  expect(written).toContain('草稿已保存到服务器');
+  expect(written).toContain('重新读取');
  });
 
  it('distinguishes client notices and unattributed legacy messages from model receipts', () => {

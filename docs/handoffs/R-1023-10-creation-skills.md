@@ -232,3 +232,52 @@ thinking-source-receipt精确记录activities c22f6636→c5ed220f，仅新增6�
 
 
 本轮实际Git回执：验收记录提交495c4682a86d42dfb290351870f4d754d811fce5已普通推送origin/codex/creation-skill-integration-20261023；已创建并附着PR #4 https://github.com/SKYMIRRORA/orafo/pull/4，基线4e532f057cf3ffcf13fbcdc20fc42b3a0eabbfab。仅16份本任务记录/投影，产品源码无差异，全部秘密/备份/模型证据/截图留本机.local。features build/check为113模块/100需求/751细项/305关系，git diff与data:home暂存检查通过；正常合入与最终远端以PR #4实际状态及Git回读为准。
+
+## 2026-10-25 原导演C数据来源补核
+
+R-1024-03根按本文完整已知Run `81677c43-80c9-4890-bdf5-b476d2cb24e5`只读核当前本机`orafo-v1-postgres-1` / `orafo/public`。2026-10-25T13:08:20Z，该库runtime_runs/attempts、已知Run-step原operation对应hold、精确Run关联provider_usage均匹配0；仅说明这份数据库未匹配，绝不能据此推定原C不存在、hold94已释放/已退费、可免费重派或可改旧状态。此前本文已证原C unknown/held94的历史保持。
+
+读取用强制默认只读+显式BEGIN READ ONLY，helper actual exit0，无API/worker/provider/POST/迁移/账本修改，未扫描其他私有Run。原件`.local/original-r10-known-run-associations-20261025.sql/.log`仅留根独立树，日志SHA256 `4ebe4de42582014a70e126f2388fe24112213ad755b23764e969a8c6a5bf14e5`。当前PG的非模板库名称也只见orafo、三份10-21消息候选/恢复库、postgres及Temporal库；本文所指原目录10-23/24的live运行证据目录在此机未找到，当前Git worktree清单也未注册原creation-skill-integration树，没有为补核搬动或重建数据。
+
+根已通过文本问题向用户询问原数据库/备份的本机路径、数据库名或所在电脑，等正确数据来源后再查原ID。原子metadata新GET与普通Skill补验不代表恢复了原C或核清94；不复用R06另一个32积分事实代替本项。
+
+## 2026-10-26 补同步原94积分跟进记录
+
+固定来源baa932fcc1c302fa40b65b4545a9008c3240994c同路径238–334行，用户查询原状态、批准官方客服发送并持续跟进、要求可信单次回执到后按原身份结算或释放并通知，始终禁止重新生成或重试；原话及来源完整归属见[跨机总汇](R-1021-09-requirements-from-other-computer.md)。来源截至10-26 10:35 SGT，客服“目前暂不支持查看单次明细”属于官方回复，非用户改口或免收费凭据。原Run81677c43-80c9-4890-bdf5-b476d2cb24e5、operation同ID-step-0001、hold ce48e99c-aaef-4e63-b0a4-2db557c10be0仍unknown/waiting_external、pending_reconciliation、held94/settled null；无可信单次用量/费用/退款或工单编号，所以没有结算/释放。来源自动跟进minimax仅历史，继续前先查原实例/既有结果，不重复创建或反复问已确认不支持的功能。本轮未连接其库/供应商、外发客服、改automation或账本，当前状态仍需原身份查询，不以另四次已结95或E5结算10推定这笔。
+
+## R-1026-07历史分支回执补齐
+
+以下原baa932fc任务分支10-26记录在主线此前遗漏，按原来源补入。本轮只整合文档，没有重新联系客服、查收费模型、启动自动化或处置94；上述10-25另一份库匹配0的记录保留，按环境/时点分列。
+
+### 2026-10-26 首个工作日自动跟进：官方暂不支持单次明细
+
+本轮为用户已授权的minimax heartbeat首次实际工作时段跟进，非新需求或模型调用。客户时区Asia/Singapore，触发2026-10-26 10:08:42、根工具时钟10:10；沿原任务树5bc76c09，开始clean。fresh fetch时任务分支4个独立文档提交、origin/master另有209个并行提交，未自动合收/强推或改共享WIP；仅本任务记录按原分支交付。用户已明确允许发送并跟进原核查、可信证据后处理94，不重复问权限。
+
+官方原Chrome tab386372811可用。原周六会话已结束，本次按原计划继续咨询一次，10:13:49接入客服8016；10:14:30发送已批准的原查询，随后按其提问提供自建ORAFO/Go服务端直连OpenAI兼容HTTP、相邻调用有回执、本次约180秒无确认响应等非敏感说明。客服要求配置截图；未上传文件或截图，改以脱敏文字提供原endpoint、模型、非流式JSON、单次/8192输出上限、180秒HTTP及订阅Key类别，未发Key、手机号、创作正文或原始请求体。
+
+8016于10:22:33给出api.minimax.cn/v1并建议试一下；没有执行该建议、改endpoint/配置或发模型，明确只核既有请求。10:24:28引导套餐用量页，10:24:45提供一张通用用量查询截图；根在浏览器查看原图，只有日期/查询按钮和空表，不是原请求回执。已解释该页按10-23查询仅小时汇总、不含单次ID/状态/费用，并请求技术追溯或工单编号。10:28:27回复“目前暂时无法查看”；再次明确询问是页面限制还是技术后台亦不能追溯/登记工单后，10:31:42回复如下：
+
+> 这边已经理解您当前的需求了哈，目前暂不支持查看单次明细呢，控制台可以查看您某个时间段的调用情况哈
+
+这是官方当前可查范围的新实见，仍未给原请求是否受理/最终状态、供应商trace、逐次用量/扣积分、退款或工单编号。没有把“暂不支持查看”当确认失败或零收费，也没有把其通用接口建议当根因/费用结论。原94仍无合法结算/释放依据，本轮没有处置费用，不称已完成或已建立技术工单。
+
+原只读helper在10:11与10:35各核一次。末次证据C:/Users/qianye/Documents/ChatGPT/orafo/.local/creation-skill-live-20261024/original-unknown-inspection-20261026023535055.json SHA256 5679b8d2345c1e840d911060dd7a242ef451b125a0fab87912ac29c6628eee2d，原Run/attempt/budget/hold/slice五项整行hash与10-24 after-fifth封存一致，原waiting_external step1、unknown_outcome、pending_reconciliation、held94/settled null及切片94保持，显式attempts1/usage0/candidateTakes0。实际HTTP200为r07-compatible-41b9bf680b5f dirty=true、migration124_knowledge_model_input.sql，属于其他任务已升级的现场；本聊天不启停/部署/迁移。旧任务树只到117，未来费用工具必须先核实际124库相关列/约束/触发器与部署源码，不能假定兼容或直接套旧SQL。原price_version api-cost-2026-10-19/text.m3和94上限保持。
+
+会话证据C:/Users/qianye/Documents/ChatGPT/orafo/.local/creation-skill-live-20261026/minimax-human-final-20261026023400517.json SHA256 795fe305508f9878a4174d5c238c78c675e3603380004ca6b43ab76af3f8e658，最终截图C:/Users/qianye/Documents/ChatGPT/orafo/.local/creation-skill-live-20261026/minimax-human-final-20261026023400517.png SHA256 597d91f0fb6daa0b59de54eb320ca1fa124070ee709db7eae41c5ecdfe5e35fa；较早中间会话10:24证据也保留。截图/完整对话与DB证据只留原仓.local，不入Git。新增源说明图片未下载或再上传，仅在官方客服所发链接的浏览器新页查看；不把一般说明图当原任务票据。
+
+同一automation minimax已用官方工具update成功，仍ACTIVE、同线程/同工作日10:10计划，其他字段保持；在原prompt追加本次客服结论，后续只读原会话是否新增可关联原请求的正式回执/技术记录及原账本状态。不要反复新开会话或询问已确认不支持的同一功能；有新可实际推进渠道才沿已有授权跟进，无新证据继续unknown/held94。目标未完成，不删除跟进、不把费用状态刷绿；本次官方可查限制属实质阻断，可通知用户，后续无变化静默。
+
+本轮没有产品代码、供应商生成/重试、Runtime mutation、费用mutation或共享服务操作；旧产品测试不重跑或混记。仅原账本只读核对、官方实际会话及自动跟进上下文更新为本轮执行，文档投影/显式暂存/data-home与Git普通提交推送另按结果核对。
+
+### 2026-10-27 自动跟进收口：会话已终结，停止无效轮询；核账未完成
+
+本节为现行跟进状态；上节10月26日的ACTIVE和“不删除跟进”保留为历史时点，现已由原任务停止无效轮询。原核账目标、可信回执门槛和94预占保持。
+
+本轮来源为minimax heartbeat 2026-10-27 10:09:23（Asia/Singapore），接续同R-1023-10、不是新需求或费用批准。先读任务路径失败，旧C:/Users/qianye/.codex/worktrees/creation-skill-research/orafo已物理不存在，Git工作树仍登记baa932fc/prunable、聊天附件仍称active；不据此假定源码/忽略文件可用。原baa932fcc1c302fa40b65b4545a9008c3240994c已推GitHub且本轮ls-remote一致。通过git show读原STATUS/交接，并从现有共享目录读取CONTRIBUTING等规范，再用官方create_worktree从同SHA创建并附着新托管独立树C:/Users/qianye/.codex/worktrees/minimax-reconciliation/orafo（detached）。本轮没有删除/修理旧worktree注册、改根共享master/WIP或合收并行master；这里只恢复已提交源码，未恢复旧.local忽略文件或声称原环境原样回来。交付继续普通推原任务分支codex/creation-skill-integration-20261023，不推master/不强推。
+新读原Chrome tab386372811的真实DOM，客服8016在旧10:31结论后仅10:44:08询问有无其他问题、12:59:19告别，系统明确“会话已被系统终结”。没有原请求最终回执、trace、单次用量/扣费/退款或工单；未点击继续咨询、发送消息、上传文件、换配置或请求模型。套餐表仍只显示10-23小时聚合，本轮未重查/导出，不拿旧表或小时差分当单次证据。关闭会话不等于原请求失败或未收费。
+由于没有待跟工单/技术查询且原会话已终结，继续每日检查该会话没有有效接收新回执的渠道。按heartbeat生命周期规则，已调用automation_update(mode=delete,id=minimax)，工具明确deleteStatus=deleted；未另建实例或计划。这是停止无效自动轮询，不是完成原费用处置或用户撤销原任务。当前原请求对账仍缺可信供应商证据，明确告知94继续预占且未结算/释放；以后若有可关联原operation的原始回执或可追溯工单，可沿已有授权接续，不重复询问授权、不生成/重试，不能以无回执强行刷绿。
+原只读helper随旧任务树缺失，根私有目录没有副本；先确认该事实，再仅在根.local/creation-skill-live-20261027重建最小固定IDs工具inspect-original-unknown-readonly-20261027.mjs。node --check及--review核8条SELECT、REPEATABLE READ READ ONLY和固定原Run/hold，只有健康GET，无供应商调用/Runtime mutation后，--run一次。10:13:46主库新证据original-unknown-inspection-20261027021346459.json SHA256 621907813b0a34b2b19a37da51fefe0bd2f6559a2f67fdc1b108350a5903a129；Run/attempt/budget/hold/slice五项整行hash与10-26末次5679b8d2345c1e840d911060dd7a242ef451b125a0fab87912ac29c6628eee2d完全相同。原waiting_external step1、unknown_outcome、pending_reconciliation/price_certaintyunknown、held94/settled null、单slice94、单attempt、usage0/candidate0及start outbox仅delivered1次保持。0token仍未知占位，不用来释放。
+实际PG18.6、110条迁移/head136_project_collaboration.sql；HTTP /health/version 200自报commit2041f1a5f3b4 dirty=true、head136/release0.4.0，仅健康自报，不当clean源码或二进制证明，也不是本聊天部署。新源码树仍旧117；将来若要补费用工具，必须核实际相关136列/约束/触发器与部署程序，保原价api-cost-2026-10-19/text.m3、原94上限、Meter严格幂等和同事务审计，不直接用旧SQL或Repository.Settle伪造Run成功。
+私有证据均只在C:/Users/qianye/Documents/ChatGPT/orafo/.local/creation-skill-live-20261027，未进Git。只读helper SHA256 57d035dd05779d1c4f6d5264e395cdeee33ebdfff79d9a05813812aea9fb58a9；会话minimax-original-session-recheck-20261027021207288.json SHA256 e053e2ca4cfe55a6b040aaa85571ead35fca53c2b1784588b058dcdc6b347adf；截图同名.png SHA256 c81fccefb14136d5d00336ccbe281698c7780397000ed843182c3f241c584d10。根已目视截图、原tab保handoff供以后按需复查；截图或chat mark不代表有后台待回单。
+本轮无产品/迁移源码改动，不重跑旧产品测试；原Run/attempt/正文/候选/费用、其他任务与共享服务保持。本轮只核原会话/原账本、停止无效调度、恢复已提交任务记录到独立树并更新交接和投影；文档检查/data-home及提交推送按随后工具结果核对。需求五档仍有边界，对账未完成。
+本轮文档投影build/check均通过：113模块、100需求、751细项、305关系；原待关联/待核定标签保持，不当业务全验。显式暂存仅13份文档/投影，git diff --cached --check与data:home:check通过，运行证据/只读helper均未暂存。Git交付沿原任务远程分支正常提交推送，实际SHA以随后本地/远端回读为准，不将commit前计划写成已交付。

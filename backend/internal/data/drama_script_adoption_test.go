@@ -199,14 +199,30 @@ func TestDramaAdoptionParentLocksBeforeReplayAndNeverPrecommitsReservation(t *te
 	spec := json.RawMessage(marshalJSON(domain.Row{"domainProfile": domain.Row{"kind": "drama-agents-v1", "invocationId": r.PlanID}}))
 	for _, foreign := range []bool{false, true} {
 		t.Run(map[bool]string{false: "new original command", true: "foreign command cannot replay as adoption"}[foreign], func(t *testing.T) {
-			tx := &dramaAdoptionTestTx{rows: []pgx.Row{dramaAdoptionValues(r.WorkspaceID, r.ProjectID, r.BranchID, r.ActorID, "", spec), dramaAdoptionValues("active"), dramaAdoptionValues("owner"), dramaAdoptionNoRow(), dramaAdoptionValues(foreign)}}
+			// The current membership and workspace knowledge fence now precede
+			// plan/project locks. Exec(advisory) consumes no mocked QueryRow.
+			tx := &dramaAdoptionTestTx{rows: []pgx.Row{dramaAdoptionValues("owner"), dramaAdoptionValues(r.WorkspaceID, r.ProjectID, r.BranchID, r.ActorID, "", spec), dramaAdoptionValues("active"), dramaAdoptionValues("owner"), dramaAdoptionNoRow(), dramaAdoptionValues(foreign)}}
 			err := (&dramaScriptAdoptionBridge{reservation: r}).lockParent(context.Background(), tx, principal, r.Command)
 			if foreign && errorCode(err) != "idempotency_conflict" || !foreign && err != nil {
 				t.Fatal("foreign replay guard", err)
 			}
-			for i, part := range []string{"production_plans", "projects", "memberships", "pg_advisory_xact_lock", "drama_script_adoptions", "commands"} {
+			wantOrder := []string{"FROM memberships", "hashtextextended($1,87711)", "FROM production_plans", "FROM projects", "FROM memberships", "hashtextextended($1,0)", "FROM drama_script_adoptions", "FROM commands"}
+			if len(tx.statements) != len(wantOrder) || len(tx.rows) != 0 {
+				t.Fatalf("parent guard must finish all and only the original lock/replay reads: %#v; unread rows: %d", tx.statements, len(tx.rows))
+			}
+			for i, part := range wantOrder {
 				if len(tx.statements) <= i || !strings.Contains(tx.statements[i], part) {
-					t.Fatalf("parent/project/member/command locks out of order: %#v", tx.statements)
+					t.Fatalf("member/knowledge/parent/project/command locks out of order: %#v", tx.statements)
+				}
+			}
+			for _, i := range []int{0, 4} {
+				if !strings.Contains(tx.statements[i], "FOR SHARE") {
+					t.Fatal("current membership is not held through replay validation", tx.statements)
+				}
+			}
+			for _, i := range []int{2, 3, 6} {
+				if !strings.Contains(tx.statements[i], "FOR UPDATE") {
+					t.Fatal("parent or original reservation read lost its exclusive lock", tx.statements)
 				}
 			}
 			for _, sql := range tx.statements {

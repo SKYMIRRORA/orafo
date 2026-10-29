@@ -1,0 +1,3582 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.orafo.local/drama-agents-v1/professional.schema.json",
+  "title": "Reviewed professional text artifacts; no media observation or production",
+  "$defs": {
+    "ID": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$"
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "Text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "ShortText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "Evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceRefIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/ID"
+          }
+        },
+        "readReceiptIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/ID"
+          }
+        }
+      },
+      "required": [
+        "sourceRefIds",
+        "readReceiptIds"
+      ]
+    },
+    "producer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_production_scope"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "objective": {
+              "$ref": "#/$defs/Text"
+            },
+            "deliverables": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/ShortText"
+              }
+            },
+            "excludedWork": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 32,
+              "items": {
+                "$ref": "#/$defs/ShortText"
+              }
+            }
+          },
+          "required": [
+            "objective",
+            "deliverables",
+            "excludedWork"
+          ]
+        },
+        "workPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "task": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "dependsOn": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 32,
+                "items": {
+                  "$ref": "#/$defs/ShortText"
+                }
+              },
+              "acceptance": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "task",
+              "dependsOn",
+              "acceptance"
+            ]
+          }
+        },
+        "stopConditions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "scope",
+        "workPlan",
+        "stopConditions"
+      ]
+    },
+    "topic_planner_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_topic_brief"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "directions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "premise": {
+                "$ref": "#/$defs/Text"
+              },
+              "centralConflict": {
+                "$ref": "#/$defs/Text"
+              },
+              "audiencePromise": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "premise",
+              "centralConflict",
+              "audiencePromise"
+            ]
+          }
+        },
+        "audienceHypotheses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hypothesis": {
+                "$ref": "#/$defs/Text"
+              },
+              "verificationNeeded": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "hypothesis",
+              "verificationNeeded"
+            ]
+          }
+        },
+        "repetitionRisks": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "directions",
+        "audienceHypotheses",
+        "repetitionRisks"
+      ]
+    },
+    "source_analyst_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_source_analysis"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "sourceClaims": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "claim": {
+                "$ref": "#/$defs/Text"
+              },
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "assessment": {
+                "type": "string",
+                "enum": [
+                  "supported",
+                  "conflicting",
+                  "unverified"
+                ]
+              }
+            },
+            "required": [
+              "claim",
+              "sourceRefId",
+              "assessment"
+            ]
+          }
+        },
+        "adaptationOptions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "option": {
+                "$ref": "#/$defs/Text"
+              },
+              "preservedElements": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 32,
+                "items": {
+                  "$ref": "#/$defs/ShortText"
+                }
+              },
+              "tradeoff": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "option",
+              "preservedElements",
+              "tradeoff"
+            ]
+          }
+        },
+        "coverageGaps": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "sourceClaims",
+        "adaptationOptions",
+        "coverageGaps"
+      ]
+    },
+    "head_writer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_story_structure"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "premise": {
+          "$ref": "#/$defs/Text"
+        },
+        "characterArcs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "character": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "desire": {
+                "$ref": "#/$defs/Text"
+              },
+              "change": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "character",
+              "desire",
+              "change"
+            ]
+          }
+        },
+        "sequenceBeats": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "beat": {
+                "$ref": "#/$defs/Text"
+              },
+              "causalLink": {
+                "$ref": "#/$defs/Text"
+              },
+              "payoff": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "beat",
+              "causalLink",
+              "payoff"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "premise",
+        "characterArcs",
+        "sequenceBeats"
+      ]
+    },
+    "episode_writer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_episode_writing_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "episodeObjective": {
+          "$ref": "#/$defs/Text"
+        },
+        "sceneBeats": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scene": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "goal": {
+                "$ref": "#/$defs/Text"
+              },
+              "turn": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "scene",
+              "goal",
+              "turn"
+            ]
+          }
+        },
+        "dialogueNotes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "speaker": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "intent": {
+                "$ref": "#/$defs/Text"
+              },
+              "suggestedLine": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "speaker",
+              "intent",
+              "suggestedLine"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "episodeObjective",
+        "sceneBeats",
+        "dialogueNotes"
+      ]
+    },
+    "script_reviewer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_script_review"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "reviewCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ShortText"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "location": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "info",
+                  "warning",
+                  "blocker"
+                ]
+              },
+              "issue": {
+                "$ref": "#/$defs/Text"
+              },
+              "suggestedRevision": {
+                "$ref": "#/$defs/Text"
+              },
+              "findingId": {
+                "$ref": "#/$defs/ID"
+              },
+              "code": {
+                "const": "PROFESSIONAL_EPISODE_REVISION"
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "recheckRule": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "location",
+              "severity",
+              "issue",
+              "suggestedRevision"
+            ]
+          }
+        },
+        "recheckPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "candidateReview": {
+          "$ref": "#/$defs/ProfessionalCandidateReviewV1"
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "reviewCriteria",
+        "findings",
+        "recheckPlan"
+      ],
+      "allOf": [
+        {
+          "if": { "required": ["candidateReview"] },
+          "then": {
+            "properties": {
+              "findings": {
+                "maxItems": 16,
+                "items": {
+                  "properties": { "sourceRefId": { "const": "candidate-source" } },
+                  "required": ["findingId", "code", "path", "recheckRule"]
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "findings": {
+                "items": {
+                  "not": {
+                    "anyOf": [
+                      { "required": ["findingId"] },
+                      { "required": ["code"] },
+                      { "required": ["path"] },
+                      { "required": ["recheckRule"] }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ProfessionalCandidateReviewV1": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "reviewerTaskType": { "const": "professional.script_reviewer" },
+        "subjectTaskType": { "const": "professional.episode_writer" },
+        "reviewedRefId": { "const": "candidate-source" },
+        "resolutions": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "findingId": { "$ref": "#/$defs/ID" },
+              "path": { "type": "string", "maxLength": 400 },
+              "outcome": { "enum": ["supported", "needs_revision", "unverified"] },
+              "evidence": { "$ref": "#/$defs/Text" }
+            },
+            "required": ["findingId", "path", "outcome", "evidence"]
+          }
+        }
+      },
+      "required": ["schemaVersion", "reviewerTaskType", "subjectTaskType", "reviewedRefId", "resolutions"]
+    },
+    "director_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_directorial_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "sceneIntents": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scene": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "intent": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "scene",
+              "intent"
+            ]
+          }
+        },
+        "blockingPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "action": {
+                "$ref": "#/$defs/Text"
+              },
+              "spatialAssumption": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "subject",
+              "action",
+              "spatialAssumption"
+            ]
+          }
+        },
+        "coveragePlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "shotPurpose": {
+                "$ref": "#/$defs/Text"
+              },
+              "composition": {
+                "$ref": "#/$defs/Text"
+              },
+              "continuityConcern": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "shotPurpose",
+              "composition",
+              "continuityConcern"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "sceneIntents",
+        "blockingPlan",
+        "coveragePlan"
+      ]
+    },
+    "storyboard_artist_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_storyboard_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "panels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "panelId": {
+                "$ref": "#/$defs/ID"
+              },
+              "composition": {
+                "$ref": "#/$defs/Text"
+              },
+              "action": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "panelId",
+              "composition",
+              "action"
+            ]
+          }
+        },
+        "readingOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ID"
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fromPanelId": {
+                "$ref": "#/$defs/ID"
+              },
+              "toPanelId": {
+                "$ref": "#/$defs/ID"
+              },
+              "transition": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "fromPanelId",
+              "toPanelId",
+              "transition"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "panels",
+        "readingOrder",
+        "transitions"
+      ]
+    },
+    "performance_director_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_performance_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "performanceBeats": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "character": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "beat": {
+                "$ref": "#/$defs/Text"
+              },
+              "subtext": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "character",
+              "beat",
+              "subtext"
+            ]
+          }
+        },
+        "actionChoices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "character": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "choice": {
+                "$ref": "#/$defs/Text"
+              },
+              "reason": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "character",
+              "choice",
+              "reason"
+            ]
+          }
+        },
+        "intensityVariants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "variant": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "direction": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "variant",
+              "direction"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "performanceBeats",
+        "actionChoices",
+        "intensityVariants"
+      ]
+    },
+    "art_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_art_direction"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "visualRules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "aspect": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "direction": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "aspect",
+              "direction"
+            ]
+          }
+        },
+        "characterSpecs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "character": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "appearance": {
+                "$ref": "#/$defs/Text"
+              },
+              "expressionRange": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "character",
+              "appearance",
+              "expressionRange"
+            ]
+          }
+        },
+        "protectedTraits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ShortText"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "visualRules",
+        "characterSpecs",
+        "protectedTraits"
+      ]
+    },
+    "scene_designer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_scene_design"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "spatialZones": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "zone": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "function": {
+                "$ref": "#/$defs/Text"
+              },
+              "spatialAssumption": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "zone",
+              "function",
+              "spatialAssumption"
+            ]
+          }
+        },
+        "entrances": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "connects": {
+                "$ref": "#/$defs/Text"
+              },
+              "continuityNote": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "name",
+              "connects",
+              "continuityNote"
+            ]
+          }
+        },
+        "cameraRequirements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "spatialZones",
+        "entrances",
+        "cameraRequirements"
+      ]
+    },
+    "prop_designer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_prop_design"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "propSpecs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "prop": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "function": {
+                "$ref": "#/$defs/Text"
+              },
+              "materialAssumption": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "prop",
+              "function",
+              "materialAssumption"
+            ]
+          }
+        },
+        "stateTransitions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "prop": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "fromState": {
+                "$ref": "#/$defs/Text"
+              },
+              "toState": {
+                "$ref": "#/$defs/Text"
+              },
+              "trigger": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "prop",
+              "fromState",
+              "toState",
+              "trigger"
+            ]
+          }
+        },
+        "handlingNotes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "prop": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "interaction": {
+                "$ref": "#/$defs/Text"
+              },
+              "safetyQuestion": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "prop",
+              "interaction",
+              "safetyQuestion"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "propSpecs",
+        "stateTransitions",
+        "handlingNotes"
+      ]
+    },
+    "image_prompt_compiler_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_image_prompt"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "prompt": {
+          "$ref": "#/$defs/Text"
+        },
+        "negativeConstraints": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ShortText"
+          }
+        },
+        "constraintMap": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "requirement": {
+                "$ref": "#/$defs/Text"
+              },
+              "promptClause": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "requirement",
+              "promptClause"
+            ]
+          }
+        },
+        "unsupportedControls": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "prompt",
+        "negativeConstraints",
+        "constraintMap",
+        "unsupportedControls"
+      ]
+    },
+    "video_prompt_compiler_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_video_prompt"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "timelineEvents": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "event": {
+                "$ref": "#/$defs/Text"
+              },
+              "durationIntent": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "order",
+              "event",
+              "durationIntent"
+            ]
+          }
+        },
+        "cameraMotion": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "phase": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "motion": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "phase",
+              "motion"
+            ]
+          }
+        },
+        "syncRequirements": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "unsupportedControls": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "timelineEvents",
+        "cameraMotion",
+        "syncRequirements",
+        "unsupportedControls"
+      ]
+    },
+    "continuity_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_continuity_review"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "continuityChecks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "expectedState": {
+                "$ref": "#/$defs/Text"
+              },
+              "sourceRefIds": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "$ref": "#/$defs/ID"
+                }
+              }
+            },
+            "required": [
+              "subject",
+              "expectedState",
+              "sourceRefIds"
+            ]
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "conflict": {
+                "$ref": "#/$defs/Text"
+              },
+              "repairSuggestion": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "location",
+              "conflict",
+              "repairSuggestion"
+            ]
+          }
+        },
+        "impactTargets": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "recheck": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "target",
+              "recheck"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "continuityChecks",
+        "conflicts",
+        "impactTargets"
+      ]
+    },
+    "shot_execution_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_shot_request_review"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "requestChecks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "present",
+                  "missing",
+                  "needs_review"
+                ]
+              },
+              "note": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "field",
+              "status",
+              "note"
+            ]
+          }
+        },
+        "capabilityGaps": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "recoveryPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "originalIdentity": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "readOnlyCheck": {
+                "$ref": "#/$defs/Text"
+              },
+              "stopCondition": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "originalIdentity",
+              "readOnlyCheck",
+              "stopCondition"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "requestChecks",
+        "capabilityGaps",
+        "recoveryPlan"
+      ]
+    },
+    "sound_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_sound_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "dialogueCues": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cue": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "intelligibilityGoal": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "cue",
+              "intelligibilityGoal"
+            ]
+          }
+        },
+        "stemPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "stem": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "sourceRequirement": {
+                "$ref": "#/$defs/Text"
+              },
+              "routing": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "stem",
+              "sourceRequirement",
+              "routing"
+            ]
+          }
+        },
+        "mixIntent": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "moment": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "foreground": {
+                "$ref": "#/$defs/Text"
+              },
+              "dynamicIntent": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "moment",
+              "foreground",
+              "dynamicIntent"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "dialogueCues",
+        "stemPlan",
+        "mixIntent"
+      ]
+    },
+    "voice_director_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_voice_direction"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "pronunciationNotes": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "term": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "pronunciation": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "term",
+              "pronunciation"
+            ]
+          }
+        },
+        "performanceCues": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "speaker": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "line": {
+                "$ref": "#/$defs/Text"
+              },
+              "direction": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "speaker",
+              "line",
+              "direction"
+            ]
+          }
+        },
+        "voiceIdentityConstraints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "pronunciationNotes",
+        "performanceCues",
+        "voiceIdentityConstraints"
+      ]
+    },
+    "music_supervisor_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_music_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "cuePlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "moment": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "musicalIntent": {
+                "$ref": "#/$defs/Text"
+              },
+              "entryExit": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "moment",
+              "musicalIntent",
+              "entryExit"
+            ]
+          }
+        },
+        "selectionCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ShortText"
+          }
+        },
+        "rightsQuestions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "cuePlan",
+        "selectionCriteria",
+        "rightsQuestions"
+      ]
+    },
+    "edit_delivery_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_edit_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "editDecisions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "decision": {
+                "$ref": "#/$defs/Text"
+              },
+              "rationale": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sequence",
+              "decision",
+              "rationale"
+            ]
+          }
+        },
+        "sourceUsage": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "intendedUse": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "intendedUse"
+            ]
+          }
+        },
+        "transitionChecks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "join": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "check": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "join",
+              "check"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "editDecisions",
+        "sourceUsage",
+        "transitionChecks"
+      ]
+    },
+    "final_qc_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_quality_review"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "reviewCriteria": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "criterion": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "requiredEvidence": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "criterion",
+              "requiredEvidence"
+            ]
+          }
+        },
+        "evidenceAssessment": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "supports": {
+                "$ref": "#/$defs/Text"
+              },
+              "unverified": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "supports",
+              "unverified"
+            ]
+          }
+        },
+        "inspectionPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "method": {
+                "$ref": "#/$defs/Text"
+              },
+              "acceptanceCondition": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "check",
+              "method",
+              "acceptanceCondition"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "reviewCriteria",
+        "evidenceAssessment",
+        "inspectionPlan"
+      ]
+    },
+    "release_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_release_package"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "metadataDrafts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "text": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "field",
+              "text"
+            ]
+          }
+        },
+        "channelChecks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "channel": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "requirement": {
+                "$ref": "#/$defs/Text"
+              },
+              "verificationNeeded": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "channel",
+              "requirement",
+              "verificationNeeded"
+            ]
+          }
+        },
+        "rightsGaps": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "metadataDrafts",
+        "channelChecks",
+        "rightsGaps"
+      ]
+    },
+    "research_rights_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_research_rights_review"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "evidenceClaims": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "claim": {
+                "$ref": "#/$defs/Text"
+              },
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "assessment": {
+                "type": "string",
+                "enum": [
+                  "supported",
+                  "contradicted",
+                  "insufficient"
+                ]
+              }
+            },
+            "required": [
+              "claim",
+              "sourceRefId",
+              "assessment"
+            ]
+          }
+        },
+        "sourceCoverage": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "scope": {
+                "$ref": "#/$defs/Text"
+              },
+              "missingEvidence": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "scope",
+              "missingEvidence"
+            ]
+          }
+        },
+        "permissionQuestions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "evidenceClaims",
+        "sourceCoverage",
+        "permissionQuestions"
+      ]
+    },
+    "prose_editor_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_prose_edit"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "editorialFindings": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "location": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "issue": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "location",
+              "issue"
+            ]
+          }
+        },
+        "proposedEdits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "originalText": {
+                "$ref": "#/$defs/Text"
+              },
+              "suggestedText": {
+                "$ref": "#/$defs/Text"
+              },
+              "reason": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "location",
+              "originalText",
+              "suggestedText",
+              "reason"
+            ]
+          }
+        },
+        "voiceRules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ShortText"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "editorialFindings",
+        "proposedEdits",
+        "voiceRules"
+      ]
+    },
+    "comic_layout_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_comic_layout"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "pagePanels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "panelId": {
+                "$ref": "#/$defs/ID"
+              },
+              "visualIntent": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "page",
+              "panelId",
+              "visualIntent"
+            ]
+          }
+        },
+        "balloonPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "panelId": {
+                "$ref": "#/$defs/ID"
+              },
+              "speaker": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "text": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "panelId",
+              "speaker",
+              "text"
+            ]
+          }
+        },
+        "readingOrder": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ID"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "pagePanels",
+        "balloonPlan",
+        "readingOrder"
+      ]
+    },
+    "commerce_director_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_commerce_brief"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "productFacts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fact": {
+                "$ref": "#/$defs/Text"
+              },
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              }
+            },
+            "required": [
+              "fact",
+              "sourceRefId"
+            ]
+          }
+        },
+        "protectedFields": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/ShortText"
+          }
+        },
+        "creativeDirections": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "concept": {
+                "$ref": "#/$defs/Text"
+              },
+              "claimBoundary": {
+                "$ref": "#/$defs/Text"
+              },
+              "callToAction": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "concept",
+              "claimBoundary",
+              "callToAction"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "productFacts",
+        "protectedFields",
+        "creativeDirections"
+      ]
+    },
+    "knowledge_editor_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_knowledge_review"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "statements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "statement": {
+                "$ref": "#/$defs/Text"
+              },
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "interpretation",
+                  "recommendation"
+                ]
+              }
+            },
+            "required": [
+              "statement",
+              "sourceRefId",
+              "category"
+            ]
+          }
+        },
+        "applicability": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/Text"
+              },
+              "limitation": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "condition",
+              "limitation"
+            ]
+          }
+        },
+        "revisionRecommendations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "revision": {
+                "$ref": "#/$defs/Text"
+              },
+              "reason": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "location",
+              "revision",
+              "reason"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "statements",
+        "applicability",
+        "revisionRecommendations"
+      ]
+    },
+    "asset_coordinator_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_asset_coordination"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "bindings": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "assetReference": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "target": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "versionRequirement": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "assetReference",
+              "target",
+              "versionRequirement"
+            ]
+          }
+        },
+        "coverageGaps": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "missingAsset": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "target",
+              "missingAsset"
+            ]
+          }
+        },
+        "handoffChecklist": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "item": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "verificationNeeded": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "item",
+              "verificationNeeded"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "bindings",
+        "coverageGaps",
+        "handoffChecklist"
+      ]
+    },
+    "spatial_previs_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_spatial_previs"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "coordinateAssumptions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "reference": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "assumption": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "reference",
+              "assumption"
+            ]
+          }
+        },
+        "blockingPaths": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "start": {
+                "$ref": "#/$defs/Text"
+              },
+              "end": {
+                "$ref": "#/$defs/Text"
+              },
+              "spatialConstraint": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "subject",
+              "start",
+              "end",
+              "spatialConstraint"
+            ]
+          }
+        },
+        "cameraPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "camera": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "positionIntent": {
+                "$ref": "#/$defs/Text"
+              },
+              "visibilityRequirement": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "camera",
+              "positionIntent",
+              "visibilityRequirement"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "coordinateAssumptions",
+        "blockingPaths",
+        "cameraPlan"
+      ]
+    },
+    "graphic_designer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_graphic_layout"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "layerPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "layer": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "content": {
+                "$ref": "#/$defs/Text"
+              },
+              "zOrder": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "layer",
+              "content",
+              "zOrder"
+            ]
+          }
+        },
+        "textPlacements": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "$ref": "#/$defs/Text"
+              },
+              "hierarchy": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "placement": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "text",
+              "hierarchy",
+              "placement"
+            ]
+          }
+        },
+        "fontChecks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "fontRequirement": {
+                "$ref": "#/$defs/Text"
+              },
+              "licenseQuestion": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "fontRequirement",
+              "licenseQuestion"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "layerPlan",
+        "textPlacements",
+        "fontChecks"
+      ]
+    },
+    "animation_designer_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_animation_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "motionTracks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "motionIntent": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "subject",
+              "motionIntent"
+            ]
+          }
+        },
+        "keyPoses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subject": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "phase": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "pose": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "subject",
+              "phase",
+              "pose"
+            ]
+          }
+        },
+        "timingConstraints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "phase": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "timingIntent": {
+                "$ref": "#/$defs/Text"
+              },
+              "dependency": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "phase",
+              "timingIntent",
+              "dependency"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "motionTracks",
+        "keyPoses",
+        "timingConstraints"
+      ]
+    },
+    "compositor_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_composite_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "layerGraph": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "layer": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "dependsOn": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 32,
+                "items": {
+                  "$ref": "#/$defs/ShortText"
+                }
+              },
+              "blendIntent": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "layer",
+              "dependsOn",
+              "blendIntent"
+            ]
+          }
+        },
+        "transformPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "layer": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "transform": {
+                "$ref": "#/$defs/Text"
+              },
+              "coordinateAssumption": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "layer",
+              "transform",
+              "coordinateAssumption"
+            ]
+          }
+        },
+        "protectedRegions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "region": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "preservationRule": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "region",
+              "preservationRule"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "layerGraph",
+        "transformPlan",
+        "protectedRegions"
+      ]
+    },
+    "colorist_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_color_plan"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "colorIntent": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sequence": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "paletteIntent": {
+                "$ref": "#/$defs/Text"
+              },
+              "emotionalPurpose": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sequence",
+              "paletteIntent",
+              "emotionalPurpose"
+            ]
+          }
+        },
+        "pipelineQuestions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "stage": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "requiredMetadata": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "stage",
+              "requiredMetadata"
+            ]
+          }
+        },
+        "matchingPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "shotGroup": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "matchingCriterion": {
+                "$ref": "#/$defs/Text"
+              },
+              "verificationNeeded": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "shotGroup",
+              "matchingCriterion",
+              "verificationNeeded"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "colorIntent",
+        "pipelineQuestions",
+        "matchingPlan"
+      ]
+    },
+    "localization_editor_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_localization"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "translations": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "sourceText": {
+                "$ref": "#/$defs/Text"
+              },
+              "targetLanguage": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "translatedText": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "sourceText",
+              "targetLanguage",
+              "translatedText"
+            ]
+          }
+        },
+        "terminology": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceTerm": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "targetTerm": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "usageNote": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceTerm",
+              "targetTerm",
+              "usageNote"
+            ]
+          }
+        },
+        "culturalNotes": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "location": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "note": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "location",
+              "note"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "translations",
+        "terminology",
+        "culturalNotes"
+      ]
+    },
+    "accessibility_editor_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_accessibility"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "captionDrafts": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "speaker": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "text": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "sourceRefId",
+              "speaker",
+              "text"
+            ]
+          }
+        },
+        "descriptionDrafts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "segment": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "description": {
+                "$ref": "#/$defs/Text"
+              },
+              "sourceBasis": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "segment",
+              "description",
+              "sourceBasis"
+            ]
+          }
+        },
+        "coverageGaps": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "captionDrafts",
+        "descriptionDrafts",
+        "coverageGaps"
+      ]
+    },
+    "audience_researcher_payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "professional_audience_research"
+        },
+        "summary": {
+          "$ref": "#/$defs/Text"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "hypotheses": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "hypothesis": {
+                "$ref": "#/$defs/Text"
+              },
+              "sourceRefId": {
+                "$ref": "#/$defs/ID"
+              },
+              "alternativeExplanation": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "hypothesis",
+              "sourceRefId",
+              "alternativeExplanation"
+            ]
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "metric": {
+                "$ref": "#/$defs/ShortText"
+              },
+              "measurementPlan": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "metric",
+              "measurementPlan"
+            ]
+          }
+        },
+        "samplingLimits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/Text"
+          }
+        },
+        "comparisonPlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "comparison": {
+                "$ref": "#/$defs/Text"
+              },
+              "controlRequirement": {
+                "$ref": "#/$defs/Text"
+              }
+            },
+            "required": [
+              "comparison",
+              "controlRequirement"
+            ]
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "summary",
+        "evidence",
+        "limitations",
+        "hypotheses",
+        "metrics",
+        "samplingLimits",
+        "comparisonPlan"
+      ]
+    }
+  }
+}

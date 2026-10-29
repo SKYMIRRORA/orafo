@@ -8,37 +8,49 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"go.temporal.io/api/serviceerror"
 	"go.temporal.io/sdk/client"
 	"io"
+	"net"
 	"net/http"
+	"orafo/internal/data"
 	"orafo/internal/gateway"
 	"orafo/internal/sandbox"
 	"strconv"
 	"strings"
 	"time"
+
+	"google.golang.org/grpc/codes"
+	grpcstatus "google.golang.org/grpc/status"
 )
 
 type Service struct {
-	SandboxClient                sandbox.Client
-	PythonSandboxClient          sandbox.Client
-	PythonSandboxProfileDigest   string
-	Repo                         *Repository
-	Temporal                     client.Client
-	Gateway                      *gateway.Gateway
-	DevImageCap                  int
-	authorize                    func(*http.Request) (string, string, error)
-	projectAccess                ProjectAccess
-	loadAsset                    AssetLoader
-	experimentSink               ArtifactSink
-	textRevisionReauthenticate   func(*http.Request) (string, string, error)
-	storyOutlineReauthenticate   func(*http.Request, bool) (string, string, error)
-	dramaScriptAdopter           DramaScriptAdopter
-	dramaScriptAdoptionReader    DramaScriptAdoptionReader
-	dramaDirectorCandidateReader DramaDirectorCandidateReader
-	dramaDirectorAdopter         DramaDirectorAdopter
-	dramaDirectorAdoptionReader  DramaDirectorAdoptionReader
+	WebReadRuntime                *WebReadRuntime
+	CollaborationTools            *CollaborationToolExecutor
+	SandboxClient                 sandbox.Client
+	PythonSandboxClient           sandbox.Client
+	PythonSandboxProfileDigest    string
+	Repo                          *Repository
+	Temporal                      client.Client
+	Gateway                       *gateway.Gateway
+	DevImageCap                   int
+	authorize                     func(*http.Request) (string, string, error)
+	projectAccess                 ProjectAccess
+	loadAsset                     AssetLoader
+	experimentSink                ArtifactSink
+	textRevisionReauthenticate    func(*http.Request) (string, string, error)
+	storyOutlineReauthenticate    func(*http.Request, bool) (string, string, error)
+	dramaScriptAdopter            DramaScriptAdopter
+	dramaScriptAdoptionReader     DramaScriptAdoptionReader
+	dramaDirectorCandidateReader  DramaDirectorCandidateReader
+	dramaDirectorAdopter          DramaDirectorAdopter
+	dramaDirectorAdoptionReader   DramaDirectorAdoptionReader
+	dramaDeveloperAuthorize       func(*http.Request) error
+	runDiagnosticsAuthorize       func(*http.Request) error
+	scriptSetterApplier           func(*http.Request, data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error)
+	scriptSetterApplicationReader func(*http.Request, data.ScriptSetterApplyRequest) (data.ScriptSetterApplication, error)
 }
 
 func NewService(pool *pgxpool.Pool, temporal client.Client, g *gateway.Gateway) *Service {
@@ -48,13 +60,25 @@ func (s *Service) SetAuthorize(f func(*http.Request) (workspaceID, actorID strin
 	s.authorize = f
 }
 func (s *Service) SetProjectAccess(f ProjectAccess) { s.projectAccess = f }
-func (s *Service) SetAssetLoader(f AssetLoader)     { s.loadAsset = f }
+func (s *Service) SetDramaDeveloperAuthorize(f func(*http.Request) error) {
+	s.dramaDeveloperAuthorize = f
+}
+func (s *Service) SetRunDiagnosticsAuthorize(f func(*http.Request) error) {
+	s.runDiagnosticsAuthorize = f
+}
+func (s *Service) SetAssetLoader(f AssetLoader) { s.loadAsset = f }
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(publicRuntimeValue(v))
 }
 func writeError(w http.ResponseWriter, e error) {
+	if runtimeDependencyFailure(e) {
+		// A timeout or broken COMMIT response does not establish that the
+		// original write was refused. Existing clients retain IDs on 5xx.
+		writeJSON(w, http.StatusServiceUnavailable, map[string]any{"error": map[string]any{"code": "RUNTIME_UNAVAILABLE", "message": "服务暂不可用，原操作结果尚未核对；请保留编号并查询原记录，不要重新提交。"}})
+		return
+	}
 	status := http.StatusBadRequest
 	code := "RUNTIME_ERROR"
 	var re *RuntimeError
@@ -75,7 +99,7 @@ func writeError(w http.ResponseWriter, e error) {
 	if code == "UNAUTHORIZED" {
 		status = 401
 	}
-	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" {
+	if code == "TEXT_REVISION_UNAVAILABLE" || code == "STORY_OUTLINE_UNAVAILABLE" || code == "MODEL_METADATA_UNAVAILABLE" || code == "HISTORY_SEARCH_UNAVAILABLE" {
 		status = http.StatusServiceUnavailable
 	}
 	if code == "TEXT_REVISION_REVIEW_REQUIRED" || code == "TEXT_REVISION_SELECTION_IMMUTABLE" || code == "TEXT_REVISION_RESULT_UNKNOWN" || code == "TEXT_REVISION_BIND_REQUIRED" || code == "CONTROL_PENDING" {
@@ -87,10 +111,37 @@ func writeError(w http.ResponseWriter, e error) {
 	if code == "STORY_OUTLINE_REVIEW_REQUIRED" || code == "STORY_OUTLINE_SELECTION_IMMUTABLE" || code == "STORY_OUTLINE_SINGLE_STEP" {
 		status = http.StatusConflict
 	}
-	if code == "AUTH_REVOKED" {
+	if code == "AUTH_REVOKED" || code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED" || code == "RUN_DIAGNOSTICS_DEVELOPER_REQUIRED" {
 		status = http.StatusForbidden
 	}
 	writeJSON(w, status, map[string]any{"error": map[string]any{"code": code, "message": e.Error()}})
+}
+
+func runtimeDependencyFailure(err error) bool {
+	if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, pgx.ErrTxClosed) || errors.Is(err, pgx.ErrTxCommitRollback) || errors.Is(err, pgconn.ErrConnClosed) {
+		return true
+	}
+	var database *pgconn.PgError
+	var connection *pgconn.ConnectError
+	var network net.Error
+	if errors.As(err, &database) || errors.As(err, &connection) || errors.As(err, &network) {
+		return true
+	}
+	st, ok := grpcstatus.FromError(err)
+	if !ok {
+		var temporal interface{ Status() *grpcstatus.Status }
+		if errors.As(err, &temporal) {
+			st = temporal.Status()
+			ok = st != nil
+		}
+	}
+	if ok {
+		switch st.Code() {
+		case codes.Unavailable, codes.DeadlineExceeded, codes.Canceled, codes.Unknown, codes.Internal, codes.ResourceExhausted, codes.Aborted, codes.DataLoss:
+			return true
+		}
+	}
+	return false
 }
 func decodeJSON(w http.ResponseWriter, r *http.Request, v any) error {
 	r.Body = http.MaxBytesReader(w, r.Body, 256<<10)
@@ -129,6 +180,11 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if e != nil {
 		return run, e
 	}
+	if run.AgentMedia != nil {
+		if e = s.agentMediaRunAccess(r, run); e != nil {
+			return Run{}, e
+		}
+	}
 	if e = s.dramaRunAccess(r, run); e != nil {
 		return Run{}, e
 	}
@@ -136,6 +192,11 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 		return Run{}, pgx.ErrNoRows
 	}
 	if run.PersonalAgent != nil {
+		if run.PersonalAgent.MemberPersonaID != "" {
+			if e = s.requireProfessionalDeveloperHTTP(r); e != nil {
+				return Run{}, e
+			}
+		}
 		workspace, actor, e := s.identity(r)
 		if e != nil {
 			return Run{}, e
@@ -145,6 +206,9 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if e := s.personalChildAccess(r, run); e != nil {
 		return Run{}, e
 	}
+	if e := s.authorizeMemberChildHTTP(r, run); e != nil {
+		return Run{}, e
+	}
 	workspace, _, e := s.access(r, run.Scope.ProjectID)
 	if e != nil {
 		return Run{}, e
@@ -152,7 +216,7 @@ func (s *Service) accessibleRun(r *http.Request) (Run, error) {
 	if workspace != run.Scope.WorkspaceID {
 		return Run{}, pgx.ErrNoRows
 	}
-	if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
+	if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.WebRead != nil || isCollaborationRun(run) || run.NodeConversation != nil {
 		_, actor, err := s.identity(r)
 		if err != nil {
 			return Run{}, err
@@ -195,16 +259,24 @@ func (s *Service) Handler() http.Handler {
 	s.personalRoutes(router)
 	s.canvasAgentRoutes(router)
 	s.nodeConversationRoutes(router)
+	s.runTraceRoutes(router)
+	s.runDiagnosticsRoutes(router)
 	s.sandboxRoutes(router)
+	s.executionWorkspaceRoutes(router)
+	s.webReadRoutes(router)
+	RegisterCollaborationRoutes(router, s)
 	s.storyOutlineRoutes(router)
 	s.filmRoutes(router)
 	s.runAdmissionRoutes(router)
+	s.imageBatchRoutes(router)
 	s.memoryRoutes(router)
 	s.contextRoutes(router)
 	s.referenceRoutes(router)
 	s.speechRoutes(router)
 	s.productionRoutes(router)
 	s.dramaAgentRoutes(router)
+	s.scriptSetterRoutes(router)
+	s.agentMediaRoutes(router)
 	s.creativeDecisionRoutes(router)
 	s.skillInvocationRoutes(router)
 	s.authoringRoutes(router)
@@ -224,7 +296,13 @@ func (s *Service) Handler() http.Handler {
 			cancel()
 			available = e == nil
 		}
-		writeJSON(w, 200, map[string]any{"capabilities": s.Gateway.Capabilities(), "models": s.Gateway.ModelCatalog(), "modelDesk": s.Gateway.ModelDesk(), "durableExecutionAvailable": available, "executionEngine": "temporal", "credentialsExposed": false})
+		rows, err := (&data.Store{Pool: s.Repo.Pool}).ModelMetadata(r.Context())
+		if err != nil {
+			writeError(w, &RuntimeError{Code: "MODEL_METADATA_UNAVAILABLE", Message: "模型资料暂时无法读取，请稍后重试"})
+			return
+		}
+		g := s.Gateway.WithModelMetadata(rows)
+		writeJSON(w, 200, map[string]any{"capabilities": g.Capabilities(), "models": g.ModelCatalog(), "modelDesk": g.ModelDesk(), "durableExecutionAvailable": available, "executionEngine": "temporal", "credentialsExposed": false})
 	})
 	router.Get("/tools", func(w http.ResponseWriter, r *http.Request) {
 		if _, _, e := s.identity(r); e != nil {
@@ -274,14 +352,22 @@ func (s *Service) Handler() http.Handler {
 			writeError(w, e)
 			return
 		}
+		var visibilityError error
 		visible := func(run Run) bool {
-			if s.dramaRunAccess(r, run) != nil {
+			if run.AgentMedia != nil && s.agentMediaRunAccess(r, run) != nil {
+				return false
+			}
+			if err := s.dramaRunAccess(r, run); err != nil {
+				var denied *RuntimeError
+				if !errors.Is(err, pgx.ErrNoRows) && !(errors.As(err, &denied) && (denied.Code == "AUTH_REVOKED" || denied.Code == "DRAMA_PROFESSIONAL_DEVELOPER_REQUIRED")) {
+					visibilityError = err
+				}
 				return false
 			}
 			if run.CouncilReportID != "" {
 				return false
 			}
-			if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.NodeConversation != nil {
+			if run.CanvasAgent != nil || run.CanvasGeneration != nil || run.WebRead != nil || isCollaborationRun(run) || run.NodeConversation != nil {
 				_, actor, err := s.identity(r)
 				if err != nil || run.Scope.ActorID != actor {
 					return false
@@ -299,6 +385,9 @@ func (s *Service) Handler() http.Handler {
 			return run.TextRevisionSelection == nil || s.textRevisionRunAccess(r, run) == nil
 		}
 		page, e := s.Repo.ListBranchPage(r.Context(), workspace, project, branch, r.URL.Query().Get("cursor"), limit, visible)
+		if e == nil && visibilityError != nil {
+			e = visibilityError
+		}
 		if e != nil {
 			writeError(w, e)
 			return
@@ -537,6 +626,8 @@ func (s *Service) Handler() http.Handler {
 }
 
 type CreateRunRequest struct {
+	ScriptSetter           *ScriptSetterRunSelection  `json:"scriptSetter,omitempty"`
+	AgentMedia             *AgentMediaBindingV1       `json:"-"`
 	NodeConversation       *NodeConversationSelection `json:"nodeConversation,omitempty"`
 	CanvasAgent            *CanvasAgentBindingV1      `json:"-"`
 	CanvasGeneration       *CanvasGenerationBindingV1 `json:"-"`
@@ -574,6 +665,10 @@ func (s *Service) createRun(w http.ResponseWriter, r *http.Request) {
 	if s.protectedImageDispatch(w, r) {
 		return
 	}
+	if e := validateSetterRunJSON(w, r); e != nil {
+		writeError(w, e)
+		return
+	}
 	var in CreateRunRequest
 	if e := decodeJSON(w, r, &in); e != nil {
 		writeError(w, e)
@@ -583,6 +678,7 @@ func (s *Service) createRun(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in CreateRunRequest) {
+	submittedSessionID := in.SessionID
 	workspace, actor, e := s.access(r, in.ProjectID)
 	if e != nil {
 		writeError(w, e)
@@ -628,6 +724,21 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	if e = in.Budget.Validate(); e != nil {
 		writeError(w, e)
 		return
+	}
+	if e = validateSetterRunRequest(in); e != nil {
+		writeError(w, e)
+		return
+	}
+	if in.ID != "" {
+		old, recovered, err := s.Repo.originalScriptSetter(r.Context(), in, Scope{WorkspaceID: workspace, ActorID: actor, ProjectID: in.ProjectID, BranchID: in.BranchID})
+		if err != nil {
+			writeError(w, err)
+			return
+		}
+		if recovered {
+			writeJSON(w, 202, old)
+			return
+		}
 	}
 	if in.Modality == "image" && (in.Mode != "delegate" || in.Budget.MaxImages < 1) {
 		writeError(w, &RuntimeError{"GENERATION_NOT_AUTHORIZED", "Image creation requires delegate mode and maxImages >= 1"})
@@ -699,6 +810,9 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		targetSnapshot = &TargetSnapshot{SchemaVersion: 1, EntityID: in.TargetObjectID, Revision: targetRevision}
 	}
 	allowedTools := []string{"memory.search", "skill.load"}
+	if in.AgentMedia != nil {
+		allowedTools = nil
+	}
 	if strings.Contains(in.Goal, "[[xiaopai-assistant:v1]]") {
 		allowedTools = []string{}
 	}
@@ -746,6 +860,7 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		}
 	}
 	run := Run{ID: in.ID, SessionID: in.SessionID, Scope: Scope{WorkspaceID: workspace, ProjectID: in.ProjectID, BranchID: in.BranchID, ActorID: actor, ObjectIDs: objects, AllowedTools: allowedTools, AllowGeneration: in.Mode == "delegate"}, Goal: in.Goal, Modality: in.Modality, Mode: in.Mode, Budget: in.Budget, State: Queued, Revision: 1, PlanRevision: 1, Prompt: in.Prompt, SkillRef: in.SkillRef, Size: in.Size}
+	run.AgentMedia = in.AgentMedia
 	run.ContextPolicy = in.ContextPolicy
 	run.TargetSnapshot = targetSnapshot
 	run.CanvasGeneration = in.CanvasGeneration
@@ -805,11 +920,19 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 		writeError(w, nodeError("NODE_CONVERSATION_SCOPE_CONFLICT", "节点对话沿原文字入口保存，不能混入另一份方法或发布提示词选择"))
 		return
 	}
+	if e = s.freezeScriptSetter(r.Context(), &run, in, submittedSessionID); e != nil {
+		writeError(w, e)
+		return
+	}
 	if e = prepareNodeConversation(&run, in.NodeConversation); e != nil {
 		writeError(w, e)
 		return
 	}
 	if old, e := s.Repo.Get(r.Context(), run.ID); e == nil {
+		if old.ImageBatch != nil {
+			writeError(w, &RuntimeError{"IDEMPOTENCY_CONFLICT", "原批次子任务只能从原批次回执恢复"})
+			return
+		}
 		if !sameNodeConversationRequest(old, run) {
 			writeError(w, nodeError("IDEMPOTENCY_CONFLICT", "原请求已属于不同对话或原文"))
 			return
@@ -907,7 +1030,26 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 			return
 		}
 	}
+	if e = s.freezeCharacterIdentity(r.Context(), &run); e != nil {
+		writeError(w, e)
+		return
+	}
 	if e = s.Repo.Create(r.Context(), run); e != nil {
+		if run.AgentMedia != nil && s.recoverAgentMediaAdmission(w, r, run) {
+			return
+		}
+		if run.AgentMedia != nil {
+			if original, lookupErr := s.Repo.Get(r.Context(), run.ID); lookupErr == nil {
+				if original.AgentMedia == nil || original.AgentMedia.InputDigest != run.AgentMedia.InputDigest || original.Scope.WorkspaceID != run.Scope.WorkspaceID || original.Scope.ActorID != run.Scope.ActorID || original.Scope.ProjectID != run.Scope.ProjectID || original.Scope.BranchID != run.Scope.BranchID {
+					writeAgentMediaError(w, agentMediaError("IDEMPOTENCY_CONFLICT", "原运行身份已被其他固定请求使用，不能替换"))
+				} else {
+					writeAgentMediaOutcomeUnknown(w)
+				}
+			} else {
+				writeAgentMediaAdmissionLookupError(w, e, lookupErr)
+			}
+			return
+		}
 		// A concurrent identical request can commit while this admission waits
 		// on its thread. Recover that exact original receipt without retrying or
 		// accepting another Run. The stored private scope/digest must still match.
@@ -930,7 +1072,15 @@ func (s *Service) createRunRequest(w http.ResponseWriter, r *http.Request, in Cr
 	}
 	saved, e := s.Repo.Get(r.Context(), run.ID)
 	if e != nil {
+		if run.AgentMedia != nil {
+			writeAgentMediaOutcomeUnknown(w)
+			return
+		}
 		writeError(w, e)
+		return
+	}
+	if run.AgentMedia != nil {
+		writeJSON(w, 202, map[string]any{"run": saved})
 		return
 	}
 	writeJSON(w, 202, saved)
@@ -991,9 +1141,9 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 	callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if kind == "start" {
-		var personal, inspection bool
+		var personal, inspection, webRead bool
 		var raw []byte
-		if e = tx.QueryRow(ctx, `SELECT data,data ? 'personalAgent',data ? 'sandboxInspection' FROM runtime_runs WHERE id=$1`, run).Scan(&raw, &personal, &inspection); e != nil {
+		if e = tx.QueryRow(ctx, `SELECT data,data ? 'personalAgent',data ? 'sandboxInspection',data ? 'webRead' FROM runtime_runs WHERE id=$1`, run).Scan(&raw, &personal, &inspection, &webRead); e != nil {
 			return e
 		}
 		// A start row always starts the workflow, even after cancel. The workflow's first inspect sees
@@ -1010,6 +1160,9 @@ func (s *Service) DispatchOnce(ctx context.Context) error {
 				queued.ID = run
 				queue = QueueForRun(queued)
 			}
+		}
+		if webRead {
+			queue, name = WebReadTaskQueue, WebReadWorkflowName
 		}
 		_, e = s.Temporal.ExecuteWorkflow(callCtx, client.StartWorkflowOptions{ID: "orafo-run-" + run, TaskQueue: queue}, name, map[string]any{"runId": run, "personal": personal})
 		var already *serviceerror.WorkflowExecutionAlreadyStarted

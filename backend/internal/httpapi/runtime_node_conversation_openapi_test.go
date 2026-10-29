@@ -62,7 +62,7 @@ func TestRuntimeNodeConversationOpenAPIWireAndReadOnlyHistory(t *testing.T) {
 			}
 		}
 	}
-	if operations != 7 {
+	if operations != 9 {
 		t.Fatal("node history router operation count drift", operations)
 	}
 }
@@ -84,6 +84,13 @@ func TestRuntimeNodeConversationOpenAPIHasBoundedPageQueries(t *testing.T) {
 		}
 		if path == "/runtime/node-conversations" && (queries["projectId"]["required"] != true || queries["branchId"]["required"] != true || queries["targetObjectId"]["required"] != false) {
 			t.Fatal("history scope must remain exact, with an optional node filter", queries)
+		}
+		if path == "/runtime/node-conversations" {
+			if queries["q"] == nil || queries["q"]["schema"].(domain.Row)["maxLength"] != 200 || op["responses"].(domain.Row)["503"] == nil {
+				t.Fatal("search contract missing bounds or explicit unavailable", queries)
+			}
+		} else if queries["q"] != nil {
+			t.Fatal("turn paging must not acquire a search query", queries)
 		}
 	}
 }

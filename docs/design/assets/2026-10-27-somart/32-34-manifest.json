@@ -1,0 +1,32 @@
+[
+  {
+    "file": "32-squarearc-junction.png",
+    "original_generation_label": "29-squarearc-junction",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1152467,
+    "sha256": "0fcb2e8e4f1b30948c3a8f14807c08e694a4ba7edd21979db0edb3668da8e31e"
+  },
+  {
+    "file": "33-flowing-twoplane.png",
+    "original_generation_label": "30-continuous-tangent",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1119766,
+    "sha256": "f65e6e1a04cdaa4731f84e9c0982a8ebcd0cf08124de6fccf04994f3845fc944"
+  },
+  {
+    "file": "34-offset-interlock.png",
+    "original_generation_label": "31-offset-interlock",
+    "dimensions": [
+      1536,
+      1024
+    ],
+    "bytes": 1072027,
+    "sha256": "8b09dc188180b1a019eed920cfe8651d9585ab0b807cfffcc781c061178bb7cc"
+  }
+]

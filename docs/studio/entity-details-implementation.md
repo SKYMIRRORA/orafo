@@ -1,6 +1,6 @@
 # PF06.2 实体细节实现与范围
 
-迁移 033 已在原生环境验证，并于 2026-09-21 在新版生产 8089 独立复验 7 组主链、2 组补充及草稿/差异补拍。设计、来源与详细规则见 [设计合同](../design/entity-details-contract.md)，真实验证分列为 [原生证据](../evidence/entity-details/README.md) 与 [生产证据](../evidence/entity-details-production/README.md)。本项保持部分实现，下面明确区分已支持行为及剩余工作。
+迁移 033 已在原生环境验证，并于 2026-09-21 在新版生产 8089 独立复验 7 组主链、2 组补充及草稿/差异补拍。设计、来源与详细规则见 [设计合同](../design/studio/entity-details-contract.md)，真实验证分列为 [原生证据](../evidence/entity-details/README.md) 与 [生产证据](../evidence/entity-details-production/README.md)。本项保持部分实现，下面明确区分已支持行为及剩余工作。
 
 ## 已支持的模型与行为
 

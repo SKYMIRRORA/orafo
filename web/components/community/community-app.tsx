@@ -3,12 +3,13 @@ import { ArrowLeft, Bell, Bookmark, ChevronDown, Compass, Heart, Home, LoaderCir
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { Session } from '@/lib/orafo/types';
 import { OrafoApiError, type Method } from '@/lib/orafo/http';
-import { CommunityMutationQueue, communityError, createCommunityClient, type CommunityClient, type PendingCommunityMutation } from '@/lib/orafo/community/client';
+import { CommunityMutationQueue, communityError, createCommunityClient, type CommunityClient, type CommunityRealmProof, type PendingCommunityMutation } from '@/lib/orafo/community/client';
+import { cacheScopeKey } from '@/lib/orafo/cache/scope';
 import { popularityNote, readQualifies } from '@/lib/orafo/community/popularity';
 import type { CommunityBookmark, CommunityComment, CommunityFolder, CommunityMedia, CommunityMutation, CommunityPage, CommunityPost, CommunityProfile } from '@/lib/orafo/community/types';
 import './community.css';
 
-export type CommunityAppProps = { session?: Session | null; onLogin: () => void; onNavigate?: (hash: string) => void; onProject?: (id: string) => void; route?: string };
+export type CommunityAppProps = { session?: Session | null; realmProof?: CommunityRealmProof; onLogin: () => void; onNavigate?: (hash: string) => void; onProject?: (id: string) => void; route?: string };
 type LastMutation = { key: string; result: CommunityMutation; body?: Record<string, unknown> };
 type CommunityContextValue = {
   session?: Session | null; client: CommunityClient; queue: CommunityMutationQueue; pending: PendingCommunityMutation[];
@@ -42,8 +43,8 @@ function LoginRequired({ children }: { children: ReactNode }) { const { session,
 export default function CommunityApp(props: CommunityAppProps) {
   const [internalRoute, setInternalRoute] = useState(() => location.hash.slice(1) || 'community');
   const route = (props.route ?? internalRoute).replace(/^#/, ''); const [version, setVersion] = useState(0); const [notice, setNotice] = useState(''); const [publishOpen, setPublishOpen] = useState(false);
-  const actor = props.session?.user.id ?? 'anonymous'; const epoch = `${actor}:${props.session?.csrfToken ?? ''}`;
-  const client = useMemo(() => createCommunityClient(props.session), [epoch]);
+  const actor = props.session?.user.id ?? 'anonymous'; const epoch = `${actor}:${props.session?.csrfToken ?? ''}:${props.realmProof?.scope ? cacheScopeKey(props.realmProof.scope) : 'unverified'}`;
+  const client = useMemo(() => createCommunityClient(props.session, undefined, props.realmProof), [epoch, props.realmProof?.current]);
   const queue = useMemo(() => { let storage: Storage | undefined; try { storage = sessionStorage; } catch {} return new CommunityMutationQueue(client, actor, actor === 'anonymous' ? undefined : storage); }, [client, actor]);
   const pending = useSyncExternalStore(queue.subscribe, queue.snapshot, queue.snapshot); const [last, setLast] = useState<LastMutation>(); const currentEpoch = useRef(epoch); currentEpoch.current = epoch;
   const anonymousDrafts = useRef(new Map<string, string>()); const previousActor = useRef(actor);
@@ -66,6 +67,7 @@ export default function CommunityApp(props: CommunityAppProps) {
     <div className="community-main"><header className="community-topbar"><span>创作者社区</span><div><button onClick={() => { if (login()) setPublishOpen(true); }}><Plus size={16} />发布作品</button><button className="community-account" onClick={() => props.session ? navigate('#community-profile') : props.onLogin()}><UserRound size={17} />{props.session ? '我的资料' : '登录'}</button></div></header>
       <div className="community-content" key={actor}>
         {notice && <div role="status" className="community-notice"><span>{notice}</span>{notice.includes('请先建立公开资料') && <button onClick={() => navigate('#community-profile')}>建立公开资料</button>}<button aria-label="关闭提示" onClick={() => setNotice('')}><X size={16} /></button></div>}
+        {queue.notice && <section className="community-pending" role="status" aria-label="原操作记录待核对"><p>{queue.notice}</p></section>}
         {pending.length > 0 && <PendingOperations onConfirmed={mutation => { setLast(mutation); refresh(); if (mutation.key.startsWith('publish:')) { setPublishOpen(false); navigate('#my-posts'); } }} />}
         {pathname.startsWith('post/') ? <PostDetail key={pathname} id={pathname.slice(5)} targetComment={new URLSearchParams(route.split('?')[1] || '').get('comment') || undefined} targetRoot={new URLSearchParams(route.split('?')[1] || '').get('root') || undefined} exposureToken={new URLSearchParams(route.split('?')[1] || '').get('exposure') || undefined} /> : pathname.startsWith('creator/') ? <CreatorPage key={pathname} handle={safeDecode(pathname.slice(8))} /> : pathname === 'bookmarks' ? <LoginRequired><BookmarksPage /></LoginRequired> : pathname === 'my-posts' ? <LoginRequired><MyPostsPage onPublish={() => setPublishOpen(true)} /></LoginRequired> : pathname === 'community-profile' ? <LoginRequired><ProfilePage /></LoginRequired> : pathname === 'community-notifications' ? <LoginRequired><NotificationsPage /></LoginRequired> : pathname === 'community-preferences' ? <LoginRequired><PreferencesPage /></LoginRequired> : pathname === 'community-moderation' ? <LoginRequired><ModerationPage enabled={capabilities.value?.moderator === true} /></LoginRequired> : <FeedPage key={route} route={route} />}
       </div>

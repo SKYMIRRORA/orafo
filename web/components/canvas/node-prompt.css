@@ -5,6 +5,7 @@
 .node-prompt-body > * { flex-shrink: 0; }
 .node-prompt.is-script header { justify-content: flex-end; gap: 4px; min-height: 36px; }
 .node-prompt.is-script header .node-prompt-tools { width: 36px; height: 36px; background: transparent; }
+.node-prompt.is-script header > .node-prompt-setter { width: auto; min-height: 36px; padding: 0 10px; border: 1px solid var(--canvas-line-strong, #ffffff29); border-radius: var(--canvas-radius-control, 8px); background: transparent; color: var(--canvas-text, #f0f0f0); font-size: var(--type-ui, 13px); white-space: nowrap; }
 .node-prompt-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .node-prompt-chips button, .node-prompt-chips a { display: inline-flex; align-items: center; flex-shrink: 0; gap: 5px; max-width: 100%; min-height: var(--canvas-control-height, 40px); padding: 0 12px; border: 0; border-radius: 999px; background: #ffffff0c; color: #bdbdbd; font-size: var(--type-ui, 13px); font-weight: 400; letter-spacing: 0; text-decoration: none; }
 .node-prompt-chips button:hover { color: #eee; background: #ffffff0a; }
@@ -103,9 +104,7 @@
 .node-prompt.is-text { position: fixed; }
 .node-prompt.is-text .node-prompt-expand { position: absolute; top: 8px; right: 8px; z-index: 1; }
 .node-prompt.is-text textarea { padding-right: 36px; }
-.node-prompt.is-script.is-asking .node-prompt-expand { position: absolute; top: 8px; right: 8px; z-index: 1; }
-.node-prompt.is-script.is-asking textarea { padding-right: 36px; }
-.node-prompt.is-image .node-prompt-run, .node-prompt.is-video .node-prompt-run, .node-prompt.is-audio .node-prompt-run, .node-prompt.is-text .node-prompt-run, .node-prompt.is-script.is-asking .node-prompt-run { width: 40px; height: 40px; border-radius: 50%; justify-content: center; padding: 0; }
+.node-prompt.is-image .node-prompt-run, .node-prompt.is-video .node-prompt-run, .node-prompt.is-audio .node-prompt-run, .node-prompt.is-text .node-prompt-run { width: 40px; height: 40px; border-radius: 50%; justify-content: center; padding: 0; }
 .node-prompt.is-sound .node-look-model { padding-left: 2px; font-size: var(--type-ui, 13px); }
 @media (max-width: 800px) {
  .node-prompt { padding: 14px; }
@@ -114,13 +113,14 @@
  .audio-ref-banner { top: 108px; }
  .audio-ref-close { width: 44px; height: 44px; }
  .node-editbar button, .node-editbar a { min-height: 44px; font-size: var(--type-ui, 13px); }
- .node-prompt.is-image .node-prompt-run, .node-prompt.is-video .node-prompt-run, .node-prompt.is-audio .node-prompt-run, .node-prompt.is-text .node-prompt-run, .node-prompt.is-script.is-asking .node-prompt-run { width: 44px; height: 44px; }
+ .node-prompt.is-image .node-prompt-run, .node-prompt.is-video .node-prompt-run, .node-prompt.is-audio .node-prompt-run, .node-prompt.is-text .node-prompt-run { width: 44px; height: 44px; }
  .node-prompt header > button, .node-prompt.is-script header .node-prompt-tools, .node-prompt-expand { width: 44px; height: 44px; }
+ .node-prompt.is-script header > .node-prompt-setter { width: auto; min-height: 44px; }
  .node-capability-close { width: 44px; height: 44px; }
  .node-prompt-tools, .node-prompt-expand { width: 44px; height: 44px; }
  .node-capability, .node-capability.is-above, .node-capability.is-below { position: fixed; top: auto; right: 12px; bottom: 12px; left: 12px !important; width: calc(100% - 24px) !important; }
  .node-capability-grid { grid-template-columns: 1fr; }
- .node-prompt.is-text textarea, .node-prompt.is-script.is-asking textarea { padding-right: 44px; }
+ .node-prompt.is-text textarea { padding-right: 44px; }
  .node-audio-cited button { min-height: 44px; }
  .node-audio-cited button:last-child { width: 44px; height: 44px; }
  .audio-ref-lead { white-space: normal; line-height: 1.5; }
@@ -129,5 +129,5 @@
  .node-prompt-tools, .node-prompt-run, .node-prompt-model, .node-prompt-modes button, .node-prompt-refs button { min-height: 44px; }
  .node-editbar button, .node-editbar a { min-height: 44px; }
  .node-prompt-tools, .node-prompt-expand, .node-prompt header > button, .node-capability-close { min-width: 44px; min-height: 44px; }
- .node-prompt.is-image .node-prompt-run, .node-prompt.is-video .node-prompt-run, .node-prompt.is-audio .node-prompt-run, .node-prompt.is-text .node-prompt-run, .node-prompt.is-script.is-asking .node-prompt-run { width: 44px; height: 44px; }
+ .node-prompt.is-image .node-prompt-run, .node-prompt.is-video .node-prompt-run, .node-prompt.is-audio .node-prompt-run, .node-prompt.is-text .node-prompt-run { width: 44px; height: 44px; }
 }

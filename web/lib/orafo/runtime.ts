@@ -4,10 +4,11 @@ import { compileFilmImagePrompt, requireFilmCompiledPrompt } from "./film-prompt
 import { compileRecipeGoal } from "./node-look";
 import type { ReferenceFence } from "./reference-fence";
 import type { ExecutionSummary, TargetSnapshot } from "./generation-source";
+import type { ScriptSetterRunBinding } from "./script-setter-v2";
 
 export type ImageEditRequest = { sourceAssetId: string; sourceTakeId: string; maskAssetId: string };
 export type ImageCapabilityId = "image.generate" | "image.multireference";
-export type RunRow = { id: string; state: string; step?: number; planRevision: number; modality: string; goal: string; size?: string; reason?: string; scope: { projectId: string; branchId?: string; objectIds?: string[] }; targetSnapshot?: TargetSnapshot; result?: { artifactRefs?: string[]; text?: string; execution?: ExecutionSummary; providerRequestId?: string } | null; referenceAssetIds?: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest; createdAt: string; updatedAt: string };
+export type RunRow = { id: string; state: string; step?: number; planRevision: number; modality: string; goal: string; size?: string; reason?: string; scope: { projectId: string; branchId?: string; objectIds?: string[] }; targetSnapshot?: TargetSnapshot; result?: { artifactRefs?: string[]; text?: string; execution?: ExecutionSummary; providerRequestId?: string } | null; referenceAssetIds?: string[]; referenceFence?: ReferenceFence; imageCapabilityId?: ImageCapabilityId; imageProvider?: ImageProviderId; imageEdit?: ImageEditRequest; scriptSetter?: ScriptSetterRunBinding; createdAt: string; updatedAt: string };
 export type CapabilityParameter = { type?: string; default?: string | number; minimum?: number; maximum?: number; maxLength?: number; options?: string[] };
 export type Capability = { id: string; modality?: string; model?: string; available: boolean; parameters?: Record<string, CapabilityParameter> };
 export type UsageTotals = { images: number; videoSeconds: number; speechSeconds: number; textTokens: number };
@@ -167,6 +168,7 @@ export function imageCandidateReadiness(project: Project, cardId: string, source
 }
 
 const FAILURES: [string[], string][] = [
+  [["CHARACTER_IDENTITY_INVALID"], "此人物已固定基准版本，请到创作工具的长期人物中核对版本、原图和本次要求，再确认报价生成；原任务没有重新派发。"],
   [["PROVIDER_NOT_CONFIGURED"], "出图模型还没有配置。在 backend/.env.local 填好后重新运行 npm run dev。"],
   [["DEV_CAP_REACHED"], "已达到开发期图片上限，请核对已用额度与授权后再继续。"],
   [["CONTROL_UNSUPPORTED", "IMAGE_REFERENCE_SIZE_UNSUPPORTED", "IMAGE_REFERENCE_ORIENTATION_UNSUPPORTED"], "这个画幅暂不支持出图，换一个画幅再试。"],

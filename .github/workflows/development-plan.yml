@@ -1,0 +1,75 @@
+name: Development plan watch
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 * * *' # 09:23 Asia/Singapore; not an exact-time guarantee.
+permissions:
+  contents: read
+concurrency:
+  group: development-plan-watch
+  cancel-in-progress: true
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # The triggering branch is never used as the source of repository scripts.
+      # An old branch without this workflow is covered by daily/manual runs.
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/master
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch actual GitHub refs and select the trusted master source
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from 'node:child_process';
+          import { FETCH_ARGS, isExpectedOrigin } from './scripts/git-sync-status.mjs';
+          const git = args => execFileSync('git', args, { encoding: 'utf8', timeout: 60_000 }).trim();
+          for (const args of [['remote', 'get-url', '--all', 'origin'], ['remote', 'get-url', '--push', '--all', 'origin']]) {
+            const urls = git(args).split(/\r?\n/).filter(Boolean);
+            if (urls.length !== 1 || !isExpectedOrigin(urls[0])) throw new Error('Refusing an unexpected origin');
+          }
+          execFileSync('git', FETCH_ARGS, { stdio: 'inherit', timeout: 120_000 });
+          const master = git(['rev-parse', '--verify', 'refs/remotes/origin/master^{commit}']);
+          if (!/^[a-f0-9]{40}$/.test(master)) throw new Error('Invalid exact master identity');
+          execFileSync('git', ['checkout', '--detach', master], { stdio: 'inherit' });
+          console.log(`Trusted source master: ${master}`);
+          NODE
+      - name: Check the shared plan against all observed refs
+        id: plan
+        shell: bash
+        run: |
+          set +e
+          npm run --silent plan:check -- --json > development-plan-report.json
+          result=$?
+          set -e
+          node --input-type=module <<'NODE'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          const report = JSON.parse(readFileSync('development-plan-report.json', 'utf8'));
+          const clean = value => String(value ?? '').replace(/[\u0000-\u001f\u007f`]/g, '?');
+          const lines = [
+            '### Development plan observation',
+            `Master snapshot: ${clean(report.masterCommit ?? '(unavailable)')}`,
+            `Observed refs: ${report.observedRefs ?? 0}; blockers: ${report.blockers?.length ?? 0}; warnings: ${report.warnings?.length ?? 0}.`,
+            ...[...(report.blockers ?? []), ...(report.warnings ?? [])].map(value => `- ${clean(value.code)}: ${clean(value.task ?? value.ref ?? value.subject)}`),
+            clean(report.observation ?? report.error ?? 'No observation returned.'),
+            '',
+          ];
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n'));
+          console.log(lines.join('\n'));
+          NODE
+          exit "$result"
+      - name: Preserve the plan report, including blockers and reminders
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: development-plan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: development-plan-report.json
+          if-no-files-found: warn
+          retention-days: 14

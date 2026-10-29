@@ -8,6 +8,7 @@ import (
 	"sort"
 
 	"github.com/jackc/pgx/v5"
+	"orafo/internal/data"
 	"orafo/internal/drama"
 )
 
@@ -22,16 +23,17 @@ type DramaReworkCommand struct {
 	Reason               string   `json:"reason"`
 }
 type DramaReworkReceipt struct {
-	ID                string   `json:"id"`
-	TargetTaskID      string   `json:"targetTaskId"`
-	Generation        int      `json:"generation"`
-	InputDigest       string   `json:"inputDigest"`
-	TargetTaskType    string   `json:"targetTaskType"`
-	FindingIDs        []string `json:"findingIds"`
-	RetainTaskIDs     []string `json:"retainTaskIds"`
-	InvalidateTaskIDs []string `json:"invalidateTaskIds"`
-	RequiresAdmission bool     `json:"requiresAdmission"`
-	Reason            string   `json:"reason"`
+	WritingPlan       *data.DramaWritingPlanPin `json:"writingPlan,omitempty"`
+	ID                string                    `json:"id"`
+	TargetTaskID      string                    `json:"targetTaskId"`
+	Generation        int                       `json:"generation"`
+	InputDigest       string                    `json:"inputDigest"`
+	TargetTaskType    string                    `json:"targetTaskType"`
+	FindingIDs        []string                  `json:"findingIds"`
+	RetainTaskIDs     []string                  `json:"retainTaskIds"`
+	InvalidateTaskIDs []string                  `json:"invalidateTaskIds"`
+	RequiresAdmission bool                      `json:"requiresAdmission"`
+	Reason            string                    `json:"reason"`
 }
 
 type dramaStoredFinding struct {
@@ -50,7 +52,10 @@ type dramaStoredFinding struct {
 // It appends findings/rechecks; neither a writer nor a review changes canon.
 func (r *Repository) RecordDramaFindingsTx(ctx context.Context, tx pgx.Tx, b DramaTaskBinding, artifactID string, result json.RawMessage) ([]string, error) {
 	ids := []string{}
-	if b.RoleID != "script_reviewer" {
+	if b.TaskType == professionalReviewerTask {
+		return r.recordProfessionalFindingsTx(ctx, tx, b, artifactID, result)
+	}
+	if b.RoleID != "script_reviewer" || (b.TaskType != "script.audit" && b.TaskType != "script.recheck") {
 		return ids, nil
 	}
 	var envelope struct {
@@ -203,6 +208,11 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 			return out, dramaStoreError("DRAMA_REVIEW_SELF_ACCEPTANCE", "语义返工需独立审阅问题")
 		}
 		to, ok := drama.ReworkTarget(target.RoleID, finding.Code)
+		if target.TaskType == professionalWriterTask && finding.Code == professionalFindingCode && finding.OwnerTaskType == professionalWriterTask {
+			to, ok = professionalWriterTask, true
+		} else if isProfessionalTask(target.TaskType) {
+			return out, dramaStoreError("DRAMA_REWORK_CODE_UNKNOWN", "当前专业任务不支持该问题的原任务返工合同")
+		}
 		if !ok {
 			// Independent reviewers may emit their own registered finding codes.
 			// Their route is usable only if it resolves back to this target role;
@@ -234,6 +244,9 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 		}
 		if e = json.Unmarshal(reviewerRaw, &reviewer); e != nil {
 			return out, e
+		}
+		if target.TaskType == professionalWriterTask && reviewer.TaskType != professionalReviewerTask {
+			return out, dramaStoreError("DRAMA_REVIEW_SELF_ACCEPTANCE", "专业文字返工须来自明确候选合同的独立文字审阅")
 		}
 		covered, err := dramaReviewTargetsTx(ctx, tx, reviewer, sourceArtifact, task)
 		if err != nil {
@@ -313,6 +326,12 @@ func (r *Repository) PrepareDramaRework(ctx context.Context, scope Scope, in Dra
 		}
 	}
 	out = DramaReworkReceipt{ID: dramaStoreID("rework", in.CommandID), TargetTaskID: task.ID, Generation: task.Generation, InputDigest: target.InputDigest, TargetTaskType: targetType, FindingIDs: append([]string{}, in.FindingIDs...), RetainTaskIDs: []string{}, InvalidateTaskIDs: []string{}, RequiresAdmission: true, Reason: in.Reason}
+	if target.WritingPlan != nil && targetType == "episode.revise" {
+		if e = validateWritingPlanPinTx(ctx, tx, scope, p.ID, task.Spec.TargetObjectID, target.WritingPlan); e != nil {
+			return out, e
+		}
+		out.WritingPlan = target.WritingPlan
+	}
 	for _, v := range tasks {
 		if invalid[v.Spec.LocalID] {
 			out.InvalidateTaskIDs = append(out.InvalidateTaskIDs, v.ID)
@@ -344,11 +363,15 @@ func dramaReviewTargetsTx(ctx context.Context, tx pgx.Tx, reviewer DramaTaskBind
 	var report struct {
 		InputDigest string `json:"inputDigest"`
 		Payload     struct {
-			ReviewedRefID string `json:"reviewedRefId"`
+			ReviewedRefID   string                       `json:"reviewedRefId"`
+			CandidateReview *professionalCandidateReview `json:"candidateReview"`
 		} `json:"payload"`
 	}
 	if e = json.Unmarshal(reviewRaw, &report); e != nil {
 		return false, e
+	}
+	if reviewer.TaskType == professionalReviewerTask && report.Payload.CandidateReview != nil {
+		report.Payload.ReviewedRefID = report.Payload.CandidateReview.ReviewedRefID
 	}
 	if report.InputDigest != reviewer.InputDigest || report.Payload.ReviewedRefID == "" {
 		return false, nil

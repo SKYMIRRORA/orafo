@@ -2,6 +2,7 @@ package data
 
 import (
 	"context"
+	"errors"
 	"orafo/internal/domain"
 	"reflect"
 	"strings"
@@ -343,11 +344,30 @@ func TestEntityDetailsBriefFactsAndReplacementCannotBypassLocks(t *testing.T) {
 	if _, e := s.PreviewEntityDetailBindings(ctx, p, pr.ID, pr.BranchID, entity, DetailBindingRequest{[]string{binding}, next}); errorCode(e) != "constraint_violation" {
 		t.Fatal("new state bypassed existing binding field lock", e)
 	}
-	snap, _ := s.Snapshot(ctx, p, pr.ID)
+	snap, e := s.Snapshot(ctx, p, pr.ID)
+	if e != nil {
+		t.Fatal(e)
+	}
 	var spec domain.ReferenceSpec
-	strictValue(snap.ReferenceBindings[0]["spec"], &spec)
+	if e = strictValue(snap.ReferenceBindings[0]["spec"], &spec); e != nil {
+		t.Fatal(e)
+	}
 	spec.DetailPin = nil
-	if _, e := s.Execute(ctx, p, envelope(p, pr, "reference.update", domain.Row{"id": binding, "spec": spec}, []string{entity, target}, map[string]int64{entity: 1, binding: 1})); errorCode(e) != "constraint_violation" {
+	command := envelope(p, pr, "reference.update", domain.Row{"id": binding, "spec": spec}, []string{entity, target}, map[string]int64{entity: 1, binding: 1})
+	_, e = s.Execute(ctx, p, command)
+	// Reference commands already retain complete rejection receipts. The outer
+	// code is command_rejected; the original protected-field refusal must remain
+	// constraint_violation for this exact command and complete request.
+	var rejected *domain.Error
+	if !errors.As(e, &rejected) || rejected.Code != "command_rejected" {
 		t.Fatal("dropping pin bypassed protected field", e)
+	}
+	var admission domain.CommandReceiptV1
+	if e = strictValue(domain.DecodeRow(rejected.Details)["commandAdmission"], &admission); e != nil || admission.State != "rejected" || admission.Code != "constraint_violation" || admission.Identity.CommandID != command.CommandID || admission.Request == nil || admission.Request.CommandID != command.CommandID || admission.Result != nil || Hash(admission.CanonicalRequest) != admission.RequestHash || !sameTextRevisionJSON([]byte(admission.CanonicalRequest), marshalJSON(command)) || !sameTextRevisionJSON(marshalJSON(*admission.Request), marshalJSON(command)) {
+		t.Fatal("protected field rejection lost its exact original command proof", admission, e)
+	}
+	after, e := s.Snapshot(ctx, p, pr.ID)
+	if e != nil || !reflect.DeepEqual(snap, after) {
+		t.Fatal("rejected pin removal changed the project snapshot", e)
 	}
 }

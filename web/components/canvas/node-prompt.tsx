@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { ArrowUp, AtSign, AudioLines, BookOpen, Captions, Clapperboard, Copy, Download, Eraser, Film, Frame, Grid3x3, ImageIcon, Images, LayoutGrid, Maximize2, Minimize2, Paintbrush, PanelsTopLeft, Plus, RefreshCw, Scissors, Send, Sparkles, SquareStack, Upload, X, Zap } from "lucide-react";
+import { ArrowUp, AtSign, AudioCut, AudioLines, AudioSeparate, AudioSpeed, AudioSplit, BookOpen, Clapperboard, Copy, Download, Eraser, ExtractFrame, Film, ImageIcon, Images, ImageUpscale, LayoutGrid, Maximize2, Minimize2, Plus, Reference, RefreshCw, RemoveCaptions, Repaint, Scissors, SquareStack, Storyboard, Upload, VideoGenerate, X, Zap } from "./canvas-icons";
 import { toast } from "sonner";
 import { ComposerMic } from "@/components/canvas/composer-mic";
 import { AudioOutputMenu, CameraButton, CiteButton, LookAdvanced, LookSettings, LookTries, ModelMenu, MovementPicker, RecipeButton, VideoModeMenu } from "@/components/canvas/node-look";
@@ -13,21 +13,24 @@ import { audioSpeechLanguage, DEFAULT_AUDIO_OUTPUT, spokenAudioText, type AudioO
 import { fillNodePrompt, isAudioNode, isEditNode, nodeStudioKind, referenceFacts, type NodeStudio } from "@/lib/orafo/node-studio";
 import { ScriptDocumentCard } from "@/components/canvas/script-document-card";
 import { scriptNodeSummary } from "@/lib/orafo/script-document";
+import { ScriptSetterWorkspace, type ScriptSetterCastIntent, type ScriptSetterContext, type ScriptSetterSubmitResult } from "@/components/canvas/script-setter-workspace";
+import { ScriptSetterWaiting } from "@/components/canvas/script-setter";
+import type { ScriptSetterPreview, ScriptSetterSelectionV2 } from "@/lib/orafo/script-setter-v2";
 import type { NodeKind } from "@/lib/studio";
 import "./node-prompt.css";
 
 const AUDIO_TOOLS = [
   { id: "trim", label: "剪取", text: "截取这一句里需要留下的一段。", icon: Scissors },
-  { id: "rate", label: "变速", text: "调整这一句的语速。", icon: AudioLines },
-  { id: "split", label: "智能切分", text: "按语句把这一段声音切开。", icon: Grid3x3 },
-  { id: "custom", label: "自定义切分", text: "按指定位置切开这一段声音。", icon: Scissors },
+  { id: "rate", label: "变速", text: "调整这一句的语速。", icon: AudioSpeed },
+  { id: "split", label: "智能切分", text: "按语句把这一段声音切开。", icon: AudioSplit },
+  { id: "custom", label: "自定义切分", text: "按指定位置切开这一段声音。", icon: AudioCut },
 ];
 const VIDEO_TOOLS = [
-  { id: "hd", label: "高清", text: "在现有画面上提高清晰度。", icon: Sparkles },
+  { id: "hd", label: "高清", text: "在现有画面上提高清晰度。", icon: ImageUpscale },
   { id: "redraw", label: "片段重抽", text: "按这段描述重新做这一段。", icon: RefreshCw },
   { id: "frames", label: "逐帧拉片", text: "逐帧检查这一段。", icon: Film },
-  { id: "captions", label: "智能去字幕", text: "去掉画面里的字幕。", icon: Captions },
-  { id: "split-av", label: "音视频分离", text: "把这一段的声音和画面分开。", icon: AudioLines },
+  { id: "captions", label: "智能去字幕", text: "去掉画面里的字幕。", icon: RemoveCaptions },
+  { id: "split-av", label: "音视频分离", text: "把这一段的声音和画面分开。", icon: AudioSeparate },
   { id: "erase", label: "主体消除", text: "去掉画面里指定的主体。", icon: Eraser },
   { id: "title", label: "创意片头", text: "为这一段加一个片头。", icon: Clapperboard },
 ];
@@ -93,6 +96,14 @@ export function NodePrompt(props: {
   speechReady?: boolean;
   /** Draft for an empty script generator. Does not write the screenplay until send. */
   scriptAsk?: string;
+  scriptSetterKey?: number;
+  scriptSetterContext?: ScriptSetterContext | null;
+  onScriptSetterPreview?: (selection: ScriptSetterSelectionV2) => Promise<ScriptSetterPreview>;
+  onScriptSetterSubmit?: (selection: ScriptSetterSelectionV2, preview: ScriptSetterPreview) => Promise<ScriptSetterSubmitResult>;
+  scriptSetterCastIntent?: ScriptSetterCastIntent;
+  scriptSetterPendingRunId?: string;
+  onScriptSetterRecover?: (runId: string) => Promise<ScriptSetterSubmitResult>;
+  onScriptFromCast?: () => void;
   scriptBusy?: boolean;
   onScriptAsk?: (text: string) => void;
 }) {
@@ -109,7 +120,16 @@ export function NodePrompt(props: {
   const scriptEmpty = studio === "script" && scriptNodeSummary(props.value) === "还没有内容";
   const shown = lineStudio ? (props.notes ?? "") : props.value;
   const [ask, setAsk] = useState(props.scriptAsk ?? "");
+  const [setterOpen, setSetterOpen] = useState(scriptEmpty);
+  const setterLifecycle = useRef({ nodeId: props.nodeId, intent: props.scriptSetterKey, document: props.value });
   useEffect(() => { setAsk(props.scriptAsk ?? ""); }, [props.nodeId, props.scriptAsk]);
+  useEffect(() => {
+    const previous = setterLifecycle.current;
+    setterLifecycle.current = { nodeId: props.nodeId, intent: props.scriptSetterKey, document: props.value };
+    if (previous.intent !== props.scriptSetterKey) setSetterOpen(true);
+    else if (previous.nodeId !== props.nodeId) setSetterOpen(scriptEmpty);
+    else if (previous.document !== props.value && !scriptEmpty) setSetterOpen(false);
+  }, [props.nodeId, props.scriptSetterKey, scriptEmpty, props.value]);
   const write = (next: string) => { if (lineStudio) props.onNotes?.(next); else props.onChange(next); };
   const [box, setBox] = useState<{ left: number; top: number; width: number; maxHeight?: number; fittedText: number; toolbarLeft: number; toolbarTop: number; toolbarMaxWidth: number; menuWidth: number; menuShift: number; menuAbove: boolean; menuOverlay: boolean; menuMaxHeight: number; menuTop: number; menuBottom: number } | null>(null);
   const [tools, setTools] = useState(false);
@@ -354,6 +374,13 @@ export function NodePrompt(props: {
     const pattern = new RegExp(`@${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=\\s|$)`);
     write(shown.replace(pattern, "").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n").trim());
   };
+  if (studio === "script" && props.onScriptSetterSubmit && setterOpen) {
+    const context = props.scriptSetterContext;
+    if (!context || !props.onScriptSetterPreview) return <ScriptSetterWaiting onClose={() => setSetterOpen(false)}><p role="status">正在核对当前账号、工程和设定服务，请稍候。</p></ScriptSetterWaiting>;
+    const scopeKey = JSON.stringify([context.cacheScope.authorityId, context.cacheScope.dataEpoch, context.cacheScope.workspaceId, context.cacheScope.actorId, context.cacheScope.accessEpoch, context.projectId, context.branchId, context.nodeId]);
+    return <ScriptSetterWorkspace key={scopeKey} context={context} seed={props.scriptAsk} busy={props.scriptBusy} onClose={() => setSetterOpen(false)} onPreview={props.onScriptSetterPreview} onSubmit={props.onScriptSetterSubmit} onWrite={() => { setSetterOpen(false); props.onOpenScript(); }} onFromCast={props.onScriptFromCast} canDictate={props.canDictate} castIntent={props.scriptSetterCastIntent} pendingRunId={props.scriptSetterPendingRunId} onRecover={props.onScriptSetterRecover} />;
+  }
+  if (scriptEmpty && props.onScriptSetterSubmit) return null;
   if (!box) return null;
   if (isEditNode({ title: props.title, poster: props.poster })) {
     return <section ref={panel} className="node-prompt canvas-surface is-edit" style={{ left: box.left, top: box.top, width: Math.min(box.width, 420) }} aria-label="智能剪辑">
@@ -367,7 +394,7 @@ export function NodePrompt(props: {
   const nodeActions = [
     { label: "复制描述", detail: "复制到剪贴板", icon: <Copy size={16} />, action: props.onCopy },
     { label: "复制节点", detail: "在画布上再放一个", icon: <SquareStack size={16} />, action: props.onDuplicate },
-    { label: "回到故事板", detail: "用对话和素材看这个节点", icon: <PanelsTopLeft size={16} />, action: props.onOpenStoryboard },
+    { label: "回到故事板", detail: "用对话和素材看这个节点", icon: <Storyboard size={16} />, action: props.onOpenStoryboard },
     ...(props.onClear ? [{ label: "去掉画面", detail: "描述和节点还在", icon: <Images size={16} />, action: props.onClear }] : []),
   ].filter(item => item.action);
   const bar = audioCard ? [] : studio === "video" ? VIDEO_TOOLS : lineStudio ? AUDIO_TOOLS : [];
@@ -400,10 +427,10 @@ export function NodePrompt(props: {
   };
   const picture: { label: string; detail: string; icon: ReactNode; disabled?: boolean; action?: () => void }[] = props.kind === "script"
     ? [{ label: "编辑", detail: "查看并修改详细内容", icon: <BookOpen size={16} />, action: props.onOpenScript }]
-    : [{ label: studio === "audio" ? "配这一句" : studio === "video" ? "生成这一段" : "生成当前画面", detail: props.generateBlocked || props.quoteBlocked || (props.quotePending ? "正在核价" : props.quoteLabel ? `本次 ${props.quoteLabel}` : studio === "audio" ? "用当前配音读这句" : studio === "video" ? "按这段描述做这一镜" : "按这段描述出图"), icon: studio === "audio" ? <AudioLines size={16} /> : studio === "video" ? <Film size={16} /> : <ImageIcon size={16} />, disabled: studio === "image" && (!!props.generateBlocked || !!props.quoteBlocked || !!props.quotePending), action: dispatch }];
+    : [{ label: studio === "audio" ? "配这一句" : studio === "video" ? "生成这一段" : "生成当前画面", detail: props.generateBlocked || props.quoteBlocked || (props.quotePending ? "正在核价" : props.quoteLabel ? `本次 ${props.quoteLabel}` : studio === "audio" ? "用当前配音读这句" : studio === "video" ? "按这段描述做这一镜" : "按这段描述出图"), icon: studio === "audio" ? <AudioLines size={16} /> : studio === "video" ? <VideoGenerate size={16} /> : <ImageIcon size={16} />, disabled: studio === "image" && (!!props.generateBlocked || !!props.quoteBlocked || !!props.quotePending), action: dispatch }];
   if (props.onUpload && props.kind !== "script") picture.push({ label: "上传画面", detail: "作为这个节点的参考", icon: <Upload size={16} />, action: props.onUpload });
-  if (props.onStill) picture.push({ label: "抽出静帧", detail: "从已有视频取一帧", icon: <Frame size={16} />, action: props.onStill });
-  if (props.onRepaint) picture.push({ label: "局部重绘", detail: props.repaintBlocked || "只改画面的一块", icon: <Paintbrush size={16} />, disabled: !!props.repaintBlocked, action: props.onRepaint });
+  if (props.onStill) picture.push({ label: "抽出静帧", detail: "从已有视频取一帧", icon: <ExtractFrame size={16} />, action: props.onStill });
+  if (props.onRepaint) picture.push({ label: "局部重绘", detail: props.repaintBlocked || "只改画面的一块", icon: <Repaint size={16} />, disabled: !!props.repaintBlocked, action: props.onRepaint });
   const opensTimeline = (id: string) => id === "frames" || id === "trim" || id === "rate" || id === "split" || id === "custom";
   const toggleTool = (item: { id: string; text: string }) => {
     if (opensTimeline(item.id) && props.onOpenTimeline) { props.onOpenTimeline(); return; }
@@ -426,10 +453,10 @@ export function NodePrompt(props: {
     {bar.length > 0 && <div ref={editbar} className="node-editbar" style={{ left: box.toolbarLeft, top: box.toolbarTop, maxWidth: box.toolbarMaxWidth }} role="toolbar" aria-label={studio === "audio" ? "声音调整" : "片段调整"}>
       {bar.map(item => {
         const Icon = item.icon;
-        return <button type="button" key={item.id} className={active.includes(item.text) ? "is-on" : ""} aria-pressed={active.includes(item.text)} title={item.id === "redraw" ? "按当前描述重新生成这一段" : opensTimeline(item.id) && props.onOpenTimeline ? "打开时间线调整这一段" : "写进当前要求"} onClick={() => toggleTool(item)}><i aria-hidden="true"><Icon size={16} strokeWidth={1.7} /></i>{item.label}</button>;
+        return <button type="button" key={item.id} className={active.includes(item.text) ? "is-on" : ""} aria-pressed={active.includes(item.text)} title={item.id === "redraw" ? "按当前描述重新生成这一段" : opensTimeline(item.id) && props.onOpenTimeline ? "打开时间线调整这一段" : "写进当前要求"} onClick={() => toggleTool(item)}><i aria-hidden="true"><Icon size={16} /></i>{item.label}</button>;
       })}
-      {props.onStill && studio === "video" && <button type="button" onClick={props.onStill}><i aria-hidden="true"><Frame size={18} strokeWidth={1.6} /></i>抽出静帧</button>}
-      {props.image && <a href={props.image} download target="_blank" rel="noreferrer" aria-label="打开当前画面"><i aria-hidden="true"><Download size={18} strokeWidth={1.6} /></i>打开画面</a>}
+      {props.onStill && studio === "video" && <button type="button" onClick={props.onStill}><i aria-hidden="true"><ExtractFrame size={18} /></i>抽出静帧</button>}
+      {props.image && <a href={props.image} download target="_blank" rel="noreferrer" aria-label="打开当前画面"><i aria-hidden="true"><Download size={18} /></i>打开画面</a>}
     </div>}
     <section ref={panel} className={`node-prompt canvas-surface is-${studio}${audioCard ? " is-sound" : ""}${expanded ? " is-expanded" : ""}${scriptEmpty ? " is-asking" : ""}`} style={{ left: box.left, top: box.top, width: box.width, maxHeight: box.maxHeight, ["--node-text" as string]: `${box.fittedText}px` }} data-studio={studio} aria-label={audioCard ? "音频节点" : scriptEmpty ? "脚本生成" : studioLabel(studio)}>
       {tools && studio !== "text" && !audioCard && <div className={`node-capability${box.menuAbove ? " is-above" : " is-below"}`} style={window.innerWidth > 800 ? { left: box.menuOverlay ? box.left + box.menuShift : box.menuShift, width: box.menuWidth, maxHeight: box.menuMaxHeight, position: box.menuOverlay ? "fixed" : undefined, top: box.menuOverlay ? box.menuTop : undefined, bottom: box.menuOverlay ? "auto" : undefined } : { bottom: box.menuBottom, maxHeight: box.menuMaxHeight }} role="dialog" aria-label="当前节点能力">
@@ -443,6 +470,7 @@ export function NodePrompt(props: {
       {(studio === "script" && !scriptEmpty || studio === "video" || lineStudio) && <header>
         {(studio === "video" || lineStudio) && <div className="node-prompt-modes" role="tablist" aria-label="这一镜的输入"><button type="button" role="tab" aria-selected={!lineMode} onClick={() => setLineMode(false)}>画面</button><button type="button" role="tab" aria-selected={lineMode} onClick={() => setLineMode(true)}>台词</button></div>}
         {studio === "script" && <button type="button" className="node-prompt-tools" aria-expanded={tools} aria-label="打开能力菜单" onClick={() => setTools(open => !open)}><LayoutGrid size={15} /></button>}
+        {studio === "script" && props.onScriptSetterSubmit && <button type="button" className="node-prompt-setter" aria-label="打开剧本设定器" onClick={() => setSetterOpen(true)}>剧本设定</button>}
         <button type="button" aria-label={expanded ? "缩小节点对话" : "放大节点对话"} onClick={() => setExpanded(value => !value)}>{expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>
       </header>}
       {studio === "image" && <div className="node-prompt-top">
@@ -567,7 +595,7 @@ function citedAudio(text: string, mentions: { id: string; title: string }[]) {
 
 export function AudioReferenceBanner({ onAssets, onBack, onClose }: { onAssets: () => void; onBack: () => void; onClose: () => void }) {
   return <div className="audio-ref-banner" role="status">
-    <button type="button" className="audio-ref-lead" onClick={onAssets}><Send size={15} />从画布或资产管理选择参考</button>
+    <button type="button" className="audio-ref-lead" onClick={onAssets}><Reference size={15} />从画布或资产管理选择参考</button>
     <button type="button" className="audio-ref-back" onClick={onBack}>返回节点</button>
     <button type="button" className="audio-ref-close" aria-label="关闭参考选择" onClick={onClose}><X size={16} /></button>
   </div>;

@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 import { checkDeploy } from "./check-deploy.mjs";
 import { envPath, initLocalEnv, readLocalEnv } from "./init-local-env.mjs";
 import { startMockProviders } from "./mock-providers.mjs";
+import { readDevRuntimeController, startDevRuntimeController } from "./dev-runtime-controller.mjs";
+import { isolateContactAuthTestEnv } from "./lib/contact-auth-config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const backend = path.join(root, "backend");
@@ -22,6 +24,7 @@ const exe = process.platform === "win32" ? ".exe" : "";
 const children = new Set();
 let stopping = false;
 let mockProviders;
+let pinnedController;
 
 function fail(message) {
   console.error(`\n[dev] ${message}`);
@@ -106,7 +109,12 @@ function supervise(name, command, commandArgs, options, restart) {
   launch();
 }
 
-function shutdown() {
+function shutdown(signal = "SIGTERM") {
+  if (pinnedController) {
+    try { pinnedController.requestStop(signal); }
+    catch (error) { console.error(`[dev] 固定运行版本停止请求未保存：${error.message}`); process.exitCode = 1; }
+    return;
+  }
   if (stopping) return;
   stopping = true;
   console.log("\n[dev] 正在停止 API、worker 和前端；Docker 依赖保持运行。");
@@ -116,6 +124,20 @@ function shutdown() {
 }
 
 async function main() {
+  // Only the documented dev/test profiles may select a runtime. Unknown or
+  // incomplete flags must not bypass the fixed main-workbench controller.
+  const profileIndex = args.indexOf("--profile");
+  if (args.some(arg => arg.startsWith("--profile="))) fail("请使用 --profile dev 或 --profile test。");
+  if (profileIndex >= 0 && (!args[profileIndex + 1] || args[profileIndex + 1].startsWith("--"))) fail("--profile 缺少值；仅支持 dev 或 test。");
+  if (!["dev", "test"].includes(profile)) fail("不支持该运行档；仅支持 --profile dev 或 --profile test。");
+  const controller = readDevRuntimeController({ root, profile, noWeb });
+  if (controller) {
+    pinnedController = startDevRuntimeController(controller);
+    console.log("[dev] 使用已审固定运行版本；不会重新编译或启动旧源码。");
+    const result = await pinnedController.closed;
+    process.exitCode = result.code;
+    return;
+  }
   const [major, minor] = process.versions.node.split(".").map(Number);
   if (major < 22 || (major === 22 && minor < 13)) fail("需要 Node.js 22.13 或更高版本。");
   if (!available("go", ["version"])) fail("没有找到 Go，请安装 Go 1.26 并加入 PATH。");
@@ -149,7 +171,7 @@ async function main() {
   const bin = path.join(backend, ".bin", profile);
   mkdirSync(bin, { recursive: true });
   console.log("[dev] 编译 Go API 与 worker …");
-  const build = spawnSync("go", ["build", "-o", `${bin}${path.sep}`, "./cmd/api", "./cmd/worker"], { cwd: backend, stdio: "inherit" });
+  const build = spawnSync("go", ["build", "-o", `${bin}${path.sep}`, "./cmd/api", "./cmd/worker", "./cmd/migrate"], { cwd: backend, stdio: "inherit" });
   if (build.status !== 0) fail("Go 编译失败。");
 
   if (profile === "test") {
@@ -157,17 +179,20 @@ async function main() {
     console.log(`[dev] 模拟供应商 ${mockProviders.url}`);
   }
 
-  const processEnv = { ...process.env, ...env };
+  const processEnv = profile === 'test' ? isolateContactAuthTestEnv({ ...process.env, ...env }) : { ...process.env, ...env };
+  console.log("[dev] 先执行数据库迁移 …");
+  const migrate = spawnSync(path.join(bin, `migrate${exe}`), [], { cwd: backend, env: processEnv, stdio: "inherit" });
+  if (migrate.status !== 0) fail("数据库迁移失败。");
   supervise("api", path.join(bin, `api${exe}`), [], { cwd: backend, env: processEnv }, true);
   supervise("worker", path.join(bin, `worker${exe}`), [], { cwd: backend, env: processEnv }, true);
   if (!noWeb) {
     const require = createRequire(path.join(root, "web", "package.json"));
     const vite = path.join(path.dirname(require.resolve("vite/package.json")), "bin", "vite.js");
-    supervise("web", process.execPath, [vite, "--port", String(webPort), "--strictPort"], { cwd: path.join(root, "web"), env: { ...process.env, ORAFO_API_TARGET: `http://${apiAddr}`, ORAFO_DEV_AUTO_LOGIN: profile === 'test' ? 'false' : process.env.ORAFO_DEV_AUTO_LOGIN ?? 'true' } }, false);
+    supervise("web", process.execPath, [vite, "--port", String(webPort), "--strictPort"], { cwd: path.join(root, "web"), env: { ...process.env, ORAFO_API_TARGET: `http://${apiAddr}`, ORAFO_DEV_HOST: env.ORAFO_DEV_HOST || process.env.ORAFO_DEV_HOST, ORAFO_DEV_AUTO_LOGIN: profile === 'test' ? 'false' : process.env.ORAFO_DEV_AUTO_LOGIN ?? 'true' } }, false);
   }
   console.log(`[dev] ${profile === "test" ? "测试档" : "开发档"}：${noWeb ? "" : `界面 http://localhost:${webPort} · `}接口 http://${apiAddr}/api/v1`);
 }
 
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
+process.on("SIGINT", () => shutdown("SIGINT"));
+process.on("SIGTERM", () => shutdown("SIGTERM"));
 main().catch((error) => fail(error instanceof Error ? error.message : String(error)));

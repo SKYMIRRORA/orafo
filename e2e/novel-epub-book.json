@@ -1,0 +1,7 @@
+{
+  "META-INF/container.xml": "<container xmlns=\"urn:oasis:names:tc:opendocument:xmlns:container\" version=\"1.0\"><rootfiles><rootfile full-path=\"EPUB/book.opf\" media-type=\"application/oebps-package+xml\"/></rootfiles></container>",
+  "EPUB/book.opf": "<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"book\"><metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\"><dc:identifier id=\"book\">synthetic-fixture-only</dc:identifier><dc:title>雨夜合成文字</dc:title><dc:language>zh</dc:language><meta property=\"dcterms:modified\">2026-10-25T00:00:00Z</meta></metadata><manifest><item id=\"two\" href=\"a-second.xhtml\" media-type=\"application/xhtml+xml\"/><item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/><item id=\"one\" href=\"正文%20一.xhtml\" media-type=\"application/xhtml+xml\"/></manifest><spine><itemref idref=\"one\"/><itemref idref=\"two\" linear=\"no\"/></spine></package>",
+  "EPUB/a-second.xhtml": "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>后</title></head><body><p>第二章 来信</p><p>她收起信件。</p></body></html>",
+  "EPUB/nav.xhtml": "<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\"><head><title>目录</title></head><body><nav epub:type=\"toc\"><ol><li><a href=\"正文%20一.xhtml\">第一章</a></li><li><a href=\"a-second.xhtml\">第二章</a></li></ol></nav></body></html>",
+  "EPUB/正文 一.xhtml": "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head><title>先</title></head><body><h1>第一章 雨夜</h1><p>🎬周宁保留  原句\t与标点。</p></body></html>"
+}

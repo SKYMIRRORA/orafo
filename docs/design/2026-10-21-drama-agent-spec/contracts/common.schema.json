@@ -507,6 +507,7 @@
             "instruction",
             "adopted_input",
             "candidate_for_review",
+            "reviewed_writing_plan_v1",
             "diagnostic_reference",
             "source_evidence"
           ]
@@ -925,6 +926,7 @@
           "type": "string",
           "enum": [
             "candidate_for_review",
+            "reviewed_writing_plan_v1",
             "adopted_input",
             "diagnostic_reference"
           ]
@@ -1150,6 +1152,7 @@
             "instruction",
             "adopted_input",
             "candidate_for_review",
+            "reviewed_writing_plan_v1",
             "diagnostic_reference",
             "source_evidence"
           ]

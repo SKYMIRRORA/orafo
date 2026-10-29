@@ -12,7 +12,7 @@ const center = (page: Page) => page.getByRole('region', { name: '创作团队中
 async function get(api: APIRequestContext, path: string) { const response = await api.get(`/api/v1${path}`); expect(response.ok(), `${path}: ${response.status()}`).toBe(true); return response.json(); }
 async function definitionView(api: APIRequestContext, persona: string) { return get(api, `/developer/creative-team/documents?kind=definition&key=${encodeURIComponent(persona)}`); }
 async function runIds(api: APIRequestContext, f: Fixture) { const value = await get(api, `/runtime/runs?projectId=${f.projectId}&branchId=${f.branchId}`); return value.runs.map((row: { id: string }) => row.id).sort(); }
-async function open(page: Page) { await page.goto('/#developer/creative-team'); await expect(center(page).getByRole('heading', { name: '创作团队', exact: true })).toBeVisible(); await expect(center(page).getByRole('button', { name: '保存新修订', exact: true })).toBeEnabled(); }
+async function open(page: Page) { await page.goto('/#developer/creative-team/manage'); await expect(center(page)).toBeVisible(); await expect(center(page).getByRole('button', { name: '保存新修订', exact: true })).toBeEnabled(); }
 async function idle(page: Page) { await expect(center(page).getByRole('button', { name: '读取版本', exact: true })).toBeEnabled(); }
 async function selectVersion(page: Page, revision: number) { await center(page).locator('.ct-version-list').getByRole('button', { name: new RegExp(`^v${revision}\\b`) }).click(); }
 async function ensureContained(page: Page) {

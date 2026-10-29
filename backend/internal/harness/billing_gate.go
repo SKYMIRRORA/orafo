@@ -20,6 +20,9 @@ type ProviderMeter interface {
 
 func (a *Activities) gateProvider(ctx context.Context, run Run, operation string, req gateway.Request) error {
 	if a.Meter == nil {
+		if run.ImageBatch != nil {
+			return imageBatchUnavailable()
+		}
 		return nil
 	}
 	if !domain.ValidID(run.Scope.WorkspaceID) {
@@ -28,6 +31,17 @@ func (a *Activities) gateProvider(ctx context.Context, run Run, operation string
 	quote, err := QuoteProvider(a.Gateway, req)
 	if err != nil {
 		return meterFailure(err)
+	}
+	if run.ImageBatch != nil {
+		if quote != run.ImageBatch.Quote {
+			return imageBatchError("IMAGE_BATCH_QUOTE_CONFLICT", "原批次图片报价已变化，未新冻结积分")
+		}
+		if err = a.Repo.checkImageBatchReservation(ctx, run, operation); err != nil {
+			return err
+		}
+		// This exact original operation already owns a batch capacity slot/hit.
+		// Credit reservation retains its original per-child worker timing.
+		return meterFailure(a.Meter.ReserveProvider(ctx, run.Scope.WorkspaceID, operation, quote))
 	}
 	if err = a.Meter.AdmitProvider(ctx, run.Scope.WorkspaceID, "generation", operation); err != nil {
 		return meterFailure(err)
@@ -56,17 +70,31 @@ func (a *Activities) finishMeter(ctx context.Context, run Run, req gateway.Reque
 		}
 	} else {
 		outcome = "settled"
-		quote, quoteErr := QuoteProvider(a.Gateway, req)
-		actual = quote.Credits
-		if quoteErr == nil && req.Modality == "text" && result.UsageCertainty == "reported" {
-			again, againErr := pricelist.QuoteCall(pricelist.Call{Modality: "text", Model: quote.Model, InputTokens: result.InputTokens, OutputTokens: result.OutputTokens})
-			if againErr == nil && again.Credits < actual {
-				actual = again.Credits
+		if run.ImageBatch != nil {
+			actual = run.ImageBatch.Quote.Credits
+		} else if run.AgentMedia != nil {
+			// Retrieval settles the originally approved media price even when
+			// a later deployment changes provider configuration or the price list.
+			actual = run.AgentMedia.Quote.Credits
+		} else {
+			quote, quoteErr := QuoteProvider(a.Gateway, req)
+			actual = quote.Credits
+			if quoteErr == nil && req.Modality == "text" && result.UsageCertainty == "reported" {
+				again, againErr := pricelist.QuoteCall(pricelist.Call{Modality: "text", Model: quote.Model, InputTokens: result.InputTokens, OutputTokens: result.OutputTokens})
+				if againErr == nil && again.Credits < actual {
+					actual = again.Credits
+				}
 			}
 		}
 	}
 	if finishErr := a.Meter.FinishProvider(ctx, run.Scope.WorkspaceID, req.OperationID, outcome, actual); finishErr != nil {
 		slog.Error("provider credit finish failed", "operation", req.OperationID, "error", finishErr)
+		if run.ImageBatch != nil {
+			return
+		}
+	}
+	if run.ImageBatch != nil && outcome == "held" {
+		return
 	}
 	if endErr := a.Meter.EndProvider(ctx, run.Scope.WorkspaceID, "generation", req.OperationID); endErr != nil {
 		slog.Error("provider slot release failed", "operation", req.OperationID, "error", endErr)

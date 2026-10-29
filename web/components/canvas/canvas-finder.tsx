@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { BookOpen, MapPin, Search, Play, UserRound } from "lucide-react";
+import { ScrollText, MapPin, Search, Video, UserRound } from "./canvas-icons";
 import type { GraphNode } from "@/lib/studio";
 import "./canvas-finder.css";
 
-const KIND_ICON = { script: BookOpen, character: UserRound, scene: MapPin, shot: Play } as const;
+const KIND_ICON = { script: ScrollText, character: UserRound, scene: MapPin, shot: Video } as const;
 const KIND_LABEL = { script: "剧本", character: "人物", scene: "场地", shot: "镜头" } as const;
 const KIND_ORDER = ["shot", "character", "scene", "script"] as const;
 

@@ -16,6 +16,17 @@
 .director-shelf article>span{position:absolute;top:8px;right:8px;display:flex;gap:4px}
 .director-shelf article>span button,.director-shelf header>button{width:36px;height:36px;border-radius:8px;background:rgba(12,14,13,.72);color:#f1f4f3}
 .director-console{display:flex;flex-direction:column;min-height:0}
+.director-storage{flex:none;padding:12px 16px;background:var(--surface,#171b1a);color:var(--text,#f1f4f3);font-size:14px;line-height:20px}
+.director-shelf>.director-storage{max-width:1180px;margin:0 auto 16px;border:1px solid var(--line,rgba(255,255,255,.12));border-radius:8px}
+.director-storage p{margin:0;text-wrap:pretty}
+.director-storage p[role=alert]{color:var(--text,#f1f4f3);font-weight:500}
+.director-storage>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.director-storage button{min-height:36px;padding:8px 12px;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:8px;background:var(--bg,#101213);color:inherit;font-size:14px;line-height:20px}
+.director-storage button:hover{background:var(--surface-hover,#242a28)}
+.director-storage button:active{transform:translateY(1px)}
+.director-storage button:focus-visible{outline:2px solid var(--seal,#a9f3d5);outline-offset:2px}
+.director-storage button:disabled{opacity:.45;cursor:default;transform:none}
+.director-storage>p:last-child:not(:first-child){margin-top:8px;color:var(--muted-foreground,#9aa5a1)}
 .director-console.is-overlay,.director-shelf.is-overlay{position:fixed;inset:0;z-index:80}
 .director-top{display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.08);background:#141817;overflow-x:auto}
 .director-top>button,.director-top .director-shot{height:36px;padding:0 12px;border-radius:8px;background:#242a28;color:#f1f4f3;font-size:13px;white-space:nowrap}
@@ -66,7 +77,8 @@
  .director-panes button{height:44px;color:#9aa5a1;font-size:14px}
  .director-panes button[aria-selected=true]{color:#a9f3d5}
  .director-body{display:block;position:relative}
- .director-list,.director-props,.director-view{display:none;height:calc(100dvh - 148px)}
+ .director-list,.director-props,.director-view{display:none;height:100%}
+ .director-storage button{min-height:44px}
  .director-console.is-list .director-list,.director-console.is-props .director-props,.director-console.is-stage .director-view{display:flex;flex-direction:column}
  .director-console.is-stage .director-view{display:block}
  .director-top>button,.director-top input,.director-switch button,.director-adds button,.director-row,.director-row>button{min-height:44px}

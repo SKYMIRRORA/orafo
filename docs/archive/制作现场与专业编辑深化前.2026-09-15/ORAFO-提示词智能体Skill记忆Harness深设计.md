@@ -1,5 +1,7 @@
 # ORAFO 提示词、智能体、Skill、记忆与 Harness 深设计
 
+> 路径校准（R-1021-09）：下文标出的历史来源路径未随当前源码交付，保留其原出处；不把旧宿主组件、私有任务记录或外部参考仓库当作现行可用入口。当前入口见 [项目说明](../../../README.md)。
+
 修订日期为 2026-09-15。本文件补充主方案第 8—14 章，规定产品操作、编译数据、执行状态和完成证据，是后续实现必须遵守的规格，不声称功能已实现。本文中的示例 ID、预算数量与测试内容用于规格演示。
 
 ## 0. 设计结果与约束
@@ -744,20 +746,20 @@ revision.request 从该选择创建 RevisionPackage rp-18，固定 5 个 Shot、
 
 | 主规格 | 本细则对应部分 | 完成证据 |
 |---|---|---|
-| [4.8 共同事实](../../ORAFO-完全重构开发命令.md#48-六大系统之间必须保存的共同事实) | 第 1 章对象/冻结点、第 2.4 节 InputBundle 编译 | AI01、AI05、AI15；同一输入在 UI/Skill/Agent/API 中引用相同 bundle 与作品版本 |
-| [4.9 系列与上下文边界](../../ORAFO-完全重构开发命令.md#49-系列项目会话与上下文的边界) | 第 5.1、5.5、5.6 节正史、时点、系列隔离与压缩限制 | AI10、AI12；不同剧情时点不串，缺失出处不补造 |
-| [7.5 六系统协作协议](../../ORAFO-完全重构开发命令.md#75-画布promptagentskill记忆和-harness-的协作协议) | 第 1 章交接事实、第 2.4/6.4 节编译与工具结果、第 8—9 章运行示例 | AI01、AI09、AI15、AI16；候选、采纳和应用各自有证据 |
-| [8.1 AgentDefinition](../../ORAFO-完全重构开发命令.md#81-agentdefinition) | 第 3.1—3.3 节定义、处理选择与交付 schema | AI04；不适用任务拒绝，子任务错误输出不被当完成 |
-| [8.6 团队协作](../../ORAFO-完全重构开发命令.md#86-团队协作必须体现在产物与决定上)、[8.7 交接包](../../ORAFO-完全重构开发命令.md#87-工作上下文与交接包) | 第 3.4—3.6 节决定权、中途输入、接管与交回 | AI05、AI06；过期决定不推进新计划，人工版本被保留 |
-| [9.16 状态与控制面](../../ORAFO-完全重构开发命令.md#916-可观察的执行状态与控制面) | 第 6.1—6.4 节状态权威、转换、Step 与工具协议 | AI13、AI14；命令接纳与生效可分别查询 |
-| [9.17 资源与预算](../../ORAFO-完全重构开发命令.md#917-资源上下文与循环预算) | 第 6.5 节资源许可、等待和数量影响 | AI13；正常排队可续行，用户暂停不会被资源到达取消 |
-| [9.18 回放与恢复](../../ORAFO-完全重构开发命令.md#918-回放重试分支与演化) | 第 6.6 节恢复动作表与 RecoveryReport | AI14、AI15；未知结果不重发，候选接管失败不重新制作 |
-| [9.19 评估与调试](../../ORAFO-完全重构开发命令.md#919-评估与调试成为产品的一部分) | 第 2.6—2.7、7.1—7.3 节来源调试与四层评测 | AI02、AI04、AI16；定位选择/编译/制作/应用失误 |
-| [13.1 Prompt](../../ORAFO-完全重构开发命令.md#131-prompt-一等资源) | 第 2 章专业控制、变量引用、编译、发布与实验 | AI01—AI03；硬保护不被默认值或模型切换吞掉 |
-| [13.6 记忆](../../ORAFO-完全重构开发命令.md#136-记忆与项目知识) | 第 5 章权威、检索、纠正、压缩与删除传播 | AI10—AI12；停用/删除后新请求不再引用旧内容 |
-| [13.7 作者工作台](../../ORAFO-完全重构开发命令.md#137-prompt-与-skill-的作者工作台) | 第 4 章自然语言创建、提炼、编辑、组织、发布、manifest 与调用记录 | AI07—AI09；依赖、权限、升级与输入适配可验证 |
-| [13.8 联动验收](../../ORAFO-完全重构开发命令.md#138-promptagentskill-与记忆的验收关系) | 第 8—10 章两个运行示例与 AI01—AI17 | 与主规格 SYS 场景交叉关联，采用真实输入、产物和应用后版本 |
-| [17.5 可操作 API](../../ORAFO-完全重构开发命令.md#175-六大系统的可操作-api-与外部-agent-接续) | 第 1.3、2.5、3.3、4.5、5.3 节命令族与第 6.7 节外部能力 | 同一身份/范围下外部调用与 UI 产生相同领域行为，实际命令命名以公共 contracts 为准 |
+| [4.8 共同事实](../../../ORAFO-完全重构开发命令.md#48-六大系统之间必须保存的共同事实) | 第 1 章对象/冻结点、第 2.4 节 InputBundle 编译 | AI01、AI05、AI15；同一输入在 UI/Skill/Agent/API 中引用相同 bundle 与作品版本 |
+| [4.9 系列与上下文边界](../../../ORAFO-完全重构开发命令.md#49-系列项目会话与上下文的边界) | 第 5.1、5.5、5.6 节正史、时点、系列隔离与压缩限制 | AI10、AI12；不同剧情时点不串，缺失出处不补造 |
+| [7.5 六系统协作协议](../../../ORAFO-完全重构开发命令.md#75-画布promptagentskill记忆和-harness-的协作协议) | 第 1 章交接事实、第 2.4/6.4 节编译与工具结果、第 8—9 章运行示例 | AI01、AI09、AI15、AI16；候选、采纳和应用各自有证据 |
+| [8.1 AgentDefinition](../../../ORAFO-完全重构开发命令.md#81-agentdefinition) | 第 3.1—3.3 节定义、处理选择与交付 schema | AI04；不适用任务拒绝，子任务错误输出不被当完成 |
+| [8.6 团队协作](../../../ORAFO-完全重构开发命令.md#86-团队协作必须体现在产物与决定上)、[8.7 交接包](../../../ORAFO-完全重构开发命令.md#87-工作上下文与交接包) | 第 3.4—3.6 节决定权、中途输入、接管与交回 | AI05、AI06；过期决定不推进新计划，人工版本被保留 |
+| [9.16 状态与控制面](../../../ORAFO-完全重构开发命令.md#916-可观察的执行状态与控制面) | 第 6.1—6.4 节状态权威、转换、Step 与工具协议 | AI13、AI14；命令接纳与生效可分别查询 |
+| [9.17 资源与预算](../../../ORAFO-完全重构开发命令.md#917-资源上下文与循环预算) | 第 6.5 节资源许可、等待和数量影响 | AI13；正常排队可续行，用户暂停不会被资源到达取消 |
+| [9.18 回放与恢复](../../../ORAFO-完全重构开发命令.md#918-回放重试分支与演化) | 第 6.6 节恢复动作表与 RecoveryReport | AI14、AI15；未知结果不重发，候选接管失败不重新制作 |
+| [9.19 评估与调试](../../../ORAFO-完全重构开发命令.md#919-评估与调试成为产品的一部分) | 第 2.6—2.7、7.1—7.3 节来源调试与四层评测 | AI02、AI04、AI16；定位选择/编译/制作/应用失误 |
+| [13.1 Prompt](../../../ORAFO-完全重构开发命令.md#131-prompt-一等资源) | 第 2 章专业控制、变量引用、编译、发布与实验 | AI01—AI03；硬保护不被默认值或模型切换吞掉 |
+| [13.6 记忆](../../../ORAFO-完全重构开发命令.md#136-记忆与项目知识) | 第 5 章权威、检索、纠正、压缩与删除传播 | AI10—AI12；停用/删除后新请求不再引用旧内容 |
+| [13.7 作者工作台](../../../ORAFO-完全重构开发命令.md#137-prompt-与-skill-的作者工作台) | 第 4 章自然语言创建、提炼、编辑、组织、发布、manifest 与调用记录 | AI07—AI09；依赖、权限、升级与输入适配可验证 |
+| [13.8 联动验收](../../../ORAFO-完全重构开发命令.md#138-promptagentskill-与记忆的验收关系) | 第 8—10 章两个运行示例与 AI01—AI17 | 与主规格 SYS 场景交叉关联，采用真实输入、产物和应用后版本 |
+| [17.5 可操作 API](../../../ORAFO-完全重构开发命令.md#175-六大系统的可操作-api-与外部-agent-接续) | 第 1.3、2.5、3.3、4.5、5.3 节命令族与第 6.7 节外部能力 | 同一身份/范围下外部调用与 UI 产生相同领域行为，实际命令命名以公共 contracts 为准 |
 
 主规格第 13.4 节的全部必做制作 Skill 使用这些共同契约。本文件的播客 manifest 只提供完整示例，不缩减制作目录；AI 验收项用于逐条定位本细则义务，不替代主规格 SYS、PF 和产品旅程验收。
 
@@ -767,16 +769,16 @@ revision.request 从该选择创建 RevisionPackage rp-18，固定 5 个 Shot、
 
 | 参考文件 | 对本文的具体启发 | 不直接照搬 |
 |---|---|---|
-| [Claude Code 插件目录](../../claude-code/plugins/README.md) | Agent、Skill、命令、hook、MCP 分别承担扩展角色 | 不声称包含可移植的 Claude Code 核心循环 |
-| [Agent 定义示例](../../claude-code/plugins/plugin-dev/skills/agent-development/SKILL.md) | 触发示例、职责、工具与输出格式 | 固定模型名与编码任务角色 |
-| [Skill 开发说明](../../claude-code/plugins/plugin-dev/skills/skill-development/SKILL.md) | 元数据/方法正文/按需资源三级加载 | 用 SKILL.md 散文替代结构化权限和执行协议 |
-| [Feature Development 示例](../../claude-code/plugins/feature-dev/README.md) | 探索、设计、实现与独立检查的明确输出 | 每个创作操作都经过完整多阶段流程 |
-| [系统 Prompt 组装](../../deepseek-harness/packages/core/system-prompt/README.zh.md) | 段、变量、工具 schema 统一组装，未解析变量明确失败 | 直接采用其身份文字、顺序数字或运行时配置 |
-| [Skill 目录与加载](../../deepseek-harness/docs/subsystems/skills.zh.md) | 目录与正文分离、人/模型调用分别控制、发现不完整需明示 | 将加载顺序作为 ORAFO 版本或业务身份 |
-| [Subagent 能力](../../deepseek-harness/docs/subsystems/subagent.zh.md) | 启动前能力协商、可继续与一次性子任务分开 | 接受后静默忽略不支持能力 |
-| [Agent Team 数据](../../deepseek-harness/docs/subsystems/agent-team.zh.md) | 持久消息确认、任务修订、可回放协作关系 | 将提示性的写范围称为数据库锁 |
-| [Agent 生命周期](../../deepseek-harness/docs/agent-lifecycle.zh.md) | 模型输入准入、Attempt 与消息结算、持久/实时事件区分 | 用实时流作为已完成业务事实 |
-| [会话压缩](../../deepseek-harness/packages/compaction/compaction-basic/README.zh.md) | 先裁剪大结果、路由相关预算、压缩进展检查 | 直接套固定比例并假定能缩减所有输入 |
-| [持久检查点](../../deepseek-harness/packages/session/session-checkpoint-policy/README.zh.md) | 副作用前检查点、中断调用未知结果 | 崩溃后自动重发无法确认的外部制作 |
-| [后台任务](../../deepseek-harness/packages/jobs/jobs/README.zh.md) | 后台任务的所有者、收集与取消 | 进程内 Job 的生命周期当生产持久执行 |
-| [Worker Thread 工作流](../../deepseek-harness/packages/workflow/workflow-worker-thread/README.zh.md) | 编排隔离与脚本生命周期 | Worker Thread 当不可信脚本安全沙箱 |
+| Claude Code 插件目录（历史来源路径：`../../claude-code/plugins/README.md`） | Agent、Skill、命令、hook、MCP 分别承担扩展角色 | 不声称包含可移植的 Claude Code 核心循环 |
+| Agent 定义示例（历史来源路径：`../../claude-code/plugins/plugin-dev/skills/agent-development/SKILL.md`） | 触发示例、职责、工具与输出格式 | 固定模型名与编码任务角色 |
+| Skill 开发说明（历史来源路径：`../../claude-code/plugins/plugin-dev/skills/skill-development/SKILL.md`） | 元数据/方法正文/按需资源三级加载 | 用 SKILL.md 散文替代结构化权限和执行协议 |
+| Feature Development 示例（历史来源路径：`../../claude-code/plugins/feature-dev/README.md`） | 探索、设计、实现与独立检查的明确输出 | 每个创作操作都经过完整多阶段流程 |
+| 系统 Prompt 组装（历史来源路径：`../../deepseek-harness/packages/core/system-prompt/README.zh.md`） | 段、变量、工具 schema 统一组装，未解析变量明确失败 | 直接采用其身份文字、顺序数字或运行时配置 |
+| Skill 目录与加载（历史来源路径：`../../deepseek-harness/docs/subsystems/skills.zh.md`） | 目录与正文分离、人/模型调用分别控制、发现不完整需明示 | 将加载顺序作为 ORAFO 版本或业务身份 |
+| Subagent 能力（历史来源路径：`../../deepseek-harness/docs/subsystems/subagent.zh.md`） | 启动前能力协商、可继续与一次性子任务分开 | 接受后静默忽略不支持能力 |
+| Agent Team 数据（历史来源路径：`../../deepseek-harness/docs/subsystems/agent-team.zh.md`） | 持久消息确认、任务修订、可回放协作关系 | 将提示性的写范围称为数据库锁 |
+| Agent 生命周期（历史来源路径：`../../deepseek-harness/docs/agent-lifecycle.zh.md`） | 模型输入准入、Attempt 与消息结算、持久/实时事件区分 | 用实时流作为已完成业务事实 |
+| 会话压缩（历史来源路径：`../../deepseek-harness/packages/compaction/compaction-basic/README.zh.md`） | 先裁剪大结果、路由相关预算、压缩进展检查 | 直接套固定比例并假定能缩减所有输入 |
+| 持久检查点（历史来源路径：`../../deepseek-harness/packages/session/session-checkpoint-policy/README.zh.md`） | 副作用前检查点、中断调用未知结果 | 崩溃后自动重发无法确认的外部制作 |
+| 后台任务（历史来源路径：`../../deepseek-harness/packages/jobs/jobs/README.zh.md`） | 后台任务的所有者、收集与取消 | 进程内 Job 的生命周期当生产持久执行 |
+| Worker Thread 工作流（历史来源路径：`../../deepseek-harness/packages/workflow/workflow-worker-thread/README.zh.md`） | 编排隔离与脚本生命周期 | Worker Thread 当不可信脚本安全沙箱 |

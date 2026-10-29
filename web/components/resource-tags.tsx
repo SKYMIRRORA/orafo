@@ -4,8 +4,15 @@ import { useRef } from 'react';
 import type { ResourceTagOption } from '@/lib/orafo/resource-tags';
 import './resource-tags.css';
 
+const tagTones = ['mint', 'lilac', 'sky', 'sand', 'rose', 'leaf'] as const;
+function tagTone(tag: string) {
+  let n = 0;
+  for (const ch of tag) n = (n + ch.charCodeAt(0)) % tagTones.length;
+  return tagTones[n];
+}
+
 export function ResourceTags({ tags }: { tags: readonly string[] }) {
-  return <span className="resource-tags" aria-label="用途标签">{[...new Set(tags)].map(tag => <span className="resource-tag" key={tag}>{tag}</span>)}</span>;
+  return <span className="resource-tags" aria-label="用途标签">{[...new Set(tags)].map(tag => <span className="resource-tag" data-tone={tagTone(tag)} key={tag}>{tag}</span>)}</span>;
 }
 
 export function ResourceTagFilter({ options, selected, onSelect, label = '按用途筛选' }: {

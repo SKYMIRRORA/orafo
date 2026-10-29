@@ -13,7 +13,7 @@ export async function draftProvenanceForManifest(manifest: ConversationDraftMani
   return { classification: 'mixed', sourceRefs: [{ kind: 'conversation_manifest_v1', id: manifest.targetId ?? manifest.kind, revision: digest }] };
 }
 
-export type SyncedDraftServer = InputDraftSnapshot & { refresh: () => Promise<void>; chooseLocal: () => void; chooseRemote: () => void };
+export type SyncedDraftServer = InputDraftSnapshot & { canEdit: boolean; refresh: () => Promise<void>; chooseLocal: () => void; chooseRemote: () => void };
 export type SyncedDraftSnapshot = { snapshot: LocalDraftSnapshot; server: SyncedDraftServer };
 
 /** The existing per-writer store owns editable text and submission receipts.
@@ -57,7 +57,7 @@ export class ConversationDraftSyncBridge {
     const error = this.metadataError || (!canSubmit ? server.error || (conflict ? '本机与服务器各有一份草稿，请明确选择后继续。' : this.metadataPending ? '正在核对草稿来源。' : inputDraftStatusLabel(server.status) || '正在核对当前账号和草稿来源。') : null);
     return {
       snapshot: hidden ? { text: '', saved: false, error, alternatives: [], sourceChanged: false } : { ...local, saved: local.saved && canSubmit, error: local.error || error },
-      server: { ...server, canSubmit: !!canSubmit, ...(conflict ? { status: 'conflict' as const, conflict: server.draft } : {}), refresh: this.refresh, chooseLocal: this.chooseLocal, chooseRemote: this.chooseRemote },
+      server: { ...server, canEdit: !hidden, canSubmit: !!canSubmit, ...(conflict ? { status: 'conflict' as const, conflict: server.draft } : {}), refresh: this.refresh, chooseLocal: this.chooseLocal, chooseRemote: this.chooseRemote },
     };
   }
   private publish() { this.snapshot = this.build(); this.listeners.forEach(listener => listener()); }

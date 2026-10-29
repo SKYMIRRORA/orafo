@@ -50,7 +50,14 @@ describe('Skill 创作内容合同', () => {
    expect(prompt).toBe(`${compileSkillDocument(skill)}\n\n创作需求：${idea}`);
    expect(createProject({title:'Skill合同核查',prompt,kind:skill.kind,style:skill.style,ratio:skill.ratio,remake:skill.remake}).prompt).toBe(prompt);
   }
-  expect(()=>composeSkillPrompt(skills[0],'要求'.repeat(2000))).toThrow('超过 4000');
+  expect(()=>composeSkillPrompt(skills[0],'要求'.repeat(2000))).toThrow('超过 600');
+ });
+
+ it('600 Unicode要求完整保留，超限拒绝而非截断', () => {
+  const skill = skills.find(item => item.id === 'story-short')!;
+  const exact = '🎬'.repeat(599) + '界';
+  expect(composeSkillPrompt(skill, exact)).toBe(`${compileSkillDocument(skill)}\n\n创作需求：${exact}`);
+  expect(() => composeSkillPrompt(skill, exact + '尾')).toThrow('600');
  });
 
  it('保留不同任务的停止条件与事实边界', () => {

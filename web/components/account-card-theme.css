@@ -1,0 +1,36 @@
+/* Inherit the established home palette. Page identity comes from layout. */
+.account-card-surface {
+ --account-surface-page: var(--bg, #0e1011);
+ --account-surface-card: var(--surface, #191d1f);
+ --account-surface-raised: var(--surface-2, #22272a);
+ --account-surface-border: var(--line, #ffffff11);
+ --account-surface-text: var(--text, #f2f5f4);
+ --account-surface-muted: var(--text-2, #ccd2d0);
+ --account-surface-subtle: var(--text-3, #9da7a3);
+ --account-surface-gold: #e4c27a;
+ --account-surface-focus: var(--seal, #aaf5d9);
+ --account-surface-radius: var(--r-lg, 16px);
+ --account-surface-radius-outer: var(--r-xl, 16px);
+ --font-document: var(--font-sans, sans-serif);
+ font-family: var(--font-sans, sans-serif);
+ color: var(--account-surface-text);
+ color-scheme: dark;
+}
+.account-card-surface .account-surface-card {
+ border: 1px solid var(--account-surface-border);
+ border-radius: var(--account-surface-radius);
+ background: var(--account-surface-card);
+}
+.account-card-surface .account-surface-hero {
+ border: 1px solid var(--account-surface-highlight-border, var(--line, #ffffff11));
+ border-radius: var(--account-surface-radius);
+ background: var(--account-surface-highlight, var(--surface, #191d1f));
+}
+.account-card-surface :is(button, a, input, select, textarea, summary):focus-visible {
+ outline: 2px solid var(--account-surface-focus);
+ outline-offset: 3px;
+}
+.account-card-surface :is(input, select, textarea) { color-scheme: dark; }
+@media (max-width:600px) {
+ .account-card-surface { --account-surface-radius: 16px; --account-surface-radius-outer: 16px; }
+}

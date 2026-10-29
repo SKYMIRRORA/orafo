@@ -9,7 +9,7 @@
   "nav.connections": { "label": "查看插件与连接", "project": false },
   "nav.director": { "label": "打开3D导演台", "project": false },
   "nav.messages": { "label": "打开消息中心", "project": false },
-  "open.settings": { "label": "打开个人中心", "project": false },
+  "open.settings": { "label": "打开工作室设置", "project": false },
   "open.personal-settings": { "label": "设置个人智能体", "project": false },
   "open.hooks": { "label": "打开 Hooks 设置", "project": false },
   "open.notifications": { "label": "查看创作动态", "project": false },

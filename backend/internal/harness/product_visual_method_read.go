@@ -61,21 +61,24 @@ type ProductVisualOperationViewV1 struct {
 	RecordedAt  time.Time `json:"recordedAt"`
 }
 type ProductVisualMethodViewV1 struct {
-	SchemaVersion       int                              `json:"schemaVersion"`
-	Kind                string                           `json:"kind"`
-	Scope               SkillInvocationScopeV1           `json:"scope"`
-	Record              data.ProductVisualMethodRecordV1 `json:"record"`
-	State               State                            `json:"state"`
-	Reason              string                           `json:"reason"`
-	Control             string                           `json:"control"`
-	CanAct              bool                             `json:"canAct"`
-	Current             ProductVisualCurrentV1           `json:"current"`
-	ImageOperationsUsed int                              `json:"imageOperationsUsed"`
-	Backgrounds         []ProductVisualBackgroundViewV1  `json:"backgrounds"`
-	Designs             []ProductVisualDesignViewV1      `json:"designs"`
-	Renders             []ProductVisualRenderViewV1      `json:"renders"`
-	Packages            []ProductVisualPackageViewV1     `json:"packages"`
-	Operations          []ProductVisualOperationViewV1   `json:"operations"`
+	SchemaVersion       int                                   `json:"schemaVersion"`
+	Kind                string                                `json:"kind"`
+	Scope               SkillInvocationScopeV1                `json:"scope"`
+	Record              data.ProductVisualMethodRecordV1      `json:"record"`
+	State               State                                 `json:"state"`
+	Reason              string                                `json:"reason"`
+	Control             string                                `json:"control"`
+	CanAct              bool                                  `json:"canAct"`
+	Current             ProductVisualCurrentV1                `json:"current"`
+	ImageOperationsUsed int                                   `json:"imageOperationsUsed"`
+	Backgrounds         []ProductVisualBackgroundViewV1       `json:"backgrounds"`
+	Designs             []ProductVisualDesignViewV1           `json:"designs"`
+	Renders             []ProductVisualRenderViewV1           `json:"renders"`
+	Packages            []ProductVisualPackageViewV1          `json:"packages"`
+	Operations          []ProductVisualOperationViewV1        `json:"operations"`
+	Renderer            ProductVisualRendererReadinessV1      `json:"renderer"`
+	RequiredChecks      []domain.ProductVisualRequiredCheckV1 `json:"requiredChecks"`
+	DesignTemplates     []ProductVisualDesignTemplateV1       `json:"designTemplates"`
 }
 
 func (s *ProductVisualLocal) ProductVisualMethodView(ctx context.Context, scope Scope, id string) (ProductVisualMethodViewV1, error) {
@@ -244,6 +247,10 @@ func (s *ProductVisualLocal) ProductVisualMethodView(ctx context.Context, scope 
 	if len(out.Packages) > 0 {
 		out.CanAct = false
 	}
+	out.Renderer = s.rendererReadiness(ctx)
+	out.CanAct = out.CanAct && out.Renderer.Ready && out.Renderer.ProfileDigest == out.Record.RendererProfileDigest
+	out.RequiredChecks = domain.ProductVisualRequiredChecksV1(out.Record.Source, out.Record.Plan)
+	out.DesignTemplates = productVisualDesignTemplates(out.Record, out.Renderer, out.Designs)
 	rows, e = tx.Query(ctx, `SELECT message_id,kind,state,request_hash,recorded_at FROM product_visual_method_actions WHERE invocation_id=$1 UNION ALL SELECT message_id,'design',state,request_hash,received_at FROM product_visual_method_commands WHERE invocation_id=$1 UNION ALL SELECT message_id,'package.publish',state,request_hash,received_at FROM product_visual_method_package_operations WHERE invocation_id=$1 ORDER BY recorded_at,message_id`, id)
 	if e != nil {
 		return out, e

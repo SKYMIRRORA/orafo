@@ -24,7 +24,7 @@ export class OrafoApiError extends Error {
 }
 
 export type Http = {
-  request<T>(method: Method, path: string, body?: unknown, headers?: Record<string, string>, options?: { keepalive?: boolean }): Promise<T>;
+  request<T>(method: Method, path: string, body?: unknown, headers?: Record<string, string>, options?: { keepalive?: boolean; signal?: AbortSignal; assertCurrent?: () => void }): Promise<T>;
   requestBlob(method: Method, path: string, body?: unknown): Promise<Blob>;
   setCsrf(token: string | null): void;
 };
@@ -57,7 +57,7 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
   const base = options.base ?? "/api/v1";
   const guard = (path: string) => {
     const initial = getSessionScope();
-    const publicAuth=path.startsWith('/auth/')||path==='/invitations/accept'||path.startsWith('/invitations/inspect?');
+    const publicAuth=['/auth/status','/auth/setup','/auth/register','/auth/login','/auth/session','/auth/logout','/auth/methods','/auth/code/request','/auth/code/login'].includes(path)||path==='/invitations/accept'||path.startsWith('/invitations/inspect?');
     const parts=initial.identity?.split(':');
     const principalHeaders:Record<string,string>=options.guardSessionScope&&!publicAuth&&initial.phase==='active'&&parts?.length===2?{'X-ORAFO-Workspace-ID':parts[0],'X-ORAFO-Actor-ID':parts[1]}:{};
     const assertCurrent = () => {
@@ -87,15 +87,18 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
       }
       const response = await fetchAuthenticated(path, doFetch, init, assertCurrent);
       if (!response.ok) {
-        if (response.status === 401) options.onUnauthorized?.();
+        if (!options.guardSessionScope && response.status === 401) options.onUnauthorized?.();
         const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
         const data: unknown = isJson ? await response.json().catch(() => undefined) : undefined;
+        assertCurrent();
+        if (options.guardSessionScope && response.status === 401) options.onUnauthorized?.();
         throw new OrafoApiError(response.status, data === undefined && isJson ? unreadable : errorBody(data, response.status));
       }
       const blob = await response.blob(); assertCurrent(); return blob;
     },
-    async request<T>(method: Method, path: string, body?: unknown, headers: Record<string, string> = {}, extra: { keepalive?: boolean } = {}) {
-      const {assertCurrent,principalHeaders} = guard(path); assertCurrent();
+    async request<T>(method: Method, path: string, body?: unknown, headers: Record<string, string> = {}, extra: { keepalive?: boolean; signal?: AbortSignal; assertCurrent?: () => void } = {}) {
+      const {assertCurrent: scopeCurrent,principalHeaders} = guard(path);
+      const assertCurrent = () => { scopeCurrent(); extra.assertCurrent?.(); extra.signal?.throwIfAborted(); }; assertCurrent();
       try {
         return await send<T>(method, path, body, {...headers,...principalHeaders}, extra, assertCurrent);
       } catch (error) {
@@ -107,10 +110,10 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
   };
   return http;
 
-  async function send<T>(method: Method, path: string, body: unknown, headers: Record<string, string>, extra: { keepalive?: boolean }, assertCurrent: () => void): Promise<T> {
-    assertCurrent();
+  async function send<T>(method: Method, path: string, body: unknown, headers: Record<string, string>, extra: { keepalive?: boolean; signal?: AbortSignal }, assertCurrent: () => void): Promise<T> {
+    assertCurrent(); extra.signal?.throwIfAborted();
     const doFetch = options.fetchImpl ?? fetch;
-    const init: RequestInit = { method, headers: { Accept: "application/json", ...headers }, credentials: "same-origin" };
+    const init: RequestInit = { method, headers: { Accept: "application/json", ...headers }, credentials: "same-origin", signal: extra.signal };
     const h = init.headers as Record<string, string>;
     if (method !== "GET") {
       if (csrf) h["X-CSRF-Token"] = csrf;
@@ -127,7 +130,7 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
     if (response.status === 204) return undefined as T;
     const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
     const data: unknown = isJson ? await response.json().catch(() => undefined) : undefined;
-    assertCurrent();
+    assertCurrent(); extra.signal?.throwIfAborted();
     if (!response.ok) {
       if (response.status === 401) options.onUnauthorized?.();
       throw new OrafoApiError(response.status, data === undefined && isJson ? unreadable : errorBody(data, response.status));
@@ -144,14 +147,19 @@ export function createHttp(options: { base?: string; fetchImpl?: typeof fetch; o
       // A 401 comes from authentication before any business action. Recover only
       // that refusal, once; never replay a write after an ambiguous network error.
       const csrfExpired = response.status === 403 && await response.clone().json().then(body => body?.code === 'csrf_failed').catch(() => false);
-      if ((response.status === 401 || csrfExpired) && !path.startsWith('/auth/') && options.recoverUnauthorized && await options.recoverUnauthorized().catch(() => false)) {
+      assertCurrent();
+      if ((response.status === 401 || csrfExpired) && !path.startsWith('/auth/') && options.recoverUnauthorized) {
+        const recovered = await options.recoverUnauthorized().catch(() => false);
         assertCurrent();
-        if (init.method !== 'GET' && csrf) (init.headers as Record<string, string>)['X-CSRF-Token'] = csrf;
-        response = await doFetch(`${base}${path}`, init);
-        assertCurrent();
+        if (recovered) {
+          if (init.method !== 'GET' && csrf) (init.headers as Record<string, string>)['X-CSRF-Token'] = csrf;
+          response = await doFetch(`${base}${path}`, init);
+          assertCurrent();
+        }
       }
       return response;
     } catch (error) {
+      if (init.signal?.aborted) throw new DOMException("请求已取消", "AbortError");
       if (error instanceof OrafoApiError) throw error;
       throw new OrafoApiError(0, errorBody(null, 0));
     }

@@ -1,0 +1,206 @@
+# R-1018-14 CLI / MCP 工作流接续
+
+## 2026-10-28 统一部署继续中
+
+用户本轮「继续」承接原「部署」「全部做完再结束」，仍沿R-1018-14。唯一共享生命周期、迁移与apply操作方为CLI部署负责人；R16协调后端/专业原稿链，R07提供当前会话围栏窄补，R25在部署验收后串行做新工作室团队两链。新工作树为`codex/cli-platform-deploy-20261028`，从eec2d815独立接续，原共享master与其他任务WIP/index保持。eec原API/worker候选已验证但尚未部署，真实五工序链又暴露总计划预算被单Run上限误拒，R16正窄修；最终bin须绑定修复后源码。
+
+07:23:43Z的新只读一致快照完成：原库354表/17046行、122迁移/head138、3个unknown、7条worker观测和6序列；custom dump 7724605字节，SHA256 `66f07061f78ec2bdd2ea1e24c31fe89369e06f0efc58529292cbb726dd263771`。245份素材107377084字节源前后与副本逐SHA相同。Temporal与visibility各自导出快照，明确跨数据库非原子。私有报告SHA `e88bd3ae0445c16c9a83fa2d8c86a9ed07e652cd353038b776d2da0343e45b5b`；当前只完成备份，owned恢复及139/140迁移预演继续，主库没有迁移、没有新验收账号或模型调用。
+
+原服务实际API/worker仍496ba2d0、122/head138；今日API91604/worker15520在线，父进程已退，不能将旧监督器PID复用当可停对象。Web48500保持原目录；原5ad侧记不是当前全部源码身份，旧682/96发布包废止。监督器v5只对唯一入口的13位Vite时间戳做显式规范化，整份其余HTML仍严格核SHA；72例全过0跳过，尚未启用。新计划须重取当前原生PID出生时间、二进制/Vite/env SHA及完整新迁移目录，禁止启动旧v3/v4计划。
+
+离线CLI/SDK/stdio已核817操作、9工具/57工作流及零网络尝试；Windows292字符长路径实际暴露PowerShell私有权限探测故障，正在最小修复，原红保留。Canvas正式依赖producer/profile与4项真实运行验收正在准备；现有运行器固定Linux Node路径，Linux通过不当Windows主站已具备。完整CLI回归、最终后端bin/窄前端闭包、fresh CAS、共享迁移/至少60秒独立稳定、CLI全局/MCP重新安装与原会话、联系人真实DTO、R16原稿链及R25团队两链仍须实际完成，当前不报部署完成。
+
+私有文件均留工作树外`C:\Users\qianye\.orafo\platform\20261028-cli-mcp-eec2d815`，不提交凭据、原件或数据库。配置沿当前有效A0值，显式关闭自动迁移和后台循环、清空自动套餐授予、固定绝对迁移路径；Go不加载dotenv，保原backend cwd的Council/feature/renderer相对语义。当前开发者白名单与10-23来源值不同，来源待查，保现值、不擅改或声称同一授权。
+
+## 现行源码与后到部署（e1145cec合后复核）
+
+2026-10-27，本轮按主线 `e1145cec05bb8d7a12567eb938a1732eeb78065f` 静态核对：正式OpenAPI为808操作/737路径/2155 schema，CLI共同命令表为57工作流，stdio工具仍9个；目录覆盖不证明当前权限、付费供应商品质或全业务链通过。本轮未重跑下文CLI/PG/UI测试，也未连接或操作共享服务。
+
+本文10-26各阶段“未共享部署、未改用户级宿主配置”均为当时事实；用户10-27随后明确“部署”，实际全局CLI、Codex/Claude用户级stdio及本机API/worker兼容发布已记录在[本机部署结果](#2026-10-27-本机部署结果)。该回执固定后端496ba2d0及CLI616ea，后到原生锁/授权修复与更高测试数字须按[10-27总审查](2026-10-27-integration-review.md)的对应源码另读，不能称当前主线已全部重新安装或复跑。宿主配置保存/实际spawn握手不等于现有宿主会话已热加载；实体另一电脑、真实付费作品品质仍另验。
+
+> 本轮跨机接收现采用后到a5/7cce739e的完整R14进度，保用户“都搞完，不搞完不许结束”及作者/合后证据；3ce第一批与root99ee只是历史起点，不再把持久意图库/领域工作流写成当前未接。来源、最终合成验证及未提交聊天边界见[R09总汇](R-1021-09-requirements-from-other-computer.md)。普通Run仍preview-only，意图含完整作者请求的私有明文，不含已识别认证秘密；不当dataEpoch证明、真实宿主或共享部署。
+
+
+## 10-26适配交付（历史，取代更早首批停点）
+
+本轮CLI/MCP余项与回归已完成，执行源码固定356e0850（含普通merge的主线51f20b1e）。全量目录805操作/737路径/2150schema、57共同工作流、原九stdio工具；持久意图、图片批次、专业媒体、分片上传、Asset/固定导出SHA及有限SSE均已接。Windows372中368PASS/4条件skip，Linux同372中369PASS/3条件skip，两live2PASS/0skip；Windows跳过的2POSIX在Linux真过、两live在独占API/worker真过，Linux的Windows ACL在Windows真过，372个不同CLI用例没有未执行项。合后独占PG后端138PASS/0skip，目录/仓库外offline包/features/home-data/diff全通过。
+
+代码checkpoint590731fd、正常合主线143b8ceb、兼容修复356e0850；以下旧批次数字和未接项按其历史时点保留。10-26该次适配交付剩余边界为真实付费作品品质、实体宿主/物理跨机和共享部署，均非当次本机适配实现或隔离模型测试的通过结论；后续宿主接入与本机部署按10-27独立回执推进。当前包为.local/cli-complete-package/orafo-cli-0.4.0.tgz，22文件/309948字节，已仓库外offline安装和SDK/MCP发现校验。
+
+
+## 任务与分工（首批历史）
+
+- 需求与来源：R-1018-14，同一聊天用户原话「实现 设计 不够全面 深入理解项目后好好设计」。2026-10-26 Asia/Singapore 摘要；不是全文聊天同步。
+- 目标：从已注册 API 覆盖推进到外部 AI 实际可理解、可执行、可核对的任务流程；不把原18日冻结测试扩大为当前源码通过。
+- 系统位置与六项关联：[本轮设计](../design/2026-10-26-cli-mcp-workflows.md)。
+- 工具/工作树：Codex 主代理与三个代码审查/实施子任务；独立 `codex/cli-mcp-redesign-20261026`，基线 `211864ada1bcba59a8936eb841b6970f2b79065f`。
+- 原目录 master 落后且有46项 tracked修改，未拉取覆盖、切分支、提交或启停其服务。现行主仓 GitHub origin；未操作 Gitee。
+- 文件分工：工作流/原回执/分页；MCP与其测试；生成准备模块/测试三组分别修改。公共 adapter、命令定义、说明/台账/生成进度和 Git 由根串行处理。
+- 未授权与未验：不调用付费供应商、不共享部署，不改变账本/报价批准、候选采用、首帧与 unknown 原ID门禁；不改全局 Claude/Codex 配置。
+
+## 首批进展（历史）
+
+本轮设计按当前后端分清普通Run报价预览、图片批次核价准入、专业岗开发者权限和两套MCP。已复现缺Run身份的 succeeded 回执被误报成功，已核任务列表只取首100条；已完成对应修复与共享工作流实施。目录基线803操作/735路径/2126schema仅代表可发现契约。
+
+## 首批验证（历史）
+
+| 项目 | 范围 | 结果 |
+| --- | --- | --- |
+| 最新主线与原目录差异 | GitHub fetch / 当前现场只读 | 已核；独立树建立，原现场保留 |
+| 依赖 | 新树CLI workspace独立安装 | 首次完整安装ECONNRESET、离线缺缓存均保留；有界在线重试成功，未改锁文件；未安装/验证完整Web依赖 |
+| 适配层与故障负例 | `npm.cmd run test:cli` | 250项：246 PASS/0FAIL/4原条件SKIP（2 POSIX、2 live opt-in）；不沿用历史通过替换本轮skip |
+| 规范、独立打包、进度与数据留家 | catalog/package/features/data-home/whitespace | 六命令最终全0，42个代码/测试/生成物输入SHA前后稳定；803操作/735路径/2126schema，0补项/未注册；仓库外offline安装16文件包与9 MCP工具/新SDK exports通过 |
+| 真实Go纯报价与规范 | 精确3个TestBillingQuote，`-count=1 -json` | 3 PASS/0FAIL/0SKIP，无DB/供应商调用；默认600、catalog无价拒绝及单Reference路线保持 |
+| 生成物 | Go contracts、openapi-typescript7.13.0、catalog生成器 | 后端OpenAPI/双TS/离线目录均重新生成；双TS仅BillingQuoteItem语义变化 |
+| 真实付费/共享服务/实体跨宿主 | 本轮未调用/未部署 | 未验 |
+
+## 首批接手建议（历史，余项已完成）
+
+先核本分支/交付提交、当前主线及源码差异，再看本设计与测试。普通Run预览报价不是精确价目批准；本机持久意图与更多领域编排仍是下一批，不能因9个stdio工具或803个操作自动升档。未知沿原 Run/operation，不自动换ID重派。
+
+## 提交与交付
+
+源码/设计/规则/生成进度仅纳入本任务明确路径；evidence、node_modules、私有配置和媒体留本机。首批实现提交 `7ae4541e`；合并最新主线后的源码/规范及验证已完成，任务分支推送回读另见末尾交付回执。主分支与共享部署没有由本任务切换。
+
+## 本轮实际失败与复验
+
+初轮catalog runtime指纹在未改后端业务的基线已过期，整CLI233/1fail/4skip；真实生成器重生，不改指纹断言。普通模型被旧quote enum拒绝、pinned image错误参考计费先红后修，证据在 `.local/cli-redesign-checks/`。SDK预包装client会穿透per-call dryRun经独立复现后改WeakMap展开合并，7专项通过。fixture缺objectIds、fake模型/配置、错误contract错误码等均修为真实合同，不放宽oracle。
+
+离线包检查先因npm metadata/fast-uri3.1.9 tar缺缓存失败；明确从npm registry补缓存后保留offline检查，最后全六项通过。原日志分别保留 `.local/cli-mcp-redesign/verification-1793001926639`、`verification-1793002327531`，最终全绿及源摘要在 `verification-1793002553952`。本机产物和日志不随Git同步，结论保存在本交接。
+
+原目录未覆盖，主线期间另外推进6提交（含EPUB/恢复功能），后续按正常merge保留并重新生成/验证；不能把初轮冻结树结果写成后来整仓已验。未跑完整Web/Go仓回归、实体Claude/Codex宿主或真实收费供应商，未共享部署；本批CLI/MCP适配层与纯报价测试不升级这些边界。
+
+## 合最新主线的最终复验
+
+2026-10-26，普通merge保留主线 `6e1770fd` 的EPUB/原恢复/entity CAS全部源码及双方规则记录；foundation操作目录只覆盖本任务D-BASE-112/113/114，保其他上游条目。生成投影和catalog从合后权威源重生，不用整文件ours/theirs冒验收。最终803操作/735路径/**2129schema**、0补项/未注册；双TS也从同一OpenAPI重生。
+
+最终六命令全退出0：test:cli为250项（246PASS/0FAIL/4原条件skip）、catalog-check、仓库外offline package、features-check、home-data-check、diff-check。42代码/测试/生成输入在整轮前后SHA一致，摘要`696453f325216734eda3f8e1b9d7de7d550563a2af6d6f552854228c6771247b`；原始日志在本机`.local/cli-mcp-redesign/verification-1793003488071`。合后Go三项纯报价/规范也3PASS/0skip，日志`.local/cli-mcp-redesign/go-quote-merged.jsonl`。未重跑上游全部Web/Go业务，不将原项目部署回执归因本任务；原2041脏目录、进程、账本/未知与所有媒体原件保持。
+
+音频菜单ID与上游模型名并非总相同，本准备器只在可唯一等价映射并有价时提供预览，不宣称全部音频菜单已可报价。本机持久意图库、高级领域编排和实体宿主/真实付费质量仍在原边界。
+
+## GitHub交付回执
+
+2026-10-26（Asia/Singapore）：首批实现7ae4541e与合最新主线的实现提交4ead2930b6091bb205f883bb3dcf1b5dee455304已实际推送origin的codex/cli-mcp-redesign-20261026，git ls-remote回读同SHA。该提交含主线6e1770fd并保留双方功能；本次仅推任务分支，未推master、未部署共享主站。后续这条文字回执的提交号按git log读取，不改写已推历史。
+
+原目录2041f1a5及其WIP/本机媒体、依赖、证据未纳入此推送；本任务树tracked/暂存清洁，仅evidence本机产物未跟踪，按数据留家规范不入库。接手工具先读本固定交接、现行R-1018-14与本任务分支，实体Claude/Codex宿主、真实付费、客户端持久意图及高级编排边界不由Git推送解除。
+
+## 10-26继续完成全部工作流余项
+
+用户明确要求「你都搞完好吧 不搞完不许结束」，沿同目标继续。前文“持久意图/高级编排未接”均为首批历史；现已实现私有tasks、图片批次、专业媒体、上传与实际交付、固定render及持续事件读取，不作为未完成设计交回用户。完整命令/输入和副作用见 packages/cli/README.md 与同日系统设计。
+
+新增实现以590731fd checkpoint；普通merge51f20b1e为143b8ceb，保留主线智能体/文档/媒体修复与双方记录。OpenAPI/双TS/catalog/进度从合后真实源重生：805操作/737路径/2150schema、0supplement/未注册。CLI/SDK/stdio共同命令57条，原九工具兼容；HTTP MCP/小拍沿各自原授权协议。
+
+持久意图使用fresh账号/服务/工作室/scope、私有ACL、唯一Run索引、原request SHA与发送前durable marker；进程强杀后只GET原Run，不重置unknown或恢复批准。图片批次同卡2–4图核完整ExpectedQuote；专业prepare记录准备不建Run，原get可接明确admit。上传只resume原文件/原ID的未确认片，下载核真实文件SHA；固定导出版本2–6，字幕2–5，项目导出为当前一致快照。SSE按条数/时间/字节有界、原int64游标不经浮点，协作snapshot不冒历史。
+
+已完成的专项分别为媒体25、真实stdio高级整链11、交付28、SSE27、本机意图与入口26，新增均0skip；数字属于各自用例集合，最终整套不相加冒充更多覆盖。新Go上传kind与SSE合同纯测通过；第一次独占PG后端HTTP49/harness88共137个含子项通过、0skip，容器已按owner删除，日志 `.local/cli-mcp-redesign/domain-go-1793008402550`。合main后会从新源再跑，不能用前轮数字代替。
+
+最终合包第一轮 `.local/cli-mcp-redesign/verification-1793010367663`：372 CLI中367pass/1fail/4原条件skip；其余catalog/offline包/features/home-data/diff均退出0，代码摘要稳定。唯一失败为本轮扩大原workflowBooleanOptions导出破坏旧2项精确兼容，已恢复原export，新registry仍完整；原36工作流复验全绿，继续整套。
+
+同源owned API/worker首轮两live：MCP通过、CLI在签发read token失败（HTTP400），未改断言。真实独占PG/API复现为新账号没有订阅，membership_capacity「这一档不能签发密钥」，不是权限校验可放宽；原始日志与诊断保留，所有自有PID/容器已清理。下一轮仅在owned测试DB以真实capacity测试fixture建立yufeng测试订阅，先保未订阅拒绝负例，再按原201/403/撤销等断言跑两整链；不做真实支付，不改共享账号。
+
+Linux预检首轮因cached Node镜像没有Git而未进入测试，已清理owned容器并补独占派生测试镜像的真实Git运行依赖，最终测试仍network none/read-only root/tmpfs/nonroot且不挂载host目录；环境准备不计产品通过。最终Windows/Linux/两live与合main Go结果、源码SHA和资源清理将在下节补回。
+
+## 最终同源验收与清理
+
+| 验证 | 实际结果 | 本机原始证据 |
+| --- | --- | --- |
+| Windows完整CLI | 372项，368PASS/0FAIL/4条件skip；113.803秒 | .local/cli-mcp-redesign/verification-1793010807427/cli.log |
+| Linux完整CLI | 同372项，369PASS/0FAIL/3条件skip；32.017秒，实际uid/gid1000、Node24.16、Git2.47.3、network none | .local/cli-linux-regression-20261026/24d38a7d-1a9c-445f-86a2-57530a01be0c/cli-linux.tap |
+| 独占API/worker真实CLI与MCP | 原2用例2PASS/0FAIL/0skip，60.081秒；测试只读/写key、原Run、采用、PNG与ZIP导入；3text/3image本地mock含1明确失败，外部供应商0 | .local/cli-redesign-checks/owned-live-20261026-r2/live-tests.log |
+| 独占PG后端同合包 | HTTP50+harness88=138含子项PASS/0FAIL/0skip；批次/准入/撤权/unknown/上传/原HTTP MCP/报价与新增合同 | .local/cli-mcp-redesign/domain-go-1793010602099/summary.json及两JSONL |
+| 契约/外部安装/记录 | catalog、22文件独立offline包、features、home-data、diff全0 | .local/cli-mcp-redesign/verification-1793010807427/summary.json |
+
+60个CLI/相关合同测试/生成输入整轮SHA d1da692387307220b2da7bcdc93cb71e36a5ff8b21fe69ae6cede70d53d213c7 稳定；Linux1036文件逐项复制前后无漂移，闭包SHA 7e56f773b30b2af2c3dedd20ebffd6525ea4180a8e5cde2cd410d08d6aff2daf；live全部Go/SQL/CLI编译前后与测试后SHA c5c8efd82ae5771cf9f322a5fe676a3477fefe639ab8ab002f452fe128dc67af 一致。不同闭包的摘要不互相冒充。未跑完整Web/整仓Go业务，以上范围按原测试身份计数，不将父子和平台重复运行相加。
+
+Windows四skip精确为两POSIX+两live；Linux三skip精确为Windows原生ACL+两live。各条件都已在适用环境真跑，不能把单个系统的skip改成pass；跨环境372个不同CLI用例现均有实际通过。SIGKILL/并发/原子文件测试不宣称物理断电。
+
+最终临时PG、Linux执行容器/派生Git镜像、两live的API/worker/mock与容器均精确核owner和ID后清理，四测试端口为空；五个原共享容器ID/运行/端口一致。旧失败和环境预检日志保留，不覆盖为全程首跑绿。原2041工作树、私有作品/账本和共享部署均保持。最终Git提交推送回读另列，不将源码推送写成部署。
+
+交付包SHA256：7ef5a347ecef6f8b2e22045cbf1478a483a65ce896c8968ef3b0a7a9391c6843。包仅含CLI源码/说明，不含node_modules、凭据、任务意图、数据库、媒体或证据。安装与MCP启动步骤见packages/cli/README.md。
+
+## 最终GitHub实际回读
+
+源码356e08506259502490f2e8c87d23a011b521917a及完整验收记录1336e1f32a2a691d75b75a922a8c995e65f4ff2c已实际普通推送origin/codex/cli-mcp-redesign-20261026，git ls-remote回读精确1336e1f32a2a691d75b75a922a8c995e65f4ff2c。本段随后作为文档回执提交，不改写该验收提交；接手读取任务分支最新HEAD，其历史包含上述同源验证源码与记录。仅交付本任务分支，未推master或部署共享主站；原工作树和私有媒体/凭据/本机证据不夹带。
+
+## 2026-10-27 本机部署前现场
+
+用户本轮明确“部署”，沿原需求推进；不沿用10-26“未共享部署”为停止条件，也不因此发收费模型或自动采用。当前进程actual PID2072/API、37060/worker、43332/Web，父91656；8790返回0.4.0-dev+2041f1a5f3b4.dirty，迁移136，公开OpenAPI685。先保当前复合源码和运行配置，不能拿旧Git树直接覆盖。CLI已以原7ef5a347…摘要tgz离线安装至用户npm全局目录，PATH的orafo/orafo.cmd、版本0.4.0和805操作/57workflow已核；MCP配置与后端兼容核对继续。
+
+## 47575b47 主线之后晚到分支的独立集成
+
+工程审查在已交付主线 `47575b47` 后 fresh fetch 发现任务分支由已合 `3ce5ce62` 前进至 `7cce739e`。最后一提交本身只有回执，但整段另有 `590731fd` 新业务、`143b8ceb` 合主线、`356e0850` SDK兼容修复及 `1336e1f3` 验收记录；不能把这五个提交整体当成纯文档。独立 `codex/engineering-cli-late-20261026` 从47575b47正常合7cce，未拿旧任务整文件替换主线。
+
+新增持久意图、媒体、交付、SSE与共同registry沿原平台协议；独立只读复核确认发送前原ID/请求摘要持久marker、unknown拒重派、媒体原核价/准入、本地文件与分片/原导出SHA、SSE条数/时长/字节和游标、取消及stdio读写边界。未新增费用批准或自动采用，也未发现本轮需修改的确定安全缺陷。
+
+双共同祖先为fb3c3b0c与3ce5ce62，Git虚拟stage1 JSON带内部冲突标记，不能选一个三点基线作覆盖依据。中央记录按真实root/incoming核对；1300条既有bug ID并集保全，root更新过的同ID记录不回退，仅操作D-BASE-112/113/114采用CLI新正文。正式R-1026-01至07各一条且逐字保持47575b47；已交付UI/安全、Zod4/锁文件及专业知识/记忆/返工Go源码保持。业务代码无冲突，生成物从合后Go重建，805操作/737路径/2150schema，真实注册805、补项/未注册0。
+
+本轮合后验证与作者前述跨平台/138PG历史分开：
+
+- 冻结60个CLI/相关合同与生成输入后，Windows完整372项中368 PASS、0 FAIL、4原条件SKIP，72.3秒；全套含本机意图强杀/并发、原ID与丢响应恢复、高级stdio、媒体、交付与有限SSE。输入前后SHA零漂移。
+- 整仓Web类型、Go全包build、3项HTTP纯合同（项目SSE精确游标、实际UploadKinds及原Trace只读合同）通过。无数据库连接；不把编译或纯合同当成本轮PG链。
+- 22文件独立CLI包在仓库外offline安装/运行通过，包含新SDK导出和高级工作流，generationRequests=0；805目录重新生成/检查通过。
+- 首轮完整CLI错误地与catalog重生并行启动，5条测试读到旧bundle失败；保留`cli-merged.log`，未改断言或产品代码。生成完成并固定60输入后的完整同套结果才作为本轮验收。
+
+本机证据只在该工作树 `.local/late-cli/`，关键为 `cli-final.log`、`final-inputs.json`、`input-drift.json`、`go-build.log`、`go-contracts.jsonl`、`offline-package.log`。未启动共享/独立DB服务、worker或商业供应商；旧共享目录与原运行数据保持。此合并提交交还总审查代理继续正常主线交付，本子任务不push。最终远端SHA与CI沿总审查交接及Git回读；实体宿主、共享部署和真实收费品质仍单列未验。
+
+2026-10-27部署前接续：已普通合GitHub2b18ba78为496ba2d0，保已合入本任务与Windows写前私有保护。原包不作最终发布；额外并发预检26中25绿1红，实证原生ACL子进程期间合法锁被释放，ENOENT误归权限失败。仅withLock按新lstat证实体消失/改变才有界重取，坏ACL/owner/单发门保持；新增确定性红绿及8轮双Node、完整28项真绿0skip。原受控文件与安装配置未被用来执行真实生成。
+
+## 2026-10-27 本机部署结果
+
+用户本轮明确“部署”，沿R-1018-14完成本机安装、客户端接入及兼容后台部署。实际后端源码冻结于合GitHub当前主线后的 `496ba2d039b27d57da6fc5bca624f96df356a251`，CLI包含其后的原生锁观察修复 `616ea1e96e16b9f87b4fee6beb229ef224897ec8`。后续文档提交不改变这两个运行源码范围；最终Git交付SHA按本任务分支回读记录。
+
+| 实际部署项 | 验证结果 |
+| --- | --- |
+| 全局CLI | `orafo` / `orafo.cmd` 在用户npm PATH；0.4.0，22个安装文件逐字节等于616ea源码。最终离线包310891字节，SHA256 `1177bfc7d68dcbb44503a56812ef3c9f6df050b9cd1ae8ea1a6047a28c202fc2`，旧7ef包已被替换 |
+| Codex / Claude | 两端用户级 `orafo` 配置已保存，稳定launcher使用绝对Node路径和全局CLI、私有cwd/原session；非orafo配置保持。分别实际spawn握手/ping/9工具/57工作流并exit0，再各做原会话与capabilities共4次GET，认证/工作室有效，22 capabilities/15 available/27 models。当前已开的宿主需重新连接MCP，不冒称热加载 |
+| API / worker | `http://127.0.0.1:8790`，health为 `0.4.0-dev+496ba2d039b2`、dirty=false，ready=200。API二进制SHA `80bba36e37fcf009206cb36e70a5c8c6b6b101eed4ec44be6b443c2e8420acd3`；worker `7951fceb29e11dd534e3f205266471052a1f35776f1d6820ce6895b2aa19cf86` |
+| 在线契约及HTTP MCP | 805操作/737路径/2150 schema，在线OpenAPI与源码规范排序后全文相同，SHA `585af4e95d481d3c71211e2eee543b607667634907f1e4a70b22a38cdb8d7de6`；HTTP MCP initialize/tools-list实际11工具，不执行生成 |
+| 当前页面 | `http://localhost:5173/`，沿原目录Web源码重启，保留并行页面任务的682输入和发布标记，未整包回退。真实Chrome复用原会话，首页200/74可见控件，530次读取，业务写入/生成/被拦请求均0，console/page/network errors均0；截图已实际查看，仅证明本页技术可用 |
+
+持久运行文件在 `C:\Users\qianye\.orafo\platform\20261027-cli-mcp-496ba2d0`，不依赖本任务工作树。原目录只窄补 `scripts/dev.mjs`、`scripts/dev-runtime-controller.mjs` 和本地固定版本配置，原Git index SHA前后相同。API/worker仍以原backend目录作cwd读取已有相对资源，新迁移目录显式固定到归档源码。原 `npm run dev` 现委托固定监督器，不重新编译旧源码；当前监督器43976、entry45760、API57608、worker92724、Web16096，版本2计划SHA `30818fcc89737aa21f529c2253c11539eec6e89b7539f8f7a5b716e59e7ec843`，有界最多2次重启。本次最终运行restartCount=0，原进程均已退出，不能称原43332仍在。
+
+实际共享PG迁移前已持有一致快照：337表/110条迁移账本，custom dump7555201字节、SHA `70dead09a56b0795dac0dba8f64fdd5c03df73cc66cd0c84cdc976f0edc70305`；245份原数据文件107377084字节已逐SHA保全。先独占restore升级并检查337原表原列多重集无丢改，再以旧实际API验证升级库兼容；12项精确待迁移落库后为122条/354表，head=`138_asset_verification_receipts.sql`，不是只按最大编号判断。新旧源码、二进制、备份与本机证据均保存到私有持久目录，5108个冻结发布对象再次逐SHA通过。禁止自动倒回数据库；旧API兼容证据只覆盖升级后尚无新业务写入的时点。
+
+部署前后原Run/Attempt/hold/usage逐项零差异，三个原未知/中断任务的身份、状态和费用记录一致。严格全行检查的红例保留，另逐key核对元数据变化：最终固定02:35UTC快照出现19条超过1日的过期读取快照元数据清理、3条读取快照新增和2条原认证会话续期；个人正文、会话、turn/items/cursor等原表保持。Council一条report在旧程序停止前33秒内按原3秒轮询增加11版，仅document.revision/updatedAt、行revision/updated_at和lease_until变化，正文去这两字段后完全相同，state保持running；不冒称报告终结或新模型输出。新表仅先前已停止worker与本次worker两条观测，旧观测超过60秒有效期，只有新实例fresh ready。逐项复核与原始红例分别保存，不把缺观察或缓存删除说成原正文丢失。
+
+运行使用 `ORAFO_BACKGROUND_JOBS_DISABLED=true`、空的自动会员授予身份；原Council启用/AI设置没有改写，本次自动后台任务暂停。未重派unknown、未结算原hold、未触发真实付费生成、未自动采用，不把技术部署当商业作品品质或另一台电脑验收。
+
+本轮最终CLI完整374项：370 PASS、0 FAIL、4原条件SKIP，374981.9496ms；28项原生意图锁专项零skip、8轮双Node、55项入口controller及35项私有监督器均通过。Linux与真实mock整链使用上文原冻结证据，不冒成本次Linux全重跑。两次冷Go目录超时、首个锁竞态、合成stop-marker、原生配置File.Replace、PG工具探针、首轮切换/页面指纹、浏览器环境预检失败均保留并登记buglog，没有改断言充绿。
+
+首轮切换脚本在旧worker身份变化时拒绝进一步终止；期间观察到已安装入口启动的固定实例，但其Web根HTML不等旧在内存服务的指纹，监督器按原maxRestarts=0安全清理三个owned子进程。旧正文无原件，差异原因未完全归因，不能断言为Vite版本、随机token或BOM。其后四次独立fresh Vite（两种config loader）根HTML均792字节/SHA `d4637310466df9cbbe38c9b2e3ef2aa2f10a273903aa503dd6f672bd830a736f`，当前原源/磁盘Vite指纹稳定；保留v1失败，v2严格固定该已证新字节，未放宽监督器哈希或PID所有权规则。root随后显式隐藏启动当前实例，health、原index、源码/备份及实际PID父链再次验证。
+
+持久验收入口：私有部署目录下 `audit/final-runtime.json`、`audit/browser-smoke/report.json`、`audit/vite-html-proof/proof-summary.json`，CLI安装/契约与各次DB原始检查在本任务 `.local/cli-mcp-deploy-20261027/audit`；客户端配置、备份、回滚及最终只读探针在 `C:\Users\qianye\.orafo\deployments\20261027-orafo-mcp-c2362a81`。这些文件含本机身份或数据，仅留家，不纳入Git。后续共享页面其他任务仍可独立窄更新，不能拿本回执的前端时点覆盖其较新版本。
+
+最终固定02:35UTC全行capture的独立逐key复核实际15项全部PASS，报告为持久目录 `audit/reconciled-fixed-023501.json`；37项差异完整归入12 ledger、2原会话续期、1旧Council轮询、19过期元快照与3新读快照，后两类分两个精确scope且均head=0/TTL900秒，其他原表/正文无漂移。原guard仍保留false结果，补充验收绑定原report/rows及before report/rows/dump的SHA，未修改原断言或宽放某张表。原观测PID71036已退出且超过60秒，新实例绑定92724出生0.804秒、唯一fresh ready。
+
+并行R-1026-05在不启停服务的情况下已窄更新原UI至 `ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27`，682输入/发布标记保持。该正常热更新令active HTML仅在既有 `/app/main.tsx` script src增加单个 `?t=1793068613664`；原808字节SHA `abd3e06df63307987d83db616f3345ecb6d6f7176c267040df2e3de3c468e11b` 与fresh792字节d463分列。验收仅删除这一个13位时间戳后全文字节核回原SHA，真实保留的808/792正例加8个恶意变体9/9 PASS、0skip；freshStrictMatch=false与approvedSingleMainTimestampMatch=true均如实记录。监督器、v2计划与启动时严格fresh pin均未改，也未把其他HTML差异放行。最终全局CLI实际执行runtime capabilities另exit0/stderr0，MCP配置未因验收变化。
+
+2026-10-27 Git交付：包含616ea修复及本次部署验收的 `3fd22aaf36c9238f7bce50bf2f029f11d4ba18cf` 已普通推送 `origin/codex/cli-mcp-redesign-20261026`，`git ls-remote` 回读精确同SHA。本条随后作为文字回执提交，最新任务分支SHA沿Git历史读取，不改变已验源码。02:49UTC最终health再次200、监督器running/restartCount0/heartbeat926ms，原index与严格逐key对账结果仍通过。本任务只推任务分支，未推master、未部署另一机，运行数据/凭据/媒体与证据均未进入Git；API仍为496ba2d0、CLI为616ea源码，不能把此文档提交误认运行二进制版本。
+
+## 2026-10-27 R07 / R25统一窗口
+
+2026-10-27，R-1018-14部署后统一窗口：已只读核实R25与R07的真实人类协调授权；CLI部署负责人保持当前496/122服务组为本次唯一生命周期与apply操作方，R07基于actual ed0b/9a2ba与682源窄整合Gold/专业UI及R25本地计划候选。候选兼容审查与fresh baseline/CAS未通过前不发布、不建业务验收身份；不重用110迁移计划、旧stop/seal或恢复旧库，不清理当前与恢复目录、不回退R05/assistant/WIP/index。当前只交现场和窗口合同，尚未发布新团队候选；原805/CLI/MCP/会话、费用/采用/unknown及三条API后台暂停范围保持，后续业务验收由R25独立新工作室串行完成。
+
+授权依据已实际读取：R25聊天01a1727c-9084-7422-9321-b82a656b71ae的userMessage 01a17b49-00fd-7491-a9fb-991a44066141回复“授权统一协调（推荐）”；R07聊天01a166a5-660a-72d2-b453-ccabc049ebda的userMessage 01a17b4a-1bb8-7492-bfbf-020f1db050fb回复“授权协调并整合”。两方已收到同一现场/版本/15项逐key证据与窗口合同，持久副本为私有stable/audit/coordination-front-window-20261027.md。
+
+当前Web权威tuple为release ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27、currentDigest 9a2ba08396ec760e65a63513fb94a1cae529c7da527fa4e7df46af8ebf2be497，source状态locked=false/sidecarMatches=true；127.0.0.1:5173拒绝不能当停站，实际Vite localhost/IPv6，API127.0.0.1:8790。可用frontend-live-source的只读plan→审明确路径→精确digest apply，不能替换backend/controller/环境；若R07新UI依赖不同后端行为，即使同122/805也必须另审差异，不能直接发UI。
+
+原guard before固定110，仅是历史证据；后续发布/业务验收须另从当前122建fresh一致基线与真实文件subset，正常读缓存/会话及精确worker观测分列。API自动暂停准确为Knowledge.Run/Uploads.RunCleanup/Council svc.Run；HTTP手动入口和general worker/Temporal仍在。现阶段本聊天不再主动做认证/CLI/MCP/业务HTTP，只文件/CIM核对。未发新candidate-ready，未建验收账号或写主库。
+
+2026-10-27，R-1018-14统一窗口范围前进：R07只读专业入口403后，已独立核原本机开发者授权记录SHA7ae5015303461dd68d7706813429a47e7d4a3f107f2184590d8d723fed48a989与精确唯一账号；当前私有env缺原白名单，不能用owner/套餐或Bearer代替。已准备未启用的同bin496/现库122 v3，唯一env字段增量ORAFO_DEVELOPER_USER_IDS（只原批准单ID）、allowedKeys对应增1，BGtrue/自动授予空保持；原env/控制器仍v2、无HTTP/DB/启停。故最终不再仅frontend-only，计划一次窗口同时正规停owned组、窄UI apply及精确env重启，须先候选兼容审查、fresh122备份/原245subset/原index保护，独立稳定至少60秒及原开发者true/普通false后才ready。v3计划SHA b2ec4c0009955d460eb9507ed2925857273a1ca7739b894d82d46cc5ec21040b。
+
+## 后到统一窗口来源（2026-10-27，63195520）
+
+`origin/codex/cli-mcp-redesign-20261026` 的固定提交 `63195520979945d79501ae6c08b24da603b64ba0` 新增本节来源：12个变更路径均为交接、规则、台账或生成文档，没有业务源码增量。本次接收的是下列已推记录，没有重新执行其中的现场或聊天读取。
+
+该来源记载R25原用户回复“授权统一协调（推荐）”（聊天01a1727c-9084-7422-9321-b82a656b71ae，userMessage 01a17b49-00fd-7491-a9fb-991a44066141），R07原用户回复“授权协调并整合”（聊天01a166a5-660a-72d2-b453-ccabc049ebda，userMessage 01a17b4a-1bb8-7492-bfbf-020f1db050fb）。CLI部署负责人负责496/122服务组的唯一生命周期与apply窗口；R07准备兼容专业UI，R25在独立新工作室串行业务验收。授权协调不等于候选已发布。
+
+来源当时核到Web release `ed0b0a0241d8c555d0b3c7feddd9cc589a9a493a295775045d77c70654b85e27`、currentDigest `9a2ba08396ec760e65a63513fb94a1cae529c7da527fa4e7df46af8ebf2be497`、682输入，locked=false/sidecarMatches=true。它是该操作者的时点基线，不覆盖R05后到1d09页面记录；apply前须重新核实际来源、兼容候选和精确digest。来源说明localhost/IPv6的Vite不因127.0.0.1:5173拒绝便算停站，API仍127.0.0.1:8790；不以同122迁移/805操作代替具体后端兼容审查。
+
+窗口保留当前与恢复目录、WIP/index和R05/assistant，不使用旧110迁移计划、旧stop/seal或恢复旧库。后续须以122迁移状态重新备份，并核原245文件subset；Knowledge.Run、Uploads.RunCleanup、Council svc.Run这三个API后台循环暂停，HTTP手动入口及general worker/Temporal仍在。来源当时尚未发布新团队候选、未建验收账号或写主库，之后不再主动做认证/CLI/MCP/业务HTTP。
+
+来源最后记录：R07专业入口403后，作者已核原开发者授权记录SHA `7ae5015303461dd68d7706813429a47e7d4a3f107f2184590d8d723fed48a989`及原唯一账号；当前私有env缺白名单，owner/套餐/Bearer不能代替。已准备但未启用同bin496/现库122的v3，env仅增原批准单ID的`ORAFO_DEVELOPER_USER_IDS`，allowedKeys相应增一，BGtrue和自动授予空保持；原env/控制器仍v2，没有HTTP/DB/启停。拟将精确env重启与窄UI放入同一受控窗口，先核候选兼容、fresh122备份、原245文件及index保护，稳定至少60秒并核原开发者true/普通false后才ready。v3计划SHA `b2ec4c0009955d460eb9507ed2925857273a1ca7739b894d82d46cc5ec21040b`是准备身份，不是实际发布回执；最新Go/Cookie/CLI安全源码的运行升级仍沿当前开发计划独立接续。
+
+2026-10-27，R-1018-14统一切换保护检查点（05:35Z）：真实新122只读before通过，354表/15945行/122迁移及原245文件逐字核验；备份7621097字节/SHA0b4da7ce40410b6d741c3c38b626c63d65cc6461301debae387721c2588b3fd2，报告1e3df257ade0780c19ee9f23bb3fa4b9023a2b5078a75bb99cf561307361d98b。PG18实际63字符restrict nonce误拒绝已修，真实685938字节schema反例与完整43项0失败0跳过；原红例保留。原backend/.env.local额外sandbox SID的读取权限已在备份SDDL、核实际进程同owner后收紧为当前用户/SYSTEM/Admin，内容SHA e6df052不变，此为明确ACL元数据修复，不冒称ACL原样。旧c80监督器03:29Z自主有界重启一次，当前API64248/worker62536/Web33548；旧版丢失根因，原因未知。保留根因的47项Sup3已独立审查并冻结，durable control-v3计划a72bb4f349d552efcf3962bff450df98750ba2c93b5996ae575894af59eed3a0，尚未启用；先前b2ec计划已标废止，不可启动。R07混合页面/备份还原资格/最终fresh基线及切换后至少60秒稳定与双身份验收未完成前不ready，不建业务账号、不恢复旧DB，不发收费模型。
+
+2026-10-27，R-1018-14统一窗口06:07Z检查点：主站仍原v2组43976→64248/62536/33548，未apply/启停或建账号。122备份独立还原已通过354表15945行/122 checksum/6序列；PG18还原4个已知NOT NULL默认名差异先红保留，仅owned clone逐定义核后精确rename，再完整schema owner/ACL正文与全部行重验通过，非首跑raw全同。43项DB guard、42项source guard（实际5独立仓metadata及独审）与47项Sup3分别冻结；source guard当前51661da4，原五仓内部源码字节不冒覆盖，root主源码/682和外部CLI/MCP/index仍逐字核。初次source检查拒未声明独立仓和一次Windows ESM诊断路径错误均未触主站。17秒重还原helper与1601文件私有席位helper已持久化，后者5顶层13子例全过，仅待两个新owner，不授原账号。只读CAS又实拦原ed0基线：当前R05实际5ad26217/current4fb4741/sidecar0d8050，链经1d09/045d共10源（8CSS、knowledge-library/workspace-overview两TSX）；与C唯一重叠knowledge-library须三方重核。C独审另发现help-url.mjs未进正式清单，改TS内联并用干净实际源闭包重构建后重冻；旧6a6a49发布清单和私有准备包不可apply。当前不ready；需新actual全基线、最后源/DB before与还原、统一切换、至少60秒稳定及权限/数据after，然后R25真实两链。

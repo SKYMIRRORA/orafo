@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -25,6 +26,10 @@ func dictateFailure(err error) error {
 		return domain.E("dependency_unavailable", "语音识别没有完成，请再说一次")
 	}
 	switch ge.Code {
+	case "MODEL_DISABLED":
+		return domain.E("capability_unavailable", "该语音输入模型已停用，本次没有发送")
+	case "MODEL_METADATA_UNAVAILABLE":
+		return domain.E("dependency_unavailable", "语音模型启停状态暂时无法确认，本次没有发送")
 	case "PROVIDER_NOT_CONFIGURED":
 		return domain.E("capability_unavailable", "语音输入还没有接上千问。在 backend/.env.local 填写 ORAFO_TTS_* 后重新运行 npm run dev")
 	case "DICTATION_AUDIO_INVALID":
@@ -75,7 +80,12 @@ func (s *Server) dictate(w http.ResponseWriter, r *http.Request) {
 		operationID = domain.ID()
 	}
 	if s.Store != nil {
-		quote, quoteErr := pricelist.QuoteCall(pricelist.Call{Modality: "dictation", Model: s.dictationGateway().Dictation.Model})
+		g := s.dictationGateway()
+		if err = s.checkDictationModel(r.Context(), g); err != nil {
+			fail(w, r, dictateFailure(err))
+			return
+		}
+		quote, quoteErr := pricelist.QuoteCall(pricelist.Call{Modality: "dictation", Model: g.Dictation.Model})
 		if quoteErr != nil {
 			fail(w, r, domain.E("price_unavailable", "语音识别还没有公开单价，这次不会发给供应商"))
 			return
@@ -89,7 +99,11 @@ func (s *Server) dictate(w http.ResponseWriter, r *http.Request) {
 			fail(w, r, err)
 			return
 		}
-		text, err := s.dictationGateway().Dictate(r.Context(), gateway.DictationInput{OperationID: operationID, Data: audio})
+		var text string
+		err = s.checkDictationModel(r.Context(), g)
+		if err == nil {
+			text, err = g.Dictate(r.Context(), gateway.DictationInput{OperationID: operationID, Data: audio})
+		}
 		outcome := "settled"
 		if err != nil {
 			outcome = "held"
@@ -113,6 +127,14 @@ func (s *Server) dictate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respond(w, 200, domain.Row{"text": text})
+}
+
+func (s *Server) checkDictationModel(ctx context.Context, g *gateway.Gateway) error {
+	rows, err := s.Store.ModelMetadata(ctx)
+	if err != nil {
+		return &gateway.Error{Code: "MODEL_METADATA_UNAVAILABLE", Message: "语音模型状态暂不可读", Certainty: "not_dispatched"}
+	}
+	return g.WithModelMetadata(rows).CheckNamedModelAdmission("audio.dictate", g.Dictation.Model)
 }
 
 const dictationBodyLimit = 8 << 20

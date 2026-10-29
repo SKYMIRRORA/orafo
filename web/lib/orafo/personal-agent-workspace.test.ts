@@ -5,25 +5,35 @@ import { PersonalAgentRuntimeClient, type PersonalRuntimeSnapshot } from '@/lib/
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
 import { PersonalAgentWorkspace } from '@/components/assistant/personal-agent-workspace';
 
-function page(patch: Partial<PersonalRuntimeSnapshot>) {
+function page(patch: Partial<PersonalRuntimeSnapshot>, member = false) {
   const client = new PersonalAgentRuntimeClient('history-render', { request: async () => ({}) as never }, { storage: null });
   const controller: PersonalAgentRuntimeController = {
     ...client.getSnapshot(), loading: false, ...patch,
     initialize: client.initialize, openConversation: client.openConversation, newConversation: client.newConversation, send: client.send,
     refresh: client.refresh, controlRun: client.controlRun, reviewProposal: client.reviewProposal,
     loadEvents: client.loadEvents, setPolling: client.setPolling,
-    refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
+    searchConversations: client.searchConversations, refreshConversations: client.refreshConversations, loadMoreConversations: client.loadMoreConversations, loadOlderTurns: client.loadOlderTurns,
   };
-  return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [] }));
+  return renderToStaticMarkup(createElement(PersonalAgentWorkspace, { controller, projects: [], ...(member ? { name: '苏言', member: { personaId: 'episode_writer', title: '分集编剧' } } : {}) }));
 }
 
 describe('personal history controls', () => {
-  it('offers explicit GET pagination and accurately describes the loaded-title filter', () => {
+  it('presents member identity and member history without personal-memory controls', () => {
+    const html = page({}, true);
+    expect(html).toContain('苏言的对话工作区');
+    expect(html).toContain('搜索成员对话全文');
+    expect(html).toContain('给苏言的请求');
+    expect(html).toContain('新建成员对话');
+    expect(html).not.toContain('使用个人记忆');
+    expect(html).not.toContain('小拍个人智能体');
+    expect(html).not.toContain('一起把想法做成作品');
+  });
+  it('offers explicit server search and GET pagination without a model action', () => {
     const html = page({ nextConversationsCursor: 'list-page', olderTurnsCursor: 'turn-page' });
     expect(html).toContain('加载更多对话'); expect(html).toContain('查看更早记录');
-    expect(html).toContain('aria-label="筛选已载入的对话标题"');
-    expect(html).toContain('仅筛选已载入的对话标题');
-    expect(html).not.toContain('全文搜索');
+    expect(html).toContain('aria-label="搜索个人对话全文"');
+    expect(html).toContain('搜索本人可读历史的原话和已保存回复');
+    expect(html).not.toContain('仅筛选已载入的对话标题');
   });
 
   it('disables each pagination action while its own page is in flight', () => {
@@ -44,5 +54,7 @@ describe('personal history controls', () => {
     expect(html).toContain('登录后重新读取');
     expect(html).toMatch(/<button[^>]*aria-label="发送给个人智能体"[^>]*disabled=""/);
     expect(html).toContain('aria-label="给个人智能体的请求"');
+    expect(html).toMatch(/type="search" disabled="" aria-label="搜索个人对话全文"/);
+    expect(html).not.toContain('你的对话会保存在这里。');
   });
 });

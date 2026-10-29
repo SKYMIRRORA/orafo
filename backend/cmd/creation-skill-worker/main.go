@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"github.com/jackc/pgx/v5"
 	"log"
 	"os"
 	"os/signal"
@@ -115,9 +116,12 @@ func configuredActivities(store *data.Store, assetStore *assets.Service, g *gate
 		_, err := principal(ctx, workspace, actor, project)
 		return err
 	}
-	a.Repo.LoadBrief = func(ctx context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
+	a.Repo.SetBriefLoader(func(ctx context.Context, scope harness.Scope) (domain.BriefInputSnapshot, error) {
 		return store.ResolveBriefInputs(ctx, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
-	}
+	})
+	a.Repo.SetBriefLoaderTx(func(c context.Context, tx pgx.Tx, scope harness.Scope) (domain.BriefInputSnapshot, error) {
+		return data.ResolveBriefInputsAuthorizedTx(c, tx, data.Principal{WorkspaceID: scope.WorkspaceID, UserID: scope.ActorID}, scope.ProjectID, scope.BranchID, scope.ObjectIDs)
+	})
 	a.Sink = func(ctx context.Context, run harness.Run, op string, file gateway.Artifact) (string, error) {
 		if err := harness.ValidateCreationSkillRun(run); err != nil {
 			return "", err

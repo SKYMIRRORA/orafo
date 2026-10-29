@@ -38,6 +38,8 @@ type productionDomainAdapter interface {
 
 func (a *Activities) productionDomain(kind string) (productionDomainAdapter, error) {
 	switch kind {
+	case CollaborationProfile:
+		return collaborationProductionAdapter{a}, nil
 	case "drama-agents-v1":
 		return dramaProductionAdapter{a}, nil
 	case domain.InterviewMethodProfileV1:

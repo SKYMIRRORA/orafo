@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1026-05",
+    "R-1026-06"
+  ],
+  "refinementDate": "2026-10-27",
+  "reason": "All six pages reuse the established home palette, typography, controls and surfaces; functional layouts remain distinct. Membership highlight stays local.",
+  "sourceCommit": "2041f1a5f3b4b7ee8b3d8c606bda5ed28b358214",
+  "baselineFileCount": 682,
+  "previousLiveRelease": "1d09d812c514d3c99f34499031de48dbbcc5f527964dd2e7f8b11af17d811b91",
+  "liveRelease": "5ad26217ae2578c73c106311cab77dc3ae685c8999990139d08500cdb2442ec3",
+  "patch": "R-1026-05-home-style-unity-20261027.patch",
+  "patchSHA256": "59620c62b4135e0d9bf536e8100dca18920f2b47cc1e19eecb81d07343a7e553",
+  "patchLineEndings": "LF",
+  "patchContext": 0,
+  "directApplyRequires": "--unidiff-zero against exact normalized old sources; actual update uses fresh frontend:live CAS",
+  "compatibility": "CSS only. The old knowledge base is retained and its owned modifier block is revised; all TypeScript, session, permissions, drafts, handlers and model-input gates remain unchanged.",
+  "files": [
+    {
+      "path": "web/components/account-card-theme.css",
+      "oldSHA256": "41fe5612335ec8c866b9589ea751314b5ef391eef6f4740d8129497fdf570b42",
+      "newSHA256": "0d9e38fbd90ef09b84933050df6c3e47afa3d9c64e107167567d6c934c0943ea",
+      "size": 1581
+    },
+    {
+      "path": "web/components/account-center.css",
+      "oldSHA256": "32e552da2c0c40d0a932c3da9e43a40894dc5b695a3b56a28a8581e4d1598fe2",
+      "newSHA256": "ff8d5c6512ebedb1ed22751f41d88423007ec0d269ff0a4633de37c8435b7353",
+      "size": 11999
+    },
+    {
+      "path": "web/components/knowledge-library.css",
+      "oldSHA256": "bb3f3396261026b1dfaa53c75309b9144393c183cf45b52eabae623474692b96",
+      "newSHA256": "2ec488134e350269c9c649b8c7b266babeb4a915a7ff96af46c6d9dd02d0d5c8",
+      "size": 29596
+    },
+    {
+      "path": "web/components/legacy-account-pages.css",
+      "oldSHA256": "360f64acbf72ca5433de42f094f5c716716e545a5bde37eda143996414f37443",
+      "newSHA256": "79cd17f31dae477faa0f491435ed299ea5e058630d27787d4e65710cc4924174",
+      "size": 9374
+    },
+    {
+      "path": "web/components/legacy-help-center.css",
+      "oldSHA256": "9d9c1dd9c23cfbabf170287102031d116e2f08805126393f9e81a0556dce421e",
+      "newSHA256": "a0c69482394864e265d6cc6acea64e7aa1d9e6523c68694b8c26d677c6b50257",
+      "size": 10385
+    },
+    {
+      "path": "web/components/message-reading-polish.css",
+      "oldSHA256": "67cebd6a29aaed21e1b59d4abde9cdb9558cd1f9b4409d6fe9492f89f2af134d",
+      "newSHA256": "ccda752f991a51d99caf91986400f23d16483e007bac1170f2d037d71fdd015a",
+      "size": 13667
+    },
+    {
+      "path": "web/components/storage-space.css",
+      "oldSHA256": "a789f3f8752ed0debc4f18dd08d58864a86c9ddf884283486d4957aab40fcddf",
+      "newSHA256": "ddd1e1939319737e121f59c95406796f5ff02c71b0626e1adcdcbfd04f7b3d5c",
+      "size": 21460
+    },
+    {
+      "path": "web/components/workspace-settings.css",
+      "oldSHA256": "1807677f318e584a5391c39647df742895a28565ef116dac80d778f6fa838683",
+      "newSHA256": "ae2d001574c48e9d48367f7351f14aa9d6f4c3bb949fd6658e6dd90090fd6db0",
+      "size": 9820
+    }
+  ]
+}

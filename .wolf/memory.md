@@ -1,3 +1,5 @@
+2026-10-25，R-1023-04进度前进：用户“继续”，本轮接原方案G4商品视觉领域方法，沿同一商品/原件/确认资料与原安装、专用Production/Design/render/review/package，补普通入口、真实能力提示和原ID恢复；正在独立环境验证两背景、三尺寸、目标返工和实际PNG/ZIP回开。旧跨分集G4已交付，不互相代验；共享部署、收费质量和其他领域方法仍未完成。 固定交接docs/handoffs/R-1023-04-conversation-assets-integration.md，干净任务树安全FF086e2413，原共享目录/运行组保持。
+
 ---
 description: chronological action log per session, consolidated weekly
 ---
@@ -1201,6 +1203,16 @@ description: chronological action log per session, consolidated weekly
 
 | 12:04 | R-1023-02 以后只用GitHub，已改origin fetch/push/default及本仓库统一身份，现行协作入口/变更/模块和细项同步 | docs/handoffs/R-1023-02-github-default.md | 原共享冲突与未提交修改保留；验证与交付见Git历史 | ~1800 |
 
+## Session: 2026-10-21 19:33
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-21 20:24
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
 ## Session: 2026-10-21 22:38
 
 | Time | Action | File(s) | Outcome | ~Tokens |
@@ -1209,12 +1221,16 @@ description: chronological action log per session, consolidated weekly
 
 ## Session: 2026-10-22 17:45
 
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
 | 17:55 | 注册按钮短邀请码被静默禁用，改为可点击并提示原因 | DESKTOP-N1GVQUH web/components/auth-gate.tsx | 444444 不能注册；点击会说明邀请码不完整 | ~8k |
 | 18:16 | R-1022-01 登录会话改为 30 天并在使用时续期 | backend auth.go、server.go、members.go、台账 | 有边界；旧 API 进程未替换 | ~6k |
 | 18:35 | 10.88.0.6 开发 API 换成 30 天会话程序并重启 | backend/.bin/dev/api.exe | 健康检查 alive；库里仍有 8 条未过期会话 | ~3k |
 
 ## Session: 2026-10-22 18:14
 
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
 | 18:20 | R-1022-02 按创作者、所有者、开发者梳理功能可见范围 | docs/design/2026-10-22-功能可见范围.md | 只定规则；侧栏未改，参数台仍全员可见 | ~12k |
 | 19:05 | R-1022-03 注册邀请码改为选填 | auth.go、server.go、auth-gate.tsx | 留空建自己的工作室；10.88.0.6 API 已换，短密码 400 | ~8k |
 
@@ -1250,6 +1266,7 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-23 | 首批G1/G2与Meter等待末门实际双推GitHub master/任务分支bd08f7a33c29a5542d438f0e949577197a188e68并回读同SHA，正常合a145/399保R09/R10/R17，树clean；已授权owner接R04回执，未部署本批 | R-1023-01固定交接、STATUS | 已交付/有边界 | ~500 |
 | 2026-10-23 SGT | R09后台启动前依赖保护与并发交接 | Council/台账/交接 | 用户授权启动与今日23×4000日报；pending AI Claim前5行保护和纯检查通过，R10升级116仍持启停权，根未启停或派发 | ~1300 |
+
 
 | 2026-10-23 SGT | R-1023-08按新授权整合远端 | 621d14ba + 993bbd10；集中记录/交接 | 正常merge保双方，五记录冲突逐段并存；源码验证/提交/普通推送待根回执，不部署/改服务或模型 | ~3500 |
 
@@ -1303,6 +1320,8 @@ description: chronological action log per session, consolidated weekly
 
 ## Session: 2026-10-24 R-1023-08 插件市场继续
 
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
 | 10:56 SGT | 用户插件单调反馈后重做6标识/分类/卡片，并兼容并行帮助新版 | 目录TSX/CSS与固定R08交接 | 类型/27helper/最终Vite14.45秒、四视口实页过；216Web/2441nonWeb与服务保持，tab10插件页待评阅，未生成 | ~18000 |
 | 2026-10-24 | 用户继续；FF4e后核G3a已交，协调G3b唯一owner，本聊天7组只读对抗反馈；实际TS AST复现并修后复核两提案fingerprint通过 | R01固定交接、STATUS；.local独立报告 | 等业务冻结真实验收/无共享启停或收费 | ~2500 |
 
@@ -1316,6 +1335,8 @@ description: chronological action log per session, consolidated weekly
 
 ## Session: 2026-10-24 R-1023-08 插件详情继续
 
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
 | 11:30 SGT | 用户否定单调详情后按Dify市场重做宽版身份/文档/真实配置栏，保原工具抽屉与准备动作 | 目录TSX/CSS、固定R08交接与集中账 | 类型/27helper/Vite9.77秒及桌面/390/320/320短高实核；218Web/2441nonWeb和服务配置保持，tab12详情待评阅，无生成或DB操作，最终Git沿实际回读 | ~19000 |
 
 | 11:29 | R11帮助14篇及双方远程改动已普通推GitHub并回读abc9510d一致 | R11交接 | 本机已开，数据/WIP/运行保留；回执按常规另提交 | ~700 |
@@ -1354,22 +1375,29 @@ description: chronological action log per session, consolidated weekly
 | 15:13 SGT 2026-10-24 | R-1024-01 标签功能a6e34882正常合入7465d8df并推GitHub master/回读一致；已验完整树相同，原脏目录和共享运行保持 | docs/handoffs/R-1024-01-resource-tags.md | 交付有边界，主站未部署；本行随独立文档回执追加 | ~1000 |
 | 15:23 | R-1023-07第二批c3b0bcb1正常保资源标签daa245ba，9ddbe63a已推GitHub任务分支/master并回读同SHA | R07交接/STATUS | 源码真实交付，未部署共享主站；最终文档回执沿历史追加 | ~1000 |
 
+
 | 2026-10-24 R07第三批 | 项目制作记忆原命令/完整检索/实际输入/继承溯源/失效遗忘接真实流程 | Runtime/data/122/Web/固定R07交接 | R5普通页面全链通过；原账本与已采用canonical保留，后续知识/岗位/共享部署待接，最终回归与Git见交接 | ~26000 |
 
 ## Session: 2026-10-24 R08/R-1024-02 Dify详情与本机工具
 
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
 | 15:40 SGT | 用户继续否定详情，实看Tavily并重排市场文档；核官方工具SHA独立接6本机工具 | 目录/LocalTools/utility panel+engine+Worker/QR依赖与两固定交接 | 51专项/类型/最终Vite7.91、6真实执行/复制下载/QR解码及手机短屏通过；PNG下载与list reset实修，230Web保程序配置，无收费或DB操作，tab15待评阅；Git沿实际回读 | ~25000 |
 
 | 15:51 SGT | R08/R02正常合远端标签/导演，校正并行编号并保双方上下文/70路径/813bug | 固定R08/R02交接、目录标签适配与6utility用途 | 8文件66专项/类型/Vite2.94及115/102/767/312投影过；无额外部署或后台操作，Git交付沿实际历史 | ~4500 |
 
 ## Session: 2026-10-24 R17五色订阅静态更新
 
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
 | 2026-10-24 15:54:58 SGT | R17五色彩边/徽记/额度与权益精修已实际更新5173静态资源 | 两billing视觉文件; 原R17交接 | 883保881/8态+原e2e过，232Web/2441nonWeb保全；CUA工具未恢复，未冒称已刷新主站 | ~1000 |
 
 | 2026-10-24 | R11统一43功能帮助直达并保稿；R4 25UI及实际5173核验，原数据/源/进程保全，Git随后正常整合交付 | help-center/function-help/topics/R11 handoff | 有边界、视觉待评阅 | ~6000 |
 
 ## Session: 2026-10-24 R-1024-01 主页面标签发布
 
+| Time | Action | File(s) | Outcome | ~Tokens |
+| --- | --- | --- | --- | --- |
 | 16:11 SGT 2026-10-24 | R-1024-01已实际更新5173，保R5/下载/新套餐颜色；887输入15标签源、原数据/服务/脏Git保持，HTTP资源已核；kernel路径故障令实页目视未验，打开请求queued | docs/handoffs/R-1024-01-resource-tags.md | 有边界、视觉待评阅，Git回读随后 | ~18000 |
 | 16:19 SGT | R01合并fresh4bf9主仓，保R5+配色；完整类型/构建/7文件62项通过，投影115/102/767/312。又只读核最新订阅框2源叠加，15标签源全保/885源同hash、HTTP新入口一致 | 固定R01交接 | 主页面标签持续生效、视觉待用户；无再次部署 | ~4500 |
 | 16:21 SGT | R01任务84997c69正常合远端4bf9为a1c9bbcc并推GitHub master、ls-remote回读同SHA | 固定R01交接 | 功能源码与真实静态发布分开留证；本行为随后文档回执 | ~1000 |
@@ -1390,14 +1418,288 @@ description: chronological action log per session, consolidated weekly
 
 | 2026-10-24T09:19:11.621Z | R11统一帮助及保稿正常合并推GitHub，master回读4648f4e89b2fc5914aaa98a83f07da7b2a4bb4f0一致 | R11交接/STATUS | 完成源码交付；业务门禁与当前页RAM边界保持 | ~1000 |
 
+
 | 2026-10-24 R07第三批合后 | 保双方主线与帮助状态，完整制作记忆链/原ID/遗忘通过真实页面 | 06bc2b10+cb33c604/Runtime/122/Web/固定R07交接 | R9 18.197140000000005秒0error，Go441/Web2991；未部署共享主站，Git与精确清理见实际回执 | ~32000 |
 
 | 2026-10-24 R13方案深化 | 固定源码分清权威/投影/执行，补编译读集与增量返工、五类交付和回开 | R13规格08–10/研究/六账/17细项 | 464设计用例与正文/投影检查通过；仅设计待评阅，Git回读随后 | ~18000 |
 
-| 22:14 UTC | R16第一批个人完整历史分页/原请求GET恢复；十万旧轮真实升级与16组后端、OpenAPI2项、前端118项/专项类型/构建通过 | personal_history/095/个人工作区/R16交接 | 库里有；共享部署/实页与节点日志未做，原费用/采用/unknown保持 | ~history |
+| 2026-10-24T14:59Z | R01开发者智能体真实配置与启停已上本机，2岗4任务边界，不含远端第三批122制作记忆链；PG/HTTP/完整生命周期及主站三宽读取通过，313表保护并精确归因原缓存/心跳；无新模型调用，Git随后回读 | 开发者目录/团队中心/4测试/固定交接 | 有边界，视觉待评阅 | ~14000 |
 
-| 03:28 UTC | R16节点独立完整日志/原话题续聊与旧来源显式导入；受理原子存档/失败恢复/私有边界及终审修复 | node_conversation/096/Workbench/两助手/OpenAPI/节点交接 | 库里有；Node8组/宽回归119s/OpenAPI9组/前端289项/专项类型/Vite2484通过，主台HTTP/手机/真实模型/共享部署未验 | ~node-history |
+| 2026-10-24 | R01真实管理源码正常合入GitHub并回读ec57f1a55a11bc31bd00844cf3541e90c8051ab5，保远端制作记忆/设计/接手文档；主站a020兼容版本保持 | R01交接/STATUS | 已交付，有边界/视觉待评阅 | ~1500 |
 
-| 04:29 UTC | R16全工程缓存重设计与双基线源码集成核查 | cache-architecture/六账/操作目录/交接 | 新增只定规则，20adapter/6政策/9批/30未运行场景结构核；无业务、迁移、模型或部署 | ~cache-architecture |
+| 14:01 | R-1024-01同岗图像/配音/视频真实制作与精确报价/原件恢复，兼容更新主站 | agent_media_*、developer-agent-media、固定R01交接 | 51PG/兼容4/Web44/真实UI/主站202GET通过，Git随后 | ~context |
 
-| 2026-10-24 | R16 core: latest main archive integration, verified cache authority, private CAS drafts and original Run recovery; real PG/HTTP/full UI A-B-A validated; final3068 front tests and build passed, shared deployment excluded | docs/handoffs/R-1021-16-cache-core.md | validated; Git receipt follows | ~60000 |
+| 14:15 | R-1024-01媒体源码57f66ae3/正常merge6107e1f1已推GitHub回读，主组74520已核 | 固定R01交接 | 运行与源码交付完成，随后仅文档回执 | ~context |
+
+| 2026-10-24 America/Los_Angeles | R-1021-09统一32组未完成任务，按c5a4e889与独立回执校准旧缺口 | docs/handoffs/2026-10-24-unfinished-tasks.md及入口/台账 | 生成检查/18链接/数据边界通过，业务五档不变，独立文档分支交付 | ~context |
+
+| 2026-10-24 America/Los_Angeles | R-1021-09用户授权总交接合主线，独立正常merge并补家里固定master入口 | 总交接/home-development-prompt及登记/投影 | features/23链接/986进度不变/双树保护核对通过，实际发布SHA从Git回读 | ~context |
+
+| 15:02 SGT | R-1025-01工具/插件/技能统一创作资源，沿技能深色风格；3022 Web/5 UI/25帮助/类型构建及投影通过，未部署 | creation-resource-hub、page/sidebar、需求与交接 | 独立源码交付，原脏master及运行现场保持 | ~12000 |
+
+| 2026-10-25 SGT | R-1025-01任务d467dbf0与正常merge7ab5cb2a已推GitHub并逐SHA回读一致，源与验收一致 | 固定R01交接/STATUS | clean，未部署，随后仅回执 | ~context |
+
+| 2026-10-25 | R17新轮按用户材质/五档区别/克制重设计，fresh c5a4e889建隔离material分支；核到当前agent-media-production主站与905源、新5PID，保原主目录WIP，旧线框未当认可。 | 原R17交接 | 实施中 |
+
+| 2026-10-25 15:02 SGT | R17新材质框已静态发布，905保903/251Web/3411nonWeb/248旧assets/18前端+3后台provenance与新5进程、原2041 WIP46+25保全；v4八态/原UI20.6秒通过，首轮依赖及1px/旧手机宿主问题证据保留。 | 原R17交接；.local/subscription-material-20261025/deployment-receipt.json | published、真实Chrome待复核 |
+
+| 2026-10-25 | R17真实Chrome刷新核新ELys98jn/DNpJhUld与5独立材质框、20角15gradient引用；current禁购保持。最终只读audit核905源/18metadata/3411nonWeb/248资源与原5PID/2041现场不变，候选图和实际截图分开留证。 | 原R17交接 | live verified、视觉待用户 |
+
+| 16:05 | R-1023-04原方案G4商品视觉普通整链完成：同Asset/原资料→两背景目标返工→三PNG人审/ZIP回开，原ID恢复；隔离页面2/前端3110/所选Go最终118通过，精确停止自有环境 | 固定R04交接、product-visual及123 | 有边界，待Git回读，未共享部署/商业质量 | ~1600 |
+
+| 2026-10-25 | R17用户要求回之前版上做特色/设计感；从ae4f8d22独立identity分支，按轻框假设继续并询问，旧Material未当认可 | 原R17交接/会员两源 | 实施中、QA及发布待验 |
+
+| 2026-10-25 15:28 SGT | R17单一主印记/四细刻角/裸积分轻框v2已真实发布253Web/3411nonWeb；905保903、8态/原UI通过，19旧provenance与250assets/5PID/共享WIP保持 | 原R17交接/Identity provenance | 已发布，真实Chrome待复核、视觉待用户 |
+
+| 2026-10-25 | R17实际Chrome刷新核新资源、5个48px单一印记/4细刻角/透明积分与原禁购，已看上下实图并回顶；最终audit保持19旧metadata/3411nonWeb/250资源及原5PID/共享WIP | 原R17交接/真实主站 | live verified，视觉待用户，Git随后 |
+
+| 15:33 SGT | R-1025-01按用户反馈恢复技能紧凑顶栏，首卡368→134；修搜索语义/手机互盖 | Hub/page/目录、固定交接 | type/build、6UI及25帮助通过；未部署、视觉待评阅 | ~context |
+
+| 2026-10-25 | R17异步回答明确选更早Codex简洁彩边，根映射1d540回彩边/小标记/浅积分/权益chips精修；905保903及原运行，QA与实际静态发布完成 | 原R17交接/CodexColor provenance | 已发布，真实Chrome待核、视觉待用户 |
+
+| 2026-10-25 | R17用户所选Codex简洁彩边真实Chrome核新资源/5小印记/48×2色签/浅积分/权益chips与原禁购，已看上下实图并回顶；20旧provenance/3411nonWeb/252assets及原5PID/WIP保持 | 原R17交接 | live verified，视觉待用户，Git随后 |
+
+| 16:00 | R-1025-01按“更新”将紧凑创作资源页发布本机；905仅七路径成907保900，候选六组及真实Chrome三类/搜索清除通过，旧资源/metadata/进程/WIP保持 | docs/handoffs/R-1025-01-creation-resources.md | 已本机上线，视觉待用户，Git按正常交付历史 | ~2000 |
+| 17:08 | R-1025-02草稿持久恢复完成本机发布/真实刷新关页回开与原tab数据保全；task a437推回读、合并5d5a检查及21UI过，最终文档/master回执接续 | editor-draft/large/project-sync、创作页面、R02交接 | main20+help25/2875+3、Git3269+3/21UI通过；同浏览器边界 | ~未计数 |
+
+| 16:39–16:51 | R07 knowledge fixed original source permission/preview/runtime/usage/withdrawal; preserve professional/media/product/resource updates | data,harness,httpapi,web,124 migration | R4 actual pass; selected Go925/Web3145; implementation b3c087692e1036de8c6d420544a0781825ee3b20 on GitHub task/master both read back; this wave not shared-deployed | ~28000 |
+
+| 20:20 | R07按用户“部署完”完成本机兼容主站切换、105迁移/319表、同候选R3真实输入和主站三宽/普通403；旧帮助窄修上线，原费用/身份保持，GET及周期元数据逐项归因 | docs/handoffs/R-1023-07-creative-team-center.md | 已部署；商业质量和知识到媒体待验/待接；Git回执沿后续历史 | ~24000 |
+
+| 17:20 SGT | R-1025-02首次master源码交付98ec220b8d0753ebd24b5ceb7f703d68d559923d普通推送并ls-remote同SHA回读；保cc599知识/124与资源/商品，原主站929草稿窄发布不变 | 独立integration、R02固定交接/STATUS | Web3304+3原skip/类型/Studio/2652构建/最终21UI与830输入保全通过；新增知识/商品未部署及局部RAM边界保留，随后仅文档回执 | ~context |
+| 17:27 | R-1025-01工具与连接卡片沿技能132/142胶囊统一，929仅叠2保927，7UI及真实IAB已验并更新本机；守卫保126bytes外部追加、旧资源/进程/WIP保持 | 原R1025交接 | 已本机上线，视觉待用户；Git按随后正常历史 | ~2000 |
+
+| 17:49 | R04原Take→实际剪辑→持久原命令恢复/明确撤销→真实Temporal1080p MP4/固定SRT/普通ZIP回开；保知识124与新持久草稿 | timeline/store/125/固定R04交接 | 隔离UI2、Go22、合后Web3357通过，未共享部署 | ~1200 |
+
+| 2026-10-25 SGT | R-1025-03深入核查人际/智能体协作，补16册统一设计、8细项/20反例和集中记录；三路独审修局部审核污染、原actor、委托末门等 | docs/design/2026-10-23-创作团队系统/16-人与智能体项目协作.md | 只定规则；投影/链接检查通过，无业务或部署；Git见固定交接 | ~12000 |
+
+| 14:13 UTC | R03第二批正常合master301c08f4/准确CI成功，3942Web+101普通App+24三宽ABBA分别实证；第三批独立推进整批图片准入与DOCX纯正文 | R03执行/性能交接；原shared与R12保持 | 代码/部署/质量分列，32未冒称全完 | ~1800 |
+
+| 09:00 | R03第三批：DOCX/保存消息导出/同卡批次/IDB/Tx，4104Web、159App与205Go分别通过；Runtime503合同补齐，主线交付另记 | docs/handoffs/R-1024-03-unfinished-completion.md | isolated evidence, no shared deployment | ~1k |
+
+| 16:09Z | R03第三批dc578852正常合入master、双远端回读、CI40210214555成功；第四批三独立范围继续 | docs/handoffs/R-1024-03-unfinished-completion.md | code delivered, no shared deployment | ~500 |
+
+| 17:55 | R03第四批合前4174Web/192App/142Go PASS及Win1权限skip；新主线发布136需保原字节后顺延候选再验 | docs/handoffs/R-1024-03-unfinished-completion.md | pre-merge evidence, not final deployment | ~1k |
+
+| 02:02 | R-1025-03实际接多人事项/固定审核与单人多任务，整合dc578852、136升级、IDB恢复、帮助和三宽真实UI；184Go/4131Web/CLI169验证后Git交付 | docs/handoffs/R-1025-03-project-collaboration.md | 有边界，原数据/执行保持，未共享部署或商业模型 | ~6000 |
+
+| 02:06 | R-1025-03实现dc365fc8普通atomic推GitHub master与任务分支，完整SHA双回读一致；自有PG/API/Vite均正常停 | docs/handoffs/R-1025-03-project-collaboration.md | 已交付，主站未更新；原2041/46tracked保持 | ~300 |
+
+| 01:17Z | R03第四批合8500后4201Web/195App/248Go PASS与Windows1权限skip，137/138精确旧名兼容；先实际交付再接EPUB | docs/handoffs/R-1024-03-unfinished-completion.md | isolated verified, delivery pending | ~1k |
+
+| 09:48 SGT | R-1026-01临时编号（现R-1026-03）智能体架构咨询，核对公开资料并记录概念层次、工具闭环、上下文/状态/验证/恢复；仅研究不新增实施 | docs/handoffs/R-1026-03-agent-architecture.md | docs only；原共享改动保持，Git另核 | ~1k |
+
+| 10:19 SGT | R-1026-02核查最新智能体源码，完成17/17a/17b设计、6条拟议操作与四批验收；保已有能力、静态风险待验 | docs/handoffs/R-1026-02-agent-harness-design.md | docs only；features/链接通过，Git另核，原共享WIP保持 | ~2k |
+
+| 11:47 | R-1026-02实施六步/来源/原回执恢复、个人补读、事项与固定候选；4271Web、受影响PG及6App场景通过，原4次loopback未增，专用资源停；完整生产/收费/部署未接，任务Git见实际回读 | backend/internal/harness; web; docs/handoffs/R-1026-02-agent-harness-design.md | 有边界，原2041WIP保持 | ~28k |
+
+| 15:20 | R-1026-02补历史对象来源、真实正控及旧fixture合同，最终38顶层/47子例，318.615s，0fail/skip；原Web/6App与CLI证据保持 | personal_context_sources/runtime; 固定交接 | 有边界，待实际Git交付 | ~10k |
+
+| 01:19Z | R03第四批65efd8a2正常main交付/双回读/tree一致，CI40253583089 success；继续EPUB e2ff | docs/handoffs/R-1024-03-unfinished-completion.md | delivered source, no shared deployment | ~600 |
+
+| 06:53Z | R03继续全面优化：第五批4248Web/32App/191Go、source恢复与真entity/board CAS已封；准备Git交付 | docs/handoffs/R-1024-03-unfinished-completion.md | verified candidate, not deployment | ~1k |
+
+| 11:30 | R-1025-03兼容R2主站上线，三计划六本地岗位和三UI/319表旧行/39文件实核，工具未配503保原ID，owned辅助全停 | 固定R03交接、README、六账、helper窄修 | live且有边界，提交回执续填 | ~部署专项 |
+
+| 11:38 | R-1025-03主站真实部署与20路径窄修/验收以f5da0ec4双ref普通atomic推送并完整回读，末次主站200/head136 | 固定R03交接/STATUS | 本轮完成；纯回执沿历史 | ~部署收口 |
+
+| 07:16Z | R03合211864后4250Web/32App/192Go及803合同CLI已核，准备main交付 | docs/handoffs/R-1024-03-unfinished-completion.md | verified latest source, not local deployment | ~600 |
+
+
+| 2026-10-26 SGT | R-1026-04 本机与 qianye@10.88.0.6 已安装同版 landing-page-design/design-to-motion；UTF8/元信息/原始哈希一致 | docs/handoffs/R-1026-04-ai-design-skills-install.md | 文件安装完成，本机后续技能目录已发现；具体设计质量另验 | ~700 |
+
+| 2026-10-26 17:45 SGT | R-1026-05/R06 沿原Vite主站完成21UI与有界精修，sidecar cdadaace回读；4浏览器/10helper/17发布器/8源更新通过，API/worker二进制与PID保留 | 统一交接/CONTRIBUTING | 主页面已更新、视觉待评阅；静态新服务审批拒绝，Git正常集成另核 | ~1800 |
+
+| 08:24 | R09/R03核最新主线与56本机工作树，修0–4预览及隐藏卸载，新增只读同步检查与32组现况 | scripts/git-sync-status.mjs; docs/handoffs/2026-10-26-sync-and-remaining-work.md | 正常合主线028a5bc8/准确CI40292467267成功，原shared/R12保持；第二实体电脑/其余业务条件未冒验 | ~8000 |
+
+| 16:46 SGT | R09文档及时更新规则与台账/工具入口/交接/投影同批同步；精确修来源锚点 | CONTRIBUTING.md; docs/handoffs/R-1021-09-development-collaboration.md | features生成/检查、138链接、data-home通过；原脏目录保留，Git回读按实际交付，第二电脑接收另验 | ~1800 |
+
+| 16:55 | R-1026-02继续，有限计划校验/显式准备与专业文字独审局部返工接原Run/回执；保旧模式和原ID | drama_task_plan.go、drama_professional_review.go、DramaTaskPlanPanel、固定交接 | PG/HTTP/全Web/CLI/7项App验证通过，任务PG已停，任务分支交付、共享未部署 | ~1400 |
+
+| 17:13 SGT | R-1026-01：按用户“建立索引”完成本机原目录/当前工作树和远端ORAFO代码图，三处CLI源码查询及本机MCP查询通过；原WIP保持、数据产物排除，远端额外MCP因SSH中断未运行 | CodeGraph本机索引/原固定交接及需求记录 | 文档检查与正常Git交付见本轮回读 | ~8000 |
+
+| 17:12 SGT | R04/G5清理事故外部保全后恢复并正常合主线，原Run证明到精确usage真实2UI通过；22Go+HTTP1/4325Web，旧unknown及失败保留，自有服务已停；Git待实际交付 | run_trace / RunTraceDialog / Workbench / R04交接 | 有边界，未共享部署 | ~40000 |
+
+| 09:16 | R09/R03先取GitHub后核1223文档路径，恢复遗漏登记并完成manual/host/情绪ABA/剪辑/媒体窄修与工具规则校准 | docs/handoffs/R-1024-03-doc-review-completion.md | 4274Web/33App/21媒体/CLI169+4skip/进度检查通过，主线回执见固定交接，原shared/R12不动 | ~18000 |
+
+| 17:45 SGT | R04/G5合新fca业务正常接续，4339Web/媒体74/trace22/HTTP1与2UI重新通过，3892源/201包0漂移；原unknown保留、自有服务停 | R04交接 / dcd909c5 | 有边界，主线实际push回读待做 | ~5000 |
+
+| 17:39 | R-1026-02按用户“合并更新”正常接main9f9→fcae，保双边/校正R01咨询为R03；仅窄修音频验收oracle及seek步骤 | 集成分支、原R02交接、timeline-audio.spec.ts | Web4373/事项计划12/音频16/媒体6top15sub/14sync/CLI通过，原目录WIP保持，无部署 | ~1000 |
+
+| 09:27 | R03本轮源96123正常合freshffb为fcae9069，主线/集成双ref与准确CI40299414720成功，本机开发树已FF | docs/handoffs/R-1024-03-doc-review-completion.md | 原shared/index/R12保持，第二机业务接收和共享部署未冒验 | ~1500 |
+
+| 17:46 | R-1026-02实际合入并推GitHub master，双ref精确回读7e9b9d72；原task及最新main为祖先 | d0c70152、7e9b9d72、原R02交接 | 普通atomic推送成功，原目录WIP保留、无部署；本行仅交付回执 | ~120 |
+
+| 10:00 | R-1026-07 first audit: exact refs, shared outbound policy, dependency advisory upgrades and source CI; preserve shared/R12 | engineering audit handoff | verified partial; integration ongoing | ~18000 |
+
+| 2026-10-26 SGT | R-1026-04 本机与 qianye@10.88.0.6 已安装同版 landing-page-design/design-to-motion；UTF8/元信息/原始哈希一致 | docs/handoffs/R-1026-04-ai-design-skills-install.md | 文件安装完成，本机后续技能目录已发现；具体设计质量另验 | ~700 |
+
+| 17:12 SGT | R04/G5清理事故外部保全后恢复并正常合主线，原Run证明到精确usage真实2UI通过；22Go+HTTP1/4325Web，旧unknown及失败保留，自有服务已停；Git待实际交付 | run_trace / RunTraceDialog / Workbench / R04交接 | 有边界，未共享部署 | ~40000 |
+
+| 10:10 UTC | R04 isolated professional context merge retains R02 review/rework and typed source deletion | professional Runtime/context, R07 handoff | selected real PG194 pass; root integration pending | ~14000 |
+
+| 18:15:58 SGT | R04/G5业务fb3c3b0c已正常atomic推master与两分支并回读；4438Web/Go22+HTTP1/最新2UI通过，旧超时与unknown保，自有服务停 | R04固定交接 | 有边界，未共享部署 | ~5000 |
+
+| 18:25 | R-1026-04/05/06保latest1d67全部源码与交付记录，主页面cdadaace回读 | 双机技能、21项兼容UI、统一交付与固定交接 | 类型/2771构建/65单测/4UI与831投影完成，90秒初次超时保历史；Git普通push回读待最后收口，无后台部署 | ~160 |
+
+| 2026-10-26 | R07工程全分支审查/安全交互修复/新主线保全与双平台源码CI；最终验证分列 | docs/handoffs/R-1026-07-engineering-audit.md | 本地完成验证，GitHub交付按实际回读 | ~80000 |
+
+| 10-26 late | R07 after47575: inspect five actual CLI commits, normal merge latest7cce, preserve official R01-R07 and current safety/UI/professional, regenerate805 contracts | R-1018-14 fixed handoff; CLI SDK/MCP complete workflows | frozen60 inputs;368pass4oldskip,type/build,3pureGo,22-file offline package pass; original5 catalog-order failures retained; no DB/service/payment | ~14000 |
+
+| 2026-10-26 late | R07保晚到CLI真业务与Windows8.3 CI修复；最终127/368/4477、type/build/目录/offline/audit0 | engineering audit handoff | 正常合后再次通过，原失败/skip与收费部署边界保留 | ~12000 |
+
+| 18:48 | R07主台原片/节奏字幕修改稿各完整播放并逐秒看图，六usage时间已保存、新固定MP4/SRT交付；S4/S5提前露电脑与裁切失败留证 | docs/handoffs/R-1020-07-film-review.md；evidence/knowledge-main-review-20261026 | 创作/听感未过；新5680待答，27原Run及旧held340保持；文档隔离同步 | ~11000 |
+
+| 2026-10-26 final | R07 Windows新文件ACL产品修复后20项CI已过；余两正向夹具显式复制Access和Owner并OS回读 | packages/cli/test/intent-store.test.mjs; engineering audit handoff | 物理红绿及2PASS0SKIP；产品源码不变，新完整CI按精确提交回读；保shared/R12 | ~6000 |
+
+| 2026-10-26T11:49:58.523Z | R09完整接回GitHub已推需求与代码，64refs/235交接，普通推master/任务分支并双回读b790e94d；全组合与最后CLI/锁fixture分层通过 | docs/handoffs/R-1021-09-requirements-from-other-computer.md | Git已交付，原shared/R12与部署/费用/用户品质边界保持 | 未统计 |
+
+| 09:50 | R-1026-05按用户明确所选恢复本机金色卡/旧头像与独立积分存储；其他页面不动 | 两菜单源、受控overlay、原R05交接 | actual2dda3fe3/675源保全、legacy类型/2524构建及canonical类型/2824构建/3UI通过，视觉待评阅，Git实际回读另核 | ~130 |
+
+| 2026-10-27T04:29:47.100Z | R08用户管理实现与PG/HTTP、普通App11及统一候选检查通过，fresh6dbd主线正常合并待核 | docs/handoffs/R-1026-08-user-management.md | 源码交付与部署/视觉分别留证，原shared/R12保持 | 未统计 |
+
+| 10:20 | R-1027-01/R02与R-1026-07：两机ref审计/计划门禁、单行输入条与焦点、Cookie/Go安全、CLI短锁修复；完整历史归档，最终Git/双机接收另回读 | docs/development/README.md;docs/handoffs/2026-10-27-integration-review.md | scoped checks passed, final delivery pending | ~14000 |
+
+| 10:27 | R-1026-05五页卡片源码/兼容交付已做，8不同UI例通过；主站另任务部署后停服 | 原R05交接、account-card-pages overlay | e7e27701/667保留/682未来输入；实页恢复与Git最后回读待收口，无本任务共享启停或业务写 | ~180 |
+
+| 10:40 | R-1026-05五页卡片已主站实核，修帮助窄宿主与存储间距 | 原R05交接、account-card-pages-reading overlay | ed0b0a02/682输入/667保留；真实桌面5页及搜索、960/666px与18px；三宽隔离QA，用户视觉待评阅，Git沿本提交及最终远端回读 | ~180 |
+
+| 10:43 | R-1026-05源码已实际交付GitHub主线 | fa354486a80808475201f5506112e5b41660d43b | 正常atomic推送master与任务分支，双ref回读一致；主站ed0b0a02/源667保持复核通过，回执文档沿后续正常历史 | ~100 |
+
+| 2026-10-27 10:16 SGT | R10 heartbeat只读原客服会话已终结且无回执/工单，原五行hash与10-26相同/held94；delete无效minimax轮询，不当对账完成，不生成/重试/改账/启停；原源码树缺失后从baa932fc恢复独立托管树，仅记录 | docs/handoffs/R-1023-10-creation-skills.md | 原unknown与94保留；证据闸门待外部新材料 | ~5000 |
+
+| 2026-10-27 10:45 SGT | R07重建与gold严格R4完成；新主站被独立platform发布替换，旧计划废止，正在按actual tuple核查整合 | R-1023-07固定交接 | 三份备份/独立恢复与最终完整实链有证据，未冒称本聊天部署 | ~0 |
+
+| 11:26 | R-1026-05六页独立设计与知识库文库索引已本机实核 | 原R05交接、page-identities overlay | 1d09d812/682源/672保留；类型/两构建及6UI20s通过，三宽隔离；两CSS反例保留，主线Git与用户评阅继续分列 | ~140 |
+
+| 11:31 | R-1026-05六页独立设计源码已实际交付 | 0497da2cb94a3c69ed2394148e4ad19ea48deabf | 正常atomic推送主线与任务分支、远端双ref一致；本机1d09版本与10源/672保留实核，文档回执沿正常历史 | ~100 |
+
+| 21:33 | R-1026-09 邮箱/手机默认关闭、管理员独立启停及绑定登录开发和真实隔离整链验收 | contact_auth.go / login-security.tsx / R-1026-09 handoff | 验证通过，待Git交付；真实投递与共享部署另验 | ~22000 |
+
+| 12:29 | 2026-10-27 R-1026-02继续搞完：专业方案→原生修稿/复验/原CAS实际闭环，保fresh6dbd3854合为9b622e9b，合后4503Web/12App及新旧PG/Go/CLI合同通过；PG55861/5331已停，Git回读随原交接 | docs/handoffs/R-1026-02-agent-harness-design.md | 有边界，未共享部署/商业模型 | ~0 |
+
+| 21:48 | R09/R03核代码文档、知识许可/晚响应并合后到普通写作桥 | knowledge-library; docs; plan | 4505Web/19UI/类型构建/Go与契约通过，Git回读另核，原WIP/费用保留 | ~18000 |
+| 2026-10-27 | R08保两次fresh主线正常合包，严格成员/本人key/原ID恢复与首响定位完成，最终4544Web+11App及Go/合同分层通过 | docs/handoffs/R-1026-08-user-management.md | GitHub推送与准确CI待实际回读，未共享部署 | 未统计 |
+
+| 2026-10-27 | R08普通atomic推master/任务分支并精确双回读2fed49e3 | docs/handoffs/R-1026-08-user-management.md | Git源码已交付，准确最终CI待完成，无共享部署 | 未统计 |
+
+| 22:06 | R-1026-09最终主线兼容与验收：成员版本/密码预算/当前主体，保R08用户管理 | auth contact +140 +handoff | 45后端/4558Web/385CLI/17浏览器/7正常整链通过，双关闭，待实际Git回读 | ~30000 |
+| 22:01 | R09完整组合实际Git交付 | master + codex/code-document-alignment-20261026 | bb99b39c43f20de142f752d2aa31133bd9b78ac2双ref回读，CI当时执行中；原两机ACK/部署不代签 | ~500 |
+
+| 22:14 | R-1026-09已实际交付GitHub master并精确回读 | source473b9168 /delivery130b0d48 /R09 handoff | 设计开发验收与源码交付完成，双关闭；共享部署和真实投递另验 | ~3000 |
+
+| 22:45 | R09后到contact只读契约与共享App夹具对齐 | help-test-fixtures; testing; buglog | 精确2GET，原11红绿及邻近同包核对，CLI环境385/4修复 | ~2500 |
+
+| 06:10 | R09/R03现行导读纠错、e189本地工具7Web窄接与技能浮层焦点红绿；本机认证漂移核正 | docs/handoffs/2026-10-26-code-document-alignment.md; local-production; composer-picks | 4628Web/3skip、7App、6composer及类型构建通过；共享/ACK另列，Git/CI按实检 | ~21000 |
+
+| 06:14 | 窄接冻结C535c1a1e，已审2d14合并保e189祖先同树；最后8宿主通过 | docs/handoffs/2026-10-26-code-document-alignment.md; docs/development/plan.json | 745Markdown/6289目标0断链；新D/CI待实读 | ~1500 |
+
+| 06:24 | 合后到1fa保36路径新事实与源码；contact CI先build、R39现行与Office误判纠正 | docs/handoffs/2026-10-26-code-document-alignment.md; workflow; plan | 17contact浏览器+8GoHTTP纯例通过；747Markdown0断链/19任务236审阅，最后Git/CI按真实回读 | ~4500 |
+
+| 06:30 | c88双ref已交；纯文档后到CLI489完整审合并保4bug/新维护边界 | docs/handoffs/2026-10-26-code-document-alignment.md; plan.json | QA c88固定Source quality40461158412；公共源零delta/不造ACK，最终元数据检查按实跑 | ~3500 |
+
+| 16:20 | R-1027-03 整理共享目录并快进 4329fba1，写入代码规范 | docs/design/2026-10-27-代码规范.md; docs/handoffs/R-1027-03-code-standard.md | 旧半成品已备份未盖回；嵌套仓库与证据已忽略；推送按实跑 | ~18000 |
+
+| 16:30 | 按用户要求提交梦绘星图评阅稿和用户价值说明 | docs/design/2026-10-27-somart-brand.md; docs/design/2026-10-24-用户价值与外部收益.md | 本地 R-1024-01 撞号改为 R-1027-04；图标仍待评阅 | ~8000 |
+
+| 16:50 | 修好 #messages 打不开 | web/components/local-utility-workbench.tsx | 卡住的 Vite 已换掉；补回 qrcode@1.5.4；消息中心已打开，收件箱为空 | ~4000 |
+
+| 17:00 | 去掉空白画布「已打开」提示 | web/app/page.tsx | 空白打开不再 toast；新建项目仍提示已创建 | ~2500 |
+
+| 17:12 | R-1027-06 空白画布进来不再显示空草稿「已保存」和「重新读取」 | web/components/canvas/conversation-history.tsx | 11项对话记录测试通过；有未发送文字时仍显示 | ~2000 |
+
+| 17:45 | R-1027-07/08 技能筛选合成一行，节点加号恢复创建并连线 | composer-picks; canvas-node; workbench | 真实页面已核同一行，以及加号选出的音频节点在旁边并有连线 | ~2500 |
+
+| 18:05 | R-1027-09 复核工作树并把遗漏合进主线 | upload_publication.go; 六页 CSS | 配额围栏已摘入；六页样式来自未提交工作树；旧分支和暂存不回灌 | ~8000 |
+
+## Session: 2026-10-27 18:06
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+## Session: 2026-10-27 18:09
+
+| Time | Action | File(s) | Outcome | ~Tokens |
+|------|--------|---------|---------|--------|
+
+| 2026-10-28T03:01:31.465Z | R08首响覆盖/邀请最终到期两实证修复，17App与16top5subPG及统一检查通过；恢复R19待办 | docs/handoffs/R-1026-08-user-management.md | 后到954保留合包、准确CI/Git待收口，无共享部署 | 未统计 |
+
+| 2026-10-28T03:12:04.581Z | R07保954启动合同并修head-only遗漏，真实双红→PG10子/纯证明绿，R08源不漂移 | docs/handoffs/R-1026-07-engineering-audit.md | 正常合789与最终主线/CI待收口，无共享部署 | 未统计 |
+
+| 2026-10-28T03:20:11.740Z | R08/R07三项实证修复普通atomic推主线/分支并精确双回读71460578 | docs/handoffs/R-1026-08-user-management.md | 源码已交付，准确最终CI待完成；无共享部署 | 未统计 |
+
+| 2026-10-28T03:32:08.141Z | 新官方HTML解析漏洞使已推E的后端CI失败，已窄修x/net0.62与必要依赖 | docs/handoffs/R-1026-07-engineering-audit.md | 本地扫描0可达/构建回归过，真实新CI33待跑，旧失败不抹去 | 未统计 |
+
+| 2026-10-28T03:49:46.364Z | F CI失败后补窗口生命周期与PG分段 | docs/handoffs/R-1026-08-user-management.md | 两受控红绿；Linux原失败未自然复现，精确新CI待跑 | 未统计 |
+
+| 2026-10-28T07:00:22.202Z | R08生命周期正式4红2正控到6绿，生产App19双浏览器与整仓回归过 | docs/handoffs/R-1026-08-user-management.md | fresh8517仅文档正常保留，精确新CI待实查，无共享部署 | 未统计 |
+
+| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，同origin IAB新页191条目已实看并保留；首份文档8517已推/双ref回读，用户视觉另列 | ~180 |
+
+| 2026-10-28T07:01:44.407Z | R08源9c49与fresh8517文档正常合包，双方记录/排程保留并重生成投影 | docs/handoffs/R-1026-08-user-management.md | 准确新GitHub主线CI待实查，无共享部署 | 未统计 |
+
+| 2026-10-28T07:06:42.124Z | G主线双ref回读，排程门拒错误交付指针，改指包含source记录的48f | docs/handoffs/R-1026-08-user-management.md | 保source9c49和全部真实验证，最后准确新CI待核，无共享部署 | 未统计 |
+
+| 2026-10-28T07:28:59.415Z | I PG33/Linux19+6实过后联系投递期限门失败，源4ff真红绿修 | docs/handoffs/R-1026-08-user-management.md | 全投递包/关键各100次/Go build过，最终新CI待核，未共享部署 | 未统计 |
+
+| 14:51 | 2026-10-28 R-1026-05主页统一接续：保10-27发布时点，5同包+1help定向及六页Chrome实际核对分列 | 原R05交接、home-unity-resume-drift | 9CSS源码已在main2b121c68；8CSS当前HTTP/actual同，198旧清单漂移另记；5ad仅旧事务metadata，外部API404/plan不冒修，0共享启停，用户视觉与根Git回读分列 | ~180 |
+
+| 2026-10-28T08:20:28.087Z | R-1023-07当前主线会话末门/原ID恢复已窄修，旧682/96废止 | 九runtime/四tests与固定R07交接 | 4654Web/3原skip、17隔离浏览器、类型/build/Studio与双独审通过；CLI主站窗口仍待，0主业务/DB/模型 | 未统计 |
+
+| 09:22 | R09/R03继续：R19普通入口、CI四认证、会话源整合、帮助两产品缺口及现行记录/真实成果C纠错 | docs/handoffs/2026-10-28-code-document-alignment.md; support-feedback; personal-agent-settings; creative-tools | 171Node/385CLI4skip/4670Web3skip+Studio、39App/96专项/8PGHTTP、类型构建通过；共享/ACK另列，准确Git/CI随后 | ~28000 |
+
+| 15:44 | 2026-10-28 R-1026-09登录绑定404恢复接续 | login contacts只读canary、原R09交接 | 运行496缺路由/schema138；工具23/helper13/隔离17通过并保漏构建原失败，工程eca已推任务分支；唯一维护窗口已升级833/head140；两实际canary及本人fresh页面读恢复，持久双false/原行保持，未发真实码或改绑定/配置；9ebc84e7已推master与任务分支并双ref回读，后续回执沿正常Git历史 | ~170 |
+
+| 09:14 UTC | R09 configuration and native synthetic closure; default-off/byte-preserving config, real local TLS14 + normal App7, UI24 and cleanup authority guards | auth-login.env.example; contact-auth-synthetic; login-security | Verified isolated, original shared runtime untouched; delivery receipt follows normal merge | ~24000 |
+
+| 18:05 | R-1028-01 A+B实现/111专项/17PG/真实完整App两Run与原稿恢复已交master f27；用户指定先当前维护，141/v2实际发布待唯一维护方后续窗口 | script-setter; fixed handoff | 有边界，未冒部署 | ~context |
+
+| 02:46 | R09/R03接续：normalmerge f27设定器/登录与e1品牌，R19/帮助保稿及四认证+synthetic门完成，f4D实际推回读；新组合208/385/4810+39App/11fixture及Go通过 | docs/handoffs/2026-10-28-code-document-alignment.md | final CI and physical receipts separate | ~300 |
+
+| 18:42 | R-1028-08 成员工作台、私有角色多轮、工具/范围恢复与子任务撤权整链 | agent-studio/creative-team/member conversations/142 | 4828Web+5严格App+实际3轮6wire及子任务对抗通过，shared另窗 | ~n/a |
+
+| 2026-10-28T09:51:43.475Z | R07实际caller授权尾窗追加三客户端闭环 | 原R07交接/12runtime/5test | 4658Web3原skip、完整类型/build/Studio、61原专项、4独立反例及最终B审通过；主站窗口仍待，旧744不发布 | 未统计 |
+
+| 03:18 | 计划watch捕获另一端新9fb，完整17路径再审正常合；4814Web/4runner/类型/2850构建通过，R02最新9b135候选retain，重新登记C与D | docs/handoffs/2026-10-28-code-document-alignment.md | exact final CI and physical receipts remain independent | ~220 |
+
+| 03:49 | Confirmed manual recovery original-result write race with unsaved document during native lock; narrow fingerprint guard+durable2 App cases,4843Web/213adjacent/type/build passed | web/components/workbench.tsx;docs/handoffs/2026-10-28-code-document-alignment.md | preserve original Run and local text; no real provider/shared writes | ~220 |
+
+| 04:40 | Accepted concurrent member main, fixed owner routing, strengthened member CI and actual3-turn GoHTTP/PG/loopback proof; full208/385/4861 plus7/14/25/2 passed | docs/handoffs/R-1028-08-team-agent-studio.md | correct source C244, future D/CI/receiver/runtime proofs separate | ~260 |
+
+| 2026-10-28T11:44:18.268Z | R-1028-09 latest-source per-page design audit, 64 classified items and 18 tool coverage; preserve original WIP | docs/design/2026-10-28-page-design-audit.md | source/document review only; browser transports timed out, live UI pending | ~180 |
+
+| 2026-10-28T11:48:34.775Z | R-1028-09 C47dfb7b9 -> D1e553c05 atomic GitHub master/task push and exact dual-ref readback; document gates pass | docs/handoffs/R-1028-09-page-design-audit.md | live page review pending due tool timeouts; no product writes or physical receiver ACK | ~120 |
+
+| 2026-10-28T11:17:45.821Z | R07固定主站技术上线与5GET实核 | 原R07交接/live-acceptance-summary | API6d615/HTML严格同；普通false与两403；真实DOM36/8来自CLI；R02/R25业务仍在排窗 | 未统计 |
+
+## 从14f恢复的旧工具记录（非当前部署/验收）
+
+| 18:20 | 首页、项目、灵感广场只留侧栏帮助 | web/app/page.tsx | 顶栏第二个帮助已去掉，三页各剩一个「帮助」，侧栏仍打开当前说明 | ~400 |
+## Session: 2026-10-28 10:01
+## Session: 2026-10-28 10:10
+## Session: 2026-10-28 10:20
+| 10:25 | 空脚本生成改为先选七类，面板盖在脚本卡上 | web/components/canvas/node-prompt.tsx | 分类测试 6 通过；登录画布未打开 | ~8k |
+| 10:30 | R-1027-11 把截图账户写入固定环境并重启原 API/worker | environment-live.json, control-plan v4 | 监督器 running，页面进程保留，健康检查 496ba2d0 | ~12k |
+| 10:50 | R-1028-03 重写开发者中心六页版式 | web/components/developer-center.tsx, developer-center.css | 与首页同一套深色疏朗；智能体浅色紫面板收掉；登录页未点开 | ~6k |
+| 11:00 | 空脚本改成剧本设定器大面板 | web/components/canvas/script-setter.tsx | 左边七类，中间关键词和圆，确认才发送；类型检查通过；登录画布未打开 | ~6k |
+| 11:08 | 按参考图重排剧本设定器 | web/components/canvas/script-setter.tsx | 预设卡、圆画面、六项设定、取消确认；类型检查通过 | ~5k |
+| 11:23 | 设定器画面改成七类摄影剧照 | web/public/script-setter, script-setter-art.tsx | 大圆、卡片和小圆头像用同一张剧照；登录画布未打开 | ~4k |
+| 12:11 | 设定器六项改成有上限的多选标签 | web/lib/orafo/script-setter-brief.ts, script-setter.tsx | 确认仍写一场分镜；登录画布未打开 | ~8k |
+## Session: 2026-10-28 11:51
+## Session: 2026-10-28 14:38
+## Session: 2026-10-28 14:43
+## Session: 2026-10-28 14:43
+## Session: 2026-10-28 15:06
+## Session: 2026-10-28 15:43
+| 15:44 | R-1028-06 上传按文件类型建节点 | web/lib/orafo/canvas-upload.ts, web/components/workbench.tsx, web/components/canvas/canvas-node.tsx | 图片/视频/音频/文本节点；音视频不自动采用 | ~800 |
+## Session: 2026-10-28 17:11
+| 17:20 | R-1028-07 去掉创作空间首页草稿提示 | web/app/page.tsx, web/components/studio-home.tsx | 成功提示隐藏，失败仍提示，草稿仍保存 | ~400 |
+## Session: 2026-10-28 17:35
+## Session: 2026-10-28 17:39
+
+## Session: 2026-10-28 source integration
+
+2026-10-28，R-1021-09/R-1024-03/R-1028-10进度前进：已完整审取688分支四笔60路径，保留作者需求摘要与源码，不把作者方案逐项冒成用户亲口选择。新兑换与账号偏好仍在合包修验：原兑换回执优先、账号范围缓存与版本CAS、全关内置连接表达、未知保存保稿；套餐预约不扣费，自动准备偏好不放开连续派发。W12消息续读与W17键盘闭环同步开发。共享141/142/143、真实收费、用户视觉及另一实体ACK均另验。
+
+| 2026-10-28T16:18:20.166Z | Final source ade1cc67fc5caf70a89ec963ea6df4af4e40774f normally preserves 28ba and 68fd; scoped controls/CAS/original receipts, W12/W17 and bounded original-run diagnostics verified independently. D/E and exact final CI pending actual push/readback; shared lifecycle, visual and physical receiver boundaries retained. | R-1021-09/R-1028-09/R-1028-10 |
+| 03:30 | R-1028-10 内置连接标未启用，知识库与大图失败给重新读取 | web/components/creative-tool-directory.tsx, knowledge-library.tsx, asset-library.tsx | 有边界 | ~4k |
