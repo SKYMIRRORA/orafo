@@ -4,7 +4,15 @@ import { ConversationDraftStatus, type ConversationDraftStatusProps } from '@/co
 import { ArrowUp, Brain, Check, ChevronLeft, Expand, ExternalLink, FileCheck2, History, LoaderCircle, MessageSquare, Pause, Play, Plus, RefreshCw, Square, Workflow, X } from 'lucide-react';
 import { personalImageQuote, personalRunActive, personalRunLabels, personalTurnActive, type PersonalImageProposal, type PersonalRun, type PersonalRuntimeScope, type PersonalTurn } from '@/lib/orafo/personal-agent-runtime';
 import { inspectionEventLabel } from '@/lib/orafo/sandbox-inspection';
-import { assemblePersonalTrajectoryChildren } from '@/lib/orafo/node-trajectory-harness';
+import {
+  assemblePersonalTrajectoryChildren,
+  fetchRunAttempts,
+  fetchRunEvents,
+  mergeTrajectoryEvents,
+  subscribeRunEvents,
+  type TrajectoryAttempt,
+  type TrajectoryRunEvent,
+} from '@/lib/orafo/node-trajectory-harness';
 import { turnMemoryNote } from '@/lib/orafo/personal-archive';
 import { compileWorkSheet } from '@/lib/orafo/work-details';
 import type { PersonalAgentRuntimeController } from '@/lib/orafo/use-personal-agent-runtime';
@@ -119,9 +127,62 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
   taskView: boolean; onOpenProject?: (projectId: string) => void; member?: PersonalAgentWorkspaceProps['member'];
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [attempts, setAttempts] = useState<TrajectoryAttempt[]>([]);
+  const [liveEvents, setLiveEvents] = useState<TrajectoryRunEvent[]>([]);
+  const [liveStatus, setLiveStatus] = useState<'connecting' | 'open' | 'reconnecting' | 'closed' | null>(null);
   const projectId = turn.run.personalAgent?.projectId || turn.run.scope.projectId;
   const projectTitle = projects.find(project => project.id === projectId)?.title || (projectId ? '原项目' : '工作室');
-  const active = personalTurnActive(turn), events = controller.events[turn.run.id] ?? [];
+  const active = personalTurnActive(turn);
+  const storedEvents = controller.events[turn.run.id] ?? [];
+  const events: TrajectoryRunEvent[] = mergeTrajectoryEvents(
+    storedEvents.map(event => ({
+      eventId: event.eventId,
+      eventType: event.eventType,
+      runId: event.runId,
+      seq: event.seq,
+      occurredAt: event.occurredAt,
+      payload: event.payload,
+    })),
+    liveEvents,
+  );
+  const enrichOpen = Boolean(taskView && (detailsOpen || active));
+  useEffect(() => {
+    if (!enrichOpen) return;
+    const runId = turn.run.id;
+    let cancelled = false;
+    void Promise.allSettled([fetchRunAttempts(runId), fetchRunEvents(runId)]).then(([attemptsResult, eventsResult]) => {
+      if (cancelled) return;
+      if (attemptsResult.status === 'fulfilled') setAttempts(attemptsResult.value);
+      if (eventsResult.status === 'fulfilled') {
+        setLiveEvents(prev => mergeTrajectoryEvents(prev, eventsResult.value));
+      }
+      void controller.loadEvents(runId).catch(() => undefined);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enrichOpen, turn.run.id, controller]);
+  useEffect(() => {
+    if (!enrichOpen) {
+      setLiveStatus(null);
+      return;
+    }
+    const runId = turn.run.id;
+    const after = Math.max(
+      0,
+      ...events.map(event => event.seq),
+      ...liveEvents.map(event => event.seq),
+    );
+    return subscribeRunEvents(runId, {
+      after,
+      onStatus: status => setLiveStatus(status),
+      onEvents: batch => {
+        setLiveEvents(prev => mergeTrajectoryEvents(prev, batch));
+        void fetchRunAttempts(runId).then(setAttempts).catch(() => undefined);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- resume cursor from latest known seq at subscribe time
+  }, [enrichOpen, turn.run.id]);
   const delivered = turn.proposals.find(proposal => proposal.deliveryState === 'producing' || proposal.deliveryState === 'unknown' || proposal.deliveryState === 'waiting_approval') ?? turn.proposals.at(-1);
   const statusLabel = delivered ? proposalStatus(delivered) : turn.run.control === 'cancel' && personalRunActive(turn.run) ? '正在停止' : personalRunLabels[turn.run.state] ?? '状态待核对';
   const trajectoryChildren = assemblePersonalTrajectoryChildren({
@@ -130,7 +191,8 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
     state: turn.run.state,
     stateLabel: delivered ? proposalStatus(delivered) : turn.run.control === 'cancel' && personalRunActive(turn.run) ? '正在停止' : personalRunLabels[turn.run.state] ?? '状态待核对',
     reason: turn.run.reason,
-    events: events.map(event => ({ eventId: event.eventId, eventType: event.eventType, runId: event.runId, seq: event.seq, occurredAt: event.occurredAt, payload: event.payload })),
+    attempts,
+    events,
   });
   return <article className={`paw-turn${taskView ? ' is-task' : ''}`} aria-label="智能体请求">
     <div className="paw-turn-meta"><span>{projectTitle}{turn.run.personalAgent?.targetObjectId || turn.run.scope.objectIds?.length ? ' · 指定对象' : ''}</span><time dateTime={turn.createdAt}>{time(turn.createdAt)}</time></div>
@@ -138,6 +200,7 @@ function Turn({ turn, controller, projects, taskView, onOpenProject, member }: {
     {!member && <WorkSheetNote text={turn.text} />}
     <div className="paw-reply">
       <div className="paw-task-status" role={active ? 'status' : undefined}>{active ? <LoaderCircle className="paw-spin" size={14} /> : (delivered?.deliveryState === 'candidate_ready' || !delivered && turn.run.state === 'succeeded') ? <Check size={14} /> : <span className="paw-state-dot" />}<span>{statusLabel}</span>{turn.run.step ? <small>执行步骤 {turn.run.step}</small> : null}</div>
+      {taskView && liveStatus && liveStatus !== 'closed' && <span className="paw-trajectory-live" data-live={liveStatus} aria-label="实时事件流">live {liveStatus}</span>}
       {taskView && trajectoryChildren.length > 0 && <ul className="paw-trajectory-children" aria-label="步骤与工具轨迹">{trajectoryChildren.map(child => <li key={child.key} data-child-kind={child.kind}><strong>{child.title}</strong><span>{child.summary}</span>{child.statusLabel && <em>{child.statusLabel}</em>}{child.error && <em className="is-error">{child.error}</em>}</li>)}</ul>}
       {member && turn.run.personalAgent?.memberDefinitionRef && <p className="paw-subtle">本轮使用配置 v{turn.run.personalAgent.memberDefinitionRef.revision}{turn.run.personalAgent.memberPolicy ? `，最多 ${turn.run.personalAgent.memberPolicy.maxSteps} 步` : ''}。</p>}
       {turn.run.result?.text && <p className="paw-reply-text">{turn.run.result.text}</p>}

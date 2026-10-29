@@ -500,6 +500,7 @@ export function assemblePersonalTrajectoryChildren(input: {
   stateLabel?: string;
   reason?: string;
   events?: readonly TrajectoryRunEvent[] | null;
+  attempts?: readonly TrajectoryAttempt[] | null;
 }): TrajectoryChild[] {
   return assembleTrajectoryChildren({
     turn: {
@@ -510,6 +511,7 @@ export function assemblePersonalTrajectoryChildren(input: {
       reason: input.reason,
     },
     events: input.events,
+    attempts: input.attempts,
   });
 }
 

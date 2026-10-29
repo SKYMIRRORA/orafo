@@ -8,6 +8,7 @@ import {
   parseSseBlocks,
   parseTrajectoryAttempts,
   parseTrajectoryEvents,
+  assemblePersonalTrajectoryChildren,
   type EventDefinition,
 } from './node-trajectory-harness';
 import { buildTrajectoryView } from './node-conversation-views';
@@ -153,6 +154,27 @@ describe('node-trajectory-harness', () => {
     expect(frames).toHaveLength(2);
     expect(eventsFromSseData(frames[0]!.data)[0]?.eventType).toBe('tool.started');
     expect(eventsFromSseData(frames[1]!.data)[0]?.seq).toBe(4);
+  });
+
+  it('assemblePersonalTrajectoryChildren folds attempts like canvas', () => {
+    const attempts = parseTrajectoryAttempts({
+      attempts: [{
+        operationId: 'op-personal-1',
+        runId: 'run-p',
+        step: 1,
+        status: 'succeeded',
+        result: { outcome: 'completed', text: 'ok', toolCalls: [{ id: 't1', name: 'search', status: 'succeeded' }] },
+      }],
+    });
+    const children = assemblePersonalTrajectoryChildren({
+      turnId: 'turn-1',
+      step: 1,
+      state: 'succeeded',
+      stateLabel: '已完成',
+      attempts,
+      events: [{ eventId: 'e1', eventType: 'attempt.completed', seq: 2, runId: 'run-p' }],
+    });
+    expect(children.some(child => child.kind === 'attempt' || child.kind === 'tool')).toBe(true);
   });
 
 });
