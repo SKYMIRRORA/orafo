@@ -26,6 +26,7 @@ import { isLegacyContextTask, type ProjectContextTaskType } from '@/lib/orafo/dr
 import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, professionalWritingResultCitesSources, type ProfessionalArtifactRead, type WritingPlanContext } from '@/lib/orafo/drama-professional';
 import { dramaProfessionalReworkReady, dramaReworkFindingsForTask, dramaReworkFindingsNote } from '@/lib/orafo/drama-rework-findings';
 import { dramaShotReviseBindingMatches, dramaShotReviseCandidateSummary, dramaShotReviseFrozenCandidate, dramaShotReviseInputReadGuidance, dramaShotRevisePrepareNote, dramaShotReviseRequiresDirectorInputRead, dramaShotReviseAdoptEvidenceWarning, dramaShotReviseResultCitesCandidateRead, dramaShotReviseResultEvidenceLists, dramaShotReviseResultEvidenceNote } from '@/lib/orafo/drama-shot-revise';
+import { dramaEpisodeReviseAdoptEvidenceWarning, dramaEpisodeReviseResultCitesWritingPlanRead, dramaEpisodeReviseResultEvidenceLists, dramaEpisodeReviseResultEvidenceNote, dramaEpisodeReviseWritingPlanBound, dramaEpisodeReviseWritingPlanReadGuidance } from '@/lib/orafo/drama-episode-revise';
 import { DramaProfessionalAdoptEvidenceNote, DramaProfessionalWritingPreview } from './drama-professional-writing';
 
 export type DramaReworkPanelProps = {
@@ -73,7 +74,7 @@ export function DramaExecutionSummary({ prepared }: { prepared: DramaPrepared })
     {limits ? <p>上下文最多 {Number(limits.maxContextBytes).toLocaleString()} 字节、{limits.maxContextItems} 项；输入上限 {Number(limits.inputTokenLimit).toLocaleString()} token；工具调用最多 {limits.maxToolCalls} 次。</p> : <p>原回执缺少可核对的上下文与工具限额，请查原任务；不能按当前设置补写。</p>}
     <p className="drama-note">{policy ? "以上取本页原请求与当前生效专业配置的较小上限。核对原稿、岗位版本与实际额度后再明确执行；准备不派发模型。" : "这是原准备回执的固定范围，继续沿原身份核对；没有用新配置替换旧批准。"}费用仍按原文字通道结算。</p>
     {prepared.roleId === "director" && <p className="drama-note">导演只规划文字分镜。人工采用仅保存普通镜头编排；图片、视频、首帧与制作执行仍须各自满足原前置和确认。</p>}
-    {prepared.request.writingPlanContext && <section aria-label="本次已审方案上下文"><h4>专业写作方案与独审来源</h4><p>写作方案 {prepared.request.writingPlanContext.artifactId}<br />完整独审 {prepared.request.writingPlanContext.reviewArtifactId}</p><p className="drama-note">本次另行生成原生正文差异候选。方案与独审均须完成原交接签收和实际读取，后续仍需正文独立复验及人工采用。</p></section>}
+    {prepared.request.writingPlanContext && <section aria-label="本次已审方案上下文"><h4>专业写作方案与独审来源</h4><p>写作方案 {prepared.request.writingPlanContext.artifactId}<br />完整独审 {prepared.request.writingPlanContext.reviewArtifactId}</p><p className="drama-note">本次另行生成原生正文差异候选。方案与独审均须完成原交接签收和实际读取，后续仍需正文独立复验及人工采用。</p><p className="drama-note">{dramaEpisodeReviseWritingPlanReadGuidance()}</p></section>}
     {dramaShotReviseRequiresDirectorInputRead(prepared) && (() => {
       const frozen = dramaShotReviseFrozenCandidate(prepared)!;
       return <section aria-label="本次冻结先验分镜" data-testid="shot-revise-candidate-source"><h4>先验 candidate-source</h4><p>冻结候选 {frozen.artifactId}{frozen.digest ? ` · digest ${frozen.digest.slice(0, 12)}` : ""}{frozen.kind ? ` · ${frozen.kind}` : ""}{frozen.resourcePresent ? "" : " · 回执未附资源明细"}</p><p className="drama-note">{dramaShotReviseInputReadGuidance()}</p></section>;
@@ -85,12 +86,22 @@ export function DramaExecutionSummary({ prepared }: { prepared: DramaPrepared })
 }
 
 /** Both sides come from the original immutable server candidate; current editor text is never substituted. */
-export function DramaCandidatePreview({ read, confirmed = false }: { read: DramaCandidateRead; confirmed?: boolean }) {
+export function DramaEpisodeReviseAdoptEvidenceNote({ cites }: { cites: boolean }) {
+  const warn = dramaEpisodeReviseAdoptEvidenceWarning(cites);
+  if (!warn) return null;
+  return <p className="drama-note" role="status" data-testid="episode-revise-adopt-evidence-warning">{warn}</p>;
+}
+
+export function DramaCandidatePreview({ read, confirmed = false, writingPlanBound = false, reviseReport = null }: { read: DramaCandidateRead; confirmed?: boolean; writingPlanBound?: boolean; reviseReport?: Record<string, unknown> | null }) {
   const candidate = read.candidate;
+  const reviseEvidence = writingPlanBound && reviseReport !== null && reviseReport !== undefined;
+  const citesWritingPlanRead = reviseEvidence ? dramaEpisodeReviseResultCitesWritingPlanRead(reviseReport) : false;
+  const evidenceLists = reviseEvidence ? dramaEpisodeReviseResultEvidenceLists(reviseReport) : { sourceRefIds: [] as string[], readReceiptIds: [] as string[] };
   return <section className="drama-candidate" aria-label="原候选差异">
     <header><h3>原候选 · 第 {candidate.generation} 代</h3><span>{read.adoption || confirmed ? "已人工采用" : "尚未采用"}</span></header>
     {candidate.knowledgeSourceUnavailable && <p role="status">原知识或模型输入许可当前已过期或不可用。历史正文只供回看，不能据此继续派发、独立复验或采用；没有重新读取最新来源。</p>}
     {read.adoption && <p className="drama-note" aria-label="原采用回执">原回执 {read.adoption.commandId} · {new Date(read.adoption.appliedAt).toLocaleString("zh-CN")}<br />此记录证明本候选曾成功保存；当前原稿可能已继续修改。</p>}
+    {reviseEvidence && <section aria-label="episode-revise-writing-plan-evidence" data-testid="episode-revise-writing-plan-evidence"><h4>writing-plan 读取软校验</h4><p className="drama-note" role="status">{dramaEpisodeReviseResultEvidenceNote(citesWritingPlanRead)}</p>{(evidenceLists.sourceRefIds.length > 0 || evidenceLists.readReceiptIds.length > 0) && <details className="drama-fulltext"><summary>来源与实际读取回执</summary><ul>{evidenceLists.sourceRefIds.map(id => <li key={`src-${id}`}>来源 {id}</li>)}</ul><ul>{evidenceLists.readReceiptIds.map(id => <li key={`read-${id}`}>读取回执 {id}</li>)}</ul><p className="drama-note">面板软校验不代替服务端 drama.writing_plan.read 门禁；不扩媒体或 DAG。</p></details>}</section>}
     <p className="drama-source-pin">固定基稿修订 {candidate.baseSource.revision} · 候选 {candidate.contentDigest.slice(0, 12)}</p>
     {candidate.changes.length > 0 ? <ol className="drama-changes">{candidate.changes.map(change => {
       const before = candidate.baseView.blocks.find(block => block.blockId === change.blockId);
@@ -527,6 +538,16 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
   const shotReviseSoftCites = shotReviseReport !== null && shotReviseReport !== undefined
     ? dramaShotReviseResultCitesCandidateRead(shotReviseReport, shotRead?.payload)
     : true;
+  const episodeReviseReport = (() => {
+    if (!plan || !read) return null;
+    const artifact = plan.artifacts?.find(row => row.id === read.candidate.artifactId);
+    return artifact && dramaArtifactType(artifact) === "episode.revise" ? (artifact.report as Record<string, unknown> | undefined) ?? null : null;
+  })();
+  const episodeWritingPlanBound = dramaEpisodeReviseWritingPlanBound(writingPlanContext, prepared)
+    || (episodeReviseReport !== null && dramaEpisodeReviseResultEvidenceLists(episodeReviseReport).sourceRefIds.some(id => id === "writing-plan" || id === "writing-plan-review"));
+  const episodeReviseSoftCites = episodeWritingPlanBound && episodeReviseReport !== null
+    ? dramaEpisodeReviseResultCitesWritingPlanRead(episodeReviseReport)
+    : true;
   const budget = dramaTaskBudget(effectiveTaskType, !!writingPlanContext);
   const currentProfessional = !!plan && !!professionalRead && professionalArtifactCurrent(plan, professionalRead);
   const professionalReviews = plan && professionalRead?.report.taskType === 'professional.episode_writer' ? professionalReviewChoices(plan, professionalRead.artifact.taskId) : [];
@@ -574,7 +595,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
           </section>}
         </>}
         {writingPlanContext && <section className="drama-execution-confirm" aria-label="选中的写作方案上下文"><h4>本次原稿修订的方案来源</h4><p className="drama-note">写作方案 {writingPlanContext.artifactId}<br />独审报告 {writingPlanContext.reviewArtifactId}</p><p>下方明确准备后，才核对并固定本次正文修订。原要求草稿保留。</p><p className="drama-note">已审方案上下文与沿原问题返工不能同时选用；移除方案上下文后才能勾选原问题。</p><button type="button" disabled={!!busy || !!pending || !!prepared} onClick={() => { setWritingPlanContext(null); setConfirmed(false); }}>移除方案上下文</button></section>}
-{purgedCandidate && <section aria-label="已遗忘候选元数据"><h3>原候选正文已遗忘</h3><p>{purgedCandidate.knowledgePayloadDeleted ? "知识参考派生正文已清除。" : ""}{purgedCandidate.memoryPayloadDeleted ? "制作记忆及其派生私有正文已清除。" : ""}不能拿新条目重建这份候选、重新派发或采用。</p><p className="drama-note">候选 {purgedCandidate.artifactId} · 第 {purgedCandidate.generation} 代 · 原 Run {purgedCandidate.runId}</p>{purgedCandidate.adoptionCommandId && <p className="drama-note">原人工采用回执 {purgedCandidate.adoptionCommandId}。已保存到权威原稿的内容仍在原文稿中。</p>}</section>}{read && <><DramaCandidatePreview read={read} confirmed={adopted} />{!currentCandidate && <p className="drama-note">这份产物已不属于当前任务代次，仅可查看；请读取当前候选。</p>}<section aria-label="候选独立复验"><h3>审校与独立复验</h3>{read.reviews.map(review => <DramaReviewResult key={review.artifactId} review={review} />)}{read.reviews.length === 0 && <p className="drama-note">这份候选还没有独立复验结果。使用下方“独立复验”准备原任务。</p>}</section>{adopted || read.adoption ? <p className="drama-adopted" role="status"><Check size={16} />{adopted ? "本次人工采用已完成服务端回读" : "这份候选曾人工采用，原回执已保留。"}</p> : <section className="drama-adoption" aria-label="人工采用"><h3>人工采用</h3>{adoptionProblem && <p className="drama-note">{adoptionProblem}</p>}<label><input type="checkbox" checked={humanConfirmed} disabled={!!busy || !!adoptionProblem || !currentCandidate || !!pending} onChange={event => setHumanConfirmed(event.target.checked)} />我已核对完整候选、差异和独立复验结论，采用到当前原稿。</label><button type="button" className="primary-button" disabled={!!busy || !!adoptionProblem || !humanConfirmed || !currentCandidate || !!pending} onClick={() => void perform("人工采用", async () => { if (!plan || !read || !eligibleReview) return; const before = source(latest.current.project); const snapshot = await saveBasis(before); const latestPlan = await client.readPlan(plan.id); const artifact = latestPlan.artifacts?.find(value => value.id === read.candidate.artifactId); if (!artifact) throw new DramaProductionError("stale", "原候选已移除，请刷新核对。"); const currentRead = await client.readCandidate(latestPlan, artifact); current(before); const review = currentRead.reviews.find(value => value.artifactId === eligibleReview.artifactId); if (!review) throw new DramaProductionError("review", "原复验已变化，请重新核对。"); const result = await client.adopt(latestPlan, currentRead, review, snapshot); await confirmSaved(result.revisions, { planId: latestPlan.id, artifactId: currentRead.candidate.artifactId }); setNotice("已采用到原稿并从服务端回读；原候选与审校记录保留。"); })}>采用到原稿并保存</button></section>}</>}
+{purgedCandidate && <section aria-label="已遗忘候选元数据"><h3>原候选正文已遗忘</h3><p>{purgedCandidate.knowledgePayloadDeleted ? "知识参考派生正文已清除。" : ""}{purgedCandidate.memoryPayloadDeleted ? "制作记忆及其派生私有正文已清除。" : ""}不能拿新条目重建这份候选、重新派发或采用。</p><p className="drama-note">候选 {purgedCandidate.artifactId} · 第 {purgedCandidate.generation} 代 · 原 Run {purgedCandidate.runId}</p>{purgedCandidate.adoptionCommandId && <p className="drama-note">原人工采用回执 {purgedCandidate.adoptionCommandId}。已保存到权威原稿的内容仍在原文稿中。</p>}</section>}{read && <><DramaCandidatePreview read={read} confirmed={adopted} writingPlanBound={episodeWritingPlanBound} reviseReport={episodeReviseReport} />{!currentCandidate && <p className="drama-note">这份产物已不属于当前任务代次，仅可查看；请读取当前候选。</p>}<section aria-label="候选独立复验"><h3>审校与独立复验</h3>{read.reviews.map(review => <DramaReviewResult key={review.artifactId} review={review} />)}{read.reviews.length === 0 && <p className="drama-note">这份候选还没有独立复验结果。使用下方“独立复验”准备原任务。</p>}</section>{adopted || read.adoption ? <p className="drama-adopted" role="status"><Check size={16} />{adopted ? "本次人工采用已完成服务端回读" : "这份候选曾人工采用，原回执已保留。"}</p> : <section className="drama-adoption" aria-label="人工采用"><h3>人工采用</h3>{adoptionProblem && <p className="drama-note">{adoptionProblem}</p>}{episodeWritingPlanBound && episodeReviseReport !== null && <DramaEpisodeReviseAdoptEvidenceNote cites={episodeReviseSoftCites} />}<label><input type="checkbox" checked={humanConfirmed} disabled={!!busy || !!adoptionProblem || !currentCandidate || !!pending} onChange={event => setHumanConfirmed(event.target.checked)} />我已核对完整候选、差异和独立复验结论，采用到当前原稿。</label><button type="button" className="primary-button" disabled={!!busy || !!adoptionProblem || !humanConfirmed || !currentCandidate || !!pending} onClick={() => void perform("人工采用", async () => { if (!plan || !read || !eligibleReview) return; const before = source(latest.current.project); const snapshot = await saveBasis(before); const latestPlan = await client.readPlan(plan.id); const artifact = latestPlan.artifacts?.find(value => value.id === read.candidate.artifactId); if (!artifact) throw new DramaProductionError("stale", "原候选已移除，请刷新核对。"); const currentRead = await client.readCandidate(latestPlan, artifact); current(before); const review = currentRead.reviews.find(value => value.artifactId === eligibleReview.artifactId); if (!review) throw new DramaProductionError("review", "原复验已变化，请重新核对。"); const result = await client.adopt(latestPlan, currentRead, review, snapshot); await confirmSaved(result.revisions, { planId: latestPlan.id, artifactId: currentRead.candidate.artifactId }); setNotice("已采用到原稿并从服务端回读；原候选与审校记录保留。"); })}>采用到原稿并保存</button></section>}</>}
         {shotRead && <>
           <DramaShotCandidatePreview candidate={shotRead} confirmed={shotAdopted} reviseReport={(() => {
             const artifact = plan?.artifacts?.find(row => row.id === shotRead.artifactId);
