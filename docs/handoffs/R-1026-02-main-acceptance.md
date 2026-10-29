@@ -123,3 +123,13 @@ R25结束后，QA owner通过正常CLI/API仅执行一次完整工程导入。�
 观察到的首版私有helper JSfdbf7484/PS0686a6ba虽有10项离线通过，根与独立peer仍发现两项P2，尚未批准真实执行：身份检查没有强制顶层developer===true；existsSync加SDK saveSession不能证明原子仅新建，且未先守住专属父目录的canonical/no-reparse/用户SID私有ACL。已要求只修该私有工具、补false/missing身份、目录及真实哨兵竞态的正反例并重冻，不能改SDK core或已有权限来绕过。PS7 Get-Credential使用控制台，所以父进程必须可见；子Node可隐藏。是否已修复及实际执行结果以后续新freeze为准。
 
 本轮仍0新角色定义、0真实模型Run/请求/积分；商业文本品质、native修稿、独立recheck与一次完整原文档CAS采用都未过。默认QA正常余额3025只够保证首步的保守额度，不保证走完25次；继续沿人类原批准6Run/25请求/每次4096输出/总7800，逐步核实际预留/结算，失败或不足立即停，不补币、换工作室续链或重派unknown。源/Git交付36c9354f及纯记录69c4aaab已完成，后续master正常前进不扩大本轮测试与部署范围。
+
+## 10-29 认证停在接受请求发送前
+
+v2两项P2已在JS06b195/PS0686、FREEZE827cd160中闭合，根实际重哈14个文件，独审另核29具名依赖，13项原TAP全部通过；最终独审2c15e9c9仅代表source/离线资格。CLI持唯一新start授权4db638，于06:39:04.5323149Z正常启动可见PS7，创建原editor邀请f55fa935-114b-498a-b6ad-f2cb9ac15e50，06:39:09.354405Z起24小时，token未落盘。根物理核launch677e1ea0及safe invitation6a0a83a4，不读取密码、Cookie或新session文件。
+
+人类答终端输入完成后，原run只有三份邀请前置记录，accept-dispatch及后续verified/stored均不存在；Node子进程已退，NoExit父壳尚活不能作为成功依据。CLI按fresh PID/原生创建时间/固定host精确关闭本次旧壳，未读console、历史或内存，再用新mode=observe授权e178c70经原v2正式执行原邀请GET与现成员读取，exit0、f55仍active、qEditorMembership=false；没有再次start/accept/login或模型。实际停止原因只可记发送前未分型，不能归因用户密码或认定已发送接受。
+
+根另以0686原字节副本、Get-Credential函数override及fake Node跑完整合成输入回路，20秒硬限三组均小于2.8秒结束：ASCII/Unicode driver退出0、EOF完整且无BOM；合成短输入预期退出1，原driver确实吞掉child safeCode。报告1a8f5de5为实际离线证据，零真实提示、SDK、认证、会话访问、主站或模型；它不解释本次真实输入。v3正最小补固定allowlist phase/code与去NoExit，旧freeze不改，未经新冻结审查和root授权不得再次start。
+
+另有独立源码兼容缺口：actual6d普通LoginWorkspace接受1–72个UTF8字节的原密码，现existing邀请路径也套用了新账号10–72下限。正在从6d隔离准备仅existing对齐normal login的窄修与真实红绿，new/默认注册策略、密码验证、邀请消费及全部权限不改；这项源码事实不证明本次密码长度，候选未部署，主站仍6d/124。真实角色定义、M3、原生修稿/recheck和采用仍为零；原预算、失败/不足即停与unknown原ID规则保持。
