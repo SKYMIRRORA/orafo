@@ -1642,3 +1642,5 @@ budget_tokens: 2000
 - [2026-10-29 R25实际验收] 本轮主站两UI事项v6与原task/generation/Run/input恢复已验，单人本人自检不得写成另一位独立reviewer。本人执行摘要按actor过滤、同工作室普通Production plan GET允许200、reviewer inputs写403和跨工作室404是不同权限边界，不泛化成所有原计划私有。UI完成、媒体核对、DB after逐表报告与Git推送回读分别留证；本轮CLI报告已通过，但有306具名新增和固定worker observed_at例外，不能写全量raw DB相等。原245媒体与新增3文件归因已核，商业/实体ACK仍待；验收记录已随D23924e27正常交付master与任务分支并双ref回读；合后投影过期的首红保留，当前修正重生投影并核features/docs/plan后沿正常历史补交，准确后续SHA以Git历史为准。main源码合并不是新部署。
 
 - [2026-10-29 R25历史回执] 新验收通过后，旧恢复/浏览器修复段里的“当前”“未验”须就段明确历史时点并指向最终回执。跨表人工归属记录数不能写成commands条数；本次194行跨17表，其中commands21条，既不删历史停点，也不让它覆盖当前结果。
+
+- [2026-10-29 R25只读会话] credentialless父页URL相同不证明nonce/actor连续。原tab/原session材料都不可访问时，新同URL标签不能冒原QA；没有401也不能声称服务器会话已删除。只读窗口禁止login/token时必须记缺门，既不从旧UI或HTTP0报新版通过，也不以新空稿替代未核原稿。
