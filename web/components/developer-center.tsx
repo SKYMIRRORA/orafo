@@ -13,7 +13,7 @@ import { LoginMethodSettingsPanel } from './login-security';
 import './developer-center.css';
 
 type Props = {
-  tool: DeveloperTool;
+  tool: DeveloperTool | null;
   onSelect: (tool: DeveloperTool) => void;
   onOpenProject: (id: string) => void;
   onOpenAssets: () => void;
@@ -44,6 +44,7 @@ export default function DeveloperCenter(props: Props) {
   // again instead of leaving the center on that stale request's false result.
   }, [key, developer, refreshDeveloperAccess, session]);
   if (!developer) return null;
+  if (props.tool === null) return <DeveloperOverview onSelect={props.onSelect}/>;
   return <section className="developer-home" aria-label="开发者中心">
     <header className="developer-home-start"><DeveloperToolSelector tool={props.tool} onChange={props.onSelect}/></header>
     <div className="developer-home-meta"><FunctionHelp topic={props.tool === 'agents' ? 'developer-agents' : 'developer'}/></div>
@@ -84,4 +85,27 @@ export function DeveloperTools({ tool, onOpenProject, onOpenAssets }: Props) {
     {tool === 'models' && <ModelManagement key={`${session.workspace.id}:${session.user.id}`}/>}
     {tool === 'console' && <PlatformConsole key={`${session.workspace.id}:${session.user.id}`} onOpenProject={onOpenProject}/>}
   </div>;
+}
+
+// Lightweight landing for the developer center: what each tool does and the
+// real entry, without fabricated runtime statistics. Old bookmarks pointing at
+// removed sub-paths land here as well, so the six real entries are visible.
+export const DEVELOPER_TOOL_PURPOSE: Record<DeveloperTool, string> = {
+  transfers: '上传与下载记录、本浏览器交接与恢复',
+  council: '项目例会日报、行动与人工处理历史',
+  agents: '系统智能体岗位目录与配置',
+  'creative-team': '创作团队成员、配方与真实运行',
+  models: '模型资料、启停与说明维护',
+  console: '运行、用量、能力与健康观察',
+};
+
+export function DeveloperOverview({ onSelect }: { onSelect: (tool: DeveloperTool) => void }) {
+  return <section className="developer-home" aria-label="开发者中心">
+    <div className="developer-overview">
+      <header className="developer-overview-head"><h1>开发者中心</h1><p>选择一项工具继续。指向已不存在入口的旧书签会回到这里，六项工具都可直接进入。</p></header>
+      <div className="developer-overview-grid">
+        {DEVELOPER_TOOLS.map(item => <button key={item.id} type="button" className="developer-overview-card" onClick={() => onSelect(item.id)}><strong>{item.name}</strong><span>{DEVELOPER_TOOL_PURPOSE[item.id]}</span></button>)}
+      </div>
+    </div>
+  </section>;
 }

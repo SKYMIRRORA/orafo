@@ -30,11 +30,15 @@ export function resolveFeaturesRoute(hash: string, developer: boolean): string |
 }
 
 // Old bookmarks use the same gate as the center, including browser back/forward.
-export function resolveDeveloperRoute(hash: string, developer: boolean): { tool: DeveloperTool | null; hash: string } | null {
+// `unknown` marks a developer sub-path that no longer matches any real tool or
+// detail page: the caller shows the six real entries instead of silently
+// landing on the first tool.
+export function resolveDeveloperRoute(hash: string, developer: boolean): { tool: DeveloperTool | null; hash: string; unknown?: boolean } | null {
   const path = hash.replace(/^#/, '');
   const legacy = DEVELOPER_TOOLS.find(tool => tool.id === path);
   if (!legacy && path !== 'developer' && !path.startsWith('developer/')) return null;
   if (!developer) return { tool: null, hash: '#home' };
+  if (path === 'developer' || path === 'developer/') return { tool: null, hash: '#developer' };
   if (path === 'developer/creative-team/manage') return { tool: 'creative-team', hash: '#developer/creative-team/manage' };
   const modelPage = path.match(/^developer\/models\/([^/]+)$/);
   if (modelPage) {
@@ -51,6 +55,7 @@ export function resolveDeveloperRoute(hash: string, developer: boolean): { tool:
     const known = SYSTEM_AGENT_CATALOG.some(agent => agent.personaId === id);
     return { tool, hash: known ? `#developer/${tool}/${id}` : developerHash(tool) };
   }
-  const tool = legacy ?? DEVELOPER_TOOLS.find(tool => `developer/${tool.id}` === path) ?? DEVELOPER_TOOLS[0];
+  const tool = legacy ?? DEVELOPER_TOOLS.find(tool => `developer/${tool.id}` === path);
+  if (!tool) return { tool: null, hash: '#developer', unknown: true };
   return { tool: tool.id, hash: developerHash(tool.id) };
 }
