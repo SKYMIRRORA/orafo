@@ -26,6 +26,7 @@ export function formatStorage(bytes: number) {
 }
 type BillingRequestOptions = { assertCurrent?: () => void };
 export const getBilling = (options?: BillingRequestOptions) => api.request<BillingAccount>('GET','/billing',undefined,undefined,options);
+export const getProjectSettledCredits = (projectId: string, options?: BillingRequestOptions) => api.request<{ projectId: string; settledCredits: number; coverage: 'runtime_attempt' }>('GET', `/billing/projects/${projectId}/settled`, undefined, undefined, options);
 export const buyBilling = (input: {requestKey:string;kind:'subscription'|'topup';tier?:string;cycle?:string;credits?:number}) => api.request<{id:string;checkoutUrl:string}>('POST','/billing/orders',input);
 export const cancelBilling = (id:string) => api.request('POST',`/billing/orders/${id}/cancel`);
 export const savePlanIntent = (expectedRevision: number, tier: string, cycle: 'month' | 'year', options?: BillingRequestOptions) => api.request<BillingPlanIntent>('PUT', '/billing/plan-intent', { expectedRevision, tier, cycle },undefined,options);

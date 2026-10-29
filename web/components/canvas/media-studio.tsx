@@ -10,6 +10,7 @@ import { RATIOS } from "@/lib/orafo/mapping";
 import { getComposerModels, getServerComposerModels, subscribeComposerModels, writeComposerModel } from "@/lib/orafo/composer-picks";
 import { activeIntents, IMAGE_INTENTS, pickModel, STUDIO_LIMIT, studioHint, toggleIntent, useModelCatalog, VIDEO_INTENTS, type CatalogModel, type MediaComposeRequest, type MediaKind } from "@/lib/orafo/model-catalog";
 import type { WorkspaceAssetReference } from "@/lib/orafo/workspace-assets";
+import { AiPreviewFrame } from "@/components/ai-preview-mark";
 import "./media-studio.css";
 
 const PLACEHOLDER: Record<MediaKind, string> = {
@@ -162,12 +163,12 @@ export function MediaStudio({ kind, title, url, prompt, mediaError, references, 
     <div className="media-studio-scroll">
       <div className={`media-studio-stage is-${kind}`}>
         {mediaError ? <p>浏览器暂时无法读取这个原件</p> : kind === "video" ? <div className="media-studio-video">
-          <video key={url} controls playsInline preload="metadata" src={url} aria-label={`播放${title}`} onPlay={event => onPlay(event.currentTarget)} onError={onBroken} />
+          <AiPreviewFrame media="video"><video key={url} controls playsInline preload="metadata" src={url} aria-label={`播放${title}`} onPlay={event => onPlay(event.currentTarget)} onError={onBroken} /></AiPreviewFrame>
           {!readOnly && <div className="media-studio-video-tools" role="group" aria-label="视频调整">{VIDEO_INTENTS.map(item => {
             const on = activeIntents(draft, VIDEO_INTENTS).includes(item.id);
             return <button type="button" key={item.id} aria-pressed={on} className={on ? "is-on" : ""} onClick={() => setDraft(toggleIntent(draft, item.text, !on, STUDIO_LIMIT.video))}>{item.label}</button>;
           })}</div>}
-        </div> : kind === "audio" ? <AudioStage src={url} label={title} onPlay={onPlay} onBroken={onBroken} /> : <img key={url} src={url} alt={title} onLoad={event => onMeasure?.(event.currentTarget)} onError={onBroken} />}
+        </div> : kind === "audio" ? <AudioStage src={url} label={title} onPlay={onPlay} onBroken={onBroken} /> : <AiPreviewFrame media="image"><img key={url} src={url} alt={title} onLoad={event => onMeasure?.(event.currentTarget)} onError={onBroken} /></AiPreviewFrame>}
       </div>
       {meta && <p className="media-studio-meta">{meta}</p>}
       {!readOnly && imageTools.length > 0 && <div className="media-studio-tools" role="group" aria-label="画面调整">{imageTools.map(item => {

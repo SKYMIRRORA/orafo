@@ -154046,6 +154046,30 @@
         ],
         "type": "object"
       },
+      "ProjectSettledCredits": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "const": "runtime_attempt",
+            "type": "string"
+          },
+          "projectId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "settledCredits": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "projectId",
+          "settledCredits",
+          "coverage"
+        ],
+        "type": "object"
+      },
       "ProjectTeamCommand": {
         "additionalProperties": false,
         "properties": {
@@ -343469,6 +343493,95 @@
         },
         "summary": "Schedule the membership tier to buy after the current subscription expires; this does not charge or replace the active plan"
       }
+    },
+    "/billing/projects/{projectID}/settled": {
+      "get": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "projectID",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSettledCredits"
+                }
+              }
+            },
+            "description": "Current authorized result"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Invalid argument or operation could not complete"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Authentication required"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current role, token scope or project access denied"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Resource is unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Current state conflicts with the request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Internal operation failure"
+          }
+        },
+        "summary": "Read settled credits linked to one project through original runtime attempts; this does not change the ledger spend order"
+      },
+      "parameters": []
     },
     "/billing/quote": {
       "post": {

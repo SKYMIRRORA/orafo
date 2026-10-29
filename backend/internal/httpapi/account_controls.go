@@ -73,6 +73,17 @@ func (s *Server) clearPlanIntent(w http.ResponseWriter, r *http.Request) {
 	respond(w, 200, domain.Row{"ok": true, "planIntent": nil, "planIntentRevision": revision})
 }
 
+func (s *Server) projectSettledCredits(w http.ResponseWriter, r *http.Request) {
+	p, _ := Principal(r)
+	projectID := chi.URLParam(r, "projectID")
+	credits, err := s.Store.ProjectSettledCredits(r.Context(), p.WorkspaceID, projectID)
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	respond(w, 200, domain.Row{"projectId": projectID, "settledCredits": credits, "coverage": "runtime_attempt"})
+}
+
 func (s *Server) accountPreferences(w http.ResponseWriter, r *http.Request) {
 	p, _ := Principal(r)
 	prefs, err := s.Store.AccountPreferences(r.Context(), p)

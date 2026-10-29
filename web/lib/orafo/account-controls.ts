@@ -107,13 +107,21 @@ export function parseAccountControls(raw: string | null): AccountControls {
   } catch { return DEFAULT_ACCOUNT_CONTROLS; }
 }
 
-export function budgetNotice(spent: number | null, limit: number, enabled: boolean) {
+export function budgetNotice(spent: number | null, limit: number, enabled: boolean, project?: { title: string; spent: number | null }) {
+  const projectNote = (() => {
+    if (!project) return "";
+    if (project.spent === null || !Number.isFinite(project.spent) || project.spent < 0) return " 本项目已结算还没读到。";
+    return ` 本项目「${project.title}」能对上运行记录的已结算是 ${Math.floor(project.spent).toLocaleString("zh-CN")} 点。没有挂到运行记录上的结算仍只算在工作室。`;
+  })();
   if (!enabled) return "生成已按价目冻结积分。可以打开本周期已结算积分提醒。";
-  if (spent === null || !Number.isFinite(spent) || spent < 0) return "预算提醒已打开。正在读取本周期已结算积分。本次生成仍要单独确认报价。";
+  if (spent === null || !Number.isFinite(spent) || spent < 0) return `预算提醒已打开。正在读取本周期已结算积分。本次生成仍要单独确认报价。${projectNote}`;
   const amount = Math.floor(spent).toLocaleString("zh-CN");
   const thresholdText = limit.toLocaleString("zh-CN");
-  if (spent >= limit) return `本周期已结算 ${amount} 点，已经达到提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。这是工作室账本，不是按项目另计。`;
-  return `本周期已结算 ${amount} 点，尚未达到提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。`;
+  if (spent >= limit) {
+    const studioScope = project ? "" : "这是工作室账本，不是按项目另计。";
+    return `本周期已结算 ${amount} 点，已经达到提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。${studioScope}${projectNote}`;
+  }
+  return `本周期已结算 ${amount} 点，尚未达到提醒阈值 ${thresholdText} 点。本次生成仍要单独确认报价。${projectNote}`;
 }
 
 export type ServerPreferences = { appearance: Appearance; watermarkShow: boolean; watermarkText: string; pluginIds: string[]; pluginsAllDisabled: boolean; budgetEnabled: boolean; budgetThreshold: number; generation: GenerationPermission };

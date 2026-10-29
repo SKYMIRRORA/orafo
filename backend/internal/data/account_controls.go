@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"orafo/internal/domain"
 )
@@ -310,6 +311,25 @@ func (s *Store) ClearPlanIntent(ctx context.Context, p Principal, expectedRevisi
 func (s *Store) SettledCredits(ctx context.Context, workspace string) (int64, error) {
 	var credits int64
 	err := s.Pool.QueryRow(ctx, `SELECT COALESCE(sum(settled_credits),0) FROM billing_holds WHERE workspace_id=$1 AND status='settled' AND settled_credits IS NOT NULL AND updated_at >= COALESCE((SELECT starts_at FROM billing_subscriptions WHERE workspace_id=$1 AND ends_at>now()), now()-interval '31 days')`, workspace).Scan(&credits)
+	return credits, err
+}
+
+// ProjectSettledCredits sums settled holds that can be tied to this project through
+// the original runtime attempt. It does not change freeze order or create holds.
+// Holds with no runtime attempt stay in the studio total only.
+func (s *Store) ProjectSettledCredits(ctx context.Context, workspace, project string) (int64, error) {
+	if _, err := uuid.Parse(project); err != nil {
+		return 0, domain.E("invalid_argument", "项目编号无效")
+	}
+	var exists bool
+	if err := s.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM projects WHERE id=$1 AND workspace_id=$2)`, project, workspace).Scan(&exists); err != nil {
+		return 0, err
+	}
+	if !exists {
+		return 0, domain.E("not_found", "当前工作室没有这个项目")
+	}
+	var credits int64
+	err := s.Pool.QueryRow(ctx, `SELECT COALESCE(sum(h.settled_credits),0) FROM billing_holds h JOIN runtime_attempts a ON a.operation_id=h.operation_id JOIN runtime_runs r ON r.id=a.run_id WHERE h.workspace_id=$1 AND r.workspace_id=$1::text AND r.project_id=$2 AND h.status='settled' AND h.settled_credits IS NOT NULL AND h.updated_at >= COALESCE((SELECT starts_at FROM billing_subscriptions WHERE workspace_id=$1 AND ends_at>now()), now()-interval '31 days')`, workspace, project).Scan(&credits)
 	return credits, err
 }
 

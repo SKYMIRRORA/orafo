@@ -1,6 +1,10 @@
 package data
 
-import "testing"
+import (
+	"context"
+	"strings"
+	"testing"
+)
 
 func TestParseRedeemCatalog(t *testing.T) {
 	empty, err := ParseRedeemCatalog("  ")
@@ -25,5 +29,12 @@ func TestNormalizeAccountPreferences(t *testing.T) {
 	}
 	if _, err = NormalizeAccountPreferences(AccountPreferences{WatermarkText: "AI生成", BudgetThreshold: 0}); err == nil {
 		t.Fatal("threshold")
+	}
+}
+
+func TestProjectSettledCreditsRejectsBadID(t *testing.T) {
+	_, err := (&Store{}).ProjectSettledCredits(context.Background(), "workspace", "not-a-uuid")
+	if err == nil || !strings.Contains(err.Error(), "项目编号无效") {
+		t.Fatal(err)
 	}
 }

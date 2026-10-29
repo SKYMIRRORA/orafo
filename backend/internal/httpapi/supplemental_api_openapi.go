@@ -112,6 +112,12 @@ func registerSupplementalAPIOpenAPI(paths, schemas domain.Row) {
 	}, "version", "credits", "estimate", "lines")
 	schemas["BillingQuoteRequest"] = obj(domain.Row{"items": domain.Row{"type": "array", "minItems": 1, "maxItems": 200, "items": ref("BillingQuoteItem")}}, "items")
 	paths["/billing"] = domain.Row{"get": operation("Read workspace subscription, granted balances, latest 50 orders, membership capacity, settled credits, plan intent and checkout availability", "BillingAccount")}
+	projectSettled := operation("Read settled credits linked to one project through original runtime attempts; this does not change the ledger spend order", "ProjectSettledCredits")
+	projectSettled["parameters"] = []domain.Row{{"in": "path", "name": "projectID", "required": true, "schema": UUIDSchema()}}
+	paths["/billing/projects/{projectID}/settled"] = domain.Row{"get": projectSettled}
+	schemas["ProjectSettledCredits"] = obj(domain.Row{
+		"projectId": UUIDSchema(), "settledCredits": credits, "coverage": domain.Row{"type": "string", "const": "runtime_attempt"},
+	}, "projectId", "settledCredits", "coverage")
 	redeem := operation("Redeem a configured code into top-up credits for the current workspace; the same code is not granted twice", "BillingRedemptionResult")
 	redeem["requestBody"] = domain.Row{"required": true, "content": domain.Row{"application/json": domain.Row{"schema": ref("BillingRedemption")}}}
 	redeemResponses := redeem["responses"].(domain.Row)
