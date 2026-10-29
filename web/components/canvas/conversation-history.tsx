@@ -4,6 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Clock3, LoaderCircle, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatTurn, ConversationEntry } from '@/lib/studio';
+import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
+import { buildTrajectoryView } from '@/lib/orafo/node-conversation-views';
 import { ConversationDraftStatus, type ConversationDraftStatusProps } from './conversation-draft-status';
 import './conversation-history.css';
 
@@ -36,7 +38,7 @@ function ArchiveThreadAction({history,threadId,archived,canChange,active=true,ho
  useEffect(()=>()=>{generation.current++;},[]);
  if(!history.onSetThreadArchived)return null;
  const run=async()=>{const epoch=generation.current,current=()=>generation.current===epoch&&binding.current.active&&binding.current.threadId===threadId&&root.current?.isConnected===true;try{await history.onSetThreadArchived!(threadId,!archived,current);}catch{/* current client owns the scoped error; draft and original ID remain */}};
- return <button ref={root} type="button" className={compact?'workspace-history-archive-action':undefined} aria-label={compact?`${archived?'恢复':'归档'}话题 ${threadId}`:undefined} disabled={!active||!canChange||history.archiveBusy||!!history.archivePending} onClick={()=>{void run();}}>{archived?compact?'恢复':'恢复话题':compact?'归档':'归档话题'}</button>;
+ return <button ref={root} type="button" className={compact?'workspace-history-archive-action skill-try':undefined} aria-label={compact?`${archived?'恢复':'归档'}话题 ${threadId}`:undefined} disabled={!active||!canChange||history.archiveBusy||!!history.archivePending} onClick={()=>{void run();}}>{archived?compact?'恢复':'恢复话题':compact?'归档':'归档话题'}</button>;
 }
 function ArchiveOperationStatus({history,active=true,hostKey='current'}:{history:NodeConversationHistoryControls;active?:boolean;hostKey?:string}){
  const root=useRef<HTMLDivElement>(null),generation=useRef(0),binding=useRef({active,hostKey});
@@ -105,25 +107,100 @@ export function ConversationRecordControls({ history, onLoadOlder }: { history?:
  </div>;
 }
 
-export function ConversationMessageOrigin({ message, onReadRun }: { message: NodeConversationMessage; onReadRun?: (runId: string) => void | Promise<void> }) {
+export function ConversationMessageOrigin({ message, onReadRun, onShowNodeRecord }: { message: NodeConversationMessage; onReadRun?: (runId: string) => void | Promise<void>; onShowNodeRecord?: (runId: string) => void }) {
  const states: Record<string, string> = { queued: '排队中', running: '正在处理', failed: '本轮未完成', cancelled: '已停止', interrupted: '处理已中断', waiting_external: '原结果待核对', paused: '已暂停', waiting_input: '等待补充', waiting_approval: '等待审阅' };
  const source = message.source === 'client_notice' ? '客户端提示' : message.source === 'legacy' ? '旧版记录 · 作者未知' : null;
  const status = message.status && message.status !== 'succeeded' ? states[message.status] ?? message.status : null;
- const readable = message.source === 'model' && message.role === 'agent' && message.runId && onReadRun;
- return source || status || readable ? <div className="node-conversation-message-meta">{source && <span>{source}</span>}{status && <span>{status}</span>}{readable && <button type="button" onClick={() => { void Promise.resolve().then(() => onReadRun?.(message.runId!)).catch(() => undefined); }}>查看原任务</button>}</div> : null;
+ const open = onShowNodeRecord ?? onReadRun;
+ const readable = message.source === 'model' && message.role === 'agent' && message.runId && open;
+ return source || status || readable ? <div className="node-conversation-message-meta">{source && <span>{source}</span>}{status && <span>{status}</span>}{readable && <button type="button" className="node-record-chip" onClick={() => { void Promise.resolve().then(() => open?.(message.runId!)).catch(() => undefined); }}>节点记录</button>}</div> : null;
+}
+
+export type NodeRecordView = 'chat' | 'nodes';
+
+export function NodeConversationViewTabs({ value, onChange }: { value: NodeRecordView; onChange: (value: NodeRecordView) => void }) {
+ return <div role="tablist" aria-label="对话记录与节点记录" className="node-record-tabs">
+  <button type="button" role="tab" aria-selected={value === 'chat'} onClick={() => onChange('chat')}>对话记录</button>
+  <button type="button" role="tab" aria-selected={value === 'nodes'} onClick={() => onChange('nodes')}>节点记录</button>
+ </div>;
+}
+
+function formatTrajectoryTime(value: string) {
+ const date = new Date(value);
+ if (Number.isNaN(date.getTime())) return '';
+ return `${date.getMonth() + 1}/${date.getDate()} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+}
+
+export function NodeTrajectoryList({ turns, focusRunId, onReadRun }: {
+ turns?: NodeConversationTurn[] | null;
+ focusRunId?: string | null;
+ onReadRun?: (runId: string) => void | Promise<void>;
+}) {
+ const rows = buildTrajectoryView(turns);
+ const focusRef = useRef<HTMLElement | null>(null);
+ useEffect(() => {
+  if (!focusRunId || !focusRef.current) return;
+  focusRef.current.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+ }, [focusRunId, rows.length]);
+ if (!rows.length) return <p className="node-trajectory-empty" role="status">本话题暂无节点运行记录。发送后，步骤会按轨迹列在这里。</p>;
+ return <div className="node-trajectory-list" role="list" aria-label="节点记录">
+  {rows.map(row => {
+   const focused = !!(focusRunId && row.runId && row.runId === focusRunId);
+   return <article key={row.key} role="listitem" className={`node-trajectory-row${focused ? ' is-focused' : ''}`} data-trajectory-key={row.key} ref={focused ? (node => { focusRef.current = node; }) : undefined}>
+    <div className="node-trajectory-copy">
+     <strong>{row.title}</strong>
+     <small>{row.summary}</small>
+     <div className="node-trajectory-meta">
+      {row.statusLabel && <span data-status={row.status || row.kind}>{row.statusLabel}</span>}
+      <time dateTime={row.createdAt}>{formatTrajectoryTime(row.createdAt)}</time>
+     </div>
+    </div>
+    {row.runId && onReadRun && <button type="button" className="node-trajectory-proof" onClick={() => { void Promise.resolve(onReadRun(row.runId!)).catch(() => undefined); }}>查看证明</button>}
+   </article>;
+  })}
+ </div>;
+}
+
+export function useNodeRecordView(activeConversationId?: string) {
+ const [view, setView] = useState<NodeRecordView>('chat');
+ const [focusRunId, setFocusRunId] = useState<string | null>(null);
+ useEffect(() => { setView('chat'); setFocusRunId(null); }, [activeConversationId]);
+ const showNodeRecord = (runId: string) => { setFocusRunId(runId); setView('nodes'); };
+ return { view, setView, focusRunId, showNodeRecord };
+}
+
+const KIND_MARK: Record<string, string> = { script: '剧', actor: '角', character: '角', scene: '场', shot: '镜', reference: '参', legacy: '旧' };
+
+function threadTags(entry: ConversationEntry, history?: NodeConversationHistoryControls) {
+ const tags: string[] = [];
+ if (entry.id.startsWith('legacy:')) tags.push('旧版');
+ const archive = history?.threadArchiveStates?.[entry.id];
+ if (archive?.archived || history?.resultArchivedList) tags.push('归档');
+ else if (!entry.id.startsWith('legacy:')) tags.push('活跃');
+ return tags;
+}
+
+function threadSummary(entry: ConversationEntry) {
+ if (entry.updatedAt) {
+  const date = new Date(entry.updatedAt);
+  if (!Number.isNaN(date.getTime())) return date.toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+ }
+ return entry.cardId ? '节点话题' : '话题';
 }
 
 /** A removed source has its own transcript; a canvas selection supplies no context or actions. */
-export function ReadOnlyNodeConversation({ title, kind, messages, history, entries, activeId, scriptId, blockedCardIds, onSelect, onReadRun }: {
- title: string; kind: string; messages: NodeConversationMessage[]; history: NodeConversationHistoryControls;
+export function ReadOnlyNodeConversation({ title, kind, messages, turns, history, entries, activeId, scriptId, blockedCardIds, onSelect, onReadRun }: {
+ title: string; kind: string; messages: NodeConversationMessage[]; turns?: NodeConversationTurn[] | null; history: NodeConversationHistoryControls;
  entries: ConversationEntry[]; activeId: string; scriptId: string; blockedCardIds: string[];
  onSelect: (id: string) => boolean | Promise<boolean>; onReadRun?: (runId: string) => void | Promise<void>;
 }) {
  const labels: Record<string, string> = { script: '剧本', actor: '角色', character: '角色', scene: '场景', shot: '镜头', reference: '参考' };
+ const { view, setView, focusRunId, showNodeRecord } = useNodeRecordView(activeId);
  return <section className="node-conversation-readonly" aria-label="原节点只读对话">
-  <header><div><small>{labels[kind] ?? '原节点'} · 历史记录</small><h2>{title || '原节点'}</h2></div><ConversationHistory entries={entries} activeId={activeId} scriptId={scriptId} blockedCardIds={blockedCardIds} onSelect={onSelect} history={history} /></header>
+  <header><div><small>{labels[kind] ?? '原节点'} · 对话记录</small><h2>{title || '原节点'}</h2></div><ConversationHistory entries={entries} activeId={activeId} scriptId={scriptId} blockedCardIds={blockedCardIds} onSelect={onSelect} history={history} /></header>
   <ConversationRecordControls history={history} />
-  <div className="node-conversation-readonly-messages">{messages.map((message, index) => <article key={message.id ?? index} data-message-id={message.id}><small>{message.role === 'user' ? '你' : '助手'}</small><ConversationMessageOrigin message={message} onReadRun={onReadRun} /><p>{message.text}</p></article>)}</div>
+  <NodeConversationViewTabs value={view} onChange={setView} />
+  {view === 'chat' ? <div className="node-conversation-readonly-messages" role="tabpanel" aria-label="对话记录">{messages.map((message, index) => <article key={message.id ?? index} data-message-id={message.id}><small>{message.role === 'user' ? '你' : '助手'}</small><ConversationMessageOrigin message={message} onReadRun={onReadRun} onShowNodeRecord={showNodeRecord} /><p>{message.text}</p></article>)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={turns} focusRunId={focusRunId} onReadRun={onReadRun} /></div>}
   {history.draft?.snapshot.text && <details><summary>本话题未发送的本机草稿</summary><pre>{history.draft.snapshot.text}</pre></details>}
  </section>;
 }
@@ -162,9 +239,9 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
   finally { if (version === selectionVersion.current) setSelecting(null); }
  }
  return <Popover open={open} onOpenChange={value => { selectionVersion.current++; setSelecting(null); setSelectionError(''); setOpen(value); setQuery(serverSearch ? history?.searchQuery ?? '' : ''); if (value && serverSearch) submitSearch(history?.searchQuery ?? ''); }}>
-  <PopoverTrigger asChild><button type="button" className="workspace-history-trigger" aria-label="历史对话" title="历史对话"><Clock3 size={16} /></button></PopoverTrigger>
-  <PopoverContent className="canvas-surface workspace-history" align="end" sideOffset={10} collisionPadding={12} aria-label="历史对话" onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onKeyDown={event => event.stopPropagation()}>
-   <h2>历史对话</h2>
+  <PopoverTrigger asChild><button type="button" className="workspace-history-trigger" aria-label="对话记录" title="对话记录"><Clock3 size={16} /></button></PopoverTrigger>
+  <PopoverContent className="canvas-surface workspace-history" align="end" sideOffset={10} collisionPadding={12} aria-label="对话记录" onOpenAutoFocus={event => { event.preventDefault(); searchInput.current?.focus(); }} onKeyDown={event => event.stopPropagation()}>
+   <h2>对话记录</h2>
    {history?.onArchiveFilter&&<div role="tablist" aria-label="话题收纳筛选" className="workspace-history-archive-filters"><button type="button" role="tab" aria-selected={!history.archivedList} disabled={!history.archiveSupported} onClick={()=>{void Promise.resolve(history.onArchiveFilter?.(false)).catch(()=>undefined);}}>活跃话题</button><button type="button" role="tab" aria-selected={!!history.archivedList} disabled={!history.archiveSupported} onClick={()=>{void Promise.resolve(history.onArchiveFilter?.(true)).catch(()=>undefined);}}>已归档</button></div>}
    {history?.onArchiveFilter&&<p className="workspace-history-scope">{history.archivedList!==history.resultArchivedList?`本次筛选尚待读取，下方保留上次${history.resultArchivedList?'归档':'活跃'}列表。`:history.resultArchivedList?'归档列表 · 打开只读取原消息和任务。':'活跃列表 · 归档后可从“已归档”找回。'}</p>}
    <form className="workspace-history-search" onSubmit={event => { event.preventDefault(); event.stopPropagation(); if (serverSearch) submitSearch(query); }}><Search size={21} aria-hidden="true" /><input ref={searchInput} data-voice-ignore type="search" disabled={!!history?.searchUnavailableReason} aria-label={serverSearch ? '搜索对话全文' : '搜索已载入的对话标题'} placeholder={serverSearch ? '搜索原话与已保存回复' : '搜索已载入的对话标题'} value={query} onChange={event => setQuery(event.target.value)} />{serverSearch && <><button type="submit" disabled={!!selecting || !!history?.searchUnavailableReason}>搜索</button>{(query || history?.searchQuery) && <button type="button" disabled={!!selecting || !!history?.searchUnavailableReason} onClick={() => { setQuery(''); submitSearch(''); }}>清除</button>}</>}</form>
@@ -173,12 +250,24 @@ export function ConversationHistory({ entries, activeId, scriptId, blockedCardId
    {history?.threadsLoading && <p className="workspace-history-feedback" role="status">正在读取对话列表…</p>}
    {(selectionError || history?.threadsError) && <p className="workspace-history-feedback" role="alert">{selectionError || history?.threadsError}</p>}
    {history?.searchUnavailableReason && <p className="workspace-history-feedback" role="alert">{history.searchUnavailableReason}</p>}
-   <div className="workspace-history-list" role="list" aria-label="对话列表">
-    {matches.map(entry => <div role="listitem" key={entry.id}><button type="button" className="workspace-history-item" aria-current={entry.id === activeId ? 'true' : undefined} disabled={!!selecting || blockedCardIds.includes(entry.cardId)} title={blockedCardIds.includes(entry.cardId) ? '这个节点正在回复，完成后可切换对话' : entry.title} onClick={() => { void select(entry.id); }}>
-     <span className="workspace-history-name"><span>{entry.title}</span>{entry.cardId === scriptId && <small>剧本</small>}</span>
-     {entry.updatedAt && <time dateTime={new Date(entry.updatedAt).toISOString()} title={new Date(entry.updatedAt).toLocaleString('zh-CN')}>{new Date(entry.updatedAt).getMonth() + 1}/{new Date(entry.updatedAt).getDate()}</time>}
-    </button>{history?.threadArchiveStates?.[entry.id]&&<ArchiveThreadAction history={history} threadId={entry.id} {...history.threadArchiveStates[entry.id]} active={open&&history.archivedList===history.resultArchivedList} hostKey={String(listOwner.current.epoch)} compact/>}</div>)}
-    {matches.length === 0 && !history?.threadsLoading && !history?.threadsError && !history?.searchUnavailableReason && <p className="workspace-history-empty" role="status">{serverSearch ? history?.resultQuery ? '可读历史中没有找到匹配文字' : '还没有历史对话，聊几句就会留在这里' : search ? '已载入的标题中没有找到相关对话' : '还没有历史对话，聊几句就会留在这里'}</p>}
+   <div className="workspace-history-list skill-capsules" role="list" aria-label="对话记录列表">
+    {matches.map(entry => {
+     const tags = threadTags(entry, history);
+     const mark = KIND_MARK[entry.kind || (entry.id.startsWith('legacy:') ? 'legacy' : '')] || (entry.cardId === scriptId ? '剧' : '话');
+     const blocked = blockedCardIds.includes(entry.cardId);
+     return <div role="listitem" key={entry.id} className={`workspace-history-capsule skill-row${entry.id === activeId ? ' is-current' : ''}`}>
+      <button type="button" className="skill-row-open workspace-history-item" aria-current={entry.id === activeId ? 'true' : undefined} disabled={!!selecting || blocked} title={blocked ? '这个节点正在回复，完成后可切换对话' : entry.title} onClick={() => { void select(entry.id); }}>
+       <span className="skill-row-art" aria-hidden="true"><span>{mark}</span></span>
+       <span className="skill-row-copy">
+        <strong>{entry.title}</strong>
+        <small>{threadSummary(entry)}</small>
+        {!!tags.length && <span className="workspace-history-tags">{tags.map(tag => <span key={tag}>{tag}</span>)}{entry.cardId === scriptId && <span>剧本</span>}</span>}
+       </span>
+      </button>
+      {history?.threadArchiveStates?.[entry.id] && <div className="skill-row-actions"><ArchiveThreadAction history={history} threadId={entry.id} {...history.threadArchiveStates[entry.id]} active={open&&history.archivedList===history.resultArchivedList} hostKey={String(listOwner.current.epoch)} compact/></div>}
+     </div>;
+    })}
+    {matches.length === 0 && !history?.threadsLoading && !history?.threadsError && !history?.searchUnavailableReason && <p className="workspace-history-empty" role="status">{serverSearch ? history?.resultQuery ? '可读历史中没有找到匹配文字' : '还没有对话记录，聊几句就会留在这里' : search ? '已载入的标题中没有找到相关对话' : '还没有对话记录，聊几句就会留在这里'}</p>}
    </div>
    {history&&<ArchiveOperationStatus history={history} active={open} hostKey={String(listOwner.current.epoch)}/>}
    {history && <div className="workspace-history-footer">{history.hasMoreThreads && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve(history.onMoreThreads?.()).catch(() => undefined); }}>{history.threadsLoading ? '正在读取…' : '加载更多对话'}</button>}{(history.onRefreshThreads || history.onRefresh) && <button type="button" disabled={history.threadsLoading || !!selecting} onClick={() => { void Promise.resolve((history.onRefreshThreads ?? history.onRefresh)?.()).catch(() => undefined); }}>重新读取列表</button>}</div>}

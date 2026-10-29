@@ -63,7 +63,7 @@ describe('node conversation history UI', () => {
    title: '已删除的 B 角色', kind: 'actor', messages: [{ id: 'B-reply', role: 'agent', text: 'B 的原始回复', source: 'model', runId: 'B-run' }],
    history: { readOnlyReason: '原节点已不可用，可阅读原对话。' }, entries: [], activeId: 'B-thread', scriptId: project.script.id, blockedCardIds: [], onSelect: async () => true, onReadRun: mutate,
   }));
-  expect(html).toContain('已删除的 B 角色'); expect(html).toContain('角色 · 历史记录'); expect(html).toContain('B 的原始回复'); expect(html).toContain('查看原任务');
+  expect(html).toContain('已删除的 B 角色'); expect(html).toContain('角色 · 对话记录'); expect(html).toContain('B 的原始回复'); expect(html).toContain('节点记录');
   expect(html).not.toContain('A_PRIVATE'); expect(html).not.toContain('<img');
   for (const action of ['发送创作要求', '生成画面', '采用', '定位', '写入草稿']) expect(html).not.toContain(action);
   expect(mutate).not.toHaveBeenCalled();
@@ -108,9 +108,9 @@ describe('node conversation history UI', () => {
  it('offers original-task reads only for model replies and never treats notices or legacy rows as Run authority', () => {
   const read = vi.fn();
   const row = { id: 'reply', role: 'agent' as const, text: '原回复', runId: 'original-run', source: 'model' as const };
-  expect(renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: row, onReadRun: read }))).toContain('查看原任务');
-  for (const source of ['client_notice', 'legacy'] as const) expect(renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { ...row, source }, onReadRun: read }))).not.toContain('查看原任务');
-  expect(renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { ...row, role: 'user' }, onReadRun: read }))).not.toContain('查看原任务');
+  expect(renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: row, onReadRun: read }))).toContain('节点记录');
+  for (const source of ['client_notice', 'legacy'] as const) expect(renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { ...row, source }, onReadRun: read }))).not.toContain('节点记录');
+  expect(renderToStaticMarkup(createElement(ConversationMessageOrigin, { message: { ...row, role: 'user' }, onReadRun: read }))).not.toContain('节点记录');
   expect(read).not.toHaveBeenCalled();
  });
 
@@ -124,7 +124,7 @@ describe('node conversation history UI', () => {
 
  it('adds the same history and import affordances to the full script editor without replacing its document or draft', () => {
   const html = renderToStaticMarkup(createElement(ScriptEditor, { ...scriptProps, history: { readOnlyReason: '原节点已移除，可继续阅读', hasOlder: true, onLoadOlder: noOp, onRefresh: noOp, coverage: 'legacy_partial' } }));
-  expect(html).toContain('新建剧本对话'); expect(html).toContain('历史对话'); expect(html).toContain('查看更早记录');
+  expect(html).toContain('新建剧本对话'); expect(html).toContain('对话记录'); expect(html).toContain('查看更早记录');
   expect(html).toContain('原节点已移除，可继续阅读'); expect(html).toContain('剧本未发草稿'); expect(html).toContain('客户端提示');
   expect(html).toMatch(/<button[^>]*aria-label="发送创作指令"[^>]*disabled=""/); expect(html).not.toMatch(/<textarea[^>]*aria-label="剧本创作指令"[^>]*disabled=""/);
  });

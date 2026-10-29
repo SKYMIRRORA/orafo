@@ -1,5 +1,26 @@
 # R-1028-01 剧本设定器系统设计交接
 
+## 2026-10-29 确认后的提交兼容修复（候选已验，待CLI下一窄静态窗）
+
+源码交付已实际完成：C=ebc8bf81c9299f797d2f9fc646fd9376d0050c3e，正常合并保留8537/b5/8ea及所有作者后，D=1983951de17c42b2a083248d1ff2a8b82b4d81cd已atomic推master与codex/script-setter-confirm-feedback-20261029，双ref exact ls-remote一致；D时工作树干净。合包只核docs802份/6666目标0源码文档断链、features127/141/887/392、plan36/247结构通过，incoming canonical source与其原主线逐字保持；本旧v1源/测试与合后main新功能验证分列，不重报全仓或实际部署。当前仅补E收据，后续SHA沿正常Git历史，不要求回执引用自身。维护方已收到C/D与两源包，主站仍待其下一窄静态窗。
+
+用户随后发图，原男频/玄幻/战神与六组/10集确认后显示“这次创作没有完成，剧本没有改动，可以重试。”。上轮反馈补丁已生效，不能据此当创作链已完成。只读MCP原af32工程/3d05工作室/26b11分支确可读，Run列表为空；维护方08:37:21Z与08:38:59Z精确PG查全actor该工程Run/Attempt/holds/events及admissions/text admissions、08:00后commands/domain events均空，分别保原audit SHA302a711c与976f229b，不冒核供应商账。正规MCP GET节点话题仅见cee468ad-6a99-4c13-a1b1-95bef8d9da3f、16:32:27.319354+08创建、headOrder0，prepare已创建话题但无accepted turn；不据空列表断言绝对未发网络或某个具体后端码。
+
+旧v1确切文案只在script-assistant.failure()未知错误兜底。固定setter instruction被sendScriptInstruction捕成普通script/canvas submission：空输入的同scope双复制可在beforeCreate冲突，prepare后current ref换到未ready bridge可在onRunPrepared.assertReady抛，均在Run POST之前，原错误被兜底。源码路径与现象吻合；本次具体异常未保原码，正在真实隔离重放，不把猜测写成provider失败。显式setter origin候选只在NodePrompt→Workbench本地传递，不能捕获/清掉普通输入，不接typedbrief新API、不放宽原稿/来源/权限guard。
+
+唯一CLI维护方要求本次auth静态新窗串行整合该窄修；本聊天仅准备私有2源候选/先红后绿零模型证据及Git交付。上次用户静态单次例外已耗尽，root/子代理本轮0主站publish/lifecycle/SQL/模型。原反馈发布/恢复回执及141/v2后续顺序保如下，候选通过和actual发布后按真正证据续记，不预填。
+
+
+最终两源候选：workbench raw2ab7a135acd6fda9537972052060cd32e0e63fec667beee64f681f3748ced289、NodePrompt raw5912d0ff79a588b3c20aae0cd7bceb5262a1c7dae1685231f240875c355359d1，均CRLF；完整1047源只变2/保1045，source435143edcd44502e43bf6ebb4e845deb7b7351abd1064321c865bbbc38d31508。[两源raw守卫补丁](../../deploy/frontend-overlays/R-1028-01-legacy-setter-submit-draft.patch) SHA48841cdb36fc88a4069ef86b106de1146a2466ec392156b581e70ac23e0fdb4e，应用/边界及验证见[overlay清单](../../deploy/frontend-overlays/R-1028-01-legacy-setter-submit-draft.json)。setter本地origin不进API、不capture/ACK普通draft；复制按完整scope去重，普通input仍各view捕获自己的receipt并保持原来源/ACK guard。
+
+同一冻结runtime32源/实际NodePrompt事件回调与JSX转发/Workbench函数的strict内存HTTP回放，原9case红4PASS5FAIL（2.619s，exit1）→最终绿9PASS0FAIL0skip（1.673s，exit0）。4项原行为反例是新thread加载桥onRunPrepared拒绝、空同scope复制冲突、setter消费普通draft和非空稿首话题过渡；第5只是copy次数冗余，旧普通dispatch正常。ordinary双view成功清稿、来源变更Run0、不同完整scope独立捕获及真实NodeConversationClient原pending阻重复/GET-only均通过。中间6856源7/8的普通ACK回归保test-green-initial-r8，恢复旧普通capture而未放宽断言；015133旧patch与中间构建只留历史，禁止发布。原9case固定原件在test-red-r9/test-green-r9的runner.log、source-proof.json、observations.json、run-summary.json及test-comparison.json，后续额外真实配方补验另记。此为真实源码函数与模块回放，非浏览器/GoPGTemporal/真实供应商或平台业务Run验收。
+
+最终补充截图完整配方：male-rule、玄幻/战神、男频、忠犬/小人物、末世/多时空穿越、器物金手指/专业碾压、冷峻宫廷权谋、三幕式10集、extra空，分别general/screenwriter，真实旧catalog按name核ID。最终同11case红4PASS7FAIL/2.761s→绿11PASS0FAIL0skip/1.562s，两新绿均topic1/RunPOST1、budget1步12000、普通draft逐字保留/capture与clear0，未误入episode/general prerequisite；10集不扩调用。32冻结runtime输入逐项父seal匹配、红绿runtime同9e90d6e204b32c5e969144e305ceb43bcda0ad30916bae6d8cad360186d9850b。最终test-red/test-green日志与source-proof/summary/observations及test-comparison.json已冻；原9case原件及test-comparison-r9.json另保。fixture raw6b1b3241c8bb064c9bec68f97b8cb599def31ed17237104f65ecfad8a717b077，test raw544c51e6408e4e2f17df665e2640110b205d95a80f1fd2a5a9f74d5808755a45。
+
+最终strict旧生产源码type及2841模块完整build22.28s exit0；沿既有旧test/vite支撑排除、同锁Zod私有副本，不冒全main type。raw2源LF应用/CRLF恢复重放通过，dist223保原221非HTML、无删除，仅index改变并加DQjGVWch JS，q6 CSS原字节保持。初比错把历史BDx当current、final出目录覆盖只替首处导致资产保留落旧目录，均在私有校验发现并更正；raw完整清单保在production-dist-final-seal.json，不动产品源或实际服务。
+
+维护方已明确先完成当前auth/原专业窗口，该两源进入紧接下一窄静态窗；本聊天仍0新publish/lifecycle/SQL/模型，不把已交候选当actual已切或生成品质已验。原先“本次auth窗叠加”属早期排程，现行按此后续串行窗。原费用/采用/unknown、用户原草稿/选择和canonical141/v2保持；源码Git交付按后续真正双ref回读续记。
+
 ## 2026-10-29 旧v1反馈已发布并恢复后复验（现行；监督合同待维护方证明）
 
 **恢复后实测**：08:10:19.100Z–08:11:19.471Z连续60.312秒13样本同源metadata、API health/version及rawHTML均200，source0cf/release6cbe/current3b9ab/API6d/head140/HTML49f保持。08:12后tab2本地自定义留空点击确认立即显示modal alert；08:15:43新建tab3真实加载index-DLjbnepQ.js、editor正常，errors[]/无整页横溢；临时tab3已关闭，原tab1未动、tab2原选择保持并保留预览。只读当前Web45080/API59252；旧helper51332、orphan94220均已不存在，但共同父PID99616已不存在，已知平台最新监督状态仍旧V7 failed，尚未取得对应新plan/state及严格49f证明。随后CLI回报用户直接确认16:00本人手动启动（原call_f034200ef32e4a17b8e9dd9a44875a0c）；来源依维护方回报分列，正式监督重封仍其独立窗口，HTTP恢复不等于监督合同闭合。本聊天0追加publish/启停/SQL/模型。私有recovery-watch.json、post-recovery-confirm.png/json、post-recovery-fresh-load.json分别为HTTP、缓存页面本地反馈及新加载证据。 唯一CLI维护方随后明确静态效果可如实先交付，正式监督重封由其独立承接，不要求本聊天继续等待或重做发布；root再次确认全部子代理0starts/生命周期操作，后续仍原CLI窗口。

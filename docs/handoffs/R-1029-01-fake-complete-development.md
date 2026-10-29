@@ -59,4 +59,12 @@
 
 ### 仍未完成或未验
 
-支付实收缺收款渠道，用户已明确尚无渠道；HTTP之后自动跨轨failover未开放；顺序生成限同卡图片有限批次，未扩全局跨模态无限运行。真实海螺/Wan/Seedance/Vidu商业出片、UGC口型品质和听审、完整跨岗位商业制作、共享主站部署、用户视觉认可及另一实体电脑接收均须各自证据。Git交付与精确远端回读在后续真实收据补入，不预填最终SHA。
+支付实收缺收款渠道，用户已明确尚无渠道；HTTP之后自动跨轨failover未开放；顺序生成限同卡图片有限批次，未扩全局跨模态无限运行。真实海螺/Wan/Seedance/Vidu商业出片、UGC口型品质和听审、完整跨岗位商业制作、共享主站部署、用户视觉认可及另一实体电脑接收均须各自证据。
+
+### 已取得的源码交付收据
+
+D为 `b5eaef1c67acf8acc40403412c58dc6acb2dd22d`，已正常atomic推送GitHub `master` 与 `codex/fake-complete-20261029`，随后独立`ls-remote`回读两个ref均为同一完整D。D树已包含固定来源C a5cc26c5及本交接和计划条目；当前隔离工作树已逐项核同一D，源码ACK只记当前电脑。后续E登记这个已存在的D，不将E引用自身；最新Git提交沿正常历史继续。
+
+最终features生成/校验、docs断链检查及plan结构校验均通过（802份Markdown、0断链；36项排程、0结构阻断）。这些检查不替代CI、另一电脑独立接收或实际主站。实际兼容发布仍在原唯一CLI窗口，0本任务共享服务启停/迁移/供应商收费请求；专属PG测试容器已正常停止并移除，共享容器与原工作区保持。
+
+完整动态`plan:check`另存`.local/audit-final/delivery-plan-check-final.json`，exit2，保留全仓16阻断/53提醒，未把它说成绿色。本轮审计、决策与双轨三项均sourceMerged/deliveryMerged=true且无taskBlocker；它们明确缺另一电脑接收，要求页面证据的条目仍无visibility，recordedComplete=false。结构校验通过不消除此动态停点。

@@ -23,10 +23,10 @@ import { ProjectTeamCreativeContext } from "@/components/project-team-creative-c
 import {DramaTaskPlanPanel} from "./drama-task-plan";
 import {parseDramaTaskPlanProposal,validateDramaTaskPlan,type DramaTaskPlanChoice,type DramaTaskPlanDraft} from "@/lib/orafo/drama-task-plan";
 import { isLegacyContextTask, type ProjectContextTaskType } from '@/lib/orafo/drama-context-task';
-import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, type ProfessionalArtifactRead, type WritingPlanContext } from '@/lib/orafo/drama-professional';
+import { parseProfessionalWritingArtifact, professionalArtifactCurrent, professionalReviewChoices, professionalWritingResultCitesSources, type ProfessionalArtifactRead, type WritingPlanContext } from '@/lib/orafo/drama-professional';
 import { dramaProfessionalReworkReady, dramaReworkFindingsForTask, dramaReworkFindingsNote } from '@/lib/orafo/drama-rework-findings';
 import { dramaShotReviseBindingMatches, dramaShotReviseCandidateSummary, dramaShotReviseFrozenCandidate, dramaShotReviseInputReadGuidance, dramaShotRevisePrepareNote, dramaShotReviseRequiresDirectorInputRead, dramaShotReviseAdoptEvidenceWarning, dramaShotReviseResultCitesCandidateRead, dramaShotReviseResultEvidenceLists, dramaShotReviseResultEvidenceNote } from '@/lib/orafo/drama-shot-revise';
-import { DramaProfessionalWritingPreview } from './drama-professional-writing';
+import { DramaProfessionalAdoptEvidenceNote, DramaProfessionalWritingPreview } from './drama-professional-writing';
 import { DramaCompletionPanel } from './drama-completion';
 
 export type DramaReworkPanelProps = {
@@ -531,6 +531,10 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
   const budget = dramaTaskBudget(effectiveTaskType, !!writingPlanContext);
   const currentProfessional = !!plan && !!professionalRead && professionalArtifactCurrent(plan, professionalRead);
   const professionalReviews = plan && professionalRead?.report.taskType === 'professional.episode_writer' ? professionalReviewChoices(plan, professionalRead.artifact.taskId) : [];
+  const professionalBridgeReview = bridgeReviewId ? professionalReviews.find(review => review.artifact.id === bridgeReviewId) : undefined;
+  const professionalWriterSoftCites = professionalRead ? professionalWritingResultCitesSources(professionalRead) : true;
+  const professionalReviewSoftCites = professionalBridgeReview ? professionalWritingResultCitesSources(professionalBridgeReview) : true;
+  const professionalBridgeSoftCites = professionalWriterSoftCites && professionalReviewSoftCites;
   const reworkFindings = dramaReworkFindingsForTask(findings, plan, taskType, { professionalRead, writingPlanContext });
   const professionalReworkReady = dramaProfessionalReworkReady(findings, plan, professionalRead);
   const artifacts = plan?.artifacts ?? [];
@@ -567,6 +571,7 @@ export function DramaReworkPanel(props: DramaReworkPanelProps) {
             </select></label>
             {bridgeReviewId && professionalReviews.find(review => review.artifact.id === bridgeReviewId) && <DramaProfessionalWritingPreview read={professionalReviews.find(review => review.artifact.id === bridgeReviewId)!} />}
             <p className="drama-note">选择仅指定两份原产物。准备时由服务端核对同源、当前代次、完整独审和全部原问题闭合；未通过不会准备修稿。</p>
+            {bridgeReviewId && <DramaProfessionalAdoptEvidenceNote cites={professionalBridgeSoftCites} />}
             <button type="button" disabled={!!busy || !!pending || !!prepared || !currentProfessional || !professionalReviews.some(review => review.artifact.id === bridgeReviewId)} onClick={() => { changeTaskType('episode.revise'); setRead(null); setShotRead(null); setWritingPlanContext({ schemaVersion: 1, artifactId: professionalRead.artifact.id, reviewArtifactId: bridgeReviewId }); setNotice('两份原产物已选为修稿上下文，尚未准备或执行；请核对下方要求和原稿。'); }}>将方案选入原稿修订</button>
           </section>}
         </>}

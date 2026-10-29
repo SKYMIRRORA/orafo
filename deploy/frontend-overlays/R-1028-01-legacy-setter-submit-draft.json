@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "requirementIds": [
+    "R-1028-01"
+  ],
+  "refinementDate": "2026-10-29",
+  "scope": "Legacy v1 setter fixed instructions are separate from ordinary composer drafts. Canonical typed v2 remains unchanged.",
+  "baseline": {
+    "sourceDigest": "0cfb72a3205b4983071eb441d4a90fa325cef077332cff64c120218ebe4310eb",
+    "sourceProvenance": "Published legacy feedback layer 0cf, release 6cbe33dd; an authorized sole publisher must fresh-check current API/static and raw pins before preparing a later source with disjoint auth changes.",
+    "apiCommit": "6d61511698ed",
+    "migrationHead": "140_contact_auth.sql",
+    "requiredPriorOverlay": "R-1028-01-legacy-confirm-feedback.json"
+  },
+  "patch": "R-1028-01-legacy-setter-submit-draft.patch",
+  "patchSHA256": "48841cdb36fc88a4069ef86b106de1146a2466ec392156b581e70ac23e0fdb4e",
+  "patchLineEndings": "LF",
+  "patchContext": 0,
+  "application": "In an owned private copy, verify both old raw SHA256 values, normalize these two files to LF, git apply --unidiff-zero --check then apply, restore CRLF and verify new raw SHA256 and bytes. Never apply to a running or mutable shared source. The sole publisher owns fresh currentDigest CAS, API compatibility, combined-source validation, controller HTML binding and actual deployment.",
+  "files": [
+    {
+      "path": "web/components/workbench.tsx",
+      "oldSHA256": "17bcff6bcc0a66f9919c4897be22da83189c237922c054c2f9491089da44f23a",
+      "newSHA256": "2ab7a135acd6fda9537972052060cd32e0e63fec667beee64f681f3748ced289",
+      "oldBytes": 276862,
+      "newBytes": 277181,
+      "lineEndings": "CRLF"
+    },
+    {
+      "path": "web/components/canvas/node-prompt.tsx",
+      "oldSHA256": "e7e951b85514867caabc0ae2299a99d65731577ccf3c58068c6dcae7d09ce0e5",
+      "newSHA256": "5912d0ff79a588b3c20aae0cd7bceb5262a1c7dae1685231f240875c355359d1",
+      "oldBytes": 45287,
+      "newBytes": 45316,
+      "lineEndings": "CRLF"
+    }
+  ],
+  "closure": {
+    "sourceFiles": 1047,
+    "preservedSourceFiles": 1045,
+    "changedSourceFiles": 2,
+    "sourceDigest": "435143edcd44502e43bf6ebb4e845deb7b7351abd1064321c865bbbc38d31508",
+    "distFiles": 223,
+    "preservedNonHTML": 221,
+    "removedFiles": 0
+  },
+  "behavior": [
+    "Pass a local setter origin only from the actual setter confirmation through the Workbench callback; do not send it to the API.",
+    "Setter fixed instructions do not capture or ACK-clear ordinary script/canvas composer drafts.",
+    "Copy a complete original draft scope once before selecting a new topic.",
+    "Ordinary input retains separate per-view submission receipts and ACK/source guards; no capture deduplication is introduced."
+  ],
+  "boundaries": [
+    "No requestScriptReply or runtime API payload changes; original Run recovery, quota, fee and unknown rules remain.",
+    "No new backend endpoint, migration, credentials, provider, role or setting.",
+    "No canonical typed-v2 replacement or ordinary source/document guard weakening.",
+    "This chat did not publish this two-source repair, restart services, run SQL or trigger any real API generation. Actual deployment remains the sole CLI next static window."
+  ],
+  "validation": {
+    "regression": "Same final 11 source-function replay cases: old 0cf 7 failing and 4 passing in 2.761 seconds; final candidate 11 passing, zero failed/skipped/cancelled in 1.562 seconds. Six old failure cases exercise four real behaviors including the full screenshot recipe in both modes; the seventh is redundant scope-copy count, while old ordinary dispatch succeeds. Prior 9-case receipts remain separately preserved.",
+    "implementation": "AST-extracted actual NodePrompt confirm and JSX callback, actual Workbench submit, frozen real LocalDraft/InputDraft/ConversationBridge/NodeConversationHistoryClient/requestScriptReply; strict in-memory fetch. No real browser, API, DB, network or model.",
+    "controls": "Ordinary accepted double-view ACK, changed-source refusal, distinct full-scope captures, and real original-client pending/GET-only unknown recovery remain passing. Intermediate 6856 candidate exposed an ordinary ACK regression and was superseded; do not apply it.",
+    "rawReplay": "Final patch normalizes LF then restores CRLF; both expected raw after SHA256 and bytes match.",
+    "type": "Final strict legacy production-source typecheck passed. Existing exclusions for old tests/vite support and same lock-matched private Zod copy remain; this is not a full-main typecheck.",
+    "build": "Final 2841-module production build passed in 22.28 seconds; existing chunk/dynamic-import warnings retained. Current q6 CSS raw is unchanged; all 221 prior non-HTML files retained.",
+    "entry": "e2e/script-setter-legacy-submit.test.mjs",
+    "fixture": "e2e/script-setter-legacy-submit.fixture.mjs",
+    "publication": "not-yet-published",
+    "screenshotRecipe": "Full male-rule / 玄幻+战神 / male audience / 忠犬+小人物 / 末世+多时空穿越 / 器物金手指+专业碾压 / 冷峻宫廷权谋 / 三幕式 / 10集 / empty extra: general and screenwriter each create one simulated topic and one simulated Run, budget maxSteps=1/maxOutputTokens=12000, preserve every ordinary draft, capture/clear=0, and do not hit episode/general prerequisite guards."
+  }
+}

@@ -13,7 +13,8 @@ import { composerGeneration, getComposerModels, getComposerModelsServerSnapshot,
 import { useModelCatalog, type MediaComposeRequest, type MediaKind } from '@/lib/orafo/model-catalog';
 import { ComposerPicks } from '@/components/canvas/composer-picks';
 import { CreationModeMenu } from '@/components/canvas/creation-mode-menu';
-import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
+import { ConversationHistory, ConversationMessageOrigin, ConversationRecordControls, NodeConversationViewTabs, NodeTrajectoryList, useNodeRecordView, type NodeConversationHistoryControls, type NodeConversationMessage } from '@/components/canvas/conversation-history';
+import type { NodeConversationTurn } from '@/lib/orafo/node-conversation-history';
 import { DirectorSettings } from '@/components/canvas/director-settings';
 import { insertDictationText } from '@/lib/orafo/dictation';
 import type { CreativeMode, ScriptTask } from '@/lib/orafo/script-assistant';
@@ -62,6 +63,7 @@ export type WorkspaceAssistantProps = {
  instruction: string;
  onInstruction: (text: string) => void;
  messages: NodeConversationMessage[];
+ conversationTurns?: NodeConversationTurn[] | null;
  history?: NodeConversationHistoryControls;
  conversations: ConversationEntry[];
  activeConversationId: string;
@@ -115,7 +117,7 @@ function citedMentions<T extends { id: string; title: string }>(text: string, it
  return found;
 }
 
-function Message({ turn, mentions, onLocate, onReadRun }: { turn: NodeConversationMessage; mentions: { id: string; title: string }[]; onLocate?: (id: string) => void; onReadRun?: (runId: string) => void | Promise<void> }) {
+function Message({ turn, mentions, onLocate, onReadRun, onShowNodeRecord }: { turn: NodeConversationMessage; mentions: { id: string; title: string }[]; onLocate?: (id: string) => void; onReadRun?: (runId: string) => void | Promise<void>; onShowNodeRecord?: (runId: string) => void }) {
  const user = turn.role === 'user';
  const parts = citedMentions(turn.text, mentions);
  let rest = turn.text;
@@ -130,13 +132,14 @@ function Message({ turn, mentions, onLocate, onReadRun }: { turn: NodeConversati
  });
  if (rest) pieces.push({ key: 'tail', text: rest });
  return <article className={`workspace-message ${user ? 'is-user' : 'is-agent'}`} data-message-id={turn.id}>
-  <ConversationMessageOrigin message={turn} onReadRun={onReadRun} />
+  <ConversationMessageOrigin message={turn} onReadRun={onReadRun} onShowNodeRecord={onShowNodeRecord} />
   <div className="workspace-message-copy">{pieces.map(piece => piece.id ? <button type="button" key={piece.key} className="workspace-mention-link" onClick={() => onLocate?.(piece.id!)}>{piece.text}</button> : <span key={piece.key}>{piece.text}</span>)}</div>
  </article>;
 }
 
 export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
  const frame = useRef<HTMLElement>(null);
+ const record = useNodeRecordView(props.activeConversationId);
  const composeActionFocus = useRef<'input' | 'skill' | null>(null);
  const log = useRef<HTMLDivElement>(null);
  const box = useRef<HTMLTextAreaElement>(null);
@@ -316,6 +319,7 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
 
   <div ref={log} data-draft-scroll={`assistant-log-${props.activeConversationId||props.scriptId}`} data-draft-scroll-basis={props.messages.map(message=>message.id).join(",")} className="workspace-chat" role="log" aria-label="创作对话" aria-live="polite" aria-relevant="additions text" onScroll={syncScroll}>
    <ConversationRecordControls history={props.history} onLoadOlder={loadOlder} />
+   <NodeConversationViewTabs value={record.view} onChange={record.setView} />
    {!props.floating && props.image && !pictureBroken && props.kind !== 'script' && <button type="button" className="workspace-picture" aria-label={`查看${props.title || '当前节点'}的画面`} onClick={() => setPictureOpen(true)}><img src={props.image} alt="" onError={() => setPictureBroken(true)} /></button>}
    {pictureOpen && props.image && <div className="workspace-picture-dialog" role="dialog" aria-label={`${props.title || '当前节点'}的画面`} onClick={event => { if (event.currentTarget === event.target) setPictureOpen(false); }}><div><img src={props.image} alt="" /><div><button type="button" onClick={() => { setPictureOpen(false); props.onFocus(); }}>定位到画布</button><button type="button" onClick={() => setPictureOpen(false)}>关闭</button></div></div></div>}
    {!props.initial && !!props.documents?.length && <div className="workspace-doc-row">{props.documents.map(document => <button type="button" key={document.id} className="workspace-doc-card" onClick={document.onOpen}><span className="workspace-file-icon"><FileText size={14} /></span><span>{document.title}</span></button>)}</div>}
@@ -329,12 +333,12 @@ export function WorkspaceAssistant(props: WorkspaceAssistantProps) {
      <button type="button" onClick={() => props.onStartScript?.('adaptation')}><Sparkles size={16} /><span>从故事开始改编</span></button>
     </div>
    </div>}
-   {!props.initial && props.messages.length === 0 && !props.history?.loading && <div className="workspace-assistant-welcome">
+   {!props.initial && record.view === 'chat' && props.messages.length === 0 && !props.history?.loading && <div className="workspace-assistant-welcome">
     {!props.documents?.length && <p>{modeDescription}。说一句，或从下面接着做。</p>}
     {!props.documents?.length && props.prompt.trim() && <blockquote>{props.prompt}</blockquote>}
     <div className="workspace-starter-prompts">{prompts.map(prompt => <button type="button" key={prompt} onClick={() => suggest(prompt)}>{prompt}<ArrowUp size={12} /></button>)}</div>
    </div>}
-   {props.messages.map((turn, index) => <Message key={turn.id ?? `${index}-${turn.role}`} turn={turn} mentions={props.mentions ?? []} onLocate={props.onMention} onReadRun={props.onReadRun} />)}
+   {record.view === 'chat' ? <div role="tabpanel" aria-label="对话记录">{props.messages.map((turn, index) => <Message key={turn.id ?? `${index}-${turn.role}`} turn={turn} mentions={props.mentions ?? []} onLocate={props.onMention} onReadRun={props.onReadRun} onShowNodeRecord={record.showNodeRecord} />)}</div> : <div role="tabpanel" aria-label="节点记录"><NodeTrajectoryList turns={props.conversationTurns} focusRunId={record.focusRunId} onReadRun={props.onReadRun} /></div>}
    {props.busy && <div className="workspace-assistant-thinking" role="status"><LoaderCircle size={14} className="animate-spin" /><span>正在看当前节点</span></div>}
    {!!props.toolProgress?.calls.length && <details className="workspace-production canvas-agent-tools">
     <summary><span className="workspace-production-title"><ListTodo size={14} />本轮工具记录</span><span className="workspace-production-counts">{props.toolProgress.calls.length} 次<ChevronDown size={12} /></span></summary>
