@@ -69,6 +69,7 @@ test('ordinary method authorship preserves private learning pins, original unkno
   }
   async function open() {
     await page.goto(`/#editor/${ids.project}`, { waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });
     await page.getByRole('button', { name: '项目方法复用', exact: true }).click();
     const reuse = page.getByRole('dialog', { name: '项目方法复用', exact: true });
     await assertDialogFits(reuse);

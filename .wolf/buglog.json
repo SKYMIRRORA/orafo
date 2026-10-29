@@ -26371,6 +26371,48 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T14:20:32.438Z"
+    },
+    {
+      "id": "r1023-07-method-dialog-offset",
+      "file": "web/components/method-reuse-center.tsx",
+      "error_message": "The real workbench method launcher opened a dialog at half the viewport with its author entry outside the page.",
+      "root_cause": "Local transform:none disabled centering while the inherited DialogContent retained top/left50%.",
+      "fix": "Reset both method dialogs with inset0, margin:auto and fit-content height; real 390/320 bounding boxes, normal clicks, complete reload and original unknown-operation recovery passed.",
+      "timestamp": "2026-10-29T14:41:40.152Z",
+      "tags": [
+        "R-1023-07",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:41:40.152Z"
+    },
+    {
+      "id": "r1023-07-main-source-doc-sync",
+      "file": "docs/design/feature-details-foundation.json",
+      "error_message": "Merged current main failed feature projection at stale support function anchor and incomplete R-1029-04 registrations.",
+      "root_cause": "The upstream support signature and registered requirements advanced without the matching source anchor and two source documents.",
+      "fix": "Update the exact existing anchor, preserve the original local rule-only drafts as read-only snapshots, complete three registrations and module association, then regenerate projections without increasing any capability grade.",
+      "timestamp": "2026-10-29T14:41:40.152Z",
+      "tags": [
+        "R-1023-07",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:41:40.152Z"
+    },
+    {
+      "id": "r1023-07-main-test-expectations",
+      "file": "web/lib/orafo/markdown-integration.test.ts",
+      "error_message": "Main Skill template labeling changed but a closed-dialog assertion expected the old label; a repeated same-hash browser goto retained the prior modal.",
+      "root_cause": "Integration fixtures did not follow the explicit new product label or full-reload intent.",
+      "fix": "Assert the exact prompt-template label and inert boundary; use a real reload before opening a new authoring view, with no force clicks or broader URL allowance.",
+      "timestamp": "2026-10-29T14:41:40.152Z",
+      "tags": [
+        "R-1023-07",
+        "integration"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T14:41:40.152Z"
     }
   ]
 }
