@@ -25648,6 +25648,21 @@
       "timestamp": "2026-10-29T06:44:24.467Z",
       "occurrences": 1,
       "last_seen": "2026-10-29T06:44:24.467Z"
+    },
+    {
+      "id": "r25-historical-acceptance-wording-20261029",
+      "timestamp": "2026-10-29T06:17:28.688Z",
+      "error_message": "Old R07 recovery receipts still used current/unverified wording after R25 passed and called 194 cross-table human-owned rows commands.",
+      "file": "README.md; .wolf/STATUS.md; docs/handoffs/R-1023-07-creative-team-center.md",
+      "root_cause": "Additive historical receipts retained relative-time language and an imprecise count label; the newer final receipt did not scope each old paragraph.",
+      "fix": "Label same-source recovery and03:40 browser paragraphs as historical, link the final passed R25 scope, and use194 cross17-table human-owned rows including21 commands. Preserve original evidence and failed states; no runtime or business replay.",
+      "tags": [
+        "R-1025-03",
+        "documentation",
+        "historical-scope"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T06:17:28.688Z"
     }
   ]
 }

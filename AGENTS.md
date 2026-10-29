@@ -31,6 +31,8 @@ This project uses OpenWolf for context management. Read and follow .wolf/OPENWOL
 
 - 2026-10-29，R-1028-01确认反馈修复接续：用户原话“点击这个确认 一点响应都没有 功能还没开发完整”。已证actual immutable b86/v1确认只有disabled/title busy，缺弹层内error/status；node-prompt以void调用onScriptAsk，parent scriptError仅在后方composer/editor，启动/拒绝反馈被modal遮住。不能据此推断本次具体后端码，也不能以未部署v2合理化无反馈。main已有v2/40ae来源，actual仍6d/head140/b86且未141，分列记录；三源反馈候选真实反例及最终6UI/5前置已通过，旧生产strict类型和完整构建通过，actual窄发布仍待唯一CLI窗口。根实页调查0确认点击/0私有业务写/0费用，保原草稿、语义/审核/apply、费用/unknown及先维护后fresh141/v2顺序，不新号或标被改口。
 
+- 2026-10-29，R-1028-08发布接续：用户明确当前维护完成后更新创作团队/智能体主站，验证好再打开页面。唯一CLI执行fresh兼容/备份/迁移/发布，本聊天真实验收后展示；保原配置数据与费用/采用/unknown，旧Git和c8f19预览不得当actual。
+
 - 2026-10-29，R-1028-01全面复核接续：语义组合、草稿/锁/延迟写回及原Run/Attempt严格输出须可证伪反例后修验；不得以旧绿色代新组合。保当前本机稿与原回执，异常输出不落正文；用户选定先当前维护再141/v2顺序保持。
 
 以下保留R07来源阶段回执；其中会话隔离与注册停点只代表该来源时点，本根后续状态见下。

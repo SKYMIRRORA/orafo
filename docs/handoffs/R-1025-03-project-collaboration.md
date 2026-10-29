@@ -330,3 +330,7 @@ UI后SQL再次证明319原表15063固定行SHA256多重集合无缺失/更改，
 验收成果C为d49ce2aa26df191f781857dafb9bb1871cd5e26a；正常合入后到main 202756c4的D为23924e2734569b4b2ae8ebde177ac71b38aab73b，已atomic推GitHub master及codex/team-main-acceptance-20261029，随后git ls-remote双ref完整SHA均为D。源9fb/R07历史D04f保来源，current工作台任务交付D按实际239更新，未填造两实体ACK。
 
 必须保留的原失败：合后features:check报告投影过期；root当次编排没有按非零exit挡住随后push，导致首轮D带旧投影。这是执行编排疏漏，不能把首轮D列成所有门禁绿。现按后到主线重新features:build，只有features:check、docs:check、plan:validate和diff检查逐个确认exit0才允许正常补交；不重写已推D。两条主站UI及05:45:34的数据/媒体保全原件均独立、未受这次文档投影错误影响；当前运行源也未因Git更新而部署。修正提交准确SHA以本节之后真实Git历史与最终远端回读为准，避免向自身提交预填SHA。
+
+### 历史回执措辞校正
+
+R07独立核双ref 6ecbbf1a、C/D祖先及相对202756c4运行源码diff0后，指出README、STATUS与R07固定交接的匿名验证前回执仍含“当前未验”，并将194条跨表人工归属记录误称命令。现将这些同源段明确限历史时点，194统一为人工归属记录、其中commands为21条，并指向本次已通过结论；旧稳定证据、失败与当时停点均保留。E6ecbbf1a的投影修正已实际通过并交付，本次只校正文案，不重新注册、登录、跑业务、读DB/媒体或变更主站，运行源码仍零改。
