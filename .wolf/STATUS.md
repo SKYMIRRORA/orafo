@@ -1,6 +1,6 @@
 # R-1029-01 source delivery preparation - 2026-10-29
 
-Source C58a84ae6 is implemented in the isolated integration worktree. Full Web5148+3 original skips, CLI390+4 original skips, final contract CLI49, full Go build, five final director PG cases65.101s, real decision/animation/App/MP4 receipts passed. GitHub delivery/readback is the remaining current step. Shared lifecycle/SQL/provider calls remain untouched; payment merchant channel, HTTP automatic failover, commercial quality, deployment and other-machine ACK remain separate. See docs/handoffs/R-1029-01-fake-complete-development.md. Preserve all historical and concurrent task receipts below.
+Source Ca5cc26c5 is implemented in the isolated integration worktree, preserving incoming capsule UI and shot source soft checks. Final Web5158+3 original skips, typecheck/build2885, CLI390+4 original skips, final contract CLI49, full Go build, five final director PG cases65.101s, real decision/animation/App/MP4 receipts passed. First atomic push was rejected without ref updates; latest main was normally merged. GitHub delivery/readback is the remaining current step. Shared lifecycle/SQL/provider calls remain untouched; payment merchant channel, HTTP automatic failover, commercial quality, deployment and other-machine ACK remain separate. See docs/handoffs/R-1029-01-fake-complete-development.md. Preserve all historical and concurrent task receipts below.
 
 # R-1029-01 审计缺口开发接续 — 2026-10-29
 
