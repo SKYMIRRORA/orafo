@@ -26253,6 +26253,22 @@
       ],
       "occurrences": 1,
       "last_seen": "2026-10-29T11:22:05.802Z"
+    },
+    {
+      "id": "r3-controller-config-versus-script-digest-20261029",
+      "timestamp": "2026-10-29T11:56:52.293Z",
+      "error_message": "Initial R3 file audit could not map short controller455689 to supervisor.mjs raw46f575",
+      "file": ".local/script-setter-catalog-20261029/r3-durable-verification.json",
+      "root_cause": "A short controller digest named the startup configuration JSON, while supervisor.mjs has a separate entrypoint program digest. This was an object-mapping ambiguity, not proven runtime source drift.",
+      "fix": "Operator supplied exact config/entrypoint/plan paths. Independent raw verification matches455689/46f575/36cf and33 checks; keep initial audit unchanged. New14-sample fresh-HB report passes same45-second/60+60 gates; original samples0 stale-HB checker failure remains preserved. No HTTP/GUI/lifecycle or account action.",
+      "tags": [
+        "R-1028-01",
+        "R3",
+        "durable-verification",
+        "digest-object"
+      ],
+      "occurrences": 1,
+      "last_seen": "2026-10-29T11:56:52.293Z"
     }
   ]
 }

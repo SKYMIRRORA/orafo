@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-29T11:30:20.730Z",
+  "updatedAt": "2026-10-29T11:56:52.293Z",
   "reviewIntervalDays": 7,
   "requirements": "docs/design/2026-10-需求台账.md",
   "branchReviews": [
@@ -2562,8 +2562,8 @@
       "machine": "DESKTOP-E66ZZ2F私有审计；共享发布仍原CLI唯一窗口",
       "branch": "refs/heads/codex/integrate-script-setter-system-design-20261028",
       "handoff": "docs/handoffs/R-1028-01-script-setter-system-design.md",
-      "nextAction": "实际D9ee508b7已atomic交master+任务ref并双ref精确回读，含同source40ae与原交接；本轮E登记真实收据。保36c/adba并全源分切片验证：Web5114/3原skip、Go21/61零skip、CLI387/4原skip、最后8App、原完整真实App2Run2Attempt2apply。云CI终态/另一机/用户视觉另验。当前实际v2catalog404，source交付不当live；用户已选先完成当前维护，等待唯一CLI维护结束通知，fresh重基当前不可变API/Web并复核141兼容闭包后串行发布/核实页，保全部原数据/WIP/费用采用与unknown，不复用旧833源或预演dump。 10-29用户报actual旧v1确认无反馈，本轮另在codex/script-setter-confirm-feedback-20261029准备b86精确三源兼容补丁：modal内真实忙态/拒绝/本地校验与保稿、原no-send guard明确反馈。真实3红+正控及前置4红→隔离回归/strict生产type/完整旧构建通过；旧v1已由人类单次例外授权根按b106 CAS静态发布6cbe/source0cf/current3b9ab，实际新tab本地无效确认立即alert、6组/10集选项复制后与原tab语义一致；未发收费生成。后续监督故障停服保历史，恢复后60.312秒13样本HTTP及新tab实际加载DLjb/本地alert通过，API6d/head140保持。Web45080/API59252共同父进程已不存在，据CLI随后回报用户确认16:00手动启动，新plan/state和49f严格监督合同仍待其独立窗口，不能冒整个平台已验；本次例外已用完，后续部署仍CLI，不替代后续141/v2或源40ae/交付9ee，另一机/费用/采用/unknown保持。 用户随后实点确认业务仍失败；原af32新thread head0/Run空，legacy固定指令误捕普通草稿的两条本地提交前阻断已形成实际源码回放红绿，两源435143/patch48841c通过11项隔离回放（含截图10集完整配方两模式各一场，原9项回执单保）/strict旧生产type/完整构建；保普通各view独立receipt和原guard。尚未发布，按维护方先当前auth/原专业、再紧接下一窄静态窗；本聊天0新publish/lifecycle/SQL/模型，不把反馈已显示当生成已通。 legacy兼容源码Cebc8bf81已随D1983951de17c42b2a083248d1ff2a8b82b4d81cd正常atomic交master+任务ref并双ref exact回读；当前仅登记E，不更换本任务原typed source40ae/交付9ee或假报主站已切。 后续用户新图typed-v2目录不可用已只读核为手启Vite/6d旧API不配套（配置账号GET catalog404，metadata路由200HTML非JSON）；catalog内置无SQL，不单迁141。soleCLI已接配套固定恢复，root0新发布/生命周期/SQL/模型，ready后再核实页。 10:30–33 CF/7fc独立HTTP/legacy GUI曾通过；后10:36组退出/8790占用、10:37 V8 failed。维护方回报用户18:36手启6b开发实例替换，正在保数据后同字节CF/7fc新control-dir再恢复及核入口。暂停进一步HTTP/稳定验收，旧f559及GUI只历史；488/141仍未发布，不称V8自发故障。 后续R2已明确ready，10:58/根11:00仅durable独核running/attempt1/r0、plan eec5/report8cb3/strictfe303/current7fc等匹配，报告14samples60+60/r0；未新GUI/HTTP或自跑冷启，不把旧GUI跨组冒新验收。488/141仍未发布，原3tab保留，入口衔接由soleCLI继续跟进。 离线7fc+最终488两源组合a0e637已通过strict旧生产type/build2841，dist224保222非HTML/115assets；未主站HTTP/GUI或发布，交soleCLI未来独立窄窗。 最新soleCLI报告约19:10 API又换954163，实际入口归因待人类回复；root未新HTTP/GUI，R2转时点历史。a0e637离线包仅CF124+7fc目标，不冒954兼容或直接apply，待统一入口及fresh配套窗口。",
-      "updatedAt": "2026-10-29T11:30:20.730Z",
+      "nextAction": "原typed source40ae/交付9ee及历史保固定交接，不更换source/delivery字段。legacy最终488两源a0e637/486e离线通过、Git54de8583已真实交master/任务ref。维护方转述人类再确认19:10手启954，kill机制unknown；soleCLI同CF/7fc新R3恢复，19:54SGT只读配置455689→entry46f→plan36cf路径/raw及fresh running/a1/r0/Run84d/登记PID/HTML/current独核匹配。新fresh-HB报告c3a1/14samples60.659+60.476/r0原45秒门通过，旧零样本旧HB失败原件/a85a保，新proof fd7666/33checks。仅核原件，不冒自跑/冷启/新GUI或业务，0root HTTP/GUI/控制/账号/SQL/model/publish。账号仅准备恢复方案非改密；专业身份暂缺不无限卡fullC845 UI，R16合CF/536/42/R07+master后C交R08唯一完整包，fresh兼容/迁移/发布与身份业务分别核。a0最窄两源保留排队不旧raw盖新版；待soleCLI新部署ready/允许范围后验实页，141/有效确认/商业品质/实体ACK单列。",
+      "updatedAt": "2026-10-29T11:56:52.293Z",
       "reviewBy": "2026-10-30T05:05:37.301Z",
       "sourceCommit": "40ae310201f5dd200a28552ead224cb9c6b86753",
       "deliveryCommit": "9ee508b75c0be62fdc5be8a296df78859f51fcb9"

@@ -1,3 +1,5 @@
+2026-10-29 R01新R3独核闭合：维护方转述人类再确认19:10手启954，kill机制unknown；soleCLI同CF/7fc新R3恢复。19:54SGT补核配置455689→entry46f→plan36cf路径/raw都匹配，fresh running/a1/r0，同Sup53892/run84d/3PID/strictfe303/currentd2ed/7fc/723/08b/CFhead140；新fresh-HB报告c3a1/14samples60.659+60.476/r0通过，同45秒界限。旧首checker samples0/45秒旧HB真实失败原件与初次a85a保留，33checks新proof fd7666。只核原件，不冒自跑/冷启/新GUI/业务；0HTTP/GUI/控制/账号/SQL/model/publish。恢复方案非改密、fullC845/R16→R08与a0窄排队守原门，详R01顶节。
+
 2026-10-29 R01最新维护方报告：约19:10SGT API再次换为954163，soleCLI已向用户核实际启动入口，归因未定；根仅compact收报，0新HTTP/GUI/控制。R2 10:58/11:00 durable绿降为各自时点历史，不冒当前稳定或自发故障。a0e637/486e候选离线原字节仍有效但仅CF124+7fc目标，不可当954兼容或对新current直接apply；保队列待统一入口/fresh配套窗口。a58172c9主线交付与原草稿/tab保持，0发布/SQL/模型。
 
 2026-10-29 R01组合Git实收：C8cb4b8ae/Dcf0549a36e91a86731b552b25aed6939c569c002已normal atomic交master+任务ref并exact双ref回读，合保954所有incoming源码；805docs/889细项/37计划结构等通过，私有a0e637未变，0runtime发布。当前E仅登记C/D；主站切换仍soleCLI下一独立窗口。
